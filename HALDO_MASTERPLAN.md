@@ -1018,3 +1018,25 @@ Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Que
 - Der erfolgreich geprüfte Code-Commit ist `3d838487a4c3674fe1815c595116461ca045560c`. Der PR bleibt Draft und wird nicht automatisch gemergt.
 - [GitHub Actions Run #46190200569](https://github.com/haldoaios-Official/HalDo/actions/runs/46190200569) bestätigt auf diesem Commit alle drei Prüfschritte einschließlich der vollständigen Regression mit 95 erfolgreichen Prüfungen.
 - Nächste Freigabeschritte: medizinische Basis PR #1 konfliktfrei synchronisieren und anschließend die Migration gemeinsam mit dem v167/v180 Browser-Test auf der integrierten Basis erneut prüfen.
+
+
+## HALDO v184 – Krankenkasse Pro & Sexualbildung Pro (28.11.2026)
+
+### HalDo Krankenkasse Pro
+- Eigenständige App-ID: `krankenkasse-pro`, A–Z-Kategorie K.
+- Verwendet die bestehende `H.MedicalVault.registerConfig`-Schnittstelle und damit den bereits vorhandenen verschlüsselten lokalen Medical-Vault statt eines parallelen Klartext-Speichers.
+- Erfasst Versicherer, optionale Versichertennummer, Service-Kontakte, Portal-URL sowie Dokumenttyp, Dokumentdatum, Frist und Bearbeitungsstatus.
+- Keine direkte Krankenkassen-API, keine automatische Leistungsprüfung und keine Aussage über Kostenübernahme oder Leistungsansprüche.
+- Die Oberfläche organisiert Metadaten; Dokumentdateien werden in dieser Version nicht hochgeladen.
+
+### HalDo Sexualbildung Pro
+- Eigenständige App-ID: `sexualbildung-pro`, A–Z-Kategorie S.
+- Quellenbasierte, sachliche Lernbereiche: Einvernehmlichkeit, Körper/Pubertät, Verhütung, STI/Tests/Schutz, Beziehungen, digitale Privatsphäre, Schwangerschaftsberatung und Hilfsangebote.
+- Suchfeld filtert die Themen lokal. Verlinkte Quellen führen zu gesund.bund.de, dem Bundesgesundheitsministerium, dem Öffentlichen Gesundheitsdienst und LIEBESLEBEN/BIÖG.
+- Keine persönlichen Sexual- oder Gesundheitsdaten werden erfasst oder gespeichert.
+- Allgemeine Bildungsinhalte, keine Diagnose, individuelle Behandlung oder Ersatz einer Beratung.
+
+### Prüfgrenzen
+- Vertragsprüfung kontrolliert MedicalVault-Registrierung, eindeutige Speicher-ID, A–Z-/Featured-Registrierung, Themeninhalte und das Fehlen stiller Netzübertragung/Klartext-Speicherung.
+- Ein grüner Vertragslauf ist keine manuelle medizinische, rechtliche oder datenschutzrechtliche Freigabe.
+- Release-Branch basiert gestapelt auf PR #8, damit die bestehende medizinische Tresor-Migration erhalten bleibt. Kein Merge nach `main` und kein GitHub-Pages-Release in diesem Arbeitsschritt.

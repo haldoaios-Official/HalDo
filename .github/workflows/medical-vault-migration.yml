@@ -1,14 +1,17 @@
-name: HalDo Medical Vault Migration Contract
+name: HalDo Medical and v184 Contracts
 
 on:
   push:
     branches:
       - feature/haldo-medical-vault-migration-20261128
+      - feature/haldo-insurance-sexual-education-20261128
     paths:
       - 'js/haldo-v167-medical-apps.js'
       - 'index.html'
       - 'scripts/test-medical-apps-browser.mjs'
       - 'js/haldo-v183-medical-vault-migration.js'
+      - 'js/haldo-v184-insurance-sexual-education.js'
+      - 'scripts/test-hal-do-v184.mjs'
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
       - 'scripts/fixtures/medical-vault-migration.html'
@@ -16,11 +19,14 @@ on:
   pull_request:
     branches:
       - work-v167-medical-apps
+      - feature/haldo-medical-vault-migration-20261128
     paths:
       - 'js/haldo-v167-medical-apps.js'
       - 'index.html'
       - 'scripts/test-medical-apps-browser.mjs'
       - 'js/haldo-v183-medical-vault-migration.js'
+      - 'js/haldo-v184-insurance-sexual-education.js'
+      - 'scripts/test-hal-do-v184.mjs'
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
       - 'scripts/fixtures/medical-vault-migration.html'
@@ -36,7 +42,7 @@ concurrency:
 
 jobs:
   migration-contract:
-    name: Medical Vault migration contract
+    name: Medical and v184 contract tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -46,13 +52,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check migration modules
+      - name: Check migration and v184 modules
         run: |
           node --check js/haldo-v167-medical-apps.js
           node --check js/haldo-v183-medical-vault-migration.js
+          node --check js/haldo-v184-insurance-sexual-education.js
+          node --check scripts/test-hal-do-v184.mjs
           node --check scripts/test-medical-vault-migration.mjs
           node --check scripts/test-medical-vault-migration-browser.mjs
           node --check scripts/test-medical-apps-browser.mjs
+      - name: Test v184 insurance and sexual education contracts
+        run: node scripts/test-hal-do-v184.mjs
       - name: Test migration preview, idempotency, conflicts and limits
         run: node scripts/test-medical-vault-migration.mjs
       - name: Install Playwright
