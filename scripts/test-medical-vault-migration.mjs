@@ -181,7 +181,8 @@ H.DataVault.limits.maxRecords = 5000;
 H.DataVault.limits.maxRecordBytes = 256;
 sourceRows['laborwerte-pro'][0].largeNote = 'x'.repeat(1000);
 await assert.rejects(() => api.inspect(requiredPassphrases), /Größenlimit/);
-sourceRows['laborwerte-pro'][0].largeNote = undefined;
+delete sourceRows['laborwerte-pro'][0].largeNote;
+sourceRows['laborwerte-pro'][0].id = originalSources['laborwerte-pro'][0].id;
 
 assert.deepEqual(sourceRows, originalSources, 'No test path may mutate source records.');
 console.log('PASS  v183 Medical Vault migration contract: registration, unlock gate, preview privacy, idempotency, read-back verification, conflict stop, duplicate IDs, capacity and size limits.');
