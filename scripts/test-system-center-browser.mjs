@@ -77,9 +77,15 @@ try {
   await root.waitFor({ state: 'visible', timeout: 15000 });
   const evidence = root.locator('[data-ci-evidence]');
   await evidence.waitFor({ state: 'visible' });
-  assert.match(await evidence.innerText(), /Run #46196409240/);
-  assert.match(await evidence.innerText(), /c62dfde489d1e5bfaa655112c96829127230afa4/);
-  assert.equal(await evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions/runs/46196409240"]').count(), 1, 'The successful CI run is directly accessible from System Center');
+  const evidenceText = await evidence.innerText();
+  const runMatch = evidenceText.match(/Run #(\\d+)/);
+  const commitMatch = evidenceText.match(/\\b([a-f0-9]{40})\\b/i);
+  assert.ok(runMatch, 'System Center shows a numbered GitHub Actions run');
+  assert.ok(commitMatch, 'System Center shows the full tested commit SHA');
+  const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
+  const commitLink = evidence.locator('a[href*="/commit/"]');
+  assert.equal(await actionsLink.getAttribute('href'), `https://github.com/haldoaios-Official/HalDo/actions/runs/${runMatch[1]}`, 'The CI link matches the visible run number');
+  assert.equal(await commitLink.getAttribute('href'), `https://github.com/haldoaios-Official/HalDo/commit/${commitMatch[1]}`, 'The commit link matches the visible tested SHA');
   assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
   assert.match(await root.innerText(), /HalDo Early Error Capture/);
