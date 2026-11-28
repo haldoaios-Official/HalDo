@@ -391,3 +391,15 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - Dieser Stand belegt die automatisierten System-Center- und Runtime-Tests, nicht die vollständige manuelle Abnahme aller geplanten Apps.
 
 **Änderungsumfang:** System-Center-Nachweiskarte und die dazugehörigen Vertrags-/Browserassertions werden auf den zuletzt vollständig geprüften Code-Commit referenziert. Keine bestehenden Apps wurden entfernt; kein Merge, Rebase oder Pages-Deployment wurde ausgeführt.
+
+
+## 16. Live-Nachweis System Center – Run #190 (28.11.2026)
+
+- Geprüfter PR-#7-Branch: `feature/haldo-system-center-pro-20261128`.
+- Exakter getesteter Head: `c62dfde489d1e5bfaa655112c96829127230afa4`.
+- [GitHub Actions Run #46196409240](https://github.com/haldoaios-Official/HalDo/actions/runs/46196409240): **success**. Der vollständige Workflow einschließlich „Run System Center browser acceptance“ und Chromium wurde abgeschlossen.
+- GitHub meldet PR #7 weiterhin offen, nicht Draft und `mergeable: true`. Der PR ist nicht gemergt und nicht auf GitHub Pages veröffentlicht.
+- Der System-Center-Nachweis und sein Vertragstest wurden auf genau diesen erfolgreichen Lauf und den getesteten Commit aktualisiert. Der nächste Workflow prüft diese Nachweisaktualisierung erneut.
+- PR #7 liegt laut Vergleich gegen `main` weiterhin 1 Commit zurück (Main-Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24`, „Delete Astronaut.glb“). Kein automatischer Rebase oder Merge.
+
+**Änderungsumfang:** ausschließlich Aktualisierung der sichtbaren CI-Nachweiskarte, der dazugehörigen Vertragsassertions und dieses Statusnachtrags. Keine bestehenden Apps entfernt oder umgebaut; kein Merge und kein Deployment.
