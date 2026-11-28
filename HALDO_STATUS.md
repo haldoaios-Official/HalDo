@@ -28,13 +28,13 @@
 
 | PR | Thema | Live-Status / Draft | Mergebarkeit und Checks (letzter Abruf) |
 |---|---|---|---|
-| [#1](https://github.com/haldoaios-Official/HalDo/pull/1) | v182 Permission Lifecycle, DataVault und medizinische Module | Offen · Draft | GitHub meldet `dirty` / nicht mergebar; E2E-Check erfolgreich. Branchbasis und Konflikte vor weiterer Integration klären |
-| [#2](https://github.com/haldoaios-Official/HalDo/pull/2) | Anatomie 3D Pro Max, GLB-Manifest, Draco und Browser-Smoke-Test | Offen · Draft | GitHub meldet `dirty` / nicht mergebar; zwei Anatomy-Checks erfolgreich. Branchbasis und Konflikte prüfen |
-| [#3](https://github.com/haldoaios-Official/HalDo/pull/3) | AppStore Pro Max, Anwälte, Gesetze, Logo & Patent und Avatar-Lip-Sync-Arbeit | Offen · Draft | Mergebar laut GitHub; Professional-App-Suite-Check erfolgreich. Bleibt Draft; fachliche und Asset-Grenzen beachten |
-| [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | Mergebar laut GitHub; neuer Versionsvertragstest und Inline-Script-Kompilierung erfolgreich (Run #3). Kein Live-Browser-/Deployment-Test |
-| [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | GitHub meldet `dirty` / nicht mergebar; keine Check-Runs am PR-Head gemeldet. Noch keine vollständige DAW |
+| [#1](https://github.com/haldoaios-Official/HalDo/pull/1) | v182 Permission Lifecycle, DataVault und medizinische Module | Offen · Draft | GitHub meldet `dirty` / nicht mergebar; Branch ist gegenüber `main` divergiert (294 Commits voraus, 1 zurück). E2E-Check erfolgreich; Branchbasis/Konflikte zuerst klären |
+| [#2](https://github.com/haldoaios-Official/HalDo/pull/2) | Anatomie 3D Pro Max, GLB-Manifest, Draco und Browser-Smoke-Test | Offen · Draft | GitHub meldet `dirty` / nicht mergebar; Branch ist gegenüber `main` divergiert (134 voraus, 2 zurück). Zwei Anatomy-Checks erfolgreich; Branchbasis/Konflikte zuerst klären |
+| [#3](https://github.com/haldoaios-Official/HalDo/pull/3) | AppStore Pro Max, Anwälte, Gesetze, Logo & Patent und Avatar-Lip-Sync-Arbeit | Offen · Draft | GitHub meldet `clean` nur gegenüber seiner Basis PR #1; der Branch ist gegenüber `main` divergiert (356 voraus, 1 zurück). Check erfolgreich, bleibt Draft und ist gestapelt; nicht unabhängig in `main` übernehmen |
+| [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | GitHub meldet `clean`; Branch ist 5 Commits voraus und 1 zurück gegenüber `main`. Versionsvertragstest und Inline-Script-Kompilierung erfolgreich (Run #3); kein Live-Browser-/Deployment-Test |
+| [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | GitHub meldet `dirty` / nicht mergebar; Branch divergiert von `main` (5 voraus, 1 zurück). Keine Check-Runs am PR-Head; noch keine vollständige DAW |
 | [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR |
-| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen · nicht Draft | Mergebar laut GitHub; vollständiger Workflow inkl. Chromium-Browserabnahme erfolgreich (Runs #143 und #144); 17 geänderte Dateien |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen · nicht Draft | GitHub meldet `clean`; Branch basiert auf aktuellem `main`. Vollständiger Workflow inkl. Chromium-Browserabnahme für Code-Commit erfolgreich (Runs #143 und #144); 17 geänderte Dateien |
 
 **Wichtig:** Die PRs #1–#5 und #7 sind getrennte Vorschläge. Ein offener PR wird nicht automatisch in einen anderen offenen PR oder in `main` übernommen. PR #6 ist als gemergt auffindbar.
 
@@ -96,8 +96,8 @@ Fehlgeschlagen:
 
 1. PR #7 ist mit erfolgreicher CI und sauberem Merge-Status bereit für einen menschlichen Review; nicht ohne ausdrückliche Freigabe mergen.
 2. PRs #1, #2 und #5 melden derzeit `dirty`; ihre Branch-Basen und Konflikte müssen zuerst sauber aufgelöst werden.
-3. PR #3 ist technisch mergebar und hat einen erfolgreichen Check, bleibt aber Draft; offene Rechts-, AppStore- und Avatar-Grenzen müssen geprüft werden.
-4. PR #4 ist mergebar und besitzt jetzt einen erfolgreichen Versionsvertragstest (Run #3). Vor einer Übernahme bleibt ein Review der Ein-Zeilen-Buildkorrektur und des fehlenden Live-Deployment-Nachweises erforderlich.
+3. PR #3 ist auf seiner Basis PR #1 sauber, aber gestapelt und gegenüber `main` divergiert; erst PR #1-Basis synchronisieren und danach die PR-Kette gemeinsam prüfen. PR #3 bleibt Draft.
+4. PR #4 besitzt einen erfolgreichen Versionsvertragstest (Run #3) und meldet `clean`, ist aber gegenüber `main` einen Commit zurück. Vor einer Übernahme Basis aktualisieren und Review durchführen.
 5. Nach jeder freigegebenen Zusammenführung Pages-Deployment separat prüfen; erst dann als veröffentlicht kennzeichnen.
 
 **Arbeitsregel:** Keine Funktion als fertig oder live bezeichnen, wenn nur Code geschrieben wurde. Jeder Status braucht einen konkreten Datei-, Commit-, Test- oder Deployment-Nachweis.
