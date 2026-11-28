@@ -45,6 +45,8 @@ const targetRecords = new Map();
 let targetUnlocked = true;
 let nextId = 1;
 let exportCalls = 0;
+let failNextReadBack = false;
+let failReadBackFor = null;
 const categoryRegistrations = [];
 
 const existingSourceRecord = sourceRows['laborwerte-pro'][0];
@@ -88,10 +90,20 @@ const H = {
       recordCount: targetRecords.size
     }),
     list: async () => Array.from(targetRecords.keys()).map((id) => ({ id })),
-    get: async (id) => targetRecords.has(id) ? clone(targetRecords.get(id)) : null,
+    get: async (id) => {
+      if (failReadBackFor === id) {
+        failReadBackFor = null;
+        throw new Error('Simulierter DataVault-Rücklesefehler.');
+      }
+      return targetRecords.has(id) ? clone(targetRecords.get(id)) : null;
+    },
     put: async (payload) => {
       const id = 'target-new-' + String(nextId++).padStart(3, '0');
       targetRecords.set(id, clone(payload));
+      if (failNextReadBack) {
+        failNextReadBack = false;
+        failReadBackFor = id;
+      }
       return id;
     }
   }
@@ -145,10 +157,29 @@ assert.equal(preview.canMigrate, true);
 assert.equal(JSON.stringify(preview).includes('13.2'), false, 'Preview must not expose record contents.');
 assert.equal(JSON.stringify(preview).includes('Beispielpräparat'), false, 'Preview must not expose medication names.');
 
-// Migration writes one record at a time and reads every new record back.
-const migrated = await api.migrate(requiredPassphrases, preview);
-assert.equal(migrated.imported, 2);
-assert.equal(migrated.verified, 2);
+// A read-back failure is counted accurately, preserves the just-written target
+// record, and allows a later idempotent retry to continue with the remaining source.
+failNextReadBack = true;
+await assert.rejects(
+  () => api.migrate(requiredPassphrases, preview),
+  (error) => {
+    assert.equal(error.migrationReport.imported, 1);
+    assert.equal(error.migrationReport.verified, 0);
+    assert.equal(error.migrationReport.failed, 1);
+    assert.equal(error.migrationReport.sourcePreserved, true);
+    return /Rückleseprüfung fehlgeschlagen/.test(error.message);
+  }
+);
+assert.equal(targetRecords.size, 2, 'The successfully written target copy remains available for safe retry.');
+
+const resumePreview = await api.inspect(requiredPassphrases);
+assert.equal(resumePreview.alreadyImported, 2);
+assert.equal(resumePreview.newRecords, 1);
+assert.equal(resumePreview.canMigrate, true);
+
+const migrated = await api.migrate(requiredPassphrases, resumePreview);
+assert.equal(migrated.imported, 1);
+assert.equal(migrated.verified, 1);
 assert.equal(migrated.failed, 0);
 assert.equal(targetRecords.size, 3);
 assert.deepEqual(sourceRows, originalSources, 'Source records must remain unchanged.');
@@ -195,4 +226,4 @@ delete sourceRows['laborwerte-pro'][0].largeNote;
 sourceRows['laborwerte-pro'][0].id = originalSources['laborwerte-pro'][0].id;
 
 assert.deepEqual(sourceRows, originalSources, 'No test path may mutate source records.');
-console.log('PASS  v183 Medical Vault migration contract: registration, unlock gate, preview privacy, idempotency, read-back verification, conflict stop, duplicate IDs, capacity and size limits.');
+console.log('PASS  v183 Medical Vault migration contract: registration, unlock gate, preview privacy, accurate write/read-back failure reporting, partial-import resume, idempotency, conflict stop, duplicate IDs, capacity and size limits.');
