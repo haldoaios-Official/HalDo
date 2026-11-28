@@ -1310,6 +1310,8 @@ async function run() {
       medicationCatalogueRoute: H.SystemV157.resolveRoute('medikamentenlexikon-pro'),
       privacyCenterRoute: H.SystemV157.resolveRoute('privacy-center'),
       dataVaultRoute: H.SystemV157.resolveRoute('data-vault'),
+      medicalVaultMigration: H.AppBrowser.getStatus('medical-vault-migration-pro'),
+      medicalVaultMigrationCategory: H.Master.getCategoryApps('M').some((app) => app.id === 'medical-vault-migration-pro'),
       privacyCenterCategory: H.Master.getCategoryApps('P').some((app) => app.id === 'privacy-center'),
       dataVaultCategory: H.Master.getCategoryApps('D').some((app) => app.id === 'data-vault')
     };
@@ -1338,7 +1340,7 @@ async function run() {
   assert.equal(registryHealth.utilities.kind, 'module');
   assert.equal(registryHealth.recipes.kind, 'module');
   assert.equal(registryHealth.analyzer.kind, 'module');
-  assert.equal(registryHealth.statusCounts.modules, 94);
+  assert.equal(registryHealth.statusCounts.modules, 95);
   assert.equal(registryHealth.statusCounts.scaffolds, 0);
   assert.equal(registryHealth.statusCounts.routes, 0);
   assert.equal(registryHealth.breathing.kind, 'module');
@@ -1371,6 +1373,8 @@ async function run() {
   assert.equal(registryHealth.dataVaultRoute.moduleAvailable, true);
   assert.equal(registryHealth.dataVaultRoute.startReady, true);
   assert.equal(registryHealth.dataVaultRoute.resolution, 'direct');
+  assert.equal(registryHealth.medicalVaultMigration.kind, 'module');
+  assert.equal(registryHealth.medicalVaultMigrationCategory, true);
   assert.equal(registryHealth.privacyCenterCategory, true);
   assert.equal(registryHealth.dataVaultCategory, true);
   assert.equal(registryHealth.statusCounts.review, 0);
@@ -1412,6 +1416,19 @@ async function run() {
   await appRegistryRoot.locator('[data-category="M"]').click();
   const categoryMGrid = appRegistryRoot.locator('[data-category-app-grid="M"]');
   assert.equal(await categoryMGrid.locator('[data-launch="medikamentenlexikon-pro"] [data-implementation-status]').innerText(), 'Modul vorhanden');
+  const migrationCard = categoryMGrid.locator('[data-launch="medical-vault-migration-pro"]');
+  assert.equal(await migrationCard.locator('[data-implementation-status]').innerText(), 'Modul vorhanden');
+  await migrationCard.click();
+  await page.locator('#haldo-v161-welcome').waitFor({ state: 'visible', timeout: 10000 });
+  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(), /HalDo Medical Vault Migration Pro/);
+  await dismissWelcomeIfPresent();
+  const migrationAppRoot = page.locator('#winLayer #haldo-v183-medical-migration-root');
+  await migrationAppRoot.waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal(await migrationAppRoot.locator('#h183-open-target').count(), 1);
+  assert.equal(await migrationAppRoot.locator('#h183-inspect').count(), 1);
+  assert.equal(await migrationAppRoot.locator('#h183-migrate').isDisabled(), true);
+  await closeWindow(migrationAppRoot);
+  pass('HalDo Medical Vault Migration Pro: A–Z-Karte öffnet über den zentralen Launcher das echte Migrationsfenster; Schreibaktion bleibt bis zur Bestandsprüfung gesperrt');
   await appRegistryRoot.locator('[data-category="X"]').click();
   const categoryXGrid = appRegistryRoot.locator('[data-category-app-grid="X"]');
   assert.equal(await categoryXGrid.locator('[data-launch="device-info"] [data-implementation-status]').innerText(), 'Modul vorhanden');
@@ -1713,31 +1730,71 @@ async function run() {
   await closeWindow(unitConverter);
   pass('HalDo Einheiten-Umrechner Pro: Länge, Temperatur, absoluter Nullpunkt, Datenmenge und lokaler Verlauf geprüft');
 
-  const heatmapHabitId = await page.evaluate(() => window.HalDo.Habits.add('Lesen E2E').id);
-  await page.evaluate((id) => {
-    window.HalDo.Habits.checkIn(id, '2026-11-24');
-    window.HalDo.Habits.checkIn(id, '2026-11-25');
-  }, heatmapHabitId);
+  const heatmapDates = await page.evaluate(() => {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, '0');
+    const dayKey = (date) => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+    const monthKey = (date) => date.getFullYear() + '-' + pad(date.getMonth() + 1);
+    const previousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const previousMonthLastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const futureDateWithinCurrentMonth = now.getDate() < new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+      ? dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
+      : null;
+    return {
+      previousMonth: monthKey(previousMonth),
+      priorDateOne: dayKey(new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1)),
+      priorDateTwo: dayKey(new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 2)),
+      priorDateToggle: dayKey(new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 3)),
+      previousMonthLastDay,
+      currentMonth: monthKey(now),
+      today: dayKey(now),
+      futureDateWithinCurrentMonth
+    };
+  });
+  const heatmapHabitId = await page.evaluate((dates) => {
+    const id = window.HalDo.Habits.add('Lesen E2E').id;
+    window.HalDo.Habits.checkIn(id, dates.priorDateOne);
+    window.HalDo.Habits.checkIn(id, dates.priorDateTwo);
+    return id;
+  }, heatmapDates);
   await page.evaluate(() => window.HalDo.Launch({ id: 'heatmap', n: 'HalDo Habit Heatmap Pro' }));
   await dismissWelcomeIfPresent();
   const habitHeatmap = page.locator('#winLayer [data-hv174-app="heatmap"]').last();
   await habitHeatmap.waitFor({ state: 'visible', timeout: 10000 });
-  await habitHeatmap.locator('[data-hv174-month]').fill('2026-11');
+  await habitHeatmap.locator('[data-hv174-month]').fill(heatmapDates.previousMonth);
   await habitHeatmap.locator('[data-hv174-habit]').selectOption(heatmapHabitId);
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 2);
-  assert.equal(await habitHeatmap.locator('[data-hv174-date="2026-11-28"]').isDisabled(), true);
-  await habitHeatmap.locator('[data-hv174-date="2026-11-26"]').click();
+  await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.priorDateToggle + '"]').click();
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 3);
-  assert.equal(await page.evaluate((id) => window.HalDo.Habits.all().find((habit) => habit.id === id).checks['2026-11-26'], heatmapHabitId), true);
-  await habitHeatmap.locator('[data-hv174-date="2026-11-26"]').click();
+  assert.equal(
+    await page.evaluate((args) => window.HalDo.Habits.all().find((habit) => habit.id === args.id).checks[args.date], {
+      id: heatmapHabitId,
+      date: heatmapDates.priorDateToggle
+    }),
+    true
+  );
+  await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.priorDateToggle + '"]').click();
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 2);
-  await habitHeatmap.locator('[data-hv174-month]').fill('2026-10');
-  assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 0);
-  await habitHeatmap.locator('[data-hv174-month]').fill('2026-11');
+
+  await habitHeatmap.locator('[data-hv174-month]').fill(heatmapDates.currentMonth);
+  assert.equal(
+    await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.today + '"]').isDisabled(),
+    false,
+    'Der aktuelle Tag muss für einen Check-in verfügbar bleiben.'
+  );
+  if (heatmapDates.futureDateWithinCurrentMonth) {
+    assert.equal(
+      await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.futureDateWithinCurrentMonth + '"]').isDisabled(),
+      true,
+      'Ein Datum nach dem lokalen heutigen Tag muss gesperrt sein.'
+    );
+  }
+
+  await habitHeatmap.locator('[data-hv174-month]').fill(heatmapDates.previousMonth);
   await habitHeatmap.locator('[data-hv174-habit]').selectOption('all');
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 2);
   await closeWindow(habitHeatmap);
-  pass('HalDo Habit Heatmap Pro: bestehende Habit-Daten, Monatsnavigation, Check-in-Änderung und Zukunftssperre geprüft');
+  pass('HalDo Habit Heatmap Pro: vergangene Check-ins, Monatsnavigation, heutiger Tag und dynamische Zukunftssperre geprüft');
 
   // v175: two QR applications share a pinned browser renderer; payload data stays local.
   const v175Source = await fs.readFile(path.join(ROOT, 'js/haldo-v175-qr-apps.js'), 'utf8');

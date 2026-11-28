@@ -9,6 +9,7 @@ on:
       - '**/*.js'
       - 'models/**'
       - 'scripts/test-medical-apps-browser.mjs'
+      - 'scripts/test-medical-vault-migration.mjs'
       - 'HALDO_MASTERPLAN.md'
       - '.github/workflows/medical-apps-browser.yml'
   workflow_dispatch:
@@ -40,6 +41,9 @@ jobs:
 
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
+
+      - name: Test safe Medical Vault migration contract
+        run: node scripts/test-medical-vault-migration.mjs
 
       - name: Run HalDo medical-app browser tests
         run: node scripts/test-medical-apps-browser.mjs

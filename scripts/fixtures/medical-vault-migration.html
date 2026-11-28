@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HalDo Medical Vault Migration E2E Fixture</title>
+</head>
+<body>
+  <main>
+    <h1>HalDo Medical Vault Migration E2E</h1>
+    <p>Isolierte lokale Browser-Testumgebung mit synthetischen Testdaten.</p>
+  </main>
+  <script>
+    (function () {
+      var categories = [];
+      window.HalDo = {
+        Win: {
+          open: function (title, markup) {
+            var host = document.createElement('section');
+            host.setAttribute('data-test-window', title);
+            host.innerHTML = markup;
+            document.body.appendChild(host);
+            return 'test-window';
+          }
+        },
+        Store: {
+          get: function () { return null; },
+          set: function () { return true; }
+        },
+        Registry: {
+          featured: [],
+          registerCategoryApp: function (letter, id) { categories.push({ letter: letter, id: id }); },
+          getTestCategories: function () { return categories.slice(); }
+        },
+        Master: {
+          getCategoryApps: function () { return []; }
+        },
+        AppVoice: { command: function () {} },
+        Toast: { show: function () {} }
+      };
+    })();
+  </script>
+  <script src="../../js/haldo-v167-medical-apps.js"></script>
+  <script src="../../js/haldo-v180-datavault-core.js"></script>
+  <script src="../../js/haldo-v183-medical-vault-migration.js"></script>
+</body>
+</html>

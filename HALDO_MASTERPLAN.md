@@ -958,3 +958,63 @@ Der erste CI-Durchlauf zeigte eine Zählungsabweichung: v181 hatte die ausstehen
 Vor weiteren A–Z-App-Erweiterungen wird ein Registry-/Launcher-Konsistenztest erstellt. Er muss für jede sichtbare Featured-ID den tatsächlichen Öffnungspfad oder einen ausdrücklich dokumentierten System-Sonderfall nachweisen, doppelte IDs erkennen, dynamisch registrierte Module einbeziehen und den tatsächlichen Fensterstart einschließlich Welcome-Wrapper prüfen. Zusätzlich werden geplante 375 Katalogplätze, benannte Einträge, implementierte Handler und browsergetestete Apps als getrennte Kennzahlen ausgewiesen.
 
 **Status:** Statische Bestandsprüfung abgeschlossen; noch keine Registry- oder Launcher-Codeänderung aus diesem Audit. Keine Aussage, dass alle 71 Featured-Einträge oder alle 375 Zielplätze vollständig funktionsfähig sind. Der nächste Schritt ist der automatisierte Konsistenztest, nicht das Ersetzen der bestehenden Registry.
+
+
+## HALDO v183 – Medical Vault Migration Pro (28.11.2026)
+
+**Arbeitsbranch:** `feature/haldo-medical-vault-migration-20261128`  
+**App:** HalDo Medical Vault Migration Pro  
+**Modul:** `js/haldo-v183-medical-vault-migration.js`  
+**Status:** Implementiert auf einem separaten, auf `work-v167-medical-apps` basierenden Feature-Branch. Noch nicht in `main` übernommen und nicht veröffentlicht.
+
+### Zweck und Ablauf
+
+Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Quelltresoren – Laborwerte Pro und Medikamentenplan Pro – in den v180 HalDo DataVault. Die Übertragung ist ausdrücklich nutzergesteuert:
+
+1. Der Nutzer legt den v180 DataVault separat an und entsperrt ihn. Der Migrationsassistent bleibt auch bei gesperrtem Ziel sichtbar und kann den DataVault öffnen.
+2. Die bisherigen Quell-Passphrasen werden eingegeben. Der Assistent entschlüsselt die v167-Umschläge nur temporär im Arbeitsspeicher und erstellt eine Bestandsübersicht ohne medizinische Inhalte.
+3. Die Passphrasen werden direkt nach der Prüfung aus den Eingabefeldern entfernt. Vor dem Schreibvorgang müssen sie erneut eingegeben werden.
+4. Nach ausdrücklicher Bestätigung werden die Quelldaten erneut entschlüsselt, gegen die zuvor bestätigte Bestandsübersicht geprüft und einzeln in den Ziel-Tresor geschrieben.
+5. Jeder neu geschriebene Datensatz wird sofort über die v180-API zurückgelesen und inhaltlich verglichen.
+6. Ein erneuter Lauf erkennt bereits verifizierte Einträge über die Kombination aus Quell-App-ID und Quell-Datensatz-ID. Bereits erfolgreich geschriebene Einträge werden nicht doppelt angelegt.
+
+### Technische Änderungen
+
+- `js/haldo-v167-medical-apps.js`: ergänzt `H.MedicalVault.exportForMigration(appId, passphrase)`. Die Methode ist read-only: Sie verändert keine v167-Umschläge, legt keine Klartextkopie im Browser-Speicher an und entsperrt nicht dauerhaft den v167-App-Tresor.
+- `js/haldo-v183-medical-vault-migration.js`: neue App, registriert als `medical-vault-migration-pro` in der bestehenden Featured-Registry und Kategorie M. Die App verwendet ausschließlich die vorhandene v180-`H.DataVault`-Schnittstelle.
+- `index.html`: lädt das neue Modul nach v167 sowie v180–v182; die Ladefolge bleibt explizit und nachvollziehbar.
+- `scripts/test-medical-vault-migration.mjs`: Vertragsprüfungen für Registrierung, Ziel-Tresor-Sperre, Datenvorschau ohne Inhalte, Wiederholbarkeit, Konflikte, doppelte IDs sowie Datensatz- und Kapazitätsgrenzen.
+- `scripts/fixtures/medical-vault-migration.html` und `scripts/test-medical-vault-migration-browser.mjs`: isolierte Chromium-Testumgebung für synthetische Quellumschläge und die echten v167-/v180-Speicherimplementierungen.
+- `.github/workflows/medical-vault-migration.yml`: unabhängiger Syntax-, Vertrags- und Browser-E2E-Lauf auf dem Feature-Branch.
+
+### Sicherheits- und Datenintegritätsregeln
+
+- Quell-Backups und Quell-`localStorage`-Umschläge werden nie automatisch überschrieben oder gelöscht.
+- Es findet keine Cloud-Übertragung statt. Der Migrationstest benutzt ausschließlich künstliche Testdaten.
+- Quell-Datensatz-IDs bleiben als Migrationsmetadaten erhalten; im v180-Ziel erzeugt DataVault eigene Ziel-IDs. Alte `h167-`-IDs werden nicht als v180-Datensatz-IDs wiederverwendet.
+- Das Ziel-DataVault muss bereits vorhanden und entsperrt sein. Die Migration legt keinen Ziel-Tresor heimlich an.
+- Doppelte Quell-IDs, abweichende bereits importierte Datensätze, ungültige Daten oder überschrittene Größen-/Kapazitätsgrenzen stoppen die Migration vor einem neuen Schreibvorgang.
+- v180-Grenzen werden eingehalten: maximal 2 MB pro Datensatz und 5.000 Ziel-Datensätze. Die v167-Quellprüfung begrenzt eine Quellliste auf 50.000 Datensätze.
+- Ein Abbruch nach erfolgreichen Einzelschreibvorgängen lässt die geprüften Zielkopien bestehen. Ein neuer Lauf ist anhand der Quellkennungen idempotent und kann fortsetzen. Quelldaten bleiben dabei erhalten.
+- Die Quell-Passphrase wird nicht gespeichert. Medizinische Feldwerte erscheinen nicht in Prüfberichten oder CI-Logs.
+
+### Prüfstatus und offene Grenzen
+
+- Der Vertrags-Test prüft Registrierung, dynamische Kategorie M, gesperrtes Ziel, Vorschau ohne medizinische Inhalte, SHA-256-Snapshot der Quellbestände, Fehlerzähler, Konfliktstopp sowie Größen- und Kapazitätsgrenzen.
+- Der Vorschau-Snapshot enthält ausschließlich einen flüchtigen SHA-256-Fingerabdruck der entschlüsselten Datensatzliste. Ändert sich ein Quelldatensatz nach der Vorschau – auch bei unveränderter Datensatzanzahl –, wird vor dem ersten neuen Schreibvorgang abgebrochen. Der Fingerabdruck wird nicht gespeichert und nicht im UI-Bericht angezeigt.
+- Schreib- und Rücklesefehler werden korrekt gezählt. Ein Teilimport kann anhand der Quellkennungen idempotent fortgesetzt werden; Quelldatensätze und Quell-Backups bleiben erhalten.
+- Der echte Chromium-Migrationstest erzeugt synthetische AES-GCM-v167-Quellumschläge, verwendet die v167-Entschlüsselungslogik und den echten v180-IndexedDB-DataVault und prüft Ziel-Rücklesen, unveränderte Quell-Chiffretexte, idempotente Wiederholung sowie Konfliktstopp.
+- [GitHub Actions Run #46189161367](https://github.com/haldoaios-Official/HalDo/actions/runs/46189161367): vorheriger vollständiger Arztbuch-/Medizin-Browserlauf erfolgreich; **94 Prüfungen** bestanden.
+- [GitHub Actions Run #46190200569](https://github.com/haldoaios-Official/HalDo/actions/runs/46190200569) auf Code-Commit `3d838487a4c3674fe1815c595116461ca045560c`: Syntaxprüfung, Vertragsprüfung, echter verschlüsselter Chromium-Migrationstest und vollständige Medizin-App-Browserregression erfolgreich; **95 Prüfungen** bestanden.
+- Der Gesamttest prüft nun zusätzlich den echten Benutzerweg aus dem A–Z-App-Verzeichnis: Kategorie M öffnen, Migrationskarte auswählen, HalDo-Begrüßungsbildschirm bestätigen, Migrationsfenster tatsächlich öffnen und sicherstellen, dass die Schreibaktion vor der Bestandsprüfung deaktiviert ist.
+- Diese Prüfungen nutzen synthetische Testdaten. Sie sind keine Datenschutz-Folgenabschätzung, keine klinische Validierung und keine Freigabe zur Speicherung echter Patientendaten.
+- Kein automatischer v167-zu-v180-Import, keine Quelllöschung, kein Merge nach `main` und kein GitHub-Pages-Release wurde ausgeführt.
+
+
+### PR- und Integrationsstatus für Medical Vault Migration Pro
+
+- [PR #8 – Add HalDo Medical Vault Migration Pro on top of v182](https://github.com/haldoaios-Official/HalDo/pull/8) ist als Draft geöffnet und zielt bewusst auf `work-v167-medical-apps`, also die medizinische Basis aus PR #1.
+- Der Feature-Branch liegt derzeit 31 Commits vor und 0 Commits hinter seiner Zielbasis. Das Feature umfasst 10 geänderte Dateien, 1.241 Ergänzungen und 16 Löschungen.
+- Der erfolgreich geprüfte Code-Commit ist `3d838487a4c3674fe1815c595116461ca045560c`. Der PR bleibt Draft und wird nicht automatisch gemergt.
+- [GitHub Actions Run #46190200569](https://github.com/haldoaios-Official/HalDo/actions/runs/46190200569) bestätigt auf diesem Commit alle drei Prüfschritte einschließlich der vollständigen Regression mit 95 erfolgreichen Prüfungen.
+- Nächste Freigabeschritte: medizinische Basis PR #1 konfliktfrei synchronisieren und anschließend die Migration gemeinsam mit dem v167/v180 Browser-Test auf der integrierten Basis erneut prüfen.

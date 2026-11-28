@@ -425,6 +425,61 @@
     render();
   }
 
+  // Explicit, read-only export used only by the separately launched migration assistant.
+  // It decrypts a source envelope into a temporary copy without unlocking or changing
+  // the source vault, writing plaintext, or altering the original encrypted backup.
+  function exportForMigration(id, passphrase) {
+    var config = configs.find(function (item) { return item.id === id; });
+    if (!config) return Promise.reject(new Error('Unbekannte Medical-Vault-Quelle: ' + id));
+    if (!cryptoReady()) return Promise.reject(new Error('Migration benötigt HTTPS und Web Crypto.'));
+
+    var raw;
+    try {
+      raw = window.localStorage.getItem(config.key);
+    } catch (error) {
+      return Promise.reject(new Error('Quell-Tresor konnte nicht sicher gelesen werden: ' + error.message));
+    }
+    if (raw === null) return Promise.resolve([]);
+    if (typeof passphrase !== 'string' || passphrase.length < 12 || passphrase.length > 200) {
+      return Promise.reject(new Error('Für den vorhandenen Quell-Tresor wird die bisherige Passphrase benötigt (12–200 Zeichen).'));
+    }
+
+    var envelope;
+    try {
+      envelope = JSON.parse(raw);
+    } catch (_) {
+      return Promise.reject(new Error('Quell-Tresor ist beschädigt: Das verschlüsselte Datenformat ist kein gültiges JSON.'));
+    }
+
+    return decryptEnvelope(envelope, passphrase).then(function (temporaryVault) {
+      var exported;
+      try {
+        exported = JSON.parse(JSON.stringify(temporaryVault.records));
+      } catch (_) {
+        throw new Error('Quell-Datensätze konnten nicht sicher kopiert werden.');
+      } finally {
+        // Best-effort cleanup of temporary references. The original localStorage
+        // ciphertext is intentionally left untouched.
+        if (temporaryVault && Array.isArray(temporaryVault.records)) {
+          temporaryVault.records.forEach(function (record) {
+            if (record && typeof record === 'object') {
+              Object.keys(record).forEach(function (key) { record[key] = null; });
+            }
+          });
+          temporaryVault.records.length = 0;
+        }
+        if (temporaryVault && Array.isArray(temporaryVault.persistedRecords)) {
+          temporaryVault.persistedRecords.length = 0;
+        }
+        if (temporaryVault) {
+          temporaryVault.key = null;
+          if (temporaryVault.salt && typeof temporaryVault.salt.fill === 'function') temporaryVault.salt.fill(0);
+        }
+      }
+      return exported;
+    });
+  }
+
   function registerConfig(config) {
     if (!config || typeof config !== 'object' || !/^[a-z0-9-]{2,80}$/.test(String(config.id || ''))) {
       throw new Error('Ungültige Medical-Vault-App-Konfiguration.');
@@ -471,7 +526,8 @@
     },
     getRegisteredApps:function () {
       return configs.map(function (config) { return {id:config.id,title:config.title,icon:config.icon,category:config.category || null,version:config.version || BUILD}; });
-    }
+    },
+    exportForMigration:exportForMigration
   };
 
   configs.forEach(function (config) {
