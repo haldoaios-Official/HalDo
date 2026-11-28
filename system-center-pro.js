@@ -309,6 +309,7 @@
   }
   var EVIDENCE_STORAGE_KEY = 'haldo.system-center.acceptance-evidence.v1';
   function readEvidenceStore() {
+    if (typeof localStorage === 'undefined') return {};
     try {
       var parsed = JSON.parse(localStorage.getItem(EVIDENCE_STORAGE_KEY) || '{}');
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
