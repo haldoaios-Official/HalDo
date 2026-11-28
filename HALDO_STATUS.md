@@ -177,3 +177,11 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Korrekturcommit: 03105fc91c9f42c70489a968e48a935acbb55b83.
 - GitHub-Actions-Lauf #157 ist erfolgreich abgeschlossen. Alle Syntax-, Vertrags-, Abhängigkeits-, Script-Order-, Runtime-Error-Monitor- und Chromium-Browserabnahmeschritte waren erfolgreich: https://github.com/haldoaios-Official/HalDo/actions/runs/46163712283.
 - Der aktuelle Branch-Head enthält danach nur noch die Statusdokumentation; der getestete Code-Stand ist unverändert.
+
+### System Center: sichtbare Projektarbeiten und CI-Nachweis (28.11.2026)
+
+- Die Projektübersicht im System Center führt jetzt zusätzlich HalDo App Dependency Monitor Pro, HalDo Human3D Capability Audit und HalDo Early Error Capture auf.
+- Ein eigener Nachweisbereich zeigt den letzten vollständigen CI-/Chromium-Lauf #157, den exakt geprüften Code-Commit und den direkten Link zu GitHub Actions.
+- Die Oberfläche kennzeichnet ausdrücklich, dass der Testnachweis nur für den genannten Code-Commit gilt und keine manuelle Vollabnahme aller Apps oder Fertigstellung aller 375 Planplätze bedeutet.
+- system-center-pro.js, scripts/test-system-center-contract.mjs und scripts/test-system-center-browser.mjs wurden dafür erweitert.
+- Neuer CI-Lauf für diese UI-Erweiterung steht noch aus.
