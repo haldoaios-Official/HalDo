@@ -129,3 +129,14 @@ Der inzwischen gemergte PR #6 hat seit diesem gemeinsamen Vorgänger genau einen
 ### Sicherheitsentscheidung
 
 Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, kein PR umgebased und nichts gemergt. Die GitHub-API bestätigt die Abstände und die geänderten Dateien; sie liefert hier aber keinen geprüften Konflikt-Resolution-Diff. Daher erfolgt keine automatische Überschreibung von index.html und kein Force-Push. Der nächste sichere Schritt ist eine gezielte, nachvollziehbare Merge-Auflösung auf einem separaten Integrationsbranch, gefolgt von Browser-/CI-Tests, bevor die ursprünglichen PR-Branches aktualisiert werden.
+
+
+### Nachprüfung PR #1: Launcher-Differenz und vorhandener E2E-Nachweis (28.11.2026)
+
+- Der aktuelle PR-#1-Head `45473e41158e988b21e3774721596d9a4986e6f9` hat einen erfolgreichen Lauf des Workflows **HalDo v167 Medical Apps Browser Tests**, Run **#279**: https://github.com/haldoaios-Official/HalDo/actions/runs/45946403337.
+- Der erfolgreiche Lauf ist ein belastbarer Nachweis für die dort enthaltenen medizinischen Browserprüfungen, aber kein Nachweis für die Integration der nach PR #1 gemergten Media-Studio-Dateien aus PR #6.
+- Direkter Dateivergleich der beiden Branches bestätigt: `main` hat im Medien-Menü die Aufrufe `HalDo.MusicStudio.open()` und `HalDo.VideoStudio.open()` sowie am Dateiende die Script-Tags `music-studio-pro.js` und `video-studio-pro.js`. PR #1 hat an derselben Menüposition noch den generischen `factory.text(..., 'music_studio', ...)`-Platzhalter und enthält die beiden Media-Studio-Script-Tags nicht.
+- Der PR-#1-Branch enthält dagegen weiterhin seine v167–v182-Modul-Script-Tags. Eine sichere Integration muss also beides kombinieren: den medizinischen Script-Ladeblock aus PR #1 behalten und die zwei Media-Studio-Aufrufe samt Script-Einbindungen aus `main` ergänzen.
+- Der Datei-Patch-Endpunkt liefert für die sehr große `index.html` keinen Patch (`patch: null`). Deshalb wurde keine automatisierte oder pauschale Dateiüberschreibung vorgenommen. Vor dem Synchronisieren ist ein vollständiger, gezielter Merge-Diff bzw. eine echte Browserabnahme des kombinierten Zustands erforderlich.
+
+**Nächster konkreter Test:** Nach einer separaten Integrationsbranch-Erstellung muss der Chromium-Test mindestens bestätigen: (1) alle v167–v182-Scripts werden weiterhin geladen, (2) Music Studio Pro öffnet genau einmal, (3) Video Studio Pro öffnet genau einmal, (4) die 375er-Katalog-/Launcher-Registry bleibt konsistent und (5) keine doppelten MusicStudio-Registrierungen entstehen.
