@@ -259,7 +259,7 @@ Diese Tabelle ersetzt ältere Merge-/Check-Angaben in den Abschnitten 3, 8 und 1
 | [#4 Update Center v166](https://github.com/haldoaios-Official/HalDo/pull/4) | `fix/haldo-v166-update-version-20261127` · `7428d80860cafcd562c5fb668b588ab76491eed3` | 5 voraus / 2 zurück | **clean / mergebar** | [Update-Center-Versionstest – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46159910044) |
 | [#5 Native Music Studio Pro Max](https://github.com/haldoaios-Official/HalDo/pull/5) | `feature/native-music-studio-pro-20261127` · `78f8c5c9d332e67fe2ddbe2cc65da1186a04095c` | 5 voraus / 2 zurück | **dirty – nicht mergebar** | Für diesen PR-Head wurden **keine Check-Runs** zurückgegeben. |
 | [#6 Music & Video Studio v166](https://github.com/haldoaios-Official/HalDo/pull/6) | Gemergt am 27.11.2026 | – | **gemergt** | Übernommene Media-Studio-Basis in `main`. |
-| [#7 System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) | `feature/haldo-system-center-pro-20261128` · `0140cbcfa6ee343bd1af61d121cf5a79e7b5719d` (Status-Commit) | 212 voraus / 1 zurück | `mergeable: true`, `mergeable_state: unstable`; PR weiterhin offen | [Aktuelle Syntax-, Vertrags- und Chromium-Prüfung – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46170047568) |
+| [#7 System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) | `feature/haldo-system-center-pro-20261128` · `7b7515976e814be17ac4c964f9fb8eef5004015f` | 216 voraus / 1 zurück | `mergeable: true`, `mergeable_state: unstable`; PR weiterhin offen | [Run #185 – vollständige Syntax-, Vertrags-, Abhängigkeits- und Chromium-Prüfung erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46170321608) |
 
 ### Was daraus folgt
 
@@ -326,3 +326,24 @@ Die Quellmodule wurden direkt auf dem medizinischen PR-#1-Branch geprüft. **Der
 - Für den vorherigen PR-#7-Head `9d3ae3d0ad995961809e70be1a8c8bd45361fa25` ist [Run #46170147023](https://github.com/haldoaios-Official/HalDo/actions/runs/46170147023) erfolgreich abgeschlossen. Für den reinen Dokumentationscommit `e887e4e` wurde bei der Live-Abfrage kein eigener Check-Run zurückgegeben.
 - Die aktuelle PR-API meldet `mergeable: true`, `mergeable_state: clean`; PR #7 bleibt offen und ist nicht gemergt. GitHub Pages wurde nicht neu veröffentlicht.
 - Der v167-/v180-Speicherabgleich ist ein dokumentierter Integrationsblocker für eine spätere Vereinheitlichung, kein bereits umgesetzter Migrationscode.
+
+
+## 13. Live-Nachprüfung und nächste App-Paarung (28.11.2026, 22:xx CET)
+
+### PR #7 – aktueller GitHub-Stand
+- Aktueller PR-Head: `7b7515976e814be17ac4c964f9fb8eef5004015f`.
+- Branchvergleich gegen `main` (`7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24)): **216 Commits voraus, 1 Commit zurück**.
+- Der einzige Commit Rückstand entfernt `Astronaut.glb` aus `main`. Die Datei ist auf dem PR-Branch noch vorhanden. In der `index.html` beider Branches wurde kein direkter Verweis auf `Astronaut.glb` gefunden; weitere mögliche HTML-/Asset-Referenzen müssen vor einer Entscheidung vollständig geprüft werden. Deshalb wird das Asset nicht automatisch gelöscht oder überschrieben.
+- GitHub meldet `mergeable: true`, aber `mergeable_state: unstable`. PR #7 bleibt offen; kein Merge und kein Pages-Release.
+- [GitHub Actions Run #185](https://github.com/haldoaios-Official/HalDo/actions/runs/46170321608) wurde für den aktuellen PR-Head erfolgreich abgeschlossen. Alle 19 Prüfschritte einschließlich Chromium-System-Center-Browserabnahme waren erfolgreich.
+- Dieser Test belegt den geprüften System-Center-/Runtime-Vertrag, nicht die manuelle Fertigstellung aller 375 geplanten Apps.
+
+### Nächste App-Paarung – Bestandsabgleich
+- `arztbuch.js` enthält bereits einen einfachen Abschnitt „Krankenkasse & Überweisungen“ sowie allgemeine Sexualaufklärungsinhalte. Das ist kein Nachweis eigenständiger, vollständiger Apps.
+- PR #1 enthält bereits HalDo Arzttermine & Überweisungen Pro (v173) sowie Krankheits- und Medikamentenlexika (v174). Diese bestehenden Module dürfen nicht dupliziert werden.
+- In den geprüften Modulen wurde keine eigenständige HalDo Krankenkasse Pro und keine eigenständige HalDo Sexualbildung Pro nachgewiesen.
+- Nächste geplante Paarung: **HalDo Krankenkasse Pro** und **HalDo Sexualbildung Pro**. Vor der Implementierung sind Registry-/Kategorie-IDs, Speicher- und Datenschutzgrenzen, fachliche Inhalte, App-Fensterintegration und Browser-Vertragstests festzulegen.
+- Krankenkassen-App: zunächst Dokumenten-/Kontakt-/Versicherungsdaten-Organisation und Fristenübersicht; keine erfundene direkte Kassenanbindung oder Leistungszusage.
+- Sexualbildungs-App: altersangemessene, sachliche Gesundheitsbildung mit Quellen, Privatsphäre und klaren Grenzen; keine Diagnose und keine individualisierte Behandlung.
+
+**Änderungsumfang dieses Nachtrags:** Nur diese Statusdatei. Keine App-Datei, Registry, Launcher-Integration, Branchbasis oder Live-Version wurde verändert.
