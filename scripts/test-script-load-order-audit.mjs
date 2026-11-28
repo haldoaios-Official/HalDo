@@ -63,13 +63,19 @@ function testFixture() {
   const fixture = `
     <script src="three.js"></script>
     <script src="OrbitControls.js"></script>
+    <script src="GLTFLoader.js"></script>
+    <script src="DRACOLoader.js"></script>
+    <script src="js/haldo-living-identity.js"></script>
+    <script src="js/haldo-identity-bridge.js"></script>
+    <script src="js/haldo-welcome-motion.js"></script>
+    <script src="js/haldo-angel-emblem.js"></script>
     <script async src="analytics.js"></script>
     <script defer src="later.js"></script>
     <script id="haldo-v167-runtime-error-monitor">window.monitor = true;</script>
     <script>window.afterMonitor = true;</script>
   `;
   const report = inspectScriptOrder(fixture);
-  assert.equal(report.scripts.length, 6);
+  assert.equal(report.scripts.length, 12);
   assert.equal(report.scripts[0].execution, 'parser-blocking');
   assert.equal(report.scripts[2].execution, 'async');
   assert.equal(report.scripts[3].execution, 'defer');
