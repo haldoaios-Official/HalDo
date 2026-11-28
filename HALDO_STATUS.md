@@ -34,7 +34,7 @@
 | [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | GitHub meldet `clean`; Branch ist 5 Commits voraus und 1 zurück gegenüber `main`. Versionsvertragstest und Inline-Script-Kompilierung erfolgreich (Run #3); kein Live-Browser-/Deployment-Test |
 | [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | GitHub meldet `dirty` / nicht mergebar; Branch divergiert von `main` (5 voraus, 1 zurück). Keine Check-Runs am PR-Head; noch keine vollständige DAW |
 | [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR |
-| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor, Human3D und CI-Nachweis | Offen · nicht Draft | 201 Commits voraus, 1 hinter `main` (Main löschte Astronaut.glb); REST meldet mergebar, aber `unstable`. Vollständige Prüfkette inkl. Chromium für Code-Commit #168 erfolgreich; Run #169 bestätigt den nachfolgenden Branch-Stand. 17 geänderte Dateien |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor, Human3D und CI-Nachweis | Offen · nicht Draft | 202 Commits voraus, 1 hinter `main` (Main löschte Astronaut.glb); REST meldet mergebar, aber `unstable`. Vollständige Prüfkette inkl. Chromium für Code-Commit #168 erfolgreich; Run #169 bestätigt den nachfolgenden Branch-Stand. 17 geänderte Dateien |
 
 **Wichtig:** Die PRs #1–#5 und #7 sind getrennte Vorschläge. Ein offener PR wird nicht automatisch in einen anderen offenen PR oder in `main` übernommen. PR #6 ist als gemergt auffindbar.
 
@@ -196,7 +196,7 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 ### Branch-Abgleich nach Main-Änderung (28.11.2026)
 
 - `main` erhielt Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24` („Delete Astronaut.glb“), nachdem der PR-#7-Code-Testlauf #160 gestartet wurde.
-- PR #7 ist beim letzten Vergleich 201 Commits voraus und 1 Commit hinter `main`. Die GitHub-Pull-Request-API meldete `mergeable: true`, `mergeable_state: unstable`; der Branch ist also nicht als sauber synchronisiert zu behandeln.
+- PR #7 ist beim letzten Vergleich 202 Commits voraus und 1 Commit hinter `main`. Die GitHub-Pull-Request-API meldete `mergeable: true`, `mergeable_state: unstable`; der Branch ist also nicht als sauber synchronisiert zu behandeln.
 - Die Main-Änderung betrifft ausschließlich die Datei Astronaut.glb. Der Entwicklungsbranch wurde nicht automatisch rebased oder verändert; der Testlauf #160 prüft den Branch-Stand vor einer möglichen Synchronisierung.
 - Vor einem Merge ist die Entfernung der GLB-Datei gegen die Anatomie-/Avatar-Asset-Verwendung zu prüfen. Es wurde weder gemergt noch rebaset.
 
