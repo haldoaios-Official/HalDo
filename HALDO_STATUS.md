@@ -157,3 +157,14 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - `main` enthält bereits die separate v166-Integration über `music-studio-pro.js` und `video-studio-pro.js`. PR #5 bringt ein anderes Modul `music-studio.js` mit eigener `HalDo.MusicStudio`-Bridge. Vor einer Zusammenführung muss durch einen expliziten Vertragstest geklärt werden, welche Implementierung der kanonische Launcher aufruft und dass nicht beide Module dieselbe globale API überschreiben.
 
 **Sicherheitsentscheidung:** PR #2 bleibt bis zur Klärung seiner Branchbasis und Mergebarkeit offen. PR #5 erhält vor einer Integration zuerst einen reproduzierbaren CI-/Browser-Test für den tatsächlichen Audio-Lifecycle, Fensteröffnung/-schließung, Projekt-Speicherung, WAV-Export und die eindeutige `HalDo.MusicStudio`-Registrierung. Kein PR wurde gemergt oder umgeschrieben.
+
+
+### Frühe Fehlererfassung vor dem Runtime Monitor (28.11.2026)
+
+- index.html enthält jetzt direkt vor dem ersten externen Three.js-Script einen kleinen Early-Capture-Bootstrap.
+- Er puffert maximal 50 frühe error- und unhandledrejection-Ereignisse im Arbeitsspeicher; die Werte werden vor dem Puffern heuristisch redigiert.
+- Sobald der bestehende HalDo Runtime Error Monitor Pro initialisiert wird, übernimmt er die gepufferten Ereignisse und entfernt die frühen Listener. Dadurch sollen Ereignisse nicht doppelt gezählt werden.
+- Die bestehende Runtime-Monitor-Oberfläche, der begrenzte 100-Ereignis-Speicher, Export und Launcher bleiben erhalten.
+- Der Vertragstest prüft jetzt frühe Ereignisse vor dem Monitorstart, Übergabe, Queue-Leerung, Redigierung und Entfernung der frühen Listener.
+- Grenze: Der Bootstrap kann keine Parserfehler oder Ressourcenfehler erfassen, die vor seiner eigenen Ausführung entstehen. Er ersetzt keine Browser-Telemetrie und sendet keine Daten an einen Server.
+- Der Code ist auf dem PR-#7-Branch ergänzt; ein neuer CI-Lauf steht bis zum Abschluss der Workflow-Ausführung noch aus.
