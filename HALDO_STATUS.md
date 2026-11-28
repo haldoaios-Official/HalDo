@@ -181,21 +181,27 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 ### System Center: sichtbare Projektarbeiten und CI-Nachweis (28.11.2026)
 
 - Die Projektübersicht im System Center führt jetzt zusätzlich HalDo App Dependency Monitor Pro, HalDo Human3D Capability Audit und HalDo Early Error Capture auf.
-- Ein eigener Nachweisbereich zeigt den letzten vollständigen CI-/Chromium-Lauf #157, den exakt geprüften Code-Commit und den direkten Link zu GitHub Actions.
+- Ein eigener Nachweisbereich zeigt den vollständigen CI-/Chromium-Lauf #166, den exakt geprüften Code-Commit `40a65544a097f05be0e5e8e371e8e6baa0cdd3b4` und den direkten Link zu GitHub Actions.
 - Die Oberfläche kennzeichnet ausdrücklich, dass der Testnachweis nur für den genannten Code-Commit gilt und keine manuelle Vollabnahme aller Apps oder Fertigstellung aller 375 Planplätze bedeutet.
 - system-center-pro.js, scripts/test-system-center-contract.mjs und scripts/test-system-center-browser.mjs wurden dafür erweitert.
-- Neuer CI-Lauf für diese UI-Erweiterung steht noch aus.
+- Die vollständige CI-Prüfkette einschließlich Chromium-System-Center-Browserabnahme war auf dem zugrunde liegenden Code-Commit erfolgreich: [Run #166](https://github.com/haldoaios-Official/HalDo/actions/runs/46167265815). Die anschließende Aktualisierung der sichtbaren Nachweisreferenz auf Run #166 wird in [Run #167](https://github.com/haldoaios-Official/HalDo/actions/runs/46167425510) erneut geprüft; dieser Lauf ist beim Dokumentationsstand noch ausstehend.
 
 ### Sichtbarkeit des Early Error Capture in der Systemzentrale (28.11.2026)
 
 - Die Übersicht „Was bisher in HalDo gebaut wurde“ führt Early Error Capture jetzt als eigenen Baustein auf.
 - Die Beschreibung nennt sowohl die Übergabe an den vorhandenen Runtime Error Monitor als auch die Grenzen: keine Serverübertragung; Parser- und frühe Ressourcenfehler sind nicht abgedeckt.
 - Neue Regressionstests sichern die sichtbare Kachel, die ehrliche Grenzbeschreibung und die Position des Bootstrap-Scripts vor dem ersten externen Three.js-Script.
-- Ein neuer CI-Lauf ist nach dem Code-Commit erforderlich; bis zum Abschluss wird kein Testerfolg behauptet.
+- Die sichtbare Kachel, Grenzbeschreibung und Bootstrap-Position wurden durch Run #166 erfolgreich geprüft: https://github.com/haldoaios-Official/HalDo/actions/runs/46167265815.
 
 ### Branch-Abgleich nach Main-Änderung (28.11.2026)
 
 - `main` erhielt Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24` („Delete Astronaut.glb“), nachdem der PR-#7-Code-Testlauf #160 gestartet wurde.
-- PR #7 ist daher beim letzten Vergleich 193 Commits voraus und 1 Commit hinter `main`; GitHub meldet den PR weiterhin als mergebar.
+- PR #7 ist beim letzten Vergleich 193 Commits voraus und 1 Commit hinter `main`. Die GitHub-Pull-Request-API meldete `mergeable: true`, `mergeable_state: unstable`; der Branch ist also nicht als sauber synchronisiert zu behandeln.
 - Die Main-Änderung betrifft ausschließlich die Datei Astronaut.glb. Der Entwicklungsbranch wurde nicht automatisch rebased oder verändert; der Testlauf #160 prüft den Branch-Stand vor einer möglichen Synchronisierung.
 - Vor einem Merge ist die Entfernung der GLB-Datei gegen die Anatomie-/Avatar-Asset-Verwendung zu prüfen. Es wurde weder gemergt noch rebaset.
+
+### Nachweisreferenz im System Center aktualisiert (28.11.2026)
+
+- Die System-Center-Karte verweist jetzt auf den vollständigen erfolgreichen Lauf #166 und den getesteten Code-Commit `40a65544a097f05be0e5e8e371e8e6baa0cdd3b4`.
+- Vertrags- und Chromium-Browserprüfungen kontrollieren die Run- und Commit-Referenzen sowie die direkten GitHub-Links.
+- [Run #167](https://github.com/haldoaios-Official/HalDo/actions/runs/46167425510) prüft diese Aktualisierung; Ergebnis beim letzten Dokumentationsstand noch ausstehend.
