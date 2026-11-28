@@ -133,6 +133,10 @@ try {
   assert.match(await detail.innerText(), /HalDo QA/);
   assert.match(await detail.innerText(), /Version: test-commit-abc123/);
   assert.match(await detail.innerText(), /Kriterien noch nicht einzeln abgenommen/);
+  const localEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
+  assert.equal(localEvidence.length, 1, 'Evidence is stored for the selected app in browser-local storage');
+  assert.equal(localEvidence[0].result, 'passed');
+  assert.equal(localEvidence[0].issueRef, 'HALDO-TEST-1');
 
   const portableBundle = await page.evaluate(() => JSON.stringify(window.HalDo.SystemCenter.createEvidenceBundle()));
   const [evidenceDownload] = await Promise.all([
@@ -161,10 +165,6 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-evidence-transfer-status]')?.innerText.includes('1 Duplikate übersprungen'));
   restoredEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
   assert.equal(restoredEvidence.length, 1, 'Repeated import is idempotent and does not duplicate evidence');
-  const localEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
-  assert.equal(localEvidence.length, 1, 'Evidence is stored for the selected app in browser-local storage');
-  assert.equal(localEvidence[0].result, 'passed');
-  assert.equal(localEvidence[0].issueRef, 'HALDO-TEST-1');
   const appAfterEvidence = await page.evaluate(() => window.HalDo.SystemCenter.inventory().find(app => app.id === 'system-center'));
   assert.equal(appAfterEvidence.acceptanceStatus, 'evidence-recorded-not-accepted', 'A single evidence record does not automatically mark app acceptance complete');
   assert.ok(appAfterEvidence.acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested'), 'Criteria remain untested until individually verified');
