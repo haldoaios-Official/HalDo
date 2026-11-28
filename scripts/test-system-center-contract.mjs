@@ -318,6 +318,21 @@ assert.equal(planAudit.registeredInCatalog, 4, 'Registry overlap includes later 
 assert.equal(planAudit.unassignedPlanSlots, 16, 'Unassigned plan slots remain visible as a gap');
 assert.equal(H.Registry.totalCount(), 22, 'The planned slot count is preserved');
 
+const progressReport = H.SystemCenter.progressReport();
+assert.equal(progressReport.reportType, 'haldo-az-development-progress');
+assert.equal(progressReport.summary.plannedSlots, 22);
+assert.equal(progressReport.summary.categoryCount, 2);
+assert.equal(progressReport.summary.categoryAssignments, 6);
+assert.equal(progressReport.summary.uniqueCatalogIds, 5);
+assert.equal(progressReport.summary.duplicateCategoryAssignments, 1);
+assert.equal(progressReport.summary.planSlotsWithoutCatalogId, 16);
+assert.ok(progressReport.apps.some(app => app.id === 'planned-demo'), 'Progress report includes real catalogue-only app IDs');
+assert.equal(progressReport.interpretation.unassignedSlotsHaveNoInventedAppIds, true, 'Unassigned plan slots are counted rather than fabricated');
+assert.equal(progressReport.interpretation.catalogueMembershipDoesNotMeanImplementationComplete, true, 'Catalogue membership is not represented as completion');
+assert.match(source, /A–Z-Fortschritt als JSON/, 'System Center exposes a visible JSON progress export');
+assert.match(source, /data-action="progress-export"/, 'JSON progress export is wired to a real action');
+assert.match(source, /progress-export'\) exportProgressReport\(\)/, 'JSON progress export action invokes the report download');
+
 const aProgress = H.SystemCenter.categoryProgress('A');
 assert.equal(aProgress.planned, 10, 'Category progress keeps the planned capacity for the selected letter');
 assert.equal(aProgress.catalogIds, 4, 'Category progress counts de-duplicated catalogue IDs from both catalogue sources');
