@@ -348,6 +348,10 @@ assert.match(source, /categoryFilter\.value = categoryButton\.dataset\.filterCat
 assert.match(source, /inventorySection\.scrollIntoView/, 'Selecting a category brings its filtered inventory into view');
 assert.match(source, /categoryProgress:getCategoryProgress/, 'Per-category audit is available through the System Center runtime API');
 assert.match(source, /Module erkannt/, 'A-Z cards show how many implementation targets were recognized');
+assert.ok(source.includes('<b>🛡️ Early Error Capture</b>'), 'System Center build overview visibly lists the early error capture feature');
+assert.ok(source.includes('Parser- und frühe Ressourcenfehler sind nicht abgedeckt.'), 'System Center build overview explains early capture limitations');
+assert.ok(index.includes('<script id="haldo-early-error-capture">'), 'Early error capture bootstrap is present in the main page');
+assert.ok(index.indexOf('id="haldo-early-error-capture"') < index.indexOf('src="https://cdnjs.cloudflare.com/ajax/libs/three.js'), 'Early error capture runs before the first external Three.js library');
 assert.match(index, /<script src="system-center-pro\.js"><\/script>/, 'System Center script is included in index.html');
 assert.ok(index.indexOf('<script src="video-studio-pro.js"></script>') < index.indexOf('<script src="system-center-pro.js"></script>'), 'System Center loads after the studio modules');
 assert.ok(index.indexOf('moduleFor:function(id)') < index.indexOf('<script src="system-center-pro.js"></script>'), 'Dispatcher module resolver is available before System Center starts');
