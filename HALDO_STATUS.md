@@ -259,7 +259,7 @@ Diese Tabelle ersetzt ältere Merge-/Check-Angaben in den Abschnitten 3, 8 und 1
 | [#4 Update Center v166](https://github.com/haldoaios-Official/HalDo/pull/4) | `fix/haldo-v166-update-version-20261127` · `7428d80860cafcd562c5fb668b588ab76491eed3` | 5 voraus / 2 zurück | **clean / mergebar** | [Update-Center-Versionstest – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46159910044) |
 | [#5 Native Music Studio Pro Max](https://github.com/haldoaios-Official/HalDo/pull/5) | `feature/native-music-studio-pro-20261127` · `78f8c5c9d332e67fe2ddbe2cc65da1186a04095c` | 5 voraus / 2 zurück | **dirty – nicht mergebar** | Für diesen PR-Head wurden **keine Check-Runs** zurückgegeben. |
 | [#6 Music & Video Studio v166](https://github.com/haldoaios-Official/HalDo/pull/6) | Gemergt am 27.11.2026 | – | **gemergt** | Übernommene Media-Studio-Basis in `main`. |
-| [#7 System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) | `feature/haldo-system-center-pro-20261128` · `6bc35143656aaf54de7b245d2ca9b97f4210cb7e` | 212 voraus / 1 zurück | **clean / mergebar**, PR weiterhin offen | [Syntax-, Vertrags- und Chromium-System-Center-Prüfung – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46169554869) |
+| [#7 System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) | `feature/haldo-system-center-pro-20261128` · `0140cbcfa6ee343bd1af61d121cf5a79e7b5719d` (Status-Commit) | 212 voraus / 1 zurück | `mergeable: true`, `mergeable_state: unstable`; PR weiterhin offen | [Aktuelle Syntax-, Vertrags- und Chromium-Prüfung – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46170047568) |
 
 ### Was daraus folgt
 
@@ -268,10 +268,13 @@ Diese Tabelle ersetzt ältere Merge-/Check-Angaben in den Abschnitten 3, 8 und 1
 - **PR #3 ist kein unabhängiger Mainline-PR.** `clean` bezieht sich auf seine Basis `work-v167-medical-apps`, nicht auf `main`. Er bleibt Draft und folgt erst nach einer stabilen medizinischen Basis.
 - **PR #4 ist der kleinste derzeit sauber mergebare offene PR.** Sein erfolgreicher Test prüft den Versionsvertrag und die Syntax des betroffenen Inline-Scripts; er ist kein vollständiger Browser-/Release-Nachweis.
 - **PR #5 wird nicht blind zusätzlich integriert.** `main` enthält bereits PR #6 mit `music-studio-pro.js` und `video-studio-pro.js`; PR #5 bringt ein weiteres `HalDo.MusicStudio`-Modul. Vor einer späteren Entscheidung sind API-/Launcher-Vertrag, Audio-Lifecycle und Export in einem reproduzierbaren Browser-Test gegeneinander abzugleichen.
-- **PR #7 hat den aktuellen erfolgreichen CI-Nachweis und einen sauberen Merge-Status**, bleibt aber offen. Der geprüfte Commit ist noch nicht in `main` oder auf GitHub Pages veröffentlicht.
+- **PR #7 hat für den aktuellen Branch-Head einen erfolgreichen CI-Nachweis.** GitHub meldet beim letzten Abruf `mergeable: true`, aber `mergeable_state: unstable`; deshalb wird der Status nicht als uneingeschränkt freigegeben oder bereits gemergt dargestellt. Der PR bleibt offen und ist noch nicht in `main` oder auf GitHub Pages veröffentlicht.
 
 ### Nächster sicherer Integrationsschritt
 
 Für PR #1 wird zuerst eine isolierte Integrationslösung auf Basis des aktuellen `main` vorbereitet. Dabei müssen die v167–v182-Script-Einbindungen und die medizinischen Funktionen erhalten bleiben; gleichzeitig müssen die bereits gemergten Music-/Video-Studio-Aufrufe und deren Script-Tags aus `main` erhalten bleiben. Danach folgen mindestens der medizinische Chromium-/Vault-Test, Script-Load-Order- und Registry-Prüfungen. Erst nach einem sauberen Merge-Status und grünen Tests darf der PR erneut zur Merge-Entscheidung vorgelegt werden.
 
 **Nicht ausgeführt:** In dieser Aktualisierung wurde kein PR gemergt, kein Branch rebased oder force-gepusht und kein GitHub-Pages-Release ausgelöst. Die Änderung betrifft ausschließlich diese Statusdokumentation auf dem PR-#7-Feature-Branch.
+
+
+**Nachtrag zum PR-#7-Status:** Der Status-Audit wurde in Commit `0140cbcfa6ee343bd1af61d121cf5a79e7b5719d` auf `HALDO_STATUS.md` gespeichert. GitHub Actions hat den aktualisierten Branch-Head in [Run 46170047568](https://github.com/haldoaios-Official/HalDo/actions/runs/46170047568) erfolgreich geprüft. Die PR-API meldete danach weiterhin `mergeable: true`, aber `mergeable_state: unstable`; vor einer Merge-Entscheidung ist dieser Zustand erneut zu prüfen. Der Commit ändert nur die Statusdokumentation.
