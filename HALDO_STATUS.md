@@ -317,3 +317,12 @@ Die Quellmodule wurden direkt auf dem medizinischen PR-#1-Branch geprüft. **Der
 - Status-Audit-Commit: `9d3ae3d0ad995961809e70be1a8c8bd45361fa25`.
 - [GitHub Actions Run #46170147023](https://github.com/haldoaios-Official/HalDo/actions/runs/46170147023): Syntax-, Vertrags- und Chromium-System-Center-Prüfung **erfolgreich**.
 - Die zuletzt abgerufene PR-API meldete `mergeable: true` und `mergeable_state: clean`; PR #7 ist weiterhin offen. Das ist kein Merge- oder Pages-Release-Nachweis.
+
+
+### Aktualisierung nach v180-/v167-Tresorprüfung (28.11.2026)
+
+- Neuester PR-#7-Head: `e887e4eab2a17cc998d96300169c29629db4b872`.
+- Dieser Commit ändert ausschließlich `HALDO_STATUS.md`; der vorherige Code-/System-Center-Stand wurde dadurch nicht verändert.
+- Für den vorherigen PR-#7-Head `9d3ae3d0ad995961809e70be1a8c8bd45361fa25` ist [Run #46170147023](https://github.com/haldoaios-Official/HalDo/actions/runs/46170147023) erfolgreich abgeschlossen. Für den reinen Dokumentationscommit `e887e4e` wurde bei der Live-Abfrage kein eigener Check-Run zurückgegeben.
+- Die aktuelle PR-API meldet `mergeable: true`, `mergeable_state: clean`; PR #7 bleibt offen und ist nicht gemergt. GitHub Pages wurde nicht neu veröffentlicht.
+- Der v167-/v180-Speicherabgleich ist ein dokumentierter Integrationsblocker für eine spätere Vereinheitlichung, kein bereits umgesetzter Migrationscode.
