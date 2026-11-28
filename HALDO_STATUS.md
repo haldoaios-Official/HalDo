@@ -457,3 +457,14 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen. Kein Merge, Rebase oder Deployment wurde ausgeführt.
 
 **Änderungsumfang:** Abnahmeplan-Generator, App-Detailansicht, offene Kriterien im Dashboard, CSV-/JSON-Export sowie Vertrags- und Browserabnahmetests. Die Kriterien sind ein Prüfplan; die Apps selbst sind dadurch nicht automatisch funktional abgenommen.
+
+## 21. App-spezifisches Abnahmenachweis-Register (lokaler Browser-Speicher)
+
+- Das System Center besitzt jetzt in jeder App-Detailansicht ein Formular zum Erfassen konkreter Abnahmenachweise: Tester, Testdatum, getestete Version/Commit, Ergebnis (bestanden/fehlgeschlagen/blockiert), optionaler Reviewer, Ticket-/Issue-Referenz und reproduzierbare Testnotizen.
+- Pflichtfelder werden vor dem Speichern geprüft. Eingaben werden begrenzt und als strukturierte Datensätze im Browser-localStorage unter einem versionierten HalDo-Schlüssel gespeichert.
+- Die Oberfläche zeigt vorhandene Nachweise je App an. Der CSV-Export enthält zusätzlich die Anzahl der erfassten Nachweise; der JSON-Fortschrittsbericht verwendet Schema v3 und kennzeichnet den lokalen Speicherumfang.
+- **Wichtige Grenze:** Diese Datensätze bleiben auf dem jeweiligen Browserprofil/Gerät. Sie werden nicht automatisch an GitHub oder einen Server übertragen und sind kein zentral synchronisiertes Qualitätsregister.
+- Ein erfasster Nachweis setzt die App nicht automatisch auf „abgenommen“. Die individuellen Kriterien bleiben „Noch nicht geprüft“, bis ein eigener kriteriumsbezogener Prüfablauf und belastbare Belege vorliegen. Ein allgemeiner CI-Lauf ersetzt keine manuelle App-Abnahme.
+- Browser- und Vertragstests prüfen Formular, Pflichtfelder, lokale Speicherung, Abruf, Export-Schema und ausdrücklich, dass ein positiver Einzel-Nachweis die Kriterien nicht automatisch als bestanden markiert.
+- Der erste CI-Lauf nach Einführung schlug wegen einer veralteten CSV-Header-Erwartung im Vertragstest fehl. Die Erwartung wurde auf die zusätzliche Spalte „Erfasste Nachweise“ aktualisiert; der korrigierte Stand wird durch den nachfolgenden CI-Lauf geprüft.
+
