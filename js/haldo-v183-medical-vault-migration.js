@@ -318,10 +318,6 @@
   }
 
   function open() {
-    if (!H.DataVault.isUnlocked()) {
-      if (H.DataVault && typeof H.DataVault.open === 'function') H.DataVault.open();
-      return null;
-    }
     var rootId = 'haldo-v183-medical-migration-root';
     var windowId = H.Win.open('🔐 HalDo Medical Vault Migration Pro',
       '<div id="' + rootId + '" style="height:100%;overflow:auto"></div>',
@@ -345,7 +341,8 @@
         '<div style="font-size:28px">🔐</div><h2 style="margin:4px 0">HalDo Medical Vault Migration Pro</h2>' +
         '<p style="opacity:.78;margin:4px 0">Kontrollierte Übertragung aus Laborwerte Pro und Medikamentenplan Pro in den bereits entsperrten HalDo DataVault.</p></section>' +
         '<section style="padding:13px;border:1px solid var(--border,rgba(255,255,255,.15));border-radius:12px;margin:12px 0">' +
-        '<strong>Vorbereitung</strong><p style="opacity:.75">Das Ziel-DataVault muss bereits angelegt und entsperrt sein. Die alten Tresore bleiben nach der Migration unverändert erhalten. Passphrasen werden weder gespeichert noch übertragen.</p>' +
+        '<strong>Vorbereitung</strong><p style="opacity:.75">Das Ziel-DataVault muss angelegt und entsperrt sein. Öffne es hier, falls es noch gesperrt ist. Die alten Tresore bleiben nach der Migration unverändert erhalten. Passphrasen werden weder gespeichert noch übertragen.</p>' +
+        '<button type="button" id="h183-open-target" style="padding:9px 12px">HalDo DataVault Pro öffnen / entsperren</button>' +
         '<label for="h183-lab-pass">Bisherige Passphrase – Laborwerte</label><input id="h183-lab-pass" type="password" autocomplete="current-password" style="width:100%;padding:10px;box-sizing:border-box" />' +
         '<label for="h183-med-pass">Bisherige Passphrase – Medikamentenplan</label><input id="h183-med-pass" type="password" autocomplete="current-password" style="width:100%;padding:10px;box-sizing:border-box" />' +
         '<button type="button" id="h183-inspect" style="padding:10px 14px;margin-top:10px">1. Bestand sicher prüfen</button>' +
@@ -356,9 +353,11 @@
         '</section><p style="font-size:12px;opacity:.7">Keine automatische Löschung, keine Cloud-Übertragung und keine Änderung der bisherigen Quell-Backups. Ein Abbruch lässt bereits erfolgreich verifizierte Zielkopien bestehen; ein erneuter Lauf erkennt sie anhand der Quellkennungen und setzt die Übertragung fort.</p>' +
         '</main>';
 
+      var targetButton = root.querySelector('#h183-open-target');
       var labInput = root.querySelector('#h183-lab-pass');
       var medInput = root.querySelector('#h183-med-pass');
       var inspectButton = root.querySelector('#h183-inspect');
+      targetButton.addEventListener('click', function () { H.DataVault.open(); });
       var migrateButton = root.querySelector('#h183-migrate');
       var reportNode = root.querySelector('#h183-report');
 
