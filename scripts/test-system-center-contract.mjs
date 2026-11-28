@@ -337,11 +337,19 @@ assert.equal(H.Registry.totalCount(), 22, 'The planned slot count is preserved')
 
 const progressReport = H.SystemCenter.progressReport();
 assert.equal(progressReport.reportType, 'haldo-az-development-progress');
-assert.equal(progressReport.schemaVersion, 2, 'Progress report schema version reflects acceptance-plan fields');
+assert.equal(progressReport.schemaVersion, 3, 'Progress report schema version includes the local evidence ledger');
 assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'Progress report counts all app acceptance criteria');
 assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'No acceptance criterion is marked passed without evidence');
 assert.ok(progressReport.apps.every(app => app.acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested')), 'JSON report preserves the open state of every acceptance criterion');
 assert.equal(progressReport.interpretation.acceptancePlanIsNotAcceptanceEvidence, true, 'JSON report distinguishes a checklist from acceptance evidence');
+assert.equal(progressReport.interpretation.evidenceStorageIsBrowserLocal, true, 'Evidence storage scope is explicitly browser-local');
+assert.equal(progressReport.interpretation.evidenceRecordsAreNotAutomaticAcceptance, true, 'Evidence records do not automatically accept an app');
+assert.equal(typeof H.SystemCenter.saveAppEvidence, 'function', 'The System Center exposes validated evidence recording');
+assert.equal(typeof H.SystemCenter.getAppEvidence, 'function', 'The System Center exposes app-specific evidence retrieval');
+assert.equal(H.SystemCenter.saveAppEvidence('native-demo',{tester:'QA',testedAt:'2026-11-29',version:'abc123',result:'passed'}).ok, false, 'Evidence cannot be recorded without browser storage support');
+assert.match(source, /data-evidence-form/, 'App details provide an evidence recording form');
+assert.match(source, /localStorage\.setItem\(EVIDENCE_STORAGE_KEY/, 'Evidence records are persisted to browser-local storage');
+
 assert.equal(progressReport.summary.plannedSlots, 22);
 assert.equal(progressReport.summary.categoryCount, 2);
 assert.equal(progressReport.summary.categoryAssignments, 6);
