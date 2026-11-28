@@ -168,3 +168,11 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Der Vertragstest prüft jetzt frühe Ereignisse vor dem Monitorstart, Übergabe, Queue-Leerung, Redigierung und Entfernung der frühen Listener.
 - Grenze: Der Bootstrap kann keine Parserfehler oder Ressourcenfehler erfassen, die vor seiner eigenen Ausführung entstehen. Er ersetzt keine Browser-Telemetrie und sendet keine Daten an einen Server.
 - Der Code ist auf dem PR-#7-Branch ergänzt; ein neuer CI-Lauf steht bis zum Abschluss der Workflow-Ausführung noch aus.
+
+
+### CI-Nachprüfung Early Error Capture (28.11.2026)
+
+- Die ersten CI-Läufe für den neuen Test deckten zwei Test-Fixture-Probleme auf: zunächst die Extraktion des Inline-Script-Blocks, danach die Vermischung der zwei frühen Testereignisse mit den bestehenden Zwei-Ereignis-Assertions.
+- Die Extraktionsregex wurde korrigiert; anschließend wurde der Test so isoliert, dass die beiden frühen Ereignisse nach Prüfung der Übergabe gelöscht werden, bevor der ursprüngliche Monitor-Vertrag weiterläuft.
+- Korrekturcommit: 03105fc91c9f42c70489a968e48a935acbb55b83.
+- Der dazugehörige GitHub-Actions-Lauf #157 ist gestartet. Bis zu seinem Abschluss wird kein erfolgreicher Teststatus behauptet.
