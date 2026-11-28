@@ -121,6 +121,27 @@ try {
   assert.match(await detail.innerText(), /Kernfunktion 1/);
   assert.match(await detail.innerText(), /Noch nicht geprüft/);
   assert.match(await detail.innerText(), /Dies ist eine Prüfliste, kein Testergebnis/);
+  const evidenceForm = detail.locator('[data-evidence-form]');
+  await evidenceForm.locator('[name="tester"]').fill('HalDo QA');
+  await evidenceForm.locator('[name="testedAt"]').fill('2026-11-29');
+  await evidenceForm.locator('[name="version"]').fill('test-commit-abc123');
+  await evidenceForm.locator('[name="result"]').selectOption('passed');
+  await evidenceForm.locator('[name="issueRef"]').fill('HALDO-TEST-1');
+  await evidenceForm.locator('[name="notes"]').fill('Browser acceptance evidence fixture.');
+  await evidenceForm.locator('button[type="submit"]').click();
+  await page.waitForFunction(() => document.querySelector('.hdsc-detail')?.innerText.includes('Vorhandene Nachweise (1)'));
+  assert.match(await detail.innerText(), /HalDo QA/);
+  assert.match(await detail.innerText(), /Version: test-commit-abc123/);
+  assert.match(await detail.innerText(), /Kriterien noch nicht einzeln abgenommen/);
+  const localEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
+  assert.equal(localEvidence.length, 1, 'Evidence is stored for the selected app in browser-local storage');
+  assert.equal(localEvidence[0].result, 'passed');
+  assert.equal(localEvidence[0].issueRef, 'HALDO-TEST-1');
+  const appAfterEvidence = await page.evaluate(() => window.HalDo.SystemCenter.inventory().find(app => app.id === 'system-center'));
+  assert.equal(appAfterEvidence.acceptanceStatus, 'evidence-recorded-not-accepted', 'A single evidence record does not automatically mark app acceptance complete');
+  assert.ok(appAfterEvidence.acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested'), 'Criteria remain untested until individually verified');
+  await detail.locator('[data-close-details]').click();
+
   await detail.locator('[data-close-details]').click();
   await page.waitForFunction(() => {
     const panel = document.querySelector('.hdsc-root .hdsc-detail');
@@ -190,7 +211,7 @@ try {
   assert.ok(progressPath, 'The downloaded progress report has a readable temporary file');
   const progressReport = JSON.parse(await readFile(progressPath, 'utf8'));
   assert.equal(progressReport.reportType, 'haldo-az-development-progress');
-  assert.equal(progressReport.schemaVersion, 2, 'The progress export uses schema v2 with acceptance plans');
+  assert.equal(progressReport.schemaVersion, 3, 'The progress export uses schema v3 with the local evidence ledger');
   assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'The exported progress report counts app-specific acceptance criteria');
   assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'All criteria remain untested until evidence exists');
   assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
