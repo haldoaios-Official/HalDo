@@ -237,7 +237,7 @@ try {
   assert.ok(progressPath, 'The downloaded progress report has a readable temporary file');
   const progressReport = JSON.parse(await readFile(progressPath, 'utf8'));
   assert.equal(progressReport.reportType, 'haldo-az-development-progress');
-  assert.equal(progressReport.schemaVersion, 3, 'The progress export uses schema v3 with the local evidence ledger');
+  assert.equal(progressReport.schemaVersion, 4, 'The progress export uses schema v4 with portable evidence backup support');
   assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'The exported progress report counts app-specific acceptance criteria');
   assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'All criteria remain untested until evidence exists');
   assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
