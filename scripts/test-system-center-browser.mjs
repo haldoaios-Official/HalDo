@@ -162,6 +162,26 @@ try {
     delete window.__haldoSystemCenterTestProfile;
   });
 
+  const coverageBars = root.locator('[role="progressbar"][aria-label^="Katalog-Abdeckung"]');
+  assert.equal(await coverageBars.count(), 26, 'All 26 A-Z categories expose an accessible catalog coverage bar');
+  const coverageValues = await coverageBars.evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('aria-valuenow'))));
+  assert.ok(coverageValues.every(value => Number.isInteger(value) && value >= 0 && value <= 100), 'Every category coverage value is bounded between 0 and 100');
+
+  const progressDownloadPromise = page.waitForEvent('download');
+  await root.locator('[data-action="progress-export"]').click();
+  const progressDownload = await progressDownloadPromise;
+  assert.equal(progressDownload.suggestedFilename(), 'HalDo-AZ-Entwicklungsfortschritt.json');
+  assert.equal(await progressDownload.failure(), null, 'A-Z progress JSON export completes without a browser download error');
+  const progressPath = await progressDownload.path();
+  assert.ok(progressPath, 'The downloaded progress report has a readable temporary file');
+  const progressReport = JSON.parse(await readFile(progressPath, 'utf8'));
+  assert.equal(progressReport.reportType, 'haldo-az-development-progress');
+  assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
+  assert.equal(progressReport.summary.categoryCount, 26, 'The report includes all 26 A-Z categories');
+  assert.equal(progressReport.categories.length, 26, 'Each A-Z category has a separate progress record');
+  assert.equal(progressReport.interpretation.unassignedSlotsHaveNoInventedAppIds, true, 'Unassigned slots are not fabricated as app IDs');
+  assert.ok(progressReport.categories.every(item => item.catalogCoveragePercent >= 0 && item.catalogCoveragePercent <= 100), 'Exported category coverage is bounded');
+
   const downloadPromise = page.waitForEvent('download');
   await root.locator('[data-action="export"]').click();
   const download = await downloadPromise;
@@ -173,7 +193,7 @@ try {
   assert.ok(await search.isVisible(), 'Search remains visible in the mobile viewport');
   assert.ok(await root.locator('[data-action="export"]').isVisible(), 'CSV action remains available in the mobile viewport');
 
-  console.log('System Center Chromium acceptance passed: launcher, A–Z inventory, runtime status filters, category filter, complete/partial/missing profile filters, reset, search, details, close, CSV download and mobile visibility.');
+  console.log('System Center Chromium acceptance passed: launcher, A–Z inventory, runtime status filters, category filter, complete/partial/missing profile filters, reset, search, details, close, CSV and A–Z JSON downloads, 375-slot plan accounting, category coverage bars and mobile visibility.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
