@@ -348,6 +348,75 @@
       return {ok:false,error:'Speichern im lokalen Browser-Speicher nicht möglich: ' + String(error && error.message || error)};
     }
   }
+  function createEvidenceBundle() {
+    var store = readEvidenceStore();
+    return {
+      bundleType:'haldo-acceptance-evidence',
+      schemaVersion:1,
+      exportedAt:new Date().toISOString(),
+      source:'haldo-system-center-local-browser',
+      apps:store,
+      recordCount:Object.keys(store).reduce(function (total,key) { return total + (Array.isArray(store[key]) ? store[key].length : 0); },0)
+    };
+  }
+  function importEvidenceBundle(bundle) {
+    if (typeof localStorage === 'undefined') return {ok:false,error:'Lokaler Browser-Speicher ist nicht verfügbar.'};
+    if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle) || bundle.bundleType !== 'haldo-acceptance-evidence' || bundle.schemaVersion !== 1 || !bundle.apps || typeof bundle.apps !== 'object' || Array.isArray(bundle.apps)) {
+      return {ok:false,error:'Dateiformat oder Schema-Version ist ungültig.'};
+    }
+    try {
+      if (JSON.stringify(bundle).length > 2 * 1024 * 1024) return {ok:false,error:'Die Sicherungsdatei überschreitet das Limit von 2 MB.'};
+      var knownIds = new Set(getInventory().map(function (app) { return app.id; }));
+      var existing = readEvidenceStore();
+      var merged = Object.create(null);
+      Object.keys(existing).forEach(function (key) {
+        if (Array.isArray(existing[key])) merged[key] = existing[key].slice(0,1000);
+      });
+      var imported = 0, duplicates = 0;
+      Object.keys(bundle.apps).forEach(function (appId) {
+        if (!knownIds.has(appId)) throw new Error('Unbekannte App-ID in Sicherung: ' + appId);
+        var incoming = bundle.apps[appId];
+        if (!Array.isArray(incoming) || incoming.length > 1000) throw new Error('Ungültige Nachweisliste für App: ' + appId);
+        if (!Array.isArray(merged[appId])) merged[appId] = [];
+        var seen = new Set(merged[appId].map(function (record) { return record && String(record.id || ''); }));
+        incoming.forEach(function (record) {
+          if (!record || typeof record !== 'object' || Array.isArray(record) ||
+              typeof record.id !== 'string' || !/^evidence-[a-z0-9-]{8,100}$/i.test(record.id) ||
+              typeof record.tester !== 'string' || !record.tester.trim() ||
+              typeof record.testedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(record.testedAt) ||
+              Number.isNaN(Date.parse(record.testedAt + 'T00:00:00Z')) ||
+              typeof record.version !== 'string' || !record.version.trim() ||
+              !['passed','failed','blocked'].includes(record.result) ||
+              typeof record.recordedAt !== 'string' || Number.isNaN(Date.parse(record.recordedAt))) {
+            throw new Error('Ein Nachweis enthält ungültige oder unvollständige Pflichtfelder.');
+          }
+          if (seen.has(record.id)) { duplicates += 1; return; }
+          if (merged[appId].length >= 1000) throw new Error('Maximal 1.000 Nachweise pro App erlaubt.');
+          merged[appId].push({
+            id:record.id,
+            tester:record.tester.trim().slice(0,120),
+            testedAt:record.testedAt,
+            version:record.version.trim().slice(0,120),
+            reviewer:String(record.reviewer || '').trim().slice(0,120),
+            result:record.result,
+            issueRef:String(record.issueRef || '').trim().slice(0,300),
+            notes:String(record.notes || '').trim().slice(0,3000),
+            recordedAt:record.recordedAt
+          });
+          seen.add(record.id);
+          imported += 1;
+        });
+      });
+      localStorage.setItem(EVIDENCE_STORAGE_KEY,JSON.stringify(merged));
+      return {ok:true,imported:imported,duplicates:duplicates,apps:Object.keys(bundle.apps).length};
+    } catch (error) {
+      return {ok:false,error:String(error && error.message || error)};
+    }
+  }
+  function exportEvidenceBundle() {
+    var bundle = createEvidenceBundle();
+    download('HalDo-Abnahmenachweise-Backup.json',new Blob([JSON.stringify(bundle,null,2)],{type:'application/json;charset=utf-8'}));
+  }
   function buildAcceptancePlan(app,status,metadata) {
     var criteria = [
       {
@@ -582,7 +651,7 @@
     });
     var inventory = getInventory();
     return {
-      schemaVersion:3,
+      schemaVersion:4,
       reportType:'haldo-az-development-progress',
       generatedAt:new Date().toISOString(),
       summary:{
@@ -602,7 +671,6 @@
         undocumentedProfiles:inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,
         appsWithAcceptancePlans:inventory.filter(function (item) { return item.acceptancePlan && item.acceptancePlan.criteria.length; }).length,
         acceptanceCriteriaTotal:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.length : 0); },0),
-        acceptanceCriteriaNotTested:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.filter(function (criterion) { return criterion.status !== 'passed'; }).length : 0); },0),
         acceptanceCriteriaNotTested:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.filter(function (criterion) { return criterion.status !== 'passed'; }).length : 0); },0)
       },
       categories:categories,
@@ -616,8 +684,8 @@
         acceptancePlanIsNotAcceptanceEvidence:true,
         evidenceStorageIsBrowserLocal:true,
         evidenceRecordsAreNotAutomaticAcceptance:true,
-        acceptancePlanIsNotAcceptanceEvidence:true,
-        acceptancePlanIsNotAcceptanceEvidence:true,
+        evidenceBackupIsManualAndPortable:true,
+        evidenceImportValidatesAndDeduplicates:true,
         mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true,
         note:'The report includes only category targets and app IDs present in the source catalog/registry. Unassigned plan slots are counted, not fabricated as app records. App-specific functional acceptance is not inferred from a repository CI run; merge and publication require separate PR/release evidence.'
       }
@@ -811,6 +879,8 @@
           if (action.dataset.action === 'registry' && H.AppBrowser && typeof H.AppBrowser.open === 'function') H.AppBrowser.open();
           else if (action.dataset.action === 'export') exportInventory();
           else if (action.dataset.action === 'progress-export') exportProgressReport();
+          else if (action.dataset.action === 'evidence-export') exportEvidenceBundle();
+          else if (action.dataset.action === 'evidence-import') root.querySelector('[data-evidence-import-input]').click();
           else if (action.dataset.action === 'refresh') { render(); }
           return;
         }
@@ -819,6 +889,35 @@
           var app = H.Registry.featured.find(function (item) { return item.id === launch.dataset.openApp; });
           if (app && typeof H.Launch === 'function') H.Launch(app);
         }
+      });
+      var evidenceImportInput = root.querySelector('[data-evidence-import-input]');
+      var evidenceTransferStatus = root.querySelector('[data-evidence-transfer-status]');
+      evidenceImportInput.addEventListener('change',function () {
+        var file = evidenceImportInput.files && evidenceImportInput.files[0];
+        evidenceImportInput.value = '';
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          evidenceTransferStatus.textContent = 'Import abgelehnt: Die Datei ist größer als 2 MB.';
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var result = importEvidenceBundle(JSON.parse(String(reader.result || '')));
+            if (!result.ok) {
+              evidenceTransferStatus.textContent = 'Import fehlgeschlagen: ' + result.error;
+              return;
+            }
+            evidenceTransferStatus.textContent = 'Import abgeschlossen: ' + result.imported + ' neue Nachweise, ' + result.duplicates + ' Duplikate übersprungen. Bitte App-Details bei Bedarf erneut öffnen.';
+            render();
+          } catch (error) {
+            evidenceTransferStatus.textContent = 'Import fehlgeschlagen: Die JSON-Datei ist beschädigt oder ungültig.';
+          }
+        };
+        reader.onerror = function () {
+          evidenceTransferStatus.textContent = 'Import fehlgeschlagen: Datei konnte nicht gelesen werden.';
+        };
+        reader.readAsText(file);
       });
       search.addEventListener('input',render);
       filter.addEventListener('change',render);
@@ -831,7 +930,7 @@
     },90);
   }
 
-  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,saveAppEvidence:saveAppEvidence};
+  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,saveAppEvidence:saveAppEvidence,createEvidenceBundle:createEvidenceBundle,importEvidenceBundle:importEvidenceBundle};
   H[APP_ID] = H.SystemCenter;
 
   // Route the launcher to the real app window instead of the generic greeting.
