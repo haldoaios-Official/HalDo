@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
 
 const moduleSource = await readFile(
   new URL('../js/haldo-v183-medical-vault-migration.js', import.meta.url),
@@ -109,7 +110,7 @@ const H = {
   }
 };
 
-const window = { HalDo: H, setTimeout: () => 0, confirm: () => true };
+const window = { HalDo: H, crypto: webcrypto, setTimeout: () => 0, confirm: () => true };
 vm.runInNewContext(moduleSource, {
   window,
   document: {},
@@ -156,6 +157,16 @@ assert.equal(preview.capacityAvailable, true);
 assert.equal(preview.canMigrate, true);
 assert.equal(JSON.stringify(preview).includes('13.2'), false, 'Preview must not expose record contents.');
 assert.equal(JSON.stringify(preview).includes('Beispielpräparat'), false, 'Preview must not expose medication names.');
+
+// A source edit with unchanged row counts must invalidate the count-only preview.
+const beforeStalePreviewAttempt = targetRecords.size;
+sourceRows['laborwerte-pro'][1].value = 'changed-after-preview';
+await assert.rejects(
+  () => api.migrate(requiredPassphrases, preview),
+  /Bestand hat sich seit der Prüfung geändert/
+);
+assert.equal(targetRecords.size, beforeStalePreviewAttempt, 'Changed source contents must stop before any destination write.');
+sourceRows['laborwerte-pro'][1].value = originalSources['laborwerte-pro'][1].value;
 
 // A read-back failure is counted accurately, preserves the just-written target
 // record, and allows a later idempotent retry to continue with the remaining source.
@@ -226,4 +237,4 @@ delete sourceRows['laborwerte-pro'][0].largeNote;
 sourceRows['laborwerte-pro'][0].id = originalSources['laborwerte-pro'][0].id;
 
 assert.deepEqual(sourceRows, originalSources, 'No test path may mutate source records.');
-console.log('PASS  v183 Medical Vault migration contract: registration, unlock gate, preview privacy, accurate write/read-back failure reporting, partial-import resume, idempotency, conflict stop, duplicate IDs, capacity and size limits.');
+console.log('PASS  v183 Medical Vault migration contract: registration, unlock gate, preview privacy, SHA-256 source snapshot, accurate write/read-back failure reporting, partial-import resume, idempotency, conflict stop, duplicate IDs, capacity and size limits.');
