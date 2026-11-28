@@ -1000,11 +1000,13 @@ Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Que
 
 ### Prüfstatus und offene Grenzen
 
-- Der Vertrags-Test prüft Registrierung, gesperrtes Ziel, Vorschau ohne medizinische Inhalte, SHA-256-Snapshot der Quellbestände, idempotente Fortsetzung nach Teilimport, Rückleseprüfung, Fehlerzähler, Konfliktstopp sowie Größen- und Kapazitätsgrenzen.
+- Der Vertrags-Test prüft Registrierung, dynamische Kategorie M, gesperrtes Ziel, Vorschau ohne medizinische Inhalte, SHA-256-Snapshot der Quellbestände, Fehlerzähler, Konfliktstopp sowie Größen- und Kapazitätsgrenzen.
 - Der Vorschau-Snapshot enthält ausschließlich einen flüchtigen SHA-256-Fingerabdruck der entschlüsselten Datensatzliste. Ändert sich ein Quelldatensatz nach der Vorschau – auch bei unveränderter Datensatzanzahl –, wird vor dem ersten neuen Schreibvorgang abgebrochen. Der Fingerabdruck wird nicht gespeichert und nicht im UI-Bericht angezeigt.
-- Schreib- und Rücklesefehler werden getrennt vom erfolgreichen Import gezählt. Bereits geschriebene Zielkopien bleiben erhalten; ein erneuter Lauf kann sie anhand der Quellkennungen prüfen und sicher fortsetzen.
-- [GitHub Actions Run #46188258357](https://github.com/haldoaios-Official/HalDo/actions/runs/46188258357): vollständige bestehende HalDo-Medizin-Browserregression erfolgreich; **94 Prüfungen** bestanden.
-- [GitHub Actions Run #46189036548](https://github.com/haldoaios-Official/HalDo/actions/runs/46189036548) auf Code-Commit `989f626a6872b89a960cbbae1bd7231d050f2c3f`: Syntax- und Vertragsprüfung sowie echter verschlüsselter Chromium-Migrationstest erfolgreich; die vollständige bestehende Medizin-App-Browserregression ist bei der letzten Abfrage noch in Bearbeitung.
+- Schreib- und Rücklesefehler werden korrekt gezählt. Ein Teilimport kann anhand der Quellkennungen idempotent fortgesetzt werden; Quelldatensätze und Quell-Backups bleiben erhalten.
+- Der echte Chromium-Migrationstest erzeugt synthetische AES-GCM-v167-Quellumschläge, verwendet die v167-Entschlüsselungslogik und den echten v180-IndexedDB-DataVault und prüft Ziel-Rücklesen, unveränderte Quell-Chiffretexte, idempotente Wiederholung sowie Konfliktstopp.
+- [GitHub Actions Run #46189161367](https://github.com/haldoaios-Official/HalDo/actions/runs/46189161367): vorheriger vollständiger Arztbuch-/Medizin-Browserlauf erfolgreich; **94 Prüfungen** bestanden.
+- [GitHub Actions Run #46190200569](https://github.com/haldoaios-Official/HalDo/actions/runs/46190200569) auf Code-Commit `3d838487a4c3674fe1815c595116461ca045560c`: Syntaxprüfung, Vertragsprüfung, echter verschlüsselter Chromium-Migrationstest und vollständige Medizin-App-Browserregression erfolgreich; **95 Prüfungen** bestanden.
+- Der Gesamttest prüft nun zusätzlich den echten Benutzerweg aus dem A–Z-App-Verzeichnis: Kategorie M öffnen, Migrationskarte auswählen, HalDo-Begrüßungsbildschirm bestätigen, Migrationsfenster tatsächlich öffnen und sicherstellen, dass die Schreibaktion vor der Bestandsprüfung deaktiviert ist.
 - Diese Prüfungen nutzen synthetische Testdaten. Sie sind keine Datenschutz-Folgenabschätzung, keine klinische Validierung und keine Freigabe zur Speicherung echter Patientendaten.
 - Kein automatischer v167-zu-v180-Import, keine Quelllöschung, kein Merge nach `main` und kein GitHub-Pages-Release wurde ausgeführt.
 
@@ -1012,7 +1014,7 @@ Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Que
 ### PR- und Integrationsstatus für Medical Vault Migration Pro
 
 - [PR #8 – Add HalDo Medical Vault Migration Pro on top of v182](https://github.com/haldoaios-Official/HalDo/pull/8) ist als Draft geöffnet und zielt bewusst auf `work-v167-medical-apps`, also die medizinische Basis aus PR #1.
-- Der Feature-Branch liegt **29 Commits vor und 0 Commits hinter** seiner Zielbasis. Der Vergleich umfasst **10 geänderte Dateien, 1.228 Ergänzungen und 16 Löschungen**.
-- Der aktuelle PR-Head ist `989f626a6872b89a960cbbae1bd7231d050f2c3f`. GitHub meldet `mergeable: true`, `mergeable_state: unstable`; der PR bleibt Draft und wird nicht automatisch gemergt.
-- [GitHub Actions Run #46189036548](https://github.com/haldoaios-Official/HalDo/actions/runs/46189036548) hat auf diesem Head die Vertragsprüfung und den echten Chromium-Migrationstest bestanden; die vollständige bestehende Medizin-App-Browserregression läuft noch.
-- Nächste Freigabeschritte: vollständige Regression abschließen, anschließend die medizinische Basis PR #1 konfliktfrei synchronisieren und die Migration gemeinsam mit dem v167/v180 Browser-Test auf der integrierten Basis erneut prüfen.
+- Der Feature-Branch liegt derzeit 31 Commits vor und 0 Commits hinter seiner Zielbasis. Das Feature umfasst 10 geänderte Dateien, 1.241 Ergänzungen und 16 Löschungen.
+- Der erfolgreich geprüfte Code-Commit ist `3d838487a4c3674fe1815c595116461ca045560c`. Der PR bleibt Draft und wird nicht automatisch gemergt.
+- [GitHub Actions Run #46190200569](https://github.com/haldoaios-Official/HalDo/actions/runs/46190200569) bestätigt auf diesem Commit alle drei Prüfschritte einschließlich der vollständigen Regression mit 95 erfolgreichen Prüfungen.
+- Nächste Freigabeschritte: medizinische Basis PR #1 konfliktfrei synchronisieren und anschließend die Migration gemeinsam mit dem v167/v180 Browser-Test auf der integrierten Basis erneut prüfen.
