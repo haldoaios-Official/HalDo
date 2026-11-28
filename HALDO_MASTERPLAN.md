@@ -1023,14 +1023,14 @@ Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Que
 ## HALDO v184 – Krankenkasse Pro & Sexualbildung Pro (28.11.2026)
 
 ### HalDo Krankenkasse Pro
-- Eigenständige App-ID: \`krankenkasse-pro\`, A–Z-Kategorie K.
-- Verwendet die bestehende \`H.MedicalVault.registerConfig\`-Schnittstelle und damit den bereits vorhandenen verschlüsselten lokalen Medical-Vault statt eines parallelen Klartext-Speichers.
+- Eigenständige App-ID: `krankenkasse-pro`, A–Z-Kategorie K.
+- Verwendet die bestehende `H.MedicalVault.registerConfig`-Schnittstelle und damit den bereits vorhandenen verschlüsselten lokalen Medical-Vault statt eines parallelen Klartext-Speichers.
 - Erfasst Versicherer, optionale Versichertennummer, Service-Kontakte, Portal-URL sowie Dokumenttyp, Dokumentdatum, Frist und Bearbeitungsstatus.
 - Keine direkte Krankenkassen-API, keine automatische Leistungsprüfung und keine Aussage über Kostenübernahme oder Leistungsansprüche.
 - Die Oberfläche organisiert Metadaten; Dokumentdateien werden in dieser Version nicht hochgeladen.
 
 ### HalDo Sexualbildung Pro
-- Eigenständige App-ID: \`sexualbildung-pro\`, A–Z-Kategorie S.
+- Eigenständige App-ID: `sexualbildung-pro`, A–Z-Kategorie S.
 - Quellenbasierte, sachliche Lernbereiche: Einvernehmlichkeit, Körper/Pubertät, Verhütung, STI/Tests/Schutz, Beziehungen, digitale Privatsphäre, Schwangerschaftsberatung und Hilfsangebote.
 - Suchfeld filtert die Themen lokal. Verlinkte Quellen führen zu gesund.bund.de, dem Bundesgesundheitsministerium, dem Öffentlichen Gesundheitsdienst und LIEBESLEBEN/BIÖG.
 - Keine persönlichen Sexual- oder Gesundheitsdaten werden erfasst oder gespeichert.
@@ -1039,4 +1039,4 @@ Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Que
 ### Prüfgrenzen
 - Vertragsprüfung kontrolliert MedicalVault-Registrierung, eindeutige Speicher-ID, A–Z-/Featured-Registrierung, Themeninhalte und das Fehlen stiller Netzübertragung/Klartext-Speicherung.
 - Ein grüner Vertragslauf ist keine manuelle medizinische, rechtliche oder datenschutzrechtliche Freigabe.
-- Release-Branch basiert gestapelt auf PR #8, damit die bestehende medizinische Tresor-Migration erhalten bleibt. Kein Merge nach \`main\` und kein GitHub-Pages-Release in diesem Arbeitsschritt.
+- Release-Branch basiert gestapelt auf PR #8, damit die bestehende medizinische Tresor-Migration erhalten bleibt. Kein Merge nach `main` und kein GitHub-Pages-Release in diesem Arbeitsschritt.
