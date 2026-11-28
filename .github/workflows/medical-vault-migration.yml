@@ -12,7 +12,6 @@ on:
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
       - 'scripts/fixtures/medical-vault-migration.html'
-      - 'HALDO_MASTERPLAN.md'
       - '.github/workflows/medical-vault-migration.yml'
   pull_request:
     branches:
@@ -25,7 +24,6 @@ on:
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
       - 'scripts/fixtures/medical-vault-migration.html'
-      - 'HALDO_MASTERPLAN.md'
       - '.github/workflows/medical-vault-migration.yml'
   workflow_dispatch:
 
