@@ -341,6 +341,8 @@ assert.equal(aProgress.registeredIds, 3, 'Category progress counts only IDs actu
 assert.equal(aProgress.readyModules, 2, 'Category progress counts native and dedicated modules as recognized targets');
 assert.equal(aProgress.missingModules, 1, 'Category progress separately reports catalogue entries without a module');
 assert.equal(aProgress.planSlotsWithoutId, 6, 'Category progress treats unassigned capacity as slots without IDs, not as app records');
+assert.equal(aProgress.catalogCoveragePercent, 40, 'Category coverage is measured against planned slots');
+assert.equal(aProgress.recognizedModulePercent, 50, 'Module recognition is measured against catalogue IDs, not planned slots');
 assert.equal(aProgress.statusCounts.native, 1);
 assert.equal(aProgress.statusCounts.dedicated, 1);
 assert.equal(aProgress.statusCounts.moduleUnrouted, 1, 'Per-category audit reports installed modules without a dispatcher route');
@@ -355,6 +357,8 @@ assert.equal(sProgress.modulesWithoutRoute, 0, 'A direct System Center module is
 assert.equal(sProgress.readyModules, 2, 'Native and directly registered System Center modules are recognized');
 assert.equal(sProgress.profilesComplete, 2, 'Per-category profile metrics include metadata from the central registry and the documented System Center');
 assert.equal(sProgress.planSlotsWithoutId, 10);
+assert.equal(sProgress.catalogCoveragePercent, 10, 'Category coverage remains bounded to the 100-percent scale');
+assert.equal(sProgress.recognizedModulePercent, 100, 'All recognized module targets can be shown separately from category coverage');
 const emptyProgress = H.SystemCenter.categoryProgress('Z');
 assert.equal(emptyProgress.catalogIds, 0, 'Empty categories do not get invented catalogue entries');
 assert.equal(emptyProgress.planSlotsWithoutId, 0, 'An unknown category does not create fictitious planned slots');
@@ -363,6 +367,9 @@ assert.match(source, /categoryFilter\.value = categoryButton\.dataset\.filterCat
 assert.match(source, /inventorySection\.scrollIntoView/, 'Selecting a category brings its filtered inventory into view');
 assert.match(source, /categoryProgress:getCategoryProgress/, 'Per-category audit is available through the System Center runtime API');
 assert.match(source, /Module erkannt/, 'A-Z cards show how many implementation targets were recognized');
+assert.match(source, /Katalog-Abdeckung:/, 'A-Z cards show catalog coverage against planned slots');
+assert.match(source, /Modul-Erkennung:/, 'A-Z cards distinguish module recognition from functional acceptance');
+assert.match(source, /role="progressbar"/, 'A-Z category coverage bar exposes accessible progress semantics');
 assert.ok(source.includes('<b>🛡️ Early Error Capture</b>'), 'System Center build overview visibly lists the early error capture feature');
 assert.ok(source.includes('Parser- und frühe Ressourcenfehler sind nicht abgedeckt.'), 'System Center build overview explains early capture limitations');
 assert.ok(index.includes('<script id="haldo-early-error-capture">'), 'Early error capture bootstrap is present in the main page');
