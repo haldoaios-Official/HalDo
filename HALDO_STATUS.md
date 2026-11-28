@@ -426,3 +426,17 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - Der Nachweis bestätigt den automatisierten Testvertrag des aktuellen PR-Heads. Er bestätigt ausdrücklich nicht, dass alle 375 geplanten App-Plätze als vollständige Fach-Apps implementiert oder manuell abgenommen sind.
 
 **Änderungsumfang:** Dieser Statusnachtrag dokumentiert den erfolgreichen Run #196 und die dynamische Nachweisprüfung. Keine App-Funktion, Registry, Branchbasis oder Live-Version wurde durch diesen Dokumentationsnachtrag verändert. Kein Merge, Rebase oder Deployment wurde ausgeführt.
+
+
+## 19. Getrennte App-Abnahme- und Auslieferungsnachweise – Run #202 (28.11.2026)
+
+- System Center unterscheidet im App-Inventar jetzt ausdrücklich zwischen technischer Modulerkennung, dokumentiertem Profil, app-spezifischer funktionaler Abnahme und Auslieferungsstatus.
+- Für jeden App-Eintrag lautet der Abnahmestatus zunächst **„Keine app-spezifische Funktionsabnahme dokumentiert“**. Ein allgemeiner Repository-/CI-Lauf wird nicht als individuelle App-Abnahme ausgegeben.
+- Merge und Veröffentlichung werden nicht aus Modul- oder Registry-Status abgeleitet, sondern separat auf Pull-Request- bzw. Release-Ebene nachgewiesen.
+- Die beiden neuen Nachweisfelder sind in der App-Detailansicht und im CSV-Export sichtbar. Der JSON-Fortschrittsbericht enthält explizite Interpretationsregeln, damit weder CI-Erfolg noch Katalogmitgliedschaft als Fertigstellung missverstanden werden.
+- Browser-Abnahmetest prüft die neuen Angaben in der echten System-Center-Detailansicht. Der Vertrags-/Inventartest prüft die Statusfelder und die getrennte PR-/Release-Ebene.
+- [GitHub Actions Run #46200209898](https://github.com/haldoaios-Official/HalDo/actions/runs/46200209898): **success** für den PR-#7-Head `fe40bf7dbf3ae5d5c1b52373399a99077de25d95`. Alle Schritte einschließlich Chromium-System-Center-Browserabnahme waren erfolgreich.
+- [Vorheriger Browser-Abnahmelauf #201](https://github.com/haldoaios-Official/HalDo/actions/runs/46200109711) bestätigte bereits die neuen Detailfelder; Run #202 prüfte zusätzlich den bereinigten Vertragstest ohne doppelte Assertions.
+- PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen und mergebar. Kein Merge, Rebase oder GitHub-Pages-Deployment wurde ausgeführt.
+
+**Änderungsumfang:** System-Center-Inventar, Detailansicht, CSV-/JSON-Nachweise und zugehörige Vertrags-/Chromium-Tests. Keine bestehende App wurde entfernt oder als fertig markiert, ohne app-spezifischen Nachweis.
