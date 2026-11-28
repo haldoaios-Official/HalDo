@@ -571,6 +571,7 @@
         runtimeModuleDetectionIsNotManualAcceptance:true,
         appAcceptanceRequiresAppSpecificEvidence:true,
         acceptancePlanIsNotAcceptanceEvidence:true,
+        acceptancePlanIsNotAcceptanceEvidence:true,
         mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true,
         note:'The report includes only category targets and app IDs present in the source catalog/registry. Unassigned plan slots are counted, not fabricated as app records. App-specific functional acceptance is not inferred from a repository CI run; merge and publication require separate PR/release evidence.'
       }
