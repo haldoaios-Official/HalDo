@@ -709,7 +709,7 @@
               '<p><b>Beschreibung:</b> ' + esc(detailApp.description || 'Noch keine Beschreibung im App-Datensatz gepflegt.') + '</p>' +
               '<p><b>Dokumentierter Funktionsumfang:</b> ' + esc(detailApp.featureSummary || 'Funktionsumfang noch nicht im App-Datensatz dokumentiert.') + '</p>' +
               (detailApp.metadataMissing.length ? '<p><b>Fehlende Dokumentationsfelder:</b> ' + esc(detailApp.metadataMissing.join(', ')) + '</p>' : '') +
-              '<p><b>Aktueller Befund:</b> ' + esc(detailApp.detail) + '</p><p><b>Nächste technische Schritte:</b></p><ol>' + detailApp.nextSteps.map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol>' +
+              '<p><b>Aktueller Befund:</b> ' + esc(detailApp.detail) + '</p><div class="hdsc-section hdsc-acceptance"><h4>🧪 App-spezifischer Abnahmeplan · ' + detailApp.acceptancePlan.criteria.length + ' offene Kriterien</h4><div class="hdsc-muted">Dies ist eine Prüfliste, kein Testergebnis. Kein Kriterium gilt ohne dokumentierten Testnachweis als bestanden.</div><ol>' + detailApp.acceptancePlan.criteria.map(function (criterion) { return '<li><b>' + esc(criterion.title) + '</b> <span class="hdsc-status">' + esc(criterion.statusLabel) + '</span><div>' + esc(criterion.criterion) + '</div></li>'; }).join('') + '</ol></div><p><b>Nächste technische Schritte:</b></p><ol>' + detailApp.nextSteps.map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol>' +
               '<div class="hdsc-note">' + esc(detailApp.verificationNote) + '</div>';
             detailPanel.hidden = false;
           }
