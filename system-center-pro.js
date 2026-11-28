@@ -385,6 +385,7 @@
       var status = inspectApp(app, routes);
       var metadata = getAppMetadata(app);
       var guidance = getAppGuidance(app,status);
+      var acceptancePlan = buildAcceptancePlan(app,status,metadata);
       return {
         id:String(app.id || ''),
         name:String(app.n || app.name || app.id || 'Unbenannte App'),
