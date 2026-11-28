@@ -337,7 +337,7 @@ assert.equal(H.Registry.totalCount(), 22, 'The planned slot count is preserved')
 
 const progressReport = H.SystemCenter.progressReport();
 assert.equal(progressReport.reportType, 'haldo-az-development-progress');
-assert.equal(progressReport.schemaVersion, 3, 'Progress report schema version includes the local evidence ledger');
+assert.equal(progressReport.schemaVersion, 4, 'Progress report schema version includes portable evidence backup support');
 assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'Progress report counts all app acceptance criteria');
 assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'No acceptance criterion is marked passed without evidence');
 assert.ok(progressReport.apps.every(app => app.acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested')), 'JSON report preserves the open state of every acceptance criterion');
@@ -346,6 +346,19 @@ assert.equal(progressReport.interpretation.evidenceStorageIsBrowserLocal, true, 
 assert.equal(progressReport.interpretation.evidenceRecordsAreNotAutomaticAcceptance, true, 'Evidence records do not automatically accept an app');
 assert.equal(typeof H.SystemCenter.saveAppEvidence, 'function', 'The System Center exposes validated evidence recording');
 assert.equal(typeof H.SystemCenter.getAppEvidence, 'function', 'The System Center exposes app-specific evidence retrieval');
+assert.equal(typeof H.SystemCenter.createEvidenceBundle, 'function', 'The System Center exposes a portable evidence bundle');
+assert.equal(typeof H.SystemCenter.importEvidenceBundle, 'function', 'The System Center exposes validated evidence import');
+const emptyEvidenceBundle = H.SystemCenter.createEvidenceBundle();
+assert.equal(emptyEvidenceBundle.bundleType, 'haldo-acceptance-evidence');
+assert.equal(emptyEvidenceBundle.schemaVersion, 1);
+assert.equal(emptyEvidenceBundle.recordCount, 0, 'No browser evidence is fabricated in a non-browser test context');
+assert.equal(H.SystemCenter.importEvidenceBundle({bundleType:'invalid'}).ok, false, 'Unknown backup formats are rejected');
+assert.equal(H.SystemCenter.importEvidenceBundle(emptyEvidenceBundle).ok, false, 'Import is rejected when local browser storage is unavailable');
+assert.match(source, /data-action="evidence-export"/, 'The UI exposes a portable evidence export action');
+assert.match(source, /data-action="evidence-import"/, 'The UI exposes an evidence restore action');
+assert.match(source, /2 \* 1024 \* 1024/, 'Evidence imports enforce a 2 MB size limit');
+assert.match(source, /evidenceImportValidatesAndDeduplicates:true/, 'The progress report documents validated, idempotent imports');
+
 assert.equal(H.SystemCenter.saveAppEvidence('native-demo',{tester:'QA',testedAt:'2026-11-29',version:'abc123',result:'passed'}).ok, false, 'Evidence cannot be recorded without browser storage support');
 assert.match(source, /data-evidence-form/, 'App details provide an evidence recording form');
 assert.match(source, /localStorage\.setItem\(EVIDENCE_STORAGE_KEY/, 'Evidence records are persisted to browser-local storage');
