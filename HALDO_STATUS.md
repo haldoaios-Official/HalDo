@@ -101,3 +101,31 @@ Fehlgeschlagen:
 5. Nach jeder freigegebenen Zusammenführung Pages-Deployment separat prüfen; erst dann als veröffentlicht kennzeichnen.
 
 **Arbeitsregel:** Keine Funktion als fertig oder live bezeichnen, wenn nur Code geschrieben wurde. Jeder Status braucht einen konkreten Datei-, Commit-, Test- oder Deployment-Nachweis.
+
+
+## 9. Branch-Synchronisationsaudit nach dem v166-Media-Merge (28.11.2026)
+
+**Aktueller main-Stand:** 9962153e1459fb2d23c25c6e08b06dbeaa493827  
+**Letzter gemeinsamer Vorgänger für PR #1 und PR #5:** 4ab7b6c164d7bc28359e500a47322e378f0ca44d.
+
+Der inzwischen gemergte PR #6 hat seit diesem gemeinsamen Vorgänger genau einen Commit ergänzt. Dieser Commit fügt music-studio-pro.js, video-studio-pro.js und .github/workflows/validate-media-studios.yml hinzu und ändert den Medien-Launcher sowie die Script-Einbindungen in index.html.
+
+### Geprüfte Abstände zu main
+
+| Branch / PR | Commits voraus | Commits zurück | Gemeinsamer Vorgänger | Befund |
+|---|---:|---:|---|---|
+| work-v167-medical-apps / #1 | 294 | 1 | 4ab7b6c164d7bc28359e500a47322e378f0ca44d | index.html bearbeitet dieselbe Medien-Launcher-Zeile wie PR #6; Integration muss inhaltlich zusammengeführt werden. |
+| work-anatomy-3d-integration / #2 | 134 | 2 | 908cdfab1ca173c5df7aeea329b06c5bac12df9d | Zusätzlich zum Media-Commit ist die Archivdatei aaawichtig-index-archiv.html auf main entfernt worden. PR #2 bearbeitet ebenfalls index.html; GitHub meldet weiterhin dirty. |
+| work-v183-professional-appsuite / #3 | 356 | 1 | 4ab7b6c164d7bc28359e500a47322e378f0ca44d | Gestapelt auf PR #1; enthält dessen Änderungen plus weitere App-/Avatar-Arbeit. Nicht unabhängig gegen main behandeln. |
+| feature/native-music-studio-pro-20261127 / #5 | 5 | 1 | 4ab7b6c164d7bc28359e500a47322e378f0ca44d | index.html und HALDO_MASTERPLAN.md überlappen mit dem Media-Merge bzw. der dort ergänzten Dokumentation. |
+
+### Konkrete Integrationspunkte
+
+- **PR #1:** Die medizinische Branch-Version hat den alten Musik-Studio-Aufruf factory.text(...); PR #6 hat denselben Medien-Einstieg auf HalDo.MusicStudio.open() umgestellt und den professionellen Musik-/Video-Studio-Aufruf ergänzt. Die v167–v182-Module und deren Änderungen dürfen dabei nicht verloren gehen.
+- **PR #2:** Der Anatomie-Branch ergänzt Registry- und Dispatcher-Einträge an einem anderen Abschnitt der index.html; zusätzlich müssen die beiden neuen Media-Studio-Scripts aus main erhalten bleiben. Das Archiv-Delete aus main ist separat zu berücksichtigen. GitHubs dirty-Meldung ist ein Blocker, bis ein aktualisierter Merge-Status und vollständige Checks vorliegen.
+- **PR #5:** Der Studio-Branch enthält music-studio.js und ändert den Musik-Launcher; main enthält bereits music-studio-pro.js und video-studio-pro.js. Vor einer Integration muss fachlich entschieden und getestet werden, ob PR #5 als eigenständige Studio-Implementierung ersetzt, zusammengeführt oder als weitere Ausbaustufe übernommen wird. Keine doppelte HalDo.MusicStudio-Registrierung zulassen.
+- **PR #3:** Da PR #3 auf PR #1 basiert, würde eine Änderung der Basis von PR #1 auch die gemeinsame Review-Kette betreffen. Erst PR #1 sauber synchronisieren, dann PR #3 neu gegen seine aktualisierte Basis prüfen.
+
+### Sicherheitsentscheidung
+
+Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, kein PR umgebased und nichts gemergt. Die GitHub-API bestätigt die Abstände und die geänderten Dateien; sie liefert hier aber keinen geprüften Konflikt-Resolution-Diff. Daher erfolgt keine automatische Überschreibung von index.html und kein Force-Push. Der nächste sichere Schritt ist eine gezielte, nachvollziehbare Merge-Auflösung auf einem separaten Integrationsbranch, gefolgt von Browser-/CI-Tests, bevor die ursprünglichen PR-Branches aktualisiert werden.
