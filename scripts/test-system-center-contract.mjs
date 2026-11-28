@@ -357,7 +357,7 @@ assert.equal(sProgress.modulesWithoutRoute, 0, 'A direct System Center module is
 assert.equal(sProgress.readyModules, 2, 'Native and directly registered System Center modules are recognized');
 assert.equal(sProgress.profilesComplete, 2, 'Per-category profile metrics include metadata from the central registry and the documented System Center');
 assert.equal(sProgress.planSlotsWithoutId, 10);
-assert.equal(sProgress.catalogCoveragePercent, 10, 'Category coverage remains bounded to the 100-percent scale');
+assert.equal(sProgress.catalogCoveragePercent, 17, 'Category coverage is rounded against the 12 planned S-category slots');
 assert.equal(sProgress.recognizedModulePercent, 100, 'All recognized module targets can be shown separately from category coverage');
 const emptyProgress = H.SystemCenter.categoryProgress('Z');
 assert.equal(emptyProgress.catalogIds, 0, 'Empty categories do not get invented catalogue entries');
