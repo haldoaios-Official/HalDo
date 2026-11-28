@@ -27,6 +27,7 @@ assert.equal(window.__HALDO_EARLY_ERROR_CAPTURE__.pending(),0,'early queue is dr
 assert.match(monitor.list()[0].source,/\[REDACTED\]/,'early source query values are redacted');
 assert.match(monitor.list()[1].stack,/\[REDACTED\]/,'early rejection stack secrets are redacted');
 assert.equal((listeners.error||[]).length,1,'early listener is removed after handoff to prevent duplicate events');
+monitor.clear(); // keep the pre-existing monitor contract assertions isolated from the two early-event fixtures
 assert.ok(monitor&&monitor.installed,'monitor installs without replacing global handlers');
 assert.equal(listeners.error.length,1);
 assert.equal(listeners.unhandledrejection.length,1);
