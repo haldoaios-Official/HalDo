@@ -120,6 +120,16 @@ try {
 
   const profile = root.locator('select').nth(2);
   assert.equal(await profile.locator('option').count(), 4, 'All, complete, partial and missing documentation profile filters are available');
+  // Add a temporary, deliberately partial registry record so the partial-profile
+  // filter is tested deterministically without changing production catalogue data.
+  await page.evaluate(() => {
+    window.__haldoSystemCenterTestProfile = {
+      id: '__test-partial-doc-profile',
+      n: 'Temporary partial-profile test fixture',
+      purpose: 'Temporary browser-test fixture only.'
+    };
+    window.HalDo.Registry.featured.push(window.__haldoSystemCenterTestProfile);
+  });
   const profileFixtures = await page.evaluate(() => {
     const inventory = window.HalDo.SystemCenter.inventory();
     return Object.fromEntries(['complete', 'partial', 'missing'].map(status => [
@@ -138,6 +148,11 @@ try {
   }
   await root.locator('#' + (await root.locator('select').nth(2).getAttribute('id').then(id => id.replace(/-profile$/, ''))) + '-clear').click();
   assert.equal(await profile.inputValue(), 'all', 'Reset returns the documentation profile filter to All');
+  await page.evaluate(() => {
+    const fixture = window.__haldoSystemCenterTestProfile;
+    window.HalDo.Registry.featured = window.HalDo.Registry.featured.filter(app => app !== fixture);
+    delete window.__haldoSystemCenterTestProfile;
+  });
 
   const downloadPromise = page.waitForEvent('download');
   await root.locator('[data-action="export"]').click();
