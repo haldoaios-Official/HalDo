@@ -117,6 +117,10 @@ try {
   assert.match(await detail.innerText(), /Keine app-spezifische Funktionsabnahme dokumentiert/);
   assert.match(await detail.innerText(), /Merge \/ Veröffentlichung/);
   assert.match(await detail.innerText(), /separat auf PR-\/Release-Ebene/);
+  assert.match(await detail.innerText(), /App-spezifischer Abnahmeplan/);
+  assert.match(await detail.innerText(), /Kernfunktion 1/);
+  assert.match(await detail.innerText(), /Noch nicht geprüft/);
+  assert.match(await detail.innerText(), /Dies ist eine Prüfliste, kein Testergebnis/);
   await detail.locator('[data-close-details]').click();
   await page.waitForFunction(() => {
     const panel = document.querySelector('.hdsc-root .hdsc-detail');
@@ -186,6 +190,9 @@ try {
   assert.ok(progressPath, 'The downloaded progress report has a readable temporary file');
   const progressReport = JSON.parse(await readFile(progressPath, 'utf8'));
   assert.equal(progressReport.reportType, 'haldo-az-development-progress');
+  assert.equal(progressReport.schemaVersion, 2, 'The progress export uses schema v2 with acceptance plans');
+  assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'The exported progress report counts app-specific acceptance criteria');
+  assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'All criteria remain untested until evidence exists');
   assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
   assert.equal(progressReport.summary.categoryCount, 26, 'The report includes all 26 A-Z categories');
   assert.equal(progressReport.categories.length, 26, 'Each A-Z category has a separate progress record');
