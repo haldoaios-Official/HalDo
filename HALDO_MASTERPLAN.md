@@ -1006,3 +1006,13 @@ Der Migrationsassistent überträgt vorhandene Einträge aus den beiden v167-Que
 - Eine erweiterte UI-Abnahme prüft zusätzlich den gesperrten Zielzustand, das Öffnen des DataVault aus dem Assistenten und die nutzergesteuerte Migration. Ihr aktueller Lauf wird separat in GitHub Actions ausgewiesen.
 - Diese Tests sind technische Regressionstests mit synthetischen Testdaten, keine Datenschutz-Folgenabschätzung, keine klinische Validierung und keine Freigabe zur Speicherung echter Patientendaten.
 - Kein automatischer v167-zu-v180-Import, keine Quelllöschung, kein Merge nach `main` und kein GitHub-Pages-Release wurde ausgeführt.
+
+
+### PR- und Integrationsstatus für Medical Vault Migration Pro
+
+- [PR #8 – Add HalDo Medical Vault Migration Pro on top of v182](https://github.com/haldoaios-Official/HalDo/pull/8) ist als Draft geöffnet und zielt bewusst auf `work-v167-medical-apps`, also die medizinische Basis aus PR #1.
+- Der Feature-Branch liegt 15 Commits vor und 0 Commits hinter seiner Zielbasis. Der Vergleich umfasst 9 geänderte Dateien.
+- GitHub meldet beim letzten Abruf `mergeable: true`, `mergeable_state: unstable`; der PR bleibt Draft und wird nicht automatisch gemergt.
+- Der vollständige Unit- und Chromium-E2E-Lauf [#46187545894](https://github.com/haldoaios-Official/HalDo/actions/runs/46187545894) ist erfolgreich für den getesteten Code-Commit `a9a226d62270a3c497c9dd9cace388d11d8332ae`.
+- Ein zusätzlicher Check läuft für den aktuellen PR-Head `18cd17044fc5fc6cfa548d43412f96177ea3338b`; der aktuelle PR-Head enthält gegenüber dem getesteten Stand nur die zusätzliche Masterplan-Dokumentation.
+- Nächste Freigabeschritte: aktuellen PR-Head-Check abwarten, medizinische Basis PR #1 konfliktfrei synchronisieren und anschließend die Migration gemeinsam mit dem v167/v180 Browser-Test auf der integrierten Basis erneut prüfen.
