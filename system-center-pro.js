@@ -468,7 +468,7 @@
   function exportInventory() {
     var rows = getInventory();
     var csv = [['Kategorie(n)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
-      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.detail];
+      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.deliveryStatusLabel,r.detail];
     })).map(function (row) {
       return row.map(csvCell).join(';');
     }).join('\r\n');
