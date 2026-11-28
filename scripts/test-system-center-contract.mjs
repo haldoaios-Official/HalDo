@@ -258,9 +258,17 @@ assert.match(byId['native-demo'].verificationNote, /keine vollständige manuelle
 assert.equal(byId['native-demo'].acceptanceStatus, 'not-recorded', 'App-specific functional acceptance is never inferred from generic CI');
 assert.match(byId['native-demo'].acceptanceStatusLabel, /Keine app-spezifische Funktionsabnahme/, 'Inventory states when app-specific acceptance evidence is absent');
 assert.match(byId['native-demo'].deliveryStatusLabel, /separat auf PR-\/Release-Ebene/, 'Merge and publication evidence is kept separate from app runtime status');
+assert.equal(byId['native-demo'].acceptancePlan.status, 'not-recorded', 'An acceptance plan is not a passed acceptance result');
+assert.ok(byId['native-demo'].acceptancePlan.criteria.length >= 5, 'Every app receives a concrete acceptance checklist');
+assert.ok(byId['native-demo'].acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested'), 'Acceptance criteria remain open until evidence is recorded');
+assert.ok(byId['native-demo'].acceptancePlan.criteria.some(criterion => /Module launch/.test(criterion.criterion)), 'App-specific documented features become individual acceptance criteria');
+assert.equal(byId['missing-demo'].acceptancePlan.criteria[0].id, 'launcher', 'Apps without a module receive an explicit launcher prerequisite');
+assert.match(byId['missing-demo'].acceptancePlan.criteria[0].criterion, /Startziel fehlt/, 'Missing module is reflected in the launcher acceptance criterion');
 assert.match(source, /Funktionale Abnahme/, 'App detail panel exposes app-specific acceptance status');
 assert.match(source, /Merge \/ Veröffentlichung/, 'App detail panel exposes the separate delivery evidence boundary');
 assert.match(source, /appAcceptanceRequiresAppSpecificEvidence:true/, 'Progress report explicitly requires app-specific acceptance evidence');
+assert.match(source, /acceptancePlanIsNotAcceptanceEvidence:true/, 'Acceptance checklist cannot be misrepresented as a passed test');
+assert.match(source, /Abnahmekriterien/, 'CSV export includes the acceptance-plan column');
 assert.match(source, /mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true/, 'Progress report separates PR/release delivery from per-app status');
 assert.match(source, /data-app-details=/, 'Every inventory row provides a dedicated details action');
 assert.match(source, /data-close-details/, 'App details can be closed without leaving the inventory');
@@ -299,7 +307,7 @@ for (const [id, moduleName] of [['email','EmailPro'],['phone','PhonePro'],['vide
 assert.match(source, /Erkanntes Modul/, 'Inventory displays the resolved implementation name');
 assert.match(source, /registryWithoutCategory,'Registry-Apps ohne Kategorie'/, 'Registered apps outside the A-Z catalogue are counted');
 assert.match(source, /Vollständiges A–Z-App-Inventar/, 'Inventory heading includes planned catalogue entries');
-assert.match(source, /\['Kategorie\(n\)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Merge \/ Veröffentlichung','Hinweis'\]/, 'CSV export includes registration, documentation coverage and metadata provenance');
+assert.match(source, /\['Kategorie\(n\)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Abnahmekriterien','Merge \/ Veröffentlichung','Hinweis'\]/, 'CSV export includes registration, documentation coverage and metadata provenance');
 assert.match(source, /registrationLabel/, 'Inventory UI exposes catalogue-only and registry-backed registration labels');
 const csvCellMatch = source.match(/function csvCell\(value\) \{[\s\S]*?\n  \}/);
 assert.ok(csvCellMatch, 'System Center CSV export uses a dedicated cell sanitizer');
@@ -329,6 +337,11 @@ assert.equal(H.Registry.totalCount(), 22, 'The planned slot count is preserved')
 
 const progressReport = H.SystemCenter.progressReport();
 assert.equal(progressReport.reportType, 'haldo-az-development-progress');
+assert.equal(progressReport.schemaVersion, 2, 'Progress report schema version reflects acceptance-plan fields');
+assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'Progress report counts all app acceptance criteria');
+assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'No acceptance criterion is marked passed without evidence');
+assert.ok(progressReport.apps.every(app => app.acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested')), 'JSON report preserves the open state of every acceptance criterion');
+assert.equal(progressReport.interpretation.acceptancePlanIsNotAcceptanceEvidence, true, 'JSON report distinguishes a checklist from acceptance evidence');
 assert.equal(progressReport.summary.plannedSlots, 22);
 assert.equal(progressReport.summary.categoryCount, 2);
 assert.equal(progressReport.summary.categoryAssignments, 6);
