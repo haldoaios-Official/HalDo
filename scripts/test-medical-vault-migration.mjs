@@ -178,7 +178,7 @@ await assert.rejects(
     assert.equal(error.migrationReport.verified, 0);
     assert.equal(error.migrationReport.failed, 1);
     assert.equal(error.migrationReport.sourcePreserved, true);
-    return /Rückleseprüfung fehlgeschlagen/.test(error.message);
+    return /nicht erfolgreich zurückgelesen und verifiziert/.test(error.message);
   }
 );
 assert.equal(targetRecords.size, 2, 'The successfully written target copy remains available for safe retry.');
