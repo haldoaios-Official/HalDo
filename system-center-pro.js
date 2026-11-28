@@ -413,6 +413,7 @@
         verificationNote:guidance.verificationNote,
         acceptanceStatus:'not-recorded',
         acceptanceStatusLabel:'Keine app-spezifische Funktionsabnahme dokumentiert',
+        acceptancePlan:acceptancePlan,
         deliveryStatusLabel:'Merge und Veröffentlichung werden separat auf PR-/Release-Ebene nachgewiesen'
       };
     }).filter(function (app) { return !!app.id; }).sort(function (a,b) {
