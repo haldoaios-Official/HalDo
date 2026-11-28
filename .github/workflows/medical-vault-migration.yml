@@ -4,18 +4,24 @@ on:
   push:
     branches:
       - feature/haldo-medical-vault-migration-20261128
+      - feature/haldo-insurance-sexual-education-20261128
     paths:
       - 'js/haldo-v167-medical-apps.js'
       - 'index.html'
       - 'scripts/test-medical-apps-browser.mjs'
       - 'js/haldo-v183-medical-vault-migration.js'
+      - 'js/haldo-v184-insurance-sexual-education.js'
+      - 'scripts/test-hal-do-v184.mjs'
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
+      - 'js/haldo-v184-insurance-sexual-education.js'
+      - 'scripts/test-hal-do-v184.mjs'
       - 'scripts/fixtures/medical-vault-migration.html'
       - '.github/workflows/medical-vault-migration.yml'
   pull_request:
     branches:
       - work-v167-medical-apps
+      - feature/haldo-medical-vault-migration-20261128
     paths:
       - 'js/haldo-v167-medical-apps.js'
       - 'index.html'
