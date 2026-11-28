@@ -1310,6 +1310,8 @@ async function run() {
       medicationCatalogueRoute: H.SystemV157.resolveRoute('medikamentenlexikon-pro'),
       privacyCenterRoute: H.SystemV157.resolveRoute('privacy-center'),
       dataVaultRoute: H.SystemV157.resolveRoute('data-vault'),
+      medicalVaultMigration: H.AppBrowser.getStatus('medical-vault-migration-pro'),
+      medicalVaultMigrationCategory: H.Master.getCategoryApps('M').some((app) => app.id === 'medical-vault-migration-pro'),
       privacyCenterCategory: H.Master.getCategoryApps('P').some((app) => app.id === 'privacy-center'),
       dataVaultCategory: H.Master.getCategoryApps('D').some((app) => app.id === 'data-vault')
     };
@@ -1338,7 +1340,7 @@ async function run() {
   assert.equal(registryHealth.utilities.kind, 'module');
   assert.equal(registryHealth.recipes.kind, 'module');
   assert.equal(registryHealth.analyzer.kind, 'module');
-  assert.equal(registryHealth.statusCounts.modules, 94);
+  assert.equal(registryHealth.statusCounts.modules, 95);
   assert.equal(registryHealth.statusCounts.scaffolds, 0);
   assert.equal(registryHealth.statusCounts.routes, 0);
   assert.equal(registryHealth.breathing.kind, 'module');
@@ -1371,6 +1373,8 @@ async function run() {
   assert.equal(registryHealth.dataVaultRoute.moduleAvailable, true);
   assert.equal(registryHealth.dataVaultRoute.startReady, true);
   assert.equal(registryHealth.dataVaultRoute.resolution, 'direct');
+  assert.equal(registryHealth.medicalVaultMigration.kind, 'module');
+  assert.equal(registryHealth.medicalVaultMigrationCategory, true);
   assert.equal(registryHealth.privacyCenterCategory, true);
   assert.equal(registryHealth.dataVaultCategory, true);
   assert.equal(registryHealth.statusCounts.review, 0);
