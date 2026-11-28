@@ -478,6 +478,25 @@
       H.Registry.registerCategoryApp('M', APP_ID);
     }
   }
-  if (H.Master) H.Master.medicalVaultMigrationVersion = VERSION;
+  if (H.Master) {
+    H.Master.medicalVaultMigrationVersion = VERSION;
+    H.Master.namedCoreApps = H.Registry && H.Registry.featured
+      ? H.Registry.featured.length
+      : H.Master.namedCoreApps;
+    if (typeof H.Master.getCategoryApps === 'function') {
+      var previousGetCategoryApps = H.Master.getCategoryApps.bind(H.Master);
+      H.Master.getCategoryApps = function (letter) {
+        var current = previousGetCategoryApps(letter) || [];
+        if (letter !== 'M' || current.some(function (item) { return item && item.id === APP_ID; })) {
+          return current;
+        }
+        return current.concat([{
+          id: APP_ID,
+          name: 'HalDo Medical Vault Migration Pro',
+          icon: '🔐'
+        }]);
+      };
+    }
+  }
   console.info('[HalDo v183] Medical Vault Migration Pro bereit. Keine automatische Migration gestartet.');
 })(window, document);
