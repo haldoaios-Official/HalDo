@@ -185,3 +185,10 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Die Oberfläche kennzeichnet ausdrücklich, dass der Testnachweis nur für den genannten Code-Commit gilt und keine manuelle Vollabnahme aller Apps oder Fertigstellung aller 375 Planplätze bedeutet.
 - system-center-pro.js, scripts/test-system-center-contract.mjs und scripts/test-system-center-browser.mjs wurden dafür erweitert.
 - Neuer CI-Lauf für diese UI-Erweiterung steht noch aus.
+
+### Sichtbarkeit des Early Error Capture in der Systemzentrale (28.11.2026)
+
+- Die Übersicht „Was bisher in HalDo gebaut wurde“ führt Early Error Capture jetzt als eigenen Baustein auf.
+- Die Beschreibung nennt sowohl die Übergabe an den vorhandenen Runtime Error Monitor als auch die Grenzen: keine Serverübertragung; Parser- und frühe Ressourcenfehler sind nicht abgedeckt.
+- Neue Regressionstests sichern die sichtbare Kachel, die ehrliche Grenzbeschreibung und die Position des Bootstrap-Scripts vor dem ersten externen Three.js-Script.
+- Ein neuer CI-Lauf ist nach dem Code-Commit erforderlich; bis zum Abschluss wird kein Testerfolg behauptet.
