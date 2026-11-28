@@ -325,6 +325,52 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
   <button class="bottom-btn cyborg" id="bb-cyborg">⚡ CYBORG</button>
 </div>
 
+<!-- HalDo Early Error Capture: fängt Fehler vor dem später geladenen Runtime Monitor ab -->
+<script id="haldo-early-error-capture">
+(function(w){
+'use strict';
+if(w.__HALDO_EARLY_ERROR_CAPTURE__)return;
+var queue=[],LIMIT=50,active=true;
+function redact(value){
+  var s=String(value==null?'':value);
+  s=s.replace(/((?:token|access_token|refresh_token|api[_-]?key|authorization|password|passwd|secret|session)[=:]["']?)[^\\s&"'<>;,]*/gi,'$1[REDACTED]');
+  s=s.replace(/([?&][^=&#\\s]+)=([^&#\\s]*)/g,'$1=[REDACTED]');
+  return s.length>2000?s.slice(0,1997)+'...':s;
+}
+function push(item){queue.push(item);if(queue.length>LIMIT)queue.splice(0,queue.length-LIMIT);}
+function onError(e){
+  if(!e)return;
+  var err=e.error;
+  push({type:'error',message:redact(e.message||(err&&err.message)||'Unbekannter früher Laufzeitfehler'),source:redact(e.filename||''),line:Number(e.lineno)||0,column:Number(e.colno)||0,stack:redact(err&&err.stack||'')});
+}
+function onRejection(e){
+  if(!e)return;
+  var reason=e.reason,stack=reason&&reason.stack?reason.stack:'';
+  push({type:'rejection',message:redact(reason&&reason.message?reason.message:reason),stack:redact(stack)});
+}
+if(typeof w.addEventListener==='function'){
+  w.addEventListener('error',onError);
+  w.addEventListener('unhandledrejection',onRejection);
+}
+w.__HALDO_EARLY_ERROR_CAPTURE__={
+  handoff:function(errorHandler,rejectionHandler){
+    if(!active)return 0;
+    active=false;
+    if(typeof w.removeEventListener==='function'){
+      w.removeEventListener('error',onError);
+      w.removeEventListener('unhandledrejection',onRejection);
+    }
+    var pending=queue.splice(0);
+    pending.forEach(function(item){
+      if(item.type==='error'&&typeof errorHandler==='function')errorHandler({message:item.message,filename:item.source,lineno:item.line,colno:item.column,error:{stack:item.stack,message:item.message}});
+      if(item.type==='rejection'&&typeof rejectionHandler==='function')rejectionHandler({reason:{message:item.message,stack:item.stack}});
+    });
+    return pending.length;
+  },
+  pending:function(){return queue.length;}
+};
+})(window);
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- HalDo 3D-Anatomie: kompatible Three.js-r128-Helfer (jeweils nur einmal) -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -13120,6 +13166,7 @@ function open(){
     root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-rem-refresh'))render();if(b.hasAttribute('data-rem-export'))exportReport();if(b.hasAttribute('data-rem-clear')){clear();render();}});render();
   },80);return true;
 }
+var earlyCapture=window.__HALDO_EARLY_ERROR_CAPTURE__;if(earlyCapture&&typeof earlyCapture.handoff==='function')earlyCapture.handoff(onError,onRejection);
 if(typeof window.addEventListener==='function'){window.addEventListener('error',onError);window.addEventListener('unhandledrejection',onRejection);installed=true;}
 H.RuntimeErrorMonitor={version:BUILD,installed:installed,limit:LIMIT,capture:capture,list:list,summary:summary,report:report,clear:clear,exportReport:exportReport,open:open};
 if(H.Registry&&Array.isArray(H.Registry.featured)&&!H.Registry.featured.some(function(x){return x&&x.id==='runtime-error-monitor';}))H.Registry.featured.push({id:'runtime-error-monitor',n:'HalDo Runtime Error Monitor Pro',i:'🧯'});
