@@ -77,8 +77,8 @@ function testFixture() {
   const report = inspectScriptOrder(fixture);
   assert.equal(report.scripts.length, 12);
   assert.equal(report.scripts[0].execution, 'parser-blocking');
-  assert.equal(report.scripts[2].execution, 'async');
-  assert.equal(report.scripts[3].execution, 'defer');
+  assert.equal(report.scripts[8].execution, 'async');
+  assert.equal(report.scripts[9].execution, 'defer');
   assert.equal(report.inlineBeforeMonitor, 0);
   assert.equal(report.runtimeMonitorFound, true);
   assert.equal(report.orderViolations.length, 0);
