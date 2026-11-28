@@ -403,3 +403,15 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - PR #7 liegt laut Vergleich gegen `main` weiterhin 1 Commit zurück (Main-Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24`, „Delete Astronaut.glb“). Kein automatischer Rebase oder Merge.
 
 **Änderungsumfang:** ausschließlich Aktualisierung der sichtbaren CI-Nachweiskarte, der dazugehörigen Vertragsassertions und dieses Statusnachtrags. Keine bestehenden Apps entfernt oder umgebaut; kein Merge und kein Deployment.
+
+
+## 17. Korrektur des Browser-Abnahmetests – 28.11.2026
+
+- [Actions Run #46197227601](https://github.com/haldoaios-Official/HalDo/actions/runs/46197227601) wurde abgeschlossen und schlug ausschließlich im Schritt „Run System Center browser acceptance“ fehl.
+- Ursache laut Job-Log: `scripts/test-system-center-browser.mjs` erwartete noch Run `46196199298` und Commit `0c582fa...`, während die sichtbare Nachweiskarte bereits korrekt Run `46196409240` und Commit `c62dfde...` anzeigte. Der Browsertest prüfte somit veraltete Referenzen.
+- Korrektur: Browser-Abnahmetest auf die tatsächlich angezeigte erfolgreiche Nachweiskarte (Run #190 / Commit `c62dfde489d1e5bfaa655112c96829127230afa4`) aktualisiert.
+- Korrektur-Commit: `3f63eedb827e7b3557a95f7ff3f4583ad9d488bc`.
+- Die vorherigen Syntax-, Registry-, Diagnostik-, Dependency-, Human3D- und Runtime-Tests waren in Run #191 erfolgreich. Die erneute vollständige Browserabnahme muss nach dem Korrektur-Commit noch erfolgreich abgeschlossen werden.
+- PR #7 bleibt offen; kein Merge, Rebase oder Pages-Deployment wurde ausgeführt.
+
+**Änderungsumfang:** ausschließlich die beiden alten Referenzen im System-Center-Browser-Abnahmetest wurden auf den aktuellen Nachweis umgestellt. Keine App-Funktion wurde verändert.
