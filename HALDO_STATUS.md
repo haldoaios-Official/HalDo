@@ -192,3 +192,10 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Die Beschreibung nennt sowohl die Übergabe an den vorhandenen Runtime Error Monitor als auch die Grenzen: keine Serverübertragung; Parser- und frühe Ressourcenfehler sind nicht abgedeckt.
 - Neue Regressionstests sichern die sichtbare Kachel, die ehrliche Grenzbeschreibung und die Position des Bootstrap-Scripts vor dem ersten externen Three.js-Script.
 - Ein neuer CI-Lauf ist nach dem Code-Commit erforderlich; bis zum Abschluss wird kein Testerfolg behauptet.
+
+### Branch-Abgleich nach Main-Änderung (28.11.2026)
+
+- `main` erhielt Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24` („Delete Astronaut.glb“), nachdem der PR-#7-Code-Testlauf #160 gestartet wurde.
+- PR #7 ist daher beim letzten Vergleich 193 Commits voraus und 1 Commit hinter `main`; GitHub meldet den PR weiterhin als mergebar.
+- Die Main-Änderung betrifft ausschließlich die Datei Astronaut.glb. Der Entwicklungsbranch wurde nicht automatisch rebased oder verändert; der Testlauf #160 prüft den Branch-Stand vor einer möglichen Synchronisierung.
+- Vor einem Merge ist die Entfernung der GLB-Datei gegen die Anatomie-/Avatar-Asset-Verwendung zu prüfen. Es wurde weder gemergt noch rebaset.
