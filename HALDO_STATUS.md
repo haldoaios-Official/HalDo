@@ -466,5 +466,6 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - **Wichtige Grenze:** Diese Datensätze bleiben auf dem jeweiligen Browserprofil/Gerät. Sie werden nicht automatisch an GitHub oder einen Server übertragen und sind kein zentral synchronisiertes Qualitätsregister.
 - Ein erfasster Nachweis setzt die App nicht automatisch auf „abgenommen“. Die individuellen Kriterien bleiben „Noch nicht geprüft“, bis ein eigener kriteriumsbezogener Prüfablauf und belastbare Belege vorliegen. Ein allgemeiner CI-Lauf ersetzt keine manuelle App-Abnahme.
 - Browser- und Vertragstests prüfen Formular, Pflichtfelder, lokale Speicherung, Abruf, Export-Schema und ausdrücklich, dass ein positiver Einzel-Nachweis die Kriterien nicht automatisch als bestanden markiert.
-- Der erste CI-Lauf nach Einführung schlug wegen einer veralteten CSV-Header-Erwartung im Vertragstest fehl. Die Erwartung wurde auf die zusätzliche Spalte „Erfasste Nachweise“ aktualisiert; der korrigierte Stand wird durch den nachfolgenden CI-Lauf geprüft.
+- Während der schrittweisen Einführung wurden zwei Testhürden sichtbar und korrigiert: eine veraltete CSV-Header-Erwartung im Vertragstest und ein doppelter Schließen-Klick im neuen Browser-Test. Zusätzlich behandelt der Modulvertrag Umgebungen ohne localStorage ausdrücklich, ohne unnötige Konsolenfehler.
+- **CI-Nachweis:** Run #220 erfolgreich (JavaScript-/Vertragsprüfungen und Chromium-Browserabnahme) auf Commit `71e881333e08852db0c4a9cf09057f42848f926f`: https://github.com/haldoaios-Official/HalDo/actions/runs/46202454477.
 
