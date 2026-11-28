@@ -278,3 +278,42 @@ Für PR #1 wird zuerst eine isolierte Integrationslösung auf Basis des aktuelle
 
 
 **Nachtrag zum PR-#7-Status:** Der Status-Audit wurde in Commit `0140cbcfa6ee343bd1af61d121cf5a79e7b5719d` auf `HALDO_STATUS.md` gespeichert. GitHub Actions hat den aktualisierten Branch-Head in [Run 46170047568](https://github.com/haldoaios-Official/HalDo/actions/runs/46170047568) erfolgreich geprüft. Die PR-API meldete danach weiterhin `mergeable: true`, aber `mergeable_state: unstable`; vor einer Merge-Entscheidung ist dieser Zustand erneut zu prüfen. Der Commit ändert nur die Statusdokumentation.
+
+
+## 12. Medizinische Tresore: Datenhaltung und sichere Integrationsgrenze (28.11.2026)
+
+Die Quellmodule wurden direkt auf dem medizinischen PR-#1-Branch geprüft. **Derzeit existieren zwei getrennte verschlüsselte Speicherlösungen; sie sind noch kein gemeinsamer Arztbuch-Tresor.**
+
+| Bereich | v167 Medical Vault (Laborwerte / Medikamentenplan) | v180 HalDo DataVault |
+|---|---|---|
+| Speicher | Browser-`localStorage`, je App ein eigener Schlüssel | Browser-`IndexedDB`, Datenbank `haldo_datavault_v180` |
+| Verschlüsselung | AES-GCM-256, PBKDF2-SHA-256, 310.000 Iterationen | AES-GCM-256, PBKDF2-SHA-256, 310.000 Iterationen |
+| Schlüssel | Entsperrter CryptoKey im jeweiligen App-Arbeitsspeicher | Sitzungsschlüssel im Arbeitsspeicher |
+| Export | Eigenes verschlüsseltes JSON-Backup je Medical-Vault-App | Eigenes `.hdvault`-Backup |
+| Schnittstelle | `H.MedicalVault` bietet aktuell Registrierung und Öffnen; Entschlüsselungs-/Speicherfunktionen bleiben im v167-Modul intern | `H.DataVault` bietet u. a. `create`, `unlock`, `put`, `get`, `list`, `deleteRecord`, Backup-Import/-Export und Status |
+| Automatische Migration | Nicht vorhanden | Im Modultext und in der Oberfläche ausdrücklich ausgeschlossen |
+
+### Konsequenz für die medizinische Integration
+
+- Die Medical-Vault-Daten der beiden Apps liegen in getrennten `localStorage`-Einträgen (`haldo_v167_laborwerte_vault` und `haldo_v167_medication_vault`). Ein angelegter v180-DataVault verschiebt diese Daten nicht automatisch.
+- Gleiche KDF-/Verschlüsselungsparameter bedeuten **nicht**, dass die Tresore austauschbar sind: Format, Schlüssel-Salz, Nonce, Speicherort, API und Datenumschlag unterscheiden sich.
+- Die v167-Datensatz-IDs werden mit dem Präfix `h167-` erzeugt. Die aktuelle v180-`put(value, existingId)`-Schnittstelle validiert über eine engere ID-Regel (Hex-Zeichen und Bindestriche). Eine Migration darf daher alte IDs nicht ungeprüft als v180-ID wiederverwenden. Eine Quell-ID kann bei einer geplanten Migration als normales Payload-Feld erhalten bleiben.
+- v180 akzeptiert serialisierbare JSON-Payloads, beschränkt einen Datensatz auf 2 MB und den Tresor auf 5.000 Datensätze. Die Migration muss diese Grenzen vor dem Schreiben prüfen.
+- Der v167-UI-Backup-Export und der v180-`exportEncryptedBackup`-Export sind unterschiedliche Backup-Formate. Keiner darf als Import des jeweils anderen ausgegeben werden.
+
+### Vorgeschriebener Migrationsablauf – noch nicht implementiert
+
+1. Vor dem Start beide vorhandenen Medical-Vault-Backups und den v180-Tresorstatus getrennt erfassen; niemals einen bestehenden Tresor automatisch überschreiben.
+2. Beide Quell-Vaults mit der Nutzer-Passphrase entsperren und die Datensätze über eine ausdrücklich implementierte, eng begrenzte Export-/Migrationsschnittstelle entschlüsseln.
+3. Jedes Ziel-Payload schema-validieren, Feldgrößen und Gesamtanzahl prüfen sowie die ursprüngliche Quell-App-ID und Quell-Datensatz-ID als Migrationsmetadaten bewahren.
+4. Im Ziel-DataVault schreiben und anschließend jeden Datensatz zurücklesen und inhaltlich vergleichen; Fehler/Abbrüche müssen wiederaufnehmbar und idempotent sein.
+5. Einen vollständigen Migrationsbericht mit Anzahl gelesen, geschrieben, verifiziert und fehlgeschlagen anzeigen. Keine sensiblen Inhalte in Logs oder Statusdateien schreiben.
+6. Erst nach Nutzerprüfung und separat exportiertem, erfolgreich geprüften Backup darf eine spätere Lösch-/Archiventscheidung über den alten Speicher überhaupt angeboten werden. Die erste Migration löscht niemals Quelldaten.
+
+**Integrationsentscheidung:** v167 und v180 bleiben bis zur Implementierung und zum erfolgreichen Browser-E2E-Nachweis getrennt. Es wurden in diesem Schritt keine Gesundheitsdaten gelesen, entschlüsselt, migriert oder gelöscht; geändert wurde ausschließlich die technische Statusdokumentation.
+
+### Live-Nachprüfung PR #7 nach dem Dokumentationscommit
+
+- Status-Audit-Commit: `9d3ae3d0ad995961809e70be1a8c8bd45361fa25`.
+- [GitHub Actions Run #46170147023](https://github.com/haldoaios-Official/HalDo/actions/runs/46170147023): Syntax-, Vertrags- und Chromium-System-Center-Prüfung **erfolgreich**.
+- Die zuletzt abgerufene PR-API meldete `mergeable: true` und `mergeable_state: clean`; PR #7 ist weiterhin offen. Das ist kein Merge- oder Pages-Release-Nachweis.
