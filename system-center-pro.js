@@ -484,7 +484,8 @@
       '<div class="hdsc-cat"><b>🎵 Music Studio Pro</b><small>Studio-Modul eingebunden; Lade- und Vertragsprüfungen in der automatisierten Projektprüfung</small></div>' +
       '<div class="hdsc-cat"><b>🎬 Video Studio Pro</b><small>Studio-Modul eingebunden; Lade- und Vertragsprüfungen in der automatisierten Projektprüfung</small></div>' +
       '<div class="hdsc-cat"><b>🩺 System Diagnostics</b><small>Systemdiagnose mit Prüfungen für Kern, Registry, Dispatcher, Module, Browser- und Speicher-APIs sowie Diagnosebericht</small></div>' +
-      '<div class="hdsc-cat"><b>🚨 Runtime Error Monitor</b><small>Erfasst Laufzeitfehler und unbehandelte Promise-Fehler, begrenzt den Speicherpuffer und ermöglicht einen lokalen Berichtsexport</small></div>' +
+      '<div class="hdsc-cat"><b>🚨 Runtime Error Monitor</b><small>Erfasst Laufzeitfehler und unbehandelte Promise-Fehler, begrenzt den Speicherpuffer und ermöglicht einen lokalen Berichtsexport</small></div>
+      '<div class="hdsc-cat"><b>🛡️ Early Error Capture</b><small>Fängt frühe JavaScript-Fehler und unbehandelte Promise-Rejections vor dem Runtime Monitor ab, puffert sie lokal und übergibt sie anschließend ohne doppelte Listener. Keine Serverübertragung; Parser- und frühe Ressourcenfehler sind nicht abgedeckt.</small></div>' +' +
       '<div class="hdsc-cat"><b>⌨️ HalDo Keyboard Studio</b><small>Soranî-RTL-Ausrichtung und passendes Tastenraster; deutsche Umlaute und Kurmancî-Sonderzeichen samt Shift-Unterstützung</small></div>' +
       '<div class="hdsc-cat"><b>📄 HalDo Datei-Konverter</b><small>Strengere CSV-Anführungszeichenprüfung und Schutz vor Formel-Injection beim CSV-Export</small></div>' +
       '<div class="hdsc-cat"><b>💾 HalDo Backup & Recovery</b><small>Transparenter Hinweis: Schlüssel-Namen-Filter ist heuristisch und untersucht keine geheimen Werte; lokalisierte Erklärung</small></div>' +
