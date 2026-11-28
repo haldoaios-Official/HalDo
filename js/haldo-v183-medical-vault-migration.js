@@ -314,6 +314,10 @@
                         }
                         result.verified += 1;
                         targetIndex.set(key, { duplicateTarget: false, payload: savedPayload });
+                      }).catch(function (error) {
+                        var verificationError = fail(source.title + ': Der Ziel-Datensatz wurde geschrieben, konnte aber nicht erfolgreich zurückgelesen und verifiziert werden. Quelldaten bleiben erhalten; den Bestand bitte erneut prüfen.');
+                        verificationError.cause = error;
+                        throw verificationError;
                       });
                     }).catch(function (error) {
                       // Count both destination write errors and read-back/verification errors.
