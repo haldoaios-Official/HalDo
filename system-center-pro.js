@@ -540,7 +540,7 @@
     });
     var inventory = getInventory();
     return {
-      schemaVersion:1,
+      schemaVersion:2,
       reportType:'haldo-az-development-progress',
       generatedAt:new Date().toISOString(),
       summary:{
