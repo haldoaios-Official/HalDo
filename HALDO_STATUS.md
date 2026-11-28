@@ -66,7 +66,9 @@ Fehlgeschlagen:
 
 **Korrektur:** Der Test wurde angepasst, um den sechsten Eintrag und die eigene direkte Modulverbindung des Monitors ausdrücklich zu prüfen. Korrektur-Commit: `1f2babdbeba6acf520c0589e88d7ebed70b4de97`.
 
-**Noch offen:** Der neue GitHub-Actions-Lauf nach diesem Korrektur-Commit muss erfolgreich abgeschlossen werden. Erst danach sind die nachfolgenden Abhängigkeits-, Inline-Script-, Runtime- und Chromium-Schritte als geprüft zu markieren. Der vorherige erfolgreiche Lauf #99 gehört zu einem älteren Commit und ersetzt diesen Nachweis nicht.
+**Weitere Korrektur:** Im Folgelauf #136 bestand der Dependency-Monitor-Test, aber das Script-Load-Order-Testfixture enthielt nicht alle Skripte, deren Reihenfolge geprüft wurde. Danach wurden die fehlenden Fixture-Skripte ergänzt und die async/defer-Positionsprüfungen korrigiert (Commits `91edde8e60fe297342bcb88df3738cbd56521b6b` und `a17f245e11ba5838a314438c30193ee79f8de104`).
+
+**Aktueller Nachweis:** [Actions Run #141](https://github.com/haldoaios-Official/HalDo/actions/runs/46155412896) läuft für Commit `a17f245e11ba5838a314438c30193ee79f8de104`. Bis einschließlich Runtime Error Monitor sind Syntax-, Vertrags-, Dependency-, Inline-Script- und Load-Order-Prüfungen erfolgreich. Playwright wurde installiert; Chromium-Installation und der anschließende System-Center-Browser-Test sind noch ausstehend. Erst nach erfolgreichem Abschluss ist die gesamte Prüfkette grün. Der vorherige erfolgreiche Lauf #99 gehört zu einem älteren Commit und ersetzt diesen Nachweis nicht.
 
 ## 6. A–Z-Ziel und tatsächlicher Fertigstellungsgrad
 
