@@ -78,8 +78,8 @@ try {
   const evidence = root.locator('[data-ci-evidence]');
   await evidence.waitFor({ state: 'visible' });
   const evidenceText = await evidence.innerText();
-  const runMatch = evidenceText.match(/Run #(\\d+)/);
-  const commitMatch = evidenceText.match(/\\b([a-f0-9]{40})\\b/i);
+  const runMatch = evidenceText.match(/Run #(\d+)/);
+  const commitMatch = evidenceText.match(/\b([a-f0-9]{40})\b/i);
   assert.ok(runMatch, 'System Center shows a numbered GitHub Actions run');
   assert.ok(commitMatch, 'System Center shows the full tested commit SHA');
   const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
