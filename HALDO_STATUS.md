@@ -453,6 +453,7 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - Vertrags- und Chromium-Browsertests prüfen sowohl die Kriterien je App als auch die Darstellung in der Detailansicht und den JSON-Export.
 - [GitHub Actions Run #46201295523](https://github.com/haldoaios-Official/HalDo/actions/runs/46201295523): **success** für den Code-Commit `a926877e1c6296c2171fb8d1c74c967d4db1ff0d`, einschließlich Chromium-System-Center-Abnahme.
 - Die sichtbare CI-Nachweiskarte im System Center wurde anschließend auf Run #211 und den dazugehörigen getesteten Code-Commit aktualisiert (Dokumentations-/Nachweis-Commit `5da0f20df6a10a502deac73db556843297df5d05`).
+- [GitHub Actions Run #46201414912](https://github.com/haldoaios-Official/HalDo/actions/runs/46201414912): **success** für den Nachweis-Karten-Commit `5da0f20df6a10a502deac73db556843297df5d05`. Dieser Lauf bestätigte auch, dass die sichtbaren Run-/Commit-Links dynamisch zur aktualisierten Nachweiskarte passen.
 - PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen. Kein Merge, Rebase oder Deployment wurde ausgeführt.
 
 **Änderungsumfang:** Abnahmeplan-Generator, App-Detailansicht, offene Kriterien im Dashboard, CSV-/JSON-Export sowie Vertrags- und Browserabnahmetests. Die Kriterien sind ein Prüfplan; die Apps selbst sind dadurch nicht automatisch funktional abgenommen.
