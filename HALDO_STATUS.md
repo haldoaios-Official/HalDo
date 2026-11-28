@@ -245,3 +245,33 @@ Die Branch-Abstände wurden erneut direkt gegen den aktuellen `main`-Branch verg
 6. PR #7 bleibt als sichtbare System-/Qualitätszentrale erhalten; seine Statusseite dokumentiert den tatsächlichen Branch- und Teststand.
 
 **Sicherheits- und Release-Regel:** Dieser Abgleich hat ausschließlich gelesen. Es wurde kein Branch aktualisiert, kein PR gemergt, kein Commit auf `main` geschrieben und kein GitHub-Pages-Deployment ausgelöst. Die Abstände sind eine Integrationswarnung, keine Freigabe. Vor jedem Merge sind der konkrete PR-Head, Merge-Konfliktstatus und die Checks erneut live zu prüfen.
+
+
+## 11. Live-Prüfung der offenen Pull Requests und CI-Nachweise (28.11.2026)
+
+Diese Tabelle ersetzt ältere Merge-/Check-Angaben in den Abschnitten 3, 8 und 10, sobald sie voneinander abweichen. Die Branch-Abstände wurden direkt mit GitHub gegen den aktuellen `main`-Stand verglichen. Ein erfolgreicher Check macht einen divergierten PR nicht automatisch mergebar.
+
+| PR | Head-Branch / geprüfter Commit | Abstand zu `main` | GitHub-Merge-Status | Aktueller Check-Nachweis |
+|---|---|---:|---|---|
+| [#1 Medizinische Basis v182](https://github.com/haldoaios-Official/HalDo/pull/1) | `work-v167-medical-apps` · `45473e41158e988b21e3774721596d9a4986e6f9` | 294 voraus / 2 zurück | **dirty – nicht mergebar** | [Encrypted vault end-to-end tests – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/45946403337) |
+| [#2 Anatomie 3D Pro Max](https://github.com/haldoaios-Official/HalDo/pull/2) | `work-anatomy-3d-integration` · `d3d63aa25a241caefc0ea8c961b37cb392300f78` | 134 voraus / 3 zurück | **dirty – nicht mergebar** | [Anatomy validation – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/45719991521) und [zweiter erfolgreicher Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/45719980924) |
+| [#3 AppStore / Professional App Suite](https://github.com/haldoaios-Official/HalDo/pull/3) | `work-v183-professional-appsuite` · `07af57b24e962a991b42ab6f8fde47dbb074b6fd` | 356 voraus / 2 zurück | **clean nur gegen PR #1 als Basis**; weiterhin Draft und gestapelt | [Professional App Suite – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46070037239) |
+| [#4 Update Center v166](https://github.com/haldoaios-Official/HalDo/pull/4) | `fix/haldo-v166-update-version-20261127` · `7428d80860cafcd562c5fb668b588ab76491eed3` | 5 voraus / 2 zurück | **clean / mergebar** | [Update-Center-Versionstest – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46159910044) |
+| [#5 Native Music Studio Pro Max](https://github.com/haldoaios-Official/HalDo/pull/5) | `feature/native-music-studio-pro-20261127` · `78f8c5c9d332e67fe2ddbe2cc65da1186a04095c` | 5 voraus / 2 zurück | **dirty – nicht mergebar** | Für diesen PR-Head wurden **keine Check-Runs** zurückgegeben. |
+| [#6 Music & Video Studio v166](https://github.com/haldoaios-Official/HalDo/pull/6) | Gemergt am 27.11.2026 | – | **gemergt** | Übernommene Media-Studio-Basis in `main`. |
+| [#7 System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) | `feature/haldo-system-center-pro-20261128` · `6bc35143656aaf54de7b245d2ca9b97f4210cb7e` | 212 voraus / 1 zurück | **clean / mergebar**, PR weiterhin offen | [Syntax-, Vertrags- und Chromium-System-Center-Prüfung – erfolgreich](https://github.com/haldoaios-Official/HalDo/actions/runs/46169554869) |
+
+### Was daraus folgt
+
+- **PR #1 bleibt die medizinische Integrationsbasis**, aber der erfolgreiche Vault-/Browser-Test ist kein Merge-Freigabesignal. GitHub meldet weiterhin `dirty`; der Branch enthält große Änderungen an `index.html`, `models/catalog.js` und `models/loader.js`. Die zwei inzwischen auf `main` vorhandenen Commits müssen vor einer Übernahme inhaltlich berücksichtigt werden.
+- **PR #2 bleibt separat blockiert.** Sein eigener Asset-/Browser-Test ist erfolgreich, aber der Branch liegt drei Commits hinter `main` und GitHub meldet `dirty`. Anatomie-Manifest, Modellpfade und Änderungen an gemeinsam genutzten Model-Dateien müssen konfliktfrei erhalten bleiben.
+- **PR #3 ist kein unabhängiger Mainline-PR.** `clean` bezieht sich auf seine Basis `work-v167-medical-apps`, nicht auf `main`. Er bleibt Draft und folgt erst nach einer stabilen medizinischen Basis.
+- **PR #4 ist der kleinste derzeit sauber mergebare offene PR.** Sein erfolgreicher Test prüft den Versionsvertrag und die Syntax des betroffenen Inline-Scripts; er ist kein vollständiger Browser-/Release-Nachweis.
+- **PR #5 wird nicht blind zusätzlich integriert.** `main` enthält bereits PR #6 mit `music-studio-pro.js` und `video-studio-pro.js`; PR #5 bringt ein weiteres `HalDo.MusicStudio`-Modul. Vor einer späteren Entscheidung sind API-/Launcher-Vertrag, Audio-Lifecycle und Export in einem reproduzierbaren Browser-Test gegeneinander abzugleichen.
+- **PR #7 hat den aktuellen erfolgreichen CI-Nachweis und einen sauberen Merge-Status**, bleibt aber offen. Der geprüfte Commit ist noch nicht in `main` oder auf GitHub Pages veröffentlicht.
+
+### Nächster sicherer Integrationsschritt
+
+Für PR #1 wird zuerst eine isolierte Integrationslösung auf Basis des aktuellen `main` vorbereitet. Dabei müssen die v167–v182-Script-Einbindungen und die medizinischen Funktionen erhalten bleiben; gleichzeitig müssen die bereits gemergten Music-/Video-Studio-Aufrufe und deren Script-Tags aus `main` erhalten bleiben. Danach folgen mindestens der medizinische Chromium-/Vault-Test, Script-Load-Order- und Registry-Prüfungen. Erst nach einem sauberen Merge-Status und grünen Tests darf der PR erneut zur Merge-Entscheidung vorgelegt werden.
+
+**Nicht ausgeführt:** In dieser Aktualisierung wurde kein PR gemergt, kein Branch rebased oder force-gepusht und kein GitHub-Pages-Release ausgelöst. Die Änderung betrifft ausschließlich diese Statusdokumentation auf dem PR-#7-Feature-Branch.
