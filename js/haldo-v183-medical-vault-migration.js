@@ -163,17 +163,19 @@
 
   function reportSource(passphrases, source, targetIndex, counts) {
     var passphrase = passphrases && passphrases[source.id];
+    var sourceRows = null;
     return H.MedicalVault.exportForMigration(source.id, passphrase).then(function (rows) {
-      validateSourceRows(source, rows);
+      sourceRows = rows;
+      validateSourceRows(source, sourceRows);
       var sourceReport = {
         sourceAppId: source.id,
         title: source.title,
-        total: rows.length,
+        total: sourceRows.length,
         alreadyImported: 0,
         newRecords: 0,
         conflicts: 0
       };
-      rows.forEach(function (record) {
+      sourceRows.forEach(function (record) {
         var key = migrationKey(source.id, record.id);
         var existing = targetIndex.get(key);
         if (!existing) {
@@ -194,10 +196,9 @@
       counts.alreadyImported += sourceReport.alreadyImported;
       counts.newRecords += sourceReport.newRecords;
       counts.bySource.push(sourceReport);
-      cleanRows(rows);
       return sourceReport;
-    }).catch(function (error) {
-      throw error;
+    }).finally(function () {
+      cleanRows(sourceRows);
     });
   }
 
