@@ -218,3 +218,30 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Vertragstests und vollständige Chromium-Browserabnahme waren erfolgreich: [Run #177](https://github.com/haldoaios-Official/HalDo/actions/runs/46168625762) und [Run #178](https://github.com/haldoaios-Official/HalDo/actions/runs/46168769164).
 - Geprüfter Code-Commit: `10276e41f434a98108e4d20ebddc7d1fb74ad315`.
 - PR #7 bleibt offen; weder Merge noch Veröffentlichung auf `main` oder GitHub Pages wurden ausgeführt.
+
+
+## 10. Aktualisierter Branch- und PR-Abgleich (28.11.2026, 18:15 Uhr MEZ)
+
+Die Branch-Abstände wurden erneut direkt gegen den aktuellen `main`-Branch verglichen. Diese Zahlen ersetzen ältere Abstandsangaben in den vorherigen Abschnitten, sobald sich `main` weiterbewegt.
+
+| PR | Arbeitsbranch | Voraus | Zurück | Technischer Befund |
+|---|---|---:|---:|---|
+| [#1](https://github.com/haldoaios-Official/HalDo/pull/1) | `work-v167-medical-apps` | 294 | 2 | Divergiert; große Änderungen an `index.html`, medizinische Module und v168–v182. Nicht direkt mergen. |
+| [#2](https://github.com/haldoaios-Official/HalDo/pull/2) | `work-anatomy-3d-integration` | 134 | 3 | Divergiert; Anatomie-Integration und Launcher-Änderung in `index.html`. Separat gegen aktuelle Shell prüfen. |
+| [#3](https://github.com/haldoaios-Official/HalDo/pull/3) | `work-v183-professional-appsuite` | 356 | 2 | Divergiert und auf medizinischer Entwicklung gestapelt. Nicht unabhängig von PR #1 integrieren. |
+| [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | `fix/haldo-v166-update-version-20261127` | 5 | 2 | Kleiner Versionsfix; `index.html` überlappt mit anderen Launcher-/Shell-Änderungen. |
+| [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | `feature/native-music-studio-pro-20261127` | 5 | 2 | Native Musikstudio-Grundlage; `index.html` und Masterplan überlappen mit dem bereits gemergten Medien-PR #6. |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | `feature/haldo-system-center-pro-20261128` | 211 | 1 | System Center / Dependency Monitor; GitHub-Suchstand führt PR offen. Der Statusbericht und CI-Nachweise sind im Branch sichtbar. |
+
+**Zusätzliche Branch-Erkennung:** `feature/haldo-music-studio-native-20261127` liegt 17 Commits voraus und 2 zurück. Er enthält bereits die in PR #6 gemergten Dateien `music-studio-pro.js` und `video-studio-pro.js`; er ist daher kein zusätzlicher unabhängiger Funktions-PR und darf nicht doppelt integriert werden.
+
+### Konsequenz für die Integrationsreihenfolge
+
+1. Keine PRs aufgrund bloßer Commit-Zahlen mergen. Die Branches sind divergiert; insbesondere PR #1, #2 und #3 enthalten umfangreiche Änderungen an derselben Hauptdatei.
+2. PR #1 zuerst als medizinische Integrationsbasis analysieren; die beiden fehlenden `main`-Commits müssen inhaltlich berücksichtigt werden. Konflikte in `index.html` sind manuell zu lösen und anschließend mit den vorhandenen Browser- und Tresortests zu prüfen.
+3. PR #3 bleibt abhängig von PR #1 und wird erst danach als gestapelte Erweiterung erneut verglichen.
+4. PR #2 wird separat integriert, damit Anatomie-Assets, Modellpfade und Launcher nicht mit medizinischen Änderungen vermischt werden.
+5. PR #4 und #5 erst nach dem Abgleich ihrer Änderungen mit dem gemergten Medienstand #6 behandeln.
+6. PR #7 bleibt als sichtbare System-/Qualitätszentrale erhalten; seine Statusseite dokumentiert den tatsächlichen Branch- und Teststand.
+
+**Sicherheits- und Release-Regel:** Dieser Abgleich hat ausschließlich gelesen. Es wurde kein Branch aktualisiert, kein PR gemergt, kein Commit auf `main` geschrieben und kein GitHub-Pages-Deployment ausgelöst. Die Abstände sind eine Integrationswarnung, keine Freigabe. Vor jedem Merge sind der konkrete PR-Head, Merge-Konfliktstatus und die Checks erneut live zu prüfen.
