@@ -348,13 +348,17 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 
 ## Aktueller GitHub-Status – 28.11.2026
 
-Die bisherige Spezifikation enthält historische Planungsstände (u. a. v166) und darf nicht allein als aktueller Implementierungs- oder Veröffentlichungsnachweis verwendet werden.
+Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
 
 - Aktuelle, sichtbare Projektübersicht: [HALDO_STATUS.md](./HALDO_STATUS.md)
 - Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
 - Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
-- PR #7 ist offen; seine Änderungen sind noch nicht automatisch Bestandteil von `main` oder GitHub Pages.
-- GitHub Actions Run #135 ist fehlgeschlagen: Der App Dependency Monitor Test erwartete fünf Abhängigkeiten, während die bereits selbst registrierte Monitor-App als sechste Registry-App mitgezählt wurde. Die Regressionserwartung wurde im Commit `1f2babdbeba6acf520c0589e88d7ebed70b4de97` korrigiert; ein neuer erfolgreicher CI-Nachweis steht noch aus.
-- PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 sind getrennt zu behandeln; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
+- PR #7 ist offen. Die Änderungen sind noch nicht Bestandteil von `main` oder GitHub Pages.
+- Zuletzt vollständig geprüfter Code-Commit: `10276e41f434a98108e4d20ebddc7d1fb74ad315`.
+- [Run #177](https://github.com/haldoaios-Official/HalDo/actions/runs/46168625762) bestätigt Syntax-, Vertrags- und Inventarprüfungen; [Run #178](https://github.com/haldoaios-Official/HalDo/actions/runs/46168769164) bestätigt zusätzlich die vollständige Chromium-Abnahme einschließlich A–Z-Fortschritts-JSON.
+- Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Zielplätze. Die Kategorie-Abdeckung, Katalog-IDs, Mehrfachzuordnungen, Modul-Erkennung und Dokumentationsstände werden getrennt ausgewiesen. Nicht zugeordnete Planplätze werden nicht als fertige Apps oder erfundene IDs dargestellt.
+- Der aktuelle PR-Branch liegt 210 Commits voraus und 1 Commit hinter `main`. Die Main-Differenz enthält die Entfernung von `Astronaut.glb`; vor einem Merge ist zu prüfen, ob diese Datei in den Avatar-/Anatomiepfaden benötigt wird.
+- PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
+- Kein Merge, Rebase oder Live-Release wurde ausgeführt.
 
-Statusbegriffe und Release-Regeln stehen in [HALDO_STATUS.md](./HALDO_STATUS.md). Geplante App-Plätze sind niemals mit fertigen, getesteten oder veröffentlichten Apps gleichzusetzen.
+**Verbindlicher Grundsatz:** Geplante App-Plätze sind niemals mit benannten, implementierten, getesteten oder veröffentlichten Apps gleichzusetzen. Der A–Z-Bericht trennt diese Zustände und weist fehlende Informationen ausdrücklich aus.
