@@ -34,7 +34,7 @@
 | [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | Kleine Korrektur; kein Live-Browsertest im PR beschrieben |
 | [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | Entwurf; ausdrücklich noch keine vollständige DAW |
 | [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR; siehe Merge-/Commit-Historie |
-| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen | Aktiver Arbeits-PR; 14 geänderte Dateien laut GitHub-Dateivergleich |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen | Aktiver Arbeits-PR; 17 geänderte Dateien laut GitHub-Dateivergleich |
 
 **Wichtig:** Die PRs #1–#5 und #7 sind getrennte Vorschläge. Ein offener PR wird nicht automatisch in einen anderen offenen PR oder in `main` übernommen. PR #6 ist als gemergt auffindbar.
 
@@ -68,7 +68,7 @@ Fehlgeschlagen:
 
 **Weitere Korrektur:** Im Folgelauf #136 bestand der Dependency-Monitor-Test, aber das Script-Load-Order-Testfixture enthielt nicht alle Skripte, deren Reihenfolge geprüft wurde. Danach wurden die fehlenden Fixture-Skripte ergänzt und die async/defer-Positionsprüfungen korrigiert (Commits `91edde8e60fe297342bcb88df3738cbd56521b6b` und `a17f245e11ba5838a314438c30193ee79f8de104`).
 
-**Aktueller Nachweis:** [Actions Run #141](https://github.com/haldoaios-Official/HalDo/actions/runs/46155412896) läuft für Commit `a17f245e11ba5838a314438c30193ee79f8de104`. Bis einschließlich Runtime Error Monitor sind Syntax-, Vertrags-, Dependency-, Inline-Script- und Load-Order-Prüfungen erfolgreich. Playwright wurde installiert; Chromium-Installation und der anschließende System-Center-Browser-Test sind noch ausstehend. Erst nach erfolgreichem Abschluss ist die gesamte Prüfkette grün. Der vorherige erfolgreiche Lauf #99 gehört zu einem älteren Commit und ersetzt diesen Nachweis nicht.
+**Aktueller Nachweis:** [Actions Run #141](https://github.com/haldoaios-Official/HalDo/actions/runs/46155412896) für Commit `a17f245e11ba5838a314438c30193ee79f8de104` hat die Syntax-, Vertrags-, Dependency-, Inline-Script-, Load-Order-Prüfungen und Chromium-Installation bestanden. Die Browserabnahme startete, scheiterte aber an einer zu strengen Testannahme: Das echte Inventar enthielt kein natürliches Profil mit exakt dem Status `partial`. Das ist zunächst ein Testfixture-Problem, kein nachgewiesener Produktfehler. In Commit `975f46ef0a8ab027fcddce2c4cc291a03fd87fb7` wurde deshalb ein temporärer, nur im Browser-Test erzeugter Teilprofil-Datensatz ergänzt und nach der Prüfung wieder entfernt. [Actions Run #143](https://github.com/haldoaios-Official/HalDo/actions/runs/46159330659) prüft diese Korrektur; solange der Lauf nicht erfolgreich abgeschlossen ist, gilt die Browserabnahme nicht als bestanden.
 
 ## 6. A–Z-Ziel und tatsächlicher Fertigstellungsgrad
 
@@ -89,8 +89,8 @@ Fehlgeschlagen:
 
 ## 8. Nächste Schritte
 
-1. CI-Fehler im Dependency-Monitor-Test nach der Korrektur erneut prüfen.
-2. Restliche CI-Schritte einschließlich Chromium-Browserabnahme vollständig ausführen.
+1. Actions Run #143 einschließlich des korrigierten Chromium-Browsertests vollständig abwarten und Ergebnis prüfen.
+2. Falls der Browser-Test weitere Fehler zeigt, Ursache anhand der Job-Logs beheben und erneut testen.
 3. PR #7 Datei für Datei prüfen und Beschreibung/Status aktuell halten.
 4. Offene PRs #1–#5 einzeln auf Konflikte, Tests und Überschneidungen prüfen; nicht blind zusammenführen.
 5. Erst nach bestandener Prüfung und ausdrücklicher Freigabe mergen; danach Pages-Deployment verifizieren.
