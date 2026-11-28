@@ -352,7 +352,10 @@
         metadataMissing:metadata.metadataMissing,
         implementationLabel:guidance.implementationLabel,
         nextSteps:guidance.nextSteps,
-        verificationNote:guidance.verificationNote
+        verificationNote:guidance.verificationNote,
+        acceptanceStatus:'not-recorded',
+        acceptanceStatusLabel:'Keine app-spezifische Funktionsabnahme dokumentiert',
+        deliveryStatusLabel:'Merge und Veröffentlichung werden separat auf PR-/Release-Ebene nachgewiesen'
       };
     }).filter(function (app) { return !!app.id; }).sort(function (a,b) {
       return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
