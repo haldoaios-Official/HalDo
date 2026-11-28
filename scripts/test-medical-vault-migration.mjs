@@ -69,7 +69,7 @@ const H = {
     featured: [],
     registerCategoryApp: (letter, id) => categoryRegistrations.push({ letter, id })
   },
-  Master: {},
+  Master: { getCategoryApps: () => [] },
   MedicalVault: {
     exportForMigration: async (id, passphrase) => {
       exportCalls += 1;
@@ -112,6 +112,16 @@ assert.equal(api.version, '183.0.0');
 assert.equal(H['medical-vault-migration-pro'].implementationKind, 'module');
 assert.ok(H.Registry.featured.some((app) => app.id === 'medical-vault-migration-pro'));
 assert.deepEqual(categoryRegistrations, [{ letter: 'M', id: 'medical-vault-migration-pro' }]);
+assert.equal(
+  H.Master.getCategoryApps('M').filter((app) => app.id === 'medical-vault-migration-pro').length,
+  1,
+  'Migration app must appear exactly once in the dynamic M category.'
+);
+assert.equal(
+  H.Master.getCategoryApps('A').some((app) => app.id === 'medical-vault-migration-pro'),
+  false,
+  'Migration app must not leak into unrelated A-Z categories.'
+);
 
 // The target vault is mandatory and must already be unlocked.
 targetUnlocked = false;
