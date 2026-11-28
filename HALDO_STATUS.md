@@ -347,3 +347,34 @@ Die Quellmodule wurden direkt auf dem medizinischen PR-#1-Branch geprüft. **Der
 - Sexualbildungs-App: altersangemessene, sachliche Gesundheitsbildung mit Quellen, Privatsphäre und klaren Grenzen; keine Diagnose und keine individualisierte Behandlung.
 
 **Änderungsumfang dieses Nachtrags:** Nur diese Statusdatei. Keine App-Datei, Registry, Launcher-Integration, Branchbasis oder Live-Version wurde verändert.
+
+
+
+## 14. Live-Status nach den medizinischen v184-Tests (28.11.2026)
+
+Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. Er ersetzt ältere Statusangaben, sobald diese abweichen.
+
+### System Center Pro – PR #7
+- PR: [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7)
+- Branch: `feature/haldo-system-center-pro-20261128`
+- Geprüfter Head: `d574e05f0738064646a01b9f35db8fccf9b79373`
+- GitHub-Status beim Abruf: offen, nicht Draft, `mergeable: true`, `mergeable_state: clean`.
+- Umfang laut PR-API: 17 geänderte Dateien, 2.917 Additionen und 104 Löschungen.
+- [Actions Run 46192604640](https://github.com/haldoaios-Official/HalDo/actions/runs/46192604640): **success** für den aktuellen Head; der Workflow „Validate HalDo Media and System Modules“ wurde vollständig abgeschlossen.
+- Das ist ein erfolgreicher automatisierter Prüfnachweis. PR #7 ist dadurch noch nicht gemergt und nicht auf GitHub Pages veröffentlicht.
+
+### Medizinische Erweiterung – PR #8 und PR #9
+- [PR #8 – HalDo Medical Vault Migration Pro](https://github.com/haldoaios-Official/HalDo/pull/8): offen, Draft; Basis `work-v167-medical-apps`, Head-Branch `feature/haldo-medical-vault-migration-20261128`. Der zugehörige Medical-Vault-Migration-Workflow [Run 46190667458](https://github.com/haldoaios-Official/HalDo/actions/runs/46190667458) wurde erfolgreich abgeschlossen.
+- [PR #9 – HalDo Krankenkasse Pro und Sexualbildung Pro](https://github.com/haldoaios-Official/HalDo/pull/9): offen, Draft; baut auf dem Branch von PR #8 auf. Head: `a05fae46ecc8778e64103dd6c1f824d820fd3923`.
+- Der erste PR-#9-Lauf hatte eine veraltete feste Modulerwartung (95 statt des inzwischen tatsächlichen Registerbestands) im Browser-Regressionstest. Die Anwendung selbst wurde dadurch nicht als fehlerhaft nachgewiesen.
+- Der Test wurde so geändert, dass die Modulanzahl dynamisch gegen die App-Anzahl geprüft wird und Krankenkasse/Sexualbildung ausdrücklich als Module sowie in den A–Z-Kategorien K und S geprüft werden.
+- [Actions Run 46194726448](https://github.com/haldoaios-Official/HalDo/actions/runs/46194726448) und [Run 46194722439](https://github.com/haldoaios-Official/HalDo/actions/runs/46194722439): beide **success** für den korrigierten Commit.
+- PR #8 und PR #9 bleiben gestapelt. Ihre Reihenfolge und Basis müssen bei der späteren Integration erhalten bleiben; ein grüner Testlauf allein ist keine Merge-Freigabe.
+
+### Nächste sichere Arbeit
+1. Die bestehende Systemzentrale als zentrale Fortschrittsanzeige beibehalten; keine zweite parallele Inventar-App anlegen.
+2. Nach Integration der medizinischen Branch-Kette die dynamische Erkennung und die App-Profile in System Center gegen die neuen Module erneut prüfen.
+3. Vor jeder Zusammenführung Branchbasis, tatsächlichen Head, Konfliktstatus und alle zugehörigen Checks erneut abrufen.
+4. Nach einem Merge Pages-Deployment gesondert kontrollieren. Bis dahin bleibt der Veröffentlichungsstatus **nicht veröffentlicht**.
+
+**Änderungsumfang dieses Nachtrags:** ausschließlich diese Statusdokumentation auf dem PR-#7-Branch. Keine App-Funktion, kein medizinischer Datensatz und keine bestehende Registry wurde verändert. Es wurde kein PR gemergt und kein Deployment ausgelöst.
