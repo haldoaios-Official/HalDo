@@ -384,7 +384,7 @@
               typeof record.id !== 'string' || !/^evidence-[a-z0-9-]{8,100}$/i.test(record.id) ||
               typeof record.tester !== 'string' || !record.tester.trim() ||
               typeof record.testedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(record.testedAt) ||
-              Number.isNaN(Date.parse(record.testedAt + 'T00:00:00Z')) ||
+              (function () { var parsedDate = new Date(record.testedAt + 'T00:00:00Z'); return Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0,10) !== record.testedAt; })() ||
               typeof record.version !== 'string' || !record.version.trim() ||
               !['passed','failed','blocked'].includes(record.result) ||
               typeof record.recordedAt !== 'string' || Number.isNaN(Date.parse(record.recordedAt))) {
