@@ -378,3 +378,16 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 4. Nach einem Merge Pages-Deployment gesondert kontrollieren. Bis dahin bleibt der Veröffentlichungsstatus **nicht veröffentlicht**.
 
 **Änderungsumfang dieses Nachtrags:** ausschließlich diese Statusdokumentation auf dem PR-#7-Branch. Keine App-Funktion, kein medizinischer Datensatz und keine bestehende Registry wurde verändert. Es wurde kein PR gemergt und kein Deployment ausgelöst.
+
+
+## 15. Live-Nachprüfung System Center – 28.11.2026
+
+- PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen und ist nicht gemergt oder auf GitHub Pages veröffentlicht.
+- Branch-Head zum geprüften Stand: `0c582fa39286fca2bbe801061c732a2abe3614a6`.
+- [GitHub Actions Run #46196199298](https://github.com/haldoaios-Official/HalDo/actions/runs/46196199298): **success**. Alle Schritte einschließlich Chromium-System-Center-Browserabnahme sind erfolgreich.
+- Der System-Center-Nachweis zeigt jetzt diesen konkreten geprüften Code-Commit und Run; Vertrags- und Browser-Test kontrollieren dieselben Referenzen.
+- Vergleich gegen `main`: 221 Commits voraus, 1 Commit zurück. Der Rückstand ist der Main-Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24` („Delete Astronaut.glb“). Die Datei ist im PR-Branch vorhanden, fehlt in `main`; sie erscheint nicht in der PR-Änderungsliste. In den geprüften Avatar-/Anatomie-HTML- und JS-Dateien wurde kein Verweis auf den Dateinamen gefunden. Sie wird nicht automatisch wiederhergestellt oder gelöscht.
+- GitHub meldet für PR #7 `mergeable: true`; der Branch ist dennoch einen Commit hinter `main`. Vor einer späteren Merge-Entscheidung bleibt ein frischer Vergleich erforderlich.
+- Dieser Stand belegt die automatisierten System-Center- und Runtime-Tests, nicht die vollständige manuelle Abnahme aller geplanten Apps.
+
+**Änderungsumfang:** System-Center-Nachweiskarte und die dazugehörigen Vertrags-/Browserassertions werden auf den zuletzt vollständig geprüften Code-Commit referenziert. Keine bestehenden Apps wurden entfernt; kein Merge, Rebase oder Pages-Deployment wurde ausgeführt.
