@@ -288,12 +288,15 @@
                       result.imported += 1;
                       return H.DataVault.get(targetId).then(function (savedPayload) {
                         if (JSON.stringify(savedPayload) !== JSON.stringify(payload)) {
-                          result.failed += 1;
                           throw fail(source.title + ': Rückleseprüfung fehlgeschlagen. Die Quelldaten bleiben erhalten; bereits geschriebene Zieleinträge werden nicht automatisch gelöscht.');
                         }
                         result.verified += 1;
                         targetIndex.set(key, { duplicateTarget: false, payload: savedPayload });
                       });
+                    }).catch(function (error) {
+                      // Count both destination write errors and read-back/verification errors.
+                      result.failed += 1;
+                      throw error;
                     });
                   });
                 }, Promise.resolve());
@@ -304,13 +307,16 @@
           }, Promise.resolve()).then(function () {
             return result;
           }).catch(function (error) {
-            error.migrationReport = {
+            var migrationError = error instanceof Error
+              ? error
+              : fail(String(error || 'Die Migration wurde unerwartet abgebrochen.'));
+            migrationError.migrationReport = {
               imported: result.imported,
               verified: result.verified,
               failed: result.failed,
               sourcePreserved: true
             };
-            throw error;
+            throw migrationError;
           });
         });
       });
