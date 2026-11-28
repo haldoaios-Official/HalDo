@@ -56,9 +56,13 @@ jobs:
         run: |
           node --check js/haldo-v167-medical-apps.js
           node --check js/haldo-v183-medical-vault-migration.js
+          node --check js/haldo-v184-insurance-sexual-education.js
+          node --check scripts/test-hal-do-v184.mjs
           node --check scripts/test-medical-vault-migration.mjs
           node --check scripts/test-medical-vault-migration-browser.mjs
           node --check scripts/test-medical-apps-browser.mjs
+      - name: Test v184 insurance and sexual education contracts
+        run: node scripts/test-hal-do-v184.mjs
       - name: Test migration preview, idempotency, conflicts and limits
         run: node scripts/test-medical-vault-migration.mjs
       - name: Install Playwright
