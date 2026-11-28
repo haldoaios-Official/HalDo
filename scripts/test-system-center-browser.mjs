@@ -75,6 +75,14 @@ try {
   await welcome.locator('button').click({ force: true });
   const root = page.locator('.hdsc-root');
   await root.waitFor({ state: 'visible', timeout: 15000 });
+  const evidence = root.locator('[data-ci-evidence]');
+  await evidence.waitFor({ state: 'visible' });
+  assert.match(await evidence.innerText(), /Run #157/);
+  assert.match(await evidence.innerText(), /03105fc91c9f42c70489a968e48a935acbb55b83/);
+  assert.equal(await evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions/runs/46163712283"]').count(), 1, 'The successful CI run is directly accessible from System Center');
+  assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
+  assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
+  assert.match(await root.innerText(), /HalDo Early Error Capture/);
   // Wait for the OS boot overlay to finish before interacting with app controls.
   await page.locator('#loader').waitFor({ state: 'detached', timeout: 10000 });
 
