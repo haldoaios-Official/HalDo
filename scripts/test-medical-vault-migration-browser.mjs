@@ -68,7 +68,6 @@ try {
     const meds = [{ id: 'h167-med-e2e-001', medication: 'Testpraeparat', dose: 'laut Verordnung' }];
     const labCipher = await window.makeLegacy('haldo_v167_laborwerte_vault', keys.lab, lab);
     const medsCipher = await window.makeLegacy('haldo_v167_medication_vault', keys.meds, meds);
-    await H.DataVault.create(keys.target);
     return {
       labCipher, medsCipher, sourceCount: lab.length + meds.length,
       secure: window.isSecureContext, targetUnlocked: H.DataVault.isUnlocked()
@@ -76,24 +75,45 @@ try {
   }, keys);
 
   assert.equal(initial.secure, true);
-  assert.equal(initial.targetUnlocked, true);
+  assert.equal(initial.targetUnlocked, false, 'Target DataVault must start locked and absent.');
   assert.equal(initial.sourceCount, 2);
 
-  const preview = await page.evaluate((keys) => window.HalDo.MedicalVaultMigration.inspect({
-    'laborwerte-pro': keys.lab,
-    'medikamentenplan-pro': keys.meds
-  }), keys);
-  assert.equal(preview.totalRecords, 2);
-  assert.equal(preview.newRecords, 2);
-  assert.equal(preview.conflicts, 0);
-  assert.equal(preview.canMigrate, true);
+  // The migration app stays visible while the destination is absent or locked.
+  await page.evaluate(() => window.HalDo['medical-vault-migration-pro'].open());
+  await page.locator('#h183-open-target').waitFor({ state: 'visible' });
+  await page.locator('#h183-open-target').click();
+  const targetPassphrase = page.locator('[data-vault-auth] input[name="passphrase"]');
+  await targetPassphrase.waitFor({ state: 'visible' });
+  await targetPassphrase.fill(keys.target);
+  await page.locator('[data-vault-auth] button[type="submit"]').click();
+  await page.waitForFunction(() => window.HalDo.DataVault.isUnlocked(), null, { timeout: 30000 });
 
-  const migrated = await page.evaluate((arg) => window.HalDo.MedicalVaultMigration.migrate({
-    'laborwerte-pro': arg.keys.lab,
-    'medikamentenplan-pro': arg.keys.meds
-  }, arg.preview), { keys, preview });
-  assert.equal(migrated.imported, 2);
-  assert.equal(migrated.verified, 2);
+  // Exercise the migration assistant UI, including its preview and confirmation.
+  await page.locator('#h183-lab-pass').fill(keys.lab);
+  await page.locator('#h183-med-pass').fill(keys.meds);
+  await page.locator('#h183-inspect').click();
+  await page.waitForFunction(() => {
+    const report = document.querySelector('#h183-report');
+    return report && report.textContent.includes('Prüfung erfolgreich');
+  });
+  const previewText = await page.locator('#h183-report').textContent();
+  assert.match(previewText, /Quell-Datensätze: 2/);
+  assert.match(previewText, /Neu zu übertragen: 2/);
+  assert.equal(await page.locator('#h183-lab-pass').inputValue(), '');
+  assert.equal(await page.locator('#h183-med-pass').inputValue(), '');
+  assert.equal(await page.locator('#h183-migrate').isDisabled(), false);
+
+  await page.locator('#h183-lab-pass').fill(keys.lab);
+  await page.locator('#h183-med-pass').fill(keys.meds);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#h183-migrate').click();
+  await page.waitForFunction(() => {
+    const report = document.querySelector('#h183-report');
+    return report && report.textContent.includes('Migration abgeschlossen.');
+  }, null, { timeout: 30000 });
+  const completionText = await page.locator('#h183-report').textContent();
+  assert.match(completionText, /Neu importiert: 2/);
+  assert.match(completionText, /Rücklese-geprüft: 2/);
 
   const stored = await page.evaluate(async (baseline) => {
     const H = window.HalDo;
