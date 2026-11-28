@@ -34,7 +34,7 @@
 | [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | GitHub meldet `clean`; Branch ist 5 Commits voraus und 1 zurück gegenüber `main`. Versionsvertragstest und Inline-Script-Kompilierung erfolgreich (Run #3); kein Live-Browser-/Deployment-Test |
 | [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | GitHub meldet `dirty` / nicht mergebar; Branch divergiert von `main` (5 voraus, 1 zurück). Keine Check-Runs am PR-Head; noch keine vollständige DAW |
 | [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR |
-| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen · nicht Draft | GitHub meldet `clean`; Branch basiert auf aktuellem `main`. Vollständiger Workflow inkl. Chromium-Browserabnahme für Code-Commit erfolgreich (Runs #143 und #144); 17 geänderte Dateien |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor, Human3D und CI-Nachweis | Offen · nicht Draft | 196 Commits voraus, 1 hinter `main` (Main löschte Astronaut.glb); REST meldet mergebar, aber `unstable`. Vollständige Prüfkette inkl. Chromium für Code-Commit #168 erfolgreich; Run #169 bestätigt den nachfolgenden Branch-Stand. 17 geänderte Dateien |
 
 **Wichtig:** Die PRs #1–#5 und #7 sind getrennte Vorschläge. Ein offener PR wird nicht automatisch in einen anderen offenen PR oder in `main` übernommen. PR #6 ist als gemergt auffindbar.
 
@@ -72,7 +72,7 @@ Fehlgeschlagen:
 
 - [Actions Run #143](https://github.com/haldoaios-Official/HalDo/actions/runs/46159330659): **success** – vollständige Prüfkette einschließlich Chromium-System-Center-Browserabnahme.
 - [Actions Run #144](https://github.com/haldoaios-Official/HalDo/actions/runs/46159378698): **success** – vollständige Prüfkette auf dem nachfolgenden Status-Dokumentations-Commit.
-- Letzter vollständig geprüfter Code-Commit: `537c9617d2b95917fcc7533d27c9f83da11ea9e2`. Die danach vorgenommenen Änderungen an dieser Statusübersicht sind reine Markdown-Dokumentation. Der Workflow ist auf Code-/Testpfade begrenzt und wird durch solche Dokumentationsänderungen nicht erneut ausgelöst.
+- Letzter vollständig geprüfter Code-Commit: `7aec8e5b4450567a8296170c1672117dc1a7cfa2` (Run #168). Run #169 bestätigt den nachfolgenden Branch-Stand `b33a9ee86c2dd58a56b08242cd0c216d3aee3d80` einschließlich Statusdokumentation.
 - Die erfolgreichen Browserläufe belegen die getesteten System-Center-Abläufe, nicht die vollständige manuelle Abnahme aller 375 geplanten Apps.
 
 ## 6. A–Z-Ziel und tatsächlicher Fertigstellungsgrad
@@ -167,7 +167,7 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Die bestehende Runtime-Monitor-Oberfläche, der begrenzte 100-Ereignis-Speicher, Export und Launcher bleiben erhalten.
 - Der Vertragstest prüft jetzt frühe Ereignisse vor dem Monitorstart, Übergabe, Queue-Leerung, Redigierung und Entfernung der frühen Listener.
 - Grenze: Der Bootstrap kann keine Parserfehler oder Ressourcenfehler erfassen, die vor seiner eigenen Ausführung entstehen. Er ersetzt keine Browser-Telemetrie und sendet keine Daten an einen Server.
-- Vollständige GitHub-Actions-Prüfkette einschließlich Chromium-System-Center-Browserabnahme erfolgreich: [Run #157](https://github.com/haldoaios-Official/HalDo/actions/runs/46163712283), geprüft auf Code-Commit 03105fc91c9f42c70489a968e48a935acbb55b83.
+- Einführung des Early-Capture-Bootstraps und sein Vertragstest wurden in [Run #157](https://github.com/haldoaios-Official/HalDo/actions/runs/46163712283) erfolgreich geprüft. Die spätere vollständige Prüfkette einschließlich dieser Tests war erneut in Run #168 und #169 erfolgreich.
 
 
 ### CI-Nachprüfung Early Error Capture (28.11.2026)
@@ -184,24 +184,24 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Ein eigener Nachweisbereich zeigt den vollständigen CI-/Chromium-Lauf #166, den exakt geprüften Code-Commit `40a65544a097f05be0e5e8e371e8e6baa0cdd3b4` und den direkten Link zu GitHub Actions.
 - Die Oberfläche kennzeichnet ausdrücklich, dass der Testnachweis nur für den genannten Code-Commit gilt und keine manuelle Vollabnahme aller Apps oder Fertigstellung aller 375 Planplätze bedeutet.
 - system-center-pro.js, scripts/test-system-center-contract.mjs und scripts/test-system-center-browser.mjs wurden dafür erweitert.
-- Die vollständige CI-Prüfkette einschließlich Chromium-System-Center-Browserabnahme war auf dem zugrunde liegenden Code-Commit erfolgreich: [Run #166](https://github.com/haldoaios-Official/HalDo/actions/runs/46167265815). Die anschließende Aktualisierung der sichtbaren Nachweisreferenz auf Run #166 wird in [Run #167](https://github.com/haldoaios-Official/HalDo/actions/runs/46167425510) erneut geprüft; dieser Lauf ist beim Dokumentationsstand noch ausstehend.
+- Die vollständige Prüfkette einschließlich Chromium-System-Center-Browserabnahme war für den zugrunde liegenden Code-Commit in [Run #166](https://github.com/haldoaios-Official/HalDo/actions/runs/46167265815) erfolgreich. Run #167 schlug nur fehl, weil sein Checkout zwischen zwei aufeinanderfolgenden Datei-Commits noch die alte Browser-Testassertion enthielt (Run-Nummer #157 statt #166). Nach dem abgeschlossenen Browser-Testupdate bestand die vollständige Prüfkette in [Run #168](https://github.com/haldoaios-Official/HalDo/actions/runs/46167432727).
 
 ### Sichtbarkeit des Early Error Capture in der Systemzentrale (28.11.2026)
 
 - Die Übersicht „Was bisher in HalDo gebaut wurde“ führt Early Error Capture jetzt als eigenen Baustein auf.
 - Die Beschreibung nennt sowohl die Übergabe an den vorhandenen Runtime Error Monitor als auch die Grenzen: keine Serverübertragung; Parser- und frühe Ressourcenfehler sind nicht abgedeckt.
 - Neue Regressionstests sichern die sichtbare Kachel, die ehrliche Grenzbeschreibung und die Position des Bootstrap-Scripts vor dem ersten externen Three.js-Script.
-- Die sichtbare Kachel, Grenzbeschreibung und Bootstrap-Position wurden durch Run #166 erfolgreich geprüft: https://github.com/haldoaios-Official/HalDo/actions/runs/46167265815.
+- Die sichtbare Kachel, Grenzbeschreibung und Bootstrap-Position wurden in Run #168 erfolgreich geprüft: https://github.com/haldoaios-Official/HalDo/actions/runs/46167432727.
 
 ### Branch-Abgleich nach Main-Änderung (28.11.2026)
 
 - `main` erhielt Commit `7af5fac66fb9f810e4fc5d5f9dcd420afa04dc24` („Delete Astronaut.glb“), nachdem der PR-#7-Code-Testlauf #160 gestartet wurde.
-- PR #7 ist beim letzten Vergleich 193 Commits voraus und 1 Commit hinter `main`. Die GitHub-Pull-Request-API meldete `mergeable: true`, `mergeable_state: unstable`; der Branch ist also nicht als sauber synchronisiert zu behandeln.
+- PR #7 ist beim letzten Vergleich 196 Commits voraus und 1 Commit hinter `main`. Die GitHub-Pull-Request-API meldete `mergeable: true`, `mergeable_state: unstable`; der Branch ist also nicht als sauber synchronisiert zu behandeln.
 - Die Main-Änderung betrifft ausschließlich die Datei Astronaut.glb. Der Entwicklungsbranch wurde nicht automatisch rebased oder verändert; der Testlauf #160 prüft den Branch-Stand vor einer möglichen Synchronisierung.
 - Vor einem Merge ist die Entfernung der GLB-Datei gegen die Anatomie-/Avatar-Asset-Verwendung zu prüfen. Es wurde weder gemergt noch rebaset.
 
 ### Nachweisreferenz im System Center aktualisiert (28.11.2026)
 
-- Die System-Center-Karte verweist jetzt auf den vollständigen erfolgreichen Lauf #166 und den getesteten Code-Commit `40a65544a097f05be0e5e8e371e8e6baa0cdd3b4`.
+- Die System-Center-Karte verweist jetzt auf den vollständigen erfolgreichen Lauf #166 und den getesteten Code-Commit `40a65544a097f05be0e5e8e371e8e6baa0cdd3b4`. Run #168 bestätigt die Aktualisierung der Referenzkarte und der Browserprüfung.
 - Vertrags- und Chromium-Browserprüfungen kontrollieren die Run- und Commit-Referenzen sowie die direkten GitHub-Links.
-- [Run #167](https://github.com/haldoaios-Official/HalDo/actions/runs/46167425510) prüft diese Aktualisierung; Ergebnis beim letzten Dokumentationsstand noch ausstehend.
+- [Run #168](https://github.com/haldoaios-Official/HalDo/actions/runs/46167432727) bestätigt die Referenzkarten- und Chromium-Browserprüfung erfolgreich. [Run #169](https://github.com/haldoaios-Official/HalDo/actions/runs/46167456620) bestätigt den nachfolgenden Branch-Stand einschließlich Statusdokumentation.
