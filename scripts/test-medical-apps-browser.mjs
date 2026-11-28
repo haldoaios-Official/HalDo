@@ -1717,31 +1717,71 @@ async function run() {
   await closeWindow(unitConverter);
   pass('HalDo Einheiten-Umrechner Pro: Länge, Temperatur, absoluter Nullpunkt, Datenmenge und lokaler Verlauf geprüft');
 
-  const heatmapHabitId = await page.evaluate(() => window.HalDo.Habits.add('Lesen E2E').id);
-  await page.evaluate((id) => {
-    window.HalDo.Habits.checkIn(id, '2026-11-24');
-    window.HalDo.Habits.checkIn(id, '2026-11-25');
-  }, heatmapHabitId);
+  const heatmapDates = await page.evaluate(() => {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, '0');
+    const dayKey = (date) => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+    const monthKey = (date) => date.getFullYear() + '-' + pad(date.getMonth() + 1);
+    const previousMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const previousMonthLastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const futureDateWithinCurrentMonth = now.getDate() < new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+      ? dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
+      : null;
+    return {
+      previousMonth: monthKey(previousMonth),
+      priorDateOne: dayKey(new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1)),
+      priorDateTwo: dayKey(new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 2)),
+      priorDateToggle: dayKey(new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 3)),
+      previousMonthLastDay,
+      currentMonth: monthKey(now),
+      today: dayKey(now),
+      futureDateWithinCurrentMonth
+    };
+  });
+  const heatmapHabitId = await page.evaluate((dates) => {
+    const id = window.HalDo.Habits.add('Lesen E2E').id;
+    window.HalDo.Habits.checkIn(id, dates.priorDateOne);
+    window.HalDo.Habits.checkIn(id, dates.priorDateTwo);
+    return id;
+  }, heatmapDates);
   await page.evaluate(() => window.HalDo.Launch({ id: 'heatmap', n: 'HalDo Habit Heatmap Pro' }));
   await dismissWelcomeIfPresent();
   const habitHeatmap = page.locator('#winLayer [data-hv174-app="heatmap"]').last();
   await habitHeatmap.waitFor({ state: 'visible', timeout: 10000 });
-  await habitHeatmap.locator('[data-hv174-month]').fill('2026-11');
+  await habitHeatmap.locator('[data-hv174-month]').fill(heatmapDates.previousMonth);
   await habitHeatmap.locator('[data-hv174-habit]').selectOption(heatmapHabitId);
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 2);
-  assert.equal(await habitHeatmap.locator('[data-hv174-date="2026-11-28"]').isDisabled(), true);
-  await habitHeatmap.locator('[data-hv174-date="2026-11-26"]').click();
+  await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.priorDateToggle + '"]').click();
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 3);
-  assert.equal(await page.evaluate((id) => window.HalDo.Habits.all().find((habit) => habit.id === id).checks['2026-11-26'], heatmapHabitId), true);
-  await habitHeatmap.locator('[data-hv174-date="2026-11-26"]').click();
+  assert.equal(
+    await page.evaluate((args) => window.HalDo.Habits.all().find((habit) => habit.id === args.id).checks[args.date], {
+      id: heatmapHabitId,
+      date: heatmapDates.priorDateToggle
+    }),
+    true
+  );
+  await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.priorDateToggle + '"]').click();
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 2);
-  await habitHeatmap.locator('[data-hv174-month]').fill('2026-10');
-  assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 0);
-  await habitHeatmap.locator('[data-hv174-month]').fill('2026-11');
+
+  await habitHeatmap.locator('[data-hv174-month]').fill(heatmapDates.currentMonth);
+  assert.equal(
+    await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.today + '"]').isDisabled(),
+    false,
+    'Der aktuelle Tag muss für einen Check-in verfügbar bleiben.'
+  );
+  if (heatmapDates.futureDateWithinCurrentMonth) {
+    assert.equal(
+      await habitHeatmap.locator('[data-hv174-date="' + heatmapDates.futureDateWithinCurrentMonth + '"]').isDisabled(),
+      true,
+      'Ein Datum nach dem lokalen heutigen Tag muss gesperrt sein.'
+    );
+  }
+
+  await habitHeatmap.locator('[data-hv174-month]').fill(heatmapDates.previousMonth);
   await habitHeatmap.locator('[data-hv174-habit]').selectOption('all');
   assert.equal(await habitHeatmap.locator('[data-hv174-day].level-4').count(), 2);
   await closeWindow(habitHeatmap);
-  pass('HalDo Habit Heatmap Pro: bestehende Habit-Daten, Monatsnavigation, Check-in-Änderung und Zukunftssperre geprüft');
+  pass('HalDo Habit Heatmap Pro: vergangene Check-ins, Monatsnavigation, heutiger Tag und dynamische Zukunftssperre geprüft');
 
   // v175: two QR applications share a pinned browser renderer; payload data stays local.
   const v175Source = await fs.readFile(path.join(ROOT, 'js/haldo-v175-qr-apps.js'), 'utf8');
