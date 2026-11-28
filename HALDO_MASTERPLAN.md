@@ -9,6 +9,8 @@
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
+> **Aktueller Ist-Stand:** Die laufende PR-/Test-/Release-Übersicht befindet sich in [HALDO_STATUS.md](./HALDO_STATUS.md). Diese Übersicht hat Vorrang für den aktuellen GitHub-Status; die folgenden Abschnitte beschreiben Zielarchitektur und historische Spezifikationen.
+
 ---
 
 ## 1. Verbindliche Arbeitsregeln
@@ -342,3 +344,17 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Integration:** Die drei Apps werden in der bestehenden HalDo-App-Registry registriert und über H.Master.getCategoryApps() in G, K und X einsortiert. Die bestehende Fensterverwaltung und der lokale HalDo-Store werden weiterverwendet. Keine zusätzliche Kategorie und keine Erhöhung der 375 geplanten Plätze.
 
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
+
+
+## Aktueller GitHub-Status – 28.11.2026
+
+Die bisherige Spezifikation enthält historische Planungsstände (u. a. v166) und darf nicht allein als aktueller Implementierungs- oder Veröffentlichungsnachweis verwendet werden.
+
+- Aktuelle, sichtbare Projektübersicht: [HALDO_STATUS.md](./HALDO_STATUS.md)
+- Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
+- Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
+- PR #7 ist offen; seine Änderungen sind noch nicht automatisch Bestandteil von `main` oder GitHub Pages.
+- GitHub Actions Run #135 ist fehlgeschlagen: Der App Dependency Monitor Test erwartete fünf Abhängigkeiten, während die bereits selbst registrierte Monitor-App als sechste Registry-App mitgezählt wurde. Die Regressionserwartung wurde im Commit `1f2babdbeba6acf520c0589e88d7ebed70b4de97` korrigiert; ein neuer erfolgreicher CI-Nachweis steht noch aus.
+- PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 sind getrennt zu behandeln; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
+
+Statusbegriffe und Release-Regeln stehen in [HALDO_STATUS.md](./HALDO_STATUS.md). Geplante App-Plätze sind niemals mit fertigen, getesteten oder veröffentlichten Apps gleichzusetzen.
