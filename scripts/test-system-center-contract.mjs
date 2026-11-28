@@ -262,13 +262,6 @@ assert.match(source, /Funktionale Abnahme/, 'App detail panel exposes app-specif
 assert.match(source, /Merge \/ Veröffentlichung/, 'App detail panel exposes the separate delivery evidence boundary');
 assert.match(source, /appAcceptanceRequiresAppSpecificEvidence:true/, 'Progress report explicitly requires app-specific acceptance evidence');
 assert.match(source, /mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true/, 'Progress report separates PR/release delivery from per-app status');
-assert.equal(byId['native-demo'].acceptanceStatus, 'not-recorded', 'App-specific functional acceptance is never inferred from generic CI');
-assert.match(byId['native-demo'].acceptanceStatusLabel, /Keine app-spezifische Funktionsabnahme/, 'Inventory states when app-specific acceptance evidence is absent');
-assert.match(byId['native-demo'].deliveryStatusLabel, /separat auf PR-\/Release-Ebene/, 'Merge and publication evidence is kept separate from app runtime status');
-assert.match(source, /Funktionale Abnahme/, 'App detail panel exposes app-specific acceptance status');
-assert.match(source, /Merge \/ Veröffentlichung/, 'App detail panel exposes the separate delivery evidence boundary');
-assert.match(source, /appAcceptanceRequiresAppSpecificEvidence:true/, 'Progress report explicitly requires app-specific acceptance evidence');
-assert.match(source, /mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true/, 'Progress report separates PR/release delivery from per-app status');
 assert.match(source, /data-app-details=/, 'Every inventory row provides a dedicated details action');
 assert.match(source, /data-close-details/, 'App details can be closed without leaving the inventory');
 assert.match(source, /detailApp\.nextSteps\.map/, 'The detail panel renders the next technical steps for the selected app');
