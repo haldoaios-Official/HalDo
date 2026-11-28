@@ -1311,6 +1311,10 @@ async function run() {
       privacyCenterRoute: H.SystemV157.resolveRoute('privacy-center'),
       dataVaultRoute: H.SystemV157.resolveRoute('data-vault'),
       medicalVaultMigration: H.AppBrowser.getStatus('medical-vault-migration-pro'),
+      insurance: H.AppBrowser.getStatus('krankenkasse-pro'),
+      sexualEducation: H.AppBrowser.getStatus('sexualbildung-pro'),
+      insuranceCategory: H.Master.getCategoryApps('K').some((app) => app.id === 'krankenkasse-pro'),
+      sexualEducationCategory: H.Master.getCategoryApps('S').some((app) => app.id === 'sexualbildung-pro'),
       medicalVaultMigrationCategory: H.Master.getCategoryApps('M').some((app) => app.id === 'medical-vault-migration-pro'),
       privacyCenterCategory: H.Master.getCategoryApps('P').some((app) => app.id === 'privacy-center'),
       dataVaultCategory: H.Master.getCategoryApps('D').some((app) => app.id === 'data-vault')
@@ -1340,7 +1344,12 @@ async function run() {
   assert.equal(registryHealth.utilities.kind, 'module');
   assert.equal(registryHealth.recipes.kind, 'module');
   assert.equal(registryHealth.analyzer.kind, 'module');
-  assert.equal(registryHealth.statusCounts.modules, 95);
+  assert.equal(registryHealth.statusCounts.modules, registryHealth.appCount,
+    'Jede registrierte Featured-App muss ein eigenes Modul besitzen; die Prüfung darf nicht an einer veralteten festen App-Zahl hängen.');
+  assert.equal(registryHealth.insurance.kind, 'module');
+  assert.equal(registryHealth.sexualEducation.kind, 'module');
+  assert.equal(registryHealth.insuranceCategory, true);
+  assert.equal(registryHealth.sexualEducationCategory, true);
   assert.equal(registryHealth.statusCounts.scaffolds, 0);
   assert.equal(registryHealth.statusCounts.routes, 0);
   assert.equal(registryHealth.breathing.kind, 'module');
