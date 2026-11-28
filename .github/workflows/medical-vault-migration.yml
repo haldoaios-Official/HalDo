@@ -1,0 +1,47 @@
+name: HalDo Medical Vault Migration Contract
+
+on:
+  push:
+    branches:
+      - feature/haldo-medical-vault-migration-20261128
+    paths:
+      - 'js/haldo-v167-medical-apps.js'
+      - 'js/haldo-v183-medical-vault-migration.js'
+      - 'scripts/test-medical-vault-migration.mjs'
+      - '.github/workflows/medical-vault-migration.yml'
+  pull_request:
+    branches:
+      - work-v167-medical-apps
+    paths:
+      - 'js/haldo-v167-medical-apps.js'
+      - 'js/haldo-v183-medical-vault-migration.js'
+      - 'scripts/test-medical-vault-migration.mjs'
+      - '.github/workflows/medical-vault-migration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haldo-medical-vault-migration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migration-contract:
+    name: Medical Vault migration contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check migration modules
+        run: |
+          node --check js/haldo-v167-medical-apps.js
+          node --check js/haldo-v183-medical-vault-migration.js
+          node --check scripts/test-medical-vault-migration.mjs
+      - name: Test migration preview, idempotency, conflicts and limits
+        run: node scripts/test-medical-vault-migration.mjs
