@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { Script } from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const core = html.match(/<script\\s+id=["']haldo-v157-system-core["'][^>]*>([\\s\\S]*?)<\\/script>/i);
+const core = html.match(/<script\s+id=["']haldo-v157-system-core["'][^>]*>([\s\S]*?)<\/script>/i);
 assert.ok(core, 'v157 System Core script must exist');
 
-const build = core[1].match(/\\bvar\\s+BUILD\\s*=\\s*['"]([0-9]+\\.[0-9]+\\.[0-9]+)['"]/);
+// Compile the extracted inline script without executing browser-dependent code.
+assert.doesNotThrow(() => new Script(core[1], { filename: 'index.html#haldo-v157-system-core' }),
+  'System Core inline JavaScript must be syntactically valid');
+
+const build = core[1].match(/\bvar\s+BUILD\s*=\s*['"]([0-9]+\.[0-9]+\.[0-9]+)['"]/);
 assert.ok(build, 'System Core must expose a semantic BUILD version');
 
-const title = html.match(/<title>[^<]*?Master Build\\s+v([0-9]+)<\\/title>/i);
+const title = html.match(/<title>[^<]*?Master Build\s+v([0-9]+)<\/title>/i);
 assert.ok(title, 'HTML title must declare the Master Build version');
 
 const buildMajor = Number(build[1].split('.')[0]);
