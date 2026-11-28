@@ -415,3 +415,14 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - PR #7 bleibt offen; kein Merge, Rebase oder Pages-Deployment wurde ausgeführt.
 
 **Änderungsumfang:** ausschließlich die beiden alten Referenzen im System-Center-Browser-Abnahmetest wurden auf den aktuellen Nachweis umgestellt. Keine App-Funktion wurde verändert.
+
+
+## 18. Dynamische CI-Nachweisprüfung – Run #196 (28.11.2026)
+
+- [GitHub Actions Run #46197720444](https://github.com/haldoaios-Official/HalDo/actions/runs/46197720444): **success** für den PR-#7-Head `1f3b811c44a4dbe8545089d47facd4ca30e063d3`.
+- Der vollständige Workflow „JavaScript syntax, runtime contracts and Chromium acceptance“ wurde erfolgreich abgeschlossen. Der Job enthält Syntax-, Registry-, Diagnostik-, Dependency-, Human3D-, Runtime- und Chromium-System-Center-Prüfungen.
+- Die Browser- und Vertragsprüfungen sind nun dynamisch: Sie lesen Run-Nummer und vollständige Commit-ID aus der sichtbaren CI-Nachweiskarte und prüfen, ob die zugehörigen GitHub-Links genau auf diese Werte zeigen. Alte, fest codierte Run-/Commit-Referenzen werden damit nicht mehr als dauerhafte Sollwerte verwendet.
+- GitHub meldet PR #7 weiterhin offen und `mergeable: true`. Der PR ist nicht gemergt und nicht auf GitHub Pages veröffentlicht.
+- Der Nachweis bestätigt den automatisierten Testvertrag des aktuellen PR-Heads. Er bestätigt ausdrücklich nicht, dass alle 375 geplanten App-Plätze als vollständige Fach-Apps implementiert oder manuell abgenommen sind.
+
+**Änderungsumfang:** Dieser Statusnachtrag dokumentiert den erfolgreichen Run #196 und die dynamische Nachweisprüfung. Keine App-Funktion, Registry, Branchbasis oder Live-Version wurde durch diesen Dokumentationsnachtrag verändert. Kein Merge, Rebase oder Deployment wurde ausgeführt.
