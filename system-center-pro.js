@@ -560,6 +560,7 @@
         undocumentedProfiles:inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,
         appsWithAcceptancePlans:inventory.filter(function (item) { return item.acceptancePlan && item.acceptancePlan.criteria.length; }).length,
         acceptanceCriteriaTotal:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.length : 0); },0),
+        acceptanceCriteriaNotTested:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.filter(function (criterion) { return criterion.status !== 'passed'; }).length : 0); },0),
         acceptanceCriteriaNotTested:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.filter(function (criterion) { return criterion.status !== 'passed'; }).length : 0); },0)
       },
       categories:categories,
