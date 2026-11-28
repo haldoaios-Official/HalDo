@@ -113,6 +113,10 @@ try {
   await detail.waitFor({ state: 'visible' });
   assert.match(await detail.innerText(), /HalDo System Center Pro/);
   assert.match(await detail.innerText(), /Nächste technische Schritte/);
+  assert.match(await detail.innerText(), /Funktionale Abnahme/);
+  assert.match(await detail.innerText(), /Keine app-spezifische Funktionsabnahme dokumentiert/);
+  assert.match(await detail.innerText(), /Merge \/ Veröffentlichung/);
+  assert.match(await detail.innerText(), /separat auf PR-\/Release-Ebene/);
   await detail.locator('[data-close-details]').click();
   await page.waitForFunction(() => {
     const panel = document.querySelector('.hdsc-root .hdsc-detail');
