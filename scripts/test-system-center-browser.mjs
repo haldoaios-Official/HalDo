@@ -133,6 +133,34 @@ try {
   assert.match(await detail.innerText(), /HalDo QA/);
   assert.match(await detail.innerText(), /Version: test-commit-abc123/);
   assert.match(await detail.innerText(), /Kriterien noch nicht einzeln abgenommen/);
+
+  const portableBundle = await page.evaluate(() => JSON.stringify(window.HalDo.SystemCenter.createEvidenceBundle()));
+  const [evidenceDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    root.locator('[data-action="evidence-export"]').click()
+  ]);
+  assert.equal(evidenceDownload.suggestedFilename(), 'HalDo-Abnahmenachweise-Backup.json', 'Evidence backup downloads as a portable JSON file');
+  const invalidImport = await page.evaluate(() => window.HalDo.SystemCenter.importEvidenceBundle({ bundleType: 'invalid' }));
+  assert.equal(invalidImport.ok, false, 'Invalid evidence backup formats are rejected');
+  await page.evaluate(() => localStorage.removeItem('haldo.system-center.acceptance-evidence.v1'));
+  const evidenceImportInput = root.locator('[data-evidence-import-input]');
+  await evidenceImportInput.setInputFiles({
+    name: 'HalDo-Abnahmenachweise-Backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(portableBundle)
+  });
+  await page.waitForFunction(() => document.querySelector('[data-evidence-transfer-status]')?.innerText.includes('Import abgeschlossen'));
+  let restoredEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
+  assert.equal(restoredEvidence.length, 1, 'Evidence backup restores the record after local storage is cleared');
+  assert.equal(restoredEvidence[0].id, localEvidence[0].id, 'Import preserves the stable evidence ID');
+  await evidenceImportInput.setInputFiles({
+    name: 'HalDo-Abnahmenachweise-Backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(portableBundle)
+  });
+  await page.waitForFunction(() => document.querySelector('[data-evidence-transfer-status]')?.innerText.includes('1 Duplikate übersprungen'));
+  restoredEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
+  assert.equal(restoredEvidence.length, 1, 'Repeated import is idempotent and does not duplicate evidence');
   const localEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
   assert.equal(localEvidence.length, 1, 'Evidence is stored for the selected app in browser-local storage');
   assert.equal(localEvidence[0].result, 'passed');
