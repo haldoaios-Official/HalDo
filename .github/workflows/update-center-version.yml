@@ -20,8 +20,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
-        run: node --check index.html
-        continue-on-error: true
-      - name: Verify Update Center version contract
+      - name: Verify Update Center version and inline syntax
         run: node scripts/test-update-center-version.mjs
