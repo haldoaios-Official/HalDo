@@ -12,7 +12,7 @@ const listeners={};
 const H={Registry:{featured:[]},Win:{open(){}},Launch:function(){return 'previous-launch';}};
 const window={HalDo:H,addEventListener(type,fn){(listeners[type]??=[]).push(fn);},removeEventListener(type,fn){listeners[type]=(listeners[type]||[]).filter(x=>x!==fn);},setTimeout(){},URL:{createObjectURL(){return 'blob:test';},revokeObjectURL(){}}};
 const document={createElement(){return {click(){},remove(){}};},body:{appendChild(){}},getElementById(){return null;}};
-const earlyMatch=index.match(/<script id="haldo-early-error-capture">([\s\\S]*?)<\/script>/);
+const earlyMatch=index.match(/<script id="haldo-early-error-capture">([\s\S]*?)<\/script>/);
 assert.ok(earlyMatch,'early error capture bootstrap exists before external libraries');
 runInNewContext(earlyMatch[1],{window,String,Number,Object,Array,RegExp});
 assert.equal(window.__HALDO_EARLY_ERROR_CAPTURE__.pending(),0);
