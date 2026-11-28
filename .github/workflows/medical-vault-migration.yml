@@ -10,6 +10,7 @@ on:
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
       - 'scripts/fixtures/medical-vault-migration.html'
+      - 'HALDO_MASTERPLAN.md'
       - '.github/workflows/medical-vault-migration.yml'
   pull_request:
     branches:
@@ -18,6 +19,9 @@ on:
       - 'js/haldo-v167-medical-apps.js'
       - 'js/haldo-v183-medical-vault-migration.js'
       - 'scripts/test-medical-vault-migration.mjs'
+      - 'scripts/test-medical-vault-migration-browser.mjs'
+      - 'scripts/fixtures/medical-vault-migration.html'
+      - 'HALDO_MASTERPLAN.md'
       - '.github/workflows/medical-vault-migration.yml'
   workflow_dispatch:
 
