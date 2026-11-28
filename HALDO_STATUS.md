@@ -462,10 +462,20 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 
 - Das System Center besitzt jetzt in jeder App-Detailansicht ein Formular zum Erfassen konkreter Abnahmenachweise: Tester, Testdatum, getestete Version/Commit, Ergebnis (bestanden/fehlgeschlagen/blockiert), optionaler Reviewer, Ticket-/Issue-Referenz und reproduzierbare Testnotizen.
 - Pflichtfelder werden vor dem Speichern geprüft. Eingaben werden begrenzt und als strukturierte Datensätze im Browser-localStorage unter einem versionierten HalDo-Schlüssel gespeichert.
-- Die Oberfläche zeigt vorhandene Nachweise je App an. Der CSV-Export enthält zusätzlich die Anzahl der erfassten Nachweise; der JSON-Fortschrittsbericht verwendet Schema v3 und kennzeichnet den lokalen Speicherumfang.
+- Die Oberfläche zeigt vorhandene Nachweise je App an. Der CSV-Export enthält zusätzlich die Anzahl der erfassten Nachweise; der JSON-Fortschrittsbericht verwendet inzwischen Schema v4 und kennzeichnet den lokalen Speicherumfang.
 - **Wichtige Grenze:** Diese Datensätze bleiben auf dem jeweiligen Browserprofil/Gerät. Sie werden nicht automatisch an GitHub oder einen Server übertragen und sind kein zentral synchronisiertes Qualitätsregister.
 - Ein erfasster Nachweis setzt die App nicht automatisch auf „abgenommen“. Die individuellen Kriterien bleiben „Noch nicht geprüft“, bis ein eigener kriteriumsbezogener Prüfablauf und belastbare Belege vorliegen. Ein allgemeiner CI-Lauf ersetzt keine manuelle App-Abnahme.
 - Browser- und Vertragstests prüfen Formular, Pflichtfelder, lokale Speicherung, Abruf, Export-Schema und ausdrücklich, dass ein positiver Einzel-Nachweis die Kriterien nicht automatisch als bestanden markiert.
 - Während der schrittweisen Einführung wurden zwei Testhürden sichtbar und korrigiert: eine veraltete CSV-Header-Erwartung im Vertragstest und ein doppelter Schließen-Klick im neuen Browser-Test. Zusätzlich behandelt der Modulvertrag Umgebungen ohne localStorage ausdrücklich, ohne unnötige Konsolenfehler.
 - **CI-Nachweis:** Run #220 erfolgreich (JavaScript-/Vertragsprüfungen und Chromium-Browserabnahme) auf Commit `71e881333e08852db0c4a9cf09057f42848f926f`: https://github.com/haldoaios-Official/HalDo/actions/runs/46202454477.
+
+## 22. Portables Abnahmenachweis-Backup (Export / Import)
+
+- Das System Center bietet jetzt zwei sichtbare Aktionen: „Abnahmenachweise sichern“ und „Sicherung importieren“.
+- Der Export erstellt eine eigenständige JSON-Datei mit Bundle-Kennung, Schema-Version, Exportzeitpunkt, App-IDs und Nachweisdatensätzen. Der Dateiinhalt enthält keine Zugangstoken oder GitHub-Geheimnisse.
+- Der Import akzeptiert nur das bekannte Bundle-Format und die Schema-Version 1, begrenzt die Dateigröße auf 2 MB, prüft bekannte App-IDs, Pflichtfelder, Ergebniswerte und echte Kalenderdaten.
+- Importierte Datensätze werden bereinigt, anhand ihrer stabilen Nachweis-ID dedupliziert und mit vorhandenen lokalen Nachweisen zusammengeführt. Wiederholter Import derselben Datei erzeugt keine Duplikate.
+- Der Import ist bewusst keine automatische Cloud-Synchronisierung: Die JSON-Datei kann manuell auf ein anderes Gerät übertragen werden. Der lokale Browser-Speicher bleibt der aktuelle Speicherort; ein zentraler, authentifizierter Serverdienst ist noch nicht vorhanden.
+- Vertragstests prüfen Schema, ungültige Formate und fehlenden Browser-Speicher. Chromium-Tests prüfen Download, Wiederherstellung nach lokalem Löschen und idempotenten Doppelimport.
+- Der erste CI-Lauf nach der Schema-Erweiterung meldete eine veraltete Erwartung „Schema v3“ im Browser-Test. Diese Test-Erwartung wurde auf Schema v4 aktualisiert; der korrigierte Stand muss den nachfolgenden Workflow erfolgreich durchlaufen.
 
