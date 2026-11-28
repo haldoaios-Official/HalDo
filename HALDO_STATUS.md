@@ -26,15 +26,15 @@
 
 ## 3. PR- und Release-Übersicht
 
-| PR | Thema | GitHub-Status am 28.11.2026 | Einordnung |
+| PR | Thema | Live-Status / Draft | Mergebarkeit und Checks (letzter Abruf) |
 |---|---|---|---|
-| [#1](https://github.com/haldoaios-Official/HalDo/pull/1) | v182 Permission Lifecycle, DataVault, Laborwerte, Medikamentenplan und Arztbuch-Vitalwerte | Offen | Vorgeschlagene Änderungen; nicht als Live-Version ausgeben |
-| [#2](https://github.com/haldoaios-Official/HalDo/pull/2) | Anatomie 3D Pro Max, GLB-Manifest, Draco und Browser-Smoke-Test | Offen | Eigener PR; getrennt von PR #7 |
-| [#3](https://github.com/haldoaios-Official/HalDo/pull/3) | AppStore Pro Max, Anwälte, Gesetze, Logo & Patent | Offen | Entwurf; fachliche Grenzen sind im PR dokumentiert |
-| [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | Kleine Korrektur; kein Live-Browsertest im PR beschrieben |
-| [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | Entwurf; ausdrücklich noch keine vollständige DAW |
-| [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR; siehe Merge-/Commit-Historie |
-| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen | Aktiver Arbeits-PR; 17 geänderte Dateien laut GitHub-Dateivergleich |
+| [#1](https://github.com/haldoaios-Official/HalDo/pull/1) | v182 Permission Lifecycle, DataVault und medizinische Module | Offen · Draft | GitHub meldet `dirty` / nicht mergebar; E2E-Check erfolgreich. Branchbasis und Konflikte vor weiterer Integration klären |
+| [#2](https://github.com/haldoaios-Official/HalDo/pull/2) | Anatomie 3D Pro Max, GLB-Manifest, Draco und Browser-Smoke-Test | Offen · Draft | GitHub meldet `dirty` / nicht mergebar; zwei Anatomy-Checks erfolgreich. Branchbasis und Konflikte prüfen |
+| [#3](https://github.com/haldoaios-Official/HalDo/pull/3) | AppStore Pro Max, Anwälte, Gesetze, Logo & Patent und Avatar-Lip-Sync-Arbeit | Offen · Draft | Mergebar laut GitHub; Professional-App-Suite-Check erfolgreich. Bleibt Draft; fachliche und Asset-Grenzen beachten |
+| [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | Mergebar laut GitHub; keine Check-Runs am PR-Head gemeldet. Kleiner Ein-Datei-Diff, aber vor Merge noch gezielt prüfen |
+| [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | GitHub meldet `dirty` / nicht mergebar; keine Check-Runs am PR-Head gemeldet. Noch keine vollständige DAW |
+| [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor und Human3D-Prüfung | Offen · nicht Draft | Mergebar laut GitHub; vollständiger Workflow inkl. Chromium-Browserabnahme erfolgreich (Runs #143 und #144); 17 geänderte Dateien |
 
 **Wichtig:** Die PRs #1–#5 und #7 sind getrennte Vorschläge. Ein offener PR wird nicht automatisch in einen anderen offenen PR oder in `main` übernommen. PR #6 ist als gemergt auffindbar.
 
@@ -68,7 +68,12 @@ Fehlgeschlagen:
 
 **Weitere Korrektur:** Im Folgelauf #136 bestand der Dependency-Monitor-Test, aber das Script-Load-Order-Testfixture enthielt nicht alle Skripte, deren Reihenfolge geprüft wurde. Danach wurden die fehlenden Fixture-Skripte ergänzt und die async/defer-Positionsprüfungen korrigiert (Commits `91edde8e60fe297342bcb88df3738cbd56521b6b` und `a17f245e11ba5838a314438c30193ee79f8de104`).
 
-**Aktueller Nachweis:** [Actions Run #141](https://github.com/haldoaios-Official/HalDo/actions/runs/46155412896) für Commit `a17f245e11ba5838a314438c30193ee79f8de104` hat die Syntax-, Vertrags-, Dependency-, Inline-Script-, Load-Order-Prüfungen und Chromium-Installation bestanden. Die Browserabnahme startete, scheiterte aber an einer zu strengen Testannahme: Das echte Inventar enthielt kein natürliches Profil mit exakt dem Status `partial`. Das ist zunächst ein Testfixture-Problem, kein nachgewiesener Produktfehler. In Commit `975f46ef0a8ab027fcddce2c4cc291a03fd87fb7` wurde deshalb ein temporärer, nur im Browser-Test erzeugter Teilprofil-Datensatz ergänzt und nach der Prüfung wieder entfernt. [Actions Run #143](https://github.com/haldoaios-Official/HalDo/actions/runs/46159330659) prüft diese Korrektur; solange der Lauf nicht erfolgreich abgeschlossen ist, gilt die Browserabnahme nicht als bestanden.
+**Aktueller Nachweis:** Die Testannahme im Browser-Test wurde korrigiert: Das produktive Inventar enthielt kein natürliches Profil mit Status `partial`. Der Test fügt deshalb ein temporäres Teilprofil nur während des Browserlaufs hinzu und entfernt es danach wieder. Das verändert keine produktiven App-Daten.
+
+- [Actions Run #143](https://github.com/haldoaios-Official/HalDo/actions/runs/46159330659): **success** – vollständige Prüfkette einschließlich Chromium-System-Center-Browserabnahme.
+- [Actions Run #144](https://github.com/haldoaios-Official/HalDo/actions/runs/46159378698): **success** – vollständige Prüfkette auf dem nachfolgenden Status-Dokumentations-Commit.
+- Aktueller Branch-Head bei diesem Audit: `537c9617d2b95917fcc7533d27c9f83da11ea9e2`.
+- Die erfolgreichen Browserläufe belegen die getesteten System-Center-Abläufe, nicht die vollständige manuelle Abnahme aller 375 geplanten Apps.
 
 ## 6. A–Z-Ziel und tatsächlicher Fertigstellungsgrad
 
@@ -89,10 +94,10 @@ Fehlgeschlagen:
 
 ## 8. Nächste Schritte
 
-1. Actions Run #143 einschließlich des korrigierten Chromium-Browsertests vollständig abwarten und Ergebnis prüfen.
-2. Falls der Browser-Test weitere Fehler zeigt, Ursache anhand der Job-Logs beheben und erneut testen.
-3. PR #7 Datei für Datei prüfen und Beschreibung/Status aktuell halten.
-4. Offene PRs #1–#5 einzeln auf Konflikte, Tests und Überschneidungen prüfen; nicht blind zusammenführen.
-5. Erst nach bestandener Prüfung und ausdrücklicher Freigabe mergen; danach Pages-Deployment verifizieren.
+1. PR #7 ist mit erfolgreicher CI und sauberem Merge-Status bereit für einen menschlichen Review; nicht ohne ausdrückliche Freigabe mergen.
+2. PRs #1, #2 und #5 melden derzeit `dirty`; ihre Branch-Basen und Konflikte müssen zuerst sauber aufgelöst werden.
+3. PR #3 ist technisch mergebar und hat einen erfolgreichen Check, bleibt aber Draft; offene Rechts-, AppStore- und Avatar-Grenzen müssen geprüft werden.
+4. PR #4 ist mergebar, hat aber keine Check-Runs am PR-Head; einen gezielten Versions-/Browser-Test ergänzen oder dokumentieren, bevor er übernommen wird.
+5. Nach jeder freigegebenen Zusammenführung Pages-Deployment separat prüfen; erst dann als veröffentlicht kennzeichnen.
 
 **Arbeitsregel:** Keine Funktion als fertig oder live bezeichnen, wenn nur Code geschrieben wurde. Jeder Status braucht einen konkreten Datei-, Commit-, Test- oder Deployment-Nachweis.
