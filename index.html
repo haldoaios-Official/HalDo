@@ -333,8 +333,8 @@ if(w.__HALDO_EARLY_ERROR_CAPTURE__)return;
 var queue=[],LIMIT=50,active=true;
 function redact(value){
   var s=String(value==null?'':value);
-  s=s.replace(/((?:token|access_token|refresh_token|api[_-]?key|authorization|password|passwd|secret|session)[=:]["']?)[^\\s&"'<>;,]*/gi,'$1[REDACTED]');
-  s=s.replace(/([?&][^=&#\\s]+)=([^&#\\s]*)/g,'$1=[REDACTED]');
+  s=s.replace(/((?:token|access_token|refresh_token|api[_-]?key|authorization|password|passwd|secret|session)[=:]["']?)[^\s&"'<>;,]*/gi,'$1[REDACTED]');
+  s=s.replace(/([?&][^=&#\s]+)=([^&#\s]*)/g,'$1=[REDACTED]');
   return s.length>2000?s.slice(0,1997)+'...':s;
 }
 function push(item){queue.push(item);if(queue.length>LIMIT)queue.splice(0,queue.length-LIMIT);}
