@@ -440,3 +440,19 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen und mergebar. Kein Merge, Rebase oder GitHub-Pages-Deployment wurde ausgeführt.
 
 **Änderungsumfang:** System-Center-Inventar, Detailansicht, CSV-/JSON-Nachweise und zugehörige Vertrags-/Chromium-Tests. Keine bestehende App wurde entfernt oder als fertig markiert, ohne app-spezifischen Nachweis.
+
+
+## 20. App-spezifische Abnahmepläne – Run #211 (28.11.2026)
+
+- Jede App im System-Center-Inventar erhält jetzt einen eigenen, zunächst offenen Abnahmeplan.
+- Der Plan umfasst den Start über den HalDo-Launcher, einzelne Kriterien aus dem dokumentierten Funktionsumfang sowie Fehler-/Grenzfälle, Daten-/Speicher-/Exportverhalten und Bedienbarkeit/Browserkompatibilität.
+- Wenn ein App-Profil dokumentierte Kernfunktionen enthält, werden diese einzeln in Prüfkriterien überführt. Wenn kein Funktionsumfang dokumentiert ist, bleibt ein ausdrücklich offenes Kriterium zur Festlegung und Prüfung des Fachumfangs bestehen.
+- Bei Apps ohne erkanntes Startziel weist das Launcher-Kriterium auf das fehlende Modul hin. Ein vorhandener Platzhalter wird nicht als funktionsfähige Fach-App behandelt.
+- Alle Kriterien starten mit `not-tested`. Die Checkliste ist ausdrücklich **kein Testergebnis** und kein Kriterium wird ohne konkreten Nachweis als bestanden markiert.
+- Die App-Detailansicht zeigt die vollständige Prüfliste. Der CSV-Export enthält eine Spalte zur Zahl der offenen Kriterien. Der JSON-Fortschrittsbericht verwendet Schema-Version 2 und zählt App-Pläne sowie offene Kriterien.
+- Vertrags- und Chromium-Browsertests prüfen sowohl die Kriterien je App als auch die Darstellung in der Detailansicht und den JSON-Export.
+- [GitHub Actions Run #46201295523](https://github.com/haldoaios-Official/HalDo/actions/runs/46201295523): **success** für den Code-Commit `a926877e1c6296c2171fb8d1c74c967d4db1ff0d`, einschließlich Chromium-System-Center-Abnahme.
+- Die sichtbare CI-Nachweiskarte im System Center wurde anschließend auf Run #211 und den dazugehörigen getesteten Code-Commit aktualisiert (Dokumentations-/Nachweis-Commit `5da0f20df6a10a502deac73db556843297df5d05`).
+- PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen. Kein Merge, Rebase oder Deployment wurde ausgeführt.
+
+**Änderungsumfang:** Abnahmeplan-Generator, App-Detailansicht, offene Kriterien im Dashboard, CSV-/JSON-Export sowie Vertrags- und Browserabnahmetests. Die Kriterien sind ein Prüfplan; die Apps selbst sind dadurch nicht automatisch funktional abgenommen.
