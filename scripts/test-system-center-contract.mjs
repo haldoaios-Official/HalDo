@@ -88,6 +88,12 @@ runInNewContext(source, { window, document, console, URL, Blob, HTMLCanvasElemen
 
 assert.equal(typeof H.SystemCenter.open, 'function', 'System Center open() is registered');
 assert.equal(H['system-center'], H.SystemCenter, 'App-ID points to the System Center module');
+assert.match(source, /data-ci-evidence/, 'System Center includes a visible CI evidence panel');
+assert.match(source, /Run #157/, 'CI evidence identifies the exact successful workflow run');
+assert.match(source, /03105fc91c9f42c70489a968e48a935acbb55b83/, 'CI evidence pins the tested code commit');
+assert.match(source, /HalDo App Dependency Monitor Pro/, 'Project overview lists the dependency monitor');
+assert.match(source, /HalDo Human3D Capability Audit/, 'Project overview lists the Human3D capability audit');
+assert.match(source, /HalDo Early Error Capture/, 'Project overview lists the early error capture');
 let systemCenterOpenCalls = 0;
 H.SystemCenter.open = () => { systemCenterOpenCalls += 1; };
 H.Launch({ id: 'system-center', n: 'HalDo System Center Pro' });
