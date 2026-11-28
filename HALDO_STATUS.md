@@ -140,3 +140,20 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Der Datei-Patch-Endpunkt liefert für die sehr große `index.html` keinen Patch (`patch: null`). Deshalb wurde keine automatisierte oder pauschale Dateiüberschreibung vorgenommen. Vor dem Synchronisieren ist ein vollständiger, gezielter Merge-Diff bzw. eine echte Browserabnahme des kombinierten Zustands erforderlich.
 
 **Nächster konkreter Test:** Nach einer separaten Integrationsbranch-Erstellung muss der Chromium-Test mindestens bestätigen: (1) alle v167–v182-Scripts werden weiterhin geladen, (2) Music Studio Pro öffnet genau einmal, (3) Video Studio Pro öffnet genau einmal, (4) die 375er-Katalog-/Launcher-Registry bleibt konsistent und (5) keine doppelten MusicStudio-Registrierungen entstehen.
+
+
+### Nachprüfung PR #2 und PR #5: Testnachweise und offene Integrationslücken (28.11.2026)
+
+**PR #2 – Anatomie 3D Pro Max**
+- Aktueller Head: `d3d63aa25a241caefc0ea8c961b37cb392300f78`.
+- Der Workflow **Anatomy 3D validation** hat für diesen Head einen erfolgreichen Lauf **#222**: https://github.com/haldoaios-Official/HalDo/actions/runs/45719991521.
+- Geänderte Dateien umfassen `anatomie.html`, `index.html`, `models/catalog.js`, `models/loader.js`, `models/manifest.json`, `models/package.js`, `models/sources.json` sowie Browser-/Asset-Validierung.
+- Der erfolgreiche Anatomie-Lauf belegt nur die dort ausgeführten Asset-/Browserprüfungen. Er hebt den aktuellen GitHub-Mergeblocker (`mergeable: false`) nicht auf. Die zwei Commits Rückstand gegenüber `main`, einschließlich des dortigen Media-Merges und der Archivdatei-Entfernung, bleiben vor einer Übernahme zu klären.
+
+**PR #5 – Native Music Studio Pro Max**
+- Aktueller Head: `78f8c5c9d332e67fe2ddbe2cc65da1186a04095c`.
+- Geänderte Dateien: `music-studio.js`, `index.html` und `HALDO_MASTERPLAN.md`.
+- Für den aktuellen PR-Head wurden über die Commit-Workflow-Abfrage keine PR-Workflow-Runs zurückgegeben. Daher wird hier kein bestandener CI-Nachweis behauptet.
+- `main` enthält bereits die separate v166-Integration über `music-studio-pro.js` und `video-studio-pro.js`. PR #5 bringt ein anderes Modul `music-studio.js` mit eigener `HalDo.MusicStudio`-Bridge. Vor einer Zusammenführung muss durch einen expliziten Vertragstest geklärt werden, welche Implementierung der kanonische Launcher aufruft und dass nicht beide Module dieselbe globale API überschreiben.
+
+**Sicherheitsentscheidung:** PR #2 bleibt bis zur Klärung seiner Branchbasis und Mergebarkeit offen. PR #5 erhält vor einer Integration zuerst einen reproduzierbaren CI-/Browser-Test für den tatsächlichen Audio-Lifecycle, Fensteröffnung/-schließung, Projekt-Speicherung, WAV-Export und die eindeutige `HalDo.MusicStudio`-Registrierung. Kein PR wurde gemergt oder umgeschrieben.
