@@ -125,6 +125,19 @@
     return payload;
   }
 
+  function fingerprintRows(rows) {
+    if (!window.crypto || !window.crypto.subtle ||
+        typeof window.crypto.subtle.digest !== 'function') {
+      return Promise.reject(fail('Die sichere SHA-256-Prüfung ist in diesem Browser nicht verfügbar.'));
+    }
+    var bytes = encoder.encode(JSON.stringify(rows));
+    return window.crypto.subtle.digest('SHA-256', bytes).then(function (digest) {
+      return Array.from(new Uint8Array(digest)).map(function (value) {
+        return value.toString(16).padStart(2, '0');
+      }).join('');
+    });
+  }
+
   function migrationKey(sourceAppId, sourceRecordId) {
     return String(sourceAppId) + '\u001f' + String(sourceRecordId);
   }
@@ -167,36 +180,39 @@
     return H.MedicalVault.exportForMigration(source.id, passphrase).then(function (rows) {
       sourceRows = rows;
       validateSourceRows(source, sourceRows);
-      var sourceReport = {
-        sourceAppId: source.id,
-        title: source.title,
-        total: sourceRows.length,
-        alreadyImported: 0,
-        newRecords: 0,
-        conflicts: 0
-      };
-      sourceRows.forEach(function (record) {
-        var key = migrationKey(source.id, record.id);
-        var existing = targetIndex.get(key);
-        if (!existing) {
-          payloadFor(source, record);
-          sourceReport.newRecords += 1;
-          return;
-        }
-        if (existing.duplicateTarget ||
-            !existing.payload ||
-            JSON.stringify(existing.payload.record) !== JSON.stringify(record)) {
-          sourceReport.conflicts += 1;
-          counts.conflicts += 1;
-          return;
-        }
-        sourceReport.alreadyImported += 1;
+      return fingerprintRows(sourceRows).then(function (fingerprint) {
+        var sourceReport = {
+          sourceAppId: source.id,
+          title: source.title,
+          total: sourceRows.length,
+          alreadyImported: 0,
+          newRecords: 0,
+          conflicts: 0
+        };
+        counts.sourceFingerprints[source.id] = fingerprint;
+        sourceRows.forEach(function (record) {
+          var key = migrationKey(source.id, record.id);
+          var existing = targetIndex.get(key);
+          if (!existing) {
+            payloadFor(source, record);
+            sourceReport.newRecords += 1;
+            return;
+          }
+          if (existing.duplicateTarget ||
+              !existing.payload ||
+              JSON.stringify(existing.payload.record) !== JSON.stringify(record)) {
+            sourceReport.conflicts += 1;
+            counts.conflicts += 1;
+            return;
+          }
+          sourceReport.alreadyImported += 1;
+        });
+        counts.totalRecords += sourceReport.total;
+        counts.alreadyImported += sourceReport.alreadyImported;
+        counts.newRecords += sourceReport.newRecords;
+        counts.bySource.push(sourceReport);
+        return sourceReport;
       });
-      counts.totalRecords += sourceReport.total;
-      counts.alreadyImported += sourceReport.alreadyImported;
-      counts.newRecords += sourceReport.newRecords;
-      counts.bySource.push(sourceReport);
-      return sourceReport;
     }).finally(function () {
       cleanRows(sourceRows);
     });
@@ -213,6 +229,7 @@
           alreadyImported: 0,
           newRecords: 0,
           conflicts: 0,
+          sourceFingerprints: {},
           capacityAvailable: true,
           canMigrate: false,
           bySource: []
@@ -240,7 +257,8 @@
       a.alreadyImported === b.alreadyImported &&
       a.newRecords === b.newRecords &&
       a.conflicts === b.conflicts &&
-      a.targetRecords === b.targetRecords;
+      a.targetRecords === b.targetRecords &&
+      JSON.stringify(a.sourceFingerprints || {}) === JSON.stringify(b.sourceFingerprints || {});
   }
 
   function migrate(passphrases, expectedReport) {
@@ -271,7 +289,11 @@
               return H.MedicalVault.exportForMigration(source.id, passphrase).then(function (rows) {
                 rowsForSource = rows;
                 validateSourceRows(source, rowsForSource);
-                return rowsForSource.reduce(function (recordChain, sourceRecord) {
+                return fingerprintRows(rowsForSource).then(function (fingerprint) {
+                  if (fingerprint !== freshReport.sourceFingerprints[source.id]) {
+                    throw fail(source.title + ': Quelldaten haben sich seit der Bestandsprüfung geändert. Bitte die Prüfung erneut starten.');
+                  }
+                  return rowsForSource.reduce(function (recordChain, sourceRecord) {
                   return recordChain.then(function () {
                     var key = migrationKey(source.id, sourceRecord.id);
                     var existing = targetIndex.get(key);
@@ -299,7 +321,8 @@
                       throw error;
                     });
                   });
-                }, Promise.resolve());
+                  }, Promise.resolve());
+                });
               }).finally(function () {
                 cleanRows(rowsForSource);
               });
