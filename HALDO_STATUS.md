@@ -477,5 +477,7 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - Importierte Datensätze werden bereinigt, anhand ihrer stabilen Nachweis-ID dedupliziert und mit vorhandenen lokalen Nachweisen zusammengeführt. Wiederholter Import derselben Datei erzeugt keine Duplikate.
 - Der Import ist bewusst keine automatische Cloud-Synchronisierung: Die JSON-Datei kann manuell auf ein anderes Gerät übertragen werden. Der lokale Browser-Speicher bleibt der aktuelle Speicherort; ein zentraler, authentifizierter Serverdienst ist noch nicht vorhanden.
 - Vertragstests prüfen Schema, ungültige Formate und fehlenden Browser-Speicher. Chromium-Tests prüfen Download, Wiederherstellung nach lokalem Löschen und idempotenten Doppelimport.
-- Der erste CI-Lauf nach der Schema-Erweiterung meldete eine veraltete Erwartung „Schema v3“ im Browser-Test. Diese Test-Erwartung wurde auf Schema v4 aktualisiert; der korrigierte Stand muss den nachfolgenden Workflow erfolgreich durchlaufen.
+- Der erste CI-Lauf nach der Schema-Erweiterung meldete eine veraltete Erwartung „Schema v3“ im Browser-Test. Diese Test-Erwartung wurde auf Schema v4 aktualisiert.
+- **CI-Nachweis:** GitHub Actions Run #226 erfolgreich auf Code-Commit `cd06a68940225d6c4130893279c9b6ed3255fc6d`; Vertragstests und Chromium-Browserabnahme einschließlich Download, Wiederherstellung und idempotentem Doppelimport bestanden: https://github.com/haldoaios-Official/HalDo/actions/runs/46203439108.
+- Die sichtbare CI-Nachweiskarte im System Center wurde auf diesen konkreten erfolgreichen Lauf aktualisiert. Der danach folgende Workflow prüft zusätzlich die aktualisierte Karte und die Dokumentation.
 
