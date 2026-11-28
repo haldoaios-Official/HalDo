@@ -307,6 +307,46 @@
       metadataMissing:[!purpose.value ? 'Zweck' : '',!description.value ? 'Beschreibung' : '',!features.value ? 'Funktionsumfang' : ''].filter(Boolean)
     };
   }
+  var EVIDENCE_STORAGE_KEY = 'haldo.system-center.acceptance-evidence.v1';
+  function readEvidenceStore() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(EVIDENCE_STORAGE_KEY) || '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.warn('HalDo System Center: Abnahmenachweise konnten nicht gelesen werden.',error);
+      return {};
+    }
+  }
+  function getAppEvidence(appId) {
+    var store = readEvidenceStore();
+    var records = store[String(appId || '')];
+    return Array.isArray(records) ? records.slice() : [];
+  }
+  function saveAppEvidence(appId,record) {
+    if (!appId || !record || !record.tester || !record.testedAt || !record.version || !record.result) {
+      return {ok:false,error:'Tester, Testdatum, getestete Version und Ergebnis sind Pflichtfelder.'};
+    }
+    try {
+      var store = readEvidenceStore();
+      var key = String(appId);
+      if (!Array.isArray(store[key])) store[key] = [];
+      store[key].push({
+        id:'evidence-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8),
+        tester:String(record.tester).trim().slice(0,120),
+        testedAt:String(record.testedAt).slice(0,10),
+        version:String(record.version).trim().slice(0,120),
+        reviewer:String(record.reviewer || '').trim().slice(0,120),
+        result:String(record.result),
+        issueRef:String(record.issueRef || '').trim().slice(0,300),
+        notes:String(record.notes || '').trim().slice(0,3000),
+        recordedAt:new Date().toISOString()
+      });
+      localStorage.setItem(EVIDENCE_STORAGE_KEY,JSON.stringify(store));
+      return {ok:true,count:store[key].length};
+    } catch (error) {
+      return {ok:false,error:'Speichern im lokalen Browser-Speicher nicht möglich: ' + String(error && error.message || error)};
+    }
+  }
   function buildAcceptancePlan(app,status,metadata) {
     var criteria = [
       {
@@ -411,8 +451,9 @@
         implementationLabel:guidance.implementationLabel,
         nextSteps:guidance.nextSteps,
         verificationNote:guidance.verificationNote,
-        acceptanceStatus:'not-recorded',
-        acceptanceStatusLabel:'Keine app-spezifische Funktionsabnahme dokumentiert',
+        acceptanceStatus:getAppEvidence(app.id).length ? 'evidence-recorded-not-accepted' : 'not-recorded',
+        acceptanceStatusLabel:getAppEvidence(app.id).length ? getAppEvidence(app.id).length + ' Nachweis(e) erfasst · Kriterien noch nicht einzeln abgenommen' : 'Keine app-spezifische Funktionsabnahme dokumentiert',
+        evidenceRecords:getAppEvidence(app.id),
         acceptancePlan:acceptancePlan,
         deliveryStatusLabel:'Merge und Veröffentlichung werden separat auf PR-/Release-Ebene nachgewiesen'
       };
@@ -526,8 +567,8 @@
   }
   function exportInventory() {
     var rows = getInventory();
-    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Abnahmekriterien','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
-      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.deliveryStatusLabel,r.detail];
+    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
+      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
     })).map(function (row) {
       return row.map(csvCell).join(';');
     }).join('\r\n');
@@ -540,7 +581,7 @@
     });
     var inventory = getInventory();
     return {
-      schemaVersion:2,
+      schemaVersion:3,
       reportType:'haldo-az-development-progress',
       generatedAt:new Date().toISOString(),
       summary:{
@@ -572,6 +613,8 @@
         runtimeModuleDetectionIsNotManualAcceptance:true,
         appAcceptanceRequiresAppSpecificEvidence:true,
         acceptancePlanIsNotAcceptanceEvidence:true,
+        evidenceStorageIsBrowserLocal:true,
+        evidenceRecordsAreNotAutomaticAcceptance:true,
         acceptancePlanIsNotAcceptanceEvidence:true,
         acceptancePlanIsNotAcceptanceEvidence:true,
         mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true,
@@ -700,6 +743,36 @@
           return '<tr><td>' + esc(item.categories.length ? item.categories.join(' · ') : '—') + '</td><td><div class="hdsc-appname">' + esc(item.icon) + ' ' + esc(item.name) + '</div><div class="hdsc-id">' + esc(item.id) + '</div></td><td><span class="hdsc-status ' + (item.catalogOnly ? 'missing' : 'native') + '">' + esc(item.registrationLabel) + '</span></td><td>' + esc(item.module || '—') + '</td><td><span class="hdsc-status ' + item.status + '" title="' + esc(item.detail) + '">' + esc(item.statusLabel) + '</span></td><td><div class="hdsc-row"><button type="button" class="hdsc-btn" data-app-details="' + esc(item.id) + '">Details</button><button class="hdsc-btn" data-open-app="' + esc(item.id) + '"' + (canOpen ? '' : ' disabled title="' + esc(item.status === 'generic' ? 'Generischer Platzhalter: noch kein eigenständiges Fachmodul.' : 'Für diese App ist noch kein startbares Modul registriert.') + '"') + '>' + (canOpen ? 'Öffnen' : (item.status === 'generic' ? 'Platzhalter' : 'Modul fehlt')) + '</button></div></td></tr>';
         }).join('') : '<tr><td colspan="6" class="hdsc-empty">Keine passenden Apps gefunden.</td></tr>';
       }
+      root.addEventListener('submit',function (event) {
+        var evidenceForm = event.target.closest('[data-evidence-form]');
+        if (!evidenceForm) return;
+        event.preventDefault();
+        var formData = new FormData(evidenceForm);
+        var saved = saveAppEvidence(evidenceForm.dataset.evidenceApp,{
+          tester:formData.get('tester'),
+          testedAt:formData.get('testedAt'),
+          version:formData.get('version'),
+          reviewer:formData.get('reviewer'),
+          result:formData.get('result'),
+          issueRef:formData.get('issueRef'),
+          notes:formData.get('notes')
+        });
+        var message = evidenceForm.querySelector('[data-evidence-message]');
+        if (!saved.ok) {
+          message.textContent = saved.error;
+          return;
+        }
+        var appId = evidenceForm.dataset.evidenceApp;
+        var app = getInventory().find(function (item) { return item.id === appId; });
+        if (app) {
+          var button = detailPanel.querySelector('[data-close-details]');
+          var wasHidden = detailPanel.hidden;
+          var fakeButton = {dataset:{appDetails:appId}};
+          if (button) button.click();
+          var openButton = root.querySelector('[data-app-details="' + appId.replace(/"/g,'\\"') + '"]');
+          if (openButton) openButton.click();
+        }
+      });
       root.addEventListener('click',function (event) {
         var detailButton = event.target.closest('[data-app-details]');
         if (detailButton) {
@@ -711,7 +784,9 @@
               '<p><b>Beschreibung:</b> ' + esc(detailApp.description || 'Noch keine Beschreibung im App-Datensatz gepflegt.') + '</p>' +
               '<p><b>Dokumentierter Funktionsumfang:</b> ' + esc(detailApp.featureSummary || 'Funktionsumfang noch nicht im App-Datensatz dokumentiert.') + '</p>' +
               (detailApp.metadataMissing.length ? '<p><b>Fehlende Dokumentationsfelder:</b> ' + esc(detailApp.metadataMissing.join(', ')) + '</p>' : '') +
-              '<p><b>Aktueller Befund:</b> ' + esc(detailApp.detail) + '</p><div class="hdsc-section hdsc-acceptance"><h4>🧪 App-spezifischer Abnahmeplan · ' + detailApp.acceptancePlan.criteria.length + ' offene Kriterien</h4><div class="hdsc-muted">Dies ist eine Prüfliste, kein Testergebnis. Kein Kriterium gilt ohne dokumentierten Testnachweis als bestanden.</div><ol>' + detailApp.acceptancePlan.criteria.map(function (criterion) { return '<li><b>' + esc(criterion.title) + '</b> <span class="hdsc-status">' + esc(criterion.statusLabel) + '</span><div>' + esc(criterion.criterion) + '</div></li>'; }).join('') + '</ol></div><p><b>Nächste technische Schritte:</b></p><ol>' + detailApp.nextSteps.map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol>' +
+              '<p><b>Aktueller Befund:</b> ' + esc(detailApp.detail) + '</p>' +
+              '<div class="hdsc-section hdsc-evidence"><h4>🧾 Abnahmenachweis erfassen</h4><div class="hdsc-muted">Nachweise werden nur in diesem Browser gespeichert. Sie werden nicht automatisch an GitHub übertragen und machen eine App nicht automatisch „bestanden“.</div><form data-evidence-form data-evidence-app="' + esc(detailApp.id) + '"><div class="hdsc-grid"><label>Tester / Prüfer *<input name="tester" maxlength="120" required autocomplete="name"></label><label>Testdatum *<input name="testedAt" type="date" required value="' + new Date().toISOString().slice(0,10) + '"></label><label>Getestete Version / Commit *<input name="version" maxlength="120" required placeholder="z. B. v1.2.0 oder Commit-SHA"></label><label>Reviewer (optional)<input name="reviewer" maxlength="120"></label><label>Testergebnis *<select name="result" required><option value="">Ergebnis wählen</option><option value="passed">Test bestanden</option><option value="failed">Test fehlgeschlagen</option><option value="blocked">Blockiert / nicht ausführbar</option></select></label><label>Fehler-/Issue-Link oder Ticket-ID<input name="issueRef" maxlength="300" placeholder="Optional"></label></div><label>Testnotizen / reproduzierbare Schritte<textarea name="notes" maxlength="3000" rows="3" placeholder="Was wurde konkret geprüft? Was war das Ergebnis?"></textarea></label><button class="hdsc-btn primary" type="submit">Nachweis lokal speichern</button><span class="hdsc-muted" data-evidence-message aria-live="polite"></span></form><h4>Vorhandene Nachweise (' + detailApp.evidenceRecords.length + ')</h4>' + (detailApp.evidenceRecords.length ? '<ol>' + detailApp.evidenceRecords.map(function (record) { return '<li><b>' + esc(record.testedAt) + ' · ' + esc(record.result === 'passed' ? 'Bestanden' : (record.result === 'failed' ? 'Fehlgeschlagen' : 'Blockiert')) + '</b><div>' + esc(record.tester) + ' · Version: ' + esc(record.version) + (record.reviewer ? ' · Review: ' + esc(record.reviewer) : '') + '</div>' + (record.issueRef ? '<div>Ticket: ' + esc(record.issueRef) + '</div>' : '') + (record.notes ? '<div>' + esc(record.notes) + '</div>' : '') + '</li>'; }).join('') + '</ol>' : '<div class="hdsc-muted">Noch keine Nachweise erfasst.</div>') + '</div>' +
+              '<div class="hdsc-section hdsc-acceptance"><h4>🧪 App-spezifischer Abnahmeplan · ' + detailApp.acceptancePlan.criteria.length + ' offene Kriterien</h4><div class="hdsc-muted">Dies ist eine Prüfliste, kein Testergebnis. Kein Kriterium gilt ohne dokumentierten Testnachweis als bestanden.</div><ol>' + detailApp.acceptancePlan.criteria.map(function (criterion) { return '<li><b>' + esc(criterion.title) + '</b> <span class="hdsc-status">' + esc(criterion.statusLabel) + '</span><div>' + esc(criterion.criterion) + '</div></li>'; }).join('') + '</ol></div><p><b>Nächste technische Schritte:</b></p><ol>' + detailApp.nextSteps.map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol>' +
               '<div class="hdsc-note">' + esc(detailApp.verificationNote) + '</div>';
             detailPanel.hidden = false;
           }
@@ -755,7 +830,7 @@
     },90);
   }
 
-  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata};
+  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,saveAppEvidence:saveAppEvidence};
   H[APP_ID] = H.SystemCenter;
 
   // Route the launcher to the real app window instead of the generic greeting.
