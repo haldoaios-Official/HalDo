@@ -72,7 +72,7 @@ Fehlgeschlagen:
 
 - [Actions Run #143](https://github.com/haldoaios-Official/HalDo/actions/runs/46159330659): **success** – vollständige Prüfkette einschließlich Chromium-System-Center-Browserabnahme.
 - [Actions Run #144](https://github.com/haldoaios-Official/HalDo/actions/runs/46159378698): **success** – vollständige Prüfkette auf dem nachfolgenden Status-Dokumentations-Commit.
-- Letzter vollständig geprüfter Code-Commit: `537c9617d2b95917fcc7533d27c9f83da11ea9e2`. Danach wurde diese Statusdatei in Commit `49aacb16afa04761afc7a6067276dd27d69a0e51` ausschließlich dokumentarisch aktualisiert. Der Workflow ist auf Code-/Testpfade begrenzt und wurde durch diese reine Markdown-Änderung nicht erneut ausgelöst.
+- Letzter vollständig geprüfter Code-Commit: `537c9617d2b95917fcc7533d27c9f83da11ea9e2`. Die danach vorgenommenen Änderungen an dieser Statusübersicht sind reine Markdown-Dokumentation. Der Workflow ist auf Code-/Testpfade begrenzt und wird durch solche Dokumentationsänderungen nicht erneut ausgelöst.
 - Die erfolgreichen Browserläufe belegen die getesteten System-Center-Abläufe, nicht die vollständige manuelle Abnahme aller 375 geplanten Apps.
 
 ## 6. A–Z-Ziel und tatsächlicher Fertigstellungsgrad
