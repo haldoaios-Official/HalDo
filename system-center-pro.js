@@ -655,6 +655,7 @@
           ['📝',inventory.filter(function (item) { return item.metadataStatus === 'complete'; }).length,'App-Profile dokumentiert'],
           ['🧩',inventory.filter(function (item) { return item.metadataStatus === 'partial'; }).length,'App-Profile teilweise dokumentiert'],
           ['📄',inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,'App-Profile noch offen'],
+          ['🧪',inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.length : 0); },0),'Abnahmekriterien noch ungeprüft'],
           ['📦',plan.registryCount,'Registrierte Kern-Apps'],
           ['🗂',inventory.filter(function (item) { return item.registration === 'planned-only'; }).length,'Nur im A–Z-Katalog'],
           ['🔗',plan.registeredInCatalog,'In Katalog & Registry'],
