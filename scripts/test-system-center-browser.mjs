@@ -141,8 +141,6 @@ try {
   assert.equal(appAfterEvidence.acceptanceStatus, 'evidence-recorded-not-accepted', 'A single evidence record does not automatically mark app acceptance complete');
   assert.ok(appAfterEvidence.acceptancePlan.criteria.every(criterion => criterion.status === 'not-tested'), 'Criteria remain untested until individually verified');
   await detail.locator('[data-close-details]').click();
-
-  await detail.locator('[data-close-details]').click();
   await page.waitForFunction(() => {
     const panel = document.querySelector('.hdsc-root .hdsc-detail');
     return panel && panel.hidden;
