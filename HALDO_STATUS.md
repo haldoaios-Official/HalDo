@@ -205,3 +205,16 @@ Es wurde in diesem Audit kein Branch verschoben, kein Commit neu geschrieben, ke
 - Die System-Center-Karte verweist jetzt auf den vollständigen erfolgreichen Lauf #166 und den getesteten Code-Commit `40a65544a097f05be0e5e8e371e8e6baa0cdd3b4`. Run #168 bestätigt die Aktualisierung der Referenzkarte und der Browserprüfung.
 - Vertrags- und Chromium-Browserprüfungen kontrollieren die Run- und Commit-Referenzen sowie die direkten GitHub-Links.
 - [Run #168](https://github.com/haldoaios-Official/HalDo/actions/runs/46167432727) bestätigt die Referenzkarten- und Chromium-Browserprüfung erfolgreich. [Run #169](https://github.com/haldoaios-Official/HalDo/actions/runs/46167456620) bestätigt den nachfolgenden Branch-Stand einschließlich Statusdokumentation.
+
+
+### A–Z-Fortschritt: sichtbare Kategorie-Abdeckung und JSON-Bericht (28.11.2026)
+
+- Die Systemzentrale zeigt für jede der 26 Kategorien einen eigenen Abdeckungsbalken: Katalog-IDs im Verhältnis zu den geplanten Plätzen dieser Kategorie.
+- Zusätzlich wird die Modul-Erkennung separat ausgewiesen. Diese Kennzahl bedeutet nur, dass ein natives, eigenständiges oder aufgelöstes Routenziel erkannt wurde; sie ist ausdrücklich keine Funktions- oder Qualitätsabnahme.
+- Die Oberfläche zeigt weiterhin die einzelnen Zahlen für geplante Plätze, Kategorie-Zuordnungen, eindeutige Katalog-IDs, Mehrfachzuordnungen, registrierte Kern-Apps, Katalog-IDs ohne Namen, Dokumentationsprofile und Planplätze ohne Katalog-ID.
+- Der neue JSON-Export `HalDo-AZ-Entwicklungsfortschritt.json` enthält Zusammenfassung, alle Kategorieberichte und die Inventareinträge. Nicht zugeordnete Planplätze werden nur gezählt; es werden keine erfundenen App-IDs oder Namen erzeugt.
+- Der Browser-Test kontrolliert jetzt alle 26 zugänglichen Fortschrittsbalken, den JSON-Download, 375 geplante Zielplätze, die 26 Kategorieberichte und die Kennzeichnung, dass nicht zugeordnete Plätze keine erfundenen Apps sind.
+- Die Kategorie-Abdeckungsberechnung wurde mit Testfällen für 40 % (A) und 17 % (S) gegen die jeweiligen geplanten Kategoriegrößen abgesichert.
+- Vertragstests und vollständige Chromium-Browserabnahme waren erfolgreich: [Run #177](https://github.com/haldoaios-Official/HalDo/actions/runs/46168625762) und [Run #178](https://github.com/haldoaios-Official/HalDo/actions/runs/46168769164).
+- Geprüfter Code-Commit: `10276e41f434a98108e4d20ebddc7d1fb74ad315`.
+- PR #7 bleibt offen; weder Merge noch Veröffentlichung auf `main` oder GitHub Pages wurden ausgeführt.
