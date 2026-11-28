@@ -10,10 +10,23 @@ const match=index.match(/<script id="haldo-v167-runtime-error-monitor">([\s\S]*?
 assert.ok(match,'Runtime Error Monitor script exists');
 const listeners={};
 const H={Registry:{featured:[]},Win:{open(){}},Launch:function(){return 'previous-launch';}};
-const window={HalDo:H,addEventListener(type,fn){(listeners[type]??=[]).push(fn);},setTimeout(){},URL:{createObjectURL(){return 'blob:test';},revokeObjectURL(){}}};
+const window={HalDo:H,addEventListener(type,fn){(listeners[type]??=[]).push(fn);},removeEventListener(type,fn){listeners[type]=(listeners[type]||[]).filter(x=>x!==fn);},setTimeout(){},URL:{createObjectURL(){return 'blob:test';},revokeObjectURL(){}}};
 const document={createElement(){return {click(){},remove(){}};},body:{appendChild(){}},getElementById(){return null;}};
+const earlyMatch=index.match(/<script id="haldo-early-error-capture">([\\s\\S]*?)<\\/script>/);
+assert.ok(earlyMatch,'early error capture bootstrap exists before external libraries');
+runInNewContext(earlyMatch[1],{window,String,Number,Object,Array,RegExp});
+assert.equal(window.__HALDO_EARLY_ERROR_CAPTURE__.pending(),0);
+function dispatch(type,event){(listeners[type]||[]).slice().forEach(fn=>fn(event));}
+dispatch('error',{message:'Early TypeError',filename:'early.js?api_key=early-secret',lineno:4,colno:2,error:{stack:'Error: early token=private'}});
+dispatch('unhandledrejection',{reason:{message:'Early promise rejection',stack:'Error: early session=private'}});
+assert.equal(window.__HALDO_EARLY_ERROR_CAPTURE__.pending(),2,'early events queue before the main runtime monitor loads');
 runInNewContext(match[1],{window,document,Blob,Date,JSON,String,Number,Object,Array,RegExp});
 const monitor=H.RuntimeErrorMonitor;
+assert.equal(monitor.list().length,2,'queued early errors are handed off to the main monitor');
+assert.equal(window.__HALDO_EARLY_ERROR_CAPTURE__.pending(),0,'early queue is drained on handoff');
+assert.match(monitor.list()[0].source,/\\[REDACTED\\]/,'early source query values are redacted');
+assert.match(monitor.list()[1].stack,/\\[REDACTED\\]/,'early rejection stack secrets are redacted');
+assert.equal((listeners.error||[]).length,1,'early listener is removed after handoff to prevent duplicate events');
 assert.ok(monitor&&monitor.installed,'monitor installs without replacing global handlers');
 assert.equal(listeners.error.length,1);
 assert.equal(listeners.unhandledrejection.length,1);
