@@ -6,6 +6,8 @@ on:
       - feature/haldo-medical-vault-migration-20261128
     paths:
       - 'js/haldo-v167-medical-apps.js'
+      - 'index.html'
+      - 'scripts/test-medical-apps-browser.mjs'
       - 'js/haldo-v183-medical-vault-migration.js'
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
@@ -17,6 +19,8 @@ on:
       - work-v167-medical-apps
     paths:
       - 'js/haldo-v167-medical-apps.js'
+      - 'index.html'
+      - 'scripts/test-medical-apps-browser.mjs'
       - 'js/haldo-v183-medical-vault-migration.js'
       - 'scripts/test-medical-vault-migration.mjs'
       - 'scripts/test-medical-vault-migration-browser.mjs'
@@ -50,6 +54,7 @@ jobs:
           node --check js/haldo-v183-medical-vault-migration.js
           node --check scripts/test-medical-vault-migration.mjs
           node --check scripts/test-medical-vault-migration-browser.mjs
+          node --check scripts/test-medical-apps-browser.mjs
       - name: Test migration preview, idempotency, conflicts and limits
         run: node scripts/test-medical-vault-migration.mjs
       - name: Install Playwright
@@ -58,3 +63,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test real encrypted browser migration
         run: node scripts/test-medical-vault-migration-browser.mjs
+      - name: Test full HalDo medical app browser integration
+        run: node scripts/test-medical-apps-browser.mjs
