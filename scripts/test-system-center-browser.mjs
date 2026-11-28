@@ -77,9 +77,9 @@ try {
   await root.waitFor({ state: 'visible', timeout: 15000 });
   const evidence = root.locator('[data-ci-evidence]');
   await evidence.waitFor({ state: 'visible' });
-  assert.match(await evidence.innerText(), /Run #157/);
-  assert.match(await evidence.innerText(), /03105fc91c9f42c70489a968e48a935acbb55b83/);
-  assert.equal(await evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions/runs/46163712283"]').count(), 1, 'The successful CI run is directly accessible from System Center');
+  assert.match(await evidence.innerText(), /Run #166/);
+  assert.match(await evidence.innerText(), /40a65544a097f05be0e5e8e371e8e6baa0cdd3b4/);
+  assert.equal(await evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions/runs/46167265815"]').count(), 1, 'The successful CI run is directly accessible from System Center');
   assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
   assert.match(await root.innerText(), /HalDo Early Error Capture/);
