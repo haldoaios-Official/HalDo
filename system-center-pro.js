@@ -307,6 +307,63 @@
       metadataMissing:[!purpose.value ? 'Zweck' : '',!description.value ? 'Beschreibung' : '',!features.value ? 'Funktionsumfang' : ''].filter(Boolean)
     };
   }
+  function buildAcceptancePlan(app,status,metadata) {
+    var criteria = [
+      {
+        id:'launcher',
+        title:'Start über den HalDo-Launcher',
+        criterion:status && status.key === 'missing'
+          ? 'Startziel fehlt derzeit; zuerst ein echtes Modul registrieren und die Launcher-Route verbinden.'
+          : 'App über den zentralen Launcher öffnen und prüfen, ob genau das richtige Fachmodul startet.'
+      }
+    ];
+    var features = String(metadata && metadata.featureSummary || '').split(' · ').map(function (item) { return item.trim(); }).filter(Boolean);
+    if (features.length) {
+      features.forEach(function (feature,index) {
+        criteria.push({
+          id:'feature-' + (index + 1),
+          title:'Kernfunktion ' + (index + 1),
+          criterion:'Praktisch prüfen: ' + feature
+        });
+      });
+    } else {
+      criteria.push({
+        id:'scope',
+        title:'Fachlicher Funktionsumfang',
+        criterion:'Verbindlichen Funktionsumfang dokumentieren und jede zugesagte Kernfunktion einzeln praktisch prüfen.'
+      });
+    }
+    criteria.push(
+      {
+        id:'edge-cases',
+        title:'Fehler- und Grenzfälle',
+        criterion:'Leere, ungültige und unerwartete Eingaben sowie Abbruch- und Fehlersituationen prüfen.'
+      },
+      {
+        id:'data-handling',
+        title:'Daten, Speicherung und Export',
+        criterion:'Nur die tatsächlich vorhandenen Speicher-, Import- und Exportfunktionen prüfen; Datenverlust und sensible Daten berücksichtigen.'
+      },
+      {
+        id:'usability',
+        title:'Bedienbarkeit und Browser',
+        criterion:'Tastaturbedienung, schmale/mobile Ansichten, verständliche Rückmeldungen und relevante Browser-APIs prüfen.'
+      }
+    );
+    return {
+      status:'not-recorded',
+      statusLabel:'Abnahmeplan offen · kein Prüfergebnis hinterlegt',
+      criteria:criteria.map(function (item) {
+        return {
+          id:item.id,
+          title:item.title,
+          criterion:item.criterion,
+          status:'not-tested',
+          statusLabel:'Noch nicht geprüft'
+        };
+      })
+    };
+  }
   function getInventory() {
     var apps = H.Registry.featured.slice();
     var registryIds = new Set(apps.map(function (app) { return app.id; }));
