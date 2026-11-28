@@ -250,7 +250,7 @@
       }
       if (!freshReport.canMigrate) {
         throw fail(freshReport.conflicts
-          ? 'Es gibt bereits importierte, aber abweichende oder doppelte Datensätze. Es wurde nichts geschrieben.'
+          ? 'Konflikte erkannt: Bereits importierte Datensätze weichen ab oder sind doppelt vorhanden. Es wurde nichts geschrieben.'
           : 'Es gibt keine neuen Datensätze oder die Kapazität des Ziel-Tresors reicht nicht aus.');
       }
 
