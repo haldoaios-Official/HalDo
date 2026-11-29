@@ -34,4 +34,15 @@ for (const path of [
   assert.ok(existsSync(new URL(path, root)), `Missing motion module: ${path}`);
 }
 
+
+const visualModule = read('js/haldo-visual-experience.js');
+assert.match(html, /js\\/haldo-visual-experience\\.js/);
+assert.match(visualModule, /querySelector\\('#logo-btn'\\)/);
+assert.match(visualModule, /img\\.src = 'logo\\.png'/);
+assert.match(visualModule, /data-visual-choice/);
+assert.match(visualModule, /visual-experience/);
+assert.match(visualModule, /cyborg\\.png/);
+assert.match(visualModule, /earth\\.png/);
+assert.match(visualModule, /prefers-reduced-motion/);
+
 console.log('HalDo visual asset integrity contract: PASS');
