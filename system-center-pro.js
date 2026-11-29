@@ -543,7 +543,8 @@
           id:entry.id,
           n:entry.name || 'Name noch offen',
           i:entry.icon || '📦',
-          __catalogOnly:true
+          __catalogOnly:true,
+          __catalogNameSource:entry.nameSource || 'catalog'
         });
       });
     });
@@ -571,6 +572,7 @@
               : 'A–Z-Katalog-ID vorhanden, aber noch nicht in der Kern-Registry registriert. ' + status.detail)
           : status.detail,
         catalogOnly:app.__catalogOnly === true,
+        catalogNameSource:app.__catalogOnly ? String(app.__catalogNameSource || 'catalog') : 'registry',
         plannedOnly:String(app.id || '').indexOf('planned-') === 0,
         planStatus:String(app.id || '').indexOf('planned-') === 0 ? 'planned-only' : (app.__catalogOnly === true ? 'catalog-only' : 'registered'),
         registration:app.__catalogOnly === true ? 'planned-only' : 'registered',
@@ -672,6 +674,8 @@
       catalogUnique:catalogIds.size,
       catalogDuplicateAssignments:Math.max(0,catalogAssignments - catalogIds.size),
       catalogUnnamed:catalogUnnamedIds.size,
+      legacyCatalogLabels:getInventory().filter(function (item) { return item.catalogNameSource === 'legacy-id-label'; }).length,
+      catalogOnlyCount:Array.from(catalogIds).filter(function (id) { return !registryIds.has(id); }).length,
       registryCount:registryIds.size,
       registeredInCatalog:registeredInCatalog,
       registryWithoutCategory:Array.from(registryIds).filter(function (id) { return !catalogIds.has(id); }).length,
@@ -702,8 +706,8 @@
   }
   function exportInventory() {
     var rows = getInventory();
-    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Letzter app-spezifischer Test','Bestanden','Fehlgeschlagen','Blockiert','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
-      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.planStatus,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.evidenceSummary.latestResultLabel,r.evidenceSummary.passed,r.evidenceSummary.failed,r.evidenceSummary.blocked,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
+    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Katalog-Namensquelle','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Letzter app-spezifischer Test','Bestanden','Fehlgeschlagen','Blockiert','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
+      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.planStatus,r.catalogNameSource,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.evidenceSummary.latestResultLabel,r.evidenceSummary.passed,r.evidenceSummary.failed,r.evidenceSummary.blocked,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
     })).map(function (row) {
       return row.map(csvCell).join(';');
     }).join('\r\n');
@@ -726,6 +730,8 @@
         uniqueCatalogIds:plan.catalogUnique,
         duplicateCategoryAssignments:plan.catalogDuplicateAssignments,
         catalogIdsWithoutNames:plan.catalogUnnamed,
+        legacyCatalogLabels:plan.legacyCatalogLabels,
+        catalogOnlyIds:plan.catalogOnlyCount,
         registeredCoreApps:plan.registryCount,
         registeredCatalogApps:plan.registeredInCatalog,
         registryAppsWithoutCategory:plan.registryWithoutCategory,
@@ -814,6 +820,8 @@
           ['🆔',plan.catalogUnique,'Eindeutige Katalog-IDs'],
           ['🔁',plan.catalogDuplicateAssignments,'Mehrfach-Zuordnungen über Kategorien'],
           ['🏷️',plan.catalogUnnamed,'Katalog-IDs ohne App-Namen'],
+          ['🏷️',plan.legacyCatalogLabels,'Legacy-Katalognamen zugeordnet'],
+          ['🗂',plan.catalogOnlyCount,'Katalog-IDs ohne Kern-Registry'],
           ['📝',inventory.filter(function (item) { return item.metadataStatus === 'complete'; }).length,'App-Profile dokumentiert'],
           ['🧩',inventory.filter(function (item) { return item.metadataStatus === 'partial'; }).length,'App-Profile teilweise dokumentiert'],
           ['📄',inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,'App-Profile noch offen'],
