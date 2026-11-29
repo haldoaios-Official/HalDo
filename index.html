@@ -3837,51 +3837,49 @@ HalDo.Settings = (() => {
    ▶ 3) F — APP-BROWSER v2: 26 Kategorien klickbar → App-Listen
    ================================================================ */
 HalDo.AppBrowser = (() => {
-  const CAT_APPS = {
-    A: [['HalDo AI Chat','💬'],['HalDo Assistant','🤖'],['HalDo Cyborg','⚡'],['HalDo Translator','🌐'],['HalDo Voice Assistant','🎤'],['HalDo Memory','🧠']],
-    B: [['Mathe-Trainer','📐'],['Deutsch Lernen','📖'],['Englisch Lernen','🇬🇧'],['Geschichte','📜'],['Physik','⚛️'],['Chemie','🧪'],['Biologie','🧬'],['Vokabeltrainer','📚']],
-    C: [['Fahrschule Theorie','🚗'],['Prüfungsfragen','📝'],['Verkehrsschilder','🚸'],['Erste Hilfe','🩹'],['Fahrstunden-Log','📓'],['Motorrad-Führerschein','🏍']],
-    D: [['Arztbuch','🩺'],['Symptom-Checker','🔍'],['Medikamente','💊'],['Anatomie 3D','🫀'],['Fitness','💪'],['Ernährung','🥗'],['Schlaf','😴'],['Mental Health','🧘']],
-    E: [['Job-Suche','💼'],['Bewerbung','📄'],['Zeiterfassung','⏰'],['Projekte','📊'],['Meeting-Notizen','📝'],['Gehalt-Rechner','💶']],
-    F: [['Budget-Tracker','💰'],['Börse LIVE','📈'],['Krypto','₿'],['Loan Calculator','🏦'],['Currency Live','💱'],['Aktien','📊'],['Steuern','🧾']],
-    G: [['Familien-Kalender','👨‍👩‍👧'],['Einkaufsliste','🛒'],['Rezepte','🍳'],['Haushalt','🧹'],['Kinder-Aufgaben','👶'],['Wasser-Tracker','💧']],
-    H: [['Weltuhr','🌍'],['Reiseplaner','✈️'],['Länder-Lexikon','🗺'],['Sprachführer','💬'],['Wetter weltweit','🌤']],
-    I: [['Wikipedia','📖'],['Wörterbuch','📚'],['Zitate','💭'],['Weltwunder','🏛'],['Erfindungen','💡']],
-    J: [['Êzîdî Wissen','🦚'],['Koran','📖'],['Bibel','📖'],['Kulturen','🌍'],['Geschichte','📜']],
-    K: [['Tastatur Pro','⌨️'],['Emoji-Picker','😀'],['Text-Snippets','📝'],['AutoText','⚡']],
-    L: [['Karteikarten','🎴'],['Quiz','❓'],['Lernplan','📅'],['Vokabeln','📚'],['Mathe-Solver','🧮']],
-    M: [['Music Player','🎵'],['Video Player','🎬'],['Podcast','🎙'],['Radio','📻'],['Mediathek','📺']],
-    N: [['Notes Advanced','📝'],['Sticky Notes','🗒'],['To-Do','✅'],['Ideenbuch','💡'],['Tagebuch','📓']],
-    O: [['Browser','🌐'],['E-Mail','✉️'],['Chat','💬'],['Cloud-Sync','☁️'],['Downloads','⬇️']],
-    P: [['Kreativ-Modus','🎨'],['Farben','🌈'],['Zeichnen','✏️'],['Foto-Editor','📸'],['Video-Editor','🎬'],['Musik-Studio','🎼']],
-    Q: [['Periodensystem','⚛️'],['Wissenschafts-Labor','⚗️'],['Sterne','🌟'],['Einheiten','📐'],['Statistik','📊']],
-    R: [['Passwort-Manager','🔑'],['VPN','🛡'],['2FA','🔐'],['Backup','💾'],['Sicherheits-Scan','🔍']],
-    S: [['Datei-Manager','📁'],['Rechner','🧮'],['Einstellungen','⚙️'],['Updates','🔄'],['Terminal','💻'],['Logs','📜'],['Batterie','🔋']],
-    T: [['Reiseplaner','✈️'],['Flüge','✈️'],['Hotels','🏨'],['Packliste','🧳'],['Navigation','🧭'],['Blitzer','📸']],
-    U: [['Uni-Bewerbung','🎓'],['Stundenplan','📅'],['Karteikarten','🎴'],['Noten','📊']],
-    V: [['Voice Memos','🎙'],['Transkription','📝'],['Audio-Editor','🎵'],['Sprachübersetzer','🌐']],
-    W: [['Fenster-Layout','🪟'],['Multitasking','📊'],['Desktop','🖥']],
-    X: [['Datei-Explorer','📂'],['Netzwerk','🌐'],['Suche','🔍']],
-    Y: [['Dashboard','📊'],['Daily Journal','📓'],['Habits','🔥'],['Goals','🎯'],['Mood','😊']],
-    Z: [['Code Editor','💻'],['Git','📦'],['Konsole','⌨️'],['Debugger','🐛'],['API-Tester','🔌']]
-  };
-
   const openCategory = (key, cat) => {
-    const apps = CAT_APPS[key] || [];
-    let html = `<div style="padding:4px">
-      <div style="text-align:center;padding:14px;background:rgba(0,229,255,.08);border-radius:14px;margin-bottom:12px">
-        <div style="font-size:44px">${cat.icon}</div>
-        <h2 style="color:var(--accent);font-size:16px;margin-top:6px">${cat.name}</h2>
-        <p style="font-size:12px;opacity:.7;margin-top:2px">${cat.count} Apps · Kategorie ${key}</p>
-      </div>
-      <div class="app-grid">${apps.map(([n, i]) => `<div class="app-tile" data-open-app="${n}"><div class="ico">${i}</div><div class="nm">${n}</div></div>`).join('')}</div>
-      <p style="text-align:center;opacity:.5;font-size:11px;margin-top:14px">+ ${cat.count - apps.length} weitere Apps folgen</p>
-    </div>`;
-    HalDo.Win.open(`${cat.icon} ${cat.name}`, html, { w: 460, h: 600 });
-    setTimeout(() => {
-      document.querySelectorAll('[data-open-app]').forEach(el => el.onclick = () => {
-        HalDo.Win.open(el.dataset.openApp, HalDo.Greeting(el.dataset.openApp), { w: 380, h: 380 });
-        HalDo.Sound.play('cosmic');
+    const apps = HalDo.Master && typeof HalDo.Master.getCategoryApps === 'function'
+      ? HalDo.Master.getCategoryApps(key)
+      : [];
+    const registered = HalDo.Registry.getFeatured();
+    const plannedSlots = Math.max(0, Number(cat.count || 0) - apps.length);
+    const rootId = 'haldo-category-' + key + '-' + Date.now().toString(36);
+    const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+    const tiles = apps.map(app => `
+      <div class="app-tile" role="button" tabindex="0" data-app="${escapeHtml(app.id)}">
+        <div class="ico">${escapeHtml(app.icon || '📱')}</div>
+        <div class="nm">${escapeHtml(app.name || app.id)}</div>
+      </div>`).join('');
+    const html = `
+      <div id="${rootId}" style="padding:4px">
+        <div style="text-align:center;padding:14px;background:rgba(0,229,255,.08);border-radius:14px;margin-bottom:12px">
+          <div style="font-size:44px">${escapeHtml(cat.icon)}</div>
+          <h2 style="color:var(--accent);font-size:16px;margin-top:6px">${escapeHtml(cat.name)}</h2>
+          <p style="font-size:12px;opacity:.7;margin-top:2px">${apps.length} benannte Apps · ${Number(cat.count || 0)} geplante Plätze · Kategorie ${escapeHtml(key)}</p>
+        </div>
+        ${tiles ? '<div class="app-grid">' + tiles + '</div>' : '<p style="text-align:center;opacity:.75;padding:18px">Für diese Kategorie ist noch keine App einzeln in der Registry benannt.</p>'}
+        <div style="margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:12px;font-size:12px;opacity:.8">
+          ${plannedSlots} weitere Plätze sind geplant und werden erst angezeigt, wenn sie einen eigenen Registry-Eintrag erhalten. Es werden keine Beispiel-Apps als fertige Anwendungen ausgegeben.
+        </div>
+      </div>`;
+    HalDo.Win.open(`${cat.icon} ${cat.name} · A–Z`, html, { w: 480, h: 640 });
+    window.setTimeout(() => {
+      const root = document.getElementById(rootId);
+      if (!root) return;
+      const launch = tile => {
+        const app = registered.find(item => item.id === tile.dataset.app);
+        if (app) HalDo.Launch(app);
+      };
+      root.querySelectorAll('[data-app]').forEach(tile => {
+        tile.addEventListener('click', () => launch(tile));
+        tile.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            launch(tile);
+          }
+        });
       });
     }, 100);
   };
