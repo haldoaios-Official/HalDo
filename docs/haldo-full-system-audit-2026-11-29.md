@@ -74,7 +74,7 @@ Korrektur im aktuellen Branch:
 
 - Gemini-Standard: `gemini-3.8-flash`.
 - Claude-Standard: `claude-haiku-5-5`.
-- OpenAI-Standard bleibt vorerst `gpt-4o-mini`; in diesem Audit wurde dafür keine Abschaltung festgestellt.
+- OpenAI-Standard wurde von `gpt-4o-mini` auf `gpt-6.2-sol` aktualisiert. Die aktuelle OpenAI-Modellübersicht führt GPT-6.2 Sol als Standardmodell für alltägliche Workloads; die Modellseite bestätigt, dass es sowohl Chat Completions als auch Responses unterstützt. GPT-4o mini ist im aktuellen Modellkatalog als deprecated gelistet. `ai-core.js` nutzt derzeit weiterhin Chat Completions.
 - Ein Regressionstest prüft die neuen Provider-Defaults und verhindert die Rückkehr der eingestellten Gemini-2.0-Flash- und Claude-3.5-Haiku-IDs.
 
 Diese Änderung aktualisiert nur die Modell-Defaults im separaten `ai-core.js`. Sie integriert den Provider-Core nicht automatisch in `index.html` und stellt keine API-Schlüssel, keinen Server-Proxy und keinen Produktivbetrieb bereit.
@@ -118,9 +118,9 @@ Die glTF-Spezifikation unterstützt Skinning/Animation und Morph Targets; sie li
 
 ## 4. Tatsächlicher KI- und Sprachstand
 
-- `ai-core.js` und `ai-engine.js` sind eigenständige Module, aber nicht Teil der Script-Einbindungen der aktuellen `index.html`.
+- `ai-core.js` und `ai-engine.js` sind eigenständige Module, aber nicht Teil der Script-Einbindungen der aktuellen `index.html`. Der Code dieses Audits ändert daran nichts; die Haupt-Shell erhält dadurch noch keinen Provider-Agenten und kein aktives lokales Modell.
 - `ai-avatar.js` und `avatar.js` sind weitere separate Avatar-Widgets; sie sind keine rigged Ganzkörper-Avatare und werden nicht als vollständiger Human3D-Laufzeitpfad eingebunden.
-- `ai-core.js` verwendet vom Benutzer konfigurierte Provider-Schlüssel und sendet direkte Browser-Anfragen. Für ein öffentliches Produktivsystem ist ein serverseitiger Proxy mit serverseitigem Secret-Management vorzuziehen.
+- `ai-core.js` verwendet vom Benutzer konfigurierte Provider-Schlüssel und sendet direkte Browser-Anfragen. Der OpenAI-Standard ist jetzt `gpt-6.2-sol`; der alte Standard `gpt-4o-mini` ist deprecated. Der Gemini-Schlüssel wird nicht mehr in den URL-Query-String geschrieben, sondern über `x-goog-api-key` übertragen. Das beseitigt die URL-Log-Leckstelle, macht einen Browser-Schlüssel aber nicht geheim: Der Nutzer kann ihn weiterhin in Browser-/Netzwerkwerkzeugen sehen. Für ein öffentliches Mehrbenutzer-Produktivsystem ist ein serverseitiger Proxy mit serverseitigem Secret-Management erforderlich.
 - OpenAI empfiehlt, API-Schlüssel nicht in Browser-/Client-Code offenzulegen und stattdessen auf einem Server zu speichern.
 - Für Echtzeit-Sprache kann ein Backend kurzlebige Client-Secrets ausstellen; der permanente API-Hauptschlüssel bleibt serverseitig.
 - Web Speech / SpeechRecognition ist browserabhängig und nicht überall verfügbar; ein Browser-Sprachdienst ist nicht automatisch offline oder auf jedem Endgerät gleich.
@@ -167,6 +167,8 @@ Diese Pipeline muss mit echten Laufzeitereignissen und einem echten Modell getes
 ## 6. Offizielle technische Referenzen
 
 - [OpenAI – API authentication and key security](https://developers.openai.com/api/reference/overview): API-Hauptschlüssel sind geheim und gehören nicht in Browser-/Client-Code.
+- [OpenAI – aktuelle Modellübersicht](https://developers.openai.com/api/docs/models): GPT-6.2 Sol ist das empfohlene Standardmodell für alltägliche Anwendungen; GPT-4o mini ist deprecated. [GPT-6.2 Sol – Modelldetails](https://developers.openai.com/api/docs/models/gpt-6.2-sol) bestätigt Chat Completions und Responses API.
+- [Google AI Studio – Gemini API keys](https://aistudio.google.com/docs/api-key): API-Schlüssel vertraulich behandeln und in produktiven Client-Apps nicht ausliefern; ein Backend-Proxy soll die Provider-Anfrage übernehmen.
 - [OpenAI – Responses API migration guide](https://developers.openai.com/api/docs/guides/migrate-to-responses): Responses API wird für neue Integrationen empfohlen; Chat Completions bleibt unterstützt.
 - [OpenAI – Realtime API / voice agents](https://developers.openai.com/api/docs/guides/realtime): Ein serverseitig ausgestelltes kurzlebiges Client-Secret kann an den Browser übergeben werden.
 - [Anthropic – current model overview](https://platform.claude.com/docs/en/models/overview): aktuelle Claude-Modelle und API-IDs.
@@ -184,3 +186,17 @@ Dieses Audit-Dokument und seine Regressionstests gehören zum offenen PR #7. [Gi
 **Aktuelle CI-Prüfung:** Run #307 erfolgreich auf `009ca26b9b8f021260e80dde17e013e00292574d`. PR #7 bleibt offen, 36 Dateien sind im PR geändert, und der Branch ist noch nicht veröffentlicht. Der Browser-Test bestätigt die Projektchronik, v166-Versionsgleichheit und den Hinweis, dass `main` noch den alten JSONBin-Schlüssel enthält.
 
 **Nächster echter Meilenstein:** den JSONBin-Master-Key im Anbieter-Konto rotieren/widerrufen, anschließend eine sichere Backend-Proxy-Grundlage und lizenzierte rigged Avatar-Assets bereitstellen, dann Human3D in einer eigenen Browser-Abnahme integrieren. Erst danach kann die digitale Person mit HalDo AI, Sprache, Gesichtsausdruck und Bewegung als funktionsfähige zusammenhängende Avatar-Runtime getestet werden.
+
+
+## 8. Nachprüfung am 29.11.2026 – AI-/Avatar-Claims und Provider-Defaults
+
+- Der System-Center-Profiltext für den Avatar wurde korrigiert: Das aktive DOM/CSS-Gesicht und Browser-TTS/SpeechRecognition bleiben als vorhandene UI-Funktionen sichtbar; ein Provider-Agent in der Haupt-Shell wird nicht behauptet.
+- `ai-core.js` (Gemini/OpenAI/Claude) und `ai-engine.js` (WebLLM/Wllama) bleiben separate, nicht in `index.html` geladene Module. Die Haupt-Shell besitzt damit noch keinen verifizierten KI-Provider-Agenten und kein aktives lokales Modell.
+- Human3D `inspectModelCapabilities()` erkennt Mesh-/SkinnedMesh-/Skeleton-/Morph-Target-/Animationsclip-Merkmale. Das ist eine Strukturprüfung; Morph Targets werden nicht anhand von Sprache gesteuert und echte Viseme-/Phonem-Lippensynchronisation ist nicht implementiert.
+- OpenAI-Standard in `ai-core.js` ist jetzt `gpt-6.2-sol`. Laut aktueller offizieller OpenAI-Modellübersicht ist GPT-6.2 Sol das Alltags-Standardmodell; GPT-4o mini ist deprecated. Gemini-Standard bleibt `gemini-3.8-flash`, Claude-Standard `claude-haiku-5-5`.
+- Die Gemini-API-Key-Übertragung wurde aus der URL-Query in den Header `x-goog-api-key` verlegt. Das verhindert, dass der Schlüssel als URL-Query in typischen URL-Logs auftaucht; die direkte Browser-Anfrage bleibt ein BYOK-Prototyp, weil Nutzer den Schlüssel in den Browser-Netzwerkwerkzeugen sehen können.
+- Neuer Regressionstest `scripts/test-ai-provider-model-defaults.mjs` prüft GPT-6.2 Sol, alte OpenAI-/Provider-Defaults und den Gemini-Header.
+
+**Noch notwendige Voraussetzungen für die vollständige lebendige KI-/Cyborg-Runtime:** sichere Backend-Proxy-/Realtime-Client-Secret-Ausgabe, KI-Agent-/Tool-Integration in die Haupt-Shell, vier lizenzierte rigged GLB-Assets, echter Modell-Load-/Render-Test, Audio-/Viseme-/Morph-Controller, Crossfade-/Emotion-State-Verbindung, Browser-/Mobilgeräte-Performanceprüfung. Diese Leistungen sind noch nicht als fertig implementiert oder freigegeben markiert.
+
+Offizielle Referenzen: [OpenAI Models](https://developers.openai.com/api/docs/models), [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [OpenAI Realtime API](https://developers.openai.com/api/docs/guides/realtime), [Gemini API key safety](https://aistudio.google.com/docs/api-key), [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html), [Three.js AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html).

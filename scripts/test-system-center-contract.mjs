@@ -213,7 +213,14 @@ assert.ok(converterProfile.featureSummary.includes('CSV-Export maskiert formelar
 const avatarProfile = H.SystemCenter.appMetadata({ id: 'avatar' });
 assert.equal(avatarProfile.metadataStatus, 'complete');
 assert.equal(avatarProfile.metadataSource, 'Modulcode · index.html / v151+v154; ai-avatar.js; avatar.js; js/haldo-living-identity.js; human.html; avatar-test.html; js/haldo-human-3d-engine.js');
-assert.ok(avatarProfile.description.includes('nicht in index.html eingebunden'));
+assert.ok(avatarProfile.description.includes('ai-core.js und die lokale WebLLM/Wllama-Engine ai-engine.js sind dagegen nicht in index.html geladen'));
+assert.ok(avatarProfile.description.includes('kein echter menschlicher, Cyborg-, Android- oder Roboter-3D-Avatar startbereit'));
+assert.ok(avatarProfile.featureSummary.includes('nicht in index.html eingebunden und sendet direkte Browser-Anfragen'));
+assert.ok(avatarProfile.featureSummary.includes('serverseitiger Proxy erforderlich'));
+assert.ok(avatarProfile.featureSummary.includes('inspectModelCapabilities()'));
+assert.ok(avatarProfile.featureSummary.includes('Morph-Targets nur strukturell'));
+assert.ok(avatarProfile.featureSummary.includes('keine Phonem-/Viseme-Lip-Sync-Pipeline'));
+assert.doesNotMatch(avatarProfile.featureSummary, /optional(er)? HalDo-AI-Backend-Endpunkt|Provider-Core ist in index\.html eingebunden/);
 assert.ok(avatarProfile.featureSummary.includes('Canvas-2D-Foto-Avatare'));
 assert.ok(avatarProfile.featureSummary.includes('AnimationMixer-Unterstützung'));
 assert.ok(avatarProfile.featureSummary.includes('SkinnedMesh/Skeleton'));
@@ -234,6 +241,9 @@ assert.match(humanEngine, /function inspectModelCapabilities\(model, animations\
 assert.match(humanEngine, /object\.isSkinnedMesh === true/, 'Human3D capability inspection detects skinned meshes');
 assert.match(humanEngine, /object\.skeleton/, 'Human3D capability inspection checks skeleton data');
 assert.match(humanEngine, /morphTargetDictionary|morphAttributes/, 'Human3D capability inspection detects morph-target availability');
+assert.match(source, /Morph-Targets nur strukturell/, 'System Center explains that detected morph targets are not yet driven by audio');
+assert.match(source, /keine Phonem-\/Viseme-Lip-Sync-Pipeline/, 'System Center explicitly reports missing phoneme/viseme lip sync');
+assert.doesNotMatch(index, /<script[^>]+(?:haldo-human-3d-engine|ai-core\.js|ai-engine\.js)/i, 'Provider AI and Human3D remain clearly identified as non-integrated modules');
 assert.doesNotMatch(humanEngine, /\.morphTargetInfluences|\.setValueAtTime|lipSync|lip-sync|phonemeToMorph|visemeToMorph/i, 'Capability detection does not pretend to animate facial morphs or perform phoneme lip sync');
 for (const modelPath of [
   'assets/avatars/haldo-human.glb',
@@ -455,6 +465,8 @@ assert.match(source, /Modul-Erkennung:/, 'A-Z cards distinguish module recogniti
 assert.match(source, /role="progressbar"/, 'A-Z category coverage bar exposes accessible progress semantics');
 assert.ok(source.includes('<b>🛡️ Early Error Capture</b>'), 'System Center build overview visibly lists the early error capture feature');
 assert.ok(source.includes('Parser- und frühe Ressourcenfehler sind nicht abgedeckt.'), 'System Center build overview explains early capture limitations');
+assert.ok(source.includes('<b>HalDo AI Core – Provider getrennt, noch nicht verbunden</b>'), 'System Center shows that the AI provider core is not connected to the main shell');
+assert.ok(source.includes('Für die Haupt-Shell fehlen sichere Backend-Proxy-, Quoten- und Tool-Verbindungen.'), 'System Center lists AI integration dependencies instead of claiming a complete AI agent');
 assert.ok(index.includes('<script id="haldo-early-error-capture">'), 'Early error capture bootstrap is present in the main page');
 assert.ok(index.indexOf('id="haldo-early-error-capture"') < index.indexOf('src="https://cdnjs.cloudflare.com/ajax/libs/three.js'), 'Early error capture runs before the first external Three.js library');
 assert.match(index, /<script src="system-center-pro\.js"><\/script>/, 'System Center script is included in index.html');
