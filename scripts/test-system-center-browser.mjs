@@ -121,7 +121,8 @@ try {
   assert.match(await root.innerText(), /zentrale System-\/Update-\/Backup-Build-Konstante/);
   assert.match(await root.innerText(), /HalDo Human3D – Asset-Status ehrlich ausgewiesen/);
   assert.match(await root.innerText(), /assets\/avatars fehlen/);
-  assert.match(await root.innerText(), /HalDo AI Core – Provider-Pflege/);
+  assert.match(await root.innerText(), /HalDo AI Core – Provider getrennt, noch nicht verbunden/);
+  assert.match(await root.innerText(), /Für die Haupt-Shell fehlen sichere Backend-Proxy-, Quoten- und Tool-Verbindungen/);
   assert.match(await root.innerText(), /HalDo Welcome – Goldener Engel/);
   const auditLink = root.locator('a[href*="docs/haldo-full-system-audit-2026-11-29.md"]');
   assert.equal(await auditLink.count(), 1, 'System Center links to the full repository audit document');
