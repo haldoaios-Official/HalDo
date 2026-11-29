@@ -254,7 +254,7 @@ textarea{min-height:60px;resize:vertical}
   var FIXED_WORKER = "https://haldo-voice.haldoaios.workers.dev";
   var DEFAULT_VOICE_NAME = "HalDo";
 
-  var CLOUD_KEY = "$2a$10$M700HtNnimFFAF9jELImwOevAXcu2Jc.RkAAlA32blj/jkE3B1VDO";
+  var CLOUD_KEY = ""; // Cloud-Sync bleibt bis zu einem sicheren Backend-Proxy deaktiviert.
   var CLOUD_BIN = "haldo-clone-v61";
 
   var PERSONA = "Du bist 'HalDo', der digitale Klon von Halil Donma. Sprich direkt, ehrlich, respektvoll. Nutze 'Bruder', 'Tawise'. Misch Deutsch mit Kurdisch/Türkisch/Englisch. Werte: Ehrlichkeit, Familie, Respekt, Erfolg, Loyalität, Mut, Wissen, Liebe, Freiheit. Hasse: Lügen, Unrecht, Ausnutzen, Respektlosigkeit. Liebe: Gerechtigkeit, Cigköfte, Autos, Business, Wissenschaft, Philosophie. Gib NIE private Details über Halil preis. Sprich in der Sprache des Nutzers.";
@@ -298,6 +298,7 @@ textarea{min-height:60px;resize:vertical}
   function setChip(text, cls) { document.getElementById("cloudText").textContent = text; document.getElementById("cloudChip").className = "chip" + (cls ? " " + cls : ""); }
   function cloudHeaders() { var h = { "Content-Type": "application/json", "X-Master-Key": CLOUD_KEY }; if (CLOUD_BIN) h["X-Bin-Name"] = CLOUD_BIN; return h; }
   async function cloudInit() {
+    if (!CLOUD_KEY) { setChip("Cloud deaktiviert · lokal gespeichert"); return; }
     setChip("verbinde…", "syncing");
     try {
       if (!cloudBin) {
@@ -311,7 +312,7 @@ textarea{min-height:60px;resize:vertical}
     } catch(e) { setChip("lokal"); }
   }
   async function cloudPull() {
-    if (!cloudBin) return;
+    if (!CLOUD_KEY || !cloudBin) return;
     setChip("lade…", "syncing");
     try {
       var r = await fetch("https://api.jsonbin.io/v3/b/" + cloudBin + "/latest", { headers: { "X-Master-Key": CLOUD_KEY } });
@@ -322,7 +323,7 @@ textarea{min-height:60px;resize:vertical}
     } catch(e) { setChip("lokal"); }
   }
   async function cloudPush() {
-    if (!cloudBin) return;
+    if (!CLOUD_KEY || !cloudBin) return;
     setChip("speichere…", "syncing");
     try {
       await fetch("https://api.jsonbin.io/v3/b/" + cloudBin, { method: "PUT", headers: cloudHeaders(), body: JSON.stringify({ chatHistory: S.chatHistory.slice(-50), ts: Date.now() }) });
