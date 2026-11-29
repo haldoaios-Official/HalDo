@@ -653,6 +653,7 @@
     if (Number.isFinite(reported) && reported > 0) planned = reported;
     var catalogIds = new Set();
     var catalogUnnamedIds = new Set();
+    var legacyCatalogLabelIds = new Set();
     var catalogAssignments = 0;
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (letter) {
       var entries = getCategoryEntries(letter);
@@ -662,6 +663,7 @@
         var id = String(entry.id);
         catalogIds.add(id);
         if (!entry.name || entry.name === 'Name noch offen') catalogUnnamedIds.add(id);
+        if (entry.nameSource === 'legacy-id-label') legacyCatalogLabelIds.add(id);
       });
     });
     var registryIds = new Set((H.Registry && H.Registry.featured || []).map(function (app) { return String(app.id); }));
@@ -674,7 +676,7 @@
       catalogUnique:catalogIds.size,
       catalogDuplicateAssignments:Math.max(0,catalogAssignments - catalogIds.size),
       catalogUnnamed:catalogUnnamedIds.size,
-      legacyCatalogLabels:getInventory().filter(function (item) { return item.catalogNameSource === 'legacy-id-label'; }).length,
+      legacyCatalogLabels:legacyCatalogLabelIds.size,
       catalogOnlyCount:Array.from(catalogIds).filter(function (id) { return !registryIds.has(id); }).length,
       registryCount:registryIds.size,
       registeredInCatalog:registeredInCatalog,
