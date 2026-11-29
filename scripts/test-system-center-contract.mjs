@@ -530,4 +530,12 @@ assert.ok(safeCsv.includes('"\'=1+1"'), 'CSV export prefixes equals-formula text
 assert.ok(safeCsv.includes('"\' +SUM(A1:A2)"'), 'CSV export neutralizes formula text after leading whitespace');
 assert.ok(safeCsv.includes('"-5"'), 'Numeric negative values remain numeric and are not rewritten as text');
 
+
+// A placeholder from the planned catalogue must not hide a real registry name.
+const preferRealName = source.includes("var currentHasName = !!(current && current.name && current.name !== 'Name noch offen');")
+  && source.includes("var incomingHasName = !!(entry.name && entry.name !== 'Name noch offen');")
+  && source.includes("if (!current || (!currentHasName && incomingHasName)) byId[id] = entry;");
+assert.ok(preferRealName, 'Category inventory prefers a real registry label over the placeholder "Name noch offen"');
+assert.match(source, /unresolvedCatalogEntries:getUnresolvedCatalogEntries/, 'System Center exposes a read-only audit of remaining unnamed catalog IDs');
+
 console.log('System Center contract tests passed: registration, category, launcher routing, fallback preservation, all direct, routed, generic, unrouted and missing module states, catalogue reconciliation metrics, plan count and script order.');
