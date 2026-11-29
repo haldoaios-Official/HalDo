@@ -277,7 +277,7 @@ assert.match(source, /Aktueller Befund:/, 'The detail panel explains the observe
 assert.match(source, /Startbarkeit/, 'The detail panel distinguishes detected launch targets from non-launchable entries');
 assert.match(source, /guidance:getAppGuidance/, 'App guidance is exposed through the System Center API');
 assert.match(source, /item\.purpose,item\.description,item\.featureSummary/, 'Inventory search includes app purpose and documented feature scope');
-assert.match(source, /\['Kategorie\(n\)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle'/, 'CSV export exposes app documentation and metadata provenance');
+assert.match(source, /\['Kategorie\(n\)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle'/, 'CSV export exposes registration, planned-only status, app documentation and metadata provenance');
 assert.equal(byId['native-demo'].category, 'A');
 assert.deepEqual(Array.from(byId['native-demo'].categories), ['A', 'S'], 'Every category assignment is retained for a multiply assigned app');
 assert.match(source, /!item\.catalogOnly && \['native','dedicated','routeReady'\]\.indexOf\(item\.status\) !== -1/, 'Only native or dedicated modules and resolved route targets can be launched');
