@@ -376,3 +376,12 @@ Die Verteilung lautet: A 12, B 31, C 19, D 13, E 10, F 6, G 9, H 10, I 10, J 8, 
 
 
 **Validierter Stand 29.11.2026:** Die Chromium-Abnahme in [Run #249](https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148) bestätigt 375 Kategorie-Zuordnungen, 342 eindeutige Katalog-IDs, 33 Mehrfachzuordnungen, keine unbenannten Planplätze und exakt 227 neue geplante Einträge. Jede Kategorie entspricht exakt ihrer geplanten Kapazität. Diese 227 Einträge bleiben ausdrücklich nicht registriert und nicht implementiert.
+
+
+---
+
+## System Center – sichtbarer Status geplanter Apps
+
+Das System Center weist die 227 neuen A–Z-Vorschläge ausdrücklich als planned-only aus. Diese Trennung wird in Inventar, Detailansicht, CSV-Export und JSON-Fortschrittsbericht beibehalten. Die Kern-Registry und der Launcher werden durch die reine Planung nicht verändert.
+
+Die Projektübersicht enthält eine eigene Kachel für A–Z Planned Catalog Pro. Die CI-Nachweiskarte verlinkt auf den erfolgreichen Run #262 und dessen Code-Commit; Run #263 hat die aktualisierte System-Center-Oberfläche und die Link-/Commit-Anzeige in Chromium erneut geprüft. Erfolgreiche CI-Prüfung bedeutet nicht, dass die 227 Apps implementiert oder fachlich abgenommen sind.
