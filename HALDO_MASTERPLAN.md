@@ -346,7 +346,7 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
 
 
-## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #326)
+## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #327)
 
 Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
 
@@ -357,11 +357,12 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 - PR #7 ist offen, ungemergt und nicht als GitHub-Pages-Veröffentlichung bestätigt.
 - Letzter vollständig geprüfter PR-Head: `ac093229f685740ae430eaf36444cf8e3f1c35a3`.
 - [GitHub Actions Run #326](https://github.com/haldoaios-Official/HalDo/actions/runs/46284699096) ist erfolgreich und bestätigt Syntax-, Vertrags-, HTML-/Script-Integrität, Frontend-Sicherheits-, KI-Provider-, Versions- und Chromium-System-Center-Prüfungen einschließlich der originalen Living-Avatar-Porträtansicht.
+- [GitHub Actions Run #327](https://github.com/haldoaios-Official/HalDo/actions/runs/46285121323) bestätigt den nachfolgenden Dokumentations-Commit `f0a8647e58d908ea70c46d869ed7695a1c24de7f` mit Status, Masterplan, README und Systemaudit; Anwendungscode wurde dabei nicht verändert.
 - Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Kategorie-Plätze, 342 eindeutige Katalog-IDs und 33 Mehrfachzuordnungen. 227 neue, benannte Vorschläge bleiben geplant und nicht registriert.
 - Der geprüfte Browser-Inventarstand zeigte 87 Kern-Registry-Apps, 359 sichtbare Inventareinträge, 13 vollständige App-Profile und 346 offene Profile. 1.870 app-spezifische Kriterien sind nicht als bestanden belegt; 0 manuelle Einzeltestnachweise lagen im frischen Browserprofil vor.
 - Das originale `logo.png` wird in der Living-Avatar-Oberfläche als animiertes 2D-Hologramm-Porträt angezeigt. Ein Bildfehler fällt auf das vorhandene CSS-Gesicht zurück. Es gibt weiterhin kein rigged 3D-Mensch-/Cyborg-/Android-/Roboter-Modell und kein echtes Audio-zu-Viseme-Lip-Sync.
 - Die AI-Provider- und Offline-Modelle sind weiterhin nicht in die Haupt-Shell integriert. Für öffentliche Nutzung bleibt ein sicherer serverseitiger Provider-Proxy erforderlich.
-- Der PR-Branch liegt nach diesem Dokumentations-Update 408 Commits voraus und 0 Commits hinter `main`. Der offene PR wurde nicht gemergt; `main` und GitHub Pages wurden nicht durch diese Arbeit geändert.
+- Der PR-Branch liegt nach diesem Dokumentations-Update 409 Commits voraus und 0 Commits hinter `main`. Der offene PR wurde nicht gemergt; `main` und GitHub Pages wurden nicht durch diese Arbeit geändert.
 - `main` enthält den zuvor veröffentlichten JSONBin-Master-Key noch in drei öffentlichen HTML-Dateien. Der Schlüssel muss im Anbieter-Konto rotiert werden; die PR-Bereinigung allein ändert den bereits veröffentlichten Schlüssel nicht.
 - PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge.
 - Die `index.html` besitzt genau einen abschließenden `</body>`-Tag gefolgt von `</html>`; der Integritätstest prüft diese Reihenfolge.
