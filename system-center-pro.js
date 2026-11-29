@@ -166,7 +166,11 @@
     var result = guidance[status.key] || guidance.missing;
     var steps = result.steps.slice();
     if (app && app.__catalogOnly === true) {
-      steps.unshift('Katalogeintrag fachlich benennen und beschreiben; erst nach bestätigtem Umfang in die Kern-Registry aufnehmen.');
+      if (String(app.id || '').indexOf('planned-') === 0) {
+        steps.unshift('Geplanter HalDo-App-Vorschlag: fachlichen Funktionsumfang und Priorität festlegen; erst nach eigenständiger Umsetzung und Prüfung registrieren.');
+      } else {
+        steps.unshift('Katalogeintrag fachlich benennen und beschreiben; erst nach bestätigtem Umfang in die Kern-Registry aufnehmen.');
+      }
     }
     return {
       implementationLabel:result.label,
@@ -178,10 +182,10 @@
   // They describe code that exists; they do not imply a manual browser acceptance test.
   var VERIFIED_MODULE_METADATA = {
     'system-center': {
-      source:'Modulcode · system-center-pro.js',
+      source:'Modulcode · system-center-pro.js; az-planned-catalog-pro.js',
       purpose:'Den tatsächlichen App-, Registry- und A–Z-Entwicklungsstand von HalDo sichtbar machen.',
-      description:'Zentrale Übersicht mit App-Inventar, Laufzeitstatus, Kategorie-Audit und technischen nächsten Schritten.',
-      features:['Suche sowie Status-, Kategorie- und Dokumentationsvollständigkeitsfilter für App-Einträge','A–Z-Planplätze, eindeutige IDs und Mehrfachzuordnungen','Erkennung von Registry-, Modul- und Dispatcher-Status','Detailansicht mit Befund, Dokumentationslücken und nächsten Schritten','CSV-Export des App-Inventars und der hinterlegten Dokumentation']
+      description:'Zentrale Übersicht mit App-Inventar, Laufzeitstatus, Kategorie-Audit, 227 ausdrücklich geplanten App-Namen und technischen nächsten Schritten.',
+      features:['Suche sowie Status-, Kategorie- und Dokumentationsvollständigkeitsfilter für App-Einträge','375 A–Z-Planplätze, 342 eindeutige IDs und 33 Mehrfachzuordnungen','227 neue Planvorschläge werden als geplant und nicht registriert ausgewiesen','Erkennung von Registry-, Modul- und Dispatcher-Status','Detailansicht mit Befund, Dokumentationslücken und nächsten Schritten','CSV- und JSON-Export des App-Inventars und des Entwicklungsfortschritts']
     },
     'music-studio': {
       source:'Modulcode · music-studio-pro.js',
@@ -506,11 +510,15 @@
         status:status.key,
         statusLabel:status.label,
         detail:app.__catalogOnly
-          ? 'A–Z-Katalog-ID vorhanden, aber noch nicht in der Kern-Registry registriert. ' + status.detail
+          ? (String(app.id || '').indexOf('planned-') === 0
+              ? 'Benannter A–Z-Planvorschlag; noch nicht registriert, implementiert oder funktional abgenommen. ' + status.detail
+              : 'A–Z-Katalog-ID vorhanden, aber noch nicht in der Kern-Registry registriert. ' + status.detail)
           : status.detail,
         catalogOnly:app.__catalogOnly === true,
+        plannedOnly:String(app.id || '').indexOf('planned-') === 0,
+        planStatus:String(app.id || '').indexOf('planned-') === 0 ? 'planned-only' : (app.__catalogOnly === true ? 'catalog-only' : 'registered'),
         registration:app.__catalogOnly === true ? 'planned-only' : 'registered',
-        registrationLabel:app.__catalogOnly === true ? 'Nur A–Z-Katalog' : 'In Kern-Registry',
+        registrationLabel:String(app.id || '').indexOf('planned-') === 0 ? 'Geplant · nicht registriert' : (app.__catalogOnly === true ? 'Nur A–Z-Katalog' : 'In Kern-Registry'),
         purpose:metadata.purpose,
         description:metadata.description,
         featureSummary:metadata.featureSummary,
@@ -637,8 +645,8 @@
   }
   function exportInventory() {
     var rows = getInventory();
-    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
-      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
+    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
+      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.planStatus,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
     })).map(function (row) {
       return row.map(csvCell).join(';');
     }).join('\r\n');
@@ -666,6 +674,7 @@
         registryAppsWithoutCategory:plan.registryWithoutCategory,
         planSlotsWithoutCatalogId:plan.unassignedPlanSlots,
         inventoryEntries:inventory.length,
+        plannedOnlyCatalogEntries:inventory.filter(function (item) { return item.plannedOnly; }).length,
         documentedProfiles:inventory.filter(function (item) { return item.metadataStatus === 'complete'; }).length,
         partialProfiles:inventory.filter(function (item) { return item.metadataStatus === 'partial'; }).length,
         undocumentedProfiles:inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,
@@ -677,6 +686,7 @@
       apps:inventory,
       interpretation:{
         plannedSlotsAreTargets:true,
+        plannedOnlyEntriesAreNotRegisteredOrImplemented:true,
         unassignedSlotsHaveNoInventedAppIds:true,
         catalogueMembershipDoesNotMeanImplementationComplete:true,
         runtimeModuleDetectionIsNotManualAcceptance:true,
@@ -687,7 +697,7 @@
         evidenceBackupIsManualAndPortable:true,
         evidenceImportValidatesAndDeduplicates:true,
         mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true,
-        note:'The report includes only category targets and app IDs present in the source catalog/registry. Unassigned plan slots are counted, not fabricated as app records. App-specific functional acceptance is not inferred from a repository CI run; merge and publication require separate PR/release evidence.'
+        note:'The report includes registered apps, source-catalog entries and explicitly marked planned-only app proposals. Planned-only entries are not registered or implemented. Any remaining unassigned plan slots are counted, not fabricated as app records. App-specific functional acceptance is not inferred from a repository CI run; merge and publication require separate PR/release evidence.'
       }
     };
   }
@@ -706,7 +716,8 @@
       '<div class="hdsc-section"><div class="hdsc-row" style="justify-content:space-between"><h3 style="margin:0">🧾 Was bisher in HalDo gebaut wurde</h3><span class="hdsc-status native">Projektübersicht</span></div>' +
       '<div class="hdsc-muted" style="margin:6px 0 10px">Diese Übersicht zeigt konkret integrierte Arbeiten im aktuellen Entwicklungsstand. „Automatisiert geprüft“ bedeutet nicht, dass jede App bereits manuell im echten Browser vollständig getestet wurde.</div>' +
       '<div class="hdsc-grid">' +
-      '<div class="hdsc-cat"><b>🧭 System Center Pro</b><small>Live-App-Inventar, A–Z-Kategorien, Suche, Status-, Kategorie- und Profilfilter, Registry-Abgleich, CSV-Export und Modul-/Dispatcher-Erkennung</small></div>' +
+      '<div class="hdsc-cat"><b>🧭 System Center Pro</b><small>Live-App-Inventar, 375 A–Z-Planplätze, 342 eindeutige Katalog-IDs, Suche, Statusfilter, Registry-Abgleich, CSV-/JSON-Export und Modul-/Dispatcher-Erkennung</small></div>' +
+      '<div class="hdsc-cat"><b>🗂️ A–Z Planned Catalog Pro</b><small>227 konkret benannte Plan-App-Vorschläge; ausdrücklich nicht registriert, nicht implementiert und nicht als fertig bewertet</small></div>' +
       '<div class="hdsc-cat"><b>🎵 Music Studio Pro</b><small>Studio-Modul eingebunden; Lade- und Vertragsprüfungen in der automatisierten Projektprüfung</small></div>' +
       '<div class="hdsc-cat"><b>🎬 Video Studio Pro</b><small>Studio-Modul eingebunden; Lade- und Vertragsprüfungen in der automatisierten Projektprüfung</small></div>' +
       '<div class="hdsc-cat"><b>🩺 System Diagnostics</b><small>Systemdiagnose mit Prüfungen für Kern, Registry, Dispatcher, Module, Browser- und Speicher-APIs sowie Diagnosebericht</small></div>' +
@@ -721,14 +732,14 @@
       '<div class="hdsc-cat"><b>🧬 HalDo Human3D Capability Audit</b><small>Erkennt Meshes, SkinnedMeshes, Skelettknochen, Animationsclips und Morph-Targets. Prüft Modellstruktur – behauptet aber keine fertige Animation oder Lip-Sync</small></div>' +
       '<div class="hdsc-cat"><b>🛡️ HalDo Early Error Capture</b><small>Fängt frühe Laufzeitfehler vor dem Hauptmonitor ab, redigiert erkennbare Geheimniswerte und übergibt die Ereignisse an den bestehenden Runtime Error Monitor</small></div>' +
       '</div><div class="hdsc-note"><b>Prüfgrenze:</b> Der dokumentierte Branch-Head wurde mit GitHub Actions einschließlich Chromium-System-Center-Abnahme geprüft. Ein vollständiger manueller Live-Browsertest aller Apps steht noch aus. Apps, die nur im A–Z-Katalog stehen, werden ausdrücklich nicht als fertig oder startbar ausgegeben.</div></div>' +
-      '<div class="hdsc-section" data-ci-evidence><div class="hdsc-row" style="justify-content:space-between"><h3 style="margin:0">🧪 Nachweis des aktuellen System-Center-Entwicklungsstands</h3><span class="hdsc-status native">Bestanden</span></div>' +
+      '<div class="hdsc-section" data-ci-evidence><div class="hdsc-row" style="justify-content:space-between"><h3 style="margin:0">🧪 Nachweis des aktuellen A–Z-/System-Center-Entwicklungsstands</h3><span class="hdsc-status native">Bestanden</span></div>' +
       '<div class="hdsc-grid" style="margin-top:9px">' +
-      '<div class="hdsc-detail-cell"><small>GitHub Actions</small><b>Run #46203439108 · 29.11.2026</b></div>' +
-      '<div class="hdsc-detail-cell"><small>Geprüfter Code-Commit</small><b>cd06a68940225d6c4130893279c9b6ed3255fc6d</b></div>' +
+      '<div class="hdsc-detail-cell"><small>GitHub Actions</small><b>Run #46266974148 · 29.11.2026</b></div>' +
+      '<div class="hdsc-detail-cell"><small>Geprüfter Code-Commit</small><b>37097f53ab808f8baca75c87a57e3ef73aaf1ac2</b></div>' +
       '<div class="hdsc-detail-cell"><small>Browserabnahme</small><b>Chromium · System Center</b></div>' +
       '<div class="hdsc-detail-cell"><small>Prüfumfang</small><b>Syntax, Verträge, Abhängigkeiten, Ladereihenfolge, Runtime-Fehler und Browserbedienung</b></div>' +
-      '</div><div class="hdsc-row" style="margin-top:10px"><a class="hdsc-btn primary" href="https://github.com/haldoaios-Official/HalDo/actions/runs/46203439108" target="_blank" rel="noopener noreferrer">GitHub-Testlauf #226 öffnen ↗</a><a class="hdsc-btn" href="https://github.com/haldoaios-Official/HalDo/commit/cd06a68940225d6c4130893279c9b6ed3255fc6d" target="_blank" rel="noopener noreferrer">Getesteten Code-Commit ansehen ↗</a></div>' +
-      '<div class="hdsc-note">Wichtig: Dieser Nachweis gilt für den oben genannten Code-Commit einschließlich app-spezifischer Abnahmepläne, lokalem Nachweisregister, portablem JSON-Backup/Import, Deduplizierung und Chromium-Browserprüfungen. Spätere Änderungen sind nicht Teil dieses Testlaufs. Er ersetzt weder einen manuellen Test jeder App noch bestätigt er die Fertigstellung aller 375 geplanten App-Plätze.</div></div>' +
+      '</div><div class="hdsc-row" style="margin-top:10px"><a class="hdsc-btn primary" href="https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148" target="_blank" rel="noopener noreferrer">GitHub-Testlauf #249 öffnen ↗</a><a class="hdsc-btn" href="https://github.com/haldoaios-Official/HalDo/commit/37097f53ab808f8baca75c87a57e3ef73aaf1ac2" target="_blank" rel="noopener noreferrer">Getesteten Code-Commit ansehen ↗</a></div>' +
+      '<div class="hdsc-note">Wichtig: Dieser Nachweis gilt für den oben genannten Code-Commit einschließlich 227 benannter Plan-App-Vorschläge, 375 Kategorie-Zuordnungen, 342 eindeutiger Katalog-IDs, 33 Mehrfachzuordnungen und der Chromium-Prüfung aller 26 Kategoriegrenzen. Die 227 Vorschläge bleiben geplant und nicht implementiert. Spätere Änderungen sind nicht Teil dieses Testlaufs. Er ersetzt weder einen manuellen Test jeder App noch bestätigt er die Fertigstellung aller 375 geplanten App-Plätze.</div></div>' +
       '<div class="hdsc-section"><h3>🗂 A–Z-Kategorien und Planungsumfang</h3><div class="hdsc-muted">Geplante App-Plätze sind Masterplan-Ziele – keine Behauptung, dass alle diese Apps bereits fertig programmiert sind.</div><div class="hdsc-grid" id="' + rootId + '-cats" style="margin-top:9px"></div></div>' +
       '<div class="hdsc-section" id="' + rootId + '-inventory"><div class="hdsc-row" style="justify-content:space-between"><h3 style="margin:0">📋 Vollständiges A–Z-App-Inventar</h3><span class="hdsc-muted" id="' + rootId + '-count"></span></div>' +
       '<div class="hdsc-tools"><input class="hdsc-input" id="' + rootId + '-search" placeholder="App oder App-ID suchen …"><select class="hdsc-input" id="' + rootId + '-filter">' + FILTERS.map(function (f) { return '<option value="' + f.id + '">' + f.name + '</option>'; }).join('') + '</select><select class="hdsc-input" id="' + rootId + '-category"><option value="all">Alle A–Z-Kategorien</option><option value="none">Ohne Kategorie</option>' + Object.keys(getCategories()).sort().map(function (key) { var category = getCategories()[key]; return '<option value="' + esc(key) + '">' + esc(key + ' · ' + (category.name || 'Kategorie')) + '</option>'; }).join('') + '</select><select class="hdsc-input" id="' + rootId + '-profile"><option value="all">Alle Profilstände</option><option value="complete">Profil vollständig</option><option value="partial">Profil teilweise</option><option value="missing">Profil fehlt</option></select><button class="hdsc-btn" id="' + rootId + '-clear">Zurücksetzen</button></div>' +
@@ -772,6 +783,7 @@
           ['🧪',inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.length : 0); },0),'Abnahmekriterien noch ungeprüft'],
           ['📦',plan.registryCount,'Registrierte Kern-Apps'],
           ['🗂',inventory.filter(function (item) { return item.registration === 'planned-only'; }).length,'Nur im A–Z-Katalog'],
+          ['🗒️',inventory.filter(function (item) { return item.plannedOnly; }).length,'Benannte Plan-Apps · nicht registriert'],
           ['🔗',plan.registeredInCatalog,'In Katalog & Registry'],
           ['🗃',plan.registryWithoutCategory,'Registry-Apps ohne Kategorie'],
           ['🧭',summary.routeReady,'Launcher-Zielmodule erkannt'],
