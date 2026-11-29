@@ -8,9 +8,9 @@ HalDo.AI = (function(){
   "use strict";
 
   var PROVIDERS = {
-    gemini: { name: "Gemini", emoji: "🦚", defaultModel: "gemini-2.0-flash", keyField: "aiKeyGemini", modelField: "aiModelGemini", helpUrl: "https://aistudio.google.com/app/apikey" },
+    gemini: { name: "Gemini", emoji: "🦚", defaultModel: "gemini-3.8-flash", keyField: "aiKeyGemini", modelField: "aiModelGemini", helpUrl: "https://aistudio.google.com/app/apikey" },
     openai: { name: "OpenAI", emoji: "🤖", defaultModel: "gpt-4o-mini", keyField: "aiKeyOpenai", modelField: "aiModelOpenai", helpUrl: "https://platform.openai.com/api-keys" },
-    claude: { name: "Claude", emoji: "📖", defaultModel: "claude-3-5-haiku-20241022", keyField: "aiKeyClaude", modelField: "aiModelClaude", helpUrl: "https://console.anthropic.com" }
+    claude: { name: "Claude", emoji: "📖", defaultModel: "claude-haiku-5-5", keyField: "aiKeyClaude", modelField: "aiModelClaude", helpUrl: "https://console.anthropic.com" }
   };
 
   function currentProvider(){ return window.HalDo.Config.get("aiProvider", "gemini"); }
