@@ -21,7 +21,7 @@ assert.doesNotMatch(welcome, /H\.SystemDiagnostics\.version\s*=\s*BUILD/,
 assert.match(welcome, /H\.WelcomeExperience=\{version:BUILD/,
   'Welcome API must expose its own derived version');
 
-assert.match(welcome, /id="haldo-v161-welcome"/,
+assert.match(welcome, /OVERLAY_ID='haldo-v161-welcome'/,
   'The established welcome overlay ID must remain stable');
 assert.match(welcome, /src="logo\.png"/,
   'The original HalDo portrait must remain the welcome image');
