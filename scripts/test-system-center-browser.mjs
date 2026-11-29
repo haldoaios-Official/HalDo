@@ -78,12 +78,8 @@ try {
   const evidence = root.locator('[data-ci-evidence]');
   await evidence.waitFor({ state: 'visible' });
   const evidenceText = await evidence.innerText();
-  const runMatch = evidenceText.match(/Run #(\d+)/);
-  const commitMatch = evidenceText.match(/\b([a-f0-9]{40})\b/i);
-  assert.ok(runMatch, 'System Center shows a numbered GitHub Actions run');
-  assert.ok(commitMatch, 'System Center shows the full tested commit SHA');
-  assert.equal(runMatch[1], '279', 'System Center displays the documented successful System Center quality reference run');
-  assert.equal(commitMatch[1], 'e42a10f3d76ff131560bfd1194f84bf3f7a9f621', 'System Center points to the exact code commit accepted by Run #279');
+  assert.match(evidenceText, /Commitbezogene CI-Prüfung/, 'System Center labels CI as commit-specific evidence');
+  assert.match(evidenceText, /Keine automatische Funktionsabnahme/, 'System Center does not overstate CI as full app acceptance');
   assert.match(await root.innerText(), /A–Z Planned Catalog Pro/);
   assert.match(await root.innerText(), /HalDo Projektchronik/);
   assert.match(await root.innerText(), /HalDo Fahrschule Pro \+ HalDo Arztbuch Pro/);
@@ -93,13 +89,21 @@ try {
   assert.match(await root.innerText(), /v166/);
   assert.match(await root.innerText(), /PR #7 offen/);
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
-  const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
-  const commitLink = evidence.locator('a[href*="/commit/"]');
-  assert.equal(await actionsLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/actions/runs/46274771577', 'The CI link opens the exact Actions run associated with the displayed run number');
-  assert.equal(await commitLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/commit/e42a10f3d76ff131560bfd1194f84bf3f7a9f621', 'The commit link matches the visible tested SHA');
+  const actionsLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions"]');
+  const prLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/pull/7"]');
+  assert.equal(await actionsLink.count(), 1, 'System Center links to the live Actions workflow list instead of a stale run');
+  assert.equal(await prLink.count(), 1, 'System Center links to the active PR and its checks');
   assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
   assert.match(await root.innerText(), /HalDo Early Error Capture/);
+  assert.match(await root.innerText(), /HalDo Frontend Security Audit/);
+  assert.match(await root.innerText(), /JSONBin-Master-Key aus acht öffentlichen/);
+  assert.match(await root.innerText(), /Cloud-Read\/Write dort bis zu einem sicheren Backend-Proxy deaktiviert/);
+  assert.match(await root.innerText(), /HalDo Human3D – Asset-Status ehrlich ausgewiesen/);
+  assert.match(await root.innerText(), /assets\/avatars fehlen/);
+  assert.match(await root.innerText(), /HalDo AI Core – Provider-Pflege/);
+  assert.match(await root.innerText(), /HalDo Welcome – Goldener Engel/);
+  assert.match(await root.innerText(), /Präsentiert von Halil Donma · HalDo/);
   // Wait for the OS boot overlay to finish before interacting with app controls.
   await page.locator('#loader').waitFor({ state: 'detached', timeout: 10000 });
 
