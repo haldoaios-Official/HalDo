@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "branch": "feature/haldo-project-explorer-20261129",
-    "commit": "bcddbfa0f2c9304f7fa114889130163ff0b351a6"
+    "commit": "b70d2df43b38bc79a837226e4baf778fc04e3b21"
   },
   "generatedAt": "2026-11-29",
   "fileCount": 751,
@@ -841,8 +841,8 @@
     },
     {
       "path": "js/haldo-system-center.js",
-      "size": 48721,
-      "sha": "14380f35804159ffc8e510fd0f64e1424b71ad9a",
+      "size": 48748,
+      "sha": "3b39e9dc248e92aa7ce84a35e54d277c19f2e636",
       "type": "JavaScript",
       "area": "Werkzeuge & Sonstiges",
       "status": "loaded-in-shell"
