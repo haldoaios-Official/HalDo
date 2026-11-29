@@ -346,7 +346,7 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
 
 
-## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #330)
+## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #333)
 
 Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
 
@@ -355,15 +355,15 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 - Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
 - Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
 - PR #7 ist offen, ungemergt und nicht als GitHub-Pages-Veröffentlichung bestätigt.
-- Letzter vollständig geprüfter Anwendungscode-Head: `97a81b4bec1b937eb9121195f6f161e411eb21b9`.
-- [GitHub Actions Run #330](https://github.com/haldoaios-Official/HalDo/actions/runs/46286871710) ist erfolgreich und bestätigt Syntax-, Vertrags-, HTML-/Script-Integrität, Frontend-Sicherheits-, KI-Provider-, Versions- und Chromium-System-Center-Prüfungen einschließlich der korrigierten Acht-Dateien-Sicherheitsanzeige.
+- Letzter vollständig geprüfter Anwendungscode-Commit: `fb4fcfb4ad450590e085d4eafab9f39c348f32ce`.
+- [GitHub Actions Run #333](https://github.com/haldoaios-Official/HalDo/actions/runs/46287946504) ist erfolgreich und bestätigt Syntax-, Vertrags-, HTML-/Script-Integritäts-, Frontend-Sicherheits-, KI-Provider-, Versions- und Chromium-System-Center-Prüfungen. Die Browserabnahme bestätigte zusätzlich die VRM-1.0-Roadmap als nicht implementierten Architekturvorschlag.
 - Dieser anschließende Commit aktualisiert ausschließlich die Status- und Audit-Dokumentation; der von Run #330 geprüfte Anwendungscode bleibt unverändert.
 - Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Kategorie-Plätze, 342 eindeutige Katalog-IDs und 33 Mehrfachzuordnungen. 227 neue, benannte Vorschläge bleiben geplant und nicht registriert.
 - Der geprüfte Browser-Inventarstand zeigte 87 Kern-Registry-Apps, 359 sichtbare Inventareinträge, 13 vollständige App-Profile und 346 offene Profile. 1.870 app-spezifische Kriterien sind nicht als bestanden belegt; 0 manuelle Einzeltestnachweise lagen im frischen Browserprofil vor.
 - Das originale `logo.png` wird in der Living-Avatar-Oberfläche als animiertes 2D-Hologramm-Porträt angezeigt. Ein Bildfehler fällt auf das vorhandene CSS-Gesicht zurück. Es gibt weiterhin kein rigged 3D-Mensch-/Cyborg-/Android-/Roboter-Modell und kein echtes Audio-zu-Viseme-Lip-Sync.
 - Die AI-Provider- und Offline-Modelle sind weiterhin nicht in die Haupt-Shell integriert. Für öffentliche Nutzung bleibt ein sicherer serverseitiger Provider-Proxy erforderlich.
-- Die Recherche empfiehlt für echte Humanoid-Avatare VRM 1.0, eine isolierte und versionierte Three.js-Runtime, lizensierte rigged Assets, echte Expression-/LookAt-Steuerung und Audio-zu-Viseme-Lip-Sync. Der Pfad ist im Vollaudit dokumentiert und noch nicht implementiert.
-- Der PR-Branch liegt nach diesem Dokumentations-Update 412 Commits voraus und 0 Commits hinter `main`. Der offene PR wurde nicht gemergt; `main` und GitHub Pages wurden nicht durch diese Arbeit geändert.
+- Die Recherche empfiehlt für echte Humanoid-Avatare VRM 1.0, eine isolierte und versionierte Three.js-Runtime, lizenzierte rigged Assets, echte Expression-/LookAt-Steuerung und Audio-zu-Viseme-Lip-Sync. Der Pfad ist im Vollaudit dokumentiert und im System Center ausdrücklich als „Research recommendation only; not implemented“ gekennzeichnet.
+- Der PR-Branch liegt nach diesem Dokumentations-Update 415 Commits voraus und 0 Commits hinter `main`. Der offene PR wurde nicht gemergt; `main` und GitHub Pages wurden nicht durch diese Arbeit geändert.
 - `main` enthält in acht öffentlichen Dateien denselben nicht-leeren JSONBin-`CLOUD_KEY`-Wert: `cyborg.html, robot.html, human.html, holo.html, avatar-test.html, haldo-clone.html, ai.html und bild-studio.html`. Sieben Avatar-/KI-Seiten nutzen ihn in aktiven `X-Master-Key`-JSONBin-Requests. `bild-studio.html` hat zwar den Wert und einen nicht verwendeten Header-Helfer, aber keinen JSONBin-Endpunkt; die Galerie ist lokal. Der Anbieterzugriff wurde nicht mit den Werten getestet; wegen der öffentlichen Einbettung sind sie als kompromittiert zu behandeln. Im PR-Branch sind die nicht-leeren Werte aus allen acht Demos entfernt; sieben Seiten brechen Cloud-Initialisierung bei leerem Schlüssel frühzeitig ab, und `bild-studio.html` besitzt keine Cloud-Credential-Verdrahtung mehr. Der Widerruf/die Rotation im JSONBin-Konto und die Prüfung der zugehörigen Bins bleiben erforderlich.
 - PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge.
 - Die `index.html` besitzt genau einen abschließenden `</body>`-Tag gefolgt von `</html>`; der Integritätstest prüft diese Reihenfolge.
