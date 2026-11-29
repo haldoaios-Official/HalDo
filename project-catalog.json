@@ -2,19 +2,33 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "branch": "feature/haldo-system-center-command-hub-20261129",
-    "commit": "121cb4d171d58096e526a4060c5f191bac13e661"
+    "branch": "feature/haldo-project-explorer-20261129",
+    "commit": "9c58db35916b578a834e65b147feda9ab4f5d7b2"
   },
   "generatedAt": "2026-11-29",
-  "fileCount": 749,
+  "fileCount": 751,
   "statusCounts": {
-    "quality-tooling": 6,
+    "quality-tooling": 7,
     "repository-source": 162,
     "standalone-entry": 23,
     "asset-unverified": 542,
-    "documentation": 6,
+    "documentation": 7,
     "main-entry": 1,
     "loaded-in-shell": 9
+  },
+  "extensionCounts": {
+    "yml": 4,
+    "js": 167,
+    "html": 24,
+    "css": 1,
+    "png": 3,
+    "sql": 1,
+    "md": 7,
+    "glb": 537,
+    "jpg": 1,
+    "zip": 1,
+    "json": 2,
+    "mjs": 3
   },
   "entries": [
     {
@@ -35,8 +49,8 @@
     },
     {
       "path": ".github/workflows/validate-visual-assets.yml",
-      "size": 1107,
-      "sha": "7fa4b7c0949f8e6fb5340c86ec17597ef48b4296",
+      "size": 1378,
+      "sha": "9ba4c754084954bf7738a6276346f6a99375545d",
       "type": "Workflow-Konfiguration",
       "area": "System & Infrastruktur",
       "status": "quality-tooling"
@@ -442,6 +456,14 @@
       "status": "documentation"
     },
     {
+      "path": "docs/HALDO_PROJECT_EXPLORER.md",
+      "size": 2460,
+      "sha": "882bf931542e4a08cc85f317e9414429295a9a8c",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
       "path": "docs/HALDO_SYSTEM_CENTER.md",
       "size": 2919,
       "sha": "87bfe088330e150f8720f5d0d8765580c862a34c",
@@ -763,8 +785,8 @@
     },
     {
       "path": "index.html",
-      "size": 965635,
-      "sha": "c5de6919ad5bfb2399de4e88a4201a7e7811d803",
+      "size": 965724,
+      "sha": "8d82379cfa2821fc8a1adced7d01dc7bedd0eff9",
       "type": "HTML-Seite",
       "area": "System & Infrastruktur",
       "status": "main-entry"
@@ -819,8 +841,8 @@
     },
     {
       "path": "js/haldo-system-center.js",
-      "size": 25831,
-      "sha": "9dace1e1e44015a0f660bbc33ca2e7a72aeaaa5c",
+      "size": 39084,
+      "sha": "a6373b9413d4769a4e4303383a3e56c240e1eda8",
       "type": "JavaScript",
       "area": "Werkzeuge & Sonstiges",
       "status": "loaded-in-shell"
@@ -5616,6 +5638,14 @@
       "type": "JavaScript",
       "area": "Arztbuch & Gesundheit",
       "status": "repository-source"
+    },
+    {
+      "path": "scripts/test-project-catalog.mjs",
+      "size": 3726,
+      "sha": "eda7eb6fe82d3c5dc003fd3497e941a29731356c",
+      "type": "JavaScript",
+      "area": "Dokumentation & Qualität",
+      "status": "quality-tooling"
     },
     {
       "path": "scripts/test-visual-assets-contract.mjs",
