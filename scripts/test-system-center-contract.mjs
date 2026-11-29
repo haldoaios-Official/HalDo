@@ -278,7 +278,7 @@ assert.match(source, /Aktueller Befund:/, 'The detail panel explains the observe
 assert.match(source, /Startbarkeit/, 'The detail panel distinguishes detected launch targets from non-launchable entries');
 assert.match(source, /guidance:getAppGuidance/, 'App guidance is exposed through the System Center API');
 assert.match(source, /item\.purpose,item\.description,item\.featureSummary/, 'Inventory search includes app purpose and documented feature scope');
-assert.match(source, /\['Kategorie\(n\)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle'/, 'CSV export exposes registration, planned-only status, app documentation and metadata provenance');
+assert.match(source, /\['Kategorie\(n\)','App','App-ID','Registrierung','Planstatus','Katalog-Namensquelle','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle'/, 'CSV export exposes registration, planned-only status, catalogue-name provenance, app documentation and metadata provenance');
 assert.equal(byId['native-demo'].category, 'A');
 assert.deepEqual(Array.from(byId['native-demo'].categories), ['A', 'S'], 'Every category assignment is retained for a multiply assigned app');
 assert.match(source, /!item\.catalogOnly && \['native','dedicated','routeReady'\]\.indexOf\(item\.status\) !== -1/, 'Only native or dedicated modules and resolved route targets can be launched');
@@ -308,7 +308,7 @@ for (const [id, moduleName] of [['email','EmailPro'],['phone','PhonePro'],['vide
 assert.match(source, /Erkanntes Modul/, 'Inventory displays the resolved implementation name');
 assert.match(source, /registryWithoutCategory,'Registry-Apps ohne Kategorie'/, 'Registered apps outside the A-Z catalogue are counted');
 assert.match(source, /Vollständiges A–Z-App-Inventar/, 'Inventory heading includes planned catalogue entries');
-assert.ok(source.includes("['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Letzter app-spezifischer Test','Bestanden','Fehlgeschlagen','Blockiert','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']"), 'CSV export includes registration, documentation coverage, latest manual test outcome and per-result evidence counts');
+assert.ok(source.includes("['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Katalog-Namensquelle','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Letzter app-spezifischer Test','Bestanden','Fehlgeschlagen','Blockiert','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']"), 'CSV export includes registration, catalogue-name provenance, documentation coverage, latest manual test outcome and per-result evidence counts');
 assert.match(source, /registrationLabel/, 'Inventory UI exposes catalogue-only and registry-backed registration labels');
 const csvCellMatch = source.match(/function csvCell\(value\) \{[\s\S]*?\n  \}/);
 assert.ok(csvCellMatch, 'System Center CSV export uses a dedicated cell sanitizer');
