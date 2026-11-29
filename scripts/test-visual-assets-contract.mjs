@@ -45,4 +45,13 @@ assert.ok(visualModule.includes('cyborg.png'));
 assert.ok(visualModule.includes('earth.png'));
 assert.ok(visualModule.includes('prefers-reduced-motion'));
 
+
+const browserStart = html.lastIndexOf('HalDo.AppBrowser = (() => {');
+const browserEnd = html.indexOf('/* ---------- MINI APPS ---------- */', browserStart);
+assert.ok(browserStart >= 0 && browserEnd > browserStart, 'Active App Browser block must be found');
+const activeBrowser = html.slice(browserStart, browserEnd);
+assert.ok(activeBrowser.includes('featured.map(a =>'), 'App Browser must render every registered app');
+assert.ok(!activeBrowser.includes('featured.slice(0, 20)'), 'App Browser must not silently hide apps after the first 20');
+assert.ok(activeBrowser.includes('Alle registrierten Apps (${featured.length})'), 'App Browser must show the live registered-app count');
+
 console.log('HalDo visual asset integrity contract: PASS');
