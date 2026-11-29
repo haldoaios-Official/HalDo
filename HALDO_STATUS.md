@@ -482,3 +482,15 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - Die sichtbare CI-Nachweiskarte im System Center wurde auf diesen konkreten erfolgreichen Lauf aktualisiert. **Run #228** hat anschließend auch die aktualisierte Nachweiskarte, deren GitHub-Links und den gesamten Chromium-Test erneut erfolgreich geprüft: https://github.com/haldoaios-Official/HalDo/actions/runs/46203560282.
 - Die Karte zeigt bewusst den letzten vollständig geprüften Funktions-Commit aus Run #226; Run #228 bestätigt, dass die Karte selbst korrekt auf diesen Testlauf und Commit verweist.
 
+
+
+## 23. Sichere Zielarchitektur für zentrale Qualitäts-Synchronisierung
+
+- Neue Architekturentscheidung dokumentiert in [`docs/HALDO_QUALITY_SYNC_ARCHITECTURE.md`](docs/HALDO_QUALITY_SYNC_ARCHITECTURE.md).
+- Die Bestandsaufnahme bestätigt den aktuellen Veröffentlichungsweg über statische GitHub Pages. Der vorhandene Deploy-Workflow stellt keinen API-Server bereit. Im untersuchten Arbeitsbranch wurden keine Backend-/Serverless-Konfigurationen oder ein vorhandener Identity-Provider gefunden.
+- Deshalb wurde **keine** scheinbare Cloud-Synchronisierung eingebaut und kein GitHub-Zugriffstoken in den Browser gelegt.
+- Der Entwurf beschreibt getrennte Komponenten für Web-Client, OIDC-Identität, Quality-Sync-API, Datenbank, unveränderliche Nachweisrevisionen und Audit-Log; außerdem Rollen, Projektgrenzen, idempotente Synchronisierung, Konfliktbehandlung, Sicherheitskontrollen und Abnahmekriterien.
+- Die bestehende lokale JSON-Sicherung bleibt als Offline-Fallback bestehen. Medizinische/persönliche Gesundheitsdaten sind ausdrücklich vom Qualitätsregister ausgeschlossen.
+- **Noch nicht implementiert:** Backend, Login, Datenbank, zentrale API, Serverbetrieb und Cloud-Synchronisierung. Diese Funktionen dürfen im System Center nicht als aktiv dargestellt werden.
+- **Änderung in diesem Schritt:** Architektur- und Bestandsdokumentation; keine Laufzeitfunktion und kein Deployment.
+- PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen und ungemergt.
