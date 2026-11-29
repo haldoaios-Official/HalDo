@@ -43,7 +43,12 @@ runInNewContext(engineSource, {
 const engine = window.HalDo.Human3D;
 assert.ok(engine, 'Human3D engine exports its public API');
 assert.equal(typeof engine.inspectModelCapabilities, 'function', 'Pure model capability inspector is exposed');
-assert.ok(listeners.some(item => item.type === 'haldo:identity:changed'), 'Identity bridge listener is initialized');
+assert.ok(listeners.some(item => item.type === 'haldo:identity:changed'), 'Legacy identity event listener is initialized');
+assert.ok(listeners.some(item => item.type === 'haldo:identity:bridge'), 'Normalized Living Identity Bridge event listener is initialized');
+for (const key of ['human', 'cyborg', 'android', 'robot']) {
+  assert.equal(engine.getModels()[key].available, false, key + ' is not advertised as an available avatar without its real GLB asset');
+  assert.match(engine.getModels()[key].unavailableReason, /GLB-Datei/);
+}
 
 const empty = engine.inspectModelCapabilities(null, []);
 assert.equal(empty.meshCount, 0);
@@ -159,6 +164,11 @@ assert.equal(partial.hasFacialMorphTargets, true);
 assert.equal(partial.rigAndClipsPresent, false, 'A rig without animation clips is not reported as ready');
 assert.ok(partial.warnings.some(value => value.includes('keine Animationsclips')));
 
+const unavailableModel = await engine.setModel('human');
+assert.equal(unavailableModel, false, 'A missing human GLB asset is rejected without a network load');
+assert.match(engine.getStatus().error, /GLB-Datei/);
+assert.equal(engine.registerModel('test-avatar', { name: 'Test Avatar', path: 'models/test-avatar.glb', mode: 'human' }), true, 'A real future model can be registered explicitly');
+assert.equal(engine.getModels()['test-avatar'].available, true, 'Explicitly registered model becomes available');
 const statusBeforeModel = engine.getStatus();
 assert.equal(statusBeforeModel.modelCapabilities, null, 'No model capability report is fabricated before a model is loaded');
 assert.equal(emitted.some(event => event.type === 'haldo:human3d:ready'), true, 'Engine readiness event is still emitted');
