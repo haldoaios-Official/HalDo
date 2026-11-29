@@ -368,3 +368,12 @@ Der aktuelle main-Stand wurde direkt geprüft: index.html trägt den Titel **Mas
 5. Das App-Inventar im System Center mit tatsächlichen Entry-Dateien, Launcher-Routen, Speicher, Funktionen und Teststatus abgleichen.
 
 **Status:** PR #11 ist ein gezielter Metadaten-Fix mit Regressionstest. Er ist nicht gemergt; main und GitHub Pages bleiben unverändert. Eine vollständige visuelle Browserabnahme des Welcome-Auftritts und aller App-Routen ist noch offen.
+
+
+---
+
+# App-Katalog-/System-Center-/Anatomie-Audit 29.11.2026
+
+Der detaillierte Befund liegt in [docs/HALDO_APP_INVENTORY_AUDIT.md](./docs/HALDO_APP_INVENTORY_AUDIT.md). Kernergebnis: 375 ist die geplante A–Z-Kapazität, nicht die Zahl fertiger Apps. Der aktuelle Code enthält 78 benannte Registry-Einträge, aber nur 68 eindeutige A–Z-Zuordnungen; 45 IDs aus den Kategorieplänen fehlen in der benannten Registry und 33 Zuordnungen sind über mehrere Kategorien wiederholt. Der aktive App-Browser zeigt nur die ersten 20 Featured-Einträge und verwendet statische Beispiel-Kategorien statt der echten Registry. Das vorhandene System Center ist nicht in die Hauptdatei eingebunden und erwartet eine ältere Runtime-/Apps-API. Die eigenständige Anatomie-Seite lädt derzeit ein externes GLB-Modell; ein lokales `body.glb` wurde im Repository-Root und im Root von `models/` nicht gefunden. Diese Punkte sind vor einer Fertig-Markierung zu beheben.
+
+**Verbindlicher nächster Schwerpunkt:** eine einzige maschinenlesbare App-Registry mit sichtbarem Reifegrad, ein echter App-Browser für alle registrierten Apps, ein integriertes System Center und ein verlässlich erreichbarer Arztbuch-/Anatomie-Startweg. Geplante Apps müssen sichtbar sein, dürfen aber nicht als fertig oder funktionsfähig ausgegeben werden.
