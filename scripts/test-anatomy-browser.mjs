@@ -1014,7 +1014,7 @@ try {
   const anatomyLaunchCard = launcherPage.locator('button[data-launch="anatomy"]');
   await anatomyLaunchCard.waitFor({ state: 'visible', timeout: 10000 });
   const launchCardText = await anatomyLaunchCard.textContent();
-  if (!launchCardText?.includes('Anatomie 3D Pro Max')) {
+  if (!launchCardText?.includes('HalDo 3D Anatomie Pro Max')) {
     throw new Error('Die Anatomie-App wird in der sichtbaren App-Registry-Suche nicht korrekt angezeigt.');
   }
   await anatomyLaunchCard.click();
