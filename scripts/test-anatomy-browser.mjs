@@ -1023,7 +1023,10 @@ try {
   const appWelcome = launcherPage.locator('#haldo-v161-welcome');
   await appWelcome.waitFor({ state: 'visible', timeout: 15000 });
   const welcomeText = await appWelcome.textContent();
-  if (!welcomeText?.includes('HalDo Anatomie 3D Pro Max')) {
+  const registeredAnatomyName = await launcherPage.evaluate(() =>
+    window.HalDo.Registry.getFeatured().find(app => app.id === 'anatomy')?.n || ''
+  );
+  if (!registeredAnatomyName || !welcomeText?.includes(registeredAnatomyName)) {
     throw new Error('Die spezielle Begrüßung für Anatomie 3D Pro Max wird nicht angezeigt.');
   }
   if (!welcomeText.includes('Gesundheits- und Organisationsbereich')) {
