@@ -75,5 +75,5 @@ jobs:
         run: npm install --no-save --no-package-lock playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Run System Center browser acceptance
+      - name: Run System Center browser acceptance (A-Z planned catalog)
         run: node scripts/test-system-center-browser.mjs
