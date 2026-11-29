@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'az-planned-catalog-pro.js'), 'utf8');
+const existing = [{id:'already-there', name:'HalDo Existing App', icon:'📦', registered:true}];
+const master = {getCategoryCatalogApps(letter) { return letter === 'A' ? existing.slice() : []; }};
+const context = {window:{HalDo:{Master:master}}, console:{info(){}}};
+vm.runInNewContext(source, context);
+
+const H = context.window.HalDo;
+const all = H.Master.getPlannedCatalog();
+const summary = H.Master.getPlannedCatalogSummary();
+assert.equal(all.length, 228, 'exactly 228 planned app slots');
+assert.equal(summary.count, 228);
+assert.equal(summary.registered, false);
+assert.equal(summary.status, 'planned-only');
+assert.equal(new Set(all.map(app => app.id)).size, 228, 'all planned IDs are unique');
+assert.ok(all.every(app => app.id.startsWith('planned-') && app.name.startsWith('HalDo ') && app.planned === true && app.registered === false));
+assert.deepEqual(Object.values(summary.categories).reduce((a,b)=>a+b,0), 228);
+assert.equal(H.Master.getCategoryCatalogApps('A')[0].id, 'already-there', 'existing catalog entries are preserved');
+assert.equal(H.Master.getCategoryCatalogApps('A').filter(app=>app.planned).length, 12);
+assert.equal(H.Master.getCategoryCatalogApps('B').filter(app=>app.planned).length, 31);
+assert.equal(H.Master.getCategoryCatalogApps('M').filter(app=>app.planned).length, 0);
+assert.equal(H.Master.getCategoryCatalogApps('Z').filter(app=>app.planned).length, 10);
+console.log('A–Z planned catalog contract: 228 named slots, unique IDs, category counts and planned-only status verified.');
