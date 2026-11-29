@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "branch": "feature/haldo-project-explorer-20261129",
-    "commit": "57234da6a2eb94bd903d71cdd00d1c9efb26851b"
+    "commit": "e1d69a6048d064dc81a7a7e4fad9a7dde97a71a6"
   },
   "generatedAt": "2026-11-29",
   "fileCount": 751,
@@ -5641,8 +5641,8 @@
     },
     {
       "path": "scripts/test-project-catalog.mjs",
-      "size": 3726,
-      "sha": "eda7eb6fe82d3c5dc003fd3497e941a29731356c",
+      "size": 3727,
+      "sha": "f5611ab7ee0a0999bf73748e5ddf39620545af17",
       "type": "JavaScript",
       "area": "Dokumentation & Qualität",
       "status": "quality-tooling"
