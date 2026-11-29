@@ -141,7 +141,8 @@ try {
   assert.match(await detail.innerText(), /1 bestanden · 0 fehlgeschlagen · 0 blockiert/, 'App detail displays separate manual test result counts');
   assert.match(await detail.innerText(), /Letzter app-spezifischer Test/, 'App detail exposes the dedicated quality summary');
   assert.match(await root.innerText(), /Bestandene Einzeltests/, 'System Center dashboard exposes aggregate manual test totals');
-  const inventoryEvidenceCell = root.locator('tbody tr').filter({has:root.locator('[data-app-details="system-center"]')}).locator('td').nth(5);
+  assert.match(await root.locator('[id$="-stats"]').innerText(), /1/, 'Dashboard counters refresh after an app-specific test is saved');
+  const inventoryEvidenceCell = root.locator('tbody tr').first().locator('td').nth(5);
   assert.match(await inventoryEvidenceCell.innerText(), /Letzter Test: Bestanden/, 'Inventory row reflects the recorded manual test outcome');
   assert.match(await inventoryEvidenceCell.innerText(), /1 Nachweis\(e\)/, 'Inventory row reflects the number of saved evidence records');
   const progressEvidence = await page.evaluate(() => window.HalDo.SystemCenter.progressReport().summary);
