@@ -37,7 +37,12 @@
       (entries || []).forEach(function (entry) {
         if (!entry || !entry.id) return;
         var id = String(entry.id);
-        if (!byId[id]) byId[id] = entry;
+        var current = byId[id];
+        var currentHasName = !!(current && current.name && current.name !== 'Name noch offen');
+        var incomingHasName = !!(entry.name && entry.name !== 'Name noch offen');
+        // A placeholder from getCategoryCatalogApps must never hide a real name
+        // returned by getCategoryApps or another registry-backed source.
+        if (!current || (!currentHasName && incomingHasName)) byId[id] = entry;
       });
     }
     try {
@@ -980,7 +985,19 @@
     },90);
   }
 
-  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,getEvidenceSummary:summarizeEvidence,saveAppEvidence:saveAppEvidence,createEvidenceBundle:createEvidenceBundle,importEvidenceBundle:importEvidenceBundle};
+  function getUnresolvedCatalogEntries() {
+    var unresolved = [];
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (letter) {
+      getCategoryEntries(letter).forEach(function (entry) {
+        if (!entry || !entry.id || !entry.name || entry.name === 'Name noch offen') {
+          unresolved.push({category:letter,id:String(entry && entry.id || ''),name:String(entry && entry.name || '')});
+        }
+      });
+    });
+    return unresolved;
+  }
+
+  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,unresolvedCatalogEntries:getUnresolvedCatalogEntries,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,getEvidenceSummary:summarizeEvidence,saveAppEvidence:saveAppEvidence,createEvidenceBundle:createEvidenceBundle,importEvidenceBundle:importEvidenceBundle};
   H[APP_ID] = H.SystemCenter;
 
   // Route the launcher to the real app window instead of the generic greeting.
