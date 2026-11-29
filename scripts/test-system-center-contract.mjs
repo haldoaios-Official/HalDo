@@ -173,7 +173,7 @@ assert.ok(errorMonitorProfile.featureSummary.includes('maximal 100 Ereignissen')
 assert.ok(errorMonitorProfile.featureSummary.includes('Keine dauerhafte Speicherung'));
 const systemCenterProfile = H.SystemCenter.appMetadata({ id: 'system-center' });
 assert.equal(systemCenterProfile.metadataStatus, 'complete');
-assert.equal(systemCenterProfile.metadataSource, 'Modulcode · system-center-pro.js');
+assert.equal(systemCenterProfile.metadataSource, 'Modulcode · system-center-pro.js; az-planned-catalog-pro.js');
 assert.ok(systemCenterProfile.featureSummary.includes('Dokumentationsvollständigkeitsfilter'), 'System Center profile documents the app documentation completeness filter');
 assert.match(source, /VERIFIED_MODULE_METADATA/, 'Curated module profiles are kept in an explicit source-linked metadata map');
 assert.match(source, /Quelldateien müssen danach erneut importiert werden/, 'Video project metadata explains that media sources must be re-imported');
