@@ -45,7 +45,7 @@ for (const file of cloudDemoFiles) {
   } else {
     assert.match(html, /var CLOUD_KEY = ""/, file + ': no client-side cloud secret is configured');
     assert.match(html, /if \(!CLOUD_KEY\)/, file + ': cloud initialization exits before a network request');
-    assert.match(html, /Cloud deaktiviert · lokal gespeichert/, file + ': UI explains that cloud sync is disabled');
+    assert.match(html, /Cloud(?:-Sync)? deaktiviert · lokal gespeichert/, file + ': UI explains that cloud sync is disabled');
   }
 }
 
