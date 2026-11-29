@@ -47,17 +47,17 @@ Die folgenden öffentlichen Standalone-Seiten hatten denselben hartcodierten JSO
 
 Korrektur im aktuellen Branch:
 
-- Der eingebettete Master-Key wurde aus diesen Dateien entfernt.
-- Die Cloud-Initialisierung der sieben Avatar-/KI-Demos wird vor einem Netzwerkaufruf gestoppt.
-- Cloud-Pull und Cloud-Push sind gesperrt, solange kein sicherer serverseitiger Dienst vorhanden ist.
-- Die Bildstudio-Galerie meldet korrekt lokale Speicherung statt eine nicht vorhandene Cloud-Verbindung vorzutäuschen.
+- Die nicht-leeren JSONBin-`CLOUD_KEY`-Werte wurden aus allen acht Dateien entfernt.
+- In sieben Avatar-/KI-Demos ist `CLOUD_KEY` leer; die Cloud-Initialisierung bricht vor einem Netzwerkaufruf ab. Cloud-Pull und Cloud-Push besitzen ebenfalls Schlüsselprüfungen und laufen ohne konfigurierten Schlüssel nicht.
+- In `bild-studio.html` wurde die nicht verwendete Cloud-Credential-Verdrahtung entfernt; die Galerie bleibt lokal in IndexedDB.
+- Die Oberflächen melden lokale Speicherung statt eine nicht vorhandene Cloud-Verbindung vorzutäuschen.
 - Das Synchronisieren des Groq-API-Schlüssels in Cloud-Chatdaten wurde entfernt.
 - Der generische Einstellungen-Import in `avatar-test.html` schließt `groqKey` explizit aus.
 - `scripts/test-frontend-secret-safety.mjs` prüft die acht Seiten gegen erneute eingebettete Geheimnisse und API-Key-Transfers.
 
-**Kritische Veröffentlichungsgrenze:** Die obige Korrektur gilt zunächst nur im offenen PR-Branch. Ein separater direkter Abruf von `main` bestätigte am 29.11.2026, dass der alte Master-Key dort weiterhin in `cyborg.html`, `human.html` und `avatar-test.html` steht. Solange PR #7 nicht freigegeben übernommen und GitHub Pages danach erfolgreich veröffentlicht wurde, ist die öffentliche Hauptversion nicht bereinigt. Die alten Git-Commits können den früheren Wert ebenfalls weiter enthalten.
+**Kritische Veröffentlichungsgrenze:** Die obige Korrektur gilt zunächst nur im offenen PR-Branch. Ein separater direkter Abruf aller acht Dateien aus `main` bestätigte am 29.11.2026 nicht-leere `CLOUD_KEY`-Werte, die als `X-Master-Key` in den Requests eingesetzt werden: `cyborg.html`, `robot.html`, `human.html`, `holo.html`, `avatar-test.html`, `haldo-clone.html`, `ai.html` und `bild-studio.html`. Die Gültigkeit dieser Werte beim Anbieter wurde nicht durch einen Testzugriff verifiziert; wegen der öffentlichen Einbettung sind sie als kompromittiert zu behandeln. Solange PR #7 nicht freigegeben übernommen und GitHub Pages danach erfolgreich veröffentlicht wurde, ist die öffentliche Hauptversion nicht bereinigt. Frühere Git-Commits können die eingebetteten Werte ebenfalls enthalten.
 
-**Manuelle Sicherheitsaktion bleibt erforderlich:** Der zuvor veröffentlichte JSONBin-Master-Key ist als kompromittiert zu behandeln. Er muss im JSONBin-Konto sofort widerrufen/rotiert werden. Anschließend den zugehörigen Cloud-Bin prüfen und sensible Chat-/Schlüsselwerte löschen. Die im Browser lokal gespeicherten Nutzer-API-Schlüssel bleiben lokal; sie werden nicht mehr mit den Cloud-Chatdaten übertragen.
+**Manuelle Sicherheitsaktion bleibt erforderlich:** Die in `main` öffentlich eingebetteten JSONBin-Werte sind als kompromittiert zu behandeln, unabhängig davon, ob sie beim Anbieter noch akzeptiert würden. Widerrufe/rotiere den JSONBin-Master-Key im Anbieter-Konto, erstelle erforderliche neue, eingeschränkte Zugangsdaten ausschließlich serverseitig und prüfe alle zugehörigen Cloud-Bins auf sensible Chat-/Schlüsselwerte. Frühere öffentliche Git-Commits werden durch die PR-Korrektur nicht rückwirkend bereinigt. Die im Browser lokal gespeicherten Nutzer-API-Schlüssel bleiben lokal; sie werden nicht mehr mit den Cloud-Chatdaten übertragen.
 
 ### 2.4 Human3D und Identity Bridge
 
@@ -183,7 +183,7 @@ Diese Pipeline muss mit echten Laufzeitereignissen und einem echten Modell getes
 
 Dieses Audit-Dokument und seine Regressionstests gehören zum offenen PR #7. [GitHub Actions Run #326](https://github.com/haldoaios-Official/HalDo/actions/runs/46284699096) war erfolgreich auf dem PR-Head [`ac093229f685740ae430eaf36444cf8e3f1c35a3`](https://github.com/haldoaios-Official/HalDo/commit/ac093229f685740ae430eaf36444cf8e3f1c35a3); enthalten waren Frontend-Geheimnisprüfung, aktuelle AI-Modell-Defaults, Build-Versionskonsistenz, System-Center-Verträge, HTML-/Script-Integrität und Chromium-System-Center-Abnahme einschließlich des Originalporträts. Der Lauf bestätigt nur den genannten Commit und die darin enthaltenen automatisierten Tests. Er ersetzt keine manuelle Prüfung aller Apps und ist keine GitHub-Pages-Veröffentlichung. main ist bis zur genehmigten Übernahme noch nicht mit den Sicherheitskorrekturen aktualisiert.
 
-**Aktuelle CI-Prüfung:** Run #326 erfolgreich auf `ac093229f685740ae430eaf36444cf8e3f1c35a3`; [Run #327](https://github.com/haldoaios-Official/HalDo/actions/runs/46285121323) prüfte anschließend den reinen Dokumentations-Commit `f0a8647e58d908ea70c46d869ed7695a1c24de7f`. PR #7 bleibt offen und nicht gemergt; 37 Dateien sind im PR geändert, der Branch ist noch nicht veröffentlicht. Die Chromium-Abnahme bestätigt die System-Center-Karte zum Living-Avatar-Porträt, den erfolgreichen PNG-Decode, den tatsächlichen CSS-Fallback bei Bildfehler, die erlaubten HTTPS-/Loopback-Backend-URLs, die Projektchronik und die A–Z-Export-/Inventarabläufe.
+**Aktuelle CI-Prüfung:** [Run #328](https://github.com/haldoaios-Official/HalDo/actions/runs/46285331299) war erfolgreich auf dem PR-Head `d639f9699d182122dc74b1d22deb529b63e1010a`. Die Prüfkette umfasst auch `scripts/test-frontend-secret-safety.mjs`, das alle acht öffentlichen Demo-Dateien gegen eingebettete JSONBin-/Provider-Geheimnisse und Schlüsselübertragung prüft. PR #7 bleibt offen und nicht gemergt; 37 Dateien sind geändert, der Branch ist noch nicht veröffentlicht. Die Chromium-Abnahme prüft Living-Avatar-Porträt, PNG-Fallback, Backend-URL-Richtlinie, System-Center-Chronik und A–Z-Inventar-/Exportabläufe.
 
 **Nächster echter Meilenstein:** den JSONBin-Master-Key im Anbieter-Konto rotieren/widerrufen, anschließend eine sichere Backend-Proxy-Grundlage und lizenzierte rigged Avatar-Assets bereitstellen, dann Human3D in einer eigenen Browser-Abnahme integrieren. Erst danach kann die digitale Person mit HalDo AI, Sprache, Gesichtsausdruck und Bewegung als funktionsfähige zusammenhängende Avatar-Runtime getestet werden.
 

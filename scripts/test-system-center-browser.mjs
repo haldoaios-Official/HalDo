@@ -118,7 +118,10 @@ try {
   assert.match(await root.innerText(), /HalDo Frontend Security Audit/);
   assert.match(await root.innerText(), /JSONBin-Master-Key aus acht öffentlichen/);
   assert.match(await root.innerText(), /Cloud-Read\/Write dort bis zu einem sicheren Backend-Proxy deaktiviert/);
-  assert.match(await root.innerText(), /main enthält den alten Schlüssel in cyborg\.html, human\.html und avatar-test\.html weiterhin/);
+  assert.match(await root.innerText(), /main enthält weiterhin nicht-leere JSONBin-CLOUD_KEY-Werte/);
+  assert.match(await root.innerText(), /cyborg\.html, robot\.html, human\.html, holo\.html, avatar-test\.html, haldo-clone\.html, ai\.html und bild-studio\.html/);
+  assert.match(await root.innerText(), /Gültigkeit beim Anbieter wurde nicht durch einen Testzugriff verifiziert/);
+  assert.match(await root.innerText(), /Im PR-Branch sind die nicht-leeren Werte aus allen acht Demos entfernt/);
   assert.match(await root.innerText(), /Version Consistency Audit/);
   assert.match(await root.innerText(), /zentrale System-\/Update-\/Backup-Build-Konstante/);
   assert.match(await root.innerText(), /HalDo Human3D – Asset-Status ehrlich ausgewiesen/);
