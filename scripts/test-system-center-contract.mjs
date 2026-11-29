@@ -212,7 +212,7 @@ assert.ok(converterProfile.featureSummary.includes('CSV-Export maskiert formelar
 
 const avatarProfile = H.SystemCenter.appMetadata({ id: 'avatar' });
 assert.equal(avatarProfile.metadataStatus, 'complete');
-assert.equal(avatarProfile.metadataSource, 'Modulcode · index.html / v151+v154; ai-avatar.js; avatar.js; js/haldo-living-identity.js; human.html; avatar-test.html; js/haldo-human-3d-engine.js');
+assert.equal(avatarProfile.metadataSource, 'Modulcode · index.html; js/haldo-living-identity.js; js/haldo-identity-bridge.js; ai-avatar.js; avatar.js; human.html; avatar-test.html; ai-core.js; ai-engine.js; js/haldo-human-3d-engine.js');
 assert.ok(avatarProfile.description.includes('ai-core.js und die lokale WebLLM/Wllama-Engine ai-engine.js sind dagegen nicht in index.html geladen'));
 assert.ok(avatarProfile.description.includes('kein echter menschlicher, Cyborg-, Android- oder Roboter-3D-Avatar startbereit'));
 assert.ok(avatarProfile.featureSummary.includes('nicht in index.html eingebunden und sendet direkte Browser-Anfragen'));
