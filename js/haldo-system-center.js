@@ -32,6 +32,7 @@
     'traffic': ['Blitzer'],
     'weather': ['Weather'],
     'contacts': ['KontaktePro'],
+    'email': ['EmailPro'],
     'notes': ['Notes'],
     'finance': ['Finance'],
     'music': ['Music'],
