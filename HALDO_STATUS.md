@@ -1,12 +1,24 @@
 # HalDo AI OS Pro Max — Projektstatus & Änderungsübersicht
 
-**Stand:** 28.11.2026  
+**Stand:** 29.11.2026  
 **Repository:** [haldoaios-Official/HalDo](https://github.com/haldoaios-Official/HalDo)  
 **Hauptbranch:** `main`  
 **Aktiver Arbeitsbranch:** `feature/haldo-system-center-pro-20261128`  
 **Aktiver Entwicklungs-PR:** [#7 — HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7)
 
 > Diese Seite ist die sichtbare Einstiegskarte für den tatsächlichen Entwicklungsstand. „Im PR vorhanden“ bedeutet nicht „in main übernommen“ und auch nicht „auf GitHub Pages veröffentlicht“. Fertig, getestet, gemergt und veröffentlicht sind getrennte Zustände.
+
+## Aktueller Audit-Snapshot – 29.11.2026
+
+- **PR #7:** offen, nicht gemergt und nicht als GitHub-Pages-Veröffentlichung bestätigt. Arbeitsbranch: `feature/haldo-system-center-pro-20261128`.
+- **Branch-Abstand nach diesem Status-Update:** 346 Commits voraus und 0 Commits hinter `main`; Basis von `main`: `9962153e1459fb2d23c25c6e08b06dbeaa493827`.
+- **Letzter vollständig erfolgreicher Prüflauf vor diesem Status-Update:** [GitHub Actions Run #278](https://github.com/haldoaios-Official/HalDo/actions/runs/46274475442), erfolgreich auf dem exakt geprüften Code-Commit [`5eac485c4e54004f3c1acf26bcea45d61f3eaa05`](https://github.com/haldoaios-Official/HalDo/commit/5eac485c4e54004f3c1acf26bcea45d61f3eaa05). Enthalten waren Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen.
+- **HTML-Struktur korrigiert:** In `index.html` stehen sämtliche Script-Blöcke – einschließlich v166, Music Studio, Video Studio, A–Z-Katalog, System Center und Dependency Monitor – vor dem einzigen abschließenden `</body>` und `</html>`. Ein eigener Integritätstest verhindert ein erneutes Anhängen von Code nach den Dokumentabschluss-Tags.
+- **Sichtbarkeit im System Center:** Die Projektchronik v153–v166 und der System-/Qualitätsausbau in PR #7 werden direkt in HalDo angezeigt. Das App-Inventar trennt Implementierung, Planung, manuelle Nachweise und CI-Prüfung.
+- **Wichtige Grenze:** Run #278 prüfte den genannten Commit, nicht sämtliche Apps manuell. Die 227 A–Z-Einträge bleiben Planungsvorschläge. PR #7 ist nicht gemergt; der Arbeitsbranch ist nicht automatisch live.
+
+> Der nachfolgende PR- und CI-Verlauf enthält frühere Audit-Snapshots und Fehlerkorrekturen. Für den aktuellen Stand hat dieser Audit-Snapshot Vorrang. Änderungen nach Commit `5eac485c4e54004f3c1acf26bcea45d61f3eaa05` erhalten einen eigenen GitHub-Actions-Lauf.
+
 
 ## 1. Warum neue Funktionen bisher nicht auf der Live-Seite erscheinen
 
@@ -34,7 +46,7 @@
 | [#4](https://github.com/haldoaios-Official/HalDo/pull/4) | Update-Center-Versionsabgleich v161/v166 | Offen | GitHub meldet `clean`; Branch ist 5 Commits voraus und 1 zurück gegenüber `main`. Versionsvertragstest und Inline-Script-Kompilierung erfolgreich (Run #3); kein Live-Browser-/Deployment-Test |
 | [#5](https://github.com/haldoaios-Official/HalDo/pull/5) | Native Music Studio Pro Max – erste Studio-Grundlage | Offen | GitHub meldet `dirty` / nicht mergebar; Branch divergiert von `main` (5 voraus, 1 zurück). Keine Check-Runs am PR-Head; noch keine vollständige DAW |
 | [#6](https://github.com/haldoaios-Official/HalDo/pull/6) | Music Studio Pro und Video Studio Pro in v166 | **Gemergt** | Übernommener PR |
-| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor, Human3D und CI-Nachweis | Offen · nicht Draft | 202 Commits voraus, 1 hinter `main` (Main löschte Astronaut.glb); REST meldet mergebar, aber `unstable`. Vollständige Prüfkette inkl. Chromium für Code-Commit #168 erfolgreich; Run #169 bestätigt den nachfolgenden Branch-Stand. 17 geänderte Dateien |
+| [#7](https://github.com/haldoaios-Official/HalDo/pull/7) | System Center, A–Z-Inventar, Diagnostik, Dependency Monitor, Human3D, HTML-Strukturprüfung und app-spezifische Qualitätsnachweise | Offen · nicht gemergt | Nach diesem Status-Update 346 Commits voraus, 0 hinter `main`. Letzter vollständig erfolgreicher Lauf vor dem Update: Run #278 auf Commit `5eac485c4e54004f3c1acf26bcea45d61f3eaa05`; Chromium-System-Center-Abnahme erfolgreich. 22 geänderte Dateien |
 
 **Wichtig:** Die PRs #1–#5 und #7 sind getrennte Vorschläge. Ein offener PR wird nicht automatisch in einen anderen offenen PR oder in `main` übernommen. PR #6 ist als gemergt auffindbar.
 
@@ -72,7 +84,7 @@ Fehlgeschlagen:
 
 - [Actions Run #143](https://github.com/haldoaios-Official/HalDo/actions/runs/46159330659): **success** – vollständige Prüfkette einschließlich Chromium-System-Center-Browserabnahme.
 - [Actions Run #144](https://github.com/haldoaios-Official/HalDo/actions/runs/46159378698): **success** – vollständige Prüfkette auf dem nachfolgenden Status-Dokumentations-Commit.
-- Letzter vollständig geprüfter Code-Commit: `7aec8e5b4450567a8296170c1672117dc1a7cfa2` (Run #168). Run #169 bestätigt den nachfolgenden Branch-Stand `b33a9ee86c2dd58a56b08242cd0c216d3aee3d80` einschließlich Statusdokumentation.
+- Historischer Nachweis: frühere erfolgreiche Runs #143/#144 und #168/#169 bleiben im Verlauf erhalten. Neuester vollständig erfolgreicher Lauf vor diesem Status-Update: [Run #278](https://github.com/haldoaios-Official/HalDo/actions/runs/46274475442) auf `5eac485c4e54004f3c1acf26bcea45d61f3eaa05`; die Abnahme umfasst jetzt zusätzlich die Abschluss-Tag-Reihenfolge in `index.html` und die Projektchronik im Chromium-System-Center-Test.
 - Die erfolgreichen Browserläufe belegen die getesteten System-Center-Abläufe, nicht die vollständige manuelle Abnahme aller 375 geplanten Apps.
 
 ## 6. A–Z-Ziel und tatsächlicher Fertigstellungsgrad

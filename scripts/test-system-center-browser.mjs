@@ -82,8 +82,8 @@ try {
   const commitMatch = evidenceText.match(/\b([a-f0-9]{40})\b/i);
   assert.ok(runMatch, 'System Center shows a numbered GitHub Actions run');
   assert.ok(commitMatch, 'System Center shows the full tested commit SHA');
-  assert.equal(runMatch[1], '273', 'System Center points to the latest successful System Center quality run');
-  assert.equal(commitMatch[1], '23800499e8b86951dcdfd7fdc46376ae8491f25f', 'System Center points to the exact code commit accepted by Run #273');
+  assert.equal(runMatch[1], '278', 'System Center displays the latest successful documented System Center quality run');
+  assert.equal(commitMatch[1], '5eac485c4e54004f3c1acf26bcea45d61f3eaa05', 'System Center points to the exact code commit accepted by Run #278');
   assert.match(await root.innerText(), /A–Z Planned Catalog Pro/);
   assert.match(await root.innerText(), /HalDo Projektchronik/);
   assert.match(await root.innerText(), /HalDo Fahrschule Pro \+ HalDo Arztbuch Pro/);
@@ -95,8 +95,8 @@ try {
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
   const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
   const commitLink = evidence.locator('a[href*="/commit/"]');
-  assert.equal(await actionsLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/actions/runs/46273602143', 'The CI link opens the exact Actions run associated with the displayed run number');
-  assert.equal(await commitLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/commit/23800499e8b86951dcdfd7fdc46376ae8491f25f', 'The commit link matches the visible tested SHA');
+  assert.equal(await actionsLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/actions/runs/46274475442', 'The CI link opens the exact Actions run associated with the displayed run number');
+  assert.equal(await commitLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/commit/5eac485c4e54004f3c1acf26bcea45d61f3eaa05', 'The commit link matches the visible tested SHA');
   assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
   assert.match(await root.innerText(), /HalDo Early Error Capture/);

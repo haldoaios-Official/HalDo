@@ -346,7 +346,7 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
 
 
-## Aktueller GitHub-Status – 28.11.2026
+## Aktueller GitHub-Status – 29.11.2026
 
 Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
 
@@ -354,12 +354,14 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 - Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
 - Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
 - PR #7 ist offen. Die Änderungen sind noch nicht Bestandteil von `main` oder GitHub Pages.
-- Zuletzt vollständig geprüfter Code-Commit: `10276e41f434a98108e4d20ebddc7d1fb74ad315`.
-- [Run #177](https://github.com/haldoaios-Official/HalDo/actions/runs/46168625762) bestätigt Syntax-, Vertrags- und Inventarprüfungen; [Run #178](https://github.com/haldoaios-Official/HalDo/actions/runs/46168769164) bestätigt zusätzlich die vollständige Chromium-Abnahme einschließlich A–Z-Fortschritts-JSON.
+- Letzter vollständig geprüfter Code-Commit vor diesem Status-Update: `5eac485c4e54004f3c1acf26bcea45d61f3eaa05`.
+- [GitHub Actions Run #278](https://github.com/haldoaios-Official/HalDo/actions/runs/46274475442) ist erfolgreich und bestätigt Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen für den genannten Commit.
 - Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Zielplätze. Die Kategorie-Abdeckung, Katalog-IDs, Mehrfachzuordnungen, Modul-Erkennung und Dokumentationsstände werden getrennt ausgewiesen. Nicht zugeordnete Planplätze werden nicht als fertige Apps oder erfundene IDs dargestellt.
-- Der aktuelle PR-Branch liegt 210 Commits voraus und 1 Commit hinter `main`. Die Main-Differenz enthält die Entfernung von `Astronaut.glb`; vor einem Merge ist zu prüfen, ob diese Datei in den Avatar-/Anatomiepfaden benötigt wird.
+- Der PR-Branch liegt nach diesem Status-Update 346 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht.
 - PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
-- Kein Merge, Rebase oder Live-Release wurde ausgeführt.
+- Die `index.html` wurde strukturell korrigiert: alle Script-Elemente stehen vor dem finalen `</body>` / `</html>`; der Inline-Script-Integritätstest prüft diese Reihenfolge.
+- Die Systemzentrale zeigt nun die Projektchronik v153–v166 sowie den technischen Qualitätsausbau in PR #7. 227 A–Z-Vorschläge bleiben ausdrücklich geplant und nicht implementiert.
+- Kein Merge oder Live-Release wurde ausgeführt.
 
 **Verbindlicher Grundsatz:** Geplante App-Plätze sind niemals mit benannten, implementierten, getesteten oder veröffentlichten Apps gleichzusetzen. Der A–Z-Bericht trennt diese Zustände und weist fehlende Informationen ausdrücklich aus.
 
