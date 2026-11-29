@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "branch": "feature/haldo-project-explorer-20261129",
-    "commit": "9c58db35916b578a834e65b147feda9ab4f5d7b2"
+    "commit": "57234da6a2eb94bd903d71cdd00d1c9efb26851b"
   },
   "generatedAt": "2026-11-29",
   "fileCount": 751,
@@ -625,8 +625,8 @@
     },
     {
       "path": "HALDO_MASTERPLAN.md",
-      "size": 38252,
-      "sha": "38ed27a62b9a7e3d092161afcbef52c8dc694c17",
+      "size": 39591,
+      "sha": "5dddba9856747b6d975d6385426394b998da8f56",
       "type": "Dokumentation",
       "area": "Dokumentation & Qualität",
       "status": "documentation"
