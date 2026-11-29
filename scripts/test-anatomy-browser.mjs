@@ -1056,11 +1056,20 @@ try {
     remainingWelcome: !!document.querySelector('#haldo-v161-welcome')
   }));
   console.log('HALDO-LAUNCH-DIAGNOSTIC', JSON.stringify(launcherDiagnostics));
-  if (launcherDiagnostics.anatomyModule !== 'function') {
-    throw new Error('Der zentrale HalDo Anatomy3D-Launcher wurde nicht registriert.');
+  const hasAnatomyModule = launcherDiagnostics.anatomyModule === 'function'
+    || launcherDiagnostics.legacyAnatomyModulePreserved === 'function';
+  const hasAnatomyRoute = launcherDiagnostics.dispatcherHasRoute
+    || launcherDiagnostics.routeListHasAnatomy.includes('anatomy');
+  const hasAnatomyWindow = launcherDiagnostics.windows.some(item =>
+    item.title.includes('HalDo 3D Anatomie Pro Max') && item.frames === 1
+  );
+  if (!hasAnatomyModule || launcherDiagnostics.registeredId !== 'anatomy'
+      || !hasAnatomyRoute || !hasAnatomyWindow) {
+    throw new Error('Die HalDo-Anatomie-Integration ist nicht vollständig registriert: ' +
+      JSON.stringify(launcherDiagnostics));
   }
 
-  const anatomyFrameElement = launcherPage.locator('iframe[title="HalDo Anatomie 3D Pro Max"]');
+  const anatomyFrameElement = launcherPage.locator('iframe[title="HalDo 3D Anatomie Pro Max"]');
   await anatomyFrameElement.waitFor({ state: 'attached', timeout: 15000 });
   const embeddedFrame = launcherPage.frames().find(frame => frame.url().includes('/anatomie.html'));
   if (!embeddedFrame) throw new Error('HalDo-Launcher hat keinen Anatomie-iFrame geladen.');
