@@ -114,7 +114,7 @@ try {
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
   assert.match(await root.innerText(), /HalDo Early Error Capture/);
   assert.match(await root.innerText(), /HalDo Living Avatar – Originalporträt/);
-  assert.match(await root.innerText(), /kein rigged 3D-Modell und keine echte Lippen-Synchronisation/);
+  assert.match(await root.innerText(), /kein rigged 3D-Modell und erzeugt keine echte Lippenbewegung/);
   assert.match(await root.innerText(), /HalDo Frontend Security Audit/);
   assert.match(await root.innerText(), /JSONBin-Master-Key aus acht öffentlichen/);
   assert.match(await root.innerText(), /Cloud-Read\/Write dort bis zu einem sicheren Backend-Proxy deaktiviert/);
