@@ -105,6 +105,9 @@ try {
   assert.match(await root.innerText(), /HalDo Frontend Security Audit/);
   assert.match(await root.innerText(), /JSONBin-Master-Key aus acht öffentlichen/);
   assert.match(await root.innerText(), /Cloud-Read\/Write dort bis zu einem sicheren Backend-Proxy deaktiviert/);
+  assert.match(await root.innerText(), /main enthält den alten Schlüssel in cyborg\.html, human\.html und avatar-test\.html weiterhin/);
+  assert.match(await root.innerText(), /Version Consistency Audit/);
+  assert.match(await root.innerText(), /zentrale System-\/Update-\/Backup-Build-Konstante/);
   assert.match(await root.innerText(), /HalDo Human3D – Asset-Status ehrlich ausgewiesen/);
   assert.match(await root.innerText(), /assets\/avatars fehlen/);
   assert.match(await root.innerText(), /HalDo AI Core – Provider-Pflege/);

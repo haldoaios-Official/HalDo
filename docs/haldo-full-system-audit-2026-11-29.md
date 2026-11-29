@@ -55,7 +55,9 @@ Korrektur im aktuellen Branch:
 - Der generische Einstellungen-Import in `avatar-test.html` schließt `groqKey` explizit aus.
 - `scripts/test-frontend-secret-safety.mjs` prüft die acht Seiten gegen erneute eingebettete Geheimnisse und API-Key-Transfers.
 
-**Manuelle Sicherheitsaktion bleibt erforderlich:** Der zuvor veröffentlichte JSONBin-Master-Key ist als kompromittiert zu behandeln. Er muss im JSONBin-Konto widerrufen/rotiert werden. Alte öffentliche Git-Commits können den früheren Wert weiterhin enthalten. Die im Browser lokal gespeicherten Nutzer-API-Schlüssel bleiben lokal; sie werden nicht mehr mit den Cloud-Chatdaten übertragen.
+**Kritische Veröffentlichungsgrenze:** Die obige Korrektur gilt zunächst nur im offenen PR-Branch. Ein separater direkter Abruf von `main` bestätigte am 29.11.2026, dass der alte Master-Key dort weiterhin in `cyborg.html`, `human.html` und `avatar-test.html` steht. Solange PR #7 nicht freigegeben übernommen und GitHub Pages danach erfolgreich veröffentlicht wurde, ist die öffentliche Hauptversion nicht bereinigt. Die alten Git-Commits können den früheren Wert ebenfalls weiter enthalten.
+
+**Manuelle Sicherheitsaktion bleibt erforderlich:** Der zuvor veröffentlichte JSONBin-Master-Key ist als kompromittiert zu behandeln. Er muss im JSONBin-Konto sofort widerrufen/rotiert werden. Anschließend den zugehörigen Cloud-Bin prüfen und sensible Chat-/Schlüsselwerte löschen. Die im Browser lokal gespeicherten Nutzer-API-Schlüssel bleiben lokal; sie werden nicht mehr mit den Cloud-Chatdaten übertragen.
 
 ### 2.4 Human3D und Identity Bridge
 
@@ -76,6 +78,13 @@ Korrektur im aktuellen Branch:
 - Ein Regressionstest prüft die neuen Provider-Defaults und verhindert die Rückkehr der eingestellten Gemini-2.0-Flash- und Claude-3.5-Haiku-IDs.
 
 Diese Änderung aktualisiert nur die Modell-Defaults im separaten `ai-core.js`. Sie integriert den Provider-Core nicht automatisch in `index.html` und stellt keine API-Schlüssel, keinen Server-Proxy und keinen Produktivbetrieb bereit.
+
+### 2.6 Zentrale Build-/Versionskonsistenz
+
+- Das System Center hatte zuvor eine Versionsabweichung gezeigt: Seitentitel/Master-Metadaten v166, aber `H.SystemV157.getVersion()` meldete weiterhin v161.
+- Ursache war `BUILD='161.0.0'` im zentralen System-/Dispatcher-/Update-/Backup-Core. Die spätere Welcome-Initialisierung aktualisierte nur das öffentliche Versionsfeld, nicht die geschlossene `getVersion()`-Funktion.
+- Die zentrale Build-Konstante ist jetzt ebenfalls `166.0.0`; damit melden Seitentitel, Welcome, Systemkern, Master-Metadaten, Update Center und Backup/Recovery denselben App-Build.
+- `scripts/test-version-consistency.mjs` prüft die tatsächlichen Inline-Script-Blöcke und den zentralen Versionsvertrag. Die Chromium-Abnahme prüft zusätzlich die angezeigten Werte.
 
 ## 3. Tatsächlicher Avatar-/Cyborg-Stand
 
@@ -170,6 +179,6 @@ Diese Pipeline muss mit echten Laufzeitereignissen und einem echten Modell getes
 
 ## 7. Prüfstatus und Veröffentlichungsgrenze
 
-Dieses Audit-Dokument und seine Regressionstests gehören zum offenen PR #7. Ein erfolgreicher GitHub-Actions-Lauf bestätigt nur den konkreten geprüften Commit und die darin enthaltenen automatisierten Tests. Es ersetzt keine manuelle Prüfung aller Apps und ist keine GitHub-Pages-Veröffentlichung.
+Dieses Audit-Dokument und seine Regressionstests gehören zum offenen PR #7. [GitHub Actions Run #305](https://github.com/haldoaios-Official/HalDo/actions/runs/46279400498) war erfolgreich auf dem Anwendungscode-Commit [`0eb3f2556a05f5a96ab6421969263924b7d43483`](https://github.com/haldoaios-Official/HalDo/commit/0eb3f2556a05f5a96ab6421969263924b7d43483); enthalten waren zusätzlich die Frontend-Geheimnisprüfung, AI-Modell-Defaults, Build-Versionskonsistenz und Chromium-System-Center-Abnahme. Der Lauf bestätigt nur den genannten Commit und die darin enthaltenen automatisierten Tests. Er ersetzt keine manuelle Prüfung aller Apps und ist keine GitHub-Pages-Veröffentlichung. main ist bis zur genehmigten Übernahme noch nicht mit den Sicherheitskorrekturen aktualisiert.
 
 **Nächster echter Meilenstein:** sichere Backend-Proxy-Grundlage und lizenzierte rigged Avatar-Assets bereitstellen, dann Human3D in einer eigenen Browser-Abnahme integrieren. Erst danach kann die digitale Person mit HalDo AI, Sprache, Gesichtsausdruck und Bewegung als funktionsfähige zusammenhängende Avatar-Runtime getestet werden.

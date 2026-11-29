@@ -346,7 +346,7 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
 
 
-## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #280)
+## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #305)
 
 Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
 
@@ -354,13 +354,15 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 - Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
 - Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
 - PR #7 ist offen. Die Änderungen sind noch nicht Bestandteil von `main` oder GitHub Pages.
-- Letzter vollständig geprüfter Anwendungscode-Commit: `54cd2c88e4bb579bbce60623acb716172d6eddf4`.
-- [GitHub Actions Run #280](https://github.com/haldoaios-Official/HalDo/actions/runs/46275126817) ist erfolgreich und bestätigt Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen für den Anwendungscode-Commit `54cd2c88e4bb579bbce60623acb716172d6eddf4`. Der anschließende Commit aktualisiert nur diese Statusdokumentation.
+- Letzter vollständig geprüfter Anwendungscode-Commit: `0eb3f2556a05f5a96ab6421969263924b7d43483`.
+- [GitHub Actions Run #305](https://github.com/haldoaios-Official/HalDo/actions/runs/46279400498) ist erfolgreich und bestätigt Syntax-, Vertrags-, HTML-/Script-Integrität, Frontend-Geheimnisprüfung, AI-Provider-Defaults, Build-Versionskonsistenz und Chromium-System-Center-Abnahme für den Anwendungscode-Commit `0eb3f2556a05f5a96ab6421969263924b7d43483`.
 - Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Zielplätze. Die Kategorie-Abdeckung, Katalog-IDs, Mehrfachzuordnungen, Modul-Erkennung und Dokumentationsstände werden getrennt ausgewiesen. Nicht zugeordnete Planplätze werden nicht als fertige Apps oder erfundene IDs dargestellt.
-- Der PR-Branch liegt nach diesem Dokumentations-Update 348 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht.
+- Der PR-Branch liegt nach diesem Audit-Update 383 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht. `main` enthält den alten JSONBin-Master-Key weiterhin in mehreren Avatar-Seiten; der Schlüssel muss vor der Veröffentlichung rotiert werden.
 - PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
 - Die `index.html` wurde strukturell korrigiert: alle Script-Elemente stehen vor dem finalen `</body>` / `</html>`; der Inline-Script-Integritätstest prüft diese Reihenfolge.
 - Die Systemzentrale zeigt nun die Projektchronik v153–v166 sowie den technischen Qualitätsausbau in PR #7. 227 A–Z-Vorschläge bleiben ausdrücklich geplant und nicht implementiert.
+- Das zentrale System-/Update-/Backup-Modul wurde von einer veralteten internen Build-Konstante v161 auf v166.0.0 angehoben; der neue Versionstest schützt den Versionsvertrag.
+- Im PR-Branch wurden hartcodierte JSONBin-Master-Key-Zugänge und Cloud-Transfers aus acht öffentlichen HTML-Demos entfernt. `main` ist damit noch nicht bereinigt; die Rotation des alten Schlüssels bleibt zwingend.
 - Kein Merge oder Live-Release wurde ausgeführt.
 
 **Verbindlicher Grundsatz:** Geplante App-Plätze sind niemals mit benannten, implementierten, getesteten oder veröffentlichten Apps gleichzusetzen. Der A–Z-Bericht trennt diese Zustände und weist fehlende Informationen ausdrücklich aus.
