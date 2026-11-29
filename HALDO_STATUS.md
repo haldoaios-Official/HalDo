@@ -541,3 +541,15 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 Die erste Browsermessung zeigte, dass der vorhandene Katalog vor dem neuen Backlog **148 Kategorie-Zuordnungen und 115 eindeutige IDs** enthielt – nicht 147/114 wie in der vorherigen Zusammenfassung dokumentiert. Kategorie S hatte bereits 9 vorhandene Einträge statt der angenommenen 8. Deshalb wurde der neue Planbestand von 228 auf **227** reduziert; Kategorie S erhält 11 neue Einträge. Damit sind alle Kategorien exakt gefüllt: **375/375 Kategorie-Zuordnungen, 342 eindeutige Katalog-IDs, 33 Mehrfachzuordnungen, 0 Planplätze ohne ID**. Die 227 neuen Einträge bleiben planned-only, nicht registriert und ohne Modul.
 
 **Abnahme:** [GitHub Actions Run #249 – success](https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148), Commit 37097f53ab808f8baca75c87a57e3ef73aaf1ac2. Der Chromium-Test bestätigt die exakte Kapazität jeder der 26 Kategorien und prüft alle 227 neuen Einträge als catalog-only / planned-only / missing.
+
+
+## 13. System Center Pro – Planstatus, Projektübersicht und CI-Nachweis sichtbar gemacht (29.11.2026)
+
+- Die 227 neuen Katalogeinträge erhalten im Live-Inventar jetzt eigene Felder: `plannedOnly`, `planStatus: planned-only`, die sichtbare Kennzeichnung **Geplant · nicht registriert** sowie einen Hinweis, dass Implementierung und Funktionsabnahme noch fehlen.
+- Der Detailbereich gibt für diese Einträge einen passenden nächsten Schritt aus: fachlichen Umfang und Priorität festlegen, dann eigenständig implementieren und prüfen, erst danach registrieren.
+- Der Fortschritts-JSON-Export zählt die 227 Plan-Apps separat über `plannedOnlyCatalogEntries`; der CSV-Export enthält eine eigene Spalte `Planstatus`.
+- Die Projektübersicht „Was bisher in HalDo gebaut wurde“ enthält jetzt die Kachel **A–Z Planned Catalog Pro** und beschreibt die 227 Einträge ausdrücklich als nicht registriert und nicht implementiert.
+- Der sichtbare CI-Nachweis im System Center verweist auf **Run #262** und den geprüften System-Center-Code-Commit `179403544a3ebd0870b28fb9be67fddee78b947a`. Die Browserprüfung kontrolliert die Run-Nummer, den vollständigen Commit-SHA und die tatsächlichen GitHub-Links.
+- **Run #263 – success**: vollständige Prüfkette einschließlich System-Center-Vertragstest und Chromium-Browserabnahme; der Lauf bestätigt auch, dass die sichtbare Nachweiskarte korrekt auf Run #262 und dessen Code-Commit verweist. [Run #263 öffnen](https://github.com/haldoaios-Official/HalDo/actions/runs/46268061255). Der Browser-Test-Commit lautet `a686b7f081b592a0ae68be485d82012c9d71d5c8`.
+- Die Zwischenläufe #253, #255 und #260 deckten veraltete Test-Fixtures bzw. eine falsche Annahme über Run-Nummer versus Run-ID auf. Die Fixtures, CSV-Vertragsprüfung und Browser-Assertions wurden angepasst; #262 und #263 sind danach erfolgreich.
+- **Branch-Abgleich:** direkt vor diesem Statusupdate `diverged`, 322 Commits voraus und 1 zurück. Kein Merge, kein Rebase und keine Veröffentlichung; `main` bleibt unverändert.
