@@ -6,6 +6,7 @@ on:
       - main
       - audit/haldo-app-catalog-system-center-20261129
       - feature/haldo-visual-experience-ui-20261129
+      - fix/haldo-app-browser-show-all-registered-apps-20261129
     paths:
       - 'visual-assets.json'
       - 'logo.png'
