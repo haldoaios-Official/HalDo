@@ -139,7 +139,7 @@ Die vorhandene Backup-/Import-Funktion bleibt unabhängig von der Anmeldung verf
 ## 12. Nächste Umsetzungsschritte
 
 1. Hosting-/Identity-Entscheidung mit den tatsächlichen Datenschutz- und Betriebsanforderungen treffen.
-2. API-Schema und Rollenregeln als maschinenlesbaren Vertrag definieren.
+2. **Erledigt (Vertragsentwurf):** API-Schema und Rollenregeln sind als [OpenAPI-3.1-Vertrag](haldo-quality-sync.openapi.json) definiert und durch `scripts/test-quality-sync-contract.mjs` in CI geprüft. Die tatsächliche serverseitige Durchsetzung steht noch aus.
 3. Server-Prototyp getrennt vom öffentlichen Pages-Frontend aufsetzen.
 4. Unit- und Integrationstests für Authentifizierung, Autorisierung, Idempotenz und Konflikte ergänzen.
 5. Client zunächst mit Mock-API und klarer Kennzeichnung „nicht verbunden“ integrieren.
