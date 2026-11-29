@@ -1,45 +1,44 @@
-# 🌌 HalDo AI OS - Das kosmische Betriebssystem
+# HalDo AI OS Pro Max
 
-**Entwickler:** Halil Donma (HalDoaios-Official)
-**Projekt-Name:** HalDo AI OS, HalDo AI Cyborg OS, HalDo CYBORG AI OS
-**Technologie:** Reines HTML, CSS und JavaScript (Canvas API für 3D-Universum)
+**Das professionelle, modulare HalDo-KI-Betriebssystem im Browser.**
 
-## 🎯 Das Ziel
-Ein professionelles, lebendiges Betriebssystem im Browser, das auf allen Geräten läuft. Es kombiniert ein 3D-Planetensystem mit einer AI-Präsenz (Cyborg) und einem voll funktionsfähigen Fenster-Manager.
+## Projektstand sofort ansehen
 
-## 🪐 Die Komponenten
-1. **Das Universum (Canvas):** 
-   - Eine strahlende, pulsierende Sonne im Zentrum.
-   - 12 Planeten (Merkur bis Haumea) mit echten Farben und Umlaufbahnen.
-   - Ein funkelnder Sternenhimmel und Galaxie-Hintergrund.
-2. **Die Erde & Der Cyborg (Bilder):**
-   - `earth.png` als fotorealistischer Hintergrund (mit langsamer Zoom-Animation).
-   - `cyborg.png` als lebendige AI-Präsenz im Vordergrund (mit Schwebe-Animation).
-   - `logo.png` als Profilbild im Chat.
-3. **Das UI (Glassmorphism):**
-   - Verschiebbare Fenster (Drag & Drop) für Chat, Dateien, System-Updates und Sonnenkern.
-   - Statusleiste mit 6 Farbpunkten für: Schließen, Mikrofon, Lautsprecher, Dateien, Sonne, Updates.
-4. **Funktionen:**
-   - Echte Sprachausgabe (Text-to-Speech).
-   - Echte Spracherkennung (Speech-to-Text über das Mikrofon).
-   - System-Logs und Update-Simulation.
+- **[HALDO_STATUS.md – aktueller Projektstatus, alle PRs, Tests und offene Fehler](./HALDO_STATUS.md)**
+- **[HALDO_MASTERPLAN.md – A–Z-Zielarchitektur und vollständige Produktspezifikation](./HALDO_MASTERPLAN.md)**
+- **[Vollständiges Systemaudit – KI, Avatar, Cyborg, Robotik, Sicherheit und offene Funktionen](./docs/haldo-full-system-audit-2026-11-29.md)**
+- **[Aktiver Entwicklungs-PR #7 – System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7)**
+- **[GitHub Actions – Testergebnisse und Fehlerprotokolle](https://github.com/haldoaios-Official/HalDo/actions)**
+- **[HalDo Pages – veröffentlichte Version](https://haldoaios-official.github.io/HalDo/)**
 
-## 📂 Die Dateistruktur
-- `index.html` (Das Hauptprogramm)
-- `README.md` (Diese Datei - Das Gedächtnis)
-- `logo.png` (Das HalDo AI Logo)
-- `cyborg.png` (Das Bild des Cyborgs)
-- `earth.png` (Das Bild der Erde)
+> **Wichtig:** Code auf einem Feature-Branch oder in einem offenen Pull Request ist noch nicht automatisch in `main` oder auf der Live-Seite sichtbar. Bitte den Status in `HALDO_STATUS.md` prüfen.
 
-## 🧭 Dauerhafte Projekt-Roadmap
+## Architektur und zentrale Bereiche
 
-Die verbindliche Entwicklungsgrundlage, A–Z-App-Landschaft, Release-Historie, Designregeln und Prüflisten stehen in **[HALDO_MASTERPLAN.md](./HALDO_MASTERPLAN.md)**. Dieses Dokument ist vor jeder weiteren Änderung zu lesen und aktuell zu halten.
+- `index.html` – bestehende HalDo-Shell, Hauptoberfläche und zentrale Integration.
+- `system-center-pro.js` – HalDo System Center Pro: App-Inventar, A–Z-Übersicht, Status und Entwicklungsnachverfolgung.
+- `app-dependency-monitor-pro.js` – Prüfung von Script-, Registry-, Dispatcher- und App-Modul-Abhängigkeiten.
+- `js/haldo-human-3d-engine.js` – separate Human3D-Engine und strukturelle Modellfähigkeitsprüfung.
+- `HALDO_MASTERPLAN.md` – verbindliche Zielarchitektur, 375 geplante App-Plätze, Qualitätsregeln und Fachanforderungen.
+- `HALDO_STATUS.md` – nachvollziehbarer Ist-Stand: Was geplant, im Code, getestet, gemergt oder veröffentlicht ist.
 
-## 🚀 Nächste Schritte (Roadmap)
-- [x] Grundgerüst mit HTML/CSS/JS
-- [x] 12 Planeten & Sonne
-- [x] Verschiebbare Fenster
-- [ ] Echte AI-Anbindung (ChatGPT API oder lokale AI)
-- [ ] Datenbank-Anbindung für Dateien und System-Logs
-- [ ] Echte App-Installationen (Musikplayer, Video-Player, Datei-Explorer)
-- [ ] Verbindung zwischen Cyborg und UI (Cyborg zeigt auf geöffnete Fenster)# HalDo
+## So kannst du Änderungen in GitHub sehen
+
+1. Öffne den [aktiven PR #7](https://github.com/haldoaios-Official/HalDo/pull/7).
+2. Wähle **Files changed**, um jede geänderte Datei und jede Codezeile zu sehen.
+3. Wähle **Commits**, um einzelne Entwicklungsschritte nachzuvollziehen.
+4. Wähle **Checks** oder öffne **Actions**, um zu sehen, welche Tests bestanden haben und wo ein Fehler auftrat.
+5. Für den Code im Arbeitsbranch im Reiter **Code** den Branch `feature/haldo-system-center-pro-20261128` auswählen.
+
+## Entwicklungs- und Qualitätsregeln
+
+- Bestehende Funktionen, App-IDs, Daten und Integrationen erhalten; keine parallelen Ersatzsysteme ohne Architekturprüfung.
+- Jede App muss Registry, Launcher, Fensterverwaltung, Bedienoberfläche, Kernlogik, Persistenz, Fehlerzustände und passende Tests besitzen.
+- Geplant, implementiert, getestet, gemergt und veröffentlicht sind getrennte Status.
+- Medizinische, rechtliche, finanzielle und sicherheitsrelevante Funktionen weisen ihre Grenzen und Datenquellen ausdrücklich aus.
+- Keine API-Schlüssel oder Provider-Geheimnisse in öffentliches Frontend-JavaScript committen.
+- Keine erfolgreiche Browserabnahme oder Veröffentlichung behaupten, wenn dafür kein konkreter CI-/Deployment-Nachweis vorliegt.
+
+## Entwicklungsziel
+
+Die HalDo-Produktspezifikation plant **375 App-Plätze in 26 Kategorien**. Das ist der Zielkatalog, nicht die Behauptung, dass alle 375 Apps bereits fertig sind. Der tatsächliche Fortschritt wird im [Projektstatus](./HALDO_STATUS.md) und im [Masterplan](./HALDO_MASTERPLAN.md) getrennt dokumentiert.

@@ -81,25 +81,33 @@
             human: {
                 name: "HalDo Human",
                 path: "assets/avatars/haldo-human.glb",
-                mode: "human"
+                mode: "human",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Human-GLB-Datei ist noch nicht im Repository vorhanden."
             },
 
             cyborg: {
                 name: "HalDo Cyborg",
                 path: "assets/avatars/haldo-cyborg.glb",
-                mode: "cyborg"
+                mode: "cyborg",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Cyborg-GLB-Datei ist noch nicht im Repository vorhanden."
             },
 
             android: {
                 name: "HalDo Android",
                 path: "assets/avatars/haldo-android.glb",
-                mode: "android"
+                mode: "android",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Android-GLB-Datei ist noch nicht im Repository vorhanden."
             },
 
             robot: {
                 name: "HalDo Robot",
                 path: "assets/avatars/haldo-robot.glb",
-                mode: "robot"
+                mode: "robot",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Roboter-GLB-Datei ist noch nicht im Repository vorhanden."
             }
 
         }
@@ -132,6 +140,8 @@
         currentEmotion: "friendly",
 
         currentActivity: "idle",
+
+        modelCapabilities: null,
 
         error: null,
 
@@ -246,6 +256,136 @@
     }
 
 
+
+
+    /* ========================================================
+       MODEL CAPABILITY INSPECTION
+       ======================================================== */
+
+    function inspectModelCapabilities(model, animations) {
+
+        const report = {
+            meshCount: 0,
+            skinnedMeshCount: 0,
+            skeletonBoneCount: 0,
+            morphMeshCount: 0,
+            morphTargetCount: 0,
+            morphTargetNames: [],
+            facialMorphTargetNames: [],
+            animationCount: 0,
+            animationNames: [],
+            isRigged: false,
+            hasAnimations: false,
+            hasMorphTargets: false,
+            hasFacialMorphTargets: false,
+            rigAndClipsPresent: false,
+            warnings: []
+        };
+
+        const boneReferences = new Set();
+        const morphNames = new Set();
+        const facialMorphNames = new Set();
+
+        if (!model || typeof model.traverse !== "function") {
+            report.warnings.push("Keine durchlaufbare 3D-Szene zur Modellprüfung vorhanden.");
+        } else {
+            try {
+                model.traverse(function (object) {
+                    if (!object || !object.isMesh) return;
+
+                    report.meshCount += 1;
+
+                    const skeleton = object.skeleton || null;
+                    const bones = skeleton && Array.isArray(skeleton.bones)
+                        ? skeleton.bones
+                        : [];
+
+                    if (object.isSkinnedMesh === true) {
+                        report.skinnedMeshCount += 1;
+                        bones.forEach(function (bone) {
+                            if (bone) boneReferences.add(bone);
+                        });
+                    }
+
+                    const dictionary = object.morphTargetDictionary;
+                    const dictionaryNames = dictionary && typeof dictionary === "object"
+                        ? Object.keys(dictionary)
+                        : [];
+                    const morphAttributes = object.geometry && object.geometry.morphAttributes
+                        ? object.geometry.morphAttributes
+                        : {};
+                    const attributeCounts = Object.keys(morphAttributes).map(function (key) {
+                        const attribute = morphAttributes[key];
+                        return Array.isArray(attribute) ? attribute.length : 0;
+                    });
+                    const geometryMorphCount = attributeCounts.length
+                        ? Math.max.apply(null, attributeCounts)
+                        : 0;
+                    const targetCount = Math.max(dictionaryNames.length, geometryMorphCount);
+
+                    if (targetCount > 0) {
+                        report.morphMeshCount += 1;
+                        report.morphTargetCount += targetCount;
+                    }
+
+                    dictionaryNames.forEach(function (name) {
+                        morphNames.add(name);
+                        if (/jaw|mouth|viseme|phoneme|blink|smile|brow|lip|cheek/i.test(name)) {
+                            facialMorphNames.add(name);
+                        }
+                    });
+                });
+            } catch (error) {
+                report.warnings.push("Die Modellprüfung wurde vorzeitig beendet: " + String(error && error.message || error));
+            }
+        }
+
+        const clipList = Array.isArray(animations) ? animations : [];
+        report.animationCount = clipList.length;
+        report.animationNames = clipList.map(function (clip, index) {
+            return clip && typeof clip.name === "string" && clip.name.trim()
+                ? clip.name.trim()
+                : "Animation " + (index + 1);
+        });
+
+        report.skeletonBoneCount = boneReferences.size;
+        report.morphTargetNames = Array.from(morphNames).sort();
+        report.facialMorphTargetNames = Array.from(facialMorphNames).sort();
+        report.isRigged = report.skinnedMeshCount > 0 && report.skeletonBoneCount > 0;
+        report.hasAnimations = report.animationCount > 0;
+        report.hasMorphTargets = report.morphTargetCount > 0;
+        report.hasFacialMorphTargets = report.facialMorphTargetNames.length > 0;
+        report.rigAndClipsPresent = report.isRigged && report.hasAnimations;
+
+        if (report.meshCount === 0) {
+            report.warnings.push("Die Szene enthält kein erkanntes Mesh.");
+        }
+        if (!report.isRigged) {
+            report.warnings.push("Kein SkinnedMesh mit zugeordneten Skelettknochen nachgewiesen.");
+        }
+        if (!report.hasAnimations) {
+            report.warnings.push("Das GLB enthält keine Animationsclips.");
+        }
+        if (!report.hasMorphTargets) {
+            report.warnings.push("Keine Morph-Targets nachgewiesen.");
+        } else if (!report.hasFacialMorphTargets) {
+            report.warnings.push("Morph-Targets vorhanden, aber keine eindeutig benannten Gesichts-Targets erkannt.");
+        }
+
+        return report;
+    }
+
+
+    function copyModelCapabilities(report) {
+        if (!report) return null;
+        return Object.assign({}, report, {
+            morphTargetNames: report.morphTargetNames.slice(),
+            facialMorphTargetNames: report.facialMorphTargetNames.slice(),
+            animationNames: report.animationNames.slice(),
+            warnings: report.warnings.slice()
+        });
+    }
+
     function setLoading(visible, message) {
 
         if (!state.loadingElement) {
@@ -266,6 +406,21 @@
 
         }
 
+    }
+
+
+    function refreshModelSelect() {
+        if (!state.container) return;
+        const select = state.container.querySelector(".haldo-human-model-select");
+        if (!select) return;
+        Array.from(select.options).forEach(function (option) {
+            const config = CONFIG.models[option.value];
+            if (!config) return;
+            const baseLabel = option.dataset.baseLabel || option.textContent.replace(/ · 3D-Datei fehlt$/, "");
+            option.dataset.baseLabel = baseLabel;
+            option.disabled = config.available === false || !config.path;
+            option.textContent = baseLabel + (option.disabled ? " · 3D-Datei fehlt" : "");
+        });
     }
 
 
@@ -933,6 +1088,8 @@
             close
         );
 
+        refreshModelSelect();
+
         root.querySelector(
             ".haldo-human-model-select"
         ).addEventListener(
@@ -1569,6 +1726,8 @@
 
         state.currentAnimation = null;
 
+        state.modelCapabilities = null;
+
 
         if (state.modelRoot) {
 
@@ -1808,6 +1967,25 @@
 
         }
 
+        if (!config.path || config.available === false) {
+            state.loading = false;
+            state.error = new Error(
+                config.unavailableReason ||
+                "Für " + config.name + " ist noch keine echte 3D-Modelldatei installiert."
+            );
+            setLoading(false);
+            setStatus(
+                config.name + " ist noch nicht verfügbar. Eine echte rigged GLB-Datei mit Skelett und Animationen fehlt. Anatomie-Modelle werden nicht als Avatar verwendet.",
+                "error"
+            );
+            EVENTS.emit("model-unavailable", {
+                key: modelKey,
+                name: config.name,
+                reason: state.error.message
+            });
+            return false;
+        }
+
         if (state.loading) {
 
             log(
@@ -1956,10 +2134,13 @@
             fitModel(model);
 
 
-            /* Animationen übernehmen */
+            /* Animationen und Modellfähigkeiten übernehmen */
 
             const clips =
                 gltf.animations || [];
+
+            state.modelCapabilities =
+                inspectModelCapabilities(model, clips);
 
             state.modelRoot.userData.animations =
                 clips;
@@ -2010,12 +2191,20 @@
 
             setLoading(false);
 
+            const capabilityStatus = state.modelCapabilities;
+            const rigStatus = capabilityStatus.isRigged
+                ? "Skin/Skelett: ja"
+                : "Skin/Skelett fehlt";
+            const faceStatus = capabilityStatus.hasFacialMorphTargets
+                ? "Gesichts-Morphs: " + capabilityStatus.facialMorphTargetNames.length
+                : "Gesichts-Morphs fehlen";
+
             setStatus(
-                config.name +
-                " ONLINE | " +
-                clips.length +
-                " Animation(en)",
-                "success"
+                config.name + " GELADEN | " +
+                rigStatus + " | Clips: " +
+                capabilityStatus.animationCount + " | " +
+                faceStatus,
+                capabilityStatus.isRigged ? "success" : "normal"
             );
 
 
@@ -2038,7 +2227,8 @@
                     name: config.name,
                     animations: clips.map(
                         clip => clip.name
-                    )
+                    ),
+                    capabilities: copyModelCapabilities(state.modelCapabilities)
                 }
             );
 
@@ -2370,9 +2560,15 @@
 
             mode:
                 config.mode ||
-                key
+                key,
+
+            available: true,
+
+            unavailableReason: null
 
         };
+
+        refreshModelSelect();
 
         EVENTS.emit(
             "model-registered",
@@ -2499,6 +2695,7 @@
 
         const selected =
             modelKey ||
+            state.preferredModelKey ||
             state.currentModelKey ||
             CONFIG.defaultModel;
 
@@ -2576,75 +2773,47 @@
 
     function connectIdentity() {
 
-        window.addEventListener(
-            "haldo:identity:changed",
-            function (event) {
+        function applyIdentity(detail) {
+            const modelKey = detail.avatarMode ||
+                (detail.avatar && CONFIG.models[detail.avatar] ? detail.avatar : null);
 
-                const detail =
-                    event.detail || {};
-
-                if (
-                    detail.avatarMode &&
-                    CONFIG.models[detail.avatarMode]
-                ) {
-
-                    setModel(
-                        detail.avatarMode
+            if (modelKey && CONFIG.models[modelKey]) {
+                state.preferredModelKey = modelKey;
+                if (state.opened) {
+                    setModel(modelKey);
+                } else if (CONFIG.models[modelKey].available === false && state.statusElement) {
+                    setStatus(
+                        CONFIG.models[modelKey].name + " ausgewählt; echte 3D-Modelldatei fehlt noch.",
+                        "error"
                     );
-
                 }
-
-                if (
-                    detail.emotion
-                ) {
-
-                    setEmotion(
-                        detail.emotion
-                    );
-
-                }
-
+            } else if (detail.avatar === "hologram" && state.opened) {
+                setStatus(
+                    "Hologramm-Identität aktiv; ein eigenständiges rigged Hologramm-3D-Modell ist noch nicht installiert.",
+                    "normal"
+                );
             }
-        );
 
+            if (detail.emotion) setEmotion(detail.emotion);
+            if (detail.activity) setState(detail.activity);
+        }
 
-        window.addEventListener(
-            "haldo:identity:emotion",
-            function (event) {
+        window.addEventListener("haldo:identity:changed", function (event) {
+            applyIdentity(event.detail || {});
+        });
 
-                if (
-                    event.detail &&
-                    event.detail.emotion
-                ) {
+        // Living Identity Bridge emits this normalized event; listen to it as well.
+        window.addEventListener("haldo:identity:bridge", function (event) {
+            applyIdentity(event.detail || {});
+        });
 
-                    setEmotion(
-                        event.detail.emotion
-                    );
+        window.addEventListener("haldo:identity:emotion", function (event) {
+            if (event.detail && event.detail.emotion) setEmotion(event.detail.emotion);
+        });
 
-                }
-
-            }
-        );
-
-
-        window.addEventListener(
-            "haldo:identity:activity",
-            function (event) {
-
-                if (
-                    event.detail &&
-                    event.detail.activity
-                ) {
-
-                    setState(
-                        event.detail.activity
-                    );
-
-                }
-
-            }
-        );
-
+        window.addEventListener("haldo:identity:activity", function (event) {
+            if (event.detail && event.detail.activity) setState(event.detail.activity);
+        });
     }
 
 
@@ -2706,6 +2875,9 @@
                 activity:
                     state.currentActivity,
 
+                modelCapabilities:
+                    copyModelCapabilities(state.modelCapabilities),
+
                 error:
                     state.error
                         ? state.error.message
@@ -2723,6 +2895,8 @@
             );
 
         },
+
+        inspectModelCapabilities: inspectModelCapabilities,
 
         getAnimations: function () {
 

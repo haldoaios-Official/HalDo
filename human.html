@@ -135,7 +135,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   "use strict";
 
   // ===== CONFIG =====
-  var CLOUD_KEY = "$2a$10$M700HtNnimFFAF9jELImwOevAXcu2Jc.RkAAlA32blj/jkE3B1VDO";
+  var CLOUD_KEY = ""; // Cloud-Schluessel gehoeren nicht in oeffentliches Browser-JavaScript.
   var CLOUD_BIN_NAME = "haldo-cloud-v9";
 
   // ===== STATE =====
@@ -172,6 +172,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   }
 
   async function cloudInit() {
+    if (!CLOUD_KEY) { setCloudChip("Cloud deaktiviert · lokal gespeichert"); return; }
     setCloudChip("verbinde…", "syncing");
     try {
       if (!cloudBinId) {
@@ -191,7 +192,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   }
 
   async function cloudPull() {
-    if (!cloudBinId) return;
+    if (!CLOUD_KEY || !cloudBinId) return;
     setCloudChip("lade…", "syncing");
     try {
       var r = await fetch("https://api.jsonbin.io/v3/b/" + cloudBinId + "/latest", {
@@ -200,7 +201,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
       var d = await r.json();
       var rec = d.record || {};
       if (rec.chatHistory && Array.isArray(rec.chatHistory)) state.chatHistory = rec.chatHistory;
-      if (rec.settings && rec.settings.groqKey) state.groqKey = rec.settings.groqKey;
       saveState();
       renderChat();
       setCloudChip("synchron ✓");
@@ -208,12 +208,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   }
 
   async function cloudPush() {
-    if (!cloudBinId) return;
+    if (!CLOUD_KEY || !cloudBinId) return;
     setCloudChip("speichere…", "syncing");
     try {
       await fetch("https://api.jsonbin.io/v3/b/" + cloudBinId, {
         method: "PUT", headers: cloudHeaders(),
-        body: JSON.stringify({ chatHistory: state.chatHistory.slice(-50), settings: { groqKey: state.groqKey }, ts: Date.now() })
+        body: JSON.stringify({ chatHistory: state.chatHistory.slice(-50), settings: {}, ts: Date.now() })
       });
       setCloudChip("synchron ✓");
     } catch(e) { setCloudChip("Fehler", "error"); }

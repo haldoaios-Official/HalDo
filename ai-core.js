@@ -8,9 +8,9 @@ HalDo.AI = (function(){
   "use strict";
 
   var PROVIDERS = {
-    gemini: { name: "Gemini", emoji: "🦚", defaultModel: "gemini-2.0-flash", keyField: "aiKeyGemini", modelField: "aiModelGemini", helpUrl: "https://aistudio.google.com/app/apikey" },
-    openai: { name: "OpenAI", emoji: "🤖", defaultModel: "gpt-4o-mini", keyField: "aiKeyOpenai", modelField: "aiModelOpenai", helpUrl: "https://platform.openai.com/api-keys" },
-    claude: { name: "Claude", emoji: "📖", defaultModel: "claude-3-5-haiku-20241022", keyField: "aiKeyClaude", modelField: "aiModelClaude", helpUrl: "https://console.anthropic.com" }
+    gemini: { name: "Gemini", emoji: "🦚", defaultModel: "gemini-3.8-flash", keyField: "aiKeyGemini", modelField: "aiModelGemini", helpUrl: "https://aistudio.google.com/app/apikey" },
+    openai: { name: "OpenAI", emoji: "🤖", defaultModel: "gpt-6.2-sol", keyField: "aiKeyOpenai", modelField: "aiModelOpenai", helpUrl: "https://platform.openai.com/api-keys" },
+    claude: { name: "Claude", emoji: "📖", defaultModel: "claude-haiku-5-5", keyField: "aiKeyClaude", modelField: "aiModelClaude", helpUrl: "https://console.anthropic.com" }
   };
 
   function currentProvider(){ return window.HalDo.Config.get("aiProvider", "gemini"); }
@@ -39,7 +39,7 @@ HalDo.AI = (function(){
   }
 
   function _callGemini(messages, key, model){
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + key;
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
     var systemParts = messages.filter(function(m){ return m.role === "system"; });
     var convoParts = messages.filter(function(m){ return m.role !== "system"; });
     var body = {
@@ -52,7 +52,7 @@ HalDo.AI = (function(){
     }
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify(body)
     }).then(function(r){ return r.json(); }).then(function(d){
       if(d.error) throw new Error(d.error.message || "Gemini Fehler");

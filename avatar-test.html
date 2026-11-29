@@ -266,7 +266,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   "use strict";
 
   // ==================== HALDO CLOUD (JSONBin) ====================
-  var CLOUD_KEY = "$2a$10$M700HtNnimFFAF9jELImwOevAXcu2Jc.RkAAlA32blj/jkE3B1VDO";
+  var CLOUD_KEY = ""; // Kein API-Geheimnis im oeffentlichen Browser-Frontend.
   var CLOUD_BIN_ID = null;
   var CLOUD_BIN_NAME = "haldo-cloud-v85";
   var cloudSyncTimer = null;
@@ -291,6 +291,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   }
 
   async function cloudInit() {
+    if (!CLOUD_KEY) { setCloudStatus("Cloud-Sync deaktiviert · lokal gespeichert"); return; }
     setCloudStatus("verbinde…", "syncing");
     try {
       if (CLOUD_BIN_ID) {
@@ -322,7 +323,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   }
 
   async function cloudPull() {
-    if (!CLOUD_BIN_ID) return;
+    if (!CLOUD_KEY || !CLOUD_BIN_ID) return;
     setCloudStatus("lade…", "syncing");
     try {
       var resp = await fetch("https://api.jsonbin.io/v3/b/" + CLOUD_BIN_ID + "/latest", {
@@ -335,7 +336,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
       }
       if (rec.settings) {
         for (var k in rec.settings) {
-          if (rec.settings.hasOwnProperty(k) && state.hasOwnProperty(k)) {
+          if (rec.settings.hasOwnProperty(k) && k !== "groqKey" && state.hasOwnProperty(k)) {
             state[k] = rec.settings[k];
           }
         }
@@ -349,7 +350,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   }
 
   async function cloudPush() {
-    if (!CLOUD_BIN_ID || !cloudReady) return;
+    if (!CLOUD_KEY || !CLOUD_BIN_ID || !cloudReady) return;
     setCloudStatus("speichere…", "syncing");
     try {
       var payload = {

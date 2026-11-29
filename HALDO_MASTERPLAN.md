@@ -9,6 +9,8 @@
 
 > Dieses Dokument ist die dauerhafte Arbeitsgrundlage für zukünftige HalDo-Entwicklungssitzungen. Vor jeder Änderung zuerst dieses Dokument, den aktuellen GitHub-Stand und die tatsächliche App-Registry prüfen und danach dieses Dokument aktualisieren.
 
+> **Aktueller Ist-Stand:** Die laufende PR-/Test-/Release-Übersicht befindet sich in [HALDO_STATUS.md](./HALDO_STATUS.md). Diese Übersicht hat Vorrang für den aktuellen GitHub-Status; die folgenden Abschnitte beschreiben Zielarchitektur und historische Spezifikationen.
+
 ---
 
 ## 1. Verbindliche Arbeitsregeln
@@ -342,3 +344,52 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Integration:** Die drei Apps werden in der bestehenden HalDo-App-Registry registriert und über H.Master.getCategoryApps() in G, K und X einsortiert. Die bestehende Fensterverwaltung und der lokale HalDo-Store werden weiterverwendet. Keine zusätzliche Kategorie und keine Erhöhung der 375 geplanten Plätze.
 
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
+
+
+## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #333)
+
+Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
+
+- Aktuelle, sichtbare Projektübersicht: [HALDO_STATUS.md](./HALDO_STATUS.md)
+- Vollständiges Code- und Integrationsaudit: [docs/haldo-full-system-audit-2026-11-29.md](./docs/haldo-full-system-audit-2026-11-29.md)
+- Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
+- Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
+- PR #7 ist offen, ungemergt und nicht als GitHub-Pages-Veröffentlichung bestätigt.
+- Letzter vollständig geprüfter Anwendungscode-Commit: `fb4fcfb4ad450590e085d4eafab9f39c348f32ce`.
+- [GitHub Actions Run #333](https://github.com/haldoaios-Official/HalDo/actions/runs/46287946504) ist erfolgreich und bestätigt Syntax-, Vertrags-, HTML-/Script-Integritäts-, Frontend-Sicherheits-, KI-Provider-, Versions- und Chromium-System-Center-Prüfungen. Die Browserabnahme bestätigte zusätzlich die VRM-1.0-Roadmap als nicht implementierten Architekturvorschlag.
+- Dieser anschließende Commit aktualisiert ausschließlich die Status- und Audit-Dokumentation; der von Run #330 geprüfte Anwendungscode bleibt unverändert.
+- Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Kategorie-Plätze, 342 eindeutige Katalog-IDs und 33 Mehrfachzuordnungen. 227 neue, benannte Vorschläge bleiben geplant und nicht registriert.
+- Der geprüfte Browser-Inventarstand zeigte 87 Kern-Registry-Apps, 359 sichtbare Inventareinträge, 13 vollständige App-Profile und 346 offene Profile. 1.870 app-spezifische Kriterien sind nicht als bestanden belegt; 0 manuelle Einzeltestnachweise lagen im frischen Browserprofil vor.
+- Das originale `logo.png` wird in der Living-Avatar-Oberfläche als animiertes 2D-Hologramm-Porträt angezeigt. Ein Bildfehler fällt auf das vorhandene CSS-Gesicht zurück. Es gibt weiterhin kein rigged 3D-Mensch-/Cyborg-/Android-/Roboter-Modell und kein echtes Audio-zu-Viseme-Lip-Sync.
+- Die AI-Provider- und Offline-Modelle sind weiterhin nicht in die Haupt-Shell integriert. Für öffentliche Nutzung bleibt ein sicherer serverseitiger Provider-Proxy erforderlich.
+- Die Recherche empfiehlt für echte Humanoid-Avatare VRM 1.0, eine isolierte und versionierte Three.js-Runtime, lizenzierte rigged Assets, echte Expression-/LookAt-Steuerung und Audio-zu-Viseme-Lip-Sync. Der Pfad ist im Vollaudit dokumentiert und im System Center ausdrücklich als „Research recommendation only; not implemented“ gekennzeichnet.
+- Der PR-Branch liegt nach diesem Dokumentations-Update 415 Commits voraus und 0 Commits hinter `main`. Der offene PR wurde nicht gemergt; `main` und GitHub Pages wurden nicht durch diese Arbeit geändert.
+- `main` enthält in acht öffentlichen Dateien denselben nicht-leeren JSONBin-`CLOUD_KEY`-Wert: `cyborg.html, robot.html, human.html, holo.html, avatar-test.html, haldo-clone.html, ai.html und bild-studio.html`. Sieben Avatar-/KI-Seiten nutzen ihn in aktiven `X-Master-Key`-JSONBin-Requests. `bild-studio.html` hat zwar den Wert und einen nicht verwendeten Header-Helfer, aber keinen JSONBin-Endpunkt; die Galerie ist lokal. Der Anbieterzugriff wurde nicht mit den Werten getestet; wegen der öffentlichen Einbettung sind sie als kompromittiert zu behandeln. Im PR-Branch sind die nicht-leeren Werte aus allen acht Demos entfernt; sieben Seiten brechen Cloud-Initialisierung bei leerem Schlüssel frühzeitig ab, und `bild-studio.html` besitzt keine Cloud-Credential-Verdrahtung mehr. Der Widerruf/die Rotation im JSONBin-Konto und die Prüfung der zugehörigen Bins bleiben erforderlich.
+- PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge.
+- Die `index.html` besitzt genau einen abschließenden `</body>`-Tag gefolgt von `</html>`; der Integritätstest prüft diese Reihenfolge.
+- Kein Merge oder Live-Release wurde ausgeführt.
+
+**Verbindlicher Grundsatz:** Geplante App-Plätze sind niemals mit benannten, implementierten, getesteten oder veröffentlichten Apps gleichzusetzen. Der A–Z-Bericht trennt diese Zustände und weist fehlende Informationen ausdrücklich aus.
+
+
+---
+
+## A–Z Planbestand: 227 konkret benannte, noch nicht implementierte Apps (29.11.2026)
+
+Der bisherige Masterplan enthält 375 Plätze in 26 Kategorien. Die 227 zuvor unbenannten Plätze sind jetzt in `az-planned-catalog-pro.js` als konkrete HalDo-App-Vorschläge benannt und über `H.Master.getCategoryCatalogApps()` für das System Center sichtbar.
+
+**Verbindliche Statusgrenze:** Diese Einträge sind ausschließlich Planungs-/Katalogeinträge. Sie werden weder in die Kern-Registry noch in den Launcher aufgenommen und sind nicht als implementiert, getestet, gemergt oder veröffentlicht zu verstehen. Erst nach fachlicher Spezifikation, eigenständiger Implementierung, Registry-/Launcher-Integration und App-spezifischer Prüfung darf ihr Status geändert werden.
+
+Die Verteilung lautet: A 12, B 31, C 19, D 13, E 10, F 6, G 9, H 10, I 10, J 8, K 10, L 8, M 0, N 6, O 0, P 6, Q 4, R 7, S 11, T 8, U 12, V 6, W 6, X 3, Y 2, Z 10. Zusammen mit den bereits vorhandenen 147 Kategorie-Zuordnungen ergibt das 375 benannte Planplätze. Die Systemzentrale muss Planbestand, Registry-Status, Modul-/Routenstatus und Funktionsabnahme weiterhin getrennt ausweisen.
+
+
+**Validierter Stand 29.11.2026:** Die Chromium-Abnahme in [Run #249](https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148) bestätigt 375 Kategorie-Zuordnungen, 342 eindeutige Katalog-IDs, 33 Mehrfachzuordnungen, keine unbenannten Planplätze und exakt 227 neue geplante Einträge. Jede Kategorie entspricht exakt ihrer geplanten Kapazität. Diese 227 Einträge bleiben ausdrücklich nicht registriert und nicht implementiert.
+
+
+---
+
+## System Center – sichtbarer Status geplanter Apps
+
+Das System Center weist die 227 neuen A–Z-Vorschläge ausdrücklich als planned-only aus. Diese Trennung wird in Inventar, Detailansicht, CSV-Export und JSON-Fortschrittsbericht beibehalten. Die Kern-Registry und der Launcher werden durch die reine Planung nicht verändert.
+
+Die Projektübersicht enthält eine eigene Kachel für A–Z Planned Catalog Pro. Die CI-Nachweiskarte verlinkt auf den erfolgreichen Run #262 und dessen Code-Commit; Run #263 hat die aktualisierte System-Center-Oberfläche und die Link-/Commit-Anzeige in Chromium erneut geprüft. Erfolgreiche CI-Prüfung bedeutet nicht, dass die 227 Apps implementiert oder fachlich abgenommen sind.

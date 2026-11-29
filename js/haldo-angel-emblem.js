@@ -64,8 +64,8 @@ function install(){
  #${OVERLAY} .h164-emblem .h164-star.one{top:3%;right:13%;animation:h164-star-one 3.6s ease-in-out infinite}
  #${OVERLAY} .h164-emblem .h164-star.two{bottom:12%;left:1%;width:5px;height:5px;animation:h164-star-two 4.2s ease-in-out infinite}
  #${OVERLAY} .h161-halo{z-index:1}
- @keyframes h164-left-wing{0%,100%{transform:rotate(-1deg) scaleX(.99)}48%{transform:rotate(-4deg) scaleX(1.035)}}
- @keyframes h164-right-wing{0%,100%{transform:rotate(1deg) scaleX(.99)}48%{transform:rotate(4deg) scaleX(1.035)}}
+ @keyframes h164-left-wing{0%,100%{transform:rotate(-2deg) scaleX(.95)}24%{transform:rotate(-11deg) scaleX(1.065)}52%{transform:rotate(-3deg) scaleX(1.01)}78%{transform:rotate(-9deg) scaleX(1.05)}}
+ @keyframes h164-right-wing{0%,100%{transform:rotate(2deg) scaleX(.95)}24%{transform:rotate(11deg) scaleX(1.065)}52%{transform:rotate(3deg) scaleX(1.01)}78%{transform:rotate(9deg) scaleX(1.05)}}
  @keyframes h164-emblem-float{0%,100%{transform:translateY(1px) translateZ(22px)}50%{transform:translateY(-7px) translateZ(22px)}}
  @keyframes h164-aura-spin{to{transform:rotate(360deg)}}
  @keyframes h164-ring-breathe{0%,100%{transform:scale(.97);opacity:.72}50%{transform:scale(1.055);opacity:1}}
