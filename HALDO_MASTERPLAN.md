@@ -408,3 +408,14 @@ Der **HalDo Projekt-Explorer** ist als neuer Bereich im System Center Pro vorges
 Details: [docs/HALDO_PROJECT_EXPLORER.md](./docs/HALDO_PROJECT_EXPLORER.md).
 
 **Abnahmegrenze:** Repository- und Syntax-Verträge werden automatisiert geprüft. Echte Browser-Tests, App-Verhaltensprüfungen, Barrierefreiheits- und Mobile-Tests bleiben separate Aufgaben.
+
+
+---
+
+## Entwicklungsstand 29.11.2026 – App-Funktionsprüfung
+
+- System Center Pro enthält nun zusätzlich **Funktion & Abhängigkeiten** als statische Inventur der zur Laufzeit registrierten Apps.
+- Launcher-Dispatch und vorhandene open()-Module werden getrennt erfasst. Eine vorhandene Methode wird nicht als erfolgreicher App-Test bewertet.
+- Die Prüfliste ist nach App-ID/Name/Modul, A–Z-Kategorie und Status filterbar.
+- Der Regressionstest gleicht die dokumentierte Liste expliziter Launcher-Zweige mit index.html, der Anatomie-Bridge und dem System-Center-Launcher ab.
+- **Nicht erledigt:** Browser-Akzeptanztests, Ende-zu-Ende-Datentests, Mobil-/Accessibility-Prüfung sowie tatsächliche Verifikation jeder App-Funktion.
