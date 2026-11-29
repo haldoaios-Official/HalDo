@@ -34,3 +34,15 @@ Die Suche durchsucht Dateimetadaten und Pfade, nicht den Quelltextinhalt. Der Ka
 ## Pflege
 
 Bei Änderungen an Dateien oder Script-Einbindungen muss `project-catalog.json` aus dem neuen Commit-Baum neu erzeugt werden. Der Workflow `validate-visual-assets.yml` führt dafür `scripts/test-project-catalog.mjs` aus.
+
+
+## App-Funktions- und Abhängigkeitsprüfung
+
+Im System Center Pro gibt es zusätzlich den Bereich **Funktion & Abhängigkeiten**. Er nimmt die aktuell zur Laufzeit aus der App-Registry gelesenen Einträge und vergleicht sie mit zwei getrennten Quellcode-Nachweisen:
+
+- **Launcher-Dispatch:** Ein expliziter app.id-Zweig in der bestehenden HalDo.Launch-Kette oder in einer geladenen Integrations-Bridge.
+- **Modul:** Ein Objekt unter der App-ID oder einem dokumentierten Alias mit einer open()-Methode.
+
+Die Ergebnisse werden getrennt ausgewiesen: Route + Modul, Route + generische Basisfunktion, Route ohne Modulnachweis, Modul ohne expliziten Route-Nachweis oder beides nicht nachgewiesen. Die Liste kann nach App, A–Z-Kategorie und Prüfstatus durchsucht und gefiltert werden.
+
+**Wichtige Grenze:** Diese Prüfung ist eine statische Laufzeit-Inventur. Eine gefundene Dispatch-Bedingung oder open()-Methode beweist nicht, dass die App tatsächlich startet, ihre Daten korrekt speichert, mobil funktioniert oder vollständig ist. Dafür sind zusätzliche Browser-Akzeptanztests pro App erforderlich. Die Ansicht darf deshalb keinen Status „fertig“ oder „voll funktionsfähig“ aus Quellcode-Metadaten ableiten.
