@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   visual-assets:
-    name: Visual asset integrity contract
+    name: HalDo visual and system integration contract
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
