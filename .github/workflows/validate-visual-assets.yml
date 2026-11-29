@@ -9,6 +9,7 @@ on:
       - fix/haldo-app-browser-show-all-registered-apps-20261129
       - feature/haldo-live-az-category-browser-20261129
       - feature/haldo-arztbuch-3d-anatomy-launch-20261129
+      - feature/haldo-system-center-command-hub-20261129
     paths:
       - 'visual-assets.json'
       - 'logo.png'
@@ -18,6 +19,7 @@ on:
       - 'js/haldo-welcome-motion.js'
       - 'js/haldo-angel-emblem.js'
       - 'js/haldo-system-center.js'
+      - 'project-catalog.json'
       - 'scripts/test-visual-assets-contract.mjs'
       - '.github/workflows/validate-visual-assets.yml'
 
