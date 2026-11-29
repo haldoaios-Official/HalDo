@@ -9544,7 +9544,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const meta = appTitleMap[id];
       const legacy = legacyCatalogNames[id];
       return meta
-        ? {id, name:meta.name, icon:meta.icon, registered:true}
+        ? {id, name:meta.name, icon:meta.icon, registered:true, nameSource:'registry'}
         : legacy
           ? {id, name:legacy[0], icon:legacy[1], registered:false, catalogOnly:true, nameSource:'legacy-id-label'}
           : {id, name:'Name noch offen', icon:'📦', registered:false};
