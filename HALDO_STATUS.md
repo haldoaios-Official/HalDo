@@ -509,3 +509,28 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 
 - **CI-Nachweis:** GitHub Actions Run #237 erfolgreich auf Test-Commit `6725afa474d4513a02c46c0de2df3f0bac03a2e8`: [Run #237](https://github.com/haldoaios-Official/HalDo/actions/runs/46265680871). Der neue Quality-Sync-Vertragstest, sämtliche bestehenden JavaScript-/Vertragstests und die Chromium-System-Center-Abnahme waren erfolgreich.
 - Der erste Lauf fand eine zu streng escaped Regex-Erwartung im Test für die absichtliche `example.invalid`-Platzhalteradresse. Die Testassertion wurde auf einen direkten Suffixvergleich vereinfacht; der vollständige Folgelauf #237 bestand.
+
+
+## 12. A–Z Planned Catalog Pro – 228 fehlende Planplätze benannt (29.11.2026)
+
+- Neue Datei: `az-planned-catalog-pro.js`. Sie ergänzt **228 eindeutig benannte HalDo-Plan-Apps** als ausdrücklich geplante, nicht registrierte Katalogeinträge.
+- Einbindung in `index.html`: nach den v165/v166-Kategorie-Erweiterungen und vor `system-center-pro.js`. Das System Center liest diese Einträge über die vorhandene `H.Master.getCategoryCatalogApps()`-Schnittstelle ein.
+- Die neuen Einträge werden nicht in die Kern-Registry aufgenommen, erhalten keine Launcher-Route und werden nicht als implementiert ausgegeben. Im System Center bleiben sie Katalog-only / planned-only und ohne erkanntes Modul.
+- Verteilung der 228 neuen Plan-Apps nach Kategorie: A 12, B 31, C 19, D 13, E 10, F 6, G 9, H 10, I 10, J 8, K 10, L 8, M 0, N 6, O 0, P 6, Q 4, R 7, S 12, T 8, U 12, V 6, W 6, X 3, Y 2, Z 10.
+- Zusammen mit dem zuvor dokumentierten Katalog ergeben sich rechnerisch 375 Kategorie-Zuordnungen, 342 eindeutige Katalog-IDs und 33 Mehrfachzuordnungen. Die Kern-Registry wird dadurch nicht vergrößert.
+- Neue Prüfung: `scripts/test-az-planned-catalog.mjs` prüft 228 Einträge, eindeutige IDs, HalDo-Namensgebung, planned-only-Metadaten und den Erhalt vorhandener Katalogeinträge.
+- `scripts/test-system-center-browser.mjs` prüft zusätzlich 375 Zuordnungen, 342 IDs, 33 Mehrfachzuordnungen, null unbenannte Planplätze sowie alle 228 geplanten Einträge als catalog-only / planned-only / missing.
+- Der erste CI-Lauf [#242](https://github.com/haldoaios-Official/HalDo/actions/runs/46266239141) bestand den Syntax-Check des neuen Katalogs, scheiterte aber im neuen Test, weil die `.mjs`-Testdatei CommonJS-`require` verwendete, obwohl das Repository ES-Module nutzt. Der Test wurde auf native ES-Module-Imports umgestellt (Commit `c122e21194ca75db25da44faebea52f67b78e746`). Danach wurde der Browser-Test um die vollständige 228er-Integrationsprüfung ergänzt (Commit `f8ad379dcad9f743d2b9ef42654b13bfcc6c9a8e`). Für diese korrigierten Commits liegt in der aktuellen Actions-Abfrage noch kein neuer Lauf vor; **die neue Funktion ist daher noch nicht CI-abgenommen**.
+- Die direkte Branch-Gegenüberstellung meldet aktuell `diverged`, 300 Commits voraus und 1 zurück. Das ersetzt keine PR-Mergeprüfung. `main` wurde nicht geändert; es wurde nichts gemergt oder veröffentlicht.
+
+| Kategorie | Neue geplante Einträge | Kategorie | Neue geplante Einträge | Kategorie | Neue geplante Einträge |
+|---|---:|---|---:|---|---:|
+| A | 12 | J | 8 | S | 12 |
+| B | 31 | K | 10 | T | 8 |
+| C | 19 | L | 8 | U | 12 |
+| D | 13 | M | 0 | V | 6 |
+| E | 10 | N | 6 | W | 6 |
+| F | 6 | O | 0 | X | 3 |
+| G | 9 | P | 6 | Y | 2 |
+| H | 10 | Q | 4 | Z | 10 |
+| I | 10 | R | 7 | **Summe** | **228** |
