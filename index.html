@@ -13213,13 +13213,15 @@ try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('ha
 #haldo-v161-welcome .h161-button:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(255,196,91,.42)}
 #haldo-v161-welcome .h161-button:focus-visible{outline:3px solid #fff0bd;outline-offset:4px}
 #haldo-v161-welcome .h161-small{margin-top:12px;color:rgba(218,226,246,.55);font-size:10px}
+#haldo-v161-welcome .h161-author{margin-top:10px;font-size:clamp(12px,1.4vw,14px);font-weight:800;letter-spacing:.13em;text-transform:uppercase;background:linear-gradient(90deg,#b77b2d,#fff1bc 25%,#eac56d 52%,#fff5d6 76%,#b77b2d);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 18px rgba(255,209,111,.18);animation:h161-author-glow 7s linear infinite}
+@keyframes h161-author-glow{to{background-position:220% center}}
 @media(max-width:620px){#haldo-v161-welcome{padding:9px}#haldo-v161-welcome .h161-shell{padding:15px 12px;border-radius:22px}#haldo-v161-welcome .h161-stage{height:210px}#haldo-v161-welcome .h161-portrait{width:132px;height:132px}#haldo-v161-welcome .h161-title{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#haldo-v161-welcome *,#haldo-v161-welcome:before{animation:none!important;transition:none!important}}
 </style>
 <script id="haldo-v161-global-welcome">
 (function(){
 'use strict';
-var H=window.HalDo=window.HalDo||{},BUILD='164.0.0',OVERLAY_ID='haldo-v161-welcome';
+var H=window.HalDo=window.HalDo||{},BUILD='166.0.0',OVERLAY_ID='haldo-v161-welcome';
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
@@ -13245,7 +13247,7 @@ var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'H
 var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
 var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max');
-root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" src="logo.png" alt="HalDo Logo mit Porträt"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p><div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
+root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" src="logo.png" alt="HalDo Logo mit Porträt"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p><div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div><div class="h161-author">Präsentiert von Halil Donma · HalDo</div></div>';
 document.body.appendChild(root);
 var buttonEl=root.querySelector('button');
 buttonEl.addEventListener('click',function(){
