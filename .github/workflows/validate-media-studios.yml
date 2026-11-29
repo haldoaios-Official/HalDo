@@ -31,6 +31,7 @@ on:
       - 'bild-studio.html'
       - 'ai-core.js'
       - 'scripts/test-ai-provider-model-defaults.mjs'
+      - 'docs/haldo-full-system-audit-2026-11-29.md'
       - 'js/haldo-angel-emblem.js'
       - 'scripts/test-system-center-contract.mjs'
       - 'docs/haldo-quality-sync.openapi.json'
