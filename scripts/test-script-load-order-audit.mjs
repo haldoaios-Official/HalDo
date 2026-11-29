@@ -33,7 +33,8 @@ export function inspectScriptOrder(html) {
     ['three.js', 'DRACOLoader.js'],
     ['js/haldo-living-identity.js', 'js/haldo-identity-bridge.js'],
     ['js/haldo-identity-bridge.js', 'js/haldo-welcome-motion.js'],
-    ['js/haldo-welcome-motion.js', 'js/haldo-angel-emblem.js']
+    ['js/haldo-welcome-motion.js', 'js/haldo-angel-emblem.js'],
+    ['system-center-pro.js', 'app-dependency-monitor-pro.js']
   ];
   const orderViolations = [];
   for (const [beforeName, afterName] of constraints) {
