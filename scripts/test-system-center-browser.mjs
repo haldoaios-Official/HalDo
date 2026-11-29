@@ -82,13 +82,13 @@ try {
   const commitMatch = evidenceText.match(/\b([a-f0-9]{40})\b/i);
   assert.ok(runMatch, 'System Center shows a numbered GitHub Actions run');
   assert.ok(commitMatch, 'System Center shows the full tested commit SHA');
-  assert.equal(runMatch[1], '249', 'System Center points to the latest successful A-Z catalog acceptance run');
-  assert.equal(commitMatch[1], '37097f53ab808f8baca75c87a57e3ef73aaf1ac2', 'System Center points to the exact code commit accepted by Run #249');
+  assert.equal(runMatch[1], '262', 'System Center points to the latest successful A-Z catalog acceptance run');
+  assert.equal(commitMatch[1], '179403544a3ebd0870b28fb9be67fddee78b947a', 'System Center points to the exact code commit accepted by Run #249');
   assert.match(await root.innerText(), /A–Z Planned Catalog Pro/);
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
   const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
   const commitLink = evidence.locator('a[href*="/commit/"]');
-  assert.equal(await actionsLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148', 'The CI link opens the exact Actions run associated with the displayed run number');
+  assert.equal(await actionsLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/actions/runs/46267917781', 'The CI link opens the exact Actions run associated with the displayed run number');
   assert.equal(await commitLink.getAttribute('href'), `https://github.com/haldoaios-Official/HalDo/commit/${commitMatch[1]}`, 'The commit link matches the visible tested SHA');
   assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
