@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "product": "HalDo AI OS Pro Max Professional",
+  "policy": {
+    "preserveOriginalPortrait": true,
+    "portraitAsset": "logo.png",
+    "neverReplacePortraitWithGeneratedAvatar": true,
+    "useOnlyRepositoryTrackedAssets": true,
+    "doNotTreatDecorativeImageAsFunctionalFeature": true
+  },
+  "assets": [
+    {
+      "id": "haldo-brand-portrait",
+      "path": "logo.png",
+      "type": "image",
+      "role": "brand-portrait",
+      "status": "verified-in-repository",
+      "usage": ["welcome-screen", "app-header", "brand-profile"],
+      "alt": "Originales HalDo-Markenporträt",
+      "preserveOriginal": true
+    },
+    {
+      "id": "haldo-cyborg-visual",
+      "path": "cyborg.png",
+      "type": "image",
+      "role": "cyborg-concept",
+      "status": "verified-in-repository",
+      "usage": ["cyborg-experience", "avatar-selection-preview"],
+      "alt": "HalDo-Cyborg-Konzeptbild",
+      "preserveOriginal": true
+    },
+    {
+      "id": "haldo-earth-visual",
+      "path": "earth.png",
+      "type": "image",
+      "role": "planetary-background",
+      "status": "verified-in-repository",
+      "usage": ["cosmic-dashboard", "world-and-space-experience"],
+      "alt": "Erde als kosmisches Motiv",
+      "preserveOriginal": true
+    }
+  ],
+  "motionDesign": {
+    "sun": "css-and-svg-in-js/haldo-welcome-motion.js",
+    "starfield": "css-and-svg-in-js/haldo-welcome-motion.js",
+    "angelWings": "svg-in-js/haldo-angel-emblem.js",
+    "reducedMotionRequired": true
+  },
+  "notYetVerified": [
+    {
+      "path": "haldo-face.jpg",
+      "reason": "Legacy image; intended role and relationship to the original portrait must be confirmed before automatic use."
+    }
+  ]
+}
