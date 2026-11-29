@@ -9,7 +9,7 @@ const contract = JSON.parse(readFileSync(resolve(here, "../docs/haldo-quality-sy
 assert.equal(contract.openapi, "3.1.0");
 assert.equal(contract.info.version, "1.0.0");
 assert.equal(contract["x-haldo-contract-status"], "proposed-not-deployed");
-assert.match(contract.servers[0].url, /example\\.invalid$/, "The server URL must remain an explicit placeholder");
+assert.ok(contract.servers[0].url.endsWith("example.invalid"), "The server URL must remain an explicit placeholder");
 assert.deepEqual(contract.security, [{ BearerAuth: [] }]);
 assert.equal(contract.components.securitySchemes.BearerAuth.scheme, "bearer");
 assert.equal(contract.components.securitySchemes.BearerAuth.bearerFormat, "JWT");
