@@ -104,6 +104,8 @@ try {
   assert.match(await root.innerText(), /HalDo AI Core – Provider-Pflege/);
   assert.match(await root.innerText(), /HalDo Welcome – Goldener Engel/);
   assert.match(await root.innerText(), /Präsentiert von Halil Donma · HalDo/);
+  const auditLink = root.locator('a[href*="docs/haldo-full-system-audit-2026-11-29.md"]');
+  assert.equal(await auditLink.count(), 1, 'System Center links to the full repository audit document');
   // Wait for the OS boot overlay to finish before interacting with app controls.
   await page.locator('#loader').waitFor({ state: 'detached', timeout: 10000 });
 
