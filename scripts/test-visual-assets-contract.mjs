@@ -68,4 +68,20 @@ assert.ok(!activeBrowser.includes('CAT_APPS'), 'Static sample category catalog m
 assert.ok(!categoryRenderer.includes('data-open-app'), 'Category examples must not open fake generic splash cards');
 assert.ok(categoryRenderer.includes("role=\"button\" tabindex=\"0\""), 'Category app tiles must support keyboard navigation');
 
+
+const anatomyLauncher = read('js/haldo-anatomy-integration.js');
+const anatomyPage = read('anatomie.html');
+assert.ok(html.includes("id:'anatomy', n:'HalDo 3D Anatomie Pro Max'"), '3D anatomy must have a named registry entry');
+assert.ok(html.includes('js/haldo-anatomy-integration.js'), '3D anatomy launcher must load in the OS');
+assert.ok(anatomyLauncher.includes('H.Anatomy3D = app'));
+assert.ok(anatomyLauncher.includes("entry.id === 'anatomy'"));
+assert.ok(anatomyLauncher.includes('src="anatomie.html"'));
+assert.ok(anatomyLauncher.includes('H.Win.open'));
+new Script(anatomyLauncher, { filename: 'js/haldo-anatomy-integration.js' });
+assert.ok(anatomyPage.includes('id="load-retry"'), '3D viewer must expose a retry control');
+assert.ok(anatomyPage.includes('function loadModel()'));
+assert.ok(anatomyPage.includes('retryButton.addEventListener'), 'Retry control must be connected');
+assert.ok(anatomyPage.includes('gltfLoader.load('), 'Viewer must retain its GLTF model loader');
+assert.ok(anatomyPage.includes('MODEL_URL'), 'Viewer model source must remain explicit');
+
 console.log('HalDo visual asset integrity contract: PASS');
