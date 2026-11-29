@@ -506,3 +506,6 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - Der Workflow `.github/workflows/validate-media-studios.yml` führt diesen Test bei Änderungen am API-Vertrag oder Testskript aus.
 - **Noch nicht implementiert:** API-Server, Identity-Provider, Datenbank, Token-Ausstellung/-Validierung, Laufzeit-Autorisierung und Synchronisierung. Ein OpenAPI-Vertrag ist keine aktive API.
 - **CI-Nachweis:** wird nach Abschluss des Workflows auf diesem Commit ergänzt.
+
+- **CI-Nachweis:** GitHub Actions Run #237 erfolgreich auf Test-Commit `6725afa474d4513a02c46c0de2df3f0bac03a2e8`: [Run #237](https://github.com/haldoaios-Official/HalDo/actions/runs/46265680871). Der neue Quality-Sync-Vertragstest, sämtliche bestehenden JavaScript-/Vertragstests und die Chromium-System-Center-Abnahme waren erfolgreich.
+- Der erste Lauf fand eine zu streng escaped Regex-Erwartung im Test für die absichtliche `example.invalid`-Platzhalteradresse. Die Testassertion wurde auf einen direkten Suffixvergleich vereinfacht; der vollständige Folgelauf #237 bestand.
