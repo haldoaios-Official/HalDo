@@ -95,6 +95,10 @@ try {
   assert.match(await root.innerText(), /Versionsangaben stimmen überein\./, 'System Center confirms version metadata consistency');
   assert.match(await root.innerText(), /PR #7 ist offen/);
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
+  const unnamedCatalogEntries = await page.evaluate(() => window.HalDo.SystemCenter.unresolvedCatalogEntries());
+  console.log('HALDO_UNRESOLVED_CATALOG_ENTRIES=' + JSON.stringify(unnamedCatalogEntries));
+  assert.ok(Array.isArray(unnamedCatalogEntries), 'System Center returns a diagnostic list of remaining unnamed catalog entries');
+  assert.equal(unnamedCatalogEntries.length, Number((await page.evaluate(() => window.HalDo.SystemCenter.plan())).catalogUnnamed), 'Diagnostic list matches the visible unnamed catalog count');
   const actionsLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions"]');
   const prLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/pull/7"]');
   assert.equal(await actionsLink.count(), 1, 'System Center links to the live Actions workflow list instead of a stale run');
