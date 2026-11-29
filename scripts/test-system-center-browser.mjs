@@ -99,6 +99,10 @@ try {
   console.log('HALDO_UNRESOLVED_CATALOG_ENTRIES=' + JSON.stringify(unnamedCatalogEntries));
   assert.ok(Array.isArray(unnamedCatalogEntries), 'System Center returns a diagnostic list of remaining unnamed catalog entries');
   assert.equal(unnamedCatalogEntries.length, Number((await page.evaluate(() => window.HalDo.SystemCenter.plan())).catalogUnnamed), 'Diagnostic list matches the visible unnamed catalog count');
+  assert.equal(unnamedCatalogEntries.length, 0, 'All legacy category IDs now have display names; no placeholder labels remain');
+  const legacyNamed = await page.evaluate(() => ['chat','fitness','symptom','meds','anatomy','job-search','video','gallery','browser','cloud','backup','trip','code-editor','terminal','devtools'].map(id => window.HalDo.SystemCenter.inventory().find(app => app.id === id)));
+  assert.equal(legacyNamed.length, 15);
+  assert.ok(legacyNamed.every(app => app && app.name.startsWith('HalDo ') && app.registrationLabel === 'Nur A–Z-Katalog'), 'Legacy labels carry HalDo names but remain unregistered and catalog-only');
   const actionsLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions"]');
   const prLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/pull/7"]');
   assert.equal(await actionsLink.count(), 1, 'System Center links to the live Actions workflow list instead of a stale run');
