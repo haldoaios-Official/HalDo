@@ -348,8 +348,17 @@ try {
     empty: window.HalDo.LivingAvatar.isAllowedBackendUrl('')
   }));
   assert.deepEqual(backendPolicy, {https:true,localhost:true,loopback:true,publicHttp:false,credentials:false,empty:false}, 'Living Avatar only allows HTTPS in production or credential-free loopback HTTP for local development');
-  await portrait.evaluate(image => image.dispatchEvent(new Event('error')));
-  assert.equal(await portrait.isHidden(), true, 'Portrait is hidden after a simulated image load error');
+  const fallbackTriggered = await portrait.evaluate(image => new Promise(resolve => {
+    image.addEventListener('error', () => resolve(true), { once: true });
+    image.src = '/__haldo_missing_portrait_test__.png';
+  }));
+  assert.equal(fallbackTriggered, true, 'A real missing-image response triggers the portrait fallback handler');
+  await page.waitForFunction(() => {
+    const image = document.querySelector('[data-avatar-portrait]');
+    const face = document.querySelector('[data-avatar-face-fallback]');
+    return !!(image && face && image.hidden && !face.hidden);
+  }, null, { timeout: 5000 });
+  assert.equal(await portrait.isHidden(), true, 'Portrait is hidden after a real image load error');
   assert.equal(await livingRoot.locator('[data-avatar-face-fallback]').isVisible(), true, 'Existing CSS face remains visible as a fallback when the portrait cannot load');
 
   await page.setViewportSize({ width: 390, height: 844 });
