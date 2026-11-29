@@ -241,6 +241,13 @@ try {
   assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'The exported progress report counts app-specific acceptance criteria');
   assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'All criteria remain untested until evidence exists');
   assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
+  assert.equal(progressReport.summary.categoryAssignments, 375, 'All 375 planned slots have explicit named catalog entries');
+  assert.equal(progressReport.summary.uniqueCatalogIds, 342, 'The named plan keeps 342 unique IDs and preserves cross-category reuse');
+  assert.equal(progressReport.summary.duplicateCategoryAssignments, 33, 'Cross-category duplicate placements remain visible');
+  assert.equal(progressReport.summary.planSlotsWithoutCatalogId, 0, 'No planned slot is left unnamed in the A-Z catalog');
+  const namedPlanApps = progressReport.apps.filter(item => item.id.startsWith('planned-'));
+  assert.equal(namedPlanApps.length, 228, 'All 228 newly named entries are present in the live System Center inventory');
+  assert.ok(namedPlanApps.every(item => item.catalogOnly === true && item.registration === 'planned-only' && item.status === 'missing'), 'Newly named plan entries remain unregistered and are not marked implemented');
   assert.equal(progressReport.summary.categoryCount, 26, 'The report includes all 26 A-Z categories');
   assert.equal(progressReport.categories.length, 26, 'Each A-Z category has a separate progress record');
   assert.equal(progressReport.interpretation.unassignedSlotsHaveNoInventedAppIds, true, 'Unassigned slots are not fabricated as app IDs');
