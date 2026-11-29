@@ -101,7 +101,11 @@ try {
   const category = root.locator('select').nth(1);
   const rows = root.locator('tbody tr');
 
-  assert.ok(await rows.count() > 0, 'The inventory renders app rows');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hdsc-root');
+    return !!(root && root.querySelectorAll('tbody tr').length > 0);
+  }, null, { timeout: 10000 });
+  assert.ok(await rows.count() > 0, 'The inventory renders app rows after its deferred initial render');
   assert.equal(await status.locator('option').count(), 8, 'All seven runtime status filters plus All are available');
   assert.ok(await category.locator('option').count() >= 27, 'All 26 A–Z categories plus the two general options are available');
 
