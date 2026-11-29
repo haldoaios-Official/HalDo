@@ -327,21 +327,70 @@
     var records = store[String(appId || '')];
     return Array.isArray(records) ? records.slice() : [];
   }
+  function summarizeEvidence(records) {
+    var summary = {
+      count:0, passed:0, failed:0, blocked:0,
+      latestResult:'not-recorded',
+      latestResultLabel:'Kein Prüfnachweis',
+      latestTestedAt:'', latestVersion:'', latestTester:''
+    };
+    var latest = null;
+    var latestTimestamp = -Infinity;
+    (Array.isArray(records) ? records : []).forEach(function (record,index) {
+      if (!record || typeof record !== 'object') return;
+      summary.count += 1;
+      if (record.result === 'passed') summary.passed += 1;
+      else if (record.result === 'failed') summary.failed += 1;
+      else if (record.result === 'blocked') summary.blocked += 1;
+      var timestamp = Date.parse(String(record.recordedAt || ''));
+      if (!Number.isFinite(timestamp)) timestamp = Date.parse(String(record.testedAt || '') + 'T23:59:59Z');
+      if (!Number.isFinite(timestamp)) timestamp = index;
+      if (!latest || timestamp >= latestTimestamp) {
+        latest = record;
+        latestTimestamp = timestamp;
+      }
+    });
+    if (latest) {
+      summary.latestResult = ['passed','failed','blocked'].indexOf(latest.result) !== -1 ? latest.result : 'unknown';
+      summary.latestResultLabel = summary.latestResult === 'passed' ? 'Letzter Test: Bestanden'
+        : (summary.latestResult === 'failed' ? 'Letzter Test: Fehlgeschlagen'
+        : (summary.latestResult === 'blocked' ? 'Letzter Test: Blockiert' : 'Letzter Test: Ergebnis unbekannt'));
+      summary.latestTestedAt = String(latest.testedAt || '');
+      summary.latestVersion = String(latest.version || '');
+      summary.latestTester = String(latest.tester || '');
+    }
+    return summary;
+  }
   function saveAppEvidence(appId,record) {
-    if (!appId || !record || !record.tester || !record.testedAt || !record.version || !record.result) {
-      return {ok:false,error:'Tester, Testdatum, getestete Version und Ergebnis sind Pflichtfelder.'};
+    if (!appId || !record || typeof record !== 'object' || Array.isArray(record)) {
+      return {ok:false,error:'App, Tester, Testdatum, getestete Version und Ergebnis sind Pflichtfelder.'};
+    }
+    var key = String(appId).trim();
+    var tester = String(record.tester == null ? '' : record.tester).trim();
+    var testedAt = String(record.testedAt == null ? '' : record.testedAt);
+    var version = String(record.version == null ? '' : record.version).trim();
+    var result = String(record.result == null ? '' : record.result);
+    var parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(testedAt) ? new Date(testedAt + 'T00:00:00.000Z') : null;
+    if (!key || !tester || !version || !parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0,10) !== testedAt) {
+      return {ok:false,error:'Tester, ein gültiges Testdatum und eine getestete Version müssen ausgefüllt sein.'};
+    }
+    if (['passed','failed','blocked'].indexOf(result) === -1) {
+      return {ok:false,error:'Testergebnis muss Bestanden, Fehlgeschlagen oder Blockiert sein.'};
     }
     try {
+      if (!getInventory().some(function (app) { return app.id === key; })) {
+        return {ok:false,error:'Für diese App-ID existiert kein Eintrag im aktuellen HalDo-Inventar.'};
+      }
       var store = readEvidenceStore();
-      var key = String(appId);
       if (!Array.isArray(store[key])) store[key] = [];
+      if (store[key].length >= 1000) return {ok:false,error:'Maximal 1.000 Prüfnachweise pro App erlaubt.'};
       store[key].push({
         id:'evidence-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8),
-        tester:String(record.tester).trim().slice(0,120),
-        testedAt:String(record.testedAt).slice(0,10),
-        version:String(record.version).trim().slice(0,120),
+        tester:tester.slice(0,120),
+        testedAt:testedAt,
+        version:version.slice(0,120),
         reviewer:String(record.reviewer || '').trim().slice(0,120),
-        result:String(record.result),
+        result:result,
         issueRef:String(record.issueRef || '').trim().slice(0,300),
         notes:String(record.notes || '').trim().slice(0,3000),
         recordedAt:new Date().toISOString()
@@ -500,6 +549,8 @@
       var metadata = getAppMetadata(app);
       var guidance = getAppGuidance(app,status);
       var acceptancePlan = buildAcceptancePlan(app,status,metadata);
+      var evidenceRecords = getAppEvidence(app.id);
+      var evidenceSummary = summarizeEvidence(evidenceRecords);
       return {
         id:String(app.id || ''),
         name:String(app.n || app.name || app.id || 'Unbenannte App'),
@@ -529,9 +580,10 @@
         implementationLabel:guidance.implementationLabel,
         nextSteps:guidance.nextSteps,
         verificationNote:guidance.verificationNote,
-        acceptanceStatus:getAppEvidence(app.id).length ? 'evidence-recorded-not-accepted' : 'not-recorded',
-        acceptanceStatusLabel:getAppEvidence(app.id).length ? getAppEvidence(app.id).length + ' Nachweis(e) erfasst · Kriterien noch nicht einzeln abgenommen' : 'Keine app-spezifische Funktionsabnahme dokumentiert',
-        evidenceRecords:getAppEvidence(app.id),
+        acceptanceStatus:evidenceSummary.count ? 'evidence-recorded-not-accepted' : 'not-recorded',
+        acceptanceStatusLabel:evidenceSummary.count ? evidenceSummary.count + ' Nachweis(e) erfasst · Kriterien noch nicht einzeln abgenommen' : 'Keine app-spezifische Funktionsabnahme dokumentiert',
+        evidenceSummary:evidenceSummary,
+        evidenceRecords:evidenceRecords,
         acceptancePlan:acceptancePlan,
         deliveryStatusLabel:'Merge und Veröffentlichung werden separat auf PR-/Release-Ebene nachgewiesen'
       };
@@ -645,8 +697,8 @@
   }
   function exportInventory() {
     var rows = getInventory();
-    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
-      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.planStatus,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
+    var csv = [['Kategorie(n)','App','App-ID','Registrierung','Planstatus','Zweck','Beschreibung','Funktionsumfang','Profilstatus','Metadatenquelle','Erkanntes Modul','Status','Funktionsabnahme','Letzter app-spezifischer Test','Bestanden','Fehlgeschlagen','Blockiert','Abnahmekriterien','Erfasste Nachweise','Merge / Veröffentlichung','Hinweis']].concat(rows.map(function (r) {
+      return [r.categories.length ? r.categories.join(', ') : '—',r.name,r.id,r.registrationLabel,r.planStatus,r.purpose || '—',r.description || '—',r.featureSummary || '—',r.metadataStatusLabel,r.metadataSource,r.module || '—',r.statusLabel,r.acceptanceStatusLabel,r.evidenceSummary.latestResultLabel,r.evidenceSummary.passed,r.evidenceSummary.failed,r.evidenceSummary.blocked,r.acceptancePlan.criteria.length + ' Kriterien · alle offen',r.evidenceRecords.length,r.deliveryStatusLabel,r.detail];
     })).map(function (row) {
       return row.map(csvCell).join(';');
     }).join('\r\n');
@@ -659,7 +711,7 @@
     });
     var inventory = getInventory();
     return {
-      schemaVersion:4,
+      schemaVersion:5,
       reportType:'haldo-az-development-progress',
       generatedAt:new Date().toISOString(),
       summary:{
@@ -680,7 +732,12 @@
         undocumentedProfiles:inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,
         appsWithAcceptancePlans:inventory.filter(function (item) { return item.acceptancePlan && item.acceptancePlan.criteria.length; }).length,
         acceptanceCriteriaTotal:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.length : 0); },0),
-        acceptanceCriteriaNotTested:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.filter(function (criterion) { return criterion.status !== 'passed'; }).length : 0); },0)
+        acceptanceCriteriaNotTested:inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.filter(function (criterion) { return criterion.status !== 'passed'; }).length : 0); },0),
+        appsWithManualEvidence:inventory.filter(function (item) { return item.evidenceSummary.count > 0; }).length,
+        manualEvidenceRecords:inventory.reduce(function (total,item) { return total + item.evidenceSummary.count; },0),
+        manualEvidencePassed:inventory.reduce(function (total,item) { return total + item.evidenceSummary.passed; },0),
+        manualEvidenceFailed:inventory.reduce(function (total,item) { return total + item.evidenceSummary.failed; },0),
+        manualEvidenceBlocked:inventory.reduce(function (total,item) { return total + item.evidenceSummary.blocked; },0)
       },
       categories:categories,
       apps:inventory,
@@ -694,6 +751,8 @@
         acceptancePlanIsNotAcceptanceEvidence:true,
         evidenceStorageIsBrowserLocal:true,
         evidenceRecordsAreNotAutomaticAcceptance:true,
+        manualEvidenceSummaryIsPerApp:true,
+        manualEvidenceIsNotCiEvidence:true,
         evidenceBackupIsManualAndPortable:true,
         evidenceImportValidatesAndDeduplicates:true,
         mergeAndPublicationAreTrackedAtPullRequestOrReleaseLevel:true,
@@ -708,7 +767,7 @@
   function open() {
     var rootId = 'haldo-system-center-' + Date.now().toString(36);
     var html = '<div id="' + rootId + '" class="hdsc-root"><style>' +
-      '.hdsc-root{height:100%;overflow:auto;padding:14px;box-sizing:border-box;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdsc-root *{box-sizing:border-box}.hdsc-hero{padding:16px;border:1px solid rgba(0,220,235,.25);border-radius:16px;background:linear-gradient(120deg,rgba(0,160,210,.17),rgba(120,75,210,.17));margin-bottom:12px}.hdsc-title{font-size:20px;font-weight:850;letter-spacing:-.3px}.hdsc-muted{font-size:11px;opacity:.7}.hdsc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hdsc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.hdsc-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(20,50,80,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdsc-btn:disabled{opacity:.45;cursor:not-allowed}.hdsc-btn.primary{border-color:var(--accent,#00d5ed);background:rgba(0,190,220,.14)}.hdsc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.hdsc-stat{padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28);min-width:0}.hdsc-value{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}.hdsc-label{font-size:10px;opacity:.7;margin-top:3px}.hdsc-section{margin-top:13px;padding:13px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:13px;background:rgba(8,28,50,.2)}.hdsc-section h3{margin:0 0 9px;font-size:14px}.hdsc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hdsc-cat{padding:10px;border:1px solid var(--border,rgba(120,180,220,.18));border-radius:10px;background:rgba(0,0,0,.13);text-align:left;color:inherit;width:100%;cursor:pointer;font:inherit}.hdsc-cat:hover,.hdsc-cat:focus-visible{border-color:var(--accent,#00d5ed);outline:none;background:rgba(0,150,190,.1)}.hdsc-cat b{display:block;font-size:13px}.hdsc-cat small{display:block;font-size:10px;opacity:.75;margin-top:3px;line-height:1.5}.hdsc-cat strong{font-size:10px;font-weight:750;color:var(--accent,#00d5ed)}.hdsc-progress{height:5px;margin-top:8px;overflow:hidden;border-radius:99px;background:rgba(120,160,190,.16)}.hdsc-progress span{display:block;height:100%;border-radius:inherit;background:var(--accent,#00d5ed)}.hdsc-tools{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 160px auto;gap:8px;margin:10px 0}.hdsc-input{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--border,rgba(120,180,220,.28));border-radius:9px;background:rgba(0,0,0,.2);color:inherit}.hdsc-table{width:100%;border-collapse:collapse;font-size:11px}.hdsc-table th{text-align:left;opacity:.65;font-weight:650;padding:8px 7px;border-bottom:1px solid var(--border,rgba(120,180,220,.2))}.hdsc-table td{padding:8px 7px;border-bottom:1px solid rgba(120,180,220,.1);vertical-align:middle}.hdsc-table tr:last-child td{border-bottom:0}.hdsc-appname{font-weight:750}.hdsc-id{font-size:10px;opacity:.58}.hdsc-status{display:inline-block;padding:4px 7px;border-radius:7px;background:rgba(130,150,180,.12);white-space:nowrap}.hdsc-status.native{color:#7fffd4;background:rgba(0,200,140,.12)}.hdsc-status.dedicated{color:#9ed4ff;background:rgba(50,130,220,.13)}.hdsc-status.generic{color:#ffd27d;background:rgba(230,160,20,.12)}.hdsc-status.route{color:#e0c3ff;background:rgba(150,90,220,.14)}.hdsc-status.routeReady{color:#7fffd4;background:rgba(0,200,140,.12)}.hdsc-status.moduleUnrouted{color:#ffd27d;background:rgba(230,160,20,.12)}.hdsc-status.missing{color:#ffabb2;background:rgba(220,70,90,.12)}.hdsc-note{padding:10px;border:1px solid rgba(230,170,50,.25);border-radius:10px;background:rgba(230,170,50,.07);font-size:11px;margin-top:9px}.hdsc-footer{opacity:.55;font-size:10px;margin-top:12px}.hdsc-count{font-variant-numeric:tabular-nums}.hdsc-empty{padding:20px;text-align:center;opacity:.65}.hdsc-tablewrap{overflow:auto}.hdsc-detail{margin-top:12px;padding:14px;border:1px solid var(--accent,rgba(0,210,230,.35));border-radius:12px;background:rgba(0,120,160,.07)}.hdsc-detail h4{margin:0 0 5px;font-size:15px}.hdsc-detail p{margin:7px 0;font-size:11px}.hdsc-detail ol{margin:7px 0 0;padding-left:22px}.hdsc-detail li{margin:5px 0;font-size:11px}.hdsc-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.hdsc-detail-cell{padding:8px;border:1px solid var(--border,rgba(120,180,220,.18));border-radius:8px;min-width:0}.hdsc-detail-cell small{display:block;opacity:.65;font-size:10px}.hdsc-detail-cell b{display:block;font-size:11px;overflow-wrap:anywhere}@media(max-width:680px){.hdsc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hdsc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdsc-tools{grid-template-columns:1fr 1fr}.hdsc-tools input{grid-column:1/-1}.hdsc-table{min-width:650px}}@media(max-width:430px){.hdsc-grid{grid-template-columns:1fr 1fr}.hdsc-root{padding:8px}}' +
+      '.hdsc-root{height:100%;overflow:auto;padding:14px;box-sizing:border-box;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdsc-root *{box-sizing:border-box}.hdsc-hero{padding:16px;border:1px solid rgba(0,220,235,.25);border-radius:16px;background:linear-gradient(120deg,rgba(0,160,210,.17),rgba(120,75,210,.17));margin-bottom:12px}.hdsc-title{font-size:20px;font-weight:850;letter-spacing:-.3px}.hdsc-muted{font-size:11px;opacity:.7}.hdsc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hdsc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.hdsc-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(20,50,80,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdsc-btn:disabled{opacity:.45;cursor:not-allowed}.hdsc-btn.primary{border-color:var(--accent,#00d5ed);background:rgba(0,190,220,.14)}.hdsc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.hdsc-stat{padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28);min-width:0}.hdsc-value{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}.hdsc-label{font-size:10px;opacity:.7;margin-top:3px}.hdsc-section{margin-top:13px;padding:13px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:13px;background:rgba(8,28,50,.2)}.hdsc-section h3{margin:0 0 9px;font-size:14px}.hdsc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hdsc-cat{padding:10px;border:1px solid var(--border,rgba(120,180,220,.18));border-radius:10px;background:rgba(0,0,0,.13);text-align:left;color:inherit;width:100%;cursor:pointer;font:inherit}.hdsc-cat:hover,.hdsc-cat:focus-visible{border-color:var(--accent,#00d5ed);outline:none;background:rgba(0,150,190,.1)}.hdsc-cat b{display:block;font-size:13px}.hdsc-cat small{display:block;font-size:10px;opacity:.75;margin-top:3px;line-height:1.5}.hdsc-cat strong{font-size:10px;font-weight:750;color:var(--accent,#00d5ed)}.hdsc-progress{height:5px;margin-top:8px;overflow:hidden;border-radius:99px;background:rgba(120,160,190,.16)}.hdsc-progress span{display:block;height:100%;border-radius:inherit;background:var(--accent,#00d5ed)}.hdsc-tools{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 160px auto;gap:8px;margin:10px 0}.hdsc-input{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--border,rgba(120,180,220,.28));border-radius:9px;background:rgba(0,0,0,.2);color:inherit}.hdsc-table{width:100%;border-collapse:collapse;font-size:11px}.hdsc-table th{text-align:left;opacity:.65;font-weight:650;padding:8px 7px;border-bottom:1px solid var(--border,rgba(120,180,220,.2))}.hdsc-table td{padding:8px 7px;border-bottom:1px solid rgba(120,180,220,.1);vertical-align:middle}.hdsc-table tr:last-child td{border-bottom:0}.hdsc-appname{font-weight:750}.hdsc-id{font-size:10px;opacity:.58}.hdsc-status{display:inline-block;padding:4px 7px;border-radius:7px;background:rgba(130,150,180,.12);white-space:nowrap}.hdsc-status.native{color:#7fffd4;background:rgba(0,200,140,.12)}.hdsc-status.dedicated{color:#9ed4ff;background:rgba(50,130,220,.13)}.hdsc-status.generic{color:#ffd27d;background:rgba(230,160,20,.12)}.hdsc-status.route{color:#e0c3ff;background:rgba(150,90,220,.14)}.hdsc-status.routeReady{color:#7fffd4;background:rgba(0,200,140,.12)}.hdsc-status.moduleUnrouted{color:#ffd27d;background:rgba(230,160,20,.12)}.hdsc-status.missing{color:#ffabb2;background:rgba(220,70,90,.12)}.hdsc-status.passed{color:#7fffd4;background:rgba(0,200,140,.12)}.hdsc-status.failed{color:#ffabb2;background:rgba(220,70,90,.12)}.hdsc-status.blocked{color:#ffd27d;background:rgba(230,160,20,.12)}.hdsc-status.not-recorded{opacity:.68}.hdsc-note{padding:10px;border:1px solid rgba(230,170,50,.25);border-radius:10px;background:rgba(230,170,50,.07);font-size:11px;margin-top:9px}.hdsc-footer{opacity:.55;font-size:10px;margin-top:12px}.hdsc-count{font-variant-numeric:tabular-nums}.hdsc-empty{padding:20px;text-align:center;opacity:.65}.hdsc-tablewrap{overflow:auto}.hdsc-detail{margin-top:12px;padding:14px;border:1px solid var(--accent,rgba(0,210,230,.35));border-radius:12px;background:rgba(0,120,160,.07)}.hdsc-detail h4{margin:0 0 5px;font-size:15px}.hdsc-detail p{margin:7px 0;font-size:11px}.hdsc-detail ol{margin:7px 0 0;padding-left:22px}.hdsc-detail li{margin:5px 0;font-size:11px}.hdsc-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}.hdsc-detail-cell{padding:8px;border:1px solid var(--border,rgba(120,180,220,.18));border-radius:8px;min-width:0}.hdsc-detail-cell small{display:block;opacity:.65;font-size:10px}.hdsc-detail-cell b{display:block;font-size:11px;overflow-wrap:anywhere}@media(max-width:680px){.hdsc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hdsc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdsc-tools{grid-template-columns:1fr 1fr}.hdsc-tools input{grid-column:1/-1}.hdsc-table{min-width:650px}}@media(max-width:430px){.hdsc-grid{grid-template-columns:1fr 1fr}.hdsc-root{padding:8px}}' +
       '</style><div class="hdsc-hero"><div class="hdsc-row"><span style="font-size:28px">🧭</span><div><div class="hdsc-title">HalDo System Center Pro</div><div class="hdsc-muted">Live-App-Inventar · A–Z-Masterplan · Modulstatus · Systemprüfung</div></div></div>' +
       '<div class="hdsc-actions"><button class="hdsc-btn primary" data-action="registry">📦 App-Registry öffnen</button><button class="hdsc-btn" data-action="export">⬇ Inventar als CSV</button><button class="hdsc-btn" data-action="progress-export">📊 A–Z-Fortschritt als JSON</button><button class="hdsc-btn" data-action="evidence-export">🧾 Abnahmenachweise sichern</button><button class="hdsc-btn" data-action="evidence-import">↥ Sicherung importieren</button><button class="hdsc-btn" data-action="refresh">↻ Status aktualisieren</button><input type="file" accept=".json,application/json" data-evidence-import-input hidden></div><div class="hdsc-muted" data-evidence-transfer-status aria-live="polite">Abnahmenachweise liegen lokal in diesem Browser. JSON-Sicherung ermöglicht manuellen Transfer auf ein anderes Gerät; keine automatische Cloud-Synchronisierung.</div></div>' +
       '<div class="hdsc-stats" id="' + rootId + '-stats"></div>' +
@@ -743,7 +802,7 @@
       '<div class="hdsc-section"><h3>🗂 A–Z-Kategorien und Planungsumfang</h3><div class="hdsc-muted">Geplante App-Plätze sind Masterplan-Ziele – keine Behauptung, dass alle diese Apps bereits fertig programmiert sind.</div><div class="hdsc-grid" id="' + rootId + '-cats" style="margin-top:9px"></div></div>' +
       '<div class="hdsc-section" id="' + rootId + '-inventory"><div class="hdsc-row" style="justify-content:space-between"><h3 style="margin:0">📋 Vollständiges A–Z-App-Inventar</h3><span class="hdsc-muted" id="' + rootId + '-count"></span></div>' +
       '<div class="hdsc-tools"><input class="hdsc-input" id="' + rootId + '-search" placeholder="App oder App-ID suchen …"><select class="hdsc-input" id="' + rootId + '-filter">' + FILTERS.map(function (f) { return '<option value="' + f.id + '">' + f.name + '</option>'; }).join('') + '</select><select class="hdsc-input" id="' + rootId + '-category"><option value="all">Alle A–Z-Kategorien</option><option value="none">Ohne Kategorie</option>' + Object.keys(getCategories()).sort().map(function (key) { var category = getCategories()[key]; return '<option value="' + esc(key) + '">' + esc(key + ' · ' + (category.name || 'Kategorie')) + '</option>'; }).join('') + '</select><select class="hdsc-input" id="' + rootId + '-profile"><option value="all">Alle Profilstände</option><option value="complete">Profil vollständig</option><option value="partial">Profil teilweise</option><option value="missing">Profil fehlt</option></select><button class="hdsc-btn" id="' + rootId + '-clear">Zurücksetzen</button></div>' +
-      '<div class="hdsc-tablewrap"><table class="hdsc-table"><thead><tr><th>Kategorie(n)</th><th>App</th><th>Registrierung</th><th>Erkanntes Modul</th><th>Status</th><th>Aktion</th></tr></thead><tbody id="' + rootId + '-body"></tbody></table></div>' +
+      '<div class="hdsc-tablewrap"><table class="hdsc-table"><thead><tr><th>Kategorie(n)</th><th>App</th><th>Registrierung</th><th>Erkanntes Modul</th><th>Status</th><th>App-Prüfung</th><th>Aktion</th></tr></thead><tbody id="' + rootId + '-body"></tbody></table></div>' +
       '<div class="hdsc-detail" id="' + rootId + '-detail" hidden aria-live="polite"></div>' +
       '<div class="hdsc-footer">Status wird aus dem aktuell geladenen HalDo-Laufzeitsystem erkannt. „Spezialroute prüfen“ ist ausdrücklich keine Bestätigung einer vollständig funktionsfähigen App.</div></div>' +
       '<div class="hdsc-section"><h3>✅ Aktuell bestätigte native Studio-Module</h3><div class="hdsc-row"><span class="hdsc-status native">HalDo Music Studio Pro</span><span class="hdsc-status native">HalDo Video Studio Pro</span></div><div class="hdsc-muted" style="margin-top:8px">Nativ registrierte Module werden anhand ihrer Modulregistrierung erkannt. Browser-/Exportfunktionen müssen zusätzlich im echten Browser praktisch getestet werden.</div></div>';
@@ -781,6 +840,10 @@
           ['🧩',inventory.filter(function (item) { return item.metadataStatus === 'partial'; }).length,'App-Profile teilweise dokumentiert'],
           ['📄',inventory.filter(function (item) { return item.metadataStatus === 'missing'; }).length,'App-Profile noch offen'],
           ['🧪',inventory.reduce(function (total,item) { return total + (item.acceptancePlan ? item.acceptancePlan.criteria.length : 0); },0),'Abnahmekriterien noch ungeprüft'],
+          ['🧾',inventory.filter(function (item) { return item.evidenceSummary.count > 0; }).length,'Apps mit eigenen Prüfnachweisen'],
+          ['✅',inventory.reduce(function (total,item) { return total + item.evidenceSummary.passed; },0),'Bestandene Einzeltests'],
+          ['❌',inventory.reduce(function (total,item) { return total + item.evidenceSummary.failed; },0),'Fehlgeschlagene Einzeltests'],
+          ['⏸️',inventory.reduce(function (total,item) { return total + item.evidenceSummary.blocked; },0),'Blockierte Einzeltests'],
           ['📦',plan.registryCount,'Registrierte Kern-Apps'],
           ['🗂',inventory.filter(function (item) { return item.registration === 'planned-only'; }).length,'Nur im A–Z-Katalog'],
           ['🗒️',inventory.filter(function (item) { return item.plannedOnly; }).length,'Benannte Plan-Apps · nicht registriert'],
@@ -814,15 +877,15 @@
         var query = String(search.value || '').trim().toLowerCase();
         var statusFilter = filter.value;
         var filtered = inventory.filter(function (item) {
-          var text = [item.name,item.id,item.categories.join(' '),item.statusLabel,item.purpose,item.description,item.featureSummary].join(' ').toLowerCase();
+          var text = [item.name,item.id,item.categories.join(' '),item.statusLabel,item.purpose,item.description,item.featureSummary,item.evidenceSummary.latestResultLabel].join(' ').toLowerCase();
           return (!query || text.indexOf(query) !== -1) && (statusFilter === 'all' || item.status === statusFilter) && (categoryFilter.value === 'all' || (categoryFilter.value === 'none' ? item.categories.length === 0 : item.categories.indexOf(categoryFilter.value) !== -1)) && (profileFilter.value === 'all' || item.metadataStatus === profileFilter.value);
         });
         count.textContent = filtered.length + ' von ' + inventory.length + ' Einträgen';
         body.innerHTML = filtered.length ? filtered.map(function (item) {
           // Catalogue-only IDs are visible for planning, but are not launchable until registered.
           var canOpen = !item.catalogOnly && ['native','dedicated','routeReady'].indexOf(item.status) !== -1;
-          return '<tr><td>' + esc(item.categories.length ? item.categories.join(' · ') : '—') + '</td><td><div class="hdsc-appname">' + esc(item.icon) + ' ' + esc(item.name) + '</div><div class="hdsc-id">' + esc(item.id) + '</div></td><td><span class="hdsc-status ' + (item.catalogOnly ? 'missing' : 'native') + '">' + esc(item.registrationLabel) + '</span></td><td>' + esc(item.module || '—') + '</td><td><span class="hdsc-status ' + item.status + '" title="' + esc(item.detail) + '">' + esc(item.statusLabel) + '</span></td><td><div class="hdsc-row"><button type="button" class="hdsc-btn" data-app-details="' + esc(item.id) + '">Details</button><button class="hdsc-btn" data-open-app="' + esc(item.id) + '"' + (canOpen ? '' : ' disabled title="' + esc(item.status === 'generic' ? 'Generischer Platzhalter: noch kein eigenständiges Fachmodul.' : 'Für diese App ist noch kein startbares Modul registriert.') + '"') + '>' + (canOpen ? 'Öffnen' : (item.status === 'generic' ? 'Platzhalter' : 'Modul fehlt')) + '</button></div></td></tr>';
-        }).join('') : '<tr><td colspan="6" class="hdsc-empty">Keine passenden Apps gefunden.</td></tr>';
+          return '<tr><td>' + esc(item.categories.length ? item.categories.join(' · ') : '—') + '</td><td><div class="hdsc-appname">' + esc(item.icon) + ' ' + esc(item.name) + '</div><div class="hdsc-id">' + esc(item.id) + '</div></td><td><span class="hdsc-status ' + (item.catalogOnly ? 'missing' : 'native') + '">' + esc(item.registrationLabel) + '</span></td><td>' + esc(item.module || '—') + '</td><td><span class="hdsc-status ' + item.status + '" title="' + esc(item.detail) + '">' + esc(item.statusLabel) + '</span></td><td><span class="hdsc-status ' + esc(item.evidenceSummary.latestResult) + '">' + esc(item.evidenceSummary.latestResultLabel) + '</span><div class="hdsc-id">' + item.evidenceSummary.count + ' Nachweis(e) · ' + item.evidenceSummary.passed + ' bestanden / ' + item.evidenceSummary.failed + ' fehlgeschlagen / ' + item.evidenceSummary.blocked + ' blockiert</div></td><td><div class="hdsc-row"><button type="button" class="hdsc-btn" data-app-details="' + esc(item.id) + '">Details</button><button class="hdsc-btn" data-open-app="' + esc(item.id) + '"' + (canOpen ? '' : ' disabled title="' + esc(item.status === 'generic' ? 'Generischer Platzhalter: noch kein eigenständiges Fachmodul.' : 'Für diese App ist noch kein startbares Modul registriert.') + '"') + '>' + (canOpen ? 'Öffnen' : (item.status === 'generic' ? 'Platzhalter' : 'Modul fehlt')) + '</button></div></td></tr>';
+        }).join('') : '<tr><td colspan="7" class="hdsc-empty">Keine passenden Apps gefunden.</td></tr>';
       }
       root.addEventListener('submit',function (event) {
         var evidenceForm = event.target.closest('[data-evidence-form]');
@@ -860,7 +923,7 @@
           var detailApp = getInventory().find(function (item) { return item.id === detailButton.dataset.appDetails; });
           if (detailApp) {
             detailPanel.innerHTML = '<div class="hdsc-row" style="justify-content:space-between"><div><h4>' + esc(detailApp.icon) + ' ' + esc(detailApp.name) + '</h4><div class="hdsc-id">' + esc(detailApp.id) + '</div></div><button type="button" class="hdsc-btn" data-close-details>Schließen</button></div>' +
-              '<div class="hdsc-detail-grid"><div class="hdsc-detail-cell"><small>Technischer Status</small><b>' + esc(detailApp.statusLabel) + '</b></div><div class="hdsc-detail-cell"><small>Implementierungsmerkmal</small><b>' + esc(detailApp.implementationLabel) + '</b></div><div class="hdsc-detail-cell"><small>Registrierung</small><b>' + esc(detailApp.registrationLabel) + '</b></div><div class="hdsc-detail-cell"><small>Kategorie(n)</small><b>' + esc(detailApp.categories.length ? detailApp.categories.join(' · ') : 'Keine Kategorie zugeordnet') + '</b></div><div class="hdsc-detail-cell"><small>Erkanntes Laufzeitmodul</small><b>' + esc(detailApp.module || 'Kein Modul erkannt') + '</b></div><div class="hdsc-detail-cell"><small>Startbarkeit</small><b>' + (detailApp.catalogOnly ? 'Noch nicht über die Kern-Registry startbar' : (['native','dedicated','routeReady'].indexOf(detailApp.status) !== -1 ? 'Startziel technisch erkannt' : 'Noch kein verifiziertes Startziel')) + '</b></div><div class="hdsc-detail-cell"><small>Dokumentationsstatus</small><b>' + esc(detailApp.metadataStatusLabel) + '</b></div><div class="hdsc-detail-cell"><small>Metadatenquelle</small><b>' + esc(detailApp.metadataSource) + '</b></div><div class="hdsc-detail-cell"><small>Funktionale Abnahme</small><b>' + esc(detailApp.acceptanceStatusLabel) + '</b></div><div class="hdsc-detail-cell"><small>Merge / Veröffentlichung</small><b>' + esc(detailApp.deliveryStatusLabel) + '</b></div></div>' +
+              '<div class="hdsc-detail-grid"><div class="hdsc-detail-cell"><small>Technischer Status</small><b>' + esc(detailApp.statusLabel) + '</b></div><div class="hdsc-detail-cell"><small>Implementierungsmerkmal</small><b>' + esc(detailApp.implementationLabel) + '</b></div><div class="hdsc-detail-cell"><small>Registrierung</small><b>' + esc(detailApp.registrationLabel) + '</b></div><div class="hdsc-detail-cell"><small>Kategorie(n)</small><b>' + esc(detailApp.categories.length ? detailApp.categories.join(' · ') : 'Keine Kategorie zugeordnet') + '</b></div><div class="hdsc-detail-cell"><small>Erkanntes Laufzeitmodul</small><b>' + esc(detailApp.module || 'Kein Modul erkannt') + '</b></div><div class="hdsc-detail-cell"><small>Startbarkeit</small><b>' + (detailApp.catalogOnly ? 'Noch nicht über die Kern-Registry startbar' : (['native','dedicated','routeReady'].indexOf(detailApp.status) !== -1 ? 'Startziel technisch erkannt' : 'Noch kein verifiziertes Startziel')) + '</b></div><div class="hdsc-detail-cell"><small>Dokumentationsstatus</small><b>' + esc(detailApp.metadataStatusLabel) + '</b></div><div class="hdsc-detail-cell"><small>Metadatenquelle</small><b>' + esc(detailApp.metadataSource) + '</b></div><div class="hdsc-detail-cell"><small>Funktionale Abnahme</small><b>' + esc(detailApp.acceptanceStatusLabel) + '</b></div><div class="hdsc-detail-cell"><small>Letzter app-spezifischer Test</small><b>' + esc(detailApp.evidenceSummary.latestResultLabel) + ' · ' + detailApp.evidenceSummary.count + ' Nachweis(e) · ' + detailApp.evidenceSummary.latestTestedAt + '</b></div><div class="hdsc-detail-cell"><small>Einzelergebnisse</small><b>' + detailApp.evidenceSummary.passed + ' bestanden · ' + detailApp.evidenceSummary.failed + ' fehlgeschlagen · ' + detailApp.evidenceSummary.blocked + ' blockiert</b></div><div class="hdsc-detail-cell"><small>Merge / Veröffentlichung</small><b>' + esc(detailApp.deliveryStatusLabel) + '</b></div></div>' +
               '<p><b>Zweck:</b> ' + esc(detailApp.purpose || 'Zweck noch nicht im App-Datensatz dokumentiert.') + '</p>' +
               '<p><b>Beschreibung:</b> ' + esc(detailApp.description || 'Noch keine Beschreibung im App-Datensatz gepflegt.') + '</p>' +
               '<p><b>Dokumentierter Funktionsumfang:</b> ' + esc(detailApp.featureSummary || 'Funktionsumfang noch nicht im App-Datensatz dokumentiert.') + '</p>' +
@@ -942,7 +1005,7 @@
     },90);
   }
 
-  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,saveAppEvidence:saveAppEvidence,createEvidenceBundle:createEvidenceBundle,importEvidenceBundle:importEvidenceBundle};
+  H.SystemCenter = {open:open,inventory:getInventory,plan:getPlan,progressReport:getProgressReport,refresh:getInventory,categoryRegisteredCount:countRegisteredCategoryApps,categoryProgress:getCategoryProgress,guidance:getAppGuidance,appMetadata:getAppMetadata,getAppEvidence:getAppEvidence,getEvidenceSummary:summarizeEvidence,saveAppEvidence:saveAppEvidence,createEvidenceBundle:createEvidenceBundle,importEvidenceBundle:importEvidenceBundle};
   H[APP_ID] = H.SystemCenter;
 
   // Route the launcher to the real app window instead of the generic greeting.
