@@ -25,10 +25,10 @@ assert.match(welcome, /OVERLAY_ID='haldo-v161-welcome'/,
   'The established welcome overlay ID must remain stable');
 assert.match(welcome, /src="logo\.png"/,
   'The original HalDo portrait must remain the welcome image');
-assert.match(welcome, /aria-modal="true"/,
+assert.match(welcome, /setAttribute\\('aria-modal','true'\\)/,
   'The welcome overlay must retain modal semantics');
-assert.match(welcome, /prefers-reduced-motion:reduce/,
-  'The base welcome must respect reduced-motion preferences');
+assert.match(html, /prefers-reduced-motion:reduce/,
+  'The base welcome styles must respect reduced-motion preferences');
 assert.match(welcome, /known=\{[^}]*'arztbuch':'HalDo Arztbuch'/,
   'The Arztbuch must keep its explicit HalDo app name');
 assert.match(welcome, /'fahrschule':'HalDo Fahrschule'/,
