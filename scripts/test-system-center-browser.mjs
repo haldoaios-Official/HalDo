@@ -82,6 +82,10 @@ try {
   const commitMatch = evidenceText.match(/\b([a-f0-9]{40})\b/i);
   assert.ok(runMatch, 'System Center shows a numbered GitHub Actions run');
   assert.ok(commitMatch, 'System Center shows the full tested commit SHA');
+  assert.equal(runMatch[1], '249', 'System Center points to the latest successful A-Z catalog acceptance run');
+  assert.equal(commitMatch[1], '37097f53ab808f8baca75c87a57e3ef73aaf1ac2', 'System Center points to the exact code commit accepted by Run #249');
+  assert.match(await root.innerText(), /A–Z Planned Catalog Pro/);
+  assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
   const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
   const commitLink = evidence.locator('a[href*="/commit/"]');
   assert.equal(await actionsLink.getAttribute('href'), `https://github.com/haldoaios-Official/HalDo/actions/runs/${runMatch[1]}`, 'The CI link matches the visible run number');
@@ -241,6 +245,7 @@ try {
   assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'The exported progress report counts app-specific acceptance criteria');
   assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'All criteria remain untested until evidence exists');
   assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
+  assert.equal(progressReport.summary.plannedOnlyCatalogEntries, 227, 'The JSON report explicitly counts all newly named planned-only apps');
   assert.equal(progressReport.summary.categoryAssignments, 375, 'All 375 planned slots have explicit named catalog entries');
   assert.equal(progressReport.summary.uniqueCatalogIds, 342, 'The named plan keeps 342 unique IDs and preserves cross-category reuse');
   assert.equal(progressReport.summary.duplicateCategoryAssignments, 33, 'Cross-category duplicate placements remain visible');
@@ -248,7 +253,7 @@ try {
   assert.ok(progressReport.categories.every(item => item.catalogIds === item.planned), 'Every A-Z category is exactly filled without over-allocation');
   const namedPlanApps = progressReport.apps.filter(item => item.id.startsWith('planned-'));
   assert.equal(namedPlanApps.length, 227, 'All 227 newly named entries are present in the live System Center inventory');
-  assert.ok(namedPlanApps.every(item => item.catalogOnly === true && item.registration === 'planned-only' && item.status === 'missing'), 'Newly named plan entries remain unregistered and are not marked implemented');
+  assert.ok(namedPlanApps.every(item => item.catalogOnly === true && item.registration === 'planned-only' && item.status === 'missing' && item.plannedOnly === true && item.planStatus === 'planned-only' && item.registrationLabel === 'Geplant · nicht registriert'), 'Newly named plan entries remain explicitly planned-only and are not marked implemented');
   assert.equal(progressReport.summary.categoryCount, 26, 'The report includes all 26 A-Z categories');
   assert.equal(progressReport.categories.length, 26, 'Each A-Z category has a separate progress record');
   assert.equal(progressReport.interpretation.unassignedSlotsHaveNoInventedAppIds, true, 'Unassigned slots are not fabricated as app IDs');
