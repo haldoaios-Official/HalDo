@@ -14,7 +14,7 @@ assert.ok(finalBodyClose > finalScriptClose, 'Alle Script-Elemente müssen vor <
 assert.ok(finalHtmlClose > finalBodyClose, '</html> muss nach </body> stehen');
 assert.equal(html.slice(finalBodyClose + '</body>'.length, finalHtmlClose).trim(), '', 'Nach </body> darf nur noch </html> folgen');
 assert.equal(html.slice(finalHtmlClose + '</html>'.length).trim(), '', 'Nach </html> darf kein weiterer HTML-/Script-Code stehen');
-assert.equal((html.match(/<\\/body\\s*>/gi) || []).length, 1, 'index.html besitzt genau einen schließenden body-Tag');
+assert.equal((html.match(/<\/body\s*>/gi) || []).length, 1, 'index.html besitzt genau einen schließenden body-Tag');
 assert.ok(html.lastIndexOf('<script src="app-dependency-monitor-pro.js"></script>') < finalBodyClose, 'Der Dependency Monitor wird vor </body> geladen');
 
 const ids = new Map();
