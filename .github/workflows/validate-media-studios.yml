@@ -35,6 +35,7 @@ on:
       - 'docs/haldo-full-system-audit-2026-11-29.md'
       - 'js/haldo-angel-emblem.js'
       - 'scripts/test-system-center-contract.mjs'
+      - 'scripts/test-legacy-catalog-labels.mjs'
       - 'docs/haldo-quality-sync.openapi.json'
       - 'scripts/test-quality-sync-contract.mjs'
       - '.github/workflows/validate-media-studios.yml'
@@ -71,6 +72,8 @@ jobs:
         run: node scripts/test-human3d-capabilities.mjs
       - name: Test System Center registration, planned-only inventory, CSV and CI evidence status
         run: node scripts/test-system-center-contract.mjs
+      - name: Test all legacy A-Z catalog display names remain catalog-only
+        run: node scripts/test-legacy-catalog-labels.mjs
       - name: Test proposed Quality Sync API contract
         run: node scripts/test-quality-sync-contract.mjs
       - name: Test System Diagnostics and App Health Monitor
