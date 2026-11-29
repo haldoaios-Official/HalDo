@@ -39,7 +39,7 @@ for (const item of local) {
 assert.deepEqual(missing.map(item => item.path), [], 'Lokale Script-Dateien fehlen: ' + missing.map(item => item.path).join(', '));
 assert.deepEqual(duplicates, [], 'Lokale Script-Dateien werden mehrfach eingebunden: ' + duplicates.join(', '));
 
-for (const required of ['js/haldo-living-identity.js', 'js/haldo-identity-bridge.js', 'js/haldo-welcome-motion.js', 'js/haldo-angel-emblem.js', 'music-studio-pro.js', 'video-studio-pro.js', 'system-center-pro.js']) {
+for (const required of ['js/haldo-living-identity.js', 'js/haldo-identity-bridge.js', 'js/haldo-welcome-motion.js', 'js/haldo-angel-emblem.js', 'music-studio-pro.js', 'video-studio-pro.js', 'system-center-pro.js', 'app-dependency-monitor-pro.js']) {
   assert.ok(local.some(item => item.path === required), 'Erwartete lokale Kern-Datei ist nicht in index.html eingebunden: ' + required);
 }
 
