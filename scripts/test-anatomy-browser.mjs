@@ -1010,7 +1010,7 @@ try {
   await launcherPage.evaluate(() => window.HalDo.AppBrowser.open());
   const registrySearch = launcherPage.locator('input[data-registry-search]');
   await registrySearch.waitFor({ state: 'visible', timeout: 15000 });
-  await registrySearch.fill('Anatomie 3D Pro Max');
+  await registrySearch.fill('HalDo 3D Anatomie Pro Max');
   const anatomyLaunchCard = launcherPage.locator('button[data-launch="anatomy"]');
   await anatomyLaunchCard.waitFor({ state: 'visible', timeout: 10000 });
   const launchCardText = await anatomyLaunchCard.textContent();
