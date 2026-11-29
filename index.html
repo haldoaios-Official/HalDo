@@ -504,6 +504,7 @@ HalDo.Greeting = (appName) => `
 HalDo.Registry = (() => {
   const featured = [
     {id:'app-registry', n:'App-Registry', i:'📦'},
+    {id:'system-center', n:'HalDo System Center Pro', i:'🖥️'},
     {id:'ai-memory', n:'AI Memory', i:'🧠'},
     {id:'journal', n:'Journal', i:'📓'},
     {id:'goals', n:'Goals', i:'🎯'},
@@ -1351,7 +1352,8 @@ HalDo.Nav = (() => {
   const handle = (key) => {
     HalDo.Sound.play('tap');
     if (key === 'apps') return HalDo.AppBrowser.open();
-    if (key === 'system' || key === 'setup') return HalDo.Settings.open();
+    if (key === 'system') return HalDo.SystemCenter && HalDo.SystemCenter.open ? HalDo.SystemCenter.open() : HalDo.Settings.open();
+    if (key === 'setup') return HalDo.Settings.open();
     if (key === 'chat') return HalDo.Chat.open();
     if (key === 'home') {
       const html = `
@@ -9422,7 +9424,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     P:['recipe-scaler','music-studio','video-studio','qr','qr-sticker'],
     Q:['science-lab','scientific','ptable','mathsolver','stats','stats2','unitconv'],
     R:['password','emergency','api-keys'],
-    S:['settings','app-registry','device-info','network-info','wlan-bt','filemanager','backup'],
+    S:['settings','app-registry','system-center','device-info','network-info','wlan-bt','filemanager','backup'],
     T:['navigation','weather','trip','packing','phrasebook','wonders'],
     U:['fahrschule','vocab','flashcards','ptable','mathsolver','geo-quiz'],
     V:['phone','videocall','voicememo'],
@@ -13297,3 +13299,5 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <!-- HalDo Visual Experience: brand portrait + interactive asset gallery -->
 <script src="js/haldo-anatomy-integration.js" defer></script>
 <!-- HalDo Anatomy 3D: direct launcher integration -->
+<script src="js/haldo-system-center.js" defer></script>
+<!-- HalDo System Center Pro: live registry, app status and system checks -->

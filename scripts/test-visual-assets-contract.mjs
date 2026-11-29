@@ -84,4 +84,19 @@ assert.ok(anatomyPage.includes('retryButton.addEventListener'), 'Retry control m
 assert.ok(anatomyPage.includes('gltfLoader.load('), 'Viewer must retain its GLTF model loader');
 assert.ok(anatomyPage.includes('MODEL_URL'), 'Viewer model source must remain explicit');
 
-console.log('HalDo visual asset integrity contract: PASS');
+
+const systemCenter = read('js/haldo-system-center.js');
+assert.ok(html.includes("id:'system-center', n:'HalDo System Center Pro'"), 'System Center must be named in the main registry');
+assert.ok(html.includes("S:['settings','app-registry','system-center'"), 'System Center must be assigned to the System A–Z category');
+assert.ok(html.includes('js/haldo-system-center.js'), 'System Center module must load in the main OS');
+assert.ok(html.includes("if (key === 'system') return HalDo.SystemCenter && HalDo.SystemCenter.open ? HalDo.SystemCenter.open() : HalDo.Settings.open();"), 'Sidebar System entry must open System Center');
+assert.ok(systemCenter.includes('H.SystemCenter = app'));
+assert.ok(systemCenter.includes('H.Registry.getFeatured()'));
+assert.ok(systemCenter.includes('H.Master.getCategoryApps(key)'));
+assert.ok(systemCenter.includes('getDiagnostics'));
+assert.ok(systemCenter.includes('Generische Basis-App'));
+assert.ok(systemCenter.includes('Prüfung offen'));
+assert.ok(!systemCenter.includes('HalDo.Runtime'), 'New System Center must not depend on the legacy Runtime contract');
+new Script(systemCenter, { filename: 'js/haldo-system-center.js' });
+
+console.log('HalDo system and visual integration contract: PASS');

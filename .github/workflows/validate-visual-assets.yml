@@ -17,6 +17,7 @@ on:
       - 'index.html'
       - 'js/haldo-welcome-motion.js'
       - 'js/haldo-angel-emblem.js'
+      - 'js/haldo-system-center.js'
       - 'scripts/test-visual-assets-contract.mjs'
       - '.github/workflows/validate-visual-assets.yml'
 
@@ -25,7 +26,7 @@ permissions:
 
 jobs:
   visual-assets:
-    name: Visual asset integrity contract
+    name: HalDo visual and system integration contract
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
