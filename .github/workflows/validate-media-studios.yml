@@ -47,7 +47,7 @@ jobs:
         run: node --check system-center-pro.js
       - name: Check A-Z planned catalog
         run: node --check az-planned-catalog-pro.js
-      - name: Test A-Z planned catalog contract (228 planned-only slots)
+      - name: Test A-Z planned catalog contract (227 planned-only slots)
         run: node scripts/test-az-planned-catalog.mjs
       - name: Check App Dependency Monitor
         run: node --check app-dependency-monitor-pro.js
