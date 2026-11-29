@@ -72,11 +72,11 @@ while ((launchCursor = indexHtml.indexOf(launchMarker, launchCursor)) !== -1) {
 assert.ok(launchChunks.length >= 5, 'The legacy launcher chain must be scanned, not just the first wrapper');
 const discoveredLaunchIds = new Set();
 for (const chunk of launchChunks) {
-  for (const match of chunk.matchAll(/app\\.id\\s*===\\s*['"]([^'"]+)['"]/g)) discoveredLaunchIds.add(match[1]);
+  for (const match of chunk.matchAll(/app\.id\s*===\s*['"]([^'"]+)['"]/g)) discoveredLaunchIds.add(match[1]);
 }
-for (const match of anatomyIntegration.matchAll(/entry\\.id\\s*===\\s*['"]([^'"]+)['"]/g)) discoveredLaunchIds.add(match[1]);
-for (const match of systemCenter.matchAll(/entry\\.id\\s*===\\s*['"]([^'"]+)['"]/g)) discoveredLaunchIds.add(match[1]);
-const declaredLaunchBlock = systemCenter.match(/var EXPLICIT_LAUNCH_IDS = \\[([\\s\\S]*?)\\];/);
+for (const match of anatomyIntegration.matchAll(/entry\.id\s*===\s*['"]([^'"]+)['"]/g)) discoveredLaunchIds.add(match[1]);
+for (const match of systemCenter.matchAll(/entry\.id\s*===\s*['"]([^'"]+)['"]/g)) discoveredLaunchIds.add(match[1]);
+const declaredLaunchBlock = systemCenter.match(/var EXPLICIT_LAUNCH_IDS = \[([\s\S]*?)\];/);
 assert.ok(declaredLaunchBlock, 'System Center must declare the explicit launch audit inventory');
 const declaredLaunchIds = [...declaredLaunchBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.deepEqual([...declaredLaunchIds].sort(), [...discoveredLaunchIds].sort(),
@@ -85,7 +85,7 @@ assert.deepEqual([...declaredLaunchIds].sort(), [...discoveredLaunchIds].sort(),
 const featuredStart = indexHtml.indexOf('const featured = [');
 const categoriesStart = indexHtml.indexOf('const categories =', featuredStart);
 assert.ok(featuredStart !== -1 && categoriesStart > featuredStart, 'The featured registry block must remain discoverable');
-const featuredIds = [...indexHtml.slice(featuredStart, categoriesStart).matchAll(/\\{\\s*id\\s*:\\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
+const featuredIds = [...indexHtml.slice(featuredStart, categoriesStart).matchAll(/\{\s*id\s*:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert.ok(featuredIds.length >= 70, 'The audit must include the complete named core registry, not a short sample');
 assert.ok(systemCenter.includes('function renderFunctionAudit('), 'System Center must render the app function audit');
 assert.ok(systemCenter.includes("['audit','Funktion & Abhängigkeiten']"), 'System Center must expose the audit tab');
