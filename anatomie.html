@@ -124,6 +124,7 @@
       <div class="spinner"></div>
       <div id="load-text">Modell wird geladen…</div>
       <div id="load-bar"><div id="load-fill"></div></div>
+      <button class="btn primary" id="load-retry" type="button" style="display:none;margin-top:12px">↻ Erneut versuchen</button>
     </div>
     <div id="hint">🖱️ Ziehen = drehen · Scrollen = zoomen · Klick = Körperteil wählen</div>
   </div>
@@ -250,54 +251,63 @@ const loadingEl = document.getElementById('loading');
 const loadFill = document.getElementById('load-fill');
 const loadText = document.getElementById('load-text');
 
-gltfLoader.load(
-  MODEL_URL,
-  (gltf) => {
-    model = gltf.scene;
+function loadModel() {
+  loadingEl.classList.remove('hidden');
+  loadText.textContent = 'Modell wird geladen…';
+  loadFill.style.width = '0%';
+  loadFill.style.background = 'linear-gradient(90deg,var(--cyan),#3b82f6)';
+  retryButton.style.display = 'none';
 
-    // Füße auf y=0 setzen
-    const box = new THREE.Box3().setFromObject(model);
-    model.position.y = -box.min.y; // hebt Modell so, dass min.y = 0
+  gltfLoader.load(
+    MODEL_URL,
+    (gltf) => {
+      model = gltf.scene;
 
-    // Schatten + Kategorisierung
-    model.traverse((node) => {
-      if (node.isMesh) {
-        node.castShadow = true;
-        node.receiveShadow = true;
+      // Füße auf y=0 setzen und das Modell anhand seiner Grenzen ausrichten.
+      const box = new THREE.Box3().setFromObject(model);
+      model.position.y = -box.min.y;
 
-        const type = (node.userData.type || '').toLowerCase();
-        if (type.includes('muscle')) muscles.push(node);
-        else if (type.includes('bone')) bones.push(node);
-        else if (type.includes('organ')) organs.push(node);
+      // Schatten + Kategorisierung
+      model.traverse((node) => {
+        if (node.isMesh) {
+          node.castShadow = true;
+          node.receiveShadow = true;
+
+          const type = (node.userData.type || '').toLowerCase();
+          if (type.includes('muscle')) muscles.push(node);
+          else if (type.includes('bone')) bones.push(node);
+          else if (type.includes('organ')) organs.push(node);
+        }
+      });
+
+      scene.add(model);
+      loadingEl.classList.add('hidden');
+      document.getElementById('info-content').innerHTML = `
+        <div class="empty">
+          <span class="ico">👆</span>
+          Klicke auf einen Muskel oder Knochen im 3D-Modell, um Details zu sehen.
+        </div>
+      `;
+    },
+    (xhr) => {
+      if (xhr.total) {
+        const pct = Math.round((xhr.loaded / xhr.total) * 100);
+        loadFill.style.width = pct + '%';
+        loadText.textContent = `Modell wird geladen… ${pct}%`;
       }
-    });
-
-    scene.add(model);
-
-    // Ladeanzeige ausblenden
-    loadingEl.classList.add('hidden');
-
-    // Info-Text setzen
-    document.getElementById('info-content').innerHTML = `
-      <div class="empty">
-        <span class="ico">👆</span>
-        Klicke auf einen Muskel oder Knochen im 3D-Modell, um Details zu sehen.
-      </div>
-    `;
-  },
-  (xhr) => {
-    if (xhr.total) {
-      const pct = Math.round((xhr.loaded / xhr.total) * 100);
-      loadFill.style.width = pct + '%';
-      loadText.textContent = `Modell wird geladen… ${pct}%`;
+    },
+    (err) => {
+      console.error('Modell-Ladefehler:', err);
+      loadText.textContent = '⚠️ Das 3D-Modell konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut.';
+      loadFill.style.background = '#ef4444';
+      retryButton.style.display = 'inline-flex';
     }
-  },
-  (err) => {
-    console.error('Modell-Ladefehler:', err);
-    loadText.textContent = '⚠️ Modell konnte nicht geladen werden.';
-    document.getElementById('load-fill').style.background = '#ef4444';
-  }
-);
+  );
+}
+
+const retryButton = document.getElementById('load-retry');
+retryButton.addEventListener('click', loadModel);
+loadModel();
 
 /* ============================================================
    RAYCASTER – Klick auf Körperteil
