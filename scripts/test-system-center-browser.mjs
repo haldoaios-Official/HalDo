@@ -118,8 +118,9 @@ try {
   assert.match(await root.innerText(), /HalDo Frontend Security Audit/);
   assert.match(await root.innerText(), /JSONBin-Master-Key aus acht öffentlichen/);
   assert.match(await root.innerText(), /Cloud-Read\/Write dort bis zu einem sicheren Backend-Proxy deaktiviert/);
-  assert.match(await root.innerText(), /main-Branch enthält weiterhin nicht-leere JSONBin-CLOUD_KEY-Werte/);
-  assert.match(await root.innerText(), /cyborg\.html, robot\.html, human\.html, holo\.html, avatar-test\.html, haldo-clone\.html, ai\.html und bild-studio\.html/);
+  assert.match(await root.innerText(), /main-Branch enthält in acht öffentlichen Dateien denselben nicht-leeren JSONBin-CLOUD_KEY-Wert/);
+  assert.match(await root.innerText(), /Sieben Avatar-\/KI-Seiten verwenden diesen Wert in X-Master-Key-Headern für echte JSONBin-Requests/);
+  assert.match(await root.innerText(), /bild-studio\.html enthält ebenfalls den Wert und einen nicht mehr verwendeten Header-Helfer, hat aber keinen JSONBin-Endpunkt/);
   assert.match(await root.innerText(), /Gültigkeit beim Anbieter wurde nicht durch einen Testzugriff verifiziert/);
   assert.match(await root.innerText(), /Im PR-Branch sind die nicht-leeren Werte aus allen acht Demos entfernt/);
   assert.match(await root.innerText(), /Version Consistency Audit/);
