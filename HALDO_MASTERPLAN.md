@@ -346,7 +346,7 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
 
 
-## Aktueller GitHub-Status – 29.11.2026
+## Aktueller GitHub-Status – 29.11.2026 (aktualisiert nach Run #280)
 
 Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikationen. Der aktuelle Code-, CI- und Veröffentlichungsstand wird in `HALDO_STATUS.md` geführt.
 
@@ -354,10 +354,10 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 - Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
 - Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
 - PR #7 ist offen. Die Änderungen sind noch nicht Bestandteil von `main` oder GitHub Pages.
-- Letzter vollständig geprüfter Code-Commit vor diesem Status-Update: `${sha}`.
-- [GitHub Actions Run #279](https://github.com/haldoaios-Official/HalDo/actions/runs/46274771577) ist erfolgreich und bestätigt Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen für den genannten Commit.
+- Letzter vollständig geprüfter Anwendungscode-Commit: `54cd2c88e4bb579bbce60623acb716172d6eddf4`.
+- [GitHub Actions Run #280](https://github.com/haldoaios-Official/HalDo/actions/runs/46275126817) ist erfolgreich und bestätigt Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen für den Anwendungscode-Commit `54cd2c88e4bb579bbce60623acb716172d6eddf4`. Der anschließende Commit aktualisiert nur diese Statusdokumentation.
 - Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Zielplätze. Die Kategorie-Abdeckung, Katalog-IDs, Mehrfachzuordnungen, Modul-Erkennung und Dokumentationsstände werden getrennt ausgewiesen. Nicht zugeordnete Planplätze werden nicht als fertige Apps oder erfundene IDs dargestellt.
-- Der PR-Branch liegt nach diesem Status-Update 347 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht.
+- Der PR-Branch liegt nach diesem Dokumentations-Update 348 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht.
 - PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
 - Die `index.html` wurde strukturell korrigiert: alle Script-Elemente stehen vor dem finalen `</body>` / `</html>`; der Inline-Script-Integritätstest prüft diese Reihenfolge.
 - Die Systemzentrale zeigt nun die Projektchronik v153–v166 sowie den technischen Qualitätsausbau in PR #7. 227 A–Z-Vorschläge bleiben ausdrücklich geplant und nicht implementiert.
