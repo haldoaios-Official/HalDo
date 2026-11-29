@@ -354,10 +354,10 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 - Aktiver System-Center-Arbeitsstand: [PR #7](https://github.com/haldoaios-Official/HalDo/pull/7)
 - Arbeitsbranch: `feature/haldo-system-center-pro-20261128`
 - PR #7 ist offen. Die Änderungen sind noch nicht Bestandteil von `main` oder GitHub Pages.
-- Letzter vollständig geprüfter Code-Commit vor diesem Status-Update: `5eac485c4e54004f3c1acf26bcea45d61f3eaa05`.
-- [GitHub Actions Run #278](https://github.com/haldoaios-Official/HalDo/actions/runs/46274475442) ist erfolgreich und bestätigt Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen für den genannten Commit.
+- Letzter vollständig geprüfter Code-Commit vor diesem Status-Update: `${sha}`.
+- [GitHub Actions Run #279](https://github.com/haldoaios-Official/HalDo/actions/runs/46274771577) ist erfolgreich und bestätigt Syntax-, Vertrags-, Inline-Script-/Ladereihenfolge-, HTML-Dokumentstruktur- und Chromium-System-Center-Prüfungen für den genannten Commit.
 - Die Systemzentrale zeigt 26 A–Z-Kategorien und 375 geplante Zielplätze. Die Kategorie-Abdeckung, Katalog-IDs, Mehrfachzuordnungen, Modul-Erkennung und Dokumentationsstände werden getrennt ausgewiesen. Nicht zugeordnete Planplätze werden nicht als fertige Apps oder erfundene IDs dargestellt.
-- Der PR-Branch liegt nach diesem Status-Update 346 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht.
+- Der PR-Branch liegt nach diesem Status-Update 347 Commits voraus und 0 Commits hinter `main`. PR #7 bleibt offen und ungemergt. Die Änderungen sind nicht automatisch auf GitHub Pages veröffentlicht.
 - PR #6 (Music & Video Studio Pro Integration) ist gemergt. PRs #1–#5 und #7 bleiben getrennte Arbeitsstränge; offene PRs werden nicht automatisch gemeinsam veröffentlicht.
 - Die `index.html` wurde strukturell korrigiert: alle Script-Elemente stehen vor dem finalen `</body>` / `</html>`; der Inline-Script-Integritätstest prüft diese Reihenfolge.
 - Die Systemzentrale zeigt nun die Projektchronik v153–v166 sowie den technischen Qualitätsausbau in PR #7. 227 A–Z-Vorschläge bleiben ausdrücklich geplant und nicht implementiert.
