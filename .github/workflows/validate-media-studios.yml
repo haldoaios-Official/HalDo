@@ -29,6 +29,8 @@ on:
       - 'haldo-clone.html'
       - 'ai.html'
       - 'bild-studio.html'
+      - 'ai-core.js'
+      - 'scripts/test-ai-provider-model-defaults.mjs'
       - 'js/haldo-angel-emblem.js'
       - 'scripts/test-system-center-contract.mjs'
       - 'docs/haldo-quality-sync.openapi.json'
@@ -83,6 +85,8 @@ jobs:
         run: node scripts/test-runtime-error-monitor.mjs
       - name: Test frontend API-key and cloud-secret safety
         run: node scripts/test-frontend-secret-safety.mjs
+      - name: Test AI provider model defaults
+        run: node scripts/test-ai-provider-model-defaults.mjs
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright
       - name: Install Chromium
