@@ -35,4 +35,10 @@ const catalogProjection = html.slice(catalogStart, catalogEnd);
 assert.match(catalogProjection, /registered:false, catalogOnly:true, nameSource:'legacy-id-label'/, 'Legacy labels remain explicitly catalog-only and unregistered');
 assert.match(catalogProjection, /name:'Name noch offen'/, 'Unknown IDs outside the explicit legacy map remain visibly unresolved');
 
+assert.match(catalogProjection, /registered:true, nameSource:'registry'/, 'Registry-backed names keep their distinct source label');
+
+const systemCenter = readFileSync(resolve(root, 'system-center-pro.js'), 'utf8');
+assert.match(systemCenter, /legacyCatalogLabels:legacyCatalogLabelIds\.size/, 'Progress counts explicitly labelled legacy entries without counting them as registrations');
+assert.match(systemCenter, /catalogOnlyCount:Array\.from\(catalogIds\)\.filter\(function \(id\) \{ return !registryIds\.has\(id\); \}\)\.length/, 'Progress separately counts category IDs that remain outside the core registry');
+
 console.log('HalDo legacy A-Z catalog labels passed: 45 IDs now have clear HalDo display names and remain unregistered/catalog-only.');
