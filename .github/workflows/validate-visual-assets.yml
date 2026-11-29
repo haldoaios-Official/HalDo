@@ -2,7 +2,9 @@ name: Validate HalDo Visual Assets
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - audit/haldo-app-catalog-system-center-20261129
     paths:
       - 'visual-assets.json'
       - 'logo.png'
