@@ -70,16 +70,18 @@ function testFixture() {
     <script src="js/haldo-identity-bridge.js"></script>
     <script src="js/haldo-welcome-motion.js"></script>
     <script src="js/haldo-angel-emblem.js"></script>
+    <script src="system-center-pro.js"></script>
+    <script src="app-dependency-monitor-pro.js"></script>
     <script async src="analytics.js"></script>
     <script defer src="later.js"></script>
     <script id="haldo-v167-runtime-error-monitor">window.monitor = true;</script>
     <script>window.afterMonitor = true;</script>
   `;
   const report = inspectScriptOrder(fixture);
-  assert.equal(report.scripts.length, 12);
+  assert.equal(report.scripts.length, 14);
   assert.equal(report.scripts[0].execution, 'parser-blocking');
-  assert.equal(report.scripts[8].execution, 'async');
-  assert.equal(report.scripts[9].execution, 'defer');
+  assert.equal(report.scripts[10].execution, 'async');
+  assert.equal(report.scripts[11].execution, 'defer');
   assert.equal(report.inlineBeforeMonitor, 0);
   assert.equal(report.runtimeMonitorFound, true);
   assert.equal(report.orderViolations.length, 0);
