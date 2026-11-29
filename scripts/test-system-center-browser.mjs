@@ -319,6 +319,39 @@ try {
   assert.equal(download.suggestedFilename(), 'HalDo-Systeminventar.csv');
   assert.equal(await download.failure(), null, 'CSV export completes without a browser download error');
 
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.evaluate(() => window.HalDo.LivingAvatar.open('ai'));
+  const livingRoot = page.locator('.hdx-root').last();
+  await livingRoot.waitFor({ state: 'visible', timeout: 10000 });
+  const portrait = livingRoot.locator('[data-avatar-portrait]');
+  await page.waitForFunction(() => {
+    const image = document.querySelector('[data-avatar-portrait]');
+    return !!(image && image.complete);
+  }, null, { timeout: 15000 });
+  const portraitState = await portrait.evaluate(image => ({
+    source: image.getAttribute('src'),
+    loaded: image.naturalWidth > 0 && image.naturalHeight > 0,
+    width: image.naturalWidth,
+    fallbackHidden: image.parentElement.querySelector('[data-avatar-face-fallback]').hidden,
+    haloVisible: !image.parentElement.querySelector('[data-avatar-portrait-halo]').hidden
+  }));
+  assert.equal(portraitState.source, 'logo.png', 'Living Avatar uses the original logo.png portrait asset');
+  assert.equal(portraitState.loaded, true, 'Original portrait successfully decodes in Chromium');
+  assert.equal(portraitState.fallbackHidden, true, 'CSS face is hidden only after original portrait loads');
+  assert.equal(portraitState.haloVisible, true, 'Portrait hologram halo appears after image load');
+  const backendPolicy = await page.evaluate(() => ({
+    https: window.HalDo.LivingAvatar.isAllowedBackendUrl('https://agent.example.test/api/chat'),
+    localhost: window.HalDo.LivingAvatar.isAllowedBackendUrl('http://localhost:3000/api/chat'),
+    loopback: window.HalDo.LivingAvatar.isAllowedBackendUrl('http://127.0.0.1:8080/api/chat'),
+    publicHttp: window.HalDo.LivingAvatar.isAllowedBackendUrl('http://agent.example.test/api/chat'),
+    credentials: window.HalDo.LivingAvatar.isAllowedBackendUrl('https://user:pass@agent.example.test/api/chat'),
+    empty: window.HalDo.LivingAvatar.isAllowedBackendUrl('')
+  }));
+  assert.deepEqual(backendPolicy, {https:true,localhost:true,loopback:true,publicHttp:false,credentials:false,empty:false}, 'Living Avatar only allows HTTPS in production or credential-free loopback HTTP for local development');
+  await portrait.evaluate(image => image.dispatchEvent(new Event('error')));
+  assert.equal(await portrait.isHidden(), true, 'Portrait is hidden after a simulated image load error');
+  assert.equal(await livingRoot.locator('[data-avatar-face-fallback]').isVisible(), true, 'Existing CSS face remains visible as a fallback when the portrait cannot load');
+
   await page.setViewportSize({ width: 390, height: 844 });
   await search.scrollIntoViewIfNeeded();
   assert.ok(await search.isVisible(), 'Search remains visible in the mobile viewport');

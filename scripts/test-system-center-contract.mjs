@@ -227,6 +227,15 @@ assert.ok(avatarProfile.featureSummary.includes('SkinnedMesh/Skeleton'));
 assert.ok(avatarProfile.featureSummary.includes('assets/avatars/haldo-human.glb'));
 assert.match(index, /realistic3DModel:false,phonemeLipSync:false/, 'Living Avatar profile limitations are grounded in the existing capability report');
 assert.match(index, /H\.LivingAvatar = \(\(\) => \{/, 'Living Avatar profile points to an existing runtime module');
+assert.match(index, /data-avatar-portrait src="logo\.png"/, 'Living Avatar uses the original HalDo logo portrait');
+assert.match(index, /data-avatar-face-fallback/, 'Living Avatar keeps the existing CSS face as an image-load fallback');
+assert.match(index, /function syncPortrait\(\)/, 'Portrait loading and failure update the avatar fallback state');
+assert.match(index, /function isAllowedBackendUrl\(value\)/, 'Living Avatar validates optional backend endpoint URLs');
+assert.match(index, /url\.protocol==='https:'/,'Production avatar backend URLs must use HTTPS');
+assert.match(index, /\['localhost','127\.0\.0\.1','\[::1\]'\]/,'Only loopback HTTP endpoints are allowed for local development');
+assert.match(index, /new AbortController\(\)/,'Avatar backend requests can be aborted');
+assert.match(index, /20000/,'Avatar backend requests have a bounded 20-second timeout');
+assert.match(index, /isAllowedBackendUrl,get state/,'Backend endpoint policy is available for runtime/browser verification');
 
 // Avatar implementation audit: distinguish the active 2D UI from the isolated GLB engine.
 assert.match(aiAvatar, /<svg viewBox=/, 'AI avatar uses an SVG-based face illustration');

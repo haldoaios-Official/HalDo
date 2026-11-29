@@ -264,6 +264,15 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 .hdx-holo-ring{position:absolute;width:250px;height:250px;border:1px solid rgba(0,229,255,.35);border-radius:50%;box-shadow:0 0 24px rgba(0,229,255,.16),inset 0 0 22px rgba(0,229,255,.08);animation:hdx-orbit 10s linear infinite}
 .hdx-holo-ring.r2{width:285px;height:190px;transform:rotateX(68deg);animation-duration:13s}
 .hdx-holo-ring.r3{width:210px;height:300px;transform:rotateY(68deg);animation-duration:17s}
+.hdx-portrait-halo{position:absolute;z-index:1;width:190px;height:224px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,218,139,.55),rgba(255,188,82,.18) 48%,transparent 72%);filter:blur(13px);animation:hdx-portrait-aura 4s ease-in-out infinite}
+.hdx-person-portrait{position:relative;z-index:4;width:158px;height:204px;object-fit:cover;object-position:50% 24%;border-radius:48% 48% 44% 44%;border:2px solid rgba(255,226,156,.95);background:rgba(5,15,32,.8);box-shadow:0 0 0 5px rgba(255,220,143,.12),0 0 30px rgba(255,190,87,.48),0 0 58px rgba(0,210,255,.23),0 15px 40px rgba(0,0,0,.4);animation:hdx-portrait-breathe 4s ease-in-out infinite;transition:filter .25s,box-shadow .25s}
+.hdx-person-portrait.speaking{filter:brightness(1.13) saturate(1.12);box-shadow:0 0 0 6px rgba(255,225,164,.2),0 0 36px rgba(255,207,118,.72),0 0 66px rgba(0,220,255,.4),0 15px 40px rgba(0,0,0,.4)}
+.hdx-person-portrait.listening{filter:brightness(1.08) saturate(1.1);box-shadow:0 0 0 6px rgba(125,232,255,.2),0 0 34px rgba(80,215,255,.7),0 0 62px rgba(0,170,255,.38)}
+.hdx-person-portrait.thinking{filter:brightness(1.1) hue-rotate(-8deg);box-shadow:0 0 0 6px rgba(190,160,255,.2),0 0 36px rgba(160,120,255,.7),0 0 65px rgba(0,190,255,.35)}
+.hdx-portrait-halo.speaking{background:radial-gradient(ellipse,rgba(255,231,173,.76),rgba(255,185,69,.3) 50%,transparent 72%)}
+.hdx-portrait-halo.listening{background:radial-gradient(ellipse,rgba(152,238,255,.72),rgba(25,172,255,.28) 50%,transparent 72%)}
+.hdx-portrait-halo.thinking{background:radial-gradient(ellipse,rgba(212,186,255,.7),rgba(139,92,246,.25) 50%,transparent 72%)}
+.hdx-portrait-label{position:absolute;z-index:5;bottom:15px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 9px;border:1px solid rgba(255,222,158,.28);border-radius:999px;background:rgba(5,12,28,.72);color:#ffe8b6;font-size:9px;letter-spacing:.13em;text-transform:uppercase;box-shadow:0 0 16px rgba(255,194,88,.13)}
 .hdx-face{position:relative;width:154px;height:198px;border-radius:48% 48% 44% 44%;z-index:2;background:radial-gradient(ellipse at 35% 25%,#ffe0c5 0,#dba987 55%,#8e5d54 100%);box-shadow:0 0 42px rgba(0,229,255,.22),inset -12px -10px 20px rgba(50,20,30,.2);animation:hdx-breathe 4s ease-in-out infinite}
 .hdx-hair{position:absolute;top:-13px;left:-7px;width:168px;height:76px;border-radius:70% 70% 20% 20%;background:linear-gradient(145deg,#241d24,#5b4140 60%,#211b27);z-index:3}
 .hdx-eye-row{position:absolute;top:78px;left:25px;right:25px;display:flex;justify-content:space-between;z-index:4}
@@ -282,10 +291,12 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 .hdx-anatomy-status{position:absolute;left:10px;bottom:10px;z-index:2;padding:6px 9px;background:rgba(0,0,0,.65);border:1px solid rgba(0,229,255,.2);border-radius:9px;font-size:11px;max-width:calc(100% - 20px)}
 @keyframes hdx-orbit{to{transform:rotate(360deg)}}
 @keyframes hdx-breathe{0%,100%{transform:translateY(1px) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}
+@keyframes hdx-portrait-breathe{0%,100%{transform:translateY(1px) scale(1)}50%{transform:translateY(-4px) scale(1.012)}}
+@keyframes hdx-portrait-aura{0%,100%{opacity:.72;transform:scale(.97)}50%{opacity:1;transform:scale(1.07)}}
 @keyframes hdx-look{0%,100%{transform:translateX(0)}25%{transform:translateX(4px)}70%{transform:translateX(-3px)}}
 @keyframes hdx-talk{from{transform:scaleY(.7)}to{transform:scaleY(1.2)}}
 @media(max-width:620px){.hdx-two{grid-template-columns:1fr}.hdx-video-grid{grid-template-columns:1fr}.hdx-setting-row{grid-template-columns:1fr}.hdx-anatomy-view{height:320px}.hdx-chat-list{max-height:140px}}
-@media(prefers-reduced-motion:reduce){.hdx-face,.hdx-holo-ring,.hdx-pupil{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.hdx-face,.hdx-holo-ring,.hdx-pupil,.hdx-person-portrait,.hdx-portrait-halo{animation:none!important;transition:none!important}}
 </style>
 
 </head>
@@ -9825,7 +9836,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     let mode='ai', state='idle', recognition=null;
     const prefs=()=>load('avatar_prefs_v1',{language:'de-DE',autoSpeak:true,rate:0.96,pitch:1.0,voiceURI:'',backendUrl:''});
     const open=(initialMode='ai')=>{mode=initialMode==='cyborg'?'cyborg':'ai';const id=uid('living');openWindow(mode==='cyborg'?'⚡ HalDo CYBORG / JARVIS':'🤖 Living HalDo AI',`<div id="${id}" class="hdx-root"></div>`,{w:590,h:700});setTimeout(()=>mount(id),70);};
-    function setState(next){state=next;document.querySelectorAll('.hdx-face').forEach(face=>{face.classList.toggle('speaking',next==='speaking');face.classList.toggle('listening',next==='listening');face.classList.toggle('thinking',next==='thinking');});document.querySelectorAll('[data-avatar-state]').forEach(status=>{status.textContent=({idle:'Bereit',listening:'Hört zu …',thinking:'Denkt nach …',speaking:'Spricht …',error:'Fehler'})[next]||next;});}
+    function setState(next){state=next;document.querySelectorAll('.hdx-face,.hdx-person-portrait,.hdx-portrait-halo').forEach(face=>{face.classList.toggle('speaking',next==='speaking');face.classList.toggle('listening',next==='listening');face.classList.toggle('thinking',next==='thinking');});document.querySelectorAll('[data-avatar-state]').forEach(status=>{status.textContent=({idle:'Bereit',listening:'Hört zu …',thinking:'Denkt nach …',speaking:'Spricht …',error:'Fehler'})[next]||next;});}
+    function isAllowedBackendUrl(value){const raw=String(value||'').trim();if(!raw||raw.length>2048)return false;try{const url=new URL(raw,window.location.href);if(url.username||url.password||url.hash)return false;return url.protocol==='https:'||(url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname));}catch(_){return false;}}
     function speak(text,root){if(!('speechSynthesis'in window))return toast('Sprachausgabe in diesem Browser nicht verfügbar.','warning');const p=prefs();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=p.language||'de-DE';u.rate=Number(p.rate)||.96;u.pitch=Number(p.pitch)||1;const voice=speechSynthesis.getVoices().find(v=>v.voiceURI===p.voiceURI);if(voice)u.voice=voice;u.onstart=()=>setState('speaking');u.onend=()=>setState('idle');u.onerror=()=>setState('idle');speechSynthesis.speak(u);}
     async function ask(text,root){const t=text.trim();if(!t)return;setState('thinking');const low=t.toLowerCase();
       const actions=[
@@ -9835,13 +9847,28 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(found){const answer='Natürlich. Ich öffne den gewünschten HalDo-Bereich.';root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');if(prefs().autoSpeak)speak(answer,root);setTimeout(()=>H.Launch({id:found[1],n:found[1]}),160);return answer;}
       if(/\b(hi|hey|hallo|guten morgen|guten tag)\b/.test(low)){const answer='Hallo! Ich bin HalDo AI. Was kann ich für dich tun?';root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');if(prefs().autoSpeak)speak(answer,root);return answer;}
       const p=prefs();
-      if(p.backendUrl){try{const response=await fetch(p.backendUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,source:'haldo-living-avatar',language:p.language})});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();const answer=String(data.reply||data.message||'Der AI-Dienst hat keine Textantwort geliefert.');root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');if(p.autoSpeak)speak(answer,root);return answer;}catch(error){console.warn('HalDo AI Backend:',error);}}
+      if(p.backendUrl){
+        if(!isAllowedBackendUrl(p.backendUrl)){const blocked='Der gespeicherte Backend-Endpunkt wurde blockiert. Erlaubt sind HTTPS-Adressen oder HTTP nur für localhost in der lokalen Entwicklung.';root.querySelector('[data-avatar-reply]').textContent=blocked;setState('error');return blocked;}
+        const controller=typeof AbortController==='function'?new AbortController():null;
+        const timeoutId=window.setTimeout(()=>{if(controller)controller.abort();},20000);
+        try{
+          const response=await fetch(p.backendUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,source:'haldo-living-avatar',language:p.language}),signal:controller?controller.signal:undefined});
+          if(!response.ok)throw new Error('HTTP '+response.status);
+          const data=await response.json();
+          const answer=String(data.reply||data.message||'Der AI-Dienst hat keine Textantwort geliefert.').slice(0,12000);
+          root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');if(p.autoSpeak)speak(answer,root);return answer;
+        }catch(error){
+          const message=error&&error.name==='AbortError'?'Zeitüberschreitung nach 20 Sekunden.':String(error&&error.message||error);
+          const answer='Der konfigurierte HalDo-AI-Endpunkt ist derzeit nicht erreichbar: '+message;
+          root.querySelector('[data-avatar-reply]').textContent=answer;setState('error');return answer;
+        }finally{window.clearTimeout(timeoutId);}
+      }
       const answer='Ich bin mit der lokalen HalDo-Steuerung bereit. Für freie KI-Antworten muss zuerst ein sicherer HalDo-AI-Backend-Endpunkt verbunden werden. Meine lokale Aktionssteuerung kann unterstützte Apps öffnen.';
       root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');if(p.autoSpeak)speak(answer,root);return answer;
     }
     function startListening(root){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Spracherkennung wird von diesem Browser nicht unterstützt.','warning');try{recognition=new SR();recognition.lang=prefs().language||'de-DE';recognition.continuous=false;recognition.interimResults=false;recognition.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript||'';root.querySelector('[data-avatar-input]').value=t;ask(t,root);};recognition.onerror=e=>{setState('idle');toast('Spracherkennung: '+e.error,'warning');};recognition.onend=()=>{if(state==='listening')setState('idle');};setState('listening');recognition.start();}catch(e){setState('idle');toast(e.message,'error');}}
     function mount(id){const root=document.getElementById(id);if(!root)return;const p=prefs();root.innerHTML=`<div class="hdx-root"><div class="hdx-banner hdx-spread"><div><strong>${mode==='cyborg'?'HalDo CYBORG / JARVIS':'Living HalDo AI'}</strong><div class="hdx-muted">Avatar-Status · Stimme · Sprache · Hologramm-Oberfläche</div></div><span class="hdx-status" data-avatar-state>Bereit</span></div>
-      <div class="hdx-avatar-stage ${mode==='cyborg'?'cyborg':''}"><div class="hdx-holo-ring"></div><div class="hdx-holo-ring r2"></div><div class="hdx-holo-ring r3"></div><div class="hdx-face ${mode==='cyborg'?'cyborg':''}"><div class="hdx-hair"></div><div class="hdx-brow left"></div><div class="hdx-brow right"></div><div class="hdx-eye-row"><div class="hdx-eye"><i class="hdx-pupil"></i></div><div class="hdx-eye"><i class="hdx-pupil"></i></div></div><div class="hdx-nose"></div><div class="hdx-mouth"></div></div></div>
+      <div class="hdx-avatar-stage ${mode==='cyborg'?'cyborg':''}" aria-label="HalDo Originalporträt als animierte Hologramm-Ansicht"><div class="hdx-holo-ring"></div><div class="hdx-holo-ring r2"></div><div class="hdx-holo-ring r3"></div><div class="hdx-portrait-halo" data-avatar-portrait-halo hidden></div><img class="hdx-person-portrait" data-avatar-portrait src="logo.png" alt="Originales HalDo-Porträt aus logo.png" hidden><span class="hdx-portrait-label" data-avatar-portrait-label hidden>Original HalDo · Hologramm</span><div class="hdx-face ${mode==='cyborg'?'cyborg':''}" data-avatar-face-fallback aria-hidden="true"><div class="hdx-hair"></div><div class="hdx-brow left"></div><div class="hdx-brow right"></div><div class="hdx-eye-row"><div class="hdx-eye"><i class="hdx-pupil"></i></div><div class="hdx-eye"><i class="hdx-pupil"></i></div></div><div class="hdx-nose"></div><div class="hdx-mouth"></div></div></div>
       <div class="hdx-row"><button class="hdx-btn ${mode==='ai'?'primary':''}" data-mode="ai">🤖 HalDo AI</button><button class="hdx-btn ${mode==='cyborg'?'primary':''}" data-mode="cyborg">⚡ Cyborg/Jarvis</button><button class="hdx-btn" data-avatar-listen>🎤 Zuhören</button></div>
       <div class="hdx-card"><div class="hdx-muted">HalDo-Antwort</div><div data-avatar-reply style="padding:10px 0">Hallo! Ich bin HalDo. Sage mir, welche unterstützte App ich öffnen soll, oder verbinde einen sicheren AI-Backend-Endpunkt für freie KI-Antworten.</div><div class="hdx-compose"><input class="hdx-field" data-avatar-input placeholder="Schreibe oder sprich mit HalDo …"><button class="hdx-btn primary" data-avatar-send>➤</button></div></div>
       <details class="hdx-setting-group"><summary>Stimme und Verbindung</summary><div style="padding:10px"><label class="hdx-label">Sprache</label><select class="hdx-field" data-avatar-lang>${[['de-DE','Deutsch'],['en-US','English'],['tr-TR','Türkçe'],['ku-TR','Kurmancî (falls verfügbar)'],['ar-SA','العربية'],['fa-IR','فارسی'],['fr-FR','Français'],['es-ES','Español'],['it-IT','Italiano'],['ru-RU','Русский']].map(([v,n])=>`<option value="${v}" ${p.language===v?'selected':''}>${n}</option>`).join('')}</select>
@@ -9849,13 +9876,27 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" data-avatar-autospeak ${p.autoSpeak?'checked':''}> Antworten automatisch vorlesen</label>
       <label class="hdx-label">Sicherer HalDo-AI-Backend-Endpunkt (optional)</label><input class="hdx-field" data-avatar-backend placeholder="https://dein-server.example/api/haldo-ai/chat" value="${esc(p.backendUrl||'')}"><p class="hdx-muted">Keinen Provider-API-Key in diese öffentliche Datei eintragen. Der Endpunkt muss HTTPS, Authentifizierung, CORS und serverseitigen Schutz bereitstellen.</p><button class="hdx-btn primary" data-avatar-save>Stimme/Verbindung speichern</button></div></details>
       <div class="hdx-muted">Hinweis: Das hier ist ein animierter Avatar-/Hologramm-Frontend-Entwurf mit Browserstimme. Ein fotorealistischer 3D-Mensch, echte Gesichts-Morph-Targets und präzises Lip-Sync benötigen ein geeignetes 3D-Avatar-Modell und eine separate Animations-/Speech-Pipeline.</div></div>`;
+      const portrait=root.querySelector('[data-avatar-portrait]');
+      const fallbackFace=root.querySelector('[data-avatar-face-fallback]');
+      const portraitHalo=root.querySelector('[data-avatar-portrait-halo]');
+      const portraitLabel=root.querySelector('[data-avatar-portrait-label]');
+      function syncPortrait(){
+        const loaded=!!(portrait&&portrait.complete&&portrait.naturalWidth>0);
+        if(portrait)portrait.hidden=!loaded;
+        if(fallbackFace)fallbackFace.hidden=loaded;
+        if(portraitHalo)portraitHalo.hidden=!loaded;
+        if(portraitLabel)portraitLabel.hidden=!loaded;
+      }
+      portrait.addEventListener('load',syncPortrait,{once:true});
+      portrait.addEventListener('error',syncPortrait,{once:true});
+      syncPortrait();
       const voiceSelect=root.querySelector('[data-avatar-voice]');
       const fillVoices=()=>{const voices=speechSynthesis?.getVoices?.()||[];voiceSelect.innerHTML='<option value="">Standardstimme</option>'+voices.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===p.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');};
       if('speechSynthesis'in window){fillVoices();speechSynthesis.onvoiceschanged=fillVoices;}
-      root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode){mode=b.dataset.mode;open(mode);return;}if(b.hasAttribute('data-avatar-listen'))startListening(root);if(b.hasAttribute('data-avatar-send'))ask(root.querySelector('[data-avatar-input]').value,root);if(b.hasAttribute('data-avatar-save')){const p=prefs();p.language=root.querySelector('[data-avatar-lang]').value;p.voiceURI=voiceSelect.value;p.rate=Number(root.querySelector('[data-avatar-rate]').value);p.autoSpeak=root.querySelector('[data-avatar-autospeak]').checked;p.backendUrl=root.querySelector('[data-avatar-backend]').value.trim();save('avatar_prefs_v1',p);toast('Avatar-Einstellungen gespeichert.','success');}});
+      root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mode){mode=b.dataset.mode;open(mode);return;}if(b.hasAttribute('data-avatar-listen'))startListening(root);if(b.hasAttribute('data-avatar-send'))ask(root.querySelector('[data-avatar-input]').value,root);if(b.hasAttribute('data-avatar-save')){const p=prefs();const backendUrl=root.querySelector('[data-avatar-backend]').value.trim();if(backendUrl&&!isAllowedBackendUrl(backendUrl)){toast('Backend-Endpunkt abgelehnt: HTTPS erforderlich; HTTP nur für localhost. Keine Zugangsdaten oder Fragmente in die URL schreiben.','error');return;}p.language=root.querySelector('[data-avatar-lang]').value;p.voiceURI=voiceSelect.value;p.rate=Number(root.querySelector('[data-avatar-rate]').value);p.autoSpeak=root.querySelector('[data-avatar-autospeak]').checked;p.backendUrl=backendUrl;save('avatar_prefs_v1',p);toast('Avatar-Einstellungen gespeichert.','success');}});
       root.querySelector('[data-avatar-input]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();root.querySelector('[data-avatar-send]').click();}});
     }
-    return {open,speak,setState,get state(){return state;}};
+    return {open,speak,setState,isAllowedBackendUrl,get state(){return state;}};
   })();
 
   /* ------------------------------------------------------------
