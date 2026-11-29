@@ -734,7 +734,7 @@
       '</div><div class="hdsc-note"><b>Prüfgrenze:</b> Der dokumentierte Branch-Head wurde mit GitHub Actions einschließlich Chromium-System-Center-Abnahme geprüft. Ein vollständiger manueller Live-Browsertest aller Apps steht noch aus. Apps, die nur im A–Z-Katalog stehen, werden ausdrücklich nicht als fertig oder startbar ausgegeben.</div></div>' +
       '<div class="hdsc-section" data-ci-evidence><div class="hdsc-row" style="justify-content:space-between"><h3 style="margin:0">🧪 Nachweis des aktuellen A–Z-/System-Center-Entwicklungsstands</h3><span class="hdsc-status native">Bestanden</span></div>' +
       '<div class="hdsc-grid" style="margin-top:9px">' +
-      '<div class="hdsc-detail-cell"><small>GitHub Actions</small><b>Run #46266974148 · 29.11.2026</b></div>' +
+      '<div class="hdsc-detail-cell"><small>GitHub Actions</small><b>Run #249 · 29.11.2026</b></div>' +
       '<div class="hdsc-detail-cell"><small>Geprüfter Code-Commit</small><b>37097f53ab808f8baca75c87a57e3ef73aaf1ac2</b></div>' +
       '<div class="hdsc-detail-cell"><small>Browserabnahme</small><b>Chromium · System Center</b></div>' +
       '<div class="hdsc-detail-cell"><small>Prüfumfang</small><b>Syntax, Verträge, Abhängigkeiten, Ladereihenfolge, Runtime-Fehler und Browserbedienung</b></div>' +
