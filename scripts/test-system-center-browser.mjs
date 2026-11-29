@@ -256,9 +256,15 @@ try {
   assert.ok(progressPath, 'The downloaded progress report has a readable temporary file');
   const progressReport = JSON.parse(await readFile(progressPath, 'utf8'));
   assert.equal(progressReport.reportType, 'haldo-az-development-progress');
-  assert.equal(progressReport.schemaVersion, 4, 'The progress export uses schema v4 with portable evidence backup support');
+  assert.equal(progressReport.schemaVersion, 5, 'The progress export uses schema v5 with app-specific quality summaries');
   assert.ok(progressReport.summary.acceptanceCriteriaTotal > 0, 'The exported progress report counts app-specific acceptance criteria');
   assert.equal(progressReport.summary.acceptanceCriteriaNotTested, progressReport.summary.acceptanceCriteriaTotal, 'All criteria remain untested until evidence exists');
+  assert.equal(progressReport.summary.appsWithManualEvidence, 1, 'The progress export includes the app with restored manual evidence');
+  assert.equal(progressReport.summary.manualEvidenceRecords, 1, 'The progress export counts restored manual evidence records');
+  assert.equal(progressReport.summary.manualEvidencePassed, 1, 'The progress export counts passed manual evidence');
+  assert.equal(progressReport.summary.manualEvidenceFailed, 0);
+  assert.equal(progressReport.summary.manualEvidenceBlocked, 0);
+  assert.equal(progressReport.interpretation.manualEvidenceIsNotCiEvidence, true, 'Manual app evidence remains explicitly separate from GitHub CI evidence');
   assert.equal(progressReport.summary.plannedSlots, 375, 'The report reflects the 375 planned A-Z target slots');
   assert.equal(progressReport.summary.plannedOnlyCatalogEntries, 227, 'The JSON report explicitly counts all newly named planned-only apps');
   assert.equal(progressReport.summary.categoryAssignments, 375, 'All 375 planned slots have explicit named catalog entries');
