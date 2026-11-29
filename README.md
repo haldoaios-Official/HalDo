@@ -6,6 +6,7 @@
 
 - **[HALDO_STATUS.md – aktueller Projektstatus, alle PRs, Tests und offene Fehler](./HALDO_STATUS.md)**
 - **[HALDO_MASTERPLAN.md – A–Z-Zielarchitektur und vollständige Produktspezifikation](./HALDO_MASTERPLAN.md)**
+- **[Vollständiges Systemaudit – KI, Avatar, Cyborg, Robotik, Sicherheit und offene Funktionen](./docs/haldo-full-system-audit-2026-11-29.md)**
 - **[Aktiver Entwicklungs-PR #7 – System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7)**
 - **[GitHub Actions – Testergebnisse und Fehlerprotokolle](https://github.com/haldoaios-Official/HalDo/actions)**
 - **[HalDo Pages – veröffentlichte Version](https://haldoaios-official.github.io/HalDo/)**
