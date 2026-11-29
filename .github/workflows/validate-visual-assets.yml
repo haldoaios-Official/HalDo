@@ -1,0 +1,32 @@
+name: Validate HalDo Visual Assets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'visual-assets.json'
+      - 'logo.png'
+      - 'cyborg.png'
+      - 'earth.png'
+      - 'index.html'
+      - 'js/haldo-welcome-motion.js'
+      - 'js/haldo-angel-emblem.js'
+      - 'scripts/test-visual-assets-contract.mjs'
+      - '.github/workflows/validate-visual-assets.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  visual-assets:
+    name: Visual asset integrity contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate visual assets
+        run: node scripts/test-visual-assets-contract.mjs
