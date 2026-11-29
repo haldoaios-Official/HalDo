@@ -1000,7 +1000,7 @@ try {
   await systemWelcome.waitFor({ state: 'detached', timeout: 10000 });
 
   const appRegistered = await launcherPage.evaluate(() =>
-    window.HalDo.Registry.getFeatured().some(app => app.id === 'anatomie-3d')
+    window.HalDo.Registry.getFeatured().some(app => app.id === 'anatomy')
   );
   if (!appRegistered) throw new Error('Anatomie 3D Pro Max fehlt in der HalDo App-Registry.');
   console.log('PASS HalDo App-Registry enthält Anatomie 3D Pro Max');
@@ -1011,7 +1011,7 @@ try {
   const registrySearch = launcherPage.locator('input[data-registry-search]');
   await registrySearch.waitFor({ state: 'visible', timeout: 15000 });
   await registrySearch.fill('Anatomie 3D Pro Max');
-  const anatomyLaunchCard = launcherPage.locator('button[data-launch="anatomie-3d"]');
+  const anatomyLaunchCard = launcherPage.locator('button[data-launch="anatomy"]');
   await anatomyLaunchCard.waitFor({ state: 'visible', timeout: 10000 });
   const launchCardText = await anatomyLaunchCard.textContent();
   if (!launchCardText?.includes('Anatomie 3D Pro Max')) {
@@ -1040,7 +1040,7 @@ try {
   const launcherDiagnostics = await launcherPage.evaluate(() => ({
     anatomyModule: typeof window.HalDo?.Anatomy3DProMax?.open,
     legacyAnatomyModulePreserved: typeof window.HalDo?.Anatomy3D?.open,
-    registeredId: window.HalDo?.Registry?.getFeatured?.().find(app => app.id === 'anatomie-3d')?.id || null,
+    registeredId: window.HalDo?.Registry?.getFeatured?.().find(app => app.id === 'anatomy')?.id || null,
     dispatcherHasRoute: !!window.HalDo?.SystemV157?.routes?.().includes('anatomie-3d'),
     routeListHasAnatomy: window.HalDo?.SystemV157?.routes?.().filter(id => /anatom/i.test(id)) || [],
     finalLaunch: String(window.HalDo?.Launch || '').slice(0, 500),
