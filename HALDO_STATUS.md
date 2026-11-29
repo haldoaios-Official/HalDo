@@ -494,3 +494,15 @@ Dieser Nachtrag hält die zuletzt direkt bei GitHub bestätigten Stände fest. E
 - **Noch nicht implementiert:** Backend, Login, Datenbank, zentrale API, Serverbetrieb und Cloud-Synchronisierung. Diese Funktionen dürfen im System Center nicht als aktiv dargestellt werden.
 - **Änderung in diesem Schritt:** Architektur- und Bestandsdokumentation; keine Laufzeitfunktion und kein Deployment.
 - PR [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7) bleibt offen und ungemergt.
+
+
+## 24. Maschinenlesbarer Quality-Sync-API-Vertrag (OpenAPI 3.1)
+
+- Neuer API-Vertrag: [`docs/haldo-quality-sync.openapi.json`](docs/haldo-quality-sync.openapi.json). Er beschreibt Identitätskontext, Projektübersicht, Nachweis-Lese-/Schreibzugriffe, unveränderliche Nachweisrevisionen, Batch-Synchronisierung und Operationsbelege.
+- Der Vertrag definiert Bearer-JWT als Authentifizierungsmechanismus (serverseitige Tokenprüfung), Idempotency-Key, Rollen, Default-Deny, serverseitige Projektgrenzen, Fehlerantworten sowie explizite Konflikt-/Payload-/Validierungsstatus.
+- Datenschemata begrenzen Felder und Größen, verbieten unbekannte Eigenschaften und schließen Patientendaten, Diagnosen, Medikamente, Laborwerte und Gesundheitsdokumente ausdrücklich aus.
+- Die Serveradresse endet absichtlich auf `example.invalid`: Es ist ein Platzhalter und kein produktiver Dienst.
+- Neuer Vertragstest: `scripts/test-quality-sync-contract.mjs`. Er prüft OpenAPI-Version, Endpunkte, Authentifizierung, Idempotenz, Konfliktantworten, Revisionen, Rollenregeln, Datenschutzgrenzen und das Fehlen typischer Secret-Muster.
+- Der Workflow `.github/workflows/validate-media-studios.yml` führt diesen Test bei Änderungen am API-Vertrag oder Testskript aus.
+- **Noch nicht implementiert:** API-Server, Identity-Provider, Datenbank, Token-Ausstellung/-Validierung, Laufzeit-Autorisierung und Synchronisierung. Ein OpenAPI-Vertrag ist keine aktive API.
+- **CI-Nachweis:** wird nach Abschluss des Workflows auf diesem Commit ergänzt.
