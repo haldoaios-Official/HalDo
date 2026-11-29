@@ -107,11 +107,24 @@
     'news': ['News']
   };
 
+  // Exact app.id dispatches found in the launcher chain across index.html and
+  // the two active integration scripts. Presence here is static source evidence,
+  // never a claim that the app passed a browser acceptance test.
+  var EXPLICIT_LAUNCH_IDS = [
+    'settings', 'avatar', 'chat', 'weather', 'calculator', 'notes', 'timer',
+    'password', 'app-registry', 'tasks', 'habits', 'goals', 'journal', 'calendar',
+    'ezidi', 'fahrschule', 'traffic', 'navigation', 'music', 'arztbuch',
+    'api-keys', 'translator', 'anatomy', 'system-center', 'project-explorer'
+  ];
+
   var state = {
     tab: 'overview',
     query: '',
     category: 'all',
     status: 'all',
+    auditQuery: '',
+    auditStatus: 'all',
+    auditCategory: 'all',
     projectCatalog: null,
     projectLoading: false,
     projectError: '',
@@ -150,21 +163,118 @@
   }
 
   function getModuleInfo(app) {
-    var names = MODULE_CANDIDATES[app.id] || [app.id];
+    // Prefer a module registered under the app's own ID; then try documented aliases.
+    var names = [app.id].concat(MODULE_CANDIDATES[app.id] || []);
+    var seen = Object.create(null);
     for (var i = 0; i < names.length; i += 1) {
-      var candidate = H[names[i]];
+      var name = names[i];
+      if (!name || seen[name]) continue;
+      seen[name] = true;
+      var candidate = H[name];
       if (!candidate || typeof candidate.open !== 'function') continue;
       var source = Function.prototype.toString.call(candidate.open);
       if (source.indexOf('haldo_gen_') !== -1) {
-        return { kind: 'generic', label: 'Generische Basis-App', detail: 'Ein allgemeiner Listen-/Notiz-Arbeitsbereich ist vorhanden; die app-spezifische Funktion ist noch auszubauen.' };
+        return {
+          kind: 'generic',
+          moduleName: name,
+          label: 'Generische Basis-App',
+          detail: 'Eine generische Basisfunktion ist registriert; eine app-spezifische Funktionsabnahme ist nicht nachgewiesen.'
+        };
       }
-      return { kind: 'module', label: 'Modul vorhanden', detail: 'Ein eigenes startbares Modul ist unter HalDo.' + names[i] + ' registriert. Die vollständige Browser-Abnahme bleibt separat.' };
+      return {
+        kind: 'module',
+        moduleName: name,
+        label: 'Modul vorhanden',
+        detail: 'Ein Objekt mit open()-Methode ist unter HalDo.' + name + ' registriert. Das beweist weder einen erfolgreichen Start noch vollständige Funktionen.'
+      };
     }
     return {
       kind: 'unverified',
-      label: 'Startweg vorhanden · prüfen',
-      detail: 'Der zentrale Launcher ist vorhanden. Ein eigenständiges App-Modul wurde in der bekannten Modulzuordnung nicht sicher nachgewiesen.'
+      moduleName: '',
+      label: 'Modul nicht nachgewiesen',
+      detail: 'Unter der App-ID und den dokumentierten Modulaliasen wurde kein open()-Modul gefunden.'
     };
+  }
+
+  function buildFunctionAudit(apps, categories) {
+    var categoryById = Object.create(null);
+    categories.forEach(function (category) {
+      category.apps.forEach(function (entry) {
+        if (!categoryById[entry.id]) categoryById[entry.id] = [];
+        categoryById[entry.id].push(category.key + ' · ' + category.name);
+      });
+    });
+    return apps.map(function (app) {
+      var module = getModuleInfo(app);
+      var explicitRoute = EXPLICIT_LAUNCH_IDS.indexOf(app.id) !== -1;
+      var status = explicitRoute
+        ? (module.kind === 'module' ? 'route-module' : (module.kind === 'generic' ? 'route-generic' : 'route-only'))
+        : (module.kind === 'module' || module.kind === 'generic' ? 'module-no-route' : 'unverified');
+      return {
+        id: app.id,
+        name: app.name,
+        icon: app.icon,
+        categories: categoryById[app.id] || [],
+        module: module,
+        explicitRoute: explicitRoute,
+        status: status
+      };
+    });
+  }
+
+  function renderFunctionAudit(apps, categories) {
+    var all = buildFunctionAudit(apps, categories);
+    var filtered = all.filter(function (entry) {
+      var haystack = (entry.name + ' ' + entry.id + ' ' + entry.module.moduleName + ' ' + entry.categories.join(' ')).toLowerCase();
+      var matchesQuery = !state.auditQuery || haystack.indexOf(state.auditQuery.toLowerCase()) !== -1;
+      var matchesStatus = state.auditStatus === 'all' || entry.status === state.auditStatus;
+      var matchesCategory = state.auditCategory === 'all' || entry.categories.some(function (category) {
+        return category.indexOf(state.auditCategory + ' · ') === 0;
+      });
+      return matchesQuery && matchesStatus && matchesCategory;
+    });
+    var counts = all.reduce(function (result, entry) {
+      result[entry.status] = (result[entry.status] || 0) + 1;
+      return result;
+    }, {});
+    var statusNames = {
+      'route-module': 'Route + Modul gefunden',
+      'route-generic': 'Route + Basisfunktion',
+      'route-only': 'Route · Modul offen',
+      'module-no-route': 'Modul · Route offen',
+      'unverified': 'Route und Modul offen'
+    };
+    var statusDetails = {
+      'route-module': 'Ein expliziter Launcher-Zweig und ein open()-Modul sind im geladenen Quellstand erkennbar. Browser-Funktionstest bleibt offen.',
+      'route-generic': 'Ein Launcher-Zweig und eine generische Basisfunktion sind erkennbar. App-spezifische Funktionen bleiben offen.',
+      'route-only': 'Ein expliziter Launcher-Zweig ist erkennbar, aber kein zugeordnetes open()-Modul wurde gefunden.',
+      'module-no-route': 'Ein open()-Modul ist vorhanden, aber kein expliziter app.id-Launcher-Zweig wurde in den geprüften Quellen gefunden.',
+      'unverified': 'Kein expliziter Launcher-Zweig und kein zugeordnetes open()-Modul wurden nachgewiesen.'
+    };
+    return '<section class="hsc-panel"><div class="hsc-section-head"><div><h3>App-Funktions- und Abhängigkeitsprüfung</h3><p>' + all.length + ' benannte Registry-Apps · statische Quellcode-Inventur</p></div></div>' +
+      '<div class="hsc-project-summary">' +
+      '<article><small>ROUTE + MODUL</small><strong>' + (counts['route-module'] || 0) + '</strong></article>' +
+      '<article><small>ROUTE + BASIS</small><strong>' + (counts['route-generic'] || 0) + '</strong></article>' +
+      '<article><small>ROUTE / MODUL OFFEN</small><strong>' + ((counts['route-only'] || 0) + (counts['module-no-route'] || 0)) + '</strong></article>' +
+      '<article><small>NICHT NACHGEWIESEN</small><strong>' + (counts.unverified || 0) + '</strong></article></div>' +
+      '<p class="hsc-audit-warning">Wichtig: „gefunden“ bedeutet nur, dass ein Dispatch-Zweig oder eine open()-Methode im Quellcode erkennbar ist. Es ist kein erfolgreicher Klick-, Browser-, Daten-, Mobil- oder Sicherheitstest.</p>' +
+      '<div class="hsc-filters hsc-audit-filters"><input type="search" data-audit-query placeholder="App, ID oder Modul suchen…" value="' + escapeHtml(state.auditQuery) + '">' +
+      '<select data-audit-category><option value="all">Alle A–Z-Kategorien</option>' +
+      categories.map(function (category) { return '<option value="' + escapeHtml(category.key) + '"' + (state.auditCategory === category.key ? ' selected' : '') + '>' + escapeHtml(category.key + ' · ' + category.name) + '</option>'; }).join('') + '</select>' +
+      '<select data-audit-status><option value="all">Alle Prüfstatus</option>' +
+      Object.keys(statusNames).map(function (key) { return '<option value="' + key + '"' + (state.auditStatus === key ? ' selected' : '') + '>' + statusNames[key] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="hsc-project-result-head"><span>' + filtered.length + ' von ' + all.length + ' Apps</span><span>Launcher: ' + (typeof H.Launch === 'function' ? 'vorhanden' : 'fehlt') + ' · Fenstersystem: ' + (H.Win && typeof H.Win.open === 'function' ? 'vorhanden' : 'fehlt') + '</span></div>' +
+      '<div class="hsc-audit-list">' + (filtered.length ? filtered.map(function (entry) {
+        var label = statusNames[entry.status];
+        var categoryText = entry.categories.length ? entry.categories.join(' · ') : 'Keine A–Z-Zuordnung';
+        var moduleText = entry.module.moduleName ? 'HalDo.' + entry.module.moduleName + '.open()' : 'Kein Modulalias gefunden';
+        return '<article class="hsc-audit-card"><div class="hsc-audit-title"><span>' + escapeHtml(entry.icon) + '</span><div><strong>' + escapeHtml(entry.name) + '</strong><small>' + escapeHtml(entry.id) + '</small></div><b class="hsc-audit-status hsc-audit-' + entry.status + '">' + escapeHtml(label) + '</b></div>' +
+          '<p><strong>Launcher:</strong> ' + (entry.explicitRoute ? 'expliziter Dispatch-Zweig im Quellcode gefunden' : 'kein expliziter Dispatch-Zweig nachgewiesen') + '</p>' +
+          '<p><strong>Modul:</strong> ' + escapeHtml(moduleText) + ' · ' + escapeHtml(entry.module.label) + '</p>' +
+          '<p><strong>A–Z:</strong> ' + escapeHtml(categoryText) + '</p>' +
+          '<small>' + escapeHtml(statusDetails[entry.status]) + '</small>' +
+          '<div class="hsc-audit-actions"><button type="button" class="hsc-action" data-launch="' + escapeHtml(entry.id) + '">App-Start anfordern</button></div></article>';
+      }).join('') : '<p class="hsc-empty">Keine Apps entsprechen den aktuellen Filtern.</p>') + '</div></section>';
   }
 
   function getCategoryData() {
@@ -419,6 +529,7 @@
         : state.tab === 'categories' ? renderCategories(categories)
         : state.tab === 'health' ? renderHealth()
         : state.tab === 'project' ? renderProject()
+        : state.tab === 'audit' ? renderFunctionAudit(apps, categories)
         : renderOverview(apps, categories);
 
       root.innerHTML = '<style>' +
@@ -429,12 +540,12 @@
         '.hsc .hsc-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.hsc .hsc-metrics article,.hsc .hsc-panel{border:1px solid rgba(150,185,220,.16);background:rgba(255,255,255,.035);border-radius:13px;padding:12px}.hsc .hsc-metrics small{display:block;color:#91a5bd;font-size:9px;font-weight:700;letter-spacing:.45px}.hsc .hsc-metrics strong{display:block;color:#ffe0a0;font-size:24px;margin:4px 0}.hsc .hsc-metrics span{display:block;color:#aabbd0;font-size:10px}.hsc .hsc-panel{margin-top:11px}.hsc .hsc-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.hsc .hsc-section-head h3{margin:0;color:#f5d28a;font-size:14px}.hsc .hsc-section-head p{margin:2px 0 0;color:#9eb0c7;font-size:10px}.hsc .hsc-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hsc .hsc-category{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:5px;text-align:left;border:1px solid rgba(126,185,230,.15);border-radius:10px;padding:9px;background:rgba(10,26,44,.68);color:#eaf3ff}.hsc .hsc-category-icon{font-size:21px}.hsc .hsc-category-title{font-size:10px;font-weight:700}.hsc .hsc-category strong{font-size:10px;color:#f5d28a}.hsc .hsc-progress{grid-column:2/4;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.hsc .hsc-progress i{display:block;height:100%;background:linear-gradient(90deg,#4bc6d8,#f5d28a)}.hsc .hsc-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hsc .hsc-quick button,.hsc .hsc-chip-list button{border:1px solid rgba(126,185,230,.2);background:rgba(42,94,140,.13);color:#eaf3ff;border-radius:9px;padding:10px;text-align:left}' +
         '.hsc .hsc-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px;margin-bottom:10px}.hsc .hsc-filters input,.hsc .hsc-filters select{min-width:0;width:100%;padding:10px;border:1px solid rgba(126,185,230,.25);border-radius:9px;background:#0b1b2d;color:#eaf3ff}.hsc .hsc-app-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hsc .hsc-app{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid rgba(126,185,230,.16);border-radius:10px;background:rgba(10,26,44,.72);color:#eaf3ff;text-align:left}.hsc .hsc-app-icon{font-size:21px}.hsc .hsc-app-main{display:block;min-width:0;flex:1}.hsc .hsc-app-main strong,.hsc .hsc-app-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hsc .hsc-app-main strong{font-size:11px}.hsc .hsc-app-main small{font-size:9px;color:#91a5bd}.hsc .hsc-status{font-size:8px;padding:3px 5px;border-radius:6px;white-space:nowrap}.hsc .hsc-module{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-generic{background:rgba(245,190,85,.12);color:#f4d18c}.hsc .hsc-unverified{background:rgba(245,125,125,.12);color:#ffb1b1}' +
         '.hsc .hsc-category-list{display:grid;gap:8px}.hsc .hsc-category-detail{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.6)}.hsc .hsc-category-detail header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsc .hsc-category-detail header>span{font-size:23px}.hsc .hsc-category-detail header strong,.hsc .hsc-category-detail header small{display:block}.hsc .hsc-category-detail header small,.hsc .hsc-muted{font-size:10px;color:#91a5bd}.hsc .hsc-chip-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hsc .hsc-chip-list button{font-size:10px;padding:6px 8px}.hsc .hsc-check-list{display:grid;gap:6px}.hsc .hsc-check-list article{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;background:rgba(8,24,40,.75)}.hsc .hsc-check-list article>div{flex:1}.hsc .hsc-check-list strong,.hsc .hsc-check-list small{display:block}.hsc .hsc-check-list small{color:#91a5bd;font-size:10px}.hsc .hsc-check-list b{font-size:9px}.hsc .hsc-check-ok,.hsc .hsc-check-warn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:900}.hsc .hsc-check-ok{background:rgba(64,185,140,.14);color:#8de5bd}.hsc .hsc-check-warn{background:rgba(245,190,85,.14);color:#f4d18c}.hsc .hsc-health-score{color:#ffe0a0}.hsc .hsc-empty{padding:22px;text-align:center;color:#91a5bd}' +
-        '.hsc .hsc-project-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-project-summary article,.hsc .hsc-project-area{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:9px;background:rgba(10,26,44,.68)}.hsc .hsc-project-summary small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-project-summary strong{display:block;color:#ffe0a0;font-size:20px}.hsc .hsc-project-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-project-area strong,.hsc .hsc-project-area span{display:block}.hsc .hsc-project-area strong{color:#f5d28a;font-size:16px}.hsc .hsc-project-area span{font-size:9px;color:#aabbd0}.hsc .hsc-project-filters{grid-template-columns:1.6fr repeat(3,1fr)}.hsc .hsc-project-result-head,.hsc .hsc-project-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-project-list{display:grid;gap:5px}.hsc .hsc-project-file{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(126,185,230,.14);border-radius:8px;background:rgba(10,26,44,.55)}.hsc .hsc-project-file-main{min-width:0;flex:1}.hsc .hsc-project-file-main strong,.hsc .hsc-project-file-main small{display:block;overflow-wrap:anywhere}.hsc .hsc-project-file-main strong{font-size:10px;color:#eaf3ff}.hsc .hsc-project-file-main small{font-size:9px;color:#91a5bd}.hsc .hsc-project-file a{font-size:9px;color:#f5d28a;text-decoration:none;white-space:nowrap}.hsc .hsc-project-status{font-size:8px;padding:4px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;max-width:145px}.hsc .hsc-project-loaded-in-shell{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-project-asset-unverified{background:rgba(140,160,185,.12);color:#bac9d8}.hsc .hsc-project-documentation,.hsc .hsc-project-quality-tooling{background:rgba(100,145,220,.13);color:#b6d2ff}.hsc .hsc-project-note,.hsc .hsc-muted{font-size:10px;color:#91a5bd;line-height:1.5;margin-top:12px}.hsc .hsc-project-error{color:#ffb1b1;font-size:11px}.hsc .hsc-action,.hsc .hsc-project-pager button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:8px 10px}.hsc .hsc-action:disabled,.hsc .hsc-project-pager button:disabled{opacity:.35;cursor:not-allowed}' +
+        '.hsc .hsc-audit-warning{margin:8px 0 12px;padding:10px;border-left:3px solid #e5b968;background:rgba(229,185,104,.09);color:#e8d7b8;font-size:10px;line-height:1.55}.hsc .hsc-audit-list{display:grid;gap:7px}.hsc .hsc-audit-card{border:1px solid rgba(126,185,230,.16);border-radius:11px;padding:10px;background:rgba(10,26,44,.68)}.hsc .hsc-audit-title{display:flex;align-items:center;gap:8px}.hsc .hsc-audit-title>span{font-size:22px}.hsc .hsc-audit-title>div{flex:1;min-width:0}.hsc .hsc-audit-title strong,.hsc .hsc-audit-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-audit-title strong{font-size:11px}.hsc .hsc-audit-title small{color:#91a5bd;font-size:9px}.hsc .hsc-audit-status{font-size:8px;padding:4px 6px;border-radius:6px;max-width:170px}.hsc .hsc-audit-route-module{color:#8de5bd;background:rgba(64,185,140,.13)}.hsc .hsc-audit-route-generic,.hsc .hsc-audit-module-no-route{color:#f4d18c;background:rgba(245,190,85,.12)}.hsc .hsc-audit-route-only,.hsc .hsc-audit-unverified{color:#ffb1b1;background:rgba(245,125,125,.12)}.hsc .hsc-audit-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-audit-card p strong{color:#f5d28a}.hsc .hsc-audit-card>small{display:block;color:#91a5bd;font-size:9px;line-height:1.5}.hsc .hsc-audit-actions{margin-top:8px}.hsc .hsc-audit-filters{grid-template-columns:1.6fr 1fr 1fr}.hsc .hsc-project-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-project-summary article,.hsc .hsc-project-area{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:9px;background:rgba(10,26,44,.68)}.hsc .hsc-project-summary small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-project-summary strong{display:block;color:#ffe0a0;font-size:20px}.hsc .hsc-project-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-project-area strong,.hsc .hsc-project-area span{display:block}.hsc .hsc-project-area strong{color:#f5d28a;font-size:16px}.hsc .hsc-project-area span{font-size:9px;color:#aabbd0}.hsc .hsc-project-filters{grid-template-columns:1.6fr repeat(3,1fr)}.hsc .hsc-project-result-head,.hsc .hsc-project-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-project-list{display:grid;gap:5px}.hsc .hsc-project-file{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(126,185,230,.14);border-radius:8px;background:rgba(10,26,44,.55)}.hsc .hsc-project-file-main{min-width:0;flex:1}.hsc .hsc-project-file-main strong,.hsc .hsc-project-file-main small{display:block;overflow-wrap:anywhere}.hsc .hsc-project-file-main strong{font-size:10px;color:#eaf3ff}.hsc .hsc-project-file-main small{font-size:9px;color:#91a5bd}.hsc .hsc-project-file a{font-size:9px;color:#f5d28a;text-decoration:none;white-space:nowrap}.hsc .hsc-project-status{font-size:8px;padding:4px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;max-width:145px}.hsc .hsc-project-loaded-in-shell{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-project-asset-unverified{background:rgba(140,160,185,.12);color:#bac9d8}.hsc .hsc-project-documentation,.hsc .hsc-project-quality-tooling{background:rgba(100,145,220,.13);color:#b6d2ff}.hsc .hsc-project-note,.hsc .hsc-muted{font-size:10px;color:#91a5bd;line-height:1.5;margin-top:12px}.hsc .hsc-project-error{color:#ffb1b1;font-size:11px}.hsc .hsc-action,.hsc .hsc-project-pager button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:8px 10px}.hsc .hsc-action:disabled,.hsc .hsc-project-pager button:disabled{opacity:.35;cursor:not-allowed}' +
         '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}.hsc .hsc-project-summary,.hsc .hsc-project-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-project-filters{grid-template-columns:1fr}.hsc .hsc-project-file{flex-wrap:wrap}.hsc .hsc-project-status{max-width:none}}' +
         '@media(prefers-reduced-motion:reduce){.hsc *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}' +
         '</style><div class="hsc"><header class="hsc-head"><div><div class="hsc-brand">🦚 HALDO COMMAND</div><small>System Center Pro · Live-Daten aus dem laufenden System</small></div><button type="button" data-refresh>↻ Aktualisieren</button></header>' +
         '<nav class="hsc-tabs" aria-label="System Center Bereiche">' +
-        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['project','Projekt'],['health','Systemprüfung']].map(function (item) {
+        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['audit','Funktion & Abhängigkeiten'],['project','Projekt'],['health','Systemprüfung']].map(function (item) {
           return '<button type="button" data-tab="' + item[0] + '"' + (state.tab === item[0] ? ' aria-current="page"' : '') + '>' + item[1] + '</button>';
         }).join('') + '</nav>' + body + '</div>';
 
@@ -475,6 +586,18 @@
         state.status = statusFilter.value;
         build();
       });
+      var auditQuery = root.querySelector('[data-audit-query]');
+      if (auditQuery) auditQuery.addEventListener('input', function () {
+        state.auditQuery = auditQuery.value;
+        var cursor = auditQuery.selectionStart;
+        build();
+        var next = root.querySelector('[data-audit-query]');
+        if (next) { next.focus(); next.setSelectionRange(cursor, cursor); }
+      });
+      var auditStatus = root.querySelector('[data-audit-status]');
+      if (auditStatus) auditStatus.addEventListener('change', function () { state.auditStatus = auditStatus.value; build(); });
+      var auditCategory = root.querySelector('[data-audit-category]');
+      if (auditCategory) auditCategory.addEventListener('change', function () { state.auditCategory = auditCategory.value; build(); });
       var refresh = root.querySelector('[data-refresh]');
       if (refresh) refresh.addEventListener('click', build);
       var projectQuery = root.querySelector('[data-project-query]');
