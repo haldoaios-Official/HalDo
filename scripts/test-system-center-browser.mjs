@@ -65,7 +65,7 @@ try {
   const welcomeSelector = '#haldo-v161-welcome';
   const welcome = page.locator(welcomeSelector);
   await welcome.waitFor({ state: 'visible', timeout: 15000 });
-  assert.match(await welcome.innerText(), /Präsentiert von Halil Donma · HalDo/, 'Welcome shows the author byline at the bottom');
+  assert.match(await welcome.innerText(), /Präsentiert von Halil Donma · HalDo/i, 'Welcome shows the author byline at the bottom (CSS intentionally renders it in uppercase)');
   assert.match(await welcome.locator('.h161-small').innerText(), /Build 166\.0\.0/, 'Welcome build label matches the main page version');
   assert.equal(await welcome.locator('img.h161-portrait').getAttribute('src'), 'logo.png', 'Welcome keeps the original HalDo logo image');
   await welcome.locator('button').click({ force: true });
