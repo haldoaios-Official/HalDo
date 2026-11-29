@@ -1,5 +1,5 @@
 /* HalDo A–Z Planned Catalog Pro
- * 228 ausdrücklich geplante App-Slots; keine Registry-Registrierung und kein Fertigstatus.
+ * 227 ausdrücklich geplante App-Slots; keine Registry-Registrierung und kein Fertigstatus.
  * Wird nach v165/v166 und vor dem System Center geladen.
  */
 (function () {
@@ -222,7 +222,6 @@
       ['app-permissions','HalDo App-Berechtigungen','🔑'],
       ['system-logbook','HalDo System Logbuch','📜'],
       ['release-manager','HalDo Release Manager','🚀'],
-      ['accessibility-center','HalDo Accessibility Center','♿']
     ],
     T: [
       ['trip-planner','HalDo Reiseplaner Pro','✈️'],
@@ -298,7 +297,7 @@
     if (ids[app.id]) throw new Error('Doppelte geplante HalDo-App-ID: ' + app.id);
     ids[app.id] = true;
   });
-  if (all.length !== 228) throw new Error('A–Z-Planbestand muss 228 Einträge enthalten; gefunden: ' + all.length);
+  if (all.length !== 227) throw new Error('A–Z-Planbestand muss 227 Einträge enthalten; gefunden: ' + all.length);
 
   var previous = H.Master.getCategoryCatalogApps.bind(H.Master);
   H.Master.getCategoryCatalogApps = function (letter) {
@@ -318,5 +317,5 @@
     Object.keys(planned).forEach(function (letter) { summary[letter] = planned[letter].length; });
     return {count:all.length, categories:summary, registered:false, status:'planned-only'};
   };
-  console.info('HalDo A–Z Planned Catalog Pro: 228 geplante App-Slots benannt; keine App als implementiert registriert.');
+  console.info('HalDo A–Z Planned Catalog Pro: 227 geplante App-Slots benannt; keine App als implementiert registriert.');
 })();
