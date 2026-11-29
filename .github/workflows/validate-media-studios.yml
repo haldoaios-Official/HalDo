@@ -18,8 +18,18 @@ on:
       - 'scripts/test-inline-script-integrity.mjs'
       - 'scripts/test-script-load-order-audit.mjs'
       - 'scripts/test-runtime-error-monitor.mjs'
+      - 'scripts/test-frontend-secret-safety.mjs'
       - 'scripts/test-system-center-browser.mjs'
       - 'index.html'
+      - 'cyborg.html'
+      - 'robot.html'
+      - 'human.html'
+      - 'holo.html'
+      - 'avatar-test.html'
+      - 'haldo-clone.html'
+      - 'ai.html'
+      - 'bild-studio.html'
+      - 'js/haldo-angel-emblem.js'
       - 'scripts/test-system-center-contract.mjs'
       - 'docs/haldo-quality-sync.openapi.json'
       - 'scripts/test-quality-sync-contract.mjs'
@@ -71,6 +81,8 @@ jobs:
         run: node scripts/test-script-load-order-audit.mjs
       - name: Test Runtime Error Monitor contract
         run: node scripts/test-runtime-error-monitor.mjs
+      - name: Test frontend API-key and cloud-secret safety
+        run: node scripts/test-frontend-secret-safety.mjs
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright
       - name: Install Chromium
