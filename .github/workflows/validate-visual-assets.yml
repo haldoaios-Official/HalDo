@@ -21,6 +21,8 @@ on:
       - 'js/haldo-system-center.js'
       - 'project-catalog.json'
       - 'scripts/test-visual-assets-contract.mjs'
+      - 'scripts/test-project-catalog.mjs'
+      - 'docs/HALDO_PROJECT_EXPLORER.md'
       - '.github/workflows/validate-visual-assets.yml'
 
 permissions:
@@ -39,3 +41,5 @@ jobs:
           node-version: 22
       - name: Validate visual assets
         run: node scripts/test-visual-assets-contract.mjs
+      - name: Validate project catalog snapshot
+        run: node scripts/test-project-catalog.mjs
