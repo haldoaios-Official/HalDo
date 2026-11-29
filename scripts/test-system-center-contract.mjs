@@ -54,7 +54,7 @@ const H = {
     getCategoryCatalogApps(letter) {
       if (letter === 'A') return [
         { id: 'native-demo', name: 'Native Demo', icon: '🧪', registered: true },
-        { id: 'planned-demo', name: 'Name noch offen', icon: '📦', registered: false, description:'A catalogue-only test description.' }
+        { id: 'catalog-demo', name: 'Name noch offen', icon: '📦', registered: false, description:'A catalogue-only test description.' }
       ];
       if (letter === 'S') return [{ id: 'native-demo', name: 'Native Demo', icon: '🧪', registered: true }];
       return [];
@@ -125,12 +125,12 @@ for (const [id, moduleName] of [['language-voice','LanguageVoiceStudio'],['ai-vo
 assert.deepEqual(Array.from(byId['dynamic-demo'].categories), ['A'], 'Later category extensions are included from getCategoryApps');
 assert.equal(byId['missing-demo'].status, 'missing');
 assert.deepEqual(Array.from(byId['missing-demo'].categories), [], 'Unassigned registry apps have an explicit empty category list');
-assert.ok(byId['planned-demo'], 'Unregistered A–Z catalogue IDs are included in the inventory');
-assert.equal(byId['planned-demo'].name, 'Name noch offen', 'Unknown app names are not invented');
-assert.equal(byId['planned-demo'].status, 'missing', 'Unregistered catalogue IDs are clearly marked as missing modules');
-assert.equal(byId['planned-demo'].catalogOnly, true);
-assert.equal(byId['planned-demo'].registration, 'planned-only', 'Catalogue-only apps are distinct from registered apps');
-assert.equal(byId['planned-demo'].registrationLabel, 'Nur A–Z-Katalog');
+assert.ok(byId['catalog-demo'], 'Unregistered A–Z catalogue IDs are included in the inventory');
+assert.equal(byId['catalog-demo'].name, 'Name noch offen', 'Unknown app names are not invented');
+assert.equal(byId['catalog-demo'].status, 'missing', 'Unregistered catalogue IDs are clearly marked as missing modules');
+assert.equal(byId['catalog-demo'].catalogOnly, true);
+assert.equal(byId['catalog-demo'].registration, 'planned-only', 'Catalogue-only apps are distinct from registered apps');
+assert.equal(byId['catalog-demo'].registrationLabel, 'Nur A–Z-Katalog');
 assert.equal(byId['native-demo'].registration, 'registered', 'Registry-backed apps expose their registration state');
 assert.equal(byId['native-demo'].registrationLabel, 'In Kern-Registry');
 assert.equal(byId['native-demo'].metadataStatus, 'complete', 'Complete app documentation is detected from registry metadata');
@@ -139,9 +139,9 @@ assert.equal(byId['native-demo'].description, 'A test application with a native 
 assert.equal(byId['native-demo'].featureSummary, 'Module launch · Runtime inspection');
 assert.equal(byId['native-demo'].metadataSource, 'Kern-Registry');
 assert.deepEqual(Array.from(byId['native-demo'].metadataMissing), [], 'Complete app records have no missing documentation fields');
-assert.equal(byId['planned-demo'].metadataStatus, 'partial', 'A catalogue description without purpose or feature scope remains partial');
-assert.equal(byId['planned-demo'].metadataSource, 'A–Z-Katalog');
-assert.deepEqual(Array.from(byId['planned-demo'].metadataMissing), ['Zweck','Funktionsumfang']);
+assert.equal(byId['catalog-demo'].metadataStatus, 'partial', 'A catalogue description without purpose or feature scope remains partial');
+assert.equal(byId['catalog-demo'].metadataSource, 'A–Z-Katalog');
+assert.deepEqual(Array.from(byId['catalog-demo'].metadataMissing), ['Zweck','Funktionsumfang']);
 assert.equal(byId['missing-demo'].metadataStatus, 'missing', 'Apps without description fields are explicitly marked as undocumented');
 assert.match(source, /Noch keine Beschreibung im App-Datensatz gepflegt\./, 'Missing app descriptions are not invented');
 assert.match(source, /Funktionsumfang noch nicht im App-Datensatz dokumentiert\./, 'Missing feature scopes are explicitly disclosed');
@@ -253,7 +253,7 @@ assert.ok(byId['generic-demo'].nextSteps.some(step => step.includes('generischen
 assert.ok(byId['unrouted-demo'].nextSteps.some(step => step.includes('Dispatcher')), 'Unrouted modules expose route-registration guidance');
 assert.ok(byId['route-demo'].nextSteps.some(step => step.includes('open()')), 'Unresolved routes expose target implementation guidance');
 assert.ok(byId['missing-demo'].nextSteps.some(step => step.includes('Eigenständiges HalDo-Modul')), 'Missing modules expose implementation guidance');
-assert.ok(byId['planned-demo'].nextSteps[0].includes('Katalogeintrag fachlich benennen'), 'Catalogue-only items first require a confirmed purpose and name');
+assert.ok(byId['catalog-demo'].nextSteps[0].includes('Katalogeintrag fachlich benennen'), 'Catalogue-only items first require a confirmed purpose and name');
 assert.match(byId['native-demo'].verificationNote, /keine vollständige manuelle Funktions- oder Browserabnahme/, 'Runtime detection is not misrepresented as a functional test');
 assert.equal(byId['native-demo'].acceptanceStatus, 'not-recorded', 'App-specific functional acceptance is never inferred from generic CI');
 assert.match(byId['native-demo'].acceptanceStatusLabel, /Keine app-spezifische Funktionsabnahme/, 'Inventory states when app-specific acceptance evidence is absent');
@@ -369,7 +369,7 @@ assert.equal(progressReport.summary.categoryAssignments, 6);
 assert.equal(progressReport.summary.uniqueCatalogIds, 5);
 assert.equal(progressReport.summary.duplicateCategoryAssignments, 1);
 assert.equal(progressReport.summary.planSlotsWithoutCatalogId, 16);
-assert.ok(progressReport.apps.some(app => app.id === 'planned-demo'), 'Progress report includes real catalogue-only app IDs');
+assert.ok(progressReport.apps.some(app => app.id === 'catalog-demo'), 'Progress report includes real catalogue-only app IDs');
 assert.equal(progressReport.interpretation.unassignedSlotsHaveNoInventedAppIds, true, 'Unassigned plan slots are counted rather than fabricated');
 assert.equal(progressReport.interpretation.catalogueMembershipDoesNotMeanImplementationComplete, true, 'Catalogue membership is not represented as completion');
 assert.match(source, /A–Z-Fortschritt als JSON/, 'System Center exposes a visible JSON progress export');
