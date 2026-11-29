@@ -828,18 +828,36 @@ if "skullRoot.position.y += offsetY" not in loader:
     fail("loader.js enthält nicht die getrennte Schädel-Ausrichtung an der Halswirbel-Referenz")
 
 launcher = (ROOT / "index.html").read_text(encoding="utf-8")
-if launcher.count("id:'anatomie-3d'") != 1:
-    fail("index.html muss Anatomie 3D Pro Max genau einmal im App-Registry anbieten")
-if "if (app.id === 'anatomie-3d' && HalDo.Anatomy3DProMax)" not in launcher:
-    fail("Der frühe HalDo-Launcher enthält keinen kompatiblen Anatomie-3D-Aufruf")
-if "'anatomie-3d':'Anatomy3DProMax'" not in launcher or "H.Anatomy3DProMax = {" not in launcher:
-    fail("Der zentrale finale HalDo-App-Dispatcher kennt Anatomie 3D Pro Max nicht")
-if 'src="./anatomie.html"' not in launcher:
-    fail("Der HalDo-Launcher öffnet die lokale anatomie.html nicht im App-Fenster")
-if 'haldo-anatomy3d-final-launch' not in launcher or "H.WelcomeExperience.openApp(app, enterAnatomy)" not in launcher or "H.Anatomy3DProMax.open()" not in launcher:
-    fail("Die finale Anatomie-Route muss die individuelle HalDo-App-Begrüßung starten")
-if "querySelector('.win-body-pro, .win-body')" not in launcher:
-    fail("Die Anatomie-Fensterintegration unterstützt den finalen Win-Pro-Fensterkörper nicht")
+integration_path = ROOT / "js/haldo-anatomy-integration.js"
+uses_direct_dispatcher = (
+    launcher.count("id:'anatomie-3d'") == 1
+    and "if (app.id === 'anatomie-3d' && HalDo.Anatomy3DProMax)" in launcher
+    and "'anatomie-3d':'Anatomy3DProMax'" in launcher
+    and "H.Anatomy3DProMax = {" in launcher
+)
+uses_separate_integration = (
+    '<script src="js/haldo-anatomy-integration.js" defer></script>' in launcher
+    and integration_path.is_file()
+)
+if uses_direct_dispatcher:
+    if 'src="./anatomie.html"' not in launcher:
+        fail("Der HalDo-Launcher öffnet die lokale anatomie.html nicht im App-Fenster")
+    if 'haldo-anatomy3d-final-launch' not in launcher or "H.WelcomeExperience.openApp(app, enterAnatomy)" not in launcher or "H.Anatomy3DProMax.open()" not in launcher:
+        fail("Die finale Anatomie-Route muss die individuelle HalDo-App-Begrüßung starten")
+    if "querySelector('.win-body-pro, .win-body')" not in launcher:
+        fail("Die Anatomie-Fensterintegration unterstützt den finalen Win-Pro-Fensterkörper nicht")
+elif uses_separate_integration:
+    integration = integration_path.read_text(encoding="utf-8")
+    if "H.Anatomy3D = app;" not in integration or "entry.id === 'anatomy'" not in integration:
+        fail("Die separate Anatomie-Integration registriert den HalDo-App-Start nicht korrekt")
+    if 'src="./anatomie.html"' not in integration or "H.Win.open" not in integration:
+        fail("Die separate Anatomie-Integration öffnet die lokale anatomie.html nicht im HalDo-Fenster")
+    if "H.WelcomeExperience.openApp(appEntry, enterAnatomy)" not in integration:
+        fail("Die separate Anatomie-Route startet nicht die individuelle HalDo-App-Begrüßung")
+    if "querySelector('.win-body-pro, .win-body')" not in integration:
+        fail("Die separate Anatomie-Fensterintegration unterstützt den Win-Pro-Fensterkörper nicht")
+else:
+    fail("Weder der direkte noch der separate HalDo-Anatomie-Startweg ist vollständig registriert")
 
 anatomy = (ROOT / "anatomie.html").read_text(encoding="utf-8")
 if "loadModelManifest, loadProfileModels" not in anatomy:
