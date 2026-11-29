@@ -393,3 +393,29 @@ Die nächste Arbeitsstufe integriert eine neue Kommandozentrale direkt in den ak
 Architektur und Statusbegriffe: [docs/HALDO_SYSTEM_CENTER.md](./docs/HALDO_SYSTEM_CENTER.md).
 
 **Abnahmegrenze:** Contract-/Syntaxprüfung durch GitHub Actions ist vorgesehen. Ein echter Browser- und Mobiltest sowie die individuelle Funktionsprüfung sämtlicher Apps bleiben offen.
+
+
+## Projekt- und Modul-Explorer – Integrationsstand 29.11.2026
+
+Der **HalDo Projekt-Explorer** ist als neuer Bereich im System Center Pro vorgesehen und über die App-ID `project-explorer` in Kategorie S registriert.
+
+- `project-catalog.json` führt den versionierten Datei-Bestand des Repository-Snapshots mit Pfad, Dateigröße, Git-Blob-SHA, Dateityp, Projektbereich und Einbindungsstatus.
+- Die Oberfläche bietet Suche nach Pfad/Modul, Bereichs-, Dateityp- und Statusfilter, Bereichsübersichten und direkte Links auf den erfassten Git-Commit.
+- Der Status **In Haupt-Shell geladen** wird ausschließlich für lokale `script src`-Einträge in `index.html` verwendet. Das ist kein Funktions- oder Browser-Test.
+- Assets (insbesondere GLB-Modelle) werden getrennt von Quellcode und eigenständigen HTML-Einstiegen geführt.
+- `scripts/test-project-catalog.mjs` vergleicht den Katalog in CI mit `git ls-files` und dem Git-Baum einschließlich Blob-SHAs und Dateigrößen. Der Katalog lässt nur seine eigene Datei aus, um zirkuläre Selbstreferenz zu vermeiden.
+
+Details: [docs/HALDO_PROJECT_EXPLORER.md](./docs/HALDO_PROJECT_EXPLORER.md).
+
+**Abnahmegrenze:** Repository- und Syntax-Verträge werden automatisiert geprüft. Echte Browser-Tests, App-Verhaltensprüfungen, Barrierefreiheits- und Mobile-Tests bleiben separate Aufgaben.
+
+
+---
+
+## Entwicklungsstand 29.11.2026 – App-Funktionsprüfung
+
+- System Center Pro enthält nun zusätzlich **Funktion & Abhängigkeiten** als statische Inventur der zur Laufzeit registrierten Apps.
+- Launcher-Dispatch und vorhandene open()-Module werden getrennt erfasst. Eine vorhandene Methode wird nicht als erfolgreicher App-Test bewertet.
+- Die Prüfliste ist nach App-ID/Name/Modul, A–Z-Kategorie und Status filterbar.
+- Der Regressionstest gleicht die dokumentierte Liste expliziter Launcher-Zweige mit index.html, der Anatomie-Bridge und dem System-Center-Launcher ab.
+- **Nicht erledigt:** Browser-Akzeptanztests, Ende-zu-Ende-Datentests, Mobil-/Accessibility-Prüfung sowie tatsächliche Verifikation jeder App-Funktion.

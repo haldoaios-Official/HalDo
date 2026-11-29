@@ -1,0 +1,6043 @@
+{
+  "schemaVersion": 1,
+  "repository": "haldoaios-Official/HalDo",
+  "generatedFrom": {
+    "branch": "feature/haldo-project-explorer-20261129",
+    "commit": "b70d2df43b38bc79a837226e4baf778fc04e3b21"
+  },
+  "generatedAt": "2026-11-29",
+  "fileCount": 751,
+  "statusCounts": {
+    "quality-tooling": 7,
+    "repository-source": 162,
+    "standalone-entry": 23,
+    "asset-unverified": 542,
+    "documentation": 7,
+    "main-entry": 1,
+    "loaded-in-shell": 9
+  },
+  "extensionCounts": {
+    "yml": 4,
+    "js": 167,
+    "html": 24,
+    "css": 1,
+    "png": 3,
+    "sql": 1,
+    "md": 7,
+    "glb": 537,
+    "jpg": 1,
+    "zip": 1,
+    "json": 2,
+    "mjs": 3
+  },
+  "entries": [
+    {
+      "path": ".github/workflows/deploy.yml",
+      "size": 693,
+      "sha": "8747acc8f88d1aa7bede105413e27a974f379a65",
+      "type": "Workflow-Konfiguration",
+      "area": "System & Infrastruktur",
+      "status": "quality-tooling"
+    },
+    {
+      "path": ".github/workflows/validate-media-studios.yml",
+      "size": 643,
+      "sha": "23686212c1b0baf09c555da3b99be8af0779dc29",
+      "type": "Workflow-Konfiguration",
+      "area": "System & Infrastruktur",
+      "status": "quality-tooling"
+    },
+    {
+      "path": ".github/workflows/validate-visual-assets.yml",
+      "size": 1378,
+      "sha": "9ba4c754084954bf7738a6276346f6a99375545d",
+      "type": "Workflow-Konfiguration",
+      "area": "System & Infrastruktur",
+      "status": "quality-tooling"
+    },
+    {
+      "path": ".github/workflows/validate-welcome-experience.yml",
+      "size": 762,
+      "sha": "e197ccf4475afe3abcd653a38e2a2c17f80c8642",
+      "type": "Workflow-Konfiguration",
+      "area": "System & Infrastruktur",
+      "status": "quality-tooling"
+    },
+    {
+      "path": "ai-avatar.js",
+      "size": 10422,
+      "sha": "886d12b6258d4a95d70be3d274fd6c4ae4be0250",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "repository-source"
+    },
+    {
+      "path": "ai-core.js",
+      "size": 12634,
+      "sha": "dc2696252165928d8cf5445115bb198b3380dfdc",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "repository-source"
+    },
+    {
+      "path": "ai-engine.js",
+      "size": 11943,
+      "sha": "42c6e273948c7566b0129c435093f586702787c8",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "repository-source"
+    },
+    {
+      "path": "ai.html",
+      "size": 28155,
+      "sha": "e5151bbb34a0e819731f653aa03b4f80ed868da0",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "ai.js",
+      "size": 12721,
+      "sha": "49d49be843242be24f6f9117ddfde1c156758199",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "analytics.js",
+      "size": 8689,
+      "sha": "2b6dda14c273ede62761c807da78926237545553",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "anatomie.html",
+      "size": 18062,
+      "sha": "f8651f0bc32e24a9789766ff0e216cde5596445b",
+      "type": "HTML-Seite",
+      "area": "Anatomie & 3D",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "app-manager.js",
+      "size": 7114,
+      "sha": "1dc307416879eb0d424e9bc204f0562086a26114",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "apps.js",
+      "size": 14178,
+      "sha": "67b0427d1af445afa9ef9cb3a11d6ecba55415bf",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "appstore-erweitert.js",
+      "size": 7491,
+      "sha": "f70d3e4459132185d8af3408f3c6978d13cb4ac0",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "appstore.js",
+      "size": 4741,
+      "sha": "bbd4e792c8c063441d3b61433778bda0bd1cf4f3",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "arbeitszeit.js",
+      "size": 5141,
+      "sha": "88055ca03121785768fb7412268bd281ae5c50f2",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "archiv-index.html",
+      "size": 124710,
+      "sha": "7dcb00e9cc660d503a29cde5c6b51c06c49d25df",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "arztbuch.js",
+      "size": 46632,
+      "sha": "aa150455b8e2c164f4871b5d4b925b5a22148abc",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "atem.js",
+      "size": 8037,
+      "sha": "4e5b54c55178689cbac899dd9f98c6d72b41fdeb",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "aufnahme.js",
+      "size": 16522,
+      "sha": "42a2f3f1f268083d29a7660cf504337567cbe9d6",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "auto.js",
+      "size": 3575,
+      "sha": "254457dbfa80244d5ef174846860455ed0ce1cff",
+      "type": "JavaScript",
+      "area": "Fahrschule & Mobilität",
+      "status": "repository-source"
+    },
+    {
+      "path": "avatar-test.html",
+      "size": 66131,
+      "sha": "1b5730c2c87a9e0412c2468c8e1660a3057a02e8",
+      "type": "HTML-Seite",
+      "area": "KI, Avatar & Cyborg",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "avatar.js",
+      "size": 9914,
+      "sha": "9ce0bed89eb8fc4d933593524b75b5e2c25e30fe",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "repository-source"
+    },
+    {
+      "path": "backup.js",
+      "size": 13343,
+      "sha": "d9dc2289653685c7b91cd31f7cc48dd9c0b33dc6",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "barcode.js",
+      "size": 6177,
+      "sha": "de6a0b85310ce170e0b762e55f9f2907d0d9b10e",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "base-bones.js",
+      "size": 3128,
+      "sha": "f87c95f8bed13cbcdfb4e499bd502023f0bf0f0a",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "beep-notify.js",
+      "size": 1613,
+      "sha": "a85f3e2449232a2e92966bf8f39a11c15fd72442",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "bewertung.js",
+      "size": 3176,
+      "sha": "2b2faaad6946f87019a9b82d97f1a82bd39164eb",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "bild-studio.html",
+      "size": 28029,
+      "sha": "38789450fab7b76468b1046e326400ea14e3e7e8",
+      "type": "HTML-Seite",
+      "area": "Medien & Kreativität",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "bild.js",
+      "size": 13742,
+      "sha": "688c09cc1addaade2c21807f3c922cb71a182f06",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "blitzer.js",
+      "size": 126580,
+      "sha": "4fc4dd030dcae6487223eb0ddeef7031075bbde0",
+      "type": "JavaScript",
+      "area": "Fahrschule & Mobilität",
+      "status": "repository-source"
+    },
+    {
+      "path": "bmi.js",
+      "size": 10541,
+      "sha": "9add984ac0cca03f21b0aa5e417583991f5a93cc",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "bookmarks.js",
+      "size": 12139,
+      "sha": "78e18890958da2ab1361b8cbfda7109e528e0f8c",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "boot.js",
+      "size": 1984,
+      "sha": "bf9a1883f123960ecddf44e787c2f32ec2be7ec3",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "catalog.js",
+      "size": 606,
+      "sha": "6c3710f1103aff0d14080173594bc94906a95e28",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "chat.js",
+      "size": 10786,
+      "sha": "edc7d2126864c09c95414e2594cf238f64a932ec",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "clipboard.js",
+      "size": 8525,
+      "sha": "78576785eb6c1c3d6f88fb6d0ff879780682097f",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "comm.js",
+      "size": 10676,
+      "sha": "579a549edd9084ce84db9fd4747ed993e6a71988",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "config.js",
+      "size": 6171,
+      "sha": "574ef214a4e02887cca2fcd351bc61de02aef756",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "cosmic-world.js",
+      "size": 11587,
+      "sha": "bab6504df7e053ab56410cc7a55a4314ffadce94",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "css.css",
+      "size": 22794,
+      "sha": "e9d1e57f3076c1cc407c68e389ba7a6d9de6265f",
+      "type": "Stylesheet",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "custom-loader.js",
+      "size": 1391,
+      "sha": "396968e753bfa9536f8149a30007d97297e35cd0",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "cyborg.html",
+      "size": 32866,
+      "sha": "072cf0fe3b16b65fc990f1092c615c4043ec15d7",
+      "type": "HTML-Seite",
+      "area": "KI, Avatar & Cyborg",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "cyborg.png",
+      "size": 1191645,
+      "sha": "205f0500eec66af712220d557722c3c7ac60eb58",
+      "type": "Bilddatei",
+      "area": "KI, Avatar & Cyborg",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "dashboard.js",
+      "size": 8746,
+      "sha": "9d0c365a3e5d773444fe195c642b38dd9c53a60f",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "database/arztbuch-schema-v1.sql",
+      "size": 11965,
+      "sha": "cee8eb3edd903f43278f5df0a02f09cc78191aa3",
+      "type": "SQL-Daten",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "datum-rechner.js",
+      "size": 11635,
+      "sha": "c7c8d90baac88863ade5d093344d7da5bf00c83c",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "deskpane.js",
+      "size": 20590,
+      "sha": "6a8671a695241351af3733b4c1746ce7c6ee2e06",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "desktop.js",
+      "size": 18483,
+      "sha": "ed87f1789632b68dc61dcb4c39ce3c1a0d08afa8",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "diagnostics.js",
+      "size": 15334,
+      "sha": "7d512fe08445437aebaf6ee35a663e0924f6f066",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "display.js",
+      "size": 111215,
+      "sha": "ae0b9cb1fb86ac2c269cacc7b267b9fb22e1af46",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
+      "size": 9906,
+      "sha": "8300ea968e705ca6313eae7e6c4334b52c235fee",
+      "type": "Dokumentation",
+      "area": "Arztbuch & Gesundheit",
+      "status": "documentation"
+    },
+    {
+      "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
+      "size": 7665,
+      "sha": "5500b63baecd1fff09c9e473e5108858b7fd01c6",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
+      "path": "docs/HALDO_PROJECT_EXPLORER.md",
+      "size": 3683,
+      "sha": "08f4ca6bdb03a8522e75afbd8c48a020a134b6a8",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
+      "path": "docs/HALDO_SYSTEM_CENTER.md",
+      "size": 2919,
+      "sha": "87bfe088330e150f8720f5d0d8765580c862a34c",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
+      "path": "docs/HALDO_VISUAL_IDENTITY_AUDIT.md",
+      "size": 3365,
+      "sha": "afa399ffae69858f1026aae0fe773f6eb48c3bea",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
+      "path": "dokumente.js",
+      "size": 10151,
+      "sha": "7d5631d502c4299f27454f849b1f395c7a423fd0",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "earth.png",
+      "size": 106764,
+      "sha": "8506ef533de512a751b7af4b18c40bcd5ee8fc35",
+      "type": "Bilddatei",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "einkauf.js",
+      "size": 7769,
+      "sha": "3fbec7e60908232d1345584948abe1e9a52b47a6",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "el-test.js",
+      "size": 4103,
+      "sha": "69624af13aee9601f93c5b71ac9e82fc16e4a3a1",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "email.js",
+      "size": 8188,
+      "sha": "f04b2f5a1531ce3e839c030e1c77c81892a04559",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "extended-bones.js",
+      "size": 8862,
+      "sha": "7546b9d197138038ae6845178ea5f4f97107dd39",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "ezidi.js",
+      "size": 12133,
+      "sha": "a60aa9d86a2519e9562732ec2644c78ad5aa3934",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "fahrschule.js",
+      "size": 93693,
+      "sha": "6310597f58d5919d7c6e06aaea4fc3dab2f7eafa",
+      "type": "JavaScript",
+      "area": "Fahrschule & Mobilität",
+      "status": "repository-source"
+    },
+    {
+      "path": "female-base-mesh-base_female.glb",
+      "size": 4497424,
+      "sha": "c7fa7e0a9835ad61eee5bdbc9af28eb164473ab1",
+      "type": "3D-Modell (GLB)",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "filemanager.js",
+      "size": 11263,
+      "sha": "fedd567069e5bfa232f711f5743639c0f69a6897",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "finanzen.js",
+      "size": 10381,
+      "sha": "98dde543d0217d9fbe9375ab8b19197f447edaec",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "fitness.js",
+      "size": 22677,
+      "sha": "ec0ce696cf635a697c491d70988a8cb27fb29587",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "flashcards.js",
+      "size": 10784,
+      "sha": "4657d1ed72dfdd1d0b3dcc6a1884bfc3b3d5fd9b",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "games.js",
+      "size": 32800,
+      "sha": "41437cefbb8672c278164f51fae37e5332f1b1a4",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "geo-quiz.js",
+      "size": 15549,
+      "sha": "cda6d872c1e9103ec2b087a7af86514d442938ae",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "geraete-info.js",
+      "size": 9541,
+      "sha": "b43622f949c8ccc85353b8eb899273f72f19f15b",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "gesundheit.js",
+      "size": 4228,
+      "sha": "ccb61134e0e71a4ef1fd0eee04f976b9d5f30962",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "gewohnheiten.js",
+      "size": 3394,
+      "sha": "690aaaa3feffc4f0a4b43c98bec2a74af2d9d6ba",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "HALDO_MASTERPLAN.md",
+      "size": 40328,
+      "sha": "f1b3de5d9481d8602351ec3f1b7a29ffb853c54c",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
+      "path": "haldo-ai-chat.js",
+      "size": 24822,
+      "sha": "683e45630af8afe3e0c18cf6251a319fbd2d6574",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "repository-source"
+    },
+    {
+      "path": "haldo-ai.js",
+      "size": 8748,
+      "sha": "2ef78d295d47e4f53a910cfa2e69335574d95133",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "repository-source"
+    },
+    {
+      "path": "haldo-audio.js",
+      "size": 6575,
+      "sha": "ff90678137f366187f3ede8389ff051438e3b7d7",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "haldo-clone.html",
+      "size": 50744,
+      "sha": "79ab45be8f03f77aa9239a3d905a1feaa6aa561f",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "haldo-face.jpg",
+      "size": 99113,
+      "sha": "3fdc948b6c9d7800d786e11bd39ed842e6641757",
+      "type": "Bilddatei",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "haldo-index-v1.html",
+      "size": 4018734,
+      "sha": "e44c27aeac5b8898f41d548684a2173ab0f5d381",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "HalDo-main/js/haldo-human-3d-engine.js",
+      "size": 52306,
+      "sha": "2068e3c9c6c8538bf163fdf7dcc35434cdfed26c",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "haldo-os.html",
+      "size": 48404,
+      "sha": "ee8683cb4ca87aaba028114b19fd489bc521dc97",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "haldo-phase2-backup.html",
+      "size": 4018734,
+      "sha": "e44c27aeac5b8898f41d548684a2173ab0f5d381",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "heatmap.js",
+      "size": 11169,
+      "sha": "70c839ff1f65b0b76161826d661d8a5e53e44035",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "holo.html",
+      "size": 31448,
+      "sha": "a5c33816c10653a40c4174e9a0756ace532a0f5a",
+      "type": "HTML-Seite",
+      "area": "KI, Avatar & Cyborg",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "home-patch.js",
+      "size": 1766,
+      "sha": "81e12187dc912a357f4760889fed6c590ce1c4dc",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "home.js",
+      "size": 22922,
+      "sha": "062d377a913409001585f24465ed1c0b4094ddd8",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "human.html",
+      "size": 29646,
+      "sha": "c9d708ce5fc48c362f1ca57f46bc6a97fc165c89",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "i18n.js",
+      "size": 10536,
+      "sha": "54d38b97875ce77bc75d353143def7482690c05a",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "index_alt.html",
+      "size": 54961,
+      "sha": "e402d316f0cd06b375d9ca5c1f3947d013b30120",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "index-v153.html",
+      "size": 695633,
+      "sha": "721d69aaa32949e8ba19d5a9fd479ab77b630e72",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "index-v154.html",
+      "size": 741547,
+      "sha": "e6e3ab8c6531f9648cdaa88eb1c3e1cdbe38fdb8",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "index-v155.html",
+      "size": 772990,
+      "sha": "f75df8f9c0ad160d41b9f3405e4d09fc55fbc77d",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "index.html",
+      "size": 965724,
+      "sha": "8d82379cfa2821fc8a1adced7d01dc7bedd0eff9",
+      "type": "HTML-Seite",
+      "area": "System & Infrastruktur",
+      "status": "main-entry"
+    },
+    {
+      "path": "init.js",
+      "size": 3841,
+      "sha": "ffe4c2b41550ce2f63218282d6e8f770f75ecb17",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "js/haldo-anatomy-integration.js",
+      "size": 1439,
+      "sha": "7246090f996c5be792e99bfd8c8d5cf92d8f9b66",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/haldo-angel-emblem.js",
+      "size": 5773,
+      "sha": "30d9eff6796282c0a52048ed84c698351cec7837",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/haldo-human-3d-engine.js",
+      "size": 52306,
+      "sha": "2068e3c9c6c8538bf163fdf7dcc35434cdfed26c",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "js/haldo-identity-bridge.js",
+      "size": 5026,
+      "sha": "4c1f43a7963f3cbd441a831294c3569fd6c1781f",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/haldo-living-identity.js",
+      "size": 33604,
+      "sha": "6d31bd7db57b924c9926d3bdf12d3f32e826828d",
+      "type": "JavaScript",
+      "area": "KI, Avatar & Cyborg",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/haldo-system-center.js",
+      "size": 48748,
+      "sha": "3b39e9dc248e92aa7ce84a35e54d277c19f2e636",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/haldo-visual-experience.js",
+      "size": 7808,
+      "sha": "85c02f5962652f5cb8693cde2e4468b09f24757c",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/haldo-welcome-motion.js",
+      "size": 7655,
+      "sha": "75afd208ad6943c1f0de11647ddc4d468612e34c",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "js/HeadTTS-main.zip",
+      "size": 1121452,
+      "sha": "4e4e110a46c1cfa2256c285ad7347a59ba203507",
+      "type": "Archiv",
+      "area": "KI, Avatar & Cyborg",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "kalender.js",
+      "size": 6325,
+      "sha": "d340400eabe722154d97054a97b26612ee54a64e",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "kamera.js",
+      "size": 6620,
+      "sha": "50ce907b91c4aee4aaeea04952acf0a99f699c06",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "kernel.js",
+      "size": 7318,
+      "sha": "b16111cf1152ac46ad67beed282af353734abfbf",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "kontakte.js",
+      "size": 5083,
+      "sha": "0ce64823a38d503f7bbedc0afb21771fbe9fbc00",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "konzept.html",
+      "size": 20038,
+      "sha": "7e6b1f98dbb0a376a46fa79febc0ea911e628763",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "kosmos.html",
+      "size": 7583,
+      "sha": "d749ded8d694d3cb6f10cb8ea74f5ac0a3d1118e",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "kreativ.js",
+      "size": 13801,
+      "sha": "1e7f207bb173fef54666d5f6b01101fe2241cdf9",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "kredit.js",
+      "size": 11265,
+      "sha": "5a95392c27e08fbb55bf3f045b3ca236ea6deb12",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "kueche.js",
+      "size": 17535,
+      "sha": "dda6f47afa077c1b05997d6a3dc374e776eb411f",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "labor.js",
+      "size": 9741,
+      "sha": "4b5e2abc5e4c63da381abe10813c65990246e684",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "language.js",
+      "size": 7326,
+      "sha": "dcbbff07d5e4313489d4612113065b5921292e77",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "lerne.js",
+      "size": 5673,
+      "sha": "e07d42b57238aed77f32bbd025af4acd4dbc0d90",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "lernen.js",
+      "size": 12735,
+      "sha": "15eba3b7313f8fd4fe7126a21ac33d65fd715730",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "leseliste.js",
+      "size": 11371,
+      "sha": "97a99927fed0f327d8f4049e5913792e03e52f18",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "links.js",
+      "size": 4184,
+      "sha": "7012ed33da61bc3e1dc97c917d47e4a6f24ab644",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "loader.js",
+      "size": 2200,
+      "sha": "87f8c760651144b73b80be75f8cd52d41dcb1578",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "logo.png",
+      "size": 3511637,
+      "sha": "a745f1bd698f4824ab769b906000d24f1ae2efe6",
+      "type": "Bilddatei",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "lupe.js",
+      "size": 4643,
+      "sha": "6fdf9718598a2fee461f9ec8b63ca6472afd5fb2",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "manifest.json",
+      "size": 422,
+      "sha": "16f27060df7331418fa842c140d59ab6bdf0edc9",
+      "type": "JSON-Daten",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "mathe.js",
+      "size": 15859,
+      "sha": "939e0ba72aeb8930c21db0b8b555c52e7bdd18eb",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "medien.js",
+      "size": 11438,
+      "sha": "e9b25e41f66da4a959d44a5ff272e0aff3e24d3b",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "memory.js",
+      "size": 6649,
+      "sha": "1da4540cfda7189f2d9709ee888f0b265159b939",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "menu-system.js",
+      "size": 961,
+      "sha": "24ceeb56d88e640eff66975ed10303c58571fcec",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/c2.glb",
+      "size": 75516,
+      "sha": "3cc5c4f46654d18dec406474edf4c7f8a8473a2c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/c3.glb",
+      "size": 66776,
+      "sha": "70840cc7253aa490bf24a2a15800a06bc24e523d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/c4.glb",
+      "size": 71140,
+      "sha": "6da5e542b7245f657fb9403788410e57d75c09a7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/c5.glb",
+      "size": 67348,
+      "sha": "04c85bfc284746d8f1846c1f5c3114ba0757e2aa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/c6.glb",
+      "size": 61180,
+      "sha": "ae5808260434aa05d5f150f8c67dd71268747242",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/c7.glb",
+      "size": 53636,
+      "sha": "5d73ef35a1a3a1f76949e21d0ff6be3b88f63eed",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/coccyx.glb",
+      "size": 18020,
+      "sha": "afded5d0cd38637c13d08c7003e6ba56564503bc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/l1.glb",
+      "size": 58524,
+      "sha": "3a4868145909919b67ffa8d346cafab3056c53fb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/l2.glb",
+      "size": 59948,
+      "sha": "a76d95cd4eb6d8fc2fce5bc420f1a4aa078c4a13",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/l3.glb",
+      "size": 68396,
+      "sha": "0fd90e820cfa458400bac3b80e84c673efc73445",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/l4.glb",
+      "size": 67104,
+      "sha": "d5bdfe04eb3ecb7fbe238d91f2cf4162d8326461",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/l5.glb",
+      "size": 54492,
+      "sha": "d0a9af2bf43d1217debce8665add579e47ca0a38",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_calcaneus.glb",
+      "size": 42936,
+      "sha": "a27934308a727d6bc7c271b0ac6278cd2e52cf8d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_capitate.glb",
+      "size": 18160,
+      "sha": "0e40f8d24459075ea4cf7831138be5d6fe5c8c80",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_clavicle.glb",
+      "size": 16924,
+      "sha": "1d9e349d2247dc5e2374576181e9f0572b6b0719",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_coxal.glb",
+      "size": 46868,
+      "sha": "17bc4705db52f1764a024d2ef6c11be0cc359904",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_cuboid.glb",
+      "size": 34868,
+      "sha": "e5aa9561649da3038bc23909cf43b73f07500b7e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_1_distal.glb",
+      "size": 17220,
+      "sha": "bdf8d2f1fc720dd53d8f8b64bcfcc4bf6a523fe9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_1_proximal.glb",
+      "size": 17588,
+      "sha": "3905a825669c3470e7c5b840cdaa8ee7d0b4d7c2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_2_distal.glb",
+      "size": 16156,
+      "sha": "5ee3af4f43b463b38e2e752db948d3646894d5ff",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_2_middle.glb",
+      "size": 18512,
+      "sha": "f0e8d3976715e7c494e9bacecf1fd57fee499e92",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_2_proximal.glb",
+      "size": 18416,
+      "sha": "87724ad73380327d5b56218706b551f76e9c1311",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_3_distal.glb",
+      "size": 13900,
+      "sha": "637ed3f9a629c8473a723f072770ac5178649145",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_3_middle.glb",
+      "size": 17344,
+      "sha": "2a7a39cbac844ac49e892e910776665329bb2b56",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_3_proximal.glb",
+      "size": 16516,
+      "sha": "6ba1d90c1f33d00bf72a6b28750be28e98bfd752",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_4_distal.glb",
+      "size": 15104,
+      "sha": "db951c587b5a481eb8520b19232f90264cd42af8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_4_middle.glb",
+      "size": 18396,
+      "sha": "73041a40be90ea0231c47c0b3100e082efed3373",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_4_proximal.glb",
+      "size": 16756,
+      "sha": "8e6255ad8c2630d11c2c54bd1e8a61f29fcfd7d6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_5_distal.glb",
+      "size": 13856,
+      "sha": "432613562452e2c2a6252bfd29d115d5948eb2b6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_5_middle.glb",
+      "size": 15868,
+      "sha": "04b26a748977d3d32f65fbfb30704bb963874489",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_digit_5_proximal.glb",
+      "size": 16824,
+      "sha": "9297b0d309ea746fee162d94a8a8db0574101745",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_femur.glb",
+      "size": 21988,
+      "sha": "619671e843753dbe120349447f11d0262153f023",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_fibula.glb",
+      "size": 8868,
+      "sha": "09d75dabdf55f110b4194804a8357eadd5928fd7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_hamate.glb",
+      "size": 19960,
+      "sha": "bb2ee7d7817f8e63d3a08e5fc74b1f6272d967c3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_humerus.glb",
+      "size": 19548,
+      "sha": "6aa5844035450d21747edf3ddbf485793af0e773",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_intermediate_cuneiform.glb",
+      "size": 29340,
+      "sha": "a129df3ab05aa719dae49075b1f9402d740afcee",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_lateral_cuneiform.glb",
+      "size": 29916,
+      "sha": "cefc708b47be0038e14082ad07baca0505cec97e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_lunate.glb",
+      "size": 16420,
+      "sha": "0bd0ec45d4c3555d014b350a8a736be2863b5af0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_medial_cuneiform.glb",
+      "size": 36940,
+      "sha": "0f1bd05ab5c329385cf72b5c355357e8a2669889",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metacarpal_1.glb",
+      "size": 19276,
+      "sha": "6afbde3e1e600c58c0c83832ca49d9f51ded4bad",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metacarpal_2.glb",
+      "size": 17384,
+      "sha": "6e17482869b804e7b154f8cf3b50a52a5e207907",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metacarpal_3.glb",
+      "size": 17608,
+      "sha": "332b115d8dfd2b65af85accdb8cf94c6336981a6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metacarpal_4.glb",
+      "size": 15860,
+      "sha": "13967c0f825baa7c81e02c5ca39de9f1c3938477",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metacarpal_5.glb",
+      "size": 15512,
+      "sha": "973fc4eb25e583fb9b1810508ffb7f91cddb3ca1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metatarsal_1.glb",
+      "size": 18912,
+      "sha": "038c994d4243c9d45f4d62582c309417792a5c33",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metatarsal_2.glb",
+      "size": 17244,
+      "sha": "ef72649854cd202b8c64990c52b7bf98a84ab0fa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metatarsal_3.glb",
+      "size": 15604,
+      "sha": "3463fd45f0010a07b51e2b1b498a2953d7ad311a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metatarsal_4.glb",
+      "size": 16304,
+      "sha": "be29bd82f48a32e525447b83cf00c92ef967007a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_metatarsal_5.glb",
+      "size": 15960,
+      "sha": "1d1177e7232468c2487b0ed66b1461e6e814b606",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_navicular.glb",
+      "size": 28504,
+      "sha": "a8460eca55be901f2d1cfdaf56a67fe64ad6193f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_patella.glb",
+      "size": 16804,
+      "sha": "05ca9d76cb2a32a64a39a70c8c39bc9b52b09c61",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_pisiform.glb",
+      "size": 10364,
+      "sha": "51aca8ac670f184cedf75121bedf0d0909f15f15",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_radius.glb",
+      "size": 9320,
+      "sha": "2bbed499cd37e029516d760a2be1ad3e2cd8e7b7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_1.glb",
+      "size": 17944,
+      "sha": "f7fe965b27fb77a547ff5dad26bfc462f2e69180",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_10.glb",
+      "size": 14332,
+      "sha": "c2ae65d4a2f364eaa8702bad333505f19ae668e2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_11.glb",
+      "size": 13320,
+      "sha": "a7a0172d76eeeaf26ce256c836e0a270c0869823",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_12.glb",
+      "size": 12508,
+      "sha": "f4a6f17727b3fdd21f0d6ae1fe8f4051741606a2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_2.glb",
+      "size": 17288,
+      "sha": "9dc616fea9868ee89a418c667e6ecbaf80ada9d0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_3.glb",
+      "size": 17004,
+      "sha": "dc0d0cd97f275ef7b0064713618e13a5af47f104",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_4.glb",
+      "size": 16272,
+      "sha": "2867ab0db7371a0beac44eea2fa101297ba1b9a3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_5.glb",
+      "size": 13952,
+      "sha": "62598f7dba527b767675f80a09dafe7572f37364",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_6.glb",
+      "size": 14288,
+      "sha": "8c2da0ec235b41ef6ed4e981b3f30aa2e925aae1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_7.glb",
+      "size": 14924,
+      "sha": "63c5e0f73be505e1133e272b13f34f3d378c1394",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_8.glb",
+      "size": 15692,
+      "sha": "8479199ef681331965c6ac6e973697062f4c529c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_rib_9.glb",
+      "size": 15916,
+      "sha": "757c301f8f4f49dbeab1e3ba8e0ab9bcc89cb65f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_scaphoid.glb",
+      "size": 15584,
+      "sha": "44e187e256ddeb9577a111ac3abc5699df7f1ace",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_scapula.glb",
+      "size": 36876,
+      "sha": "058977278ed447fd3712188b294d1fa6a7dc04c8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_talus.glb",
+      "size": 38560,
+      "sha": "a8e16bd0c664a393e431ffba05aaf2cac05ba890",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_tibia.glb",
+      "size": 15436,
+      "sha": "9e0c0a6a87e85ec4cdd82d76ccdef41f4b8c4023",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_1_distal.glb",
+      "size": 18332,
+      "sha": "6cd6136ff23cfd624825d136533269569a19e311",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_1_proximal.glb",
+      "size": 17592,
+      "sha": "7c1d3edd2d695e63d7b787c2c5e9bf38bbca5b53",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_2_distal.glb",
+      "size": 11008,
+      "sha": "b55ccdf04dfd51c4c0a4c82eae54f6c5ac6e0723",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_2_middle.glb",
+      "size": 14308,
+      "sha": "1a9e8e7a7abea1c350f211fcc88000dfc223a547",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_2_proximal.glb",
+      "size": 16184,
+      "sha": "e72c346c36a1652f55e6fe73e0eb2e44704266f7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_3_distal.glb",
+      "size": 9456,
+      "sha": "44808c48e9da776af0c39c503df1f22659cc8b33",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_3_middle.glb",
+      "size": 13564,
+      "sha": "e9e0c2eb225240294cdd05fe1bedd0d25f23d555",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_3_proximal.glb",
+      "size": 14932,
+      "sha": "118e5959cf8ccef823ebfbea09982b63d93e6e93",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_4_distal.glb",
+      "size": 9652,
+      "sha": "96e75da4027bf1337d4f7e28e75217f6444c09a2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_4_middle.glb",
+      "size": 13100,
+      "sha": "a95146d4477d021dbc7dc46540b22ad39e6d75e2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_4_proximal.glb",
+      "size": 16092,
+      "sha": "bd8a343ac3ceebebd44013b21ba0d65483e34fc6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_5_distal.glb",
+      "size": 10280,
+      "sha": "b9016e3b7c001199857ff3bcafee7ae8bca4687c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_5_middle.glb",
+      "size": 9740,
+      "sha": "5ce1886b0da80aaa7f551ecaa394f99e79ee7bf5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_toe_5_proximal.glb",
+      "size": 15892,
+      "sha": "98e60401c591b9cd2c3814415fd5bf34aae73a85",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_trapezium.glb",
+      "size": 19244,
+      "sha": "2de0872fe0bd07b249fdaa95a1e943da7105d03f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_trapezoid.glb",
+      "size": 14968,
+      "sha": "69eb88f80c94f581a88da02343117c9762d1e077",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_triquetrum.glb",
+      "size": 15188,
+      "sha": "4829d045edec575d26fdf65fcfd9f2f2a05f5362",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/left_ulna.glb",
+      "size": 11688,
+      "sha": "59250b4f121f829b30acfe38a56f16a4e3d2d5b7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/mandible.glb",
+      "size": 74896,
+      "sha": "4eff84a8eb22d5c839276425c4df96cc897c56b9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_calcaneus.glb",
+      "size": 42896,
+      "sha": "b0b34c75a6ed57e136af6a2ca158cf68aee5eafa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_capitate.glb",
+      "size": 18120,
+      "sha": "31a08fcf7ed9ea1301a7ff635d4ccd9b0f941d44",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_clavicle.glb",
+      "size": 16852,
+      "sha": "7ef7f96dff4090da25f3582e4a203a72700bfdf2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_coxal.glb",
+      "size": 46812,
+      "sha": "0e9e243927e5abe2243a5a9900a05d686c6962b3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_cuboid.glb",
+      "size": 34828,
+      "sha": "aa4af5e15eff69d21732e81cec794cc6edcb926c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_1_distal.glb",
+      "size": 17148,
+      "sha": "203ff8d2b375b8101c525f4b0deca8da8b22bae6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_1_proximal.glb",
+      "size": 17516,
+      "sha": "ae8c94963be54e3ae2b20047c7b4ae98239b722f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_2_distal.glb",
+      "size": 16080,
+      "sha": "4ab233a1719486441117a890a3972a0989764324",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_2_middle.glb",
+      "size": 18440,
+      "sha": "0b133102d1e4ca2ed66b0e5732b819539783ae4c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_2_proximal.glb",
+      "size": 18344,
+      "sha": "02ddd6232415eec3549fdedb2a887b0c1f2e91ae",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_3_distal.glb",
+      "size": 13828,
+      "sha": "34b282ce2901059f744e09afbbf52a6cd6cedba7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_3_middle.glb",
+      "size": 17268,
+      "sha": "1ef3cd0e06415a73365c7d4d71cc0ebc7ad07b5d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_3_proximal.glb",
+      "size": 16444,
+      "sha": "854890c7d6095aadb9158e67c148d53e252587ce",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_4_distal.glb",
+      "size": 15028,
+      "sha": "e95eed2c7c3a6e1979949b430408c36b526a19db",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_4_middle.glb",
+      "size": 18320,
+      "sha": "65d03403741673d9f9d688846c0d8b3febb44e30",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_4_proximal.glb",
+      "size": 16684,
+      "sha": "fb779098d45876dbd47908f4585f2eadf8a6de3b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_5_distal.glb",
+      "size": 13784,
+      "sha": "d1688d49350328491cbdf00ce3940883aaf6f3d3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_5_middle.glb",
+      "size": 15796,
+      "sha": "86588e60e45cc84d4931dc0023805a27f8098d01",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_digit_5_proximal.glb",
+      "size": 16748,
+      "sha": "d566102ab82b555b984b86db96daa0c11edad896",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_femur.glb",
+      "size": 21952,
+      "sha": "26ed355a3ca852debc79598f1b42cd43dbbb47c2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_fibula.glb",
+      "size": 8828,
+      "sha": "7533f2bdf129b76c618424e5f466f824a4da018c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_hamate.glb",
+      "size": 19920,
+      "sha": "f4bd26e69fa70813b22c61910fa71b5980508275",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_humerus.glb",
+      "size": 19492,
+      "sha": "a69464615c9b4badb7f40d7b9f550cb157c2bc50",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_intermediate_cuneiform.glb",
+      "size": 29300,
+      "sha": "30f33c28a83f6930db1bd502dc2ee62df691b9bf",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_lateral_cuneiform.glb",
+      "size": 29876,
+      "sha": "c89c65d5c869a7285324aca68365e9d6710a4d0c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_lunate.glb",
+      "size": 16384,
+      "sha": "bcbc1ab270078fd8799b0fe9258ae59a1a27778c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_medial_cuneiform.glb",
+      "size": 36900,
+      "sha": "7a42f4ef178ace2b08fd718369dca147d1468ca8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metacarpal_1.glb",
+      "size": 19204,
+      "sha": "17d29b9197189fc53af767376c2f13e16857ff06",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metacarpal_2.glb",
+      "size": 17312,
+      "sha": "35de8cc8199a48fde6b4a1e75aafab1af041403d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metacarpal_3.glb",
+      "size": 17536,
+      "sha": "e16fa5210cd6fc963ff0aee8b08b8a0fa897f6ca",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metacarpal_4.glb",
+      "size": 15784,
+      "sha": "d5c4567c0415a9af4776a0f7fde158bf970ac629",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metacarpal_5.glb",
+      "size": 15440,
+      "sha": "4645a4952982054e397be0b7189c4600803883df",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metatarsal_1.glb",
+      "size": 18872,
+      "sha": "613828b800ff2d85bfdf156f478874825183a71a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metatarsal_2.glb",
+      "size": 17204,
+      "sha": "4ccafe5ba3e54ff26b9de5c5561229378266790c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metatarsal_3.glb",
+      "size": 15568,
+      "sha": "1b7b1bce317f031d4a01504ed00672a7326ca8a8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metatarsal_4.glb",
+      "size": 16264,
+      "sha": "2425858d76971efe81dd78d805d340392a9a4c65",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_metatarsal_5.glb",
+      "size": 15924,
+      "sha": "17f37c46c2f8ed640468aaf54d1d42e75a346dbd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_navicular.glb",
+      "size": 28468,
+      "sha": "71ff13225480407f65ba6b857d3267fc458aa677",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_patella.glb",
+      "size": 16764,
+      "sha": "2bbcac3d62c13d810e936db0ff645cb864b8a41f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_pisiform.glb",
+      "size": 10328,
+      "sha": "dc33b05b18c6714e2abf6f1baae0ab0f5c9a01eb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_radius.glb",
+      "size": 9264,
+      "sha": "527fb7aa4764e74f3631c3d53bdbe56a1edf07ef",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_1.glb",
+      "size": 17904,
+      "sha": "7ca822159da9b0a29ae52cccdbd60d7271226c7e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_10.glb",
+      "size": 14296,
+      "sha": "a14e846ed2270fc0a595093e42a54bf2e6a1f553",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_11.glb",
+      "size": 13280,
+      "sha": "e8deaeebca9cd2d7f2ef7bb94b5f3cb4fe5aa6ef",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_12.glb",
+      "size": 12468,
+      "sha": "ea2041c3ad9da8f7515ec15095970f564726e7ce",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_2.glb",
+      "size": 17252,
+      "sha": "7f7387f3aeda4957186e86e1cf3b8677baf771e3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_3.glb",
+      "size": 16964,
+      "sha": "442d014e082b005cd21aadadce88b18fcef78313",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_4.glb",
+      "size": 16232,
+      "sha": "af27eff68addcb2d8d235fb15330097c8ee598db",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_5.glb",
+      "size": 13912,
+      "sha": "9efa67489153017ba6201d23094bcda89bb4b105",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_6.glb",
+      "size": 14252,
+      "sha": "0356e252333a3f48cdbc8d60b09d1dc83c887c11",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_7.glb",
+      "size": 14884,
+      "sha": "f226648b346da3a3b39466f5b0791196f072ffe4",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_8.glb",
+      "size": 15652,
+      "sha": "8b7c4797249f3c871bf37754e64adda5ec2006f7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_rib_9.glb",
+      "size": 15876,
+      "sha": "81396624d19d0911fd54667e81642522d7716451",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_scaphoid.glb",
+      "size": 15544,
+      "sha": "bf7516d4e6147157b83d6afc08b8ed750f699dc5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_scapula.glb",
+      "size": 36804,
+      "sha": "131a3b23732e22127a10c01b0a779beb3bf791de",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_talus.glb",
+      "size": 38524,
+      "sha": "5cce1ad55829234f6a8d31fdd2c1090bb407644f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_tibia.glb",
+      "size": 15400,
+      "sha": "c434ee2814398185118e66d7264cceb321fe0931",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_1_distal.glb",
+      "size": 18292,
+      "sha": "177f5a24f5384636b2af9b382941c3c28dba63f8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_1_proximal.glb",
+      "size": 17556,
+      "sha": "c84b90fd23582e4d54c2bae95bd81c0669dca1a6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_2_distal.glb",
+      "size": 10968,
+      "sha": "6580451917ad63986c7ba18474514f7f6ffe50f8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_2_middle.glb",
+      "size": 14272,
+      "sha": "353f1383ba1e79d227a6177e35857dc6415615ab",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_2_proximal.glb",
+      "size": 16148,
+      "sha": "0d3348bb3daa4eeefc859f1fd7320b98f53df895",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_3_distal.glb",
+      "size": 9416,
+      "sha": "43d51c0e58de4a3c5ff3b53e94525432a56154d1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_3_middle.glb",
+      "size": 13524,
+      "sha": "6a2036db2e3ac2f290b5544793ca0edbdb1f76b3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_3_proximal.glb",
+      "size": 14892,
+      "sha": "b317594d878259f5ba2dda839c322a816c9c8ce2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_4_distal.glb",
+      "size": 9616,
+      "sha": "8f5aad8dee95de8fe982ad27782468bd7a0d88e0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_4_middle.glb",
+      "size": 13060,
+      "sha": "d07aa74e0f2e477e86076fe1c5f33708980506be",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_4_proximal.glb",
+      "size": 16052,
+      "sha": "d04937968feb7b7c8bf8220b471adee43cb42685",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_5_distal.glb",
+      "size": 10240,
+      "sha": "e7f294d301d91cc854314bb59d9965f8749016e5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_5_middle.glb",
+      "size": 9704,
+      "sha": "4b4d009e58e0fca672da792590294423d3399680",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_toe_5_proximal.glb",
+      "size": 15852,
+      "sha": "7788f0bec12691e7b68a6f4d27c8896e413e5cc1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_trapezium.glb",
+      "size": 19208,
+      "sha": "e323fcb56c82f2bf539cd3d71202faceb9d7d1c8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_trapezoid.glb",
+      "size": 14928,
+      "sha": "2913810a229b90d1dc77a63dcb600beba363c5a7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_triquetrum.glb",
+      "size": 15148,
+      "sha": "fcdd592aa97cb06cdc1f3b9dba8f955b9bcaa030",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/right_ulna.glb",
+      "size": 11632,
+      "sha": "9aaad875a6a8b360e4d1607b3d76b6a7f47001b3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/sacrum.glb",
+      "size": 120468,
+      "sha": "23ec6f8c36baa3cea0e7acf64083ce7c851bf7fa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/skull.glb",
+      "size": 7392172,
+      "sha": "0afe67389abd7f43c53728297f02abb4f725a1be",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/sternum.glb",
+      "size": 78948,
+      "sha": "c8dac629c166612ab9f9d3b7af46956ee08fdcbf",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t1.glb",
+      "size": 46984,
+      "sha": "e575451df0cf94bb70df04ff99fbd650dcbf56aa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t10.glb",
+      "size": 62008,
+      "sha": "b5815fefd2f243c272a13dfe51fcfa4bdaa3b12e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t11.glb",
+      "size": 62548,
+      "sha": "2ff23e3e29e40de235d8f335a8a22c1795ae5ec0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t12.glb",
+      "size": 59100,
+      "sha": "161835e6369d45bad3cf8f27ef9befa072f6dd17",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t2.glb",
+      "size": 54240,
+      "sha": "6f5423ad15c5161c69157f4918140d2cc74f3cfa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t3.glb",
+      "size": 55056,
+      "sha": "60f8e1fe595218c6582cde984b01c5a71ec0093b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t4.glb",
+      "size": 55116,
+      "sha": "3c09a485c6270d384721c1c07708fbc2afb635f0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t5.glb",
+      "size": 55576,
+      "sha": "7177637ddcba279e80e890dfda8b15bad249abab",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t6.glb",
+      "size": 58340,
+      "sha": "1252be4675d4aa33331e1faedc6aca1cdd5b0783",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t7.glb",
+      "size": 58024,
+      "sha": "be548c706484c90d2e7a5db2eb87dff3bc72caf0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t8.glb",
+      "size": 58628,
+      "sha": "a5ed98fe7864d6a015a0acc38566021c98618cae",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/baby.glb/t9.glb",
+      "size": 62720,
+      "sha": "7e0528f1cd8d9e10a5e437b6000e4b2b0005f073",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c1_atlas.glb",
+      "size": 42512,
+      "sha": "f2d041d60fa39f9c2265a9ea067d3e2cf34b240a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c2.glb",
+      "size": 75456,
+      "sha": "084dfd4e95101d0c293e8281ecbf80b51f13862e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c3.glb",
+      "size": 66708,
+      "sha": "6b600e1f42325a80b768d0f995b643f85c53e9d8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c4.glb",
+      "size": 71072,
+      "sha": "d507b77f0988addcfea78c281bdb365922410a26",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c5.glb",
+      "size": 67284,
+      "sha": "e239a31ee985d9f6a30dad438bb2268d38bbbd39",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c6.glb",
+      "size": 61116,
+      "sha": "d1d8574c71d548d2b0b3e3c25917650cdfa5e300",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/c7.glb",
+      "size": 53576,
+      "sha": "53ac69acbc328e954cdd1c9e1e4a7a2839bbca6d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/coccyx.glb",
+      "size": 17952,
+      "sha": "4cb576239fce70df097c81146994c1b443879d20",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/l1.glb",
+      "size": 58456,
+      "sha": "f86e56a9b63a811ae99c662367f73e980db87a41",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/l2.glb",
+      "size": 59884,
+      "sha": "e1524147a8d295454a42e72736c999ac70c9bb52",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/l3.glb",
+      "size": 68332,
+      "sha": "d039abc43455d2d7bbbb3426af72aba399e1c8c3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/l4.glb",
+      "size": 67040,
+      "sha": "249f640dd040ab8cefdc9f93b253ad1ce5b9ca26",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/l5.glb",
+      "size": 54424,
+      "sha": "8934a2cebfe4414844748e813cc9ed5bf98c1e45",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_calcaneus.glb",
+      "size": 42868,
+      "sha": "79ff667df8434ebe4f567858dcbfe5c6d3953f4c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_capitate.glb",
+      "size": 18096,
+      "sha": "71104ae2013342b0eddb53de54a106080322a1cf",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_clavicle.glb",
+      "size": 16880,
+      "sha": "80891b4d38c16d7b09083fc9794d8f99aa192a95",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_coxal.glb",
+      "size": 46872,
+      "sha": "79ed296c924c479bf1ce39108480ab9766a5225e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_cuboid.glb",
+      "size": 34800,
+      "sha": "85310e1c85bac8794398f8de75cde367d227183c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_1_distal.glb",
+      "size": 17172,
+      "sha": "52bb98f5ddab2e1272321c2930c49ee6dd5b35fd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_1_proximal.glb",
+      "size": 17540,
+      "sha": "ca44b66b10ffe3ddbf228ffa4c96f42d966e449b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_2_distal.glb",
+      "size": 16104,
+      "sha": "7ba2f0dfef80e674c16bfaf639a2596a233fef7b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_2_middle.glb",
+      "size": 18460,
+      "sha": "54f16b2b98646adbfc12372deed880c101d86511",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_2_proximal.glb",
+      "size": 18368,
+      "sha": "33e870a16c5ac0b36289a44b318e7089941d5203",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_3_distal.glb",
+      "size": 13852,
+      "sha": "c0dee88331c29195ce6ca330ada33875c77fd20a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_3_middle.glb",
+      "size": 17292,
+      "sha": "de19104e6f91bab77d6d0ace74f625043d01ee64",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_3_proximal.glb",
+      "size": 16468,
+      "sha": "7f9c9cf967c9ddda85e914aa0a2f692fa7910357",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_4_distal.glb",
+      "size": 15052,
+      "sha": "1caada84309e7e08fd148fc959577138d2e25ff5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_4_middle.glb",
+      "size": 18344,
+      "sha": "cfb8e1594538757ca9b31658b972db5ebaaa3617",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_4_proximal.glb",
+      "size": 16704,
+      "sha": "5191babe74f3a2b7ee63f7610eb0b50b03573307",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_5_distal.glb",
+      "size": 13804,
+      "sha": "75d25b1cecfb92fbfd3e2a5747d003c7281d287b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_5_middle.glb",
+      "size": 15816,
+      "sha": "16a5a9a69e024f356550da686a1143beab8260ca",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_digit_5_proximal.glb",
+      "size": 16772,
+      "sha": "9992476e67e8de7bed4a6863b3066f50e05a9df6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_femur.glb",
+      "size": 22024,
+      "sha": "04532c2421b582e2f9c64938158669e7015ee77f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_fibula.glb",
+      "size": 8864,
+      "sha": "fca2c032b2674b665a253aea6dd945d982c33766",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_hamate.glb",
+      "size": 19896,
+      "sha": "2b4b8373c9dc9d333ac42e30b7936563f4bbe949",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_humerus.glb",
+      "size": 19512,
+      "sha": "a00e76140856b751fec8961ec0a1a1216b514d70",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_intermediate_cuneiform.glb",
+      "size": 29276,
+      "sha": "f55891eae9982269c7bb9d57068ee71f3dd616e3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_lateral_cuneiform.glb",
+      "size": 29848,
+      "sha": "bc6f483cdc61c29153ba325d384ae54fbc783f0d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_lunate.glb",
+      "size": 16356,
+      "sha": "0006fe49d159d9c7b69955c0066770fb8c7d4a83",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_medial_cuneiform.glb",
+      "size": 36872,
+      "sha": "7f7ec9dc120df16e1b15729ab5c2093bbbd6d03e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metacarpal_1.glb",
+      "size": 19228,
+      "sha": "b5df4e112f1c793e2b3e0377ccae8baf9fdf41ac",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metacarpal_2.glb",
+      "size": 17332,
+      "sha": "e0e2cc050f0a871b3ed3243187aaeef9c2b06b36",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metacarpal_3.glb",
+      "size": 17556,
+      "sha": "b504e3482cdb759b6f56337781b6665268e28b3c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metacarpal_4.glb",
+      "size": 15808,
+      "sha": "e5891a379615ee0e9039b164ba36e84d94ccbb42",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metacarpal_5.glb",
+      "size": 15464,
+      "sha": "2fee9a4d569d94d5061a041c1b3b4ce4bfc24b9b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metatarsal_1.glb",
+      "size": 18928,
+      "sha": "82e306693177e3a03c69cf95b70714d1895b7433",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metatarsal_2.glb",
+      "size": 17260,
+      "sha": "ee92f4d0a3daebeee11420058723acfbac3e6b0d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metatarsal_3.glb",
+      "size": 15624,
+      "sha": "feda2854839f471b6006f166cfdfc9b0e8f35aae",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metatarsal_4.glb",
+      "size": 16320,
+      "sha": "6d02bf8fd246f9107019b94dd942f2653833534b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_metatarsal_5.glb",
+      "size": 15980,
+      "sha": "5ba7c59b5524d8af7762adfce1e6ab8991a80ed3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_navicular.glb",
+      "size": 28440,
+      "sha": "f3234de9bfba335cad29940201b83b660bd56e5c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_patella.glb",
+      "size": 16736,
+      "sha": "997e64460dfcaa0ab4bf6144e79c2f8f3ff669c9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_pisiform.glb",
+      "size": 10300,
+      "sha": "06ba2a24fda6bef11b3e659a483a90007340406e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_radius.glb",
+      "size": 9284,
+      "sha": "e56081cb8f8bfb139e2c6d5f358629f95ec1e429",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_1.glb",
+      "size": 17928,
+      "sha": "37b7f644079cdf55ee4b715b959572e5e430f5fc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_10.glb",
+      "size": 14316,
+      "sha": "6cf53030bf1dcf2d6389b179ba181d757376a650",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_11.glb",
+      "size": 13304,
+      "sha": "3f70a548131f25c361acb7c6c4893cf5482daaf8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_12.glb",
+      "size": 12492,
+      "sha": "6e8ec0638950b1c636ced1345714c1fcaac2e7bc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_2.glb",
+      "size": 17272,
+      "sha": "ab5c4ff1e001b22bb480ef302b4a8f925944bc97",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_3.glb",
+      "size": 16988,
+      "sha": "41ff4c81b22c2e9e00b1e5dc30b769e9c84e3ac5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_4.glb",
+      "size": 16256,
+      "sha": "c78258f5c3ad567245578792724227d7fc0765c6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_5.glb",
+      "size": 13936,
+      "sha": "8c76442bfa9969202f605bc9003564eb1807fe9f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_6.glb",
+      "size": 14272,
+      "sha": "13d4c12d7b9c8e3a4121dde9310ffa6d0079c55f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_7.glb",
+      "size": 14908,
+      "sha": "565f869e3d0a525eeeee69a8f6b18046a31f1202",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_8.glb",
+      "size": 15676,
+      "sha": "a619e3ae23e19c61ebe757dcafebb9f887e2bc26",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_rib_9.glb",
+      "size": 15900,
+      "sha": "9a8c786fea0ae9ac592382d6187fa7e3d2c76f31",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_scaphoid.glb",
+      "size": 15516,
+      "sha": "34fcaab0d5117a7d646344ef5e9794a88e02d8f3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_scapula.glb",
+      "size": 36832,
+      "sha": "e1f9fdb7ec74d81866ac777918f1c26521dc6f91",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_talus.glb",
+      "size": 38496,
+      "sha": "05522c4fa9f33d79648319359e587f10499e6ff1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_tibia.glb",
+      "size": 15436,
+      "sha": "9c8f80768a755b62d96b90265294cfc0519eb426",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_1_distal.glb",
+      "size": 18352,
+      "sha": "1e141f38e2e4e2cb7577725bc3f88da22087cfa3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_1_proximal.glb",
+      "size": 17612,
+      "sha": "f67f7ff0a0fbd695672135ff7d299f4ae587b71b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_2_distal.glb",
+      "size": 11024,
+      "sha": "f345427ac45c4463352f014ff089336b74b9f2db",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_2_middle.glb",
+      "size": 14328,
+      "sha": "183a755b4311751f85b5b33e87eba67b248912a0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_2_proximal.glb",
+      "size": 16204,
+      "sha": "5c723212e9028a6eac7b1f084b707bbced273fa8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_3_distal.glb",
+      "size": 9472,
+      "sha": "037892821b81dbae2e293d25da7b2e2c7fad2ea5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_3_middle.glb",
+      "size": 13580,
+      "sha": "6ca331b362d11329f9dd0ee3f9f4a6693886ec03",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_3_proximal.glb",
+      "size": 14948,
+      "sha": "cfeb78df6c3687abfe98ac4c22b1347df25eaef1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_4_distal.glb",
+      "size": 9672,
+      "sha": "255c2697ddb85201adee428246dc56eccf37bb72",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_4_middle.glb",
+      "size": 13116,
+      "sha": "ed8b355202b5eef9a7ed0f0c1974d8bdf445e536",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_4_proximal.glb",
+      "size": 16108,
+      "sha": "3c74d1690d50f4566f084ecf88a539623b623bfe",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_5_distal.glb",
+      "size": 10296,
+      "sha": "a840ab3eaf80e07a7628cd807077c2d18923e25a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_5_middle.glb",
+      "size": 9760,
+      "sha": "e7353792f60f436fa44722784a6319cfb626a4df",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_toe_5_proximal.glb",
+      "size": 15912,
+      "sha": "4a743ca75328c32b1221dffb12f109c6e0b324a1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_trapezium.glb",
+      "size": 19180,
+      "sha": "493ed902f53682b1b25ab2cce6e06ceb762f79a1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_trapezoid.glb",
+      "size": 14904,
+      "sha": "ba78865299ee76e161f030494cfbd7afa0f6b9f8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_triquetrum.glb",
+      "size": 15116,
+      "sha": "5e823a6e519148c472c7940554af1e10c202b92c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/left_ulna.glb",
+      "size": 11656,
+      "sha": "b451cd12d7ca3c25632d420bcc40c981cb228f5a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/mandible.glb",
+      "size": 74896,
+      "sha": "eb3c74586408d10eac0205454937dbbf78182df3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_calcaneus.glb",
+      "size": 42836,
+      "sha": "ee54c1c09aeb7446777fc19110d487c47953fb25",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_capitate.glb",
+      "size": 18060,
+      "sha": "c3f8bcfd0098ab98bf13b999c699853067bd03dc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_clavicle.glb",
+      "size": 16840,
+      "sha": "0fa77daa9a5291a419f5dd4c5f0a820bfb5675d1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_coxal.glb",
+      "size": 46820,
+      "sha": "9ee3ffa0d871ff85ef38223f249985256749dc24",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_cuboid.glb",
+      "size": 34768,
+      "sha": "77745c7e18d67b71aab88d03f53d40c78ea9d663",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_1_distal.glb",
+      "size": 17136,
+      "sha": "f2e491a4c0e3a2dfb56511c1f54a8d44d4f504e7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_1_proximal.glb",
+      "size": 17504,
+      "sha": "6a64b5e1891a3a4c4f969a521018773047e17f01",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_2_distal.glb",
+      "size": 16068,
+      "sha": "0254504f74a126e222a7340ecc38c38f99c640fd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_2_middle.glb",
+      "size": 18428,
+      "sha": "be15fe16fce3c7dff96668b832681acf633f7677",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_2_proximal.glb",
+      "size": 18332,
+      "sha": "3cfbd730fe37782d1ce1486e67bc986b515f6728",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_3_distal.glb",
+      "size": 13816,
+      "sha": "14c14aaeded7379592b0aca2f5fa2865e0826bbb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_3_middle.glb",
+      "size": 17256,
+      "sha": "cf474dd1755aaf7146f71ca2016317033a2b57b9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_3_proximal.glb",
+      "size": 16432,
+      "sha": "a663f99385e5a6767dc52b83379c027e23548685",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_4_distal.glb",
+      "size": 15016,
+      "sha": "de6944ede81f3376f283e7569e1da23ee7b3aee6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_4_middle.glb",
+      "size": 18308,
+      "sha": "f1cda1e002fcfb741c7c02c3c7206913c0cec26b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_4_proximal.glb",
+      "size": 16672,
+      "sha": "98f3c534707bcd2df09ee49a3a036cd4d613f2c9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_5_distal.glb",
+      "size": 13772,
+      "sha": "232b0daa68456f22b79f6d0e81c54bdf5cceba5b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_5_middle.glb",
+      "size": 15784,
+      "sha": "2e0f08e92d7610e8c86dc050ce80aef7f8c3c181",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_digit_5_proximal.glb",
+      "size": 16736,
+      "sha": "1fd853fd3093147df9369571fe1754448e7a95c2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_femur.glb",
+      "size": 21956,
+      "sha": "f4a1f25e909d85621e06f3934995d8c93adbc1c7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_fibula.glb",
+      "size": 8832,
+      "sha": "15ec5548fd5ffcbb4712c83f6fba5b9b05f6371c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_hamate.glb",
+      "size": 19860,
+      "sha": "bac836d75234311d58a9ce4fc04ec23d87e5ab17",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_humerus.glb",
+      "size": 19476,
+      "sha": "b8ce6436dcd9ba7a7627ccbb3b8026d350bc7944",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_intermediate_cuneiform.glb",
+      "size": 29240,
+      "sha": "f3add5612927a91f09ea72e7727b3132d7813870",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_lateral_cuneiform.glb",
+      "size": 29816,
+      "sha": "a6960ec0dd1492f802c02a58bc526c671e75c29e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_lunate.glb",
+      "size": 16320,
+      "sha": "b63f5ef1a5d4eefbd4e7f862a2d91420b2f78bcf",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_medial_cuneiform.glb",
+      "size": 36840,
+      "sha": "e442b1aff738b0ae90747ed422b62b5d6d993c55",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metacarpal_1.glb",
+      "size": 19192,
+      "sha": "c0a61a5aa41a4883556ac8a40b37d30fdb784f78",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metacarpal_2.glb",
+      "size": 17300,
+      "sha": "701709909f584fab478f3c3973c619dddc27202a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metacarpal_3.glb",
+      "size": 17524,
+      "sha": "816e6be1d4f7b53e80be8ae70dff0b57b15c6d4f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metacarpal_4.glb",
+      "size": 15772,
+      "sha": "459324f2ac3b800c91223b54576c9ee43429602b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metacarpal_5.glb",
+      "size": 15428,
+      "sha": "fb5ffcc30259062c15cf927fe0bb0631475ac4dd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metatarsal_1.glb",
+      "size": 18860,
+      "sha": "d1941c2b0fe04f4541dec872581ffcbf33392db0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metatarsal_2.glb",
+      "size": 17192,
+      "sha": "ac486d8ea72a1978e82edb9d3e98373da3faf36c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metatarsal_3.glb",
+      "size": 15556,
+      "sha": "d6417284dbeb21d8309aec16f4ad5663a9fb11c3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metatarsal_4.glb",
+      "size": 16252,
+      "sha": "ed1f4207da7198571278a122764fbefedc4690ed",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_metatarsal_5.glb",
+      "size": 15912,
+      "sha": "2b448b063260e167c87ee15b71481a13c9cd3db9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_navicular.glb",
+      "size": 28404,
+      "sha": "f6e807c241f77d68f360b0cb7009dd0c83b863bd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_patella.glb",
+      "size": 16704,
+      "sha": "984e206c54c6edf29c7079954710b50098cc4ae1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_pisiform.glb",
+      "size": 10264,
+      "sha": "c43df068b33955cc053db228a465e02c93d6cf9b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_radius.glb",
+      "size": 9248,
+      "sha": "7006dd5987ba5f2c8f925a781c4d853dfc5cea5a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_1.glb",
+      "size": 17892,
+      "sha": "68c7f6c7586acdeb0ac44ca0b223e7518a4f92f5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_10.glb",
+      "size": 14284,
+      "sha": "ce50b31577d9abe7798e5fcb26c41ae6f861dc26",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_11.glb",
+      "size": 13268,
+      "sha": "5b03bd9b198576de7b403a8ed864c4290ed41095",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_12.glb",
+      "size": 12456,
+      "sha": "dd9ea2e50fd5b1c4b2c5ada5affdcafc35ade6e9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_2.glb",
+      "size": 17240,
+      "sha": "6b98c8228ab3b56a758c27cc8912da01d862d4b6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_3.glb",
+      "size": 16952,
+      "sha": "f8181555c44f444d3ea8aa4102bf264d173bbb3b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_4.glb",
+      "size": 16220,
+      "sha": "64cae4f3bb6e763fbb14861cf9fff81d63fb1070",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_5.glb",
+      "size": 13900,
+      "sha": "f1a355192994685e72aa27cd9881d77317a7f8bb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_6.glb",
+      "size": 14240,
+      "sha": "ecfbc3e3150e3feb9ce0666a10f8f0cdf5a3ca02",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_7.glb",
+      "size": 14872,
+      "sha": "e78d2e6d7cba1e3ad4d880234f0d3bb46f163a00",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_8.glb",
+      "size": 15640,
+      "sha": "0c141350bcc48c73bab38c1f2c51dfd046f5aad4",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_rib_9.glb",
+      "size": 15864,
+      "sha": "6ab327ea4e5e77264f9944ef7f33635cb4d37e9e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_scaphoid.glb",
+      "size": 15480,
+      "sha": "0575ece01b05510f9498d3d50c618ec5cab132b9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_scapula.glb",
+      "size": 36792,
+      "sha": "fdd8eaa50d6e021d3a280cd79016de4ed7019d2c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_talus.glb",
+      "size": 38460,
+      "sha": "4684be6f153c7f60d150a6f0e619725225ab007e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_tibia.glb",
+      "size": 15400,
+      "sha": "a134fd093bd64bee917d6069e782483f3a08cd92",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_1_distal.glb",
+      "size": 18280,
+      "sha": "76dacac4d4eee1cefc8f35490ed200f9e5a28a1e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_1_proximal.glb",
+      "size": 17544,
+      "sha": "9cb0eade704f14b1117df6a1626a6196f02a4b68",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_2_distal.glb",
+      "size": 10956,
+      "sha": "96cf7566decc3f7fe897f977889f64d883751a4f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_2_middle.glb",
+      "size": 14260,
+      "sha": "2c1783c173a382aad335ebb620cd70edc255ad53",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_2_proximal.glb",
+      "size": 16136,
+      "sha": "6227cb3bd14cc1a29a381182bdb21c3f619b264c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_3_distal.glb",
+      "size": 9404,
+      "sha": "8764d0edac8722ae96a944bd22890ac2e85ee322",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_3_middle.glb",
+      "size": 13512,
+      "sha": "586dbf9895c464ba3a2386b1bd18473e11f0a9bc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_3_proximal.glb",
+      "size": 14880,
+      "sha": "5cfe311096b4908fab353db731219088c04b63e1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_4_distal.glb",
+      "size": 9604,
+      "sha": "5741872f9bce3c64ec3b2a4f10e49d1bb560c57a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_4_middle.glb",
+      "size": 13048,
+      "sha": "8147145ac9ede122f54065ae797fd9655bf3d02b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_4_proximal.glb",
+      "size": 16040,
+      "sha": "ce747ea7c5f34530731769b17e5f438cf2764382",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_5_distal.glb",
+      "size": 10228,
+      "sha": "5d1ab70b90e34a9beed839be3c28e124f6098d03",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_5_middle.glb",
+      "size": 9692,
+      "sha": "39c8950326e82212bc56ed82d82409172fddfedb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_toe_5_proximal.glb",
+      "size": 15840,
+      "sha": "ecb2ef7bd02d000236959c50177d76afe1554e3a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_trapezium.glb",
+      "size": 19144,
+      "sha": "a13288e0b861b474486dea7f2115603edeafa2bd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_trapezoid.glb",
+      "size": 14868,
+      "sha": "c6b6442ec10888dfa116b90ff37e37484e676470",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_triquetrum.glb",
+      "size": 15088,
+      "sha": "dc5a0971304798fb31154b66f291cd6335486de5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/right_ulna.glb",
+      "size": 11620,
+      "sha": "f1a05edd7762c6e3d9e1ff86ec6e825cd5659aa0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/sacrum.glb",
+      "size": 120400,
+      "sha": "6ee1bb9abde68dde7c71640e915c5305de1bb56b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/skull.glb",
+      "size": 7392168,
+      "sha": "e79867e98d24dda12b6a604585826b724302ef5c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/sternum.glb",
+      "size": 78880,
+      "sha": "b293ef9c4889f2b6f827a8556c45fef198ee0ee2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t1.glb",
+      "size": 46920,
+      "sha": "611d4c976526aa4a5bd37b1d24b72739d8fd3bc3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t10.glb",
+      "size": 61944,
+      "sha": "49e53b0004b721824b94dc9caf9db98855f02e5b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t11.glb",
+      "size": 62488,
+      "sha": "e29d18898d75013243038eaa1b0090df377afcb1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t12.glb",
+      "size": 59036,
+      "sha": "41df9455195e5a1fb2c4fd76b9e0e82bea661c64",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t2.glb",
+      "size": 54176,
+      "sha": "491d073b8d2af6c734f3852b5522491e8a7f9e74",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t3.glb",
+      "size": 54988,
+      "sha": "72fc841f53c58f37443395f2aa9dadfa5747d9e9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t4.glb",
+      "size": 55048,
+      "sha": "b1556f8fc8493dd192da18d3730c27881474d780",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t5.glb",
+      "size": 55516,
+      "sha": "33793383db3bc8277c59f67bee3f5cd4454f44ab",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t6.glb",
+      "size": 58272,
+      "sha": "6b4b35e8319ffe2d9e9678442b18fc00904b8fbe",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t7.glb",
+      "size": 57960,
+      "sha": "eb8653db8967ef6eb1b8a925c964813ae28cb68f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t8.glb",
+      "size": 58564,
+      "sha": "db6e0c0be0b155adacddf1445fcec49412536a84",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/adult_female/t9.glb",
+      "size": 62652,
+      "sha": "9afe3ebc7dd94341449b130bce597c647ce3822d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c1_atlas.glb",
+      "size": 9356,
+      "sha": "b8da36b649f7254079a661b18876b58b816fb991",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c2.glb",
+      "size": 15456,
+      "sha": "28883e72890f2b5f366749ab8032ba6f0809fa2c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c3.glb",
+      "size": 13748,
+      "sha": "01bed529a873679ff17484ff375015e3c8932f6a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c4.glb",
+      "size": 14316,
+      "sha": "0aca912961a6f8f686e41b5b2421d4a4db2f9685",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c5.glb",
+      "size": 13852,
+      "sha": "dbe6c302a5360e2e0e852fdef61de4283d44e834",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c6.glb",
+      "size": 12880,
+      "sha": "6eb5c4d8a3ae0987d61c8716758fe4d8651f88b3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/c7.glb",
+      "size": 11380,
+      "sha": "84182b89d7bdb72effbf03c9f874eddc5a226ea8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/coccyx.glb",
+      "size": 5104,
+      "sha": "33f39f67b3b465d124801123fbe77dd6490797c0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/l1.glb",
+      "size": 12512,
+      "sha": "cf890b68919b5ca09ca1b35d487a468b198f24e7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/l2.glb",
+      "size": 12684,
+      "sha": "17f0c79e50af6c0bb42a798f917f80042a3e8194",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/l3.glb",
+      "size": 14108,
+      "sha": "51b2b0ea027e7625521b02e62d42094bc2eff1b3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/l4.glb",
+      "size": 14036,
+      "sha": "56007e71ee2bf81ef03e6afdce833199436b1ecd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/l5.glb",
+      "size": 11796,
+      "sha": "1ad3bc5282d5a536f2518a8e04027f3c0b105cdc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_calcaneus.glb",
+      "size": 9804,
+      "sha": "2d1eecf9c30b4f0d0be1440bd741211d1399d690",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_capitate.glb",
+      "size": 5212,
+      "sha": "a494a5409ea195c581f997227bd60d2fb86396c7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_clavicle.glb",
+      "size": 4992,
+      "sha": "05c40af64b759e6efaab34eddd4ea51e8a494150",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_coxal.glb",
+      "size": 10264,
+      "sha": "6174d3c4ecab542eb42f4e592d0b3f787cc853c5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_cuboid.glb",
+      "size": 8292,
+      "sha": "0892ec4c387c4ac59447c2f81f02233a2c0803ec",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_1_distal.glb",
+      "size": 5024,
+      "sha": "7bc46d1056541ffa5636bb2e726afffa252ecd47",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_1_proximal.glb",
+      "size": 5112,
+      "sha": "d6bcd25834bbf82fa524828008e81bc0a68d84ac",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_2_distal.glb",
+      "size": 4824,
+      "sha": "5e334209b5fa626e0b5daa4703b1c83c449b3a4e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_2_middle.glb",
+      "size": 5212,
+      "sha": "37248a2a68b13dc49530d68f35af06bcf87239ec",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_2_proximal.glb",
+      "size": 5208,
+      "sha": "06bdddadebb85632b81db89597a15a89e3643247",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_3_distal.glb",
+      "size": 4420,
+      "sha": "1b076bdc904407aa4843c752eac3a38b0589d18f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_3_middle.glb",
+      "size": 5096,
+      "sha": "f1983543baa290cb61c6b00f2757998ebefff3ac",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_3_proximal.glb",
+      "size": 4844,
+      "sha": "22146caf7fa6a7c2f4ec6ef73fb638bd3724c43e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_4_distal.glb",
+      "size": 4560,
+      "sha": "00420455e08fc7af9e93b4746a7cb460a16a4694",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_4_middle.glb",
+      "size": 5276,
+      "sha": "e14c5bd381c6fbede6a3102abb3f16bf314eb21d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_4_proximal.glb",
+      "size": 4940,
+      "sha": "b24cd18c931af0cefef1dfa6dabb364ad7e67069",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_5_distal.glb",
+      "size": 4416,
+      "sha": "ac249020219cfb166c3cda8fee625baff0da724f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_5_middle.glb",
+      "size": 4764,
+      "sha": "67172abc13b3da3b798c6f74eeb319404b4ed4a1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_digit_5_proximal.glb",
+      "size": 4964,
+      "sha": "dba2001ccb6e9887539fa8b065ec931d0c96fa1f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_femur.glb",
+      "size": 5604,
+      "sha": "6fd4fa65158c1cce9f7733c21300efd4a990d6d1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_fibula.glb",
+      "size": 3248,
+      "sha": "00ae5b0f862187a81e17e261bab2ae4d98bc1881",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_hamate.glb",
+      "size": 5436,
+      "sha": "74033157777ccb897f2adcd520f17234c7cfc398",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_humerus.glb",
+      "size": 5224,
+      "sha": "fb1a687beecd96857c97d94a7ba630ff9910e0a0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_intermediate_cuneiform.glb",
+      "size": 7300,
+      "sha": "a0bc588d2bf438dfe035c4e1098ee239038ff870",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_lateral_cuneiform.glb",
+      "size": 7272,
+      "sha": "cc9d6d89b4f633e46c3ae19b42ac00e75ec00eb8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_lunate.glb",
+      "size": 4900,
+      "sha": "aa03923a9ccd27c5343219f5215b9290518813d6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_medial_cuneiform.glb",
+      "size": 8804,
+      "sha": "b1d64a74696ee76e251ac96c1855a759bcd861aa",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metacarpal_1.glb",
+      "size": 5432,
+      "sha": "dc7b792c1ed940c438953f47b19b68a2995ac08e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metacarpal_2.glb",
+      "size": 4984,
+      "sha": "4b1c15d9fa7cbfd9c6ac1a7823ed7372e7c06850",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metacarpal_3.glb",
+      "size": 4964,
+      "sha": "1e155df0e462402ecd49a35af6aea9de5e66a166",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metacarpal_4.glb",
+      "size": 4648,
+      "sha": "e9d0d682ffaf0d989e0980f0adfdb51091da3f7f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metacarpal_5.glb",
+      "size": 4616,
+      "sha": "10028c403ab065efc06dcfb10e5d038bc3e8fbc4",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metatarsal_1.glb",
+      "size": 5340,
+      "sha": "09b323fbbf30d5ed8576b5ddde06cfa5b3d9ba23",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metatarsal_2.glb",
+      "size": 4920,
+      "sha": "dba3bc6e65e2b5bd334c7d91476b571fbaf10084",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metatarsal_3.glb",
+      "size": 4656,
+      "sha": "06bc1a54a068df8bccad5091bdfc464e7b021db3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metatarsal_4.glb",
+      "size": 4816,
+      "sha": "7b573c6cc962f26566dad649870801dbc68e8fcd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_metatarsal_5.glb",
+      "size": 4656,
+      "sha": "07a0af91b9028e0e0a14100fa69dd9338cd7e785",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_navicular.glb",
+      "size": 7064,
+      "sha": "26b38a1f6ff409b799fe44a301fdf611f545b3d3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_patella.glb",
+      "size": 5068,
+      "sha": "0bc1094773ddea6401a49b1855a3790cdf1e5e90",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_pisiform.glb",
+      "size": 3668,
+      "sha": "90f18abe6c1fe775e5068e72198df776c0903177",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_radius.glb",
+      "size": 3432,
+      "sha": "7932ce8e903ffef5a7cab314319302fd5dd8b6f1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_1.glb",
+      "size": 5124,
+      "sha": "00b8adffaa42b6acd1c9aa0dc4d867e56a36b066",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_10.glb",
+      "size": 4284,
+      "sha": "d6cf4f97152ff3f9a698ced9bb7c682fbca21f92",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_11.glb",
+      "size": 4192,
+      "sha": "76809e38a393689ea3a23d9f54ce84c8e5ccc710",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_12.glb",
+      "size": 4032,
+      "sha": "f918a34ca69102dda8edaed125f8d15019a32d55",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_2.glb",
+      "size": 4908,
+      "sha": "31ecb113941fb00d67fd3cfaa3b2aa78b0f671e8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_3.glb",
+      "size": 4852,
+      "sha": "ba15b98e59381a9ae732739ea2fdd7a21c59f823",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_4.glb",
+      "size": 4732,
+      "sha": "cf79d7b46ba7c6509b87ae22fdcaf1c351962994",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_5.glb",
+      "size": 4324,
+      "sha": "eff36dd4f3fae482eafe5ee8efb3e48e5173bdb1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_6.glb",
+      "size": 4376,
+      "sha": "a4bd4213ec17902d1b4039bbc5f174c7592eff65",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_7.glb",
+      "size": 4500,
+      "sha": "d2acf658b9af2cd2527996e0d1909ed5f4de5439",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_8.glb",
+      "size": 4652,
+      "sha": "890dbdf8b9ee8aa3026ddc2554d177a244746af7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_rib_9.glb",
+      "size": 4660,
+      "sha": "f8f4a2662a6cde33a861531ecc07af8404f487a2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_scaphoid.glb",
+      "size": 4632,
+      "sha": "d24987e23433aa3dfc73dd128aa8cafdb5eea235",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_scapula.glb",
+      "size": 8764,
+      "sha": "dbae6629bb4d80aff701f4c4b494a7652c23d691",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_talus.glb",
+      "size": 8820,
+      "sha": "9eccf72db22158a320fb350c2a61cd49ac55d8b4",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_tibia.glb",
+      "size": 4544,
+      "sha": "3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_1_distal.glb",
+      "size": 5212,
+      "sha": "1976cffb7a8db629e91b01e130bc24c5755d542f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_1_proximal.glb",
+      "size": 5104,
+      "sha": "fbf9b571ce8f89357c9648203f723d2110fb78be",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_2_distal.glb",
+      "size": 3820,
+      "sha": "9d40e4339a35d372f70a75e8dc59e130522b8069",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_2_middle.glb",
+      "size": 4424,
+      "sha": "9d6b02607432cbced558af3d5251db15f5382322",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_2_proximal.glb",
+      "size": 4788,
+      "sha": "07ae698cb93781645cbe2d0a4cd3acf05e94ddd0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_3_distal.glb",
+      "size": 3540,
+      "sha": "2abecd1961dc7447e0ece9c0d813ee7936986d57",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_3_middle.glb",
+      "size": 4280,
+      "sha": "5a94dd09a34159ce4cda424f7458ed63e578ab85",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_3_proximal.glb",
+      "size": 4588,
+      "sha": "8ed4932b514a2eb6c426594964e20fa235025a89",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_4_distal.glb",
+      "size": 3616,
+      "sha": "42fa896f3fcce9f10d7e70b200141ece67102917",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_4_middle.glb",
+      "size": 4272,
+      "sha": "bb68e2f29b118974512c591df72bee6092343712",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_4_proximal.glb",
+      "size": 4780,
+      "sha": "179d49b6a0053da8b74a48debc4aeb7040820e25",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_5_distal.glb",
+      "size": 3752,
+      "sha": "4ac622fb3ba2c9390ea228f3eeaefc1f79ef4aa4",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_5_middle.glb",
+      "size": 3620,
+      "sha": "59d76fd965262374ae8447016e4d50b471cc5eaf",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_toe_5_proximal.glb",
+      "size": 4772,
+      "sha": "c8b9a21acb6aeebe9beb7e4936a98af285517718",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_trapezium.glb",
+      "size": 5480,
+      "sha": "fa4957a7a4dc609fe49f2c70aff0c6d70839c1dc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_trapezoid.glb",
+      "size": 4552,
+      "sha": "debaf14a782717e47b89c603b6642d752cc573e3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_triquetrum.glb",
+      "size": 4612,
+      "sha": "0ae08a67732d20de11ac1233085d8b1464332369",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/left_ulna.glb",
+      "size": 3824,
+      "sha": "4e274e32bc15b11f66627aa957c73c4277872093",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/mandible.glb",
+      "size": 15180,
+      "sha": "a618b85ec426fb958aa101a39e2f4b8e2e0e1f8e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_calcaneus.glb",
+      "size": 9788,
+      "sha": "bffa59c73d2044ec71c67aee2648f693715f9c15",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_capitate.glb",
+      "size": 5196,
+      "sha": "34cb666a27d443a8482f5f5f1bcc8985616997dc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_clavicle.glb",
+      "size": 4980,
+      "sha": "e303b1dba88fd3c299edd20896cd3d0525006e3f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_coxal.glb",
+      "size": 10248,
+      "sha": "09f98d17cda56e589b6bc0af65699cb15f7d1b4e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_cuboid.glb",
+      "size": 8276,
+      "sha": "dc31d3a90dd4e188d4b79b0f843010df889f133c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_1_distal.glb",
+      "size": 5008,
+      "sha": "aa98dc4fdb51ca05442ab86628ce39a112448e55",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_1_proximal.glb",
+      "size": 5096,
+      "sha": "08555227fa6b7834875f19ef33eec066534e1fc6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_2_distal.glb",
+      "size": 4812,
+      "sha": "e9ac4f5b278796fcd0d84079c9c0d2662ff17dc2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_2_middle.glb",
+      "size": 5196,
+      "sha": "a2fba057a416fb6fb746cd0d6f0f7d3d1f45914a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_2_proximal.glb",
+      "size": 5192,
+      "sha": "85ffd48576a7b2da0fc323d11b4f5a9be1d947d3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_3_distal.glb",
+      "size": 4408,
+      "sha": "fea453cf73b53a5320127da45a64e2df2b2453d0",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_3_middle.glb",
+      "size": 5084,
+      "sha": "f5c4e7e7a0c2badd5904955c87a06cf63ad45d42",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_3_proximal.glb",
+      "size": 4828,
+      "sha": "176bbeae1cde3af552a274d73339016ab4cd1d92",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_4_distal.glb",
+      "size": 4548,
+      "sha": "b51cc8c95094ce94b5a93f62d0a2acb512206b2a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_4_middle.glb",
+      "size": 5264,
+      "sha": "2049a60a675791ff3c95415eb8c31e8dad57badb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_4_proximal.glb",
+      "size": 4928,
+      "sha": "d5703298cc9c4e594f5b6e4df87ad3825500128e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_5_distal.glb",
+      "size": 4400,
+      "sha": "96b9e3c483a9c19d26d2177aaa50b2fb54dfd949",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_5_middle.glb",
+      "size": 4748,
+      "sha": "ea323e512c3e388a28df46b82e8d3375009aa857",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_digit_5_proximal.glb",
+      "size": 4948,
+      "sha": "72eecd79371d3af7f723a18b72364a240db07a2a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_femur.glb",
+      "size": 5592,
+      "sha": "461c6b71b33c65f06864a336725ab766145fc99e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_fibula.glb",
+      "size": 3236,
+      "sha": "21a81f8463e3109e5838d1475d29721f1ef3ff71",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_hamate.glb",
+      "size": 5424,
+      "sha": "46ac5e448181932680daf11c395db229b64a7227",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_humerus.glb",
+      "size": 5208,
+      "sha": "f4039462a6aa37d7a1c5243c7f322aac887e107d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_intermediate_cuneiform.glb",
+      "size": 7288,
+      "sha": "6914f1e84fb5deaa9649bfbb7e4f9a4e10369c2f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_lateral_cuneiform.glb",
+      "size": 7256,
+      "sha": "b65f6770dbad099b67118277ef3acd7d376f17f7",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_lunate.glb",
+      "size": 4884,
+      "sha": "5515686d63c6c68bc6a8d70e2e6ac4ad4071e3f8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_medial_cuneiform.glb",
+      "size": 8788,
+      "sha": "2162727ff6eaa94d3a346974c51882931d69a975",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metacarpal_1.glb",
+      "size": 5420,
+      "sha": "208bd70b68aa55d1b0e1f7c077e84396b7ee85ed",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metacarpal_2.glb",
+      "size": 4972,
+      "sha": "08b1e4117ffa60aff0cb7c9a8d06d3a543226dd5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metacarpal_3.glb",
+      "size": 4948,
+      "sha": "bdb69a5f68560699e7e7c70139f365511f10b7ba",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metacarpal_4.glb",
+      "size": 4632,
+      "sha": "157d8a88325658827b8ab714432dc5b2f8ce5e3b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metacarpal_5.glb",
+      "size": 4600,
+      "sha": "30ca6fbb000a0f2ef650baa4c569699e42f096eb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metatarsal_1.glb",
+      "size": 5324,
+      "sha": "360cc98c6a2f305030314ec86d2165b3378d16e6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metatarsal_2.glb",
+      "size": 4908,
+      "sha": "fdeadcb909581c8062e20246f891c84e369b0880",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metatarsal_3.glb",
+      "size": 4644,
+      "sha": "830fee9f1f8a43be4eb0fd4ed101ed8eb357829e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metatarsal_4.glb",
+      "size": 4800,
+      "sha": "d2855f0fb5a173add86c86596011a987c2f33bb3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_metatarsal_5.glb",
+      "size": 4644,
+      "sha": "e2a064dc5e5b36f1cc90e8790df60998e97e4bf3",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_navicular.glb",
+      "size": 7052,
+      "sha": "394a13d53af1fc25c9ade0dd2a2ef4381ca2de75",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_patella.glb",
+      "size": 5056,
+      "sha": "536c8795bacb0537255c821c7eeb2a0df09453e8",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_pisiform.glb",
+      "size": 3652,
+      "sha": "49a505cae78a9bb7c611b79bd95c0fb11fcbe763",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_radius.glb",
+      "size": 3420,
+      "sha": "dccbe1f5172dbadc1abed94ae2905c9211908f10",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_1.glb",
+      "size": 5112,
+      "sha": "4111c1f02fc8b5374e797a1128e0ff61a6d212d2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_10.glb",
+      "size": 4272,
+      "sha": "f9bea789c20439e7dac6d7f34e93ce96370754bf",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_11.glb",
+      "size": 4180,
+      "sha": "7fb2ad7b9eaf8f6df47ba95d75e196f5d1f40da9",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_12.glb",
+      "size": 4020,
+      "sha": "09c29911bb99bb7bdca7254f32ddc8503cfe80be",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_2.glb",
+      "size": 4892,
+      "sha": "cb97722bcd70806f694f8d9be175f25eca952687",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_3.glb",
+      "size": 4836,
+      "sha": "b3bc04b4a6750a9a8a16225b7e6ea9171f9db37e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_4.glb",
+      "size": 4716,
+      "sha": "113acb5b1e79f0005192e001361780780ac8020e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_5.glb",
+      "size": 4308,
+      "sha": "f77e199fa02c377ae21d6123bf03349ed5322c58",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_6.glb",
+      "size": 4360,
+      "sha": "5faa73fc879e900e4e30fe0f436ff455ac7d4a1c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_7.glb",
+      "size": 4484,
+      "sha": "0d42b589928b041e147eba4e8bceb03e33488dcb",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_8.glb",
+      "size": 4636,
+      "sha": "4d9c1ae5ee9f936c44dd33f90c37ee84d4ab8777",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_rib_9.glb",
+      "size": 4644,
+      "sha": "86d97fc1fe78e5766006a7da5e653a9b64a76c66",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_scaphoid.glb",
+      "size": 4620,
+      "sha": "0e7c57f639b3ab28072795612291c5da73a88eef",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_scapula.glb",
+      "size": 8752,
+      "sha": "465f7964d57aa0b423b5c9c66e8258c8389b2617",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_talus.glb",
+      "size": 8808,
+      "sha": "619f480f1cacf4764c5303ea7e098f7cef9b5608",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_tibia.glb",
+      "size": 4528,
+      "sha": "4224bd8f69d43a22bddffce4998630d68f73429a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_1_distal.glb",
+      "size": 5196,
+      "sha": "6cba2fa9998bb86abc156fc6d0d5f9be286c86ab",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_1_proximal.glb",
+      "size": 5088,
+      "sha": "073e58159441ad746f1bb6e7809bae426bfe700b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_2_distal.glb",
+      "size": 3808,
+      "sha": "2455c83c2355ca4cc15ea22cf82b6b05e4d7c07b",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_2_middle.glb",
+      "size": 4412,
+      "sha": "89d5b4e496eac9f52a1389ac36251739a6f69547",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_2_proximal.glb",
+      "size": 4772,
+      "sha": "e4c9dade1226d85ce9e4740baea5b4fe589655bd",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_3_distal.glb",
+      "size": 3528,
+      "sha": "cd066327c8505006defaa5088741da6979d83a75",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_3_middle.glb",
+      "size": 4264,
+      "sha": "0e4d8bfb6093bba951ac93bbea8e3829eed2607a",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_3_proximal.glb",
+      "size": 4576,
+      "sha": "ea3ee4fefa6c9c82965e51deb26e5830e1863d2e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_4_distal.glb",
+      "size": 3600,
+      "sha": "7fda8b9db18eeef402b06cc80b2619f7d4abb5ff",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_4_middle.glb",
+      "size": 4256,
+      "sha": "b8882dfdf1db8a5f20e3b1cb7dbeab4b0a992eb2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_4_proximal.glb",
+      "size": 4768,
+      "sha": "cbf2b1569cc8fb5ab33c408db5d0012658c9e046",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_5_distal.glb",
+      "size": 3736,
+      "sha": "595dcb604716602c9cbe1cb8f4c4746b50cb1d81",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_5_middle.glb",
+      "size": 3604,
+      "sha": "9dfba81204cfb9f3d31ac0c5dedb8d627e21100d",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_toe_5_proximal.glb",
+      "size": 4760,
+      "sha": "c9c2c6f0deec4f6d52d9a879af097e247efb4790",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_trapezium.glb",
+      "size": 5468,
+      "sha": "0953ee24eb385ec67f14a7d73e20428d6f898a22",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_trapezoid.glb",
+      "size": 4536,
+      "sha": "0b3abfb594683ab724c97005c707a578c8bdad91",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_triquetrum.glb",
+      "size": 4600,
+      "sha": "1e388c9d30e8d3d5b637f551d32c3b8b5fed75fc",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/right_ulna.glb",
+      "size": 3808,
+      "sha": "33b31c8c3530dd0c0e2d114c75491605e3212096",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/sacrum.glb",
+      "size": 23036,
+      "sha": "9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/skull.glb",
+      "size": 8959044,
+      "sha": "fc52a209894492a4824bae93b7274070ee89572f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/sternum.glb",
+      "size": 17252,
+      "sha": "7078e99c9df6c8d7457023e7589182939d554256",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t1.glb",
+      "size": 10380,
+      "sha": "d7a9d8f995f2cd0c3ce9da2334e77e75c92ce1a6",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t10.glb",
+      "size": 13108,
+      "sha": "6d1343241a403805a5fe6663a4de8449f4e845b2",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t11.glb",
+      "size": 13120,
+      "sha": "ecdf9bc4dc0c992c694d56856a8f4c764f848113",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t12.glb",
+      "size": 12624,
+      "sha": "10bab0074051b0c0e804c6d2e6eb74dde00f1887",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t2.glb",
+      "size": 11680,
+      "sha": "84a111bf70bc99a558ecb3de723124593538fe4e",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t3.glb",
+      "size": 11788,
+      "sha": "d699ca33c7937d13a1cc81959833c76bbea4e819",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t4.glb",
+      "size": 11700,
+      "sha": "7feffad281f02121cea1aa32f696b7e34bb27c0c",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t5.glb",
+      "size": 11984,
+      "sha": "c3eba3d37a9ff2c77d0edfa3dfe8281a10200a0f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t6.glb",
+      "size": 12524,
+      "sha": "fca0e2076fc7e6ca27e46ec580ca05bd5ea18031",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t7.glb",
+      "size": 12516,
+      "sha": "7eca4a4f3ce396ce65acd7af4d1afb560b628027",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t8.glb",
+      "size": 12492,
+      "sha": "74aa505301d8b0ed7a1bfcc17ca2f7f67853925f",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/adult_male/t9.glb",
+      "size": 13340,
+      "sha": "03cf8bcae009138c9507debb90ad68ea939294e5",
+      "type": "3D-Modell (GLB)",
+      "area": "Anatomie & 3D",
+      "status": "asset-unverified"
+    },
+    {
+      "path": "models/base-bones.js",
+      "size": 3128,
+      "sha": "f87c95f8bed13cbcdfb4e499bd502023f0bf0f0a",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/catalog.js",
+      "size": 606,
+      "sha": "6c3710f1103aff0d14080173594bc94906a95e28",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/custom-loader.js",
+      "size": 1391,
+      "sha": "396968e753bfa9536f8149a30007d97297e35cd0",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/extended-bones.js",
+      "size": 8862,
+      "sha": "7546b9d197138038ae6845178ea5f4f97107dd39",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/loader.js",
+      "size": 2200,
+      "sha": "87f8c760651144b73b80be75f8cd52d41dcb1578",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/package.js",
+      "size": 15895,
+      "sha": "3a29cb78d9c695fb886ff503ca979f74deedba23",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "models/procedural.js",
+      "size": 19478,
+      "sha": "e9f001362a825046d6b1091d410f468bbbd3bd02",
+      "type": "JavaScript",
+      "area": "Anatomie & 3D",
+      "status": "repository-source"
+    },
+    {
+      "path": "music-studio-pro.js",
+      "size": 38072,
+      "sha": "d980e5ffb5638a9052816466850b9677b4962924",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "musik.js",
+      "size": 23412,
+      "sha": "e00488ca84ced2016d73e9a2e5a4fb96cef7658a",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "netzwerk-info.js",
+      "size": 7566,
+      "sha": "25269f9ba52abb13e45a7a39140529564002f188",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "notes.js",
+      "size": 7665,
+      "sha": "77c9bcbc0fa969714ede923350f075c9f3119f02",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "notfall.js",
+      "size": 4637,
+      "sha": "217cb8d424fa38e5ba79f565af58f2dce7758ba8",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "notifications.js",
+      "size": 14687,
+      "sha": "1aeca8ba7d25c1c37259a443e043865088384c03",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "notify.js",
+      "size": 4499,
+      "sha": "d37d1caffb2296f8fa177bf39ce6f493628f1698",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "package.js",
+      "size": 15895,
+      "sha": "3a29cb78d9c695fb886ff503ca979f74deedba23",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "passwort.js",
+      "size": 7638,
+      "sha": "678f6d1f25cf105269c6c418192ce2d9edb54f0d",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "periodensystem.js",
+      "size": 11402,
+      "sha": "6475ffb1f9b99fa4efa1896e237903547879f04f",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "phone.js",
+      "size": 8606,
+      "sha": "fe8aadeed7bb67736fd2bbe460829c04f8161398",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "photos.js",
+      "size": 13471,
+      "sha": "68b178346d7b20a359e53a93834d19b36c82d276",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "pomodoro.js",
+      "size": 8635,
+      "sha": "57ac615ffef72a2b1c655ec4ee3afe28beb1490a",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "posteingang.js",
+      "size": 13374,
+      "sha": "9d2abfe7e9b222239ce993183ec6263fe5ac8145",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "procedural.js",
+      "size": 19478,
+      "sha": "e9f001362a825046d6b1091d410f468bbbd3bd02",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "produktiv.js",
+      "size": 14737,
+      "sha": "0b22a9470df27bddb516a57779091908367bfba5",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "projekte.js",
+      "size": 4906,
+      "sha": "51c92b0684e0f1430deb14771835ed2b255e5c91",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "prompt.js",
+      "size": 22099,
+      "sha": "1050c6db42839230586ea087bac942ac7386b6fa",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "qr.js",
+      "size": 12265,
+      "sha": "9020acd2453694aba7dfddd332af44eecd076e76",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "random.js",
+      "size": 14128,
+      "sha": "6bb4803ad2b204cdfa4788725082a95d8e5839da",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "README.md",
+      "size": 2249,
+      "sha": "4ccb212fccd0d4b675c280efccfe49807763da0e",
+      "type": "Dokumentation",
+      "area": "Dokumentation & Qualität",
+      "status": "documentation"
+    },
+    {
+      "path": "rechner.js",
+      "size": 10822,
+      "sha": "71e1e642e71018d620ce261d202fd0a70533c840",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "recovery.js",
+      "size": 7140,
+      "sha": "d49c4436943bc2dd36381f94fba5c38dfe6f7fe1",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "registry.js",
+      "size": 7368,
+      "sha": "465ba2def7b01f42d027e3f25b60097059521873",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "reisen.js",
+      "size": 4811,
+      "sha": "41654992b920e2980195a032b8bbdd633245c4af",
+      "type": "JavaScript",
+      "area": "Fahrschule & Mobilität",
+      "status": "repository-source"
+    },
+    {
+      "path": "rezept.js",
+      "size": 9229,
+      "sha": "094948c519136fa7ae03e160f0dad765b02ae186",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "robot.html",
+      "size": 33055,
+      "sha": "154b245c80af8407be6547c211b6ccbe67088857",
+      "type": "HTML-Seite",
+      "area": "KI, Avatar & Cyborg",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "router.js",
+      "size": 4100,
+      "sha": "732eb6709393883efb638c238801594fc61fb4ba",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "runtime.js",
+      "size": 5570,
+      "sha": "5d16e15d36bcecb85e778e69f3f96302e50aeb48",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "schlaf.js",
+      "size": 6428,
+      "sha": "9d19496ba4108c2f4fb809bf3b6118edea68b020",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "scripts/test-project-catalog.mjs",
+      "size": 6685,
+      "sha": "070e17b37a838907234f1e066dbf24520a136735",
+      "type": "JavaScript",
+      "area": "Dokumentation & Qualität",
+      "status": "quality-tooling"
+    },
+    {
+      "path": "scripts/test-visual-assets-contract.mjs",
+      "size": 6264,
+      "sha": "a41c9c4345601e0c1620f8019bb38bdfc71e3658",
+      "type": "JavaScript",
+      "area": "Dokumentation & Qualität",
+      "status": "quality-tooling"
+    },
+    {
+      "path": "scripts/test-welcome-build-contract.mjs",
+      "size": 4078,
+      "sha": "6be1b5a0b668318285a71b9f94b25b1cbcecc649",
+      "type": "JavaScript",
+      "area": "Dokumentation & Qualität",
+      "status": "quality-tooling"
+    },
+    {
+      "path": "security.js",
+      "size": 7028,
+      "sha": "739723bbc7f6e928d5f6fe32e572a30ee10f7445",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "service-worker.js",
+      "size": 2382,
+      "sha": "0537f29a4151d0cbf304c10f7ffd0e7271717512",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "settings.js",
+      "size": 46875,
+      "sha": "e8fdbfc483539a023171a7df039a0c1c3a1a33d4",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "shell.js",
+      "size": 12198,
+      "sha": "e0f1fc13402c3e6baa9deccca9ad0e37f30c4734",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "spiegel.js",
+      "size": 2916,
+      "sha": "e67b410d23f9d88f865ff927f54e2dfc8075bb7c",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "spiele.js",
+      "size": 6922,
+      "sha": "ce722162b5e0b28c93af198cf5d7d1ccd5db41d4",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "splash.js",
+      "size": 10172,
+      "sha": "5c821b6df44fbc73e451782dab6755276b90b6e6",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "sprachen.js",
+      "size": 8911,
+      "sha": "253baaca9d00ea9ff0a7b26788c817118591a44c",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "statistik.js",
+      "size": 7553,
+      "sha": "620e36a434d51f30f32ce8d089111b43e7e5d10d",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "sticky-notes.js",
+      "size": 8123,
+      "sha": "cbce99a4d90d06e94697e0040958374afe24433c",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "stimmung.js",
+      "size": 4292,
+      "sha": "901a9ed311591110ca94fdeac8456d8e845e8b7f",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "storage.js",
+      "size": 4750,
+      "sha": "88a501dbfdd9ba889cf69113c1316e8d71d1eac6",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "store.js",
+      "size": 2460,
+      "sha": "577f27c693c6b383821f6a682d42e0a4efd167db",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "system-center.js",
+      "size": 12719,
+      "sha": "7853668cbe468a23e528e999ec9c78190061f5c5",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "taschenlampe.js",
+      "size": 4774,
+      "sha": "0e098da314ae8890f073e851654dcdc474d2c093",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "tasks.js",
+      "size": 4298,
+      "sha": "5a928749013796ea13958824dde916c35f1bd935",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "test-ai.html",
+      "size": 5821,
+      "sha": "747b295d6e2f726fbde0cd5cbcd280b162b9c032",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "test-ki.html",
+      "size": 3048,
+      "sha": "6f1921b427b1f6b5dd3d2763f255a4a09eb53071",
+      "type": "HTML-Seite",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "test-musik-v2.html",
+      "size": 4251,
+      "sha": "71039927376a5271f6ca0e76ad3e8fbf06f96884",
+      "type": "HTML-Seite",
+      "area": "Medien & Kreativität",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "test-musik.html",
+      "size": 4627,
+      "sha": "cf64256eb48ac96fd6be8b6d33219d631c785cc3",
+      "type": "HTML-Seite",
+      "area": "Medien & Kreativität",
+      "status": "standalone-entry"
+    },
+    {
+      "path": "text-analyse.js",
+      "size": 8968,
+      "sha": "0ec8a2cb84e5337dacdd49a3b6cc68fa090a2520",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "theme.js",
+      "size": 22399,
+      "sha": "6ec0acdee923ae58ff5924e7ddde7f59df0acd23",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "timer.js",
+      "size": 13367,
+      "sha": "9a14c5fffbf85497a9765ca5e67fa0e748b39b14",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "todo.js",
+      "size": 17472,
+      "sha": "7b2db264e0ac34d4a1689b5a296c4da4730ec2f0",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    },
+    {
+      "path": "uebersetzer.js",
+      "size": 8512,
+      "sha": "129331b6d40076f35f7b501f348daf628101897d",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "umrechner.js",
+      "size": 7968,
+      "sha": "9d9be5629dc28fe45f2919f90fae4ba3e7f61627",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "update.js",
+      "size": 7256,
+      "sha": "21ffea03184e66eb097a6cf8f1eb70152f3b5038",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "verkehr.js",
+      "size": 42890,
+      "sha": "52c6f0e16bd801b616a8c14d4aaf88e5c18952a0",
+      "type": "JavaScript",
+      "area": "Fahrschule & Mobilität",
+      "status": "repository-source"
+    },
+    {
+      "path": "video-studio-pro.js",
+      "size": 30668,
+      "sha": "39208c06d00c16b8ccc02388444b9955cdb0279e",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "loaded-in-shell"
+    },
+    {
+      "path": "video.js",
+      "size": 5655,
+      "sha": "7a85d8808d0004e86254811e9b1c709e6f1d6377",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "videocall.js",
+      "size": 6223,
+      "sha": "fd2344a46573dc3c37cbe2d4396153b60fa75df6",
+      "type": "JavaScript",
+      "area": "Medien & Kreativität",
+      "status": "repository-source"
+    },
+    {
+      "path": "visual-assets.json",
+      "size": 1710,
+      "sha": "71b20868ff91f076100456a7164d225cec66eeac",
+      "type": "JSON-Daten",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "voice-kurdisch.js",
+      "size": 5917,
+      "sha": "cc5f14960357321553e146393e3a1acc4e5ba8be",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "voice.js",
+      "size": 6593,
+      "sha": "347b150847d8d020c232681b1718c61a0fede0c3",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "voicememos.js",
+      "size": 8128,
+      "sha": "32afb8fc212648a6fb04849031bbd5b75114ed4b",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "vokabeln.js",
+      "size": 15457,
+      "sha": "4355213401ed57cb6b158dfb2542c5aa1d7f5e12",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "waehrung.js",
+      "size": 8536,
+      "sha": "c517dd345f41892dca3ebd334bac660f2a56abf3",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "wasser.js",
+      "size": 6004,
+      "sha": "e26fe0e080ec949630f4a31607849a3b6bcfc602",
+      "type": "JavaScript",
+      "area": "Arztbuch & Gesundheit",
+      "status": "repository-source"
+    },
+    {
+      "path": "welt.js",
+      "size": 16644,
+      "sha": "c16624b17d0b0460ecd7bc1a2c4163110c1ea5b1",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "weltuhr.js",
+      "size": 8101,
+      "sha": "cfc2e68f764c31a09e2448920dffc2cad7fcf9ba",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "werkzeuge.js",
+      "size": 17370,
+      "sha": "d5ce601568c4b56699c6420f5447cc9f0cba230d",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "wetter.js",
+      "size": 12221,
+      "sha": "c62b6d19069485b0ed72cb4305df01a3fe98f99b",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "window-manager.js",
+      "size": 12478,
+      "sha": "3b828e94ae34399408997c5029667dfcd223d8b6",
+      "type": "JavaScript",
+      "area": "System & Infrastruktur",
+      "status": "repository-source"
+    },
+    {
+      "path": "wissen.js",
+      "size": 14649,
+      "sha": "145ee47dd8df62ba1ca62110a19b1de8d3d10338",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "wissenschaftlich.js",
+      "size": 8665,
+      "sha": "57d9cc10cdf75213ec0062807d1748c0cd50f1a3",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "woerterbuch.js",
+      "size": 11652,
+      "sha": "0d4f2a6c998d747cbb71bd229ac001f481880170",
+      "type": "JavaScript",
+      "area": "Werkzeuge & Sonstiges",
+      "status": "repository-source"
+    },
+    {
+      "path": "zuhause.js",
+      "size": 15089,
+      "sha": "b82c251ef1f8821b74db68693cf759b341b0e1c3",
+      "type": "JavaScript",
+      "area": "Produktivität & Alltag",
+      "status": "repository-source"
+    }
+  ]
+}
