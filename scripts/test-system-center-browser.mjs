@@ -137,6 +137,16 @@ try {
   assert.match(await detail.innerText(), /HalDo QA/);
   assert.match(await detail.innerText(), /Version: test-commit-abc123/);
   assert.match(await detail.innerText(), /Kriterien noch nicht einzeln abgenommen/);
+  assert.match(await detail.innerText(), /Letzter Test: Bestanden/, 'App detail displays the latest saved manual test outcome');
+  assert.match(await detail.innerText(), /1 bestanden · 0 fehlgeschlagen · 0 blockiert/, 'App detail displays separate manual test result counts');
+  assert.match(await detail.innerText(), /Letzter app-spezifischer Test/, 'App detail exposes the dedicated quality summary');
+  assert.match(await root.innerText(), /Bestandene Einzeltests/, 'System Center dashboard exposes aggregate manual test totals');
+  const inventoryEvidenceCell = root.locator('tbody tr').filter({has:root.locator('[data-app-details="system-center"]')}).locator('td').nth(5);
+  assert.match(await inventoryEvidenceCell.innerText(), /Letzter Test: Bestanden/, 'Inventory row reflects the recorded manual test outcome');
+  assert.match(await inventoryEvidenceCell.innerText(), /1 Nachweis\(e\)/, 'Inventory row reflects the number of saved evidence records');
+  const progressEvidence = await page.evaluate(() => window.HalDo.SystemCenter.progressReport().summary);
+  assert.equal(progressEvidence.manualEvidenceRecords, 1, 'JSON progress summary counts app-specific evidence records');
+  assert.equal(progressEvidence.manualEvidencePassed, 1, 'JSON progress summary counts passed app-specific tests');
   const localEvidence = await page.evaluate(() => window.HalDo.SystemCenter.getAppEvidence('system-center'));
   assert.equal(localEvidence.length, 1, 'Evidence is stored for the selected app in browser-local storage');
   assert.equal(localEvidence[0].result, 'passed');
