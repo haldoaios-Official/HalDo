@@ -366,10 +366,13 @@ Die vorherigen Abschnitte beschreiben Zielarchitektur und historische Spezifikat
 
 ---
 
-## A–Z Planbestand: 228 konkret benannte, noch nicht implementierte Apps (29.11.2026)
+## A–Z Planbestand: 227 konkret benannte, noch nicht implementierte Apps (29.11.2026)
 
-Der bisherige Masterplan enthält 375 Plätze in 26 Kategorien. Die 228 zuvor unbenannten Plätze sind jetzt in `az-planned-catalog-pro.js` als konkrete HalDo-App-Vorschläge benannt und über `H.Master.getCategoryCatalogApps()` für das System Center sichtbar.
+Der bisherige Masterplan enthält 375 Plätze in 26 Kategorien. Die 227 zuvor unbenannten Plätze sind jetzt in `az-planned-catalog-pro.js` als konkrete HalDo-App-Vorschläge benannt und über `H.Master.getCategoryCatalogApps()` für das System Center sichtbar.
 
 **Verbindliche Statusgrenze:** Diese Einträge sind ausschließlich Planungs-/Katalogeinträge. Sie werden weder in die Kern-Registry noch in den Launcher aufgenommen und sind nicht als implementiert, getestet, gemergt oder veröffentlicht zu verstehen. Erst nach fachlicher Spezifikation, eigenständiger Implementierung, Registry-/Launcher-Integration und App-spezifischer Prüfung darf ihr Status geändert werden.
 
-Die Verteilung lautet: A 12, B 31, C 19, D 13, E 10, F 6, G 9, H 10, I 10, J 8, K 10, L 8, M 0, N 6, O 0, P 6, Q 4, R 7, S 12, T 8, U 12, V 6, W 6, X 3, Y 2, Z 10. Zusammen mit den bereits vorhandenen 147 Kategorie-Zuordnungen ergibt das 375 benannte Planplätze. Die Systemzentrale muss Planbestand, Registry-Status, Modul-/Routenstatus und Funktionsabnahme weiterhin getrennt ausweisen.
+Die Verteilung lautet: A 12, B 31, C 19, D 13, E 10, F 6, G 9, H 10, I 10, J 8, K 10, L 8, M 0, N 6, O 0, P 6, Q 4, R 7, S 11, T 8, U 12, V 6, W 6, X 3, Y 2, Z 10. Zusammen mit den bereits vorhandenen 147 Kategorie-Zuordnungen ergibt das 375 benannte Planplätze. Die Systemzentrale muss Planbestand, Registry-Status, Modul-/Routenstatus und Funktionsabnahme weiterhin getrennt ausweisen.
+
+
+**Validierter Stand 29.11.2026:** Die Chromium-Abnahme in [Run #249](https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148) bestätigt 375 Kategorie-Zuordnungen, 342 eindeutige Katalog-IDs, 33 Mehrfachzuordnungen, keine unbenannten Planplätze und exakt 227 neue geplante Einträge. Jede Kategorie entspricht exakt ihrer geplanten Kapazität. Diese 227 Einträge bleiben ausdrücklich nicht registriert und nicht implementiert.
