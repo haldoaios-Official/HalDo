@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "branch": "feature/haldo-project-explorer-20261129",
-    "commit": "e1d69a6048d064dc81a7a7e4fad9a7dde97a71a6"
+    "commit": "bcddbfa0f2c9304f7fa114889130163ff0b351a6"
   },
   "generatedAt": "2026-11-29",
   "fileCount": 751,
@@ -457,8 +457,8 @@
     },
     {
       "path": "docs/HALDO_PROJECT_EXPLORER.md",
-      "size": 2460,
-      "sha": "882bf931542e4a08cc85f317e9414429295a9a8c",
+      "size": 3683,
+      "sha": "08f4ca6bdb03a8522e75afbd8c48a020a134b6a8",
       "type": "Dokumentation",
       "area": "Dokumentation & Qualität",
       "status": "documentation"
@@ -625,8 +625,8 @@
     },
     {
       "path": "HALDO_MASTERPLAN.md",
-      "size": 39591,
-      "sha": "5dddba9856747b6d975d6385426394b998da8f56",
+      "size": 40328,
+      "sha": "f1b3de5d9481d8602351ec3f1b7a29ffb853c54c",
       "type": "Dokumentation",
       "area": "Dokumentation & Qualität",
       "status": "documentation"
@@ -841,8 +841,8 @@
     },
     {
       "path": "js/haldo-system-center.js",
-      "size": 39084,
-      "sha": "a6373b9413d4769a4e4303383a3e56c240e1eda8",
+      "size": 48721,
+      "sha": "14380f35804159ffc8e510fd0f64e1424b71ad9a",
       "type": "JavaScript",
       "area": "Werkzeuge & Sonstiges",
       "status": "loaded-in-shell"
@@ -5641,8 +5641,8 @@
     },
     {
       "path": "scripts/test-project-catalog.mjs",
-      "size": 3727,
-      "sha": "f5611ab7ee0a0999bf73748e5ddf39620545af17",
+      "size": 6685,
+      "sha": "070e17b37a838907234f1e066dbf24520a136735",
       "type": "JavaScript",
       "area": "Dokumentation & Qualität",
       "status": "quality-tooling"
