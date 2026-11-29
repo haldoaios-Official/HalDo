@@ -56,4 +56,16 @@ assert.ok(activeBrowser.includes('featured.map(a =>'), 'App Browser must render 
 assert.ok(!activeBrowser.includes('featured.slice(0, 20)'), 'App Browser must not silently hide apps after the first 20');
 assert.ok(activeBrowser.includes('Alle registrierten Apps (${featured.length})'), 'App Browser must show the live registered-app count');
 
+
+const categoryStart = activeBrowser.indexOf('const openCategory = (key, cat) => {');
+const categoryEnd = activeBrowser.indexOf('const open = () => {', categoryStart);
+assert.ok(categoryStart >= 0 && categoryEnd > categoryStart, 'A–Z category renderer must be found');
+const categoryRenderer = activeBrowser.slice(categoryStart, categoryEnd);
+assert.ok(categoryRenderer.includes('HalDo.Master.getCategoryApps(key)'), 'A–Z categories must use the live registry mapping');
+assert.ok(categoryRenderer.includes('HalDo.Launch(app)'), 'Registered category apps must use the real app launcher');
+assert.ok(categoryRenderer.includes('plannedSlots'), 'Unregistered planned slots must be identified separately');
+assert.ok(!activeBrowser.includes('CAT_APPS'), 'Static sample category catalog must not override the live registry');
+assert.ok(!categoryRenderer.includes('data-open-app'), 'Category examples must not open fake generic splash cards');
+assert.ok(categoryRenderer.includes("role=\"button\" tabindex=\"0\""), 'Category app tiles must support keyboard navigation');
+
 console.log('HalDo visual asset integrity contract: PASS');
