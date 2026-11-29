@@ -65,6 +65,9 @@ try {
   const welcomeSelector = '#haldo-v161-welcome';
   const welcome = page.locator(welcomeSelector);
   await welcome.waitFor({ state: 'visible', timeout: 15000 });
+  assert.match(await welcome.innerText(), /Präsentiert von Halil Donma · HalDo/, 'Welcome shows the author byline at the bottom');
+  assert.match(await welcome.locator('.h161-small').innerText(), /Build 166\.0\.0/, 'Welcome build label matches the main page version');
+  assert.equal(await welcome.locator('img.h161-portrait').getAttribute('src'), 'logo.png', 'Welcome keeps the original HalDo logo image');
   await welcome.locator('button').click({ force: true });
   await welcome.waitFor({ state: 'hidden', timeout: 10000 });
 
@@ -87,7 +90,7 @@ try {
   assert.match(await root.innerText(), /HalDo Keyboard Studio Pro/);
   assert.match(await root.innerText(), /v153/);
   assert.match(await root.innerText(), /v166/);
-  assert.match(await root.innerText(), /PR #7 offen/);
+  assert.match(await root.innerText(), /PR #7 ist offen/);
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
   const actionsLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions"]');
   const prLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/pull/7"]');
@@ -103,7 +106,6 @@ try {
   assert.match(await root.innerText(), /assets\/avatars fehlen/);
   assert.match(await root.innerText(), /HalDo AI Core – Provider-Pflege/);
   assert.match(await root.innerText(), /HalDo Welcome – Goldener Engel/);
-  assert.match(await root.innerText(), /Präsentiert von Halil Donma · HalDo/);
   const auditLink = root.locator('a[href*="docs/haldo-full-system-audit-2026-11-29.md"]');
   assert.equal(await auditLink.count(), 1, 'System Center links to the full repository audit document');
   // Wait for the OS boot overlay to finish before interacting with app controls.
