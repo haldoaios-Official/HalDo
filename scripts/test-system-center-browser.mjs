@@ -126,6 +126,10 @@ try {
   assert.match(await root.innerText(), /Version Consistency Audit/);
   assert.match(await root.innerText(), /zentrale System-\/Update-\/Backup-Build-Konstante/);
   assert.match(await root.innerText(), /HalDo Human3D – Asset-Status ehrlich ausgewiesen/);
+  assert.match(await root.innerText(), /HalDo Living Avatar – researched VRM 1.0 roadmap/);
+  assert.match(await root.innerText(), /Research recommendation only; not implemented/);
+  assert.match(await root.innerText(), /current three-vrm v3 examples use Three.js r180, existing HalDo Human3D engine uses r128/);
+  assert.match(await root.innerText(), /separate pixiv application license/);
   assert.match(await root.innerText(), /assets\/avatars fehlen/);
   assert.match(await root.innerText(), /HalDo AI Core – Provider getrennt, noch nicht verbunden/);
   assert.match(await root.innerText(), /Für die Haupt-Shell fehlen sichere Backend-Proxy-, Quoten- und Tool-Verbindungen/);

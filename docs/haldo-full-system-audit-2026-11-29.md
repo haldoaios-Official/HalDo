@@ -212,3 +212,38 @@ Offizielle Referenzen: [OpenAI Models](https://developers.openai.com/api/docs/mo
 - [GitHub Actions Run #326](https://github.com/haldoaios-Official/HalDo/actions/runs/46284699096) bestätigte auf PR-Head `ac093229f685740ae430eaf36444cf8e3f1c35a3` zusätzlich die neue System-Center-Karte und die dazugehörigen Browser- und Vertragsprüfungen.
 
 **Weiter offen:** rigged 3D-Mensch-/Cyborg-/Android-/Roboter-GLBs, Human3D-Einbindung in die Hauptseite, Audio-zu-Viseme-/Phonem-Morphsteuerung, ein echter Provider-Agent mit Tool-Routing und sicherem Backend, sowie physische Robotik-/Aktuator-Anbindung. Das Foto-Porträt ist eine 2D-Ansicht und darf nicht als vollständiger lebendiger 3D-Mensch bezeichnet werden.
+
+
+## 10. Recherche: technische Zielarchitektur für den echten HalDo Living Avatar – 29.11.2026
+
+**Status dieser Sektion:** Recherche und Architekturvorschlag. Die VRM-Runtime, die Modelle und die Audio-Lip-Sync-Pipeline sind noch nicht implementiert und dürfen nicht als verfügbar angezeigt werden.
+
+### 10.1 Format und Laufzeit
+
+- **Empfohlenes Ziel-Format:** VRM 1.0 für die humanoiden Profile Mensch, Cyborg und Android. Der VRM-Standard beschreibt Humanoid-Bones, Expressions, LookAt und SpringBone. Seine Update-Reihenfolge führt zuerst Humanoid-Bones und LookAt aus, danach Expressions für Emotionen, Lip-Sync und AutoBlink, dann Constraints und SpringBone.
+- **Three.js-Kompatibilität:** Die aktuelle `@pixiv/three-vrm` v3 Dokumentation zeigt eine ESM-Nutzung mit Three.js 0.180.0. Die vorhandene HalDo Human3D-Engine basiert auf Three.js r128. Deshalb darf die neue VRM-Runtime nicht ungetestet in denselben globalen Three.js-Kontext eingefügt werden. Empfehlung: zunächst ein isoliertes, explizit versioniertes VRM-Rendering-Modul mit eigenem Canvas/Renderer und definierter Lifecycle-API; danach kann eine kontrollierte Vereinheitlichung der Three.js-Version geprüft werden.
+- **Lizenztrennung:** Die `three-vrm` Bibliothek ist MIT-lizenziert; das verleiht keine Rechte an den geladenen Avatar-Modellen, Texturen, Stimmen oder Animationen. Jedes Asset benötigt eine eigene Herkunfts- und Lizenzprüfung.
+- **VRoid-Vorsicht:** Laut pixiv dürfen selbst erstellte VRoid-Modelle grundsätzlich kommerziell genutzt werden, sofern alle Inhalts-/Preset-Lizenzen eingehalten werden. Das Erstellen einer App, die VRoid-basierte modifizierte oder kombinierte Mesh-/Textur-Modelle erzeugt oder ausgibt, benötigt jedoch eine separate Anwendungslizenz von pixiv. Für HalDo sollte deshalb ein eigens beauftragtes Modell mit schriftlich geklärten Nutzungs-, Bearbeitungs- und Weitergaberechten bevorzugt werden; ein VRoid-Asset ist nur nach Einzelprüfung der enthaltenen Presets geeignet.
+
+### 10.2 Zielkomponenten für eine echte digitale Person
+
+1. **Asset-Paket:** Mensch, Cyborg, Android und Roboter als separate, optimierte Modelle. Für jedes Asset: rigged Skeleton, klare Bone-Namen, Idle-/Gesture-/Emotion-Animationen, Gesichts-Expressions, Lizenzmanifest, Dateihash, Quelle und getestete Modellversion. Anatomie-GLBs bleiben davon getrennt.
+2. **Model Loader:** VRM-/glTF-Loader mit Ladefortschritt, Zeitlimit, Retry, Fallback, Bounding-Box-Framing, Kamera-Setup, ResizeObserver, WebGL-Verlustbehandlung und vollständigem Dispose aller GPU-Ressourcen.
+3. **Identity Adapter:** eindeutige Zustände `idle`, `listening`, `thinking`, `speaking`, `answering`, `error`; verbindet die vorhandene Living Identity Bridge mit Bone-/Expression-/Gaze-Controllern. Keine doppelte zweite Identitätsquelle.
+4. **Gesicht und Blick:** VRM-Expressions für Blinzeln, Freude, Trauer, Ärger und Vokale; Blickrichtung und Kopf-/Augenbewegung. Die tatsächlichen vorhandenen Expression-Namen jedes Modells sind beim Import zu validieren.
+5. **Echte Lip-Sync:** TTS-Audio oder Realtime-Audio liefert zeitbezogene Phonem-/Viseme-Signale; ein Controller überführt diese in die tatsächlich vom Modell unterstützten Mund-Expressions. Nur ein sprechender Text oder eine pulsierende Glow-Animation ist keine Lip-Sync.
+6. **KI-Verbindung:** ein authentifizierter Backend-Proxy kontrolliert Provider-Geheimnisse, Nutzer, Berechtigungen, Quoten, Limits, Tool-Aufrufe, Audit-Logs und Abbruch. Browser-BYOK bleibt als expliziter Einzelbenutzer-Modus mit Warnung getrennt.
+7. **Robotik:** die virtuelle Roboterfigur bleibt von realen Aktuatoren getrennt. Physische Geräte benötigen einen eigenen authentifizierten Gateway-Dienst, Netzwerksegmentierung, manuelle Zustimmung für Bewegungen und unabhängige Not-Aus-/Sicherheitslogik.
+8. **Qualitätsprüfung:** pro Modell: GLB/VRM-Parse, Bone-/Animation-/Expression-Contract, Screenshot/Framing, Mimik, Blick, Blink, Audio-Viseme-Sync, 30–60-minütiger Lifecycle-/Memory-Test sowie Desktop-/Mobilgeräte-Performance. Erst nach bestandener Einzelprüfung darf ein Profil „startbereit“ heißen.
+
+### 10.3 Umsetzungsreihenfolge
+
+- **Phase A – Grundlage:** Lizenzierte Mensch-Figur, separater VRM-Renderer, Asset-Manifest, deterministischer Loader-/Unload-Test.
+- **Phase B – Lebendigkeit:** Idle, Atmung, Blink, Blick, einfache Gesten und Emotionswechsel über den vorhandenen Identity Adapter.
+- **Phase C – Stimme:** TTS-/Realtime-Playback mit zeitbezogener Viseme-Steuerung und messbarer Audio-/Mund-Synchronität.
+- **Phase D – KI-Agent:** Backend-Proxy, sichere Nutzer-/Provider-Verknüpfung, Tool-Routing, Berechtigungen, Einwilligungs-Gedächtnis und Fehlerbehandlung.
+- **Phase E – Cyborg/Android/Roboter:** separate Modelle, Materialien und Animationen; anschließend – nur falls gewünscht – eigenständige Robotik-Gateway-Spezifikation.
+
+**Entscheidung:** Kein fremdes Modell wird ohne nachgewiesene Lizenz und Modellprüfung in den öffentlichen Build aufgenommen. Keine Anatomie-Modelle als Avatar-Ersatz. Das originale `logo.png` bleibt unverändert der Marken-/Willkommensanker, während die digitale Person ein separates, lizenziertes 3D-Asset erhält.
+
+**Offizielle Recherchequellen:** [VRM 1.0 Specification](https://github.com/vrm-c/vrm-specification/tree/master/specification/VRMC_vrm-1.0), [@pixiv/three-vrm – MIT library and Three.js integration](https://github.com/pixiv/three-vrm), [VRoid model commercial-use FAQ](https://vroid.pixiv.help/hc/en-us/articles/4405813333657-Can-I-use-the-models-created-with-VRoid-Studio-Stable-Ver-for-commercial-purposes), [VRoid Studio Guidelines – app creation restrictions](https://vroid.com/en/studio/guidelines), [OpenAI API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), [MDN SpeechRecognition support](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition).
