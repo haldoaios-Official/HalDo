@@ -9477,6 +9477,56 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     Y:['habits','goals','tasks','journal','mood','sleep','water','pomodoro','breathing','heatmap'],
     Z:['code-editor','terminal','api-tester','debugger','devtools']
   };
+  // Legacy category IDs were present in the original A–Z category lists but
+  // never received explicit registry labels. Give them stable HalDo display names
+  // without registering them or implying that their apps are implemented.
+  const legacyCatalogNames = {
+    'chat':['HalDo Chat Pro','💬'],
+    'fitness':['HalDo Fitness Pro','💪'],
+    'symptom':['HalDo Symptom Checker Pro','🩺'],
+    'meds':['HalDo Medikamentenmanager Pro','💊'],
+    'anatomy':['HalDo Anatomie 3D Pro','🧬'],
+    'nutrition':['HalDo Ernährungsmanager Pro','🥗'],
+    'impfungen':['HalDo Impfpass Pro','💉'],
+    'lab':['HalDo Laborwerte Pro','🧪'],
+    'mental':['HalDo Mental Health Pro','🧠'],
+    'job-search':['HalDo Job-Center Pro','💼'],
+    'bewerbung':['HalDo Bewerbungsstudio Pro','📄'],
+    'zeiterfassung':['HalDo Zeiterfassung Pro','⏱️'],
+    'projekte':['HalDo Projektmanager Pro','📋'],
+    'meeting':['HalDo Meeting-Assistent Pro','🗣️'],
+    'report':['HalDo Report Studio Pro','📊'],
+    'absence':['HalDo Abwesenheitsmanager Pro','🗓️'],
+    'gehalt':['HalDo Gehaltsrechner Pro','💶'],
+    'budget':['HalDo Budget Pro','💰'],
+    'crypto':['HalDo Krypto-Monitor Pro','₿'],
+    'aktien':['HalDo Aktien-Center Pro','📈'],
+    'tax':['HalDo Steuer-Center Pro','🧾'],
+    'video':['HalDo Video Player Pro','🎬'],
+    'gallery':['HalDo Galerie Pro','🖼️'],
+    'podcasts':['HalDo Podcasts Pro','🎙️'],
+    'radio':['HalDo Radio Pro','📻'],
+    'mediathek':['HalDo Mediathek Pro','📺'],
+    'streaming':['HalDo Streaming Center Pro','▶️'],
+    'playlists':['HalDo Playlist Manager Pro','🎼'],
+    'karaoke':['HalDo Karaoke Studio Pro','🎤'],
+    'browser':['HalDo Browser Pro','🌐'],
+    'cloud':['HalDo Cloud-Dateien Pro','☁️'],
+    'downloads':['HalDo Download Manager Pro','⬇️'],
+    'search':['HalDo Such-Center Pro','🔎'],
+    'social':['HalDo Social Hub Pro','👥'],
+    'news':['HalDo News Center Pro','📰'],
+    'backup':['HalDo Backup & Recovery Pro','💾'],
+    'trip':['HalDo Reiseplaner Pro','🧳'],
+    'packing':['HalDo Packlisten Pro','🎒'],
+    'phrasebook':['HalDo Sprachführer Pro','🌍'],
+    'wonders':['HalDo Weltwunder Explorer Pro','🏛️'],
+    'code-editor':['HalDo Code Studio Pro','💻'],
+    'terminal':['HalDo Terminal Pro','⌨️'],
+    'api-tester':['HalDo API Tester Pro','🔌'],
+    'debugger':['HalDo Debugger Pro','🐞'],
+    'devtools':['HalDo Developer Tools Pro','🛠️']
+  };
   const appTitleMap = {};
   if (H.Registry && H.Registry.featured) H.Registry.featured.forEach(a => { appTitleMap[a.id] = { name:a.n, icon:a.i || '📱' }; });
   const namedForCategory = key => (categoryApps[key] || []).map(id => {
@@ -9492,9 +9542,12 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       return true;
     }).map(id => {
       const meta = appTitleMap[id];
+      const legacy = legacyCatalogNames[id];
       return meta
         ? {id, name:meta.name, icon:meta.icon, registered:true}
-        : {id, name:'Name noch offen', icon:'📦', registered:false};
+        : legacy
+          ? {id, name:legacy[0], icon:legacy[1], registered:false, catalogOnly:true, nameSource:'legacy-id-label'}
+          : {id, name:'Name noch offen', icon:'📦', registered:false};
     });
     if (key === 'S' && H.Registry && H.Registry.featured.some(app => app.id === 'system-center') && !seen.has('system-center')) {
       items.push({id:'system-center', name:'HalDo System Center Pro', icon:'🧭', registered:true});
