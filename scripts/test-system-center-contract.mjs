@@ -215,6 +215,8 @@ assert.equal(avatarProfile.metadataStatus, 'complete');
 assert.equal(avatarProfile.metadataSource, 'Modulcode · index.html; js/haldo-living-identity.js; js/haldo-identity-bridge.js; ai-avatar.js; avatar.js; human.html; avatar-test.html; ai-core.js; ai-engine.js; js/haldo-human-3d-engine.js');
 assert.ok(avatarProfile.description.includes('ai-core.js und die lokale WebLLM/Wllama-Engine ai-engine.js sind dagegen nicht in index.html geladen'));
 assert.ok(avatarProfile.description.includes('kein echter menschlicher, Cyborg-, Android- oder Roboter-3D-Avatar startbereit'));
+assert.ok(avatarProfile.description.includes('das originale logo.png als animierte 2D-Hologramm-Porträtansicht'));
+assert.ok(avatarProfile.featureSummary.includes('originale logo.png als animierte 2D-Hologramm-Porträtansicht'));
 assert.ok(avatarProfile.featureSummary.includes('nicht in index.html eingebunden und sendet direkte Browser-Anfragen'));
 assert.ok(avatarProfile.featureSummary.includes('serverseitiger Proxy erforderlich'));
 assert.ok(avatarProfile.featureSummary.includes('inspectModelCapabilities()'));
@@ -474,6 +476,8 @@ assert.match(source, /Modul-Erkennung:/, 'A-Z cards distinguish module recogniti
 assert.match(source, /role="progressbar"/, 'A-Z category coverage bar exposes accessible progress semantics');
 assert.ok(source.includes('<b>🛡️ Early Error Capture</b>'), 'System Center build overview visibly lists the early error capture feature');
 assert.ok(source.includes('Parser- und frühe Ressourcenfehler sind nicht abgedeckt.'), 'System Center build overview explains early capture limitations');
+assert.ok(source.includes('<b>HalDo Living Avatar – Originalporträt</b>'), 'System Center documents the original portrait integration in the Living Avatar');
+assert.ok(source.includes('Das originale logo.png wird im Living-HalDo-AI-/Cyborg-Fenster als animierte 2D-Hologramm-Porträtansicht gezeigt.'), 'System Center documents the portrait integration as a 2D hologram, not a rigged 3D model');
 assert.ok(source.includes('<b>HalDo AI Core – Provider getrennt, noch nicht verbunden</b>'), 'System Center shows that the AI provider core is not connected to the main shell');
 assert.ok(source.includes('Für die Haupt-Shell fehlen sichere Backend-Proxy-, Quoten- und Tool-Verbindungen.'), 'System Center lists AI integration dependencies instead of claiming a complete AI agent');
 assert.ok(index.includes('<script id="haldo-early-error-capture">'), 'Early error capture bootstrap is present in the main page');
