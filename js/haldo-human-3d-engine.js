@@ -81,25 +81,33 @@
             human: {
                 name: "HalDo Human",
                 path: "assets/avatars/haldo-human.glb",
-                mode: "human"
+                mode: "human",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Human-GLB-Datei ist noch nicht im Repository vorhanden."
             },
 
             cyborg: {
                 name: "HalDo Cyborg",
                 path: "assets/avatars/haldo-cyborg.glb",
-                mode: "cyborg"
+                mode: "cyborg",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Cyborg-GLB-Datei ist noch nicht im Repository vorhanden."
             },
 
             android: {
                 name: "HalDo Android",
                 path: "assets/avatars/haldo-android.glb",
-                mode: "android"
+                mode: "android",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Android-GLB-Datei ist noch nicht im Repository vorhanden."
             },
 
             robot: {
                 name: "HalDo Robot",
                 path: "assets/avatars/haldo-robot.glb",
-                mode: "robot"
+                mode: "robot",
+                available: false,
+                unavailableReason: "Die rigged HalDo-Roboter-GLB-Datei ist noch nicht im Repository vorhanden."
             }
 
         }
@@ -398,6 +406,21 @@
 
         }
 
+    }
+
+
+    function refreshModelSelect() {
+        if (!state.container) return;
+        const select = state.container.querySelector(".haldo-human-model-select");
+        if (!select) return;
+        Array.from(select.options).forEach(function (option) {
+            const config = CONFIG.models[option.value];
+            if (!config) return;
+            const baseLabel = option.dataset.baseLabel || option.textContent.replace(/ · 3D-Datei fehlt$/, "");
+            option.dataset.baseLabel = baseLabel;
+            option.disabled = config.available === false || !config.path;
+            option.textContent = baseLabel + (option.disabled ? " · 3D-Datei fehlt" : "");
+        });
     }
 
 
@@ -1064,6 +1087,8 @@
             "click",
             close
         );
+
+        refreshModelSelect();
 
         root.querySelector(
             ".haldo-human-model-select"
@@ -1942,6 +1967,25 @@
 
         }
 
+        if (!config.path || config.available === false) {
+            state.loading = false;
+            state.error = new Error(
+                config.unavailableReason ||
+                "Für " + config.name + " ist noch keine echte 3D-Modelldatei installiert."
+            );
+            setLoading(false);
+            setStatus(
+                config.name + " ist noch nicht verfügbar. Eine echte rigged GLB-Datei mit Skelett und Animationen fehlt. Anatomie-Modelle werden nicht als Avatar verwendet.",
+                "error"
+            );
+            EVENTS.emit("model-unavailable", {
+                key: modelKey,
+                name: config.name,
+                reason: state.error.message
+            });
+            return false;
+        }
+
         if (state.loading) {
 
             log(
@@ -2516,9 +2560,15 @@
 
             mode:
                 config.mode ||
-                key
+                key,
+
+            available: true,
+
+            unavailableReason: null
 
         };
+
+        refreshModelSelect();
 
         EVENTS.emit(
             "model-registered",
@@ -2645,6 +2695,7 @@
 
         const selected =
             modelKey ||
+            state.preferredModelKey ||
             state.currentModelKey ||
             CONFIG.defaultModel;
 
@@ -2722,75 +2773,47 @@
 
     function connectIdentity() {
 
-        window.addEventListener(
-            "haldo:identity:changed",
-            function (event) {
+        function applyIdentity(detail) {
+            const modelKey = detail.avatarMode ||
+                (detail.avatar && CONFIG.models[detail.avatar] ? detail.avatar : null);
 
-                const detail =
-                    event.detail || {};
-
-                if (
-                    detail.avatarMode &&
-                    CONFIG.models[detail.avatarMode]
-                ) {
-
-                    setModel(
-                        detail.avatarMode
+            if (modelKey && CONFIG.models[modelKey]) {
+                state.preferredModelKey = modelKey;
+                if (state.opened) {
+                    setModel(modelKey);
+                } else if (CONFIG.models[modelKey].available === false && state.statusElement) {
+                    setStatus(
+                        CONFIG.models[modelKey].name + " ausgewählt; echte 3D-Modelldatei fehlt noch.",
+                        "error"
                     );
-
                 }
-
-                if (
-                    detail.emotion
-                ) {
-
-                    setEmotion(
-                        detail.emotion
-                    );
-
-                }
-
+            } else if (detail.avatar === "hologram" && state.opened) {
+                setStatus(
+                    "Hologramm-Identität aktiv; ein eigenständiges rigged Hologramm-3D-Modell ist noch nicht installiert.",
+                    "normal"
+                );
             }
-        );
 
+            if (detail.emotion) setEmotion(detail.emotion);
+            if (detail.activity) setState(detail.activity);
+        }
 
-        window.addEventListener(
-            "haldo:identity:emotion",
-            function (event) {
+        window.addEventListener("haldo:identity:changed", function (event) {
+            applyIdentity(event.detail || {});
+        });
 
-                if (
-                    event.detail &&
-                    event.detail.emotion
-                ) {
+        // Living Identity Bridge emits this normalized event; listen to it as well.
+        window.addEventListener("haldo:identity:bridge", function (event) {
+            applyIdentity(event.detail || {});
+        });
 
-                    setEmotion(
-                        event.detail.emotion
-                    );
+        window.addEventListener("haldo:identity:emotion", function (event) {
+            if (event.detail && event.detail.emotion) setEmotion(event.detail.emotion);
+        });
 
-                }
-
-            }
-        );
-
-
-        window.addEventListener(
-            "haldo:identity:activity",
-            function (event) {
-
-                if (
-                    event.detail &&
-                    event.detail.activity
-                ) {
-
-                    setState(
-                        event.detail.activity
-                    );
-
-                }
-
-            }
-        );
-
+        window.addEventListener("haldo:identity:activity", function (event) {
+            if (event.detail && event.detail.activity) setState(event.detail.activity);
+        });
     }
 
 
