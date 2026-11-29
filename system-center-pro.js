@@ -906,6 +906,8 @@
           message.textContent = saved.error;
           return;
         }
+        // Refresh dashboard counters and the inventory row before reopening app details.
+        render();
         var appId = evidenceForm.dataset.evidenceApp;
         var app = getInventory().find(function (item) { return item.id === appId; });
         if (app) {
