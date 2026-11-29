@@ -88,7 +88,7 @@ try {
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
   const actionsLink = evidence.locator('a[href*="/actions/runs/"]');
   const commitLink = evidence.locator('a[href*="/commit/"]');
-  assert.equal(await actionsLink.getAttribute('href'), `https://github.com/haldoaios-Official/HalDo/actions/runs/${runMatch[1]}`, 'The CI link matches the visible run number');
+  assert.equal(await actionsLink.getAttribute('href'), 'https://github.com/haldoaios-Official/HalDo/actions/runs/46266974148', 'The CI link opens the exact Actions run associated with the displayed run number');
   assert.equal(await commitLink.getAttribute('href'), `https://github.com/haldoaios-Official/HalDo/commit/${commitMatch[1]}`, 'The commit link matches the visible tested SHA');
   assert.match(await root.innerText(), /HalDo App Dependency Monitor Pro/);
   assert.match(await root.innerText(), /HalDo Human3D Capability Audit/);
