@@ -25,7 +25,7 @@ assert.match(welcome, /OVERLAY_ID='haldo-v161-welcome'/,
   'The established welcome overlay ID must remain stable');
 assert.match(welcome, /src="logo\.png"/,
   'The original HalDo portrait must remain the welcome image');
-assert.match(welcome, /setAttribute\\('aria-modal','true'\\)/,
+assert.match(welcome, /setAttribute\('aria-modal','true'\)/,
   'The welcome overlay must retain modal semantics');
 assert.match(html, /prefers-reduced-motion:reduce/,
   'The base welcome styles must respect reduced-motion preferences');
