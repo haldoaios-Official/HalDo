@@ -14,6 +14,7 @@
 
   var MODULE_CANDIDATES = {
     'system-center': ['SystemCenter'],
+    'project-explorer': ['SystemCenter'],
     'visual-experience': ['visual-experience'],
     'anatomy': ['Anatomy3D', 'Anatomy'],
     'app-registry': ['AppBrowser'],
@@ -110,7 +111,15 @@
     tab: 'overview',
     query: '',
     category: 'all',
-    status: 'all'
+    status: 'all',
+    projectCatalog: null,
+    projectLoading: false,
+    projectError: '',
+    projectQuery: '',
+    projectArea: 'all',
+    projectType: 'all',
+    projectStatus: 'all',
+    projectPage: 0
   };
 
   function escapeHtml(value) {
@@ -246,6 +255,7 @@
       '<button type="button" data-launch="anatomy">🦴 3D Anatomie Pro Max</button>' +
       '<button type="button" data-launch="visual-experience">🌌 Visual Experience</button>' +
       '<button type="button" data-launch="app-registry">📦 App-Registry</button>' +
+      '<button type="button" data-tab="project">🗂️ Projekt-Explorer</button>' +
       '</div></section>';
   }
 
@@ -279,6 +289,118 @@
       }).join('') + '</div></section>';
   }
 
+
+  function statusTitle(status) {
+    var labels = {
+      'main-entry': 'Hauptseite',
+      'loaded-in-shell': 'In Haupt-Shell geladen',
+      'standalone-entry': 'Eigenständiger HTML-Einstieg',
+      'repository-source': 'Quellcode im Repository',
+      'asset-unverified': 'Asset · Verwendung prüfen',
+      'documentation': 'Dokumentation',
+      'quality-tooling': 'Test / Workflow',
+      'repository-file': 'Datei im Repository'
+    };
+    return labels[status] || status || 'Unbekannt';
+  }
+
+  function sizeLabel(bytes) {
+    var size = Number(bytes || 0);
+    if (size >= 1024 * 1024) return (size / (1024 * 1024)).toFixed(2) + ' MB';
+    if (size >= 1024) return (size / 1024).toFixed(1) + ' KB';
+    return size + ' B';
+  }
+
+  function renderProject() {
+    if (state.projectLoading) {
+      return '<section class="hsc-panel"><h3>Projekt-Explorer</h3><p class="hsc-muted">Repository-Katalog wird geladen…</p></section>';
+    }
+    if (state.projectError) {
+      return '<section class="hsc-panel"><h3>Projekt-Explorer</h3><p class="hsc-project-error">' + escapeHtml(state.projectError) + '</p><button type="button" class="hsc-action" data-retry-catalog>↻ Erneut laden</button></section>';
+    }
+    var catalog = state.projectCatalog;
+    if (!catalog || !Array.isArray(catalog.entries)) {
+      return '<section class="hsc-panel"><h3>Projekt-Explorer</h3><p class="hsc-muted">Noch kein Projektkatalog geladen.</p><button type="button" class="hsc-action" data-retry-catalog>Katalog laden</button></section>';
+    }
+
+    var entries = catalog.entries;
+    var areas = Array.from(new Set(entries.map(function (entry) { return entry.area || 'Sonstiges'; }))).sort();
+    var types = Array.from(new Set(entries.map(function (entry) { return entry.type || 'Datei'; }))).sort();
+    var statuses = Array.from(new Set(entries.map(function (entry) { return entry.status || 'repository-file'; }))).sort();
+    var filtered = entries.filter(function (entry) {
+      var haystack = [entry.path, entry.area, entry.type, entry.status].join(' ').toLowerCase();
+      return (!state.projectQuery || haystack.indexOf(state.projectQuery.toLowerCase()) !== -1) &&
+        (state.projectArea === 'all' || entry.area === state.projectArea) &&
+        (state.projectType === 'all' || entry.type === state.projectType) &&
+        (state.projectStatus === 'all' || entry.status === state.projectStatus);
+    });
+    var pageSize = 40;
+    var pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+    state.projectPage = Math.max(0, Math.min(state.projectPage, pageCount - 1));
+    var pageEntries = filtered.slice(state.projectPage * pageSize, (state.projectPage + 1) * pageSize);
+    var counts = catalog.statusCounts || {};
+    var areaStats = areas.map(function (area) {
+      return { name: area, count: entries.filter(function (entry) { return entry.area === area; }).length };
+    }).sort(function (a, b) { return b.count - a.count; }).slice(0, 7);
+    var areaCards = areaStats.map(function (item) {
+      return '<article class="hsc-project-area"><strong>' + escapeHtml(item.count) + '</strong><span>' + escapeHtml(item.name) + '</span></article>';
+    }).join('');
+    var rows = pageEntries.map(function (entry) {
+      var path = String(entry.path || '');
+      var sourceUrl = 'https://github.com/' + encodeURIComponent(catalog.repository || 'haldoaios-Official/HalDo').replace('%2F','/') +
+        '/blob/' + encodeURIComponent(catalog.generatedFrom && catalog.generatedFrom.commit || '') + '/' +
+        path.split('/').map(encodeURIComponent).join('/');
+      return '<article class="hsc-project-file"><div class="hsc-project-file-main"><strong>' + escapeHtml(path) + '</strong>' +
+        '<small>' + escapeHtml(entry.area || 'Sonstiges') + ' · ' + escapeHtml(entry.type || 'Datei') + ' · ' + escapeHtml(sizeLabel(entry.size)) + '</small></div>' +
+        '<span class="hsc-project-status hsc-project-' + escapeHtml(entry.status || 'repository-file') + '">' + escapeHtml(statusTitle(entry.status)) + '</span>' +
+        '<a href="' + sourceUrl + '" target="_blank" rel="noopener noreferrer">Datei öffnen ↗</a></article>';
+    }).join('');
+
+    return '<section class="hsc-panel"><div class="hsc-section-head"><div><h3>Projekt- und Modul-Explorer</h3>' +
+      '<p>' + escapeHtml(catalog.fileCount) + ' erfasste Dateien · Snapshot ' + escapeHtml((catalog.generatedFrom && catalog.generatedFrom.commit || '').slice(0, 10)) + '</p></div>' +
+      '<button type="button" data-retry-catalog>↻ Katalog aktualisieren</button></div>' +
+      '<div class="hsc-project-summary">' +
+      '<article><small>IM HAUPTSYSTEM GELADEN</small><strong>' + escapeHtml(counts['loaded-in-shell'] || 0) + '</strong></article>' +
+      '<article><small>QUELLCODE NICHT NACHGEWIESEN GELADEN</small><strong>' + escapeHtml(counts['repository-source'] || 0) + '</strong></article>' +
+      '<article><small>HTML-EINSTIEGE</small><strong>' + escapeHtml(counts['standalone-entry'] || 0) + '</strong></article>' +
+      '<article><small>ASSETS</small><strong>' + escapeHtml(counts['asset-unverified'] || 0) + '</strong></article>' +
+      '</div>' +
+      '<div class="hsc-project-areas">' + areaCards + '</div>' +
+      '<div class="hsc-filters hsc-project-filters">' +
+      '<input type="search" data-project-query placeholder="Dateipfad, Modul oder Bereich suchen…" value="' + escapeHtml(state.projectQuery) + '">' +
+      '<select data-project-area><option value="all">Alle Bereiche</option>' + areas.map(function (v) { return '<option value="' + escapeHtml(v) + '"' + (state.projectArea === v ? ' selected' : '') + '>' + escapeHtml(v) + '</option>'; }).join('') + '</select>' +
+      '<select data-project-type><option value="all">Alle Dateitypen</option>' + types.map(function (v) { return '<option value="' + escapeHtml(v) + '"' + (state.projectType === v ? ' selected' : '') + '>' + escapeHtml(v) + '</option>'; }).join('') + '</select>' +
+      '<select data-project-status><option value="all">Alle Einbindungsstatus</option>' + statuses.map(function (v) { return '<option value="' + escapeHtml(v) + '"' + (state.projectStatus === v ? ' selected' : '') + '>' + escapeHtml(statusTitle(v)) + '</option>'; }).join('') + '</select>' +
+      '</div>' +
+      '<div class="hsc-project-result-head"><strong>' + filtered.length + ' Treffer</strong><small>Seite ' + (state.projectPage + 1) + ' / ' + pageCount + ' · 40 Einträge pro Seite</small></div>' +
+      '<div class="hsc-project-list">' + (rows || '<p class="hsc-empty">Keine Dateien für diese Filter gefunden.</p>') + '</div>' +
+      '<div class="hsc-project-pager"><button type="button" data-project-page="prev"' + (state.projectPage === 0 ? ' disabled' : '') + '>← Zurück</button>' +
+      '<button type="button" data-project-page="next"' + (state.projectPage >= pageCount - 1 ? ' disabled' : '') + '>Weiter →</button></div>' +
+      '<p class="hsc-project-note">Der Katalog ist ein versionierter Repository-Snapshot. „In Haupt-Shell geladen“ bedeutet, dass die Datei direkt als lokales Skript in index.html eingebunden ist; es bestätigt nicht die vollständige Funktion. „Quellcode im Repository“ bedeutet, dass keine direkte Script-Einbindung in index.html nachgewiesen wurde. GLB-/Bilddateien sind Assets, keine automatisch startbaren Apps.</p>' +
+      '</section>';
+  }
+
+  function loadProjectCatalog(build) {
+    if (state.projectCatalog || state.projectLoading) return;
+    state.projectLoading = true;
+    state.projectError = '';
+    window.fetch('project-catalog.json', { cache: 'no-store' }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' beim Laden von project-catalog.json');
+      return response.json();
+    }).then(function (catalog) {
+      if (!catalog || catalog.schemaVersion !== 1 || !Array.isArray(catalog.entries)) {
+        throw new Error('Der Projektkatalog hat ein unbekanntes Format.');
+      }
+      state.projectCatalog = catalog;
+    }).catch(function (error) {
+      console.error('[HalDo Project Explorer]', error);
+      state.projectError = 'Projektkatalog konnte nicht geladen werden: ' + (error.message || error);
+    }).finally(function () {
+      state.projectLoading = false;
+      if (state.tab === 'project') build();
+    });
+  }
+
   function renderHealth() {
     var checks = getDiagnostics();
     var okCount = checks.filter(function (check) { return check.ok; }).length;
@@ -296,6 +418,7 @@
       var body = state.tab === 'apps' ? renderApps(apps, categories)
         : state.tab === 'categories' ? renderCategories(categories)
         : state.tab === 'health' ? renderHealth()
+        : state.tab === 'project' ? renderProject()
         : renderOverview(apps, categories);
 
       root.innerHTML = '<style>' +
@@ -306,11 +429,12 @@
         '.hsc .hsc-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.hsc .hsc-metrics article,.hsc .hsc-panel{border:1px solid rgba(150,185,220,.16);background:rgba(255,255,255,.035);border-radius:13px;padding:12px}.hsc .hsc-metrics small{display:block;color:#91a5bd;font-size:9px;font-weight:700;letter-spacing:.45px}.hsc .hsc-metrics strong{display:block;color:#ffe0a0;font-size:24px;margin:4px 0}.hsc .hsc-metrics span{display:block;color:#aabbd0;font-size:10px}.hsc .hsc-panel{margin-top:11px}.hsc .hsc-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.hsc .hsc-section-head h3{margin:0;color:#f5d28a;font-size:14px}.hsc .hsc-section-head p{margin:2px 0 0;color:#9eb0c7;font-size:10px}.hsc .hsc-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hsc .hsc-category{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:5px;text-align:left;border:1px solid rgba(126,185,230,.15);border-radius:10px;padding:9px;background:rgba(10,26,44,.68);color:#eaf3ff}.hsc .hsc-category-icon{font-size:21px}.hsc .hsc-category-title{font-size:10px;font-weight:700}.hsc .hsc-category strong{font-size:10px;color:#f5d28a}.hsc .hsc-progress{grid-column:2/4;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.hsc .hsc-progress i{display:block;height:100%;background:linear-gradient(90deg,#4bc6d8,#f5d28a)}.hsc .hsc-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hsc .hsc-quick button,.hsc .hsc-chip-list button{border:1px solid rgba(126,185,230,.2);background:rgba(42,94,140,.13);color:#eaf3ff;border-radius:9px;padding:10px;text-align:left}' +
         '.hsc .hsc-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px;margin-bottom:10px}.hsc .hsc-filters input,.hsc .hsc-filters select{min-width:0;width:100%;padding:10px;border:1px solid rgba(126,185,230,.25);border-radius:9px;background:#0b1b2d;color:#eaf3ff}.hsc .hsc-app-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hsc .hsc-app{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid rgba(126,185,230,.16);border-radius:10px;background:rgba(10,26,44,.72);color:#eaf3ff;text-align:left}.hsc .hsc-app-icon{font-size:21px}.hsc .hsc-app-main{display:block;min-width:0;flex:1}.hsc .hsc-app-main strong,.hsc .hsc-app-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hsc .hsc-app-main strong{font-size:11px}.hsc .hsc-app-main small{font-size:9px;color:#91a5bd}.hsc .hsc-status{font-size:8px;padding:3px 5px;border-radius:6px;white-space:nowrap}.hsc .hsc-module{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-generic{background:rgba(245,190,85,.12);color:#f4d18c}.hsc .hsc-unverified{background:rgba(245,125,125,.12);color:#ffb1b1}' +
         '.hsc .hsc-category-list{display:grid;gap:8px}.hsc .hsc-category-detail{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.6)}.hsc .hsc-category-detail header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsc .hsc-category-detail header>span{font-size:23px}.hsc .hsc-category-detail header strong,.hsc .hsc-category-detail header small{display:block}.hsc .hsc-category-detail header small,.hsc .hsc-muted{font-size:10px;color:#91a5bd}.hsc .hsc-chip-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hsc .hsc-chip-list button{font-size:10px;padding:6px 8px}.hsc .hsc-check-list{display:grid;gap:6px}.hsc .hsc-check-list article{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;background:rgba(8,24,40,.75)}.hsc .hsc-check-list article>div{flex:1}.hsc .hsc-check-list strong,.hsc .hsc-check-list small{display:block}.hsc .hsc-check-list small{color:#91a5bd;font-size:10px}.hsc .hsc-check-list b{font-size:9px}.hsc .hsc-check-ok,.hsc .hsc-check-warn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:900}.hsc .hsc-check-ok{background:rgba(64,185,140,.14);color:#8de5bd}.hsc .hsc-check-warn{background:rgba(245,190,85,.14);color:#f4d18c}.hsc .hsc-health-score{color:#ffe0a0}.hsc .hsc-empty{padding:22px;text-align:center;color:#91a5bd}' +
-        '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}}' +
+        '.hsc .hsc-project-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-project-summary article,.hsc .hsc-project-area{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:9px;background:rgba(10,26,44,.68)}.hsc .hsc-project-summary small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-project-summary strong{display:block;color:#ffe0a0;font-size:20px}.hsc .hsc-project-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-project-area strong,.hsc .hsc-project-area span{display:block}.hsc .hsc-project-area strong{color:#f5d28a;font-size:16px}.hsc .hsc-project-area span{font-size:9px;color:#aabbd0}.hsc .hsc-project-filters{grid-template-columns:1.6fr repeat(3,1fr)}.hsc .hsc-project-result-head,.hsc .hsc-project-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-project-list{display:grid;gap:5px}.hsc .hsc-project-file{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(126,185,230,.14);border-radius:8px;background:rgba(10,26,44,.55)}.hsc .hsc-project-file-main{min-width:0;flex:1}.hsc .hsc-project-file-main strong,.hsc .hsc-project-file-main small{display:block;overflow-wrap:anywhere}.hsc .hsc-project-file-main strong{font-size:10px;color:#eaf3ff}.hsc .hsc-project-file-main small{font-size:9px;color:#91a5bd}.hsc .hsc-project-file a{font-size:9px;color:#f5d28a;text-decoration:none;white-space:nowrap}.hsc .hsc-project-status{font-size:8px;padding:4px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;max-width:145px}.hsc .hsc-project-loaded-in-shell{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-project-asset-unverified{background:rgba(140,160,185,.12);color:#bac9d8}.hsc .hsc-project-documentation,.hsc .hsc-project-quality-tooling{background:rgba(100,145,220,.13);color:#b6d2ff}.hsc .hsc-project-note,.hsc .hsc-muted{font-size:10px;color:#91a5bd;line-height:1.5;margin-top:12px}.hsc .hsc-project-error{color:#ffb1b1;font-size:11px}.hsc .hsc-action,.hsc .hsc-project-pager button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:8px 10px}.hsc .hsc-action:disabled,.hsc .hsc-project-pager button:disabled{opacity:.35;cursor:not-allowed}' +
+        '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}.hsc .hsc-project-summary,.hsc .hsc-project-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-project-filters{grid-template-columns:1fr}.hsc .hsc-project-file{flex-wrap:wrap}.hsc .hsc-project-status{max-width:none}}' +
         '@media(prefers-reduced-motion:reduce){.hsc *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}' +
         '</style><div class="hsc"><header class="hsc-head"><div><div class="hsc-brand">🦚 HALDO COMMAND</div><small>System Center Pro · Live-Daten aus dem laufenden System</small></div><button type="button" data-refresh>↻ Aktualisieren</button></header>' +
         '<nav class="hsc-tabs" aria-label="System Center Bereiche">' +
-        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['health','Systemprüfung']].map(function (item) {
+        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['project','Projekt'],['health','Systemprüfung']].map(function (item) {
           return '<button type="button" data-tab="' + item[0] + '"' + (state.tab === item[0] ? ' aria-current="page"' : '') + '>' + item[1] + '</button>';
         }).join('') + '</nav>' + body + '</div>';
 
@@ -353,13 +477,46 @@
       });
       var refresh = root.querySelector('[data-refresh]');
       if (refresh) refresh.addEventListener('click', build);
+      var projectQuery = root.querySelector('[data-project-query]');
+      if (projectQuery) projectQuery.addEventListener('input', function () {
+        state.projectQuery = projectQuery.value;
+        state.projectPage = 0;
+        var cursor = projectQuery.selectionStart;
+        build();
+        var next = root.querySelector('[data-project-query]');
+        if (next) { next.focus(); next.setSelectionRange(cursor, cursor); }
+      });
+      var projectArea = root.querySelector('[data-project-area]');
+      if (projectArea) projectArea.addEventListener('change', function () { state.projectArea = projectArea.value; state.projectPage = 0; build(); });
+      var projectType = root.querySelector('[data-project-type]');
+      if (projectType) projectType.addEventListener('change', function () { state.projectType = projectType.value; state.projectPage = 0; build(); });
+      var projectStatus = root.querySelector('[data-project-status]');
+      if (projectStatus) projectStatus.addEventListener('change', function () { state.projectStatus = projectStatus.value; state.projectPage = 0; build(); });
+      root.querySelectorAll('[data-project-page]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.projectPage += button.dataset.projectPage === 'next' ? 1 : -1;
+          build();
+        });
+      });
+      root.querySelectorAll('[data-retry-catalog]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.projectCatalog = null;
+          state.projectError = '';
+          state.projectLoading = false;
+          loadProjectCatalog(build);
+        });
+      });
+      if (state.tab === 'project' && !state.projectCatalog && !state.projectLoading && !state.projectError) {
+        loadProjectCatalog(build);
+      }
     }
     build();
   }
 
   var app = {
     version: '1.0.0',
-    open: function () {
+    open: function (initialTab) {
+      if (initialTab) state.tab = initialTab;
       var rootId = 'haldo-system-center-' + Date.now().toString(36);
       H.Win.open('🖥️ HalDo System Center Pro', '<div id="' + rootId + '" style="min-height:320px"></div>', { w: 980, h: 780 });
       window.setTimeout(function () {
@@ -378,6 +535,7 @@
   if (typeof previousLaunch === 'function') {
     H.Launch = function (entry) {
       if (entry && entry.id === 'system-center') return H.SystemCenter.open();
+      if (entry && entry.id === 'project-explorer') return H.SystemCenter.open('project');
       return previousLaunch.apply(this, arguments);
     };
   }
