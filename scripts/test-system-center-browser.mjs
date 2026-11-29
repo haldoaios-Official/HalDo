@@ -90,6 +90,9 @@ try {
   assert.match(await root.innerText(), /HalDo Keyboard Studio Pro/);
   assert.match(await root.innerText(), /v153/);
   assert.match(await root.innerText(), /v166/);
+  assert.match(await root.innerText(), /Systemkern: 166\\.0\\.0/, 'System dispatcher version matches the v166 build');
+  assert.match(await root.innerText(), /Master-Metadaten: 166\\.0\\.0/, 'Master metadata matches the v166 build');
+  assert.match(await root.innerText(), /Versionsangaben stimmen überein\./, 'System Center confirms version metadata consistency');
   assert.match(await root.innerText(), /PR #7 ist offen/);
   assert.match(await root.innerText(), /227 konkret benannte Plan-App-Vorschläge/);
   const actionsLink = evidence.locator('a[href="https://github.com/haldoaios-Official/HalDo/actions"]');
