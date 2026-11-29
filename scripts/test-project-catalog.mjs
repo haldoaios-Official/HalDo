@@ -21,7 +21,7 @@ const trackedFiles = execFileSync('git', ['ls-files', '-z'], { cwd: rootPath, en
 const catalogPaths = catalog.entries.map((entry) => entry.path).sort();
 assert.deepEqual(catalogPaths, trackedFiles, 'Catalog must list every tracked file except its own self-index file');
 
-const treeLines = execFileSync('git', ['ls-tree', '-r', 'HEAD'], { cwd: rootPath, encoding: 'utf8' }).trim().split('\n');
+const treeLines = execFileSync('git', ['ls-tree', '-rl', 'HEAD'], { cwd: rootPath, encoding: 'utf8' }).trim().split('\n');
 const treeFiles = new Map();
 for (const line of treeLines) {
   const match = line.match(/^(\d{6}) blob ([a-f0-9]{40})\s+(\d+)\t(.+)$/);
