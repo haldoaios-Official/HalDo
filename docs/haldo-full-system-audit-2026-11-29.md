@@ -1,0 +1,175 @@
+# HalDo AI OS Pro Max – vollständiges Systemaudit
+
+**Audittag:** 29.11.2026  
+**Arbeitsbranch:** `feature/haldo-system-center-pro-20261128`  
+**PR:** [#7 – HalDo System Center Pro](https://github.com/haldoaios-Official/HalDo/pull/7)  
+**Prüfziel:** Tatsächlichen Codebestand, Integrationen, Sicherheitsgrenzen, Avatar-/Cyborg-Fähigkeiten, Welcome-Auftritt und verbleibende Produktlücken von den geplanten Zielen trennen.
+
+> Dieses Audit ist eine Code- und Repository-Prüfung. Es ist keine Behauptung, dass alle HalDo-Apps bereits vollständig implementiert, auf allen Geräten getestet oder auf GitHub Pages veröffentlicht sind. Fehlende Assets und Backend-Dienste werden ausdrücklich als fehlend ausgewiesen.
+
+## 1. Ergebnis in Klartext
+
+HalDo besitzt bereits eine umfangreiche Browser-OS-Grundlage mit Fensterverwaltung, App-Registry, Kategorien, mehreren Fachmodulen, Welcome-Experience, Sprachfunktionen, Systemdiagnose, App-Inventar, Dependency Monitor und automatisierten Tests.
+
+Der Anspruch „wie ein echter lebendiger Mensch, Roboter oder Cyborg“ ist dagegen noch nicht vollständig erfüllt. Die vorhandenen eigenständigen Avatar-Seiten sind überwiegend animierte Foto-/Canvas-Demos. Der separate Human3D-Engine-Code existiert, aber seine vier vorgesehenen rigged Avatar-GLB-Dateien fehlen im Repository, und die Hauptdatei `index.html` lädt diese Engine derzeit nicht. Ohne passende 3D-Modelle kann das System keinen echten menschlichen/robotischen 3D-Avatar mit Skelett, Animationen und Gesichtsbewegungen anzeigen.
+
+Die wichtigste Sicherheitslücke war ein in mehreren öffentlichen HTML-Dateien eingebetteter JSONBin-Master-Key. Die betroffenen aktuellen Frontend-Dateien wurden auf lokale Speicherung umgestellt und die Cloud-Lese-/Schreibwege deaktiviert. Ein alter Schlüssel, der bereits in öffentlichen Git-Commits stand, muss trotzdem beim Anbieter widerrufen/rotiert werden. Das Entfernen aus dem aktuellen Dateistand löscht keine frühere Git-Historie.
+
+## 2. In diesem Audit-Zyklus korrigierte Punkte
+
+### 2.1 HTML-Dokumentstruktur
+
+- Alle Skripte der Hauptseite stehen vor dem finalen `</body>` und `</html>`.
+- Nach `</html>` steht kein nachträglich angehängter App-Code.
+- `scripts/test-inline-script-integrity.mjs` prüft die abschließende Reihenfolge, die eindeutigen Script-IDs und genau einen schließenden `</body>`.
+
+### 2.2 Welcome-Experience und Markenbild
+
+- Das Welcome-Bild bleibt `logo.png`; die Datei wurde nicht ersetzt oder überschrieben.
+- Die Welcome-Build-Anzeige ist auf `166.0.0` ausgerichtet.
+- Unten wird sichtbar „Präsentiert von Halil Donma · HalDo“ angezeigt.
+- Die goldenen Flügel haben eine deutlichere Öffnungs-/Schließbewegung. Die CSS-Animation respektiert weiterhin die vorhandene Reduced-Motion-Regel.
+- Das Engelmotiv ist ein animierter digitaler Empfangsauftritt – es ist kein Nachweis eines lebenden Menschen oder eines vollständig rigged 3D-Avatars.
+- `haldo-face.jpg` liegt als separate Bilddatei im Repository. Ihr Bildinhalt konnte in diesem Audit nicht visuell bestätigt werden. Deshalb wurde sie nicht anstelle von `logo.png` eingesetzt.
+
+### 2.3 Frontend-Sicherheit und Cloud-Synchronisierung
+
+Die folgenden öffentlichen Standalone-Seiten hatten denselben hartcodierten JSONBin-Master-Key und/oder Cloud-Synchronisierung:
+
+- `cyborg.html`
+- `robot.html`
+- `human.html`
+- `holo.html`
+- `avatar-test.html`
+- `haldo-clone.html`
+- `ai.html`
+- `bild-studio.html`
+
+Korrektur im aktuellen Branch:
+
+- Der eingebettete Master-Key wurde aus diesen Dateien entfernt.
+- Die Cloud-Initialisierung der sieben Avatar-/KI-Demos wird vor einem Netzwerkaufruf gestoppt.
+- Cloud-Pull und Cloud-Push sind gesperrt, solange kein sicherer serverseitiger Dienst vorhanden ist.
+- Die Bildstudio-Galerie meldet korrekt lokale Speicherung statt eine nicht vorhandene Cloud-Verbindung vorzutäuschen.
+- Das Synchronisieren des Groq-API-Schlüssels in Cloud-Chatdaten wurde entfernt.
+- Der generische Einstellungen-Import in `avatar-test.html` schließt `groqKey` explizit aus.
+- `scripts/test-frontend-secret-safety.mjs` prüft die acht Seiten gegen erneute eingebettete Geheimnisse und API-Key-Transfers.
+
+**Manuelle Sicherheitsaktion bleibt erforderlich:** Der zuvor veröffentlichte JSONBin-Master-Key ist als kompromittiert zu behandeln. Er muss im JSONBin-Konto widerrufen/rotiert werden. Alte öffentliche Git-Commits können den früheren Wert weiterhin enthalten. Die im Browser lokal gespeicherten Nutzer-API-Schlüssel bleiben lokal; sie werden nicht mehr mit den Cloud-Chatdaten übertragen.
+
+### 2.4 Human3D und Identity Bridge
+
+- Die Engine erkennt weiterhin Meshes, echte SkinnedMeshes, Skelettknochen, Animationsclips, Morph-Targets und benannte Gesichts-Morph-Targets.
+- Die vier vorgesehenen Modelle `haldo-human.glb`, `haldo-cyborg.glb`, `haldo-android.glb` und `haldo-robot.glb` waren unter `assets/avatars/` nicht vorhanden.
+- Diese Modelle werden jetzt im Engine-Code als nicht verfügbar markiert, bis sie ausdrücklich registriert werden. Ein fehlendes Modell erzeugt keinen irreführenden Ladeversuch.
+- Die Engine hört jetzt zusätzlich auf `haldo:identity:bridge`, das normalisierte Ereignis der Living Identity Bridge.
+- Eine später bereitgestellte, passende GLB-Datei kann über `registerModel()` registriert werden.
+- `scripts/test-human3d-capabilities.mjs` prüft die fehlenden Modell-Assets, die Bridge-Verbindung und die Ablehnung eines nicht vorhandenen Modells.
+
+**Wichtig:** Medizinische Anatomie-GLBs werden nicht als Menschen-/Roboter-Avatare missbraucht. Ein anatomisches Modell ist kein rigged Ganzkörper-Avatar.
+
+### 2.5 KI-Provider-Standardmodelle
+
+- Gemini-Standard: `gemini-3.8-flash`.
+- Claude-Standard: `claude-haiku-5-5`.
+- OpenAI-Standard bleibt vorerst `gpt-4o-mini`; in diesem Audit wurde dafür keine Abschaltung festgestellt.
+- Ein Regressionstest prüft die neuen Provider-Defaults und verhindert die Rückkehr der eingestellten Gemini-2.0-Flash- und Claude-3.5-Haiku-IDs.
+
+Diese Änderung aktualisiert nur die Modell-Defaults im separaten `ai-core.js`. Sie integriert den Provider-Core nicht automatisch in `index.html` und stellt keine API-Schlüssel, keinen Server-Proxy und keinen Produktivbetrieb bereit.
+
+## 3. Tatsächlicher Avatar-/Cyborg-Stand
+
+| Bereich | Tatsächlicher Status im geprüften Repository |
+|---|---|
+| Goldenes Welcome-Emblem | Vorhanden; `logo.png` in goldenem Rahmen mit animierten Flügeln |
+| Menschliches Foto-Avatar | Standalone Canvas-Demos vorhanden; keine echte Skelettanimation |
+| Roboter-/Cyborg-Fotoeffekte | Standalone Canvas-/Overlay-Demos vorhanden; kein nachgewiesenes rigged 3D-Modell |
+| Human3D Engine | Quellcode vorhanden; wird aktuell nicht aus der Hauptdatei eingebunden |
+| Mensch-GLB | Fehlend unter `assets/avatars/` |
+| Cyborg-GLB | Fehlend unter `assets/avatars/` |
+| Android-GLB | Fehlend unter `assets/avatars/` |
+| Roboter-GLB | Fehlend unter `assets/avatars/` |
+| Skelettanimation in echtem Avatar | Erst nach Bereitstellung geeigneter SkinnedMesh-/Rig-Assets nutzbar |
+| Gesichtsbewegung/Lip-Sync | Kein vollständiger, durchgängiger AI-Audio-/Viseme-/Morph-Target-Livepfad in der Haupt-App nachgewiesen |
+| Identity Bridge | Vorhanden; Human3D hört jetzt auch auf das normalisierte Bridge-Event |
+| Physische Roboter-Hardwaresteuerung | Kein durchgängiger Hardware-/ROS-/Aktuatorpfad in der geprüften Haupt-App nachgewiesen |
+
+### 3.1 Was für einen echten digitalen Menschen/Cyborg benötigt wird
+
+Für einen glaubwürdigen 3D-Avatar braucht jedes Modell mindestens:
+
+1. Ein lizenziertes, optimiertes glTF/GLB-Modell.
+2. Ein korrektes humanoides Skelett (SkinnedMesh/Skeleton) mit sinnvoll benannten Knochen.
+3. Animationsclips für Idle/Atmen, Blick, Kopfbewegung, Winken, Gehen und Gesten.
+4. Gesichts-Morph-Targets für Blinzeln, Mimik und Mund-/Visemformen.
+5. Eine Laufzeitverbindung zwischen HalDo Identity, KI-Status, Sprache/TTS, Audio-Zeit und den Avatar-Animationen.
+6. Ladefortschritt, Abbruch, Fehleranzeige, Fallback, Speicherfreigabe und Performance-Profile für Mobilgeräte/Desktop.
+
+Die glTF-Spezifikation unterstützt Skinning/Animation und Morph Targets; sie liefert jedoch keine fertigen HalDo-Modelle oder automatisch passende Lippen-Synchronisierung. Three.js GLTFLoader lädt glTF-2.0-Assets, deren Inhalte müssen tatsächlich vorhanden und korrekt aufgebaut sein.
+
+## 4. Tatsächlicher KI- und Sprachstand
+
+- `ai-core.js` und `ai-engine.js` sind eigenständige Module, aber nicht Teil der Script-Einbindungen der aktuellen `index.html`.
+- `ai-avatar.js` und `avatar.js` sind weitere separate Avatar-Widgets; sie sind keine rigged Ganzkörper-Avatare und werden nicht als vollständiger Human3D-Laufzeitpfad eingebunden.
+- `ai-core.js` verwendet vom Benutzer konfigurierte Provider-Schlüssel und sendet direkte Browser-Anfragen. Für ein öffentliches Produktivsystem ist ein serverseitiger Proxy mit serverseitigem Secret-Management vorzuziehen.
+- OpenAI empfiehlt, API-Schlüssel nicht in Browser-/Client-Code offenzulegen und stattdessen auf einem Server zu speichern.
+- Für Echtzeit-Sprache kann ein Backend kurzlebige Client-Secrets ausstellen; der permanente API-Hauptschlüssel bleibt serverseitig.
+- Web Speech / SpeechRecognition ist browserabhängig und nicht überall verfügbar; ein Browser-Sprachdienst ist nicht automatisch offline oder auf jedem Endgerät gleich.
+- WebGPU ist nicht in allen relevanten Browser-/Gerätekonfigurationen verfügbar. GPU-Funktionen brauchen Fallbacks (z. B. WebGL/CPU) und klare Capability-Prüfung.
+
+### Zielarchitektur für HalDo AI ↔ Cyborg ↔ Avatar
+
+`Nutzer-Eingabe → HalDo AI Core → sichere Provider-/Offline-Runtime → Antwort/Tools → TTS/Audio → Zeit-/Viseme-Daten → Human3D/Cyborg/Robot-Rig → Emotions-/Activity-State → UI/Identity Bridge`
+
+Diese Pipeline muss mit echten Laufzeitereignissen und einem echten Modell getestet werden. Die bloße Anzeige eines Chatfensters oder die Änderung einer CSS-Klasse ist kein Nachweis einer vollständigen KI-Person.
+
+## 5. Noch offen – verbindlicher Arbeitsplan
+
+### Kritisch – Sicherheit und Vertrauen
+
+- Den alten JSONBin-Master-Key im Anbieter-Konto rotieren/widerrufen.
+- Prüfen, ob alte Cloud-Bins Chatverläufe oder API-Schlüssel enthalten, und sensible Einträge im Anbieter-Konto löschen.
+- Server-Proxy für OpenAI/Gemini/Claude/Groq implementieren, bevor Cloud-/Provider-Zugriffe als öffentlich produktiv gelten.
+- Keine API-Schlüssel, privaten Tokens oder Patientendaten in Repository, Browser-Logs oder öffentliche Exporte schreiben.
+
+### Hoch – echte Avatar-Runtime
+
+- Vier lizenzierte, rigged Avatar-Assets (Mensch, Cyborg, Android, Roboter) bereitstellen.
+- Asset-Manifest mit Dateiname, SHA-256, Lizenz, Rig-/Clip-/Morph-Fähigkeiten, Version und Größe ergänzen.
+- Human3D Engine erst nach erfolgreichem Asset-/Dependency-Audit in die Haupt-App integrieren.
+- GLTFLoader-Version zentral vereinheitlichen; aktuell existieren im Projekt verschiedene Three.js-Generationen.
+- Identity-Bridge-Ereignisse an KI-State, Animations-Controller und Audio-/Viseme-Steuerung anbinden.
+- Lip-Sync und Gesichtsausdruck mit echtem TTS-Audio im Browser testen.
+
+### Hoch – KI-Kern
+
+- `ai-core.js` in HalDo Registry/Launcher und die zentrale Runtime integrieren, ohne ein zweites konkurrierendes `HalDo.AI` zu erzeugen.
+- Serverseitige Authentifizierung, Quoten, Kostenlimits, Fehlerbehandlung und Provider-Ausfall-Fallbacks implementieren.
+- Responses-/Realtime-Architektur (oder passende Provider-Alternativen) mit Text, Bild, Audio und Tool-Aufrufen testen.
+- Offline-Modelle nur nach Geräte-/RAM-/GPU-Check laden; WebGPU-Fallback und Modell-Download-Status anzeigen.
+
+### Mittel – Produktabdeckung
+
+- Jede App einzeln implementieren, registrieren, starten, speichern, exportieren und auf Fehler prüfen.
+- 375 A–Z-Zielplätze bleiben Planungsumfang; 227 ausdrücklich benannte Vorschläge sind keine fertigen Apps.
+- Medizinische, Pflege-, Rechts-, Finanz- und Notfallbereiche benötigen eigene fachliche Prüfung, Datenschutz und klare Grenzen.
+- Projektfortschritt muss zwischen geplant, im Code, registriert, gestartet, getestet, abgenommen, gemergt und veröffentlicht unterscheiden.
+
+## 6. Offizielle technische Referenzen
+
+- [OpenAI – API authentication and key security](https://developers.openai.com/api/reference/overview): API-Hauptschlüssel sind geheim und gehören nicht in Browser-/Client-Code.
+- [OpenAI – Responses API migration guide](https://developers.openai.com/api/docs/guides/migrate-to-responses): Responses API wird für neue Integrationen empfohlen; Chat Completions bleibt unterstützt.
+- [OpenAI – Realtime API / voice agents](https://developers.openai.com/api/docs/guides/realtime): Ein serverseitig ausgestelltes kurzlebiges Client-Secret kann an den Browser übergeben werden.
+- [Anthropic – current model overview](https://platform.claude.com/docs/en/models/overview): aktuelle Claude-Modelle und API-IDs.
+- [Anthropic – model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations): Claude 3.5 Haiku wurde am 19.02.2026 retired; aktuelle Ersatz-IDs sind dort angegeben.
+- [Google – Gemini model deprecations](https://ai.google.dev/gemini-api/docs/deprecations): Gemini 2.0 Flash wurde zum 01.06.2026 abgeschaltet; aktuelle Gemini-3.8-Modelle sind gelistet.
+- [Three.js – GLTFLoader](https://threejs.org/docs/#examples/en/loaders/GLTFLoader): glTF-2.0-Ladepfad.
+- [Khronos – glTF specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html): Skinning, Animation und Morph Targets.
+- [MDN – SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition): browserabhängige Unterstützung.
+- [MDN – WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU): begrenzte Verfügbarkeit und sichere Kontextanforderung.
+
+## 7. Prüfstatus und Veröffentlichungsgrenze
+
+Dieses Audit-Dokument und seine Regressionstests gehören zum offenen PR #7. Ein erfolgreicher GitHub-Actions-Lauf bestätigt nur den konkreten geprüften Commit und die darin enthaltenen automatisierten Tests. Es ersetzt keine manuelle Prüfung aller Apps und ist keine GitHub-Pages-Veröffentlichung.
+
+**Nächster echter Meilenstein:** sichere Backend-Proxy-Grundlage und lizenzierte rigged Avatar-Assets bereitstellen, dann Human3D in einer eigenen Browser-Abnahme integrieren. Erst danach kann die digitale Person mit HalDo AI, Sprache, Gesichtsausdruck und Bewegung als funktionsfähige zusammenhängende Avatar-Runtime getestet werden.
