@@ -233,6 +233,43 @@ try {
     throw new Error('Echter Rechner-Starttest fehlgeschlagen: ' + JSON.stringify(calculatorResult));
   }
 
+  // Exercise the existing Backup & Recovery module through its corrected S-category Registry ID.
+  // Opening the module is read-only; the test does not create, import, or restore a backup.
+  await page.evaluate(() => {
+    const H = window.HalDo;
+    if (typeof H.BackupRecovery?.open !== 'function') {
+      throw new Error('Das echte Modul HalDo Backup & Recovery ist nicht verfügbar.');
+    }
+    window.__haldoBackupCalls = 0;
+    window.__haldoOriginalBackupOpen = H.BackupRecovery.open;
+    H.BackupRecovery.open = function () {
+      window.__haldoBackupCalls += 1;
+      return window.__haldoOriginalBackupOpen.apply(this, arguments);
+    };
+    H.Launch({ id: 'backup-recovery', n: 'HalDo Backup & Recovery Pro', i: '💾' });
+  });
+  const backupWelcomeButton = page.locator('#haldo-v161-welcome .h161-button');
+  await backupWelcomeButton.waitFor({ state: 'visible', timeout: 10000 });
+  await backupWelcomeButton.click();
+  await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 6000 });
+  const backupRoot = page.locator('#winLayer .window .hdp157-root').last();
+  await backupRoot.waitFor({ state: 'visible', timeout: 15000 });
+  const backupResult = await backupRoot.evaluate(root => ({
+    moduleCalls: window.__haldoBackupCalls,
+    quickBackupVisible: Boolean(root.querySelector('[data-backup-quick]')),
+    secureBackupVisible: Boolean(root.querySelector('[data-backup-secure]')),
+    restoreVisible: Boolean(root.querySelector('[data-backup-restore]'))
+  }));
+  await page.evaluate(() => {
+    window.HalDo.BackupRecovery.open = window.__haldoOriginalBackupOpen;
+    delete window.__haldoBackupCalls;
+    delete window.__haldoOriginalBackupOpen;
+  });
+  if (backupResult.moduleCalls !== 1 || !backupResult.quickBackupVisible ||
+      !backupResult.secureBackupVisible || !backupResult.restoreVisible) {
+    throw new Error('Echter Backup-&-Recovery-Starttest fehlgeschlagen: ' + JSON.stringify(backupResult));
+  }
+
   console.log('HalDo active App Registry Chromium E2E: PASS');
   console.log(JSON.stringify({
     categoryCount: categoryKeys.length,
@@ -242,7 +279,8 @@ try {
     featuredMouseAndKeyboardLaunches: launchCalls,
     categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3),
     realLauncherSmokeTest: { appId: 'network-info', appName: 'HalDo Netzwerk-Info', ...realLaunchResult },
-    calculatorSmokeTest: { appId: 'calculator', appName: 'HalDo Rechner', ...calculatorResult }
+    calculatorSmokeTest: { appId: 'calculator', appName: 'HalDo Rechner', ...calculatorResult },
+    backupRecoverySmokeTest: { appId: 'backup-recovery', appName: 'HalDo Backup & Recovery Pro', ...backupResult }
   }, null, 2));
   if (pageErrors.length) {
     throw new Error('Uncaught browser page errors detected: ' + JSON.stringify(pageErrors));
