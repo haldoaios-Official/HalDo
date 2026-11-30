@@ -7925,7 +7925,7 @@ HalDo.Terminal = {
           try {
             if (!source) throw new Error('Bitte einen Rechenausdruck eingeben.');
             const tokens = [];
-            const pattern = /\\s*(?:(\\d+(?:\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?|([A-Za-z]+)|(\\*\\*|[()+\\-*/%,]))/y;
+            const pattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+)|(\*\*|[()+\-*\/%,]))/y;
             let position = 0;
             while (position < source.length) {
               pattern.lastIndex = position;
