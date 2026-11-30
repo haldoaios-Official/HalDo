@@ -14100,3 +14100,108 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 })();
 </script>
 <!-- ENDE HALDO VIDEO STUDIO PRO -->
+
+<!-- HALDO LIVE PRODUCTION WORLD — shared live stage -->
+<script>
+(function(){
+  'use strict';
+  var H=window.HalDo;
+  if(!H||!H.Win||!H.Store||H.LiveProductionWorld)return;
+
+  var KEY='haldo_live_production_world_v1';
+  var MODES=['Human','Android','Cyborg','Hologram'];
+  var STATUSES=[
+    {id:'ready',label:'Bereit',icon:'◉',desc:'Das Studio wartet auf deinen Auftrag.'},
+    {id:'composition',label:'Komposition',icon:'♫',desc:'Ideen, Arrangement und kreative Planung laufen.'},
+    {id:'recording',label:'Aufnahme',icon:'●',desc:'Aufnahme und Performance sind aktiv.'},
+    {id:'mixing',label:'Mixing',icon:'≋',desc:'Spuren, Klang und Bild werden abgestimmt.'},
+    {id:'rendering',label:'Rendering',icon:'▧',desc:'Das Projekt wird gerendert und exportiert.'},
+    {id:'finished',label:'Fertig',icon:'✓',desc:'Der aktuelle Produktionsschritt ist abgeschlossen.'}
+  ];
+  var ROLES=[
+    {id:'singer',name:'Sängerin / Sänger',job:'Gesang & Performance',studio:'music',mode:'Human',symbol:'♫',tone:'#e879a8'},
+    {id:'musician',name:'Musiker',job:'Instrumente & Arrangement',studio:'music',mode:'Human',symbol:'♬',tone:'#e9b65b'},
+    {id:'producer',name:'Produzent',job:'Mix & Mastering',studio:'music',mode:'Cyborg',symbol:'🎚',tone:'#55d6e8'},
+    {id:'composer',name:'Komponist',job:'Noten & Komposition',studio:'music',mode:'Android',symbol:'𝄞',tone:'#9e8cff'},
+    {id:'director',name:'Regisseur',job:'Szenen & kreative Leitung',studio:'video',mode:'Cyborg',symbol:'🎬',tone:'#e9b65b'},
+    {id:'actor',name:'Schauspieler',job:'Rolle & Szenenperformance',studio:'video',mode:'Human',symbol:'✦',tone:'#e879a8'},
+    {id:'camera',name:'Kameramann / -frau',job:'Kamera & Bildgestaltung',studio:'video',mode:'Android',symbol:'▣',tone:'#55d6e8'},
+    {id:'editor',name:'Cutter',job:'Schnitt & Rendering',studio:'video',mode:'Hologram',symbol:'✂',tone:'#9e8cff'},
+    {id:'haldo',name:'HalDo AI Cyborg',job:'KI-Koordination & Assistenz',studio:'both',mode:'Cyborg',symbol:'✧',tone:'#f4d36a'}
+  ];
+  var state=H.Store.get(KEY,{status:'ready',mode:'Cyborg',studio:'both',updatedAt:0,job:'Bereit für deine Produktion'});
+  if(!state||!STATUSES.some(function(x){return x.id===state.status;}))state={status:'ready',mode:'Cyborg',studio:'both',updatedAt:0,job:'Bereit für deine Produktion'};
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function persist(){state.updatedAt=Date.now();H.Store.set(KEY,state);}
+  function status(){return STATUSES.find(function(s){return s.id===state.status;})||STATUSES[0];}
+  function portrait(role){
+    var tone=role.tone;
+    var isRobot=role.mode==='Android'||role.mode==='Cyborg'||role.mode==='Hologram';
+    var head=isRobot?'<path d="M37 27 Q40 10 60 10 Q80 10 83 27 L80 61 Q75 75 60 77 Q45 75 40 61Z" fill="#9bb5c7" stroke="'+tone+'" stroke-width="2"/><path d="M45 42 Q60 34 75 42" stroke="#1b3145" stroke-width="5" stroke-linecap="round"/><circle cx="49" cy="43" r="3" fill="'+tone+'"/><circle cx="71" cy="43" r="3" fill="'+tone+'"/><path d="M51 59 Q60 65 69 59" stroke="#30495d" stroke-width="2" fill="none"/>'
+      :'<ellipse cx="60" cy="44" rx="21" ry="27" fill="#d9a987"/><path d="M39 42 Q35 12 61 12 Q86 12 82 45 Q74 25 61 27 Q48 26 39 42" fill="#49352f"/><path d="M49 44h5 M67 44h5" stroke="#352a27" stroke-width="2" stroke-linecap="round"/><path d="M52 59 Q60 65 68 59" stroke="#9c5d58" stroke-width="2" fill="none"/>';
+    var halo=role.mode==='Hologram'?'<ellipse cx="60" cy="47" rx="36" ry="43" fill="none" stroke="'+tone+'" stroke-width="2" opacity=".8" stroke-dasharray="4 5"/>':'';
+    return '<svg viewBox="0 0 120 132" role="img" aria-label="'+esc(role.name)+' – stilisierte Konzeptfigur"><defs><linearGradient id="g'+role.id+'" x1="0" x2="1" y1="0" y2="1"><stop stop-color="'+tone+'" stop-opacity=".75"/><stop offset="1" stop-color="#142d47"/></linearGradient></defs><rect x="2" y="2" width="116" height="128" rx="18" fill="url(#g'+role.id+')" opacity=".25"/>'+halo+'<path d="M17 128 Q19 83 60 81 Q101 83 103 128" fill="#1b344c" stroke="'+tone+'" stroke-width="2"/>'+head+(role.mode==='Cyborg'?'<path d="M77 26 L87 40 L79 52" stroke="'+tone+'" stroke-width="3" fill="none"/>':'')+'<circle cx="60" cy="9" r="3" fill="'+tone+'"/></svg>';
+  }
+  function render(id){
+    var root=document.getElementById(id);if(!root)return;
+    var st=status();
+    root.innerHTML='<style>'+
+      '#'+id+'{height:100%;overflow:auto;box-sizing:border-box;padding:14px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0%,rgba(0,200,230,.12),transparent 40%),radial-gradient(ellipse at 90% 20%,rgba(142,90,255,.12),transparent 38%)}'+
+      '#'+id+' *{box-sizing:border-box}#'+id+' .lp-hero{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:17px;border-radius:17px;border:1px solid rgba(75,210,235,.3);background:linear-gradient(120deg,rgba(0,150,190,.19),rgba(83,58,150,.22));flex-wrap:wrap}'+
+      '#'+id+' .lp-title{font-size:clamp(20px,3vw,27px);font-weight:900;letter-spacing:.02em}#'+id+' .lp-sub{opacity:.72;font-size:12px;margin-top:4px}'+
+      '#'+id+' .lp-pill{border:1px solid rgba(80,220,220,.35);background:rgba(0,180,180,.12);padding:7px 10px;border-radius:30px;font-weight:750;white-space:nowrap}'+
+      '#'+id+' .lp-section{margin-top:13px;padding:13px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:15px;background:rgba(6,23,42,.52)}'+
+      '#'+id+' .lp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-weight:850}'+
+      '#'+id+' .lp-muted{opacity:.67;font-size:11px;font-weight:500}#'+id+' .lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}'+
+      '#'+id+' .lp-person{min-width:0;border:1px solid rgba(130,180,220,.2);border-radius:13px;padding:9px;background:linear-gradient(150deg,rgba(28,57,84,.72),rgba(10,22,40,.75));text-align:center}'+
+      '#'+id+' .lp-person svg{width:100%;height:104px;max-width:118px;display:block;margin:auto}#'+id+' .lp-person strong{display:block;font-size:12px;margin-top:5px}#'+id+' .lp-person small{display:block;opacity:.68;font-size:10px;margin-top:2px}'+
+      '#'+id+' .lp-mode,#'+id+' .lp-action{border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(30,58,88,.62);color:inherit;border-radius:9px;padding:8px 10px;cursor:pointer;font:inherit}'+
+      '#'+id+' .lp-mode[aria-pressed=true],#'+id+' .lp-action.primary{border-color:#4bd6e8;background:rgba(0,190,220,.2)}#'+id+' .lp-actions{display:flex;gap:7px;flex-wrap:wrap}'+
+      '#'+id+' .lp-statuses{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}#'+id+' .lp-status{padding:10px 8px;border-radius:11px;border:1px solid rgba(120,180,220,.2);background:rgba(14,35,57,.7);text-align:center;cursor:pointer;color:inherit}#'+id+' .lp-status[aria-pressed=true]{border-color:#42d4e5;background:rgba(0,180,210,.17)}'+
+      '#'+id+' .lp-status b{display:block;font-size:12px}#'+id+' .lp-status span{font-size:18px;display:block;margin-bottom:3px}'+
+      '#'+id+' .lp-stage{min-height:145px;border-radius:13px;border:1px solid rgba(100,190,230,.2);background:linear-gradient(135deg,#071525,#102c45 55%,#191d3a);padding:14px;display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:center}'+
+      '#'+id+' .lp-stage-art{display:flex;gap:8px;align-items:end;justify-content:center;min-height:105px}#'+id+' .lp-stage-art svg{width:29%;max-width:105px;height:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}'+
+      '#'+id+' .lp-stage-info strong{font-size:16px;display:block}#'+id+' .lp-stage-info p{font-size:11px;opacity:.75;margin:5px 0 0}'+
+      '#'+id+' .lp-note{font-size:10px;opacity:.65;margin-top:9px}#'+id+' .lp-live{color:#69e3cb}#'+id+' .lp-alert{color:#f3ce77}'+
+      '@media(max-width:520px){#'+id+' .lp-stage{grid-template-columns:1fr}#'+id+' .lp-stage-art{order:2}}'+
+      '</style>'+
+      '<div class="lp-hero"><div><div class="lp-title">HALDO LIVE PRODUCTION WORLD</div><div class="lp-sub">Gemeinsame lebendige Produktionswelt · Musik · Film · KI-Koordination</div></div><div class="lp-pill">● '+esc(st.label)+'</div></div>'+
+      '<section class="lp-section"><div class="lp-head"><span>HalDo Living Identity</span><span class="lp-muted">Erscheinungsform auswählen</span></div><div class="lp-actions">'+MODES.map(function(m){return '<button class="lp-mode" data-mode="'+m+'" aria-pressed="'+(state.mode===m)+'">✧ HalDo '+m+'</button>';}).join('')+'</div><div class="lp-note">Die Modi sind aktuell visuelle Konzeptdarstellungen. Natürliche 3D-Mimik, Sprachsynthese und Lippen-Synchronisation benötigen noch die separate Avatar-/Voice-Engine.</div></section>'+
+      '<section class="lp-section"><div class="lp-head"><span>Virtuelle Studio-Mitarbeiter</span><span class="lp-muted">Rollenansichten · illustrative Figuren</span></div><div class="lp-grid">'+ROLES.map(function(r){return '<article class="lp-person">'+portrait(r)+'<strong>'+esc(r.name)+'</strong><small>'+esc(r.job)+'</small><small>'+esc(r.mode)+'</small></article>';}).join('')+'</div></section>'+
+      '<section class="lp-section"><div class="lp-head"><span>Live-Bühne</span><span class="lp-muted">Aktivität folgt dem gewählten Produktionsstatus</span></div><div class="lp-stage"><div class="lp-stage-art">'+portrait(ROLES[0])+portrait(ROLES[2])+portrait(ROLES[8])+'</div><div class="lp-stage-info"><strong>'+esc(st.label)+' · '+esc(state.studio==='music'?'Musikstudio':state.studio==='video'?'Videostudio':'Gemeinsame Produktion')+'</strong><p>'+esc(st.desc)+'</p><p class="lp-live">HalDo AI: '+esc(state.job||'Bereit')+'</p></div></div></section>'+
+      '<section class="lp-section"><div class="lp-head"><span>Produktionsstatus</span><span class="lp-muted">Statusvorschau und Steuerung</span></div><div class="lp-statuses">'+STATUSES.map(function(s){return '<button class="lp-status" data-status="'+s.id+'" aria-pressed="'+(state.status===s.id)+'"><span>'+s.icon+'</span><b>'+s.label+'</b></button>';}).join('')+'</div><div class="lp-note">Statusänderungen werden lokal gespeichert. Sie simulieren derzeit die Produktionsabläufe und sind noch nicht automatisch an jeden internen Audio-/Video-Renderjob gekoppelt.</div></section>'+
+      '<section class="lp-section"><div class="lp-head"><span>Studios öffnen</span><span class="lp-muted">Bestehende native Module</span></div><div class="lp-actions"><button class="lp-action primary" data-open="music">🎼 Musik Studio Pro öffnen</button><button class="lp-action primary" data-open="video">🎬 Video Studio Pro öffnen</button></div></section>'+
+      '<section class="lp-section"><div class="lp-head"><span>Sprachsteuerung</span><span class="lp-muted">Browserabhängig</span></div><div class="lp-actions"><button class="lp-action" data-voice>🎙 Sprachbefehl starten</button></div><div class="lp-note" data-voice-note>Erfordert Browser-Spracherkennung und Mikrofonfreigabe. Die Erkennung ist keine Verbindung zu einem externen KI-Dienst.</div></section>';
+    root.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){state.mode=b.dataset.mode;persist();render(id);});});
+    root.querySelectorAll('[data-status]').forEach(function(b){b.addEventListener('click',function(){state.status=b.dataset.status;state.job=status().label+' – manuell ausgewählter Vorschauzustand';persist();render(id);});});
+    root.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){var type=b.dataset.open;state.studio=type;state.status=type==='music'?'composition':'ready';state.job=type==='music'?'Musikproduktion geöffnet':'Videoproduktion geöffnet';persist();render(id);if(type==='music'&&H.MusicStudio&&H.MusicStudio.open)H.MusicStudio.open();else if(type==='video'&&H.VideoStudio&&H.VideoStudio.open)H.VideoStudio.open();else if(type==='music'||type==='video')H.Toast&&H.Toast.show('Das Studio-Modul ist noch nicht verfügbar.',3000,'warning');});});
+    var voice=root.querySelector('[data-voice]');
+    if(voice)voice.addEventListener('click',function(){
+      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      var note=root.querySelector('[data-voice-note]');
+      if(!SR){note.textContent='Spracherkennung wird in diesem Browser nicht unterstützt.';return;}
+      var rec=new SR();rec.lang='de-DE';rec.interimResults=false;rec.maxAlternatives=1;
+      note.textContent='Mikrofon wird angefragt …';
+      rec.onresult=function(e){var phrase=String(e.results[0][0].transcript||'').toLowerCase();if(phrase.includes('musik')){state.studio='music';state.status='composition';state.job='Sprachbefehl: Musikstudio öffnen';persist();render(id);if(H.MusicStudio)H.MusicStudio.open();}else if(phrase.includes('video')||phrase.includes('film')){state.studio='video';state.status='ready';state.job='Sprachbefehl: Videostudio öffnen';persist();render(id);if(H.VideoStudio)H.VideoStudio.open();}else if(phrase.includes('aufnahme')){state.status='recording';state.job='Sprachbefehl: Aufnahme';persist();render(id);}else if(phrase.includes('mix')){state.status='mixing';state.job='Sprachbefehl: Mixing';persist();render(id);}else{note.textContent='Erkannt: '+phrase+'. Probiere „Musikstudio“, „Videostudio“, „Aufnahme“ oder „Mixing“. ';}};
+      rec.onerror=function(e){note.textContent='Sprachsteuerung: '+e.error;};rec.onend=function(){if(note&&note.isConnected)note.textContent=note.textContent||'Sprachsteuerung beendet.';};
+      try{rec.start();note.textContent='Ich höre zu. Sage z. B. „Musikstudio öffnen“. ';}catch(e){note.textContent='Sprachsteuerung konnte nicht starten: '+e.message;}
+    });
+  }
+  function open(){
+    var id='haldo-live-world-'+Date.now();
+    H.Win.open('🌐 HalDo Live Production World','<div id="'+id+'"></div>',{w:900,h:820});
+    window.setTimeout(function(){render(id);},60);
+  }
+  H.LiveProductionWorld={open:open,getState:function(){return JSON.parse(JSON.stringify(state));},setStatus:function(next){if(!STATUSES.some(function(s){return s.id===next;}))return false;state.status=next;state.job=status().label;persist();return true;}};
+  if(H.Registry&&Array.isArray(H.Registry.featured)&&!H.Registry.featured.some(function(a){return a.id==='live-production-world';})){
+    H.Registry.featured.push({id:'live-production-world',n:'Live Production World',i:'🌐'});
+  }
+  var previousLaunch=H.Launch;
+  if(typeof previousLaunch==='function'){
+    H.Launch=function(app){if(app&&app.id==='live-production-world')return H.LiveProductionWorld.open();return previousLaunch.call(H,app);};
+  }
+  console.info('HalDo Live Production World registered. Status: IMPLEMENTED / UNVERIFIED.');
+})();
+</script>
+<!-- ENDE HALDO LIVE PRODUCTION WORLD -->
+
