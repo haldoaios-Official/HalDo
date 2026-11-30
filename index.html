@@ -1254,13 +1254,36 @@ HalDo.Notes = {
     HalDo.Win.open('📝 Notes', html, { w: 400, h: 560 });
     setTimeout(() => {
       const render = () => {
-        const ns = HalDo.Store.get('notes_v1', []);
-        document.getElementById('notes-list').innerHTML = ns.map((n, i) =>
-          `<div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.08);border-radius:10px;cursor:pointer">
-            <strong>${n.title || '(ohne Titel)'}</strong>
-            <div style="font-size:11px;opacity:.7;margin-top:4px">${(n.body || '').slice(0, 80)}</div>
-          </div>`
-        ).join('') || '<p style="opacity:.5;text-align:center;padding:10px">Keine Notizen</p>';
+        const stored = HalDo.Store.get('notes_v1', []);
+        const ns = Array.isArray(stored) ? stored : [];
+        const list = document.getElementById('notes-list');
+        if (!list) return;
+        list.replaceChildren();
+
+        if (!ns.length) {
+          const empty = document.createElement('p');
+          empty.style.cssText = 'opacity:.5;text-align:center;padding:10px';
+          empty.textContent = 'Keine Notizen';
+          list.appendChild(empty);
+          return;
+        }
+
+        ns.forEach(note => {
+          const item = document.createElement('div');
+          item.style.cssText = 'padding:10px;margin-bottom:6px;background:rgba(0,229,255,.08);border-radius:10px;cursor:pointer';
+
+          const title = document.createElement('strong');
+          title.textContent = typeof note?.title === 'string' && note.title
+            ? note.title
+            : '(ohne Titel)';
+
+          const preview = document.createElement('div');
+          preview.style.cssText = 'font-size:11px;opacity:.7;margin-top:4px';
+          preview.textContent = typeof note?.body === 'string' ? note.body.slice(0, 80) : '';
+
+          item.append(title, preview);
+          list.appendChild(item);
+        });
       };
       render();
       document.getElementById('note-save').addEventListener('click', () => {
