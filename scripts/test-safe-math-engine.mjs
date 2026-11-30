@@ -74,7 +74,10 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('haldo_math_pwned')), null);
   pass('Ungültige Ausdrücke, Division durch null und JavaScript-Injection werden ohne Seiteneffekt abgewiesen.');
 
-  await page.evaluate(() => window.HalDo.Calc.open());
+  await page.evaluate(() => {
+    document.querySelectorAll('.window, .win-pro').forEach(win => win.remove());
+    window.HalDo.Calc.open();
+  });
   const calcInput = page.locator('#calc-input');
   await calcInput.waitFor({ state:'visible', timeout:10000 });
   await calcInput.fill('2 + 3 * 4');
@@ -89,7 +92,10 @@ try {
   assert.match(await page.locator('#calc-history').textContent(), /sin\(pi \/ 2\) \+ sqrt\(81\)/);
   pass('Wissenschaftlicher Rechner zeigt Standard- und Sci-Ergebnisse; Sci-Tastenfeld und Rechenhistorie bleiben aktiv.');
 
-  await page.evaluate(() => window.HalDo.MathSolver.open());
+  await page.evaluate(() => {
+    document.querySelectorAll('.window, .win-pro').forEach(win => win.remove());
+    window.HalDo.MathSolver.open();
+  });
   const msInput = page.locator('#ms-input');
   await msInput.waitFor({ state:'visible', timeout:10000 });
   await msInput.fill('2x + 5 = 15');
