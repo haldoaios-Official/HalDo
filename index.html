@@ -7823,6 +7823,7 @@ HalDo.CodeEditor = {
       <div style="padding:6px">
         <div style="display:flex;gap:6px;margin-bottom:6px">
           <button id="ce-run" class="chip active" style="flex:1;padding:10px;font-size:12px">▶ Ausführen</button>
+          <button id="ce-stop" class="chip" style="padding:10px;font-size:12px" disabled>■ Stop</button>
           <button id="ce-save" class="chip" style="padding:10px;font-size:12px">💾</button>
           <button id="ce-clear" class="chip" style="padding:10px;font-size:12px">🗑</button>
         </div>
@@ -7833,19 +7834,120 @@ HalDo.CodeEditor = {
     `, 460, 620);
     setTimeout(() => {
       const ta = document.getElementById('ce-code');
-      ta.value = HalDo.Store.get(KEY, 'console.log("Hallo HalDo!");\nlet x = 2 + 3;\nconsole.log("2+3 =", x);');
-      document.getElementById('ce-run').onclick = () => {
-        const out = document.getElementById('ce-out');
-        out.textContent = '';
-        const origLog = console.log;
-        console.log = (...args) => { out.textContent += args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') + '\n'; origLog(...args); };
-        try { eval(ta.value); }
-        catch(e) { out.textContent += '❌ Fehler: ' + e.message; }
-        console.log = origLog;
-        HalDo.Sound.play('success');
+      const run = document.getElementById('ce-run');
+      const stop = document.getElementById('ce-stop');
+      const out = document.getElementById('ce-out');
+      let activeWorker = null;
+      let activeUrl = null;
+      let timeoutId = null;
+      let finishId = null;
+
+      ta.value = HalDo.Store.get(KEY, 'console.log("Hallo HalDo!");\\nlet x = 2 + 3;\\nconsole.log("2+3 =", x);');
+
+      const releaseWorker = () => {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (finishId) clearTimeout(finishId);
+        timeoutId = null;
+        finishId = null;
+        if (activeWorker) activeWorker.terminate();
+        activeWorker = null;
+        if (activeUrl) URL.revokeObjectURL(activeUrl);
+        activeUrl = null;
+        stop.disabled = true;
       };
-      document.getElementById('ce-save').onclick = () => { HalDo.Store.set(KEY, ta.value); HalDo.Toast.show('💾 Gespeichert', 1200, 'success'); };
-      document.getElementById('ce-clear').onclick = () => { ta.value = ''; document.getElementById('ce-out').textContent = ''; };
+
+      const appendOutput = (value) => {
+        out.textContent += String(value) + '\\n';
+        out.scrollTop = out.scrollHeight;
+      };
+
+      const workerSource = [
+        "'use strict';",
+        "function formatValue(value) {",
+        "  if (typeof value === 'string') return value;",
+        "  if (typeof value === 'undefined') return 'undefined';",
+        "  if (typeof value === 'bigint') return value.toString() + 'n';",
+        "  if (value instanceof Error) return value.name + ': ' + value.message;",
+        "  try { const json = JSON.stringify(value); return typeof json === 'undefined' ? String(value) : json; }",
+        "  catch (_) { return '[Nicht serialisierbarer Wert]'; }",
+        "}",
+        "const safeConsole = {};",
+        "['log','info','warn','error'].forEach(function(level) {",
+        "  safeConsole[level] = function() {",
+        "    self.postMessage({ type:'log', level:level, text:Array.from(arguments).map(formatValue).join(' ') });",
+        "  };",
+        "});",
+        "self.onmessage = function(event) {",
+        "  const source = event.data && typeof event.data.code === 'string' ? event.data.code : '';",
+        "  try {",
+        "    (new Function('console', source))(safeConsole);",
+        "    self.postMessage({ type:'done' });",
+        "  } catch (error) {",
+        "    self.postMessage({ type:'error', text:(error && error.name ? error.name + ': ' : '') + (error && error.message ? error.message : String(error)) });",
+        "  }",
+        "};"
+      ].join('\\n');
+
+      run.onclick = () => {
+        releaseWorker();
+        out.textContent = '';
+        if (typeof Worker !== 'function' || typeof Blob !== 'function' || typeof URL.createObjectURL !== 'function') {
+          appendOutput('❌ Dieser Browser unterstützt die isolierte Code-Ausführung nicht.');
+          return;
+        }
+
+        try {
+          const blob = new Blob([workerSource], { type:'text/javascript' });
+          activeUrl = URL.createObjectURL(blob);
+          activeWorker = new Worker(activeUrl);
+          stop.disabled = false;
+
+          activeWorker.onmessage = (event) => {
+            const message = event.data || {};
+            if (message.type === 'log') appendOutput(message.text);
+            else if (message.type === 'error') {
+              appendOutput('❌ Fehler: ' + message.text);
+              releaseWorker();
+            } else if (message.type === 'done') {
+              appendOutput('✓ Ausführung abgeschlossen.');
+              HalDo.Sound.play('success');
+              finishId = setTimeout(releaseWorker, 1000);
+            }
+          };
+
+          activeWorker.onerror = (event) => {
+            appendOutput('❌ Worker-Fehler: ' + (event.message || 'Unbekannter Fehler'));
+            releaseWorker();
+          };
+
+          timeoutId = setTimeout(() => {
+            appendOutput('⏱ Zeitlimit erreicht (5 Sekunden). Ausführung wurde beendet.');
+            releaseWorker();
+          }, 5000);
+
+          activeWorker.postMessage({ code:ta.value });
+        } catch (error) {
+          appendOutput('❌ Isolierte Ausführung konnte nicht gestartet werden: ' + error.message);
+          releaseWorker();
+        }
+      };
+
+      stop.onclick = () => {
+        if (!activeWorker) return;
+        releaseWorker();
+        appendOutput('■ Ausführung manuell gestoppt.');
+      };
+
+      document.getElementById('ce-save').onclick = () => {
+        HalDo.Store.set(KEY, ta.value);
+        HalDo.Toast.show('💾 Gespeichert', 1200, 'success');
+      };
+
+      document.getElementById('ce-clear').onclick = () => {
+        releaseWorker();
+        ta.value = '';
+        out.textContent = '';
+      };
     }, 100);
   }
 };
