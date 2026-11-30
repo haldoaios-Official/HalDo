@@ -66,7 +66,19 @@ try {
     throw new Error('Erwartet 26 A–Z-Kategorietabs, gefunden: ' + categoryKeys.join(','));
   }
 
-  const featuredIds = await page.evaluate(() => window.HalDo.Registry.featured.map(app => app.id));
+  const featuredIds = await page.evaluate(() => {
+    const H = window.HalDo;
+    const liveIds = H.Registry.featured.map(app => app.id);
+    const getterIds = H.Registry.getFeatured().map(app => app.id);
+    if (JSON.stringify(getterIds) !== JSON.stringify(liveIds)) {
+      throw new Error('Registry.getFeatured() ist veraltet und weicht von Registry.featured ab.');
+    }
+    const planned = Object.values(H.Registry.getCategories()).reduce((sum, category) => sum + Number(category.count || 0), 0);
+    if (H.Registry.totalCount() !== liveIds.length + planned) {
+      throw new Error('Registry.totalCount() berücksichtigt nicht die aktuelle Registry-Liste.');
+    }
+    return liveIds;
+  });
   const featuredCards = root.locator('.hdx-grid > button[data-launch]');
   const renderedFeaturedIds = await featuredCards.evaluateAll(buttons => buttons.map(button => button.dataset.launch));
   if (renderedFeaturedIds.length !== featuredIds.length || JSON.stringify(renderedFeaturedIds) !== JSON.stringify(featuredIds)) {
