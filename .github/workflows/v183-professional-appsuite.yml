@@ -3,9 +3,11 @@ on:
   pull_request:
     branches:
       - work-v167-medical-apps
+      - work-v183-professional-appsuite
     paths:
       - 'index.html'
       - 'js/haldo-v183-professional-appsuite.js'
+      - 'js/haldo-system-center.js'
       - 'js/haldo-human-3d-engine.js'
       - 'js/haldo-living-identity.js'
       - 'scripts/test-v183-professional-appsuite.mjs'
