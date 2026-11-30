@@ -49,8 +49,8 @@
     },
     {
       "path": ".github/workflows/validate-visual-assets.yml",
-      "size": 1744,
-      "sha": "c7018dec5989d19d0a1073bc87c4e67453bcd576",
+      "size": 1810,
+      "sha": "eb5b6caf1dffd9d8dd777a509d8ee5a33a66dcd8",
       "type": "Workflow-Konfiguration",
       "area": "System & Infrastruktur",
       "status": "quality-tooling"
