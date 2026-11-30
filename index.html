@@ -1380,9 +1380,9 @@ HalDo.Calc = {
       const inp = document.getElementById('calc-input'), res = document.getElementById('calc-result');
       const evalExpr = () => {
         try {
-          const v = inp.value.replace(/[^0-9+\-*/.() ]/g, '');
+          const v = inp.value.trim();
           if (!v) { res.textContent = ''; return; }
-          const r = Function('"use strict"; return (' + v + ')')();
+          const r = HalDo.SafeMath.evaluate(v);
           res.textContent = '= ' + r;
         } catch(e) { res.textContent = ''; }
       };
@@ -4166,7 +4166,7 @@ HalDo.Calc = {
           v = v.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos').replace(/tan/g, 'Math.tan')
                .replace(/log/g, 'Math.log10').replace(/ln/g, 'Math.log')
                .replace(/√/g, 'Math.sqrt').replace(/π/g, 'Math.PI').replace(/e/g, 'Math.E');
-          const r = Function('"use strict"; return (' + v + ')')();
+          const r = HalDo.SafeMath.evaluate(v);
           res.textContent = '= ' + (Math.round(r * 1e10) / 1e10);
         } catch(e) { res.textContent = ''; }
       };
@@ -5613,8 +5613,8 @@ HalDo.MathSolver = {
             return;
           }
           // General expression
-          const v = inp.replace(/[^0-9+\-*/.() ]/g, '');
-          const result = Function('"use strict"; return (' + v + ')')();
+          const v = inp;
+          const result = HalDo.SafeMath.evaluate(v);
           res.innerHTML = `<span style="color:var(--accent)">= ${result}</span>`;
         } catch(e) { res.textContent = 'Fehler beim Lösen'; }
       };
