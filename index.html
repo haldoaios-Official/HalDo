@@ -7921,8 +7921,110 @@ HalDo.Terminal = {
         reload: () => location.reload(),
         echo: (args) => write(args.join(' ')),
         calc: (args) => {
-          try { write('= ' + Function('"use strict"; return (' + args.join(' ') + ')')()); }
-          catch(e) { write('Fehler: ' + e.message, '#ff5050'); }
+          const source = args.join(' ').trim();
+          try {
+            if (!source) throw new Error('Bitte einen Rechenausdruck eingeben.');
+            const tokens = [];
+            const pattern = /\\s*(?:(\\d+(?:\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?|([A-Za-z]+)|(\\*\\*|[()+\\-*/%,]))/y;
+            let position = 0;
+            while (position < source.length) {
+              pattern.lastIndex = position;
+              const match = pattern.exec(source);
+              if (!match) {
+                if (!source.slice(position).trim()) break;
+                throw new Error('Ungültiges Zeichen im Rechenausdruck.');
+              }
+              position = pattern.lastIndex;
+              if (match[1] !== undefined) {
+                const value = Number(match[1] + (match[2] || ''));
+                if (!Number.isFinite(value)) throw new Error('Ungültige Zahl.');
+                tokens.push({ type:'number', value });
+              } else if (match[3] !== undefined) {
+                tokens.push({ type:'name', value:match[3].toLowerCase() });
+              } else {
+                tokens.push({ type:'operator', value:match[4] });
+              }
+            }
+
+            let cursor = 0;
+            const peek = () => tokens[cursor];
+            const take = (value) => {
+              if (peek() && peek().value === value) { cursor++; return true; }
+              return false;
+            };
+            const parseExpression = () => {
+              let value = parseTerm();
+              while (peek() && (peek().value === '+' || peek().value === '-')) {
+                const op = tokens[cursor++].value;
+                const right = parseTerm();
+                value = op === '+' ? value + right : value - right;
+              }
+              return value;
+            };
+            const parseTerm = () => {
+              let value = parseUnary();
+              while (peek() && ['*','/','%'].includes(peek().value)) {
+                const op = tokens[cursor++].value;
+                const right = parseUnary();
+                if ((op === '/' || op === '%') && right === 0) throw new Error('Division durch null ist nicht erlaubt.');
+                value = op === '*' ? value * right : op === '/' ? value / right : value % right;
+              }
+              return value;
+            };
+            const parseUnary = () => {
+              if (take('+')) return parseUnary();
+              if (take('-')) return -parseUnary();
+              return parsePower();
+            };
+            const parsePower = () => {
+              const value = parsePrimary();
+              if (take('**')) return Math.pow(value, parseUnary());
+              return value;
+            };
+            const parsePrimary = () => {
+              const token = peek();
+              if (!token) throw new Error('Unvollständiger Rechenausdruck.');
+              if (take('(')) {
+                const value = parseExpression();
+                if (!take(')')) throw new Error('Schließende Klammer fehlt.');
+                return value;
+              }
+              if (token.type === 'number') { cursor++; return token.value; }
+              if (token.type === 'name') {
+                cursor++;
+                const constants = { pi:Math.PI, e:Math.E };
+                if (Object.prototype.hasOwnProperty.call(constants, token.value)) return constants[token.value];
+                const functions = {
+                  abs:Math.abs, sqrt:Math.sqrt, round:Math.round, floor:Math.floor,
+                  ceil:Math.ceil, min:Math.min, max:Math.max, pow:Math.pow,
+                  sin:Math.sin, cos:Math.cos, tan:Math.tan, log:Math.log, exp:Math.exp
+                };
+                if (!Object.prototype.hasOwnProperty.call(functions, token.value) || !take('(')) {
+                  throw new Error('Unbekannte Funktion oder Konstante: ' + token.value);
+                }
+                const values = [];
+                if (!take(')')) {
+                  do { values.push(parseExpression()); } while (take(','));
+                  if (!take(')')) throw new Error('Schließende Klammer fehlt.');
+                }
+                const fn = functions[token.value];
+                if ((['min','max'].includes(token.value) && values.length < 1) ||
+                    (!['min','max','pow'].includes(token.value) && values.length !== 1) ||
+                    (token.value === 'pow' && values.length !== 2)) {
+                  throw new Error('Falsche Anzahl von Funktionsargumenten.');
+                }
+                return fn.apply(Math, values);
+              }
+              throw new Error('Unerwartetes Zeichen im Rechenausdruck.');
+            };
+
+            const result = parseExpression();
+            if (cursor !== tokens.length) throw new Error('Unerwarteter Rest im Rechenausdruck.');
+            if (!Number.isFinite(result)) throw new Error('Das Ergebnis ist keine endliche Zahl.');
+            write('= ' + result);
+          } catch(e) {
+            write('Fehler: ' + e.message, '#ff5050');
+          }
         },
         theme: (args) => {
           if (args[0] && ['holo','cyborg','gold','matrix','crimson','sunset','ice'].includes(args[0])) { HalDo.Theme.set(args[0]); write('Theme: ' + args[0]); }
