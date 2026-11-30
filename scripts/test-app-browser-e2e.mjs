@@ -46,6 +46,7 @@ try {
     window.__haldoOriginalSound = H.Sound?.play;
     H.Launch = app => window.__haldoLaunchCalls.push(app.id);
     if (H.Sound) H.Sound.play = () => {};
+    H.WelcomeExperience?.close?.();
     H.AppBrowser.open();
   });
 
