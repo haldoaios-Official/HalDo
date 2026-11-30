@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "branch": "test/haldo-app-browser-e2e-20261130",
-    "commit": "70e24f986ec536e38d0b9839c8a5aade364de3ba"
+    "commit": "53cb019f13bcd73750e4ff6946886b8c1b3fbecd"
   },
   "generatedAt": "2026-11-29",
   "fileCount": 752,
@@ -785,8 +785,8 @@
     },
     {
       "path": "index.html",
-      "size": 965724,
-      "sha": "8d82379cfa2821fc8a1adced7d01dc7bedd0eff9",
+      "size": 965811,
+      "sha": "036b8d6ee514d9b91b92fd82b3d1302d10c6b428",
       "type": "HTML-Seite",
       "area": "System & Infrastruktur",
       "status": "main-entry"
