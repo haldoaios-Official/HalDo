@@ -371,7 +371,7 @@
       '<button type="button" data-launch="anatomy">🦴 3D Anatomie Pro Max</button>' +
       '<button type="button" data-launch="visual-experience">🌌 Visual Experience</button>' +
       '<button type="button" data-launch="app-registry">📦 App-Registry</button>' +
-      '<button type="button" data-tab="project">🗂️ Projekt-Explorer</button>' +
+      '' +
       '</div></section>';
   }
 
