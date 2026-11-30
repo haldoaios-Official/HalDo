@@ -42,5 +42,6 @@ The current working branch embeds the existing native modules directly in the en
 - The Music Studio module provides a step sequencer, arrangement, piano roll, mixer, master controls, local project persistence/import, WAV rendering/export, and MIDI export.
 - The Video Studio module provides local video import, clip selection and trim points, preview, title overlays, project metadata save/open, and browser-dependent WebM recording/export.
 - The two former external script tags for `music-studio-pro.js` and `video-studio-pro.js` are removed from the page tail so these modules are loaded inline from `index.html`.
+- The central `HalDo.Launch` route map explicitly dispatches the existing `music-studio` and `video-studio` registry IDs to their inline module APIs, with a guarded not-ready message.
 
 This snapshot does **not** certify device/browser compatibility or a complete professional DAW/NLE feature set. No browser acceptance run is claimed here. AI image generation, photorealistic living crew/avatar animation, AI video generation, multitrack audio recording, advanced color grading, and cross-device project/media management remain separate implementation and verification work unless proven elsewhere in the codebase.
