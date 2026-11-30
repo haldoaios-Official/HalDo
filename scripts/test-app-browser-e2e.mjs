@@ -252,7 +252,8 @@ try {
   await backupWelcomeButton.waitFor({ state: 'visible', timeout: 10000 });
   await backupWelcomeButton.click();
   await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 6000 });
-  const backupRoot = page.locator('#winLayer .window .hdp157-root').last();
+  await page.waitForFunction(() => window.__haldoBackupCalls === 1, null, { timeout: 10000 });
+  const backupRoot = page.locator('#winLayer [id^="hdp157-backup-"]').last();
   await backupRoot.waitFor({ state: 'visible', timeout: 15000 });
   const backupResult = await backupRoot.evaluate(root => ({
     moduleCalls: window.__haldoBackupCalls,
