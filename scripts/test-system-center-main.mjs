@@ -120,7 +120,7 @@ try {
 
   await center.locator('.hsc-tabs [data-tab="health"]').click();
   assert.equal(await center.locator('.hsc-check-list article').count(), 9);
-  await center.getByText('Systemprüfung', { exact:true }).waitFor();
+  await center.getByRole('heading', { name:'Systemprüfung', exact:true }).waitFor();
   pass('Systemdiagnose zeigt neun technische Verfügbarkeitsprüfungen.');
 
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
