@@ -7842,7 +7842,7 @@ HalDo.CodeEditor = {
       let timeoutId = null;
       let finishId = null;
 
-      ta.value = HalDo.Store.get(KEY, 'console.log("Hallo HalDo!");\\nlet x = 2 + 3;\\nconsole.log("2+3 =", x);');
+      ta.value = HalDo.Store.get(KEY, 'console.log("Hallo HalDo!");\nlet x = 2 + 3;\nconsole.log("2+3 =", x);');
 
       const releaseWorker = () => {
         if (timeoutId) clearTimeout(timeoutId);
@@ -7857,7 +7857,7 @@ HalDo.CodeEditor = {
       };
 
       const appendOutput = (value) => {
-        out.textContent += String(value) + '\\n';
+        out.textContent += String(value) + '\n';
         out.scrollTop = out.scrollHeight;
       };
 
@@ -7886,7 +7886,7 @@ HalDo.CodeEditor = {
         "    self.postMessage({ type:'error', text:(error && error.name ? error.name + ': ' : '') + (error && error.message ? error.message : String(error)) });",
         "  }",
         "};"
-      ].join('\\n');
+      ].join('\n');
 
       run.onclick = () => {
         releaseWorker();
