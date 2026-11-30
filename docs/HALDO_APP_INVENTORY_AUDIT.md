@@ -1,96 +1,125 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-**Prüfdatum:** 30.11.2026  
-**Geprüfter Hauptzweig:** main  
-**Geprüfter Commit:** b6a0536a79cbbc589482a207f110634eb9b09074  
-**Hauptdatei:** index.html (948.526 Zeichen, 13.297 Zeilen im abgerufenen Inhalt)  
-**Prüfart:** statische Quellcode-/Registry-Prüfung mit reproduzierbarem Node-Vertragstest. Kein vollständiger visueller Browser-, Mobil- oder klinischer Abnahmetest.
+Prüfdatum: 30.11.2026
+Geprüfter Hauptzweig: main
+Geprüfter Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
+index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
+System-Center-Modul: js/haldo-system-center.js – Blob-SHA 5d5deddf3301b13bb4086fd6e5f1c6aa00bae140
 
-## 1. Verifizierter Registry-Bestand
+Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 85 Apps, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
+
+## 1. Verifizierter Registry- und A–Z-Bestand
 
 | Kennzahl | Ergebnis | Einordnung |
 |---|---:|---|
-| Geplante Kapazität | 375 | Summe der Sollplätze aus 26 Kategorien, keine Zahl fertiger Apps |
+| Geplante A–Z-Kapazität | 375 | Summe der Sollplätze aus 26 Kategorien, keine Zahl fertig gebauter Apps |
 | Basis-Registry in index.html | 71 | Statische featured-Ausgangsliste |
-| Zusätzliche eindeutige Registry-IDs | 13 | Werden später im Hauptskript registriert |
-| Erwartete eindeutige Registry-Einträge | 84 | Statischer Codepfad-Bestand nach den dokumentierten Ergänzungen |
-| A–Z-Kategorien | 26 | A bis Z, in der Kategorie-Definition vorhanden |
-| Kategorie-Zuordnungen | 140 | Roh-Zuordnungen aus categoryApps |
-| Unterschiedliche IDs in Kategorie-Zuordnungen | 107 | Nach Entfernen wiederholter IDs |
-| Wiederholte Kategorie-Platzierungen | 33 | Mehrfachzuordnungen derselben ID |
-| Kategorie-IDs ohne Registry-Eintrag | 45 | Werden nicht als benannte Registry-App aufgelöst |
-| Registry-Einträge ohne A–Z-Zuordnung | 22 | Sind registriert, aber keiner Kategorie im aktuellen Master-Mapping zugeordnet |
+| Dynamische Zusatz-IDs aus index.html | 13 | Werden später im Hauptskript registriert |
+| System-Center-Registry-ID | 1 | Wird vom geladenen Modul js/haldo-system-center.js zur Laufzeit ergänzt |
+| Erwartete Registry nach Modulstart | **85** | 71 + 13 + 1; im Chromium-Test auf der Haupt-Shell sichtbar bestätigt |
+| A–Z-Kategorien | 26 | A bis Z |
+| Basis-Zuordnungen aus categoryApps | 140 | Statische Master-Zuordnungen in index.html |
+| Unterschiedliche IDs in der Basis-Zuordnung | 107 | Nach Entfernen wiederholter IDs |
+| Wiederholte Basis-Platzierungen | 33 | Mehrfachzuordnungen derselben ID |
+| Zusätzliche System-Center-Platzierung | 1 | Laufzeitergänzung in Kategorie S |
+| Live-Zuordnungen im System Center | **141** | 140 Basis-Platzierungen + System Center |
+| Unterschiedliche Live-Kategorie-IDs | **108** | 107 Basis-IDs + system-center |
+| Kategorie-IDs ohne Registry-Eintrag | 45 | Noch nicht als Registry-App aufgelöst |
+| Registry-Einträge ohne A–Z-Zuordnung | 22 | Registriert, aber im aktuellen A–Z-Mapping nicht zugeordnet |
 
-Die 13 zusätzlichen eindeutigen IDs sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter.
+Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Das System Center ergänzt system-center selbst, also insgesamt 85 Registry-IDs nach dem Modulstart.
 
-**Wichtige Abgrenzung:** 84 Registry-Einträge sind weder 84 vollständig entwickelte Apps noch 84 fachlich abgenommene Funktionen. Der zentrale Launcher besitzt für Apps ohne eigenständigen Handler einen generischen Fallback. Ein Registry-Eintrag oder eine Startkachel ist deshalb kein Fertig-Nachweis.
+**Wichtige Abgrenzung:** 85 Registry-Einträge sind weder 85 vollständig entwickelte Apps noch 85 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
 ## 2. App-Browser – korrigierter Befund
 
-In index.html existieren zwei Entwicklungsstände des App-Browsers:
+In index.html existieren mehrere Entwicklungsstände des App-Browsers:
 
 - Eine ältere Implementierung verwendet statische Beispielkarten (CAT_APPS) und begrenzt die Featured-Ausgabe auf 20 Einträge.
-- Eine spätere Implementierung überschreibt H.AppBrowser. Diese aktive Version liest die Liste aus H.Registry.featured, bietet Suche und Kategorien und zeigt die Registry-Liste ohne die alte 20er-Begrenzung.
-- Die Kategorieansicht nutzt namedForCategory() aus dem Master-Mapping.
+- Eine spätere Implementierung überschreibt H.AppBrowser. Diese aktive Version liest die Liste aus H.Registry.featured, bietet Suche und Kategorien und rendert die vollständige gefilterte Registry-Liste.
+- Die Kategorieansicht nutzt namedForCategory() aus dem A–Z-Master-Mapping.
 
-Damit war die frühere Aussage, der aktive App-Browser zeige nur die ersten 20 Apps und ausschließlich statische Kategorien, nicht korrekt. Der ältere Code steht zwar noch in der Datei, ist aber nicht die zuletzt zugewiesene H.AppBrowser-Implementierung.
+Die ältere 20er-Implementierung bleibt im Quelltext, ist aber nicht die zuletzt zugewiesene aktive App-Browser-Version. Der Registry-Vertragstest prüft diese Reihenfolge und die Live-Registry-Quelle.
 
-Offen bleibt die fachliche Abnahme der einzelnen Launcher: Der generische Fallback muss als „In Arbeit“ oder „Geplant“ kenntlich bleiben und darf nicht als voll funktionsfähige App erscheinen.
+## 3. System Center Pro – jetzt in main
 
-## 3. System Center
+PR #27 hat das System Center als eigenständiges Modul in die aktuelle Haupt-Shell portiert und erfolgreich in main integriert.
 
-Der aktuelle main-Stand enthält eine App-Registry-Oberfläche und System Diagnostics. Das ist nicht dasselbe wie ein vollständiges System Center Pro mit Datei-/Modul-Explorer, Lifecycle-Status, Fehlerhistorie und Prüfstatus pro App.
+- Modul: js/haldo-system-center.js
+- Einbindung: index.html lädt das Modul nach den bestehenden Musik-/Videomodulen.
+- Registry: Das Modul ergänzt system-center in H.Registry.featured.
+- A–Z: Es erweitert H.Master.getCategoryApps('S'), ohne die geplante Gesamtkapazität von 375 zu verändern.
+- Launcher: H.Launch öffnet die System-Center-Oberfläche über die stabile App-ID.
+- Diagnose: Die Oberfläche liest die tatsächlich laufende Registry, die A–Z-Kategorien, den Launcher und die verfügbaren technischen Schnittstellen.
 
-PR #24 ergänzt ein eigenes js/haldo-system-center.js auf dem Branch integration/haldo-v183-system-center-20261130-r2. Der zugehörige Actions-Lauf #62 war erfolgreich. Der PR zielt jedoch auf work-v183-professional-appsuite, nicht direkt auf main; diese Basis gehört zur noch offenen v183-Arbeitskette. Der erfolgreiche Lauf ist daher kein Nachweis einer Integration in die Hauptversion.
+Die fünf geprüften Bereiche sind:
+1. Übersicht
+2. Apps
+3. A–Z
+4. Funktion & Abhängigkeiten
+5. Systemprüfung
 
-**Nächster Schritt:** System Center auf einer aktuellen main-Basis neu aufsetzen oder sauber übertragen und gegen genau dieselbe Registry testen. Keine zweite konkurrierende Registry-/Runtime-Wahrheit einführen.
+Der Chromium-Smoke-Test scripts/test-system-center-main.mjs läuft gegen die echte index.html auf einer lokalen Test-Shell. Er prüft den Modulstart, Registry-/Launcher-/S-Zuordnung, alle fünf Tabs, alle 26 Kategorien, die 85 sichtbaren Registry-Einträge, den Funktionsaudit und die neun technischen Diagnosepunkte.
+
+**Abnahme:** PR #27 wurde mit Commit b505ae264ea1d6d9e79d8b2060403d30b17f66b7 gemergt. Der abschließende PR-Testlauf #46454300390 war erfolgreich; auch die Update-Center- und Welcome-Regressionstests #46454300428 und #46454300389 waren erfolgreich. Der erste Chromium-Lauf hatte einen mehrdeutigen Testselektor, nicht einen Produktfehler; der Selektor wurde präzisiert und der vollständige zweite Lauf bestand.
+
+**Grenze:** „Modul vorhanden“ oder „Route gefunden“ bleibt ein statischer Nachweis. Das Funktionsaudit kennzeichnet ausdrücklich, dass App-Klicks und die vollständige fachliche Funktionsabnahme je App separat erfolgen müssen. Die neun Systemprüfungen sind technische Verfügbarkeitsprüfungen, keine externe Sicherheitsprüfung.
+
+PR #24 bleibt als eigener PR auf der v183-Arbeitskette. Das System Center aus PR #27 wurde unabhängig davon direkt auf aktuellem main integriert; PR #24 als Ganzes wurde nicht in main gemergt.
 
 ## 4. Arztbuch und 3D-Anatomie
 
-Es gibt im Repository unterschiedliche Anatomie-Einstiege, die getrennt behandelt werden müssen:
+Unterschiedliche Anatomie-Einstiege müssen weiterhin getrennt betrachtet werden:
 
 - index.html enthält eine integrierte H.Anatomy3D-Oberfläche; der Arztbuch-Einstieg wird im Code mit diesem Viewer verbunden.
-- Die eigenständige anatomie.html lädt im geprüften main-Stand weiterhin das GLB über eine externe raw.githubusercontent.com-Quelle.
+- Die eigenständige anatomie.html lädt im zuvor geprüften Hauptstand das GLB über eine externe raw.githubusercontent.com-Quelle.
 - Ein eigenständiges HTML-Dokument, ein Viewer-Modul und ein lokaler Modellbestand sind nicht automatisch dieselbe startbare und validierte Funktion.
 - Anatomie-GLBs dürfen nicht als Avatar-Assets umgedeutet werden. Modellquelle, Lizenz-/Rechtekette, Profilzuordnung, Kamera/Bounds, Fehlerzustand und mobile Bedienung sind getrennt zu prüfen.
 
-PR #21 für lokale Anatomieprofile liegt auf einer gestapelten Feature-Basis und ist nicht in main. Seine eigene Beschreibung kennzeichnet Quellen-/Lizenzprüfungen und Teile der Profilanpassung als offen. Diese Arbeit darf deshalb nicht als bereits veröffentlichte lokale Anatomie-Funktion gezählt werden.
+PR #21 für lokale Anatomieprofile liegt auf einer gestapelten Feature-Basis und ist nicht Teil dieser main-Integration. Quellen-/Lizenzprüfungen und Teile der Profilanpassung waren als offen gekennzeichnet. Die lokale Anatomie-Funktion darf deshalb nicht allein aufgrund eines vorhandenen Modells als vollständig veröffentlicht gezählt werden.
 
 ## 5. Musik- und Videostudio
 
 PR #6 „Integrate native HalDo Music & Video Studio Pro into v166“ ist in main gemergt. Das ist die Basisintegration der nativen Studio-Module.
 
-PR #25 „HalDo Living Music & Video Studios“ ist dagegen weiterhin Draft und nicht gemergt. Der Actions-Lauf #371 war erfolgreich. Die PR-Beschreibung hält zugleich ausdrücklich fest:
+PR #25 „HalDo Living Music & Video Studios“ ist weiterhin Draft und nicht gemergt. Sein erfolgreicher CI-Lauf ersetzt nicht die offenen realen Medienabnahmen. Die PR-Beschreibung hält unter anderem fest:
 - erfolgreicher Export echter importierter Quellvideos zu WebM ist noch nicht abgenommen;
 - der KI-Bildgenerierungs-Endpunkt und Provider-Adapter sind nicht implementiert;
 - die Galerie ist nur sitzungsbezogen;
 - die Live-Production-World-Statusanzeige ist noch eine manuelle Vorschau.
 
-Der grüne CI-Lauf deckt die dokumentierten Tests ab, ersetzt aber nicht die noch offene Medienabnahme. PR #25 bleibt daher außerhalb von main, bis die realen Export- und Integrationsfälle geprüft sind.
+PR #25 bleibt daher außerhalb von main, bis die realen Import-/Export- und Integrationsfälle geprüft sind.
 
-## 6. Aktueller Integrationsstand
+## 6. Aktueller Integrations- und Veröffentlichungsstand
 
-Zum geprüften Zeitpunkt sind diese drei PRs in main bestätigt:
+Zum geprüften Zeitpunkt sind mindestens diese PRs in main bestätigt:
 - PR #4 – Update Center v166
 - PR #6 – native Music & Video Studio Pro
 - PR #11 – Welcome Experience Build-Metadaten
+- PR #26 – aktualisiertes Registry-/Projekt-Audit plus reproduzierbarer Vertragstest
+- PR #27 – System Center Pro auf der aktuellen Haupt-Shell
 
-Der aktuelle main-Head ist b6a0536a79cbbc589482a207f110634eb9b09074. Die Branch-Metadaten weisen keine aktivierte Branch-Protection und keine verpflichtenden Statusprüfungen aus. Deshalb müssen Merge-Entscheidungen weiterhin anhand der tatsächlichen PR-Checks, Browsernachweise und Abhängigkeiten getroffen werden; ein grüner Einzelworkflow allein genügt nicht.
+Aktueller main-Head: b505ae264ea1d6d9e79d8b2060403d30b17f66b7.
 
-Der ältere PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in main liegt. Sein gesamter Diff ist deshalb kein geeigneter Merge-Kandidat. Die aktualisierte Bestandsdokumentation wird getrennt und auf dem aktuellen main-Stand geführt.
+**GitHub Pages:** Nach PR #27 waren sowohl der eigene Deploy-Workflow #46454468838 als auch der verwaltete Pages-Build-/Deployment-Lauf #46454467232 erfolgreich. Das Deployment dieses main-Commits ist damit bestätigt. Ein früherer eigener Deploy-Lauf direkt nach PR #26 hatte einen Artefakt-Metadatenfehler, während der verwaltete Pages-Lauf erfolgreich war; der anschließende PR #27-Deploy lief vollständig erfolgreich durch.
+
+PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in main liegt. Sein gesamter Diff ist deshalb kein geeigneter Merge-Kandidat; nur unabhängige noch benötigte Änderungen dürfen separat übertragen werden.
 
 ## 7. Verbindliche nächste Arbeitsschritte
 
-1. Registry-/Kategorie-Mapping konsistent halten: die 45 fehlenden IDs fachlich registrieren oder als geplante Plätze ausweisen; die 22 unzugeordneten Registry-Einträge korrekt einordnen.
-2. Pro Registry-Eintrag einen ehrlichen Reifegrad führen: **Geplant**, **In Arbeit** oder **Benutzbar / geprüft**.
-3. System Center auf der aktuellen Hauptversion integrieren und alle 26 Kategorien, 84 Registry-Einträge, Startziele und Prüfstatus aus derselben Datenquelle darstellen.
-4. App-Launcher für jede als benutzbar markierte App mit eigenem Integrationstest nachweisen.
-5. Arztbuch und Anatomie über einen kanonischen Startweg verbinden, Modellquellen und Rechte prüfen und die Avatar-/Anatomie-Assets strikt getrennt halten.
+1. Die 45 Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen: existiert ein Modul, ist es nur geplant oder fehlt eine Start-/Registrierungsverknüpfung?
+2. Die 22 registrierten Apps ohne A–Z-Zuordnung den passenden Kategorien zuordnen oder bewusst als System-/Sondermodule kennzeichnen.
+3. Das System Center als zentrale Inventaransicht nutzen und pro App den Status Geplant, In Arbeit, Modul vorhanden – Test offen oder Benutzbar / konkret geprüft ausweisen.
+4. App-Launcher für als benutzbar markierte Apps mit eigenen reproduzierbaren Browserabläufen nachweisen.
+5. Arztbuch und Anatomie über einen kanonischen Startweg verbinden, Modellquellen und Rechte prüfen und Avatar-/Anatomie-Assets strikt getrennt halten.
 6. Musik-/Videostudio getrennt abnehmen: reale Quelldatei importieren, dekodieren, Vorschau, Audio, Export, Fehler- und Ressourcen-Cleanup testen.
 7. Nach jeder Integration den neuen main-Commit, CI-Status und den veröffentlichten Pages-Stand separat kontrollieren.
 
 ## 8. Reproduzierbarkeit
 
-Der Vertragstest scripts/test-app-inventory-audit.mjs prüft die Registry-Ausgangsliste, die erwarteten dynamischen Ergänzungen, die 26 Kategorie-Sollwerte, die Kategorie-Zuordnungen und die zuletzt definierte App-Browser-Version. Der Workflow .github/workflows/validate-app-inventory-audit.yml führt diesen Test bei relevanten Pull-Request-Änderungen aus.
+Die Prüfungen liegen in:
+- scripts/test-app-inventory-audit.mjs – Registry-, A–Z- und aktive App-Browser-Vertragsprüfung einschließlich der System-Center-Erweiterung.
+- scripts/test-system-center-main.mjs – Chromium-Smoke-Test des System Centers auf der aktuellen main-Shell.
+- .github/workflows/validate-app-inventory-audit.yml – Syntax-, Inventar- und Browserprüfung bei Pull Requests mit betroffenen Dateien.
 
-Die Prüfzahlen sind bewusst als statischer Codebestand beschrieben. Browser-, Geräte-, Medien-, Sicherheits- und medizinische Fachabnahmen bleiben separate Freigabeschritte.
+Die Zählwerte beschreiben Registry-/Kategorie-Code und den nachgewiesenen Browser-Snapshot, nicht den fachlichen Fertigstellungsgrad aller Apps. Browser-, Geräte-, Medien-, Sicherheits- und medizinische Fachabnahmen bleiben getrennte Freigabeschritte.
