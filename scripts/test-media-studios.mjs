@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
@@ -109,6 +110,33 @@ try {
   await musicRoot.locator('#hdms-arrangement-fill').click();
   assert.match(await musicRoot.locator('#hdms-status').innerText(), /alle 8 Takte/);
   pass('Music Studio: Groove erzeugen, Arrangement öffnen und Pattern auf acht Takte verteilen.');
+  await musicRoot.locator('#hdms-play').click();
+  await musicRoot.locator('#hdms-play').filter({ hasText:'Pause' }).waitFor({ state:'visible' });
+  await page.waitForTimeout(300);
+  await musicRoot.locator('#hdms-stop').click();
+  assert.match(await musicRoot.locator('#hdms-status').innerText(), /Wiedergabe gestoppt/);
+  pass('Music Studio: Web Audio Wiedergabe startet nach Nutzeraktion und lässt sich sauber stoppen.');
+
+  await musicRoot.locator('[data-tab="master"]').click();
+  const wavDownloadPromise = page.waitForEvent('download');
+  await musicRoot.locator('#hdms-export').click();
+  const wavDownload = await wavDownloadPromise;
+  const wavBytes = await fs.readFile(await wavDownload.path());
+  assert.equal(wavBytes.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wavBytes.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(wavBytes.readUInt32LE(24), 44100);
+  assert.ok(wavBytes.readUInt32LE(40) > 0, 'WAV data chunk must not be empty.');
+  pass('Music Studio: WAV-Export erzeugt eine lesbare PCM-Datei mit 44,1-kHz-Samplerate.');
+
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  const midiDownloadPromise = page.waitForEvent('download');
+  await musicRoot.locator('#hdms-midi-export').click();
+  const midiDownload = await midiDownloadPromise;
+  const midiBytes = await fs.readFile(await midiDownload.path());
+  assert.equal(midiBytes.toString('ascii', 0, 4), 'MThd');
+  assert.equal(midiBytes.toString('ascii', 14, 18), 'MTrk');
+  pass('Music Studio: MIDI-Export enthält gültige MThd-/MTrk-Header.');
+
 
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('[id$="-root"].hdvs-root');
@@ -132,6 +160,61 @@ try {
   assert.equal(await videoRoot.locator('#hdvs-project-name').inputValue(), 'E2E Projekt');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'Testtitel');
   pass('Video Studio: Titel-Overlay, Position und Projektdatei mit erneut zuzuordnendem Quellclip laden.');
+  const generatedVideo = await page.evaluate(async () => {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+      throw new Error('Chromium test runtime lacks MediaRecorder/canvas.captureStream.');
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 160; canvas.height = 90;
+    const context = canvas.getContext('2d');
+    const stream = canvas.captureStream(12);
+    const recorder = new MediaRecorder(stream, {mimeType:'video/webm;codecs=vp8'});
+    const chunks = [];
+    const stopped = new Promise(resolve => {
+      recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
+      recorder.onstop = resolve;
+    });
+    recorder.start();
+    const started = performance.now();
+    await new Promise(resolve => {
+      function paint(now) {
+        context.fillStyle = (Math.floor((now - started) / 100) % 2) ? '#ff3355' : '#22bbdd';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        if (now - started < 900) requestAnimationFrame(paint); else resolve();
+      }
+      requestAnimationFrame(paint);
+    });
+    recorder.stop();
+    await stopped;
+    stream.getTracks().forEach(track => track.stop());
+    const blob = new Blob(chunks, {type:'video/webm'});
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return {type:blob.type,base64:btoa(binary),size:blob.size};
+  });
+  assert.ok(generatedVideo.size > 1000, 'Generated WebM test fixture must contain media data.');
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-test-source.webm', mimeType:'video/webm',
+    buffer:Buffer.from(generatedVideo.base64, 'base64')
+  });
+  await videoRoot.getByText('haldo-test-source.webm').waitFor({state:'visible'});
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({state:'visible'});
+
+  // Inject a deterministic failure during export setup. The export UI must recover,
+  // report the error, and remain usable instead of leaving its button disabled.
+  await page.evaluate(() => {
+    window.__haldoOriginalMediaStream = window.MediaStream;
+    window.MediaStream = function () { throw new Error('Injected MediaStream setup failure'); };
+  });
+  await videoRoot.locator('#hdvs-export').click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Videoexport fehlgeschlagen'}).waitFor({state:'visible'});
+  assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
+  await page.evaluate(() => { window.MediaStream = window.__haldoOriginalMediaStream; });
+  pass('Video Studio: Export-Setup-Fehler wird abgefangen und setzt die Export-Schaltfläche zuverlässig zurück.');
+
 
   assert.deepEqual(errors, [], 'Chromium meldete JavaScript-Laufzeitfehler: ' + errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Laufzeitfehler in den getesteten Studioabläufen.');
