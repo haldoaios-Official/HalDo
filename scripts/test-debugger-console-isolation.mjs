@@ -50,6 +50,7 @@ try {
     'Debugger.open() darf die globale console.error-Funktion nicht ersetzen.');
 
   await page.locator('#db-check').waitFor({ state: 'visible', timeout: 15000 });
+  await page.waitForFunction(() => ['db-check', 'db-export', 'db-clear'].every(id => typeof document.getElementById(id)?.onclick === 'function'), null, { timeout: 10000 });
   await page.locator('#db-check').click();
   const checkOutput = await page.locator('#db-out').innerText();
   assert.match(checkOutput, /HalDo\.Tasks/, 'System-Check muss weiterhin Modullisten anzeigen.');
