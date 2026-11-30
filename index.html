@@ -8009,7 +8009,7 @@ HalDo.ApiTester = {
         const timeout = setTimeout(() => controller.abort(), 15000);
         sendButton.disabled = true;
         sendButton.textContent = '⏳ Anfrage läuft…';
-        output.textContent = method + ' ' + requestUrl.href + '\\nAnfrage wird gesendet…';
+        output.textContent = method + ' ' + requestUrl.href + '\nAnfrage wird gesendet…';
 
         try {
           const options = {
@@ -8034,18 +8034,18 @@ HalDo.ApiTester = {
 
           output.textContent =
             'Status: ' + response.status + ' ' + response.statusText +
-            '\\nMethode: ' + method +
-            '\\nURL: ' + response.url +
-            '\\n\\n' + formattedBody.slice(0, maxOutputLength) +
-            (formattedBody.length > maxOutputLength ? '\\n\\n[Antwort gekürzt: Anzeige auf 100.000 Zeichen begrenzt]' : '');
+            '\nMethode: ' + method +
+            '\nURL: ' + response.url +
+            '\n\n' + formattedBody.slice(0, maxOutputLength) +
+            (formattedBody.length > maxOutputLength ? '\n\n[Antwort gekürzt: Anzeige auf 100.000 Zeichen begrenzt]' : '');
 
           if (response.ok) HalDo.Sound.play('success');
-          else output.textContent = '⚠️ HTTP-Fehlerantwort\\n' + output.textContent;
+          else output.textContent = '⚠️ HTTP-Fehlerantwort\n' + output.textContent;
         } catch (error) {
           output.textContent = error && error.name === 'AbortError'
             ? '⏱ Zeitüberschreitung: Die Anfrage wurde nach 15 Sekunden abgebrochen.'
             : '❌ Anfrage fehlgeschlagen: ' + (error && error.message ? error.message : String(error)) +
-              '\\nHinweis: Der Zielserver muss Browser-Anfragen (CORS) erlauben.';
+              '\nHinweis: Der Zielserver muss Browser-Anfragen (CORS) erlauben.';
         } finally {
           clearTimeout(timeout);
           sendButton.disabled = false;
