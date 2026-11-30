@@ -177,13 +177,15 @@ try {
       recorder.onerror = event => reject(event.error || new Error('WebM-Aufnahme fehlgeschlagen.'));
       recorder.onstop = resolve;
     });
-    recorder.start();
-    for (let frame = 0; frame < 18; frame++) {
+    recorder.start(250);
+    const videoTrack = stream.getVideoTracks()[0];
+    for (let frame = 0; frame < 36; frame++) {
       context.fillStyle = frame % 2 ? '#245' : '#482';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.fillStyle = '#fff'; context.font = '24px sans-serif';
       context.fillText('HalDo ' + frame, 24, 90);
-      await new Promise(resolve => setTimeout(resolve, 85));
+      if (videoTrack.requestFrame) videoTrack.requestFrame();
+      await new Promise(resolve => setTimeout(resolve, 100));
     }
     recorder.stop(); await stopped;
     stream.getTracks().forEach(track => track.stop());
@@ -197,7 +199,12 @@ try {
     name:'haldo-test-source.webm', mimeType:'video/webm', buffer:videoFixture
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-test-source.webm'}).waitFor({state:'visible'});
-  await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({state:'visible'});
+  await page.waitForFunction(() => {
+    const status = document.querySelector('[id$="-root"].hdvs-root #hdvs-status');
+    return status && /Video importiert|kann dieser Browser nicht decodieren/.test(status.textContent);
+  }, {timeout:15000});
+  const importStatus = (await videoRoot.locator('#hdvs-status').innerText()).trim();
+  assert.match(importStatus, /Video importiert/, 'Echter WebM-Import fehlgeschlagen: ' + importStatus);
   pass('Video Studio: echten, von Chromium erzeugten WebM-Clip ohne simulierte Metadaten importieren.');
 
 
