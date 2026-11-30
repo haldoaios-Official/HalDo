@@ -43,12 +43,19 @@ try {
   }
 
   const payload = '<img src=x onerror="window.haldoNotesXss = true">';
-  await page.evaluate(value => {
+  const openState = await page.evaluate(value => {
     document.querySelectorAll('.window').forEach(win => win.remove());
     localStorage.setItem('haldo_notes_v1', JSON.stringify([{ title:value, body:value, ts:1 }]));
     window.haldoNotesXss = false;
     window.HalDo.Notes.open();
+    return {
+      winLayerExists: !!document.getElementById('winLayer'),
+      windowCount: document.querySelectorAll('.window').length,
+      notesListCount: document.querySelectorAll('#notes-list').length,
+      windowHtml: document.querySelector('.window')?.innerHTML.slice(-500) || ''
+    };
   }, payload);
+  console.log('DEBUG Notes open: ' + JSON.stringify(openState));
   const list = page.locator('#notes-list');
   await list.waitFor({ state:'visible', timeout:10000 });
   await page.waitForFunction(value => document.querySelector('#notes-list')?.textContent.includes(value), payload, { timeout:10000 });
