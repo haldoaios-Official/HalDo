@@ -46,7 +46,11 @@ Der neue Chromium-Test scripts/test-app-browser-e2e.mjs prüft:
 
 Der Test bestätigt den Browser, die Registry-Anzeige und die Übergabe an den Launcher. Er beweist nicht, dass alle 85 Apps fachlich vollständig oder backend-seitig produktionsbereit sind.
 
-## 3. System Center Pro – in main integriert
+## 3. Detaillierte A–Z-App-Abdeckung
+
+Die ergänzende Datei `docs/HALDO_APP_AZ_COVERAGE.md` ordnet die 44 kategorisierten IDs ohne Registry-Eintrag und die 15 Registry-IDs ohne A–Z-Zuordnung einzeln ein. Der neue Vertragstest `scripts/test-app-az-coverage.mjs` prüft die Bestandslisten, die 41 vorhandenen expliziten Route-/Modulpaare, den `aktien`-Routenfehler, die zwei Medien-Unterfunktionen sowie die drei nicht implementierten Registry-Platzhalter. Der Test unterscheidet Quellcode-Nachweise ausdrücklich von echten Browser-Abnahmen.
+
+## 4. System Center Pro – in main integriert
 
 PR #27 hat das System Center als eigenständiges Modul in die aktuelle Haupt-Shell portiert und erfolgreich integriert.
 
@@ -67,17 +71,17 @@ Die neun Systemprüfungen sind technische Verfügbarkeitsprüfungen, keine exter
 
 PR #24 bleibt auf der separaten v183-Arbeitskette; nur das geprüfte System-Center-Modul wurde über PR #27 auf main portiert. PR #24 als Ganzes wurde nicht gemergt.
 
-## 4. Arztbuch und 3D-Anatomie
+## 5. Arztbuch und 3D-Anatomie
 
 index.html enthält eine integrierte H.Anatomy3D-Oberfläche und einen Arztbuch-Einstieg. Die eigenständige anatomie.html lädt im geprüften Stand ein GLB über eine externe raw.githubusercontent.com-Quelle. Ein eigenständiges HTML-Dokument, ein Viewer-Modul und ein lokaler Modellbestand sind nicht automatisch dieselbe startbare und validierte Funktion.
 
 Anatomie-GLBs dürfen nicht als Avatar-Assets umgedeutet werden. Modellquelle, Lizenz-/Rechtekette, Profilzuordnung, Kamera/Bounds, Fehlerzustand und mobile Bedienung sind getrennt zu prüfen. PR #21 für lokale Anatomieprofile liegt auf einer gestapelten Feature-Basis; Quellen-/Lizenzprüfungen und Teile der Profilanpassung waren als offen gekennzeichnet.
 
-## 5. Musik- und Videostudio
+## 6. Musik- und Videostudio
 
 PR #6 „Integrate native HalDo Music & Video Studio Pro into v166“ ist in main gemergt. PR #25 „HalDo Living Music & Video Studios“ bleibt Draft und nicht gemergt. Der erfolgreiche CI-Lauf ersetzt nicht die offenen realen Medienabnahmen. Laut PR-Beschreibung sind der Export echter importierter Quellvideos zu WebM, der KI-Bildgenerierungs-Endpunkt/Provider-Adapter, persistente Galerie und automatische Live-Production-World-Statusanzeige noch nicht vollständig abgenommen bzw. implementiert.
 
-## 6. Aktueller Integrations- und Veröffentlichungsstand
+## 7. Aktueller Integrations- und Veröffentlichungsstand
 
 Bestätigt in main:
 - PR #4 – Update Center v166
@@ -92,7 +96,7 @@ Der Pages-Build und das Deployment für main-Commit 0506f67866d92952777f85032a75
 
 PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in main liegt. Sein gesamter Diff ist deshalb kein geeigneter Merge-Kandidat; unabhängige noch benötigte Änderungen müssen separat übertragen werden.
 
-## 7. Nächste Arbeitsschritte
+## 8. Nächste Arbeitsschritte
 
 1. Die 44 verbleibenden Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen und als geplant, in Arbeit oder fehlende Startverknüpfung klassifizieren.
 2. Die 15 Registry-Apps ohne Kategoriezuordnung passend einordnen oder bewusst als System-/Sondermodule kennzeichnen.
@@ -101,9 +105,11 @@ PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in 
 5. Arztbuch und Anatomie über einen kanonischen Startweg verbinden, Modellquellen und Rechte prüfen und Avatar-/Anatomie-Assets strikt getrennt halten.
 6. Musik-/Videostudio getrennt abnehmen: reale Quelldatei importieren, dekodieren, Vorschau, Audio, Export, Fehler- und Ressourcen-Cleanup testen.
 
-## 8. Reproduzierbarkeit
+## 9. Reproduzierbarkeit
 
 - scripts/test-app-inventory-audit.mjs: Registry, 26 Kategorien, 375 Sollplätze, 147 Laufzeit-Zuordnungen, 114 eindeutige Kategorie-IDs, 44 IDs ohne Registry und 15 Apps ohne Kategorie.
+- scripts/test-app-az-coverage.mjs: Einzelvertrag für 44 kategorisierte IDs ohne Registry und 15 Registry-IDs ohne Kategorie; prüft Modul-/Route-Nachweise und bekannte Lücken.
+- docs/HALDO_APP_AZ_COVERAGE.md: Einzelinventar und Einordnung aller 59 offenen Zuordnungsfälle.
 - scripts/test-system-center-main.mjs: Chromium-Smoke-Test des System Centers.
 - scripts/test-app-browser-e2e.mjs: Chromium-Test für App-Browser, A–Z-Zuordnung, Tastaturbedienung und zwei reale App-Starts.
 - .github/workflows/validate-app-inventory-audit.yml: Syntax-, Inventar-, System-Center- und App-Browser-Prüfung bei relevanten Pull Requests.
