@@ -13,17 +13,20 @@ function sourceBlock(source, startMarker, endMarker, label) {
 }
 
 function hasPropertyAssignment(name) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp('(?:HalDo|H)\\.' + escaped + '\\s*=').test(html);
+  const markers = [
+    'HalDo.' + name + ' =', 'HalDo.' + name + '=', 
+    'H.' + name + ' =', 'H.' + name + '='
+  ];
+  return markers.some((marker) => html.includes(marker));
 }
 
 const baseBlock = sourceBlock(html, 'const featured = [', '\\n  ];', 'base Registry');
-const baseIds = [...baseBlock.matchAll(/\\bid\\s*:\\s*'([^']+)'/g)].map((match) => match[1]);
+const baseIds = [...baseBlock.matchAll(/\bid\s*:\s*'([^']+)'/g)].map((match) => match[1]);
 assert.equal(baseIds.length, 71, 'Base Registry must contain 71 named entries');
 assert.equal(new Set(baseIds).size, 71, 'Base Registry IDs must be unique');
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\\n  };', 'A-Z category mapping');
-const categoryEntries = [...categoryBlock.matchAll(/\\b([A-Z])\\s*:\\s*\\[([^\\]]*)\\]/g)];
+const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
 assert.equal(categoryEntries.length, 26, 'All 26 category mappings must exist');
 const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
   match[1],
@@ -80,7 +83,7 @@ assert.equal(actualUnassignedRegistryIds.length, 15, '15 Registry IDs currently 
 
 const routeBlock = sourceBlock(html, 'var ROUTES={', '\\n  };', 'final v157 dispatcher routes');
 const routes = Object.fromEntries(
-  [...routeBlock.matchAll(/['"]([^'"]+)['"]\\s*:\\s*['"]([^'"]+)['"]/g)]
+  [...routeBlock.matchAll(/['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g)]
     .map((match) => [match[1], match[2]])
 );
 
@@ -121,7 +124,7 @@ for (const id of normalUnassignedRouteIds) {
 
 assert.ok(html.includes('H.LanguageVoiceStudio={open:open'),
   'Language Voice Studio must expose its existing open() module');
-assert.ok(html.includes("app.id==='language-voice'"),
+assert.ok(html.includes("app&&app.id==='language-voice'"),
   'Language Voice Studio must retain its app-specific launcher wrapper');
 assert.ok(html.includes('H.AIVoiceCore=H.VoiceCore;'),
   'AI Voice Core must retain its shared VoiceCore module alias');
