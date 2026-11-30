@@ -46,9 +46,14 @@ try {
     window.__haldoOriginalSound = H.Sound?.play;
     H.Launch = app => window.__haldoLaunchCalls.push(app.id);
     if (H.Sound) H.Sound.play = () => {};
-    H.WelcomeExperience?.close?.();
-    H.AppBrowser.open();
   });
+
+  // Dismiss the timed global welcome through its real button before exercising app controls.
+  const welcomeButton = page.locator('#haldo-v161-welcome .h161-button');
+  await welcomeButton.waitFor({ state: 'visible', timeout: 10000 });
+  await welcomeButton.click();
+  await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 6000 });
+  await page.evaluate(() => window.HalDo.AppBrowser.open());
 
   const root = page.locator('#winLayer .win-pro .hdx-root').filter({ has: page.locator('[data-registry-search]') }).last();
   await root.locator('[data-registry-search]').waitFor({ state: 'visible', timeout: 15000 });
