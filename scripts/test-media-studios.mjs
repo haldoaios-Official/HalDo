@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
@@ -27,6 +29,7 @@ const server = http.createServer((_req, res) => {
 let browser;
 const checks = [];
 const errors = [];
+let fixtureDir;
 function pass(label) { checks.push(label); console.log('PASS ' + label); }
 
 try {
@@ -160,41 +163,51 @@ try {
   assert.equal(await videoRoot.locator('#hdvs-project-name').inputValue(), 'E2E Projekt');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'Testtitel');
   pass('Video Studio: Titel-Overlay, Position und Projektdatei mit erneut zuzuordnendem Quellclip laden.');
-  // Generate a real, decodable WebM fixture with Chromium's MediaRecorder.
-  // Do not override HTMLVideoElement or fabricate metadata events: the import
-  // must pass through the browser's actual media parser and decoder.
-  const videoFixtureBytes = await page.evaluate(async () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 320; canvas.height = 180;
-    const context = canvas.getContext('2d');
-    const stream = canvas.captureStream(12);
-    const mimeType = ['video/webm;codecs=vp8', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type));
-    if (!mimeType) throw new Error('Kein unterstützter WebM-Codec in Chromium verfügbar.');
-    const recorder = new MediaRecorder(stream, {mimeType});
-    const chunks = [];
-    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-    const stopped = new Promise((resolve, reject) => {
-      recorder.onerror = event => reject(event.error || new Error('WebM-Aufnahme fehlgeschlagen.'));
-      recorder.onstop = resolve;
+  // Generate a deterministic, seekable WebM fixture with FFmpeg. MediaRecorder
+  // output in headless Chromium can be non-decodable even when it reports a VP8
+  // MIME type; the fixture must be independently valid before testing the app.
+  fixtureDir = await fs.mkdtemp(path.join(os.tmpdir(), 'haldo-video-fixture-'));
+  const videoFixturePath = path.join(fixtureDir, 'haldo-test-source.webm');
+  execFileSync('ffmpeg', [
+    '-hide_banner', '-loglevel', 'error', '-y',
+    '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=12',
+    '-t', '3', '-an',
+    '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8',
+    '-b:v', '500k', '-pix_fmt', 'yuv420p', '-g', '12',
+    '-f', 'webm', videoFixturePath
+  ], {stdio:'pipe'});
+  const videoFixture = await fs.readFile(videoFixturePath);
+  assert.ok(videoFixture.length > 1000, 'FFmpeg hat eine unerwartet kleine WebM-Datei erzeugt.');
+  assert.equal(videoFixture.readUInt32BE(0), 0x1A45DFA3, 'WebM/EBML-Header fehlt.');
+
+  // Preflight the exact bytes with a native HTMLVideoElement before handing them
+  // to the app. This separates fixture/codec failures from the production importer.
+  const decoderCheck = await page.evaluate(async bytes => {
+    const blob = new Blob([new Uint8Array(bytes)], {type:'video/webm'});
+    const url = URL.createObjectURL(blob);
+    const probe = document.createElement('video');
+    probe.preload = 'metadata'; probe.muted = true;
+    const result = await new Promise(resolve => {
+      const timeout = setTimeout(() => resolve({ok:false, reason:'decoder timeout'}), 10000);
+      probe.onloadedmetadata = () => {
+        clearTimeout(timeout);
+        resolve({ok:true, duration:probe.duration, width:probe.videoWidth, height:probe.videoHeight});
+      };
+      probe.onerror = () => {
+        clearTimeout(timeout);
+        resolve({ok:false, code:probe.error && probe.error.code, message:probe.error && probe.error.message});
+      };
+      probe.src = url;
+      probe.load();
     });
-    recorder.start(250);
-    const videoTrack = stream.getVideoTracks()[0];
-    for (let frame = 0; frame < 36; frame++) {
-      context.fillStyle = frame % 2 ? '#245' : '#482';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = '#fff'; context.font = '24px sans-serif';
-      context.fillText('HalDo ' + frame, 24, 90);
-      if (videoTrack.requestFrame) videoTrack.requestFrame();
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    recorder.stop(); await stopped;
-    stream.getTracks().forEach(track => track.stop());
-    const blob = new Blob(chunks, {type:recorder.mimeType});
-    if (!blob.size) throw new Error('Chromium hat eine leere WebM-Datei erzeugt.');
-    return Array.from(new Uint8Array(await blob.arrayBuffer()));
-  });
-  const videoFixture = Buffer.from(videoFixtureBytes);
-  assert.ok(videoFixture.length > 1000, 'WebM-Testdatei ist unerwartet klein.');
+    URL.revokeObjectURL(url);
+    probe.removeAttribute('src'); probe.load();
+    return result;
+  }, Array.from(videoFixture));
+  assert.equal(decoderCheck.ok, true, 'FFmpeg-WebM besteht den unabhängigen Browser-Decodertest nicht: ' + JSON.stringify(decoderCheck));
+  assert.equal(decoderCheck.width, 320);
+  assert.equal(decoderCheck.height, 180);
+
   await videoRoot.locator('#hdvs-files').setInputFiles({
     name:'haldo-test-source.webm', mimeType:'video/webm', buffer:videoFixture
   });
@@ -204,8 +217,8 @@ try {
     return status && /Video importiert|kann dieser Browser nicht decodieren/.test(status.textContent);
   }, {timeout:15000});
   const importStatus = (await videoRoot.locator('#hdvs-status').innerText()).trim();
-  assert.match(importStatus, /Video importiert/, 'Echter WebM-Import fehlgeschlagen: ' + importStatus);
-  pass('Video Studio: echten, von Chromium erzeugten WebM-Clip ohne simulierte Metadaten importieren.');
+  assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
+  pass('Video Studio: FFmpeg-geprüften WebM-Clip im nativen Browserdecoder und im Produktionsimport laden.');
 
 
   // Inject a deterministic failure during export setup. The export UI must recover,
@@ -227,4 +240,5 @@ try {
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
+  if (fixtureDir) await fs.rm(fixtureDir, {recursive:true, force:true});
 }
