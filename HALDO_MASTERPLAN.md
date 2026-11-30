@@ -372,15 +372,16 @@ Der aktuelle main-Stand wurde direkt geprüft: index.html trägt den Titel **Mas
 
 ---
 
-## Verifizierter Registry- und Integrationsstand 30.11.2026
+## Verifizierter Registry- und Integrationsstand 30.11.2026 – nach PR #27
 
-**Geprüfter main-Commit:** b6a0536a79cbbc589482a207f110634eb9b09074.
+Geprüfter main-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7.
 
-- In main sind PR #4 (Update Center v166), PR #6 (native Music & Video Studio Pro) und PR #11 (Welcome Experience Build-Metadaten) bestätigt gemergt.
-- Der aktuelle statische Registry-Abgleich ergibt 71 Basis-Einträge plus 13 dynamische Ergänzungen, also 84 eindeutige Registry-IDs im dokumentierten Codepfad.
-- Die 26 A–Z-Kategorien ergeben weiterhin 375 geplante Plätze. Das Mapping enthält 140 Platzierungen, 107 unterschiedliche Kategorie-IDs, 33 wiederholte Platzierungen, 45 Kategorie-IDs ohne Registry-Eintrag und 22 Registry-IDs ohne Kategoriezuordnung.
-- Die zuletzt definierte App-Browser-Version verwendet die Live-Registry und zeigt nicht nur die ersten 20 Einträge. Eine ältere statische Implementierung bleibt im Quelltext, wird aber später überschrieben.
-- Registry-Sichtbarkeit und generischer Launcher-Fallback sind kein Nachweis fachlicher App-Vollständigkeit.
-- Das eigene System Center Pro aus PR #24 und die Living-Studio-Erweiterung aus PR #25 sind noch nicht Bestandteil von main. Die jeweiligen Test-/Branch-Status sind im Bestandsaudit dokumentiert.
+- In main sind PR #4 (Update Center v166), PR #6 (native Music & Video Studio Pro), PR #11 (Welcome Experience Build-Metadaten), PR #26 (Registry-Audit und reproduzierbarer Prüftest) und PR #27 (System Center Pro) bestätigt gemergt.
+- Der Laufzeitbestand nach Laden der Haupt-Shell umfasst 85 eindeutige Registry-Apps: 71 Basis-Einträge, 13 dynamische Ergänzungen aus index.html und den neuen System-Center-Eintrag.
+- Die 26 A–Z-Kategorien behalten eine geplante Kapazität von 375 Plätzen. Das Basis-Mapping enthält 140 Platzierungen und 107 unterschiedliche IDs; System Center erweitert es unter S auf 141 Platzierungen und 108 unterschiedliche IDs. 33 Platzierungen sind Wiederholungen, 45 Kategorie-IDs haben noch keinen Registry-Eintrag und 22 Registry-Einträge sind noch keiner A–Z-Kategorie zugeordnet.
+- System Center Pro ist in index.html eingebunden, liest die Live-Registry und bietet Übersicht, Apps, A–Z, Funktion & Abhängigkeiten sowie Systemprüfung. Der main-basierte Chromium-Smoke-Test hat alle 8 Prüfpunkte bestanden.
+- Die GitHub-Pages-Build- und Deploy-Läufe für diesen main-Commit waren erfolgreich.
+- PR #24 bleibt ein separater v183-Arbeitszweig; nur das geprüfte System-Center-Modul wurde über PR #27 auf main portiert. PR #25 (Living Music & Video Studios) bleibt Draft, bis echte Medien-Import-/Exportfälle und offene Provider-/Galerie-Funktionen abgenommen sind.
+- Registry-Sichtbarkeit, Launcher und vorhandene open()-Handler sind kein Ersatz für die fachliche Funktionsabnahme jeder einzelnen App.
 
-Der reproduzierbare Prüfbericht, der Node-Vertragstest und der zugehörige GitHub-Actions-Workflow liegen in docs/HALDO_APP_INVENTORY_AUDIT.md, scripts/test-app-inventory-audit.mjs und .github/workflows/validate-app-inventory-audit.yml. Vor jeder Änderung an Registry oder A–Z-Mapping müssen diese Prüfzahlen erneut erzeugt und die Dokumentation aktualisiert werden.
+Der aktualisierte Detailbericht liegt in docs/HALDO_APP_INVENTORY_AUDIT.md. Die reproduzierbaren Registry- und Chromium-Tests liegen in scripts/test-app-inventory-audit.mjs und scripts/test-system-center-main.mjs. Der Workflow .github/workflows/validate-app-inventory-audit.yml prüft die Registry, Syntax und den Start des System Centers. Vor jeder neuen Integration werden der aktuelle main-Commit, die betroffenen Dateien, die Actions-Läufe und das Pages-Deployment erneut kontrolliert.
