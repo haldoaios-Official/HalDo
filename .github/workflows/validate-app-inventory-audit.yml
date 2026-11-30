@@ -8,6 +8,7 @@ on:
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-app-az-coverage.mjs'
       - 'scripts/test-system-center-main.mjs'
       - 'scripts/test-app-browser-e2e.mjs'
       - 'js/haldo-system-center.js'
@@ -35,6 +36,8 @@ jobs:
         run: node --check js/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
+      - name: Validate A-Z app module and launcher coverage
+        run: node scripts/test-app-az-coverage.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
       - name: Run App Browser and all A-Z categories Chromium test
