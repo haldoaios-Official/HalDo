@@ -177,9 +177,14 @@ try {
     window.HalDo.NetworkInfo.open = window.__haldoOriginalNetworkInfoOpen;
     delete window.__haldoRealModuleCalls;
     delete window.__haldoOriginalNetworkInfoOpen;
-    return { moduleCalls: called, windowVisible: document.body.innerText.includes('Netzwerk-Info') };
+    const bodyText = document.body.innerText;
+    return {
+      moduleCalls: called,
+      moduleContentVisible: bodyText.includes('Downlink:') && bodyText.includes('RTT:') && bodyText.includes('Platform:'),
+      networkStatusVisible: bodyText.includes('Status:')
+    };
   });
-  if (realLaunchResult.moduleCalls !== 1 || !realLaunchResult.windowVisible) {
+  if (realLaunchResult.moduleCalls !== 1 || !realLaunchResult.moduleContentVisible || !realLaunchResult.networkStatusVisible) {
     throw new Error('Echter Launcher-Test fehlgeschlagen: ' + JSON.stringify(realLaunchResult));
   }
 
@@ -190,7 +195,8 @@ try {
     renderedFeaturedCount: renderedFeaturedIds.length,
     categoryAppCounts: expectedByCategory,
     featuredMouseAndKeyboardLaunches: launchCalls,
-    categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3)
+    categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3),
+    realLauncherSmokeTest: { appId: 'network-info', appName: 'HalDo Netzwerk-Info', ...realLaunchResult }
   }, null, 2));
   if (pageErrors.length) {
     console.warn('Zusätzliche Browser-Seitenfehler außerhalb des Registry-Assertionspfads:', JSON.stringify(pageErrors));
