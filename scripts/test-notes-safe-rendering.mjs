@@ -70,6 +70,12 @@ try {
 
   await root.locator('#nt-search').fill('');
   await root.locator('#nt-new').dispatchEvent('click');
+  const editorDebug = await root.evaluate(element => ({
+    titleCount: element.querySelectorAll('#nt-title').length,
+    saveCount: element.querySelectorAll('#nt-save').length,
+    html: element.innerHTML.slice(0, 900)
+  }));
+  console.log('DEBUG Notes editor: ' + JSON.stringify(editorDebug));
   const titleValue = '<svg onload="window.haldoNotesXss = true">Mein Titel</svg>';
   const bodyValue = 'Text <script>window.haldoNotesXss = true</script> mit Inhalt';
   await root.locator('#nt-title').fill(titleValue);
