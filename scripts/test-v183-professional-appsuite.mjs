@@ -519,7 +519,7 @@ try {
   await systemCenterStoreButton.dispatchEvent('click');
   const systemCenter = page.locator('.hsc').last();
   await systemCenter.waitFor({ state:'visible', timeout:10000 });
-  await systemCenter.getByRole('heading', { name:'System Center Pro' }).waitFor();
+  await systemCenter.getByText('System Center Pro · Live-Daten aus dem laufenden System', { exact:true }).waitFor();
   const systemTabs = ['overview','apps','categories','audit','health'];
   for (const tab of systemTabs) {
     assert.equal(await systemCenter.locator('[data-tab="' + tab + '"]').count(), 1,
