@@ -13916,27 +13916,31 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
           say('Dieser Browser unterstützt den WebM-Export über MediaRecorder/Canvas nicht.');
           return;
         }
-        exporting = true;
         var button = root.querySelector('#hdvs-export');
+        if (!button) return;
+        exporting = true;
         button.disabled = true;
-        stopPreview();
-        var canvas = document.createElement('canvas');
-        canvas.width = 1280; canvas.height = 720;
-        var ctx = canvas.getContext('2d');
-        drawFrame(ctx, canvas, null);
-        var canvasStream = canvas.captureStream(30);
-        var audio = ensureAudioGraph();
-        if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
-        var tracks = canvasStream.getVideoTracks().slice();
-        if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
-        var stream = new MediaStream(tracks);
-        var mime = '';
-        ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
-          if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
-          return false;
-        });
-        var chunks = [];
+        var canvasStream = null;
+        var stream = null;
         try {
+          stopPreview();
+          var canvas = document.createElement('canvas');
+          canvas.width = 1280; canvas.height = 720;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas 2D ist in diesem Browser nicht verfügbar.');
+          drawFrame(ctx, canvas, null);
+          canvasStream = canvas.captureStream(30);
+          var audio = ensureAudioGraph();
+          if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
+          var tracks = canvasStream.getVideoTracks().slice();
+          if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
+          stream = new MediaStream(tracks);
+          var mime = '';
+          ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
+            if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
+            return false;
+          });
+          var chunks = [];
           recorder = mime ? new MediaRecorder(stream, {mimeType:mime}) : new MediaRecorder(stream);
           var finished = new Promise(function (resolve, reject) {
             recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -13959,10 +13963,12 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
           say('Videoexport fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannter Fehler'));
         } finally {
           window.cancelAnimationFrame(exportRaf);
-          video.pause(); recorder = null;
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          canvasStream.getTracks().forEach(function (t) { t.stop(); });
-          exporting = false; button.disabled = false;
+          video.pause();
+          recorder = null;
+          if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+          if (canvasStream) canvasStream.getTracks().forEach(function (t) { t.stop(); });
+          exporting = false;
+          button.disabled = false;
           progress.style.width = '0%';
         }
       }
