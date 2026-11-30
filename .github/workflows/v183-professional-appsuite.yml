@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: haldo-v183-professional-appsuite
+  group: haldo-v183-professional-appsuite-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   professional-appsuite:
