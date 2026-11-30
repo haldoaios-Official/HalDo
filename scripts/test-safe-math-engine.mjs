@@ -107,7 +107,10 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('haldo_math_pwned')), null);
   pass('Math Solver behält lineare und quadratische Gleichungen; allgemeine Ausdrücke laufen über den sicheren Parser.');
 
-  await page.evaluate(() => window.HalDo.Chat.open());
+  await page.evaluate(() => {
+    document.querySelectorAll('.window').forEach(win => win.remove());
+    window.HalDo.Chat.open();
+  });
   const chatInput = page.locator('#chat-input').first();
   await chatInput.waitFor({ state:'visible', timeout:10000 });
   await chatInput.fill('2 + 3');
