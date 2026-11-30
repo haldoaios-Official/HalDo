@@ -500,6 +500,44 @@ try {
   assert.match(svgPayload, /aria-label="Logo-Entwurf"/);
   pass('Logo-Studio erzeugt einen benannten Download-Link mit gültigem SVG-Inhalt.');
 
+  // Verify the live System Center is integrated into the same v183 registry and shell.
+  await page.waitForFunction(() => typeof window.HalDo.SystemCenter?.open === 'function', null, { timeout:10000 })
+    .catch(error => {
+      throw new Error('HalDo System Center Pro wurde nicht rechtzeitig in die v183-Shell geladen. Browserfehler: ' +
+        errors.join(' | ') + ' · ' + error.message);
+    });
+  assert.equal(await page.evaluate(() => typeof window.HalDo['system-center']?.open), 'function',
+    'System Center muss auch für die AppStore-Bereitschaftsprüfung unter seiner stabilen ID verfügbar sein.');
+  await page.evaluate(() => window.HalDo['app-registry'].open());
+  const systemStore = page.locator('.hdv183-store').last();
+  await systemStore.waitFor({ state:'visible', timeout:10000 });
+  await systemStore.locator('[data-store-search]').fill('System Center');
+  const systemCenterStoreButton = systemStore.locator('[data-store-open="system-center"]');
+  await systemCenterStoreButton.waitFor({ state:'visible', timeout:10000 });
+  assert.equal(await systemCenterStoreButton.isEnabled(), true,
+    'System Center muss im AppStore als startbares Modul erkannt werden.');
+  await systemCenterStoreButton.dispatchEvent('click');
+  const systemCenter = page.locator('.hsc').last();
+  await systemCenter.waitFor({ state:'visible', timeout:10000 });
+  await systemCenter.getByText('System Center Pro · Live-Daten aus dem laufenden System', { exact:true }).waitFor();
+  const systemTabs = ['overview','apps','categories','audit','health'];
+  for (const tab of systemTabs) {
+    assert.equal(await systemCenter.locator('.hsc-tabs [data-tab="' + tab + '"]').count(), 1,
+      'System-Center-Tab fehlt: ' + tab);
+  }
+  await systemCenter.locator('.hsc-tabs [data-tab="apps"]').click();
+  await systemCenter.getByText('HalDo Anwälte App Pro', { exact:true }).waitFor();
+  await systemCenter.getByText('HalDo Gesetze App Pro', { exact:true }).waitFor();
+  await systemCenter.getByText('HalDo Logo & Patent App Pro', { exact:true }).waitFor();
+  await systemCenter.locator('.hsc-tabs [data-tab="categories"]').click();
+  assert.equal(await systemCenter.locator('.hsc-category-detail').count(), 26,
+    'System Center muss alle 26 A–Z-Kategorien anzeigen.');
+  await systemCenter.locator('.hsc-tabs [data-tab="audit"]').click();
+  await systemCenter.getByText('dynamischer ID-Dispatch über HalDo[app.id].open() verfügbar').first().waitFor();
+  await systemCenter.locator('.hsc-tabs [data-tab="health"]').click();
+  await systemCenter.getByText('A–Z-Masterplan').waitFor();
+  pass('System Center Pro zeigt Live-Apps, 26 A–Z-Kategorien, dynamische Launcher-Prüfung und Systemdiagnose.');
+
   assert.deepEqual(errors, [], 'Browser-Konsole oder Seite enthält Fehler: ' + errors.join(' | '));
   pass('Keine Browser- oder JavaScript-Konsolenfehler im Testszenario.');
   console.log('v183 professional appsuite: ' + checks.length + '/' + checks.length + ' checks passed.');
