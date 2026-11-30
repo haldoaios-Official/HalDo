@@ -84,6 +84,7 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('[id$="-root"].hdms-root');
   await musicRoot.waitFor({ state:'visible' });
+  await page.waitForFunction(() => document.querySelector('.hdms-root')?.dataset.ready === 'true');
   await musicRoot.locator('#hdms-demo').click();
   assert.match(await musicRoot.locator('#hdms-status').innerText(), /Groove-Vorlage erstellt/);
   await musicRoot.locator('[data-tab="arrangement"]').click();
