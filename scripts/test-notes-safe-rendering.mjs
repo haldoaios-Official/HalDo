@@ -51,8 +51,12 @@ try {
     return {
       winLayerExists: !!document.getElementById('winLayer'),
       windowCount: document.querySelectorAll('.window').length,
+      winProCount: document.querySelectorAll('.win-pro').length,
       notesListCount: document.querySelectorAll('#notes-list').length,
-      windowHtml: document.querySelector('.window')?.innerHTML.slice(-500) || ''
+      notesOpenType: typeof window.HalDo.Notes.open,
+      winOpenType: typeof window.HalDo.Win.open,
+      winOpenSource: window.HalDo.Win.open.toString().slice(0, 180),
+      windowHtml: document.querySelector('.win-pro')?.innerHTML.slice(-500) || ''
     };
   }, payload);
   console.log('DEBUG Notes open: ' + JSON.stringify(openState));
