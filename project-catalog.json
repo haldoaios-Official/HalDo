@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "branch": "test/haldo-app-browser-e2e-20261130",
-    "commit": "4722b13dab475fcc868b63d9ac01a0f095c6e8fc"
+    "commit": "3902c35c49af2258ee57b72cce20209d4aad8ba6"
   },
   "generatedAt": "2026-11-29",
   "fileCount": 752,
@@ -785,8 +785,8 @@
     },
     {
       "path": "index.html",
-      "size": 965930,
-      "sha": "15083196bc496b6b38cf6a9fb9922a0a5342f49b",
+      "size": 965924,
+      "sha": "ec29a5ffa7fe2981e0df90671d1853853523e760",
       "type": "HTML-Seite",
       "area": "System & Infrastruktur",
       "status": "main-entry"
@@ -5641,8 +5641,8 @@
     },
     {
       "path": "scripts/test-app-browser-e2e.mjs",
-      "size": 7334,
-      "sha": "5821f879e762e8bc13b6d9f9862ae4b8645efb9c",
+      "size": 7342,
+      "sha": "f854ac30cabcbfad478d713f9a36dadd840c8d5a",
       "type": "JavaScript",
       "area": "Dokumentation & Qualität",
       "status": "quality-tooling"
