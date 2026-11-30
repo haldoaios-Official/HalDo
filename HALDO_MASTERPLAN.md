@@ -372,16 +372,16 @@ Der aktuelle main-Stand wurde direkt geprüft: index.html trägt den Titel **Mas
 
 ---
 
-## Verifizierter Registry- und Integrationsstand 30.11.2026 – nach PR #27
+## Verifizierter Registry- und Integrationsstand 30.11.2026 – A–Z-Korrektur
 
-Geprüfter main-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7.
+Basisstand dieses Abgleichs: main 0506f67866d92952777f85032a75e779bc25b1cd.
 
-- In main sind PR #4 (Update Center v166), PR #6 (native Music & Video Studio Pro), PR #11 (Welcome Experience Build-Metadaten), PR #26 (Registry-Audit und reproduzierbarer Prüftest) und PR #27 (System Center Pro) bestätigt gemergt.
-- Der Laufzeitbestand nach Laden der Haupt-Shell umfasst 85 eindeutige Registry-Apps: 71 Basis-Einträge, 13 dynamische Ergänzungen aus index.html und den neuen System-Center-Eintrag.
-- Die 26 A–Z-Kategorien behalten eine geplante Kapazität von 375 Plätzen. Das Basis-Mapping enthält 140 Platzierungen und 107 unterschiedliche IDs; System Center erweitert es unter S auf 141 Platzierungen und 108 unterschiedliche IDs. 33 Platzierungen sind Wiederholungen, 45 Kategorie-IDs haben noch keinen Registry-Eintrag und 22 Registry-Einträge sind noch keiner A–Z-Kategorie zugeordnet.
-- System Center Pro ist in index.html eingebunden, liest die Live-Registry und bietet Übersicht, Apps, A–Z, Funktion & Abhängigkeiten sowie Systemprüfung. Der main-basierte Chromium-Smoke-Test hat alle 8 Prüfpunkte bestanden.
-- Die GitHub-Pages-Build- und Deploy-Läufe für diesen main-Commit waren erfolgreich.
-- PR #24 bleibt ein separater v183-Arbeitszweig; nur das geprüfte System-Center-Modul wurde über PR #27 auf main portiert. PR #25 (Living Music & Video Studios) bleibt Draft, bis echte Medien-Import-/Exportfälle und offene Provider-/Galerie-Funktionen abgenommen sind.
-- Registry-Sichtbarkeit, Launcher und vorhandene open()-Handler sind kein Ersatz für die fachliche Funktionsabnahme jeder einzelnen App.
+- In main sind PR #4, #6, #11, #26, #27, #28 und #29 bestätigt gemergt.
+- Nach Laden der Haupt-Shell umfasst die Registry 85 Einträge: 71 Basis-Einträge, 13 dynamische Ergänzungen aus index.html und System Center.
+- Die 26 A–Z-Kategorien behalten 375 geplante Plätze. Das statische Mapping enthält 140 Platzierungen und 107 IDs. Spätere Module ergänzen sechs weitere Kategorie-Apps (B, G, I, K, M, X) und System Center unter S. Die vollständige Laufzeitzuordnung umfasst 147 Platzierungen und 114 eindeutige IDs; 33 Platzierungen sind Wiederholungen, 45 Kategorie-IDs besitzen noch keinen Registry-Eintrag und 16 Registry-Apps sind noch keiner A–Z-Kategorie zugeordnet.
+- Der App-Browser verwendet jetzt denselben Laufzeit-Zugriff H.Master.getCategoryApps() wie das System Center, statt nur das ursprüngliche statische Kategorie-Mapping.
+- Chromium-Tests prüfen die 85 Registry-Kacheln, alle 26 A–Z-Kategorien, deren Übereinstimmung mit dem Master-Zugriff, Maus-/Tastaturbedienung und echte Starttests für Netzwerk-Info und Rechner.
+- System Center Pro bleibt über PR #27 Bestandteil von main. Der GitHub Pages Build und Deploy für main-Commit 0506f67866d92952777f85032a75e779bc25b1cd waren erfolgreich. Der redundante zusätzliche Deploy-Workflow wurde mit PR #29 entfernt.
+- Registry-Sichtbarkeit und Launcher sind kein Ersatz für die fachliche Funktionsabnahme jeder einzelnen App.
 
-Der aktualisierte Detailbericht liegt in docs/HALDO_APP_INVENTORY_AUDIT.md. Die reproduzierbaren Registry- und Chromium-Tests liegen in scripts/test-app-inventory-audit.mjs und scripts/test-system-center-main.mjs. Der Workflow .github/workflows/validate-app-inventory-audit.yml prüft die Registry, Syntax und den Start des System Centers. Vor jeder neuen Integration werden der aktuelle main-Commit, die betroffenen Dateien, die Actions-Läufe und das Pages-Deployment erneut kontrolliert.
+Details und reproduzierbare Prüfschritte stehen in docs/HALDO_APP_INVENTORY_AUDIT.md, scripts/test-app-inventory-audit.mjs, scripts/test-system-center-main.mjs und scripts/test-app-browser-e2e.mjs. Vor jeder neuen Integration werden main-Commit, betroffene Dateien, Actions-Läufe und Pages-Deployment erneut kontrolliert.
