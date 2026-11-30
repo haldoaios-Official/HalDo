@@ -53,6 +53,7 @@ assert.equal(new Set(registryIds).size, 85, 'Expected 85 unique Registry IDs aft
 
 assert.ok(html.includes('const getFeatured = () => Array.isArray(HalDo.Registry?.featured) ? HalDo.Registry.featured : featured;'),
   'Registry.getFeatured() must resolve the current public Registry array after module-level replacements');
+assert.match(systemCenter, /H\.Registry\.featured\.push\(\{[\s\S]*?id: 'system-center'/,
   'System Center must register its stable Registry ID');
 assert.match(systemCenter, /H\.Master\.getCategoryApps = function \(key\)/,
   'System Center must extend the main A-Z category accessor');
