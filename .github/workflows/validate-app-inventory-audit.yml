@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'docs/HALDO_APP_AZ_COVERAGE.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-app-az-coverage.mjs'
       - 'scripts/test-system-center-main.mjs'
