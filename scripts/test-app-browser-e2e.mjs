@@ -245,7 +245,7 @@ try {
     calculatorSmokeTest: { appId: 'calculator', appName: 'HalDo Rechner', ...calculatorResult }
   }, null, 2));
   if (pageErrors.length) {
-    console.warn('Zusätzliche Browser-Seitenfehler außerhalb des Registry-Assertionspfads:', JSON.stringify(pageErrors));
+    throw new Error('Uncaught browser page errors detected: ' + JSON.stringify(pageErrors));
   }
 } catch (error) {
   console.error('HalDo active App Registry Chromium E2E: FAIL');
