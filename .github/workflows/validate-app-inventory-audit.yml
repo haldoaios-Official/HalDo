@@ -9,6 +9,7 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-system-center-main.mjs'
+      - 'scripts/test-code-editor-sandbox.mjs'
       - 'js/haldo-system-center.js'
       - '.github/workflows/validate-app-inventory-audit.yml'
 
@@ -36,3 +37,5 @@ jobs:
         run: node scripts/test-app-inventory-audit.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run isolated Code Editor Chromium regression
+        run: node scripts/test-code-editor-sandbox.mjs
