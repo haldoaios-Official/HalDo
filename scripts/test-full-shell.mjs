@@ -78,9 +78,12 @@ try {
     // The production launcher intentionally shows the v161 welcome gate first.
     // Exercise the real user action instead of bypassing this existing behavior.
     const welcomeButton = page.locator('#haldo-v161-welcome button');
-    await welcomeButton.waitFor({ state:'visible' });
-    await welcomeButton.click();
-    await page.locator('#haldo-v161-welcome').waitFor({ state:'detached', timeout:10000 });
+    // Music/Video currently pass through the global welcome wrapper. The later
+    // Creative Image and Live Production handlers intentionally open directly.
+    if (await welcomeButton.isVisible().catch(() => false)) {
+      await welcomeButton.click();
+      await page.locator('#haldo-v161-welcome').waitFor({ state:'detached', timeout:10000 });
+    }
     await page.locator(item.selector).last().waitFor({ state:'visible' });
     console.log('PASS Production launcher: ' + item.label + ' über H.Launch geöffnet.');
   }
