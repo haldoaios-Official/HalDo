@@ -32,6 +32,10 @@ const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
   [...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1])
 ]));
 const categoryIds = Object.values(categoryMap).flat();
+assert.equal(categoryMap.S.filter((id) => id === 'backup-recovery').length, 1,
+  'Category S must use the existing backup-recovery Registry ID exactly once');
+assert.ok(!categoryMap.S.includes('backup'),
+  'Category S must not keep the obsolete unregistered backup alias');
 const uniqueCategoryIds = [...new Set(categoryIds)];
 assert.equal(categoryIds.length, 140, 'Base category mappings must contain 140 placements');
 assert.equal(uniqueCategoryIds.length, 107, 'Base category mappings must contain 107 unique IDs');
@@ -61,6 +65,10 @@ assert.match(systemCenter, /entries\.concat\(\[\{ id: 'system-center', name: 'Ha
   'System Center must add exactly one app entry under category S');
 assert.match(systemCenter, /H\.SystemV157 && typeof H\.SystemV157\.routes === 'function'/,
   'The function audit must inspect the main dispatcher route list');
+assert.ok(html.includes("'backup-recovery':'BackupRecovery'"),
+  'The existing backup-recovery Registry ID must have a dedicated active launcher route');
+assert.ok(html.includes('H.BackupRecovery=(function(){'),
+  'The existing Backup & Recovery module must remain registered in the main shell');
 assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
@@ -84,8 +92,8 @@ assert.equal(livePlacements - new Set(liveCategoryIds).size, 33,
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 45, '45 category IDs currently lack a Registry entry');
-assert.equal(unassignedRegistryIds.length, 16, '16 Registry entries currently lack an A-Z category mapping');
+assert.equal(missingCategoryIds.length, 44, '44 category IDs currently lack a Registry entry after the backup alias correction');
+assert.equal(unassignedRegistryIds.length, 15, '15 Registry entries currently lack an A-Z category mapping after backup-recovery is assigned to S');
 
 const appBrowserStart = html.lastIndexOf('H.AppBrowser = (() => {');
 assert.notEqual(appBrowserStart, -1, 'The active AppBrowser implementation must exist');
