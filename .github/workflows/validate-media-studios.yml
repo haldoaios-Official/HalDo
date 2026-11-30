@@ -10,6 +10,7 @@ on:
       - 'creative-image-studio.js'
       - 'scripts/check-inline-scripts.mjs'
       - 'scripts/test-media-studios.mjs'
+      - 'scripts/test-full-shell.mjs'
       - '.github/workflows/validate-media-studios.yml'
 
 permissions:
