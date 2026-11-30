@@ -1,0 +1,34 @@
+# HalDo Living Creative Studios
+
+This folder is the durable product and engineering reference for:
+
+- **HalDo Musik Studio Pro Professional** — a full music-production environment.
+- **HalDo Video Studio Pro Professional** — a full film and video-production environment.
+- **HalDo Live Production World** — the shared, animated virtual production crew.
+- **HalDo Living Identity** — the HalDo-branded human / android / cyborg / hologram identity system.
+
+## Source of truth
+
+Start with [the masterplan](./HALDO-LIVING-STUDIOS-MASTERPLAN.md), then read:
+
+1. [Visual and interaction design](./VISUAL-DESIGN.md)
+2. [Engineering architecture and acceptance criteria](./ENGINEERING-PLAN.md)
+3. [Asset guide](./assets/ASSET-GUIDE.md)
+
+## Status policy
+
+Documentation and concept art do **not** mean a feature is implemented. Every capability must be tracked as one of:
+
+- **PLANNED** — specified, not implemented.
+- **IN PROGRESS** — implementation has started, not accepted.
+- **IMPLEMENTED / UNVERIFIED** — code exists, but acceptance tests are incomplete.
+- **VERIFIED** — acceptance criteria passed on supported devices.
+- **BLOCKED** — dependency, licensing, model, or platform limitation prevents delivery.
+
+Do not mark AI singing, video generation, photorealistic avatars, real-time lip sync, professional mastering, or 4K export as available merely because a UI control exists.
+
+## Existing project integration
+
+Before changing production code, inspect the current default branch and all open pull requests. Preserve existing app IDs, registry entries, routes, storage formats, and working behavior. Treat references to existing files such as `music-studio-pro.js`, `video-studio-pro.js`, `logo.png`, and the Living Identity modules as paths to verify against the current tree before editing.
+
+The original `logo.png` is a protected source asset: never overwrite, crop destructively, recolor destructively, or replace it. Create derivative avatar assets separately and retain attribution/consent records where applicable.
