@@ -9,6 +9,7 @@ on:
       - 'video-studio-pro.js'
       - 'creative-image-studio.js'
       - 'scripts/check-inline-scripts.mjs'
+      - 'scripts/test-media-studios.mjs'
       - '.github/workflows/validate-media-studios.yml'
 
 permissions:
