@@ -8,6 +8,8 @@ on:
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-system-center-main.mjs'
+      - 'js/haldo-system-center.js'
       - '.github/workflows/validate-app-inventory-audit.yml'
 
 permissions:
@@ -24,5 +26,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check System Center JavaScript syntax
+        run: node --check js/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
+      - name: Run main-shell System Center Chromium test
+        run: node scripts/test-system-center-main.mjs
