@@ -157,8 +157,10 @@
   }
 
   H.CreativeImageStudio = { open:open, getWorlds:function () { return worlds.map(function (item) { return {id:item.id,title:item.title}; }); } };
+  // Stable app-ID alias lets the AppStore detect this real open() module.
+  H['creative-image-studio'] = H.CreativeImageStudio;
   if (H.Registry && Array.isArray(H.Registry.featured) && !H.Registry.featured.some(function (item) { return item.id === 'creative-image-studio'; })) {
-    H.Registry.featured.push({ id:'creative-image-studio', n:'Creative Image Studio', i:'🎨' });
+    H.Registry.featured.push({ id:'creative-image-studio', n:'Creative Image Studio', i:'🎨', category:'P' });
   }
   var previousLaunch = H.Launch;
   if (typeof previousLaunch === 'function') {
