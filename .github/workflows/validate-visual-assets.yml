@@ -1,6 +1,9 @@
 name: Validate HalDo Visual Assets
 
 on:
+  push:
+    branches:
+      - test/haldo-app-browser-e2e-20261130
   pull_request:
     branches:
       - main
