@@ -163,14 +163,12 @@ try {
   // Inject deterministic metadata for a synthetic local video file. This isolates
   // the export setup/cleanup error path from codec availability in headless CI.
   await page.evaluate(() => {
-    const descriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
-    window.__haldoMediaSrcDescriptor = descriptor;
-    Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+    Object.defineProperty(HTMLVideoElement.prototype, 'src', {
       configurable:true,
-      get() { return descriptor.get.call(this); },
+      get() { return this.__haldoTestSrc || ''; },
       set(value) {
-        descriptor.set.call(this, value);
-        if (this.tagName === 'VIDEO' && this.id !== 'hdvs-preview' && value) {
+        this.__haldoTestSrc = value;
+        if (this.id !== 'hdvs-preview' && value) {
           Object.defineProperty(this, 'duration', {configurable:true,value:1});
           queueMicrotask(() => this.dispatchEvent(new Event('loadedmetadata')));
         }
@@ -183,10 +181,7 @@ try {
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-test-source.webm'}).waitFor({state:'visible'});
   await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({state:'visible'});
-  await page.evaluate(() => {
-    Object.defineProperty(HTMLMediaElement.prototype, 'src', window.__haldoMediaSrcDescriptor);
-    delete window.__haldoMediaSrcDescriptor;
-  });
+  await page.evaluate(() => { delete HTMLVideoElement.prototype.src; });
 
 
   // Inject a deterministic failure during export setup. The export UI must recover,
