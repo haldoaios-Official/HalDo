@@ -46,7 +46,7 @@ try {
   const payload = '<img src=x onerror="window.haldoNotesXss = true">';
   const windowId = await page.evaluate(value => {
     document.querySelectorAll('.window, .win-pro').forEach(win => win.remove());
-    localStorage.setItem('haldo_notes_v1', JSON.stringify([
+    localStorage.setItem('haldo_haldo_notes_v1', JSON.stringify([
       { id:value, title:value, body:value, cat:value, ts:Date.now() }
     ]));
     window.haldoNotesXss = false;
@@ -79,7 +79,7 @@ try {
   assert.match(await root.textContent(), /Text <script>/);
   assert.equal(await root.locator('img,svg,script').count(), 0);
   assert.equal(await page.evaluate(() => window.haldoNotesXss), false);
-  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
+  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_haldo_notes_v1')));
   assert.equal(saved[0].title, titleValue);
   assert.equal(saved[0].body, bodyValue);
   pass('Neue Notizen behalten Titel und Inhalt vollständig im lokalen Store und zeigen sie sicher an.');
@@ -90,19 +90,19 @@ try {
   await root.locator('#nt-save').dispatchEvent('click');
   assert.match(await root.textContent(), /Bearbeiteter <b>Titel<\/b>/);
   assert.equal(await root.locator('b,script').count(), 0);
-  saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_haldo_notes_v1')));
   assert.equal(saved[0].title, 'Bearbeiteter <b>Titel</b>');
   assert.equal(saved[0].body, 'Bearbeiteter <script>Text</script>');
   pass('Bearbeiten und Zurückspeichern bleiben funktionsfähig; Nutzereingaben werden nicht als Markup interpretiert.');
 
   await root.locator('.nt-note').first().locator('.nt-delete').dispatchEvent('click');
-  const afterDelete = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
+  const afterDelete = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_haldo_notes_v1')));
   assert.equal(afterDelete.length, 1);
   assert.equal(afterDelete[0].title, payload);
   pass('Löschen einer Notiz funktioniert weiterhin und entfernt nur den gewählten Eintrag.');
 
   await page.evaluate(() => {
-    localStorage.removeItem('haldo_notes_v1');
+    localStorage.removeItem('haldo_haldo_notes_v1');
   });
   const emptyWindowId = await page.evaluate(() => window.HalDo.Notes.open());
   const emptyRoot = page.locator('#' + emptyWindowId).locator('#nt-root');
