@@ -385,3 +385,13 @@ Basisstand dieses Abgleichs: main 0506f67866d92952777f85032a75e779bc25b1cd.
 - Registry-Sichtbarkeit und Launcher sind kein Ersatz für die fachliche Funktionsabnahme jeder einzelnen App.
 
 Details und reproduzierbare Prüfschritte stehen in docs/HALDO_APP_INVENTORY_AUDIT.md, scripts/test-app-inventory-audit.mjs, scripts/test-system-center-main.mjs und scripts/test-app-browser-e2e.mjs. Vor jeder neuen Integration werden main-Commit, betroffene Dateien, Actions-Läufe und Pages-Deployment erneut kontrolliert.
+
+
+## A–Z-App-Abdeckung – statische Nachprüfung 30.11.2026
+
+- Die 44 IDs in der A–Z-Masterliste ohne Registry-Eintrag wurden einzeln klassifiziert: 41 besitzen im finalen Dispatcher eine explizite Route und ein zugeordnetes Modul; `aktien` besitzt ein Modul, aber keinen eigenen finalen Route-Eintrag; `playlists` und `karaoke` sind derzeit nur generische Unterfunktionen im Medienmenü.
+- Von den 15 Registry-Apps ohne Kategorie haben neun bereits Route und Modul. Drei Spezialmodule (Language Voice Studio, AI Voice Core und System Diagnostics) werden durch eigene spätere Launcher-Wrapper geöffnet. `utilities`, `analyzer` und `datecalc` haben im untersuchten Hauptstand weder ein eigenes `open()`-Modul noch einen eigenen Route-Eintrag.
+- Alle acht Einträge der Kategorie E und alle fünf Einträge der Kategorie Z fehlen noch in der Registry. Die Module und Startwege sind im Quellcode vorhanden; sie erscheinen daher noch nicht als benannte A–Z-Kacheln im App-Browser.
+- Die Prüfung ist statisch. Ein vorhandener Route-/Modul-Code ist noch keine Browser-, Daten-, Geräte- oder Funktionsabnahme.
+- Detailinventar: `docs/HALDO_APP_AZ_COVERAGE.md`; reproduzierbarer Vertragstest: `scripts/test-app-az-coverage.mjs`.
+- Nächste sichere Reihenfolge: bestehende E- und Z-Module einzeln im Browser testen, dann in kleinen Gruppen registrieren und mit Starttests absichern. Erst danach die `aktien`-Route korrigieren und die gewünschte Eigenständigkeit von Playlists/Karaoke entscheiden.
