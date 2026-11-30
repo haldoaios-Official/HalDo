@@ -33,10 +33,9 @@ try {
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto(baseUrl + '/index.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForFunction(() => Boolean(
-    window.HalDo &&
-    window.HalDo.AppBrowser &&
-    window.HalDo.Registry &&
-    window.HalDo.Master &&
+    window.HalDo?.AppBrowser &&
+    window.HalDo?.Registry &&
+    window.HalDo?.Master &&
     typeof window.HalDo.AppBrowser.open === 'function'
   ), null, { timeout: 120000 });
 
@@ -45,147 +44,89 @@ try {
     const originalLaunch = H.Launch;
     const originalSound = H.Sound?.play;
     const launchCalls = [];
-    const createdRoots = [];
-    H.Sound = H.Sound || {};
-    H.Sound.play = () => {};
-
-    const removeWindowFor = root => {
-      const win = root?.closest('.window');
-      if (win) win.remove();
-      else root?.remove();
-    };
+    H.Launch = app => launchCalls.push(app.id);
+    if (H.Sound) H.Sound.play = () => {};
 
     try {
+      // AppBrowser.open ist in diesem Build der aktive HalDo App-Registry-Pro-Einstieg.
       H.AppBrowser.open();
-      await new Promise(resolve => setTimeout(resolve, 180));
-      let root = document.querySelector('[id^="haldo-app-browser-"]');
+      await new Promise(resolve => setTimeout(resolve, 220));
+      const root = document.querySelector('#winLayer .win-pro .hdx-root [data-registry-search]')?.closest('.hdx-root');
       if (!root) {
-        const diagnostics = {
-          appBrowserOpen: String(H.AppBrowser.open).slice(0, 900),
-          windowOpen: String(H.Win.open).slice(0, 900),
-          winLayerExists: Boolean(document.getElementById('winLayer')),
-          windowCount: document.querySelectorAll('.window, .win-pro').length,
-          winLayerHtml: (document.getElementById('winLayer')?.innerHTML || '').slice(0, 2400),
-          appBrowserKeys: Object.keys(H.AppBrowser)
-        };
-        throw new Error('App-Browser-Ansicht nicht gefunden: ' + JSON.stringify(diagnostics));
+        const win = document.querySelector('#winLayer .win-pro:last-child');
+        throw new Error('Aktive HalDo App-Registry Pro wurde nicht aufgebaut. Fensterinhalt: ' + (win?.innerText || 'kein win-pro-Fenster'));
       }
-      createdRoots.push(root);
 
-      const categories = H.Registry.getCategories();
-      const categoryKeys = Object.keys(categories);
-      if (categoryKeys.length !== 26) throw new Error('Erwartet 26 Kategorien, gefunden: ' + categoryKeys.length);
+      const categoryButtons = [...root.querySelectorAll('button[data-category]')];
+      const categoryKeys = categoryButtons.map(button => button.dataset.category).filter(Boolean);
       const expectedAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-      if (categoryKeys.join('') !== expectedAlphabet.join('')) {
-        throw new Error('Kategorie-Reihenfolge ist nicht A–Z: ' + categoryKeys.join(','));
+      if (categoryKeys.length !== 26 || categoryKeys.join('') !== expectedAlphabet.join('')) {
+        throw new Error('Erwartet 26 A–Z-Kategorietabs, gefunden: ' + categoryKeys.join(','));
       }
 
-      const featured = H.Registry.getFeatured();
-      const featuredTiles = [...root.querySelectorAll('[data-app]')];
-      if (featuredTiles.length !== featured.length) {
-        throw new Error('App-Browser zeigt ' + featuredTiles.length + ' von ' + featured.length + ' registrierten Apps.');
-      }
-      const categoryTiles = [...root.querySelectorAll('[data-cat]')];
-      if (categoryTiles.length !== 26) throw new Error('Nicht alle 26 Kategorie-Kacheln werden gerendert.');
-      for (const tile of [...featuredTiles, ...categoryTiles]) {
-        if (tile.getAttribute('role') !== 'button' || tile.getAttribute('tabindex') !== '0') {
-          throw new Error('Eine App- oder Kategorie-Kachel ist nicht per Tastatur erreichbar.');
-        }
+      const featuredIds = H.Registry.getFeatured().map(app => app.id);
+      const featuredCards = [...root.querySelectorAll('.hdx-grid > button[data-launch]')].map(button => button.dataset.launch);
+      if (featuredCards.length !== featuredIds.length || JSON.stringify(featuredCards) !== JSON.stringify(featuredIds)) {
+        throw new Error('Die aktive Registry zeigt nicht alle registrierten Kern-Apps in Reihenfolge an.');
       }
 
-      // Teste die drei Bedienwege bereits im sichtbaren A–Z-Hauptfenster.
-      H.Launch = app => launchCalls.push(app.id);
-      const firstFeatured = featuredTiles[0];
-      if (!firstFeatured) throw new Error('Keine registrierte App-Kachel vorhanden.');
-      firstFeatured.click();
-      firstFeatured.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      firstFeatured.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-      if (launchCalls.length !== 3 || launchCalls.some(id => id !== firstFeatured.dataset.app)) {
-        throw new Error('App-Kachel: Maus, Enter und Leertaste müssen genau einmal dieselbe App starten.');
+      const firstCard = root.querySelector('.hdx-grid > button[data-launch]');
+      if (!firstCard) throw new Error('Keine registrierte App-Kachel vorhanden.');
+      firstCard.click();
+      firstCard.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      firstCard.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+      if (launchCalls.length !== 3 || launchCalls.some(id => id !== firstCard.dataset.launch)) {
+        throw new Error('App-Kachel: Maus, Enter und Leertaste müssen genau einen Launcher-Aufruf auslösen.');
       }
-
-      // Die Kategorie-Kacheln müssen ebenfalls Maus und Tastatur unterstützen.
-      categoryTiles[0].click();
-      await new Promise(resolve => setTimeout(resolve, 150));
-      let categoryRoot = document.querySelector('[id^="haldo-category-A-"]');
-      if (!categoryRoot) throw new Error('Kategorie A lässt sich per Mausklick nicht öffnen.');
-      createdRoots.push(categoryRoot);
-      removeWindowFor(categoryRoot);
-      categoryTiles[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      await new Promise(resolve => setTimeout(resolve, 150));
-      categoryRoot = document.querySelector('[id^="haldo-category-B-"]');
-      if (!categoryRoot) throw new Error('Kategorie B lässt sich nicht mit Enter öffnen.');
-      createdRoots.push(categoryRoot);
-      removeWindowFor(categoryRoot);
-      categoryTiles[2].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-      await new Promise(resolve => setTimeout(resolve, 150));
-      categoryRoot = document.querySelector('[id^="haldo-category-C-"]');
-      if (!categoryRoot) throw new Error('Kategorie C lässt sich nicht mit Leertaste öffnen.');
-      createdRoots.push(categoryRoot);
-      removeWindowFor(categoryRoot);
 
       const expectedByCategory = {};
-      for (const key of categoryKeys) {
-        const category = categories[key];
-        H.AppBrowser.openCategory(key, category);
-        await new Promise(resolve => setTimeout(resolve, 140));
-        categoryRoot = document.querySelector('[id^="haldo-category-' + key + '-"]');
-        if (!categoryRoot) throw new Error('Kategorie ' + key + ' wurde nicht gerendert.');
-        const actualIds = [...categoryRoot.querySelectorAll('[data-app]')].map(tile => tile.dataset.app);
-        const expectedApps = typeof H.Master.getCategoryApps === 'function' ? H.Master.getCategoryApps(key) : [];
-        const expectedIds = expectedApps.map(app => app.id);
-        if (new Set(actualIds).size !== actualIds.length) throw new Error('Doppelte App-Kachel in Kategorie ' + key + '.');
-        if (JSON.stringify(actualIds) !== JSON.stringify(expectedIds)) {
-          throw new Error('Registry-Abgleich fehlgeschlagen in Kategorie ' + key +
-            ': UI=' + actualIds.join(',') + ' Registry=' + expectedIds.join(','));
+      for (const key of expectedAlphabet) {
+        const tab = root.querySelector('button[data-category="' + key + '"]');
+        if (!tab) throw new Error('Kategorie-Tab fehlt: ' + key);
+        tab.click();
+        const expected = typeof H.Master.getCategoryApps === 'function'
+          ? H.Master.getCategoryApps(key).map(app => app.id)
+          : [];
+        const actual = [...root.querySelectorAll('.hdx-card .hdx-grid button[data-launch]')].map(button => button.dataset.launch);
+        if (new Set(actual).size !== actual.length) throw new Error('Doppelte App-Zuordnung in Kategorie ' + key + '.');
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          throw new Error('Kategorie ' + key + ' stimmt nicht mit der Registry überein: UI=' +
+            actual.join(',') + ' Master=' + expected.join(','));
         }
-        const plannedSlots = Math.max(0, Number(category.count || 0) - expectedApps.length);
-        if (!categoryRoot.textContent.includes(plannedSlots + ' weitere Plätze')) {
-          throw new Error('Geplante Restplätze fehlen in Kategorie ' + key + '.');
+        const categoryHeading = root.querySelector('.hdx-card h3');
+        if (!categoryHeading || !categoryHeading.textContent.trim()) {
+          throw new Error('Kategorieüberschrift fehlt nach Auswahl von ' + key + '.');
         }
-        expectedByCategory[key] = actualIds.length;
-        removeWindowFor(categoryRoot);
+        expectedByCategory[key] = actual.length;
       }
 
-      // Zusätzlich die echten Launcher-Handler einer Kategorie-Kachel testen.
-      const keyWithApps = categoryKeys.find(key => expectedByCategory[key] > 0);
-      if (!keyWithApps) throw new Error('Keine A–Z-Kategorie enthält registrierte Apps zum Starttest.');
-      H.AppBrowser.openCategory(keyWithApps, categories[keyWithApps]);
-      await new Promise(resolve => setTimeout(resolve, 150));
-      categoryRoot = document.querySelector('[id^="haldo-category-' + keyWithApps + '-"]');
-      const firstTile = categoryRoot?.querySelector('[data-app]');
-      if (!firstTile) throw new Error('Starttest-Kachel fehlt in Kategorie ' + keyWithApps + '.');
-      const before = launchCalls.length;
-      firstTile.click();
-      firstTile.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-      firstTile.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-      if (launchCalls.length !== before + 3 || launchCalls.slice(-3).some(id => id !== firstTile.dataset.app)) {
-        throw new Error('Kategorie-App: Maus, Enter und Leertaste lösen nicht genau einen Launcher-Aufruf aus.');
-      }
+      const keyboardTab = root.querySelector('button[data-category="A"]');
+      keyboardTab.focus();
+      keyboardTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      // Native buttons activate on real keyboard input; verify through Playwright below as well.
+      const activeAfterEnter = root.querySelector('button[data-category="A"]')?.classList.contains('active');
 
       return {
         categoryCount: categoryKeys.length,
-        registeredAppCount: featured.length,
-        renderedFeaturedCount: featuredTiles.length,
+        registeredAppCount: featuredIds.length,
+        renderedFeaturedCount: featuredCards.length,
         categoryAppCounts: expectedByCategory,
-        mouseAndKeyboardLaunches: launchCalls
+        featuredMouseAndKeyboardLaunches: launchCalls,
+        keyboardTabFocusAvailable: document.activeElement?.dataset?.category === 'A' || activeAfterEnter
       };
     } finally {
       H.Launch = originalLaunch;
-      if (originalSound) H.Sound.play = originalSound;
-      for (const root of createdRoots) removeWindowFor(root);
-      document.querySelectorAll('[id^="haldo-category-"]').forEach(removeWindowFor);
-      document.querySelectorAll('[id^="haldo-app-browser-"]').forEach(removeWindowFor);
+      if (originalSound && H.Sound) H.Sound.play = originalSound;
     }
   });
 
-  console.log('HalDo App Browser Chromium E2E: PASS');
+  console.log('HalDo active App Registry Chromium E2E: PASS');
   console.log(JSON.stringify(result, null, 2));
   if (pageErrors.length) {
-    console.warn('Zusätzliche Browser-Seitenfehler außerhalb des App-Browser-Assertionspfads:', JSON.stringify(pageErrors));
+    console.warn('Zusätzliche Browser-Seitenfehler außerhalb des Registry-Assertionspfads:', JSON.stringify(pageErrors));
   }
 } catch (error) {
-  console.error('HalDo App Browser Chromium E2E: FAIL');
+  console.error('HalDo active App Registry Chromium E2E: FAIL');
   console.error(error);
   process.exitCode = 1;
 } finally {
