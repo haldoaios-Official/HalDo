@@ -188,6 +188,39 @@ try {
     throw new Error('Echter Launcher-Test fehlgeschlagen: ' + JSON.stringify(realLaunchResult));
   }
 
+  // Exercise a second real, local-only app and verify its calculation output.
+  await page.evaluate(() => {
+    const H = window.HalDo;
+    if (typeof H.Calc?.open !== 'function') {
+      throw new Error('Das echte Modul HalDo Rechner ist nicht verfügbar.');
+    }
+    window.__haldoCalculatorCalls = 0;
+    window.__haldoOriginalCalcOpen = H.Calc.open;
+    H.Calc.open = function () {
+      window.__haldoCalculatorCalls += 1;
+      return window.__haldoOriginalCalcOpen.apply(this, arguments);
+    };
+    H.Launch({ id: 'calculator', n: 'HalDo Rechner' });
+  });
+  const calculatorInput = page.locator('#calc-input');
+  await calculatorInput.waitFor({ state: 'visible', timeout: 10000 });
+  await calculatorInput.fill('2+2*3');
+  await page.waitForFunction(() => document.querySelector('#calc-result')?.textContent?.trim() === '= 8', null, { timeout: 5000 });
+  const calculatorResult = await page.evaluate(() => {
+    const called = window.__haldoCalculatorCalls;
+    window.HalDo.Calc.open = window.__haldoOriginalCalcOpen;
+    delete window.__haldoCalculatorCalls;
+    delete window.__haldoOriginalCalcOpen;
+    return {
+      moduleCalls: called,
+      expression: document.querySelector('#calc-input')?.value || '',
+      result: document.querySelector('#calc-result')?.textContent?.trim() || ''
+    };
+  });
+  if (calculatorResult.moduleCalls !== 1 || calculatorResult.expression !== '2+2*3' || calculatorResult.result !== '= 8') {
+    throw new Error('Echter Rechner-Starttest fehlgeschlagen: ' + JSON.stringify(calculatorResult));
+  }
+
   console.log('HalDo active App Registry Chromium E2E: PASS');
   console.log(JSON.stringify({
     categoryCount: categoryKeys.length,
@@ -196,7 +229,8 @@ try {
     categoryAppCounts: expectedByCategory,
     featuredMouseAndKeyboardLaunches: launchCalls,
     categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3),
-    realLauncherSmokeTest: { appId: 'network-info', appName: 'HalDo Netzwerk-Info', ...realLaunchResult }
+    realLauncherSmokeTest: { appId: 'network-info', appName: 'HalDo Netzwerk-Info', ...realLaunchResult },
+    calculatorSmokeTest: { appId: 'calculator', appName: 'HalDo Rechner', ...calculatorResult }
   }, null, 2));
   if (pageErrors.length) {
     console.warn('Zusätzliche Browser-Seitenfehler außerhalb des Registry-Assertionspfads:', JSON.stringify(pageErrors));
