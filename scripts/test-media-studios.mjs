@@ -4,6 +4,21 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
+const productionHtml = await (await import('node:fs/promises')).readFile(path.join(ROOT, 'index.html'), 'utf8');
+function extractInlineModule(startMarker, endMarker) {
+  const start = productionHtml.indexOf(startMarker);
+  assert.notEqual(start, -1, 'Missing production marker: ' + startMarker);
+  assert.equal(productionHtml.indexOf(startMarker, start + startMarker.length), -1, 'Duplicate production marker: ' + startMarker);
+  const scriptStart = productionHtml.indexOf('<script>', start);
+  assert.notEqual(scriptStart, -1, 'Missing inline script after: ' + startMarker);
+  const scriptEnd = productionHtml.indexOf('</script>', scriptStart);
+  assert.notEqual(scriptEnd, -1, 'Missing closing inline script after: ' + startMarker);
+  const end = productionHtml.indexOf(endMarker, scriptEnd);
+  assert.notEqual(end, -1, 'Missing end marker: ' + endMarker);
+  return productionHtml.slice(scriptStart + '<script>'.length, scriptEnd);
+}
+const inlineMusicStudio = extractInlineModule('<!-- HALDO MUSIC STUDIO PRO:', '<!-- ENDE HALDO MUSIC STUDIO PRO -->');
+const inlineVideoStudio = extractInlineModule('<!-- HALDO VIDEO STUDIO PRO:', '<!-- ENDE HALDO VIDEO STUDIO PRO -->');
 const server = http.createServer((_req, res) => {
   res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8' });
   res.end('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
@@ -46,11 +61,11 @@ try {
     };
   });
 
-  // Exercise the same production modules in Chromium with only the OS window/store
-  // boundary stubbed. No AI provider or media backend is faked as "working".
+  // Test the exact music/video inline modules loaded by production index.html.
+  // Only the HalDo window/store host boundary is stubbed; no media backend is faked.
   await page.addScriptTag({ path:path.join(ROOT, 'creative-image-studio.js') });
-  await page.addScriptTag({ path:path.join(ROOT, 'music-studio-pro.js') });
-  await page.addScriptTag({ path:path.join(ROOT, 'video-studio-pro.js') });
+  await page.addScriptTag({ content:inlineMusicStudio });
+  await page.addScriptTag({ content:inlineVideoStudio });
 
   const registered = await page.evaluate(() => ({
     image:typeof HalDo.CreativeImageStudio?.open === 'function' && HalDo['creative-image-studio'] === HalDo.CreativeImageStudio,
@@ -84,7 +99,9 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('[id$="-root"].hdms-root');
   await musicRoot.waitFor({ state:'visible' });
-  await page.waitForFunction(() => document.querySelector('.hdms-root')?.dataset.ready === 'true');
+  // Production inline module initializes asynchronously (80 ms); wait beyond its
+  // initialization callback before interacting with the rendered controls.
+  await page.waitForTimeout(140);
   await musicRoot.locator('#hdms-demo').click();
   assert.match(await musicRoot.locator('#hdms-status').innerText(), /Groove-Vorlage erstellt/);
   await musicRoot.locator('[data-tab="arrangement"]').click();
@@ -96,7 +113,8 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('[id$="-root"].hdvs-root');
   await videoRoot.waitFor({ state:'visible' });
-  await page.waitForFunction(() => document.querySelector('.hdvs-root')?.dataset.ready === 'true');
+  // Production inline module initializes asynchronously (90 ms).
+  await page.waitForTimeout(160);
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Browser-Test');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'HalDo Browser-Test');
   await videoRoot.locator('#hdvs-title-position').selectOption('bottom');
