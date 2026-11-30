@@ -74,8 +74,8 @@ try {
       throw new Error('Registry.getFeatured() ist veraltet und weicht von Registry.featured ab.');
     }
     const planned = Object.values(H.Registry.getCategories()).reduce((sum, category) => sum + Number(category.count || 0), 0);
-    if (H.Registry.totalCount() !== liveIds.length + planned) {
-      throw new Error('Registry.totalCount() berücksichtigt nicht die aktuelle Registry-Liste.');
+    if (H.Registry.totalCount() !== planned) {
+      throw new Error('Registry.totalCount() muss die 375 geplanten Plätze abbilden, nicht die benannten App-Einträge.');
     }
     return liveIds;
   });
