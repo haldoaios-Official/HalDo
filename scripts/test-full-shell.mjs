@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
@@ -76,6 +75,12 @@ try {
       if (!app) throw new Error('Registry entry missing: ' + id);
       HalDo.Launch(app);
     }, item.id);
+    // The production launcher intentionally shows the v161 welcome gate first.
+    // Exercise the real user action instead of bypassing this existing behavior.
+    const welcomeButton = page.locator('#haldo-v161-welcome button');
+    await welcomeButton.waitFor({ state:'visible' });
+    await welcomeButton.click();
+    await page.locator('#haldo-v161-welcome').waitFor({ state:'detached', timeout:10000 });
     await page.locator(item.selector).last().waitFor({ state:'visible' });
     console.log('PASS Production launcher: ' + item.label + ' über H.Launch geöffnet.');
   }
