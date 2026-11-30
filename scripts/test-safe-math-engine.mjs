@@ -35,6 +35,13 @@ try {
   await page.goto(base + '/index.html', { waitUntil:'domcontentloaded' });
   await page.waitForFunction(() => !!(window.HalDo && window.HalDo.SafeMath && window.HalDo.Calc && window.HalDo.MathSolver && window.HalDo.Chat), null, { timeout:30000 });
 
+  const welcome = page.locator('#haldo-v161-welcome .h161-button');
+  if (await welcome.count()) {
+    await welcome.waitFor({ state:'visible', timeout:10000 });
+    await welcome.click();
+    await page.locator('#haldo-v161-welcome').waitFor({ state:'detached', timeout:10000 });
+  }
+
   const directCases = [
     ['2 + 3 * 4',14],
     ['(2 + 3) * 4',20],
