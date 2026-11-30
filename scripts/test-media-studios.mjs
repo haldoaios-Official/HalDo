@@ -160,28 +160,45 @@ try {
   assert.equal(await videoRoot.locator('#hdvs-project-name').inputValue(), 'E2E Projekt');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'Testtitel');
   pass('Video Studio: Titel-Overlay, Position und Projektdatei mit erneut zuzuordnendem Quellclip laden.');
-  // Inject deterministic metadata for a synthetic local video file. This isolates
-  // the export setup/cleanup error path from codec availability in headless CI.
-  await page.evaluate(() => {
-    Object.defineProperty(HTMLVideoElement.prototype, 'src', {
-      configurable:true,
-      get() { return this.__haldoTestSrc || ''; },
-      set(value) {
-        this.__haldoTestSrc = value;
-        if (this.id !== 'hdvs-preview' && value) {
-          Object.defineProperty(this, 'duration', {configurable:true,value:1});
-          queueMicrotask(() => this.dispatchEvent(new Event('loadedmetadata')));
-        }
-      }
+  // Generate a real, decodable WebM fixture with Chromium's MediaRecorder.
+  // Do not override HTMLVideoElement or fabricate metadata events: the import
+  // must pass through the browser's actual media parser and decoder.
+  const videoFixtureBytes = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 320; canvas.height = 180;
+    const context = canvas.getContext('2d');
+    const stream = canvas.captureStream(12);
+    const mimeType = ['video/webm;codecs=vp8', 'video/webm'].find(type => MediaRecorder.isTypeSupported(type));
+    if (!mimeType) throw new Error('Kein unterstützter WebM-Codec in Chromium verfügbar.');
+    const recorder = new MediaRecorder(stream, {mimeType});
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve, reject) => {
+      recorder.onerror = event => reject(event.error || new Error('WebM-Aufnahme fehlgeschlagen.'));
+      recorder.onstop = resolve;
     });
+    recorder.start();
+    for (let frame = 0; frame < 18; frame++) {
+      context.fillStyle = frame % 2 ? '#245' : '#482';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#fff'; context.font = '24px sans-serif';
+      context.fillText('HalDo ' + frame, 24, 90);
+      await new Promise(resolve => setTimeout(resolve, 85));
+    }
+    recorder.stop(); await stopped;
+    stream.getTracks().forEach(track => track.stop());
+    const blob = new Blob(chunks, {type:recorder.mimeType});
+    if (!blob.size) throw new Error('Chromium hat eine leere WebM-Datei erzeugt.');
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
   });
+  const videoFixture = Buffer.from(videoFixtureBytes);
+  assert.ok(videoFixture.length > 1000, 'WebM-Testdatei ist unerwartet klein.');
   await videoRoot.locator('#hdvs-files').setInputFiles({
-    name:'haldo-test-source.webm', mimeType:'video/webm',
-    buffer:Buffer.from('HALDO-TEST-VIDEO-FIXTURE')
+    name:'haldo-test-source.webm', mimeType:'video/webm', buffer:videoFixture
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-test-source.webm'}).waitFor({state:'visible'});
   await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({state:'visible'});
-  await page.evaluate(() => { delete HTMLVideoElement.prototype.src; });
+  pass('Video Studio: echten, von Chromium erzeugten WebM-Clip ohne simulierte Metadaten importieren.');
 
 
   // Inject a deterministic failure during export setup. The export UI must recover,
