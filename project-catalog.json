@@ -5641,8 +5641,8 @@
     },
     {
       "path": "scripts/test-app-browser-e2e.mjs",
-      "size": 6377,
-      "sha": "348f317bf71555cb1a78fb6e6e588bcb6fe90f09",
+      "size": 6737,
+      "sha": "1e54028cca26b933810cdb4af31a50db808787d2",
       "type": "JavaScript",
       "area": "Dokumentation & Qualität",
       "status": "quality-tooling"
