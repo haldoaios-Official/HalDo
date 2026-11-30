@@ -1,37 +1,21 @@
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
-const PORT_HOST = '127.0.0.1';
-const MIME = { '.js':'text/javascript; charset=utf-8', '.html':'text/html; charset=utf-8' };
-const server = http.createServer(async (req, res) => {
-  try {
-    const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
-    const file = path.resolve(ROOT, '.' + pathname);
-    if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
-    const stat = await fs.stat(file);
-    if (!stat.isFile()) { res.writeHead(404).end(); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control':'no-store' });
-    if (req.method === 'HEAD') return res.end();
-    res.end(await fs.readFile(file));
-  } catch { res.writeHead(404).end(); }
-});
-
 let browser;
 const checks = [];
 const errors = [];
 function pass(label) { checks.push(label); console.log('PASS ' + label); }
 
 try {
-  await new Promise(resolve => server.listen(0, PORT_HOST, resolve));
-  const address = server.address();
   browser = await chromium.launch({ headless:true });
   const page = await browser.newPage({ acceptDownloads:true });
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://' + PORT_HOST + ':' + address.port + '/index.html');
+  // An isolated shell avoids booting unrelated production modules. The real studio
+  // source files are loaded below; only HalDo's window/store host boundary is stubbed.
+  await page.setContent('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
 
   await page.evaluate(() => {
     const store = new Map();
@@ -63,9 +47,9 @@ try {
   await page.addScriptTag({ path:path.join(ROOT, 'video-studio-pro.js') });
 
   const registered = await page.evaluate(() => ({
-    image:typeof HalDo.CreativeImageStudio?.open === 'function',
-    music:typeof HalDo.MusicStudio?.open === 'function',
-    video:typeof HalDo.VideoStudio?.open === 'function',
+    image:typeof HalDo.CreativeImageStudio?.open === 'function' && HalDo['creative-image-studio'] === HalDo.CreativeImageStudio,
+    music:typeof HalDo.MusicStudio?.open === 'function' && HalDo['music-studio'] === HalDo.MusicStudio,
+    video:typeof HalDo.VideoStudio?.open === 'function' && HalDo['video-studio'] === HalDo.VideoStudio,
     worlds:HalDo.CreativeImageStudio?.getWorlds().map(x => x.id)
   }));
   assert.deepEqual(registered, {
@@ -85,6 +69,11 @@ try {
   await imageRoot.locator('.cis-card').waitFor({ state:'visible' });
   assert.match(await imageRoot.locator('.cis-card').innerText(), /haldo-test\.png/);
   pass('Creative Image Studio: Bildwelt wechseln und lokales PNG in die Sitzungsgalerie importieren.');
+
+  await page.route('**/api/creative-images/generate', route => route.fulfill({ status:404, contentType:'application/json', body:'{"error":"not configured"}' }));
+  await imageRoot.locator('[data-cis-generate]').click();
+  await imageRoot.locator('[data-cis-message]').filter({ hasText:'Bilddienst ist noch nicht auf dem Server eingerichtet' }).waitFor({ state:'visible' });
+  pass('Creative Image Studio kennzeichnet den fehlenden KI-Backend-Dienst ehrlich statt eine Generierung vorzutäuschen.');
 
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('[id$="-root"].hdms-root');
@@ -123,5 +112,4 @@ try {
   console.log('RESULT ' + checks.length + '/' + checks.length + ' Chromium-Checks bestanden.');
 } finally {
   if (browser) await browser.close();
-  await new Promise(resolve => server.close(resolve));
 }
