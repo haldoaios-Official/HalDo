@@ -41,6 +41,12 @@ try {
   await page.goto(baseUrl + '/index.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.waitForFunction(() => typeof window.HalDo?.Debugger?.open === 'function', null, { timeout: 120000 });
 
+  // Dismiss the timed welcome overlay before testing the debugger's real controls.
+  const welcomeButton = page.locator('#haldo-v161-welcome .h161-button');
+  await welcomeButton.waitFor({ state: 'visible', timeout: 15000 });
+  await welcomeButton.click();
+  await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 10000 });
+
   const originalConsoleError = await page.evaluate(() => {
     window.__haldoConsoleErrorBefore = console.error;
     window.HalDo.Debugger.open();
