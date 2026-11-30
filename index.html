@@ -3898,7 +3898,7 @@ HalDo.AppBrowser = (() => {
         <div style="font-size:11px;opacity:.7;margin-top:4px">HalDo AI OS Pro Max · A–Z</div>
       </div>
       <div style="margin-bottom:10px;font-weight:600">⭐ Alle registrierten Apps (${featured.length})</div>
-      <div class="app-grid">${featured.map(app => `<div class="app-tile" role="button" tabindex="0" aria-label="App starten: ${app.n}" data-app="${app.id}"><div class="ico">${app.i}</div><div class="nm">${app.n}</div></div>`).join('')}</div>
+      <div class="app-grid">${featured.map(a => `<div class="app-tile" role="button" tabindex="0" aria-label="App starten: ${a.n}" data-app="${a.id}"><div class="ico">${a.i}</div><div class="nm">${a.n}</div></div>`).join('')}</div>
       <div style="margin:16px 0 10px;font-weight:600">📚 Alle 26 Kategorien A–Z</div>
       <div class="app-grid">${Object.entries(cats).map(([key, category]) => `<div class="app-tile" role="button" tabindex="0" aria-label="Kategorie ${key}: ${category.name} öffnen" data-cat="${key}"><div class="ico">${category.icon}</div><div class="nm">${key} · ${category.name}<br><small style="opacity:.6">${category.count} Apps</small></div></div>`).join('')}</div>
     </div>`;
