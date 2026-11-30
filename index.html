@@ -13091,7 +13091,7 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 <script id="haldo-v161-global-welcome">
 (function(){
 'use strict';
-var H=window.HalDo=window.HalDo||{},BUILD='164.0.0',OVERLAY_ID='haldo-v161-welcome';
+var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.match(/\bv(\d+(?:\.\d+)*)\b/i);var value=match?match[1]:'unknown';return value.indexOf('.')===-1&&value!=='unknown'?value+'.0.0':value;})(),OVERLAY_ID='haldo-v161-welcome';
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
@@ -13135,9 +13135,6 @@ var self=this,args=Array.prototype.slice.call(arguments);
 showWelcome(app,function(){if(typeof previousLaunch==='function')previousLaunch.apply(self,args);else if(typeof H.Notify==='function')H.Notify('Für diese App ist noch kein Launcher registriert.','notify');});
 };
 try{if(H.AppVoice&&typeof H.AppVoice.command==='function')H.AppVoice.command('haldo-open-welcome',['öffne haldo willkommen','zeige haldo begrüßung','öffne willkommenserlebnis'],function(){openSystem();return 'HalDo Willkommensbildschirm wird angezeigt.';});}catch(error){console.warn('[HalDo v161] Welcome voice command:',error);}
-H.Master=H.Master||{};H.Master.version=BUILD;
-if(H.SystemV157){H.SystemV157.version=BUILD;}
-if(H.SystemDiagnostics){H.SystemDiagnostics.version=BUILD;}
 console.info('HalDo Universal Welcome Experience v'+BUILD+' bereit.');
 window.setTimeout(openSystem,260);
 })();

@@ -342,3 +342,29 @@ Die folgenden drei Apps wurden als benannte Implementierungen innerhalb der bere
 **Integration:** Die drei Apps werden in der bestehenden HalDo-App-Registry registriert und über H.Master.getCategoryApps() in G, K und X einsortiert. Die bestehende Fensterverwaltung und der lokale HalDo-Store werden weiterverwendet. Keine zusätzliche Kategorie und keine Erhöhung der 375 geplanten Plätze.
 
 **Status:** JavaScript-Syntax des v166-Blocks geprüft. GitHub-Pages-Workflow nach dem korrigierten Commit noch in Ausführung; Veröffentlichung erst nach erfolgreichem Workflow bestätigen.
+
+## Welcome-/Identity-Audit 29.11.2026
+
+Der aktuelle main-Stand wurde direkt geprüft: index.html trägt den Titel **Master Build v166**. Die v161-Welcome-Experience ist tatsächlich eingebunden und enthält bereits logo.png, eine goldene Halo-/Lichtinszenierung, SVG-Flügel, App-spezifische Überschriften, einen expliziten Öffnen-Button sowie prefers-reduced-motion.
+
+### Gefundene Integritätskorrektur
+- Der Welcome-Code hatte intern BUILD='164.0.0' fest codiert, obwohl der Seitentitel v166 ausweist.
+- Der Welcome-Code schrieb diese Modulversion außerdem in H.Master.version, H.SystemV157.version und H.SystemDiagnostics.version. Das koppelte die Versionsanzeige eines einzelnen UI-Moduls fälschlich an mehrere Core-/Diagnosemodule.
+- PR #11 korrigiert dies: Welcome liest die Versionsnummer aus dem Seitentitel, normalisiert ganzzahlige Builds zu x.0.0 und veröffentlicht die eigene Modulversion ausschließlich über H.WelcomeExperience.version.
+
+### Bestehende Gestaltung – präzise Abgrenzung
+- logo.png wird im zentralen Welcome-Porträt und in Fensterköpfen referenziert; das Originalbild bleibt unverändert.
+- Die Flügel sind derzeit ein SVG-Motiv mit sanfter Gesamtbewegung. Eine anatomisch getrennte Öffnungs-/Schließanimation der Flügel ist noch nicht implementiert.
+- Die Sonne ist im vorhandenen Welcome eine CSS-Licht-/Halo-Inszenierung, keine eigenständige animierte Sonnenscheibe.
+- App-Begrüßungen werden über Registry-Namen und ID-Heuristiken erzeugt. Fachlich passende, redaktionell definierte Texte und App-Farbprofile sind noch nicht für jede registrierte App einzeln hinterlegt.
+- Das globale Chat-/Karten-Styling verbessert die gemeinsame Shell. Es ist noch kein vollständiges, app-spezifisches Komponenten- und Chat-Designsystem für sämtliche Apps.
+- Die alte HalDo.Greeting-Fallback-Funktion bleibt im Bestand. Der zentrale H.Launch-Wrapper zeigt die neue Welcome-Experience vor dem vorherigen Launcher; direkte App-Einstiege und Sonderrouten müssen im Browser systematisch gegengetestet werden.
+
+### Nächste Umsetzungsschritte
+1. Welcome-Launch-Abdeckung mit echten Launcher-/Sonderrouten testen; keine zweite Splash-Engine aktivieren.
+2. Eigenständige Sonnenscheibe und echte, sanfte Flügel-Öffnungsbewegung ergänzen, ohne logo.png zu ersetzen.
+3. Zentrales App-Branding-Manifest mit App-ID, offiziellem Namen, Begrüßungstext, Kurzbeschreibung, Akzentfarbe und Kartenprofil einführen.
+4. Unterschiedliche Chat-/Kartenkompositionen anhand des App-Zwecks bereitstellen; gemeinsame Accessibility-, Responsive- und Fehlerzustände beibehalten.
+5. Das App-Inventar im System Center mit tatsächlichen Entry-Dateien, Launcher-Routen, Speicher, Funktionen und Teststatus abgleichen.
+
+**Status:** PR #11 ist ein gezielter Metadaten-Fix mit Regressionstest. Er ist nicht gemergt; main und GitHub Pages bleiben unverändert. Eine vollständige visuelle Browserabnahme des Welcome-Auftritts und aller App-Routen ist noch offen.

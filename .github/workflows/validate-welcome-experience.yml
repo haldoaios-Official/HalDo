@@ -1,0 +1,29 @@
+name: Validate HalDo Welcome Experience
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-welcome-motion.js'
+      - 'js/haldo-angel-emblem.js'
+      - 'js/haldo-identity-bridge.js'
+      - 'scripts/test-welcome-build-contract.mjs'
+      - '.github/workflows/validate-welcome-experience.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  welcome-contract:
+    name: Welcome and identity integration contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate welcome, motion, identity and syntax
+        run: node scripts/test-welcome-build-contract.mjs
