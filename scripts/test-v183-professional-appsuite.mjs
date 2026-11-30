@@ -522,19 +522,19 @@ try {
   await systemCenter.getByText('System Center Pro · Live-Daten aus dem laufenden System', { exact:true }).waitFor();
   const systemTabs = ['overview','apps','categories','audit','health'];
   for (const tab of systemTabs) {
-    assert.equal(await systemCenter.locator('[data-tab="' + tab + '"]').count(), 1,
+    assert.equal(await systemCenter.locator('.hsc-tabs [data-tab="' + tab + '"]').count(), 1,
       'System-Center-Tab fehlt: ' + tab);
   }
-  await systemCenter.locator('[data-tab="apps"]').click();
+  await systemCenter.locator('.hsc-tabs [data-tab="apps"]').click();
   await systemCenter.getByText('HalDo Anwälte App Pro', { exact:true }).waitFor();
   await systemCenter.getByText('HalDo Gesetze App Pro', { exact:true }).waitFor();
   await systemCenter.getByText('HalDo Logo & Patent App Pro', { exact:true }).waitFor();
-  await systemCenter.locator('[data-tab="categories"]').click();
+  await systemCenter.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await systemCenter.locator('.hsc-category-detail').count(), 26,
     'System Center muss alle 26 A–Z-Kategorien anzeigen.');
-  await systemCenter.locator('[data-tab="audit"]').click();
+  await systemCenter.locator('.hsc-tabs [data-tab="audit"]').click();
   await systemCenter.getByText('dynamischer ID-Dispatch über HalDo[app.id].open() verfügbar').first().waitFor();
-  await systemCenter.locator('[data-tab="health"]').click();
+  await systemCenter.locator('.hsc-tabs [data-tab="health"]').click();
   await systemCenter.getByText('A–Z-Masterplan').waitFor();
   pass('System Center Pro zeigt Live-Apps, 26 A–Z-Kategorien, dynamische Launcher-Prüfung und Systemdiagnose.');
 
