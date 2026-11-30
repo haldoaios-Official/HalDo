@@ -23,10 +23,10 @@ Prüfart: statische Registry-/Quellcodeauswertung und Chromium-Smoke-Tests der H
 | Zusätzliche dynamische Kategorie-Zuordnungen | 7 | B, G, I, K, M, S und X |
 | Live-Zuordnungen | **147** | Basis 140 + sechs Registry-Apps + System Center |
 | Unterschiedliche Live-Kategorie-IDs | **114** | Basis 107 + sieben dynamische Einträge |
-| Kategorie-IDs ohne Registry-Eintrag | 45 | Nicht als benannte Registry-App aufgelöst |
-| Registry-Einträge ohne A–Z-Zuordnung | **16** | Registriert, aber im aktuellen Master-Mapping keiner A–Z-Kategorie zugeordnet |
+| Kategorie-IDs ohne Registry-Eintrag | 44 | Nicht als benannte Registry-App aufgelöst |
+| Registry-Einträge ohne A–Z-Zuordnung | **15** | Registriert, aber im aktuellen Master-Mapping keiner A–Z-Kategorie zugeordnet |
 
-Die sieben dynamischen Kategorie-Zuordnungen sind: bibliothek (B), inventar (I), mindmap (M), haushalt (G), keyboard-pro (K), datei-konverter (X) und system-center (S). Die 13 dynamischen Registry-IDs in index.html sind chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. System Center ergänzt system-center zur Laufzeit.
+Die sieben dynamischen Kategorie-Zuordnungen sind: bibliothek (B), inventar (I), mindmap (M), haushalt (G), keyboard-pro (K), datei-konverter (X) und system-center (S). Zusätzlich wurde die bestehende Registry-ID backup-recovery korrekt unter S zugeordnet; der alte, nicht registrierte Alias backup wurde aus diesem Mapping entfernt. Die 13 dynamischen Registry-IDs in index.html sind chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. System Center ergänzt system-center zur Laufzeit.
 
 **Abgrenzung:** 85 Registry-Einträge sind nicht gleichbedeutend mit 85 vollständig entwickelten oder fachlich abgenommenen Apps. Eine Kachel, ein Registry-Eintrag oder ein open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
@@ -42,7 +42,7 @@ Der neue Chromium-Test scripts/test-app-browser-e2e.mjs prüft:
 - Gleichheit jeder Kategorieansicht mit H.Master.getCategoryApps(key);
 - keine doppelten App-IDs innerhalb einer Kategorie;
 - Bedienung von App- und Kategoriebuttons mit Maus, Enter und Leertaste;
-- echte, lokale Starttests für Netzwerk-Info und Rechner (einschließlich Rechnung 2+2*3 = 8).
+- echte, lokale Starttests für Netzwerk-Info, Rechner und Backup & Recovery (öffnet nur die Oberfläche; keine Backup-Aktion wird ausgelöst) (einschließlich Rechnung 2+2*3 = 8).
 
 Der Test bestätigt den Browser, die Registry-Anzeige und die Übergabe an den Launcher. Er beweist nicht, dass alle 85 Apps fachlich vollständig oder backend-seitig produktionsbereit sind.
 
@@ -94,8 +94,8 @@ PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in 
 
 ## 7. Nächste Arbeitsschritte
 
-1. Die 45 Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen und als geplant, in Arbeit oder fehlende Startverknüpfung klassifizieren.
-2. Die 16 Registry-Apps ohne Kategoriezuordnung passend einordnen oder bewusst als System-/Sondermodule kennzeichnen.
+1. Die 44 verbleibenden Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen und als geplant, in Arbeit oder fehlende Startverknüpfung klassifizieren.
+2. Die 15 Registry-Apps ohne Kategoriezuordnung passend einordnen oder bewusst als System-/Sondermodule kennzeichnen.
 3. Pro App einen ehrlichen Reifegrad im System Center führen: Geplant, In Arbeit, Modul vorhanden – Test offen oder Benutzbar / konkret geprüft.
 4. App-Launcher für als benutzbar markierte Apps mit eigenen reproduzierbaren Browserabläufen nachweisen.
 5. Arztbuch und Anatomie über einen kanonischen Startweg verbinden, Modellquellen und Rechte prüfen und Avatar-/Anatomie-Assets strikt getrennt halten.
@@ -103,7 +103,7 @@ PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in 
 
 ## 8. Reproduzierbarkeit
 
-- scripts/test-app-inventory-audit.mjs: Registry, 26 Kategorien, 375 Sollplätze, 147 Laufzeit-Zuordnungen, 114 eindeutige Kategorie-IDs, 45 IDs ohne Registry und 16 Apps ohne Kategorie.
+- scripts/test-app-inventory-audit.mjs: Registry, 26 Kategorien, 375 Sollplätze, 147 Laufzeit-Zuordnungen, 114 eindeutige Kategorie-IDs, 44 IDs ohne Registry und 15 Apps ohne Kategorie.
 - scripts/test-system-center-main.mjs: Chromium-Smoke-Test des System Centers.
 - scripts/test-app-browser-e2e.mjs: Chromium-Test für App-Browser, A–Z-Zuordnung, Tastaturbedienung und zwei reale App-Starts.
 - .github/workflows/validate-app-inventory-audit.yml: Syntax-, Inventar-, System-Center- und App-Browser-Prüfung bei relevanten Pull Requests.
