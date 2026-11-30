@@ -168,13 +168,15 @@ try {
     canvas.width = 160; canvas.height = 90;
     const context = canvas.getContext('2d');
     const stream = canvas.captureStream(12);
-    const recorder = new MediaRecorder(stream, {mimeType:'video/webm;codecs=vp8'});
+    const mimeType = ['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm']
+      .find(type => MediaRecorder.isTypeSupported(type)) || '';
+    const recorder = mimeType ? new MediaRecorder(stream, {mimeType}) : new MediaRecorder(stream);
     const chunks = [];
     const stopped = new Promise(resolve => {
       recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
       recorder.onstop = resolve;
     });
-    recorder.start();
+    recorder.start(250);
     const started = performance.now();
     await new Promise(resolve => {
       function paint(now) {
@@ -201,7 +203,12 @@ try {
     buffer:Buffer.from(generatedVideo.base64, 'base64')
   });
   await videoRoot.getByText('haldo-test-source.webm').waitFor({state:'visible'});
-  await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({state:'visible'});
+  await page.waitForFunction(() => {
+    const message = document.querySelector('.hdvs-root #hdvs-status')?.textContent || '';
+    return message.includes('Video importiert') || message.includes('kann dieser Browser nicht decodieren');
+  });
+  const videoImportStatus = await videoRoot.locator('#hdvs-status').innerText();
+  assert.match(videoImportStatus, /Video importiert/, 'Testvideo konnte nicht decodiert werden: ' + videoImportStatus);
 
   // Inject a deterministic failure during export setup. The export UI must recover,
   // report the error, and remain usable instead of leaving its button disabled.
