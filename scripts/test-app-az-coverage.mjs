@@ -101,6 +101,8 @@ for (const id of explicitRouteModuleIds) {
 assert.ok(hasPropertyAssignment('Aktien'), 'The Aktien module exists and must not be mistaken for an absent implementation');
 assert.equal(routes.aktien, undefined,
   'Aktien currently has no dedicated final-dispatcher route; this is a known follow-up gap');
+assert.equal(hasPropertyAssignment('aktien'), false,
+  'The lowercase app ID aktien must not accidentally resolve as a HalDo module alias');
 assert.ok(html.includes('Beispiel-Daten · keine Live-Börse'),
   'Aktien must remain clearly marked as example data until a real market-data source is implemented');
 
