@@ -3891,47 +3891,26 @@ HalDo.AppBrowser = (() => {
   const open = () => {
     const cats = HalDo.Registry.getCategories();
     const featured = HalDo.Registry.getFeatured();
-    const browserRootId = 'haldo-app-browser-' + Date.now().toString(36);
-    const html = `<div id="${browserRootId}" style="padding:4px">
+    let html = `<div style="padding:4px">
       <div style="text-align:center;padding:10px;background:rgba(0,229,255,.1);border-radius:12px;margin-bottom:14px">
         <strong style="color:var(--accent);font-size:16px">${HalDo.Registry.totalCount()}+ Apps</strong>
         <div style="font-size:11px;opacity:.7;margin-top:4px">HalDo AI OS Pro Max · A–Z</div>
       </div>
       <div style="margin-bottom:10px;font-weight:600">⭐ Alle registrierten Apps (${featured.length})</div>
-      <div class="app-grid">${featured.map(a => `<div class="app-tile" role="button" tabindex="0" aria-label="App starten: ${a.n}" data-app="${a.id}"><div class="ico">${a.i}</div><div class="nm">${a.n}</div></div>`).join('')}</div>
+      <div class="app-grid">${featured.map(a => `<div class="app-tile" data-app="${a.id}"><div class="ico">${a.i}</div><div class="nm">${a.n}</div></div>`).join('')}</div>
       <div style="margin:16px 0 10px;font-weight:600">📚 Alle 26 Kategorien A–Z</div>
-      <div class="app-grid">${Object.entries(cats).map(([key, category]) => `<div class="app-tile" role="button" tabindex="0" aria-label="Kategorie ${key}: ${category.name} öffnen" data-cat="${key}"><div class="ico">${category.icon}</div><div class="nm">${key} · ${category.name}<br><small style="opacity:.6">${category.count} Apps</small></div></div>`).join('')}</div>
+      <div class="app-grid">${Object.entries(cats).map(([k, c]) => `<div class="app-tile" data-cat="${k}"><div class="ico">${c.icon}</div><div class="nm">${k} · ${c.name}<br><small style="opacity:.6">${c.count} Apps</small></div></div>`).join('')}</div>
     </div>`;
     HalDo.Win.open('📦 App-Registry · 26 Kategorien', html, { w: 560, h: 660 });
-    window.setTimeout(() => {
-      const root = document.getElementById(browserRootId);
-      if (!root) return;
-      const launch = element => {
-        const app = featured.find(item => item.id === element.dataset.app);
+    setTimeout(() => {
+      document.querySelectorAll('[data-app]').forEach(el => el.onclick = () => {
+        const app = HalDo.Registry.featured.find(a => a.id === el.dataset.app);
         if (app) HalDo.Launch(app);
-      };
-      root.querySelectorAll('[data-app]').forEach(element => {
-        element.addEventListener('click', () => launch(element));
-        element.addEventListener('keydown', event => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            launch(element);
-          }
-        });
       });
-      root.querySelectorAll('[data-cat]').forEach(element => {
-        const openCategoryFromTile = () => {
-          const key = element.dataset.cat;
-          openCategory(key, cats[key]);
-          HalDo.Sound.play('tap');
-        };
-        element.addEventListener('click', openCategoryFromTile);
-        element.addEventListener('keydown', event => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            openCategoryFromTile();
-          }
-        });
+      document.querySelectorAll('[data-cat]').forEach(el => el.onclick = () => {
+        const key = el.dataset.cat;
+        openCategory(key, HalDo.Registry.getCategories()[key]);
+        HalDo.Sound.play('tap');
       });
     }, 100);
   };
