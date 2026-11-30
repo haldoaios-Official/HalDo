@@ -158,7 +158,8 @@ try {
     registeredAppCount: featuredIds.length,
     renderedFeaturedCount: renderedFeaturedIds.length,
     categoryAppCounts: expectedByCategory,
-    featuredMouseAndKeyboardLaunches: launchCalls,\n    categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3)
+    featuredMouseAndKeyboardLaunches: launchCalls,
+    categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3)
   }, null, 2));
   if (pageErrors.length) {
     console.warn('Zusätzliche Browser-Seitenfehler außerhalb des Registry-Assertionspfads:', JSON.stringify(pageErrors));
