@@ -1,0 +1,24 @@
+name: HalDo Update Center Version Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test-update-center-version.mjs'
+      - '.github/workflows/update-center-version.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-center-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Update Center version and inline syntax
+        run: node scripts/test-update-center-version.mjs
