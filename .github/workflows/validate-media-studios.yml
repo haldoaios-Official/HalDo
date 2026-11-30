@@ -4,8 +4,13 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'index.html'
       - 'music-studio-pro.js'
       - 'video-studio-pro.js'
+      - 'creative-image-studio.js'
+      - 'scripts/check-inline-scripts.mjs'
+      - 'scripts/test-media-studios.mjs'
+      - 'scripts/test-full-shell.mjs'
       - '.github/workflows/validate-media-studios.yml'
 
 permissions:
@@ -22,7 +27,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Ensure FFmpeg is available for deterministic video fixtures
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q 'libvpx' || (echo 'FFmpeg libvpx encoder is required' && exit 1)
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check inline JavaScript in index.html
+        run: node scripts/check-inline-scripts.mjs index.html
+      - name: Check Creative Image Studio
+        run: node --check creative-image-studio.js
       - name: Check Music Studio
         run: node --check music-studio-pro.js
       - name: Check Video Studio
         run: node --check video-studio-pro.js
+      - name: Run Chromium studio workflow tests
+        run: node scripts/test-media-studios.mjs
+      - name: Run full production shell smoke test
+        run: node scripts/test-full-shell.mjs

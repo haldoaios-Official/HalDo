@@ -84,6 +84,15 @@
       var exportRaf = 0;
 
       function say(message) { if (status && !closed) status.textContent = message; }
+      // Keep detached metadata probes strongly reachable until their media event fires.
+      function releaseProbe(clip) {
+        var probe = clip && clip.probe;
+        if (!probe) return;
+        clip.probe = null;
+        probe.onloadedmetadata = null;
+        probe.onerror = null;
+        try { probe.pause(); probe.removeAttribute('src'); probe.load(); } catch (e) {}
+      }
       function selectedIndex() { return clips.findIndex(function (c) { return c.id === selectedId; }); }
       function selectedClip() { var i = selectedIndex(); return i >= 0 ? clips[i] : null; }
       function updateOverlay() {
@@ -123,13 +132,15 @@
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0};
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
         var probe = document.createElement('video');
-        probe.preload = 'metadata'; probe.muted = true; probe.src = url;
+        clip.probe = probe;
+        probe.preload = 'metadata'; probe.muted = true;
         probe.onloadedmetadata = function () {
+          if (clip.probe !== probe || closed) { releaseProbe(clip); return; }
           var duration = Number.isFinite(probe.duration) ? probe.duration : 0;
           clip.duration = duration;
           clip.start = clamp(Number(clip.start) || 0, 0, Math.max(0, duration - 0.1));
           clip.end = clip.end > clip.start ? clamp(Number(clip.end), clip.start + 0.1, duration) : duration;
-          probe.src = '';
+          releaseProbe(clip);
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
@@ -137,10 +148,14 @@
           renderClips();
         };
         probe.onerror = function () {
-          clip.missing = true; clip.url = null; probe.src = '';
+          if (clip.probe !== probe) return;
+          releaseProbe(clip);
+          clip.missing = true; clip.url = null;
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
           renderClips();
         };
+        probe.src = url;
+        probe.load();
       }
       function importFiles(fileList) {
         var files = Array.prototype.slice.call(fileList || []);
@@ -289,27 +304,31 @@
           say('Dieser Browser unterstützt den WebM-Export über MediaRecorder/Canvas nicht.');
           return;
         }
-        exporting = true;
         var button = root.querySelector('#hdvs-export');
+        if (!button) return;
+        exporting = true;
         button.disabled = true;
-        stopPreview();
-        var canvas = document.createElement('canvas');
-        canvas.width = 1280; canvas.height = 720;
-        var ctx = canvas.getContext('2d');
-        drawFrame(ctx, canvas, null);
-        var canvasStream = canvas.captureStream(30);
-        var audio = ensureAudioGraph();
-        if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
-        var tracks = canvasStream.getVideoTracks().slice();
-        if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
-        var stream = new MediaStream(tracks);
-        var mime = '';
-        ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
-          if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
-          return false;
-        });
-        var chunks = [];
+        var canvasStream = null;
+        var stream = null;
         try {
+          stopPreview();
+          var canvas = document.createElement('canvas');
+          canvas.width = 1280; canvas.height = 720;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas 2D ist in diesem Browser nicht verfügbar.');
+          drawFrame(ctx, canvas, null);
+          canvasStream = canvas.captureStream(30);
+          var audio = ensureAudioGraph();
+          if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
+          var tracks = canvasStream.getVideoTracks().slice();
+          if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
+          stream = new MediaStream(tracks);
+          var mime = '';
+          ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
+            if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
+            return false;
+          });
+          var chunks = [];
           recorder = mime ? new MediaRecorder(stream, {mimeType:mime}) : new MediaRecorder(stream);
           var finished = new Promise(function (resolve, reject) {
             recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -332,10 +351,12 @@
           say('Videoexport fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannter Fehler'));
         } finally {
           window.cancelAnimationFrame(exportRaf);
-          video.pause(); recorder = null;
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          canvasStream.getTracks().forEach(function (t) { t.stop(); });
-          exporting = false; button.disabled = false;
+          video.pause();
+          recorder = null;
+          if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+          if (canvasStream) canvasStream.getTracks().forEach(function (t) { t.stop(); });
+          exporting = false;
+          button.disabled = false;
           progress.style.width = '0%';
         }
       }
@@ -362,7 +383,7 @@
               throw new Error('Ungültiges HalDo-Video-Projektformat.');
             }
             stopPreview();
-            clips.forEach(function (c) { if (c.url) URL.revokeObjectURL(c.url); });
+            clips.forEach(function (c) { releaseProbe(c); if (c.url) URL.revokeObjectURL(c.url); });
             objectUrls = []; clips = [];
             projectName = String(data.projectName || 'Mein Video-Projekt').slice(0, 80);
             overlayTitle = String(data.title || '').slice(0, 120);
@@ -415,6 +436,7 @@
           var kind = action.dataset.action;
           if (kind === 'remove') {
             var removed = clips.splice(index, 1)[0];
+            releaseProbe(removed);
             if (removed.url) URL.revokeObjectURL(removed.url);
             if (selectedId === id) selectedId = clips.length ? clips[Math.min(index, clips.length - 1)].id : null;
             stopPreview(); renderClips(); persist(); say('Clip entfernt.'); return;
@@ -450,6 +472,8 @@
       });
       updateOverlay();
       renderClips();
+      /* Signal readiness only after preview state, initial timeline and event handlers exist. */
+      root.dataset.ready = 'true';
       /* Release playback, recorder, media tracks and Blob URLs when this desktop window closes. */
       if (typeof MutationObserver === 'function' && win) {
         observer = new MutationObserver(function () {
@@ -458,6 +482,7 @@
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             if (audioContext) { try { audioContext.close(); } catch (e) {} }
+            clips.forEach(releaseProbe);
             objectUrls.forEach(function (url) { try { URL.revokeObjectURL(url); } catch (e) {} });
             if (observer) observer.disconnect();
           }
