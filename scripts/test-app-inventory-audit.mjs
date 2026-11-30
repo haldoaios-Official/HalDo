@@ -51,7 +51,8 @@ for (const id of dynamicIds) {
 const registryIds = [...baseIds, ...dynamicIds];
 assert.equal(new Set(registryIds).size, 85, 'Expected 85 unique Registry IDs after System Center registration');
 
-assert.match(html, /const getFeatured = \(\) => Array\.isArray\(HalDo\.Registry\?\.featured\) \? HalDo\.Registry\.featured : featured;/,\n  'Registry.getFeatured() must resolve the current public Registry array after module-level replacements');\nassert.match(systemCenter, /H\.Registry\.featured\.push\(\{[\s\S]*?id: 'system-center'/,
+assert.ok(html.includes('const getFeatured = () => Array.isArray(HalDo.Registry?.featured) ? HalDo.Registry.featured : featured;'),
+  'Registry.getFeatured() must resolve the current public Registry array after module-level replacements');
   'System Center must register its stable Registry ID');
 assert.match(systemCenter, /H\.Master\.getCategoryApps = function \(key\)/,
   'System Center must extend the main A-Z category accessor');
