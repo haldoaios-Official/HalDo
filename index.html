@@ -942,7 +942,7 @@ HalDo.SafeMath = (() => {
       throw new Error('Der Ausdruck ist zu lang (maximal 256 Zeichen).');
     }
 
-    const pattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+|π|√|²)|(\*\*|[()+\-*/%!]))/y;
+    const pattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+|π|√|²)|(\*\*|[(),+\-*/%!]))/y;
     const tokens = [];
     let position = 0;
     while (position < expression.length) {
@@ -4161,11 +4161,8 @@ HalDo.Calc = {
       const historyList = [];
       const evalExpr = () => {
         try {
-          let v = inp.value.replace(/[^0-9+\-*/.() ]/g, '');
+          const v = inp.value.trim();
           if (!v) { res.textContent = ''; return; }
-          v = v.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos').replace(/tan/g, 'Math.tan')
-               .replace(/log/g, 'Math.log10').replace(/ln/g, 'Math.log')
-               .replace(/√/g, 'Math.sqrt').replace(/π/g, 'Math.PI').replace(/e/g, 'Math.E');
           const r = HalDo.SafeMath.evaluate(v);
           res.textContent = '= ' + (Math.round(r * 1e10) / 1e10);
         } catch(e) { res.textContent = ''; }
