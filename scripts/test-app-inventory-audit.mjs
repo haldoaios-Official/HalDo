@@ -57,16 +57,16 @@ assert.equal(unassignedRegistryIds.length, 22, '22 Registry entries currently la
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
 assert.notEqual(appBrowserStart, -1, 'The current AppBrowser implementation must exist');
-const appBrowserEnd = html.indexOf('\n  })();', appBrowserStart);
+const appBrowserEnd = html.indexOf('\\n  })();', appBrowserStart);
 assert.notEqual(appBrowserEnd, -1, 'The current AppBrowser implementation must close cleanly');
 const activeAppBrowser = html.slice(appBrowserStart, appBrowserEnd);
-assert.match(activeAppBrowser, /H\.Registry\?\.featured\s*\|\|\s*\[\]/,
+assert.match(activeAppBrowser, /H\\.Registry\\?\\.featured\\s*\\|\\|\\s*\\[\\]/,
   'The active AppBrowser must read the live Registry');
-assert.match(activeAppBrowser, /namedForCategory\(cat\)/,
+assert.match(activeAppBrowser, /namedForCategory\\(cat\\)/,
   'The active AppBrowser category view must use the master category mapping');
-assert.match(activeAppBrowser, /list\.map\(a\s*=>/,
+assert.match(activeAppBrowser, /list\\.map\\(a\\s*=>/,
   'The active AppBrowser must render the full filtered Registry list');
-assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
+assert.doesNotMatch(activeAppBrowser, /featured\\.slice\\(0\\s*,\\s*20\\)/,
   'The active AppBrowser must not retain the old 20-item limit');
 
 console.log('HalDo main registry audit: PASS');
