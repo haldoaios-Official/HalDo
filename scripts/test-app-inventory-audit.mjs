@@ -62,33 +62,46 @@ assert.match(systemCenter, /H\.SystemV157 && typeof H\.SystemV157\.routes === 'f
 assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
-const liveCategoryIds = [...uniqueCategoryIds, 'system-center'];
-assert.equal(categoryIds.length + 1, 141, 'Live category mapping must contain 141 placements');
-assert.equal(new Set(liveCategoryIds).size, 108, 'Live category mapping must contain 108 unique IDs');
+const runtimeCategoryAdditions = [
+  'bibliothek', 'inventar', 'mindmap',
+  'haushalt', 'keyboard-pro', 'datei-konverter',
+  'system-center'
+];
+assert.match(html, /letter\s*=\s*\{\s*bibliothek:'B',\s*inventar:'I',\s*mindmap:'M'\s*\}/,
+  'The B, I and M runtime category additions must be preserved');
+assert.match(html, /letters\s*=\s*\{\s*haushalt:'G',\s*'keyboard-pro':'K',\s*'datei-konverter':'X'\s*\}/,
+  'The G, K and X runtime category additions must be preserved');
+
+const liveCategoryIds = [...uniqueCategoryIds, ...runtimeCategoryAdditions];
+const livePlacements = categoryIds.length + runtimeCategoryAdditions.length;
+assert.equal(livePlacements, 147, 'Live category mapping must contain 147 placements');
+assert.equal(new Set(liveCategoryIds).size, 114, 'Live category mapping must contain 114 unique IDs');
+assert.equal(livePlacements - new Set(liveCategoryIds).size, 33,
+  'Live category mapping must preserve 33 repeated base placements');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
 assert.equal(missingCategoryIds.length, 45, '45 category IDs currently lack a Registry entry');
-assert.equal(unassignedRegistryIds.length, 22, '22 Registry entries currently lack an A-Z category mapping');
+assert.equal(unassignedRegistryIds.length, 16, '16 Registry entries currently lack an A-Z category mapping');
 
-const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
-assert.notEqual(appBrowserStart, -1, 'The current AppBrowser implementation must exist');
+const appBrowserStart = html.lastIndexOf('H.AppBrowser = (() => {');
+assert.notEqual(appBrowserStart, -1, 'The active AppBrowser implementation must exist');
 const appBrowserEnd = html.indexOf('\n  })();', appBrowserStart);
-assert.notEqual(appBrowserEnd, -1, 'The current AppBrowser implementation must close cleanly');
+assert.notEqual(appBrowserEnd, -1, 'The active AppBrowser implementation must close cleanly');
 const activeAppBrowser = html.slice(appBrowserStart, appBrowserEnd);
+assert.match(activeAppBrowser,
+  /H\.Master&&typeof H\.Master\.getCategoryApps==='function'\?H\.Master\.getCategoryApps\(cat\):namedForCategory\(cat\)/,
+  'The active AppBrowser must use the live category accessor when it is available');
 assert.match(activeAppBrowser, /H\.Registry\?\.featured\s*\|\|\s*\[\]/,
   'The active AppBrowser must read the live Registry');
-assert.match(activeAppBrowser, /namedForCategory\(cat\)/,
-  'The active AppBrowser category view must use the master category mapping');
 assert.match(activeAppBrowser, /list\.map\(a\s*=>/,
   'The active AppBrowser must render the full filtered Registry list');
 assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
   'The active AppBrowser must not retain the old 20-item limit');
 
 console.log('HalDo main registry audit: PASS');
-console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
-console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + 1) + ' live placements / ' + liveCategoryIds.length + ' unique IDs');
-console.log('Missing category Registry IDs: ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated placements: ' + (categoryIds.length - uniqueCategoryIds.length));
-console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
-console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');
+console.log('Base Registry: ' + baseIds.length + '; dynamic additions: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
+console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + livePlacements + ' live placements / ' + liveCategoryIds.length + ' unique IDs');
+console.log('Missing category Registry IDs: ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated placements: ' + (livePlacements - liveCategoryIds.length));
+console.log('Active AppBrowser: live Registry and live Master category accessor');
