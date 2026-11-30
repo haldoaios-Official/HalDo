@@ -5,16 +5,19 @@ on:
     paths:
       - "anatomie.html"
       - "index.html"
+      - "js/haldo-anatomy-integration.js"
       - "models/**"
       - "scripts/validate-anatomy-assets.py"
       - "scripts/test-anatomy-browser.mjs"
       - ".github/workflows/anatomy-validation.yml"
   push:
     branches:
+      - "feature/haldo-local-anatomy-models-20261129"
       - "work-anatomy-3d-integration"
     paths:
       - "anatomie.html"
       - "index.html"
+      - "js/haldo-anatomy-integration.js"
       - "models/**"
       - "scripts/validate-anatomy-assets.py"
       - "scripts/test-anatomy-browser.mjs"
