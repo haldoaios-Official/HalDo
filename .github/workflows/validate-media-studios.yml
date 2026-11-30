@@ -40,3 +40,5 @@ jobs:
         run: node --check video-studio-pro.js
       - name: Run Chromium studio workflow tests
         run: node scripts/test-media-studios.mjs
+      - name: Run full production shell smoke test
+        run: node scripts/test-full-shell.mjs
