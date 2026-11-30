@@ -96,6 +96,7 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('[id$="-root"].hdvs-root');
   await videoRoot.waitFor({ state:'visible' });
+  await page.waitForFunction(() => document.querySelector('.hdvs-root')?.dataset.ready === 'true');
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Browser-Test');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'HalDo Browser-Test');
   await videoRoot.locator('#hdvs-title-position').selectOption('bottom');
