@@ -84,6 +84,15 @@
       var exportRaf = 0;
 
       function say(message) { if (status && !closed) status.textContent = message; }
+      // Keep detached metadata probes strongly reachable until their media event fires.
+      function releaseProbe(clip) {
+        var probe = clip && clip.probe;
+        if (!probe) return;
+        clip.probe = null;
+        probe.onloadedmetadata = null;
+        probe.onerror = null;
+        try { probe.pause(); probe.removeAttribute('src'); probe.load(); } catch (e) {}
+      }
       function selectedIndex() { return clips.findIndex(function (c) { return c.id === selectedId; }); }
       function selectedClip() { var i = selectedIndex(); return i >= 0 ? clips[i] : null; }
       function updateOverlay() {
@@ -123,13 +132,15 @@
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0};
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
         var probe = document.createElement('video');
-        probe.preload = 'metadata'; probe.muted = true; probe.src = url;
+        clip.probe = probe;
+        probe.preload = 'metadata'; probe.muted = true;
         probe.onloadedmetadata = function () {
+          if (clip.probe !== probe || closed) { releaseProbe(clip); return; }
           var duration = Number.isFinite(probe.duration) ? probe.duration : 0;
           clip.duration = duration;
           clip.start = clamp(Number(clip.start) || 0, 0, Math.max(0, duration - 0.1));
           clip.end = clip.end > clip.start ? clamp(Number(clip.end), clip.start + 0.1, duration) : duration;
-          probe.src = '';
+          releaseProbe(clip);
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
@@ -137,10 +148,14 @@
           renderClips();
         };
         probe.onerror = function () {
-          clip.missing = true; clip.url = null; probe.src = '';
+          if (clip.probe !== probe) return;
+          releaseProbe(clip);
+          clip.missing = true; clip.url = null;
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
           renderClips();
         };
+        probe.src = url;
+        probe.load();
       }
       function importFiles(fileList) {
         var files = Array.prototype.slice.call(fileList || []);
@@ -368,7 +383,7 @@
               throw new Error('Ungültiges HalDo-Video-Projektformat.');
             }
             stopPreview();
-            clips.forEach(function (c) { if (c.url) URL.revokeObjectURL(c.url); });
+            clips.forEach(function (c) { releaseProbe(c); if (c.url) URL.revokeObjectURL(c.url); });
             objectUrls = []; clips = [];
             projectName = String(data.projectName || 'Mein Video-Projekt').slice(0, 80);
             overlayTitle = String(data.title || '').slice(0, 120);
@@ -421,6 +436,7 @@
           var kind = action.dataset.action;
           if (kind === 'remove') {
             var removed = clips.splice(index, 1)[0];
+            releaseProbe(removed);
             if (removed.url) URL.revokeObjectURL(removed.url);
             if (selectedId === id) selectedId = clips.length ? clips[Math.min(index, clips.length - 1)].id : null;
             stopPreview(); renderClips(); persist(); say('Clip entfernt.'); return;
@@ -466,6 +482,7 @@
             if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
             if (exportRaf) window.cancelAnimationFrame(exportRaf);
             if (audioContext) { try { audioContext.close(); } catch (e) {} }
+            clips.forEach(releaseProbe);
             objectUrls.forEach(function (url) { try { URL.revokeObjectURL(url); } catch (e) {} });
             if (observer) observer.disconnect();
           }
