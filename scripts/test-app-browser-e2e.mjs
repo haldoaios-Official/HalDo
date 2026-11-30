@@ -130,6 +130,20 @@ try {
     throw new Error('Kategorie-Tab B reagiert nicht auf Leertaste.');
   }
 
+  // Category-specific app buttons must use the same live launcher delegation.
+  const categoryAppButton = root.locator('.hdx-card .hdx-grid button[data-launch]').first();
+  const categoryAppId = await categoryAppButton.getAttribute('data-launch');
+  if (!categoryAppId) throw new Error('Kategorie B enthält keine startbare App-Kachel.');
+  await categoryAppButton.click();
+  await categoryAppButton.focus();
+  await categoryAppButton.press('Enter');
+  await categoryAppButton.focus();
+  await categoryAppButton.press('Space');
+  const allLaunchCalls = await page.evaluate(() => window.__haldoLaunchCalls.slice());
+  if (allLaunchCalls.length !== 6 || allLaunchCalls.slice(3).some(id => id !== categoryAppId)) {
+    throw new Error('Kategorie-App: Maus, Enter und Leertaste müssen genau einen Launcher-Aufruf auslösen.');
+  }
+
   await page.evaluate(() => {
     window.HalDo.Launch = window.__haldoOriginalLaunch;
     if (window.__haldoOriginalSound && window.HalDo.Sound) window.HalDo.Sound.play = window.__haldoOriginalSound;
@@ -144,7 +158,7 @@ try {
     registeredAppCount: featuredIds.length,
     renderedFeaturedCount: renderedFeaturedIds.length,
     categoryAppCounts: expectedByCategory,
-    featuredMouseAndKeyboardLaunches: launchCalls
+    featuredMouseAndKeyboardLaunches: launchCalls,\n    categoryMouseAndKeyboardLaunches: allLaunchCalls.slice(3)
   }, null, 2));
   if (pageErrors.length) {
     console.warn('Zusätzliche Browser-Seitenfehler außerhalb des Registry-Assertionspfads:', JSON.stringify(pageErrors));
