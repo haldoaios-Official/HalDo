@@ -20,7 +20,9 @@ Ein Registry-Eintrag oder `open()`-Handler allein beweist keine vollständige Ap
 | `feature/haldo-project-explorer-20261129` | 74 IDs im ursprünglichen Array; PR #19 und darauf gestapelter PR #22; 88 Apps im Chromium-Test der aktiven Registry | Enthält Projekt-Explorer/System-Center-/A–Z-Arbeit, ist aber nicht in `main` integriert. |
 | `work-v167-medical-apps` | 24 lokale Skripteinbindungen; GitHub Actions #279 erfolgreich; Browserprotokoll meldet 94 eindeutige Registry-Apps, 26 Kategorien, 375 geplante Plätze und 94 Modul-Handler | Umfangreiche App-/Medizin-/System-Erweiterung liegt außerhalb von `main`. |
 | `work-v183-professional-appsuite` | 25 lokale Skripteinbindungen; PR #3; GitHub Actions #48 erfolgreich, 9/9 Prüfungen | Ergänzt AppStore Pro Max sowie Anwälte-, Gesetze- und Logo-&-Patent-Apps. |
-| `integration/haldo-v183-system-center-20261130` | neuer Integrationsbranch und PR #23 | Verbindet System Center Pro mit dem v183-Arbeitsstand; CI-Abnahme steht für diesen Branch noch aus. |
+| `integration/haldo-v183-system-center-20261130` | neuer Integrationsbranch und PR #24 | Verbindet System Center Pro mit dem v183-Arbeitsstand; CI-Abnahme steht für diesen Branch noch aus. |
+
+PR #23 wurde wegen einer veralteten Branch-Basis geschlossen und durch PR #24 ersetzt. PR #24 basiert auf dem aktualisierten v183-Branch. Ein früherer Lauf #50 wurde durch eine gemeinsame Workflow-Concurrency-Gruppe abgebrochen; die Concurrency-Gruppe ist jetzt pro Pull Request getrennt, damit parallele PR-Läufe einander nicht abbrechen.
 
 Die Branches sind nicht einfach eine lineare Reihe: PR #1 basiert auf `main`, PR #3 auf `work-v167-medical-apps`, PR #19 gehört zu einer separaten Integrationskette und PR #22 ist auf PR #19 gestapelt. Dadurch sind Funktionen, die in einem Arbeitsbranch existieren, nicht automatisch im anderen oder in `main` vorhanden.
 
@@ -75,7 +77,7 @@ Der Lauf #61 scheiterte nicht an der Rechenformel, sondern daran, dass der Test 
 
 Der Projektkatalog-Fingerabdruck für das Testskript wurde nach dem Update erneut von GitHub gelesen und stimmt mit Blob-SHA und UTF-8-Bytegröße überein. Für die korrigierte Fassung liegt noch kein bestätigter erfolgreicher Chromium-Lauf vor.
 
-### PR #23 — System Center Pro im v183-Branch
+### PR #24 — System Center Pro im v183-Branch
 
 - System Center Pro wird nach den v183-App-Modulen geladen.
 - Die A–Z-Ansicht und der Funktionsaudit verwenden die Live-Registry.
@@ -99,3 +101,10 @@ Medizinische und pflegerische Apps dürfen echte Patientendaten erst nach zusät
 ---
 
 **Stand:** 30.11.2026. Dieses Audit ist eine Momentaufnahme der genannten Branches und Actions-Läufe; vor jedem Merge oder Release müssen Head-SHAs und Checks erneut live geprüft werden.
+
+
+## 7. Aktueller Integrationslauf
+
+- Aktueller Integrations-PR: [#24](https://github.com/haldoaios-Official/HalDo/pull/24).
+- GitHub Actions Run #54: [Workflow ansehen](https://github.com/haldoaios-Official/HalDo/actions/runs/46344832315). Der Lauf ist gestartet; Playwright/Chromium-Installation läuft. Syntax- und Browserabnahme sind noch nicht bestätigt.
+- PR #23 wurde als veraltete Branch-Variante geschlossen und nicht gemergt.
