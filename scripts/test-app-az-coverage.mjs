@@ -20,12 +20,12 @@ function hasPropertyAssignment(name) {
   return markers.some((marker) => html.includes(marker));
 }
 
-const baseBlock = sourceBlock(html, 'const featured = [', '\\n  ];', 'base Registry');
+const baseBlock = sourceBlock(html, 'const featured = [', '\n  ];', 'base Registry');
 const baseIds = [...baseBlock.matchAll(/\bid\s*:\s*'([^']+)'/g)].map((match) => match[1]);
 assert.equal(baseIds.length, 71, 'Base Registry must contain 71 named entries');
 assert.equal(new Set(baseIds).size, 71, 'Base Registry IDs must be unique');
 
-const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\\n  };', 'A-Z category mapping');
+const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z category mapping');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
 assert.equal(categoryEntries.length, 26, 'All 26 category mappings must exist');
 const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
@@ -81,7 +81,7 @@ assert.deepEqual(actualUnassignedRegistryIds, expectedUnassignedRegistryIds,
   'The Registry-without-category inventory changed; update the coverage manifest deliberately');
 assert.equal(actualUnassignedRegistryIds.length, 15, '15 Registry IDs currently lack an A-Z category');
 
-const routeBlock = sourceBlock(html, 'var ROUTES={', '\\n  };', 'final v157 dispatcher routes');
+const routeBlock = sourceBlock(html, 'var ROUTES={', '\n  };', 'final v157 dispatcher routes');
 const routes = Object.fromEntries(
   [...routeBlock.matchAll(/['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g)]
     .map((match) => [match[1], match[2]])
