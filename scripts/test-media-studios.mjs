@@ -1,21 +1,27 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs/promises';
+import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
+const server = http.createServer((_req, res) => {
+  res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8' });
+  res.end('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
+});
 let browser;
 const checks = [];
 const errors = [];
 function pass(label) { checks.push(label); console.log('PASS ' + label); }
 
 try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
   browser = await chromium.launch({ headless:true });
   const page = await browser.newPage({ acceptDownloads:true });
   page.on('pageerror', error => errors.push(error.message));
   // An isolated shell avoids booting unrelated production modules. The real studio
   // source files are loaded below; only HalDo's window/store host boundary is stubbed.
-  await page.setContent('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
+  await page.goto('http://127.0.0.1:' + address.port + '/');
 
   await page.evaluate(() => {
     const store = new Map();
@@ -112,4 +118,5 @@ try {
   console.log('RESULT ' + checks.length + '/' + checks.length + ' Chromium-Checks bestanden.');
 } finally {
   if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
 }
