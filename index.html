@@ -9872,7 +9872,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       'videocall':()=>H.VideoCalls.open(),
       'avatar':()=>H.LivingAvatar.open('ai'),
       'settings':()=>H.MasterSettings.open(),
-      'app-registry':()=>H.AppBrowser.open()
+      'app-registry':()=>H.AppBrowser.open(),
+      'music-studio':()=>H.MusicStudio && H.MusicStudio.open ? H.MusicStudio.open() : toast('Musik Studio ist noch nicht bereit.','error'),
+      'video-studio':()=>H.VideoStudio && H.VideoStudio.open ? H.VideoStudio.open() : toast('Video Studio ist noch nicht bereit.','error')
     };
     if(map[app.id])return map[app.id]();
     return previousLaunch.call(H,app);
