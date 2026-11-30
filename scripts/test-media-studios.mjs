@@ -128,7 +128,7 @@ try {
   assert.ok(wavBytes.readUInt32LE(40) > 0, 'WAV data chunk must not be empty.');
   pass('Music Studio: WAV-Export erzeugt eine lesbare PCM-Datei mit 44,1-kHz-Samplerate.');
 
-  await musicRoot.locator('[data-tab="arrangement"]').click();
+  await musicRoot.locator('[data-tab="piano"]').click();
   const midiDownloadPromise = page.waitForEvent('download');
   await musicRoot.locator('#hdms-midi-export').click();
   const midiDownload = await midiDownloadPromise;
