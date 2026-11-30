@@ -655,6 +655,7 @@
   };
 
   H.SystemCenter = app;
+  H['system-center'] = app; // expose the same handler to the v183 AppStore readiness check
   if (H.Registry && Array.isArray(H.Registry.featured) &&
       !H.Registry.featured.some(function (entry) { return entry.id === 'system-center'; })) {
     H.Registry.featured.push({
