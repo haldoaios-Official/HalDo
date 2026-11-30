@@ -205,7 +205,11 @@ try {
   // The production launcher may show the app-specific welcome gate before dispatch.
   // Dismiss that real gate exactly as a user would, then wait for the calculator module.
   const calculatorWelcomeButton = page.locator('#haldo-v161-welcome .h161-button');
-  if (await calculatorWelcomeButton.isVisible().catch(() => false)) {
+  const calculatorGateState = await Promise.race([
+    calculatorWelcomeButton.waitFor({ state: 'visible', timeout: 10000 }).then(() => 'welcome').catch(() => 'timeout'),
+    page.waitForFunction(() => window.__haldoCalculatorCalls === 1, null, { timeout: 10000 }).then(() => 'launched').catch(() => 'timeout')
+  ]);
+  if (calculatorGateState === 'welcome') {
     await calculatorWelcomeButton.click();
     await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 6000 });
   }
