@@ -11,7 +11,7 @@ import path from 'node:path';
 const file = process.argv[2] || 'index.html';
 const html = fs.readFileSync(file, 'utf8');
 const rootDir = path.dirname(path.resolve(file));
-const creativeScriptTags = Array.from(html.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*["'][^"']*creative-image-studio\\.js(?:\\?[^"']*)?["'][^>]*>/gi));
+const creativeScriptTags = Array.from(html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["'][^"']*creative-image-studio\.js(?:\?[^"']*)?["'][^>]*>/gi));
 if (creativeScriptTags.length !== 1) {
   console.error(`Expected exactly one Creative Image Studio script tag in ${file}; found ${creativeScriptTags.length}.`);
   process.exit(1);
