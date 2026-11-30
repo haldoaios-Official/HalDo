@@ -10,6 +10,7 @@ on:
       - feature/haldo-live-az-category-browser-20261129
       - feature/haldo-arztbuch-3d-anatomy-launch-20261129
       - feature/haldo-system-center-command-hub-20261129
+      - feature/haldo-project-explorer-20261129
     paths:
       - 'visual-assets.json'
       - 'logo.png'
@@ -22,6 +23,7 @@ on:
       - 'project-catalog.json'
       - 'scripts/test-visual-assets-contract.mjs'
       - 'scripts/test-project-catalog.mjs'
+      - 'scripts/test-app-browser-e2e.mjs'
       - 'docs/HALDO_PROJECT_EXPLORER.md'
       - '.github/workflows/validate-visual-assets.yml'
 
@@ -43,3 +45,9 @@ jobs:
         run: node scripts/test-visual-assets-contract.mjs
       - name: Validate project catalog snapshot
         run: node scripts/test-project-catalog.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test App Browser and all A-Z categories in Chromium
+        run: node scripts/test-app-browser-e2e.mjs
