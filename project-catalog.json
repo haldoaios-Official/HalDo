@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "branch": "feature/haldo-project-explorer-20261129",
-    "commit": "b70d2df43b38bc79a837226e4baf778fc04e3b21"
+    "branch": "test/haldo-app-browser-e2e-20261130",
+    "commit": "3902c35c49af2258ee57b72cce20209d4aad8ba6"
   },
   "generatedAt": "2026-11-29",
-  "fileCount": 751,
+  "fileCount": 752,
   "statusCounts": {
-    "quality-tooling": 7,
+    "quality-tooling": 8,
     "repository-source": 162,
     "standalone-entry": 23,
     "asset-unverified": 542,
@@ -49,8 +49,8 @@
     },
     {
       "path": ".github/workflows/validate-visual-assets.yml",
-      "size": 1378,
-      "sha": "9ba4c754084954bf7738a6276346f6a99375545d",
+      "size": 1810,
+      "sha": "eb5b6caf1dffd9d8dd777a509d8ee5a33a66dcd8",
       "type": "Workflow-Konfiguration",
       "area": "System & Infrastruktur",
       "status": "quality-tooling"
@@ -785,8 +785,8 @@
     },
     {
       "path": "index.html",
-      "size": 965724,
-      "sha": "8d82379cfa2821fc8a1adced7d01dc7bedd0eff9",
+      "size": 965924,
+      "sha": "ec29a5ffa7fe2981e0df90671d1853853523e760",
       "type": "HTML-Seite",
       "area": "System & Infrastruktur",
       "status": "main-entry"
@@ -5638,6 +5638,14 @@
       "type": "JavaScript",
       "area": "Arztbuch & Gesundheit",
       "status": "repository-source"
+    },
+    {
+      "path": "scripts/test-app-browser-e2e.mjs",
+      "size": 12717,
+      "sha": "98876eca96cd1994e0c46eb38e1e0c64c1002c0b",
+      "type": "JavaScript",
+      "area": "Dokumentation & Qualität",
+      "status": "quality-tooling"
     },
     {
       "path": "scripts/test-project-catalog.mjs",
