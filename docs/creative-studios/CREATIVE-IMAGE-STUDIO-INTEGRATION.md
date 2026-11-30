@@ -9,12 +9,12 @@
 | Session gallery | IMPLEMENTED / UNVERIFIED | Browser-session only; not a persistent asset library |
 | Browser-to-server request | IMPLEMENTED / UNVERIFIED | POST /api/creative-images/generate |
 | Provider/backend | NOT IMPLEMENTED | No provider credentials or server adapter are included |
-| App launcher integration | IMPLEMENTED / UNVERIFIED | index.html loads the module once after the HalDo shell; stable app-ID handler is exposed |
-| Browser/device acceptance | LIMITED CHROMIUM HARNESS PASSED (CI run #350) | `scripts/test-media-studios.mjs` exercises the real studio modules with a simulated HalDo host boundary; this is not full production-shell or device acceptance |
+| App launcher integration | VERIFIED IN DESKTOP CHROMIUM | Full production `index.html` boot, unique registry IDs, and all four real launcher routes passed in CI run #46368686311 |
+| Browser/device acceptance | DESKTOP CHROMIUM SHELL + MODULE TESTS PASSED | Isolated studio workflow tests plus full production-shell boot and launcher smoke test; no mobile/device acceptance claim |
 
 ## Test evidence and limits
 
-The GitHub Actions run [#350](https://github.com/haldoaios-Official/HalDo/actions/runs/46367236992) completed successfully on 2026-11-30. It passed syntax checks and the Chromium workflows listed in `scripts/test-media-studios.mjs`. The harness extracts the exact Music Studio and Video Studio inline modules from `index.html`; Creative Image Studio is loaded from its production external script. The HalDo window/store host boundary is stubbed. It does not boot the complete `index.html` application and does not establish iPhone Safari, desktop-device, real audio/video media, export, or AI-provider acceptance. Those remain separate acceptance tasks.
+The GitHub Actions run [#46368686311](https://github.com/haldoaios-Official/HalDo/actions/runs/46368686311) completed successfully on 2026-11-30. It passed the JavaScript syntax checks, the isolated studio workflow tests in `scripts/test-media-studios.mjs`, and the full production-shell smoke test in `scripts/test-full-shell.mjs`. The isolated harness extracts the exact Music Studio and Video Studio inline modules from `index.html`; Creative Image Studio is loaded from its production external script and the HalDo window/store boundary is simulated. The full-shell harness serves and boots the actual `index.html`, verifies that the registry has no duplicate IDs and that Music Studio, Video Studio, Creative Image Studio, and Live Production World each appear exactly once, then opens all four through the real `H.Launch` chain. Music and Video follow the existing welcome gate; the later Creative Image and Live Production handlers open directly. No uncaught JavaScript errors were reported during the tested boot and launch flows. This is desktop Chromium smoke coverage, not iPhone Safari, device acceptance, real media capture/playback/export, or AI-provider acceptance.
 
 ## Required browser integration
 
@@ -50,11 +50,11 @@ The current browser module accepts only an HTTPS `imageUrl`. A production adapte
 ## Acceptance checklist
 
 - [x] Static integration check confirms the script is loaded exactly once after the HalDo shell markup.
-- [ ] Launcher opens the module without duplicate registry entries.
+- [x] Launcher opens the module without duplicate registry entries (desktop Chromium full-shell smoke test).
 - [ ] All six worlds switch correctly and preserve user-edited prompts.
 - [ ] Invalid MIME types and files over 15 MB are rejected.
 - [ ] Removing an imported image revokes its object URL.
-- [ ] Missing backend displays a clear disconnected state, not a fake success.
+- [x] Missing backend displays a clear disconnected state, not a fake success (isolated Chromium workflow test).
 - [ ] Authenticated backend tests cover success, 401/403, 413, 429, 5xx, malformed JSON, and invalid URLs.
 - [ ] Generated image URLs are verified against the approved asset host.
 - [ ] Gallery persistence, asset ownership, and deletion are tested before being advertised.
