@@ -10,7 +10,7 @@
 | Browser-to-server request | IMPLEMENTED / UNVERIFIED | POST /api/creative-images/generate |
 | Provider/backend | NOT IMPLEMENTED | No provider credentials or server adapter are included |
 | App launcher integration | IMPLEMENTED / UNVERIFIED | index.html loads the module once after the HalDo shell; stable app-ID handler is exposed |
-| Browser/device acceptance | NOT RUN | No runtime claim is made |
+| Browser/device acceptance | TEST HARNESS ADDED / NOT RUN | `scripts/test-media-studios.mjs` exercises real studio modules in Chromium; CI execution is still pending |
 
 ## Required browser integration
 
