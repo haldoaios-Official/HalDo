@@ -10,11 +10,11 @@
 | Browser-to-server request | IMPLEMENTED / UNVERIFIED | POST /api/creative-images/generate |
 | Provider/backend | NOT IMPLEMENTED | No provider credentials or server adapter are included |
 | App launcher integration | IMPLEMENTED / UNVERIFIED | index.html loads the module once after the HalDo shell; stable app-ID handler is exposed |
-| Browser/device acceptance | LIMITED CHROMIUM HARNESS PASSED (CI run #348) | `scripts/test-media-studios.mjs` exercises the real studio modules with a simulated HalDo host boundary; this is not full production-shell or device acceptance |
+| Browser/device acceptance | LIMITED CHROMIUM HARNESS PASSED (CI run #350) | `scripts/test-media-studios.mjs` exercises the real studio modules with a simulated HalDo host boundary; this is not full production-shell or device acceptance |
 
 ## Test evidence and limits
 
-The GitHub Actions run [#348](https://github.com/haldoaios-Official/HalDo/actions/runs/46366616042) completed successfully on 2026-11-30. It passed syntax checks and the Chromium workflows listed in `scripts/test-media-studios.mjs`. The harness loads the production studio modules but stubs the HalDo window/store host boundary. It does not boot the complete `index.html` application and does not establish iPhone Safari, desktop-device, real audio/video media, export, or AI-provider acceptance. Those remain separate acceptance tasks.
+The GitHub Actions run [#350](https://github.com/haldoaios-Official/HalDo/actions/runs/46367236992) completed successfully on 2026-11-30. It passed syntax checks and the Chromium workflows listed in `scripts/test-media-studios.mjs`. The harness extracts the exact Music Studio and Video Studio inline modules from `index.html`; Creative Image Studio is loaded from its production external script. The HalDo window/store host boundary is stubbed. It does not boot the complete `index.html` application and does not establish iPhone Safari, desktop-device, real audio/video media, export, or AI-provider acceptance. Those remain separate acceptance tasks.
 
 ## Required browser integration
 
