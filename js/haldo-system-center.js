@@ -113,7 +113,7 @@
   // never a claim that the app passed a browser acceptance test.
   var EXPLICIT_LAUNCH_IDS = [
     'settings', 'avatar', 'chat', 'weather', 'calculator', 'notes', 'timer',
-    'password', 'app-registry', 'system-center', 'tasks', 'habits', 'goals', 'journal', 'calendar',
+    'password', 'app-registry', 'tasks', 'habits', 'goals', 'journal', 'calendar',
     'ezidi', 'fahrschule', 'traffic', 'navigation', 'music', 'arztbuch',
     'api-keys', 'translator', 'anatomy', 'system-center', 'project-explorer'
   ];
