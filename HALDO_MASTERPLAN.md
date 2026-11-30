@@ -367,4 +367,20 @@ Der aktuelle main-Stand wurde direkt geprüft: index.html trägt den Titel **Mas
 4. Unterschiedliche Chat-/Kartenkompositionen anhand des App-Zwecks bereitstellen; gemeinsame Accessibility-, Responsive- und Fehlerzustände beibehalten.
 5. Das App-Inventar im System Center mit tatsächlichen Entry-Dateien, Launcher-Routen, Speicher, Funktionen und Teststatus abgleichen.
 
-**Status:** PR #11 ist ein gezielter Metadaten-Fix mit Regressionstest. Er ist nicht gemergt; main und GitHub Pages bleiben unverändert. Eine vollständige visuelle Browserabnahme des Welcome-Auftritts und aller App-Routen ist noch offen.
+**Status (30.11.2026):** PR #11 wurde am 30.11.2026 in main gemergt. Der Metadaten-/Integritätsfix ist damit Bestandteil der Hauptversion. Eine vollständige visuelle Browserabnahme des Welcome-Auftritts und aller App-Routen bleibt ein eigener, noch offener Schritt; ein erfolgreicher Merge ist kein Pages- oder Geräteabnahmenachweis.
+
+
+---
+
+## Verifizierter Registry- und Integrationsstand 30.11.2026
+
+**Geprüfter main-Commit:** b6a0536a79cbbc589482a207f110634eb9b09074.
+
+- In main sind PR #4 (Update Center v166), PR #6 (native Music & Video Studio Pro) und PR #11 (Welcome Experience Build-Metadaten) bestätigt gemergt.
+- Der aktuelle statische Registry-Abgleich ergibt 71 Basis-Einträge plus 13 dynamische Ergänzungen, also 84 eindeutige Registry-IDs im dokumentierten Codepfad.
+- Die 26 A–Z-Kategorien ergeben weiterhin 375 geplante Plätze. Das Mapping enthält 140 Platzierungen, 107 unterschiedliche Kategorie-IDs, 33 wiederholte Platzierungen, 45 Kategorie-IDs ohne Registry-Eintrag und 22 Registry-IDs ohne Kategoriezuordnung.
+- Die zuletzt definierte App-Browser-Version verwendet die Live-Registry und zeigt nicht nur die ersten 20 Einträge. Eine ältere statische Implementierung bleibt im Quelltext, wird aber später überschrieben.
+- Registry-Sichtbarkeit und generischer Launcher-Fallback sind kein Nachweis fachlicher App-Vollständigkeit.
+- Das eigene System Center Pro aus PR #24 und die Living-Studio-Erweiterung aus PR #25 sind noch nicht Bestandteil von main. Die jeweiligen Test-/Branch-Status sind im Bestandsaudit dokumentiert.
+
+Der reproduzierbare Prüfbericht, der Node-Vertragstest und der zugehörige GitHub-Actions-Workflow liegen in docs/HALDO_APP_INVENTORY_AUDIT.md, scripts/test-app-inventory-audit.mjs und .github/workflows/validate-app-inventory-audit.yml. Vor jeder Änderung an Registry oder A–Z-Mapping müssen diese Prüfzahlen erneut erzeugt und die Dokumentation aktualisiert werden.
