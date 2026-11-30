@@ -32,3 +32,15 @@ Do not mark AI singing, video generation, photorealistic avatars, real-time lip 
 Before changing production code, inspect the current default branch and all open pull requests. Preserve existing app IDs, registry entries, routes, storage formats, and working behavior. Treat references to existing files such as `music-studio-pro.js`, `video-studio-pro.js`, `logo.png`, and the Living Identity modules as paths to verify against the current tree before editing.
 
 The original `logo.png` is a protected source asset: never overwrite, crop destructively, recolor destructively, or replace it. Create derivative avatar assets separately and retain attribution/consent records where applicable.
+
+## Current implementation snapshot
+
+**Status: IMPLEMENTED / UNVERIFIED (initial browser integration).**
+
+The current working branch embeds the existing native modules directly in the end of `index.html`:
+
+- The Music Studio module provides a step sequencer, arrangement, piano roll, mixer, master controls, local project persistence/import, WAV rendering/export, and MIDI export.
+- The Video Studio module provides local video import, clip selection and trim points, preview, title overlays, project metadata save/open, and browser-dependent WebM recording/export.
+- The two former external script tags for `music-studio-pro.js` and `video-studio-pro.js` are removed from the page tail so these modules are loaded inline from `index.html`.
+
+This snapshot does **not** certify device/browser compatibility or a complete professional DAW/NLE feature set. No browser acceptance run is claimed here. AI image generation, photorealistic living crew/avatar animation, AI video generation, multitrack audio recording, advanced color grading, and cross-device project/media management remain separate implementation and verification work unless proven elsewhere in the codebase.
