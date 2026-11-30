@@ -59,7 +59,17 @@ try {
       H.AppBrowser.open();
       await new Promise(resolve => setTimeout(resolve, 180));
       let root = document.querySelector('[id^="haldo-app-browser-"]');
-      if (!root) throw new Error('App-Browser-Ansicht wurde im echten Fenster-Layer nicht gerendert.');
+      if (!root) {
+        const diagnostics = {
+          appBrowserOpen: String(H.AppBrowser.open).slice(0, 900),
+          windowOpen: String(H.Win.open).slice(0, 900),
+          winLayerExists: Boolean(document.getElementById('winLayer')),
+          windowCount: document.querySelectorAll('.window, .win-pro').length,
+          winLayerHtml: (document.getElementById('winLayer')?.innerHTML || '').slice(0, 2400),
+          appBrowserKeys: Object.keys(H.AppBrowser)
+        };
+        throw new Error('App-Browser-Ansicht nicht gefunden: ' + JSON.stringify(diagnostics));
+      }
       createdRoots.push(root);
 
       const categories = H.Registry.getCategories();
