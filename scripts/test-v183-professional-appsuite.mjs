@@ -503,7 +503,15 @@ try {
   // Verify the live System Center is integrated into the same v183 registry and shell.
   assert.equal(typeof page.evaluate(() => window.HalDo.SystemCenter?.open), 'function',
     'HalDo System Center Pro wurde nicht in die v183-Shell geladen.');
-  await page.evaluate(() => window.HalDo.SystemCenter.open());
+  await page.evaluate(() => window.HalDo['app-registry'].open());
+  const systemStore = page.locator('.hdv183-store').last();
+  await systemStore.waitFor({ state:'visible', timeout:10000 });
+  await systemStore.locator('[data-store-search]').fill('System Center');
+  const systemCenterStoreButton = systemStore.locator('[data-store-open="system-center"]');
+  await systemCenterStoreButton.waitFor({ state:'visible', timeout:10000 });
+  assert.equal(await systemCenterStoreButton.isEnabled(), true,
+    'System Center muss im AppStore als startbares Modul erkannt werden.');
+  await systemCenterStoreButton.dispatchEvent('click');
   const systemCenter = page.locator('.hsc').last();
   await systemCenter.waitFor({ state:'visible', timeout:10000 });
   await systemCenter.getByRole('heading', { name:'System Center Pro' }).waitFor();
