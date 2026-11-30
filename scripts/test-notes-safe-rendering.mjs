@@ -32,8 +32,9 @@ try {
   browser = await chromium.launch({ headless:true });
   const page = await browser.newPage({ viewport:{ width:1440, height:1000 } });
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('dialog', dialog => dialog.accept());
   await page.goto(base + '/index.html', { waitUntil:'domcontentloaded' });
-  await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Notes && window.HalDo.Store), null, { timeout:30000 });
+  await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Notes && typeof window.HalDo.Notes.open === 'function'), null, { timeout:30000 });
 
   const welcome = page.locator('#haldo-v161-welcome .h161-button');
   if (await welcome.count()) {
@@ -43,53 +44,69 @@ try {
   }
 
   const payload = '<img src=x onerror="window.haldoNotesXss = true">';
-  const openState = await page.evaluate(value => {
-    document.querySelectorAll('.window').forEach(win => win.remove());
-    localStorage.setItem('haldo_notes_v1', JSON.stringify([{ title:value, body:value, ts:1 }]));
+  const windowId = await page.evaluate(value => {
+    document.querySelectorAll('.window, .win-pro').forEach(win => win.remove());
+    localStorage.setItem('haldo_notes_v1', JSON.stringify([
+      { id:value, title:value, body:value, cat:value, ts:Date.now() }
+    ]));
     window.haldoNotesXss = false;
-    window.HalDo.Notes.open();
-    return {
-      winLayerExists: !!document.getElementById('winLayer'),
-      windowCount: document.querySelectorAll('.window').length,
-      winProCount: document.querySelectorAll('.win-pro').length,
-      notesListCount: document.querySelectorAll('#notes-list').length,
-      notesOpenType: typeof window.HalDo.Notes.open,
-      winOpenType: typeof window.HalDo.Win.open,
-      winOpenSource: window.HalDo.Win.open.toString().slice(0, 180),
-      windowHtml: document.querySelector('.win-pro')?.innerHTML.slice(-500) || ''
-    };
+    return window.HalDo.Notes.open();
   }, payload);
-  console.log('DEBUG Notes open: ' + JSON.stringify(openState));
-  const list = page.locator('#notes-list');
-  await list.waitFor({ state:'visible', timeout:10000 });
-  await page.waitForFunction(value => document.querySelector('#notes-list')?.textContent.includes(value), payload, { timeout:10000 });
-  await page.waitForTimeout(150);
-  assert.equal(await list.locator('img,svg,script').count(), 0);
+  const win = page.locator('#' + windowId);
+  const root = win.locator('#nt-root');
+  await root.waitFor({ state:'visible', timeout:10000 });
+  await root.locator('.nt-note').first().waitFor({ state:'visible', timeout:10000 });
+  assert.equal(await root.locator('img,svg,script').count(), 0);
   assert.equal(await page.evaluate(() => window.haldoNotesXss), false);
-  assert.match(await list.textContent(), /<img src=x onerror=/);
-  pass('Gespeicherte Notiz-Titel und -Texte werden als Klartext gerendert; HTML/Script wird nicht ausgeführt.');
+  assert.match(await root.textContent(), /<img src=x onerror=/);
+  pass('Aktive Notes-Advanced-Liste rendert Titel, Vorschau und Kategorie als Klartext; HTML/Script wird nicht ausgeführt.');
 
+  await root.locator('#nt-search').fill(payload);
+  assert.equal(await root.locator('#nt-search').inputValue(), payload);
+  assert.equal(await root.locator('img,svg,script').count(), 0);
+  assert.equal(await page.evaluate(() => window.haldoNotesXss), false);
+  assert.equal(await root.locator('.nt-note').count(), 1);
+  pass('Suche behandelt manipulierte Eingaben als Text und rendert keine HTML-Elemente.');
+
+  await root.locator('#nt-search').fill('');
+  await root.locator('#nt-new').dispatchEvent('click');
   const titleValue = '<svg onload="window.haldoNotesXss = true">Mein Titel</svg>';
   const bodyValue = 'Text <script>window.haldoNotesXss = true</script> mit Inhalt';
-  await page.locator('#note-title').fill(titleValue);
-  await page.locator('#note-body').fill(bodyValue);
-  await page.locator('#note-save').dispatchEvent('click');
-  assert.match(await list.textContent(), /Mein Titel/);
-  assert.match(await list.textContent(), /Text <script>/);
-  assert.equal(await list.locator('svg,script').count(), 0);
+  await root.locator('#nt-title').fill(titleValue);
+  await root.locator('#nt-body').fill(bodyValue);
+  await root.locator('#nt-save').dispatchEvent('click');
+  assert.match(await root.textContent(), /Mein Titel/);
+  assert.match(await root.textContent(), /Text <script>/);
+  assert.equal(await root.locator('img,svg,script').count(), 0);
   assert.equal(await page.evaluate(() => window.haldoNotesXss), false);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
+  let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
   assert.equal(saved[0].title, titleValue);
   assert.equal(saved[0].body, bodyValue);
-  pass('Speichern, lokaler Store und sofortige Anzeige behalten den vollständigen Notiztext unverändert.');
+  pass('Neue Notizen behalten Titel und Inhalt vollständig im lokalen Store und zeigen sie sicher an.');
+
+  await root.locator('.nt-note').first().dispatchEvent('click');
+  await root.locator('#nt-title').fill('Bearbeiteter <b>Titel</b>');
+  await root.locator('#nt-body').fill('Bearbeiteter <script>Text</script>');
+  await root.locator('#nt-save').dispatchEvent('click');
+  assert.match(await root.textContent(), /Bearbeiteter <b>Titel<\/b>/);
+  assert.equal(await root.locator('b,script').count(), 0);
+  saved = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
+  assert.equal(saved[0].title, 'Bearbeiteter <b>Titel</b>');
+  assert.equal(saved[0].body, 'Bearbeiteter <script>Text</script>');
+  pass('Bearbeiten und Zurückspeichern bleiben funktionsfähig; Nutzereingaben werden nicht als Markup interpretiert.');
+
+  await root.locator('.nt-note').first().locator('.nt-delete').dispatchEvent('click');
+  const afterDelete = await page.evaluate(() => JSON.parse(localStorage.getItem('haldo_notes_v1')));
+  assert.equal(afterDelete.length, 1);
+  assert.equal(afterDelete[0].title, payload);
+  pass('Löschen einer Notiz funktioniert weiterhin und entfernt nur den gewählten Eintrag.');
 
   await page.evaluate(() => {
     localStorage.removeItem('haldo_notes_v1');
-    document.querySelectorAll('.window').forEach(win => win.remove());
-    window.HalDo.Notes.open();
   });
-  await page.waitForFunction(() => document.querySelector('#notes-list')?.textContent.includes('Keine Notizen'), null, { timeout:10000 });
-  assert.equal((await page.locator('#notes-list').textContent()).trim(), 'Keine Notizen');
+  const emptyWindowId = await page.evaluate(() => window.HalDo.Notes.open());
+  const emptyRoot = page.locator('#' + emptyWindowId).locator('#nt-root');
+  await emptyRoot.getByText('Keine Notizen', { exact:true }).waitFor({ timeout:10000 });
   pass('Leere Notizliste zeigt weiterhin den vorgesehenen Hinweis.');
 
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
