@@ -34,6 +34,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check js/haldo-v183-professional-appsuite.js
+          node --check js/haldo-system-center.js
           node --check js/haldo-human-3d-engine.js
           node --check js/haldo-living-identity.js
           node --check scripts/test-v183-professional-appsuite.mjs
