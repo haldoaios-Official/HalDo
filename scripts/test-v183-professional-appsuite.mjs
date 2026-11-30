@@ -501,8 +501,13 @@ try {
   pass('Logo-Studio erzeugt einen benannten Download-Link mit gültigem SVG-Inhalt.');
 
   // Verify the live System Center is integrated into the same v183 registry and shell.
-  assert.equal(typeof page.evaluate(() => window.HalDo.SystemCenter?.open), 'function',
-    'HalDo System Center Pro wurde nicht in die v183-Shell geladen.');
+  await page.waitForFunction(() => typeof window.HalDo.SystemCenter?.open === 'function', null, { timeout:10000 })
+    .catch(error => {
+      throw new Error('HalDo System Center Pro wurde nicht rechtzeitig in die v183-Shell geladen. Browserfehler: ' +
+        errors.join(' | ') + ' · ' + error.message);
+    });
+  assert.equal(await page.evaluate(() => typeof window.HalDo['system-center']?.open), 'function',
+    'System Center muss auch für die AppStore-Bereitschaftsprüfung unter seiner stabilen ID verfügbar sein.');
   await page.evaluate(() => window.HalDo['app-registry'].open());
   const systemStore = page.locator('.hdv183-store').last();
   await systemStore.waitFor({ state:'visible', timeout:10000 });
