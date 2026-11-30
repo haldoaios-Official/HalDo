@@ -500,6 +500,31 @@ try {
   assert.match(svgPayload, /aria-label="Logo-Entwurf"/);
   pass('Logo-Studio erzeugt einen benannten Download-Link mit gültigem SVG-Inhalt.');
 
+  // Verify the live System Center is integrated into the same v183 registry and shell.
+  assert.equal(typeof page.evaluate(() => window.HalDo.SystemCenter?.open), 'function',
+    'HalDo System Center Pro wurde nicht in die v183-Shell geladen.');
+  await page.evaluate(() => window.HalDo.SystemCenter.open());
+  const systemCenter = page.locator('.hsc').last();
+  await systemCenter.waitFor({ state:'visible', timeout:10000 });
+  await systemCenter.getByRole('heading', { name:'System Center Pro' }).waitFor();
+  const systemTabs = ['overview','apps','categories','audit','health'];
+  for (const tab of systemTabs) {
+    assert.equal(await systemCenter.locator('[data-tab="' + tab + '"]').count(), 1,
+      'System-Center-Tab fehlt: ' + tab);
+  }
+  await systemCenter.locator('[data-tab="apps"]').click();
+  await systemCenter.getByText('HalDo Anwälte App Pro', { exact:true }).waitFor();
+  await systemCenter.getByText('HalDo Gesetze App Pro', { exact:true }).waitFor();
+  await systemCenter.getByText('HalDo Logo & Patent App Pro', { exact:true }).waitFor();
+  await systemCenter.locator('[data-tab="categories"]').click();
+  assert.equal(await systemCenter.locator('.hsc-category-detail').count(), 26,
+    'System Center muss alle 26 A–Z-Kategorien anzeigen.');
+  await systemCenter.locator('[data-tab="audit"]').click();
+  await systemCenter.getByText('dynamischer ID-Dispatch über HalDo[app.id].open() verfügbar').first().waitFor();
+  await systemCenter.locator('[data-tab="health"]').click();
+  await systemCenter.getByText('A–Z-Masterplan').waitFor();
+  pass('System Center Pro zeigt Live-Apps, 26 A–Z-Kategorien, dynamische Launcher-Prüfung und Systemdiagnose.');
+
   assert.deepEqual(errors, [], 'Browser-Konsole oder Seite enthält Fehler: ' + errors.join(' | '));
   pass('Keine Browser- oder JavaScript-Konsolenfehler im Testszenario.');
   console.log('v183 professional appsuite: ' + checks.length + '/' + checks.length + ' checks passed.');
