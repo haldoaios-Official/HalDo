@@ -44,4 +44,19 @@ The current working branch embeds the existing native modules directly in the en
 - The two former external script tags for `music-studio-pro.js` and `video-studio-pro.js` are removed from the page tail so these modules are loaded inline from `index.html`.
 - The central `HalDo.Launch` route map explicitly dispatches the existing `music-studio` and `video-studio` registry IDs to their inline module APIs, with a guarded not-ready message.
 
+
+
+### Live Production World integration
+
+The shared `HALDO LIVE PRODUCTION WORLD` panel is now embedded in `index.html` as an initial integrated UI:
+
+- Adds a dedicated App Registry entry and launcher route.
+- Presents Human, Android, Cyborg, and Hologram identity-mode controls.
+- Presents illustrated role cards for singer, musician, producer, composer, director, actor, camera operator, editor, and HalDo AI Cyborg.
+- Provides shared production status controls (ready, composition, recording, mixing, rendering, finished) persisted locally through the existing HalDo Store.
+- Provides launch actions for the existing Music Studio and Video Studio modules.
+- Includes optional browser SpeechRecognition commands when supported and permission is granted.
+
+The portraits are inline SVG concept illustrations, not photorealistic images or rigged 3D avatars. Status changes are currently user-driven preview state; they are not yet automatically emitted by every internal audio/video job. SpeechRecognition is browser-dependent and is not an external AI voice service. Natural animation, facial blendshapes, lip sync, generated image galleries, and real AI Director orchestration remain planned/unverified.
+
 This snapshot does **not** certify device/browser compatibility or a complete professional DAW/NLE feature set. No browser acceptance run is claimed here. AI image generation, photorealistic living crew/avatar animation, AI video generation, multitrack audio recording, advanced color grading, and cross-device project/media management remain separate implementation and verification work unless proven elsewhere in the codebase.
