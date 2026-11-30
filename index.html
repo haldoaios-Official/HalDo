@@ -904,6 +904,165 @@ HalDo.Avatar = (() => {
   return { init, setState };
 })();
 
+/* ---------- SAFE MATH ENGINE ---------- */
+HalDo.SafeMath = (() => {
+  const MAX_LENGTH = 256;
+  const MAX_TOKENS = 128;
+  const FUNCTIONS = {
+    abs: { fn: Math.abs, min: 1, max: 1 },
+    sqrt: { fn: Math.sqrt, min: 1, max: 1 },
+    sin: { fn: Math.sin, min: 1, max: 1 },
+    cos: { fn: Math.cos, min: 1, max: 1 },
+    tan: { fn: Math.tan, min: 1, max: 1 },
+    log: { fn: Math.log10, min: 1, max: 1 },
+    ln: { fn: Math.log, min: 1, max: 1 },
+    exp: { fn: Math.exp, min: 1, max: 1 },
+    round: { fn: Math.round, min: 1, max: 1 },
+    floor: { fn: Math.floor, min: 1, max: 1 },
+    ceil: { fn: Math.ceil, min: 1, max: 1 },
+    min: { fn: Math.min, min: 1, max: 32 },
+    max: { fn: Math.max, min: 1, max: 32 },
+    pow: { fn: Math.pow, min: 2, max: 2 }
+  };
+
+  const factorial = value => {
+    if (!Number.isInteger(value) || value < 0 || value > 170) {
+      throw new Error('Fakultät ist nur für ganze Zahlen von 0 bis 170 erlaubt.');
+    }
+    let result = 1;
+    for (let i = 2; i <= value; i++) result *= i;
+    return result;
+  };
+
+  const evaluate = expression => {
+    if (typeof expression !== 'string' || !expression.trim()) {
+      throw new Error('Bitte einen mathematischen Ausdruck eingeben.');
+    }
+    if (expression.length > MAX_LENGTH) {
+      throw new Error('Der Ausdruck ist zu lang (maximal 256 Zeichen).');
+    }
+
+    const pattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+|π|√|²)|(\*\*|[()+\-*/%!]))/y;
+    const tokens = [];
+    let position = 0;
+    while (position < expression.length) {
+      if (!expression.slice(position).trim()) break;
+      pattern.lastIndex = position;
+      const match = pattern.exec(expression);
+      if (!match) throw new Error('Ungültiges Zeichen oder nicht unterstützter Ausdruck.');
+      position = pattern.lastIndex;
+      if (match[1] !== undefined) {
+        tokens.push({ type: 'number', value: Number(match[1] + (match[2] || '')) });
+      } else if (match[3] !== undefined) {
+        const name = match[3] === 'π' ? 'pi' : match[3] === '√' ? 'sqrt' : match[3];
+        tokens.push({ type: name === '²' ? 'square' : 'name', value: name.toLowerCase() });
+      } else {
+        tokens.push({ type: 'symbol', value: match[4] });
+      }
+      if (tokens.length > MAX_TOKENS) throw new Error('Zu viele Rechenschritte im Ausdruck.');
+    }
+
+    let index = 0;
+    const peek = value => tokens[index] && tokens[index].value === value;
+    const take = () => tokens[index++];
+    const expect = value => {
+      if (!peek(value)) throw new Error('Erwartet wurde "' + value + '".');
+      return take();
+    };
+    const finite = value => {
+      if (!Number.isFinite(value)) throw new Error('Das Ergebnis ist nicht endlich oder mathematisch nicht definiert.');
+      return value;
+    };
+
+    const parsePrimary = () => {
+      const token = take();
+      if (!token) throw new Error('Der Ausdruck ist unvollständig.');
+      if (token.type === 'number') return finite(token.value);
+      if (token.value === '(') {
+        const value = parseAdditive();
+        expect(')');
+        return value;
+      }
+      if (token.type === 'name') {
+        if (token.value === 'pi') return Math.PI;
+        if (token.value === 'e') return Math.E;
+        const spec = FUNCTIONS[token.value];
+        if (!spec) throw new Error('Unbekannte Konstante oder Funktion: ' + token.value);
+        expect('(');
+        const args = [];
+        if (!peek(')')) {
+          do {
+            args.push(parseAdditive());
+            if (!peek(',')) break;
+            take();
+          } while (true);
+        }
+        expect(')');
+        if (args.length < spec.min || args.length > spec.max) {
+          throw new Error('Falsche Anzahl von Argumenten für ' + token.value + '.');
+        }
+        return finite(spec.fn(...args));
+      }
+      throw new Error('Unerwartetes Zeichen im Ausdruck.');
+    };
+
+    const parsePostfix = () => {
+      let value = parsePrimary();
+      while (peek('!') || (tokens[index] && tokens[index].type === 'square')) {
+        const token = take();
+        value = token.type === 'square' ? finite(value * value) : finite(factorial(value));
+      }
+      return value;
+    };
+
+    const parsePower = () => {
+      const value = parsePostfix();
+      if (peek('**')) {
+        take();
+        return finite(Math.pow(value, parseUnary()));
+      }
+      return value;
+    };
+
+    const parseUnary = () => {
+      if (peek('+')) { take(); return parseUnary(); }
+      if (peek('-')) { take(); return -parseUnary(); }
+      return parsePower();
+    };
+
+    const parseMultiplicative = () => {
+      let value = parseUnary();
+      while (peek('*') || peek('/') || peek('%')) {
+        const operator = take().value;
+        const right = parseUnary();
+        if ((operator === '/' || operator === '%') && right === 0) {
+          throw new Error('Division oder Modulo durch null ist nicht erlaubt.');
+        }
+        value = finite(operator === '*' ? value * right :
+          operator === '/' ? value / right : value % right);
+      }
+      return value;
+    };
+
+    const parseAdditive = () => {
+      let value = parseMultiplicative();
+      while (peek('+') || peek('-')) {
+        const operator = take().value;
+        const right = parseMultiplicative();
+        value = finite(operator === '+' ? value + right : value - right);
+      }
+      return value;
+    };
+
+    if (!tokens.length) throw new Error('Bitte einen mathematischen Ausdruck eingeben.');
+    const result = parseAdditive();
+    if (index !== tokens.length) throw new Error('Unerwarteter Rest im Ausdruck.');
+    return finite(result);
+  };
+
+  return Object.freeze({ evaluate });
+})();
+
 /* ---------- CHAT ---------- */
 HalDo.Chat = (() => {
   const responses = {
@@ -929,7 +1088,7 @@ HalDo.Chat = (() => {
     if (t.match(/\d+\s*[-+*/]\s*\d+/)) {
       try {
         const expr = t.match(/[\d.]+(?:\s*[-+*/]\s*[\d.]+)+/)[0];
-        const result = eval(expr);
+        const result = HalDo.SafeMath.evaluate(expr);
         return `Ergebnis: ${expr} = ${result}`;
       } catch(e) {}
     }
@@ -3183,7 +3342,7 @@ HalDo.Chat = (() => {
     // Math
     const math = t.match(/(-?\d+(?:\.\d+)?)\s*([-+*/])\s*(-?\d+(?:\.\d+)?)/);
     if (math) {
-      try { return `${math[1]} ${math[2]} ${math[3]} = ${eval(math[0])} 🧮`; } catch(e) {}
+      try { return `${math[1]} ${math[2]} ${math[3]} = ${HalDo.SafeMath.evaluate(math[0])} 🧮`; } catch(e) {}
     }
     return pick([
       'Interessant, Bruder! 🤔 Ich lerne noch. Frag mich z.B. "Wie ist das Wetter?", "Erzähl über Melek Taus", "Wie spät ist es?" oder "Fahrschule".',
