@@ -9,7 +9,7 @@
 | Session gallery | IMPLEMENTED / UNVERIFIED | Browser-session only; not a persistent asset library |
 | Browser-to-server request | IMPLEMENTED / UNVERIFIED | POST /api/creative-images/generate |
 | Provider/backend | NOT IMPLEMENTED | No provider credentials or server adapter are included |
-| App launcher integration | BLOCKED | creative-image-studio.js is not yet loaded by index.html |
+| App launcher integration | IMPLEMENTED / UNVERIFIED | index.html loads the module once after the HalDo shell; stable app-ID handler is exposed |
 | Browser/device acceptance | NOT RUN | No runtime claim is made |
 
 ## Required browser integration
@@ -45,7 +45,7 @@ The current browser module accepts only an HTTPS `imageUrl`. A production adapte
 
 ## Acceptance checklist
 
-- [ ] Script is loaded once after HalDo core initialization.
+- [x] Static integration check confirms the script is loaded exactly once after the HalDo shell markup.
 - [ ] Launcher opens the module without duplicate registry entries.
 - [ ] All six worlds switch correctly and preserve user-edited prompts.
 - [ ] Invalid MIME types and files over 15 MB are rejected.
