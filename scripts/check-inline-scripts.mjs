@@ -6,9 +6,26 @@
  */
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 
 const file = process.argv[2] || 'index.html';
 const html = fs.readFileSync(file, 'utf8');
+const rootDir = path.dirname(path.resolve(file));
+const creativeScriptTags = Array.from(html.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*["'][^"']*creative-image-studio\\.js(?:\\?[^"']*)?["'][^>]*>/gi));
+if (creativeScriptTags.length !== 1) {
+  console.error(`Expected exactly one Creative Image Studio script tag in ${file}; found ${creativeScriptTags.length}.`);
+  process.exit(1);
+}
+const creativeModulePath = path.join(rootDir, 'creative-image-studio.js');
+if (!fs.existsSync(creativeModulePath)) {
+  console.error(`Creative Image Studio module is missing: ${creativeModulePath}`);
+  process.exit(1);
+}
+const creativeModule = fs.readFileSync(creativeModulePath, 'utf8');
+if (!creativeModule.includes("H['creative-image-studio'] = H.CreativeImageStudio;")) {
+  console.error('Creative Image Studio does not expose its stable app-ID open() handler.');
+  process.exit(1);
+}
 const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 const executableTypes = new Set([
   'text/javascript',
