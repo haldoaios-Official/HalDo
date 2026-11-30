@@ -202,6 +202,14 @@ try {
     };
     H.Launch({ id: 'calculator', n: 'HalDo Rechner' });
   });
+  // The production launcher may show the app-specific welcome gate before dispatch.
+  // Dismiss that real gate exactly as a user would, then wait for the calculator module.
+  const calculatorWelcomeButton = page.locator('#haldo-v161-welcome .h161-button');
+  if (await calculatorWelcomeButton.isVisible().catch(() => false)) {
+    await calculatorWelcomeButton.click();
+    await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 6000 });
+  }
+  await page.waitForFunction(() => window.__haldoCalculatorCalls === 1, null, { timeout: 10000 });
   const calculatorInput = page.locator('#calc-input');
   await calculatorInput.waitFor({ state: 'visible', timeout: 10000 });
   await calculatorInput.fill('2+2*3');
