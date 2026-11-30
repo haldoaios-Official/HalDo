@@ -146,18 +146,33 @@
   }
 
   function getApps() {
-    var source = H.Registry && typeof H.Registry.getFeatured === 'function'
-      ? H.Registry.getFeatured()
-      : (H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : []);
-    var seen = Object.create(null);
-    return source.filter(function (app) {
-      if (!app || !app.id || seen[app.id]) return false;
-      seen[app.id] = true;
-      return true;
-    }).map(function (app) {
+    // Some modules extend Registry.featured after the legacy getFeatured()
+    // accessor was created. Merge both sources so late-registered professional
+    // apps remain visible in System Center; stable IDs prevent duplicates.
+    var sources = [];
+    if (H.Registry && typeof H.Registry.getFeatured === 'function') {
+      var featuredSnapshot = H.Registry.getFeatured();
+      if (Array.isArray(featuredSnapshot)) sources.push(featuredSnapshot);
+    }
+    if (H.Registry && Array.isArray(H.Registry.featured)) {
+      sources.push(H.Registry.featured);
+    }
+    var byId = Object.create(null);
+    sources.forEach(function (source) {
+      source.forEach(function (app) {
+        if (!app || !app.id) return;
+        var id = String(app.id);
+        var current = byId[id];
+        // Prefer the live Registry.featured entry when the accessor contains
+        // an older copy, while preserving the original insertion order.
+        if (!current || source === H.Registry.featured) byId[id] = app;
+      });
+    });
+    return Object.keys(byId).map(function (id) {
+      var app = byId[id];
       return {
-        id: String(app.id),
-        name: String(app.n || app.name || app.id),
+        id: id,
+        name: String(app.n || app.name || id),
         icon: String(app.i || app.icon || '📱')
       };
     });
