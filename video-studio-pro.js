@@ -450,6 +450,8 @@
       });
       updateOverlay();
       renderClips();
+      /* Signal readiness only after preview state, initial timeline and event handlers exist. */
+      root.dataset.ready = 'true';
       /* Release playback, recorder, media tracks and Blob URLs when this desktop window closes. */
       if (typeof MutationObserver === 'function' && win) {
         observer = new MutationObserver(function () {
