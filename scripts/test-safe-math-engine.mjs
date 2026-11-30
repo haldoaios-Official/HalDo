@@ -108,11 +108,11 @@ try {
   pass('Math Solver behält lineare und quadratische Gleichungen; allgemeine Ausdrücke laufen über den sicheren Parser.');
 
   await page.evaluate(() => window.HalDo.Chat.open());
-  const chatInput = page.locator('#chat-input');
+  const chatInput = page.locator('#chat-input').last();
   await chatInput.waitFor({ state:'visible', timeout:10000 });
   await chatInput.fill('2 + 3');
-  await page.locator('#chat-send').click();
-  await page.getByText('2 + 3 = 5', { exact:false }).waitFor({ timeout:5000 });
+  await page.locator('#chat-send').last().click();
+  await page.locator('#chat-log').last().getByText('2 + 3 = 5', { exact:false }).waitFor({ timeout:5000 });
   pass('KI-Chat berechnet einfache Rechenfragen weiterhin über den sicheren Parser.');
 
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
