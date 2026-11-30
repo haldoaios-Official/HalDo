@@ -152,6 +152,37 @@ try {
     delete window.__haldoOriginalSound;
   });
 
+  // Exercise one safe, real module through the complete production launcher chain.
+  // Network Info is read-only: it does not request permissions or contact external services.
+  await page.evaluate(() => {
+    const H = window.HalDo;
+    if (typeof H.NetworkInfo?.open !== 'function') {
+      throw new Error('Das echte Modul HalDo Netzwerk-Info ist nicht verfügbar.');
+    }
+    window.__haldoRealModuleCalls = 0;
+    window.__haldoOriginalNetworkInfoOpen = H.NetworkInfo.open;
+    H.NetworkInfo.open = function () {
+      window.__haldoRealModuleCalls += 1;
+      return window.__haldoOriginalNetworkInfoOpen.apply(this, arguments);
+    };
+    H.Launch({ id: 'network-info', n: 'HalDo Netzwerk-Info' });
+  });
+  const realWelcomeButton = page.locator('#haldo-v161-welcome .h161-button');
+  await realWelcomeButton.waitFor({ state: 'visible', timeout: 10000 });
+  await realWelcomeButton.click();
+  await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 6000 });
+  await page.waitForFunction(() => window.__haldoRealModuleCalls === 1, null, { timeout: 10000 });
+  const realLaunchResult = await page.evaluate(() => {
+    const called = window.__haldoRealModuleCalls;
+    window.HalDo.NetworkInfo.open = window.__haldoOriginalNetworkInfoOpen;
+    delete window.__haldoRealModuleCalls;
+    delete window.__haldoOriginalNetworkInfoOpen;
+    return { moduleCalls: called, windowVisible: document.body.innerText.includes('Netzwerk-Info') };
+  });
+  if (realLaunchResult.moduleCalls !== 1 || !realLaunchResult.windowVisible) {
+    throw new Error('Echter Launcher-Test fehlgeschlagen: ' + JSON.stringify(realLaunchResult));
+  }
+
   console.log('HalDo active App Registry Chromium E2E: PASS');
   console.log(JSON.stringify({
     categoryCount: categoryKeys.length,
