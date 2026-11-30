@@ -181,7 +181,7 @@ try {
     name:'haldo-test-source.webm', mimeType:'video/webm',
     buffer:Buffer.from('HALDO-TEST-VIDEO-FIXTURE')
   });
-  await videoRoot.getByText('haldo-test-source.webm').waitFor({state:'visible'});
+  await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-test-source.webm'}).waitFor({state:'visible'});
   await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({state:'visible'});
   await page.evaluate(() => {
     Object.defineProperty(HTMLMediaElement.prototype, 'src', window.__haldoMediaSrcDescriptor);
