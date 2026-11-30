@@ -608,9 +608,10 @@ HalDo.Registry = (() => {
     Z: { name: 'HalDo Entwickler', icon: '👨‍💻', count: 15 }
   };
 
-  const getFeatured = () => featured;
+  const liveFeatured = () => Array.isArray(HalDo.Registry?.featured) ? HalDo.Registry.featured : featured;
+  const getFeatured = () => liveFeatured();
   const getCategories = () => categories;
-  const totalCount = () => featured.length + Object.values(categories).reduce((s, c) => s + c.count, 0);
+  const totalCount = () => liveFeatured().length + Object.values(categories).reduce((s, c) => s + c.count, 0);
   return { getFeatured, getCategories, totalCount, featured };
 })();
 
