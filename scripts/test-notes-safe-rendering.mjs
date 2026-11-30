@@ -44,7 +44,7 @@ try {
 
   const payload = '<img src=x onerror="window.haldoNotesXss = true">';
   await page.evaluate(value => {
-    document.querySelectorAll('.window, .win-pro').forEach(win => win.remove());
+    document.querySelectorAll('.window').forEach(win => win.remove());
     localStorage.setItem('haldo_notes_v1', JSON.stringify([{ title:value, body:value, ts:1 }]));
     window.haldoNotesXss = false;
     window.HalDo.Notes.open();
@@ -74,7 +74,7 @@ try {
 
   await page.evaluate(() => {
     localStorage.removeItem('haldo_notes_v1');
-    document.querySelectorAll('.window, .win-pro').forEach(win => win.remove());
+    document.querySelectorAll('.window').forEach(win => win.remove());
     window.HalDo.Notes.open();
   });
   await page.waitForFunction(() => document.querySelector('#notes-list')?.textContent.includes('Keine Notizen'), null, { timeout:10000 });
