@@ -64,7 +64,7 @@ try {
   const featuredCards = root.locator('.hdx-grid > button[data-launch]');
   const renderedFeaturedIds = await featuredCards.evaluateAll(buttons => buttons.map(button => button.dataset.launch));
   if (renderedFeaturedIds.length !== featuredIds.length || JSON.stringify(renderedFeaturedIds) !== JSON.stringify(featuredIds)) {
-    throw new Error('Die aktive Registry zeigt nicht alle registrierten Kern-Apps in Reihenfolge an.');
+    throw new Error('Aktive Registry-Abweichung: Registry=' + featuredIds.length + ' [' + featuredIds.slice(0,12).join(',') + '] UI=' + renderedFeaturedIds.length + ' [' + renderedFeaturedIds.slice(0,12).join(',') + ']');
   }
 
   // Native Playwright keyboard input verifies real browser button activation, not synthetic events.
