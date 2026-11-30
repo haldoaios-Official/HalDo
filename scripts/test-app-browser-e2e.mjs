@@ -60,7 +60,7 @@ try {
     throw new Error('Erwartet 26 A–Z-Kategorietabs, gefunden: ' + categoryKeys.join(','));
   }
 
-  const featuredIds = await page.evaluate(() => window.HalDo.Registry.getFeatured().map(app => app.id));
+  const featuredIds = await page.evaluate(() => window.HalDo.Registry.featured.map(app => app.id));
   const featuredCards = root.locator('.hdx-grid > button[data-launch]');
   const renderedFeaturedIds = await featuredCards.evaluateAll(buttons => buttons.map(button => button.dataset.launch));
   if (renderedFeaturedIds.length !== featuredIds.length || JSON.stringify(renderedFeaturedIds) !== JSON.stringify(featuredIds)) {
