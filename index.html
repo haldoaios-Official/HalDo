@@ -1932,9 +1932,11 @@ HalDo.Notes = (() => {
 
     const actions = make('div', '', 'display:flex;gap:6px');
     const saveButton = make('button', 'chip active', 'flex:1;padding:11px');
+    saveButton.id = 'nt-save';
     saveButton.type = 'button';
     saveButton.textContent = '💾 Speichern';
     const cancelButton = make('button', 'chip', 'flex:1;padding:11px');
+    cancelButton.id = 'nt-cancel';
     cancelButton.type = 'button';
     cancelButton.textContent = note ? 'Zurück' : 'Abbrechen';
 
