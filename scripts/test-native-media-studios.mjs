@@ -200,6 +200,8 @@ try {
   await page.evaluate(() => HalDo.VideoStudio.open());
   const videoRoot = page.locator('.hdvs-root').last();
   await videoRoot.waitFor({state:'visible'});
+  // The host window is inserted before the production module's 60 ms listener setup.
+  await page.waitForTimeout(140);
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Testfilm');
   await videoRoot.locator('#hdvs-title-position').selectOption('bottom');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'HalDo Testfilm');
