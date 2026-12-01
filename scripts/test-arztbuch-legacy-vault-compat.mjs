@@ -202,6 +202,8 @@ try {
       notes:data.notes.length,
       hasVitals:Array.isArray(data.vitals),
       hasCare:Array.isArray(data.care),
+      hasPatients:Array.isArray(data.patients),
+      hasCases:Array.isArray(data.cases),
       containsEditedTitle:data.notes.some((item) => item.title === 'Legacy record edited after migration'),
       plainBytes:plain.byteLength,
       containsPlaintext:raw.includes('Legacy record edited after migration') || raw.includes('L'.repeat(200))
@@ -211,6 +213,8 @@ try {
   assert.equal(migrated.notes, LEGACY_NOTE_COUNT);
   assert.equal(migrated.hasVitals, true, 'Legacy V1 records must receive the new empty vitals category additively.');
   assert.equal(migrated.hasCare, true, 'Legacy V1 records must receive the new empty care category additively.');
+  assert.equal(migrated.hasPatients, true, 'Legacy V1 records must receive the new empty patients category additively.');
+  assert.equal(migrated.hasCases, true, 'Legacy V1 records must receive the new empty cases category additively.');
   assert.equal(migrated.containsEditedTitle, true);
   assert.ok(migrated.plainBytes > 2 * 1024 * 1024);
   assert.equal(migrated.containsPlaintext, false, 'Migrated medical information must remain encrypted at rest.');
@@ -260,7 +264,7 @@ try {
   console.log('PASS Legacy V1 vaults above 100 records per category and 500 total records remain readable.');
   console.log('PASS Legacy V1 encrypted payloads above 2 MiB can be unlocked and edited.');
   console.log('PASS Legacy V1 backups above 3 MiB can be imported without truncation.');
-  console.log('PASS Existing notes survive lock/unlock and an additive vitals/care migration.');
+  console.log('PASS Existing notes survive lock/unlock and additive vitals/care/patients/cases migration.');
   console.log('PASS Medical data remains encrypted at rest after migration and edit.');
   console.log('HalDo Arztbuch legacy-vault compatibility: 5/5 checks passed.');
 } finally {
