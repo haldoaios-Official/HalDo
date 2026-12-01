@@ -620,14 +620,14 @@
       result[entry.status] = (result[entry.status] || 0) + 1;
       return result;
     }, { accepted: 0, partial: 0, unverified: 0 });
-    var categoryIds = Object.create(null);
-    categories.forEach(function (category) {
-      category.apps.forEach(function (entry) { if (entry && entry.id) categoryIds[entry.id] = true; });
-    });
-    var registeredIds = Object.create(null);
-    apps.forEach(function (app) { registeredIds[app.id] = true; });
-    var unresolvedCategoryIds = Object.keys(categoryIds).filter(function (id) { return !registeredIds[id]; }).length;
-    var unassignedRegistryIds = apps.filter(function (app) { return !categoryIds[app.id]; }).length;
+    // The visible A-Z accessor filters missing Registry records before the UI receives them.
+    // Use the source-backed runtime audit snapshot for unresolved raw references.
+    var categorySnapshot = manifest.snapshot && manifest.snapshot.runtimeCategorySnapshot
+      ? manifest.snapshot.runtimeCategorySnapshot : {};
+    var unresolvedCategoryIds = Number(categorySnapshot.unresolvedCategoryReferences) || 0;
+    var unassignedRegistryIds = Number(categorySnapshot.registryAppsWithoutCategory) || 0;
+    var renderedCategoryPlacements = Number(categorySnapshot.renderedPlacements) || 0;
+    var renderedUniqueAppIds = Number(categorySnapshot.renderedUniqueAppIds) || 0;
     var statusNames = {
       accepted: 'Vollständig freigegeben',
       partial: 'Teilweise browsergetestet',
@@ -675,7 +675,7 @@
       '<article><small>VOLLSTÄNDIG FREIGEGEBEN</small><strong data-acceptance-count="accepted">' + counts.accepted + '</strong><span>Alle Pflichtkriterien bestanden</span></article>' +
       '<article><small>TEILWEISE GETESTET</small><strong data-acceptance-count="partial">' + counts.partial + '</strong><span>Begrenzte Browsernachweise</span></article>' +
       '<article><small>FUNKTIONSABNAHME OFFEN</small><strong data-acceptance-count="unverified">' + counts.unverified + '</strong><span>Kein individueller Funktionsnachweis</span></article>' +
-      '<article><small>A–Z-VERKNÜPFUNG OFFEN</small><strong>' + unresolvedCategoryIds + '</strong><span>' + unassignedRegistryIds + ' Registry-Apps ohne A–Z-Zuordnung</span></article>' +
+      '<article><small>A–Z-REFERENZEN OFFEN</small><strong>' + unresolvedCategoryIds + '</strong><span>' + unassignedRegistryIds + ' Registry-Apps ohne Zuordnung · ' + renderedCategoryPlacements + ' sichtbare Platzierungen / ' + renderedUniqueAppIds + ' Apps</span></article>' +
       '</div>' +
       '<p class="hsc-audit-warning">Verbindliche Regel: Ein Eintrag, eine Kachel, eine vorhandene Datei, eine open()-Methode oder ein erfolgreicher Syntaxcheck ist keine fertige App. Der Status „Vollständig freigegeben“ wird nur berechnet, wenn jedes Pflichtkriterium mit Testnachweis bestanden oder begründet als nicht zutreffend dokumentiert ist.</p>' +
       '<div class="hsc-filters hsc-acceptance-filters"><input type="search" data-acceptance-query placeholder="App oder ID suchen…" value="' + escapeHtml(state.acceptanceQuery) + '">' +
