@@ -9434,12 +9434,20 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     Y:['habits','goals','tasks','journal','mood','sleep','water','pomodoro','breathing','heatmap','reminders','calendar','timer','datecalc'],
     Z:['code-editor','terminal','api-tester','debugger','devtools']
   };
-  const appTitleMap = {};
-  if (H.Registry && H.Registry.featured) H.Registry.featured.forEach(a => { appTitleMap[a.id] = { name:a.n, icon:a.i || '📱' }; });
-  const namedForCategory = key => (categoryApps[key] || []).map(id => {
-    const meta = appTitleMap[id];
-    return meta ? {id, ...meta} : null;
-  }).filter(Boolean).filter((a,i,arr) => arr.findIndex(x => x.id === a.id) === i);
+  const namedForCategory = key => {
+    // Rebuild the lookup from the live Registry on every call. App modules register
+    // after this master block, so a one-time snapshot silently hides later apps.
+    const appTitleMap = {};
+    if (H.Registry && Array.isArray(H.Registry.featured)) {
+      H.Registry.featured.forEach(a => {
+        if (a && typeof a.id === 'string') appTitleMap[a.id] = { name:a.n || a.id, icon:a.i || '📱' };
+      });
+    }
+    return (categoryApps[key] || []).map(id => {
+      const meta = appTitleMap[id];
+      return meta ? {id, ...meta} : null;
+    }).filter(Boolean).filter((a,i,arr) => arr.findIndex(x => x.id === a.id) === i);
+  };
 
   H.Master = {
     version:'151.0.0',
