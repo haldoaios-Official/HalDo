@@ -6,6 +6,29 @@ import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
+const acceptanceManifest = JSON.parse(await fs.readFile(
+  path.join(ROOT, 'app-acceptance-evidence.json'), 'utf8'
+));
+function isAcceptedEvidence(record) {
+  if (!record || record.maturity !== 'accepted') return false;
+  const gates = acceptanceManifest.policy.requiredReleaseGates || [];
+  const gatesComplete = gates.length > 0 && gates.every((gate) => {
+    const result = record.gateResults && record.gateResults[gate.id];
+    return result && (result.status === 'passed' ||
+      (result.status === 'not-applicable' && typeof result.reason === 'string' && result.reason.trim()));
+  });
+  const testsComplete = Array.isArray(record.testSuites) && record.testSuites.length > 0 &&
+    record.testSuites.every((suite) => suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks);
+  return !!(gatesComplete && testsComplete);
+}
+function acceptanceStatusFor(record) {
+  if (!record) return 'unverified';
+  if (isAcceptedEvidence(record)) return 'accepted';
+  return Array.isArray(record.testSuites) && record.testSuites.some((suite) =>
+    suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks) ? 'partial' : 'unverified';
+}
+const expectedAcceptanceCounts = { accepted:0, partial:0, unverified:0 };
+const evidenceByApp = new Map(acceptanceManifest.evidence.map((entry) => [entry.appId, entry]));
 const MIME = {
   '.html':'text/html; charset=utf-8',
   '.js':'text/javascript; charset=utf-8',
@@ -84,7 +107,7 @@ try {
     categoryEntry:(window.HalDo.Master.getCategoryApps('S') || [])
       .some((entry) => entry && entry.id === 'system-center')
   }));
-  assert.equal(registration.version, '1.0.0');
+  assert.equal(registration.version, '1.1.0');
   assert.equal(registration.handler, 'function');
   assert.equal(registration.registryEntry, true);
   assert.equal(registration.categoryEntry, true);
@@ -98,19 +121,86 @@ try {
   const tabs = await center.locator('.hsc-tabs [data-tab]').evaluateAll((buttons) =>
     buttons.map((button) => button.dataset.tab)
   );
-  assert.deepEqual(tabs, ['overview','apps','categories','audit','health']);
-  pass('Launcher öffnet die System-Center-Oberfläche mit allen fünf Bereichen.');
+  assert.deepEqual(tabs, ['overview','apps','categories','audit','acceptance','health']);
+  pass('Launcher öffnet die System-Center-Oberfläche mit allen sechs Bereichen.');
 
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
   await center.locator('.hsc-category-detail').filter({ hasText:'HalDo System Center Pro' }).waitFor();
-  pass('Alle 26 A–Z-Kategorien werden angezeigt und System Center ist unter S zugeordnet.');
+  const liveCategoryAudit = await page.evaluate(() => {
+    const categories = Object.keys(window.HalDo.Registry.getCategories());
+    const placements = categories.flatMap((key) =>
+      (window.HalDo.Master.getCategoryApps(key) || [])
+        .filter((entry) => entry && entry.id)
+        .map((entry) => entry.id)
+    );
+    const registryIds = [...new Set((window.HalDo.Registry.featured || [])
+      .filter((entry) => entry && entry.id)
+      .map((entry) => entry.id))];
+    const mappedIds = new Set(placements);
+    return {
+      categories: categories.length,
+      renderedPlacements: placements.length,
+      renderedUniqueApps: mappedIds.size,
+      renderedIdsMissingRegistry: placements.filter((id) => !registryIds.includes(id)).length,
+      registryAppsWithoutCategory: registryIds.filter((id) => !mappedIds.has(id)).length
+    };
+  });
+  assert.deepEqual(liveCategoryAudit, {
+    categories:26,
+    renderedPlacements:103,
+    renderedUniqueApps:70,
+    renderedIdsMissingRegistry:0,
+    registryAppsWithoutCategory:16
+  }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
+  pass('A–Z-Ansicht: 103 sichtbare Platzierungen / 70 Apps / 16 unzugeordnete Registry-Apps; 44 verwaiste Rohverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
   assert.ok(appCount >= 80, 'System Center should show the full current Registry, found ' + appCount);
   await center.locator('.hsc-app').filter({ hasText:'HalDo System Center Pro' }).waitFor();
-  pass('App-Manager zeigt die Live-Registry statt nur eine Beispielauswahl (' + appCount + ' Einträge).');
+
+  await center.locator('.hsc-tabs [data-tab="acceptance"]').click();
+  await center.locator('.hsc-acceptance-card').first().waitFor({ state:'visible', timeout:15000 });
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), appCount,
+    'Acceptance matrix must render every registered application.');
+  acceptanceManifest.evidence.forEach((record) => {
+    expectedAcceptanceCounts[acceptanceStatusFor(record)] += 1;
+  });
+  expectedAcceptanceCounts.unverified += appCount - acceptanceManifest.evidence.length;
+  for (const status of ['accepted','partial','unverified']) {
+    assert.equal(
+      await center.locator('[data-acceptance-count="' + status + '"]').innerText(),
+      String(expectedAcceptanceCounts[status]),
+      'Acceptance summary must match the central evidence manifest for ' + status
+    );
+    assert.equal(
+      await center.locator('.hsc-acceptance-card[data-acceptance-status="' + status + '"]').count(),
+      expectedAcceptanceCounts[status],
+      'App cards must match the central evidence status for ' + status
+    );
+  }
+  for (const appId of ['anatomy','system-center']) {
+    const row = center.locator('.hsc-acceptance-card[data-app-id="' + appId + '"]');
+    await row.waitFor();
+    assert.equal(await row.getAttribute('data-acceptance-status'),
+      acceptanceStatusFor(evidenceByApp.get(appId)),
+      'The UI must use the derived acceptance status for ' + appId);
+  }
+  const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
+  for (const value of ['44','16','103','70']) {
+    assert.ok(categorySummaryText.includes(value),
+      'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
+  }
+  await center.locator('[data-acceptance-status-filter]').selectOption('partial');
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), expectedAcceptanceCounts.partial);
+  await center.locator('[data-acceptance-status-filter]').selectOption('all');
+  await center.locator('[data-acceptance-query]').fill('anatomy');
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), 1);
+  assert.equal(await center.locator('.hsc-acceptance-card').getAttribute('data-app-id'), 'anatomy');
+  pass('Abnahme-Matrix zeigt alle Apps, Evidenzstatus, Suche/Filter sowie getrennte A–Z-Kennzahlen für konfigurierte Verweise und sichtbare Apps.');
+
+  await center.locator('.hsc-tabs [data-tab="apps"]').click();
 
   await center.locator('.hsc-tabs [data-tab="audit"]').click();
   const systemAudit = center.locator('.hsc-audit-card').filter({ hasText:'system-center' });
