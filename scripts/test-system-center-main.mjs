@@ -136,7 +136,7 @@ try {
   assert.equal(coverage.categorizedRegistryCount, 86, 'Every live Registry entry must have one primary A-Z category.');
   assert.deepEqual(coverage.unassignedRegistryIds, [], 'Unassigned live Registry IDs: ' + coverage.unassignedRegistryIds.join(', '));
   assert.deepEqual(coverage.duplicateCategoryIds, [], 'Duplicate A-Z placements are forbidden: ' + coverage.duplicateCategoryIds.join(', '));
-  assert.equal(coverage.categoryPlacementCount, 130, 'All active and planned category slots must have one unique placement including System Center.');
+  assert.equal(coverage.categoryPlacementCount, 86, 'The live A-Z launcher must expose only the 86 registered apps; planned slots without modules must stay out of the runnable list.');
   pass('A-Z runtime coverage: all ' + coverage.registryCount + ' active apps are assigned exactly once, with no duplicate category entries.');
 
   await center.locator('.hsc-tabs [data-tab="audit"]').click();
