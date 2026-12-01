@@ -86,6 +86,7 @@ for (const id of dynamicCategoryIds) {
 const configuredCategoryIds = [...uniqueCategoryIds, ...dynamicCategoryIds, 'system-center'];
 assert.equal(categoryIds.length + dynamicCategoryIds.length + 1, 147, 'Configured A-Z mapping must contain 147 placements');
 assert.equal(new Set(configuredCategoryIds).size, 114, 'Configured A-Z mapping must contain 114 unique IDs');
+const registrySet = new Set(registryIds);
 const runtimeCategoryAdditions = {
   B:['bibliothek'], I:['inventar'], M:['mindmap'],
   G:['haushalt'], K:['keyboard-pro'], X:['datei-konverter'], S:['system-center']
@@ -100,7 +101,6 @@ const renderedUniqueCategoryIds = [...new Set(renderedCategoryPlacements)];
 assert.equal(renderedCategoryPlacements.length, 103, 'The active AppBrowser should render 103 category placements after filtering missing Registry IDs');
 assert.equal(renderedUniqueCategoryIds.length, 70, 'The active AppBrowser should render 70 distinct registered category IDs');
 
-const registrySet = new Set(registryIds);
 const missingCategoryIds = configuredCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !configuredCategoryIds.includes(id));
 assert.equal(missingCategoryIds.length, 44, '44 category IDs currently lack a Registry entry');
