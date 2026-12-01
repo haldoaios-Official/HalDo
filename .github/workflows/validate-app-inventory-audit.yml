@@ -17,8 +17,11 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-app-acceptance-gate.mjs'
-      - 'app-acceptance-evidence.json'
+      - 'scripts/test-app-triage.mjs'
+      - 'haldo-az-id-triage.json'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
+      - 'docs/HALDO_AZ_ID_TRIAGE.md'
+      - 'app-acceptance-evidence.json'
       - 'scripts/test-system-center-main.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
@@ -49,6 +52,8 @@ jobs:
         run: node scripts/test-app-inventory-audit.mjs
       - name: Validate system-wide app acceptance evidence and fail-closed release gate
         run: node scripts/test-app-acceptance-gate.mjs
+      - name: Require source-backed triage for all unresolved A-Z IDs
+        run: node scripts/test-app-triage.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
       - name: Run dedicated 3D Anatomy launcher contract
