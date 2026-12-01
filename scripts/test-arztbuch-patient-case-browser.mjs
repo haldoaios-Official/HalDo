@@ -54,7 +54,7 @@ try{
 
   await root.locator('[data-ab-tab="patients"]').waitFor({state:'visible',timeout:20000});
   const tabs=await root.locator('[data-ab-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.abTab));
-  assert.deepEqual(tabs,['overview','patients','cases','appointments','medications','allergies','labs','vitals','care','notes']);
+  assert.deepEqual(tabs,['overview','patients','cases','documents','consents','referrals','appointments','medications','allergies','labs','vitals','care','notes']);
   // Patient creation: all values are synthetic and remain inside the encrypted browser vault.
   await root.locator('[data-ab-tab="patients"]').click();
   let form=root.locator('[data-ab-form]');
