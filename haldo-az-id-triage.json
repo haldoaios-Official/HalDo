@@ -14,10 +14,10 @@
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.Chat =",
       "sourceLine": 910,
-      "classification": "real-inline-module",
+      "classification": "rule-based-chat-prototype",
       "launcher": "vorhandener inline Chat-Handler; Registry-ID fehlt",
-      "finding": "Der Chat-Handler ist im Hauptdokument vorhanden und Chat ist im System-Center als Modulalias/Launcher-ID vorgesehen. Die A–Z-ID ist nicht in der Live-Registry.",
-      "nextAction": "Chat und chat-pro fachlich abgrenzen; eine kanonische Registry-ID wählen und echte Senden/Empfangen-, Verlauf-, Fehler- und Datenschutztests ergänzen."
+      "finding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
+      "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
     },
     {
       "id": "fitness",
