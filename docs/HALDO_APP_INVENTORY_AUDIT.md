@@ -21,13 +21,14 @@ Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für
 | Basis-Zuordnungen aus categoryApps | 140 | Statische Master-Zuordnungen in index.html |
 | Unterschiedliche IDs in der Basis-Zuordnung | 107 | Nach Entfernen wiederholter IDs |
 | Wiederholte Basis-Platzierungen | 33 | Mehrfachzuordnungen derselben ID |
+| Zusätzliche v165/v166-Kategorie-Platzierungen | 6 | Bibliothek (B), Inventar (I), Mindmap (M), Haushalt (G), Keyboard Studio (K), Datei-Konverter (X) |
 | Zusätzliche System-Center-Platzierung | 1 | Laufzeitergänzung in Kategorie S |
-| Live-Zuordnungen im System Center | **141** | 140 Basis-Platzierungen + System Center |
-| Unterschiedliche Live-Kategorie-IDs | **108** | 107 Basis-IDs + system-center |
+| Live-Zuordnungen nach allen Laufzeiterweiterungen | **147** | 140 Basis + 6 aus v165/v166 + 1 System Center |
+| Unterschiedliche Live-Kategorie-IDs | **114** | 107 Basis-IDs + 6 v165/v166 + system-center |
 | Kategorie-IDs ohne Registry-Eintrag | 44 | Noch nicht als Registry-App aufgelöst |
-| Registry-Einträge ohne A–Z-Zuordnung | 22 | Registriert, aber im aktuellen A–Z-Mapping nicht zugeordnet |
+| Registry-Einträge ohne A–Z-Zuordnung | 16 | Nach Berücksichtigung der Laufzeit-Erweiterungen aus v165/v166 und System Center |
 
-Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Das System Center ergänzt system-center selbst, also insgesamt 86 Registry-IDs nach dem Modulstart.
+Die 13 dynamischen Zusatz-IDs aus der Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Separat dazu erweitern v165 die A–Z-Zuordnung um bibliothek (B), inventar (I) und mindmap (M); v166 ergänzt haushalt (G), keyboard-pro (K) und datei-konverter (X). Diese sechs IDs sind bereits in der Registry enthalten und dürfen nicht als zusätzliche Apps doppelt gezählt werden. Das System Center ergänzt system-center (S); damit bestehen 86 Registry-IDs und 147 Live-Kategorie-Platzierungen.
 
 **Wichtige Abgrenzung:** 86 Registry-Einträge sind weder 86 vollständig entwickelte Apps noch 86 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
@@ -108,7 +109,7 @@ PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in 
 ## 7. Verbindliche nächste Arbeitsschritte
 
 1. Die 44 Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen: existiert ein Modul, ist es nur geplant oder fehlt eine Start-/Registrierungsverknüpfung?
-2. Die 22 registrierten Apps ohne A–Z-Zuordnung den passenden Kategorien zuordnen oder bewusst als System-/Sondermodule kennzeichnen.
+2. Die 16 registrierten Apps ohne A–Z-Zuordnung den passenden Kategorien zuordnen oder bewusst als System-/Sondermodule kennzeichnen.
 3. Das System Center als zentrale Inventaransicht nutzen und pro App den Status Geplant, In Arbeit, Modul vorhanden – Test offen oder Benutzbar / konkret geprüft ausweisen.
 4. App-Launcher für als benutzbar markierte Apps mit eigenen reproduzierbaren Browserabläufen nachweisen.
 5. Arztbuch und Anatomie über einen kanonischen Startweg verbinden, Modellquellen und Rechte prüfen und Avatar-/Anatomie-Assets strikt getrennt halten.
