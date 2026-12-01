@@ -11210,6 +11210,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var MAX_TOTAL_RECORDS=500;
     var MAX_VAULT_CIPHER_BYTES=2*1024*1024;
     var MAX_VAULT_PLAIN_BYTES=MAX_VAULT_CIPHER_BYTES-16;
+    var MAX_VAULT_FILE_BYTES=3*1024*1024;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
     var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,tab='overview',unlockGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','notes'];
@@ -11331,6 +11332,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       tab='overview';editingId=null;
       openRoot('🩺 HalDo Arztbuch Pro',uid('hdp154-medical'),{w:690,h:800},mount);
     }
+    function renderImportPanel(){
+      return '<div class="hdp154-panel"><b>Verschlüsselte Sicherung wiederherstellen</b><p class="hdp154-muted">Wähle eine zuvor exportierte HalDo-Arztbuch-JSON-Sicherung. Importierte Daten bleiben verschlüsselt und müssen mit der ursprünglichen Passphrase entsperrt werden.</p><label class="hdp154-label" for="haldo-ab-import-file">Verschlüsselte Sicherung auswählen</label><input class="hdp154-field" id="haldo-ab-import-file" type="file" accept=".json,application/json" data-ab-import></div>';
+    }
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
       var exists=!!storeGet(KEY,null),minimum=exists?8:12;
@@ -11341,7 +11345,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         (exists?'':'<label class="hdp154-label">Passphrase wiederholen</label><input class="hdp154-field" type="password" name="confirm" minlength="'+minimum+'" maxlength="160" autocomplete="new-password" required placeholder="Passwort wiederholen">')+
         '<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">'+(exists?'🔓 Tresor entsperren':'🔐 Tresor erstellen')+'</button></div></form>'+
         (message?'<div class="hdp154-feedback" role="status">'+esc(message)+'</div>':'')+
-        '<div class="hdp154-foot">Wichtig: Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Browser-Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>';
+        '<div class="hdp154-foot">Wichtig: Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Browser-Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>'+renderImportPanel();
     }
     function addForm(){
       var label=tab==='appointments'?'Arzttermin':tab==='medications'?'Medikament':tab==='allergies'?'Allergie':tab==='labs'?'Laborwert':'Notiz';
@@ -11409,7 +11413,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         (exists?'':'<label class="hdp154-label">Passphrase wiederholen</label><input class="hdp154-field" type="password" name="confirm" minlength="'+minimum+'" maxlength="160" autocomplete="new-password" required placeholder="Passwort wiederholen">')+
         '<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">'+(exists?'🔓 Tresor entsperren':'🔐 Tresor erstellen')+'</button></div></form>'+
         (message?'<div class="hdp154-feedback" role="status">'+esc(message)+'</div>':'')+
-        '<div class="hdp154-foot">Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Die Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>';
+        '<div class="hdp154-foot">Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Die Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>'+renderImportPanel();
     }
     function mount(root){
       currentRoot=root;
@@ -11419,6 +11423,36 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(!root.isConnected){observer.disconnect();unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;editingId=null;currentRoot=null;}
       });
       observer.observe(document.body,{childList:true,subtree:true});
+      root.addEventListener('change',async function(event){
+        var input=event.target.closest('[data-ab-import]');
+        if(!input||!input.files||!input.files.length)return;
+        var file=input.files[0];input.value='';
+        if(unlocked){notify('Bitte sperre den aktuellen Tresor vor dem Import einer Sicherung.','error');return;}
+        if(!file||file.size<2||file.size>MAX_VAULT_FILE_BYTES){
+          renderLock(root,'Die Sicherungsdatei ist leer oder überschreitet die erlaubte Dateigröße von 3 MB.');return;
+        }
+        try{
+          var raw=await file.text();
+          if(!root.isConnected)return;
+          if(raw.length>MAX_VAULT_FILE_BYTES)throw new Error('Die Sicherungsdatei ist zu groß.');
+          var imported=JSON.parse(raw);
+          validateVault(imported);
+          var existing=!!storeGet(KEY,null);
+          var question=existing
+            ?'Die aktuelle verschlüsselte Arztbuch-Akte wird durch diese Sicherung ersetzt. Exportiere deine aktuelle Akte vorher, falls du sie behalten möchtest. Fortfahren?'
+            :'Diese verschlüsselte Sicherung in diesem Browser wiederherstellen?';
+          if(!window.confirm(question))return;
+          if(!storeSet(KEY,imported)){
+            renderLock(root,'Import fehlgeschlagen. Die bisherige Sicherung wurde nicht bestätigt und bleibt erhalten.');return;
+          }
+          unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;editingId=null;
+          renderLock(root,'Verschlüsselte Sicherung übernommen. Entsperre sie mit der ursprünglichen Passphrase.');
+          notify('Verschlüsselte Arztbuch-Sicherung übernommen.','success');
+        }catch(error){
+          if(!root.isConnected)return;
+          renderLock(root,'Sicherung ungültig oder beschädigt: '+(error&&error.message||error));
+        }
+      });
       root.addEventListener('submit',function(event){
         var unlockForm=event.target.closest('[data-ab-unlock-form]');
         if(unlockForm){
