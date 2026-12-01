@@ -44,19 +44,14 @@ const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
 const categoryIds = Object.values(categoryMap).flat();
 
 const requiredCategoryAssignments = {
-  B:['bibliothek'],
-  G:['inventar','haushalt'],
   I:['analyzer'],
-  K:['keyboard-pro'],
   L:['translator'],
   M:['camera'],
   N:['documents'],
   O:['contacts'],
-  P:['mindmap'],
   Q:['calculator'],
   S:['utilities','update-center','backup-recovery','system-diagnostics'],
   V:['language-voice','ai-voice-core'],
-  X:['datei-konverter'],
   Y:['reminders','calendar','timer','datecalc']
 };
 for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
@@ -65,9 +60,22 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 129, 'Each planned or registered app must have exactly one primary A-Z placement');
-assert.equal(uniqueCategoryIds.length, 129, 'All 129 static category IDs must be unique');
+assert.equal(categoryIds.length, 123, 'Static A-Z mapping must contain 123 primary placements');
+assert.equal(uniqueCategoryIds.length, 123, 'All 123 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
+
+const moduleCategoryAssignments = [
+  'bibliothek','inventar','mindmap',
+  'haushalt','keyboard-pro','datei-konverter'
+];
+assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
+  'v165 must own exactly the B/I/M categories of its three registered apps');
+assert.match(html, /letters=\{haushalt:'G','keyboard-pro':'K','datei-konverter':'X'\}/,
+  'v166 must own exactly the G/K/X categories of its three registered apps');
+for (const id of moduleCategoryAssignments) {
+  assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
+  assert.ok(!categoryIds.includes(id), 'Module-owned app must not also appear in the static mapping: ' + id);
+}
 
 const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
@@ -94,8 +102,9 @@ assert.match(systemCenter, /H\.SystemV157 && typeof H\.SystemV157\.routes === 'f
 assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
-const liveCategoryIds = [...uniqueCategoryIds, 'system-center'];
-assert.equal(categoryIds.length + 1, 130, 'Live category mapping must contain 130 unique placements including System Center');
+const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 130,
+  'Live category mapping must contain 130 placements from static, v165, v166 and System Center owners');
 assert.equal(new Set(liveCategoryIds).size, 130, 'Live category mapping must contain 130 unique IDs');
 
 const registrySet = new Set(registryIds);
@@ -120,7 +129,7 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
 
 console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
-console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + 1) + ' unique category placements / ' + new Set(liveCategoryIds).size + ' unique IDs');
+console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + categoryIds.length + ' static + ' + moduleCategoryAssignments.length + ' module-owned + 1 System Center placements = ' + new Set(liveCategoryIds).size + ' unique IDs');
 console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
 console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');
