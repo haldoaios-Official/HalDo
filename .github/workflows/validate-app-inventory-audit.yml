@@ -9,6 +9,8 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-system-center-main.mjs'
+      - 'scripts/test-safe-math-engine.mjs'
+      - 'scripts/test-notes-safe-rendering.mjs'
       - 'js/haldo-system-center.js'
       - '.github/workflows/validate-app-inventory-audit.yml'
 
@@ -36,3 +38,7 @@ jobs:
         run: node scripts/test-app-inventory-audit.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run Safe Math engine Chromium regression
+        run: node scripts/test-safe-math-engine.mjs
+      - name: Run Notes safe-rendering Chromium regression
+        run: node scripts/test-notes-safe-rendering.mjs
