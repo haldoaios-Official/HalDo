@@ -11333,7 +11333,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       openRoot('🩺 HalDo Arztbuch Pro',uid('hdp154-medical'),{w:690,h:800},mount);
     }
     function renderImportPanel(){
-      return '<div class="hdp154-panel"><b>Verschlüsselte Sicherung wiederherstellen</b><p class="hdp154-muted">Wähle eine zuvor exportierte HalDo-Arztbuch-JSON-Sicherung. Importierte Daten bleiben verschlüsselt und müssen mit der ursprünglichen Passphrase entsperrt werden.</p><label class="hdp154-label" for="haldo-ab-import-file">Verschlüsselte Sicherung auswählen</label><input class="hdp154-field" id="haldo-ab-import-file" type="file" accept=".json,application/json" data-ab-import></div>';
+      var inputId=uid('ab-import-file');
+      return '<div class="hdp154-panel"><b>Verschlüsselte Sicherung wiederherstellen</b><p class="hdp154-muted">Wähle eine zuvor exportierte HalDo-Arztbuch-JSON-Sicherung. Importierte Daten bleiben verschlüsselt und müssen mit der ursprünglichen Passphrase entsperrt werden.</p><label class="hdp154-label" for="'+esc(inputId)+'">Verschlüsselte Sicherung auswählen</label><input class="hdp154-field" id="'+esc(inputId)+'" type="file" accept=".json,application/json" data-ab-import></div>';
     }
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
