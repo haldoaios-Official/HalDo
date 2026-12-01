@@ -11161,19 +11161,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   H.Arztbuch = (function(){
     var KEY='v154_arztbuch_encrypted_vault';
     var ITERATIONS=210000;
-    var MAX_RECORDS_PER_CATEGORY=100;
-    var MAX_TOTAL_RECORDS=500;
-    var MAX_VAULT_CIPHER_BYTES=2*1024*1024;
+    // V1-Arztbuchdaten hatten keine feste Datensatzgrenze. Diese großzügigen
+    // Byte-Grenzen schützen den Import, ohne ältere, gültige Tresore wegen
+    // der später eingeführten 100/500-Datensatzgrenzen auszusperren.
+    var MAX_VAULT_CIPHER_BYTES=8*1024*1024;
     var MAX_VAULT_PLAIN_BYTES=MAX_VAULT_CIPHER_BYTES-16;
-    var MAX_VAULT_FILE_BYTES=3*1024*1024;
+    var MAX_VAULT_FILE_BYTES=12*1024*1024;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
     var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,importGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','vitals','care','notes'];
     var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],vitals:[],care:[],notes:[]};}
-    function recordCount(value){
-      return DATA_CATEGORIES.reduce(function(total,key){return total+(Array.isArray(value&&value[key])?value[key].length:0);},0);
-    }
     function toB64(bytes){
       var binary='',chunk=0x8000;
       for(var i=0;i<bytes.length;i+=chunk) binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+chunk,bytes.length)));
@@ -11242,11 +11240,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function validData(value){
       if(!value||typeof value!=='object'||Array.isArray(value))return false;
       DATA_CATEGORIES.forEach(function(key){if(!Object.prototype.hasOwnProperty.call(value,key))value[key]=[];});
-      var total=0;
       for(var c=0;c<DATA_CATEGORIES.length;c++){
         var category=DATA_CATEGORIES[c],records=value[category];
-        if(!Array.isArray(records)||records.length>MAX_RECORDS_PER_CATEGORY)return false;
-        total+=records.length;
+        if(!Array.isArray(records))return false;
         var ids=Object.create(null);
         for(var i=0;i<records.length;i++){
           var item=records[i];
@@ -11267,7 +11263,6 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           }
         }
       }
-      if(total>MAX_TOTAL_RECORDS)return false;
       try{return encoder.encode(JSON.stringify(value)).byteLength<=MAX_VAULT_PLAIN_BYTES;}
       catch(_){return false;}
     }
@@ -11433,7 +11428,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         var unlockAttempt=unlockGeneration;
         if(unlocked){notify('Bitte sperre den aktuellen Tresor vor dem Import einer Sicherung.','error');return;}
         if(!file||file.size<2||file.size>MAX_VAULT_FILE_BYTES){
-          renderLock(root,'Die Sicherungsdatei ist leer oder überschreitet die erlaubte Dateigröße von 3 MB.');return;
+          renderLock(root,'Die Sicherungsdatei ist leer oder überschreitet die erlaubte Dateigröße von 12 MB.');return;
         }
         try{
           var raw=await file.text();
@@ -11526,9 +11521,6 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(!Object.prototype.hasOwnProperty.call(data,type)||!Array.isArray(data[type]))return;
           var index=editId?data[type].findIndex(function(item){return item.id===editId;}):-1;
           if(editId&&index<0){editingId=null;renderUnlocked(root);notify('Der zu bearbeitende Eintrag wurde nicht gefunden.','error');return;}
-          if(!editId&&(recordCount(data)>=MAX_TOTAL_RECORDS||data[type].length>=MAX_RECORDS_PER_CATEGORY)){
-            notify('Dieser Bereich hat die Grenze von '+MAX_RECORDS_PER_CATEGORY+' Einträgen erreicht. Exportiere zuerst eine verschlüsselte Sicherung.','error');return;
-          }
           var previous= index>=0?data[type][index]:null;
           var record=index>=0?Object.assign({},previous):{id:uid('arztbuch'),createdAt:new Date().toISOString()};
           record.title=form.elements.title.value.trim();
