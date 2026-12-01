@@ -6,9 +6,10 @@ const systemCenter = readFileSync(new URL('../js/haldo-system-center.js', import
 
 const auditDoc = readFileSync(new URL('../docs/HALDO_APP_INVENTORY_AUDIT.md', import.meta.url), 'utf8');
 function assertDocumentedMetric(label, value) {
-  const row = auditDoc.split('\\n').find((line) => line.includes('| ' + label + ' |'));
+  const row = auditDoc.split('\n').find((line) => line.includes('| ' + label + ' |'));
   assert.ok(row, 'Audit report is missing the metric row: ' + label);
-  assert.match(row, new RegExp('\\\\|\\\\s*\\\\*{0,2}' + value + '\\\\*{0,2}\\\\s*\\\\|'),
+  const cells = row.split('|').map((cell) => cell.trim());
+  assert.equal(cells[2]?.replace(/\*/g, ''), String(value),
     'Audit report value for "' + label + '" must match the measured code value (' + value + '): ' + row);
 }
 
@@ -95,7 +96,7 @@ assertDocumentedMetric('Live-Zuordnungen im System Center', categoryIds.length +
 assertDocumentedMetric('Unterschiedliche Live-Kategorie-IDs', liveCategoryIds.length);
 assertDocumentedMetric('Kategorie-IDs ohne Registry-Eintrag', missingCategoryIds.length);
 assertDocumentedMetric('Registry-Einträge ohne A–Z-Zuordnung', unassignedRegistryIds.length);
-assert.match(auditDoc, /Prüfdatum: 01\\.12\\.2026/, 'Audit report must carry its current snapshot date');
+assert.ok(auditDoc.includes('Prüfdatum: 01.12.2026'), 'Audit report must carry its current snapshot date');
 
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
