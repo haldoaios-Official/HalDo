@@ -118,7 +118,7 @@ try {
   const midiDownload = await midiPromise;
   const midi = await fs.readFile(await midiDownload.path());
   assert.equal(midi.toString('ascii', 0, 4), 'MThd');
-  assert.equal(midi.toString('ascii', 14, 4), 'MTrk');
+  assert.equal(midi.toString('ascii', 14, 18), 'MTrk');
   pass('Music Studio: MIDI-Export enthält gültige Standard-MIDI-Header.');
 
   await musicRoot.locator('#hdms-project-name').fill('HalDo Regression Project');
