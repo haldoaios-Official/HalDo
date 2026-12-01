@@ -3,7 +3,8 @@
 **Prüfdatum:** 01.12.2026  
 **Arbeitszweig:** `fix/main-arztbuch-vault-hardening-20261201`  
 **Ausgangsbasis:** `main` · `68331bd3841fd0d0dc4d87573b1b67de54085a28`  
-**Status:** Bestands- und Anforderungsanalyse; keine der vier Apps ist damit vollständig abgenommen.
+**Status:** Bestands- und Anforderungsanalyse mit Umsetzungsnachweis für die erste Patienten-/Fallverwaltungsstufe; keine der vier Apps ist damit vollständig abgenommen.
+**Aktueller Arztbuch-Code-/Teststand:** `79113387464e50d307821526e0b9ed2f952c9d2d` · PR #40, Draft.
 
 ## 1. Verbindliche Produktregel
 
@@ -15,7 +16,7 @@ Eine App ist erst eigenständig und fertig, wenn es genau eine kanonische Produk
 
 | Produkt | Aktive Hauptimplementierung | Was derzeit nachweisbar vorhanden ist | Wesentliche offene Produktbereiche |
 |---|---|---|---|
-| HalDo Arztbuch Pro Max | `index.html`, v154-Arztbuchmodul, `H.Arztbuch.open` | Verschlüsselter lokaler Tresor, Übersicht, Termine, Medikamente, Allergien, Laborwerte, Vitalwerte, Pflege & Betreuung, Notizen, verschlüsselte Sicherung | Patienten-/Fallverwaltung, Pflege, Dokumente, Verträge/Einwilligungen, Überweisungen, Krankenkasse, strukturierter Medikationsplan, Quellenmedizin, Rollen/Backend, Fachabnahme |
+| HalDo Arztbuch Pro Max | `index.html`, aktives v154-Arztbuchmodul v154.3.0, `H.Arztbuch.open` | Verschlüsselter lokaler Tresor, Übersicht, Patienten- und Fallverwaltung, Termine, Medikamente, Allergien, Laborwerte, Vitalwerte, Pflege & Betreuung, Notizen, verschlüsselte Sicherung | Dokumente, Verträge/Einwilligungen, Überweisungen, Krankenkassen-/Praxisintegration, strukturierter Medikationsplan, Quellenmedizin, Rollen/Backend, Identitätsprüfung und Fach-/Datenschutzfreigabe |
 | HalDo 3D Anatomie Pro Max | stabilisierter `H.Anatomy3D`-Block in `index.html` | Eigener Launcher, Modellkatalog lokaler GLBs, Viewer, Modell laden, Browser-WebGL-Smoke-Test | vollständige und geprüfte Anatomie-Inhalte, Struktur-/Organ-Auswahl, Schichten-/Systemfilter, Suche, Lernmodus/Quiz, Modell-Lizenz-/Provenienzregister, alle Modellprofile und Mobil-/Tastaturtests |
 | HalDo Music Studio Pro | `music-studio-pro.js` | 8-Spur-Step-Sequencer, Piano Roll, Patternverwaltung, 8-Takt-Arrangement, Mixer, Web Audio Wiedergabe, WAV-/MIDI-Export, Projekt-JSON und lokales Autosave | Audio-/Sample-Import, Mikrofon-/Line-Aufnahme, Audio-Tracks/Wellenform, MIDI-Import, Automation, Undo/Redo, echte Instrument-/Effektketten, Time-Stretch/Slicing, Latenz-/Geräteworkflow |
 | HalDo Video Studio Pro | `video-studio-pro.js` | Mehrfachimport browserkompatibler Clips, Clip-Reihenfolge/Trim, Einzel-/Playlist-Vorschau, Titel-Overlay, WebM-Export, Projektdatei | echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink, Ausgabeprofile, erfolgreiche reale Quellvideo-Exportabnahme |
@@ -26,24 +27,26 @@ Diese Einordnung beschreibt Code und nachgewiesene Tests, nicht den gewünschten
 
 ### Aktiver Bestand
 
-Der tatsächlich gestartete v154-Bereich ist in `index.html` eingebettet. Er verwendet den Speicherbereich `v154_arztbuch_encrypted_vault`, einen Passphrase-geschützten, clientseitig verschlüsselten Tresor und inzwischen acht sichtbare Bereiche:
+Der tatsächlich gestartete Bereich ist in `index.html` eingebettet. Er verwendet weiterhin denselben Speicherbereich `v154_arztbuch_encrypted_vault` und den vorhandenen Passphrase-geschützten AES-GCM-Tresor. Im PR-40-Arbeitszweig trägt das Modul die interne Version v154.3.0 und zeigt zehn Bereiche:
 
 1. Übersicht
-2. Arzttermine
-3. Medikamente
-4. Allergien
-5. Laborwerte
-6. Vitalwerte
-7. Pflege & Betreuung
-8. Notizen
+2. Patienten
+3. Behandlungsfälle
+4. Arzttermine
+5. Medikamente
+6. Allergien
+7. Laborwerte
+8. Vitalwerte
+9. Pflege & Betreuung
+10. Notizen
 
 Am 01.12.2026 wurden Vitalwerte und Pflege & Betreuung additiv in denselben verschlüsselten Tresor aufgenommen. Vitalwerte erfassen Messgröße, Messwert, Einheit, Messdatum, Quelle/Gerät und einen optionalen Kontext; die Anwendung stellt daraus keine Diagnose oder automatische medizinische Bewertung her. Pflegeeinträge erfassen Thema, Datum, dokumentierende Person, Ziel, Status, Beobachtung und Maßnahmen-/Betreuungsnotiz. Die `validData`-Migration ergänzt bei älteren entschlüsselten Daten fehlende `vitals`- und `care`-Arrays als leere Listen, ohne vorhandene Datensätze zu entfernen.
 
-Die aktuelle GitHub-CI auf dem geprüften PR-Commit belegt: Vault-Browserregression 7/7 Gruppen sowie Sicherheits-/Edge-Tests 4/4. Dazu gehören die verschlüsselte Ablage der neuen Gesundheitsjournal-Felder, Backup-Import/-Wiederherstellung, Rollback bei fehlgeschlagenen Schreib-/Löschvorgängen, manipulierte Backup-Dateien, Singleton-Fenster und Abbruch während eines laufenden Imports. Diese Ergebnisse belegen die konkret getesteten Abläufe, nicht die komplette Arztbuch-Spezifikation.
+Die GitHub-CI auf Codecommit `79113387464e50d307821526e0b9ed2f952c9d2d` belegt: Vault-Browserregression 7/7 Gruppen, Sicherheits-/Edge-Tests 4/4, Rückwärtskompatibilität großer Legacy-V1-Tresore 5/5 und Patienten-/Fallverwaltung 6/6. Die neue Suite verwendet ausschließlich synthetische Testdaten. Sie prüft Patientenstammsätze anlegen/bearbeiten, doppelte lokale Aktenzeichen ablehnen, Fälle mit stabiler Patienten-ID verknüpfen, ungültige Datumsfolgen abweisen, verknüpfte Patienten vor Löschen schützen und den AES-GCM-Speicherzustand kontrollieren. Die Tests belegen genau diese Abläufe, nicht die komplette Arztbuch-Spezifikation oder eine Freigabe für echte Patientendaten.
 
 ### Verbindliche Ausbaubereiche
 
-**A. Patienten- und Fallakte:** Patientenstamm, Kontakte, Behandlungsfälle, Einrichtungen, Verantwortlichkeiten, Identitäts-/Dublettenprüfung, chronologischer Verlauf und Rollen.
+**A. Patienten- und Fallakte – erste Stufe integriert:** Lokaler Patientenstamm mit Name, Geburtsdatum, optionaler lokaler Aktenkennung, Telefon, E-Mail, Adresse und Krankenkassenfeld; Behandlungsfälle mit Patientenzuordnung, Fallart, Status, Einrichtung, Verantwortlichkeit, Zeitraum und Notiz. Die aktive Browser-Suite prüft CRUD, doppelte lokale Kennungen, Patient-Fall-Fremdschlüssel, Datumsreihenfolge, Löschschutz und Verschlüsselung. **Weiter offen:** verifizierte Identität, Dublettenabgleich über amtliche/zulässige Quellen, Chronologie über Dokument-/Termin-/Fallereignisse, Rollen/Rechte, Fallhistorie/Audit und Backend-/Mehrbenutzerbetrieb.
 
 **B. Medizinische Wissensbibliothek:** Krankheiten A–Z mit Synonymen und versionsgebundenen Klassifikationen; Wirkstoffe getrennt von Arzneimittelprodukten; Laborstammdaten getrennt von konkreten Laborergebnissen. Jeder Artikel benötigt Quelle, Version, Prüfstatus, Datum und verantwortliche medizinische Redaktion.
 
@@ -176,7 +179,7 @@ Ein grüner Test für einen einzelnen Ablauf hebt nur diesen Ablauf auf „besta
 - [Blackmagic Design – Fairlight](https://www.blackmagicdesign.com/products/davinciresolve/fairlight) – Audioaufnahme, Bearbeitung, Mixing und Mastering.
 
 ---
-**Konservativer Status zum Prüfzeitpunkt:** Arztbuch: Teilweise browsergetestet (Tresorabläufe), Anatomie: Teilweise browsergetestet (Start und ein lokales Modell), Musik: Funktionalitätsnachweise aus einer separaten Draft-Testspur vorhanden, aber nicht vollständige DAW-Abnahme, Video: reale Medienexportabnahme offen. Keine der vier Apps wird als vollständig freigegeben markiert.
+**Konservativer Status zum Prüfzeitpunkt:** Arztbuch: teilweise browsergetestet (Tresor 7/7, Edge-Cases 4/4, Legacy-Migration 5/5, Patienten-/Fallverwaltung 6/6 auf synthetischen Daten); Anatomie: teilweise browsergetestet (Start und ein lokales Modell); Musik: Funktionalitätsnachweise aus einer separaten Draft-Testspur vorhanden, aber keine vollständige DAW-Abnahme; Video: reale Medienexportabnahme offen. Keine der vier Apps wird als vollständig freigegeben markiert. Der lokale Arztbuch-Tresor ist nicht als produktionsfähige Mehrbenutzer-Patientenakte freigegeben.
 
 
 ## 11. Abgleich mit den ausdrücklich festgehaltenen HalDo-Wunschpunkten
@@ -197,7 +200,7 @@ Dieser Abschnitt hält die konkreten Produktwünsche aus dem HalDo-Projektkontex
 | Medikamente A–Z | Wirkstoff-/Präparatdaten, Darreichungsform, Stärke, Interaktionen/Nebenwirkungen mit Quellen und Aktualisierungsdatum | Offen |
 | Laborwerte A–Z | Laborstammdaten getrennt von individuellen Ergebnissen, Einheit, Referenzbereich mit Kontext und Verlauf | Individuelle Ergebnis-Datensätze vorhanden; vollständiger Katalog und Verlauf offen |
 | Pflege & Betreuung | Pflegeplanung, Ziele/Maßnahmen, Durchführung, Abweichungen, Übergabe, Pflegebericht und Medikamentengabe | Teilweise: grundlegende verschlüsselte Pflege-/Betreuungsprotokolle mit Ziel, Status, Person und Beobachtung; vollständige Pflegeplanung, Assessment, Übergabe, Medikamentengabe und Evaluation offen |
-| Patientenunterlagen | Patienten-/Fallakte, Patientenverträge, Einwilligungen/Widerruf, Überweisungen, Arztbriefe und Entlassunterlagen | Offen |
+| Patientenunterlagen | Patienten-/Fallakte, Patientenverträge, Einwilligungen/Widerruf, Überweisungen, Arztbriefe und Entlassunterlagen | Teilweise: verschlüsselter lokaler Patientenstamm und verknüpfte Behandlungsfälle sind im aktiven v154.3.0-Modul integriert und mit synthetischen Chromium-Daten getestet; Verträge, Einwilligungen/Widerrufe, Überweisungen, Arztbriefe und Entlassunterlagen bleiben offen |
 | Krankenkasse | Versicherungsdaten, Bescheide, Kosten-/Erstattungsdokumente und sichere Ablage | Offen |
 | Drucken/Scannen | Druckansichten/PDF-Export; Datei-/Kamera-Import mit verständlicher Berechtigungs- und Gerätebegrenzung | Offen |
 | Sexualaufklärung | Eigenständiger, sachlicher, alters-/zielgruppengerechter Gesundheitsbildungsbereich mit fachlich geprüften Inhalten | Offen |
