@@ -5,6 +5,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const ROOT = process.cwd();
 const SKIP = new Set(['.git', 'node_modules', '.next', 'dist']);
@@ -76,6 +77,7 @@ for (const absolute of files) {
   records.push({
     path: relative,
     bytes: buffer.length,
+    sha256: createHash('sha256').update(buffer).digest('hex'),
     profilePath: classifyPath(relative),
     ...inspectGlb(buffer)
   });
@@ -90,7 +92,11 @@ for (const record of records) {
 }
 const duplicates = [...duplicateNames.entries()]
   .filter(([, paths]) => paths.length > 1)
-  .map(([name, paths]) => ({ name, count: paths.length, paths }));
+  .map(([name, paths]) => {
+    const details = paths.map(filePath => records.find(record => record.path === filePath));
+    const hashes = [...new Set(details.map(record => record.sha256))];
+    return { name, count: paths.length, distinctContentCount: hashes.length, identicalContent: hashes.length === 1, files: details.map(record => ({ path: record.path, sha256: record.sha256 })) };
+  });
 
 let catalogWarnings = [];
 try {
@@ -120,6 +126,8 @@ const summary = {
     return counts;
   }, {}),
   duplicateBasenameGroups: duplicates.length,
+  identicalDuplicateGroups: duplicates.filter(group => group.identicalContent).length,
+  sameNameDifferentContentGroups: duplicates.filter(group => !group.identicalContent).length,
   duplicateBasenames: duplicates,
   catalogWarnings,
   invalidFiles: invalid,
