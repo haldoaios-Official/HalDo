@@ -141,7 +141,7 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
 
 console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
-console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned capacity; ' + configuredCategoryIds.length + ' configured placements / ' + new Set(configuredCategoryIds).size + ' configured IDs; ' + renderedCategoryPlacements.length + ' displayed placements / ' + renderedUniqueCategoryIds.length + ' visible apps.');
+console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned capacity; ' + (categoryIds.length + dynamicCategoryIds.length + 1) + ' configured placements / ' + configuredCategoryIds.length + ' configured IDs; ' + renderedCategoryPlacements.length + ' displayed placements / ' + renderedUniqueCategoryIds.length + ' visible apps.');
 console.log('Unresolved category references (not shown in AppBrowser): ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated base placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Audit report: documented inventory metrics match the measured source code');
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
