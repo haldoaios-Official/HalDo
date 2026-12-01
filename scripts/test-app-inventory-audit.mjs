@@ -103,7 +103,7 @@ assertDocumentedMetric('Basis-Zuordnungen aus categoryApps', categoryIds.length)
 assertDocumentedMetric('Unterschiedliche IDs in der Basis-Zuordnung', uniqueCategoryIds.length);
 assertDocumentedMetric('Wiederholte Basis-Platzierungen', categoryIds.length - uniqueCategoryIds.length);
 assertDocumentedMetric('Zusätzliche System-Center-Platzierung', 1);
-assertDocumentedMetric('Live-Zuordnungen im System Center', categoryIds.length + dynamicCategoryIds.length + 1);
+assertDocumentedMetric('Live-Zuordnungen nach allen Laufzeiterweiterungen', categoryIds.length + dynamicCategoryIds.length + 1);
 assertDocumentedMetric('Unterschiedliche Live-Kategorie-IDs', liveCategoryIds.length);
 assertDocumentedMetric('Kategorie-IDs ohne Registry-Eintrag', missingCategoryIds.length);
 assertDocumentedMetric('Registry-Einträge ohne A–Z-Zuordnung', unassignedRegistryIds.length);
