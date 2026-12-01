@@ -405,7 +405,7 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 - Die zentrale Nachweismatrix liegt in `app-acceptance-evidence.json`; die sichtbare Qualitätsfreigabe befindet sich im **System Center → Qualitätsfreigabe**.
 - Jede App benötigt neun getrennte Freigabebelege: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI.
 - Im geprüften PR-40-Arbeitsstand bestehen 86 Registry-Apps, 130 eindeutige konfigurierte A–Z-Primärzuordnungen, 86 sichtbare registrierte App-Zuordnungen, 44 noch nicht registrierte Planverweise und 0 Registry-Apps ohne Kategorie.
-- Die Evidenz weist 0 vollständig freigegebene, 2 teilweise browsergetestete und 84 noch nicht individuell abgenommene Apps aus. Modulpräsenz, A–Z-Sichtbarkeit und allgemeine CI-Läufe gelten ausdrücklich nicht als vollständige App-Freigabe.
+- Die Evidenz weist 0 vollständig freigegebene, 3 teilweise browsergetestete (System Center, 3D-Anatomie und Arztbuch) und 83 noch nicht individuell abgenommene Apps aus. Modulpräsenz, A–Z-Sichtbarkeit und allgemeine CI-Läufe gelten ausdrücklich nicht als vollständige App-Freigabe.
 - Diese Ergänzung ist Arbeitsstand im Integrationszweig; sie ist noch kein Merge- oder Pages-Veröffentlichungsnachweis.
 
 
