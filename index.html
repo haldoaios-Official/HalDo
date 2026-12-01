@@ -8291,7 +8291,7 @@ HalDo.Launch = (app) => {
     'symptom': () => HalDo.SymptomChecker.open(),
     'meds': () => HalDo.Meds.open(),
     'emergency': () => HalDo.Emergency.open(),
-    'anatomy': () => HalDo.Anatomy.open(),
+    'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),
     'fitness': () => HalDo.Fitness.open(),
     'nutrition': () => HalDo.Nutrition.open(),
     'impfungen': () => HalDo.Impfungen.open(),
@@ -10218,16 +10218,20 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       ['💪','Muskulatur','Bewegung und Kraft']
     ];
 
-    function open(){
+    function open(initialTab='overview'){
+      const startTab=initialTab==='anatomy'?'anatomy':'overview';
       const id=makeId151();
-      H.Win.open('🩺 HalDo Arztbuch Pro Max',`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
-      requestAnimationFrame(()=>mount(id));
+      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max':'🩺 HalDo Arztbuch Pro Max';
+      H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
+      requestAnimationFrame(()=>mount(id,startTab));
     }
 
-    function mount(id){
+    function open3D(){open('anatomy');}
+
+    function mount(id,initialTab='overview'){
       const root=document.getElementById(id);
       if(!root)return;
-      let tab='overview',viewer=null;
+      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;
       root.innerHTML=`<div class="hdx-root">
         <div class="hdx-banner hdx-spread"><div><strong>HalDo Arztbuch Pro Max</strong><div class="hdx-muted">Medizinisches Lern- und Informationswerkzeug · keine Diagnose</div></div><span class="hdx-status ok">v151 · bereit</span></div>
         <div class="hdx-tabs">
@@ -10446,7 +10450,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
-    return {open,modelPaths};
+    return {open,open3D,modelPaths};
   })();
   H.Arztbuch=H.Arztbuch||{};
   H.Arztbuch.open=H.Anatomy3D.open;
