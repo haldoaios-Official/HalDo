@@ -6,7 +6,16 @@
     "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
     "testedCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
     "testedOn": "2026-12-01",
-    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215"
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215",
+    "runtimeCategorySnapshot": {
+      "categories": 26,
+      "configuredPlacements": 147,
+      "configuredUniqueIds": 114,
+      "renderedPlacements": 103,
+      "renderedUniqueAppIds": 70,
+      "unresolvedCategoryReferences": 44,
+      "registryAppsWithoutCategory": 16
+    }
   },
   "policy": {
     "requiredReleaseGates": [
