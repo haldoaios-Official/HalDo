@@ -11063,8 +11063,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     catch(_){ return fallback; }
   };
   var storeSet = function(key,value){
-    try { H.Store.set(key,value); return true; }
-    catch(error){ notify('Speichern nicht möglich: '+(error&&error.message||error),'error'); return false; }
+    try {
+      var expected=JSON.stringify(value);
+      if(typeof expected!=='string')throw new Error('Daten können nicht serialisiert werden.');
+      H.Store.set(key,value);
+      var stored=H.Store.get(key,null);
+      if(JSON.stringify(stored)!==expected)throw new Error('Speicherbestätigung fehlgeschlagen. Prüfe freien Browser-Speicher.');
+      return true;
+    } catch(error){
+      notify('Speichern nicht möglich: '+(error&&error.message||error),'error');
+      return false;
+    }
   };
   var speak = function(text){
     if(H.AppVoice && typeof H.AppVoice.speak==='function') H.AppVoice.speak(String(text||''));
@@ -11197,18 +11206,48 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   H.Arztbuch = (function(){
     var KEY='v154_arztbuch_encrypted_vault';
     var ITERATIONS=210000;
+    var MAX_RECORDS_PER_CATEGORY=100;
+    var MAX_TOTAL_RECORDS=500;
+    var MAX_VAULT_CIPHER_BYTES=2*1024*1024;
+    var MAX_VAULT_PLAIN_BYTES=MAX_VAULT_CIPHER_BYTES-16;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
-    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,tab='overview';
+    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,tab='overview',unlockGeneration=0;
+    var DATA_CATEGORIES=['appointments','medications','allergies','labs','notes'];
+    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,details:3000};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],notes:[]};}
+    function recordCount(value){
+      return DATA_CATEGORIES.reduce(function(total,key){return total+(Array.isArray(value&&value[key])?value[key].length:0);},0);
+    }
     function toB64(bytes){
       var binary='',chunk=0x8000;
       for(var i=0;i<bytes.length;i+=chunk) binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+chunk,bytes.length)));
       return btoa(binary);
     }
-    function fromB64(value){
-      var binary=atob(value),bytes=new Uint8Array(binary.length);
+    function fromB64(value,maxBytes){
+      if(typeof value!=='string'||!value||value.length>4*Math.ceil(maxBytes/3)||value.length%4!==0||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)){
+        throw new Error('Tresor enthält ungültige oder zu große Binärdaten.');
+      }
+      var binary=atob(value);
+      if(binary.length>maxBytes)throw new Error('Tresor überschreitet die erlaubte Speichergröße.');
+      var bytes=new Uint8Array(binary.length);
       for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
       return bytes;
+    }
+    function validateVault(stored){
+      if(!stored||typeof stored!=='object'||Array.isArray(stored)||stored.v!==1||
+        stored.algorithm!=='AES-GCM-256'||stored.kdf!=='PBKDF2-SHA-256'||
+        stored.iterations!==ITERATIONS||typeof stored.salt!=='string'||
+        typeof stored.iv!=='string'||typeof stored.cipher!=='string'){
+        throw new Error('Das gespeicherte Tresorformat ist ungültig.');
+      }
+      var salt=fromB64(stored.salt,16);
+      var iv=fromB64(stored.iv,12);
+      var cipher=fromB64(stored.cipher,MAX_VAULT_CIPHER_BYTES);
+      if(salt.length!==16||iv.length!==12||cipher.length<16){
+        throw new Error('Das gespeicherte Tresorformat ist unvollständig.');
+      }
+      return {salt:salt,iv:iv,cipher:cipher};
     }
     function supportsCrypto(){return !!(window.isSecureContext && window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder);}
     function deriveKey(passphrase,salt){
@@ -11218,19 +11257,54 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function encryptAndSave(){
       if(!sessionKey||!vault||!data)return Promise.reject(new Error('Tresor ist gesperrt.'));
+      var payload;
+      try{
+        if(!validData(data))throw new Error('Die Gesundheitsdatenstruktur ist ungültig.');
+        payload=encoder.encode(JSON.stringify(data));
+      }catch(error){return Promise.reject(error);}
+      if(payload.byteLength>MAX_VAULT_PLAIN_BYTES)return Promise.reject(new Error('Der Tresor ist zu groß. Bitte exportiere eine Sicherung und entferne große oder alte Einträge.'));
       var iv=window.crypto.getRandomValues(new Uint8Array(12));
-      return window.crypto.subtle.encrypt({name:'AES-GCM',iv:iv},sessionKey,encoder.encode(JSON.stringify(data))).then(function(cipher){
-        vault={v:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:ITERATIONS,salt:vault.salt,iv:toB64(iv),cipher:toB64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
-        if(!storeSet(KEY,vault))throw new Error('Verschlüsselte Daten konnten nicht gespeichert werden.');
+      return window.crypto.subtle.encrypt({name:'AES-GCM',iv:iv},sessionKey,payload).then(function(cipher){
+        if(cipher.byteLength>MAX_VAULT_CIPHER_BYTES)throw new Error('Der verschlüsselte Tresor überschreitet die erlaubte Größe.');
+        var nextVault={v:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:ITERATIONS,salt:vault.salt,iv:toB64(iv),cipher:toB64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
+        if(!storeSet(KEY,nextVault))throw new Error('Verschlüsselte Daten konnten nicht gespeichert werden. Der vorherige Tresor bleibt erhalten.');
+        vault=nextVault;
         return true;
       });
     }
     function validData(value){
-      if(!value||typeof value!=='object')return false;
-      ['appointments','medications','allergies','labs','notes'].forEach(function(k){if(!Array.isArray(value[k]))value[k]=[];});
-      return true;
+      if(!value||typeof value!=='object'||Array.isArray(value))return false;
+      DATA_CATEGORIES.forEach(function(key){if(!Object.prototype.hasOwnProperty.call(value,key))value[key]=[];});
+      var total=0;
+      for(var c=0;c<DATA_CATEGORIES.length;c++){
+        var category=DATA_CATEGORIES[c],records=value[category];
+        if(!Array.isArray(records)||records.length>MAX_RECORDS_PER_CATEGORY)return false;
+        total+=records.length;
+        var ids=Object.create(null);
+        for(var i=0;i<records.length;i++){
+          var item=records[i];
+          if(!item||typeof item!=='object'||Array.isArray(item))return false;
+          var fields=Object.keys(item);
+          for(var f=0;f<fields.length;f++){
+            var field=fields[f];
+            if(!Object.prototype.hasOwnProperty.call(RECORD_FIELD_LIMITS,field))return false;
+            if(typeof item[field]!=='string'||item[field].length>RECORD_FIELD_LIMITS[field])return false;
+          }
+          if(typeof item.id!=='string'||!item.id.trim()||typeof item.title!=='string'||!item.title.trim()||
+            typeof item.createdAt!=='string'||!item.createdAt.trim()||item.createdAt.length>40)return false;
+          if(ids[item.id])return false;
+          ids[item.id]=true;
+          ['date','start','end'].forEach(function(key){
+            if(item[key]&& !/^\\d{4}-\\d{2}-\\d{2}$/.test(item[key]))item[key]='';
+          });
+        }
+      }
+      if(total>MAX_TOTAL_RECORDS)return false;
+      try{return encoder.encode(JSON.stringify(value)).byteLength<=MAX_VAULT_PLAIN_BYTES;}
+      catch(_){return false;}
     }
     function lock(){
+      unlockGeneration++;
       unlocked=false;sessionKey=null;data=null;vault=null;
       if(currentRoot&&currentRoot.isConnected)renderLock(currentRoot);
     }
@@ -11258,12 +11332,12 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
-      var exists=!!storeGet(KEY,null);
+      var exists=!!storeGet(KEY,null),minimum=exists?8:12;
       root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
         '<div class="hdp154-panel"><div class="hdp154-question">'+(exists?'Tresor entsperren':'Neuen verschlüsselten Tresor erstellen')+'</div>'+
         '<p class="hdp154-muted">Deine Einträge bleiben in diesem Browser gespeichert. Vor dem Speichern werden sie mit AES-GCM verschlüsselt. Halte dein Passwort geheim und erstelle regelmäßig eine verschlüsselte Sicherung.</p>'+
-        '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens 8 Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="8" maxlength="160" autocomplete="current-password" required placeholder="Dein privates Passwort">'+
-        (exists?'':'<label class="hdp154-label">Passphrase wiederholen</label><input class="hdp154-field" type="password" name="confirm" minlength="8" maxlength="160" autocomplete="new-password" required placeholder="Passwort wiederholen">')+
+        '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens '+minimum+' Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="'+minimum+'" maxlength="160" autocomplete="current-password" required placeholder="Dein privates Passwort">'+
+        (exists?'':'<label class="hdp154-label">Passphrase wiederholen</label><input class="hdp154-field" type="password" name="confirm" minlength="'+minimum+'" maxlength="160" autocomplete="new-password" required placeholder="Passwort wiederholen">')+
         '<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">'+(exists?'🔓 Tresor entsperren':'🔐 Tresor erstellen')+'</button></div></form>'+
         (message?'<div class="hdp154-feedback" role="status">'+esc(message)+'</div>':'')+
         '<div class="hdp154-foot">Wichtig: Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Browser-Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>';
@@ -11336,34 +11410,56 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(!supportsCrypto()){renderLock(root,'Dieser Browser stellt Web Crypto nicht in einem sicheren Kontext bereit. Öffne HalDo über HTTPS in einem aktuellen Browser.');return;}
       renderLock(root,'');
       var observer=new MutationObserver(function(){
-        if(!root.isConnected){observer.disconnect();unlocked=false;sessionKey=null;data=null;vault=null;currentRoot=null;}
+        if(!root.isConnected){observer.disconnect();unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;currentRoot=null;}
       });
       observer.observe(document.body,{childList:true,subtree:true});
       root.addEventListener('submit',function(event){
         var unlockForm=event.target.closest('[data-ab-unlock-form]');
         if(unlockForm){
           event.preventDefault();
-          var pass=unlockForm.elements.pass.value;
+          var attempt=++unlockGeneration;
+          var pass=String(unlockForm.elements.pass.value||'');
           var stored=storeGet(KEY,null);
+          var submitButton=unlockForm.querySelector('button[type="submit"]');
+          if(submitButton)submitButton.disabled=true;
+          unlockForm.elements.pass.value='';
+          if(unlockForm.elements.confirm)unlockForm.elements.confirm.value='';
           if(!stored){
-            if(pass.length<8){renderLock(root,'Die Passphrase muss mindestens 8 Zeichen haben.');return;}
-            if(pass!==unlockForm.elements.confirm.value){renderLock(root,'Die Passphrasen stimmen nicht überein.');return;}
+            if(pass.length<12){renderLock(root,'Für einen neuen Tresor muss die Passphrase mindestens 12 Zeichen lang sein.');return;}
+            if(pass!==String(event.target.elements.confirm.value||'')){renderLock(root,'Die Passphrasen stimmen nicht überein. Bitte erneut eingeben.');return;}
             var salt=window.crypto.getRandomValues(new Uint8Array(16));
             deriveKey(pass,salt).then(function(key){
+              if(attempt!==unlockGeneration||!root.isConnected)return false;
               vault={v:1,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:ITERATIONS,salt:toB64(salt)};
               sessionKey=key;data=emptyData();unlocked=true;
               return encryptAndSave();
-            }).then(function(){renderUnlocked(root);notify('HalDo Arztbuch-Tresor erstellt.','success');})
-              .catch(function(error){lock();renderLock(root,'Tresor konnte nicht erstellt werden: '+(error&&error.message||error));});
+            }).then(function(saved){
+              if(saved===false||attempt!==unlockGeneration||!root.isConnected)return;
+              renderUnlocked(root);notify('HalDo Arztbuch-Tresor erstellt.','success');
+            }).catch(function(error){
+              if(attempt!==unlockGeneration||!root.isConnected)return;
+              lock();renderLock(root,'Tresor konnte nicht erstellt werden: '+(error&&error.message||error));
+            });
           }else{
-            if(stored.v!==1||!stored.salt||!stored.iv||!stored.cipher){renderLock(root,'Das gespeicherte Tresorformat ist ungültig.');return;}
-            deriveKey(pass,fromB64(stored.salt)).then(function(key){
-              return window.crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(stored.iv)},key,fromB64(stored.cipher)).then(function(plain){
+            var decoded;
+            try{decoded=validateVault(stored);}
+            catch(error){renderLock(root,'Tresorformat ungültig: '+(error&&error.message||error));return;}
+            if(pass.length<8){renderLock(root,'Die bestehende Passphrase muss mindestens 8 Zeichen haben.');return;}
+            deriveKey(pass,decoded.salt).then(function(key){
+              return window.crypto.subtle.decrypt({name:'AES-GCM',iv:decoded.iv},key,decoded.cipher).then(function(plain){
+                if(attempt!==unlockGeneration||!root.isConnected)return null;
                 var parsed=JSON.parse(decoder.decode(plain));
-                if(!validData(parsed))throw new Error('Ungültige Datenstruktur.');
-                vault=stored;sessionKey=key;data=parsed;unlocked=true;renderUnlocked(root);notify('HalDo Arztbuch entsperrt.','success');
+                if(!validData(parsed))throw new Error('Gespeicherte Einträge haben ein ungültiges Format oder überschreiten die erlaubten Grenzen.');
+                return {key:key,parsed:parsed};
               });
-            }).catch(function(){renderLock(root,'Passphrase falsch oder Tresor beschädigt.');});
+            }).then(function(result){
+              if(!result||attempt!==unlockGeneration||!root.isConnected)return;
+              vault=stored;sessionKey=result.key;data=result.parsed;unlocked=true;
+              renderUnlocked(root);notify('HalDo Arztbuch entsperrt.','success');
+            }).catch(function(){
+              if(attempt!==unlockGeneration||!root.isConnected)return;
+              renderLock(root,'Passphrase falsch, Daten beschädigt oder gespeicherter Datensatz ungültig.');
+            });
           }
           return;
         }
@@ -11371,10 +11467,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(form){
           event.preventDefault();if(!unlocked||!data)return;
           var type=tab,record={id:uid('arztbuch'),title:form.elements.title.value.trim(),createdAt:new Date().toISOString()};
+          if(!Object.prototype.hasOwnProperty.call(data,type)||!Array.isArray(data[type]))return;
+          if(recordCount(data)>=MAX_TOTAL_RECORDS||data[type].length>=MAX_RECORDS_PER_CATEGORY){
+            notify('Dieser Bereich hat die Grenze von '+MAX_RECORDS_PER_CATEGORY+' Einträgen erreicht. Exportiere zuerst eine verschlüsselte Sicherung.','error');return;
+          }
           if(!record.title){notify('Bitte einen Titel eingeben.','error');return;}
           ['date','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','details'].forEach(function(k){if(form.elements[k])record[k]=form.elements[k].value.trim();});
           data[type].unshift(record);
-          encryptAndSave().then(function(){renderUnlocked(root);notify('Eintrag verschlüsselt gespeichert.','success');}).catch(function(e){notify('Speichern fehlgeschlagen: '+(e.message||e),'error');});
+          encryptAndSave().then(function(){renderUnlocked(root);notify('Eintrag verschlüsselt gespeichert.','success');}).catch(function(e){
+            data[type]=data[type].filter(function(item){return item.id!==record.id;});
+            renderUnlocked(root);notify('Speichern fehlgeschlagen: '+(e.message||e)+' Der vorherige Tresor bleibt erhalten.','error');
+          });
         }
       });
       root.addEventListener('click',function(event){
@@ -11391,8 +11494,12 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           var type=b.dataset.abType,id=b.dataset.abDelete;
           if(!data||!Array.isArray(data[type]))return;
           if(!window.confirm('Diesen Eintrag wirklich löschen?'))return;
+          var previousRecords=data[type].slice();
           data[type]=data[type].filter(function(x){return x.id!==id;});
-          encryptAndSave().then(function(){renderUnlocked(root);notify('Eintrag gelöscht.','success');}).catch(function(e){notify('Löschen fehlgeschlagen: '+(e.message||e),'error');});return;
+          encryptAndSave().then(function(){renderUnlocked(root);notify('Eintrag gelöscht.','success');}).catch(function(e){
+            data[type]=previousRecords;renderUnlocked(root);
+            notify('Löschen fehlgeschlagen: '+(e.message||e)+' Der vorherige Tresor bleibt erhalten.','error');
+          });return;
         }
       });
       root.addEventListener('submit',function(event){
@@ -11404,7 +11511,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       });
       if(H.AppVoice&&H.AppVoice.attach)H.AppVoice.attach('arztbuch');
     }
-    return {open:open,summary:summary,version:'154.0.0',lock:lock};
+    return {open:open,summary:summary,version:'154.1.0',lock:lock};
   })();
 
   /* Registry-Namen vereinheitlichen und die neue Arztbuch-App eintragen. */
