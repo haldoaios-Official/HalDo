@@ -10,7 +10,7 @@
     console.error('[HalDo System Center] HalDo core/window manager unavailable.');
     return;
   }
-  if (H.SystemCenter && H.SystemCenter.version === '1.0.0') return;
+  if (H.SystemCenter && H.SystemCenter.version === '1.1.0') return;
 
   var MODULE_CANDIDATES = {
     'system-center': ['SystemCenter'],
@@ -133,7 +133,12 @@
     projectArea: 'all',
     projectType: 'all',
     projectStatus: 'all',
-    projectPage: 0
+    projectPage: 0,
+    acceptanceEvidence: null,
+    acceptanceLoading: false,
+    acceptanceError: '',
+    acceptanceQuery: '',
+    acceptanceStatus: 'all'
   };
 
   function escapeHtml(value) {
@@ -533,6 +538,156 @@
     });
   }
 
+
+  function hasCompleteReleaseGates(record, manifest) {
+    if (!record || record.maturity !== 'accepted') return false;
+    var gates = manifest && manifest.policy && Array.isArray(manifest.policy.requiredReleaseGates)
+      ? manifest.policy.requiredReleaseGates : [];
+    if (!gates.length || !record.gateResults) return false;
+    var gatesComplete = gates.every(function (gate) {
+      var result = record.gateResults[gate.id];
+      return !!result && (result.status === 'passed' ||
+        (result.status === 'not-applicable' && typeof result.reason === 'string' && result.reason.trim().length > 0));
+    });
+    var testsComplete = Array.isArray(record.testSuites) && record.testSuites.length > 0 &&
+      record.testSuites.every(function (suite) {
+        return Number(suite.passedChecks) > 0 &&
+          Number(suite.passedChecks) === Number(suite.totalChecks) &&
+          typeof suite.lastSuccessfulRunUrl === 'string' &&
+          /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(suite.lastSuccessfulRunUrl);
+      });
+    return gatesComplete && testsComplete;
+  }
+
+  function getAcceptanceState(app, manifest) {
+    var records = manifest && Array.isArray(manifest.evidence) ? manifest.evidence : [];
+    var record = records.find(function (entry) { return entry && entry.appId === app.id; }) || null;
+    if (!record) return { status: 'unverified', record: null };
+    if (hasCompleteReleaseGates(record, manifest)) return { status: 'accepted', record: record };
+    var hasPassingTestEvidence = Array.isArray(record.testSuites) && record.testSuites.some(function (suite) {
+      return Number(suite.passedChecks) > 0 && Number(suite.passedChecks) === Number(suite.totalChecks);
+    });
+    return { status: hasPassingTestEvidence ? 'partial' : 'unverified', record: record };
+  }
+
+  function loadAcceptanceEvidence(build) {
+    if (state.acceptanceEvidence || state.acceptanceLoading) return;
+    state.acceptanceLoading = true;
+    state.acceptanceError = '';
+    window.fetch('app-acceptance-evidence.json', { cache: 'no-store' }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' beim Laden der Abnahmenachweise');
+      return response.json();
+    }).then(function (manifest) {
+      if (!manifest || manifest.schemaVersion !== 1 ||
+          !manifest.policy || !Array.isArray(manifest.policy.requiredReleaseGates) ||
+          !Array.isArray(manifest.evidence)) {
+        throw new Error('Die Abnahme-Evidenzdatei hat ein unbekanntes Format.');
+      }
+      state.acceptanceEvidence = manifest;
+    }).catch(function (error) {
+      console.error('[HalDo App Acceptance Gate]', error);
+      state.acceptanceError = 'Abnahmeübersicht konnte nicht geladen werden: ' + (error.message || error);
+    }).finally(function () {
+      state.acceptanceLoading = false;
+      if (state.tab === 'acceptance') build();
+    });
+  }
+
+  function renderAcceptance(apps, categories) {
+    if (state.acceptanceLoading) {
+      return '<section class="hsc-panel"><h3>Verbindliche App-Abnahme</h3><p class="hsc-muted">Nachweismatrix wird geladen…</p></section>';
+    }
+    if (state.acceptanceError) {
+      return '<section class="hsc-panel"><h3>Verbindliche App-Abnahme</h3><p class="hsc-project-error">' + escapeHtml(state.acceptanceError) + '</p><button type="button" class="hsc-action" data-retry-acceptance>↻ Erneut laden</button></section>';
+    }
+    var manifest = state.acceptanceEvidence;
+    if (!manifest) {
+      return '<section class="hsc-panel"><h3>Verbindliche App-Abnahme</h3><p class="hsc-muted">Noch keine Nachweismatrix geladen.</p><button type="button" class="hsc-action" data-retry-acceptance>Nachweise laden</button></section>';
+    }
+
+    var assessed = apps.map(function (app) {
+      var result = getAcceptanceState(app, manifest);
+      var categoriesForApp = [];
+      categories.forEach(function (category) {
+        if (category.apps.some(function (entry) { return entry && entry.id === app.id; })) {
+          categoriesForApp.push(category.key + ' · ' + category.name);
+        }
+      });
+      return { app: app, status: result.status, record: result.record, categories: categoriesForApp, module: getModuleInfo(app) };
+    });
+    var counts = assessed.reduce(function (result, entry) {
+      result[entry.status] = (result[entry.status] || 0) + 1;
+      return result;
+    }, { accepted: 0, partial: 0, unverified: 0 });
+    var categoryIds = Object.create(null);
+    categories.forEach(function (category) {
+      category.apps.forEach(function (entry) { if (entry && entry.id) categoryIds[entry.id] = true; });
+    });
+    var registeredIds = Object.create(null);
+    apps.forEach(function (app) { registeredIds[app.id] = true; });
+    var unresolvedCategoryIds = Object.keys(categoryIds).filter(function (id) { return !registeredIds[id]; }).length;
+    var unassignedRegistryIds = apps.filter(function (app) { return !categoryIds[app.id]; }).length;
+    var statusNames = {
+      accepted: 'Vollständig freigegeben',
+      partial: 'Teilweise browsergetestet',
+      unverified: 'Funktionsprüfung offen'
+    };
+    var filtered = assessed.filter(function (entry) {
+      var haystack = (entry.app.name + ' ' + entry.app.id + ' ' + entry.categories.join(' ')).toLowerCase();
+      return (!state.acceptanceQuery || haystack.indexOf(state.acceptanceQuery.toLowerCase()) !== -1) &&
+        (state.acceptanceStatus === 'all' || entry.status === state.acceptanceStatus);
+    });
+    var rows = filtered.map(function (entry) {
+      var testRows = entry.record && Array.isArray(entry.record.testSuites) ? entry.record.testSuites.map(function (suite) {
+        var scope = Array.isArray(suite.verifiedScopes) ? suite.verifiedScopes : [];
+        return '<div class="hsc-acceptance-test"><strong>' + escapeHtml(suite.name || suite.id) + '</strong>' +
+          '<span>' + escapeHtml(suite.passedChecks) + ' / ' + escapeHtml(suite.totalChecks) + ' Prüfschritte im letzten erfolgreichen Lauf</span>' +
+          '<small>' + escapeHtml(suite.testFile || '') + '</small>' +
+          (scope.length ? '<small>Nachgewiesen: ' + escapeHtml(scope.join(' · ')) + '</small>' : '') +
+          (suite.lastSuccessfulRunUrl ? '<a href="' + escapeHtml(suite.lastSuccessfulRunUrl) + '" target="_blank" rel="noopener noreferrer">CI-Protokoll öffnen ↗</a>' : '') +
+          '</div>';
+      }).join('') : '';
+      var openGateCount = entry.record && Array.isArray(entry.record.openGates)
+        ? entry.record.openGates.length
+        : (manifest.policy.requiredReleaseGates || []).length;
+      var technical = entry.module.kind === 'module' ? 'Spezialmodul im Quellstand gefunden'
+        : entry.module.kind === 'generic' ? 'Generische Basisfunktion gefunden'
+        : 'Kein passendes open()-Modul nachgewiesen';
+      var detail = entry.record && entry.record.note
+        ? entry.record.note
+        : 'Für diese App liegt noch kein app-spezifischer Browser- oder Funktionsnachweis in der zentralen Evidenzliste vor.';
+      return '<article class="hsc-acceptance-card" data-app-id="' + escapeHtml(entry.app.id) + '" data-acceptance-status="' + entry.status + '">' +
+        '<header class="hsc-acceptance-title"><span>' + escapeHtml(entry.app.icon) + '</span><div><strong>' + escapeHtml(entry.app.name) + '</strong><small>' + escapeHtml(entry.app.id) + '</small></div>' +
+        '<b class="hsc-acceptance-badge hsc-acceptance-' + entry.status + '">' + statusNames[entry.status] + '</b></header>' +
+        '<p><strong>Technischer Befund:</strong> ' + escapeHtml(technical) + '. Dieser Befund allein ist keine Funktionsfreigabe.</p>' +
+        '<p><strong>A–Z:</strong> ' + escapeHtml(entry.categories.length ? entry.categories.join(' · ') : 'Keine Kategorie zugeordnet') + '</p>' +
+        '<p>' + escapeHtml(detail) + '</p>' +
+        (testRows ? '<div class="hsc-acceptance-tests">' + testRows + '</div>' : '') +
+        '<small class="hsc-acceptance-open">' + (entry.status === 'accepted' ? 'Alle verbindlichen Freigabekriterien sind nachgewiesen.' : openGateCount + ' verbindliche Freigabekriterien sind noch offen; kein Release-Status „fertig“.') + '</small>' +
+        '<div class="hsc-audit-actions"><button type="button" class="hsc-action" data-launch="' + escapeHtml(entry.app.id) + '">App öffnen</button></div>' +
+        '</article>';
+    }).join('');
+
+    return '<section class="hsc-panel"><div class="hsc-section-head"><div><h3>Verbindliche App-Abnahme</h3><p>' + apps.length + ' Registry-Apps · Nachweise statt bloßer Modul- oder Kachelnamen</p></div>' +
+      '<strong class="hsc-health-score">' + counts.accepted + ' / ' + apps.length + ' freigegeben</strong></div>' +
+      '<div class="hsc-project-summary hsc-acceptance-summary">' +
+      '<article><small>VOLLSTÄNDIG FREIGEGEBEN</small><strong data-acceptance-count="accepted">' + counts.accepted + '</strong><span>Alle Pflichtkriterien bestanden</span></article>' +
+      '<article><small>TEILWEISE GETESTET</small><strong data-acceptance-count="partial">' + counts.partial + '</strong><span>Begrenzte Browsernachweise</span></article>' +
+      '<article><small>FUNKTIONSABNAHME OFFEN</small><strong data-acceptance-count="unverified">' + counts.unverified + '</strong><span>Kein individueller Funktionsnachweis</span></article>' +
+      '<article><small>A–Z-VERKNÜPFUNG OFFEN</small><strong>' + unresolvedCategoryIds + '</strong><span>' + unassignedRegistryIds + ' Registry-Apps ohne A–Z-Zuordnung</span></article>' +
+      '</div>' +
+      '<p class="hsc-audit-warning">Verbindliche Regel: Ein Eintrag, eine Kachel, eine vorhandene Datei, eine open()-Methode oder ein erfolgreicher Syntaxcheck ist keine fertige App. Der Status „Vollständig freigegeben“ wird nur berechnet, wenn jedes Pflichtkriterium mit Testnachweis bestanden oder begründet als nicht zutreffend dokumentiert ist.</p>' +
+      '<div class="hsc-filters hsc-acceptance-filters"><input type="search" data-acceptance-query placeholder="App oder ID suchen…" value="' + escapeHtml(state.acceptanceQuery) + '">' +
+      '<select data-acceptance-status-filter><option value="all">Alle Abnahmestatus</option>' +
+      '<option value="accepted"' + (state.acceptanceStatus === 'accepted' ? ' selected' : '') + '>Vollständig freigegeben</option>' +
+      '<option value="partial"' + (state.acceptanceStatus === 'partial' ? ' selected' : '') + '>Teilweise browsergetestet</option>' +
+      '<option value="unverified"' + (state.acceptanceStatus === 'unverified' ? ' selected' : '') + '>Funktionsprüfung offen</option></select></div>' +
+      '<div class="hsc-project-result-head"><strong>' + filtered.length + ' von ' + apps.length + ' Apps</strong><small>Snapshot ' + escapeHtml(manifest.snapshot && manifest.snapshot.testedCommit ? manifest.snapshot.testedCommit.slice(0, 10) : 'unbekannt') + '</small></div>' +
+      '<div class="hsc-acceptance-list">' + (rows || '<p class="hsc-empty">Keine Apps entsprechen den aktuellen Filtern.</p>') + '</div>' +
+      '<p class="hsc-project-note">Die Evidenzmatrix dokumentiert nur konkrete, im Repository vorhandene Tests. Ein grüner Testlauf gilt ausschließlich für seinen geprüften Umfang. Offene Kriterien werden nicht automatisch durch andere App- oder Systemtests geschlossen.</p>' +
+      '</section>';
+  }
+
   function renderHealth() {
     var checks = getDiagnostics();
     var okCount = checks.filter(function (check) { return check.ok; }).length;
@@ -552,6 +707,7 @@
         : state.tab === 'health' ? renderHealth()
         : state.tab === 'project' ? renderProject()
         : state.tab === 'audit' ? renderFunctionAudit(apps, categories)
+        : state.tab === 'acceptance' ? renderAcceptance(apps, categories)
         : renderOverview(apps, categories);
 
       root.innerHTML = '<style>' +
@@ -563,11 +719,12 @@
         '.hsc .hsc-filters{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:7px;margin-bottom:10px}.hsc .hsc-filters input,.hsc .hsc-filters select{min-width:0;width:100%;padding:10px;border:1px solid rgba(126,185,230,.25);border-radius:9px;background:#0b1b2d;color:#eaf3ff}.hsc .hsc-app-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hsc .hsc-app{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid rgba(126,185,230,.16);border-radius:10px;background:rgba(10,26,44,.72);color:#eaf3ff;text-align:left}.hsc .hsc-app-icon{font-size:21px}.hsc .hsc-app-main{display:block;min-width:0;flex:1}.hsc .hsc-app-main strong,.hsc .hsc-app-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hsc .hsc-app-main strong{font-size:11px}.hsc .hsc-app-main small{font-size:9px;color:#91a5bd}.hsc .hsc-status{font-size:8px;padding:3px 5px;border-radius:6px;white-space:nowrap}.hsc .hsc-module{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-generic{background:rgba(245,190,85,.12);color:#f4d18c}.hsc .hsc-unverified{background:rgba(245,125,125,.12);color:#ffb1b1}' +
         '.hsc .hsc-category-list{display:grid;gap:8px}.hsc .hsc-category-detail{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.6)}.hsc .hsc-category-detail header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsc .hsc-category-detail header>span{font-size:23px}.hsc .hsc-category-detail header strong,.hsc .hsc-category-detail header small{display:block}.hsc .hsc-category-detail header small,.hsc .hsc-muted{font-size:10px;color:#91a5bd}.hsc .hsc-chip-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hsc .hsc-chip-list button{font-size:10px;padding:6px 8px}.hsc .hsc-check-list{display:grid;gap:6px}.hsc .hsc-check-list article{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;background:rgba(8,24,40,.75)}.hsc .hsc-check-list article>div{flex:1}.hsc .hsc-check-list strong,.hsc .hsc-check-list small{display:block}.hsc .hsc-check-list small{color:#91a5bd;font-size:10px}.hsc .hsc-check-list b{font-size:9px}.hsc .hsc-check-ok,.hsc .hsc-check-warn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:900}.hsc .hsc-check-ok{background:rgba(64,185,140,.14);color:#8de5bd}.hsc .hsc-check-warn{background:rgba(245,190,85,.14);color:#f4d18c}.hsc .hsc-health-score{color:#ffe0a0}.hsc .hsc-empty{padding:22px;text-align:center;color:#91a5bd}' +
         '.hsc .hsc-audit-warning{margin:8px 0 12px;padding:10px;border-left:3px solid #e5b968;background:rgba(229,185,104,.09);color:#e8d7b8;font-size:10px;line-height:1.55}.hsc .hsc-audit-list{display:grid;gap:7px}.hsc .hsc-audit-card{border:1px solid rgba(126,185,230,.16);border-radius:11px;padding:10px;background:rgba(10,26,44,.68)}.hsc .hsc-audit-title{display:flex;align-items:center;gap:8px}.hsc .hsc-audit-title>span{font-size:22px}.hsc .hsc-audit-title>div{flex:1;min-width:0}.hsc .hsc-audit-title strong,.hsc .hsc-audit-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-audit-title strong{font-size:11px}.hsc .hsc-audit-title small{color:#91a5bd;font-size:9px}.hsc .hsc-audit-status{font-size:8px;padding:4px 6px;border-radius:6px;max-width:170px}.hsc .hsc-audit-route-module{color:#8de5bd;background:rgba(64,185,140,.13)}.hsc .hsc-audit-route-generic,.hsc .hsc-audit-module-no-route{color:#f4d18c;background:rgba(245,190,85,.12)}.hsc .hsc-audit-route-only,.hsc .hsc-audit-unverified{color:#ffb1b1;background:rgba(245,125,125,.12)}.hsc .hsc-audit-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-audit-card p strong{color:#f5d28a}.hsc .hsc-audit-card>small{display:block;color:#91a5bd;font-size:9px;line-height:1.5}.hsc .hsc-audit-actions{margin-top:8px}.hsc .hsc-audit-filters{grid-template-columns:1.6fr 1fr 1fr}.hsc .hsc-project-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-project-summary article,.hsc .hsc-project-area{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:9px;background:rgba(10,26,44,.68)}.hsc .hsc-project-summary small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-project-summary strong{display:block;color:#ffe0a0;font-size:20px}.hsc .hsc-project-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-project-area strong,.hsc .hsc-project-area span{display:block}.hsc .hsc-project-area strong{color:#f5d28a;font-size:16px}.hsc .hsc-project-area span{font-size:9px;color:#aabbd0}.hsc .hsc-project-filters{grid-template-columns:1.6fr repeat(3,1fr)}.hsc .hsc-project-result-head,.hsc .hsc-project-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-project-list{display:grid;gap:5px}.hsc .hsc-project-file{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(126,185,230,.14);border-radius:8px;background:rgba(10,26,44,.55)}.hsc .hsc-project-file-main{min-width:0;flex:1}.hsc .hsc-project-file-main strong,.hsc .hsc-project-file-main small{display:block;overflow-wrap:anywhere}.hsc .hsc-project-file-main strong{font-size:10px;color:#eaf3ff}.hsc .hsc-project-file-main small{font-size:9px;color:#91a5bd}.hsc .hsc-project-file a{font-size:9px;color:#f5d28a;text-decoration:none;white-space:nowrap}.hsc .hsc-project-status{font-size:8px;padding:4px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;max-width:145px}.hsc .hsc-project-loaded-in-shell{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-project-asset-unverified{background:rgba(140,160,185,.12);color:#bac9d8}.hsc .hsc-project-documentation,.hsc .hsc-project-quality-tooling{background:rgba(100,145,220,.13);color:#b6d2ff}.hsc .hsc-project-note,.hsc .hsc-muted{font-size:10px;color:#91a5bd;line-height:1.5;margin-top:12px}.hsc .hsc-project-error{color:#ffb1b1;font-size:11px}.hsc .hsc-action,.hsc .hsc-project-pager button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:8px 10px}.hsc .hsc-action:disabled,.hsc .hsc-project-pager button:disabled{opacity:.35;cursor:not-allowed}' +
+        '.hsc .hsc-acceptance-list{display:grid;gap:8px}.hsc .hsc-acceptance-card{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.68)}.hsc .hsc-acceptance-title{display:flex;align-items:center;gap:8px}.hsc .hsc-acceptance-title>span{font-size:22px}.hsc .hsc-acceptance-title>div{flex:1;min-width:0}.hsc .hsc-acceptance-title strong,.hsc .hsc-acceptance-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-acceptance-title strong{font-size:11px}.hsc .hsc-acceptance-title small{color:#91a5bd;font-size:9px}.hsc .hsc-acceptance-badge{font-size:8px;padding:4px 6px;border-radius:6px;max-width:180px}.hsc .hsc-acceptance-accepted{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-acceptance-partial{background:rgba(245,190,85,.12);color:#f4d18c}.hsc .hsc-acceptance-unverified{background:rgba(245,125,125,.12);color:#ffb1b1}.hsc .hsc-acceptance-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-acceptance-card p strong{color:#f5d28a}.hsc .hsc-acceptance-tests{display:grid;gap:6px;margin:9px 0}.hsc .hsc-acceptance-test{display:grid;gap:3px;padding:8px;border-radius:8px;background:rgba(255,255,255,.035)}.hsc .hsc-acceptance-test strong{font-size:10px;color:#ffe0a0}.hsc .hsc-acceptance-test span,.hsc .hsc-acceptance-test small{font-size:9px;color:#aabbd0;overflow-wrap:anywhere}.hsc .hsc-acceptance-test a{font-size:9px;color:#f5d28a;text-decoration:none}.hsc .hsc-acceptance-open{display:block;margin-top:8px;color:#f4d18c;font-size:9px}.hsc .hsc-acceptance-filters{grid-template-columns:1.6fr 1fr}' +
         '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}.hsc .hsc-project-summary,.hsc .hsc-project-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-project-filters{grid-template-columns:1fr}.hsc .hsc-project-file{flex-wrap:wrap}.hsc .hsc-project-status{max-width:none}}' +
         '@media(prefers-reduced-motion:reduce){.hsc *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}' +
         '</style><div class="hsc"><header class="hsc-head"><div><div class="hsc-brand">🦚 HALDO COMMAND</div><small>System Center Pro · Live-Daten aus dem laufenden System</small></div><button type="button" data-refresh>↻ Aktualisieren</button></header>' +
         '<nav class="hsc-tabs" aria-label="System Center Bereiche">' +
-        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['audit','Funktion & Abhängigkeiten'],['health','Systemprüfung']].map(function (item) {
+        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['audit','Funktion & Abhängigkeiten'],['acceptance','Qualitätsfreigabe'],['health','Systemprüfung']].map(function (item) {
           return '<button type="button" data-tab="' + item[0] + '"' + (state.tab === item[0] ? ' aria-current="page"' : '') + '>' + item[1] + '</button>';
         }).join('') + '</nav>' + body + '</div>';
 
@@ -620,8 +777,38 @@
       if (auditStatus) auditStatus.addEventListener('change', function () { state.auditStatus = auditStatus.value; build(); });
       var auditCategory = root.querySelector('[data-audit-category]');
       if (auditCategory) auditCategory.addEventListener('change', function () { state.auditCategory = auditCategory.value; build(); });
+      var acceptanceQuery = root.querySelector('[data-acceptance-query]');
+      if (acceptanceQuery) acceptanceQuery.addEventListener('input', function () {
+        state.acceptanceQuery = acceptanceQuery.value;
+        var cursor = acceptanceQuery.selectionStart;
+        build();
+        var next = root.querySelector('[data-acceptance-query]');
+        if (next) { next.focus(); next.setSelectionRange(cursor, cursor); }
+      });
+      var acceptanceStatus = root.querySelector('[data-acceptance-status-filter]');
+      if (acceptanceStatus) acceptanceStatus.addEventListener('change', function () {
+        state.acceptanceStatus = acceptanceStatus.value;
+        build();
+      });
+      root.querySelectorAll('[data-retry-acceptance]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.acceptanceEvidence = null;
+          state.acceptanceError = '';
+          state.acceptanceLoading = false;
+          loadAcceptanceEvidence(build);
+        });
+      });
       var refresh = root.querySelector('[data-refresh]');
-      if (refresh) refresh.addEventListener('click', build);
+      if (refresh) refresh.addEventListener('click', function () {
+        if (state.tab === 'acceptance') {
+          state.acceptanceEvidence = null;
+          state.acceptanceError = '';
+          state.acceptanceLoading = false;
+          loadAcceptanceEvidence(build);
+        } else {
+          build();
+        }
+      });
       var projectQuery = root.querySelector('[data-project-query]');
       if (projectQuery) projectQuery.addEventListener('input', function () {
         state.projectQuery = projectQuery.value;
@@ -654,12 +841,15 @@
       if (state.tab === 'project' && !state.projectCatalog && !state.projectLoading && !state.projectError) {
         loadProjectCatalog(build);
       }
+      if (state.tab === 'acceptance' && !state.acceptanceEvidence && !state.acceptanceLoading && !state.acceptanceError) {
+        loadAcceptanceEvidence(build);
+      }
     }
     build();
   }
 
   var app = {
-    version: '1.0.0',
+    version: '1.1.0',
     open: function (initialTab) {
       if (initialTab) state.tab = initialTab;
       var rootId = 'haldo-system-center-' + Date.now().toString(36);
