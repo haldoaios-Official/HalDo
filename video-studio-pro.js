@@ -278,10 +278,12 @@
       function waitForExportClip(c) {
         return loadPreviewClip(clips.indexOf(c)).then(function () { return seekVideo(c.start); });
       }
-      async function renderExportClip(c, ctx, canvas) {
+      async function renderExportClip(c, ctx, canvas, canvasTrack) {
         await waitForExportClip(c);
         await new Promise(function (resolve, reject) {
           var settled = false;
+          var beganAt = performance.now();
+          var minimumCaptureMs = Math.max(300, Math.min(800, (c.end - c.start) * 250));
           var expectedMs = Math.max(8000, Math.ceil(Math.max(0.1, c.end - c.start) * 8000));
           var watchdog = window.setTimeout(function () {
             finish(new Error('Videowiedergabe ist beim Export stehen geblieben (Timeout nach ' + expectedMs + ' ms).'));
@@ -297,14 +299,23 @@
           function tick() {
             if (closed) { finish(new Error('Studio wurde geschlossen.')); return; }
             drawFrame(ctx, canvas, c);
-            if (video.currentTime >= c.end - 0.025 || video.ended) {
+            if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+              try { canvasTrack.requestFrame(); } catch (e) {}
+            }
+            var reachedEnd = video.currentTime >= c.end - 0.025;
+            var capturedLongEnough = performance.now() - beganAt >= minimumCaptureMs;
+            if (reachedEnd && capturedLongEnough) {
               video.pause();
               drawFrame(ctx, canvas, c);
+              if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+                try { canvasTrack.requestFrame(); } catch (e) {}
+              }
               finish();
             } else {
               exportRaf = window.requestAnimationFrame(tick);
             }
           }
+          try { video.currentTime = c.start; } catch (e) {}
           var startPromise;
           try { startPromise = video.play(); } catch (e) { finish(e); return; }
           Promise.resolve(startPromise).then(tick).catch(finish);
@@ -323,7 +334,7 @@
         exporting = true;
         button.disabled = true;
         stopPreview();
-        var canvas = null, ctx = null, canvasStream = null, stream = null;
+        var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
         try {
           // All fallible setup belongs inside the same try/finally as rendering.
           // In particular, MediaStream() may throw in restricted browser runtimes.
@@ -333,8 +344,16 @@
           ctx = canvas.getContext('2d');
           if (!ctx) throw new Error('Canvas-2D-Kontext ist nicht verfügbar.');
           drawFrame(ctx, canvas, null);
-          canvasStream = canvas.captureStream(30);
+          canvasStream = canvas.captureStream(0);
           if (!canvasStream) throw new Error('Canvas-Aufzeichnung konnte nicht gestartet werden.');
+          canvasTrack = canvasStream.getVideoTracks()[0] || null;
+          // Prefer explicit frame requests so a very short/faster-than-realtime source
+          // still produces concrete encoded frames before MediaRecorder is stopped.
+          if (!canvasTrack || typeof canvasTrack.requestFrame !== 'function') {
+            canvasStream.getTracks().forEach(function (track) { try { track.stop(); } catch (e) {} });
+            canvasStream = canvas.captureStream(30);
+            canvasTrack = canvasStream.getVideoTracks()[0] || null;
+          }
           var audio = ensureAudioGraph();
           if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
           var tracks = canvasStream.getVideoTracks().slice();
@@ -355,8 +374,13 @@
           recorder.start(500);
           for (var i = 0; i < valid.length; i++) {
             say('Export läuft: Clip ' + (i + 1) + ' von ' + valid.length + ' · ' + valid[i].name);
-            await renderExportClip(valid[i], ctx, canvas);
+            await renderExportClip(valid[i], ctx, canvas, canvasTrack);
           }
+          // Keep the recorder alive briefly after the final requested frame and ask
+          // for the pending media segment before stopping the muxer.
+          await new Promise(function (resolve) { window.setTimeout(resolve, 300); });
+          if (recorder && typeof recorder.requestData === 'function') recorder.requestData();
+          await new Promise(function (resolve) { window.setTimeout(resolve, 120); });
           recorder.stop();
           await finished;
           var blob = new Blob(chunks, {type:mime || 'video/webm'});
