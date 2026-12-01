@@ -210,7 +210,12 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
-  await videoRoot.locator('#hdvs-status').filter({hasText:'Video importiert'}).waitFor({timeout:20000});
+  await page.waitForFunction(() => {
+    const status = document.querySelector('.hdvs-root #hdvs-status');
+    return status && /Video importiert|kann dieser Browser nicht decodieren/.test(status.textContent);
+  }, null, {timeout:20000});
+  const importStatus = await videoRoot.locator('#hdvs-status').innerText();
+  assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
   const importedMetadata = await videoRoot.locator('#hdvs-preview').evaluate(video => ({
     width:video.videoWidth, height:video.videoHeight, duration:video.duration
   }));
