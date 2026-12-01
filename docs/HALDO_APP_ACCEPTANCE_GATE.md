@@ -2,7 +2,7 @@
 
 Prüfstand: 01.12.2026  
 Basis: \`main\` · \`68331bd3841fd0d0dc4d87573b1b67de54085a28\`  
-Letzter erfolgreicher Bestands-/Browserlauf: [GitHub Actions #46558430128](https://github.com/haldoaios-Official/HalDo/actions/runs/46558430128)  
+Letzter erfolgreicher vollständiger Abnahme-/Browserlauf: [GitHub Actions #46562995688](https://github.com/haldoaios-Official/HalDo/actions/runs/46562995688)  
 Evidenzdatei: \`app-acceptance-evidence.json\`
 
 ## 1. Grundsatz: Sichtbar ist nicht fertig
