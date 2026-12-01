@@ -155,11 +155,11 @@ const catalogCoverage = catalogIds.map(id => ({
   internalIdMatch: (assetsByBasename.get(id) || []).some(file => file.internalIdPresent)
 }));
 const indexSource = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
-const viewerArrayMatch = indexSource.match(/H\\.Anatomy3D=\\(function\\(\\)\\{\\s*const modelPaths=\\[([\\s\\S]*?)\\];/);
+const viewerArrayMatch = indexSource.match(/H\.Anatomy3D=\(function\(\)\{\s*const modelPaths=\[([\s\S]*?)\];/);
 const viewerModelPaths = viewerArrayMatch
-  ? [...viewerArrayMatch[1].matchAll(/['"]([^'"]+\\.glb)['"]/g)].map(match => match[1])
+  ? [...viewerArrayMatch[1].matchAll(/['"]([^'"]+\.glb)['"]/g)].map(match => match[1])
   : [];
-const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\\.glb$/i, '')))];
+const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\.glb$/i, '')))];
 const viewerPathChecks = viewerModelPaths.map(modelPath => ({
   path: modelPath,
   exists: inspected.has(path.resolve(ROOT, modelPath))
