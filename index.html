@@ -11767,7 +11767,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
               }
               var otherDocumentBytes=data.documents.reduce(function(total,item){return total+(item.id===record.id?0:Number(item.documentSize||0));},0);
               if(otherDocumentBytes+selectedDocument.size>MAX_DOCUMENT_TOTAL_BYTES){
-                notify('Das Gesamtl limit von 3 MiB für medizinische Anhänge würde überschritten.','error');return;
+                notify('Das Gesamtlimit von 3 MiB für medizinische Anhänge würde überschritten.','error');return;
               }
             }else if(!(previous&&previous.fileData)){
               notify('Bitte eine Datei auswählen.','error');return;
