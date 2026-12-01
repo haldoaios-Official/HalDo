@@ -2,6 +2,7 @@
    HALDO ARZTBUCH v18.0 — PROFESSIONAL 3D HUMAN MODEL
    Männlicher, detaillierter Körper + Skelett + Muskeln + Organe
    ═══════════════════════════════════════════════════════════ */
+import { escapeHtml } from './js/haldo-html-escape.mjs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -20,14 +21,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     appointments: [],
     sickNotes: [],
     referrals: [],
-    vitals: { bloodPressure: '120/80', bloodSugar: '95', weight: '75', water: '1.5' },
+    vitals: { bloodPressure: '', bloodSugar: '', weight: '', water: '' },
     ttsEnabled: true,
     chatHistory: [],
     splashTheme: 'cyan',
     soundEnabled: true,
-    hotspot: { ssid: 'HalDo_Med_Network', pass: '12345678', active: false },
+    hotspot: { ssid: '', active: false },
     anatomyMode: 'organs',
-    insurance: { provider: 'AOK', number: 'A123456789' }
+    insurance: { provider: '', number: '' }
   };
 
   let currentTarget = null;
@@ -172,6 +173,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       .h-stat-box { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 20px; }
       .h-stat-box .title { font-size: 12px; color: #8a9bb5; text-transform: uppercase; font-weight: bold; }
       .h-stat-box .value { font-size: 28px; font-weight: 900; color: #fff; }
+      .h-stat-box .empty-value { font-size: 14px; font-weight: 600; color: #8a9bb5; }
       .h-quick-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; }
       .h-quick-btn:hover { background: rgba(0,229,255,0.1); border-color: var(--p); transform: translateY(-3px); }
       .h-quick-btn .icon { font-size: 32px; } .h-quick-btn .label { font-size: 14px; font-weight: bold; color: #fff; }
@@ -237,25 +239,34 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         <div class="h-splash-subtitle">Professionale App</div>
         <button class="h-splash-btn" data-action="enter-app">Los geht's →</button>
         <div class="h-color-bands">
-          ${['cyan', 'purple', 'emerald', 'gold'].map(key => `<div class="h-color-band band-${key} ${state.splashTheme === key ? 'active' : ''}" data-theme="${key}"></div>`).join('')}
+          ${['cyan', 'purple', 'green', 'gold'].map(key => `<div class="h-color-band band-${key} ${state.splashTheme === key ? 'active' : ''}" data-theme="${key}"></div>`).join('')}
           <div class="h-sound-toggle" data-action="toggle-sound">${state.soundEnabled ? '🔊' : '🔇'}</div>
         </div>
       </div>
     `;
   }
 
+  function renderVital(title, value, unit) {
+    const hasValue = value !== null && value !== undefined && String(value).trim() !== '';
+    const display = hasValue
+      ? `${escapeHtml(value)} <span style="font-size:14px;color:var(--p);">${escapeHtml(unit)}</span>`
+      : '<span class="empty-value">Noch nicht erfasst</span>';
+    return `<div class="h-stat-box"><div class="title">${escapeHtml(title)}</div><div class="value">${display}</div></div>`;
+  }
+
   function renderDashboard() {
     return `<div class="h-inner">
       <div class="h-dashboard-top">
-        <div class="h-card h-greeting-card"><h2>Guten Tag, Halil! 👋</h2><p>Bereit, deine Gesundheit in die Hand zu nehmen? Hier ist deine Übersicht für heute.</p></div>
+        <div class="h-card h-greeting-card"><h2>Guten Tag, Halil! 👋</h2><p>Hier erscheinen nur Werte, die tatsächlich eingetragen wurden.</p></div>
         <div class="h-card" style="padding: 10px;"><div class="h-ai-avatar-container" data-action="view-ki"><div class="h-ai-core"></div></div></div>
       </div>
       <div class="h-grid-4">
-        <div class="h-stat-box"><div class="title">Blutdruck</div><div class="value">120/80 <span style="font-size:14px;color:var(--p);">mmHg</span></div></div>
-        <div class="h-stat-box"><div class="title">Blutzucker</div><div class="value">95 <span style="font-size:14px;color:var(--p);">mg/dl</span></div></div>
-        <div class="h-stat-box"><div class="title">Gewicht</div><div class="value">75 <span style="font-size:14px;color:var(--p);">kg</span></div></div>
-        <div class="h-stat-box"><div class="title">Wasser</div><div class="value">1.5 <span style="font-size:14px;color:var(--p);">L</span></div></div>
+        ${renderVital('Blutdruck', state.vitals?.bloodPressure, 'mmHg')}
+        ${renderVital('Blutzucker', state.vitals?.bloodSugar, 'mg/dl')}
+        ${renderVital('Gewicht', state.vitals?.weight, 'kg')}
+        ${renderVital('Wasser', state.vitals?.water, 'L')}
       </div>
+      <div class="h-card"><p class="h-muted">Keine Messgeräte sind mit diesem Modul verbunden. Nicht erfasste Werte werden nicht geschätzt oder als Messung dargestellt.</p></div>
       <div><h3 style="color:#fff; margin: 10px 0 15px 0;">Schnellzugriff</h3><div class="h-grid-4">
         <div class="h-quick-btn" data-action="view-emergency" style="border-color:#ff5555;"><div class="icon">🚨</div><div class="label" style="color:#ff5555;">Notfall</div></div>
         <div class="h-quick-btn" data-action="view-ki"><div class="icon">🤖</div><div class="label">KI Check</div></div>
@@ -266,17 +277,22 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   }
 
   function renderKITools() {
-    let chatHtml = state.chatHistory.length === 0 ? `<div class="h-msg ai"><div class="h-msg-avatar">🤖</div><div class="h-msg-bubble">Hallo! Ich bin dein HalDo KI-Assistent. Was kann ich für dich tun?</div></div>` 
-    : state.chatHistory.map(m => m.role === 'user' ? `<div class="h-msg user"><div class="h-msg-bubble">${m.text}</div></div>` : `<div class="h-msg ai"><div class="h-msg-avatar">🤖</div><div class="h-msg-bubble">${m.text}</div></div>`).join('');
-    return `<div class="h-inner"><div class="h-chat-container"><div class="h-chat-history" id="chat-hist">${chatHtml}</div>
-      <div class="h-chat-input-area"><input type="text" class="h-chat-input" id="chat-in" placeholder="Stelle deine Frage..." onkeypress="if(event.key === 'Enter') document.dispatchEvent(new CustomEvent('send-chat'))"><button class="h-chat-send" onclick="document.dispatchEvent(new CustomEvent('send-chat'))">➤</button></div>
+    let chatHtml = state.chatHistory.length === 0 ? `<div class="h-msg ai"><div class="h-msg-avatar">🤖</div><div class="h-msg-bubble">Der lokale Demo-Assistent ist bereit. Es besteht keine Verbindung zu einem KI-Dienst.</div></div>` 
+    : state.chatHistory.map(m => {
+      const message = escapeHtml(m?.text ?? '');
+      return m?.role === 'user'
+        ? `<div class="h-msg user"><div class="h-msg-bubble">${message}</div></div>`
+        : `<div class="h-msg ai"><div class="h-msg-avatar">🤖</div><div class="h-msg-bubble">${message}</div></div>`;
+    }).join('');
+    return `<div class="h-inner"><div class="h-card"><p>Demo-Modus: Dieser Bereich beantwortet derzeit keine medizinischen Fragen durch eine KI und ersetzt keine medizinische Beratung.</p></div><div class="h-chat-container"><div class="h-chat-history" id="chat-hist">${chatHtml}</div>
+      <div class="h-chat-input-area"><input type="text" class="h-chat-input" id="chat-in" placeholder="Demo-Nachricht eingeben..." onkeypress="if(event.key === 'Enter') document.dispatchEvent(new CustomEvent('send-chat'))"><button class="h-chat-send" onclick="document.dispatchEvent(new CustomEvent('send-chat'))">➤</button></div>
     </div></div>`;
   }
 
   function renderAnatomy() {
     return `<div class="h-inner"><div class="h-card" style="padding: 15px;">
       <h2>🧍‍♂️ Anatomie 3D</h2>
-      <p style="color:#888;font-size:13px;margin-top:-8px;margin-bottom:15px;">Echte medizinische 3D-Anatomie. Ziehen zum Drehen, Organe anklicken.</p>
+      <p style="color:#888;font-size:13px;margin-top:-8px;margin-bottom:15px;">Schematische 3D-Lernansicht aus vereinfachten Formen; keine vollständige oder maßstabsgetreue Anatomie.</p>
       <div class="h-anatomy-container" id="anatomy-3d-container">
          <div class="h-anatomy-controls">
            <button class="h-anatomy-btn" data-anatomy-mode="skin">Haut</button>
@@ -289,8 +305,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   }
 
   function renderGenericList(title, data, type) {
-    return `<div class="h-inner"><div class="h-card"><h2>${title}</h2><input type="text" class="h-input" placeholder="Suchen..." data-search="${type}"><div id="list-container">
-        ${data.map(item => `<div class="h-list-item" data-info="${item.symp || item.use || item.desc}" data-title="${item.name}"><div><b>${item.name}</b><br><span style="font-size:12px;color:#8a9bb5">${item.symp || item.use || item.ref}</span></div></div>`).join('')}
+    return `<div class="h-inner"><div class="h-card"><h2>${escapeHtml(title)}</h2><p class="h-muted">Beispielauswahl, keine vollständige A–Z-Datenbank. Inhalte dienen nur der allgemeinen Orientierung und sind keine Diagnose- oder Behandlungsempfehlung.</p><input type="text" class="h-input" placeholder="Suchen..." data-search="${escapeHtml(type)}"><div id="list-container">
+        ${data.map(item => {
+          const info = escapeHtml(item.symp || item.use || item.desc || item.ref || '');
+          const name = escapeHtml(item.name || '');
+          const summary = escapeHtml(item.symp || item.use || item.ref || '');
+          return `<div class="h-list-item" data-info="${info}" data-title="${name}"><div><b>${name}</b><br><span style="font-size:12px;color:#8a9bb5">${summary}</span></div></div>`;
+        }).join('')}
       </div></div></div>`;
   }
 
@@ -298,36 +319,31 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     return `<div class="h-inner">
       <div class="h-card" style="border-color:#00e5ff;">
         <h2>🖨️ Drucker & Scanner</h2>
-        <p style="color:#888;margin-bottom:15px;">Verbinde deine Hardware mit der App.</p>
+        <p style="color:#888;margin-bottom:15px;">Diese Geräte sind noch nicht mit HalDo verbunden. Die folgenden Aktionen sind deshalb deaktiviert.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="h-hw-btn" onclick="alert('Druckauftrag an Drucker gesendet!')">🖨️ Rezept drucken</button>
-          <button class="h-hw-btn" onclick="alert('Scanner bereit. Bitte Dokument einlegen.')">📠 Dokument scannen</button>
-          <button class="h-hw-btn" onclick="alert('Kopierer gestartet.')">📄 Kopieren</button>
+          <button class="h-hw-btn" type="button" disabled>🖨️ Drucker verbinden – in Arbeit</button>
+          <button class="h-hw-btn" type="button" disabled>📠 Scanner verbinden – in Arbeit</button>
+          <button class="h-hw-btn" type="button" disabled>📄 Kopierer verbinden – in Arbeit</button>
         </div>
       </div>
       <div class="h-card" style="border-color:#4ade80;">
         <h2>🏥 Krankenkasse & Überweisungen</h2>
-        <div style="background:rgba(0,0,0,0.3); padding:20px; border-radius:12px; border-left:4px solid #4ade80; margin-bottom:15px;">
-          <div style="font-size:18px; font-weight:bold;">AOK</div>
-          <div style="color:#aaa;">Versichertennummer: A123456789</div>
-        </div>
-        <button class="h-hw-btn" onclick="alert('Überweisungsschein als PDF generiert und an Drucker gesendet.')">📄 Überweisung erstellen</button>
+        <p>Es sind keine Krankenkassen-Daten hinterlegt. Eine Überweisungserstellung oder PDF-Ausgabe ist noch nicht implementiert.</p>
+        <button class="h-hw-btn" type="button" disabled>📄 Überweisung – in Arbeit</button>
       </div>
     </div>`;
   }
 
   function renderDevices() {
+    const demoStatus = state.hotspot.active ? 'Demo: eingeschaltet' : 'Nicht verbunden';
     return `<div class="h-inner">
       <div class="h-card" style="border-color:#ffd700;">
-        <h2>📶 Hotspot Manager</h2>
+        <h2>📶 Hotspot & IoT</h2>
+        <p>Die Browser-App kann den WLAN-Hotspot des Betriebssystems nicht selbst ein- oder ausschalten. Eine echte Geräteverbindung ist noch nicht eingerichtet.</p>
         <div style="margin-top:15px; display:flex; flex-direction:column; gap:15px;">
-          <div style="display:flex; justify-content:space-between;"><b>Status:</b> <span style="color:${state.hotspot.active ? '#00ff88' : '#ff5555'}">${state.hotspot.active ? 'Aktiv' : 'Inaktiv'}</span></div>
-          <div><b>SSID:</b> ${state.hotspot.ssid}</div>
-          <div><b>Passwort:</b> <input type="text" id="hotspot-pass" value="${state.hotspot.pass}" style="background:transparent; border:1px solid #444; color:#fff; padding:5px; border-radius:5px;"></div>
-          <div style="display:flex; gap:10px;">
-            <button class="h-btn primary" data-action="save-hotspot" style="padding:10px; border:none; border-radius:8px; background:#00e5ff; font-weight:bold; cursor:pointer;">Passwort speichern</button>
-            <button class="h-btn" data-action="toggle-hotspot" style="padding:10px; border:1px solid #00e5ff; color:#00e5ff; border-radius:8px; background:transparent; font-weight:bold; cursor:pointer;">Ein/Aus</button>
-          </div>
+          <div><b>Verbindungsstatus:</b> <span>${escapeHtml(demoStatus)}</span></div>
+          <div><b>SSID:</b> ${escapeHtml(state.hotspot.ssid || 'Nicht konfiguriert')}</div>
+          <button class="h-btn" type="button" data-action="toggle-hotspot">Demo-Status umschalten</button>
         </div>
       </div>
     </div>`;
@@ -545,7 +561,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const action = btn.dataset.action;
     if (action === 'toggle-sound') { state.soundEnabled = !state.soundEnabled; saveState(); currentTarget.innerHTML = renderAppShell(); return; }
     if (action === 'enter-app') { state.currentView = 'dashboard'; currentTarget.innerHTML = renderAppShell(); return; }
-    if (action === 'save-hotspot') { state.hotspot.pass = document.getElementById('hotspot-pass').value; saveState(); alert('Passwort gespeichert!'); return; }
     if (action === 'toggle-hotspot') { state.hotspot.active = !state.hotspot.active; saveState(); currentTarget.innerHTML = renderAppShell(); return; }
 
     if (action.startsWith('view-')) {
@@ -573,13 +588,55 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   document.addEventListener('send-chat', () => {
     const input = document.getElementById('chat-in'); if (!input || !input.value.trim()) return;
     const txt = input.value.trim(); state.chatHistory.push({ role: 'user', text: txt });
-    let res = txt.toLowerCase().includes('kopf') ? "Bei Kopfschmerzen: Ruhe, Wasser und frische Luft." : `Ich habe verstanden: "${txt}". Wie kann ich helfen?`;
+    let res = "Lokaler Demo-Modus: Es ist kein KI-Dienst verbunden. Diese Antwort ist keine medizinische Einschätzung.";
     state.chatHistory.push({ role: 'ai', text: res }); saveState(); currentTarget.innerHTML = renderAppShell();
     setTimeout(() => { const h = document.getElementById('chat-hist'); if(h) h.scrollTop = h.scrollHeight; }, 50);
   });
 
-  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
-  function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) Object.assign(state, JSON.parse(raw)); } catch(e){} }
+  function saveState() {
+    try {
+      const persisted = { ...state };
+      persisted.hotspot = { ssid: String(state.hotspot?.ssid || ''), active: state.hotspot?.active === true };
+      delete persisted.insurance?.number;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+    } catch(e) { console.warn('HalDo Arztbuch: lokale Einstellungen konnten nicht gespeichert werden.', e); }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+
+      if (typeof saved.lang === 'string') state.lang = saved.lang;
+      if (typeof saved.ttsEnabled === 'boolean') state.ttsEnabled = saved.ttsEnabled;
+      if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
+      if (Object.prototype.hasOwnProperty.call(THEMES, saved.splashTheme)) state.splashTheme = saved.splashTheme;
+      if (['skin', 'muscles', 'skeleton', 'organs'].includes(saved.anatomyMode)) state.anatomyMode = saved.anatomyMode;
+
+      if (saved.vitals && typeof saved.vitals === 'object' && !Array.isArray(saved.vitals)) {
+        for (const key of ['bloodPressure', 'bloodSugar', 'weight', 'water']) {
+          if (typeof saved.vitals[key] === 'string' || typeof saved.vitals[key] === 'number') {
+            state.vitals[key] = String(saved.vitals[key]);
+          }
+        }
+      }
+      if (saved.hotspot && typeof saved.hotspot === 'object' && !Array.isArray(saved.hotspot)) {
+        state.hotspot.ssid = typeof saved.hotspot.ssid === 'string' ? saved.hotspot.ssid : '';
+        state.hotspot.active = saved.hotspot.active === true;
+      }
+      if (Array.isArray(saved.chatHistory)) {
+        state.chatHistory = saved.chatHistory
+          .filter(message => message && typeof message === 'object' && ['user', 'ai'].includes(message.role))
+          .slice(-100)
+          .map(message => ({ role: message.role, text: String(message.text ?? '') }));
+      }
+      if (Array.isArray(saved.appointments)) state.appointments = saved.appointments;
+      if (Array.isArray(saved.sickNotes)) state.sickNotes = saved.sickNotes;
+      if (Array.isArray(saved.referrals)) state.referrals = saved.referrals;
+    } catch(e) { console.warn('HalDo Arztbuch: gespeicherte Einstellungen sind ungültig und wurden ignoriert.', e); }
+  }
 
   // ═══════════════════════════════════════════════════════
   // 8. MOUNT & EXPORT
