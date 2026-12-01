@@ -139,6 +139,32 @@ try {
   catalogWarnings.push({ issue: 'catalog_missing' });
 }
 
+const directAdultMale = new Map(records
+  .filter(record => /^models\/adult_male\/[^/]+\.glb$/i.test(record.path))
+  .map(record => [path.posix.basename(record.path).toLowerCase(), record]));
+const sidePairs = [];
+for (const left of records.filter(record => /^models\/adult_male\/left_[^/]+\.glb$/i.test(record.path))) {
+  const basename = path.posix.basename(left.path).replace(/^left_/i, 'right_').toLowerCase();
+  const right = directAdultMale.get(basename);
+  if (!right) continue;
+  const leftInternalNames = left.nodeNames.slice(1);
+  const rightInternalNames = right.nodeNames.slice(1);
+  const sameInternalNames = JSON.stringify(leftInternalNames) === JSON.stringify(rightInternalNames);
+  const sameAccessorBounds = JSON.stringify(left.accessorBounds) === JSON.stringify(right.accessorBounds);
+  sidePairs.push({
+    leftPath: left.path,
+    rightPath: right.path,
+    sameInternalNames,
+    sameAccessorBounds,
+    sameSha256: left.sha256 === right.sha256,
+    reviewRequired: sameInternalNames && sameAccessorBounds && left.sha256 !== right.sha256
+  });
+}
+const generatorCounts = records.reduce((counts, record) => {
+  const generator = record.asset?.generator || '(not declared)';
+  counts[generator] = (counts[generator] || 0) + 1;
+  return counts;
+}, {});
 const invalid = records.filter(record => !record.valid);
 const summary = {
   generatedAt: new Date().toISOString(),
@@ -153,6 +179,14 @@ const summary = {
   }, {}),
   duplicateBasenameGroups: duplicates.length,
   identicalDuplicateGroups: duplicates.filter(group => group.identicalContent).length,
+  generatorCounts,
+  sidePairAudit: {
+    pairedLeftRightModels: sidePairs.length,
+    sameInternalNames: sidePairs.filter(pair => pair.sameInternalNames).length,
+    sameAccessorBounds: sidePairs.filter(pair => pair.sameAccessorBounds).length,
+    reviewRequired: sidePairs.filter(pair => pair.reviewRequired).length,
+    pairs: sidePairs
+  },
   sameNameDifferentContentGroups: duplicates.filter(group => !group.identicalContent).length,
   duplicateBasenames: duplicates,
   catalogWarnings,
