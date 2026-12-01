@@ -162,5 +162,6 @@ assert.ok(systemCenter.includes("window.fetch('app-acceptance-evidence.json'"));
 
 console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: ' + registryIds.length + ' apps; A-Z: ' + categoryEntries.length + ' categories; unresolved A-Z IDs: ' + missingRegistry.length);
+console.log('A-Z configured: ' + manifest.snapshot.runtimeCategorySnapshot.configuredPlacements + ' placements / ' + manifest.snapshot.runtimeCategorySnapshot.configuredUniqueIds + ' IDs; visible: ' + manifest.snapshot.runtimeCategorySnapshot.renderedPlacements + ' placements / ' + manifest.snapshot.runtimeCategorySnapshot.renderedUniqueAppIds + ' apps; unresolved references: ' + manifest.snapshot.runtimeCategorySnapshot.unresolvedCategoryReferences + '; Registry apps without category: ' + manifest.snapshot.runtimeCategorySnapshot.registryAppsWithoutCategory + '.');
 console.log('Acceptance: ' + acceptedCount + ' fully accepted; ' + partialCount + ' partially browser-tested; ' + unverifiedCount + ' with app-specific acceptance still open.');
 console.log('Evidence: test files, CI workflow paths, pass counts, commit identities and release-gate requirements verified.');
