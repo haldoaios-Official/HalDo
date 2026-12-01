@@ -53,6 +53,13 @@ try {
   await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Arztbuch &&
     typeof window.HalDo.Arztbuch.open === 'function'), null, {timeout:30000});
 
+  const welcome = page.locator('#haldo-v161-welcome .h161-button');
+  if (await welcome.count()) {
+    await welcome.first().waitFor({state:'visible',timeout:10000});
+    await welcome.first().click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
+
   await page.evaluate(() => window.HalDo.Arztbuch.open());
   const root = page.locator('.hdp154-root').last();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
