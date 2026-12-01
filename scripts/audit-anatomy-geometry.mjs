@@ -31,13 +31,67 @@ function vectorBounds(array) {
   }
   return { min: min.map(rounded), max: max.map(rounded) };
 }
+function auditNormals(position, normal, indices, mode) {
+  if (mode !== 4) return { mode, checked: false, reason: 'Only TRIANGLES mode is audited.' };
+  if (!normal) return { mode, checked: false, reason: 'NORMAL attribute missing.' };
+  const vertexCount = Math.floor(position.length / 3);
+  const normalCount = Math.floor(normal.length / 3);
+  const indexAt = (i) => indices ? Number(indices[i]) : i;
+  const elementCount = indices ? indices.length : vertexCount;
+  const triangleCount = Math.floor(elementCount / 3);
+  let finiteNormals = 0, nonUnitNormals = 0;
+  for (let i = 0; i + 2 < normal.length; i += 3) {
+    const x = Number(normal[i]), y = Number(normal[i + 1]), z = Number(normal[i + 2]);
+    if (![x, y, z].every(Number.isFinite)) continue;
+    finiteNormals += 1;
+    const length = Math.hypot(x, y, z);
+    if (Math.abs(length - 1) > 0.02) nonUnitNormals += 1;
+  }
+  let positive = 0, negative = 0, nearZero = 0, degenerate = 0, invalidIndex = 0;
+  for (let t = 0; t < triangleCount; t += 1) {
+    const ia = indexAt(t * 3), ib = indexAt(t * 3 + 1), ic = indexAt(t * 3 + 2);
+    if (![ia, ib, ic].every(i => Number.isInteger(i) && i >= 0 && i < vertexCount && i < normalCount)) {
+      invalidIndex += 1; continue;
+    }
+    const ax = position[ia*3], ay = position[ia*3+1], az = position[ia*3+2];
+    const bx = position[ib*3], by = position[ib*3+1], bz = position[ib*3+2];
+    const cx = position[ic*3], cy = position[ic*3+1], cz = position[ic*3+2];
+    const ux = bx-ax, uy = by-ay, uz = bz-az;
+    const vx = cx-ax, vy = cy-ay, vz = cz-az;
+    const gx = uy*vz-uz*vy, gy = uz*vx-ux*vz, gz = ux*vy-uy*vx;
+    const gl = Math.hypot(gx, gy, gz);
+    if (!Number.isFinite(gl) || gl <= 1e-12) { degenerate += 1; continue; }
+    const nx = Number(normal[ia*3])+Number(normal[ib*3])+Number(normal[ic*3]);
+    const ny = Number(normal[ia*3+1])+Number(normal[ib*3+1])+Number(normal[ic*3+1]);
+    const nz = Number(normal[ia*3+2])+Number(normal[ib*3+2])+Number(normal[ic*3+2]);
+    const nl = Math.hypot(nx, ny, nz);
+    if (!Number.isFinite(nl) || nl <= 1e-12) { nearZero += 1; continue; }
+    const dot = (gx*nx + gy*ny + gz*nz) / (gl*nl);
+    if (dot > 0.05) positive += 1;
+    else if (dot < -0.05) negative += 1;
+    else nearZero += 1;
+  }
+  return {
+    mode, checked: true, vertexCount, normalCount, finiteNormals, nonUnitNormals,
+    triangles: triangleCount, windingNormalAgreement: positive,
+    windingNormalDisagreement: negative, ambiguousNormalAgreement: nearZero,
+    degenerateTriangles: degenerate, invalidIndexTriangles: invalidIndex
+  };
+}
+function matrixDeterminant3(matrix) {
+  if (!Array.isArray(matrix) || matrix.length !== 16) return null;
+  const [a,b,c,,d,e,f,,g,h,i] = matrix;
+  return rounded(a*(e*i-f*h)-d*(b*i-c*h)+g*(b*f-c*e));
+}
 function nodeTransform(node) {
   return {
     name: node.getName() || null,
     translation: node.getTranslation().map(rounded),
     rotation: node.getRotation().map(rounded),
     scale: node.getScale().map(rounded),
-    matrix: node.getMatrix().map(rounded)
+    matrix: node.getMatrix().map(rounded),
+    matrixDeterminant3: matrixDeterminant3(node.getMatrix()),
+    mirroredLocalTransform: matrixDeterminant3(node.getMatrix()) !== null && matrixDeterminant3(node.getMatrix()) < 0
   };
 }
 async function inspect(file) {
@@ -56,13 +110,15 @@ async function inspect(file) {
       points.sort((a, b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2]);
       const vertexSet = points.map(point => point.join(',')).join(';');
       const indices = primitive.getIndices()?.getArray();
+      const normals = primitive.getAttribute('NORMAL')?.getArray();
       primitives.push({
         mesh: mesh.getName() || null,
         vertexCount: position.getCount(),
         triangleCount: indices ? Math.floor(indices.length / 3) : Math.floor(position.getCount() / 3),
         bounds: vectorBounds(array),
         vertexSetSha256: hash(vertexSet),
-        indexSha256: indices ? hash(Buffer.from(indices.buffer, indices.byteOffset, indices.byteLength)) : null
+        indexSha256: indices ? hash(Buffer.from(indices.buffer, indices.byteOffset, indices.byteLength)) : null,
+        normalAudit: auditNormals(array, normals, indices, primitive.getMode())
       });
     }
   }
