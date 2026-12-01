@@ -152,7 +152,7 @@ try {
 
   // Restore a previously exported encrypted backup and reject a malformed one
   // without changing the last confirmed encrypted vault.
-  page.once('dialog', dialog => dialog.accept());
+  page.once('dialog', dialog => dialog.type()==='prompt' ? dialog.accept(PASSPHRASE) : dialog.accept());
   await root.locator('[data-ab-import]').setInputFiles({
     name:'haldo-arztbuch-backup.json',
     mimeType:'application/json',
