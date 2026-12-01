@@ -1,22 +1,22 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-Prüfdatum: 30.11.2026
+Prüfdatum: 01.12.2026
 Geprüfter Hauptzweig: main
-Geprüfter Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
-index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
+Geprüfter Commit: 68331bd3841fd0d0dc4d87573b1b67de54085a28
+index.html Blob-SHA: cc75a472a3b79078045cb878d45560f3adf285d2
 System-Center-Modul: js/haldo-system-center.js – Blob-SHA 5d5deddf3301b13bb4086fd6e5f1c6aa00bae140
 
-Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 85 Apps, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
+Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 86 Registry-Einträge, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
 
 ## 1. Verifizierter Registry- und A–Z-Bestand
 
 | Kennzahl | Ergebnis | Einordnung |
 |---|---:|---|
 | Geplante A–Z-Kapazität | 375 | Summe der Sollplätze aus 26 Kategorien, keine Zahl fertig gebauter Apps |
-| Basis-Registry in index.html | 71 | Statische featured-Ausgangsliste |
+| Basis-Registry in index.html | 72 | Statische featured-Ausgangsliste |
 | Dynamische Zusatz-IDs aus index.html | 13 | Werden später im Hauptskript registriert |
 | System-Center-Registry-ID | 1 | Wird vom geladenen Modul js/haldo-system-center.js zur Laufzeit ergänzt |
-| Erwartete Registry nach Modulstart | **85** | 71 + 13 + 1; im Chromium-Test auf der Haupt-Shell sichtbar bestätigt |
+| Erwartete Registry nach Modulstart | **86** | 72 + 13 + 1; im Chromium-Test auf der Haupt-Shell sichtbar bestätigt |
 | A–Z-Kategorien | 26 | A bis Z |
 | Basis-Zuordnungen aus categoryApps | 140 | Statische Master-Zuordnungen in index.html |
 | Unterschiedliche IDs in der Basis-Zuordnung | 107 | Nach Entfernen wiederholter IDs |
@@ -24,12 +24,12 @@ Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für
 | Zusätzliche System-Center-Platzierung | 1 | Laufzeitergänzung in Kategorie S |
 | Live-Zuordnungen im System Center | **141** | 140 Basis-Platzierungen + System Center |
 | Unterschiedliche Live-Kategorie-IDs | **108** | 107 Basis-IDs + system-center |
-| Kategorie-IDs ohne Registry-Eintrag | 45 | Noch nicht als Registry-App aufgelöst |
+| Kategorie-IDs ohne Registry-Eintrag | 44 | Noch nicht als Registry-App aufgelöst |
 | Registry-Einträge ohne A–Z-Zuordnung | 22 | Registriert, aber im aktuellen A–Z-Mapping nicht zugeordnet |
 
-Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Das System Center ergänzt system-center selbst, also insgesamt 85 Registry-IDs nach dem Modulstart.
+Die 13 dynamischen IDs aus der bestehenden Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Das System Center ergänzt system-center selbst, also insgesamt 86 Registry-IDs nach dem Modulstart.
 
-**Wichtige Abgrenzung:** 85 Registry-Einträge sind weder 85 vollständig entwickelte Apps noch 85 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
+**Wichtige Abgrenzung:** 86 Registry-Einträge sind weder 86 vollständig entwickelte Apps noch 86 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
 ## 2. App-Browser – korrigierter Befund
 
@@ -59,7 +59,7 @@ Die fünf geprüften Bereiche sind:
 4. Funktion & Abhängigkeiten
 5. Systemprüfung
 
-Der Chromium-Smoke-Test scripts/test-system-center-main.mjs läuft gegen die echte index.html auf einer lokalen Test-Shell. Er prüft den Modulstart, Registry-/Launcher-/S-Zuordnung, alle fünf Tabs, alle 26 Kategorien, die 85 sichtbaren Registry-Einträge, den Funktionsaudit und die neun technischen Diagnosepunkte.
+Der Chromium-Smoke-Test scripts/test-system-center-main.mjs läuft gegen die echte index.html auf einer lokalen Test-Shell. Er prüft den Modulstart, Registry-/Launcher-/S-Zuordnung, alle fünf Tabs, alle 26 Kategorien, die 86 sichtbaren Registry-Einträge, den Funktionsaudit und die neun technischen Diagnosepunkte.
 
 **Abnahme:** PR #27 wurde mit Commit b505ae264ea1d6d9e79d8b2060403d30b17f66b7 gemergt. Der abschließende PR-Testlauf #46454300390 war erfolgreich; auch die Update-Center- und Welcome-Regressionstests #46454300428 und #46454300389 waren erfolgreich. Der erste Chromium-Lauf hatte einen mehrdeutigen Testselektor, nicht einen Produktfehler; der Selektor wurde präzisiert und der vollständige zweite Lauf bestand.
 
@@ -99,7 +99,7 @@ Zum geprüften Zeitpunkt sind mindestens diese PRs in main bestätigt:
 - PR #26 – aktualisiertes Registry-/Projekt-Audit plus reproduzierbarer Vertragstest
 - PR #27 – System Center Pro auf der aktuellen Haupt-Shell
 
-Aktueller main-Head: b505ae264ea1d6d9e79d8b2060403d30b17f66b7.
+Aktueller main-Head: 68331bd3841fd0d0dc4d87573b1b67de54085a28.
 
 **GitHub Pages:** Nach PR #27 waren sowohl der eigene Deploy-Workflow #46454468838 als auch der verwaltete Pages-Build-/Deployment-Lauf #46454467232 erfolgreich. Das Deployment dieses main-Commits ist damit bestätigt. Ein früherer eigener Deploy-Lauf direkt nach PR #26 hatte einen Artefakt-Metadatenfehler, während der verwaltete Pages-Lauf erfolgreich war; der anschließende PR #27-Deploy lief vollständig erfolgreich durch.
 
@@ -107,7 +107,7 @@ PR #12 enthält Änderungen aus dem Welcome-Fix, der inzwischen durch PR #11 in 
 
 ## 7. Verbindliche nächste Arbeitsschritte
 
-1. Die 45 Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen: existiert ein Modul, ist es nur geplant oder fehlt eine Start-/Registrierungsverknüpfung?
+1. Die 44 Kategorie-IDs ohne Registry-Eintrag einzeln fachlich prüfen: existiert ein Modul, ist es nur geplant oder fehlt eine Start-/Registrierungsverknüpfung?
 2. Die 22 registrierten Apps ohne A–Z-Zuordnung den passenden Kategorien zuordnen oder bewusst als System-/Sondermodule kennzeichnen.
 3. Das System Center als zentrale Inventaransicht nutzen und pro App den Status Geplant, In Arbeit, Modul vorhanden – Test offen oder Benutzbar / konkret geprüft ausweisen.
 4. App-Launcher für als benutzbar markierte Apps mit eigenen reproduzierbaren Browserabläufen nachweisen.
