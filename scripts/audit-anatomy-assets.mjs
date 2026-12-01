@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+/**
+ * Read-only GLB inventory and structural audit for HalDo.
+ * It never modifies assets or assigns medical/anatomical truth to filenames.
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const SKIP = new Set(['.git', 'node_modules', '.next', 'dist']);
+const files = [];
+
+async function walk(dir) {
+  let entries;
+  try { entries = await fs.readdir(dir, { withFileTypes: true }); }
+  catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  for (const entry of entries) {
+    if (entry.isSymbolicLink() || SKIP.has(entry.name)) continue;
+    const absolute = path.join(dir, entry.name);
+    if (entry.isDirectory()) await walk(absolute);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.glb')) files.push(absolute);
+  }
+}
+
+function inspectGlb(buffer) {
+  const issues = [];
+  if (buffer.length < 20) return { valid: false, issues: ['file_too_small'] };
+  if (buffer.toString('ascii', 0, 4) !== 'glTF') issues.push('bad_magic');
+  const version = buffer.readUInt32LE(4);
+  const declaredLength = buffer.readUInt32LE(8);
+  if (version !== 2) issues.push('unsupported_glb_version');
+  if (declaredLength !== buffer.length) issues.push('declared_length_mismatch');
+  const jsonLength = buffer.readUInt32LE(12);
+  const jsonType = buffer.toString('ascii', 16, 20);
+  if (jsonType !== 'JSON') issues.push('missing_json_chunk');
+  if (jsonLength < 2 || 20 + jsonLength > buffer.length) issues.push('invalid_json_chunk_length');
+  let document = null;
+  if (!issues.includes('invalid_json_chunk_length') && jsonType === 'JSON') {
+    try { document = JSON.parse(buffer.toString('utf8', 20, 20 + jsonLength).replace(/[\\u0000\\s]+$/g, '')); }
+    catch { issues.push('invalid_json_chunk'); }
+  }
+  if (document && document.asset?.version !== '2.0') issues.push('asset_version_not_2_0');
+  return {
+    valid: issues.length === 0,
+    issues,
+    nodes: Array.isArray(document?.nodes) ? document.nodes.length : 0,
+    meshes: Array.isArray(document?.meshes) ? document.meshes.length : 0,
+    scenes: Array.isArray(document?.scenes) ? document.scenes.length : 0,
+    hasSkins: Array.isArray(document?.skins) && document.skins.length > 0,
+    hasAnimations: Array.isArray(document?.animations) && document.animations.length > 0,
+    nodeNames: Array.isArray(document?.nodes) ? document.nodes.map(node => node?.name).filter(Boolean).slice(0, 12) : []
+  };
+}
+
+function classifyPath(relative) {
+  const parts = relative.split('/');
+  if (parts[0] !== 'models') return 'repository_root_or_other';
+  const profiles = ['adult_male', 'adult_female', 'infant', 'neonate'];
+  const found = parts.slice(1).filter(part => profiles.includes(part));
+  if (found.length === 1 && parts[1] === found[0]) {
+    return parts.length > 2 ? found[0] : 'profile_directory_without_file';
+  }
+  if (found.length > 1 || (found.length === 1 && parts[1] !== found[0])) return 'ambiguous_nested_profile';
+  return 'unassigned_models_directory';
+}
+
+await walk(ROOT);
+files.sort((a, b) => a.localeCompare(b));
+const records = [];
+for (const absolute of files) {
+  const relative = path.relative(ROOT, absolute).split(path.sep).join('/');
+  const buffer = await fs.readFile(absolute);
+  records.push({
+    path: relative,
+    bytes: buffer.length,
+    profilePath: classifyPath(relative),
+    ...inspectGlb(buffer)
+  });
+}
+
+const duplicateNames = new Map();
+for (const record of records) {
+  const name = path.posix.basename(record.path).toLowerCase();
+  const list = duplicateNames.get(name) || [];
+  list.push(record.path);
+  duplicateNames.set(name, list);
+}
+const duplicates = [...duplicateNames.entries()]
+  .filter(([, paths]) => paths.length > 1)
+  .map(([name, paths]) => ({ name, count: paths.length, paths }));
+
+let catalogWarnings = [];
+try {
+  const catalog = await fs.readFile(path.join(ROOT, 'models/catalog.js'), 'utf8');
+  const roots = [...catalog.matchAll(/root:\s*['"]([^'"]+)['"]/g)].map(match => match[1]);
+  for (const root of roots) {
+    const absolute = path.resolve(ROOT, root);
+    try {
+      if (!(await fs.stat(absolute)).isDirectory()) catalogWarnings.push({ root, issue: 'not_a_directory' });
+    } catch { catalogWarnings.push({ root, issue: 'directory_missing' }); }
+  }
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  catalogWarnings.push({ issue: 'catalog_missing' });
+}
+
+const invalid = records.filter(record => !record.valid);
+const summary = {
+  generatedAt: new Date().toISOString(),
+  readOnly: true,
+  totalGlbFiles: records.length,
+  totalBytes: records.reduce((sum, record) => sum + record.bytes, 0),
+  structurallyValid: records.length - invalid.length,
+  invalidCount: invalid.length,
+  profilePathCounts: records.reduce((counts, record) => {
+    counts[record.profilePath] = (counts[record.profilePath] || 0) + 1;
+    return counts;
+  }, {}),
+  duplicateBasenameGroups: duplicates.length,
+  duplicateBasenames: duplicates,
+  catalogWarnings,
+  invalidFiles: invalid,
+  files: records
+};
+console.log(JSON.stringify(summary, null, 2));
+if (invalid.length) {
+  console.error(`GLB audit failed: ${invalid.length} structurally invalid file(s).`);
+  process.exitCode = 1;
+} else {
+  console.error(`GLB audit passed: ${records.length} file(s) passed structural checks.`);
+}
