@@ -154,8 +154,7 @@ try {
     categoryIdsMissingRegistry:44,
     registryAppsWithoutCategory:16
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('Live Registry und alle Laufzeit-Kategorieerweiterungen ergeben 147 Platzierungen, 114 IDs, 44 fehlende Registry-IDs und 16 unzugeordnete Registry-Apps.');
-  pass('Alle 26 A–Z-Kategorien werden angezeigt und System Center ist unter S zugeordnet.');
+  pass('Alle 26 A–Z-Kategorien werden angezeigt; Live-Mapping: 147 Platzierungen / 114 IDs / 44 fehlende Registry-IDs / 16 unzugeordnete Registry-Apps; System Center ist unter S zugeordnet.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
