@@ -80,7 +80,7 @@ Die 130/130 Zahlen beschreiben die eindeutigen konfigurierten Primärzuordnungen
 ## 6. Arbeitsreihenfolge für die offenen Apps
 
 1. **Registry- und Startpfad klären:** 44 Kategorie-IDs einzeln gegen Registry, Moduldateien und Launcher prüfen.
-2. **Fehlende Kategorien klären:** 16 Registry-Apps zuordnen oder als System-/Sondermodule dokumentieren.
+2. **Registry-Zuordnung schützen:** Aktuell besitzen alle 86 Registry-Apps genau eine A–Z-Primärzuordnung; Regressionstest und System Center müssen weiterhin 0 unzugeordnete Apps ausweisen.
 3. **App-Module einzeln prüfen:** aktive Implementierung finden; alte/standalone Dateien nicht mit dem tatsächlich gestarteten Modul verwechseln.
 4. **App-spezifische Abnahmetests ergänzen:** reale Nutzerabläufe, Speicherung, Fehler- und Wiederherstellungsfälle.
 5. **Mobil-/Barrierefreiheit und Datenschutz prüfen.**
