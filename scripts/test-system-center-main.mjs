@@ -121,18 +121,23 @@ try {
         .filter(Boolean)
     );
     const categorySet = new Set(categoryIds);
+    const duplicateCategoryIds = categoryIds.filter((id, index) => categoryIds.indexOf(id) !== index);
     return {
       registryCount:registry.length,
       uniqueRegistryCount:new Set(registryIds).size,
       categorizedRegistryCount:registry.filter((entry) => categorySet.has(entry.id)).length,
-      unassignedRegistryIds:registry.filter((entry) => !categorySet.has(entry.id)).map((entry) => entry.id)
+      unassignedRegistryIds:registry.filter((entry) => !categorySet.has(entry.id)).map((entry) => entry.id),
+      duplicateCategoryIds:[...new Set(duplicateCategoryIds)].sort(),
+      categoryPlacementCount:categoryIds.length
     };
   });
   assert.equal(coverage.registryCount, 86, 'The live Registry must contain 86 current entries.');
   assert.equal(coverage.uniqueRegistryCount, 86, 'The live Registry must not contain duplicate IDs.');
-  assert.equal(coverage.categorizedRegistryCount, 86, 'Every live Registry entry must appear in at least one A-Z category.');
+  assert.equal(coverage.categorizedRegistryCount, 86, 'Every live Registry entry must have one primary A-Z category.');
   assert.deepEqual(coverage.unassignedRegistryIds, [], 'Unassigned live Registry IDs: ' + coverage.unassignedRegistryIds.join(', '));
-  pass('A-Z runtime coverage assigns all ' + coverage.registryCount + ' live Registry entries; no app is missing a category.');
+  assert.deepEqual(coverage.duplicateCategoryIds, [], 'Duplicate A-Z placements are forbidden: ' + coverage.duplicateCategoryIds.join(', '));
+  assert.equal(coverage.categoryPlacementCount, 130, 'All active and planned category slots must have one unique placement including System Center.');
+  pass('A-Z runtime coverage: all ' + coverage.registryCount + ' active apps are assigned exactly once, with no duplicate category entries.');
 
   await center.locator('.hsc-tabs [data-tab="audit"]').click();
   const systemAudit = center.locator('.hsc-audit-card').filter({ hasText:'system-center' });
