@@ -7,10 +7,12 @@
   },
   "runtimeCategorySnapshot": {
     "categories": 26,
-    "placements": 147,
-    "uniqueIds": 114,
-    "categoryIdsMissingRegistry": 44,
-    "registryEntriesWithoutCategory": 16
+    "configuredPlacements": 147,
+    "configuredUniqueIds": 114,
+    "renderedPlacements": 103,
+    "renderedUniqueAppIds": 70,
+    "unresolvedCategoryReferences": 44,
+    "registryAppsWithoutCategory": 16
   },
   "records": [
     {
