@@ -51,15 +51,40 @@ const uniqueCategoryIds = [...new Set(categoryIds)];
 const dynamicCategoryIds = ['bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter'];
 assert.ok(html.includes("var letter={bibliothek:'B',inventar:'I',mindmap:'M'}"));
 assert.ok(html.includes("letters={haushalt:'G','keyboard-pro':'K','datei-konverter':'X'}"));
-const liveCategoryIds = [...uniqueCategoryIds, ...dynamicCategoryIds, 'system-center'];
+const configuredCategoryIds = [...uniqueCategoryIds, ...dynamicCategoryIds, 'system-center'];
 const missingRegistry = uniqueCategoryIds.filter((id) => !registryIds.includes(id));
-const unassignedRegistry = registryIds.filter((id) => !liveCategoryIds.includes(id));
+const unassignedRegistry = registryIds.filter((id) => !configuredCategoryIds.includes(id));
 assert.equal(categoryIds.length, 140);
 assert.equal(uniqueCategoryIds.length, 107);
 assert.equal(categoryIds.length + dynamicCategoryIds.length + 1, 147);
-assert.equal(new Set(liveCategoryIds).size, 114);
+assert.equal(new Set(configuredCategoryIds).size, 114);
 assert.equal(missingRegistry.length, 44);
 assert.equal(unassignedRegistry.length, 16);
+const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
+  match[1], [...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1])
+]));
+const registrySet = new Set(registryIds);
+const runtimeCategoryAdditions = {
+  B:['bibliothek'], I:['inventar'], M:['mindmap'],
+  G:['haushalt'], K:['keyboard-pro'], X:['datei-konverter'], S:['system-center']
+};
+const renderedCategoryMap = Object.fromEntries(Object.keys(categoryMap).map((key) => [
+  key,
+  [...new Set(categoryMap[key].filter((id) => registrySet.has(id)))].concat(runtimeCategoryAdditions[key] || [])
+]));
+const renderedPlacements = Object.values(renderedCategoryMap).flat();
+const renderedUniqueApps = [...new Set(renderedPlacements)];
+assert.equal(renderedPlacements.length, 103);
+assert.equal(renderedUniqueApps.length, 70);
+assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
+  categories:26,
+  configuredPlacements:147,
+  configuredUniqueIds:114,
+  renderedPlacements:103,
+  renderedUniqueAppIds:70,
+  unresolvedCategoryReferences:44,
+  registryAppsWithoutCategory:16
+});
 
 assert.ok(Array.isArray(manifest.evidence), 'Evidence must be an array');
 const evidenceIds = manifest.evidence.map((entry) => entry.appId);
@@ -129,6 +154,8 @@ const unverifiedCount = registryIds.length - acceptedCount - partialCount;
 assert.ok(systemCenter.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(systemCenter.includes('function renderAcceptance(apps, categories)'));
 assert.ok(systemCenter.includes('function hasCompleteReleaseGates(record, manifest)'));
+assert.ok(systemCenter.includes('manifest.snapshot.runtimeCategorySnapshot'), 'A-Z unresolved-reference counts must come from the source-backed snapshot, not the filtered visible list.');
+assert.ok(systemCenter.includes('renderedCategoryPlacements'), 'The quality dashboard must distinguish rendered A-Z entries from raw category references.');
 assert.ok(systemCenter.includes('record.openGates.length !== 0'), 'Runtime acceptance must fail closed while any gate remains open');
 assert.ok(systemCenter.includes('suite.lastSuccessfulCommit === (manifest.snapshot && manifest.snapshot.testedCommit)'), 'Runtime acceptance must match evidence to the tested manifest commit');
 assert.ok(systemCenter.includes("window.fetch('app-acceptance-evidence.json'"));
