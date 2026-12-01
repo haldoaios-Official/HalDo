@@ -10,7 +10,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   'use strict';
 
   const VERSION = '18.0-PRO';
-  const STORAGE_KEY = 'haldo.arztbuch.v18';
+  const STORAGE_KEY = 'haldo.arztbuch.ui.v19';
 
   // ═══════════════════════════════════════════════════════
   // 1. STATE & DATEN
@@ -266,7 +266,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         ${renderVital('Gewicht', state.vitals?.weight, 'kg')}
         ${renderVital('Wasser', state.vitals?.water, 'L')}
       </div>
-      <div class="h-card"><p class="h-muted">Keine Messgeräte sind mit diesem Modul verbunden. Nicht erfasste Werte werden nicht geschätzt oder als Messung dargestellt.</p></div>
+      <div class="h-card"><p class="h-muted">Keine Messgeräte sind mit diesem Modul verbunden. Nicht erfasste Werte werden nicht geschätzt oder als Messung dargestellt.</p><p class="h-muted">Aus Datenschutzgründen speichert diese Demo keine Gesundheitsdaten, Chatverläufe oder Dokumente dauerhaft im Browser. Ein sicherer, einwilligungsbasierter Speicherdienst ist noch nicht angebunden.</p></div>
       <div><h3 style="color:#fff; margin: 10px 0 15px 0;">Schnellzugriff</h3><div class="h-grid-4">
         <div class="h-quick-btn" data-action="view-emergency" style="border-color:#ff5555;"><div class="icon">🚨</div><div class="label" style="color:#ff5555;">Notfall</div></div>
         <div class="h-quick-btn" data-action="view-ki"><div class="icon">🤖</div><div class="label">KI Check</div></div>
@@ -593,13 +593,20 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     setTimeout(() => { const h = document.getElementById('chat-hist'); if(h) h.scrollTop = h.scrollHeight; }, 50);
   });
 
+  // Persist only non-sensitive UI preferences. Medical records, measurements,
+  // chat text, insurance details and network credentials stay out of browser storage
+  // until a dedicated, consent-based secure storage service is implemented.
   function saveState() {
     try {
-      const persisted = { ...state };
-      persisted.hotspot = { ssid: String(state.hotspot?.ssid || ''), active: state.hotspot?.active === true };
-      delete persisted.insurance;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
-    } catch(e) { console.warn('HalDo Arztbuch: lokale Einstellungen konnten nicht gespeichert werden.', e); }
+      const preferences = {
+        lang: typeof state.lang === 'string' ? state.lang : 'de',
+        ttsEnabled: state.ttsEnabled === true,
+        soundEnabled: state.soundEnabled === true,
+        splashTheme: Object.prototype.hasOwnProperty.call(THEMES, state.splashTheme) ? state.splashTheme : 'cyan',
+        anatomyMode: ['skin', 'muscles', 'skeleton', 'organs'].includes(state.anatomyMode) ? state.anatomyMode : 'organs'
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+    } catch(e) { console.warn('HalDo Arztbuch: Anzeige-Einstellungen konnten nicht gespeichert werden.', e); }
   }
 
   function loadState() {
@@ -614,28 +621,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
       if (Object.prototype.hasOwnProperty.call(THEMES, saved.splashTheme)) state.splashTheme = saved.splashTheme;
       if (['skin', 'muscles', 'skeleton', 'organs'].includes(saved.anatomyMode)) state.anatomyMode = saved.anatomyMode;
-
-      if (saved.vitals && typeof saved.vitals === 'object' && !Array.isArray(saved.vitals)) {
-        for (const key of ['bloodPressure', 'bloodSugar', 'weight', 'water']) {
-          if (typeof saved.vitals[key] === 'string' || typeof saved.vitals[key] === 'number') {
-            state.vitals[key] = String(saved.vitals[key]);
-          }
-        }
-      }
-      if (saved.hotspot && typeof saved.hotspot === 'object' && !Array.isArray(saved.hotspot)) {
-        state.hotspot.ssid = typeof saved.hotspot.ssid === 'string' ? saved.hotspot.ssid : '';
-        state.hotspot.active = saved.hotspot.active === true;
-      }
-      if (Array.isArray(saved.chatHistory)) {
-        state.chatHistory = saved.chatHistory
-          .filter(message => message && typeof message === 'object' && ['user', 'ai'].includes(message.role))
-          .slice(-100)
-          .map(message => ({ role: message.role, text: String(message.text ?? '') }));
-      }
-      if (Array.isArray(saved.appointments)) state.appointments = saved.appointments;
-      if (Array.isArray(saved.sickNotes)) state.sickNotes = saved.sickNotes;
-      if (Array.isArray(saved.referrals)) state.referrals = saved.referrals;
-    } catch(e) { console.warn('HalDo Arztbuch: gespeicherte Einstellungen sind ungültig und wurden ignoriert.', e); }
+    } catch(e) { console.warn('HalDo Arztbuch: gespeicherte Anzeige-Einstellungen sind ungültig und wurden ignoriert.', e); }
   }
 
   // ═══════════════════════════════════════════════════════
