@@ -75,6 +75,7 @@ async function inspect(file) {
     triangleCount: primitives.reduce((sum, item) => sum + item.triangleCount, 0),
     primitives,
     meshNodes,
+    nodeNames: root.listNodes().map(node => node.getName()).filter(Boolean),
     geometrySetSha256: hash(positions)
   };
   return summary;
@@ -134,6 +135,25 @@ for (const [key, entry] of byDirectoryAndSide) {
     rightMeshNodes: right.meshNodes
   });
 }
+const baseBoneSource = await fs.readFile(path.join(ROOT, 'models/base-bones.js'), 'utf8');
+const extendedBoneSource = await fs.readFile(path.join(ROOT, 'models/extended-bones.js'), 'utf8');
+const baseBoneModule = await import('data:text/javascript;base64,' + Buffer.from(baseBoneSource).toString('base64'));
+const extendedBoneModule = await import('data:text/javascript;base64,' + Buffer.from(extendedBoneSource).toString('base64'));
+const catalogBones = [...(baseBoneModule.baseBones || []), ...(extendedBoneModule.extendedBones || [])];
+const catalogIds = [...new Set(catalogBones.map(bone => bone.id).filter(Boolean))].sort();
+const assetsByBasename = new Map();
+for (const [file, model] of inspected) {
+  const basename = path.basename(file).replace(/\.glb$/i, '');
+  const list = assetsByBasename.get(basename) || [];
+  list.push({ path: model.path, internalIdPresent: model.nodeNames.includes(basename) });
+  assetsByBasename.set(basename, list);
+}
+const catalogCoverage = catalogIds.map(id => ({
+  id,
+  files: assetsByBasename.get(id) || [],
+  exactFilenameMatch: (assetsByBasename.get(id) || []).length > 0,
+  internalIdMatch: (assetsByBasename.get(id) || []).some(file => file.internalIdPresent)
+}));
 const replicaGroups = new Map();
 for (const pair of pairs) {
   const name = path.basename(pair.base).toLowerCase();
@@ -148,6 +168,11 @@ const report = {
   filesDecoded: inspected.size,
   decodeErrors: errors.length,
   pairedLeftRight: pairs.length,
+  catalogBoneIds: catalogIds.length,
+  catalogIdsWithFilenameMatch: catalogCoverage.filter(item => item.exactFilenameMatch).length,
+  catalogIdsWithInternalIdMatch: catalogCoverage.filter(item => item.internalIdMatch).length,
+  catalogIdsWithoutFilenameMatch: catalogCoverage.filter(item => !item.exactFilenameMatch).map(item => item.id),
+  catalogCoverage,
   uniquePairedBoneNames: replicaGroups.size,
   replicaGroupsWithSameGeometryAcrossCopies: [...replicaGroups.values()].filter(group => group.every(pair => pair.sameGeometrySetSha256) && new Set(group.map(pair => pair.leftGeometrySetSha256)).size === 1 && new Set(group.map(pair => pair.rightGeometrySetSha256)).size === 1).length,
   exactVertexSetPairs: pairs.filter(pair => pair.sameVertexSet).length,
