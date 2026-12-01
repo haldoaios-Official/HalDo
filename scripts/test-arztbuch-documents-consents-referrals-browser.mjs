@@ -228,6 +228,39 @@ try{
   await page.waitForTimeout(120);
   assert.equal(await caseCard.count(),1);
 
+  // A real localStorage quota/write failure must be propagated and roll back the attempted record.
+  await root.locator('[data-ab-tab="documents"]').click();
+  form=root.locator('[data-ab-form]');
+  await form.locator('input[name="title"]').fill('Synthetic failed storage write');
+  await form.locator('select[name="patientId"]').selectOption(patientId);
+  await form.locator('select[name="documentType"]').selectOption('Befund');
+  await form.locator('input[name="documentFile"]').setInputFiles({
+    name:'quota-failure.txt',
+    mimeType:'text/plain',
+    buffer:Buffer.from('SYNTHETIC_QUOTA_FAILURE','utf8')
+  });
+  const vaultBeforeQuotaFailure=await page.evaluate(key=>localStorage.getItem(key),KEY);
+  await page.evaluate(key=>{
+    const original=Storage.prototype.setItem;
+    window.__haldoOriginalStorageSetItem=original;
+    window.__haldoQuotaAttempted=false;
+    Storage.prototype.setItem=function(name,value){
+      if(name===key){window.__haldoQuotaAttempted=true;throw new DOMException('Synthetic quota failure','QuotaExceededError');}
+      return original.call(this,name,value);
+    };
+  },'haldo_'+KEY);
+  await form.locator('button[type="submit"]').click();
+  await page.waitForFunction(()=>window.__haldoQuotaAttempted===true,null,{timeout:5000});
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),KEY),vaultBeforeQuotaFailure,
+    'A failed storage write must not replace the last confirmed encrypted vault.');
+  assert.equal(await root.locator('.hdp154-record').filter({hasText:'Synthetic failed storage write'}).count(),0,
+    'A record whose storage write failed must be rolled back in memory.');
+  await page.evaluate(()=>{
+    if(window.__haldoOriginalStorageSetItem)Storage.prototype.setItem=window.__haldoOriginalStorageSetItem;
+    delete window.__haldoOriginalStorageSetItem;
+  });
+
   // Closing the vault during a pending file read must discard the upload and never write.
   await root.locator('[data-ab-tab="documents"]').click();
   form=root.locator('[data-ab-form]');
@@ -269,8 +302,9 @@ try{
   console.log('PASS Patient/case deletion is blocked while new medical records reference them.');
   console.log('PASS Pending medical attachments are discarded after the Arztbuch window closes.');
   console.log('PASS Granted/revoked consents are immutable in the UI.');
+  console.log('PASS Failed storage writes preserve the last valid vault and roll back the attempted record.');
   console.log('PASS Medical metadata and attachment content are encrypted at rest.');
-  console.log('HalDo Arztbuch documents/consents/referrals browser: 10/10 checks passed.');
+  console.log('HalDo Arztbuch documents/consents/referrals browser: 11/11 checks passed.');
 } finally {
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
