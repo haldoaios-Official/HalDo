@@ -154,6 +154,26 @@ const catalogCoverage = catalogIds.map(id => ({
   exactFilenameMatch: (assetsByBasename.get(id) || []).length > 0,
   internalIdMatch: (assetsByBasename.get(id) || []).some(file => file.internalIdPresent)
 }));
+const indexSource = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
+const viewerArrayMatch = indexSource.match(/H\\.Anatomy3D=\\(function\\(\\)\\{\\s*const modelPaths=\\[([\\s\\S]*?)\\];/);
+const viewerModelPaths = viewerArrayMatch
+  ? [...viewerArrayMatch[1].matchAll(/['"]([^'"]+\\.glb)['"]/g)].map(match => match[1])
+  : [];
+const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\\.glb$/i, '')))];
+const viewerPathChecks = viewerModelPaths.map(modelPath => ({
+  path: modelPath,
+  exists: inspected.has(path.resolve(ROOT, modelPath))
+}));
+async function exists(relativePath) {
+  try { await fs.access(path.join(ROOT, relativePath)); return true; }
+  catch { return false; }
+}
+const modelInfrastructure = {
+  manifestPresent: await exists('models/manifest.json'),
+  sourceRegistryPresent: await exists('models/sources.json'),
+  catalogPresent: await exists('models/catalog.js'),
+  loaderPresent: await exists('models/loader.js')
+};
 const replicaGroups = new Map();
 for (const pair of pairs) {
   const name = path.basename(pair.base).toLowerCase();
@@ -168,6 +188,11 @@ const report = {
   filesDecoded: inspected.size,
   decodeErrors: errors.length,
   pairedLeftRight: pairs.length,
+  viewerConfiguredModelPaths: viewerModelPaths.length,
+  viewerUniqueBoneIds: viewerUniqueIds.length,
+  viewerPathsPresent: viewerPathChecks.filter(item => item.exists).length,
+  viewerPathsMissing: viewerPathChecks.filter(item => !item.exists),
+  modelInfrastructure,
   catalogBoneIds: catalogIds.length,
   catalogIdsWithFilenameMatch: catalogCoverage.filter(item => item.exactFilenameMatch).length,
   catalogIdsWithInternalIdMatch: catalogCoverage.filter(item => item.internalIdMatch).length,
