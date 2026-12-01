@@ -54,7 +54,7 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 | Teilweise browsergetestet | 2 |
 | Individuelle Funktionsabnahme offen | 84 |
 | A–Z-Kategorie-IDs ohne Registry-Eintrag | 44 |
-| Registry-Apps ohne A–Z-Zuordnung | 22 |
+| Registry-Apps ohne A–Z-Zuordnung | 16 |
 
 Die beiden Teilnachweise gelten ausschließlich für:
 - **System Center:** 8/8 vorhandene Browser-Smoke-Prüfschritte im letzten erfolgreichen Lauf.
@@ -62,7 +62,7 @@ Die beiden Teilnachweise gelten ausschließlich für:
 
 Diese Zahlen sind keine Aussage, dass die beiden Apps vollständig freigegeben wären. Bei beiden bleiben die vollständigen Release-Gates offen. Insbesondere werden die von System Center angezeigten Apps nicht dadurch als getestet gezählt, dass sie in der Liste erscheinen.
 
-Die 44 nicht aufgelösten A–Z-IDs sind ein eigener Integrationsbestand: Für jede ID muss entschieden werden, ob ein Modul existiert, eine Registry-/Startverknüpfung fehlt oder es noch eine Planung ist. Die 22 nicht zugeordneten Registry-Apps benötigen eine passende A–Z-Zuordnung oder eine dokumentierte Einstufung als System-/Sondermodul.
+Die 44 nicht aufgelösten A–Z-IDs sind ein eigener Integrationsbestand: Für jede ID muss entschieden werden, ob ein Modul existiert, eine Registry-/Startverknüpfung fehlt oder es noch eine Planung ist. Die 16 nicht zugeordneten Registry-Apps benötigen eine passende A–Z-Zuordnung oder eine dokumentierte Einstufung als System-/Sondermodul.
 
 ## 5. Technische Durchsetzung
 
@@ -76,7 +76,7 @@ Die 44 nicht aufgelösten A–Z-IDs sind ein eigener Integrationsbestand: Für j
 ## 6. Arbeitsreihenfolge für die offenen Apps
 
 1. **Registry- und Startpfad klären:** 44 Kategorie-IDs einzeln gegen Registry, Moduldateien und Launcher prüfen.
-2. **Fehlende Kategorien klären:** 22 Registry-Apps zuordnen oder als System-/Sondermodule dokumentieren.
+2. **Fehlende Kategorien klären:** 16 Registry-Apps zuordnen oder als System-/Sondermodule dokumentieren.
 3. **App-Module einzeln prüfen:** aktive Implementierung finden; alte/standalone Dateien nicht mit dem tatsächlich gestarteten Modul verwechseln.
 4. **App-spezifische Abnahmetests ergänzen:** reale Nutzerabläufe, Speicherung, Fehler- und Wiederherstellungsfälle.
 5. **Mobil-/Barrierefreiheit und Datenschutz prüfen.**
