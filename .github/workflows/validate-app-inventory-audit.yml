@@ -11,7 +11,6 @@ name: Validate HalDo App Inventory Audit
 
 on:
   pull_request:
-    branches: [main]
     paths:
       - 'index.html'
       - 'HALDO_MASTERPLAN.md'
