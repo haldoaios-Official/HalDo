@@ -34,7 +34,7 @@ assert.match(source, /Eine Überweisungserstellung oder PDF-Ausgabe ist noch nic
 assert.match(source, /Browser-App kann den WLAN-Hotspot des Betriebssystems nicht selbst ein- oder ausschalten/);
 assert.match(source, /Beispielauswahl, keine vollständige A–Z-Datenbank/);
 assert.match(source, /schematische 3D-Lernansicht/i);
-assert.match(source, /delete persisted\.insurance\?\.number/);
+assert.match(source, /delete persisted\\.insurance;/);
 assert.match(source, /state\.chatHistory = saved\.chatHistory/);
 assert.doesNotMatch(source, /Object\.assign\(state, JSON\.parse\(raw\)\)/, 'Loaded localStorage data must not be blindly merged into the state object');
 
