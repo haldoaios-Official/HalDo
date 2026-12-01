@@ -28,7 +28,7 @@ assert.match(dashboard, /state\.vitals\?\.water/);
 assert.doesNotMatch(dashboard, /120\/80|95|75|1\.5/, 'The dashboard must not invent patient measurements');
 
 assert.match(source, /\['cyan', 'purple', 'green', 'gold'\]/, 'The green theme key must match the theme registry');
-assert.match(source, /Keine Verbindung zu einem KI-Dienst/);
+assert.match(source, /keine Verbindung zu einem KI-Dienst/i);
 assert.match(source, /Diese Aktionen sind deshalb deaktiviert/);
 assert.match(source, /Eine Überweisungserstellung oder PDF-Ausgabe ist noch nicht implementiert/);
 assert.match(source, /Browser-App kann den WLAN-Hotspot des Betriebssystems nicht selbst ein- oder ausschalten/);
@@ -42,5 +42,5 @@ console.log('PASS HTML escaping helper encodes text and attribute metacharacters
 console.log('PASS Persisted chat and local hotspot values are rendered safely.');
 console.log('PASS Dashboard no longer displays invented health measurements.');
 console.log('PASS Demo-only AI, hardware, IoT, medical catalog and anatomy claims are labelled honestly.');
-console.log('PASS Theme palette keys are consistent and saved state is allow-listed.');
+console.log('PASS Theme palette keys are consistent and loaded state is type-checked.');
 console.log('HalDo Arztbuch safety contract: 5/5 groups passed.');
