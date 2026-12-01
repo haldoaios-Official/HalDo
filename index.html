@@ -11167,7 +11167,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var MAX_VAULT_PLAIN_BYTES=MAX_VAULT_CIPHER_BYTES-16;
     var MAX_VAULT_FILE_BYTES=3*1024*1024;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
-    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,editingId=null;
+    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,importGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','vitals','care','notes'];
     var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],vitals:[],care:[],notes:[]};}
@@ -11429,13 +11429,15 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         var input=event.target.closest('[data-ab-import]');
         if(!input||!input.files||!input.files.length)return;
         var file=input.files[0];input.value='';
+        var importAttempt=++importGeneration;
+        var unlockAttempt=unlockGeneration;
         if(unlocked){notify('Bitte sperre den aktuellen Tresor vor dem Import einer Sicherung.','error');return;}
         if(!file||file.size<2||file.size>MAX_VAULT_FILE_BYTES){
           renderLock(root,'Die Sicherungsdatei ist leer oder überschreitet die erlaubte Dateigröße von 3 MB.');return;
         }
         try{
           var raw=await file.text();
-          if(!root.isConnected)return;
+          if(!root.isConnected||importAttempt!==importGeneration||unlockAttempt!==unlockGeneration||unlocked)return;
           if(raw.length>MAX_VAULT_FILE_BYTES)throw new Error('Die Sicherungsdatei ist zu groß.');
           var imported=JSON.parse(raw);
           validateVault(imported);
@@ -11448,13 +11450,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           }finally{
             passphrase='';
           }
-          if(!root.isConnected)return;
+          if(!root.isConnected||importAttempt!==importGeneration||unlockAttempt!==unlockGeneration||unlocked)return;
           var existing=!!storeGet(KEY,null);
           var question=existing
             ?'Die aktuelle verschlüsselte Arztbuch-Akte wird durch diese Sicherung ersetzt. Exportiere deine aktuelle Akte vorher, falls du sie behalten möchtest. Fortfahren?'
             :'Diese verschlüsselte Sicherung in diesem Browser wiederherstellen?';
           if(!window.confirm(question))return;
-          if(!root.isConnected)return;
+          if(!root.isConnected||importAttempt!==importGeneration||unlockAttempt!==unlockGeneration||unlocked)return;
           if(!storeSet(KEY,imported)){
             renderLock(root,'Import fehlgeschlagen. Die bisherige Sicherung wurde nicht bestätigt und bleibt erhalten.');return;
           }
