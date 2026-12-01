@@ -245,9 +245,27 @@ try {
   pass('Video Studio: MediaStream-Setupfehler wird angezeigt und Export-Schaltfläche zuverlässig wieder aktiviert.');
 
   // Test a real export from the imported source clip.
-  const realExport = page.waitForEvent('download', {timeout:30000});
+  const realExport = page.waitForEvent('download', {timeout:30000})
+    .then(download => ({download}))
+    .catch(error => ({error:error.message}));
   await videoRoot.locator('#hdvs-export').click();
-  const videoDownload = await realExport;
+  await page.waitForFunction(() => {
+    const status = document.querySelector('.hdvs-root #hdvs-status');
+    return status && /Export abgeschlossen|Videoexport fehlgeschlagen/.test(status.textContent);
+  }, null, {timeout:20000});
+  const exportState = await videoRoot.evaluate(root => ({
+    status:root.querySelector('#hdvs-status')?.textContent || '',
+    currentTime:root.querySelector('#hdvs-preview')?.currentTime || 0,
+    duration:root.querySelector('#hdvs-preview')?.duration || 0,
+    paused:root.querySelector('#hdvs-preview')?.paused,
+    readyState:root.querySelector('#hdvs-preview')?.readyState,
+    progress:root.querySelector('[data-progress]')?.style.width || ''
+  }));
+  assert.match(exportState.status, /Export abgeschlossen/,
+    'Produktiver Videoexport nicht abgeschlossen: ' + JSON.stringify(exportState));
+  const downloadResult = await realExport;
+  assert.ok(downloadResult.download, 'Kein Download nach erfolgreichem Export: ' + String(downloadResult.error || 'unbekannt'));
+  const videoDownload = downloadResult.download;
   const videoPath = await videoDownload.path();
   const videoBytes = await fs.readFile(videoPath);
   assert.ok(videoBytes.length > 1000, 'Videoexport hat keine verwertbaren Mediendaten erzeugt.');
