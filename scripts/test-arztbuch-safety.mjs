@@ -36,7 +36,7 @@ assert.match(source, /Beispielauswahl, keine vollständige A–Z-Datenbank/);
 assert.match(source, /schematische 3D-Lernansicht/i);
 assert.match(source, /haldo\.arztbuch\.ui\.v19/);
 const persistenceStart = source.indexOf('function saveState()');
-const persistenceEnd = source.indexOf('// ═══════════════════════════════════════════════════════\n  // 8. MOUNT', persistenceStart);
+const persistenceEnd = source.indexOf('function mount(target)', persistenceStart);
 assert.ok(persistenceStart >= 0 && persistenceEnd > persistenceStart, 'UI preference persistence block must exist');
 const persistence = source.slice(persistenceStart, persistenceEnd);
 assert.match(persistence, /const preferences =/);
