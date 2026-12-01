@@ -11212,7 +11212,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var MAX_VAULT_PLAIN_BYTES=MAX_VAULT_CIPHER_BYTES-16;
     var MAX_VAULT_FILE_BYTES=3*1024*1024;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
-    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,tab='overview',unlockGeneration=0,editingId=null;
+    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','notes'];
     var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,details:3000};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],notes:[]};}
@@ -11254,6 +11254,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function deriveKey(passphrase,salt){
       return window.crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']).then(function(baseKey){
         return window.crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITERATIONS,hash:'SHA-256'},baseKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+      });
+    }
+    function verifyVaultPayload(stored,passphrase){
+      var decoded=validateVault(stored);
+      if(typeof passphrase!=='string'||passphrase.length<8)return Promise.reject(new Error('Die Passphrase muss mindestens 8 Zeichen haben.'));
+      return deriveKey(passphrase,decoded.salt).then(function(key){
+        return window.crypto.subtle.decrypt({name:'AES-GCM',iv:decoded.iv},key,decoded.cipher);
+      }).then(function(plain){
+        var parsed=JSON.parse(decoder.decode(plain));
+        if(!validData(parsed))throw new Error('Die entschlüsselten Einträge haben ein ungültiges Format oder überschreiten die erlaubten Grenzen.');
+        return true;
       });
     }
     function encryptAndSave(){
@@ -11329,8 +11340,28 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       return 'HalDo KI hilft dir, selbst eingetragene Gesundheitsinformationen zu organisieren und vorzulesen. Sie kann keine Diagnose stellen, Laborwerte medizinisch beurteilen oder Medikamente empfehlen. Was möchtest du in deinem Arztbuch nachschlagen?';
     }
     function open(){
+      var existingRoot=currentRoot&&currentRoot.isConnected?currentRoot:null;
+      var existingWindow=existingRoot?existingRoot.closest('.window'):null;
+      if(existingWindow&&existingWindow.style.opacity!=='0'){
+        existingWindow.style.display='';
+        if(H.Win&&typeof H.Win.focus==='function')H.Win.focus(existingWindow);
+        return;
+      }
+      var pendingWindow=currentWindowId?document.getElementById(currentWindowId):null;
+      if(pendingWindow&&pendingWindow.style.opacity!=='0'){
+        pendingWindow.style.display='';
+        if(H.Win&&typeof H.Win.focus==='function')H.Win.focus(pendingWindow);
+        return;
+      }
+      if(existingRoot||pendingWindow)lock();
+      currentRoot=null;currentWindowId=null;
       tab='overview';editingId=null;
-      openRoot('🩺 HalDo Arztbuch Pro',uid('hdp154-medical'),{w:690,h:800},mount);
+      var rootId=uid('hdp154-medical');
+      currentWindowId=H.Win.open('🩺 HalDo Arztbuch Pro','<div class="hdp154-root" id="'+esc(rootId)+'"></div>',{w:690,h:800});
+      window.setTimeout(function(){
+        var root=document.getElementById(rootId);
+        if(root&&root.isConnected)mount(root);
+      },65);
     }
     function renderImportPanel(){
       var inputId=uid('ab-import-file');
@@ -11421,7 +11452,12 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(!supportsCrypto()){renderLock(root,'Dieser Browser stellt Web Crypto nicht in einem sicheren Kontext bereit. Öffne HalDo über HTTPS in einem aktuellen Browser.');return;}
       renderLock(root,'');
       var observer=new MutationObserver(function(){
-        if(!root.isConnected){observer.disconnect();unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;editingId=null;currentRoot=null;}
+        if(!root.isConnected){
+          observer.disconnect();
+          if(currentRoot===root){
+            unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;editingId=null;currentRoot=null;currentWindowId=null;
+          }
+        }
       });
       observer.observe(document.body,{childList:true,subtree:true});
       root.addEventListener('change',async function(event){
@@ -11438,11 +11474,20 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(raw.length>MAX_VAULT_FILE_BYTES)throw new Error('Die Sicherungsdatei ist zu groß.');
           var imported=JSON.parse(raw);
           validateVault(imported);
+          var passphrase=window.prompt('Gib die ursprüngliche Passphrase ein, um die Sicherung vor dem Import zu authentifizieren.','');
+          if(passphrase===null)return;
+          try{
+            await verifyVaultPayload(imported,passphrase);
+          }finally{
+            passphrase='';
+          }
+          if(!root.isConnected)return;
           var existing=!!storeGet(KEY,null);
           var question=existing
             ?'Die aktuelle verschlüsselte Arztbuch-Akte wird durch diese Sicherung ersetzt. Exportiere deine aktuelle Akte vorher, falls du sie behalten möchtest. Fortfahren?'
             :'Diese verschlüsselte Sicherung in diesem Browser wiederherstellen?';
           if(!window.confirm(question))return;
+          if(!root.isConnected)return;
           if(!storeSet(KEY,imported)){
             renderLock(root,'Import fehlgeschlagen. Die bisherige Sicherung wurde nicht bestätigt und bleibt erhalten.');return;
           }
