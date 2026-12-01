@@ -53,7 +53,9 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 | Vollständig freigegeben | 0 |
 | Teilweise browsergetestet | 2 |
 | Individuelle Funktionsabnahme offen | 84 |
-| A–Z-Kategorie-IDs ohne Registry-Eintrag | 44 |
+| Konfigurierte A–Z-Verweise | 147 (114 unterschiedliche IDs) |
+| Davon im App-Browser sichtbar | 103 Platzierungen (70 unterschiedliche Apps) |
+| Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 16 |
 
 Die beiden Teilnachweise gelten ausschließlich für:
@@ -62,7 +64,7 @@ Die beiden Teilnachweise gelten ausschließlich für:
 
 Diese Zahlen sind keine Aussage, dass die beiden Apps vollständig freigegeben wären. Bei beiden bleiben die vollständigen Release-Gates offen. Insbesondere werden die von System Center angezeigten Apps nicht dadurch als getestet gezählt, dass sie in der Liste erscheinen.
 
-Die 44 nicht aufgelösten A–Z-IDs sind ein eigener Integrationsbestand: Für jede ID muss entschieden werden, ob ein Modul existiert, eine Registry-/Startverknüpfung fehlt oder es noch eine Planung ist. Die 16 nicht zugeordneten Registry-Apps benötigen eine passende A–Z-Zuordnung oder eine dokumentierte Einstufung als System-/Sondermodul.
+Die 147/114 Zahlen beschreiben die konfigurierten A–Z-Verweise einschließlich Einträgen ohne Registry-Datensatz. Der aktive App-Browser filtert solche Verweise heraus und zeigt 103 Platzierungen für 70 unterschiedliche registrierte Apps. Die 44 Kategorie-IDs ohne Registry-Eintrag sind deshalb nicht sichtbar. Zusätzlich haben 16 Registry-Apps noch keine A–Z-Zuordnung und benötigen eine passende Kategorie oder eine dokumentierte Einstufung als System-/Sondermodul.
 
 ## 5. Technische Durchsetzung
 
