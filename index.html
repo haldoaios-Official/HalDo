@@ -904,6 +904,165 @@ HalDo.Avatar = (() => {
   return { init, setState };
 })();
 
+/* ---------- SAFE MATH ENGINE ---------- */
+HalDo.SafeMath = (() => {
+  const MAX_LENGTH = 256;
+  const MAX_TOKENS = 128;
+  const FUNCTIONS = {
+    abs: { fn: Math.abs, min: 1, max: 1 },
+    sqrt: { fn: Math.sqrt, min: 1, max: 1 },
+    sin: { fn: Math.sin, min: 1, max: 1 },
+    cos: { fn: Math.cos, min: 1, max: 1 },
+    tan: { fn: Math.tan, min: 1, max: 1 },
+    log: { fn: Math.log10, min: 1, max: 1 },
+    ln: { fn: Math.log, min: 1, max: 1 },
+    exp: { fn: Math.exp, min: 1, max: 1 },
+    round: { fn: Math.round, min: 1, max: 1 },
+    floor: { fn: Math.floor, min: 1, max: 1 },
+    ceil: { fn: Math.ceil, min: 1, max: 1 },
+    min: { fn: Math.min, min: 1, max: 32 },
+    max: { fn: Math.max, min: 1, max: 32 },
+    pow: { fn: Math.pow, min: 2, max: 2 }
+  };
+
+  const factorial = value => {
+    if (!Number.isInteger(value) || value < 0 || value > 170) {
+      throw new Error('Fakultät ist nur für ganze Zahlen von 0 bis 170 erlaubt.');
+    }
+    let result = 1;
+    for (let i = 2; i <= value; i++) result *= i;
+    return result;
+  };
+
+  const evaluate = expression => {
+    if (typeof expression !== 'string' || !expression.trim()) {
+      throw new Error('Bitte einen mathematischen Ausdruck eingeben.');
+    }
+    if (expression.length > MAX_LENGTH) {
+      throw new Error('Der Ausdruck ist zu lang (maximal 256 Zeichen).');
+    }
+
+    const pattern = /\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+|π|√|²)|(\*\*|[(),+\-*/%!]))/y;
+    const tokens = [];
+    let position = 0;
+    while (position < expression.length) {
+      if (!expression.slice(position).trim()) break;
+      pattern.lastIndex = position;
+      const match = pattern.exec(expression);
+      if (!match) throw new Error('Ungültiges Zeichen oder nicht unterstützter Ausdruck.');
+      position = pattern.lastIndex;
+      if (match[1] !== undefined) {
+        tokens.push({ type: 'number', value: Number(match[1] + (match[2] || '')) });
+      } else if (match[3] !== undefined) {
+        const name = match[3] === 'π' ? 'pi' : match[3] === '√' ? 'sqrt' : match[3];
+        tokens.push({ type: name === '²' ? 'square' : 'name', value: name.toLowerCase() });
+      } else {
+        tokens.push({ type: 'symbol', value: match[4] });
+      }
+      if (tokens.length > MAX_TOKENS) throw new Error('Zu viele Rechenschritte im Ausdruck.');
+    }
+
+    let index = 0;
+    const peek = value => tokens[index] && tokens[index].value === value;
+    const take = () => tokens[index++];
+    const expect = value => {
+      if (!peek(value)) throw new Error('Erwartet wurde "' + value + '".');
+      return take();
+    };
+    const finite = value => {
+      if (!Number.isFinite(value)) throw new Error('Das Ergebnis ist nicht endlich oder mathematisch nicht definiert.');
+      return value;
+    };
+
+    const parsePrimary = () => {
+      const token = take();
+      if (!token) throw new Error('Der Ausdruck ist unvollständig.');
+      if (token.type === 'number') return finite(token.value);
+      if (token.value === '(') {
+        const value = parseAdditive();
+        expect(')');
+        return value;
+      }
+      if (token.type === 'name') {
+        if (token.value === 'pi') return Math.PI;
+        if (token.value === 'e') return Math.E;
+        const spec = FUNCTIONS[token.value];
+        if (!spec) throw new Error('Unbekannte Konstante oder Funktion: ' + token.value);
+        expect('(');
+        const args = [];
+        if (!peek(')')) {
+          do {
+            args.push(parseAdditive());
+            if (!peek(',')) break;
+            take();
+          } while (true);
+        }
+        expect(')');
+        if (args.length < spec.min || args.length > spec.max) {
+          throw new Error('Falsche Anzahl von Argumenten für ' + token.value + '.');
+        }
+        return finite(spec.fn(...args));
+      }
+      throw new Error('Unerwartetes Zeichen im Ausdruck.');
+    };
+
+    const parsePostfix = () => {
+      let value = parsePrimary();
+      while (peek('!') || (tokens[index] && tokens[index].type === 'square')) {
+        const token = take();
+        value = token.type === 'square' ? finite(value * value) : finite(factorial(value));
+      }
+      return value;
+    };
+
+    const parsePower = () => {
+      const value = parsePostfix();
+      if (peek('**')) {
+        take();
+        return finite(Math.pow(value, parseUnary()));
+      }
+      return value;
+    };
+
+    const parseUnary = () => {
+      if (peek('+')) { take(); return parseUnary(); }
+      if (peek('-')) { take(); return -parseUnary(); }
+      return parsePower();
+    };
+
+    const parseMultiplicative = () => {
+      let value = parseUnary();
+      while (peek('*') || peek('/') || peek('%')) {
+        const operator = take().value;
+        const right = parseUnary();
+        if ((operator === '/' || operator === '%') && right === 0) {
+          throw new Error('Division oder Modulo durch null ist nicht erlaubt.');
+        }
+        value = finite(operator === '*' ? value * right :
+          operator === '/' ? value / right : value % right);
+      }
+      return value;
+    };
+
+    const parseAdditive = () => {
+      let value = parseMultiplicative();
+      while (peek('+') || peek('-')) {
+        const operator = take().value;
+        const right = parseMultiplicative();
+        value = finite(operator === '+' ? value + right : value - right);
+      }
+      return value;
+    };
+
+    if (!tokens.length) throw new Error('Bitte einen mathematischen Ausdruck eingeben.');
+    const result = parseAdditive();
+    if (index !== tokens.length) throw new Error('Unerwarteter Rest im Ausdruck.');
+    return finite(result);
+  };
+
+  return Object.freeze({ evaluate });
+})();
+
 /* ---------- CHAT ---------- */
 HalDo.Chat = (() => {
   const responses = {
@@ -929,7 +1088,7 @@ HalDo.Chat = (() => {
     if (t.match(/\d+\s*[-+*/]\s*\d+/)) {
       try {
         const expr = t.match(/[\d.]+(?:\s*[-+*/]\s*[\d.]+)+/)[0];
-        const result = eval(expr);
+        const result = HalDo.SafeMath.evaluate(expr);
         return `Ergebnis: ${expr} = ${result}`;
       } catch(e) {}
     }
@@ -1221,9 +1380,9 @@ HalDo.Calc = {
       const inp = document.getElementById('calc-input'), res = document.getElementById('calc-result');
       const evalExpr = () => {
         try {
-          const v = inp.value.replace(/[^0-9+\-*/.() ]/g, '');
+          const v = inp.value.trim();
           if (!v) { res.textContent = ''; return; }
-          const r = Function('"use strict"; return (' + v + ')')();
+          const r = HalDo.SafeMath.evaluate(v);
           res.textContent = '= ' + r;
         } catch(e) { res.textContent = ''; }
       };
@@ -1878,99 +2037,181 @@ HalDo.Tasks = (() => {
 /* ------------- 2.2 NOTES (überschreibt) ------------- */
 HalDo.Notes = (() => {
   const KEY = 'haldo_notes_v1';
-  const all = () => HalDo.Store.get(KEY, []);
-  const save = (arr) => HalDo.Store.set(KEY, arr);
+  const asText = value => typeof value === 'string' ? value : '';
+  const all = () => {
+    const stored = HalDo.Store.get(KEY, []);
+    return Array.isArray(stored) ? stored : [];
+  };
+  const save = arr => HalDo.Store.set(KEY, arr);
   const add = (title, body, opts = {}) => {
     const ns = all();
-    const n = { id: 'n_' + Date.now(), title, body, cat: opts.cat || 'Allgemein', ts: Date.now() };
-    ns.unshift(n); save(ns); return n;
+    const note = {
+      id: 'n_' + Date.now(),
+      title: asText(title),
+      body: asText(body),
+      cat: asText(opts.cat) || 'Allgemein',
+      ts: Date.now()
+    };
+    ns.unshift(note);
+    save(ns);
+    return note;
   };
-  const remove = (id) => save(all().filter(x => x.id !== id));
-  const search = (q) => {
-    const t = q.toLowerCase();
-    return all().filter(n => (n.title || '').toLowerCase().includes(t) || (n.body || '').toLowerCase().includes(t));
+  const remove = id => save(all().filter(note => String(note?.id ?? '') !== String(id)));
+  const search = query => {
+    const term = asText(query).toLowerCase();
+    return all().filter(note =>
+      asText(note?.title).toLowerCase().includes(term) ||
+      asText(note?.body).toLowerCase().includes(term)
+    );
   };
 
-  const render = (root, q = '') => {
-    const notes = q ? search(q) : all();
-    root.innerHTML = `
-      <div style="padding:4px">
-        <div style="display:flex;gap:6px;margin-bottom:10px">
-          <input id="nt-search" placeholder="🔍 Suchen…" value="${q}" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:13px">
-          <button id="nt-new" class="chip active" style="min-width:60px">+</button>
-        </div>
-        <div id="nt-list" style="max-height:340px;overflow-y:auto">
-          ${notes.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Keine Notizen</p>' :
-            notes.map(n => `
-              <div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2);cursor:pointer" data-edit="${n.id}">
-                <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-                  <strong style="font-size:14px">${n.title || '(ohne Titel)'}</strong>
-                  <span data-del="${n.id}" style="opacity:.5;cursor:pointer;min-width:24px;text-align:center">🗑</span>
-                </div>
-                <div style="font-size:12px;opacity:.7;margin-top:4px;white-space:pre-wrap">${(n.body || '').slice(0, 120)}${(n.body || '').length > 120 ? '…' : ''}</div>
-                <div style="font-size:10px;opacity:.5;margin-top:6px">${n.cat} · ${new Date(n.ts).toLocaleDateString('de-DE')}</div>
-              </div>
-            `).join('')}
-        </div>
-      </div>
-    `;
-    const sr = root.querySelector('#nt-search');
-    sr.oninput = () => render(root, sr.value);
-    root.querySelector('#nt-new').onclick = () => {
-      const r2 = root.parentElement;
-      root.innerHTML = `
-        <div style="padding:4px">
-          <input id="nt-title" placeholder="Titel…" style="width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px">
-          <textarea id="nt-body" placeholder="Inhalt…" style="width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px"></textarea>
-          <div style="display:flex;gap:6px">
-            <button id="nt-save" class="chip active" style="flex:1;padding:11px">💾 Speichern</button>
-            <button id="nt-cancel" class="chip" style="flex:1;padding:11px">Abbrechen</button>
-          </div>
-        </div>
-      `;
-      root.querySelector('#nt-save').onclick = () => {
-        const t = root.querySelector('#nt-title').value.trim();
-        const b = root.querySelector('#nt-body').value.trim();
-        if (!t && !b) return;
-        add(t, b); HalDo.Sound.play('success'); HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
-        render(root);
-      };
-      root.querySelector('#nt-cancel').onclick = () => render(root);
-    };
-    root.querySelectorAll('[data-del]').forEach(el => el.onclick = (e) => {
-      e.stopPropagation();
-      if (confirm('Löschen?')) { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root, q); }
+  const make = (tag, className, cssText) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (cssText) element.style.cssText = cssText;
+    return element;
+  };
+
+  const renderEditor = (root, note = null, query = '') => {
+    if (!root) return;
+    root.replaceChildren();
+
+    const wrapper = make('div', '', 'padding:4px');
+    const title = make('input');
+    title.id = 'nt-title';
+    title.placeholder = 'Titel…';
+    title.value = asText(note?.title);
+    title.style.cssText = 'width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px';
+
+    const body = make('textarea');
+    body.id = 'nt-body';
+    body.placeholder = 'Inhalt…';
+    body.value = asText(note?.body);
+    body.style.cssText = 'width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px';
+
+    const actions = make('div', '', 'display:flex;gap:6px');
+    const saveButton = make('button', 'chip active', 'flex:1;padding:11px');
+    saveButton.id = 'nt-save';
+    saveButton.type = 'button';
+    saveButton.textContent = '💾 Speichern';
+    const cancelButton = make('button', 'chip', 'flex:1;padding:11px');
+    cancelButton.id = 'nt-cancel';
+    cancelButton.type = 'button';
+    cancelButton.textContent = note ? 'Zurück' : 'Abbrechen';
+
+    saveButton.addEventListener('click', () => {
+      const nextTitle = title.value.trim();
+      const nextBody = body.value.trim();
+      if (!nextTitle && !nextBody) return;
+
+      if (note) {
+        const notes = all();
+        const existing = notes.find(item => String(item?.id ?? '') === String(note.id));
+        if (!existing) return;
+        existing.title = nextTitle;
+        existing.body = nextBody;
+        save(notes);
+      } else {
+        add(nextTitle, nextBody);
+      }
+      HalDo.Sound.play('success');
+      HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
+      render(root, query);
     });
-    root.querySelectorAll('[data-edit]').forEach(el => el.onclick = () => {
-      const n = all().find(x => x.id === el.dataset.edit);
-      if (!n) return;
-      root.innerHTML = `
-        <div style="padding:4px">
-          <input id="nt-title" value="${n.title}" style="width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px">
-          <textarea id="nt-body" style="width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px">${n.body}</textarea>
-          <div style="display:flex;gap:6px">
-            <button id="nt-save" class="chip active" style="flex:1;padding:11px">💾 Speichern</button>
-            <button id="nt-cancel" class="chip" style="flex:1;padding:11px">Zurück</button>
-          </div>
-        </div>
-      `;
-      root.querySelector('#nt-save').onclick = () => {
-        const ns = all(); const x = ns.find(y => y.id === n.id);
-        x.title = root.querySelector('#nt-title').value.trim();
-        x.body = root.querySelector('#nt-body').value.trim();
-        save(ns); HalDo.Sound.play('success'); render(root, q);
-      };
-      root.querySelector('#nt-cancel').onclick = () => render(root, q);
-    });
+    cancelButton.addEventListener('click', () => render(root, query));
+
+    actions.append(saveButton, cancelButton);
+    wrapper.append(title, body, actions);
+    root.appendChild(wrapper);
+  };
+
+  const render = (root, query = '') => {
+    if (!root) return;
+    const term = asText(query);
+    const notes = term ? search(term) : all();
+    root.replaceChildren();
+
+    const wrapper = make('div', '', 'padding:4px');
+    const toolbar = make('div', '', 'display:flex;gap:6px;margin-bottom:10px');
+    const searchInput = make('input');
+    searchInput.id = 'nt-search';
+    searchInput.placeholder = '🔍 Suchen…';
+    searchInput.value = term;
+    searchInput.style.cssText = 'flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:13px';
+
+    const newButton = make('button', 'chip active');
+    newButton.id = 'nt-new';
+    newButton.type = 'button';
+    newButton.style.minWidth = '60px';
+    newButton.textContent = '+';
+    toolbar.append(searchInput, newButton);
+
+    const list = make('div');
+    list.id = 'nt-list';
+    list.style.cssText = 'max-height:340px;overflow-y:auto';
+
+    if (!notes.length) {
+      const empty = make('p', '', 'text-align:center;opacity:.5;padding:20px');
+      empty.textContent = 'Keine Notizen';
+      list.appendChild(empty);
+    } else {
+      notes.forEach(note => {
+        const noteId = String(note?.id ?? '');
+        const card = make('div', 'nt-note', 'padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2);cursor:pointer');
+        const header = make('div', '', 'display:flex;justify-content:space-between;align-items:start;gap:8px');
+        const title = make('strong', '', 'font-size:14px');
+        title.textContent = asText(note?.title) || '(ohne Titel)';
+
+        const deleteButton = make('button', 'nt-delete', 'opacity:.65;cursor:pointer;min-width:32px;text-align:center;background:transparent;border:0;color:inherit');
+        deleteButton.type = 'button';
+        deleteButton.textContent = '🗑';
+        deleteButton.title = 'Notiz löschen';
+
+        const preview = make('div', '', 'font-size:12px;opacity:.7;margin-top:4px;white-space:pre-wrap');
+        const noteBody = asText(note?.body);
+        preview.textContent = noteBody.slice(0, 120) + (noteBody.length > 120 ? '…' : '');
+
+        const metadata = make('div', '', 'font-size:10px;opacity:.5;margin-top:6px');
+        const timestamp = new Date(Number(note?.ts));
+        const dateLabel = Number.isFinite(timestamp.getTime()) ? timestamp.toLocaleDateString('de-DE') : '';
+        metadata.textContent = (asText(note?.cat) || 'Allgemein') + (dateLabel ? ' · ' + dateLabel : '');
+
+        header.append(title, deleteButton);
+        card.append(header, preview, metadata);
+        card.addEventListener('click', () => {
+          const latest = all().find(item => String(item?.id ?? '') === noteId);
+          if (latest) renderEditor(root, latest, term);
+        });
+        deleteButton.addEventListener('click', event => {
+          event.stopPropagation();
+          if (confirm('Löschen?')) {
+            remove(noteId);
+            HalDo.Sound.play('tap');
+            render(root, term);
+          }
+        });
+        list.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener('input', () => render(root, searchInput.value));
+    newButton.addEventListener('click', () => renderEditor(root, null, term));
+    wrapper.append(toolbar, list);
+    root.appendChild(wrapper);
   };
 
   const openApp = () => {
-    HalDo.Win.open('📝 HalDo Notes Advanced', '<div id="nt-root"></div>', { w: 420, h: 580 });
-    setTimeout(() => render(document.getElementById('nt-root')), 80);
+    const id = HalDo.Win.open('📝 HalDo Notes Advanced', '<div id="nt-root"></div>', { w: 420, h: 580 });
+    setTimeout(() => {
+      const win = document.getElementById(id);
+      const root = win ? win.querySelector('#nt-root') : null;
+      render(root);
+    }, 80);
+    return id;
   };
+
   return { add, remove, all, search, open: openApp };
 })();
-
 /* ------------- 2.3 HABITS ------------- */
 HalDo.Habits = (() => {
   const KEY = 'haldo_habits_v1';
@@ -3183,7 +3424,7 @@ HalDo.Chat = (() => {
     // Math
     const math = t.match(/(-?\d+(?:\.\d+)?)\s*([-+*/])\s*(-?\d+(?:\.\d+)?)/);
     if (math) {
-      try { return `${math[1]} ${math[2]} ${math[3]} = ${eval(math[0])} 🧮`; } catch(e) {}
+      try { return `${math[1]} ${math[2]} ${math[3]} = ${HalDo.SafeMath.evaluate(math[0])} 🧮`; } catch(e) {}
     }
     return pick([
       'Interessant, Bruder! 🤔 Ich lerne noch. Frag mich z.B. "Wie ist das Wetter?", "Erzähl über Melek Taus", "Wie spät ist es?" oder "Fahrschule".',
@@ -4002,12 +4243,9 @@ HalDo.Calc = {
       const historyList = [];
       const evalExpr = () => {
         try {
-          let v = inp.value.replace(/[^0-9+\-*/.() ]/g, '');
+          const v = inp.value.trim();
           if (!v) { res.textContent = ''; return; }
-          v = v.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos').replace(/tan/g, 'Math.tan')
-               .replace(/log/g, 'Math.log10').replace(/ln/g, 'Math.log')
-               .replace(/√/g, 'Math.sqrt').replace(/π/g, 'Math.PI').replace(/e/g, 'Math.E');
-          const r = Function('"use strict"; return (' + v + ')')();
+          const r = HalDo.SafeMath.evaluate(v);
           res.textContent = '= ' + (Math.round(r * 1e10) / 1e10);
         } catch(e) { res.textContent = ''; }
       };
@@ -5454,8 +5692,8 @@ HalDo.MathSolver = {
             return;
           }
           // General expression
-          const v = inp.replace(/[^0-9+\-*/.() ]/g, '');
-          const result = Function('"use strict"; return (' + v + ')')();
+          const v = inp;
+          const result = HalDo.SafeMath.evaluate(v);
           res.innerHTML = `<span style="color:var(--accent)">= ${result}</span>`;
         } catch(e) { res.textContent = 'Fehler beim Lösen'; }
       };
