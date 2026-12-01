@@ -148,6 +148,8 @@ try{
     'Granted/revoked consents must not expose a delete action.');
   assert.equal(await consentCard.locator('[data-ab-revoke]').count(),0,
     'A revoked consent must not be revocable twice.');
+  assert.equal(await consentCard.locator('[data-ab-edit]').count(),0,
+    'Granted/revoked consents must be immutable in the UI.');
   const [consentPrint]=await Promise.all([
     page.waitForEvent('download'),
     consentCard.locator('[data-ab-print]').click()
@@ -226,6 +228,37 @@ try{
   await page.waitForTimeout(120);
   assert.equal(await caseCard.count(),1);
 
+  // Closing the vault during a pending file read must discard the upload and never write.
+  await root.locator('[data-ab-tab="documents"]').click();
+  form=root.locator('[data-ab-form]');
+  await form.locator('input[name="title"]').fill('Synthetic pending upload');
+  await form.locator('select[name="patientId"]').selectOption(patientId);
+  await form.locator('select[name="documentType"]').selectOption('Befund');
+  await form.locator('input[name="documentFile"]').setInputFiles({
+    name:'pending-report.txt',
+    mimeType:'text/plain',
+    buffer:Buffer.from('PENDING_SYNTHETIC_UPLOAD','utf8')
+  });
+  await page.evaluate(()=>{
+    const original=File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer=function(){
+      const file=this;
+      return new Promise(resolve=>{
+        window.__haldoFileReadPending=true;
+        window.__haldoReleaseFileRead=()=>original.call(file).then(resolve);
+      });
+    };
+  });
+  await form.locator('button[type="submit"]').click();
+  await page.waitForFunction(()=>window.__haldoFileReadPending===true,{timeout:5000});
+  const vaultBeforePendingRead=await page.evaluate(key=>localStorage.getItem(key),KEY);
+  await root.evaluate(node=>node.remove());
+  await page.waitForTimeout(80);
+  await page.evaluate(()=>window.__haldoReleaseFileRead&&window.__haldoReleaseFileRead());
+  await page.waitForTimeout(120);
+  assert.equal(await page.evaluate(key=>localStorage.getItem(key),KEY),vaultBeforePendingRead,
+    'A pending attachment must not update a vault after its Arztbuch window closes.');
+
   assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
   console.log('PASS Patient-specific PDF/image/text uploads stay encrypted in the AES-GCM vault.');
   console.log('PASS Attachment downloads decrypt to the exact original bytes.');
@@ -234,8 +267,10 @@ try{
   console.log('PASS Consent revocation records a required reason and cannot be deleted or reversed.');
   console.log('PASS Referral drafts remain linked and are clearly marked non-official when exported.');
   console.log('PASS Patient/case deletion is blocked while new medical records reference them.');
+  console.log('PASS Pending medical attachments are discarded after the Arztbuch window closes.');
+  console.log('PASS Granted/revoked consents are immutable in the UI.');
   console.log('PASS Medical metadata and attachment content are encrypted at rest.');
-  console.log('HalDo Arztbuch documents/consents/referrals browser: 8/8 checks passed.');
+  console.log('HalDo Arztbuch documents/consents/referrals browser: 9/9 checks passed.');
 } finally {
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
