@@ -113,8 +113,14 @@ for (const [key, entry] of byDirectoryAndSide) {
   const leftPrimitives = left.primitives, rightPrimitives = right.primitives;
   const samePrimitiveVertexSets = leftPrimitives.length === rightPrimitives.length &&
     leftPrimitives.every((primitive, index) => primitive.vertexSetSha256 === rightPrimitives[index]?.vertexSetSha256);
+  const mirrorX = [-1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+  const identity = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+  const leftMatrix = left.meshNodes[0]?.matrix || [];
+  const rightMatrix = right.meshNodes[0]?.matrix || [];
   pairs.push({
-    base: key,
+    base: path.relative(ROOT, key).split(path.sep).join('/'),
+    leftIsMirrorX: JSON.stringify(leftMatrix) === JSON.stringify(mirrorX),
+    rightIsIdentity: JSON.stringify(rightMatrix) === JSON.stringify(identity),
     leftPath: left.path,
     rightPath: right.path,
     sameVertexSet: samePrimitiveVertexSets,
@@ -128,6 +134,13 @@ for (const [key, entry] of byDirectoryAndSide) {
     rightMeshNodes: right.meshNodes
   });
 }
+const replicaGroups = new Map();
+for (const pair of pairs) {
+  const name = path.basename(pair.base).toLowerCase();
+  const group = replicaGroups.get(name) || [];
+  group.push(pair);
+  replicaGroups.set(name, group);
+}
 const report = {
   generatedAt: new Date().toISOString(),
   method: 'Draco-decoded POSITION vertex-set comparison; vertex order ignored; coordinates rounded to 1e-6; node local TRS/matrix recorded separately.',
@@ -135,8 +148,12 @@ const report = {
   filesDecoded: inspected.size,
   decodeErrors: errors.length,
   pairedLeftRight: pairs.length,
+  uniquePairedBoneNames: replicaGroups.size,
+  replicaGroupsWithSameGeometryAcrossCopies: [...replicaGroups.values()].filter(group => group.every(pair => pair.sameGeometrySetSha256) && new Set(group.map(pair => pair.leftGeometrySetSha256)).size === 1 && new Set(group.map(pair => pair.rightGeometrySetSha256)).size === 1).length,
   exactVertexSetPairs: pairs.filter(pair => pair.sameVertexSet).length,
   exactGeometrySetPairs: pairs.filter(pair => pair.sameGeometrySetSha256).length,
+  leftMirrorXCount: pairs.filter(pair => pair.leftIsMirrorX).length,
+  rightIdentityCount: pairs.filter(pair => pair.rightIsIdentity).length,
   pairs,
   errors
 };
