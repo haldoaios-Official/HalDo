@@ -250,7 +250,7 @@ try{
     };
   });
   await form.locator('button[type="submit"]').click();
-  await page.waitForFunction(()=>window.__haldoFileReadPending===true,{timeout:5000});
+  await page.waitForFunction(()=>window.__haldoFileReadPending===true,null,{timeout:5000});
   const vaultBeforePendingRead=await page.evaluate(key=>localStorage.getItem(key),KEY);
   await root.evaluate(node=>node.remove());
   await page.waitForTimeout(80);
