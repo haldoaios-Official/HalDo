@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT = process.cwd();
+const MIME = {
+  '.html':'text/html; charset=utf-8',
+  '.js':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8',
+  '.json':'application/json; charset=utf-8',
+  '.png':'image/png',
+  '.jpg':'image/jpeg',
+  '.jpeg':'image/jpeg',
+  '.webp':'image/webp',
+  '.glb':'model/gltf-binary'
+};
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+    const file = path.resolve(ROOT, '.' + pathname);
+    if (!file.startsWith(ROOT + path.sep)) return res.writeHead(403).end();
+    const stat = await fs.stat(file);
+    if (!stat.isFile()) return res.writeHead(404).end();
+    res.writeHead(200, {'Content-Type':MIME[path.extname(file).toLowerCase()] || 'application/octet-stream','Cache-Control':'no-store'});
+    if (req.method === 'HEAD') return res.end();
+    createReadStream(file).pipe(res);
+  } catch { res.writeHead(404).end(); }
+});
+
+let browser;
+const errors = [];
+const consoleErrors = [];
+try {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+  const page = await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+  await page.goto('http://127.0.0.1:' + address.port + '/index.html', {waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Anatomy3D &&
+    typeof window.HalDo.Anatomy3D.open3D === 'function' &&
+    typeof window.HalDo.Launch === 'function'), null, {timeout:30000});
+
+  const welcome = page.locator('#haldo-v161-welcome .h161-button');
+  if (await welcome.count()) {
+    await welcome.waitFor({state:'visible',timeout:10000});
+    await welcome.click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
+
+  await page.evaluate(() => window.HalDo.Launch({id:'anatomy',n:'HalDo 3D Anatomie Pro Max',i:'🦴'}));
+  const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
+  if (await appWelcome.count()) {
+    await appWelcome.waitFor({state:'visible',timeout:10000});
+    await appWelcome.click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
+  const root = page.locator('.hdx-root').last();
+  try {
+    await root.waitFor({state:'visible',timeout:15000});
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      registryEntry:window.HalDo.Registry.featured.some((entry) => entry.id === 'anatomy'),
+      anatomyOpen:typeof window.HalDo.Anatomy3D?.open3D,
+      winOpen:typeof window.HalDo.Win?.open,
+      welcomeVisible:!!document.querySelector('#haldo-v161-welcome'),
+      appWindows:[...document.querySelectorAll('.window')].map((node) => ({title:node.querySelector('.win-title')?.textContent || '',text:node.innerText.slice(0,180)})),
+      launchHead:String(window.HalDo.Launch).slice(0,260)
+    }));
+    console.log('DEBUG Anatomy launch failure: ' + JSON.stringify(diagnostics));
+    if (consoleErrors.length) console.log('DEBUG browser console errors: ' + JSON.stringify(consoleErrors.slice(-12)));
+    throw error;
+  }
+  await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
+  const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
+  await anatomyTab.waitFor({state:'visible',timeout:10000});
+  assert.match(await anatomyTab.getAttribute('class') || '', /active/, 'Dedicated app must open with the 3D Anatomy tab active');
+  const selector = root.locator('[data-model-select]');
+  await selector.waitFor({state:'visible',timeout:10000});
+  assert.ok(await selector.locator('option').count() >= 8, 'The model selector should expose the local anatomy model catalog');
+  const status = root.locator('[data-anatomy-status]');
+  await status.waitFor({state:'visible',timeout:15000});
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /3D-Modell sichtbar und interaktiv geladen|Modell konnte nicht geladen werden|Three\.js wurde nicht geladen|Zeitüberschreitung/.test(el.textContent || '');
+  }, null, {timeout:60000});
+  const statusText = await status.innerText();
+  assert.match(statusText, /3D-Modell sichtbar und interaktiv geladen/, 'The local GLB model must load and render. Viewer status: ' + statusText);
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
+  assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
+  console.log('PASS App launcher opens HalDo 3D Anatomie Pro Max directly.');
+  console.log('PASS 3D tab, model selector and local GLB model are available.');
+  console.log('PASS WebGL canvas rendered a loaded model; no uncaught browser page errors.');
+  console.log('HalDo 3D Anatomy browser: 3/3 checks passed.');
+} finally {
+  if (browser) await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}

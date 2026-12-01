@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+
+const root = new URL('../', import.meta.url);
+const html = readFileSync(new URL('index.html', root), 'utf8');
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'), 'Modern mobile web app capability meta must be present');
+
+const moduleStart = html.indexOf('H.Anatomy3D=(function(){');
+assert.ok(moduleStart >= 0, 'Stabilized Anatomy3D module must exist');
+const moduleEnd = html.indexOf('})();', moduleStart);
+assert.ok(moduleEnd > moduleStart, 'Anatomy3D module must close');
+const anatomy = html.slice(moduleStart, moduleEnd);
+
+assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Arztbuch open() must keep its overview default');
+assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
+assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max':'HalDo Arztbuch Pro Max';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
+assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;"), 'Initial tab must be applied before first render');
+assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
+assert.ok(html.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch entry point must remain intact');
+assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
+assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
+assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');
+assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 dispatcher must prefer the real 3D viewer over the generic factory fallback');
+assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');
+
+const modelPaths = [...anatomy.matchAll(/'(models\/[^']+\.glb)'/g)].map((match) => match[1]);
+assert.ok(modelPaths.length >= 8, 'Anatomy model catalog must not silently disappear');
+for (const path of modelPaths) {
+  assert.ok(existsSync(new URL(path, root)), 'Missing local anatomy model: ' + path);
+}
+
+const legacyAnatomy = read('anatomie.html');
+assert.ok(legacyAnatomy.includes('MODEL_URL'), 'Standalone anatomy page remains present; this launcher fix must not delete it');
+assert.ok(legacyAnatomy.includes('<title>HalDo 3D Anatomie Pro Max – HalDo AI OS</title>'), 'Standalone page title must use the product name');
+
+console.log('HalDo dedicated 3D Anatomy launcher contract: PASS (' + modelPaths.length + ' local GLB paths)');
