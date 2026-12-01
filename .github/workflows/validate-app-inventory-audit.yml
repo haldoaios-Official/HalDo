@@ -19,6 +19,9 @@ on:
       - 'scripts/test-app-acceptance-gate.mjs'
       - 'scripts/test-app-triage.mjs'
       - 'haldo-az-id-triage.json'
+      - 'scripts/test-registry-unassigned-triage.mjs'
+      - 'haldo-registry-unassigned-triage.json'
+      - 'docs/HALDO_REGISTRY_UNASSIGNED_TRIAGE.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
       - 'app-acceptance-evidence.json'
@@ -54,6 +57,8 @@ jobs:
         run: node scripts/test-app-acceptance-gate.mjs
       - name: Require source-backed triage for all unresolved A-Z IDs
         run: node scripts/test-app-triage.mjs
+      - name: Require source-backed triage for all unassigned Registry apps
+        run: node scripts/test-registry-unassigned-triage.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
       - name: Run dedicated 3D Anatomy launcher contract
