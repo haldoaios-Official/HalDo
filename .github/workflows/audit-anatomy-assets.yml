@@ -1,0 +1,28 @@
+name: Audit HalDo Anatomy GLB Assets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'models/**'
+      - '*.glb'
+      - 'scripts/audit-anatomy-assets.mjs'
+      - '.github/workflows/audit-anatomy-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  glb-inventory:
+    name: Inventory and GLB structure validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit every repository GLB
+        run: node scripts/audit-anatomy-assets.mjs
