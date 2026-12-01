@@ -124,6 +124,8 @@ const unverifiedCount = registryIds.length - acceptedCount - partialCount;
 assert.ok(systemCenter.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(systemCenter.includes('function renderAcceptance(apps, categories)'));
 assert.ok(systemCenter.includes('function hasCompleteReleaseGates(record, manifest)'));
+assert.ok(systemCenter.includes('record.openGates.length !== 0'), 'Runtime acceptance must fail closed while any gate remains open');
+assert.ok(systemCenter.includes('suite.lastSuccessfulCommit === (manifest.snapshot && manifest.snapshot.testedCommit)'), 'Runtime acceptance must match evidence to the tested manifest commit');
 assert.ok(systemCenter.includes("window.fetch('app-acceptance-evidence.json'"));
 
 console.log('HalDo app acceptance gate: PASS');
