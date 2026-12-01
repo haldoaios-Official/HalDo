@@ -39,7 +39,7 @@ function inspectGlb(buffer) {
   if (jsonLength < 2 || 20 + jsonLength > buffer.length) issues.push('invalid_json_chunk_length');
   let document = null;
   if (!issues.includes('invalid_json_chunk_length') && jsonType === 'JSON') {
-    try { document = JSON.parse(buffer.toString('utf8', 20, 20 + jsonLength).replace(/[\\u0000\\s]+$/g, '')); }
+    try { document = JSON.parse(buffer.toString('utf8', 20, 20 + jsonLength).replace(/[\u0000\s]+$/g, '')); }
     catch { issues.push('invalid_json_chunk'); }
   }
   if (document && document.asset?.version !== '2.0') issues.push('asset_version_not_2_0');
