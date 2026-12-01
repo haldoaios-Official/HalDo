@@ -154,15 +154,16 @@ Die 22 bestehenden Registry-Apps wurden anhand ihres Funktionsbereichs zugeordne
 
 `system-center` bleibt über die vorhandene Laufzeit-Erweiterung des System-Center-Moduls der Kategorie S zugeordnet; es wird nicht doppelt in das statische Mapping aufgenommen.
 
-Anschließend wurde jede App auf genau eine primäre Kategorie reduziert. Wenn eine ID zuvor in mehreren Kategorien stand, blieb ihre erste fachliche Zuordnung in der A–Z-Reihenfolge erhalten; alle späteren Wiederholungen wurden aus dem Launcher-Mapping entfernt. Es wurden keine Registry-Module oder Datenbestände gelöscht.
+Anschließend wurde jede App auf genau eine primäre Kategorie reduziert. Die 33 vorherigen Mehrfachzuordnungen im statischen Katalog wurden entfernt. Zusätzlich wurden sechs Apps, die bereits von den nachladenden v165-/v166-Modulen einer Kategorie zugeordnet werden, aus der statischen Liste herausgenommen. Diese sechs Kategoriezuordnungen bleiben ausschließlich bei ihren eigenen Modulen; insbesondere liegt `inventar` unter I und `mindmap` unter M. Es wurden keine Registry-Module oder Datenbestände gelöscht.
 
 ### Neuer Soll-/Ist-Abgleich
 
 | Kennzahl | Vorher | Nachher |
 |---|---:|---:|
-| Statische A–Z-Platzierungen | 140 | **129** |
-| Unterschiedliche statische Kategorie-IDs | 107 | **129** |
+| Statische A–Z-Platzierungen | 140 | **123** |
+| Unterschiedliche statische Kategorie-IDs | 107 | **123** |
 | Wiederholte statische Platzierungen | 33 | **0** |
+| Modul-eigene dynamische Platzierungen (v165/v166) | 0 | **6** |
 | Live-Platzierungen einschließlich System Center | 141 | **130** |
 | Unterschiedliche Live-Kategorie-IDs | 108 | **130** |
 | Aktive Registry-Einträge | 86 | **86** |
@@ -173,8 +174,8 @@ Die 86 aktiven Registry-Apps müssen alle mindestens einer Kategorie zugeordnet 
 
 ### Reproduzierbare Abnahme
 
-- `scripts/test-app-inventory-audit.mjs` prüft die exakten Kategorien, 129 statische Platzierungen, 129 eindeutige IDs, null doppelte Zuordnungen, 44 noch nicht registrierte Plan-IDs und null unzugeordnete Live-Registry-Apps.
-- `scripts/test-system-center-main.mjs` prüft zusätzlich in Chromium zur Laufzeit, dass alle 86 registrierten Apps genau einmal über `H.Master.getCategoryApps()` zugeordnet sind, 130 eindeutige Gesamtplatzierungen inklusive System Center existieren und die Registry keine doppelten IDs enthält.
+- `scripts/test-app-inventory-audit.mjs` prüft 123 statische Hauptzuordnungen, sechs moduleigene Zuordnungen (v165/v166), einen System-Center-Eintrag, 130 eindeutige Live-/Plan-IDs, null doppelte Zuordnungen, 44 noch nicht registrierte Plan-IDs und null unzugeordnete Live-Registry-Apps.
+- `scripts/test-system-center-main.mjs` prüft zusätzlich in Chromium zur Laufzeit, dass alle 86 registrierten Apps genau einmal über `H.Master.getCategoryApps()` zugeordnet sind, 130 eindeutige Gesamtplatzierungen inklusive dynamischen Modulen und System Center existieren und weder Kategorie- noch Registry-IDs doppelt auftreten.
 - `.github/workflows/validate-app-inventory-audit.yml` führt den statischen Registry-Vertrag, den System-Center-Browserlauf und den 3D-Anatomie-Launcher-/GLB-Test aus.
 
 **Freigabegrenze:** Die A–Z-Abdeckung bestätigt nur Registry-/Kategorie-Sichtbarkeit. Sie beweist weder, dass jede App alle Fachfunktionen besitzt, noch dass jede Route, Speicherung, Berechtigung und mobile Ansicht vollständig abgenommen ist. PR #40 bleibt Draft, bis alle zugehörigen CI-Läufe auf dem aktuellen PR-Head erfolgreich sind und die weiteren Produkt-/Geräteprüfungen separat abgeschlossen sind.
