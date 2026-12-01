@@ -29,7 +29,7 @@ assert.doesNotMatch(dashboard, /120\/80|95|75|1\.5/, 'The dashboard must not inv
 
 assert.match(source, /\['cyan', 'purple', 'green', 'gold'\]/, 'The green theme key must match the theme registry');
 assert.match(source, /keine Verbindung zu einem KI-Dienst/i);
-assert.match(source, /Diese Aktionen sind deshalb deaktiviert/);
+assert.match(source, /Die folgenden Aktionen sind deshalb deaktiviert/);
 assert.match(source, /Eine Überweisungserstellung oder PDF-Ausgabe ist noch nicht implementiert/);
 assert.match(source, /Browser-App kann den WLAN-Hotspot des Betriebssystems nicht selbst ein- oder ausschalten/);
 assert.match(source, /Beispielauswahl, keine vollständige A–Z-Datenbank/);
