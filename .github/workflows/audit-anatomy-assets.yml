@@ -7,6 +7,8 @@ on:
       - 'models/**'
       - '*.glb'
       - 'scripts/audit-anatomy-assets.mjs'
+      - 'scripts/audit-anatomy-geometry.mjs'
+      - 'index.html'
       - '.github/workflows/audit-anatomy-assets.yml'
   workflow_dispatch:
 
