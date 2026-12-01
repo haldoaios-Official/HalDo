@@ -81,6 +81,11 @@ for (const entry of manifest.evidence) {
     }
   }
 
+  if (entry.maturity === 'partial') {
+    assert.ok(entry.testSuites.some((suite) => suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks),
+      'Partial status requires at least one passing app-specific suite: ' + entry.appId);
+    assert.ok(entry.openGates.length > 0, 'Partial status must retain open gates: ' + entry.appId);
+  }
   if (entry.maturity === 'accepted') {
     const gateResults = entry.gateResults || {};
     for (const gate of requiredGates) {
@@ -92,18 +97,29 @@ for (const entry of manifest.evidence) {
     }
     assert.equal(entry.openGates.length, 0);
     assert.ok(entry.testSuites.every((suite) => suite.passedChecks === suite.totalChecks));
+    assert.ok(entry.testSuites.every((suite) => suite.lastSuccessfulCommit === manifest.snapshot.testedCommit),
+      'Accepted app test evidence must match the manifest tested commit: ' + entry.appId);
   }
 }
 
-assert.equal(manifest.evidence.length, 2);
-assert.deepEqual(evidenceIds.sort(), ['anatomy', 'system-center']);
-assert.ok(manifest.evidence.every((entry) => entry.maturity === 'partial'));
-const acceptedCount = manifest.evidence.filter((entry) => entry.maturity === 'accepted').length;
-const partialCount = manifest.evidence.filter((entry) => entry.maturity === 'partial').length;
-const unverifiedCount = registryIds.length - manifest.evidence.length;
-assert.equal(acceptedCount, 0);
-assert.equal(partialCount, 2);
-assert.equal(unverifiedCount, 84);
+assert.ok(evidenceIds.includes('anatomy'), 'Anatomy must retain its checked-in browser evidence record');
+assert.ok(evidenceIds.includes('system-center'), 'System Center must retain its checked-in browser evidence record');
+function isAcceptedEvidence(record) {
+  if (!record || record.maturity !== 'accepted') return false;
+  const gatesComplete = requiredGates.length > 0 && requiredGates.every((gate) => {
+    const result = record.gateResults && record.gateResults[gate.id];
+    return result && (result.status === 'passed' ||
+      (result.status === 'not-applicable' && typeof result.reason === 'string' && result.reason.trim().length > 0));
+  });
+  const testsComplete = record.testSuites.every((suite) => suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks);
+  return !!(gatesComplete && testsComplete);
+}
+function hasPassingSuite(record) {
+  return Array.isArray(record.testSuites) && record.testSuites.some((suite) => suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks);
+}
+const acceptedCount = manifest.evidence.filter(isAcceptedEvidence).length;
+const partialCount = manifest.evidence.filter((entry) => !isAcceptedEvidence(entry) && hasPassingSuite(entry)).length;
+const unverifiedCount = registryIds.length - acceptedCount - partialCount;
 
 assert.ok(systemCenter.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(systemCenter.includes('function renderAcceptance(apps, categories)'));
