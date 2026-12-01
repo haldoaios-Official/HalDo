@@ -270,7 +270,7 @@ try{
   console.log('PASS Pending medical attachments are discarded after the Arztbuch window closes.');
   console.log('PASS Granted/revoked consents are immutable in the UI.');
   console.log('PASS Medical metadata and attachment content are encrypted at rest.');
-  console.log('HalDo Arztbuch documents/consents/referrals browser: 9/9 checks passed.');
+  console.log('HalDo Arztbuch documents/consents/referrals browser: 10/10 checks passed.');
 } finally {
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
