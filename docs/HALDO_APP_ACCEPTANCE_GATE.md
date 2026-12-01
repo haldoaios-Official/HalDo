@@ -1,8 +1,9 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
 Prüfstand: 01.12.2026  
-Basis: `main` · `add7a8e3e9e33d1b37bad206500a50a0395fe598` (Arbeitszweig PR #40)  
-Letzter erfolgreicher Registry-/System-Center-/Anatomie-Browserlauf: [GitHub Actions #46721769809](https://github.com/haldoaios-Official/HalDo/actions/runs/46721769809)  
+Basis: `main` · `68331bd3841fd0d0dc4d87573b1b67de54085a28`  
+Geprüfter PR-40-Arbeitsstand: `79113387464e50d307821526e0b9ed2f952c9d2d`  
+Letzter erfolgreicher Registry-/System-Center-/Anatomie-Browserlauf: [GitHub Actions #46729312848](https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848)  
 Evidenzdatei: \`app-acceptance-evidence.json\`
 
 ## 1. Grundsatz: Sichtbar ist nicht fertig
@@ -51,22 +52,25 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 |---|---:|
 | Registrierte Apps | 86 |
 | Vollständig freigegeben | 0 |
-| Teilweise browsergetestet | 2 |
-| Individuelle Funktionsabnahme offen | 84 |
+| Teilweise browsergetestet | 3 |
+| Individuelle Funktionsabnahme offen | 83 |
 | Konfigurierte A–Z-Primärzuordnungen | 130 (130 unterschiedliche IDs) |
 | Davon im App-Browser sichtbar | 86 Platzierungen (86 unterschiedliche Apps) |
 | Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die beiden Teilnachweise gelten ausschließlich für den geprüften Basisstand `add7a8e3e9e33d1b37bad206500a50a0395fe598` und den erfolgreichen Lauf #46721769809:
-- **System Center:** 8/8 bestehende Browser-Smoke-Prüfschritte für Modulstart, Basisbereiche, Registry/A–Z, Funktionsaudit und technische Diagnose.
-- **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte.
+Die drei Teilnachweise gelten ausschließlich für den geprüften PR-40-Codecommit `79113387464e50d307821526e0b9ed2f952c9d2d`:
+- **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Actions-Lauf #46729312848](https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848)
+- **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte. [Actions-Lauf #46729312848](https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848)
+- **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Actions-Lauf #46729313076](https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076)
 
-Die neue Qualitätsfreigabe-Oberfläche erhält zusätzlich einen eigenen Browser-Test im Integrationszweig. Sie macht keine der 86 Apps automatisch zu einer fachlich abgenommenen App.
+Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 86 Apps automatisch zu einer fachlich abgenommenen App.
 
-Diese Zahlen sind keine Aussage, dass die beiden Apps vollständig freigegeben wären. Bei beiden bleiben die vollständigen Release-Gates offen. Insbesondere werden die von System Center angezeigten Apps nicht dadurch als getestet gezählt, dass sie in der Liste erscheinen.
+Diese drei Teilnachweise sind keine vollständige Freigabe. Bei allen drei Apps bleiben die neun vollständigen Release-Gates offen. Die Arztbuch-Prüfung belegt einen lokalen AES-GCM-Browser-Tresor mit synthetischen Testdaten, keine produktionsfähige Mehrbenutzer-Patientenakte und keine Freigabe für echte Patientendaten.
 
 Die 130/130 Zahlen beschreiben die eindeutigen konfigurierten Primärzuordnungen einschließlich 44 A–Z-Planplätzen ohne Registry-Eintrag. Der aktive App-Browser filtert diese 44 Verweise heraus und zeigt 86 Platzierungen für 86 registrierte Apps. Alle 86 Registry-Apps besitzen im geprüften PR-40-Stand genau eine A–Z-Primärzuordnung; unzugeordnete Registry-Apps: 0.
+
+Die Arztbuch-Teilnachweise umfassen die bestehenden Gesundheitsjournal- und Sicherheitsabläufe sowie die erste Patienten-/Fallverwaltung. Nicht abgenommen sind weiterhin Vertrags-/Einwilligungsverwaltung, Überweisungen/Arztbriefe, Mehrbenutzer-/Rollenbetrieb, Praxis- oder Krankenkassenanbindung, medizinische Fachinhalte und eine rechtliche/organisatorische Freigabe für echte Patientendaten.
 
 ## 5. Technische Durchsetzung
 
