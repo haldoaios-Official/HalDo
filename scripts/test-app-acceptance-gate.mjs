@@ -98,7 +98,7 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','system-center']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','system-center']);
 
 function isAccepted(record) {
   if (!record || record.maturity !== 'accepted') return false;
@@ -133,8 +133,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 2);
-assert.equal(registryIds.length - partial, 84);
+assert.equal(partial, 3);
+assert.equal(registryIds.length - partial, 83);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -150,5 +150,5 @@ assert.ok(auditDoc.includes('**86**'));
 console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: 86 apps; A-Z: 26 categories; configured: 130/130; visible: 86/86.');
 console.log('Unresolved A-Z plan references: 44; Registry apps without category: 0.');
-console.log('Acceptance: 0 fully accepted; 2 partially browser-tested; 84 with app-specific acceptance still open.');
+console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 83 with app-specific acceptance still open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
