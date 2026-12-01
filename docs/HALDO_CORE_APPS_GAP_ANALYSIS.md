@@ -15,7 +15,7 @@ Eine App ist erst eigenständig und fertig, wenn es genau eine kanonische Produk
 
 | Produkt | Aktive Hauptimplementierung | Was derzeit nachweisbar vorhanden ist | Wesentliche offene Produktbereiche |
 |---|---|---|---|
-| HalDo Arztbuch Pro Max | `index.html`, v154-Arztbuchmodul, `H.Arztbuch.open` | Verschlüsselter lokaler Tresor, Übersicht, Termine, Medikamente, Allergien, Laborwerte, Notizen, verschlüsselte Sicherung | Patienten-/Fallverwaltung, Pflege, Dokumente, Verträge/Einwilligungen, Überweisungen, Krankenkasse, strukturierter Medikationsplan, Quellenmedizin, Rollen/Backend, Fachabnahme |
+| HalDo Arztbuch Pro Max | `index.html`, v154-Arztbuchmodul, `H.Arztbuch.open` | Verschlüsselter lokaler Tresor, Übersicht, Termine, Medikamente, Allergien, Laborwerte, Vitalwerte, Pflege & Betreuung, Notizen, verschlüsselte Sicherung | Patienten-/Fallverwaltung, Pflege, Dokumente, Verträge/Einwilligungen, Überweisungen, Krankenkasse, strukturierter Medikationsplan, Quellenmedizin, Rollen/Backend, Fachabnahme |
 | HalDo 3D Anatomie Pro Max | stabilisierter `H.Anatomy3D`-Block in `index.html` | Eigener Launcher, Modellkatalog lokaler GLBs, Viewer, Modell laden, Browser-WebGL-Smoke-Test | vollständige und geprüfte Anatomie-Inhalte, Struktur-/Organ-Auswahl, Schichten-/Systemfilter, Suche, Lernmodus/Quiz, Modell-Lizenz-/Provenienzregister, alle Modellprofile und Mobil-/Tastaturtests |
 | HalDo Music Studio Pro | `music-studio-pro.js` | 8-Spur-Step-Sequencer, Piano Roll, Patternverwaltung, 8-Takt-Arrangement, Mixer, Web Audio Wiedergabe, WAV-/MIDI-Export, Projekt-JSON und lokales Autosave | Audio-/Sample-Import, Mikrofon-/Line-Aufnahme, Audio-Tracks/Wellenform, MIDI-Import, Automation, Undo/Redo, echte Instrument-/Effektketten, Time-Stretch/Slicing, Latenz-/Geräteworkflow |
 | HalDo Video Studio Pro | `video-studio-pro.js` | Mehrfachimport browserkompatibler Clips, Clip-Reihenfolge/Trim, Einzel-/Playlist-Vorschau, Titel-Overlay, WebM-Export, Projektdatei | echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink, Ausgabeprofile, erfolgreiche reale Quellvideo-Exportabnahme |
@@ -26,16 +26,20 @@ Diese Einordnung beschreibt Code und nachgewiesene Tests, nicht den gewünschten
 
 ### Aktiver Bestand
 
-Der tatsächlich gestartete v154-Bereich ist in `index.html` eingebettet. Er verwendet den Speicherbereich `v154_arztbuch_encrypted_vault`, einen Passphrase-geschützten, clientseitig verschlüsselten Tresor und sechs sichtbare Bereiche:
+Der tatsächlich gestartete v154-Bereich ist in `index.html` eingebettet. Er verwendet den Speicherbereich `v154_arztbuch_encrypted_vault`, einen Passphrase-geschützten, clientseitig verschlüsselten Tresor und inzwischen acht sichtbare Bereiche:
 
 1. Übersicht
 2. Arzttermine
 3. Medikamente
 4. Allergien
 5. Laborwerte
-6. Notizen
+6. Vitalwerte
+7. Pflege & Betreuung
+8. Notizen
 
-Die derzeitigen Browserregressionen prüfen u. a. Verschlüsselung im Ruhezustand, Passphrase-Prüfung, Datensatz anlegen/bearbeiten/abbrechen, Backup-Import und Wiederherstellung sowie Rollback bei fehlgeschlagenen Schreib-/Löschvorgängen. Die Tests belegen genau diese Vorgänge, nicht die komplette Arztbuch-Spezifikation.
+Am 01.12.2026 wurden Vitalwerte und Pflege & Betreuung additiv in denselben verschlüsselten Tresor aufgenommen. Vitalwerte erfassen Messgröße, Messwert, Einheit, Messdatum, Quelle/Gerät und einen optionalen Kontext; die Anwendung stellt daraus keine Diagnose oder automatische medizinische Bewertung her. Pflegeeinträge erfassen Thema, Datum, dokumentierende Person, Ziel, Status, Beobachtung und Maßnahmen-/Betreuungsnotiz. Die `validData`-Migration ergänzt bei älteren entschlüsselten Daten fehlende `vitals`- und `care`-Arrays als leere Listen, ohne vorhandene Datensätze zu entfernen.
+
+Die aktuelle GitHub-CI auf dem geprüften PR-Commit belegt: Vault-Browserregression 7/7 Gruppen sowie Sicherheits-/Edge-Tests 4/4. Dazu gehören die verschlüsselte Ablage der neuen Gesundheitsjournal-Felder, Backup-Import/-Wiederherstellung, Rollback bei fehlgeschlagenen Schreib-/Löschvorgängen, manipulierte Backup-Dateien, Singleton-Fenster und Abbruch während eines laufenden Imports. Diese Ergebnisse belegen die konkret getesteten Abläufe, nicht die komplette Arztbuch-Spezifikation.
 
 ### Verbindliche Ausbaubereiche
 
@@ -185,14 +189,14 @@ Dieser Abschnitt hält die konkreten Produktwünsche aus dem HalDo-Projektkontex
 |---|---|---|
 | Kommandozentrale | Persönliches Dashboard mit Gesundheitsübersicht und nachvollziehbaren Tagesaktionen | Teilweise: Tresor-Übersicht, aber noch kein vollständiges Gesundheitscockpit |
 | Medizinischer Tageshinweis | Tipp nach Wochentag/Datum, reproduzierbar und mit Quelle; nicht zufällig und nicht ohne Beleg | Offen |
-| Gesundheitswerte | Blutzucker, Blutdruck, Puls, Gewicht und weitere Vitalwerte mit Datum, Einheit, Messquelle und Verlauf | Offen als strukturierte Vitaldaten-Funktion |
-| Alltag | Medikamenteneinnahme und Wasseraufnahme mit Verlauf/Erinnerung | Medikamente als Datensätze vorhanden; Einnahme-Tracking und Wasserprotokoll offen |
+| Gesundheitswerte | Blutzucker, Blutdruck, Puls, Gewicht und weitere Vitalwerte mit Datum, Einheit, Messquelle und Verlauf | Teilweise: generische verschlüsselte Vitalwert-Einträge mit Datum/Einheit/Quelle; noch kein Verlauf/Graph und keine automatische Geräteintegration |
+| Alltag | Medikamenteneinnahme und Wasseraufnahme mit Verlauf/Erinnerung | Medikamente als Datensätze vorhanden; Einnahme-Tracking und Wasserprotokoll weiterhin offen |
 | Notfall | Notfallinformationen und eindeutig benannter Notruf-Ablauf, keine stillen/falschen Anrufe | Offen; Anruf nur nach bewusster Nutzeraktion und Gerätefreigabe, für Deutschland Notruf 112 |
 | Symptomhilfe | Strukturierte Symptomaufnahme, Dringlichkeitshinweise, geprüfte Quellen und sichere Eskalation | Offen; keine Diagnose-Automatik versprechen |
 | Krankheiten A–Z | Durchsuchbares, synonymisiertes Krankheitslexikon mit Fachquellen, Stand/Version und medizinischem Prüfstatus | Offen |
 | Medikamente A–Z | Wirkstoff-/Präparatdaten, Darreichungsform, Stärke, Interaktionen/Nebenwirkungen mit Quellen und Aktualisierungsdatum | Offen |
 | Laborwerte A–Z | Laborstammdaten getrennt von individuellen Ergebnissen, Einheit, Referenzbereich mit Kontext und Verlauf | Individuelle Ergebnis-Datensätze vorhanden; vollständiger Katalog und Verlauf offen |
-| Pflege & Betreuung | Pflegeplanung, Ziele/Maßnahmen, Durchführung, Abweichungen, Übergabe, Pflegebericht und Medikamentengabe | Offen |
+| Pflege & Betreuung | Pflegeplanung, Ziele/Maßnahmen, Durchführung, Abweichungen, Übergabe, Pflegebericht und Medikamentengabe | Teilweise: grundlegende verschlüsselte Pflege-/Betreuungsprotokolle mit Ziel, Status, Person und Beobachtung; vollständige Pflegeplanung, Assessment, Übergabe, Medikamentengabe und Evaluation offen |
 | Patientenunterlagen | Patienten-/Fallakte, Patientenverträge, Einwilligungen/Widerruf, Überweisungen, Arztbriefe und Entlassunterlagen | Offen |
 | Krankenkasse | Versicherungsdaten, Bescheide, Kosten-/Erstattungsdokumente und sichere Ablage | Offen |
 | Drucken/Scannen | Druckansichten/PDF-Export; Datei-/Kamera-Import mit verständlicher Berechtigungs- und Gerätebegrenzung | Offen |
