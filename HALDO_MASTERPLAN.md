@@ -407,3 +407,15 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 - Im geprüften PR-40-Arbeitsstand bestehen 86 Registry-Apps, 130 eindeutige konfigurierte A–Z-Primärzuordnungen, 86 sichtbare registrierte App-Zuordnungen, 44 noch nicht registrierte Planverweise und 0 Registry-Apps ohne Kategorie.
 - Die Evidenz weist 0 vollständig freigegebene, 2 teilweise browsergetestete und 84 noch nicht individuell abgenommene Apps aus. Modulpräsenz, A–Z-Sichtbarkeit und allgemeine CI-Läufe gelten ausdrücklich nicht als vollständige App-Freigabe.
 - Diese Ergänzung ist Arbeitsstand im Integrationszweig; sie ist noch kein Merge- oder Pages-Veröffentlichungsnachweis.
+
+
+## 11. Arztbuch v154.3.0 – Patienten- und Fallverwaltung (Arbeitsstand 01.12.2026)
+
+- Aktive Implementierung bleibt ausschließlich `H.Arztbuch` in `index.html`; kein zweites Arztbuch-Modul und kein neuer Speicherpräfix wurden angelegt.
+- Der bestehende AES-GCM-Tresor `v154_arztbuch_encrypted_vault` wurde additiv um `patients` und `cases` erweitert. Alte V1-Tresore erhalten leere neue Arrays über dieselbe `validData`-Migration; bestehende Einträge bleiben erhalten.
+- Patientenstamm: Name, Geburtsdatum, optionales lokal vergebenes Aktenzeichen, Telefon, E-Mail, Adresse, Krankenkassenfeld und Notiz. Das lokale Aktenzeichen ist ausdrücklich keine amtliche Patienten-/Versicherten-ID.
+- Behandlungsfälle: verbindliche Patientenauswahl, Fallart, Status, Einrichtung, verantwortliche Person, Beginn/Ende und Notiz. Die Datenvalidierung prüft eindeutige lokale Aktenzeichen, existierende Patient-IDs und die chronologische Fallzeitfolge. Ein Patient mit verknüpften Fällen kann nicht gelöscht werden.
+- Verifizierter Code-/Testcommit: `79113387464e50d307821526e0b9ed2f952c9d2d`. GitHub Actions: Arztbuch 7/7 Vault + 4/4 Edge-Cases + 5/5 Legacy-V1-Migration + 6/6 Patienten-/Fall-Browserprüfungen; System Center/A–Z/Anatomie ebenfalls erfolgreich. Die neuen Patient-/Falltests verwenden nur synthetische Daten.
+- Zentrale Evidenzmatrix: 86 Apps, 0 vollständig freigegeben, 3 teilweise browsergetestet (System Center, Anatomie, Arztbuch), 83 individuelle Funktionsabnahmen offen. Die neun Freigabe-Gates des Arztbuchs bleiben sämtlich offen.
+- **Offen:** Verträge/Einwilligungen und Widerrufe, Überweisungen/Arztbriefe/Entlassunterlagen, Dokumentenablage, Identitätsprüfung, Rollen/Rechte, Mehrbenutzer-Backend, vollständiger Pflege-/Medikationsplan, fachlich geprüfte Quellen und rechtliche/Datenschutz-Freigabe. Keine Verwendung echter Patientendaten in dieser statischen GitHub-Pages-Ausführung.
+- Dieser Entwicklungsstand ist ein Draft in PR #40. Er wurde nicht nach `main` gemergt und ist nicht als Pages-Veröffentlichung freigegeben.
