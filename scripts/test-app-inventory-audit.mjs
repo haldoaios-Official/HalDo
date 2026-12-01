@@ -65,9 +65,9 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 162, 'Base category mappings must contain 162 placements after assigning all live Registry apps');
-assert.equal(uniqueCategoryIds.length, 129, 'Base category mappings must contain 129 unique IDs after assigning all live Registry apps');
-assert.equal(categoryIds.length - uniqueCategoryIds.length, 33, 'Base repeated category placements must remain at 33');
+assert.equal(categoryIds.length, 129, 'Each planned or registered app must have exactly one primary A-Z placement');
+assert.equal(uniqueCategoryIds.length, 129, 'All 129 static category IDs must be unique');
+assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
 
 const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
@@ -95,7 +95,7 @@ assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
 const liveCategoryIds = [...uniqueCategoryIds, 'system-center'];
-assert.equal(categoryIds.length + 1, 163, 'Live category mapping must contain 163 placements including System Center');
+assert.equal(categoryIds.length + 1, 130, 'Live category mapping must contain 130 unique placements including System Center');
 assert.equal(new Set(liveCategoryIds).size, 130, 'Live category mapping must contain 130 unique IDs');
 
 const registrySet = new Set(registryIds);
@@ -120,7 +120,7 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
 
 console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
-console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + 1) + ' live placements / ' + new Set(liveCategoryIds).size + ' unique IDs');
-console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated placements: ' + (categoryIds.length - uniqueCategoryIds.length));
+console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + 1) + ' unique category placements / ' + new Set(liveCategoryIds).size + ' unique IDs');
+console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
 console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');
