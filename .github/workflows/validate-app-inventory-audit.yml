@@ -21,6 +21,12 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
+      - 'app-acceptance-evidence.json'
+      - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
+      - 'docs/HALDO_AZ_ID_TRIAGE.md'
+      - 'haldo-az-id-triage.json'
+      - 'scripts/test-app-acceptance-gate.mjs'
+      - 'scripts/test-app-triage.mjs'
       - '.github/workflows/validate-app-inventory-audit.yml'
 
 permissions:
@@ -45,6 +51,10 @@ jobs:
         run: node --check js/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
+      - name: Validate app-specific acceptance evidence and fail-closed release gates
+        run: node scripts/test-app-acceptance-gate.mjs
+      - name: Require source-backed triage for unresolved A-Z plan IDs
+        run: node scripts/test-app-triage.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
       - name: Run dedicated 3D Anatomy launcher contract

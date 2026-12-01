@@ -6,6 +6,13 @@ const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'), 'Modern mobile web app capability meta must be present');
 
+assert.equal((html.match(/H\.Anatomy3D\s*=/g) || []).length, 1,
+  'Only one canonical Anatomy3D implementation may be assigned');
+assert.equal((html.match(/H\.Anatomy3D\s*=\s*\(function\s*\(/g) || []).length, 1,
+  'The stabilized Anatomy3D module must remain the unique viewer implementation');
+assert.ok(html.includes("H.ArztbuchLegacyOpen = H.Arztbuch && typeof H.Arztbuch.open === 'function'"),
+  'The legacy Arztbuch entry point must be preserved while duplicate Anatomy3D code is removed');
+
 const moduleStart = html.indexOf('H.Anatomy3D=(function(){');
 assert.ok(moduleStart >= 0, 'Stabilized Anatomy3D module must exist');
 const moduleEnd = html.indexOf('})();', moduleStart);

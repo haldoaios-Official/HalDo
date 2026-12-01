@@ -1,0 +1,312 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright';
+
+const ROOT = process.cwd();
+const productionHtml = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
+for (const script of ['music-studio-pro.js', 'video-studio-pro.js']) {
+  const count = productionHtml.split(script).length - 1;
+  assert.equal(count, 1, 'Die aktive Haupt-Shell muss ' + script + ' genau einmal laden.');
+}
+
+const server = http.createServer((_req, res) => {
+  res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
+  res.end('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
+});
+let browser;
+let fixtureDir;
+const checks = [];
+const errors = [];
+function pass(label) {
+  checks.push(label);
+  console.log('PASS ' + label);
+}
+
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  browser = await chromium.launch({
+    headless:true,
+    args:['--use-gl=angle', '--use-angle=swiftshader', '--autoplay-policy=no-user-gesture-required']
+  });
+  const page = await browser.newPage({acceptDownloads:true, viewport:{width:1440,height:1000}});
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(15000);
+  await page.goto('http://127.0.0.1:' + address.port + '/', {waitUntil:'domcontentloaded'});
+
+  // The actual production files are loaded unchanged. Only the HalDo host boundary
+  // (window manager, persistent store and toast) is isolated for deterministic tests.
+  await page.evaluate(() => {
+    const store = new Map();
+    window.__haldoTestStore = store;
+    window.__haldoTestWindows = [];
+    window.HalDo = {
+      Store: {
+        get(key, fallback) {
+          return store.has(key) ? structuredClone(store.get(key)) : fallback;
+        },
+        set(key, value) {
+          store.set(key, structuredClone(value));
+          return true;
+        }
+      },
+      Win: {
+        open(title, html) {
+          const win = document.createElement('section');
+          win.className = 'window';
+          win.setAttribute('aria-label', title);
+          win.innerHTML = html;
+          document.body.appendChild(win);
+          window.__haldoTestWindows.push(win);
+          return win;
+        }
+      },
+      Toast: {show() {}},
+      Registry: {featured:[]},
+      Launch(app) { if (app && app.open) app.open(); }
+    };
+  });
+
+  await page.addScriptTag({path:path.join(ROOT, 'music-studio-pro.js')});
+  await page.addScriptTag({path:path.join(ROOT, 'video-studio-pro.js')});
+  const registered = await page.evaluate(() => ({
+    music:typeof HalDo.MusicStudio?.open === 'function' && HalDo['music-studio'] === HalDo.MusicStudio,
+    video:typeof HalDo.VideoStudio?.open === 'function' && HalDo['video-studio'] === HalDo.VideoStudio
+  }));
+  assert.deepEqual(registered, {music:true, video:true});
+  pass('Aktive externe Music-/Video-Module registrieren je genau einen echten open()-Handler.');
+
+  // MUSIC STUDIO — actual sequencer, arrangement, audio playback and file exports.
+  await page.evaluate(() => HalDo.MusicStudio.open());
+  const musicRoot = page.locator('.hdms-root').last();
+  await musicRoot.waitFor({state:'visible'});
+  await musicRoot.locator('#hdms-demo').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
+  await musicRoot.locator('[data-tab="arrangement"]').click();
+  assert.equal(await musicRoot.locator('[data-arrangement-bar]').count(), 8);
+  await musicRoot.locator('#hdms-arrangement-fill').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'alle 8 Takte'}).waitFor();
+  pass('Music Studio: Groove erstellen, Arrangement öffnen und acht Takte belegen.');
+
+  await musicRoot.locator('#hdms-play').click();
+  await musicRoot.locator('#hdms-play').filter({hasText:'Pause'}).waitFor();
+  await musicRoot.locator('#hdms-stop').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Wiedergabe gestoppt'}).waitFor();
+  pass('Music Studio: Web-Audio-Wiedergabe nach Nutzeraktion starten und stoppen.');
+
+  await musicRoot.locator('[data-tab="master"]').click();
+  const wavPromise = page.waitForEvent('download');
+  await musicRoot.locator('#hdms-export').click();
+  const wavDownload = await wavPromise;
+  const wavPath = await wavDownload.path();
+  const wav = await fs.readFile(wavPath);
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(wav.readUInt16LE(20), 1, 'WAV muss unkomprimiertes PCM enthalten.');
+  assert.equal(wav.readUInt32LE(24), 44100, 'WAV-Samplerate muss 44,1 kHz betragen.');
+  assert.ok(wav.readUInt32LE(40) > 0, 'WAV-Datenblock darf nicht leer sein.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
+  pass('Music Studio: echter WAV-Export ist gültige 44,1-kHz-PCM-Datei mit Audiodaten.');
+
+  await musicRoot.locator('[data-tab="piano"]').click();
+  const midiPromise = page.waitForEvent('download');
+  await musicRoot.locator('#hdms-midi-export').click();
+  const midiDownload = await midiPromise;
+  const midi = await fs.readFile(await midiDownload.path());
+  assert.equal(midi.toString('ascii', 0, 4), 'MThd');
+  assert.equal(midi.toString('ascii', 14, 18), 'MTrk');
+  pass('Music Studio: MIDI-Export enthält gültige Standard-MIDI-Header.');
+
+  await musicRoot.locator('#hdms-project-name').fill('HalDo Regression Project');
+  await musicRoot.locator('#hdms-project-name').dispatchEvent('change');
+  const projectPromise = page.waitForEvent('download');
+  await musicRoot.locator('#hdms-project-export').click();
+  const projectDownload = await projectPromise;
+  const project = JSON.parse(await fs.readFile(await projectDownload.path(), 'utf8'));
+  assert.equal(project.app, 'HalDoMusicStudioPro');
+  assert.equal(project.formatVersion, 1);
+  assert.equal(project.project.projectName, 'HalDo Regression Project');
+  project.project.projectName = 'HalDo Restored Project';
+  await musicRoot.locator('#hdms-project-file').setInputFiles({
+    name:'restored.haldo-music.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(project))
+  });
+  await musicRoot.locator('#hdms-status').filter({hasText:'HalDo Restored Project'}).waitFor();
+  assert.equal(await musicRoot.locator('#hdms-project-name').inputValue(), 'HalDo Restored Project');
+  pass('Music Studio: Projektdatei exportieren und nach Änderung wieder importieren.');
+
+  await musicRoot.locator('#hdms-bpm').fill('123');
+  await musicRoot.locator('#hdms-bpm').dispatchEvent('change');
+  await page.waitForFunction(() => window.__haldoTestStore.size > 0);
+  await page.evaluate(() => window.__haldoTestWindows[0]?.remove());
+  await musicRoot.waitFor({state:'detached'});
+  await page.evaluate(() => HalDo.MusicStudio.open());
+  const reopenedMusic = page.locator('.hdms-root').last();
+  await reopenedMusic.waitFor({state:'visible'});
+  assert.equal(await reopenedMusic.locator('#hdms-bpm').inputValue(), '123');
+  pass('Music Studio: lokale Projekteinstellungen bleiben nach Schließen und erneutem Öffnen erhalten.');
+  await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
+  await reopenedMusic.waitFor({state:'detached'});
+
+  // VIDEO STUDIO — generate a deterministic source clip, decode it in Chromium,
+  // send it through the real production importer, then verify both failure recovery
+  // and a successful MediaRecorder/Canvas WebM export.
+  fixtureDir = await fs.mkdtemp(path.join(os.tmpdir(), 'haldo-native-media-'));
+  const sourcePath = path.join(fixtureDir, 'haldo-source.webm');
+  execFileSync('ffmpeg', [
+    '-hide_banner','-loglevel','error','-y',
+    '-f','lavfi','-i','testsrc2=size=320x180:rate=12',
+    '-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=1.2',
+    '-map','0:v:0','-map','1:a:0','-t','1.2',
+    '-c:v','libvpx','-deadline','realtime','-cpu-used','8',
+    '-b:v','500k','-pix_fmt','yuv420p','-g','12',
+    '-c:a','libopus','-b:a','64k','-f','webm',sourcePath
+  ], {stdio:'pipe'});
+  const sourceBytes = await fs.readFile(sourcePath);
+  assert.ok(sourceBytes.length > 1000);
+  assert.equal(sourceBytes.readUInt32BE(0), 0x1A45DFA3, 'WebM/EBML-Header fehlt.');
+
+  const decodeCheck = await page.evaluate(async bytes => {
+    const blob = new Blob([new Uint8Array(bytes)], {type:'video/webm'});
+    const url = URL.createObjectURL(blob);
+    const probe = document.createElement('video');
+    probe.preload = 'metadata';
+    probe.muted = true;
+    const result = await new Promise(resolve => {
+      const timeout = setTimeout(() => resolve({ok:false, reason:'decoder timeout'}), 10000);
+      probe.onloadedmetadata = () => {
+        clearTimeout(timeout);
+        resolve({ok:true, duration:probe.duration, width:probe.videoWidth, height:probe.videoHeight});
+      };
+      probe.onerror = () => {
+        clearTimeout(timeout);
+        resolve({ok:false, code:probe.error?.code, message:probe.error?.message});
+      };
+      probe.src = url;
+      probe.load();
+    });
+    URL.revokeObjectURL(url);
+    probe.removeAttribute('src');
+    probe.load();
+    return result;
+  }, Array.from(sourceBytes));
+  assert.equal(decodeCheck.ok, true, 'Testclip kann Chromium nicht decodieren: ' + JSON.stringify(decodeCheck));
+  assert.equal(decodeCheck.width, 320);
+  assert.equal(decodeCheck.height, 180);
+  pass('Video-Testfixture ist unabhängig per Chromium-Decoder geprüft.');
+
+  await page.evaluate(() => HalDo.VideoStudio.open());
+  const videoRoot = page.locator('.hdvs-root').last();
+  await videoRoot.waitFor({state:'visible'});
+  // The host window is inserted before the production module's 60 ms listener setup.
+  await page.waitForTimeout(140);
+  await videoRoot.locator('#hdvs-title-text').fill('HalDo Testfilm');
+  await videoRoot.locator('#hdvs-title-position').selectOption('bottom');
+  assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'HalDo Testfilm');
+  assert.ok((await videoRoot.locator('#hdvs-overlay').getAttribute('class')).includes('bottom'));
+  await videoRoot.locator('#hdvs-files').setInputFiles({
+    name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
+  });
+  await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
+  await page.waitForFunction(() => {
+    const status = document.querySelector('.hdvs-root #hdvs-status');
+    return status && /Video importiert|kann dieser Browser nicht decodieren/.test(status.textContent);
+  }, null, {timeout:20000});
+  const importStatus = await videoRoot.locator('#hdvs-status').innerText();
+  assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
+  // Import probes metadata in a detached media element; the visible preview loads
+  // only when the user selects the clip, matching the actual editor workflow.
+  await videoRoot.locator('.hdvs-clip').first().click();
+  await page.waitForFunction(() => {
+    const preview = document.querySelector('.hdvs-root #hdvs-preview');
+    return preview && preview.readyState >= 1 && preview.videoWidth > 0;
+  }, null, {timeout:15000});
+  const importedMetadata = await videoRoot.locator('#hdvs-preview').evaluate(video => ({
+    width:video.videoWidth, height:video.videoHeight, duration:video.duration
+  }));
+  assert.equal(importedMetadata.width, 320);
+  assert.equal(importedMetadata.height, 180);
+  assert.ok(importedMetadata.duration > 0);
+  pass('Video Studio: echten WebM-Clip über die aktive Importoberfläche laden und Metadaten lesen.');
+
+  // Export setup previously constructed MediaStream before entering try/finally.
+  // This deterministic failure verifies that the visible UI is always recoverable.
+  await page.evaluate(() => {
+    window.__haldoOriginalMediaStream = window.MediaStream;
+    window.MediaStream = function () { throw new Error('Injected MediaStream setup failure'); };
+  });
+  await videoRoot.locator('#hdvs-export').click();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Videoexport fehlgeschlagen: Injected MediaStream setup failure'}).waitFor();
+  assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false,
+    'Export button must be restored after MediaStream setup throws.');
+  await page.evaluate(() => { window.MediaStream = window.__haldoOriginalMediaStream; });
+  pass('Video Studio: MediaStream-Setupfehler wird angezeigt und Export-Schaltfläche zuverlässig wieder aktiviert.');
+
+  // Test a real export from the imported source clip.
+  const realExport = page.waitForEvent('download', {timeout:30000})
+    .then(download => ({download}))
+    .catch(error => ({error:error.message}));
+  await videoRoot.locator('#hdvs-export').click();
+  await page.waitForFunction(() => {
+    const status = document.querySelector('.hdvs-root #hdvs-status');
+    return status && /Export abgeschlossen|Videoexport fehlgeschlagen/.test(status.textContent);
+  }, null, {timeout:20000});
+  const exportState = await videoRoot.evaluate(root => ({
+    status:root.querySelector('#hdvs-status')?.textContent || '',
+    currentTime:root.querySelector('#hdvs-preview')?.currentTime || 0,
+    duration:root.querySelector('#hdvs-preview')?.duration || 0,
+    paused:root.querySelector('#hdvs-preview')?.paused,
+    readyState:root.querySelector('#hdvs-preview')?.readyState,
+    progress:root.querySelector('[data-progress]')?.style.width || ''
+  }));
+  assert.match(exportState.status, /Export abgeschlossen/,
+    'Produktiver Videoexport nicht abgeschlossen: ' + JSON.stringify(exportState));
+  const downloadResult = await realExport;
+  assert.ok(downloadResult.download, 'Kein Download nach erfolgreichem Export: ' + String(downloadResult.error || 'unbekannt'));
+  const videoDownload = downloadResult.download;
+  const videoPath = await videoDownload.path();
+  const videoBytes = await fs.readFile(videoPath);
+  assert.ok(videoBytes.length > 1000, 'Videoexport hat keine verwertbaren Mediendaten erzeugt.');
+  assert.equal(videoBytes.readUInt32BE(0), 0x1A45DFA3, 'Export enthält keinen gültigen WebM/EBML-Header.');
+  console.log('DEBUG Video export state: ' + JSON.stringify(exportState) + ' · bytes=' + videoBytes.length);
+  const probeJson = execFileSync('ffprobe', [
+    '-v','error','-count_frames','-show_streams','-show_format','-of','json',videoPath
+  ], {encoding:'utf8'});
+  const probe = JSON.parse(probeJson);
+  assert.match(probe.format.format_name, /matroska|webm/);
+  const videoStream = probe.streams.find(stream => stream.codec_type === 'video');
+  const audioStream = probe.streams.find(stream => stream.codec_type === 'audio');
+  assert.ok(videoStream, 'Der WebM-Export enthält keinen Videostream: ' + probeJson);
+  assert.ok(audioStream, 'Der WebM-Export enthält keinen Audiostream: ' + probeJson);
+  assert.ok(Number(videoStream.nb_read_frames || 0) > 0,
+    'FFprobe konnte keine Videoframes dekodieren: ' + probeJson);
+  assert.ok(Number(audioStream.nb_read_frames || 0) > 0,
+    'FFprobe konnte keine Audioframes dekodieren: ' + probeJson);
+  const packetJson = execFileSync('ffprobe', [
+    '-v','error','-show_packets','-show_entries','packet=stream_index,pts_time,duration_time','-of','json',videoPath
+  ], {encoding:'utf8'});
+  const packets = JSON.parse(packetJson).packets || [];
+  const videoIndex = videoStream.index;
+  const videoPackets = packets.filter(packet => packet.stream_index === videoIndex && Number.isFinite(Number(packet.pts_time)));
+  const lastVideoTime = videoPackets.reduce((last, packet) => Math.max(last,
+    Number(packet.pts_time) + Math.max(0, Number(packet.duration_time) || 0)), 0);
+  assert.ok(lastVideoTime > 0,
+    'Der WebM-Export enthält keine zeitlich verwertbaren Videopakete: ' + packetJson);
+  execFileSync('ffmpeg', ['-v','error','-i',videoPath,'-map','0:v:0','-map','0:a:0','-f','null','-'], {stdio:'pipe'});
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
+  assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
+  pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
+
+  assert.deepEqual(errors, [], 'Ungefangene JavaScript-Laufzeitfehler: ' + errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Laufzeitfehler während der Music-/Video-Kernabläufe.');
+  console.log('RESULT ' + checks.length + '/' + checks.length + ' aktive Media-Studio-Chromium-Checks bestanden.');
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+  if (fixtureDir) await fs.rm(fixtureDir, {recursive:true, force:true});
+}

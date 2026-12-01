@@ -25,6 +25,16 @@ const plannedCapacity = categories.reduce((sum, match) => sum + Number(match[2])
 assert.equal(plannedCapacity, 375, 'The planned A-Z capacity must total 375');
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'category app mapping');
+const lookupStart = html.indexOf('const namedForCategory = key => {');
+assert.notEqual(lookupStart, -1, 'The master A-Z lookup must be implemented as a live function');
+const lookupEnd = html.indexOf('\n  };', lookupStart);
+assert.notEqual(lookupEnd, -1, 'The live A-Z lookup must close cleanly');
+const liveCategoryLookup = html.slice(lookupStart, lookupEnd);
+assert.match(liveCategoryLookup, /H\.Registry\s*&&\s*Array\.isArray\(H\.Registry\.featured\)/,
+  'The A-Z lookup must read the live Registry instead of a one-time snapshot');
+assert.match(liveCategoryLookup, /H\.Registry\.featured\.forEach/,
+  'The A-Z lookup must rebuild names from modules registered after initial boot');
+
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
 assert.equal(categoryEntries.length, 26, 'All 26 category mappings must exist');
 const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
@@ -32,10 +42,39 @@ const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
   [...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1])
 ]));
 const categoryIds = Object.values(categoryMap).flat();
+
+const requiredCategoryAssignments = {
+  I:['analyzer'],
+  L:['translator'],
+  M:['camera'],
+  N:['documents'],
+  O:['contacts'],
+  Q:['calculator'],
+  S:['utilities','update-center','backup-recovery','system-diagnostics'],
+  V:['language-voice','ai-voice-core'],
+  Y:['reminders','calendar','timer','datecalc']
+};
+for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
+  for (const id of ids) {
+    assert.ok(categoryMap[category].includes(id), 'Expected Registry app ' + id + ' in A-Z category ' + category);
+  }
+}
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 140, 'Base category mappings must contain 140 placements');
-assert.equal(uniqueCategoryIds.length, 107, 'Base category mappings must contain 107 unique IDs');
-assert.equal(categoryIds.length - uniqueCategoryIds.length, 33, 'Base repeated category placements must total 33');
+assert.equal(categoryIds.length, 123, 'Static A-Z mapping must contain 123 primary placements');
+assert.equal(uniqueCategoryIds.length, 123, 'All 123 static category IDs must be unique');
+assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
+
+const moduleCategoryAssignments = [
+  'bibliothek','inventar','mindmap',
+  'haushalt','keyboard-pro','datei-konverter'
+];
+assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
+  'v165 must own exactly the B/I/M categories of its three registered apps');
+assert.match(html, /letters=\{haushalt:'G','keyboard-pro':'K','datei-konverter':'X'\}/,
+  'v166 must own exactly the G/K/X categories of its three registered apps');
+for (const id of moduleCategoryAssignments) {
+  assert.ok(!categoryIds.includes(id), 'Module-owned app must not also appear in the static mapping: ' + id);
+}
 
 const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
@@ -43,6 +82,9 @@ const dynamicIds = [
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
   'keyboard-pro', 'datei-konverter', 'system-center'
 ];
+for (const id of moduleCategoryAssignments) {
+  assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
+}
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
@@ -62,15 +104,16 @@ assert.match(systemCenter, /H\.SystemV157 && typeof H\.SystemV157\.routes === 'f
 assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
-const liveCategoryIds = [...uniqueCategoryIds, 'system-center'];
-assert.equal(categoryIds.length + 1, 141, 'Live category mapping must contain 141 placements');
-assert.equal(new Set(liveCategoryIds).size, 108, 'Live category mapping must contain 108 unique IDs');
+const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 130,
+  'Live category mapping must contain 130 placements from static, v165, v166 and System Center owners');
+assert.equal(new Set(liveCategoryIds).size, 130, 'Live category mapping must contain 130 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 44, '44 category IDs currently lack a Registry entry');
-assert.equal(unassignedRegistryIds.length, 22, '22 Registry entries currently lack an A-Z category mapping');
+assert.equal(missingCategoryIds.length, 44, '44 future A-Z plan IDs intentionally have no Registry entry yet');
+assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
 assert.notEqual(appBrowserStart, -1, 'The current AppBrowser implementation must exist');
@@ -88,7 +131,7 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
 
 console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
-console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + 1) + ' live placements / ' + liveCategoryIds.length + ' unique IDs');
-console.log('Missing category Registry IDs: ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated placements: ' + (categoryIds.length - uniqueCategoryIds.length));
+console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + categoryIds.length + ' static + ' + moduleCategoryAssignments.length + ' module-owned + 1 System Center placements = ' + new Set(liveCategoryIds).size + ' unique IDs');
+console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
 console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');

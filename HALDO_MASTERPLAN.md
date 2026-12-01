@@ -385,3 +385,37 @@ Geprüfter main-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7.
 - Registry-Sichtbarkeit, Launcher und vorhandene open()-Handler sind kein Ersatz für die fachliche Funktionsabnahme jeder einzelnen App.
 
 Der aktualisierte Detailbericht liegt in docs/HALDO_APP_INVENTORY_AUDIT.md. Die reproduzierbaren Registry- und Chromium-Tests liegen in scripts/test-app-inventory-audit.mjs und scripts/test-system-center-main.mjs. Der Workflow .github/workflows/validate-app-inventory-audit.yml prüft die Registry, Syntax und den Start des System Centers. Vor jeder neuen Integration werden der aktuelle main-Commit, die betroffenen Dateien, die Actions-Läufe und das Pages-Deployment erneut kontrolliert.
+
+
+---
+
+## A–Z-Abdeckung der Live-Registry – Arbeitsstand 01.12.2026
+
+**Arbeitszweig:** `fix/main-arztbuch-vault-hardening-20261201`, Draft-PR #40. Diese Korrektur ist noch nicht in `main` integriert.
+
+Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden. Diese wurden funktionsbezogen zugeordnet: B/bibliothek; G/inventar und haushalt; I/analyzer; K/keyboard-pro; L/translator; M/camera; N/documents; O/contacts; P/mindmap; Q/calculator; S/utilities, update-center, backup-recovery und system-diagnostics; V/language-voice und ai-voice-core; X/datei-konverter; Y/reminders, calendar, timer und datecalc. `system-center` bleibt über die vorhandene S-Kategorie-Erweiterung eingebunden.
+
+**Neuer Registry-Vertrag:** 162 statische A–Z-Platzierungen / 129 eindeutige Kategorie-IDs; mit System Center 163 / 130. Die 86 aktiven Registry-Einträge sind vollständig kategorisiert. 44 weitere Kategorie-Kennungen bleiben geplante, noch nicht registrierte Plätze. Sie dürfen nicht als fertige Apps gezählt werden.
+
+**Regression:** `scripts/test-app-inventory-audit.mjs` prüft die exakten Zuordnungen und `scripts/test-system-center-main.mjs` prüft die Abdeckung aller 86 Registry-Einträge zur Laufzeit im Chromium-Browser. Die Freigabe bleibt an erfolgreiche CI-Läufe auf dem aktuellen PR-Head gebunden. Ein Kategorie-Eintrag allein ist keine fachliche App-Abnahme.
+
+
+## 10. App-Fertigstellungs- und Qualitätsfreigabe – Arbeitsstand 01.12.2026
+
+- Die zentrale Nachweismatrix liegt in `app-acceptance-evidence.json`; die sichtbare Qualitätsfreigabe befindet sich im **System Center → Qualitätsfreigabe**.
+- Jede App benötigt neun getrennte Freigabebelege: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI.
+- Im geprüften PR-40-Arbeitsstand bestehen 86 Registry-Apps, 130 eindeutige konfigurierte A–Z-Primärzuordnungen, 86 sichtbare registrierte App-Zuordnungen, 44 noch nicht registrierte Planverweise und 0 Registry-Apps ohne Kategorie.
+- Die Evidenz weist 0 vollständig freigegebene, 3 teilweise browsergetestete (System Center, 3D-Anatomie und Arztbuch) und 83 noch nicht individuell abgenommene Apps aus. Modulpräsenz, A–Z-Sichtbarkeit und allgemeine CI-Läufe gelten ausdrücklich nicht als vollständige App-Freigabe.
+- Diese Ergänzung ist Arbeitsstand im Integrationszweig; sie ist noch kein Merge- oder Pages-Veröffentlichungsnachweis.
+
+
+## 11. Arztbuch v154.3.0 – Patienten- und Fallverwaltung (Arbeitsstand 01.12.2026)
+
+- Aktive Implementierung bleibt ausschließlich `H.Arztbuch` in `index.html`; kein zweites Arztbuch-Modul und kein neuer Speicherpräfix wurden angelegt.
+- Der bestehende AES-GCM-Tresor `v154_arztbuch_encrypted_vault` wurde additiv um `patients` und `cases` erweitert. Alte V1-Tresore erhalten leere neue Arrays über dieselbe `validData`-Migration; bestehende Einträge bleiben erhalten.
+- Patientenstamm: Name, Geburtsdatum, optionales lokal vergebenes Aktenzeichen, Telefon, E-Mail, Adresse, Krankenkassenfeld und Notiz. Das lokale Aktenzeichen ist ausdrücklich keine amtliche Patienten-/Versicherten-ID.
+- Behandlungsfälle: verbindliche Patientenauswahl, Fallart, Status, Einrichtung, verantwortliche Person, Beginn/Ende und Notiz. Die Datenvalidierung prüft eindeutige lokale Aktenzeichen, existierende Patient-IDs und die chronologische Fallzeitfolge. Ein Patient mit verknüpften Fällen kann nicht gelöscht werden.
+- Verifizierter Code-/Testcommit: `79113387464e50d307821526e0b9ed2f952c9d2d`. GitHub Actions: Arztbuch 7/7 Vault + 4/4 Edge-Cases + 5/5 Legacy-V1-Migration + 6/6 Patienten-/Fall-Browserprüfungen; System Center/A–Z/Anatomie ebenfalls erfolgreich. Die neuen Patient-/Falltests verwenden nur synthetische Daten.
+- Zentrale Evidenzmatrix: 86 Apps, 0 vollständig freigegeben, 3 teilweise browsergetestet (System Center, Anatomie, Arztbuch), 83 individuelle Funktionsabnahmen offen. Die neun Freigabe-Gates des Arztbuchs bleiben sämtlich offen.
+- **Offen:** Verträge/Einwilligungen und Widerrufe, Überweisungen/Arztbriefe/Entlassunterlagen, Dokumentenablage, Identitätsprüfung, Rollen/Rechte, Mehrbenutzer-Backend, vollständiger Pflege-/Medikationsplan, fachlich geprüfte Quellen und rechtliche/Datenschutz-Freigabe. Keine Verwendung echter Patientendaten in dieser statischen GitHub-Pages-Ausführung.
+- Dieser Entwicklungsstand ist ein Draft in PR #40. Er wurde nicht nach `main` gemergt und ist nicht als Pages-Veröffentlichung freigegeben.

@@ -6,6 +6,8 @@ on:
     paths:
       - 'music-studio-pro.js'
       - 'video-studio-pro.js'
+      - 'index.html'
+      - 'scripts/test-native-media-studios.mjs'
       - '.github/workflows/validate-media-studios.yml'
 
 permissions:
@@ -26,3 +28,17 @@ jobs:
         run: node --check music-studio-pro.js
       - name: Check Video Studio
         run: node --check video-studio-pro.js
+      - name: Install FFmpeg for deterministic media fixtures
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q 'libvpx' || (echo 'FFmpeg libvpx encoder is required' && exit 1)
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test active Music and Video Studio modules in Chromium
+        run: node scripts/test-native-media-studios.mjs

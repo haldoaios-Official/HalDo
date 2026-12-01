@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "product": "HalDo AI OS Pro Max Professional",
+  "snapshot": {
+    "sourceBranch": "main",
+    "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
+    "testedCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+    "testedOn": "2026-12-01",
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848",
+    "runtimeCategorySnapshot": {
+      "categories": 26,
+      "configuredPlacements": 130,
+      "configuredUniqueIds": 130,
+      "renderedPlacements": 86,
+      "renderedUniqueAppIds": 86,
+      "unresolvedCategoryReferences": 44,
+      "registryAppsWithoutCategory": 0
+    }
+  },
+  "policy": {
+    "requiredReleaseGates": [
+      {
+        "id": "registry",
+        "label": "Registry, stabile App-ID und korrekte Kategorie"
+      },
+      {
+        "id": "launcher",
+        "label": "Startweg im echten HalDo-Hauptsystem"
+      },
+      {
+        "id": "core-workflows",
+        "label": "App-spezifische Kernabläufe mit positiven und negativen Fällen"
+      },
+      {
+        "id": "data-lifecycle",
+        "label": "Speichern, Wiederöffnen, Export/Import oder begründete Nichtanwendbarkeit"
+      },
+      {
+        "id": "error-recovery",
+        "label": "Fehlerzustände, Abbruch, Wiederherstellung und Ressourcen-Cleanup"
+      },
+      {
+        "id": "security-privacy",
+        "label": "Datenschutz, Berechtigungen, Eingabeprüfung und Schutz sensibler Daten"
+      },
+      {
+        "id": "responsive-accessibility",
+        "label": "Desktop, Mobil, Tastatur, Kontrast und reduzierte Bewegung"
+      },
+      {
+        "id": "documentation-support",
+        "label": "Hilfetext, Voraussetzungen, Grenzen und Fehlerhinweise"
+      },
+      {
+        "id": "release-ci",
+        "label": "Reproduzierbare Tests erfolgreich auf dem geprüften Commit"
+      }
+    ],
+    "acceptedRule": "Nur wenn jedes Pflichtkriterium bestanden oder nachvollziehbar als nicht zutreffend begründet ist und alle referenzierten Tests auf dem geprüften Commit erfolgreich sind, darf maturity=accepted gesetzt werden.",
+    "defaultStatus": "unverified",
+    "technicalPresenceIsAcceptance": false
+  },
+  "evidence": [
+    {
+      "appId": "anatomy",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "dedizierter 3D-Anatomie-Start über den HalDo-App-Launcher",
+        "Anatomie-Register und lokaler Modellkatalog",
+        "lokales GLB-Modell wird sichtbar in WebGL gerendert",
+        "keine ungefangenen JavaScript-Seitenfehler im Browser-Smoke-Test"
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "anatomy-main-browser",
+          "name": "3D-Anatomie-Launcher und lokaler GLB-Viewer",
+          "testFile": "scripts/test-anatomy-app-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 3,
+          "totalChecks": 3,
+          "verifiedScopes": [
+            "dedizierter App-Start",
+            "Anatomie-Tab und lokaler Modellkatalog",
+            "sichtbar geladenes GLB-Modell und WebGL-Canvas"
+          ],
+          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848"
+        }
+      ],
+      "note": "Der getestete Modell-Start ist nachgewiesen. Mobile Bedienung, Tastaturzugriff, alle Modellprofile, fachliche Anatomie-Inhalte und Fehler-/Wiederherstellungsfälle bleiben offen."
+    },
+    {
+      "appId": "arztbuch",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Aktives Arztbuch-Modul H.Arztbuch v154.3.0 in der bestehenden HalDo-Haupt-Shell",
+        "Patientenstammsätze anlegen, bearbeiten und auflisten",
+        "Doppelte lokale Aktenzeichen ablehnen",
+        "Behandlungsfälle mit stabiler Patienten-ID verknüpfen",
+        "Ungültige Fallzeiträume ablehnen",
+        "Patientendatensätze mit offenen Fallverknüpfungen vor Löschung schützen",
+        "Patienten- und Fallinformationen AES-GCM-verschlüsselt im bestehenden Arztbuch-Tresor speichern",
+        "Alte V1-Tresore additiv um patients- und cases-Arrays erweitern",
+        "Keine ungefangenen JavaScript-Seitenfehler in der neuen Patienten-/Fall-Browserprüfung"
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "arztbuch-vault-core-browser",
+          "name": "Verschlüsselter Arztbuch-Tresor auf der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-arztbuch-vault-browser.mjs",
+          "workflowFile": ".github/workflows/validate-arztbuch-vault.yml",
+          "passedChecks": 7,
+          "totalChecks": 7,
+          "verifiedScopes": [
+            "Neuen AES-GCM-Tresor anlegen und entsperren",
+            "Gesundheitsdaten im Ruhezustand verschlüsselt halten",
+            "Vitalwerte und Pflegeeinträge speichern",
+            "Bearbeiten, Abbrechen und Wiederöffnen",
+            "Rollback bei fehlgeschlagenem Speicherzugriff",
+            "Backup-Import und -Wiederherstellung",
+            "Falsche Passphrasen und ungültige Vault-Metadaten ablehnen"
+          ],
+          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
+        },
+        {
+          "id": "arztbuch-vault-edge-cases",
+          "name": "Arztbuch-Sicherheits- und Fehlerfallregression",
+          "testFile": "scripts/test-arztbuch-vault-edge-cases.mjs",
+          "workflowFile": ".github/workflows/validate-arztbuch-vault.yml",
+          "passedChecks": 4,
+          "totalChecks": 4,
+          "verifiedScopes": [
+            "Manipulierte AES-GCM-Sicherungen authentifizieren und ablehnen",
+            "Fehlgeschlagene Bearbeitungs- und Löschvorgänge zurückrollen",
+            "Doppelte Starts auf ein Fenster und eine Sitzung begrenzen",
+            "Import nach Fensterschließung abbrechen, ohne den Tresor zu verändern"
+          ],
+          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
+        },
+        {
+          "id": "arztbuch-legacy-v1-compat",
+          "name": "Rückwärtskompatibilität großer Arztbuch-V1-Tresore",
+          "testFile": "scripts/test-arztbuch-legacy-vault-compat.mjs",
+          "workflowFile": ".github/workflows/validate-arztbuch-vault.yml",
+          "passedChecks": 5,
+          "totalChecks": 5,
+          "verifiedScopes": [
+            "2.100+ alte Notizen in einem Bereich und mehr als 500 Datensätze lesen",
+            "Alte verschlüsselte Nutzdaten größer als 2 MiB entsperren und bearbeiten",
+            "Alte Sicherungsdateien größer als 3 MiB importieren",
+            "Vital-, Pflege-, Patienten- und Fall-Arrays additiv ergänzen",
+            "Alte und neue medizinische Inhalte weiterhin verschlüsselt speichern"
+          ],
+          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
+        },
+        {
+          "id": "arztbuch-patient-case-browser",
+          "name": "Patienten- und Fallverwaltung im verschlüsselten Arztbuch",
+          "testFile": "scripts/test-arztbuch-patient-case-browser.mjs",
+          "workflowFile": ".github/workflows/validate-arztbuch-vault.yml",
+          "passedChecks": 6,
+          "totalChecks": 6,
+          "verifiedScopes": [
+            "Synthetische Patientenakte anlegen, bearbeiten und auflisten",
+            "Doppelte lokale Aktenzeichen ablehnen",
+            "Behandlungsfall mit stabiler Patienten-ID erstellen und speichern",
+            "Ungültige Fallzeitfolge ablehnen und gültige Änderung speichern",
+            "Patient mit verknüpftem Fall nicht löschen lassen",
+            "Patienten- und Falldaten im AES-GCM-Tresor persistieren und verschlüsselt halten"
+          ],
+          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
+        }
+      ],
+      "note": "Begrenzte, erfolgreiche Chromium-Regression auf synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Dies weist die erste Patienten-/Fallverwaltung nach, aber keine Mehrbenutzerfähigkeit, kein Rollen-/Backendmodell, keine Praxis-/Krankenkassen-Authentifizierung und keine Freigabe zur Verarbeitung echter Patientendaten. Alle neun vollständigen Release-Gates bleiben offen."
+    },
+    {
+      "appId": "system-center",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "System-Center-Modul startet in der Haupt-Shell",
+        "Registry-, Launcher- und S-Kategorie-Verknüpfung",
+        "die fünf Basisbereiche Übersicht, Apps, A–Z, Funktion & Abhängigkeiten und Systemprüfung werden gerendert",
+        "86 Registry-Apps werden durch den Live-Launcher und die A–Z-Zuordnung abgedeckt",
+        "A–Z: 130 konfigurierte Primärzuordnungen, 86 sichtbare registrierte Apps, 44 geplante/verwaiste Kategorie-IDs und 0 unzugeordnete Registry-Apps",
+        "neun technische Systemdiagnosen werden angezeigt",
+        "keine ungefangenen JavaScript-Seitenfehler im Smoke-Test"
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "system-center-main-browser",
+          "name": "System Center auf der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-system-center-main.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 8,
+          "totalChecks": 8,
+          "verifiedScopes": [
+            "Modulstart und Registry-/Launcher-Verbindung",
+            "alle fünf Basisbereiche",
+            "86 Registry-Apps und eindeutige A–Z-Zuordnung",
+            "Funktionsaudit und neun technische Diagnosen",
+            "keine ungefangenen JavaScript-Seitenfehler"
+          ],
+          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848"
+        }
+      ],
+      "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
+    }
+  ]
+}

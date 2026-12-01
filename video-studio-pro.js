@@ -123,13 +123,20 @@
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0};
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
         var probe = document.createElement('video');
-        probe.preload = 'metadata'; probe.muted = true; probe.src = url;
+        probe.preload = 'metadata';
+        probe.muted = true;
+        // Register listeners before assigning the object URL so fast local metadata
+        // loads cannot race past the handler. Explicit load() makes the probe start
+        // consistently across Chromium and browser engines.
         probe.onloadedmetadata = function () {
+          probe.onloadedmetadata = null;
+          probe.onerror = null;
           var duration = Number.isFinite(probe.duration) ? probe.duration : 0;
           clip.duration = duration;
           clip.start = clamp(Number(clip.start) || 0, 0, Math.max(0, duration - 0.1));
           clip.end = clip.end > clip.start ? clamp(Number(clip.end), clip.start + 0.1, duration) : duration;
-          probe.src = '';
+          probe.removeAttribute('src');
+          probe.load();
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
@@ -137,10 +144,17 @@
           renderClips();
         };
         probe.onerror = function () {
-          clip.missing = true; clip.url = null; probe.src = '';
+          probe.onloadedmetadata = null;
+          probe.onerror = null;
+          clip.missing = true;
+          clip.url = null;
+          probe.removeAttribute('src');
+          probe.load();
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
           renderClips();
         };
+        probe.src = url;
+        probe.load();
       }
       function importFiles(fileList) {
         var files = Array.prototype.slice.call(fileList || []);
@@ -264,21 +278,47 @@
       function waitForExportClip(c) {
         return loadPreviewClip(clips.indexOf(c)).then(function () { return seekVideo(c.start); });
       }
-      async function renderExportClip(c, ctx, canvas) {
+      async function renderExportClip(c, ctx, canvas, canvasTrack) {
         await waitForExportClip(c);
         await new Promise(function (resolve, reject) {
+          var settled = false;
+          var beganAt = performance.now();
+          var minimumCaptureMs = Math.max(300, Math.min(800, (c.end - c.start) * 250));
+          var expectedMs = Math.max(8000, Math.ceil(Math.max(0.1, c.end - c.start) * 8000));
+          var watchdog = window.setTimeout(function () {
+            finish(new Error('Videowiedergabe ist beim Export stehen geblieben (Timeout nach ' + expectedMs + ' ms).'));
+          }, expectedMs);
+          function finish(error) {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(watchdog);
+            if (exportRaf) window.cancelAnimationFrame(exportRaf);
+            exportRaf = 0;
+            if (error) reject(error); else resolve();
+          }
           function tick() {
-            if (closed) { reject(new Error('Studio wurde geschlossen.')); return; }
+            if (closed) { finish(new Error('Studio wurde geschlossen.')); return; }
             drawFrame(ctx, canvas, c);
-            if (video.currentTime >= c.end - 0.025 || video.ended) {
-              video.pause(); drawFrame(ctx, canvas, c); resolve();
+            if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+              try { canvasTrack.requestFrame(); } catch (e) {}
+            }
+            var reachedEnd = video.currentTime >= c.end - 0.025;
+            var capturedLongEnough = performance.now() - beganAt >= minimumCaptureMs;
+            if (reachedEnd && capturedLongEnough) {
+              video.pause();
+              drawFrame(ctx, canvas, c);
+              if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+                try { canvasTrack.requestFrame(); } catch (e) {}
+              }
+              finish();
             } else {
               exportRaf = window.requestAnimationFrame(tick);
             }
           }
+          try { video.currentTime = c.start; } catch (e) {}
           var startPromise;
-          try { startPromise = video.play(); } catch (e) { reject(e); return; }
-          Promise.resolve(startPromise).then(tick).catch(reject);
+          try { startPromise = video.play(); } catch (e) { finish(e); return; }
+          Promise.resolve(startPromise).then(tick).catch(finish);
         });
       }
       async function exportVideo() {
@@ -289,27 +329,47 @@
           say('Dieser Browser unterstützt den WebM-Export über MediaRecorder/Canvas nicht.');
           return;
         }
-        exporting = true;
         var button = root.querySelector('#hdvs-export');
+        if (!button) { say('Exportoberfläche ist nicht verfügbar.'); return; }
+        exporting = true;
         button.disabled = true;
         stopPreview();
-        var canvas = document.createElement('canvas');
-        canvas.width = 1280; canvas.height = 720;
-        var ctx = canvas.getContext('2d');
-        drawFrame(ctx, canvas, null);
-        var canvasStream = canvas.captureStream(30);
-        var audio = ensureAudioGraph();
-        if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
-        var tracks = canvasStream.getVideoTracks().slice();
-        if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
-        var stream = new MediaStream(tracks);
-        var mime = '';
-        ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
-          if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
-          return false;
-        });
-        var chunks = [];
+        var canvas = null, ctx = null, canvasStream = null, stream = null, canvasTrack = null;
         try {
+          // All fallible setup belongs inside the same try/finally as rendering.
+          // In particular, MediaStream() may throw in restricted browser runtimes.
+          canvas = document.createElement('canvas');
+          canvas.width = 1280;
+          canvas.height = 720;
+          // Keep the capture source attached to the document during MediaRecorder.
+          // Some browser engines do not reliably emit frames from a detached canvas.
+          canvas.setAttribute('aria-hidden', 'true');
+          canvas.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:720px;pointer-events:none;opacity:0.01;z-index:-1';
+          document.body.appendChild(canvas);
+          ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas-2D-Kontext ist nicht verfügbar.');
+          drawFrame(ctx, canvas, null);
+          canvasStream = canvas.captureStream(0);
+          if (!canvasStream) throw new Error('Canvas-Aufzeichnung konnte nicht gestartet werden.');
+          canvasTrack = canvasStream.getVideoTracks()[0] || null;
+          // Prefer explicit frame requests so a very short/faster-than-realtime source
+          // still produces concrete encoded frames before MediaRecorder is stopped.
+          if (!canvasTrack || typeof canvasTrack.requestFrame !== 'function') {
+            canvasStream.getTracks().forEach(function (track) { try { track.stop(); } catch (e) {} });
+            canvasStream = canvas.captureStream(30);
+            canvasTrack = canvasStream.getVideoTracks()[0] || null;
+          }
+          var audio = ensureAudioGraph();
+          if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
+          var tracks = canvasStream.getVideoTracks().slice();
+          if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
+          stream = new MediaStream(tracks);
+          var mime = '';
+          ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].some(function (type) {
+            if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
+            return false;
+          });
+          var chunks = [];
           recorder = mime ? new MediaRecorder(stream, {mimeType:mime}) : new MediaRecorder(stream);
           var finished = new Promise(function (resolve, reject) {
             recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -319,8 +379,13 @@
           recorder.start(500);
           for (var i = 0; i < valid.length; i++) {
             say('Export läuft: Clip ' + (i + 1) + ' von ' + valid.length + ' · ' + valid[i].name);
-            await renderExportClip(valid[i], ctx, canvas);
+            await renderExportClip(valid[i], ctx, canvas, canvasTrack);
           }
+          // Keep the recorder alive briefly after the final requested frame and ask
+          // for the pending media segment before stopping the muxer.
+          await new Promise(function (resolve) { window.setTimeout(resolve, 300); });
+          if (recorder && typeof recorder.requestData === 'function') recorder.requestData();
+          await new Promise(function (resolve) { window.setTimeout(resolve, 120); });
           recorder.stop();
           await finished;
           var blob = new Blob(chunks, {type:mime || 'video/webm'});
@@ -332,10 +397,13 @@
           say('Videoexport fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannter Fehler'));
         } finally {
           window.cancelAnimationFrame(exportRaf);
-          video.pause(); recorder = null;
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          canvasStream.getTracks().forEach(function (t) { t.stop(); });
-          exporting = false; button.disabled = false;
+          try { video.pause(); } catch (e) {}
+          recorder = null;
+          if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          if (canvasStream) canvasStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+          exporting = false;
+          button.disabled = false;
           progress.style.width = '0%';
         }
       }

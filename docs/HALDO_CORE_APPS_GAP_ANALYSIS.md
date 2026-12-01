@@ -1,0 +1,238 @@
+# HalDo Pro Max – Produktlücken- und Duplikat-Audit der vier Kern-Apps
+
+**Prüfdatum:** 01.12.2026  
+**Arbeitszweig:** `fix/main-arztbuch-vault-hardening-20261201`  
+**Ausgangsbasis:** `main` · `68331bd3841fd0d0dc4d87573b1b67de54085a28`  
+**Status:** Bestands- und Anforderungsanalyse mit Umsetzungsnachweis für die erste Patienten-/Fallverwaltungsstufe; keine der vier Apps ist damit vollständig abgenommen.
+**Aktueller Arztbuch-Code-/Teststand:** `79113387464e50d307821526e0b9ed2f952c9d2d` · PR #40, Draft.
+
+## 1. Verbindliche Produktregel
+
+Eine App ist erst eigenständig und fertig, wenn es genau eine kanonische Produktidentität, einen nachvollziehbaren Startweg, eine klare Datenverantwortung und getestete Kernabläufe gibt. Ein zweites altes Modul, eine Kachel, ein HTML-Dokument, ein Screenshot oder ein Syntaxcheck ist kein Funktionsnachweis.
+
+**Wichtig:** HalDo Arztbuch und HalDo 3D Anatomie bleiben zwei eigenständige Apps. Sie dürfen eine gemeinsame, kanonische 3D-Engine verwenden, aber nicht denselben Produktzweck, dieselbe Startidentität oder dieselbe Datenoberfläche erhalten. Ebenso bleiben Musikstudio und Videostudio getrennte Produktionswerkzeuge.
+
+## 2. Ergebnisübersicht
+
+| Produkt | Aktive Hauptimplementierung | Was derzeit nachweisbar vorhanden ist | Wesentliche offene Produktbereiche |
+|---|---|---|---|
+| HalDo Arztbuch Pro Max | `index.html`, aktives v154-Arztbuchmodul v154.3.0, `H.Arztbuch.open` | Verschlüsselter lokaler Tresor, Übersicht, Patienten- und Fallverwaltung, Termine, Medikamente, Allergien, Laborwerte, Vitalwerte, Pflege & Betreuung, Notizen, verschlüsselte Sicherung | Dokumente, Verträge/Einwilligungen, Überweisungen, Krankenkassen-/Praxisintegration, strukturierter Medikationsplan, Quellenmedizin, Rollen/Backend, Identitätsprüfung und Fach-/Datenschutzfreigabe |
+| HalDo 3D Anatomie Pro Max | stabilisierter `H.Anatomy3D`-Block in `index.html` | Eigener Launcher, Modellkatalog lokaler GLBs, Viewer, Modell laden, Browser-WebGL-Smoke-Test | vollständige und geprüfte Anatomie-Inhalte, Struktur-/Organ-Auswahl, Schichten-/Systemfilter, Suche, Lernmodus/Quiz, Modell-Lizenz-/Provenienzregister, alle Modellprofile und Mobil-/Tastaturtests |
+| HalDo Music Studio Pro | `music-studio-pro.js` | 8-Spur-Step-Sequencer, Piano Roll, Patternverwaltung, 8-Takt-Arrangement, Mixer, Web Audio Wiedergabe, WAV-/MIDI-Export, Projekt-JSON und lokales Autosave | Audio-/Sample-Import, Mikrofon-/Line-Aufnahme, Audio-Tracks/Wellenform, MIDI-Import, Automation, Undo/Redo, echte Instrument-/Effektketten, Time-Stretch/Slicing, Latenz-/Geräteworkflow |
+| HalDo Video Studio Pro | `video-studio-pro.js` | Mehrfachimport browserkompatibler Clips, Clip-Reihenfolge/Trim, Einzel-/Playlist-Vorschau, Titel-Overlay, WebM-Export, Projektdatei | echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink, Ausgabeprofile, erfolgreiche reale Quellvideo-Exportabnahme |
+
+Diese Einordnung beschreibt Code und nachgewiesene Tests, nicht den gewünschten Endzustand.
+
+## 3. HalDo Arztbuch Pro Max – Soll/Ist
+
+### Aktiver Bestand
+
+Der tatsächlich gestartete Bereich ist in `index.html` eingebettet. Er verwendet weiterhin denselben Speicherbereich `v154_arztbuch_encrypted_vault` und den vorhandenen Passphrase-geschützten AES-GCM-Tresor. Im PR-40-Arbeitszweig trägt das Modul die interne Version v154.3.0 und zeigt zehn Bereiche:
+
+1. Übersicht
+2. Patienten
+3. Behandlungsfälle
+4. Arzttermine
+5. Medikamente
+6. Allergien
+7. Laborwerte
+8. Vitalwerte
+9. Pflege & Betreuung
+10. Notizen
+
+Am 01.12.2026 wurden Vitalwerte und Pflege & Betreuung additiv in denselben verschlüsselten Tresor aufgenommen. Vitalwerte erfassen Messgröße, Messwert, Einheit, Messdatum, Quelle/Gerät und einen optionalen Kontext; die Anwendung stellt daraus keine Diagnose oder automatische medizinische Bewertung her. Pflegeeinträge erfassen Thema, Datum, dokumentierende Person, Ziel, Status, Beobachtung und Maßnahmen-/Betreuungsnotiz. Die `validData`-Migration ergänzt bei älteren entschlüsselten Daten fehlende `vitals`- und `care`-Arrays als leere Listen, ohne vorhandene Datensätze zu entfernen.
+
+Die GitHub-CI auf Codecommit `79113387464e50d307821526e0b9ed2f952c9d2d` belegt: Vault-Browserregression 7/7 Gruppen, Sicherheits-/Edge-Tests 4/4, Rückwärtskompatibilität großer Legacy-V1-Tresore 5/5 und Patienten-/Fallverwaltung 6/6. Die neue Suite verwendet ausschließlich synthetische Testdaten. Sie prüft Patientenstammsätze anlegen/bearbeiten, doppelte lokale Aktenzeichen ablehnen, Fälle mit stabiler Patienten-ID verknüpfen, ungültige Datumsfolgen abweisen, verknüpfte Patienten vor Löschen schützen und den AES-GCM-Speicherzustand kontrollieren. Die Tests belegen genau diese Abläufe, nicht die komplette Arztbuch-Spezifikation oder eine Freigabe für echte Patientendaten.
+
+### Verbindliche Ausbaubereiche
+
+**A. Patienten- und Fallakte – erste Stufe integriert:** Lokaler Patientenstamm mit Name, Geburtsdatum, optionaler lokaler Aktenkennung, Telefon, E-Mail, Adresse und Krankenkassenfeld; Behandlungsfälle mit Patientenzuordnung, Fallart, Status, Einrichtung, Verantwortlichkeit, Zeitraum und Notiz. Die aktive Browser-Suite prüft CRUD, doppelte lokale Kennungen, Patient-Fall-Fremdschlüssel, Datumsreihenfolge, Löschschutz und Verschlüsselung. **Weiter offen:** verifizierte Identität, Dublettenabgleich über amtliche/zulässige Quellen, Chronologie über Dokument-/Termin-/Fallereignisse, Rollen/Rechte, Fallhistorie/Audit und Backend-/Mehrbenutzerbetrieb.
+
+**B. Medizinische Wissensbibliothek:** Krankheiten A–Z mit Synonymen und versionsgebundenen Klassifikationen; Wirkstoffe getrennt von Arzneimittelprodukten; Laborstammdaten getrennt von konkreten Laborergebnissen. Jeder Artikel benötigt Quelle, Version, Prüfstatus, Datum und verantwortliche medizinische Redaktion.
+
+**C. Medikation:** Verordnung/Plan, Wirkstoff und Präparat, Stärke/Form/Applikationsweg, Einnahmezeiten, Bedarfsmedikation, Medikationsabgleich, Gabe, ausgelassene/verweigerte Einnahme, Nebenwirkungen und nachvollziehbare Änderungsereignisse. Keine Dosierung aus einer Diagnose ableiten.
+
+**D. Pflege und Betreuung:** Assessment, Pflegeprobleme/Ressourcen, Ziele, Maßnahmen, Zuständigkeit, Fälligkeit, Durchführung, Abweichung, Evaluation, Wund-/Sturz-/Schmerz-/Ernährungs-/Flüssigkeitsdokumentation, Übergabe und Pflegebericht.
+
+**E. Dokumente und Verwaltung:** Befunde, Arztbriefe, Überweisungen, Entlassberichte, Patientenverträge, Einwilligungen/Widerrufe, Vertretungsnachweise, Versionierung, Signaturstatus, PDF-Import/-Export, Scan-/Druckablauf und Aufbewahrung.
+
+**F. Gesundheitsverlauf und Geräte:** Vitalwerte mit Quelle/Einheit/Zeit/Qualität; Verlaufskurven; Gerätekompatibilität, sichere Kopplung, Importstatus, Hersteller-/Firmwaredaten. Hotspot-, WLAN- oder medizinische Gerätesteuerung darf nicht als pauschale Browserfunktion versprochen werden.
+
+**G. Betrieb und Sicherheit:** Rollen, Berechtigungen, MFA, Sitzungsverwaltung, Mandantentrennung, Audit, Schlüsselverwaltung, Backup-/Restore, Export/Löschung, Sicherheitsmodell und Datenschutzprüfung. Der heutige lokale Browser-Tresor ist keine Mehrbenutzer-Patientenakte und kein Praxis-Backend.
+
+### Medizinische Sicherheitsgrenze
+
+Gesundheitsdaten zählen nach DSGVO Artikel 9 zu besonderen Kategorien personenbezogener Daten. Vor Nutzung mit echten Patientendaten sind die passende Rechtsgrundlage, Verantwortlichkeiten, technische/organisatorische Maßnahmen, Zweckbindung, Berechtigungen, sichere Backend-Verarbeitung und eine fachliche Rechts-/Datenschutzprüfung zu klären. Die statische GitHub-Pages-Anwendung darf nicht als freigegebenes Produktivsystem für echte Patientenakten ausgegeben werden.
+
+### Arztbuch-Datenmodell
+
+Ein vorhandener PostgreSQL-Entwurf liegt unter `database/arztbuch-schema-v1.sql` auf der Masterplan-/Acceptance-Spur. Er ist ausdrücklich ein Architekturstart, kein produktionsreifes klinisches System. Tabellen für Patient, Fall, Quellen, Krankheit, Medikamente, Labor, Dokumente, Einwilligung, Verordnung, Pflegeplan, Geräte und Audit sind ein Ausgangspunkt; Isolation, Row-Level-Security, Verschlüsselung/Key-Management und Migrationen müssen separat entwickelt und getestet werden.
+
+## 4. HalDo 3D Anatomie Pro Max – Soll/Ist
+
+Die aktive Desktop-App startet über eine eigene Registry-ID `anatomy` und den dedizierten `H.Anatomy3D.open3D()`-Pfad. Der Modellkatalog referenziert lokale GLB-Dateien. Der bestehende Chromium-Test hat den Launcher, den Anatomie-Tab, den Modellselektor, das Laden eines lokalen GLB und das WebGL-Canvas nachgewiesen.
+
+### Ein kanonischer Motor, zwei Produkte
+
+- `H.Anatomy3D` ist die einzige aktive 3D-Viewer-Engine.
+- `anatomy` ist die eigenständige 3D-Lern-/Explorer-App.
+- `arztbuch` bleibt die medizinische Akte und kann den Viewer als eingebetteten Fachbereich öffnen.
+- Anatomie-Modelle und Avatar-Modelle bleiben strikt getrennte Asset-Klassen.
+
+Am 01.12.2026 wurde auf dem Prüfzweig ein zuvor vorhandener, später ohnehin überschreibender zweiter Inline-`H.Anatomy3D`-Block entfernt. Die vorherige Legacy-Referenz des Arztbuchs blieb erhalten. Ein neuer Vertragstest erzwingt genau eine Zuweisung und schützt damit vor dem erneuten Einführen einer zweiten Engine.
+
+### Offene Anforderungen
+
+1. Modellmanifest für jede Datei: anatomischer Umfang, Geschlecht/Altersprofil soweit sachlich relevant, Detailgrad, Koordinaten-/Einheitenkonvention, Kompression, Ladegröße, Quelle, Lizenz, Prüfer und Version.
+2. Klick-/Touch-Auswahl mit Raycasting, Hervorhebung, eindeutigen Strukturbezeichnungen, Suchfeld, Breadcrumbs und strukturierten Detailkarten.
+3. Schicht-/Systemsteuerung (Haut, Muskeln, Skelett, Organe, Gefäße, Nerven usw.) nur für tatsächlich im Modell vorhandene und geprüfte Strukturen.
+4. Schnitt-/Querschnittsansichten, Explosions-/Isolationsansichten, Seitenvergleich, Kamera-Presets, Reset und Vollbild.
+5. Lernmodus, beschriftete Quizfragen, Fortschritt und Quellenbezug; keine ungeprüften medizinischen Beschreibungen.
+6. Ladefortschritt, Zeitlimit, Retry, verständlicher Fehler, Abbruch, Speicher-/GPU-Cleanup und Umgang mit ungültigen oder zu großen GLBs.
+7. Mobile Touch-Bedienung, Tastatur-/Screenreader-Basics, reduzierte Bewegung und Performanceprüfungen.
+
+### Doppelte/parallel gepflegte Anatomiequellen
+
+- Ein älterer Inline-Viewer in `index.html` ist auf diesem Branch entfernt; der stabilisierte Viewer ist die kanonische Implementierung.
+- `anatomie.html` ist eine separate ältere Seite und lädt im geprüften main-Snapshot ein GLB von einer externen `raw.githubusercontent.com`-Adresse. Sie ist nicht der aktive dedizierte Startweg aus dem OS. Nicht blind löschen: erst ihre Direktnutzung prüfen und sie danach entweder als dünne Weiterleitung auf die kanonische App umbauen oder kontrolliert aus der Produktnavigation entfernen.
+- Die lokale GLB-Bibliothek ist ein Assetbestand, kein Beweis, dass alle Modelle anatomisch vollständig, korrekt zugeordnet oder lizenziert sind.
+
+## 5. HalDo Music Studio Pro – Soll/Ist
+
+Der aktive Code in `music-studio-pro.js` ist bereits ein echter browserbasierter MIDI-/Synth-Sequencer und kein reines Bildschirmmodell. Der aktuelle Umfang: acht Synth-/Drum-Spuren, 16-Step-Sequencer, Piano Roll, bis zu 32 Patterns, Acht-Takt-Arrangement, Lautstärke/Pan/Mute/Solo/Sends, Master/Reverb/Delay, Web-Audio-Wiedergabe, WAV- und MIDI-Export, Projekt-JSON und lokales Autosave.
+
+### Fehlende DAW-Kernbereiche
+
+1. Audio-Spuren und Import gängiger Audioformate mit Dekodierung, Wellenform, Scrubbing, Loop, Trim und nicht-destruktiver Bearbeitung.
+2. Mikrofon-/Line-Aufnahme mit Geräteauswahl, Berechtigungsstatus, Monitoring, Count-in, Metronom, Latenz-/Pufferkontrolle und sauberem Stop/Abbruch.
+3. MIDI-Import und -Export round-trip; Tempi, Taktarten, Quantisierung, Swing, Snap, Loop-/Punch-Bereiche und Timecode.
+4. Automation für Spur-/Plugin-/Send-/Masterparameter mit Breakpoints und Aufzeichnung.
+5. Instrument- und Effektarchitektur: austauschbare Instrumente, EQ, Kompressor, Limiter, Filter, Chorus, Distortion, Sends/Returns und Presets.
+6. Undo/Redo, Verlauf, Projektversionierung, Crash-Recovery und sichere Relink-/Assetverwaltung.
+7. Mehrere Spuren mit echter Timeline, Gruppen, Busse, Metronom, Solo-/Cue-Routing, MIDI-Controller-/Tastaturmapping.
+8. Exportprofile, Samplerate/Bit-Tiefe/Kanäle, Peak-/Clippinghinweise, Renderfortschritt, Offline-Render und reproduzierbare Qualitätskontrolle.
+
+Die offizielle Ableton-Live-Dokumentation dient als Funktionsreferenz, nicht als Kopiervorlage: Audio-/MIDI-Aufnahme, MIDI-Import, Automation, Comping/Take-Lanes sowie konsolidierte Clips und Export sind typische fortgeschrittene DAW-Arbeitsabläufe. HalDo muss diese Fähigkeiten selbstständig und in einem für den Browser realistischen Umfang umsetzen.
+
+## 6. HalDo Video Studio Pro – Soll/Ist
+
+Der aktive Code in `video-studio-pro.js` bietet Dateiimport, Clipliste, Reihenfolge, In-/Out-Trim, Einzelclip-/Playlist-Vorschau, Titel-Overlay, WebM-Export via Canvas Capture/MediaRecorder und Projekt-JSON. Die Quelldateien werden nicht in das Projekt eingebettet und müssen beim späteren Öffnen erneut importiert werden.
+
+### Fehlende NLE-Kernbereiche
+
+1. Mehrspur-Timeline für Video, Audio, Titel/Untertitel und Overlays mit getrennten Spuren, Sperren, Stummschalten und Sichtbarkeit.
+2. Nicht-destruktives Schnittmodell mit Split, Ripple/Roll/Slip/Slide, Lückenmanagement, Snap, Marker, Undo/Redo und Timeline-Zoom.
+3. Übergänge, Compositing, Blend-Modi, Masken, Keyframes, Titelvorlagen, Untertitelimport/-export und Transkriptionsworkflow.
+4. Transform/Crop/Position/Rotation, Seitenverhältnisse, Stabilisierung und Geschwindigkeits-/Reverse-Funktionen.
+5. Farbkorrektur mit Scopes/Grundkorrektur, Look-Presets und klarer SDR-/HDR-/Farbraum-Unterstützung.
+6. Audio-Mixer mit mehreren Spuren, Waveform, Lautstärke-Automation, Ducking, Fades, Synchronisation und Effekten.
+7. Medienbibliothek, Thumbnails, Proxy/Cache, fehlende Quelldateien relinken, Metadaten und robuste Projektwiederherstellung.
+8. Exportprofile für Auflösung, Seitenverhältnis, FPS, Codec/Container, Qualität/Bitrate und Audio; verständliche Browser-Kompatibilitäts- und Speichergrenzen.
+9. Erfolgreicher Export realer, lizenzierter Testclips über den gesamten Import-/Dekodier-/Vorschau-/Audio-/Exportpfad.
+
+Die offiziellen DaVinci-Resolve-Referenzen strukturieren professionelle Postproduktion in Medienverwaltung, Schnitt, Effekte, Color, Audio und Delivery. Für HalDo ist das eine Orientierung für den Produktumfang, kein Versprechen, dass alle High-End-Funktionen im Browser 1:1 realisierbar sind.
+
+## 7. Duplikat- und Quellcode-Inventar
+
+| Pfad/Modul | Befund | Entscheidung |
+|---|---|---|
+| `index.html` v154-Arztbuch | Tatsächlich aktiver Arztbuch-Start und verschlüsselter Tresor | Vorhandene Produktquelle; erweitern, nicht durch Standalone-Datei ersetzen |
+| `arztbuch.js` | Separate/ältere Arztbuch-Implementierung mit anderem Datenmodell und eigenem Speicherpräfix; nicht als Script in der aktiven main-Shell eingebunden | Als Legacy/Prototyp markieren; keine zweite Registry-App; Datenmigration nur mit explizitem Schema-/Kompatibilitätsplan |
+| `index.html` stabilisierter `H.Anatomy3D`-Block | Kanonischer Inline-Viewer | Einzige aktive Anatomy3D-Engine |
+| alter Inline-`H.Anatomy3D`-Block | Doppelzuweisung, wurde im aktuellen Branch entfernt | Entfernung durch Vertragstest geschützt |
+| `anatomie.html` | Separater Standalone-Viewer; externe GLB-Quelle im main-Snapshot | Parallel-/Legacy-Einstieg; nach Verwendungsprüfung auf kanonischen Viewer umleiten |
+| `music-studio-pro.js` | Aktives natives Musikstudio, in `index.html` eingebunden | Kanonische Music-Studio-App |
+| `video-studio-pro.js` | Aktives natives Videostudio, in `index.html` eingebunden | Kanonische Video-Studio-App |
+| `blitzer.js` | Enthält einfache `viewMusic`-/`viewVideo`-Platzhalter in einer separaten älteren Shell; nicht als Script in der aktiven main-Shell eingebunden | Nicht in die Haupt-Apps integrieren; als separate Legacy-Anwendung dokumentieren und ihre eigenen Nutzer-/Direktlinks prüfen, bevor sie entfernt wird |
+
+**Duplikat-Regel:** Keine App wird nur anhand eines ähnlichen Namens gelöscht. Vor jeder Entfernung: alle HTML-/JS-Imports, Registry-IDs, Launcher-Routen, direkten URLs, Daten-Schlüssel, localStorage-/IndexedDB-Schemata, Tests und Nutzer-Bookmarks suchen. Erst danach wird ein Legacy-Modul als Weiterleitung stillgelegt oder kontrolliert gelöscht. Historische Daten niemals stillschweigend verwerfen.
+
+## 8. Verbindliche App-Abnahme – Mindesttests
+
+Jede der vier Apps benötigt eine eigene, deterministische Chromium-Suite (plus reale Geräte-/Mobilprüfung, soweit die Funktion es verlangt):
+
+- Launcher aus der echten HalDo-Haupt-Shell, Identität, Fenster-Singleton und fehlendes Modul.
+- Hauptablauf mit gültigen und ungültigen Daten.
+- Persistenz: Speichern, Fenster schließen, erneut öffnen, Export und Import.
+- Fehler: Datei beschädigt, zu groß, falscher Typ, Abbruch, Berechtigungsverweigerung, Speicherlimit, Offline/CDN-Fehler, fehlende Ressource.
+- Cleanup: Fenster schließen stoppt Timer, Audio, Animation, MediaStream, WebGL, Object-URLs und Worker.
+- Responsive: Desktop, schmale Mobilansicht, Touch, Tastatur, Fokus, Kontrast, reduzierte Animation.
+- Sicherheit/Privatsphäre: keine eingebauten Demo-Geheimnisse oder falschen echten Daten, Kontextgrenzen, robuste Eingabevalidierung.
+- Die CI muss den exakt geprüften Commit benennen und alle referenzierten Tests auf eben diesem Commit erfolgreich ausführen.
+
+Ein grüner Test für einen einzelnen Ablauf hebt nur diesen Ablauf auf „bestanden“. Fehlende Prüfpunkte bleiben offen.
+
+## 9. Reihenfolge der nächsten Umsetzung
+
+1. **Arztbuch zuerst:** v154-Datenmodell und UX modularisieren; Dashboard/Termine/Medikamente/Allergien/Labor/Notizen stabil halten; danach Dokumente/Überweisungen/Verträge/Einwilligungen, Pflege und sichere Rollen-/Backend-Architektur. Klinische Inhalte nur quellen- und fachgeprüft.
+2. **3D-Anatomie:** kanonischen Viewer ausbauen, Modellmanifest und Rechteketten erstellen, Auswahl/Filter/Suche/Lernmodus entwickeln; Arztbuch bindet denselben Viewer nur als Fachansicht ein.
+3. **Music Studio:** Audioimport und Mikrofonaufnahme als nächste konkrete Produktionsschritte; danach Audio-Track-Timeline, MIDI-Import, Automation und echte Effektketten.
+4. **Video Studio:** reale Quelldatei als Testfixture importieren, dekodieren, trimmen, Audio mitführen und erfolgreich zu WebM exportieren; danach Mehrspur-Timeline, Titel/Untertitel, Übergänge, Farb- und Audiofunktionen.
+5. Nach jeder App wird die Abnahmeevidenz aktualisiert. Keine Zusammenführung in `main` ohne vollständige Prüfung des betroffenen Diffs und eine getrennte Freigabe.
+
+## 10. Offizielle Referenzen
+
+- [DSGVO – Verordnung (EU) 2016/679, insbesondere Artikel 9](https://eur-lex.europa.eu/eli/reg/2016/679/) – Gesundheitsdaten als besondere Kategorie personenbezogener Daten.
+- [Ableton Live 12 – Recording, Audio/MIDI, Automation und Comping](https://www.ableton.com/en/live-manual/12/) – Referenz für professionelle DAW-Arbeitsabläufe.
+- [Ableton – Audio in Live committen](https://help.ableton.com/hc/en-us/articles/22998838817820-Committing-Audio-in-Live) – nicht-destruktive und gerenderte Clip-/Trackabläufe.
+- [Blackmagic Design – DaVinci Resolve Edit](https://www.blackmagicdesign.com/products/davinciresolve/edit) – Schnitt, professionelle Trimmwerkzeuge und Multicam.
+- [Blackmagic Design – Fairlight](https://www.blackmagicdesign.com/products/davinciresolve/fairlight) – Audioaufnahme, Bearbeitung, Mixing und Mastering.
+
+---
+**Konservativer Status zum Prüfzeitpunkt:** Arztbuch: teilweise browsergetestet (Tresor 7/7, Edge-Cases 4/4, Legacy-Migration 5/5, Patienten-/Fallverwaltung 6/6 auf synthetischen Daten); Anatomie: teilweise browsergetestet (Start und ein lokales Modell); Musik: Funktionalitätsnachweise aus einer separaten Draft-Testspur vorhanden, aber keine vollständige DAW-Abnahme; Video: reale Medienexportabnahme offen. Keine der vier Apps wird als vollständig freigegeben markiert. Der lokale Arztbuch-Tresor ist nicht als produktionsfähige Mehrbenutzer-Patientenakte freigegeben.
+
+
+## 11. Abgleich mit den ausdrücklich festgehaltenen HalDo-Wunschpunkten
+
+Dieser Abschnitt hält die konkreten Produktwünsche aus dem HalDo-Projektkontext fest. Er ist der Soll-Maßstab für die weitere Abnahme; ein Eintrag hier bedeutet **nicht**, dass die Funktion im aktuellen Code vorhanden ist.
+
+### HalDo Arztbuch – verbindliche Wunschliste
+
+| Wunschbereich | Erwartetes Ergebnis | Status im aktiven v154-Arztbuch |
+|---|---|---|
+| Kommandozentrale | Persönliches Dashboard mit Gesundheitsübersicht und nachvollziehbaren Tagesaktionen | Teilweise: Tresor-Übersicht, aber noch kein vollständiges Gesundheitscockpit |
+| Medizinischer Tageshinweis | Tipp nach Wochentag/Datum, reproduzierbar und mit Quelle; nicht zufällig und nicht ohne Beleg | Offen |
+| Gesundheitswerte | Blutzucker, Blutdruck, Puls, Gewicht und weitere Vitalwerte mit Datum, Einheit, Messquelle und Verlauf | Teilweise: generische verschlüsselte Vitalwert-Einträge mit Datum/Einheit/Quelle; noch kein Verlauf/Graph und keine automatische Geräteintegration |
+| Alltag | Medikamenteneinnahme und Wasseraufnahme mit Verlauf/Erinnerung | Medikamente als Datensätze vorhanden; Einnahme-Tracking und Wasserprotokoll weiterhin offen |
+| Notfall | Notfallinformationen und eindeutig benannter Notruf-Ablauf, keine stillen/falschen Anrufe | Offen; Anruf nur nach bewusster Nutzeraktion und Gerätefreigabe, für Deutschland Notruf 112 |
+| Symptomhilfe | Strukturierte Symptomaufnahme, Dringlichkeitshinweise, geprüfte Quellen und sichere Eskalation | Offen; keine Diagnose-Automatik versprechen |
+| Krankheiten A–Z | Durchsuchbares, synonymisiertes Krankheitslexikon mit Fachquellen, Stand/Version und medizinischem Prüfstatus | Offen |
+| Medikamente A–Z | Wirkstoff-/Präparatdaten, Darreichungsform, Stärke, Interaktionen/Nebenwirkungen mit Quellen und Aktualisierungsdatum | Offen |
+| Laborwerte A–Z | Laborstammdaten getrennt von individuellen Ergebnissen, Einheit, Referenzbereich mit Kontext und Verlauf | Individuelle Ergebnis-Datensätze vorhanden; vollständiger Katalog und Verlauf offen |
+| Pflege & Betreuung | Pflegeplanung, Ziele/Maßnahmen, Durchführung, Abweichungen, Übergabe, Pflegebericht und Medikamentengabe | Teilweise: grundlegende verschlüsselte Pflege-/Betreuungsprotokolle mit Ziel, Status, Person und Beobachtung; vollständige Pflegeplanung, Assessment, Übergabe, Medikamentengabe und Evaluation offen |
+| Patientenunterlagen | Patienten-/Fallakte, Patientenverträge, Einwilligungen/Widerruf, Überweisungen, Arztbriefe und Entlassunterlagen | Teilweise: verschlüsselter lokaler Patientenstamm und verknüpfte Behandlungsfälle sind im aktiven v154.3.0-Modul integriert und mit synthetischen Chromium-Daten getestet; Verträge, Einwilligungen/Widerrufe, Überweisungen, Arztbriefe und Entlassunterlagen bleiben offen |
+| Krankenkasse | Versicherungsdaten, Bescheide, Kosten-/Erstattungsdokumente und sichere Ablage | Offen |
+| Drucken/Scannen | Druckansichten/PDF-Export; Datei-/Kamera-Import mit verständlicher Berechtigungs- und Gerätebegrenzung | Offen |
+| Sexualaufklärung | Eigenständiger, sachlicher, alters-/zielgruppengerechter Gesundheitsbildungsbereich mit fachlich geprüften Inhalten | Offen |
+| IoT/Hotspot | Geräteübersicht, sichere Kopplung, Messwertimport und Berechtigungs-/Verbindungsstatus; keine unautorisierte Netzwerksteuerung | Offen |
+| Lebendiger KI-Avatar | Eigenständiger KI-Begleiter mit eigener rigged/animated Avatar-Assetklasse und klarer Trennung von Anatomie-Modellen | Separater Projektbereich; nicht als Arztbuch-/Anatomie-Ersatz umgesetzt |
+
+Der Tageshinweis darf nicht frei erfundene medizinische Behauptungen ausgeben. Symptomhilfe und medizinische Lexika brauchen fachlich geprüfte Quellen, Aktualitätshinweise und klare Grenzen. Gesundheitsdaten sind besonders schutzbedürftig; der heutige lokale Browser-Tresor ist nicht automatisch eine produktionsfreigegebene Mehrbenutzer-Patientenakte.
+
+### HalDo 3D Anatomie – Vollausstattung als eigenständige App
+
+Der gewünschte Anatomie-Bereich ist ein eigenständiges Lern-/Explorationstool und nicht der KI-Avatar. Die Zielabnahme umfasst mindestens: Knochen und Gelenke, Muskelgruppen, Organe, Herz-Kreislauf, Nerven, Gehirn, Atemwege, Verdauung, Urogenitalsystem, Sinnesorgane, Haut und relevante anatomische Schichten – jeweils nur soweit reale, fachlich geprüfte Assets/Strukturen dafür vorhanden sind. Erwartet werden außerdem Struktur-Suche, Klickauswahl, Hervorhebung, Systemfilter, Schichten, Querschnitte, Kamera-Presets, Lernmodus, Quellen, Modellprovenienz, Mobilbedienung und zuverlässiger Fehler-/Retry-/Cleanup-Pfad.
+
+Die 11 derzeit getesteten lokalen GLB-Pfade sind ein funktionierender Startbestand, nicht der Nachweis dieser vollständigen Systemabdeckung. Die größere GLB-Sammlung muss Datei für Datei inventarisiert und mit Inhalt, Qualität, Lizenz, Struktur-Metadaten und Ladeverhalten validiert werden. Kein Modell wird nur aufgrund seines Dateinamens als korrektes Organ-/Knochenmodell ausgegeben.
+
+### HalDo Music Studio Pro – gewünschte Produktionswelt plus echte DAW
+
+Dein Wunsch nach mehreren unterschiedlichen Studio-Bildmotiven und lebendigen Ansichten (Musiker, Sänger, Produzenten; Mensch-, Android- und Cyborg-Varianten) wird als eigenes Creative-World-/Avatar-Designziel geführt. Es darf nicht mit dem Audio-Produktionskern verwechselt werden. Der Kern muss echte Audio-/Sample-Spuren, Aufnahme, Import, MIDI, Piano-Roll, Arrangement, Automation, Mixer, Effekt-/Instrumentketten, Monitoring, Latenz-/Gerätesteuerung, Undo/Redo, Projektwiederherstellung und überprüfbare Exporte tragen.
+
+### HalDo Video Studio Pro – gewünschte Filmwelt plus echtes Schnittsystem
+
+Die gewünschten Film-/Video-Studio-Welten (Regie, Kamera, Darsteller; unterschiedliche Menschen-/Android-/Cyborg-/Hologramm-Ansichten) sind ein eigenes Präsentations-/Creative-World-Ziel. Das eigentliche Videosystem muss unabhängig davon eine robuste Medienbibliothek, Mehrspur-Timeline für Video/Audio/Titel/Untertitel, präzise Schnittmodi, Übergänge, Keyframes/Effekte, Transform/Crop, Farbkorrektur, Audio-Mixing/Synchronisation, Projekt-/Quelldatei-Wiederverknüpfung und reale Exportprofile zuverlässig umsetzen.
+
+### Duplikat- und Eigenständigkeitsregel für alle HalDo-Apps
+
+Jedes Produkt erhält genau eine kanonische Registry-ID, einen klaren primären Startweg, ein verantwortliches Modul und einen eindeutigen Besitzer für Daten und Persistenz. Gemeinsame Engines (z. B. 3D-Viewer, Medienbibliothek, Identität/Avatar-Runtime) sind erlaubt, aber nicht mehrere parallel startbare Vollversionen derselben App. Alte HTML-/JS-Dateien dürfen erst stillgelegt oder gelöscht werden, nachdem direkte Links, Nutzer-Bookmarks, Datenpräfixe, Migration und Tests überprüft sind. Ein Eintrag im App-Launcher oder im Masterplan zählt nicht als umgesetzte Funktion.
+
+### Verbindliche Fertigstellungsstufen
+
+1. **Geplant:** Soll-Beschreibung liegt vor, aber kein nutzbares Modul.
+2. **Modul vorhanden:** Start-/UI-Code ist vorhanden; Kernablauf noch nicht durchgängig getestet.
+3. **Funktional geprüft:** Die konkret benannten Kernabläufe funktionieren in reproduzierbaren Tests.
+4. **Fachlich/technisch abgenommen:** Quellen, Sicherheit, Datenmigration, Geräte-/Mobile-Verhalten, Fehlerfälle und fachliche Kriterien sind geprüft.
+5. **Freigegeben:** Version und geprüfter Commit sind dokumentiert, alle maßgeblichen Tests sind grün und eine Veröffentlichung ist ausdrücklich freigegeben.
+
+Keine der vier Kern-Apps wird allein wegen sichtbarer Launcher-Kacheln oder erfolgreicher Teiltests auf Stufe 5 gesetzt.
