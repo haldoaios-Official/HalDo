@@ -71,10 +71,7 @@ try{
     tampered.cipher=(tampered.cipher[0]==='A'?'B':'A')+tampered.cipher.slice(1);
     await root.locator('[data-ab-lock]').click();
     await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
-    page.on('dialog',async dialog=>{
-      if(dialog.type()==='prompt')await dialog.accept(PASS);
-      else await dialog.accept();
-    });
+    await root.locator('[data-ab-import-pass]').fill(PASS);
     await root.locator('[data-ab-import]').setInputFiles({name:'tampered-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(tampered))});
     await page.waitForTimeout(700);
     const current=await page.evaluate(key=>localStorage.getItem(key),KEY);
