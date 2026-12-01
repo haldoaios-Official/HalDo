@@ -543,7 +543,7 @@
     if (!record || record.maturity !== 'accepted') return false;
     var gates = manifest && manifest.policy && Array.isArray(manifest.policy.requiredReleaseGates)
       ? manifest.policy.requiredReleaseGates : [];
-    if (!gates.length || !record.gateResults) return false;
+    if (!gates.length || !record.gateResults || !Array.isArray(record.openGates) || record.openGates.length !== 0) return false;
     var gatesComplete = gates.every(function (gate) {
       var result = record.gateResults[gate.id];
       return !!result && (result.status === 'passed' ||
@@ -553,6 +553,7 @@
       record.testSuites.every(function (suite) {
         return Number(suite.passedChecks) > 0 &&
           Number(suite.passedChecks) === Number(suite.totalChecks) &&
+          suite.lastSuccessfulCommit === (manifest.snapshot && manifest.snapshot.testedCommit) &&
           typeof suite.lastSuccessfulRunUrl === 'string' &&
           /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(suite.lastSuccessfulRunUrl);
       });
