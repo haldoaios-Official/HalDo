@@ -138,23 +138,22 @@ try {
       .filter((entry) => entry && entry.id)
       .map((entry) => entry.id))];
     const mappedIds = new Set(placements);
-    const uniqueMappedIds = new Set(placements);
     return {
       categories: categories.length,
-      placements: placements.length,
-      uniqueMappedIds: uniqueMappedIds.size,
-      categoryIdsMissingRegistry: [...uniqueMappedIds].filter((id) => !registryIds.includes(id)).length,
+      renderedPlacements: placements.length,
+      renderedUniqueApps: mappedIds.size,
+      renderedIdsMissingRegistry: placements.filter((id) => !registryIds.includes(id)).length,
       registryAppsWithoutCategory: registryIds.filter((id) => !mappedIds.has(id)).length
     };
   });
   assert.deepEqual(liveCategoryAudit, {
     categories:26,
-    placements:147,
-    uniqueMappedIds:114,
-    categoryIdsMissingRegistry:44,
+    renderedPlacements:103,
+    renderedUniqueApps:70,
+    renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:16
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('Alle 26 A–Z-Kategorien werden angezeigt; Live-Mapping: 147 Platzierungen / 114 IDs / 44 fehlende Registry-IDs / 16 unzugeordnete Registry-Apps; System Center ist unter S zugeordnet.');
+  pass('A–Z-Ansicht: 103 sichtbare Platzierungen / 70 Apps / 16 unzugeordnete Registry-Apps; 44 verwaiste Rohverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
