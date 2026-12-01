@@ -44,7 +44,9 @@ try {
   await page.goto('http://127.0.0.1:' + address.port + '/index.html', {waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Anatomy3D &&
     typeof window.HalDo.Anatomy3D.open3D === 'function' &&
-    typeof window.HalDo.Launch === 'function'), null, {timeout:30000});
+    typeof window.HalDo.Launch === 'function' &&
+    window.HalDo.Registry && Array.isArray(window.HalDo.Registry.featured) &&
+    window.HalDo.Registry.featured.some((entry) => entry && entry.id === 'anatomy')), null, {timeout:30000});
 
   const welcome = page.locator('#haldo-v161-welcome .h161-button');
   if (await welcome.count()) {
