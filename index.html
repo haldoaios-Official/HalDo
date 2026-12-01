@@ -11365,7 +11365,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function renderImportPanel(){
       var inputId=uid('ab-import-file');
-      return '<div class="hdp154-panel"><b>Verschlüsselte Sicherung wiederherstellen</b><p class="hdp154-muted">Wähle eine zuvor exportierte HalDo-Arztbuch-JSON-Sicherung. Importierte Daten bleiben verschlüsselt und müssen mit der ursprünglichen Passphrase entsperrt werden.</p><label class="hdp154-label" for="'+esc(inputId)+'">Verschlüsselte Sicherung auswählen</label><input class="hdp154-field" id="'+esc(inputId)+'" type="file" accept=".json,application/json" data-ab-import></div>';
+      return '<div class="hdp154-panel"><b>Verschlüsselte Sicherung wiederherstellen</b><p class="hdp154-muted">Wähle eine zuvor exportierte HalDo-Arztbuch-JSON-Sicherung. Importierte Daten bleiben verschlüsselt und müssen mit der ursprünglichen Passphrase authentifiziert werden.</p><label class="hdp154-label">Ursprüngliche Passphrase</label><input class="hdp154-field" type="password" minlength="8" maxlength="160" autocomplete="current-password" data-ab-import-pass placeholder="Passphrase der Sicherung"><label class="hdp154-label" for="'+esc(inputId)+'">Verschlüsselte Sicherung auswählen</label><input class="hdp154-field" id="'+esc(inputId)+'" type="file" accept=".json,application/json" data-ab-import></div>';
     }
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
@@ -11474,8 +11474,10 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(raw.length>MAX_VAULT_FILE_BYTES)throw new Error('Die Sicherungsdatei ist zu groß.');
           var imported=JSON.parse(raw);
           validateVault(imported);
-          var passphrase=window.prompt('Gib die ursprüngliche Passphrase ein, um die Sicherung vor dem Import zu authentifizieren.','');
-          if(passphrase===null)return;
+          var passInput=root.querySelector('[data-ab-import-pass]');
+          var passphrase=passInput?String(passInput.value||''):'';
+          if(passInput)passInput.value='';
+          if(passphrase.length<8)throw new Error('Bitte gib die ursprüngliche Passphrase mit mindestens 8 Zeichen ein.');
           try{
             await verifyVaultPayload(imported,passphrase);
           }finally{
