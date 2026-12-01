@@ -84,7 +84,7 @@ try {
     categoryEntry:(window.HalDo.Master.getCategoryApps('S') || [])
       .some((entry) => entry && entry.id === 'system-center')
   }));
-  assert.equal(registration.version, '1.0.0');
+  assert.equal(registration.version, '1.1.0');
   assert.equal(registration.handler, 'function');
   assert.equal(registration.registryEntry, true);
   assert.equal(registration.categoryEntry, true);
@@ -98,7 +98,7 @@ try {
   const tabs = await center.locator('.hsc-tabs [data-tab]').evaluateAll((buttons) =>
     buttons.map((button) => button.dataset.tab)
   );
-  assert.deepEqual(tabs, ['overview','apps','categories','audit','health']);
+  assert.deepEqual(tabs, ['overview','apps','categories','audit','acceptance','health']);
   pass('Launcher öffnet die System-Center-Oberfläche mit allen fünf Bereichen.');
 
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
@@ -110,7 +110,30 @@ try {
   const appCount = await center.locator('.hsc-app').count();
   assert.ok(appCount >= 80, 'System Center should show the full current Registry, found ' + appCount);
   await center.locator('.hsc-app').filter({ hasText:'HalDo System Center Pro' }).waitFor();
-  pass('App-Manager zeigt die Live-Registry statt nur eine Beispielauswahl (' + appCount + ' Einträge).');
+
+  await center.locator('.hsc-tabs [data-tab="acceptance"]').click();
+  await center.locator('.hsc-acceptance-card').first().waitFor({ state:'visible', timeout:15000 });
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), appCount,
+    'Acceptance matrix must render every registered application.');
+  assert.equal(await center.locator('[data-acceptance-count="accepted"]').innerText(), '0',
+    'No app may be fully accepted without complete release-gate evidence.');
+  assert.equal(await center.locator('[data-acceptance-count="partial"]').innerText(), '2',
+    'Only apps with app-specific browser evidence may be partially verified.');
+  assert.equal(await center.locator('[data-acceptance-count="unverified"]').innerText(), String(appCount - 2),
+    'Apps without individual test evidence must remain unverified.');
+  assert.equal(await center.locator('.hsc-acceptance-card[data-acceptance-status="partial"]').count(), 2);
+  assert.equal(await center.locator('.hsc-acceptance-card[data-acceptance-status="unverified"]').count(), appCount - 2);
+  await center.locator('.hsc-acceptance-card[data-app-id="anatomy"]').getByText('Teilweise browsergetestet').waitFor();
+  await center.locator('.hsc-acceptance-card[data-app-id="system-center"]').getByText('Teilweise browsergetestet').waitFor();
+
+  await center.locator('[data-acceptance-status-filter]').selectOption('partial');
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), 2);
+  await center.locator('[data-acceptance-query]').fill('anatomy');
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), 1);
+  assert.equal(await center.locator('.hsc-acceptance-card').getAttribute('data-app-id'), 'anatomy');
+  pass('App-Manager und Abnahme-Matrix zeigen alle Apps, trennen 2 Teilnachweise von 84 offenen Abnahmen und filtern korrekt.');
+
+  await center.locator('.hsc-tabs [data-tab="apps"]').click();
 
   await center.locator('.hsc-tabs [data-tab="audit"]').click();
   const systemAudit = center.locator('.hsc-audit-card').filter({ hasText:'system-center' });
