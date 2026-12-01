@@ -116,8 +116,8 @@ assertDocumentedMetric('Basis-Zuordnungen aus categoryApps', categoryIds.length)
 assertDocumentedMetric('Unterschiedliche IDs in der Basis-Zuordnung', uniqueCategoryIds.length);
 assertDocumentedMetric('Wiederholte Basis-Platzierungen', categoryIds.length - uniqueCategoryIds.length);
 assertDocumentedMetric('Zusätzliche System-Center-Platzierung', 1);
-assertDocumentedMetric('Konfigurierte A–Z-Platzierungen nach allen Laufzeiterweiterungen', configuredCategoryIds.length);
-assertDocumentedMetric('Unterschiedliche IDs im konfigurierten A–Z-Mapping', new Set(configuredCategoryIds).size);
+assertDocumentedMetric('Konfigurierte A–Z-Platzierungen nach allen Laufzeiterweiterungen', categoryIds.length + dynamicCategoryIds.length + 1);
+assertDocumentedMetric('Unterschiedliche IDs im konfigurierten A–Z-Mapping', configuredCategoryIds.length);
 assertDocumentedMetric('Im App-Browser sichtbare Kategorie-Platzierungen', renderedCategoryPlacements.length);
 assertDocumentedMetric('Unterschiedliche sichtbare Apps im A–Z-Browser', renderedUniqueCategoryIds.length);
 assertDocumentedMetric('Kategorie-IDs ohne Registry-Eintrag', missingCategoryIds.length);
