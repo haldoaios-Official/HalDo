@@ -289,27 +289,34 @@
           say('Dieser Browser unterstützt den WebM-Export über MediaRecorder/Canvas nicht.');
           return;
         }
-        exporting = true;
         var button = root.querySelector('#hdvs-export');
+        if (!button) { say('Exportoberfläche ist nicht verfügbar.'); return; }
+        exporting = true;
         button.disabled = true;
         stopPreview();
-        var canvas = document.createElement('canvas');
-        canvas.width = 1280; canvas.height = 720;
-        var ctx = canvas.getContext('2d');
-        drawFrame(ctx, canvas, null);
-        var canvasStream = canvas.captureStream(30);
-        var audio = ensureAudioGraph();
-        if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
-        var tracks = canvasStream.getVideoTracks().slice();
-        if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
-        var stream = new MediaStream(tracks);
-        var mime = '';
-        ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
-          if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
-          return false;
-        });
-        var chunks = [];
+        var canvas = null, ctx = null, canvasStream = null, stream = null;
         try {
+          // All fallible setup belongs inside the same try/finally as rendering.
+          // In particular, MediaStream() may throw in restricted browser runtimes.
+          canvas = document.createElement('canvas');
+          canvas.width = 1280;
+          canvas.height = 720;
+          ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas-2D-Kontext ist nicht verfügbar.');
+          drawFrame(ctx, canvas, null);
+          canvasStream = canvas.captureStream(30);
+          if (!canvasStream) throw new Error('Canvas-Aufzeichnung konnte nicht gestartet werden.');
+          var audio = ensureAudioGraph();
+          if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
+          var tracks = canvasStream.getVideoTracks().slice();
+          if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
+          stream = new MediaStream(tracks);
+          var mime = '';
+          ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
+            if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
+            return false;
+          });
+          var chunks = [];
           recorder = mime ? new MediaRecorder(stream, {mimeType:mime}) : new MediaRecorder(stream);
           var finished = new Promise(function (resolve, reject) {
             recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -332,10 +339,12 @@
           say('Videoexport fehlgeschlagen: ' + (e && e.message ? e.message : 'unbekannter Fehler'));
         } finally {
           window.cancelAnimationFrame(exportRaf);
-          video.pause(); recorder = null;
-          stream.getTracks().forEach(function (t) { t.stop(); });
-          canvasStream.getTracks().forEach(function (t) { t.stop(); });
-          exporting = false; button.disabled = false;
+          try { video.pause(); } catch (e) {}
+          recorder = null;
+          if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          if (canvasStream) canvasStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          exporting = false;
+          button.disabled = false;
           progress.style.width = '0%';
         }
       }
