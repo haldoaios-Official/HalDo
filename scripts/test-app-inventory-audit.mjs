@@ -25,6 +25,16 @@ const plannedCapacity = categories.reduce((sum, match) => sum + Number(match[2])
 assert.equal(plannedCapacity, 375, 'The planned A-Z capacity must total 375');
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'category app mapping');
+const lookupStart = html.indexOf('const namedForCategory = key => {');
+assert.notEqual(lookupStart, -1, 'The master A-Z lookup must be implemented as a live function');
+const lookupEnd = html.indexOf('\n  };', lookupStart);
+assert.notEqual(lookupEnd, -1, 'The live A-Z lookup must close cleanly');
+const liveCategoryLookup = html.slice(lookupStart, lookupEnd);
+assert.match(liveCategoryLookup, /H\.Registry\s*&&\s*Array\.isArray\(H\.Registry\.featured\)/,
+  'The A-Z lookup must read the live Registry instead of a one-time snapshot');
+assert.match(liveCategoryLookup, /H\.Registry\.featured\.forEach/,
+  'The A-Z lookup must rebuild names from modules registered after initial boot');
+
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
 assert.equal(categoryEntries.length, 26, 'All 26 category mappings must exist');
 const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
