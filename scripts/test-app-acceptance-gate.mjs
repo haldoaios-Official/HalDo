@@ -48,13 +48,18 @@ const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]
 assert.equal(categoryEntries.length, 26);
 const categoryIds = categoryEntries.flatMap((match) => [...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1]));
 const uniqueCategoryIds = [...new Set(categoryIds)];
-const liveCategoryIds = [...uniqueCategoryIds, 'system-center'];
+const dynamicCategoryIds = ['bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter'];
+assert.ok(html.includes("var letter={bibliothek:'B',inventar:'I',mindmap:'M'}"));
+assert.ok(html.includes("letters={haushalt:'G','keyboard-pro':'K','datei-konverter':'X'}"));
+const liveCategoryIds = [...uniqueCategoryIds, ...dynamicCategoryIds, 'system-center'];
 const missingRegistry = uniqueCategoryIds.filter((id) => !registryIds.includes(id));
 const unassignedRegistry = registryIds.filter((id) => !liveCategoryIds.includes(id));
 assert.equal(categoryIds.length, 140);
 assert.equal(uniqueCategoryIds.length, 107);
+assert.equal(categoryIds.length + dynamicCategoryIds.length + 1, 147);
+assert.equal(new Set(liveCategoryIds).size, 114);
 assert.equal(missingRegistry.length, 44);
-assert.equal(unassignedRegistry.length, 22);
+assert.equal(unassignedRegistry.length, 16);
 
 assert.ok(Array.isArray(manifest.evidence), 'Evidence must be an array');
 const evidenceIds = manifest.evidence.map((entry) => entry.appId);
