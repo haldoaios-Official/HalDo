@@ -25,6 +25,7 @@
 10. In der Übergabe immer Version, Commit-Link, vollständigen Raw-Link der `index.html`, geänderte Dateien, Funktionsumfang, Tests und Deploymentstatus nennen.
 11. Vor einer Änderung eine sichere Basis behalten; niemals einen alten Backup-Stand über die aktuelle Hauptdatei schreiben.
 12. Keine geheimen Schlüssel, Passwörter oder privaten API-Tokens in öffentliche Dateien committen. Externe KI-Dienste nur mit sicherer Backend-/Proxy-Architektur oder vom Nutzer selbst konfigurierten Schlüsseln anbinden.
+13. Eine App gilt erst nach der verbindlichen Qualitätsfreigabe in `docs/HALDO_APP_ACCEPTANCE_GATE.md` als fertig. Registry-Eintrag, Kachel, Quelldatei, `open()`-Handler oder Syntaxcheck sind ausdrücklich keine Funktionsabnahme. Die zentrale Evidenz steht in `app-acceptance-evidence.json` und wird durch `scripts/test-app-acceptance-gate.mjs` sowie Browser-/Workflow-Tests geprüft.
 
 ## 2. Produktidentität und Willkommenserlebnis
 
