@@ -123,13 +123,20 @@
         var clip = existing || {id:'clip-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name:file.name, start:0, end:0, duration:0};
         clip.name = file.name; clip.file = file; clip.url = url; clip.missing = false;
         var probe = document.createElement('video');
-        probe.preload = 'metadata'; probe.muted = true; probe.src = url;
+        probe.preload = 'metadata';
+        probe.muted = true;
+        // Register listeners before assigning the object URL so fast local metadata
+        // loads cannot race past the handler. Explicit load() makes the probe start
+        // consistently across Chromium and browser engines.
         probe.onloadedmetadata = function () {
+          probe.onloadedmetadata = null;
+          probe.onerror = null;
           var duration = Number.isFinite(probe.duration) ? probe.duration : 0;
           clip.duration = duration;
           clip.start = clamp(Number(clip.start) || 0, 0, Math.max(0, duration - 0.1));
           clip.end = clip.end > clip.start ? clamp(Number(clip.end), clip.start + 0.1, duration) : duration;
-          probe.src = '';
+          probe.removeAttribute('src');
+          probe.load();
           renderClips();
           if (!selectedId) selectedId = clip.id;
           say('Video importiert: ' + clip.name);
@@ -137,10 +144,17 @@
           renderClips();
         };
         probe.onerror = function () {
-          clip.missing = true; clip.url = null; probe.src = '';
+          probe.onloadedmetadata = null;
+          probe.onerror = null;
+          clip.missing = true;
+          clip.url = null;
+          probe.removeAttribute('src');
+          probe.load();
           say('Die Datei „' + clip.name + '“ kann dieser Browser nicht decodieren.');
           renderClips();
         };
+        probe.src = url;
+        probe.load();
       }
       function importFiles(fileList) {
         var files = Array.prototype.slice.call(fileList || []);
