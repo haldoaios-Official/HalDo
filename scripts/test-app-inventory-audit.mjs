@@ -73,7 +73,6 @@ assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
 assert.match(html, /letters=\{haushalt:'G','keyboard-pro':'K','datei-konverter':'X'\}/,
   'v166 must own exactly the G/K/X categories of its three registered apps');
 for (const id of moduleCategoryAssignments) {
-  assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
   assert.ok(!categoryIds.includes(id), 'Module-owned app must not also appear in the static mapping: ' + id);
 }
 
@@ -83,6 +82,9 @@ const dynamicIds = [
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
   'keyboard-pro', 'datei-konverter', 'system-center'
 ];
+for (const id of moduleCategoryAssignments) {
+  assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
+}
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
