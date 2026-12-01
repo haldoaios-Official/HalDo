@@ -597,7 +597,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     try {
       const persisted = { ...state };
       persisted.hotspot = { ssid: String(state.hotspot?.ssid || ''), active: state.hotspot?.active === true };
-      delete persisted.insurance?.number;
+      delete persisted.insurance;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
     } catch(e) { console.warn('HalDo Arztbuch: lokale Einstellungen konnten nicht gespeichert werden.', e); }
   }
