@@ -25,4 +25,12 @@ jobs:
         with:
           node-version: 22
       - name: Audit every repository GLB
-        run: node scripts/audit-anatomy-assets.mjs
+        run: node scripts/audit-anatomy-assets.mjs > anatomy-glb-audit.json
+      - name: Upload complete inventory report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haldo-anatomy-glb-audit
+          path: anatomy-glb-audit.json
+          if-no-files-found: warn
+          retention-days: 30
