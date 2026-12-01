@@ -23,12 +23,14 @@ Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für
 | Wiederholte Basis-Platzierungen | 33 | Mehrfachzuordnungen derselben ID |
 | Zusätzliche v165/v166-Kategorie-Platzierungen | 6 | Bibliothek (B), Inventar (I), Mindmap (M), Haushalt (G), Keyboard Studio (K), Datei-Konverter (X) |
 | Zusätzliche System-Center-Platzierung | 1 | Laufzeitergänzung in Kategorie S |
-| Live-Zuordnungen nach allen Laufzeiterweiterungen | **147** | 140 Basis + 6 aus v165/v166 + 1 System Center |
-| Unterschiedliche Live-Kategorie-IDs | **114** | 107 Basis-IDs + 6 v165/v166 + system-center |
-| Kategorie-IDs ohne Registry-Eintrag | 44 | Noch nicht als Registry-App aufgelöst |
+| Konfigurierte A–Z-Platzierungen nach allen Laufzeiterweiterungen | **147** | 140 Basis + 6 aus v165/v166 + 1 System Center; einschließlich Verweisen, für die kein Registry-Eintrag existiert |
+| Unterschiedliche IDs im konfigurierten A–Z-Mapping | **114** | 107 Basis-IDs + 6 v165/v166 + system-center |
+| Im App-Browser sichtbare Kategorie-Platzierungen | **103** | Nur Einträge mit Registry-Datensatz; doppelte IDs innerhalb einer Kategorie werden herausgefiltert |
+| Unterschiedliche sichtbare Apps im A–Z-Browser | **70** | Nach Registry-Auflösung und Filterung innerhalb jeder Kategorie |
+| Kategorie-IDs ohne Registry-Eintrag | 44 | Verwaiste Verweise; sie werden vom aktiven App-Browser nicht angezeigt |
 | Registry-Einträge ohne A–Z-Zuordnung | 16 | Nach Berücksichtigung der Laufzeit-Erweiterungen aus v165/v166 und System Center |
 
-Die 13 dynamischen Zusatz-IDs aus der Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Separat dazu erweitern v165 die A–Z-Zuordnung um bibliothek (B), inventar (I) und mindmap (M); v166 ergänzt haushalt (G), keyboard-pro (K) und datei-konverter (X). Diese sechs IDs sind bereits in der Registry enthalten und dürfen nicht als zusätzliche Apps doppelt gezählt werden. Das System Center ergänzt system-center (S); damit bestehen 86 Registry-IDs und 147 Live-Kategorie-Platzierungen.
+Die 13 dynamischen Zusatz-IDs aus der Hauptdatei sind: chat-pro, documents, update-center, backup-recovery, language-voice, ai-voice-core, system-diagnostics, bibliothek, inventar, mindmap, haushalt, keyboard-pro und datei-konverter. Separat dazu erweitern v165 die A–Z-Zuordnung um bibliothek (B), inventar (I) und mindmap (M); v166 ergänzt haushalt (G), keyboard-pro (K) und datei-konverter (X). Diese sechs IDs sind bereits in der Registry enthalten und dürfen nicht als zusätzliche Apps doppelt gezählt werden. Das System Center ergänzt system-center (S). Damit bestehen 86 Registry-IDs und 147 konfigurierte A–Z-Verweise. Der aktive App-Browser löst diese Verweise gegen die Registry auf und entfernt doppelte IDs pro Kategorie: sichtbar bleiben 103 Kategorie-Platzierungen für 70 unterschiedliche Apps. Die 44 Verweise ohne Registry-Datensatz werden deshalb nicht angezeigt; zusätzlich haben 16 Registry-Apps noch keine A–Z-Zuordnung.
 
 **Wichtige Abgrenzung:** 86 Registry-Einträge sind weder 86 vollständig entwickelte Apps noch 86 fachlich abgenommene Funktionen. Der Registry-Eintrag, eine Kachel oder ein vorhandener open()-Handler beweist nicht, dass sämtliche App-Abläufe, Speicherung, Berechtigungen, Fehlerzustände und Mobilansichten vollständig funktionieren.
 
