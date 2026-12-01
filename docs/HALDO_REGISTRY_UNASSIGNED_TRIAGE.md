@@ -7,7 +7,7 @@ Maschinenlesbarer Prüfbestand: `haldo-registry-unassigned-triage.json`
 
 ## Ergebnis
 
-Nach Einbeziehung der zur Laufzeit hinzugefügten A–Z-Zuordnungen aus v165, v166 und System Center enthält HalDo 86 registrierte Apps und 147 Live-Kategorie-Platzierungen über 114 unterschiedliche IDs. **16 Registry-Apps sind im aktuellen Laufzeit-A–Z-Mapping noch keiner Kategorie zugeordnet.**
+Nach Einbeziehung der zur Laufzeit hinzugefügten A–Z-Zuordnungen aus v165, v166 und System Center enthält HalDo 86 Registry-Apps. Das konfigurierte A–Z-Mapping umfasst 147 Verweise auf 114 IDs. Der sichtbare App-Browser rendert 103 sichtbare Kategorie-Platzierungen für 70 registrierte Apps, weil Verweise ohne Registry-Datensatz herausgefiltert werden. **16 Registry-Apps sind im aktuellen A–Z-Mapping noch keiner Kategorie zugeordnet.**
 
 Die vorgeschlagenen Kategorien unten sind eine fachliche Einordnung für die spätere Integration. Dieser Bericht ändert keine Kategorien, Registry-IDs oder Launcher. Insbesondere System-/Wartungsmodule können nach Prüfung als solche gekennzeichnet statt künstlich einer Nutzerkategorie zugeordnet werden.
 
