@@ -6,6 +6,7 @@ const html = read('index.html');
 const center = read('js/haldo-system-center.js');
 const manifest = JSON.parse(read('app-acceptance-evidence.json'));
 const workflow = read('.github/workflows/validate-app-inventory-audit.yml');
+const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
 const auditDoc = read('docs/HALDO_APP_INVENTORY_AUDIT.md');
 const gateDoc = read('docs/HALDO_APP_ACCEPTANCE_GATE.md');
 
@@ -125,7 +126,10 @@ for (const record of evidence) {
   for (const suite of record.testSuites) {
     assert.ok(existsSync(new URL('../' + suite.testFile, import.meta.url)), 'Missing test: ' + suite.testFile);
     assert.ok(existsSync(new URL('../' + suite.workflowFile, import.meta.url)), 'Missing workflow: ' + suite.workflowFile);
-    assert.ok(workflow.includes('node ' + suite.testFile), 'CI does not run ' + suite.testFile);
+    const suiteWorkflow = suite.workflowFile === '.github/workflows/validate-arztbuch-vault.yml'
+      ? arztbuchWorkflow : workflow;
+    assert.ok(suiteWorkflow.includes('node ' + suite.testFile),
+      'CI workflow ' + suite.workflowFile + ' does not run ' + suite.testFile);
     assert.equal(suite.passedChecks, suite.totalChecks);
     assert.equal(suite.lastSuccessfulCommit, manifest.snapshot.testedCommit);
     assert.ok(/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(suite.lastSuccessfulRunUrl));
