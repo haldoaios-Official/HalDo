@@ -28,12 +28,11 @@ const failures=[];
 async function openHalDo(page,port){
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Arztbuch&&typeof window.HalDo.Arztbuch.open==='function'),null,{timeout:30000});
+  // Wait for the delayed global welcome explicitly; do not race the 260 ms boot timer.
   const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.first().waitFor({state:'visible',timeout:10000});
-    await welcome.first().click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
+  await welcome.waitFor({state:'visible',timeout:5000});
+  await welcome.click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 }
 
 async function createVault(page){
