@@ -161,8 +161,11 @@ try {
   execFileSync('ffmpeg', [
     '-hide_banner','-loglevel','error','-y',
     '-f','lavfi','-i','testsrc2=size=320x180:rate=12',
-    '-t','1.2','-an','-c:v','libvpx','-deadline','realtime','-cpu-used','8',
-    '-b:v','500k','-pix_fmt','yuv420p','-g','12','-f','webm',sourcePath
+    '-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=1.2',
+    '-map','0:v:0','-map','1:a:0','-t','1.2',
+    '-c:v','libvpx','-deadline','realtime','-cpu-used','8',
+    '-b:v','500k','-pix_fmt','yuv420p','-g','12',
+    '-c:a','libopus','-b:a','64k','-f','webm',sourcePath
   ], {stdio:'pipe'});
   const sourceBytes = await fs.readFile(sourcePath);
   assert.ok(sourceBytes.length > 1000);
@@ -271,12 +274,18 @@ try {
   assert.ok(videoBytes.length > 1000, 'Videoexport hat keine verwertbaren Mediendaten erzeugt.');
   assert.equal(videoBytes.readUInt32BE(0), 0x1A45DFA3, 'Export enthält keinen gültigen WebM/EBML-Header.');
   const probeJson = execFileSync('ffprobe', [
-    '-v','error','-show_entries','format=format_name,duration',
-    '-of','json',videoPath
+    '-v','error','-show_streams','-show_format','-of','json',videoPath
   ], {encoding:'utf8'});
   const probe = JSON.parse(probeJson);
   assert.match(probe.format.format_name, /matroska|webm/);
-  assert.ok(Number(probe.format.duration) > 0, 'FFprobe konnte keine positive Laufzeit im Export lesen.');
+  const videoStream = probe.streams.find(stream => stream.codec_type === 'video');
+  const audioStream = probe.streams.find(stream => stream.codec_type === 'audio');
+  assert.ok(videoStream, 'Der WebM-Export enthält keinen Videostream: ' + probeJson);
+  assert.ok(audioStream, 'Der WebM-Export enthält keinen Audiostream: ' + probeJson);
+  assert.ok(Number(videoStream.duration || probe.format.duration) > 0,
+    'FFprobe konnte keine positive Videolaufzeit lesen: ' + probeJson);
+  assert.ok(Number(probe.format.duration) > 0,
+    'FFprobe konnte keine positive Laufzeit für das WebM-Projekt lesen: ' + probeJson);
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
