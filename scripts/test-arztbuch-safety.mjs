@@ -34,10 +34,15 @@ assert.match(source, /Eine Überweisungserstellung oder PDF-Ausgabe ist noch nic
 assert.match(source, /Browser-App kann den WLAN-Hotspot des Betriebssystems nicht selbst ein- oder ausschalten/);
 assert.match(source, /Beispielauswahl, keine vollständige A–Z-Datenbank/);
 assert.match(source, /schematische 3D-Lernansicht/i);
-assert.match(source, /delete persisted\\.insurance;/);
-assert.match(source, /state\.chatHistory = saved\.chatHistory/);
-assert.doesNotMatch(source, /Object\.assign\(state, JSON\.parse\(raw\)\)/, 'Loaded localStorage data must not be blindly merged into the state object');
-
+assert.match(source, /haldo\\.arztbuch\\.ui\\.v19/);
+const persistenceStart = source.indexOf('function saveState()');
+const persistenceEnd = source.indexOf('// ═══════════════════════════════════════════════════════\\n  // 8. MOUNT', persistenceStart);
+assert.ok(persistenceStart >= 0 && persistenceEnd > persistenceStart, 'UI preference persistence block must exist');
+const persistence = source.slice(persistenceStart, persistenceEnd);
+assert.match(persistence, /const preferences =/);
+assert.doesNotMatch(persistence, /state\\.(vitals|chatHistory|appointments|sickNotes|referrals|insurance|hotspot)/, 'Medical and network data must not be persisted');
+assert.doesNotMatch(persistence, /saved\\.(vitals|chatHistory|appointments|sickNotes|referrals|insurance|hotspot)/, 'Medical and network data must not be loaded from browser storage');
+assert.doesNotMatch(persistence, /Object\\.assign\\(state/, 'Saved JSON must never be merged directly into the complete application state');
 console.log('PASS HTML escaping helper encodes text and attribute metacharacters.');
 console.log('PASS Persisted chat and local hotspot values are rendered safely.');
 console.log('PASS Dashboard no longer displays invented health measurements.');
