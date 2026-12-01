@@ -248,7 +248,7 @@ try{
       if(name===key){window.__haldoQuotaAttempted=true;throw new DOMException('Synthetic quota failure','QuotaExceededError');}
       return original.call(this,name,value);
     };
-  },'haldo_'+KEY);
+  },KEY);
   await form.locator('button[type="submit"]').click();
   await page.waitForFunction(()=>window.__haldoQuotaAttempted===true,null,{timeout:5000});
   await page.waitForTimeout(100);
