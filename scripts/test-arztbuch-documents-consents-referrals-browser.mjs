@@ -45,7 +45,7 @@ try{
   const welcome=page.locator('#haldo-v161-welcome .h161-button');
   if(await welcome.count()){
     await welcome.first().waitFor({state:'visible',timeout:10000});
-    await welcome.first().click();
+    await welcome.first().click({force:true});
     await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   }
   await page.evaluate(()=>window.HalDo.Arztbuch.open());
