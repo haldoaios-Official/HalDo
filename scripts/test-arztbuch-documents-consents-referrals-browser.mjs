@@ -77,18 +77,15 @@ try{
   await form.locator('select[name="caseType"]').selectOption('Ambulant');
   await form.locator('button[type="submit"]').click();
   await root.locator('.hdp154-record').filter({hasText:CASE}).waitFor({state:'visible',timeout:15000});
-  const caseId=await page.evaluate(key=>{
-    const raw=JSON.parse(localStorage.getItem(key));
-    return raw && raw.cipher ? 'present' : null;
-  },KEY);
-  assert.equal(caseId,'present');
+  const caseId=await root.locator('.hdp154-record').filter({hasText:CASE}).locator('[data-ab-edit]').getAttribute('data-ab-edit');
+  assert.ok(caseId,'The test case must expose its stable case record ID.');
 
   // Attach a tiny synthetic report; it must be encrypted with the same vault as its patient/case link.
   await root.locator('[data-ab-tab="documents"]').click();
   form=root.locator('[data-ab-form]');
   await form.locator('input[name="title"]').fill('Synthetic patient report');
   await form.locator('select[name="patientId"]').selectOption(patientId);
-  await form.locator('select[name="caseId"]').selectOption({label:new RegExp(CASE)});
+  await form.locator('select[name="caseId"]').selectOption(caseId);
   await form.locator('select[name="documentType"]').selectOption('Befund');
   await form.locator('input[name="date"]').fill('2026-11-28');
   await form.locator('textarea[name="details"]').fill('Synthetic attachment test; no real health information.');
@@ -126,7 +123,7 @@ try{
   form=root.locator('[data-ab-form]');
   await form.locator('input[name="title"]').fill('Synthetic data transfer consent');
   await form.locator('select[name="patientId"]').selectOption(patientId);
-  await form.locator('select[name="caseId"]').selectOption({label:new RegExp(CASE)});
+  await form.locator('select[name="caseId"]').selectOption(caseId);
   await form.locator('select[name="consentType"]').selectOption('Datenübermittlung');
   await form.locator('select[name="status"]').selectOption('Erteilt');
   await form.locator('input[name="grantDate"]').fill('2026-11-28');
@@ -164,7 +161,7 @@ try{
   form=root.locator('[data-ab-form]');
   await form.locator('input[name="title"]').fill('Synthetic referral to cardiology');
   await form.locator('select[name="patientId"]').selectOption(patientId);
-  await form.locator('select[name="caseId"]').selectOption({label:new RegExp(CASE)});
+  await form.locator('select[name="caseId"]').selectOption(caseId);
   await form.locator('input[name="recipient"]').fill('Synthetic Cardiology Practice');
   await form.locator('input[name="recipientAddress"]').fill('Testallee 2, 12345 Teststadt');
   await form.locator('textarea[name="reason"]').fill('Synthetic referral question for browser testing.');
