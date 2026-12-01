@@ -168,7 +168,7 @@ try{
       buffer:Buffer.from(vaultBeforeCancelledImport)
     });
     await page.waitForFunction(()=>window.__pendingFileRead===true,null,{timeout:10000});
-    const windowId=await activeRoot.evaluate(element=>element.closest('.window')?.id||'');
+    const windowId=await activeRoot.evaluate(element=>element.closest('.win-pro,.window,.window-pro')?.id||'');
     assert.ok(windowId,'The active Arztbuch must belong to a closable HalDo window.');
     await page.evaluate(id=>window.HalDo.Win.close(id),windowId);
     await activeRoot.waitFor({state:'detached',timeout:5000});
