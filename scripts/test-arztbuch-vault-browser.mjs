@@ -10,6 +10,8 @@ const VAULT_STORAGE_KEY = 'haldo_v154_arztbuch_encrypted_vault';
 const PASSPHRASE = 'HalDo Vault 2026! Strong';
 const PRIVATE_TITLE = 'HalDo private note sentinel';
 const PRIVATE_BODY = 'HALDO_PRIVATE_BODY_MUST_ONLY_EXIST_INSIDE_CIPHERTEXT';
+const UPDATED_TITLE = 'HalDo edited private note sentinel';
+const UPDATED_BODY = 'HALDO_UPDATED_PRIVATE_BODY_MUST_ONLY_EXIST_INSIDE_CIPHERTEXT';
 const FAILED_TITLE = 'This record must roll back after a quota failure';
 
 const MIME = {
@@ -87,10 +89,32 @@ try {
   await noteForm.locator('button[type="submit"]').click();
   await root.getByText(PRIVATE_TITLE, {exact:true}).waitFor({state:'visible',timeout:15000});
 
+  // Edit an existing entry, then cancel a second edit to verify no accidental write.
+  await root.locator('[data-ab-edit]').first().click();
+  let editForm = root.locator('[data-ab-form]');
+  assert.ok(await editForm.getAttribute('data-edit-id'), 'Edit form must retain the existing record identity');
+  assert.equal(await editForm.locator('input[name="title"]').inputValue(), PRIVATE_TITLE);
+  assert.equal(await editForm.locator('textarea[name="details"]').inputValue(), PRIVATE_BODY);
+  await editForm.locator('input[name="title"]').fill(UPDATED_TITLE);
+  await editForm.locator('textarea[name="details"]').fill(UPDATED_BODY);
+  await editForm.locator('button[type="submit"]').click();
+  await root.getByText(UPDATED_TITLE, {exact:true}).waitFor({state:'visible',timeout:15000});
+  assert.equal(await root.getByText(PRIVATE_TITLE, {exact:true}).count(), 0);
+  assert.equal(await root.getByText(UPDATED_BODY, {exact:true}).count(), 1);
+
+  await root.locator('[data-ab-edit]').first().click();
+  editForm = root.locator('[data-ab-form]');
+  await editForm.locator('input[name="title"]').fill('Discard this unsaved edit');
+  await editForm.locator('[data-ab-cancel-edit]').click();
+  await root.getByText(UPDATED_TITLE, {exact:true}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.getByText('Discard this unsaved edit', {exact:true}).count(), 0);
+
   let vaultRaw = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
   assert.ok(vaultRaw);
-  assert.ok(!vaultRaw.includes(PRIVATE_TITLE), 'Vault title must not be stored in plaintext');
-  assert.ok(!vaultRaw.includes(PRIVATE_BODY), 'Vault body must not be stored in plaintext');
+  assert.ok(!vaultRaw.includes(PRIVATE_TITLE), 'Original vault title must not be stored in plaintext');
+  assert.ok(!vaultRaw.includes(PRIVATE_BODY), 'Original vault body must not be stored in plaintext');
+  assert.ok(!vaultRaw.includes(UPDATED_TITLE), 'Edited vault title must not be stored in plaintext');
+  assert.ok(!vaultRaw.includes(UPDATED_BODY), 'Edited vault body must not be stored in plaintext');
   const savedVault = JSON.parse(vaultRaw);
   assert.ok(savedVault.cipher.length > 0);
 
@@ -152,7 +176,8 @@ try {
   await unlockForm.locator('button[type="submit"]').click();
   await root.locator('[data-ab-tab="notes"]').waitFor({state:'visible',timeout:15000});
   await root.locator('[data-ab-tab="notes"]').click();
-  await root.getByText(PRIVATE_TITLE, {exact:true}).waitFor({state:'visible',timeout:10000});
+  await root.getByText(UPDATED_TITLE, {exact:true}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.getByText(PRIVATE_TITLE, {exact:true}).count(), 0);
   assert.equal(await root.getByText(FAILED_TITLE, {exact:true}).count(), 0);
 
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
@@ -160,8 +185,9 @@ try {
   console.log('PASS Health journal fields remain encrypted at rest.');
   console.log('PASS A failed storage write does not replace the last valid vault or keep an unsaved entry.');
   console.log('PASS Wrong passphrases and invalid vault metadata are rejected.');
-  console.log('PASS Existing encrypted entries remain readable after a lock/unlock cycle.');
-  console.log('HalDo Arztbuch encrypted-vault browser test: 5/5 groups passed.');
+  console.log('PASS Existing records can be edited and cancelled without losing their identity.');
+  console.log('PASS Edited records remain encrypted and readable after a lock/unlock cycle.');
+  console.log('HalDo Arztbuch encrypted-vault browser test: 6/6 groups passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
