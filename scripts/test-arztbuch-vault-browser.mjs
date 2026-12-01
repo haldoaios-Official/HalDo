@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT = process.cwd();
+const VAULT_STORAGE_KEY = 'haldo_v154_arztbuch_encrypted_vault';
+const PASSPHRASE = 'HalDo Vault 2026! Strong';
+const PRIVATE_TITLE = 'HalDo private note sentinel';
+const PRIVATE_BODY = 'HALDO_PRIVATE_BODY_MUST_ONLY_EXIST_INSIDE_CIPHERTEXT';
+const FAILED_TITLE = 'This record must roll back after a quota failure';
+
+const MIME = {
+  '.html':'text/html; charset=utf-8',
+  '.js':'text/javascript; charset=utf-8',
+  '.mjs':'text/javascript; charset=utf-8',
+  '.css':'text/css; charset=utf-8',
+  '.json':'application/json',
+  '.glb':'model/gltf-binary'
+};
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+    const file = path.resolve(ROOT, '.' + pathname);
+    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return res.writeHead(403).end();
+    const stat = await fs.stat(file);
+    if (!stat.isFile()) return res.writeHead(404).end();
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control':'no-store'
+    });
+    if (req.method === 'HEAD') return res.end();
+    createReadStream(file).pipe(res);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+
+let browser;
+const pageErrors = [];
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+  const page = await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto('http://127.0.0.1:' + address.port + '/index.html', {waitUntil:'domcontentloaded'});
+  await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Arztbuch &&
+    typeof window.HalDo.Arztbuch.open === 'function'), null, {timeout:30000});
+
+  await page.evaluate(() => window.HalDo.Arztbuch.open());
+  const root = page.locator('.hdp154-root').last();
+  await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
+  const createForm = root.locator('[data-ab-unlock-form]');
+  const passInput = createForm.locator('input[name="pass"]');
+  assert.equal(await passInput.getAttribute('minlength'), '12',
+    'New vaults must require at least 12 passphrase characters');
+  await passInput.fill(PASSPHRASE);
+  await createForm.locator('input[name="confirm"]').fill(PASSPHRASE);
+  await createForm.locator('button[type="submit"]').click();
+
+  await root.locator('[data-ab-tab="notes"]').waitFor({state:'visible',timeout:20000});
+  const vaultRawAfterCreate = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
+  assert.ok(vaultRawAfterCreate, 'A newly created encrypted vault must be written to browser storage');
+  const vaultAfterCreate = JSON.parse(vaultRawAfterCreate);
+  assert.equal(vaultAfterCreate.algorithm, 'AES-GCM-256');
+  assert.equal(vaultAfterCreate.kdf, 'PBKDF2-SHA-256');
+  assert.equal(vaultAfterCreate.iterations, 210000);
+  assert.equal(typeof vaultAfterCreate.cipher, 'string');
+
+  await root.locator('[data-ab-tab="notes"]').click();
+  let noteForm = root.locator('[data-ab-form]');
+  await noteForm.locator('input[name="title"]').fill(PRIVATE_TITLE);
+  await noteForm.locator('textarea[name="details"]').fill(PRIVATE_BODY);
+  await noteForm.locator('button[type="submit"]').click();
+  await root.getByText(PRIVATE_TITLE, {exact:true}).waitFor({state:'visible',timeout:15000});
+
+  let vaultRaw = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
+  assert.ok(vaultRaw);
+  assert.ok(!vaultRaw.includes(PRIVATE_TITLE), 'Vault title must not be stored in plaintext');
+  assert.ok(!vaultRaw.includes(PRIVATE_BODY), 'Vault body must not be stored in plaintext');
+  const savedVault = JSON.parse(vaultRaw);
+  assert.ok(savedVault.cipher.length > 0);
+
+  // Simulate a full browser storage quota. The last confirmed encrypted vault must survive,
+  // and the uncommitted record must be removed from the visible in-memory list.
+  await page.evaluate(key => {
+    const original = Storage.prototype.setItem;
+    window.__haldoOriginalSetItem = original;
+    Storage.prototype.setItem = function(storageKey, value) {
+      if (storageKey === key) throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return original.call(this, storageKey, value);
+    };
+  }, VAULT_STORAGE_KEY);
+
+  noteForm = root.locator('[data-ab-form]');
+  await noteForm.locator('input[name="title"]').fill(FAILED_TITLE);
+  await noteForm.locator('textarea[name="details"]').fill('This data must not be retained after a failed write.');
+  await noteForm.locator('button[type="submit"]').click();
+  await page.waitForFunction(title => {
+    const text = document.querySelector('.hdp154-root')?.innerText || '';
+    return text.includes('Eintrag verschlüsselt gespeichert') || !text.includes(title);
+  }, FAILED_TITLE, {timeout:10000});
+  await page.evaluate(() => {
+    if (window.__haldoOriginalSetItem) Storage.prototype.setItem = window.__haldoOriginalSetItem;
+  });
+  assert.equal(await root.getByText(FAILED_TITLE, {exact:true}).count(), 0,
+    'An entry must be rolled back after a failed encrypted write');
+  const vaultAfterFailedWrite = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
+  assert.equal(vaultAfterFailedWrite, vaultRaw,
+    'The last confirmed encrypted vault must remain unchanged after a quota failure');
+
+  await root.locator('[data-ab-tab="overview"]').click();
+  await root.locator('[data-ab-lock]').click();
+  await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
+
+  // Wrong passphrases must never unlock the vault.
+  let unlockForm = root.locator('[data-ab-unlock-form]');
+  await unlockForm.locator('input[name="pass"]').fill('Wrong password for HalDo');
+  await unlockForm.locator('button[type="submit"]').click();
+  await root.getByText('Passphrase falsch, Daten beschädigt oder gespeicherter Datensatz ungültig.',
+    {exact:true}).waitFor({state:'visible',timeout:15000});
+  assert.equal(await root.locator('[data-ab-tab]').count(), 0);
+
+  // Reject unsupported or tampered vault metadata before attempting PBKDF2/decryption.
+  await page.evaluate(key => {
+    const stored = JSON.parse(localStorage.getItem(key));
+    stored.iterations = 1;
+    localStorage.setItem(key, JSON.stringify(stored));
+  }, VAULT_STORAGE_KEY);
+  unlockForm = root.locator('[data-ab-unlock-form]');
+  await unlockForm.locator('input[name="pass"]').fill(PASSPHRASE);
+  await unlockForm.locator('button[type="submit"]').click();
+  await root.getByText(/Tresorformat ungültig:/).waitFor({state:'visible',timeout:10000});
+  await page.evaluate(({key,raw}) => localStorage.setItem(key, raw), {key:VAULT_STORAGE_KEY,raw:vaultRaw});
+
+  // Re-open with the correct passphrase and make sure existing encrypted content is intact.
+  unlockForm = root.locator('[data-ab-unlock-form]');
+  await unlockForm.locator('input[name="pass"]').fill(PASSPHRASE);
+  await unlockForm.locator('button[type="submit"]').click();
+  await root.locator('[data-ab-tab="notes"]').waitFor({state:'visible',timeout:15000});
+  await root.locator('[data-ab-tab="notes"]').click();
+  await root.getByText(PRIVATE_TITLE, {exact:true}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.getByText(FAILED_TITLE, {exact:true}).count(), 0);
+
+  assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
+  console.log('PASS New Arztbuch vault enforces the stronger passphrase length.');
+  console.log('PASS Health journal fields remain encrypted at rest.');
+  console.log('PASS A failed storage write does not replace the last valid vault or keep an unsaved entry.');
+  console.log('PASS Wrong passphrases and invalid vault metadata are rejected.');
+  console.log('PASS Existing encrypted entries remain readable after a lock/unlock cycle.');
+  console.log('HalDo Arztbuch encrypted-vault browser test: 5/5 groups passed.');
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
