@@ -127,6 +127,34 @@ try {
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
   await center.locator('.hsc-category-detail').filter({ hasText:'HalDo System Center Pro' }).waitFor();
+  const liveCategoryAudit = await page.evaluate(() => {
+    const categories = Object.keys(window.HalDo.Registry.getCategories());
+    const placements = categories.flatMap((key) =>
+      (window.HalDo.Master.getCategoryApps(key) || [])
+        .filter((entry) => entry && entry.id)
+        .map((entry) => entry.id)
+    );
+    const registryIds = [...new Set((window.HalDo.Registry.featured || [])
+      .filter((entry) => entry && entry.id)
+      .map((entry) => entry.id))];
+    const mappedIds = new Set(placements);
+    const uniqueMappedIds = new Set(placements);
+    return {
+      categories: categories.length,
+      placements: placements.length,
+      uniqueMappedIds: uniqueMappedIds.size,
+      categoryIdsMissingRegistry: [...uniqueMappedIds].filter((id) => !registryIds.includes(id)).length,
+      registryAppsWithoutCategory: registryIds.filter((id) => !mappedIds.has(id)).length
+    };
+  });
+  assert.deepEqual(liveCategoryAudit, {
+    categories:26,
+    placements:147,
+    uniqueMappedIds:114,
+    categoryIdsMissingRegistry:44,
+    registryAppsWithoutCategory:16
+  }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
+  pass('Live Registry und alle Laufzeit-Kategorieerweiterungen ergeben 147 Platzierungen, 114 IDs, 44 fehlende Registry-IDs und 16 unzugeordnete Registry-Apps.');
   pass('Alle 26 A–Z-Kategorien werden angezeigt und System Center ist unter S zugeordnet.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
