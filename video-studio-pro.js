@@ -281,18 +281,33 @@
       async function renderExportClip(c, ctx, canvas) {
         await waitForExportClip(c);
         await new Promise(function (resolve, reject) {
+          var settled = false;
+          var expectedMs = Math.max(8000, Math.ceil(Math.max(0.1, c.end - c.start) * 8000));
+          var watchdog = window.setTimeout(function () {
+            finish(new Error('Videowiedergabe ist beim Export stehen geblieben (Timeout nach ' + expectedMs + ' ms).'));
+          }, expectedMs);
+          function finish(error) {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(watchdog);
+            if (exportRaf) window.cancelAnimationFrame(exportRaf);
+            exportRaf = 0;
+            if (error) reject(error); else resolve();
+          }
           function tick() {
-            if (closed) { reject(new Error('Studio wurde geschlossen.')); return; }
+            if (closed) { finish(new Error('Studio wurde geschlossen.')); return; }
             drawFrame(ctx, canvas, c);
             if (video.currentTime >= c.end - 0.025 || video.ended) {
-              video.pause(); drawFrame(ctx, canvas, c); resolve();
+              video.pause();
+              drawFrame(ctx, canvas, c);
+              finish();
             } else {
               exportRaf = window.requestAnimationFrame(tick);
             }
           }
           var startPromise;
-          try { startPromise = video.play(); } catch (e) { reject(e); return; }
-          Promise.resolve(startPromise).then(tick).catch(reject);
+          try { startPromise = video.play(); } catch (e) { finish(e); return; }
+          Promise.resolve(startPromise).then(tick).catch(finish);
         });
       }
       async function exportVideo() {
