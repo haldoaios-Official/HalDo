@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const KEY='haldo_v154_arztbuch_encrypted_vault';
+const PASS='HalDo Vault 2026! Strong';
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.glb':'model/gltf-binary'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const file=path.resolve(ROOT,'.'+pathname);
+    if(file!==ROOT&&!file.startsWith(ROOT+path.sep))return res.writeHead(403).end();
+    const stat=await fs.stat(file);
+    if(!stat.isFile())return res.writeHead(404).end();
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{return res.writeHead(404).end();}
+});
+
+let browser;
+const failures=[];
+async function openHalDo(page,port){
+  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Arztbuch&&typeof window.HalDo.Arztbuch.open==='function'),null,{timeout:30000});
+  const welcome=page.locator('#haldo-v161-welcome .h161-button');
+  if(await welcome.count()){
+    await welcome.first().waitFor({state:'visible',timeout:10000});
+    await welcome.first().click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
+}
+
+async function createVault(page){
+  await page.evaluate(()=>window.HalDo.Arztbuch.open());
+  const root=page.locator('.hdp154-root').last();
+  await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
+  const form=root.locator('[data-ab-unlock-form]');
+  await form.locator('input[name="pass"]').fill(PASS);
+  await form.locator('input[name="confirm"]').fill(PASS);
+  await form.locator('button[type="submit"]').click();
+  await root.locator('[data-ab-tab="notes"]').waitFor({state:'visible',timeout:15000});
+  await root.locator('[data-ab-tab="notes"]').click();
+  const note=root.locator('[data-ab-form]');
+  await note.locator('input[name="title"]').fill('Edge case sentinel note');
+  await note.locator('textarea[name="details"]').fill('Synthetic test content only');
+  await note.locator('button[type="submit"]').click();
+  await root.getByText('Edge case sentinel note',{exact:true}).waitFor({state:'visible',timeout:10000});
+  return root;
+}
+
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const port=server.address().port;
+  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+
+  // Case 1: a syntactically valid envelope with tampered AES-GCM ciphertext must not replace the vault.
+  {
+    const page=await browser.newPage({viewport:{width:1440,height:1000}});
+    const pageErrors=[];
+    page.on('pageerror',e=>pageErrors.push(e.message));
+    await openHalDo(page,port);
+    const root=await createVault(page);
+    const original=await page.evaluate(key=>localStorage.getItem(key),KEY);
+    const tampered=JSON.parse(original);
+    tampered.cipher=(tampered.cipher[0]==='A'?'B':'A')+tampered.cipher.slice(1);
+    await root.locator('[data-ab-lock]').click();
+    await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
+    page.on('dialog',async dialog=>{
+      if(dialog.type()==='prompt')await dialog.accept(PASS);
+      else await dialog.accept();
+    });
+    await root.locator('[data-ab-import]').setInputFiles({name:'tampered-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(tampered))});
+    await page.waitForTimeout(700);
+    const current=await page.evaluate(key=>localStorage.getItem(key),KEY);
+    const rejected=await root.getByText(/Sicherung ungültig oder beschädigt:|Passphrase falsch|Authentifizierung fehlgeschlagen/i).count();
+    if(current!==original)failures.push('Tampered AES-GCM backup replaced the existing encrypted vault.');
+    if(!rejected)failures.push('Tampered AES-GCM backup was not rejected with a visible error.');
+    if(pageErrors.length)failures.push('Browser page errors in import case: '+pageErrors.join(' | '));
+    await page.close();
+  }
+
+  // Case 2: repeated launches must focus the existing Arztbuch window, not create a second shared-state instance.
+  {
+    const page=await browser.newPage({viewport:{width:1440,height:1000}});
+    await openHalDo(page,port);
+    await createVault(page);
+    await page.evaluate(()=>window.HalDo.Arztbuch.open());
+    await page.waitForTimeout(150);
+    const count=await page.locator('.hdp154-root').count();
+    if(count!==1)failures.push('Repeated Arztbuch launch created '+count+' roots; expected one focused singleton window.');
+    await page.close();
+  }
+
+  assert.deepEqual(failures,[],failures.join('\n'));
+  console.log('PASS Tampered AES-GCM backups are authenticated before replacement.');
+  console.log('PASS Repeated Arztbuch launches reuse one window and one coherent session.');
+  console.log('HalDo Arztbuch security edge-case browser tests: 2/2 passed.');
+} finally {
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
