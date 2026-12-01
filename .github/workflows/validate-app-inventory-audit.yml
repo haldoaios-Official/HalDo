@@ -1,3 +1,12 @@
+# Keep browser diagnostics quiet unless the app launch fails.
+# The final launcher override runs after every app module is registered.
+# Capture the central dispatcher state when the Anatomy launch contract fails.
+# Ensure the final factory dispatcher routes anatomy to the real 3D viewer.
+# Browser integration explicitly confirms the app welcome handoff.
+# The Anatomy app must be present in the live registry before browser launch.
+# Dedicated anatomy launcher regression is kept in this contract.
+# Include modern PWA metadata in the anatomy integration contract.
+# Verify the visible identity as well as the launcher route.
 name: Validate HalDo App Inventory Audit
 
 on:
@@ -9,6 +18,8 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-system-center-main.mjs'
+      - 'scripts/test-anatomy-app-launch.mjs'
+      - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
       - '.github/workflows/validate-app-inventory-audit.yml'
 
@@ -36,3 +47,7 @@ jobs:
         run: node scripts/test-app-inventory-audit.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run dedicated 3D Anatomy launcher contract
+        run: node scripts/test-anatomy-app-launch.mjs
+      - name: Run 3D Anatomy Chromium and GLB integration test
+        run: node scripts/test-anatomy-app-browser.mjs

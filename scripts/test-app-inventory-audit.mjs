@@ -14,8 +14,8 @@ function sourceBlock(source, startMarker, endMarker, label) {
 
 const baseBlock = sourceBlock(html, 'const featured = [', '\n  ];', 'base registry');
 const baseIds = [...baseBlock.matchAll(/\bid\s*:\s*'([^']+)'/g)].map((match) => match[1]);
-assert.equal(baseIds.length, 71, 'Base registry must contain 71 named entries');
-assert.equal(new Set(baseIds).size, 71, 'Base registry IDs must be unique');
+assert.equal(baseIds.length, 72, 'Base registry must contain 72 named entries');
+assert.equal(new Set(baseIds).size, 72, 'Base registry IDs must be unique');
 
 const categoriesBlock = sourceBlock(html, 'const categories = {', '\n  };', 'A-Z categories');
 const categories = [...categoriesBlock.matchAll(/\b([A-Z])\s*:\s*\{\s*name:\s*'[^']+'\s*,\s*icon:\s*'[^']+'\s*,\s*count:\s*(\d+)/g)];
@@ -49,7 +49,7 @@ for (const id of dynamicIds) {
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 85, 'Expected 85 unique Registry IDs after System Center registration');
+assert.equal(new Set(registryIds).size, 86, 'Expected 86 unique Registry IDs after System Center and 3D Anatomy registration');
 
 assert.match(systemCenter, /H\.Registry\.featured\.push\(\{[\s\S]*?id: 'system-center'/,
   'System Center must register its stable Registry ID');
@@ -69,7 +69,7 @@ assert.equal(new Set(liveCategoryIds).size, 108, 'Live category mapping must con
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 45, '45 category IDs currently lack a Registry entry');
+assert.equal(missingCategoryIds.length, 44, '44 category IDs currently lack a Registry entry');
 assert.equal(unassignedRegistryIds.length, 22, '22 Registry entries currently lack an A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');

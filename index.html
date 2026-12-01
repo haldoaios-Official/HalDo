@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000208">
 <title>HalDo AI OS Pro Max – Master Build v166</title>
 <style>
@@ -569,6 +570,7 @@ HalDo.Registry = (() => {
     {id:'api-keys', n:'API Key Manager', i:'🔐'},
     {id:'settings', n:'Einstellungen A–Z', i:'⚙️'},
     {id:'arztbuch', n:'🩺 Arztbuch', i:'🩺'},
+    {id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'},
     {id:'navigation', n:'🧭 Navigation', i:'🧭'},
     {id:'wlan-bt', n:'📶 WLAN/Bluetooth', i:'📶'},
     {id:'email', n:'HalDo E-Mail', i:'✉️'},
@@ -3841,7 +3843,7 @@ HalDo.AppBrowser = (() => {
     A: [['HalDo AI Chat','💬'],['HalDo Assistant','🤖'],['HalDo Cyborg','⚡'],['HalDo Translator','🌐'],['HalDo Voice Assistant','🎤'],['HalDo Memory','🧠']],
     B: [['Mathe-Trainer','📐'],['Deutsch Lernen','📖'],['Englisch Lernen','🇬🇧'],['Geschichte','📜'],['Physik','⚛️'],['Chemie','🧪'],['Biologie','🧬'],['Vokabeltrainer','📚']],
     C: [['Fahrschule Theorie','🚗'],['Prüfungsfragen','📝'],['Verkehrsschilder','🚸'],['Erste Hilfe','🩹'],['Fahrstunden-Log','📓'],['Motorrad-Führerschein','🏍']],
-    D: [['Arztbuch','🩺'],['Symptom-Checker','🔍'],['Medikamente','💊'],['Anatomie 3D','🫀'],['Fitness','💪'],['Ernährung','🥗'],['Schlaf','😴'],['Mental Health','🧘']],
+    D: [['Arztbuch','🩺'],['Symptom-Checker','🔍'],['Medikamente','💊'],['3D Anatomie Pro Max','🦴'],['Fitness','💪'],['Ernährung','🥗'],['Schlaf','😴'],['Mental Health','🧘']],
     E: [['Job-Suche','💼'],['Bewerbung','📄'],['Zeiterfassung','⏰'],['Projekte','📊'],['Meeting-Notizen','📝'],['Gehalt-Rechner','💶']],
     F: [['Budget-Tracker','💰'],['Börse LIVE','📈'],['Krypto','₿'],['Loan Calculator','🏦'],['Currency Live','💱'],['Aktien','📊'],['Steuern','🧾']],
     G: [['Familien-Kalender','👨‍👩‍👧'],['Einkaufsliste','🛒'],['Rezepte','🍳'],['Haushalt','🧹'],['Kinder-Aufgaben','👶'],['Wasser-Tracker','💧']],
@@ -8053,7 +8055,7 @@ HalDo.Launch = (app) => {
     'symptom': () => HalDo.SymptomChecker.open(),
     'meds': () => HalDo.Meds.open(),
     'emergency': () => HalDo.Emergency.open(),
-    'anatomy': () => HalDo.Anatomy.open(),
+    'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),
     'fitness': () => HalDo.Fitness.open(),
     'nutrition': () => HalDo.Nutrition.open(),
     'impfungen': () => HalDo.Impfungen.open(),
@@ -9333,7 +9335,8 @@ HalDo.Launch = (app) => {
     'search': () => HalDo.Search.open(),
     'social': () => HalDo.Social.open(),
     'news': () => HalDo.News.open(),
-    'network-info': () => HalDo.NetworkInfo.open()
+    'network-info': () => HalDo.NetworkInfo.open(),
+    'anatomy': () => HalDo.Anatomy3D.open3D()
   };
   if (map[app.id]) { try { return map[app.id](); } catch(e) { console.error(e); } }
   // Fallback: Auto-generic oder echter Name
@@ -9980,18 +9983,24 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       ['💪','Muskulatur','Bewegung und Kraft']
     ];
 
-    function open(){
+    function open(initialTab='overview'){
+      const startTab=initialTab==='anatomy'?'anatomy':'overview';
       const id=makeId151();
-      H.Win.open('🩺 HalDo Arztbuch Pro Max',`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
-      requestAnimationFrame(()=>mount(id));
+      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max':'🩺 HalDo Arztbuch Pro Max';
+      H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
+      requestAnimationFrame(()=>mount(id,startTab));
     }
 
-    function mount(id){
+    function open3D(){open('anatomy');}
+
+    function mount(id,initialTab='overview'){
       const root=document.getElementById(id);
       if(!root)return;
-      let tab='overview',viewer=null;
+      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;
+      const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max':'HalDo Arztbuch Pro Max';
+      const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
-        <div class="hdx-banner hdx-spread"><div><strong>HalDo Arztbuch Pro Max</strong><div class="hdx-muted">Medizinisches Lern- und Informationswerkzeug · keine Diagnose</div></div><span class="hdx-status ok">v151 · bereit</span></div>
+        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status ok">v151 · bereit</span></div>
         <div class="hdx-tabs">
           <button class="hdx-tab active" data-arzt-tab="overview">Übersicht</button>
           <button class="hdx-tab" data-arzt-tab="anatomy">3D-Anatomie</button>
@@ -10208,7 +10217,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
-    return {open,modelPaths};
+    return {open,open3D,modelPaths};
   })();
   H.Arztbuch=H.Arztbuch||{};
   H.Arztbuch.open=H.Anatomy3D.open;
@@ -13297,3 +13306,22 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 
 <!-- HALDO SYSTEM CENTER PRO · native main-branch integration -->
 <script src="./js/haldo-system-center.js"></script>
+<!-- Dedicated final dispatcher route: keep Anatomy out of the generic factory fallback. -->
+<script id="haldo-anatomy-final-launch-route">
+(function(){
+  'use strict';
+  var H=window.HalDo=window.HalDo||{};
+  var previousLaunch=H.Launch;
+  H.Launch=function(app){
+    if(app&&app.id==='anatomy'){
+      var open3D=function(){
+        if(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function')return H.Anatomy3D.open3D();
+        if(typeof H.Notify==='function')H.Notify('HalDo 3D Anatomie Pro Max ist noch nicht bereit. Bitte Seite neu laden.','error');
+      };
+      if(H.WelcomeExperience&&typeof H.WelcomeExperience.openApp==='function')return H.WelcomeExperience.openApp(app,open3D);
+      return open3D();
+    }
+    if(typeof previousLaunch==='function')return previousLaunch.apply(this,arguments);
+  };
+})();
+</script>
