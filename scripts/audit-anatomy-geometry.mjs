@@ -1,0 +1,144 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import draco3d from 'draco3dgltf';
+
+const ROOT = process.cwd();
+const MODEL_ROOT = path.join(ROOT, 'models');
+const decoder = await draco3d.createDecoderModule();
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'draco3d.decoder': decoder });
+
+function hash(value) {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+function rounded(value) {
+  return Math.round(Number(value) * 1e6) / 1e6;
+}
+function vectorBounds(array) {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i + 2 < array.length; i += 3) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      const value = Number(array[i + axis]);
+      if (!Number.isFinite(value)) continue;
+      min[axis] = Math.min(min[axis], value);
+      max[axis] = Math.max(max[axis], value);
+    }
+  }
+  return { min: min.map(rounded), max: max.map(rounded) };
+}
+function nodeTransform(node) {
+  return {
+    name: node.getName() || null,
+    translation: node.getTranslation().map(rounded),
+    rotation: node.getRotation().map(rounded),
+    scale: node.getScale().map(rounded),
+    matrix: node.getMatrix().map(rounded)
+  };
+}
+async function inspect(file) {
+  const document = await io.read(file);
+  const root = document.getRoot();
+  const primitives = [];
+  for (const mesh of root.listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const position = primitive.getAttribute('POSITION');
+      if (!position) continue;
+      const array = position.getArray();
+      const points = [];
+      for (let i = 0; i + 2 < array.length; i += 3) {
+        points.push([rounded(array[i]), rounded(array[i + 1]), rounded(array[i + 2])]);
+      }
+      points.sort((a, b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2]);
+      const vertexSet = points.map(point => point.join(',')).join(';');
+      const indices = primitive.getIndices()?.getArray();
+      primitives.push({
+        mesh: mesh.getName() || null,
+        vertexCount: position.getCount(),
+        triangleCount: indices ? Math.floor(indices.length / 3) : Math.floor(position.getCount() / 3),
+        bounds: vectorBounds(array),
+        vertexSetSha256: hash(vertexSet),
+        indexSha256: indices ? hash(Buffer.from(indices.buffer, indices.byteOffset, indices.byteLength)) : null
+      });
+    }
+  }
+  const meshNodes = root.listNodes().filter(node => node.getMesh()).map(nodeTransform);
+  const positions = primitives.map(item => item.vertexSetSha256).sort().join('|');
+  const summary = {
+    path: path.relative(ROOT, file).split(path.sep).join('/'),
+    primitiveCount: primitives.length,
+    vertexCount: primitives.reduce((sum, item) => sum + item.vertexCount, 0),
+    triangleCount: primitives.reduce((sum, item) => sum + item.triangleCount, 0),
+    primitives,
+    meshNodes,
+    geometrySetSha256: hash(positions)
+  };
+  return summary;
+}
+async function walk(directory) {
+  const output = [];
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) output.push(...await walk(full));
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.glb')) output.push(full);
+  }
+  return output;
+}
+const files = (await walk(MODEL_ROOT)).sort();
+const inspected = new Map();
+const errors = [];
+for (const file of files) {
+  try { inspected.set(file, await inspect(file)); }
+  catch (error) { errors.push({ path: path.relative(ROOT, file), error: String(error?.message || error) }); }
+}
+const byDirectoryAndSide = new Map();
+for (const file of files) {
+  const base = path.basename(file);
+  const match = base.match(/^(left|right)_(.+)\.glb$/i);
+  if (!match) continue;
+  const key = path.join(path.dirname(file), match[2].toLowerCase());
+  const entry = byDirectoryAndSide.get(key) || {};
+  entry[match[1].toLowerCase()] = file;
+  byDirectoryAndSide.set(key, entry);
+}
+const pairs = [];
+for (const [key, entry] of byDirectoryAndSide) {
+  if (!entry.left || !entry.right) continue;
+  const left = inspected.get(entry.left), right = inspected.get(entry.right);
+  if (!left || !right) continue;
+  const leftPrimitives = left.primitives, rightPrimitives = right.primitives;
+  const samePrimitiveVertexSets = leftPrimitives.length === rightPrimitives.length &&
+    leftPrimitives.every((primitive, index) => primitive.vertexSetSha256 === rightPrimitives[index]?.vertexSetSha256);
+  pairs.push({
+    base: key,
+    leftPath: left.path,
+    rightPath: right.path,
+    sameVertexSet: samePrimitiveVertexSets,
+    sameGeometrySetSha256: left.geometrySetSha256 === right.geometrySetSha256,
+    samePrimitiveCount: left.primitiveCount === right.primitiveCount,
+    sameVertexCount: left.vertexCount === right.vertexCount,
+    sameTriangleCount: left.triangleCount === right.triangleCount,
+    leftGeometrySetSha256: left.geometrySetSha256,
+    rightGeometrySetSha256: right.geometrySetSha256,
+    leftMeshNodes: left.meshNodes,
+    rightMeshNodes: right.meshNodes
+  });
+}
+const report = {
+  generatedAt: new Date().toISOString(),
+  method: 'Draco-decoded POSITION vertex-set comparison; vertex order ignored; coordinates rounded to 1e-6; node local TRS/matrix recorded separately.',
+  filesFound: files.length,
+  filesDecoded: inspected.size,
+  decodeErrors: errors.length,
+  pairedLeftRight: pairs.length,
+  exactVertexSetPairs: pairs.filter(pair => pair.sameVertexSet).length,
+  exactGeometrySetPairs: pairs.filter(pair => pair.sameGeometrySetSha256).length,
+  pairs,
+  errors
+};
+console.log(JSON.stringify(report, null, 2));
+if (errors.length) process.exitCode = 1;
