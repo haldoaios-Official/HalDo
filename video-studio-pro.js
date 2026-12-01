@@ -341,6 +341,11 @@
           canvas = document.createElement('canvas');
           canvas.width = 1280;
           canvas.height = 720;
+          // Keep the capture source attached to the document during MediaRecorder.
+          // Some browser engines do not reliably emit frames from a detached canvas.
+          canvas.setAttribute('aria-hidden', 'true');
+          canvas.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:720px;pointer-events:none;opacity:0.01;z-index:-1';
+          document.body.appendChild(canvas);
           ctx = canvas.getContext('2d');
           if (!ctx) throw new Error('Canvas-2D-Kontext ist nicht verfügbar.');
           drawFrame(ctx, canvas, null);
@@ -360,7 +365,7 @@
           if (audio && audio.stream) tracks = tracks.concat(audio.stream.getAudioTracks());
           stream = new MediaStream(tracks);
           var mime = '';
-          ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].some(function (type) {
+          ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'].some(function (type) {
             if (MediaRecorder.isTypeSupported(type)) { mime = type; return true; }
             return false;
           });
@@ -396,6 +401,7 @@
           recorder = null;
           if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
           if (canvasStream) canvasStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
           exporting = false;
           button.disabled = false;
           progress.style.width = '0%';
