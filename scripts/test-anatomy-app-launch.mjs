@@ -18,7 +18,7 @@ assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch a
 assert.ok(html.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch entry point must remain intact');
 assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');
 
-const modelPaths = [...anatomy.matchAll(/'((?:models\\/)[^']+\\.glb)'/g)].map((match) => match[1]);
+const modelPaths = [...anatomy.matchAll(/'(models\\/[^']+\\.glb)'/g)].map((match) => match[1]);
 assert.ok(modelPaths.length >= 8, 'Anatomy model catalog must not silently disappear');
 for (const path of modelPaths) {
   assert.ok(existsSync(new URL(path, root)), `Missing local anatomy model: ${path}`);
