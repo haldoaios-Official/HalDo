@@ -46,20 +46,18 @@ try {
     typeof window.HalDo.Anatomy3D.open3D === 'function' &&
     typeof window.HalDo.Launch === 'function'), null, {timeout:30000});
 
+  // The global welcome is scheduled 260 ms after load. Wait for it explicitly;
+  // checking count() immediately can miss it and race with the app-specific welcome.
   const welcome = page.locator('#haldo-v161-welcome .h161-button');
-  if (await welcome.count()) {
-    await welcome.waitFor({state:'visible',timeout:10000});
-    await welcome.click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
+  await welcome.waitFor({state:'visible',timeout:5000});
+  await welcome.click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
   await page.evaluate(() => window.HalDo.Launch({id:'anatomy',n:'HalDo 3D Anatomie Pro Max',i:'🦴'}));
   const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
-  if (await appWelcome.count()) {
-    await appWelcome.waitFor({state:'visible',timeout:10000});
-    await appWelcome.click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
+  await appWelcome.waitFor({state:'visible',timeout:10000});
+  await appWelcome.click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   const root = page.locator('.hdx-root').last();
   try {
     await root.waitFor({state:'visible',timeout:15000});
