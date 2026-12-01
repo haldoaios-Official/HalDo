@@ -1,0 +1,30 @@
+name: Validate HalDo Arztbuch Encrypted Vault
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test-arztbuch-vault-browser.mjs'
+      - '.github/workflows/validate-arztbuch-vault.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  arztbuch-vault:
+    name: Arztbuch encrypted vault Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run encrypted Arztbuch vault browser test
+        run: node scripts/test-arztbuch-vault-browser.mjs
