@@ -6,6 +6,29 @@ import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
+const acceptanceManifest = JSON.parse(await fs.readFile(
+  path.join(ROOT, 'app-acceptance-evidence.json'), 'utf8'
+));
+function isAcceptedEvidence(record) {
+  if (!record || record.maturity !== 'accepted') return false;
+  const gates = acceptanceManifest.policy.requiredReleaseGates || [];
+  const gatesComplete = gates.length > 0 && gates.every((gate) => {
+    const result = record.gateResults && record.gateResults[gate.id];
+    return result && (result.status === 'passed' ||
+      (result.status === 'not-applicable' && typeof result.reason === 'string' && result.reason.trim()));
+  });
+  const testsComplete = Array.isArray(record.testSuites) && record.testSuites.length > 0 &&
+    record.testSuites.every((suite) => suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks);
+  return !!(gatesComplete && testsComplete);
+}
+function acceptanceStatusFor(record) {
+  if (!record) return 'unverified';
+  if (isAcceptedEvidence(record)) return 'accepted';
+  return Array.isArray(record.testSuites) && record.testSuites.some((suite) =>
+    suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks) ? 'partial' : 'unverified';
+}
+const expectedAcceptanceCounts = { accepted:0, partial:0, unverified:0 };
+const evidenceByApp = new Map(acceptanceManifest.evidence.map((entry) => [entry.appId, entry]));
 const MIME = {
   '.html':'text/html; charset=utf-8',
   '.js':'text/javascript; charset=utf-8',
@@ -99,7 +122,7 @@ try {
     buttons.map((button) => button.dataset.tab)
   );
   assert.deepEqual(tabs, ['overview','apps','categories','audit','acceptance','health']);
-  pass('Launcher öffnet die System-Center-Oberfläche mit allen fünf Bereichen.');
+  pass('Launcher öffnet die System-Center-Oberfläche mit allen sechs Bereichen.');
 
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
@@ -115,23 +138,36 @@ try {
   await center.locator('.hsc-acceptance-card').first().waitFor({ state:'visible', timeout:15000 });
   assert.equal(await center.locator('.hsc-acceptance-card').count(), appCount,
     'Acceptance matrix must render every registered application.');
-  assert.equal(await center.locator('[data-acceptance-count="accepted"]').innerText(), '0',
-    'No app may be fully accepted without complete release-gate evidence.');
-  assert.equal(await center.locator('[data-acceptance-count="partial"]').innerText(), '2',
-    'Only apps with app-specific browser evidence may be partially verified.');
-  assert.equal(await center.locator('[data-acceptance-count="unverified"]').innerText(), String(appCount - 2),
-    'Apps without individual test evidence must remain unverified.');
-  assert.equal(await center.locator('.hsc-acceptance-card[data-acceptance-status="partial"]').count(), 2);
-  assert.equal(await center.locator('.hsc-acceptance-card[data-acceptance-status="unverified"]').count(), appCount - 2);
-  await center.locator('.hsc-acceptance-card[data-app-id="anatomy"]').getByText('Teilweise browsergetestet').waitFor();
-  await center.locator('.hsc-acceptance-card[data-app-id="system-center"]').getByText('Teilweise browsergetestet').waitFor();
-
+  acceptanceManifest.evidence.forEach((record) => {
+    expectedAcceptanceCounts[acceptanceStatusFor(record)] += 1;
+  });
+  expectedAcceptanceCounts.unverified += appCount - acceptanceManifest.evidence.length;
+  for (const status of ['accepted','partial','unverified']) {
+    assert.equal(
+      await center.locator('[data-acceptance-count="' + status + '"]').innerText(),
+      String(expectedAcceptanceCounts[status]),
+      'Acceptance summary must match the central evidence manifest for ' + status
+    );
+    assert.equal(
+      await center.locator('.hsc-acceptance-card[data-acceptance-status="' + status + '"]').count(),
+      expectedAcceptanceCounts[status],
+      'App cards must match the central evidence status for ' + status
+    );
+  }
+  for (const appId of ['anatomy','system-center']) {
+    const row = center.locator('.hsc-acceptance-card[data-app-id="' + appId + '"]');
+    await row.waitFor();
+    assert.equal(await row.getAttribute('data-acceptance-status'),
+      acceptanceStatusFor(evidenceByApp.get(appId)),
+      'The UI must use the derived acceptance status for ' + appId);
+  }
   await center.locator('[data-acceptance-status-filter]').selectOption('partial');
-  assert.equal(await center.locator('.hsc-acceptance-card').count(), 2);
+  assert.equal(await center.locator('.hsc-acceptance-card').count(), expectedAcceptanceCounts.partial);
+  await center.locator('[data-acceptance-status-filter]').selectOption('all');
   await center.locator('[data-acceptance-query]').fill('anatomy');
   assert.equal(await center.locator('.hsc-acceptance-card').count(), 1);
   assert.equal(await center.locator('.hsc-acceptance-card').getAttribute('data-app-id'), 'anatomy');
-  pass('App-Manager und Abnahme-Matrix zeigen alle Apps, trennen 2 Teilnachweise von 84 offenen Abnahmen und filtern korrekt.');
+  pass('Abnahme-Matrix zeigt alle Apps, berechnet Status aus der Evidenzdatei und filtert Suche und Abnahmestatus korrekt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
 
