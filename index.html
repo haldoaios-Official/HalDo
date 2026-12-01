@@ -342,7 +342,7 @@ const HalDo = window.HalDo = {};
 /* ---------- STORE ---------- */
 HalDo.Store = {
   get(k, d) { try { const v = localStorage.getItem('haldo_' + k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
-  set(k, v) { try { localStorage.setItem('haldo_' + k, JSON.stringify(v)); } catch(e) {} },
+  set(k, v) { try { localStorage.setItem('haldo_' + k, JSON.stringify(v)); return true; } catch(e) { return false; } },
   remove(k) { try { localStorage.removeItem('haldo_' + k); } catch(e) {} }
 };
 
@@ -10584,7 +10584,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     catch (_) { return fallback; }
   };
   var storeSet = function(key, value){
-    try { H.Store.set(key, value); return true; }
+    try { return H.Store.set(key, value) !== false; }
     catch (error) { notify('Speichern nicht möglich: ' + (error && error.message || error), 'error'); return false; }
   };
 
