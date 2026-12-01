@@ -112,6 +112,28 @@ try {
   await center.locator('.hsc-app').filter({ hasText:'HalDo System Center Pro' }).waitFor();
   pass('App-Manager zeigt die Live-Registry statt nur eine Beispielauswahl (' + appCount + ' Einträge).');
 
+  const coverage = await page.evaluate(() => {
+    const registry = (window.HalDo.Registry?.featured || []).filter((entry) => entry && typeof entry.id === 'string');
+    const registryIds = registry.map((entry) => entry.id);
+    const categoryIds = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').flatMap((key) =>
+      (window.HalDo.Master.getCategoryApps(key) || [])
+        .map((entry) => entry && entry.id)
+        .filter(Boolean)
+    );
+    const categorySet = new Set(categoryIds);
+    return {
+      registryCount:registry.length,
+      uniqueRegistryCount:new Set(registryIds).size,
+      categorizedRegistryCount:registry.filter((entry) => categorySet.has(entry.id)).length,
+      unassignedRegistryIds:registry.filter((entry) => !categorySet.has(entry.id)).map((entry) => entry.id)
+    };
+  });
+  assert.equal(coverage.registryCount, 86, 'The live Registry must contain 86 current entries.');
+  assert.equal(coverage.uniqueRegistryCount, 86, 'The live Registry must not contain duplicate IDs.');
+  assert.equal(coverage.categorizedRegistryCount, 86, 'Every live Registry entry must appear in at least one A-Z category.');
+  assert.deepEqual(coverage.unassignedRegistryIds, [], 'Unassigned live Registry IDs: ' + coverage.unassignedRegistryIds.join(', '));
+  pass('A-Z runtime coverage assigns all ' + coverage.registryCount + ' live Registry entries; no app is missing a category.');
+
   await center.locator('.hsc-tabs [data-tab="audit"]').click();
   const systemAudit = center.locator('.hsc-audit-card').filter({ hasText:'system-center' });
   await systemAudit.waitFor();
