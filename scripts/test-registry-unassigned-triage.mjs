@@ -116,6 +116,6 @@ for(const record of records){
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"),
   'The binding acceptance gate must remain in System Center.');
 console.log('HalDo Registry-unassigned triage: PASS');
-console.log('Live runtime category metrics: 147 placements / 114 unique IDs / 16 unassigned Registry apps.');
+console.log('Configured A-Z: 147 references / 114 unique IDs; AppBrowser: 103 visible placements / 70 apps; unresolved references: 44; Registry apps without category: 16.');
 console.log('All 16 unassigned Registry IDs have unique source-backed triage records.');
 console.log('Three registry-only greeting fallbacks are explicitly blocked from being treated as complete apps.');
