@@ -92,6 +92,51 @@ try {
   await noteForm.locator('button[type="submit"]').click();
   await root.getByText(PRIVATE_TITLE, {exact:true}).waitFor({state:'visible',timeout:15000});
 
+  // New encrypted Vitalwerte category: date, value, unit, source and context.
+  await root.locator('[data-ab-tab="vitals"]').click();
+  const vitalsForm = root.locator('[data-ab-form]');
+  await vitalsForm.locator('input[name="title"]').fill('Blutdruck');
+  await vitalsForm.locator('input[name="result"]').fill('120/80');
+  await vitalsForm.locator('input[name="unit"]').fill('mmHg');
+  await vitalsForm.locator('input[name="date"]').fill('2026-12-01');
+  await vitalsForm.locator('input[name="source"]').fill('Oberarmmessgerät');
+  await vitalsForm.locator('input[name="reference"]').fill('Eigene Heimmessung');
+  await vitalsForm.locator('textarea[name="details"]').fill('Nur dokumentierter Messwert, keine automatische Bewertung.');
+  await vitalsForm.locator('button[type="submit"]').click();
+  const bloodPressure = root.locator('.hdp154-record').filter({hasText:'Blutdruck'});
+  await bloodPressure.waitFor({state:'visible',timeout:15000});
+  const bloodPressureText = await bloodPressure.innerText();
+  assert.match(bloodPressureText, /120\/80/);
+  assert.match(bloodPressureText, /mmHg/);
+  assert.match(bloodPressureText, /Oberarmmessgerät/);
+
+  // New encrypted care category: goal, status, responsible person and outcome.
+  await root.locator('[data-ab-tab="care"]').click();
+  const careForm = root.locator('[data-ab-form]');
+  await careForm.locator('input[name="title"]').fill('Morgenpflege');
+  await careForm.locator('input[name="date"]').fill('2026-12-01');
+  await careForm.locator('input[name="performedBy"]').fill('Pflegeperson A');
+  await careForm.locator('input[name="goal"]').fill('Körperpflege unterstützen');
+  await careForm.locator('select[name="status"]').selectOption('Durchgeführt');
+  await careForm.locator('textarea[name="outcome"]').fill('Maßnahme durchgeführt; keine weitere Angabe.');
+  await careForm.locator('textarea[name="details"]').fill('Körperpflege nach individueller Absprache dokumentiert.');
+  await careForm.locator('button[type="submit"]').click();
+  const careRecord = root.locator('.hdp154-record').filter({hasText:'Morgenpflege'});
+  await careRecord.waitFor({state:'visible',timeout:15000});
+  const careRecordText = await careRecord.innerText();
+  assert.match(careRecordText, /Durchgeführt/);
+  assert.match(careRecordText, /Pflegeperson A/);
+  assert.match(careRecordText, /Körperpflege unterstützen/);
+
+  const encryptedExtendedVault = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
+  assert.ok(encryptedExtendedVault);
+  assert.ok(!encryptedExtendedVault.includes('120/80'), 'Vital data must never be stored as plaintext.');
+  assert.ok(!encryptedExtendedVault.includes('Morgenpflege'), 'Care records must never be stored as plaintext.');
+
+  await root.locator('[data-ab-tab="overview"]').click();
+  await root.getByText('Vitalwerte: 1', {exact:false}).waitFor({state:'visible'});
+  await root.locator('[data-ab-tab="notes"]').click();
+
   // Edit an existing entry, then cancel a second edit to verify no accidental write.
   await root.locator('[data-ab-edit]').first().click();
   let editForm = root.locator('[data-ab-form]');
