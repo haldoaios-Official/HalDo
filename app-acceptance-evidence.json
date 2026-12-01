@@ -4,9 +4,9 @@
   "snapshot": {
     "sourceBranch": "main",
     "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
-    "testedCommit": "9ec2a6ea0d55f2fc5bad03687622a85a5dc48065",
+    "testedCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
     "testedOn": "2026-12-01",
-    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46558430128"
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215"
   },
   "policy": {
     "requiredReleaseGates": [
@@ -90,8 +90,8 @@
             "Funktionsaudit",
             "Systemdiagnose und Browserfehler"
           ],
-          "lastSuccessfulCommit": "9ec2a6ea0d55f2fc5bad03687622a85a5dc48065",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46558430128"
+          "lastSuccessfulCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215"
         }
       ],
       "note": "Begrenzter Browser-Smoke-Test des System Centers. Die einzelnen gestarteten Apps und ihre fachlichen Abläufe sind damit nicht freigegeben."
@@ -129,8 +129,8 @@
             "Anatomie-Tab und lokaler Modellkatalog",
             "sichtbar geladenes GLB-Modell und WebGL-Canvas"
           ],
-          "lastSuccessfulCommit": "9ec2a6ea0d55f2fc5bad03687622a85a5dc48065",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46558430128"
+          "lastSuccessfulCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215"
         }
       ],
       "note": "Der getestete Modell-Start ist nachgewiesen. Mobile Bedienung, Tastaturzugriff, alle Modellprofile, fachliche Anatomie-Inhalte und Fehler-/Wiederherstellungsfälle bleiben offen."
