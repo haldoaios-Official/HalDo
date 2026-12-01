@@ -267,18 +267,19 @@ try{
   await form.locator('input[name="title"]').fill('Synthetic pending upload');
   await form.locator('select[name="patientId"]').selectOption(patientId);
   await form.locator('select[name="documentType"]').selectOption('Befund');
-  await form.locator('input[name="documentFile"]').setInputFiles({
+  const pendingFileInput=form.locator('input[name="documentFile"]');
+  await pendingFileInput.setInputFiles({
     name:'pending-report.txt',
     mimeType:'text/plain',
     buffer:Buffer.from('PENDING_SYNTHETIC_UPLOAD','utf8')
   });
-  await page.evaluate(()=>{
-    const original=File.prototype.arrayBuffer;
-    File.prototype.arrayBuffer=function(){
-      const file=this;
+  await pendingFileInput.evaluate(input=>{
+    const file=input.files[0];
+    const original=file.arrayBuffer.bind(file);
+    file.arrayBuffer=function(){
       return new Promise(resolve=>{
         window.__haldoFileReadPending=true;
-        window.__haldoReleaseFileRead=()=>original.call(file).then(resolve);
+        window.__haldoReleaseFileRead=()=>original().then(resolve);
       });
     };
   });
