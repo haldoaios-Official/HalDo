@@ -83,13 +83,26 @@ for (const id of dynamicCategoryIds) {
   assert.ok(registryIds.includes(id), 'Dynamic A-Z extension references a missing Registry ID: ' + id);
   assert.ok(!uniqueCategoryIds.includes(id), 'Dynamic category ID unexpectedly duplicates a base category ID: ' + id);
 }
-const liveCategoryIds = [...uniqueCategoryIds, ...dynamicCategoryIds, 'system-center'];
-assert.equal(categoryIds.length + dynamicCategoryIds.length + 1, 147, 'Live category mapping must contain 147 placements');
-assert.equal(new Set(liveCategoryIds).size, 114, 'Live category mapping must contain 114 unique IDs');
+const configuredCategoryIds = [...uniqueCategoryIds, ...dynamicCategoryIds, 'system-center'];
+assert.equal(categoryIds.length + dynamicCategoryIds.length + 1, 147, 'Configured A-Z mapping must contain 147 placements');
+assert.equal(new Set(configuredCategoryIds).size, 114, 'Configured A-Z mapping must contain 114 unique IDs');
+const runtimeCategoryAdditions = {
+  B:['bibliothek'], I:['inventar'], M:['mindmap'],
+  G:['haushalt'], K:['keyboard-pro'], X:['datei-konverter'], S:['system-center']
+};
+const renderedCategoryMap = Object.fromEntries(Object.keys(categoryMap).map((key) => {
+  const visible = categoryMap[key].filter((id) => registrySet.has(id));
+  const deduplicated = [...new Set(visible)];
+  return [key, deduplicated.concat(runtimeCategoryAdditions[key] || [])];
+}));
+const renderedCategoryPlacements = Object.values(renderedCategoryMap).flat();
+const renderedUniqueCategoryIds = [...new Set(renderedCategoryPlacements)];
+assert.equal(renderedCategoryPlacements.length, 103, 'The active AppBrowser should render 103 category placements after filtering missing Registry IDs');
+assert.equal(renderedUniqueCategoryIds.length, 70, 'The active AppBrowser should render 70 distinct registered category IDs');
 
 const registrySet = new Set(registryIds);
-const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
-const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
+const missingCategoryIds = configuredCategoryIds.filter((id) => !registrySet.has(id));
+const unassignedRegistryIds = registryIds.filter((id) => !configuredCategoryIds.includes(id));
 assert.equal(missingCategoryIds.length, 44, '44 category IDs currently lack a Registry entry');
 assert.equal(unassignedRegistryIds.length, 16, '16 Registry entries currently lack an A-Z category mapping after v165/v166/System Center runtime extensions');
 
@@ -103,8 +116,10 @@ assertDocumentedMetric('Basis-Zuordnungen aus categoryApps', categoryIds.length)
 assertDocumentedMetric('Unterschiedliche IDs in der Basis-Zuordnung', uniqueCategoryIds.length);
 assertDocumentedMetric('Wiederholte Basis-Platzierungen', categoryIds.length - uniqueCategoryIds.length);
 assertDocumentedMetric('Zusätzliche System-Center-Platzierung', 1);
-assertDocumentedMetric('Live-Zuordnungen nach allen Laufzeiterweiterungen', categoryIds.length + dynamicCategoryIds.length + 1);
-assertDocumentedMetric('Unterschiedliche Live-Kategorie-IDs', liveCategoryIds.length);
+assertDocumentedMetric('Konfigurierte A–Z-Platzierungen nach allen Laufzeiterweiterungen', configuredCategoryIds.length);
+assertDocumentedMetric('Unterschiedliche IDs im konfigurierten A–Z-Mapping', new Set(configuredCategoryIds).size);
+assertDocumentedMetric('Im App-Browser sichtbare Kategorie-Platzierungen', renderedCategoryPlacements.length);
+assertDocumentedMetric('Unterschiedliche sichtbare Apps im A–Z-Browser', renderedUniqueCategoryIds.length);
 assertDocumentedMetric('Kategorie-IDs ohne Registry-Eintrag', missingCategoryIds.length);
 assertDocumentedMetric('Registry-Einträge ohne A–Z-Zuordnung', unassignedRegistryIds.length);
 assert.ok(auditDoc.includes('Prüfdatum: 01.12.2026'), 'Audit report must carry its current snapshot date');
@@ -126,8 +141,8 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
 
 console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
-console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + dynamicCategoryIds.length + 1) + ' live placements / ' + liveCategoryIds.length + ' unique IDs');
-console.log('Missing category Registry IDs: ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated placements: ' + (categoryIds.length - uniqueCategoryIds.length));
+console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned capacity; ' + configuredCategoryIds.length + ' configured placements / ' + new Set(configuredCategoryIds).size + ' configured IDs; ' + renderedCategoryPlacements.length + ' displayed placements / ' + renderedUniqueCategoryIds.length + ' visible apps.');
+console.log('Unresolved category references (not shown in AppBrowser): ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated base placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Audit report: documented inventory metrics match the measured source code');
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
 console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');
