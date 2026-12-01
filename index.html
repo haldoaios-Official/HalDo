@@ -11294,9 +11294,10 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             typeof item.createdAt!=='string'||!item.createdAt.trim()||item.createdAt.length>40)return false;
           if(ids[item.id])return false;
           ids[item.id]=true;
-          ['date','start','end'].forEach(function(key){
-            if(item[key]&& !/^\\d{4}-\\d{2}-\\d{2}$/.test(item[key]))item[key]='';
-          });
+          for(var d=0;d<3;d++){
+            var dateKey=['date','start','end'][d];
+            if(item[dateKey]&&!/^\d{4}-\d{2}-\d{2}$/.test(item[dateKey]))return false;
+          }
         }
       }
       if(total>MAX_TOTAL_RECORDS)return false;
@@ -11419,6 +11420,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           event.preventDefault();
           var attempt=++unlockGeneration;
           var pass=String(unlockForm.elements.pass.value||'');
+          var confirmation=unlockForm.elements.confirm?String(unlockForm.elements.confirm.value||''):'';
           var stored=storeGet(KEY,null);
           var submitButton=unlockForm.querySelector('button[type="submit"]');
           if(submitButton)submitButton.disabled=true;
@@ -11426,7 +11428,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(unlockForm.elements.confirm)unlockForm.elements.confirm.value='';
           if(!stored){
             if(pass.length<12){renderLock(root,'Für einen neuen Tresor muss die Passphrase mindestens 12 Zeichen lang sein.');return;}
-            if(pass!==String(event.target.elements.confirm.value||'')){renderLock(root,'Die Passphrasen stimmen nicht überein. Bitte erneut eingeben.');return;}
+            if(pass!==confirmation){renderLock(root,'Die Passphrasen stimmen nicht überein. Bitte erneut eingeben.');return;}
             var salt=window.crypto.getRandomValues(new Uint8Array(16));
             deriveKey(pass,salt).then(function(key){
               if(attempt!==unlockGeneration||!root.isConnected)return false;
