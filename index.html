@@ -11309,7 +11309,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             if(['Entwurf','Erteilt','Abgelehnt','Widerrufen'].indexOf(linkedRecord.status)<0||
               !linkedRecord.consentType||!linkedRecord.grantedBy)return false;
             if(linkedRecord.status==='Erteilt'&&!linkedRecord.grantDate)return false;
-            if(linkedRecord.status==='Widerrufen'&&(!linkedRecord.revokedAt||!linkedRecord.revocationReason))return false;
+            if(linkedRecord.status==='Widerrufen'&&(!linkedRecord.grantDate||!linkedRecord.revokedAt||!linkedRecord.revocationReason))return false;
           }else if(linkedType==='referrals'){
             if(['Entwurf','Zur Prüfung','Übermittelt','Abgeschlossen'].indexOf(linkedRecord.status)<0||
               !linkedRecord.recipient||!linkedRecord.reason||
@@ -11598,7 +11598,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(type==='documents'&&item.fileData)actions+='<button class="hdp154-btn" type="button" data-ab-doc-download="'+esc(item.id)+'">Datei entschlüsselt herunterladen</button>';
       if(['documents','consents','referrals'].indexOf(type)>=0)actions+='<button class="hdp154-btn" type="button" data-ab-print="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Druckansicht</button>';
       if(type==='consents'&&item.status==='Erteilt')actions+='<button class="hdp154-btn danger" type="button" data-ab-revoke="'+esc(item.id)+'">Widerruf dokumentieren</button>';
-      actions+='<button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button>';
+      if(!(type==='consents'&&(item.status==='Erteilt'||item.status==='Widerrufen')))actions+='<button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button>';
       if(!(type==='consents'&&(item.status==='Erteilt'||item.status==='Widerrufen')))actions+='<button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button>';
       return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions">'+actions+'</div></article>';
     }
@@ -11762,8 +11762,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             if(!documentType){notify('Bitte eine Dokumentart auswählen.','error');return;}
             if(selectedDocument){
               var mime=documentMimeFromFile(selectedDocument);
-              if(selectedDocument.size<1||selectedDocument.size>MAX_DOCUMENT_BYTES||!mime){
-                notify('Datei nicht unterstützt. Erlaubt sind PDF, PNG, JPG, TXT oder CSV bis 1 MiB.','error');return;
+              if(selectedDocument.size<1||selectedDocument.size>MAX_DOCUMENT_BYTES||String(selectedDocument.name||'').length>180||!mime){
+                notify('Datei nicht unterstützt. Erlaubt sind PDF, PNG, JPG, TXT oder CSV bis 1 MiB und maximal 180 Zeichen Dateiname.','error');return;
               }
               var otherDocumentBytes=data.documents.reduce(function(total,item){return total+(item.id===record.id?0:Number(item.documentSize||0));},0);
               if(otherDocumentBytes+selectedDocument.size>MAX_DOCUMENT_TOTAL_BYTES){
@@ -11785,10 +11785,16 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
               persistRecord(type,record,index,previous);
             };
             if(selectedDocument){
+              var uploadGeneration=unlockGeneration,uploadRoot=root;
               selectedDocument.arrayBuffer().then(function(buffer){
+                if(!uploadRoot.isConnected||currentRoot!==uploadRoot||uploadGeneration!==unlockGeneration||!unlocked)return;
                 var encoded=toB64(new Uint8Array(buffer));
-                saveDocument(encoded,String(selectedDocument.name||'Patientendokument').slice(0,180),mime,selectedDocument.size);
-              }).catch(function(error){notify('Datei konnte nicht in den verschlüsselten Tresor übernommen werden: '+(error.message||error),'error');});
+                saveDocument(encoded,String(selectedDocument.name||'Patientendokument'),mime,selectedDocument.size);
+              }).catch(function(error){
+                if(uploadRoot.isConnected&&currentRoot===uploadRoot&&uploadGeneration===unlockGeneration&&unlocked){
+                  notify('Datei konnte nicht in den verschlüsselten Tresor übernommen werden: '+(error.message||error),'error');
+                }
+              });
             }else saveDocument(null,null,null,null);
             return;
           }
@@ -11917,7 +11923,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       });
       if(H.AppVoice&&H.AppVoice.attach)H.AppVoice.attach('arztbuch');
     }
-    return {open:open,summary:summary,version:'154.3.0',lock:lock};
+    return {open:open,summary:summary,version:'154.4.0',lock:lock};
   })();
 
   /* Registry-Namen vereinheitlichen und die neue Arztbuch-App eintragen. */
