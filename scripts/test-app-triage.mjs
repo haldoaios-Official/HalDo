@@ -50,7 +50,7 @@ assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),
   'Triage must cover exactly the current category IDs missing from the live Registry');
 
 const allowedClasses = new Set([
-  'real-inline-module','persistent-basic','medical-prototype','medical-static-data',
+  'real-inline-module','rule-based-chat-prototype','persistent-basic','medical-prototype','medical-static-data',
   'calculator-basic','medical-static-reference','wellbeing-timer-prototype','link-directory',
   'template-generator','persistent-time-tracker','persistent-kanban','generic-text-shell',
   'file-export-tool','generic-list-shell','simplified-financial-calculator',
