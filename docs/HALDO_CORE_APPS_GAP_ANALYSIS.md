@@ -173,3 +173,59 @@ Ein grüner Test für einen einzelnen Ablauf hebt nur diesen Ablauf auf „besta
 
 ---
 **Konservativer Status zum Prüfzeitpunkt:** Arztbuch: Teilweise browsergetestet (Tresorabläufe), Anatomie: Teilweise browsergetestet (Start und ein lokales Modell), Musik: Funktionalitätsnachweise aus einer separaten Draft-Testspur vorhanden, aber nicht vollständige DAW-Abnahme, Video: reale Medienexportabnahme offen. Keine der vier Apps wird als vollständig freigegeben markiert.
+
+
+## 11. Abgleich mit den ausdrücklich festgehaltenen HalDo-Wunschpunkten
+
+Dieser Abschnitt hält die konkreten Produktwünsche aus dem HalDo-Projektkontext fest. Er ist der Soll-Maßstab für die weitere Abnahme; ein Eintrag hier bedeutet **nicht**, dass die Funktion im aktuellen Code vorhanden ist.
+
+### HalDo Arztbuch – verbindliche Wunschliste
+
+| Wunschbereich | Erwartetes Ergebnis | Status im aktiven v154-Arztbuch |
+|---|---|---|
+| Kommandozentrale | Persönliches Dashboard mit Gesundheitsübersicht und nachvollziehbaren Tagesaktionen | Teilweise: Tresor-Übersicht, aber noch kein vollständiges Gesundheitscockpit |
+| Medizinischer Tageshinweis | Tipp nach Wochentag/Datum, reproduzierbar und mit Quelle; nicht zufällig und nicht ohne Beleg | Offen |
+| Gesundheitswerte | Blutzucker, Blutdruck, Puls, Gewicht und weitere Vitalwerte mit Datum, Einheit, Messquelle und Verlauf | Offen als strukturierte Vitaldaten-Funktion |
+| Alltag | Medikamenteneinnahme und Wasseraufnahme mit Verlauf/Erinnerung | Medikamente als Datensätze vorhanden; Einnahme-Tracking und Wasserprotokoll offen |
+| Notfall | Notfallinformationen und eindeutig benannter Notruf-Ablauf, keine stillen/falschen Anrufe | Offen; Anruf nur nach bewusster Nutzeraktion und Gerätefreigabe, für Deutschland Notruf 112 |
+| Symptomhilfe | Strukturierte Symptomaufnahme, Dringlichkeitshinweise, geprüfte Quellen und sichere Eskalation | Offen; keine Diagnose-Automatik versprechen |
+| Krankheiten A–Z | Durchsuchbares, synonymisiertes Krankheitslexikon mit Fachquellen, Stand/Version und medizinischem Prüfstatus | Offen |
+| Medikamente A–Z | Wirkstoff-/Präparatdaten, Darreichungsform, Stärke, Interaktionen/Nebenwirkungen mit Quellen und Aktualisierungsdatum | Offen |
+| Laborwerte A–Z | Laborstammdaten getrennt von individuellen Ergebnissen, Einheit, Referenzbereich mit Kontext und Verlauf | Individuelle Ergebnis-Datensätze vorhanden; vollständiger Katalog und Verlauf offen |
+| Pflege & Betreuung | Pflegeplanung, Ziele/Maßnahmen, Durchführung, Abweichungen, Übergabe, Pflegebericht und Medikamentengabe | Offen |
+| Patientenunterlagen | Patienten-/Fallakte, Patientenverträge, Einwilligungen/Widerruf, Überweisungen, Arztbriefe und Entlassunterlagen | Offen |
+| Krankenkasse | Versicherungsdaten, Bescheide, Kosten-/Erstattungsdokumente und sichere Ablage | Offen |
+| Drucken/Scannen | Druckansichten/PDF-Export; Datei-/Kamera-Import mit verständlicher Berechtigungs- und Gerätebegrenzung | Offen |
+| Sexualaufklärung | Eigenständiger, sachlicher, alters-/zielgruppengerechter Gesundheitsbildungsbereich mit fachlich geprüften Inhalten | Offen |
+| IoT/Hotspot | Geräteübersicht, sichere Kopplung, Messwertimport und Berechtigungs-/Verbindungsstatus; keine unautorisierte Netzwerksteuerung | Offen |
+| Lebendiger KI-Avatar | Eigenständiger KI-Begleiter mit eigener rigged/animated Avatar-Assetklasse und klarer Trennung von Anatomie-Modellen | Separater Projektbereich; nicht als Arztbuch-/Anatomie-Ersatz umgesetzt |
+
+Der Tageshinweis darf nicht frei erfundene medizinische Behauptungen ausgeben. Symptomhilfe und medizinische Lexika brauchen fachlich geprüfte Quellen, Aktualitätshinweise und klare Grenzen. Gesundheitsdaten sind besonders schutzbedürftig; der heutige lokale Browser-Tresor ist nicht automatisch eine produktionsfreigegebene Mehrbenutzer-Patientenakte.
+
+### HalDo 3D Anatomie – Vollausstattung als eigenständige App
+
+Der gewünschte Anatomie-Bereich ist ein eigenständiges Lern-/Explorationstool und nicht der KI-Avatar. Die Zielabnahme umfasst mindestens: Knochen und Gelenke, Muskelgruppen, Organe, Herz-Kreislauf, Nerven, Gehirn, Atemwege, Verdauung, Urogenitalsystem, Sinnesorgane, Haut und relevante anatomische Schichten – jeweils nur soweit reale, fachlich geprüfte Assets/Strukturen dafür vorhanden sind. Erwartet werden außerdem Struktur-Suche, Klickauswahl, Hervorhebung, Systemfilter, Schichten, Querschnitte, Kamera-Presets, Lernmodus, Quellen, Modellprovenienz, Mobilbedienung und zuverlässiger Fehler-/Retry-/Cleanup-Pfad.
+
+Die 11 derzeit getesteten lokalen GLB-Pfade sind ein funktionierender Startbestand, nicht der Nachweis dieser vollständigen Systemabdeckung. Die größere GLB-Sammlung muss Datei für Datei inventarisiert und mit Inhalt, Qualität, Lizenz, Struktur-Metadaten und Ladeverhalten validiert werden. Kein Modell wird nur aufgrund seines Dateinamens als korrektes Organ-/Knochenmodell ausgegeben.
+
+### HalDo Music Studio Pro – gewünschte Produktionswelt plus echte DAW
+
+Dein Wunsch nach mehreren unterschiedlichen Studio-Bildmotiven und lebendigen Ansichten (Musiker, Sänger, Produzenten; Mensch-, Android- und Cyborg-Varianten) wird als eigenes Creative-World-/Avatar-Designziel geführt. Es darf nicht mit dem Audio-Produktionskern verwechselt werden. Der Kern muss echte Audio-/Sample-Spuren, Aufnahme, Import, MIDI, Piano-Roll, Arrangement, Automation, Mixer, Effekt-/Instrumentketten, Monitoring, Latenz-/Gerätesteuerung, Undo/Redo, Projektwiederherstellung und überprüfbare Exporte tragen.
+
+### HalDo Video Studio Pro – gewünschte Filmwelt plus echtes Schnittsystem
+
+Die gewünschten Film-/Video-Studio-Welten (Regie, Kamera, Darsteller; unterschiedliche Menschen-/Android-/Cyborg-/Hologramm-Ansichten) sind ein eigenes Präsentations-/Creative-World-Ziel. Das eigentliche Videosystem muss unabhängig davon eine robuste Medienbibliothek, Mehrspur-Timeline für Video/Audio/Titel/Untertitel, präzise Schnittmodi, Übergänge, Keyframes/Effekte, Transform/Crop, Farbkorrektur, Audio-Mixing/Synchronisation, Projekt-/Quelldatei-Wiederverknüpfung und reale Exportprofile zuverlässig umsetzen.
+
+### Duplikat- und Eigenständigkeitsregel für alle HalDo-Apps
+
+Jedes Produkt erhält genau eine kanonische Registry-ID, einen klaren primären Startweg, ein verantwortliches Modul und einen eindeutigen Besitzer für Daten und Persistenz. Gemeinsame Engines (z. B. 3D-Viewer, Medienbibliothek, Identität/Avatar-Runtime) sind erlaubt, aber nicht mehrere parallel startbare Vollversionen derselben App. Alte HTML-/JS-Dateien dürfen erst stillgelegt oder gelöscht werden, nachdem direkte Links, Nutzer-Bookmarks, Datenpräfixe, Migration und Tests überprüft sind. Ein Eintrag im App-Launcher oder im Masterplan zählt nicht als umgesetzte Funktion.
+
+### Verbindliche Fertigstellungsstufen
+
+1. **Geplant:** Soll-Beschreibung liegt vor, aber kein nutzbares Modul.
+2. **Modul vorhanden:** Start-/UI-Code ist vorhanden; Kernablauf noch nicht durchgängig getestet.
+3. **Funktional geprüft:** Die konkret benannten Kernabläufe funktionieren in reproduzierbaren Tests.
+4. **Fachlich/technisch abgenommen:** Quellen, Sicherheit, Datenmigration, Geräte-/Mobile-Verhalten, Fehlerfälle und fachliche Kriterien sind geprüft.
+5. **Freigegeben:** Version und geprüfter Commit sind dokumentiert, alle maßgeblichen Tests sind grün und eine Veröffentlichung ist ausdrücklich freigegeben.
+
+Keine der vier Kern-Apps wird allein wegen sichtbarer Launcher-Kacheln oder erfolgreicher Teiltests auf Stufe 5 gesetzt.
