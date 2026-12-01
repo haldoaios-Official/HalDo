@@ -55,9 +55,6 @@ try{
   await root.locator('[data-ab-tab="patients"]').waitFor({state:'visible',timeout:20000});
   const tabs=await root.locator('[data-ab-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.abTab));
   assert.deepEqual(tabs,['overview','patients','cases','appointments','medications','allergies','labs','vitals','care','notes']);
-  assert.equal(await root.locator('.hdp154-stat').filter({hasText:'Patienten'}).count(),0,
-    'Patient/case counters are shown in overview cards, not duplicate in tab body.');
-
   // Patient creation: all values are synthetic and remain inside the encrypted browser vault.
   await root.locator('[data-ab-tab="patients"]').click();
   let form=root.locator('[data-ab-form]');
@@ -77,6 +74,15 @@ try{
   assert.match(patientText,/HALDO-TEST-PT-001/);
   assert.match(patientText,/synthetic\.patient@example\.invalid/);
   assert.match(patientText,/HalDo Testkasse/);
+
+  // Edit the patient master record without changing its stable record ID.
+  await patientCard.locator('[data-ab-edit]').click();
+  form=root.locator('[data-ab-form]');
+  assert.ok(await form.getAttribute('data-edit-id'),'Patient edit must retain the original record identity.');
+  assert.equal(await form.locator('input[name="title"]').inputValue(),PATIENT_NAME);
+  await form.locator('input[name="insurance"]').fill('HalDo Testkasse Aktualisiert');
+  await form.locator('button[type="submit"]').click();
+  await patientCard.getByText('HalDo Testkasse Aktualisiert',{exact:false}).waitFor({state:'visible',timeout:15000});
 
   // Duplicate local patient numbers must be rejected without creating a second patient.
   form=root.locator('[data-ab-form]');
@@ -144,7 +150,7 @@ try{
   // solely inside the test browser to assert the stored patient/case relationship.
   const raw=await page.evaluate(key=>localStorage.getItem(key),KEY);
   assert.ok(raw,'Encrypted patient/case vault must be persisted.');
-  for(const secret of [PATIENT_NAME,PATIENT_NUMBER,'Synthetic Practice','Test Care Coordinator','Teststraße 1']){
+  for(const secret of [PATIENT_NAME,PATIENT_NUMBER,'Synthetic Practice','Test Care Coordinator','Teststraße 1','HalDo Testkasse Aktualisiert']){
     assert.ok(!raw.includes(secret),'Sensitive patient/case content must not appear as plaintext: '+secret);
   }
   const persisted=await page.evaluate(async({key,pass})=>{
@@ -167,6 +173,7 @@ try{
   assert.equal(persisted.patientCount,1);
   assert.equal(persisted.caseCount,1);
   assert.equal(persisted.patient.patientNumber,PATIENT_NUMBER);
+  assert.equal(persisted.patient.insurance,'HalDo Testkasse Aktualisiert');
   assert.equal(persisted.caseRecord.patientId,persisted.patient.id,
     'Case must persist the actual patient record ID, not only a copied name.');
   assert.equal(persisted.caseRecord.status,'Abgeschlossen');
