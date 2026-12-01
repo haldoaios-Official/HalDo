@@ -102,10 +102,10 @@ try {
   await noteForm.locator('input[name="title"]').fill(FAILED_TITLE);
   await noteForm.locator('textarea[name="details"]').fill('This data must not be retained after a failed write.');
   await noteForm.locator('button[type="submit"]').click();
-  await page.waitForFunction(title => {
-    const text = document.querySelector('.hdp154-root')?.innerText || '';
-    return text.includes('Eintrag verschlüsselt gespeichert') || !text.includes(title);
-  }, FAILED_TITLE, {timeout:10000});
+  await page.waitForFunction(() => {
+    const input = document.querySelector('.hdp154-root [data-ab-form] input[name="title"]');
+    return input && input.value === '';
+  }, null, {timeout:10000});
   await page.evaluate(() => {
     if (window.__haldoOriginalSetItem) Storage.prototype.setItem = window.__haldoOriginalSetItem;
   });
