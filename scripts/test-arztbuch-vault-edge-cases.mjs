@@ -86,7 +86,61 @@ try{
   {
     const page=await browser.newPage({viewport:{width:1440,height:1000}});
     await openHalDo(page,port);
-    await createVault(page);
+    const root=await createVault(page);
+    const originalVault=await page.evaluate(key=>localStorage.getItem(key),KEY);
+    const internalStoreKey=KEY.replace(/^haldo_/,'');
+    await page.evaluate(key=>{
+      const original=window.HalDo.Store.set;
+      window.__originalStoreSet=original;
+      window.HalDo.Store.set=function(storageKey,value){
+        if(storageKey===key)throw new Error('Simulated quota failure');
+        return original.call(this,storageKey,value);
+      };
+    },internalStoreKey);
+    await root.locator('[data-ab-edit]').first().click();
+    const editForm=root.locator('[data-ab-form]');
+    await editForm.locator('input[name="title"]').fill('Failed edit rollback sentinel');
+    await editForm.locator('button[type="submit"]').click();
+    await page.waitForFunction(()=>{
+      const form=document.querySelector('.hdp154-root [data-ab-form]');
+      return form&&!form.hasAttribute('data-edit-id')&&form.querySelector('input[name="title"]')?.value==='';
+    },null,{timeout:10000});
+    await page.evaluate(()=>{
+      if(window.__originalStoreSet)window.HalDo.Store.set=window.__originalStoreSet;
+      delete window.__originalStoreSet;
+    });
+    if(await root.getByText('Failed edit rollback sentinel',{exact:true}).count())failures.push('Failed edit was not rolled back in the visible record list.');
+    if(await root.getByText('Edge case sentinel note',{exact:true}).count()!==1)failures.push('Original record was not preserved after a failed edit.');
+    if(await page.evaluate(key=>localStorage.getItem(key),KEY)!==originalVault)failures.push('Failed edit changed the last confirmed encrypted vault.');
+
+    await page.evaluate(()=>{
+      const target=document.querySelector('.hdp154-root');
+      window.__arztbuchTestMutations=0;
+      window.__arztbuchTestObserver=new MutationObserver(records=>{window.__arztbuchTestMutations+=records.length;});
+      window.__arztbuchTestObserver.observe(target,{childList:true});
+    });
+    await page.evaluate(key=>{
+      const original=window.HalDo.Store.set;
+      window.__originalStoreSet=original;
+      window.HalDo.Store.set=function(storageKey,value){
+        if(storageKey===key)throw new Error('Simulated quota failure');
+        return original.call(this,storageKey,value);
+      };
+    },internalStoreKey);
+    page.once('dialog',dialog=>dialog.accept());
+    await root.locator('.hdp154-record').filter({hasText:'Edge case sentinel note'}).locator('[data-ab-delete]').click();
+    await page.waitForFunction(()=>window.__arztbuchTestMutations>0,null,{timeout:10000});
+    await root.getByText('Edge case sentinel note',{exact:true}).waitFor({state:'visible',timeout:10000});
+    await page.evaluate(()=>{
+      if(window.__originalStoreSet)window.HalDo.Store.set=window.__originalStoreSet;
+      if(window.__arztbuchTestObserver)window.__arztbuchTestObserver.disconnect();
+      delete window.__originalStoreSet;
+      delete window.__arztbuchTestObserver;
+      delete window.__arztbuchTestMutations;
+    });
+    if(await root.getByText('Edge case sentinel note',{exact:true}).count()!==1)failures.push('Failed delete did not restore the original visible record.');
+    if(await page.evaluate(key=>localStorage.getItem(key),KEY)!==originalVault)failures.push('Failed delete changed the last confirmed encrypted vault.');
+
     await page.evaluate(()=>window.HalDo.Arztbuch.open());
     await page.waitForTimeout(150);
     const count=await page.locator('.hdp154-root').count();
@@ -96,8 +150,9 @@ try{
 
   assert.deepEqual(failures,[],failures.join('\n'));
   console.log('PASS Tampered AES-GCM backups are authenticated before replacement.');
+  console.log('PASS Failed edits and deletes restore the previous record and confirmed ciphertext.');
   console.log('PASS Repeated Arztbuch launches reuse one window and one coherent session.');
-  console.log('HalDo Arztbuch security edge-case browser tests: 2/2 passed.');
+  console.log('HalDo Arztbuch security edge-case browser tests: 3/3 passed.');
 } finally {
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
