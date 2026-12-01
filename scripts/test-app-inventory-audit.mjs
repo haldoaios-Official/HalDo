@@ -4,6 +4,15 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const systemCenter = readFileSync(new URL('../js/haldo-system-center.js', import.meta.url), 'utf8');
 
+const auditDoc = readFileSync(new URL('../docs/HALDO_APP_INVENTORY_AUDIT.md', import.meta.url), 'utf8');
+function assertDocumentedMetric(label, value) {
+  const row = auditDoc.split('\\n').find((line) => line.includes('| ' + label + ' |'));
+  assert.ok(row, 'Audit report is missing the metric row: ' + label);
+  assert.match(row, new RegExp('\\\\|\\\\s*\\\\*{0,2}' + value + '\\\\*{0,2}\\\\s*\\\\|'),
+    'Audit report value for "' + label + '" must match the measured code value (' + value + '): ' + row);
+}
+
+
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Missing ' + label + ' start marker');
@@ -72,6 +81,23 @@ const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includ
 assert.equal(missingCategoryIds.length, 44, '44 category IDs currently lack a Registry entry');
 assert.equal(unassignedRegistryIds.length, 22, '22 Registry entries currently lack an A-Z category mapping');
 
+assertDocumentedMetric('Geplante A–Z-Kapazität', plannedCapacity);
+assertDocumentedMetric('Basis-Registry in index.html', baseIds.length);
+assertDocumentedMetric('Dynamische Zusatz-IDs aus index.html', dynamicIds.length - 1);
+assertDocumentedMetric('System-Center-Registry-ID', 1);
+assertDocumentedMetric('Erwartete Registry nach Modulstart', registryIds.length);
+assertDocumentedMetric('A–Z-Kategorien', categories.length);
+assertDocumentedMetric('Basis-Zuordnungen aus categoryApps', categoryIds.length);
+assertDocumentedMetric('Unterschiedliche IDs in der Basis-Zuordnung', uniqueCategoryIds.length);
+assertDocumentedMetric('Wiederholte Basis-Platzierungen', categoryIds.length - uniqueCategoryIds.length);
+assertDocumentedMetric('Zusätzliche System-Center-Platzierung', 1);
+assertDocumentedMetric('Live-Zuordnungen im System Center', categoryIds.length + 1);
+assertDocumentedMetric('Unterschiedliche Live-Kategorie-IDs', liveCategoryIds.length);
+assertDocumentedMetric('Kategorie-IDs ohne Registry-Eintrag', missingCategoryIds.length);
+assertDocumentedMetric('Registry-Einträge ohne A–Z-Zuordnung', unassignedRegistryIds.length);
+assert.match(auditDoc, /Prüfdatum: 01\\.12\\.2026/, 'Audit report must carry its current snapshot date');
+
+
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
 assert.notEqual(appBrowserStart, -1, 'The current AppBrowser implementation must exist');
 const appBrowserEnd = html.indexOf('\n  })();', appBrowserStart);
@@ -90,5 +116,6 @@ console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; additional IDs including System Center: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
 console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + (categoryIds.length + 1) + ' live placements / ' + liveCategoryIds.length + ' unique IDs');
 console.log('Missing category Registry IDs: ' + missingCategoryIds.length + '; Registry IDs without category: ' + unassignedRegistryIds.length + '; repeated placements: ' + (categoryIds.length - uniqueCategoryIds.length));
+console.log('Audit report: documented inventory metrics match the measured source code');
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
 console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');
