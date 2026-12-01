@@ -9,6 +9,7 @@ on:
       - 'scripts/test-arztbuch-vault-edge-cases.mjs'
       - 'scripts/test-arztbuch-legacy-vault-compat.mjs'
       - 'scripts/test-arztbuch-patient-case-browser.mjs'
+      - 'scripts/test-arztbuch-documents-consents-referrals-browser.mjs'
       - '.github/workflows/validate-arztbuch-vault.yml'
 
 permissions:
@@ -37,3 +38,5 @@ jobs:
         run: node scripts/test-arztbuch-legacy-vault-compat.mjs
       - name: Run Arztbuch patient and case management browser regression
         run: node scripts/test-arztbuch-patient-case-browser.mjs
+      - name: Run Arztbuch documents, consents and referrals browser regression
+        run: node scripts/test-arztbuch-documents-consents-referrals-browser.mjs
