@@ -216,6 +216,13 @@ try {
   }, null, {timeout:20000});
   const importStatus = await videoRoot.locator('#hdvs-status').innerText();
   assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
+  // Import probes metadata in a detached media element; the visible preview loads
+  // only when the user selects the clip, matching the actual editor workflow.
+  await videoRoot.locator('.hdvs-clip').first().click();
+  await page.waitForFunction(() => {
+    const preview = document.querySelector('.hdvs-root #hdvs-preview');
+    return preview && preview.readyState >= 1 && preview.videoWidth > 0;
+  }, null, {timeout:15000});
   const importedMetadata = await videoRoot.locator('#hdvs-preview').evaluate(video => ({
     width:video.videoWidth, height:video.videoHeight, duration:video.duration
   }));
