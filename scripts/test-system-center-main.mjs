@@ -187,13 +187,18 @@ try {
       acceptanceStatusFor(evidenceByApp.get(appId)),
       'The UI must use the derived acceptance status for ' + appId);
   }
+  const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
+  for (const value of ['44','16','103','70']) {
+    assert.ok(categorySummaryText.includes(value),
+      'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
+  }
   await center.locator('[data-acceptance-status-filter]').selectOption('partial');
   assert.equal(await center.locator('.hsc-acceptance-card').count(), expectedAcceptanceCounts.partial);
   await center.locator('[data-acceptance-status-filter]').selectOption('all');
   await center.locator('[data-acceptance-query]').fill('anatomy');
   assert.equal(await center.locator('.hsc-acceptance-card').count(), 1);
   assert.equal(await center.locator('.hsc-acceptance-card').getAttribute('data-app-id'), 'anatomy');
-  pass('Abnahme-Matrix zeigt alle Apps, berechnet Status aus der Evidenzdatei und filtert Suche und Abnahmestatus korrekt.');
+  pass('Abnahme-Matrix zeigt alle Apps, Evidenzstatus, Suche/Filter sowie getrennte A–Z-Kennzahlen für konfigurierte Verweise und sichtbare Apps.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
 
