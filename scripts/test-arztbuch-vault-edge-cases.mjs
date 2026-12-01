@@ -69,6 +69,7 @@ try{
     const original=await page.evaluate(key=>localStorage.getItem(key),KEY);
     const tampered=JSON.parse(original);
     tampered.cipher=(tampered.cipher[0]==='A'?'B':'A')+tampered.cipher.slice(1);
+    await root.locator('[data-ab-tab="overview"]').click();
     await root.locator('[data-ab-lock]').click();
     await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
     await root.locator('[data-ab-import-pass]').fill(PASS);
