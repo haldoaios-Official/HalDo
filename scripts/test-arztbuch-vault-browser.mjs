@@ -150,6 +150,30 @@ try {
   await root.locator('[data-ab-lock]').click();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
 
+  // Restore a previously exported encrypted backup and reject a malformed one
+  // without changing the last confirmed encrypted vault.
+  page.once('dialog', dialog => dialog.accept());
+  await root.locator('[data-ab-import]').setInputFiles({
+    name:'haldo-arztbuch-backup.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(vaultRaw)
+  });
+  await root.getByText('Verschlüsselte Sicherung übernommen. Entsperre sie mit der ursprünglichen Passphrase.',
+    {exact:true}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY), vaultRaw,
+    'Restoring a valid backup must store the encrypted envelope unchanged');
+
+  const invalidBackup = JSON.parse(vaultRaw);
+  invalidBackup.iterations = 1;
+  await root.locator('[data-ab-import]').setInputFiles({
+    name:'invalid-arztbuch-backup.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(invalidBackup))
+  });
+  await root.getByText(/Sicherung ungültig oder beschädigt:/).waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY), vaultRaw,
+    'A malformed backup must not overwrite the current encrypted vault');
+
   // Wrong passphrases must never unlock the vault.
   let unlockForm = root.locator('[data-ab-unlock-form]');
   await unlockForm.locator('input[name="pass"]').fill('Wrong password for HalDo');
@@ -185,9 +209,10 @@ try {
   console.log('PASS Health journal fields remain encrypted at rest.');
   console.log('PASS A failed storage write does not replace the last valid vault or keep an unsaved entry.');
   console.log('PASS Wrong passphrases and invalid vault metadata are rejected.');
+  console.log('PASS Valid encrypted backups restore, while malformed backups leave the current vault intact.');
   console.log('PASS Existing records can be edited and cancelled without losing their identity.');
   console.log('PASS Edited records remain encrypted and readable after a lock/unlock cycle.');
-  console.log('HalDo Arztbuch encrypted-vault browser test: 6/6 groups passed.');
+  console.log('HalDo Arztbuch encrypted-vault browser test: 7/7 groups passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
