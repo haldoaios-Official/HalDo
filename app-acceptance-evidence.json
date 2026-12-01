@@ -4,9 +4,9 @@
   "snapshot": {
     "sourceBranch": "main",
     "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
-    "testedCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
+    "testedCommit": "168e12f3c8ab48e94a11861fe49154e051f4623a",
     "testedOn": "2026-12-01",
-    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215",
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46562995688",
     "runtimeCategorySnapshot": {
       "categories": 26,
       "configuredPlacements": 147,
@@ -67,8 +67,11 @@
       "verifiedScopes": [
         "System-Center-Modul startet in der Haupt-Shell",
         "Registry-, Launcher- und S-Kategorie-Verknüpfung",
-        "alle fünf bisherigen System-Center-Bereiche werden gerendert",
-        "26 A–Z-Kategorien und 86 Registry-Einträge werden angezeigt",
+        "alle sechs System-Center-Bereiche werden gerendert",
+        "Qualitätsfreigabe listet alle 86 Registry-Apps",
+        "Statuszählung: 0 vollständig, 2 teilweise, 84 ohne App-Nachweis",
+        "Such- und Statusfilter der Qualitätsfreigabe funktionieren",
+        "konfigurierte A–Z-Verweise und sichtbare AppBrowser-Einträge werden getrennt angezeigt",
         "neun technische Systemdiagnosen werden angezeigt",
         "keine ungefangenen JavaScript-Seitenfehler im Smoke-Test"
       ],
@@ -94,16 +97,18 @@
           "verifiedScopes": [
             "Modulstart",
             "Registry und Launcher",
-            "fünf ursprüngliche Bereiche",
-            "A–Z-Ansicht und Live-App-Liste",
-            "Funktionsaudit",
-            "Systemdiagnose und Browserfehler"
+            "alle sechs Bereiche einschließlich Qualitätsfreigabe",
+            "86 Apps in der Abnahmematrix",
+            "Statusberechnung, Suche und Statusfilter",
+            "A–Z-Zählung: 147 konfiguriert / 114 IDs / 103 sichtbar / 70 Apps",
+            "Funktionsaudit und Systemdiagnose",
+            "keine ungefangenen JavaScript-Seitenfehler"
           ],
-          "lastSuccessfulCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215"
+          "lastSuccessfulCommit": "168e12f3c8ab48e94a11861fe49154e051f4623a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46562995688"
         }
       ],
-      "note": "Begrenzter Browser-Smoke-Test des System Centers. Die einzelnen gestarteten Apps und ihre fachlichen Abläufe sind damit nicht freigegeben."
+      "note": "Begrenzter Browser-Smoke-Test des System Centers mit neuer Qualitätsfreigabe und Registry-/A–Z-Übersicht. Die einzelnen gestarteten Apps und ihre fachlichen Abläufe sind damit nicht freigegeben."
     },
     {
       "appId": "anatomy",
@@ -138,8 +143,8 @@
             "Anatomie-Tab und lokaler Modellkatalog",
             "sichtbar geladenes GLB-Modell und WebGL-Canvas"
           ],
-          "lastSuccessfulCommit": "e5650436ffe07ad7e9027ddbe0360abe6f6a5afb",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46559699215"
+          "lastSuccessfulCommit": "168e12f3c8ab48e94a11861fe49154e051f4623a",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46562995688"
         }
       ],
       "note": "Der getestete Modell-Start ist nachgewiesen. Mobile Bedienung, Tastaturzugriff, alle Modellprofile, fachliche Anatomie-Inhalte und Fehler-/Wiederherstellungsfälle bleiben offen."
