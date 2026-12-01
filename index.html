@@ -11211,7 +11211,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var MAX_VAULT_CIPHER_BYTES=2*1024*1024;
     var MAX_VAULT_PLAIN_BYTES=MAX_VAULT_CIPHER_BYTES-16;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
-    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,tab='overview',unlockGeneration=0;
+    var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,tab='overview',unlockGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','notes'];
     var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,details:3000};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],notes:[]};}
@@ -11306,7 +11306,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function lock(){
       unlockGeneration++;
-      unlocked=false;sessionKey=null;data=null;vault=null;
+      unlocked=false;sessionKey=null;data=null;vault=null;editingId=null;
       if(currentRoot&&currentRoot.isConnected)renderLock(currentRoot);
     }
     function dateText(value){
@@ -11328,7 +11328,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       return 'HalDo KI hilft dir, selbst eingetragene Gesundheitsinformationen zu organisieren und vorzulesen. Sie kann keine Diagnose stellen, Laborwerte medizinisch beurteilen oder Medikamente empfehlen. Was möchtest du in deinem Arztbuch nachschlagen?';
     }
     function open(){
-      tab='overview';
+      tab='overview';editingId=null;
       openRoot('🩺 HalDo Arztbuch Pro',uid('hdp154-medical'),{w:690,h:800},mount);
     }
     function renderLock(root,message){
@@ -11345,19 +11345,24 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function addForm(){
       var label=tab==='appointments'?'Arzttermin':tab==='medications'?'Medikament':tab==='allergies'?'Allergie':tab==='labs'?'Laborwert':'Notiz';
-      var fields='<label class="hdp154-label">'+(tab==='labs'?'Untersuchung / Laborwert':tab==='allergies'?'Allergen':tab==='medications'?'Name des Medikaments':'Titel')+' *</label><input class="hdp154-field" name="title" maxlength="120" required>';
+      var editingRecord=editingId&&Array.isArray(data[tab])?data[tab].find(function(item){return item.id===editingId;}):null;
+      if(editingId&&!editingRecord)editingId=null;
+      function raw(name){return editingRecord&&typeof editingRecord[name]==='string'?editingRecord[name]:'';}
+      function val(name){return esc(raw(name));}
+      var fields='<label class="hdp154-label">'+(tab==='labs'?'Untersuchung / Laborwert':tab==='allergies'?'Allergen':tab==='medications'?'Name des Medikaments':'Titel')+' *</label><input class="hdp154-field" name="title" maxlength="120" required value="'+val('title')+'">';
       if(tab==='appointments'){
-        fields+='<label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date"><label class="hdp154-label">Praxis / Arzt</label><input class="hdp154-field" name="doctor" maxlength="120"><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000"></textarea>';
+        fields+='<label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"><label class="hdp154-label">Praxis / Arzt</label><input class="hdp154-field" name="doctor" maxlength="120" value="'+val('doctor')+'"><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000">'+val('details')+'</textarea>';
       }else if(tab==='medications'){
-        fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Dosierung laut deinem Plan</label><input class="hdp154-field" name="dose" maxlength="120" placeholder="Nur dokumentieren"></div><div><label class="hdp154-label">Einnahmehinweis laut Plan</label><input class="hdp154-field" name="schedule" maxlength="160"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Beginn</label><input class="hdp154-field" type="date" name="start"></div><div><label class="hdp154-label">Ende</label><input class="hdp154-field" type="date" name="end"></div></div><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000"></textarea>';
+        fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Dosierung laut deinem Plan</label><input class="hdp154-field" name="dose" maxlength="120" placeholder="Nur dokumentieren" value="'+val('dose')+'"></div><div><label class="hdp154-label">Einnahmehinweis laut Plan</label><input class="hdp154-field" name="schedule" maxlength="160" value="'+val('schedule')+'"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Beginn</label><input class="hdp154-field" type="date" name="start" value="'+val('start')+'"></div><div><label class="hdp154-label">Ende</label><input class="hdp154-field" type="date" name="end" value="'+val('end')+'"></div></div><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000">'+val('details')+'</textarea>';
       }else if(tab==='allergies'){
-        fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Reaktion (deine Angabe)</label><input class="hdp154-field" name="reaction" maxlength="180"></div><div><label class="hdp154-label">Schweregrad (eigene Dokumentation)</label><select class="hdp154-field" name="severity"><option value="">Nicht angegeben</option><option>Leicht</option><option>Mittel</option><option>Schwer</option><option>Unbekannt</option></select></div></div><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000"></textarea>';
+        var severity=raw('severity');
+        fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Reaktion (deine Angabe)</label><input class="hdp154-field" name="reaction" maxlength="180" value="'+val('reaction')+'"></div><div><label class="hdp154-label">Schweregrad (eigene Dokumentation)</label><select class="hdp154-field" name="severity"><option value="" '+(severity===''?'selected':'')+'>Nicht angegeben</option><option value="Leicht" '+(severity==='Leicht'?'selected':'')+'>Leicht</option><option value="Mittel" '+(severity==='Mittel'?'selected':'')+'>Mittel</option><option value="Schwer" '+(severity==='Schwer'?'selected':'')+'>Schwer</option><option value="Unbekannt" '+(severity==='Unbekannt'?'selected':'')+'>Unbekannt</option></select></div></div><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000">'+val('details')+'</textarea>';
       }else if(tab==='labs'){
-        fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Ergebnis</label><input class="hdp154-field" name="result" maxlength="80"></div><div><label class="hdp154-label">Einheit</label><input class="hdp154-field" name="unit" maxlength="40"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Referenzbereich laut Labor</label><input class="hdp154-field" name="reference" maxlength="100"></div><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date"></div></div><label class="hdp154-label">Notiz (optional)</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000"></textarea>';
+        fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Ergebnis</label><input class="hdp154-field" name="result" maxlength="80" value="'+val('result')+'"></div><div><label class="hdp154-label">Einheit</label><input class="hdp154-field" name="unit" maxlength="40" value="'+val('unit')+'"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Referenzbereich laut Labor</label><input class="hdp154-field" name="reference" maxlength="100" value="'+val('reference')+'"></div><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div></div><label class="hdp154-label">Notiz (optional)</label><textarea class="hdp154-field" name="details" rows="2" maxlength="1000">'+val('details')+'</textarea>';
       }else{
-        fields+='<label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000" required></textarea>';
+        fields+='<label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000" required>'+val('details')+'</textarea>';
       }
-      return '<form class="hdp154-panel" data-ab-form><div class="hdp154-ai-title">＋ '+label+' hinzufügen</div>'+fields+'<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">Eintrag verschlüsselt speichern</button></div></form>';
+      return '<form class="hdp154-panel" data-ab-form '+(editingRecord?'data-edit-id="'+esc(editingRecord.id)+'"':'')+'><div class="hdp154-ai-title">'+(editingRecord?'✎ '+label+' bearbeiten':'＋ '+label+' hinzufügen')+'</div>'+fields+'<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">'+(editingRecord?'Änderungen verschlüsselt speichern':'Eintrag verschlüsselt speichern')+'</button>'+(editingRecord?'<button class="hdp154-btn" type="button" data-ab-cancel-edit>Abbrechen</button>':'')+'</div></form>';
     }
     function recordsFor(type){
       return data[type].slice().sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
@@ -11375,7 +11380,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(item.result)meta.push('Ergebnis: '+item.result+' '+(item.unit||''));
       if(item.reference)meta.push('Labor-Referenz: '+item.reference);
       if(item.details)meta.push(item.details);
-      return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions"><button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button></div></article>';
+      return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions"><button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button><button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button></div></article>';
     }
     function overviewHtml(){
       var next=data.appointments.filter(function(x){return x.date&&x.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
@@ -11411,7 +11416,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(!supportsCrypto()){renderLock(root,'Dieser Browser stellt Web Crypto nicht in einem sicheren Kontext bereit. Öffne HalDo über HTTPS in einem aktuellen Browser.');return;}
       renderLock(root,'');
       var observer=new MutationObserver(function(){
-        if(!root.isConnected){observer.disconnect();unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;currentRoot=null;}
+        if(!root.isConnected){observer.disconnect();unlockGeneration++;unlocked=false;sessionKey=null;data=null;vault=null;editingId=null;currentRoot=null;}
       });
       observer.observe(document.body,{childList:true,subtree:true});
       root.addEventListener('submit',function(event){
@@ -11468,23 +11473,44 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         var form=event.target.closest('[data-ab-form]');
         if(form){
           event.preventDefault();if(!unlocked||!data)return;
-          var type=tab,record={id:uid('arztbuch'),title:form.elements.title.value.trim(),createdAt:new Date().toISOString()};
+          var type=tab,editId=form.getAttribute('data-edit-id')||'';
           if(!Object.prototype.hasOwnProperty.call(data,type)||!Array.isArray(data[type]))return;
-          if(recordCount(data)>=MAX_TOTAL_RECORDS||data[type].length>=MAX_RECORDS_PER_CATEGORY){
+          var index=editId?data[type].findIndex(function(item){return item.id===editId;}):-1;
+          if(editId&&index<0){editingId=null;renderUnlocked(root);notify('Der zu bearbeitende Eintrag wurde nicht gefunden.','error');return;}
+          if(!editId&&(recordCount(data)>=MAX_TOTAL_RECORDS||data[type].length>=MAX_RECORDS_PER_CATEGORY)){
             notify('Dieser Bereich hat die Grenze von '+MAX_RECORDS_PER_CATEGORY+' Einträgen erreicht. Exportiere zuerst eine verschlüsselte Sicherung.','error');return;
           }
+          var previous= index>=0?data[type][index]:null;
+          var record=index>=0?Object.assign({},previous):{id:uid('arztbuch'),createdAt:new Date().toISOString()};
+          record.title=form.elements.title.value.trim();
           if(!record.title){notify('Bitte einen Titel eingeben.','error');return;}
-          ['date','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','details'].forEach(function(k){if(form.elements[k])record[k]=form.elements[k].value.trim();});
-          data[type].unshift(record);
-          encryptAndSave().then(function(){renderUnlocked(root);notify('Eintrag verschlüsselt gespeichert.','success');}).catch(function(e){
-            data[type]=data[type].filter(function(item){return item.id!==record.id;});
-            renderUnlocked(root);notify('Speichern fehlgeschlagen: '+(e.message||e)+' Der vorherige Tresor bleibt erhalten.','error');
+          ['date','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','details'].forEach(function(k){
+            if(form.elements[k])record[k]=form.elements[k].value.trim();
+            else delete record[k];
+          });
+          if(index>=0)data[type][index]=record;
+          else data[type].unshift(record);
+          encryptAndSave().then(function(){
+            editingId=null;renderUnlocked(root);
+            notify(index>=0?'Änderung verschlüsselt gespeichert.':'Eintrag verschlüsselt gespeichert.','success');
+          }).catch(function(e){
+            if(index>=0)data[type][index]=previous;
+            else data[type]=data[type].filter(function(item){return item.id!==record.id;});
+            editingId=null;renderUnlocked(root);
+            notify('Speichern fehlgeschlagen: '+(e.message||e)+' Der vorherige Tresor bleibt erhalten.','error');
           });
         }
       });
       root.addEventListener('click',function(event){
         var b=event.target.closest('button');if(!b||!root.contains(b))return;
-        if(b.dataset.abTab){tab=b.dataset.abTab;renderUnlocked(root);return;}
+        if(b.dataset.abTab){tab=b.dataset.abTab;editingId=null;renderUnlocked(root);return;}
+        if(b.dataset.abEdit){
+          var editType=b.dataset.abType,editRecordId=b.dataset.abEdit;
+          if(!data||!DATA_CATEGORIES.includes(editType)||!Array.isArray(data[editType])||
+            !data[editType].some(function(item){return item.id===editRecordId;}))return;
+          tab=editType;editingId=editRecordId;renderUnlocked(root);return;
+        }
+        if(b.hasAttribute('data-ab-cancel-edit')){editingId=null;renderUnlocked(root);return;}
         if(b.hasAttribute('data-ab-lock')){lock();notify('HalDo Arztbuch wurde gesperrt.');return;}
         if(b.hasAttribute('data-ab-read')){speak(summary());return;}
         if(b.hasAttribute('data-ab-export')){
@@ -11513,7 +11539,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       });
       if(H.AppVoice&&H.AppVoice.attach)H.AppVoice.attach('arztbuch');
     }
-    return {open:open,summary:summary,version:'154.1.0',lock:lock};
+    return {open:open,summary:summary,version:'154.2.0',lock:lock};
   })();
 
   /* Registry-Namen vereinheitlichen und die neue Arztbuch-App eintragen. */
