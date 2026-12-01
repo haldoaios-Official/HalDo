@@ -145,6 +145,45 @@ try{
     await page.waitForTimeout(150);
     const count=await page.locator('.hdp154-root').count();
     if(count!==1)failures.push('Repeated Arztbuch launch created '+count+' roots; expected one focused singleton window.');
+
+    // Closing a window while File.text() is pending must abort import before any write.
+    const activeRoot=page.locator('.hdp154-root').last();
+    await activeRoot.locator('[data-ab-tab="overview"]').click();
+    await activeRoot.locator('[data-ab-lock]').click();
+    await activeRoot.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
+    const vaultBeforeCancelledImport=await page.evaluate(key=>localStorage.getItem(key),KEY);
+    await activeRoot.locator('[data-ab-import-pass]').fill(PASS);
+    await page.evaluate(()=>{
+      window.__originalFileText=File.prototype.text;
+      window.__pendingFileRead=false;
+      window.__resolvePendingFileText=null;
+      File.prototype.text=function(){
+        window.__pendingFileRead=true;
+        return new Promise(resolve=>{window.__resolvePendingFileText=resolve;});
+      };
+    });
+    await activeRoot.locator('[data-ab-import]').setInputFiles({
+      name:'pending-arztbuch-backup.json',
+      mimeType:'application/json',
+      buffer:Buffer.from(vaultBeforeCancelledImport)
+    });
+    await page.waitForFunction(()=>window.__pendingFileRead===true,null,{timeout:10000});
+    const windowId=await activeRoot.evaluate(element=>element.closest('.window')?.id||'');
+    assert.ok(windowId,'The active Arztbuch must belong to a closable HalDo window.');
+    await page.evaluate(id=>window.HalDo.Win.close(id),windowId);
+    await activeRoot.waitFor({state:'detached',timeout:5000});
+    await page.evaluate(raw=>{
+      const resolve=window.__resolvePendingFileText;
+      File.prototype.text=window.__originalFileText;
+      delete window.__originalFileText;
+      delete window.__pendingFileRead;
+      delete window.__resolvePendingFileText;
+      if(resolve)resolve(raw);
+    },vaultBeforeCancelledImport);
+    await page.waitForTimeout(100);
+    if(await page.evaluate(key=>localStorage.getItem(key),KEY)!==vaultBeforeCancelledImport){
+      failures.push('Closing the Arztbuch window during backup file reading changed the existing encrypted vault.');
+    }
     await page.close();
   }
 
@@ -152,7 +191,8 @@ try{
   console.log('PASS Tampered AES-GCM backups are authenticated before replacement.');
   console.log('PASS Failed edits and deletes restore the previous record and confirmed ciphertext.');
   console.log('PASS Repeated Arztbuch launches reuse one window and one coherent session.');
-  console.log('HalDo Arztbuch security edge-case browser tests: 3/3 passed.');
+  console.log('PASS Closing the Arztbuch window during backup file reading leaves the existing vault unchanged.');
+  console.log('HalDo Arztbuch security edge-case browser tests: 4/4 passed.');
 } finally {
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
