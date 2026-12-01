@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "product": "HalDo AI OS Pro Max Professional",
+  "snapshot": {
+    "sourceBranch": "main",
+    "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
+    "testedCommit": "add7a8e3e9e33d1b37bad206500a50a0395fe598",
+    "testedOn": "2026-12-01",
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46721769809",
+    "runtimeCategorySnapshot": {
+      "categories": 26,
+      "configuredPlacements": 130,
+      "configuredUniqueIds": 130,
+      "renderedPlacements": 86,
+      "renderedUniqueAppIds": 86,
+      "unresolvedCategoryReferences": 44,
+      "registryAppsWithoutCategory": 0
+    }
+  },
+  "policy": {
+    "requiredReleaseGates": [
+      {
+        "id": "registry",
+        "label": "Registry, stabile App-ID und korrekte Kategorie"
+      },
+      {
+        "id": "launcher",
+        "label": "Startweg im echten HalDo-Hauptsystem"
+      },
+      {
+        "id": "core-workflows",
+        "label": "App-spezifische Kernabläufe mit positiven und negativen Fällen"
+      },
+      {
+        "id": "data-lifecycle",
+        "label": "Speichern, Wiederöffnen, Export/Import oder begründete Nichtanwendbarkeit"
+      },
+      {
+        "id": "error-recovery",
+        "label": "Fehlerzustände, Abbruch, Wiederherstellung und Ressourcen-Cleanup"
+      },
+      {
+        "id": "security-privacy",
+        "label": "Datenschutz, Berechtigungen, Eingabeprüfung und Schutz sensibler Daten"
+      },
+      {
+        "id": "responsive-accessibility",
+        "label": "Desktop, Mobil, Tastatur, Kontrast und reduzierte Bewegung"
+      },
+      {
+        "id": "documentation-support",
+        "label": "Hilfetext, Voraussetzungen, Grenzen und Fehlerhinweise"
+      },
+      {
+        "id": "release-ci",
+        "label": "Reproduzierbare Tests erfolgreich auf dem geprüften Commit"
+      }
+    ],
+    "acceptedRule": "Nur wenn jedes Pflichtkriterium bestanden oder nachvollziehbar als nicht zutreffend begründet ist und alle referenzierten Tests auf dem geprüften Commit erfolgreich sind, darf maturity=accepted gesetzt werden.",
+    "defaultStatus": "unverified",
+    "technicalPresenceIsAcceptance": false
+  },
+  "evidence": [
+    {
+      "appId": "system-center",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "System-Center-Modul startet in der Haupt-Shell",
+        "Registry-, Launcher- und S-Kategorie-Verknüpfung",
+        "die fünf Basisbereiche Übersicht, Apps, A–Z, Funktion & Abhängigkeiten und Systemprüfung werden gerendert",
+        "86 Registry-Apps werden durch den Live-Launcher und die A–Z-Zuordnung abgedeckt",
+        "A–Z: 130 konfigurierte Primärzuordnungen, 86 sichtbare registrierte Apps, 44 geplante/verwaiste Kategorie-IDs und 0 unzugeordnete Registry-Apps",
+        "neun technische Systemdiagnosen werden angezeigt",
+        "keine ungefangenen JavaScript-Seitenfehler im Smoke-Test"
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "system-center-main-browser",
+          "name": "System Center auf der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-system-center-main.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 8,
+          "totalChecks": 8,
+          "verifiedScopes": [
+            "Modulstart und Registry-/Launcher-Verbindung",
+            "alle fünf Basisbereiche",
+            "86 Registry-Apps und eindeutige A–Z-Zuordnung",
+            "Funktionsaudit und neun technische Diagnosen",
+            "keine ungefangenen JavaScript-Seitenfehler"
+          ],
+          "lastSuccessfulCommit": "add7a8e3e9e33d1b37bad206500a50a0395fe598",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46721769809"
+        }
+      ],
+      "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
+    },
+    {
+      "appId": "anatomy",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "dedizierter 3D-Anatomie-Start über den HalDo-App-Launcher",
+        "Anatomie-Register und lokaler Modellkatalog",
+        "lokales GLB-Modell wird sichtbar in WebGL gerendert",
+        "keine ungefangenen JavaScript-Seitenfehler im Browser-Smoke-Test"
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "anatomy-main-browser",
+          "name": "3D-Anatomie-Launcher und lokaler GLB-Viewer",
+          "testFile": "scripts/test-anatomy-app-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 3,
+          "totalChecks": 3,
+          "verifiedScopes": [
+            "dedizierter App-Start",
+            "Anatomie-Tab und lokaler Modellkatalog",
+            "sichtbar geladenes GLB-Modell und WebGL-Canvas"
+          ],
+          "lastSuccessfulCommit": "add7a8e3e9e33d1b37bad206500a50a0395fe598",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46721769809"
+        }
+      ],
+      "note": "Der getestete Modell-Start ist nachgewiesen. Mobile Bedienung, Tastaturzugriff, alle Modellprofile, fachliche Anatomie-Inhalte und Fehler-/Wiederherstellungsfälle bleiben offen."
+    }
+  ]
+}
