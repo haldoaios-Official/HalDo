@@ -24,8 +24,13 @@ assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'main');
 assert.equal(triage.source.commit, '68331bd3841fd0d0dc4d87573b1b67de54085a28');
 assert.deepEqual(triage.runtimeCategorySnapshot, {
-  categories:26, placements:147, uniqueIds:114,
-  categoryIdsMissingRegistry:44, registryEntriesWithoutCategory:16
+  categories:26,
+  configuredPlacements:147,
+  configuredUniqueIds:114,
+  renderedPlacements:103,
+  renderedUniqueAppIds:70,
+  unresolvedCategoryReferences:44,
+  registryAppsWithoutCategory:16
 });
 
 const registryBlock=sourceBlock(html,'const featured = [','\n  ];','Registry');
@@ -57,6 +62,15 @@ const dynamicCategoryIds=['bibliothek','inventar','mindmap','haushalt','keyboard
 const liveCategoryIds=[...uniqueStaticIds,...dynamicCategoryIds];
 assert.equal(staticCategoryIds.length+dynamicCategoryIds.length,147);
 assert.equal(new Set(liveCategoryIds).size,114);
+const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
+  key,
+  [...new Set(categoryMap[key].filter((id) => registryIds.includes(id)))].concat(
+    ({B:['bibliothek'],I:['inventar'],M:['mindmap'],G:['haushalt'],K:['keyboard-pro'],X:['datei-konverter'],S:['system-center']})[key] || []
+  )
+]));
+const renderedPlacements = Object.values(renderedByCategory).flat();
+assert.equal(renderedPlacements.length,103);
+assert.equal(new Set(renderedPlacements).size,70);
 const missingRegistry=uniqueStaticIds.filter((id)=>!registryIds.includes(id));
 const unassignedRegistry=registryIds.filter((id)=>!liveCategoryIds.includes(id));
 assert.equal(missingRegistry.length,44);
