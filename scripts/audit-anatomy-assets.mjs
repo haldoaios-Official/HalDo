@@ -44,15 +44,41 @@ function inspectGlb(buffer) {
     catch { issues.push('invalid_json_chunk'); }
   }
   if (document && document.asset?.version !== '2.0') issues.push('asset_version_not_2_0');
+  const nodes = Array.isArray(document?.nodes) ? document.nodes : [];
+  const meshes = Array.isArray(document?.meshes) ? document.meshes : [];
+  const accessors = Array.isArray(document?.accessors) ? document.accessors : [];
+  const primitives = meshes.flatMap(mesh => Array.isArray(mesh?.primitives) ? mesh.primitives : []);
+  const named = values => values.map(item => item?.name).filter(name => typeof name === 'string' && name.trim());
   return {
     valid: issues.length === 0,
     issues,
-    nodes: Array.isArray(document?.nodes) ? document.nodes.length : 0,
-    meshes: Array.isArray(document?.meshes) ? document.meshes.length : 0,
+    asset: {
+      generator: document?.asset?.generator || null,
+      copyright: document?.asset?.copyright || null,
+      version: document?.asset?.version || null
+    },
+    extensionsUsed: Array.isArray(document?.extensionsUsed) ? document.extensionsUsed : [],
+    extensionsRequired: Array.isArray(document?.extensionsRequired) ? document.extensionsRequired : [],
+    nodes: nodes.length,
+    meshes: meshes.length,
     scenes: Array.isArray(document?.scenes) ? document.scenes.length : 0,
+    skins: Array.isArray(document?.skins) ? document.skins.length : 0,
+    animations: Array.isArray(document?.animations) ? document.animations.length : 0,
     hasSkins: Array.isArray(document?.skins) && document.skins.length > 0,
     hasAnimations: Array.isArray(document?.animations) && document.animations.length > 0,
-    nodeNames: Array.isArray(document?.nodes) ? document.nodes.map(node => node?.name).filter(Boolean).slice(0, 12) : []
+    primitiveCount: primitives.length,
+    nodeNames: named(nodes).slice(0, 80),
+    nodeNameCount: named(nodes).length,
+    meshNames: named(meshes).slice(0, 80),
+    meshNameCount: named(meshes).length,
+    materialNames: named(Array.isArray(document?.materials) ? document.materials : []).slice(0, 40),
+    sceneNames: named(Array.isArray(document?.scenes) ? document.scenes : []).slice(0, 20),
+    accessorBounds: accessors.filter(item => Array.isArray(item?.min) || Array.isArray(item?.max)).slice(0, 12).map(item => ({
+      type: item.type || null,
+      componentType: item.componentType || null,
+      min: item.min || null,
+      max: item.max || null
+    }))
   };
 }
 
