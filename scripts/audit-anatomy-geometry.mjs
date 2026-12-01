@@ -237,9 +237,39 @@ for (const pair of pairs) {
   group.push(pair);
   replicaGroups.set(name, group);
 }
+const normalAuditRecords = [...inspected.values()].flatMap(model =>
+  model.primitives.map(primitive => ({ path: model.path, ...primitive.normalAudit }))
+);
+const normalAuditSummary = {
+  primitives: normalAuditRecords.length,
+  checkedTrianglePrimitives: normalAuditRecords.filter(item => item.checked).length,
+  missingNormalAttribute: normalAuditRecords.filter(item => item.reason === 'NORMAL attribute missing.').length,
+  nonTrianglePrimitives: normalAuditRecords.filter(item => item.reason === 'Only TRIANGLES mode is audited.').length,
+  triangles: normalAuditRecords.reduce((sum, item) => sum + (item.triangles || 0), 0),
+  windingNormalAgreement: normalAuditRecords.reduce((sum, item) => sum + (item.windingNormalAgreement || 0), 0),
+  windingNormalDisagreement: normalAuditRecords.reduce((sum, item) => sum + (item.windingNormalDisagreement || 0), 0),
+  ambiguousNormalAgreement: normalAuditRecords.reduce((sum, item) => sum + (item.ambiguousNormalAgreement || 0), 0),
+  degenerateTriangles: normalAuditRecords.reduce((sum, item) => sum + (item.degenerateTriangles || 0), 0),
+  invalidIndexTriangles: normalAuditRecords.reduce((sum, item) => sum + (item.invalidIndexTriangles || 0), 0),
+  nonUnitNormals: normalAuditRecords.reduce((sum, item) => sum + (item.nonUnitNormals || 0), 0),
+  negativeDeterminantMeshNodes: [...inspected.values()].reduce((sum, model) =>
+    sum + model.meshNodes.filter(node => node.mirroredLocalTransform).length, 0),
+  filesWithNegativeDeterminantMeshNodes: [...inspected.values()].filter(model =>
+    model.meshNodes.some(node => node.mirroredLocalTransform)).length,
+  perFile: normalAuditRecords.filter(item => item.checked && (
+    item.windingNormalDisagreement || item.degenerateTriangles || item.invalidIndexTriangles || item.nonUnitNormals
+  )).map(item => ({
+    path: item.path,
+    windingNormalDisagreement: item.windingNormalDisagreement,
+    degenerateTriangles: item.degenerateTriangles,
+    invalidIndexTriangles: item.invalidIndexTriangles,
+    nonUnitNormals: item.nonUnitNormals
+  }))
+};
 const report = {
   generatedAt: new Date().toISOString(),
-  method: 'Draco-decoded POSITION vertex-set comparison; vertex order ignored; coordinates rounded to 1e-6; node local TRS/matrix recorded separately.',
+  method: 'Draco-decoded POSITION vertex-set comparison; vertex order ignored; coordinates rounded to 1e-6; local node transform determinants and TRIANGLES-mode vertex-normal/winding agreement audited. No world-space scene graph or browser rendering is evaluated.',
+  normalAudit: normalAuditSummary,
   filesFound: files.length,
   filesDecoded: inspected.size,
   decodeErrors: errors.length,
