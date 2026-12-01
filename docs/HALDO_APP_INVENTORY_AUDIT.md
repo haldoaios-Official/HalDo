@@ -125,7 +125,7 @@ Die Prüfungen liegen in:
 Die Zählwerte beschreiben Registry-/Kategorie-Code und den nachgewiesenen Browser-Snapshot, nicht den fachlichen Fertigstellungsgrad aller Apps. Browser-, Geräte-, Medien-, Sicherheits- und medizinische Fachabnahmen bleiben getrennte Freigabeschritte.
 
 
-## 9. A–Z-Abdeckung der Live-Registry – Arbeitsbranch PR #40 (01.12.2026)
+## 9. A–Z-Abdeckung ohne doppelte App-Zuordnungen – Arbeitsbranch PR #40 (01.12.2026)
 
 **Geltungsbereich:** Diese Ergänzung dokumentiert die Korrektur im Draft-PR #40 auf `fix/main-arztbuch-vault-hardening-20261201`. Sie beschreibt ausdrücklich noch keinen Merge in `main`. Der zugrunde liegende main-Stand bleibt bis zu einer gesonderten Freigabe unverändert.
 
@@ -154,14 +154,16 @@ Die 22 bestehenden Registry-Apps wurden anhand ihres Funktionsbereichs zugeordne
 
 `system-center` bleibt über die vorhandene Laufzeit-Erweiterung des System-Center-Moduls der Kategorie S zugeordnet; es wird nicht doppelt in das statische Mapping aufgenommen.
 
+Anschließend wurde jede App auf genau eine primäre Kategorie reduziert. Wenn eine ID zuvor in mehreren Kategorien stand, blieb ihre erste fachliche Zuordnung in der A–Z-Reihenfolge erhalten; alle späteren Wiederholungen wurden aus dem Launcher-Mapping entfernt. Es wurden keine Registry-Module oder Datenbestände gelöscht.
+
 ### Neuer Soll-/Ist-Abgleich
 
 | Kennzahl | Vorher | Nachher |
 |---|---:|---:|
-| Statische A–Z-Platzierungen | 140 | **162** |
+| Statische A–Z-Platzierungen | 140 | **129** |
 | Unterschiedliche statische Kategorie-IDs | 107 | **129** |
-| Wiederholte statische Platzierungen | 33 | **33** |
-| Live-Platzierungen einschließlich System Center | 141 | **163** |
+| Wiederholte statische Platzierungen | 33 | **0** |
+| Live-Platzierungen einschließlich System Center | 141 | **130** |
 | Unterschiedliche Live-Kategorie-IDs | 108 | **130** |
 | Aktive Registry-Einträge | 86 | **86** |
 | Aktive Registry-Einträge ohne Kategorie | 22 | **0** |
@@ -171,8 +173,8 @@ Die 86 aktiven Registry-Apps müssen alle mindestens einer Kategorie zugeordnet 
 
 ### Reproduzierbare Abnahme
 
-- `scripts/test-app-inventory-audit.mjs` prüft die exakten Kategorien, 162 statische Platzierungen, 129 eindeutige IDs, 33 bewusste Mehrfachplatzierungen, 44 noch nicht registrierte Plan-IDs und null unzugeordnete Live-Registry-Apps.
-- `scripts/test-system-center-main.mjs` prüft zusätzlich in Chromium zur Laufzeit, dass alle 86 registrierten Apps über `H.Master.getCategoryApps()` mindestens einer A–Z-Kategorie zugeordnet sind und die Registry keine doppelten IDs enthält.
+- `scripts/test-app-inventory-audit.mjs` prüft die exakten Kategorien, 129 statische Platzierungen, 129 eindeutige IDs, null doppelte Zuordnungen, 44 noch nicht registrierte Plan-IDs und null unzugeordnete Live-Registry-Apps.
+- `scripts/test-system-center-main.mjs` prüft zusätzlich in Chromium zur Laufzeit, dass alle 86 registrierten Apps genau einmal über `H.Master.getCategoryApps()` zugeordnet sind, 130 eindeutige Gesamtplatzierungen inklusive System Center existieren und die Registry keine doppelten IDs enthält.
 - `.github/workflows/validate-app-inventory-audit.yml` führt den statischen Registry-Vertrag, den System-Center-Browserlauf und den 3D-Anatomie-Launcher-/GLB-Test aus.
 
 **Freigabegrenze:** Die A–Z-Abdeckung bestätigt nur Registry-/Kategorie-Sichtbarkeit. Sie beweist weder, dass jede App alle Fachfunktionen besitzt, noch dass jede Route, Speicherung, Berechtigung und mobile Ansicht vollständig abgenommen ist. PR #40 bleibt Draft, bis alle zugehörigen CI-Läufe auf dem aktuellen PR-Head erfolgreich sind und die weiteren Produkt-/Geräteprüfungen separat abgeschlossen sind.
