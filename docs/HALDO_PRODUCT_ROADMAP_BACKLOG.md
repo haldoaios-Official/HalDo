@@ -542,7 +542,7 @@ Video besitzt bereits Clip-Import, Reihenfolge/Trim, Vorschau, Titel-Overlay, We
 ### Abgrenzung
 Mikrofon-/Line-Aufnahme ist ein eigener Folgeschritt nach stabiler Asset-/Clip-Pipeline: Nutzeraktion und Browserberechtigung, Gerätewechsel/-verlust, Aufnahmeabbruch, Audio-Input-Monitoring, Track-Erstellung, WAV-Export und garantiertes Stoppen aller MediaStreams beim Schließen. Aufnahme wird nicht durch einen bloßen `getUserMedia()`-Button als fertig bewertet.
 
-**Status:** Vorprüfung abgeschlossen; Implementierung noch nicht begonnen. Bestehende Projektversion 1 und acht Synth-/Drum-Spuren müssen rückwärtskompatibel bleiben. Keine vorhandene Spur/Pattern-ID umdeuten und keine zweite Musik-App registrieren.
+**Status (02.12.2026, aktualisiert):** Audioimport, IndexedDB-Speicherung, Audition, Audio-Clips im Arrangement, Echtzeit-/WAV-Wiedergabe, Clip-Gain/Pan und Trim-Parameter sind implementiert. Der Chromium-CI-Lauf #46940425119 auf Commit `a92a7f0a793a2f1d80bf7cd95fc8db7a6b5f69e4` meldet **16/16 Checks bestanden**. Der Test prüft explizit Trim-Start 0,02 s und Trim-Dauer 0,06 s am `AudioBufferSourceNode`, nachweisbares 440-Hz-Signal im WAV-Export sowie keine Laufzeitfehler beim Verlassen der Trim-Felder. Diese Abnahme gilt nur für die konkret getesteten Abläufe. Projektportabilität mit eingebetteten Audiodateien ist weiterhin offen. Bestehende Projektversion 1 und acht Synth-/Drum-Spuren bleiben rückwärtskompatibel; keine vorhandene Spur/Pattern-ID umdeuten und keine zweite Musik-App registrieren.
 
 
 
@@ -606,6 +606,40 @@ Eine Funktion zählt erst als umgesetzt, wenn ihr tatsächlicher Ablauf im Brows
 
 ### Status und Reihenfolge
 - **Produktumfang:** festgehalten; offen für weitere Sprachen, Dialekte, Länder, Genres und Instrumente.
-- **Aktueller Code-Nachweis:** Audioimport/IndexedDB/Audition wurde implementiert, der zugehörige aktuelle Chromium-CI-Lauf #46905337878 ist fehlgeschlagen und muss zuerst diagnostiziert und repariert werden. Deshalb ist auch dieser Audioimport-Schritt noch nicht abgenommen.
-- **Noch nicht abgenommen:** Sample-Clips in Arrangement/Echtzeit/WAV-Render, MIDI-Import, Mikrofon-/Line-Aufnahme, Vocal-Editing, mehrstimmiger Gesang, umfassende Instrumentbibliothek, mehrsprachige KI-/Stimmengenerierung, Automation, Undo/Redo und professionelle Mastering-/Exportprofile.
-- **Nächster technischer Schritt:** zuerst den fehlgeschlagenen Testlauf #46905337878 anhand seines konkreten Fehlers reparieren und erneut grün nachweisen. Erst danach die Audio-Asset-Pipeline in Arrangement und Offline-WAV-Renderer integrieren.
+- **Aktueller Code-Nachweis:** Der Chromium-CI-Lauf #46940425119 auf `a92a7f0a793a2f1d80bf7cd95fc8db7a6b5f69e4` meldet **16/16 Checks bestanden**. Enthalten sind Audioimport, binäre IndexedDB-Speicherung, erneutes Öffnen, Clip im Arrangement, Gain/Pan, Trim-Offset/-Dauer, WAV-Signalnachweis und Laufzeitfehlerprüfung. Die Testdetails stehen im CI-Protokoll; die Abnahme ist auf diese Flows begrenzt.
+- **Noch nicht abgenommen:** transportables Projektpaket mit Audio-Binärdaten, MIDI-Import, Mikrofon-/Line-Aufnahme, Vocal-Editing, mehrstimmiger Gesang, umfassende Instrumentbibliothek, mehrsprachige KI-/Stimmengenerierung, Automation, Undo/Redo und professionelle Mastering-/Exportprofile.
+- **Nächster technischer Schritt:** Projektportabilität als versioniertes Paket aus Projektmanifest, Projektzustand und tatsächlichen Audio-Binärdateien entwickeln und in einem frischen Browserprofil wiederherstellen. Vorher ZIP-Bibliotheks-/Abhängigkeitsstrategie festlegen und Importvalidierung/atomare Speicherung testen.
+
+
+## 16. Projektportabilität – Musikstudio: ZIP-Paket und sichere Wiederherstellung (02.12.2026)
+
+### Ist-Zustand im aktiven Modul
+- Der vorhandene Export erzeugt eine JSON-Datei `*.haldo-music.json` mit Projektzustand und Audio-Asset-Metadaten.
+- Die Audio-Binärdaten liegen getrennt in der browserlokalen IndexedDB-Datenbank `haldo_music_media_v1`; sie werden nicht in die JSON-Datei eingebettet.
+- Ein JSON-Import stellt den Projektzustand wieder her, importiert aber nicht automatisch die zugehörigen Audio-Binärdaten in IndexedDB. Auf einem anderen Browser/Gerät können daher Clips auf fehlende lokale Assets verweisen.
+- Der Repository-Baum enthält derzeit keine erkennbare ZIP-Bibliothek oder Paketabhängigkeit (`package.json`/Lockfile wurde im Root-Baum nicht gefunden). Es darf daher keine vorhandene ZIP-Funktion vorausgesetzt werden.
+
+### Verbindlicher Paketvertrag
+Ein transportables Paket soll eine ZIP-Datei mit versioniertem Manifest, Projekt-JSON und tatsächlichen Medienbytes enthalten. Das Manifest muss mindestens Paketformatversion, App-ID, Projektformatversion, stabile Asset-IDs, sichere relative Dateipfade, MIME-/Dateityp, Byte-Größe, Dauer und Integritätsprüfsumme enthalten. Binärdaten bleiben getrennt von Projektmetadaten und werden beim Import nicht als Base64 in den Projektzustand kopiert.
+
+### Import-Sicherheitsregeln
+1. ZIP-Struktur und Manifest vollständig prüfen, bevor bestehender Projektzustand verändert wird.
+2. Paketgröße, Anzahl der Einträge, Gesamtgröße und Einzeldateigrößen begrenzen; nur erlaubte relative Medienpfade akzeptieren.
+3. Pfad-Traversal, absolute Pfade, doppelte Einträge/Asset-IDs, unbekannte Versionen, fehlende Dateien, falsche Größen und Prüfsummenabweichungen ablehnen.
+4. Audioformat und Decodierbarkeit erneut prüfen; Dateiendung oder vom Paket angegebener MIME-Typ allein ist kein Vertrauensbeweis.
+5. Alle Medien in einer kontrollierten IndexedDB-Transaktion übernehmen; bei Fehlern keine teilweise importierten Assets oder halb überschriebenen Projekte zurücklassen. QuotaExceededError und blockierte Datenbank verständlich melden.
+6. Asset-IDs im importierten Projekt müssen eindeutig auf die übernommenen Binärdaten zeigen. Vorhandene lokale Assets nicht unbemerkt überschreiben; Konflikte deterministisch auflösen oder Import abbrechen.
+7. JSON-Import v1 bleibt rückwärtskompatibel und darf nicht als vollständiger Medien-Transfer beworben werden. Fehlende Assets müssen sichtbar und reparierbar bleiben.
+
+### Abnahmetests vor Freigabe
+- Export eines Projekts mit echtem WAV-Asset und Clip-Parametern; ZIP-Einträge, Manifest, Asset-ID und Binärdaten bytegenau prüfen.
+- Import in frisches Browserprofil ohne vorherige IndexedDB-Daten; Projekt erneut öffnen, Clip abspielen und WAV mit nachweisbarem Signal rendern.
+- Negativtests für beschädigtes ZIP, ungültiges/fehlendes Manifest, unbekannte Version, fehlende/zusätzliche Medien, falsche Prüfsumme, doppelte IDs, Traversal-Pfade, zu große Dateien und IndexedDB-Quota-Fehler.
+- Fehlerfall muss den vorherigen Projektzustand unverändert lassen; keine Teilspeicherung.
+- Browserfenster während Export/Import schließen oder Abbruch auslösen; Ressourcen und Transaktionen sauber beenden.
+
+### Status
+- **Dokumentiert:** Paketvertrag, Sicherheitsregeln und Abnahmetests.
+- **Noch nicht implementiert:** ZIP-Export/-Import und Wiederherstellung in frischem Browserprofil.
+- **Entscheidung vor Code:** ZIP-Lösung auswählen und auf Browserkompatibilität, Wartbarkeit, Lizenz und Sicherheitsupdates prüfen. Keine selbstgebaute ZIP-/DEFLATE-Implementierung ohne unabhängige Kompatibilitäts- und Sicherheitstests.
+- **Freigaberegel:** Bis alle Abnahmetests bestanden sind, bleibt die UI-Aussage bestehen, dass Audiodateien browserlokal gespeichert sind und der JSON-Projektexport die Medien nicht mittransportiert.
