@@ -178,3 +178,17 @@ Pro GLB/GLTF-Modell werden Herkunft, Autor/Organisation, Lizenztext und Lizenzve
 ---
 
 **Verknüpfte Gesamtplanung:** [HalDo Produkt-Roadmap und Ideenregister](./HALDO_PRODUCT_ROADMAP_BACKLOG.md).
+
+
+## 14. Lebendiger KI-Lernbegleiter und 3D-Anatomie-Führung
+
+Der Arztbuch- und Anatomie-Bereich soll optional eine lebendig wirkende, sprechende HalDo-Guide-Figur verwenden. Sie ist eine Lern-/Bedienhilfe und kein medizinischer Entscheider.
+
+- Das Original `logo.png` bleibt unverändert. Wenn es ein nutzbares Personenporträt enthält, kann daraus mit ausdrücklicher Freigabe eine getrennte animierte Porträt-/Avatar-Ableitung entstehen. Wenn es nur ein Markenemblem ohne Gesicht ist, wird das Emblem animiert oder eine davon getrennte, klar als Interpretation gekennzeichnete Figur gestaltet; eine echte Person wird nicht aus einem nicht vorhandenen Gesicht erfunden.
+- Der Lernbegleiter kann medizinische Begriffe, geprüfte Artikel und anatomische Lernpfade vorlesen, auf Wunsch Fragen erklären und passende anatomische Strukturen im 3D-Viewer hervorheben.
+- Die anatomische Guide-Figur, das vollständige Anatomiemodell und die Patientenakte bleiben getrennte Asset- und Datenbereiche. Anatomie-GLBs werden nicht als Avatar-Körper verwendet.
+- Die Stimme und Lippenbewegung müssen zu einer tatsächlichen Audio-/Phonemspur passen. Eine statische Grafik oder ein Avatar-Clip ersetzt keine echte Sprach-/Gesangsproduktion.
+- Nutzerfotos, Webcam-Tracking und externe KI-/Voice-Provider dürfen nur nach sichtbarer Berechtigung und passender Einwilligung verwendet werden. Kein automatischer Kamera-/Mikrofonstart und keine pauschale Übertragung von Patientendaten.
+- Der Begleiter stellt keine Diagnose, verordnet keine Medikamente und gibt keine ungeprüfte Dosierung aus. Medizinische Inhalte bleiben quellen- und versionsgebunden und fachlich prüfpflichtig.
+
+Die vollständige appübergreifende Avatar-/Performer-Spezifikation und die zugehörigen Abnahmetests stehen in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md, Abschnitt 13](./HALDO_PRODUCT_ROADMAP_BACKLOG.md).
