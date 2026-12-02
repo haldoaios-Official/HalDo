@@ -34,7 +34,7 @@ Die verbindliche Freigabe bleibt `docs/HALDO_APP_ACCEPTANCE_GATE.md`.
 ## 3. Priorität P0 – HalDo 3D Anatomie Pro Max vollständig ausbauen
 
 **Bestehende App:** `anatomy` / HalDo 3D Anatomie Pro Max  
-**A–Z-Zuordnung:** D – Dokumente & Daten bzw. aktuelle Registry-Zuordnung gemäß Live-Mapping; vor einer Änderung immer die tatsächliche Kategorie aus dem aktuellen Repository lesen.  
+**A–Z-Zuordnung:** D – Dokumente & Daten (bestehende Zuordnung laut Integrationshistorie); vor jeder Änderung den aktuellen Live-Mapping-Test erneut ausführen.  
 **Status:** Bestehende Teilintegration; Vollständigkeit der anatomischen Abdeckung und Modellherkunft offen.
 
 ### 3.1 Gewünschte anatomische Abdeckung
