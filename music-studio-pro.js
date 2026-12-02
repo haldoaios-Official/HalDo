@@ -16,7 +16,7 @@
     {id:'piano',name:'Piano Roll',kind:'synth',color:'#60a5fa',vol:.48,pan:0}
   ];
   var DEFAULT = {
-    projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[],
+    projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[], audioClips:[],
     tracks: TRACKS.reduce(function (a,t) {
       a[t.id] = {steps:Array.from({length:16},function(){return false;}),vol:t.vol,pan:t.pan,mute:false,solo:false,send:.35};
       return a;
@@ -42,6 +42,7 @@
       state.projectName=String(saved.projectName||DEFAULT.projectName).slice(0,80)||DEFAULT.projectName;
       state.bpm=Math.max(40,Math.min(240,Number(saved.bpm)||110));
       state.audioAssets=Array.isArray(saved.audioAssets)?saved.audioAssets.filter(function(a){return a&&typeof a.id==='string'&&typeof a.name==='string';}).slice(0,200).map(function(a){return {id:a.id.slice(0,100),name:a.name.slice(0,180),type:String(a.type||'audio/*').slice(0,100),size:Math.max(0,Number(a.size)||0),duration:Math.max(0,Number(a.duration)||0),channels:Math.max(0,Number(a.channels)||0),sampleRate:Math.max(0,Number(a.sampleRate)||0)};}):[];
+      state.audioClips=Array.isArray(saved.audioClips)?saved.audioClips.filter(function(c){return c&&typeof c.id==='string'&&typeof c.assetId==='string'&&state.audioAssets.some(function(a){return a.id===c.assetId;});}).slice(0,64).map(function(c){return {id:c.id.slice(0,100),assetId:c.assetId.slice(0,100),bar:Math.max(0,Math.min(7,Math.floor(Number(c.bar)||0))),gain:Math.max(0,Math.min(1,Number(c.gain)==null?0.8:Number(c.gain))),pan:Math.max(-1,Math.min(1,Number(c.pan)||0))};}):[];
       state.bars=[1,2,4,8].indexOf(Number(saved.bars))>=0?Number(saved.bars):4;
       ['master','reverb','delay'].forEach(function(k){if(Number.isFinite(Number(saved[k])))state[k]=Math.max(0,Math.min(1,Number(saved[k])));});
       if(Array.isArray(saved.pianoNotes))state.pianoNotes=saved.pianoNotes.filter(function(n){return n&&Number.isInteger(n.step)&&n.step>=0&&n.step<16&&Number.isInteger(n.note)&&n.note>=48&&n.note<=83;}).map(function(n){return {step:n.step,note:n.note,velocity:Math.max(.05,Math.min(1,Number(n.velocity)||.75)),duration:Math.max(.05,Math.min(1,Number(n.duration)||.22))};});
@@ -89,7 +90,7 @@
       win=root.closest('.window');
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0;
+      var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
@@ -152,6 +153,15 @@
           tx.onabort=function(){reject(tx.error||new Error('Audiospeicher-Transaktion abgebrochen.'));};
         });});
       }
+      function addAudioClip(assetId){
+        var asset=state.audioAssets.find(function(a){return a.id===assetId;});if(!asset){say('Audiodatei nicht gefunden.');return;}
+        if(state.audioClips.length>=64){say('Maximal 64 Audio-Clips pro Projekt.');return;}
+        var used=state.audioClips.map(function(c){return c.bar;}),bar=0;while(bar<8&&used.indexOf(bar)>=0)bar++;
+        if(bar>=8)bar=0;
+        state.audioClips.push({id:'clip-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),assetId:assetId,bar:bar,gain:.8,pan:0});
+        save();render();bind();say(asset.name+' wurde in Takt '+(bar+1)+' eingefügt.');
+      }
+      function removeAudioClip(clipId){state.audioClips=state.audioClips.filter(function(c){return c.id!==clipId;});save();render();bind();say('Audio-Clip aus dem Arrangement entfernt.');}
       function stopAssetPreview(){
         previewToken++;var source=previewSource,ctx=previewContext;previewSource=null;previewContext=null;
         if(source){source.onended=null;try{source.stop();}catch(e){}}
@@ -238,6 +248,9 @@
         }else if(tab==='arrangement'){
           out+='<div class="hdms-card"><b>Arrangement-Timeline · 8 Takte</b><div class="hdms-muted">Wähle für jeden Takt ein Pattern. Leere Takte bleiben still. Die Reihenfolge gilt für Wiedergabe sowie WAV- und MIDI-Export.</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px">';
           for(var bar=0;bar<8;bar++){var selectedId=state.arrangement[bar]||'';out+='<label class="hdms-card" style="margin:0;padding:9px"><b>Takt '+(bar+1)+'</b><select class="hdms-number" data-arrangement-bar="'+bar+'" style="width:100%;margin-top:7px"><option value="">— Stille —</option>';state.patterns.forEach(function(p){out+='<option value="'+esc(p.id)+'" '+(p.id===selectedId?'selected':'')+'>'+esc(p.name)+'</option>';});out+='</select></label>';}
+          out+='</div><div class="hdms-card"><b>Audio-Clips · '+state.audioClips.length+'</b><div class="hdms-muted">Importierte Audiodateien werden an der gewählten Taktposition in Echtzeit und im WAV-Export verwendet.</div>';
+          if(!state.audioClips.length)out+='<div class="hdms-muted">Noch keine Audio-Clips. Importiere eine Datei im Tab „Audio-Dateien“ und füge sie dort zum Arrangement hinzu.</div>';
+          state.audioClips.forEach(function(c){var asset=state.audioAssets.find(function(a){return a.id===c.assetId;});out+='<div class="hdms-row" style="justify-content:space-between;padding:7px 0;border-top:1px solid rgba(120,180,220,.16)"><span style="min-width:0;flex:1"><b>'+esc(asset?asset.name:'Fehlende Audiodatei')+'</b><span class="hdms-muted"> · Takt '+(c.bar+1)+'</span></span><select class="hdms-number" data-clip-bar="'+esc(c.id)+'" aria-label="Audio-Clip Taktposition"><option value="0" '+(c.bar===0?'selected':'')+'>Takt 1</option><option value="1" '+(c.bar===1?'selected':'')+'>Takt 2</option><option value="2" '+(c.bar===2?'selected':'')+'>Takt 3</option><option value="3" '+(c.bar===3?'selected':'')+'>Takt 4</option><option value="4" '+(c.bar===4?'selected':'')+'>Takt 5</option><option value="5" '+(c.bar===5?'selected':'')+'>Takt 6</option><option value="6" '+(c.bar===6?'selected':'')+'>Takt 7</option><option value="7" '+(c.bar===7?'selected':'')+'>Takt 8</option></select><button class="hdms-btn" data-clip-remove="'+esc(c.id)+'">Entfernen</button></div>';});
           out+='</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn" id="hdms-arrangement-fill">Aktives Pattern auf alle Takte</button><button class="hdms-btn" id="hdms-arrangement-clear">Timeline leeren</button></div></div>';
         }else if(tab==='piano'){
           out+='<div class="hdms-card"><b>Piano Roll · C3–B5</b><div class="hdms-muted">Klicke ein Feld, um eine MIDI-Note zu setzen oder zu entfernen. Piano-Noten werden beim Abspielen und Export entsprechend der Arrangement-Reihenfolge verwendet.</div><div style="overflow-x:auto;margin-top:10px"><div style="display:grid;grid-template-columns:52px repeat(16,minmax(18px,1fr));gap:3px;min-width:420px">';
@@ -247,7 +260,7 @@
           out+='<div class="hdms-card"><b>Audio-Dateien importieren</b><div class="hdms-muted">Audiodateien werden decodiert und lokal in IndexedDB gespeichert (max. 20 MB und 180 Sekunden). Projekt-JSON enthält keine Audiodatei.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-audio-import-trigger">＋ Audiodatei importieren</button><input id="hdms-audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac" style="display:none"></div></div>';
           out+='<div class="hdms-card"><b>Lokale Audio-Bibliothek · '+state.audioAssets.length+'</b>';
           if(!state.audioAssets.length)out+='<div class="hdms-muted">Noch keine Audiodateien importiert.</div>';
-          state.audioAssets.forEach(function(a){out+='<div class="hdms-row" style="justify-content:space-between;border-top:1px solid rgba(120,180,220,.16);padding:9px 0"><div style="min-width:0;flex:1"><b>'+esc(a.name)+'</b><div class="hdms-muted">'+(a.duration||0).toFixed(1)+' s · '+Math.round((a.size||0)/1024)+' KB · '+esc(a.type)+'</div></div><button class="hdms-btn" data-audio-play="'+esc(a.id)+'">▶ Anhören</button></div>';});
+          state.audioAssets.forEach(function(a){out+='<div class="hdms-row" style="justify-content:space-between;border-top:1px solid rgba(120,180,220,.16);padding:9px 0"><div style="min-width:0;flex:1"><b>'+esc(a.name)+'</b><div class="hdms-muted">'+(a.duration||0).toFixed(1)+' s · '+Math.round((a.size||0)/1024)+' KB · '+esc(a.type)+'</div></div><button class="hdms-btn" data-audio-play="'+esc(a.id)+'">▶ Anhören</button><button class="hdms-btn" data-audio-add="'+esc(a.id)+'">＋ Zum Arrangement</button></div>';});
           out+='<div class="hdms-muted">Die Dateien bleiben auf diesem Browser/Gerät gespeichert. Für Projekttransfer müssen Audio-Assets später als Paket exportiert werden.</div></div>';
         }else if(tab==='mixer'){
           out+='<div class="hdms-card"><b>Spur-Mixer</b><div class="hdms-muted">Lautstärke, Panorama, Stummschaltung und Solo pro Spur</div>';
@@ -259,15 +272,16 @@
         panel.innerHTML=out;
       }
       function makeGraph(ctx){
-        var master=ctx.createGain(),analyser=ctx.createAnalyser(),reverb=ctx.createConvolver(),delay=ctx.createDelay(1),delayFb=ctx.createGain(),delayWet=ctx.createGain(),revWet=ctx.createGain(),tracks={};
+        var master=ctx.createGain(),analyser=ctx.createAnalyser(),reverb=ctx.createConvolver(),delay=ctx.createDelay(1),delayFb=ctx.createGain(),delayWet=ctx.createGain(),revWet=ctx.createGain(),samplePan=ctx.createStereoPanner(),sampleGain=ctx.createGain(),tracks={};
         master.gain.value=state.master;analyser.fftSize=128;
         var ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.35),ctx.sampleRate);
         for(var c=0;c<2;c++){var data=ir.getChannelData(c);for(var n=0;n<data.length;n++)data[n]=(Math.random()*2-1)*Math.pow(1-n/data.length,2.4);}
         reverb.buffer=ir;delay.delayTime.value=.27;delayFb.gain.value=.24;delayWet.gain.value=state.delay;revWet.gain.value=state.reverb;
         delay.connect(delayFb);delayFb.connect(delay);delay.connect(delayWet);delayWet.connect(master);reverb.connect(revWet);revWet.connect(master);
+        samplePan.connect(sampleGain);sampleGain.connect(master);sampleGain.gain.value=1;
         master.connect(analyser);analyser.connect(ctx.destination);
         TRACKS.forEach(function(t){var input=ctx.createGain(),pan=ctx.createStereoPanner(),gain=ctx.createGain(),sendR=ctx.createGain(),sendD=ctx.createGain();input.connect(pan);pan.connect(gain);gain.connect(master);pan.connect(sendR);sendR.connect(reverb);pan.connect(sendD);sendD.connect(delay);tracks[t.id]={input:input,pan:pan,gain:gain,sendR:sendR,sendD:sendD};});
-        return {master:master,analyser:analyser,tracks:tracks,ctx:ctx,revWet:revWet,delayWet:delayWet};
+        return {master:master,analyser:analyser,tracks:tracks,ctx:ctx,revWet:revWet,delayWet:delayWet,samplePan:samplePan,sampleGain:sampleGain};
       }
       function syncGraph(g,source,at){var tracks=(source&&source.tracks)||state.tracks,when=at==null?g.ctx.currentTime:at;g.master.gain.setTargetAtTime(state.master,when,.015);g.revWet.gain.setTargetAtTime(state.reverb,when,.015);g.delayWet.gain.setTargetAtTime(state.delay,when,.015);var live=activeTracks(tracks);TRACKS.forEach(function(t){var x=tracks[t.id],n=g.tracks[t.id];n.gain.gain.setTargetAtTime(live.indexOf(t)>=0?1:0,when,.005);n.pan.pan.setTargetAtTime(x.pan,when,.005);n.sendR.gain.setTargetAtTime(x.sendR == null ? 0.35 : x.sendR,when,.005);n.sendD.gain.setTargetAtTime(x.sendD == null ? 0.35 : x.sendD,when,.005);});}
       function midi(n){return 440*Math.pow(2,(n-69)/12);}
@@ -294,18 +308,34 @@
         });
       }
       function patternById(id){return state.patterns.find(function(p){return p.id===id;})||null;}
+      async function loadAudioClipBuffers(ctx){
+        var next={};
+        for(var i=0;i<state.audioClips.length;i++){
+          var clip=state.audioClips[i];if(next[clip.assetId])continue;
+          var record=await mediaRequest('readonly',function(store){return store.get(clip.assetId);});
+          if(!record||!record.data)throw new Error('Audio-Asset fehlt: '+clip.assetId+'. Bitte Datei erneut importieren.');
+          next[clip.assetId]=await ctx.decodeAudioData(record.data.slice(0));
+        }
+        audioClipBuffers=next;return next;
+      }
+      function scheduleAudioClips(ctx,g,barIndex,when){
+        state.audioClips.filter(function(c){return c.bar===barIndex;}).forEach(function(clip){
+          var buffer=audioClipBuffers[clip.assetId];if(!buffer)throw new Error('Audio-Clip konnte nicht geladen werden: '+clip.assetId);
+          var source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=clip.gain;g.samplePan.pan.setValueAtTime(clip.pan,when);source.connect(gain);gain.connect(g.samplePan);source.start(when);
+        });
+      }
       function stop(){
         playing=false;if(timer){clearInterval(timer);timer=null;}if(raf){cancelAnimationFrame(raf);raf=0;}if(playBtn)playBtn.textContent='▶ Wiedergabe';
         if(audio){var old=audio;audio=null;graph=null;try{old.close();}catch(e){}}
         say('Wiedergabe gestoppt.');
       }
-      function start(){
+      async function start(){
         if(playing)return;
         var AC=window.AudioContext||window.webkitAudioContext;if(!AC){say('Dieser Browser unterstützt Web Audio nicht.');return;}
-        try{audio=new AC();graph=makeGraph(audio);syncGraph(graph);if(audio.state==='suspended')audio.resume();}catch(e){say('Audio konnte nicht gestartet werden: '+e.message);return;}
+        try{audio=new AC();graph=makeGraph(audio);syncGraph(graph);await loadAudioClipBuffers(audio);if(audio.state==='suspended')await audio.resume();}catch(e){if(audio){try{audio.close();}catch(ignore){}audio=null;graph=null;}say('Audio konnte nicht gestartet werden: '+e.message);return;}
         playing=true;step=0;var interval=(60/state.bpm)/4,started=audio.currentTime+.04;
         if(playBtn)playBtn.textContent='⏸ Pause';
-        timer=setInterval(function(){if(!playing||!audio||!graph)return;var at=started+step*interval,barIndex=Math.floor(step/16),pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);step++;if(step>=128){step=0;started=audio.currentTime+.04;}},Math.max(20,interval*1000));
+        timer=setInterval(function(){if(!playing||!audio||!graph)return;var at=started+step*interval,barIndex=Math.floor(step/16),pattern=patternById(state.arrangement[barIndex]);if(pattern)schedule(audio,graph,step%16,Math.max(audio.currentTime+.008,at),pattern);if(step%16===0)scheduleAudioClips(audio,graph,barIndex,Math.max(audio.currentTime+.008,at));step++;if(step>=128){step=0;started=audio.currentTime+.04;}},Math.max(20,interval*1000));
         function draw(){if(!playing||!graph)return;raf=requestAnimationFrame(draw);var canvas=root.querySelector('#hdms-viz');if(!canvas)return;var c=canvas.getContext('2d'),arr=new Uint8Array(graph.analyser.frequencyBinCount);graph.analyser.getByteFrequencyData(arr);c.clearRect(0,0,canvas.width,canvas.height);var w=canvas.width/arr.length;for(var i=0;i<arr.length;i++){var h=arr[i]/255*canvas.height;c.fillStyle='#22d3ee';c.fillRect(i*w,canvas.height-h,Math.max(1,w-2),h);}}
         draw();say('Arrangement läuft · '+state.bpm+' BPM · 8 Takte');
       }
@@ -317,7 +347,8 @@
         try{
           var Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('OfflineAudioContext wird nicht unterstützt.');
           var stepDur=60/state.bpm/4,total=stepDur*16*8,rate=44100,ctx=new Offline(2,Math.ceil((total+.8)*rate),rate),g=renderExportGraph(ctx);
-          for(var bar=0;bar<8;bar++){var pattern=patternById(state.arrangement[bar]);if(!pattern)continue;for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);}
+          await loadAudioClipBuffers(ctx);
+          for(var bar=0;bar<8;bar++){var pattern=patternById(state.arrangement[bar]);if(pattern)for(var i=0;i<16;i++)schedule(ctx,g,i,bar*16*stepDur,pattern);scheduleAudioClips(ctx,g,bar,bar*16*stepDur);}
           var buffer=await ctx.startRendering(),channels=buffer.numberOfChannels,length=buffer.length,dataSize=length*channels*2,ab=new ArrayBuffer(44+dataSize),v=new DataView(ab);
           function str(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
           str(0,'RIFF');v.setUint32(4,36+dataSize,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,dataSize,true);
@@ -369,6 +400,9 @@
         if(audioImport&&audioFile)audioImport.addEventListener('click',function(){audioFile.click();});
         if(audioFile)audioFile.addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(file)importAudioFile(file);});
         panel.querySelectorAll('[data-audio-play]').forEach(function(el){el.addEventListener('click',function(){playAsset(el.getAttribute('data-audio-play'));});});
+        panel.querySelectorAll('[data-audio-add]').forEach(function(el){el.addEventListener('click',function(){addAudioClip(el.getAttribute('data-audio-add'));});});
+        panel.querySelectorAll('[data-clip-remove]').forEach(function(el){el.addEventListener('click',function(){removeAudioClip(el.getAttribute('data-clip-remove'));});});
+        panel.querySelectorAll('[data-clip-bar]').forEach(function(el){el.addEventListener('change',function(){var clip=state.audioClips.find(function(c){return c.id===el.getAttribute('data-clip-bar');});if(clip){clip.bar=Math.max(0,Math.min(7,Number(el.value)||0));save();render();bind();say('Audio-Clip auf Takt '+(clip.bar+1)+' verschoben.');}});});
         var ex=panel.querySelector('#hdms-export');if(ex)ex.addEventListener('click',exportWav);
         var midi=panel.querySelector('#hdms-midi-export');if(midi)midi.addEventListener('click',exportMidi);
       }
