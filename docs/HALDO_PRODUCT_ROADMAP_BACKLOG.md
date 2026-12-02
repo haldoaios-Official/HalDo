@@ -640,8 +640,8 @@ Ein transportables Paket soll eine ZIP-Datei mit versioniertem Manifest, Projekt
 
 ### Status
 - **Dokumentiert:** Paketvertrag, Sicherheitsregeln und Abnahmetests.
-- **Bibliotheksprüfung:** `fflate@0.8.3` wurde wegen eines gemeldeten ZIP64-Größen-/Speicherallokationsproblems nicht als Reader freigegeben. `JSZip@3.10.2` ist der nächste Prototyp-Kandidat; auch er ist noch keine freigegebene Runtime-Abhängigkeit.
+- **Bibliotheksprüfung:** `fflate@0.8.3` wurde wegen eines gemeldeten ZIP64-Größen-/Speicherallokationsproblems verworfen. `JSZip@3.10.2` ist wegen vollständiger In-Memory-Verarbeitung für größere Audio-Projekte nicht bevorzugt. `web-jszipp@1.0.8` ist jetzt der bevorzugte Prototyp-Kandidat (MIT, keine Runtime-Abhängigkeiten, Browser-/Stream-APIs und dokumentierte Größenlimits); noch nicht als Runtime-Abhängigkeit freigegeben.
 - **Architekturentscheidung:** [ADR-0001 – ZIP-Bibliothek für portable Musikstudio-Projekte](architecture/ADR-0001-music-project-zip-library.md).
 - **Noch nicht implementiert:** ZIP-Export/-Import und Wiederherstellung in frischem Browserprofil.
-- **Nächster Schritt:** Lokalen, nicht produktiven JSZip-Prototyp mit bytegenauer WAV-Rundreise, Unicode-Dateinamen und Negativtests für beschädigte Archive, doppelte/unsichere Pfade, manipulierte Größenfelder und ZIP-Bomb-Limits aufbauen. Keine selbstgebaute ZIP-/DEFLATE-Implementierung.
+- **Nächster Schritt:** Exaktes `web-jszipp@1.0.8`-Paketartefakt samt SHA-256 und Lizenz prüfen, danach einen nicht produktiven Prototyp mit bytegenauer WAV-Rundreise, Unicode-Dateinamen und Negativtests für beschädigte Archive, doppelte/unsichere Pfade, manipulierte Größenfelder, Speicherlimits und Abbruch aufbauen.
 - **Freigaberegel:** Bis alle Abnahmetests bestanden sind, bleibt die UI-Aussage bestehen, dass Audiodateien browserlokal gespeichert sind und der JSON-Projektexport die Medien nicht mittransportiert.
