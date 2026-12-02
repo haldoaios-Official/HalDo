@@ -1,10 +1,10 @@
 # HalDo Pro Max – Produktlücken- und Duplikat-Audit der vier Kern-Apps
 
-**Prüfdatum:** 01.12.2026  
-**Arbeitszweig:** `fix/main-arztbuch-vault-hardening-20261201`  
-**Ausgangsbasis:** `main` · `68331bd3841fd0d0dc4d87573b1b67de54085a28`  
+**Prüfdatum:** 02.12.2026  
+**Aktueller Stand:** `main` · `928f6a4f772e01adee8e298010fcefcdfb47b426` (PR #40 gemergt; GitHub Pages erfolgreich veröffentlicht, [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715))  
+**Ausgangsbasis der Analyse:** `main` · `68331bd3841fd0d0dc4d87573b1b67de54085a28`  
 **Status:** Bestands- und Anforderungsanalyse mit Umsetzungsnachweis für die erste Patienten-/Fallverwaltungsstufe; keine der vier Apps ist damit vollständig abgenommen.
-**Aktueller Arztbuch-Code-/Teststand:** `79113387464e50d307821526e0b9ed2f952c9d2d` · PR #40, Draft.
+**Arztbuch-Code-/Teststand:** `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand `ab90cf924eae06aa0113637ff90fee3761f9be2c`; PR #40 ist gemergt.
 
 ## 1. Verbindliche Produktregel
 
