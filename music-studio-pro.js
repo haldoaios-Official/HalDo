@@ -317,6 +317,7 @@
         }
         audioClipBuffers=next;return next;
       }
+      // Every arrangement clip gets its own gain/pan chain so overlapping clips cannot alter each other's stereo image.
       function scheduleAudioClips(ctx,g,barIndex,when){
         state.audioClips.filter(function(c){return c.bar===barIndex;}).forEach(function(clip){
           var buffer=audioClipBuffers[clip.assetId];if(!buffer)throw new Error('Audio-Clip konnte nicht geladen werden: '+clip.assetId);
