@@ -10,6 +10,7 @@ on:
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
+      - 'scripts/test-zip-portability-security.mjs'
       - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
@@ -20,6 +21,7 @@ on:
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
+      - 'scripts/test-zip-portability-security.mjs'
       - '.github/workflows/validate-media-studios.yml'
 
 permissions:
@@ -54,6 +56,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test isolated ZIP portability prototype
         run: node scripts/test-zip-portability-prototype.mjs
+      - name: Test ZIP security fixtures
+        run: node scripts/test-zip-portability-security.mjs
       - name: Test ZIP library in real Chromium browser
         run: node scripts/test-zip-portability-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
