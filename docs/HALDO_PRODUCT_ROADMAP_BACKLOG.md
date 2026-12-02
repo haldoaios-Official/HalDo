@@ -512,3 +512,13 @@ Die aktuelle Gap-Analyse bleibt maßgeblich: `music-studio-pro.js` und `video-st
 Video besitzt bereits Clip-Import, Reihenfolge/Trim, Vorschau, Titel-Overlay, WebM-Export und Projektdatei. Offen sind insbesondere echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Transform/Crop, Farbkorrektur, Audio-Mixer/Wellenformen und belastbare Exportabnahme mit realen Quellclips.
 
 **Arbeitsregel:** Vor einer Funktionsänderung die aktuellen Module und den bestehenden Browser-Test vollständig prüfen. Eine Erweiterung muss den vorhandenen Projekt-/Speichervertrag erhalten, eine gezielte Regression ergänzen und darf nicht als vollständige DAW bzw. NLE bezeichnet werden, solange die jeweiligen Produktionsabläufe fehlen.
+
+### Nachweis – Media-Studio-CI auf main (02.12.2026)
+- [x] Workflow `.github/workflows/validate-media-studios.yml` so erweitert, dass Änderungen an den aktiven Studio-Modulen, `index.html`, dem Regressionstest und dem Workflow selbst auch bei Push auf `main` geprüft werden.
+- [x] Commit `44838652e202acb38314422f83b3b1ff4c4e701f`: Syntaxprüfungen für Musik- und Videomodul bestanden; FFmpeg und Playwright/Chromium erfolgreich eingerichtet; aktiver Chromium-Regressionstest erfolgreich.
+- [x] Musikstudio: Groove/Arrangement mit acht Takten, Start/Stopp der Web-Audio-Wiedergabe, valider 44,1-kHz-PCM-WAV-Export, MIDI-Header, Projekt-Export/-Import und Wiederöffnung mit persistierter BPM-Einstellung geprüft.
+- [x] Videostudio: generierten WebM-Testclip unabhängig im Chromium-Decoder geprüft, über den aktiven Import geladen, Vorschau-Metadaten gelesen, MediaStream-Setupfehler mit wiederhergestellter Export-Schaltfläche geprüft und echten WebM-Export mit Video-/Audiostreams sowie FFmpeg-Decodierung verifiziert.
+- [x] Ergebnis: 12/12 benannte Chromium-Checks erfolgreich; keine ungefangenen JavaScript-Laufzeitfehler in diesen Testabläufen.
+- [ ] Noch nicht abgenommen: vollständige DAW-/NLE-Funktionalität, reale Mikrofon-/Line-Aufnahme, Audio-/Sample-Import in das Musikprojekt, MIDI-Import, Mehrspur-Audio-/Video-Timeline, Automation, Undo/Redo, professionelle Instrument-/Effektketten und umfangreiche Exportprofile. Der erfolgreiche Test gilt nur für die konkret genannten Abläufe.
+- [ ] Nächster Umsetzungsschritt: Musikstudio-Audioimport und Aufnahmefähigkeit getrennt technisch prüfen; vor Implementierung vorhandene Projekt-/Speicherverträge und Browserberechtigungs-/Cleanup-Pfade absichern. Keine neue parallele App oder Registry-ID anlegen.
+
