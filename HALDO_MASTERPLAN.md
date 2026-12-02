@@ -446,3 +446,9 @@ Die fortlaufende Anforderungs- und Recherchebasis liegt ab sofort in **[docs/HAL
 5. Gemeinsame HalDo-AI-/Cyborg-Schnittstelle und danach Creator Asset Hub/Cross-Studio.
 
 Die detaillierten Anforderungen, Browser-API-Quellen, medizinischen Standards und Abnahmekriterien sind in der verlinkten Roadmap festgehalten. Der Inhalt ist Planung, kein Fertigstellungsnachweis.
+
+
+### Living Identity und Performer Stage – Nutzerwunsch 02.12.2026
+Die lebendige HalDo-Identität wird als gemeinsamer, geplanter Plattformbaustein **HalDo Living Cast Engine** für Arztbuch, Anatomie, Musik- und Videostudio ausgebaut. `logo.png` bleibt als Original unverändert; berechtigte Bildableitungen, sprechende 2D-/2.5D-Porträts und rigged 3D-Human-/Android-/Cyborg-Performer werden getrennte Assets. Musikstudio soll einzeln oder gruppenweise Sängerinnen/Sänger, Duette, gemischte Gruppen, Chöre und Instrumentalisten mit eigenen Audio-/MIDI-/Animationsspuren unterstützen; Lippen- und Instrumentbewegungen müssen zum echten Audio-/Noten-Timecode passen. Videostudio verwendet denselben Performer-Katalog für Darsteller, Dialog, Szenen und Kameraeinstellungen. Arztbuch/Anatomie erhalten optional einen sprechenden Lernbegleiter, aber Avatar-, Anatomie- und Patientendaten bleiben strikt getrennt.
+
+**Ist-Befund:** `haldo-living-identity.js` und `haldo-identity-bridge.js` sind eingebunden, liefern jedoch Identitäts-/Emotionszustände und Ereignisse, keine nachgewiesene 3D-Gesichts-/Gesangssynchronisation. `haldo-human-3d-engine.js` ist im aktuellen `index.html` nicht eingebunden; die darin referenzierten Avatar-GLBs konnten auf `main` nicht als Dateien bestätigt werden. Die vollständige Spezifikation und die Abnahmekriterien stehen in Abschnitt 13 von `docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md`. Dieses Ziel ist geplant und nicht implementiert/freigegeben.
