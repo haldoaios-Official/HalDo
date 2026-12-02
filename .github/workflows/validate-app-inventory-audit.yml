@@ -21,6 +21,8 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
+      - 'haldo-product-roadmap.json'
+      - 'scripts/test-product-roadmap-contract.mjs'
       - 'app-acceptance-evidence.json'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
@@ -55,6 +57,8 @@ jobs:
         run: node scripts/test-app-acceptance-gate.mjs
       - name: Require source-backed triage for unresolved A-Z plan IDs
         run: node scripts/test-app-triage.mjs
+      - name: Validate persisted HalDo product roadmap and System Center contract
+        run: node scripts/test-product-roadmap-contract.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
       - name: Run dedicated 3D Anatomy launcher contract
