@@ -8,6 +8,7 @@ on:
       - 'video-studio-pro.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
+      - 'scripts/test-zip-portability-prototype.mjs'
       - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
@@ -46,7 +47,9 @@ jobs:
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q 'libvpx' || (echo 'FFmpeg libvpx encoder is required' && exit 1)
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright web-jszipp@1.0.8
           npx playwright install --with-deps chromium
+      - name: Test isolated ZIP portability prototype
+        run: node scripts/test-zip-portability-prototype.mjs
       - name: Test active Music and Video Studio modules in Chromium
         run: node scripts/test-native-media-studios.mjs
