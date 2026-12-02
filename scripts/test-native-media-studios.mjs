@@ -210,25 +210,39 @@ try {
   const clipPan = reopenedMusic.locator('[data-clip-pan]').first();
   await clipGain.evaluate(el => { el.value = '50'; el.dispatchEvent(new Event('input', {bubbles:true})); });
   await clipPan.evaluate(el => { el.value = '-50'; el.dispatchEvent(new Event('input', {bubbles:true})); });
+  await reopenedMusic.locator('[data-clip-trim-start]').fill('0.02');
+  await reopenedMusic.locator('[data-clip-trim-start]').dispatchEvent('change');
+  await reopenedMusic.locator('[data-clip-trim-end]').fill('0.08');
+  await reopenedMusic.locator('[data-clip-trim-end]').dispatchEvent('change');
   const clipMix = await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1').audioClips[0]);
   assert.equal(clipMix.gain, 0.5);
   assert.equal(clipMix.pan, -0.5);
+  assert.equal(clipMix.trimStart, 0.02);
+  assert.equal(clipMix.trimEnd, 0.08);
+  await reopenedMusic.locator('#hdms-arrangement-clear').click();
   await reopenedMusic.locator('[data-tab="master"]').click();
   const clipWavPromise = page.waitForEvent('download');
   await reopenedMusic.locator('#hdms-export').click();
   const clipWavDownload = await clipWavPromise;
   const clipWav = await fs.readFile(await clipWavDownload.path());
   assert.equal(clipWav.toString('ascii', 0, 4), 'RIFF');
-  const clipFrames = Math.min(2205, Math.floor(clipWav.readUInt32LE(40) / 4));
-  let sineReal = 0, sineImag = 0;
-  for (let i = 0; i < clipFrames; i++) {
-    const sample = clipWav.readInt16LE(44 + i * 4) / 32768;
-    const phase = 2 * Math.PI * 440 * i / 44100;
-    sineReal += sample * Math.cos(phase);
-    sineImag += sample * Math.sin(phase);
-  }
-  const toneAmplitude = 2 * Math.hypot(sineReal, sineImag) / clipFrames;
-  assert.ok(toneAmplitude > 0.04, 'WAV-Export enthält den importierten 440-Hz-Audio-Clip trotz eingestellter Clip-Lautstärke/Panorama nicht hörbar: ' + toneAmplitude);
+  const correlationAmplitude = (fromSeconds, toSeconds) => {
+    const from = Math.floor(fromSeconds * 44100), to = Math.floor(toSeconds * 44100);
+    let real = 0, imag = 0;
+    for (let i = from; i < to; i++) {
+      const sample = clipWav.readInt16LE(44 + i * 4) / 32768;
+      const phase = 2 * Math.PI * 440 * i / 44100;
+      real += sample * Math.cos(phase);
+      imag += sample * Math.sin(phase);
+    }
+    return 2 * Math.hypot(real, imag) / Math.max(1, to - from);
+  };
+  const beforeTrim = correlationAmplitude(0.002, 0.016);
+  const insideTrim = correlationAmplitude(0.025, 0.075);
+  const afterTrim = correlationAmplitude(0.084, 0.098);
+  assert.ok(insideTrim > 0.04, 'WAV-Export enthält den getrimmten 440-Hz-Clip im Schnittbereich nicht: ' + insideTrim);
+  assert.ok(beforeTrim < 0.01, 'Audio vor dem gesetzten Trim-Start ist nicht stumm: ' + beforeTrim);
+  assert.ok(afterTrim < 0.01, 'Audio nach dem gesetzten Trim-Ende ist nicht stumm: ' + afterTrim);
   await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
 
