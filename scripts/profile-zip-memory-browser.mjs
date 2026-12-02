@@ -53,14 +53,32 @@ function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function chromiumRssBytes(cdp) {
-  const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
-  const ids = (processInfo || []).map(item => Number(item.id)).filter(Number.isInteger);
-  if (!ids.length) throw new Error('Chromium did not report process IDs for RSS sampling.');
+function rssSumBytes(ids) {
+  if (!ids.length) return 0;
   const output = execFileSync('ps', ['-o', 'rss=', '-p', ids.join(',')], { encoding: 'utf8' });
   const rssKb = output.trim().split(/\s+/).map(Number).filter(value => Number.isFinite(value) && value >= 0);
-  if (!rssKb.length) throw new Error('Could not read Chromium process RSS via ps.');
+  if (!rssKb.length) return 0;
   return rssKb.reduce((sum, value) => sum + value, 0) * 1024;
+}
+
+async function chromiumRss(cdp) {
+  const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
+  const processes = processInfo || [];
+  const allIds = processes.map(item => Number(item.id)).filter(Number.isInteger);
+  const rendererIds = processes.filter(item => item.type === 'renderer')
+    .map(item => Number(item.id)).filter(Number.isInteger);
+  if (!allIds.length || !rendererIds.length) {
+    throw new Error('Chromium did not report both browser process IDs and renderer IDs for RSS sampling.');
+  }
+  const totalBytes = rssSumBytes(allIds);
+  const rendererBytes = rssSumBytes(rendererIds);
+  if (!totalBytes || !rendererBytes) throw new Error('Could not read Chromium RSS via ps.');
+  return {
+    totalBytes,
+    rendererBytes,
+    processCount: allIds.length,
+    rendererCount: rendererIds.length
+  };
 }
 
 let serverAddress;
@@ -86,19 +104,26 @@ try {
       await page.goto('http://127.0.0.1:' + serverAddress.port + '/', { waitUntil: 'domcontentloaded' });
       cdp = await browser.newBrowserCDPSession();
 
-      const baselineBytes = await chromiumRssBytes(cdp);
-      let peakBytes = baselineBytes;
+      const baseline = await chromiumRss(cdp);
+      let peakTotalBytes = baseline.totalBytes;
+      let peakRendererBytes = baseline.rendererBytes;
+      let maxProcessCount = baseline.processCount;
+      let maxRendererCount = baseline.rendererCount;
       let sampleCount = 0;
       let sampling = true;
       const sampler = (async () => {
         while (sampling) {
           try {
-            peakBytes = Math.max(peakBytes, await chromiumRssBytes(cdp));
+            const sample = await chromiumRss(cdp);
+            peakTotalBytes = Math.max(peakTotalBytes, sample.totalBytes);
+            peakRendererBytes = Math.max(peakRendererBytes, sample.rendererBytes);
+            maxProcessCount = Math.max(maxProcessCount, sample.processCount);
+            maxRendererCount = Math.max(maxRendererCount, sample.rendererCount);
             sampleCount++;
           } catch {
             // A process can exit between CDP enumeration and ps sampling; the next sample retries.
           }
-          await delay(60);
+          await delay(30);
         }
       })();
 
@@ -181,7 +206,7 @@ try {
         sampling = false;
         await sampler;
       }
-      const finalBytes = await chromiumRssBytes(cdp);
+      const finalSample = await chromiumRss(cdp);
       assert.deepEqual(pageErrors, [], 'Memory profile must not produce browser page errors.');
       assert.equal(outcome.restoredBytes, outcome.totalSourceBytes, 'Every imported test asset must round-trip byte-exactly by checksum and length.');
       assert.ok(sampleCount > 0, 'At least one Chromium process memory sample must be recorded.');
@@ -189,10 +214,16 @@ try {
       results.push({
         scenario: scenario.name,
         ...outcome,
-        chromeRssBaselineMiB: Number((baselineBytes / 1024 / 1024).toFixed(1)),
-        chromeRssPeakMiB: Number((peakBytes / 1024 / 1024).toFixed(1)),
-        chromeRssFinalMiB: Number((finalBytes / 1024 / 1024).toFixed(1)),
-        chromeRssPeakDeltaMiB: Number(((peakBytes - baselineBytes) / 1024 / 1024).toFixed(1)),
+        chromiumProcessRssBaselineMiB: Number((baseline.totalBytes / 1024 / 1024).toFixed(1)),
+        chromiumProcessRssPeakMiB: Number((peakTotalBytes / 1024 / 1024).toFixed(1)),
+        chromiumProcessRssFinalMiB: Number((finalSample.totalBytes / 1024 / 1024).toFixed(1)),
+        chromiumProcessRssPeakDeltaMiB: Number(((peakTotalBytes - baseline.totalBytes) / 1024 / 1024).toFixed(1)),
+        rendererRssBaselineMiB: Number((baseline.rendererBytes / 1024 / 1024).toFixed(1)),
+        rendererRssPeakMiB: Number((peakRendererBytes / 1024 / 1024).toFixed(1)),
+        rendererRssFinalMiB: Number((finalSample.rendererBytes / 1024 / 1024).toFixed(1)),
+        rendererRssPeakDeltaMiB: Number(((peakRendererBytes - baseline.rendererBytes) / 1024 / 1024).toFixed(1)),
+        maxChromeProcessCount: maxProcessCount,
+        maxRendererProcessCount: maxRendererCount,
         rssSamples: sampleCount
       });
     } finally {
