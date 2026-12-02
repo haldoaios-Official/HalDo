@@ -118,3 +118,63 @@ J. KI-Suche, Integration und Betriebssicherheit.
 - Keine echte Patientendatenhaltung in Browser-localStorage oder einer statischen GitHub-Pages-Seite.
 - Keine ePA-/FHIR-/Geräteintegration ohne passende Authentifizierung, Berechtigung, Testumgebung und fachliche Freigabe.
 - Keine klinische Nutzung, bevor Sicherheit, Datenschutz, Recht, Usability und medizinische Qualität geprüft wurden.
+
+## 11. Verbindlicher Ausbaukatalog 3D-Anatomie Pro Max
+
+Die bestehende App-ID und der vorhandene D-Kategorie-Eintrag bleiben erhalten. Es wird keine zweite Anatomie-App für dieselbe Funktion angelegt. Die Anforderungen werden gemeinsam mit `docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md` gepflegt.
+
+### 11.1 Strukturabdeckung
+
+Der 3D-Katalog muss den gesamten menschlichen Körper systematisch erfassen und die sichtbaren Strukturen einzeln nachweisen:
+
+- **Skelett:** Schädel, Neuro-/Viszerokranium, Gehörknöchelchen, Zungenbein, Wirbelsäule mit allen Abschnitten, Kreuz-/Steißbein, Rippen, Brustbein, Schultergürtel, beide oberen Extremitäten einschließlich Hand- und Fingerknochen, Becken und beide unteren Extremitäten einschließlich Fuß- und Zehenknochen.
+- **Gelenke und Stützstrukturen:** Knorpel, Gelenkkapseln, Bänder, Menisken, Bandscheiben, Sehnen und Faszien.
+- **Muskeln:** Kopf/Gesicht, Hals, Rücken, Thorax, Abdomen, Beckenboden, Schulter, Ober-/Unterarm, Hand, Hüfte, Oberschenkel, Unterschenkel und Fuß; oberflächliche und tiefe Schichten.
+- **Nervensystem:** Gehirn, Rückenmark, Hirnhäute, Hirnnerven, Spinalnerven, Plexus, periphere und autonome Nerven.
+- **Kreislauf und Lymphe:** Herzräume, Klappen, Erregungsleitung, große und regionale Arterien/Venen, Lymphgefäße und Lymphknotenregionen.
+- **Atmung und Verdauung:** obere/untere Atemwege, Bronchialbaum, Lungenlappen, Mund/Zähne/Zunge, Speiseröhre, Magen, Dünn-/Dickdarm, Leber, Gallenblase und Pankreas.
+- **Weitere Organsysteme:** Harnwege, weibliche und männliche Fortpflanzungsorgane, endokrine Organe, Sinnesorgane, Hautschichten und ausgewählte Gewebestrukturen.
+- **Profile:** Erwachsene, weibliche/männliche Anatomie sowie pädiatrische Profile mit eindeutiger Alterskennzeichnung und fachlicher Prüfung.
+
+Diese Liste ist das Soll-Inventar, nicht die Behauptung, dass alle Strukturen bereits im aktuell veröffentlichten GLB vorhanden sind.
+
+### 11.2 Pflichtfelder pro anatomischer Struktur
+
+Jede Struktur benötigt nach Möglichkeit eine stabile externe oder interne Kennung, kanonischen deutschen Namen, lateinischen Namen, Synonyme, Organsystem, Körperregion, Seite, Eltern-/Kindbeziehungen, Funktion, Lage, Nachbarstrukturen, Modellreferenz, Mesh-/Node-Zuordnung, Quelle, Lizenz, Version, Prüfstatus und Prüfdatum.
+
+**Wichtig:** Die Zahl der Dateien, Meshes oder GLB-Knoten ist kein Nachweis der anatomischen Vollständigkeit. Die App muss eine Soll-/Ist-Abdeckungsmatrix führen und fehlende bzw. nur schematisch dargestellte Strukturen offen ausweisen.
+
+### 11.3 Pflichtfunktionen des 3D-Viewers
+
+- Einzelne Organsysteme, Gewebe und Schichten ein-/ausblenden, isolieren oder transparent darstellen.
+- Struktur-Suche mit deutschen und lateinischen Namen sowie Synonymen.
+- Anklicken eines einzelnen Knochens, Muskels, Organs, Nervs oder Gefäßes mit Detailkarte.
+- Linke/rechte Seite, Orientierung, Zoom, Drehung, Reset und geeignete Querschnittsansichten.
+- Beschriftungen, geführte Lernpfade, anatomische Quizfragen und Lernfortschritt.
+- Stabiler Kamera-/Bounds-Abgleich bei jedem Profilwechsel; verständliche Fehler- und Retry-Zustände.
+- Derselbe geprüfte Strukturkatalog in eigenständiger Anatomie und eingebettetem Arztbuch-Viewer.
+
+### 11.4 Asset- und Lizenznachweis
+
+Pro GLB/GLTF-Modell werden Herkunft, Autor/Organisation, Lizenztext und Lizenzversion, erlaubte Nutzung, Änderungen, Attribution, Dateihash, Generator, glTF-Version, Erweiterungen, Mesh-/Node-Inventar und Decodieranforderungen protokolliert. Keine Lizenz wird aus einem benachbarten Ordner oder einem anderen Modell abgeleitet. Anatomie-Modelle dürfen nicht als Cyborg-/Avatar-Assets verwendet werden.
+
+## 12. Quellen- und Versionsmanagement medizinischer Inhalte
+
+- ICD-10-GM und OPS werden als versionierte Klassifikationen importiert und mit dem gültigen Stand versehen; die BfArM-Quellen sind maßgeblich für die in Deutschland verwendeten amtlichen Klassifikationen.
+- Arzneimittel- und Sicherheitsinformationen müssen aus geeigneten, datierten und rechtmäßig nutzbaren Quellen stammen. Wirkstoff, Präparat, Stärke und Darreichungsform bleiben getrennte Datensätze.
+- Laborreferenzbereiche sind vom ausführenden Labor, der Methode, dem Material und der Einheit abhängig. Eine universelle Referenzzahl darf nicht als allgemeingültig ausgegeben werden.
+- Jede KI-Erklärung zeigt benutzte Quellen, Aktualität und Unsicherheiten und darf die klinische Entscheidung nicht ersetzen.
+- Für spätere interoperable Schnittstellen ist die Ressourcenherkunft (z. B. Ersteller, Zeitpunkt, verwendete Quelle/Prozess und Version) nachvollziehbar zu dokumentieren; HL7 FHIR Provenance ist eine geeignete Referenz für diesen Herkunftsnachweis.
+
+## 13. Gemeinsame KI-/Cyborg-Integration im Arztbuch
+
+- Die KI darf freigegebene medizinische Wissensartikel und die 3D-Anatomie erklären.
+- Patientenkontext darf nur nach Berechtigungs- und Zweckprüfung und nur im notwendigen Umfang übergeben werden.
+- Keine automatische Diagnose, Behandlungsempfehlung, Arzneimitteldosierung oder Verordnung.
+- Cyborg-Stimme und Avatar sind Bedienoberflächen und erhalten keinen pauschalen Zugriff auf Patientendaten, Mikrofon, Kamera oder externe Dienste.
+- Jede externe KI-Verarbeitung benötigt transparente Provider-/Datenschutzinformation und eine passende Nutzerentscheidung.
+- In der statischen GitHub-Pages-Ausführung keine echten Patientendaten verwenden oder als produktionssicher bewerben.
+
+---
+
+**Verknüpfte Gesamtplanung:** [HalDo Produkt-Roadmap und Ideenregister](./HALDO_PRODUCT_ROADMAP_BACKLOG.md).
