@@ -179,3 +179,20 @@ Die 86 aktiven Registry-Apps müssen alle mindestens einer Kategorie zugeordnet 
 - `.github/workflows/validate-app-inventory-audit.yml` führt den statischen Registry-Vertrag, den System-Center-Browserlauf und den 3D-Anatomie-Launcher-/GLB-Test aus.
 
 **Freigabegrenze:** Die A–Z-Abdeckung bestätigt nur Registry-/Kategorie-Sichtbarkeit. Sie beweist weder, dass jede App alle Fachfunktionen besitzt, noch dass jede Route, Speicherung, Berechtigung und mobile Ansicht vollständig abgenommen ist. PR #40 ist gemergt; alle fünf zugehörigen PR-Validierungsworkflows waren erfolgreich. Weitere Produkt-/Geräteprüfungen und app-spezifische Release-Gates bleiben davon unabhängig offen.
+
+
+## 10. Aktualisierung des Bestands durch main-Stand 02.12.2026
+
+Dieser Abschnitt ergänzt und **überholt die älteren Momentaufnahmen in den Abschnitten 1 bis 8**. Die verbindliche Qualitäts-/Evidenzquelle ist `docs/HALDO_APP_ACCEPTANCE_GATE.md`.
+
+- Aktueller dokumentierter `main`-Commit: `928f6a4f772e01adee8e298010fcefcdfb47b426` (PR #40 integriert).
+- 86 aktive Registry-Apps; 130 eindeutige konfigurierte A–Z-Primärzuordnungen einschließlich geplanter Verweise; 86 registrierte Apps sind in der A–Z-Ansicht sichtbar; 44 zusätzliche A–Z-Kennungen bleiben nicht registrierte Planplätze.
+- 0 Apps sind vollständig freigegeben; 3 Apps sind teilweise browsergetestet (System Center, 3D-Anatomie und Arztbuch); 83 Apps haben noch keine individuelle Funktionsabnahme.
+- Alle 86 registrierten Apps besitzen eine primäre A–Z-Zuordnung; 0 registrierte Apps sind ohne Kategorie.
+- Die Anatomie hat Teilnachweise für Launcher-/GLB-/WebGL-Smoke-Prüfungen. Das ersetzt keine vollständige anatomische Struktur-, Quellen-, Lizenz- oder klinische Fachprüfung.
+- Das Arztbuch besitzt Teilnachweise für Vault-, Edge-Case-, Migration- sowie Patienten-/Fall-Abläufe mit synthetischen Testdaten. Die vollständige Freigabe und produktive Nutzung echter Patientendaten bleiben offen.
+- Musik-/Videostudio: PR #6 ist als native Basisintegration in `main` dokumentiert. PR #25 Living Music & Video Studios ist in der geprüften Bestandsdokumentation ein Draft; insbesondere echte Video-Render-/Exportabnahme, KI-Bildprovider und persistente Asset-Galerie bleiben offene Punkte.
+
+**Quellen und Vorrang:** [HALDO_APP_ACCEPTANCE_GATE.md](./HALDO_APP_ACCEPTANCE_GATE.md), [Merge-Commit 928f6a4](https://github.com/haldoaios-Official/HalDo/commit/928f6a4f772e01adee8e298010fcefcdfb47b426), [GitHub Pages Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).
+
+Diese Zahlen sind ein dokumentierter Snapshot und müssen vor späteren Releases erneut aus dem aktuellen Repository und der Laufzeit abgeleitet werden. Sie beschreiben Sichtbarkeit und Teststatus, nicht die Vollständigkeit jeder Funktion.
