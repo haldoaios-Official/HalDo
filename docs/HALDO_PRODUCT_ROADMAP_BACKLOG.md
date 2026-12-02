@@ -492,3 +492,23 @@ Referenzen:
 13. Jede synthetische/extern generierte Stimme und jedes generierte Bild hat nachvollziehbare Provider-/Lizenz-/Herkunftsmetadaten und wird nicht als echte Live-Aufnahme ausgegeben.
 
 **Fertigstellungsstatus:** Geplant. Kein Performer-Cast, keine vollständige rigged 3D-Avatar-Pipeline, kein Gesangs-Lip-Sync und keine Instrumentalisten-Performance werden derzeit als abgenommen gezählt.
+
+
+## 12. Fortschritt – Bildstruktur und nächste Medien-Studio-Prüfung (02.12.2026)
+
+### Bild-/Avatarstruktur
+- [x] `assets/images/README.md` angelegt und erneut von GitHub abgerufen.
+- [x] `assets/avatars/README.md` angelegt und erneut von GitHub abgerufen.
+- [x] `docs/visual-identity/README.md` angelegt und erneut von GitHub abgerufen.
+- [x] `docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md` angelegt und erneut von GitHub abgerufen.
+- [ ] Persönliche Referenzbilder vom Projektverantwortlichen erhalten und für konkrete Einsatzzwecke freigegeben.
+- [ ] Avatarvarianten aus freigegebenen Referenzen erstellen, Originaldateien getrennt erhalten und Darstellung testen.
+
+Der letzte Struktur-Commit lautet `a5df7c61dd43d231b30916469f6ce521edf14ace`; der GitHub-Pages-Build/Deployment-Lauf #46901257098 ist erfolgreich. Das ist ein Deploymentnachweis für die Dokumentationsänderung, kein App-Funktionsnachweis.
+
+### Nächster Arbeitsblock: Musikstudio und Videostudio
+Die aktuelle Gap-Analyse bleibt maßgeblich: `music-studio-pro.js` und `video-studio-pro.js` sind eigenständige aktive Module. Musik besitzt bereits Sequencer, Piano-Roll, Arrangement, Mixer, Web-Audio-Wiedergabe, WAV-/MIDI-Export und Projekt-JSON/Autosave. Offen sind insbesondere Audio-/Sample-Import, Aufnahme, Audio-Tracks/Wellenformen, MIDI-Import, Automation, Undo/Redo und erweiterte Instrument-/Effektketten.
+
+Video besitzt bereits Clip-Import, Reihenfolge/Trim, Vorschau, Titel-Overlay, WebM-Export und Projektdatei. Offen sind insbesondere echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Transform/Crop, Farbkorrektur, Audio-Mixer/Wellenformen und belastbare Exportabnahme mit realen Quellclips.
+
+**Arbeitsregel:** Vor einer Funktionsänderung die aktuellen Module und den bestehenden Browser-Test vollständig prüfen. Eine Erweiterung muss den vorhandenen Projekt-/Speichervertrag erhalten, eine gezielte Regression ergänzen und darf nicht als vollständige DAW bzw. NLE bezeichnet werden, solange die jeweiligen Produktionsabläufe fehlen.
