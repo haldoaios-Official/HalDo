@@ -27,7 +27,7 @@ Diese Einordnung beschreibt Code und nachgewiesene Tests, nicht den gewünschten
 
 ### Aktiver Bestand
 
-Der tatsächlich gestartete Bereich ist in `index.html` eingebettet. Er verwendet weiterhin denselben Speicherbereich `v154_arztbuch_encrypted_vault` und den vorhandenen Passphrase-geschützten AES-GCM-Tresor. Im PR-40-Arbeitszweig trägt das Modul die interne Version v154.3.0 und zeigt zehn Bereiche:
+Der tatsächlich gestartete Bereich ist in `index.html` eingebettet. Er verwendet weiterhin denselben Speicherbereich `v154_arztbuch_encrypted_vault` und den vorhandenen Passphrase-geschützten AES-GCM-Tresor. Im in `main` integrierten Stand aus PR #40 trägt das Modul die interne Version v154.3.0 und zeigt zehn Bereiche:
 
 1. Übersicht
 2. Patienten
