@@ -52,7 +52,9 @@
         "Fehlende Modelle, Decoderfehler und Ladeabbrüche verständlich anzeigen",
         "Anatomische Benennung, Modellqualität und Lizenz fachlich prüfen"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "partial",
+      "updatedForSystemCenter": true
     },
     {
       "id": "arztbuch-complete",
@@ -90,7 +92,9 @@
         "Datenschutz, Rechtsgrundlage und Backend-Architektur vor echten Patientendaten prüfen",
         "Keine automatische Diagnose, Verordnung oder Dosierungsentscheidung"
       ],
-      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md"
+      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
+      "statusBucket": "partial",
+      "updatedForSystemCenter": true
     },
     {
       "id": "music-studio-daw",
@@ -127,7 +131,9 @@
         "MIDI-Dateien importieren/exportieren und Roundtrip vergleichen",
         "Exportdatei auf Dauer, Header und hörbaren Audioinhalt prüfen"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "base",
+      "updatedForSystemCenter": true
     },
     {
       "id": "video-studio-nle",
@@ -163,7 +169,9 @@
         "Export erneut öffnen und Bild, Ton, Dauer und Framerate prüfen",
         "Abbruch, Codecfehler, Speichergrenzen und fehlende Quellen testen"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "base",
+      "updatedForSystemCenter": true
     },
     {
       "id": "living-cast-engine",
@@ -196,7 +204,9 @@
         "Rigged Modell auf Bones, Expressions, Animationen und Rechte prüfen",
         "Kamera-/Mikrofonverweigerung und GPU-/WebGL-Cleanup testen"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "living-music-stage",
@@ -231,7 +241,9 @@
         "Instrumentbewegung gegen tatsächliche Noten-/Audioereignisse prüfen",
         "Song und Performance-Video mit gemeinsamem Timecode exportieren"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "living-film-world",
@@ -264,7 +276,9 @@
         "Mehrere Kamerawinkel und Takes in einer Timeline prüfen",
         "Export erneut importieren und Bild-/Ton-Synchronität nachweisen"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "living-learning-guide",
@@ -297,7 +311,9 @@
         "Passende Struktur im kanonischen 3D-Viewer hervorheben",
         "Sicherstellen, dass Patientendaten nicht unberechtigt an Avatar/Provider fließen"
       ],
-      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md"
+      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "creator-asset-hub",
@@ -326,7 +342,9 @@
         "Lizenz-/Provenienzmetadaten beim Wiederverwenden erhalten",
         "Beschädigte, zu große oder nicht erlaubte Dateien sicher abweisen"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "ai-context-hub",
@@ -357,7 +375,9 @@
         "Sicherstellen, dass keine Schlüssel in öffentliche Browserdateien gelangen",
         "Jede externe Datenübergabe nachvollziehbar protokollieren"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "cross-studio-scene-graph",
@@ -389,7 +409,9 @@
         "Referenzen nach Speichern/Neuladen korrekt wiederherstellen",
         "Quellmedien und Lizenzinformationen unverändert erhalten"
       ],
-      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     },
     {
       "id": "evidence-graph",
@@ -420,7 +442,9 @@
         "Veraltete oder zurückgezogene Quellen sichtbar markieren",
         "Keine unbestätigten Inhalte als fachlich freigegeben ausgeben"
       ],
-      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md"
+      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
+      "statusBucket": "planned",
+      "updatedForSystemCenter": true
     }
   ]
 }
