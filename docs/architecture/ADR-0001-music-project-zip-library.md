@@ -31,7 +31,7 @@ Die Paketmetadaten nennen Version 1.0.8, MIT-Lizenz, keine Runtime-Abhängigkeit
 - ZIP64-Unterstützung und Web-Streams-Schnittstellen,
 - Browserausgabe als Blob, Stream oder Byte-Array.
 
-**Wichtige Einschränkung:** Das sind Herstellerangaben, keine unabhängige Sicherheitszertifizierung. Die Dokumentation weist außerdem darauf hin, dass bestimmte Stream-Schnittstellen Eintragsdaten zunächst im Speicher puffern. Ein Prototyp muss daher reale Speicherobergrenzen und Abbruchverhalten messen. Das Repository stellt im geprüften Quellpfad noch keine unmittelbar verwendbare Release-Distribution bereit; die exakte npm-Artefaktdatei und deren Prüfsumme müssen vor dem Vendoring geprüft werden.
+**Wichtige Einschränkung:** Das sind Herstellerangaben, keine unabhängige Sicherheitszertifizierung. **Wichtige zusätzliche Einschränkung aus der aktuellen Projekt-README:** Auch die stream-förmigen APIs puffern derzeit den jeweiligen Entry-Payload, das Kompressionsergebnis und das gelesene Archiv im Speicher, bevor die nächste ZIP-Struktur ausgegeben wird. Die Stream-API allein garantiert daher keine speicherschonende Verarbeitung großer DAW-Projekte. Ein Prototyp muss Spitzen-RAM, Abbruchverhalten und realistische Projektgrößen messen; ohne diesen Nachweis ist JSZipp keine Produktionsentscheidung für große Medienpakete. Das Repository stellt im geprüften Quellpfad noch keine unmittelbar verwendbare Release-Distribution bereit; die exakte npm-Artefaktdatei und deren Prüfsumme müssen vor dem Vendoring geprüft werden.
 
 Quellen:
 - https://github.com/JSZipp/JSZipp
@@ -40,7 +40,7 @@ Quellen:
 
 ## Vorläufige Entscheidung
 
-`web-jszipp@1.0.8` ist der bevorzugte Kandidat für einen isolierten Prototyp. Der CI-Lauf [#46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646) hat den Node.js-Prototyp mit 7 Assertions erfolgreich ausgeführt (ZIP-Signatur, Schreiben/Lesen, Unicode, Manifest, bytegenaue Nutzdaten, ungültiges Archiv, Dekompressionslimit). Dies bestätigt noch keine Browser-/Worker-Integration oder Sicherheit gegen gezielt manipulierte Archive. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
+`web-jszipp@1.0.8` bleibt ausschließlich ein Kandidat für isolierte Browser-/API-Prototypen. Wegen der dokumentierten In-Memory-Verarbeitung der Entry-Payloads ist es noch keine bevorzugte Produktionslösung für große DAW-Projekte. Der CI-Lauf [#46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646) hat den Node.js-Prototyp mit 7 Assertions erfolgreich ausgeführt (ZIP-Signatur, Schreiben/Lesen, Unicode, Manifest, bytegenaue Nutzdaten, ungültiges Archiv, Dekompressionslimit). Dies bestätigt noch keine Browser-/Worker-Integration oder Sicherheit gegen gezielt manipulierte Archive. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
 
 ## Sicherheitsregeln unabhängig von der Bibliothek
 
@@ -58,6 +58,7 @@ Quellen:
 - Tatsächliche Browser-API, Worker-Pfade und ESM-Integration in Chromium und einem zweiten Browser testen.
 - Bytegenaue WAV-Rundreise, Unicode-Dateinamen, beschädigte Archive, doppelte Pfade, Traversal-Versuche, manipulierte Größenfelder, übergroße Inhalte und Abbruch prüfen.
 - Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
+- Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; prüfen, ob eine echte inkrementelle/workerbasierte Alternative nötig ist.
 
 ## Nächster Schritt
 
