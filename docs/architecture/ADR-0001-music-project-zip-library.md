@@ -1,6 +1,6 @@
 # ADR-0001: ZIP-Bibliothek für portable Musikstudio-Projekte
 
-- **Status:** JSZipp 1.0.8 als isolierter Prototyp-Kandidat; Node.js- und Chromium-Smoke-Tests bestanden; Sicherheits-Negativtest-Erweiterung läuft; keine Runtime-Abhängigkeit freigegeben
+- **Status:** JSZipp 1.0.8 als isolierter Prototyp getestet; Negativtests und Chromium-Rundreisen bestanden; Speichermessung zeigt deutlichen Peak bei 80 MiB Testdaten; keine Runtime-Abhängigkeit freigegeben
 - **Datum:** 02.12.2026
 - **Geltungsbereich:** HalDo Musik Studio Pro Max, Projektformat und Medienpakete
 
@@ -38,6 +38,31 @@ Quellen:
 - https://www.npmjs.com/package/web-jszipp
 - https://jszipp.github.io/JSZipp/pages/
 
+## Kandidat 4: `@zip.js/zip.js 2.25.1` – Streaming-Vergleichskandidat
+
+Die offizielle Paketmetadaten- und API-Prüfung nennt Version 2.25.1, BSD-3-Clause, keine Runtime-Abhängigkeiten sowie Browser-ESM- und native ESM-Ausgaben. Die Dokumentation zeigt inkrementelles ZIP-Schreiben über `TransformStream` und das Auslesen von Einträgen über `ZipReader` in einen `WritableStream`. Das macht die Bibliothek zu einem sinnvollen Vergleichskandidaten für große Medienpakete, nicht automatisch zu einer sicheren oder speichersparenden Lösung im HalDo-Kontext.
+
+**Sicherheitsgrenze:** Die offizielle Dokumentation weist darauf hin, dass Größenangaben im ZIP-Header nicht vor dem Lesen automatisch als vertrauenswürdig behandelt werden dürfen. Vor einer Extraktion muss die deklarierte `uncompressedSize` geprüft werden; außerdem muss ein eigener begrenzender WritableStream die tatsächlich ausgegebenen entpackten Bytes zählen und bei Überschreitung abbrechen. Die in der Dokumentation erwähnte `Uint8ArrayWriter`-Allokation kann sich an deklarierten Größen orientieren und wird deshalb nicht ungeprüft für fremde ZIP-Dateien eingesetzt. Pfad-, Duplikat-, Eintragsanzahl-, Manifest- und Integritätsprüfungen bleiben eigene HalDo-Aufgaben.
+
+Quellen:
+- https://www.npmjs.com/package/@zip.js/zip.js
+- https://gildas-lormeau.github.io/zip.js/
+- https://gildas-lormeau.github.io/zip.js/api/index.html
+
+**Status:** Noch nicht in HalDo installiert oder getestet. Erst ein isolierter Chromium-Prototyp mit Begrenzung der tatsächlich entpackten Bytes sowie identischen 10-/20-/80-MiB-Szenarien darf einen Vergleich liefern. Vor einer Produktionsentscheidung müssen lokale Worker-/WASM-Dateien, Lizenzbeilage und Paket-Prüfsumme verifiziert werden.
+
+### Chromium-Speicherprofil – JSZipp 1.0.8
+
+Der CI-Lauf [#46997675131](https://github.com/haldoaios-Official/HalDo/actions/runs/46997675131) hat drei synthetische Browser-Rundreisen erfolgreich ausgeführt und Byte-Länge plus Prüfsumme geprüft. Gemessen wurde die RSS-Summe der Chromium-Prozesse sowie der Renderer-Prozess separat:
+
+| Testpaket | Renderer-RSS Ausgang | Renderer-RSS Spitze | Renderer-Zunahme | Chromium-Prozesssumme-Zunahme |
+|---|---:|---:|---:|---:|
+| 1 × 10 MiB | 81,8 MiB | 132,1 MiB | +50,4 MiB | +76,0 MiB |
+| 1 × 20 MiB | 83,0 MiB | 173,0 MiB | +90,0 MiB | +125,6 MiB |
+| 4 × 20 MiB = 80 MiB | 82,1 MiB | 357,4 MiB | +275,3 MiB | +371,8 MiB |
+
+Die Gesamtsumme umfasst Browser-/Renderer-Prozesse und RSS ist keine Messung des exklusiv von der Seite belegten physischen Speichers; gemeinsam genutzte Seiten können in Prozesssummen mehrfach auftauchen. Die Renderer-Messung ist ebenfalls ein grober RSS-Peak aus einem synthetischen Testlauf, keine Browser-unabhängige Garantie. Trotzdem ist die starke Zunahme beim 80-MiB-Test ein klarer Warnhinweis: JSZipp wird nicht für große DAW-Projekte freigegeben, bevor ein echter Vergleich mit einer inkrementellen Alternative und realistischen Projektabläufen durchgeführt wurde.
+
 ## Vorläufige Entscheidung
 
 `web-jszipp@1.0.8` bleibt ausschließlich ein Kandidat für isolierte Browser-/API-Prototypen. Wegen der dokumentierten In-Memory-Verarbeitung der Entry-Payloads ist es noch keine Produktionsentscheidung für große DAW-Projekte. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
@@ -67,7 +92,8 @@ Quellen:
 - Tatsächliche Browser-API, Worker-Pfade und ESM-Integration in Chromium und einem zweiten Browser testen.
 - Bytegenaue WAV-Rundreise, Unicode, beschädigte Archive und Traversal wurden in synthetischen Node-/Chromium-Prototypen teilweise geprüft. Case-only-/NFC-/NFD-Kollisionen, lokale/Central-Directory-Größenmanipulation, Abbruch, Duplikat-IDs und reale ZIP-Archive müssen weiter geprüft werden; der neue Negativtest-Lauf ist noch offen.
 - Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
-- Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; prüfen, ob eine echte inkrementelle/workerbasierte Alternative nötig ist.
+- Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; das JSZipp-Profil im Lauf #46997675131 zeigt beim synthetischen 80-MiB-Projekt +275,3 MiB Renderer-RSS (Ausgang 82,1 MiB, Spitze 357,4 MiB) und macht eine echte inkrementelle Alternative erforderlich.
+- `@zip.js/zip.js@2.25.1` in einem isolierten Chromium-Prototyp mit Stream-Ausgabe, eigenem tatsächlichen Dekompressionslimit, lokalen Worker-/WASM-Dateien und denselben 10-/20-/80-MiB-Szenarien vergleichen; bis zum Abschluss kein Runtime-Einsatz.
 
 ## Nächster Schritt
 
