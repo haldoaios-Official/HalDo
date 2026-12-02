@@ -11,6 +11,7 @@ on:
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
+      - 'scripts/profile-zip-memory-browser.mjs'
       - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
@@ -60,5 +61,7 @@ jobs:
         run: node scripts/test-zip-portability-security.mjs
       - name: Test ZIP library in real Chromium browser
         run: node scripts/test-zip-portability-browser.mjs
+      - name: Profile ZIP memory with 10 MiB, 20 MiB and 80 MiB projects
+        run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
         run: node scripts/test-native-media-studios.mjs
