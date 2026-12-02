@@ -102,7 +102,9 @@ try {
         }
       })();
 
-      const outcome = await page.evaluate(async ({ moduleUrl, sizes }) => {
+      let outcome;
+      try {
+        outcome = await page.evaluate(async ({ moduleUrl, sizes }) => {
         const { ZipWriter, openZip } = await import(moduleUrl);
         const writer = new ZipWriter({ outputAs: 'blob' });
         const sources = [];
@@ -174,10 +176,11 @@ try {
           writeMs,
           readMs
         };
-      }, { moduleUrl: '/vendor/' + relativeEntry, sizes: scenario.sizes });
-
-      sampling = false;
-      await sampler;
+        }, { moduleUrl: '/vendor/' + relativeEntry, sizes: scenario.sizes });
+      } finally {
+        sampling = false;
+        await sampler;
+      }
       const finalBytes = await chromiumRssBytes(cdp);
       assert.deepEqual(pageErrors, [], 'Memory profile must not produce browser page errors.');
       assert.equal(outcome.restoredBytes, outcome.totalSourceBytes, 'Every imported test asset must round-trip byte-exactly by checksum and length.');
