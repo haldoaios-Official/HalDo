@@ -33,7 +33,9 @@ Ein professionelles, lebendiges Betriebssystem im Browser, das auf allen Geräte
 
 ## 🧭 Dauerhafte Projekt-Roadmap
 
-Die verbindliche Entwicklungsgrundlage, A–Z-App-Landschaft, Release-Historie, Designregeln und Prüflisten stehen in **[HALDO_MASTERPLAN.md](./HALDO_MASTERPLAN.md)**. Dieses Dokument ist vor jeder weiteren Änderung zu lesen und aktuell zu halten.\n\nDas fortlaufende Ideenregister mit recherchierten Anforderungen für Anatomie, Arztbuch, Musik, Video sowie die gemeinsame HalDo-AI-/Cyborg-Schicht steht in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Neue Ideen werden dort als geplant dokumentiert und nicht als fertige Apps ausgegeben.
+Die verbindliche Entwicklungsgrundlage, A–Z-App-Landschaft, Release-Historie, Designregeln und Prüflisten stehen in **[HALDO_MASTERPLAN.md](./HALDO_MASTERPLAN.md)**. Dieses Dokument ist vor jeder weiteren Änderung zu lesen und aktuell zu halten.
+
+Das fortlaufende Ideenregister mit recherchierten Anforderungen für Anatomie, Arztbuch, Musik, Video sowie die gemeinsame HalDo-AI-/Cyborg-Schicht steht in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Neue Ideen werden dort als geplant dokumentiert und nicht als fertige Apps ausgegeben.
 
 ## 🚀 Nächste Schritte (Roadmap)
 - [x] Grundgerüst mit HTML/CSS/JS
