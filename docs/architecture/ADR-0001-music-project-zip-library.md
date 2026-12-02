@@ -1,6 +1,6 @@
 # ADR-0001: ZIP-Bibliothek für portable Musikstudio-Projekte
 
-- **Status:** JSZipp 1.0.8 als bevorzugter Prototyp-Kandidat; noch keine Runtime-Abhängigkeit freigegeben
+- **Status:** JSZipp 1.0.8 als bevorzugter Prototyp-Kandidat; isolierter Node.js-Prototyp bestanden; noch keine Runtime-Abhängigkeit freigegeben
 - **Datum:** 02.12.2026
 - **Geltungsbereich:** HalDo Musik Studio Pro Max, Projektformat und Medienpakete
 
@@ -40,7 +40,7 @@ Quellen:
 
 ## Vorläufige Entscheidung
 
-`web-jszipp@1.0.8` ist der bevorzugte Kandidat für einen isolierten Prototyp. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
+`web-jszipp@1.0.8` ist der bevorzugte Kandidat für einen isolierten Prototyp. Der CI-Lauf [#46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646) hat den Node.js-Prototyp mit 7 Assertions erfolgreich ausgeführt (ZIP-Signatur, Schreiben/Lesen, Unicode, Manifest, bytegenaue Nutzdaten, ungültiges Archiv, Dekompressionslimit). Dies bestätigt noch keine Browser-/Worker-Integration oder Sicherheit gegen gezielt manipulierte Archive. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
 
 ## Sicherheitsregeln unabhängig von der Bibliothek
 
@@ -54,6 +54,7 @@ Quellen:
 ## Offene Freigabepunkte
 
 - Exakte npm-Tarball-/Release-Datei, SHA-256 und Lizenzbeilage verifizieren.
+- Browser-/Worker-Integration in Chromium und einem zweiten Browser testen; aktuelle 7-Assertion-Prüfung ist nur ein Node.js-Prototyp.
 - Tatsächliche Browser-API, Worker-Pfade und ESM-Integration in Chromium und einem zweiten Browser testen.
 - Bytegenaue WAV-Rundreise, Unicode-Dateinamen, beschädigte Archive, doppelte Pfade, Traversal-Versuche, manipulierte Größenfelder, übergroße Inhalte und Abbruch prüfen.
 - Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
