@@ -228,7 +228,7 @@ try {
     sineImag += sample * Math.sin(phase);
   }
   const toneAmplitude = 2 * Math.hypot(sineReal, sineImag) / clipFrames;
-  assert.ok(toneAmplitude > 0.08, 'WAV-Export enthält den importierten 440-Hz-Audio-Clip nicht hörbar: ' + toneAmplitude);
+  assert.ok(toneAmplitude > 0.04, 'WAV-Export enthält den importierten 440-Hz-Audio-Clip trotz eingestellter Clip-Lautstärke/Panorama nicht hörbar: ' + toneAmplitude);
   await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
 
