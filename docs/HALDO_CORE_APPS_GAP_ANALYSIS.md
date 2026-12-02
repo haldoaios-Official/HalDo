@@ -236,3 +236,33 @@ Jedes Produkt erhält genau eine kanonische Registry-ID, einen klaren primären 
 5. **Freigegeben:** Version und geprüfter Commit sind dokumentiert, alle maßgeblichen Tests sind grün und eine Veröffentlichung ist ausdrücklich freigegeben.
 
 Keine der vier Kern-Apps wird allein wegen sichtbarer Launcher-Kacheln oder erfolgreicher Teiltests auf Stufe 5 gesetzt.
+
+
+## 12. Living Identity, lebendige Performer und Foto-zu-Avatar – Soll/Ist 02.12.2026
+
+### Tatsächlicher Ist-Befund
+
+- `js/haldo-living-identity.js` wird aus `index.html` geladen und verwaltet Logo-/Avatar-Auswahl, Emotions-/Aktivitätszustände und eine `logoPath`-Einstellung. Die API enthält `startSpeaking()`, `stopSpeaking()`, `startListening()`, `startThinking()` und `setActivity()`. Die aktuelle Datei beweist eine Identity-/UI-Schicht, nicht einen vollständig animierten Menschen, Audio-Lip-Sync oder eine 3D-Sängerbühne.
+- `js/haldo-identity-bridge.js` überträgt Identity-/Emotions-/Aktivitätszustände als Ereignisse. Eine Ereignisbrücke ist noch keine Gesichts-/Körperanimation.
+- `js/haldo-human-3d-engine.js` enthält getrennte Three.js-r128-/GLTFLoader-/AnimationMixer-Ansätze. Sie wird in der geprüften `index.html` nicht eingebunden. Die konfigurierten Dateien `assets/avatars/haldo-human.glb`, `haldo-cyborg.glb`, `haldo-android.glb` und `haldo-robot.glb` konnten über den GitHub-Dateizugriff auf `main` nicht bestätigt werden.
+- Der aktuelle Hauptstand lädt `music-studio-pro.js` und `video-studio-pro.js`; ein gemeinsamer Performer-/Cast-Katalog, Sänger-/Chorbesetzung, Vocal-Track-to-viseme-Zuordnung oder MIDI-to-instrument-performer-Animation ist in der aktuellen Code-Recherche nicht nachgewiesen.
+
+### Zielbild
+
+Ein gemeinsamer Performer-Katalog soll freigegebene `logo.png`-/Porträt-Ableitungen und separate rigged Avatar-Assets für mehrere Apps verfügbar machen. Originale werden niemals überschrieben. Das Musikstudio erhält eine frei konfigurierbare Besetzung (Einzelsänger, Duett, Gruppen/Chor, Instrumentalisten/Band) mit getrennten Vocal-/Instrumentspuren, Performer-IDs und gemeinsamem Timecode. Das Videostudio nutzt dieselben Darsteller in Szenen, Dialogen, Kameraeinstellungen und synchronisierten Exports. Arztbuch und Anatomie erhalten einen optionalen sprechenden Lernbegleiter; anatomische Modelle bleiben separate fachliche Assets und werden nicht als Avatar missbraucht.
+
+### Wichtige technische Unterscheidung
+
+- Ein Foto kann als animiertes Portrait (2D/2.5D) sprechen/singen. Ein einzelnes Foto liefert jedoch nicht zuverlässig einen vollständigen fotorealistischen 3D-Körper mit korrekter Seiten-/Rückansicht und Körper-Rig. Dafür wird ein vorhandenes rigged Modell, ausreichendes Multi-View-/Video-Material oder ein transparenter, geprüfter 3D-Erstellungsdienst benötigt.
+- Rigged GLB/VRM-Modelle brauchen tatsächlich vorhandene Bones, Morphs/Expressions und AnimationClips. Die Dateiendung .glb allein reicht nicht.
+- Face Landmarker kann optionale Gesichtslandmarken/Blendshape-Scores für Motion Capture liefern; dies generiert weder eine Stimme noch eine komplette Körperanimation.
+- Gesangslippen synchronisieren sich zu einer real vorhandenen Audio-/Phonem-/Visemspur. Eine statische Bilddatei erzeugt selbst keinen Song. Instrumentalisten brauchen eine konkrete MIDI-/Audio-Spur und ein getestetes Bewegungs-/Notenmapping.
+- Externe Bild-/Video-/Voice-Provider, synthetische Stimmen und persönliche Abbildungen verlangen transparente Rechte-/Einwilligungs- und Providerregeln. Kamera und Mikrofon starten nicht ohne Nutzeraktion und Browserberechtigung.
+
+### Abnahmegrenze
+
+Original-`logo.png`-Hash unverändert; Import/Export/Löschen berechtigter Fotos; 2.5D-Gesichtsausdrücke; rigged 3D-Modell mit Bones/Expressions/Animationclips; Audio-Lip-Sync mit Seek/Pause/Tempo; Einzel-/Duett-/Gruppen-Performance; Instrumentanimation synchron zur realen MIDI-/Audiotimeline; Mehrdarsteller-Videoexport und Reimport; Rechte-/Consent-Prüfung; Browser-/GPU-/Mobiltests; sicherer Cleanup sämtlicher Kamera-/Mikrofon-/Audio-/WebGL-Ressourcen.
+
+**Status:** Geplant. Die aktuelle Identity-/Bridge-Implementierung bleibt erhalten und ist die Integrationsbasis; eine parallele konkurrierende Avatar-Engine oder falsche Fertigmeldung wird nicht angelegt.
+
+Die detaillierte Produktanforderung steht in [HALDO_PRODUCT_ROADMAP_BACKLOG.md – Abschnitt 13](./HALDO_PRODUCT_ROADMAP_BACKLOG.md).

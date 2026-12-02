@@ -1,0 +1,494 @@
+# HalDo AI OS Pro Max – Produkt-Roadmap, Ideenregister und Ausbauplan
+
+**Stand:** 02.12.2026  
+**Basis:** `main` / `928f6a4f772e01adee8e298010fcefcdfb47b426`  
+**Status dieses Dokuments:** Geplante Anforderungen und Recherche – keine Behauptung, dass die beschriebenen Funktionen bereits implementiert oder freigegeben sind.  
+**Zweck:** Dauerhaftes Projektgedächtnis für neue Ideen, App-Erweiterungen, technische Recherche, Quellen, Prioritäten und nachweisbare Fertigstellung.
+
+## 1. Verbindliche Regel für neue Ideen und Recherche
+
+Jede neue Idee wird im HalDo-Projektgedächtnis als Datensatz festgehalten und vor einer Implementierung geprüft:
+
+1. **Idee erfassen:** Name, Problem, Nutzerwert, betroffene App(s), A–Z-Kategorie und vorgeschlagene stabile ID.
+2. **Bestand abgleichen:** vorhandene Registry, Launcher, Module, Datenhaltung, Masterplan und offene Pull Requests prüfen.
+3. **Recherche durchführen:** technische Machbarkeit, Browser-/Geräteunterstützung, Standards, Sicherheitsgrenzen, Datenquellen, Lizenz- und Rechtefragen sowie relevante vorhandene Lösungen untersuchen.
+4. **Neuheitsgrad ehrlich bewerten:** eine besondere Kombination oder HalDo-spezifische Umsetzung darf als Konzept beschrieben werden. „Weltweit noch nie erfunden“ wird nicht behauptet, solange keine belastbare Neuheits-/Prior-Art-Prüfung existiert.
+5. **Status setzen:** Geplant, In Arbeit, Implementiert – Test offen, Teilweise getestet oder Vollständig freigegeben.
+6. **Abnahmekriterien festlegen:** reale Nutzerabläufe, Speicherung/Wiederöffnung, Fehlerfälle, Berechtigungen, Responsive-Verhalten und passende CI-/Browsernachweise.
+7. **Projektgedächtnis aktualisieren:** Masterplan, diese Roadmap, passende Fachkataloge und – erst nach tatsächlicher Integration – Registry/App-Liste synchron halten.
+
+Neue Ideen erzeugen **keine Fake-Kacheln und keine leeren Registry-Einträge**. Ein geplantes Vorhaben bleibt als Planung sichtbar, bis ein echtes Modul mit Startweg und Abnahmetests existiert.
+
+## 2. Statusbegriffe
+
+| Status | Bedeutung |
+|---|---|
+| Geplant | Als Anforderung und Roadmap-Eintrag dokumentiert; nicht als fertige App nutzbar |
+| In Arbeit | Es existiert ein konkreter Implementierungszweig oder eine klar abgegrenzte Entwicklungsaufgabe |
+| Implementiert – Test offen | Code vorhanden, App-spezifische Nutzung noch nicht ausreichend geprüft |
+| Teilweise getestet | Nur der ausdrücklich dokumentierte Testumfang wurde bestanden |
+| Vollständig freigegeben | Alle App-spezifischen Freigabekriterien sind auf dem geprüften Commit nachgewiesen |
+
+Die verbindliche Freigabe bleibt `docs/HALDO_APP_ACCEPTANCE_GATE.md`.
+
+## 3. Priorität P0 – HalDo 3D Anatomie Pro Max vollständig ausbauen
+
+**Bestehende App:** `anatomy` / HalDo 3D Anatomie Pro Max  
+**A–Z-Zuordnung:** D – Dokumente & Daten (bestehende Zuordnung laut Integrationshistorie); vor jeder Änderung den aktuellen Live-Mapping-Test erneut ausführen.  
+**Status:** Bestehende Teilintegration; Vollständigkeit der anatomischen Abdeckung und Modellherkunft offen.
+
+### 3.1 Gewünschte anatomische Abdeckung
+
+Die App soll den menschlichen Körper systematisch und nicht nur mit einigen sichtbaren Knochen abbilden:
+
+- **Skelett:** Schädel mit Neuro- und Viszerokranium, Gehörknöchelchen und Zungenbein; Wirbelsäule mit Hals-, Brust- und Lendenwirbeln, Kreuz- und Steißbein; Rippen und Brustbein; Schultergürtel; Ober- und Unterarm; Handwurzel-, Mittelhand- und Fingerknochen; Becken; Oberschenkel, Kniescheibe, Schien- und Wadenbein; Fußwurzel-, Mittelfuß- und Zehenknochen.
+- **Gelenk- und Stützsystem:** Gelenkflächen, Gelenkkapseln, Knorpel, Menisken, Bandscheiben, Bänder, Sehnen und Faszien.
+- **Muskelsystem:** oberflächliche und tiefe Muskelschichten; Kopf-/Gesichtsmuskeln, Hals, Rücken, Brust, Bauch, Beckenboden, Schulter, Arme, Hände, Hüfte, Beine und Füße; jeder Muskel mit eindeutiger Struktur-ID.
+- **Nervensystem:** Gehirnregionen, Hirnhäute, Rückenmark, Hirnnerven, Spinalnerven, Plexus, periphere Nerven und autonomes Nervensystem.
+- **Herz-Kreislauf-System:** Herzräume, Klappen, Erregungsleitung, große und regionale Arterien und Venen sowie – soweit das lizenzierte Modell dies hergibt – kleinere Gefäßstrukturen.
+- **Lymphatisches und immunologisches System:** Lymphgefäße, Lymphknotenregionen, Milz, Thymus und weitere zuordenbare Strukturen.
+- **Atmungssystem:** Nase, Nasennebenhöhlen, Rachen, Kehlkopf, Luftröhre, Bronchialbaum und Lungenlappen.
+- **Verdauungssystem:** Mundhöhle, Zähne, Zunge, Speiseröhre, Magen, Dünn-/Dickdarm, Leber, Gallenblase, Pankreas und zugehörige Strukturen.
+- **Harnsystem:** Nieren, Nierenbecken, Harnleiter, Harnblase und Harnröhre.
+- **Fortpflanzungssystem:** weibliche und männliche innere und äußere Strukturen in fachlich passenden Profilen.
+- **Endokrines System und Sinnesorgane:** Schilddrüse, Nebenschilddrüsen, Hypophyse, Nebennieren, Augen, Ohren, Gleichgewichtsorgan und weitere zuordenbare Strukturen.
+- **Haut und Gewebe:** Hautschichten, Unterhaut, Faszien, Fett- und Bindegewebe sowie ausgewählte histologische Lernansichten, sofern geeignete Datenquellen und Modelle vorliegen.
+- **Profile:** erwachsene männliche und weibliche Profile sowie pädiatrische/Neugeborenenprofile nur mit klarer Alters- und Modellkennzeichnung. Ein visuell adaptiertes Profil darf nicht als klinisch vermessene Anatomie ausgegeben werden.
+
+### 3.2 Viewer-Funktionen
+
+- Vollständiges 3D-Modell mit stabiler Kamera, Zentrierung, Zoom, Drehung und Reset.
+- Organsysteme und Gewebeschichten einzeln ein-/ausblenden, isolieren, transparent schalten und zurücksetzen.
+- Struktur anklicken; Name, Synonyme, lateinische Bezeichnung, Region, Funktion, Lage, Nachbarstrukturen und Quelle anzeigen.
+- Suche über deutsche, lateinische und – soweit verfügbar – internationale Bezeichnungen.
+- Ansichten für Vorder-/Rückseite, links/rechts, Schnittebenen und ausgewählte Querschnitte.
+- Lernmodus, Quiz und geführte anatomische Touren; Lerninhalte getrennt von klinischen Diagnosewerkzeugen halten.
+- Verknüpfung aus dem Arztbuch: eine Anatomie-Struktur kann aus einem passenden Wissensartikel geöffnet werden, ohne Patientendaten unkontrolliert an den Viewer zu übergeben.
+
+### 3.3 Vollständigkeitsnachweis – entscheidend
+
+Die Anzahl der GLB-Dateien, Meshes oder Szenenknoten ist **kein** Nachweis für eine vollständige Anatomie. Für jede Struktur wird ein Datensatz mit stabiler ID, System, Region, Seite, Hierarchie, Modell-/Mesh-Referenz, Quelle, Lizenz, Sprache, Qualitätsstatus und Prüfdatum benötigt.
+
+Eine sichtbare Abdeckungsmatrix muss z. B. zeigen:
+- erwartete Strukturen,
+- im Modell vorhandene Strukturen,
+- fehlende Strukturen,
+- nicht eindeutig zuordenbare Strukturen,
+- nur schematisch dargestellte Strukturen,
+- Quellen-/Lizenzprüfung offen oder abgeschlossen.
+
+Fehlende Knochen, Muskeln oder Organe dürfen nicht stillschweigend durch Platzhaltergeometrie ersetzt werden. Die App muss klar sagen, welche Bereiche geladen und welche noch nicht verfügbar sind.
+
+### 3.4 Asset- und Integrationsregeln
+
+- Alle bestehenden GLB-Dateien bleiben unverändert, bis Herkunft, Lizenz, Profil und Verwendung geprüft wurden.
+- Pro Modell vollständige Inventarisierung von GLB-Version, Generator, Erweiterungen, Meshes, Materialien, Knoten, Transformationen, Bounds und Decodieranforderungen.
+- Draco-Assets benötigen einen passenden Decoder und einen nachgewiesenen Fehler-/Fallback-Pfad.
+- Quellen und Lizenznachweise werden je Asset erfasst; eine Lizenz eines Katalogs wird nicht pauschal auf alle vorhandenen Dateien übertragen.
+- Anatomie-Assets bleiben strikt von Avatar-/Cyborg-Assets getrennt.
+- Die eigenständige `anatomie.html` und der Viewer im Arztbuch müssen denselben geprüften Katalog und dieselben Quellenmetadaten verwenden, statt getrennte, widersprüchliche Anatomie-Bestände zu erzeugen.
+
+### 3.5 Abnahmetests
+
+Für jedes Profil: Modell vollständig laden; erwartete Struktur-IDs gegen Manifest abgleichen; Sichtbarkeit pro System schalten; mehrere repräsentative Strukturen anklicken; Treffer und Detailkarte prüfen; Suchtreffer isolieren; Reset; Modellwechsel; fehlende Datei/Decoder/Netzwerkverbindung; Größenänderung; Mobilansicht; Browser-Neustart. Zusätzlich muss die anatomische Benennung und Zuordnung fachlich geprüft werden.
+
+## 4. Priorität P0 – HalDo Arztbuch Pro Max erweitern
+
+**Bestehende App:** `arztbuch`  
+**Status:** Patienten-/Fallverwaltung und verschlüsselter lokaler Tresor sind teilweise getestet; die veröffentlichte statische GitHub-Pages-Ausführung ist keine freigegebene Mehrbenutzer-Patientenakte.
+
+### 4.1 Wissensbereiche
+
+- Krankheiten A–Z: Definition, Ursachen, Risikofaktoren, Symptome, Warnzeichen, Diagnostik, Differenzialdiagnosen, Behandlung und Prävention – stets quellen- und versionsgebunden.
+- Medikamente A–Z: Wirkstoffe getrennt von konkreten Arzneimittelprodukten, Stärken und Darreichungsformen; Warnhinweise, Gegenanzeigen, Nebenwirkungen, Interaktionen und offizielle Gebrauchsinformationen.
+- Laborwerte A–Z: Material, Methode, Einheiten, labor-/methodenabhängige Referenzbereiche, Präanalytik, Ergebnisverlauf und Quellen.
+- Diagnostik, Impfungen, Vorsorge, medizinische Fachgebiete, Anatomie und Gesundheitsbildung.
+- Pflegewissen: Assessment, Pflegeziele, Maßnahmen, Evaluation, Übergabe, Pflegebericht und Betreuung.
+- Medizinische Begriffe und Abkürzungen mit Such- und Querverweisen.
+
+### 4.2 Patientenversorgung und Dokumente
+
+- Patienten- und Fallakte; Anamnese, Allergien, Diagnosen, Befunde und Vitaldaten.
+- Medikamentenplan mit sauber getrennten Zuständen: verordnet, geplant, bereitgestellt, verabreicht, ausgelassen, verweigert, abgesetzt und tatsächlich eingenommen (nur wenn belegt).
+- Pflegeplanung, Pflegebericht, Aufgaben, Übergabe, Wund-/Sturz-/Schmerz-/Flüssigkeitsdokumentation.
+- Dokumente, Einwilligungen, Widerrufe, Behandlungsverträge, Vertretungsnachweise, Überweisungsentwürfe, Arztbriefe und Entlassunterlagen.
+- Krankenkasseninformationen, Fristen, Kontakt- und Antragsunterlagen; keine erfundene Leistungszusage und keine nicht vorhandene Kassen-API vortäuschen.
+- Druck-/PDF-Export mit Vorschau, Versionsstand und nachvollziehbarem Status.
+- Notfallübersicht und Rollen-/Zugriffsmodell; Notfallaktionen müssen tatsächlich angeschlossen oder deutlich als nicht verfügbar markiert sein.
+
+### 4.3 HalDo AI im Arztbuch
+
+- Artikel und Dokumente verständlich erklären und zusammenfassen; Quellen und Versionsstand unmittelbar zeigen.
+- Unsicherheit, fehlende Daten und widersprüchliche Quellen sichtbar machen.
+- Patientenkontext nur nach aktiver Berechtigung und notwendiger Zweck-/Einwilligungsprüfung übergeben.
+- Keine automatische Diagnose, Verordnung, Dosierung oder Therapieentscheidung.
+- KI-Antworten sind Hilfestellung und kein Ersatz für ärztliche Prüfung.
+- Jede KI-Aktion mit App-Kontext, verwendeter Quelle, Zeitpunkt und ausgeführter Aktion nachvollziehbar machen.
+
+### 4.4 Daten- und Sicherheitsgrenzen
+
+Eine statische GitHub-Pages-Seite mit lokalem Browserspeicher darf nicht als sichere produktive Praxis-/Klinik-Mehrbenutzerplattform für echte Patientendaten freigegeben werden. Echte Patientennutzung verlangt ein dafür konzipiertes Backend, Identitäts- und Rechteverwaltung, sichere Schlüsselverwaltung, Mandantentrennung, Audit, Backup/Restore, Datenschutz- und Rechtsprüfung sowie geeignete Verträge und Betriebsprozesse.
+
+## 5. Priorität P1 – HalDo Musik Studio Pro Max zur echten DAW ausbauen
+
+**Bestehende App:** `music-studio`  
+**Status:** Native Basisintegration in `main`; weitergehende Living-Studio-Erweiterungen aus PR #25 sind nicht automatisch Teil von `main`.
+
+### 5.1 Produktionsoberfläche
+
+- Mehrspur-Projekt mit Audio-, MIDI-, Instrumenten-, Vocal-, Drum-, Sample- und Bus-Spuren.
+- Arrange-/Clip-Timeline mit Zoom, Raster, Snap, Loop, Marker, Takt-/Tempoanzeige und präzisem Schneiden/Verschieben.
+- Piano-Roll, MIDI-Noten, Velocity, Quantisierung, Controller und MIDI-Dateiimport/-export.
+- Drum-Sequencer, Step-Pattern, Songstruktur, Loop-Bibliothek und virtuelle Instrumente.
+- Live-Aufnahme von Mikrofon und – soweit unterstützt – externen Audioquellen; Geräte-/Berechtigungsstatus sichtbar.
+- Monitoring, Metronom, Count-in, Punch-in/out, Latenz-/Pufferanzeige und Aufnahmeabbruch.
+- Mixer mit Kanalzügen, Bus-/Send-Routing, Lautstärke, Panorama, Equalizer, Kompressor, Gate, Reverb, Delay und Mastering-Kette.
+- Automationsspuren für Lautstärke, Panorama, Filter und unterstützte Effektparameter.
+- Undo/Redo, Versionshistorie, Autosave, Wiederherstellung und Projekt-Backup.
+- Export von WAV/PCM mit wählbarer Samplerate, Bittiefe und Kanalzahl; später weitere Formate nur nach realer Codec-/Browserprüfung.
+
+### 5.2 Song- und KI-Werkzeuge
+
+- Songtext-, Reim-, Struktur-, Akkord- und Melodieassistent.
+- KI-Vorschläge für Genre, Tempo, Stimmung, Arrangement und Instrumentierung.
+- Generierung von Musik/Audio erst nach Anschluss eines tatsächlich verfügbaren Providers oder eines lokalen Modells; Providerstatus, Nutzungsrechte, Kosten und Grenzen sichtbar.
+- Stems-/Spurentrennung und Vocal-Werkzeuge nur bei angebundenem, getestetem Dienst oder lokalem Modell.
+- Ergebnisse als eigene, bearbeitbare Projektspuren mit Herkunfts-/Lizenzmetadaten speichern.
+- Kein vorgetäuschter KI-Export und keine zufällig erzeugte Audiodatei als fertiger Song deklarieren.
+
+### 5.3 Technische Leitlinien
+
+- Web Audio API als Audio-Routing-/Effekt-Grundlage; AudioWorklet für geeignete Echtzeitprozesse außerhalb des Hauptthreads.
+- Web MIDI nur nach Feature Detection, HTTPS-/Berechtigungsprüfung und expliziter Nutzerfreigabe. Datei-basierter MIDI-Workflow bleibt als Fallback erhalten.
+- Mikrofon-/Audioaufnahme über unterstützte Media-Capture-/MediaRecorder-Abläufe, einschließlich Berechtigungsabbruch und Geräteverlust.
+- AudioContext erst auf Nutzeraktion starten; beim Schließen/Stoppen alle Streams, Nodes, Worklets und Ressourcen sauber freigeben.
+- Echte Hardware-/Mobiltests sind zusätzlich zu isolierten Browser-Tests erforderlich.
+
+### 5.4 Abnahmetests
+
+Reales Audio importieren und abspielen; mindestens mehrere Spuren arrangieren; MIDI-Datei importieren/exportieren; Aufnahme mit echter Eingabe starten/stoppen; Berechtigung verweigern; Audio-Gerät trennen; Projekt speichern und wieder öffnen; Undo/Redo; WAV-Export mit überprüfbarem Header, Dauer und nichtstummen Samples; Ressourcen-Cleanup; Mobil-/Desktop-Test.
+
+## 6. Priorität P1 – HalDo Video Studio Pro Max zum echten NLE ausbauen
+
+**Bestehende App:** `video-studio`  
+**Status:** Native Basisintegration in `main`; echte Quellvideo-Import-/Render-/Export-Abnahme und mehrere Produktionswerkzeuge bleiben offen.
+
+### 6.1 Schnitt- und Medienwerkzeuge
+
+- Projekt-Bin für Videos, Bilder, Audio, Untertitel, Grafiken und 3D-/Avatar-Assets.
+- Mehrspur-Timeline mit Video-, Audio-, Bild-, Text-, Untertitel- und Effektebenen.
+- Schneiden, Trimmen, Ripple-Edit, Split, Verschieben, Duplizieren, Übergänge, Marker und präzise Zeitcode-Steuerung.
+- Vorschau mit Scrubbing, Wiedergabesteuerung, Proxy-/Thumbnail-Erzeugung und Audio-Wellenformen.
+- Crop, Resize, Position, Rotation, Geschwindigkeit, Freeze-Frame, Stabilisierung (nur bei implementiertem Verfahren) und Bild-in-Bild.
+- Farbkorrektur, Weißabgleich, Belichtung, Kontrast, Kurven und LUT-Unterstützung mit klaren Import-/Lizenzregeln.
+- Keyframes, Titel, Untertitel, Texteinblendungen, Masken, Greenscreen/Chroma-Key und Compositing.
+- Tonmischung, Voice-over, Musik, Synchronisation und Audio-Fades.
+- Exportprofile mit Auflösung, Seitenverhältnis, Framerate, Codec und Qualitätsangabe.
+- Autosave, Versionen, Wiederherstellung, Projekt- und Medien-Relinking.
+
+### 6.2 KI- und Bildfunktionen
+
+- Storyboard aus Text; Szenenliste und Shot-Plan.
+- Bildgenerierung und echte Bildbearbeitung als eigenes Werkzeug oder integrierte Creative-Image-Funktion.
+- Video-Generierung nur mit real angebundenem Provider/Modell; Status und Nutzungsrechte offenlegen.
+- Untertiteltranskription, Sprecher-/Szenenmarkierung und Übersetzung nur mit tatsächlichem Dienst bzw. lokalem Modell.
+- KI-Schnittvorschläge bleiben überprüfbare, editierbare Vorschläge; Originalmedien nicht destruktiv überschreiben.
+- Render- und Asset-Herkunft sowie Provider-Lizenz-/Nutzungsbedingungen speichern.
+
+### 6.3 Technische Leitlinien
+
+- WebCodecs für frame-orientiertes Decoding/Encoding prüfen und nur nach Browser-/Codec-Feature-Detection verwenden.
+- MediaRecorder ist für unterstützte Aufnahmeströme geeignet, ersetzt aber nicht automatisch einen vollständigen Timeline-Renderer.
+- Für Verarbeitung großer Medien Worker-/Offscreen-Strategien, Speicherlimits, Abbruch, Fortschritt, temporäre Dateien und Bereinigung planen.
+- Fallbacks dürfen keine falschen Export-Erfolgsmeldungen erzeugen; unterstützte Ausgabeformate müssen nach tatsächlichem Test angezeigt werden.
+
+### 6.4 Abnahmetests
+
+Reale lokale MP4-/WebM- und Bild-/Audiodateien importieren; Metadaten dekodieren; Vorschau und Timeline tatsächlich abspielen; Schnitte und Übergänge rendern; exportiertes Video erneut öffnen und Dauer/Framerate/Audio/Bild prüfen; Abbruch und Speicherfehler simulieren; große Dateien, fehlende Codecs, Berechtigungen und Mobilansicht testen.
+
+## 7. Gemeinsame KI-/Cyborg-Schicht für alle HalDo-Apps
+
+**Ziel:** Nicht 86 voneinander getrennte KI-Chatbots bauen, sondern eine gemeinsame, kontrollierte HalDo-AI-/Cyborg-Plattform bereitstellen, die Apps über eindeutige Fähigkeiten verwenden.
+
+### 7.1 Gemeinsamer Dienstvertrag
+
+Konzeptionelle Schnittstellen – vor Implementierung an die tatsächliche HalDo-Runtime anpassen:
+
+- `HalDo.AI.assist({ appId, task, context, permissions })`
+- `HalDo.AI.generate({ appId, outputType, prompt, parameters, permissions })`
+- `HalDo.Cyborg.present({ appId, state, message, voice })`
+- `HalDo.Events.publish({ appId, event, payload })`
+- `HalDo.Assets.register({ appId, asset, provenance, rights })`
+
+Dies ist eine Architekturidee, noch kein Nachweis vorhandener Runtime-APIs. Vor Implementierung müssen Dateipfade, Versionen und vorhandene AI-/Voice-/Identity-Module erneut geprüft werden.
+
+### 7.2 Regeln für jede App
+
+- Jede App kann die gemeinsame HalDo-KI kontextbezogen aufrufen, wenn diese Funktion für ihre Aufgabe sinnvoll ist.
+- Die App übergibt nur erforderliche Daten; medizinische, finanzielle und private Inhalte werden standardmäßig nicht pauschal an KI-Provider weitergegeben.
+- Vor externen Aktionen, kostenpflichtigen Generierungen, Senden/Teilen/Löschen und sensiblen Datenzugriffen sind passende Bestätigungen und Berechtigungen erforderlich.
+- Provider-API-Schlüssel bleiben serverseitig oder in einer sicheren, vom Nutzer kontrollierten Infrastruktur; niemals fest codiert in `index.html` oder öffentlichen GitHub-Dateien.
+- Provider nicht verfügbar: verständliche Offline-/Nicht-verbunden-Meldung und weiterhin benutzbare Kernfunktionen, soweit möglich.
+- Jede Antwort unterscheidet KI-generierten Inhalt, Nutzerinhalt, importierte Daten und verifizierte Quelle.
+- Cyborg-/Avatar-Ansicht und Stimme sind eine Bedienoberfläche; sie erhalten nicht automatisch Zugriff auf Dateien, Mikrofon, Kamera, Patientendaten oder Systemeinstellungen.
+- Voice-/Avatar-Ereignisse müssen mit den realen App-Zuständen verbunden sein. Keine manuelle Statusvorschau als Live-Integration ausgeben.
+
+### 7.3 Cyborg-Erlebnis
+
+- Getrennte Human-, Android-, Cyborg- und Hologramm-Profile.
+- Eigene 2D-/3D-Identität, Sprech-/Lipsync-Status, Blickrichtung, Gesten und barrierearme Textalternative.
+- Rollen-/Aufgabenprofile: Assistent, Moderator, Musikproduzent, Videoeditor, Anatomie-Lernbegleiter und Arztbuch-Erklärhilfe.
+- Avatar-Assets benötigen eigene Rigging-/Animations- und Rechteprüfung; anatomische GLBs dürfen nicht für Avatare verwendet werden.
+- Ein gemeinsamer Eventbus kann sichtbare Produktions-/App-Zustände anzeigen, aber echte Jobs müssen die Ereignisse auslösen.
+
+## 8. Neue geplante App-Ideen für die A–Z-Planliste
+
+Die folgenden Vorschläge sind **geplant und noch nicht als Registry-Apps implementiert**. Sie dürfen nicht als fertige App-Kacheln angezeigt werden.
+
+| A–Z | Vorgeschlagene App-ID | Name | Eigenständiger Nutzen |
+|---|---|---|---|
+| C | `creator-asset-hub` | HalDo Creator Asset Hub Pro | Gemeinsame Medienbibliothek und Projektablage für Bild, Audio, Video, 3D und Cyborg-Assets |
+| I | `ai-context-hub` | HalDo AI & Cyborg Context Hub Pro | Zentrale Steuerung von KI-Providern, App-Kontext, Berechtigungen, Aktionen, Voice-/Avatar-Brücke und Status |
+
+### 8.1 HalDo Creator Asset Hub Pro
+
+- Gemeinsame Bibliothek für Bild-, Audio-, Video-, 3D-, Text-, Prompt- und Projektdateien.
+- Tags, Suche, Sammlungen, Thumbnails, Metadaten, Versionierung und nicht-destruktive Derivate.
+- Lizenz-/Rechteinformationen, Urheber, Quelle, Erstellungswerkzeug, Provider und Nutzungsgrenzen.
+- Assets aus Musik-, Video-, Bildstudio, Anatomie und Cyborg-Projekten kontrolliert wiederverwenden.
+- Dateityp-/Größenprüfung, Import-Quarantäne, Duplikat-Erkennung per Hash, Backup, Export/Import und beschädigte Datei-Wiederherstellung.
+- Lokale Bibliothek zunächst klar von späterer sicherer Cloud-Synchronisierung trennen.
+
+### 8.2 HalDo AI & Cyborg Context Hub Pro
+
+- Sichtbares Kontrollzentrum für konfigurierte KI-Provider, Verbindungstests, Modell-/Fähigkeitslisten und Ausfallstatus.
+- App-übergreifende Berechtigungen und klare Datenfreigabe je App/Arbeitsablauf.
+- Kontextübergabe mit minimal erforderlichen Daten und Herkunftsnachweis.
+- Einwilligungs-/Bestätigungsprotokoll für Aktionen; keine geheimen API-Schlüssel im Browser.
+- Voice-/Cyborg-Präsenz mit echter Laufzeitverbindung statt rein manueller Vorschau.
+- Testlabor für „KI verbunden“, „Provider nicht verfügbar“, „Berechtigung abgelehnt“, „Aktion abgebrochen“ und „Daten dürfen nicht geteilt werden“.
+
+### 8.3 Neue besondere Funktionsidee: HalDo Cross-Studio Scene Graph
+
+Dies ist zunächst eine **Funktionsidee**, keine weitere App-Kachel: Ein gemeinsames Projektmodell verbindet Szenen, Zeitachsen, Medien, Figuren, Texte, Audio, Video, 3D und KI-Aufträge. Ein Nutzer kann z. B. eine Szene im Bildstudio entwerfen, sie mit einer Cyborg-Figur besetzen, Musik zuordnen und daraus eine Video-Timeline aufbauen. Jedes Element hat eine stabile Projekt-ID, Version, Quelle, Rechteangabe und Rückgängig-/Wiederherstellungsbezug. Dadurch entsteht ein echter durchgängiger Produktionsablauf statt isolierter App-Demos.
+
+## 9. Gemeinsame Projekt- und Datenarchitektur
+
+- Einheitliche App-/Projekt-IDs und klare Besitz-/Zugriffskontexte.
+- Gemeinsamer Asset-Metadatensatz: Typ, Dateiformat, Größe, Hash, Quelle, Lizenz, Erstellungsdatum, App, Projekt, Version und Status.
+- Projekt- und Asset-Referenzen bleiben stabil, auch wenn ein Asset in mehreren Apps verwendet wird.
+- Jede App definiert ihre Datentypen, Speichergrenzen, Export-/Importformate und Migrationsregeln.
+- Autosave ist nicht gleich Backup; Backups müssen exportierbar und Wiederherstellungen testbar sein.
+- Echtzeit-/Cloud-Funktionen benötigen ein sicheres Backend und nachvollziehbare Synchronisationskonflikte.
+- Ereignisse sind versioniert, begrenzt und validiert; kein ungeprüfter HTML-/Script-Import aus Projekt-Assets.
+- System Center zeigt geplante, implementierte und getestete Funktionen getrennt.
+
+## 10. Recherche- und Standardquellen
+
+Diese Quellen bilden die Ausgangsbasis der technischen Recherche. Sie müssen bei konkreter Implementierung erneut auf Version, Gültigkeit und Lizenz geprüft werden.
+
+### 3D und Anatomie
+- Khronos glTF Registry und glTF 2.0: https://registry.khronos.org/glTF/ und https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
+- Khronos Draco-Kompressionserweiterung: https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_draco_mesh_compression
+- Z-Anatomy Projekt und Lizenzhinweise: https://github.com/Z-Anatomy/Unity-app_Z-Anatomy (CC BY-SA 4.0 laut Projekt-Lizenzdatei; konkrete Assets und Credits einzeln prüfen)
+- Anatomie-Referenzbenchmark: https://github.com/Grypa-JJ/anatomy-atlas-3d (öffentliches Projekt mit vielen einzeln auswählbaren Strukturen; Benchmark für Funktionsumfang, keine automatische Freigabe oder Übernahme von Assets)
+
+### Musik, Audio und Video
+- Web Audio API: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
+- AudioWorklet: https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet
+- Web MIDI API und Berechtigungen: https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API
+- MediaStream Recording API: https://developer.mozilla.org/en-US/docs/Web/API/MediaStream_Recording_API
+- WebCodecs API: https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API
+
+### Medizinische Daten und Herkunftsnachweis
+- BfArM ICD-10-GM: https://www.bfarm.de/DE/Kodiersysteme/Klassifikationen/ICD/ICD-10-GM/_node.html
+- BfArM OPS: https://www.bfarm.de/DE/Kodiersysteme/Klassifikationen/OPS-ICHI/OPS/_node.html
+- HL7 FHIR R5 Provenance: https://hl7.org/fhir/R5/provenance.html
+
+### Recherchebefunde vom 02.12.2026
+- glTF 2.0 beschreibt ein interoperables Format für Szenen, Nodes, Meshes, Materialien, Skins und Animationen; die Existenz einer GLB-Datei belegt aber nicht, dass ihr Inhalt ein vollständiger menschlicher Körper ist.
+- Draco-komprimierte Primitive benötigen passende Decodierung; der Loader muss die Erweiterung tatsächlich unterstützen.
+- Web Audio API ist eine breit verfügbare Browsergrundlage; AudioWorklet ermöglicht geeignete Audioverarbeitung außerhalb des Hauptthreads.
+- Web MIDI ist nicht in allen verbreiteten Browsern verfügbar und verlangt sicheren Kontext sowie Nutzerberechtigung. Der MIDI-Editor muss daher auch ohne angeschlossenes MIDI-Gerät funktionieren.
+- WebCodecs bietet kontrollierte Audio-/Video-Decodierung und -Kodierung, benötigt aber Feature-/Codec-Erkennung und einen getesteten Fallback.
+- MediaRecorder kann unterstützte Audio-/Videoströme aufnehmen; das ist nicht dasselbe wie ein vollständiger nichtlinearer Timeline-Renderer.
+- BfArM führt versionierte amtliche Klassifikationen wie ICD-10-GM und OPS; medizinische Codes dürfen daher nicht als dauerhaft unveränderliche, manuell gepflegte Listen behandelt werden.
+- FHIR Provenance bietet ein Modell, um Entstehung und Einfluss auf Ressourcen nachvollziehbar zu dokumentieren.
+
+## 11. Bekannte Repository-Basis und offene Punkte
+
+- Die aktuelle Qualitätsdokumentation auf `main` weist 86 Registry-Apps, 0 vollständig freigegebene Apps, 3 teilweise browsergetestete Apps und 83 offene individuelle Funktionsabnahmen aus. Maßgeblich ist `docs/HALDO_APP_ACCEPTANCE_GATE.md`; bei jeder Aktualisierung ist der Live-Stand neu zu lesen.
+- Die 44 geplanten A–Z-IDs sind nicht registriert und dürfen nicht als vorhandene Apps gezählt werden.
+- Die aktuelle Anatomie hat eine Teilintegration und Browser-Smoke-Nachweise. Die genaue anatomische Strukturabdeckung, Quellen-/Lizenzvollständigkeit und fachliche Richtigkeit müssen unabhängig nachgewiesen werden.
+- PR #6 ist als native Musik-/Videostudio-Basis in `main` dokumentiert.
+- PR #25 „HalDo Living Music & Video Studios“ ist in der geprüften Bestandsdokumentation ein Draft. Seine Teiltests belegen nur die ausdrücklich genannten Abläufe; fehlende Provider, session-only Galerie und erfolgreiche echte Video-Render-/Exportabnahme bleiben offene Punkte.
+- Arztbuch-Patienten- und Fallverwaltung ist teilweise integriert und getestet. Weitere Dokument-, Einwilligungs-, Überweisungs-, Pflege-, Rollen-/Backend- und medizinische Datenbereiche sind nicht vollständig freigegeben.
+- Keine Änderung an bestehenden Apps darf parallel eine zweite Registry-ID, einen zweiten Vault oder einen konkurrierenden Launcher für dieselbe Funktion erzeugen.
+
+## 12. Entwicklungsreihenfolge
+
+1. **Projektgedächtnis und Roadmap dokumentieren** – dieser PR.
+2. **Anatomie-Audit vervollständigen** – tatsächlichen Haupt-Viewer, alle GLB-Manifeste, Strukturabdeckung, Quellen-/Lizenzregister und Profile vergleichen.
+3. **Anatomie-Abdeckungslücken priorisieren** – zuerst Skelett, Muskelgruppen, Nervensystem, Organe und Gefäße; Modelle erst nach Herkunfts-/Qualitätsprüfung zuordnen.
+4. **Arztbuch-Fachkataloge und Datenlebenszyklus** – getrennte, quellenbasierte Datensätze für Krankheiten, Medikamente, Labor und Pflege; sichere Architektur vor echter Patientennutzung.
+5. **Musikstudio real abnehmen** – reale Geräte, MIDI, Mikrofon, Mehrspurprojekt, Import, Speicherung, WAV-Export und Ressourcen-Cleanup.
+6. **Videostudio real abnehmen** – Quelldatei importieren, dekodieren, schneiden, Timeline rendern, exportieren und Ergebnis erneut öffnen.
+7. **Shared AI/Cyborg Bridge** – API-Vertrag, Rechte, Backend-Provider, App-Kontext, Voice-/Avatar-Events und Ausfallpfade in einem gemeinsamen Modul umsetzen.
+8. **Creator Asset Hub** – erst nach Klärung gemeinsamer Asset-Metadaten und Persistenz bauen.
+9. **Cross-Studio Scene Graph** – nach stabiler Asset-Bibliothek und echten Studio-Workflows integrieren.
+10. Nach jeder Phase Qualitätsfreigabe, Dokumentation und CI auf dem geprüften Commit aktualisieren.
+
+---
+
+**Arbeitsregel für künftige Sitzungen:** Vor einer neuen Idee oder Umsetzung zuerst dieses Dokument, `HALDO_MASTERPLAN.md`, `docs/HALDO_APP_ACCEPTANCE_GATE.md`, die Live-Registry und die betroffenen offenen PRs prüfen. Eine neue Idee wird hier mit Recherche und Status dokumentiert. Bestehende Apps bleiben die maßgebliche Basis; neue Kacheln werden erst nach echter Implementierung registriert.
+
+
+## 13. HalDo Living Identity, Living Human, Performer Stage und echte Lippen-/Instrumentensynchronisation
+
+**Nutzeranforderung vom 02.12.2026:** Die vorhandene HalDo-Marke `logo.png` und vom Nutzer ausdrücklich ausgewählte/berechtigte persönliche Bilder sollen nicht nur als statische Bilder erscheinen. In den Apps soll daraus – soweit das Quellmaterial und die Technik es erlauben – eine lebendige, realistisch wirkende 2D-/2.5D- oder rigged 3D-Identität werden. Diese Identität soll sprechen, singen, spielen, schauen, sich bewegen und in Szenen auftreten können. Der Nutzer soll einzelne Sänger, Duette, gemischte Gruppen, Frauen-/Männergruppen, Chöre sowie Instrumentalisten und ganze Bands nach Anzahl und Besetzung zusammenstellen können.
+
+**Status:** Geplante Produkterweiterung. Die vorhandenen Identity-/Avatar-Dateien sind nur teilweise integrierte technische Ansätze. Diese Spezifikation ist kein Nachweis einer bereits vorhandenen Sänger-/Darstellerfunktion.
+
+### 13.1 Das Original bleibt geschützt – lebendige Ableitungen separat
+
+- Das originale `logo.png` bleibt unverändert erhalten und weiterhin das offizielle HalDo-Markenbild. Es wird niemals beim Animieren, Zuschneiden, Retuschieren, Generieren oder Export überschrieben.
+- Innerhalb des Studios kann der Nutzer eine **abgeleitete HalDo-Living-Identity** auswählen: animiertes Markenporträt, stilisierte 2.5D-Figur oder separat erstelltes rigged 3D-Human-/Cyborg-Modell.
+- Persönliche Fotos/Videos werden nur importiert, wenn der Nutzer sie bewusst auswählt und die nötigen Rechte bzw. Einwilligungen für alle erkennbaren Personen hat. Fremde Gesichter und Stimmen werden nicht ohne Zustimmung als nachgebildete Darsteller oder Stimmen ausgegeben.
+- Quelldatei, unveränderte Originalkopie, Ableitungen, Projektzuordnung, Herkunft, Einwilligung, Provider, Bearbeitungen und Löschstatus sind getrennt dokumentiert.
+- Standard ist lokale Verarbeitung und lokale Speicherung, soweit praktikabel. Vor einer Übertragung an einen externen Generierungs-/Avatarprovider muss der Nutzer die zu übertragenden Daten, den Anbieter und den Zweck ausdrücklich sehen und bestätigen.
+- Eine animierte Darstellung ist eine digitale Figur/Medienproduktion, keine echte lebende Person. Die App kennzeichnet KI-generierte oder synthetische Stimmen/Bilder als solche, wenn sie exportiert oder geteilt werden.
+
+### 13.2 Drei klar getrennte Animationsstufen
+
+1. **Living Portrait (2D/2.5D):** Ein berechtigtes Porträt wird mit Gesichtslandmarken und Ebenenanimation zum sprechenden/singenden Porträt. Augenblinzeln, Blickrichtung, Kopfneigung, Mimik und Mundbewegungen sind möglich, soweit das Quellbild die Region sichtbar enthält. Das Bild bleibt die Originalquelle; die Animation wird als separate Ableitung gespeichert.
+2. **Rigged 3D Human/Android/Cyborg:** Ein echtes humanoides 3D-Asset mit Körper-Skelett, Haut/Mesh, Materialien, Gesichts-Rig, Ausdrücken und Animationen. Das Modell muss über geprüfte Knochen-/Morph-/Expression-Kanäle verfügen; eine bloße GLB-Datei oder ein Foto reicht dafür nicht.
+3. **Live Capture:** Optional Webcam-/Kamera-Tracking für Gesicht, Kopf und – mit geeignetem Motion-Capture-Setup – Körperbewegung. Die Kamera startet nie automatisch; Berechtigung, Vorschau, Aufnahmestatus, lokaler/Cloud-Verarbeitungsweg und Stopp sind sichtbar.
+
+Ein einzelnes statisches Foto kann eine glaubwürdige sprechende Porträtanimation ermöglichen, aber nicht verlässlich einen vollständigen, fotorealistischen, frei beweglichen 3D-Körper mit korrekter Seiten-/Rückansicht, Händen, Kleidung und vollständigem Rig liefern. Dafür braucht HalDo ein passendes rigged Modell, mehrere Ansichten/Video-Scan oder einen ausdrücklich angebundenen und überprüften 3D-Erstellungsdienst mit anschließender Qualitäts- und Rechteprüfung. Die Anwendung darf keine nicht vorhandene 3D-Geometrie als echte Modellierung vortäuschen.
+
+### 13.3 Gemeinsamer Live-Performer-Baukasten
+
+Geplant ist eine gemeinsame Runtime (Arbeitsname: **HalDo Living Cast Engine**) und ein gemeinsamer Performer-Katalog, den mehrere Apps verwenden können. Das ist zunächst ein Plattformbaustein, keine weitere App-Kachel und noch keine existierende Runtime-API.
+
+Jedes Performer-Profil benötigt mindestens:
+- stabile Performer-ID und Version,
+- Quelle (HalDo-Logo-Ableitung, Nutzerfoto, selbst erstelltes Modell, lizenzierter Avatar oder KI-generiertes Asset),
+- Assetklasse (Porträt, 2.5D, rigged 3D, Android, Cyborg, Hologramm),
+- Rechte-/Einwilligungsstatus und Nutzungsgrenzen,
+- Modell-/Rig-Version, Gesichts-Expressionskanäle und Körper-Bones,
+- Stimme/Voice-Profil getrennt vom Bild, Herkunft und Freigabe,
+- Sprach-/Lippen-Sync-Zuordnung,
+- Bewegungs-/Gestenbibliothek und verfügbare Animationen,
+- App-/Projektfreigaben, lokale Asset-Referenz und Export-Provenienz.
+
+Ein gemeinsamer Performer darf zwischen Musikstudio und Videostudio wiederverwendet werden, ohne das Quellbild, die Stimme oder die ursprüngliche Asset-Datei zu kopieren oder zu verändern. Rechte, Aufnahmeeinwilligungen und Projektzugriffe bleiben pro Nutzer/Projekt kontrollierbar.
+
+### 13.4 Lippen, Gesang, Sprache und Mimik
+
+- **Audio-Lip-Sync:** Eine tatsächlich vorhandene Gesangs-/Sprachspur steuert die Mund-/Kiefer- und Visem-Bewegungen des Performers. Für rigged Avatare werden, wo vorhanden, standardisierte Mund-/Gesichtsausdrücke (A/I/U/E/O, Jaw Open, Blink und Emotionen) genutzt.
+- **Text-/Phonem-Sync:** Wenn ein Gesangs-/Sprachdienst Text, Zeitstempel oder Phoneme ausgibt, werden diese auf eine editierbare Visem-/Lippen-Timeline übertragen. Der Nutzer kann die Synchronisation korrigieren.
+- **Face Capture:** Optional kann eine berechtigte Kameraerfassung die Mimik eines Darstellers in Blendshape-/Expression-Werte umsetzen. Face Capture und Audio-Lip-Sync sind zwei getrennte Quellen; sie dürfen nicht unkontrolliert gegeneinander arbeiten.
+- **Mimik und Verhalten:** Blinzeln, Blick, Kopfbewegung, lächeln, nachdenken, singen, zuhören und Bühnenreaktionen werden mit editierbaren Intensitäten/Keyframes gesteuert.
+- **Synchronität:** Audio- und Animationsspuren verwenden denselben Projekt-Timecode. Latenz, Versatz und Korrekturmöglichkeit sind sichtbar.
+- Es gibt keine Lippenbewegung ohne passende Audio-/Phonemquelle, außer einer ausdrücklich als Vorschau gekennzeichneten Demoanimation. Vorhandene Musik wird nicht als Stimme ausgegeben.
+
+### 13.5 HalDo Musik Studio – Sänger, Gruppen, Band und Instrumentalisten
+
+Der Nutzer soll innerhalb des bestehenden Musikstudio-Projekts eine Besetzung erstellen und bearbeiten können:
+
+- Einzelsängerin oder Einzelsänger, Duett, Trio, mehrstimmige Gruppe, gemischte Gruppe oder Chor.
+- Frei wählbare Anzahl von Performern; die UI zeigt eine durch Browser-/GPU-Leistung begrenzte Empfehlung statt unbegrenzte Figuren zu versprechen.
+- Je Performer Rolle: Lead Vocal, zweite Stimme, Backing Vocal, Chor, Rap, Sprecher oder Instrumentalist.
+- Frei wählbare, respektvoll beschriebene Geschlechtspräsentation und Stimmart (z. B. weiblich/männlich/neutral bzw. nutzerdefiniertes Profil), Stimmumfang, Klangcharakter und Sprache. Das Aussehen wird nicht automatisch aus der Stimme oder umgekehrt abgeleitet.
+- Bandbesetzung: Piano/Keyboard, Gitarre, Bass, Schlagzeug, Percussion, Geige und weitere auswählbare Instrumente; die konkrete Instrumentbibliothek wird separat nach Lizenz und Browserfähigkeit festgelegt.
+- Jeder Sänger und Instrumentalist erhält eine eigene Performer-ID, Bühnenposition, Bewegungs-/Animationsspur und – sofern vorhanden – zugehörige Audio-/MIDI-/Stem-Spur.
+- Instrumentbewegungen müssen tatsächlich auf die Noten/Audioereignisse der zugehörigen Instrumentenspur abgestimmt sein. Eine Figur, die nur zufällig auf einem Instrument gestikuliert, zählt nicht als spielender Musiker.
+- Sänger bewegen Mund und Gesicht passend zum eigenen Vocal-Stem; Background-Chor kann eigene zeitversetzte/stimmige Spuren haben.
+- Bühnenbild, Licht, Kamerawinkel, Kleidung/Look, Animation und Performerpositionen können als Presets gespeichert und später bearbeitet werden.
+- Audio-Spuren und Figuren werden unabhängig bearbeitet: Stimme ersetzen, Figur wechseln, Instrumentenspur ändern, Bewegungsintensität anpassen und Takes vergleichen, ohne andere Projektspuren zu zerstören.
+- Live-Mikrofonaufnahme und tatsächlich angeschlossene/generierte Vocal-Stems können eine Performance steuern. Eine synthetische Gesangsstimme benötigt einen real angebundenen, lizenzierten Provider oder ein lokal verfügbares Modell; der Performer allein erzeugt keine Gesangsaufnahme.
+- Export: Songmaster und auf Wunsch ein synchronisiertes Performance-Video. Beide Ausgaben werden aus demselben Projekt-Timecode erzeugt.
+
+### 13.6 HalDo Video Studio – lebendige Darsteller und virtuelle Filmproduktion
+
+- Wiederverwendung des gleichen Living-Cast-Katalogs und derselben freigegebenen Performer-Profile wie im Musikstudio.
+- Besetzung: Hauptdarsteller, Nebenrollen, Moderator, Sprecher, Statisten und Cyborg-/Android-/Hologramm-Figuren.
+- Szeneneditor mit Umgebung, Bühne/Set, Positionen, Blickrichtung, Gesten, Laufwegen, Animation, Requisiten und Kamera-/Licht-Presets.
+- Szenen-/Shot-Timeline mit Kameraperspektiven, Close-up, Totalen, Wechseln und Übergängen.
+- Voice-over/Dialogszenen mit Audio-Lip-Sync, Untertiteln, mehreren Darstellern und editierbaren Takes.
+- Reale Kamera-/Videoclips und digitale Figuren können getrennt aufgenommen und anschließend in der Timeline kombiniert werden.
+- Render- und Exportpfad muss den echten Video-/Audioinhalt erzeugen und das Ergebnis erneut importier-/abspielbar prüfen. Eine hübsche Szenenvorschau ist kein fertiger Videoexport.
+- Alle synthetischen Darsteller und KI-generierten Medien erhalten Herkunfts-/Nutzungsmetadaten und werden auf Wunsch des Nutzers als KI-generiert erkennbar gekennzeichnet.
+
+### 13.7 HalDo 3D Anatomie und HalDo Arztbuch – lebendige Lernbegleitung, aber getrennte Anatomie
+
+**3D-Anatomie:**
+- Eine fotorealistisch wirkende menschliche Guide-Figur kann als optionaler Sprecher/Lernbegleiter neben dem Modell stehen, Inhalte vorlesen und eine anatomische Tour führen.
+- Zusätzlich kann ein anatomisches Ganzkörpermodell mit Haut, Muskulatur, Skelett, Organen, Gefäßen und Nerven als getrenntes anatomisches Asset durch Schichten-/Schnitt-/Isolationsfunktionen erkundet werden.
+- Das menschliche Guide-Modell ist **nicht** das anatomische Körpermodell. Avatar-Skelett/Mesh, Anatomie-Meshes und medizinische Struktur-IDs bleiben getrennte Assetklassen.
+- Bewegte Muskel-/Gelenk-/Kreislaufdarstellungen werden nur dort gezeigt, wo die zugrundeliegenden Modelle und fachlichen Bewegungs-/Physiologiedaten validiert sind. Keine klinische Funktion aus einer künstlerischen Animation ableiten.
+
+**Arztbuch:**
+- Ein lebendig wirkender Arztbuch-Lernbegleiter kann medizinische Begriffe, Befunde, Labor-Erklärungen, Anatomie-Touren und Pflege-Lerninhalte vorlesen/erläutern.
+- Bei einer Anatomie-Erklärung kann der Begleiter eine Struktur im kanonischen 3D-Viewer hervorheben; die Auswahl und Erklärung bleiben getrennte, nachvollziehbare Aktionen.
+- Patientendaten werden nicht automatisch an das Avatar-System, externe KI-Provider oder Voice-Dienste übertragen. Zugriff nur über die bestehenden Rechte-/Zweck-/Einwilligungsprüfungen und nur auf notwendige Daten.
+- Der Avatar ist keine Ärztin/kein Arzt und stellt keine Diagnose oder Therapieentscheidung dar. Medizinische Inhalte bleiben quellengebunden und fachlich prüfpflichtig.
+
+### 13.8 Technische Architektur und Integrationsgrenzen
+
+Vorgesehene Bausteine (Namen sind Architekturvorschläge, nicht als bereits vorhandene APIs zu verstehen):
+- `HalDo.LivingCast`: Performer-Katalog, Profile, Instanzen, Stage und gemeinsame Ereignisse.
+- `HalDo.AvatarRig`: Modellimport, Rig-/Bone-/Expression-Mapping, AnimationMixer und Ressourcenverwaltung.
+- `HalDo.LipSync`: Audio-/Phonem-/Visem-Timeline, manuelle Korrektur und Audio-Zeitbasis.
+- `HalDo.MotionCapture`: optionale Face-/Body-Capture-Eingänge, Berechtigungsprüfung und lokaler Verarbeitungsstatus.
+- `HalDo.Stage`: Bühnen-/Szenenlayout und Performance-Spuren für Musik-/Videoprojekte.
+- `HalDo.AssetProvenance`: Original, Derivat, Lizenz, Einwilligung, Quelle, Hash und Version.
+
+**Wichtig:** Der aktive `H.Launch`-/App-Fensterpfad, das vorhandene `H.Store`, die Musik-/Videostudio-Module und die Identitätsmodule müssen zuerst vollständig verstanden werden. Neue Runtime-APIs dürfen nicht neben bestehenden APIs ungetestet eingeführt werden. Jede Engine wird genau einmal geladen; jede App verwendet denselben gemeinsamen Dienst, aber behält ihre eigene Produktoberfläche und Datenverantwortung.
+
+### 13.9 Recherchierte technische Grundlage
+
+- **glTF/Three.js Animation:** Rigged Bones, Morph Targets, Material-/Transformanimationen und AnimationClips können über den Three.js-Animationsmotor gesteuert und überblendet werden. Das funktioniert nur, wenn das importierte Modell entsprechende Bones, Morph Targets und Clips tatsächlich enthält.
+- **VRM:** Der Avatar-Standard ergänzt glTF um humanoide Knochen, LookAt, Expressions, SpringBone und Avatar-Metadaten/Rechte. Die Expressions umfassen standardisierte Mimik und Mundformen für Lip-Sync.
+- **MediaPipe Face Landmarker:** Optionaler Face-Capture-Eingang; die Web-Dokumentation beschreibt 478 3D-Gesichtslandmarken und – bei Aktivierung – 52 Blendshape-Koeffizienten. Das ist Gesichts-/Mimiktracking, keine komplette 3D-Körpergenerierung und keine Gesangsproduktion.
+- **Kamera/Mikrofon:** `getUserMedia()` benötigt sicheren Browserkontext und explizite Medienberechtigung. MediaRecorder kann unterstützte Streams aufnehmen, ersetzt aber keinen vollständigen Mehrspur-Renderer.
+- **Audio:** Web Audio/AudioWorklet können Audioverarbeitung und Echtzeit-Routing unterstützen. Für die Musikerbewegung muss die Audio-/MIDI-Quelle zusätzlich auf die Performer-Animation abgebildet werden.
+- **Video:** WebCodecs erlaubt frame-orientiertes Decoding/Encoding in unterstützten Browsern. Feature-/Codec-Erkennung, Speichergrenzen, Abbruch und ein getesteter Fallback bleiben erforderlich.
+
+Referenzen:
+- Three.js Animation System: https://threejs.org/manual/pages/animation-system.html
+- VRM 1.0 Specification / expressions: https://github.com/vrm-c/vrm-specification/tree/master/specification/VRMC_vrm-1.0
+- VRM Features: https://vrm.dev/en/vrm/vrm_features/
+- MediaPipe Face Landmarker: https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker
+- `getUserMedia()`: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+- MediaRecorder: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder
+- AudioWorklet: https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet
+- WebCodecs: https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API
+
+### 13.10 Tatsächlicher Ist-Befund im aktuellen main-Code (02.12.2026)
+
+- `js/haldo-living-identity.js` ist in `index.html` geladen. Es bietet Avatar-Modus-/Logo-Modus-/Emotions-/Aktivitätszustände, eine `logoPath`-Einstellung und sprech-/hör-/denkbezogene UI-Zustände. Das Modul ist aktuell keine nachgewiesene rigged 3D-Gesichts- oder Audio-Lip-Sync-Engine.
+- `js/haldo-identity-bridge.js` ist ebenfalls geladen und synchronisiert Identitäts-/Emotions-/Aktivitätsereignisse. Das allein animiert weder einen vollständigen 3D-Körper noch eine Gesangsperformance.
+- `js/haldo-human-3d-engine.js` enthält eine separate Three.js-r128-Engine mit GLTFLoader-/AnimationMixer-Ansatz und Modellpfad-Konfigurationen. Diese Datei wird in der aktuellen `index.html` nicht eingebunden; die referenzierten Pfade `assets/avatars/haldo-human.glb`, `haldo-cyborg.glb`, `haldo-android.glb` und `haldo-robot.glb` konnten über die GitHub-Dateiabfrage auf `main` nicht bestätigt werden. Sie werden deshalb nicht als vorhandene Avatar-Assets gezählt.
+- Die aktuelle `index.html` lädt hingegen `music-studio-pro.js` und `video-studio-pro.js`. Die Gap-Analyse beschreibt den derzeit nachgewiesenen Sequencer-/Projekt-/Import-/Vorschau-/Exportumfang und die noch offenen Produktionsfunktionen.
+- Im geprüften Quellcode wurde keine aktive Zuordnung von Gesangs-Audiospuren zu Avatar-Visemen, keine Mehrpersonen-/Chor-Bühne und keine Note-/Instrument-zu-Handanimationsspur nachgewiesen.
+
+**Konsequenz:** Vor einer Live-Performer-Implementierung müssen Asset-Status, tatsächliche Script-Reihenfolge, Three.js-Versionen, Voice-/Audioquelle, Render-Lifecycle und Berechtigungen geprüft werden. Die vorhandene LivingIdentity- und IdentityBridge-Implementierung bleibt erhalten; sie wird kontrolliert erweitert und nicht durch einen Parallelbau ersetzt.
+
+### 13.11 Abnahmekriterien für Living Cast
+
+1. Originaldatei `logo.png` bleibt bytegenau unverändert; abgeleitete Porträts/Modelle werden separat versioniert.
+2. Import eines berechtigten Porträts, explizite Vorschau, Speicherung, Wiederöffnung, Export und Löschung funktionieren ohne Änderung der Quelle.
+3. 2D-/2.5D-Porträt zeigt Augen-/Mund-/Kopfbewegungen; fehlende Gesichtsbereiche oder ungünstige Fotos werden verständlich gemeldet.
+4. Ein rigged 3D-Avatar lädt mit geprüften Bones, Gesichts-Expressions, Animationclips, Kamera-/Bounds-Setup und sichtbarem Lade-/Fehlerstatus.
+5. Audio-/Phonem-Lip-Sync folgt einer tatsächlich vorhandenen Gesangsspur und bleibt bei Projektseek, Pause, Tempoänderung und erneutem Start zeitlich synchron.
+6. Musikstudio: Einzelstimme, Duett und vom Nutzer konfigurierte Gruppe; jede Figur hat die richtige eigene Vocal-Spur und synchronisierte Animation.
+7. Musikstudio: gewählte Band-/Instrumentalistenrollen bewegen Hände/Körper zur tatsächlich zugeordneten MIDI-/Audioinstrumentenspur; fehlende Noten-/Rig-Mappings werden als nicht unterstützt angezeigt.
+8. Video Studio: mindestens zwei Darsteller in einer Szene, getrennte Dialog-/Voice-Spuren, synchronisierte Lippen, mehrere Kameraeinstellungen, Timeline-Export und erneutes Öffnen des Ergebnisses.
+9. Anatomie/Arztbuch: Lernbegleiter spricht eine geprüfte Erklärung und hebt die zugehörige Struktur im separaten, kanonischen Anatomie-Viewer hervor; keine Verwechslung von Avatar- und Anatomie-Assets.
+10. Kamera-/Mikrofonberechtigung verweigert, Gerät getrennt, Provider nicht verfügbar, Audio fehlt, Rig/Clip fehlt, Modell beschädigt, Speicherlimit und Exportabbruch werden sicher behandelt.
+11. Schließen eines Fensters stoppt MediaStreams, AudioNodes, AnimationLoops, Worker, Renderers und ObjectURLs; erneutes Öffnen hinterlässt keine doppelten Engines oder EventListener.
+12. Desktop-/Mobil-/Tastatur-/Reduced-Motion-Tests sowie Browser-/GPU-Lasttests mit mehreren Performern bestehen. Der zulässige Performerumfang richtet sich nach gemessener Geräteperformance.
+13. Jede synthetische/extern generierte Stimme und jedes generierte Bild hat nachvollziehbare Provider-/Lizenz-/Herkunftsmetadaten und wird nicht als echte Live-Aufnahme ausgegeben.
+
+**Fertigstellungsstatus:** Geplant. Kein Performer-Cast, keine vollständige rigged 3D-Avatar-Pipeline, kein Gesangs-Lip-Sync und keine Instrumentalisten-Performance werden derzeit als abgenommen gezählt.
