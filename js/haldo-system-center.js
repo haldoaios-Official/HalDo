@@ -10,7 +10,7 @@
     console.error('[HalDo System Center] HalDo core/window manager unavailable.');
     return;
   }
-  if (H.SystemCenter && H.SystemCenter.version === '1.1.0') return;
+  if (H.SystemCenter && H.SystemCenter.version === '1.2.0') return;
 
   var MODULE_CANDIDATES = {
     'system-center': ['SystemCenter'],
@@ -138,7 +138,13 @@
     acceptanceLoading: false,
     acceptanceError: '',
     acceptanceQuery: '',
-    acceptanceStatus: 'all'
+    acceptanceStatus: 'all',
+    roadmapData: null,
+    roadmapLoading: false,
+    roadmapError: '',
+    roadmapQuery: '',
+    roadmapStatus: 'all',
+    roadmapGroup: 'all'
   };
 
   function escapeHtml(value) {
@@ -594,6 +600,31 @@
     });
   }
 
+  function loadProductRoadmap(build) {
+    if (state.roadmapData || state.roadmapLoading) return;
+    state.roadmapLoading = true;
+    state.roadmapError = '';
+    window.fetch('haldo-product-roadmap.json', { cache: 'no-store' }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' beim Laden der Produkt-Roadmap');
+      return response.json();
+    }).then(function (roadmap) {
+      if (!roadmap || roadmap.schemaVersion !== 1 || !Array.isArray(roadmap.entries) ||
+          !roadmap.entries.length || roadmap.entries.some(function (entry) {
+            return !entry || !entry.id || !entry.title || !Array.isArray(entry.features) ||
+              ['partial','base','planned'].indexOf(entry.statusBucket) === -1;
+          })) {
+        throw new Error('Die Produkt-Roadmap hat ein unbekanntes oder unvollständiges Format.');
+      }
+      state.roadmapData = roadmap;
+    }).catch(function (error) {
+      console.error('[HalDo Product Roadmap]', error);
+      state.roadmapError = 'Produkt-Roadmap konnte nicht geladen werden: ' + (error.message || error);
+    }).finally(function () {
+      state.roadmapLoading = false;
+      if (state.tab === 'roadmap') build();
+    });
+  }
+
   function renderAcceptance(apps, categories) {
     if (state.acceptanceLoading) {
       return '<section class="hsc-panel"><h3>Verbindliche App-Abnahme</h3><p class="hsc-muted">Nachweismatrix wird geladen…</p></section>';
@@ -689,6 +720,94 @@
       '</section>';
   }
 
+  function roadmapStatusLabel(bucket) {
+    return bucket === 'partial' ? 'Teilweise vorhanden · Ausbau offen'
+      : bucket === 'base' ? 'Grundlage vorhanden · Ausbau offen'
+      : 'Geplant · noch nicht implementiert';
+  }
+
+  function renderProductRoadmap() {
+    if (state.roadmapLoading) {
+      return '<section class="hsc-panel"><h3>Geplant &amp; gewünscht</h3><p class="hsc-muted">Die verbindliche HalDo-Produkt-Roadmap wird geladen…</p></section>';
+    }
+    if (state.roadmapError) {
+      return '<section class="hsc-panel"><h3>Geplant &amp; gewünscht</h3><p class="hsc-project-error">' + escapeHtml(state.roadmapError) + '</p><button type="button" class="hsc-action" data-retry-roadmap>↻ Roadmap erneut laden</button></section>';
+    }
+    var roadmap = state.roadmapData;
+    if (!roadmap || !Array.isArray(roadmap.entries)) {
+      return '<section class="hsc-panel"><h3>Geplant &amp; gewünscht</h3><p class="hsc-muted">Noch kein Projektkatalog geladen.</p><button type="button" class="hsc-action" data-retry-roadmap>Roadmap laden</button></section>';
+    }
+    var entries = roadmap.entries;
+    var counts = entries.reduce(function (result, entry) {
+      result[entry.statusBucket] = (result[entry.statusBucket] || 0) + 1;
+      return result;
+    }, { partial: 0, base: 0, planned: 0 });
+    var groups = Array.from(new Set(entries.map(function (entry) { return entry.group || 'Weitere Ideen'; }))).sort();
+    var filtered = entries.filter(function (entry) {
+      var features = Array.isArray(entry.features) ? entry.features.join(' ') : '';
+      var appIds = Array.isArray(entry.appIds) ? entry.appIds.join(' ') : '';
+      var haystack = [entry.title, entry.summary, entry.current, entry.target, entry.group,
+        entry.priority, entry.implementationStatus, features, appIds].join(' ').toLowerCase();
+      return (!state.roadmapQuery || haystack.indexOf(state.roadmapQuery.toLowerCase()) !== -1) &&
+        (state.roadmapStatus === 'all' || entry.statusBucket === state.roadmapStatus) &&
+        (state.roadmapGroup === 'all' || entry.group === state.roadmapGroup);
+    });
+    function sourceLink(entry) {
+      var path = String(entry.sourceDocument || 'HALDO_MASTERPLAN.md');
+      var allowed = [
+        'HALDO_MASTERPLAN.md',
+        'docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md',
+        'docs/ARZTBUCH_MASTERKATALOG_A-Z.md',
+        'docs/HALDO_CORE_APPS_GAP_ANALYSIS.md',
+        'docs/HALDO_APP_ACCEPTANCE_GATE.md'
+      ];
+      if (allowed.indexOf(path) === -1) path = 'HALDO_MASTERPLAN.md';
+      return 'https://github.com/haldoaios-Official/HalDo/blob/main/' + path.split('/').map(encodeURIComponent).join('/');
+    }
+    var apps = getApps();
+    var cards = filtered.map(function (entry) {
+      var imagePath = ['logo.png','cyborg.png','earth.png'].indexOf(entry.image) !== -1 ? entry.image : '';
+      var image = imagePath
+        ? '<img class="hsc-roadmap-image" src="' + imagePath + '" alt="" loading="lazy" onerror="this.hidden=true">'
+        : '<span class="hsc-roadmap-image-fallback">' + escapeHtml(entry.icon || '✨') + '</span>';
+      var features = entry.features.map(function (feature) { return '<li>' + escapeHtml(feature) + '</li>'; }).join('');
+      var acceptance = Array.isArray(entry.acceptance) ? entry.acceptance : [];
+      var relatedApp = Array.isArray(entry.appIds) && entry.relatedAppId &&
+        entry.appIds.indexOf(entry.relatedAppId) !== -1 ? apps.find(function (app) { return app.id === entry.relatedAppId; }) : null;
+      var appAction = relatedApp
+        ? '<button type="button" class="hsc-roadmap-open" data-roadmap-launch="' + escapeHtml(relatedApp.id) + '">Basis-App öffnen: ' + escapeHtml(relatedApp.name) + '</button>'
+        : '<span class="hsc-roadmap-not-registered">Noch keine eigene App-Registrierung</span>';
+      var categoryText = Array.isArray(entry.appIds) && entry.appIds.length
+        ? 'Bestehende App-ID(s): ' + entry.appIds.join(', ')
+        : 'Plattform-/Funktionsidee · noch keine App-ID';
+      return '<article class="hsc-roadmap-card" data-roadmap-id="' + escapeHtml(entry.id) + '" data-roadmap-status="' + escapeHtml(entry.statusBucket) + '">' +
+        '<div class="hsc-roadmap-visual">' + image + '<span class="hsc-roadmap-priority">' + escapeHtml(entry.priority || 'P2') + '</span></div>' +
+        '<div class="hsc-roadmap-content"><div class="hsc-roadmap-meta"><span>' + escapeHtml(entry.group || 'Weitere Ideen') + '</span><b>' + escapeHtml(roadmapStatusLabel(entry.statusBucket)) + '</b></div>' +
+        '<h4>' + escapeHtml(entry.title) + '</h4><p class="hsc-roadmap-summary">' + escapeHtml(entry.summary) + '</p>' +
+        '<p><strong>Ist-Stand:</strong> ' + escapeHtml(entry.current) + '</p><p><strong>Gewünschtes Ziel:</strong> ' + escapeHtml(entry.target) + '</p>' +
+        '<div class="hsc-roadmap-subhead">Geplante Funktionen</div><ul class="hsc-roadmap-features">' + features + '</ul>' +
+        (acceptance.length ? '<details class="hsc-roadmap-acceptance"><summary>Fertigstellungs- und Prüfkriterien (' + acceptance.length + ')</summary><ul>' + acceptance.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join('') + '</ul></details>' : '') +
+        '<div class="hsc-roadmap-footer"><small>' + escapeHtml(categoryText) + '</small><div class="hsc-roadmap-actions">' + appAction +
+        '<a href="' + sourceLink(entry) + '" target="_blank" rel="noopener noreferrer">Anforderungsdokument öffnen ↗</a></div></div></div></article>';
+    }).join('');
+    var plannedNewApps = entries.filter(function (entry) { return entry.kind === 'planned-app'; }).length;
+    return '<section class="hsc-roadmap-hero"><div class="hsc-roadmap-brand"><img src="logo.png" alt="HalDo" loading="lazy"><div><span>HALDO AI OS PRO MAX</span><h2>Geplant &amp; gewünscht</h2><p>Das dauerhafte Projektgedächtnis für Apps, Funktionen, Bilder, lebendige Identitäten und neue Ideen.</p></div></div>' +
+      '<p class="hsc-roadmap-rule">Wichtig: Geplant bedeutet noch nicht benutzbar. Eine Funktion wird erst nach realer Implementierung und erfolgreicher App-Abnahme als fertig geführt.</p></section>' +
+      '<div class="hsc-roadmap-metrics">' +
+      '<article><small>PRODUKT-/FUNKTIONSPLÄNE</small><strong>' + entries.length + '</strong><span>Dokumentierte Ausbaupakete</span></article>' +
+      '<article><small>TEILWEISE VORHANDEN</small><strong>' + counts.partial + '</strong><span>Weitere Kernfunktionen offen</span></article>' +
+      '<article><small>GRUNDLAGE VORHANDEN</small><strong>' + counts.base + '</strong><span>Professioneller Ausbau offen</span></article>' +
+      '<article><small>GEPLANT</small><strong>' + counts.planned + '</strong><span>' + plannedNewApps + ' neue App-Ideen noch nicht registriert</span></article></div>' +
+      '<section class="hsc-panel"><div class="hsc-section-head"><div><h3>Alle HalDo-Wünsche und Ausbaupläne</h3><p>Suche jede App und Funktion; öffne vorhandene Basis-Apps oder das vollständige Anforderungsdokument.</p></div><button type="button" data-retry-roadmap>↻ Aktualisieren</button></div>' +
+      '<div class="hsc-filters hsc-roadmap-filters"><input type="search" data-roadmap-query placeholder="App, Funktion oder Wunsch suchen…" value="' + escapeHtml(state.roadmapQuery) + '">' +
+      '<select data-roadmap-status><option value="all">Alle Umsetzungsstände</option><option value="partial"' + (state.roadmapStatus === 'partial' ? ' selected' : '') + '>Teilweise vorhanden</option><option value="base"' + (state.roadmapStatus === 'base' ? ' selected' : '') + '>Grundlage vorhanden</option><option value="planned"' + (state.roadmapStatus === 'planned' ? ' selected' : '') + '>Geplant</option></select>' +
+      '<select data-roadmap-group><option value="all">Alle Bereiche</option>' + groups.map(function (group) { return '<option value="' + escapeHtml(group) + '"' + (state.roadmapGroup === group ? ' selected' : '') + '>' + escapeHtml(group) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="hsc-project-result-head"><strong>' + filtered.length + ' von ' + entries.length + ' Einträgen</strong><small>Roadmap-Stand ' + escapeHtml(roadmap.updatedAt || 'ohne Datum') + '</small></div>' +
+      '<div class="hsc-roadmap-list">' + (cards || '<p class="hsc-empty">Keine Wünsche passen zu dieser Suche oder diesem Filter.</p>') + '</div>' +
+      '<p class="hsc-project-note">Die Roadmap wird aus haldo-product-roadmap.json geladen und gemeinsam mit HALDO_MASTERPLAN.md und docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md versioniert. Neue App-Ideen werden nicht als Registry-App oder fertige Kachel ausgegeben, bevor ein echtes Modul existiert.</p>' +
+      '</section>';
+  }
+
   function renderHealth() {
     var checks = getDiagnostics();
     var okCount = checks.filter(function (check) { return check.ok; }).length;
@@ -707,6 +826,7 @@
         : state.tab === 'categories' ? renderCategories(categories)
         : state.tab === 'health' ? renderHealth()
         : state.tab === 'project' ? renderProject()
+        : state.tab === 'roadmap' ? renderProductRoadmap()
         : state.tab === 'audit' ? renderFunctionAudit(apps, categories)
         : state.tab === 'acceptance' ? renderAcceptance(apps, categories)
         : renderOverview(apps, categories);
@@ -721,11 +841,12 @@
         '.hsc .hsc-category-list{display:grid;gap:8px}.hsc .hsc-category-detail{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.6)}.hsc .hsc-category-detail header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsc .hsc-category-detail header>span{font-size:23px}.hsc .hsc-category-detail header strong,.hsc .hsc-category-detail header small{display:block}.hsc .hsc-category-detail header small,.hsc .hsc-muted{font-size:10px;color:#91a5bd}.hsc .hsc-chip-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hsc .hsc-chip-list button{font-size:10px;padding:6px 8px}.hsc .hsc-check-list{display:grid;gap:6px}.hsc .hsc-check-list article{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;background:rgba(8,24,40,.75)}.hsc .hsc-check-list article>div{flex:1}.hsc .hsc-check-list strong,.hsc .hsc-check-list small{display:block}.hsc .hsc-check-list small{color:#91a5bd;font-size:10px}.hsc .hsc-check-list b{font-size:9px}.hsc .hsc-check-ok,.hsc .hsc-check-warn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:900}.hsc .hsc-check-ok{background:rgba(64,185,140,.14);color:#8de5bd}.hsc .hsc-check-warn{background:rgba(245,190,85,.14);color:#f4d18c}.hsc .hsc-health-score{color:#ffe0a0}.hsc .hsc-empty{padding:22px;text-align:center;color:#91a5bd}' +
         '.hsc .hsc-audit-warning{margin:8px 0 12px;padding:10px;border-left:3px solid #e5b968;background:rgba(229,185,104,.09);color:#e8d7b8;font-size:10px;line-height:1.55}.hsc .hsc-audit-list{display:grid;gap:7px}.hsc .hsc-audit-card{border:1px solid rgba(126,185,230,.16);border-radius:11px;padding:10px;background:rgba(10,26,44,.68)}.hsc .hsc-audit-title{display:flex;align-items:center;gap:8px}.hsc .hsc-audit-title>span{font-size:22px}.hsc .hsc-audit-title>div{flex:1;min-width:0}.hsc .hsc-audit-title strong,.hsc .hsc-audit-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-audit-title strong{font-size:11px}.hsc .hsc-audit-title small{color:#91a5bd;font-size:9px}.hsc .hsc-audit-status{font-size:8px;padding:4px 6px;border-radius:6px;max-width:170px}.hsc .hsc-audit-route-module{color:#8de5bd;background:rgba(64,185,140,.13)}.hsc .hsc-audit-route-generic,.hsc .hsc-audit-module-no-route{color:#f4d18c;background:rgba(245,190,85,.12)}.hsc .hsc-audit-route-only,.hsc .hsc-audit-unverified{color:#ffb1b1;background:rgba(245,125,125,.12)}.hsc .hsc-audit-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-audit-card p strong{color:#f5d28a}.hsc .hsc-audit-card>small{display:block;color:#91a5bd;font-size:9px;line-height:1.5}.hsc .hsc-audit-actions{margin-top:8px}.hsc .hsc-audit-filters{grid-template-columns:1.6fr 1fr 1fr}.hsc .hsc-project-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-project-summary article,.hsc .hsc-project-area{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:9px;background:rgba(10,26,44,.68)}.hsc .hsc-project-summary small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-project-summary strong{display:block;color:#ffe0a0;font-size:20px}.hsc .hsc-project-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-project-area strong,.hsc .hsc-project-area span{display:block}.hsc .hsc-project-area strong{color:#f5d28a;font-size:16px}.hsc .hsc-project-area span{font-size:9px;color:#aabbd0}.hsc .hsc-project-filters{grid-template-columns:1.6fr repeat(3,1fr)}.hsc .hsc-project-result-head,.hsc .hsc-project-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-project-list{display:grid;gap:5px}.hsc .hsc-project-file{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(126,185,230,.14);border-radius:8px;background:rgba(10,26,44,.55)}.hsc .hsc-project-file-main{min-width:0;flex:1}.hsc .hsc-project-file-main strong,.hsc .hsc-project-file-main small{display:block;overflow-wrap:anywhere}.hsc .hsc-project-file-main strong{font-size:10px;color:#eaf3ff}.hsc .hsc-project-file-main small{font-size:9px;color:#91a5bd}.hsc .hsc-project-file a{font-size:9px;color:#f5d28a;text-decoration:none;white-space:nowrap}.hsc .hsc-project-status{font-size:8px;padding:4px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;max-width:145px}.hsc .hsc-project-loaded-in-shell{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-project-asset-unverified{background:rgba(140,160,185,.12);color:#bac9d8}.hsc .hsc-project-documentation,.hsc .hsc-project-quality-tooling{background:rgba(100,145,220,.13);color:#b6d2ff}.hsc .hsc-project-note,.hsc .hsc-muted{font-size:10px;color:#91a5bd;line-height:1.5;margin-top:12px}.hsc .hsc-project-error{color:#ffb1b1;font-size:11px}.hsc .hsc-action,.hsc .hsc-project-pager button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:8px 10px}.hsc .hsc-action:disabled,.hsc .hsc-project-pager button:disabled{opacity:.35;cursor:not-allowed}' +
         '.hsc .hsc-acceptance-list{display:grid;gap:8px}.hsc .hsc-acceptance-card{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.68)}.hsc .hsc-acceptance-title{display:flex;align-items:center;gap:8px}.hsc .hsc-acceptance-title>span{font-size:22px}.hsc .hsc-acceptance-title>div{flex:1;min-width:0}.hsc .hsc-acceptance-title strong,.hsc .hsc-acceptance-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-acceptance-title strong{font-size:11px}.hsc .hsc-acceptance-title small{color:#91a5bd;font-size:9px}.hsc .hsc-acceptance-badge{font-size:8px;padding:4px 6px;border-radius:6px;max-width:180px}.hsc .hsc-acceptance-accepted{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-acceptance-partial{background:rgba(245,190,85,.12);color:#f4d18c}.hsc .hsc-acceptance-unverified{background:rgba(245,125,125,.12);color:#ffb1b1}.hsc .hsc-acceptance-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-acceptance-card p strong{color:#f5d28a}.hsc .hsc-acceptance-tests{display:grid;gap:6px;margin:9px 0}.hsc .hsc-acceptance-test{display:grid;gap:3px;padding:8px;border-radius:8px;background:rgba(255,255,255,.035)}.hsc .hsc-acceptance-test strong{font-size:10px;color:#ffe0a0}.hsc .hsc-acceptance-test span,.hsc .hsc-acceptance-test small{font-size:9px;color:#aabbd0;overflow-wrap:anywhere}.hsc .hsc-acceptance-test a{font-size:9px;color:#f5d28a;text-decoration:none}.hsc .hsc-acceptance-open{display:block;margin-top:8px;color:#f4d18c;font-size:9px}.hsc .hsc-acceptance-filters{grid-template-columns:1.6fr 1fr}' +
-        '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}.hsc .hsc-project-summary,.hsc .hsc-project-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-project-filters{grid-template-columns:1fr}.hsc .hsc-project-file{flex-wrap:wrap}.hsc .hsc-project-status{max-width:none}}' +
+        '.hsc .hsc-roadmap-hero{margin:0 0 12px;padding:15px;border:1px solid rgba(245,210,138,.25);border-radius:15px;background:linear-gradient(125deg,#0b2035,#14102b)}.hsc .hsc-roadmap-brand{display:flex;align-items:center;gap:14px}.hsc .hsc-roadmap-brand img{width:74px;height:74px;object-fit:contain;border-radius:13px;background:rgba(255,255,255,.04)}.hsc .hsc-roadmap-brand span{font-size:9px;letter-spacing:1.4px;color:#f5d28a}.hsc .hsc-roadmap-brand h2{margin:3px 0;color:#ffe0a0;font-size:20px}.hsc .hsc-roadmap-brand p{margin:0;color:#b9c9dc;font-size:11px}.hsc .hsc-roadmap-rule{margin:12px 0 0;padding:9px;border-left:3px solid #e5b968;background:rgba(229,185,104,.08);color:#e8d7b8;font-size:10px}.hsc .hsc-roadmap-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-roadmap-metrics article{padding:10px;border:1px solid rgba(150,185,220,.16);border-radius:10px;background:rgba(255,255,255,.035)}.hsc .hsc-roadmap-metrics small,.hsc .hsc-roadmap-metrics span{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-roadmap-metrics strong{display:block;margin:4px 0;color:#ffe0a0;font-size:22px}.hsc .hsc-roadmap-filters{grid-template-columns:1.6fr 1fr 1fr}.hsc .hsc-roadmap-list{display:grid;gap:9px}.hsc .hsc-roadmap-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:12px;background:rgba(10,26,44,.68)}.hsc .hsc-roadmap-visual{position:relative;display:grid;place-items:center;min-height:110px;border-radius:9px;background:radial-gradient(circle at 50% 35%,rgba(55,155,185,.22),rgba(8,20,37,.9))}.hsc .hsc-roadmap-image{width:100%;height:100%;max-height:150px;object-fit:contain;border-radius:8px}.hsc .hsc-roadmap-image-fallback{font-size:42px}.hsc .hsc-roadmap-priority{position:absolute;top:6px;left:6px;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.62);color:#ffe0a0;font-size:8px}.hsc .hsc-roadmap-content{min-width:0}.hsc .hsc-roadmap-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}.hsc .hsc-roadmap-meta span{color:#91a5bd;font-size:9px}.hsc .hsc-roadmap-meta b{padding:3px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;font-size:8px}.hsc .hsc-roadmap-card h4{margin:5px 0;color:#ffe0a0;font-size:14px}.hsc .hsc-roadmap-card p{margin:6px 0;color:#b9c9dc;font-size:10px;line-height:1.5}.hsc .hsc-roadmap-card p strong,.hsc .hsc-roadmap-subhead{color:#f5d28a}.hsc .hsc-roadmap-subhead{margin-top:8px;font-size:10px;font-weight:800}.hsc .hsc-roadmap-features,.hsc .hsc-roadmap-acceptance ul{margin:5px 0 8px;padding-left:17px;color:#d0dceb;font-size:10px}.hsc .hsc-roadmap-features li,.hsc .hsc-roadmap-acceptance li{margin:3px 0}.hsc .hsc-roadmap-acceptance{margin:8px 0}.hsc .hsc-roadmap-acceptance summary{cursor:pointer;color:#f5d28a;font-size:10px}.hsc .hsc-roadmap-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:9px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(126,185,230,.13)}.hsc .hsc-roadmap-footer>small{color:#91a5bd;font-size:9px}.hsc .hsc-roadmap-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.hsc .hsc-roadmap-actions a,.hsc .hsc-roadmap-open{font-size:9px;color:#ffe0a0;text-decoration:none}.hsc .hsc-roadmap-open{border:1px solid rgba(245,210,138,.28);background:rgba(245,210,138,.1);border-radius:8px;padding:6px 8px}.hsc .hsc-roadmap-not-registered{font-size:9px;color:#f4d18c}' +
+        '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}.hsc .hsc-project-summary,.hsc .hsc-project-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-project-filters{grid-template-columns:1fr}.hsc .hsc-project-file{flex-wrap:wrap}.hsc .hsc-project-status{max-width:none}.hsc .hsc-roadmap-card{grid-template-columns:1fr}.hsc .hsc-roadmap-visual{min-height:90px}.hsc .hsc-roadmap-image{max-height:110px}.hsc .hsc-roadmap-filters{grid-template-columns:1fr}.hsc .hsc-roadmap-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
         '@media(prefers-reduced-motion:reduce){.hsc *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}' +
         '</style><div class="hsc"><header class="hsc-head"><div><div class="hsc-brand">🦚 HALDO COMMAND</div><small>System Center Pro · Live-Daten aus dem laufenden System</small></div><button type="button" data-refresh>↻ Aktualisieren</button></header>' +
         '<nav class="hsc-tabs" aria-label="System Center Bereiche">' +
-        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['audit','Funktion & Abhängigkeiten'],['acceptance','Qualitätsfreigabe'],['health','Systemprüfung']].map(function (item) {
+        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['roadmap','Geplant & gewünscht'],['audit','Funktion & Abhängigkeiten'],['acceptance','Qualitätsfreigabe'],['health','Systemprüfung']].map(function (item) {
           return '<button type="button" data-tab="' + item[0] + '"' + (state.tab === item[0] ? ' aria-current="page"' : '') + '>' + item[1] + '</button>';
         }).join('') + '</nav>' + body + '</div>';
 
@@ -799,6 +920,32 @@
           loadAcceptanceEvidence(build);
         });
       });
+      var roadmapQuery = root.querySelector('[data-roadmap-query]');
+      if (roadmapQuery) roadmapQuery.addEventListener('input', function () {
+        state.roadmapQuery = roadmapQuery.value;
+        var cursor = roadmapQuery.selectionStart;
+        build();
+        var next = root.querySelector('[data-roadmap-query]');
+        if (next) { next.focus(); next.setSelectionRange(cursor, cursor); }
+      });
+      var roadmapStatus = root.querySelector('[data-roadmap-status]');
+      if (roadmapStatus) roadmapStatus.addEventListener('change', function () { state.roadmapStatus = roadmapStatus.value; build(); });
+      var roadmapGroup = root.querySelector('[data-roadmap-group]');
+      if (roadmapGroup) roadmapGroup.addEventListener('change', function () { state.roadmapGroup = roadmapGroup.value; build(); });
+      root.querySelectorAll('[data-roadmap-launch]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var app = getApps().find(function (entry) { return entry.id === button.dataset.roadmapLaunch; });
+          if (app && typeof H.Launch === 'function') H.Launch(app);
+        });
+      });
+      root.querySelectorAll('[data-retry-roadmap]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.roadmapData = null;
+          state.roadmapError = '';
+          state.roadmapLoading = false;
+          loadProductRoadmap(build);
+        });
+      });
       var refresh = root.querySelector('[data-refresh]');
       if (refresh) refresh.addEventListener('click', function () {
         if (state.tab === 'acceptance') {
@@ -806,6 +953,11 @@
           state.acceptanceError = '';
           state.acceptanceLoading = false;
           loadAcceptanceEvidence(build);
+        } else if (state.tab === 'roadmap') {
+          state.roadmapData = null;
+          state.roadmapError = '';
+          state.roadmapLoading = false;
+          loadProductRoadmap(build);
         } else {
           build();
         }
@@ -845,12 +997,15 @@
       if (state.tab === 'acceptance' && !state.acceptanceEvidence && !state.acceptanceLoading && !state.acceptanceError) {
         loadAcceptanceEvidence(build);
       }
+      if (state.tab === 'roadmap' && !state.roadmapData && !state.roadmapLoading && !state.roadmapError) {
+        loadProductRoadmap(build);
+      }
     }
     build();
   }
 
   var app = {
-    version: '1.1.0',
+    version: '1.2.0',
     open: function (initialTab) {
       if (initialTab) state.tab = initialTab;
       var rootId = 'haldo-system-center-' + Date.now().toString(36);
