@@ -167,10 +167,11 @@ try {
 
       // An application-owned actual-byte cap must abort even if no archive metadata
       // is trusted. The stream may emit chunks before the limit rejects the entry.
+      let cappedBytes = 0;
       const cappedSink = new WritableStream({
         write(chunk) {
-          this.count = (this.count || 0) + chunk.byteLength;
-          if (this.count > 1024) throw new RangeError('test decompressed-byte cap');
+          cappedBytes += chunk.byteLength;
+          if (cappedBytes > 1024) throw new RangeError('test decompressed-byte cap');
         }
       });
       let actualCapRejected = false;
