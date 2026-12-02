@@ -206,6 +206,13 @@ try {
   await reopenedMusic.locator('[data-tab="arrangement"]').click();
   await reopenedMusic.locator('#hdms-panel').filter({hasText:'Audio-Clips · 1'}).waitFor();
   assert.match(await reopenedMusic.locator('#hdms-panel').innerText(), /haldo-440hz-test\.wav/);
+  const clipGain = reopenedMusic.locator('[data-clip-gain]').first();
+  const clipPan = reopenedMusic.locator('[data-clip-pan]').first();
+  await clipGain.evaluate(el => { el.value = '50'; el.dispatchEvent(new Event('input', {bubbles:true})); });
+  await clipPan.evaluate(el => { el.value = '-50'; el.dispatchEvent(new Event('input', {bubbles:true})); });
+  const clipMix = await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1').audioClips[0]);
+  assert.equal(clipMix.gain, 0.5);
+  assert.equal(clipMix.pan, -0.5);
   await reopenedMusic.locator('[data-tab="master"]').click();
   const clipWavPromise = page.waitForEvent('download');
   await reopenedMusic.locator('#hdms-export').click();
