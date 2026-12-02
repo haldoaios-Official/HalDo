@@ -409,16 +409,17 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 - Diese Ergänzung ist Arbeitsstand im Integrationszweig; sie ist noch kein Merge- oder Pages-Veröffentlichungsnachweis.
 
 
-## 11. Arztbuch v154.3.0 – Patienten- und Fallverwaltung (Arbeitsstand 01.12.2026)
+## 11. Arztbuch v154.3.0 – Patienten- und Fallverwaltung (in `main` integriert, 02.12.2026)
 
 - Aktive Implementierung bleibt ausschließlich `H.Arztbuch` in `index.html`; kein zweites Arztbuch-Modul und kein neuer Speicherpräfix wurden angelegt.
 - Der bestehende AES-GCM-Tresor `v154_arztbuch_encrypted_vault` wurde additiv um `patients` und `cases` erweitert. Alte V1-Tresore erhalten leere neue Arrays über dieselbe `validData`-Migration; bestehende Einträge bleiben erhalten.
 - Patientenstamm: Name, Geburtsdatum, optionales lokal vergebenes Aktenzeichen, Telefon, E-Mail, Adresse, Krankenkassenfeld und Notiz. Das lokale Aktenzeichen ist ausdrücklich keine amtliche Patienten-/Versicherten-ID.
 - Behandlungsfälle: verbindliche Patientenauswahl, Fallart, Status, Einrichtung, verantwortliche Person, Beginn/Ende und Notiz. Die Datenvalidierung prüft eindeutige lokale Aktenzeichen, existierende Patient-IDs und die chronologische Fallzeitfolge. Ein Patient mit verknüpften Fällen kann nicht gelöscht werden.
-- Verifizierter Code-/Testcommit: `79113387464e50d307821526e0b9ed2f952c9d2d`. GitHub Actions: Arztbuch 7/7 Vault + 4/4 Edge-Cases + 5/5 Legacy-V1-Migration + 6/6 Patienten-/Fall-Browserprüfungen; System Center/A–Z/Anatomie ebenfalls erfolgreich. Die neuen Patient-/Falltests verwenden nur synthetische Daten.
-- Zentrale Evidenzmatrix: 86 Apps, 0 vollständig freigegeben, 3 teilweise browsergetestet (System Center, Anatomie, Arztbuch), 83 individuelle Funktionsabnahmen offen. Die neun Freigabe-Gates des Arztbuchs bleiben sämtlich offen.
-- **Offen:** Verträge/Einwilligungen und Widerrufe, Überweisungen/Arztbriefe/Entlassunterlagen, Dokumentenablage, Identitätsprüfung, Rollen/Rechte, Mehrbenutzer-Backend, vollständiger Pflege-/Medikationsplan, fachlich geprüfte Quellen und rechtliche/Datenschutz-Freigabe. Keine Verwendung echter Patientendaten in dieser statischen GitHub-Pages-Ausführung.
-- Dieser Entwicklungsstand ist ein Draft in PR #40. Er wurde nicht nach `main` gemergt und ist nicht als Pages-Veröffentlichung freigegeben.
+- Verifizierter Code-/Testcommit: `79113387464e50d307821526e0b9ed2f952c9d2d`. GitHub Actions: Arztbuch 7/7 Vault + 4/4 Edge-Cases + 5/5 Legacy-V1-Migration + 6/6 Patienten-/Fall-Browserprüfungen; die neuen Patienten-/Falltests verwenden ausschließlich synthetische Daten.
+- Der Arztbuch-Teilnachweis ist in `docs/HALDO_APP_ACCEPTANCE_GATE.md` dokumentiert. Die neun vollständigen Freigabe-Gates bleiben offen; eine technische Teilprüfung ist keine Freigabe zur produktiven Verarbeitung echter Patientendaten.
+- **Offen:** Verträge/Einwilligungen und Widerrufe, Überweisungen/Arztbriefe/Entlassunterlagen, vollständige Dokumentenablage, Identitätsprüfung, Rollen/Rechte, Mehrbenutzer-Backend, vollständiger Pflege-/Medikationsplan, fachlich geprüfte Quellen und rechtliche/Datenschutz-Freigabe. Keine Verwendung echter Patientendaten in dieser statischen GitHub-Pages-Ausführung.
+- PR #40 wurde in `main` integriert. Der Merge-Commit ist `928f6a4f772e01adee8e298010fcefcdfb47b426`; GitHub Pages wurde laut [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715) erfolgreich gebaut und deployed. Dieser Deploy ist keine medizinische, rechtliche oder Datenschutz-Produktfreigabe.
+
 
 
 ## 12. Produkt-Roadmap und fortlaufendes Ideenregister – Nutzeranforderung 02.12.2026
