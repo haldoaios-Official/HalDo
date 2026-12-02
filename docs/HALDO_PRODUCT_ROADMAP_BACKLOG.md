@@ -171,7 +171,7 @@ Reales Audio importieren und abspielen; mindestens mehrere Spuren arrangieren; M
 ## 6. Priorität P1 – HalDo Video Studio Pro Max zum echten NLE ausbauen
 
 **Bestehende App:** `video-studio`  
-**Status:** Native Basisintegration in `main`; echte Quellvideo-Import-/Render-/Export-Abnahme und mehrere Produktionswerkzeuge bleiben offen.
+**Status:** Native Basisintegration in `main`; ein echter WebM-Quellclip wurde in Chromium importiert und als WebM mit Video- und Audiostream exportiert (12/12 Media-Studio-CI-Checks auf Commit `44838652` bestanden). Mehrspur-Timeline und weitere Produktionswerkzeuge bleiben offen.
 
 ### 6.1 Schnitt- und Medienwerkzeuge
 
@@ -321,7 +321,7 @@ Diese Quellen bilden die Ausgangsbasis der technischen Recherche. Sie müssen be
 - Die 44 geplanten A–Z-IDs sind nicht registriert und dürfen nicht als vorhandene Apps gezählt werden.
 - Die aktuelle Anatomie hat eine Teilintegration und Browser-Smoke-Nachweise. Die genaue anatomische Strukturabdeckung, Quellen-/Lizenzvollständigkeit und fachliche Richtigkeit müssen unabhängig nachgewiesen werden.
 - PR #6 ist als native Musik-/Videostudio-Basis in `main` dokumentiert.
-- PR #25 „HalDo Living Music & Video Studios“ ist in der geprüften Bestandsdokumentation ein Draft. Seine Teiltests belegen nur die ausdrücklich genannten Abläufe; fehlende Provider, session-only Galerie und erfolgreiche echte Video-Render-/Exportabnahme bleiben offene Punkte.
+- PR #25 „HalDo Living Music & Video Studios“ ist in der geprüften Bestandsdokumentation ein Draft. Seine Teiltests belegen nur die ausdrücklich genannten Abläufe; fehlende Provider und session-only Galerie bleiben offene Punkte. Unabhängig davon ist der aktuelle aktive Video-Studio-WebM-Import-/Exportpfad inzwischen durch die Media-Studio-CI auf Commit `44838652` nachgewiesen.
 - Arztbuch-Patienten- und Fallverwaltung ist teilweise integriert und getestet. Weitere Dokument-, Einwilligungs-, Überweisungs-, Pflege-, Rollen-/Backend- und medizinische Datenbereiche sind nicht vollständig freigegeben.
 - Keine Änderung an bestehenden Apps darf parallel eine zweite Registry-ID, einen zweiten Vault oder einen konkurrierenden Launcher für dieselbe Funktion erzeugen.
 
