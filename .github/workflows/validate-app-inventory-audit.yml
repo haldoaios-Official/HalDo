@@ -14,6 +14,9 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'arztbuch.js'
+      - 'js/haldo-html-escape.mjs'
+      - 'scripts/test-arztbuch-safety.mjs'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
@@ -61,3 +64,5 @@ jobs:
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Run Arztbuch safe rendering and demo-state contract
+        run: node scripts/test-arztbuch-safety.mjs
