@@ -522,3 +522,25 @@ Video besitzt bereits Clip-Import, Reihenfolge/Trim, Vorschau, Titel-Overlay, We
 - [ ] Noch nicht abgenommen: vollständige DAW-/NLE-Funktionalität, reale Mikrofon-/Line-Aufnahme, Audio-/Sample-Import in das Musikprojekt, MIDI-Import, Mehrspur-Audio-/Video-Timeline, Automation, Undo/Redo, professionelle Instrument-/Effektketten und umfangreiche Exportprofile. Der erfolgreiche Test gilt nur für die konkret genannten Abläufe.
 - [ ] Nächster Umsetzungsschritt: Musikstudio-Audioimport und Aufnahmefähigkeit getrennt technisch prüfen; vor Implementierung vorhandene Projekt-/Speicherverträge und Browserberechtigungs-/Cleanup-Pfade absichern. Keine neue parallele App oder Registry-ID anlegen.
 
+## 14. Technische Vorprüfung – Music Studio Audioimport (02.12.2026)
+
+### Befund im aktiven `music-studio-pro.js`
+- Das Projektmodell ist derzeit auf acht fest definierte Synth-/Drum-Spuren und deren Step-/Piano-Noten-Daten ausgelegt. Pattern und Arrangement referenzieren diese festen Track-IDs.
+- Die vorhandene Schaltfläche „Projekt öffnen“ liest ausschließlich HalDo-Projekt-JSON (`HalDoMusicStudioPro`, Formatversion 1). Sie ist kein Audio-/Sample-Import.
+- Der aktuelle Echtzeit- und WAV-Renderpfad plant Synth-/Drum-Noten über Web Audio; ein importiertes `AudioBuffer`, Sample-Track oder Audio-Clip-Modell ist im geprüften Modul nicht vorhanden.
+- `H.Store` speichert derzeit den strukturierten Projektzustand. Binäre Audio-Dateien gehören nicht als Base64 in dieses JSON: das würde Größe, Performance und Zuverlässigkeit verschlechtern.
+- Beim Schließen des Studiofensters stoppt der bestehende AudioContext/Timer; neue Audio-Buffer-/Object-URL-/IndexedDB-Ressourcen müssen denselben sicheren Cleanup- und Fehlerpfad erhalten.
+
+### Sichere Implementierungsreihenfolge
+1. Versioniertes Medien-Asset-Schema und IndexedDB-Repository mit atomarem Schreiben/Lesen/Löschen, Fehlerbehandlung bei gesperrtem/vollständigem Speicher und klarer Projektzuordnung entwerfen.
+2. Begrenzten Audioimport ergänzen: Browser-Decodierung über `decodeAudioData`, erlaubte/erkannte Audio-MIME-Typen, Größen-/Dauergrenzen, verständliche Fehlermeldungen und Abbruch ohne beschädigten Projektzustand.
+3. Ein echtes Sample-/Audio-Clip-Modell mit stabiler Asset-ID und Track-/Clip-Parametern ergänzen; Metadaten im Projekt speichern, Binärdaten separat halten.
+4. Sample zunächst in einer isolierten Vorschau/Audition testen; danach in Echtzeit-Arrangement und Offline-WAV-Render integrieren. Mute/Solo/Gain/Pan, Startposition, Trim und Projekt-Wiederöffnung müssen dieselbe Quelle verwenden.
+5. Export/Import-Portabilität definieren: JSON-Projekte müssen fehlende Assets klar anzeigen; ein transportables Projektpaket muss Medien mitführen und beim Import validiert wiederherstellen. Kein stiller Verweis auf Object-URLs oder nur browserlokale IDs.
+6. Regressionstests ergänzen: gültige Datei, ungültiger Typ, beschädigte Datei, übergroße Datei, Decode-Fehler, IndexedDB nicht verfügbar/voll, doppelter Import, Fenster schließen während Import/Wiedergabe, Projekt schließen/öffnen, WAV-Render mit hörbar/nachweisbar nichtstummen Sample-Daten und Asset-Relink.
+
+### Abgrenzung
+Mikrofon-/Line-Aufnahme ist ein eigener Folgeschritt nach stabiler Asset-/Clip-Pipeline: Nutzeraktion und Browserberechtigung, Gerätewechsel/-verlust, Aufnahmeabbruch, Audio-Input-Monitoring, Track-Erstellung, WAV-Export und garantiertes Stoppen aller MediaStreams beim Schließen. Aufnahme wird nicht durch einen bloßen `getUserMedia()`-Button als fertig bewertet.
+
+**Status:** Vorprüfung abgeschlossen; Implementierung noch nicht begonnen. Bestehende Projektversion 1 und acht Synth-/Drum-Spuren müssen rückwärtskompatibel bleiben. Keine vorhandene Spur/Pattern-ID umdeuten und keine zweite Musik-App registrieren.
+
