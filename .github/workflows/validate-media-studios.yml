@@ -12,6 +12,7 @@ on:
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
       - 'scripts/profile-zip-memory-browser.mjs'
+      - 'scripts/test-zip-js-browser.mjs'
       - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
@@ -53,7 +54,7 @@ jobs:
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q 'libvpx' || (echo 'FFmpeg libvpx encoder is required' && exit 1)
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --package-lock=false playwright web-jszipp@1.0.8
+          npm install --no-save --package-lock=false playwright web-jszipp@1.0.8 @zip.js/zip.js@2.25.1
           npx playwright install --with-deps chromium
       - name: Test isolated ZIP portability prototype
         run: node scripts/test-zip-portability-prototype.mjs
@@ -61,6 +62,8 @@ jobs:
         run: node scripts/test-zip-portability-security.mjs
       - name: Test ZIP library in real Chromium browser
         run: node scripts/test-zip-portability-browser.mjs
+      - name: Compare streaming ZIP library in Chromium
+        run: node scripts/test-zip-js-browser.mjs
       - name: Profile ZIP memory with 10 MiB, 20 MiB and 80 MiB projects
         run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
