@@ -41,6 +41,7 @@
     if(saved && typeof saved==='object'){
       state.projectName=String(saved.projectName||DEFAULT.projectName).slice(0,80)||DEFAULT.projectName;
       state.bpm=Math.max(40,Math.min(240,Number(saved.bpm)||110));
+      state.audioAssets=Array.isArray(saved.audioAssets)?saved.audioAssets.filter(function(a){return a&&typeof a.id==='string'&&typeof a.name==='string';}).slice(0,200).map(function(a){return {id:a.id.slice(0,100),name:a.name.slice(0,180),type:String(a.type||'audio/*').slice(0,100),size:Math.max(0,Number(a.size)||0),duration:Math.max(0,Number(a.duration)||0),channels:Math.max(0,Number(a.channels)||0),sampleRate:Math.max(0,Number(a.sampleRate)||0)};}):[];
       state.bars=[1,2,4,8].indexOf(Number(saved.bars))>=0?Number(saved.bars):4;
       ['master','reverb','delay'].forEach(function(k){if(Number.isFinite(Number(saved[k])))state[k]=Math.max(0,Math.min(1,Number(saved[k])));});
       if(Array.isArray(saved.pianoNotes))state.pianoNotes=saved.pianoNotes.filter(function(n){return n&&Number.isInteger(n.step)&&n.step>=0&&n.step<16&&Number.isInteger(n.note)&&n.note>=48&&n.note<=83;}).map(function(n){return {step:n.step,note:n.note,velocity:Math.max(.05,Math.min(1,Number(n.velocity)||.75)),duration:Math.max(.05,Math.min(1,Number(n.duration)||.22))};});
@@ -242,6 +243,12 @@
           out+='<div class="hdms-card"><b>Piano Roll · C3–B5</b><div class="hdms-muted">Klicke ein Feld, um eine MIDI-Note zu setzen oder zu entfernen. Piano-Noten werden beim Abspielen und Export entsprechend der Arrangement-Reihenfolge verwendet.</div><div style="overflow-x:auto;margin-top:10px"><div style="display:grid;grid-template-columns:52px repeat(16,minmax(18px,1fr));gap:3px;min-width:420px">';
           for(var pitch=83;pitch>=48;pitch--){var names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];out+='<div class="hdms-label">'+names[pitch%12]+(Math.floor(pitch/12)-1)+'</div>';for(var col=0;col<16;col++){var found=state.pianoNotes.some(function(n){return n.step===col&&n.note===pitch;});out+='<button class="hdms-step '+(found?'on':'')+'" style="--step:#60a5fa;height:19px" data-piano-step="'+col+'" data-piano-note="'+pitch+'" aria-label="'+names[pitch%12]+' Schritt '+(col+1)+'" aria-pressed="'+found+'"></button>';}}
           out+='</div></div><button class="hdms-btn active" id="hdms-midi-export" style="margin-top:10px;width:100%">⬇ MIDI-Datei exportieren</button></div>';
+        }else if(tab==='audio'){
+          out+='<div class="hdms-card"><b>Audio-Dateien importieren</b><div class="hdms-muted">Audiodateien werden decodiert und lokal in IndexedDB gespeichert (max. 20 MB und 180 Sekunden). Projekt-JSON enthält keine Audiodatei.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-audio-import-trigger">＋ Audiodatei importieren</button><input id="hdms-audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac" style="display:none"></div></div>';
+          out+='<div class="hdms-card"><b>Lokale Audio-Bibliothek · '+state.audioAssets.length+'</b>';
+          if(!state.audioAssets.length)out+='<div class="hdms-muted">Noch keine Audiodateien importiert.</div>';
+          state.audioAssets.forEach(function(a){out+='<div class="hdms-row" style="justify-content:space-between;border-top:1px solid rgba(120,180,220,.16);padding:9px 0"><div style="min-width:0;flex:1"><b>'+esc(a.name)+'</b><div class="hdms-muted">'+(a.duration||0).toFixed(1)+' s · '+Math.round((a.size||0)/1024)+' KB · '+esc(a.type)+'</div></div><button class="hdms-btn" data-audio-play="'+esc(a.id)+'">▶ Anhören</button></div>';});
+          out+='<div class="hdms-muted">Die Dateien bleiben auf diesem Browser/Gerät gespeichert. Für Projekttransfer müssen Audio-Assets später als Paket exportiert werden.</div></div>';
         }else if(tab==='mixer'){
           out+='<div class="hdms-card"><b>Spur-Mixer</b><div class="hdms-muted">Lautstärke, Panorama, Stummschaltung und Solo pro Spur</div>';
           TRACKS.forEach(function(t){var x=state.tracks[t.id];out+='<div class="hdms-mixrow"><b style="color:'+t.color+'">'+t.name+'</b><label class="hdms-muted">VOL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(x.vol*100)+'" data-vol="'+t.id+'"></label><label class="hdms-muted">PAN<input class="hdms-input" type="range" min="-100" max="100" value="'+Math.round(x.pan*100)+'" data-pan="'+t.id+'"></label><div><button class="hdms-btn '+(x.mute?'active':'')+'" data-mute="'+t.id+'">M</button><button class="hdms-btn '+(x.solo?'active':'')+'" data-solo="'+t.id+'">S</button></div></div>';});
@@ -358,6 +365,10 @@
         panel.querySelectorAll('[data-mute]').forEach(function(el){el.addEventListener('click',function(){var x=state.tracks[el.dataset.mute];x.mute=!x.mute;save();render();bind();if(graph)syncGraph(graph);});});
         panel.querySelectorAll('[data-solo]').forEach(function(el){el.addEventListener('click',function(){var x=state.tracks[el.dataset.solo];x.solo=!x.solo;save();render();bind();if(graph)syncGraph(graph);});});
         ['master','reverb','delay'].forEach(function(k){var el=panel.querySelector('[data-'+k+']');if(el)el.addEventListener('input',function(){state[k]=Number(el.value)/100;if(graph)syncGraph(graph);save();});});
+        var audioImport=panel.querySelector('#hdms-audio-import-trigger'),audioFile=panel.querySelector('#hdms-audio-file');
+        if(audioImport&&audioFile)audioImport.addEventListener('click',function(){audioFile.click();});
+        if(audioFile)audioFile.addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(file)importAudioFile(file);});
+        panel.querySelectorAll('[data-audio-play]').forEach(function(el){el.addEventListener('click',function(){playAsset(el.getAttribute('data-audio-play'));});});
         var ex=panel.querySelector('#hdms-export');if(ex)ex.addEventListener('click',exportWav);
         var midi=panel.querySelector('#hdms-midi-export');if(midi)midi.addEventListener('click',exportMidi);
       }
@@ -379,7 +390,7 @@
       });
       render();bind();
       /* Clean up audio/timers when the owning desktop window is actually removed. */
-      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;stop();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
+      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
   }
   H.MusicStudio={__nativePro:true,open:open};
