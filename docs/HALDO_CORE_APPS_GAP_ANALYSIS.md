@@ -266,3 +266,21 @@ Original-`logo.png`-Hash unverändert; Import/Export/Löschen berechtigter Fotos
 **Status:** Geplant. Die aktuelle Identity-/Bridge-Implementierung bleibt erhalten und ist die Integrationsbasis; eine parallele konkurrierende Avatar-Engine oder falsche Fertigmeldung wird nicht angelegt.
 
 Die detaillierte Produktanforderung steht in [HALDO_PRODUCT_ROADMAP_BACKLOG.md – Abschnitt 13](./HALDO_PRODUCT_ROADMAP_BACKLOG.md).
+
+
+## 13. Media-Studio-Nachweis – Audio-Trim und Browser-Kernabläufe (02.12.2026)
+
+### Geprüfter Stand
+- Chromium-CI-Lauf: [#46940425119](https://github.com/haldoaios-Official/HalDo/actions/runs/46940425119), Commit `a92a7f0a793a2f1d80bf7cd95fc8db7a6b5f69e4).
+- Ergebnis im Jobprotokoll: **16/16 aktive Music-/Video-Studio-Chromium-Checks bestanden**.
+- Music Studio: echter WAV-Import, Binärspeicherung in IndexedDB, Audition, erneutes Öffnen, Arrangement-Clip, Gain/Pan, Trim-Offset 0,02 s und Trim-Dauer 0,06 s, nachweisbares 440-Hz-Signal im WAV-Export sowie keine ungefangenen Laufzeitfehler in den geprüften Abläufen.
+- Video Studio: WebM-Import/Metadaten, Fehlerbehandlung beim MediaStream-Setup, nichtleerer WebM-Export und Lesbarkeit durch FFprobe.
+- Pages-Build/Deployment für denselben getesteten Code-Commit: [#46940423792](https://github.com/haldoaios-Official/HalDo/actions/runs/46940423792), Versuch 2 erfolgreich.
+
+### Einordnung und offene Lücken
+- Diese Ergebnisse belegen konkrete Browser-Kernabläufe, nicht eine vollständige DAW oder ein vollständiges Videoschnittsystem.
+- Musikprojekt-JSON transportiert die Audio-Binärdateien noch nicht. Die Assets bleiben browserlokal in IndexedDB; ZIP-Paket und Wiederherstellung in einem frischen Browser sind offen.
+- Weiter offen bleiben unter anderem Mikrofon-/Line-Aufnahme, MIDI-Import, umfangreiche Instrument-/Vocal-Engines, Undo/Redo, Automationen und professionelle Produktions-/Masteringfunktionen.
+- Video-Mehrspur-Timeline, präzise Schnitt-/Keyframe-/Farbkorrektur-Workflows und umfassende Projekt-/Medienportabilität sind durch diesen Test nicht abgenommen.
+
+**Status:** Die getesteten Flows sind auf Stufe 3 „Funktional geprüft“ einzuordnen. Musik- und Videostudio bleiben insgesamt unvollständig; keine Freigabe auf Stufe 4 oder 5 aus diesen Teiltests ableiten.
