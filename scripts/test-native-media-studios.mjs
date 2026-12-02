@@ -225,6 +225,8 @@ try {
   await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
 
+  await reopenedMusic.locator('[data-tab="audio"]').click();
+  await reopenedMusic.locator('#hdms-audio-file').waitFor({state:'attached'});
   await reopenedMusic.locator('#hdms-audio-file').setInputFiles({
     name:'not-audio.txt', mimeType:'text/plain', buffer:Buffer.from('not audio')
   });
