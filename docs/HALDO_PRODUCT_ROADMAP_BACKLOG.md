@@ -640,8 +640,9 @@ Ein transportables Paket soll eine ZIP-Datei mit versioniertem Manifest, Projekt
 
 ### Status
 - **Dokumentiert:** Paketvertrag, Sicherheitsregeln und Abnahmetests.
-- **Bibliotheksprüfung:** `fflate@0.8.3` wurde wegen eines gemeldeten ZIP64-Größen-/Speicherallokationsproblems verworfen. `JSZip@3.10.2` ist wegen vollständiger In-Memory-Verarbeitung für größere Audio-Projekte nicht bevorzugt. `web-jszipp@1.0.8` ist jetzt der bevorzugte Prototyp-Kandidat (MIT, keine Runtime-Abhängigkeiten, Browser-/Stream-APIs und dokumentierte Größenlimits); noch nicht als Runtime-Abhängigkeit freigegeben.
+- **Bibliotheksprüfung:** `fflate@0.8.3` wurde wegen eines gemeldeten ZIP64-Größen-/Speicherallokationsproblems verworfen. `JSZip@3.10.2` ist wegen vollständiger In-Memory-Verarbeitung für größere Audio-Projekte nicht bevorzugt. `web-jszipp@1.0.8` ist der bevorzugte Prototyp-Kandidat (MIT, keine Runtime-Abhängigkeiten, Browser-/Stream-APIs und dokumentierte Größenlimits); noch nicht als Runtime-Abhängigkeit freigegeben.
 - **Architekturentscheidung:** [ADR-0001 – ZIP-Bibliothek für portable Musikstudio-Projekte](architecture/ADR-0001-music-project-zip-library.md).
-- **Noch nicht implementiert:** ZIP-Export/-Import und Wiederherstellung in frischem Browserprofil.
-- **Nächster Schritt:** Exaktes `web-jszipp@1.0.8`-Paketartefakt samt SHA-256 und Lizenz prüfen, danach einen nicht produktiven Prototyp mit bytegenauer WAV-Rundreise, Unicode-Dateinamen und Negativtests für beschädigte Archive, doppelte/unsichere Pfade, manipulierte Größenfelder, Speicherlimits und Abbruch aufbauen.
+- **Prototyp-Prüfung vorbereitet:** `scripts/test-zip-portability-prototype.mjs` prüft ZIP-Schreiben/Lesen, Unicode-Pfade, bytegenaue Audiodaten, Manifest-Lesen, ungültige Archive und ein Dekompressionslimit. Der Media-Studio-CI-Workflow installiert die Version gepinnt und führt den Test vor den Chromium-App-Tests aus. Der Lauf ist aktuell noch in Bearbeitung; keine Testergebnisse vorwegnehmen.
+- **Noch nicht implementiert:** ZIP-Export/-Import in der Musikstudio-Oberfläche und Wiederherstellung in frischem Browserprofil.
+- **Nächster Schritt:** CI-Prototypprüfung auswerten, bei Bedarf API/Test korrigieren, anschließend Browserintegration und Negativtests für doppelte/unsichere Pfade, manipulierte Größenfelder, Speicherlimits und Abbruch ergänzen.
 - **Freigaberegel:** Bis alle Abnahmetests bestanden sind, bleibt die UI-Aussage bestehen, dass Audiodateien browserlokal gespeichert sind und der JSON-Projektexport die Medien nicht mittransportiert.
