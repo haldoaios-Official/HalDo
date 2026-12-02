@@ -199,6 +199,32 @@ try {
   await reopenedMusic.locator('#hdms-status').filter({hasText:'Wiedergabe: haldo-440hz-test.wav'}).waitFor();
   pass('Music Studio: WAV-Audiodatei wird decodiert, binär in IndexedDB gespeichert und real abgespielt.');
 
+  await reopenedMusic.locator('[data-audio-add]').click();
+  const clipState = await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
+  assert.equal(clipState.length, 1);
+  assert.equal(clipState[0].assetId, (await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1').audioAssets[0].id)));
+  await reopenedMusic.locator('[data-tab="arrangement"]').click();
+  await reopenedMusic.locator('#hdms-panel').filter({hasText:'Audio-Clips · 1'}).waitFor();
+  assert.match(await reopenedMusic.locator('#hdms-panel').innerText(), /haldo-440hz-test\.wav/);
+  await reopenedMusic.locator('[data-tab="master"]').click();
+  const clipWavPromise = page.waitForEvent('download');
+  await reopenedMusic.locator('#hdms-export').click();
+  const clipWavDownload = await clipWavPromise;
+  const clipWav = await fs.readFile(await clipWavDownload.path());
+  assert.equal(clipWav.toString('ascii', 0, 4), 'RIFF');
+  const clipFrames = Math.min(2205, Math.floor(clipWav.readUInt32LE(40) / 4));
+  let sineReal = 0, sineImag = 0;
+  for (let i = 0; i < clipFrames; i++) {
+    const sample = clipWav.readInt16LE(44 + i * 4) / 32768;
+    const phase = 2 * Math.PI * 440 * i / 44100;
+    sineReal += sample * Math.cos(phase);
+    sineImag += sample * Math.sin(phase);
+  }
+  const toneAmplitude = 2 * Math.hypot(sineReal, sineImag) / clipFrames;
+  assert.ok(toneAmplitude > 0.08, 'WAV-Export enthält den importierten 440-Hz-Audio-Clip nicht hörbar: ' + toneAmplitude);
+  await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
+  pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
+
   await reopenedMusic.locator('#hdms-audio-file').setInputFiles({
     name:'not-audio.txt', mimeType:'text/plain', buffer:Buffer.from('not audio')
   });
