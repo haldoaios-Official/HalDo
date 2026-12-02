@@ -1,6 +1,14 @@
 name: Validate HalDo Media Studios
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'music-studio-pro.js'
+      - 'video-studio-pro.js'
+      - 'index.html'
+      - 'scripts/test-native-media-studios.mjs'
+      - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
     paths:
