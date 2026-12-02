@@ -13,6 +13,7 @@ on:
       - 'scripts/test-zip-portability-security.mjs'
       - 'scripts/profile-zip-memory-browser.mjs'
       - 'scripts/test-zip-js-browser.mjs'
+      - 'scripts/profile-zip-js-memory-browser.mjs'
       - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
@@ -64,6 +65,8 @@ jobs:
         run: node scripts/test-zip-portability-browser.mjs
       - name: Compare streaming ZIP library in Chromium
         run: node scripts/test-zip-js-browser.mjs
+      - name: Profile streaming zip.js memory with 10 MiB, 20 MiB and 80 MiB projects
+        run: node scripts/profile-zip-js-memory-browser.mjs
       - name: Profile ZIP memory with 10 MiB, 20 MiB and 80 MiB projects
         run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
