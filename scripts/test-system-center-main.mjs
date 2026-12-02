@@ -109,7 +109,7 @@ try {
     categoryEntry:(window.HalDo.Master.getCategoryApps('S') || [])
       .some((entry) => entry && entry.id === 'system-center')
   }));
-  assert.equal(registration.version, '1.1.0');
+  assert.equal(registration.version, '1.2.0');
   assert.equal(registration.handler, 'function');
   assert.equal(registration.registryEntry, true);
   assert.equal(registration.categoryEntry, true);
@@ -123,8 +123,8 @@ try {
   const tabs = await center.locator('.hsc-tabs [data-tab]').evaluateAll((buttons) =>
     buttons.map((button) => button.dataset.tab)
   );
-  assert.deepEqual(tabs, ['overview','apps','categories','audit','acceptance','health']);
-  pass('Launcher öffnet die System-Center-Oberfläche mit allen sechs Bereichen.');
+  assert.deepEqual(tabs, ['overview','apps','categories','roadmap','audit','acceptance','health']);
+  pass('Launcher öffnet die System-Center-Oberfläche mit allen sieben Bereichen einschließlich Geplant & gewünscht.');
 
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
@@ -201,6 +201,39 @@ try {
   assert.equal(await center.locator('.hsc-acceptance-card').count(), 1);
   assert.equal(await center.locator('.hsc-acceptance-card').getAttribute('data-app-id'), 'anatomy');
   pass('Abnahme-Matrix zeigt alle Apps, Evidenzstatus, Suche/Filter sowie getrennte A–Z-Kennzahlen für konfigurierte Verweise und sichtbare Apps.');
+
+
+  await center.locator('.hsc-tabs [data-tab="roadmap"]').click();
+  await center.locator('.hsc-roadmap-card').first().waitFor({ state:'visible', timeout:15000 });
+  assert.equal(await center.locator('.hsc-roadmap-card').count(), 12,
+    'The System Center roadmap must render all 12 versioned product and feature records.');
+  const roadmapStatusCounts = await center.locator('.hsc-roadmap-card').evaluateAll((cards) =>
+    cards.reduce((counts, card) => {
+      const status = card.getAttribute('data-roadmap-status');
+      counts[status] = (counts[status] || 0) + 1;
+      return counts;
+    }, {})
+  );
+  assert.deepEqual(roadmapStatusCounts, { partial:2, base:2, planned:8 });
+  const roadmapLogoLoaded = await center.locator('.hsc-roadmap-brand img').evaluate((img) =>
+    img.complete && img.naturalWidth > 0
+  );
+  assert.equal(roadmapLogoLoaded, true, 'The HalDo logo image must load in the roadmap panel.');
+  await center.locator('[data-roadmap-query]').fill('chor');
+  assert.equal(await center.locator('.hsc-roadmap-card').count(), 1);
+  assert.equal(await center.locator('.hsc-roadmap-card').getAttribute('data-roadmap-id'), 'living-music-stage');
+  await center.locator('[data-roadmap-query]').fill('');
+  await center.locator('[data-roadmap-status]').selectOption('planned');
+  assert.equal(await center.locator('.hsc-roadmap-card').count(), 8);
+  await center.locator('[data-roadmap-status]').selectOption('all');
+  await center.locator('[data-roadmap-group]').selectOption({ label:'Kreativstudio' });
+  assert.equal(await center.locator('.hsc-roadmap-card').count(), 2);
+  assert.ok(await center.locator('[data-roadmap-launch="music-studio"]').count() >= 1,
+    'The roadmap must offer a launcher for the existing Music Studio basis.');
+  assert.ok(await center.locator('[data-roadmap-launch="video-studio"]').count() >= 1,
+    'The roadmap must offer a launcher for the existing Video Studio basis.');
+  await center.locator('[data-roadmap-group]').selectOption('all');
+  pass('Geplant & gewünscht loads all 12 records and local visuals; search/status/group filters work; existing core apps remain launchable.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
 
