@@ -8,7 +8,8 @@ await writer.add({ path: 'project/manifest.json', data: JSON.stringify({formatVe
 const archive = await writer.close();
 
 assert.ok(archive instanceof Uint8Array, 'Writer liefert ein Uint8Array.');
-assert.ok(archive.byteLength > source.byteLength, 'ZIP enthält Archivstruktur zusätzlich zu den Nutzdaten.');
+assert.ok(archive.byteLength > 0, 'ZIP-Archiv ist nicht leer.');
+assert.deepEqual(Array.from(archive.subarray(0, 4)), [0x50, 0x4b, 0x03, 0x04], 'ZIP beginnt mit einer gültigen lokalen Datei-Signatur.');
 
 const zip = await openZip(archive, {
   pathMode: 'strict-package',
@@ -52,4 +53,4 @@ try {
   await limited.close();
 }
 
-console.log('JSZipp-Prototyp: 6 assertions passed (ZIP write/read, Unicode, manifest, byte-exact audio, invalid archive, decompression cap).');
+console.log('JSZipp-Prototyp: 7 assertions passed (ZIP write/read, signature, Unicode, manifest, byte-exact audio, invalid archive, decompression cap).');
