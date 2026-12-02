@@ -1,6 +1,6 @@
 # ADR-0001: ZIP-Bibliothek für portable Musikstudio-Projekte
 
-- **Status:** JSZipp 1.0.8 als bevorzugter Prototyp-Kandidat; isolierter Node.js-Prototyp bestanden; noch keine Runtime-Abhängigkeit freigegeben
+- **Status:** JSZipp 1.0.8 als isolierter Prototyp-Kandidat; Node.js- und Chromium-Smoke-Tests bestanden; Sicherheits-Negativtest-Erweiterung läuft; keine Runtime-Abhängigkeit freigegeben
 - **Datum:** 02.12.2026
 - **Geltungsbereich:** HalDo Musik Studio Pro Max, Projektformat und Medienpakete
 
@@ -40,7 +40,16 @@ Quellen:
 
 ## Vorläufige Entscheidung
 
-`web-jszipp@1.0.8` bleibt ausschließlich ein Kandidat für isolierte Browser-/API-Prototypen. Wegen der dokumentierten In-Memory-Verarbeitung der Entry-Payloads ist es noch keine bevorzugte Produktionslösung für große DAW-Projekte. Der CI-Lauf [#46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646) hat den Node.js-Prototyp mit 7 Assertions erfolgreich ausgeführt (ZIP-Signatur, Schreiben/Lesen, Unicode, Manifest, bytegenaue Nutzdaten, ungültiges Archiv, Dekompressionslimit). Dies bestätigt noch keine Browser-/Worker-Integration oder Sicherheit gegen gezielt manipulierte Archive. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
+`web-jszipp@1.0.8` bleibt ausschließlich ein Kandidat für isolierte Browser-/API-Prototypen. Wegen der dokumentierten In-Memory-Verarbeitung der Entry-Payloads ist es noch keine Produktionsentscheidung für große DAW-Projekte. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
+
+### Nachgewiesene Tests
+
+- Node.js-Prototyp, Lauf [#46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646): **7 Assertions bestanden** (ZIP-Signatur, Schreiben/Lesen, Unicode, Manifest, bytegenaue Nutzdaten, ungültiges Archiv, Dekompressionslimit).
+- Echter Chromium-Browser, Lauf [#46980929877](https://github.com/haldoaios-Official/HalDo/actions/runs/46980929877): **8 Assertions bestanden** (ESM-Import, Blob-Schreiben/Lesen, Deflate-Rundreise, Unicode-Pfad, Manifest, bytegenaue synthetische 32-KiB-Audiodaten, ungültige Archive, Eintragsgrößenlimit und Traversal-Zurückweisung).
+- Im selben Chromium-Lauf: **16/16 aktive Music-/Video-Studio-Regression-Checks bestanden**.
+- Die neuen Negativtests in `scripts/test-zip-portability-security.mjs` prüfen fünf Gruppen: exakte Duplikate im Writer, case-only-Kollisionen, Unicode-NFC/NFD-Kollisionen, lokale/Central-Directory-Größenabweichung und Archivgrößenlimit. Lauf [#46996947767](https://github.com/haldoaios-Official/HalDo/actions/runs/46996947767) ist zum Stand dieser Änderung noch **in Arbeit**; diese Gruppen gelten nicht als bestanden.
+
+**Grenze des Nachweises:** Die Tests benutzen synthetische Fixtures. Sie belegen weder ein vollständiges Projektpaket aus der Musikstudio-Oberfläche noch Wiederherstellung in einem frischen Browserprofil, Speicherverhalten bei großen Medien, Worker-Integration oder Sicherheit gegen alle ZIP-Manipulationen. Ein Chromium-Smoke-Test ist außerdem noch keine Prüfung in einem zweiten Browser.
 
 ## Sicherheitsregeln unabhängig von der Bibliothek
 
@@ -54,12 +63,12 @@ Quellen:
 ## Offene Freigabepunkte
 
 - Exakte npm-Tarball-/Release-Datei, SHA-256 und Lizenzbeilage verifizieren.
-- Browser-/Worker-Integration in Chromium und einem zweiten Browser testen; aktuelle 7-Assertion-Prüfung ist nur ein Node.js-Prototyp.
+- Browser-/Worker-Integration und ESM-Import in Chromium sind mit dem 8-Assertion-Smoke-Test teilweise nachgewiesen; Worker-Integration und ein zweiter Browser bleiben offen.
 - Tatsächliche Browser-API, Worker-Pfade und ESM-Integration in Chromium und einem zweiten Browser testen.
-- Bytegenaue WAV-Rundreise, Unicode-Dateinamen, beschädigte Archive, doppelte Pfade, Traversal-Versuche, manipulierte Größenfelder, übergroße Inhalte und Abbruch prüfen.
+- Bytegenaue WAV-Rundreise, Unicode, beschädigte Archive und Traversal wurden in synthetischen Node-/Chromium-Prototypen teilweise geprüft. Case-only-/NFC-/NFD-Kollisionen, lokale/Central-Directory-Größenmanipulation, Abbruch, Duplikat-IDs und reale ZIP-Archive müssen weiter geprüft werden; der neue Negativtest-Lauf ist noch offen.
 - Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
 - Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; prüfen, ob eine echte inkrementelle/workerbasierte Alternative nötig ist.
 
 ## Nächster Schritt
 
-Einen nicht produktiven Prototyp mit dem exakt gepinnten `web-jszipp@1.0.8`-Artefakt erstellen. Erst nach bestandenen Positiv- und Negativtests wird die Bibliothek vendored und die eigentliche Projektportabilität implementiert. Bis dahin bleibt der vorhandene JSON-Export ausdrücklich ohne Audio-Binärdaten.
+Die laufende ZIP-Negativtest-Suite abschließen. Danach das exakt gepinnte `web-jszipp@1.0.8`-Artefakt, SHA-256 und Lizenzbeilage prüfen sowie Spitzen-Speicherverbrauch mit realistischen großen Medien messen. Erst nach bestandenen Positiv-, Negativ- und Speichertests wird eine Runtime-Integration erwogen. Bis dahin bleibt der vorhandene JSON-Export ausdrücklich ohne Audio-Binärdaten.
