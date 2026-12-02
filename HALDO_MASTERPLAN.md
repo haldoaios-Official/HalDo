@@ -452,3 +452,16 @@ Die detaillierten Anforderungen, Browser-API-Quellen, medizinischen Standards un
 Die lebendige HalDo-Identität wird als gemeinsamer, geplanter Plattformbaustein **HalDo Living Cast Engine** für Arztbuch, Anatomie, Musik- und Videostudio ausgebaut. `logo.png` bleibt als Original unverändert; berechtigte Bildableitungen, sprechende 2D-/2.5D-Porträts und rigged 3D-Human-/Android-/Cyborg-Performer werden getrennte Assets. Musikstudio soll einzeln oder gruppenweise Sängerinnen/Sänger, Duette, gemischte Gruppen, Chöre und Instrumentalisten mit eigenen Audio-/MIDI-/Animationsspuren unterstützen; Lippen- und Instrumentbewegungen müssen zum echten Audio-/Noten-Timecode passen. Videostudio verwendet denselben Performer-Katalog für Darsteller, Dialog, Szenen und Kameraeinstellungen. Arztbuch/Anatomie erhalten optional einen sprechenden Lernbegleiter, aber Avatar-, Anatomie- und Patientendaten bleiben strikt getrennt.
 
 **Ist-Befund:** `haldo-living-identity.js` und `haldo-identity-bridge.js` sind eingebunden, liefern jedoch Identitäts-/Emotionszustände und Ereignisse, keine nachgewiesene 3D-Gesichts-/Gesangssynchronisation. `haldo-human-3d-engine.js` ist im aktuellen `index.html` nicht eingebunden; die darin referenzierten Avatar-GLBs konnten auf `main` nicht als Dateien bestätigt werden. Die vollständige Spezifikation und die Abnahmekriterien stehen in Abschnitt 13 von `docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md`. Dieses Ziel ist geplant und nicht implementiert/freigegeben.
+
+
+## 9. Ergänzung – Bildmaterial und Visual Identity (02.12.2026)
+
+Die vorbereitende Ordner- und Dokumentationsstruktur wurde auf `main` angelegt und anschließend erneut von GitHub gelesen:
+- `assets/images/README.md` – Regeln für Originale, Webvarianten, Rechte und Fallbacks.
+- `assets/avatars/README.md` – getrennte Avatar-Familien und Schutz des Original-Logos.
+- `docs/visual-identity/README.md` – zentrale Visual-Identity-Dokumentation.
+- `docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md` – Bildbriefing, Motivregister, Dateinamen-Vorschläge und Freigabecheck.
+
+Die Unterordner für einzelne Bildfamilien werden erst mit den tatsächlich freigegebenen Dateien angelegt. Persönliche Referenzbilder sind noch nicht vorhanden und wurden nicht hochgeladen. Das Original `logo.png` bleibt unverändert. Vor jeder öffentlichen Veröffentlichung persönlicher Porträts ist eine ausdrückliche Freigabe erforderlich.
+
+**GitHub-Nachweis:** letzter Struktur-Commit `a5df7c61dd43d231b30916469f6ce521edf14ace`; GitHub Pages Build/Deployment #46901257098 erfolgreich. Dieser Nachweis bestätigt das Deployment des Dokumentationsstands, nicht die Fertigstellung einer App oder die Integration noch nicht gelieferter Bilder.
