@@ -49,7 +49,7 @@ Quellen:
 - https://gildas-lormeau.github.io/zip.js/
 - https://gildas-lormeau.github.io/zip.js/api/index.html
 
-**Status:** Noch nicht in HalDo installiert oder getestet. Erst ein isolierter Chromium-Prototyp mit Begrenzung der tatsächlich entpackten Bytes sowie identischen 10-/20-/80-MiB-Szenarien darf einen Vergleich liefern. Vor einer Produktionsentscheidung müssen lokale Worker-/WASM-Dateien, Lizenzbeilage und Paket-Prüfsumme verifiziert werden.
+**Status:** Isolierter Chromium-Smoke-Test und Stream-Rundreise bestanden; drei Speicherszenarien unter CI gemessen. Keine Runtime-Abhängigkeit freigegeben. Vor einer Produktionsentscheidung müssen lokale Worker-/WASM-Dateien, Lizenzbeilage, Paket-Prüfsumme sowie Worker-/OPFS-Integration und echte Projekt-Restore-Transaktionen geprüft werden.
 
 ### Chromium-Speicherprofil – JSZipp 1.0.8
 
@@ -62,6 +62,27 @@ Der CI-Lauf [#46997675131](https://github.com/haldoaios-Official/HalDo/actions/r
 | 4 × 20 MiB = 80 MiB | 82,1 MiB | 357,4 MiB | +275,3 MiB | +371,8 MiB |
 
 Die Gesamtsumme umfasst Browser-/Renderer-Prozesse und RSS ist keine Messung des exklusiv von der Seite belegten physischen Speichers; gemeinsam genutzte Seiten können in Prozesssummen mehrfach auftauchen. Die Renderer-Messung ist ebenfalls ein grober RSS-Peak aus einem synthetischen Testlauf, keine Browser-unabhängige Garantie. Trotzdem ist die starke Zunahme beim 80-MiB-Test ein klarer Warnhinweis: JSZipp wird nicht für große DAW-Projekte freigegeben, bevor ein echter Vergleich mit einer inkrementellen Alternative und realistischen Projektabläufen durchgeführt wurde.
+
+### Chromium-Speichervergleich – JSZipp und zip.js
+
+CI-Lauf [#46998486628](https://github.com/haldoaios-Official/HalDo/actions/runs/46998486628) hat für beide Bibliotheken drei synthetische Szenarien mit denselben Quellgrößen und Asset-Anzahlen durchlaufen. Alle Assets wurden nach dem Lesen per Byteanzahl und Prüfsumme geprüft. Gemessen wurde der RSS-Peak eines Chromium-Renderers; RSS ist ein grober Prozesswert und kein exakter exklusiver Speicherverbrauch der Webseite.
+
+| Bibliothek / Paket | Renderer-RSS-Zunahme | Renderer-RSS Spitze | ZIP-Schreiben | ZIP-Lesen |
+|---|---:|---:|---:|---:|
+| zip.js / 10 MiB | +109,3 MiB | 192,5 MiB | 81 ms | 278 ms |
+| JSZipp / 10 MiB | +50,0 MiB | 133,3 MiB | 84 ms | 64 ms |
+| zip.js / 20 MiB | +128,8 MiB | 211,2 MiB | 120 ms | 528 ms |
+| JSZipp / 20 MiB | +90,0 MiB | 173,4 MiB | 165 ms | 111 ms |
+| zip.js / 80 MiB (4 × 20 MiB) | +222,9 MiB | 304,5 MiB | 577 ms | 2.515 ms |
+| JSZipp / 80 MiB (4 × 20 MiB) | +274,6 MiB | 356,5 MiB | 576 ms | 436 ms |
+
+**Einordnung:** zip.js hatte in diesem einen 80-MiB-Test einen um rund 51,7 MiB niedrigeren Renderer-RSS-Peak als JSZipp. Bei 10 und 20 MiB lag zip.js in dieser Messung jedoch höher und das Lesen war langsamer. Die Profile sind Screening-Messungen mit synthetischen Inhalten, Chromium und unterschiedlichen Reader-Ausgabewegen: zip.js liefert an einen zählenden WritableStream, JSZipp an eine vollständige Byte-Ausgabe. Sie sind keine allgemeingültige Bibliotheksrangliste. Beide Bibliotheken zeigten bei 80 MiB einen deutlichen Speicheranstieg; zip.js ist damit höchstens der bessere Prototyp-Kandidat für einen streambasierten Restore, aber noch keine Produktionsfreigabe.
+
+### zip.js Chromium-Rundreise und tatsächliches Dekompressionslimit
+
+- Lauf [#46998486628](https://github.com/haldoaios-Official/HalDo/actions/runs/46998486628): **6 Assertion-Gruppen bestanden** – nativer ESM-Import, ZIP-Ausgabe über `TransformStream`, striktes ZIP-Lesen, tatsächliche Byte-Zählung im `WritableStream`, CRC32 und Manifest-Rundreise.
+- Ein absichtlich auf 1 KiB begrenzter Zielstream hat die 256-KiB-Testdatei während der Ausgabe zurückgewiesen. Das zeigt, dass die App die wirklich ausgegebenen Bytes begrenzen kann; die im ZIP deklarierten Größen allein bleiben untrusted.
+- Derselbe Lauf: **16/16 aktive Media-Studio-Chromium-Regressionstests bestanden**.
 
 ## Vorläufige Entscheidung
 
@@ -93,7 +114,7 @@ Die Gesamtsumme umfasst Browser-/Renderer-Prozesse und RSS ist keine Messung des
 - Bytegenaue WAV-Rundreise, Unicode, beschädigte Archive und Traversal wurden in synthetischen Node-/Chromium-Prototypen teilweise geprüft. Case-only-/NFC-/NFD-Kollisionen, lokale/Central-Directory-Größenmanipulation, Abbruch, Duplikat-IDs und reale ZIP-Archive müssen weiter geprüft werden; der neue Negativtest-Lauf ist noch offen.
 - Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
 - Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; das JSZipp-Profil im Lauf #46997675131 zeigt beim synthetischen 80-MiB-Projekt +275,3 MiB Renderer-RSS (Ausgang 82,1 MiB, Spitze 357,4 MiB) und macht eine echte inkrementelle Alternative erforderlich.
-- `@zip.js/zip.js@2.25.1` in einem isolierten Chromium-Prototyp mit Stream-Ausgabe, eigenem tatsächlichen Dekompressionslimit, lokalen Worker-/WASM-Dateien und denselben 10-/20-/80-MiB-Szenarien vergleichen; bis zum Abschluss kein Runtime-Einsatz.
+- `@zip.js/zip.js@2.25.1` ist in Chromium prototypisch getestet; seine gemessene Renderer-RSS-Zunahme beim 80-MiB-Test betrug +222,9 MiB. Worker-/OPFS-Integration, lokale Worker-/WASM-Dateien, Abbruch, echter ZIP-Export aus der Musikstudio-Oberfläche und Wiederherstellung in frischem Browserprofil bleiben offen. Bis dahin kein Runtime-Einsatz.
 
 ## Nächster Schritt
 
