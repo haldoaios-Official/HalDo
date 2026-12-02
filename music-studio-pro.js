@@ -128,6 +128,70 @@
         save();render();bind();say('Pattern umbenannt.');
       }
       function say(msg){if(status)status.textContent=msg;}
+      function openMediaDb(){
+        if(mediaDbPromise)return mediaDbPromise;
+        mediaDbPromise=new Promise(function(resolve,reject){
+          if(!window.indexedDB){reject(new Error('IndexedDB ist in diesem Browser nicht verfügbar.'));return;}
+          var request;
+          try{request=window.indexedDB.open('haldo_music_media_v1',1);}catch(e){reject(e);return;}
+          request.onupgradeneeded=function(){var db=request.result;if(!db.objectStoreNames.contains('assets'))db.createObjectStore('assets',{keyPath:'id'});};
+          request.onsuccess=function(){resolve(request.result);};
+          request.onerror=function(){reject(request.error||new Error('Audiospeicher konnte nicht geöffnet werden.'));};
+          request.onblocked=function(){reject(new Error('Audiospeicher ist durch einen anderen Tab blockiert.'));};
+        });
+        return mediaDbPromise;
+      }
+      function mediaRequest(mode,operation){
+        return openMediaDb().then(function(db){return new Promise(function(resolve,reject){
+          var tx=db.transaction(['assets'],mode),store=tx.objectStore('assets'),request,result;
+          try{request=operation(store);}catch(e){reject(e);return;}
+          if(request){request.onsuccess=function(){result=request.result;};request.onerror=function(){reject(request.error||new Error('Audiozugriff fehlgeschlagen.'));};}
+          tx.oncomplete=function(){resolve(result);};
+          tx.onerror=function(){reject(tx.error||new Error('Audiospeicher-Transaktion fehlgeschlagen.'));};
+          tx.onabort=function(){reject(tx.error||new Error('Audiospeicher-Transaktion abgebrochen.'));};
+        });});
+      }
+      function stopAssetPreview(){
+        previewToken++;var source=previewSource,ctx=previewContext;previewSource=null;previewContext=null;
+        if(source){source.onended=null;try{source.stop();}catch(e){}}
+        if(ctx){try{ctx.close();}catch(e){}}
+      }
+      async function playAsset(id){
+        stopAssetPreview();var token=previewToken;
+        try{
+          var record=await mediaRequest('readonly',function(store){return store.get(id);});
+          if(!record||!record.data)throw new Error('Audiodatei fehlt im lokalen Speicher. Bitte erneut importieren.');
+          var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
+          var ctx=new AC();previewContext=ctx;var decoded=await ctx.decodeAudioData(record.data.slice(0));
+          if(token!==previewToken||closed){try{ctx.close();}catch(e){}return;}
+          var source=ctx.createBufferSource();source.buffer=decoded;source.connect(ctx.destination);previewSource=source;
+          source.onended=function(){if(previewSource===source){previewSource=null;previewContext=null;try{ctx.close();}catch(e){}}};
+          if(ctx.state==='suspended')await ctx.resume();source.start(0);
+          say('Wiedergabe: '+record.name+' · '+decoded.duration.toFixed(1)+' s');
+        }catch(e){say('Audio-Wiedergabe fehlgeschlagen: '+e.message);}
+      }
+      async function importAudioFile(file){
+        if(!file)return;
+        var allowed=/\.(wav|mp3|m4a|aac|ogg|oga|opus|flac|webm)$/i.test(file.name||'');
+        if(!(String(file.type||'').toLowerCase().startsWith('audio/')||allowed)){say('Nicht unterstütztes Audioformat. Bitte WAV, MP3, M4A, AAC, OGG, OPUS oder FLAC wählen.');return;}
+        if(file.size<44){say('Die Audiodatei ist leer oder beschädigt.');return;}
+        if(file.size>20*1024*1024){say('Audiodatei zu groß: maximal 20 MB pro Import.');return;}
+        var decodeCtx=null;
+        try{
+          say('Audiodatei wird geprüft und decodiert…');
+          var bytes=await file.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;
+          if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
+          decodeCtx=new AC();var decoded=await decodeCtx.decodeAudioData(bytes.slice(0));
+          if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)throw new Error('Audiodauer muss zwischen 0 und 180 Sekunden liegen.');
+          if(closed)throw new Error('Das Studiofenster wurde geschlossen.');
+          var id='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+          var record={id:id,name:String(file.name||'Audio').slice(0,180),type:String(file.type||'application/octet-stream').slice(0,100),size:file.size,duration:decoded.duration,channels:decoded.numberOfChannels,sampleRate:decoded.sampleRate,createdAt:new Date().toISOString(),data:bytes};
+          await mediaRequest('readwrite',function(store){return store.put(record);});
+          state.audioAssets.push({id:id,name:record.name,type:record.type,size:record.size,duration:record.duration,channels:record.channels,sampleRate:record.sampleRate});
+          save();render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
+        }catch(e){say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);}
+        finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
+      }
       function safeFileName(name){return String(name||'HalDo-Projekt').replace(/[^\w\-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'HalDo-Projekt';}
       function exportProject(){
         try{
