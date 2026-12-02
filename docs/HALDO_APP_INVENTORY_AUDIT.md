@@ -125,9 +125,9 @@ Die Prüfungen liegen in:
 Die Zählwerte beschreiben Registry-/Kategorie-Code und den nachgewiesenen Browser-Snapshot, nicht den fachlichen Fertigstellungsgrad aller Apps. Browser-, Geräte-, Medien-, Sicherheits- und medizinische Fachabnahmen bleiben getrennte Freigabeschritte.
 
 
-## 9. A–Z-Abdeckung ohne doppelte App-Zuordnungen – Arbeitsbranch PR #40 (01.12.2026)
+## 9. A–Z-Abdeckung ohne doppelte App-Zuordnungen – in `main` integriert (02.12.2026)
 
-**Geltungsbereich:** Diese Ergänzung dokumentiert die Korrektur im Draft-PR #40 auf `fix/main-arztbuch-vault-hardening-20261201`. Sie beschreibt ausdrücklich noch keinen Merge in `main`. Der zugrunde liegende main-Stand bleibt bis zu einer gesonderten Freigabe unverändert.
+**Geltungsbereich:** Diese Ergänzung dokumentiert die A–Z-/Registry-Korrektur aus PR #40. PR #40 wurde in `main` gemergt; der aktuelle Main-Commit ist `928f6a4f772e01adee8e298010fcefcdfb47b426`. Der GitHub-Pages-Build und das Deployment dieses Commits waren erfolgreich ([Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715)).
 
 ### Befund und Korrektur
 
@@ -178,4 +178,4 @@ Die 86 aktiven Registry-Apps müssen alle mindestens einer Kategorie zugeordnet 
 - `scripts/test-system-center-main.mjs` prüft zusätzlich in Chromium zur Laufzeit, dass alle 86 registrierten Apps genau einmal über `H.Master.getCategoryApps()` zugeordnet sind, 130 eindeutige Gesamtplatzierungen inklusive dynamischen Modulen und System Center existieren und weder Kategorie- noch Registry-IDs doppelt auftreten.
 - `.github/workflows/validate-app-inventory-audit.yml` führt den statischen Registry-Vertrag, den System-Center-Browserlauf und den 3D-Anatomie-Launcher-/GLB-Test aus.
 
-**Freigabegrenze:** Die A–Z-Abdeckung bestätigt nur Registry-/Kategorie-Sichtbarkeit. Sie beweist weder, dass jede App alle Fachfunktionen besitzt, noch dass jede Route, Speicherung, Berechtigung und mobile Ansicht vollständig abgenommen ist. PR #40 bleibt Draft, bis alle zugehörigen CI-Läufe auf dem aktuellen PR-Head erfolgreich sind und die weiteren Produkt-/Geräteprüfungen separat abgeschlossen sind.
+**Freigabegrenze:** Die A–Z-Abdeckung bestätigt nur Registry-/Kategorie-Sichtbarkeit. Sie beweist weder, dass jede App alle Fachfunktionen besitzt, noch dass jede Route, Speicherung, Berechtigung und mobile Ansicht vollständig abgenommen ist. PR #40 ist gemergt; alle fünf zugehörigen PR-Validierungsworkflows waren erfolgreich. Weitere Produkt-/Geräteprüfungen und app-spezifische Release-Gates bleiben davon unabhängig offen.
