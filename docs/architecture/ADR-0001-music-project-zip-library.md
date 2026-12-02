@@ -1,51 +1,63 @@
 # ADR-0001: ZIP-Bibliothek für portable Musikstudio-Projekte
 
-- **Status:** Bibliotheksentscheidung offen; fflate 0.8.3 als ZIP-Reader verworfen; JSZip 3.10.2 als nächster Prototyp-Kandidat
+- **Status:** JSZipp 1.0.8 als bevorzugter Prototyp-Kandidat; noch keine Runtime-Abhängigkeit freigegeben
 - **Datum:** 02.12.2026
 - **Geltungsbereich:** HalDo Musik Studio Pro Max, Projektformat und Medienpakete
 
 ## Kontext
 
-HalDo wird als statische GitHub-Pages-Anwendung ohne vorhandenen Paketmanager-/Buildprozess für das Musikstudio ausgeliefert. Im Repository wurde auf `main` keine vorhandene ZIP-Bibliothek gefunden. Die Anwendung darf beim Projekttransfer nicht von einem zufällig erreichbaren CDN abhängen. ZIP-Dateien sind nicht vertrauenswürdig: Sie können beschädigte Einträge, doppelte Namen, unerwartete Pfade oder übergroße Inhalte enthalten.
+HalDo wird als statische GitHub-Pages-Anwendung ohne vorhandenen Paketmanager-/Buildprozess für das Musikstudio ausgeliefert. Im Repository wurde auf `main` keine vorhandene ZIP-Bibliothek gefunden. Die Anwendung darf beim Projekttransfer nicht von einem externen Laufzeit-CDN abhängen. ZIP-Dateien sind nicht vertrauenswürdig und können beschädigte Einträge, doppelte Namen, unerwartete Pfade oder übergroße Inhalte enthalten.
 
-## Prüfung 1: fflate 0.8.3 – nicht freigegeben
+## Kandidat 1: fflate 0.8.3 – verworfen
 
-Die offiziellen Paketmetadaten weisen Version 0.8.3, MIT-Lizenz, Browser-/UMD-Ausgabe und ZIP-Lese-/Schreib-API aus. Bei der Sicherheitsprüfung wurde jedoch ein konkretes offenes Problem bekannt: Issue #298 beschreibt, dass `unzipSync` bei manipulierten ZIP64-Größenfeldern einen ungefähr 4-GiB-Puffer anzufordern versucht, obwohl der tatsächliche Eintrag deutlich kleiner ist. Zusätzlich listet eine öffentliche, noch nicht überprüfte Sicherheitsmeldung fflate bis 0.8.3 als betroffen; deren Aussage ist nicht als bestätigter CVE-Befund zu behandeln, verstärkt aber die Notwendigkeit einer konservativen Entscheidung.
+Die offiziellen Paketmetadaten weisen Version 0.8.3, MIT-Lizenz, Browser-/UMD-Ausgabe und ZIP-Lese-/Schreib-API aus. Ein dokumentiertes offenes Problem beschreibt jedoch, dass manipulierte ZIP64-Größenfelder bei `unzipSync` eine sehr große Speicherallokation auslösen können. Deshalb wird diese Version nicht als Reader für Benutzerdateien eingebunden.
 
-**Entscheidung:** fflate 0.8.3 wird nicht als Reader für vom Benutzer gelieferte Projektpakete eingebunden. Eine spätere Version darf erst nach Prüfung des konkreten Fixes und reproduzierbaren Regressionstests neu bewertet werden.
+Quelle: https://github.com/101arrowz/fflate/issues/298
 
-Quellen:
-- https://github.com/101arrowz/fflate/issues/298
-- https://github.com/advisories/GHSA-3xf2-c6c2-98qc
-- https://github.com/101arrowz/fflate
-- https://raw.githubusercontent.com/101arrowz/fflate/master/package.json
+## Kandidat 2: JSZip 3.10.2 – nicht bevorzugt
 
-## Prüfung 2: JSZip 3.10.2 – nächster Prototyp-Kandidat
-
-Die aktuelle npm-Paketbeschreibung nennt Version 3.10.2, Browser-API, vier Abhängigkeiten und duale Lizenzierung MIT oder GPL-3.0-or-later. Der Changelog dokumentiert, dass Dateinamen-Sanitizing gegen Zip-Slip seit Version 3.8.0 enthalten ist. Sicherheitsdatenbanken führen für 3.10.2 derzeit keine bekannten direkten Paket-Sicherheitslücken; das ist keine Garantie für Fehlerfreiheit.
-
-**Status:** Kandidat für einen isolierten Prototyp, nicht automatisch für Produktion freigegeben. Die konkrete Browser-Distribution, alle Runtime-Abhängigkeiten, Lizenzdateien, SHA-256 und das Verhalten bei manipulierten Archiven sind vor dem Einbau zu prüfen.
+JSZip ist etabliert und enthält seit Version 3.8.0 Pfadbereinigung gegen Zip-Slip. Die Prüfung der offiziellen Dokumentation zeigt jedoch, dass `loadAsync` und `generateAsync` das vollständige Ergebnis im Speicher halten. Für ein DAW-Projekt mit größeren Audiodateien ist das ein erheblicher Nachteil und erschwert harte Speicherlimits. Die Dokumentation empfiehlt Streaming-Alternativen, weist aber darauf hin, dass diese nicht denselben einfachen Browser-Blob-Workflow abdecken.
 
 Quellen:
-- https://www.npmjs.com/package/jszip
+- https://stuk.github.io/jszip/documentation/api_jszip/load_async.html
+- https://stuk.github.io/jszip/documentation/limitations.html
 - https://stuk.github.io/jszip/CHANGES.html
-- https://security.snyk.io/package/npm/jszip
+
+## Kandidat 3: JSZipp / web-jszipp 1.0.8 – bevorzugter Prototyp
+
+Die Paketmetadaten nennen Version 1.0.8, MIT-Lizenz, keine Runtime-Abhängigkeiten und Browser-Ausgaben (ESM, CJS, UMD). Die Projekt-Dokumentation beschreibt:
+- standardmäßig abgelehnte unsichere Pfade und einen strengeren `strict-package`-Modus,
+- Archive- und Eintragsgrößenlimits, wobei die Eintragsgrenze während der Dekompression durchgesetzt werden soll,
+- ZIP64-Unterstützung und Web-Streams-Schnittstellen,
+- Browserausgabe als Blob, Stream oder Byte-Array.
+
+**Wichtige Einschränkung:** Das sind Herstellerangaben, keine unabhängige Sicherheitszertifizierung. Die Dokumentation weist außerdem darauf hin, dass bestimmte Stream-Schnittstellen Eintragsdaten zunächst im Speicher puffern. Ein Prototyp muss daher reale Speicherobergrenzen und Abbruchverhalten messen. Das Repository stellt im geprüften Quellpfad noch keine unmittelbar verwendbare Release-Distribution bereit; die exakte npm-Artefaktdatei und deren Prüfsumme müssen vor dem Vendoring geprüft werden.
+
+Quellen:
+- https://github.com/JSZipp/JSZipp
+- https://www.npmjs.com/package/web-jszipp
+- https://jszipp.github.io/JSZipp/pages/
+
+## Vorläufige Entscheidung
+
+`web-jszipp@1.0.8` ist der bevorzugte Kandidat für einen isolierten Prototyp. Es wird noch nicht in `index.html` eingebunden und ist keine freigegebene Runtime-Abhängigkeit. JSZip bleibt Vergleichskandidat, aber sein vollständiges In-Memory-Verhalten ist für größere Audio-Projekte ungünstig. fflate 0.8.3 bleibt verworfen.
 
 ## Sicherheitsregeln unabhängig von der Bibliothek
 
 - ZIP-Parser nie als alleinige Sicherheitsgrenze behandeln.
 - Manifest, erlaubte Dateipfade, Eintragsanzahl, komprimierte und entpackte Größen, Duplikate, erlaubte Dateitypen und Prüfsummen selbst streng validieren.
-- Alle Größenlimits vor und während der Dekompression durchsetzen; keine unbeschränkte Voll-Extraktion.
-- Importdaten zunächst vollständig in temporärem Speicher prüfen. Erst nach erfolgreicher Gesamtvalidierung Medien und Projekt in einer kontrollierten IndexedDB-Transaktion übernehmen.
+- Größenlimits vor und während der Dekompression durchsetzen; keine unbeschränkte Voll-Extraktion.
+- Importdaten zunächst vollständig in kontrolliertem temporärem Speicher prüfen. Erst nach erfolgreicher Gesamtvalidierung Medien und Projekt in einer kontrollierten IndexedDB-Transaktion übernehmen.
 - Fehler- und Abbruchtests müssen nachweisen, dass vorhandene Projekte und Assets unverändert bleiben.
 - Bibliothek lokal versioniert ausliefern, niemals als unversionierte oder externe Laufzeit-CDN-Abhängigkeit.
 
-## Nicht-Ziele / offene Fragen
+## Offene Freigabepunkte
 
-- Diese ADR implementiert weder ZIP-Export noch ZIP-Import.
-- Noch nicht festgelegt sind Paketlimits, Manifest-Schema, Prüfsummenformat und konkrete Release-Artefakt-Prüfsummen.
-- Die JSZip-Prototypprüfung muss nachweisen, dass alle Runtime-Abhängigkeiten und die gewählte MIT-Lizenzoption korrekt und vollständig mitgeliefert werden können.
+- Exakte npm-Tarball-/Release-Datei, SHA-256 und Lizenzbeilage verifizieren.
+- Tatsächliche Browser-API, Worker-Pfade und ESM-Integration in Chromium und einem zweiten Browser testen.
+- Bytegenaue WAV-Rundreise, Unicode-Dateinamen, beschädigte Archive, doppelte Pfade, Traversal-Versuche, manipulierte Größenfelder, übergroße Inhalte und Abbruch prüfen.
+- Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
 
 ## Nächster Schritt
 
-Einen nicht produktiven JSZip-3.10.2-Prototyp erstellen und in Chromium testen: Unicode-Dateinamen, bytegenaue WAV-Rundreise, beschädigte Archive, doppelte Pfade, Traversal-Versuche, manipulierte Größenfelder, übergroße komprimierte/entpackte Inhalte und Abbruch. Erst nach bestandenem Test wird die Bibliothek ausgewählt und die eigentliche Projektportabilität implementiert.
+Einen nicht produktiven Prototyp mit dem exakt gepinnten `web-jszipp@1.0.8`-Artefakt erstellen. Erst nach bestandenen Positiv- und Negativtests wird die Bibliothek vendored und die eigentliche Projektportabilität implementiert. Bis dahin bleibt der vorhandene JSON-Export ausdrücklich ohne Audio-Binärdaten.
