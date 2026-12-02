@@ -640,8 +640,8 @@ Ein transportables Paket soll eine ZIP-Datei mit versioniertem Manifest, Projekt
 
 ### Status
 - **Dokumentiert:** Paketvertrag, Sicherheitsregeln und Abnahmetests.
-- **Bibliotheksprüfung:** `fflate@0.8.3` ist als bevorzugter Kandidat für einen isolierten Prototyp dokumentiert (MIT, Browser-/UMD-Ausgabe, ZIP-Lese-/Schreib-API). Es ist noch keine freigegebene Runtime-Abhängigkeit; die konkrete Release-Datei, Prüfsumme, Lizenzbeilage und Browserintegration müssen vor dem Einbau geprüft werden.
+- **Bibliotheksprüfung:** `fflate@0.8.3` wurde wegen eines gemeldeten ZIP64-Größen-/Speicherallokationsproblems nicht als Reader freigegeben. `JSZip@3.10.2` ist der nächste Prototyp-Kandidat; auch er ist noch keine freigegebene Runtime-Abhängigkeit.
 - **Architekturentscheidung:** [ADR-0001 – ZIP-Bibliothek für portable Musikstudio-Projekte](architecture/ADR-0001-music-project-zip-library.md).
 - **Noch nicht implementiert:** ZIP-Export/-Import und Wiederherstellung in frischem Browserprofil.
-- **Nächster Schritt:** Lokalen, nicht produktiven Prototyp mit bytegenauer WAV-Rundreise, Unicode-Dateinamen und Negativtests für beschädigte Archive, doppelte/unsichere Pfade und Größenlimits aufbauen. Keine selbstgebaute ZIP-/DEFLATE-Implementierung.
+- **Nächster Schritt:** Lokalen, nicht produktiven JSZip-Prototyp mit bytegenauer WAV-Rundreise, Unicode-Dateinamen und Negativtests für beschädigte Archive, doppelte/unsichere Pfade, manipulierte Größenfelder und ZIP-Bomb-Limits aufbauen. Keine selbstgebaute ZIP-/DEFLATE-Implementierung.
 - **Freigaberegel:** Bis alle Abnahmetests bestanden sind, bleibt die UI-Aussage bestehen, dass Audiodateien browserlokal gespeichert sind und der JSON-Projektexport die Medien nicht mittransportiert.
