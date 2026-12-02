@@ -210,7 +210,10 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const reopenedWithAudio = page.locator('.hdms-root').last();
   await reopenedWithAudio.waitFor({state:'visible'});
+  // Wait for the delayed production mount before clicking the tab; then wait for its panel render.
+  await reopenedWithAudio.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await reopenedWithAudio.locator('[data-tab="audio"]').click();
+  await reopenedWithAudio.locator('[data-audio-play]').waitFor({state:'attached'});
   assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(), 1);
   await reopenedWithAudio.locator('[data-audio-play]').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Wiedergabe: haldo-440hz-test.wav'}).waitFor();
