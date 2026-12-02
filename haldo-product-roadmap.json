@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "product": "HalDo AI OS Pro Max",
+  "title": "Geplant & gewünscht",
+  "updatedAt": "2026-12-02",
+  "sourceDocuments": [
+    "HALDO_MASTERPLAN.md",
+    "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+    "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
+    "docs/HALDO_CORE_APPS_GAP_ANALYSIS.md",
+    "docs/HALDO_APP_ACCEPTANCE_GATE.md"
+  ],
+  "rules": {
+    "originalAssetsProtected": true,
+    "plannedItemsAreNotRegistryApps": true,
+    "noFeatureIsAcceptedWithoutEvidence": true,
+    "note": "Diese Übersicht zeigt verbindliche Soll-Wünsche und den dokumentierten Ist-Stand. Geplante Funktionen sind noch nicht automatisch nutzbar."
+  },
+  "entries": [
+    {
+      "id": "anatomy-full-body",
+      "title": "HalDo 3D Anatomie Pro Max",
+      "icon": "🦴",
+      "group": "Medizin & Lernen",
+      "kind": "existing-app-expansion",
+      "priority": "P0",
+      "implementationStatus": "Teilweise vorhanden · vollständige Abdeckung offen",
+      "releaseStatus": "Teilweise browsergetestet · nicht vollständig freigegeben",
+      "appIds": [
+        "anatomy"
+      ],
+      "relatedAppId": "anatomy",
+      "image": "logo.png",
+      "summary": "Ein vollständiger, interaktiver menschlicher Anatomie-Explorer statt einer Ansicht mit nur wenigen Knochen.",
+      "current": "Ein eigener HalDo-Startweg, ein kanonischer 3D-Viewer und ein begrenzter lokaler GLB-Modellbestand sind nachgewiesen. Die vollständige fachliche Strukturabdeckung, Quellen- und Lizenzprüfung sind noch offen.",
+      "target": "Der ganze Körper mit allen verfügbaren und fachlich geprüften Strukturen: Knochen, Muskeln, Gelenke, Bänder, Sehnen, Nerven, Gehirn, Gefäße, Herz, Lunge, Verdauung, Harn- und Fortpflanzungssystem, Sinnesorgane, Haut und Gewebe. Erwachsene und pädiatrische Profile müssen eindeutig gekennzeichnet sein.",
+      "features": [
+        "Skelett mit Schädel, Wirbelsäule, Rippen, Brustbein, Becken, Armen, Händen, Beinen und Füßen",
+        "Oberflächliche und tiefe Muskeln, Gelenke, Bänder, Sehnen und Faszien",
+        "Gehirn, Rückenmark, Hirn- und Spinalnerven sowie periphere Nerven",
+        "Herz, Arterien, Venen, Lymphsystem und Atemwege",
+        "Alle wichtigen inneren Organsysteme, Hautschichten und ausgewählte Gewebe",
+        "Struktur anklicken, suchen, beschriften, isolieren, transparent schalten und ausblenden",
+        "Drehung, Zoom, Kamera-Presets, Querschnitte, Schichtansichten, Lernmodus und Quiz",
+        "Soll-/Ist-Matrix mit fehlenden, schematischen und nicht geprüften Strukturen",
+        "Jedes Modell mit Quelle, Lizenz, Profil, Version und eindeutiger Strukturzuordnung"
+      ],
+      "acceptance": [
+        "Erwartete Struktur-IDs gegen das Modellmanifest prüfen",
+        "Jedes Profil laden, rotieren, zoomen, zurücksetzen und auf Mobilgeräten bedienen",
+        "Repräsentative Knochen, Muskeln, Organe, Nerven und Gefäße auswählen",
+        "Fehlende Modelle, Decoderfehler und Ladeabbrüche verständlich anzeigen",
+        "Anatomische Benennung, Modellqualität und Lizenz fachlich prüfen"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "arztbuch-complete",
+      "title": "HalDo Arztbuch Pro Max",
+      "icon": "🩺",
+      "group": "Medizin & Lernen",
+      "kind": "existing-app-expansion",
+      "priority": "P0",
+      "implementationStatus": "Basis vorhanden · viele Fachbereiche offen",
+      "releaseStatus": "Teilweise browsergetestet · keine Produktivfreigabe für echte Patientendaten",
+      "appIds": [
+        "arztbuch"
+      ],
+      "relatedAppId": "arztbuch",
+      "image": "logo.png",
+      "summary": "Eine vollständige medizinische Wissens-, Patienten-, Pflege- und Dokumentationsplattform mit sicherer KI-Unterstützung.",
+      "current": "Die Haupt-App besitzt einen verschlüsselten lokalen Tresor, erste Patienten-/Fallverwaltung, Termine, Medikamente, Allergien, Labor- und Vitaldaten, Pflegeeinträge und Notizen. Die geprüften Datenabläufe verwendeten synthetische Testdaten.",
+      "target": "Ein zusammenhängendes Arztbuch mit Krankheiten A–Z, Medikamenten A–Z, Laborwerten, Diagnostik, Pflege, Medikation, Patientenakten, Verträgen, Einwilligungen, Überweisungen, Arztbriefen, Krankenkassenunterlagen, Dokumenten und einem quellengebundenen KI-Lernbegleiter.",
+      "features": [
+        "Krankheiten A–Z mit Ursachen, Symptomen, Diagnostik, Warnzeichen, Behandlung, Prävention und Fachquellen",
+        "Medikamente A–Z mit Wirkstoff, Präparat, Stärke, Darreichungsform, Warnhinweisen und Wechselwirkungen",
+        "Laborwerte A–Z mit Methode, Einheit und laborabhängigem Referenzbereich",
+        "Patienten, Behandlungsfälle, Termine, Diagnosen, Allergien und Befunde",
+        "Pflegeplanung, Ziele, Maßnahmen, Evaluation, Übergabe und Pflegedokumentation",
+        "Medikationsplan mit klar getrennten Verordnungs-, Gabe- und Auslassungsstatus",
+        "Verträge, Einwilligungen, Widerrufe, Überweisungen, Arztbriefe und Entlassunterlagen",
+        "Drucken, PDF, Scan-/Dateiimport, Dokumentversionen und nachvollziehbare Freigaben",
+        "Krankenkassenunterlagen, Geräte-/Vitaldatenimport und Notfallübersicht",
+        "KI-Erklärungen mit Quellen, Aktualität und Unsicherheitsanzeige"
+      ],
+      "acceptance": [
+        "Alle medizinischen Inhalte versionieren und fachlich freigeben",
+        "Patienten-/Fall-, Dokument- und Medikationsabläufe mit synthetischen Testdaten prüfen",
+        "Rollen, Rechte, Audit, Sicherung und Wiederherstellung testen",
+        "Datenschutz, Rechtsgrundlage und Backend-Architektur vor echten Patientendaten prüfen",
+        "Keine automatische Diagnose, Verordnung oder Dosierungsentscheidung"
+      ],
+      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md"
+    },
+    {
+      "id": "music-studio-daw",
+      "title": "HalDo Musik Studio Pro Max",
+      "icon": "🎹",
+      "group": "Kreativstudio",
+      "kind": "existing-app-expansion",
+      "priority": "P1",
+      "implementationStatus": "Basis-DAW vorhanden · professioneller Ausbau offen",
+      "releaseStatus": "Individuelle Vollabnahme offen",
+      "appIds": [
+        "music-studio"
+      ],
+      "relatedAppId": "music-studio",
+      "image": "logo.png",
+      "summary": "Ein echtes Musikproduktionsstudio zum Aufnehmen, Komponieren, Arrangieren, Bearbeiten, Mischen, Mastern und Exportieren.",
+      "current": "Das Hauptsystem enthält ein natives Musikmodul mit 8-Spur-Step-Sequencer, Piano Roll, Patternverwaltung, Arrangement, Mixer, Web-Audio-Wiedergabe sowie WAV-/MIDI-/Projekt-Export und lokalem Autosave. Audio-Import, Mikrofonaufnahme und vollständige DAW-Funktionen sind noch offen.",
+      "target": "Mehrspur-DAW mit echten Audio- und MIDI-Spuren, Live-Aufnahme, Instrumenten, Samples, Effekten, Automation, Undo/Redo, Projektwiederherstellung und überprüfbaren Exportformaten.",
+      "features": [
+        "Mehrspur-Timeline für Audio, MIDI, Vocals, Drums, Samples und Instrumente",
+        "Mikrofon-/Audioaufnahme mit Geräteauswahl, Monitoring, Count-in und Metronom",
+        "Audioimport, Wellenformen, Schneiden, Loopen und nicht-destruktive Bearbeitung",
+        "Piano Roll, MIDI-Import/-Export, Quantisierung und Automationen",
+        "Mixer mit EQ, Kompressor, Hall, Delay, Sends, Bussen und Mastering",
+        "Virtuelle Instrumente, Drum-Sequencer, Samples und lizenzierte Presets",
+        "Songwriter mit Text-, Akkord-, Melodie- und Arrangementhilfe",
+        "Autosave, Undo/Redo, Versionen, Wiederherstellung und Projekt-Backups",
+        "WAV/PCM-Export mit überprüfbarer Samplerate, Bit-Tiefe und Audioqualität"
+      ],
+      "acceptance": [
+        "Echte Audioquellen importieren und abspielen",
+        "Mikrofonaufnahme und verweigerte Berechtigungen prüfen",
+        "Mehrspurprojekte speichern und erneut öffnen",
+        "MIDI-Dateien importieren/exportieren und Roundtrip vergleichen",
+        "Exportdatei auf Dauer, Header und hörbaren Audioinhalt prüfen"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "video-studio-nle",
+      "title": "HalDo Video Studio Pro Max",
+      "icon": "🎬",
+      "group": "Kreativstudio",
+      "kind": "existing-app-expansion",
+      "priority": "P1",
+      "implementationStatus": "Basiseditor vorhanden · Mehrspur-NLE-Ausbau offen",
+      "releaseStatus": "Individuelle Vollabnahme offen",
+      "appIds": [
+        "video-studio"
+      ],
+      "relatedAppId": "video-studio",
+      "image": "logo.png",
+      "summary": "Ein professionelles Videostudio mit echtem Import, Mehrspur-Schnitt, Bild-/Tonbearbeitung, Animation und Export.",
+      "current": "Das Hauptsystem enthält ein natives Videomodul mit browserkompatiblem Clipimport, Reihenfolge, Trim, Vorschau, Titel-Overlay und WebM-Export-Grundlage. Eine vollständige Mehrspur-Timeline und der erfolgreiche Export echter Quellvideos sind noch nicht vollständig abgenommen.",
+      "target": "Ein nicht-destruktiver Videoeditor mit Projektbibliothek, Mehrspur-Timeline, Schnittwerkzeugen, Übergängen, Keyframes, Farbkorrektur, Tonmischung, Untertiteln, Proxy-/Relink-Funktionen und reproduzierbaren Exportprofilen.",
+      "features": [
+        "Mehrspur-Timeline für Video, Audio, Bild, Text, Untertitel und Overlays",
+        "Import, Vorschaubilder, Wellenformen, Scrubbing und Quelldatei-Verknüpfung",
+        "Split, Trim, Ripple/Roll/Slip, Snap, Marker, Zoom und Undo/Redo",
+        "Übergänge, Keyframes, Titel, Untertitel, Masken und Compositing",
+        "Crop, Position, Rotation, Geschwindigkeit und Bild-in-Bild",
+        "Farbkorrektur, Look-Presets und nachvollziehbare Exportprofile",
+        "Voice-over, Musik, Audio-Synchronisation, Fades und Mixer",
+        "Storyboard, KI-Schnittvorschläge und Provider-gestützte Videoerstellung",
+        "Projekt-Backup, Autosave, Relink und Wiederherstellung"
+      ],
+      "acceptance": [
+        "Reale MP4-/WebM-Testdateien importieren und vollständig dekodieren",
+        "Schnitt, Timeline, Ton und Übergänge tatsächlich rendern",
+        "Export erneut öffnen und Bild, Ton, Dauer und Framerate prüfen",
+        "Abbruch, Codecfehler, Speichergrenzen und fehlende Quellen testen"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "living-cast-engine",
+      "title": "HalDo Living Cast Engine",
+      "icon": "🦾",
+      "group": "Lebendige Identität",
+      "kind": "shared-platform-feature",
+      "priority": "P1",
+      "implementationStatus": "Geplant · vorhandene Identity-Bausteine sind nur Grundlagen",
+      "releaseStatus": "Nicht implementiert / nicht freigegeben",
+      "appIds": [],
+      "relatedAppId": "",
+      "image": "cyborg.png",
+      "summary": "Eine gemeinsame lebendige Identitäts- und Performer-Grundlage für Arztbuch, Anatomie, Musikstudio und Videostudio.",
+      "current": "Living Identity und Identity Bridge sind eingebunden und steuern Logo-/Avatar-/Emotionszustände. Eine komplette rigged 3D-Avatar-, Kamera-, Gesichts- und Lippen-Sync-Pipeline ist noch nicht nachgewiesen. Die separate Human3D-Datei ist nicht als aktive Haupt-Engine eingebunden; konfigurierte Avatar-GLB-Pfade sind auf main nicht bestätigt.",
+      "target": "Eine gemeinsame Runtime für lebendige 2D-/2.5D-Porträts, rigged 3D-Menschen, Androids, Cyborgs und Hologramme mit Mimik, Blick, Gesten, Stimme, Animation und sicherer Assetverwaltung.",
+      "features": [
+        "Original logo.png bleibt unverändert; abgeleitete Porträts/Modelle werden separat gespeichert",
+        "2D-/2.5D-Living-Portrait mit Augen, Mimik, Kopf und Mundbewegung",
+        "Rigged 3D-Human-, Android-, Cyborg- und Hologramm-Profile",
+        "Bones, Gesichts-Expressions, Animationclips und geprüfte Modellmetadaten",
+        "Stimme, Stimmeinstellungen, Herkunft und Rechte getrennt vom Bild verwalten",
+        "Wiederverwendbarer Performer-Katalog für mehrere HalDo-Apps",
+        "Face-/Body-Capture nur nach sichtbarer Berechtigung",
+        "Ressourcenfreigabe und sichere Fehlerbehandlung beim Schließen"
+      ],
+      "acceptance": [
+        "Original logo.png bytegenau erhalten",
+        "Ein berechtigtes Bild importieren, als Ableitung bearbeiten, speichern und löschen",
+        "Rigged Modell auf Bones, Expressions, Animationen und Rechte prüfen",
+        "Kamera-/Mikrofonverweigerung und GPU-/WebGL-Cleanup testen"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "living-music-stage",
+      "title": "HalDo Living Music Stage",
+      "icon": "🎤",
+      "group": "Lebendige Identität",
+      "kind": "shared-platform-feature",
+      "priority": "P1",
+      "implementationStatus": "Geplant · Musikstudio-Grundlage vorhanden",
+      "releaseStatus": "Nicht implementiert / nicht freigegeben",
+      "appIds": [
+        "music-studio"
+      ],
+      "relatedAppId": "music-studio",
+      "image": "cyborg.png",
+      "summary": "Lebendige Sängerinnen, Sänger, Duette, Gruppen, Chöre und Instrumentalisten, synchron zur echten Musikproduktion.",
+      "current": "Die native Musik-App besitzt noch keine nachgewiesene Sänger-/Chor-Bühne, Vocal-Track-to-viseme-Zuordnung oder MIDI-to-instrument-performer-Animation.",
+      "target": "Frei konfigurierbare Bühnenbesetzungen mit eigener Performer-ID, Audio-/MIDI-Spur, Position, Stimme, Rolle, Bewegungs- und Lippen-Synchronisation.",
+      "features": [
+        "Eine Sängerin, ein Sänger, Duett, Trio, gemischte Gruppe oder Chor",
+        "Frei wählbare Anzahl innerhalb nachgewiesener Geräte-/GPU-Leistung",
+        "Rollen: Lead Vocal, Backing Vocal, Chor, Rap, Sprecher oder Instrumentalist",
+        "Klavier, Gitarre, Bass, Schlagzeug, Percussion, Geige und weitere geprüfte Instrumente",
+        "Eigene Vocal-Stems pro Sänger mit passender Mund-/Gesichtsanimation",
+        "Hände und Körper bewegen sich passend zu echten MIDI-/Instrumentenspuren",
+        "Bühnenpositionen, Kamera, Licht, Kleidung und Bewegungen bearbeiten",
+        "Songmaster und synchronisiertes Performance-Video exportieren"
+      ],
+      "acceptance": [
+        "Einzelstimme, Duett und vom Nutzer konfigurierte Gruppe testen",
+        "Lippenbewegung mit Audio-/Phonemspur bei Pause, Seek und Tempoänderung synchron halten",
+        "Instrumentbewegung gegen tatsächliche Noten-/Audioereignisse prüfen",
+        "Song und Performance-Video mit gemeinsamem Timecode exportieren"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "living-film-world",
+      "title": "HalDo Living Film World",
+      "icon": "🎥",
+      "group": "Lebendige Identität",
+      "kind": "shared-platform-feature",
+      "priority": "P1",
+      "implementationStatus": "Geplant · Videoeditor-Grundlage vorhanden",
+      "releaseStatus": "Nicht implementiert / nicht freigegeben",
+      "appIds": [
+        "video-studio"
+      ],
+      "relatedAppId": "video-studio",
+      "image": "cyborg.png",
+      "summary": "Lebendige Darsteller, Moderatoren, Cyborgs und virtuelle Filmsets in der Video-Produktion.",
+      "current": "Eine gemeinsame Darsteller-/Cast-Runtime, Dialog-Lippen-Sync und Mehrdarsteller-Szenen sind im aktiven Videostudio nicht nachgewiesen.",
+      "target": "Szenen mit mehreren Darstellern, Dialog, Stimme, Körpersprache, Requisiten, virtuellen Sets, Kameraperspektiven und synchronisiertem Export.",
+      "features": [
+        "Hauptdarsteller, Nebenrollen, Moderator, Sprecher und Statisten",
+        "Human-, Android-, Cyborg- und Hologramm-Profile",
+        "Szenen- und Shot-Editor mit Set, Requisiten, Licht und Positionen",
+        "Close-up, Totale, Kamerawechsel und Übergänge",
+        "Dialoge, Voice-over, Lippen-Sync, Untertitel und editierbare Takes",
+        "Reale Videoclips und digitale Figuren gemeinsam schneiden",
+        "Rendern, exportieren, erneut öffnen und KI-Medien kennzeichnen"
+      ],
+      "acceptance": [
+        "Mindestens zwei Darsteller mit getrennten Dialogspuren synchronisieren",
+        "Mehrere Kamerawinkel und Takes in einer Timeline prüfen",
+        "Export erneut importieren und Bild-/Ton-Synchronität nachweisen"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "living-learning-guide",
+      "title": "HalDo Living Learning Guide",
+      "icon": "🧑‍⚕️",
+      "group": "Lebendige Identität",
+      "kind": "shared-platform-feature",
+      "priority": "P1",
+      "implementationStatus": "Geplant · kein vollständiger Avatar-Lernbegleiter",
+      "releaseStatus": "Nicht implementiert / nicht freigegeben",
+      "appIds": [
+        "anatomy",
+        "arztbuch"
+      ],
+      "relatedAppId": "anatomy",
+      "image": "logo.png",
+      "summary": "Eine sprechende HalDo-Lernfigur, die medizinische Begriffe erklärt und anatomische Strukturen im Viewer hervorhebt.",
+      "current": "Die Identitätsmodule können Aktivitätszustände anzeigen. Eine vollständig synchronisierte 3D-Lernfigur mit Quellen-/Anatomie-Aktionen ist noch nicht nachgewiesen.",
+      "target": "Ein optionaler Guide in Arztbuch und Anatomie, der geprüfte Inhalte vorliest, Begriffe erklärt und passende Strukturen im getrennten Anatomie-Viewer markiert.",
+      "features": [
+        "Sprechende 2D-/2.5D- oder rigged 3D-Guide-Figur",
+        "Erklärungen zu medizinischen Begriffen, Laborwerten und Anatomie",
+        "Struktur hervorheben und Lernpfade führen",
+        "Quellen, Aktualität und Unsicherheit unmittelbar anzeigen",
+        "Avatar, Anatomiemodell und Patientenakte strikt getrennt halten",
+        "Keine Diagnose, Verordnung oder automatische Therapieentscheidung"
+      ],
+      "acceptance": [
+        "Geprüfte Erklärung mit Quellen anzeigen und vorlesen",
+        "Passende Struktur im kanonischen 3D-Viewer hervorheben",
+        "Sicherstellen, dass Patientendaten nicht unberechtigt an Avatar/Provider fließen"
+      ],
+      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md"
+    },
+    {
+      "id": "creator-asset-hub",
+      "title": "HalDo Creator Asset Hub Pro",
+      "icon": "🗂️",
+      "group": "Gemeinsame Plattform",
+      "kind": "planned-app",
+      "priority": "P2",
+      "implementationStatus": "Geplant · noch nicht registriert",
+      "releaseStatus": "Nicht implementiert",
+      "appIds": [],
+      "relatedAppId": "",
+      "image": "logo.png",
+      "summary": "Eine zentrale Bibliothek für Bild, Audio, Video, 3D-Modelle, Prompts und Projekte.",
+      "current": "Eine appübergreifende persistente Medienbibliothek mit Versionen und Rechteinformationen ist noch nicht nachgewiesen.",
+      "target": "Eine versionierte, durchsuchbare Asset-Bibliothek, die Musik-, Video-, Bild-, Anatomie- und Avatarprojekte kontrolliert miteinander verbindet.",
+      "features": [
+        "Bilder, Audio, Video, GLB/GLTF, Texte, Prompts und Projektdateien",
+        "Suche, Tags, Sammlungen, Thumbnails und Metadaten",
+        "Quelle, Urheber, Lizenz, Provider und Nutzungsrechte",
+        "Versionen, Hashes, nicht-destruktive Derivate und Duplikaterkennung",
+        "Backup, Export, Wiederherstellung und später sichere Cloud-Synchronisierung"
+      ],
+      "acceptance": [
+        "Import/Export, Hashprüfung und Duplikaterkennung testen",
+        "Lizenz-/Provenienzmetadaten beim Wiederverwenden erhalten",
+        "Beschädigte, zu große oder nicht erlaubte Dateien sicher abweisen"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "ai-context-hub",
+      "title": "HalDo AI & Cyborg Context Hub Pro",
+      "icon": "🧠",
+      "group": "Gemeinsame Plattform",
+      "kind": "planned-app",
+      "priority": "P1",
+      "implementationStatus": "Geplant · noch nicht registriert",
+      "releaseStatus": "Nicht implementiert",
+      "appIds": [],
+      "relatedAppId": "",
+      "image": "cyborg.png",
+      "summary": "Ein gemeinsames Kontrollzentrum für KI-Provider, App-Kontext, Berechtigungen, Voice und Cyborg-Verbindungen.",
+      "current": "Ein einheitlicher, kontrollierter App-übergreifender KI-Kontextdienst mit Providerstatus und Berechtigungsprüfung ist noch nicht nachgewiesen.",
+      "target": "Ein gemeinsamer HalDo-AI-Dienst, den Apps über begrenzte Fähigkeiten aufrufen. Sensible Daten werden nur nach Berechtigung und Zweckprüfung übertragen.",
+      "features": [
+        "Provider-/Modellstatus und Verbindungstest",
+        "Berechtigungen und Datenteilung je App und Aufgabe",
+        "Kontextübergabe mit minimal erforderlichen Daten",
+        "Sichtbare Bestätigung für externe, kostenpflichtige oder sensible Aktionen",
+        "Voice-/Cyborg-Status mit echten Ereignissen statt manueller Vorschau",
+        "API-Schlüssel nur serverseitig oder in sicherer Nutzerinfrastruktur"
+      ],
+      "acceptance": [
+        "Provider nicht verfügbar und Offline-Fallback testen",
+        "Berechtigung abgelehnt und Aktion abgebrochen testen",
+        "Sicherstellen, dass keine Schlüssel in öffentliche Browserdateien gelangen",
+        "Jede externe Datenübergabe nachvollziehbar protokollieren"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "cross-studio-scene-graph",
+      "title": "HalDo Cross-Studio Scene Graph",
+      "icon": "🎞️",
+      "group": "Gemeinsame Plattform",
+      "kind": "shared-platform-feature",
+      "priority": "P2",
+      "implementationStatus": "Geplant · Funktionskonzept",
+      "releaseStatus": "Nicht implementiert",
+      "appIds": [
+        "music-studio",
+        "video-studio"
+      ],
+      "relatedAppId": "video-studio",
+      "image": "cyborg.png",
+      "summary": "Ein gemeinsames Projektmodell für Szenen, Figuren, Bild, Audio, Video, 3D und KI-Aufträge.",
+      "current": "Die Musik- und Videostudios arbeiten derzeit mit getrennten Projektdaten. Ein gemeinsamer versionierter Szenengraph ist noch nicht nachgewiesen.",
+      "target": "Eine Szene im Bildstudio entwerfen, Performer und 3D-Assets zuordnen, Musik hinzufügen und daraus ein Video-Projekt erstellen, ohne Medienquellen zu verlieren.",
+      "features": [
+        "Stabile IDs für Szenen, Figuren, Audio-/Video-Assets und Prompts",
+        "Projektübergreifende Referenzen und Versionierung",
+        "Gemeinsamer Timecode und synchronisierte Timeline",
+        "Rechte-/Herkunftsnachweis für alle Assets",
+        "Undo/Redo, Backup, Export/Import und Konfliktbehandlung"
+      ],
+      "acceptance": [
+        "Ein Projekt von Bild-/Asset-Bibliothek über Musik zu Video durchspielen",
+        "Referenzen nach Speichern/Neuladen korrekt wiederherstellen",
+        "Quellmedien und Lizenzinformationen unverändert erhalten"
+      ],
+      "sourceDocument": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md"
+    },
+    {
+      "id": "evidence-graph",
+      "title": "HalDo Evidence Graph",
+      "icon": "🔎",
+      "group": "Wissen & Quellen",
+      "kind": "shared-platform-feature",
+      "priority": "P2",
+      "implementationStatus": "Geplant · Ausbau bestehender Wissensbereiche",
+      "releaseStatus": "Nicht implementiert",
+      "appIds": [
+        "arztbuch"
+      ],
+      "relatedAppId": "arztbuch",
+      "image": "logo.png",
+      "summary": "Ein nachvollziehbares Wissensnetz für medizinische und allgemeine Quellen, Versionen, Aussagen und Zusammenhänge.",
+      "current": "Die Quellen- und Versionsanforderungen stehen in den Masterkatalogen. Ein interaktiver Evidence Graph ist noch nicht implementiert.",
+      "target": "Quellen, Datenstände, medizinische Begriffe, Befunde und Erklärungen verknüpfen, damit Nutzer die Herkunft wichtiger Aussagen nachvollziehen können.",
+      "features": [
+        "Quellenorganisation, Veröffentlichungs- und Abrufdatum",
+        "Version, Gültigkeitszeitraum und Prüferstatus",
+        "Verknüpfungen zwischen Begriffen, Diagnosen, Laboren und Leitlinien",
+        "Widersprüche, veraltete Quellen und Unsicherheit sichtbar kennzeichnen",
+        "FHIR-Provenance-orientierte Herkunftsdokumentation"
+      ],
+      "acceptance": [
+        "Jede medizinische Aussage auf konkrete Quelle und Version zurückführen",
+        "Veraltete oder zurückgezogene Quellen sichtbar markieren",
+        "Keine unbestätigten Inhalte als fachlich freigegeben ausgeben"
+      ],
+      "sourceDocument": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md"
+    }
+  ]
+}
