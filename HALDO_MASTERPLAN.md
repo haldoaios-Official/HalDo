@@ -419,3 +419,30 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 - Zentrale Evidenzmatrix: 86 Apps, 0 vollständig freigegeben, 3 teilweise browsergetestet (System Center, Anatomie, Arztbuch), 83 individuelle Funktionsabnahmen offen. Die neun Freigabe-Gates des Arztbuchs bleiben sämtlich offen.
 - **Offen:** Verträge/Einwilligungen und Widerrufe, Überweisungen/Arztbriefe/Entlassunterlagen, Dokumentenablage, Identitätsprüfung, Rollen/Rechte, Mehrbenutzer-Backend, vollständiger Pflege-/Medikationsplan, fachlich geprüfte Quellen und rechtliche/Datenschutz-Freigabe. Keine Verwendung echter Patientendaten in dieser statischen GitHub-Pages-Ausführung.
 - Dieser Entwicklungsstand ist ein Draft in PR #40. Er wurde nicht nach `main` gemergt und ist nicht als Pages-Veröffentlichung freigegeben.
+
+
+## 12. Produkt-Roadmap und fortlaufendes Ideenregister – Nutzeranforderung 02.12.2026
+
+Die fortlaufende Anforderungs- und Recherchebasis liegt ab sofort in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Sie dokumentiert den Ausbau von 3D Anatomie, Arztbuch, Musikstudio und Videostudio, die gemeinsame HalDo-AI-/Cyborg-Schicht sowie neue geplante App-Ideen.
+
+### Verbindliche neue Planungsregeln
+- Neue Ideen werden vor Umsetzung recherchiert, mit dem vorhandenen App-Inventar abgeglichen und mit Quellen, Status, Priorität und Abnahmekriterien dokumentiert.
+- Eine besondere HalDo-Kombination darf als innovative Produktidee bezeichnet werden; eine weltweite Erstmaligkeit wird ohne belastbare Prior-Art-Prüfung nicht behauptet.
+- Geplante Apps bleiben im Masterplan gekennzeichnet und werden nicht als fertige Registry-Apps oder Fake-Kacheln registriert.
+- Bestehende Apps werden erweitert, statt für dieselbe Funktion konkurrierende IDs, Speicher oder Launcher anzulegen.
+- Die zentrale KI-/Cyborg-Integration soll Apps über eine kontrollierte gemeinsame Schnittstelle verbinden. Berechtigungen, Datensparsamkeit, Nutzerbestätigung und serverseitige Provider-Schlüssel sind Pflicht.
+
+### Neue geplante Einträge – noch nicht registriert
+- **C – `creator-asset-hub`: HalDo Creator Asset Hub Pro.** Gemeinsame, versionierte Medienbibliothek für Bild, Audio, Video, 3D, Prompts und Projekte; mit Quell-, Lizenz- und Rechteinformationen.
+- **I – `ai-context-hub`: HalDo AI & Cyborg Context Hub Pro.** Kontrollzentrum für Provider, App-Kontext, Berechtigungen, Voice-/Avatar-Verbindung, Ereignisse und transparente Ausfallzustände.
+- **W – HalDo Evidence Graph als geplanter Funktionsausbau der vorhandenen Wissens-/Wissenschafts- und Arztbuchbereiche.** Quellen, Versionen, Zusammenhänge und Herkunft medizinischer bzw. allgemeiner Wissensinhalte verknüpfen; vorerst keine zusätzliche parallele App-ID.
+- **Cross-Studio Scene Graph** als Funktionsidee innerhalb des Creator-/Medienbereichs: gemeinsame Szenen, Figuren, Audio, Video, Bild, 3D und KI-Aufträge in einem versionierten Projektmodell; keine zusätzliche Kachel.
+
+### Schwerpunktreihenfolge
+1. Anatomische Strukturabdeckung und Modell-/Lizenzprüfung.
+2. Arztbuch-Fachkataloge, Pflege-/Dokumentationsabläufe und sichere Datenarchitektur.
+3. Musikstudio: echte Audio-/MIDI-/Mikrofonabläufe und überprüfbare Projekt-/Exportkette.
+4. Videostudio: reale Quelldateien, Timeline, Rendering und geprüfte Exporte.
+5. Gemeinsame HalDo-AI-/Cyborg-Schnittstelle und danach Creator Asset Hub/Cross-Studio.
+
+Die detaillierten Anforderungen, Browser-API-Quellen, medizinischen Standards und Abnahmekriterien sind in der verlinkten Roadmap festgehalten. Der Inhalt ist Planung, kein Fertigstellungsnachweis.
