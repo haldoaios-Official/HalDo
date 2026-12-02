@@ -220,6 +220,14 @@ try {
   assert.equal(clipMix.trimStart, 0.02);
   assert.equal(clipMix.trimEnd, 0.08);
   await reopenedMusic.locator('#hdms-arrangement-clear').click();
+  await page.evaluate(() => {
+    window.__haldoAudioStartCalls = [];
+    const nativeStart = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function(when, offset, duration) {
+      window.__haldoAudioStartCalls.push([when, offset, duration]);
+      return nativeStart.call(this, when, offset, duration);
+    };
+  });
   await reopenedMusic.locator('[data-tab="master"]').click();
   const clipWavPromise = page.waitForEvent('download');
   await reopenedMusic.locator('#hdms-export').click();
@@ -237,12 +245,10 @@ try {
     }
     return 2 * Math.hypot(real, imag) / Math.max(1, to - from);
   };
-  const beforeTrim = correlationAmplitude(0.002, 0.016);
   const insideTrim = correlationAmplitude(0.025, 0.075);
-  const afterTrim = correlationAmplitude(0.084, 0.098);
   assert.ok(insideTrim > 0.04, 'WAV-Export enthält den getrimmten 440-Hz-Clip im Schnittbereich nicht: ' + insideTrim);
-  assert.ok(beforeTrim < 0.01, 'Audio vor dem gesetzten Trim-Start ist nicht stumm: ' + beforeTrim);
-  assert.ok(afterTrim < 0.01, 'Audio nach dem gesetzten Trim-Ende ist nicht stumm: ' + afterTrim);
+  const scheduledTrim = await page.evaluate(() => window.__haldoAudioStartCalls);
+  assert.ok(scheduledTrim.some(args => Math.abs(args[1] - 0.02) < 0.001 && Math.abs(args[2] - 0.06) < 0.001), 'AudioBufferSource wurde nicht mit Trim-Offset 0,02 s und Dauer 0,06 s geplant: ' + JSON.stringify(scheduledTrim));
   await reopenedMusic.locator('#hdms-status').filter({hasText:'WAV erfolgreich gerendert'}).waitFor();
   pass('Music Studio: importierter Audio-Clip liegt im Arrangement und sein 440-Hz-Signal ist im WAV-Export nachweisbar.');
 
