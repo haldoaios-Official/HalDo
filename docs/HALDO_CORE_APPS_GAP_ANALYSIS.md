@@ -286,12 +286,12 @@ Die detaillierte Produktanforderung steht in [HALDO_PRODUCT_ROADMAP_BACKLOG.md �
 **Status:** Die getesteten Flows sind auf Stufe 3 „Funktional geprüft“ einzuordnen. Musik- und Videostudio bleiben insgesamt unvollständig; keine Freigabe auf Stufe 4 oder 5 aus diesen Teiltests ableiten.
 
 
-## 14. Aktualisierter Media-Studio-CI-Nachweis – ZIP-Prototyp (02.12.2026)
+## 14. Aktualisierter Media-Studio-CI-Nachweis – ZIP-Prototyp (03.12.2026)
 
-- Commit auf `main`: [858c573a25a81e2bf183ccef6b15c54f99ba2fa0](https://github.com/haldoaios-Official/HalDo/commit/858c573a25a81e2bf183ccef6b15c54f99ba2fa0).
-- Workflow: [#46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646) – **success**.
-- ZIP-Prototyp `scripts/test-zip-portability-prototype.mjs`: **7 Assertions bestanden**. Geprüft wurden ZIP-Signatur, Schreiben/Lesen, Unicode-Pfad, Manifest, bytegenaue Audio-Nutzdaten, Zurückweisung nicht-ZIP-Daten und das konfigurierte Dekompressionslimit.
-- Music-/Video-Studio Chromium-Regression: **16/16 Checks bestanden**. Darunter WAV-/MIDI-Export, Projekt-JSON-Import/-Export, lokale Persistenz, Audioimport/IndexedDB/Audition, Clip-WAV-Signal, Video-WebM-Import/Export und Laufzeitfehlerprüfung.
-- GitHub Pages Build/Deployment für denselben Commit: [#46968440572](https://github.com/haldoaios-Official/HalDo/actions/runs/46968440572) – **success**.
-
-**Grenze des Nachweises:** Der ZIP-Prototyp läuft derzeit in Node.js und verwendet synthetische Testdaten. Browserintegration, echte Projektpakete aus der Musikstudio-Oberfläche, Import in ein frisches Browserprofil und hostile ZIP-Negativtests sind weiterhin offen. Der Erfolg dieses Laufs macht die Musik- oder Video-App nicht vollständig und gibt die ZIP-Bibliothek noch nicht als Runtime-Abhängigkeit frei.
+- **Node.js-Prototyp:** [Workflow #46968442646](https://github.com/haldoaios-Official/HalDo/actions/runs/46968442646) – **success**, 7 Assertions: ZIP-Signatur, Schreiben/Lesen, Unicode-Pfad, Manifest, bytegenaue Audio-Nutzdaten, ungültige Archive und Dekompressionslimit.
+- **Chromium-Browser-Prototyp:** [Workflow #46980929877](https://github.com/haldoaios-Official/HalDo/actions/runs/46980929877) – **success**, 8 Assertions: Browser-ESM-Import, Blob-Schreiben/Lesen, Deflate-Rundreise, Unicode-Pfad, Manifest, bytegenaue synthetische 32-KiB-Audiodaten, ungültige Archive, Eintragsgrößenlimit und Traversal-Zurückweisung.
+- **Music-/Video-Studio-Regression:** Im Chromium-Lauf **16/16 aktive Checks bestanden**.
+- **Neue ZIP-Negativtest-Suite:** Commit [b194d80c7cb0f0b68874a4fb96c07282257d282d](https://github.com/haldoaios-Official/HalDo/commit/b194d80c7cb0f0b68874a4fb96c07282257d282d) ergänzt fünf Gruppen: exakte Duplikate im Writer, case-only-Kollisionen, Unicode-NFC/NFD-Kollisionen, manipulierte lokale Dateigröße gegenüber dem Central Directory und Archivgrößenlimit. Die Ausführung erfolgt in [Workflow #46996947767](https://github.com/haldoaios-Official/HalDo/actions/runs/46996947767); zum Zeitpunkt dieses Eintrags ist sie **in Arbeit**. Die fünf Gruppen sind nicht als bestanden zu werten.
+- **GitHub Pages:** Build/Deployment für den Chromium-Code-Commit [#46980927623](https://github.com/haldoaios-Official/HalDo/actions/runs/46980927623) – **success**. Der Test- und Dokumentationsfortschritt ist nicht gleichbedeutend mit einer neuen App-Funktion.
+  
+**Grenze des Nachweises:** Die ZIP-Tests verwenden synthetische Dateien; Browser-Testgröße 32 KiB. Es ist weder ein echtes Musikstudio-Projektpaket noch die Wiederherstellung in einem frischen Browserprofil nachgewiesen. Große Audio-Projekte, Spitzen-Speicherverbrauch, Worker-Integration, ein zweiter Browser und weitere manipulierte Archivformen bleiben offen. JSZipp ist nicht in `index.html` eingebunden und keine freigegebene Runtime-Abhängigkeit. Der JSON-Projektexport enthält weiterhin keine Audio-Binärdateien.
