@@ -544,3 +544,68 @@ Mikrofon-/Line-Aufnahme ist ein eigener Folgeschritt nach stabiler Asset-/Clip-P
 
 **Status:** Vorprüfung abgeschlossen; Implementierung noch nicht begonnen. Bestehende Projektversion 1 und acht Synth-/Drum-Spuren müssen rückwärtskompatibel bleiben. Keine vorhandene Spur/Pattern-ID umdeuten und keine zweite Musik-App registrieren.
 
+
+
+## 15. Verbindlicher A–Z-Funktionsumfang – HalDo Musik Studio Pro Max (02.12.2026)
+
+### Produktziel
+HalDo Musik Studio Pro Max wird als mehrsprachiges, kulturübergreifendes Musik-, Gesangs-, Text-, Aufnahme-, Arrangement-, Mixing- und Produktionsstudio geplant. Die folgende Liste ist ein verbindlicher Produktumfang und keine Behauptung, dass diese Funktionen bereits implementiert sind. Musik Studio und Video Studio bleiben zwei eigenständige Apps.
+
+### A. Musikrichtungen, Traditionen und Stile
+Die Bibliothek muss erweiterbar und durchsuchbar sein; Kategorien dürfen nicht auf eine feste Handvoll Presets begrenzt werden.
+
+- **Êzîdî / kurdische Traditionen:** Êzîdî-Musik und religiös-kulturell respektvolle Inhalte; kurdische Musik in unterschiedlichen regionalen Traditionen; Dengbêj, Kilam, Stran, Helbest, Govend und weitere Tanz-/Erzählformen.
+- **Regionale und traditionelle Musik:** Volksmusik, Folklore, regionale Gesangs- und Instrumentaltraditionen, türkische Türküler und Şarkılar, arabische Musiktraditionen, hebräische/jüdische Musiktraditionen sowie weitere Länder und Kulturen.
+- **Moderne und populäre Genres:** Pop, Rock, Jazz, Blues, Soul, Funk, R&B, Hip-Hop, Rap, Trap, EDM, House, Techno, Trance, Ambient, klassische Musik, Filmmusik, Weltmusik, Singer-Songwriter und weitere Subgenres.
+- **Türkische und verwandte Stilfamilien:** Arabesk, Türküler, Şarkılar sowie weitere regionale und zeitgenössische Formen.
+- Genrebezeichnungen sind Orientierung, keine starren Schubladen: Nutzer können Mischformen, eigene Stile und regionale Varianten anlegen.
+
+### B. Sprachen, Dialekte und Texte
+- Startpriorität: Êzîdî-bezogene Sprach-/Kulturinhalte, Kurdisch (einschließlich Sorani, Kurmanji und Gorani, soweit technisch unterstützt), Hebräisch, Englisch und Deutsch.
+- Erweiterbar um Türkisch, Arabisch, Französisch, Italienisch, Latein, Russisch und viele weitere Sprachen und Dialekte.
+- Schreibrichtung und Zeichensätze korrekt behandeln (insbesondere RTL für Hebräisch und Arabisch); Unicode, diakritische Zeichen und kurdische Schreibvarianten erhalten.
+- Textwerkzeuge: freie Texte, Helbest/Gedichte, Dengbêj-Erzähltexte, Liedtexte, Refrain/Strophe/Bridge, Reimsuche, Silben-/Metrumhilfe, Übersetzung und parallele Sprachfassungen.
+- KI-Textvorschläge müssen als Vorschläge gekennzeichnet bleiben; Nutzer behalten Kontrolle über Text, Bedeutung, kulturelle Schreibweisen und Veröffentlichung.
+- Sprach-/Dialektunterstützung wird pro Funktion ausgewiesen: Texteingabe, Rechtschreib-/Reimhilfe, Übersetzung, Spracherkennung, synthetische Stimme und Aussprache sind getrennte Fähigkeiten und dürfen nicht pauschal als vollständig unterstützt gelten.
+
+### C. Stimmen, Gesang und Aufnahme
+- Solo-Stimme, Duett, mehrstimmiger Gesang, Chor-/Gruppenspuren und Instrumentalversionen.
+- Stimmlagen und Klangcharaktere (z. B. tief/hoch, weich/kräftig) als musikalische Parameter, ohne reale Personen ohne ausdrückliche Rechte/Einwilligung zu imitieren.
+- Live-Mikrofon-/Line-Aufnahme, Monitoring, Take-Verwaltung, Punch-In/Out, Metronom/Count-in, Latenz-/Geräteprüfung und sichere Freigabe-/Abbruchpfade.
+- Vocal-Editing: Spur-Schnitt, Comping, Lautstärke, Panorama, Fades, Timing-Korrektur und unterstützte Tonhöhenbearbeitung.
+- KI-Gesang und Sprachsynthese nur über tatsächlich verfügbare, ausdrücklich angebundene Engines/Provider; Sprache, Dialekt, Lizenz, Einwilligung, Herkunft und Grenzen transparent anzeigen. Keine vorgetäuschte Live-Aufnahme.
+
+### D. Instrumente, Melodien und Komposition
+- Akustische, traditionelle, elektronische und orchestrale Instrumentfamilien; Beispiele: Saz/Bağlama, Tembûr, Oud, Qanun, Ney, Duduk, Geige, Klavier, Gitarre, Bass, Schlagzeug, Perkussion, Synthesizer, Bläser, Streicher und Chor.
+- Instrumentenbibliothek muss nach Region, Spielweise, Artikulation und Klangfamilie erweiterbar sein; ein Eintrag im Katalog gilt noch nicht als spielbares Instrument.
+- Melodie-/Kompositionswerkzeuge: Piano-Roll, Notenschrift soweit umsetzbar, MIDI-Import/-Export, Akkorde, Skalen/Maqam-/Modus-Unterstützung als getrennt geprüfte Musiktheorie-Funktionen, Tempo, Taktarten, Quantisierung, Swing, Transposition und Arrangement.
+- Audio-Samples, MIDI-Instrumente und live gespielte Eingänge müssen im selben Projektmodell nachvollziehbar sein; echte Instrumentenklänge dürfen nicht durch einen bloßen Namen oder Platzhalter behauptet werden.
+
+### E. HalDo-Kern und Produktionskette
+- HalDo AI / HalDo KI: assistierte Ideenfindung, Text-/Kompositionshilfe, Arrangementvorschläge, Suche und erklärbare Aktionen mit Bestätigung bei destruktiven Änderungen.
+- HalDo Cyborg: optionale Performer-/Bühnenintegration; sichtbare Performance muss zeitlich an reale Projektspuren gebunden sein und darf keine nicht vorhandene Audiofunktion vortäuschen.
+- HalDo JavaScript: modulare, dokumentierte und testbare Engine-/Plugin-Schnittstellen; sichere Sandbox-/Berechtigungsgrenzen, Versions-/Kompatibilitätsprüfung und kein ungeprüftes Ausführen fremden Codes.
+- Gemeinsame Produktionskette: Projekt anlegen → Sprache/Stil wählen → Text/Melodie/Instrumente erstellen oder aufnehmen → Spuren arrangieren → editieren → mischen/masterisieren → exportieren → Projekt inklusive benötigter Medien wieder öffnen/übertragen.
+- Projektdateien müssen Medienabhängigkeiten, Herkunft/Lizenzen, Engine-Versionen und fehlende Assets nachvollziehbar behandeln.
+
+### F. Abnahme – Funktion vor Optik
+Eine Funktion zählt erst als umgesetzt, wenn ihr tatsächlicher Ablauf im Browser getestet und ihr Status dokumentiert ist. Für jede Sprache, Stimme, Instrumentenfamilie und Engine gilt eine konkrete Fähigkeitsmatrix statt eines pauschalen „unterstützt“.
+
+1. Text-/Unicode-Test mit Êzîdî-/kurdischen Schreibweisen, Sorani-/Kurmanji-/Gorani-Beispielen, Hebräisch (RTL), Deutsch und Englisch; Zeichen bleiben beim Speichern, Export und erneuten Öffnen unverändert.
+2. Projekt kann mehrere Sprachfassungen und Textabschnitte speichern, bearbeiten, exportieren und wiederherstellen.
+3. Instrument ist nur dann „spielbar“, wenn es einen hörbaren, steuerbaren Klang mit nachgewiesenen Parametern liefert; fehlende Soundbibliotheken werden klar gemeldet.
+4. Melodie-/MIDI-Test mit Noten, Tempo, Takt, Arrangement, Import/Export und erneutem Öffnen.
+5. Audioimport-Test einschließlich binärer Speicherung, Wiedergabe, Fehlerfällen und Wiederöffnung; anschließend Clip-Arrangement und WAV-Render müssen dieselbe Quelle hörbar verwenden.
+6. Aufnahme-Test für Berechtigung erteilt/verweigert, Gerätewechsel/-verlust, Abbruch, Monitoring, Take-Speicherung, WAV-Export und vollständiges Stoppen aller MediaStreams beim Schließen.
+7. Vocal-Test für Einzelstimme, Duett und Gruppe mit getrennten Spuren; KI-Stimmen nur bei angebundener Engine und geklärter Lizenz/Einwilligung.
+8. Genre-/Stilbibliothek: Kategorien und Mischformen können gesucht, kombiniert, gespeichert und projektbezogen wiederhergestellt werden; Auswahl allein beweist keine musikalische Engine.
+9. HalDo-AI-/KI-/Cyborg-/JavaScript-Integrationen: jede Aktion hat nachvollziehbare Eingabe, Ausgabe, Fehlerstatus und Berechtigungsgrenze; keine leeren Schaltflächen oder Scheinergebnisse.
+10. Exporttest: WAV-Audiodaten sind nachweisbar nicht-stumm, Format/Samplerate stimmen, Projekt kann mit allen erforderlichen Medien wiederhergestellt werden.
+11. Regressionstest auf Desktop und Mobilgeräten; bestehende acht Synth-/Drum-Spuren und Projektformat v1 bleiben rückwärtskompatibel.
+12. Keine App-/Engine-Duplikate; Musik und Video bleiben getrennt, teilen aber nur bewusst definierte gemeinsame Dienste.
+
+### Status und Reihenfolge
+- **Produktumfang:** festgehalten; offen für weitere Sprachen, Dialekte, Länder, Genres und Instrumente.
+- **Aktueller Code-Nachweis:** Audioimport/IndexedDB/Audition wurde implementiert, der zugehörige aktuelle Chromium-CI-Lauf #46905337878 ist fehlgeschlagen und muss zuerst diagnostiziert und repariert werden. Deshalb ist auch dieser Audioimport-Schritt noch nicht abgenommen.
+- **Noch nicht abgenommen:** Sample-Clips in Arrangement/Echtzeit/WAV-Render, MIDI-Import, Mikrofon-/Line-Aufnahme, Vocal-Editing, mehrstimmiger Gesang, umfassende Instrumentbibliothek, mehrsprachige KI-/Stimmengenerierung, Automation, Undo/Redo und professionelle Mastering-/Exportprofile.
+- **Nächster technischer Schritt:** zuerst den fehlgeschlagenen Testlauf #46905337878 anhand seines konkreten Fehlers reparieren und erneut grün nachweisen. Erst danach die Audio-Asset-Pipeline in Arrangement und Offline-WAV-Renderer integrieren.
