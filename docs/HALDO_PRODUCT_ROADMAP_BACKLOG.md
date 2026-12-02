@@ -341,3 +341,154 @@ Diese Quellen bilden die Ausgangsbasis der technischen Recherche. Sie müssen be
 ---
 
 **Arbeitsregel für künftige Sitzungen:** Vor einer neuen Idee oder Umsetzung zuerst dieses Dokument, `HALDO_MASTERPLAN.md`, `docs/HALDO_APP_ACCEPTANCE_GATE.md`, die Live-Registry und die betroffenen offenen PRs prüfen. Eine neue Idee wird hier mit Recherche und Status dokumentiert. Bestehende Apps bleiben die maßgebliche Basis; neue Kacheln werden erst nach echter Implementierung registriert.
+
+
+## 13. HalDo Living Identity, Living Human, Performer Stage und echte Lippen-/Instrumentensynchronisation
+
+**Nutzeranforderung vom 02.12.2026:** Die vorhandene HalDo-Marke `logo.png` und vom Nutzer ausdrücklich ausgewählte/berechtigte persönliche Bilder sollen nicht nur als statische Bilder erscheinen. In den Apps soll daraus – soweit das Quellmaterial und die Technik es erlauben – eine lebendige, realistisch wirkende 2D-/2.5D- oder rigged 3D-Identität werden. Diese Identität soll sprechen, singen, spielen, schauen, sich bewegen und in Szenen auftreten können. Der Nutzer soll einzelne Sänger, Duette, gemischte Gruppen, Frauen-/Männergruppen, Chöre sowie Instrumentalisten und ganze Bands nach Anzahl und Besetzung zusammenstellen können.
+
+**Status:** Geplante Produkterweiterung. Die vorhandenen Identity-/Avatar-Dateien sind nur teilweise integrierte technische Ansätze. Diese Spezifikation ist kein Nachweis einer bereits vorhandenen Sänger-/Darstellerfunktion.
+
+### 13.1 Das Original bleibt geschützt – lebendige Ableitungen separat
+
+- Das originale `logo.png` bleibt unverändert erhalten und weiterhin das offizielle HalDo-Markenbild. Es wird niemals beim Animieren, Zuschneiden, Retuschieren, Generieren oder Export überschrieben.
+- Innerhalb des Studios kann der Nutzer eine **abgeleitete HalDo-Living-Identity** auswählen: animiertes Markenporträt, stilisierte 2.5D-Figur oder separat erstelltes rigged 3D-Human-/Cyborg-Modell.
+- Persönliche Fotos/Videos werden nur importiert, wenn der Nutzer sie bewusst auswählt und die nötigen Rechte bzw. Einwilligungen für alle erkennbaren Personen hat. Fremde Gesichter und Stimmen werden nicht ohne Zustimmung als nachgebildete Darsteller oder Stimmen ausgegeben.
+- Quelldatei, unveränderte Originalkopie, Ableitungen, Projektzuordnung, Herkunft, Einwilligung, Provider, Bearbeitungen und Löschstatus sind getrennt dokumentiert.
+- Standard ist lokale Verarbeitung und lokale Speicherung, soweit praktikabel. Vor einer Übertragung an einen externen Generierungs-/Avatarprovider muss der Nutzer die zu übertragenden Daten, den Anbieter und den Zweck ausdrücklich sehen und bestätigen.
+- Eine animierte Darstellung ist eine digitale Figur/Medienproduktion, keine echte lebende Person. Die App kennzeichnet KI-generierte oder synthetische Stimmen/Bilder als solche, wenn sie exportiert oder geteilt werden.
+
+### 13.2 Drei klar getrennte Animationsstufen
+
+1. **Living Portrait (2D/2.5D):** Ein berechtigtes Porträt wird mit Gesichtslandmarken und Ebenenanimation zum sprechenden/singenden Porträt. Augenblinzeln, Blickrichtung, Kopfneigung, Mimik und Mundbewegungen sind möglich, soweit das Quellbild die Region sichtbar enthält. Das Bild bleibt die Originalquelle; die Animation wird als separate Ableitung gespeichert.
+2. **Rigged 3D Human/Android/Cyborg:** Ein echtes humanoides 3D-Asset mit Körper-Skelett, Haut/Mesh, Materialien, Gesichts-Rig, Ausdrücken und Animationen. Das Modell muss über geprüfte Knochen-/Morph-/Expression-Kanäle verfügen; eine bloße GLB-Datei oder ein Foto reicht dafür nicht.
+3. **Live Capture:** Optional Webcam-/Kamera-Tracking für Gesicht, Kopf und – mit geeignetem Motion-Capture-Setup – Körperbewegung. Die Kamera startet nie automatisch; Berechtigung, Vorschau, Aufnahmestatus, lokaler/Cloud-Verarbeitungsweg und Stopp sind sichtbar.
+
+Ein einzelnes statisches Foto kann eine glaubwürdige sprechende Porträtanimation ermöglichen, aber nicht verlässlich einen vollständigen, fotorealistischen, frei beweglichen 3D-Körper mit korrekter Seiten-/Rückansicht, Händen, Kleidung und vollständigem Rig liefern. Dafür braucht HalDo ein passendes rigged Modell, mehrere Ansichten/Video-Scan oder einen ausdrücklich angebundenen und überprüften 3D-Erstellungsdienst mit anschließender Qualitäts- und Rechteprüfung. Die Anwendung darf keine nicht vorhandene 3D-Geometrie als echte Modellierung vortäuschen.
+
+### 13.3 Gemeinsamer Live-Performer-Baukasten
+
+Geplant ist eine gemeinsame Runtime (Arbeitsname: **HalDo Living Cast Engine**) und ein gemeinsamer Performer-Katalog, den mehrere Apps verwenden können. Das ist zunächst ein Plattformbaustein, keine weitere App-Kachel und noch keine existierende Runtime-API.
+
+Jedes Performer-Profil benötigt mindestens:
+- stabile Performer-ID und Version,
+- Quelle (HalDo-Logo-Ableitung, Nutzerfoto, selbst erstelltes Modell, lizenzierter Avatar oder KI-generiertes Asset),
+- Assetklasse (Porträt, 2.5D, rigged 3D, Android, Cyborg, Hologramm),
+- Rechte-/Einwilligungsstatus und Nutzungsgrenzen,
+- Modell-/Rig-Version, Gesichts-Expressionskanäle und Körper-Bones,
+- Stimme/Voice-Profil getrennt vom Bild, Herkunft und Freigabe,
+- Sprach-/Lippen-Sync-Zuordnung,
+- Bewegungs-/Gestenbibliothek und verfügbare Animationen,
+- App-/Projektfreigaben, lokale Asset-Referenz und Export-Provenienz.
+
+Ein gemeinsamer Performer darf zwischen Musikstudio und Videostudio wiederverwendet werden, ohne das Quellbild, die Stimme oder die ursprüngliche Asset-Datei zu kopieren oder zu verändern. Rechte, Aufnahmeeinwilligungen und Projektzugriffe bleiben pro Nutzer/Projekt kontrollierbar.
+
+### 13.4 Lippen, Gesang, Sprache und Mimik
+
+- **Audio-Lip-Sync:** Eine tatsächlich vorhandene Gesangs-/Sprachspur steuert die Mund-/Kiefer- und Visem-Bewegungen des Performers. Für rigged Avatare werden, wo vorhanden, standardisierte Mund-/Gesichtsausdrücke (A/I/U/E/O, Jaw Open, Blink und Emotionen) genutzt.
+- **Text-/Phonem-Sync:** Wenn ein Gesangs-/Sprachdienst Text, Zeitstempel oder Phoneme ausgibt, werden diese auf eine editierbare Visem-/Lippen-Timeline übertragen. Der Nutzer kann die Synchronisation korrigieren.
+- **Face Capture:** Optional kann eine berechtigte Kameraerfassung die Mimik eines Darstellers in Blendshape-/Expression-Werte umsetzen. Face Capture und Audio-Lip-Sync sind zwei getrennte Quellen; sie dürfen nicht unkontrolliert gegeneinander arbeiten.
+- **Mimik und Verhalten:** Blinzeln, Blick, Kopfbewegung, lächeln, nachdenken, singen, zuhören und Bühnenreaktionen werden mit editierbaren Intensitäten/Keyframes gesteuert.
+- **Synchronität:** Audio- und Animationsspuren verwenden denselben Projekt-Timecode. Latenz, Versatz und Korrekturmöglichkeit sind sichtbar.
+- Es gibt keine Lippenbewegung ohne passende Audio-/Phonemquelle, außer einer ausdrücklich als Vorschau gekennzeichneten Demoanimation. Vorhandene Musik wird nicht als Stimme ausgegeben.
+
+### 13.5 HalDo Musik Studio – Sänger, Gruppen, Band und Instrumentalisten
+
+Der Nutzer soll innerhalb des bestehenden Musikstudio-Projekts eine Besetzung erstellen und bearbeiten können:
+
+- Einzelsängerin oder Einzelsänger, Duett, Trio, mehrstimmige Gruppe, gemischte Gruppe oder Chor.
+- Frei wählbare Anzahl von Performern; die UI zeigt eine durch Browser-/GPU-Leistung begrenzte Empfehlung statt unbegrenzte Figuren zu versprechen.
+- Je Performer Rolle: Lead Vocal, zweite Stimme, Backing Vocal, Chor, Rap, Sprecher oder Instrumentalist.
+- Frei wählbare, respektvoll beschriebene Geschlechtspräsentation und Stimmart (z. B. weiblich/männlich/neutral bzw. nutzerdefiniertes Profil), Stimmumfang, Klangcharakter und Sprache. Das Aussehen wird nicht automatisch aus der Stimme oder umgekehrt abgeleitet.
+- Bandbesetzung: Piano/Keyboard, Gitarre, Bass, Schlagzeug, Percussion, Geige und weitere auswählbare Instrumente; die konkrete Instrumentbibliothek wird separat nach Lizenz und Browserfähigkeit festgelegt.
+- Jeder Sänger und Instrumentalist erhält eine eigene Performer-ID, Bühnenposition, Bewegungs-/Animationsspur und – sofern vorhanden – zugehörige Audio-/MIDI-/Stem-Spur.
+- Instrumentbewegungen müssen tatsächlich auf die Noten/Audioereignisse der zugehörigen Instrumentenspur abgestimmt sein. Eine Figur, die nur zufällig auf einem Instrument gestikuliert, zählt nicht als spielender Musiker.
+- Sänger bewegen Mund und Gesicht passend zum eigenen Vocal-Stem; Background-Chor kann eigene zeitversetzte/stimmige Spuren haben.
+- Bühnenbild, Licht, Kamerawinkel, Kleidung/Look, Animation und Performerpositionen können als Presets gespeichert und später bearbeitet werden.
+- Audio-Spuren und Figuren werden unabhängig bearbeitet: Stimme ersetzen, Figur wechseln, Instrumentenspur ändern, Bewegungsintensität anpassen und Takes vergleichen, ohne andere Projektspuren zu zerstören.
+- Live-Mikrofonaufnahme und tatsächlich angeschlossene/generierte Vocal-Stems können eine Performance steuern. Eine synthetische Gesangsstimme benötigt einen real angebundenen, lizenzierten Provider oder ein lokal verfügbares Modell; der Performer allein erzeugt keine Gesangsaufnahme.
+- Export: Songmaster und auf Wunsch ein synchronisiertes Performance-Video. Beide Ausgaben werden aus demselben Projekt-Timecode erzeugt.
+
+### 13.6 HalDo Video Studio – lebendige Darsteller und virtuelle Filmproduktion
+
+- Wiederverwendung des gleichen Living-Cast-Katalogs und derselben freigegebenen Performer-Profile wie im Musikstudio.
+- Besetzung: Hauptdarsteller, Nebenrollen, Moderator, Sprecher, Statisten und Cyborg-/Android-/Hologramm-Figuren.
+- Szeneneditor mit Umgebung, Bühne/Set, Positionen, Blickrichtung, Gesten, Laufwegen, Animation, Requisiten und Kamera-/Licht-Presets.
+- Szenen-/Shot-Timeline mit Kameraperspektiven, Close-up, Totalen, Wechseln und Übergängen.
+- Voice-over/Dialogszenen mit Audio-Lip-Sync, Untertiteln, mehreren Darstellern und editierbaren Takes.
+- Reale Kamera-/Videoclips und digitale Figuren können getrennt aufgenommen und anschließend in der Timeline kombiniert werden.
+- Render- und Exportpfad muss den echten Video-/Audioinhalt erzeugen und das Ergebnis erneut importier-/abspielbar prüfen. Eine hübsche Szenenvorschau ist kein fertiger Videoexport.
+- Alle synthetischen Darsteller und KI-generierten Medien erhalten Herkunfts-/Nutzungsmetadaten und werden auf Wunsch des Nutzers als KI-generiert erkennbar gekennzeichnet.
+
+### 13.7 HalDo 3D Anatomie und HalDo Arztbuch – lebendige Lernbegleitung, aber getrennte Anatomie
+
+**3D-Anatomie:**
+- Eine fotorealistisch wirkende menschliche Guide-Figur kann als optionaler Sprecher/Lernbegleiter neben dem Modell stehen, Inhalte vorlesen und eine anatomische Tour führen.
+- Zusätzlich kann ein anatomisches Ganzkörpermodell mit Haut, Muskulatur, Skelett, Organen, Gefäßen und Nerven als getrenntes anatomisches Asset durch Schichten-/Schnitt-/Isolationsfunktionen erkundet werden.
+- Das menschliche Guide-Modell ist **nicht** das anatomische Körpermodell. Avatar-Skelett/Mesh, Anatomie-Meshes und medizinische Struktur-IDs bleiben getrennte Assetklassen.
+- Bewegte Muskel-/Gelenk-/Kreislaufdarstellungen werden nur dort gezeigt, wo die zugrundeliegenden Modelle und fachlichen Bewegungs-/Physiologiedaten validiert sind. Keine klinische Funktion aus einer künstlerischen Animation ableiten.
+
+**Arztbuch:**
+- Ein lebendig wirkender Arztbuch-Lernbegleiter kann medizinische Begriffe, Befunde, Labor-Erklärungen, Anatomie-Touren und Pflege-Lerninhalte vorlesen/erläutern.
+- Bei einer Anatomie-Erklärung kann der Begleiter eine Struktur im kanonischen 3D-Viewer hervorheben; die Auswahl und Erklärung bleiben getrennte, nachvollziehbare Aktionen.
+- Patientendaten werden nicht automatisch an das Avatar-System, externe KI-Provider oder Voice-Dienste übertragen. Zugriff nur über die bestehenden Rechte-/Zweck-/Einwilligungsprüfungen und nur auf notwendige Daten.
+- Der Avatar ist keine Ärztin/kein Arzt und stellt keine Diagnose oder Therapieentscheidung dar. Medizinische Inhalte bleiben quellengebunden und fachlich prüfpflichtig.
+
+### 13.8 Technische Architektur und Integrationsgrenzen
+
+Vorgesehene Bausteine (Namen sind Architekturvorschläge, nicht als bereits vorhandene APIs zu verstehen):
+- `HalDo.LivingCast`: Performer-Katalog, Profile, Instanzen, Stage und gemeinsame Ereignisse.
+- `HalDo.AvatarRig`: Modellimport, Rig-/Bone-/Expression-Mapping, AnimationMixer und Ressourcenverwaltung.
+- `HalDo.LipSync`: Audio-/Phonem-/Visem-Timeline, manuelle Korrektur und Audio-Zeitbasis.
+- `HalDo.MotionCapture`: optionale Face-/Body-Capture-Eingänge, Berechtigungsprüfung und lokaler Verarbeitungsstatus.
+- `HalDo.Stage`: Bühnen-/Szenenlayout und Performance-Spuren für Musik-/Videoprojekte.
+- `HalDo.AssetProvenance`: Original, Derivat, Lizenz, Einwilligung, Quelle, Hash und Version.
+
+**Wichtig:** Der aktive `H.Launch`-/App-Fensterpfad, das vorhandene `H.Store`, die Musik-/Videostudio-Module und die Identitätsmodule müssen zuerst vollständig verstanden werden. Neue Runtime-APIs dürfen nicht neben bestehenden APIs ungetestet eingeführt werden. Jede Engine wird genau einmal geladen; jede App verwendet denselben gemeinsamen Dienst, aber behält ihre eigene Produktoberfläche und Datenverantwortung.
+
+### 13.9 Recherchierte technische Grundlage
+
+- **glTF/Three.js Animation:** Rigged Bones, Morph Targets, Material-/Transformanimationen und AnimationClips können über den Three.js-Animationsmotor gesteuert und überblendet werden. Das funktioniert nur, wenn das importierte Modell entsprechende Bones, Morph Targets und Clips tatsächlich enthält.
+- **VRM:** Der Avatar-Standard ergänzt glTF um humanoide Knochen, LookAt, Expressions, SpringBone und Avatar-Metadaten/Rechte. Die Expressions umfassen standardisierte Mimik und Mundformen für Lip-Sync.
+- **MediaPipe Face Landmarker:** Optionaler Face-Capture-Eingang; die Web-Dokumentation beschreibt 478 3D-Gesichtslandmarken und – bei Aktivierung – 52 Blendshape-Koeffizienten. Das ist Gesichts-/Mimiktracking, keine komplette 3D-Körpergenerierung und keine Gesangsproduktion.
+- **Kamera/Mikrofon:** `getUserMedia()` benötigt sicheren Browserkontext und explizite Medienberechtigung. MediaRecorder kann unterstützte Streams aufnehmen, ersetzt aber keinen vollständigen Mehrspur-Renderer.
+- **Audio:** Web Audio/AudioWorklet können Audioverarbeitung und Echtzeit-Routing unterstützen. Für die Musikerbewegung muss die Audio-/MIDI-Quelle zusätzlich auf die Performer-Animation abgebildet werden.
+- **Video:** WebCodecs erlaubt frame-orientiertes Decoding/Encoding in unterstützten Browsern. Feature-/Codec-Erkennung, Speichergrenzen, Abbruch und ein getesteter Fallback bleiben erforderlich.
+
+Referenzen:
+- Three.js Animation System: https://threejs.org/manual/pages/animation-system.html
+- VRM 1.0 Specification / expressions: https://github.com/vrm-c/vrm-specification/tree/master/specification/VRMC_vrm-1.0
+- VRM Features: https://vrm.dev/en/vrm/vrm_features/
+- MediaPipe Face Landmarker: https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker
+- `getUserMedia()`: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+- MediaRecorder: https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder
+- AudioWorklet: https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet
+- WebCodecs: https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API
+
+### 13.10 Tatsächlicher Ist-Befund im aktuellen main-Code (02.12.2026)
+
+- `js/haldo-living-identity.js` ist in `index.html` geladen. Es bietet Avatar-Modus-/Logo-Modus-/Emotions-/Aktivitätszustände, eine `logoPath`-Einstellung und sprech-/hör-/denkbezogene UI-Zustände. Das Modul ist aktuell keine nachgewiesene rigged 3D-Gesichts- oder Audio-Lip-Sync-Engine.
+- `js/haldo-identity-bridge.js` ist ebenfalls geladen und synchronisiert Identitäts-/Emotions-/Aktivitätsereignisse. Das allein animiert weder einen vollständigen 3D-Körper noch eine Gesangsperformance.
+- `js/haldo-human-3d-engine.js` enthält eine separate Three.js-r128-Engine mit GLTFLoader-/AnimationMixer-Ansatz und Modellpfad-Konfigurationen. Diese Datei wird in der aktuellen `index.html` nicht eingebunden; die referenzierten Pfade `assets/avatars/haldo-human.glb`, `haldo-cyborg.glb`, `haldo-android.glb` und `haldo-robot.glb` konnten über die GitHub-Dateiabfrage auf `main` nicht bestätigt werden. Sie werden deshalb nicht als vorhandene Avatar-Assets gezählt.
+- Die aktuelle `index.html` lädt hingegen `music-studio-pro.js` und `video-studio-pro.js`. Die Gap-Analyse beschreibt den derzeit nachgewiesenen Sequencer-/Projekt-/Import-/Vorschau-/Exportumfang und die noch offenen Produktionsfunktionen.
+- Im geprüften Quellcode wurde keine aktive Zuordnung von Gesangs-Audiospuren zu Avatar-Visemen, keine Mehrpersonen-/Chor-Bühne und keine Note-/Instrument-zu-Handanimationsspur nachgewiesen.
+
+**Konsequenz:** Vor einer Live-Performer-Implementierung müssen Asset-Status, tatsächliche Script-Reihenfolge, Three.js-Versionen, Voice-/Audioquelle, Render-Lifecycle und Berechtigungen geprüft werden. Die vorhandene LivingIdentity- und IdentityBridge-Implementierung bleibt erhalten; sie wird kontrolliert erweitert und nicht durch einen Parallelbau ersetzt.
+
+### 13.11 Abnahmekriterien für Living Cast
+
+1. Originaldatei `logo.png` bleibt bytegenau unverändert; abgeleitete Porträts/Modelle werden separat versioniert.
+2. Import eines berechtigten Porträts, explizite Vorschau, Speicherung, Wiederöffnung, Export und Löschung funktionieren ohne Änderung der Quelle.
+3. 2D-/2.5D-Porträt zeigt Augen-/Mund-/Kopfbewegungen; fehlende Gesichtsbereiche oder ungünstige Fotos werden verständlich gemeldet.
+4. Ein rigged 3D-Avatar lädt mit geprüften Bones, Gesichts-Expressions, Animationclips, Kamera-/Bounds-Setup und sichtbarem Lade-/Fehlerstatus.
+5. Audio-/Phonem-Lip-Sync folgt einer tatsächlich vorhandenen Gesangsspur und bleibt bei Projektseek, Pause, Tempoänderung und erneutem Start zeitlich synchron.
+6. Musikstudio: Einzelstimme, Duett und vom Nutzer konfigurierte Gruppe; jede Figur hat die richtige eigene Vocal-Spur und synchronisierte Animation.
+7. Musikstudio: gewählte Band-/Instrumentalistenrollen bewegen Hände/Körper zur tatsächlich zugeordneten MIDI-/Audioinstrumentenspur; fehlende Noten-/Rig-Mappings werden als nicht unterstützt angezeigt.
+8. Video Studio: mindestens zwei Darsteller in einer Szene, getrennte Dialog-/Voice-Spuren, synchronisierte Lippen, mehrere Kameraeinstellungen, Timeline-Export und erneutes Öffnen des Ergebnisses.
+9. Anatomie/Arztbuch: Lernbegleiter spricht eine geprüfte Erklärung und hebt die zugehörige Struktur im separaten, kanonischen Anatomie-Viewer hervor; keine Verwechslung von Avatar- und Anatomie-Assets.
+10. Kamera-/Mikrofonberechtigung verweigert, Gerät getrennt, Provider nicht verfügbar, Audio fehlt, Rig/Clip fehlt, Modell beschädigt, Speicherlimit und Exportabbruch werden sicher behandelt.
+11. Schließen eines Fensters stoppt MediaStreams, AudioNodes, AnimationLoops, Worker, Renderers und ObjectURLs; erneutes Öffnen hinterlässt keine doppelten Engines oder EventListener.
+12. Desktop-/Mobil-/Tastatur-/Reduced-Motion-Tests sowie Browser-/GPU-Lasttests mit mehreren Performern bestehen. Der zulässige Performerumfang richtet sich nach gemessener Geräteperformance.
+13. Jede synthetische/extern generierte Stimme und jedes generierte Bild hat nachvollziehbare Provider-/Lizenz-/Herkunftsmetadaten und wird nicht als echte Live-Aufnahme ausgegeben.
+
+**Fertigstellungsstatus:** Geplant. Kein Performer-Cast, keine vollständige rigged 3D-Avatar-Pipeline, kein Gesangs-Lip-Sync und keine Instrumentalisten-Performance werden derzeit als abgenommen gezählt.
