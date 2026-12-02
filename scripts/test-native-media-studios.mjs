@@ -150,8 +150,70 @@ try {
   await reopenedMusic.waitFor({state:'visible'});
   assert.equal(await reopenedMusic.locator('#hdms-bpm').inputValue(), '123');
   pass('Music Studio: lokale Projekteinstellungen bleiben nach Schließen und erneutem Öffnen erhalten.');
+  // Real audio asset import: decode a PCM WAV, persist its original bytes in IndexedDB,
+  // audition it, close the studio and verify metadata + binary survive reopening.
+  await reopenedMusic.locator('[data-tab="audio"]').click();
+  const sampleRate = 44100;
+  const frames = 4410;
+  const wavFixture = Buffer.alloc(44 + frames * 2);
+  wavFixture.write('RIFF', 0, 'ascii');
+  wavFixture.writeUInt32LE(36 + frames * 2, 4);
+  wavFixture.write('WAVE', 8, 'ascii');
+  wavFixture.write('fmt ', 12, 'ascii');
+  wavFixture.writeUInt32LE(16, 16);
+  wavFixture.writeUInt16LE(1, 20);
+  wavFixture.writeUInt16LE(1, 22);
+  wavFixture.writeUInt32LE(sampleRate, 24);
+  wavFixture.writeUInt32LE(sampleRate * 2, 28);
+  wavFixture.writeUInt16LE(2, 32);
+  wavFixture.writeUInt16LE(16, 34);
+  wavFixture.write('data', 36, 'ascii');
+  wavFixture.writeUInt32LE(frames * 2, 40);
+  for (let i = 0; i < frames; i++) wavFixture.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 440 * i / sampleRate) * 9000), 44 + i * 2);
+  await reopenedMusic.locator('#hdms-audio-file').setInputFiles({
+    name:'haldo-440hz-test.wav', mimeType:'audio/wav', buffer:wavFixture
+  });
+  await reopenedMusic.locator('#hdms-status').filter({hasText:'Audio importiert und lokal gespeichert'}).waitFor();
+  assert.equal(await reopenedMusic.locator('[data-audio-play]').count(), 1);
+  const storedAsset = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('haldo_music_media_v1', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const asset = await new Promise((resolve, reject) => {
+      const request = db.transaction('assets', 'readonly').objectStore('assets').getAll();
+      request.onsuccess = () => resolve(request.result[0]);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return {name:asset?.name, bytes:asset?.data?.byteLength || 0, duration:asset?.duration || 0};
+  });
+  assert.equal(storedAsset.name, 'haldo-440hz-test.wav');
+  assert.equal(storedAsset.bytes, wavFixture.length);
+  assert.ok(storedAsset.duration > 0.09 && storedAsset.duration < 0.11);
+  await reopenedMusic.locator('[data-audio-play]').click();
+  await reopenedMusic.locator('#hdms-status').filter({hasText:'Wiedergabe: haldo-440hz-test.wav'}).waitFor();
+  pass('Music Studio: WAV-Audiodatei wird decodiert, binär in IndexedDB gespeichert und real abgespielt.');
+
+  await reopenedMusic.locator('#hdms-audio-file').setInputFiles({
+    name:'not-audio.txt', mimeType:'text/plain', buffer:Buffer.from('not audio')
+  });
+  await reopenedMusic.locator('#hdms-status').filter({hasText:'Nicht unterstütztes Audioformat'}).waitFor();
+  pass('Music Studio: nicht unterstützte Dateien werden vor dem Import abgewiesen.');
+
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedMusic.waitFor({state:'detached'});
+  await page.evaluate(() => HalDo.MusicStudio.open());
+  const reopenedWithAudio = page.locator('.hdms-root').last();
+  await reopenedWithAudio.waitFor({state:'visible'});
+  await reopenedWithAudio.locator('[data-tab="audio"]').click();
+  assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(), 1);
+  await reopenedWithAudio.locator('[data-audio-play]').click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Wiedergabe: haldo-440hz-test.wav'}).waitFor();
+  pass('Music Studio: Audio-Metadaten und gespeicherte Originaldatei überstehen Schließen und erneutes Öffnen.');
+  await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
+  await reopenedWithAudio.waitFor({state:'detached'});
 
   // VIDEO STUDIO — generate a deterministic source clip, decode it in Chromium,
   // send it through the real production importer, then verify both failure recovery
