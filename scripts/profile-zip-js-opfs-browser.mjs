@@ -93,12 +93,14 @@ try {
         args: ['--use-gl=angle', '--use-angle=swiftshader']
       });
       const page = await browser.newPage();
+      page.setDefaultTimeout(180000);
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
       await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'domcontentloaded' });
 
-      const assets = await page.evaluate(sizes => {
-        const assets = [];
+      // Create source Blob assets in the browser realm; never attempt to create Worker
+      // or transfer browser Blob objects from this Node.js runner.
+      const sourceInfo = await page.evaluate(sizes => {
         const hash = data => {
           let value = 2166136261;
           for (let i = 0; i < data.length; i++) {
@@ -107,6 +109,7 @@ try {
           }
           return value >>> 0;
         };
+        const assets = [];
         for (let index = 0; index < sizes.length; index++) {
           const data = new Uint8Array(sizes[index]);
           for (let offset = 0; offset < data.length; offset += 65536) {
@@ -119,7 +122,11 @@ try {
             checksum: hash(data)
           });
         }
-        return assets;
+        window.__haldoOpfsAssets = assets;
+        return {
+          totalSourceBytes: sizes.reduce((sum, size) => sum + size, 0),
+          assetCount: assets.length
+        };
       }, scenario.sizes);
 
       cdp = await browser.newBrowserCDPSession();
@@ -147,25 +154,51 @@ try {
       })();
 
       let response;
-      const worker = new Worker('/worker/zip-js-opfs-worker.mjs', { type: 'module' });
       try {
-        response = await new Promise((resolve, reject) => {
-          const timeout = setTimeout(() => reject(new Error('OPFS worker timed out.')), 120000);
-          worker.onmessage = event => {
-            clearTimeout(timeout);
-            resolve(event.data);
-          };
-          worker.onerror = event => {
-            clearTimeout(timeout);
-            reject(new Error(event.message || 'OPFS worker failed.'));
-          };
-          worker.postMessage({
-            assets,
-            totalSourceBytes: scenario.sizes.reduce((sum, size) => sum + size, 0)
-          });
+        // Worker is constructed and used inside Chromium's page context. This is a
+        // real dedicated worker, not a Node.js Worker shim.
+        response = await page.evaluate(async () => {
+          const worker = new Worker('/worker/zip-js-opfs-worker.mjs', { type: 'module' });
+          try {
+            const message = await new Promise((resolve, reject) => {
+              const timeout = setTimeout(() => reject(new Error('OPFS worker timed out.')), 120000);
+              worker.onmessage = event => {
+                clearTimeout(timeout);
+                resolve(event.data);
+              };
+              worker.onerror = event => {
+                clearTimeout(timeout);
+                reject(new Error(event.message || 'OPFS worker failed.'));
+              };
+              worker.postMessage({
+                assets: window.__haldoOpfsAssets,
+                totalSourceBytes: window.__haldoOpfsAssets.reduce((sum, asset) => sum + asset.bytes, 0)
+              });
+            });
+
+            if (!message?.success) {
+              return {
+                success: false,
+                error: message?.error || 'Unknown OPFS worker error.',
+                opfsAvailable: message?.opfsAvailable,
+                syncAccessHandleAvailable: message?.syncAccessHandleAvailable,
+                tempStreamsCreated: message?.tempStreamsCreated
+              };
+            }
+            const archive = message.archive;
+            if (!(archive instanceof Blob)) throw new Error('Worker returned no ZIP Blob.');
+            const signature = new Uint8Array(await archive.slice(0, 4).arrayBuffer());
+            return {
+              success: true,
+              report: message.report,
+              archiveBytes: archive.size,
+              signature: Array.from(signature)
+            };
+          } finally {
+            worker.terminate();
+          }
         });
       } finally {
-        worker.terminate();
         sampling = false;
         await sampler;
       }
@@ -177,9 +210,8 @@ try {
       }
       assert.ok(response.report.tempStreamsCreated > 0, 'OPFS temporary stream factory must be used at least once.');
       assert.equal(response.report.opfsAvailable, true);
-      assert.ok(response.archive instanceof Blob && response.archive.size === response.report.archiveBytes);
-      const signature = new Uint8Array(await response.archive.slice(0, 4).arrayBuffer());
-      assert.deepEqual(Array.from(signature), [0x50, 0x4b, 0x03, 0x04], 'Worker output must have a ZIP local-header signature.');
+      assert.equal(response.archiveBytes, response.report.archiveBytes);
+      assert.deepEqual(response.signature, [0x50, 0x4b, 0x03, 0x04], 'Worker output must have a ZIP local-header signature.');
       assert.equal(response.report.restoredBytes, response.report.totalSourceBytes);
       assert.deepEqual(pageErrors, [], 'OPFS worker run must not produce browser page errors.');
       assert.ok(sampleCount > 0, 'At least one Chromium RSS sample is required.');
@@ -188,6 +220,7 @@ try {
       results.push({
         scenario: scenario.name,
         ...response.report,
+        sourceAssetCount: sourceInfo.assetCount,
         rendererRssBaselineMiB: Number((baseline.rendererBytes / 1024 / 1024).toFixed(1)),
         rendererRssPeakMiB: Number((peakRendererBytes / 1024 / 1024).toFixed(1)),
         rendererRssPeakDeltaMiB: Number(((peakRendererBytes - baseline.rendererBytes) / 1024 / 1024).toFixed(1)),
@@ -197,6 +230,8 @@ try {
         maxRendererProcessCount: maxRendererCount,
         rssSamples: sampleCount
       });
+
+      await page.evaluate(() => { delete window.__haldoOpfsAssets; });
     } finally {
       if (cdp) await cdp.detach().catch(() => {});
       if (browser) await browser.close();
