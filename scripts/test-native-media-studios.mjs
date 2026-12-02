@@ -148,6 +148,9 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const reopenedMusic = page.locator('.hdms-root').last();
   await reopenedMusic.waitFor({state:'visible'});
+  // The production module mounts its controls on a zero-delay task after the window shell appears.
+  // Wait for the initial panel to be rendered before interacting with its tab handlers.
+  await reopenedMusic.locator('#hdms-pattern-select').waitFor({state:'attached'});
   assert.equal(await reopenedMusic.locator('#hdms-bpm').inputValue(), '123');
   pass('Music Studio: lokale Projekteinstellungen bleiben nach Schließen und erneutem Öffnen erhalten.');
   // Real audio asset import: decode a PCM WAV, persist its original bytes in IndexedDB,
