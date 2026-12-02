@@ -37,9 +37,6 @@ self.addEventListener('message', async event => {
       }
     });
 
-    for (const asset of assets) {
-      await writer.add(asset.path, new BlobReader(asset.blob));
-    }
     const manifest = new Blob([
       JSON.stringify({
         formatVersion: 1,
@@ -51,7 +48,13 @@ self.addEventListener('message', async event => {
         }))
       })
     ], { type: 'application/json' });
-    await writer.add('project/manifest.json', new BlobReader(manifest));
+
+    // Queue entries concurrently so zip.js uses bufferedWrite and the configured
+    // OPFS temp-stream factory is actually exercised for larger entry payloads.
+    await Promise.all([
+      ...assets.map(asset => writer.add(asset.path, new BlobReader(asset.blob))),
+      writer.add('project/manifest.json', new BlobReader(manifest))
+    ]);
     const archive = await writer.close();
 
     reader = new ZipReader(new BlobReader(archive), {
