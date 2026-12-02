@@ -220,6 +220,7 @@ try {
   assert.equal(clipMix.trimStart, 0.02);
   assert.equal(clipMix.trimEnd, 0.08);
   await reopenedMusic.locator('#hdms-arrangement-clear').click();
+  assert.deepEqual(errors, [], 'Trim-Eingaben verursachen beim Verlassen des Feldes keine Laufzeitfehler.');
   await page.evaluate(() => {
     window.__haldoAudioStartCalls = [];
     const nativeStart = AudioBufferSourceNode.prototype.start;
