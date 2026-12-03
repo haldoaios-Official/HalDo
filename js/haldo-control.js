@@ -51,6 +51,14 @@
     return String(value == null ? "" : value).slice(0, limit || 300);
   }
 
+  function eventTimestamp() {
+    var perf = global.performance;
+    if (perf && typeof perf.now === "function" && Number.isFinite(perf.timeOrigin)) {
+      return perf.timeOrigin + perf.now();
+    }
+    return Date.now();
+  }
+
   function escapeHtml(value) {
     return safeText(value, 120).replace(/[&<>"']/g, function (ch) {
       return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch];
@@ -114,7 +122,7 @@
       appId: String(appId),
       type: type,
       source: source,
-      timestamp: Date.now(),
+      timestamp: eventTimestamp(),
       payload: payload
     });
     var direct = listeners.get(String(appId));
