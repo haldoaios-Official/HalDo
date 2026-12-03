@@ -299,17 +299,11 @@
           function tick() {
             if (closed) { finish(new Error('Studio wurde geschlossen.')); return; }
             drawFrame(ctx, canvas, c);
-            if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
-              try { canvasTrack.requestFrame(); } catch (e) {}
-            }
             var reachedEnd = video.currentTime >= c.end - 0.025;
             var capturedLongEnough = performance.now() - beganAt >= minimumCaptureMs;
             if (reachedEnd && capturedLongEnough) {
               video.pause();
               drawFrame(ctx, canvas, c);
-              if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
-                try { canvasTrack.requestFrame(); } catch (e) {}
-              }
               finish();
             } else {
               exportRaf = window.requestAnimationFrame(tick);
@@ -349,16 +343,14 @@
           ctx = canvas.getContext('2d');
           if (!ctx) throw new Error('Canvas-2D-Kontext ist nicht verfügbar.');
           drawFrame(ctx, canvas, null);
-          canvasStream = canvas.captureStream(0);
+          // Use a clocked capture track rather than manual captureStream(0).
+          // Chromium can expose requestFrame() without producing a timed video
+          // sequence reliably for short local clips; the 30-fps track keeps the
+          // WebM video timeline moving while renderExportClip updates the canvas.
+          canvasStream = canvas.captureStream(30);
           if (!canvasStream) throw new Error('Canvas-Aufzeichnung konnte nicht gestartet werden.');
           canvasTrack = canvasStream.getVideoTracks()[0] || null;
-          // Prefer explicit frame requests so a very short/faster-than-realtime source
-          // still produces concrete encoded frames before MediaRecorder is stopped.
-          if (!canvasTrack || typeof canvasTrack.requestFrame !== 'function') {
-            canvasStream.getTracks().forEach(function (track) { try { track.stop(); } catch (e) {} });
-            canvasStream = canvas.captureStream(30);
-            canvasTrack = canvasStream.getVideoTracks()[0] || null;
-          }
+          if (!canvasTrack) throw new Error('Canvas-Videospur konnte nicht erstellt werden.');
           var audio = ensureAudioGraph();
           if (audioContext) { try { await audioContext.resume(); } catch (e) {} }
           var tracks = canvasStream.getVideoTracks().slice();
