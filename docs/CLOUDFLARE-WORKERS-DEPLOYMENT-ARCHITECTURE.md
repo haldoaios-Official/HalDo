@@ -63,6 +63,12 @@ Never commit account tokens, API tokens, provider keys, session secrets, or `.de
 ### Gate 1 — Worker/static deployment
 Verify Wrangler configuration, asset manifest, static routes, model availability, MIME types, cache headers, Worker-first API routing, 404 behavior, and no broken local script/model paths on a deployed preview. No AI provider is enabled.
 
+### D1 migration baseline
+
+The first schema-only migration is now present at [`migrations/0001_identity_sessions.sql`](../migrations/0001_identity_sessions.sql). Its tables cover HalDo users, WebAuthn credentials/challenges, hashed session metadata, one-time recovery-code hashes, and hashed rate-limit subjects. It deliberately contains no provider secrets, patient health records, biometric templates or sensor media.
+
+`scripts/test-identity-schema.py` exercises the schema, foreign keys, uniqueness, expiry constraints and one-time challenge/recovery-code transitions against an in-memory SQLite database. This is a local SQLite contract test, **not** a D1 apply/deploy test. There is still no D1 database ID, `d1_databases` binding or D1 migration application in this branch. Before provisioning D1, validate the migration with Wrangler locally and then against a separate staging database; Cloudflare records applied migration files in its D1 migration table. See the [D1 migrations guide](https://developers.cloudflare.com/d1/reference/migrations/).
+
 ### Gate 2 — Identity and sessions
 The passkey-first proposal and its data/session/security model are documented in [`docs/HALDO-IDENTITY-AND-SESSION-ARCHITECTURE.md`](./HALDO-IDENTITY-AND-SESSION-ARCHITECTURE.md). It remains a proposal until the canonical HalDo origin/RP-ID and Cloudflare D1 database are configured. A real login requires server-issued sessions, hashed session identifiers, Secure/HttpOnly/SameSite cookies, expiry, logout/revocation, CSRF rotation and Origin validation. Local browser labels and local profiles are not authenticated identity. Account recovery and email verification require a separately selected and configured delivery service.
 
