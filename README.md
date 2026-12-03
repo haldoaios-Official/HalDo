@@ -35,7 +35,11 @@ Ein professionelles, lebendiges Betriebssystem im Browser, das auf allen Geräte
 
 Die verbindliche Entwicklungsgrundlage, A–Z-App-Landschaft, Release-Historie, Designregeln und Prüflisten stehen in **[HALDO_MASTERPLAN.md](./HALDO_MASTERPLAN.md)**. Dieses Dokument ist vor jeder weiteren Änderung zu lesen und aktuell zu halten.
 
-Das fortlaufende Ideenregister mit recherchierten Anforderungen für Anatomie, Arztbuch, Musik, Video sowie die gemeinsame HalDo-AI-/Cyborg-Schicht steht in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Neue Ideen werden dort als geplant dokumentiert und nicht als fertige Apps ausgegeben.
+Das fortlaufende Ideenregister mit recherchierten Anforderungen für Anatomie, Arztbuch, Musik, Video sowie die gemeinsame HalDo-AI-/Cyborg-Schicht steht in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Der eigenständige Assistent HalDo Jarvis AI Pro Max mit A–Z-Zielplan ist in **[docs/HALDO_JARVIS_APP_MASTERPLAN.md](./docs/HALDO_JARVIS_APP_MASTERPLAN.md)** dokumentiert. Neue Ideen werden dort als geplant dokumentiert und nicht als fertige Apps ausgegeben.
+
+## 🤖 HalDo Jarvis AI Pro Max
+
+Jarvis ist als eigenständige App mit eigener Registry-ID angelegt. Der erste lokale Assistentenkern verwendet den gemeinsamen HalDo Voice Hub und kontrollierte Skills. KI-Backend, Smart-Home, externe Automationen und Betriebssystemsteuerung gelten nur dann als verfügbar, wenn ein sicherer, geprüfter Adapter tatsächlich verbunden ist.
 
 ## 🚀 Nächste Schritte (Roadmap)
 - [x] Grundgerüst mit HTML/CSS/JS
