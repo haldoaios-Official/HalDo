@@ -35,11 +35,16 @@ Der Modell-Loader verwendet zusätzlich `models/manifest.json` und `models/sourc
 
 Der aktive 3D-Viewer in `index.html` zeigt eine Auswahl von nur elf fest eingetragenen GLB-Pfaden. Der bestehende Browser-Test bestätigt, dass ein lokales Modell sichtbar geladen und mit dem Viewer bedient wird. Er bestätigt **nicht**, dass alle 179 Knochen-IDs je Profil geladen werden oder dass das gesamte menschliche Skelett, geschweige denn Muskeln, Organe, Gefäße, Nerven, Haut und Organsysteme, vollständig vorhanden sind.
 
-Die Git-Bestandsaufnahme belegt nur Pfade, Dateigrößen und Git-Blob-IDs. Sie liest keine GLB-Binärdateien aus und validiert keine GLB-Header, Nodes, Meshes, Materialien, Transformationen, Einheiten, Geometrie, Anatomie, Lizenz oder medizinische Qualität.
+Die reine Git-Bestandsaufnahme belegt zunächst nur Pfade, Dateigrößen und Git-Blob-IDs. Ergänzend wurde am 03.12.2026 ein separater Binärstruktur-Audit ergänzt:
+
+- `scripts/audit-anatomy-glb-binaries.mjs` liest jede der 537 inventarisierten GLB-Dateien vollständig aus.
+- Geprüft werden GLB-Magic, Version 2, deklarierte Dateilänge, Chunk-Grenzen, JSON-Chunk, glTF-Asset-Version, vorhandene Nodes/Meshes, Mesh-Primitive-Listen sowie grundlegende Node-/Child-/BufferView-Verweise und interne Buffer-Größen.
+- Erfasst werden außerdem Node-Namen, Meshes, Materialien, Accessors, BufferViews, Buffers, Skins, Animationen, Erweiterungsnamen und Treffer zwischen Dateikennung und Node-Namen.
+- Dieser Test belegt **nur strukturelle Lesbarkeit und Referenzkonsistenz**. Er validiert weder die tatsächliche 3D-Geometrie und Maßeinheiten noch Profilzuordnung, Positionierung, anatomische Korrektheit, Urheber/Lizenz oder klinische Qualität. Ein passender Node-Name ist kein Anatomie-Nachweis.
 
 ## Nächste technische Prüfschritte
 
-1. GLB-Binärdateien einzeln lesen und Header/Version/JSON-Chunk/Nodes/Meshes/Materialien/Bounds und Decoderanforderungen protokollieren.
+1. Den GLB-Binärstruktur-Audit in der CI auf dem jeweils aktuellen Commit ausführen; zusätzlich Bounds, Einheiten, Transformationen, Decoderanforderungen und tatsächliche Mesh-Geometrie je Modell prüfen.
 2. Jedes der drei verschachtelten Dateisets auf Profilzugehörigkeit, Einheiten, Positionierung und anatomische Passform prüfen. Die Ordnernamen allein gelten nicht als Freigabe.
 3. Urheber, Quelle, Lizenz, Version und Nutzungsrechte pro Asset nachweisen; unbekannte Angaben bleiben offen.
 4. `models/manifest.json` und `models/sources.json` erst nach der Quellen- und Profilprüfung gemäß dem bestehenden Schema erzeugen.
@@ -50,5 +55,6 @@ Die Git-Bestandsaufnahme belegt nur Pfade, Dateigrößen und Git-Blob-IDs. Sie l
 
 - Maschinenlesbares Inventar: `models/asset-inventory.json`
 - Inventar-Prüfskript: `scripts/test-anatomy-asset-inventory.mjs`
+- GLB-Binärstruktur-Audit: `scripts/audit-anatomy-glb-binaries.mjs`
 
 **Freigabestatus:** Die Anatomie bleibt eine teilweise integrierte 3D-Anwendung. Dieses Audit gibt weder Anatomie-Assets noch das vollständige HalDo 3D Anatomie Pro Max Professional frei.
