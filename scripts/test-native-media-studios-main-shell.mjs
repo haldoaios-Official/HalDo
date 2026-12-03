@@ -475,6 +475,8 @@ try {
   const libraryTitle = libraryRoot.locator('input[name="title"]');
   await libraryTitle.waitFor({state:'visible'});
   await libraryTitle.fill('HalDo Bibliothek Storage Regression');
+  await libraryRoot.locator('input[name="author"]').fill('HalDo CI');
+  await libraryRoot.locator('input[name="category"]').fill('Regression');
   const libraryKey = 'haldo_v165_bibliothek';
   const libraryBefore = await page.evaluate(key => localStorage.getItem(key),libraryKey);
   await injectQuotaFailure(libraryKey,'v165 Bibliothek');
