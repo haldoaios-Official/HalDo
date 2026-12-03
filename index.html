@@ -995,7 +995,7 @@ HalDo.SafeMath = (() => {
       if (token.type === 'name') {
         if (token.value === 'pi') return Math.PI;
         if (token.value === 'e') return Math.E;
-        const spec = FUNCTIONS[token.value];
+        const spec = Object.prototype.hasOwnProperty.call(FUNCTIONS, token.value) ? FUNCTIONS[token.value] : null;
         if (!spec) throw new Error('Unbekannte Konstante oder Funktion: ' + token.value);
         expect('(');
         const args = [];
