@@ -107,15 +107,8 @@
   }
   function backendConfigurationStatus() {
     try {
-      var prefs = H.Store.get('master150_avatar_prefs_v1', {});
-      if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) return 'error';
-      var raw = typeof prefs.backendUrl === 'string' ? prefs.backendUrl.trim() : '';
-      if (!raw) return 'not-configured';
-      var parsed = new global.URL(raw);
-      if (parsed.protocol !== 'https:' || !parsed.hostname ||
-          parsed.username || parsed.password || parsed.search || parsed.hash ||
-          parsed.pathname !== '/') return 'error';
-      return 'configured-untested';
+      if (!H.JarvisProvider || typeof H.JarvisProvider.status !== 'function') return 'unavailable';
+      return H.JarvisProvider.status().state;
     } catch (_) {
       return 'error';
     }
@@ -144,9 +137,16 @@
   }
   function statusSummary() {
     var c = capabilities();
-    var backendLabel = c.backendStatus === 'not-configured' ? 'nicht konfiguriert' :
-      c.backendStatus === 'configured-untested' ? 'HTTPS-Endpunkt eingetragen; Verbindung noch nicht geprüft' :
-      'Konfiguration ungültig oder nicht lesbar';
+    var backendLabels = {
+      'not-configured':'nicht konfiguriert',
+      'configured-untested':'konfiguriert; noch nicht geprüft',
+      'checking':'Verbindung wird geprüft',
+      'reachable':'erreichbar',
+      'unreachable':'nicht erreichbar',
+      'error':'Fehler in Konfiguration oder Serverantwort',
+      'unavailable':'Provider-Modul nicht verfügbar'
+    };
+    var backendLabel = backendLabels[c.backendStatus] || 'Status unbekannt';
     var localAILabel = c.localAIStatus === 'ready' ? 'geladen und bereit' :
       c.localAIStatus === 'not-ready' ? 'vorhanden, aber noch nicht geladen' :
       c.localAIStatus === 'unavailable' ? 'Modul nicht verfügbar' : 'Statusprüfung fehlgeschlagen';
@@ -419,7 +419,12 @@
       overview: '<div class="hdj-grid"><article class="hdj-card"><span>🤖</span><b>Jarvis-Kern</b><p>Lokale Befehle und Skill-Verwaltung sind aktiv.</p></article>' +
         '<article class="hdj-card"><span>🎙️</span><b>Voice Hub</b><p>' + (c.voiceHub ? 'Gemeinsame Sprachschnittstelle verfügbar.' : 'Sprachschnittstelle nicht verfügbar.') + '</p></article>' +
         '<article class="hdj-card"><span>🌐</span><b>Externes KI-Backend</b><p>' +
-        (c.backendStatus === 'not-configured' ? 'Nicht konfiguriert.' : c.backendStatus === 'configured-untested' ? 'HTTPS-Endpunkt eingetragen; Verbindung noch nicht geprüft.' : 'Konfiguration ungültig oder nicht lesbar.') +
+        (c.backendStatus === 'not-configured' ? 'Nicht konfiguriert. Es wird keine externe KI-Anfrage gesendet.' :
+          c.backendStatus === 'configured-untested' ? 'Same-origin Serverroute eingetragen; noch nicht geprüft.' :
+          c.backendStatus === 'checking' ? 'Verbindung oder Anfrage wird geprüft.' :
+          c.backendStatus === 'reachable' ? 'Serververbindung bestätigt.' :
+          c.backendStatus === 'unreachable' ? 'Serverroute derzeit nicht erreichbar.' :
+          c.backendStatus === 'unavailable' ? 'Provider-Modul nicht verfügbar.' : 'Konfigurations- oder Serverfehler.') +
         '</p></article>' +
         '<article class="hdj-card"><span>🧠</span><b>Lokale KI</b><p>' +
         (c.localAIStatus === 'ready' ? 'KI-Engine geladen und bereit.' : c.localAIStatus === 'not-ready' ? 'KI-Engine vorhanden, aber noch nicht geladen.' : c.localAIStatus === 'unavailable' ? 'KI-Engine nicht verfügbar.' : 'Statusprüfung fehlgeschlagen.') +
@@ -433,15 +438,19 @@
         '<button data-shortcut="Hilfe">Hilfe</button><button data-shortcut="Systemstatus">Systemstatus</button><button data-shortcut="Welche Apps gibt es?">App-Liste</button><button data-shortcut="Wie spät ist es?">Uhrzeit</button>' +
         '</div></div>',
       commands: '<div class="hdj-section"><h3>Sprich oder schreibe mit Jarvis</h3><p class="hdj-muted">Die Spracheingabe startet nur nach deinem Klick. Das Mikrofon bleibt nicht dauerhaft aktiv.</p>' +
-        '<form data-jarvis-form><label for="hdj-command">Befehl</label><textarea id="hdj-command" data-jarvis-input rows="3" placeholder="Zum Beispiel: Öffne HalDo Arztbuch oder Systemstatus"></textarea>' +
+        '<form data-jarvis-form><label for="hdj-command">Lokaler HalDo-Befehl</label><textarea id="hdj-command" data-jarvis-input rows="3" placeholder="Zum Beispiel: Öffne HalDo Arztbuch oder Systemstatus"></textarea>' +
         '<div class="hdj-actions"><button class="primary" type="submit">➤ Befehl ausführen</button><button type="button" data-jarvis-listen>🎤 Zuhören</button><button type="button" data-jarvis-stop>⏹ Stop</button><button type="button" data-shortcut="Hilfe">Hilfe</button></div></form>' +
-        '<div class="hdj-response" data-jarvis-response aria-live="polite">Jarvis ist bereit. Für freie KI-Antworten verbinde einen sicheren HTTPS-Backend-Dienst.</div></div>',
+        '<div class="hdj-response" data-jarvis-response aria-live="polite">Lokale Befehle funktionieren unabhängig vom externen KI-Server.</div></div>' +
+        '<div class="hdj-section"><h3>🔒 Sichere Provider-Anfrage</h3><p class="hdj-muted">Die Frage wird nur nach deiner ausdrücklichen Bestätigung an den gleich-originigen HalDo-Server gesendet. Ohne Serverroute und gültige Sitzung wird nichts übertragen. API-Schlüssel werden nicht im Browser gespeichert.</p>' +
+        '<form data-jarvis-ai-form><label for="hdj-ai-question">Deine Frage an HalDo KI</label><textarea id="hdj-ai-question" data-jarvis-ai-input rows="3" maxlength="8000" placeholder="Frage eingeben – externe Übertragung erst nach Bestätigung"></textarea>' +
+        '<div class="hdj-actions"><button class="primary" type="submit" data-jarvis-ai-send>🛡️ Sicher an HalDo KI senden</button></div></form>' +
+        '<div class="hdj-response" data-jarvis-ai-response aria-live="polite">Backend-Status: ' + esc(c.backendStatus) + '. Noch keine externe Anfrage gesendet.</div></div>',
       skills: '<div class="hdj-section"><h3>Jarvis Skill-System</h3><p class="hdj-muted">Skills sind registrierte HalDo-Funktionen. Jede Fähigkeit besitzt eine Risikostufe. Bestätigungspflichtige Aktionen werden ohne Freigabe nicht ausgeführt; gesperrte Aktionen bleiben gesperrt.</p>' +
         '<div class="hdj-skill-list">' + skillMarkup() + '</div></div>',
       activity: '<div class="hdj-section"><h3>Aktivitätsprotokoll dieser Sitzung</h3><p class="hdj-muted">Aus Datenschutzgründen werden hier nur Aktionsarten, Status und Uhrzeiten angezeigt. Gesprochene Texte und komplette Befehle werden nicht dauerhaft gespeichert.</p><div data-jarvis-activity></div></div>',
       settings: '<div class="hdj-section"><h3>Einstellungen</h3><label class="hdj-setting"><input type="checkbox" data-jarvis-autospeak ' + (p.autoSpeak ? 'checked' : '') + '> Jarvis-Antworten mit der gemeinsamen HalDo-Stimme vorlesen</label>' +
         '<p class="hdj-muted">Sprache, installierte Stimmen und Mikrofonberechtigungen verwaltet der gemeinsame HalDo Voice Hub. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
-        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Lokale KI <b>' + (c.localAIStatus === 'ready' ? 'bereit' : c.localAIStatus === 'not-ready' ? 'nicht geladen' : c.localAIStatus === 'unavailable' ? 'nicht verfügbar' : 'Fehler') + '</b></div><div>Externes KI-Backend <b>' + (c.backendStatus === 'not-configured' ? 'nicht konfiguriert' : c.backendStatus === 'configured-untested' ? 'ungeprüft' : 'Konfigurationsfehler') + '</b></div><div>Jarvis-Speicher <b>' + (c.preferenceStorageStatus === 'ok' ? 'lesbar' : c.preferenceStorageStatus === 'missing' ? 'noch nicht angelegt' : c.preferenceStorageStatus === 'corrupt' ? 'beschädigt' : c.preferenceStorageStatus === 'invalid-value' ? 'ungültiges Format' : c.preferenceStorageStatus === 'unavailable' ? 'nicht lesbar' : 'ungeprüft') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
+        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Lokale KI <b>' + (c.localAIStatus === 'ready' ? 'bereit' : c.localAIStatus === 'not-ready' ? 'nicht geladen' : c.localAIStatus === 'unavailable' ? 'nicht verfügbar' : 'Fehler') + '</b></div><div>Externes KI-Backend <b data-jarvis-backend-state>' + esc(c.backendStatus) + '</b></div><div>Jarvis-Speicher <b>' + (c.preferenceStorageStatus === 'ok' ? 'lesbar' : c.preferenceStorageStatus === 'missing' ? 'noch nicht angelegt' : c.preferenceStorageStatus === 'corrupt' ? 'beschädigt' : c.preferenceStorageStatus === 'invalid-value' ? 'ungültiges Format' : c.preferenceStorageStatus === 'unavailable' ? 'nicht lesbar' : 'ungeprüft') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div><div class="hdj-actions"><button type="button" data-jarvis-provider-probe>🔎 Sichere Serververbindung prüfen</button></div><p class="hdj-muted" data-jarvis-provider-feedback>Es werden keine Anbieter-Schlüssel im Browser gespeichert. Der Server-Endpunkt muss separat bereitgestellt werden.</p></div>'
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
     root.innerHTML = '<div class="hdj">' +
@@ -459,6 +468,69 @@
       var input = root.querySelector('[data-jarvis-input]');
       var value = input ? input.value : '';
       execute(value).then(function () { if (input) input.value = ''; });
+    });
+    var aiForm = root.querySelector('[data-jarvis-ai-form]');
+    if (aiForm) aiForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var input = root.querySelector('[data-jarvis-ai-input]');
+      var output = root.querySelector('[data-jarvis-ai-response]');
+      var button = root.querySelector('[data-jarvis-ai-send]');
+      var question = input ? String(input.value || '').trim() : '';
+      if (!question) {
+        if (output) { output.textContent = 'Bitte zuerst eine Frage eingeben.'; output.dataset.state = 'error'; }
+        return;
+      }
+      if (!H.JarvisProvider || typeof H.JarvisProvider.chat !== 'function') {
+        if (output) { output.textContent = 'Der sichere Provider-Client ist nicht verfügbar. Es wurde nichts gesendet.'; output.dataset.state = 'error'; }
+        return;
+      }
+      var approved = false;
+      try {
+        approved = typeof global.confirm === 'function' &&
+          global.confirm('HalDo Jarvis – externe KI-Anfrage\\n\\nDeine Frage wird an den gleich-originigen HalDo-Server übertragen.\\nProvider-Schlüssel bleiben auf dem Server.\\n\\nJetzt einmalig senden?');
+      } catch (_) { approved = false; }
+      if (!approved) {
+        if (output) { output.textContent = 'Nicht freigegeben. Es wurde nichts gesendet.'; output.dataset.state = ''; }
+        addActivity('Externe KI-Anfrage', 'Nicht freigegeben');
+        return;
+      }
+      if (button) button.disabled = true;
+      if (output) { output.textContent = 'Sichere Anfrage wird übertragen …'; output.dataset.state = 'working'; }
+      H.JarvisProvider.chat([{role:'user', content:question}]).then(function (result) {
+        if (!root || !root.isConnected || !output) return;
+        if (result && result.ok) {
+          output.textContent = result.reply;
+          output.dataset.state = '';
+          if (input) input.value = '';
+          addActivity('Externe KI-Anfrage', 'Antwort empfangen; Frage und Antwort nicht protokolliert');
+        } else {
+          output.textContent = result && result.message ? result.message : 'Die KI-Anfrage konnte nicht verarbeitet werden.';
+          output.dataset.state = 'error';
+          addActivity('Externe KI-Anfrage', result && result.status ? result.status : 'Fehler');
+        }
+      }).catch(function () {
+        if (output) { output.textContent = 'Die KI-Anfrage ist fehlgeschlagen. Es wurden keine technischen Details oder Schlüssel ausgegeben.'; output.dataset.state = 'error'; }
+        addActivity('Externe KI-Anfrage', 'Fehler');
+      }).then(function () {
+        if (button) button.disabled = false;
+      });
+    });
+    var providerProbeButton = root.querySelector('[data-jarvis-provider-probe]');
+    if (providerProbeButton) providerProbeButton.addEventListener('click', function () {
+      var feedback = root.querySelector('[data-jarvis-provider-feedback]');
+      var backendState = root.querySelector('[data-jarvis-backend-state]');
+      providerProbeButton.disabled = true;
+      if (feedback) feedback.textContent = 'Verbindung wird geprüft …';
+      H.JarvisProvider.probe().then(function (result) {
+        if (!root || !root.isConnected) return;
+        if (backendState) backendState.textContent = result.state;
+        if (feedback) feedback.textContent = result.message;
+        addActivity('KI-Server prüfen', result.state);
+      }).catch(function () {
+        if (feedback) feedback.textContent = 'Statusprüfung fehlgeschlagen.';
+      }).then(function () {
+        providerProbeButton.disabled = false;
+      });
     });
     root.querySelectorAll('[data-shortcut]').forEach(function (button) {
       button.addEventListener('click', function () {

@@ -52,10 +52,11 @@ try{
       backendState:typeof H.Jarvis.status().backendStatus==='string',
       localAIState:typeof H.Jarvis.status().localAIStatus==='string',
       preferenceStorageState:typeof H.Jarvis.status().preferenceStorageStatus==='string',
-      storeInspect:typeof H.Store.inspect==='function'
+      storeInspect:typeof H.Store.inspect==='function',
+      providerApi:!!H.JarvisProvider&&H.JarvisProvider.contractVersion===1&&typeof H.JarvisProvider.status==='function'&&typeof H.JarvisProvider.probe==='function'&&typeof H.JarvisProvider.chat==='function'
     };
   });
-  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true,backendState:true,localAIState:true,preferenceStorageState:true,storeInspect:true});
+  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true,backendState:true,localAIState:true,preferenceStorageState:true,storeInspect:true,providerApi:true});
   pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
 
   const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
@@ -114,46 +115,209 @@ try{
   pass('Beliebige Skripte können keine neuen Jarvis-Skills mehr registrieren; die öffentliche API zeigt nur Kern-Skills und Metadaten.');
   pass('Die zentrale Berechtigungsrichtlinie hält sichere, bestätigungspflichtige und gesperrte Kern-Skills getrennt.');
   pass('Gefälschte und wiederverwendete Freigabeobjekte werden über die öffentliche API abgewiesen.');
-  const backendStatusProbe=await page.evaluate(()=>{
-    const store=window.HalDo.Store;
-    const originalGet=store.get;
-    const key='master150_avatar_prefs_v1';
-    const cases=[
-      {label:'empty',prefs:{},expected:'not-configured'},
-      {label:'https-origin',prefs:{backendUrl:'https://ai.example'},expected:'configured-untested'},
-      {label:'http-origin',prefs:{backendUrl:'http://ai.example'},expected:'error'},
-      {label:'credentials',prefs:{backendUrl:'https://user:secret@ai.example'},expected:'error'},
-      {label:'query-secret',prefs:{backendUrl:'https://ai.example/?api_key=DO_NOT_EXPOSE'},expected:'error'},
-      {label:'fragment-secret',prefs:{backendUrl:'https://ai.example/#token'},expected:'error'},
-      {label:'path-with-unknown-contract',prefs:{backendUrl:'https://ai.example/v1'},expected:'error'},
-      {label:'invalid-shape',prefs:null,expected:'error'}
-    ];
-    try {
-      return cases.map(testCase=>{
-        store.get=function(readKey,fallback){
-          if(readKey===key)return testCase.prefs;
-          return originalGet.call(store,readKey,fallback);
-        };
-        const status=window.HalDo.Jarvis.status();
-        return {label:testCase.label,state:status.backendStatus,summary:window.HalDo.Jarvis.statusSummary()};
-      });
-    } finally {
-      store.get=originalGet;
-    }
+  await page.evaluate(()=>{
+    let calls=0;
+    document.querySelector('meta[name="haldo-jarvis-provider-endpoint"]')?.remove();
+    const endpoint=document.createElement('meta');
+    endpoint.name='haldo-jarvis-provider-endpoint';
+    endpoint.content='./api/haldo/jarvis/v1';
+    document.head.appendChild(endpoint);
+    const csrf=document.createElement('meta');
+    csrf.name='haldo-csrf-token';
+    csrf.content='ui-test-csrf-token-123456789';
+    document.head.appendChild(csrf);
+    window.__jarvisProviderUICalls=0;
+    window.__jarvisProviderOriginalFetch=window.fetch;
+    window.fetch=async()=>{window.__jarvisProviderUICalls++;return new Response(JSON.stringify({ok:true,reply:'Antwort aus der sicheren HalDo-Proxy-Simulation'}),{status:200,headers:{'Content-Type':'application/json'}});};
+    window.confirm=()=>false;
   });
-  assert.deepEqual(backendStatusProbe.map(item=>({label:item.label,state:item.state})),[
-    {label:'empty',state:'not-configured'},
-    {label:'https-origin',state:'configured-untested'},
-    {label:'http-origin',state:'error'},
-    {label:'credentials',state:'error'},
-    {label:'query-secret',state:'error'},
-    {label:'fragment-secret',state:'error'},
-    {label:'path-with-unknown-contract',state:'error'},
-    {label:'invalid-shape',state:'error'}
-  ]);
-  assert.ok(backendStatusProbe.every(item=>!item.summary.includes('DO_NOT_EXPOSE')&&!item.summary.includes('secret')),
-    'Backend status must never expose URL credentials, query secrets, or fragments.');
-  pass('Externes Backend wird getrennt und fail-closed als nicht konfiguriert, HTTPS-konfiguriert/ungeprüft oder fehlerhaft ausgewiesen; URL-Geheimnisse werden nicht ausgegeben.');
+  await appRoot.locator('[data-jarvis-tab="commands"]').click();
+  await appRoot.locator('[data-jarvis-ai-input]').fill('Diese Frage darf nur nach Bestätigung gesendet werden.');
+  await appRoot.locator('[data-jarvis-ai-send]').click();
+  assert.equal(await page.evaluate(()=>window.__jarvisProviderUICalls),0,
+    'Declining the explicit external-send approval must not make a network request.');
+  assert.ok((await appRoot.locator('[data-jarvis-ai-response]').textContent()).includes('Nicht freigegeben'));
+  await page.evaluate(()=>{window.confirm=()=>true;});
+  await appRoot.locator('[data-jarvis-ai-send]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-jarvis-ai-response]')?.textContent.includes('Antwort aus der sicheren HalDo-Proxy-Simulation'));
+  assert.equal(await page.evaluate(()=>window.__jarvisProviderUICalls),1);
+  pass('Jarvis sendet eine externe KI-Frage erst nach sichtbarer Bestätigung; Ablehnung erzeugt keinen Netzaufruf.');
+
+  const providerInitial=await page.evaluate(()=>({
+    state:window.HalDo.JarvisProvider.status().state,
+    backendState:window.HalDo.Jarvis.status().backendStatus
+  }));
+  assert.deepEqual(providerInitial,{state:'not-configured',backendState:'not-configured'});
+  pass('Ohne explizite Serverroute bleibt das externe KI-Backend ehrlich nicht konfiguriert.');
+
+  const providerProbeTests=await page.evaluate(async()=>{
+    const provider=window.HalDo.JarvisProvider;
+    const originalFetch=window.fetch;
+    const originalSetTimeout=window.setTimeout;
+    const originalClearTimeout=window.clearTimeout;
+    const oldEndpoint=document.querySelector('meta[name="haldo-jarvis-provider-endpoint"]');
+    const oldCsrf=document.querySelector('meta[name="haldo-csrf-token"]');
+    const endpoint=document.createElement('meta');
+    endpoint.name='haldo-jarvis-provider-endpoint';
+    endpoint.content='./api/haldo/jarvis/v1';
+    document.head.appendChild(endpoint);
+    const csrf=document.createElement('meta');
+    csrf.name='haldo-csrf-token';
+    csrf.content='test-csrf-token-1234567890';
+    document.head.appendChild(csrf);
+    const out={};
+    function reply(data,status,contentType){
+      return new Response(typeof data==='string'?data:JSON.stringify(data),{
+        status:status||200,
+        headers:{'Content-Type':contentType||'application/json'}
+      });
+    }
+    try{
+      endpoint.content='https://outside.example/api';
+      let calls=0;
+      window.fetch=async()=>{calls++;return reply({status:'ok',service:'haldo-jarvis-provider',apiVersion:1});};
+      const invalid=await provider.probe();
+      out.invalidEndpoint={state:invalid.state,calls:calls};
+
+      endpoint.content='./api/haldo/jarvis/v1';
+      window.fetch=async(url,init)=>{
+        calls++;
+        return reply({status:'ok',service:'haldo-jarvis-provider',apiVersion:1});
+      };
+      const healthy=await provider.probe();
+      out.health={state:healthy.state,backend:provider.status().state};
+
+      window.fetch=async()=>reply('not-json',200,'text/plain');
+      const invalidHealth=await provider.probe();
+      out.invalidHealth={state:invalidHealth.state,message:invalidHealth.message};
+
+      window.fetch=async()=>reply({status:'missing'},404);
+      const missingHealth=await provider.probe();
+      out.missingHealth={state:missingHealth.state};
+
+      window.fetch=async()=>{throw new TypeError('secret host and api token must never surface');};
+      const offline=await provider.probe();
+      out.offline={state:offline.state,message:offline.message};
+
+      window.setTimeout=function(callback){callback();return 987;};
+      window.clearTimeout=function(){};
+      window.fetch=function(url,init){
+        return new Promise((resolve,reject)=>{
+          if(init.signal.aborted){reject(new DOMException('aborted','AbortError'));return;}
+          init.signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError')),{once:true});
+        });
+      };
+      const timeout=await provider.probe();
+      out.timeout={state:timeout.state,message:timeout.message};
+    } finally {
+      window.fetch=originalFetch;
+      window.setTimeout=originalSetTimeout;
+      window.clearTimeout=originalClearTimeout;
+      if(oldEndpoint)document.head.replaceChild(oldEndpoint,endpoint);else endpoint.remove();
+      if(oldCsrf)document.head.replaceChild(oldCsrf,csrf);else csrf.remove();
+    }
+    return out;
+  });
+  assert.deepEqual(providerProbeTests.invalidEndpoint,{state:'error',calls:0});
+  assert.deepEqual(providerProbeTests.health,{state:'reachable',backend:'reachable'});
+  assert.deepEqual(providerProbeTests.invalidHealth,{state:'error',message:'Ungültiges JSON-Statusformat.'});
+  assert.deepEqual(providerProbeTests.missingHealth,{state:'unreachable'});
+  assert.deepEqual(providerProbeTests.offline,{state:'unreachable',message:'Der HalDo-KI-Server ist derzeit nicht erreichbar.'});
+  assert.deepEqual(providerProbeTests.timeout,{state:'unreachable',message:'Zeitüberschreitung bei der Verbindung zum KI-Server.'});
+  pass('Provider-Health prüft nur die feste same-origin Route und unterscheidet erreichbar, nicht erreichbar, Timeout und ungültige Serverantwort.');
+  const providerChatTests=await page.evaluate(async()=>{
+    const provider=window.HalDo.JarvisProvider;
+    const originalFetch=window.fetch;
+    const endpoint=document.createElement('meta');
+    endpoint.name='haldo-jarvis-provider-endpoint';
+    endpoint.content='./api/haldo/jarvis/v1';
+    document.head.appendChild(endpoint);
+    const csrf=document.createElement('meta');
+    csrf.name='haldo-csrf-token';
+    csrf.content='test-csrf-token-1234567890';
+    document.head.appendChild(csrf);
+    const out={};
+    function response(data,status,contentType){
+      return new Response(typeof data==='string'?data:JSON.stringify(data),{
+        status:status||200,
+        headers:{'Content-Type':contentType||'application/json'}
+      });
+    }
+    try{
+      let calls=0, captured=null;
+      window.fetch=async(url,init)=>{
+        calls++;
+        captured={url:String(url),method:init.method,headers:init.headers,credentials:init.credentials,cache:init.cache,redirect:init.redirect,body:JSON.parse(init.body)};
+        return response({ok:true,reply:'Sichere Testantwort'});
+      };
+      const success=await provider.chat([{role:'user',content:'Bitte antworte kurz.'}]);
+      out.success={ok:success.ok,status:success.status,reply:success.reply,calls:calls,captured:captured};
+      const validAfterSuccess=await provider.status();
+      out.stateAfterSuccess=validAfterSuccess.state;
+
+      calls=0;
+      const invalidRequest=await provider.chat([{role:'system',content:'untrusted system prompt'}]);
+      out.invalidRequest={status:invalidRequest.status,calls:calls};
+
+      csrf.remove();
+      const noSession=await provider.chat([{role:'user',content:'Nicht senden'}]);
+      out.noSession={status:noSession.status,calls:calls};
+      csrf.content='test-csrf-token-1234567890';
+      window.fetch=async()=>response({error:'provider credentials leaked'},401);
+      const unauthorized=await provider.chat([{role:'user',content:'Auth prüfen'}]);
+      out.unauthorized={status:unauthorized.status,message:unauthorized.message};
+
+      window.fetch=async()=>response({error:'raw provider details'},429);
+      const limited=await provider.chat([{role:'user',content:'Rate limit prüfen'}]);
+      out.limited={status:limited.status,message:limited.message};
+
+      window.fetch=async()=>response({error:'raw server trace'},503);
+      const serverError=await provider.chat([{role:'user',content:'Serverfehler prüfen'}]);
+      out.serverError={status:serverError.status,message:serverError.message};
+
+      window.fetch=async()=>response('broken json',200,'text/plain');
+      const invalidResponse=await provider.chat([{role:'user',content:'Format prüfen'}]);
+      out.invalidResponse={status:invalidResponse.status,message:invalidResponse.message};
+
+      window.fetch=async()=>{throw new TypeError('raw network url and token');};
+      const networkError=await provider.chat([{role:'user',content:'Offline prüfen'}]);
+      out.networkError={status:networkError.status,message:networkError.message};
+    } finally {
+      window.fetch=originalFetch;
+      endpoint.remove();
+      csrf.remove();
+    }
+    return out;
+  });
+  assert.deepEqual({
+    ok:providerChatTests.success.ok,status:providerChatTests.success.status,
+    reply:providerChatTests.success.reply,calls:providerChatTests.success.calls,
+    route:new URL(providerChatTests.success.captured.url,location.href).pathname.endsWith('/api/haldo/jarvis/v1/chat'),
+    method:providerChatTests.success.captured.method,
+    credentials:providerChatTests.success.captured.credentials,
+    redirect:providerChatTests.success.captured.redirect,
+    cache:providerChatTests.success.captured.cache,
+    bodyKeys:Object.keys(providerChatTests.success.captured.body).sort(),
+    messageKeys:Object.keys(providerChatTests.success.captured.body.messages[0]).sort(),
+    hasAuthorization:Object.keys(providerChatTests.success.captured.headers).some(key=>key.toLowerCase()==='authorization'),
+    csrfSent:providerChatTests.success.captured.headers['X-CSRF-Token']==='test-csrf-token-1234567890'
+  },{
+    ok:true,status:'completed',reply:'Sichere Testantwort',calls:1,
+    route:true,method:'POST',credentials:'same-origin',redirect:'error',cache:'no-store',
+    bodyKeys:['apiVersion','messages'],messageKeys:['content','role'],
+    hasAuthorization:false,csrfSent:true
+  });
+  assert.equal(providerChatTests.stateAfterSuccess,'reachable');
+  assert.deepEqual(providerChatTests.invalidRequest,{status:'invalid-request',calls:0});
+  assert.deepEqual(providerChatTests.noSession,{status:'not-authenticated',calls:0});
+  assert.deepEqual(providerChatTests.unauthorized.status,'not-authorized');
+  assert.deepEqual(providerChatTests.limited.status,'rate-limited');
+  assert.deepEqual(providerChatTests.serverError.status,'server-error');
+  assert.deepEqual(providerChatTests.invalidResponse.status,'invalid-response');
+  assert.deepEqual(providerChatTests.networkError.status,'unreachable');
+  assert.ok(!JSON.stringify(providerChatTests).match(/provider credentials leaked|raw provider details|raw server trace|raw network url and token/));
+  pass('Chat sendet nur validierte Nachrichten an die same-origin Proxy-Route, mit Sitzung/CSRF und ohne Provider-Key oder Authorization-Header.');
+  pass('Provider-Chat behandelt fehlende Sitzung, ungültige Anfrage, 401/403, 429, 5xx, ungültiges JSON und Netzwerkausfall mit redigierten Meldungen.');
   const localAIStatus=await page.evaluate(()=>({
     state:window.HalDo.Jarvis.status().localAIStatus,
     engineAvailable:!!(window.HalDo.AIEngine&&typeof window.HalDo.AIEngine.isReady==='function'),
@@ -162,6 +326,7 @@ try{
   assert.ok(['ready','not-ready','unavailable','error'].includes(localAIStatus.state));
   assert.equal(localAIStatus.state,localAIStatus.engineAvailable?(localAIStatus.ready?'ready':'not-ready'):'unavailable');
   pass('Status der lokalen WebLLM-/CPU-KI wird unabhängig vom externen Backend aus der realen AI-Engine gelesen.');
+
   const storageReadProbe=await page.evaluate(()=>{
     const key='jarvis_v1_preferences';
     const fullKey='haldo_'+key;
@@ -313,6 +478,11 @@ try{
   pass('Die sichtbare Freigabe bestätigt die Kernaktion; eine Ablehnung startet sie nicht und gesperrte Skills haben keine Startfläche.');
   pass('Die Skill-Oberfläche zeigt die tatsächlich registrierten Kern-Skills mit ihren zentral festgelegten Berechtigungen.');
   await page.evaluate(() => {
+    window.fetch=window.__jarvisProviderOriginalFetch||window.fetch;
+    delete window.__jarvisProviderOriginalFetch;
+    delete window.__jarvisProviderUICalls;
+    document.querySelector('meta[name="haldo-jarvis-provider-endpoint"]')?.remove();
+    document.querySelector('meta[name="haldo-csrf-token"]')?.remove();
     const voice=window.HalDo.VoiceHub;
     if(voice.__jarvisOriginalSpeak)voice.speak=voice.__jarvisOriginalSpeak;
     delete voice.__jarvisOriginalSpeak;
