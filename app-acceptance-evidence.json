@@ -54,6 +54,10 @@
       {
         "id": "release-ci",
         "label": "Reproduzierbare Tests erfolgreich auf dem geprüften Commit"
+      },
+      {
+        "id": "shared-control-integration",
+        "label": "Gemeinsame HalDo-Steuerungsschnittstelle: Fokus, Navigation, Auswahl, Abbruch, Texteingabe sowie unterstützte Blick-/Blinzel-/Gesicht-/Kopf-/Hand-/Sprachmodi mit Einwilligung und Fallback"
       }
     ],
     "acceptedRule": "Nur wenn jedes Pflichtkriterium bestanden oder nachvollziehbar als nicht zutreffend begründet ist und alle referenzierten Tests auf dem geprüften Commit erfolgreich sind, darf maturity=accepted gesetzt werden.",
@@ -79,7 +83,8 @@
         "security-privacy",
         "responsive-accessibility",
         "documentation-support",
-        "release-ci"
+        "release-ci",
+        "shared-control-integration"
       ],
       "testSuites": [
         {
@@ -123,7 +128,8 @@
         "security-privacy",
         "responsive-accessibility",
         "documentation-support",
-        "release-ci"
+        "release-ci",
+        "shared-control-integration"
       ],
       "testSuites": [
         {
@@ -197,7 +203,7 @@
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
         }
       ],
-      "note": "Begrenzte, erfolgreiche Chromium-Regression auf synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Dies weist die erste Patienten-/Fallverwaltung nach, aber keine Mehrbenutzerfähigkeit, kein Rollen-/Backendmodell, keine Praxis-/Krankenkassen-Authentifizierung und keine Freigabe zur Verarbeitung echter Patientendaten. Alle neun vollständigen Release-Gates bleiben offen."
+      "note": "Begrenzte, erfolgreiche Chromium-Regression auf synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Dies weist die erste Patienten-/Fallverwaltung nach, aber keine Mehrbenutzerfähigkeit, kein Rollen-/Backendmodell, keine Praxis-/Krankenkassen-Authentifizierung und keine Freigabe zur Verarbeitung echter Patientendaten. Alle zehn vollständigen Release-Gates bleiben offen."
     },
     {
       "appId": "system-center",
@@ -220,7 +226,8 @@
         "security-privacy",
         "responsive-accessibility",
         "documentation-support",
-        "release-ci"
+        "release-ci",
+        "shared-control-integration"
       ],
       "testSuites": [
         {

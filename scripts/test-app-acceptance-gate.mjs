@@ -27,7 +27,8 @@ assert.equal(manifest.policy.defaultStatus, 'unverified');
 assert.equal(manifest.policy.technicalPresenceIsAcceptance, false);
 
 const gates = manifest.policy.requiredReleaseGates;
-assert.equal(gates.length, 9);
+assert.equal(gates.length, 10);
+assert.ok(gates.some((gate) => gate.id === 'shared-control-integration' && /Fokus.*Navigation.*Auswahl.*Abbruch.*Texteingabe/.test(gate.label)));
 assert.equal(new Set(gates.map((gate) => gate.id)).size, gates.length);
 for (const gate of gates) assert.ok(gate.id && gate.label);
 
@@ -156,4 +157,4 @@ console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: 87 apps; A-Z: 26 categories; configured: 131/131; visible: 87/87.');
 console.log('Unresolved A-Z plan references: 44; Registry apps without category: 0.');
 console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 84 with app-specific acceptance still open. Jarvis remains unverified.');
-console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
+console.log('Evidence test files, CI workflow paths, commit identities and all ten release gates verified.');
