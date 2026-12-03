@@ -58,7 +58,7 @@ const allowedClasses = new Set([
   'outdated-financial-calculator','media-player-basic','store-backed-viewer',
   'embedded-browser-prototype','search-shortcut','legacy-overlap','persistent-trip-list',
   'persistent-checklist','static-multilingual-phrase-list','static-reference-list',
-  'unsafe-in-page-code-execution','limited-command-simulator','browser-http-client',
+  'unsafe-in-page-code-execution','worker-execution-network-enabled','limited-command-simulator','browser-http-client',
   'destructive-maintenance-tool','app-submenu'
 ]);
 for (const record of records) {
@@ -73,8 +73,8 @@ for (const record of records) {
   assert.ok(Number.isInteger(record.sourceLine) && record.sourceLine > 0);
   assert.ok(doc.includes('`' + record.id + '`'), 'Documentation must include ' + record.id);
 }
-assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'unsafe-in-page-code-execution'),
-  'The code editor in-page eval risk must remain explicitly triaged');
+assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-network-enabled'),
+  'The Code Editor must retain an explicit worker/network capability security classification');
 assert.ok(records.some((record) => record.id === 'backup' && record.classification === 'legacy-overlap'),
   'Backup/Backup-Recovery overlap must remain explicitly triaged');
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
