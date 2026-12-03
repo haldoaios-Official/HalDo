@@ -1,6 +1,6 @@
 # HalDo storage write contract
 
-Status: introduced on `fix/core-storage-window-lifecycle-2026-12-03`; pending browser CI and review.
+Status: strict API merged into `main` on 03.12.2026 via PR #58 (`c6f13b08c864b6c84f34e41e3921cceb7ca417fe`). Further app-by-app migration remains ongoing.
 
 ## API
 
@@ -27,3 +27,18 @@ Do not claim that a project, preference, or record was saved merely because seri
 ## Migration note
 
 The compatibility method `set` is retained because many existing apps still use it without checking a return value. Those older call sites are not thereby considered fully migrated. Critical apps should move to the strict contract and add failure-path tests before being marked accepted.
+
+
+## Active-shell migration note — 03.12.2026
+
+The main shell has one active `HalDo.Store` implementation in `index.html`. The current contract is shared by the inline app modules and the separately loaded Music Studio, Video Studio, System Center and Jarvis modules.
+
+A first targeted migration batch is being prepared for:
+- Notes and Journal: strict writes; failed create/edit/delete actions stay in the editor and display an error.
+- API-Key Manager: strict writes; failed save/delete actions are not reported as successful. The interface now warns that browser localStorage is not encrypted and JSON export contains plaintext keys.
+- Camera: strict photo add/delete writes; no success sound or success message after a failed write.
+- v165 Bibliothek and v166 Haushaltsmanager: check the boolean result and keep an unsaved form visible on failure.
+
+These changes are not considered accepted until the main-shell Chromium regression verifies both the injected storage-error path and a successful retry for each migrated app.
+
+Older inline app families and the separate legacy module framework still need their own owner-by-owner migration. Do not change their storage adapters simply because they use a similarly named `store.set` function.
