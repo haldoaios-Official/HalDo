@@ -177,11 +177,11 @@
     var confidence = Number(payload.confidence);
     if (!Number.isFinite(confidence) || confidence < 0.75) return false;
 
-    // An ordinary eye blink must never become an accidental click.
+    // Sensor selection/cancellation must always be explicitly intentional.
+    if ((type === "action.select" || type === "action.cancel") && payload.intentional !== true) return false;
+    // A blink selection requires the separately detected intentional double-blink gesture.
     if (mode === "blink" && type === "action.select" &&
-        !(payload.intentional === true && payload.gesture === "intentional-double-blink")) return false;
-    if ((mode === "gaze" || mode === "face" || mode === "head" || mode === "hands") &&
-        type === "action.select" && payload.intentional !== true) return false;
+        payload.gesture !== "intentional-double-blink") return false;
 
     if (type === "action.select") {
       var now = Date.now();
@@ -635,7 +635,11 @@
     activateApp: setActiveApp,
     getAppProfile: function (id) {
       var p = profiles.get(String(id));
-      return p ? Object.assign({}, p, { requiredEvents: p.requiredEvents.slice(), nativeFallbacks: p.nativeFallbacks.slice() }) : null;
+      return p ? Object.assign({}, p, {
+        requiredEvents: p.requiredEvents.slice(),
+        nativeFallbacks: p.nativeFallbacks.slice(),
+        sensorConsent: Object.assign({}, p.sensorConsent || {})
+      }) : null;
     },
     enable: enableMode,
     disable: disableMode,
