@@ -159,7 +159,7 @@ try{
     const fullKey='haldo_'+key;
     const store=window.HalDo.Store;
     const originalRaw=localStorage.getItem(fullKey);
-    const originalInspect=store.inspect;
+    const originalGetItem=Storage.prototype.getItem;
     const out={};
     try {
       localStorage.setItem(fullKey,'{broken-json');
@@ -167,13 +167,13 @@ try{
       out.corruptJarvis=window.HalDo.Jarvis.status().preferenceStorageStatus;
       localStorage.setItem(fullKey,JSON.stringify([]));
       out.invalidValue=window.HalDo.Jarvis.status().preferenceStorageStatus;
-      store.inspect=function(readKey,fallback){
-        if(readKey===key)return {status:'unavailable',found:false,value:fallback};
-        return originalInspect.call(store,readKey,fallback);
+      Storage.prototype.getItem=function(readKey){
+        if(readKey===fullKey)throw new DOMException('Simulated storage read denial','SecurityError');
+        return originalGetItem.call(this,readKey);
       };
       out.unavailable=window.HalDo.Jarvis.status().preferenceStorageStatus;
     } finally {
-      store.inspect=originalInspect;
+      Storage.prototype.getItem=originalGetItem;
       if(originalRaw===null)localStorage.removeItem(fullKey);
       else localStorage.setItem(fullKey,originalRaw);
     }
@@ -195,11 +195,12 @@ try{
   });
   await appRoot.locator('[data-jarvis-tab="settings"]').click();
   await page.evaluate(() => {
-    const store=window.HalDo.Store;
-    window.__jarvisOriginalStoreSet=store.set;
-    store.set=function(key,value){
-      if(key==='jarvis_v1_preferences') return false;
-      return window.__jarvisOriginalStoreSet.call(store,key,value);
+    window.__jarvisOriginalStorageSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(writeKey,value){
+      if(writeKey==='haldo_jarvis_v1_preferences') {
+        throw new DOMException('Simulated storage quota failure','QuotaExceededError');
+      }
+      return window.__jarvisOriginalStorageSetItem.call(this,writeKey,value);
     };
     const input=document.querySelector('.hdj-root [data-jarvis-autospeak]');
     input.checked=true;
@@ -214,9 +215,8 @@ try{
     'A rejected store write must not be reported or displayed as a saved preference.');
   pass('Ein vom Speicher abgelehnter Schreibvorgang wird als Fehler angezeigt; die unspeicherbare Einstellung wird zurückgesetzt.');
   await page.evaluate(() => {
-    const store=window.HalDo.Store;
-    store.set=window.__jarvisOriginalStoreSet;
-    delete window.__jarvisOriginalStoreSet;
+    Storage.prototype.setItem=window.__jarvisOriginalStorageSetItem;
+    delete window.__jarvisOriginalStorageSetItem;
   });
   await appRoot.locator('[data-jarvis-autospeak]').check();
   assert.equal(await page.evaluate(()=>!!window.HalDo.Store.get('jarvis_v1_preferences',{}).autoSpeak),true);
