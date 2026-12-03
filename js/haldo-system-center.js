@@ -636,7 +636,7 @@
     var liveRegistryIds = new Set(apps.map(function (app) { return app.id; }));
     var unassignedRegistryIds = apps.filter(function (app) { return !liveUniqueCategoryIds.has(app.id); }).length;
     var renderedCategoryPlacements = liveCategoryIds.length;
-    var renderedUniqueAppIds = liveUniqueCategoryIds.size;
+    var renderedUniqueAppIds = Array.from(liveUniqueCategoryIds).filter(function (id) { return liveRegistryIds.has(id); }).length;
     var statusNames = {
       accepted: 'Vollständig freigegeben',
       partial: 'Teilweise browsergetestet',
