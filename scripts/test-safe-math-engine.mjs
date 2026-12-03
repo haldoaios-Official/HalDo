@@ -116,6 +116,7 @@ try {
   await page.evaluate(() => window.HalDo.Calc.open());
   const calcInput = page.locator('#calc-input');
   await calcInput.waitFor({ state:'visible', timeout:10000 });
+  await page.waitForFunction(() => typeof document.querySelector('#calc-input')?.oninput === 'function' && typeof document.querySelector('[data-calc-mode="sci"]')?.onclick === 'function');
   await calcInput.fill('2 + 3 * 4');
   await calcInput.dispatchEvent('input');
   assert.match(await page.locator('#calc-result').textContent(), /= 14/);
@@ -139,6 +140,7 @@ try {
   await page.evaluate(() => window.HalDo.MathSolver.open());
   const msInput = page.locator('#ms-input');
   await msInput.waitFor({ state:'visible', timeout:10000 });
+  await page.waitForFunction(() => typeof document.querySelector('#ms-solve')?.onclick === 'function');
   await msInput.fill('2x + 5 = 15');
   await page.locator('#ms-solve').click();
   assert.match(await page.locator('#ms-result').textContent(), /x = 5\.0000/);
@@ -158,6 +160,7 @@ try {
   await page.evaluate(() => window.HalDo.Chat.open());
   const chatInput = page.locator('#chat-input').first();
   await chatInput.waitFor({ state:'visible', timeout:10000 });
+  await page.waitForFunction(() => typeof document.querySelector('#chat-send')?.onclick === 'function');
   await chatInput.fill('2 + 3');
   await page.locator('#chat-send').first().click();
   await page.locator('#chat-log').first().getByText(/2 \+ 3 = 5/).waitFor({ timeout:5000 });
@@ -167,6 +170,7 @@ try {
   await page.evaluate(() => window.HalDo.Terminal.open());
   const terminalInput = page.locator('#term-in');
   await terminalInput.waitFor({ state:'visible', timeout:10000 });
+  await page.waitForFunction(() => typeof document.querySelector('#term-in')?.onkeydown === 'function');
   await terminalInput.fill('calc 2 + 3 * 4');
   await terminalInput.press('Enter');
   await page.locator('#term-out').getByText('= 14', { exact:true }).waitFor({ timeout:5000 });
