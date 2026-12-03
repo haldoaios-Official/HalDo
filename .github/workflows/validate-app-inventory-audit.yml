@@ -23,6 +23,9 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
+      - 'js/haldo-jarvis.js'
+      - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
+      - 'scripts/test-jarvis-app-browser.mjs'
       - 'app-acceptance-evidence.json'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
@@ -67,3 +70,7 @@ jobs:
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Check Jarvis assistant module syntax
+        run: node --check js/haldo-jarvis.js
+      - name: Run HalDo Jarvis Chromium regression
+        run: node scripts/test-jarvis-app-browser.mjs
