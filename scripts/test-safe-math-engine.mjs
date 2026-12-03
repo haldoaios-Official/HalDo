@@ -52,7 +52,7 @@ try {
   const base = 'http://127.0.0.1:' + address.port;
   browser = await chromium.launch({ headless:true });
   const page = await browser.newPage({ viewport:{ width:1440, height:1000 } });
-  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('pageerror', error => pageErrors.push(error.stack || error.message));
   await page.goto(base + '/index.html', { waitUntil:'domcontentloaded' });
   await page.waitForFunction(() => !!(
     window.HalDo && window.HalDo.SafeMath &&
