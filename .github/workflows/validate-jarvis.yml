@@ -1,0 +1,48 @@
+name: Validate HalDo Jarvis
+
+on:
+  push:
+    branches: [main, work/jarvis-secure-approval-phase2-20261203]
+    paths:
+      - 'js/haldo-jarvis.js'
+      - 'index.html'
+      - 'registry.js'
+      - 'system-center-pro.js'
+      - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-app-inventory-audit.mjs'
+      - '.github/workflows/validate-jarvis.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'js/haldo-jarvis.js'
+      - 'index.html'
+      - 'registry.js'
+      - 'system-center-pro.js'
+      - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-app-inventory-audit.mjs'
+      - '.github/workflows/validate-jarvis.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  jarvis:
+    name: Jarvis contract and Chromium acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Jarvis syntax
+        run: node --check js/haldo-jarvis.js
+      - name: Verify A-Z inventory and unique app IDs
+        run: node scripts/test-app-inventory-audit.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test real Jarvis app flow in Chromium
+        run: node scripts/test-jarvis-app-browser.mjs
