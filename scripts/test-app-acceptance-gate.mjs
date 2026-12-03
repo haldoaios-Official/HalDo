@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const html = read('index.html');
-const center = read('js/haldo-system-center.js');
+const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const manifest = JSON.parse(read('app-acceptance-evidence.json'));
 const workflow = read('.github/workflows/validate-app-inventory-audit.yml');
 const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
