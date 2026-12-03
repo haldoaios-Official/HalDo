@@ -95,3 +95,12 @@ Die Arztbuch-Teilnachweise umfassen die bestehenden Gesundheitsjournal- und Sich
 ## 7. Schutzregeln
 
 Bestehende App-IDs, Datenformate, Funktionen und Launcher bleiben erhalten. Änderungen erfolgen in kleinen, separat prüfbaren Schritten. Die Qualitätsfreigabe ist ein zusätzlicher Kontrollpunkt und kein Ersatz für die Apps selbst. Medizinische, finanzielle und sicherheitskritische Inhalte benötigen zusätzlich eine fachliche Prüfung; technische Tests allein ersetzen sie nicht.
+
+
+## 8. Aktualisierung 03.12.2026 — Jarvis bleibt bewusst unverified
+
+Der Live-Bestand umfasst nach der Jarvis-Registrierung **87 Platzierungen (87 unterschiedliche Apps)**. Die 26 A–Z-Kategorien enthalten 131 eindeutige konfigurierte Zuordnungen; 44 weitere Verweise sind weiterhin reine Planplätze. Alle 87 tatsächlichen Registry-Apps besitzen eine primäre Kategorie.
+
+Jarvis besitzt einen eigenen Startweg und einen begrenzten Browser-Test für lokale Befehle, App-Start, Skill-Risikostufen und Voice-Hub-Anbindung. Das ist ein technischer Teilnachweis und **keine vollständige App-Abnahme**. Jarvis wird deshalb nicht in `app-acceptance-evidence.json` als partial oder accepted eingetragen. Das System Center zeigt Jarvis bis zu einer eigenen vollständigen Evidenz als „Nicht nachgewiesen“.
+
+Statussnapshot: 0 vollständig freigegeben, 3 teilweise browsergetestet, 84 ohne individuelle Funktionsabnahme. Alle neun Freigabegates bleiben für Jarvis offen, bis sie einzeln belegt sind. A–Z-Sichtbarkeit, App-Name, Skill-Katalog oder ein erfolgreicher Smoke-Test ersetzen diese Nachweise nicht.
