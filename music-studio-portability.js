@@ -119,7 +119,7 @@
     return request('import',{file:file});
   }
 
-  global.HalDoMusicProjectPortability={
+  var api={
     version:1,
     limits:Object.freeze({
       maxAssets:MAX_ASSET_COUNT,
@@ -130,4 +130,7 @@
     exportProject:exportProject,
     importProject:importProject
   };
+  global.HalDoMusicProjectPortability=api;
+  global.HalDo=global.HalDo||{};
+  global.HalDo.MusicProjectPortability=api;
 })(window);
