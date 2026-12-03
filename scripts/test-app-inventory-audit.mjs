@@ -4,6 +4,19 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const systemCenter = readFileSync(new URL('../js/haldo-system-center.js', import.meta.url), 'utf8');
 const jarvis = readFileSync(new URL('../js/haldo-jarvis.js', import.meta.url), 'utf8');
+const categoryMapSource = readFileSync(new URL('../js/haldo-v167-v182-category-map.js', import.meta.url), 'utf8');
+const moduleSourceById = {
+  'laborwerte-pro':'js/haldo-v167-medical-apps.js',
+  'medikamentenplan-pro':'js/haldo-v167-medical-apps.js',
+  'pflegeprotokoll-pro':'js/haldo-v173-care-apps.js',
+  'arzttermine-pro':'js/haldo-v173-care-apps.js',
+  'krankheitslexikon-pro':'js/haldo-v174-medical-knowledge.js',
+  'medikamentenlexikon-pro':'js/haldo-v174-medical-knowledge.js',
+  'pdf-center':'js/haldo-v175-document-apps.js',
+  'document-scanner':'js/haldo-v175-document-apps.js',
+  'privacy-center':'js/haldo-v179-permission-core.js',
+  'data-vault':'js/haldo-v180-datavault-core.js'
+};
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -88,7 +101,10 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis'
+  'haushalt','keyboard-pro','datei-konverter','jarvis',
+  'laborwerte-pro','medikamentenplan-pro','pflegeprotokoll-pro','arzttermine-pro',
+  'krankheitslexikon-pro','medikamentenlexikon-pro','pdf-center','document-scanner',
+  'privacy-center','data-vault'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -102,18 +118,22 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center',
+  'laborwerte-pro','medikamentenplan-pro','pflegeprotokoll-pro','arzttermine-pro',
+  'krankheitslexikon-pro','medikamentenlexikon-pro','pdf-center','document-scanner',
+  'privacy-center','data-vault'
 ];
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
 for (const id of dynamicIds) {
-  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis : html;
+  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
+    moduleSourceById[id] ? readFileSync(new URL('../' + moduleSourceById[id], import.meta.url), 'utf8') : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 87, 'Expected 87 unique Registry IDs including the dedicated Jarvis app');
+assert.equal(new Set(registryIds).size, 97, 'Expected 97 unique Registry IDs including the v167-v182 modules');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
@@ -137,9 +157,13 @@ assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
+assert.ok(categoryMapSource.includes("D: ['pflegeprotokoll-pro', 'arzttermine-pro', 'document-scanner', 'data-vault']"));
+assert.ok(categoryMapSource.includes("P: ['privacy-center']"));
+assert.ok(categoryMapSource.includes('var seen = Object.create(null)'));
+
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 141,
   'Live category mapping must contain 131 placements from static, module-owned apps and the System Center extension');
-assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must contain 131 unique IDs');
+assert.equal(new Set(liveCategoryIds).size, 141, 'Live category mapping must contain 141 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
@@ -162,7 +186,7 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
   'The active AppBrowser must not retain the old 20-item limit');
 
 console.log('HalDo main registry audit: PASS');
-console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center and Jarvis: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
+console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Jarvis and v167-v182: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
 console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + categoryIds.length + ' static + ' + moduleCategoryAssignments.length + ' module-owned + 1 System Center placements = ' + new Set(liveCategoryIds).size + ' unique IDs');
 console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
