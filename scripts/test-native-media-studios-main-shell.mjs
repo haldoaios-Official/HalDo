@@ -129,7 +129,7 @@ try {
   assert.equal(await musicRoot.evaluate(root => !!root.closest('.window')),false,
     'The real production host must not be mistaken for the legacy .window host.');
 
-  const musicKey = 'haldo_music_studio_pro_v1';
+  const musicKey = 'music_studio_pro_v1';
   const musicBeforeFailure = await page.evaluate(key => localStorage.getItem(key), 'haldo_' + musicKey);
   await page.evaluate(key => {
     const original = Storage.prototype.setItem;
