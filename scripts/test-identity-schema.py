@@ -48,23 +48,23 @@ db.execute(
 db.execute(
     "INSERT INTO webauthn_challenges "
     "(challenge_hash, purpose, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-    ("challenge-hash-test", "authentication", user_id, now, now + 60_000),
+    ("c" * 64, "authentication", user_id, now, now + 60_000),
 )
 db.execute(
     "INSERT INTO sessions "
     "(session_token_hash, user_id, csrf_token_hash, created_at, last_seen_at, expires_at) "
     "VALUES (?, ?, ?, ?, ?, ?)",
-    ("session-hash-test", user_id, "csrf-hash-test", now, now, now + 3_600_000),
+    ("s" * 64, user_id, "c" * 64, now, now, now + 3_600_000),
 )
 db.execute(
     "INSERT INTO recovery_codes (id, user_id, code_hash, created_at) VALUES (?, ?, ?, ?)",
-    ("recovery-test-0001", user_id, "recovery-code-hash", now),
+    ("recovery-test-0001", user_id, "r" * 64, now),
 )
 db.execute(
     "INSERT INTO auth_rate_limits "
     "(subject_hash, action, window_started_at, attempt_count, updated_at) "
     "VALUES (?, ?, ?, ?, ?)",
-    ("subject-hash-test", "login", now, 1, now),
+    ("i" * 64, "login", now, 1, now),
 )
 print("PASS User, credential, challenge, hashed session metadata, recovery code and rate-limit rows satisfy the schema.")
 
@@ -83,7 +83,7 @@ try:
     db.execute(
         "INSERT INTO webauthn_challenges "
         "(challenge_hash, purpose, user_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-        ("expired-challenge-hash", "registration", user_id, now, now),
+        ("e" * 64, "registration", user_id, now, now),
     )
     raise AssertionError("Challenge expiry must be after creation.")
 except sqlite3.IntegrityError:
@@ -91,16 +91,16 @@ except sqlite3.IntegrityError:
 
 db.execute(
     "UPDATE webauthn_challenges SET consumed_at = ? WHERE challenge_hash = ? AND consumed_at IS NULL AND expires_at > ?",
-    (now + 10, "challenge-hash-test", now + 10),
+    (now + 10, "c" * 64, now + 10),
 )
 assert db.execute(
     "SELECT consumed_at FROM webauthn_challenges WHERE challenge_hash = ?",
-    ("challenge-hash-test",),
+    ("c" * 64,),
 ).fetchone()[0] == now + 10
 try:
     db.execute(
         "UPDATE webauthn_challenges SET consumed_at = ? WHERE challenge_hash = ?",
-        (now + 20, "challenge-hash-test"),
+        (now + 20, "c" * 64),
     )
     raise AssertionError("A consumed challenge must never be consumed again.")
 except sqlite3.IntegrityError:
@@ -108,12 +108,12 @@ except sqlite3.IntegrityError:
 
 db.execute(
     "UPDATE recovery_codes SET consumed_at = ? WHERE code_hash = ? AND consumed_at IS NULL",
-    (now + 10, "recovery-code-hash"),
+    (now + 10, "r" * 64),
 )
 try:
     db.execute(
         "UPDATE recovery_codes SET consumed_at = ? WHERE code_hash = ?",
-        (now + 20, "recovery-code-hash"),
+        (now + 20, "r" * 64),
     )
     raise AssertionError("A consumed recovery code must never be consumed again.")
 except sqlite3.IntegrityError:
