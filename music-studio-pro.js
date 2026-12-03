@@ -358,7 +358,10 @@
           render();bind();
           say('Vollständiges Projekt „'+state.projectName+'“ geladen · '+records.length+' Audio-Dateien sicher wiederhergestellt.');
         }catch(e){
-          say('ZIP-Projekt-Import abgebrochen: '+e.message);
+          var importErrorMessage=e&&e.name==='QuotaExceededError'
+            ?'Der Browserspeicher ist voll (QuotaExceededError). Der bisherige Projektstand blieb erhalten.'
+            :String(e&&e.message||e);
+          say('ZIP-Projekt-Import abgebrochen: '+importErrorMessage);
         }finally{
           if(decodeCtx){try{await decodeCtx.close();}catch(e){}}
         }
