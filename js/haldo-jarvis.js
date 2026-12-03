@@ -74,6 +74,17 @@
       'Spracheingabe: ' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
       'KI-Backend: ' + (c.backendConfigured ? 'Endpunkt konfiguriert; Erreichbarkeit noch nicht geprüft' : 'nicht verbunden') + '.';
   }
+  function dateTimeSummary() {
+    var now = new Date();
+    return 'Es ist ' + now.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) +
+      ' Uhr am ' + now.toLocaleDateString('de-DE', {weekday:'long', year:'numeric', month:'long', day:'numeric'}) + '.';
+  }
+  function appListSummary() {
+    var names = registry().map(function (item) { return item.n || item.id; });
+    return names.length + ' Apps sind registriert: ' + names.slice(0, 24).join(', ') +
+      (names.length > 24 ? ' und ' + (names.length - 24) + ' weitere.' : '.');
+  }
+  var HELP_TEXT = 'Jarvis-Befehle: „Öffne Arztbuch“, „Starte Fahrschule“, „Öffne 3D Anatomie“, „Systemstatus“, „Wie spät ist es?“, „Welche Apps gibt es?“, „Lies die aktive App vor“, „Öffne Voice Hub“ und „Stop“. Für freie KI-Antworten muss ein sicherer HTTPS-KI-Backend-Dienst verbunden sein.';
   function resolveApp(query) {
     var q = normalize(query);
     var aliases = {
@@ -110,13 +121,19 @@
   }
   function setReply(message, type) {
     if (!root || !root.isConnected) return;
+    var reply = String(message || '');
     var box = root.querySelector('[data-jarvis-response]');
     if (box) {
-      box.textContent = String(message || '');
+      box.textContent = reply;
       box.setAttribute('data-state', type || 'info');
     }
     var status = root.querySelector('[data-jarvis-status]');
     if (status) status.textContent = type === 'error' ? 'Fehler' : type === 'working' ? 'Arbeite …' : 'Bereit';
+    if (type !== 'working' && reply && preferences().autoSpeak &&
+        H.VoiceHub && typeof H.VoiceHub.speak === 'function') {
+      try { H.VoiceHub.speak(reply); }
+      catch (error) { console.warn('[HalDo Jarvis] Gemeinsame Sprachausgabe:', error); }
+    }
   }
   function renderActivity() {
     if (!root || !root.isConnected) return;
@@ -160,22 +177,18 @@
     setReply('Befehl wird geprüft …', 'working');
 
     if (/^(hilfe|help|befehle|was kannst du)$/.test(q)) {
-      var help = 'Jarvis-Befehle: „Öffne Arztbuch“, „Starte Fahrschule“, „Öffne 3D Anatomie“, „Systemstatus“, „Wie spät ist es?“, „Welche Apps gibt es?“, „Lies die aktive App vor“, „Öffne Voice Hub“ und „Stop“. Für freie KI-Antworten muss ein sicherer HTTPS-KI-Backend-Endpunkt verbunden sein.';
-      setReply(help); addActivity('Hilfe anzeigen', 'Befehlsübersicht ausgegeben'); return help;
+      setReply(HELP_TEXT); addActivity('Hilfe anzeigen', 'Befehlsübersicht ausgegeben'); return HELP_TEXT;
     }
     if (/^(status|systemstatus|system status|statusbericht|wie geht es dem system)$/.test(q)) {
       var status = statusSummary(); setReply(status); addActivity('Systemstatus', 'Lokale Verfügbarkeit abgefragt'); return status;
     }
     if (/(wie spaet|wie spat|uhrzeit|welcher tag|welches datum|datum heute)/.test(q)) {
-      var now = new Date();
-      var time = 'Es ist ' + now.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) +
-        ' Uhr am ' + now.toLocaleDateString('de-DE', {weekday:'long', year:'numeric', month:'long', day:'numeric'}) + '.';
+      var time = dateTimeSummary();
       setReply(time); addActivity('Datum und Uhrzeit', 'Lokale Browserzeit gelesen'); return time;
     }
     if (/^(welche apps|zeige apps|app liste|app-liste|liste der apps)$/.test(q)) {
       var names = registry().map(function (item) { return item.n || item.id; });
-      var appList = names.length + ' Apps sind registriert: ' + names.slice(0, 24).join(', ') +
-        (names.length > 24 ? ' und ' + (names.length - 24) + ' weitere.' : '.');
+      var appList = appListSummary();
       setReply(appList); addActivity('App-Registry abfragen', names.length + ' Einträge'); return appList;
     }
     if (/^(vorlesen|lies aktive app|lies die aktive app vor|lies das fenster vor)$/.test(q)) {
@@ -406,6 +419,9 @@
   try {
     if (H.AppVoice && typeof H.AppVoice.command === 'function') {
       H.AppVoice.command('jarvis-status', ['jarvis status','systemstatus jarvis','wie geht es jarvis'], function () { return statusSummary(); });
+      H.AppVoice.command('jarvis-help', ['jarvis hilfe','jarvis hilf mir','jarvis befehle'], function () { return HELP_TEXT; });
+      H.AppVoice.command('jarvis-date-time', ['jarvis wie spät ist es','jarvis uhrzeit','jarvis aktuelles datum'], function () { return dateTimeSummary(); });
+      H.AppVoice.command('jarvis-app-list', ['jarvis welche apps','jarvis zeige apps','jarvis app liste'], function () { return appListSummary(); });
     }
   } catch (error) { console.warn('[HalDo Jarvis] Sprachbefehl konnte nicht registriert werden:', error); }
 
