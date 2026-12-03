@@ -52,7 +52,7 @@ The first Worker deployment will therefore use its Cloudflare `workers.dev` host
 1. A Cloudflare account and account ID.
 2. A narrowly scoped Cloudflare API token with the Workers deployment permissions required by Wrangler.
 3. GitHub Actions repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, configured by the repository owner.
-4. An explicit production deployment approval. The validation workflow in this PR does not deploy.
+4. An explicit production deployment approval. `.github/workflows/deploy-cloudflare-workers.yml` is manual-only, accepts deployment only from `main` after the `yes` confirmation, and requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The validation workflow does not deploy.
 5. A later custom-domain decision, if the public HalDo URL should move away from the existing GitHub Pages address.
 
 Never commit account tokens, API tokens, provider keys, session secrets, or `.dev.vars` files. Cloudflare plaintext `vars` are configuration, not secret storage; sensitive values must be Cloudflare Worker Secrets or an appropriate Secrets Store binding.
