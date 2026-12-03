@@ -147,6 +147,9 @@
   }
 
   function grantConsent(appId, mode) {
+    if (!navigator.userActivation || !navigator.userActivation.isActive) {
+      return { ok:false, status:"user-activation-required" };
+    }
     if (!appId || String(appId) !== String(activeAppId) || !SENSOR_MODES.includes(mode) || !adapters.has(mode)) {
       return { ok:false, status:"invalid-consent-request" };
     }
@@ -384,7 +387,7 @@
             ? '<button type="button" class="hc-btn" data-control-disable="' + mode.id + '">Deaktivieren</button>'
             : !mode.consented
               ? '<button type="button" class="hc-btn hc-primary" data-control-consent="' + mode.id + '">Für aktive App freigeben</button>'
-              : '<button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button>';
+              : '<div class="hc-actions"><button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button><button type="button" class="hc-btn" data-control-revoke="' + mode.id + '">Freigabe entziehen</button></div>';
       return '<div class="hc-mode"><div><strong>' + MODE_LABELS[mode.id] + '</strong><div class="hc-muted">' + state + '</div></div>' + action + '</div>';
     }).join("");
     panel.innerHTML =
@@ -434,6 +437,12 @@
       if (button.dataset.controlConsent) {
         var consentResult = grantConsent(activeAppId, button.dataset.controlConsent);
         if (feedback && panel) feedback.textContent = consentResult.ok ? "Sensorzugriff für diese App freigegeben. Du kannst den Modus jetzt separat starten." : "Die App-Freigabe konnte nicht erteilt werden.";
+        refreshPanel();
+        return;
+      }
+      if (button.dataset.controlRevoke) {
+        revokeConsent(activeAppId, button.dataset.controlRevoke);
+        if (feedback && panel) feedback.textContent = "Sensorfreigabe für diese App entzogen.";
         refreshPanel();
         return;
       }
