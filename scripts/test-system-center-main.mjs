@@ -215,6 +215,55 @@ try {
   await center.getByRole('heading', { name:'Systemprüfung', exact:true }).waitFor();
   pass('Systemdiagnose zeigt neun technische Verfügbarkeitsprüfungen.');
 
+  const geoQuizContract = await page.evaluate(() => ({
+    registryEntry:window.HalDo.Registry.featured.some((entry) => entry.id === 'geo-quiz'),
+    canonicalRoute:window.HalDo.SystemV157.routes().includes('geo-quiz'),
+    legacyRoute:window.HalDo.SystemV157.routes().includes('geoquiz'),
+    realHandler:typeof window.HalDo.GeoQuiz?.open === 'function'
+  }));
+  assert.deepEqual(geoQuizContract, {
+    registryEntry:true,
+    canonicalRoute:true,
+    legacyRoute:true,
+    realHandler:true
+  });
+  await page.evaluate(() => window.HalDo.GeoQuiz.open());
+  const geoQuizCandidate = page.locator('.win-pro').last();
+  await geoQuizCandidate.getByText('Hauptstadt von Frankreich?', {exact:true}).waitFor();
+  const geoQuizWindowId = await geoQuizCandidate.getAttribute('id');
+  assert.ok(geoQuizWindowId, 'Geo-Quiz window must have a stable window ID.');
+  const geoQuiz = page.locator('.win-pro[id="' + geoQuizWindowId + '"]');
+  assert.equal(await geoQuiz.locator('[data-ans]').count(), 4);
+  await geoQuiz.locator('[data-ans="1"]').click();
+  await page.waitForTimeout(1100);
+  const geoQuizAfterAnswer = await geoQuiz.evaluate((win) => ({
+    question:win.querySelector('h3')?.textContent || null,
+    answers:[...win.querySelectorAll('[data-ans]')].map((button) => ({
+      index:button.getAttribute('data-ans'),
+      text:button.textContent,
+      pointerEvents:button.style.pointerEvents
+    }))
+  }));
+  const geoQuizWindowSnapshot = await page.evaluate(() => ({
+    windows:[...document.querySelectorAll('.win-pro')].map((win)=>({
+      id:win.id,
+      title:win.querySelector('.win-title-pro')?.innerText,
+      text:win.innerText.slice(0,240)
+    }))
+  }));
+  assert.equal(
+    geoQuizAfterAnswer.question,
+    'Größtes Land der Erde?',
+    'Geo-Quiz did not advance after selecting Paris: ' +
+      JSON.stringify({
+        windowId:geoQuizWindowId,
+        windows:geoQuizWindowSnapshot.windows,
+        state:geoQuizAfterAnswer,
+        browserErrors:pageErrors
+      })
+  );
+  pass('Geo-Quiz: kanonische Registry-ID und Dispatcherroute vorhanden; echte Quizfrage beantwortet und Fortschritt geprüft.');
+
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im System-Center-Smoke-Test.');
   console.log('HalDo main System Center: ' + checks.length + '/' + checks.length + ' checks passed.');
