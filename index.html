@@ -2071,7 +2071,7 @@ HalDo.Tasks = (() => {
 HalDo.Notes = (() => {
   const KEY = 'haldo_notes_v1';
   const all = () => HalDo.Store.get(KEY, []);
-  const save = (arr) => HalDo.Store.set(KEY, arr);
+  const save = (arr) => HalDo.Store.setOrThrow(KEY, arr);
   const add = (title, body, opts = {}) => {
     const ns = all();
     const n = { id: 'n_' + Date.now(), title, body, cat: opts.cat || 'Allgemein', ts: Date.now() };
@@ -2124,14 +2124,23 @@ HalDo.Notes = (() => {
         const t = root.querySelector('#nt-title').value.trim();
         const b = root.querySelector('#nt-body').value.trim();
         if (!t && !b) return;
-        add(t, b); HalDo.Sound.play('success'); HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
-        render(root);
+        try {
+          add(t, b);
+          HalDo.Sound.play('success');
+          HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
+          render(root);
+        } catch (error) {
+          HalDo.Toast.show('Notiz konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error');
+        }
       };
       root.querySelector('#nt-cancel').onclick = () => render(root);
     };
     root.querySelectorAll('[data-del]').forEach(el => el.onclick = (e) => {
       e.stopPropagation();
-      if (confirm('Löschen?')) { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root, q); }
+      if (confirm('Löschen?')) {
+        try { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root, q); }
+        catch (error) { HalDo.Toast.show('Notiz konnte nicht gelöscht werden: ' + (error && error.message || error), 3000, 'error'); }
+      }
     });
     root.querySelectorAll('[data-edit]').forEach(el => el.onclick = () => {
       const n = all().find(x => x.id === el.dataset.edit);
@@ -2150,7 +2159,8 @@ HalDo.Notes = (() => {
         const ns = all(); const x = ns.find(y => y.id === n.id);
         x.title = root.querySelector('#nt-title').value.trim();
         x.body = root.querySelector('#nt-body').value.trim();
-        save(ns); HalDo.Sound.play('success'); render(root, q);
+        try { save(ns); HalDo.Sound.play('success'); render(root, q); }
+        catch (error) { HalDo.Toast.show('Änderung konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error'); }
       };
       root.querySelector('#nt-cancel').onclick = () => render(root, q);
     });
@@ -2337,7 +2347,7 @@ HalDo.Goals = (() => {
 HalDo.Journal = (() => {
   const KEY = 'haldo_journal_v1';
   const all = () => HalDo.Store.get(KEY, []);
-  const save = (arr) => HalDo.Store.set(KEY, arr);
+  const save = (arr) => HalDo.Store.setOrThrow(KEY, arr);
   const write = (title, content, mood = '😊', tags = []) => {
     const js = all();
     const e = { id: 'j_' + Date.now(), title, content, mood, tags, ts: Date.now(), date: new Date().toISOString().slice(0, 10) };
@@ -2408,13 +2418,22 @@ HalDo.Journal = (() => {
         const t = root.querySelector('#jn-title').value.trim();
         const b = root.querySelector('#jn-body').value.trim();
         if (!t && !b) return;
-        write(t, b, selectedMood); HalDo.Sound.play('success'); HalDo.Toast.show('📓 Eintrag gespeichert', 1200, 'success');
-        render(root);
+        try {
+          write(t, b, selectedMood);
+          HalDo.Sound.play('success');
+          HalDo.Toast.show('📓 Eintrag gespeichert', 1200, 'success');
+          render(root);
+        } catch (error) {
+          HalDo.Toast.show('Journal-Eintrag konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error');
+        }
       };
       root.querySelector('#jn-cancel').onclick = () => render(root);
     };
     root.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
-      if (confirm('Eintrag löschen?')) { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root); }
+      if (confirm('Eintrag löschen?')) {
+        try { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root); }
+        catch (error) { HalDo.Toast.show('Journal-Eintrag konnte nicht gelöscht werden: ' + (error && error.message || error), 3000, 'error'); }
+      }
     });
   };
 
@@ -4424,16 +4443,16 @@ HalDo.ApiKeys = {
     ];
     const STORE = 'haldo_api_keys_v1';
     const load = () => HalDo.Store.get(STORE, {});
-    const save = (k, v) => { const all = load(); all[k] = v; HalDo.Store.set(STORE, all); };
-    const remove = (k) => { const all = load(); delete all[k]; HalDo.Store.set(STORE, all); };
+    const save = (k, v) => { const all = load(); all[k] = v; return HalDo.Store.setOrThrow(STORE, all); };
+    const remove = (k) => { const all = load(); delete all[k]; return HalDo.Store.setOrThrow(STORE, all); };
 
     const render = (root) => {
       const keys = load();
       root.innerHTML = `
         <div style="padding:4px">
           <div style="padding:12px;background:rgba(255,180,60,.1);border-radius:12px;margin-bottom:12px;border:1px solid rgba(255,180,60,.3);font-size:11px;line-height:1.6">
-            🔐 <strong>Deine Keys werden NUR lokal auf deinem Gerät gespeichert.</strong><br>
-            Sie verlassen niemals dein Gerät. Bei öffentlichem Computer: nicht eingeben!
+            🔐 <strong>Keys liegen im lokalen Browser-Speicher und sind dort nicht verschlüsselt.</strong><br>
+            Nicht auf öffentlichen oder geteilten Geräten verwenden. Der JSON-Export enthält die Keys im Klartext; bei Nutzung eines Anbieters kann der jeweilige Schlüssel an diesen Dienst gesendet werden.
           </div>
           ${PROVIDERS.map(p => {
             const hasKey = keys[p.id];
@@ -4461,14 +4480,19 @@ HalDo.ApiKeys = {
         const p = b.dataset.save;
         const inp = root.querySelector(`[data-provider="${p}"]`);
         if (inp.value.trim()) {
-          save(p, inp.value.trim());
-          HalDo.Sound.play('success');
-          HalDo.Toast.show('🔐 ' + PROVIDERS.find(x => x.id === p).n + ' gespeichert', 1500, 'success');
-          render(root);
+          try {
+            save(p, inp.value.trim());
+            HalDo.Sound.play('success');
+            HalDo.Toast.show('🔐 ' + PROVIDERS.find(x => x.id === p).n + ' gespeichert', 1500, 'success');
+            render(root);
+          } catch (error) {
+            HalDo.Toast.show('API-Key konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error');
+          }
         }
       });
       root.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
-        remove(b.dataset.del); HalDo.Sound.play('tap'); render(root);
+        try { remove(b.dataset.del); HalDo.Sound.play('tap'); render(root); }
+        catch (error) { HalDo.Toast.show('API-Key konnte nicht gelöscht werden: ' + (error && error.message || error), 3000, 'error'); }
       });
       root.querySelector('#ak-export').onclick = () => {
         const blob = new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' });
@@ -5207,9 +5231,15 @@ HalDo.Camera = {
         const url = c.toDataURL('image/jpeg', 0.7);
         const photos = HalDo.Store.get('photos_v1', []);
         photos.unshift({ url, ts: Date.now() });
-        HalDo.Store.set('photos_v1', photos.slice(0, 50));
-        HalDo.Sound.play('success');
-        renderPhotos();
+        try {
+          HalDo.Store.setOrThrow('photos_v1', photos.slice(0, 50));
+          HalDo.Sound.play('success');
+          HalDo.Toast.show('Foto gespeichert.', 1800, 'success');
+          renderPhotos();
+        } catch (error) {
+          HalDo.Toast.show('Foto konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error');
+          renderPhotos();
+        }
       };
       document.getElementById('cam-switch').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; start(); };
       const renderPhotos = () => {
@@ -5223,7 +5253,11 @@ HalDo.Camera = {
         document.querySelectorAll('[data-del-photo]').forEach(el => el.onclick = () => {
           const photos = HalDo.Store.get('photos_v1', []);
           photos.splice(parseInt(el.dataset.delPhoto), 1);
-          HalDo.Store.set('photos_v1', photos); renderPhotos();
+          try { HalDo.Store.setOrThrow('photos_v1', photos); renderPhotos(); }
+          catch (error) {
+            HalDo.Toast.show('Foto konnte nicht gelöscht werden: ' + (error && error.message || error), 3000, 'error');
+            renderPhotos();
+          }
         });
       };
       renderPhotos();
@@ -13719,7 +13753,7 @@ var apps=[
 {id:'mindmap',title:'HalDo Mindmap Pro',icon:'🧠',welcome:'Willkommen bei HalDo Mindmap Pro',desc:'Ideen, Themenzweige und nächste Schritte sammeln',key:'v165_mindmap',fields:[['title','Gedanke / Hauptthema'],['branch','Themenzweig'],['details','Details / nächste Schritte']],statuses:['Offen','In Arbeit','Erledigt']}
 ];
 function read(app){var value=H.Store.get(app.key,[]);return Array.isArray(value)?value:[];}
-function write(app,value){H.Store.set(app.key,value);}
+function write(app,value){return H.Store.set(app.key,value)===true;}
 function openApp(app){
 var rootId=uid();
 H.Win.open(app.icon+' '+app.title,'<div id="'+rootId+'" style="padding:12px;font:13px system-ui;color:var(--text);height:100%;overflow:auto"></div>',{w:700,h:700});
@@ -13732,11 +13766,11 @@ var visible=all.filter(function(item){return (JSON.stringify(item)).toLowerCase(
 var form=app.fields.map(function(field){return '<input name="'+field[0]+'" maxlength="180" placeholder="'+field[1]+'" required class="h165-field" style="width:100%;padding:10px;margin:4px 0;border-radius:9px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(255,255,255,.2))">';}).join('');
 var cards=visible.map(function(item){return '<article style="padding:12px;margin:8px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:rgba(255,255,255,.04)"><b>'+esc(item.title)+'</b><div style="opacity:.7;font-size:11px;margin:5px 0">'+app.fields.slice(1).map(function(field){return esc(item[field[0]]||'');}).filter(Boolean).join(' · ')+'</div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><select data-status="'+esc(item.id)+'" style="padding:7px;border-radius:8px;background:#172033;color:white">'+app.statuses.map(function(status){return '<option '+(status===item.status?'selected':'')+'>'+status+'</option>';}).join('')+'</select><button data-delete="'+esc(item.id)+'" class="chip">Löschen</button></div></article>';}).join('');
 root.innerHTML='<section style="padding:16px;border-radius:16px;background:linear-gradient(120deg,rgba(14,165,233,.18),rgba(168,85,247,.18));margin-bottom:12px"><h2 style="margin:0 0 5px;color:var(--accent,#67e8f9)">'+app.icon+' '+app.welcome+'</h2><div style="opacity:.72;font-size:11px">'+app.desc+'</div></section><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0"><div class="card"><b>'+all.length+'</b><div style="font-size:10px;opacity:.7">Einträge</div></div><div class="card"><b>'+all.filter(function(x){return x.status===app.statuses[0];}).length+'</b><div style="font-size:10px;opacity:.7">'+app.statuses[0]+'</div></div><div class="card"><b>'+all.filter(function(x){return x.status===app.statuses[app.statuses.length-1];}).length+'</b><div style="font-size:10px;opacity:.7">'+app.statuses[app.statuses.length-1]+'</div></div></div><form id="'+rootId+'-form" class="card" style="padding:12px"><b>＋ Neuer Eintrag</b>'+form+'<button class="chip active" style="margin-top:7px">Speichern</button></form><div style="display:flex;gap:7px;margin:12px 0"><input id="'+rootId+'-search" placeholder="Suchen …" value="'+esc(query)+'" style="flex:1;min-width:0;padding:9px;border-radius:8px;background:rgba(0,0,0,.2);color:inherit;border:1px solid var(--border,rgba(255,255,255,.2))"><button id="'+rootId+'-export" class="chip">JSON Export</button></div><div>'+(cards||'<div style="text-align:center;padding:24px;opacity:.6">Noch keine Einträge vorhanden.</div>')+'</div><p style="font-size:10px;opacity:.55">Daten werden lokal in diesem Browser gespeichert. Keine automatische Cloud-Synchronisierung.</p>';
-root.querySelector('#'+rootId+'-form').onsubmit=function(event){event.preventDefault();var data=new FormData(event.currentTarget);var item={id:uid(),status:app.statuses[0],created:Date.now()};app.fields.forEach(function(field){item[field[0]]=String(data.get(field[0])||'').trim();});if(!item.title)return;var list=read(app);list.unshift(item);write(app,list);render();};
+root.querySelector('#'+rootId+'-form').onsubmit=function(event){event.preventDefault();var data=new FormData(event.currentTarget);var item={id:uid(),status:app.statuses[0],created:Date.now()};app.fields.forEach(function(field){item[field[0]]=String(data.get(field[0])||'').trim();});if(!item.title)return;var list=read(app);list.unshift(item);if(!write(app,list)){H.Toast?.show?.('Eintrag konnte nicht gespeichert werden. Browser-Speicher prüfen.',3000,'error');return;}render();};
 root.querySelector('#'+rootId+'-search').oninput=function(event){query=event.target.value;var cursor=query.length;render();var input=root.querySelector('#'+rootId+'-search');input.focus();input.setSelectionRange(cursor,cursor);};
 root.querySelector('#'+rootId+'-export').onclick=function(){exportData(app.id+'-haldo.json',read(app));};
-root.querySelectorAll('[data-status]').forEach(function(select){select.onchange=function(){var list=read(app);var item=list.find(function(x){return x.id===select.dataset.status;});if(item){item.status=select.value;write(app,list);render();}};});
-root.querySelectorAll('[data-delete]').forEach(function(button){button.onclick=function(){if(!confirm('Eintrag wirklich löschen?'))return;write(app,read(app).filter(function(x){return x.id!==button.dataset.delete;}));render();};});
+root.querySelectorAll('[data-status]').forEach(function(select){select.onchange=function(){var list=read(app);var item=list.find(function(x){return x.id===select.dataset.status;});if(item){item.status=select.value;if(!write(app,list))H.Toast?.show?.('Status konnte nicht gespeichert werden.',3000,'error');render();}};});
+root.querySelectorAll('[data-delete]').forEach(function(button){button.onclick=function(){if(!confirm('Eintrag wirklich löschen?'))return;if(!write(app,read(app).filter(function(x){return x.id!==button.dataset.delete;})))H.Toast?.show?.('Eintrag konnte nicht gelöscht werden.',3000,'error');render();};});
 }
 render();
 },80);
@@ -13767,6 +13801,7 @@ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){retur
 function uid(){return 'h166-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
 function openWindow(title,id,w,h){H.Win.open(title,'<div id="'+id+'" style="height:100%;overflow:auto;padding:14px;color:var(--text,#eef5ff);box-sizing:border-box"></div>',{w:w||700,h:h||680});}
 function download(name,data,type){var blob=new Blob([data],{type:type||'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(url);},1200);}
+function storageError(message){try{if(H.Toast&&typeof H.Toast.show==='function')H.Toast.show(String(message),3000,'error');else console.warn('[HalDo v166]',message);}catch(_){console.warn('[HalDo v166]',message);}}
 var css='<style>.h166{font:13px/1.5 system-ui,sans-serif}.h166 *{box-sizing:border-box}.h166 .hero{padding:15px;border:1px solid rgba(90,190,255,.28);border-radius:15px;background:linear-gradient(120deg,rgba(14,165,233,.18),rgba(139,92,246,.18));margin-bottom:12px}.h166 .muted{opacity:.68;font-size:11px}.h166 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.h166 .card{padding:12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:12px;background:rgba(255,255,255,.045);margin:8px 0}.h166 input,.h166 textarea,.h166 select{width:100%;padding:10px;border:1px solid var(--border,rgba(255,255,255,.18));border-radius:9px;background:rgba(0,0,0,.2);color:inherit;font:inherit;margin:4px 0}.h166 button,.h166 .btn{padding:9px 12px;border:1px solid rgba(100,190,255,.35);border-radius:9px;background:rgba(20,130,210,.16);color:inherit;cursor:pointer;margin:3px}.h166 button.primary{background:linear-gradient(120deg,#087fae,#6546b8);border:0}.h166 button.danger{border-color:rgba(255,100,120,.4)}.h166 .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.h166 .row>*{flex:1;min-width:100px}.h166 .keygrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.h166 .keygrid button{margin:0;padding:10px 2px;min-height:42px}.h166 .keygrid button.wide{grid-column:span 2}.h166 .preview{white-space:pre-wrap;overflow:auto;max-height:210px;padding:10px;background:rgba(0,0,0,.22);border-radius:9px}.h166 label{display:block;margin-top:7px}@media(max-width:560px){.h166 .keygrid{grid-template-columns:repeat(5,minmax(0,1fr))}}</style>';
 /* G — Haushalt & Familie: Aufgaben, Fälligkeiten und Status lokal verwalten. */
 var household={
@@ -13775,15 +13810,15 @@ open:function(){
 var id=uid();openWindow(this.icon+' '+this.title,id,720,700);
 setTimeout(function(){var root=document.getElementById(id);if(!root)return;var filter='Alle';
 function read(){var x=H.Store.get(household.key,[]);return Array.isArray(x)?x:[];}
-function write(x){H.Store.set(household.key,x);}
+function write(x){return H.Store.set(household.key,x)===true;}
 function render(){
 var all=read(),shown=all.filter(function(x){return filter==='Alle'||x.status===filter;});
 root.innerHTML=css+'<div class="h166"><div class="hero"><b style="font-size:18px">🏠 Willkommen bei HalDo Haushaltsmanager Pro</b><div class="muted">Haushaltsaufgaben, Termine und Zuständigkeiten – lokal auf diesem Gerät</div></div><div class="grid"><div class="card"><b>'+all.length+'</b><div class="muted">Aufgaben insgesamt</div></div><div class="card"><b>'+all.filter(function(x){return x.status==='Offen';}).length+'</b><div class="muted">Offen</div></div><div class="card"><b>'+all.filter(function(x){return x.status==='Erledigt';}).length+'</b><div class="muted">Erledigt</div></div></div><form id="h166-home-form" class="card"><b>＋ Neue Haushaltsaufgabe</b><label>Aufgabe</label><input name="title" maxlength="120" required placeholder="z. B. Küche aufräumen"><div class="row"><div><label>Bereich</label><select name="area"><option>Küche</option><option>Bad</option><option>Wohnzimmer</option><option>Einkauf</option><option>Finanzen</option><option>Garten</option><option>Sonstiges</option></select></div><div><label>Zuständig</label><input name="person" maxlength="80" placeholder="Name"></div><div><label>Fällig am</label><input name="due" type="date"></div></div><button class="primary">Aufgabe speichern</button></form><div class="row"><select id="h166-home-filter"><option>Alle</option><option>Offen</option><option>In Arbeit</option><option>Erledigt</option></select><button id="h166-home-export">JSON exportieren</button></div>'+ (shown.length?shown.map(function(x){return '<div class="card"><div class="row"><b>'+esc(x.title)+'</b><span class="muted">'+esc(x.area)+' · '+esc(x.person||'Ohne Zuständigkeit')+'</span></div><div class="muted">Fällig: '+esc(x.due||'Kein Datum')+'</div><div class="row"><select data-home-status="'+esc(x.id)+'"><option '+(x.status==='Offen'?'selected':'')+'>Offen</option><option '+(x.status==='In Arbeit'?'selected':'')+'>In Arbeit</option><option '+(x.status==='Erledigt'?'selected':'')+'>Erledigt</option></select><button class="danger" data-home-delete="'+esc(x.id)+'">Löschen</button></div></div>';}).join(''):'<div class="card muted">Keine Aufgaben in diesem Filter.</div>')+'<p class="muted">Die Einträge bleiben im lokalen HalDo-Speicher dieses Browsers. Keine Familien-Cloud oder gemeinsame Synchronisierung aktiviert.</p></div>';
-root.querySelector('#h166-home-form').onsubmit=function(e){e.preventDefault();var f=new FormData(e.currentTarget),title=String(f.get('title')||'').trim();if(!title)return;var a=read();a.unshift({id:uid(),title:title,area:String(f.get('area')),person:String(f.get('person')||'').trim(),due:String(f.get('due')||''),status:'Offen',createdAt:Date.now()});write(a);render();};
+root.querySelector('#h166-home-form').onsubmit=function(e){e.preventDefault();var f=new FormData(e.currentTarget),title=String(f.get('title')||'').trim();if(!title)return;var a=read();a.unshift({id:uid(),title:title,area:String(f.get('area')),person:String(f.get('person')||'').trim(),due:String(f.get('due')||''),status:'Offen',createdAt:Date.now()});if(!write(a)){storageError('Haushaltsaufgabe konnte nicht gespeichert werden. Browser-Speicher prüfen.');return;}render();};
 root.querySelector('#h166-home-filter').value=filter;root.querySelector('#h166-home-filter').onchange=function(e){filter=e.target.value;render();};
 root.querySelector('#h166-home-export').onclick=function(){download('haldo-haushalt.json',JSON.stringify(read(),null,2),'application/json');};
-root.querySelectorAll('[data-home-status]').forEach(function(el){el.onchange=function(){var a=read(),x=a.find(function(z){return z.id===el.dataset.homeStatus;});if(x){x.status=el.value;write(a);render();}};});
-root.querySelectorAll('[data-home-delete]').forEach(function(el){el.onclick=function(){if(!confirm('Aufgabe wirklich löschen?'))return;write(read().filter(function(x){return x.id!==el.dataset.homeDelete;}));render();};});
+root.querySelectorAll('[data-home-status]').forEach(function(el){el.onchange=function(){var a=read(),x=a.find(function(z){return z.id===el.dataset.homeStatus;});if(x){x.status=el.value;if(!write(a))storageError('Aufgabenstatus konnte nicht gespeichert werden.');render();}};});
+root.querySelectorAll('[data-home-delete]').forEach(function(el){el.onclick=function(){if(!confirm('Aufgabe wirklich löschen?'))return;if(!write(read().filter(function(x){return x.id!==el.dataset.homeDelete;})))storageError('Haushaltsaufgabe konnte nicht gelöscht werden.');render();};});
 }render();},80);
 }
 };
