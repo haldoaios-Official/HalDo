@@ -7,6 +7,7 @@
 # Dedicated anatomy launcher regression is kept in this contract.
 # Include modern PWA metadata in the anatomy integration contract.
 # Verify the visible identity as well as the launcher route.
+# Include the AI Memory Chromium regression when its dedicated test flow changes.
 name: Validate HalDo App Inventory Audit
 
 on:
