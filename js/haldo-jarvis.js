@@ -264,7 +264,8 @@
   function consumeApproval(approval, skill, context) {
     if (!approval || !issuedApprovals.has(approval) || consumedApprovals.has(approval)) return false;
     if (approval.skillId !== skill.id || approval.expiresAt < Date.now()) return false;
-    if (approval.contextFingerprint !== contextFingerprint(context)) return false;
+    var fingerprint = contextFingerprint(context);
+    if (fingerprint === null || approval.contextFingerprint !== fingerprint) return false;
     consumedApprovals.add(approval);
     return true;
   }
@@ -292,9 +293,13 @@
         '\\n\\nNur „OK“ führt diese Aktion einmalig aus.');
     } catch (_) { approved = false; }
     if (!approved) return {ok:false, status:'denied', message:'Aktion wurde nicht freigegeben und nicht ausgeführt.'};
+    var fingerprint = contextFingerprint(context);
+    if (fingerprint === null) {
+      return {ok:false, status:'invalid-context', message:'Der Aktionskontext ist nicht sicher prüfbar; der Skill wurde nicht ausgeführt.'};
+    }
     var approval = Object.freeze({
       skillId:skill.id,
-      contextFingerprint:contextFingerprint(context),
+      contextFingerprint:fingerprint,
       expiresAt:Date.now() + 10000
     });
     issuedApprovals.add(approval);
