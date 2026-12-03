@@ -41,7 +41,16 @@ function handleJarvisApi(request, url) {
 
   if (route === "/chat") {
     if (request.method !== "POST") return methodNotAllowed("POST");
-    // Deliberately do not read the request body or call any upstream provider.
+
+    // Reject cross-origin and origin-less browser submissions before a future
+    // session/CSRF handler is reached. The route remains fail-closed below.
+    const origin = request.headers.get("Origin");
+    if (!origin || origin !== url.origin) {
+      return json(403, { ok: false, code: "origin_rejected" });
+    }
+
+    // Deliberately do not read the request body or call any upstream provider
+    // until authenticated sessions, CSRF validation, and provider policy exist.
     return json(503, {
       ok: false,
       code: "backend_not_configured"
