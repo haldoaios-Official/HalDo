@@ -480,12 +480,12 @@
       "category": "Z",
       "name": "Code-Editor",
       "sourceFile": "index.html",
-      "sourceMarker": "HalDo.CodeEditor =",
-      "sourceLine": 7821,
-      "classification": "unsafe-in-page-code-execution",
-      "launcher": "Inline-Codefeld, lokale Speicherung und eval() in der Hauptseite",
-      "finding": "Führt eingegebenen Code per eval() im selben Browserkontext aus. Das ist ein Sicherheitsblocker für eine professionelle Veröffentlichung.",
-      "nextAction": "Ausführung vollständig in isolierten Worker/Sandbox-Kontext ohne Zugriff auf HalDo-Session, DOM, Secrets oder lokalen Speicher verlagern; CSP- und Escape-Tests."
+      "sourceMarker": "new Worker(activeUrl)",
+      "sourceLine": 8079,
+      "classification": "worker-execution-network-enabled",
+      "launcher": "Code-Editor-Oberfläche mit Run/Stop/Save/Clear; eingegebener Code läuft in einem separaten Web Worker.",
+      "finding": "Die direkte eval()-Ausführung im Hauptfenster wurde durch einen separaten Web Worker ersetzt. Der Worker hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff und wird nach fünf Sekunden beendet. Netzwerk- und IndexedDB-APIs können im Worker weiterhin verfügbar sein; dies ist eine begrenzte Ausführungsisolation, keine vollständige Sandbox für nicht vertrauenswürdigen Code.",
+      "nextAction": "Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten."
     },
     {
       "id": "terminal",
