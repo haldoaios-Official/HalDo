@@ -162,7 +162,7 @@ assert.ok(categoryMapSource.includes("P: ['privacy-center']"));
 assert.ok(categoryMapSource.includes('var seen = Object.create(null)'));
 
 assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 141,
-  'Live category mapping must contain 131 placements from static, module-owned apps and the System Center extension');
+  'Live category mapping must contain 141 placements from static, module-owned apps and the System Center extension');
 assert.equal(new Set(liveCategoryIds).size, 141, 'Live category mapping must contain 141 unique IDs');
 
 const registrySet = new Set(registryIds);
