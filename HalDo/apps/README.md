@@ -4,5 +4,7 @@ Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jede
 
 - `music-studio-pro/` – Musikstudio und lokale Projekt-Portabilität
 - `video-studio-pro/` – Videostudio
+- `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose
+- `jarvis/` – eigenständiger Sprach-/Skill-Assistent mit Freigabestufen
 
 Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launcher-Integration ergänzt.
