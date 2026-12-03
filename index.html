@@ -10884,8 +10884,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     catch (_) { return fallback; }
   };
   var storeSet = function(key, value){
-    try { H.Store.set(key, value); return true; }
-    catch (error) { notify('Speichern nicht möglich: ' + (error && error.message || error), 'error'); return false; }
+    try {
+      if (typeof H.Store.setOrThrow === 'function') H.Store.setOrThrow(key, value);
+      else if (H.Store.set(key, value) === false) throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+      return true;
+    } catch (error) {
+      notify('Speichern nicht möglich: ' + (error && error.message || error), 'error');
+      return false;
+    }
   };
 
   /* ------------------------------------------------------------
@@ -10984,21 +10990,29 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           <div class="hdp153-foot">${esc(permissionLabel())}. Erinnerungen werden geprüft, solange diese App geöffnet ist. Für zuverlässige Hintergrund-Erinnerungen wäre später ein Push-/Serverdienst nötig.</div>`;
       };
       var checkDue = function(){
-        if (!root.isConnected) return;
+        if (!root.isConnected) return false;
         var items = read();
+        var dueTitles = [];
         var changed = false;
         var now = Date.now();
         items.forEach(function(item){
           if (!item.done && item.dueAt && item.dueAt <= now && !item.notifiedAt){
             item.notifiedAt = now;
             changed = true;
-            notify('⏰ Erinnerung: ' + item.title, 'success');
-            if ('Notification' in window && Notification.permission === 'granted'){
-              try { new Notification('HalDo Erinnerung', {body:item.title, tag:'haldo-'+item.id}); } catch(_) {}
-            }
+            dueTitles.push(item.title);
           }
         });
-        if (changed){ write(items); render(); }
+        if (changed){
+          if (!write(items)) return false;
+          render();
+          dueTitles.forEach(function(title){
+            notify('⏰ Erinnerung: ' + title, 'success');
+            if ('Notification' in window && Notification.permission === 'granted'){
+              try { new Notification('HalDo Erinnerung', {body:title, tag:'haldo-reminder-'+title}); } catch(_) {}
+            }
+          });
+        }
+        return true;
       };
       root.addEventListener('submit', function(event){
         var form = event.target.closest('[data-rem-form]');
@@ -11034,10 +11048,11 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           Notification.requestPermission().then(function(permission){ notify(permission === 'granted' ? 'Browser-Hinweise aktiviert.' : 'Keine Berechtigung erteilt.', permission === 'granted' ? 'success' : 'error'); render(); }).catch(function(){notify('Berechtigung konnte nicht abgefragt werden.','error');});
           return;
         }
-        if (button.hasAttribute('data-rem-check')){ checkDue(); notify('Fällige Erinnerungen geprüft.','success'); return; }
+        if (button.hasAttribute('data-rem-check')){ if (checkDue()) notify('Fällige Erinnerungen geprüft.','success'); return; }
         if (button.dataset.remDelete){
           if (!window.confirm('Diese Erinnerung wirklich löschen?')) return;
-          write(read().filter(function(x){return x.id !== button.dataset.remDelete;})); render(); notify('Erinnerung gelöscht.'); return;
+          if (!write(read().filter(function(x){return x.id !== button.dataset.remDelete;}))){ render(); return; }
+          render(); notify('Erinnerung gelöscht.'); return;
         }
         if (button.dataset.remEdit){
           var items = read(); var item = items.find(function(x){return x.id === button.dataset.remEdit;});
@@ -11048,7 +11063,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           item.title = title;
           var notes = window.prompt('Notiz (leer lassen zum Entfernen):',item.notes || '');
           if (notes !== null) item.notes = notes.trim().slice(0,500);
-          write(items); render(); notify('Erinnerung aktualisiert.','success');
+          if (!write(items)){ render(); return; }
+          render(); notify('Erinnerung aktualisiert.','success');
         }
       });
       root.addEventListener('change', function(event){
@@ -11059,7 +11075,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         item.done = checkbox.checked;
         if (item.done) item.notifiedAt = item.notifiedAt || Date.now();
         else item.notifiedAt = null;
-        write(items); render();
+        if (!write(items)){ render(); return; }
+        render();
       });
       render();
       var timer = window.setInterval(function(){
@@ -11181,7 +11198,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(!checkbox)return;
         var items=read();var item=items.find(function(x){return x.id===checkbox.dataset.shopToggle;});
         if(!item)return;
-        item.done=checkbox.checked;write(items);render();
+        item.done=checkbox.checked;
+        if(!write(items)){render();return;}
+        render();
       });
       root.addEventListener('click',function(event){
         var button=event.target.closest('button');
@@ -11189,22 +11208,27 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(button.dataset.shopFilter){filter=button.dataset.shopFilter;render();return;}
         if(button.dataset.shopDelete){
           if(!window.confirm('Diesen Artikel wirklich löschen?'))return;
-          write(read().filter(function(x){return x.id!==button.dataset.shopDelete;}));render();notify('Artikel gelöscht.');return;
+          if(!write(read().filter(function(x){return x.id!==button.dataset.shopDelete;}))){render();return;}
+          render();notify('Artikel gelöscht.');return;
         }
         if(button.dataset.shopEdit){
           var items=read();var item=items.find(function(x){return x.id===button.dataset.shopEdit;});if(!item)return;
           var name=window.prompt('Artikelname:',item.name);if(name===null)return;name=name.trim();if(!name){notify('Der Artikelname darf nicht leer sein.','error');return;}
           var quantityText=window.prompt('Menge:',String(item.quantity));if(quantityText===null)return;
           var quantity=Number(quantityText.replace(',','.'));if(!Number.isFinite(quantity)||quantity<=0){notify('Ungültige Menge.','error');return;}
-          item.name=name.slice(0,100);item.quantity=quantity;write(items);render();notify('Artikel aktualisiert.','success');return;
+          item.name=name.slice(0,100);item.quantity=quantity;
+          if(!write(items)){render();return;}
+          render();notify('Artikel aktualisiert.','success');return;
         }
         if(button.hasAttribute('data-shop-clear-done')){
           if(!window.confirm('Alle gekauften Artikel entfernen?'))return;
-          write(read().filter(function(x){return !x.done;}));render();notify('Gekaufte Artikel entfernt.','success');return;
+          if(!write(read().filter(function(x){return !x.done;}))){render();return;}
+          render();notify('Gekaufte Artikel entfernt.','success');return;
         }
         if(button.hasAttribute('data-shop-clear-all')){
           if(!window.confirm('Die gesamte Einkaufsliste wirklich löschen?'))return;
-          write([]);render();notify('Einkaufsliste geleert.');return;
+          if(!write([])){render();return;}
+          render();notify('Einkaufsliste geleert.');return;
         }
         if(button.hasAttribute('data-shop-export')){
           var rows=[['Artikel','Kategorie','Menge','Einheit','Einzelpreis EUR','Gesamt EUR','Gekauft','Notiz']];
@@ -12043,7 +12067,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   var uid=function(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);};
   var notify=function(message,type){try{H.Toast.show(String(message),2400,type==='success'?'success':type==='error'?'error':'notify');}catch(_){console.info('[HalDo]',message);}};
   var readStore=function(key,fallback){try{var x=H.Store.get(key,fallback);return x==null?fallback:x;}catch(_){return fallback;}};
-  var writeStore=function(key,value){try{H.Store.set(key,value);return true;}catch(e){notify('Speichern fehlgeschlagen: '+(e.message||e),'error');return false;}};
+  var writeStore=function(key,value){
+    try{
+      if(typeof H.Store.setOrThrow==='function')H.Store.setOrThrow(key,value);
+      else if(H.Store.set(key,value)===false)throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+      return true;
+    }catch(e){notify('Speichern fehlgeschlagen: '+(e.message||e),'error');return false;}
+  };
   var localDate=function(d){var x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
   var dateLabel=function(value){if(!value)return 'Ohne Datum';var d=new Date(value+'T12:00:00');return isNaN(d.getTime())?String(value):d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});};
   var openRoot=function(title,id,size,mount){
@@ -12138,8 +12168,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       root.addEventListener('change',function(e){
         var check=e.target.closest('[data-task-toggle]');if(!check)return;
         var list=read(),item=list.find(function(t){return t.id===check.dataset.taskToggle;});if(!item)return;
-        item.done=check.checked;item.completedAt=item.done?Date.now():null;save(list);render(root);
-        notify(item.done?'Aufgabe erledigt.':'Aufgabe wieder geöffnet.','success');
+        item.done=check.checked;item.completedAt=item.done?Date.now():null;
+        if(!save(list)){render(root);return;}
+        render(root);notify(item.done?'Aufgabe erledigt.':'Aufgabe wieder geöffnet.','success');
       });
       root.addEventListener('click',function(e){
         var b=e.target.closest('button');if(!b||!root.contains(b))return;
@@ -12148,14 +12179,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(b.hasAttribute('data-task-chat')){openChat();return;}
         if(b.dataset.taskDelete){
           if(!window.confirm('Diese Aufgabe wirklich löschen?'))return;
-          save(read().filter(function(t){return t.id!==b.dataset.taskDelete;}));render(root);notify('Aufgabe gelöscht.');return;
+          if(!save(read().filter(function(t){return t.id!==b.dataset.taskDelete;}))){render(root);return;}
+          render(root);notify('Aufgabe gelöscht.');return;
         }
         if(b.dataset.taskEdit){
           var list=read(),item=list.find(function(t){return t.id===b.dataset.taskEdit;});if(!item)return;
           var title=window.prompt('Aufgabe bearbeiten:',item.title);if(title===null)return;title=title.trim();if(!title){notify('Der Titel darf nicht leer sein.','error');return;}
           var due=window.prompt('Fälligkeitsdatum (YYYY-MM-DD, leer = kein Termin):',item.due||'');if(due===null)return;
           if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due)){notify('Bitte ein Datum im Format JJJJ-MM-TT eingeben.','error');return;}
-          item.title=title.slice(0,140);item.due=due||null;save(list);render(root);notify('Aufgabe aktualisiert.','success');
+          item.title=title.slice(0,140);item.due=due||null;
+          if(!save(list)){render(root);return;}
+          render(root);notify('Aufgabe aktualisiert.','success');
         }
       });
       render(root);
@@ -12244,7 +12278,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(b.dataset.calEdit){addOrEdit(root,b.dataset.calEdit);return;}
         if(b.dataset.calDelete){
           if(!window.confirm('Diesen Termin wirklich löschen?'))return;
-          save(read().filter(function(x){return x.id!==b.dataset.calDelete;}));render(root);notify('Termin gelöscht.');return;
+          if(!save(read().filter(function(x){return x.id!==b.dataset.calDelete;}))){render(root);return;}
+          render(root);notify('Termin gelöscht.');return;
         }
         if(b.hasAttribute('data-cal-read')){speak(summary());return;}
         if(b.hasAttribute('data-cal-chat')){openChat();return;}
@@ -12376,7 +12411,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   function langOptions(){return LANGS.map(function(x){return '<option value="'+x.id+'" '+(x.id===lang?'selected':'')+'>'+x.name+'</option>';}).join('');}
   function setLang(value,root,render){
     if(!DICT[value])return;
-    lang=value;try{H.Store.set('haldo_v156_language',lang);}catch(_){}
+    if(!writeStore('haldo_v156_language',value))return;
+    lang=value;
     if(root){root.dir=(LANGS.find(function(x){return x.id===lang;})||LANGS[0]).dir;render();}
   }
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -12394,7 +12430,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     window.setTimeout(function(){URL.revokeObjectURL(url);},15000);
   }
   function readStore(key,fallback){try{var value=H.Store.get(key,fallback);return value==null?fallback:value;}catch(_){return fallback;}}
-  function writeStore(key,value){try{H.Store.set(key,value);return true;}catch(error){notify('Speichern fehlgeschlagen: '+(error.message||error),'error');return false;}}
+  function writeStore(key,value){
+    try{
+      if(typeof H.Store.setOrThrow==='function')H.Store.setOrThrow(key,value);
+      else if(H.Store.set(key,value)===false)throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+      return true;
+    }catch(error){notify('Speichern fehlgeschlagen: '+(error.message||error),'error');return false;}
+  }
   function appHeader(icon,title,subtitle){
     return '<div class="hdp156-head"><div><div class="hdp156-title">'+icon+' '+esc(title)+'</div><div class="hdp156-sub">'+esc(subtitle)+'</div></div><span class="hdp156-chip">HalDo AI · v156</span></div>';
   }
@@ -12419,7 +12461,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       return x;
     }
     function read(){var value=readStore(KEY,[]);return Array.isArray(value)?value.map(clean).filter(Boolean):[];}
-    function save(){return writeStore(KEY,items);}
+    function save(nextItems){return writeStore(KEY,Array.isArray(nextItems)?nextItems:items);}
     function displayName(c){return (c.first+' '+c.last).trim()||c.company||t('contact');}
     function summary(){
       var fav=items.filter(function(x){return x.favorite;}).length;
@@ -12531,9 +12573,11 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             var parsed=JSON.parse(String(reader.result||''));incoming=Array.isArray(parsed)?parsed:(parsed.contacts||[]);
           }else incoming=fromVCard(String(reader.result||''));
           var normalized=incoming.map(clean).filter(function(c){return c&&(c.first||c.last||c.company||c.email||c.phone);});
-          var existing=new Set(items.map(function(x){return x.email.toLowerCase()+'|'+x.phone.replace(/\s/g,'');}));
-          normalized.forEach(function(c){var key=c.email.toLowerCase()+'|'+c.phone.replace(/\s/g,'');if(!existing.has(key)){items.push(c);existing.add(key);}});
-          save();notify(normalized.length+' Kontakte verarbeitet.','success');render(root);
+          var nextItems=items.slice();
+          var existing=new Set(nextItems.map(function(x){return x.email.toLowerCase()+'|'+x.phone.replace(/\s/g,'');}));
+          normalized.forEach(function(c){var key=c.email.toLowerCase()+'|'+c.phone.replace(/\s/g,'');if(!existing.has(key)){nextItems.push(c);existing.add(key);}});
+          if(!save(nextItems))return;
+          items=nextItems;notify(normalized.length+' Kontakte verarbeitet.','success');render(root);
         }catch(error){notify(t('invalidFile')+' '+error.message,'error');}
       };
       reader.onerror=function(){notify(t('invalidFile'),'error');};reader.readAsText(file);
@@ -12554,10 +12598,16 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(b.dataset.contactFilter){filter=b.dataset.contactFilter;render(root);return;}
       if(b.dataset.contactView){selected=b.dataset.contactView;editing=null;render(root);return;}
       if(b.dataset.contactEdit){editing=b.dataset.contactEdit;selected=b.dataset.contactEdit;render(root);return;}
-      if(b.dataset.contactFav){var c=items.find(function(x){return x.id===b.dataset.contactFav;});if(c){c.favorite=!c.favorite;save();render(root);}return;}
+      if(b.dataset.contactFav){
+        var nextItems=items.map(function(x){return x.id===b.dataset.contactFav?Object.assign({},x,{favorite:!x.favorite}):x;});
+        if(!save(nextItems))return;
+        items=nextItems;render(root);return;
+      }
       if(b.dataset.contactDelete){
         if(!window.confirm(t('confirmDelete')))return;
-        items=items.filter(function(x){return x.id!==b.dataset.contactDelete;});selected=null;save();notify(t('contactDeleted'),'success');render(root);return;
+        var remaining=items.filter(function(x){return x.id!==b.dataset.contactDelete;});
+        if(!save(remaining))return;
+        items=remaining;selected=null;notify(t('contactDeleted'),'success');render(root);return;
       }
       if(b.dataset.contactRead){
         var c=items.find(function(x){return x.id===b.dataset.contactRead;});if(c)speak(displayName(c)+'. '+c.company+'. '+c.phone+'. '+c.email+'. '+c.address+'. '+c.notes);return;
@@ -12572,11 +12622,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         e.preventDefault();
         var fd=new FormData(form),c=clean(Object.fromEntries(fd.entries()));
         if(!c.first&&!c.last&&!c.company&&!c.email&&!c.phone){notify('Bitte mindestens Name, Firma, E-Mail oder Telefon eingeben.','error');return;}
+        var nextItems=items.slice();
         if(editing&&editing!=='new'){
-          var old=items.find(function(x){return x.id===editing;});
-          if(old){c.id=old.id;c.favorite=old.favorite;c.createdAt=old.createdAt;items[items.indexOf(old)]=c;}
-        }else items.unshift(c);
-        save();editing=null;selected=c.id;notify(t('contactSaved'),'success');render(root);return;
+          var old=nextItems.find(function(x){return x.id===editing;});
+          if(old){c.id=old.id;c.favorite=old.favorite;c.createdAt=old.createdAt;nextItems[nextItems.indexOf(old)]=c;}
+        }else nextItems.unshift(c);
+        if(!save(nextItems))return;
+        items=nextItems;editing=null;selected=c.id;notify(t('contactSaved'),'success');render(root);return;
       }
       var coachForm=e.target.closest('[data-contact-coach]');
       if(coachForm){e.preventDefault();coachAnswer=coach(coachForm.elements.question.value);var out=root.querySelector('[data-contact-answer]');if(out)out.textContent=coachAnswer;speak(coachAnswer);}
