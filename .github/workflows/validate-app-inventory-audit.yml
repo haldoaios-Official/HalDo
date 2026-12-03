@@ -25,6 +25,10 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
       - 'js/haldo-jarvis.js'
+      - 'js/haldo-v*.js'
+      - 'js/vendor/qrcode-generator.js'
+      - 'models/**'
+      - 'scripts/test-medical-apps-browser.mjs'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
@@ -78,3 +82,5 @@ jobs:
         run: node scripts/test-jarvis-app-browser.mjs
       - name: Run HalDo AI Memory storage and injection regression
         run: node scripts/test-ai-memory-storage-browser.mjs
+      - name: Run v167-v182 Medical Apps and Core Browser Regression
+        run: node scripts/test-medical-apps-browser.mjs
