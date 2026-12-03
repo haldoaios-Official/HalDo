@@ -107,6 +107,20 @@ async function call(path, method = "GET", body) {
   assert.match(ignore, /scripts\/test-\*\.mjs/);
   assert.match(ignore, /scripts\/profile-\*\.mjs/);
 
+  // Keep the 3D anatomy files and runtime Web Workers available as public assets.
+  const requiredRuntimeAssets = [
+    "logo.png",
+    "models/adult_male/skull.glb",
+    "models/adult_male/adult_female/skull.glb",
+    "scripts/music-studio-portability-worker.js",
+    "scripts/zip-js-opfs-worker.mjs",
+    "music-studio-pro.js",
+    "video-studio-pro.js"
+  ];
+  for (const assetPath of requiredRuntimeAssets) {
+    await access(new URL("../" + assetPath, import.meta.url), constants.R_OK);
+  }
+
   // The main page's local script references must exist in the checkout.
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const scriptPaths = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]

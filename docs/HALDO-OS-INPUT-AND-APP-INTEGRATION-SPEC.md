@@ -6,7 +6,7 @@
 
 ## Product direction
 
-HalDo AI OS must be operable through ordinary touch/mouse/keyboard as well as optional gaze, blink, face, head, hand-gesture and voice input. The controls must be available as a shared system capability to every compatible app—not a one-off demo and not a separate disconnected feature in each app.
+HalDo AI OS must be operable through ordinary touch/mouse/keyboard as well as optional gaze, blink, face, head, hand-gesture and voice input. The controls must be available to every app in the A–Z registry—not a one-off demo and not a disconnected feature implemented only in selected apps. Every app must register a control profile, support the shared minimum navigation/focus/selection/cancel/text-input contract, and map applicable gestures to its own context. Specialized actions may differ by app, but no app is exempt from the common control integration.
 
 Every app remains a distinct application with its own data, navigation and acceptance evidence. Shared HalDo AI, KI, Jarvis and Cyborg services may cooperate through a permission-aware interface, but must not merge the apps into one opaque implementation.
 

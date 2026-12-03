@@ -29,3 +29,5 @@ jobs:
         run: node --check worker/index.js
       - name: Test Worker routes and static asset contract
         run: node scripts/test-cloudflare-worker.mjs
+      - name: Validate Wrangler config and asset bundle without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run

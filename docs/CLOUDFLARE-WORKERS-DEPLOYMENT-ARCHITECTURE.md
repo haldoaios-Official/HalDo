@@ -21,7 +21,7 @@ Official documentation:
 - `.assetsignore`: keeps repository metadata, development documentation, Worker source, old page snapshots, and test harnesses out of public static assets. Runtime scripts and the `models/` directory are intentionally retained.
 - `worker/index.js`: delegates normal site requests to `env.ASSETS.fetch(request)`. It owns API paths and never sends them to static files.
 - `scripts/test-cloudflare-worker.mjs`: local Node contract tests; no Cloudflare credentials or network calls required.
-- `.github/workflows/validate-cloudflare-worker.yml`: PR-only local contract validation; it does not deploy.
+- `.github/workflows/validate-cloudflare-worker.yml`: PR-only contract validation, including a Wrangler v4 `deploy --dry-run` bundle check; it does not deploy.
 
 ## Fail-closed behavior now
 
