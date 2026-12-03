@@ -208,6 +208,26 @@ try {
           '; OPFS=' + response?.opfsAvailable + '; SyncAccessHandle=' + response?.syncAccessHandleAvailable +
           '; tempStreams=' + response?.tempStreamsCreated);
       }
+      const opfsCleanup = await page.evaluate(async () => {
+        const directoryName = '.haldo-zip-js-opfs-test';
+        const root = await navigator.storage.getDirectory();
+        let leftovers = [];
+        try {
+          const tempDirectory = await root.getDirectoryHandle(directoryName);
+          for await (const [name] of tempDirectory.entries()) leftovers.push(name);
+          // Clean up any leftovers even when the assertion below reports a leak.
+          for (const name of leftovers) {
+            await tempDirectory.removeEntry(name, { recursive: true });
+          }
+          await root.removeEntry(directoryName, { recursive: true });
+        } catch (error) {
+          if (error?.name !== 'NotFoundError') throw error;
+        }
+        return { directoryName, leftoverEntriesBeforeCleanup: leftovers };
+      });
+      assert.deepEqual(opfsCleanup.leftoverEntriesBeforeCleanup, [],
+        'OPFS temp files must be removed after the ZIP writer is closed.');
+
       assert.ok(response.report.tempStreamsCreated > 0, 'OPFS temporary stream factory must be used at least once.');
       assert.equal(response.report.opfsAvailable, true);
       assert.equal(response.archiveBytes, response.report.archiveBytes);
