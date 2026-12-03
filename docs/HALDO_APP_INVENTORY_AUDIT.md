@@ -202,9 +202,9 @@ Diese Zahlen sind ein dokumentierter Snapshot und müssen vor späteren Releases
 
 Dieser Nachtrag ergänzt die älteren Momentaufnahmen. Die frühere 86-App-Zählung wird mit der eigenen Jarvis-Registry-ID aktualisiert:
 
-- **87 aktive Registry-Apps** nach dem Laden aller Module.
-- **131 eindeutige A–Z-Primärzuordnungen**: 123 statische Zuordnungen, 7 moduleigene Apps einschließlich Jarvis und 1 System-Center-Erweiterung.
-- **87 sichtbare registrierte Apps**; die 44 weiteren Kategorie-Kennungen bleiben geplante, noch nicht registrierte Plätze. 0 registrierte Apps sind ohne A–Z-Zuordnung.
+- **87** aktive Registry-Apps nach dem Laden aller Module.
+- **131** eindeutige A–Z-Primärzuordnungen: 123 statische Zuordnungen, 7 moduleigene Apps einschließlich Jarvis und 1 System-Center-Erweiterung.
+- **87** sichtbare registrierte Apps; die 44 weiteren Kategorie-Kennungen bleiben geplante, noch nicht registrierte Plätze. 0 registrierte Apps sind ohne A–Z-Zuordnung.
 - **0 vollständig freigegebene**, 3 teilweise browsergetestete und 84 Apps ohne individuelle Funktionsabnahme. Jarvis bleibt ausdrücklich „Nicht nachgewiesen“, bis seine eigenen neun Freigabegates erfüllt sind.
 
 ### Jarvis-Bestandsbefund
