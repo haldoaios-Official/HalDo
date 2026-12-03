@@ -483,7 +483,7 @@ try {
   const libraryBefore = await page.evaluate(key => localStorage.getItem(key),libraryKey);
   await injectQuotaFailure(libraryKey,'v165 Bibliothek');
   await libraryRoot.locator('form').first().evaluate(form => form.requestSubmit());
-  await page.locator('#toasts').getByText(/Eintrag konnte nicht gespeichert werden/).waitFor();
+  await page.locator('#toasts').getByText(/^Eintrag konnte nicht gespeichert werden\./).waitFor();
   assert.equal(await libraryTitle.inputValue(),'HalDo Bibliothek Storage Regression');
   assert.equal(await page.evaluate(key => localStorage.getItem(key),libraryKey),libraryBefore);
   await restoreQuotaFailure();
