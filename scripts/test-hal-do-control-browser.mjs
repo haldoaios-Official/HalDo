@@ -1,0 +1,306 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+import { createReadStream } from "node:fs";
+import { chromium } from "playwright";
+
+const ROOT = process.cwd();
+const MIME = {
+  ".html":"text/html; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8",
+  ".css":"text/css; charset=utf-8",
+  ".json":"application/json",
+  ".png":"image/png",
+  ".jpg":"image/jpeg",
+  ".jpeg":"image/jpeg",
+  ".webp":"image/webp",
+  ".glb":"model/gltf-binary"
+};
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const pathname = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+    const file = path.resolve(ROOT, "." + pathname);
+    if (!file.startsWith(ROOT + path.sep)) return res.writeHead(403).end();
+    const stat = await fs.stat(file);
+    if (!stat.isFile()) return res.writeHead(404).end();
+    res.writeHead(200, {
+      "Content-Type": MIME[path.extname(file).toLowerCase()] || "application/octet-stream",
+      "Cache-Control":"no-store"
+    });
+    if (req.method === "HEAD") return res.end();
+    createReadStream(file).pipe(res);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+
+let browser;
+const errors = [];
+const checks = [];
+function pass(message) {
+  checks.push(message);
+  console.log("PASS " + message);
+}
+
+try {
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const port = server.address().port;
+  browser = await chromium.launch({ headless:true });
+  const page = await browser.newPage({ viewport:{width:1440,height:1000} });
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("http://127.0.0.1:" + port + "/index.html", { waitUntil:"domcontentloaded" });
+  await page.waitForFunction(() => !!(
+    window.HalDo && window.HalDo.Control &&
+    typeof window.HalDo.Control.subscribe === "function" &&
+    window.HalDo.VoiceHub && document.querySelector("#haldoVoiceHub")
+  ), null, { timeout:30000 });
+
+  // Let the delayed first-start welcome timer finish before checking for its overlay.
+  await page.waitForTimeout(500);
+  const firstWelcome = page.locator("#haldo-v161-welcome");
+  if (await firstWelcome.count()) {
+    await firstWelcome.locator(".h161-button").waitFor({state:"visible",timeout:10000});
+    await firstWelcome.locator(".h161-button").first().click();
+    await firstWelcome.waitFor({state:"detached",timeout:10000});
+  }
+
+  const initial = await page.evaluate(() => {
+    const status = window.HalDo.Control.status();
+    return {
+      version:status.version,
+      registryApps:status.registryApps,
+      registeredApps:status.registeredApps,
+      manualInput:status.manualInput,
+      voiceHub:status.voiceHub,
+      modes:status.modalities.map(mode => mode.id + ":" + mode.status),
+      button:!!document.querySelector("#haldoVoiceHub [data-hc-open]"),
+      publicConsentBypass:typeof window.HalDo.Control.grantConsent!=="function",
+      cameraPermissionRequested:!!window.__controlCameraRequested
+    };
+  });
+  assert.equal(initial.version, "1.0.0");
+  assert.ok(initial.registryApps >= 1);
+  assert.equal(initial.registeredApps, initial.registryApps);
+  assert.deepEqual(initial.manualInput, {keyboard:true,mouse:true,touch:true});
+  assert.equal(initial.voiceHub, true);
+  assert.equal(initial.button, true, "Voice Hub must expose the common Control Center entry.");
+  assert.equal(initial.publicConsentBypass, true, "Sensor consent must not be grantable through the public app API.");
+  assert.deepEqual(initial.modes, [
+    "gaze:not-integrated","blink:not-integrated","face:not-integrated",
+    "head:not-integrated","hands:not-integrated"
+  ]);
+  assert.equal(initial.cameraPermissionRequested, false);
+  pass("Alle Registry-Apps erhalten ein gemeinsames Control-Profil; Tastatur, Maus, Touch und Voice Hub bleiben verfügbar.");
+  pass("Blick-, Blinzel-, Gesichts-, Kopf- und Handmodule werden ehrlich als noch nicht integriert angezeigt; beim Seitenstart wird keine Kamera aktiviert.");
+
+  await page.evaluate(() => window.HalDo.VoiceHub.open());
+  await page.locator("#haldoVoiceHub.hv-open .hv-panel").waitFor({state:"visible",timeout:5000});
+  await page.locator("#haldoVoiceHub [data-hc-open]").click();
+  await page.locator("#haldo-control-center").waitFor({ state:"visible", timeout:5000 });
+  assert.ok((await page.locator("#haldo-control-center").innerText()).includes("Noch nicht integriert"));
+  assert.equal(await page.locator("#haldo-control-center [data-control-enable]").count(), 0);
+  await page.locator("#haldo-control-center [data-control-close]").click();
+  await page.locator("#haldo-control-center").waitFor({ state:"detached", timeout:5000 });
+  pass("Das zugängliche Steuerungszentrum ist über den Voice Hub erreichbar und bietet ohne Erkennungsadapter keine falschen Aktivieren-Schalter.");
+
+  const nativeSetup = await page.evaluate(() => {
+    const H = window.HalDo;
+    H.Control.registerApp("jarvis", {name:"HalDo Jarvis AI Pro Max"});
+    H.Control.activateApp("jarvis");
+    window.__haldoControlEvents = [];
+    window.__haldoControlUnsubscribe = H.Control.subscribe("jarvis", event => {
+      window.__haldoControlEvents.push({
+        type:event.type,
+        source:event.source,
+        payload:event.payload
+      });
+    });
+    const win = document.createElement("section");
+    win.className = "window";
+    win.dataset.haldoAppId = "jarvis";
+    win.style.cssText = "position:fixed;left:40px;top:40px;width:420px;height:300px;z-index:100000;background:#123";
+    win.innerHTML = '<button type="button" id="control-test-action">Testaktion</button><input id="control-test-input" aria-label="Testeingabe">';
+    document.body.appendChild(win);
+    return {active:H.Control.status().activeAppId,required:H.Control.requiredEvents.length};
+  });
+  assert.equal(nativeSetup.active, "jarvis");
+  assert.ok(nativeSetup.required >= 10);
+  await page.locator("#control-test-input").focus();
+  await page.mouse.move(120,120);
+  await page.locator("#control-test-action").click();
+  await page.keyboard.press("Escape");
+  const nativeEvents = await page.evaluate(() => window.__haldoControlEvents);
+  assert.ok(nativeEvents.some(event => event.type === "focus.enter" && event.source === "keyboard"));
+  assert.ok(nativeEvents.some(event => event.type === "pointer.move" && event.source === "pointer"));
+  assert.ok(nativeEvents.some(event => event.type === "action.select" && event.source === "pointer"));
+  assert.ok(nativeEvents.some(event => event.type === "action.cancel" && event.source === "keyboard"));
+  pass("Fokus, Zeigerbewegung, echte Klickauswahl und Escape werden als normalisierte Ereignisse an die aktive App übergeben.");
+
+  const monotonicTimestamp = await page.evaluate(() => {
+    const received = [];
+    const unsubscribe = window.HalDo.Control.subscribe("jarvis", event => received.push(event));
+    const originalNow = Date.now;
+    Date.now = () => { throw new Error("Shared Control pointer/focus events must not call Date.now()."); };
+    try {
+      document.querySelector("#control-test-input").focus();
+      document.querySelector("#control-test-input").blur();
+      const bounds = document.querySelector(".window[data-haldo-app-id='jarvis']").getBoundingClientRect();
+      document.elementFromPoint(bounds.left + 20, bounds.top + 20)?.dispatchEvent(new PointerEvent("pointermove", {
+        bubbles:true, clientX:bounds.left + 20, clientY:bounds.top + 20, pointerType:"mouse"
+      }));
+    } finally {
+      Date.now = originalNow;
+      unsubscribe();
+    }
+    return received.some(event => event.type === "focus.leave" && Number.isFinite(event.timestamp));
+  });
+  assert.equal(monotonicTimestamp, true);
+  pass("Control-Ereignisse und Pointer-Drosselung verwenden eine monotone Browser-Uhr und bleiben bei Fokus- und Zeigeraktionen unabhängig von einer manipulierten Date.now()-Testuhr.");
+
+  await page.evaluate(() => {
+    window.HalDo.VoiceHub.emit("transcript", {
+      text:"Öffne Arztbuch",
+      context:{appId:"jarvis",title:"HalDo Jarvis AI Pro Max"}
+    });
+  });
+  const voiceEvent = await page.evaluate(() => window.__haldoControlEvents.find(event => event.type === "voice.command"));
+  assert.equal(voiceEvent.payload.text, "Öffne Arztbuch");
+  assert.equal(voiceEvent.source, "voice");
+  pass("Sprachtranskripte des bestehenden HalDo Voice Hub erreichen denselben App-Control-Vertrag.");
+
+  const adapterSetup = await page.evaluate(() => {
+    const H = window.HalDo;
+    let cameraCalls = 0;
+    let stoppedTracks = 0;
+    let handsStopped = false;
+    let blinkStopped = false;
+    const track = {stop:function(){stoppedTracks++;window.__controlTrackStops=stoppedTracks;}, kind:"video"};
+    const stream = {getTracks:function(){return [track];}};
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable:true,
+      value:{getUserMedia:async function(constraints){
+        cameraCalls++;
+        window.__controlCameraRequested = true;
+        window.__controlCameraCalls = cameraCalls;
+        window.__controlMediaConstraints = constraints;
+        return stream;
+      }}
+    });
+    const removeHands = H.Control.registerAdapter("hands", {
+      start:async function(ctx){
+        window.__handsStreamPassed = ctx.stream === stream;
+        window.__handsEmit = ctx.emit;
+        return true;
+      },
+      stop:async function(){handsStopped=true;}
+    });
+    const removeBlink = H.Control.registerAdapter("blink", {
+      start:async function(ctx){
+        window.__blinkStreamPassed = ctx.stream === stream;
+        window.__blinkEmit = ctx.emit;
+        return true;
+      },
+      stop:async function(){blinkStopped=true;}
+    });
+    return {
+      cameraCalls:cameraCalls,
+      profile:H.Control.status().modalities.filter(mode=>mode.available).map(mode=>mode.id),
+      cleanupReady:typeof removeHands==="function"&&typeof removeBlink==="function",
+      tracks:stoppedTracks,
+      getStopped:function(){return {handsStopped,blinkStopped,stoppedTracks,cameraCalls};}
+    };
+  });
+  assert.deepEqual(adapterSetup.profile, ["blink","hands"]);
+  assert.equal(adapterSetup.cleanupReady, true);
+  const blockedWithoutConsent = await page.evaluate(() => window.HalDo.Control.enable("hands"));
+  assert.equal(blockedWithoutConsent.status, "consent-required");
+  assert.equal(await page.evaluate(() => window.__controlCameraCalls || 0), 0);
+  await page.locator("#haldoVoiceHub [data-hc-open]").click();
+  await page.locator("#haldo-control-center [data-control-consent='hands']").waitFor({state:"visible"});
+  await page.locator("#haldo-control-center [data-control-consent='hands']").click();
+  await page.locator("#haldo-control-center [data-control-enable='hands']").waitFor({state:"visible"});
+  await page.waitForTimeout(6000); // Let the browser's transient user activation expire.
+  const blockedWithoutGesture = await page.evaluate(() => window.HalDo.Control.enable("hands"));
+  assert.equal(blockedWithoutGesture.status, "user-activation-required");
+  assert.equal(await page.evaluate(() => window.__controlCameraCalls || 0), 0);
+  await page.locator("#haldo-control-center [data-control-enable='hands']").click();
+  await page.waitForFunction(() => window.HalDo.Control.status().modalities.some(mode=>mode.id==="hands"&&mode.enabled));
+  const firstStream = await page.evaluate(() => ({
+    cameraCalls:window.__controlCameraCalls || 0,
+    constraints:window.__controlMediaConstraints,
+    sameStream:window.__handsStreamPassed
+  }));
+  assert.equal(firstStream.cameraCalls, 1);
+  assert.deepEqual(firstStream.constraints, {video:{facingMode:"user"},audio:false});
+  assert.equal(firstStream.sameStream, true);
+  pass("Ein expliziter Modusstart fordert ausschließlich Kameravideo ohne Audio an und reicht den Stream an den lokalen Adapter weiter.");
+
+  await page.evaluate(() => window.__handsEmit("pointer.move", {x:0.25,y:0.75,confidence:0.95}));
+  const acceptedCount = await page.evaluate(() => window.__haldoControlEvents.filter(event=>event.source==="hands").length);
+  assert.equal(acceptedCount, 1);
+  await page.evaluate(() => window.__handsEmit("pointer.move", {x:0.5,y:0.5,confidence:0.3}));
+  const lowConfidenceCount = await page.evaluate(() => window.__haldoControlEvents.filter(event=>event.source==="hands").length);
+  assert.equal(lowConfidenceCount, acceptedCount);
+  pass("Sensorereignisse unter 0,75 Konfidenz werden verworfen; qualifizierte Ereignisse gelangen nur an die aktive App.");
+
+  await page.locator("#haldo-control-center [data-control-consent='blink']").click();
+  await page.locator("#haldo-control-center [data-control-enable='blink']").waitFor({state:"visible"});
+  await page.locator("#haldo-control-center [data-control-enable='blink']").click();
+  await page.waitForFunction(() => window.HalDo.Control.status().modalities.some(mode=>mode.id==="blink"&&mode.enabled));
+  const cameraReuse = await page.evaluate(() => ({
+    cameraCalls:window.__controlCameraCalls || 0,
+    sameStream:window.__blinkStreamPassed
+  }));
+  assert.deepEqual(cameraReuse, {cameraCalls:1,sameStream:true});
+  await page.evaluate(() => {
+    window.__blinkEmit("action.select", {confidence:0.99,intentional:false,gesture:"ordinary-blink"});
+  });
+  const beforeIntentional = await page.evaluate(() => window.__haldoControlEvents.filter(event=>event.source==="blink"&&event.type==="action.select").length);
+  assert.equal(beforeIntentional, 0);
+  await page.evaluate(() => {
+    window.__blinkEmit("action.select", {confidence:0.99,intentional:true,gesture:"intentional-double-blink"});
+  });
+  const intentional = await page.evaluate(() => window.__haldoControlEvents.filter(event=>event.source==="blink"&&event.type==="action.select").length);
+  assert.equal(intentional, 1);
+  pass("Normales Blinzeln löst keinen Klick aus; nur ein ausdrücklich als absichtliches Doppelblinzeln markiertes Ereignis darf auswählen.");
+
+  // Switching to another app without explicit per-mode consent must stop all active sensor modes.
+  await page.evaluate(() => {
+    window.HalDo.Control.registerApp("arztbuch", {name:"HalDo Arztbuch Pro Max"});
+    window.HalDo.Control.activateApp("arztbuch");
+  });
+  await page.waitForFunction(() => !window.HalDo.Control.status().modalities.some(mode=>mode.enabled));
+  const blockedInSecondApp = await page.evaluate(() => window.HalDo.Control.enable("blink"));
+  assert.equal(blockedInSecondApp.status, "consent-required");
+  const privacyCleanup = await page.evaluate(() => ({
+    activeApp:window.HalDo.Control.status().activeAppId,
+    hands:window.HalDo.Control.status().modalities.find(mode=>mode.id==="hands").enabled,
+    blink:window.HalDo.Control.status().modalities.find(mode=>mode.id==="blink").enabled,
+    localStorageKeys:Object.keys(localStorage).filter(key=>/control|gaze|landmark|camera/i.test(key)),
+    stopped:window.__controlTrackStops || 0,
+    cameraCalls:window.__controlCameraCalls || 0
+  }));
+  assert.equal(privacyCleanup.activeApp, "arztbuch");
+  assert.equal(privacyCleanup.hands, false);
+  assert.equal(privacyCleanup.blink, false);
+  assert.deepEqual(privacyCleanup.localStorageKeys, []);
+  assert.equal(privacyCleanup.stopped, 1, "The shared camera track must stop once the new app lacks consent.");
+  assert.equal(privacyCleanup.cameraCalls, 1, "The second app must not silently restart camera access.");
+  pass("Beim App-Wechsel ohne separate Sensorfreigabe stoppen beide Modi, der gemeinsame Kamerastream wird einmal freigegeben und die zweite App startet keine Kamera ohne Einwilligung.");
+
+  await page.evaluate(() => {
+    window.__haldoControlUnsubscribe?.();
+    document.querySelector(".window[data-haldo-app-id='jarvis']")?.remove();
+    window.HalDo.Control.resume();
+    window.HalDo.Control.stop();
+  });
+  assert.deepEqual(errors, [], "Browser page errors: " + errors.join(" | "));
+  pass("Control-Lifecycle und bestehende HalDo-Hauptseite laufen ohne ungefangene Browserfehler.");
+
+  console.log("HalDo shared Control browser: " + checks.length + "/" + checks.length + " checks passed.");
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

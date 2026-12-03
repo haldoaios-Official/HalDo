@@ -38,20 +38,17 @@ try{
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Arztbuch&&typeof window.HalDo.Arztbuch.open==='function'),null,{timeout:30000});
 
-  const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.first().waitFor({state:'visible',timeout:10000});
-    await welcome.first().click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
-  // Wait for the shared welcome API to finish booting, then close any late
-  // system-start overlay before opening the dedicated Arztbuch window.
+  // The shared Welcome API is registered immediately before its delayed
+  // system-start overlay. Wait for the actual overlay, then close it once; do
+  // not race close() against the 260 ms startup timer.
   await page.waitForFunction(() => !!(
     window.HalDo && window.HalDo.WelcomeExperience &&
     typeof window.HalDo.WelcomeExperience.close === 'function'
   ), null, {timeout:15000});
+  const welcomeOverlay=page.locator('#haldo-v161-welcome');
+  await welcomeOverlay.waitFor({state:'visible',timeout:10000});
   await page.evaluate(() => window.HalDo.WelcomeExperience.close());
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
+  await welcomeOverlay.waitFor({state:'detached',timeout:5000});
 
   await page.evaluate(()=>window.HalDo.Arztbuch.open());
   const root=page.locator('.hdp154-root').last();

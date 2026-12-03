@@ -24,9 +24,16 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
       - 'js/haldo-jarvis.js'
+      - 'js/haldo-control.js'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-hal-do-control-browser.mjs'
       - 'app-acceptance-evidence.json'
+      - 'models/**'
+      - 'models/asset-inventory.json'
+      - 'scripts/test-anatomy-asset-inventory.mjs'
+      - 'scripts/audit-anatomy-glb-binaries.mjs'
+      - 'docs/HALDO-ANATOMY-ASSET-INVENTORY-AUDIT.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
       - 'haldo-az-id-triage.json'
@@ -66,6 +73,10 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Verify anatomy model inventory, repository blob IDs and path diagnostics
+        run: node scripts/test-anatomy-asset-inventory.mjs
+      - name: Inspect all GLB binary headers, JSON chunks, nodes and meshes
+        run: node scripts/audit-anatomy-glb-binaries.mjs
       - name: Run dedicated 3D Anatomy launcher contract
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
@@ -74,3 +85,7 @@ jobs:
         run: node --check js/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
         run: node scripts/test-jarvis-app-browser.mjs
+      - name: Check shared Control module syntax
+        run: node --check js/haldo-control.js
+      - name: Run shared HalDo Control Chromium regression
+        run: node scripts/test-hal-do-control-browser.mjs

@@ -30,6 +30,7 @@ Ein erfolgreicher Test gilt nur für die Fälle, die er tatsächlich ausführt.
 | Fehlerbehandlung | Abbruch, Offline-/Berechtigungs-/Dateifehler, Wiederherstellung und Ressourcen-Cleanup |
 | Sicherheit & Datenschutz | Eingabevalidierung, Berechtigungen, sensible Daten, keine eingebauten Geheimnisse |
 | Responsive & Barrierefreiheit | Desktop und Mobil, Tastatur, Fokus, Kontrast, Touch-Ziele und reduzierte Bewegung |
+| Gemeinsame Steuerung | Gemeinsame HalDo.Control-Schnittstelle für Fokus, Navigation, Auswahl, Abbruch und Texteingabe; unterstützte Blick-/Blinzel-/Gesicht-/Kopf-/Hand-/Sprachmodi mit Einwilligung, Fallback und app-spezifischen Aktionen |
 | Dokumentation | Voraussetzungen, Bedienung, Grenzen, Hilfetexte und Fehlerhinweise |
 | Release-CI | reproduzierbare Tests auf dem geprüften Commit erfolgreich |
 
@@ -67,7 +68,7 @@ Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch
 
 Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 86 Apps automatisch zu einer fachlich abgenommenen App.
 
-Diese drei Teilnachweise sind keine vollständige Freigabe. Bei allen drei Apps bleiben die neun vollständigen Release-Gates offen. Die Arztbuch-Prüfung belegt einen lokalen AES-GCM-Browser-Tresor mit synthetischen Testdaten, keine produktionsfähige Mehrbenutzer-Patientenakte und keine Freigabe für echte Patientendaten.
+Diese drei Teilnachweise sind keine vollständige Freigabe. Bei allen drei Apps bleiben die zehn vollständigen Release-Gates offen. Die Arztbuch-Prüfung belegt einen lokalen AES-GCM-Browser-Tresor mit synthetischen Testdaten, keine produktionsfähige Mehrbenutzer-Patientenakte und keine Freigabe für echte Patientendaten.
 
 Die 130/130 Zahlen beschreiben die eindeutigen konfigurierten Primärzuordnungen einschließlich 44 A–Z-Planplätzen ohne Registry-Eintrag. Der aktive App-Browser filtert diese 44 Verweise heraus und zeigt 86 Platzierungen für 86 registrierte Apps. Alle 86 Registry-Apps besitzen im veröffentlichten `main`-Stand `928f6a4f772e01adee8e298010fcefcdfb47b426` genau eine A–Z-Primärzuordnung; unzugeordnete Registry-Apps: 0.
 
@@ -103,4 +104,9 @@ Der Live-Bestand umfasst nach der Jarvis-Registrierung **87 Platzierungen (87 un
 
 Jarvis besitzt einen eigenen Startweg und einen begrenzten Browser-Test für lokale Befehle, App-Start, Skill-Risikostufen und Voice-Hub-Anbindung. Das ist ein technischer Teilnachweis und **keine vollständige App-Abnahme**. Jarvis wird deshalb nicht in `app-acceptance-evidence.json` als partial oder accepted eingetragen. Das System Center zeigt Jarvis bis zu einer eigenen vollständigen Evidenz als „Nicht nachgewiesen“.
 
-Statussnapshot: 0 vollständig freigegeben, 3 teilweise browsergetestet, 84 ohne individuelle Funktionsabnahme. Alle neun Freigabegates bleiben für Jarvis offen, bis sie einzeln belegt sind. A–Z-Sichtbarkeit, App-Name, Skill-Katalog oder ein erfolgreicher Smoke-Test ersetzen diese Nachweise nicht.
+Statussnapshot: 0 vollständig freigegeben, 3 teilweise browsergetestet, 84 ohne individuelle Funktionsabnahme. Alle zehn Freigabegates bleiben für Jarvis offen, bis sie einzeln belegt sind. A–Z-Sichtbarkeit, App-Name, Skill-Katalog oder ein erfolgreicher Smoke-Test ersetzen diese Nachweise nicht.
+
+
+### Verbindliche Ergänzung 03.12.2026 — Gemeinsame Steuerung für alle Apps
+
+Jede Registry-App muss den versionierten gemeinsamen Steuerungsvertrag aus `docs/HALDO-OS-INPUT-AND-APP-INTEGRATION-SPEC.md` integrieren: mindestens Fokus, Navigation, Auswahl, Abbruch und Texteingabe. Verfügbare Blick-, absichtliche Blinzel-, Gesichts-, Kopf-, Hand- und Sprachmodi werden über dieselbe Berechtigungs-/Einwilligungsschicht eingebunden; jede App erklärt unterstützte Aktionen und behält Tastatur/Maus/Touch als Fallback. Für 3D-/Medienansichten sind passende app-spezifische Zoom-, Dreh- und Pan-Aktionen nachzuweisen. Das Gate verlangt echte Geräte-/Browserprüfungen, keine bloße API-Registrierung oder animierte Demo.

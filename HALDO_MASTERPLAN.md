@@ -403,7 +403,7 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 ## 10. App-Fertigstellungs- und Qualitätsfreigabe – Arbeitsstand 01.12.2026
 
 - Die zentrale Nachweismatrix liegt in `app-acceptance-evidence.json`; die sichtbare Qualitätsfreigabe befindet sich im **System Center → Qualitätsfreigabe**.
-- Jede App benötigt neun getrennte Freigabebelege: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI.
+- Jede App benötigt zehn getrennte Freigabebelege: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, gemeinsame Steuerungsschnittstelle, Dokumentation und Release-CI.
 - Im aktuellen `main`-Stand (`928f6a4f772e01adee8e298010fcefcdfb47b426`, integriert über PR #40) bestehen 86 Registry-Apps, 130 eindeutige konfigurierte A–Z-Primärzuordnungen, 86 sichtbare registrierte App-Zuordnungen, 44 noch nicht registrierte Planverweise und 0 Registry-Apps ohne Kategorie.
 - Die Evidenz weist 0 vollständig freigegebene, 3 teilweise browsergetestete (System Center, 3D-Anatomie und Arztbuch) und 83 noch nicht individuell abgenommene Apps aus. Modulpräsenz, A–Z-Sichtbarkeit und allgemeine CI-Läufe gelten ausdrücklich nicht als vollständige App-Freigabe.
 - Die Korrekturen sind in `main` integriert. Der Pages-Build und das Deployment des Merge-Commits waren erfolgreich ([Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715)). Die A–Z-Sichtbarkeit bleibt trotzdem ausdrücklich von der fachlichen Funktionsabnahme jeder einzelnen App getrennt.
@@ -416,7 +416,7 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 - Patientenstamm: Name, Geburtsdatum, optionales lokal vergebenes Aktenzeichen, Telefon, E-Mail, Adresse, Krankenkassenfeld und Notiz. Das lokale Aktenzeichen ist ausdrücklich keine amtliche Patienten-/Versicherten-ID.
 - Behandlungsfälle: verbindliche Patientenauswahl, Fallart, Status, Einrichtung, verantwortliche Person, Beginn/Ende und Notiz. Die Datenvalidierung prüft eindeutige lokale Aktenzeichen, existierende Patient-IDs und die chronologische Fallzeitfolge. Ein Patient mit verknüpften Fällen kann nicht gelöscht werden.
 - Verifizierter Code-/Testcommit: `79113387464e50d307821526e0b9ed2f952c9d2d`. GitHub Actions: Arztbuch 7/7 Vault + 4/4 Edge-Cases + 5/5 Legacy-V1-Migration + 6/6 Patienten-/Fall-Browserprüfungen; System Center/A–Z/Anatomie ebenfalls erfolgreich. Die neuen Patient-/Falltests verwenden nur synthetische Daten.
-- Zentrale Evidenzmatrix: 86 Apps, 0 vollständig freigegeben, 3 teilweise browsergetestet (System Center, Anatomie, Arztbuch), 83 individuelle Funktionsabnahmen offen. Die neun Freigabe-Gates des Arztbuchs bleiben sämtlich offen.
+- Zentrale Evidenzmatrix: 86 Apps, 0 vollständig freigegeben, 3 teilweise browsergetestet (System Center, Anatomie, Arztbuch), 83 individuelle Funktionsabnahmen offen. Die zehn Freigabe-Gates des Arztbuchs bleiben sämtlich offen.
 - **Offen:** Verträge/Einwilligungen und Widerrufe, Überweisungen/Arztbriefe/Entlassunterlagen, Dokumentenablage, Identitätsprüfung, Rollen/Rechte, Mehrbenutzer-Backend, vollständiger Pflege-/Medikationsplan, fachlich geprüfte Quellen und rechtliche/Datenschutz-Freigabe. Keine Verwendung echter Patientendaten in dieser statischen GitHub-Pages-Ausführung.
 - Dieser Entwicklungsstand wurde mit PR #40 in `main` integriert (`928f6a4f772e01adee8e298010fcefcdfb47b426`) und anschließend erfolgreich über GitHub Pages veröffentlicht ([Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715)). Die offenen Arztbuch-Funktionen und alle noch nicht bestandenen Release-Gates bleiben weiterhin offen; die Veröffentlichung ist keine medizinische oder datenschutzrechtliche Produktfreigabe.
 
@@ -424,6 +424,8 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 ## 12. Produkt-Roadmap und fortlaufendes Ideenregister – Nutzeranforderung 02.12.2026
 
 Die fortlaufende Anforderungs- und Recherchebasis liegt ab sofort in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Sie dokumentiert den Ausbau von 3D Anatomie, Arztbuch, Musikstudio und Videostudio, die gemeinsame HalDo-AI-/Cyborg-Schicht sowie neue geplante App-Ideen.
+
+Die verbindliche plattformweite Eingabe- und App-Integrationsspezifikation steht in **[docs/HALDO-OS-INPUT-AND-APP-INTEGRATION-SPEC.md](./docs/HALDO-OS-INPUT-AND-APP-INTEGRATION-SPEC.md)**. Sie gilt für alle A–Z-Apps und umfasst Sprache, Blick, absichtliches Blinzeln, Gesicht, Kopf und Handgesten sowie die fachlichen Zielumfänge für 3D Anatomie, Arztbuch und Musikstudio. Der tatsächliche Ist-Stand ist getrennt in **[docs/HALDO-CONTROL-LAYER-CURRENT-CAPABILITY-AUDIT.md](./docs/HALDO-CONTROL-LAYER-CURRENT-CAPABILITY-AUDIT.md)** dokumentiert; Kameraaufnahme oder animiertes Avatar-Blinzeln sind kein Nachweis echter Blick-/Gestensteuerung.
 
 ### Verbindliche neue Planungsregeln
 - Neue Ideen werden vor Umsetzung recherchiert, mit dem vorhandenen App-Inventar abgeglichen und mit Quellen, Status, Priorität und Abnahmekriterien dokumentiert.
