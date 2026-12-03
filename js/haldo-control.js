@@ -51,6 +51,12 @@
     return String(value == null ? "" : value).slice(0, limit || 300);
   }
 
+  function escapeHtml(value) {
+    return safeText(value, 120).replace(/[&<>"']/g, function (ch) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch];
+    });
+  }
+
   function activeWindowFor(target) {
     if (target && typeof target.closest === "function") {
       var win = target.closest(".window,.window-pro");
@@ -394,7 +400,7 @@
       '<div class="hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-title">' +
         '<div class="hc-header"><div><h2 id="hc-title">HalDo gemeinsame Steuerung</h2><p>Eine Eingabeschnittstelle für alle HalDo-Apps A–Z</p></div>' +
         '<button type="button" class="hc-close" data-control-close aria-label="Steuerung schließen">×</button></div>' +
-        '<div class="hc-summary"><strong>' + s.registeredApps + ' registrierte Apps</strong><span> · ' + s.subscribedApps + ' mit aktivem Control-Abonnement</span><p>' + (s.activeAppId ? "Aktive App: " + safeText(s.activeAppId, 70) : "Noch keine aktive App erkannt") + '</p></div>' +
+        '<div class="hc-summary"><strong>' + s.registeredApps + ' registrierte Apps</strong><span> · ' + s.subscribedApps + ' mit aktivem Control-Abonnement</span><p>' + (s.activeAppId ? "Aktive App: " + escapeHtml(s.activeAppId) : "Noch keine aktive App erkannt") + '</p></div>' +
         '<div class="hc-native"><strong>Standardsteuerung verfügbar</strong><p>Tastatur · Maus · Touch · ' + (s.voiceHub ? "HalDo Voice Hub verbunden" : "Voice Hub nicht verfügbar") + '</p></div>' +
         '<h3>Optionale Sensoreingaben</h3>' + modes +
         '<p class="hc-muted">Jeder Sensormodus braucht zuerst eine ausdrückliche Freigabe für die aktive App und danach einen eigenen Start. Beim Wechsel zu einer App ohne Freigabe wird der Sensor beendet. Kamera und Mikrofon bleiben aus, solange du keinen verfügbaren Modus ausdrücklich startest.</p>' +
