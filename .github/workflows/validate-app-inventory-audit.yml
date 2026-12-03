@@ -7,6 +7,7 @@
 # Dedicated anatomy launcher regression is kept in this contract.
 # Include modern PWA metadata in the anatomy integration contract.
 # Verify the visible identity as well as the launcher route.
+# Include the AI Memory Chromium regression when its dedicated test flow changes.
 name: Validate HalDo App Inventory Audit
 
 on:
@@ -26,6 +27,7 @@ on:
       - 'js/haldo-jarvis.js'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-ai-memory-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
@@ -74,3 +76,5 @@ jobs:
         run: node --check js/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
         run: node scripts/test-jarvis-app-browser.mjs
+      - name: Run HalDo AI Memory storage and injection regression
+        run: node scripts/test-ai-memory-storage-browser.mjs

@@ -5076,8 +5076,15 @@ HalDo.Pomodoro = {
 HalDo.Memory = {
   open() {
     const KEY = 'haldo_memory_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
+    const all = () => {
+      const value = HalDo.Store.get(KEY, []);
+      return Array.isArray(value) ? value : [];
+    };
+    const save = (arr) => {
+      if (HalDo.Store.setOrThrow(KEY, arr) !== true) {
+        throw new Error('Die Speicherung wurde nicht bestätigt.');
+      }
+    };
     const render = (root) => {
       const mems = all();
       root.innerHTML = `
@@ -5086,27 +5093,86 @@ HalDo.Memory = {
             <input id="mm-input" placeholder="Was soll ich mir merken?" style="flex:1;padding:11px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:13px">
             <button id="mm-add" class="chip active" style="min-width:60px">+</button>
           </div>
-          <div style="max-height:400px;overflow-y:auto">
-            ${mems.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Noch keine Erinnerungen</p>' :
-              mems.map((m, i) => `<div style="padding:10px;background:rgba(180,120,255,.08);border-radius:10px;margin-bottom:6px;border:1px solid rgba(180,120,255,.25);font-size:13px;display:flex;justify-content:space-between;align-items:start;gap:8px">
-                <span style="flex:1">${m.text}</span>
-                <span data-del="${i}" style="opacity:.5;cursor:pointer;padding:2px">🗑</span>
-              </div>`).join('')}
-          </div>
+          <div id="mm-status" role="status" aria-live="polite" style="min-height:18px;font-size:12px;color:#ff9b9b;margin-bottom:6px"></div>
+          <div id="mm-list" style="max-height:400px;overflow-y:auto"></div>
         </div>
       `;
+      const list = root.querySelector('#mm-list');
+      if (!mems.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'Noch keine Erinnerungen';
+        empty.style.cssText = 'text-align:center;opacity:.5;padding:20px';
+        list.appendChild(empty);
+      } else {
+        mems.forEach((memory, index) => {
+          const item = document.createElement('div');
+          item.style.cssText = 'padding:10px;background:rgba(180,120,255,.08);border-radius:10px;margin-bottom:6px;border:1px solid rgba(180,120,255,.25);font-size:13px;display:flex;justify-content:space-between;align-items:start;gap:8px';
+          const content = document.createElement('span');
+          content.style.flex = '1';
+          content.textContent = String(memory && memory.text != null ? memory.text : '');
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.dataset.del = String(index);
+          remove.textContent = '🗑';
+          remove.setAttribute('aria-label', 'Erinnerung löschen');
+          remove.style.cssText = 'opacity:.65;cursor:pointer;padding:2px;background:transparent;border:0;color:inherit';
+          remove.addEventListener('click', () => {
+            const current = all();
+            const target = Number(remove.dataset.del);
+            if (!Number.isInteger(target) || target < 0 || target >= current.length) return;
+            const next = current.filter((entry, i) => i !== target);
+            try {
+              save(next);
+            } catch (error) {
+              const status = root.querySelector('#mm-status');
+              if (status) status.textContent = 'Löschen fehlgeschlagen. Die Erinnerung bleibt erhalten.';
+              console.error('[HalDo.Memory] Delete failed:', error);
+              return;
+            }
+            try {
+              render(root);
+            } catch (renderError) {
+              const status = root.querySelector('#mm-status');
+              if (status) status.textContent = 'Gelöscht, aber die Anzeige konnte nicht aktualisiert werden. Bitte das Fenster erneut öffnen.';
+              console.error('[HalDo.Memory] Delete saved; render failed:', renderError);
+            }
+          });
+          item.append(content, remove);
+          list.appendChild(item);
+        });
+      }
       root.querySelector('#mm-add').onclick = () => {
-        const v = root.querySelector('#mm-input').value.trim();
-        if (!v) return;
-        const arr = all(); arr.unshift({ text: v, ts: Date.now() }); save(arr);
-        HalDo.Sound.play('success'); render(root);
+        const input = root.querySelector('#mm-input');
+        const value = input.value.trim();
+        if (!value) return;
+        const next = all();
+        next.unshift({ text: value, ts: Date.now() });
+        try {
+          save(next);
+        } catch (error) {
+          const status = root.querySelector('#mm-status');
+          if (status) status.textContent = 'Speichern fehlgeschlagen. Dein Entwurf ist noch vorhanden – bitte erneut versuchen.';
+          console.error('[HalDo.Memory] Save failed:', error);
+          return;
+        }
+        try {
+          render(root);
+        } catch (renderError) {
+          const status = root.querySelector('#mm-status');
+          if (status) status.textContent = 'Gespeichert, aber die Anzeige konnte nicht aktualisiert werden. Bitte das Fenster erneut öffnen.';
+          console.error('[HalDo.Memory] Save succeeded; render failed:', renderError);
+          return;
+        }
+        try { HalDo.Sound.play('success'); } catch (soundError) {
+          console.warn('[HalDo.Memory] Saved successfully; success sound unavailable:', soundError);
+        }
       };
-      root.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
-        const arr = all(); arr.splice(parseInt(el.dataset.del), 1); save(arr); render(root);
-      });
     };
     HalDo.Win.open('🧠 AI Memory', '<div id="mm-root"></div>', { w: 420, h: 560 });
-    setTimeout(() => render(document.getElementById('mm-root')), 80);
+    setTimeout(() => {
+      const root = document.getElementById('mm-root');
+      if (root) render(root);
+    }, 80);
   }
 };
 
