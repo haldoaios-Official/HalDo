@@ -15,7 +15,7 @@ Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für
 | Geplante A–Z-Kapazität | 375 | Summe der Sollplätze aus 26 Kategorien, keine Zahl fertig gebauter Apps |
 | Basis-Registry in index.html | 71 | Statische featured-Ausgangsliste |
 | Dynamische Zusatz-IDs aus index.html | 13 | Werden später im Hauptskript registriert |
-| System-Center-Registry-ID | 1 | Wird vom geladenen Modul js/haldo-system-center.js zur Laufzeit ergänzt |
+| System-Center-Registry-ID | 1 | Wird vom geladenen Modul HalDo/apps/system-center/haldo-system-center.js zur Laufzeit ergänzt |
 | Erwartete Registry nach Modulstart | **85** | 71 + 13 + 1; im Chromium-Test auf der Haupt-Shell sichtbar bestätigt |
 | A–Z-Kategorien | 26 | A bis Z |
 | Basis-Zuordnungen aus categoryApps | 140 | Statische Master-Zuordnungen in index.html |
@@ -45,7 +45,7 @@ Die ältere 20er-Implementierung bleibt im Quelltext, ist aber nicht die zuletzt
 
 PR #27 hat das System Center als eigenständiges Modul in die aktuelle Haupt-Shell portiert und erfolgreich in main integriert.
 
-- Modul: js/haldo-system-center.js
+- Modul: HalDo/apps/system-center/haldo-system-center.js
 - Einbindung: index.html lädt das Modul nach den bestehenden Musik-/Videomodulen.
 - Registry: Das Modul ergänzt system-center in H.Registry.featured.
 - A–Z: Es erweitert H.Master.getCategoryApps('S'), ohne die geplante Gesamtkapazität von 375 zu verändern.
