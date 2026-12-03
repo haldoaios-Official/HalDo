@@ -11,9 +11,9 @@ import {
 } from '@zip.js/zip.js';
 
 const ROOT = process.cwd();
-const musicPath = path.join(ROOT, 'music-studio-pro.js');
-const servicePath = path.join(ROOT, 'music-studio-portability.js');
-const workerPath = path.join(ROOT, 'scripts/music-studio-portability-worker.js');
+const musicPath = path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-pro.js');
+const servicePath = path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-portability.js');
+const workerPath = path.join(ROOT, 'HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js');
 const bundlePath = path.join(ROOT, 'assets/vendor/zipjs/zip-fs-native.min.js');
 
 const server = http.createServer(async (req, res) => {
@@ -25,7 +25,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const files = new Map([
-      ['/scripts/music-studio-portability-worker.js', workerPath],
+      ['/HalDo/apps/music-studio-pro/music-studio-portability.js', servicePath],\n      ['/HalDo/apps/music-studio-pro/music-studio-pro.js', musicPath],\n      ['/HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js', workerPath],
       ['/assets/vendor/zipjs/zip-fs-native.min.js', bundlePath]
     ]);
     if (!files.has(pathname)) {
@@ -152,8 +152,8 @@ async function createStudioPage(context, failStore=false) {
       Launch(app){if(app&&app.open)app.open();}
     };
   });
-  await page.addScriptTag({path:servicePath});
-  await page.addScriptTag({path:musicPath});
+  await page.addScriptTag({url:'http://127.0.0.1:'+server.address().port+'/HalDo/apps/music-studio-pro/music-studio-portability.js'});
+  await page.addScriptTag({url:'http://127.0.0.1:'+server.address().port+'/HalDo/apps/music-studio-pro/music-studio-pro.js'});
   await page.evaluate(()=>HalDo.MusicStudio.open());
   const root=page.locator('.hdms-root').last();
   await root.waitFor({state:'visible'});
