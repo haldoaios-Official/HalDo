@@ -40,9 +40,10 @@ The active page now loads `js/haldo-control.js` after the Jarvis modules. The mo
 - Bridges Voice Hub transcripts to the active app as `voice.command` or `text.dictation` events.
 - Adds a common Control Center entry to the Voice Hub panel.
 - Defines explicit adapter contracts for gaze, blink, face, head and hands. A sensor adapter is not treated as available until real code registers it.
-- Requires a user-initiated activation before camera access, requests video only (no microphone), shares one camera stream across enabled sensor modes and releases the final stream when the last mode stops.
-- Rejects low-confidence sensor events below 0.75. An ordinary blink cannot select; the blink adapter must explicitly label an intentional double blink.
-- Pauses sensor modes when the page becomes hidden and retains keyboard/mouse/touch as the manual fallback.
+- Requires a separate visible, session-only consent for each active app and sensor mode; consent cannot be granted through the public app API.
+- Requires a genuine browser user activation for camera access, requests video only (no microphone), shares one camera stream across enabled modes and releases the final stream when the last mode stops.
+- Rejects low-confidence sensor events below 0.75. Sensor select/cancel events must be explicitly intentional; blink selection must be labelled as an intentional double blink.
+- Stops active modes when the user switches to an app without its own session consent. Pauses sensor modes when the page becomes hidden and retains keyboard/mouse/touch as the manual fallback.
 
 **Important boundary:** This is the common event bus and lifecycle, not the requested complete hands-free system. The live shell contains no production gaze, blink, face-expression, head-pose or hand-landmark detector modules, and the existing apps have not yet been individually wired to subscribe to the shared events. Therefore no real gaze cursor, intentional user-blink control, head tracking or hand gestures may be advertised as working. The Control Center correctly displays those five sensor modes as **not integrated** until adapters exist.
 
