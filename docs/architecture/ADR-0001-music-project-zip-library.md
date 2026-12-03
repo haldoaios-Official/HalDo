@@ -129,23 +129,24 @@ Der Cleanup-Test [#47000543811](https://github.com/haldoaios-Official/HalDo/acti
 
 ### End-to-End-Nachweis – Musikstudio-UI und frischer Browser
 
-Der CI-Lauf [#47002979424](https://github.com/haldoaios-Official/HalDo/actions/runs/47002979424) führte zusätzlich `scripts/test-music-project-portability.mjs` gegen die aktiven Produktivdateien `music-studio-pro.js`, `music-studio-portability.js` und `scripts/music-studio-portability-worker.js` aus. **8/8 Portabilitätsprüfungen bestanden:**
+Der CI-Lauf [#47002979424](https://github.com/haldoaios-Official/HalDo/actions/runs/47002979424) führte zusätzlich `scripts/test-music-project-portability.mjs` gegen die aktiven Produktivdateien `music-studio-pro.js`, `music-studio-portability.js` und `scripts/music-studio-portability-worker.js` aus. **9/9 Portabilitätsprüfungen bestanden:**
 
 1. Ein echtes Musikstudio-Projekt mit importierter WAV-Datei und Arrangement-Clip wurde über die UI als ZIP exportiert; OPFS-Staging wurde abgeschlossen und bereinigt.
 2. Das ZIP enthält ein Manifest, Projekt-JSON und separate Binärdatei unter einem festen, sicheren relativen Medienpfad. Das Manifest enthält Asset-ID, Metadaten und SHA-256-Prüfsumme.
 3. Der vorhandene JSON-Export blieb verfügbar und exportiert weiterhin nur Projektzustand/Metadaten, keine Audio-Binärdateien.
 4. Eine strukturell gültige, aber am Audioinhalt manipulierte ZIP-Datei wurde nach dem SHA-256-Vergleich abgewiesen; Projektzustand und IndexedDB blieben unverändert.
-5. Ein injizierter Fehler beim Speichern des neuen Projektzustands in `H.Store` löste das Löschen der zuvor gestagten IndexedDB-Assets aus; der vorherige Projektstand blieb erhalten.
-6. Import in einem **separaten frischen Browserkontext** stellte Projekt und WAV-Datei wieder her. Ein bestehender lokaler Asset-Datensatz mit derselben ursprünglichen ID wurde nicht überschrieben; die importierte Datei bekam eine neue Asset-ID und die Clip-Referenz wurde aktualisiert.
-7. Die wiederhergestellte Blob-Datei ließ sich abspielen; ihr 440-Hz-Signal war im erneut gerenderten WAV-Export nachweisbar.
-8. Keine ungefangenen JavaScript-Laufzeitfehler im Portabilitätsablauf.
+5. Ein tatsächlicher `QuotaExceededError` beim Anlegen des Audio-Datensatzes brach die IndexedDB-Schreibtransaktion atomar ab; es blieb kein importiertes Asset zurück.
+6. Ein injizierter Fehler beim Speichern des neuen Projektzustands in `H.Store` löste das Löschen der zuvor gestagten IndexedDB-Assets aus; der vorherige Projektstand blieb erhalten.
+7. Import in einem **separaten frischen Browserkontext** stellte Projekt und WAV-Datei wieder her. Ein bestehender lokaler Asset-Datensatz mit derselben ursprünglichen ID wurde nicht überschrieben; die importierte Datei bekam eine neue Asset-ID und die Clip-Referenz wurde aktualisiert.
+8. Die wiederhergestellte Blob-Datei ließ sich abspielen; ihr 440-Hz-Signal war im erneut gerenderten WAV-Export nachweisbar.
+9. Keine ungefangenen JavaScript-Laufzeitfehler im Portabilitätsablauf.
 
-Im selben Workflow bestanden auch **16/16** vorhandene Music-/Video-Studio-Regressionstests. GitHub Pages Build/Deployment [#47002978621](https://github.com/haldoaios-Official/HalDo/actions/runs/47002978621) war für denselben Code-Commit erfolgreich.
+Im selben Workflow [#47003452774](https://github.com/haldoaios-Official/HalDo/actions/runs/47003452774) bestanden auch **16/16** vorhandene Music-/Video-Studio-Regressionstests. GitHub Pages Build/Deployment [#47003451508](https://github.com/haldoaios-Official/HalDo/actions/runs/47003451508) war für denselben Main-Commit erfolgreich.
 
 **Produktumfang der ersten ZIP-Version:** maximal 200 Medien, maximal 20 MiB pro Datei, maximal 80 MiB Audio-Gesamtgröße und maximal 96 MiB ZIP-Datei. Der Import decodiert jede Datei erneut, bevor er sie in IndexedDB übernimmt. Neue Binärdaten werden als Blob gespeichert; bestehende ArrayBuffer-Datensätze bleiben durch den Playback-Adapter lesbar.
 
-**Noch offene Freigabepunkte:** echter IndexedDB-`QuotaExceededError` (der Test injiziert bislang den Fehler beim Projektstore), Worker-Abbruch mitten in einem laufenden Export/Import, explizite Abbruchschaltfläche, Fenster-Schließen während OPFS-Schreiben, größere Multi-Asset-Projekte an den 80-MiB-Grenzen, ein zweiter Browser und Wiederherstellung der OPFS-Bereinigung bei erzwungenem Worker-Abbruch. Die getestete vollständige Runde verwendet ein einzelnes 4-Sekunden-WAV und einen Arrangement-Clip; sie beweist noch keine unbegrenzte DAW-Projektgröße.
+**Noch offene Freigabepunkte:** Worker-Abbruch mitten in einem laufenden Export/Import, explizite Abbruchschaltfläche, Fenster-Schließen während OPFS-Schreiben, größere Multi-Asset-Projekte an den 80-MiB-Grenzen, ein zweiter Browser und Wiederherstellung der OPFS-Bereinigung bei erzwungenem Worker-Abbruch. Die getestete vollständige Runde verwendet ein einzelnes 4-Sekunden-WAV und einen Arrangement-Clip; sie beweist noch keine unbegrenzte DAW-Projektgröße.
 
 ## Nächster Schritt
 
-Die erste vollständige ZIP-Runde ist jetzt in der Musikstudio-Oberfläche integriert und end-to-end geprüft. Als nächstes folgen: (1) echte IndexedDB-Quota-Fehler, (2) Worker-Abbruch und Ressourcen-/OPFS-Cleanup bei Schließen/Abbruch, (3) Multi-Asset-Projekte bis an die 20-MiB-/80-MiB-Grenzen, (4) zweiter Browser und (5) erneutes Öffnen/Wiederherstellen eines importierten Projekts nach vollständigem Browser-Neustart. Erst nach diesen Tests wird die ZIP-Funktion als vollständig freigegeben markiert. Der JSON-Export bleibt bewusst als rückwärtskompatibler Metadaten-/Projektzustandsexport bestehen.
+Die erste vollständige ZIP-Runde ist jetzt in der Musikstudio-Oberfläche integriert und end-to-end geprüft. Als nächstes folgen: (1) Worker-Abbruch und Ressourcen-/OPFS-Cleanup bei Schließen/Abbruch, (2) Multi-Asset-Projekte bis an die 20-MiB-/80-MiB-Grenzen, (3) zweiter Browser und (4) erneutes Öffnen/Wiederherstellen eines importierten Projekts nach vollständigem Browser-Neustart. Erst nach diesen Tests wird die ZIP-Funktion als vollständig freigegeben markiert. Der JSON-Export bleibt bewusst als rückwärtskompatibler Metadaten-/Projektzustandsexport bestehen.
