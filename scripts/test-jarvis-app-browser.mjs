@@ -78,10 +78,11 @@ try{
     const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
     const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
     const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
-    return {denied:denied.status,booleanBypass:booleanBypass.status,blocked:blocked.status,
+    const unknown=await H.Jarvis.runSkill('ci-unknown-probe',{});
+    return {denied:denied.status,booleanBypass:booleanBypass.status,blocked:blocked.status,unknown:unknown.status,
       confirmRuns:window.__jarvisConfirmRuns,blockedRuns:window.__jarvisBlockedRuns};
   });
-  assert.deepEqual(permissionProbe,{denied:'confirmation-required',booleanBypass:'confirmation-required',blocked:'blocked',confirmRuns:0,blockedRuns:0});
+  assert.deepEqual(permissionProbe,{denied:'confirmation-required',booleanBypass:'confirmation-required',blocked:'blocked',unknown:'not-found',confirmRuns:0,blockedRuns:0});
   pass('Bestätigungspflichtige Skills lassen sich nicht mehr mit einem Boolean umgehen; gesperrte Skills laufen nie.');
 
   await page.evaluate(() => {
