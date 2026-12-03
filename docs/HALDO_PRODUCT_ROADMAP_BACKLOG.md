@@ -662,3 +662,10 @@ Der frühere offene Abnahmepunkt zu explizitem Abbruch ist für den getesteten C
 - Abbruch ist kooperativ und kann einen gerade laufenden ZIP-Eintrag erst am nächsten sicheren Checkpoint beenden. Ein harter Browser-/Prozessabsturz ist damit nicht abgedeckt.
 
 **Weiter offen:** integrierte Multi-Asset-Projekte bis an die 20-MiB-/80-MiB-Limits, zweiter Browser (Firefox/Edge), vollständiger Browser-Neustart mit Restore sowie Crash-Recovery. Die synthetischen 10-/20-/80-MiB-Speicherprofile ersetzen keine End-to-End-Prüfung großer realer HalDo-Projekte. Musikstudio und ZIP-Funktion werden nicht als vollständige professionelle DAW freigegeben.
+
+
+## 12. HalDo Jarvis AI Pro Max — eigenständiger Assistent (03.12.2026)
+
+Jarvis wird als eigene App `jarvis` unter A geführt. Der vollständige A–Z-Zielkatalog, Zuständigkeitsgrenzen und Umsetzungsetappen sind in [docs/HALDO_JARVIS_APP_MASTERPLAN.md](./HALDO_JARVIS_APP_MASTERPLAN.md) ausgelagert. Jarvis soll gemeinsame HalDo-Dienste orchestrieren, statt ihre Funktion oder Daten doppelt zu implementieren.
+
+Der erste Kern deckt nur eine begrenzte lokale Steuerung, App-Routing, Sitzungsaktivität und Skill-Risikostufen ab. Provider-KI, langfristiges Gedächtnis, Smart Home, Kommunikation, Browser-Automation und Gerätezugriffe benötigen jeweils authentifizierte Adapter, Capability-Prüfung, Einwilligung, Bestätigung und eigene Fehler-/Sicherheitstests. Diese Zielpunkte sind geplant, nicht schon verfügbar.

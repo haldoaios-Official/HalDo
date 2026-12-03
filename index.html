@@ -10640,13 +10640,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     if(/^(diktat|diktieren|spracheingabe|schreib mit)$/.test(q)){state.dictation=true;announce('Diktat aktiv. Sprich jetzt deinen Text.');startListening(true);return 'Diktat aktiv.';}
     if(/(oeffne|offne|öffne|starte|zeige|wechsel zu|gehe zu|geh zu|open)\s+/.test(q)){
-      if(/cyborg|jarvis/.test(q)){H.LivingAvatar?.open?.('cyborg');const r='HalDo Cyborg und Jarvis werden geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
+      if(/cyborg/.test(q)){H.LivingAvatar?.open?.('cyborg');const r='HalDo Cyborg wird geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
       if(/haldo ai|assistant|ki assistent|ki-assistent/.test(q)){H.LivingAvatar?.open?.('ai');const r='Living HalDo AI wird geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
       const app=normalizeAppMatch(q.replace(/^(.*?)(oeffne|offne|öffne|starte|zeige|wechsel zu|gehe zu|geh zu|open)\s+/,'').replace(/^(bitte|den|die|das|meine|mein)\s+/,''));
       if(app){const ok=launchApp(app);const r=ok?app.n+' wird geöffnet.':'Die App konnte nicht geöffnet werden.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
     }
-    if(/(aktiviere|schalte ein|wechsle in|wechsle zu|starte).*(cyborg|jarvis)/.test(q)){H.LivingAvatar?.open?.('cyborg');const r='HalDo Cyborg und Jarvis sind geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
-    if(/(oeffne|offne|öffne|starte|zeige|wechsel zu|gehe zu|geh zu|open).*(haldo ai|haldo ki|assistant|jarvis|cyborg)/.test(q)){const cyborg=/jarvis|cyborg/.test(q);H.LivingAvatar?.open?.(cyborg?'cyborg':'ai');const r=cyborg?'HalDo Cyborg und Jarvis werden geöffnet.':'Living HalDo AI wird geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
+    if(/(aktiviere|schalte ein|wechsle in|wechsle zu|starte).*(cyborg)/.test(q)){H.LivingAvatar?.open?.('cyborg');const r='HalDo Cyborg ist geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
+    if(/(oeffne|offne|öffne|starte|zeige|wechsel zu|gehe zu|geh zu|open).*(haldo ai|haldo ki|assistant|cyborg)/.test(q)){const cyborg=/cyborg/.test(q);H.LivingAvatar?.open?.(cyborg?'cyborg':'ai');const r=cyborg?'HalDo Cyborg wird geöffnet.':'Living HalDo AI wird geöffnet.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
     if(/(haldo ai|haldo ki|jarvis|cyborg).*(zuhoeren|zuhören|hoer zu|hör zu|hoere zu|höre zu)/.test(q)){startListening(false);return 'Ich höre zu.';}
     if(/^(hallo|hi|hey|guten morgen|guten tag|guten abend|hey haldo|hallo haldo)$/.test(q)){const r='Hallo! Ich bin HalDo AI. Du kannst mir sagen, welche App ich öffnen oder vorlesen soll.';announce(r);if(readPrefs().autoSpeak)speak(r);return r;}
     const ctxAdapter=ctx.appId&&state.appAdapters.get(ctx.appId);
@@ -13251,7 +13251,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     });
   }
   var ROUTES={
-    'settings':'Settings','avatar':'Chat','chat':'Chat','weather':'Weather','calculator':'Calc','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
+    'jarvis':'Jarvis','settings':'Settings','avatar':'Chat','chat':'Chat','weather':'Weather','calculator':'Calc','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
     'tasks':'Tasks','calendar':'Calendar','habits':'Habits','goals':'Goals','journal':'Journal','ezidi':'Ezidi','fahrschule':'Fahrschule','traffic':'Blitzer','navigation':'Navigation',
     'music':'Music','arztbuch':'Arztbuch','api-keys':'ApiKeys','translator':'Translator','dashboard':'Dashboard','memory':'Memory','ai-memory':'Memory','mood':'Mood','sleep':'Sleep','water':'Water','pomodoro':'Pomodoro',
     'filemanager':'FileManager','camera':'Camera','voicememo':'VoiceMemos','clipboard':'Clipboard','vocab':'Vocab','flashcards':'Flashcards','ptable':'PeriodicTable','mathsolver':'MathSolver','stats':'Stats','stats2':'Stats',
@@ -13619,13 +13619,14 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
 function descriptionFor(app){
 var id=String(app&&app.id||'').toLowerCase();
-if(id==='breathing')return 'Deine geführte 4-7-8-Atemübung mit klarer Start- und Stoppsteuerung.';
+if(id==='jarvis')return 'Dein eigenständiger HalDo-Assistent für App-Steuerung, freigegebene Skills und die gemeinsame HalDo-Stimme. Externe KI-Dienste werden nur bei aktivem sicherem Backend verbunden.';
+ if(id==='breathing')return 'Deine geführte 4-7-8-Atemübung mit klarer Start- und Stoppsteuerung.';
  if(/arzt|health|med|lab|anatomy|symptom|impf/.test(id))return 'Dein digitaler Gesundheits- und Organisationsbereich – klar strukturiert, sorgfältig und übersichtlich.';
 if(/fahr|traffic|navigation/.test(id))return 'Dein digitaler Lern- und Begleitbereich für Mobilität, Wissen und sichere Entscheidungen.';
 if(/music|video|studio|radio|podcast/.test(id))return 'Dein kreativer Arbeitsplatz für Ideen, Medien und neue Projekte.';
@@ -13841,5 +13842,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   };
 })();
 </script>
+<!-- HALDO JARVIS AI PRO MAX · standalone assistant app -->
+<script src="./js/haldo-jarvis.js"></script>
 </body>
 </html>
