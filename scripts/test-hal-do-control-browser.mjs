@@ -136,6 +136,24 @@ try {
   assert.ok(nativeEvents.some(event => event.type === "action.cancel" && event.source === "keyboard"));
   pass("Fokus, Zeigerbewegung, echte Klickauswahl und Escape werden als normalisierte Ereignisse an die aktive App übergeben.");
 
+  const monotonicTimestamp = await page.evaluate(() => {
+    let timestamp = null;
+    const unsubscribe = window.HalDo.Control.subscribe("jarvis", event => {
+      if (event.type === "focus.leave") timestamp = event.timestamp;
+    });
+    const originalNow = Date.now;
+    Date.now = () => { throw new Error("The shared input event timestamp must not depend on Date.now()."); };
+    try {
+      document.querySelector("#control-test-input").blur();
+    } finally {
+      Date.now = originalNow;
+      unsubscribe();
+    }
+    return Number.isFinite(timestamp);
+  });
+  assert.equal(monotonicTimestamp, true);
+  pass("Control-Ereigniszeitstempel verwenden eine monotone Browser-Uhr und bleiben unabhängig von einer gezielt manipulierten Date.now()-Testuhr.");
+
   await page.evaluate(() => {
     window.HalDo.VoiceHub.emit("transcript", {
       text:"Öffne Arztbuch",
