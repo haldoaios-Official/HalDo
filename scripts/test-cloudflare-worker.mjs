@@ -121,6 +121,15 @@ async function call(path, method = "GET", body) {
     await access(new URL("../" + assetPath, import.meta.url), constants.R_OK);
   }
 
+  // Production deployment is manual-only, main-only, and explicitly confirmed.
+  const deployWorkflow = await readFile(new URL("../.github/workflows/deploy-cloudflare-workers.yml", import.meta.url), "utf8");
+  assert.match(deployWorkflow, /^on:\\s*\\n\\s+workflow_dispatch:/m);
+  assert.match(deployWorkflow, /github\\.ref == 'refs\\/heads\\/main'/);
+  assert.match(deployWorkflow, /inputs\\.confirm_production_deploy == 'yes'/);
+  assert.match(deployWorkflow, /CLOUDFLARE_API_TOKEN/);
+  assert.match(deployWorkflow, /CLOUDFLARE_ACCOUNT_ID/);
+  assert.doesNotMatch(deployWorkflow, /^\\s{2}(push|pull_request):/m);
+
   // The main page's local script references must exist in the checkout.
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const scriptPaths = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]

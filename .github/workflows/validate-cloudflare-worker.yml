@@ -9,6 +9,7 @@ on:
       - '.assetsignore'
       - 'scripts/test-cloudflare-worker.mjs'
       - '.github/workflows/validate-cloudflare-worker.yml'
+      - '.github/workflows/deploy-cloudflare-workers.yml'
       - 'docs/CLOUDFLARE-WORKERS-DEPLOYMENT-ARCHITECTURE.md'
 
 permissions:
