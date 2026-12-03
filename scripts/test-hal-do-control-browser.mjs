@@ -180,8 +180,16 @@ try {
   });
   assert.deepEqual(adapterSetup.profile, ["blink","hands"]);
   assert.equal(adapterSetup.cleanupReady, true);
+  const blockedWithoutConsent = await page.evaluate(() => window.HalDo.Control.enable("hands"));
+  assert.equal(blockedWithoutConsent.status, "consent-required");
+  assert.equal(await page.evaluate(() => window.__controlCameraCalls || 0), 0);
   await page.locator("#haldoVoiceHub [data-hc-open]").click();
+  await page.locator("#haldo-control-center [data-control-consent='hands']").waitFor({state:"visible"});
+  await page.locator("#haldo-control-center [data-control-consent='hands']").click();
   await page.locator("#haldo-control-center [data-control-enable='hands']").waitFor({state:"visible"});
+  const blockedWithoutGesture = await page.evaluate(() => window.HalDo.Control.enable("hands"));
+  assert.equal(blockedWithoutGesture.status, "user-activation-required");
+  assert.equal(await page.evaluate(() => window.__controlCameraCalls || 0), 0);
   await page.locator("#haldo-control-center [data-control-enable='hands']").click();
   await page.waitForFunction(() => window.HalDo.Control.status().modalities.some(mode=>mode.id==="hands"&&mode.enabled));
   const firstStream = await page.evaluate(() => ({
@@ -202,6 +210,8 @@ try {
   assert.equal(lowConfidenceCount, acceptedCount);
   pass("Sensorereignisse unter 0,75 Konfidenz werden verworfen; qualifizierte Ereignisse gelangen nur an die aktive App.");
 
+  await page.locator("#haldo-control-center [data-control-consent='blink']").click();
+  await page.locator("#haldo-control-center [data-control-enable='blink']").waitFor({state:"visible"});
   await page.locator("#haldo-control-center [data-control-enable='blink']").click();
   await page.waitForFunction(() => window.HalDo.Control.status().modalities.some(mode=>mode.id==="blink"&&mode.enabled));
   const cameraReuse = await page.evaluate(() => ({
@@ -221,27 +231,29 @@ try {
   assert.equal(intentional, 1);
   pass("Normales Blinzeln löst keinen Klick aus; nur ein ausdrücklich als absichtliches Doppelblinzeln markiertes Ereignis darf auswählen.");
 
-  await page.evaluate(() => window.HalDo.Control.disable("hands"));
-  const retained = await page.evaluate(() => ({
-    stopped:window.HalDo.Control.status().modalities.find(mode=>mode.id==="hands").enabled,
-    tracksStopped:window.__controlMediaConstraints ? window.__controlCameraRequested : false
-  }));
-  assert.equal(retained.stopped, false);
-  const midStop = await page.evaluate(() => window.__controlTrackStops || 0);
-  assert.equal(midStop, 0, "A shared camera stream remains alive while a second opted-in modality uses it.");
-  await page.evaluate(() => window.HalDo.Control.disable("blink"));
+  // Switching to another app without explicit per-mode consent must stop all active sensor modes.
+  await page.evaluate(() => {
+    window.HalDo.Control.registerApp("arztbuch", {name:"HalDo Arztbuch Pro Max"});
+    window.HalDo.Control.activateApp("arztbuch");
+  });
   await page.waitForFunction(() => !window.HalDo.Control.status().modalities.some(mode=>mode.enabled));
+  const blockedInSecondApp = await page.evaluate(() => window.HalDo.Control.enable("blink"));
+  assert.equal(blockedInSecondApp.status, "consent-required");
   const privacyCleanup = await page.evaluate(() => ({
+    activeApp:window.HalDo.Control.status().activeAppId,
     hands:window.HalDo.Control.status().modalities.find(mode=>mode.id==="hands").enabled,
     blink:window.HalDo.Control.status().modalities.find(mode=>mode.id==="blink").enabled,
     localStorageKeys:Object.keys(localStorage).filter(key=>/control|gaze|landmark|camera/i.test(key)),
-    stopped:window.__controlTrackStops || 0
+    stopped:window.__controlTrackStops || 0,
+    cameraCalls:window.__controlCameraCalls || 0
   }));
+  assert.equal(privacyCleanup.activeApp, "arztbuch");
   assert.equal(privacyCleanup.hands, false);
   assert.equal(privacyCleanup.blink, false);
   assert.deepEqual(privacyCleanup.localStorageKeys, []);
-  assert.equal(privacyCleanup.stopped, 1, "The shared camera track must stop once the last modality is disabled.");
-  pass("Beim Beenden aller Sensoradapter werden Modi deaktiviert, der letzte Kamerastream wird einmal freigegeben und keine Steuerungs-/Landmark-/Kameradaten werden in localStorage geschrieben.");
+  assert.equal(privacyCleanup.stopped, 1, "The shared camera track must stop once the new app lacks consent.");
+  assert.equal(privacyCleanup.cameraCalls, 1, "The second app must not silently restart camera access.");
+  pass("Beim App-Wechsel ohne separate Sensorfreigabe stoppen beide Modi, der gemeinsame Kamerastream wird einmal freigegeben und die zweite App startet keine Kamera ohne Einwilligung.");
 
   await page.evaluate(() => {
     window.__haldoControlUnsubscribe?.();
