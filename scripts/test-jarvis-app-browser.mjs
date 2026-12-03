@@ -48,7 +48,7 @@ try{
       route:H.SystemV157.routes().includes('jarvis'),
       handler:typeof H.Jarvis.open==='function',
       voiceHub:typeof H.VoiceHub?.process==='function',
-      skillApi:typeof H.Jarvis.registerSkill==='function'&&typeof H.Jarvis.runSkill==='function'
+      skillApi:typeof H.Jarvis.registerSkill==='undefined'&&typeof H.Jarvis.runSkill==='function'&&typeof H.Jarvis.listSkills==='function'
     };
   });
   assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true});
@@ -71,25 +71,37 @@ try{
 
   const permissionProbe=await page.evaluate(async()=>{
     const H=window.HalDo;
-    window.__jarvisConfirmRuns=0;
-    window.__jarvisBlockedRuns=0;
-    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',permission:'system.modify',run:function(){window.__jarvisConfirmRuns++;return 'freigegeben';}});
-    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',permission:'code.execute',run:function(){window.__jarvisBlockedRuns++;return 'darf nicht ausgeführt werden';}});
-    const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
-    const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
-    const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
+    const skills=H.Jarvis.listSkills();
+    const byId=id=>skills.find(skill=>skill.id===id);
+    const directConfirm=await H.Jarvis.runSkill('system-modification-template',{});
+    const directConfirmBooleanBypass=await H.Jarvis.runSkill('system-modification-template',{},true);
+    const blocked=await H.Jarvis.runSkill('arbitrary-code',{},true);
     const unknown=await H.Jarvis.runSkill('ci-unknown-probe',{});
-    let unknownPermissionRejected=false, riskEscalationRejected=false;
-    try { H.Jarvis.registerSkill({id:'ci-unknown-permission',name:'Unbekannte Berechtigung',permission:'root.all',run:function(){return true;}}); }
-    catch (_) { unknownPermissionRejected=true; }
-    try { H.Jarvis.registerSkill({id:'ci-risk-escalation',name:'Unzulässige Risikostufe',permission:'data.write',risk:'safe',run:function(){return true;}}); }
-    catch (_) { riskEscalationRejected=true; }
-    return {denied:denied.status,booleanBypass:booleanBypass.status,blocked:blocked.status,unknown:unknown.status,
-      unknownPermissionRejected,riskEscalationRejected,confirmRuns:window.__jarvisConfirmRuns,blockedRuns:window.__jarvisBlockedRuns};
+    return {
+      registerSkillExposed:typeof H.Jarvis.registerSkill!=='undefined',
+      safePermission:byId('system-status')?.permission,
+      safeRisk:byId('system-status')?.risk,
+      confirmPermission:byId('system-modification-template')?.permission,
+      confirmRisk:byId('system-modification-template')?.risk,
+      blockedPermission:byId('arbitrary-code')?.permission,
+      blockedRisk:byId('arbitrary-code')?.risk,
+      directConfirm:directConfirm.status,
+      directConfirmBooleanBypass:directConfirmBooleanBypass.status,
+      blocked:blocked.status,
+      unknown:unknown.status
+    };
   });
-  assert.deepEqual(permissionProbe,{denied:'confirmation-required',booleanBypass:'confirmation-required',blocked:'blocked',unknown:'not-found',unknownPermissionRejected:true,riskEscalationRejected:true,confirmRuns:0,blockedRuns:0});
-  pass('Bestätigungspflichtige Skills lassen sich nicht mehr mit einem Boolean umgehen; gesperrte Skills laufen nie.');
-  pass('Unbekannte Berechtigungen und eine unzulässige Herabstufung der Risikostufe werden bei der Registrierung abgewiesen.');
+  assert.deepEqual(permissionProbe,{
+    registerSkillExposed:false,
+    safePermission:'system.read',safeRisk:'safe',
+    confirmPermission:'system.modify',confirmRisk:'confirm',
+    blockedPermission:'code.execute',blockedRisk:'blocked',
+    directConfirm:'confirmation-required',
+    directConfirmBooleanBypass:'confirmation-required',
+    blocked:'blocked',unknown:'not-found'
+  });
+  pass('Beliebige Skripte können keine neuen Jarvis-Skills mehr registrieren; die öffentliche API zeigt nur Kern-Skills und Metadaten.');
+  pass('Die zentrale Berechtigungsrichtlinie hält sichere, bestätigungspflichtige und gesperrte Kern-Skills getrennt.');
 
   await page.evaluate(() => {
     window.__jarvisSpoken=[];
@@ -112,30 +124,26 @@ try{
   pass('Jarvis liefert einen echten lokalen Systemstatus aus den vorhandenen HalDo-Schnittstellen.');
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
-  await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
   const readSkillRow=appRoot.locator('.hdj-skill').filter({hasText:'Systemstatus lesen'});
   await readSkillRow.waitFor();
   assert.match(await readSkillRow.textContent(),/Berechtigung:\s*system\.read/);
-  const confirmSkillRow=appRoot.locator('.hdj-skill').filter({hasText:'CI-Bestätigungsprobe'});
+  const confirmSkillRow=appRoot.locator('.hdj-skill').filter({hasText:'Systemänderung'});
   await confirmSkillRow.waitFor();
   assert.match(await confirmSkillRow.textContent(),/Berechtigung:\s*system\.modify/);
-  assert.equal(await appRoot.getByText('Bestätigung',{exact:true}).count(), 2,
-    'The skill list must show both explicit confirmation-gated skills.');
-  assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 2,
-    'The skill list must show both explicitly blocked skills.');
+  assert.equal(await appRoot.getByText('Bestätigung',{exact:true}).count(), 1,
+    'The core skill list must show its single explicitly confirmation-gated skill.');
+  assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 1,
+    'The core skill list must show its single explicitly blocked skill.');
   await page.evaluate(()=>{window.confirm=()=>true;});
-  await appRoot.locator('[data-skill-run="ci-confirm-probe"]').click();
-  await page.waitForFunction(()=>window.__jarvisConfirmRuns===1);
+  await appRoot.locator('[data-skill-run="system-modification-template"]').click();
   await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('wurde ausgeführt'));
   await page.evaluate(()=>{window.confirm=()=>false;});
-  await appRoot.locator('[data-skill-run="ci-confirm-probe"]').click();
+  await appRoot.locator('[data-skill-run="system-modification-template"]').click();
   await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('nicht freigegeben'));
-  assert.equal(await page.evaluate(()=>window.__jarvisConfirmRuns),1,
-    'A denied visible confirmation must not execute the skill.');
-  assert.equal(await appRoot.locator('[data-skill-run="ci-blocked-probe"]').count(),0,
-    'Blocked skills must not expose an execution control.');
-  pass('Die sichtbare Freigabe führt einen bestätigten Skill einmal aus, eine Ablehnung führt ihn nicht aus, gesperrte Skills haben keine Startfläche.');
-  pass('Die Skill-Oberfläche zeigt Fähigkeiten samt Risikostufen einschließlich beider Bestätigungs- und Sperrregeln.');
+  assert.equal(await appRoot.locator('[data-skill-run="arbitrary-code"]').count(),0,
+    'Blocked core skills must not expose an execution control.');
+  pass('Die sichtbare Freigabe bestätigt die Kernaktion; eine Ablehnung startet sie nicht und gesperrte Skills haben keine Startfläche.');
+  pass('Die Skill-Oberfläche zeigt die tatsächlich registrierten Kern-Skills mit ihren zentral festgelegten Berechtigungen.');
   await page.evaluate(() => {
     const voice=window.HalDo.VoiceHub;
     if(voice.__jarvisOriginalSpeak)voice.speak=voice.__jarvisOriginalSpeak;

@@ -245,7 +245,7 @@
     setReply(fallback, 'error'); return fallback;
   }
 
-  function registerSkill(skill) {
+  function registerCoreSkill(skill) {
     if (!skill || !/^[a-z0-9][a-z0-9._-]{1,63}$/i.test(String(skill.id || '')) ||
         typeof skill.run !== 'function' || !String(skill.name || '').trim()) {
       throw new Error('Ungültiger Jarvis-Skill: ID, Name und run-Funktion sind erforderlich.');
@@ -323,12 +323,12 @@
     }
     return executeSkill(skill, context);
   }
-  registerSkill({id:'system-status', name:'Systemstatus lesen', description:'Liest nur technische Verfügbarkeiten der Browser-/HalDo-Schnittstellen.', permission:'system.read', run:statusSummary});
-  registerSkill({id:'date-time', name:'Datum und Uhrzeit', description:'Liest die lokale Browserzeit.', permission:'time.read', run:function(){return new Date().toLocaleString('de-DE');}});
-  registerSkill({id:'open-app', name:'HalDo-App öffnen', description:'Startet eine existierende App über die offizielle HalDo-Registry.', permission:'apps.open', run:function(context){var app=resolveApp(context.app||'');if(!app)throw new Error('App nicht in der Registry gefunden.');return openApp(app);}});
-  registerSkill({id:'read-active', name:'Aktives Fenster vorlesen', description:'Verwendet den gemeinsamen Voice Hub.', permission:'voice.read', run:function(){if(!H.VoiceHub||!H.VoiceHub.readActive)throw new Error('Voice Hub nicht verfügbar.');return H.VoiceHub.readActive();}});
-  registerSkill({id:'system-modification-template', name:'Systemänderung', description:'Vorlage für künftige Aktionen, die eine Bestätigung brauchen.', permission:'system.modify', run:function(){return 'Die bestätigungspflichtige Aktion wurde freigegeben.';}});
-  registerSkill({id:'arbitrary-code', name:'Beliebige Codeausführung', description:'Nicht unterstützt und ausdrücklich gesperrt.', permission:'code.execute', run:function(){throw new Error('Nicht verfügbar.');}});
+  registerCoreSkill({id:'system-status', name:'Systemstatus lesen', description:'Liest nur technische Verfügbarkeiten der Browser-/HalDo-Schnittstellen.', permission:'system.read', run:statusSummary});
+  registerCoreSkill({id:'date-time', name:'Datum und Uhrzeit', description:'Liest die lokale Browserzeit.', permission:'time.read', run:function(){return new Date().toLocaleString('de-DE');}});
+  registerCoreSkill({id:'open-app', name:'HalDo-App öffnen', description:'Startet eine existierende App über die offizielle HalDo-Registry.', permission:'apps.open', run:function(context){var app=resolveApp(context.app||'');if(!app)throw new Error('App nicht in der Registry gefunden.');return openApp(app);}});
+  registerCoreSkill({id:'read-active', name:'Aktives Fenster vorlesen', description:'Verwendet den gemeinsamen Voice Hub.', permission:'voice.read', run:function(){if(!H.VoiceHub||!H.VoiceHub.readActive)throw new Error('Voice Hub nicht verfügbar.');return H.VoiceHub.readActive();}});
+  registerCoreSkill({id:'system-modification-template', name:'Systemänderung', description:'Vorlage für künftige Aktionen, die eine Bestätigung brauchen.', permission:'system.modify', run:function(){return 'Die bestätigungspflichtige Aktion wurde freigegeben.';}});
+  registerCoreSkill({id:'arbitrary-code', name:'Beliebige Codeausführung', description:'Nicht unterstützt und ausdrücklich gesperrt.', permission:'code.execute', run:function(){throw new Error('Nicht verfügbar.');}});
 
   function skillMarkup() {
     var items = Array.from(skills.values());
@@ -475,7 +475,7 @@
   H.Jarvis = {
     id:APP_ID, name:APP_NAME, version:BUILD, open:open, execute:execute,
     status:status, statusSummary:statusSummary,
-    registerSkill:registerSkill, listSkills:function(){return Array.from(skills.values()).map(function (skill) {
+    listSkills:function(){return Array.from(skills.values()).map(function (skill) {
       return {id:skill.id,name:skill.name,description:skill.description,permission:skill.permission,permissionLabel:skill.permissionLabel,risk:skill.risk};
     });},
     runSkill:runSkill
