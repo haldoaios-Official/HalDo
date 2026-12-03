@@ -666,20 +666,6 @@
     }
   });
 
-  if (H.Master && typeof H.Master.getCategoryApps === 'function') {
-    var previousCategoryApps = H.Master.getCategoryApps.bind(H.Master);
-    H.Master.getCategoryApps = function (key) {
-      var additions = appDefinitions.filter(function (app) {
-        return (app.id === 'breathing' && key === 'Y') ||
-          (app.id === 'scientific' && (key === 'I' || key === 'Q'));
-      }).map(function (app) { return { id:app.id, name:app.title, icon:app.icon }; });
-      var merged = (previousCategoryApps(key) || []).concat(additions);
-      return merged.filter(function (item, index) {
-        return merged.findIndex(function (other) { return other.id === item.id; }) === index;
-      });
-    };
-  }
-
   H.Master = H.Master || {};
   H.Master.version = BUILD;
   H.Master.namedCoreApps = H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured.length : 0;
