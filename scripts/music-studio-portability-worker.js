@@ -162,7 +162,7 @@ async function writeProjectPackage(payload, sourceAssets) {
   }
 
   const tempFactory = api.createSyncAccessHandleTempStream({
-    thresholdBytes: 1024 * 1024,
+    thresholdBytes: 256 * 1024,
     directoryName: '.haldo-music-project-zip'
   });
   const output = new api.BlobWriter('application/zip');
