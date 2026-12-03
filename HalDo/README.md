@@ -1,0 +1,22 @@
+# HalDo – eigenständige App-Module
+
+Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module. Die zentrale Haupt-Shell bleibt die Repository-Datei `/index.html`; sie lädt die Module aus ihren jeweils dokumentierten Pfaden.
+
+## Aktuell in diese Struktur migriert
+
+| App | Aktive Quelle | Laufzeit-Einbindung |
+|---|---|---|
+| HalDo Musik Studio Pro | `apps/music-studio-pro/` | `index.html` lädt Musikstudio, Portabilitätsservice und den lokalen ZIP-Worker |
+| HalDo Video Studio Pro | `apps/video-studio-pro/` | `index.html` lädt das eigenständige Videostudio-Modul |
+
+## Regeln für weitere Migrationen
+
+1. Pro App gibt es genau eine aktive Quellimplementierung. Keine zweite Kopie unter alten und neuen Pfaden behalten.
+2. App-ID, Registry, Launcher, AppStore und vorhandene Daten-Schlüssel bleiben stabil.
+3. Bei Pfadänderungen werden Script-Einbindung, Worker-/Asset-URLs, Tests, CI-Pfadfilter und Dokumentation gemeinsam angepasst.
+4. Eine Migration gilt erst als abgeschlossen, wenn die echte Haupt-Shell und app-spezifische Browser-/Fehlerfalltests bestanden sind.
+5. Die zentrale `index.html` wird nicht durch eine zweite Demo-Shell ersetzt.
+
+## Noch nicht migriert
+
+Weitere bestehende Apps liegen derzeit noch in `index.html`, im Repository-Root oder unter `js/`. Diese werden anhand ihrer aktiven Laufzeitpfade und Abhängigkeiten einzeln migriert. Legacy-/Prototypdateien werden nicht automatisch zu aktiven Apps erklärt. Die Migration dieses Ordners bedeutet ausdrücklich nicht, dass alle A–Z-Apps bereits vollständig umgesetzt oder abgenommen sind.
