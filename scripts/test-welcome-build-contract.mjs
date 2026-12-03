@@ -4,6 +4,8 @@ import vm from 'node:vm';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('index.html');
+assert.match(html, /<\/body>\s*<\/html>\s*$/i,
+  'All integrated scripts must remain inside body and the document closing tags must be last');
 const welcomeMatch = html.match(/<script id="haldo-v161-global-welcome">([\s\S]*?)<\/script>/);
 assert.ok(welcomeMatch, 'Universal Welcome Experience script must exist');
 const welcome = welcomeMatch[1];
