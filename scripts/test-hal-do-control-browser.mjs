@@ -95,6 +95,8 @@ try {
   pass("Alle Registry-Apps erhalten ein gemeinsames Control-Profil; Tastatur, Maus, Touch und Voice Hub bleiben verfügbar.");
   pass("Blick-, Blinzel-, Gesichts-, Kopf- und Handmodule werden ehrlich als noch nicht integriert angezeigt; beim Seitenstart wird keine Kamera aktiviert.");
 
+  await page.evaluate(() => window.HalDo.VoiceHub.open());
+  await page.locator("#haldoVoiceHub.hv-open .hv-panel").waitFor({state:"visible",timeout:5000});
   await page.locator("#haldoVoiceHub [data-hc-open]").click();
   await page.locator("#haldo-control-center").waitFor({ state:"visible", timeout:5000 });
   assert.ok((await page.locator("#haldo-control-center").innerText()).includes("Noch nicht integriert"));
