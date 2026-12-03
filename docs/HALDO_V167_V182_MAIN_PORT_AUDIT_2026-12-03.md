@@ -34,11 +34,13 @@ Der Port ergänzt zehn neue eindeutige Registry-IDs:
 
 Der zentrale Kategorie-Adapter führt diese IDs in D, K, L, M, P und S zusammen und entfernt doppelte Kategorie-Platzierungen aus älteren Modulerweiterungen. Die Integrationsprüfung erwartet 97 Registry-Apps und 97 eindeutige sichtbare A–Z-Apps bei 26 Kategorien. 44 geplante A–Z-Referenzen bleiben bewusst ohne Registry-Eintrag; sie werden nicht als fertige Apps dargestellt.
 
-## 3D-Anatomie
+## 3D-Anatomie und Modellbausteine
 
-Der alte kurze Platzhalter im Hauptintegrationsblock wurde durch den v167-Viewer-Aufbau ersetzt. Er bietet Profilwahl, schematisches Gesamtskelett, Knochenkatalog, Suche/Regionsfilter, Raycast-Auswahl und getrenntes Laden einzelner GLB-Dateien. Der Skelettaufbau verwendet `models/skeleton.js` und die vorhandenen Knochen-/Geometrie-Module. Eine schematische Lehrdarstellung ist ausdrücklich keine klinische Vermessung oder Diagnose.
+Der vorhandene, stabilisierte v151-`HalDo.Anatomy3D`-Viewer bleibt der einzige aktive Viewer in `index.html`. Sein `open3D()`-Einstieg und der getrennte Arztbuch-Überblick bleiben erhalten. Ein zweiter Viewer wurde bewusst nicht übernommen, weil er die zentrale Startstrecke duplizieren würde.
 
-Vorhandene lokale GLB-Dateien werden nicht als vollständig geprüftes anatomisches Gesamtmodell ausgegeben. Der echte Modellbestand, die Pfade und das Verhalten jedes Profils benötigen weiterhin eigene Abnahme.
+Der Port enthält zusätzlich die Modellbausteine `models/catalog.js`, `models/loader.js` und `models/skeleton.js`. Die Browser-Regression prüft deren Profilpfade, lokale GLB-Erreichbarkeit, die 179 anatomischen Knochen-Definitionen samt deutschen Bezeichnungen/Regionen und den schematischen Aufbau für die unterstützten Profile. Diese Bausteine sind damit separat testbar, aber **noch nicht vollständig in die vorhandene Viewer-Oberfläche eingebunden**. Die direkte UI-Integration bleibt ein eigener Abnahmeschritt.
+
+Die Profile adult_male/adult_female und infant sind im Katalog als `partial` markiert; neonate ist ein `placeholder`. Vorhandene lokale GLB-Dateien sind kein vollständiges, klinisch geprüftes anatomisches Gesamtmodell. Die schematische Lehrdarstellung nutzt willkürliche Einheiten und ist nicht für Diagnose, Behandlung oder klinische Vermessung bestimmt.
 
 ## Datenschutz und Funktionsgrenzen
 
