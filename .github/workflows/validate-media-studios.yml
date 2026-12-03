@@ -34,6 +34,18 @@ on:
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
+      - 'scripts/profile-zip-memory-browser.mjs'
+      - 'scripts/test-zip-js-browser.mjs'
+      - 'scripts/profile-zip-js-memory-browser.mjs'
+      - 'scripts/profile-zip-js-opfs-browser.mjs'
+      - 'scripts/zip-js-opfs-worker.mjs'
+      - 'scripts/check-zip-js-package.mjs'
+      - 'scripts/test-zip-js-vendored-browser.mjs'
+      - 'scripts/zip-js-vendored-opfs-worker.js'
+      - 'music-studio-portability.js'
+      - 'scripts/music-studio-portability-worker.js'
+      - 'scripts/test-music-project-portability.mjs'
+      - 'assets/vendor/zipjs/**'
       - '.github/workflows/validate-media-studios.yml'
 
 permissions:
