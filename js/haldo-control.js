@@ -224,6 +224,7 @@
       refreshPanel();
       return { ok: true, status: "enabled" };
     } catch (error) {
+      try { await adapter.stop(); } catch (_) {}
       releaseCamera(mode);
       adapterErrors[mode] = "Der Eingabeadapter konnte nicht gestartet werden.";
       refreshPanel();
