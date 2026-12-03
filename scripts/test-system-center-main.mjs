@@ -264,6 +264,40 @@ try {
   );
   pass('Geo-Quiz: kanonische Registry-ID und Dispatcherroute vorhanden; echte Quizfrage beantwortet und Fortschritt geprüft.');
 
+  const breathingContract = await page.evaluate(() => ({
+    registryEntry:window.HalDo.Registry.featured.some((entry) => entry.id === 'breathing'),
+    canonicalRoute:window.HalDo.SystemV157.routes().includes('breathing'),
+    realHandler:typeof window.HalDo.Breathing?.open === 'function',
+    sharedCore:typeof window.HalDo.MentalHealth?.open === 'function'
+  }));
+  assert.deepEqual(breathingContract, {
+    registryEntry:true,
+    canonicalRoute:true,
+    realHandler:true,
+    sharedCore:true
+  });
+  await page.evaluate(() => window.HalDo.Launch({id:'breathing'}));
+  const breathingCandidate = page.locator('.win-pro').last();
+  await breathingCandidate.getByText('4-7-8 Atemübung', {exact:true}).waitFor();
+  const breathingWindowId = await breathingCandidate.getAttribute('id');
+  assert.ok(breathingWindowId, 'Breathing window must have a stable window ID.');
+  const breathingWindow = page.locator('.win-pro[id="' + breathingWindowId + '"]');
+  assert.ok((await breathingWindow.locator('.win-title-pro').innerText()).includes('HalDo Atemübung Pro'));
+  await breathingWindow.locator('#mh-start').waitFor();
+  await breathingWindow.locator('#mh-start').click();
+  await page.waitForFunction((id) => {
+    const win=document.getElementById(id);
+    return win?.querySelector('#mh-phase')?.textContent === 'Einatmen' &&
+      win?.querySelector('#mh-timer')?.textContent === '4';
+  }, breathingWindowId, {timeout:3000});
+  await breathingWindow.locator('#mh-start').click();
+  await page.waitForFunction((id) => {
+    const win=document.getElementById(id);
+    return win?.querySelector('#mh-phase')?.textContent === 'Bereit' &&
+      win?.querySelector('#mh-timer')?.textContent === '--';
+  }, breathingWindowId, {timeout:3000});
+  pass('HalDo Atemübung: kanonische Route startet die 4-7-8-Übung; Start- und Stoppzustand werden im Browser geprüft.');
+
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im System-Center-Smoke-Test.');
   console.log('HalDo main System Center: ' + checks.length + '/' + checks.length + ' checks passed.');
