@@ -244,17 +244,20 @@ try {
       pointerEvents:button.style.pointerEvents
     }))
   }));
+  const geoQuizWindowSnapshot = await page.evaluate(() => ({
+    windows:[...document.querySelectorAll('.win-pro')].map((win)=>({
+      id:win.id,
+      title:win.querySelector('.win-title-pro')?.innerText,
+      text:win.innerText.slice(0,240)
+    }))
+  }));
   assert.equal(
     geoQuizAfterAnswer.question,
     'Größtes Land der Erde?',
     'Geo-Quiz did not advance after selecting Paris: ' +
       JSON.stringify({
         windowId:geoQuizWindowId,
-        windowCount:document.querySelectorAll('.win-pro').length,
-        windows:[...document.querySelectorAll('.win-pro')].map((win)=>({
-          id:win.id,title:win.querySelector('.win-title-pro')?.innerText,
-          text:win.innerText.slice(0,240)
-        })),
+        windows:geoQuizWindowSnapshot.windows,
         state:geoQuizAfterAnswer,
         browserErrors:pageErrors
       })
