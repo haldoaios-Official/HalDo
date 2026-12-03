@@ -113,8 +113,8 @@ try{
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
-  await appRoot.getByText('system.read',{exact:true}).waitFor();
-  await appRoot.getByText('system.modify',{exact:true}).waitFor();
+  await appRoot.locator('.hdj-skill').filter({hasText:'Berechtigung: system.read'}).waitFor();
+  await appRoot.locator('.hdj-skill').filter({hasText:'Berechtigung: system.modify'}).waitFor();
   assert.equal(await appRoot.getByText('Bestätigung',{exact:true}).count(), 2,
     'The skill list must show both explicit confirmation-gated skills.');
   assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 2,
