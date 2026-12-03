@@ -88,6 +88,30 @@ try{
   assert.equal(afterRetry[0].text,'Entwurf bei Speicherfehler behalten');
   pass('Erneuter Speicherversuch schreibt den erhaltenen Entwurf erfolgreich im alten Datensatzformat.');
 
+  await page.evaluate(() => {
+    const original = document.createElement.bind(document);
+    document.__memoryOriginalCreateElement = original;
+    document.createElement = function(tag, ...args) {
+      if (tag === 'div' && window.__memoryFailNextRender) {
+        window.__memoryFailNextRender = false;
+        throw new Error('Injected render failure');
+      }
+      return original(tag, ...args);
+    };
+    window.__memoryFailNextRender = true;
+  });
+  await root.locator('#mm-input').fill('Gespeichert trotz Anzeigeproblem');
+  await root.locator('#mm-add').click();
+  await root.getByText(/Gespeichert, aber die Anzeige konnte nicht aktualisiert werden/).waitFor();
+  const afterRenderFailure = await page.evaluate(() => window.HalDo.Store.get('haldo_memory_v1', []));
+  assert.equal(afterRenderFailure.length, 4);
+  assert.equal(afterRenderFailure[0].text, 'Gespeichert trotz Anzeigeproblem');
+  await page.evaluate(() => {
+    document.createElement = document.__memoryOriginalCreateElement;
+    delete document.__memoryOriginalCreateElement;
+  });
+  pass('Ein Darstellungsfehler nach erfolgreichem Schreiben wird nicht als Speicherfehler gemeldet.');
+
   await page.evaluate(()=>{
     const H=window.HalDo;
     H.__memoryOriginalSetOrThrow=H.Store.setOrThrow;
