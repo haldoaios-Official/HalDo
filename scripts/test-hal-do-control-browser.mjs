@@ -142,13 +142,14 @@ try {
     let stoppedTracks = 0;
     let handsStopped = false;
     let blinkStopped = false;
-    const track = {stop:function(){stoppedTracks++;}, kind:"video"};
+    const track = {stop:function(){stoppedTracks++;window.__controlTrackStops=stoppedTracks;}, kind:"video"};
     const stream = {getTracks:function(){return [track];}};
     Object.defineProperty(navigator, "mediaDevices", {
       configurable:true,
       value:{getUserMedia:async function(constraints){
         cameraCalls++;
         window.__controlCameraRequested = true;
+        window.__controlCameraCalls = cameraCalls;
         window.__controlMediaConstraints = constraints;
         return stream;
       }}
@@ -184,7 +185,7 @@ try {
   await page.locator("#haldo-control-center [data-control-enable='hands']").click();
   await page.waitForFunction(() => window.HalDo.Control.status().modalities.some(mode=>mode.id==="hands"&&mode.enabled));
   const firstStream = await page.evaluate(() => ({
-    cameraCalls:window.__controlMediaConstraints ? 1 : 0,
+    cameraCalls:window.__controlCameraCalls || 0,
     constraints:window.__controlMediaConstraints,
     sameStream:window.__handsStreamPassed
   }));
@@ -203,8 +204,11 @@ try {
 
   await page.locator("#haldo-control-center [data-control-enable='blink']").click();
   await page.waitForFunction(() => window.HalDo.Control.status().modalities.some(mode=>mode.id==="blink"&&mode.enabled));
-  const cameraReuse = await page.evaluate(() => window.__controlMediaConstraints && window.__controlMediaConstraints.audio === false);
-  assert.equal(cameraReuse, true);
+  const cameraReuse = await page.evaluate(() => ({
+    cameraCalls:window.__controlCameraCalls || 0,
+    sameStream:window.__blinkStreamPassed
+  }));
+  assert.deepEqual(cameraReuse, {cameraCalls:1,sameStream:true});
   await page.evaluate(() => {
     window.__blinkEmit("action.select", {confidence:0.99,intentional:false,gesture:"ordinary-blink"});
   });
@@ -224,7 +228,7 @@ try {
   }));
   assert.equal(retained.stopped, false);
   const midStop = await page.evaluate(() => window.__controlTrackStops || 0);
-  assert.equal(midStop, 0);
+  assert.equal(midStop, 0, "A shared camera stream remains alive while a second opted-in modality uses it.");
   await page.evaluate(() => window.HalDo.Control.disable("blink"));
   await page.waitForFunction(() => !window.HalDo.Control.status().modalities.some(mode=>mode.enabled));
   const privacyCleanup = await page.evaluate(() => ({
@@ -236,7 +240,8 @@ try {
   assert.equal(privacyCleanup.hands, false);
   assert.equal(privacyCleanup.blink, false);
   assert.deepEqual(privacyCleanup.localStorageKeys, []);
-  pass("Beim Beenden aller Sensoradapter werden Modi deaktiviert; Steuerungs-/Landmark-/Kameradaten werden nicht in localStorage geschrieben.");
+  assert.equal(privacyCleanup.stopped, 1, "The shared camera track must stop once the last modality is disabled.");
+  pass("Beim Beenden aller Sensoradapter werden Modi deaktiviert, der letzte Kamerastream wird einmal freigegeben und keine Steuerungs-/Landmark-/Kameradaten werden in localStorage geschrieben.");
 
   await page.evaluate(() => {
     window.__haldoControlUnsubscribe?.();
