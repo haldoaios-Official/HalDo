@@ -3,7 +3,7 @@
  * as the sole security boundary: manifest, paths, counts, byte limits and hashes
  * are checked by this application protocol.
  */
-importScripts(new URL('../assets/vendor/zipjs/zip-fs-native.min.js', self.location.href).href);
+importScripts(new URL('../../../assets/vendor/zipjs/zip-fs-native.min.js', self.location.href).href);
 
 const APP_ID = 'HalDoMusicStudioPro';
 const FORMAT_VERSION = 1;

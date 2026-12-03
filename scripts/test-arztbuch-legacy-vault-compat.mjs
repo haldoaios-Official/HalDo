@@ -30,7 +30,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-    const file = path.resolve(ROOT, '.' + pathname);
+    const routePath = pathname.startsWith('/apps/') ? '/HalDo' + pathname : pathname;
+    const file = path.resolve(ROOT, '.' + routePath);
     if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
       res.writeHead(403).end();
       return;

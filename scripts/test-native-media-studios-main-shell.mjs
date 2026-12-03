@@ -22,8 +22,10 @@ const MIME = {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
-    const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-    const file = path.resolve(ROOT, '.' + pathname);
+    const pathname = decodeURIComponent(url.pathname === '/' ? '/HalDo/index.html' : url.pathname);
+    const projectPath = pathname.startsWith('/HalDo/') ? pathname.slice('/HalDo'.length) : pathname;
+    const routePath = projectPath.startsWith('/apps/') ? '/HalDo' + projectPath : projectPath;
+    const file = path.resolve(ROOT, '.' + routePath);
     if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
       res.writeHead(403).end();
       return;
@@ -63,7 +65,7 @@ try {
   page.setDefaultTimeout(20000);
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto('http://127.0.0.1:' + port + '/index.html', {waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:' + port + '/HalDo/index.html', {waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => !!(
     window.HalDo &&
     window.HalDo.Win && typeof window.HalDo.Win.open === 'function' &&
@@ -481,7 +483,7 @@ try {
   const libraryBefore = await page.evaluate(key => localStorage.getItem(key),libraryKey);
   await injectQuotaFailure(libraryKey,'v165 Bibliothek');
   await libraryRoot.locator('form').first().evaluate(form => form.requestSubmit());
-  await page.locator('#toasts').getByText(/Eintrag konnte nicht gespeichert werden/).waitFor();
+  await page.locator('#toasts').getByText(/^Eintrag konnte nicht gespeichert werden\./).waitFor();
   assert.equal(await libraryTitle.inputValue(),'HalDo Bibliothek Storage Regression');
   assert.equal(await page.evaluate(key => localStorage.getItem(key),libraryKey),libraryBefore);
   await restoreQuotaFailure();

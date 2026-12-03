@@ -4,11 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'music-studio-pro.js'
-      - 'music-studio-portability.js'
-      - 'scripts/music-studio-portability-worker.js'
+      - 'HalDo/apps/music-studio-pro/**'
       - 'scripts/test-music-project-portability.mjs'
-      - 'video-studio-pro.js'
+      - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
@@ -29,8 +27,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'music-studio-pro.js'
-      - 'video-studio-pro.js'
+      - 'HalDo/apps/music-studio-pro/**'
+      - 'HalDo/apps/video-studio-pro/**'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
@@ -46,8 +44,6 @@ on:
       - 'scripts/check-zip-js-package.mjs'
       - 'scripts/test-zip-js-vendored-browser.mjs'
       - 'scripts/zip-js-vendored-opfs-worker.js'
-      - 'music-studio-portability.js'
-      - 'scripts/music-studio-portability-worker.js'
       - 'scripts/test-music-project-portability.mjs'
       - 'assets/vendor/zipjs/**'
       - '.github/workflows/validate-media-studios.yml'
@@ -67,14 +63,14 @@ jobs:
         with:
           node-version: 22
       - name: Check Music Studio
-        run: node --check music-studio-pro.js
+        run: node --check HalDo/apps/music-studio-pro/music-studio-pro.js
       - name: Check Music project portability service and worker
         run: |
-          node --check music-studio-portability.js
-          node --check scripts/music-studio-portability-worker.js
+          node --check HalDo/apps/music-studio-pro/music-studio-portability.js
+          node --check HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js
       - name: Check Video Studio and Jarvis
         run: |
-          node --check video-studio-pro.js
+          node --check HalDo/apps/video-studio-pro/video-studio-pro.js
           node --check js/haldo-jarvis.js
           node --check scripts/test-native-media-studios-main-shell.mjs
       - name: Install FFmpeg for deterministic media fixtures

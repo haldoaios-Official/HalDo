@@ -12,11 +12,15 @@
   var MAX_TOTAL_MEDIA_BYTES=80*1024*1024;
   var MAX_ARCHIVE_BYTES=96*1024*1024;
   var requestSerial=0;
+  var serviceScriptUrl=(function(){
+    var script=global.document&&global.document.currentScript;
+    return script&&script.src?script.src:global.location.href;
+  })();
 
   function error(message){throw new Error(message);}
   function makeWorker(){
     if(typeof global.Worker!=='function')error('Web Worker wird in diesem Browser nicht unterstützt.');
-    var url=new URL('scripts/music-studio-portability-worker.js',global.location.href);
+    var url=new URL('./workers/music-studio-portability-worker.js',serviceScriptUrl);
     return new global.Worker(url.href,{type:'classic'});
   }
   function makeAbortError(){

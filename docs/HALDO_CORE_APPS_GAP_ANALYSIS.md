@@ -18,8 +18,8 @@ Eine App ist erst eigenständig und fertig, wenn es genau eine kanonische Produk
 |---|---|---|---|
 | HalDo Arztbuch Pro Max | `index.html`, aktives v154-Arztbuchmodul v154.3.0, `H.Arztbuch.open` | Verschlüsselter lokaler Tresor, Übersicht, Patienten- und Fallverwaltung, Termine, Medikamente, Allergien, Laborwerte, Vitalwerte, Pflege & Betreuung, Notizen, verschlüsselte Sicherung | Dokumente, Verträge/Einwilligungen, Überweisungen, Krankenkassen-/Praxisintegration, strukturierter Medikationsplan, Quellenmedizin, Rollen/Backend, Identitätsprüfung und Fach-/Datenschutzfreigabe |
 | HalDo 3D Anatomie Pro Max | stabilisierter `H.Anatomy3D`-Block in `index.html` | Eigener Launcher, Modellkatalog lokaler GLBs, Viewer, Modell laden, Browser-WebGL-Smoke-Test | vollständige und geprüfte Anatomie-Inhalte, Struktur-/Organ-Auswahl, Schichten-/Systemfilter, Suche, Lernmodus/Quiz, Modell-Lizenz-/Provenienzregister, alle Modellprofile und Mobil-/Tastaturtests |
-| HalDo Music Studio Pro | `music-studio-pro.js` | 8-Spur-Step-Sequencer, Piano Roll, Patternverwaltung, 8-Takt-Arrangement, Mixer, Web Audio Wiedergabe, WAV-/MIDI-Export, Projekt-JSON und lokales Autosave | Audio-/Sample-Import, Mikrofon-/Line-Aufnahme, Audio-Tracks/Wellenform, MIDI-Import, Automation, Undo/Redo, echte Instrument-/Effektketten, Time-Stretch/Slicing, Latenz-/Geräteworkflow |
-| HalDo Video Studio Pro | `video-studio-pro.js` | Mehrfachimport browserkompatibler Clips, Clip-Reihenfolge/Trim, Einzel-/Playlist-Vorschau, Titel-Overlay, WebM-Export, Projektdatei; reale WebM-Quelle wurde in Chromium importiert und erfolgreich mit Video- und Audiostream exportiert (CI 12/12 Gesamtchecks, Commit `44838652`) | echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink, Ausgabeprofile |
+| HalDo Music Studio Pro | `HalDo/apps/music-studio-pro/music-studio-pro.js` | 8-Spur-Step-Sequencer, Piano Roll, Patternverwaltung, 8-Takt-Arrangement, Mixer, Web Audio Wiedergabe, WAV-/MIDI-Export, Projekt-JSON und lokales Autosave | Audio-/Sample-Import, Mikrofon-/Line-Aufnahme, Audio-Tracks/Wellenform, MIDI-Import, Automation, Undo/Redo, echte Instrument-/Effektketten, Time-Stretch/Slicing, Latenz-/Geräteworkflow |
+| HalDo Video Studio Pro | `HalDo/apps/video-studio-pro/video-studio-pro.js` | Mehrfachimport browserkompatibler Clips, Clip-Reihenfolge/Trim, Einzel-/Playlist-Vorschau, Titel-Overlay, WebM-Export, Projektdatei; reale WebM-Quelle wurde in Chromium importiert und erfolgreich mit Video- und Audiostream exportiert (CI 12/12 Gesamtchecks, Commit `44838652`) | echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink, Ausgabeprofile |
 
 Diese Einordnung beschreibt Code und nachgewiesene Tests, nicht den gewünschten Endzustand.
 
@@ -99,7 +99,7 @@ Am 01.12.2026 wurde auf dem Prüfzweig ein zuvor vorhandener, später ohnehin ü
 
 ## 5. HalDo Music Studio Pro – Soll/Ist
 
-Der aktive Code in `music-studio-pro.js` ist bereits ein echter browserbasierter MIDI-/Synth-Sequencer und kein reines Bildschirmmodell. Der aktuelle Umfang: acht Synth-/Drum-Spuren, 16-Step-Sequencer, Piano Roll, bis zu 32 Patterns, Acht-Takt-Arrangement, Lautstärke/Pan/Mute/Solo/Sends, Master/Reverb/Delay, Web-Audio-Wiedergabe, WAV- und MIDI-Export, Projekt-JSON und lokales Autosave.
+Der aktive Code in `HalDo/apps/music-studio-pro/music-studio-pro.js` ist bereits ein echter browserbasierter MIDI-/Synth-Sequencer und kein reines Bildschirmmodell. Der aktuelle Umfang: acht Synth-/Drum-Spuren, 16-Step-Sequencer, Piano Roll, bis zu 32 Patterns, Acht-Takt-Arrangement, Lautstärke/Pan/Mute/Solo/Sends, Master/Reverb/Delay, Web-Audio-Wiedergabe, WAV- und MIDI-Export, Projekt-JSON und lokales Autosave.
 
 ### Fehlende DAW-Kernbereiche
 
@@ -116,7 +116,7 @@ Die offizielle Ableton-Live-Dokumentation dient als Funktionsreferenz, nicht als
 
 ## 6. HalDo Video Studio Pro – Soll/Ist
 
-Der aktive Code in `video-studio-pro.js` bietet Dateiimport, Clipliste, Reihenfolge, In-/Out-Trim, Einzelclip-/Playlist-Vorschau, Titel-Overlay, WebM-Export via Canvas Capture/MediaRecorder und Projekt-JSON. Die Quelldateien werden nicht in das Projekt eingebettet und müssen beim späteren Öffnen erneut importiert werden.
+Der aktive Code in `HalDo/apps/video-studio-pro/video-studio-pro.js` bietet Dateiimport, Clipliste, Reihenfolge, In-/Out-Trim, Einzelclip-/Playlist-Vorschau, Titel-Overlay, WebM-Export via Canvas Capture/MediaRecorder und Projekt-JSON. Die Quelldateien werden nicht in das Projekt eingebettet und müssen beim späteren Öffnen erneut importiert werden.
 
 ### Fehlende NLE-Kernbereiche
 
@@ -141,8 +141,8 @@ Die offiziellen DaVinci-Resolve-Referenzen strukturieren professionelle Postprod
 | `index.html` stabilisierter `H.Anatomy3D`-Block | Kanonischer Inline-Viewer | Einzige aktive Anatomy3D-Engine |
 | alter Inline-`H.Anatomy3D`-Block | Doppelzuweisung, wurde im aktuellen Branch entfernt | Entfernung durch Vertragstest geschützt |
 | `anatomie.html` | Separater Standalone-Viewer; externe GLB-Quelle im main-Snapshot | Parallel-/Legacy-Einstieg; nach Verwendungsprüfung auf kanonischen Viewer umleiten |
-| `music-studio-pro.js` | Aktives natives Musikstudio, in `index.html` eingebunden | Kanonische Music-Studio-App |
-| `video-studio-pro.js` | Aktives natives Videostudio, in `index.html` eingebunden | Kanonische Video-Studio-App |
+| `HalDo/apps/music-studio-pro/music-studio-pro.js` | Aktives natives Musikstudio, in `index.html` eingebunden | Kanonische Music-Studio-App |
+| `HalDo/apps/video-studio-pro/video-studio-pro.js` | Aktives natives Videostudio, in `index.html` eingebunden | Kanonische Video-Studio-App |
 | `blitzer.js` | Enthält einfache `viewMusic`-/`viewVideo`-Platzhalter in einer separaten älteren Shell; nicht als Script in der aktiven main-Shell eingebunden | Nicht in die Haupt-Apps integrieren; als separate Legacy-Anwendung dokumentieren und ihre eigenen Nutzer-/Direktlinks prüfen, bevor sie entfernt wird |
 
 **Duplikat-Regel:** Keine App wird nur anhand eines ähnlichen Namens gelöscht. Vor jeder Entfernung: alle HTML-/JS-Imports, Registry-IDs, Launcher-Routen, direkten URLs, Daten-Schlüssel, localStorage-/IndexedDB-Schemata, Tests und Nutzer-Bookmarks suchen. Erst danach wird ein Legacy-Modul als Weiterleitung stillgelegt oder kontrolliert gelöscht. Historische Daten niemals stillschweigend verwerfen.
@@ -245,7 +245,7 @@ Keine der vier Kern-Apps wird allein wegen sichtbarer Launcher-Kacheln oder erfo
 - `js/haldo-living-identity.js` wird aus `index.html` geladen und verwaltet Logo-/Avatar-Auswahl, Emotions-/Aktivitätszustände und eine `logoPath`-Einstellung. Die API enthält `startSpeaking()`, `stopSpeaking()`, `startListening()`, `startThinking()` und `setActivity()`. Die aktuelle Datei beweist eine Identity-/UI-Schicht, nicht einen vollständig animierten Menschen, Audio-Lip-Sync oder eine 3D-Sängerbühne.
 - `js/haldo-identity-bridge.js` überträgt Identity-/Emotions-/Aktivitätszustände als Ereignisse. Eine Ereignisbrücke ist noch keine Gesichts-/Körperanimation.
 - `js/haldo-human-3d-engine.js` enthält getrennte Three.js-r128-/GLTFLoader-/AnimationMixer-Ansätze. Sie wird in der geprüften `index.html` nicht eingebunden. Die konfigurierten Dateien `assets/avatars/haldo-human.glb`, `haldo-cyborg.glb`, `haldo-android.glb` und `haldo-robot.glb` konnten über den GitHub-Dateizugriff auf `main` nicht bestätigt werden.
-- Der aktuelle Hauptstand lädt `music-studio-pro.js` und `video-studio-pro.js`; ein gemeinsamer Performer-/Cast-Katalog, Sänger-/Chorbesetzung, Vocal-Track-to-viseme-Zuordnung oder MIDI-to-instrument-performer-Animation ist in der aktuellen Code-Recherche nicht nachgewiesen.
+- Der aktuelle Hauptstand lädt `HalDo/apps/music-studio-pro/music-studio-pro.js` und `HalDo/apps/video-studio-pro/video-studio-pro.js`; ein gemeinsamer Performer-/Cast-Katalog, Sänger-/Chorbesetzung, Vocal-Track-to-viseme-Zuordnung oder MIDI-to-instrument-performer-Animation ist in der aktuellen Code-Recherche nicht nachgewiesen.
 
 ### Zielbild
 
@@ -304,12 +304,12 @@ Die detaillierte Produktanforderung steht in [HALDO_PRODUCT_ROADMAP_BACKLOG.md �
 - **Vendortes zip.js-Bundle:** Die lokale Datei `assets/vendor/zipjs/zip-fs-native.min.js` plus BSD-Lizenz wurde gegen die Upstream-Git-Blobs des Tags `v2.25.1` geprüft. Der Browser-Test [#47001731110](https://github.com/haldoaios-Official/HalDo/actions/runs/47001731110) bestand 7 Assertion-Gruppen: Bundle-/Lizenz-SHA, UMD-API, klassischer Dedicated Worker, OPFS-Staging, bytegenaues Readback, OPFS-Cleanup und keine CDN-/Fremd-Origin-Anfragen. Kein separater WASM- oder CDN-Aufruf ist für diesen Ein-Datei-Bundle-Prototyp erforderlich.
 - **Paket-/Lizenzprüfung:** Derselbe Lauf bestätigt `@zip.js/zip.js@2.25.1`, BSD-3-Clause und npm-SRI/Tarball-SHA-1.
 - **OPFS-Memory-Profil im selben Lauf:** OPFS-Renderer-RSS-Zunahme +86,7 / +88,7 / +139,0 MiB für 10/20/80 MiB Testpakete; normales zip.js ohne OPFS +109,0 / +132,2 / +223,0 MiB; JSZipp +50,4 / +89,8 / +274,7 MiB. Synthetische Chromium-RSS-Messung, keine RAM-Garantie.
-- **WebM-Timingkorrektur:** `video-studio-pro.js` verwendet jetzt `canvas.captureStream(30)` statt einer manuellen `captureStream(0)`-/`requestFrame()`-Folge. Im Lauf [#47001247950](https://github.com/haldoaios-Official/HalDo/actions/runs/47001247950) bestätigte FFprobe den WebM-Export; der nachfolgende vollständige Lauf [#47001731110](https://github.com/haldoaios-Official/HalDo/actions/runs/47001731110) bestand erneut mit **16/16** aktiven Music-/Video-Checks.
+- **WebM-Timingkorrektur:** `HalDo/apps/video-studio-pro/video-studio-pro.js` verwendet jetzt `canvas.captureStream(30)` statt einer manuellen `captureStream(0)`-/`requestFrame()`-Folge. Im Lauf [#47001247950](https://github.com/haldoaios-Official/HalDo/actions/runs/47001247950) bestätigte FFprobe den WebM-Export; der nachfolgende vollständige Lauf [#47001731110](https://github.com/haldoaios-Official/HalDo/actions/runs/47001731110) bestand erneut mit **16/16** aktiven Music-/Video-Checks.
 - **Pages:** Build/Deployment des Stands mit vendortem Bundle und vollständigem CI [#47001730169](https://github.com/haldoaios-Official/HalDo/actions/runs/47001730169) – **success**.
 - **Music Studio – vollständiger ZIP-Projekttransfer:** [CI #47002979424](https://github.com/haldoaios-Official/HalDo/actions/runs/47002979424) – **8/8** neue End-to-End-Prüfungen bestanden. Das aktive Musikstudio exportiert jetzt Projekt-JSON plus separat gespeicherte Audio-Binärdateien in ein ZIP und kann das Paket in einem separaten frischen Browserkontext wiederherstellen.
 - **Sicherheits-/Rollback-Nachweise:** Ein veränderter Audioinhalt mit neu berechnetem ZIP-CRC, aber falschem Manifest-SHA-256 wird abgewiesen. Ein simulierter Fehler beim Speichern des neuen Projektzustands löst den Rollback der zuvor gestagten IndexedDB-Audio-Assets aus und erhält den bisherigen Projektzustand. Bereits vorhandene lokale Assets werden nicht überschrieben; Asset-IDs werden beim Restore neu vergeben und Clip-Verweise angepasst.
 - **Funktionsnachweis:** Die wiederhergestellte Audio-Datei wird als Blob in IndexedDB abgelegt, in der Musikstudio-Oberfläche abgespielt und ihr 440-Hz-Signal wird erneut im WAV-Render nachgewiesen. Der alte JSON-Export ist weiterhin verfügbar und bleibt ein Metadaten-/Projektzustandsexport ohne Audio-Binärdaten.
-- **Integration:** `index.html` lädt `music-studio-portability.js` vor `music-studio-pro.js`; die UI bietet getrennte JSON- und ZIP-Aktionen. ZIP-Bibliothek und Worker werden lokal aus dem Repository geladen, nicht von einem CDN.
+- **Integration:** `index.html` lädt `HalDo/apps/music-studio-pro/music-studio-portability.js` vor `HalDo/apps/music-studio-pro/music-studio-pro.js`; die UI bietet getrennte JSON- und ZIP-Aktionen. ZIP-Bibliothek und Worker werden lokal aus dem Repository geladen, nicht von einem CDN.
 - **IndexedDB-QuotaExceeded:** Der neueste Lauf [#47003452774](https://github.com/haldoaios-Official/HalDo/actions/runs/47003452774) injiziert einen echten `DOMException('QuotaExceededError')` am `IDBObjectStore.add`-Aufruf. Die Write-Transaktion wird atomar abgebrochen, kein importiertes Asset bleibt zurück und der bisherige Projektzustand bleibt unverändert.
 - **Aktualisierter Gesamt-End-to-End-Lauf:** [#47003452774](https://github.com/haldoaios-Official/HalDo/actions/runs/47003452774) – **9/9** Musikprojekt-Portabilitätsprüfungen sowie **16/16** aktive Music-/Video-Studio-Regressionstests bestanden.
 - **Aktueller Pages-Stand:** [#47003451508](https://github.com/haldoaios-Official/HalDo/actions/runs/47003451508) – **success** für den aktuellen Code-Commit.

@@ -474,3 +474,20 @@ Der eigenständige Jarvis-Assistent erhält die stabile Registry-ID `jarvis` und
 **Produktgrenze:** Jarvis ist die Assistenten-/Skill-Zentrale. Der gemeinsame Voice Hub bleibt der Sprachtransport, AI Voice Core verwaltet Stimmeinstellungen und Living Cyborg ist die visuelle Präsenz. Diese Bausteine werden verbunden und nicht dupliziert. Der erste lokale Jarvis-Kern ist nicht gleichbedeutend mit einer vollständigen autonomen KI, Smart-Home-Steuerung oder Betriebssystem-Administration.
 
 **Freigabe:** Jarvis bleibt im Qualitätsinventar zunächst „Nicht nachgewiesen“. Ein bestandener Browser-Test weist nur die tatsächlich getesteten lokalen Befehle, App-Start- und Skill-Sicherheitsregeln nach; freie KI-Antworten, externe Provider, Automationen und Gerätezugriffe bleiben abhängig von sicheren Backends/Adaptern und eigenen Abnahmetests.
+
+
+## 14. Kanonische App-Ordner unter `HalDo/` – Start der Migration (04.12.2026)
+
+Der Hauptzweig wurde erneut inventarisiert. Der tatsächliche Startpunkt nach PR #66 ist Merge-Commit `b8412ed682a207a864f6ec0756c086f1eca08304`; PR #66 wurde am 03.12.2026 um 22:40 UTC integriert. Alle sechs PR-Validierungsworkflows auf Head `a040b8411ab46098709c7b4d972e80d12271033c` waren erfolgreich. Die erneute Safe-Math-Chromium-Regressionsprüfung bestand 7/7 Prüfpunkte; der zuvor beobachtete `appendChild`-Fehler ließ sich in diesem Lauf nicht reproduzieren.
+
+**A–Z-Stand (technische Sichtbarkeit, keine Produktfreigabe):** 87 Registry-Apps sind im aktiven AppBrowser sichtbar; 44 zusätzliche A–Z-Planverweise haben noch keinen Registry-Eintrag. Der Qualitätsgate-Snapshot weist 0 vollständig freigegebene Apps, 3 teilweise browsergetestete Apps und 84 Apps mit offenen individuellen Abnahmen aus. Diese Werte dürfen nicht als 87 fertige Apps kommuniziert werden.
+
+**Struktur-Befund:** Vor dieser Migration existierte im Repository-Root kein Verzeichnis `HalDo/`. Viele aktive App-Module lagen im Root, in `js/` oder inline in `index.html`; zusätzlich gibt es Legacy-/Prototypdateien. Ein pauschales Kopieren würde konkurrierende Implementierungen schaffen. Darum wird jede aktive App schrittweise und ohne doppelte Endquellen in `HalDo/apps/<app-id>/` verschoben. Die Haupt-Shell und bestehenden Daten-IDs bleiben erhalten.
+
+**Erster Migrationsblock (Arbeitszweig, noch nicht in main):**
+- `HalDo/apps/music-studio-pro/` enthält die aktive Musikstudio-Quelle, den Projekt-Portabilitätsservice und den dedizierten ZIP-Worker.
+- `HalDo/apps/video-studio-pro/` enthält die aktive Videostudio-Quelle.
+- `index.html`, Medien-Worker-/Assetpfade, Chromium-Tests, CI-Pfadfilter und die Bestandsdokumentation werden gemeinsam auf die neuen Quellen umgestellt; die alten Root-Dateien werden im selben Arbeitszweig entfernt.
+- Der Umzug erweitert nicht den Funktionsumfang und erklärt Musik-/Videostudio nicht als vollständig fertig. Die dokumentierten offenen DAW-/Video-Editor-Funktionen und Release-Gates bleiben bestehen.
+
+**Migrationsregel:** Keine App wird als fertig bezeichnet, nur weil sie in `HalDo/apps/` liegt. Für jede weitere App werden vorab alle Script-/Worker-/Asset-/Testreferenzen gesucht, der Datenvertrag beibehalten, eine einzige aktive Quelle hergestellt und anschließend die echte Haupt-Shell im Browser geprüft. Arztbuch und 3D-Anatomie bleiben während dieses Medien-Umzugs unverändert.
