@@ -416,7 +416,11 @@ try {
     window.__haldoCameraOriginalGetUserMedia = Object.getOwnPropertyDescriptor(mediaDevices,'getUserMedia');
     Object.defineProperty(mediaDevices,'getUserMedia',{
       configurable:true,
-      value:async () => new MediaStream()
+      value:async () => {
+        const stream = new MediaStream();
+        window.__haldoCameraMockReady = true;
+        return stream;
+      }
     });
     window.__haldoCameraVideoWidth = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype,'videoWidth');
     window.__haldoCameraVideoHeight = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype,'videoHeight');
@@ -435,6 +439,9 @@ try {
   },photosKey);
   await page.evaluate(() => window.HalDo.Camera.open());
   await page.locator('#cam-snap').waitFor({state:'visible'});
+  await page.waitForFunction(() => window.__haldoCameraMockReady === true, null, {timeout:5000});
+  // Let Camera.open() resume after its awaited getUserMedia() and bind the controls.
+  await page.waitForTimeout(80);
   await injectQuotaFailure(photosKey,'Camera');
   await page.locator('#cam-snap').click();
   await page.locator('#toasts').getByText(/Foto konnte nicht gespeichert werden/).waitFor();
@@ -456,6 +463,7 @@ try {
     else delete HTMLVideoElement.prototype.videoHeight;
     if(window.__haldoCameraDrawImage)CanvasRenderingContext2D.prototype.drawImage=window.__haldoCameraDrawImage;
     if(window.__haldoCameraToDataURL)HTMLCanvasElement.prototype.toDataURL=window.__haldoCameraToDataURL;
+    delete window.__haldoCameraMockReady;
   });
   await page.locator('#cam-snap').evaluate(el => el.closest('.win-pro')?.querySelector('.wc-close')?.click());
   await page.locator('#cam-snap').waitFor({state:'detached'});
