@@ -78,7 +78,7 @@
     var state=load(), rootId='haldo-music-'+Date.now()+'-root';
     var html='<div id="'+rootId+'" class="hdms-root"><style>'+
       '.hdms-root{font:13px/1.45 system-ui,sans-serif;color:var(--text,#eaf4ff);height:100%;overflow:auto;padding:12px;box-sizing:border-box}.hdms-root *{box-sizing:border-box}.hdms-hero{padding:14px;border:1px solid rgba(0,229,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(0,180,220,.16),rgba(130,80,220,.18));margin-bottom:10px}.hdms-title{font-size:18px;font-weight:850}.hdms-muted{opacity:.68;font-size:11px}.hdms-tabs,.hdms-actions,.hdms-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.hdms-tabs{margin:10px 0}.hdms-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(30,60,90,.5);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdms-btn.active{background:var(--accent,rgba(0,200,230,.22));border-color:var(--accent,#00d5ed);color:var(--text,#fff)}.hdms-card{padding:12px;border:1px solid var(--border,rgba(120,180,220,.22));background:rgba(10,30,55,.35);border-radius:13px;margin:9px 0}.hdms-grid{display:grid;grid-template-columns:78px repeat(16,minmax(18px,1fr));gap:4px;min-width:450px}.hdms-step{height:27px;border:1px solid rgba(130,180,220,.16);border-radius:5px;background:rgba(0,0,0,.24);cursor:pointer}.hdms-step.on{background:var(--step);border-color:var(--step)}.hdms-step.play{outline:2px solid #fff;outline-offset:1px}.hdms-label{display:flex;align-items:center;font-size:11px;font-weight:700}.hdms-input{accent-color:var(--accent,#00d5ed);max-width:100%;width:100%}.hdms-number{width:72px;padding:7px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.25);color:inherit}.hdms-mixrow{display:grid;grid-template-columns:75px 1fr 1fr 42px;gap:8px;align-items:center;margin:10px 0}.hdms-status{font-size:11px;opacity:.72;min-height:18px}@media(max-width:520px){.hdms-mixrow{grid-template-columns:65px 1fr 1fr 35px}.hdms-root{padding:8px}}'+
-      '</style><div class="hdms-hero"><div class="hdms-title">🎼 HalDo Music Studio Pro</div><div class="hdms-muted">Native Audio Engine · Sequencer · Arrangement Timeline · Mixer · Master FX · WAV/MIDI Export</div><div class="hdms-row" style="margin-top:10px"><label>Tempo <input class="hdms-number" id="hdms-bpm" type="number" min="40" max="240" value="'+state.bpm+'"> BPM</label><label>Takte <select class="hdms-number" id="hdms-bars"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label><label>Projekt <input class="hdms-number" id="hdms-project-name" type="text" maxlength="80" value="'+esc(state.projectName)+'" style="width:180px"></label><span class="hdms-muted" id="hdms-save">● Automatisch gespeichert</span><div class="hdms-row" style="margin-top:8px"><button class="hdms-btn" id="hdms-project-export">⬇ Projekt sichern</button><button class="hdms-btn" id="hdms-project-import-trigger">⬆ Projekt laden</button><input id="hdms-project-file" type="file" accept=".json,application/json" style="display:none"></div></div></div>'+
+      '</style><div class="hdms-hero"><div class="hdms-title">🎼 HalDo Music Studio Pro</div><div class="hdms-muted">Native Audio Engine · Sequencer · Arrangement Timeline · Mixer · Master FX · WAV/MIDI Export</div><div class="hdms-row" style="margin-top:10px"><label>Tempo <input class="hdms-number" id="hdms-bpm" type="number" min="40" max="240" value="'+state.bpm+'"> BPM</label><label>Takte <select class="hdms-number" id="hdms-bars"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label><label>Projekt <input class="hdms-number" id="hdms-project-name" type="text" maxlength="80" value="'+esc(state.projectName)+'" style="width:180px"></label><span class="hdms-muted" id="hdms-save">● Automatisch gespeichert</span><div class="hdms-row" style="margin-top:8px"><button class="hdms-btn" id="hdms-project-export">⬇ Projekt (JSON)</button><button class="hdms-btn" id="hdms-project-import-trigger">⬆ JSON laden</button><input id="hdms-project-file" type="file" accept=".json,application/json" style="display:none"><button class="hdms-btn" id="hdms-portable-export">⬇ Projekt + Audio (ZIP)</button><button class="hdms-btn" id="hdms-portable-import-trigger">⬆ Projekt + Audio laden</button><input id="hdms-portable-file" type="file" accept=".haldo-music.zip,.zip,application/zip" style="display:none"></div></div></div>'+
       '<canvas id="hdms-viz" width="900" height="52" style="width:100%;height:52px;background:rgba(0,0,0,.2);border-radius:10px;margin:2px 0 8px"></canvas><div class="hdms-tabs"><button class="hdms-btn active" data-tab="sequencer">🎹 Sequencer</button><button class="hdms-btn" data-tab="arrangement">🧩 Arrangement</button><button class="hdms-btn" data-tab="piano">🎼 Piano Roll</button><button class="hdms-btn" data-tab="mixer">🎚 Mixer</button><button class="hdms-btn" data-tab="master">✨ Master & Export</button><button class="hdms-btn" data-tab="audio">🎧 Audio-Dateien</button></div>'+
       '<div id="hdms-panel"></div><div class="hdms-actions"><button class="hdms-btn active" id="hdms-play">▶ Wiedergabe</button><button class="hdms-btn" id="hdms-stop">■ Stop</button><button class="hdms-btn" id="hdms-clear">Leeren</button><button class="hdms-btn" id="hdms-demo">Groove erstellen</button></div><div class="hdms-status" id="hdms-status" aria-live="polite">Bereit. Audio startet erst nach deiner Wiedergabe-Aktion.</div></div>';
     H.Win.open('🎼 HalDo Music Studio Pro',html,{w:900,h:760});
@@ -153,6 +153,51 @@
           tx.onabort=function(){reject(tx.error||new Error('Audiospeicher-Transaktion abgebrochen.'));};
         });});
       }
+      function mediaAddBatch(records){
+        return openMediaDb().then(function(db){return new Promise(function(resolve,reject){
+          var tx,store,settled=false;
+          function finish(error){
+            if(settled)return;settled=true;
+            if(error)reject(error);else resolve(true);
+          }
+          try{
+            tx=db.transaction(['assets'],'readwrite');store=tx.objectStore('assets');
+            tx.oncomplete=function(){finish();};
+            tx.onerror=function(){finish(tx.error||new Error('Audio-Import-Transaktion fehlgeschlagen.'));};
+            tx.onabort=function(){finish(tx.error||new Error('Audio-Import-Transaktion wurde abgebrochen.'));};
+            records.forEach(function(record){store.add(record);});
+          }catch(e){
+            try{if(tx)tx.abort();}catch(ignore){}
+            finish(e);
+          }
+        });});
+      }
+      function mediaDeleteBatch(ids){
+        if(!ids.length)return Promise.resolve(true);
+        return openMediaDb().then(function(db){return new Promise(function(resolve,reject){
+          var tx,store,settled=false;
+          function finish(error){
+            if(settled)return;settled=true;
+            if(error)reject(error);else resolve(true);
+          }
+          try{
+            tx=db.transaction(['assets'],'readwrite');store=tx.objectStore('assets');
+            tx.oncomplete=function(){finish();};
+            tx.onerror=function(){finish(tx.error||new Error('Rollback der Audio-Dateien fehlgeschlagen.'));};
+            tx.onabort=function(){finish(tx.error||new Error('Rollback der Audio-Dateien wurde abgebrochen.'));};
+            ids.forEach(function(id){store.delete(id);});
+          }catch(e){
+            try{if(tx)tx.abort();}catch(ignore){}
+            finish(e);
+          }
+        });});
+      }
+      function mediaToArrayBuffer(data){
+        if(data instanceof Blob)return data.arrayBuffer();
+        if(data instanceof ArrayBuffer)return Promise.resolve(data.slice(0));
+        if(ArrayBuffer.isView(data))return Promise.resolve(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));
+        return Promise.reject(new Error('Gespeicherte Audio-Daten haben ein unbekanntes Format.'));
+      }
       function addAudioClip(assetId){
         var asset=state.audioAssets.find(function(a){return a.id===assetId;});if(!asset){say('Audiodatei nicht gefunden.');return;}
         if(state.audioClips.length>=64){say('Maximal 64 Audio-Clips pro Projekt.');return;}
@@ -173,7 +218,7 @@
           var record=await mediaRequest('readonly',function(store){return store.get(id);});
           if(!record||!record.data)throw new Error('Audiodatei fehlt im lokalen Speicher. Bitte erneut importieren.');
           var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio wird nicht unterstützt.');
-          var ctx=new AC();previewContext=ctx;var decoded=await ctx.decodeAudioData(record.data.slice(0));
+          var ctx=new AC();previewContext=ctx;var decoded=await ctx.decodeAudioData(await mediaToArrayBuffer(record.data));
           if(token!==previewToken||closed){try{ctx.close();}catch(e){}return;}
           var source=ctx.createBufferSource();source.buffer=decoded;source.connect(ctx.destination);previewSource=source;
           source.onended=function(){if(previewSource===source){previewSource=null;previewContext=null;try{ctx.close();}catch(e){}}};
@@ -202,6 +247,131 @@
           save();render();bind();say('Audio importiert und lokal gespeichert: '+record.name+' · '+record.duration.toFixed(1)+' s');
         }catch(e){say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);}
         finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
+      }
+      async function exportPortableProject(){
+        try{
+          if(!H.MusicProjectPortability||typeof H.MusicProjectPortability.exportProject!=='function')
+            throw new Error('ZIP-Projekttransfer ist in dieser Sitzung nicht geladen.');
+          if(closed)throw new Error('Das Studiofenster wurde geschlossen.');
+          var payload={app:'HalDoMusicStudioPro',formatVersion:1,exportedAt:new Date().toISOString(),project:clone(state)};
+          say('Vollständiges Projekt wird vorbereitet und Audio-Dateien werden geprüft…');
+          var result=await H.MusicProjectPortability.exportProject(payload,function(id){
+            return mediaRequest('readonly',function(store){return store.get(id);});
+          });
+          if(closed)throw new Error('Das Studiofenster wurde während des Exports geschlossen.');
+          download(safeFileName(state.projectName)+'.haldo-music.zip',result.archive);
+          say('Vollständiges ZIP-Projekt exportiert · '+result.report.mediaCount+' Audio-Dateien · '+(result.report.mediaBytes/1024/1024).toFixed(1)+' MiB Audio.');
+        }catch(e){
+          say('ZIP-Projekt-Export fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Browserspeicher ist voll. ':'')+e.message);
+        }
+      }
+      async function importPortableProjectFile(file){
+        if(!file)return;
+        if(closed)return;
+        var decodeCtx=null,addedIds=[],incoming,previousState;
+        try{
+          if(!H.MusicProjectPortability||typeof H.MusicProjectPortability.importProject!=='function')
+            throw new Error('ZIP-Projekttransfer ist in dieser Sitzung nicht geladen.');
+          say('ZIP-Archiv wird geprüft: Manifest, Dateipfade, Größen und Prüfsummen…');
+          var imported=await H.MusicProjectPortability.importProject(file);
+          if(closed)throw new Error('Das Studiofenster wurde während des Imports geschlossen.');
+          if(!imported||!imported.projectPayload||!Array.isArray(imported.assets))
+            throw new Error('ZIP-Import lieferte keine vollständigen Projektdaten.');
+          incoming=load(imported.projectPayload.project);
+          if(incoming.audioAssets.length!==imported.assets.length)
+            throw new Error('Die Zahl der Projekt-Audio-Dateien stimmt nicht mit den ZIP-Inhalten überein.');
+
+          var importedById=new Map();
+          imported.assets.forEach(function(asset){
+            if(importedById.has(asset.id))throw new Error('Doppelte Audio-ID im ZIP-Import.');
+            importedById.set(asset.id,asset);
+          });
+          var idMap={},records=[];
+          incoming.audioAssets.forEach(function(meta){
+            var original=importedById.get(meta.id);
+            if(!original||!(original.blob instanceof Blob)||original.blob.size!==meta.size)
+              throw new Error('Audio-Datei fehlt oder hat eine falsche Größe: '+meta.name);
+            var newId='audio-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+            idMap[meta.id]=newId;
+            meta.id=newId;
+            records.push({
+              id:newId,name:original.name,type:original.type,size:original.size,
+              duration:original.duration,channels:original.channels,sampleRate:original.sampleRate,
+              createdAt:new Date().toISOString(),data:original.blob
+            });
+          });
+          incoming.audioClips.forEach(function(clip){
+            if(!idMap[clip.assetId])throw new Error('Ein Audio-Clip verweist auf eine unbekannte Audio-Datei.');
+            clip.assetId=idMap[clip.assetId];
+          });
+
+          // Decode every restored asset before writing anything to IndexedDB.
+          // This checks the actual media bytes, not just the filename or MIME label.
+          if(records.length){
+            var AC=window.AudioContext||window.webkitAudioContext;
+            if(!AC)throw new Error('Web Audio wird benötigt, um importierte Audiodateien zu prüfen.');
+            decodeCtx=new AC();
+            for(var i=0;i<records.length;i++){
+              var media=records[i],decoded=await decodeCtx.decodeAudioData(await mediaToArrayBuffer(media.data));
+              if(!Number.isFinite(decoded.duration)||decoded.duration<=0||decoded.duration>180)
+                throw new Error('Audio-Dauer ist ungültig oder überschreitet 180 Sekunden: '+media.name);
+              if(Math.abs(decoded.duration-media.duration)>Math.max(.15,media.duration*.02))
+                throw new Error('Audio-Dauer stimmt nicht mit dem Manifest überein: '+media.name);
+              if(decoded.numberOfChannels!==media.channels)
+                throw new Error('Audio-Kanalanzahl stimmt nicht mit dem Manifest überein: '+media.name);
+              if(decoded.sampleRate!==media.sampleRate)
+                throw new Error('Audio-Samplerate stimmt nicht mit dem Manifest überein: '+media.name);
+            }
+          }
+          if(decodeCtx){try{await decodeCtx.close();}catch(e){}decodeCtx=null;}
+          if(closed)throw new Error('Das Studiofenster wurde vor dem Speichern geschlossen.');
+
+          // Commit protocol: first add all binaries atomically to IndexedDB, then
+          // persist the new project state. If H.Store rejects, delete all staged IDs
+          // and leave the previous project object untouched.
+          addedIds=records.map(function(record){return record.id;});
+          if(records.length)await mediaAddBatch(records);
+          previousState=clone(state);
+          stopAssetPreview();
+          stop();
+          try{
+            incoming.selected='sequencer';
+            syncImportedPattern(incoming);
+            H.Store.set(KEY,incoming);
+          }catch(storeError){
+            try{
+              if(addedIds.length)await mediaDeleteBatch(addedIds);
+            }catch(rollbackError){
+              throw new Error('Projekt wurde nicht übernommen. IndexedDB-Rollback fehlgeschlagen: '+rollbackError.message);
+            }
+            addedIds=[];
+            throw new Error('Projekt wurde nicht übernommen; der bisherige Projektstand blieb erhalten: '+storeError.message);
+          }
+
+          Object.keys(state).forEach(function(key){delete state[key];});
+          Object.keys(incoming).forEach(function(key){state[key]=incoming[key];});
+          audioClipBuffers={};
+          tab='sequencer';
+          root.querySelector('#hdms-bpm').value=String(state.bpm);
+          root.querySelector('#hdms-bars').value=String(state.bars);
+          root.querySelector('#hdms-project-name').value=state.projectName;
+          render();bind();
+          say('Vollständiges Projekt „'+state.projectName+'“ geladen · '+records.length+' Audio-Dateien sicher wiederhergestellt.');
+        }catch(e){
+          say('ZIP-Projekt-Import abgebrochen: '+e.message);
+        }finally{
+          if(decodeCtx){try{await decodeCtx.close();}catch(e){}}
+        }
+      }
+      function syncImportedPattern(importedState){
+        if(!Array.isArray(importedState.patterns))importedState.patterns=[];
+        var active=importedState.patterns.find(function(pattern){return pattern.id===importedState.activePatternId;});
+        if(!active){
+          active={id:makePatternId(),name:'Pattern 1'};
+          importedState.patterns.push(active);importedState.activePatternId=active.id;
+        }
+        active.tracks=clone(importedState.tracks);
+        active.pianoNotes=clone(importedState.pianoNotes);
       }
       function safeFileName(name){return String(name||'HalDo-Projekt').replace(/[^\w\-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'HalDo-Projekt';}
       function exportProject(){
@@ -313,7 +483,7 @@
           var clip=state.audioClips[i];if(next[clip.assetId])continue;
           var record=await mediaRequest('readonly',function(store){return store.get(clip.assetId);});
           if(!record||!record.data)throw new Error('Audio-Asset fehlt: '+clip.assetId+'. Bitte Datei erneut importieren.');
-          next[clip.assetId]=await ctx.decodeAudioData(record.data.slice(0));
+          next[clip.assetId]=await ctx.decodeAudioData(await mediaToArrayBuffer(record.data));
         }
         audioClipBuffers=next;return next;
       }
@@ -416,6 +586,12 @@
       var projectFile=root.querySelector('#hdms-project-file');
       root.querySelector('#hdms-project-import-trigger').addEventListener('click',function(){projectFile.click();});
       projectFile.addEventListener('change',function(){if(this.files&&this.files[0])importProjectFile(this.files[0]);this.value='';});
+      var portableExport=root.querySelector('#hdms-portable-export');
+      if(portableExport)portableExport.addEventListener('click',exportPortableProject);
+      var portableImport=root.querySelector('#hdms-portable-import-trigger');
+      var portableFile=root.querySelector('#hdms-portable-file');
+      if(portableImport&&portableFile)portableImport.addEventListener('click',function(){portableFile.click();});
+      if(portableFile)portableFile.addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(file)importPortableProjectFile(file);});
       root.querySelector('#hdms-bpm').addEventListener('change',function(){state.bpm=Math.max(40,Math.min(240,Number(this.value)||110));this.value=state.bpm;save();});
       root.querySelector('#hdms-bars').addEventListener('change',function(){state.bars=Number(this.value);save();});
       playBtn.addEventListener('click',function(){if(playing)stop();else start();});
