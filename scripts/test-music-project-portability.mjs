@@ -195,16 +195,13 @@ async function readProjectStore(page) {
 async function clearOpfsTemp(page) {
   return page.evaluate(async () => {
     const root=await navigator.storage.getDirectory();
-    let remaining=[];
-    try {
-      const dir=await root.getDirectoryHandle('.haldo-music-project-zip');
-      for await (const [name] of dir.entries()) remaining.push(name);
-      for (const name of remaining) await dir.removeEntry(name,{recursive:true});
-      await root.removeEntry('.haldo-music-project-zip',{recursive:true});
-    } catch (error) {
-      if(error?.name!=='NotFoundError')throw error;
+    const removed=[];
+    for await (const [name] of root.entries()) {
+      if(!name.startsWith('.haldo-music-project-zip-'))continue;
+      removed.push(name);
+      await root.removeEntry(name,{recursive:true});
     }
-    return remaining;
+    return removed;
   });
 }
 
@@ -248,6 +245,32 @@ try {
   assert.equal(sourceState.audioClips.length,1);
   const originalAssetId=sourceState.audioAssets[0].id;
 
+  // Cooperative cancellation after an audio entry is written must reject the
+  // task and remove its request-scoped OPFS directory before control returns.
+  const exportCancel=await source.page.evaluate(async()=>{
+    const state=window.__haldoTestStore.get('music_studio_pro_v1');
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const getRecord=id=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('assets','readonly'),request=tx.objectStore('assets').get(id);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    let task;
+    task=window.HalDoMusicProjectPortability.exportProject({app:'HalDoMusicStudioPro',formatVersion:1,project:state},getRecord,progress=>{
+      if(progress.phase==='export-media'&&progress.current===1)task.cancel();
+    });
+    try{await task;return {resolved:true};}
+    catch(error){return {resolved:false,name:error.name,message:error.message};}
+    finally{db.close();}
+  });
+  assert.equal(exportCancel.resolved,false,'Cancelled ZIP export must not resolve with an archive.');
+  assert.equal(exportCancel.name,'AbortError','Cancelled ZIP export must reject as AbortError.');
+  assert.deepEqual(await clearOpfsTemp(source.page),[],'Cancelled ZIP export must remove its request-scoped OPFS directory.');
+  pass('Music Studio ZIP: kooperativer Export-Abbruch stoppt den Worker, liefert kein Archiv und bereinigt OPFS vollständig.');
   const zipDownloadPromise=source.page.waitForEvent('download');
   await source.root.locator('#hdms-portable-export').click();
   const zipDownload=await zipDownloadPromise;
@@ -408,6 +431,23 @@ try {
   assert.equal(stateAfterRollback.audioAssets.length,0,'The previous project state must remain unchanged.');
   pass('Music Studio ZIP: H.Store-Quota-Fehler löst IndexedDB-Rollback aus und erhält den bisherigen Projektstand.');
 
+  // Cancel an import after the media stream has been read, before the
+  // worker returns any project or asset data to the app.
+  const importCancelResult=await restore.page.evaluate(async base64=>{
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    const file=new Blob([bytes],{type:'application/zip'});
+    let task;
+    task=window.HalDoMusicProjectPortability.importProject(file,progress=>{
+      if(progress.phase==='import-media'&&progress.current===1)task.cancel();
+    });
+    try{await task;return {resolved:true};}
+    catch(error){return {resolved:false,name:error.name,message:error.message};}
+  },zipBytes.toString('base64'));
+  assert.equal(importCancelResult.resolved,false,'Cancelled ZIP import must not return project data.');
+  assert.equal(importCancelResult.name,'AbortError','Cancelled ZIP import must reject as AbortError.');
+  assert.deepEqual(await readIndexedDbAssets(restore.page),baselineRows,'Cancelled import must not alter IndexedDB.');
+  assert.equal((await readProjectStore(restore.page)).audioAssets.length,0,'Cancelled import must not alter project state.');
+  pass('Music Studio ZIP: kooperativer Import-Abbruch gibt keine Projektdaten frei und verändert weder IndexedDB noch Projektzustand.');
   // Now allow project storage and import the valid package.
   await restore.page.evaluate(()=>{window.__haldoFailProjectSave=false;});
   await restore.root.locator('#hdms-portable-file').setInputFiles({
