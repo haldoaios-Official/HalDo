@@ -196,3 +196,22 @@ Dieser Abschnitt ergänzt und **überholt die älteren Momentaufnahmen in den Ab
 **Quellen und Vorrang:** [HALDO_APP_ACCEPTANCE_GATE.md](./HALDO_APP_ACCEPTANCE_GATE.md), [Merge-Commit 928f6a4](https://github.com/haldoaios-Official/HalDo/commit/928f6a4f772e01adee8e298010fcefcdfb47b426), [GitHub Pages Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).
 
 Diese Zahlen sind ein dokumentierter Snapshot und müssen vor späteren Releases erneut aus dem aktuellen Repository und der Laufzeit abgeleitet werden. Sie beschreiben Sichtbarkeit und Teststatus, nicht die Vollständigkeit jeder Funktion.
+
+
+## 11. Aktualisierung 03.12.2026 — HalDo Jarvis AI Pro Max
+
+Dieser Nachtrag ergänzt die älteren Momentaufnahmen. Die frühere 86-App-Zählung wird mit der eigenen Jarvis-Registry-ID aktualisiert:
+
+- **87 aktive Registry-Apps** nach dem Laden aller Module.
+- **131 eindeutige A–Z-Primärzuordnungen**: 123 statische Zuordnungen, 7 moduleigene Apps einschließlich Jarvis und 1 System-Center-Erweiterung.
+- **87 sichtbare registrierte Apps**; die 44 weiteren Kategorie-Kennungen bleiben geplante, noch nicht registrierte Plätze. 0 registrierte Apps sind ohne A–Z-Zuordnung.
+- **0 vollständig freigegebene**, 3 teilweise browsergetestete und 84 Apps ohne individuelle Funktionsabnahme. Jarvis bleibt ausdrücklich „Nicht nachgewiesen“, bis seine eigenen neun Freigabegates erfüllt sind.
+
+### Jarvis-Bestandsbefund
+
+`js/haldo-jarvis.js` registriert `jarvis` als eigenständige App in A und stellt eine eigene Oberfläche mit Übersicht, Befehlen, Fähigkeiten, Sitzungsaktivität und Einstellungen bereit. Der erste lokale Kern nutzt den vorhandenen Voice Hub, den zentralen App-Launcher und den gemeinsamen Fenster-/Speicherdienst. Lokale Befehle und die Skill-Risikostufen safe/confirm/blocked werden separat getestet. Das beweist weder ein vollständiges KI-Backend noch Langzeitgedächtnis, autonome Agenten, Smart-Home-/IoT-Steuerung oder Windows-Admin-Zugriffe.
+
+**Daten- und Verantwortungsgrenze:** Bestehende HalDo-Apps bleiben Eigentümer ihrer Fachdaten. Jarvis leitet freigegebene Aktionen weiter und baut keine konkurrierende Kopie von Tasks, Kalender, Arztbuch oder Medienprojekten. API-Geheimnisse gehören nicht in die öffentliche Frontend-Datei. Ein konfigurierter HTTPS-Endpunkt ist kein Nachweis seiner Erreichbarkeit.
+
+**Detailplan:** [HALDO Jarvis AI Pro Max A–Z Masterplan](./HALDO_JARVIS_APP_MASTERPLAN.md).  
+**Test:** `scripts/test-jarvis-app-browser.mjs` im Workflow `.github/workflows/validate-app-inventory-audit.yml`.
