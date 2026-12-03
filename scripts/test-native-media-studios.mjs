@@ -71,8 +71,8 @@ try {
     };
   });
 
-  await page.addScriptTag({path:path.join(ROOT, 'music-studio-pro.js')});
-  await page.addScriptTag({path:path.join(ROOT, 'video-studio-pro.js')});
+  await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-pro.js')});
+  await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/video-studio-pro/video-studio-pro.js')});
   const registered = await page.evaluate(() => ({
     music:typeof HalDo.MusicStudio?.open === 'function' && HalDo['music-studio'] === HalDo.MusicStudio,
     video:typeof HalDo.VideoStudio?.open === 'function' && HalDo['video-studio'] === HalDo.VideoStudio
