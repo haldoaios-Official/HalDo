@@ -11,6 +11,8 @@ on:
       - 'video-studio-pro.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
+      - 'scripts/test-native-media-studios-main-shell.mjs'
+      - 'js/haldo-jarvis.js'
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
@@ -31,6 +33,8 @@ on:
       - 'video-studio-pro.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
+      - 'scripts/test-native-media-studios-main-shell.mjs'
+      - 'js/haldo-jarvis.js'
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
@@ -68,8 +72,11 @@ jobs:
         run: |
           node --check music-studio-portability.js
           node --check scripts/music-studio-portability-worker.js
-      - name: Check Video Studio
-        run: node --check video-studio-pro.js
+      - name: Check Video Studio and Jarvis
+        run: |
+          node --check video-studio-pro.js
+          node --check js/haldo-jarvis.js
+          node --check scripts/test-native-media-studios-main-shell.mjs
       - name: Install FFmpeg for deterministic media fixtures
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -102,5 +109,7 @@ jobs:
         run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
         run: node scripts/test-native-media-studios.mjs
+      - name: Test Music, Video, Jarvis and storage contracts in the real HalDo main shell
+        run: node scripts/test-native-media-studios-main-shell.mjs
       - name: Test complete Music project ZIP export and fresh browser restore
         run: node scripts/test-music-project-portability.mjs
