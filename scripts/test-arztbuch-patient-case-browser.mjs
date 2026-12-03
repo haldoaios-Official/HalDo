@@ -44,9 +44,22 @@ try{
     await welcome.first().click();
     await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   }
+  // Wait for the shared welcome API to finish booting, then close any late
+  // system-start overlay before opening the dedicated Arztbuch window.
+  await page.waitForFunction(() => !!(
+    window.HalDo && window.HalDo.WelcomeExperience &&
+    typeof window.HalDo.WelcomeExperience.close === 'function'
+  ), null, {timeout:15000});
+  await page.evaluate(() => window.HalDo.WelcomeExperience.close());
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
+
   await page.evaluate(()=>window.HalDo.Arztbuch.open());
   const root=page.locator('.hdp154-root').last();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
+  // The OS startup welcome may be scheduled after the app module is ready.
+  // Close it again so the real vault action is not covered by the modal overlay.
+  await page.evaluate(() => window.HalDo.WelcomeExperience.close());
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
   const unlock=root.locator('[data-ab-unlock-form]');
   await unlock.locator('input[name="pass"]').fill(PASS);
   await unlock.locator('input[name="confirm"]').fill(PASS);
