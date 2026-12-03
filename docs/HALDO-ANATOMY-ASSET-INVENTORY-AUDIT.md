@@ -40,6 +40,9 @@ Die reine Git-Bestandsaufnahme belegt zunächst nur Pfade, Dateigrößen und Git
 - `scripts/audit-anatomy-glb-binaries.mjs` liest jede der 537 inventarisierten GLB-Dateien vollständig aus.
 - Geprüft werden GLB-Magic, Version 2, deklarierte Dateilänge, Chunk-Grenzen, JSON-Chunk, glTF-Asset-Version, vorhandene Nodes/Meshes, Mesh-Primitive-Listen sowie grundlegende Node-/Child-/BufferView-Verweise und interne Buffer-Größen.
 - Erfasst werden außerdem Node-Namen, Meshes, Materialien, Accessors, BufferViews, Buffers, Skins, Animationen, Erweiterungsnamen und Treffer zwischen Dateikennung und Node-Namen.
+- Erfolgreicher CI-Nachweis auf Commit `c2dc656082eabb324f328ea2c297d81679741a00`: [App-Inventar-Lauf #249](https://github.com/haldoaios-Official/HalDo/actions/runs/47095971445). Alle **537/537** Dateien bestanden die strukturelle Prüfung.
+- Gemessene Zusammenfassung: **1.238 Nodes**, **541 Meshes**, **536/536** Profil-Dateien mit exakter Dateikennung/Node-Namen-Übereinstimmung, keine solchen Abweichungen, **178** Draco-komprimierte Dateien, **1** Datei mit Skin und **0** Dateien mit Animationen. Die einzelne Root-Datei ohne Profilzuordnung ist nicht in den 536 Profil-Dateien enthalten.
+- Das Maschineninventar hält diese Grenzen getrennt fest: `glbHeaderValidated` und `meshNodeInventoried` sind bestätigt; `profileMappingValidated`, `sourceAndLicenseValidated`, `geometryValidated`, `anatomicalCorrectnessValidated` und `clinicalReviewCompleted` bleiben ausdrücklich `false`.
 - Dieser Test belegt **nur strukturelle Lesbarkeit und Referenzkonsistenz**. Er validiert weder die tatsächliche 3D-Geometrie und Maßeinheiten noch Profilzuordnung, Positionierung, anatomische Korrektheit, Urheber/Lizenz oder klinische Qualität. Ein passender Node-Name ist kein Anatomie-Nachweis.
 
 ## Nächste technische Prüfschritte
@@ -55,6 +58,6 @@ Die reine Git-Bestandsaufnahme belegt zunächst nur Pfade, Dateigrößen und Git
 
 - Maschinenlesbares Inventar: `models/asset-inventory.json`
 - Inventar-Prüfskript: `scripts/test-anatomy-asset-inventory.mjs`
-- GLB-Binärstruktur-Audit: `scripts/audit-anatomy-glb-binaries.mjs`
+- GLB-Binärstruktur-Audit: `scripts/audit-anatomy-glb-binaries.mjs` (537 Dateien; CI-Nachweis siehe oben)
 
 **Freigabestatus:** Die Anatomie bleibt eine teilweise integrierte 3D-Anwendung. Dieses Audit gibt weder Anatomie-Assets noch das vollständige HalDo 3D Anatomie Pro Max Professional frei.
