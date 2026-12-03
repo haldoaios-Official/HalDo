@@ -353,11 +353,24 @@
       '</div>';
   }
 
+  function ensureStyles() {
+    if (document.getElementById("haldo-control-styles")) return;
+    var style = document.createElement("style");
+    style.id = "haldo-control-styles";
+    style.textContent =
+      ".haldo-control-overlay{position:fixed;inset:0;z-index:100020;background:rgba(1,7,18,.78);display:grid;place-items:center;padding:18px;}" +
+      ".hc-dialog{width:min(620px,100%);max-height:min(86vh,760px);overflow:auto;border:1px solid var(--accent,#00e5ff);border-radius:18px;background:#071528;color:#eef8ff;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.62);font:14px/1.5 system-ui,sans-serif;}" +
+      ".hc-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hc-header h2{margin:0;color:var(--accent,#00e5ff);font-size:20px}.hc-header p,.hc-muted,.hc-summary p{margin:5px 0;color:#b9c9d8;font-size:12px;line-height:1.55}.hc-close{width:38px;height:38px;border-radius:10px;border:1px solid #496179;background:#102842;color:#fff;font-size:22px;cursor:pointer;}" +
+      ".hc-summary,.hc-native{margin:14px 0;padding:12px;border:1px solid rgba(0,229,255,.25);border-radius:12px;background:rgba(0,229,255,.06)}.hc-dialog h3{margin:18px 0 8px;font-size:14px}.hc-mode{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(180,210,230,.16)}.hc-mode strong{display:block}.hc-btn{min-height:38px;padding:8px 11px;border:1px solid #45627e;border-radius:10px;background:#102842;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}.hc-primary{border-color:var(--accent,#00e5ff);background:rgba(0,229,255,.16)}.hc-danger{border-color:#db6372;color:#ffdce0}.hc-btn:disabled{opacity:.55;cursor:not-allowed}.hc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.hc-dialog button:focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:520px){.haldo-control-overlay{padding:8px}.hc-dialog{padding:13px}.hc-mode{align-items:flex-start;flex-direction:column}.hc-mode .hc-btn{width:100%}}";
+    document.head.appendChild(style);
+  }
+
   function open() {
     if (panel && panel.isConnected) {
       renderPanel();
       return panel;
     }
+    ensureStyles();
     panel = document.createElement("section");
     panel.id = "haldo-control-center";
     panel.className = "haldo-control-overlay";
@@ -520,6 +533,19 @@
     }
     installNativeInputs();
     bridgeVoiceHub();
+    var dock = document.getElementById("haldoVoiceHub");
+    var voiceRow = dock && dock.querySelector(".hv-panel .hv-row");
+    if (voiceRow && !voiceRow.querySelector("[data-hc-open]")) {
+      var controlButton = document.createElement("button");
+      controlButton.type = "button";
+      controlButton.className = "hv-btn";
+      controlButton.setAttribute("data-hc-open", "");
+      controlButton.textContent = "🎛️ Steuerung";
+      voiceRow.appendChild(controlButton);
+      dock.addEventListener("click", function (event) {
+        if (event.target.closest("[data-hc-open]")) open();
+      });
+    }
     var previousLaunch = H.Launch;
     if (typeof previousLaunch === "function") {
       H.Launch = function (app) {
