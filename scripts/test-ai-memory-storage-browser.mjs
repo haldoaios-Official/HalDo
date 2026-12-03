@@ -25,6 +25,26 @@ let browser;
 const errors=[];
 const checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
+
+// The shell welcome experience may reappear asynchronously and cover the app.
+// Keep the test on real pointer clicks, but dismiss that known overlay and retry
+// only when Playwright confirms it intercepted the target click.
+async function clickWithWelcomeDismissal(locator,page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  for(let attempt=0;attempt<3;attempt++){
+    if(await welcome.isVisible().catch(()=>false)){
+      await welcome.locator('.h161-button').click({timeout:5000});
+      await welcome.waitFor({state:'detached',timeout:10000});
+    }
+    try{
+      await locator.click({timeout:5000});
+      return;
+    }catch(error){
+      if(!await welcome.isVisible().catch(()=>false))throw error;
+    }
+  }
+  throw new Error('Welcome dialog repeatedly intercepted an AI Memory control click.');
+}
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const address=server.address();
@@ -54,7 +74,7 @@ try{
 
   const payload='<img src=x onerror="window.__memoryInjected=true"> & <script>window.__memoryInjected=true</script>';
   await root.locator('#mm-input').fill(payload);
-  await root.locator('#mm-add').click();
+  await clickWithWelcomeDismissal(root.locator('#mm-add'),page);
   await root.getByText(payload,{exact:true}).waitFor();
   assert.equal(await root.locator('img,script').count(),0,'User memory text must never become executable markup.');
   assert.equal(await page.evaluate(()=>window.__memoryInjected===true),false,'Stored HTML-like text must not execute.');
@@ -69,7 +89,7 @@ try{
     };
   });
   await root.locator('#mm-input').fill('Entwurf bei Speicherfehler behalten');
-  await root.locator('#mm-add').click();
+  await clickWithWelcomeDismissal(root.locator('#mm-add'),page);
   assert.equal(await root.locator('#mm-input').inputValue(),'Entwurf bei Speicherfehler behalten');
   await root.getByText(/Speichern fehlgeschlagen/).waitFor();
   const afterFailedAdd=await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]));
@@ -81,7 +101,7 @@ try{
     H.Store.setOrThrow=H.__memoryOriginalSetOrThrow;
     delete H.__memoryOriginalSetOrThrow;
   });
-  await root.locator('#mm-add').click();
+  await clickWithWelcomeDismissal(root.locator('#mm-add'),page);
   await root.getByText('Entwurf bei Speicherfehler behalten',{exact:true}).waitFor();
   const afterRetry=await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]));
   assert.equal(afterRetry.length,3);
@@ -101,7 +121,7 @@ try{
     window.__memoryFailNextRender = true;
   });
   await root.locator('#mm-input').fill('Gespeichert trotz Anzeigeproblem');
-  await root.locator('#mm-add').click();
+  await clickWithWelcomeDismissal(root.locator('#mm-add'),page);
   await root.getByText(/Gespeichert, aber die Anzeige konnte nicht aktualisiert werden/).waitFor();
   const afterRenderFailure = await page.evaluate(() => window.HalDo.Store.get('haldo_memory_v1', []));
   assert.equal(afterRenderFailure.length, 4);
@@ -137,7 +157,7 @@ try{
       return H.__memoryOriginalSetOrThrow.call(this,key,value);
     };
   });
-  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]').click();
+  await clickWithWelcomeDismissal(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'),page);
   await root.getByText(/Löschen fehlgeschlagen/).waitFor();
   assert.equal(await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).count(),1);
   assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,3);
@@ -148,7 +168,7 @@ try{
     H.Store.setOrThrow=H.__memoryOriginalSetOrThrow;
     delete H.__memoryOriginalSetOrThrow;
   });
-  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]').click();
+  await clickWithWelcomeDismissal(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'),page);
   await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor({state:'detached'});
   assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,2);
   pass('Erfolgreiches Löschen wird erst nach bestätigtem Schreiben in der Oberfläche übernommen.');
