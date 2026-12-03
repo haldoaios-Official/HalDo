@@ -112,6 +112,16 @@ try{
   });
   pass('Ein Darstellungsfehler nach erfolgreichem Schreiben wird nicht als Speicherfehler gemeldet.');
 
+  // The app explicitly asks the user to reopen after a failed render. Reload the real shell
+  // to verify the committed record is recoverable before continuing the delete checks.
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Memory&&typeof window.HalDo.Memory.open==='function'),null,{timeout:30000});
+  await page.evaluate(()=>window.HalDo.Memory.open());
+  await root.waitFor({state:'visible',timeout:10000});
+  await root.getByText('Gespeichert trotz Anzeigeproblem',{exact:true}).waitFor();
+  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor();
+  pass('Nach einem Darstellungsfehler stellt erneutes Öffnen die gespeicherten Erinnerungen vollständig wieder her.');
+
   await page.evaluate(()=>{
     const H=window.HalDo;
     H.__memoryOriginalSetOrThrow=H.Store.setOrThrow;
