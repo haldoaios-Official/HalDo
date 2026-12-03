@@ -316,3 +316,17 @@ Die detaillierte Produktanforderung steht in [HALDO_PRODUCT_ROADMAP_BACKLOG.md �
 - **Grenzen:** Der End-to-End-Test nutzt ein einzelnes 4-Sekunden-WAV und einen Arrangement-Clip. Worker-Abbruch mitten im Schreiben, Window-Close während OPFS-Schreiben, explizite Cancel-Funktion, Multi-Asset-Projekte an den 80-MiB-Grenzen, Cross-Browser-Verhalten und Neustart/Restore nach Browser-Neustart bleiben offen.
 - **Pages:** Build/Deployment für denselben Code-Commit [#47002978621](https://github.com/haldoaios-Official/HalDo/actions/runs/47002978621) – **success**.
 **Grenze des Nachweises:** Die ZIP-Tests verwenden synthetische Dateien; Browser-Testgröße 32 KiB. Es ist weder ein echtes Musikstudio-Projektpaket noch die Wiederherstellung in einem frischen Browserprofil nachgewiesen. Große Audio-Projekte, Spitzen-Speicherverbrauch, Worker-Integration, ein zweiter Browser und weitere manipulierte Archivformen bleiben offen. JSZipp ist nicht in `index.html` eingebunden und keine freigegebene Runtime-Abhängigkeit. Der JSON-Projektexport enthält weiterhin keine Audio-Binärdateien.
+
+
+## 15. Media-Studio-ZIP: kooperativer Abbruch und OPFS-Cleanup – 03.12.2026
+
+Dieser Abschnitt aktualisiert und ersetzt die älteren offenen Abbruch- und Cleanup-Aussagen in Abschnitt 14 für den getesteten Chromium-Pfad.
+
+- **Implementierung:** Der Worker verarbeitet Cancel-Nachrichten für Export und Import, meldet sichere Fortschritts-Checkpoints und wirft `AbortError`, sobald der aktuelle asynchrone ZIP-Schritt beendet ist. Ein Abbruch mitten in einem ZIP-Eintrag ist kooperativ, nicht gewaltsam.
+- **OPFS-Cleanup:** Der Export verwendet ein an die Request-ID gebundenes temporäres Verzeichnis. Die von zip.js zurückgegebenen Tempstreams werden explizit per `.dispose()` geschlossen/freigegeben; anschließend wird das Verzeichnis entfernt. Ein Cleanup-Fehler verhindert einen erfolgreichen Status.
+- **UI:** HalDo Music Studio Pro zeigt während einer ZIP-Verarbeitung einen Abbrechen-Knopf, deaktiviert parallele ZIP-Aktionen und fordert beim Schließen des Studi-Fensters ebenfalls den Abbruch an.
+- **CI-Nachweis:** [#47005022623](https://github.com/haldoaios-Official/HalDo/actions/runs/47005022623) – kompletter Workflow **success**; **12/12** Music-Project-Portability-Chromium-Checks und **16/16** Music-/Video-Studio-Regressionen bestanden.
+- **Konkrete Abbruchprüfungen:** Export-Abbruch liefert kein Archiv und entfernt das OPFS-Verzeichnis; der echte UI-Knopf wird sichtbar, geklickt und nach Abschluss wieder verborgen; ein Download bleibt aus. Import-Abbruch gibt kein Projekt zurück und verändert weder IndexedDB noch den bisherigen Projektzustand. Die normale ZIP-Restore-Probe spielt anschließend den Blob wieder ab und weist das 440-Hz-Signal im WAV-Render nach.
+- **Grenze:** Der Test belegt kooperative Cancellation und regulären Cleanup in Chromium, nicht Firefox/Edge, einen abrupten Prozessabsturz oder die Recovery nach erzwungener Worker-Terminierung.
+
+**Weiter offen:** integrierte reale Multi-Asset-Projekte an den 20-MiB-/80-MiB-Grenzen, Cross-Browser-Prüfung, Browser-Neustart/Restore sowie Crash-Recovery. Der synthetische Speichervergleich bis 80 MiB ist kein Ersatz für diese App-End-to-End-Prüfungen. HalDo Musik Studio bleibt hinsichtlich DAW-Vollständigkeit auf einer geprüften Teilfunktionsstufe.
