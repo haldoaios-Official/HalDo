@@ -78,6 +78,21 @@ async function clearToasts() {
     if (container) container.innerHTML = '';
   });
 }
+async function resetSoundCalls() {
+  await page.evaluate(() => { window.__haldoSoundEvents = []; });
+}
+async function assertNoSuccessSound() {
+  const events = await page.evaluate(() => window.__haldoSoundEvents || []);
+  assert.equal(events.includes('success'), false, 'A failed storage write must not play the success sound: ' + events.join(','));
+}
+async function assertSuccessSound() {
+  const events = await page.evaluate(() => window.__haldoSoundEvents || []);
+  assert.equal(events.includes('success'), true, 'A successful storage write should retain its success feedback.');
+}
+async function assertNoSuccessToast(text) {
+  const messages = await page.locator('#toasts .toast').allTextContents();
+  assert.equal(messages.some(value => value.includes(text)), false, 'A failed storage write must not show a success toast: ' + messages.join(' | '));
+}
 async function waitError(text) {
   await page.locator('#toasts .toast').filter({hasText:new RegExp(text, 'i')}).last().waitFor({state:'visible'});
 }
@@ -117,7 +132,17 @@ try {
   ), null, {timeout:30000});
   await page.waitForTimeout(300);
   await closeWelcome();
-  await page.evaluate(() => { if (window.HalDo.Sound) window.HalDo.Sound.setEnabled(false); });
+  await page.evaluate(() => {
+    if (window.HalDo.Sound) {
+      window.HalDo.Sound.setEnabled(false);
+      const originalPlay = window.HalDo.Sound.play.bind(window.HalDo.Sound);
+      window.__haldoSoundEvents = [];
+      window.HalDo.Sound.play = (...args) => {
+        window.__haldoSoundEvents.push(args[0]);
+        return originalPlay(...args);
+      };
+    }
+  });
   pass('Die echte index.html-Haupt-Shell lädt Wasser, Stimmung, Schlaf und Fitness samt Launcher.');
 
   // Water tracker: daily rollover is staged and only persisted after a successful write.
@@ -145,15 +170,19 @@ try {
 
   // Water increment: no in-memory mutation or success sound is committed after a failed write.
   await clearToasts();
+  await resetSoundCalls();
   await failNextWrite('water_v1');
   await water.locator('#w-plus').click();
   await waitError('Wasserdaten konnten nicht gespeichert werden');
+  await assertNoSuccessSound();
   assert.match(await water.innerText(), /1\/10/);
   assert.equal((await stored('haldo_water_v1')).today, 1);
   await restoreStorage();
+  await resetSoundCalls();
   await water.locator('#w-plus').click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('haldo_water_v1')).today === 2);
   assert.match(await water.innerText(), /2\/10/);
+  await assertSuccessSound();
   pass('Wasser: ein fehlgeschlagenes Glas-Update bleibt beim bestätigten Stand; ein erneuter Klick speichert genau eine Erhöhung.');
 
   // Mood tracker: failure does not display a newly recorded mood as saved.
@@ -162,18 +191,23 @@ try {
   const mood = page.locator('#mood-root');
   await mood.waitFor({state:'visible'});
   await clearToasts();
+  await resetSoundCalls();
   await failNextWrite('haldo_mood_v1');
   await mood.locator('[data-mood="4"]').click();
   await waitError('Stimmungsdaten konnten nicht gespeichert werden');
+  await assertNoSuccessSound();
+  await assertNoSuccessToast('Stimmung gespeichert');
   assert.equal(await stored('haldo_haldo_mood_v1'), null);
   assert.match(await mood.innerText(), /0 Einträge/);
   await restoreStorage();
+  await resetSoundCalls();
   await mood.locator('[data-mood="4"]').click();
   await page.waitForFunction(() => {
     const value = JSON.parse(localStorage.getItem('haldo_haldo_mood_v1') || '[]');
     return value.length === 1 && value[0].score === 4;
   });
   assert.match(await mood.innerText(), /1 Einträge/);
+  await assertSuccessSound();
   pass('Stimmung: ein nicht gespeicherter Eintrag wird weder als Erfolg gemeldet noch in der Übersicht gezählt; Retry persistiert den Wert.');
 
   // Sleep tracker: keep the hours input intact for retry.
@@ -184,17 +218,21 @@ try {
   const hours = sleep.locator('#sl-hours');
   await hours.fill('7.5');
   await clearToasts();
+  await resetSoundCalls();
   await failNextWrite('haldo_sleep_v1');
   await sleep.locator('#sl-add').click();
   await waitError('Schlafdaten konnten nicht gespeichert werden');
+  await assertNoSuccessSound();
   assert.equal(await hours.inputValue(), '7.5');
   assert.equal(await stored('haldo_haldo_sleep_v1'), null);
   await restoreStorage();
+  await resetSoundCalls();
   await sleep.locator('#sl-add').click();
   await page.waitForFunction(() => {
     const value = JSON.parse(localStorage.getItem('haldo_haldo_sleep_v1') || '[]');
     return value.length === 1 && value[0].hours === 7.5;
   });
+  await assertSuccessSound();
   pass('Schlaf: die Stunden-Eingabe bleibt bei Speicherfehler erhalten und wird nach dem Retry gespeichert.');
 
   // Fitness tracker: the previous log remains unchanged until the write succeeds.
@@ -203,18 +241,22 @@ try {
   const fitness = page.locator('#fit-root');
   await fitness.waitFor({state:'visible'});
   await clearToasts();
+  await resetSoundCalls();
   await failNextWrite('haldo_fitness_v1');
   await fitness.locator('[data-fit="pushups"]').click();
   await waitError('Fitnessdaten konnten nicht gespeichert werden');
+  await assertNoSuccessSound();
   assert.equal(await stored('haldo_haldo_fitness_v1'), null);
-  assert.match(await fitness.innerText(), /0/);
+  assert.doesNotMatch(await fitness.innerText(), /\b10\b/);
   await restoreStorage();
+  await resetSoundCalls();
   await fitness.locator('[data-fit="pushups"]').click();
   await page.waitForFunction(() => {
     const value = JSON.parse(localStorage.getItem('haldo_haldo_fitness_v1') || '[]');
     return value.length === 1 && value[0].t === 'pushups' && value[0].n === 10;
   });
   assert.match(await fitness.innerText(), /10/);
+  await assertSuccessSound();
   pass('Fitness: ein fehlgeschlagener Trainingssatz erzeugt keinen Phantom-Eintrag; Retry speichert genau zehn Wiederholungen.');
 
   await restoreStorage();
