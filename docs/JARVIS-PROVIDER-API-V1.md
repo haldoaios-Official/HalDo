@@ -21,7 +21,7 @@ Base route: `./api/haldo/jarvis/v1`
 
 ### GET /health
 
-The route may return the v1 success response only after the backend has valid session/security and provider configuration. Until then the Cloudflare scaffold returns HTTP 503 with `status: "not_configured"`.
+The route may return the v1 success response only after the backend has valid session/security and provider configuration. Until then the Cloudflare scaffold returns HTTP 503 with `status: "not_configured"`. The browser client maps this exact scaffold response to `not-configured`, not to a generic server failure.
 
 Success response after the future production gate:
 
@@ -42,6 +42,8 @@ Request headers used by the browser:
 - `X-HalDo-Request: jarvis-provider-v1`
 - `X-CSRF-Token: <short-lived session token>`
 - Browser-managed same-origin session cookie (`credentials: same-origin`)
+
+The Worker also requires an exact same-origin `Origin` header for this POST route. Missing or foreign origins receive HTTP 403 before the request body is read. This is an additional origin guard, not a substitute for session authentication or CSRF validation.
 
 Request body:
 
