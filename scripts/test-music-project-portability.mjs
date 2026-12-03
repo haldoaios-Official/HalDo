@@ -25,7 +25,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const files = new Map([
-      ['/HalDo/apps/music-studio-pro/music-studio-portability.js', servicePath],\n      ['/HalDo/apps/music-studio-pro/music-studio-pro.js', musicPath],\n      ['/HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js', workerPath],
+      ['/HalDo/apps/music-studio-pro/music-studio-portability.js', servicePath],
+      ['/HalDo/apps/music-studio-pro/music-studio-pro.js', musicPath],
+      ['/HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js', workerPath],
       ['/assets/vendor/zipjs/zip-fs-native.min.js', bundlePath]
     ]);
     if (!files.has(pathname)) {
