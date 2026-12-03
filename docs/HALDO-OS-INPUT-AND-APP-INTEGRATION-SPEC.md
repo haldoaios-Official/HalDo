@@ -1,8 +1,21 @@
 # HalDo AI OS Pro Max Professional – Shared Control and App Integration Specification
 
-**Status:** User-approved product requirements, not yet implemented or accepted.  
+**Status:** User-approved product requirements; the first shared Control event-contract baseline is implemented, while sensor detectors and app-specific integration remain open.  
 **Applies to:** HalDo AI OS Pro Max Professional and every named A–Z app in the registry.  
 **Core rule:** Funktion vor Optik. Qualität vor Quantität. Nachweis vor Freigabe.
+
+## Current technical baseline (03.12.2026)
+
+The active HalDo page now loads `js/haldo-control.js` v1.0.0. It registers live Registry app profiles, normalizes native pointer/focus/click/cancel/scroll input and connects the existing Voice Hub transcript events to the shared per-app contract. The Voice Hub now exposes a Control Center entry.
+
+This baseline is **not** a completed gaze/gesture system:
+- No production detector for gaze, intentional user blinks, face expressions, head pose or hand landmarks is installed.
+- The current live app modules have not yet been individually wired to subscribe to the shared Control events.
+- The Control Center reports the five sensor modes as not integrated until an actual adapter registers.
+- Camera activation requires a user action; the adapter lifecycle requests camera video only, shares a stream among explicitly enabled modes and releases it after the last mode stops.
+- All existing apps retain keyboard/mouse/touch fallbacks. Each app still needs its own mapping and end-to-end tests before its shared-control acceptance gate can pass.
+
+The browser regression for this baseline is `scripts/test-hal-do-control-browser.mjs`, run in the App Inventory Audit workflow. A successful mock-adapter test verifies the adapter contract and privacy lifecycle; it does not prove that the missing detector models are available or accurate on a real device.
 
 ## Product direction
 
