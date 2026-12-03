@@ -465,3 +465,12 @@ Die vorbereitende Ordner- und Dokumentationsstruktur wurde auf `main` angelegt u
 Die Unterordner für einzelne Bildfamilien werden erst mit den tatsächlich freigegebenen Dateien angelegt. Persönliche Referenzbilder sind noch nicht vorhanden und wurden nicht hochgeladen. Das Original `logo.png` bleibt unverändert. Vor jeder öffentlichen Veröffentlichung persönlicher Porträts ist eine ausdrückliche Freigabe erforderlich.
 
 **GitHub-Nachweis:** letzter Struktur-Commit `a5df7c61dd43d231b30916469f6ce521edf14ace`; GitHub Pages Build/Deployment #46901257098 erfolgreich. Dieser Nachweis bestätigt das Deployment des Dokumentationsstands, nicht die Fertigstellung einer App oder die Integration noch nicht gelieferter Bilder.
+
+
+## 10. HalDo Jarvis AI Pro Max — eigenständige A–Z-App (03.12.2026)
+
+Der eigenständige Jarvis-Assistent erhält die stabile Registry-ID `jarvis` und wird in der A-Kategorie geführt. Der verbindliche A–Z-Zielumfang, die Skill-/Rechtearchitektur, Browsergrenzen, Phasenplanung und Abnahmekriterien stehen in [docs/HALDO_JARVIS_APP_MASTERPLAN.md](./docs/HALDO_JARVIS_APP_MASTERPLAN.md).
+
+**Produktgrenze:** Jarvis ist die Assistenten-/Skill-Zentrale. Der gemeinsame Voice Hub bleibt der Sprachtransport, AI Voice Core verwaltet Stimmeinstellungen und Living Cyborg ist die visuelle Präsenz. Diese Bausteine werden verbunden und nicht dupliziert. Der erste lokale Jarvis-Kern ist nicht gleichbedeutend mit einer vollständigen autonomen KI, Smart-Home-Steuerung oder Betriebssystem-Administration.
+
+**Freigabe:** Jarvis bleibt im Qualitätsinventar zunächst „Nicht nachgewiesen“. Ein bestandener Browser-Test weist nur die tatsächlich getesteten lokalen Befehle, App-Start- und Skill-Sicherheitsregeln nach; freie KI-Antworten, externe Provider, Automationen und Gerätezugriffe bleiben abhängig von sicheren Backends/Adaptern und eigenen Abnahmetests.
