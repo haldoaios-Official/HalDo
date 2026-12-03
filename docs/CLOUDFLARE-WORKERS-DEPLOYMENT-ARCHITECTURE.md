@@ -28,6 +28,7 @@ Official documentation:
 The Worker skeleton returns:
 - `503 backend_not_configured` for Jarvis health until all server controls are implemented and configured;
 - `503 backend_not_configured` for chat without reading the request body or contacting a provider;
+- `403 origin_rejected` for chat POST requests without an exact same-origin `Origin` header; rejected request bodies are not read;
 - `405` for unsupported methods and `404` for unknown API routes;
 - static assets only for non-API paths.
 
