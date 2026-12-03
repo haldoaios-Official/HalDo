@@ -53,6 +53,12 @@ const dispatcherRoutesBlock = sourceBlock(
 );
 assert.match(dispatcherRoutesBlock, /'geo-quiz'\s*:\s*'GeoQuiz'/,
   'The canonical geo-quiz Registry ID must route to the real Quiz module');
+assert.match(genericFallbackBlock, /'breathing'/,
+  'The implemented breathing app must not receive the generic factory fallback');
+assert.match(dispatcherRoutesBlock, /'breathing'\s*:\s*'Breathing'/,
+  'The breathing Registry ID must route to the shared real breathing implementation');
+assert.match(html, /HalDo\.Breathing\s*=\s*\{/,
+  'HalDo Breathing must expose a dedicated launcher handler while reusing MentalHealth');
 
 const requiredCategoryAssignments = {
   I:['analyzer'],
