@@ -253,7 +253,7 @@ try {
   await waitError('Fitnessdaten konnten nicht gespeichert werden');
   await assertNoSuccessSound();
   assert.equal(await stored('haldo_haldo_fitness_v1'), null);
-  assert.doesNotMatch(await fitness.innerText(), /\b10\b/);
+  assert.match(await fitness.innerText(), /Keine Einträge/);
   await restoreStorage();
   await resetSoundCalls();
   await fitness.locator('[data-fit="pushups"]').click();
