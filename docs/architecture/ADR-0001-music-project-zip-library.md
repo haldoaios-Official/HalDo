@@ -97,6 +97,10 @@ CI-Lauf [#46998486628](https://github.com/haldoaios-Official/HalDo/actions/runs/
 
 **Grenze des Nachweises:** Die Tests benutzen synthetische Fixtures. Sie belegen weder ein vollständiges Projektpaket aus der Musikstudio-Oberfläche noch Wiederherstellung in einem frischen Browserprofil, Speicherverhalten bei großen Medien, Worker-Integration oder Sicherheit gegen alle ZIP-Manipulationen. Ein Chromium-Smoke-Test ist außerdem noch keine Prüfung in einem zweiten Browser.
 
+### OPFS-Tempdatei-Cleanup
+
+Der zusätzliche Cleanup-Test [#47000543811](https://github.com/haldoaios-Official/HalDo/actions/runs/47000543811) hat nach jedem der 10-/20-/80-MiB-Szenarien den OPFS-Tempordner geprüft und **keine zurückgebliebenen Dateien** gefunden. Gefundene Reste hätten den Test fehlschlagen lassen; der Test bereinigt solche Reste anschließend, damit CI keine Testdateien anhäuft. Der normale erfolgreiche Abschluss ist damit geprüft; Worker-Abbruch mitten im Schreiben, Browser-Schließen und OPFS-Quota-Fehler sind weiterhin offen.
+
 ## Sicherheitsregeln unabhängig von der Bibliothek
 
 - ZIP-Parser nie als alleinige Sicherheitsgrenze behandeln.
@@ -113,8 +117,8 @@ CI-Lauf [#46998486628](https://github.com/haldoaios-Official/HalDo/actions/runs/
 - Tatsächliche Browser-API, Worker-Pfade und ESM-Integration in Chromium und einem zweiten Browser testen.
 - Bytegenaue WAV-Rundreise, Unicode, beschädigte Archive und Traversal wurden in synthetischen Node-/Chromium-Prototypen teilweise geprüft. Case-only-/NFC-/NFD-Kollisionen, lokale/Central-Directory-Größenmanipulation, Abbruch, Duplikat-IDs und reale ZIP-Archive müssen weiter geprüft werden; der neue Negativtest-Lauf ist noch offen.
 - Maximal erlaubte Paketgröße und maximale Einzel-/Gesamtentpackgröße anhand gemessener Browser-Speichernutzung festlegen.
-- Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; JSZipp-Profil #46999390510: beim synthetischen 80-MiB-Projekt +274,8 MiB Renderer-RSS (Ausgang 81,8 MiB, Spitze 356,6 MiB). zip.js ohne OPFS: +316,1 MiB (Ausgang 82,9 MiB, Spitze 399,0 MiB); zip.js mit OPFS-Dedicated-Worker: +178,5 MiB (Ausgang 183,5 MiB, Spitze 362,0 MiB). RSS ist ein grober Prozessmesswert, keine exakte exklusive Tab-Speicherangabe.
-- `@zip.js/zip.js@2.25.1` ist in Chromium prototypisch getestet. Ein Dedicated Worker mit `createSyncAccessHandleTempStream` hat OPFS-Staging real ausgeführt: [CI-Lauf #46999390510](https://github.com/haldoaios-Official/HalDo/actions/runs/46999390510), bei 10/20/80 MiB wurden jeweils 2/2/5 OPFS-Tempstreams erstellt und die Medien bytegenau per Prüfsumme zurückgelesen. Renderer-RSS-Zunahme im 80-MiB-Szenario: +178,5 MiB (Ausgang 183,5 MiB; Spitze 362,0 MiB), gegenüber +316,1 MiB beim normalen Stream-Profil von zip.js im selben Lauf. Die Worker-/OPFS-Probe nutzt synthetische Dateien und ist noch keine Integration in `index.html`; Cleanup-Prüfung, Abbruch, Quota-Fehler, echter ZIP-Export aus der Musikstudio-Oberfläche und Wiederherstellung in frischem Browserprofil bleiben offen. Bis dahin kein Runtime-Einsatz.
+- Spitzen-Speicherverbrauch beim Schreiben und Lesen großer Audio-Assets messen; JSZipp-Profil #46999390510: beim synthetischen 80-MiB-Projekt +274,8 MiB Renderer-RSS (Ausgang 81,8 MiB, Spitze 356,6 MiB). zip.js ohne OPFS: +280,7 MiB (Ausgang 82,9 MiB, Spitze 363,6 MiB); zip.js mit OPFS-Dedicated-Worker: +135,1 MiB (Ausgang 175,6 MiB, Spitze 310,6 MiB). RSS ist ein grober Prozessmesswert, keine exakte exklusive Tab-Speicherangabe.
+- `@zip.js/zip.js@2.25.1` ist in Chromium prototypisch getestet. Ein Dedicated Worker mit `createSyncAccessHandleTempStream` hat OPFS-Staging real ausgeführt: [CI-Lauf #46999390510](https://github.com/haldoaios-Official/HalDo/actions/runs/46999390510), bei 10/20/80 MiB wurden jeweils 2/2/5 OPFS-Tempstreams erstellt und die Medien bytegenau per Prüfsumme zurückgelesen. Renderer-RSS-Zunahme im 80-MiB-Szenario: +178,5 MiB (Ausgang 183,5 MiB; Spitze 362,0 MiB), gegenüber +316,1 MiB beim normalen Stream-Profil von zip.js im selben Lauf. Die Worker-/OPFS-Probe nutzt synthetische Dateien und ist noch keine Integration in `index.html`; Abbruch, Quota-Fehler, echter ZIP-Export aus der Musikstudio-Oberfläche und Wiederherstellung in frischem Browserprofil bleiben offen. Bis dahin kein Runtime-Einsatz.
 
 ## Nächster Schritt
 
