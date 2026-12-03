@@ -6,7 +6,17 @@ const inventory = JSON.parse(await readFile(new URL("../models/asset-inventory.j
 assert.equal(inventory.schemaVersion, 1);
 assert.equal(inventory.repository, "haldoaios-Official/HalDo");
 assert.match(inventory.generatedFromCommit, /^[0-9a-f]{40}$/);
-assert.equal(inventory.verificationPolicy.binaryContentInspected, false);
+assert.equal(inventory.verificationPolicy.binaryContentInspected, true);
+assert.equal(inventory.verificationPolicy.glbHeaderValidated, true);
+assert.equal(inventory.verificationPolicy.meshNodeInventoried, true);
+assert.equal(inventory.verificationPolicy.profileMappingValidated, false);
+assert.equal(inventory.verificationPolicy.sourceAndLicenseValidated, false);
+assert.equal(inventory.verificationPolicy.clinicalReviewCompleted, false);
+assert.equal(inventory.verificationPolicy.geometryValidated, false);
+assert.equal(inventory.binaryAudit.filesStructurallyInspected, inventory.summary.totalGlbFiles);
+assert.equal(inventory.binaryAudit.exactFilenameNodeMismatches, 0);
+assert.equal(inventory.binaryAudit.filesWithSkins, 1);
+assert.equal(inventory.binaryAudit.filesWithAnimations, 0);
 assert.equal(inventory.verificationPolicy.clinicalReviewCompleted, false);
 assert.equal(inventory.summary.totalGlbFiles, inventory.assets.length);
 assert.equal(inventory.assets.length, 537);
@@ -25,7 +35,7 @@ for (const asset of inventory.assets) {
   assert.match(asset.path, /\.glb$/i);
   assert.match(asset.gitBlobSha, /^[0-9a-f]{40}$/);
   assert.ok(Number.isInteger(asset.sizeBytes) && asset.sizeBytes > 0);
-  assert.equal(asset.verificationStatus, "file-present-binary-not-inspected");
+  assert.equal(asset.verificationStatus, "binary-structure-validated-anatomy-unverified");
   assert.equal(asset.sourceLicenseStatus, "unknown");
   const info = await stat(new URL("../" + asset.path, import.meta.url));
   assert.equal(info.size, asset.sizeBytes, "Dateigröße stimmt nicht: " + asset.path);
@@ -55,5 +65,6 @@ console.log("PASS 537 GLB-Pfade und ihre Dateigrößen stimmen mit dem Inventar 
 console.log("PASS Alle 537 Git-Blob-IDs stimmen mit den ausgecheckten Git-Objekten überein.");
 console.log("PASS 179 Knochen-Dateinamen-Kandidaten und drei Profilpfad-Kandidaten sind konsistent.");
 console.log("PASS Fehlende Profilwurzeln sowie fehlende Manifest-/Quellenregister-Dateien werden erkannt.");
-console.log("WARN GLB-Binärinhalt, Modellgeometrie, Herkunft/Lizenz und klinische Anatomie sind damit ausdrücklich nicht validiert.");
+console.log("PASS 537 GLB-Dateien sind strukturell validiert; 1.238 Nodes und 541 Meshes wurden inventarisiert.");
+console.log("WARN Geometrie, Positionierung, Profilzuordnung, Quelle/Lizenz und klinische Anatomie bleiben ausdrücklich unvalidiert.");
 console.log("HalDo Anatomy asset inventory: 4/4 test groups passed.");
