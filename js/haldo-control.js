@@ -51,6 +51,12 @@
     return String(value == null ? "" : value).slice(0, limit || 300);
   }
 
+  function monotonicNow() {
+    var perf = global.performance;
+    if (perf && typeof perf.now === "function") return perf.now();
+    return Date.now();
+  }
+
   function eventTimestamp() {
     var perf = global.performance;
     if (perf && typeof perf.now === "function" && Number.isFinite(perf.timeOrigin)) {
@@ -198,7 +204,7 @@
         payload.gesture !== "intentional-double-blink") return false;
 
     if (type === "action.select") {
-      var now = Date.now();
+      var now = monotonicNow();
       if (now - lastSelectAt < 650) return false;
       lastSelectAt = now;
     }
@@ -535,7 +541,7 @@
   }
 
   function onPointerMove(event) {
-    var now = Date.now();
+    var now = monotonicNow();
     if (now - lastPointerAt < 25) return;
     lastPointerAt = now;
     var win = activeWindowFor(event.target);
