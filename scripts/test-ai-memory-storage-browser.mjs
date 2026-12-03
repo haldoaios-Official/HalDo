@@ -175,7 +175,7 @@ try{
   await clickWithWelcomeDismissal(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'),page);
   await root.getByText(/Löschen fehlgeschlagen/).waitFor();
   assert.equal(await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).count(),1);
-  assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,3);
+  assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,4);
   pass('Fehlgeschlagenes Löschen erhält die bestehende Erinnerung und den gespeicherten Datensatz.');
 
   await page.evaluate(()=>{
@@ -185,7 +185,7 @@ try{
   });
   await clickWithWelcomeDismissal(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'),page);
   await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor({state:'detached'});
-  assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,2);
+  assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,3);
   pass('Erfolgreiches Löschen wird erst nach bestätigtem Schreiben in der Oberfläche übernommen.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
