@@ -103,7 +103,9 @@ async function call(path, method = "GET", body) {
   assert.match(ignore, /(^|\n)docs\//);
   assert.match(ignore, /(^|\n)worker\//);
   assert.match(ignore, /(^|\n)HalDo-main\//);
-  assert.doesNotMatch(ignore, /(^|\n)models\//);
+  assert.doesNotMatch(ignore, /(^|\n)scripts\/($|\n)/);
+  assert.match(ignore, /scripts\/test-\*\.mjs/);
+  assert.match(ignore, /scripts\/profile-\*\.mjs/);
   assert.doesNotMatch(ignore, /(^|\n)scripts\//);
 
   // The main page's local script references must exist in the checkout.
