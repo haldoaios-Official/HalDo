@@ -66,7 +66,7 @@ try{
   await welcome.waitFor({state:'detached',timeout:5000});
   const appRoot=page.locator('.hdj-root').last();
   await appRoot.waitFor({state:'visible',timeout:10000});
-  await appRoot.getByText('HalDo Jarvis AI Pro Max',{exact:true}).waitFor();
+  await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
   pass('Der echte HalDo-Launcher zeigt die eigene Jarvis-Begrüßung und öffnet das Jarvis-Fenster.');
 
   const permissionProbe=await page.evaluate(async()=>{
@@ -81,11 +81,20 @@ try{
   assert.deepEqual(permissionProbe,{denied:'confirmation-required',approved:'completed',approvedResult:'freigegeben',blocked:'blocked'});
   pass('Skill-Sicherheitsregeln blockieren unbestätigte und gesperrte Aktionen.');
 
+  await page.evaluate(() => {
+    window.__jarvisSpoken=[];
+    const voice=window.HalDo.VoiceHub;
+    voice.__jarvisOriginalSpeak=voice.speak;
+    voice.speak=function(text){window.__jarvisSpoken.push(String(text));return true;};
+  });
+  await appRoot.locator('[data-jarvis-tab="settings"]').click();
+  await appRoot.locator('[data-jarvis-autospeak]').check();
   await appRoot.locator('[data-jarvis-tab="commands"]').click();
   await appRoot.locator('[data-jarvis-input]').fill('Hilfe');
   await appRoot.locator('[data-jarvis-form] button[type="submit"]').click();
   await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Jarvis-Befehle'));
-  pass('Jarvis verarbeitet lokale Hilfe-Befehle ohne KI-Backend.');
+  await page.waitForFunction(()=>window.__jarvisSpoken?.some(text=>text.includes('Jarvis-Befehle')));
+  pass('Jarvis verarbeitet lokale Hilfe-Befehle und liest Antworten bei aktivierter Option über den gemeinsamen Voice Hub vor.');
 
   await appRoot.locator('[data-jarvis-input]').fill('Systemstatus');
   await appRoot.locator('[data-jarvis-form] button[type="submit"]').click();
@@ -97,6 +106,11 @@ try{
   await appRoot.getByText('Bestätigung',{exact:true}).waitFor();
   await appRoot.getByText('Gesperrt',{exact:true}).waitFor();
   pass('Die Skill-Oberfläche zeigt Fähigkeiten samt Risikostufen.');
+  await page.evaluate(() => {
+    const voice=window.HalDo.VoiceHub;
+    if(voice.__jarvisOriginalSpeak)voice.speak=voice.__jarvisOriginalSpeak;
+    delete voice.__jarvisOriginalSpeak;
+  });
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Jarvis-Browserablauf.');
