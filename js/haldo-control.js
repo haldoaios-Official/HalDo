@@ -1,0 +1,567 @@
+/* HalDo Control v1 — shared, consent-gated input event contract.
+ * This module normalizes existing keyboard/pointer/touch/Voice Hub events
+ * and provides a lifecycle for future local gaze/blink/face/head/hand adapters.
+ * It does not claim that sensor detectors are installed when no adapter exists.
+ */
+(function (global) {
+  "use strict";
+
+  var H = global.HalDo = global.HalDo || {};
+  if (H.Control) return;
+
+  var VERSION = "1.0.0";
+  var REQUIRED_EVENTS = [
+    "pointer.move", "focus.enter", "focus.leave", "action.select",
+    "action.cancel", "navigation.scroll", "navigation.back",
+    "view.zoom.in", "view.zoom.out", "view.rotate", "view.pan",
+    "text.dictation", "voice.command"
+  ];
+  var SENSOR_MODES = ["gaze", "blink", "face", "head", "hands"];
+  var CAMERA_MODES = new Set(SENSOR_MODES);
+  var MODE_LABELS = {
+    gaze: "Blicksteuerung",
+    blink: "Absichtliches Blinzeln",
+    face: "Gesichtsbewegungen",
+    head: "Kopfbewegungen",
+    hands: "Handgesten"
+  };
+  var MODE_EVENTS = {
+    gaze: ["pointer.move", "focus.enter"],
+    blink: ["action.select", "action.cancel"],
+    face: ["action.select", "action.cancel"],
+    head: ["pointer.move", "navigation.scroll", "navigation.back", "view.rotate", "view.pan"],
+    hands: ["pointer.move", "action.select", "action.cancel", "navigation.scroll",
+      "view.zoom.in", "view.zoom.out", "view.rotate", "view.pan"]
+  };
+
+  var profiles = new Map();
+  var listeners = new Map();
+  var adapters = new Map();
+  var enabled = new Set();
+  var cameraUsers = new Set();
+  var cameraStream = null;
+  var activeAppId = null;
+  var paused = false;
+  var lastSelectAt = 0;
+  var lastPointerAt = 0;
+  var panel = null;
+  var adapterErrors = {};
+
+  function safeText(value, limit) {
+    return String(value == null ? "" : value).slice(0, limit || 300);
+  }
+
+  function activeWindowFor(target) {
+    if (target && typeof target.closest === "function") {
+      var win = target.closest(".window,.window-pro");
+      if (win) return win;
+    }
+    return null;
+  }
+
+  function resolveAppId(target) {
+    var win = activeWindowFor(target);
+    if (win && win.dataset && win.dataset.haldoAppId) return win.dataset.haldoAppId;
+    if (H.VoiceHub && typeof H.VoiceHub.getContext === "function") {
+      try {
+        var ctx = H.VoiceHub.getContext();
+        if (ctx && ctx.appId) return String(ctx.appId);
+      } catch (_) {}
+    }
+    return activeAppId;
+  }
+
+  function ensureProfile(appId, source) {
+    var id = String(appId || "").trim();
+    if (!id) throw new Error("HalDo.Control benötigt eine stabile App-ID.");
+    var old = profiles.get(id);
+    var app = (H.Registry && Array.isArray(H.Registry.featured))
+      ? H.Registry.featured.find(function (item) { return item && item.id === id; })
+      : null;
+    var profile = {
+      appId: id,
+      name: safeText(source && source.name || app && app.n || id, 100),
+      contractVersion: VERSION,
+      requiredEvents: REQUIRED_EVENTS.slice(),
+      nativeFallbacks: ["keyboard", "mouse", "touch"],
+      subscribers: old ? old.subscribers : 0,
+      status: old && old.subscribers > 0 ? "subscribed" : "contract-available"
+    };
+    profiles.set(id, profile);
+    return profile;
+  }
+
+  function notify(event, payload) {
+    var set = listeners.get(event);
+    if (!set) return;
+    Array.from(set).forEach(function (handler) {
+      try { handler(payload); }
+      catch (error) { console.error("[HalDo.Control] Listener-Fehler:", error); }
+    });
+  }
+
+  function dispatch(appId, type, source, payload) {
+    if (!appId || !REQUIRED_EVENTS.includes(type)) return false;
+    var profile = profiles.get(String(appId)) || ensureProfile(appId);
+    var event = Object.freeze({
+      appId: String(appId),
+      type: type,
+      source: source,
+      timestamp: Date.now(),
+      payload: payload
+    });
+    var direct = listeners.get(String(appId));
+    var all = listeners.get("*");
+    [direct, all].forEach(function (set) {
+      if (!set) return;
+      Array.from(set).forEach(function (handler) {
+        try { handler(event); }
+        catch (error) { console.error("[HalDo.Control] App-Handler-Fehler:", error); }
+      });
+    });
+    notify("event", event);
+    profile.status = profile.subscribers > 0 ? "subscribed" : "contract-available";
+    return true;
+  }
+
+  function basicPayload(input) {
+    var p = input && typeof input === "object" ? input : {};
+    var out = {};
+    ["x", "y", "dx", "dy", "deltaY", "confidence"].forEach(function (key) {
+      if (Number.isFinite(Number(p[key]))) out[key] = Number(p[key]);
+    });
+    ["direction", "gesture", "key", "text"].forEach(function (key) {
+      if (typeof p[key] === "string") out[key] = safeText(p[key], key === "text" ? 2000 : 80);
+    });
+    if (typeof p.intentional === "boolean") out.intentional = p.intentional;
+    if (typeof p.final === "boolean") out.final = p.final;
+    if (typeof p.language === "string") out.language = safeText(p.language, 24);
+    return out;
+  }
+
+  function emitFromAdapter(mode, type, input) {
+    if (paused || !enabled.has(mode) || !MODE_EVENTS[mode] || !MODE_EVENTS[mode].includes(type)) return false;
+    var payload = basicPayload(input);
+    var confidence = Number(payload.confidence);
+    if (!Number.isFinite(confidence) || confidence < 0.75) return false;
+
+    // An ordinary eye blink must never become an accidental click.
+    if (mode === "blink" && type === "action.select" &&
+        !(payload.intentional === true && payload.gesture === "intentional-double-blink")) return false;
+    if ((mode === "gaze" || mode === "face" || mode === "head" || mode === "hands") &&
+        type === "action.select" && payload.intentional !== true) return false;
+
+    if (type === "action.select") {
+      var now = Date.now();
+      if (now - lastSelectAt < 650) return false;
+      lastSelectAt = now;
+    }
+    return dispatch(activeAppId, type, mode, payload);
+  }
+
+  function releaseCamera(mode) {
+    cameraUsers.delete(mode);
+    if (cameraUsers.size || !cameraStream) return;
+    try {
+      cameraStream.getTracks().forEach(function (track) {
+        try { track.stop(); } catch (_) {}
+      });
+    } catch (_) {}
+    cameraStream = null;
+  }
+
+  async function disableMode(mode) {
+    var adapter = adapters.get(mode);
+    if (!adapter || !enabled.has(mode)) {
+      releaseCamera(mode);
+      return { ok: true, status: "already-disabled" };
+    }
+    enabled.delete(mode);
+    try {
+      await adapter.stop();
+    } catch (error) {
+      adapterErrors[mode] = "Der Eingabeadapter konnte nicht sauber beendet werden.";
+    }
+    releaseCamera(mode);
+    notify("capability", status());
+    refreshPanel();
+    return { ok: true, status: "disabled" };
+  }
+
+  async function enableMode(mode) {
+    if (paused) return { ok: false, status: "paused", message: "Die Steuerung ist pausiert." };
+    if (!SENSOR_MODES.includes(mode)) return { ok: false, status: "invalid-mode" };
+    var adapter = adapters.get(mode);
+    if (!adapter) return { ok: false, status: "not-available", message: MODE_LABELS[mode] + " ist noch nicht integriert." };
+    if (enabled.has(mode)) return { ok: true, status: "enabled" };
+
+    var stream = null;
+    try {
+      if (CAMERA_MODES.has(mode)) {
+        if (!global.navigator || !navigator.mediaDevices ||
+            typeof navigator.mediaDevices.getUserMedia !== "function") {
+          return { ok: false, status: "device-unavailable", message: "Kamerazugriff wird von diesem Browser nicht unterstützt." };
+        }
+        // getUserMedia is called only from the user's explicit enable action.
+        if (!cameraStream) {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" },
+            audio: false
+          });
+        }
+        stream = cameraStream;
+        cameraUsers.add(mode);
+      }
+      var result = await adapter.start({
+        stream: stream,
+        appId: activeAppId,
+        emit: function (type, payload) { return emitFromAdapter(mode, type, payload); }
+      });
+      if (result === false) throw new Error("Adapter-Start wurde abgelehnt.");
+      enabled.add(mode);
+      delete adapterErrors[mode];
+      notify("capability", status());
+      refreshPanel();
+      return { ok: true, status: "enabled" };
+    } catch (error) {
+      releaseCamera(mode);
+      adapterErrors[mode] = "Der Eingabeadapter konnte nicht gestartet werden.";
+      refreshPanel();
+      return { ok: false, status: "error", message: adapterErrors[mode] };
+    }
+  }
+
+  function registerAdapter(mode, adapter) {
+    if (!SENSOR_MODES.includes(mode)) throw new Error("Unbekannter HalDo-Steuerungsmodus.");
+    if (!adapter || typeof adapter.start !== "function" || typeof adapter.stop !== "function") {
+      throw new Error("Ein Eingabeadapter benötigt start() und stop().");
+    }
+    if (enabled.has(mode)) throw new Error("Aktiven Eingabeadapter zuerst stoppen.");
+    adapters.set(mode, adapter);
+    delete adapterErrors[mode];
+    refreshPanel();
+    notify("capability", status());
+    return function () {
+      disableMode(mode).finally(function () {
+        adapters.delete(mode);
+        refreshPanel();
+        notify("capability", status());
+      });
+    };
+  }
+
+  function registerApp(appId, profile) {
+    var next = ensureProfile(appId, profile || {});
+    refreshPanel();
+    return Object.assign({}, next, { requiredEvents: next.requiredEvents.slice() });
+  }
+
+  function subscribe(appId, handler) {
+    if (typeof handler !== "function") throw new Error("HalDo.Control.subscribe benötigt eine Funktion.");
+    var id = String(appId || "");
+    if (id !== "*") ensureProfile(id);
+    if (!listeners.has(id)) listeners.set(id, new Set());
+    var set = listeners.get(id);
+    set.add(handler);
+    if (id !== "*") {
+      var profile = profiles.get(id);
+      profile.subscribers = set.size;
+      profile.status = "subscribed";
+    }
+    return function () {
+      set.delete(handler);
+      if (id !== "*") {
+        var profile = profiles.get(id);
+        if (profile) {
+          profile.subscribers = set.size;
+          profile.status = set.size ? "subscribed" : "contract-available";
+        }
+      }
+    };
+  }
+
+  function setActiveApp(appId) {
+    activeAppId = appId ? String(appId) : null;
+    if (activeAppId) ensureProfile(activeAppId);
+    notify("active-app", { appId: activeAppId });
+    refreshPanel();
+    return activeAppId;
+  }
+
+  function status() {
+    var registered = (H.Registry && Array.isArray(H.Registry.featured))
+      ? H.Registry.featured.filter(function (app) { return app && app.id; }).length
+      : profiles.size;
+    return {
+      version: VERSION,
+      activeAppId: activeAppId,
+      registeredApps: profiles.size,
+      registryApps: registered,
+      subscribedApps: Array.from(profiles.values()).filter(function (p) { return p.subscribers > 0; }).length,
+      requiredEvents: REQUIRED_EVENTS.slice(),
+      paused: paused,
+      manualInput: { keyboard: true, mouse: true, touch: true },
+      voiceHub: !!(H.VoiceHub && typeof H.VoiceHub.on === "function"),
+      modalities: SENSOR_MODES.map(function (mode) {
+        return {
+          id: mode,
+          name: MODE_LABELS[mode],
+          available: adapters.has(mode),
+          enabled: enabled.has(mode),
+          status: enabled.has(mode) ? "enabled" : adapters.has(mode) ? "ready" : "not-integrated",
+          error: adapterErrors[mode] || null
+        };
+      })
+    };
+  }
+
+  function statusText() {
+    var s = status();
+    return [
+      "HalDo Control v" + VERSION,
+      "Registrierte Apps: " + s.registeredApps + " · Apps mit Control-Abonnement: " + s.subscribedApps,
+      "Standardsteuerung: Tastatur, Maus und Touch verfügbar",
+      "HalDo Voice Hub: " + (s.voiceHub ? "verbunden" : "nicht verfügbar"),
+      s.modalities.map(function (m) { return m.name + ": " + (m.enabled ? "aktiv" : m.available ? "bereit, noch nicht aktiviert" : "Erkennungsmodul noch nicht integriert"); }).join("\n"),
+      "Kamera und Mikrofon werden nicht im Hintergrund gestartet."
+    ].join("\n");
+  }
+
+  function renderPanel() {
+    if (!panel || !panel.isConnected) return;
+    var s = status();
+    var modes = s.modalities.map(function (mode) {
+      var state = mode.enabled ? "Aktiv" : mode.available ? "Bereit" : "Noch nicht integriert";
+      var action = mode.available
+        ? (mode.enabled
+          ? '<button type="button" class="hc-btn" data-control-disable="' + mode.id + '">Deaktivieren</button>'
+          : '<button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button>')
+        : '<button type="button" class="hc-btn" disabled>Erkennungsmodul fehlt</button>';
+      return '<div class="hc-mode"><div><strong>' + MODE_LABELS[mode.id] + '</strong><div class="hc-muted">' + state + '</div></div>' + action + '</div>';
+    }).join("");
+    panel.innerHTML =
+      '<div class="hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-title">' +
+        '<div class="hc-header"><div><h2 id="hc-title">HalDo gemeinsame Steuerung</h2><p>Eine Eingabeschnittstelle für alle HalDo-Apps A–Z</p></div>' +
+        '<button type="button" class="hc-close" data-control-close aria-label="Steuerung schließen">×</button></div>' +
+        '<div class="hc-summary"><strong>' + s.registeredApps + ' registrierte Apps</strong><span> · ' + s.subscribedApps + ' mit aktivem Control-Abonnement</span><p>' + (s.activeAppId ? "Aktive App: " + safeText(s.activeAppId, 70) : "Noch keine aktive App erkannt") + '</p></div>' +
+        '<div class="hc-native"><strong>Standardsteuerung verfügbar</strong><p>Tastatur · Maus · Touch · ' + (s.voiceHub ? "HalDo Voice Hub verbunden" : "Voice Hub nicht verfügbar") + '</p></div>' +
+        '<h3>Optionale Sensoreingaben</h3>' + modes +
+        '<p class="hc-muted">Blick, absichtliches Blinzeln, Gesicht, Kopf und Hände benötigen jeweils ein geprüftes lokales Erkennungsmodul. Im aktuellen Stand sind diese Module noch nicht eingebunden. Kamera und Mikrofon bleiben aus, solange du keinen verfügbaren Modus ausdrücklich startest.</p>' +
+        '<div class="hc-actions"><button type="button" class="hc-btn" data-control-pause>' + (s.paused ? "Fortsetzen" : "Alle Sensoren pausieren") + '</button>' +
+        '<button type="button" class="hc-btn hc-danger" data-control-stop>Alle Sensoren stoppen</button></div>' +
+        '<div class="hc-muted" role="status" aria-live="polite" data-control-feedback></div>' +
+      '</div>';
+  }
+
+  function open() {
+    if (panel && panel.isConnected) {
+      renderPanel();
+      return panel;
+    }
+    panel = document.createElement("section");
+    panel.id = "haldo-control-center";
+    panel.className = "haldo-control-overlay";
+    panel.addEventListener("click", async function (event) {
+      var button = event.target.closest("button");
+      if (!button) return;
+      var feedback = panel.querySelector("[data-control-feedback]");
+      if (button.hasAttribute("data-control-close")) {
+        panel.remove();
+        panel = null;
+        return;
+      }
+      if (button.dataset.controlEnable) {
+        var result = await enableMode(button.dataset.controlEnable);
+        if (feedback && panel) feedback.textContent = result.message || (result.ok ? "Steuerungsmodus aktiviert." : "Steuerungsmodus konnte nicht aktiviert werden.");
+        refreshPanel();
+        return;
+      }
+      if (button.dataset.controlDisable) {
+        await disableMode(button.dataset.controlDisable);
+        if (feedback && panel) feedback.textContent = "Steuerungsmodus beendet.";
+        refreshPanel();
+        return;
+      }
+      if (button.hasAttribute("data-control-pause")) {
+        if (paused) {
+          paused = false;
+          if (feedback) feedback.textContent = "Steuerung fortgesetzt. Sensormodi müssen einzeln erneut aktiviert werden.";
+        } else {
+          await pauseAll();
+          if (feedback) feedback.textContent = "Alle Sensormodi pausiert.";
+        }
+        refreshPanel();
+        return;
+      }
+      if (button.hasAttribute("data-control-stop")) {
+        await stopAll();
+        if (feedback) feedback.textContent = "Alle Sensormodi gestoppt; Kamerastream freigegeben.";
+        refreshPanel();
+      }
+    });
+    document.body.appendChild(panel);
+    renderPanel();
+    panel.querySelector("[data-control-close]")?.focus();
+    return panel;
+  }
+
+  function refreshPanel() {
+    if (panel && panel.isConnected) renderPanel();
+  }
+
+  async function pauseAll() {
+    paused = true;
+    await Promise.all(SENSOR_MODES.map(disableMode));
+    notify("paused", { paused: true });
+    refreshPanel();
+    return true;
+  }
+
+  async function stopAll() {
+    await Promise.all(SENSOR_MODES.map(disableMode));
+    paused = true;
+    if (cameraStream) {
+      try { cameraStream.getTracks().forEach(function (track) { track.stop(); }); } catch (_) {}
+      cameraStream = null;
+    }
+    cameraUsers.clear();
+    notify("paused", { paused: true });
+    refreshPanel();
+    return true;
+  }
+
+  function resume() {
+    paused = false;
+    notify("paused", { paused: false });
+    refreshPanel();
+    return true;
+  }
+
+  function emitNative(type, target, payload, source) {
+    var appId = resolveAppId(target);
+    if (!appId) return false;
+    if (!profiles.has(String(appId))) ensureProfile(appId);
+    return dispatch(appId, type, source, basicPayload(payload));
+  }
+
+  function onPointerMove(event) {
+    var now = Date.now();
+    if (now - lastPointerAt < 25) return;
+    lastPointerAt = now;
+    var win = activeWindowFor(event.target);
+    if (!win) return;
+    var rect = win.getBoundingClientRect();
+    var width = Math.max(1, rect.width), height = Math.max(1, rect.height);
+    emitNative("pointer.move", event.target, {
+      x: Math.max(0, Math.min(1, (event.clientX - rect.left) / width)),
+      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / height))
+    }, event.pointerType === "touch" ? "touch" : "pointer");
+  }
+
+  function installNativeInputs() {
+    document.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
+    document.addEventListener("click", function (event) {
+      var win = activeWindowFor(event.target);
+      if (!win) return;
+      var target = event.target.closest && event.target.closest("button,a,[role='button'],input,select,textarea,[tabindex]");
+      if (!target) return;
+      emitNative("action.select", event.target, {
+        gesture: "native-click",
+        key: target.getAttribute("aria-label") || target.textContent || target.tagName
+      }, event.pointerType === "touch" ? "touch" : "pointer");
+    }, true);
+    document.addEventListener("focusin", function (event) {
+      var win = activeWindowFor(event.target);
+      if (!win) return;
+      if (win.dataset && win.dataset.haldoAppId) setActiveApp(win.dataset.haldoAppId);
+      emitNative("focus.enter", event.target, { key: event.target.getAttribute("aria-label") || event.target.tagName }, "keyboard");
+    }, true);
+    document.addEventListener("focusout", function (event) {
+      if (activeWindowFor(event.target)) emitNative("focus.leave", event.target, {}, "keyboard");
+    }, true);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") emitNative("action.cancel", event.target, { key: "Escape" }, "keyboard");
+      if (event.altKey && event.key === "ArrowLeft") emitNative("navigation.back", event.target, { key: "Alt+ArrowLeft" }, "keyboard");
+    }, true);
+    document.addEventListener("wheel", function (event) {
+      if (activeWindowFor(event.target)) emitNative("navigation.scroll", event.target, { deltaY: event.deltaY }, "pointer");
+    }, { passive: true, capture: true });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") pauseAll();
+    });
+    global.addEventListener("pagehide", stopAll);
+  }
+
+  function bridgeVoiceHub() {
+    if (!H.VoiceHub || typeof H.VoiceHub.on !== "function") return;
+    H.VoiceHub.on("app:opened", function (payload) {
+      if (payload && payload.app && payload.app.id) setActiveApp(payload.app.id);
+    });
+    H.VoiceHub.on("transcript", function (payload) {
+      if (!payload || !payload.text) return;
+      var context = payload.context || {};
+      var appId = context.appId || activeAppId;
+      if (appId && appId !== activeAppId) setActiveApp(appId);
+      var voiceState = H.VoiceHub.getState ? H.VoiceHub.getState() : {};
+      var type = voiceState && voiceState.dictation ? "text.dictation" : "voice.command";
+      dispatch(appId, type, "voice", basicPayload({
+        text: payload.text,
+        language: payload.language || "",
+        final: true
+      }));
+    });
+  }
+
+  function init() {
+    if (H.Registry && Array.isArray(H.Registry.featured)) {
+      H.Registry.featured.forEach(function (app) {
+        if (app && app.id) ensureProfile(app.id, { name: app.n });
+      });
+    }
+    installNativeInputs();
+    bridgeVoiceHub();
+    var previousLaunch = H.Launch;
+    if (typeof previousLaunch === "function") {
+      H.Launch = function (app) {
+        if (app && app.id) setActiveApp(app.id);
+        return previousLaunch.apply(this, arguments);
+      };
+    }
+    if (H.AppVoice && typeof H.AppVoice.command === "function") {
+      H.AppVoice.command("haldo-control-center",
+        ["öffne haldo steuerung", "öffne steuerungszentrum", "öffne control center"],
+        function () { open(); return "HalDo gemeinsame Steuerung wurde geöffnet."; });
+    }
+    console.info("[HalDo.Control] Shared input contract v" + VERSION + " bereit. Sensoradapter:",
+      adapters.size, "Apps:", profiles.size);
+  }
+
+  H.Control = Object.freeze({
+    version: VERSION,
+    requiredEvents: REQUIRED_EVENTS.slice(),
+    sensorModes: SENSOR_MODES.slice(),
+    registerApp: registerApp,
+    subscribe: subscribe,
+    registerAdapter: registerAdapter,
+    activateApp: setActiveApp,
+    getAppProfile: function (id) {
+      var p = profiles.get(String(id));
+      return p ? Object.assign({}, p, { requiredEvents: p.requiredEvents.slice(), nativeFallbacks: p.nativeFallbacks.slice() }) : null;
+    },
+    enable: enableMode,
+    disable: disableMode,
+    pause: pauseAll,
+    resume: resume,
+    stop: stopAll,
+    status: status,
+    summary: statusText,
+    open: open
+  });
+  global.HalDoControl = H.Control;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})(window);
