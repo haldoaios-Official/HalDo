@@ -59,6 +59,10 @@ assert.match(dispatcherRoutesBlock, /'breathing'\s*:\s*'Breathing'/,
   'The breathing Registry ID must route to the shared real breathing implementation');
 assert.match(html, /HalDo\.Breathing\s*=\s*\{/,
   'HalDo Breathing must expose a dedicated launcher handler while reusing MentalHealth');
+assert.match(baseBlock, /\bid\s*:\s*'breathing'\s*,\s*n\s*:\s*'HalDo Atemübung Pro'/,
+  'The Registry must expose the dedicated HalDo Atemübung Pro identity');
+assert.match(html, /'breathing'\s*:\s*'HalDo Atemübung Pro'/,
+  'The app-specific welcome must use the dedicated HalDo Atemübung Pro name');
 
 const requiredCategoryAssignments = {
   I:['analyzer'],
