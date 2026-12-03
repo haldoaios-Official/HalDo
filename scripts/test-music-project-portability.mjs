@@ -271,6 +271,22 @@ try {
   assert.equal(exportCancel.name,'AbortError','Cancelled ZIP export must reject as AbortError.');
   assert.deepEqual(await clearOpfsTemp(source.page),[],'Cancelled ZIP export must remove its request-scoped OPFS directory.');
   pass('Music Studio ZIP: kooperativer Export-Abbruch stoppt den Worker, liefert kein Archiv und bereinigt OPFS vollständig.');
+  // The actual Studio button is tested separately from the service API: it
+  // must be hidden when idle, visible while active, and prevent any download.
+  assert.equal(await source.root.locator('#hdms-portable-cancel').isVisible(),false,
+    'ZIP cancel button should be hidden while no portability task is active.');
+  const unexpectedUiDownload=source.page.waitForEvent('download',{timeout:1500})
+    .then(()=>true).catch(()=>false);
+  await source.root.locator('#hdms-portable-export').click();
+  await source.root.locator('#hdms-portable-cancel').waitFor({state:'visible'});
+  await source.root.locator('#hdms-portable-cancel').click();
+  await source.root.locator('#hdms-status').filter({hasText:'ZIP-Export abgebrochen.'}).waitFor();
+  assert.equal(await unexpectedUiDownload,false,'Cancelling from the Studio UI must not download a ZIP.');
+  assert.equal(await source.root.locator('#hdms-portable-cancel').isVisible(),false,
+    'ZIP cancel button should be hidden again after cancellation completes.');
+  assert.deepEqual(await clearOpfsTemp(source.page),[],
+    'Studio UI cancellation must leave no OPFS temporary directory.');
+  pass('Music Studio UI: Abbrechen-Knopf wird nur während des Vorgangs gezeigt, stoppt Export und verhindert Download.');
   const zipDownloadPromise=source.page.waitForEvent('download');
   await source.root.locator('#hdms-portable-export').click();
   const zipDownload=await zipDownloadPromise;
