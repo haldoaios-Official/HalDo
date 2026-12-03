@@ -241,7 +241,7 @@ try {
     delete window.__haldoRestoreStorage;
   });
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Video Speicher wieder verfügbar');
-  await videoRoot.locator('#hdvs-status').filter({hasText:'Projektinformationen gespeichert'}).waitFor();
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Metadaten-Speicherung wiederhergestellt'}).waitFor();
   pass('Video Studio: Metadaten-Speicherfehler werden sichtbar; nach erfolgreichem Retry wird der Fehlerzustand aufgehoben.');
 
   // A deliberately invalid local video still produces an object URL. Closing the
