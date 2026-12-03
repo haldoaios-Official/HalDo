@@ -4896,12 +4896,23 @@ HalDo.Dashboard = {
 
 HalDo.Water = {
   open() {
-    const get = () => {
-      const s = HalDo.Store.get('water_v1', { today: 0, goal: 8, date: new Date().toDateString() });
-      if (s.date !== new Date().toDateString()) { s.today = 0; s.date = new Date().toDateString(); HalDo.Store.set('water_v1', s); }
-      return s;
+    const set = (s) => {
+      try { HalDo.Store.setOrThrow('water_v1', s); return true; }
+      catch (error) {
+        HalDo.Toast.show('Wasserdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
     };
-    const set = (s) => HalDo.Store.set('water_v1', s);
+    const get = () => {
+      const today = new Date().toDateString();
+      const stored = HalDo.Store.get('water_v1', { today: 0, goal: 8, date: today });
+      if (stored.date !== today) {
+        const reset = Object.assign({}, stored, { today: 0, date: today });
+        set(reset);
+        return reset;
+      }
+      return stored;
+    };
     const render = (root) => {
       const s = get();
       const pct = Math.min(100, (s.today / s.goal) * 100);
@@ -4922,9 +4933,21 @@ HalDo.Water = {
           </div>
         </div>
       `;
-      root.querySelector('#w-plus').onclick = () => { s.today++; set(s); HalDo.Sound.play('success'); render(root); };
-      root.querySelector('#w-minus').onclick = () => { if (s.today > 0) s.today--; set(s); HalDo.Sound.play('tap'); render(root); };
-      root.querySelectorAll('[data-goal]').forEach(el => el.onclick = () => { s.goal = parseInt(el.dataset.goal); set(s); render(root); });
+      root.querySelector('#w-plus').onclick = () => {
+        const next = Object.assign({}, s, { today: s.today + 1 });
+        if (!set(next)) return;
+        HalDo.Sound.play('success'); render(root);
+      };
+      root.querySelector('#w-minus').onclick = () => {
+        if (s.today <= 0) return;
+        const next = Object.assign({}, s, { today: s.today - 1 });
+        if (!set(next)) return;
+        HalDo.Sound.play('tap'); render(root);
+      };
+      root.querySelectorAll('[data-goal]').forEach(el => el.onclick = () => {
+        const next = Object.assign({}, s, { goal: parseInt(el.dataset.goal, 10) });
+        if (set(next)) render(root);
+      });
     };
     HalDo.Win.open('💧 Wasser-Tracker', '<div id="wtr-root"></div>', { w: 360, h: 500 });
     setTimeout(() => render(document.getElementById('wtr-root')), 80);
@@ -4935,7 +4958,13 @@ HalDo.Mood = {
   open() {
     const KEY = 'haldo_mood_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
+    const save = (arr) => {
+      try { HalDo.Store.setOrThrow(KEY, arr); return true; }
+      catch (error) {
+        HalDo.Toast.show('Stimmungsdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const MOODS = [['😢','Sehr schlecht',1],['😐','Schlecht',2],['😊','OK',3],['😄','Gut',4],['🤩','Super',5]];
     const render = (root) => {
       const entries = all();
@@ -4970,7 +4999,7 @@ HalDo.Mood = {
         const score = parseInt(el.dataset.mood);
         const arr = all();
         arr.unshift({ score, ts: Date.now(), date: today });
-        save(arr);
+        if (!save(arr)) return;
         HalDo.Sound.play('success');
         HalDo.Toast.show('Stimmung gespeichert', 1200, 'success');
         render(root);
@@ -4985,7 +5014,13 @@ HalDo.Sleep = {
   open() {
     const KEY = 'haldo_sleep_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
+    const save = (arr) => {
+      try { HalDo.Store.setOrThrow(KEY, arr); return true; }
+      catch (error) {
+        HalDo.Toast.show('Schlafdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const avg = () => { const a = all(); return a.length ? (a.reduce((s,e)=>s+e.hours,0)/a.length).toFixed(1) : '—'; };
     const render = (root) => {
       const entries = all();
@@ -5011,7 +5046,8 @@ HalDo.Sleep = {
       root.querySelector('#sl-add').onclick = () => {
         const h = parseFloat(root.querySelector('#sl-hours').value);
         if (!h || h <= 0 || h > 24) return;
-        const arr = all(); arr.unshift({ hours: h, ts: Date.now() }); save(arr);
+        const arr = all(); arr.unshift({ hours: h, ts: Date.now() });
+        if (!save(arr)) return;
         HalDo.Sound.play('success'); render(root);
       };
     };
@@ -5077,7 +5113,13 @@ HalDo.Memory = {
   open() {
     const KEY = 'haldo_memory_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
+    const save = (arr) => {
+      try { HalDo.Store.setOrThrow(KEY, arr); return true; }
+      catch (error) {
+        HalDo.Toast.show('Persönliche Notiz konnte nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const render = (root) => {
       const mems = all();
       root.innerHTML = `
@@ -5098,11 +5140,14 @@ HalDo.Memory = {
       root.querySelector('#mm-add').onclick = () => {
         const v = root.querySelector('#mm-input').value.trim();
         if (!v) return;
-        const arr = all(); arr.unshift({ text: v, ts: Date.now() }); save(arr);
+        const arr = all(); arr.unshift({ text: v, ts: Date.now() });
+        if (!save(arr)) return;
         HalDo.Sound.play('success'); render(root);
       };
       root.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
-        const arr = all(); arr.splice(parseInt(el.dataset.del), 1); save(arr); render(root);
+        const arr = all(); arr.splice(parseInt(el.dataset.del), 1);
+        if (!save(arr)) return;
+        render(root);
       });
     };
     HalDo.Win.open('🧠 AI Memory', '<div id="mm-root"></div>', { w: 420, h: 560 });
@@ -7327,7 +7372,13 @@ HalDo.Fitness = {
   open() {
     const KEY = 'haldo_fitness_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = a => HalDo.Store.set(KEY, a);
+    const save = a => {
+      try { HalDo.Store.setOrThrow(KEY, a); return true; }
+      catch (error) {
+        HalDo.Toast.show('Fitnessdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const render = root => {
       const logs = all();
       root.innerHTML = `
@@ -7352,7 +7403,8 @@ HalDo.Fitness = {
       `;
       root.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
         const arr = all(); arr.unshift({ t: b.dataset.fit, n: 10, ts: Date.now() });
-        save(arr); HalDo.Sound.play('success'); render(root);
+        if (!save(arr)) return;
+        HalDo.Sound.play('success'); render(root);
       });
     };
     HalDo.Win.open('💪 Fitness', `<div id="fit-root"></div>`, { w: 420, h: 560 });
