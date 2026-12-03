@@ -90,14 +90,33 @@
       win=root.closest('.window');
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};
+      var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
         if(!active){active={id:makePatternId(),name:'Pattern '+(state.patterns.length+1)};state.patterns.push(active);state.activePatternId=active.id;}
         active.tracks=clone(state.tracks);active.pianoNotes=clone(state.pianoNotes);
       }
-      function save(){syncActivePattern();H.Store.set(KEY,state);var el=root.querySelector('#hdms-save');if(el)el.textContent='● Gespeichert';}
+      function persistProjectState(value){
+        if(H.Store&&typeof H.Store.setOrThrow==='function')return H.Store.setOrThrow(KEY,value);
+        var stored=H.Store.set(KEY,value);
+        if(stored===false)throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+        return true;
+      }
+      function save(){
+        syncActivePattern();
+        try{
+          persistProjectState(state);
+          lastSaveError='';
+          var el=root.querySelector('#hdms-save');if(el)el.textContent='● Gespeichert';
+          return true;
+        }catch(error){
+          lastSaveError=String(error&&error.message||error);
+          var el=root.querySelector('#hdms-save');if(el)el.textContent='⚠ Nicht gespeichert';
+          say('Änderung nicht dauerhaft gespeichert.');
+          return false;
+        }
+      }
       function switchPattern(id){
         syncActivePattern();
         var target=state.patterns.find(function(p){return p.id===id;});if(!target)return;
@@ -129,7 +148,10 @@
         active.name=String(field.value||'').trim().slice(0,48)||active.name;field.value=active.name;
         save();render();bind();say('Pattern umbenannt.');
       }
-      function say(msg){if(status)status.textContent=msg;}
+      function say(msg){
+        if(!status)return;
+        status.textContent=lastSaveError?'Speichern fehlgeschlagen: '+lastSaveError:msg;
+      }
       function setZipTask(task){
         activeZipTask=task;
         var cancelButton=root.querySelector('#hdms-portable-cancel');
@@ -381,7 +403,7 @@
           try{
             incoming.selected='sequencer';
             syncImportedPattern(incoming);
-            H.Store.set(KEY,incoming);
+            persistProjectState(incoming);
           }catch(storeError){
             try{
               if(addedIds.length)await mediaDeleteBatch(addedIds);
@@ -443,12 +465,15 @@
             var payload=JSON.parse(String(reader.result||''));
             if(!payload||payload.app!=='HalDoMusicStudioPro'||payload.formatVersion!==1||!payload.project||typeof payload.project!=='object')throw new Error('Unbekanntes oder nicht unterstütztes HalDo-Projektformat.');
             var incoming=load(payload.project);
+            try{persistProjectState(incoming);}
+            catch(storageError){lastSaveError=String(storageError&&storageError.message||storageError);say('Projektimport abgebrochen; der bisherige Projektstand blieb erhalten.');return;}
             Object.keys(state).forEach(function(k){delete state[k];});
             Object.keys(incoming).forEach(function(k){state[k]=incoming[k];});
+            lastSaveError='';
             root.querySelector('#hdms-bpm').value=String(state.bpm);
             root.querySelector('#hdms-bars').value=String(state.bars);
             root.querySelector('#hdms-project-name').value=state.projectName;
-            tab='sequencer';state.selected=tab;save();render();bind();
+            tab='sequencer';state.selected=tab;render();bind();
             say('Projekt „'+state.projectName+'“ wurde geladen.');
           }catch(e){say('Import abgebrochen: '+e.message);}
         };
