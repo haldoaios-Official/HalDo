@@ -103,9 +103,10 @@
         var title = root.querySelector('#hdvs-title-text').value;
         var pos = root.querySelector('#hdvs-title-position').value;
         projectName = name; overlayTitle = title; titlePosition = pos;
+        var previousSaveError = metadataSaveError;
         metadataSaveError = saveMeta(name, title, pos);
         if (metadataSaveError) say('Projektinformationen konnten nicht dauerhaft gespeichert werden.');
-        else say('Projektinformationen gespeichert.');
+        else if (previousSaveError) say('Metadaten-Speicherung wiederhergestellt.');
       }
       function renderClips() {
         if (!clips.length) {
