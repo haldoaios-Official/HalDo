@@ -27,14 +27,19 @@
     return saved && typeof saved === 'object' ? saved : {};
   }
   function saveMeta(name, title, position) {
+    var value = {
+      projectName: String(name || 'Mein Video-Projekt').slice(0, 80),
+      title: String(title || '').slice(0, 120),
+      titlePosition: position === 'top' || position === 'bottom' ? position : 'center',
+      updatedAt: new Date().toISOString()
+    };
     try {
-      H.Store.set(STORE_KEY, {
-        projectName: String(name || 'Mein Video-Projekt').slice(0, 80),
-        title: String(title || '').slice(0, 120),
-        titlePosition: position === 'top' || position === 'bottom' ? position : 'center',
-        updatedAt: new Date().toISOString()
-      });
-    } catch (e) {}
+      if (H.Store && typeof H.Store.setOrThrow === 'function') H.Store.setOrThrow(STORE_KEY, value);
+      else if (H.Store.set(STORE_KEY, value) === false) throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+      return '';
+    } catch (error) {
+      return String(error && error.message || error);
+    }
   }
   function open() {
     var meta = loadMeta();
@@ -61,7 +66,7 @@
     window.setTimeout(function () {
       var root = document.getElementById(rootId);
       if (!root) return;
-      var win = root.closest('.window');
+      var win = root.closest('.win-pro, .window, .window-pro');
       var video = root.querySelector('#hdvs-preview');
       var overlay = root.querySelector('#hdvs-overlay');
       var status = root.querySelector('#hdvs-status');
@@ -75,6 +80,7 @@
       var advancing = false;
       var exporting = false;
       var closed = false;
+      var metadataSaveError = '';
       var observer = null;
       var audioContext = null;
       var mediaSource = null;
@@ -83,7 +89,7 @@
       var exportCanvas = null;
       var exportRaf = 0;
 
-      function say(message) { if (status && !closed) status.textContent = message; }
+      function say(message) { if (status && !closed) status.textContent = metadataSaveError ? 'Speichern fehlgeschlagen: ' + metadataSaveError : message; }
       function selectedIndex() { return clips.findIndex(function (c) { return c.id === selectedId; }); }
       function selectedClip() { var i = selectedIndex(); return i >= 0 ? clips[i] : null; }
       function updateOverlay() {
@@ -97,7 +103,9 @@
         var title = root.querySelector('#hdvs-title-text').value;
         var pos = root.querySelector('#hdvs-title-position').value;
         projectName = name; overlayTitle = title; titlePosition = pos;
-        saveMeta(name, title, pos);
+        metadataSaveError = saveMeta(name, title, pos);
+        if (metadataSaveError) say('Projektinformationen konnten nicht dauerhaft gespeichert werden.');
+        else say('Projektinformationen gespeichert.');
       }
       function renderClips() {
         if (!clips.length) {
