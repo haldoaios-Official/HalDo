@@ -35,7 +35,9 @@ WebAuthn bindet Credentials an eine RP-ID und einen Origin. Deshalb darf die pro
 
 Empfohlene Ressource: **Cloudflare D1** für nicht-medizinische Identitäts- und Sitzungsmetadaten. Die D1-Datenbank-ID wird erst nach Erstellung im HalDo-Cloudflare-Konto in `wrangler.jsonc` eingetragen. Keine UUID oder Binding-ID erfinden.
 
-Vorgesehene Tabellen (Migrationen, noch nicht angelegt):
+Die erste SQL-Migration wurde als `migrations/0001_identity_sessions.sql` angelegt und wird durch `scripts/test-identity-schema.py` gegen eine SQLite-In-Memory-Datenbank geprüft. Sie ist **noch nicht auf D1 angewendet** und es gibt weiterhin keine D1-Bindung im Worker. Der Test prüft Schema-Constraints, Fremdschlüssel, eindeutige Credential-IDs sowie Einmaligkeits-Übergänge für Challenges und Recovery-Codes. Er ist kein Nachweis einer Cloudflare-Staging- oder Produktionsmigration.
+
+Vorgesehene Tabellen:
 
 | Tabelle | Zweck | Inhalt |
 |---|---|---|
@@ -90,12 +92,13 @@ Die vorhandene Jarvis-Clientroute bleibt bis dahin `not-configured`.
 5. Zugriff: Rollenprüfung für jede API-Funktion; Identität darf nicht über Clientdaten gefälscht werden.
 6. Missbrauch: Rate-Limit, Challenge-Flut, zu große Bodies, wiederholte Fehlversuche und sichere Sperr-/Wartezeiten.
 7. Datenschutz: keine Secrets, Cookies, Challenges, Passkey-Privatschlüssel, Gesundheitsdaten oder Audioinhalte in Logs/Browser-Speicher.
-8. Betrieb: D1-Migrationsprüfung auf lokaler DB und separater Staging-DB; Backup-/Restore und Widerruf aller aktiven Sitzungen.
+8. Betrieb: vorhandener SQLite-Vertragstest plus echte `wrangler d1 migrations apply --local`-Prüfung; danach separate D1-Staging-Migration, Backup/Restore und Widerruf aller aktiven Sitzungen.
 9. Provider: fehlendes Secret, falscher Provider, 401/403/429/5xx, Timeout, Redirect und ungültige JSON-Antwort.
 10. Regression: bestehende HalDo-Hauptseite, Jarvis, Arztbuch-Tresor, Musik-/Videostudio, App-Launcher und Kontrolllayer bleiben funktionsfähig.
 
 ## 9. Noch offen / nicht behauptet
 
+- Die SQL-Migration `migrations/0001_identity_sessions.sql` existiert und besteht den lokalen SQLite-Schema-Vertragstest; sie wurde noch nicht auf D1 angewendet.
 - Kein D1-Datenbankobjekt angelegt oder an den Worker gebunden.
 - Kein kanonischer HalDo-Custom-Domain-/RP-ID-Entschluss getroffen.
 - Kein Owner-Passkey, keine echten Benutzerkonten und keine Sitzung registriert.
