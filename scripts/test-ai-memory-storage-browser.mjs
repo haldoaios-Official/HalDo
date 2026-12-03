@@ -35,6 +35,12 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Memory&&typeof window.HalDo.Memory.open==='function'&&window.HalDo.Store&&typeof window.HalDo.Store.setOrThrow==='function'),null,{timeout:30000});
   pass('AI Memory und strikter gemeinsamer Storage-Vertrag sind in der echten Haupt-Shell geladen.');
 
+  const firstWelcome=page.locator('#haldo-v161-welcome');
+  if(await firstWelcome.count()){
+    await firstWelcome.locator('.h161-button').click();
+    await firstWelcome.waitFor({state:'detached',timeout:10000});
+  }
+
   await page.evaluate(()=>{
     window.HalDo.Store.set('haldo_memory_v1',[
       {text:'Legacy-Eintrag bleibt lesbar',ts:1700000000000}
