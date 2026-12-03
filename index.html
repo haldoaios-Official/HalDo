@@ -535,7 +535,7 @@ HalDo.Registry = (() => {
     {id:'clipboard', n:'Clipboard', i:'📋'},
     {id:'pomodoro', n:'Pomodoro', i:'🍅'},
     {id:'water', n:'Water Tracker', i:'💧'},
-    {id:'breathing', n:'Breathing', i:'🫁'},
+    {id:'breathing', n:'HalDo Atemübung Pro', i:'🫁'},
     {id:'stats', n:'Statistics', i:'📈'},
     {id:'scientific', n:'Scientific Calc', i:'🔬'},
     {id:'unitconv', n:'Unit Converter', i:'📐'},
@@ -13348,13 +13348,14 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
 function descriptionFor(app){
 var id=String(app&&app.id||'').toLowerCase();
-if(/arzt|health|med|lab|anatomy|symptom|impf/.test(id))return 'Dein digitaler Gesundheits- und Organisationsbereich – klar strukturiert, sorgfältig und übersichtlich.';
+if(id==='breathing')return 'Deine geführte 4-7-8-Atemübung mit klarer Start- und Stoppsteuerung.';
+ if(/arzt|health|med|lab|anatomy|symptom|impf/.test(id))return 'Dein digitaler Gesundheits- und Organisationsbereich – klar strukturiert, sorgfältig und übersichtlich.';
 if(/fahr|traffic|navigation/.test(id))return 'Dein digitaler Lern- und Begleitbereich für Mobilität, Wissen und sichere Entscheidungen.';
 if(/music|video|studio|radio|podcast/.test(id))return 'Dein kreativer Arbeitsplatz für Ideen, Medien und neue Projekte.';
 if(/chat|ai|voice|avatar/.test(id))return 'Dein persönlicher KI-Begleiter – bereit für Gespräche, Ideen und Zusammenarbeit.';
