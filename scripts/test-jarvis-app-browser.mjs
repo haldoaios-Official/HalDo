@@ -79,6 +79,9 @@ try{
     const byId=id=>skills.find(skill=>skill.id===id);
     const directConfirm=await H.Jarvis.runSkill('system-modification-template',{});
     const directConfirmBooleanBypass=await H.Jarvis.runSkill('system-modification-template',{},true);
+    const forgedApproval={skillId:'system-modification-template',contextFingerprint:'{}',expiresAt:Date.now()+60000};
+    const forgedApprovalFirst=await H.Jarvis.runSkill('system-modification-template',{},forgedApproval);
+    const forgedApprovalReplay=await H.Jarvis.runSkill('system-modification-template',{},forgedApproval);
     const blocked=await H.Jarvis.runSkill('arbitrary-code',{},true);
     const unknown=await H.Jarvis.runSkill('ci-unknown-probe',{});
     return {
@@ -91,6 +94,8 @@ try{
       blockedRisk:byId('arbitrary-code')?.risk,
       directConfirm:directConfirm.status,
       directConfirmBooleanBypass:directConfirmBooleanBypass.status,
+      forgedApprovalFirst:forgedApprovalFirst.status,
+      forgedApprovalReplay:forgedApprovalReplay.status,
       blocked:blocked.status,
       unknown:unknown.status
     };
@@ -102,10 +107,13 @@ try{
     blockedPermission:'code.execute',blockedRisk:'blocked',
     directConfirm:'confirmation-required',
     directConfirmBooleanBypass:'confirmation-required',
+    forgedApprovalFirst:'confirmation-required',
+    forgedApprovalReplay:'confirmation-required',
     blocked:'blocked',unknown:'not-found'
   });
   pass('Beliebige Skripte können keine neuen Jarvis-Skills mehr registrieren; die öffentliche API zeigt nur Kern-Skills und Metadaten.');
   pass('Die zentrale Berechtigungsrichtlinie hält sichere, bestätigungspflichtige und gesperrte Kern-Skills getrennt.');
+  pass('Gefälschte und wiederverwendete Freigabeobjekte werden über die öffentliche API abgewiesen.');
   const backendStatusProbe=await page.evaluate(()=>{
     const store=window.HalDo.Store;
     const originalGet=store.get;
@@ -243,6 +251,57 @@ try{
     'The core skill list must show its single explicitly confirmation-gated skill.');
   assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 1,
     'The core skill list must show its single explicitly blocked skill.');
+  await page.evaluate(()=>{
+    let calls=0;
+    window.__jarvisOriginalDateNow=Date.now;
+    Date.now=function(){
+      calls++;
+      return calls===1?1700000000000:1700000010001;
+    };
+    window.__jarvisExpiryNowCalls=function(){return calls;};
+    window.confirm=()=>true;
+  });
+  await appRoot.locator('[data-skill-run="system-modification-template"]').click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Freigabe ist ungültig'));
+  const expiredApproval=await page.evaluate(()=>({
+    calls:window.__jarvisExpiryNowCalls(),
+    message:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''
+  }));
+  assert.equal(expiredApproval.calls,2,'Expiry check must compare the issue and consume timestamps.');
+  assert.ok(expiredApproval.message.includes('abgelaufen'));
+  await page.evaluate(()=>{
+    Date.now=window.__jarvisOriginalDateNow;
+    delete window.__jarvisOriginalDateNow;
+    delete window.__jarvisExpiryNowCalls;
+  });
+  pass('Eine während des Bestätigungsablaufs abgelaufene Freigabe wird vor dem Start abgewiesen.');
+
+  await page.evaluate(()=>{
+    let calls=0;
+    window.__jarvisOriginalStringify=JSON.stringify;
+    JSON.stringify=function(){
+      calls++;
+      if(calls===2)return '{"tampered":true}';
+      return window.__jarvisOriginalStringify.apply(this,arguments);
+    };
+    window.__jarvisStringifyCalls=function(){return calls;};
+    window.confirm=()=>true;
+  });
+  await appRoot.locator('[data-skill-run="system-modification-template"]').click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Freigabe ist ungültig'));
+  const manipulatedApproval=await page.evaluate(()=>({
+    calls:window.__jarvisStringifyCalls(),
+    message:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''
+  }));
+  assert.equal(manipulatedApproval.calls,2,'Approval and consumption must independently fingerprint the context.');
+  assert.ok(manipulatedApproval.message.includes('ungültig'));
+  await page.evaluate(()=>{
+    JSON.stringify=window.__jarvisOriginalStringify;
+    delete window.__jarvisOriginalStringify;
+    delete window.__jarvisStringifyCalls;
+  });
+  pass('Eine manipulierte Kontext-Fingerabdruck-Prüfung verhindert die Skill-Ausführung.');
+
   await page.evaluate(()=>{window.confirm=()=>true;});
   await appRoot.locator('[data-skill-run="system-modification-template"]').click();
   await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('wurde ausgeführt'));
