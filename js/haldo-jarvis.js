@@ -248,18 +248,60 @@
     });
     return function () { skills.delete(skill.id); };
   }
-  async function runSkill(id, context, approved) {
-    var skill = skills.get(id);
-    if (!skill) return {ok:false, status:'not-found', message:'Unbekannter Skill: ' + id};
-    if (skill.risk === 'blocked') return {ok:false, status:'blocked', message:'Dieser Skill ist aus Sicherheitsgründen gesperrt.'};
-    if (skill.risk === 'confirm' && approved !== true) {
-      return {ok:false, status:'confirmation-required', message:'Für „' + skill.name + '“ ist eine ausdrückliche Bestätigung erforderlich.'};
-    }
+  async function executeSkill(skill, context) {
     try {
       return {ok:true, status:'completed', result:await skill.run(context || {})};
     } catch (error) {
       return {ok:false, status:'error', message:error && error.message ? error.message : String(error)};
     }
+  }
+  function contextFingerprint(context) {
+    try { return JSON.stringify(context == null ? {} : context); }
+    catch (_) { return null; }
+  }
+  var issuedApprovals = new WeakSet();
+  var consumedApprovals = new WeakSet();
+  function consumeApproval(approval, skill, context) {
+    if (!approval || !issuedApprovals.has(approval) || consumedApprovals.has(approval)) return false;
+    if (approval.skillId !== skill.id || approval.expiresAt < Date.now()) return false;
+    if (approval.contextFingerprint !== contextFingerprint(context)) return false;
+    consumedApprovals.add(approval);
+    return true;
+  }
+  async function runSkill(id, context) {
+    var skill = skills.get(id);
+    if (!skill) return {ok:false, status:'not-found', message:'Unbekannter Skill: ' + id};
+    if (skill.risk === 'blocked') return {ok:false, status:'blocked', message:'Dieser Skill ist aus Sicherheitsgründen gesperrt.'};
+    if (skill.risk === 'confirm') {
+      return {ok:false, status:'confirmation-required', message:'Für „' + skill.name + '“ muss die Freigabe sichtbar in Jarvis erteilt werden.'};
+    }
+    return executeSkill(skill, context);
+  }
+  async function runSkillFromUi(id, context) {
+    var skill = skills.get(id);
+    if (!skill) return {ok:false, status:'not-found', message:'Unbekannter Skill: ' + id};
+    if (skill.risk === 'blocked') return {ok:false, status:'blocked', message:'Dieser Skill ist aus Sicherheitsgründen gesperrt.'};
+    if (skill.risk !== 'confirm') return executeSkill(skill, context);
+    if (typeof global.confirm !== 'function') {
+      return {ok:false, status:'confirmation-unavailable', message:'Der Browser stellt keinen sicheren Bestätigungsdialog bereit.'};
+    }
+    var approved = false;
+    try {
+      approved = global.confirm('HalDo Jarvis – ausdrückliche Freigabe\\n\\nAktion: ' + skill.name +
+        '\\nBeschreibung: ' + (skill.description || 'Keine Beschreibung vorhanden.') +
+        '\\n\\nNur „OK“ führt diese Aktion einmalig aus.');
+    } catch (_) { approved = false; }
+    if (!approved) return {ok:false, status:'denied', message:'Aktion wurde nicht freigegeben und nicht ausgeführt.'};
+    var approval = Object.freeze({
+      skillId:skill.id,
+      contextFingerprint:contextFingerprint(context),
+      expiresAt:Date.now() + 10000
+    });
+    issuedApprovals.add(approval);
+    if (!consumeApproval(approval, skill, context)) {
+      return {ok:false, status:'invalid-approval', message:'Freigabe ist ungültig, abgelaufen oder bereits verwendet.'};
+    }
+    return executeSkill(skill, context);
   }
   registerSkill({id:'system-status', name:'Systemstatus lesen', description:'Liest nur technische Verfügbarkeiten der Browser-/HalDo-Schnittstellen.', risk:'safe', run:statusSummary});
   registerSkill({id:'date-time', name:'Datum und Uhrzeit', description:'Liest die lokale Browserzeit.', risk:'safe', run:function(){return new Date().toLocaleString('de-DE');}});
@@ -271,7 +313,10 @@
   function skillMarkup() {
     var items = Array.from(skills.values());
     return items.map(function (skill) {
-      return '<div class="hdj-skill"><div><b>' + esc(skill.name) + '</b><p>' + esc(skill.description) + '</p></div><span class="hdj-risk ' +
+      var action = skill.risk === 'blocked' ? '' :
+        '<button type="button" data-skill-run="' + esc(skill.id) + '">' +
+        (skill.risk === 'confirm' ? 'Prüfen &amp; bestätigen' : 'Ausführen') + '</button>';
+      return '<div class="hdj-skill"><div><b>' + esc(skill.name) + '</b><p>' + esc(skill.description) + '</p><div class="hdj-skill-action">' + action + '</div></div><span class="hdj-risk ' +
         esc(skill.risk) + '">' + (skill.risk === 'safe' ? 'Sicher' : skill.risk === 'confirm' ? 'Bestätigung' : 'Gesperrt') + '</span></div>';
     }).join('');
   }
@@ -303,7 +348,7 @@
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
     root.innerHTML = '<div class="hdj">' +
-      '<style>.hdj{--jarvis:#5eead4;color:var(--text,#eaf2ff);font:13px/1.5 system-ui,sans-serif;padding:14px;background:linear-gradient(145deg,#071525,#101d39);border-radius:16px;box-sizing:border-box;min-height:570px}.hdj *{box-sizing:border-box}.hdj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;border:1px solid #5eead444;border-radius:15px;background:radial-gradient(circle at 88% 0,#14b8a633,transparent 55%),#0e2037}.hdj-title{font-size:21px;font-weight:900}.hdj-sub,.hdj-muted{font-size:11px;color:#aab8cf;line-height:1.55}.hdj-status{border:1px solid #5eead455;background:#0a3b3b;color:#a7f3e6;padding:5px 9px;border-radius:20px;font-size:10px;white-space:nowrap}.hdj-tabs{display:flex;gap:6px;overflow:auto;margin:12px 0}.hdj-tabs button,.hdj button{border:1px solid #5eead444;border-radius:10px;background:#102d43;color:#e8f5ff;padding:9px 12px;font:inherit;font-weight:750;cursor:pointer}.hdj-tabs button.active,.hdj button.primary{background:linear-gradient(120deg,#0e7490,#0f766e);border-color:#5eead4}.hdj-panel{display:none}.hdj-panel.active{display:block}.hdj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}.hdj-card,.hdj-section{padding:14px;margin:9px 0;border:1px solid #ffffff20;border-radius:13px;background:#0b1c31}.hdj-card span{display:block;font-size:24px;margin-bottom:8px}.hdj-card b{font-size:13px}.hdj-card p{font-size:11px;color:#aab8cf;line-height:1.5;margin:6px 0 0}.hdj-actions,.hdj-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.hdj button{font-size:11px}.hdj label{display:block;font-size:11px;margin:8px 0 5px;color:#c5d2e6}.hdj textarea{width:100%;resize:vertical;min-height:80px;background:#061326;color:#f4f8ff;border:1px solid #5eead444;border-radius:10px;padding:11px;font:inherit}.hdj-response{padding:13px;margin-top:12px;min-height:54px;border-radius:11px;background:#062c35;border:1px solid #5eead444;color:#c9fff3;white-space:pre-wrap;overflow-wrap:anywhere}.hdj-response[data-state="error"]{background:#391b26;border-color:#fb7185;color:#ffe4e6}.hdj-response[data-state="working"]{opacity:.8}.hdj-skill-list{display:grid;gap:7px}.hdj-skill{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px;border:1px solid #ffffff18;border-radius:10px;background:#081729}.hdj-skill b{font-size:12px}.hdj-skill p{font-size:10px;color:#aab8cf;margin:3px 0 0}.hdj-risk{white-space:nowrap;font-size:9px;border-radius:20px;padding:4px 7px}.hdj-risk.safe{background:#0b493d;color:#a7f3d0}.hdj-risk.confirm{background:#594319;color:#fde68a}.hdj-risk.blocked{background:#5b202c;color:#fecdd3}.hdj-activity-item{display:grid;grid-template-columns:65px 1fr;gap:3px 8px;padding:9px;border-bottom:1px solid #ffffff15}.hdj-activity-item time{grid-row:span 2;color:#8da2bd;font-size:10px}.hdj-activity-item b{font-size:11px}.hdj-activity-item span{font-size:10px;color:#aab8cf}.hdj-empty{padding:20px;text-align:center;color:#91a5bd;font-size:11px}.hdj-setting{display:flex!important;align-items:center;gap:8px}.hdj-setting input{width:auto}.hdj-status-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.hdj-status-list div{padding:10px;border-radius:8px;background:#081729;color:#aab8cf;font-size:10px}.hdj-status-list b{display:block;color:#e6fffb;font-size:12px;margin-top:4px}.hdj-foot{font-size:10px;color:#7f93ae;margin:12px 2px 2px}@media(max-width:520px){.hdj{padding:9px}.hdj-head{padding:11px}.hdj-title{font-size:17px}.hdj-status-list{grid-template-columns:1fr}}</style>' +
+      '<style>.hdj{--jarvis:#5eead4;color:var(--text,#eaf2ff);font:13px/1.5 system-ui,sans-serif;padding:14px;background:linear-gradient(145deg,#071525,#101d39);border-radius:16px;box-sizing:border-box;min-height:570px}.hdj *{box-sizing:border-box}.hdj-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;border:1px solid #5eead444;border-radius:15px;background:radial-gradient(circle at 88% 0,#14b8a633,transparent 55%),#0e2037}.hdj-title{font-size:21px;font-weight:900}.hdj-sub,.hdj-muted{font-size:11px;color:#aab8cf;line-height:1.55}.hdj-status{border:1px solid #5eead455;background:#0a3b3b;color:#a7f3e6;padding:5px 9px;border-radius:20px;font-size:10px;white-space:nowrap}.hdj-tabs{display:flex;gap:6px;overflow:auto;margin:12px 0}.hdj-tabs button,.hdj button{border:1px solid #5eead444;border-radius:10px;background:#102d43;color:#e8f5ff;padding:9px 12px;font:inherit;font-weight:750;cursor:pointer}.hdj-tabs button.active,.hdj button.primary{background:linear-gradient(120deg,#0e7490,#0f766e);border-color:#5eead4}.hdj-panel{display:none}.hdj-panel.active{display:block}.hdj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}.hdj-card,.hdj-section{padding:14px;margin:9px 0;border:1px solid #ffffff20;border-radius:13px;background:#0b1c31}.hdj-card span{display:block;font-size:24px;margin-bottom:8px}.hdj-card b{font-size:13px}.hdj-card p{font-size:11px;color:#aab8cf;line-height:1.5;margin:6px 0 0}.hdj-actions,.hdj-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.hdj button{font-size:11px}.hdj label{display:block;font-size:11px;margin:8px 0 5px;color:#c5d2e6}.hdj textarea{width:100%;resize:vertical;min-height:80px;background:#061326;color:#f4f8ff;border:1px solid #5eead444;border-radius:10px;padding:11px;font:inherit}.hdj-response{padding:13px;margin-top:12px;min-height:54px;border-radius:11px;background:#062c35;border:1px solid #5eead444;color:#c9fff3;white-space:pre-wrap;overflow-wrap:anywhere}.hdj-response[data-state="error"]{background:#391b26;border-color:#fb7185;color:#ffe4e6}.hdj-response[data-state="working"]{opacity:.8}.hdj-skill-list{display:grid;gap:7px}.hdj-skill{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px;border:1px solid #ffffff18;border-radius:10px;background:#081729}.hdj-skill b{font-size:12px}.hdj-skill p{font-size:10px;color:#aab8cf;margin:3px 0 0}.hdj-skill-action{margin-top:7px}.hdj-skill-action button{font-size:10px;padding:6px 9px}.hdj-risk{white-space:nowrap;font-size:9px;border-radius:20px;padding:4px 7px}.hdj-risk.safe{background:#0b493d;color:#a7f3d0}.hdj-risk.confirm{background:#594319;color:#fde68a}.hdj-risk.blocked{background:#5b202c;color:#fecdd3}.hdj-activity-item{display:grid;grid-template-columns:65px 1fr;gap:3px 8px;padding:9px;border-bottom:1px solid #ffffff15}.hdj-activity-item time{grid-row:span 2;color:#8da2bd;font-size:10px}.hdj-activity-item b{font-size:11px}.hdj-activity-item span{font-size:10px;color:#aab8cf}.hdj-empty{padding:20px;text-align:center;color:#91a5bd;font-size:11px}.hdj-setting{display:flex!important;align-items:center;gap:8px}.hdj-setting input{width:auto}.hdj-status-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.hdj-status-list div{padding:10px;border-radius:8px;background:#081729;color:#aab8cf;font-size:10px}.hdj-status-list b{display:block;color:#e6fffb;font-size:12px;margin-top:4px}.hdj-foot{font-size:10px;color:#7f93ae;margin:12px 2px 2px}@media(max-width:520px){.hdj{padding:9px}.hdj-head{padding:11px}.hdj-title{font-size:17px}.hdj-status-list{grid-template-columns:1fr}}</style>' +
       '<div class="hdj-head"><div><div class="hdj-title">🤖 HalDo Jarvis AI Pro Max</div><div class="hdj-sub">Eigenständiger Assistent · gemeinsame HalDo-Stimme · kontrollierte Skills · Build ' + BUILD + '</div></div><span class="hdj-status" data-jarvis-status>Bereit</span></div>' +
       '<div class="hdj-tabs">' + tabs.map(function (tab) { return '<button type="button" data-jarvis-tab="' + tab[0] + '" class="' + (activeTab === tab[0] ? 'active' : '') + '">' + tab[1] + '</button>'; }).join('') + '</div>' +
       tabs.map(function (tab) { return '<section class="hdj-panel ' + (activeTab === tab[0] ? 'active' : '') + '" data-jarvis-panel="' + tab[0] + '">' + panels[tab[0]] + '</section>'; }).join('') +
@@ -327,6 +372,21 @@
     });
     root.querySelectorAll('[data-open-app]').forEach(function (button) {
       button.addEventListener('click', function () { var app = resolveApp(button.dataset.openApp); if (app) openApp(app); });
+    });
+    root.querySelectorAll('[data-skill-run]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var skillId = button.dataset.skillRun;
+        button.disabled = true;
+        runSkillFromUi(skillId, {}).then(function (result) {
+          var label = skills.get(skillId);
+          var name = label ? label.name : skillId;
+          addActivity('Skill: ' + name, result.status);
+          setReply(result.status === 'completed'
+            ? 'Skill „' + name + '“ wurde ausgeführt.'
+            : (result.message || 'Skill wurde nicht ausgeführt.'), result.status === 'completed' ? 'info' : 'error');
+          button.disabled = false;
+        });
+      });
     });
     var listen = root.querySelector('[data-jarvis-listen]');
     if (listen) listen.addEventListener('click', function () {
