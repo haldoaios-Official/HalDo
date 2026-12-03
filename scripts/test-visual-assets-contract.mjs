@@ -116,10 +116,13 @@ const trackedProjectFiles = execFileSync('git', ['ls-files', '-z'], { cwd: fileU
   .split('\0').filter(Boolean).filter(path => path !== 'project-catalog.json').sort();
 assert.deepEqual(projectCatalog.entries.map(entry => entry.path).sort(), trackedProjectFiles, 'Project catalog must exactly match tracked files except its own self-index file');
 const directLocalScripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)]
-  .map(match => match[1].replace(/^\\.\\//, '')).filter(path => !/^https?:/.test(path)).sort();
+  .map(match => match[1].replace(/^\\.\\//, ''))
+  .filter(path => !/^https?:/.test(path))
+  .map(path => path.startsWith('apps/') ? 'HalDo/' + path : path)
+  .sort();
 const catalogLoadedScripts = projectCatalog.entries.filter(entry => entry.status === 'loaded-in-shell').map(entry => entry.path).sort();
 assert.deepEqual(catalogLoadedScripts, directLocalScripts, 'Catalog loaded-in-shell status must exactly match local script src paths');
-assert.ok(catalogLoadedScripts.includes('./apps/system-center/haldo-system-center.js'));
+assert.ok(catalogLoadedScripts.includes('HalDo/apps/system-center/haldo-system-center.js'));
 assert.ok(projectCatalog.entries.some(entry => entry.path === 'anatomie.html' && entry.status === 'standalone-entry'));
 assert.ok(projectCatalog.entries.some(entry => entry.path.startsWith('models/') && entry.type === '3D-Modell (GLB)' && entry.status === 'asset-unverified'));
 assert.ok(systemCenterExtended.includes("window.fetch('project-catalog.json'"));
