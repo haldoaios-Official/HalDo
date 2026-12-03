@@ -43,6 +43,17 @@ const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
 ]));
 const categoryIds = Object.values(categoryMap).flat();
 
+const genericFallbackBlock = sourceBlock(
+  html, 'const implemented = new Set([', '\n  ]);', 'generic factory exclusion list'
+);
+assert.match(genericFallbackBlock, /'geo-quiz'/,
+  'The implemented Geo-Quiz must not receive the generic factory fallback');
+const dispatcherRoutesBlock = sourceBlock(
+  html, 'var ROUTES={', '\n  };', 'final app dispatcher routes'
+);
+assert.match(dispatcherRoutesBlock, /'geo-quiz'\s*:\s*'GeoQuiz'/,
+  'The canonical geo-quiz Registry ID must route to the real Quiz module');
+
 const requiredCategoryAssignments = {
   I:['analyzer'],
   L:['translator'],
