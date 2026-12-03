@@ -341,9 +341,19 @@ const HalDo = window.HalDo = {};
 
 /* ---------- STORE ---------- */
 HalDo.Store = {
-  get(k, d) { try { const v = localStorage.getItem('haldo_' + k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
-  set(k, v) { try { localStorage.setItem('haldo_' + k, JSON.stringify(v)); } catch(e) {} },
-  remove(k) { try { localStorage.removeItem('haldo_' + k); } catch(e) {} }
+  get(k, d) { try { const v = localStorage.getItem('haldo_' + k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } },
+  inspect(k, d) {
+    try {
+      const raw = localStorage.getItem('haldo_' + k);
+      if (raw === null) return { status: 'missing', found: false, value: d };
+      try { return { status: 'ok', found: true, value: JSON.parse(raw) }; }
+      catch(e) { return { status: 'corrupt', found: true, value: d }; }
+    } catch(e) {
+      return { status: 'unavailable', found: false, value: d };
+    }
+  },
+  set(k, v) { try { localStorage.setItem('haldo_' + k, JSON.stringify(v)); return true; } catch(e) { return false; } },
+  remove(k) { try { localStorage.removeItem('haldo_' + k); return true; } catch(e) { return false; } }
 };
 
 /* ---------- SOUND (Web Audio, kein File nötig) ---------- */

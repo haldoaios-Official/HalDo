@@ -156,7 +156,7 @@ try{
   pass('Status der lokalen WebLLM-/CPU-KI wird unabhängig vom externen Backend aus der realen AI-Engine gelesen.');
   const storageReadProbe=await page.evaluate(()=>{
     const key='jarvis_v1_preferences';
-    const fullKey='haldo:'+key;
+    const fullKey='haldo_'+key;
     const store=window.HalDo.Store;
     const originalRaw=localStorage.getItem(fullKey);
     const originalInspect=store.inspect;
