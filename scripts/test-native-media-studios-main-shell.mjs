@@ -430,7 +430,6 @@ try {
     catch (_) { return 0; }
   },photosKey);
   await page.evaluate(() => window.HalDo.Camera.open());
-  const cameraRoot = page.locator('.win-pro').filter({has:page.locator('#cam-snap')}).last();
   await page.locator('#cam-snap').waitFor({state:'visible'});
   await injectQuotaFailure(photosKey,'Camera');
   await page.locator('#cam-snap').click();
@@ -454,6 +453,8 @@ try {
     if(window.__haldoCameraDrawImage)CanvasRenderingContext2D.prototype.drawImage=window.__haldoCameraDrawImage;
     if(window.__haldoCameraToDataURL)HTMLCanvasElement.prototype.toDataURL=window.__haldoCameraToDataURL;
   });
+  await page.locator('#cam-snap').evaluate(el => el.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await page.locator('#cam-snap').waitFor({state:'detached'});
   pass('Camera: ein Foto wird bei Speicherfehlern nicht als Erfolg behandelt; nach Retry wird es gespeichert.');
 
   // v165 library — keep the new-entry form intact until the browser confirms persistence.
