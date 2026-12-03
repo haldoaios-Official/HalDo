@@ -64,7 +64,7 @@ Never commit account tokens, API tokens, provider keys, session secrets, or `.de
 Verify Wrangler configuration, asset manifest, static routes, model availability, MIME types, cache headers, Worker-first API routing, 404 behavior, and no broken local script/model paths on a deployed preview. No AI provider is enabled.
 
 ### Gate 2 — Identity and sessions
-Select and implement the HalDo identity model. A real login requires server-issued sessions, hashed session identifiers, Secure/HttpOnly/SameSite cookies, expiry, logout/revocation, CSRF rotation and Origin validation. Local browser labels and local profiles are not authenticated identity. Account recovery and email verification require a separately selected and configured delivery service.
+The passkey-first proposal and its data/session/security model are documented in [`docs/HALDO-IDENTITY-AND-SESSION-ARCHITECTURE.md`](./HALDO-IDENTITY-AND-SESSION-ARCHITECTURE.md). It remains a proposal until the canonical HalDo origin/RP-ID and Cloudflare D1 database are configured. A real login requires server-issued sessions, hashed session identifiers, Secure/HttpOnly/SameSite cookies, expiry, logout/revocation, CSRF rotation and Origin validation. Local browser labels and local profiles are not authenticated identity. Account recovery and email verification require a separately selected and configured delivery service.
 
 ### Gate 3 — Jarvis provider proxy
 Store provider keys only as Worker secrets. Implement a strict provider/model allowlist, server-side prompt policy, request-size limits, per-user rate/concurrency limits, upstream timeout, response-size limits, generic errors, privacy-conscious logs, and no prompt persistence by default.
