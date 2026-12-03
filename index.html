@@ -5113,13 +5113,7 @@ HalDo.Memory = {
   open() {
     const KEY = 'haldo_memory_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => {
-      try { HalDo.Store.setOrThrow(KEY, arr); return true; }
-      catch (error) {
-        HalDo.Toast.show('Persönliche Notiz konnte nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
-        return false;
-      }
-    };
+    const save = (arr) => HalDo.Store.set(KEY, arr);
     const render = (root) => {
       const mems = all();
       root.innerHTML = `
@@ -5140,14 +5134,11 @@ HalDo.Memory = {
       root.querySelector('#mm-add').onclick = () => {
         const v = root.querySelector('#mm-input').value.trim();
         if (!v) return;
-        const arr = all(); arr.unshift({ text: v, ts: Date.now() });
-        if (!save(arr)) return;
+        const arr = all(); arr.unshift({ text: v, ts: Date.now() }); save(arr);
         HalDo.Sound.play('success'); render(root);
       };
       root.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
-        const arr = all(); arr.splice(parseInt(el.dataset.del), 1);
-        if (!save(arr)) return;
-        render(root);
+        const arr = all(); arr.splice(parseInt(el.dataset.del), 1); save(arr); render(root);
       });
     };
     HalDo.Win.open('🧠 AI Memory', '<div id="mm-root"></div>', { w: 420, h: 560 });
