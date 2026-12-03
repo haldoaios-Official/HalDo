@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "fd67edf29a6367c2f474bd4e25c341b079fdcaeb",
+    "commit": "619cfc317f9807dcd44e8f0e434a2a71e083d3e9",
     "ref": "refactor/haldo-app-folders-core-pair-20261204"
   },
   "fileCount": 803,
@@ -5265,7 +5265,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8910
+      "size": 8986
     },
     {
       "path": "scripts/test-welcome-build-contract.mjs",
