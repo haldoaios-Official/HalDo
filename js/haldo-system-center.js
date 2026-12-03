@@ -620,14 +620,23 @@
       result[entry.status] = (result[entry.status] || 0) + 1;
       return result;
     }, { accepted: 0, partial: 0, unverified: 0 });
-    // The visible A-Z accessor filters missing Registry records before the UI receives them.
-    // Use the source-backed runtime audit snapshot for unresolved raw references.
+    // Keep the historical audit snapshot immutable, but calculate visible A-Z
+    // metrics from the live category data. Otherwise newly registered apps would
+    // still display the old 87-app snapshot after the runtime has 97 apps.
     var categorySnapshot = manifest.snapshot && manifest.snapshot.runtimeCategorySnapshot
       ? manifest.snapshot.runtimeCategorySnapshot : {};
     var unresolvedCategoryIds = Number(categorySnapshot.unresolvedCategoryReferences) || 0;
-    var unassignedRegistryIds = Number(categorySnapshot.registryAppsWithoutCategory) || 0;
-    var renderedCategoryPlacements = Number(categorySnapshot.renderedPlacements) || 0;
-    var renderedUniqueAppIds = Number(categorySnapshot.renderedUniqueAppIds) || 0;
+    var liveCategoryIds = [];
+    categories.forEach(function (category) {
+      (Array.isArray(category.apps) ? category.apps : []).forEach(function (entry) {
+        if (entry && typeof entry.id === 'string') liveCategoryIds.push(entry.id);
+      });
+    });
+    var liveUniqueCategoryIds = new Set(liveCategoryIds);
+    var liveRegistryIds = new Set(apps.map(function (app) { return app.id; }));
+    var unassignedRegistryIds = apps.filter(function (app) { return !liveUniqueCategoryIds.has(app.id); }).length;
+    var renderedCategoryPlacements = liveCategoryIds.length;
+    var renderedUniqueAppIds = Array.from(liveUniqueCategoryIds).filter(function (id) { return liveRegistryIds.has(id); }).length;
     var statusNames = {
       accepted: 'Vollständig freigegeben',
       partial: 'Teilweise browsergetestet',

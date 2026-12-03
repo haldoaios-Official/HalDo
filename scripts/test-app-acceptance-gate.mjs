@@ -38,12 +38,15 @@ assert.equal(new Set(baseIds).size, 72);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis',
+  'laborwerte-pro','medikamentenplan-pro','pflegeprotokoll-pro','arzttermine-pro',
+  'krankheitslexikon-pro','medikamentenlexikon-pro','pdf-center','document-scanner',
+  'privacy-center','data-vault'
 ];
 assert.ok(center.includes("id: 'system-center'"));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 87);
-assert.equal(new Set(registryIds).size, 87);
+assert.equal(registryIds.length, 97);
+assert.equal(new Set(registryIds).size, 97);
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
@@ -57,8 +60,10 @@ assert.equal(staticIds.length, 123);
 assert.equal(uniqueStaticIds.length, 123);
 
 const moduleCategoryAdditions = {
-  A:['jarvis'], B:['bibliothek'], I:['inventar'], M:['mindmap'],
-  G:['haushalt'], K:['keyboard-pro'], X:['datei-konverter'], S:['system-center']
+  A:['jarvis'], B:['bibliothek'], I:['inventar'], M:['mindmap','medikamentenplan-pro','medikamentenlexikon-pro'],
+  G:['haushalt'], K:['keyboard-pro','krankheitslexikon-pro'], X:['datei-konverter'],
+  D:['pflegeprotokoll-pro','arzttermine-pro','document-scanner','data-vault'],
+  L:['laborwerte-pro'], P:['privacy-center'], S:['system-center','pdf-center']
 };
 assert.ok(html.includes("var letter={bibliothek:'B',inventar:'I',mindmap:'M'}"));
 assert.ok(html.includes("letters={haushalt:'G','keyboard-pro':'K','datei-konverter':'X'}"));
@@ -69,8 +74,8 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 131);
-assert.equal(new Set(configuredIds).size, 131);
+assert.equal(configuredIds.length, 141);
+assert.equal(new Set(configuredIds).size, 141);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
@@ -83,9 +88,11 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 87);
-assert.equal(renderedUniqueApps.length, 87);
+assert.equal(renderedPlacements.length, 97);
+assert.equal(renderedUniqueApps.length, 97);
 
+// This is the last fully accepted main-branch snapshot before the v167-v182 candidate.
+// Candidate counts below are asserted independently; historical evidence is not rewritten.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
   categories:26,
   configuredPlacements:131,
@@ -139,7 +146,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 3);
-assert.equal(registryIds.length - partial, 84);
+assert.equal(registryIds.length - partial, 94);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -153,7 +160,7 @@ assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
 assert.ok(auditDoc.includes('**87**'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Registry: 87 apps; A-Z: 26 categories; configured: 131/131; visible: 87/87.');
+console.log('Candidate Registry: 97 apps; A-Z: 26 categories; configured: 141/141; visible: 97/97.');
 console.log('Unresolved A-Z plan references: 44; Registry apps without category: 0.');
-console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 84 with app-specific acceptance still open. Jarvis remains unverified.');
+console.log('Acceptance: 0 fully accepted; 3 previously partially documented; 94 with app-specific acceptance still open. New v167-v182 modules remain unverified until individual acceptance evidence is added.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
