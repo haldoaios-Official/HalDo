@@ -29,6 +29,20 @@ function pass(label){checks.push(label);console.log('PASS '+label);}
 // The shell welcome experience may reappear asynchronously and cover the app.
 // Keep the test on real pointer clicks, but dismiss that known overlay and retry
 // only when Playwright confirms it intercepted the target click.
+// The shell inserts the Memory contents shortly after opening its window.
+// Wait for the owning window's finite entrance animation before pointer input;
+// the button can be visible while its parent is still moving.
+async function waitForWindowEntrance(locator){
+  await locator.evaluate(async element=>{
+    const owner=element.closest('.win-pro');
+    if(!owner)return;
+    const pending=owner.getAnimations({subtree:true}).filter(animation=>{
+      const timing=animation.effect?.getTiming();
+      return animation.playState==='running'&&timing&&timing.iterations!==Infinity;
+    });
+    await Promise.allSettled(pending.map(animation=>animation.finished));
+  });
+}
 async function clickWithWelcomeDismissal(locator,page){
   const welcome=page.locator('#haldo-v161-welcome');
   for(let attempt=0;attempt<3;attempt++){
@@ -36,8 +50,9 @@ async function clickWithWelcomeDismissal(locator,page){
       await welcome.locator('.h161-button').click({timeout:5000});
       await welcome.waitFor({state:'detached',timeout:10000});
     }
+    await waitForWindowEntrance(locator);
     try{
-      await locator.click({timeout:5000});
+      await locator.click({timeout:10000});
       return;
     }catch(error){
       if(!await welcome.isVisible().catch(()=>false))throw error;
