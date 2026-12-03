@@ -21,7 +21,7 @@
 
   function timestamp() { return new Date().toISOString(); }
   function stateResult(ok, status, message) {
-    return {ok:!!ok, status:status, message:message};
+    return {ok:!!ok, status:status, state:status, message:message};
   }
   function resolveEndpoint() {
     try {
