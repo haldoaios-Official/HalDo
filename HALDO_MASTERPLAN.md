@@ -425,6 +425,8 @@ Die A–Z-Prüfung hat 22 tatsächlich registrierte Apps ohne Kategorie gefunden
 
 Die fortlaufende Anforderungs- und Recherchebasis liegt ab sofort in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Sie dokumentiert den Ausbau von 3D Anatomie, Arztbuch, Musikstudio und Videostudio, die gemeinsame HalDo-AI-/Cyborg-Schicht sowie neue geplante App-Ideen.
 
+Die verbindliche plattformweite Eingabe- und App-Integrationsspezifikation steht in **[docs/HALDO-OS-INPUT-AND-APP-INTEGRATION-SPEC.md](./docs/HALDO-OS-INPUT-AND-APP-INTEGRATION-SPEC.md)**. Sie gilt für alle A–Z-Apps und umfasst Sprache, Blick, absichtliches Blinzeln, Gesicht, Kopf und Handgesten sowie die fachlichen Zielumfänge für 3D Anatomie, Arztbuch und Musikstudio. Der tatsächliche Ist-Stand ist getrennt in **[docs/HALDO-CONTROL-LAYER-CURRENT-CAPABILITY-AUDIT.md](./docs/HALDO-CONTROL-LAYER-CURRENT-CAPABILITY-AUDIT.md)** dokumentiert; Kameraaufnahme oder animiertes Avatar-Blinzeln sind kein Nachweis echter Blick-/Gestensteuerung.
+
 ### Verbindliche neue Planungsregeln
 - Neue Ideen werden vor Umsetzung recherchiert, mit dem vorhandenen App-Inventar abgeglichen und mit Quellen, Status, Priorität und Abnahmekriterien dokumentiert.
 - Eine besondere HalDo-Kombination darf als innovative Produktidee bezeichnet werden; eine weltweite Erstmaligkeit wird ohne belastbare Prior-Art-Prüfung nicht behauptet.
