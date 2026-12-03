@@ -232,7 +232,21 @@ try {
   await geoQuiz.getByText('Hauptstadt von Frankreich?', {exact:true}).waitFor();
   assert.equal(await geoQuiz.locator('[data-ans]').count(), 4);
   await geoQuiz.locator('[data-ans="1"]').click();
-  await geoQuiz.getByText('Größtes Land der Erde?', {exact:true}).waitFor({timeout:5000});
+  await page.waitForTimeout(1100);
+  const geoQuizAfterAnswer = await geoQuiz.evaluate((win) => ({
+    question:win.querySelector('h3')?.textContent || null,
+    answers:[...win.querySelectorAll('[data-ans]')].map((button) => ({
+      index:button.getAttribute('data-ans'),
+      text:button.textContent,
+      pointerEvents:button.style.pointerEvents
+    }))
+  }));
+  assert.equal(
+    geoQuizAfterAnswer.question,
+    'Größtes Land der Erde?',
+    'Geo-Quiz did not advance after selecting Paris: ' +
+      JSON.stringify({state:geoQuizAfterAnswer,browserErrors:pageErrors})
+  );
   pass('Geo-Quiz: kanonische Registry-ID und Dispatcherroute vorhanden; echte Quizfrage beantwortet und Fortschritt geprüft.');
 
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
