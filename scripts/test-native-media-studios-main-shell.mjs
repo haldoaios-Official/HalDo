@@ -374,7 +374,11 @@ try {
   assert.equal(await page.evaluate(key => localStorage.getItem(key),journalKey),journalBefore);
   await restoreQuotaFailure();
   await journalRoot.locator('#jn-save').click();
-  await journalRoot.getByText('HalDo Journal Regression',{exact:true}).waitFor();
+  await page.waitForFunction(({key,title}) => {
+    try { return JSON.parse(localStorage.getItem(key)||'[]').some(entry=>entry.title===title); }
+    catch (_) { return false; }
+  },{key:journalKey,title:'HalDo Journal Regression'},{timeout:5000});
+  await journalRoot.locator('strong').filter({hasText:'HalDo Journal Regression'}).waitFor();
   const journalStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'[]'),journalKey);
   assert.ok(journalStored.some(entry => entry.title === 'HalDo Journal Regression'));
   await restoreRawStorage(journalKey,journalBefore);
