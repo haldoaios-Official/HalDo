@@ -84,6 +84,10 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
+  // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
+  // delay. Waiting for the first rendered Pattern selector prevents an early click
+  // from racing the production initialization.
+  await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('#hdms-demo').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
   await musicRoot.locator('[data-tab="arrangement"]').click();
