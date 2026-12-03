@@ -73,17 +73,23 @@ try{
     const H=window.HalDo;
     window.__jarvisConfirmRuns=0;
     window.__jarvisBlockedRuns=0;
-    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){window.__jarvisConfirmRuns++;return 'freigegeben';}});
-    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){window.__jarvisBlockedRuns++;return 'darf nicht ausgeführt werden';}});
+    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',permission:'system.modify',run:function(){window.__jarvisConfirmRuns++;return 'freigegeben';}});
+    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',permission:'code.execute',run:function(){window.__jarvisBlockedRuns++;return 'darf nicht ausgeführt werden';}});
     const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
     const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
     const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
     const unknown=await H.Jarvis.runSkill('ci-unknown-probe',{});
+    let unknownPermissionRejected=false, riskEscalationRejected=false;
+    try { H.Jarvis.registerSkill({id:'ci-unknown-permission',name:'Unbekannte Berechtigung',permission:'root.all',run:function(){return true;}}); }
+    catch (_) { unknownPermissionRejected=true; }
+    try { H.Jarvis.registerSkill({id:'ci-risk-escalation',name:'Unzulässige Risikostufe',permission:'data.write',risk:'safe',run:function(){return true;}}); }
+    catch (_) { riskEscalationRejected=true; }
     return {denied:denied.status,booleanBypass:booleanBypass.status,blocked:blocked.status,unknown:unknown.status,
-      confirmRuns:window.__jarvisConfirmRuns,blockedRuns:window.__jarvisBlockedRuns};
+      unknownPermissionRejected,riskEscalationRejected,confirmRuns:window.__jarvisConfirmRuns,blockedRuns:window.__jarvisBlockedRuns};
   });
-  assert.deepEqual(permissionProbe,{denied:'confirmation-required',booleanBypass:'confirmation-required',blocked:'blocked',unknown:'not-found',confirmRuns:0,blockedRuns:0});
+  assert.deepEqual(permissionProbe,{denied:'confirmation-required',booleanBypass:'confirmation-required',blocked:'blocked',unknown:'not-found',unknownPermissionRejected:true,riskEscalationRejected:true,confirmRuns:0,blockedRuns:0});
   pass('Bestätigungspflichtige Skills lassen sich nicht mehr mit einem Boolean umgehen; gesperrte Skills laufen nie.');
+  pass('Unbekannte Berechtigungen und eine unzulässige Herabstufung der Risikostufe werden bei der Registrierung abgewiesen.');
 
   await page.evaluate(() => {
     window.__jarvisSpoken=[];
@@ -107,6 +113,8 @@ try{
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
+  await appRoot.getByText('system.read',{exact:true}).waitFor();
+  await appRoot.getByText('system.modify',{exact:true}).waitFor();
   assert.equal(await appRoot.getByText('Bestätigung',{exact:true}).count(), 2,
     'The skill list must show both explicit confirmation-gated skills.');
   assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 2,
