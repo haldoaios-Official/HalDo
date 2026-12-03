@@ -49,8 +49,17 @@
     catch (_) { return defaults; }
   }
   function savePreferences(value) {
-    try { H.Store.set(PREF_KEY, value); return true; }
-    catch (error) { notify('Jarvis-Einstellungen konnten nicht gespeichert werden: ' + error.message, 'error'); return false; }
+    try {
+      var saved = H.Store.set(PREF_KEY, value);
+      if (saved === false) {
+        notify('Jarvis-Einstellungen konnten nicht gespeichert werden: Der Speicher hat den Schreibvorgang abgelehnt.', 'error');
+        return false;
+      }
+      return true;
+    } catch (error) {
+      notify('Jarvis-Einstellungen konnten nicht gespeichert werden: ' + error.message, 'error');
+      return false;
+    }
   }
   function notify(message, type) {
     try { if (H.Toast && typeof H.Toast.show === 'function') H.Toast.show(String(message), 2600, type || 'notify'); }
@@ -421,7 +430,14 @@
     });
     var autoSpeak = root.querySelector('[data-jarvis-autospeak]');
     if (autoSpeak) autoSpeak.addEventListener('change', function () {
-      var p = preferences(); p.autoSpeak = autoSpeak.checked; savePreferences(p);
+      var p = preferences();
+      var requestedValue = autoSpeak.checked;
+      p.autoSpeak = requestedValue;
+      if (!savePreferences(p)) {
+        autoSpeak.checked = !requestedValue;
+        setReply('Jarvis-Einstellung wurde nicht gespeichert. Die vorherige Einstellung bleibt aktiv.', 'error');
+        return;
+      }
       notify('Jarvis-Einstellung gespeichert.', 'success');
     });
     renderActivity();

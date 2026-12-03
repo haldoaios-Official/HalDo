@@ -110,7 +110,32 @@ try{
     voice.speak=function(text){window.__jarvisSpoken.push(String(text));return true;};
   });
   await appRoot.locator('[data-jarvis-tab="settings"]').click();
+  await page.evaluate(() => {
+    const store=window.HalDo.Store;
+    window.__jarvisOriginalStoreSet=store.set;
+    store.set=function(key,value){
+      if(key==='jarvis_v1_preferences') return false;
+      return window.__jarvisOriginalStoreSet.call(store,key,value);
+    };
+    const input=document.querySelector('.hdj-root [data-jarvis-autospeak]');
+    input.checked=true;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('nicht gespeichert'));
+  const failedPreferenceSave=await page.evaluate(()=>({
+    checked:document.querySelector('.hdj-root [data-jarvis-autospeak]')?.checked,
+    saved:!!window.HalDo.Store.get('jarvis_v1_preferences',{}).autoSpeak
+  }));
+  assert.deepEqual(failedPreferenceSave,{checked:false,saved:false},
+    'A rejected store write must not be reported or displayed as a saved preference.');
+  pass('Ein vom Speicher abgelehnter Schreibvorgang wird als Fehler angezeigt; die unspeicherbare Einstellung wird zurückgesetzt.');
+  await page.evaluate(() => {
+    const store=window.HalDo.Store;
+    store.set=window.__jarvisOriginalStoreSet;
+    delete window.__jarvisOriginalStoreSet;
+  });
   await appRoot.locator('[data-jarvis-autospeak]').check();
+  assert.equal(await page.evaluate(()=>!!window.HalDo.Store.get('jarvis_v1_preferences',{}).autoSpeak),true);
   await appRoot.locator('[data-jarvis-tab="commands"]').click();
   await appRoot.locator('[data-jarvis-input]').fill('Hilfe');
   await appRoot.locator('[data-jarvis-form] button[type="submit"]').click();
