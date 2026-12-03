@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const file=path.resolve(ROOT,'.'+pathname);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const errors=[];
+const checks=[];
+function pass(label){checks.push(label);console.log('PASS '+label);}
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Memory&&typeof window.HalDo.Memory.open==='function'&&window.HalDo.Store&&typeof window.HalDo.Store.setOrThrow==='function'),null,{timeout:30000});
+  pass('AI Memory und strikter gemeinsamer Storage-Vertrag sind in der echten Haupt-Shell geladen.');
+
+  await page.evaluate(()=>{
+    window.HalDo.Store.set('haldo_memory_v1',[
+      {text:'Legacy-Eintrag bleibt lesbar',ts:1700000000000}
+    ]);
+    window.HalDo.Memory.open();
+  });
+  const root=page.locator('#mm-root');
+  await root.waitFor({state:'visible',timeout:10000});
+  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor();
+  pass('Vorhandene {text, ts}-Datensätze bleiben kompatibel und lesbar.');
+
+  const payload='<img src=x onerror="window.__memoryInjected=true"> & <script>window.__memoryInjected=true</script>';
+  await root.locator('#mm-input').fill(payload);
+  await root.locator('#mm-add').click();
+  await root.getByText(payload,{exact:true}).waitFor();
+  assert.equal(await root.locator('img,script').count(),0,'User memory text must never become executable markup.');
+  assert.equal(await page.evaluate(()=>window.__memoryInjected===true),false,'Stored HTML-like text must not execute.');
+  pass('HTML-/Script-ähnliche Eingaben werden ausschließlich als Klartext dargestellt.');
+
+  await page.evaluate(()=>{
+    const H=window.HalDo;
+    H.__memoryOriginalSetOrThrow=H.Store.setOrThrow;
+    H.Store.setOrThrow=function(key,value){
+      if(key==='haldo_memory_v1')throw new DOMException('Injected quota failure','QuotaExceededError');
+      return H.__memoryOriginalSetOrThrow.call(this,key,value);
+    };
+  });
+  await root.locator('#mm-input').fill('Entwurf bei Speicherfehler behalten');
+  await root.locator('#mm-add').click();
+  assert.equal(await root.locator('#mm-input').inputValue(),'Entwurf bei Speicherfehler behalten');
+  await root.getByText(/Speichern fehlgeschlagen/).waitFor();
+  const afterFailedAdd=await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]));
+  assert.equal(afterFailedAdd.length,2,'Failed add must not change persisted records.');
+  pass('Speicherfehler bestätigt keinen Erfolg, verändert keine Daten und erhält den Eingabeentwurf.');
+
+  await page.evaluate(()=>{
+    const H=window.HalDo;
+    H.Store.setOrThrow=H.__memoryOriginalSetOrThrow;
+    delete H.__memoryOriginalSetOrThrow;
+  });
+  await root.locator('#mm-add').click();
+  await root.getByText('Entwurf bei Speicherfehler behalten',{exact:true}).waitFor();
+  const afterRetry=await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]));
+  assert.equal(afterRetry.length,3);
+  assert.equal(afterRetry[0].text,'Entwurf bei Speicherfehler behalten');
+  pass('Erneuter Speicherversuch schreibt den erhaltenen Entwurf erfolgreich im alten Datensatzformat.');
+
+  await page.evaluate(()=>{
+    const H=window.HalDo;
+    H.__memoryOriginalSetOrThrow=H.Store.setOrThrow;
+    H.Store.setOrThrow=function(key,value){
+      if(key==='haldo_memory_v1')throw new DOMException('Injected delete quota failure','QuotaExceededError');
+      return H.__memoryOriginalSetOrThrow.call(this,key,value);
+    };
+  });
+  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]').click();
+  await root.getByText(/Löschen fehlgeschlagen/).waitFor();
+  assert.equal(await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).count(),1);
+  assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,3);
+  pass('Fehlgeschlagenes Löschen erhält die bestehende Erinnerung und den gespeicherten Datensatz.');
+
+  await page.evaluate(()=>{
+    const H=window.HalDo;
+    H.Store.setOrThrow=H.__memoryOriginalSetOrThrow;
+    delete H.__memoryOriginalSetOrThrow;
+  });
+  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]').click();
+  await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor({state:'detached'});
+  assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,2);
+  pass('Erfolgreiches Löschen wird erst nach bestätigtem Schreiben in der Oberfläche übernommen.');
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Seitenfehler im AI-Memory-Ablauf.');
+  console.log('HalDo AI Memory Chromium: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
