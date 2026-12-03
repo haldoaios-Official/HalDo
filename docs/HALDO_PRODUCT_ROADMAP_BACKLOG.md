@@ -470,7 +470,7 @@ Referenzen:
 - `js/haldo-living-identity.js` ist in `index.html` geladen. Es bietet Avatar-Modus-/Logo-Modus-/Emotions-/Aktivitätszustände, eine `logoPath`-Einstellung und sprech-/hör-/denkbezogene UI-Zustände. Das Modul ist aktuell keine nachgewiesene rigged 3D-Gesichts- oder Audio-Lip-Sync-Engine.
 - `js/haldo-identity-bridge.js` ist ebenfalls geladen und synchronisiert Identitäts-/Emotions-/Aktivitätsereignisse. Das allein animiert weder einen vollständigen 3D-Körper noch eine Gesangsperformance.
 - `js/haldo-human-3d-engine.js` enthält eine separate Three.js-r128-Engine mit GLTFLoader-/AnimationMixer-Ansatz und Modellpfad-Konfigurationen. Diese Datei wird in der aktuellen `index.html` nicht eingebunden; die referenzierten Pfade `assets/avatars/haldo-human.glb`, `haldo-cyborg.glb`, `haldo-android.glb` und `haldo-robot.glb` konnten über die GitHub-Dateiabfrage auf `main` nicht bestätigt werden. Sie werden deshalb nicht als vorhandene Avatar-Assets gezählt.
-- Die aktuelle `index.html` lädt hingegen `music-studio-pro.js` und `video-studio-pro.js`. Die Gap-Analyse beschreibt den derzeit nachgewiesenen Sequencer-/Projekt-/Import-/Vorschau-/Exportumfang und die noch offenen Produktionsfunktionen.
+- Die aktuelle `index.html` lädt hingegen `HalDo/apps/music-studio-pro/music-studio-pro.js` und `HalDo/apps/video-studio-pro/video-studio-pro.js`. Die Gap-Analyse beschreibt den derzeit nachgewiesenen Sequencer-/Projekt-/Import-/Vorschau-/Exportumfang und die noch offenen Produktionsfunktionen.
 - Im geprüften Quellcode wurde keine aktive Zuordnung von Gesangs-Audiospuren zu Avatar-Visemen, keine Mehrpersonen-/Chor-Bühne und keine Note-/Instrument-zu-Handanimationsspur nachgewiesen.
 
 **Konsequenz:** Vor einer Live-Performer-Implementierung müssen Asset-Status, tatsächliche Script-Reihenfolge, Three.js-Versionen, Voice-/Audioquelle, Render-Lifecycle und Berechtigungen geprüft werden. Die vorhandene LivingIdentity- und IdentityBridge-Implementierung bleibt erhalten; sie wird kontrolliert erweitert und nicht durch einen Parallelbau ersetzt.
@@ -507,7 +507,7 @@ Referenzen:
 Der letzte Struktur-Commit lautet `a5df7c61dd43d231b30916469f6ce521edf14ace`; der GitHub-Pages-Build/Deployment-Lauf #46901257098 ist erfolgreich. Das ist ein Deploymentnachweis für die Dokumentationsänderung, kein App-Funktionsnachweis.
 
 ### Nächster Arbeitsblock: Musikstudio und Videostudio
-Die aktuelle Gap-Analyse bleibt maßgeblich: `music-studio-pro.js` und `video-studio-pro.js` sind eigenständige aktive Module. Musik besitzt bereits Sequencer, Piano-Roll, Arrangement, Mixer, Web-Audio-Wiedergabe, WAV-/MIDI-Export und Projekt-JSON/Autosave. Offen sind insbesondere Audio-/Sample-Import, Aufnahme, Audio-Tracks/Wellenformen, MIDI-Import, Automation, Undo/Redo und erweiterte Instrument-/Effektketten.
+Die aktuelle Gap-Analyse bleibt maßgeblich: `HalDo/apps/music-studio-pro/music-studio-pro.js` und `HalDo/apps/video-studio-pro/video-studio-pro.js` sind eigenständige aktive Module. Musik besitzt bereits Sequencer, Piano-Roll, Arrangement, Mixer, Web-Audio-Wiedergabe, WAV-/MIDI-Export und Projekt-JSON/Autosave. Offen sind insbesondere Audio-/Sample-Import, Aufnahme, Audio-Tracks/Wellenformen, MIDI-Import, Automation, Undo/Redo und erweiterte Instrument-/Effektketten.
 
 Video besitzt bereits Clip-Import, Reihenfolge/Trim, Vorschau, Titel-Overlay, WebM-Export und Projektdatei. Offen sind insbesondere echte Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Transform/Crop, Farbkorrektur, Audio-Mixer/Wellenformen und belastbare Exportabnahme mit realen Quellclips.
 
@@ -524,7 +524,7 @@ Video besitzt bereits Clip-Import, Reihenfolge/Trim, Vorschau, Titel-Overlay, We
 
 ## 14. Technische Vorprüfung – Music Studio Audioimport (02.12.2026)
 
-### Befund im aktiven `music-studio-pro.js`
+### Befund im aktiven `HalDo/apps/music-studio-pro/music-studio-pro.js`
 - Das Projektmodell ist derzeit auf acht fest definierte Synth-/Drum-Spuren und deren Step-/Piano-Noten-Daten ausgelegt. Pattern und Arrangement referenzieren diese festen Track-IDs.
 - Die vorhandene Schaltfläche „Projekt öffnen“ liest ausschließlich HalDo-Projekt-JSON (`HalDoMusicStudioPro`, Formatversion 1). Sie ist kein Audio-/Sample-Import.
 - Der aktuelle Echtzeit- und WAV-Renderpfad plant Synth-/Drum-Noten über Web Audio; ein importiertes `AudioBuffer`, Sample-Track oder Audio-Clip-Modell ist im geprüften Modul nicht vorhanden.
@@ -641,7 +641,7 @@ Ein transportables Paket soll eine ZIP-Datei mit versioniertem Manifest, Projekt
 ### Status
 - **Paketvertrag:** Versioniertes Manifest, Projekt-JSON, separate Audio-Binärdateien, SHA-256, stabile Asset-IDs und sichere feste relative Medienpfade sind implementiert.
 - **Lokale ZIP-Abhängigkeit:** `@zip.js/zip.js@2.25.1`, BSD-3-Clause, als selbstständiges UMD-Browser-Bundle unter `assets/vendor/zipjs/zip-fs-native.min.js`; Lizenz und Provenienz in `assets/vendor/zipjs/LICENSE` und `README.md`. Bundle und Lizenz wurden per Upstream-Git-Blob-SHA geprüft. Kein CDN-Aufruf, kein externes WASM-File erforderlich.
-- **Portabilitätsservice:** `music-studio-portability.js` orchestriert die ZIP-Anfragen; `scripts/music-studio-portability-worker.js` führt ZIP-Lesen/Schreiben in einem Dedicated Worker durch und verwendet OPFS-Tempstreams. `index.html` lädt den Service vor `music-studio-pro.js`.
+- **Portabilitätsservice:** `HalDo/apps/music-studio-pro/music-studio-portability.js` orchestriert die ZIP-Anfragen; `HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js` führt ZIP-Lesen/Schreiben in einem Dedicated Worker durch und verwendet OPFS-Tempstreams. `index.html` lädt den Service vor `HalDo/apps/music-studio-pro/music-studio-pro.js`.
 - **UI:** HalDo Musik Studio Pro zeigt getrennte Aktionen `Projekt (JSON)`, `JSON laden`, `Projekt + Audio (ZIP)` und `Projekt + Audio laden`. JSON bleibt ein rückwärtskompatibler Export ohne Audio-Binärdaten; ZIP transportiert das vollständige Projekt mit den referenzierten Audiodateien.
 - **Paket- und Sicherheitslimits:** höchstens 200 Audio-Assets, 20 MiB pro Datei, 80 MiB Audio-Gesamtgröße und 96 MiB ZIP-Datei; Manifest max. 128 KiB, Projekt-JSON max. 2 MiB. Der Import prüft ZIP-Struktur, Eintragsanzahl, feste Dateipfade, doppelte/kollidierende Pfade, deklarierte und tatsächlich entpackte Größen, CRC32 und SHA-256. Audio-Dateien werden vor der Übernahme erneut decodiert.
 - **IndexedDB-Übernahme:** Medien werden zunächst mit neuen IDs in einer kontrollierten IndexedDB-Write-Transaktion hinzugefügt. Erst danach wird der Projektzustand in `H.Store` übernommen. Ein echter `QuotaExceededError` beim Anlegen des Audio-Datensatzes bricht die IndexedDB-Transaktion atomar ab. Schlägt das Speichern des Projektzustands fehl, werden die neu angelegten Medien-IDs wieder aus IndexedDB gelöscht; die bestehenden Assets und der vorherige Projektzustand bleiben erhalten.
