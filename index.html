@@ -7261,9 +7261,9 @@ HalDo.Lab = {
 };
 
 HalDo.MentalHealth = {
-  open() {
+  open(title) {
     let breathing;
-    miniApp('🧘 Mental Health', `
+    miniApp(title || '🧘 Mental Health', `
       <div style="padding:6px;text-align:center">
         <div style="padding:16px;background:rgba(180,120,255,.1);border-radius:16px;border:1px solid rgba(180,120,255,.3);margin-bottom:14px">
           <div style="font-size:44px">🌬</div>
@@ -7303,6 +7303,12 @@ HalDo.MentalHealth = {
       };
       document.getElementById('mh-start').onclick = start;
     }, 100);
+  }
+};
+
+HalDo.Breathing = {
+  open() {
+    return HalDo.MentalHealth.open('🌬️ HalDo Atemübung Pro');
   }
 };
 
@@ -9263,7 +9269,7 @@ const GENERIC_DESC = {
 /* Auto-generate alle HalDo-App-IDs die noch KEIN .open() haben */
 (function autoGenerateAll() {
   const featured = HalDo.Registry?.featured || [];
-  const implemented = new Set(['tasks','notes','habits','goals','journal','calendar','geo-quiz','ezidi','fahrschule','traffic','navigation',
+  const implemented = new Set(['tasks','notes','habits','goals','journal','calendar','geo-quiz','breathing','ezidi','fahrschule','traffic','navigation',
     'music','calculator','weather','arztbuch','api-keys','translator','settings','app-registry','avatar','chat','timer','password',
     'dashboard','memory','ai-memory','mood','sleep','water','pomodoro','filemanager','camera','voicememo','clipboard',
     'vocab','flashcards','ptable','mathsolver','stats','stats2','health','finance','travel','devtools',
@@ -12979,7 +12985,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     'music':'Music','arztbuch':'Arztbuch','api-keys':'ApiKeys','translator':'Translator','dashboard':'Dashboard','memory':'Memory','ai-memory':'Memory','mood':'Mood','sleep':'Sleep','water':'Water','pomodoro':'Pomodoro',
     'filemanager':'FileManager','camera':'Camera','voicememo':'VoiceMemos','clipboard':'Clipboard','vocab':'Vocab','flashcards':'Flashcards','ptable':'PeriodicTable','mathsolver':'MathSolver','stats':'Stats','stats2':'Stats',
     'health':'Health','finance':'Finance','travel':'Travel','devtools':'DevTools','code-editor':'CodeEditor','terminal':'Terminal','api-tester':'ApiTester','debugger':'Debugger','budget':'Budget','crypto':'Crypto','currency':'Currency','loan':'Loan','tax':'Tax',
-    'trip':'TripPlanner','packing':'Packing','phrasebook':'Phrasebook','wonders':'Wonders','symptom':'SymptomChecker','meds':'Meds','emergency':'Emergency','anatomy':'Anatomy','fitness':'Fitness','nutrition':'Nutrition','impfungen':'Impfungen','lab':'Lab','mental':'MentalHealth','healthcalc':'Nutrition',
+    'trip':'TripPlanner','packing':'Packing','phrasebook':'Phrasebook','wonders':'Wonders','symptom':'SymptomChecker','meds':'Meds','emergency':'Emergency','anatomy':'Anatomy','fitness':'Fitness','nutrition':'Nutrition','impfungen':'Impfungen','lab':'Lab','mental':'MentalHealth','breathing':'Breathing','healthcalc':'Nutrition',
     'bildung':'Bildung','arbeit':'Arbeit','medien':'Medien','notizen':'Notizen','online':'Online','mathe':'MatheTrainer','deutsch':'DeutschTrainer','geschichte':'GeschichteQuiz','physik':'Physik','biologie':'Biologie','geoquiz':'GeoQuiz','geo-quiz':'GeoQuiz','rechtschreibung':'Rechtschreibung','iq':'IQTest','lesen':'Leseverstehen','geometrie':'Geometrie',
     'job-search':'JobSearch','bewerbung':'Bewerbung','zeiterfassung':'Zeiterfassung','projekte':'Projekte','meeting':'MeetingNotizen','gehalt':'Gehalt','report':'ReportGen','absence':'Absence','podcasts':'Podcasts','radio':'Radio','mediathek':'Mediathek','streaming':'Streaming','video':'VideoPlayer','gallery':'Gallery','sticky':'StickyNotes','bookmarks':'Bookmarks','reading':'ReadingList','browser':'Browser','cloud':'Cloud','downloads':'Downloads','search':'Search','social':'Social','news':'News','network-info':'NetworkInfo',
     'contacts':'KontaktePro','documents':'DokumentePro','dokumente':'DokumentePro','reminders':'Reminders','shopping':'Shopping','update-center':'UpdateCenter','backup-recovery':'BackupRecovery',
