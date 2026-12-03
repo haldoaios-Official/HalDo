@@ -19,44 +19,61 @@
     var url=new URL('scripts/music-studio-portability-worker.js',global.location.href);
     return new global.Worker(url.href,{type:'classic'});
   }
-  function request(type,payload){
-    return new Promise(function(resolve,reject){
-      var worker;
-      try{worker=makeWorker();}catch(e){reject(e);return;}
-      var requestId='haldo-zip-'+Date.now().toString(36)+'-'+(++requestSerial);
-      var settled=false;
-      var timeout=global.setTimeout(function(){
-        finish(new Error('ZIP-Verarbeitung dauert zu lange; es wurde keine Projektänderung übernommen.'));
-      },300000);
-      function finish(err,value){
-        if(settled)return;
-        settled=true;
-        global.clearTimeout(timeout);
-        worker.onmessage=null;worker.onerror=null;
-        try{worker.terminate();}catch(e){}
-        if(err)reject(err);else resolve(value);
-      }
-      worker.onmessage=function(event){
-        var message=event.data||{};
-        if(message.requestId!==requestId)return;
-        if(!message.success){
-          var e=new Error(message.error||'ZIP-Verarbeitung fehlgeschlagen.');
-          e.name=message.errorName||'Error';
-          finish(e);
-          return;
-        }
-        finish(null,message.result);
-      };
-      worker.onerror=function(event){
-        finish(new Error(event.message||'ZIP-Worker ist fehlgeschlagen.'));
-      };
-      try{
-        var data=Object.assign({type:type,requestId:requestId},payload||{});
-        worker.postMessage(data);
-      }catch(e){finish(e);}
-    });
+  function makeAbortError(){
+    var e=new Error('ZIP-Verarbeitung wurde abgebrochen.');
+    e.name='AbortError';
+    return e;
   }
-
+  function request(type,payload,onProgress){
+    var worker;
+    try{worker=makeWorker();}catch(e){var failed=Promise.reject(e);failed.cancel=function(){};return failed;}
+    var requestId='haldo-zip-'+Date.now().toString(36)+'-'+(++requestSerial);
+    var settled=false,cancelRequested=false,pendingError=null,timeout=null,hardTimeout=null;
+    var resolveTask,rejectTask;
+    function finish(err,value){
+      if(settled)return;
+      settled=true;
+      global.clearTimeout(timeout);global.clearTimeout(hardTimeout);
+      worker.onmessage=null;worker.onerror=null;
+      try{worker.terminate();}catch(e){}
+      if(err)rejectTask(err);else resolveTask(value);
+    }
+    function sendCancel(reason){
+      if(settled)return;
+      if(!cancelRequested){
+        cancelRequested=true;pendingError=reason||makeAbortError();
+        try{worker.postMessage({type:'cancel',requestId:requestId});}
+        catch(e){finish(pendingError);return;}
+      }
+      global.clearTimeout(hardTimeout);
+      hardTimeout=global.setTimeout(function(){finish(pendingError||makeAbortError());},15000);
+    }
+    var task=new Promise(function(resolve,reject){resolveTask=resolve;rejectTask=reject;});
+    task.cancel=function(){sendCancel(makeAbortError());};
+    timeout=global.setTimeout(function(){
+      sendCancel(new Error('ZIP-Verarbeitung dauerte zu lange; der Worker-Abbruch wurde angefordert.'));
+    },300000);
+    worker.onmessage=function(event){
+      var message=event.data||{};
+      if(message.requestId!==requestId)return;
+      if(message.progress){
+        if(typeof onProgress==='function'){try{onProgress(message.progress);}catch(e){}}
+        return;
+      }
+      if(!message.success){
+        var e=new Error(message.error||'ZIP-Verarbeitung fehlgeschlagen.');
+        e.name=message.errorName||'Error';
+        finish(pendingError||e);
+        return;
+      }
+      if(cancelRequested){finish(pendingError||makeAbortError());return;}
+      finish(null,message.result);
+    };
+    worker.onerror=function(event){finish(pendingError||new Error(event.message||'ZIP-Worker ist fehlgeschlagen.'));};
+    try{worker.postMessage(Object.assign({type:type,requestId:requestId},payload||{}));}
+    catch(e){finish(e);}
+    return task;
+  }
   function asBlob(record,asset){
     if(!record||!record.data)error('Audio-Datei fehlt im lokalen Speicher: '+asset.name);
     var blob=record.data instanceof Blob
@@ -68,55 +85,51 @@
     return blob;
   }
 
-  async function exportProject(payload,getRecord){
-    if(!payload||payload.app!==APP_ID||payload.formatVersion!==FORMAT_VERSION||
-       !payload.project||!Array.isArray(payload.project.audioAssets)){
-      error('Das aktuelle Projekt hat ein nicht unterstütztes Format.');
-    }
-    if(typeof getRecord!=='function')error('Lokaler Audiozugriff wurde nicht bereitgestellt.');
-    var assets=payload.project.audioAssets;
-    if(assets.length>MAX_ASSET_COUNT)error('Maximal 200 Audio-Dateien pro Projekt.');
-    var prepared=[],total=0,ids=new Set();
-    for(var i=0;i<assets.length;i++){
-      var asset=assets[i];
-      if(!asset||typeof asset.id!=='string'||!asset.id||ids.has(asset.id))error('Projekt enthält ungültige oder doppelte Audio-IDs.');
-      ids.add(asset.id);
-      if(!Number.isInteger(Number(asset.size))||Number(asset.size)<44||Number(asset.size)>MAX_ASSET_BYTES) {
-        error('Audio-Dateigröße überschreitet 20 MiB: '+String(asset.name||asset.id));
+  function exportProject(payload,getRecord,onProgress){
+    var workerTask=null,cancelled=false;
+    var task=(async function(){
+      if(!payload||payload.app!==APP_ID||payload.formatVersion!==FORMAT_VERSION||
+         !payload.project||!Array.isArray(payload.project.audioAssets)){
+        error('Das aktuelle Projekt hat ein nicht unterstütztes Format.');
       }
-      total+=Number(asset.size);
-      if(total>MAX_TOTAL_MEDIA_BYTES)error('Audio-Gesamtgröße überschreitet 80 MiB.');
-      var record=await getRecord(asset.id);
-      var blob=asBlob(record,asset);
-      if(record.name!==asset.name||Number(record.size)!==Number(asset.size)) {
-        error('Lokale Audio-Metadaten stimmen nicht mit dem Projekt überein: '+asset.name);
+      if(typeof getRecord!=='function')error('Lokaler Audiozugriff wurde nicht bereitgestellt.');
+      var assets=payload.project.audioAssets;
+      if(assets.length>MAX_ASSET_COUNT)error('Maximal 200 Audio-Dateien pro Projekt.');
+      var prepared=[],total=0,ids=new Set();
+      for(var i=0;i<assets.length;i++){
+        if(cancelled)throw makeAbortError();
+        var asset=assets[i];
+        if(!asset||typeof asset.id!=='string'||!asset.id||ids.has(asset.id))error('Projekt enthält ungültige oder doppelte Audio-IDs.');
+        ids.add(asset.id);
+        if(!Number.isInteger(Number(asset.size))||Number(asset.size)<44||Number(asset.size)>MAX_ASSET_BYTES) {
+          error('Audio-Dateigröße überschreitet 20 MiB: '+String(asset.name||asset.id));
+        }
+        total+=Number(asset.size);
+        if(total>MAX_TOTAL_MEDIA_BYTES)error('Audio-Gesamtgröße überschreitet 80 MiB.');
+        var record=await getRecord(asset.id);
+        if(cancelled)throw makeAbortError();
+        var blob=asBlob(record,asset);
+        if(record.name!==asset.name||Number(record.size)!==Number(asset.size)) {
+          error('Lokale Audio-Metadaten stimmen nicht mit dem Projekt überein: '+asset.name);
+        }
+        prepared.push({id:asset.id,name:asset.name,type:asset.type||record.type||'application/octet-stream',size:Number(asset.size),duration:Number(asset.duration),channels:Number(asset.channels),sampleRate:Number(asset.sampleRate),blob:blob});
+        record=null;
       }
-      prepared.push({
-        id:asset.id,
-        name:asset.name,
-        type:asset.type||record.type||'application/octet-stream',
-        size:Number(asset.size),
-        duration:Number(asset.duration),
-        channels:Number(asset.channels),
-        sampleRate:Number(asset.sampleRate),
-        blob:blob
-      });
-      // Drop the IndexedDB record (which may hold an ArrayBuffer copy) before
-      // retrieving the next asset. The ZIP worker receives Blob references.
-      record=null;
-    }
-    var result=await request('export',{payload:payload,assets:prepared});
-    if(!result||!(result.archive instanceof Blob)||result.archive.size>MAX_ARCHIVE_BYTES) {
-      error('ZIP-Export hat kein gültiges Archiv zurückgegeben.');
-    }
-    return result;
+      if(cancelled)throw makeAbortError();
+      workerTask=request('export',{payload:payload,assets:prepared},onProgress);
+      if(cancelled)workerTask.cancel();
+      var result=await workerTask;
+      if(!result||!(result.archive instanceof Blob)||result.archive.size>MAX_ARCHIVE_BYTES)error('ZIP-Export hat kein gültiges Archiv zurückgegeben.');
+      return result;
+    })();
+    task.cancel=function(){cancelled=true;if(workerTask&&typeof workerTask.cancel==='function')workerTask.cancel();};
+    return task;
   }
-
-  async function importProject(file){
+  function importProject(file,onProgress){
     if(!(file instanceof Blob)||file.size<22||file.size>MAX_ARCHIVE_BYTES) {
       error('ZIP-Datei fehlt, ist beschädigt oder überschreitet 96 MiB.');
     }
-    return request('import',{file:file});
+    return request('import',{file:file},onProgress);
   }
 
   var api={
