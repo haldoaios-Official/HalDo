@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const systemCenter = readFileSync(new URL('../js/haldo-system-center.js', import.meta.url), 'utf8');
-const jarvis = readFileSync(new URL('../js/haldo-jarvis.js', import.meta.url), 'utf8');
+const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
+const jarvis = readFileSync(new URL('../HalDo/apps/jarvis/haldo-jarvis.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -120,7 +120,7 @@ assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant
 assert.match(jarvis, /H\.Master\.getCategoryApps = function \(letter\)/, 'Jarvis must extend the A-Z category through the shared master mapping');
 assert.match(jarvis, /risk:'confirm'/, 'Jarvis must provide an explicit confirmation-gated skill example');
 assert.match(jarvis, /risk:'blocked'/, 'Jarvis must demonstrate blocked unsafe skill handling');
-assert.ok(html.includes('./js/haldo-jarvis.js'), 'The main shell must load the standalone Jarvis module');
+assert.ok(html.includes('./apps/jarvis/haldo-jarvis.js'), 'The main shell must load the standalone Jarvis module');
 assert.match(html, /'jarvis'\s*:\s*'Jarvis'/, 'The final central dispatcher must route the Jarvis Registry ID');
 assert.match(html, /'jarvis':'HalDo Jarvis AI Pro Max'/, 'The app-specific welcome must identify HalDo Jarvis AI Pro Max');
 assert.doesNotMatch(html, /if\(\/cyborg\|jarvis\/\.test\(q\)\)/, 'The shared voice parser must not misroute Jarvis to the Cyborg-only avatar');
@@ -133,7 +133,7 @@ assert.match(systemCenter, /entries\.concat\(\[\{ id: 'system-center', name: 'Ha
   'System Center must add exactly one app entry under category S');
 assert.match(systemCenter, /H\.SystemV157 && typeof H\.SystemV157\.routes === 'function'/,
   'The function audit must inspect the main dispatcher route list');
-assert.ok(html.includes('./js/haldo-system-center.js'),
+assert.ok(html.includes('./apps/system-center/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
