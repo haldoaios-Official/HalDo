@@ -26,6 +26,7 @@ on:
       - 'js/haldo-jarvis.js'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-budget-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
@@ -74,3 +75,6 @@ jobs:
         run: node --check js/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
         run: node scripts/test-jarvis-app-browser.mjs
+      - name: Run HalDo Budget storage and validation regression
+        run: node scripts/test-budget-storage-browser.mjs
+
