@@ -115,10 +115,10 @@ try{
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
   const readSkillRow=appRoot.locator('.hdj-skill').filter({hasText:'Systemstatus lesen'});
   await readSkillRow.waitFor();
-  assert.match(await readSkillRow.textContent(),/Berechtigung:\\s*system\\.read/);
+  assert.match(await readSkillRow.textContent(),/Berechtigung:\s*system\.read/);
   const confirmSkillRow=appRoot.locator('.hdj-skill').filter({hasText:'CI-Bestätigungsprobe'});
   await confirmSkillRow.waitFor();
-  assert.match(await confirmSkillRow.textContent(),/Berechtigung:\\s*system\\.modify/);
+  assert.match(await confirmSkillRow.textContent(),/Berechtigung:\s*system\.modify/);
   assert.equal(await appRoot.getByText('Bestätigung',{exact:true}).count(), 2,
     'The skill list must show both explicit confirmation-gated skills.');
   assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 2,
