@@ -57,6 +57,13 @@ try {
     window.HalDo.VoiceHub && document.querySelector("#haldoVoiceHub")
   ), null, { timeout:30000 });
 
+  const firstWelcome = page.locator("#haldo-v161-welcome");
+  if (await firstWelcome.count()) {
+    await firstWelcome.locator(".h161-button").waitFor({state:"visible",timeout:10000});
+    await firstWelcome.locator(".h161-button").first().click();
+    await firstWelcome.waitFor({state:"detached",timeout:10000});
+  }
+
   const initial = await page.evaluate(() => {
     const status = window.HalDo.Control.status();
     return {
