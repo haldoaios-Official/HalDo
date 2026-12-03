@@ -369,6 +369,31 @@ try {
   assert.equal(preTamperState.audioAssets.length,0);
   pass('Music Studio ZIP: manipulierte Audiodaten werden anhand der SHA-256-Prüfsumme vor dem Import abgewiesen.');
 
+  // Simulate the real IndexedDB quota failure at object-store insertion.
+  // The write transaction must abort atomically before any new audio record is committed.
+  await restore.page.evaluate(()=>{
+    window.__haldoNativeIdbAdd=IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add=function(value,key){
+      if(value&&value.name==='haldo-440hz-portable.wav') {
+        throw new DOMException('Injected IndexedDB quota exceeded','QuotaExceededError');
+      }
+      return window.__haldoNativeIdbAdd.call(this,value,key);
+    };
+  });
+  await restore.root.locator('#hdms-portable-file').setInputFiles({
+    name:'indexeddb-quota-fail.haldo-music.zip',mimeType:'application/zip',buffer:zipBytes
+  });
+  await restore.root.locator('#hdms-status').filter({hasText:/Browserspeicher ist voll.*QuotaExceededError/}).waitFor();
+  await restore.page.evaluate(()=>{
+    IDBObjectStore.prototype.add=window.__haldoNativeIdbAdd;
+    delete window.__haldoNativeIdbAdd;
+  });
+  assert.deepEqual(await readIndexedDbAssets(restore.page),baselineRows,
+    'IndexedDB quota error must not leave staged audio files.');
+  assert.equal((await readProjectStore(restore.page)).audioAssets.length,0,
+    'IndexedDB quota error must preserve the previous project state.');
+  pass('Music Studio ZIP: echter IndexedDB-QuotaExceededError bricht die Asset-Transaktion atomar ab.');
+
   // Simulate local project-store quota failure after media staging. The staged
   // media IDs must be removed, the sentinel asset must remain unchanged, and
   // the previous project in H.Store must remain intact.
