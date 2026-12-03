@@ -18,6 +18,7 @@ on:
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-visual-assets-contract.mjs'
       - 'scripts/test-system-center-main.mjs'
       - 'scripts/test-safe-math-engine.mjs'
       - 'scripts/test-code-editor-sandbox.mjs'
@@ -58,6 +59,8 @@ jobs:
         run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
+      - name: Validate visual assets and System Center canonical module integration
+        run: node scripts/test-visual-assets-contract.mjs
       - name: Validate app-specific acceptance evidence and fail-closed release gates
         run: node scripts/test-app-acceptance-gate.mjs
       - name: Require source-backed triage for unresolved A-Z plan IDs
