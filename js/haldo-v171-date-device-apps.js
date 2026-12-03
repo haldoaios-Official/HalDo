@@ -398,20 +398,6 @@
     }
   });
 
-  if (H.Master && typeof H.Master.getCategoryApps === 'function') {
-    var previousCategoryApps = H.Master.getCategoryApps.bind(H.Master);
-    H.Master.getCategoryApps = function (key) {
-      var existing = previousCategoryApps(key) || [];
-      var additions = appDefinitions.filter(function (app) {
-        return (app.id === 'datecalc' && key === 'D') || (app.id === 'device-info' && key === 'X');
-      }).map(function (app) { return { id:app.id, name:app.title, icon:app.icon }; });
-      var merged = existing.concat(additions);
-      return merged.filter(function (item, index) {
-        return merged.findIndex(function (other) { return other.id === item.id; }) === index;
-      });
-    };
-  }
-
   H.Master = H.Master || {};
   H.Master.version = BUILD;
   H.Master.namedCoreApps = H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured.length : 0;
