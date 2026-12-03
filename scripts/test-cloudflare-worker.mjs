@@ -61,7 +61,7 @@ async function call(path, method = "GET", body) {
 {
   const request = new Request("https://haldo-test.example/api/haldo/jarvis/v1/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Origin": "https://haldo-test.example" },
     body: JSON.stringify({ apiVersion: 1, messages: [{ role: "user", content: "private test" }] })
   });
   const response = await worker.fetch(request, env);
@@ -70,6 +70,26 @@ async function call(path, method = "GET", body) {
   assert.deepEqual(payload, { ok: false, code: "backend_not_configured" });
   assert.equal(request.bodyUsed, false, "Die geschützte Chat-Anfrage darf vor Backend-Freigabe nicht gelesen werden.");
   assert.equal(calls.length, 1, "API-Aufrufe dürfen nicht an Static Assets weitergereicht werden.");
+
+  const wrongOriginRequest = new Request("https://haldo-test.example/api/haldo/jarvis/v1/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Origin": "https://attacker.example" },
+    body: JSON.stringify({ apiVersion: 1, messages: [{ role: "user", content: "cross-origin test" }] })
+  });
+  const wrongOrigin = await worker.fetch(wrongOriginRequest, env);
+  assert.equal(wrongOrigin.status, 403);
+  assert.deepEqual(await wrongOrigin.json(), { ok: false, code: "origin_rejected" });
+  assert.equal(wrongOriginRequest.bodyUsed, false, "Cross-origin request bodies must be rejected unread.");
+
+  const noOriginRequest = new Request("https://haldo-test.example/api/haldo/jarvis/v1/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ apiVersion: 1, messages: [{ role: "user", content: "missing origin test" }] })
+  });
+  const noOrigin = await worker.fetch(noOriginRequest, env);
+  assert.equal(noOrigin.status, 403);
+  assert.deepEqual(await noOrigin.json(), { ok: false, code: "origin_rejected" });
+  assert.equal(noOriginRequest.bodyUsed, false, "Origin-less request bodies must be rejected unread.");
 }
 
 // Methods, unknown API routes, and absent asset bindings fail explicitly.
@@ -143,5 +163,6 @@ async function call(path, method = "GET", body) {
 console.log("PASS Cloudflare Worker routes fail closed until backend configuration exists.");
 console.log("PASS Static site requests are delegated to the Assets binding.");
 console.log("PASS API requests cannot fall through to static assets or expose chat content.");
+console.log("PASS Chat rejects missing or cross-origin Origin headers before reading request bodies.");
 console.log("PASS Wrangler asset routing and required HalDo runtime assets are present.");
 console.log("HalDo Cloudflare Worker: 4/4 test groups passed.");
