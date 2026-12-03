@@ -115,9 +115,9 @@ for (const entry of projectCatalog.entries) {
 const trackedProjectFiles = execFileSync('git', ['ls-files', '-z'], { cwd: fileURLToPath(root) })
   .split('\0').filter(Boolean).filter(path => path !== 'project-catalog.json').sort();
 assert.deepEqual(projectCatalog.entries.map(entry => entry.path).sort(), trackedProjectFiles, 'Project catalog must exactly match tracked files except its own self-index file');
-const directLocalScripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)]
-  .map(match => match[1].replace(/^\\.\\//, ''))
-  .filter(path => !/^https?:/.test(path))
+const directLocalScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
+  .map(match => match[1].startsWith('./') ? match[1].slice(2) : match[1])
+  .filter(path => !path.startsWith('http://') && !path.startsWith('https://'))
   .map(path => path.startsWith('apps/') ? 'HalDo/' + path : path)
   .sort();
 const catalogLoadedScripts = projectCatalog.entries.filter(entry => entry.status === 'loaded-in-shell').map(entry => entry.path).sort();
