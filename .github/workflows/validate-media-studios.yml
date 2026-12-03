@@ -16,6 +16,7 @@ on:
       - 'scripts/profile-zip-js-memory-browser.mjs'
       - 'scripts/profile-zip-js-opfs-browser.mjs'
       - 'scripts/zip-js-opfs-worker.mjs'
+      - 'scripts/check-zip-js-package.mjs'
       - '.github/workflows/validate-media-studios.yml'
   pull_request:
     branches: [main]
@@ -59,6 +60,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright web-jszipp@1.0.8 @zip.js/zip.js@2.25.1
           npx playwright install --with-deps chromium
+      - name: Verify pinned zip.js package integrity and license
+        run: node scripts/check-zip-js-package.mjs
       - name: Test isolated ZIP portability prototype
         run: node scripts/test-zip-portability-prototype.mjs
       - name: Test ZIP security fixtures
