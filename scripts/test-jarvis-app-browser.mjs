@@ -142,6 +142,14 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-jarvis-ai-response]')?.textContent.includes('Antwort aus der sicheren HalDo-Proxy-Simulation'));
   assert.equal(await page.evaluate(()=>window.__jarvisProviderUICalls),1);
   pass('Jarvis sendet eine externe KI-Frage erst nach sichtbarer Bestätigung; Ablehnung erzeugt keinen Netzaufruf.');
+  await appRoot.locator('[data-jarvis-tab="settings"]').click();
+  await page.evaluate(()=>{
+    window.fetch=async()=>new Response(JSON.stringify({status:'ok',service:'haldo-jarvis-provider',apiVersion:1}),{status:200,headers:{'Content-Type':'application/json'}});
+  });
+  await appRoot.locator('[data-jarvis-provider-probe]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-jarvis-provider-feedback]')?.textContent.includes('erreichbar'));
+  assert.equal((await appRoot.locator('[data-jarvis-backend-state]').textContent()).trim(),'reachable');
+  pass('Die Jarvis-Einstellungen prüfen die feste Serverroute und zeigen den zurückgemeldeten Verbindungsstatus an.');
 
   const providerInitial=await page.evaluate(()=>({
     state:window.HalDo.JarvisProvider.status().state,
@@ -282,6 +290,21 @@ try{
       window.fetch=async()=>{throw new TypeError('raw network url and token');};
       const networkError=await provider.chat([{role:'user',content:'Offline prüfen'}]);
       out.networkError={status:networkError.status,message:networkError.message};
+
+      const originalSetTimeout=window.setTimeout;
+      const originalClearTimeout=window.clearTimeout;
+      window.setTimeout=function(callback){callback();return 654;};
+      window.clearTimeout=function(){};
+      window.fetch=function(url,init){
+        return new Promise((resolve,reject)=>{
+          if(init.signal.aborted){reject(new DOMException('aborted','AbortError'));return;}
+          init.signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError')),{once:true});
+        });
+      };
+      const chatTimeout=await provider.chat([{role:'user',content:'Timeout prüfen'}]);
+      out.chatTimeout={status:chatTimeout.status,message:chatTimeout.message};
+      window.setTimeout=originalSetTimeout;
+      window.clearTimeout=originalClearTimeout;
     } finally {
       window.fetch=originalFetch;
       endpoint.remove();
@@ -315,6 +338,7 @@ try{
   assert.deepEqual(providerChatTests.serverError.status,'server-error');
   assert.deepEqual(providerChatTests.invalidResponse.status,'invalid-response');
   assert.deepEqual(providerChatTests.networkError.status,'unreachable');
+  assert.deepEqual(providerChatTests.chatTimeout,{status:'timeout',message:'Zeitüberschreitung bei der KI-Anfrage.'});
   assert.ok(!JSON.stringify(providerChatTests).match(/provider credentials leaked|raw provider details|raw server trace|raw network url and token/));
   pass('Chat sendet nur validierte Nachrichten an die same-origin Proxy-Route, mit Sitzung/CSRF und ohne Provider-Key oder Authorization-Header.');
   pass('Provider-Chat behandelt fehlende Sitzung, ungültige Anfrage, 401/403, 429, 5xx, ungültiges JSON und Netzwerkausfall mit redigierten Meldungen.');

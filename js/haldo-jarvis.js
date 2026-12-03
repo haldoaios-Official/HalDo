@@ -487,7 +487,7 @@
       var approved = false;
       try {
         approved = typeof global.confirm === 'function' &&
-          global.confirm('HalDo Jarvis – externe KI-Anfrage\\n\\nDeine Frage wird an den gleich-originigen HalDo-Server übertragen.\\nProvider-Schlüssel bleiben auf dem Server.\\n\\nJetzt einmalig senden?');
+          global.confirm('HalDo Jarvis – externe KI-Anfrage\n\nDeine Frage wird an den gleich-originigen HalDo-Server übertragen.\nProvider-Schlüssel bleiben auf dem Server.\n\nJetzt einmalig senden?');
       } catch (_) { approved = false; }
       if (!approved) {
         if (output) { output.textContent = 'Nicht freigegeben. Es wurde nichts gesendet.'; output.dataset.state = ''; }
