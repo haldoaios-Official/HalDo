@@ -1,0 +1,54 @@
+# HalDo 3D Anatomie Pro Max – GLB-Bestandsaudit
+
+**Repository:** `haldoaios-Official/HalDo`  
+**Inventar-Basiscommit:** `162fcf71bb1f8bd5219861996725cad57e19a9aa`  
+**Prüfdatum:** 03.12.2026  
+**Status:** Git-Bestandsaufnahme; kein Nachweis klinischer Vollständigkeit.
+
+## Ergebnis der Pfad- und Dateibestandsaufnahme
+
+Der Git-Baum enthält **537 GLB-Dateien** mit insgesamt 36.41 MiB. Davon liegen 536 unter `models/`; eine weitere GLB-Datei liegt im Repository-Hauptverzeichnis.
+
+| Pfadkandidat | GLB-Dateien | Größe | Status |
+|---|---:|---:|---|
+| `models/adult_male/` | 179 | 9.62 MiB | Ordnername als Profilkandidat, Inhalt nicht geprüft |
+| `models/adult_male/adult_female/` | 179 | 11.27 MiB | verschachtelter Profilkandidat, nicht fachlich bestätigt |
+| `models/adult_male/adult_female/baby.glb/` | 178 | 11.23 MiB | verschachtelter Profilkandidat; `baby.glb` ist Teil des Ordnerpfads |
+| `female-base-mesh-base_female.glb` | 1 | 4.29 MiB | Root-Datei, Profilzuordnung ungeklärt |
+
+In den drei Profilkandidaten wurden 179 unterschiedliche dateibasierte Strukturkennungen gefunden. Die Namen sind überwiegend Knochenbezeichnungen. **Dateiname bedeutet nicht, dass die GLB-Datei tatsächlich genau diese Anatomie enthält.**
+
+Bei den wiederholten Dateinamen unterscheiden sich die Git-Blob-IDs zwischen den Profilordnern; es handelt sich also nicht um byte-identische Git-Dateiobjekte. Das sagt jedoch nichts darüber aus, ob die Modelle anatomisch richtig, vollständig, lizenziert oder zueinander passend sind.
+
+## Konkrete Pfadprobleme im vorhandenen Katalog
+
+`models/catalog.js` verweist derzeit auf diese Wurzeln:
+
+- `adult_male` → `./models/adult_male`: vorhanden.
+- `adult_female` → `./models/adult_female`: **nicht vorhanden**. GLB-Dateien mit diesem Ordnernamen liegen tatsächlich unter `./models/adult_male/adult_female`.
+- `infant` → `./models/infant`: **nicht vorhanden**. Der entsprechende Pfadkandidat liegt unter `./models/adult_male/adult_female/baby.glb`.
+- `neonate` → `./models/neonate`: **nicht vorhanden**; kein entsprechender GLB-Pfad im geprüften Baum.
+
+Der Modell-Loader verwendet zusätzlich `models/manifest.json` und `models/sources.json`. Beide Dateien fehlen im geprüften Git-Baum. Damit sind der vorgesehene Manifest-/Quellregister-Ladeweg und die zugehörige Validierung nicht einsatzbereit.
+
+## Bedeutung für die derzeitige 3D-Anatomie-App
+
+Der aktive 3D-Viewer in `index.html` zeigt eine Auswahl von nur elf fest eingetragenen GLB-Pfaden. Der bestehende Browser-Test bestätigt, dass ein lokales Modell sichtbar geladen und mit dem Viewer bedient wird. Er bestätigt **nicht**, dass alle 179 Knochen-IDs je Profil geladen werden oder dass das gesamte menschliche Skelett, geschweige denn Muskeln, Organe, Gefäße, Nerven, Haut und Organsysteme, vollständig vorhanden sind.
+
+Die Git-Bestandsaufnahme belegt nur Pfade, Dateigrößen und Git-Blob-IDs. Sie liest keine GLB-Binärdateien aus und validiert keine GLB-Header, Nodes, Meshes, Materialien, Transformationen, Einheiten, Geometrie, Anatomie, Lizenz oder medizinische Qualität.
+
+## Nächste technische Prüfschritte
+
+1. GLB-Binärdateien einzeln lesen und Header/Version/JSON-Chunk/Nodes/Meshes/Materialien/Bounds und Decoderanforderungen protokollieren.
+2. Jedes der drei verschachtelten Dateisets auf Profilzugehörigkeit, Einheiten, Positionierung und anatomische Passform prüfen. Die Ordnernamen allein gelten nicht als Freigabe.
+3. Urheber, Quelle, Lizenz, Version und Nutzungsrechte pro Asset nachweisen; unbekannte Angaben bleiben offen.
+4. `models/manifest.json` und `models/sources.json` erst nach der Quellen- und Profilprüfung gemäß dem bestehenden Schema erzeugen.
+5. Die vorhandenen Dateipfade des Katalogs korrigieren, anschließend den Loader auf ein ausgewähltes Profil testen und erst danach Modelle kombinieren.
+6. Ein anatomisches Soll-/Ist-Inventar für Knochen, Muskeln, Nerven, Gefäße, Organe, Haut und weitere Gewebe aufbauen. Fehlende Systeme werden ausdrücklich als fehlend ausgewiesen.
+
+## Dateien
+
+- Maschinenlesbares Inventar: `models/asset-inventory.json`
+- Inventar-Prüfskript: `scripts/test-anatomy-asset-inventory.mjs`
+
+**Freigabestatus:** Die Anatomie bleibt eine teilweise integrierte 3D-Anwendung. Dieses Audit gibt weder Anatomie-Assets noch das vollständige HalDo 3D Anatomie Pro Max Professional frei.
