@@ -71,15 +71,18 @@ try{
 
   const permissionProbe=await page.evaluate(async()=>{
     const H=window.HalDo;
-    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){return 'freigegeben';}});
-    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
+    window.__jarvisConfirmRuns=0;
+    window.__jarvisBlockedRuns=0;
+    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){window.__jarvisConfirmRuns++;return 'freigegeben';}});
+    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){window.__jarvisBlockedRuns++;return 'darf nicht ausgeführt werden';}});
     const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
-    const approved=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
+    const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
     const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
-    return {denied:denied.status,approved:approved.status,approvedResult:approved.result,blocked:blocked.status};
+    return {denied:denied.status,booleanBypass:booleanBypass.status,blocked:blocked.status,
+      confirmRuns:window.__jarvisConfirmRuns,blockedRuns:window.__jarvisBlockedRuns};
   });
-  assert.deepEqual(permissionProbe,{denied:'confirmation-required',approved:'completed',approvedResult:'freigegeben',blocked:'blocked'});
-  pass('Skill-Sicherheitsregeln blockieren unbestätigte und gesperrte Aktionen.');
+  assert.deepEqual(permissionProbe,{denied:'confirmation-required',booleanBypass:'confirmation-required',blocked:'blocked',confirmRuns:0,blockedRuns:0});
+  pass('Bestätigungspflichtige Skills lassen sich nicht mehr mit einem Boolean umgehen; gesperrte Skills laufen nie.');
 
   await page.evaluate(() => {
     window.__jarvisSpoken=[];
@@ -107,6 +110,18 @@ try{
     'The skill list must show both explicit confirmation-gated skills.');
   assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 2,
     'The skill list must show both explicitly blocked skills.');
+  await page.evaluate(()=>{window.confirm=()=>true;});
+  await appRoot.locator('[data-skill-run="ci-confirm-probe"]').click();
+  await page.waitForFunction(()=>window.__jarvisConfirmRuns===1);
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('wurde ausgeführt'));
+  await page.evaluate(()=>{window.confirm=()=>false;});
+  await appRoot.locator('[data-skill-run="ci-confirm-probe"]').click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('nicht freigegeben'));
+  assert.equal(await page.evaluate(()=>window.__jarvisConfirmRuns),1,
+    'A denied visible confirmation must not execute the skill.');
+  assert.equal(await appRoot.locator('[data-skill-run="ci-blocked-probe"]').count(),0,
+    'Blocked skills must not expose an execution control.');
+  pass('Die sichtbare Freigabe führt einen bestätigten Skill einmal aus, eine Ablehnung führt ihn nicht aus, gesperrte Skills haben keine Startfläche.');
   pass('Die Skill-Oberfläche zeigt Fähigkeiten samt Risikostufen einschließlich beider Bestätigungs- und Sperrregeln.');
   await page.evaluate(() => {
     const voice=window.HalDo.VoiceHub;
