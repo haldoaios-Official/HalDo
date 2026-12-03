@@ -215,6 +215,26 @@ try {
   await center.getByRole('heading', { name:'Systemprüfung', exact:true }).waitFor();
   pass('Systemdiagnose zeigt neun technische Verfügbarkeitsprüfungen.');
 
+  const geoQuizContract = await page.evaluate(() => ({
+    registryEntry:window.HalDo.Registry.featured.some((entry) => entry.id === 'geo-quiz'),
+    canonicalRoute:window.HalDo.SystemV157.routes().includes('geo-quiz'),
+    legacyRoute:window.HalDo.SystemV157.routes().includes('geoquiz'),
+    realHandler:typeof window.HalDo.GeoQuiz?.open === 'function'
+  }));
+  assert.deepEqual(geoQuizContract, {
+    registryEntry:true,
+    canonicalRoute:true,
+    legacyRoute:true,
+    realHandler:true
+  });
+  await page.evaluate(() => window.HalDo.GeoQuiz.open());
+  const geoQuiz = page.locator('.win-pro').last();
+  await geoQuiz.getByText('Hauptstadt von Frankreich?', {exact:true}).waitFor();
+  assert.equal(await geoQuiz.locator('[data-ans]').count(), 4);
+  await geoQuiz.locator('[data-ans="1"]').click();
+  await geoQuiz.getByText('Größtes Land der Erde?', {exact:true}).waitFor({timeout:5000});
+  pass('Geo-Quiz: kanonische Registry-ID und Dispatcherroute vorhanden; echte Quizfrage beantwortet und Fortschritt geprüft.');
+
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im System-Center-Smoke-Test.');
   console.log('HalDo main System Center: ' + checks.length + '/' + checks.length + ' checks passed.');
