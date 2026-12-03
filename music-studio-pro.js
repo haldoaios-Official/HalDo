@@ -87,7 +87,7 @@
       /* Locate this studio window by its unique root element. */
       var root=document.getElementById(rootId);
       if(!root)return;
-      win=root.closest('.window');
+      win=root.closest('.win-pro, .window, .window-pro');
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
       var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};
