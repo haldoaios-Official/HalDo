@@ -85,6 +85,7 @@
       requiredEvents: REQUIRED_EVENTS.slice(),
       nativeFallbacks: ["keyboard", "mouse", "touch"],
       subscribers: old ? old.subscribers : 0,
+      sensorConsent: old ? Object.assign({}, old.sensorConsent || {}) : {},
       status: old && old.subscribers > 0 ? "subscribed" : "contract-available"
     };
     profiles.set(id, profile);
@@ -139,8 +140,36 @@
     return out;
   }
 
+  function hasConsent(appId, mode) {
+    if (!appId) return false;
+    var profile = profiles.get(String(appId));
+    return !!(profile && profile.sensorConsent && profile.sensorConsent[mode] === true);
+  }
+
+  function grantConsent(appId, mode) {
+    if (!appId || String(appId) !== String(activeAppId) || !SENSOR_MODES.includes(mode) || !adapters.has(mode)) {
+      return { ok:false, status:"invalid-consent-request" };
+    }
+    var profile = profiles.get(String(appId)) || ensureProfile(appId);
+    profile.sensorConsent[mode] = true;
+    refreshPanel();
+    notify("consent", { appId:String(appId), mode:mode, granted:true });
+    return { ok:true, status:"granted" };
+  }
+
+  function revokeConsent(appId, mode) {
+    if (!appId || String(appId) !== String(activeAppId) || !SENSOR_MODES.includes(mode)) return false;
+    var profile = profiles.get(String(appId));
+    if (profile) delete profile.sensorConsent[mode];
+    if (enabled.has(mode)) disableMode(mode);
+    refreshPanel();
+    notify("consent", { appId:String(appId), mode:mode, granted:false });
+    return true;
+  }
+
   function emitFromAdapter(mode, type, input) {
     if (paused || !enabled.has(mode) || !MODE_EVENTS[mode] || !MODE_EVENTS[mode].includes(type)) return false;
+    if (!activeAppId || !hasConsent(activeAppId, mode)) return false;
     var payload = basicPayload(input);
     var confidence = Number(payload.confidence);
     if (!Number.isFinite(confidence) || confidence < 0.75) return false;
@@ -193,6 +222,8 @@
     if (!SENSOR_MODES.includes(mode)) return { ok: false, status: "invalid-mode" };
     var adapter = adapters.get(mode);
     if (!adapter) return { ok: false, status: "not-available", message: MODE_LABELS[mode] + " ist noch nicht integriert." };
+    if (!activeAppId) return { ok:false, status:"no-active-app", message:"Öffne zuerst eine HalDo-App." };
+    if (!hasConsent(activeAppId, mode)) return { ok:false, status:"consent-required", message:"Bitte erlaube diesen Sensor zuerst ausdrücklich für die aktive App." };
     if (enabled.has(mode)) return { ok: true, status: "enabled" };
 
     var stream = null;
@@ -282,8 +313,14 @@
   }
 
   function setActiveApp(appId) {
+    var previousId = activeAppId;
     activeAppId = appId ? String(appId) : null;
     if (activeAppId) ensureProfile(activeAppId);
+    if (previousId !== activeAppId) {
+      SENSOR_MODES.forEach(function (mode) {
+        if (enabled.has(mode) && !hasConsent(activeAppId, mode)) disableMode(mode);
+      });
+    }
     notify("active-app", { appId: activeAppId });
     refreshPanel();
     return activeAppId;
@@ -309,6 +346,8 @@
           name: MODE_LABELS[mode],
           available: adapters.has(mode),
           enabled: enabled.has(mode),
+          consented: hasConsent(activeAppId, mode),
+          consentAppId: hasConsent(activeAppId, mode) ? activeAppId : null,
           status: enabled.has(mode) ? "enabled" : adapters.has(mode) ? "ready" : "not-integrated",
           error: adapterErrors[mode] || null
         };
@@ -332,12 +371,16 @@
     if (!panel || !panel.isConnected) return;
     var s = status();
     var modes = s.modalities.map(function (mode) {
-      var state = mode.enabled ? "Aktiv" : mode.available ? "Bereit" : "Noch nicht integriert";
-      var action = mode.available
-        ? (mode.enabled
-          ? '<button type="button" class="hc-btn" data-control-disable="' + mode.id + '">Deaktivieren</button>'
-          : '<button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button>')
-        : '<button type="button" class="hc-btn" disabled>Erkennungsmodul fehlt</button>';
+      var state = mode.enabled ? "Aktiv" : mode.available ? (mode.consented ? "Für diese App freigegeben" : "Freigabe für aktive App fehlt") : "Noch nicht integriert";
+      var action = !mode.available
+        ? '<button type="button" class="hc-btn" disabled>Erkennungsmodul fehlt</button>'
+        : !s.activeAppId
+          ? '<button type="button" class="hc-btn" disabled>Erst App öffnen</button>'
+          : mode.enabled
+            ? '<button type="button" class="hc-btn" data-control-disable="' + mode.id + '">Deaktivieren</button>'
+            : !mode.consented
+              ? '<button type="button" class="hc-btn hc-primary" data-control-consent="' + mode.id + '">Für aktive App freigeben</button>'
+              : '<button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button>';
       return '<div class="hc-mode"><div><strong>' + MODE_LABELS[mode.id] + '</strong><div class="hc-muted">' + state + '</div></div>' + action + '</div>';
     }).join("");
     panel.innerHTML =
@@ -347,7 +390,7 @@
         '<div class="hc-summary"><strong>' + s.registeredApps + ' registrierte Apps</strong><span> · ' + s.subscribedApps + ' mit aktivem Control-Abonnement</span><p>' + (s.activeAppId ? "Aktive App: " + safeText(s.activeAppId, 70) : "Noch keine aktive App erkannt") + '</p></div>' +
         '<div class="hc-native"><strong>Standardsteuerung verfügbar</strong><p>Tastatur · Maus · Touch · ' + (s.voiceHub ? "HalDo Voice Hub verbunden" : "Voice Hub nicht verfügbar") + '</p></div>' +
         '<h3>Optionale Sensoreingaben</h3>' + modes +
-        '<p class="hc-muted">Blick, absichtliches Blinzeln, Gesicht, Kopf und Hände benötigen jeweils ein geprüftes lokales Erkennungsmodul. Im aktuellen Stand sind diese Module noch nicht eingebunden. Kamera und Mikrofon bleiben aus, solange du keinen verfügbaren Modus ausdrücklich startest.</p>' +
+        '<p class="hc-muted">Jeder Sensormodus braucht zuerst eine ausdrückliche Freigabe für die aktive App und danach einen eigenen Start. Beim Wechsel zu einer App ohne Freigabe wird der Sensor beendet. Kamera und Mikrofon bleiben aus, solange du keinen verfügbaren Modus ausdrücklich startest.</p>' +
         '<div class="hc-actions"><button type="button" class="hc-btn" data-control-pause>' + (s.paused ? "Fortsetzen" : "Alle Sensoren pausieren") + '</button>' +
         '<button type="button" class="hc-btn hc-danger" data-control-stop>Alle Sensoren stoppen</button></div>' +
         '<div class="hc-muted" role="status" aria-live="polite" data-control-feedback></div>' +
@@ -382,6 +425,12 @@
       if (button.hasAttribute("data-control-close")) {
         panel.remove();
         panel = null;
+        return;
+      }
+      if (button.dataset.controlConsent) {
+        var consentResult = grantConsent(activeAppId, button.dataset.controlConsent);
+        if (feedback && panel) feedback.textContent = consentResult.ok ? "Sensorzugriff für diese App freigegeben. Du kannst den Modus jetzt separat starten." : "Die App-Freigabe konnte nicht erteilt werden.";
+        refreshPanel();
         return;
       }
       if (button.dataset.controlEnable) {
