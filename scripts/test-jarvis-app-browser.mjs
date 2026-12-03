@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const file=path.resolve(ROOT,'.'+pathname);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const errors=[];
+const checks=[];
+function pass(label){checks.push(label);console.log('PASS '+label);}
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Jarvis&&typeof window.HalDo.Jarvis.open==='function'),null,{timeout:30000});
+  pass('HalDo Jarvis-Modul wird nach den gemeinsamen HalDo-Diensten geladen.');
+
+  const firstWelcome=page.locator('#haldo-v161-welcome');
+  if(await firstWelcome.count()){
+    await firstWelcome.locator('.h161-button').click();
+    await firstWelcome.waitFor({state:'detached',timeout:10000});
+  }
+  const contract=await page.evaluate(()=>{
+    const H=window.HalDo;
+    return {
+      registry:H.Registry.featured.some(item=>item.id==='jarvis'&&item.n==='HalDo Jarvis AI Pro Max'),
+      category:H.Master.getCategoryApps('A').some(item=>item.id==='jarvis'),
+      route:H.SystemV157.routes().includes('jarvis'),
+      handler:typeof H.Jarvis.open==='function',
+      voiceHub:typeof H.VoiceHub?.process==='function',
+      skillApi:typeof H.Jarvis.registerSkill==='function'&&typeof H.Jarvis.runSkill==='function'
+    };
+  });
+  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true});
+  pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
+
+  const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
+  assert.equal(registryCount,87,'Jarvis must add one unique Registry app to the 86-app main inventory.');
+  pass('Die Live-Registry enthält 87 eindeutige Apps einschließlich Jarvis.');
+
+  await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
+  const welcome=page.locator('#haldo-v161-welcome');
+  await welcome.waitFor({state:'visible',timeout:5000});
+  assert.ok((await welcome.locator('h1').innerText()).includes('HalDo Jarvis AI Pro Max'));
+  await welcome.locator('.h161-button').click();
+  await welcome.waitFor({state:'detached',timeout:5000});
+  const appRoot=page.locator('.hdj-root').last();
+  await appRoot.waitFor({state:'visible',timeout:10000});
+  await appRoot.getByText('HalDo Jarvis AI Pro Max',{exact:true}).waitFor();
+  pass('Der echte HalDo-Launcher zeigt die eigene Jarvis-Begrüßung und öffnet das Jarvis-Fenster.');
+
+  const permissionProbe=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){return 'freigegeben';}});
+    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
+    const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
+    const approved=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
+    const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
+    return {denied:denied.status,approved:approved.status,approvedResult:approved.result,blocked:blocked.status};
+  });
+  assert.deepEqual(permissionProbe,{denied:'confirmation-required',approved:'completed',approvedResult:'freigegeben',blocked:'blocked'});
+  pass('Skill-Sicherheitsregeln blockieren unbestätigte und gesperrte Aktionen.');
+
+  await appRoot.locator('[data-jarvis-tab="commands"]').click();
+  await appRoot.locator('[data-jarvis-input]').fill('Hilfe');
+  await appRoot.locator('[data-jarvis-form] button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Jarvis-Befehle'));
+  pass('Jarvis verarbeitet lokale Hilfe-Befehle ohne KI-Backend.');
+
+  await appRoot.locator('[data-jarvis-input]').fill('Systemstatus');
+  await appRoot.locator('[data-jarvis-form] button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Jarvis-Systemstatus'));
+  pass('Jarvis liefert einen echten lokalen Systemstatus aus den vorhandenen HalDo-Schnittstellen.');
+
+  await appRoot.locator('[data-jarvis-tab="skills"]').click();
+  await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
+  await appRoot.getByText('Bestätigung',{exact:true}).waitFor();
+  await appRoot.getByText('Gesperrt',{exact:true}).waitFor();
+  pass('Die Skill-Oberfläche zeigt Fähigkeiten samt Risikostufen.');
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Seitenfehler im Jarvis-Browserablauf.');
+  console.log('HalDo Jarvis Browser: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
