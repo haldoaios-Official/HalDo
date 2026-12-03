@@ -288,9 +288,9 @@
     }
     var approved = false;
     try {
-      approved = global.confirm('HalDo Jarvis – ausdrückliche Freigabe\\n\\nAktion: ' + skill.name +
-        '\\nBeschreibung: ' + (skill.description || 'Keine Beschreibung vorhanden.') +
-        '\\n\\nNur „OK“ führt diese Aktion einmalig aus.');
+      approved = global.confirm('HalDo Jarvis – ausdrückliche Freigabe\n\nAktion: ' + skill.name +
+        '\nBeschreibung: ' + (skill.description || 'Keine Beschreibung vorhanden.') +
+        '\n\nNur „OK“ führt diese Aktion einmalig aus.');
     } catch (_) { approved = false; }
     if (!approved) return {ok:false, status:'denied', message:'Aktion wurde nicht freigegeben und nicht ausgeführt.'};
     var fingerprint = contextFingerprint(context);
