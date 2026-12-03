@@ -137,22 +137,25 @@ try {
   pass("Fokus, Zeigerbewegung, echte Klickauswahl und Escape werden als normalisierte Ereignisse an die aktive App übergeben.");
 
   const monotonicTimestamp = await page.evaluate(() => {
-    let timestamp = null;
-    const unsubscribe = window.HalDo.Control.subscribe("jarvis", event => {
-      if (event.type === "focus.leave") timestamp = event.timestamp;
-    });
+    const received = [];
+    const unsubscribe = window.HalDo.Control.subscribe("jarvis", event => received.push(event));
     const originalNow = Date.now;
-    Date.now = () => { throw new Error("The shared input event timestamp must not depend on Date.now()."); };
+    Date.now = () => { throw new Error("Shared Control pointer/focus events must not call Date.now()."); };
     try {
+      document.querySelector("#control-test-input").focus();
       document.querySelector("#control-test-input").blur();
+      const bounds = document.querySelector(".window[data-haldo-app-id='jarvis']").getBoundingClientRect();
+      document.elementFromPoint(bounds.left + 20, bounds.top + 20)?.dispatchEvent(new PointerEvent("pointermove", {
+        bubbles:true, clientX:bounds.left + 20, clientY:bounds.top + 20, pointerType:"mouse"
+      }));
     } finally {
       Date.now = originalNow;
       unsubscribe();
     }
-    return Number.isFinite(timestamp);
+    return received.some(event => event.type === "focus.leave" && Number.isFinite(event.timestamp));
   });
   assert.equal(monotonicTimestamp, true);
-  pass("Control-Ereigniszeitstempel verwenden eine monotone Browser-Uhr und bleiben unabhängig von einer gezielt manipulierten Date.now()-Testuhr.");
+  pass("Control-Ereignisse und Pointer-Drosselung verwenden eine monotone Browser-Uhr und bleiben bei Fokus- und Zeigeraktionen unabhängig von einer manipulierten Date.now()-Testuhr.");
 
   await page.evaluate(() => {
     window.HalDo.VoiceHub.emit("transcript", {
