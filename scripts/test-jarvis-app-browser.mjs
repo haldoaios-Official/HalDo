@@ -208,6 +208,13 @@ try{
       const missingHealth=await provider.probe();
       out.missingHealth={state:missingHealth.state};
 
+      window.fetch=async()=>reply({
+        status:'not_configured',service:'haldo-jarvis-provider',
+        apiVersion:1,code:'backend_not_configured'
+      },503);
+      const disabledHealth=await provider.probe();
+      out.backendNotConfigured={state:disabledHealth.state,backend:provider.status().state,message:disabledHealth.message};
+
       window.fetch=async()=>{throw new TypeError('secret host and api token must never surface');};
       const offline=await provider.probe();
       out.offline={state:offline.state,message:offline.message};
@@ -235,6 +242,10 @@ try{
   assert.deepEqual(providerProbeTests.health,{state:'reachable',backend:'reachable'});
   assert.deepEqual(providerProbeTests.invalidHealth,{state:'error',message:'Ungültiges JSON-Statusformat.'});
   assert.deepEqual(providerProbeTests.missingHealth,{state:'unreachable'});
+  assert.deepEqual(providerProbeTests.backendNotConfigured,{
+    state:'not-configured',backend:'not-configured',
+    message:'Der HalDo-KI-Server ist noch nicht eingerichtet. Es wurde nichts an einen KI-Anbieter gesendet.'
+  });
   assert.deepEqual(providerProbeTests.offline,{state:'unreachable',message:'Der HalDo-KI-Server ist derzeit nicht erreichbar.'});
   assert.deepEqual(providerProbeTests.timeout,{state:'unreachable',message:'Zeitüberschreitung bei der Verbindung zum KI-Server.'});
   pass('Provider-Health prüft nur die feste same-origin Route und unterscheidet erreichbar, nicht erreichbar, Timeout und ungültige Serverantwort.');
@@ -284,6 +295,10 @@ try{
       window.fetch=async()=>response({error:'raw provider details'},429);
       const limited=await provider.chat([{role:'user',content:'Rate limit prüfen'}]);
       out.limited={status:limited.status,message:limited.message};
+
+      window.fetch=async()=>response({ok:false,code:'backend_not_configured'},503);
+      const backendNotConfigured=await provider.chat([{role:'user',content:'Backend-Status prüfen'}]);
+      out.backendNotConfigured={status:backendNotConfigured.status,message:backendNotConfigured.message};
 
       window.fetch=async()=>response({error:'raw server trace'},503);
       const serverError=await provider.chat([{role:'user',content:'Serverfehler prüfen'}]);
@@ -341,6 +356,10 @@ try{
   assert.deepEqual(providerChatTests.noSession,{status:'not-authenticated',calls:0});
   assert.deepEqual(providerChatTests.unauthorized.status,'not-authorized');
   assert.deepEqual(providerChatTests.limited.status,'rate-limited');
+  assert.deepEqual(providerChatTests.backendNotConfigured,{
+    status:'not-configured',
+    message:'Der HalDo-KI-Server ist noch nicht eingerichtet. Es wurde nichts an einen KI-Anbieter gesendet.'
+  });
   assert.deepEqual(providerChatTests.serverError.status,'server-error');
   assert.deepEqual(providerChatTests.invalidResponse.status,'invalid-response');
   assert.deepEqual(providerChatTests.networkError.status,'unreachable');
