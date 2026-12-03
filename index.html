@@ -5142,12 +5142,15 @@ HalDo.Memory = {
         next.unshift({ text: value, ts: Date.now() });
         try {
           save(next);
-          HalDo.Sound.play('success');
           render(root);
         } catch (error) {
           const status = root.querySelector('#mm-status');
           if (status) status.textContent = 'Speichern fehlgeschlagen. Dein Entwurf ist noch vorhanden – bitte erneut versuchen.';
           console.error('[HalDo.Memory] Save failed:', error);
+          return;
+        }
+        try { HalDo.Sound.play('success'); } catch (soundError) {
+          console.warn('[HalDo.Memory] Saved successfully; success sound unavailable:', soundError);
         }
       };
     };
