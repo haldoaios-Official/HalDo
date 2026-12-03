@@ -23,8 +23,8 @@ on:
       - 'scripts/test-code-editor-sandbox.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
-      - 'js/haldo-system-center.js'
-      - 'js/haldo-jarvis.js'
+      - 'HalDo/apps/system-center/haldo-system-center.js'
+      - 'HalDo/apps/jarvis/haldo-jarvis.js'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
@@ -55,7 +55,7 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - name: Check System Center JavaScript syntax
-        run: node --check js/haldo-system-center.js
+        run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
       - name: Validate app-specific acceptance evidence and fail-closed release gates
@@ -73,7 +73,7 @@ jobs:
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
       - name: Check Jarvis assistant module syntax
-        run: node --check js/haldo-jarvis.js
+        run: node --check HalDo/apps/jarvis/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
         run: node scripts/test-jarvis-app-browser.mjs
       - name: Run HalDo AI Memory storage and injection regression
