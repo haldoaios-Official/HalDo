@@ -24,8 +24,10 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
       - 'js/haldo-jarvis.js'
+      - 'js/haldo-control.js'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-hal-do-control-browser.mjs'
       - 'app-acceptance-evidence.json'
       - 'models/**'
       - 'models/asset-inventory.json'
@@ -83,3 +85,7 @@ jobs:
         run: node --check js/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
         run: node scripts/test-jarvis-app-browser.mjs
+      - name: Check shared Control module syntax
+        run: node --check js/haldo-control.js
+      - name: Run shared HalDo Control Chromium regression
+        run: node scripts/test-hal-do-control-browser.mjs
