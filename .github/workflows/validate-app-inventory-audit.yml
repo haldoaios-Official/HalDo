@@ -30,6 +30,7 @@ on:
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
+      - 'project-catalog.json'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
       - 'haldo-az-id-triage.json'
