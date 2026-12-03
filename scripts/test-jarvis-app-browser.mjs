@@ -256,7 +256,7 @@ try{
     window.__jarvisOriginalDateNow=Date.now;
     Date.now=function(){
       calls++;
-      return calls===1?1700000000000:1700000010001;
+      return calls===1?1700000000000:1700000010000;
     };
     window.__jarvisExpiryNowCalls=function(){return calls;};
     window.confirm=()=>true;
