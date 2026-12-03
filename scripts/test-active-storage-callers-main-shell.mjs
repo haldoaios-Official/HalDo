@@ -138,12 +138,12 @@ try {
   const reminderId = await page.evaluate(() => window.HalDo.Reminders.all()[0].id);
   await clearToasts();
   await failNextWrite('v153_reminders');
-  await reminders.locator('[data-rem-toggle="' + reminderId + '"]').check();
+  await reminders.locator('[data-rem-toggle="' + reminderId + '"]').click();
   await waitStorageError();
   assert.equal(await page.evaluate(() => window.HalDo.Reminders.all()[0].done), false);
   assert.equal(await reminders.locator('[data-rem-toggle="' + reminderId + '"]').isChecked(), false);
   await restoreStorage();
-  await reminders.locator('[data-rem-toggle="' + reminderId + '"]').check();
+  await reminders.locator('[data-rem-toggle="' + reminderId + '"]').click();
   await page.waitForFunction(() => window.HalDo.Reminders.all()[0].done === true);
   pass('v153 Erinnerungen: ein fehlgeschlagenes Erledigt-Update wird nicht übernommen; die Checkbox zeigt den bestätigten Speicherstand.');
 
@@ -168,12 +168,12 @@ try {
   const shoppingId = await page.evaluate(() => window.HalDo.Shopping.all()[0].id);
   await clearToasts();
   await failNextWrite('v153_shopping');
-  await shopping.locator('[data-shop-toggle="' + shoppingId + '"]').check();
+  await shopping.locator('[data-shop-toggle="' + shoppingId + '"]').click();
   await waitStorageError();
   assert.equal(await page.evaluate(() => window.HalDo.Shopping.all()[0].done), false);
   assert.equal(await shopping.locator('[data-shop-toggle="' + shoppingId + '"]').isChecked(), false);
   await restoreStorage();
-  await shopping.locator('[data-shop-toggle="' + shoppingId + '"]').check();
+  await shopping.locator('[data-shop-toggle="' + shoppingId + '"]').click();
   await page.waitForFunction(() => window.HalDo.Shopping.all()[0].done === true);
   pass('v153 Einkaufsliste: ein nicht gespeicherter Kaufstatus bleibt unverändert und wird nach erfolgreichem Retry gespeichert.');
 
@@ -198,12 +198,12 @@ try {
   const taskId = await page.evaluate(() => window.HalDo.AufgabenPro.all()[0].id);
   await clearToasts();
   await failNextWrite('haldo_tasks_v1');
-  await tasks.locator('[data-task-toggle="' + taskId + '"]').check();
+  await tasks.locator('[data-task-toggle="' + taskId + '"]').click();
   await waitStorageError();
   assert.equal(await page.evaluate(() => window.HalDo.AufgabenPro.all()[0].done), false);
   assert.equal(await tasks.locator('[data-task-toggle="' + taskId + '"]').isChecked(), false);
   await restoreStorage();
-  await tasks.locator('[data-task-toggle="' + taskId + '"]').check();
+  await tasks.locator('[data-task-toggle="' + taskId + '"]').click();
   await page.waitForFunction(() => window.HalDo.AufgabenPro.all()[0].done === true);
   pass('v155 Aufgaben: fehlgeschlagene Statusänderung wird zurückgesetzt und nur ein bestätigter Zustand angezeigt.');
 
