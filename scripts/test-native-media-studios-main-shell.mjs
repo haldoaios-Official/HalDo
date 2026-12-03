@@ -22,8 +22,9 @@ const MIME = {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
-    const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-    const routePath = pathname.startsWith('/apps/') ? '/HalDo' + pathname : pathname;
+    const pathname = decodeURIComponent(url.pathname === '/' ? '/HalDo/index.html' : url.pathname);
+    const projectPath = pathname.startsWith('/HalDo/') ? pathname.slice('/HalDo'.length) : pathname;
+    const routePath = projectPath.startsWith('/apps/') ? '/HalDo' + projectPath : projectPath;
     const file = path.resolve(ROOT, '.' + routePath);
     if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
       res.writeHead(403).end();
@@ -64,7 +65,7 @@ try {
   page.setDefaultTimeout(20000);
   page.on('pageerror', error => pageErrors.push(error.message));
 
-  await page.goto('http://127.0.0.1:' + port + '/index.html', {waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:' + port + '/HalDo/index.html', {waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => !!(
     window.HalDo &&
     window.HalDo.Win && typeof window.HalDo.Win.open === 'function' &&
