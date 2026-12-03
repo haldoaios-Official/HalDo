@@ -155,6 +155,9 @@ async function createStudioPage(context, failStore=false) {
   const root=page.locator('.hdms-root').last();
   await root.waitFor({state:'visible'});
   await root.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  // Persist an explicit pre-import project so rollback can assert its exact identity.
+  await root.locator('#hdms-project-name').fill('HalDo Local Project Before Import');
+  await root.locator('#hdms-project-name').dispatchEvent('change');
   assert.equal(await root.locator('#hdms-portable-export').count(),1,
     'The portable ZIP export control must be visible in Music Studio.');
   assert.equal(await root.locator('#hdms-portable-import-trigger').count(),1,
