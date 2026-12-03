@@ -83,6 +83,8 @@ try {
     ['5!',120],
     ['pow(2, 3)',8],
     ['max(1, 9, 3)',9],
+    ['min(3, 2, 4)',2],
+    ['abs(-5)',5],
     ['1e3 + 25',1025],
     ['50%',0.5],
     ['5 × 4 ÷ 2',10]
@@ -101,7 +103,9 @@ try {
     'alert(1)',
     '1,2',
     'sqrt(-1)',
-    '1e999'
+    '1e999',
+    'constructor(1)',
+    'toString()'
   ]) {
     const result = await page.evaluate(value => {
       try { return { accepted:true, value:window.HalDo.SafeMath.evaluate(value) }; }
