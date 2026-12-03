@@ -48,10 +48,12 @@ try{
       route:H.SystemV157.routes().includes('jarvis'),
       handler:typeof H.Jarvis.open==='function',
       voiceHub:typeof H.VoiceHub?.process==='function',
-      skillApi:typeof H.Jarvis.registerSkill==='undefined'&&typeof H.Jarvis.runSkill==='function'&&typeof H.Jarvis.listSkills==='function'
+      skillApi:typeof H.Jarvis.registerSkill==='undefined'&&typeof H.Jarvis.runSkill==='function'&&typeof H.Jarvis.listSkills==='function',
+      backendState:typeof H.Jarvis.status().backendStatus==='string',
+      localAIState:typeof H.Jarvis.status().localAIStatus==='string'
     };
   });
-  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true});
+  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true,backendState:true,localAIState:true});
   pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
 
   const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
@@ -102,6 +104,54 @@ try{
   });
   pass('Beliebige Skripte können keine neuen Jarvis-Skills mehr registrieren; die öffentliche API zeigt nur Kern-Skills und Metadaten.');
   pass('Die zentrale Berechtigungsrichtlinie hält sichere, bestätigungspflichtige und gesperrte Kern-Skills getrennt.');
+  const backendStatusProbe=await page.evaluate(()=>{
+    const store=window.HalDo.Store;
+    const originalGet=store.get;
+    const key='master150_avatar_prefs_v1';
+    const cases=[
+      {label:'empty',prefs:{},expected:'not-configured'},
+      {label:'https-origin',prefs:{backendUrl:'https://ai.example'},expected:'configured-untested'},
+      {label:'http-origin',prefs:{backendUrl:'http://ai.example'},expected:'error'},
+      {label:'credentials',prefs:{backendUrl:'https://user:secret@ai.example'},expected:'error'},
+      {label:'query-secret',prefs:{backendUrl:'https://ai.example/?api_key=DO_NOT_EXPOSE'},expected:'error'},
+      {label:'fragment-secret',prefs:{backendUrl:'https://ai.example/#token'},expected:'error'},
+      {label:'path-with-unknown-contract',prefs:{backendUrl:'https://ai.example/v1'},expected:'error'},
+      {label:'invalid-shape',prefs:null,expected:'error'}
+    ];
+    try {
+      return cases.map(testCase=>{
+        store.get=function(readKey,fallback){
+          if(readKey===key)return testCase.prefs;
+          return originalGet.call(store,readKey,fallback);
+        };
+        const status=window.HalDo.Jarvis.status();
+        return {label:testCase.label,state:status.backendStatus,summary:window.HalDo.Jarvis.statusSummary()};
+      });
+    } finally {
+      store.get=originalGet;
+    }
+  });
+  assert.deepEqual(backendStatusProbe.map(item=>({label:item.label,state:item.state})),[
+    {label:'empty',state:'not-configured'},
+    {label:'https-origin',state:'configured-untested'},
+    {label:'http-origin',state:'error'},
+    {label:'credentials',state:'error'},
+    {label:'query-secret',state:'error'},
+    {label:'fragment-secret',state:'error'},
+    {label:'path-with-unknown-contract',state:'error'},
+    {label:'invalid-shape',state:'error'}
+  ]);
+  assert.ok(backendStatusProbe.every(item=>!item.summary.includes('DO_NOT_EXPOSE')&&!item.summary.includes('secret')),
+    'Backend status must never expose URL credentials, query secrets, or fragments.');
+  pass('Externes Backend wird getrennt und fail-closed als nicht konfiguriert, HTTPS-konfiguriert/ungeprüft oder fehlerhaft ausgewiesen; URL-Geheimnisse werden nicht ausgegeben.');
+  const localAIStatus=await page.evaluate(()=>({
+    state:window.HalDo.Jarvis.status().localAIStatus,
+    engineAvailable:!!(window.HalDo.AIEngine&&typeof window.HalDo.AIEngine.isReady==='function'),
+    ready:!!(window.HalDo.AIEngine&&typeof window.HalDo.AIEngine.isReady==='function'&&window.HalDo.AIEngine.isReady())
+  }));
+  assert.ok(['ready','not-ready','unavailable','error'].includes(localAIStatus.state));
+  assert.equal(localAIStatus.state,localAIStatus.engineAvailable?(localAIStatus.ready?'ready':'not-ready'):'unavailable');
+  pass('Status der lokalen WebLLM-/CPU-KI wird unabhängig vom externen Backend aus der realen AI-Engine gelesen.');
 
   await page.evaluate(() => {
     window.__jarvisSpoken=[];

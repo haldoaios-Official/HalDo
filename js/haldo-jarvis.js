@@ -69,11 +69,28 @@
     return (H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : [])
       .filter(function (item) { return item && item.id; });
   }
-  function backendConfigured() {
+  function backendConfigurationStatus() {
     try {
       var prefs = H.Store.get('master150_avatar_prefs_v1', {});
-      return !!(prefs && typeof prefs.backendUrl === 'string' && prefs.backendUrl.trim());
-    } catch (_) { return false; }
+      if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) return 'error';
+      var raw = typeof prefs.backendUrl === 'string' ? prefs.backendUrl.trim() : '';
+      if (!raw) return 'not-configured';
+      var parsed = new global.URL(raw);
+      if (parsed.protocol !== 'https:' || !parsed.hostname ||
+          parsed.username || parsed.password || parsed.search || parsed.hash ||
+          parsed.pathname !== '/') return 'error';
+      return 'configured-untested';
+    } catch (_) {
+      return 'error';
+    }
+  }
+  function localAIStatus() {
+    try {
+      if (!H.AIEngine || typeof H.AIEngine.isReady !== 'function') return 'unavailable';
+      return H.AIEngine.isReady() ? 'ready' : 'not-ready';
+    } catch (_) {
+      return 'error';
+    }
   }
   function capabilities() {
     return {
@@ -81,18 +98,25 @@
       voiceHub: !!(H.VoiceHub && typeof H.VoiceHub.process === 'function'),
       speechOutput: !!(global.speechSynthesis && global.SpeechSynthesisUtterance),
       speechInput: !!(global.SpeechRecognition || global.webkitSpeechRecognition),
-      backendConfigured: backendConfigured(),
+      backendStatus: backendConfigurationStatus(),
+      localAIStatus: localAIStatus(),
       livingAvatar: !!(H.LivingAvatar && typeof H.LivingAvatar.open === 'function'),
       secureContext: !!global.isSecureContext
     };
   }
   function statusSummary() {
     var c = capabilities();
+    var backendLabel = c.backendStatus === 'not-configured' ? 'nicht konfiguriert' :
+      c.backendStatus === 'configured-untested' ? 'HTTPS-Endpunkt eingetragen; Verbindung noch nicht geprüft' :
+      'Konfiguration ungültig oder nicht lesbar';
+    var localAILabel = c.localAIStatus === 'ready' ? 'geladen und bereit' :
+      c.localAIStatus === 'not-ready' ? 'vorhanden, aber noch nicht geladen' :
+      c.localAIStatus === 'unavailable' ? 'Modul nicht verfügbar' : 'Statusprüfung fehlgeschlagen';
     return 'Jarvis-Systemstatus: ' + c.appCount + ' registrierte HalDo-Apps. ' +
       'Voice Hub: ' + (c.voiceHub ? 'verbunden' : 'nicht verfügbar') + '. ' +
       'Sprachausgabe: ' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
       'Spracheingabe: ' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
-      'KI-Backend: ' + (c.backendConfigured ? 'Endpunkt konfiguriert; Erreichbarkeit noch nicht geprüft' : 'nicht verbunden') + '.';
+      'Externes KI-Backend: ' + backendLabel + '. Lokale KI: ' + localAILabel + '.';
   }
   function dateTimeSummary() {
     var now = new Date();
@@ -355,7 +379,12 @@
     var panels = {
       overview: '<div class="hdj-grid"><article class="hdj-card"><span>🤖</span><b>Jarvis-Kern</b><p>Lokale Befehle und Skill-Verwaltung sind aktiv.</p></article>' +
         '<article class="hdj-card"><span>🎙️</span><b>Voice Hub</b><p>' + (c.voiceHub ? 'Gemeinsame Sprachschnittstelle verfügbar.' : 'Sprachschnittstelle nicht verfügbar.') + '</p></article>' +
-        '<article class="hdj-card"><span>🧠</span><b>KI-Backend</b><p>' + (c.backendConfigured ? 'Ein HTTPS-Endpunkt ist eingetragen. Erreichbarkeit wird erst beim Aufruf geprüft.' : 'Noch kein KI-Backend verbunden. Lokale Befehle funktionieren trotzdem.') + '</p></article>' +
+        '<article class="hdj-card"><span>🌐</span><b>Externes KI-Backend</b><p>' +
+        (c.backendStatus === 'not-configured' ? 'Nicht konfiguriert.' : c.backendStatus === 'configured-untested' ? 'HTTPS-Endpunkt eingetragen; Verbindung noch nicht geprüft.' : 'Konfiguration ungültig oder nicht lesbar.') +
+        '</p></article>' +
+        '<article class="hdj-card"><span>🧠</span><b>Lokale KI</b><p>' +
+        (c.localAIStatus === 'ready' ? 'KI-Engine geladen und bereit.' : c.localAIStatus === 'not-ready' ? 'KI-Engine vorhanden, aber noch nicht geladen.' : c.localAIStatus === 'unavailable' ? 'KI-Engine nicht verfügbar.' : 'Statusprüfung fehlgeschlagen.') +
+        '</p></article>' +
         '<article class="hdj-card"><span>🦾</span><b>Living Cyborg</b><p>' + (c.livingAvatar ? 'Die gemeinsame Avatar-Oberfläche ist verfügbar.' : 'Avatar-Modul nicht verfügbar.') + '</p></article></div>' +
         '<div class="hdj-section"><h3>Schnellstart</h3><div class="hdj-actions">' +
         '<button type="button" data-open-app="arztbuch">🩺 Arztbuch</button><button type="button" data-open-app="anatomy">🦴 3D Anatomie</button>' +
@@ -373,7 +402,7 @@
       activity: '<div class="hdj-section"><h3>Aktivitätsprotokoll dieser Sitzung</h3><p class="hdj-muted">Aus Datenschutzgründen werden hier nur Aktionsarten, Status und Uhrzeiten angezeigt. Gesprochene Texte und komplette Befehle werden nicht dauerhaft gespeichert.</p><div data-jarvis-activity></div></div>',
       settings: '<div class="hdj-section"><h3>Einstellungen</h3><label class="hdj-setting"><input type="checkbox" data-jarvis-autospeak ' + (p.autoSpeak ? 'checked' : '') + '> Jarvis-Antworten mit der gemeinsamen HalDo-Stimme vorlesen</label>' +
         '<p class="hdj-muted">Sprache, installierte Stimmen und Mikrofonberechtigungen verwaltet der gemeinsame HalDo Voice Hub. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
-        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
+        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Lokale KI <b>' + (c.localAIStatus === 'ready' ? 'bereit' : c.localAIStatus === 'not-ready' ? 'nicht geladen' : c.localAIStatus === 'unavailable' ? 'nicht verfügbar' : 'Fehler') + '</b></div><div>Externes KI-Backend <b>' + (c.backendStatus === 'not-configured' ? 'nicht konfiguriert' : c.backendStatus === 'configured-untested' ? 'ungeprüft' : 'Konfigurationsfehler') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
     root.innerHTML = '<div class="hdj">' +
