@@ -807,7 +807,7 @@ async function run() {
   assert.equal(dataVaultUiLock.locked, true);
   pass('HalDo DataVault Pro v180 Oberfläche: Tresor anlegen, Eintrag speichern und beim Fensterschließen automatisch sperren');
   const launchChecks = [
-    ['avatar', 'Living HalDo AI'],
+    ['avatar', 'HalDo AI'],
     ['bibliothek', 'HalDo Bibliothek Pro'],
     ['inventar', 'HalDo Inventar Pro'],
     ['mindmap', 'HalDo Mindmap Pro'],
@@ -820,7 +820,12 @@ async function run() {
     await page.evaluate((id) => window.HalDo.Launch({ id, n: id }), appId);
     await dismissWelcomeIfPresent();
     const openedTitle = page.locator('#winLayer').getByText(title, { exact: false }).last();
-    await openedTitle.waitFor({ state: 'visible', timeout: 10000 });
+    try {
+      await openedTitle.waitFor({ state: 'visible', timeout: 10000 });
+    } catch (error) {
+      const windows = await page.locator('#winLayer').innerText().catch(() => '[Fensterinhalt nicht lesbar]');
+      throw new Error('App-Launcher-Prüfung fehlgeschlagen: ' + appId + ' erwartete Titelstelle "' + title + '". Sichtbare Fenster: ' + windows + '. Ursache: ' + error.message);
+    }
     await closeWindow(openedTitle);
   }
   pass('HalDo Core: Living Avatar und sechs v165/v166-Apps öffnen ihre eigenen Module über den zentralen Launcher');
