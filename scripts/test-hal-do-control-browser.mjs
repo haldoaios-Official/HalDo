@@ -57,6 +57,8 @@ try {
     window.HalDo.VoiceHub && document.querySelector("#haldoVoiceHub")
   ), null, { timeout:30000 });
 
+  // Let the delayed first-start welcome timer finish before checking for its overlay.
+  await page.waitForTimeout(500);
   const firstWelcome = page.locator("#haldo-v161-welcome");
   if (await firstWelcome.count()) {
     await firstWelcome.locator(".h161-button").waitFor({state:"visible",timeout:10000});
