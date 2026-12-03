@@ -221,8 +221,21 @@ try {
   await page.locator("#haldo-control-center [data-control-consent='hands']").waitFor({state:"visible"});
   await page.locator("#haldo-control-center [data-control-consent='hands']").click();
   await page.locator("#haldo-control-center [data-control-enable='hands']").waitFor({state:"visible"});
-  await page.waitForTimeout(6000); // Let the browser's transient user activation expire.
-  const blockedWithoutGesture = await page.evaluate(() => window.HalDo.Control.enable("hands"));
+  const blockedWithoutGesture = await page.evaluate(async () => {
+    // Set the browser capability to its inactive state deterministically. A wall-clock
+    // delay is not a reliable way to expire transient activation in headless Chromium.
+    const ownDescriptor = Object.getOwnPropertyDescriptor(navigator, "userActivation");
+    Object.defineProperty(navigator, "userActivation", {
+      configurable:true,
+      value:{isActive:false}
+    });
+    try {
+      return await window.HalDo.Control.enable("hands");
+    } finally {
+      if (ownDescriptor) Object.defineProperty(navigator, "userActivation", ownDescriptor);
+      else delete navigator.userActivation;
+    }
+  });
   assert.equal(blockedWithoutGesture.status, "user-activation-required");
   assert.equal(await page.evaluate(() => window.__controlCameraCalls || 0), 0);
   await page.locator("#haldo-control-center [data-control-enable='hands']").click();
