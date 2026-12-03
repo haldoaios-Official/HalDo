@@ -116,6 +116,13 @@ try{
   // to verify the committed record is recoverable before continuing the delete checks.
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Memory&&typeof window.HalDo.Memory.open==='function'),null,{timeout:30000});
+  // A full shell reload can show the welcome dialog again. Dismiss it before opening
+  // AI Memory so it cannot intercept the subsequent real pointer-driven delete checks.
+  const reopenedWelcome=page.locator('#haldo-v161-welcome');
+  if(await reopenedWelcome.count()){
+    await reopenedWelcome.locator('.h161-button').click();
+    await reopenedWelcome.waitFor({state:'detached',timeout:10000});
+  }
   await page.evaluate(()=>window.HalDo.Memory.open());
   await root.waitFor({state:'visible',timeout:10000});
   await root.getByText('Gespeichert trotz Anzeigeproblem',{exact:true}).waitFor();
