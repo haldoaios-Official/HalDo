@@ -127,6 +127,22 @@
       referrerPolicy:'no-referrer'
     }, HEALTH_TIMEOUT_MS).then(function (response) {
       if (!response || !response.ok) {
+        if (response && response.status === 503) {
+          return readJson(response).then(function (data) {
+            if (data && data.status === 'not_configured' &&
+                data.service === 'haldo-jarvis-provider' &&
+                data.apiVersion === 1 && data.code === 'backend_not_configured') {
+              var notReady = 'Der HalDo-KI-Server ist noch nicht eingerichtet. Es wurde nichts an einen KI-Anbieter gesendet.';
+              mark(config.baseUrl, 'not-configured', notReady);
+              return stateResult(false, 'not-configured', notReady);
+            }
+            mark(config.baseUrl, 'error', 'Der HalDo-KI-Server hat die Statusprüfung abgelehnt.');
+            return stateResult(false, 'error', 'Der HalDo-KI-Server hat die Statusprüfung abgelehnt.');
+          }, function () {
+            mark(config.baseUrl, 'error', 'Der HalDo-KI-Server hat eine ungültige Statusantwort geliefert.');
+            return stateResult(false, 'error', 'Ungültige JSON-Statusantwort vom KI-Server.');
+          });
+        }
         var next = response && response.status === 404 ? 'unreachable' : 'error';
         var message = next === 'unreachable'
           ? 'Der HalDo-KI-Server-Endpunkt wurde nicht gefunden.'
@@ -228,6 +244,20 @@
         if (code === 404) {
           mark(config.baseUrl, 'unreachable', 'Der Chat-Endpunkt des HalDo-KI-Servers wurde nicht gefunden.');
           return stateResult(false, 'unreachable', 'Der Chat-Endpunkt ist nicht verfügbar.');
+        }
+        if (code === 503) {
+          return readJson(response).then(function (data) {
+            if (data && data.ok === false && data.code === 'backend_not_configured') {
+              var notReady = 'Der HalDo-KI-Server ist noch nicht eingerichtet. Es wurde nichts an einen KI-Anbieter gesendet.';
+              mark(config.baseUrl, 'not-configured', notReady);
+              return stateResult(false, 'not-configured', notReady);
+            }
+            mark(config.baseUrl, 'error', 'Der KI-Server konnte die Anfrage nicht verarbeiten.');
+            return stateResult(false, 'server-error', 'Der KI-Dienst ist momentan gestört.');
+          }, function () {
+            mark(config.baseUrl, 'error', 'Der KI-Server konnte die Anfrage nicht verarbeiten.');
+            return stateResult(false, 'server-error', 'Der KI-Dienst ist momentan gestört.');
+          });
         }
         mark(config.baseUrl, 'error', 'Der KI-Server konnte die Anfrage nicht verarbeiten.');
         return stateResult(false, code >= 500 ? 'server-error' : 'request-rejected',
