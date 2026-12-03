@@ -483,11 +483,17 @@ try {
   assert.equal(await libraryTitle.inputValue(),'HalDo Bibliothek Storage Regression');
   assert.equal(await page.evaluate(key => localStorage.getItem(key),libraryKey),libraryBefore);
   await restoreQuotaFailure();
-  await libraryRoot.locator('form').first().evaluate(form => form.requestSubmit());
-  await page.waitForFunction(({key,title}) => {
-    try { return JSON.parse(localStorage.getItem(key)||'[]').some(item=>item.title===title); }
-    catch (_) { return false; }
-  },{key:libraryKey,title:'HalDo Bibliothek Storage Regression'},{timeout:5000});
+  await libraryRoot.locator('form').first().locator('button').click();
+  const libraryRetryDebug = await page.evaluate(key => {
+    const raw = localStorage.getItem(key);
+    let parsed = null;
+    try { parsed = JSON.parse(raw || 'null'); } catch (_) {}
+    return {raw, parsed, storedViaHalDo:window.HalDo.Store.get('v165_bibliothek',null)};
+  },libraryKey);
+  console.log('DEBUG v165 Bibliothek retry: ' + JSON.stringify(libraryRetryDebug));
+  assert.ok(Array.isArray(libraryRetryDebug.parsed) &&
+    libraryRetryDebug.parsed.some(item=>item.title==='HalDo Bibliothek Storage Regression'),
+    'v165 Bibliothek retry did not persist the new entry: ' + JSON.stringify(libraryRetryDebug));
   await restoreRawStorage(libraryKey,libraryBefore);
   await libraryRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   pass('Bibliothek v165: Formularinhalt bleibt bei einem fehlgeschlagenen Schreibvorgang erhalten und kann nach Retry gespeichert werden.');
@@ -506,11 +512,17 @@ try {
   assert.equal(await householdTitle.inputValue(),'HalDo Haushalt Storage Regression');
   assert.equal(await page.evaluate(key => localStorage.getItem(key),householdKey),householdBefore);
   await restoreQuotaFailure();
-  await householdRoot.locator('#h166-home-form').evaluate(form => form.requestSubmit());
-  await page.waitForFunction(({key,title}) => {
-    try { return JSON.parse(localStorage.getItem(key)||'[]').some(item=>item.title===title); }
-    catch (_) { return false; }
-  },{key:householdKey,title:'HalDo Haushalt Storage Regression'},{timeout:5000});
+  await householdRoot.locator('#h166-home-form').locator('button').click();
+  const householdRetryDebug = await page.evaluate(key => {
+    const raw = localStorage.getItem(key);
+    let parsed = null;
+    try { parsed = JSON.parse(raw || 'null'); } catch (_) {}
+    return {raw, parsed, storedViaHalDo:window.HalDo.Store.get('haldo_v166_household',null)};
+  },householdKey);
+  console.log('DEBUG v166 household retry: ' + JSON.stringify(householdRetryDebug));
+  assert.ok(Array.isArray(householdRetryDebug.parsed) &&
+    householdRetryDebug.parsed.some(item=>item.title==='HalDo Haushalt Storage Regression'),
+    'v166 household retry did not persist the new task: ' + JSON.stringify(householdRetryDebug));
   await restoreRawStorage(householdKey,householdBefore);
   await householdRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
   pass('Haushaltsmanager v166: fehlgeschlagene Speicherungen werden angezeigt und die Aufgabe bleibt im Formular erhalten.');
