@@ -240,7 +240,9 @@ try {
     if (window.__haldoRestoreStorage) Storage.prototype.setItem = window.__haldoRestoreStorage;
     delete window.__haldoRestoreStorage;
   });
-  pass('Video Studio: Metadaten-Speicherfehler werden sichtbar; falsche Erfolgsmeldungen bleiben aus.');
+  await videoRoot.locator('#hdvs-title-text').fill('HalDo Video Speicher wieder verfügbar');
+  await videoRoot.locator('#hdvs-status').filter({hasText:'Projektinformationen gespeichert'}).waitFor();
+  pass('Video Studio: Metadaten-Speicherfehler werden sichtbar; nach erfolgreichem Retry wird der Fehlerzustand aufgehoben.');
 
   // A deliberately invalid local video still produces an object URL. Closing the
   // real window must revoke every URL created by the editor.
