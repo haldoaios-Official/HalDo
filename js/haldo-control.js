@@ -233,6 +233,10 @@
             typeof navigator.mediaDevices.getUserMedia !== "function") {
           return { ok: false, status: "device-unavailable", message: "Kamerazugriff wird von diesem Browser nicht unterstützt." };
         }
+        // Require a genuine transient browser user activation as well as a visible UI consent.
+        if (!navigator.userActivation || !navigator.userActivation.isActive) {
+          return { ok:false, status:"user-activation-required", message:"Bitte starte den Kameramodus direkt über die sichtbare HalDo-Schaltfläche." };
+        }
         // getUserMedia is called only from the user's explicit enable action.
         if (!cameraStream) {
           cameraStream = await navigator.mediaDevices.getUserMedia({
