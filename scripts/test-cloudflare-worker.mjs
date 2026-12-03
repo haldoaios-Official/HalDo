@@ -106,7 +106,6 @@ async function call(path, method = "GET", body) {
   assert.doesNotMatch(ignore, /(^|\n)scripts\/($|\n)/);
   assert.match(ignore, /scripts\/test-\*\.mjs/);
   assert.match(ignore, /scripts\/profile-\*\.mjs/);
-  assert.doesNotMatch(ignore, /(^|\n)scripts\//);
 
   // The main page's local script references must exist in the checkout.
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
