@@ -89,14 +89,14 @@ try{
   pass('Erneuter Speicherversuch schreibt den erhaltenen Entwurf erfolgreich im alten Datensatzformat.');
 
   await page.evaluate(() => {
-    const original = document.createElement.bind(document);
-    document.__memoryOriginalCreateElement = original;
-    document.createElement = function(tag, ...args) {
-      if (tag === 'div' && window.__memoryFailNextRender) {
+    const originalAppendChild = Element.prototype.appendChild;
+    window.__memoryOriginalAppendChild = originalAppendChild;
+    Element.prototype.appendChild = function(node) {
+      if (this.id === 'mm-list' && window.__memoryFailNextRender) {
         window.__memoryFailNextRender = false;
         throw new Error('Injected render failure');
       }
-      return original(tag, ...args);
+      return originalAppendChild.call(this, node);
     };
     window.__memoryFailNextRender = true;
   });
@@ -107,8 +107,8 @@ try{
   assert.equal(afterRenderFailure.length, 4);
   assert.equal(afterRenderFailure[0].text, 'Gespeichert trotz Anzeigeproblem');
   await page.evaluate(() => {
-    document.createElement = document.__memoryOriginalCreateElement;
-    delete document.__memoryOriginalCreateElement;
+    Element.prototype.appendChild = window.__memoryOriginalAppendChild;
+    delete window.__memoryOriginalAppendChild;
   });
   pass('Ein Darstellungsfehler nach erfolgreichem Schreiben wird nicht als Speicherfehler gemeldet.');
 
