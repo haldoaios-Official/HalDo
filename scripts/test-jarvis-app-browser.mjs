@@ -150,6 +150,11 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-jarvis-provider-feedback]')?.textContent.includes('erreichbar'));
   assert.equal((await appRoot.locator('[data-jarvis-backend-state]').textContent()).trim(),'reachable');
   pass('Die Jarvis-Einstellungen prüfen die feste Serverroute und zeigen den zurückgemeldeten Verbindungsstatus an.');
+  await page.evaluate(()=>{
+    window.fetch=window.__jarvisProviderOriginalFetch;
+    delete window.__jarvisProviderOriginalFetch;
+    document.querySelectorAll('meta[name="haldo-jarvis-provider-endpoint"],meta[name="haldo-csrf-token"]').forEach(meta=>meta.remove());
+  });
 
   const providerInitial=await page.evaluate(()=>({
     state:window.HalDo.JarvisProvider.status().state,
@@ -271,6 +276,7 @@ try{
       const noSession=await provider.chat([{role:'user',content:'Nicht senden'}]);
       out.noSession={status:noSession.status,calls:calls};
       csrf.content='test-csrf-token-1234567890';
+      document.head.appendChild(csrf);
       window.fetch=async()=>response({error:'provider credentials leaked'},401);
       const unauthorized=await provider.chat([{role:'user',content:'Auth prüfen'}]);
       out.unauthorized={status:unauthorized.status,message:unauthorized.message};
@@ -315,7 +321,7 @@ try{
   assert.deepEqual({
     ok:providerChatTests.success.ok,status:providerChatTests.success.status,
     reply:providerChatTests.success.reply,calls:providerChatTests.success.calls,
-    route:new URL(providerChatTests.success.captured.url,location.href).pathname.endsWith('/api/haldo/jarvis/v1/chat'),
+    route:new URL(providerChatTests.success.captured.url).pathname.endsWith('/api/haldo/jarvis/v1/chat'),
     method:providerChatTests.success.captured.method,
     credentials:providerChatTests.success.captured.credentials,
     redirect:providerChatTests.success.captured.redirect,
