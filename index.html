@@ -10178,6 +10178,16 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       openWindow('🩺 HalDo Arztbuch Pro Max',`<div class="hdx-root" id="${id}"><div class="hdx-banner"><strong>HalDo Arztbuch Pro Max</strong><div class="hdx-muted">Medizinisches Informations- und Lernwerkzeug · keine Diagnose oder Behandlung</div></div>
         <div class="hdx-tabs"><button class="hdx-tab active" data-arzt-tab="overview">Übersicht</button><button class="hdx-tab" data-arzt-tab="anatomy">3D-Anatomie</button><button class="hdx-tab" data-arzt-tab="systems">Organsysteme</button><button class="hdx-tab" data-arzt-tab="emergency">Notfall</button></div><div data-arzt-panel></div></div>`,{w:780,h:760});
       setTimeout(()=>mount(id,organs),80);
+      return id;
+    };
+    const open3D=()=>{
+      const id=open();
+      window.setTimeout(()=>{
+        const root=document.getElementById(id);
+        const tab=root&&root.querySelector('[data-arzt-tab="anatomy"]');
+        if(tab)tab.click();
+      },140);
+      return id;
     };
     function mount(id,organs){const root=document.getElementById(id);if(!root)return;let tab='overview';
       const panel=root.querySelector('[data-arzt-panel]');
@@ -10522,7 +10532,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       }
       draw();
     }
-    return {open,modelPaths,version:'pro-max-v2',features:{boneCatalog:true,profiles:true,raycast:true,resourceCleanup:true}};
+    return {open,open3D,modelPaths,version:'pro-max-v2',features:{boneCatalog:true,profiles:true,raycast:true,resourceCleanup:true}};
   })();
   // Arztbuch-Einstieg auf das verbundene 3D-Arztbuch aktualisieren.
   H.Arztbuch = H.Arztbuch || {};
