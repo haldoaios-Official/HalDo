@@ -131,6 +131,9 @@ async function createStudioPage(context, failStore=false) {
           }
           store.set(key,structuredClone(value));
           return true;
+        },
+        setOrThrow(key,value) {
+          return this.set(key,value);
         }
       },
       Win:{
