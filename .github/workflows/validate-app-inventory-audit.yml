@@ -18,6 +18,7 @@ on:
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-system-center-main.mjs'
+      - 'scripts/test-safe-math-engine.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'js/haldo-system-center.js'
@@ -55,6 +56,8 @@ jobs:
         run: node scripts/test-app-acceptance-gate.mjs
       - name: Require source-backed triage for unresolved A-Z plan IDs
         run: node scripts/test-app-triage.mjs
+      - name: Run Safe Math engine Chromium regression
+        run: node scripts/test-safe-math-engine.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
       - name: Run dedicated 3D Anatomy launcher contract
