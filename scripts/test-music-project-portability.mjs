@@ -28,7 +28,7 @@ const server = http.createServer(async (req, res) => {
       ['/HalDo/apps/music-studio-pro/music-studio-portability.js', servicePath],
       ['/HalDo/apps/music-studio-pro/music-studio-pro.js', musicPath],
       ['/HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js', workerPath],
-      ['/assets/vendor/zipjs/zip-fs-native.min.js', bundlePath]
+      ['/HalDo/assets/vendor/zipjs/zip-fs-native.min.js', bundlePath]
     ]);
     if (!files.has(pathname)) {
       res.writeHead(404).end();
