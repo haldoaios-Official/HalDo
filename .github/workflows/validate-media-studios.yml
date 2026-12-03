@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'music-studio-pro.js'
+      - 'music-studio-portability.js'
+      - 'scripts/music-studio-portability-worker.js'
+      - 'scripts/test-music-project-portability.mjs'
       - 'video-studio-pro.js'
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
@@ -49,6 +52,10 @@ jobs:
           node-version: 22
       - name: Check Music Studio
         run: node --check music-studio-pro.js
+      - name: Check Music project portability service and worker
+        run: |
+          node --check music-studio-portability.js
+          node --check scripts/music-studio-portability-worker.js
       - name: Check Video Studio
         run: node --check video-studio-pro.js
       - name: Install FFmpeg for deterministic media fixtures
@@ -83,3 +90,5 @@ jobs:
         run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
         run: node scripts/test-native-media-studios.mjs
+      - name: Test complete Music project ZIP export and fresh browser restore
+        run: node scripts/test-music-project-portability.mjs
