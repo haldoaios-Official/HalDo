@@ -13,9 +13,26 @@ const MAX_MANIFEST_BYTES = 128 * 1024;
 const MAX_ASSET_BYTES = 20 * 1024 * 1024;
 const MAX_TOTAL_MEDIA_BYTES = 80 * 1024 * 1024;
 const MAX_ASSETS = 200;
+const cancelledRequests = new Set();
 
 function fail(message) {
   throw new Error(message);
+}
+
+function abortError() {
+  const error = new Error('ZIP-Verarbeitung wurde abgebrochen.');
+  error.name = 'AbortError';
+  return error;
+}
+
+function checkCancelled(requestId) {
+  if (cancelledRequests.has(requestId)) throw abortError();
+}
+
+async function progressAndYield(requestId, phase, current, total, label) {
+  if (requestId) self.postMessage({requestId, progress:{phase, current, total, label}});
+  await new Promise(resolve => setTimeout(resolve, 0));
+  checkCancelled(requestId);
 }
 
 function asString(value, label, max) {
@@ -99,7 +116,7 @@ function validateAssetMetadata(asset) {
   asString(asset.type || 'application/octet-stream', 'Audio-MIME-Typ', 100);
 }
 
-async function writeProjectPackage(payload, sourceAssets) {
+async function writeProjectPackage(payload, sourceAssets, requestId) {
   const projectAssets = validateProjectPayload(payload);
   if (!Array.isArray(sourceAssets) || sourceAssets.length !== projectAssets.length ||
       sourceAssets.length > MAX_ASSETS) {
@@ -112,6 +129,7 @@ async function writeProjectPackage(payload, sourceAssets) {
   const seen = new Set();
 
   for (let index = 0; index < sourceAssets.length; index++) {
+    checkCancelled(requestId);
     const source = sourceAssets[index];
     const projectAsset = projectAssets.find(item => item.id === source.id);
     if (!projectAsset || seen.has(source.id)) fail('Audio-ID fehlt oder ist doppelt.');
@@ -128,6 +146,7 @@ async function writeProjectPackage(payload, sourceAssets) {
     if (totalBytes > MAX_TOTAL_MEDIA_BYTES) fail('Das Projekt überschreitet 80 MiB Audio-Gesamtgröße.');
 
     const checksum = await sha256(source.blob);
+    checkCancelled(requestId);
     const manifestAsset = makeManifestAsset(source, index, checksum);
     manifestAssets.push(manifestAsset);
     zipAssets.push({
@@ -161,10 +180,13 @@ async function writeProjectPackage(payload, sourceAssets) {
     fail('OPFS ist in diesem Browser-Worker nicht verfügbar.');
   }
 
+  const tempDirectoryName = '.haldo-music-project-zip-' +
+    String(requestId || 'request').replace(/[^a-zA-Z0-9_-]/g, '').slice(-80);
   const tempFactory = api.createSyncAccessHandleTempStream({
     thresholdBytes: 256 * 1024,
-    directoryName: '.haldo-music-project-zip'
+    directoryName: tempDirectoryName
   });
+  const tempStreams = [];
   const output = new api.BlobWriter('application/zip');
   let tempStreamsCreated = 0;
   const writer = new api.ZipWriter(output, {
@@ -174,28 +196,55 @@ async function writeProjectPackage(payload, sourceAssets) {
     bufferedWrite: true,
     createTempStream() {
       tempStreamsCreated++;
-      return tempFactory();
+      const stream = tempFactory();
+      tempStreams.push(stream);
+      return stream;
     }
   });
 
-  const pending = [];
   let archive;
+  let operationError = null;
+  let cleanupError = null;
   try {
-    pending.push(writer.add('manifest.json', new api.BlobReader(manifestBlob)));
-    pending.push(writer.add('project/project.json', new api.BlobReader(projectBlob)));
-    for (const asset of zipAssets) {
-      pending.push(writer.add(asset.path, new api.BlobReader(asset.blob)));
+    checkCancelled(requestId);
+    await writer.add('manifest.json', new api.BlobReader(manifestBlob));
+    await progressAndYield(requestId, 'export-entry', 1, sourceAssets.length + 2, 'Manifest');
+    await writer.add('project/project.json', new api.BlobReader(projectBlob));
+    await progressAndYield(requestId, 'export-entry', 2, sourceAssets.length + 2, 'Projektdatei');
+    for (let index = 0; index < zipAssets.length; index++) {
+      checkCancelled(requestId);
+      const asset = zipAssets[index];
+      await writer.add(asset.path, new api.BlobReader(asset.blob));
+      await progressAndYield(requestId, 'export-media', index + 1, zipAssets.length, asset.path);
     }
-    const settled = await Promise.allSettled(pending);
-    const rejected = settled.find(item => item.status === 'rejected');
-    if (rejected) throw rejected.reason;
+    checkCancelled(requestId);
     archive = await writer.close();
+    checkCancelled(requestId);
   } catch (error) {
-    await Promise.allSettled(pending);
+    operationError = error;
     try { await writer.close(); } catch (_) {}
-    throw error;
+  } finally {
+    for (const stream of tempStreams) {
+      if (stream && typeof stream.dispose === 'function') {
+        try { await stream.dispose(); } catch (error) { cleanupError = cleanupError || error; }
+      }
+    }
+    try {
+      const root = await navigator.storage.getDirectory();
+      await root.removeEntry(tempDirectoryName, {recursive:true});
+    } catch (error) {
+      if (!error || error.name !== 'NotFoundError') cleanupError = cleanupError || error;
+    }
   }
 
+  if (operationError) {
+    if (cleanupError) operationError.message += ' OPFS-Aufräumfehler: ' + String(cleanupError.message || cleanupError);
+    throw operationError;
+  }
+  if (cleanupError) {
+    throw new Error('OPFS-Zwischendateien konnten nicht vollständig bereinigt werden: ' +
+      String(cleanupError.message || cleanupError));
+  }
   if (!(archive instanceof Blob) || archive.size < 22 || archive.size > MAX_ARCHIVE_BYTES) {
     fail('Erstelltes ZIP-Archiv hat eine ungültige Größe.');
   }
@@ -218,7 +267,7 @@ async function writeProjectPackage(payload, sourceAssets) {
   };
 }
 
-async function readEntryBlob(entry, maxBytes, label) {
+async function readEntryBlob(entry, maxBytes, label, requestId) {
   if (!entry || !Number.isInteger(entry.uncompressedSize) ||
       entry.uncompressedSize < 0 || entry.uncompressedSize > maxBytes) {
     fail(label + ' überschreitet das erlaubte Größenlimit.');
@@ -226,6 +275,7 @@ async function readEntryBlob(entry, maxBytes, label) {
   let actualBytes = 0;
   const transform = new TransformStream({
     transform(chunk, controller) {
+      checkCancelled(requestId);
       actualBytes += chunk.byteLength;
       if (actualBytes > maxBytes) {
         fail(label + ' überschreitet das tatsächliche Dekompressionslimit.');
@@ -234,8 +284,9 @@ async function readEntryBlob(entry, maxBytes, label) {
     }
   });
   const blobPromise = new Response(transform.readable).blob();
-  await entry.getData(transform.writable, {checkCrc32:true});
-  const blob = await blobPromise;
+  const dataPromise = entry.getData(transform.writable, {checkCrc32:true});
+  const [, blob] = await Promise.all([dataPromise, blobPromise]);
+  checkCancelled(requestId);
   if (actualBytes !== entry.uncompressedSize || blob.size !== actualBytes) {
     fail(label + ' hat eine abweichende entpackte Größe.');
   }
@@ -262,7 +313,7 @@ function checkManifestAsset(asset, projectAsset, index) {
   }
 }
 
-async function readProjectPackage(file) {
+async function readProjectPackage(file, requestId) {
   if (!(file instanceof Blob) || file.size < 22 || file.size > MAX_ARCHIVE_BYTES) {
     fail('ZIP-Datei fehlt, ist beschädigt oder überschreitet 96 MiB.');
   }
@@ -278,6 +329,7 @@ async function readProjectPackage(file) {
 
   try {
     const entries = await reader.getEntries();
+    checkCancelled(requestId);
     if (entries.length < 2 || entries.length > MAX_ASSETS + 2) {
       fail('ZIP-Archiv hat eine ungültige Anzahl an Einträgen.');
     }
@@ -301,7 +353,8 @@ async function readProjectPackage(file) {
     const manifestEntry = byName.get('manifest.json');
     const projectEntry = byName.get('project/project.json');
     if (!manifestEntry || !projectEntry) fail('ZIP-Manifest oder Projektdatei fehlt.');
-    const manifestBlob = await readEntryBlob(manifestEntry, MAX_MANIFEST_BYTES, 'Manifest');
+    const manifestBlob = await readEntryBlob(manifestEntry, MAX_MANIFEST_BYTES, 'Manifest', requestId);
+    checkCancelled(requestId);
     const manifest = JSON.parse(await manifestBlob.text());
     if (!manifest || manifest.app !== APP_ID || manifest.formatVersion !== FORMAT_VERSION ||
         manifest.projectFormatVersion !== FORMAT_VERSION ||
@@ -314,7 +367,8 @@ async function readProjectPackage(file) {
       fail('ZIP enthält fehlende oder zusätzliche Dateien.');
     }
 
-    const projectBlob = await readEntryBlob(projectEntry, MAX_PROJECT_BYTES, 'Projektdatei');
+    const projectBlob = await readEntryBlob(projectEntry, MAX_PROJECT_BYTES, 'Projektdatei', requestId);
+    checkCancelled(requestId);
     const projectPayload = JSON.parse(await projectBlob.text());
     const projectAssets = validateProjectPayload(projectPayload);
     if (projectAssets.length !== manifest.assets.length) {
@@ -325,6 +379,7 @@ async function readProjectPackage(file) {
     let totalBytes = 0;
     const restoredAssets = [];
     for (let index = 0; index < manifest.assets.length; index++) {
+      checkCancelled(requestId);
       const asset = manifest.assets[index];
       const projectAsset = projectAssets.find(item => item.id === asset.id);
       if (uniqueIds.has(asset.id)) fail('Manifest enthält doppelte Audio-IDs.');
@@ -335,9 +390,10 @@ async function readProjectPackage(file) {
       const entry = byName.get(asset.path);
       if (!entry) fail('Audio-Datei fehlt im ZIP: ' + asset.name);
       if (entry.uncompressedSize !== asset.bytes) fail('Audio-Eintrag hat eine falsche deklarierte Größe.');
-      const blob = await readEntryBlob(entry, MAX_ASSET_BYTES, 'Audio-Datei ' + asset.name);
+      const blob = await readEntryBlob(entry, MAX_ASSET_BYTES, 'Audio-Datei ' + asset.name, requestId);
       if (blob.size !== asset.bytes) fail('Audio-Datei hat eine falsche tatsächliche Größe.');
       const checksum = await sha256(blob);
+      checkCancelled(requestId);
       if (checksum !== asset.sha256) fail('Audio-Prüfsumme stimmt nicht: ' + asset.name);
       restoredAssets.push({
         id: asset.id,
@@ -350,7 +406,9 @@ async function readProjectPackage(file) {
         checksum: asset.sha256,
         blob
       });
+      await progressAndYield(requestId, 'import-media', index + 1, manifest.assets.length, asset.name);
     }
+    checkCancelled(requestId);
     if (totalBytes !== manifest.totalMediaBytes) fail('Gesamtgröße im Manifest stimmt nicht.');
     return {
       projectPayload,
@@ -371,22 +429,24 @@ async function readProjectPackage(file) {
 self.onmessage = async function(event) {
   const message = event.data || {};
   const requestId = message.requestId;
+  if (message.type === 'cancel') {
+    if (requestId) cancelledRequests.add(requestId);
+    return;
+  }
   try {
     let result;
     if (message.type === 'export') {
-      result = await writeProjectPackage(message.payload, message.assets);
+      result = await writeProjectPackage(message.payload, message.assets, requestId);
     } else if (message.type === 'import') {
-      result = await readProjectPackage(message.file);
+      result = await readProjectPackage(message.file, requestId);
     } else {
       fail('Unbekannter ZIP-Worker-Befehl.');
     }
+    checkCancelled(requestId);
     self.postMessage({requestId, success:true, result});
   } catch (error) {
-    self.postMessage({
-      requestId,
-      success:false,
-      error:String(error && error.message || error),
-      errorName:String(error && error.name || 'Error')
-    });
+    self.postMessage({requestId, success:false, error:String(error && error.message || error), errorName:String(error && error.name || 'Error')});
+  } finally {
+    cancelledRequests.delete(requestId);
   }
 };
