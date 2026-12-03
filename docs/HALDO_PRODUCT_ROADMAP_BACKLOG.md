@@ -650,3 +650,15 @@ Ein transportables Paket soll eine ZIP-Datei mit versioniertem Manifest, Projekt
 - **GitHub Pages:** Deployment/Build für den Main-Stand [#47003451508](https://github.com/haldoaios-Official/HalDo/actions/runs/47003451508) – **success**.
 - **Noch offen vor vollständiger Freigabe:** Abbruch mitten im Worker-Schreiben/Lesen, explizite Cancel-Funktion, Window-Close während OPFS-Schreiben und der daraus folgende Tempdatei-Cleanup, Multi-Asset-Projekte an der 20-/80-MiB-Grenze, zweiter Browser und kompletter Neustart-/Restore-Test nach Browser-Neustart. Der aktuelle Ende-zu-Ende-Test verwendet ein einzelnes 4-Sekunden-WAV und einen Arrangement-Clip.
 - **Freigabestatus:** Die ZIP-Export-/Importfunktion ist auf `main` integriert und im getesteten Chromium-Ablauf funktionsfähig. Sie ist noch nicht als vollständig freigegeben markiert, bis die offenen Abbruch- und Cross-Browser-Fälle bestanden sind.
+
+### Aktualisierung 03.12.2026 – ZIP-Abbruch und OPFS-Aufräumung
+
+Der frühere offene Abnahmepunkt zu explizitem Abbruch ist für den getesteten Chromium-Pfad jetzt nachgewiesen; dieser Nachtrag ersetzt den obenstehenden Status „Noch offen vor vollständiger Freigabe“ hinsichtlich des kooperativen Abbruchs:
+
+- Der ZIP-Worker unterstützt einen kooperativen Cancel-Befehl sowie Fortschrittsmeldungen für Export und Import.
+- Die Studio-Oberfläche zeigt während des Transfers den Knopf **ZIP-Abbrechen**. Export und Import werden bei laufender Aufgabe deaktiviert; das Schließen des Studiofensters fordert ebenfalls den Abbruch an.
+- ZIP-Writer-Tempstreams werden explizit freigegeben und das pro Anfrage angelegte OPFS-Verzeichnis wird im Worker-Cleanup entfernt.
+- CI [#47005022623](https://github.com/haldoaios-Official/HalDo/actions/runs/47005022623): **12/12** Portabilitätsprüfungen und **16/16** Music-/Video-Regressionen bestanden. Der Browser-Test klickt den echten Studio-Abbrechen-Knopf, bestätigt den Abbruchstatus, keinen Download und keine verbliebenen OPFS-Verzeichnisse. Separat werden Export-Abbruch und Import-Abbruch auf Service-Ebene geprüft; beim Import bleiben IndexedDB und Projektzustand unverändert.
+- Abbruch ist kooperativ und kann einen gerade laufenden ZIP-Eintrag erst am nächsten sicheren Checkpoint beenden. Ein harter Browser-/Prozessabsturz ist damit nicht abgedeckt.
+
+**Weiter offen:** integrierte Multi-Asset-Projekte bis an die 20-MiB-/80-MiB-Limits, zweiter Browser (Firefox/Edge), vollständiger Browser-Neustart mit Restore sowie Crash-Recovery. Die synthetischen 10-/20-/80-MiB-Speicherprofile ersetzen keine End-to-End-Prüfung großer realer HalDo-Projekte. Musikstudio und ZIP-Funktion werden nicht als vollständige professionelle DAW freigegeben.

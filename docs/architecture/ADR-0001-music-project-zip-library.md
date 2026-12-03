@@ -150,3 +150,16 @@ Im selben Workflow [#47003452774](https://github.com/haldoaios-Official/HalDo/ac
 ## Nächster Schritt
 
 Die erste vollständige ZIP-Runde ist jetzt in der Musikstudio-Oberfläche integriert und end-to-end geprüft. Als nächstes folgen: (1) Worker-Abbruch und Ressourcen-/OPFS-Cleanup bei Schließen/Abbruch, (2) Multi-Asset-Projekte bis an die 20-MiB-/80-MiB-Grenzen, (3) zweiter Browser und (4) erneutes Öffnen/Wiederherstellen eines importierten Projekts nach vollständigem Browser-Neustart. Erst nach diesen Tests wird die ZIP-Funktion als vollständig freigegeben markiert. Der JSON-Export bleibt bewusst als rückwärtskompatibler Metadaten-/Projektzustandsexport bestehen.
+
+
+### Aktualisierung – kooperativer Abbruch und Cleanup (03.12.2026)
+
+Die nachfolgende Implementierung und die CI-Prüfung **ersetzen den oben genannten offenen Abbruchpunkt für den getesteten Chromium-Pfad**:
+
+- Der Dedicated Worker verarbeitet einen expliziten Cancel-Befehl und meldet Fortschritt für ZIP-Export und -Import. Der Abbruch ist kooperativ: Ein gerade laufender ZIP-Eintrag darf seinen aktuellen asynchronen Schritt beenden; danach wird an einem sicheren Checkpoint abgebrochen.
+- Jeder Export erhält ein eigenes OPFS-Verzeichnis. Die vom zip.js-Writer erzeugten Tempstreams werden explizit mit `.dispose()` freigegeben; das request-spezifische Verzeichnis wird anschließend entfernt. Cleanup-Fehler werden nicht als erfolgreicher Abschluss ausgegeben.
+- Die Studio-Oberfläche zeigt während eines ZIP-Vorgangs `ZIP-Abbrechen`, verhindert einen parallelen zweiten Transfer und fordert beim Schließen des Musikstudio-Fensters den Abbruch an.
+- CI [#47005022623](https://github.com/haldoaios-Official/HalDo/actions/runs/47005022623) – **12/12** vollständige Music-Project-Portability-Chromium-Checks und **16/16** aktive Music-/Video-Studio-Regressionstests bestanden. Nachgewiesen sind Abbruch während Export und Import, keine ZIP-Download-Ausgabe beim UI-Abbruch, keine OPFS-Reste, unveränderter Projektzustand/IndexedDB beim Import-Abbruch sowie weiterhin die WAV-Wiederherstellung mit nachweisbarem 440-Hz-Signal.
+- Das ist kein Nachweis für Firefox/Edge oder für einen Browser-Prozessabsturz bzw. erzwungenes Beenden des Workers. Diese Fälle bleiben gesonderte offene Prüfungen.
+
+**Status nach dieser Aktualisierung:** Kooperativer Export-/Import-Abbruch, UI-Abbruch und reguläre OPFS-Bereinigung sind in Chromium end-to-end geprüft. Multi-Asset-Projekte an den integrierten 20-/80-MiB-Grenzen, Cross-Browser-Verhalten, Browser-Neustart/Restore sowie Wiederherstellung nach Prozessabsturz bleiben offen.
