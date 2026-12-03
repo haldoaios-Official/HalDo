@@ -104,6 +104,12 @@ async function stored(key) {
 }
 async function route(id) {
   await page.evaluate(appId => window.HalDo.Launch({id:appId}), id);
+  const appWelcome = page.locator('#haldo-v161-welcome');
+  if (await appWelcome.count()) {
+    await appWelcome.locator('.h161-button').click({force:true});
+    await appWelcome.waitFor({state:'detached',timeout:10000});
+  }
+  await page.waitForTimeout(120);
 }
 async function closeWelcome() {
   const welcome = page.locator('#haldo-v161-welcome');
@@ -152,21 +158,6 @@ try {
   await clearToasts();
   await failNextWrite('water_v1');
   await route('water');
-  await page.waitForTimeout(250);
-  const waterLaunchDebug = await page.evaluate(() => ({
-    launch: typeof window.HalDo.Launch,
-    waterOpen: typeof window.HalDo.Water?.open,
-    registryEntries: (window.HalDo.Registry?.featured || []).filter(app => /water|wasser/i.test((app.id || '') + ' ' + (app.n || ''))).map(app => ({id:app.id,name:app.n})),
-    rootPresent: !!document.getElementById('wtr-root'),
-    rootVisible: !!document.getElementById('wtr-root') && !!(document.getElementById('wtr-root').offsetWidth || document.getElementById('wtr-root').offsetHeight),
-    windows: Array.from(document.querySelectorAll('.win-pro')).map(node => ({id:node.id,title:node.querySelector('.win-title')?.textContent || node.querySelector('.title')?.textContent || '',text:(node.innerText || '').slice(0,100)})),
-    toasts: Array.from(document.querySelectorAll('#toasts .toast')).map(node => node.innerText)
-  }));
-  console.log('DEBUG water launcher ' + JSON.stringify(waterLaunchDebug));
-  if (!waterLaunchDebug.rootPresent) {
-    await page.evaluate(() => window.HalDo.Water.open());
-    await page.waitForTimeout(250);
-  }
   const water = page.locator('#wtr-root');
   await water.waitFor({state:'visible'});
   await waitError('Wasserdaten konnten nicht gespeichert werden');
