@@ -309,7 +309,227 @@ try {
   await jarvisRoot.waitFor({state:'detached'});
   pass('Jarvis: bei einem Speicherfehler wird die Einstellung zurückgesetzt und kein falscher Erfolg angezeigt.');
 
-  assert.deepEqual(pageErrors,[], 'Ungefangene Browserfehler in der echten Haupt-Shell: ' + pageErrors.join(' | '));
+  async function injectQuotaFailure(storageKey, label) {
+    await page.evaluate(({storageKey,label}) => {
+      const original = Storage.prototype.setItem;
+      window.__haldoRestoreStorage = original;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === storageKey) throw new DOMException('Injected ' + label + ' quota failure', 'QuotaExceededError');
+        return original.call(this, key, value);
+      };
+    }, {storageKey,label});
+  }
+  async function restoreQuotaFailure() {
+    await page.evaluate(() => {
+      if (window.__haldoRestoreStorage) Storage.prototype.setItem = window.__haldoRestoreStorage;
+      delete window.__haldoRestoreStorage;
+    });
+  }
+  async function restoreRawStorage(key, raw) {
+    await page.evaluate(({key,raw}) => {
+      if (raw === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, raw);
+    }, {key,raw});
+  }
+
+  // NOTES — the editor must remain open with the user's text when quota is exhausted.
+  await page.evaluate(() => window.HalDo.Notes.open());
+  const notesRoot = page.locator('#nt-root');
+  await notesRoot.waitFor({state:'visible'});
+  await notesRoot.locator('#nt-new').click();
+  await notesRoot.locator('#nt-title').fill('HalDo Storage Regression Note');
+  await notesRoot.locator('#nt-body').fill('Dieser Text darf bei einem Schreibfehler nicht verschwinden.');
+  const notesKey = 'haldo_haldo_notes_v1';
+  const notesBefore = await page.evaluate(key => localStorage.getItem(key), notesKey);
+  await injectQuotaFailure(notesKey,'Notes');
+  await notesRoot.locator('#nt-save').click();
+  await page.locator('#toasts').getByText(/Notiz konnte nicht gespeichert werden/).waitFor();
+  assert.equal(await notesRoot.locator('#nt-title').inputValue(),'HalDo Storage Regression Note');
+  assert.equal(await notesRoot.locator('#nt-body').inputValue(),'Dieser Text darf bei einem Schreibfehler nicht verschwinden.');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key), notesKey),notesBefore);
+  await restoreQuotaFailure();
+  await notesRoot.locator('#nt-save').click();
+  await notesRoot.getByText('HalDo Storage Regression Note',{exact:true}).waitFor();
+  const notesStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'[]'),notesKey);
+  assert.ok(notesStored.some(note => note.title === 'HalDo Storage Regression Note'));
+  await restoreRawStorage(notesKey,notesBefore);
+  await notesRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await notesRoot.waitFor({state:'detached'});
+  pass('Notes: Schreibfehler lassen den Entwurf sichtbar; nach erfolgreichem Retry wird die Notiz dauerhaft gespeichert.');
+
+  // JOURNAL — private entries must not be discarded or reported as saved on quota failure.
+  await page.evaluate(() => window.HalDo.Journal.open());
+  const journalRoot = page.locator('#jn-root');
+  await journalRoot.waitFor({state:'visible'});
+  await journalRoot.locator('#jn-new').click();
+  await journalRoot.locator('#jn-title').fill('HalDo Journal Regression');
+  await journalRoot.locator('#jn-body').fill('Privater Testeintrag für den Speicherfehler.');
+  const journalKey = 'haldo_haldo_journal_v1';
+  const journalBefore = await page.evaluate(key => localStorage.getItem(key),journalKey);
+  await injectQuotaFailure(journalKey,'Journal');
+  await journalRoot.locator('#jn-save').click();
+  await page.locator('#toasts').getByText(/Journal-Eintrag konnte nicht gespeichert werden/).waitFor();
+  assert.equal(await journalRoot.locator('#jn-title').inputValue(),'HalDo Journal Regression');
+  assert.equal(await journalRoot.locator('#jn-body').inputValue(),'Privater Testeintrag für den Speicherfehler.');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key),journalKey),journalBefore);
+  await restoreQuotaFailure();
+  await journalRoot.locator('#jn-save').click();
+  await page.waitForFunction(({key,title}) => {
+    try { return JSON.parse(localStorage.getItem(key)||'[]').some(entry=>entry.title===title); }
+    catch (_) { return false; }
+  },{key:journalKey,title:'HalDo Journal Regression'},{timeout:5000});
+  await journalRoot.locator('strong').filter({hasText:'HalDo Journal Regression'}).waitFor();
+  const journalStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'[]'),journalKey);
+  assert.ok(journalStored.some(entry => entry.title === 'HalDo Journal Regression'));
+  await restoreRawStorage(journalKey,journalBefore);
+  await journalRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await journalRoot.waitFor({state:'detached'});
+  pass('Journal: ein privater Entwurf bleibt bei Quota-Fehlern erhalten und wird erst nach bestätigtem Schreiben übernommen.');
+
+  // API KEYS — no false success; explain that browser localStorage is not an encrypted vault.
+  await page.evaluate(() => window.HalDo.ApiKeys.open());
+  const apiRoot = page.locator('#ak-root');
+  await apiRoot.waitFor({state:'visible'});
+  assert.match(await apiRoot.innerText(),/nicht verschlüsselt/);
+  const apiInput = apiRoot.locator('[data-provider="openai"]');
+  await apiInput.fill('haldo-ci-placeholder-key-not-a-real-secret');
+  const apiKey = 'haldo_haldo_api_keys_v1';
+  const apiBefore = await page.evaluate(key => localStorage.getItem(key),apiKey);
+  await injectQuotaFailure(apiKey,'API-Key Manager');
+  await apiRoot.locator('[data-save="openai"]').click();
+  await page.locator('#toasts').getByText(/API-Key konnte nicht gespeichert werden/).waitFor();
+  assert.equal(await apiInput.inputValue(),'haldo-ci-placeholder-key-not-a-real-secret');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key),apiKey),apiBefore);
+  await restoreQuotaFailure();
+  await apiRoot.locator('[data-save="openai"]').click();
+  await apiRoot.getByText(/OpenAI/).waitFor();
+  const apiStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'{}'),apiKey);
+  assert.equal(apiStored.openai,'haldo-ci-placeholder-key-not-a-real-secret');
+  await restoreRawStorage(apiKey,apiBefore);
+  await apiRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await apiRoot.waitFor({state:'detached'});
+  pass('API-Key Manager: Speicherfehler werden gemeldet, der Eingabewert bleibt erhalten und der lokale Speicher wird nicht als verschlüsselter Tresor dargestellt.');
+
+  // CAMERA — simulate a local camera frame; failed photo writes must not play success or add a gallery item.
+  await page.evaluate(() => {
+    const mediaDevices = navigator.mediaDevices;
+    window.__haldoCameraOriginalGetUserMedia = Object.getOwnPropertyDescriptor(mediaDevices,'getUserMedia');
+    Object.defineProperty(mediaDevices,'getUserMedia',{
+      configurable:true,
+      value:async () => {
+        const stream = new MediaStream();
+        window.__haldoCameraMockReady = true;
+        return stream;
+      }
+    });
+    window.__haldoCameraVideoWidth = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype,'videoWidth');
+    window.__haldoCameraVideoHeight = Object.getOwnPropertyDescriptor(HTMLVideoElement.prototype,'videoHeight');
+    Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get:()=>320});
+    Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get:()=>240});
+    window.__haldoCameraDrawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function(){};
+    window.__haldoCameraToDataURL = HTMLCanvasElement.prototype.toDataURL;
+    HTMLCanvasElement.prototype.toDataURL = function(){return 'data:image/jpeg;base64,AA==';};
+  });
+  const photosKey = 'haldo_photos_v1';
+  const photosBefore = await page.evaluate(key => localStorage.getItem(key),photosKey);
+  const photosBeforeCount = await page.evaluate(key => {
+    try { const value=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(value)?value.length:0; }
+    catch (_) { return 0; }
+  },photosKey);
+  await page.evaluate(() => window.HalDo.Camera.open());
+  await page.locator('#cam-snap').waitFor({state:'visible'});
+  await page.waitForFunction(() => window.__haldoCameraMockReady === true, null, {timeout:5000});
+  // Let Camera.open() resume after its awaited getUserMedia() and bind the controls.
+  await page.waitForTimeout(80);
+  await injectQuotaFailure(photosKey,'Camera');
+  await page.locator('#cam-snap').click();
+  await page.locator('#toasts').getByText(/Foto konnte nicht gespeichert werden/).waitFor();
+  assert.equal(await page.evaluate(key => localStorage.getItem(key),photosKey),photosBefore);
+  await restoreQuotaFailure();
+  await page.locator('#cam-snap').click();
+  await page.waitForFunction(({key,count}) => {
+    try { const value=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(value)&&value.length===count+1; }
+    catch (_) { return false; }
+  },{key:photosKey,count:photosBeforeCount},{timeout:5000});
+  await restoreRawStorage(photosKey,photosBefore);
+  await page.evaluate(() => {
+    const mediaDevices=navigator.mediaDevices;
+    if(window.__haldoCameraOriginalGetUserMedia)Object.defineProperty(mediaDevices,'getUserMedia',window.__haldoCameraOriginalGetUserMedia);
+    else delete mediaDevices.getUserMedia;
+    if(window.__haldoCameraVideoWidth)Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',window.__haldoCameraVideoWidth);
+    else delete HTMLVideoElement.prototype.videoWidth;
+    if(window.__haldoCameraVideoHeight)Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',window.__haldoCameraVideoHeight);
+    else delete HTMLVideoElement.prototype.videoHeight;
+    if(window.__haldoCameraDrawImage)CanvasRenderingContext2D.prototype.drawImage=window.__haldoCameraDrawImage;
+    if(window.__haldoCameraToDataURL)HTMLCanvasElement.prototype.toDataURL=window.__haldoCameraToDataURL;
+    delete window.__haldoCameraMockReady;
+  });
+  await page.locator('#cam-snap').evaluate(el => el.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  await page.locator('#cam-snap').waitFor({state:'detached'});
+  pass('Camera: ein Foto wird bei Speicherfehlern nicht als Erfolg behandelt; nach Retry wird es gespeichert.');
+
+  // v165 library — keep the new-entry form intact until the browser confirms persistence.
+  await page.evaluate(() => window.HalDo.bibliothek.open());
+  const libraryRoot = page.locator('.win-pro').filter({has:page.locator('.h165-field')}).last();
+  const libraryTitle = libraryRoot.locator('input[name="title"]');
+  await libraryTitle.waitFor({state:'visible'});
+  await libraryTitle.fill('HalDo Bibliothek Storage Regression');
+  await libraryRoot.locator('input[name="author"]').fill('HalDo CI');
+  await libraryRoot.locator('input[name="category"]').fill('Regression');
+  const libraryKey = 'haldo_v165_bibliothek';
+  const libraryBefore = await page.evaluate(key => localStorage.getItem(key),libraryKey);
+  await injectQuotaFailure(libraryKey,'v165 Bibliothek');
+  await libraryRoot.locator('form').first().evaluate(form => form.requestSubmit());
+  await page.locator('#toasts').getByText(/Eintrag konnte nicht gespeichert werden/).waitFor();
+  assert.equal(await libraryTitle.inputValue(),'HalDo Bibliothek Storage Regression');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key),libraryKey),libraryBefore);
+  await restoreQuotaFailure();
+  await libraryRoot.locator('form').first().locator('button').click();
+  const libraryRetryDebug = await page.evaluate(key => {
+    const raw = localStorage.getItem(key);
+    let parsed = null;
+    try { parsed = JSON.parse(raw || 'null'); } catch (_) {}
+    return {raw, parsed, storedViaHalDo:window.HalDo.Store.get('v165_bibliothek',null)};
+  },libraryKey);
+  console.log('DEBUG v165 Bibliothek retry: ' + JSON.stringify(libraryRetryDebug));
+  assert.ok(Array.isArray(libraryRetryDebug.parsed) &&
+    libraryRetryDebug.parsed.some(item=>item.title==='HalDo Bibliothek Storage Regression'),
+    'v165 Bibliothek retry did not persist the new entry: ' + JSON.stringify(libraryRetryDebug));
+  await restoreRawStorage(libraryKey,libraryBefore);
+  await libraryRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  pass('Bibliothek v165: Formularinhalt bleibt bei einem fehlgeschlagenen Schreibvorgang erhalten und kann nach Retry gespeichert werden.');
+
+  // v166 household — verify a storage failure is visible and the unsaved form is not cleared.
+  await page.evaluate(() => window.HalDo.haushalt.open());
+  const householdRoot = page.locator('.win-pro').filter({has:page.locator('#h166-home-form')}).last();
+  const householdTitle = householdRoot.locator('input[name="title"]');
+  await householdTitle.waitFor({state:'visible'});
+  await householdTitle.fill('HalDo Haushalt Storage Regression');
+  const householdKey = 'haldo_haldo_v166_household';
+  const householdBefore = await page.evaluate(key => localStorage.getItem(key),householdKey);
+  await injectQuotaFailure(householdKey,'v166 Haushalt');
+  await householdRoot.locator('#h166-home-form').evaluate(form => form.requestSubmit());
+  await page.locator('#toasts').getByText(/Haushaltsaufgabe konnte nicht gespeichert werden/).waitFor();
+  assert.equal(await householdTitle.inputValue(),'HalDo Haushalt Storage Regression');
+  assert.equal(await page.evaluate(key => localStorage.getItem(key),householdKey),householdBefore);
+  await restoreQuotaFailure();
+  await householdRoot.locator('#h166-home-form').locator('button').click();
+  const householdRetryDebug = await page.evaluate(key => {
+    const raw = localStorage.getItem(key);
+    let parsed = null;
+    try { parsed = JSON.parse(raw || 'null'); } catch (_) {}
+    return {raw, parsed, storedViaHalDo:window.HalDo.Store.get('haldo_v166_household',null)};
+  },householdKey);
+  console.log('DEBUG v166 household retry: ' + JSON.stringify(householdRetryDebug));
+  assert.ok(Array.isArray(householdRetryDebug.parsed) &&
+    householdRetryDebug.parsed.some(item=>item.title==='HalDo Haushalt Storage Regression'),
+    'v166 household retry did not persist the new task: ' + JSON.stringify(householdRetryDebug));
+  await restoreRawStorage(householdKey,householdBefore);
+  await householdRoot.evaluate(root => root.closest('.win-pro')?.querySelector('.wc-close')?.click());
+  pass('Haushaltsmanager v166: fehlgeschlagene Speicherungen werden angezeigt und die Aufgabe bleibt im Formular erhalten.');
+
+  assert.deepEqual(pageErrors,[], 'Ungefangene Browserfehler in der echten HalDo-Haupt-Shell: ' + pageErrors.join(' | '));
   pass('Keine ungefangenen JavaScript-Laufzeitfehler während der Speicher-, Fenster-, Audio-, Video- und Jarvis-Regressionen.');
   console.log('RESULT ' + checks.length + '/' + checks.length + ' echte HalDo-Haupt-Shell-Integrationschecks bestanden.');
 } finally {
