@@ -67,6 +67,7 @@ try {
       voiceHub:status.voiceHub,
       modes:status.modalities.map(mode => mode.id + ":" + mode.status),
       button:!!document.querySelector("#haldoVoiceHub [data-hc-open]"),
+      publicConsentBypass:typeof window.HalDo.Control.grantConsent!=="function",
       cameraPermissionRequested:!!window.__controlCameraRequested
     };
   });
@@ -76,6 +77,7 @@ try {
   assert.deepEqual(initial.manualInput, {keyboard:true,mouse:true,touch:true});
   assert.equal(initial.voiceHub, true);
   assert.equal(initial.button, true, "Voice Hub must expose the common Control Center entry.");
+  assert.equal(initial.publicConsentBypass, true, "Sensor consent must not be grantable through the public app API.");
   assert.deepEqual(initial.modes, [
     "gaze:not-integrated","blink:not-integrated","face:not-integrated",
     "head:not-integrated","hands:not-integrated"
@@ -187,6 +189,7 @@ try {
   await page.locator("#haldo-control-center [data-control-consent='hands']").waitFor({state:"visible"});
   await page.locator("#haldo-control-center [data-control-consent='hands']").click();
   await page.locator("#haldo-control-center [data-control-enable='hands']").waitFor({state:"visible"});
+  await page.waitForTimeout(6000); // Let the browser's transient user activation expire.
   const blockedWithoutGesture = await page.evaluate(() => window.HalDo.Control.enable("hands"));
   assert.equal(blockedWithoutGesture.status, "user-activation-required");
   assert.equal(await page.evaluate(() => window.__controlCameraCalls || 0), 0);
