@@ -228,8 +228,11 @@ try {
     realHandler:true
   });
   await page.evaluate(() => window.HalDo.GeoQuiz.open());
-  const geoQuiz = page.locator('.win-pro').last();
-  await geoQuiz.getByText('Hauptstadt von Frankreich?', {exact:true}).waitFor();
+  const geoQuizCandidate = page.locator('.win-pro').last();
+  await geoQuizCandidate.getByText('Hauptstadt von Frankreich?', {exact:true}).waitFor();
+  const geoQuizWindowId = await geoQuizCandidate.getAttribute('id');
+  assert.ok(geoQuizWindowId, 'Geo-Quiz window must have a stable window ID.');
+  const geoQuiz = page.locator('.win-pro[id="' + geoQuizWindowId + '"]');
   assert.equal(await geoQuiz.locator('[data-ans]').count(), 4);
   await geoQuiz.locator('[data-ans="1"]').click();
   await page.waitForTimeout(1100);
@@ -245,7 +248,16 @@ try {
     geoQuizAfterAnswer.question,
     'Größtes Land der Erde?',
     'Geo-Quiz did not advance after selecting Paris: ' +
-      JSON.stringify({state:geoQuizAfterAnswer,browserErrors:pageErrors})
+      JSON.stringify({
+        windowId:geoQuizWindowId,
+        windowCount:document.querySelectorAll('.win-pro').length,
+        windows:[...document.querySelectorAll('.win-pro')].map((win)=>({
+          id:win.id,title:win.querySelector('.win-title-pro')?.innerText,
+          text:win.innerText.slice(0,240)
+        })),
+        state:geoQuizAfterAnswer,
+        browserErrors:pageErrors
+      })
   );
   pass('Geo-Quiz: kanonische Registry-ID und Dispatcherroute vorhanden; echte Quizfrage beantwortet und Fortschritt geprüft.');
 
