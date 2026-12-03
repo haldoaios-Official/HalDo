@@ -350,7 +350,7 @@
   var consumedApprovals = new WeakSet();
   function consumeApproval(approval, skill, context) {
     if (!approval || !issuedApprovals.has(approval) || consumedApprovals.has(approval)) return false;
-    if (approval.skillId !== skill.id || approval.expiresAt < Date.now()) return false;
+    if (approval.skillId !== skill.id || approval.expiresAt <= Date.now()) return false;
     var fingerprint = contextFingerprint(context);
     if (fingerprint === null || approval.contextFingerprint !== fingerprint) return false;
     consumedApprovals.add(approval);
