@@ -339,11 +339,34 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
    ================================================================ */
 const HalDo = window.HalDo = {};
 
-/* ---------- STORE ---------- */
+/* ---------- STORE: BESTÄTIGTER SCHREIBVERTRAG ---------- */
+const writeHalDoStorage = (k, v) => {
+  const serialized = JSON.stringify(v);
+  if (typeof serialized !== 'string') throw new TypeError('HalDo-Daten können nicht serialisiert werden.');
+  try {
+    localStorage.setItem('haldo_' + k, serialized);
+  } catch (error) {
+    const wrapped = new Error('HalDo-Speicher konnte "' + String(k) + '" nicht schreiben: ' +
+      (error && error.message ? error.message : String(error)));
+    wrapped.name = error && error.name ? error.name : 'StorageWriteError';
+    wrapped.cause = error;
+    throw wrapped;
+  }
+  return true;
+};
 HalDo.Store = {
   get(k, d) { try { const v = localStorage.getItem('haldo_' + k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
-  set(k, v) { try { localStorage.setItem('haldo_' + k, JSON.stringify(v)); } catch(e) {} },
-  remove(k) { try { localStorage.removeItem('haldo_' + k); } catch(e) {} }
+  // Kompatibler Pfad für ältere Apps: true bei Erfolg, false bei Schreibfehler.
+  set(k, v) {
+    try { return writeHalDoStorage(k, v); }
+    catch (error) { console.warn('[HalDo Store] Speichern fehlgeschlagen:', k, error); return false; }
+  },
+  // Strikter Pfad für Projekte, Tresore und mehrstufige Imports: Fehler werden weitergegeben.
+  setOrThrow(k, v) { return writeHalDoStorage(k, v); },
+  remove(k) {
+    try { localStorage.removeItem('haldo_' + k); return true; }
+    catch (error) { console.warn('[HalDo Store] Entfernen fehlgeschlagen:', k, error); return false; }
+  }
 };
 
 /* ---------- SOUND (Web Audio, kein File nötig) ---------- */
