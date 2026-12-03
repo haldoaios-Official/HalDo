@@ -3432,12 +3432,17 @@ HalDo.Chat = (() => {
         </div>
       </div>
     `;
-    HalDo.Win.open('🤖 HalDo AI', html, { w: 420, h: 620 });
+    const chatWindowId = HalDo.Win.open('🤖 HalDo AI', html, { w: 420, h: 620 });
+    currentWindowId = chatWindowId;
     setTimeout(() => {
-      const c = document.getElementById('avatar-canvas');
+      const chatRoot = chatWindowId && document.getElementById(chatWindowId);
+      // The window can be closed while this delayed initializer is queued.
+      // Scope every lookup to this instance and exit cleanly if it no longer exists.
+      if (!chatRoot || !chatRoot.isConnected) return;
+      const c = chatRoot.querySelector('#avatar-canvas');
       if (c && HalDo.Avatar) HalDo.Avatar.init(c);
 
-      const modeBtn = document.getElementById('avatar-mode-btn');
+      const modeBtn = chatRoot.querySelector('#avatar-mode-btn');
       if (modeBtn) {
         modeBtn.onclick = () => {
           const m = HalDo.Avatar.getMode ? HalDo.Avatar.getMode() : 'human';
@@ -3447,23 +3452,29 @@ HalDo.Chat = (() => {
         };
       }
 
-      const log = document.getElementById('chat-log');
-      const input = document.getElementById('chat-input');
-      const send = document.getElementById('chat-send');
-      const mic = document.getElementById('chat-mic');
+      const log = chatRoot.querySelector('#chat-log');
+      const input = chatRoot.querySelector('#chat-input');
+      const send = chatRoot.querySelector('#chat-send');
+      const mic = chatRoot.querySelector('#chat-mic');
+      if (!log || !input || !send || !mic) return;
 
       const addMsg = (text, who) => {
+        if (!chatRoot.isConnected || !log.isConnected) return false;
         const m = document.createElement('div');
         m.className = 'msg ' + who;
         m.textContent = text;
         log.appendChild(m);
         log.scrollTop = log.scrollHeight;
+        return true;
       };
 
       addMsg('Hallo Bruder! Ich bin HalDo AI. Frag mich über Êzîdî, Wetter, Fahrschule, Blitzer, Navigation, oder sag einfach "Hi HalDo". 🦚', 'ai');
-      setTimeout(() => speak('Hallo Bruder. Ich bin HalDo AI. Wie kann ich dir helfen?'), 400);
+      setTimeout(() => {
+        if (chatRoot.isConnected) speak('Hallo Bruder. Ich bin HalDo AI. Wie kann ich dir helfen?');
+      }, 400);
 
       const handleSend = async () => {
+        if (!chatRoot.isConnected || !input.isConnected) return;
         const t = input.value.trim();
         if (!t) return;
         addMsg(t, 'user');
@@ -3471,6 +3482,7 @@ HalDo.Chat = (() => {
         HalDo.Sound.play('chat');
         try { HalDo.Avatar.setState('thinking'); } catch(e) {}
         const r = await getReply(t);
+        if (!chatRoot.isConnected || !log.isConnected) return;
         addMsg(r, 'ai');
         try { HalDo.Avatar.setState('idle'); } catch(e) {}
         speak(r);
