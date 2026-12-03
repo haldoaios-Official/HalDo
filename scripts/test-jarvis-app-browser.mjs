@@ -50,10 +50,12 @@ try{
       voiceHub:typeof H.VoiceHub?.process==='function',
       skillApi:typeof H.Jarvis.registerSkill==='undefined'&&typeof H.Jarvis.runSkill==='function'&&typeof H.Jarvis.listSkills==='function',
       backendState:typeof H.Jarvis.status().backendStatus==='string',
-      localAIState:typeof H.Jarvis.status().localAIStatus==='string'
+      localAIState:typeof H.Jarvis.status().localAIStatus==='string',
+      preferenceStorageState:typeof H.Jarvis.status().preferenceStorageStatus==='string',
+      storeInspect:typeof H.Store.inspect==='function'
     };
   });
-  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true,backendState:true,localAIState:true});
+  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true,backendState:true,localAIState:true,preferenceStorageState:true,storeInspect:true});
   pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
 
   const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
@@ -152,6 +154,38 @@ try{
   assert.ok(['ready','not-ready','unavailable','error'].includes(localAIStatus.state));
   assert.equal(localAIStatus.state,localAIStatus.engineAvailable?(localAIStatus.ready?'ready':'not-ready'):'unavailable');
   pass('Status der lokalen WebLLM-/CPU-KI wird unabhängig vom externen Backend aus der realen AI-Engine gelesen.');
+  const storageReadProbe=await page.evaluate(()=>{
+    const key='jarvis_v1_preferences';
+    const fullKey='haldo:'+key;
+    const store=window.HalDo.Store;
+    const originalRaw=localStorage.getItem(fullKey);
+    const originalInspect=store.inspect;
+    const out={};
+    try {
+      localStorage.setItem(fullKey,'{broken-json');
+      out.corruptInspect=store.inspect(key,{});
+      out.corruptJarvis=window.HalDo.Jarvis.status().preferenceStorageStatus;
+      localStorage.setItem(fullKey,JSON.stringify([]));
+      out.invalidValue=window.HalDo.Jarvis.status().preferenceStorageStatus;
+      store.inspect=function(readKey,fallback){
+        if(readKey===key)return {status:'unavailable',found:false,value:fallback};
+        return originalInspect.call(store,readKey,fallback);
+      };
+      out.unavailable=window.HalDo.Jarvis.status().preferenceStorageStatus;
+    } finally {
+      store.inspect=originalInspect;
+      if(originalRaw===null)localStorage.removeItem(fullKey);
+      else localStorage.setItem(fullKey,originalRaw);
+    }
+    out.recovered=window.HalDo.Jarvis.status().preferenceStorageStatus;
+    return out;
+  });
+  assert.equal(storageReadProbe.corruptInspect.status,'corrupt');
+  assert.equal(storageReadProbe.corruptJarvis,'corrupt');
+  assert.equal(storageReadProbe.invalidValue,'invalid-value');
+  assert.equal(storageReadProbe.unavailable,'unavailable');
+  assert.ok(['missing','ok'].includes(storageReadProbe.recovered));
+  pass('Beschädigtes JSON, ungültige Datentypen und nicht lesbarer Speicher werden von fehlenden Einstellungen unterschieden; nach Wiederherstellung bleibt Jarvis nutzbar.');
 
   await page.evaluate(() => {
     window.__jarvisSpoken=[];

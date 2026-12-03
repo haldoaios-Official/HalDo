@@ -46,9 +46,24 @@
     return out;
   }
 
+  function inspectValue(key, def){
+    try {
+      var raw = localStorage.getItem(key);
+      if(raw === null) return { status:"missing", found:false, value:def };
+      try {
+        return { status:"ok", found:true, value:JSON.parse(raw) };
+      } catch(_){
+        return { status:"corrupt", found:true, value:def };
+      }
+    } catch(_){
+      return { status:"unavailable", found:false, value:def };
+    }
+  }
+
   /* ═══ GLOBAL STORE ═══ */
   var GlobalStore = {
     get: function(key, def){ return safeGet(PREFIX + key, def); },
+    inspect: function(key, def){ return inspectValue(PREFIX + key, def); },
     set: function(key, val){ return safeSet(PREFIX + key, val); },
     remove: function(key){ return safeRemove(PREFIX + key); },
     keys: allKeys,
@@ -60,6 +75,7 @@
       var p = PREFIX + appId + ":";
       return {
         get: function(key, def){ return safeGet(p + key, def); },
+        inspect: function(key, def){ return inspectValue(p + key, def); },
         set: function(key, val){ return safeSet(p + key, val); },
         remove: function(key){ return safeRemove(p + key); },
         keys: function(){

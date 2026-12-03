@@ -43,20 +43,56 @@
       .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, ' ')
       .replace(/\s+/g, ' ').trim();
   }
+  var preferenceStorageStatus = 'unverified';
   function preferences() {
     var defaults = {autoSpeak:false, language:'de-DE'};
-    try { return Object.assign({}, defaults, H.Store.get(PREF_KEY, {})); }
-    catch (_) { return defaults; }
+    try {
+      var stored;
+      if (H.Store && typeof H.Store.inspect === 'function') {
+        var inspection = H.Store.inspect(PREF_KEY, {});
+        preferenceStorageStatus = inspection && inspection.status ? inspection.status : 'unavailable';
+        if (!inspection || inspection.status === 'corrupt' || inspection.status === 'unavailable') return defaults;
+        stored = inspection.value;
+      } else {
+        stored = H.Store.get(PREF_KEY, {});
+        preferenceStorageStatus = 'unverified';
+      }
+      if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+        preferenceStorageStatus = 'invalid-value';
+        return defaults;
+      }
+      if (preferenceStorageStatus === 'ok' || preferenceStorageStatus === 'missing') {
+        // Accept older v1 objects, but expose only the supported preference fields.
+      } else if (preferenceStorageStatus !== 'unverified') {
+        preferenceStorageStatus = 'unavailable';
+        return defaults;
+      }
+      return {
+        autoSpeak: stored.autoSpeak === true,
+        language: typeof stored.language === 'string' && /^[a-z]{2}(?:-[A-Z]{2})?$/.test(stored.language)
+          ? stored.language : defaults.language
+      };
+    } catch (_) {
+      preferenceStorageStatus = 'unavailable';
+      return defaults;
+    }
   }
   function savePreferences(value) {
     try {
-      var saved = H.Store.set(PREF_KEY, value);
+      var payload = {
+        autoSpeak: !!(value && value.autoSpeak === true),
+        language: value && typeof value.language === 'string' &&
+          /^[a-z]{2}(?:-[A-Z]{2})?$/.test(value.language) ? value.language : 'de-DE'
+      };
+      var saved = H.Store.set(PREF_KEY, payload);
       if (saved === false) {
         notify('Jarvis-Einstellungen konnten nicht gespeichert werden: Der Speicher hat den Schreibvorgang abgelehnt.', 'error');
         return false;
       }
+      preferenceStorageStatus = 'ok';
       return true;
     } catch (error) {
+      preferenceStorageStatus = 'unavailable';
       notify('Jarvis-Einstellungen konnten nicht gespeichert werden: ' + error.message, 'error');
       return false;
     }
@@ -93,6 +129,7 @@
     }
   }
   function capabilities() {
+    preferences();
     return {
       appCount: registry().length,
       voiceHub: !!(H.VoiceHub && typeof H.VoiceHub.process === 'function'),
@@ -100,6 +137,7 @@
       speechInput: !!(global.SpeechRecognition || global.webkitSpeechRecognition),
       backendStatus: backendConfigurationStatus(),
       localAIStatus: localAIStatus(),
+      preferenceStorageStatus: preferenceStorageStatus,
       livingAvatar: !!(H.LivingAvatar && typeof H.LivingAvatar.open === 'function'),
       secureContext: !!global.isSecureContext
     };
@@ -116,7 +154,8 @@
       'Voice Hub: ' + (c.voiceHub ? 'verbunden' : 'nicht verfügbar') + '. ' +
       'Sprachausgabe: ' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
       'Spracheingabe: ' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
-      'Externes KI-Backend: ' + backendLabel + '. Lokale KI: ' + localAILabel + '.';
+      'Externes KI-Backend: ' + backendLabel + '. Lokale KI: ' + localAILabel + '. ' +
+      'Jarvis-Einstellungsspeicher: ' + (c.preferenceStorageStatus === 'ok' ? 'lesbar' : c.preferenceStorageStatus === 'missing' ? 'noch nicht angelegt' : c.preferenceStorageStatus === 'corrupt' ? 'beschädigt; Standardwerte aktiv' : c.preferenceStorageStatus === 'invalid-value' ? 'ungültiges Datenformat; Standardwerte aktiv' : c.preferenceStorageStatus === 'unavailable' ? 'nicht lesbar' : 'nicht vollständig prüfbar') + '.';
   }
   function dateTimeSummary() {
     var now = new Date();
@@ -402,7 +441,7 @@
       activity: '<div class="hdj-section"><h3>Aktivitätsprotokoll dieser Sitzung</h3><p class="hdj-muted">Aus Datenschutzgründen werden hier nur Aktionsarten, Status und Uhrzeiten angezeigt. Gesprochene Texte und komplette Befehle werden nicht dauerhaft gespeichert.</p><div data-jarvis-activity></div></div>',
       settings: '<div class="hdj-section"><h3>Einstellungen</h3><label class="hdj-setting"><input type="checkbox" data-jarvis-autospeak ' + (p.autoSpeak ? 'checked' : '') + '> Jarvis-Antworten mit der gemeinsamen HalDo-Stimme vorlesen</label>' +
         '<p class="hdj-muted">Sprache, installierte Stimmen und Mikrofonberechtigungen verwaltet der gemeinsame HalDo Voice Hub. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
-        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Lokale KI <b>' + (c.localAIStatus === 'ready' ? 'bereit' : c.localAIStatus === 'not-ready' ? 'nicht geladen' : c.localAIStatus === 'unavailable' ? 'nicht verfügbar' : 'Fehler') + '</b></div><div>Externes KI-Backend <b>' + (c.backendStatus === 'not-configured' ? 'nicht konfiguriert' : c.backendStatus === 'configured-untested' ? 'ungeprüft' : 'Konfigurationsfehler') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
+        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Lokale KI <b>' + (c.localAIStatus === 'ready' ? 'bereit' : c.localAIStatus === 'not-ready' ? 'nicht geladen' : c.localAIStatus === 'unavailable' ? 'nicht verfügbar' : 'Fehler') + '</b></div><div>Externes KI-Backend <b>' + (c.backendStatus === 'not-configured' ? 'nicht konfiguriert' : c.backendStatus === 'configured-untested' ? 'ungeprüft' : 'Konfigurationsfehler') + '</b></div><div>Jarvis-Speicher <b>' + (c.preferenceStorageStatus === 'ok' ? 'lesbar' : c.preferenceStorageStatus === 'missing' ? 'noch nicht angelegt' : c.preferenceStorageStatus === 'corrupt' ? 'beschädigt' : c.preferenceStorageStatus === 'invalid-value' ? 'ungültiges Format' : c.preferenceStorageStatus === 'unavailable' ? 'nicht lesbar' : 'ungeprüft') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
     root.innerHTML = '<div class="hdj">' +
