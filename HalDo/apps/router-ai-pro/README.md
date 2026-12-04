@@ -158,10 +158,12 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 **Status nach dem ersten Code-Schritt: Browser-Modul integriert; native Hardwaresteuerung, automatische Verbindungsauswahl, LAN-Erkennung und Cloud-Synchronisierung nicht freigegeben.**
 
 ### Browser-Testnachweis
-- GitHub Actions: **13/13 Checks bestanden** auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e`.
-- Lauf: https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493
-- Geprüft wurden Haupt-Shell/Launcher, Registry/N-Kategorie, Inventar-CRUD, URL-Geheimnisprüfung, JSON-Export/-Import, Profile, Capability-Grenzen, fehlende ungefragte Standortabfrage und Browserfehler.
-- Dieser Test belegt ausschließlich die genannten Browserabläufe; native Funk-, SIM-, Router-, Mesh- und Geräte-Steuerung ist damit nicht nachgewiesen.
+- GitHub Actions: **18/18 Router-AI-Prüfschritte bestanden** auf Code-Test-Commit `e636f33eb865fe0ac355945e3d3fea2406712730`.
+- Vollständiger Lauf einschließlich Live-Pages-Smoke, Registry-/Abnahme-/A–Z- und System-Center-Regression: https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811
+- Erfolgreiche GitHub-Pages-Bereitstellung desselben Code-Teststands: https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229
+- Geprüft wurden Haupt-Shell/Launcher, Registry/N-Kategorie, Gerätegraph Router/Mesh/Laptop, Zyklusvermeidung, Löschen von Elternknoten, URL-Geheimnisprüfung, JSON-Import/-Export, lokale Speicher-Sanitization, Profile, Capability-Grenzen, keine ungefragte Standortabfrage und Browserfehler.
+- Der Pages-Smoke-Test bestätigte HTTP 200 für beide Router-AI-Dateien und das Öffnen des ausgelieferten App-Fensters.
+- Dieser begrenzte Test belegt ausschließlich die genannten Browserabläufe; native Funk-, SIM-, Router-, Mesh- und Geräte-Steuerung ist damit nicht nachgewiesen.
 
 ## Implementierte Browser-Stufe
 
