@@ -167,7 +167,7 @@ try {
   const secondModelPath = 'models/adult_male/c1_atlas.glb';
   assert.equal(await selector.locator('option[value="' + secondModelPath + '"]').count(), 1,
     'The selector must expose the original local Atlas (C1) GLB');
-  assert.match(await selector.locator('option[value="' + secondModelPath + '"]').innerText(), /Atlas \\(C1\\)/,
+  assert.match(await selector.locator('option[value="' + secondModelPath + '"]').innerText(), /Atlas \(C1\)/,
     'The Atlas model must have a human-readable anatomical label');
   await selector.selectOption(secondModelPath);
   await page.waitForFunction((expectedPath) => {
