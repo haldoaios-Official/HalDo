@@ -11,7 +11,9 @@
 
 - Direkter Start über den HalDo-Launcher und Öffnen des 3D-Anatomie-Tabs.
 - Lokaler Modellkatalog mit 11 ausgewählten Halswirbel-/Wirbelsäulen-Knochenmodellen.
-- GLB laden und im WebGL-Canvas darstellen; zwischen zwei lokalen Modellen wechseln.
+- GLB laden und im WebGL-Canvas darstellen; zwischen lokalen Modellen wechseln.
+- Das lokale Schädelmodell `models/adult_male/adult_female/skull.glb` ist als erster Viewer-Eintrag ergänzt (Datei im Repository vorhanden; tatsächlicher Browser-Ladevorgang noch abzunehmen).
+- Raycaster-basierte Mesh-Auswahl per Klick mit Bounding-Box-Markierung und Anzeige von Mesh-Name, Vertex- und Dreieckszahl ist implementiert; echter Browser-Klicktest steht noch aus.
 - Ungültige lokale GLB-Dateien sichtbar ablehnen und anschließend ein gültiges Modell erneut laden.
 - Maus-/Touch-basierte Viewer-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt offen.
 
@@ -26,3 +28,22 @@ Die 11 ausgewählten Dateien sind einzelne Wirbelsäulen-Knochenmodelle, kein zu
 - `scripts/test-anatomy-app-launch.mjs`: genau eine Script-Einbindung, eine Runtime-Implementierung, Modellpfade und Arztbuch-Kompatibilität.
 - `scripts/test-anatomy-model-catalog-paths.mjs`: kanonische Modellpfade und ehrliche Profilgrenzen.
 - `scripts/test-anatomy-app-browser.mjs`: Start, Teilumfang-Hinweise, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
+
+
+## Aktueller Integrationsschritt – Mesh-Auswahl
+
+Der aktive Viewer bleibt bei seinem vorhandenen GLB-Pfad über `THREE.GLTFLoader`.
+Das ist bewusst getrennt vom gepackten Human-Atlas-Datenformat des externen
+Projekts `slorksmo/Human-Atlas`. Dessen Manifest-/Chunk-Schema wurde in dieser
+Änderung **nicht** als HalDo-Format ausgegeben und wird nicht vom GLB-Viewer
+verwendet. Ein zuvor angelegter, nicht anhand des Original-Decoders verifizierter
+Binäradapter wurde deshalb wieder entfernt.
+
+Die aktuelle Änderung ergänzt:
+- den im Repository nachweislich vorhandenen Schädel-GLB-Pfad als erste Auswahl,
+- Raycaster-Picking für echte Meshes der geladenen GLB-Szene,
+- eine sichtbare Bounding-Box am ausgewählten Mesh,
+- eine Statusanzeige mit Mesh-Namen sowie Vertex-/Dreieckszahl,
+- Aufräumen der Auswahl-Hilfsgeometrie beim Modellwechsel und Schließen.
+
+**Abnahme offen:** GitHub-Dateiexistenz ist geprüft; der Browser-Ladevorgang, sichtbare Darstellung, Klicktreffer und die tatsächliche Mesh-Zählung sind noch nicht durch einen ausgeführten Browser-Test belegt.
