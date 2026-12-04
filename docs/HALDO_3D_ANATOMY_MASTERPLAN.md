@@ -49,7 +49,7 @@ Der aktuelle GitHub-Baum wurde rekursiv gezählt:
 
 Die Einträge sind einzelne anatomische Teile bzw. Knochen-Dateien, keine vollständigen Körpermodelle. Der Ordnername \`baby.glb\` ist tatsächlich ein Verzeichnis, keine einzelne Baby-Körperdatei. Ein Top-Level-Ordner \`models/adult_female/\` existiert aktuell nicht. Die weiblichen Einzeldateien liegen verschachtelt unter \`models/adult_male/adult_female/\`.
 
-Die bisherige Profilkonfiguration zeigte auf einen nicht vorhandenen Top-Level-Pfad \`./models/adult_female\`. Dieser konkret nachgewiesene Pfadfehler wurde am 04.12.2026 in beiden bestehenden Katalogkopien korrigiert: Das weibliche Teilmodellprofil zeigt jetzt auf \`./models/adult_male/adult_female\` und bleibt als \`partial\` markiert. Beide Loader-Kopien verwenden jetzt die gemeinsame \`modelPath()\`-Funktion des jeweiligen Katalogs, statt selbst einen widersprüchlichen URL-Pfad zu bauen.
+Die zuvor fehlerhafte Profilkonfiguration zeigte auf einen nicht vorhandenen Top-Level-Pfad ./models/adult_female. Der Profilpfad wurde am 04.12.2026 in der einzigen kanonischen Datei models/catalog.js auf ./models/adult_male/adult_female korrigiert; das weibliche Teilmodellprofil bleibt als partial markiert. Der einzige verbliebene Modell-Loader ist models/loader.js und löst URLs über modelPath() aus models/catalog.js auf. Die identischen Root-Spiegeldateien sind inzwischen entfernt (Abschnitt 13).
 
 ### 2.4 Manifest und Quellenregister fehlen
 

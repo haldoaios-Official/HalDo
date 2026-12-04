@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "d93a71d8bb96b22bf87b51af4bf4a68c87746262",
+    "commit": "ab20c1992846e2865a1dabad2745035899488352",
     "ref": "main"
   },
   "fileCount": 828,
@@ -442,7 +442,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 37778
+      "size": 37787
     },
     {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -456,7 +456,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 36982
+      "size": 37191
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
@@ -512,7 +512,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 17755
+      "size": 17276
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",

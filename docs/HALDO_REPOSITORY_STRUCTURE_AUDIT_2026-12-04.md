@@ -90,31 +90,26 @@ Viele ältere HalDo-App-Module liegen weiterhin im Root, in `js/` oder inline in
 **Leitsatz:** Eine klare Quelle pro App. Richtige Pfade. Kein blindes Verschieben. Keine halbfertige Freigabe.
 
 
-## 8. Weitere identische Quell- und Backup-Paare
+## 8. Identische Spiegel- und Backup-Dateien – Ausgangsbefund
 
-Ein erneuter Git-Blob-Vergleich hat zusätzliche byteidentische Dateien gefunden. Diese sind von der bereits entfernten Fehlkopie `HalDo-main/` zu unterscheiden:
+Der erste Git-Blob-Vergleich vor der Anatomie-Bereinigung fand sieben identische Anatomie-Root-/models-Paare sowie zwei identische historische HTML-Kopien. Die sieben Root-Kopien wurden inzwischen entfernt; die historischen HTML-Backups bleiben aus Aufbewahrungsgründen bestehen.
 
-| Gruppe | Pfade | Gemeinsamer Blob-SHA | Einordnung |
+| Gruppe | Historisch identische Pfade | Gemeinsamer Blob-SHA | Aktueller Status |
 |---|---|---|---|
-| Anatomie-Bones | `base-bones.js`, `models/base-bones.js` | `f87c95f8bed13cbcdfb4e499bd502023f0bf0f0a` | identische Spiegeldateien |
-| Anatomie-Katalog | `catalog.js`, `models/catalog.js` | `462a7017c08c75abe66012fad4facf1554f86204` | identische Spiegeldateien |
-| Anatomie-Custom-Loader | `custom-loader.js`, `models/custom-loader.js` | `396968e753bfa9536f8149a30007d97297e35cd0` | identische Spiegeldateien |
-| Erweiterte Knochen | `extended-bones.js`, `models/extended-bones.js` | `7546b9d197138038ae6845178ea5f4f97107dd39` | identische Spiegeldateien |
-| Anatomie-Loader | `loader.js`, `models/loader.js` | `3bb0df33dd635e5fbccece062b3e3eef3149d829` | identische Spiegeldateien |
-| Anatomie-Paketvertrag | `package.js`, `models/package.js` | `3a29cb78d9c695fb886ff503ca979f74deedba23` | identische Spiegeldateien |
-| Prozedurale Anatomie | `procedural.js`, `models/procedural.js` | `e9f001362a825046d6b1091d410f468bbbd3bd02` | identische Spiegeldateien |
-| Historische HTML-Kopie | `haldo-index-v1.html`, `haldo-phase2-backup.html` | `e44c27aeac5b8898f41d548684a2173ab0f5d381` | identische historische/Standalone-Kopien |
+| Anatomie-Bones | base-bones.js / models/base-bones.js | f87c95f8bed13cbcdfb4e499bd502023f0bf0f0a | Root-Kopie entfernt; models/-Quelle bleibt |
+| Anatomie-Katalog | catalog.js / models/catalog.js | 462a7017c08c75abe66012fad4facf1554f86204 | Root-Kopie entfernt; models/-Quelle bleibt |
+| Anatomie-Custom-Loader | custom-loader.js / models/custom-loader.js | 396968e753bfa9536f8149a30007d97297e35cd0 | Root-Kopie entfernt; models/-Quelle bleibt |
+| Erweiterte Knochen | extended-bones.js / models/extended-bones.js | 7546b9d197138038ae6845178ea5f4f97107dd39 | Root-Kopie entfernt; models/-Quelle bleibt |
+| Anatomie-Loader | loader.js / models/loader.js | 3bb0df33dd635e5fbccece062b3e3eef3149d829 | Root-Kopie entfernt; models/-Quelle bleibt |
+| Anatomie-Paketvertrag | package.js / models/package.js | 3a29cb78d9c695fb886ff503ca979f74deedba23 | Root-Kopie entfernt; models/-Quelle bleibt |
+| Prozedurale Anatomie | procedural.js / models/procedural.js | e9f001362a825046d6b1091d410f468bbbd3bd02 | Root-Kopie entfernt; models/-Quelle bleibt |
+| Historische HTML-Kopie | haldo-index-v1.html / haldo-phase2-backup.html | e44c27aeac5b8898f41d548684a2173ab0f5d381 | Beide Dateien bleiben vorerst erhalten; Aufbewahrungsentscheidung offen |
 
-### Warum diese Paare noch nicht gelöscht wurden
+Die aktiven Modelle-Helper sind nicht direkt in index.html eingebunden. Der aktuelle Haupt-Viewer bleibt ein eigener Inline-Codepfad mit elf ausgewählten Wirbelsäulen-GLBs. models/manifest.json und models/sources.json fehlen weiterhin; die vorhandenen models/-Module belegen daher noch keine vollständige Anatomie-App.
 
-- Die Anatomie-Dateien liegen in zwei Verzeichnissen. Beide Loader verwenden relative Imports in ihrem jeweiligen Verzeichnis; der bestehende Test `scripts/test-anatomy-model-catalog-paths.mjs` prüft ausdrücklich sowohl `loader.js` als auch `models/loader.js`. Ein blindes Entfernen einer Seite würde die getestete Pfadstruktur verändern.
-- Die Anatomie-Module sind derzeit keine in `index.html` direkt geladenen App-Scripts. Die Haupt-Shell verwendet noch einen eigenen Inline-Viewer mit einer begrenzten Wirbelsäulen-Modellauswahl. Die Spiegelmodule bilden daher eine noch nicht abgeschlossene Daten-/Loader-Migration, nicht den Nachweis einer vollständigen Anatomie-App.
-- `haldo-index-v1.html` und `haldo-phase2-backup.html` sind identisch und als eigenständige HTML-Einstiege inventarisiert. Eine davon könnte ein redundantes Backup sein; sie wurde aber nicht gelöscht, da Aufbewahrungs-/Wiederherstellungsabsicht und externe manuelle Verweise nicht aus dem Blob-SHA allein hervorgehen.
+### Noch offene saubere Migration
 
-### Nächste saubere Bereinigung
-
-Vor einer Zusammenführung muss ein einziger kanonischer Anatomie-App-Ordner (geplant: `HalDo/apps/anatomy/`) gewählt werden. Anschließend werden alle Imports, Modelle, Quellen-/Lizenzregister, Loader-Tests und Standalone-Einstiege gemeinsam migriert. Erst wenn beide Spiegelpfade aus Tests und Laufzeit entfernt sind, wird eine Kopie gelöscht. Historische HTML-Backups werden separat gegen eine dokumentierte Aufbewahrungsregel geprüft.
-
+Der Zielordner HalDo/apps/anatomy/ ist noch nicht angelegt. Vor dessen Einrichtung müssen Inline-Viewer, Modellkatalog, Worker, Asset-Pfade, Daten-/Lizenzregister und Tests in einer gemeinsamen Migration zusammengeführt werden. Die historischen HTML-Backups werden separat gegen eine dokumentierte Aufbewahrungsregel geprüft. Der aktuelle Status und die Entfernnachweise der sieben Root-Kopien stehen in Abschnitt 11.
 **Zusätzlicher Befund:** `js/haldo-human-3d-engine.js` existiert als einzelne Root-`js/`-Quelldatei und ist im aktuellen `index.html`-Hauptpfad nicht eingebunden. Ihre referenzierten GLB-Avatarpfade sind nicht als vorhandene Dateien bestätigt. Sie bleibt bis zur vollständigen Clone-/Living-Identity-Migration als nicht aktive Legacy-/Entwurfsquelle erhalten.
 
 

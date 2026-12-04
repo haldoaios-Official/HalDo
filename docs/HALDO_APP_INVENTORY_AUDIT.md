@@ -323,7 +323,7 @@ Die vollständigen Anforderungen für Router, K.I.T.T., Kamera, WLAN-/Hotspot-Pa
 - Rekursiver GitHub-Baumbefund: 536 GLB-Einzeldateien unter \`models/adult_male/\`, aufgeteilt in 179 Dateien direkt unter \`adult_male\`, 179 unter dem verschachtelten \`adult_female\`-Ordner und 178 im Unterverzeichnis \`adult_female/baby.glb/\`.
 - Das vermeintliche \`baby.glb\` ist ein Ordner mit Einzelteilen, kein einzelnes Ganzkörpermodell.
 - \`models/manifest.json\` und \`models/sources.json\` fehlen; die Modell-/Lizenzvalidierung bleibt deshalb offen.
-- Korrektur: weiblicher Katalogpfad zeigt nun auf \`./models/adult_male/adult_female\`; beide Loader nutzen den lokalen Profilkatalog.
+- Korrektur: Der weibliche Profilpfad ist im einzigen Katalog models/catalog.js auf ./models/adult_male/adult_female gesetzt. Die sieben identischen Root-Spiegelmodule wurden entfernt; models/loader.js bleibt die einzige Helper-Loader-Datei. Mangels Manifest/Quellenregister ist dieser Loader noch keine vollständige Haupt-Viewer-Integration.
 - Neuer Test: \`scripts/test-anatomy-model-catalog-paths.mjs\`; wird vor dem Anatomy-Launcher- und Browser-Test ausgeführt.
 
 ### Welcome / Golden Angel / Persönliche Bildreferenzen
