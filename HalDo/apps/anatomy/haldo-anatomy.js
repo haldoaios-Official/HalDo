@@ -34,7 +34,23 @@
       'models/adult_male/c7.glb',
       'models/adult_male/t1.glb',
       'models/adult_male/t2.glb',
-      'models/adult_male/t3.glb'
+      'models/adult_male/t3.glb',
+      'models/adult_male/t4.glb',
+      'models/adult_male/t5.glb',
+      'models/adult_male/t6.glb',
+      'models/adult_male/t7.glb',
+      'models/adult_male/t8.glb',
+      'models/adult_male/t9.glb',
+      'models/adult_male/t10.glb',
+      'models/adult_male/t11.glb',
+      'models/adult_male/t12.glb',
+      'models/adult_male/l1.glb',
+      'models/adult_male/l2.glb',
+      'models/adult_male/l3.glb',
+      'models/adult_male/l4.glb',
+      'models/adult_male/l5.glb',
+      'models/adult_male/sacrum.glb',
+      'models/adult_male/coccyx.glb'
     ];
     const modelLabels={
       'models/adult_male/adult_female/skull.glb':'Schädel',
@@ -47,7 +63,23 @@
       'models/adult_male/c7.glb':'C7 · 7. Halswirbel',
       'models/adult_male/t1.glb':'T1 · 1. Brustwirbel',
       'models/adult_male/t2.glb':'T2 · 2. Brustwirbel',
-      'models/adult_male/t3.glb':'T3 · 3. Brustwirbel'
+      'models/adult_male/t3.glb':'T3 · 3. Brustwirbel',
+      'models/adult_male/t4.glb':'T4 · 4. Brustwirbel',
+      'models/adult_male/t5.glb':'T5 · 5. Brustwirbel',
+      'models/adult_male/t6.glb':'T6 · 6. Brustwirbel',
+      'models/adult_male/t7.glb':'T7 · 7. Brustwirbel',
+      'models/adult_male/t8.glb':'T8 · 8. Brustwirbel',
+      'models/adult_male/t9.glb':'T9 · 9. Brustwirbel',
+      'models/adult_male/t10.glb':'T10 · 10. Brustwirbel',
+      'models/adult_male/t11.glb':'T11 · 11. Brustwirbel',
+      'models/adult_male/t12.glb':'T12 · 12. Brustwirbel',
+      'models/adult_male/l1.glb':'L1 · 1. Lendenwirbel',
+      'models/adult_male/l2.glb':'L2 · 2. Lendenwirbel',
+      'models/adult_male/l3.glb':'L3 · 3. Lendenwirbel',
+      'models/adult_male/l4.glb':'L4 · 4. Lendenwirbel',
+      'models/adult_male/l5.glb':'L5 · 5. Lendenwirbel',
+      'models/adult_male/sacrum.glb':'Kreuzbein (Sacrum)',
+      'models/adult_male/coccyx.glb':'Steißbein (Coccyx)'
     };
     const modelLabel=path=>modelLabels[path]||path.split('/').pop();
     const spineSegmentModels=[
@@ -60,7 +92,23 @@
       {id:'c7',label:'C7',path:'models/adult_male/c7.glb'},
       {id:'t1',label:'T1',path:'models/adult_male/t1.glb'},
       {id:'t2',label:'T2',path:'models/adult_male/t2.glb'},
-      {id:'t3',label:'T3',path:'models/adult_male/t3.glb'}
+      {id:'t3',label:'T3',path:'models/adult_male/t3.glb'},
+      {id:'t4',label:'T4',path:'models/adult_male/t4.glb'},
+      {id:'t5',label:'T5',path:'models/adult_male/t5.glb'},
+      {id:'t6',label:'T6',path:'models/adult_male/t6.glb'},
+      {id:'t7',label:'T7',path:'models/adult_male/t7.glb'},
+      {id:'t8',label:'T8',path:'models/adult_male/t8.glb'},
+      {id:'t9',label:'T9',path:'models/adult_male/t9.glb'},
+      {id:'t10',label:'T10',path:'models/adult_male/t10.glb'},
+      {id:'t11',label:'T11',path:'models/adult_male/t11.glb'},
+      {id:'t12',label:'T12',path:'models/adult_male/t12.glb'},
+      {id:'l1',label:'L1',path:'models/adult_male/l1.glb'},
+      {id:'l2',label:'L2',path:'models/adult_male/l2.glb'},
+      {id:'l3',label:'L3',path:'models/adult_male/l3.glb'},
+      {id:'l4',label:'L4',path:'models/adult_male/l4.glb'},
+      {id:'l5',label:'L5',path:'models/adult_male/l5.glb'},
+      {id:'sacrum',label:'Sacrum',path:'models/adult_male/sacrum.glb'},
+      {id:'coccyx',label:'Coccyx',path:'models/adult_male/coccyx.glb'}
     ];
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
@@ -146,7 +194,7 @@
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
             <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(modelLabel(p))}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
-            <button class="hdx-btn" data-spine-segment-load>🦴 C1–T3 Segment gemeinsam laden</button>
+            <button class="hdx-btn" data-spine-segment-load>🦴 Wirbelsäule C1–Coccyx gemeinsam laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
@@ -428,7 +476,7 @@
           })));
           if(viewer!==v||v.disposed||token!==v.loadToken){loaded.forEach(disposeModelObject);return;}
           group=new THREE.Group();
-          group.name='HalDo C1-T3 source-space segment';
+          group.name='HalDo full spine C1-Coccyx source-space assembly';
           for(const result of results){
             const part=result.scene;
             part.name=result.spec.label;
@@ -446,8 +494,8 @@
             group.add(part); // No per-bone translation, rotation or scale is invented here.
           }
           const geometryStats=inspectGeometry(group);
-          if(results.length!==10||geometryStats.meshCount!==10||geometryStats.vertexCount!==14105||geometryStats.triangleCount!==21126){
-            throw new Error('Das C1–T3 Segment ist unvollständig: erwartet 10 Meshes, 14.105 Vertices und 21.126 Dreiecke; erhalten '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices und '+geometryStats.triangleCount+' Dreiecke.');
+          if(results.length!==26||geometryStats.meshCount!==26||geometryStats.vertexCount!==37269||geometryStats.triangleCount!==56396){
+            throw new Error('Die Wirbelsäule ist unvollständig: erwartet 26 Meshes, 37.269 Vertices und 56.396 Dreiecke; erhalten '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices und '+geometryStats.triangleCount+' Dreiecke.');
           }
           if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
           if(v.currentObject){v.scene.remove(v.currentObject);disposeModelObject(v.currentObject);}
@@ -460,9 +508,9 @@
             canvas.dataset.loadedBoneIds=JSON.stringify(results.map(item=>item.spec.id));
             canvas.dataset.modelBounds=JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray(),size:bounds.getSize(new THREE.Vector3()).toArray()});
           }
-          setStatus('✅ C1–T3 Segment sichtbar: 10 originale Wirbel-Meshes · 14.105 Vertices · 21.126 Dreiecke. Quell-Transforms unverändert.','success');
+          setStatus('✅ Wirbelsäule C1–Coccyx sichtbar: 26 originale Knochen-Meshes · 37.269 Vertices · 56.396 Dreiecke. Quell-Transforms unverändert.','success');
           if(info){
-            info.textContent='Gemeinsame Quellraum-Vorschau C1–T3: zehn separat auswählbare GLB-Meshes. Keine zusätzlichen Einzel-Transforms angewendet. Noch keine fachliche Gelenk-/Kontaktvalidierung und keine vollständige Wirbelsäule.';
+            info.textContent='Gemeinsame Quellraum-Vorschau der knöchernen Wirbelsäule C1–Coccyx: 26 separat auswählbare GLB-Meshes. Keine zusätzlichen Einzel-Transforms angewendet. Bandscheiben, Bänder, Gelenkflächenkontakt und klinische Validierung sind nicht enthalten.';
             info.dataset.meshCount=String(geometryStats.meshCount);
             info.dataset.vertexCount=String(geometryStats.vertexCount);
             info.dataset.triangleCount=String(geometryStats.triangleCount);
@@ -472,8 +520,8 @@
           if(token===v.loadToken)v.loadToken+=1;
           if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
           if(group)disposeModelObject(group);else loaded.forEach(disposeModelObject);
-          if(viewer===v&&!v.disposed){setStatus('C1–T3 Segment konnte nicht vollständig geladen werden: '+(error.message||error),'error');if(info)info.textContent='Das Segment blieb unverändert. Ursache: '+(error.message||error);}
-          console.error('HalDo C1–T3 source-space segment:',error);
+          if(viewer===v&&!v.disposed){setStatus('Die Wirbelsäule C1–Coccyx konnte nicht vollständig geladen werden: '+(error.message||error),'error');if(info)info.textContent='Das Segment blieb unverändert. Ursache: '+(error.message||error);}
+          console.error('HalDo full-spine source-space assembly:',error);
         }finally{
           if(viewer===v&&token===v.loadToken){v.requests=[];v.request=null;}
         }
