@@ -53,6 +53,24 @@ assert.ok(loader.includes('options.url || modelPath(profileId, boneId)'),
 assert.ok(!loader.includes('`./models/${profileId}/${boneId}.glb`'),
   'Duplicate URL construction must be removed');
 
+const viewerModelPaths = [
+  'models/adult_male/adult_female/skull.glb',
+  'models/adult_male/adult_female/c1_atlas.glb',
+  'models/adult_male/adult_female/c2.glb',
+  'models/adult_male/adult_female/c3.glb',
+  'models/adult_male/adult_female/c4.glb',
+  'models/adult_male/adult_female/c5.glb',
+  'models/adult_male/adult_female/c6.glb',
+  'models/adult_male/adult_female/c7.glb',
+  'models/adult_male/adult_female/coccyx.glb',
+  'models/adult_male/c1_atlas.glb',
+  'models/adult_male/c2.glb',
+  'models/adult_male/c3.glb'
+];
+for (const path of viewerModelPaths) {
+  assert.ok(exists(path), 'Every model shown in the viewer selector must exist locally: ' + path);
+}
+
 assert.ok(exists('models/adult_male/c1_atlas.glb'), 'Male atlas vertebra model must exist');
 assert.ok(exists('models/adult_male/adult_female/c1_atlas.glb'), 'Female atlas vertebra model must exist');
 assert.ok(!exists('models/adult_female'), 'There must not be a fabricated top-level female folder');
