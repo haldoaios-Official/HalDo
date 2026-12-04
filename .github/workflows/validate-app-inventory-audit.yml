@@ -22,6 +22,8 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -45,6 +47,8 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -103,6 +107,10 @@ jobs:
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Check Human3D engine syntax and fail-closed opening behavior
+        run: |
+          node --check js/haldo-human-3d-engine.js
+          node scripts/test-human3d-open-fail-closed.mjs
       - name: Check Jarvis assistant module syntax
         run: node --check HalDo/apps/jarvis/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
