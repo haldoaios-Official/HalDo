@@ -7,15 +7,17 @@
 - Der OS-Launcher verwendet `H.Anatomy3D.open3D()`; das bestehende Arztbuch behält den Kompatibilitätseinstieg `H.Arztbuch.open = H.Anatomy3D.open`. Das ist ein Übergang, keine Behauptung, Arztbuch sei bereits als separates App-Modul migriert.
 - Die Modellpfade bleiben relativ zur Repository-/Pages-Wurzel unter `models/`; GLB-Dateien werden nicht dupliziert oder verschoben.
 
-## Derzeit nachgewiesene Funktionen
+## Technisch implementiert – Abnahme durch CI noch erforderlich
 
-- Direkter Start über den HalDo-Launcher und Öffnen des 3D-Anatomie-Tabs.
-- Lokaler Modellkatalog mit 12 ausgewählten Knochenmodellen (einschließlich Schädel und Wirbelsäule).
-- GLB laden und im WebGL-Canvas darstellen; zwischen lokalen Modellen wechseln.
-- Das lokale Schädelmodell `models/adult_male/adult_female/skull.glb` ist als erster Viewer-Eintrag ergänzt (Datei im Repository vorhanden; tatsächlicher Browser-Ladevorgang noch abzunehmen).
-- Raycaster-basierte Mesh-Auswahl per Klick mit Bounding-Box-Markierung und Anzeige von Mesh-Name, Vertex- und Dreieckszahl ist implementiert; echter Browser-Klicktest steht noch aus.
-- Ungültige lokale GLB-Dateien sichtbar ablehnen und anschließend ein gültiges Modell erneut laden.
-- Maus-/Touch-basierte Viewer-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt offen.
+- Ein lokaler Modellkatalog mit 12 ausgewählten Knochen-GLBs; alle 12 Pfade werden im Katalogtest gegen echte Dateien geprüft.
+- Der Schädel `models/adult_male/adult_female/skull.glb` ist der erste Viewer-Eintrag.
+- Der aktive Viewer lädt GLB über den vorhandenen `THREE.GLTFLoader`, richtet die Geometrie im Sichtfeld aus und zeigt erst nach Prüfung nicht-leerer Dreiecksgeometrie einen Erfolgsstatus.
+- Die Laufzeit meldet Mesh-, Vertex- und Dreieckszahlen aus der tatsächlich geladenen Three.js-Szene.
+- Raycaster-Picking wählt ein tatsächliches Mesh per Klick und markiert es mit einer Bounding-Box.
+- Modellwechsel, ungültige lokale GLB-Dateien und anschließende Wiederherstellung werden im Browser-Test behandelt.
+- Der Status-Overlay blockiert keine Mesh-Klicks mehr. Maus-/Touch-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt separat offen.
+
+**Wichtig:** Diese Punkte beschreiben implementierte Prüf- und Laufzeitpfade, nicht bereits bestandene Tests. Erst die erfolgreich ausgeführten GitHub-Actions-Läufe liefern den Abnahmenachweis. Ein bestandener Syntaxcheck allein beweist weder einen GLB-Ladevorgang noch eine sichtbare Darstellung oder einen Mesh-Klicktreffer.
 
 ## Bewusste Produktgrenzen
 
@@ -26,24 +28,13 @@ Die 12 ausgewählten Dateien sind einzelne Knochenmodelle (der Schädel und ausg
 ## Verbindliche Tests
 
 - `scripts/test-anatomy-app-launch.mjs`: genau eine Script-Einbindung, eine Runtime-Implementierung, Modellpfade und Arztbuch-Kompatibilität.
-- `scripts/test-anatomy-model-catalog-paths.mjs`: kanonische Modellpfade und ehrliche Profilgrenzen.
-- `scripts/test-anatomy-app-browser.mjs`: Start, Teilumfang-Hinweise, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
+- `scripts/test-anatomy-model-catalog-paths.mjs`: alle 12 im Viewer angebotenen lokalen Pfade und ehrliche Profilgrenzen.
+- `scripts/test-anatomy-glb-asset.mjs`: tatsächliche Binärdatei, GLB-2.0-Header, Chunk-Grenzen, eingebetteter Buffer, Position-Accessoren und nicht-leere Dreiecksprimitive.
+- `scripts/test-anatomy-app-browser.mjs`: Start in der HalDo-Haupt-Shell, echter GLB-Ladevorgang, WebGL-Canvas, nicht-leere Laufzeit-Geometriezahlen, Raster-Klick bis zu einem echten Raycaster-Treffer, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
+- `.github/workflows/validate-anatomy-viewer.yml`: führt die statischen Prüfungen und den Chromium-Browsertest auf dem Arbeits-Branch sowie bei einem späteren Pull Request aus.
 
+## Human Atlas und Binäradapter
 
-## Aktueller Integrationsschritt – Mesh-Auswahl
+Der aktive Viewer bleibt beim bestehenden GLB-Pfad über `THREE.GLTFLoader`. Das ist bewusst getrennt vom gepackten Human-Atlas-Datenformat des externen Projekts `slorksmo/Human-Atlas`. Dessen Manifest-/Chunk-Schema wurde nicht als HalDo-Format ausgegeben und wird nicht vom GLB-Viewer verwendet. Ein zuvor angelegter, nicht anhand des Original-Decoders verifizierter Binäradapter wurde deshalb wieder entfernt.
 
-Der aktive Viewer bleibt bei seinem vorhandenen GLB-Pfad über `THREE.GLTFLoader`.
-Das ist bewusst getrennt vom gepackten Human-Atlas-Datenformat des externen
-Projekts `slorksmo/Human-Atlas`. Dessen Manifest-/Chunk-Schema wurde in dieser
-Änderung **nicht** als HalDo-Format ausgegeben und wird nicht vom GLB-Viewer
-verwendet. Ein zuvor angelegter, nicht anhand des Original-Decoders verifizierter
-Binäradapter wurde deshalb wieder entfernt.
-
-Die aktuelle Änderung ergänzt:
-- den im Repository nachweislich vorhandenen Schädel-GLB-Pfad als erste Auswahl,
-- Raycaster-Picking für echte Meshes der geladenen GLB-Szene,
-- eine sichtbare Bounding-Box am ausgewählten Mesh,
-- eine Statusanzeige mit Mesh-Namen sowie Vertex-/Dreieckszahl,
-- Aufräumen der Auswahl-Hilfsgeometrie beim Modellwechsel und Schließen.
-
-**Abnahme offen:** GitHub-Dateiexistenz ist geprüft; der Browser-Ladevorgang, sichtbare Darstellung, Klicktreffer und die tatsächliche Mesh-Zählung sind noch nicht durch einen ausgeführten Browser-Test belegt.
+**Aktueller Abnahmestatus:** Die Schädel-Datei und die 12 Modellpfade sind im Repository vorhanden. Die neuen Tests sind angelegt; ihr erfolgreicher Lauf ist in diesem Commit noch nicht belegt. Es erfolgt keine Übernahme nach `main`, solange der CI-Browserlauf nicht erfolgreich nachgewiesen ist.
