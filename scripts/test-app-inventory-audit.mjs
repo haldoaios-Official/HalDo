@@ -17,6 +17,8 @@ const baseBlock = sourceBlock(html, 'const featured = [', '\n  ];', 'base regist
 const baseIds = [...baseBlock.matchAll(/\bid\s*:\s*'([^']+)'/g)].map((match) => match[1]);
 assert.equal(baseIds.length, 72, 'Base registry must contain 72 named entries');
 assert.equal(new Set(baseIds).size, 72, 'Base registry IDs must be unique');
+assert.ok(baseIds.includes('fitness'), 'The Registry must use the canonical fitness ID for the real Fitness module.');
+assert.ok(!baseIds.includes('workout'), 'The generic Workout alias must not remain as a second Registry app.');
 
 const categoriesBlock = sourceBlock(html, 'const categories = {', '\n  };', 'A-Z categories');
 const categories = [...categoriesBlock.matchAll(/\b([A-Z])\s*:\s*\{\s*name:\s*'[^']+'\s*,\s*icon:\s*'[^']+'\s*,\s*count:\s*(\d+)/g)];
@@ -26,6 +28,8 @@ const plannedCapacity = categories.reduce((sum, match) => sum + Number(match[2])
 assert.equal(plannedCapacity, 375, 'The planned A-Z capacity must total 375');
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'category app mapping');
+assert.match(categoryBlock, /G:\['recipes','shopping'\],\s*H:\['weather','worldclock'\]/,
+  'A-Z category separators must remain syntactically valid after removing the duplicate Workout placement.');
 const lookupStart = html.indexOf('const namedForCategory = key => {');
 assert.notEqual(lookupStart, -1, 'The master A-Z lookup must be implemented as a live function');
 const lookupEnd = html.indexOf('\n  };', lookupStart);
@@ -43,19 +47,25 @@ const categoryMap = Object.fromEntries(categoryEntries.map((match) => [
   [...match[2].matchAll(/'([^']+)'/g)].map((item) => item[1])
 ]));
 const categoryIds = Object.values(categoryMap).flat();
+assert.ok(categoryMap.D.includes('fitness'), 'HalDo Fitness Pro must appear in the D health category.');
+assert.ok(!categoryMap.G.includes('workout'), 'The former generic Workout slot must be removed from category G.');
 
 const genericFallbackBlock = sourceBlock(
   html, 'const implemented = new Set([', '\n  ]);', 'generic factory exclusion list'
 );
+assert.match(genericFallbackBlock, /'fitness'/, 'The real Fitness module must not receive the generic factory fallback');
 assert.match(genericFallbackBlock, /'geo-quiz'/,
   'The implemented Geo-Quiz must not receive the generic factory fallback');
 const dispatcherRoutesBlock = sourceBlock(
   html, 'var ROUTES={', '\n  };', 'final app dispatcher routes'
 );
+assert.match(dispatcherRoutesBlock, /'fitness'\s*:\s*'Fitness'/, 'The canonical Fitness ID must route to the real Fitness module');
 assert.match(dispatcherRoutesBlock, /'geo-quiz'\s*:\s*'GeoQuiz'/,
   'The canonical geo-quiz Registry ID must route to the real Quiz module');
 assert.match(genericFallbackBlock, /'breathing'/,
   'The implemented breathing app must not receive the generic factory fallback');
+assert.match(html, /\.\/apps\/fitness-pro\/fitness-pro\.js/, 'The main shell must load the canonical Fitness module once.');
+assert.doesNotMatch(html, /HalDo\.Fitness\s*=\s*\{/, 'The former inline Fitness implementation must be removed.');
 assert.match(dispatcherRoutesBlock, /'breathing'\s*:\s*'Breathing'/,
   'The breathing Registry ID must route to the shared real breathing implementation');
 assert.match(html, /HalDo\.Breathing\s*=\s*\{/,
@@ -82,8 +92,8 @@ for (const [category, ids] of Object.entries(requiredCategoryAssignments)) {
   }
 }
 const uniqueCategoryIds = [...new Set(categoryIds)];
-assert.equal(categoryIds.length, 123, 'Static A-Z mapping must contain 123 primary placements');
-assert.equal(uniqueCategoryIds.length, 123, 'All 123 static category IDs must be unique');
+assert.equal(categoryIds.length, 122, 'Static A-Z mapping must contain 122 primary placements after removing the duplicate Workout placement');
+assert.equal(uniqueCategoryIds.length, 122, 'All 122 static category IDs must be unique');
 assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z placements are not allowed');
 
 const moduleCategoryAssignments = [
@@ -137,14 +147,14 @@ assert.ok(html.includes('./apps/system-center/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
-  'Live category mapping must contain 131 placements from static, module-owned apps and the System Center extension');
-assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must contain 131 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 130,
+  'Live category mapping must contain 130 unique placements from static, module-owned apps and the System Center extension');
+assert.equal(new Set(liveCategoryIds).size, 130, 'Live category mapping must contain 130 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 44, '44 future A-Z plan IDs intentionally have no Registry entry yet');
+assert.equal(missingCategoryIds.length, 43, '43 future A-Z plan IDs intentionally have no Registry entry yet');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
@@ -167,3 +177,4 @@ console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + '
 console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
 console.log('System Center: main script, Registry entry, S-category extension and dispatcher audit integration');
+console.log('Fitness: canonical Registry ID, D-category mapping, external app module and no generic Workout duplicate.');
