@@ -985,3 +985,51 @@ Der männliche Datensatz kommt aus BodyParts3D 4.0/DBCLS, die weibliche Referenz
 **Priorität:** Erste detaillierte männliche Ganzkörperansicht als lokaler, lazy geladener Datensatz; danach weibliche Referenz mit expliziten Herkunfts-/Fehlstellen-Layern; danach weitere vollständig weibliche, pädiatrische und individuelle anatomische Quellen. Die persönlichen HalDo-Gesichtszüge können später als separate Avatar-Schicht auf den männlichen Lernkörper gesetzt werden.
 
 **Status:** stärkster recherchierter Kandidat für einen detaillierten männlichen Ganzkörper, noch nicht in HalDo heruntergeladen oder integriert. Es ist kein klinisches Diagnosemodell und kein vollständiger Atlas aller möglichen menschlichen Varianten.
+
+## 22. HalDo Clone Pro Max Professional – persönliche Voice-, Avatar- und Living-AI-App (04.12.2026)
+
+**Verbindlicher Detailplan:** [HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md)
+
+### Produktziel
+
+Eine eigenständige HalDo Clone Pro Max Professional App verwaltet die persönliche HalDo-Identität: eigene Fotos, konsistente Gesichts-/Avatarvarianten, eigene verifizierte Stimme, mehrsprachige Sprachprofile und die Freigabe zur appübergreifenden Nutzung. Ziel ist eine lebendige Präsenz, die zuhört, versteht, antwortet, sich unterhält und nach bestätigten Berechtigungen geeignete HalDo-Anweisungen ausführt.
+
+### Legacy-Fund und Migrationsregel
+
+- haldo-clone.html liegt im Repository und ist im project-catalog.json als standalone-entry erfasst.
+- Foto-Upload, lokale Bildspeicherung und Canvas-Effekte wie Blinzeln/Atem-/Kopfbewegung sind vorhanden. Diese 2D-Inszenierung ist keine echte 3D-Gesichtsanimation.
+- Die Mundbewegung basiert auf grobem Audiopegel, nicht auf Phonemen/Visemen.
+- SpeechRecognition/TTS-Fallback ist auf Deutsch eingestellt.
+- Eine fest eingetragene Voice-ID ist vorhanden, aber nicht als persönliche Eigentümerstimme verifiziert.
+- Legacy-Code speichert Schlüssel im Browser, überträgt einen Speech-Key über einen URL-Query-Parameter an einen Worker und enthält einen credential-artigen Cloud-Masterwert im öffentlichen HTML. Chatverlauf wird an einen externen Cloud-Bin-Dienst übertragen.
+- Diese Pfade sind vor weiterer Produktnutzung sicherheitskritisch zu prüfen und zu ersetzen. Anbieter-Schlüssel, die öffentlich hinterlegt waren, müssen vom Eigentümer widerrufen/rotiert werden. Der konkrete Schlüsselwert wird nicht in Dokumentation oder Logs kopiert.
+
+Keine zweite Legacy-Kopie anlegen. Bestehende Seite kontrolliert migrieren oder ersetzen, erst nach Vergleich mit Voice Hub, AI Voice Core, Living Identity, Jarvis und vorhandenen Sprachmodulen. Eine neue stabile App-ID/A–Z-Zuordnung bleibt bis zum abgeschlossenen Duplikat- und Registry-Audit vorläufig.
+
+### Zielumfang
+
+1. **Persönliche Bildfamilie:** Originalportrait, goldener Engel, menschlicher Avatar, Android, Roboter, Cyborg, Produzent/Sänger, Video-Darsteller und männlicher HalDo-Anatomie-Lernbegleiter. Original-logo.png bleibt unverändert; jede Ableitung ist eine eigene versionierte Datei.
+2. **Lebendige Animation:** Blick-/Augen-/Blinken-/Gesichts-/Mund-/Kopf-/Körperzustände; später rigged 3D, echte Audio-/Phonem-Lip-Sync und Gesten. Animation darf keinen Live-Mikrofon-/Kamera-/KI-Status vortäuschen.
+3. **Eigene Stimme:** Aufnahme, Audioqualität, Sprach-/Dialektprofile, Verifizierung/Einwilligung, Providerverknüpfung, TTS-Test, Speicherung/Widerruf und geschützter Datenlebenszyklus.
+4. **Mehrsprachigkeit:** Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Chinesisch, Japanisch, Latein und weitere. UI, STT, TTS, Clone, Songlyrics und Gesang erhalten getrennte Status-/Testzeilen.
+5. **App-übergreifende Identität:** gemeinsamer Voice Hub/AI Voice Core und Living Identity; Jarvis orchestriert nur deklarierte Skills. Musikstudio braucht eine eigene Singing-Engine; TTS allein ist kein Gesang.
+6. **Rechte:** nur eigene Stimme bzw. ausdrücklich zulässige eigene Daten; keine fremden Stimmen-/Gesichtsprofile imitieren. Private Rohbilder, Audiodateien, Embeddings und Schlüssel nicht in GitHub/LocalStorage/öffentliche URLs.
+
+### Aktuelle Providerbefunde
+
+- Kurdish TTS & STT dokumentiert Sorani, Kurmanji, Badini und weitere 23 TTS-Sprachen sowie 100 Upload-STT-Sprachen. Live-Streaming-STT ist in der aktuellen Dokumentation auf die drei kurdischen Dialekte begrenzt; Gorani/Hawrami und Latein stehen nicht in der TTS-Liste. https://www.kurdishtts.com/docs/api
+- ElevenLabs Professional Voice Clone ist auf die eigene Stimme mit Verifizierung begrenzt; Sorani ist für die Erstellung dieses Clone-Typs aktuell ausgeschlossen und Professional Voice Clones unterstützen derzeit keinen Gesang. https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/professional-voice-cloning
+- Web Speech API und Systemstimmen hängen von Browser/Gerät ab; SpeechRecognition ist nicht überall verfügbar und kann serverbasierte Verarbeitung verwenden. https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition
+- Es darf keine pauschale Sprachunterstützung beworben werden. Der aktive Provider, seine Version, Sprache, Dialekt, Funktion und Einschränkungen müssen sichtbar sein.
+
+### Nächste Schritte und Status
+
+1. Legacy-Sicherheitsrisiken und Schlüssel-/Cloudpfade bereinigen.
+2. Bestehende Voice-/Avatar-/Jarvis-Module und Registry-IDs gegenprüfen; Duplikate vermeiden.
+3. Persönliche Bildvarianten auf Grundlage der gespeicherten Referenzansichten erstellen und Gesichtskonsistenz prüfen.
+4. Gemeinsamen VoiceProvider-Vertrag mit serverseitigem Secret-Handling entwickeln.
+5. Eigene Stimme aufnehmen/verifizieren und Sprache für Sprache testen.
+6. 2D-/2.5D-Avatar stabilisieren, danach 3D-Rig und echte Lip-Sync.
+7. App-Verbindungen einzeln testen; Clone-App, Voice Hub, Musikstudio und Video bleiben getrennte Produkte/Dienste.
+
+**Status:** Geplant / Legacy-Migration offen. Noch keine vollständige Clone-/Voice-/Living-AI-Freigabe.
