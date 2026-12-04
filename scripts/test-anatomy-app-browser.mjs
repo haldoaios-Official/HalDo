@@ -15,7 +15,8 @@ const MIME = {
   '.jpg':'image/jpeg',
   '.jpeg':'image/jpeg',
   '.webp':'image/webp',
-  '.glb':'model/gltf-binary'
+  '.glb':'model/gltf-binary',
+  '.bin':'application/octet-stream'
 };
 const server = http.createServer(async (req, res) => {
   try {
@@ -105,6 +106,26 @@ try {
   assert.match(statusText, /3D-Modell sichtbar und interaktiv geladen/, 'The local GLB model must load and render. Viewer status: ' + statusText);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
 
+  // Load the source-backed atlas C1 mesh through the new adapter into the same
+  // existing HalDo Three.js viewer. This is intentionally a single structure,
+  // not a full-body model.
+  await root.locator('[data-human-atlas-sample]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen|Human-Atlas-Struktur konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:30000});
+  const atlasStatus = await status.innerText();
+  assert.match(atlasStatus, /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen/,
+    'The real Human-Atlas C1 mesh must load through the adapter. Viewer status: ' + atlasStatus);
+  const atlasInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(atlasInfo, /FJ3176/);
+  assert.match(atlasInfo, /FMA12519/);
+  assert.match(atlasInfo, /1\.114 Vertices/);
+  assert.match(atlasInfo, /1\.514 Dreiecke/);
+  assert.match(atlasInfo, /Einzelstruktur, kein Ganzkörper/);
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
+    'The Human-Atlas structure must render in the existing WebGL canvas');
+
   const firstModelPath = await selector.inputValue();
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
   assert.ok(secondModelPath && secondModelPath !== firstModelPath, 'The catalog must expose a second distinct local model');
@@ -142,6 +163,7 @@ try {
   console.log('PASS App launcher opens HalDo 3D Anatomie Pro Max directly.');
   console.log('PASS App discloses partial model coverage and text-only organ cards.');
   console.log('PASS First local GLB loads and renders in WebGL.');
+  console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
