@@ -44,8 +44,40 @@
     run: function () { throw new Error('Fernsteuerung ist ohne geprüften nativen Geräteadapter nicht verfügbar.'); }
   });
 
+  var allowedCyborgStates = ['friendly', 'happy', 'thinking', 'surprised', 'serious', 'listening', 'speaking'];
+  function setCyborgActivity(activity) {
+    var next = String(activity || '').toLowerCase();
+    if (allowedCyborgStates.indexOf(next) === -1) return false;
+    if (!H.LivingIdentity || typeof H.LivingIdentity.setActivity !== 'function') return false;
+    try { return H.LivingIdentity.setActivity(next) === true; }
+    catch (error) {
+      console.warn('[HalDo AI Bridge] Cyborg visual state was not applied:', error);
+      return false;
+    }
+  }
+  registerSkill({
+    id: 'device-hub-cyborg-activity',
+    name: 'Cyborg-Avatar-Zustand setzen',
+    description: 'Setzt nur einen erlaubten visuellen Living-Identity-Zustand (freundlich, zuhören, denken, sprechen usw.); keine Geräte- oder Systemrechte.',
+    risk: 'safe',
+    run: function (context) {
+      var activity = context && context.activity ? context.activity : 'friendly';
+      if (!setCyborgActivity(activity)) throw new Error('Living Identity ist nicht verfügbar oder der Avatar-Zustand ist nicht erlaubt.');
+      return 'Cyborg-Avatarzustand gesetzt: ' + activity;
+    }
+  });
+
   if (H.AppVoice && typeof H.AppVoice.command === 'function') {
     try {
+      H.AppVoice.command('cyborg-listening', ['cyborg zuhören', 'cyborg hört zu', 'cyborg listening'], function () {
+        return setCyborgActivity('listening') ? 'Cyborg hört zu.' : 'Living Identity ist nicht verfügbar.';
+      });
+      H.AppVoice.command('cyborg-thinking', ['cyborg denken', 'cyborg denkt', 'cyborg thinking'], function () {
+        return setCyborgActivity('thinking') ? 'Cyborg denkt nach.' : 'Living Identity ist nicht verfügbar.';
+      });
+      H.AppVoice.command('cyborg-friendly', ['cyborg freundlich', 'cyborg normal', 'cyborg freundlich sein'], function () {
+        return setCyborgActivity('friendly') ? 'Cyborg ist wieder freundlich.' : 'Living Identity ist nicht verfügbar.';
+      });
       H.AppVoice.command('device-hub-status', [
         'geräte hub status', 'device hub status', 'welche geräte sind verbunden', 'haldo geräte status'
       ], function () { return H.DeviceHub.assistantSummary(); });
@@ -57,12 +89,14 @@
   H.AIDeviceBridge = {
     version: '1.0.0',
     skillIds: function () { return skillIds.slice(); },
+    setCyborgActivity: setCyborgActivity,
     getContext: function () {
       var snapshot = H.DeviceHub.getSnapshot();
       return {
         deviceHub: snapshot,
-        identityBridge: !!H.IdentityBridge,
-        cyborgVisual: !!(H.Cyborg || H['visual-experience'] || H.IdentityBridge),
+        identityBridge: snapshot.assistant.identityBridge,
+        livingIdentity: snapshot.assistant.livingIdentity,
+        cyborgVisual: snapshot.assistant.cyborgVisual,
         voiceHub: snapshot.assistant.voiceHub,
         jarvis: snapshot.assistant.jarvis
       };
