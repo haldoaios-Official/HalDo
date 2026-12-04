@@ -7,19 +7,19 @@
 - Der OS-Launcher verwendet `H.Anatomy3D.open3D()`; das bestehende Arztbuch behält den Kompatibilitätseinstieg `H.Arztbuch.open = H.Anatomy3D.open`. Das ist ein Übergang, keine Behauptung, Arztbuch sei bereits als separates App-Modul migriert.
 - Die Modellpfade bleiben relativ zur Repository-/Pages-Wurzel unter `models/`; GLB-Dateien werden nicht dupliziert oder verschoben.
 
-## Schädel abgenommen; Atlas (C1) in Erweiterungsprüfung – 04.12.2026
+## Schädel und Atlas (C1) im Chromium-Browser abgenommen – 04.12.2026
 
 - Ein lokaler Modellkatalog mit 12 ausgewählten Knochen-GLBs; alle 12 Pfade werden im Katalogtest gegen echte Dateien geprüft.
 - Der Schädel `models/adult_male/adult_female/skull.glb` ist der erste Viewer-Eintrag.
 - Der originale männliche Atlas `models/adult_male/c1_atlas.glb` ist als separates zweites Strukturmodell im Viewer-Katalog enthalten; die UI benennt ihn „Atlas (C1) · 1. Halswirbel“.
 - Der aktive Viewer lädt GLB über den vorhandenen `THREE.GLTFLoader`, richtet jeweils das einzelne Mesh im Sichtfeld aus und zeigt erst nach Prüfung nicht-leerer Dreiecksgeometrie einen Erfolgsstatus. Schädel und Atlas werden unabhängig geladen und derzeit nicht zu einer vermeintlich korrekt ausgerichteten Baugruppe zusammengesetzt.
 - Die Laufzeit meldet Mesh-, Vertex- und Dreieckszahlen aus der tatsächlich geladenen Three.js-Szene.
-- Raycaster-Picking wählt ein tatsächliches Mesh per Klick und markiert es mit einer Bounding-Box.
+- Raycaster-Picking wählt das tatsächliche Mesh per Klick und markiert es mit einer Bounding-Box. Der technische GLB-Meshname `Atlas_(C1)` wird in der Oberfläche als anatomischer Name „Atlas (C1)“ ausgegeben.
 - Modellwechsel, ungültige lokale GLB-Dateien und anschließende Wiederherstellung werden im Browser-Test behandelt.
 - Der Status-Overlay blockiert keine Mesh-Klicks mehr. Maus-/Touch-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt separat offen.
 - Der kosmische Sonnen-Klick ist auf die eigentliche Cosmos-Canvas begrenzt; Pointer-Ereignisse in anderen App-Fenstern dürfen nicht mehr versehentlich den KI-Chat öffnen und den 3D-Viewer überdecken.
 
-**Nachweis:** Der GitHub-Actions-Lauf [#11](https://github.com/haldoaios-Official/HalDo/actions/runs/47427842466) ist erfolgreich. Er enthält die Syntax-, Launcher-, Katalog-, GLB-Binär- und Chromium-Prüfungen. Der Browser hat das lokale Schädel-GLB geladen und in WebGL gerendert, einen echten Mesh-Treffer per Raycaster ausgewählt, ein zweites GLB geladen sowie ein ungültiges GLB abgewiesen und danach den gültigen Schädel wiederhergestellt. Ergebnis: 8/8 Browserprüfungen bestanden; keine ungefangenen Browserfehler.
+**Nachweis:** Der GitHub-Actions-Lauf [#27](https://github.com/haldoaios-Official/HalDo/actions/runs/47436920635) ist erfolgreich. Die Binärprüfung bestätigte beide GLBs. Chromium lud und rendert den Schädel sowie Atlas (C1), wählte beide Meshes per echtem Raycaster-Klick aus, prüfte den Modellwechsel, wies ein ungültiges GLB sichtbar ab und stellte danach den Schädel wieder her. Ergebnis: 9/9 Browserprüfungen bestanden; keine ungefangenen Browserfehler.
 
 ## Bewusste Produktgrenzen
 
@@ -39,4 +39,4 @@ Die 12 ausgewählten Katalogeinträge verweisen auf einzelne Knochen-GLBs (Schä
 
 Der aktive Viewer bleibt beim bestehenden GLB-Pfad über `THREE.GLTFLoader`. Das ist bewusst getrennt vom gepackten Human-Atlas-Datenformat des externen Projekts `slorksmo/Human-Atlas`. Dessen Manifest-/Chunk-Schema wurde nicht als HalDo-Format ausgegeben und wird nicht vom GLB-Viewer verwendet. Ein zuvor angelegter, nicht anhand des Original-Decoders verifizierter Binäradapter wurde deshalb wieder entfernt.
 
-**Aktueller Abnahmestatus:** Der Schädel ist im Chromium-Browser erfolgreich abgenommen. Atlas (C1) ist jetzt als zweite echte Struktur mit eigenem GLB-Integritätstest und eigener Klickauswahl im Browser-Test ergänzt. Bis der neue CI-Lauf erfolgreich ist, gilt C1 als implementiert, aber noch nicht abgenommen. Die Erweiterung bleibt auf dem Feature-Branch; sie ist weder nach `main` übernommen noch für den Live-Auftritt freigegeben.
+**Aktueller Abnahmestatus:** Schädel und Atlas (C1) sind auf dem Feature-Branch erfolgreich geladen, in WebGL sichtbar und als reale Meshes per Mausklick auswählbar. Das ist die begrenzte technische Abnahme zweier einzelner Knochen, keine Freigabe einer vollständigen Anatomie-Anwendung. Die restlichen Katalogeinträge und ihre anatomische Positionierung sind noch nicht einzeln im Browser abgenommen. Die Änderung bleibt auf dem Feature-Branch und wurde nicht nach `main` übernommen.
