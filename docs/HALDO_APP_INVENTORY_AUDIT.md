@@ -358,3 +358,14 @@ Das externe Repository [MervinR07/open-anatomy-3d](https://github.com/MervinR07/
 Die Projektbeschreibung nennt als Quellen BodyParts3D, HuBMAP/HRA-Organe und MakeHuman. Das weibliche Modell ist aus einer MakeHuman-Oberfläche und angepassten Anatomie-Meshes aufgebaut. Es ist eine sehr gute Startbasis für eine sichtbare Körperdarstellung, aber kein vollständiger A–Z-Anatomieatlas. Individuelle Knochen, Muskeln und Organe sind teilweise zu Gruppen zusammengefasst. Pädiatrische Modelle fehlen.
 
 **Repository-Wirkung:** kein neues Registry-Modul, kein neues GLB in \`models/\`, keine Änderung der A–Z-Zählung. Der Kandidat steht unter Prüfung in [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md) Abschnitt 9.
+
+
+## 17. Nachtrag 04.12.2026 – Human-Atlas als bevorzugte Detailquelle für männliche Anatomie
+
+Die aktuelle Recherche erweitert Abschnitt 16 um einen detaillierteren Quellkandidaten:
+- [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) liefert einen männlichen BodyParts3D-4.0-Atlas mit 2.234 Meshes, 3.432 FMA-Konzepten, 15 Systemen und 15 GZIP-Chunks.
+- Die weibliche Referenz umfasst 964 HRA/HuBMAP-Meshes plus 180 männlich abgeleitete Knochen und 76 Muskeln aus einer weiteren weiblichen Referenz; diese Zusätze sind getrennt markiert.
+- Modell-/Katalogdaten CC BY 4.0, Code MIT, Attribution muss bei jeder Übernahme mitgeführt werden.
+- Ein Import in HalDo hat noch nicht stattgefunden; keine dieser Dateien ist Bestandteil der aktiven App und es gibt keinen HalDo-Viewer-Test dafür.
+
+Dieser Kandidat wird als primäre Quelle für einen detaillierten männlichen Körper evaluiert. Die weibliche Abdeckung bleibt ein eigenes, sichtbares Teilprojekt; pädiatrische Modelle sind dadurch nicht nachgewiesen. Vollständiger Daten-/Renderer-Plan: [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 10.
