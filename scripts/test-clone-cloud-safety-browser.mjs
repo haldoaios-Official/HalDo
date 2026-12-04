@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const PAGE=path.join(ROOT,'haldo-clone.html');
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname);
+    if(pathname!=='/haldo-clone.html'){res.writeHead(404).end();return;}
+    const stat=await fs.stat(PAGE);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(PAGE).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const errors=[];
+const cloudRequests=[];
+const photoFixture='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/YQAAAABJRU5ErkJggg==';
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('request',request=>{
+    if(/jsonbin\.io/i.test(request.url()))cloudRequests.push(request.url());
+  });
+  await page.addInitScript(()=>{
+    localStorage.setItem('haldo_v61',JSON.stringify({
+      cloneName:'CI Local HalDo',
+      chatHistory:[{role:'user',text:'Lokaler Alt-Chat bleibt erhalten',ts:1700000000000}],
+      voiceProfiles:[],
+      quickReplies:[]
+    }));
+    localStorage.setItem('haldo_v61_bin','obsolete-remote-bin');
+  });
+  await page.goto('http://127.0.0.1:'+address.port+'/haldo-clone.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelector('#cloudText')?.textContent.includes('Lokal · Sync aus'),null,{timeout:10000});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_v61_bin')),null,
+    'The obsolete remote-bin pointer must be removed at startup.');
+  assert.match(await page.locator('#chatLog').innerText(),/Lokaler Alt-Chat bleibt erhalten/,
+    'Previously stored chat messages must still render.');
+  console.log('PASS Clone starts in visible local-only mode and preserves existing local chat.');
+
+  await page.locator('#chatInput').fill('Neuer lokaler CI-Chat');
+  await page.locator('#sendBtn').click();
+  await page.waitForFunction(()=>{
+    const state=JSON.parse(localStorage.getItem('haldo_v61')||'{}');
+    return Array.isArray(state.chatHistory)&&state.chatHistory.some(item=>item.text==='Neuer lokaler CI-Chat');
+  },null,{timeout:10000});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.querySelector('#cloudText')?.textContent.includes('Lokal · Sync aus'),null,{timeout:10000});
+  assert.match(await page.locator('#chatLog').innerText(),/Neuer lokaler CI-Chat/,
+    'A newly entered message must persist locally across a fresh page load.');
+  console.log('PASS New chat messages persist locally across reload without remote synchronization.');
+
+  await page.evaluate(async data=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_v61_db',1);
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    if(!db.objectStoreNames.contains('photos'))throw new Error('Legacy photo object store is missing.');
+    await new Promise((resolve,reject)=>{
+      const transaction=db.transaction('photos','readwrite');
+      transaction.objectStore('photos').put({id:'avatar',data});
+      transaction.oncomplete=resolve;
+      transaction.onerror=()=>reject(transaction.error);
+      transaction.onabort=()=>reject(transaction.error||new Error('Photo fixture transaction aborted.'));
+    });
+    db.close();
+  },photoFixture);
+  await page.reload({waitUntil:'domcontentloaded'});
+  const storedPhoto=await page.evaluate(()=>new Promise((resolve,reject)=>{
+    const request=indexedDB.open('haldo_v61_db',1);
+    request.onsuccess=()=>{
+      const db=request.result;
+      const transaction=db.transaction('photos','readonly');
+      const get=transaction.objectStore('photos').get('avatar');
+      get.onsuccess=()=>{resolve(get.result?.data||null);db.close();};
+      get.onerror=()=>{reject(get.error);db.close();};
+    };
+    request.onerror=()=>reject(request.error);
+  }));
+  assert.equal(storedPhoto,photoFixture,'The local IndexedDB avatar photo record must remain intact.');
+  assert.deepEqual(cloudRequests,[],'No JSONBin request may be issued during startup, chat save, or reload.');
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  console.log('PASS Local IndexedDB avatar photo is retained; no JSONBin requests or uncaught page errors.');
+  console.log('HalDo Clone Chromium: 3/3 checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
