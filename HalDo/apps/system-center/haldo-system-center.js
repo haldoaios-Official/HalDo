@@ -624,10 +624,21 @@
     // Use the source-backed runtime audit snapshot for unresolved raw references.
     var categorySnapshot = manifest.snapshot && manifest.snapshot.runtimeCategorySnapshot
       ? manifest.snapshot.runtimeCategorySnapshot : {};
+    // Keep planned, unresolved raw category references from the audited snapshot,
+    // but derive live Registry coverage from the current main-shell APIs.
     var unresolvedCategoryIds = Number(categorySnapshot.unresolvedCategoryReferences) || 0;
-    var unassignedRegistryIds = Number(categorySnapshot.registryAppsWithoutCategory) || 0;
-    var renderedCategoryPlacements = Number(categorySnapshot.renderedPlacements) || 0;
-    var renderedUniqueAppIds = Number(categorySnapshot.renderedUniqueAppIds) || 0;
+    var liveCategoryKeys = H.Registry && typeof H.Registry.getCategories === 'function'
+      ? Object.keys(H.Registry.getCategories() || {}) : [];
+    var livePlacements = liveCategoryKeys.reduce(function (all, key) {
+      var entries = H.Master && typeof H.Master.getCategoryApps === 'function'
+        ? H.Master.getCategoryApps(key) : [];
+      return all.concat((entries || []).filter(function (entry) { return entry && entry.id; }));
+    }, []);
+    var liveUniqueCategoryIds = new Set(livePlacements.map(function (entry) { return entry.id; }));
+    var liveRegistryIds = apps.map(function (app) { return app && app.id; }).filter(Boolean);
+    var unassignedRegistryIds = liveRegistryIds.filter(function (id) { return !liveUniqueCategoryIds.has(id); }).length;
+    var renderedCategoryPlacements = livePlacements.length;
+    var renderedUniqueAppIds = liveUniqueCategoryIds.size;
     var statusNames = {
       accepted: 'Vollständig freigegeben',
       partial: 'Teilweise browsergetestet',
