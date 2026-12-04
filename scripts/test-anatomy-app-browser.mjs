@@ -878,10 +878,10 @@ try {
     't1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12',
     'l1','l2','l3','l4','l5','sacrum','coccyx'
   ],'Combined torso must preserve the complete C1-Coccyx sequence exactly once');
-  const expectedThoraxIds=[];
-  for(let n=1;n<=12;n++)expectedThoraxIds.push('right_rib_'+n,'left_rib_'+n);
-  expectedThoraxIds.push('sternum');
-  assert.deepEqual(torsoIds.slice(26),expectedThoraxIds,
+  const expectedTorsoThoraxIds=[];
+  for(let n=1;n<=12;n++)expectedTorsoThoraxIds.push('right_rib_'+n,'left_rib_'+n);
+  expectedTorsoThoraxIds.push('sternum');
+  assert.deepEqual(torsoIds.slice(26),expectedTorsoThoraxIds,
     'Combined torso must append all original rib pairs and sternum exactly once');
   const torsoMeshNames=JSON.parse(await canvas.evaluate(el=>el.dataset.modelMeshNames||'[]'));
   assert.equal(torsoMeshNames.length,52,'Combined torso must expose 52 actual individually named mesh nodes');
