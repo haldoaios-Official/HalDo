@@ -16,6 +16,7 @@
      visible progress/errors, cleanup when the OS window closes. */
   H.Anatomy3D=(function(){
     const modelPaths=[
+      'models/adult_male/adult_female/skull.glb',
       'models/adult_male/adult_female/c1_atlas.glb',
       'models/adult_male/adult_female/c2.glb',
       'models/adult_male/adult_female/c3.glb',
@@ -175,6 +176,40 @@
               state.renderer.render(state.scene,state.camera);
             };
             animate();
+            const pickRaycaster=new THREE.Raycaster();
+            const pickPointer=new THREE.Vector2();
+            let pickStart=null,selectionHelper=null,selectedMesh=null;
+            const canvas=state.renderer.domElement;
+            canvas.addEventListener('pointerdown',event=>{pickStart={x:event.clientX,y:event.clientY,id:event.pointerId};});
+            canvas.addEventListener('pointerup',event=>{
+              if(!pickStart||pickStart.id!==event.pointerId)return;
+              const moved=Math.hypot(event.clientX-pickStart.x,event.clientY-pickStart.y);
+              pickStart=null;
+              if(moved>5||!state.currentObject||!canvas.isConnected)return;
+              const rect=canvas.getBoundingClientRect();
+              if(!rect.width||!rect.height)return;
+              pickPointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+              pickRaycaster.setFromCamera(pickPointer,state.camera);
+              const hits=pickRaycaster.intersectObject(state.currentObject,true).filter(hit=>hit.object&&hit.object.isMesh);
+              if(!hits.length){
+                if(selectionHelper){state.scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper.material?.dispose?.();selectionHelper=null;}
+                selectedMesh=null;
+                setStatus('Keine anatomische Mesh-Fläche getroffen.','info');
+                return;
+              }
+              selectedMesh=hits[0].object;
+              if(selectionHelper){state.scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper.material?.dispose?.();}
+              selectionHelper=new THREE.BoxHelper(selectedMesh,0xffc857);
+              state.scene.add(selectionHelper);
+              const geometry=selectedMesh.geometry;
+              const position=geometry?.attributes?.position;
+              const triangles=geometry?.index?Math.floor(geometry.index.count/3):(position?Math.floor(position.count/3):0);
+              const meshName=selectedMesh.name||selectedMesh.userData?.name||'Unbenanntes Mesh';
+              setStatus('Ausgewählt: '+meshName+' · '+(position?.count||0).toLocaleString('de-DE')+' Vertices · '+triangles.toLocaleString('de-DE')+' Dreiecke','success');
+              const info=root.querySelector('[data-model-info]');
+              if(info)info.textContent='Ausgewähltes Mesh: '+meshName+'. Geometrie: '+(position?.count||0)+' Vertices, '+triangles+' Dreiecke. Diese Auswahl ist eine Mesh-Auswahl, keine medizinische Diagnose.';
+            });
+            canvas.addEventListener('pointercancel',()=>{pickStart=null;});
             const select=root.querySelector('[data-model-select]');
             if(select)loadModel(select.value);
           }catch(err){
