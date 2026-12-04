@@ -62,6 +62,13 @@ jobs:
         run: node scripts/test-anatomy-spatial-registration.mjs
       - name: Load, render, click-select and recover the real model in Chromium
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Upload rendered C1-T3 source-space preview
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anatomy-c1-t3-preview
+          path: anatomy-c1-t3-segment.png
+          if-no-files-found: error
       - name: Upload anatomy browser failure screenshot
         if: failure()
         uses: actions/upload-artifact@v4
