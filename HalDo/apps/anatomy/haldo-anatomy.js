@@ -50,6 +50,18 @@
       'models/adult_male/t3.glb':'T3 · 3. Brustwirbel'
     };
     const modelLabel=path=>modelLabels[path]||path.split('/').pop();
+    const spineSegmentModels=[
+      {id:'c1_atlas',label:'Atlas (C1)',path:'models/adult_male/c1_atlas.glb'},
+      {id:'c2',label:'Axis (C2)',path:'models/adult_male/c2.glb'},
+      {id:'c3',label:'C3',path:'models/adult_male/c3.glb'},
+      {id:'c4',label:'C4',path:'models/adult_male/c4.glb'},
+      {id:'c5',label:'C5',path:'models/adult_male/c5.glb'},
+      {id:'c6',label:'C6',path:'models/adult_male/c6.glb'},
+      {id:'c7',label:'C7',path:'models/adult_male/c7.glb'},
+      {id:'t1',label:'T1',path:'models/adult_male/t1.glb'},
+      {id:'t2',label:'T2',path:'models/adult_male/t2.glb'},
+      {id:'t3',label:'T3',path:'models/adult_male/t3.glb'}
+    ];
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
       ['🫀','Herz','Kreislauf und Pumpfunktion'],
@@ -94,6 +106,7 @@
         if(viewer.resizeObserver)viewer.resizeObserver.disconnect();
         if(viewer.resizeHandler)window.removeEventListener('resize',viewer.resizeHandler);
         if(viewer.request && viewer.request.abort){try{viewer.request.abort();}catch(_){}}
+        if(viewer.requests)for(const request of viewer.requests){try{request?.abort?.();}catch(_){}}
         try{viewer.controls?.dispose();}catch(_){}
         if(viewer.selectionHelper){try{viewer.scene?.remove(viewer.selectionHelper);viewer.selectionHelper.geometry?.dispose?.();viewer.selectionHelper.material?.dispose?.();}catch(_){}}
         if(viewer.currentObject){          viewer.currentObject.traverse(obj=>{
@@ -132,6 +145,7 @@
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
             <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(modelLabel(p))}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
+            <button class="hdx-btn" data-spine-segment-load>🦴 C1–T3 Segment gemeinsam laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
@@ -154,7 +168,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,disposed:false,baseCamera:null,geometryStats:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,requests:[],loadToken:0,currentObject:null,disposed:false,baseCamera:null,geometryStats:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -258,6 +272,20 @@
         const el=root.querySelector('[data-anatomy-status]');
         if(el){el.textContent=message;el.classList.toggle('bad',type==='error');el.classList.toggle('ok',type==='success');}
       }
+      function disposeModelObject(object){
+        if(!object)return;
+        object.traverse(child=>{
+          child.geometry?.dispose?.();
+          if(child.material){
+            const materials=Array.isArray(child.material)?child.material:[child.material];
+            materials.forEach(material=>{
+              if(!material)return;
+              for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'])material[key]?.dispose?.();
+              material.dispose?.();
+            });
+          }
+        });
+      }
       function fitModel(object){
         const v=viewer;if(!v)return;
         const box=new THREE.Box3().setFromObject(object);
@@ -306,14 +334,18 @@
       function loadModel(url,objectUrl=false){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
+        const token=++v.loadToken;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
+        if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+        v.requests=[];
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
         const info=root.querySelector('[data-model-info]');if(info){info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;}
         let settled=false;
         const timeout=setTimeout(()=>{if(!settled&&viewer===v&&!v.disposed)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');},30000);
         v.request=v.loader.load(url,gltf=>{
           settled=true;clearTimeout(timeout);
-          if(viewer!==v||v.disposed||!root.isConnected){if(objectUrl)URL.revokeObjectURL(url);return;}
+          if(viewer!==v||v.disposed||token!==v.loadToken||!root.isConnected){disposeModelObject(gltf.scene);if(objectUrl)URL.revokeObjectURL(url);return;}
+          v.requests=[];v.request=null;
           try{
             const object=gltf.scene;
             object.traverse(child=>{
@@ -356,7 +388,7 @@
           if(xhr&&xhr.lengthComputable&&xhr.total>0)setStatus('⏳ Lade 3D-Modell … '+Math.round(xhr.loaded/xhr.total*100)+'%');
         },err=>{
           settled=true;clearTimeout(timeout);
-          if(viewer!==v||v.disposed)return;
+          if(viewer!==v||v.disposed||token!==v.loadToken)return;
           const detail=err?.message||'Netzwerk-/GLB-Fehler';
           setStatus('❌ Modell konnte nicht geladen werden: '+detail,'error');
           if(info)info.textContent='Prüfe, ob die Datei im Repository unter exakt diesem Pfad vorhanden und öffentlich abrufbar ist.';
