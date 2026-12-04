@@ -33,3 +33,8 @@ OBD-II is read-only by default. This app will not issue commands to brakes, stee
 - Android for Cars App Library: https://developer.android.com/training/cars/apps/library
 - Android Automotive OS parked-app safety requirements: https://developer.android.com/training/cars/parked/automotive-os
 - Apple CarPlay app types and entitlements: https://developer.apple.com/documentation/carplay
+
+
+## Verbindliche Produktplanung
+
+K.I.T.T. ist Teil des gemeinsamen Geräte-Ökosystems, bleibt aber eine eigenständige App. Der langfristige Funktionsumfang, die Verbindung zu Jarvis/Cyborg/Router/Device Hub und die Grenzen von Fahrzeugdaten und Steuerung stehen in [HALDO_MASTERPLAN.md](../../../HALDO_MASTERPLAN.md) und [HALDO_PRODUCT_ROADMAP_BACKLOG.md](../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md). Ein lokales Fahrzeugprofil ist keine OBD-/CAN-/OEM-Liveverbindung. Produktfreigabe nur nach [HALDO_APP_ACCEPTANCE_GATE.md](../../../docs/HALDO_APP_ACCEPTANCE_GATE.md).
