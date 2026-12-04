@@ -8,7 +8,7 @@ Kanonischer Quellordner der eigenständigen Musikstudio-App im HalDo-Projekt.
 - \`music-studio-portability.js\` – Projekt-JSON-/ZIP-Portabilität
 - \`workers/music-studio-portability-worker.js\` – ZIP-Verarbeitung im Dedicated Worker
 
-Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Pages im Projektpfad \`/HalDo/\` lädt sie die Module relativ über \`./apps/music-studio-pro/...\`; die Dateien liegen im Repository unter \`HalDo/apps/music-studio-pro/\`. Die ZIP-Bibliothek wird lokal aus dem Repository geladen, nicht von einem CDN.
+Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Pages im Projektpfad \`/HalDo/\` lädt sie die Module relativ über \`./HalDo/apps/music-studio-pro/...\`; die Dateien liegen im Repository unter \`HalDo/apps/music-studio-pro/\`. Die ZIP-Bibliothek wird lokal aus dem Repository geladen, nicht von einem CDN.
 
 ## Tatsächlich vorhandener Funktionsumfang auf main
 
