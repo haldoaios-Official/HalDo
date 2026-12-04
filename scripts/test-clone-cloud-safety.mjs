@@ -14,6 +14,14 @@ assert.doesNotMatch(html, /\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}/,
 assert.match(html, /localStorage\.setItem\("haldo_v61"/, "Existing local chat/settings persistence must remain.");
 assert.match(html, /indexedDB\.open\("haldo_v61_db"/, "Existing local avatar-photo persistence must remain.");
 
+
+assert.match(html, /function imageSize\(\)[\s\S]*?width: img\.naturalWidth \|\| img\.width[\s\S]*?height: img\.naturalHeight \|\| img\.height/,
+  "Avatar layout and drawing must use intrinsic image dimensions to preserve source proportions.");
+assert.match(html, /var r = size\.width \/ size\.height/,
+  "Avatar canvas dimensions must be derived from the image's intrinsic aspect ratio.");
+assert.match(html, /var imageWidth = sourceSize\.width, imageHeight = sourceSize\.height/,
+  "Mouth animation must crop using the same intrinsic source dimensions.");
+
 assert.ok(html.includes("delete persisted.groqKey;") && html.includes("delete persisted.elKey;"),
   "The local settings serializer must omit both provider keys.");
 assert.match(html, /k !== "groqKey" && k !== "elKey"/,
