@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ccd81bd8d2dd55bf0757e3ad9b3a87bac9eb6c5e",
+    "commit": "d7cbcb61cb2da570dd880c1df65273b20bbc42fb",
     "ref": "feat/fitness-app-migration-current-main-20261204"
   },
   "fileCount": 807,
@@ -575,7 +575,7 @@
       "type": "App-Inventar-Prüfbericht",
       "area": "Dokumentation und Qualitätsnachweise",
       "status": "documentation",
-      "size": 4467
+      "size": 4714
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
