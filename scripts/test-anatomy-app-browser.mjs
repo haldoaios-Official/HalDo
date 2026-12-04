@@ -164,7 +164,12 @@ try {
       return top===el||el.contains(top);
     },{x:screenX,y:screenY});
     if(!isCanvasHit)return false;
-    await targetCanvas.click({position:{x:localX,y:localY},timeout:2000});
+    // Use viewport coordinates after the hit-test. Locator.click() may auto-scroll
+    // a nested window between measuring the canvas and dispatching the click.
+    await page.mouse.click(screenX,screenY);
+    const pointerTarget=await page.evaluate(()=>window.__haldoLastPointer);
+    assert.equal(pointerTarget?.tag,'CANVAS',
+      'Mesh-picking must dispatch its pointer event to the WebGL canvas, not an overlapping toolbar control.');
     await page.waitForTimeout(80);
     const fullscreenTrace=await page.evaluate(()=>({
       active:!!document.fullscreenElement,
