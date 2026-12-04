@@ -130,6 +130,19 @@ try {
       if (/Ausgewählt:/.test(await status.innerText())) pickedAt={x,y};
     }
   }
+  if (!pickedAt) {
+    const diagnostics = await canvas.evaluate((el) => ({
+      status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      pickAttempts:el.dataset.pickAttempts || 'missing',
+      lastPointerDown:el.dataset.lastPointerDown || 'missing',
+      lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
+      rect:(() => { const r=el.getBoundingClientRect(); return {x:r.x,y:r.y,width:r.width,height:r.height}; })(),
+      pointerEvents:getComputedStyle(el).pointerEvents,
+      centerElement:(() => { const r=el.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return e?.tagName+'.'+(e?.className || ''); })()
+    }));
+    await page.screenshot({path:path.join(ROOT,'anatomy-pick-failure.png'),fullPage:true});
+    console.log('ANATOMY PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
+  }
   assert.ok(pickedAt, 'A real on-screen click must intersect and select a loaded anatomy mesh.');
   assert.match(await root.locator('[data-model-info]').innerText(), /Vertices.*Dreiecke/,
     'The selected mesh inspector must report geometry counts');
