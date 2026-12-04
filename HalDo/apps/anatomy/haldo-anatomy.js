@@ -269,6 +269,7 @@
               const materials=Array.isArray(child.material)?child.material:[child.material];
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
+            if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
             if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
             v.currentObject=object;v.scene.add(object);fitModel(object);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
