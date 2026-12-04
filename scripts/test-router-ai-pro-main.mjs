@@ -53,13 +53,15 @@ try{
       wifiStaAp:H.NetworkCore.getCapabilities().items.wifiStationHotspotConcurrency.status,
       hubVersion:H.DeviceHub.version,
       hubModules:H.DeviceHub.getSnapshot().moduleCount,
+      livingIdentity:!!(H.LivingIdentity&&typeof H.LivingIdentity.setActivity==='function'),
+      identityBridge:!!(H.IdentityBridge&&typeof H.IdentityBridge.sync==='function'),
       bridge:typeof H.AIDeviceBridge.getContext==='function'
     };
   });
   assert.deepEqual(registration,{
     registry:true,category:true,kittRegistry:true,kittCategory:true,cameraRegistry:true,cameraCategory:true,
     route:true,browserAdapter:true,nativeScan:'unavailable',simControl:'unavailable',
-    wifiStaAp:'unavailable',hubVersion:'1.0.0',hubModules:3,bridge:true
+    wifiStaAp:'unavailable',hubVersion:'1.0.0',hubModules:3,livingIdentity:true,identityBridge:true,bridge:true
   });
   pass('Router, K.I.T.T. und Kamera-App sind getrennt registriert; Device Hub, Jarvis-Brücke und WLAN/Hotspot-Fähigkeitsgrenze sind verbunden.');
 
@@ -249,10 +251,21 @@ try{
   assert.deepEqual(hubBefore.modules.map(item=>item.id).sort(),['car-kitt-ai-pro','router-ai-pro','security-camera-ai-pro']);
   assert.ok(hubBefore.modules.every(item=>item.status.status==='inventory-only'));
   const jarvisSkills=await page.evaluate(()=>window.HalDo.Jarvis.listSkills());
-  for(const skillId of ['device-hub-summary','device-hub-connected-apps','device-hub-device-control','car-kitt-status','security-camera-inventory']){
+  for(const skillId of ['device-hub-summary','device-hub-connected-apps','device-hub-device-control','device-hub-cyborg-activity','car-kitt-status','security-camera-inventory']){
     assert.ok(jarvisSkills.some(item=>item.id===skillId),'Missing Jarvis device integration skill: '+skillId);
   }
   assert.equal(jarvisSkills.find(item=>item.id==='device-hub-device-control').risk,'blocked');
+  assert.equal(jarvisSkills.find(item=>item.id==='device-hub-cyborg-activity').risk,'safe');
+  const cyborgProbe=await page.evaluate(()=>{
+    const bridge=window.HalDo.AIDeviceBridge;
+    const valid=bridge.setCyborgActivity('thinking');
+    const invalid=bridge.setCyborgActivity('run-arbitrary-code');
+    const afterInvalid=window.HalDo.LivingIdentity.getSettings().emotion;
+    const restored=bridge.setCyborgActivity('friendly');
+    return {valid,invalid,afterInvalid,restored,finalEmotion:window.HalDo.LivingIdentity.getSettings().emotion};
+  });
+  assert.deepEqual(cyborgProbe,{valid:true,invalid:false,afterInvalid:'thinking',restored:true,finalEmotion:'friendly'});
+  pass('Jarvis-/Cyborg-Brücke steuert ausschließlich allow-list Avatarzustände und lehnt unbekannte Zustände ab.');
   pass('Gemeinsamer HalDo Device Hub registriert Router, K.I.T.T. und Kamera; Jarvis erhält read-only Status-Skills und gesperrte Fernsteuerung.');
 
   // The Device Hub action contract refuses unconfirmed and blocked changes.
@@ -281,6 +294,11 @@ try{
   await page.evaluate(()=>window.HalDo.Launch({id:'car-kitt-ai-pro',n:'HalDo Car K.I.T.T. AI Pro Max',i:'🚗'}));
   const kitt=page.locator('.hkitt').last();
   await kitt.waitFor({state:'visible',timeout:10000});
+  const kittCyborgButton=kitt.locator('[data-kitt-cyborg="listening"]');
+  await kittCyborgButton.waitFor({state:'visible'});
+  await kittCyborgButton.click();
+  assert.equal(await page.evaluate(()=>window.HalDo.LivingIdentity.getSettings().emotion),'listening');
+  await page.evaluate(()=>window.HalDo.AIDeviceBridge.setCyborgActivity('friendly'));
   await kitt.locator('[data-tab="vehicles"]').click();
   const vehicleForm=kitt.locator('[data-vehicle-form]');
   await vehicleForm.locator('[name="name"]').fill('CI Testwagen');
@@ -337,6 +355,11 @@ try{
   pass('Kamera-App speichert autorisierte Metadaten, lehnt URL-Zugangsdaten/Token ab und behauptet keinen Live-Stream.');
 
   // Verify that the shared Hub reflects the newly stored local inventories while live remains false.
+  await root.locator('[data-hrp-tab="integrations"]').click();
+  await root.locator('[data-hrp-cyborg-activity="thinking"]').click();
+  assert.equal(await page.evaluate(()=>window.HalDo.LivingIdentity.getSettings().emotion),'thinking');
+  await page.evaluate(()=>window.HalDo.AIDeviceBridge.setCyborgActivity('friendly'));
+
   const hubAfter=await page.evaluate(()=>window.HalDo.DeviceHub.getSnapshot());
   const carModule=hubAfter.modules.find(item=>item.id==='car-kitt-ai-pro');
   const cameraModule=hubAfter.modules.find(item=>item.id==='security-camera-ai-pro');
