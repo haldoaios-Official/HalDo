@@ -1,6 +1,6 @@
 # HalDo A–Z / Registry audit — 04.12.2026
 
-**Arbeitsstand:** Branch `feat/fitness-app-migration-current-main-20261204`, abgeleitet von `main` auf `810d7cbd0564f88d041527dc31fb992eefc39a8c`. Dieser Stand wurde vom aktuellen `main` nach PR #69 abgeleitet und ist als Draft-PR zur Prüfung vorgesehen.
+**Arbeitsstand:** Branch `feat/fitness-app-migration-current-main-20261204`, abgeleitet von `main` auf `810d7cbd0564f88d041527dc31fb992eefc39a8c`. Dieser Stand wurde vom aktuellen `main` nach PR #69 abgeleitet und ist als PR #72 zur CI-/Browserprüfung geöffnet. Er ist noch nicht gemergt; die Fitness-Browser-Regression und die vollständigen Pflichtläufe stehen vor einer Freigabe aus.
 
 ## Registry und Kategorien
 
