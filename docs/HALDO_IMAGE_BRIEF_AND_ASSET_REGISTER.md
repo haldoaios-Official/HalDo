@@ -1,72 +1,93 @@
-# HalDo AI OS Pro Max – Bildbriefing und Asset-Register
+# HalDo AI OS Pro Max Professional – Bildbriefing und Asset-Register
 
-**Status:** Vorbereitet – persönliche Referenzbilder werden vom Projektverantwortlichen später ergänzt.  
-**Zweck:** Dauerhafte, eindeutige Bild- und Stilvorgaben für HalDo OS und die einzelnen Apps.
+**Stand:** 04.12.2026  
+**Zweck:** Dauerhafte Bild- und Stilvorgaben für HalDo OS und alle eigenständigen A–Z-Apps.
 
 ## 1. Verbindliche Markenregeln
+
 - Produktname: **HalDo AI OS Pro Max Professional**.
 - Marken-/Entwicklerhinweis: **Halil Donma · HalDo**.
-- Das vorhandene `logo.png` bleibt als Original unverändert. Keine neue Illustration darf es ersetzen.
-- Persönliche Porträtbilder werden erst nach ausdrücklicher Bereitstellung und Freigabe als Referenz verwendet.
-- Keine privaten Porträts oder sensiblen Bilddaten ohne ausdrückliche Freigabe in das öffentliche GitHub-Repository hochladen.
+- Das vorhandene \`logo.png\` bleibt als Original unverändert. Keine neu generierte Illustration ersetzt es.
+- Vier persönliche Referenzbilder sind bereits als gespeicherte Bildreferenzen für künftige HalDo-Avatar-Bearbeitungen zugeordnet. Die Bilddateien selbst wurden noch nicht als Binärdateien in das öffentliche GitHub-Repository übertragen.
+- Die Freigabe zur Verwendung dieser vier Fotos als Avatar-/Bildreferenzen wurde am 03.12.2026 erteilt. Vor einem öffentlichen Upload der unveränderten Originaldateien den vorgesehenen öffentlichen Einsatz und die Ablage nochmals bewusst prüfen.
+- Bearbeitete/optimierte Ableitungen bleiben getrennte Dateien; Originale werden nie überschrieben.
 
-## 2. Gewünschte Bildsprache
-- Kosmischer Hintergrund mit Milchstraße, Sternen und strahlender goldener Sonne.
-- Hochwertige, realistische und konsistente Darstellung; goldene Lichtakzente und elegante holografische Effekte.
-- Engelmotiv mit großen goldenen Flügeln als eigenständige künstlerische Avatar-Variante.
-- Menschliche, Android-, Roboter- und Cyborg-Figuren als getrennte Varianten – nicht zu einer unklaren Figur verschmelzen.
-- Lebendige Studio-Szenen mit Sänger-/Produzentenfigur, Musikerinnen und Musikern, Instrumenten, Toningenieur-/Regie-Team und Kamerateam.
-- Die jeweilige App muss trotz Bildwelt klar bedienbar bleiben; Bilder dürfen keine Bedienelemente verdecken.
+## 2. Bestehende Welcome-/Engel-Implementierung auf main
 
-## 3. Geplante Bildfamilien
-| ID | Bildfamilie | Geplante Verwendung | Status |
+Die goldene Willkommensgestaltung ist nicht nur geplant, sondern hat bereits Code:
+- \`index.html\` v161 enthält den universellen Welcome-Overlay-Kern mit dynamischem App-Namen, App-Beschreibung und \`logo.png\` als Porträt.
+- Die Funktion \`wingSvg()\` zeichnet goldene Flügel; ein Halo und eine goldene Bühne bilden die Engel-Inszenierung.
+- Der Launcher-Hook \`H.Launch\` zeigt vor einem normalen App-Start die entsprechende Welcome-Begrüßung und ruft die eigentliche App erst nach dem Enter-Klick auf.
+- \`js/haldo-welcome-motion.js\` v163 ergänzt eine goldene Sonne, Lichtkranz, Partikel und animierte Flügel.
+- \`js/haldo-angel-emblem.js\` v164 ergänzt einen goldenen Lichtring/Aura um das originale \`logo.png\`.
+
+Die vorhandene Implementierung ist eine animierte SVG-/CSS-Engelgestaltung mit dem originalen Porträt. Sie ist noch kein fotorealistisches, geriggtes 3D-Ganzkörper-Engelmodell oder eine Gesichtssynthese aus allen vier gespeicherten Referenzansichten.
+
+Die gemeinsame Living Identity/Identity Bridge ist in der Shell geladen; echte 3D-Lippenbewegung, Motion Capture, persönliche TTS-Stimme und alle Sprachprofile sind nicht als vollständig implementiert nachgewiesen.
+
+## 3. Persönliche Referenzbilder – erste Serie (Dezember 2026)
+
+| Geplanter Dateiname | Motiv / Ansicht | Status |
+|---|---|---|
+| \`IMG-001-HalDo-Original-Portrait.jpeg\` | Frontalportrait, dunkler gemusterter Pullover | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
+| \`IMG-002-HalDo-Original-Seitenprofil.jpeg\` | Seitenprofil, heller Hoodie | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
+| \`IMG-003-HalDo-Original-Selfie.jpeg\` | Frontal-Selfie, heller gestreifter Hoodie | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
+| \`IMG-004-HalDo-Original-Dreiviertelprofil.jpeg\` | Dreiviertelprofil, dunkler gemusterter Pullover | Gespeicherte Referenz; öffentliche Repository-Dateiübertragung offen |
+
+Vorgesehener Pfad für spätere Originaldateien: \`assets/avatars/originals/\`. Die vorhandenen gespeicherten Referenzen sind nicht gleichbedeutend mit vier tatsächlich im GitHub-Dateibaum vorhandenen JPEG-Dateien.
+
+## 4. Geplante Bildfamilien
+
+| ID | Bildfamilie | Verwendung | Status |
 |---|---|---|---|
-| IMG-001 | HalDo-Porträt-Referenz | Konsistente Avatar-Varianten | Wartet auf Referenzbilder |
-| IMG-002 | Goldener Engel / kosmischer Empfang | OS-Willkommen und App-Begrüßungen | Konzept geplant |
-| IMG-003 | Menschliche Avatar-Variante | Profil, Begrüßung und persönliche Präsenz | Wartet auf Referenzbilder |
-| IMG-004 | Android-/Roboter-Variante | Cyborg-System und technische Apps | Konzept geplant |
-| IMG-005 | Cyborg-Variante | HalDo AI-/Cyborg-Präsenz | Konzept geplant |
-| IMG-006 | Musikstudio-Szene | HalDo Musik Studio Pro Max | Konzept geplant |
-| IMG-007 | Videostudio-Szene | HalDo Video Studio Pro | Konzept geplant |
-| IMG-008 | App-spezifische Begrüßungsbilder | Individuelle App-Starts | Konzept geplant |
+| IMG-001 | HalDo Originalportrait | Referenz, Originalidentität | Referenz gespeichert; Binärdatei nicht auf main |
+| IMG-002 | Goldener Engel / kosmischer Empfang | OS-Willkommen und App-Begrüßungen | SVG-/CSS-Engel bereits vorhanden; realistische persönliche Ableitung offen |
+| IMG-003 | Menschliche 2D-/3D-Avatar-Variante | Profil, Lernbegleiter, persönliche Präsenz | Geplant |
+| IMG-004 | Android-/Roboter-Variante | Cyborg-System und technische Apps | Geplant |
+| IMG-005 | Cyborg-Variante | HalDo AI-/Cyborg-Präsenz | Visueller Basiszustand vorhanden; 3D-Performer offen |
+| IMG-006 | Musikstudio-Performer | Sänger/Produzent/Band | Geplant |
+| IMG-007 | Videostudio-Performer | Darsteller/Moderator/Regie | Geplant |
+| IMG-008 | Anatomie-HalDo-Human | männlicher anatomischer Lernbegleiter | Geplant; persönliche Gesichtsschicht von medizinischem Modell getrennt halten |
+| IMG-009 | App-spezifische Welcome-Bilder | individuelle App-Starts | geplant; vorhandener v161-Welcome nutzt bereits eine dynamische App-Begrüßung |
 
-## 4. Referenzbilder – später vom Nutzer ergänzen
-Bis die Bilder vorliegen, bleiben die folgenden Einträge offen. Es werden keine Dateinamen oder vorhandenen Dateien vorgetäuscht.
+## 5. Persönlicher Avatar und anatomische Grenze
 
-Empfohlene, eindeutige Dateinamen für spätere Uploads:
-- `haldo-portrait-reference-01.jpg`
-- `haldo-portrait-reference-02.jpg`
-- `haldo-portrait-reference-03.jpg`
+Für die gewünschte männliche HalDo-3D-Human-Figur kann eine persönliche Gesichtsdarstellung aus den freigegebenen Porträtreferenzen erstellt und als eigenständige Avatar-Schicht auf ein anatomisch geprüftes Erwachsenen-Männermodell gesetzt werden. Das erzeugt eine persönliche Lernbegleiter-Figur. Ein einzelnes Porträtfoto ist kein medizinischer 3D-Körperscan und darf nicht zur Behauptung individueller Schädel-, Muskel-, Organ- oder Körperanatomie verwendet werden.
 
-Ein klares, gut beleuchtetes Frontalfoto ist ein guter Ausgangspunkt. Weitere Bilder aus leicht unterschiedlichen Winkeln helfen, Gesichtszüge konsistent zu erfassen. Bitte nur Bilder verwenden, deren Nutzung und Bearbeitung du erlaubst. Du kannst zunächst auch nur ein Bild bereitstellen.
+## 6. Gemeinsame App-Verwendung
 
-## 5. Ablagekonzept
-- `assets/images/originals/` – freigegebene Originale, nicht überschreiben.
-- `assets/images/optimized/` – verkleinerte Webvarianten.
-- `assets/avatars/portraits/` – freigegebene Porträt-Referenzen und daraus abgeleitete Varianten.
-- `assets/avatars/angel/` – Engel- und Empfangsvarianten.
-- `assets/avatars/android/` – Android-/Roboter-Varianten.
-- `assets/avatars/cyborg/` – Cyborg-Varianten.
-- `assets/images/studios/music/` – Musikstudio-Szenen.
-- `assets/images/studios/video/` – Videostudio-Szenen.
+Der gemeinsame HalDo-Personenkatalog soll konsistente Identitäten für die Apps bereitstellen, aber jede App bekommt eine rollenbezogene Bildvariante:
+- OS/Jarvis: goldener Engel-/Cyborg-Empfang;
+- Arztbuch/Anatomie: sachlicher menschlicher Lernbegleiter;
+- Musikstudio: Produzent/Sänger/Instrumentalist;
+- Videostudio: Darsteller/Moderator;
+- Router/K.I.T.T./Kamera: technischer HalDo-Cyborg/Assistent.
 
-Unterordner werden mit dem ersten tatsächlich freigegebenen Asset angelegt; bis dahin dokumentiert dieses Register die geplante Struktur.
+Avatar-Assets und anatomische Meshes bleiben getrennte Datenfamilien. Private Fotos und Voice-Referenzen dürfen nicht ohne passenden Schutz in öffentliche Frontend-Pfade gelangen.
 
-## 6. Freigabe- und Qualitätscheck
-Vor Einbindung jedes Bildes:
-1. Nutzerfreigabe und Nutzungsrechte klären.
+## 7. Ablagekonzept
+
+- \`assets/avatars/originals/\` – unveränderte, freigegebene Originalreferenzen
+- \`assets/avatars/portraits/\` – abgeleitete 2D-Porträtvarianten
+- \`assets/avatars/angel/\` – Engel-/Empfangsvarianten
+- \`assets/avatars/android/\` – Android-/Roboter-Varianten
+- \`assets/avatars/cyborg/\` – Cyborg-Varianten
+- \`assets/avatars/performers/\` – Performer für Musik und Video
+- \`assets/images/studios/music/\` – Musikstudio-Szenen
+- \`assets/images/studios/video/\` – Videostudio-Szenen
+
+Nur mit tatsächlichen Dateien und nachvollziehbarer Quelle anlegen/als integriert markieren.
+
+## 8. Qualitätscheck
+
+Vor Einbindung:
+1. Nutzerfreigabe und Nutzungsrechte dokumentieren.
 2. Originaldatei unverändert sichern.
 3. Dateiformat, Abmessungen, Dateigröße und Transparenz prüfen.
-4. Mobil- und Desktop-Crop testen.
-5. Kontrast, Lesbarkeit, Ladezeit und Fallback prüfen.
-6. App-Zuordnung und barrierefreien Alternativtext dokumentieren.
-7. Keine personenbezogenen Originalbilder in öffentliche Pfade übernehmen, solange keine ausdrückliche Veröffentlichung gewünscht ist.
+4. Gesichtskonsistenz gegen die Referenzbilder prüfen.
+5. Mobile-/Desktop-Crop, Kontrast, Ladezeit und Fallback testen.
+6. App-Zuordnung und barrierefreien Alt-Text dokumentieren.
+7. Reduced Motion und Animation-Cleanup prüfen.
+8. Status auf **integriert** erst nach tatsächlichem GitHub-Dateinachweis und Haupt-Shell-Test setzen.
 
-## 7. Statussprache
-- **Geplant:** Motiv und Verwendung dokumentiert.
-- **Referenz fehlt:** benötigtes Nutzerbild liegt noch nicht vor.
-- **Freigegeben:** Bild wurde für den konkreten Einsatzzweck freigegeben.
-- **Integriert:** Datei ist im richtigen App-/Asset-Pfad eingebunden.
-- **Geprüft:** Ladeverhalten, Darstellung und Fallback wurden getestet.
-
-Ein Motiv gilt nicht als integriert oder fertig, nur weil es in dieser Planung steht.
+**Statussprache:** geplant · Referenz gespeichert · Datei fehlt · freigegeben · integriert · geprüft. Ein dokumentiertes Motiv ist kein bereits vorhandenes Bildasset.
