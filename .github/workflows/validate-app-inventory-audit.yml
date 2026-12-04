@@ -22,6 +22,7 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-jarvis-app-browser.mjs'
       - 'catalog.js'
       - 'loader.js'
       - 'models/**'
