@@ -74,8 +74,8 @@
         if(viewer.resizeHandler)window.removeEventListener('resize',viewer.resizeHandler);
         if(viewer.request && viewer.request.abort){try{viewer.request.abort();}catch(_){}}
         try{viewer.controls?.dispose();}catch(_){}
-        if(viewer.currentObject){
-          viewer.currentObject.traverse(obj=>{
+        if(viewer.selectionHelper){try{viewer.scene?.remove(viewer.selectionHelper);viewer.selectionHelper.geometry?.dispose?.();viewer.selectionHelper.material?.dispose?.();}catch(_){}}
+        if(viewer.currentObject){          viewer.currentObject.traverse(obj=>{
             if(obj.geometry)obj.geometry.dispose();
             if(obj.material){
               const materials=Array.isArray(obj.material)?obj.material:[obj.material];
@@ -198,8 +198,9 @@
                 return;
               }
               selectedMesh=hits[0].object;
-              if(selectionHelper){state.scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper.material?.dispose?.();}
+              if(selectionHelper){state.scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper.material?.dispose?.();selectionHelper=null;state.selectionHelper=null;}
               selectionHelper=new THREE.BoxHelper(selectedMesh,0xffc857);
+              state.selectionHelper=selectionHelper;
               state.scene.add(selectionHelper);
               const geometry=selectedMesh.geometry;
               const position=geometry?.attributes?.position;
