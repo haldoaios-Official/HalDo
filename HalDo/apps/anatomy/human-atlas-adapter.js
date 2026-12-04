@@ -246,9 +246,12 @@ export function createHumanAtlasPartData(atlas, partId, chunkPayload, options = 
     ? Math.max(0, options.boundsTolerance)
     : HUMAN_ATLAS_DEFAULT_BOUNDS_TOLERANCE;
   for (let axis = 0; axis < 3; axis += 1) {
-    if (Math.abs(min[axis] - part.bounds[0][axis]) > tolerance ||
-        Math.abs(max[axis] - part.bounds[1][axis]) > tolerance) {
-      throw new Error('Human-Atlas part bounds do not match its position data: ' + part.id);
+    // Source bounds are conservative extents, not a promise that an optimized
+    // mesh touches every min/max face. Require the decoded geometry to remain
+    // inside the declared box; only small float-rounding overshoot is tolerated.
+    if (min[axis] < part.bounds[0][axis] - tolerance ||
+        max[axis] > part.bounds[1][axis] + tolerance) {
+      throw new Error('Human-Atlas position data exceeds its declared source bounds: ' + part.id);
     }
   }
 
