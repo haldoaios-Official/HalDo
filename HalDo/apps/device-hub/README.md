@@ -12,29 +12,40 @@ The Device Hub is the common integration contract for:
 - HalDo Voice Hub and the existing HalDo Cyborg / identity visual layer where those interfaces are available
 - Future approved HalDo IoT, home, mobile and system apps
 
-The hub keeps the applications separate. It does not merge their UI or duplicate their data stores. Each app owns its records and registers only its current capability/status with `H.DeviceHub`.
+The hub keeps the applications separate. It does not merge their UI or duplicate their data stores. Each app owns its records and registers only its current capability/status with H.DeviceHub.
 
 ## API
 
-`H.DeviceHub.registerModule({ id, name, domain, version, description, getStatus, open, actions })`
-registers an app-level integration. `getStatus()` returns a status record:
-- `ready`
-- `inventory-only`
-- `permission-required`
-- `restricted`
-- `unavailable`
-- `error`
+H.DeviceHub.registerModule({ id, name, domain, version, description, getStatus, open, actions })
+registers an app-level integration. getStatus() returns a status record:
+- ready
+- inventory-only
+- permission-required
+- restricted
+- unavailable
+- error
 
-Every record includes a source, timestamp, summary, live boolean and a bounded capability list. Only a trusted adapter may set `live: true`.
+Every record includes a source, timestamp, summary, live boolean and a bounded capability list. Only a trusted adapter may set live: true.
 
-`H.DeviceHub.registerAdapter({ id, name, domain, getStatus })`
+H.DeviceHub.registerAdapter({ id, name, domain, getStatus })
 registers a technology/platform adapter.
 
-`H.DeviceHub.getSnapshot()` returns the registered modules and adapters. `subscribe(callback)` receives registry events. `openModule(id)` opens the associated HalDo app. `requestAction(moduleId, actionId, options)` refuses unknown and blocked actions and requires `confirmed: true` for `risk: 'confirm'`.
+H.DeviceHub.getSnapshot() returns the registered modules and adapters. subscribe(callback) receives registry events. openModule(id) opens the associated HalDo app. requestAction(moduleId, actionId, options) refuses unknown and blocked actions and requires confirmed: true for risk: 'confirm'.
+
+## Android native capability adapter
+
+The first native Android source module is in HalDo/native/android/wifi-capability-adapter:
+- It queries WifiManager.isStaApConcurrencySupported() on Android API 30+.
+- It reports the wifiStationHotspotConcurrency capability with a clear evidence level: platform-capability-only.
+- It distinguishes supported, unavailable, permission-required and restricted results.
+- It performs no hotspot start/stop/configuration and reads no SSID, password or connected-client identity.
+- It is not yet connected to the Pages runtime or a shipped Android host app. A trusted host and origin-restricted bridge are still required.
+
+A positive platform capability result is not a live connectivity measurement. The runtime upstream Wi-Fi state, hotspot state, route/uplink and connected clients must be measured independently before HalDo may report actual concurrent operation. The browser-only build remains unavailable.
 
 ## AI / Jarvis / Voice / Cyborg boundary
 
-The separate AI bridge registers read-only Jarvis skills for Device Hub summary and connected app listings. A general device-control skill is explicitly blocked until a specific native connector has its own permission, preview, confirmation, audit and rollback contract. The existing `H.LivingIdentity` and `H.IdentityBridge` APIs are detected explicitly. The bridge exposes an allow-listed visual activity method for `friendly`, `happy`, `thinking`, `surprised`, `serious`, `listening` and `speaking`. Router AI and K.I.T.T. offer direct user-triggered visual controls, and Jarvis receives a low-risk skill for the same visual-only states. No network, camera, vehicle or operating-system permissions are inherited by the avatar bridge. A loaded script alone is not evidence that an external AI model, microphone, avatar hardware or remote agent is connected.
+The separate AI bridge registers read-only Jarvis skills for Device Hub summary and connected app listings. A general device-control skill is explicitly blocked until a specific native connector has its own permission, preview, confirmation, audit and rollback contract. The existing H.LivingIdentity and H.IdentityBridge APIs are detected explicitly. The bridge exposes an allow-listed visual activity method for friendly, happy, thinking, surprised, serious, listening and speaking. Router AI and K.I.T.T. offer direct user-triggered visual controls, and Jarvis receives a low-risk skill for the same visual-only states. No network, camera, vehicle or operating-system permissions are inherited by the avatar bridge. A loaded script alone is not evidence that an external AI model, microphone, avatar hardware or remote agent is connected.
 
 ## Security model
 
