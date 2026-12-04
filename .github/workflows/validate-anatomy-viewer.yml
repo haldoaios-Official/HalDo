@@ -1,0 +1,59 @@
+name: Validate HalDo Anatomy Viewer
+
+on:
+  push:
+    branches: [main, feature/human-atlas-packed-adapter]
+    paths:
+      - 'HalDo/apps/anatomy/**'
+      - 'models/adult_male/**'
+      - 'scripts/test-anatomy-app-launch.mjs'
+      - 'scripts/test-anatomy-model-catalog-paths.mjs'
+      - 'scripts/test-anatomy-glb-asset.mjs'
+      - 'scripts/test-anatomy-app-browser.mjs'
+      - 'index.html'
+      - '.github/workflows/validate-anatomy-viewer.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'HalDo/apps/anatomy/**'
+      - 'models/adult_male/**'
+      - 'scripts/test-anatomy-app-launch.mjs'
+      - 'scripts/test-anatomy-model-catalog-paths.mjs'
+      - 'scripts/test-anatomy-glb-asset.mjs'
+      - 'scripts/test-anatomy-app-browser.mjs'
+      - 'index.html'
+      - '.github/workflows/validate-anatomy-viewer.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  anatomy-viewer:
+    name: GLB structure and real Chromium viewer tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
+        run: |
+          node --check HalDo/apps/anatomy/haldo-anatomy.js
+          node --check scripts/test-anatomy-app-launch.mjs
+          node --check scripts/test-anatomy-model-catalog-paths.mjs
+          node --check scripts/test-anatomy-glb-asset.mjs
+          node --check scripts/test-anatomy-app-browser.mjs
+      - name: Verify the canonical anatomy app integration
+        run: node scripts/test-anatomy-app-launch.mjs
+      - name: Verify model catalog paths and honest coverage boundaries
+        run: node scripts/test-anatomy-model-catalog-paths.mjs
+      - name: Inspect the actual skull GLB container and triangle accessors
+        run: node scripts/test-anatomy-glb-asset.mjs
+      - name: Load, render, click-select and recover the real model in Chromium
+        run: node scripts/test-anatomy-app-browser.mjs
