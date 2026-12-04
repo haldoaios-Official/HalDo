@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "da7543907a85bdbd492e7b500dfca37d40757ee1",
+    "commit": "f8729f40f7f0e301a7103dbe8124765cb4db8772",
     "ref": "main"
   },
-  "fileCount": 836,
+  "fileCount": 835,
   "statusCounts": {
-    "quality-tooling": 48,
+    "quality-tooling": 47,
     "repository-source": 170,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -5490,13 +5490,6 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 1527
-    },
-    {
-      "path": "scripts/test-visual-assets-contract.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 9052
     },
     {
       "path": "scripts/test-welcome-build-contract.mjs",
