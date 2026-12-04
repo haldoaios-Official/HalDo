@@ -648,6 +648,7 @@ try {
     }
   }
   assert.ok(segmentPickedAt,'A real on-screen click must select an actual mesh inside the combined C1-T3 segment.');
+  await page.screenshot({path:path.join(ROOT,'anatomy-c1-t3-segment.png'),fullPage:true});
   console.log('PASS C1-T3 source-space segment loads all ten original meshes (14,105 vertices / 21,126 triangles).');
   console.log('PASS Combined C1-T3 segment preserves source-space order and supports Raycaster mesh selection.');
 
@@ -679,7 +680,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 18/18 checks passed.');
+  console.log('HalDo 3D Anatomy browser: all anatomy rendering, selection, recovery and segment assertions passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
