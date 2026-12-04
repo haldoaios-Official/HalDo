@@ -215,3 +215,17 @@ Dieser Nachtrag ergänzt die älteren Momentaufnahmen. Die frühere 86-App-Zähl
 
 **Detailplan:** [HALDO Jarvis AI Pro Max A–Z Masterplan](./HALDO_JARVIS_APP_MASTERPLAN.md).  
 **Test:** `scripts/test-jarvis-app-browser.mjs` im Workflow `.github/workflows/validate-app-inventory-audit.yml`.
+
+ 
+## Nachtrag 04.12.2026 – HalDo Router AI Pro Max Professional
+
+Die eigenständige Router-AI-App wurde in `HalDo/apps/router-ai-pro/` angelegt und über zwei Script-Tags in die bestehende Haupt-Shell integriert. Die bisherige Router-Navigationsdatei wurde nicht überschrieben.
+
+- **88** aktive Registry-Apps nach dem Laden aller Module: 72 Basis-IDs plus 16 dynamische Modul-IDs einschließlich Jarvis, System Center und Router AI.
+- **132** eindeutige A–Z-Primärzuordnungen: 123 statische IDs, 8 moduleigene Apps einschließlich Router AI und 1 System-Center-Erweiterung.
+- **88** sichtbare registrierte Apps; 44 weitere Kategorie-Kennungen bleiben nicht registrierte Planplätze; 0 registrierte Apps ohne A–Z-Zuordnung.
+- Router AI ist unter der stabilen ID `router-ai-pro` in Kategorie N registriert.
+- Die Browser-Stufe verwaltet ein lokales, nutzergepflegtes Inventar eigener Router, Mesh-Knoten, Repeater und Netzwerkadapter. JSON-Import/-Export ermöglicht eine manuelle Übertragung zwischen Installationen. Live-Synchronisierung und native Fern-/Hardwaresteuerung sind noch nicht vorhanden.
+- Der eigene Haupt-Shell-Playwright-Lauf bestand mit 13/13 Prüfungen auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e` ([Actions #47246096493](https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493)). Dieser begrenzte Browsernachweis ist keine native Geräte- oder vollständige App-Abnahme.
+
+**Freigabegrenze:** Router AI bleibt in der Qualitätsübersicht „Nicht nachgewiesen“, bis native Adapter, echte Router-/Mesh-Integrationen, plattformbezogene Berechtigungs- und Fehlerprüfungen, Datenschutz- und Regressionstests abgeschlossen sind.
