@@ -40,10 +40,10 @@ const dynamicIds = [
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
 assert.equal(liveRegistryIds.size, 86);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(missingRegistryIds.length, 44);
+assert.equal(missingRegistryIds.length, 43);
 
 const records = triage.records;
-assert.equal(records.length, 44, 'Every unresolved A-Z ID must have an individual triage record');
+assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
 const ids = records.map((record) => record.id);
 assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),
