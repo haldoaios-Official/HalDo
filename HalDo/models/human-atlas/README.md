@@ -69,6 +69,8 @@ The pinned source revision has now been audited in GitHub Actions for **all 30 r
 
 The focused workflow “Human-Atlas source manifest contract” verifies those pinned digests against the source repository and fails if a source chunk changes. The adapter now exposes the SHA-256 verifier; the chunk loader can verify both the downloaded representation and the decompressed raw bytes when passed a pinned integrity entry. The part loader can resolve an entry from an integrity manifest and fail closed when integrity is required.
 
+The adapter also exposes a system-level loader that groups selected anatomical parts by source chunk, fetches each required chunk once, applies the pinned SHA-256 entry, and returns the decoded parts for one system. Its chunk-deduplication and system-filtering behavior is covered by the adapter test using multiple structures sharing one chunk. This is adapter capability; the existing browser UI has not yet been connected to full-system loading.
+
 The isolated C1 fixture remains a separately extracted 38,220-byte sample and does **not** use the original 4,000,292-byte source chunk digest. The source digest sidecar applies to the original 30-chunk packages, not to the reduced C1 fixture.
 
 ### Verified Actions evidence
