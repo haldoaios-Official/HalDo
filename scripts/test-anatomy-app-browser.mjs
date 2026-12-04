@@ -77,7 +77,7 @@ try {
   }
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
-  assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
+  assert.match(await inventoryBadge.innerText(), /Teilansicht · 12 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
 
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
@@ -106,6 +106,20 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
 
   const firstModelPath = await selector.inputValue();
+  assert.match(firstModelPath, /adult_female\\/skull\\.glb$/,
+    'The first local model must be the repository-backed skull GLB');
+  const canvas = root.locator('[data-anatomy-view] canvas').first();
+  const canvasBox = await canvas.boundingBox();
+  assert.ok(canvasBox, 'The rendered WebGL canvas must have a measurable hit area');
+  await page.mouse.click(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
+  await page.waitForFunction(() => {
+    const status = document.querySelector('.hdx-root [data-anatomy-status]');
+    return status && /Ausgewählt:/.test(status.textContent || '');
+  }, null, {timeout:10000});
+  assert.match(await status.innerText(), /Ausgewählt:/,
+    'Clicking the visible anatomy mesh must select a real Three.js mesh');
+  assert.match(await root.locator('[data-model-info]').innerText(), /Vertices.*Dreiecke/,
+    'The selected mesh inspector must report geometry counts');
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
   assert.ok(secondModelPath && secondModelPath !== firstModelPath, 'The catalog must expose a second distinct local model');
   await selector.selectOption(secondModelPath);
