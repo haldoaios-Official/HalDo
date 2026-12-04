@@ -121,7 +121,7 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 
 ### Browser-/Haupt-Shell-Stufe
 - `network-core.js`: gemeinsames Capability-Modell, Adapter-Registrierung, browserseitiger Online-/Offline-Status und vorsichtige Verbindungs-Empfehlung.
-- `haldo-router-ai-pro.js`: eigene HalDo-Oberfläche, Geräteinventar für vom Nutzer eingetragene eigene Geräte, Profilpräferenzen, freiwillige Geolocation-Abfrage und Capability-Diagnose.
+- `haldo-router-ai-pro.js`: eigene HalDo-Oberfläche, Geräteinventar für vom Nutzer eingetragene eigene Geräte, Profilpräferenzen, freiwillige Geolocation-Abfrage, Capability-Diagnose sowie JSON-Import/-Export zum manuellen Übertragen des Inventars.
 - `index.html`: beide Module werden separat geladen; App-ID `router-ai-pro` ist im Launcher und in der N-Kategorie registriert.
 - `scripts/test-router-ai-pro-main.mjs`: Playwright-Prüfung für Launcher, Registry, Geräteanlage/-bearbeitung/-entfernung, URL-Validierung, Profile, Capability-Grenzen und keine ungefragte Standortabfrage.
 
