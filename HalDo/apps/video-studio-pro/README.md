@@ -6,7 +6,7 @@ Kanonischer Quellordner der eigenständigen Videostudio-App im HalDo-Projekt.
 
 - `video-studio-pro.js` – aktive Video-Studio-Oberfläche und Browser-Editor
 
-Die Haupt-Shell bleibt `/index.html` und lädt das Modul über ihren expliziten Script-Pfad.
+Die Haupt-Shell bleibt die Repository-Root-Datei `index.html` und lädt das Modul über `./HalDo/apps/video-studio-pro/video-studio-pro.js`.
 
 ## Nachgewiesener Funktionsumfang
 
