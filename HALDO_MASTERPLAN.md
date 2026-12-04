@@ -674,10 +674,24 @@ UI-Übersetzung, Wissensinhalte, STT, TTS, Live-Übersetzung, Songtexte, KI-Gesa
 
 
 
-### 18.1 Open Anatomy 3D – priorisierter Körpermodell-Kandidat
+### 18.1 Open Anatomy 3D – leichter sekundärer Körpermodell-Kandidat
 
 Am 04.12.2026 wurde [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) als konkreter Startkandidat für den ersten zusammenhängenden männlichen/weiblichen Ganzkörper-Viewer geprüft (Source-Commit \`c050aa7b1bc56ceed668199b01ea017341928d7b\`). Das Paket enthält ein männliches GLB von ca. 7.6 MB, ein weibliches GLB von ca. 8.1 MB und einen Katalog mit 147 Strukturgruppen über Haut, Skelett, Muskeln, Organe, Gefäße, Nerven und Gelenk-Hotspots. Code ist MIT, Modelle/Katalog sind CC BY 4.0; Attribution muss übernommen werden.
 
 **Grenze:** Dies ist kein vollständiger A–Z-Strukturatlas. Gruppen wie Muskeln/Organe sind teilweise zusammengefasst. Das weibliche Modell kombiniert MakeHuman-Oberfläche, angepasste BodyParts3D-Geometrie und weibliche HuBMAP-Organe; es ist kein vollständig unabhängig gescannter weiblicher Körper. Keine Kinder-/Neugeborenenmodelle. Beide GLBs nutzen Meshopt-Kompression, die in HalDo korrekt geladen und getestet werden muss.
 
-**Status:** Recherche/Kandidat, nicht heruntergeladen oder integriert. Vollständiger Lizenz-/Mesh-/Katalog-/WebGL-Testplan in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 9.
+**Status:** Recherche/Kandidat, nicht heruntergeladen oder integriert. Wegen der 147 Strukturgruppen bleibt es eine einfach zu integrierende sekundäre GLB-Alternative; die detailliertere Human-Atlas-Datenbasis aus Abschnitt 18.2 ist für männliche Anatomie zu priorisieren. Vollständiger Vergleich in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md).
+
+
+## 18.2 Human-Atlas – priorisierte detaillierte Datenbasis für den ersten männlichen Ganzkörper (04.12.2026)
+
+Die Recherche von [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) hat eine deutlich detailliertere Basis als die beiden GLB-Körperkandidaten geliefert:
+- männliche Referenz: 2.234 einzelne BodyParts3D-Meshes, 3.432 benannte FMA-Konzepte, 15 Systeme, 15 Binär-Chunks;
+- weibliche Referenz: 1.220 auswählbare Gruppen und 1.439 Konzepte, aber eine ausdrücklich unvollständige Zusammenstellung;
+- Daten CC BY 4.0 mit vollständiger Attribution, Viewer-Code MIT.
+
+Der männliche Datensatz ist als erster detaillierter Körper zu priorisieren. Der weibliche Datensatz enthält 180 klar gekennzeichnete männlich abgeleitete Knochen und 76 Beinmuskeln aus einer zweiten weiblichen Referenz; seine eigentliche HuBMAP-Quelle enthält keinen vollständigen Schädel/Rippen-/Arm-/Hand-/Fußknochen- und Muskelbestand. Diese Strukturen müssen separat markiert bleiben und dürfen nicht als ursprüngliche weibliche Anatomie gelten.
+
+Die Daten sind ein Bildungs-/Visualisierungsatlas, kein klinisches Diagnosesystem. Das Quellprojekt verwendet React/TypeScript und einen eigenen Chunk-/Three.js-Renderer; HalDo soll nur geprüfte Daten/Attribution und den nötigen Renderer-Vertrag in die bestehende Haupt-Shell überführen, keine parallele App-Shell. Die 15 Chunks je Profil müssen lokal und lazy geladen werden. Vollständiger Import-/Testplan: [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 10.
+
+**Status:** geprüftes Datenkandidat-Projekt, nicht heruntergeladen oder in HalDo integriert. Die bestehende 11-Wirbel-Teilansicht bleibt bis zu einer erfolgreich getesteten neuen Viewer-Integration unverändert verfügbar.
