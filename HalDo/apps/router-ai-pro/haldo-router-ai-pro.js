@@ -271,7 +271,14 @@
       '<div class="hrp-row">' +
       '<span class="hrp-pill">' + (hub.assistant.jarvis ? 'Jarvis verbunden' : 'Jarvis nicht geladen') + '</span>' +
       '<span class="hrp-pill">' + (hub.assistant.voiceHub ? 'Voice Hub verfügbar' : 'Voice Hub nicht verfügbar') + '</span>' +
-      '<span class="hrp-pill">' + (hub.assistant.cyborgVisual ? 'Cyborg-/Avatar-Schnittstelle vorhanden' : 'Cyborg-Visual nicht geladen') + '</span></div></div>' +
+      '<span class="hrp-pill">' + (hub.assistant.livingIdentity ? 'Living Identity aktivierbar' : 'Living Identity nicht geladen') + '</span>' +
+      '<span class="hrp-pill">' + (hub.assistant.identityBridge ? 'Identity Bridge bereit' : 'Identity Bridge nicht geladen') + '</span></div>' +
+      (hub.assistant.livingIdentity ? '<div class="hrp-row" style="margin-top:10px">' +
+        '<button data-hrp-cyborg-activity="friendly">Cyborg: freundlich</button>' +
+        '<button data-hrp-cyborg-activity="listening">Cyborg: zuhören</button>' +
+        '<button data-hrp-cyborg-activity="thinking">Cyborg: denken</button>' +
+        '<button data-hrp-cyborg-activity="speaking">Cyborg: sprechen</button></div>' : '') +
+      '<div class="hrp-muted">Diese Schalter ändern nur den sichtbaren Avatar-Zustand. Sie vergeben keine Geräte-, Netzwerk- oder Systemrechte.</div></div>' +
       '<h3>Verknüpfte HalDo-Apps</h3>' + (modules || '<div class="hrp-empty">Noch keine weiteren App-Module registriert.</div>') +
       '<div class="hrp-warning">Ein Modul erscheint hier erst nach seinem echten Script-Start. „Verbunden“ bedeutet nicht automatisch, dass ein physisches Gerät gepaart ist. Live-Verbindungen benötigen zusätzlich authentifizierte Adapter.</div>' +
       '<div class="hrp-row"><button data-hrp-hub-refresh>Hub-Status aktualisieren</button></div>';
@@ -421,6 +428,11 @@
       if (button.dataset.hrpTab) { tab = button.dataset.hrpTab; render(); return; }
       if (button.dataset.hrpHubOpen && H.DeviceHub && typeof H.DeviceHub.openModule === 'function') {
         if (!H.DeviceHub.openModule(button.dataset.hrpHubOpen)) notify('Die App ist noch nicht startbereit.', 'warning');
+        return;
+      }
+      if (button.dataset.hrpCyborgActivity && H.AIDeviceBridge && typeof H.AIDeviceBridge.setCyborgActivity === 'function') {
+        var applied = H.AIDeviceBridge.setCyborgActivity(button.dataset.hrpCyborgActivity);
+        notify(applied ? 'HalDo Cyborg: ' + button.dataset.hrpCyborgActivity : 'Living Identity konnte den Zustand nicht setzen.', applied ? 'success' : 'warning');
         return;
       }
       if (button.hasAttribute('data-hrp-hub-refresh')) { render(); notify('HalDo Device Hub aktualisiert.', 'info'); return; }
