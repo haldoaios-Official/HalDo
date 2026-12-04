@@ -15,6 +15,11 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'haldo-clone.html'
+      - 'scripts/test-clone-cloud-safety.mjs'
+      - 'scripts/test-clone-cloud-safety-browser.mjs'
+      - 'haldo-clone.html'
+      - 'scripts/test-clone-cloud-safety.mjs'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
@@ -75,10 +80,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Clone legacy cloud safety and local persistence
+        run: |
+          node --check scripts/test-clone-cloud-safety.mjs
+          node scripts/test-clone-cloud-safety.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
+      - name: Test Clone local-only behavior in Chromium
+        run: node scripts/test-clone-cloud-safety-browser.mjs
       - name: Verify canonical HalDo app folder and script paths
         run: node scripts/test-canonical-app-folder-paths.mjs
       - name: Check System Center JavaScript syntax

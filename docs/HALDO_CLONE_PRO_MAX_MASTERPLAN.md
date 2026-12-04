@@ -42,14 +42,27 @@ Die eigene HalDo-Identität soll aus den persönlichen, freigegebenen Bildern un
 
 ### 2.3 Sicherheits- und Datenschutzbefund – vor jeder weiteren Nutzung beheben
 
-Im Legacy-HTML wurden folgende technische Risikopunkte festgestellt:
-1. Ein credential-artiger Cloud-Masterwert ist direkt im öffentlichen Frontend-Code hinterlegt und wird für den Cloud-Speicherzugriff verwendet. Der konkrete Wert wird hier absichtlich nicht wiederholt.
-2. Chatverlauf wird an einen externen Cloud-Bin-Dienst übertragen. Eine ausreichend nachgewiesene Nutzer-Authentifizierung, Verschlüsselung, Mandantentrennung, Audit-/Widerrufsverwaltung und Consent-Oberfläche fehlen.
-3. Der vom Nutzer eingetragene Speech-Provider-Schlüssel wird lokal gespeichert und bei der Worker-Anfrage als URL-Query-Parameter übertragen. Schlüssel in URLs können in Logs/Diagnosepfaden auftauchen.
-4. Ein LLM-API-Schlüssel wird im Browser gespeichert und direkt aus dem Browser an den Anbieter gesendet.
+Im Legacy-HTML wurden ursprünglich folgende technische Risikopunkte festgestellt:
+1. Ein credential-artiger Cloud-Masterwert war direkt im öffentlichen Frontend-Code hinterlegt und wurde für den Cloud-Speicherzugriff verwendet.
+2. Chatverlauf wurde an einen externen Cloud-Bin-Dienst übertragen. Eine ausreichend nachgewiesene Nutzer-Authentifizierung, Verschlüsselung, Mandantentrennung, Audit-/Widerrufsverwaltung und Consent-Oberfläche fehlten.
+3. Der vom Nutzer eingetragene Speech-Provider-Schlüssel wurde lokal gespeichert und bei der Worker-Anfrage als URL-Query-Parameter übertragen. Schlüssel in URLs können in Logs/Diagnosepfaden auftauchen.
+4. Ein LLM-API-Schlüssel wurde im Browser gespeichert und direkt aus dem Browser an den Anbieter gesendet.
 5. Die externe Worker-/Cloud-Verbindung ist kein Nachweis einer kontrollierten HalDo-Backend-Architektur oder einer dauerhaft erreichbaren/autorisierten Verbindung.
 
-**Sofortige Sicherheitsregel:** Die Legacy-Cloud- und Provider-Key-Pfade dürfen nicht als produktionssicher freigegeben werden. Öffentlich hinterlegte Schlüssel/Token müssen beim jeweiligen Anbieter geprüft und gegebenenfalls widerrufen/rotiert werden. Die Migration ersetzt sie durch einen authentifizierten, serverseitig kontrollierten Provider-Connector oder eine ausdrücklich lokal betriebene Engine. Private Stimme, Fotos, Transkripte und API-Schlüssel dürfen nicht in öffentliche Dateien oder ungeschützten Browser-Speicher gelangen.
+**Abgegrenzte Sicherheitskorrektur in Draft PR #73 (noch nicht auf `main`):**
+- Der fest eingebaute Cloud-Masterwert sowie die JSONBin-Erstellung, -Abruf-, -Upload- und automatische Chat-Sync-Funktionen wurden aus `haldo-clone.html` entfernt.
+- Die Oberfläche meldet ausdrücklich `Lokal · Sync aus`; der alte lokale Remote-Bin-Verweis wird beim Start entfernt.
+- Lokale Chat-/Einstellungsdaten (`haldo_v61`) und Avatarfotos in `haldo_v61_db` bleiben erhalten.
+- Gespeicherte Altwerte für Groq-/ElevenLabs-Schlüssel werden beim Start aus dem alten Settings-Datensatz entfernt. Neue Einstellungen serialisieren diese Provider-Schlüssel nicht mehr; sie bleiben nur im Arbeitsspeicher der laufenden Seite und müssen nach Reload erneut eingegeben werden.
+- Statischer Regressionstest und Chromium-Test prüfen diese Grenzen. Der vollständige Inventar-/A–Z-/Anatomie-/Jarvis-Regressionslauf #411 war auf Draft-Commit `a1a3a8c3728fc72882ece69668e1f228ff1f177b` erfolgreich.
+
+**Weiterhin offen – keine Produktionsfreigabe:**
+- Der veröffentlichte Cloud-Zugangswert bleibt in der Git-Historie vorhanden. Er muss beim externen Anbieter widerrufen/rotiert werden; der Repository-Patch kann das nicht erledigen.
+- Der ElevenLabs-Schlüssel wird in der bisherigen Legacy-Worker-Anfrage weiterhin als URL-Query-Parameter übertragen. Der Worker-Vertrag und seine Logs/Diagnosepfade sind nicht im Repository nachgewiesen. Vor Wiederfreigabe ist ein serverseitiger, authentifizierter Adapter erforderlich, der Geheimnisse nicht in URLs führt.
+- Groq wird weiterhin direkt vom Browser zum Provider aufgerufen. Der nur im Arbeitsspeicher gehaltene nutzereigene Schlüssel ist damit nicht gleichbedeutend mit einem sicheren HalDo-Backend-Proxy.
+- Anbieteridentität, Eigentum der festen Voice-ID, Consent, Widerruf, Mehrsprachenqualität und sichere Synchronisierung sind separat zu prüfen.
+
+**Sofortige Sicherheitsregel:** Die Legacy-Cloud- und Provider-Key-Pfade dürfen nicht als produktionssicher freigegeben werden. Öffentlich hinterlegte Schlüssel/Token müssen beim jeweiligen Anbieter geprüft und gegebenenfalls widerrufen/rotiert werden. Die langfristige Migration ersetzt die direkten Provider-Pfade durch einen authentifizierten, serverseitig kontrollierten Provider-Connector oder eine ausdrücklich lokal betriebene Engine. Private Stimme, Fotos, Transkripte und API-Schlüssel dürfen nicht in öffentliche Dateien, ungeschützten Browser-Speicher oder offene URLs gelangen.
 
 ## 3. Gemeinsame HalDo-Rollen – eine Identität, klare technische Zuständigkeit
 
