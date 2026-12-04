@@ -895,6 +895,8 @@ try {
   const torsoBounds=JSON.parse(await canvas.evaluate(el=>el.dataset.modelBounds||'{}'));
   assert.ok(torsoBounds.size?.length===3&&torsoBounds.size.every(v=>Number.isFinite(v)&&v>0),
     'Combined torso must produce non-degenerate world bounds');
+  assert.match(await root.locator('[data-model-info]').innerText(),/Der Schädel bleibt vorerst separat/,
+    'The viewer must disclose that the skull remains separate pending its own source-frame registration.');
   let torsoPickedAt=null;
   const torsoBox=await canvas.boundingBox();
   assert.ok(torsoBox,'Combined torso canvas must have a measurable hit area');
@@ -911,8 +913,6 @@ try {
   console.log('PASS Combined torso source-space assembly loads 51 original GLB files as 52 selectable meshes (47,037 vertices / 71,526 triangles).');
   console.log('PASS Spine order, all 24 ribs, both sternum meshes and all 12 native left X-mirror transforms are preserved.');
   console.log('PASS Raycaster selects a real mesh within the combined spine-and-thorax assembly.');
-  assert.match(await root.locator('[data-model-info]').innerText(),/Der Schädel bleibt vorerst separat/,
-    'The viewer must disclose that the skull remains separate pending its own source-frame registration.');
 
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
