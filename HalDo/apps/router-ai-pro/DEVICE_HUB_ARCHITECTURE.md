@@ -1,7 +1,7 @@
 # HalDo Router AI Pro Max Professional – Device Hub & Adapter Architecture
 
 **Revision:** 2026-12-04  
-**Product state:** Browser inventory and capability core integrated; native adapters, remote management and cross-device sync are not yet implemented or released.
+**Product state:** Browser inventory graph and capability core integrated; native adapters, remote management and cross-device sync are not yet implemented or released.
 
 ## 1. Product scope
 
@@ -110,7 +110,7 @@ The engine may recommend a switch, or request a supported platform action. It mu
 ## 8. Suggested implementation sequence
 
 1. **Browser foundation (done, limited):** local inventory, JSON portability, profiles, capability model, honest browser limits, main-shell launcher test.
-2. **Inventory graph (next):** device classes, manufacturer/model, site and parent device relationships; clearly distinguish manual entries from paired endpoints.
+2. **Inventory graph (browser milestone implemented):** device classes, manufacturer/model, location, connection hint, desired management protocol and manually maintained parent relationships are stored locally; cycle prevention and parent-detach handling are covered by the Router AI browser suite. This is still not live discovery or pairing.
 3. **Account + device pairing backend:** authentication, enrollment, per-device identity, scoped tokens/certificates, revoke/rotate, audit and sync conflict handling.
 4. **Android + Windows native adapters:** real network callback/status and Wi-Fi inventory where permitted; test permission denied, no radio, offline and revocation cases.
 5. **Router adapters:** start with the user's explicitly supported router models and official interfaces; prioritize USP-compatible devices, then vendor APIs (AVM/UniFi/OpenWrt).
