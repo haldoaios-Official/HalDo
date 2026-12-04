@@ -107,7 +107,8 @@
       '<div class="hcam-card"><div class="hcam-muted">Live-Streams</div><div style="font-size:24px;font-weight:800">0</div><div class="hcam-muted">Noch kein Stream-Gateway verbunden</div></div>' +
       '<div class="hcam-card"><div class="hcam-muted">Aufzeichnung</div><div style="font-size:24px;font-weight:800">Nicht aktiv</div><div class="hcam-muted">Keine Videoaufzeichnung in dieser Browser-Version</div></div>' +
       '</div><div class="hcam-card"><h3>🧠 HalDo AI · Kamera-Hub</h3><p>Die App kann später autorisierte Kameraadapter, ONVIF-Metadaten, Ereignisse und gesicherte Stream-Gateways verbinden. Automatische Erkennung, Bewegungserkennung, Objektanalyse und Aufzeichnung sind noch nicht implementiert.</p>' +
-      '<div class="hcam-row"><span class="hcam-pill">' + (H.DeviceHub ? 'Device Hub verbunden' : 'Device Hub nicht geladen') + '</span><span class="hcam-pill">' + (H.Jarvis ? 'Jarvis verfügbar' : 'Jarvis nicht geladen') + '</span></div></div>' +
+      '<div class="hcam-row"><span class="hcam-pill">' + (H.DeviceHub ? 'Device Hub verbunden' : 'Device Hub nicht geladen') + '</span><span class="hcam-pill">' + (H.Jarvis ? 'Jarvis verfügbar' : 'Jarvis nicht geladen') + '</span><span class="hcam-pill">' + (H.LivingIdentity ? 'Cyborg / Living Identity' : 'Cyborg-Visual nicht geladen') + '</span></div>' +
+      '<div class="hcam-muted">HalDo Cyborg ist hier nur die visuelle Assistenzpräsenz. Kamera-Zugriff, Streams und Aufzeichnung benötigen getrennte Rechte.</div></div>' +
       '<div class="hcam-warning">Datenschutz: Nur eigene oder ausdrücklich autorisierte Kameras verwalten. Sichtbare Hinweise, Zugriffsrechte, kurze Aufbewahrung und ein klarer Aufnahmebereich gehören zur späteren Freigabe. Gesichtserkennung oder verdeckte Aufzeichnung ist hier nicht enthalten.</div>';
   }
   function integrationsHtml() {
