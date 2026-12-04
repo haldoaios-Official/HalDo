@@ -163,3 +163,48 @@ Ein Profil wird nur als ready markiert, wenn die erwartete Strukturmatrix und di
 - Persönliche Gesichtsschicht wird als Avatar-Personalisierung, nicht als medizinische Körpermessung gekennzeichnet.
 
 **Aktueller Abnahmestatus:** Nicht vollständig. Der Viewer ist eine begrenzte Knochenmodell-Auswahl; die volle Körper-, Weichteil-, Organ- und Profilabdeckung ist noch offen.
+
+
+## 9. Neuer bevorzugter Integrationskandidat – Open Anatomy 3D (04.12.2026)
+
+**Repository:** https://github.com/MervinR07/open-anatomy-3d  
+**Geprüfter Source-Commit:** \`c050aa7b1bc56ceed668199b01ea017341928d7b\`  
+**Status bei HalDo:** recherchiert und technisch vielversprechend; noch nicht heruntergeladen, eingebaut oder anatomisch unabhängig validiert.
+
+### Lieferumfang des Kandidaten
+
+- Männliches GLB-Modell: 7,614,076 Bytes (ca. 7.6 MB).
+- Weibliches GLB-Modell: 8,134,732 Bytes (ca. 8.1 MB).
+- Gemeinsamer Strukturkatalog mit 147 benannten Einträgen: 140 für das männliche Profil, 145 für das weibliche Profil (Profileinträge überschneiden sich).
+- Kataloggruppen: 12 Gelenk-Hotspots, 41 Muskelgruppen, 2 Nerveneinträge, 41 Organ-/Organbereichsgruppen, 28 Skelettgruppen, 1 Haut-/Oberflächenmodell und 22 Gefäßgruppen.
+- Benannte GLTF-Nodes werden unter getrennten System-Gruppenknoten angeordnet. Es gibt Körper-/Geschlechtsumschaltung, Layer-Toggles, Hover-/Klick-Labels und Zoom-/Rotate-Steuerung im mitgelieferten Viewer.
+- Die beiden Modelle sind für Browser-WebGL optimiert, ungefähr eine Million Dreiecke pro Körper, und verwenden \`EXT_meshopt_compression\`.
+
+### Lizenz- und Herkunftskette
+
+- Anwendungscode und React-Viewer: MIT.
+- Modelle und Strukturkatalog: CC BY 4.0; erforderliche Attribution und Hinweis auf Änderungen stehen in \`ATTRIBUTION.md\`/ \`LICENSE-MODELS.md\`.
+- Männliches Modell: gruppierte/angepasste BodyParts3D-4.0-Meshes.
+- Weibliche Oberfläche: MakeHuman-CC0-Basis, in eine vergleichbare anatomische Pose gebracht; Körperstrukturen wurden über ca. 600 Landmarken angepasst und mit weiblichen HuBMAP/HRA-Organen ergänzt.
+- Die CC-BY-4.0 Attribution muss in HalDo in der Modellansicht oder im About-/Quellenbereich erhalten bleiben. Code-MIT gilt nicht für die 3D-Modelle.
+
+### Grenzen – vor Übernahme beachten
+
+- 147 benannte Mesh-Gruppen sind ein guter Start für einen sichtbaren vollständigen Körper, aber nicht die vollständige Einzelstrukturabdeckung. Beispielsweise werden Muskelgruppen wie Brust, Rücken oder Wade teilweise in wenige Mesh-Gruppen zusammengefasst.
+- Nur sieben Systemgruppen plus Gelenk-Hotspots sind im bereitgestellten Modellkatalog vorhanden. Vollständige Hautschichten, jede einzelne Muskel-/Knochenstruktur, Bänder, Knorpel, endokrine/lymphatische Detailstrukturen, Unterhaut/Fett und mikroskopische Ebenen sind damit nicht nachgewiesen.
+- Das weibliche Modell ist ein zusammengesetztes, angepasstes Referenzmodell, kein eigenständiger vollständig segmentierter weiblicher Körperscan. Es ist für Bildungs-/Visualisierungszwecke gedacht und keine klinische Entscheidungsgrundlage.
+- Es gibt keine Kinder-/Säuglings-/Neugeborenenmodelle in diesem Paket.
+- Meshopt-Kompression erfordert \`MeshoptDecoder\`. HalDos neuer \`models/loader.js\` unterstützt den Decoder, aber der aktuelle Inline-Viewer/\`anatomie.html\` nutzt diesen Loader noch nicht vollständig für diese Modelle.
+- Der externe React-Viewer wird nicht blind kopiert. HalDo verwendet seine vorhandene Haupt-Shell/Three.js-Struktur und integriert Modelle/Katalog über einen eigenen getesteten Adapter.
+
+### Integrationsentscheidung und Reihenfolge
+
+1. GLB-Dateien und vollständigen Katalog über den freigegebenen Quellstand beziehen; keine CDN-Abhängigkeit im Live-Frontend.
+2. Lizenz- und Attributionstext in HalDo übernehmen und die Modell-/Datei-Prüfsummen festhalten.
+3. Beide Modelle separat dekodieren/validieren: GLB-Version, Meshopt-Extension, Node-Gruppen, Meshes, Bounds, Materials, Triangle Count und Katalog-Node-Übereinstimmung.
+4. Eine isolierte Testseite oder einen abgesicherten Viewer-Prototyp mit den zwei lokalen Modellen starten; bestehenden Viewer nicht ersetzen, bevor der neue funktioniert.
+5. Haut, Skelett, Muskeln, Organe, Gefäße, Nerven und Gelenk-Hotspots einzeln ein-/ausblenden und mehrere Strukturen anklicken; Test auf Desktop und Mobil.
+6. Fehlende Einzelstrukturen in einer Abdeckungsmatrix sichtbar ausweisen. Für weitergehende Detailtiefe zusätzliche lizenziert geprüfte Quellen/Assets ergänzen.
+7. Erst nach bestandenen Tests den neuen Viewer in die HalDo-Haupt-Shell integrieren und die alte 11-Wirbel-Ansicht als Legacy-/Fallback-Route entfernen.
+
+**Fazit:** Dies ist die beste bisher gefundene Startbasis für einen sichtbaren männlichen und weiblichen Ganzkörper im Browser. Sie ist ausdrücklich ein erster Ausbau-Schritt und darf nicht als vollständige A–Z-Anatomie ausgegeben werden.
