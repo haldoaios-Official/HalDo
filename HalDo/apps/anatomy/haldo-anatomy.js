@@ -223,6 +223,7 @@
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-spine-segment-load>🦴 Wirbelsäule C1–Coccyx gemeinsam laden</button>
             <button class="hdx-btn" data-thorax-load>🫁 Brustkorb: 24 Rippen + Brustbein laden</button>
+            <button class="hdx-btn" data-torso-skeleton-load>🦴 Wirbelsäule + Brustkorb gemeinsam laden (52 Meshes)</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
@@ -648,6 +649,116 @@
         }
       }
 
+      async function loadTorsoSkeleton(){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const v=viewer;
+        const token=++v.loadToken;
+        if(v.loadTimeout)clearTimeout(v.loadTimeout);
+        v.loadTimeout=null;
+        if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
+        if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+        v.request=null;v.requests=[];
+        const specs=[...spineSegmentModels,...thoraxModels];
+        const info=root.querySelector('[data-model-info]');
+        if(info){
+          info.textContent='Lade 26 Wirbelsäulen-Knochen und 24 Rippen plus zweigeteiltes Brustbein im gemeinsamen Quell-Koordinatenraum …';
+          for(const key of ['meshCount','vertexCount','triangleCount','boneCount','fileCount'])delete info.dataset[key];
+        }
+        setStatus('⏳ Lade Oberkörper-Knochengerüst: 51 originale GLB-Dateien …');
+        const loaded=[];
+        let group=null;
+        try{
+          const results=await Promise.all(specs.map(spec=>new Promise((resolve,reject)=>{
+            const request=v.loader.load(spec.path,gltf=>{
+              if(viewer!==v||v.disposed||token!==v.loadToken){disposeModelObject(gltf.scene);return;}
+              loaded.push(gltf.scene);
+              resolve({spec,scene:gltf.scene});
+            },undefined,error=>reject(new Error(spec.label+': '+(error?.message||'GLB-Ladevorgang fehlgeschlagen'))));
+            if(request)v.requests.push(request);
+          })));
+          if(viewer!==v||v.disposed||token!==v.loadToken){loaded.forEach(disposeModelObject);return;}
+          group=new THREE.Group();
+          group.name='HalDo torso skeleton – original spine, ribs and sternum source-space GLBs';
+          for(const result of results){
+            const part=result.scene;
+            part.name=result.spec.label;
+            part.userData.anatomyLabel=result.spec.label;
+            part.userData.boneId=result.spec.id;
+            part.userData.sourcePath=result.spec.path;
+            part.traverse(child=>{
+              if(!child.isMesh)return;
+              child.frustumCulled=false;
+              const originalMeshName=String(child.name||'').toLowerCase();
+              if(result.spec.id==='sternum'){
+                child.name=originalMeshName.includes('manubrium')?'Brustbein – Handgriff':'Brustbein – Körper';
+                child.userData.anatomyLabel=child.name;
+              }else{
+                child.name=result.spec.label;
+                child.userData.anatomyLabel=result.spec.label;
+              }
+              child.userData.boneId=result.spec.id;
+              child.userData.sourcePath=result.spec.path;
+              const materials=Array.isArray(child.material)?child.material:[child.material];
+              materials.forEach(material=>{if(material){material.side=THREE.DoubleSide;material.needsUpdate=true;}});
+            });
+            group.add(part); // Source transforms stay inside each original GLB scene.
+          }
+          const geometryStats=inspectGeometry(group);
+          if(results.length!==51||geometryStats.meshCount!==52||geometryStats.vertexCount!==47037||geometryStats.triangleCount!==71526){
+            throw new Error('Das Oberkörper-Knochengerüst ist unvollständig: erwartet 51 GLB-Dateien, 52 Meshes, 47.037 Vertices und 71.526 Dreiecke; erhalten '+results.length+' Dateien, '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices und '+geometryStats.triangleCount+' Dreiecke.');
+          }
+          const spineIds=spineSegmentModels.map(spec=>spec.id);
+          const thoraxIds=thoraxModels.map(spec=>spec.id);
+          const loadedIds=results.map(result=>result.spec.id);
+          if(spineIds.some((id,index)=>loadedIds[index]!==id)||
+             thoraxIds.some((id,index)=>loadedIds[spineIds.length+index]!==id)){
+            throw new Error('Die anatomische Quellreihenfolge der Wirbelsäule oder Rippen wurde verändert.');
+          }
+          const leftRibMirrorScales=results.filter(item=>item.spec.id.startsWith('left_rib_')).map(item=>{
+            let scale=null;
+            item.scene.traverse(child=>{if(child.isMesh)scale=child.scale.toArray();});
+            return {id:item.spec.id,scale};
+          });
+          if(leftRibMirrorScales.length!==12||leftRibMirrorScales.some(item=>!item.scale||item.scale[0]!==-1||item.scale[1]!==1||item.scale[2]!==1)){
+            throw new Error('Mindestens eine originale X-Spiegelung der linken Rippen fehlt.');
+          }
+          if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
+          if(v.currentObject){v.scene.remove(v.currentObject);disposeModelObject(v.currentObject);}
+          fitModel(group);
+          v.currentObject=group;v.geometryStats=geometryStats;v.scene.add(group);
+          const canvas=v.renderer?.domElement;
+          const bounds=new THREE.Box3().setFromObject(group);
+          const meshNames=[];
+          group.traverse(child=>{if(child.isMesh)meshNames.push(child.name);});
+          if(canvas){
+            canvas.dataset.modelMeshNames=JSON.stringify(meshNames);
+            canvas.dataset.loadedBoneIds=JSON.stringify(loadedIds);
+            canvas.dataset.modelBounds=JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray(),size:bounds.getSize(new THREE.Vector3()).toArray()});
+            canvas.dataset.leftRibMirrorScales=JSON.stringify(leftRibMirrorScales);
+          }
+          setStatus('✅ Oberkörper-Knochengerüst sichtbar: Wirbelsäule C1–Coccyx + 24 Rippen + Brustbein · 52 Meshes · 47.037 Vertices · 71.526 Dreiecke. Originale Quell-Transforms erhalten.','success');
+          if(info){
+            info.textContent='Gemeinsame Quellraum-Vorschau aus 51 Original-GLB-Dateien. Die 26 Wirbelsäulen-Meshes und 26 Thorax-Meshes bleiben einzeln auswählbar. Alle 12 linken Rippen behalten die native X-Spiegelung. Der Schädel bleibt vorerst separat: Seine GLB-Datei hat eine andere Export-/Koordinatenkonvention und wird nicht mit einer erfundenen Kopfverschiebung angefügt. Gelenkflächenkontakt, Rippenknorpel und klinische Validierung sind nicht enthalten.';
+            info.dataset.meshCount=String(geometryStats.meshCount);
+            info.dataset.vertexCount=String(geometryStats.vertexCount);
+            info.dataset.triangleCount=String(geometryStats.triangleCount);
+            info.dataset.boneCount=String(results.length);
+            info.dataset.fileCount=String(results.length);
+          }
+        }catch(error){
+          if(token===v.loadToken)v.loadToken+=1;
+          if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+          if(group)disposeModelObject(group);else loaded.forEach(disposeModelObject);
+          if(viewer===v&&!v.disposed){
+            setStatus('Das Oberkörper-Knochengerüst konnte nicht vollständig geladen werden: '+(error.message||error),'error');
+            if(info)info.textContent='Die bisherige Darstellung blieb unverändert. Ursache: '+(error.message||error);
+          }
+          console.error('HalDo torso source-space assembly:',error);
+        }finally{
+          if(viewer===v&&token===v.loadToken){v.requests=[];v.request=null;}
+        }
+      }
+
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
@@ -655,6 +766,7 @@
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-spine-segment-load')){loadSpineSegment();return;}
         if(b.hasAttribute('data-thorax-load')){loadThorax();return;}
+        if(b.hasAttribute('data-torso-skeleton-load')){loadTorsoSkeleton();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
