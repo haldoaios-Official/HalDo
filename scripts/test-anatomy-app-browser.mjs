@@ -154,6 +154,47 @@ try {
   await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
   await systemSelect.locator('option[value="donor-muscle"]').waitFor({state:'attached',timeout:15000});
   await systemSelect.locator('option[value="pregnancy"]').waitFor({state:'attached',timeout:15000});
+
+  await systemSelect.selectOption('skeletal');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'The female reference skeletal system must load through the same viewer.');
+  const femaleSkeletalInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(femaleSkeletalInfo, /Human-Atlas female · skeletal/);
+  assert.match(femaleSkeletalInfo, /65 Strukturen/);
+  assert.match(femaleSkeletalInfo, /2 geprüfte Chunks/);
+  assert.match(femaleSkeletalInfo, /SHA-256 verifiziert/);
+
+  await systemSelect.selectOption('donor-muscle');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'Female donor-muscle structures must remain a separately loadable group.');
+  const donorMuscleInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(donorMuscleInfo, /Human-Atlas female · donor-muscle/);
+  assert.match(donorMuscleInfo, /76 Strukturen/);
+  assert.match(donorMuscleInfo, /2 geprüfte Chunks/);
+
+  await systemSelect.selectOption('borrowed');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'Female borrowed bones must remain a separately loadable group.');
+  const borrowedInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(borrowedInfo, /Human-Atlas female · borrowed/);
+  assert.match(borrowedInfo, /180 Strukturen/);
+  assert.match(borrowedInfo, /1 geprüfte Chunks/);
+
   await editionSelect.selectOption('male');
   await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
 
@@ -198,10 +239,13 @@ try {
   console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
   console.log('PASS Complete male urinary system loads with chunk SHA-256 verification.');
   console.log('PASS Female-only borrowed, donor-muscle and pregnancy groups remain independently selectable.');
+  console.log('PASS Female skeletal system loads: 65 structures / 2 verified chunks.');
+  console.log('PASS Female donor-muscle loads separately: 76 structures / 2 verified chunks.');
+  console.log('PASS Female borrowed bones load separately: 180 structures / 1 verified chunk.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 10/10 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 13/13 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
