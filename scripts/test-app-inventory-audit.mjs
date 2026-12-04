@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
 const jarvis = readFileSync(new URL('../HalDo/apps/jarvis/haldo-jarvis.js', import.meta.url), 'utf8');
+const routerAI = readFileSync(new URL('../HalDo/apps/router-ai-pro/haldo-router-ai-pro.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -88,7 +89,7 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -108,12 +109,12 @@ for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
 for (const id of dynamicIds) {
-  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis : html;
+  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis : id === 'router-ai-pro' ? routerAI : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 87, 'Expected 87 unique Registry IDs including the dedicated Jarvis app');
+assert.equal(new Set(registryIds).size, 88, 'Expected 88 unique Registry IDs including Jarvis, System Center and Router AI');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
@@ -135,11 +136,16 @@ assert.match(systemCenter, /H\.SystemV157 && typeof H\.SystemV157\.routes === 'f
   'The function audit must inspect the main dispatcher route list');
 assert.ok(html.includes('./apps/system-center/haldo-system-center.js'),
   'The main index.html must load the System Center module');
+assert.ok(html.includes('./apps/router-ai-pro/network-core.js'), 'The main shell must load the shared Router AI network core');
+assert.ok(html.includes('./apps/router-ai-pro/haldo-router-ai-pro.js'), 'The main shell must load the Router AI app');
+assert.match(routerAI, /var appId = 'router-ai-pro'/, 'Router AI must expose its stable Registry ID');
+assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N category');
+assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
-  'Live category mapping must contain 131 placements from static, module-owned apps and the System Center extension');
-assert.equal(new Set(liveCategoryIds).size, 131, 'Live category mapping must contain 131 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 132,
+  'Live category mapping must contain 132 placements from static, module-owned apps, System Center and Router AI');
+assert.equal(new Set(liveCategoryIds).size, 132, 'Live category mapping must contain 132 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
