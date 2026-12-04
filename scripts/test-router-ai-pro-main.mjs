@@ -98,6 +98,28 @@ try{
   assert.equal(stored.devices.length,0);
   pass('Eigene Geräte sicher aus dem lokalen Inventar entfernen.');
 
+  const exportPromise=page.waitForEvent('download');
+  await root.locator('[data-hrp-export]').click();
+  const exported=await exportPromise;
+  assert.equal(exported.suggestedFilename(),'haldo-router-ai-inventory.json');
+  pass('Geräteinventar als portable JSON-Datei exportieren.');
+
+  const importPayload={schemaVersion:1,devices:[
+    {id:'import-router',name:'Import Router',type:'Router',location:'Arbeitszimmer',notes:'Importtest',managementUrl:'http://192.168.1.2',password:'must-not-import'},
+    {id:'bad-router',name:'Unzulässiger Eintrag',type:'Router',managementUrl:'http://user:secret@192.168.1.3'}
+  ]};
+  await root.locator('[data-hrp-import]').setInputFiles({
+    name:'haldo-router-inventory.json',
+    mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(importPayload))
+  });
+  await root.getByText('Import Router',{exact:true}).waitFor();
+  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
+  assert.equal(stored.devices.length,1);
+  assert.equal(stored.devices[0].name,'Import Router');
+  assert.equal('password' in stored.devices[0],false);
+  pass('JSON-Inventar importieren; ungültige Management-URLs und unbekannte Geheimnisfelder verwerfen.');
+
   await root.locator('[data-hrp-tab="profiles"]').click();
   await root.locator('[data-hrp-profile="security"]').click();
   stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
