@@ -156,3 +156,9 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 6. Hardwarekompatibilität, Datenminimierung, Offline-Verhalten, Regression und echte Browser-/Native-Tests nachweisen.
 
 **Status nach dem ersten Code-Schritt: Browser-Modul integriert; native Hardwaresteuerung, automatische Verbindungsauswahl, LAN-Erkennung und Cloud-Synchronisierung nicht freigegeben.**
+
+### Browser-Testnachweis
+- GitHub Actions: **13/13 Checks bestanden** auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e`.
+- Lauf: https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493
+- Geprüft wurden Haupt-Shell/Launcher, Registry/N-Kategorie, Inventar-CRUD, URL-Geheimnisprüfung, JSON-Export/-Import, Profile, Capability-Grenzen, fehlende ungefragte Standortabfrage und Browserfehler.
+- Dieser Test belegt ausschließlich die genannten Browserabläufe; native Funk-, SIM-, Router-, Mesh- und Geräte-Steuerung ist damit nicht nachgewiesen.
