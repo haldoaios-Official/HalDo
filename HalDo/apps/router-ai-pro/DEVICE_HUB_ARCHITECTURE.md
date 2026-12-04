@@ -136,3 +136,12 @@ The engine may recommend a switch, or request a supported platform action. It mu
 ## 10. Release boundary
 
 This document is an architecture and technical plan, not proof that all protocols are implemented. The current browser module does **not** pair endpoints, discover network clients, read router metrics, change router configuration, control SIM/cellular settings, choose system routes, or synchronize devices live. Every such capability remains unavailable until its native or router adapter is built, permissioned and tested.
+
+
+## 11. Android native adapter source status (2026-12-04)
+
+A first read-only Android module is now present at `HalDo/native/android/wifi-capability-adapter/`. It queries the public Android WifiManager.isStaApConcurrencySupported() API on API 30+ and reports only the platform-declared STA/AP capability.
+
+This module does **not** implement the full Android network adapter described in the platform matrix. It does not read active Network/NetworkCapabilities/LinkProperties, determine the active upstream transport, observe a running hotspot, enumerate connected clients, or execute tethering changes. It is also not wired to the browser runtime. The GitHub Pages app must remain capability-unavailable until a trusted Android host and origin-restricted bridge are implemented.
+
+The Android module has JVM tests for conservative result mapping and a separate CI workflow for build/test. Passing those tests/build proves source-level mapping and Android API compilation only. Real-device support still requires an on-device test across the target handset/head unit, Android version, OEM firmware and radio configuration.
