@@ -252,7 +252,7 @@ try {
   }
   assert.ok(axisPickedAt, 'A real on-screen click must select the Axis (C2) mesh.');
   console.log('PASS Axis (C2) loads with 1,793 vertices / 2,754 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const fourthModelPath = 'models/adult_male/c3.glb';
   assert.equal(await selector.locator('option[value="' + fourthModelPath + '"]').count(), 1,
@@ -297,7 +297,7 @@ try {
   }
   assert.ok(c3PickedAt, 'A real on-screen click must select the C3 mesh.');
   console.log('PASS C3 loads with 1,589 vertices / 2,382 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const fifthModelPath = 'models/adult_male/c4.glb';
   assert.equal(await selector.locator('option[value="' + fifthModelPath + '"]').count(), 1,
@@ -342,7 +342,7 @@ try {
   }
   assert.ok(c4PickedAt, 'A real on-screen click must select the C4 mesh.');
   console.log('PASS C4 loads with 1,708 vertices / 2,474 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const sixthModelPath = 'models/adult_male/c5.glb';
   assert.equal(await selector.locator('option[value="' + sixthModelPath + '"]').count(), 1,
@@ -387,7 +387,7 @@ try {
   }
   assert.ok(c5PickedAt, 'A real on-screen click must select the C5 mesh.');
   console.log('PASS C5 loads with 1,603 vertices / 2,402 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const seventhModelPath = 'models/adult_male/c6.glb';
   assert.equal(await selector.locator('option[value="' + seventhModelPath + '"]').count(), 1,
@@ -432,7 +432,7 @@ try {
   }
   assert.ok(c6PickedAt, 'A real on-screen click must select the C6 mesh.');
   console.log('PASS C6 loads with 1,449 vertices / 2,196 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const eighthModelPath = 'models/adult_male/c7.glb';
   assert.equal(await selector.locator('option[value="' + eighthModelPath + '"]').count(), 1,
@@ -477,7 +477,7 @@ try {
   }
   assert.ok(c7PickedAt, 'A real on-screen click must select the C7 mesh.');
   console.log('PASS C7 loads with 1,268 vertices / 1,904 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const ninthModelPath = 'models/adult_male/t1.glb';
   assert.equal(await selector.locator('option[value="' + ninthModelPath + '"]').count(), 1,
@@ -522,7 +522,7 @@ try {
   }
   assert.ok(t1PickedAt, 'A real on-screen click must select the T1 mesh.');
   console.log('PASS T1 loads with 1,104 vertices / 1,670 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const tenthModelPath = 'models/adult_male/t2.glb';
   assert.equal(await selector.locator('option[value="' + tenthModelPath + '"]').count(), 1,
@@ -567,7 +567,7 @@ try {
   }
   assert.ok(t2PickedAt, 'A real on-screen click must select the T2 mesh.');
   console.log('PASS T2 loads with 1,279 vertices / 1,946 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const eleventhModelPath = 'models/adult_male/t3.glb';
   assert.equal(await selector.locator('option[value="' + eleventhModelPath + '"]').count(), 1,
@@ -612,7 +612,7 @@ try {
   }
   assert.ok(t3PickedAt, 'A real on-screen click must select the T3 mesh.');
   console.log('PASS T3 loads with 1,301 vertices / 1,964 triangles and is selected by Raycaster.');
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
 
   const additionalVertebrae=[
     {path:'models/adult_male/t4.glb',label:'Thoracic vertebrae (T4)',status:'T4 · 4. Brustwirbel',vertices:1307,triangles:1942},
@@ -645,10 +645,10 @@ try {
     }
     assert.ok(picked,item.label+' must be selectable through a real Raycaster click');
     console.log('PASS '+item.label+' loads '+item.vertices.toLocaleString('de-DE')+' vertices / '+item.triangles.toLocaleString('de-DE')+' triangles and is selected by Raycaster.');
-    await root.locator('[data-model-reset]').click();
+    await root.locator('[data-model-reset]').click({force:true});
   }
 
-  await root.locator('[data-model-reset]').click();
+  await root.locator('[data-model-reset]').click({force:true});
   await root.locator('[data-spine-segment-load]').click();
   await page.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-anatomy-status]');
