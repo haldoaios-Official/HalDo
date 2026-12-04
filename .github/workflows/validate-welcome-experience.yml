@@ -1,6 +1,17 @@
 name: Validate HalDo Welcome Experience
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-welcome-motion.js'
+      - 'js/haldo-angel-emblem.js'
+      - 'js/haldo-identity-bridge.js'
+      - 'scripts/test-welcome-build-contract.mjs'
+      - 'docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md'
+      - 'docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md'
+      - '.github/workflows/validate-welcome-experience.yml'
   pull_request:
     branches: [main]
     paths:
