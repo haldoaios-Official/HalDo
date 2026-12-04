@@ -31,6 +31,38 @@ const atlas = {
 
 const valid = validateHumanAtlasManifest(atlas);
 assert.equal(valid.valid, true, valid.errors.join('; '));
+
+const maleEdition = {
+  ...atlas,
+  sex: 'male',
+  source: 'BodyParts3D',
+  version: 'BodyParts3D 4.0'
+};
+const femaleEdition = {
+  ...atlas,
+  sex: 'female',
+  source: 'https://lod.humanatlas.io/ref-organ/united-female/v1.10',
+  version: 'Human Reference Atlas female v1.10',
+  parts: [{ ...part, system: 'donor-muscle' }]
+};
+assert.equal(validateHumanAtlasManifest(maleEdition).valid, true, 'Male edition taxonomy must accept a valid skeletal part');
+assert.equal(validateHumanAtlasManifest(femaleEdition).valid, true, 'Female edition taxonomy must preserve donor-muscle as a distinct source group');
+
+const wrongMaleSystem = structuredClone(maleEdition);
+wrongMaleSystem.parts[0].system = 'pregnancy';
+assert.equal(validateHumanAtlasManifest(wrongMaleSystem).valid, false, 'Male edition must reject female-only system groups');
+
+const wrongFemaleSystem = structuredClone(femaleEdition);
+wrongFemaleSystem.parts[0].system = 'endocrine';
+assert.equal(validateHumanAtlasManifest(wrongFemaleSystem).valid, false, 'Female edition must reject systems absent from its source taxonomy');
+
+const wrongSourceEdition = { ...maleEdition, source: 'not-the-pinned-source' };
+assert.equal(validateHumanAtlasManifest(wrongSourceEdition).valid, false, 'Edition metadata must match its pinned source');
+
+const missingReverseConceptLink = structuredClone(atlas);
+missingReverseConceptLink.concepts[0].elements = [];
+assert.equal(validateHumanAtlasManifest(missingReverseConceptLink).valid, false, 'Part-to-concept links must be mirrored by concept.elements');
+
 assert.deepEqual(
   { parts: valid.partCount, chunks: valid.chunkCount, concepts: valid.conceptCount },
   { parts: 1, chunks: 1, concepts: 1 }
