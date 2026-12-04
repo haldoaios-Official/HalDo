@@ -1,65 +1,93 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const path = new URL('../models/adult_male/adult_female/skull.glb', import.meta.url);
-const bytes = readFileSync(path);
-const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-const magic = bytes.toString('ascii', 0, 4);
-
-assert.equal(magic, 'glTF', 'Skull asset must use the GLB binary glTF container');
-assert.ok(bytes.length >= 20, 'GLB must contain a header and at least one chunk header');
-assert.equal(view.getUint32(4, true), 2, 'Skull asset must use glTF 2.0');
-assert.equal(view.getUint32(8, true), bytes.length, 'GLB declared length must match the actual file length');
-
-let offset = 12;
-let json = null;
-let binaryChunkLength = 0;
-while (offset < bytes.length) {
-  assert.ok(offset + 8 <= bytes.length, 'GLB chunk header must fit inside the file');
-  const chunkLength = view.getUint32(offset, true);
-  const chunkType = view.getUint32(offset + 4, true);
-  offset += 8;
-  assert.ok(offset + chunkLength <= bytes.length, 'GLB chunk must not exceed the file boundary');
-  if (chunkType === 0x4E4F534A) {
-    assert.equal(json, null, 'GLB must contain only one JSON chunk');
-    json = JSON.parse(bytes.toString('utf8', offset, offset + chunkLength).trim());
-  } else if (chunkType === 0x004E4942) {
-    binaryChunkLength += chunkLength;
+const assets = [
+  {
+    path: '../models/adult_male/adult_female/skull.glb',
+    label: 'Schädel',
+    meshNode: 'skull',
+    vertices: 97880,
+    triangles: 188871
+  },
+  {
+    path: '../models/adult_male/c1_atlas.glb',
+    label: 'Atlas (C1)',
+    meshNode: 'Atlas (C1)',
+    vertices: 1011,
+    triangles: 1434,
+    boneId: 'c1_atlas'
   }
-  offset += chunkLength;
-}
-assert.ok(json, 'GLB must contain a JSON metadata chunk');
-assert.equal(json.asset?.version, '2.0', 'GLB metadata must declare glTF 2.0');
-assert.ok(Array.isArray(json.meshes) && json.meshes.length > 0, 'Skull GLB must declare at least one mesh');
-assert.ok(Array.isArray(json.accessors) && json.accessors.length > 0, 'Skull GLB must declare geometry accessors');
-assert.ok(Array.isArray(json.buffers) && json.buffers.length > 0, 'Skull GLB must declare a binary buffer');
-assert.ok(binaryChunkLength >= json.buffers[0].byteLength, 'Embedded binary chunk must contain the declared buffer bytes');
+];
 
-let primitiveCount = 0;
-let vertexCount = 0;
-let triangleCount = 0;
-for (const mesh of json.meshes) {
-  for (const primitive of mesh.primitives || []) {
-    const positionAccessorIndex = primitive.attributes?.POSITION;
-    assert.ok(Number.isInteger(positionAccessorIndex), 'Every skull primitive must reference a POSITION accessor');
-    const position = json.accessors[positionAccessorIndex];
-    assert.ok(position && position.type === 'VEC3' && position.count > 0, 'POSITION accessor must contain non-empty VEC3 vertices');
-    const indexAccessor = Number.isInteger(primitive.indices) ? json.accessors[primitive.indices] : null;
-    const elementCount = indexAccessor ? indexAccessor.count : position.count;
-    const mode = primitive.mode ?? 4;
-    let triangles = 0;
-    if (mode === 4) triangles = Math.floor(elementCount / 3);
-    else if (mode === 5 || mode === 6) triangles = Math.max(0, elementCount - 2);
-    if (triangles === 0) continue;
-    primitiveCount += 1;
-    vertexCount += position.count;
-    triangleCount += triangles;
+function inspectAsset(asset) {
+  const bytes = readFileSync(new URL(asset.path, import.meta.url));
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  assert.equal(bytes.toString('ascii', 0, 4), 'glTF', asset.label + ': GLB binary glTF container required');
+  assert.ok(bytes.length >= 20, asset.label + ': GLB header/chunk header required');
+  assert.equal(view.getUint32(4, true), 2, asset.label + ': glTF 2.0 required');
+  assert.equal(view.getUint32(8, true), bytes.length, asset.label + ': declared length must match file');
+
+  let offset = 12;
+  let json = null;
+  let binaryChunkLength = 0;
+  while (offset < bytes.length) {
+    assert.ok(offset + 8 <= bytes.length, asset.label + ': chunk header must fit inside the file');
+    const chunkLength = view.getUint32(offset, true);
+    const chunkType = view.getUint32(offset + 4, true);
+    offset += 8;
+    assert.ok(offset + chunkLength <= bytes.length, asset.label + ': chunk must remain inside the file');
+    if (chunkType === 0x4E4F534A) {
+      assert.equal(json, null, asset.label + ': only one JSON chunk is expected');
+      json = JSON.parse(bytes.toString('utf8', offset, offset + chunkLength).trim());
+    } else if (chunkType === 0x004E4942) {
+      binaryChunkLength += chunkLength;
+    }
+    offset += chunkLength;
   }
-}
-assert.ok(primitiveCount > 0, 'Skull GLB must contain at least one triangle primitive');
-assert.ok(vertexCount > 0, 'Skull GLB triangle primitives must contain vertices');
-assert.ok(triangleCount > 0, 'Skull GLB must contain real triangle counts');
 
-console.log('HalDo skull GLB container: PASS');
-console.log('GLB 2.0 container, bounded chunks, embedded buffer and non-empty triangle primitives verified.');
-console.log('Meshes:', json.meshes.length, 'triangle primitives:', primitiveCount, 'vertices:', vertexCount, 'triangles:', triangleCount);
+  assert.ok(json, asset.label + ': JSON metadata chunk required');
+  assert.equal(json.asset?.version, '2.0', asset.label + ': asset metadata must declare glTF 2.0');
+  assert.ok(Array.isArray(json.meshes) && json.meshes.length > 0, asset.label + ': at least one mesh required');
+  assert.ok(Array.isArray(json.accessors) && json.accessors.length > 0, asset.label + ': accessors required');
+  assert.ok(Array.isArray(json.buffers) && json.buffers.length > 0, asset.label + ': embedded buffer required');
+  assert.ok(binaryChunkLength >= json.buffers[0].byteLength, asset.label + ': binary chunk must contain the declared buffer');
+
+  const meshNode = json.nodes.find(node => node.name === asset.meshNode && Number.isInteger(node.mesh));
+  assert.ok(meshNode, asset.label + ': expected mesh node "' + asset.meshNode + '" must exist');
+
+  let primitiveCount = 0;
+  let vertexCount = 0;
+  let triangleCount = 0;
+  for (const mesh of json.meshes) {
+    for (const primitive of mesh.primitives || []) {
+      const positionIndex = primitive.attributes?.POSITION;
+      assert.ok(Number.isInteger(positionIndex), asset.label + ': primitive must reference POSITION');
+      const position = json.accessors[positionIndex];
+      assert.ok(position && position.type === 'VEC3' && position.count > 0, asset.label + ': POSITION must contain VEC3 vertices');
+      const indexAccessor = Number.isInteger(primitive.indices) ? json.accessors[primitive.indices] : null;
+      const elementCount = indexAccessor ? indexAccessor.count : position.count;
+      const mode = primitive.mode ?? 4;
+      let triangles = 0;
+      if (mode === 4) triangles = Math.floor(elementCount / 3);
+      else if (mode === 5 || mode === 6) triangles = Math.max(0, elementCount - 2);
+      if (triangles === 0) continue;
+      primitiveCount += 1;
+      vertexCount += position.count;
+      triangleCount += triangles;
+    }
+  }
+
+  assert.ok(primitiveCount > 0, asset.label + ': at least one triangle primitive required');
+  assert.equal(vertexCount, asset.vertices, asset.label + ': POSITION vertex count changed');
+  assert.equal(triangleCount, asset.triangles, asset.label + ': triangle count changed');
+  if (asset.boneId) {
+    assert.ok(json.nodes.some(node => node.extras?.bone_id === asset.boneId),
+      asset.label + ': source metadata bone_id must identify the Atlas asset');
+  }
+
+  console.log(asset.label + ': GLB 2.0 PASS · ' + primitiveCount + ' triangle primitive(s) · ' +
+    vertexCount.toLocaleString('de-DE') + ' vertices · ' + triangleCount.toLocaleString('de-DE') + ' triangles');
+}
+
+for (const asset of assets) inspectAsset(asset);
+console.log('HalDo anatomy asset integrity: 2/2 real GLB assets verified.');
