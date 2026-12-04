@@ -39,3 +39,8 @@ Die Zuordnung und Referenzsicherung sind erfolgt. Die JPEG-Binärdateien selbst 
 Der universelle Welcome nutzt bereits `logo.png` mit goldenen SVG-Flügeln. Die Module `js/haldo-welcome-motion.js` (goldene Sonne/Partikel/Flügelbewegung) und `js/haldo-angel-emblem.js` (goldene Aura um das Original-Porträt) sind auf `main` eingebunden. Das ist die vorhandene symbolische Engel-Inszenierung, keine vollständige 3D-Engelfigur oder persönliche Gesichtssynthese aus allen Referenzfotos.
 
 Der nächste Personalisierungsschritt ist in [HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md](../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md) dokumentiert. Die vier Original-Referenzdateien sind noch nicht als JPEG-Binärdateien in diesem öffentlichen Ordner vorhanden.
+
+
+## 3D-Modellregister
+
+Der kanonische Modellquellen-, Lizenz- und Pfadstatus steht in [models/README.md](./models/README.md) und [models/manifest.json](./models/manifest.json). Knochen-Einzelteile aus `models/` werden nicht als vollständige Avatar-Körper gezählt. Der männliche CC0-Basis-Mesh-Kandidat ist quellen- und lizenzgeprüft; sein GLB-Download steht noch aus.
