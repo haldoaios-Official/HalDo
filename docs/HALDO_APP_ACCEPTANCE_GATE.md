@@ -201,3 +201,17 @@ Die vollständigen Anforderungen und der nächste native Integrationsschritt ste
 - ACE-Step 1.5 ist ein recherchierter Modellkandidat, kein verbundener Provider. Keine Produktfunktion wird dadurch als verfügbar bewertet.
 
 **Auswirkung auf Abnahmestatus:** Keine App wird durch die neuen Dokumente, Katalogpfadkorrektur, statische Welcome-Gestaltung oder Modellrecherche auf „vollständig freigegeben“ hochgestuft. Die bestehenden Zahlen und individuellen Release-Gates bleiben unverändert, bis App-spezifische End-to-End-/Hardware-/Lizenznachweise vorliegen.
+
+
+## 13. Nachtrag 04.12.2026 – Open Anatomy 3D ist ein Startkandidat, keine Freigabe
+
+Das externe Projekt [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) wurde als möglicher Start für einen zusammenhängenden männlichen/weiblichen Körper geprüft:
+- zwei GLB-Modelle (ca. 7.6 MB / 8.1 MB);
+- 147 benannte Gruppen, 140 im männlichen und 145 im weiblichen Profil;
+- Layer für Haut, Skelett, Muskeln, Organe, Gefäße, Nerven und Gelenk-Hotspots;
+- Modell-/Kataloglizenz CC BY 4.0, Code MIT, Attribution ist Pflicht;
+- Meshopt-Kompression erfordert einen kompatiblen Decoder.
+
+**Nicht gleichbedeutend mit vollständiger Anatomie:** Muskel-/Organ-/Skelettbereiche sind teilweise gruppiert, die weibliche Figur ist ein angepasstes Referenzmodell, es existieren keine Kinder-/Säuglingsmodelle, und eine unabhängige fachliche Validierung für HalDo fehlt. Die GLBs wurden noch nicht nach HalDo kopiert und noch nicht in den HalDo-Viewer integriert.
+
+Der Kandidat darf daher weder die Anatomie-App-Abnahme hochstufen noch die bereits dokumentierte 11-Wirbel-Teilansicht als Ganzkörperfreigabe umdeuten. Nächster Gate: lokale Kopie mit Lizenzattribution, Katalog-/Mesh-Zuordnung, Meshopt-Loader, Mobile-/Desktop-Browserprüfung und sichtbarer Liste der fehlenden Einzelstrukturen.
