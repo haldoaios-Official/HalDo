@@ -229,3 +229,18 @@ Die eigenständige Router-AI-App wurde in `HalDo/apps/router-ai-pro/` angelegt u
 - Der eigene Haupt-Shell-Playwright-Lauf bestand mit 13/13 Prüfungen auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e` ([Actions #47246096493](https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493)). Dieser begrenzte Browsernachweis ist keine native Geräte- oder vollständige App-Abnahme.
 
 **Freigabegrenze:** Router AI bleibt in der Qualitätsübersicht „Nicht nachgewiesen“, bis native Adapter, echte Router-/Mesh-Integrationen, plattformbezogene Berechtigungs- und Fehlerprüfungen, Datenschutz- und Regressionstests abgeschlossen sind.
+
+
+## Nachtrag 04.12.2026 – Router AI, Haupt-Shell-Pfade und Live-Nachweis
+
+Code-Test-Commit: `e636f33eb865fe0ac355945e3d3fea2406712730`.
+
+- Router AI ist als 88. Registry-App sichtbar und gehört zu Kategorie N.
+- Aktueller Live-Bestand: 88 Registry-Apps, 132 eindeutige A–Z-Primärzuordnungen, 88 sichtbare Apps und 0 Registry-Apps ohne Zuordnung. 44 rohe Kategorie-Planverweise bleiben ohne eigene Registry-App.
+- Der lokale Geräte-Hub verwaltet manuell eingetragene eigene Geräte, Router, Mesh-Knoten und Endgeräte. Er unterstützt Geräte-Metadaten, übergeordnete Beziehungen, Zyklusvermeidung, sicheres Entfernen von Elternzuordnungen sowie JSON-Import/-Export mit Positivlisten-Normalisierung.
+- Router-AI-Browserprüfung: **18/18 bestanden**. Der Test umfasst Haupt-Shell-Start, Router-/Mesh-/Laptop-Inventar, Topologie, URL-Geheimnisprüfung, Import/Export, manipulierte LocalStorage-Felder, Profile, Capability-Grenzen, keine ungefragte GPS-Abfrage und den Adaptervertrag. [Actions #47248488811](https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811)
+- Live GitHub Pages-Smoke-Test: Hauptseite und beide Router-AI-Skripte geladen, Registry-/N-Kategorie-/Launcher-Integration nachgewiesen, App-Fenster geöffnet. [Pages Deployment #47248489229](https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229)
+- System-Center-Regression berechnet die sichtbaren A–Z-Platzierungen jetzt aus der aktuellen Registry-/Master-API, statt für Live-Zahlen den alten historischen Evidenz-Snapshot weiterzuverwenden.
+- Die sieben ausgelagerten Modul-Scriptpfade in `index.html` zeigen jetzt auf den kanonischen Repository-Pfad `./HalDo/apps/...`; dadurch werden Musikstudio, Videostudio, System Center, Jarvis und Router AI nicht mehr über die fehlende Wurzel `./apps/...` angefordert.
+
+**Freigabegrenze bleibt unverändert:** Die Router-AI-App ist technisch integriert und begrenzt browsergetestet, aber keine native Netzwerksteuerung und keine vollständig freigegebene App. Automatische Geräteerkennung, Live-Pairing, verschlüsselte geräteübergreifende Synchronisation, native Mobilfunk-/SIM-Steuerung und Router-/Mesh-Fernkonfiguration bleiben offen.
