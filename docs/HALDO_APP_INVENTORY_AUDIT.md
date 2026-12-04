@@ -369,3 +369,13 @@ Die aktuelle Recherche erweitert Abschnitt 16 um einen detaillierteren Quellkand
 - Ein Import in HalDo hat noch nicht stattgefunden; keine dieser Dateien ist Bestandteil der aktiven App und es gibt keinen HalDo-Viewer-Test dafür.
 
 Dieser Kandidat wird als primäre Quelle für einen detaillierten männlichen Körper evaluiert. Die weibliche Abdeckung bleibt ein eigenes, sichtbares Teilprojekt; pädiatrische Modelle sind dadurch nicht nachgewiesen. Vollständiger Daten-/Renderer-Plan: [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 10.
+
+
+## 18. Nachtrag 04.12.2026 – aktueller erfolgreicher Haupt-Shell-/Anatomie-/Jarvis-Testlauf
+
+- [CI #47263191723](https://github.com/haldoaios-Official/HalDo/actions/runs/47263191723) – kompletter 17-Schritte-Inventar-/Anatomie-/System-Center-/Jarvis-/Memory-Workflow erfolgreich.
+- Enthalten sind die neue Anatomie-Modellpfadprüfung, der Anatomy-Launcher-Vertrag, der 3D-Viewer-Browsertest und die aktualisierte Jarvis-Risikoprüfung.
+- Die Jarvis-Prüfung identifiziert die zwei zentral gesperrten Skills über deren IDs und nicht über allgemeine Statusbeschriftungen.
+- Die Registry-/A–Z-/System-Center-Zählung bleibt beim letzten geprüften Bestand von 90 aktiven Registry-Apps / 134 eindeutigen A–Z-Zuordnungen / 90 sichtbaren Apps / 0 unzugeordneten Registry-Apps / 44 noch nicht registrierten Planverweisen.
+
+Die Anatomie-Pfadprüfung ändert den Umfang des aktiven Viewers nicht: Er zeigt weiterhin die bisherige Auswahl aus 11 Wirbelsäulen-Knochenmodellen. Die größeren Human-Atlas-/Open-Anatomy-Kandidaten sind nur dokumentiert, nicht in HalDo integriert.
