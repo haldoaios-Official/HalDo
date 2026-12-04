@@ -91,7 +91,7 @@ try {
   assert.equal(await page.locator('.window .win-title').filter({hasText:'HalDo AI'}).count(), 0,
     'Opening the Anatomy app must not open a background Cosmos chat window over the viewer');
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
-  assert.match(await inventoryBadge.innerText(), /Teilansicht · 19 Knochenmodelle/,
+  assert.match(await inventoryBadge.innerText(), /Teilansicht · 35 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
 
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
@@ -108,7 +108,7 @@ try {
 
   const selector = root.locator('[data-model-select]');
   await selector.waitFor({state:'visible',timeout:10000});
-  assert.ok(await selector.locator('option').count() >= 8, 'The model selector should expose the local anatomy model catalog');
+  assert.equal(await selector.locator('option').count(),35,'The selector must expose all 35 existing skull, female-bone and male spine GLB paths.');
   const status = root.locator('[data-anatomy-status]');
   await status.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(() => {
@@ -614,10 +614,45 @@ try {
   console.log('PASS T3 loads with 1,301 vertices / 1,964 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
+  const additionalVertebrae=[
+    {path:'models/adult_male/t4.glb',label:'Thoracic vertebrae (T4)',status:'T4 · 4. Brustwirbel',vertices:1307,triangles:1942},
+    {path:'models/adult_male/l1.glb',label:'Lumbar vertebrae (L1)',status:'L1 · 1. Lendenwirbel',vertices:1381,triangles:2116},
+    {path:'models/adult_male/sacrum.glb',label:'Sacrum',status:'Kreuzbein (Sacrum)',vertices:2899,triangles:4346},
+    {path:'models/adult_male/coccyx.glb',label:'Coccyx',status:'Steißbein (Coccyx)',vertices:395,triangles:628}
+  ];
+  for(const item of additionalVertebrae){
+    const option=selector.locator('option[value="'+item.path+'"]');
+    assert.equal(await option.count(),1,item.path+' must be offered as a real local selector entry');
+    await selector.selectOption(item.path);
+    await page.waitForFunction(({path,label})=>{
+      const info=document.querySelector('.hdx-root [data-model-info]');
+      const state=document.querySelector('.hdx-root [data-anatomy-status]');
+      return info&&info.textContent.includes('Geladen: '+path)&&state&&state.textContent.includes('3D-Modell sichtbar: '+label);
+    },{path:item.path,label:item.status},{timeout:30000});
+    const counts=await root.locator('[data-model-info]').evaluate(el=>({
+      meshes:Number(el.dataset.meshCount),vertices:Number(el.dataset.vertexCount),triangles:Number(el.dataset.triangleCount)
+    }));
+    assert.deepEqual(counts,{meshes:1,vertices:item.vertices,triangles:item.triangles},
+      item.label+' must render its exact original geometry');
+    let picked=false;
+    const box=await canvas.boundingBox();
+    assert.ok(box,item.label+' canvas must have a measurable hit area');
+    for(let row=1;row<=9&&!picked;row++){
+      for(let col=1;col<=9&&!picked;col++){
+        await page.mouse.click(box.x+(box.width*col/10),box.y+(box.height*row/10));
+        picked=(await status.innerText()).includes('Ausgewählt: '+item.label);
+      }
+    }
+    assert.ok(picked,item.label+' must be selectable through a real Raycaster click');
+    console.log('PASS '+item.label+' loads '+item.vertices.toLocaleString('de-DE')+' vertices / '+item.triangles.toLocaleString('de-DE')+' triangles and is selected by Raycaster.');
+    await root.locator('[data-model-reset]').click();
+  }
+
+  await root.locator('[data-model-reset]').click();
   await root.locator('[data-spine-segment-load]').click();
   await page.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-anatomy-status]');
-    return status && /C1–T3 Segment sichtbar: 10 originale Wirbel-Meshes/.test(status.textContent || '');
+    return status && /Wirbelsäule C1–Coccyx sichtbar: 26 originale Knochen-Meshes/.test(status.textContent || '');
   }, null, {timeout:60000});
   const segmentCounts=await root.locator('[data-model-info]').evaluate(el=>({
     meshes:Number(el.dataset.meshCount),
@@ -625,11 +660,11 @@ try {
     triangles:Number(el.dataset.triangleCount),
     bones:Number(el.dataset.boneCount)
   }));
-  assert.deepEqual(segmentCounts,{meshes:10,vertices:14105,triangles:21126,bones:10},
-    'Source-space assembly must preserve all ten original GLB meshes and their actual geometry');
+  assert.deepEqual(segmentCounts,{meshes:26,vertices:37269,triangles:56396,bones:26},
+    'Source-space assembly must preserve all 26 original GLB meshes and their actual geometry');
   const loadedBoneIds=JSON.parse(await canvas.evaluate(el=>el.dataset.loadedBoneIds || '[]'));
-  assert.deepEqual(loadedBoneIds,['c1_atlas','c2','c3','c4','c5','c6','c7','t1','t2','t3'],
-    'The combined segment must contain each original C1-T3 bone exactly once and in anatomical order');
+  assert.deepEqual(loadedBoneIds,['c1_atlas','c2','c3','c4','c5','c6','c7','t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12','l1','l2','l3','l4','l5','sacrum','coccyx'],
+    'The combined bony spine must contain C1-C7, T1-T12, L1-L5, sacrum and coccyx exactly once in anatomical order');
   const segmentBounds=JSON.parse(await canvas.evaluate(el=>el.dataset.modelBounds || '{}'));
   assert.ok(segmentBounds.size?.length===3 && segmentBounds.size.every(value=>Number.isFinite(value)&&value>0),
     'The combined source-space segment must have non-degenerate rendered bounds');
@@ -637,20 +672,30 @@ try {
     'The source-space segment must remain vertically arranged after one global fit operation');
   let segmentPickedAt=null;
   const segmentBox=await canvas.boundingBox();
-  assert.ok(segmentBox,'Combined C1-T3 canvas must have a measurable hit area');
+  assert.ok(segmentBox,'Combined C1-Coccyx canvas must have a measurable hit area');
   for(let row=1;row<=11&&!segmentPickedAt;row++){
     for(let col=1;col<=11&&!segmentPickedAt;col++){
       const x=segmentBox.x+(segmentBox.width*col/12);
       const y=segmentBox.y+(segmentBox.height*row/12);
       await page.mouse.click(x,y);
       const picked=await status.innerText();
-      if(/Ausgewählt:/.test(picked) && /Atlas|Axis|C[3-7]|T[1-3]/.test(picked))segmentPickedAt={x,y,picked};
+      if(/Ausgewählt:/.test(picked) && /Atlas|Axis|C[3-7]|T(?:[1-9]|1[0-2])|L[1-5]|Sacrum|Coccyx/.test(picked))segmentPickedAt={x,y,picked};
     }
   }
-  assert.ok(segmentPickedAt,'A real on-screen click must select an actual mesh inside the combined C1-T3 segment.');
-  await page.screenshot({path:path.join(ROOT,'anatomy-c1-t3-segment.png'),fullPage:true});
-  console.log('PASS C1-T3 source-space segment loads all ten original meshes (14,105 vertices / 21,126 triangles).');
-  console.log('PASS Combined C1-T3 segment preserves source-space order and supports Raycaster mesh selection.');
+  assert.ok(segmentPickedAt,'A real on-screen click must select an actual mesh inside the combined C1-Coccyx spine.');
+  let lowerSpinePicked=false;
+  for(let row=1;row<=31&&!lowerSpinePicked;row++){
+    for(const column of [4,5,6]){
+      const x=segmentBox.x+(segmentBox.width*column/10);
+      const y=segmentBox.y+segmentBox.height*(.55+(.40*row/32));
+      await page.mouse.click(x,y);
+      if(/Ausgewählt: (Lumbar vertebrae \\(L[1-5]\\)|Sacrum|Coccyx)/.test(await status.innerText())){lowerSpinePicked=true;break;}
+    }
+  }
+  assert.ok(lowerSpinePicked,'Raycaster must select a lower-spine mesh (lumbar vertebra, sacrum or coccyx) from the combined 26-mesh group.');
+  await page.screenshot({path:path.join(ROOT,'anatomy-spine-c1-coccyx.png'),fullPage:true});
+  console.log('PASS C1-Coccyx source-space assembly loads all 26 original meshes (37,269 vertices / 56,396 triangles).');
+  console.log('PASS Combined full bony spine preserves source-space order and supports Raycaster selection in cervical, thoracic, lumbar and sacral/coccygeal regions.');
 
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
