@@ -1033,3 +1033,33 @@ Keine zweite Legacy-Kopie anlegen. Bestehende Seite kontrolliert migrieren oder 
 7. App-Verbindungen einzeln testen; Clone-App, Voice Hub, Musikstudio und Video bleiben getrennte Produkte/Dienste.
 
 **Status:** Geplant / Legacy-Migration offen. Noch keine vollständige Clone-/Voice-/Living-AI-Freigabe.
+
+
+---
+
+## 23. Gemeinsame A–Z-Plattformdienste und vertikale End-to-End-Reihenfolge (04.12.2026)
+
+Der zentrale, verbindliche Architekturplan liegt jetzt in [HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md](./HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md). Er konkretisiert den Wunsch, alle A–Z-Apps über dieselben HalDo-Dienste zu verbinden, ohne die fachlichen Apps zu Duplikaten oder zu einer einzigen unübersichtlichen Oberfläche zusammenzuführen.
+
+### Gemeinsame Basis
+
+- Ein kanonischer Welcome-Dienst für Betriebssystem und jede App.
+- Ein Identity Profile/Living Identity-Dienst für freigegebene persönliche Bild-/Avatarvarianten und echte Präsenzzustände.
+- Ein zentraler Voice Hub für Spracheingabe, Sprachausgabe und Transkription.
+- Ein AI Core für Verständnis, Übersetzung, Planung und Generierung.
+- Ein Jarvis-/Skill-Router mit Berechtigungsprüfung, Bestätigung und nachvollziehbarem Ergebnis.
+- Ein einheitlicher App-Vertrag (ID, Start, Datenverantwortung, benötigte Dienste, Fähigkeiten, Berechtigungen, Sprachstatus und Tests).
+
+Eine App ist über gemeinsame Schnittstellen verbunden, aber nur ihre tatsächlich vorhandenen Funktionen werden angeboten. Die App- und Fachdaten bleiben getrennt. Unverbundene Geräte und nicht eingerichtete Provider bleiben gesperrt/offen.
+
+### Vorrangige vertikale Produktstrecken
+
+1. **Welcome/Identity:** bestehendes goldenes Welcome erhalten; persönliche Bilder sicher ableiten; anschließend Avatar-/Voice-Zustände in der Shell testen.
+2. **3D Anatomie:** detaillierten männlichen Human-Atlas als ersten vollständigen Körper importieren und systemweise validieren; weibliche Referenz mit expliziter Herkunfts-/Fehlstellenanzeige danach; Kinderprofile nur aus echten altersgerechten Datensätzen.
+3. **Musikstudio:** Text-/Songidee-Assistent, Genre-/Stil-/Sprachoptionen, ACE-Step- oder Alternative im Backend, echte Audioausgabe, importierbare DAW-Tracks und Vocal-/Sprachabnahme.
+4. **Clone/Jarvis/Voice:** persönliche Bild-/Stimmprofile, Consent und Schutz; gemeinsame Voice-/AI-/Skill-Verträge statt doppelter Engine.
+5. **Weitere A–Z-Apps:** App-spezifische Skills und passende Welcome-/Identity-/Sprachintegration; jede App separat testen und freigeben.
+
+### Wahrheitsregel
+
+Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-Funktion aktiv. Eine App wird erst nach Codeintegration, echter Browser-/Providerprüfung, Fehler- und Sicherheitstest, Nachweis in der Registry und Acceptance Gate hochgestuft.
