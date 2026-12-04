@@ -12,6 +12,32 @@ export const HUMAN_ATLAS_DEFAULT_BOUNDS_TOLERANCE = 0.0001;
 const ALIGNMENT = Object.freeze({ positions: 4, normals: 2, indices: 4 });
 const BYTES_PER_VERTEX = Object.freeze({ positions: 12, normals: 6 });
 
+// Source-edition taxonomies are intentionally separate. The female source
+// contains provenance-specific groups that must never be silently folded
+// into the male edition's 15-system taxonomy.
+export const HUMAN_ATLAS_EDITIONS = Object.freeze({
+  male: Object.freeze({
+    version: 'BodyParts3D 4.0',
+    source: 'BodyParts3D',
+    systems: Object.freeze([
+      'arterial', 'cardiac', 'connective', 'digestive', 'endocrine',
+      'integumentary', 'lymphatic', 'muscular', 'nervous', 'reproductive',
+      'respiratory', 'sensory', 'skeletal', 'urinary', 'venous'
+    ])
+  }),
+  female: Object.freeze({
+    version: 'Human Reference Atlas female v1.10',
+    source: 'https://lod.humanatlas.io/ref-organ/united-female/v1.10',
+    systems: Object.freeze([
+      'arterial', 'borrowed', 'brain', 'cardiac', 'connective', 'digestive',
+      'donor-muscle', 'integumentary', 'lymphatic', 'muscular', 'nervous',
+      'pregnancy', 'reproductive', 'respiratory', 'sensory', 'skeletal',
+      'urinary', 'venous'
+    ])
+  })
+});
+
+
 function isRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
@@ -46,7 +72,7 @@ function checkBounds(bounds) {
     bounds[0].every((min, index) => min <= bounds[1][index]);
 }
 
-function validatePart(part, index, chunks, errors, ids, conceptIds) {
+function validatePart(part, index, chunks, errors, ids, conceptIds, currentEdition, currentEditionSystems) {
   const prefix = 'parts[' + index + ']';
   if (!isRecord(part)) {
     errors.push(prefix + ' must be an object');
@@ -57,7 +83,11 @@ function validatePart(part, index, chunks, errors, ids, conceptIds) {
   else ids.add(part.id);
   if (typeof part.name !== 'string' || !part.name.trim()) errors.push(prefix + '.name is missing');
   if (typeof part.conceptId !== 'string' || !part.conceptId.trim()) errors.push(prefix + '.conceptId is missing');
-  if (typeof part.system !== 'string' || !part.system.trim()) errors.push(prefix + '.system is missing');
+  if (typeof part.system !== 'string' || !part.system.trim()) {
+    errors.push(prefix + '.system is missing');
+  } else if (part.system && currentEditionSystems && !currentEditionSystems.has(part.system)) {
+    errors.push(prefix + '.system is not allowed for the ' + currentEdition + ' edition: ' + part.system);
+  }
   if (!Number.isInteger(part.chunk) || part.chunk < 0 || part.chunk >= chunks.length) {
     errors.push(prefix + '.chunk is outside the chunk list');
     return;
@@ -97,10 +127,20 @@ function validatePart(part, index, chunks, errors, ids, conceptIds) {
   }
 }
 
-export function validateHumanAtlasManifest(atlas) {
+export function validateHumanAtlasManifest(atlas, options = {}) {
   const errors = [];
   if (!isRecord(atlas)) return { valid: false, errors: ['manifest must be an object'], partCount: 0, chunkCount: 0, conceptCount: 0 };
   if (typeof atlas.version !== 'string' || !atlas.version.trim()) errors.push('manifest.version is missing');
+
+  const edition = options.edition || atlas.sex || null;
+  const editionContract = edition ? HUMAN_ATLAS_EDITIONS[edition] : null;
+  if (edition && !editionContract) {
+    errors.push('manifest.sex is unsupported: ' + edition);
+  } else if (editionContract) {
+    if (atlas.sex !== edition) errors.push('manifest.sex does not match the selected edition: ' + edition);
+    if (atlas.version !== editionContract.version) errors.push('manifest.version does not match the ' + edition + ' source edition');
+    if (atlas.source !== editionContract.source) errors.push('manifest.source does not match the ' + edition + ' source edition');
+  }
   if (!Array.isArray(atlas.parts) || atlas.parts.length === 0) errors.push('manifest.parts must be a non-empty array');
   if (!Array.isArray(atlas.chunks) || atlas.chunks.length === 0) errors.push('manifest.chunks must be a non-empty array');
   if (!Array.isArray(atlas.concepts) || atlas.concepts.length === 0) errors.push('manifest.concepts must be a non-empty array');
@@ -132,7 +172,16 @@ export function validateHumanAtlasManifest(atlas) {
 
   const ids = new Set();
   const parts = Array.isArray(atlas.parts) ? atlas.parts : [];
-  parts.forEach((part, index) => validatePart(part, index, chunks, errors, ids, conceptIds));
+  parts.forEach((part, index) => validatePart(part, index, chunks, errors, ids, conceptIds, edition, editionContract ? new Set(editionContract.systems) : null));
+  const conceptById = new Map(concepts.filter(concept => isRecord(concept) && typeof concept.id === 'string').map(concept => [concept.id, concept]));
+  for (const [index, part] of parts.entries()) {
+    if (!isRecord(part) || typeof part.id !== 'string' || typeof part.conceptId !== 'string') continue;
+    const concept = conceptById.get(part.conceptId);
+    if (concept && Array.isArray(concept.elements) && !concept.elements.includes(part.id)) {
+      errors.push('parts[' + index + '] is missing from its concept.elements reverse reference');
+    }
+  }
+
   for (const [index, concept] of concepts.entries()) {
     if (!Array.isArray(concept?.elements)) continue;
     for (const partId of concept.elements) {
