@@ -248,3 +248,33 @@ Die vorhandene haldo-clone.html ist im project-catalog.json als Standalone-Einst
 - echte mehrsprachige STT/TTS-/Voice-Clone-Abnahme, 3D-Rigging und phonembasierte Lip-Sync fehlen.
 
 Der vollständige Produkt-/Sicherheits-/Migrationsplan liegt in [HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Die Dokumentation oder ein vorhandener Legacy-Einstieg ändert weder Registry-Zahlen noch App-Abnahmestatus. Kein Upgrade auf „Teilweise getestet“ oder „Vollständig freigegeben“ ohne eigene CI-/Browser-/Provider- und Datenschutztests.
+
+
+---
+
+## 17. Nachtrag 04.12.2026 – appübergreifender Identity-/Voice-/AI-Vertrag
+
+Die neue gemeinsame Zielarchitektur ist in [HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md](./HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md) dokumentiert. Sie ändert keine individuellen App-Freigaben.
+
+### Plattformweite Freigabekriterien
+
+- genau ein kanonischer Dienst für Welcome, Identity, Voice, AI und Jarvis/Skill-Routing;
+- alle registrierten Apps haben stabile IDs, einen eindeutigen Startweg und korrekte App-Welcome-Metadaten;
+- gemeinsame Dienste werden über definierte Schnittstellen aufgerufen; App-Daten bleiben fachlich getrennt;
+- jede Fähigkeit besitzt einen realen Laufzeitstatus und getesteten Fehlerpfad;
+- Mikrofon, Kamera, Standort, Dateien und Geräte verlangen konkrete Berechtigungen;
+- Jarvis darf nur registrierte Skills ausführen; risikoreiche/externe Aktionen nutzen eine Bestätigung und einen prüfbaren Ergebnisstatus;
+- Avatarzustand und Lippenbewegung stimmen mit tatsächlichem Audio und realen Laufzeitereignissen überein;
+- private Fotos, Voice-Referenzen, Embeddings und API-Schlüssel werden nicht in öffentliche Dateien oder unsichere URLs geschrieben;
+- Sprachunterstützung wird je Sprache und je Aufgabe (UI, STT, TTS, Voice Clone, Lyrics, Singing) belegt;
+- jeder App-Start, App-Kontextwechsel, Provider-Ausfall, fehlende Berechtigung und Offline-Fall wird in der Haupt-Shell getestet.
+
+### Spezifische Gates
+
+**Welcome/Identity:** vorhandene SVG-/CSS-Engelgestaltung ist nur ein Design-/Startnachweis. Persönliche Ableitungen, geriggter 3D-Avatar und mehrsprachige persönliche Voice bleiben separat offen.
+
+**3D-Anatomie:** die bisherige 11-Wirbel-Teilansicht ist kein vollständiger Körper. Ein Atlas-Kandidat zählt erst nach lokalem Import, Struktur-/Chunk-/Lizenzprüfung, Layer-Tests, Desktop-/Mobile-Viewer und sichtbarer Abdeckungsmatrix.
+
+**Musikstudio:** vorhandener Sequencer und Projekttransfer sind kein KI-Musiknachweis. Ein Song-Provider muss tatsächliches Audio generieren; Lyrics-/Sprache-/Vocal-Aufgaben, DAW-Import/Export, Ressourcen- und Fehlertests sind erforderlich.
+
+**Gesamtstatus:** Dokumente, Kataloge, Recherche und UI-Elemente dürfen keine App oder Plattformfähigkeit auf „released“ setzen. Bestehende individuelle Abnahmestände bleiben unverändert.
