@@ -150,7 +150,17 @@
       '<div class="hkitt-warning">Sicherheitsmodus: Während der Fahrt keine komplexe Bedienung, Videoanzeige, Wartungseingabe oder Fahrzeugsteuerung. Diese Browser-Version simuliert keine Geschwindigkeit, Motordaten, Sensorwerte oder Fahrzeugaktionen.</div>';
   }
   function integrationsHtml() {
-    return '<div class="hkitt-card"><h3>Geplante native Verbindungen</h3><div class="hkitt-list">' +
+    var wifiCapability = H.NetworkCore && typeof H.NetworkCore.getCapabilities === 'function'
+      ? H.NetworkCore.getCapabilities().items.wifiStationHotspotConcurrency
+      : {status:'unavailable',reason:'Network Core nicht geladen.'};
+    var wifiLabel = wifiCapability.status === 'supported' ? 'Hardware meldet Unterstützung' :
+      wifiCapability.status === 'permission-required' ? 'Berechtigung erforderlich' :
+      wifiCapability.status === 'restricted' ? 'Durch Plattform eingeschränkt' : 'Nicht verfügbar / nicht nachgewiesen';
+    return '<div class="hkitt-card"><h3>📶 WLAN-Client + eigener Hotspot gleichzeitig</h3>' +
+      '<div class="hkitt-row"><span class="hkitt-pill">' + escapeHtml(wifiLabel) + '</span></div>' +
+      '<p class="hkitt-muted">' + escapeHtml(wifiCapability.reason || 'STA/AP-Kombination muss von Funkhardware, Firmware und Betriebssystemadapter bestätigt werden.') + '</p>' +
+      '<p>Wenn das Smartphone diese Kombination nicht unterstützt, kann K.I.T.T. keinen Parallelbetrieb erzwingen. Für eine stabile Verbindung ist dann ein separater mobiler Router / Dual-Radio-Hotspot die Alternative.</p></div>' +
+      '<div class="hkitt-card"><h3>Geplante native Verbindungen</h3><div class="hkitt-list">' +
       '<div><strong>Android Auto / Android Automotive OS</strong><div class="hkitt-muted">Separate native App mit freigegebenen, fahrerfreundlichen Vorlagen und UX-Restrictions erforderlich.</div></div>' +
       '<div><strong>Apple CarPlay</strong><div class="hkitt-muted">Native iOS-App und passendes CarPlay-Entitlement bzw. eine zugelassene App-Kategorie erforderlich.</div></div>' +
       '<div><strong>OBD-II / BLE / Wi-Fi</strong><div class="hkitt-muted">Read-only-Diagnoseadapter und protokollgeprüfte Fahrzeugkompatibilität erforderlich; keine Steuerbefehle an Bremsen, Lenkung oder Antrieb.</div></div>' +
