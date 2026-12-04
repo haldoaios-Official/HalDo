@@ -234,3 +234,17 @@ Der Kandidat führt zu keiner Änderung des App-Abnahmestatus. Die aktuelle anat
 Der korrigierte Push-Workflow [#47263191723](https://github.com/haldoaios-Official/HalDo/actions/runs/47263191723) wurde erfolgreich abgeschlossen. Darin wurden der Anatomie-Modellpfadvertrag, Anatomy-Launcher, 3D-Viewer-Browserprüfung, Inventar-/A–Z- und System-Center-Regression sowie Jarvis-/AI-Memory-Sicherheitsprüfungen ausgeführt. Die aktualisierte Jarvis-Prüfung adressiert die beiden konkreten gesperrten Skills anhand stabiler IDs (\`arbitrary-code\`, \`device-hub-device-control\)) statt unspezifischer Textzähler.
 
 Diese Regression bestätigt die geprüften Browser-/Launcherpfade auf dem betreffenden Commit. Sie beweist nicht den Human-Atlas-Import, den vollständigen Körper-/Organbestand, eine persönliche 3D-Gesichtsfigur, eine persönliche Voice-Engine oder KI-Musikgenerierung. Alle bisherigen Produkt-Abnahmestatus bleiben unverändert.
+
+
+## 16. Nachtrag 04.12.2026 – HalDo Clone Pro Max: Legacy-Einstieg nicht freigegeben
+
+Die vorhandene haldo-clone.html ist im project-catalog.json als Standalone-Einstieg aufgeführt, aber nicht als vollständig integrierte, abgenommene Registry-App nachgewiesen.
+
+**Der derzeitige Legacy-Code ist ausdrücklich nicht freigegeben**, unter anderem weil:
+- die Spracherkennung/TTS-Fallback auf Deutsch begrenzt ist;
+- eine feste Voice-ID nicht als verifizierte eigene Stimme belegt ist;
+- der Avatar nur Canvas-/2D-Effekte und eine grobe Audiopegel-Mundbewegung enthält;
+- öffentliche Legacy-Cloud-/Provider-Key-Pfade vor weiterer Nutzung sicherheitskritisch bereinigt werden müssen;
+- echte mehrsprachige STT/TTS-/Voice-Clone-Abnahme, 3D-Rigging und phonembasierte Lip-Sync fehlen.
+
+Der vollständige Produkt-/Sicherheits-/Migrationsplan liegt in [HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Die Dokumentation oder ein vorhandener Legacy-Einstieg ändert weder Registry-Zahlen noch App-Abnahmestatus. Kein Upgrade auf „Teilweise getestet“ oder „Vollständig freigegeben“ ohne eigene CI-/Browser-/Provider- und Datenschutztests.
