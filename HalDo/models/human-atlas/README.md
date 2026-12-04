@@ -35,3 +35,18 @@ Still required before runtime release:
 7. Only then consider promoting the tested implementation to `main`.
 
 No binary anatomy assets or working viewer are certified by this documentation file alone.
+
+## Adapter implementation update — 2026-12-04
+
+A first HalDo-owned adapter slice is now implemented in `HalDo/apps/anatomy/human-atlas-adapter.js`. It handles the source's packed data layout without importing the source React viewer or duplicating the HalDo launcher.
+
+A real test fixture was extracted from the pinned BodyParts3D 4.0 male source:
+- part `FJ3176`, name “Atlas”, concept `FMA12519`;
+- source chunk `body-12.bin`, original byte offsets retained in fixture metadata;
+- 1,114 vertices and 1,514 triangles;
+- source revision `5bb5713aab18d7fe9380c3339eb09f173491ea06`;
+- CC BY 4.0 attribution retained in the fixture.
+
+The adapter test is added to `scripts/test-human-atlas-adapter.mjs` and the existing GitHub Actions anatomy workflow. CI has not yet been observed for this change.
+
+This is a **single-structure adapter test fixture**, not a production model package. The main viewer is not yet wired to this adapter, and none of the 30 complete source chunks has been staged in the production asset tree. Rendering fidelity, complete data pipeline, full profile coverage, browser/mobile performance and anatomical review remain open.
