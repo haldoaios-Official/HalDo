@@ -110,7 +110,7 @@ try {
 
   let root = page.locator('.hdfit-app').last();
   await root.waitFor({state:'visible'});
-  const ownerId = await root.evaluate(el => el.closest('.win-pro')?.id || '');
+  const ownerId = await root.evaluate(el => el.closest('.window')?.id || '');
   assert.ok(ownerId,'Fitness must open in the real HalDo window manager.');
   assert.equal(await root.locator('[data-fit]').count(),3);
   assert.equal(await root.locator('[data-fit-total="pushups"]').textContent(),'0');
@@ -160,7 +160,7 @@ try {
   pass('Nach einem Speicherfehler funktioniert der Retry und speichert die zweite Session.');
 
   // Reopen the app to prove that the local record can be read again.
-  await page.locator('.win-pro[id="' + ownerId + '"] .wc-close').click();
+  await page.locator('.window[id="' + ownerId + '"] [data-act="close"]').click();
   await root.waitFor({state:'detached'});
   await page.evaluate(() => window.HalDo.Fitness.open());
   root = page.locator('.hdfit-app').last();
