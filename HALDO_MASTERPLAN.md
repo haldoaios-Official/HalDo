@@ -761,3 +761,10 @@ Der verbindliche Integrationsmasterplan wurde ergänzt: [docs/HALDO_UNIFIED_IDEN
 **Reihenfolge:** 1) App-Vertrag und Start-/Welcome-Tests; 2) sichere persönliche Bild-/Identity-Integration; 3) männlichen Anatomieatlas importieren und validieren; 4) KI-Musikgenerator als separaten Dienst testen und mit der DAW verbinden; 5) Clone/Voice/Jarvis sowie weitere A–Z-Apps über dieselben Schnittstellen anbinden; 6) Sprach-, Mobile-, Sicherheits- und Regressionstests für jede App.
 
 Keine dieser Planergänzungen ist ein Nachweis, dass die genannten offenen Funktionen bereits implementiert sind. Maßgeblich bleibt das [App Acceptance Gate](./docs/HALDO_APP_ACCEPTANCE_GATE.md).
+
+
+## 23. Repository-Struktur- und Pfad-Audit (04.12.2026)
+
+Der konkrete Ordner-/Script-Pfad-Audit ist in [docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md](./docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md) dokumentiert. Die Haupt-Shell bleibt die Root-`index.html`; migrierte App-Quellen liegen unter `HalDo/apps/<app-id>/` und werden von ihr über `./HalDo/apps/<app-id>/...` geladen. Gemeinsam genutzte Katalog-/Acceptance-Dateien bleiben im Repository-Root.
+
+Am 04.12.2026 wurde eine byteidentische Fehlkopie unter `HalDo-main/js/` entfernt, der Projektkatalog konsistent auf 831 Einträge angepasst, falsche `./apps/...`-Verweise in App-Readmes/Testvertrag berichtigt und die doppelte A–Z-Integrationssektion in der Root-README bereinigt. PR #68 und #69 sind die tatsächlich gemergten Medien-/Core-Ordner-Migrationen. Die ältere Jarvis-Migration PR #71 und die ältere Fitness-Migration PR #70 bleiben geschlossen/unmerged; PR #72 bleibt bis zu einem echten Chromium-/CI-Nachweis Draft. Nicht migrierte Root-/Inline-Apps werden nicht pauschal verschoben oder gelöscht.
