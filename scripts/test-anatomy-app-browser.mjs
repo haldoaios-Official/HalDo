@@ -91,7 +91,7 @@ try {
   assert.equal(await page.locator('.window .win-title').filter({hasText:'HalDo AI'}).count(), 0,
     'Opening the Anatomy app must not open a background Cosmos chat window over the viewer');
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
-  assert.match(await inventoryBadge.innerText(), /Teilansicht · 12 Knochenmodelle/,
+  assert.match(await inventoryBadge.innerText(), /Teilansicht · 13 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
 
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
@@ -299,6 +299,51 @@ try {
   console.log('PASS C3 loads with 1,589 vertices / 2,382 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
+  const fifthModelPath = 'models/adult_male/c4.glb';
+  assert.equal(await selector.locator('option[value="' + fifthModelPath + '"]').count(), 1,
+    'The selector must expose the original local C4 GLB');
+  assert.ok((await selector.locator('option[value="' + fifthModelPath + '"]').innerText()).includes('C4'),
+    'C4 must have a human-readable anatomical label');
+  await selector.selectOption(fifthModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && (state.textContent || '').includes('3D-Modell sichtbar: C4');
+  }, fifthModelPath, {timeout:30000});
+  const c4Counts = await root.locator('[data-model-info]').evaluate((el) => ({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount)
+  }));
+  assert.ok(c4Counts.meshes > 0 && c4Counts.vertices === 1708 && c4Counts.triangles === 2474,
+    'C4 must load its real mesh with 1,708 vertices and 2,474 triangles');
+  let c4PickedAt = null;
+  const c4Box = await canvas.boundingBox();
+  assert.ok(c4Box, 'C4 WebGL canvas must have a measurable hit area');
+  for (let row=1; row<=9 && !c4PickedAt; row++) {
+    for (let col=1; col<=9 && !c4PickedAt; col++) {
+      const x=c4Box.x+(c4Box.width*col/10);
+      const y=c4Box.y+(c4Box.height*row/10);
+      await page.mouse.click(x,y);
+      if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C4)')) c4PickedAt={x,y};
+    }
+  }
+  if (!c4PickedAt) {
+    const diagnostics = await canvas.evaluate((el) => ({
+      status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      pickAttempts:el.dataset.pickAttempts || 'missing',
+      lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
+      modelMeshNames:el.dataset.modelMeshNames || 'missing',
+      modelBounds:el.dataset.modelBounds || 'missing'
+    }));
+    await page.screenshot({path:path.join(ROOT,'anatomy-c4-pick-failure.png'),fullPage:true});
+    console.log('C4 PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
+  }
+  assert.ok(c4PickedAt, 'A real on-screen click must select the C4 mesh.');
+  console.log('PASS C4 loads with 1,708 vertices / 2,474 triangles and is selected by Raycaster.');
+  await root.locator('[data-model-reset]').click();
+
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
     mimeType:'model/gltf-binary',
@@ -327,7 +372,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 11/11 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 12/12 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
