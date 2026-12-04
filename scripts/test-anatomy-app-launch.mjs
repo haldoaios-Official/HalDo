@@ -4,20 +4,21 @@ import { existsSync, readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
 assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'), 'Modern mobile web app capability meta must be present');
 
-assert.equal((html.match(/H\.Anatomy3D\s*=/g) || []).length, 1,
-  'Only one canonical Anatomy3D implementation may be assigned');
-assert.equal((html.match(/H\.Anatomy3D\s*=\s*\(function\s*\(/g) || []).length, 1,
-  'The stabilized Anatomy3D module must remain the unique viewer implementation');
-assert.ok(html.includes("H.ArztbuchLegacyOpen = H.Arztbuch && typeof H.Arztbuch.open === 'function'"),
-  'The legacy Arztbuch entry point must be preserved while duplicate Anatomy3D code is removed');
-
-const moduleStart = html.indexOf('H.Anatomy3D=(function(){');
-assert.ok(moduleStart >= 0, 'Stabilized Anatomy3D module must exist');
-const moduleEnd = html.indexOf('})();', moduleStart);
+const runtimeScript = '<script id="haldo-v151-stabilization-runtime" src="./HalDo/apps/anatomy/haldo-anatomy.js"></script>';
+assert.equal(html.split(runtimeScript).length - 1, 1, 'The main shell must load the canonical anatomy runtime exactly once');
+assert.ok(!html.includes('H.Anatomy3D=(function(){'), 'The main shell must not retain an inline second Anatomy3D implementation');
+assert.equal((anatomyRuntime.match(/H\.Anatomy3D\s*=/g) || []).length, 1, 'Only one canonical Anatomy3D implementation may be assigned');
+assert.equal((anatomyRuntime.match(/H\.Anatomy3D\s*=\s*\(function\s*\(/g) || []).length, 1, 'The extracted Anatomy3D module must remain unique');
+assert.ok(anatomyRuntime.includes("H.ArztbuchLegacyOpen = H.Arztbuch && typeof H.Arztbuch.open === 'function'"), 'The legacy Arztbuch entry point must remain in the canonical runtime');
+assert.ok(!html.includes('type="module" src="./HalDo/apps/anatomy/haldo-anatomy.js"'), 'The shared runtime must remain a parser-ordered classic script');
+const moduleStart = anatomyRuntime.indexOf('H.Anatomy3D=(function(){');
+assert.ok(moduleStart >= 0, 'Stabilized Anatomy3D module must exist in its canonical app file');
+const moduleEnd = anatomyRuntime.indexOf('})();', moduleStart);
 assert.ok(moduleEnd > moduleStart, 'Anatomy3D module must close');
-const anatomy = html.slice(moduleStart, moduleEnd);
+const anatomy = anatomyRuntime.slice(moduleStart, moduleEnd);
 
 assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Arztbuch open() must keep its overview default');
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
@@ -27,7 +28,7 @@ assert.ok(anatomy.includes('einzelne Wirbelsäulen-Knochenmodelle. Keine vollst�
 assert.ok(anatomy.includes('Lerntexte, keine 3D-Organmodelle.'), 'Organ learning cards must not be presented as 3D models');
 assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;"), 'Initial tab must be applied before first render');
 assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
-assert.ok(html.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch entry point must remain intact');
+assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
 assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
 assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');

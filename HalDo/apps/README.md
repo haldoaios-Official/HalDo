@@ -30,7 +30,7 @@ Der Android-Probe-Code befindet sich außerhalb der Browser-App-Module unter `Ha
 
 
 
-**3D Anatomie:** Ein eigener kanonischer App-Ordner HalDo/apps/anatomy/ ist noch nicht vorhanden. Die Modell-Hilfsmodule haben ihren einzigen Quellpfad unter models/; der aktuelle Haupt-Viewer bleibt ein Inline-Modul in index.html. Erst nach vollständiger Manifest-/Quellenregistrierung, Loader- und Browserprüfung wird die Fach-App kontrolliert nach HalDo/apps/anatomy/ migriert. Die fehlenden Modellprofile und vollständige Anatomieschichten gelten bis dahin nicht als fertig.
+**3D Anatomie:** Der kanonische App-Ordner ist `HalDo/apps/anatomy/`; `haldo-anatomy.js` ist die einzige aktive Implementierung und wird synchron an der bisherigen Stelle aus der Haupt-Shell geladen. Das Modul erhält den Arztbuch-Einstieg als Legacy-Kompatibilitätsalias; ein separates kanonisches Arztbuch-Modul ist damit noch nicht hergestellt. Die aktive Anatomie zeigt derzeit nur 11 ausgewählte Wirbelsäulen-Knochenmodelle; Organ-Karten sind Text. Vollständige Körper-, Organ-, Weichteil-, weibliche sowie altersgerechte Profile und Lizenzmanifest bleiben offen.
 
 ## Weitere Fach-Masterpläne
 

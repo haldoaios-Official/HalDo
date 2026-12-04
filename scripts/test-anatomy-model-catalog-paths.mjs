@@ -69,7 +69,12 @@ for (const profile of ['models/adult_male', 'models/adult_male/adult_female']) {
 }
 
 const indexHtml = read('index.html');
-assert.ok(indexHtml.includes("H.Anatomy3D=(function(){"), 'The active main-shell anatomy launcher must remain intact');
+const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
+const runtimeScript = '<script id="haldo-v151-stabilization-runtime" src="./HalDo/apps/anatomy/haldo-anatomy.js"></script>';
+assert.equal(indexHtml.split(runtimeScript).length - 1, 1, 'The main shell must load the extracted Anatomy runtime exactly once');
+assert.ok(!indexHtml.includes('H.Anatomy3D=(function(){'), 'The main shell must not contain a second inline Anatomy implementation');
+assert.equal((anatomyRuntime.match(/H\.Anatomy3D\s*=\s*\(function\s*\(/g) || []).length, 1, 'The extracted app file must contain the single canonical Anatomy implementation');
+assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'The Arztbuch compatibility entry point must remain preserved in the shared runtime');
 assert.ok(!indexHtml.includes('models/loader.js'), 'The dormant package loader must not be presented as an active main-shell integration');
 assert.ok(!exists('models/manifest.json') && !exists('models/sources.json'),
   'Model package readiness must remain unclaimed until manifest and source registry are both supplied');

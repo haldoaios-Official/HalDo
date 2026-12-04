@@ -93,7 +93,7 @@ Am 01.12.2026 wurde auf dem Prüfzweig ein zuvor vorhandener, später ohnehin ü
 
 ### Doppelte/parallel gepflegte Anatomiequellen
 
-- Ein älterer Inline-Viewer in `index.html` ist auf diesem Branch entfernt; der stabilisierte Viewer ist die kanonische Implementierung.
+- Der stabilisierte Viewer liegt als einzige aktive Quelle unter `HalDo/apps/anatomy/haldo-anatomy.js`; `index.html` lädt ihn synchron am bisherigen Runtime-Slot. Der frühere Inline-Quelltext wird nicht als zweite Implementierung behalten.
 - `anatomie.html` ist eine separate ältere Seite und lädt im geprüften main-Snapshot ein GLB von einer externen `raw.githubusercontent.com`-Adresse. Sie ist nicht der aktive dedizierte Startweg aus dem OS. Nicht blind löschen: erst ihre Direktnutzung prüfen und sie danach entweder als dünne Weiterleitung auf die kanonische App umbauen oder kontrolliert aus der Produktnavigation entfernen.
 - Die lokale GLB-Bibliothek ist ein Assetbestand, kein Beweis, dass alle Modelle anatomisch vollständig, korrekt zugeordnet oder lizenziert sind.
 

@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "416015618c1a837f38c8ce8c280a46b7b66c7fa9",
+    "commit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
     "ref": "main"
   },
-  "fileCount": 828,
+  "fileCount": 830,
   "statusCounts": {
     "quality-tooling": 46,
     "repository-source": 164,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
-    "documentation": 32,
-    "loaded-in-shell": 15,
+    "documentation": 33,
+    "loaded-in-shell": 16,
     "main-entry": 1
   },
   "entries": [
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4682
+      "size": 4801
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -72,6 +72,20 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1157
+    },
+    {
+      "path": "HalDo/apps/anatomy/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 2363
+    },
+    {
+      "path": "HalDo/apps/anatomy/haldo-anatomy.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 18977
     },
     {
       "path": "ai-avatar.js",
@@ -127,7 +141,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 11260
+      "size": 12417
     },
     {
       "path": "app-manager.js",
@@ -442,7 +456,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 37787
+      "size": 39000
     },
     {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -456,7 +470,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 37191
+      "size": 37273
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
@@ -477,7 +491,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 46385
+      "size": 46489
     },
     {
       "path": "docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md",
@@ -505,14 +519,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 119278
+      "size": 119346
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 17280
+      "size": 17523
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -687,7 +701,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 87619
+      "size": 87683
     },
     {
       "path": "haldo-ai-chat.js",
@@ -841,7 +855,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 4743
+      "size": 4835
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1058,7 +1072,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1005480
+      "size": 986547
     },
     {
       "path": "init.js",
@@ -5307,14 +5321,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4115
+      "size": 4797
     },
     {
       "path": "scripts/test-anatomy-model-catalog-paths.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4218
+      "size": 4891
     },
     {
       "path": "scripts/test-app-acceptance-gate.mjs",

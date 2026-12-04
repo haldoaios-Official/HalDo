@@ -143,9 +143,12 @@ Der aktuelle Git-Tree-Snapshot nach den Korrekturen zeigt weiterhin einen größ
 
 Diese Zahlen beweisen keine 149 fehlerhaften Ordner. Ein Teil der Root-JavaScript-Dateien sind gemeinsame Plattform-/Kernel-/Systemdienste, andere sind ältere App-Module oder noch aktive Shell-Abhängigkeiten. Sie dürfen nicht alle in `HalDo/apps/` kopiert werden: Das würde eine zweite Implementierung erzeugen und könnte relative Imports, Daten-/Storage-Keys oder Script-Reihenfolgen brechen.
 
+### Neu kanonisch integriert am 04.12.2026
+
+- **HalDo 3D Anatomie Pro Max:** Die einzige aktive v151-Laufzeitquelle liegt jetzt unter `HalDo/apps/anatomy/haldo-anatomy.js` und wird an der bisherigen Position genau einmal von `index.html` synchron geladen. Der Arztbuch-Einstieg bleibt als Legacy-Kompatibilitätsalias im selben Runtime-Modul. Die Quellordner-Migration ist keine Vollständigkeitsfreigabe: 11 einzelne Wirbelsäulen-Knochenmodelle sind nachgewiesen; vollständiger Körper, Organe, Weichteile, altersgerechte Profile, Manifest und Lizenzregister bleiben offen.
+
 ### Noch nicht kanonisch als eigene App-Unterordner auf main nachgewiesen
 
-- **HalDo 3D Anatomie Pro Max:** `anatomie.html` und der aktive `H.Anatomy3D`-Viewer liegen weiter an Root-/Inline-Stellen; ein kanonischer `HalDo/apps/anatomy/`-Ordner wurde noch nicht eingerichtet. Die Modellhilfsdateien liegen in einem gespiegelten Root-/`models/`-Bestand. Der detaillierte Human-Atlas wurde noch nicht integriert.
 - **HalDo Arztbuch Pro Max:** aktive Hauptfunktion befindet sich nach aktuellem Bestandsplan im Inline-Arztbuch-Block von `index.html`; `arztbuch.js` liegt als Root-Datei. Ein eigener kanonischer App-Quellordner ist noch nicht nachgewiesen.
 - **HalDo Clone Pro Max Professional:** `haldo-clone.html` bleibt ein Legacy-Standalone-Einstieg; keine abgenommene eigene Registry-App.
 - **HalDo Fitness:** ein möglicher Ordnerumzug ist in [PR #72](https://github.com/haldoaios-Official/HalDo/pull/72) als Draft offen. Die ältere PR #70 ist geschlossen/unmerged. Ohne abgeschlossene Browser-/CI-Prüfung ist kein Merge erfolgt.

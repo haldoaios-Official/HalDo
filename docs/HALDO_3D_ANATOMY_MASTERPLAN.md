@@ -423,4 +423,13 @@ Ein Git-Blob-Vergleich hat sieben Anatomie-Hilfsmodule im Repository-Root und un
 
 Die kanonischen Module unter models/ behalten ihre relativen Imports (./catalog.js, ./package.js). Der Anatomy-Pfadtest liest jetzt nur noch diesen Satz und verlangt ausdrücklich, dass die sieben Root-Spiegeldateien nicht wieder auftauchen.
 
-**Wichtige Grenze:** Diese Bereinigung vereinheitlicht die Dateiquellen, integriert den Modell-Loader aber noch nicht in den Haupt-Viewer. models/manifest.json und models/sources.json fehlen weiterhin; index.html verwendet weiterhin den Inline-Viewer mit elf ausgewählten GLB-Pfaden. Die sieben Helfermodule bleiben daher ein kanonischer, derzeit noch nicht vollständig in den Haupt-Viewer eingebundener Modell-Unterbau. Ein eigener App-Ordner HalDo/apps/anatomy/ ist ebenfalls noch nicht angelegt. Der detaillierte männliche Ganzkörperatlas, weiche Gewebe, Organe sowie vollständige weibliche und altersgerechte Profile bleiben offen.
+**Wichtige Grenze:** Die Bereinigung vereinheitlicht die Helfermodule, integriert den Modell-Loader aber noch nicht in den Haupt-Viewer. `models/manifest.json` und `models/sources.json` fehlen weiterhin. Der bisherige v151-Laufzeitblock wurde am 04.12.2026 ohne Änderung seiner Implementierung aus `index.html` in die einzige Quelle `HalDo/apps/anatomy/haldo-anatomy.js` verschoben; `index.html` lädt diese Datei genau einmal synchron. Die bisherigen `H.Anatomy3D`- und `H.Arztbuch.open`-Einstiege bleiben erhalten. Dies ist eine Quellordner-/Single-Source-Migration, noch keine Vollständigkeitsfreigabe. Der detaillierte männliche Ganzkörperatlas, weiche Gewebe, Organe sowie vollständige weibliche und altersgerechte Profile bleiben offen.
+
+
+## 14. Kanonischer Anatomie-App-Quellpfad (04.12.2026)
+
+Der bisherige v151-Stabilisierungslaufzeitblock wurde aus der Hauptdatei herausgelöst und als **eine** klassische JavaScript-Quelle unter `HalDo/apps/anatomy/haldo-anatomy.js` abgelegt. An der bisherigen Stelle im `<head>` lädt `index.html` die Datei mit genau einem parser-blockierenden `<script src>`; dadurch bleiben Script-Reihenfolge, globale HalDo-Abhängigkeiten und relative GLB-Pfade zur Pages-Wurzel unverändert.
+
+Der Runtime-Code wird nicht parallel inline gehalten. Der Arztbuch-Einstieg wird weiterhin über `H.Arztbuch.open = H.Anatomy3D.open` bedient. Das ist nur Rückwärtskompatibilität, keine Fertigmeldung der separaten Arztbuch-Migration.
+
+Der neue Ordner enthält ein README mit Funktionsumfang und Grenzen. Launcher-/Modellpfadtests lesen die kanonische Datei direkt; die echte Chromium-Prüfung lädt weiterhin die Haupt-Shell. Die Teilbibliothek bleibt auf 11 lokale Wirbelsäulen-Knochenmodelle begrenzt, bis ein geprüftes Manifest, Quellen-/Lizenzregister und echte Körper-/Organ-/Weichteilmodelle verfügbar sind.

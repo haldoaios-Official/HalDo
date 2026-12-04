@@ -95,6 +95,8 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Check canonical Anatomy app runtime syntax
+        run: node --check HalDo/apps/anatomy/haldo-anatomy.js
       - name: Validate anatomy model catalog paths and profile boundaries
         run: node scripts/test-anatomy-model-catalog-paths.mjs
       - name: Run dedicated 3D Anatomy launcher contract

@@ -4,9 +4,9 @@
   "snapshot": {
     "sourceBranch": "main",
     "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
-    "testedCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
-    "testedOn": "2026-12-01",
-    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848",
+    "testedCommit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
+    "testedOn": "2026-12-04",
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/47278298792",
     "runtimeCategorySnapshot": {
       "categories": 26,
       "configuredPlacements": 131,
@@ -67,8 +67,13 @@
       "verifiedScopes": [
         "dedizierter 3D-Anatomie-Start über den HalDo-App-Launcher",
         "Anatomie-Register und lokaler Modellkatalog",
+        "11 ausgewählte Wirbelsäulen-Knochenmodelle werden ausdrücklich als Teilansicht gekennzeichnet",
+        "Organ-Karten werden sichtbar als Lerntexte, nicht als 3D-Organmodelle ausgewiesen",
         "lokales GLB-Modell wird sichtbar in WebGL gerendert",
-        "keine ungefangenen JavaScript-Seitenfehler im Browser-Smoke-Test"
+        "Wechsel zwischen zwei lokalen GLB-Modellen ersetzt das aktive Modell",
+        "ungültige lokale GLB-Datei wird sichtbar abgewiesen",
+        "ein gültiges GLB-Modell lässt sich nach dem Fehler erneut laden und stellt den Viewer wieder her",
+        "keine ungefangenen JavaScript-Seitenfehler im erweiterten Chromium-Test"
       ],
       "openGates": [
         "registry",
@@ -84,21 +89,26 @@
       "testSuites": [
         {
           "id": "anatomy-main-browser",
-          "name": "3D-Anatomie-Launcher und lokaler GLB-Viewer",
+          "name": "3D-Anatomie-Launcher, Teilumfang, GLB-Modellwechsel und Wiederherstellung",
           "testFile": "scripts/test-anatomy-app-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 3,
-          "totalChecks": 3,
+          "passedChecks": 8,
+          "totalChecks": 8,
           "verifiedScopes": [
-            "dedizierter App-Start",
-            "Anatomie-Tab und lokaler Modellkatalog",
-            "sichtbar geladenes GLB-Modell und WebGL-Canvas"
+            "dedizierter App-Start über die echte Haupt-Shell",
+            "sichtbarer Hinweis auf den begrenzten Modellbestand",
+            "Organkarten klar als Lerntexte gekennzeichnet",
+            "erstes lokales GLB-Modell lädt und wird in WebGL gerendert",
+            "zweites lokales GLB-Modell wird ausgewählt und ersetzt das erste",
+            "ungültiger lokaler GLB-Import zeigt einen sichtbaren Fehler",
+            "gültiger GLB-Import nach dem Fehler stellt den Viewer wieder her",
+            "keine ungefangenen JavaScript-Seitenfehler"
           ],
-          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848"
+          "lastSuccessfulCommit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/47278298792"
         }
       ],
-      "note": "Der getestete Modell-Start ist nachgewiesen. Mobile Bedienung, Tastaturzugriff, alle Modellprofile, fachliche Anatomie-Inhalte und Fehler-/Wiederherstellungsfälle bleiben offen."
+      "note": "Der erweiterte Chromium-Test weist Start, Teilumfang-Kennzeichnung, Modellwechsel, sichtbare Ablehnung eines ungültigen lokalen GLB und Wiederherstellung durch erneutes Laden eines gültigen GLB nach. Mobile Bedienung, Tastatur-/Screenreader-Zugriff, alle Modellprofile, fachlich vollständige Anatomie-Inhalte, Quellen-/Lizenzprüfung und weitere Offline-/WebGL-Verlust-/Cleanup-Fehlerfälle bleiben offen. Die App bleibt partial."
     },
     {
       "appId": "arztbuch",

@@ -71,7 +71,7 @@ PR #24 bleibt als eigener PR auf der v183-Arbeitskette. Das System Center aus PR
 
 Unterschiedliche Anatomie-Einstiege müssen weiterhin getrennt betrachtet werden:
 
-- index.html enthält eine integrierte H.Anatomy3D-Oberfläche; der Arztbuch-Einstieg wird im Code mit diesem Viewer verbunden.
+- index.html lädt die einzige aktive Anatomie-Laufzeitquelle synchron aus `HalDo/apps/anatomy/haldo-anatomy.js`; der Arztbuch-Einstieg bleibt als Legacy-Kompatibilitätsalias über denselben Viewer verbunden.
 - Die eigenständige anatomie.html lädt im zuvor geprüften Hauptstand das GLB über eine externe raw.githubusercontent.com-Quelle.
 - Ein eigenständiges HTML-Dokument, ein Viewer-Modul und ein lokaler Modellbestand sind nicht automatisch dieselbe startbare und validierte Funktion.
 - Anatomie-GLBs dürfen nicht als Avatar-Assets umgedeutet werden. Modellquelle, Lizenz-/Rechtekette, Profilzuordnung, Kamera/Bounds, Fehlerzustand und mobile Bedienung sind getrennt zu prüfen.

@@ -643,7 +643,7 @@ Die verbindlichen Welcome-/Bild-/Voice-Anforderungen stehen in [docs/HALDO_WELCO
 Der vollständige anatomische Ausbau ist in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md) spezifiziert. Die fachliche Roadmap und Quellen befinden sich in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md), Abschnitte 3 und 19.
 
 **Ist-Befund:**
-- Der aktive Viewer in \`index.html\` hat aktuell nur 11 ausgewählte GLB-Pfade aus dem Halswirbel-/Wirbelsäulenbereich. Die Organ-Karten sind statische Lerntexte, keine 3D-Organe.
+- Die Haupt-Shell `index.html` lädt den aktiven Viewer aus `HalDo/apps/anatomy/haldo-anatomy.js`; er hat aktuell nur 11 ausgewählte GLB-Pfade aus dem Halswirbel-/Wirbelsäulenbereich. Die Organ-Karten sind statische Lerntexte, keine 3D-Organe.
 - \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek.
 - Der rekursiv gezählte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 männliche Einzelteile, 179 weiblich einsortierte Einzelteile und 178 Einzelteile im Verzeichnis \`adult_female/baby.glb/\`. Das ist ein Knochen-Teilebestand und kein vollständiger menschlicher Körper.
 - \`models/manifest.json\` und \`models/sources.json\` fehlen. Ohne Asset-/Lizenzbeleg darf kein Profil als vollständig bereit markiert werden.

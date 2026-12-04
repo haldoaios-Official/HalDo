@@ -851,7 +851,7 @@ Vier persönliche Referenzansichten (Portrait, Seitenprofil, Selfie und Dreivier
 **Vollständiger Detailplan:** [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md)
 
 ### Exakter Ist-Befund
-- Die aktive \`H.Anatomy3D\`-Oberfläche in \`index.html\` enthält aktuell 11 GLB-Pfade. Diese Auswahl besteht aus acht weiblich verschachtelten und drei männlich abgelegten Halswirbel-/Wirbelsäulen-Knochenmodellen.
+- Die Haupt-Shell `index.html` lädt die aktive `H.Anatomy3D`-Laufzeit synchron aus `HalDo/apps/anatomy/haldo-anatomy.js`; diese enthält aktuell 11 GLB-Pfade. Die Auswahl besteht aus acht weiblich verschachtelten und drei männlich abgelegten Halswirbel-/Wirbelsäulen-Knochenmodellen.
 - Die acht statischen Karten in \`organInfo\` sind Text-/Lernkarten, keine 3D-Organmodelle.
 - \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek. Organe werden im Standalone-Code als Mesh-Gruppe gesammelt, haben aber keinen eigenen UI-Schalter.
 - Der rekursiv geprüfte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 direkt im männlichen Ordner, 179 im verschachtelten weiblichen Ordner und 178 einzelne Dateien im Verzeichnis \`adult_female/baby.glb/\`. Das sind Teilmodelle, kein vollständiger Körper.
