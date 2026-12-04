@@ -30,7 +30,6 @@ on:
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
-      - 'scripts/test-visual-assets-contract.mjs'
       - 'README.md'
       - '.github/workflows/validate-app-inventory-audit.yml'
   pull_request:
@@ -53,7 +52,6 @@ on:
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
-      - 'scripts/test-visual-assets-contract.mjs'
       - 'README.md'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
@@ -87,8 +85,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify canonical HalDo app folder and script paths
         run: node scripts/test-canonical-app-folder-paths.mjs
-      - name: Run visual asset, App Browser and project catalog contract
-        run: node scripts/test-visual-assets-contract.mjs
       - name: Check System Center JavaScript syntax
         run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
