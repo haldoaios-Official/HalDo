@@ -38,6 +38,8 @@ try{
     sessionStorage.setItem('haldo_clone_ci_seeded','1');
     localStorage.setItem('haldo_v61',JSON.stringify({
       cloneName:'CI Local HalDo',
+      groqKey:'LEGACY_GROQ_SECRET_TEST',
+      elKey:'LEGACY_ELEVENLABS_SECRET_TEST',
       chatHistory:[{role:'user',text:'Lokaler Alt-Chat bleibt erhalten',ts:1700000000000}],
       voiceProfiles:[],
       quickReplies:[]
@@ -50,7 +52,14 @@ try{
     'The obsolete remote-bin pointer must be removed at startup.');
   assert.match(await page.locator('#chatLog').innerText(),/Lokaler Alt-Chat bleibt erhalten/,
     'Previously stored chat messages must still render.');
-  console.log('PASS Clone starts in visible local-only mode and preserves existing local chat.');
+  const sanitizedLegacyState=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v61')||'{}'));
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitizedLegacyState,'groqKey'),false,
+    'Legacy Groq key data must be removed immediately on startup.');
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitizedLegacyState,'elKey'),false,
+    'Legacy ElevenLabs key data must be removed immediately on startup.');
+  assert.equal(await page.locator('#groqInput').inputValue(),'','Legacy Groq credentials must not be restored into the UI.');
+  assert.equal(await page.locator('#elInput').inputValue(),'','Legacy ElevenLabs credentials must not be restored into the UI.');
+  console.log('PASS Clone starts in local-only mode, preserves chat, and removes legacy stored API keys.');
 
   await page.locator('#chatInput').fill('Neuer lokaler CI-Chat');
   await page.locator('#sendBtn').click();
@@ -58,10 +67,28 @@ try{
     const state=JSON.parse(localStorage.getItem('haldo_v61')||'{}');
     return Array.isArray(state.chatHistory)&&state.chatHistory.some(item=>item.text==='Neuer lokaler CI-Chat');
   },null,{timeout:10000});
+  await page.locator('#groqInput').fill('SESSION_GROQ_SECRET_TEST');
+  await page.locator('#elInput').fill('SESSION_ELEVENLABS_SECRET_TEST');
+  await page.locator('#saveAll').click();
+  const sanitizedAfterSave=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v61')||'{}'));
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitizedAfterSave,'groqKey'),false,
+    'Groq credentials must never be serialized into local settings.');
+  assert.equal(Object.prototype.hasOwnProperty.call(sanitizedAfterSave,'elKey'),false,
+    'ElevenLabs credentials must never be serialized into local settings.');
+  assert.doesNotMatch(JSON.stringify(sanitizedAfterSave),/SESSION_(?:GROQ|ELEVENLABS)_SECRET_TEST/,
+    'Session test keys must not occur in the persisted settings JSON.');
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('#cloudText')?.textContent.includes('Lokal · Sync aus'),null,{timeout:10000});
   assert.match(await page.locator('#chatLog').innerText(),/Neuer lokaler CI-Chat/,
     'A newly entered message must persist locally across a fresh page load.');
+  assert.equal(await page.locator('#groqInput').inputValue(),'',
+    'Session-only Groq key must not be restored after reload.');
+  assert.equal(await page.locator('#elInput').inputValue(),'',
+    'Session-only ElevenLabs key must not be restored after reload.');
+  const reloadedState=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v61')||'{}'));
+  assert.equal(Object.prototype.hasOwnProperty.call(reloadedState,'groqKey'),false);
+  assert.equal(Object.prototype.hasOwnProperty.call(reloadedState,'elKey'),false);
+  console.log('PASS Provider API keys are session-only and absent from localStorage after save and reload.');
   console.log('PASS New chat messages persist locally across reload without remote synchronization.');
 
   await page.evaluate(async data=>{
