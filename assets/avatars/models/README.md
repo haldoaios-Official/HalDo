@@ -31,7 +31,7 @@ All variants should derive from one validated human rig where possible; do not c
 
 | Variant | Planned canonical path | Status |
 |---|---|---|
-| HalDo Human | `assets/avatars/models/source/male-base-mesh-base_male.glb` | Source/l licence checked; binary pending |
+| HalDo Human | `assets/avatars/models/source/male-base-mesh-base_male.glb` | Quelle und Lizenz geprüft; Binärdatei ausstehend |
 | HalDo Cyborg | `assets/avatars/models/haldo-cyborg.glb` | Not created; derive after human-base validation |
 | HalDo Android | `assets/avatars/models/haldo-android.glb` | Not created; derive after human-base validation |
 | HalDo Robot | `assets/avatars/models/haldo-robot.glb` | Not created; derive after human-base validation |
