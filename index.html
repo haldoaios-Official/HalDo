@@ -14018,10 +14018,17 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   };
 })();
 </script>
+<!-- HALDO SHARED DEVICE HUB · load before assistants and connected apps -->
+<script src="./HalDo/apps/device-hub/haldo-device-hub.js"></script>
 <!-- HALDO JARVIS AI PRO MAX · standalone assistant app -->
 <script src="./HalDo/apps/jarvis/haldo-jarvis.js"></script>
+<!-- Read-only device context for Jarvis / voice / Cyborg integration -->
+<script src="./HalDo/apps/device-hub/haldo-ai-device-bridge.js"></script>
 <!-- HALDO ROUTER AI PRO MAX · shared capability-aware network core + app -->
 <script src="./HalDo/apps/router-ai-pro/network-core.js"></script>
 <script src="./HalDo/apps/router-ai-pro/haldo-router-ai-pro.js"></script>
+<!-- Connected but separately maintained HalDo device apps -->
+<script src="./HalDo/apps/car-kitt/haldo-car-kitt.js"></script>
+<script src="./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js"></script>
 </body>
 </html>
