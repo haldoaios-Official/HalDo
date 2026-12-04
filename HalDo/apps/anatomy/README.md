@@ -13,7 +13,7 @@
 - Der Schädel `models/adult_male/adult_female/skull.glb` ist der erste Viewer-Eintrag.
 - Der originale männliche Atlas `models/adult_male/c1_atlas.glb` ist als separates Strukturmodell im Viewer-Katalog enthalten; die UI benennt ihn „Atlas (C1) · 1. Halswirbel“.
 - Der originale männliche Axis `models/adult_male/c2.glb` ist ebenfalls als separates Strukturmodell enthalten; die UI benennt ihn „Axis (C2) · 2. Halswirbel“.
-- Der aktive Viewer lädt GLB über den vorhandenen `THREE.GLTFLoader`, richtet jeweils das einzelne Mesh im Sichtfeld aus und zeigt erst nach Prüfung nicht-leerer Dreiecksgeometrie einen Erfolgsstatus. Schädel und Atlas werden unabhängig geladen und derzeit nicht zu einer vermeintlich korrekt ausgerichteten Baugruppe zusammengesetzt.
+- Der aktive Viewer lädt GLB über den vorhandenen `THREE.GLTFLoader`, richtet jeweils das einzelne Mesh im Sichtfeld aus und zeigt erst nach Prüfung nicht-leerer Dreiecksgeometrie einen Erfolgsstatus. Schädel, Atlas (C1) und Axis (C2) werden unabhängig geladen und derzeit nicht zu einer vermeintlich korrekt ausgerichteten Baugruppe zusammengesetzt.
 - Die Laufzeit meldet Mesh-, Vertex- und Dreieckszahlen aus der tatsächlich geladenen Three.js-Szene.
 - Raycaster-Picking wählt jedes der drei abgenommenen Meshes per Klick und markiert es mit einer Bounding-Box. Die technischen GLB-Mesh-Namen `Atlas_(C1)` und `Axis_(C2)` werden in der Oberfläche als anatomische Namen „Atlas (C1)“ bzw. „Axis (C2)“ ausgegeben.
 - Modellwechsel, ungültige lokale GLB-Dateien und anschließende Wiederherstellung werden im Browser-Test behandelt.
