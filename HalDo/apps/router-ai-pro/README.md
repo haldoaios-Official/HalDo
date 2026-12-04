@@ -193,3 +193,10 @@ Derzeit gibt es **keine Live-Paarung, keine Cloud-Synchronisierung und keine Rou
 - Diese Kombination hängt von WLAN-Chip, Firmware, verfügbaren Funkinterfaces, Band-/Kanal-Kombination und Betriebssystemfreigaben ab. Ist sie nicht unterstützt, ist ein separater mobiler Router/Hotspot der sichere Alternativpfad.
 
 Verbindliche Details: [Device Hub – Network Concurrency](../device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md).
+
+
+## Android capability probe – first native source module
+
+A separate Android library now lives at `HalDo/native/android/wifi-capability-adapter/`. It queries Android's public STA/AP capability API on API 30+ and reports only a platform capability result. It does not activate a hotspot, inspect active networks, or prove that Wi-Fi backhaul and hotspot are running concurrently.
+
+The module is not yet attached to the browser shell or a shipped Android host. Until a trusted native bridge is implemented and tested on a real device, Router AI and K.I.T.T. must continue to show browser capability as unavailable. Build and mapping tests are tracked by [the Android adapter workflow](../../.github/workflows/validate-android-device-adapter.yml).
