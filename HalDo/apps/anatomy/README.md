@@ -43,3 +43,11 @@ The first pinned source fixture is BodyParts3D 4.0 part `FJ3176` / `FMA12519` (�
 The test `scripts/test-human-atlas-adapter.mjs` is wired into the inventory/anatomy GitHub Actions workflow. Until that CI run passes, the adapter is **implemented but not yet CI-verified**.
 
 **Not yet integrated:** the main Anatomy runtime does not call this adapter; no complete atlas manifest or binary chunk set is copied into HalDo's production assets; no Three.js visual/browser/mobile acceptance has been performed. The fixture proves only one real mesh's decoding contract, not whole-body coverage or anatomical placement.
+
+## Isolierte Human-Atlas-Struktur im bestehenden Viewer
+
+Der Feature-Branch enthält inzwischen zusätzlich ein kleines lokales Testpaket unter `models/human-atlas/`: ein 38,220-Byte-Binärdatenausschnitt, ein Ein-Struktur-Manifest und eine Attribution direkt neben dem Asset. Es enthält ausschließlich den Atlas/C1-Wirbel `FJ3176` / `FMA12519`.
+
+Die Schaltfläche **„Human-Atlas: einzelne C1-Struktur laden“** nutzt einen dynamischen Import des Adapters und lädt die Struktur in denselben bestehenden Three.js-Viewer. Beim Wechsel zurück auf ein GLB wird die Atlas-Geometrie freigegeben und durch das gewählte GLB ersetzt. Der bisherige GLB-Viewer bleibt der Standard und Fallback.
+
+Der Browserregressionstest prüft nun den echten Datenweg bis in den sichtbaren vorhandenen WebGL-Canvas und kontrolliert die Mesh-ID, FMA-ID, Vertex-/Dreieckszahl sowie den deutlichen Einzelstruktur-Hinweis. **Dieser neue Browsernachweis ist noch ausstehend, bis GitHub Actions den aktualisierten Lauf abschließt.**
