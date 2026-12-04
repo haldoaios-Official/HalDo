@@ -108,7 +108,7 @@ Jarvis besitzt einen eigenen Startweg und einen begrenzten Browser-Test für lok
 Statussnapshot: 0 vollständig freigegeben, 3 teilweise browsergetestet, 84 ohne individuelle Funktionsabnahme. Alle neun Freigabegates bleiben für Jarvis offen, bis sie einzeln belegt sind. A–Z-Sichtbarkeit, App-Name, Skill-Katalog oder ein erfolgreicher Smoke-Test ersetzen diese Nachweise nicht.
 
 
-## 9. Aktualisierung 04.12.2026 – Router AI und Live-Shell
+## 9. Historischer Snapshot 04.12.2026 – Router AI vor K.I.T.T.-/Kamera-Integration
 
 Der Code-Teststand `e636f33eb865fe0ac355945e3d3fea2406712730` bestand den Router-AI-CI-Lauf einschließlich 18/18 app-spezifischer Browserprüfungen, Live-GitHub-Pages-Smoke, statischem Registry-/A–Z-Audit, Abnahme-Evidenzprüfung, A–Z-Triage und System-Center-Haupt-Shell-Regression. Die Pages-Bereitstellung desselben Code-Teststands war erfolgreich.
 
@@ -129,6 +129,14 @@ Der Device Hub bietet einen gemeinsamen Registrierungs-, Status- und Aktionsvert
 **Aktueller Quellstand:** 90 Registry-Apps, 134 eindeutige A–Z-Primärzuordnungen, 90 sichtbare Apps, 0 registrierte Apps ohne A–Z-Zuordnung und 44 nicht registrierte Planverweise. Der neue Live-Stand lautet **90 Platzierungen (90 unterschiedliche Apps)**.
 
 Die Qualitätsmatrix bleibt konservativ: **0 vollständig freigegeben**, **3 historische Teilnachweise** und **87 Apps ohne individuelle Funktionsabnahme**. K.I.T.T. und Security Camera werden nicht allein aufgrund ihrer Integration als freigegeben oder teilweise abgenommen eingetragen.
+
+### Erfolgreicher Browser- und Deployment-Nachweis
+
+- **25/25** Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Prüfschritte bestanden auf Code-Test-Commit `4affa5c19009fa9cffcba77e63096453138e7639`: [GitHub Actions #47254109564](https://github.com/haldoaios-Official/HalDo/actions/runs/47254109564).
+- Live-GitHub-Pages-Smoke-Test und System-Center-Regressionsprüfungen erfolgreich; Pages Build/Deployment desselben Code-Teststands: [#47254108966](https://github.com/haldoaios-Official/HalDo/actions/runs/47254108966).
+- Die 25 Prüfschritte umfassen die echte Haupt-Shell, Geräteinventare und Topologie, Daten-Sanitization, Device-Hub-Aktionsrechte, Jarvis-Statusskills, die vorhandene Living-Identity-API, K.I.T.T.-Servicehistorie und autorisierte Kamera-Metadaten.
+
+Diese Teilprüfung ändert den konservativen App-Freigabestatus nicht: 0 vollständig freigegeben, 3 bestehende Teilnachweise, 87 Apps ohne individuelle Funktionsabnahme. Die neuen Apps benötigen weiterhin native Hardware- und fachliche Abnahmen.
 
 ### Parallelbetrieb WLAN + Hotspot
 
