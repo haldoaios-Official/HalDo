@@ -147,12 +147,19 @@ try {
     'The first local model must be the repository-backed skull GLB');
   const canvas = root.locator('[data-anatomy-view] canvas').first();
   const clickCanvasIfHit = async (targetCanvas,x,y) => {
+    const rect=await targetCanvas.boundingBox();
+    if(!rect)return false;
+    const localX=x-rect.x,localY=y-rect.y;
+    if(localX<0||localY<0||localX>=rect.width||localY>=rect.height)return false;
     const isCanvasHit = await targetCanvas.evaluate((el,point) => {
       const top=document.elementFromPoint(point.x,point.y);
       return top===el || el.contains(top);
     },{x,y});
     if(!isCanvasHit)return false;
-    await page.mouse.click(x,y);
+    // Use a locator-relative click so a layout shift cannot retarget this probe
+    // to the fullscreen toolbar button between the hit-test and the mouse event.
+    await targetCanvas.click({position:{x:localX,y:localY},timeout:10000});
+    await page.waitForTimeout(60);
     const fullscreenTrace=await page.evaluate(()=>({
       active:!!document.fullscreenElement,
       element:{tag:document.fullscreenElement?.tagName||'',id:document.fullscreenElement?.id||'',className:String(document.fullscreenElement?.className||'')},
