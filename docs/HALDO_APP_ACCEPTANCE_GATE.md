@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
 Prüfstand: 04.12.2026  
-Letzter vollständig bestandener Code-Teststand auf `main`: `e636f33eb865fe0ac355945e3d3fea2406712730` (18/18 Router-AI-Checks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
+Letzter vollständig bestandener Code-Teststand auf `main`: `4affa5c19009fa9cffcba77e63096453138e7639` (25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Browserchecks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
 GitHub-Pages-Build und Deployment für `main`: erfolgreich, [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).  
@@ -60,7 +60,7 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 | Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als Router-AI-App in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr aktueller Playwright-CI-Lauf bestand mit 18/18 Router-AI-Prüfschritten einschließlich Manipulations-/Export-Sanitization auf Code-Test-Commit `e636f33eb865fe0ac355945e3d3fea2406712730` ([Actions #47248488811](https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811)). Der Live-GitHub-Pages-Smoke-Test bestand ebenfalls ([Pages #47248489229](https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229)); dieser begrenzte Browsernachweis wird nicht als vollständige native Freigabe gewertet.
+Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als Router-AI-App in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Der erweiterte Playwright-CI-Lauf bestand mit **25/25 Prüfschritten** auf Code-Test-Commit `4affa5c19009fa9cffcba77e63096453138e7639` ([Actions #47254109564](https://github.com/haldoaios-Official/HalDo/actions/runs/47254109564)). Darin sind Router-/Mesh-Inventar, LocalStorage-Sanitization, Device-Hub-Aktionsrechte, Jarvis-Skills, Living-Identity-/Cyborg-Zustände, K.I.T.T.-Fahrzeug-/Wartungsprofil und Kamera-Inventar enthalten. Der Live-GitHub-Pages-Smoke-Test bestand ebenfalls; Pages Build und Deployment sind erfolgreich ([Pages #47254108966](https://github.com/haldoaios-Official/HalDo/actions/runs/47254108966)). Dieser begrenzte Browsernachweis wird nicht als vollständige native Freigabe gewertet.
 
 Die drei historischen Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
 - **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
@@ -114,7 +114,7 @@ Der Code-Teststand `e636f33eb865fe0ac355945e3d3fea2406712730` bestand den Router
 
 Live-Zahlen: **88 registrierte Apps**, **132** eindeutige A–Z-Primärzuordnungen, **88** sichtbare Apps, **0** nicht zugeordnete Registry-Apps und **44** geplante/verwaiste Kategorie-IDs ohne eigene Registry-App. Abnahmestatus: **0 vollständig freigegeben**, **3 teilweise browsergetestet**, **85 ohne individuelle Funktionsabnahme**.
 
-Router AI bleibt bewusst im Status **Teilnachweis / keine vollständige Freigabe**. Die 18/18 Browserprüfungen belegen ausschließlich die lokale Inventarverwaltung, manuelle Router-/Mesh-/Endgeräte-Topologie, Import/Export-Sanitization, Profilpräferenzen und den Browser-Adaptervertrag. Sie belegen keine native Funk-, SIM-, Router-, Mesh- oder Betriebssystemsteuerung, kein Live-Pairing und keine geräteübergreifende Synchronisierung.
+Router AI bleibt bewusst im Status **Teilnachweis / keine vollständige Freigabe**. Die 25/25 Browserprüfungen belegen die lokalen Geräteinventare, manuelle Router-/Mesh-/Endgeräte-Topologie, Import/Export-Sanitization, Device-Hub-Aktionsrechte, read-only Jarvis-Kontext, freigegebene Living-Identity-/Cyborg-Avatarzustände, lokales K.I.T.T.-Fahrzeug-/Serviceprofil und autorisiertes Kamera-Metadateninventar. Sie belegen keine native Funk-, SIM-, Router-, Mesh- oder Betriebssystemsteuerung, kein Live-Pairing, keine Live-Fahrzeugtelemetrie, keine Kamera-Streams/-Aufzeichnung und keine geräteübergreifende Synchronisierung.
 
 
 ## 10. Aktualisierung 04.12.2026 – gemeinsamer Device Hub, K.I.T.T. und Kamera AI
@@ -144,3 +144,8 @@ Die Fähigkeit `wifiStationHotspotConcurrency` wird separat durch einen nativen 
 - Keine Videoanzeige, Kamera-Bedienung oder komplexe Eingabe während der Fahrt.
 
 Die neuen Browserprüfungen müssen den Device Hub, die App-Launcher, lokale Fahrzeug-/Kameradaten, sichere Eingabegrenzen und die getrennten Live-Statusmeldungen nachweisen. Sie ersetzen keine native Hardware-, CarPlay-/Android-Auto-, Kamera- oder Netzwerkprüfung.
+
+
+### Ergänzender Nachweis zur Living-Identity-Brücke
+
+Die existierende `H.LivingIdentity`-API wird vom Device Hub als tatsächliche Schnittstelle erkannt. Router AI und K.I.T.T. bieten nutzerbediente Zustände `friendly`, `listening`, `thinking` und `speaking`; Jarvis erhält eine read-only Status-Schnittstelle sowie einen eng begrenzten Skill für die erlaubten visuellen Zustände. Unbekannte Zustände werden abgewiesen. Die Avatar-Steuerung erhält dadurch **keine** Netzwerk-, Fahrzeug-, Kamera- oder Betriebssystemrechte.
