@@ -145,3 +145,8 @@ Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei
 - Alle App-Welcome-Wege, interne App-Navigation, Tastatur-/Touchsteuerung, Fehlerszenarien und App-Startzeiten getestet.
 
 **Aktueller Status:** Welcome v161, kosmische Bewegung v163 und Golden Angel Emblem v164 sind bereits im Code auf main. Die persönlichen Bildvarianten, 3D-Performer, mehrsprachige echte Voice-Engine und persönliche Stimme bleiben offen.
+
+
+## 9. CI-Nachweis Welcome und Golden Angel (04.12.2026)
+
+Die Welcome-/Golden-Angel-Codebasis wurde mit dem Push-Workflow [#47262347392](https://github.com/haldoaios-Official/HalDo/actions/runs/47262347392) erfolgreich geprüft. Der Test belegt den vorhandenen Welcome-/Build-Vertrag der Haupt-Shell und der geladenen Bewegungs-/Emblem-Module. Er belegt keine neuen persönlichen Fotoableitungen, keine vollständige 3D-Engelfigur und keine persönliche Voice-Integration.
