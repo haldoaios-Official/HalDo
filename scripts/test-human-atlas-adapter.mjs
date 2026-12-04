@@ -199,6 +199,48 @@ assert.deepEqual(progress, ['manifest-ready', 'part-ready']);
 assert.ok(fetchCalls.includes(manifestUrl));
 assert.ok(fetchCalls.includes(expectedChunkUrl));
 
+
+const sourceRevision = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
+const sourceManifestCases = [
+  {
+    edition: 'male',
+    url: `https://raw.githubusercontent.com/slorksmo/Human-Atlas/${sourceRevision}/public/models/atlas.json`,
+    expected: { parts: 2234, concepts: 3432, chunks: 15, triangles: 2288268 }
+  },
+  {
+    edition: 'female',
+    url: `https://raw.githubusercontent.com/slorksmo/Human-Atlas/${sourceRevision}/public/models/atlas-female.json`,
+    expected: { parts: 1220, concepts: 1439, chunks: 15, triangles: 2765488 }
+  }
+];
+for (const sourceCase of sourceManifestCases) {
+  const response = await fetch(sourceCase.url, { headers: { accept: 'application/json' } });
+  assert.equal(response.ok, true, sourceCase.edition + ' pinned source manifest must be reachable (HTTP ' + response.status + ')');
+  const sourceManifest = await response.json();
+  const sourceValidation = validateHumanAtlasManifest(sourceManifest, { edition: sourceCase.edition });
+  assert.equal(
+    sourceValidation.valid,
+    true,
+    sourceCase.edition + ' full source manifest rejected: ' + sourceValidation.errors.slice(0, 30).join('; ')
+  );
+  assert.deepEqual(
+    {
+      parts: sourceValidation.partCount,
+      concepts: sourceValidation.conceptCount,
+      chunks: sourceValidation.chunkCount,
+      triangles: sourceManifest.triangles
+    },
+    sourceCase.expected,
+    sourceCase.edition + ' source manifest counts must match the pinned source audit'
+  );
+  console.log(
+    'Pinned source manifest ' + sourceCase.edition + ': PASS (' +
+    sourceValidation.partCount + ' parts, ' + sourceValidation.conceptCount +
+    ' concepts, ' + sourceValidation.chunkCount + ' chunks, ' +
+    sourceManifest.triangles + ' triangles).'
+  );
+}
+
 console.log('Human-Atlas packed adapter: PASS');
 console.log('Real source mesh: FJ3176 / FMA12519 Atlas (1,114 vertices, 1,514 triangles).');
 console.log('Checks: manifest contract, offsets/alignment, chunk bounds, typed-array decode, index range, geometry mapping, source bounds, fetch pipeline and length rejection.');
