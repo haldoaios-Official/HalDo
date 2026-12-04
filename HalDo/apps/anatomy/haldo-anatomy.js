@@ -30,7 +30,8 @@
       'models/adult_male/c3.glb',
       'models/adult_male/c4.glb',
       'models/adult_male/c5.glb',
-      'models/adult_male/c6.glb'
+      'models/adult_male/c6.glb',
+      'models/adult_male/c7.glb'
     ];
     const modelLabels={
       'models/adult_male/adult_female/skull.glb':'Schädel',
@@ -39,7 +40,8 @@
       'models/adult_male/c3.glb':'C3 · 3. Halswirbel',
       'models/adult_male/c4.glb':'C4 · 4. Halswirbel',
       'models/adult_male/c5.glb':'C5 · 5. Halswirbel',
-      'models/adult_male/c6.glb':'C6 · 6. Halswirbel'
+      'models/adult_male/c6.glb':'C6 · 6. Halswirbel',
+      'models/adult_male/c7.glb':'C7 · 7. Halswirbel'
     };
     const modelLabel=path=>modelLabels[path]||path.split('/').pop();
     const organInfo=[
