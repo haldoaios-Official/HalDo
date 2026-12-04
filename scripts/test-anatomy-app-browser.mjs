@@ -104,6 +104,14 @@ try {
   const statusText = await status.innerText();
   assert.match(statusText, /3D-Modell sichtbar und interaktiv geladen/, 'The local GLB model must load and render. Viewer status: ' + statusText);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
+  const geometryCounts = await root.locator('[data-model-info]').evaluate((el) => ({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount)
+  }));
+  assert.ok(geometryCounts.meshes > 0, 'Loaded skull must contain at least one actual Three.js mesh');
+  assert.ok(geometryCounts.vertices > 0, 'Loaded skull mesh must contain position vertices');
+  assert.ok(geometryCounts.triangles > 0, 'Loaded skull mesh must contain triangle geometry');
 
   const firstModelPath = await selector.inputValue();
   assert.match(firstModelPath, /adult_female\/skull\.glb$/,
@@ -111,13 +119,18 @@ try {
   const canvas = root.locator('[data-anatomy-view] canvas').first();
   const canvasBox = await canvas.boundingBox();
   assert.ok(canvasBox, 'The rendered WebGL canvas must have a measurable hit area');
-  await page.mouse.click(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
-  await page.waitForFunction(() => {
-    const status = document.querySelector('.hdx-root [data-anatomy-status]');
-    return status && /Ausgewählt:/.test(status.textContent || '');
-  }, null, {timeout:10000});
-  assert.match(await status.innerText(), /Ausgewählt:/,
-    'Clicking the visible anatomy mesh must select a real Three.js mesh');
+  let pickedAt = null;
+  // A skull is not a rectangular solid. Probe the viewport until the raycaster
+  // confirms an intersection with an actual loaded Three.js mesh.
+  for (let row=1; row<=9 && !pickedAt; row++) {
+    for (let col=1; col<=9 && !pickedAt; col++) {
+      const x=canvasBox.x+(canvasBox.width*col/10);
+      const y=canvasBox.y+(canvasBox.height*row/10);
+      await page.mouse.click(x,y);
+      if (/Ausgewählt:/.test(await status.innerText())) pickedAt={x,y};
+    }
+  }
+  assert.ok(pickedAt, 'A real on-screen click must intersect and select a loaded anatomy mesh.');
   assert.match(await root.locator('[data-model-info]').innerText(), /Vertices.*Dreiecke/,
     'The selected mesh inspector must report geometry counts');
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
