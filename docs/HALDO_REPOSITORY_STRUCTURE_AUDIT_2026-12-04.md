@@ -3,7 +3,7 @@
 **Repository:** `haldoaios-Official/HalDo`  
 **Hauptbranch:** `main`  
 **Scope:** Repository-Ordner, kanonische App-Quellen, Script-Pfade, Katalog und zugehörige Ordner-Migrations-PRs.  
-**Status:** Geprüfte Struktur- und Katalogkorrektur; der neue CI-Vertragstest ist eingebunden. GitHub Actions für den aktuellen Head `73749842c60bf6ba8f67768f9cdb93b31e362a3a` ist noch in Ausführung. Keine Behauptung, dass sämtliche noch nicht migrierten A–Z-Module bereits in App-Unterordner verschoben oder fertiggestellt sind.
+**Status:** Geprüfte Struktur- und Katalogkorrektur; ein dynamischer CI-Vertragstest prüft alle aktuell aus `HalDo/apps/` geladenen Shell-Module. Nicht migrierte A–Z-Module sind weiterhin nicht pauschal als fertig oder bereits umgezogen eingestuft.
 
 ## 1. Verbindliche Strukturregel
 
@@ -15,14 +15,21 @@
 
 ## 2. Auf main bestätigte kanonische App-Quellen
 
-| App | Kanonischer Repository-Pfad | Script-Pfad in der Haupt-Shell |
+| App/Dienst | Kanonischer Repository-Pfad | Script-Pfad in der Haupt-Shell |
 |---|---|---|
 | HalDo Musik Studio Pro Max | `HalDo/apps/music-studio-pro/` | `./HalDo/apps/music-studio-pro/music-studio-pro.js` |
+| Musik-Projekt-Portabilität | `HalDo/apps/music-studio-pro/` | `./HalDo/apps/music-studio-pro/music-studio-portability.js` |
 | HalDo Video Studio Pro | `HalDo/apps/video-studio-pro/` | `./HalDo/apps/video-studio-pro/video-studio-pro.js` |
 | HalDo System Center Pro | `HalDo/apps/system-center/` | `./HalDo/apps/system-center/haldo-system-center.js` |
 | HalDo Jarvis AI Pro Max | `HalDo/apps/jarvis/` | `./HalDo/apps/jarvis/haldo-jarvis.js` |
+| HalDo Device Hub | `HalDo/apps/device-hub/` | `./HalDo/apps/device-hub/haldo-device-hub.js` |
+| AI Device Bridge | `HalDo/apps/device-hub/` | `./HalDo/apps/device-hub/haldo-ai-device-bridge.js` |
+| HalDo Router Network Core | `HalDo/apps/router-ai-pro/` | `./HalDo/apps/router-ai-pro/network-core.js` |
+| HalDo Router AI Pro Max | `HalDo/apps/router-ai-pro/` | `./HalDo/apps/router-ai-pro/haldo-router-ai-pro.js` |
+| HalDo Car K.I.T.T. AI Pro Max | `HalDo/apps/car-kitt/` | `./HalDo/apps/car-kitt/haldo-car-kitt.js` |
+| HalDo Security Camera AI Pro Max | `HalDo/apps/security-camera-ai-pro/` | `./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js` |
 
-Weitere vorhandene App-Unterordner unter `HalDo/apps/` umfassen Router AI, Device Hub, K.I.T.T. und Security Camera. Ihre Registrierung, Funktionsabdeckung und nativen Gerätefähigkeiten sind separat zu prüfen.
+Damit sind aktuell elf externe App-/Service-Script-Einbindungen unter `./HalDo/apps/` in der Haupt-Shell festgestellt. Diese Zahl beschreibt Einbindungen, nicht elf vollständig abgenommene Produkte.
 
 ## 3. Nachgewiesene Strukturfehler und Korrekturen
 
@@ -38,7 +45,8 @@ Der Projektkatalog wurde gleichzeitig aktualisiert:
 - Eintrag `HalDo-main/js/haldo-human-3d-engine.js` entfernt;
 - `fileCount` von 832 auf 831 reduziert;
 - `repository-source` von 171 auf 170 reduziert;
-- Anzahl der Katalogeinträge und `fileCount` anschließend abgeglichen.
+- Anschließend wurden fünf zuvor fehlende, aber tatsächlich vorhandene Dokumentations-/Testdateien in den Katalog aufgenommen; der aktuelle Snapshot enthält 836 Einträge.
+- Im vollständigen Git-Tree-Abgleich waren danach keine fehlenden oder veralteten Katalogpfade mehr vorhanden. Die Größenfelder von 18 bestehenden Katalogeinträgen wurden mit den tatsächlichen Git-Blob-Größen synchronisiert.
 
 ### 3.2 Veraltete Script-Pfade in App-Readmes berichtigt
 
@@ -74,7 +82,7 @@ Viele ältere HalDo-App-Module liegen weiterhin im Root, in `js/` oder inline in
 
 ## 7. Nächste technische Prüfschritte
 
-1. Der automatisierte Vertragstest `scripts/test-canonical-app-folder-paths.mjs` prüft die fünf bereits migrierten Shell-Module, eindeutige Script-Pfade, Katalogsummen und das Ausbleiben des Fehlordners. Er ist in `validate-app-inventory-audit.yml` für Push- und Pull-Request-Änderungen an `HalDo/apps/**` eingebunden.
+1. Der automatisierte Vertragstest `scripts/test-canonical-app-folder-paths.mjs` liest sämtliche Script-Tags aus `index.html` und prüft jedes aktuell unter `./HalDo/apps/` eingebundene Modul: eindeutiger Startpfad, reale Datei und genau ein `loaded-in-shell`-Eintrag im Projektkatalog. Er prüft zusätzlich gemischte `./apps/`-Pfade, Duplikatordner, README-Doppelungen sowie Katalogsummen. Er ist in `validate-app-inventory-audit.yml` für Push- und Pull-Request-Änderungen an `HalDo/apps/**` eingebunden.
 2. Für jede weitere App die aktiven Laufzeitreferenzen ermitteln, erst dann einen kanonischen Unterordner anlegen und die alte aktive Quelle im selben getesteten Schritt entfernen.
 3. Root-/Legacy-Module, die weiterhin gebraucht werden, mit ihrem Status inventarisieren; nicht verwendete Duplikate erst nach Referenz- und Datenprüfung entfernen.
 4. App-Registry, Projektkatalog, Acceptance-Evidence, Workflow-Pfadfilter, Browser-Tests und Readmes bei jeder Migration gemeinsam aktualisieren.
