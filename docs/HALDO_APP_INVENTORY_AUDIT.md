@@ -312,3 +312,35 @@ Der Nachweis gilt ausschließlich für Unit-Test-Mapping und Android-Bibliotheks
 **Bestandswirkung:** Keine Änderung an der Registry- oder A–Z-Zählung. Der vorher dokumentierte Stand von 90 aktiven Registry-Apps / 90 sichtbaren Apps / 134 eindeutigen A–Z-Primärzuordnungen / 0 unzugeordneten Registry-Apps bleibt von diesem Infrastrukturmodul unberührt. Die 44 planmäßigen Kategorieverweise ohne Registry-App bleiben Planung und dürfen nicht als fertige Apps gezählt werden.
 
 Die vollständigen Anforderungen für Router, K.I.T.T., Kamera, WLAN-/Hotspot-Parallelbetrieb und die weiteren geplanten Apps stehen in [HALDO_MASTERPLAN.md](../HALDO_MASTERPLAN.md) Abschnitt 16 sowie [HALDO_PRODUCT_ROADMAP_BACKLOG.md](./HALDO_PRODUCT_ROADMAP_BACKLOG.md) Abschnitt 17.
+
+
+## 15. Nachtrag 04.12.2026 – Anatomie-Modellpfade, Welcome-Identity und Musikstudio
+
+### HalDo 3D Anatomie
+- Im aktiven \`H.Anatomy3D\` in \`index.html\` sind 11 GLB-Pfade enthalten; alle betreffen aktuell Halswirbel-/Wirbelsäulen-Knochenmodelle.
+- \`organInfo\` sind statische Lernkarten, keine zusätzlichen 3D-Organmodelle.
+- \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`.
+- Rekursiver GitHub-Baumbefund: 536 GLB-Einzeldateien unter \`models/adult_male/\`, aufgeteilt in 179 Dateien direkt unter \`adult_male\`, 179 unter dem verschachtelten \`adult_female\`-Ordner und 178 im Unterverzeichnis \`adult_female/baby.glb/\`.
+- Das vermeintliche \`baby.glb\` ist ein Ordner mit Einzelteilen, kein einzelnes Ganzkörpermodell.
+- \`models/manifest.json\` und \`models/sources.json\` fehlen; die Modell-/Lizenzvalidierung bleibt deshalb offen.
+- Korrektur: weiblicher Katalogpfad zeigt nun auf \`./models/adult_male/adult_female\`; beide Loader nutzen den lokalen Profilkatalog.
+- Neuer Test: \`scripts/test-anatomy-model-catalog-paths.mjs\`; wird vor dem Anatomy-Launcher- und Browser-Test ausgeführt.
+
+### Welcome / Golden Angel / Persönliche Bildreferenzen
+- Die Haupt-Shell lädt bereits v161 Welcome, v163 Welcome Motion und v164 Golden Angel Emblem.
+- Der Gold-Engel ist aktuell SVG-/CSS-Flügel/Aura um \`logo.png\`, kein vollständiger 3D-Engel.
+- Die vier persönlichen Referenzansichten sind im Avatar-README dokumentiert; echte JPEG-Dateien sind noch nicht im Repo-Dateibaum. Keine Änderungen am Original \`logo.png\`.
+
+### Musikstudio
+- Das aktive Musikstudio hat acht programmierte Synth-/Drum-Spuren, Sequencer, Piano Roll, 8-Takt-Arrangement, Mixer, Delay/Reverb, Audioimport und geprüfte JSON-/ZIP-Portabilität.
+- MIDI wird exportiert; MIDI-Import und echtes Mikrofon-/Line-Recording sind im aktiven Modul nicht nachgewiesen.
+- KI-Musik-Provider, vollständige Instrumenten-/Sample-Bibliothek und echte Vocal-/Voice-Generierung sind nicht vorhanden.
+- Der stale UI-Hinweis zum späteren ZIP-Transfer wurde korrigiert; der aktuelle ZIP-Weg ist bereits implementiert.
+
+### Kanonische Fachdokumente
+- \`docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md\`
+- \`docs/HALDO_3D_ANATOMY_MASTERPLAN.md\`
+- \`docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md\`
+- \`docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md\` Abschnitte 18–21
+
+**Bestandswirkung:** Keine neue Registry-App oder A–Z-Kachel. Die 90 aktiven Registry-Apps / 90 sichtbaren Apps / 134 eindeutigen A–Z-Primärzuordnungen / 0 Registry-Apps ohne Zuordnung bleiben unverändert. Die Begrenzungen in der Qualitätsfreigabe bleiben bestehen.
