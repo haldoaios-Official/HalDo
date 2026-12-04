@@ -10,13 +10,13 @@ const stat = (path) => statSync(new URL(path, root));
 const catalogPaths = ['catalog.js', 'models/catalog.js'];
 for (const path of catalogPaths) {
   const catalog = read(path);
-  assert.ok(catalog.includes("adult_male: { label: 'Adulto masculino', root: './models/adult_male'"),
+  assert.ok(catalog.includes("adult_male: { label: 'Erwachsener Mann', root: './models/adult_male'"),
     path + ': male profile must point to the existing male asset folder');
-  assert.ok(catalog.includes("adult_female: { label: 'Adultin weiblich', root: './models/adult_male/adult_female'"),
+  assert.ok(catalog.includes("adult_female: { label: 'Erwachsene Frau', root: './models/adult_male/adult_female'"),
     path + ': female profile must point to the verified nested folder');
-  assert.ok(catalog.includes("infant: { label: 'Infante', root: './models/infant', status: 'schematic'"),
+  assert.ok(catalog.includes("infant: { label: 'Säugling', root: './models/infant', status: 'schematic'"),
     path + ': infant profile must remain explicitly schematic');
-  assert.ok(catalog.includes("neonate: { label: 'Neonato', root: './models/neonate', status: 'schematic'"),
+  assert.ok(catalog.includes("neonate: { label: 'Neugeborenes', root: './models/neonate', status: 'schematic'"),
     path + ': neonate profile must remain explicitly schematic');
 }
 
