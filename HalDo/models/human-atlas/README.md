@@ -19,14 +19,16 @@ This folder is the staged, attribution-preserving integration area for the Human
 
 ## Integration status
 
-**NOT YET INTEGRATED OR RELEASED.**
+**Binary structure: initial validation passed. Runtime integration: NOT YET IMPLEMENTED OR RELEASED.**
 
 The source viewer uses packed binary geometry chunks and its own rendering/data pipeline. HalDo's existing anatomy loader is GLTF/GLB-oriented; copying the source application folder alone would not make these datasets load in HalDo.
 
-Before any runtime integration:
-1. Fetch the exact source revision and all required geometry chunks.
-2. Verify each chunk's byte length and SHA-256 against source metadata where available.
-3. Validate every mesh buffer range, index range, transform, bounding box, and concept/system mapping.
+The read-only validation report is [BINARY_FORMAT_VALIDATION_2026-12-04.md](./BINARY_FORMAT_VALIDATION_2026-12-04.md). It records successful byte-length, typed-array alignment/range, finite-position, index-reference, and manifest consistency checks for all 30 raw chunks at the pinned source revision.
+
+Still required before runtime release:
+1. Independently recompute SHA-256 digests and compare them with trusted source metadata where available; GitHub blob identifiers are recorded source identifiers, not a substitute for SHA-256.
+2. Validate gzip variants and their decompressed equivalence to the raw chunks.
+3. Recompute geometric bounds and verify coordinate transforms, anatomical placement, normals/orientation, and visual fidelity in a real renderer.
 4. Implement a small HalDo-owned adapter for the packed format, without copying unrelated React UI or dependencies.
 5. Keep original source identifiers and full attribution alongside adapted assets.
 6. Run unit, integration, and real browser tests for male/female switching, layer visibility, search, selection, isolation, camera controls, and mobile layouts.
