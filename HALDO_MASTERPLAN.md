@@ -476,31 +476,20 @@ Der eigenständige Jarvis-Assistent erhält die stabile Registry-ID `jarvis` und
 **Freigabe:** Jarvis bleibt im Qualitätsinventar zunächst „Nicht nachgewiesen“. Ein bestandener Browser-Test weist nur die tatsächlich getesteten lokalen Befehle, App-Start- und Skill-Sicherheitsregeln nach; freie KI-Antworten, externe Provider, Automationen und Gerätezugriffe bleiben abhängig von sicheren Backends/Adaptern und eigenen Abnahmetests.
 
 
-## 14. Kanonische App-Ordner unter `HalDo/` – Start der Migration (04.12.2026)
+## 14. Kanonische App-Ordner unter `HalDo/` – Migration in main (04.12.2026)
 
-Der Hauptzweig wurde erneut inventarisiert. Der tatsächliche Startpunkt nach PR #66 ist Merge-Commit `b8412ed682a207a864f6ec0756c086f1eca08304`; PR #66 wurde am 03.12.2026 um 22:40 UTC integriert. Alle sechs PR-Validierungsworkflows auf Head `a040b8411ab46098709c7b4d972e80d12271033c` waren erfolgreich. Die erneute Safe-Math-Chromium-Regressionsprüfung bestand 7/7 Prüfpunkte; der zuvor beobachtete `appendChild`-Fehler ließ sich in diesem Lauf nicht reproduzieren.
+Der kanonische App-Ordner `HalDo/apps/` wurde auf dem aktuellen Hauptzweig aufgebaut. Nach PR #66 war der Ausgangsstand `b8412ed682a207a864f6ec0756c086f1eca08304`; PR #68 migrierte Musik- und Videostudio nach `HalDo/apps/` mit Merge-Commit `27e6edd450176c939fdeb0807b527dcb3e21eb9d`. PR #69 migrierte anschließend System Center und Jarvis mit Merge-Commit `810d7cbd0564f88d041527dc31fb992eefc39a8c`.
 
-**A–Z-Stand (technische Sichtbarkeit, keine Produktfreigabe):** 87 Registry-Apps sind im aktiven AppBrowser sichtbar; 44 zusätzliche A–Z-Planverweise haben noch keinen Registry-Eintrag. Der Qualitätsgate-Snapshot weist 0 vollständig freigegebene Apps, 3 teilweise browsergetestete Apps und 84 Apps mit offenen individuellen Abnahmen aus. Diese Werte dürfen nicht als 87 fertige Apps kommuniziert werden.
+**A–Z-Stand (technische Sichtbarkeit, keine Produktfreigabe):** 87 Registry-Apps sind im aktiven AppBrowser sichtbar; 43 zusätzliche A–Z-Planverweise haben noch keinen Registry-Eintrag. Der Qualitätsgate-Snapshot weist 0 vollständig freigegebene Apps, 3 teilweise browsergetestete Apps und 84 Apps mit offenen individuellen Abnahmen aus. Diese Werte dürfen nicht als 87 fertige Apps kommuniziert werden.
 
-**Struktur-Befund:** Vor dieser Migration existierte im Repository-Root kein Verzeichnis `HalDo/`. Viele aktive App-Module lagen im Root, in `js/` oder inline in `index.html`; zusätzlich gibt es Legacy-/Prototypdateien. Ein pauschales Kopieren würde konkurrierende Implementierungen schaffen. Darum wird jede aktive App schrittweise und ohne doppelte Endquellen in `HalDo/apps/<app-id>/` verschoben. Die Haupt-Shell und bestehenden Daten-IDs bleiben erhalten.
+**In main vorhandene kanonische App-Module:**
+- `HalDo/apps/music-studio-pro/` – Musikstudio, Projekt-Portabilitätsservice und ZIP-Worker.
+- `HalDo/apps/video-studio-pro/` – eigenständiges Videostudio.
+- `HalDo/apps/system-center/haldo-system-center.js` – System Center.
+- `HalDo/apps/jarvis/haldo-jarvis.js` – Jarvis.
 
-**Erster Migrationsblock – in main und auf GitHub Pages veröffentlicht:**
-- PR #68 wurde am 03.12.2026 per Squash-Merge integriert; Main-Commit: `27e6edd450176c939fdeb0807b527dcb3e21eb9d`.
-- `HalDo/apps/music-studio-pro/` enthält Musikstudio, Projekt-Portabilitätsservice und ZIP-Worker; `HalDo/apps/video-studio-pro/` enthält das eigenständige Videostudio.
-- Die alte Root-Quellkopie und der alte Worker-Pfad wurden entfernt. `index.html`, Worker-/ZIP-Assetpfade, Chromium-Testserver und CI-Pfadfilter verwenden die kanonischen Quellen.
-- Alle sechs PR-Workflows sowie die zwei Push-Regressionsworkflows für Medien und Storage waren erfolgreich. GitHub Pages Build und Deploy des Merge-Commits waren erfolgreich.
-- Die Migration ändert nicht den Funktionsumfang und erklärt Musik-/Videostudio nicht als vollständig fertig. Die dokumentierten offenen DAW-/Video-Editor-Funktionen und Release-Gates bleiben bestehen.
+PR #69 hatte sechs erfolgreiche CI-Workflows. Im A–Z-/Chromium-Lauf bestanden Safe Math 7/7, System Center 10/10, 3D-Anatomie 3/3 und Jarvis 9/9. Diese gezielten Tests belegen nur die darin abgedeckten Abläufe. Jarvis, System Center und die Studios gelten dadurch nicht als vollständig fachlich freigegeben. Ein Deployment von PR #69 auf GitHub Pages wird in diesem Abschnitt nicht behauptet.
+
+**Nächster Migrationsblock – HalDo Fitness Pro:** Die bestehende Fitness-Implementierung wird auf Branch `feat/fitness-app-migration-current-main-20261204` nach `HalDo/apps/fitness-pro/fitness-pro.js` verschoben. Die stabile Registry-ID `fitness` und der bisherige lokale Speichervertrag `haldo_fitness_v1` bleiben erhalten; die generische Doppel-ID `workout` wird entfernt. Der Umfang ist bewusst ein einfacher lokaler Session-Zähler für Push-ups, Squats und Sit-ups, kein vollständiger Trainingsplan und kein medizinisches Monitoring. Die echte Haupt-Shell soll Speichern, Fehlerfall, Retry und Wiederöffnen per Chromium prüfen. Bis der aktuelle Branch diese Tests besteht, bleibt die Migration ein Draft.
 
 **Migrationsregel:** Keine App wird als fertig bezeichnet, nur weil sie in `HalDo/apps/` liegt. Für jede weitere App werden vorab alle Script-/Worker-/Asset-/Testreferenzen gesucht, der Datenvertrag beibehalten, eine einzige aktive Quelle hergestellt und anschließend die echte Haupt-Shell im Browser geprüft. Arztbuch und 3D-Anatomie bleiben jeweils eigene Apps und werden nicht in Studio-Module zusammengelegt.
-
-## 15. Zweiter App-Ordnerblock – System Center und Jarvis (04.12.2026, Arbeitszweig)
-
-Der zweite Strukturblock wird auf Branch `refactor/haldo-app-folders-core-pair-20261204` vorbereitet. Er ist noch nicht in `main` und wird erst nach bestandenen CI- und Browserprüfungen gemergt.
-
-- System Center: kanonische Quelle `HalDo/apps/system-center/haldo-system-center.js`.
-- Jarvis: kanonische Quelle `HalDo/apps/jarvis/haldo-jarvis.js`.
-- Die zentrale `index.html` lädt beide Module relativ zum GitHub-Pages-Projektpfad unter `./apps/...`; App-IDs, Registry-/Launcher-Verträge, Reihenfolge, gemeinsame Voice-/Store-Dienste und Datenkennungen bleiben unverändert.
-- System Center lädt `project-catalog.json` und `app-acceptance-evidence.json` weiterhin relativ zur Hauptseite. Diese gemeinsamen Datenquellen wurden nicht zusammen mit dem Modul verschoben.
-- Inventar-, A–Z-, Akzeptanz-, Triage-, Visual-Contract- und CI-Checks wurden auf die kanonischen Modulpfade umgestellt. Die alten `js/`-Quelldateien sind im Arbeitszweig entfernt, so dass keine konkurrierenden aktiven Kopien bleiben.
-- Die Migration fügt keine Provider-Backends, autonomen Fähigkeiten oder neuen App-Funktionen hinzu; sie ist ausschließlich eine Pfad-/Strukturmigration. Jarvis' lokale Skill-/Freigabegrenzen und die offenen Produkt-Abnahmekriterien bleiben bestehen.
-
