@@ -796,8 +796,9 @@ HalDo.Cosmos = (() => {
         planets.push({ mesh, def });
       }
     });
-    // Earth click → open chat
-    window.addEventListener('pointerdown', e => {
+    // Only clicks on the actual Cosmos canvas may open chat.
+    // UI/app windows above the canvas must never trigger the sun raycaster.
+    renderer.domElement.addEventListener('pointerdown', e => {
       const r = renderer.domElement.getBoundingClientRect();
       const x = ((e.clientX - r.left) / r.width) * 2 - 1;
       const y = -((e.clientY - r.top) / r.height) * 2 + 1;
