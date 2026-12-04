@@ -225,3 +225,73 @@ Die Unterstützung wird nicht nur mit einer einzelnen Liste „Sprachen unterst�
 - ACE-Step 1.5 Modellkarte: https://huggingface.co/ACE-Music/Ace-Step1.5
 
 **Endstatus:** Dies ist die verbindliche Ziel- und Migrationsspezifikation. Der Legacy-Code wird nicht als fertige Clone-/Voice-/Living-AI-App beworben. Die Integration beginnt erst nach Sicherheitsbereinigung und echter End-to-End-Abnahme.
+
+
+---
+
+## 12. Verbindliche Ergänzung aus dem Nutzerauftrag vom 04.12.2026
+
+Diese Ergänzung präzisiert den gewünschten Endzustand. Sie ist eine Produktanforderung, kein Fertigstellungsnachweis.
+
+### 12.1 Persönliche Identität in allen Darstellungsformen
+
+Die vier gespeicherten persönlichen Referenzansichten dienen gemeinsam als Referenz für eine konsistente Identität. Gewünscht sind eigenständige, klar unterscheidbare Darstellungen:
+- fotorealistischer menschlicher HalDo-Avatar;
+- goldener Engel/Welcome-Guardian mit großen goldenen Flügeln;
+- Android und Roboter;
+- Cyborg;
+- HalDo AI/KI- und Jarvis-Präsenz;
+- sprechender 2D-/2.5D-Avatar und später geriggter 3D-Avatar.
+
+Gesicht, Frisur und Bart sollen über die Varianten hinweg erkennbar konsistent bleiben. Keine fremde Person und kein generisches Ersatzgesicht verwenden. Das Originalbild `logo.png` bleibt unverändert. Persönliche Referenzbilder bleiben privat, solange keine ausdrückliche Freigabe zur Veröffentlichung im Repository vorliegt.
+
+### 12.2 Verhalten: lebendig, verständig und handlungsfähig
+
+Der Avatar soll – soweit die jeweilige technische Schnittstelle tatsächlich verfügbar und freigegeben ist:
+- Mikrofon-Eingabe nach sichtbarer Nutzerfreigabe entgegennehmen;
+- Sprache erkennen und den erkannten Text anzeigen;
+- den Gesprächskontext verstehen und natürlich antworten;
+- Dialoge führen, Fragen beantworten und Inhalte vorlesen;
+- bei Bedarf zwischen Text, Sprache und unterstützten Sprachen wechseln;
+- Mimik, Blickrichtung, Kopf-/Körperbewegung und Mundbewegung passend zum tatsächlichen Zustand darstellen;
+- App-Kontext erkennen und über den gemeinsamen Jarvis-/Skill-Router passende, registrierte Funktionen ansprechen;
+- Aktionen mit Außenwirkung nur nach erforderlicher Berechtigungsprüfung und Bestätigung ausführen.
+
+Nicht verfügbare Fähigkeiten (z. B. freie Computersteuerung, Smart-Home, Routerzugriff, Kamera, Telefonie oder externe Konten) müssen als nicht verbunden bzw. nicht freigegeben angezeigt werden. Keine Simulation als echte Aktion ausgeben. Ein animierter Mund darf nur während realer Audioausgabe als sprechend gelten; Lippen-Synchronisation ist getrennt von einfacher Lautstärkeanimation zu testen.
+
+### 12.3 Sprache und persönliche Stimme
+
+Die App soll eine eigene Sprach-/Stimmenverwaltung besitzen und den gemeinsamen HalDo Voice Hub verwenden:
+- Deutsch und Englisch;
+- Kurmanji/Kurmancî, Sorani/Soranî, Badini/Behdînî und Gorani/Hawrami;
+- Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch;
+- Französisch, Italienisch, Spanisch, Türkisch, Russisch, Latein;
+- weitere Sprachen, sobald UI, STT und TTS jeweils einzeln nachgewiesen sind.
+
+Für jede Sprache sind UI, STT, TTS, persönliche Voice-Clone-Verfügbarkeit und Qualität getrennt zu kennzeichnen. Nicht unterstützte Dialekte dürfen nicht als unterstützt behauptet werden. Êzîdî-Kultur-/Wissenskontext ist gesondert zu behandeln und nicht pauschal als Sprachcode zu deklarieren.
+
+Der persönliche Voice Clone darf ausschließlich mit eigenen, ausdrücklich freigegebenen und – falls vom Anbieter verlangt – verifizierten Sprachaufnahmen erstellt werden. Aufnahme, Training, Nutzung, Widerruf und Löschung benötigen verständliche Kontrollen. Gesang bleibt ein eigener Musik-Workflow und darf nicht mit normaler TTS gleichgesetzt werden.
+
+### 12.4 Willkommen auf OS- und App-Ebene
+
+- Der OS-Willkommensbildschirm zeigt die HalDo-Identität und die freigegebene persönliche Bildvariante im kosmischen Gold-/Sonnen-/Milchstraßenmotiv.
+- Jede eigenständige App erhält einen passenden, individuellen Begrüßungstext und – wo sinnvoll – eine eigene Variante derselben persönlichen Identität.
+- Der Nutzer kann die Begrüßung überspringen bzw. direkt öffnen; sie darf den eigentlichen App-Start nicht blockieren.
+- Das Original `logo.png` bleibt als Markenbild erhalten und wird nicht durch ein generiertes Porträt ersetzt.
+- Reduzierte Bewegung, mobile Darstellung, Lade-Fallbacks und barrierearme Bedienung sind Pflicht.
+
+### 12.5 Technische Abnahmekriterien
+
+Die App gilt erst als fertig, wenn mindestens folgende Prüfungen bestanden sind:
+1. Referenzbilder werden korrekt und datenschutzgerecht verwaltet; Original und Ableitungen sind getrennt.
+2. Jede Avatar-Variante ist separat auswählbar und behält die konsistente persönliche Identität.
+3. Mikrofonberechtigung, Start/Stopp, Abbruch, fehlendes Mikrofon und verweigerte Berechtigung funktionieren und werden sichtbar angezeigt.
+4. STT- und TTS-Sprachtests werden für jede beworbene Sprache separat dokumentiert.
+5. Gespräch, Unterbrechung, erneute Antwort, Fehler und Verbindungsabbruch werden geprüft.
+6. Mund-/Gesichtssynchronisation wird gegen echte Audioausgabe getestet; reine CSS-/Canvas-Bewegung zählt nicht als echte Lippen-Synchronisation.
+7. Jede Aktion läuft über den gemeinsamen Berechtigungs-/Skill-Router; nicht verbundene Geräte bleiben gesperrt.
+8. Welcome startet die korrekte App, lässt sich überspringen und erzeugt keine doppelten Splash-/Welcome-Ebenen.
+9. Datenexport, Widerruf und Löschung sowie sichere Speicherung werden geprüft.
+10. Registry, AppStore, Launcher, Haupt-Shell und mobile Ansichten werden gemeinsam getestet.
+
+**Freigaberegel:** Bis diese Nachweise vorliegen, bleibt HalDo Clone Pro Max Professional als geplant/in Entwicklung gekennzeichnet. Keine leeren Platzhalter, keine vorgetäuschten Geräteaktionen und keine Freigabe allein aufgrund einer schönen Animation.
