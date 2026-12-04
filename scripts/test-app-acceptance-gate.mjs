@@ -20,7 +20,7 @@ function sourceBlock(source, start, end, label) {
 
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.product, 'HalDo AI OS Pro Max Professional');
-assert.equal(manifest.snapshot.sourceCommit, '68331bd3841fd0d0dc4d87573b1b67de54085a28');
+assert.equal(manifest.snapshot.sourceCommit, '27e6edd450176c939fdeb0807b527dcb3e21eb9d');
 assert.ok(/^[0-9a-f]{40}$/.test(manifest.snapshot.testedCommit));
 assert.ok(/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(manifest.snapshot.lastSuccessfulRunUrl));
 assert.equal(manifest.policy.defaultStatus, 'unverified');
