@@ -206,6 +206,7 @@ textarea{min-height:60px;resize:vertical}
     <div class="scroll">
       <h3>🔑 Groq API Key</h3>
       <p>Für Chat. Kostenlos auf <b>console.groq.com/keys</b></p>
+      <p class="info">API-Schlüssel bleiben nur während dieser Sitzung im Arbeitsspeicher. Sie werden weder in den lokalen Einstellungen noch im Export gespeichert. Nach Neuladen oder Schließen bitte erneut eingeben.</p>
       <input type="password" id="groqInput" placeholder="gsk_…" autocomplete="off">
       <h3>🎤 ElevenLabs API Key</h3>
       <p>Für deine Stimme. Auf <b>elevenlabs.io</b> → Profil → API Keys</p>
@@ -270,8 +271,30 @@ textarea{min-height:60px;resize:vertical}
     stab: 50, sim: 75, style: 0, rate: 100,
     pendingAudio: null
   };
-  try { var v = localStorage.getItem("haldo_v61"); if (v) { var p = JSON.parse(v); for (var k in p) if (S.hasOwnProperty(k)) S[k] = p[k]; } } catch(e) {}
-  function save() { try { localStorage.setItem("haldo_v61", JSON.stringify(S)); } catch(e) {} }
+  try {
+    var v = localStorage.getItem("haldo_v61");
+    if (v) {
+      var p = JSON.parse(v);
+      var hadStoredApiKeys = Object.prototype.hasOwnProperty.call(p, "groqKey") ||
+        Object.prototype.hasOwnProperty.call(p, "elKey");
+      for (var k in p) {
+        if (S.hasOwnProperty(k) && k !== "groqKey" && k !== "elKey") S[k] = p[k];
+      }
+      if (hadStoredApiKeys) {
+        delete p.groqKey;
+        delete p.elKey;
+        localStorage.setItem("haldo_v61", JSON.stringify(p));
+      }
+    }
+  } catch(e) {}
+  function save() {
+    try {
+      var persisted = Object.assign({}, S);
+      delete persisted.groqKey;
+      delete persisted.elKey;
+      localStorage.setItem("haldo_v61", JSON.stringify(persisted));
+    } catch(e) {}
+  }
 
   function log(msg, type) {
     var d = document.getElementById("diag");
@@ -758,7 +781,7 @@ textarea{min-height:60px;resize:vertical}
     S.groqKey = document.getElementById("groqInput").value.trim();
     S.elKey = document.getElementById("elInput").value.trim();
     save(); cachedModel = null;
-    setStatus("💾 Gespeichert!"); log("Keys gespeichert", "ok");
+    setStatus("💾 Lokal gespeichert · Schlüssel nur Sitzung"); log("Einstellungen lokal gespeichert; API-Schlüssel bleiben nur im Arbeitsspeicher.", "ok");
     setTimeout(function() { setStatus("🦚 Bereit"); }, 1500);
   });
   document.getElementById("savePersona").addEventListener("click", function() {
