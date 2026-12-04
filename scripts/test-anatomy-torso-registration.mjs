@@ -58,6 +58,7 @@ for(let level=1;level<=12;level++){
   assertIdentityNode(vertebra.node,'Thoracic vertebra '+level);
   assert.ok(Math.abs((vertebra.accessor.min[0]+vertebra.accessor.max[0])/2)<0.0001,
     'Thoracic vertebra '+level+': source bounds must remain centered on the sagittal mid-plane');
+  vertebrae.push(vertebra);
   const rightId='right_rib_'+level,leftId='left_rib_'+level;
   const rightJson=parseGlb('../models/adult_male/'+rightId+'.glb',rightId);
   const leftJson=parseGlb('../models/adult_male/'+leftId+'.glb',leftId);
