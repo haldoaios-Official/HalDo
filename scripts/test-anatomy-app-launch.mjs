@@ -27,7 +27,7 @@ assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Ar
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
 assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max':'HalDo Arztbuch Pro Max';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Teilansicht · ${modelPaths.length} Knochenmodelle'), 'The app must disclose the limited current model selection instead of claiming full readiness');
-assert.ok(anatomy.includes('einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.'), 'The current anatomy content boundary must be visible in the model view');
+assert.ok(anatomy.includes('Ausgewählte Einzelmodelle aus Schädel und Wirbelsäule. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.'), 'The current anatomy content boundary must be visible in the model view');
 assert.ok(anatomy.includes('Lerntexte, keine 3D-Organmodelle.'), 'Organ learning cards must not be presented as 3D models');
 assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;"), 'Initial tab must be applied before first render');
 assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
