@@ -87,6 +87,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify canonical HalDo app folder and script paths
         run: node scripts/test-canonical-app-folder-paths.mjs
+      - name: Run visual asset, App Browser and project catalog contract
+        run: node scripts/test-visual-assets-contract.mjs
       - name: Check System Center JavaScript syntax
         run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
