@@ -106,8 +106,10 @@ try{
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
   assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.confirm').count(), 2,
     'The skill list must show both explicit confirmation-gated skill badges.');
-  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.blocked').count(), 2,
-    'The skill list must show both explicitly blocked skill badges.');
+  assert.equal(await appRoot.locator('.hdj-skill[data-skill-id="device-hub-device-control"] .hdj-risk.blocked').count(), 1,
+    'The device-control skill must be visibly blocked in Jarvis.');
+  assert.equal(await appRoot.locator('.hdj-skill[data-skill-id="arbitrary-code"] .hdj-risk.blocked').count(), 1,
+    'The arbitrary-code skill must be visibly blocked in Jarvis.');
   pass('Die Skill-Oberfläche zeigt Fähigkeiten samt Risikostufen einschließlich beider Bestätigungs- und Sperrregeln.');
   await page.evaluate(() => {
     const voice=window.HalDo.VoiceHub;
