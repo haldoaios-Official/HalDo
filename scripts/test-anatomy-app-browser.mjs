@@ -649,6 +649,14 @@ try {
   }
 
   await root.locator('[data-model-reset]').click({force:true});
+  const spineButtonHit=await page.evaluate(()=>{
+    const button=document.querySelector('.hdx-root [data-spine-segment-load]');
+    if(!button)return false;
+    const rect=button.getBoundingClientRect();
+    const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+    return top===button||button.contains(top);
+  });
+  assert.equal(spineButtonHit,true,'Spine assembly toolbar button must receive pointer events above the WebGL canvas.');
   await root.locator('[data-spine-segment-load]').click();
   await page.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-anatomy-status]');
@@ -697,6 +705,14 @@ try {
   console.log('PASS C1-Coccyx source-space assembly loads all 26 original meshes (37,269 vertices / 56,396 triangles).');
   console.log('PASS Combined full bony spine preserves source-space order and supports Raycaster selection in cervical, thoracic, lumbar and sacral/coccygeal regions.');
 
+  const thoraxButtonHit=await page.evaluate(()=>{
+    const button=document.querySelector('.hdx-root [data-thorax-load]');
+    if(!button)return false;
+    const rect=button.getBoundingClientRect();
+    const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+    return top===button||button.contains(top);
+  });
+  assert.equal(thoraxButtonHit,true,'Thorax assembly toolbar button must receive pointer events above the WebGL canvas.');
   await root.locator('[data-thorax-load]').click();
   await page.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-anatomy-status]');
