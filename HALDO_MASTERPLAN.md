@@ -723,3 +723,22 @@ Der Nutzer wünscht ausdrücklich eine eigenständige **HalDo Clone Pro Max Prof
 Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Êzîdî-Kontext, Hebräisch, Chinesisch, Japanisch, Latein und weitere Sprachen werden als Zielmatrix geführt. UI-Übersetzung, STT, TTS, Voice Clone, Lyrics und KI-Gesang sind getrennte Fähigkeiten. Die derzeit recherchierten Providerlisten bestätigen nicht alle gewünschten Dialekte: Gorani/Hawrami und Latein bleiben bei den aktuell geprüften TTS-Kandidaten offen; die Professional-Voice-Clone-Erstellung bei ElevenLabs schließt Sorani derzeit aus. Jede Sprache wird einzeln getestet.
 
 **Status:** Geplant mit vorhandener Legacy-Seite als Migrationsgrundlage. Keine neue Registry-Kachel und keine App-Freigabe, bevor ID-/Duplikatprüfung, Sicherheitsbereinigung, echte Sprach-/Stimmtests und Haupt-Shell-Integration bestanden sind. Persönliche Rohbilder und Voice-Daten werden nicht öffentlich ins Repository kopiert.
+
+
+---
+
+## 22. Gemeinsame A–Z-Integration: Welcome, persönliche Identität, Voice, AI, Jarvis und Fach-Apps (04.12.2026)
+
+Der verbindliche Integrationsmasterplan wurde ergänzt: [docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md](./docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md).
+
+**Ziel:** Jede geplante A–Z-App bleibt eigenständig und wird über denselben geprüften HalDo-Vertrag mit Welcome, Identity/Living Identity, Voice Hub, AI Core und Jarvis/Skill-Router verbunden. Es gibt keine doppelten Voice-, Welcome-, Jarvis- oder Identity-Kerne. Fachliche Daten bleiben in ihrer jeweiligen App, und nicht verbundene Geräte-/Provideraktionen bleiben als nicht verfügbar markiert.
+
+**Welcome und persönliche Bilder:** v161/v163/v164 und `logo.png` bleiben die vorhandene Grundlage. Das aktuelle goldene Engelmotiv ist SVG/CSS und noch keine persönliche fotorealistische Engel- oder 3D-Ganzkörpervariante. Die gespeicherten Referenzansichten liegen noch nicht als öffentliche Bilddateien im Repository. Original-`logo.png` wird nicht überschrieben; private Rohbilder werden nicht ungefragt veröffentlicht.
+
+**HalDo 3D Anatomie:** Der aktuelle Haupt-Viewer umfasst elf Wirbelsäulen-/Halswirbel-GLBs. Der detaillierte männliche Human-Atlas mit 2.234 Meshes/3.432 FMA-Konzepten ist der erste Integrationskandidat, noch nicht in HalDo importiert. Die weibliche Referenz hat bekannte Lücken und gemischte Datenherkunft; Kinderprofile benötigen eigene altersgerechte Modelle. Die persönliche HalDo-Gesichtsschicht bleibt getrennt vom anatomischen Datensatz.
+
+**HalDo Musik Studio:** Sequencer, Piano Roll, 8-Takt-Arrangement, Mixer, Audioimport, WAV-/MIDI-Export und Projektportabilität sind vorhanden. KI-Songgenerierung, Vocal-/Singing-Engine, eigene Stimme, Mikrofon-/Line-Aufnahme, MIDI-Import und weitergehende professionelle DAW-Funktionen bleiben offen. ACE-Step 1.5 ist ein recherchierter, nicht verbundener Backend-Kandidat. Der geplante Ablauf ist Text/Songidee → Sprache/Genre/Stimmung/Instrumente → AI-Audio → editierbare DAW-Tracks → Mix/Export.
+
+**Reihenfolge:** 1) App-Vertrag und Start-/Welcome-Tests; 2) sichere persönliche Bild-/Identity-Integration; 3) männlichen Anatomieatlas importieren und validieren; 4) KI-Musikgenerator als separaten Dienst testen und mit der DAW verbinden; 5) Clone/Voice/Jarvis sowie weitere A–Z-Apps über dieselben Schnittstellen anbinden; 6) Sprach-, Mobile-, Sicherheits- und Regressionstests für jede App.
+
+Keine dieser Planergänzungen ist ein Nachweis, dass die genannten offenen Funktionen bereits implementiert sind. Maßgeblich bleibt das [App Acceptance Gate](./docs/HALDO_APP_ACCEPTANCE_GATE.md).
