@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { validateHumanAtlasManifest } from '../HalDo/apps/anatomy/human-atlas-adapter.js';
@@ -20,6 +21,13 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+const integrityManifest = JSON.parse(await readFile(
+  new URL('../HalDo/models/human-atlas/source-chunk-sha256.json', import.meta.url),
+  'utf8'
+));
+assert.equal(integrityManifest.source.repository, 'slorksmo/Human-Atlas');
+assert.equal(integrityManifest.source.revision, REVISION);
+
 let totalRawBytes = 0;
 let totalGzipBytes = 0;
 let totalChunks = 0;
@@ -33,6 +41,9 @@ for (const edition of EDITIONS) {
   assert.equal(manifest.chunks.length, 15, edition.sex + ' must contain 15 source chunks');
 
   const editionReport = { edition: edition.sex, revision: REVISION, chunks: [] };
+  const expectedEdition = integrityManifest.editions[edition.sex];
+  assert.ok(expectedEdition, edition.sex + ' checksum sidecar entry is missing');
+  assert.equal(expectedEdition.chunks.length, manifest.chunks.length, edition.sex + ' checksum count mismatch');
   for (let index = 0; index < manifest.chunks.length; index += 1) {
     const chunk = manifest.chunks[index];
     const rawPath = 'public' + chunk.url;
@@ -56,6 +67,14 @@ for (const edition of EDITIONS) {
       gzipSha256: sha256(gzip),
       gzipEquivalentToRaw: true
     };
+    const expected = expectedEdition.chunks[index];
+    assert.equal(expected.index, index, edition.sex + ' checksum index mismatch at chunk ' + index);
+    assert.equal(item.rawPath, expected.rawPath, edition.sex + ' raw path differs from pinned checksum sidecar at chunk ' + index);
+    assert.equal(item.rawBytes, expected.rawBytes, edition.sex + ' raw byte count differs from pinned checksum sidecar at chunk ' + index);
+    assert.equal(item.rawSha256, expected.rawSha256, edition.sex + ' raw SHA-256 mismatch at chunk ' + index);
+    assert.equal(item.gzipPath, expected.gzipPath, edition.sex + ' gzip path differs from pinned checksum sidecar at chunk ' + index);
+    assert.equal(item.gzipBytes, expected.gzipBytes, edition.sex + ' gzip byte count differs from pinned checksum sidecar at chunk ' + index);
+    assert.equal(item.gzipSha256, expected.gzipSha256, edition.sex + ' gzip SHA-256 mismatch at chunk ' + index);
     editionReport.chunks.push(item);
     totalRawBytes += raw.byteLength;
     totalGzipBytes += gzip.byteLength;
@@ -65,6 +84,10 @@ for (const edition of EDITIONS) {
 }
 
 assert.equal(totalChunks, 30, 'Exactly 30 raw/gzip chunk pairs must be audited');
+assert.equal(integrityManifest.verification.rawChunkCount, 30);
+assert.equal(integrityManifest.verification.gzipChunkCount, 30);
+assert.equal(integrityManifest.verification.rawTotalBytes, totalRawBytes);
+assert.equal(integrityManifest.verification.gzipTotalBytes, totalGzipBytes);
 console.log('Human-Atlas source chunk integrity audit: PASS');
 console.log('Raw chunks: ' + totalChunks + ' / ' + totalRawBytes + ' bytes');
 console.log('Gzip chunks: ' + totalChunks + ' / ' + totalGzipBytes + ' bytes');
