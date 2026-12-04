@@ -219,7 +219,7 @@ Ein Profil wird nur als ready markiert, wenn die erwartete Strukturmatrix und di
 ### 10.1 Männliches Modell
 
 Das veröffentlichte \`public/models/atlas.json\` enthält:
-- **2.234 einzelne GLB-ähnlich auswählbare Mesh-Strukturen** aus BodyParts3D 4.0;
+- **2.234 einzelne auswählbare Mesh-Strukturen** aus BodyParts3D 4.0;
 - **3.432 benannte FMA-Konzepte** (ein Konzept kann mehrere Meshes umfassen);
 - 15 Systemgruppen;
 - 15 binäre Daten-Chunks;
