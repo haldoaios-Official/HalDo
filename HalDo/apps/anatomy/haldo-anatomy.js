@@ -106,6 +106,7 @@
         if(viewer.resizeObserver)viewer.resizeObserver.disconnect();
         if(viewer.resizeHandler)window.removeEventListener('resize',viewer.resizeHandler);
         if(viewer.request && viewer.request.abort){try{viewer.request.abort();}catch(_){}}
+        if(viewer.loadTimeout)clearTimeout(viewer.loadTimeout);
         if(viewer.requests)for(const request of viewer.requests){try{request?.abort?.();}catch(_){}}
         try{viewer.controls?.dispose();}catch(_){}
         if(viewer.selectionHelper){try{viewer.scene?.remove(viewer.selectionHelper);viewer.selectionHelper.geometry?.dispose?.();viewer.selectionHelper.material?.dispose?.();}catch(_){}}
@@ -168,7 +169,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,requests:[],loadToken:0,currentObject:null,disposed:false,baseCamera:null,geometryStats:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,requests:[],loadToken:0,loadTimeout:null,currentObject:null,disposed:false,baseCamera:null,geometryStats:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -335,15 +336,19 @@
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
         const token=++v.loadToken;
+        if(v.loadTimeout)clearTimeout(v.loadTimeout);
+        v.loadTimeout=null;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
         v.requests=[];
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
         const info=root.querySelector('[data-model-info]');if(info){info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;}
         let settled=false;
-        const timeout=setTimeout(()=>{if(!settled&&viewer===v&&!v.disposed)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');},30000);
+        const timeout=setTimeout(()=>{if(!settled&&viewer===v&&!v.disposed&&token===v.loadToken)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');},30000);
+        v.loadTimeout=timeout;
         v.request=v.loader.load(url,gltf=>{
           settled=true;clearTimeout(timeout);
+          if(v.loadTimeout===timeout)v.loadTimeout=null;
           if(viewer!==v||v.disposed||token!==v.loadToken||!root.isConnected){disposeModelObject(gltf.scene);if(objectUrl)URL.revokeObjectURL(url);return;}
           v.requests=[];v.request=null;
           try{
@@ -388,6 +393,7 @@
           if(xhr&&xhr.lengthComputable&&xhr.total>0)setStatus('⏳ Lade 3D-Modell … '+Math.round(xhr.loaded/xhr.total*100)+'%');
         },err=>{
           settled=true;clearTimeout(timeout);
+          if(v.loadTimeout===timeout)v.loadTimeout=null;
           if(viewer!==v||v.disposed||token!==v.loadToken)return;
           const detail=err?.message||'Netzwerk-/GLB-Fehler';
           setStatus('❌ Modell konnte nicht geladen werden: '+detail,'error');
@@ -401,6 +407,8 @@
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
         const token=++v.loadToken;
+        if(v.loadTimeout)clearTimeout(v.loadTimeout);
+        v.loadTimeout=null;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
         v.request=null;v.requests=[];
