@@ -27,3 +27,8 @@ Use JDK 17, Android SDK platform 36 and Gradle 9.6.0. Run these tasks from this 
 - gradle :wifi-capability-adapter:assembleDebug
 
 The JVM tests verify status mapping only. A successful Android build does not prove support on a particular phone or car head unit; that requires an on-device test and recorded hardware evidence.
+
+
+## HalDo-Gesamtplanung
+
+Dieser Adapter gehört zum gemeinsamen Geräte-Ökosystem in [HALDO_MASTERPLAN.md](../../../../HALDO_MASTERPLAN.md) Abschnitt 16 und zur detaillierten Geräte-Roadmap in [HALDO_PRODUCT_ROADMAP_BACKLOG.md](../../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md) Abschnitt 17. Der Adapterstatus ist kein App-Freigabestatus; maßgeblich bleibt [HALDO_APP_ACCEPTANCE_GATE.md](../../../../docs/HALDO_APP_ACCEPTANCE_GATE.md).
