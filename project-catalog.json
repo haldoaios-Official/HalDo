@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "d7cbcb61cb2da570dd880c1df65273b20bbc42fb",
+    "commit": "21f0b29018367194dfaecd89d07964b0df2653b0",
     "ref": "feat/fitness-app-migration-current-main-20261204"
   },
-  "fileCount": 807,
+  "fileCount": 808,
   "statusCounts": {
-    "quality-tooling": 40,
+    "quality-tooling": 41,
     "repository-source": 163,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -36,7 +36,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3863
+      "size": 4030
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -64,7 +64,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 52817
+      "size": 53026
     },
     {
       "path": "HalDo-main/js/haldo-human-3d-engine.js",
@@ -92,7 +92,7 @@
       "type": "Dokumentation",
       "area": "HalDo App-Module",
       "status": "documentation",
-      "size": 1879
+      "size": 2127
     },
     {
       "path": "HalDo/apps/fitness-pro/fitness-pro.js",
@@ -575,7 +575,7 @@
       "type": "App-Inventar-Prüfbericht",
       "area": "Dokumentation und Qualitätsnachweise",
       "status": "documentation",
-      "size": 4714
+      "size": 5215
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
@@ -5238,6 +5238,13 @@
       "area": "Qualitätssicherung und CI",
       "status": "quality-tooling",
       "size": 8686
+    },
+    {
+      "path": "scripts/test-fitness-module-unit.mjs",
+      "type": "Node-Modul-Unit-Test",
+      "area": "Qualitätssicherung und CI",
+      "status": "quality-tooling",
+      "size": 4661
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
