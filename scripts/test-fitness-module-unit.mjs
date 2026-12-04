@@ -38,11 +38,18 @@ class FakeRoot {
     return selector === '[data-fit]' ? this.buttons : [];
   }
   total(id) {
-    const match = this._html.match(new RegExp('data-fit-total="' + id + '"[^>]*>(\\d+)</div>'));
-    return match ? Number(match[1]) : null;
+    const marker = 'data-fit-total="' + id + '"';
+    const start = this._html.indexOf(marker);
+    if (start < 0) return null;
+    const valueStart = this._html.indexOf('>', start) + 1;
+    const valueEnd = this._html.indexOf('</div>', valueStart);
+    if (valueStart === 0 || valueEnd < 0) return null;
+    const raw = this._html.slice(valueStart, valueEnd).trim();
+    if (!raw || !Array.from(raw).every(ch => ch >= '0' && ch <= '9')) return null;
+    return Number(raw);
   }
   historyCount() {
-    return (this._html.match(/<div style="padding:8px;background:rgba\\(0,255,136/g) || []).length;
+    return this._html.split('background:rgba(0,255,136').length - 1;
   }
 }
 
