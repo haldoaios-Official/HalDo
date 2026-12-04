@@ -129,7 +129,7 @@ The engine may recommend a switch, or request a supported platform action. It mu
 - Broadband Forum TR-369 Amendment 5 (current 2026 version): https://usp.technology/specification/
 - Ubiquiti official UniFi API: https://help.ui.com/hc/en-us/articles/30076656117655-Getting-Started-with-the-Official-UniFi-API
 - OpenWrt ubus documentation: https://openwrt.org/docs/techref/ubus
-- AVM TR-064 documentation overview: https://avm.de/service/schnittstellen/
+- AVM TR-064 documentation overview: https://avm.de/fileadmin/user_upload/Global/Service/Schnittstellen/AVM_Technical_Note_-_Konfiguration_ueber_TR-064.pdf
 - IETF SNMPv3 User-based Security Model: https://datatracker.ietf.org/doc/html/rfc3414
 - ITU IMT-2030 framework: https://www.itu.int/rec/R-REC-M.2160
 
