@@ -161,6 +161,7 @@ try {
     console.log('ANATOMY PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
   }
   assert.ok(pickedAt, 'A real on-screen click must intersect and select a loaded anatomy mesh.');
+  console.log('PASS Raycaster click selects a real visible skull mesh.');
   assert.match(await root.locator('[data-model-info]').innerText(), /Vertices.*Dreiecke/,
     'The selected mesh inspector must report geometry counts');
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
