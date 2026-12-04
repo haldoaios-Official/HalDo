@@ -54,3 +54,10 @@ The separate AI bridge registers read-only Jarvis skills for Device Hub summary 
 - No passwords, Wi-Fi PSKs, SIM PIN/PUK, vehicle VIN, registration plate, camera stream token, RTSP username/password, API key or private key may be stored in public JavaScript or LocalStorage.
 - Every write action must have a module-specific risk level. High-impact actions need native privilege, an action preview, explicit confirmation and a recorded result.
 - Browser app registrations do not prove physical pairing, device reachability, data sharing, recording or control.
+
+
+## Kanonische Gesamtplanung
+
+- [HalDo Gesamtmasterplan](../../../HALDO_MASTERPLAN.md) – Gesamtvision und verbindliche gemeinsame Architektur.
+- [Produkt-Roadmap und Geräte-Ökosystem](../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md) – detaillierte Anforderungen und Status für Router, K.I.T.T., Kamera, WLAN-/Hotspot-Parallelbetrieb und weitere Geräte.
+- [Qualitäts-/Abnahmegate](../../../docs/HALDO_APP_ACCEPTANCE_GATE.md) – verbindliche Trennung zwischen Modul vorhanden, teilweise getestet und vollständig freigegeben.
