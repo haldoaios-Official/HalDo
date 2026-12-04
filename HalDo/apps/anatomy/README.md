@@ -16,6 +16,7 @@
 - Raycaster-Picking wählt ein tatsächliches Mesh per Klick und markiert es mit einer Bounding-Box.
 - Modellwechsel, ungültige lokale GLB-Dateien und anschließende Wiederherstellung werden im Browser-Test behandelt.
 - Der Status-Overlay blockiert keine Mesh-Klicks mehr. Maus-/Touch-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt separat offen.
+- Der kosmische Sonnen-Klick ist auf die eigentliche Cosmos-Canvas begrenzt; Pointer-Ereignisse in anderen App-Fenstern dürfen nicht mehr versehentlich den KI-Chat öffnen und den 3D-Viewer überdecken.
 
 **Wichtig:** Diese Punkte beschreiben implementierte Prüf- und Laufzeitpfade, nicht bereits bestandene Tests. Erst die erfolgreich ausgeführten GitHub-Actions-Läufe liefern den Abnahmenachweis. Ein bestandener Syntaxcheck allein beweist weder einen GLB-Ladevorgang noch eine sichtbare Darstellung oder einen Mesh-Klicktreffer.
 
