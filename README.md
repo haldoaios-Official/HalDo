@@ -35,7 +35,9 @@ Ein professionelles, lebendiges Betriebssystem im Browser, das auf allen Geräte
 
 Die verbindliche Entwicklungsgrundlage, A–Z-App-Landschaft, Release-Historie, Designregeln und Prüflisten stehen in **[HALDO_MASTERPLAN.md](./HALDO_MASTERPLAN.md)**. Dieses Dokument ist vor jeder weiteren Änderung zu lesen und aktuell zu halten.
 
-Das fortlaufende Ideenregister mit recherchierten Anforderungen für Anatomie, Arztbuch, Musik, Video sowie die gemeinsame HalDo-AI-/Cyborg-Schicht steht in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Der eigenständige Assistent HalDo Jarvis AI Pro Max mit A–Z-Zielplan ist in **[docs/HALDO_JARVIS_APP_MASTERPLAN.md](./docs/HALDO_JARVIS_APP_MASTERPLAN.md)** dokumentiert. Neue Ideen werden dort als geplant dokumentiert und nicht als fertige Apps ausgegeben.
+Das fortlaufende Ideenregister mit recherchierten Anforderungen für Anatomie, Arztbuch, Musik, Video, Living Identity und das gemeinsame HalDo-AI-/Cyborg-/Geräte-Ökosystem steht in **[docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)**. Der neue Abschnitt 17 hält Router, WLAN-/Hotspot-Parallelbetrieb, K.I.T.T., Kameras, Android-Adapter, Blick-/Kopf-/Handsteuerung sowie weitere gewünschte Apps dauerhaft fest. Der eigenständige Assistent HalDo Jarvis AI Pro Max mit A–Z-Zielplan ist in **[docs/HALDO_JARVIS_APP_MASTERPLAN.md](./docs/HALDO_JARVIS_APP_MASTERPLAN.md)** dokumentiert. Neue Ideen werden als geplant erfasst und nicht als fertige Apps ausgegeben.
+
+Die zentrale Dokumentenübersicht und der verbindliche Gesamtauftrag stehen in **[Abschnitt 16 des HALDO_MASTERPLAN.md](./HALDO_MASTERPLAN.md#16-haldo-gesamtökosystem--verbindliche-nutzeranforderung-und-projektgedächtnis-04122026)**. Der tatsächliche Funktions-/Abnahmestatus wird weiterhin ausschließlich über **[docs/HALDO_APP_ACCEPTANCE_GATE.md](./docs/HALDO_APP_ACCEPTANCE_GATE.md)** geführt.
 
 ## 🤖 HalDo Jarvis AI Pro Max
 
