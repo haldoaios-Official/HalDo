@@ -1,0 +1,43 @@
+name: Validate HalDo Router AI Pro
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/router-ai-pro/**'
+      - 'scripts/test-router-ai-pro-main.mjs'
+      - '.github/workflows/validate-router-ai-pro.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/router-ai-pro/**'
+      - 'scripts/test-router-ai-pro-main.mjs'
+      - '.github/workflows/validate-router-ai-pro.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  router-ai:
+    name: Router AI syntax and main-shell browser test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Router AI JavaScript
+        run: |
+          node --check HalDo/apps/router-ai-pro/network-core.js
+          node --check HalDo/apps/router-ai-pro/haldo-router-ai-pro.js
+          node --check scripts/test-router-ai-pro-main.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test Router AI in the real HalDo main shell
+        run: node scripts/test-router-ai-pro-main.mjs
