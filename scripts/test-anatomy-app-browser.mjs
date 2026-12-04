@@ -689,7 +689,7 @@ try {
       const x=segmentBox.x+(segmentBox.width*column/10);
       const y=segmentBox.y+segmentBox.height*(.55+(.40*row/32));
       await page.mouse.click(x,y);
-      if(/Ausgewählt: (Lumbar vertebrae \\(L[1-5]\\)|Sacrum|Coccyx)/.test(await status.innerText())){lowerSpinePicked=true;break;}
+      if(/Ausgewählt: (Lumbar vertebrae \(L[1-5]\)|Sacrum|Coccyx)/.test(await status.innerText())){lowerSpinePicked=true;break;}
     }
   }
   assert.ok(lowerSpinePicked,'Raycaster must select a lower-spine mesh (lumbar vertebra, sacrum or coccyx) from the combined 26-mesh group.');
