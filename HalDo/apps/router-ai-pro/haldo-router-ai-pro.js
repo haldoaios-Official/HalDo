@@ -59,6 +59,21 @@
     }
     return false;
   }
+  function sanitizeDevices(rawDevices) {
+    var devices = (Array.isArray(rawDevices) ? rawDevices : [])
+      .map(normalizeImportedDevice).filter(Boolean).slice(0, 250);
+    var seen = Object.create(null);
+    devices.forEach(function (item) {
+      if (seen[item.id]) item.id = uid();
+      seen[item.id] = true;
+    });
+    devices.forEach(function (item) {
+      if (!item.parentId) return;
+      var parent = devices.find(function (candidate) { return candidate.id === item.parentId; });
+      if (!validParent(parent) || wouldCreateCycle(item.id, item.parentId, devices)) item.parentId = '';
+    });
+    return devices;
+  }
   function readState() {
     try {
       var raw = global.localStorage.getItem(STORAGE_KEY);
@@ -66,10 +81,7 @@
       var parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== 'object') return { devices: [], profile: 'balanced' };
       return {
-        devices: Array.isArray(parsed.devices) ? parsed.devices.filter(function (item) {
-          return item && typeof item.id === 'string' && typeof item.name === 'string' &&
-            DEVICE_TYPES.indexOf(item.type) !== -1;
-        }).slice(0, 250) : [],
+        devices: sanitizeDevices(parsed.devices),
         profile: PROFILES.some(function (item) { return item.id === parsed.profile; }) ? parsed.profile : 'balanced'
       };
     } catch (error) {
@@ -239,6 +251,8 @@
   }
 
   function exportInventory() {
+    memoryState.devices = sanitizeDevices(memoryState.devices);
+    writeState({ devices: memoryState.devices, profile: memoryState.profile });
     var payload = { schemaVersion: 1, exportedAt: new Date().toISOString(), devices: memoryState.devices };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     var url = global.URL.createObjectURL(blob);
@@ -497,7 +511,10 @@
   H.RouterAIPro = {
     version: '1.0.0',
     open: openWindow,
-    getInventory: function () { return readState().devices.slice(); },
+    getInventory: function () {
+      memoryState = readState();
+      return memoryState.devices.slice();
+    },
     getProfile: function () { return readState().profile; }
   };
 
