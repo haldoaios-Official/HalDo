@@ -11,6 +11,9 @@ Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module.
 | HalDo System Center Pro | `apps/system-center/` | `index.html` lädt das eigenständige System-Center-Modul |
 | HalDo Jarvis AI Pro Max | `apps/jarvis/` | `index.html` lädt das eigenständige Jarvis-Modul |
 | HalDo Router AI Pro Max Professional | `apps/router-ai-pro/` | `index.html` lädt Network Core und Router-App; Browser-Inventar, Profile und Adapter-Capability-Modell |
+| HalDo Shared Device Hub | `apps/device-hub/` | Gemeinsame, capability-gated Modul-/Adapterregistrierung und read-only Jarvis-/Voice-Kontext |
+| HalDo Car K.I.T.T. AI Pro Max | `apps/car-kitt/` | Eigenständige Fahrzeugprofile und lokale Wartungshistorie; Live-Telemetrie bleibt native-adapterabhängig |
+| HalDo Überwachungskamera AI Pro Max | `apps/security-camera-ai-pro/` | Eigenständige autorisierte Kamera-Metadatenverwaltung; Live-Streams benötigen ein gesichertes Gateway |
 
 ## Regeln für weitere Migrationen
 
