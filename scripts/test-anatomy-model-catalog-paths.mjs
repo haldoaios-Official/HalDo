@@ -70,7 +70,8 @@ const viewerModelPaths = [
   'models/adult_male/c5.glb',
   'models/adult_male/c6.glb',
   'models/adult_male/c7.glb',
-  'models/adult_male/t1.glb'
+  'models/adult_male/t1.glb',
+  'models/adult_male/t2.glb'
 ];
 for (const path of viewerModelPaths) {
   assert.ok(exists(path), 'Every model shown in the viewer selector must exist locally: ' + path);
