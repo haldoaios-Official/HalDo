@@ -2,27 +2,47 @@ import assert from 'node:assert/strict';
 import { chromium, request as playwrightRequest } from 'playwright';
 
 const baseURL=process.env.HALDO_PAGES_URL || 'https://haldoaios-official.github.io/HalDo/';
-const appBase=new URL('HalDo/apps/router-ai-pro/',baseURL).toString();
+const appAssets=[
+  'HalDo/apps/router-ai-pro/network-core.js',
+  'HalDo/apps/router-ai-pro/haldo-router-ai-pro.js',
+  'HalDo/apps/device-hub/haldo-device-hub.js',
+  'HalDo/apps/device-hub/haldo-ai-device-bridge.js',
+  'HalDo/apps/car-kitt/haldo-car-kitt.js',
+  'HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js'
+];
 const browser=await chromium.launch({headless:true});
 const errors=[];
 const failedRequests=[];
 const checkedResponses=[];
 try{
-  // GitHub Pages deployment runs independently of the validation workflow.
-  // Wait for this commit's new app files to become public before opening the shell.
-  const probe=await playwrightRequest.newContext();
+  // Wait for this deployment to publish every required module and the Router -> Device Hub registration.
+  const probe=await playwrightRequest.newContext({
+    extraHTTPHeaders:{'Cache-Control':'no-cache','Pragma':'no-cache'}
+  });
   let ready=false;
   let lastStatus='no response';
   for(let attempt=0;attempt<36;attempt++){
     try{
-      const response=await probe.get(appBase+'network-core.js',{timeout:10000});
-      lastStatus=response.status();
-      if(response.ok()){ready=true;break;}
+      const results=await Promise.all(appAssets.map(async asset=>{
+        const url=new URL(asset,baseURL);
+        url.searchParams.set('hubSmoke',String(attempt));
+        const response=await probe.get(url.toString(),{timeout:10000});
+        const body=await response.text();
+        return {asset,status:response.status(),ok:response.ok(),body};
+      }));
+      const missing=results.filter(item=>!item.ok);
+      const router=results.find(item=>item.asset.endsWith('/haldo-router-ai-pro.js'));
+      const hub=results.find(item=>item.asset.endsWith('/haldo-device-hub.js'));
+      lastStatus=missing.map(item=>item.asset+'='+item.status).join(', ') || 'all connected assets HTTP 200';
+      ready=missing.length===0 &&
+        !!router && router.body.includes('H.DeviceHub.registerModule') &&
+        !!hub && hub.body.includes('H.DeviceHub');
+      if(ready) break;
     }catch(error){lastStatus=error.message;}
     await new Promise(resolve=>setTimeout(resolve,5000));
   }
   await probe.dispose();
-  assert.ok(ready,'Router AI Network Core was not published by GitHub Pages after bounded retries; last status: '+lastStatus);
+  assert.ok(ready,'Device Hub, Router, K.I.T.T. and camera assets were not fully published by GitHub Pages; last status: '+lastStatus);
 
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   const page=await context.newPage();
@@ -38,7 +58,8 @@ try{
     }
   });
 
-  const response=await page.goto(baseURL,{waitUntil:'domcontentloaded',timeout:60000});
+  const liveURL=new URL(baseURL); liveURL.searchParams.set('hubSmoke',String(Date.now()));
+  const response=await page.goto(liveURL.toString(),{waitUntil:'domcontentloaded',timeout:60000});
   assert.ok(response&&response.ok(),'GitHub Pages main index must load, got '+(response&&response.status()));
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.NetworkCore&&window.HalDo.RouterAIPro&&window.HalDo.DeviceHub&&window.HalDo.CarKITT&&window.HalDo.SecurityCameraAI&&window.HalDo.AIDeviceBridge),null,{timeout:60000});
   assert.equal(await page.evaluate(()=>window.HalDo.NetworkCore.version),'1.0.0');
