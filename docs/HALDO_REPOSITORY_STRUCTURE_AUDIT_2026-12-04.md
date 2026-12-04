@@ -3,14 +3,14 @@
 **Repository:** `haldoaios-Official/HalDo`  
 **Hauptbranch:** `main`  
 **Scope:** Repository-Ordner, kanonische App-Quellen, Script-Pfade, Katalog und zugehörige Ordner-Migrations-PRs.  
-**Status:** Geprüfte Teilkorrektur; keine Behauptung, dass sämtliche noch nicht migrierten A–Z-Module bereits in App-Unterordner verschoben oder fertiggestellt sind.
+**Status:** Geprüfte Struktur- und Katalogkorrektur; der neue CI-Vertragstest ist eingebunden. GitHub Actions für den aktuellen Head `73749842c60bf6ba8f67768f9cdb93b31e362a3a` ist noch in Ausführung. Keine Behauptung, dass sämtliche noch nicht migrierten A–Z-Module bereits in App-Unterordner verschoben oder fertiggestellt sind.
 
 ## 1. Verbindliche Strukturregel
 
 - Die einzige Haupt-Shell bleibt die Repository-Root-Datei `index.html`.
 - Die bereits migrierten eigenständigen App-Quellen liegen unter `HalDo/apps/<app-id>/`.
 - Deshalb lauten die aktuellen Script-Pfade in `index.html` relativ zum Repository-Root `./HalDo/apps/<app-id>/<datei>.js`, nicht `./apps/<app-id>/...`.
-- Gemeinsame Root-Dateien wie `project-catalog.json`, `app-acceptance-evidence.json` und `app-acceptance-evidence.json` bleiben im Repository-Root. Sie werden nicht in einen App-Unterordner verschoben.
+- Gemeinsame Root-Dateien wie `project-catalog.json` und `app-acceptance-evidence.json` bleiben im Repository-Root. Sie werden nicht in einen App-Unterordner verschoben.
 - Die Ordner unter `HalDo/apps/` sind kanonische Ablageorte für migrierte Apps. Ein Ordner allein ist keine App-Fertigstellung. Nicht migrierte Root-/Inline-Module bleiben erhalten, bis ihre tatsächliche Laufzeitreferenz geprüft und eine sichere Migration abgeschlossen ist.
 
 ## 2. Auf main bestätigte kanonische App-Quellen
@@ -74,7 +74,7 @@ Viele ältere HalDo-App-Module liegen weiterhin im Root, in `js/` oder inline in
 
 ## 7. Nächste technische Prüfschritte
 
-1. Einen automatisierten Vertrags-Test für alle Shell-Script-Pfade unter `./HalDo/apps/` in die CI aufnehmen.
+1. Der automatisierte Vertragstest `scripts/test-canonical-app-folder-paths.mjs` prüft die fünf bereits migrierten Shell-Module, eindeutige Script-Pfade, Katalogsummen und das Ausbleiben des Fehlordners. Er ist in `validate-app-inventory-audit.yml` für Push- und Pull-Request-Änderungen an `HalDo/apps/**` eingebunden.
 2. Für jede weitere App die aktiven Laufzeitreferenzen ermitteln, erst dann einen kanonischen Unterordner anlegen und die alte aktive Quelle im selben getesteten Schritt entfernen.
 3. Root-/Legacy-Module, die weiterhin gebraucht werden, mit ihrem Status inventarisieren; nicht verwendete Duplikate erst nach Referenz- und Datenprüfung entfernen.
 4. App-Registry, Projektkatalog, Acceptance-Evidence, Workflow-Pfadfilter, Browser-Tests und Readmes bei jeder Migration gemeinsam aktualisieren.
