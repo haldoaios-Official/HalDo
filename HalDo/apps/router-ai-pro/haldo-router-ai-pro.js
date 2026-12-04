@@ -13,7 +13,17 @@
   if (H.RouterAIPro) return;
 
   var STORAGE_KEY = 'haldo.router-ai-pro.v1';
-  var DEVICE_TYPES = ['Router', 'Mesh-System', 'Access Point', 'Repeater', 'Switch', 'Modem', 'NAS', 'USB-/Ethernet-Adapter', 'Sonstiges'];
+  var DEVICE_TYPES = [
+    'Router', 'Mesh-System', 'Access Point', 'Repeater', 'Switch', 'Modem',
+    'NAS', 'Smartphone/Tablet', 'PC/Laptop', 'Smart-TV', 'IoT-Gerät',
+    'Drucker', 'USB-/Ethernet-Adapter', 'Sonstiges'
+  ];
+  var CONNECTION_TYPES = ['Unbekannt', 'WLAN', 'Ethernet', 'Mobilfunk', 'USB', 'Bluetooth'];
+  var MANAGEMENT_PROTOCOLS = [
+    'Nicht festgelegt', 'Nur Inventar', 'USP/TR-369', 'AVM TR-064',
+    'UniFi API', 'OpenWrt ubus', 'SNMPv3', 'Hersteller-API'
+  ];
+  var PARENT_TYPES = ['Router', 'Mesh-System', 'Access Point', 'Switch', 'Modem'];
   var PROFILES = [
     { id: 'balanced', name: 'Ausgewogen', detail: 'Stabilität und Datenverbrauch gemeinsam berücksichtigen.' },
     { id: 'performance', name: 'Leistung', detail: 'Messwerte und Latenz stärker gewichten – keine Systemumschaltung.' },
@@ -33,6 +43,21 @@
   }
   function uid() {
     return 'net-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  }
+  function validParent(device) {
+    return !!device && PARENT_TYPES.indexOf(device.type) !== -1;
+  }
+  function wouldCreateCycle(deviceId, parentId, devices) {
+    var cursor = parentId;
+    var visited = Object.create(null);
+    while (cursor) {
+      if (cursor === deviceId) return true;
+      if (visited[cursor]) return true;
+      visited[cursor] = true;
+      var parent = devices.find(function (item) { return item.id === cursor; });
+      cursor = parent && parent.parentId ? parent.parentId : '';
+    }
+    return false;
   }
   function readState() {
     try {
@@ -143,30 +168,56 @@
       '<div class="hrp-row"><button data-hrp-refresh class="primary">Status aktualisieren</button><button data-hrp-location>GPS-Standort freiwillig abfragen</button><span class="hrp-muted" data-hrp-location-result>Standort wurde noch nicht abgefragt.</span></div>';
   }
 
-  function devicesHtml() {
+  function devicesHtml(currentId) {
     var devices = memoryState.devices;
-    var options = DEVICE_TYPES.map(function (item) { return '<option value="' + escapeHtml(item) + '">' + escapeHtml(item) + '</option>'; }).join('');
+    var options = DEVICE_TYPES.map(function (item) {
+      return '<option value="' + escapeHtml(item) + '">' + escapeHtml(item) + '</option>';
+    }).join('');
+    var parentOptions = '<option value="">Kein übergeordnetes Netzwerkgerät</option>' +
+      devices.filter(function (item) {
+        return item.id !== currentId && validParent(item);
+      }).map(function (item) {
+        return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) +
+          ' · ' + escapeHtml(item.type) + '</option>';
+      }).join('');
+    var connectionOptions = CONNECTION_TYPES.map(function (item) {
+      return '<option value="' + escapeHtml(item) + '">' + escapeHtml(item) + '</option>';
+    }).join('');
+    var protocolOptions = MANAGEMENT_PROTOCOLS.map(function (item) {
+      return '<option value="' + escapeHtml(item) + '">' + escapeHtml(item) + '</option>';
+    }).join('');
     var list = devices.length ? devices.map(function (device) {
+      var parent = devices.find(function (item) { return item.id === device.parentId; });
+      var detail = [device.manufacturer, device.model].filter(Boolean).join(' · ');
       return '<div class="hrp-card hrp-device"><div><strong>' + escapeHtml(device.name) + '</strong> <span class="hrp-pill">' + escapeHtml(device.type) + '</span>' +
         '<div class="hrp-muted">' + escapeHtml(device.location || 'Kein Standort') + '</div>' +
+        (detail ? '<div class="hrp-muted">' + escapeHtml(detail) + '</div>' : '') +
+        '<div class="hrp-muted">Verbindung: ' + escapeHtml(device.connection || 'Unbekannt') +
+        ' · Verwaltung: ' + escapeHtml(device.managementProtocol || 'Nicht festgelegt') + '</div>' +
+        (parent ? '<div class="hrp-muted">Verbunden mit (Inventarzuordnung): ' + escapeHtml(parent.name) + '</div>' : '') +
         (device.managementUrl ? '<div class="hrp-muted">' + escapeHtml(device.managementUrl) + '</div>' : '') +
         (device.notes ? '<div>' + escapeHtml(device.notes) + '</div>' : '') +
-        '<div class="hrp-muted">Manuell eingetragen · keine automatische Geräteerkennung</div></div>' +
+        '<div class="hrp-muted">Nur Inventareintrag · keine Live-Verbindung bestätigt</div></div>' +
         '<div class="hrp-device-actions">' +
         (device.managementUrl ? '<button data-hrp-manage="' + escapeHtml(device.id) + '">Verwaltungsseite öffnen</button>' : '') +
         '<button data-hrp-edit="' + escapeHtml(device.id) + '">Bearbeiten</button>' +
         '<button class="danger" data-hrp-delete="' + escapeHtml(device.id) + '">Entfernen</button></div></div>';
-    }).join('') : '<div class="hrp-empty">Noch keine eigenen Geräte eingetragen. Füge hier deine Router, Mesh-Knoten, Repeater und Netzwerkadapter hinzu.</div>';
+    }).join('') : '<div class="hrp-empty">Noch keine Geräte eingetragen. Füge Router, Mesh-Knoten, Smartphones, PCs, NAS, Drucker und weitere eigene Geräte hinzu.</div>';
 
-    return '<div class="hrp-card"><h3>Eigene Netzwerk-Hardware verwalten</h3><div class="hrp-row"><button type="button" data-hrp-export>Inventar exportieren</button><label class="hrp-label">JSON-Inventar importieren <input data-hrp-import type="file" accept="application/json,.json"></label></div><form data-hrp-device-form>' +
+    return '<div class="hrp-card"><h3>Eigener Geräte- und Netzwerk-Hub</h3><div class="hrp-row"><button type="button" data-hrp-export>Inventar exportieren</button><label class="hrp-label">JSON-Inventar importieren <input data-hrp-import type="file" accept="application/json,.json"></label></div><form data-hrp-device-form>' +
       '<input type="hidden" name="id" value="">' +
       '<label class="hrp-label">Gerätename *</label><input class="hrp-field" name="name" maxlength="80" required placeholder="z. B. Heimrouter Wohnzimmer">' +
       '<div class="hrp-grid"><div><label class="hrp-label">Gerätetyp</label><select class="hrp-field" name="type">' + options + '</select></div>' +
-      '<div><label class="hrp-label">Standort</label><input class="hrp-field" name="location" maxlength="80" placeholder="z. B. Wohnzimmer"></div></div>' +
+      '<div><label class="hrp-label">Standort / Bereich</label><input class="hrp-field" name="location" maxlength="80" placeholder="z. B. Zuhause · Wohnzimmer"></div></div>' +
+      '<div class="hrp-grid"><div><label class="hrp-label">Hersteller (optional)</label><input class="hrp-field" name="manufacturer" maxlength="80" placeholder="z. B. AVM, Ubiquiti, Apple"></div>' +
+      '<div><label class="hrp-label">Modell (optional)</label><input class="hrp-field" name="model" maxlength="80" placeholder="z. B. FRITZ!Box / ThinkPad"></div></div>' +
+      '<div class="hrp-grid"><div><label class="hrp-label">Verbindungsart (Angabe)</label><select class="hrp-field" name="connection">' + connectionOptions + '</select></div>' +
+      '<div><label class="hrp-label">Vorgesehenes Verwaltungsprotokoll</label><select class="hrp-field" name="managementProtocol">' + protocolOptions + '</select></div></div>' +
+      '<label class="hrp-label">Übergeordnetes Netzwerkgerät (manuelle Topologie-Zuordnung)</label><select class="hrp-field" name="parentId">' + parentOptions + '</select>' +
       '<label class="hrp-label">Verwaltungsadresse (optional, ohne Benutzername/Passwort)</label><input class="hrp-field" name="url" type="url" maxlength="300" placeholder="http://192.168.1.1 oder https://router.example">' +
-      '<label class="hrp-label">Notiz (keine Passwörter oder Zugangsschlüssel)</label><textarea class="hrp-field" name="notes" rows="2" maxlength="240" placeholder="Modell, Serienhinweis oder Standortnotiz"></textarea>' +
+      '<label class="hrp-label">Notiz (keine Passwörter oder Zugangsschlüssel)</label><textarea class="hrp-field" name="notes" rows="2" maxlength="240" placeholder="Zusätzliche Geräteinformation"></textarea>' +
       '<div class="hrp-row"><button class="primary" type="submit" data-hrp-save>Gerät speichern</button><button type="button" data-hrp-cancel-edit hidden>Bearbeitung abbrechen</button></div>' +
-      '</form><div class="hrp-muted">Die Geräteliste wird lokal auf diesem Browser gespeichert. Sie steuert oder scannt Geräte noch nicht und synchronisiert nicht automatisch zwischen Geräten.</div></div>' +
+      '</form><div class="hrp-muted">Das Inventar wird lokal in diesem Browser gespeichert. Eltern-/Kind-Zuordnungen sind manuell gepflegte Topologie-Notizen, keine automatisch erkannten Verbindungen. Geräte werden noch nicht live gescannt, gepaart oder synchronisiert.</div></div>' +
       '<h3>Meine Geräte (' + devices.length + ')</h3><div class="hrp-list">' + list + '</div>';
   }
 
@@ -206,14 +257,22 @@
     var type = String(raw.type || '');
     var location = typeof raw.location === 'string' ? raw.location.trim() : '';
     var notes = typeof raw.notes === 'string' ? raw.notes.trim() : '';
+    var manufacturer = typeof raw.manufacturer === 'string' ? raw.manufacturer.trim() : '';
+    var model = typeof raw.model === 'string' ? raw.model.trim() : '';
+    var connection = CONNECTION_TYPES.indexOf(raw.connection) !== -1 ? raw.connection : 'Unbekannt';
+    var managementProtocol = MANAGEMENT_PROTOCOLS.indexOf(raw.managementProtocol) !== -1 ? raw.managementProtocol : 'Nicht festgelegt';
     if (!name || name.length > 80 || DEVICE_TYPES.indexOf(type) === -1 ||
-        location.length > 80 || notes.length > 240) return null;
+        location.length > 80 || notes.length > 240 ||
+        manufacturer.length > 80 || model.length > 80) return null;
     var managementUrl = '';
     try { managementUrl = safeManagementUrl(raw.managementUrl || raw.url || ''); }
     catch (_) { return null; }
+    var id = typeof raw.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(raw.id) ? raw.id : uid();
     return {
-      id: typeof raw.id === 'string' && raw.id.length <= 80 ? raw.id : uid(),
-      name: name, type: type, location: location, notes: notes,
+      id: id, name: name, type: type, location: location, notes: notes,
+      manufacturer: manufacturer, model: model, connection: connection,
+      managementProtocol: managementProtocol,
+      parentId: typeof raw.parentId === 'string' ? raw.parentId.slice(0, 80) : '',
       managementUrl: managementUrl,
       createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -231,20 +290,32 @@
       var records = Array.isArray(parsed) ? parsed : parsed && parsed.devices;
       if (!Array.isArray(records) || records.length > 250) throw new Error('Die Datei muss ein Gerätearray mit höchstens 250 Einträgen enthalten.');
       var next = memoryState.devices.slice();
+      var importedEntries = [];
+      var idMap = Object.create(null);
       var imported = 0;
       var skipped = 0;
       records.forEach(function (raw) {
         var item = normalizeImportedDevice(raw);
         if (!item) { skipped += 1; return; }
+        var originalId = item.id;
         if (next.some(function (current) { return current.id === item.id; })) item.id = uid();
+        if (originalId && !idMap[originalId]) idMap[originalId] = item.id;
+        importedEntries.push({ item: item, sourceParentId: item.parentId });
+        item.parentId = '';
         next.push(item);
         imported += 1;
       });
-      if (!writeState({ devices: next.slice(0, 250), profile: memoryState.profile })) {
+      importedEntries.forEach(function (entry) {
+        var mappedParent = idMap[entry.sourceParentId] || entry.sourceParentId;
+        var parent = next.find(function (item) { return item.id === mappedParent; });
+        if (validParent(parent) && !wouldCreateCycle(entry.item.id, mappedParent, next)) entry.item.parentId = mappedParent;
+      });
+      if (next.length > 250) throw new Error('Das Inventar würde 250 Geräte überschreiten. Bitte entferne zuerst Einträge.');
+      if (!writeState({ devices: next, profile: memoryState.profile })) {
         notify('Import konnte nicht lokal gespeichert werden.', 'error');
         return;
       }
-      notify(imported + ' Gerät(e) importiert; ' + skipped + ' ungültige Einträge übersprungen. Zugangsdaten wurden nicht übernommen.', 'success');
+      notify(imported + ' Gerät(e) importiert; ' + skipped + ' ungültige Einträge übersprungen. Unsichere Verwaltungsadressen und Zugangsdaten wurden nicht übernommen.', 'success');
       if (activeRoot && activeRoot.isConnected) {
         var tabButton = activeRoot.querySelector('[data-hrp-tab="devices"]');
         if (tabButton) tabButton.click();
@@ -276,7 +347,7 @@
     function render() {
       if (!root.isConnected) return;
       var panel = root.querySelector('[data-hrp-panel]');
-      if (tab === 'devices') panel.innerHTML = devicesHtml();
+      if (tab === 'devices') panel.innerHTML = devicesHtml(editingId);
       else if (tab === 'profiles') panel.innerHTML = profilesHtml();
       else if (tab === 'diagnostics') panel.innerHTML = diagnosticsHtml();
       else if (snapshot) panel.innerHTML = overviewHtml(snapshot, Core.recommend(snapshot, memoryState.profile), Core.getCapabilities());
@@ -318,11 +389,17 @@
         var device = memoryState.devices.find(function (item) { return item.id === button.dataset.hrpEdit; });
         if (!device) return;
         editingId = device.id;
+        render();
         var form = root.querySelector('[data-hrp-device-form]');
         form.elements.id.value = device.id;
         form.elements.name.value = device.name;
         form.elements.type.value = device.type;
         form.elements.location.value = device.location || '';
+        form.elements.manufacturer.value = device.manufacturer || '';
+        form.elements.model.value = device.model || '';
+        form.elements.connection.value = device.connection || 'Unbekannt';
+        form.elements.managementProtocol.value = device.managementProtocol || 'Nicht festgelegt';
+        form.elements.parentId.value = device.parentId || '';
         form.elements.url.value = device.managementUrl || '';
         form.elements.notes.value = device.notes || '';
         form.querySelector('[data-hrp-save]').textContent = 'Änderungen speichern';
@@ -332,9 +409,12 @@
       }
       if (button.dataset.hrpCancelEdit !== undefined) { editingId = ''; render(); return; }
       if (button.dataset.hrpDelete) {
-        if (!global.confirm('Dieses Gerät aus deinem lokalen HalDo-Inventar entfernen?')) return;
-        var remaining = memoryState.devices.filter(function (item) { return item.id !== button.dataset.hrpDelete; });
+        if (!global.confirm('Dieses Gerät aus deinem lokalen HalDo-Inventar entfernen? Zugeordnete Geräte bleiben erhalten und verlieren nur diese Elternzuordnung.')) return;
+        var removedId = button.dataset.hrpDelete;
+        var remaining = memoryState.devices.filter(function (item) { return item.id !== removedId; });
+        remaining.forEach(function (item) { if (item.parentId === removedId) item.parentId = ''; });
         if (!writeState({ devices: remaining, profile: memoryState.profile })) notify('Entfernen konnte nicht gespeichert werden.', 'error');
+        editingId = '';
         tab = 'devices'; render(); return;
       }
       if (button.hasAttribute('data-hrp-export')) { exportInventory(); return; }
@@ -358,20 +438,35 @@
       var name = String(form.elements.name.value || '').trim();
       var type = String(form.elements.type.value || '');
       var location = String(form.elements.location.value || '').trim();
+      var manufacturer = String(form.elements.manufacturer.value || '').trim();
+      var model = String(form.elements.model.value || '').trim();
+      var connection = String(form.elements.connection.value || 'Unbekannt');
+      var managementProtocol = String(form.elements.managementProtocol.value || 'Nicht festgelegt');
+      var parentId = String(form.elements.parentId.value || '');
       var notes = String(form.elements.notes.value || '').trim();
-      if (!name || name.length > 80 || DEVICE_TYPES.indexOf(type) === -1 || location.length > 80 || notes.length > 240) {
-        notify('Bitte überprüfe Gerätename, Gerätetyp und Feldlängen.', 'warning');
+      var next = memoryState.devices.slice();
+      var id = editingId || uid();
+      var previous = next.find(function (item) { return item.id === id; });
+      if (!name || name.length > 80 || DEVICE_TYPES.indexOf(type) === -1 ||
+          location.length > 80 || manufacturer.length > 80 || model.length > 80 ||
+          CONNECTION_TYPES.indexOf(connection) === -1 ||
+          MANAGEMENT_PROTOCOLS.indexOf(managementProtocol) === -1 || notes.length > 240) {
+        notify('Bitte überprüfe Gerätename, Gerätetyp, Verbindung, Verwaltungsprotokoll und Feldlängen.', 'warning');
+        return;
+      }
+      var parent = parentId ? next.find(function (item) { return item.id === parentId; }) : null;
+      if (parentId && (!validParent(parent) || wouldCreateCycle(id, parentId, next))) {
+        notify('Die Elternzuordnung ist ungültig oder würde eine Schleife in der Gerätetopologie erzeugen.', 'warning');
         return;
       }
       var managementUrl;
       try { managementUrl = safeManagementUrl(form.elements.url.value); }
       catch (error) { notify(error.message, 'error'); return; }
 
-      var next = memoryState.devices.slice();
-      var id = editingId || uid();
-      var previous = next.find(function (item) { return item.id === id; });
       var entry = {
         id: id, name: name, type: type, location: location, notes: notes,
+        manufacturer: manufacturer, model: model, connection: connection,
+        managementProtocol: managementProtocol, parentId: parentId,
         managementUrl: managementUrl,
         createdAt: previous ? previous.createdAt : new Date().toISOString(),
         updatedAt: new Date().toISOString()
