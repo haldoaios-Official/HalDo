@@ -146,7 +146,9 @@
       '<div class="hkitt-card"><div class="hkitt-muted">Aktive Fahrzeugverbindungen</div><div class="hkitt-value">0</div><div class="hkitt-muted">Noch kein nativer/OEM-Adapter gepaart</div></div>' +
       '<div class="hkitt-card"><div class="hkitt-muted">Wartungsnotizen</div><div class="hkitt-value">' + state.service.length + '</div></div>' +
       '</div><div class="hkitt-card"><h3>🧠 K.I.T.T. · HalDo AI / Jarvis</h3><p>Jarvis kann Fahrzeugprofile und Service-Notizen zusammenfassen. Live-Fahrzeugwerte werden erst nach ausdrücklicher Kopplung eines kompatiblen, authentifizierten Adapters angezeigt.</p>' +
-      '<div class="hkitt-row"><span class="hkitt-pill">' + (H.Jarvis ? 'Jarvis verfügbar' : 'Jarvis nicht geladen') + '</span><span class="hkitt-pill">' + (H.VoiceHub ? 'Voice Hub vorhanden' : 'Voice Hub nicht erkannt') + '</span></div></div>' +
+      '<div class="hkitt-row"><span class="hkitt-pill">' + (H.Jarvis ? 'Jarvis verfügbar' : 'Jarvis nicht geladen') + '</span><span class="hkitt-pill">' + (H.VoiceHub ? 'Voice Hub vorhanden' : 'Voice Hub nicht erkannt') + '</span><span class="hkitt-pill">' + (H.LivingIdentity ? 'HalDo Cyborg / Living Identity' : 'Cyborg-Visual nicht geladen') + '</span></div>' +
+      (H.AIDeviceBridge && H.LivingIdentity ? '<div class="hkitt-row" style="margin-top:9px"><button data-kitt-cyborg="friendly">Cyborg freundlich</button><button data-kitt-cyborg="listening">Cyborg zuhören</button><button data-kitt-cyborg="thinking">Cyborg denken</button></div>' : '') +
+      '<div class="hkitt-muted">Avatar-Zustände beeinflussen nur die visuelle HalDo-Präsenz, niemals Fahrzeugfunktionen.</div></div>' +
       '<div class="hkitt-warning">Sicherheitsmodus: Während der Fahrt keine komplexe Bedienung, Videoanzeige, Wartungseingabe oder Fahrzeugsteuerung. Diese Browser-Version simuliert keine Geschwindigkeit, Motordaten, Sensorwerte oder Fahrzeugaktionen.</div>';
   }
   function integrationsHtml() {
@@ -190,6 +192,11 @@
       var button = event.target.closest('button');
       if (!button) return;
       if (button.dataset.tab) { activeTab = button.dataset.tab; render(); return; }
+      if (button.dataset.kittCyborg && H.AIDeviceBridge) {
+        var visualApplied = H.AIDeviceBridge.setCyborgActivity(button.dataset.kittCyborg);
+        notify(visualApplied ? 'HalDo Cyborg: ' + button.dataset.kittCyborg : 'Living Identity nicht verfügbar.', visualApplied ? 'success' : 'warning');
+        return;
+      }
       if (button.dataset.editVehicle) {
         var vehicle = state.vehicles.find(function (item) { return item.id === button.dataset.editVehicle; });
         if (!vehicle) return;
