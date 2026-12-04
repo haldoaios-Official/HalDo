@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createHash, webcrypto } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import {
   createHumanAtlasBufferGeometry,
@@ -7,7 +9,8 @@ import {
   fetchHumanAtlasManifest,
   fetchHumanAtlasChunk,
   loadHumanAtlasPart,
-  validateHumanAtlasManifest
+  validateHumanAtlasManifest,
+  verifyHumanAtlasChunkIntegrity
 } from '../HalDo/apps/anatomy/human-atlas-adapter.js';
 
 const fixture = JSON.parse(await readFile(new URL('./fixtures/human-atlas-atlas-part.json', import.meta.url), 'utf8'));
@@ -157,6 +160,57 @@ assert.equal(geometry.boundingBox.min.x, data.bounds.min[0]);
 assert.equal(geometry.boundingBox.max.y, data.bounds.max[1]);
 assert.equal(geometry.boundingSphereComputed, true);
 assert.equal(geometry.userData.partId, 'FJ3176');
+
+const rawSha256 = createHash('sha256').update(payload).digest('hex');
+assert.equal(
+  await verifyHumanAtlasChunkIntegrity(payload, rawSha256, { cryptoImpl: webcrypto }),
+  rawSha256,
+  'The pinned raw SHA-256 must verify'
+);
+await assert.rejects(
+  () => verifyHumanAtlasChunkIntegrity(payload, '0'.repeat(64), { cryptoImpl: webcrypto }),
+  /SHA-256 mismatch/,
+  'A modified or incorrectly pinned chunk must fail closed'
+);
+await assert.rejects(
+  () => fetchHumanAtlasChunk(atlas, 0, {
+    assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+    fetchImpl: async () => new Response(payload, { status: 200 }),
+    preferGzip: false,
+    requireIntegrity: true
+  }),
+  /pinned Human-Atlas chunk integrity entry is required/,
+  'Integrity-required loading must reject a missing digest entry'
+);
+
+const gzipPayload = gzipSync(payload);
+const gzipSha256 = createHash('sha256').update(gzipPayload).digest('hex');
+const gzipAtlas = {
+  ...atlas,
+  chunks: [{
+    url: 'atlas.bin',
+    bytes: payload.byteLength,
+    gzip: 'atlas.bin.gz',
+    gzipBytes: gzipPayload.byteLength
+  }]
+};
+const gzipFetchCalls = [];
+const gzipFetchImpl = async url => {
+  gzipFetchCalls.push(String(url));
+  if (String(url).endsWith('/atlas.bin.gz')) return new Response(gzipPayload, { status: 200 });
+  if (String(url).endsWith('/atlas.bin')) return new Response(payload, { status: 200 });
+  return new Response('not found', { status: 404 });
+};
+const verifiedGzip = await fetchHumanAtlasChunk(gzipAtlas, 0, {
+  assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+  fetchImpl: gzipFetchImpl,
+  integrity: { rawSha256, gzipSha256 },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto
+});
+assert.deepEqual(Buffer.from(verifiedGzip), Buffer.from(payload));
+assert.ok(gzipFetchCalls.some(url => url.endsWith('/atlas.bin.gz')),
+  'The integrity pipeline must verify and decompress the gzip source variant');
 
 const rawDecoded = await decodeHumanAtlasChunkBytes(payload, atlas.chunks[0]);
 assert.deepEqual(Buffer.from(rawDecoded), Buffer.from(payload));
