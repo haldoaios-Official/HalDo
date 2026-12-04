@@ -9,7 +9,7 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, '27e6edd450176c939fdeb0807b527dcb3e21eb9d');
+assert.equal(triage.source.commit, '810d7cbd0564f88d041527dc31fb992eefc39a8c');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
