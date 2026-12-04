@@ -8,8 +8,8 @@ const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, '68331bd3841fd0d0dc4d87573b1b67de54085a28');
+assert.equal(triage.source.branch, 'integrate/fitness-and-core-app-folders-20261204');
+assert.equal(triage.source.commit, '3ccccd7709d9366e62015841cc76c803d7373b07');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -38,12 +38,14 @@ const dynamicIds = [
   'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','system-center'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
-assert.equal(liveRegistryIds.size, 86);
+assert.ok(baseIds.includes('fitness'), 'Fitness must be a canonical Registry ID.');
+assert.ok(!baseIds.includes('workout'), 'Workout must not remain as a duplicate Registry identity.');
+assert.equal(liveRegistryIds.size, 87);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(missingRegistryIds.length, 44);
+assert.equal(missingRegistryIds.length, 43);
 
 const records = triage.records;
-assert.equal(records.length, 44, 'Every unresolved A-Z ID must have an individual triage record');
+assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
 const ids = records.map((record) => record.id);
 assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),
