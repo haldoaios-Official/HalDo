@@ -146,6 +146,17 @@ try {
   assert.match(firstModelPath, /adult_female\/skull\.glb$/,
     'The first local model must be the repository-backed skull GLB');
   const canvas = root.locator('[data-anatomy-view] canvas').first();
+  const clickCanvasIfHit = async (targetCanvas,x,y) => {
+    const isCanvasHit = await targetCanvas.evaluate((el,point) => {
+      const top=document.elementFromPoint(point.x,point.y);
+      return top===el || el.contains(top);
+    },{x,y});
+    if(!isCanvasHit)return false;
+    await page.mouse.click(x,y);
+    assert.equal(await page.evaluate(()=>!!document.fullscreenElement),false,
+      'A mesh-picking click inside the WebGL canvas must never activate fullscreen.');
+    return true;
+  };
   const canvasBox = await canvas.boundingBox();
   assert.ok(canvasBox, 'The rendered WebGL canvas must have a measurable hit area');
   let pickedAt = null;
@@ -155,7 +166,7 @@ try {
     for (let col=1; col<=9 && !pickedAt; col++) {
       const x=canvasBox.x+(canvasBox.width*col/10);
       const y=canvasBox.y+(canvasBox.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if (/Ausgewählt:/.test(await status.innerText())) pickedAt={x,y};
     }
   }
@@ -205,7 +216,7 @@ try {
     for (let col=1; col<=9 && !atlasPickedAt; col++) {
       const x=atlasBox.x+(atlasBox.width*col/10);
       const y=atlasBox.y+(atlasBox.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if (/Ausgewählt: Atlas \(C1\)/.test(await status.innerText())) atlasPickedAt={x,y};
     }
   }
@@ -250,7 +261,7 @@ try {
     for (let col=1; col<=9 && !axisPickedAt; col++) {
       const x=axisBox.x+(axisBox.width*col/10);
       const y=axisBox.y+(axisBox.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Axis (C2)')) axisPickedAt={x,y};
     }
   }
@@ -295,7 +306,7 @@ try {
     for (let col=1; col<=9 && !c3PickedAt; col++) {
       const x=c3Box.x+(c3Box.width*col/10);
       const y=c3Box.y+(c3Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C3)')) c3PickedAt={x,y};
     }
   }
@@ -340,7 +351,7 @@ try {
     for (let col=1; col<=9 && !c4PickedAt; col++) {
       const x=c4Box.x+(c4Box.width*col/10);
       const y=c4Box.y+(c4Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C4)')) c4PickedAt={x,y};
     }
   }
@@ -385,7 +396,7 @@ try {
     for (let col=1; col<=9 && !c5PickedAt; col++) {
       const x=c5Box.x+(c5Box.width*col/10);
       const y=c5Box.y+(c5Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C5)')) c5PickedAt={x,y};
     }
   }
@@ -430,7 +441,7 @@ try {
     for (let col=1; col<=9 && !c6PickedAt; col++) {
       const x=c6Box.x+(c6Box.width*col/10);
       const y=c6Box.y+(c6Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C6)')) c6PickedAt={x,y};
     }
   }
@@ -475,7 +486,7 @@ try {
     for (let col=1; col<=9 && !c7PickedAt; col++) {
       const x=c7Box.x+(c7Box.width*col/10);
       const y=c7Box.y+(c7Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C7)')) c7PickedAt={x,y};
     }
   }
@@ -520,7 +531,7 @@ try {
     for (let col=1; col<=9 && !t1PickedAt; col++) {
       const x=t1Box.x+(t1Box.width*col/10);
       const y=t1Box.y+(t1Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Thoracic vertebrae (T1)')) t1PickedAt={x,y};
     }
   }
@@ -565,7 +576,7 @@ try {
     for (let col=1; col<=9 && !t2PickedAt; col++) {
       const x=t2Box.x+(t2Box.width*col/10);
       const y=t2Box.y+(t2Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Thoracic vertebrae (T2)')) t2PickedAt={x,y};
     }
   }
@@ -610,7 +621,7 @@ try {
     for (let col=1; col<=9 && !t3PickedAt; col++) {
       const x=t3Box.x+(t3Box.width*col/10);
       const y=t3Box.y+(t3Box.height*row/10);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if ((await status.innerText()).includes('Ausgewählt: Thoracic vertebrae (T3)')) t3PickedAt={x,y};
     }
   }
@@ -654,7 +665,7 @@ try {
     assert.ok(box,item.label+' canvas must have a measurable hit area');
     for(let row=1;row<=9&&!picked;row++){
       for(let col=1;col<=9&&!picked;col++){
-        await page.mouse.click(box.x+(box.width*col/10),box.y+(box.height*row/10));
+        await clickCanvasIfHit(canvas,box.x+(box.width*col/10),box.y+(box.height*row/10));
         picked=(await status.innerText()).includes('Ausgewählt: '+item.label);
       }
     }
@@ -716,7 +727,7 @@ try {
     for(let col=1;col<=11&&!segmentPickedAt;col++){
       const x=segmentBox.x+(segmentBox.width*col/12);
       const y=segmentBox.y+(segmentBox.height*row/12);
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       const picked=await status.innerText();
       if(/Ausgewählt:/.test(picked) && /Atlas|Axis|C[3-7]|T(?:[1-9]|1[0-2])|L[1-5]|Sacrum|Coccyx/.test(picked))segmentPickedAt={x,y,picked};
     }
@@ -727,7 +738,7 @@ try {
     for(const column of [4,5,6]){
       const x=segmentBox.x+(segmentBox.width*column/10);
       const y=segmentBox.y+segmentBox.height*(.55+(.40*row/32));
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       if(/Ausgewählt: (Lumbar vertebrae \(L[1-5]\)|Sacrum|Coccyx)/.test(await status.innerText())){lowerSpinePicked=true;break;}
     }
   }
@@ -779,7 +790,7 @@ try {
     for(let col=1;col<=17&&!(foundLeft&&foundRight&&foundSternum);col++){
       const x=thoraxBox.x+thoraxBox.width*col/18;
       const y=thoraxBox.y+thoraxBox.height*row/18;
-      await page.mouse.click(x,y);
+      await clickCanvasIfHit(canvas,x,y);
       const picked=await status.innerText();
       if(/Ausgewählt: Rippe links /.test(picked))foundLeft=true;
       if(/Ausgewählt: Rippe rechts /.test(picked))foundRight=true;
