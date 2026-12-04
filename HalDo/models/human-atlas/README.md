@@ -56,3 +56,28 @@ This is a **single-structure adapter test fixture**, not a production model pack
 The feature branch now stages one source-backed 38,220-byte raw geometry slice under `HalDo/apps/anatomy/models/human-atlas/`, with its own one-part manifest and an adjacent attribution file. The slice is BodyParts3D 4.0 Atlas/C1, part `FJ3176` / `FMA12519`, with 1,114 vertices and 1,514 triangles.
 
 The existing Anatomy runtime has a separate test action to load this one part into the same Three.js viewer through the adapter. The test is explicitly labelled as one isolated vertebra, not a whole-body atlas. Browser acceptance for this new runtime flow is pending the current GitHub Actions run.
+
+## Source chunk integrity — verified 2026-12-04
+
+The pinned source revision has now been audited in GitHub Actions for **all 30 raw chunks and all 30 gzip variants**:
+
+- Raw data: 118,300,992 bytes across 30 chunks.
+- Gzip data: 70,039,911 bytes across 30 variants.
+- Every gzip chunk was decompressed and compared byte-for-byte with its corresponding raw chunk.
+- SHA-256 was computed independently for every raw and gzip file.
+- The resulting digests and byte lengths are pinned in [source-chunk-sha256.json](./source-chunk-sha256.json).
+
+The focused workflow “Human-Atlas source manifest contract” verifies those pinned digests against the source repository and fails if a source chunk changes. The adapter now exposes the SHA-256 verifier; the chunk loader can verify both the downloaded representation and the decompressed raw bytes when passed a pinned integrity entry. The part loader can resolve an entry from an integrity manifest and fail closed when integrity is required.
+
+The isolated C1 fixture remains a separately extracted 38,220-byte sample and does **not** use the original 4,000,292-byte source chunk digest. The source digest sidecar applies to the original 30-chunk packages, not to the reduced C1 fixture.
+
+### Verified Actions evidence
+
+- Focused source-manifest and chunk-integrity workflow run #9: **SUCCESS**.
+- Full HalDo inventory/anatomy workflow run #441: **SUCCESS**.
+- The full workflow's browser test reports 8/8 Anatomy checks passed, including loading the real C1 structure through the existing HalDo viewer.
+
+### Still not certified
+
+The integrity audit proves source-byte identity and raw/gzip equivalence, not anatomical correctness. The complete 30-chunk production package is not yet staged in HalDo's runtime asset tree; the viewer still displays the 11 legacy spine GLBs or the isolated C1 test mesh. Whole-body rendering, all-system layer controls, anatomical placement/orientation, memory/performance profiling, mobile acceptance and expert anatomical review remain open.
+
