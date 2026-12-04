@@ -1,0 +1,64 @@
+name: Temporary HalDo current-branch integration validation
+
+on:
+  push:
+    branches:
+      - feat/fitness-app-migration-current-main-20261204
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Current main shell and Fitness regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check canonical app module syntax
+        run: |
+          node --check HalDo/apps/fitness-pro/fitness-pro.js
+          node --check HalDo/apps/system-center/haldo-system-center.js
+          node --check HalDo/apps/jarvis/haldo-jarvis.js
+      - name: Validate repository registry and launcher contracts
+        run: node scripts/test-app-inventory-audit.mjs
+      - name: Validate all app release gates and evidence
+        run: node scripts/test-app-acceptance-gate.mjs
+      - name: Validate unresolved A-Z source triage
+        run: node scripts/test-app-triage.mjs
+      - name: Validate project catalog and exact loaded scripts
+        run: node scripts/test-visual-assets-contract.mjs
+      - name: Test Fitness on the real main shell
+        run: node scripts/test-fitness-app-browser.mjs
+      - name: Test active storage failure handling on the main shell
+        run: node scripts/test-active-storage-callers-main-shell.mjs
+      - name: Test Safe Math and shell browser regression
+        run: node scripts/test-safe-math-engine.mjs
+      - name: Test isolated Code Editor worker
+        run: node scripts/test-code-editor-sandbox.mjs
+      - name: Test System Center main-shell browser flows
+        run: node scripts/test-system-center-main.mjs
+      - name: Test 3D Anatomy launcher contract
+        run: node scripts/test-anatomy-app-launch.mjs
+      - name: Test 3D Anatomy and local GLB browser integration
+        run: node scripts/test-anatomy-app-browser.mjs
+      - name: Test Jarvis main-shell browser flows
+        run: node scripts/test-jarvis-app-browser.mjs
+      - name: Test AI Memory storage and injection boundaries
+        run: node scripts/test-ai-memory-storage-browser.mjs
+      - name: Test Arztbuch encrypted vault browser flows
+        run: node scripts/test-arztbuch-vault-browser.mjs
+      - name: Test Arztbuch security and edge cases
+        run: node scripts/test-arztbuch-vault-edge-cases.mjs
+      - name: Test Arztbuch legacy vault compatibility
+        run: node scripts/test-arztbuch-legacy-vault-compat.mjs
+      - name: Test Arztbuch patient and case management
+        run: node scripts/test-arztbuch-patient-case-browser.mjs
