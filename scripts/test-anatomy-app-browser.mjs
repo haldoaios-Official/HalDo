@@ -46,6 +46,17 @@ try {
   await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Anatomy3D &&
     typeof window.HalDo.Anatomy3D.open3D === 'function' &&
     typeof window.HalDo.Launch === 'function'), null, {timeout:30000});
+  await page.evaluate(() => {
+    window.__haldoWindowTrace = [];
+    const originalOpen = window.HalDo.Win.open;
+    window.HalDo.Win.open = function(title, ...args) {
+      window.__haldoWindowTrace.push({
+        title:String(title),
+        stack:(new Error('HalDo.Win.open trace')).stack
+      });
+      return originalOpen.call(this,title,...args);
+    };
+  });
 
   // The global welcome is scheduled 260 ms after load. Wait for it explicitly;
   // checking count() immediately can miss it and race with the app-specific welcome.
@@ -68,7 +79,8 @@ try {
       anatomyOpen:typeof window.HalDo.Anatomy3D?.open3D,
       winOpen:typeof window.HalDo.Win?.open,
       welcomeVisible:!!document.querySelector('#haldo-v161-welcome'),
-      appWindows:[...document.querySelectorAll('.window')].map((node) => ({title:node.querySelector('.win-title')?.textContent || '',text:node.innerText.slice(0,180)})),
+      appWindows:[...document.querySelectorAll('.window')].map((node) => ({title:node.querySelector('.win-title')?.textContent || '',text:node.innerText.slice(0,180),zIndex:getComputedStyle(node).zIndex,rect:(()=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};})()})),
+      windowTrace:window.__haldoWindowTrace,
       launchHead:String(window.HalDo.Launch).slice(0,260)
     }));
     console.log('DEBUG Anatomy launch failure: ' + JSON.stringify(diagnostics));
@@ -133,6 +145,9 @@ try {
   if (!pickedAt) {
     const diagnostics = await canvas.evaluate((el) => ({
       status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      openWindowTrace:window.__haldoWindowTrace,
+      windows:[...document.querySelectorAll('.window')].map(node=>({title:node.querySelector('.win-title')?.textContent||'',zIndex:getComputedStyle(node).zIndex,active:node.classList.contains('active'),rect:(()=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};})()})),
+      pointElementChain:(()=>{const r=el.getBoundingClientRect();let n=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),a=[];while(n&&a.length<8){const r=n.getBoundingClientRect();a.push({tag:n.tagName,id:n.id,cls:String(n.className||''),z:getComputedStyle(n).zIndex,rect:{x:r.x,y:r.y,w:r.width,h:r.height}});n=n.parentElement;}return a;})(),
       pickAttempts:el.dataset.pickAttempts || 'missing',
       lastPointerDown:el.dataset.lastPointerDown || 'missing',
       lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
