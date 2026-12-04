@@ -150,3 +150,13 @@ Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei
 ## 9. CI-Nachweis Welcome und Golden Angel (04.12.2026)
 
 Die Welcome-/Golden-Angel-Codebasis wurde mit dem Push-Workflow [#47262347392](https://github.com/haldoaios-Official/HalDo/actions/runs/47262347392) erfolgreich geprüft. Der Test belegt den vorhandenen Welcome-/Build-Vertrag der Haupt-Shell und der geladenen Bewegungs-/Emblem-Module. Er belegt keine neuen persönlichen Fotoableitungen, keine vollständige 3D-Engelfigur und keine persönliche Voice-Integration.
+
+## 10. HalDo Clone Pro Max Professional – persönliche Stimme und lebendige Avatar-Verwaltung
+
+Der eigenständige Produktplan steht in [HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Die Clone-App ist als geplante Migration der vorhandenen Legacy-Seite haldo-clone.html dokumentiert, nicht als bereits vollständig integrierte App.
+
+Die gemeinsame HalDo-Identität soll mit persönlichen Bildern und einer eigenen, verifizierten Stimme in Welcome, Jarvis, Cyborg, Musik-/Videostudio, Anatomie/Arztbuch und den weiteren passenden A–Z-Apps auftreten. Der gemeinsame Voice Hub/AI Voice Core bleibt der einzige Sprachtransport; Living Identity bleibt die Darstellung. Clone Pro Max verwaltet persönliche Profile und Freigaben, nicht eine zweite Chat-/Voice-Infrastruktur.
+
+Die Legacy-Seite zeigt derzeit nur begrenzte 2D-Canvas-Effekte und eine grobe Audiopegel-Mundbewegung. Die Browser-Spracherkennung und TTS-Fallback sind deutsch eingestellt. Die feste Voice-ID ist nicht als persönliche Stimme verifiziert. Legacy-Cloud- und Provider-Key-Pfade sind vor weiterer Verwendung sicherheitskritisch zu bereinigen.
+
+Die aktuellen Providerrecherchen zeigen konkrete Sprachgrenzen: Kurdish TTS & STT nennt Sorani/Kurmanji/Badini und 23 weitere TTS-Sprachen, aber nicht Gorani/Hawrami oder Latein; ElevenLabs Professional Voice Clone verlangt die Verifizierung der eigenen Stimme, schließt Sorani für diese Clone-Erstellung aus und unterstützt dort keinen Gesang. Diese Funktionen müssen durch echte Engine-/Sprachtests getrennt nachgewiesen werden.
