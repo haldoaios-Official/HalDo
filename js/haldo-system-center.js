@@ -42,7 +42,6 @@
     'shopping': ['Shopping'],
     'timer': ['TimerApp'],
     'translator': ['Translator'],
-    'workout': ['Workout', 'Fitness'],
     'password': ['PassGen'],
     'clipboard': ['Clipboard'],
     'pomodoro': ['Pomodoro'],
