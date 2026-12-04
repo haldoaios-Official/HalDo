@@ -209,7 +209,7 @@ Dieser Nachtrag ergänzt die älteren Momentaufnahmen. Die frühere 86-App-Zähl
 
 ### Jarvis-Bestandsbefund
 
-`js/haldo-jarvis.js` registriert `jarvis` als eigenständige App in A und stellt eine eigene Oberfläche mit Übersicht, Befehlen, Fähigkeiten, Sitzungsaktivität und Einstellungen bereit. Der erste lokale Kern nutzt den vorhandenen Voice Hub, den zentralen App-Launcher und den gemeinsamen Fenster-/Speicherdienst. Lokale Befehle und die Skill-Risikostufen safe/confirm/blocked werden separat getestet. Das beweist weder ein vollständiges KI-Backend noch Langzeitgedächtnis, autonome Agenten, Smart-Home-/IoT-Steuerung oder Windows-Admin-Zugriffe.
+`HalDo/apps/jarvis-ai-pro-max/haldo-jarvis.js` registriert `jarvis` als eigenständige App in A und stellt eine eigene Oberfläche mit Übersicht, Befehlen, Fähigkeiten, Sitzungsaktivität und Einstellungen bereit. Der erste lokale Kern nutzt den vorhandenen Voice Hub, den zentralen App-Launcher und den gemeinsamen Fenster-/Speicherdienst. Lokale Befehle und die Skill-Risikostufen safe/confirm/blocked werden separat getestet. Das beweist weder ein vollständiges KI-Backend noch Langzeitgedächtnis, autonome Agenten, Smart-Home-/IoT-Steuerung oder Windows-Admin-Zugriffe.
 
 **Daten- und Verantwortungsgrenze:** Bestehende HalDo-Apps bleiben Eigentümer ihrer Fachdaten. Jarvis leitet freigegebene Aktionen weiter und baut keine konkurrierende Kopie von Tasks, Kalender, Arztbuch oder Medienprojekten. API-Geheimnisse gehören nicht in die öffentliche Frontend-Datei. Ein konfigurierter HTTPS-Endpunkt ist kein Nachweis seiner Erreichbarkeit.
 
