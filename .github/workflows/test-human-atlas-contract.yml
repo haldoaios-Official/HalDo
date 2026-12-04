@@ -28,3 +28,5 @@ jobs:
         run: node --check HalDo/apps/anatomy/human-atlas-adapter.js
       - name: Validate real sample and both complete pinned source manifests
         run: node scripts/test-human-atlas-adapter.mjs
+      - name: Audit SHA-256 and raw/gzip equivalence for all 30 source chunks
+        run: node scripts/audit-human-atlas-chunks.mjs
