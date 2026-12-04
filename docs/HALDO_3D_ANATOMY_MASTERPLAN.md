@@ -292,9 +292,9 @@ Die Daten sind in 15 Chunks aufgeteilt. Die Quell-README nennt ca. 34 MB männli
 
 ## 11. HalDo-Pfadkorrektur und CI-Nachweis (04.12.2026)
 
-- Weiblicher Profilpfad in \`catalog.js\` und \`models/catalog.js\` korrigiert auf den tatsächlich vorhandenen verschachtelten Ordner \`./models/adult_male/adult_female\`.
-- Beide bestehenden Loader-Kopien lösen URLs jetzt über \`modelPath(profileId, boneId)\` aus dem jeweiligen Katalog auf.
-- \`scripts/test-anatomy-model-catalog-paths.mjs\` prüft männlichen/weiblichen Beispielpfad, fehlenden Top-Level-Pfad, das verschachtelte \`baby.glb\`-Verzeichnis, existierende Dateien und Katalognutzung durch beide Loader.
+- Der weibliche Profilpfad ist in der einzigen kanonischen Datei models/catalog.js auf den tatsächlich vorhandenen verschachtelten Ordner ./models/adult_male/adult_female korrigiert.
+- Die sieben byteidentischen Root-Spiegeldateien (base-bones.js, catalog.js, custom-loader.js, extended-bones.js, loader.js, package.js, procedural.js) wurden nach Referenzprüfung entfernt. Die sieben kanonischen Module bleiben unter models/.
+- scripts/test-anatomy-model-catalog-paths.mjs prüft nun ausschließlich den kanonischen models/-Satz und verhindert die Wiedereinführung der Root-Duplikate.
 - Die Inventar-/Anatomie-Hauptprüfung [#47263191723](https://github.com/haldoaios-Official/HalDo/actions/runs/47263191723) wurde erfolgreich mit allen Schritten abgeschlossen. Der neue Pfadtest, der Anatomy-Launcher-Vertrag, der 3D-Viewer-Browsertest, System Center und Jarvis-/Memory-Regressionsprüfungen sind darin enthalten.
 
 **Grenze des Nachweises:** Der erfolgreiche Test belegt die aktuellen Pfade und den bestehenden 11-Modell-Viewer. Er belegt weder die vollständige Körperabdeckung noch den Human-Atlas- oder Open-Anatomy-Import; beide Körperkandidaten sind noch nicht in HalDo geladen.
@@ -406,3 +406,21 @@ BodyParts3D gibt die Datenlizenz aktuell als CC BY 4.0 an und verlangt Attributi
 7. Erst nach bestandener Browser-/Mobil-/Lizenzprüfung den Haupt-Viewer ersetzen; die aktuelle Teilansicht bis dahin als Fallback erhalten.
 
 **Freigabegrenze:** Eine sichtbare Ganzkörperoberfläche allein genügt nicht. Für jede beworbene Schicht müssen echte, zuordenbare Meshes und eine Quellenkette vorhanden sein. Fehlende Organe/Strukturen bleiben sichtbar als fehlend. Die App bleibt bis zur Strukturabdeckung und fachlichen Prüfung unvollständig.
+
+## 13. Bereinigung identischer Root-Spiegelmodule (04.12.2026)
+
+Ein Git-Blob-Vergleich hat sieben Anatomie-Hilfsmodule im Repository-Root und unter models/ als byteidentische Paare nachgewiesen. Code-/Referenzsuche ergab keine produktive Einbindung der Root-Kopien: index.html lädt sie nicht, und außerhalb der Root-Kopien selbst sowie des alten Pfadtests gab es keine Verbraucher. Die Root-Loader referenzierten jeweils nur die ebenfalls gespiegelte Root-Variante von catalog.js/package.js.
+
+| Entfernte Root-Datei | Kanonische Datei | Identischer Git-Blob-SHA |
+|---|---|---|
+| base-bones.js | models/base-bones.js | f87c95f8bed13cbcdfb4e499bd502023f0bf0f0a |
+| catalog.js | models/catalog.js | 462a7017c08c75abe66012fad4facf1554f86204 |
+| custom-loader.js | models/custom-loader.js | 396968e753bfa9536f8149a30007d97297e35cd0 |
+| extended-bones.js | models/extended-bones.js | 7546b9d197138038ae6845178ea5f4f97107dd39 |
+| loader.js | models/loader.js | 3bb0df33dd635e5fbccece062b3e3eef3149d829 |
+| package.js | models/package.js | 3a29cb78d9c695fb886ff503ca979f74deedba23 |
+| procedural.js | models/procedural.js | e9f001362a825046d6b1091d410f468bbbd3bd02 |
+
+Die kanonischen Module unter models/ behalten ihre relativen Imports (./catalog.js, ./package.js). Der Anatomy-Pfadtest liest jetzt nur noch diesen Satz und verlangt ausdrücklich, dass die sieben Root-Spiegeldateien nicht wieder auftauchen.
+
+**Wichtige Grenze:** Diese Bereinigung vereinheitlicht die Dateiquellen, integriert den Modell-Loader aber noch nicht in den Haupt-Viewer. models/manifest.json und models/sources.json fehlen weiterhin; index.html verwendet weiterhin den Inline-Viewer mit elf ausgewählten GLB-Pfaden. Die sieben Helfermodule bleiben daher ein kanonischer, derzeit noch nicht vollständig in den Haupt-Viewer eingebundener Modell-Unterbau. Ein eigener App-Ordner HalDo/apps/anatomy/ ist ebenfalls noch nicht angelegt. Der detaillierte männliche Ganzkörperatlas, weiche Gewebe, Organe sowie vollständige weibliche und altersgerechte Profile bleiben offen.

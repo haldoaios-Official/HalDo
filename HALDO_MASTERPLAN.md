@@ -83,7 +83,7 @@ Die folgenden Einträge sind aus dem aktuellen Repository-Dateibaum und den zule
 - `tasks.js`, `todo.js`, `notes.js`, `sticky-notes.js`, `kalender.js`, `gewohnheiten.js`, `projekte.js`, `produktiv.js`, `pomodoro.js`, `arbeitszeit.js`, `statistik.js`
 
 ### Gesundheit, Medizin und Pflege
-- `arztbuch.js`, `gesundheit.js`, `labor.js`, `fitness.js`, `bmi.js`, `atem.js`, `schlaf.js`, `wasser.js`, `stimmung.js`, `notfall.js`, `spiegel.js`, `base-bones.js`, `extended-bones.js`, `models/` und `js/haldo-human-3d-engine.js`
+- arztbuch.js, gesundheit.js, labor.js, fitness.js, bmi.js, atem.js, schlaf.js, wasser.js, stimmung.js, notfall.js, spiegel.js, models/base-bones.js, models/extended-bones.js, models/ und js/haldo-human-3d-engine.js
 - Fachliche Vollständigkeit, Datenschutz, sichere Speicherung und medizinische Grenzen müssen gesondert geprüft werden.
 
 ### Alltag, Finanzen, Mobilität und Zuhause
@@ -647,7 +647,7 @@ Der vollständige anatomische Ausbau ist in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md
 - \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek.
 - Der rekursiv gezählte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 männliche Einzelteile, 179 weiblich einsortierte Einzelteile und 178 Einzelteile im Verzeichnis \`adult_female/baby.glb/\`. Das ist ein Knochen-Teilebestand und kein vollständiger menschlicher Körper.
 - \`models/manifest.json\` und \`models/sources.json\` fehlen. Ohne Asset-/Lizenzbeleg darf kein Profil als vollständig bereit markiert werden.
-- Ein nachgewiesener weiblicher Profilpfadfehler wurde in \`catalog.js\`/ \`models/catalog.js\` korrigiert; beide Loader verwenden jetzt den jeweiligen gemeinsamen Katalogpfad.
+- Der weibliche Profilpfad ist in models/catalog.js korrigiert. Sieben byteidentische Root-Spiegelmodule wurden entfernt; models/ enthält den einzigen kanonischen Satz von Anatomie-Hilfsmodulen. models/loader.js ist noch nicht im Haupt-Viewer integriert, weil models/manifest.json und models/sources.json fehlen.
 - Der neue Test \`scripts/test-anatomy-model-catalog-paths.mjs\` prüft die Profile-/Loaderpfade. Der Inventar-/Anatomie-CI-Workflow führt diesen Test vor den Launcher-/Browser-Tests aus.
 
 **Ziel:** vollständige erwachsene männliche und weibliche Körper mit Haut/ohne Haut, Schichten, Faszien, Fett, Muskelgruppen, vollständigem Skelett, Gelenken, Organen, Gefäßen, Nerven und allen relevanten Organsystemen; zusätzliche Kinder-/Säuglingsprofile ausschließlich mit passenden Altersmodellen. Die persönliche HalDo-Männerfigur erhält eine separate Gesicht-/Avatar-Schicht auf einem anatomisch geprüften Modell und wird nicht als individueller medizinischer Körperscan dargestellt.

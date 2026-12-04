@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b58239942f29712fb0468b8db4fdfd1d21afc318",
+    "commit": "d93a71d8bb96b22bf87b51af4bf4a68c87746262",
     "ref": "main"
   },
-  "fileCount": 835,
+  "fileCount": 828,
   "statusCounts": {
-    "quality-tooling": 47,
-    "repository-source": 170,
+    "quality-tooling": 46,
+    "repository-source": 164,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4764
+      "size": 4682
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -263,13 +263,6 @@
       "size": 6177
     },
     {
-      "path": "base-bones.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 3128
-    },
-    {
       "path": "beep-notify.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -326,13 +319,6 @@
       "size": 1984
     },
     {
-      "path": "catalog.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 622
-    },
-    {
       "path": "chat.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -373,13 +359,6 @@
       "area": "Repository und Konfiguration",
       "status": "repository-source",
       "size": 22794
-    },
-    {
-      "path": "custom-loader.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 1391
     },
     {
       "path": "cyborg.html",
@@ -463,7 +442,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 35664
+      "size": 37778
     },
     {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -526,14 +505,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 119138
+      "size": 119278
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 17047
+      "size": 17755
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -618,13 +597,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 8188
-    },
-    {
-      "path": "extended-bones.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 8862
     },
     {
       "path": "ezidi.js",
@@ -715,7 +687,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 87498
+      "size": 87619
     },
     {
       "path": "haldo-ai-chat.js",
@@ -869,7 +841,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 4258
+      "size": 4743
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1241,13 +1213,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 4184
-    },
-    {
-      "path": "loader.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 2250
     },
     {
       "path": "logo.png",
@@ -5142,13 +5107,6 @@
       "size": 4499
     },
     {
-      "path": "package.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "quality-tooling",
-      "size": 15895
-    },
-    {
       "path": "passwort.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -5189,13 +5147,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 13374
-    },
-    {
-      "path": "procedural.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 19478
     },
     {
       "path": "produktiv.js",
@@ -5363,7 +5314,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2831
+      "size": 4218
     },
     {
       "path": "scripts/test-app-acceptance-gate.mjs",

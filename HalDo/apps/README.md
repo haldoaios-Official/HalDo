@@ -28,6 +28,10 @@ Der Shared Device Hub ist ein Dienst, nicht eine App. Router AI, K.I.T.T. und Ü
 Der Android-Probe-Code befindet sich außerhalb der Browser-App-Module unter `HalDo/native/android/wifi-capability-adapter/`; er darf nicht mit dem Browser-Code oder einem ausgelieferten Android-Host verwechselt werden.
 
 
+
+
+**3D Anatomie:** Ein eigener kanonischer App-Ordner HalDo/apps/anatomy/ ist noch nicht vorhanden. Die Modell-Hilfsmodule haben ihren einzigen Quellpfad unter models/; der aktuelle Haupt-Viewer bleibt ein Inline-Modul in index.html. Erst nach vollständiger Manifest-/Quellenregistrierung, Loader- und Browserprüfung wird die Fach-App kontrolliert nach HalDo/apps/anatomy/ migriert. Die fehlenden Modellprofile und vollständige Anatomieschichten gelten bis dahin nicht als fertig.
+
 ## Weitere Fach-Masterpläne
 
 - Welcome/Living Identity und persönliche HalDo-Bild-/Voice-Integration: `../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md`

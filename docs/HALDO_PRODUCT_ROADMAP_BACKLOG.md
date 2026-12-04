@@ -855,7 +855,7 @@ Vier persönliche Referenzansichten (Portrait, Seitenprofil, Selfie und Dreivier
 - Die acht statischen Karten in \`organInfo\` sind Text-/Lernkarten, keine 3D-Organmodelle.
 - \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek. Organe werden im Standalone-Code als Mesh-Gruppe gesammelt, haben aber keinen eigenen UI-Schalter.
 - Der rekursiv geprüfte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 direkt im männlichen Ordner, 179 im verschachtelten weiblichen Ordner und 178 einzelne Dateien im Verzeichnis \`adult_female/baby.glb/\`. Das sind Teilmodelle, kein vollständiger Körper.
-- Die weiblichen GLB-Dateien lagen verschachtelt und der Katalog zeigte auf einen nicht vorhandenen Top-Level-Pfad. Der Profilpfad wurde in \`catalog.js\` und \`models/catalog.js\` auf den tatsächlich vorhandenen Ordner korrigiert; beide Loader verwenden jetzt \`modelPath()\` aus dem jeweiligen Katalog.
+- Die weiblichen GLB-Dateien liegen verschachtelt; der einzige kanonische Profilkatalog models/catalog.js zeigt auf den tatsächlich vorhandenen Ordner. Byteidentische Root-Spiegel von sieben Anatomie-Hilfsmodulen wurden entfernt; die kanonischen Quellen verbleiben unter models/. models/loader.js nutzt models/catalog.js, ist aber mangels models/manifest.json und models/sources.json noch nicht als vollständige Haupt-Viewer-Integration aktiv.
 - \`models/manifest.json\` und \`models/sources.json\` fehlen weiterhin. Ohne geprüfte Asset-Quellen/Lizenzen darf der Bestand nicht als ready markiert werden.
 - Ein zusätzlicher Pfadvertragstest wurde angelegt: \`scripts/test-anatomy-model-catalog-paths.mjs\`; der Hauptworkflow führt ihn vor dem Anatomy-Launcher-/Browser-Test aus.
 

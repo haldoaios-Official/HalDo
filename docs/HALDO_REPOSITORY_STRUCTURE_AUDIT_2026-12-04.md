@@ -166,3 +166,9 @@ Diese Zahlen beweisen keine 149 fehlerhaften Ordner. Ein Teil der Root-JavaScrip
 7. Erst nach bestandener Prüfung die alte Root-Quelle entfernen.
 
 **Aktueller Migrationsstatus:** Die acht bereits eingerichteten App-Unterordner und elf Script-Pfade sind strukturell konsistent. Die A–Z-weite Migration des übrigen Root-Bestands ist offen und wird appweise fortgesetzt; die Strukturprüfung darf nicht als vollständige A–Z-Ordnermigration ausgegeben werden.
+
+## 11. Anatomie-Spiegelmodule auf eine Quelle reduziert
+
+Die sieben byteidentischen Root-/models-Paare wurden nach Prüfung ihrer Verbraucher auf eine einzige Quelle reduziert. Die Root-Kopien wurden gelöscht; die models/-Varianten bleiben bestehen. Details, SHA-Nachweise und Abgrenzung zur noch offenen Haupt-Viewer-/App-Ordner-Migration stehen im 3D-Anatomie-Masterplan, Abschnitt 13.
+
+Dies ist eine begrenzte Duplikatbereinigung, keine Fertigstellung der Anatomie-App. Der Haupt-Viewer nutzt weiterhin elf ausgewählte GLB-Dateien inline in index.html; models/manifest.json, models/sources.json und HalDo/apps/anatomy/ fehlen weiterhin. Die anatomischen Ganzkörper- und Gewebeschichten bleiben offen.
