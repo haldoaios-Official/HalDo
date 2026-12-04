@@ -164,15 +164,39 @@ try {
   console.log('PASS Raycaster click selects a real visible skull mesh.');
   assert.match(await root.locator('[data-model-info]').innerText(), /Vertices.*Dreiecke/,
     'The selected mesh inspector must report geometry counts');
-  const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
-  assert.ok(secondModelPath && secondModelPath !== firstModelPath, 'The catalog must expose a second distinct local model');
+  const secondModelPath = 'models/adult_male/c1_atlas.glb';
+  const secondOption = selector.locator('option').filter({has:undefined});
+  assert.equal(await selector.locator('option[value="' + secondModelPath + '"]').count(), 1,
+    'The selector must expose the original local Atlas (C1) GLB');
+  assert.match(await selector.locator('option[value="' + secondModelPath + '"]').innerText(), /Atlas \\(C1\\)/,
+    'The Atlas model must have a human-readable anatomical label');
   await selector.selectOption(secondModelPath);
   await page.waitForFunction((expectedPath) => {
     const info = document.querySelector('.hdx-root [data-model-info]');
-    return info && info.textContent.includes('Geladen: ' + expectedPath);
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && /3D-Modell sichtbar: Atlas \\(C1\\)/.test(state.textContent || '');
   }, secondModelPath, {timeout:30000});
-  assert.match(await status.innerText(), /3D-Modell sichtbar und interaktiv geladen/,
-    'Selecting another local GLB must replace the active model');
+  const atlasCounts = await root.locator('[data-model-info]').evaluate((el) => ({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount)
+  }));
+  assert.ok(atlasCounts.meshes > 0 && atlasCounts.vertices === 1011 && atlasCounts.triangles === 1434,
+    'Atlas (C1) must load its real mesh with 1,011 vertices and 1,434 triangles');
+  let atlasPickedAt = null;
+  const atlasBox = await canvas.boundingBox();
+  assert.ok(atlasBox, 'Atlas WebGL canvas must have a measurable hit area');
+  for (let row=1; row<=9 && !atlasPickedAt; row++) {
+    for (let col=1; col<=9 && !atlasPickedAt; col++) {
+      const x=atlasBox.x+(atlasBox.width*col/10);
+      const y=atlasBox.y+(atlasBox.height*row/10);
+      await page.mouse.click(x,y);
+      if (/Ausgewählt: Atlas \\(C1\\)/.test(await status.innerText())) atlasPickedAt={x,y};
+    }
+  }
+  assert.ok(atlasPickedAt, 'A real on-screen click must select the Atlas (C1) mesh.');
+  console.log('PASS Atlas (C1) loads with 1,011 vertices / 1,434 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
   await root.locator('[data-model-file]').setInputFiles({
