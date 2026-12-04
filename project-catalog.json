@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "e71e519a67bc402928aef6f8ca40f00e1b52a579",
-    "ref": "refactor/haldo-app-folders-core-pair-20261204"
+    "commit": "164c34a27db4c0f10d984d5c29be1268f967c9e8",
+    "ref": "feat/fitness-app-migration-current-main-20261204"
   },
-  "fileCount": 803,
+  "fileCount": 808,
   "statusCounts": {
-    "quality-tooling": 39,
+    "quality-tooling": 41,
     "repository-source": 163,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
-    "documentation": 21,
-    "loaded-in-shell": 9,
+    "documentation": 23,
+    "loaded-in-shell": 10,
     "main-entry": 1
   },
   "entries": [
@@ -36,7 +36,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3799
+      "size": 4030
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -58,6 +58,125 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 762
+    },
+    {
+      "path": "HALDO_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Repository und Konfiguration",
+      "status": "documentation",
+      "size": 53236
+    },
+    {
+      "path": "HalDo-main/js/haldo-human-3d-engine.js",
+      "type": "JavaScript",
+      "area": "JavaScript-App- und Modulquellen",
+      "status": "repository-source",
+      "size": 52306
+    },
+    {
+      "path": "HalDo/README.md",
+      "type": "Markdown",
+      "area": "HalDo App-Architektur",
+      "status": "documentation",
+      "size": 1908
+    },
+    {
+      "path": "HalDo/apps/README.md",
+      "type": "Markdown",
+      "area": "HalDo App-Architektur",
+      "status": "documentation",
+      "size": 695
+    },
+    {
+      "path": "HalDo/apps/fitness-pro/README.md",
+      "type": "Dokumentation",
+      "area": "HalDo App-Module",
+      "status": "documentation",
+      "size": 2127
+    },
+    {
+      "path": "HalDo/apps/fitness-pro/fitness-pro.js",
+      "type": "JavaScript-App-Modul",
+      "area": "HalDo App-Module",
+      "status": "loaded-in-shell",
+      "size": 5616
+    },
+    {
+      "path": "HalDo/apps/jarvis/README.md",
+      "type": "Markdown",
+      "area": "HalDo Jarvis AI Pro Max",
+      "status": "documentation",
+      "size": 1008
+    },
+    {
+      "path": "HalDo/apps/jarvis/haldo-jarvis.js",
+      "type": "JavaScript",
+      "area": "HalDo Jarvis AI Pro Max",
+      "status": "loaded-in-shell",
+      "size": 30306
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo Musik Studio Pro",
+      "status": "documentation",
+      "size": 1456
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
+      "type": "JavaScript",
+      "area": "HalDo Musik Studio Pro",
+      "status": "loaded-in-shell",
+      "size": 6843
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/music-studio-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo Musik Studio Pro",
+      "status": "loaded-in-shell",
+      "size": 69464
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
+      "type": "JavaScript",
+      "area": "HalDo Musik Studio Pro",
+      "status": "repository-source",
+      "size": 18484
+    },
+    {
+      "path": "HalDo/apps/system-center/README.md",
+      "type": "Markdown",
+      "area": "HalDo System Center Pro",
+      "status": "documentation",
+      "size": 1039
+    },
+    {
+      "path": "HalDo/apps/system-center/haldo-system-center.js",
+      "type": "JavaScript",
+      "area": "HalDo System Center Pro",
+      "status": "loaded-in-shell",
+      "size": 66064
+    },
+    {
+      "path": "HalDo/apps/video-studio-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo Video Studio Pro",
+      "status": "documentation",
+      "size": 1005
+    },
+    {
+      "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo Video Studio Pro",
+      "status": "loaded-in-shell",
+      "size": 34915
+    },
+    {
+      "path": "README.md",
+      "type": "Markdown",
+      "area": "Repository und Konfiguration",
+      "status": "documentation",
+      "size": 3128
     },
     {
       "path": "ai-avatar.js",
@@ -113,7 +232,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 11260
+      "size": 11557
     },
     {
       "path": "app-manager.js",
@@ -431,13 +550,6 @@
       "size": 111215
     },
     {
-      "path": "docs/architecture/ADR-0001-music-project-zip-library.md",
-      "type": "Markdown",
-      "area": "Dokumentation und Architektur",
-      "status": "documentation",
-      "size": 22084
-    },
-    {
       "path": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -449,7 +561,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 9502
+      "size": 10726
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -459,11 +571,18 @@
       "size": 18596
     },
     {
+      "path": "docs/HALDO_APP_INVENTORY_AUDIT_2026-12-04.md",
+      "type": "App-Inventar-Prüfbericht",
+      "area": "Dokumentation und Qualitätsnachweise",
+      "status": "documentation",
+      "size": 5389
+    },
+    {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 18355
+      "size": 18962
     },
     {
       "path": "docs/HALDO_CORE_APPS_GAP_ANALYSIS.md",
@@ -494,13 +613,6 @@
       "size": 75745
     },
     {
-      "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
-      "type": "Markdown",
-      "area": "Dokumentation und Architektur",
-      "status": "documentation",
-      "size": 3087
-    },
-    {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -508,11 +620,25 @@
       "size": 5964
     },
     {
+      "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 3087
+    },
+    {
       "path": "docs/HALDO_STORAGE_CONTRACT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3177
+    },
+    {
+      "path": "docs/architecture/ADR-0001-music-project-zip-library.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 22084
     },
     {
       "path": "docs/visual-identity/README.md",
@@ -648,13 +774,6 @@
       "size": 3394
     },
     {
-      "path": "HALDO_MASTERPLAN.md",
-      "type": "Markdown",
-      "area": "Repository und Konfiguration",
-      "status": "documentation",
-      "size": 54186
-    },
-    {
       "path": "haldo-ai-chat.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -680,7 +799,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 28040
+      "size": 27902
     },
     {
       "path": "haldo-clone.html",
@@ -704,13 +823,6 @@
       "size": 4018734
     },
     {
-      "path": "HalDo-main/js/haldo-human-3d-engine.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 52306
-    },
-    {
       "path": "haldo-os.html",
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
@@ -723,90 +835,6 @@
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
       "size": 4018734
-    },
-    {
-      "path": "HalDo/apps/jarvis/haldo-jarvis.js",
-      "type": "JavaScript",
-      "area": "HalDo Jarvis AI Pro Max",
-      "status": "loaded-in-shell",
-      "size": 30306
-    },
-    {
-      "path": "HalDo/apps/jarvis/README.md",
-      "type": "Markdown",
-      "area": "HalDo Jarvis AI Pro Max",
-      "status": "documentation",
-      "size": 1008
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
-      "type": "JavaScript",
-      "area": "HalDo Musik Studio Pro",
-      "status": "loaded-in-shell",
-      "size": 6843
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/music-studio-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo Musik Studio Pro",
-      "status": "loaded-in-shell",
-      "size": 69464
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/README.md",
-      "type": "Markdown",
-      "area": "HalDo Musik Studio Pro",
-      "status": "documentation",
-      "size": 1456
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
-      "type": "JavaScript",
-      "area": "HalDo Musik Studio Pro",
-      "status": "repository-source",
-      "size": 18484
-    },
-    {
-      "path": "HalDo/apps/README.md",
-      "type": "Markdown",
-      "area": "HalDo App-Architektur",
-      "status": "documentation",
-      "size": 603
-    },
-    {
-      "path": "HalDo/apps/system-center/haldo-system-center.js",
-      "type": "JavaScript",
-      "area": "HalDo System Center Pro",
-      "status": "loaded-in-shell",
-      "size": 66064
-    },
-    {
-      "path": "HalDo/apps/system-center/README.md",
-      "type": "Markdown",
-      "area": "HalDo System Center Pro",
-      "status": "documentation",
-      "size": 1039
-    },
-    {
-      "path": "HalDo/apps/video-studio-pro/README.md",
-      "type": "Markdown",
-      "area": "HalDo Video Studio Pro",
-      "status": "documentation",
-      "size": 1005
-    },
-    {
-      "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo Video Studio Pro",
-      "status": "loaded-in-shell",
-      "size": 34915
-    },
-    {
-      "path": "HalDo/README.md",
-      "type": "Markdown",
-      "area": "HalDo App-Architektur",
-      "status": "documentation",
-      "size": 1810
     },
     {
       "path": "heatmap.js",
@@ -851,13 +879,6 @@
       "size": 10536
     },
     {
-      "path": "index_alt.html",
-      "type": "HTML",
-      "area": "Eigenständige App-Einstiege",
-      "status": "standalone-entry",
-      "size": 54961
-    },
-    {
       "path": "index-v153.html",
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
@@ -883,7 +904,14 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1004523
+      "size": 1002488
+    },
+    {
+      "path": "index_alt.html",
+      "type": "HTML",
+      "area": "Eigenständige App-Einstiege",
+      "status": "standalone-entry",
+      "size": 54961
     },
     {
       "path": "init.js",
@@ -891,6 +919,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 3841
+    },
+    {
+      "path": "js/HeadTTS-main.zip",
+      "type": "Datei",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "repository-file",
+      "size": 1121452
     },
     {
       "path": "js/haldo-angel-emblem.js",
@@ -926,13 +961,6 @@
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
       "size": 7655
-    },
-    {
-      "path": "js/HeadTTS-main.zip",
-      "type": "Datei",
-      "area": "Gemeinsame HalDo-Kernmodule",
-      "status": "repository-file",
-      "size": 1121452
     },
     {
       "path": "kalender.js",
@@ -5030,13 +5058,6 @@
       "size": 14128
     },
     {
-      "path": "README.md",
-      "type": "Markdown",
-      "area": "Repository und Konfiguration",
-      "status": "documentation",
-      "size": 3128
-    },
-    {
       "path": "rechner.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -5160,14 +5181,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8520
+      "size": 8693
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11075
+      "size": 12396
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -5210,6 +5231,20 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7464
+    },
+    {
+      "path": "scripts/test-fitness-app-browser.mjs",
+      "type": "Playwright-Browser-Test",
+      "area": "Qualitätssicherung und CI",
+      "status": "quality-tooling",
+      "size": 8686
+    },
+    {
+      "path": "scripts/test-fitness-module-unit.mjs",
+      "type": "Node-Modul-Unit-Test",
+      "area": "Qualitätssicherung und CI",
+      "status": "quality-tooling",
+      "size": 4661
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",

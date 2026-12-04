@@ -9,7 +9,7 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, '68331bd3841fd0d0dc4d87573b1b67de54085a28');
+assert.equal(triage.source.commit, '810d7cbd0564f88d041527dc31fb992eefc39a8c');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -40,10 +40,10 @@ const dynamicIds = [
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
 assert.equal(liveRegistryIds.size, 86);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(missingRegistryIds.length, 44);
+assert.equal(missingRegistryIds.length, 43);
 
 const records = triage.records;
-assert.equal(records.length, 44, 'Every unresolved A-Z ID must have an individual triage record');
+assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
 const ids = records.map((record) => record.id);
 assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),

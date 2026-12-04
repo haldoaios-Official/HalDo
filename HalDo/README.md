@@ -10,6 +10,7 @@ Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module.
 | HalDo Video Studio Pro | `apps/video-studio-pro/` | `index.html` lädt das eigenständige Videostudio-Modul |
 | HalDo System Center Pro | `apps/system-center/` | `index.html` lädt das eigenständige System-Center-Modul |
 | HalDo Jarvis AI Pro Max | `apps/jarvis/` | `index.html` lädt das eigenständige Jarvis-Modul |
+| HalDo Fitness Pro | `apps/fitness-pro/` | `index.html` lädt das eigenständige Fitness-Modul |
 
 ## Regeln für weitere Migrationen
 
