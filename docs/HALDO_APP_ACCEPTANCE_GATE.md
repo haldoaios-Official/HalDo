@@ -157,3 +157,22 @@ Die neuen Browserprüfungen müssen den Device Hub, die App-Launcher, lokale Fah
 ### Ergänzender Nachweis zur Living-Identity-Brücke
 
 Die existierende `H.LivingIdentity`-API wird vom Device Hub als tatsächliche Schnittstelle erkannt. Router AI und K.I.T.T. bieten nutzerbediente Zustände `friendly`, `listening`, `thinking` und `speaking`; Jarvis erhält eine read-only Status-Schnittstelle sowie einen eng begrenzten Skill für die erlaubten visuellen Zustände. Unbekannte Zustände werden abgewiesen. Die Avatar-Steuerung erhält dadurch **keine** Netzwerk-, Fahrzeug-, Kamera- oder Betriebssystemrechte.
+
+
+## 11. Nachtrag 04.12.2026 – Android-Adapter ist Infrastruktur, keine App-Freigabe
+
+Der Android-Quellbaustein \`HalDo/native/android/wifi-capability-adapter/\` wurde auf \`main\` ergänzt. Der separate CI-Lauf [#47256766174](https://github.com/haldoaios-Official/HalDo/actions/runs/47256766174) bestand mit dem Gradle-Task \`testDebugUnitTest\` und dem Android-Library-Build \`assembleDebug\`.
+
+Der Testnachweis umfasst die konservative Zuordnung von:
+- API unter Android 11/API 30: \`unavailable\`;
+- Android meldet STA/AP-Gerätefähigkeit: \`supported\`, jedoch nur als Plattformfähigkeit;
+- Gerät meldet keine Unterstützung: \`unavailable\`;
+- Berechtigungsproblem: \`permission-required\`;
+- sonstiger Laufzeitfehler oder fehlende verwertbare Antwort: \`restricted\`;
+- fehlender \`WifiManager\`: \`unavailable\`.
+
+**Dieser Nachweis ist kein Produkt-Abnahmenachweis für Router AI, K.I.T.T. oder Kamera.** Er beweist weder ein bestimmtes Endgerät noch aktiven WLAN-Uplink, gestarteten Hotspot, Routing, gleichzeitige Datenübertragung, Geräte-Pairing, JavaScript-Brücke oder Live-Kameraverbindung. Der Adapter ist noch nicht mit einer ausgelieferten Android-Host-App verbunden.
+
+**Abnahmestatus unverändert:** Der Adapter ist ein technischer Unterbau. Die Registry-Zahl und die Zahl vollständig freigegebener Apps ändern sich dadurch nicht. Router AI, K.I.T.T. und Kamera bleiben bei ihren bereits dokumentierten, begrenzten Browsernachweisen; native Gerätefunktionen bleiben offen. Der Pages-/Browser-Build muss STA/AP-Unterstützung weiterhin als \`unavailable\` melden, solange kein vertrauenswürdiger nativer Host die konkrete Fähigkeit meldet.
+
+Die vollständigen Anforderungen und der nächste native Integrationsschritt stehen in [HALDO_MASTERPLAN.md](../HALDO_MASTERPLAN.md) Abschnitt 16 und [HALDO_PRODUCT_ROADMAP_BACKLOG.md](./HALDO_PRODUCT_ROADMAP_BACKLOG.md) Abschnitt 17.
