@@ -15,6 +15,10 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'haldo-clone.html'
+      - 'scripts/test-clone-cloud-safety.mjs'
+      - 'haldo-clone.html'
+      - 'scripts/test-clone-cloud-safety.mjs'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
@@ -75,6 +79,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Clone legacy cloud safety and local persistence
+        run: |
+          node --check scripts/test-clone-cloud-safety.mjs
+          node scripts/test-clone-cloud-safety.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
