@@ -38,7 +38,7 @@ Diese Nachweise gelten nur für die konkret getesteten Abläufe und den jeweilig
 
 ## Neuer Nachweis für Fitness
 
-Der Branch ergänzt `scripts/test-fitness-app-browser.mjs` und bindet ihn in `.github/workflows/validate-app-inventory-audit.yml` ein. Der Browser-Test deckt Registry-/A–Z-Zuordnung, Launcher, normale Speicherung, `QuotaExceededError`, Retry und Wiederöffnen ab. **Bis der neue PR-Workflow vollständig erfolgreich ist, gilt dieser Test als ausstehend und der Branch wird nicht freigegeben.**
+Der Branch ergänzt `scripts/test-fitness-module-unit.mjs` für die isolierte Speicher-/Fehler-/Retry-Regression und `scripts/test-fitness-app-browser.mjs` für den echten Haupt-Shell-/Chromium-Test. Beide werden in `.github/workflows/validate-app-inventory-audit.yml` eingebunden. Der Browser-Test deckt Registry-/A–Z-Zuordnung, Launcher, normale Speicherung, `QuotaExceededError`, Retry und Wiederöffnen ab. **Bis der neue PR-Workflow vollständig erfolgreich ist, gilt dieser Test als ausstehend und der Branch wird nicht freigegeben.**
 
 ## Qualitätsfreigabe
 
