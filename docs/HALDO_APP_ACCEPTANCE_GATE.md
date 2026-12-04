@@ -176,3 +176,28 @@ Der Testnachweis umfasst die konservative Zuordnung von:
 **Abnahmestatus unverändert:** Der Adapter ist ein technischer Unterbau. Die Registry-Zahl und die Zahl vollständig freigegebener Apps ändern sich dadurch nicht. Router AI, K.I.T.T. und Kamera bleiben bei ihren bereits dokumentierten, begrenzten Browsernachweisen; native Gerätefunktionen bleiben offen. Der Pages-/Browser-Build muss STA/AP-Unterstützung weiterhin als \`unavailable\` melden, solange kein vertrauenswürdiger nativer Host die konkrete Fähigkeit meldet.
 
 Die vollständigen Anforderungen und der nächste native Integrationsschritt stehen in [HALDO_MASTERPLAN.md](../HALDO_MASTERPLAN.md) Abschnitt 16 und [HALDO_PRODUCT_ROADMAP_BACKLOG.md](./HALDO_PRODUCT_ROADMAP_BACKLOG.md) Abschnitt 17.
+
+
+## 12. Nachtrag 04.12.2026 – Welcome, 3D-Anatomie und Musikstudio: keine voreilige Vollfreigabe
+
+### Welcome und Living Identity
+- \`index.html\` v161/v163/v164 enthält bereits den universellen App-Welcome, das Original-\`logo.png\`, goldene SVG-Flügel, Halo, goldene Sonne, Sternpartikel und die animierte Aura.
+- Der Launcher-Welcome ist ein begrenzter UI-/Identitätsnachweis. Er belegt weder 3D-Avatar-Rigging noch echte persönliche TTS-/STT-Stimme, Voice-Cloning, Lip-Sync oder vollständige mehrsprachige Unterstützung.
+- Vier persönliche Referenzansichten sind als gespeicherte Bildreferenzen dokumentiert; die JPEG-Dateien selbst liegen noch nicht als Dateien im GitHub-Repository. Das Originalbild \`logo.png\` bleibt erhalten.
+- Der Welcome-/Identity-Bestand ist kein eigener App-Acceptance-Status und darf keine andere App auf „fertig“ hochstufen.
+
+### 3D-Anatomie
+- Die Haupt-Shell-Anatomie hat aktuell 11 lokal referenzierte GLB-Dateien aus dem Wirbelsäulen-/Halswirbelbereich. Organ-Karten in der UI sind keine geladenen Organ-Meshes.
+- \`anatomie.html\` verwendet ein einzelnes externes \`body.glb\`; dies ist keine vollständige manifestgesteuerte Anatomie.
+- Der aktuelle \`models/adult_male/\`-Unterbaum enthält 536 GLB-Einzelteile, aber kein belegtes vollständiges Ganzkörper-/Weichteil-/Organsystem.
+- Ein weiblicher Assetpfadfehler wurde im gemeinsamen Profilkatalog korrigiert; beide Loader greifen jetzt auf \`modelPath()\` zurück.
+- Der neue Modellpfad-Test wird in den Anatomy-CI-Workflow aufgenommen. Der Test ist Infrastruktur-/Pfadnachweis, nicht Nachweis anatomischer Vollständigkeit.
+- Anatomie bleibt in der Qualitätsfreigabe begrenzt browsergetestet; kein vollständiger Körperstatus und keine medizinische Freigabe.
+
+### Musikstudio
+- Der vorhandene Kern und der getestete ZIP-Projekttransfer bleiben nachgewiesen; der Audio-Dateien-Tab-Hinweis wurde an den bereits vorhandenen ZIP-Transfer angepasst.
+- Die acht Synth-/Drum-Spuren, Sequencer, Piano Roll, 8-Takt-Arrangement, Web Audio Wiedergabe, Audioimport, WAV-/MIDI-Export und ZIP-Portabilität sind ein begrenzter Browserproduktionsumfang.
+- KI-Musikgenerierung, echte Mikrofon-/Line-Aufnahme, MIDI-Import, umfangreiche Sample-/Instrumentbibliothek, menschliche/AI-Vocals, persönliche Stimme und die professionellen DAW-Funktionen sind offen.
+- ACE-Step 1.5 ist ein recherchierter Modellkandidat, kein verbundener Provider. Keine Produktfunktion wird dadurch als verfügbar bewertet.
+
+**Auswirkung auf Abnahmestatus:** Keine App wird durch die neuen Dokumente, Katalogpfadkorrektur, statische Welcome-Gestaltung oder Modellrecherche auf „vollständig freigegeben“ hochgestuft. Die bestehenden Zahlen und individuellen Release-Gates bleiben unverändert, bis App-spezifische End-to-End-/Hardware-/Lizenznachweise vorliegen.
