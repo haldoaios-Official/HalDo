@@ -72,6 +72,14 @@ const assets = [
     vertices: 1104,
     triangles: 1670,
     boneId: 't1'
+  },
+  {
+    path: '../models/adult_male/t2.glb',
+    label: 'Thoracic vertebrae (T2)',
+    meshNode: 'Thoracic vertebrae (T2)',
+    vertices: 1279,
+    triangles: 1946,
+    boneId: 't2'
   }
 ];
 
@@ -146,4 +154,4 @@ function inspectAsset(asset) {
 }
 
 for (const asset of assets) inspectAsset(asset);
-console.log('HalDo anatomy asset integrity: 9/9 real GLB assets verified.');
+console.log('HalDo anatomy asset integrity: 10/10 real GLB assets verified.');
