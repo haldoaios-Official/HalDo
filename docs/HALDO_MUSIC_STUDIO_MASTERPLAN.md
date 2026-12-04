@@ -167,3 +167,26 @@ Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für 
 - keine API-Schlüssel oder private Voice-Referenzen im Repository/Frontend.
 
 **Aktueller Abnahmestatus:** teilweise funktionsfähiger browserbasierter Produktionskern mit Audioimport und Projektportabilität. Professionelle DAW, KI-Songgenerierung, echte Gesangs-/Mikrofonaufnahme, MIDI-Import und breite Instrumentenbibliothek sind noch offen.
+
+
+## 8. Vertiefte Prüfung ACE-Step 1.5 – 04.12.2026
+
+Die offizielle Hugging Face Modellkarte bestätigt:
+- \`License: MIT\`;
+- \`Text-to-Audio\`/Text-to-Music und 50+ unterstützte Lyrics-Sprachen laut Modellprojekt;
+- Modellkarte nennt kommerzielle Nutzung der generierten Musik und behauptet eine lokale Ausführung mit weniger als 4 GB VRAM (Modell-/Projektangabe, noch nicht von HalDo reproduziert);
+- Die Modellkarte zeigt derzeit, dass das Modell bei Hugging Face Inference Providers **nicht deployed** ist. HalDo kann daher nicht einfach einen bereits verfügbaren HF-Inference-Provider aufrufen; es wäre ein eigener lokaler oder selbst gehosteter Inferenzdienst nötig.
+
+Die offizielle Diffusers-Dokumentation konkretisiert:
+- variable Länge 10 Sekunden bis 10 Minuten;
+- 48-kHz Stereo-Audio;
+- Lyrics-Parameter und \`vocal_language\`;
+- Beispiele für Englisch, Chinesisch, Japanisch, Koreanisch, Französisch, Deutsch, Spanisch, Italienisch, Portugiesisch und Russisch;
+- Aufgaben \`text2music\`, \`cover\`, \`repaint\`, \`extract\`, \`lego\` und \`complete\` (u. a. Vocals/Drums extrahieren, vorhandene Abschnitte neu generieren und zusätzliche Spuren vervollständigen);
+- für Referenz-Audio wird Timbre-Conditioning dokumentiert. Das ist noch kein Nachweis eines präzisen, stabilen und consent-gerechten Klonens der persönlichen HalDo-Stimme.
+
+Offizielle technische Quellen:
+- Modellkarte: https://huggingface.co/ACE-Music/Ace-Step1.5
+- Diffusers Pipeline: https://huggingface.co/docs/diffusers/api/pipelines/ace_step
+
+**HalDo-Abnahmepunkt:** Vor der Providerentscheidung einen minimalen lokalen/selbst gehosteten Probelauf mit deutschem und englischem Text sowie Kurmanji, Sorani, Hebräisch und Latein durchführen; Lyrics-Aussprache, Gesang, Segmentierung, Vocal-/Drum-Extraktion, Dauer, Klang und Wiederholbarkeit dokumentieren. Eine allgemeine 50+-Sprachen-Angabe ist kein Dialekt-/Vocalnachweis.
