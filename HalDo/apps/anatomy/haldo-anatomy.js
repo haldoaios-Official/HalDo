@@ -264,7 +264,7 @@
         let node=mesh;
         while(node&&node!==viewer?.currentObject){
           const name=String(node.name||'').trim();
-          if(name&&!/^mesh(?:\\.\\d+)?$/i.test(name)&&!/^group\\d+(?:_.*)?$/i.test(name)&&!/^object(?:_?\\d+)?$/i.test(name))return name;
+          if(name&&!/^mesh(?:\.\d+)?$/i.test(name)&&!/^group\d+(?:_.*)?$/i.test(name)&&!/^object(?:_?\d+)?$/i.test(name))return name;
           node=node.parent;
         }
         return mesh?.name||'Unbenanntes Mesh';
