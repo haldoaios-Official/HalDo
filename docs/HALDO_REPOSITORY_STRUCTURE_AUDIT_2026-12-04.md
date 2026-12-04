@@ -117,3 +117,20 @@ Vor einer Zusammenführung muss ein einziger kanonischer Anatomie-App-Ordner (ge
 
 **Zusätzlicher Befund:** `js/haldo-human-3d-engine.js` existiert als einzelne Root-`js/`-Quelldatei und ist im aktuellen `index.html`-Hauptpfad nicht eingebunden. Ihre referenzierten GLB-Avatarpfade sind nicht als vorhandene Dateien bestätigt. Sie bleibt bis zur vollständigen Clone-/Living-Identity-Migration als nicht aktive Legacy-/Entwurfsquelle erhalten.
 
+
+
+## 9. Verwaister Visual-Asset-Test entfernt
+
+Der frühere Test `scripts/test-visual-assets-contract.mjs` wurde zunächst geprüft, aber nicht als CI-Vertrag übernommen. Der erste Probeaufruf in Actions endete mit `ENOENT`, weil `visual-assets.json` im Repository fehlte. Die weitere statische Prüfung zeigte zusätzliche nicht vorhandene Abhängigkeiten:
+- `js/haldo-visual-experience.js`;
+- `js/haldo-anatomy-integration.js`.
+
+Eine Suche über den Repository-Code fand keine weiteren Benutzer dieser drei fehlenden Pfade; der Test verwies nur selbst darauf. Die fehlenden Dateien wurden daher nicht als Scheinimplementierung erzeugt. Stattdessen wurde der verwaiste Test aus `scripts/` gelöscht, sein Katalogeintrag entfernt und der CI-Aufruf samt Pfadfilter zurückgenommen.
+
+Die tatsächlich vorhandenen Funktionen bleiben durch die bestehenden passenden Verträge geprüft:
+- Welcome-/Golden-Angel-Build-Vertrag und die vorhandenen Module `js/haldo-welcome-motion.js` und `js/haldo-angel-emblem.js`;
+- dynamischer `scripts/test-canonical-app-folder-paths.mjs` für alle elf aktuell eingebundenen `HalDo/apps/`-Scripts;
+- App-Inventar-, Launcher-, Anatomie- und Jarvis-/Memory-Browserprüfungen im `validate-app-inventory-audit.yml`-Workflow.
+
+Der zwischenzeitliche fehlgeschlagene Run [#47273463197](https://github.com/haldoaios-Official/HalDo/actions/runs/47273463197) ist damit als behobener Test-Infrastrukturfehler einzuordnen, nicht als Fehler der elf App-Script-Pfade. Der nachfolgende CI-Lauf muss die Entfernung noch auf dem neuen `main`-Commit bestätigen.
+
