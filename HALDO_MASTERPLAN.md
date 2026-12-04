@@ -695,3 +695,31 @@ Der männliche Datensatz ist als erster detaillierter Körper zu priorisieren. D
 Die Daten sind ein Bildungs-/Visualisierungsatlas, kein klinisches Diagnosesystem. Das Quellprojekt verwendet React/TypeScript und einen eigenen Chunk-/Three.js-Renderer; HalDo soll nur geprüfte Daten/Attribution und den nötigen Renderer-Vertrag in die bestehende Haupt-Shell überführen, keine parallele App-Shell. Die 15 Chunks je Profil müssen lokal und lazy geladen werden. Vollständiger Import-/Testplan: [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 10.
 
 **Status:** geprüftes Datenkandidat-Projekt, nicht heruntergeladen oder in HalDo integriert. Die bestehende 11-Wirbel-Teilansicht bleibt bis zu einer erfolgreich getesteten neuen Viewer-Integration unverändert verfügbar.
+
+## 21. HalDo Clone Pro Max Professional – eigene Stimme, persönliche Bilder und lebendige HalDo-Identität (04.12.2026)
+
+**Fach-Masterplan:** [docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md)
+
+Der Nutzer wünscht ausdrücklich eine eigenständige **HalDo Clone Pro Max Professional App**. Sie soll seine gespeicherten persönlichen Bilder und – nach sicherer Aufnahme/Verifizierung – seine eigene Stimme als persönliche HalDo-Identität verwalten. Zielvarianten sind menschlich, goldener Engel, Android/Roboter, Cyborg, Musik-Performer, Video-Darsteller und Lernbegleiter. Die lebendige Präsenz soll mit HalDo AI/KI und Jarvis sprechen, zuhören, antworten, unterhalten und freigegebene Anweisungen umsetzen.
+
+### Verifizierter Ausgangsbestand
+
+- haldo-clone.html existiert als alte eigenständige HTML-Seite; project-catalog.json führt sie als standalone-entry. Sie ist keine nachgewiesene vollständige App-Registry-/A–Z-Integration.
+- Der Legacy-Code erlaubt Foto-Upload und einfache Canvas-Bewegungen. Das ist noch kein echter 3D-Avatar und keine phonembasierte Lip-Sync.
+- Die alte Spracherkennung ist fest auf Deutsch ausgelegt; der TTS-Fallback nutzt deutsche Browserstimmen. Eine vollständige Sprach-/Dialektmatrix ist nicht vorhanden.
+- Eine fest hinterlegte Voice-ID ist vorhanden, aber ihre Zuordnung zu einer verifizierten eigenen Stimme ist nicht bewiesen.
+- Legacy-Chat-/Cloud-/Provider-Key-Pfade weisen Sicherheitsrisiken auf. Sie dürfen nicht produktiv weiterverwendet werden, bevor Schlüssel-/Cloudpfade geprüft, widerrufen/rotiert und durch eine sichere Backend- oder lokale Architektur ersetzt sind.
+
+### Verbindliche Architektur
+
+- Clone Pro Max verwaltet persönliche Bild-/Stimmprofile, Trainings-/Freigabeinformationen und Tests.
+- HalDo Voice Hub / AI Voice Core bleibt der gemeinsame STT-/TTS-Transport für alle Apps; keine separate Sprachengine pro App.
+- Jarvis bleibt Assistent/Skill-Router, Living Identity bleibt Avatar-Präsenz. Gemeinsame Schnittstellen statt konkurrierender Systeme.
+- Gesungene Vocals werden in einer eigenen KI-Musik-/Singing-Engine erzeugt; normale TTS-Voice-Clones sind nicht automatisch Gesangsstimmen.
+- Die eigene HalDo-Identität kann in Welcome, Jarvis, Musik, Video, Anatomie/Arztbuch, Router, K.I.T.T., Kamera und weiteren Apps auftreten. Sie erhält keine fremden App-/Geräterechte.
+
+### Sprachziele und Grenzen
+
+Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Êzîdî-Kontext, Hebräisch, Chinesisch, Japanisch, Latein und weitere Sprachen werden als Zielmatrix geführt. UI-Übersetzung, STT, TTS, Voice Clone, Lyrics und KI-Gesang sind getrennte Fähigkeiten. Die derzeit recherchierten Providerlisten bestätigen nicht alle gewünschten Dialekte: Gorani/Hawrami und Latein bleiben bei den aktuell geprüften TTS-Kandidaten offen; die Professional-Voice-Clone-Erstellung bei ElevenLabs schließt Sorani derzeit aus. Jede Sprache wird einzeln getestet.
+
+**Status:** Geplant mit vorhandener Legacy-Seite als Migrationsgrundlage. Keine neue Registry-Kachel und keine App-Freigabe, bevor ID-/Duplikatprüfung, Sicherheitsbereinigung, echte Sprach-/Stimmtests und Haupt-Shell-Integration bestanden sind. Persönliche Rohbilder und Voice-Daten werden nicht öffentlich ins Repository kopiert.
