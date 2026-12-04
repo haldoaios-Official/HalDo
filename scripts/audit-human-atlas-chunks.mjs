@@ -31,6 +31,11 @@ assert.equal(integrityManifest.source.revision, REVISION);
 let totalRawBytes = 0;
 let totalGzipBytes = 0;
 let totalChunks = 0;
+let boundsPartsChecked = 0;
+let boundsOutsideCount = 0;
+let maxBoundsOvershoot = 0;
+let worstBoundsPart = null;
+const BOUNDS_TOLERANCE = 0.0001;
 const digestReport = [];
 
 for (const edition of EDITIONS) {
@@ -67,6 +72,31 @@ for (const edition of EDITIONS) {
       gzipSha256: sha256(gzip),
       gzipEquivalentToRaw: true
     };
+    const partsInChunk = manifest.parts.filter(part => part.chunk === index);
+    for (const part of partsInChunk) {
+      const min = [Infinity, Infinity, Infinity];
+      const max = [-Infinity, -Infinity, -Infinity];
+      for (let vertex = 0; vertex < part.vertexCount; vertex += 1) {
+        for (let axis = 0; axis < 3; axis += 1) {
+          const value = raw.readFloatLE(part.positions + vertex * 12 + axis * 4);
+          assert.equal(Number.isFinite(value), true, edition.sex + ' part ' + part.id + ' contains a non-finite position');
+          if (value < min[axis]) min[axis] = value;
+          if (value > max[axis]) max[axis] = value;
+        }
+      }
+      boundsPartsChecked += 1;
+      for (let axis = 0; axis < 3; axis += 1) {
+        const lowerOvershoot = part.bounds[0][axis] - min[axis];
+        const upperOvershoot = max[axis] - part.bounds[1][axis];
+        const overshoot = Math.max(0, lowerOvershoot, upperOvershoot);
+        if (overshoot > maxBoundsOvershoot) {
+          maxBoundsOvershoot = overshoot;
+          worstBoundsPart = { edition: edition.sex, partId: part.id, axis, overshoot };
+        }
+        if (overshoot > BOUNDS_TOLERANCE) boundsOutsideCount += 1;
+      }
+    }
+
     const expected = expectedEdition.chunks[index];
     assert.equal(expected.index, index, edition.sex + ' checksum index mismatch at chunk ' + index);
     assert.equal(item.rawPath, expected.rawPath, edition.sex + ' raw path differs from pinned checksum sidecar at chunk ' + index);
@@ -88,6 +118,10 @@ assert.equal(integrityManifest.verification.rawChunkCount, 30);
 assert.equal(integrityManifest.verification.gzipChunkCount, 30);
 assert.equal(integrityManifest.verification.rawTotalBytes, totalRawBytes);
 assert.equal(integrityManifest.verification.gzipTotalBytes, totalGzipBytes);
+assert.equal(boundsPartsChecked, 3454, 'All source mesh parts must have their decoded bounds recomputed');
+assert.equal(boundsOutsideCount, 0, 'No decoded mesh may exceed its declared source bounds beyond tolerance');
+console.log('Decoded geometry bounds: PASS (' + boundsPartsChecked + ' parts; maximum overshoot ' + maxBoundsOvershoot + '; tolerance ' + BOUNDS_TOLERANCE + ').');
+if (worstBoundsPart) console.log('Largest source-bound overshoot record: ' + JSON.stringify(worstBoundsPart));
 console.log('Human-Atlas source chunk integrity audit: PASS');
 console.log('Raw chunks: ' + totalChunks + ' / ' + totalRawBytes + ' bytes');
 console.log('Gzip chunks: ' + totalChunks + ' / ' + totalGzipBytes + ' bytes');
