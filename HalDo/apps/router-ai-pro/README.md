@@ -116,3 +116,43 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 2. Gemeinsames Datenmodell und Capability-Adapter implementieren.
 3. Erste echte, sichere Messfunktionen bauen und automatisiert testen.
 4. Erst danach Router-/WLAN-Konfiguration und Mobilfunkadapter ergänzen.
+
+## Umsetzungsstand auf `main`
+
+### Browser-/Haupt-Shell-Stufe
+- `network-core.js`: gemeinsames Capability-Modell, Adapter-Registrierung, browserseitiger Online-/Offline-Status und vorsichtige Verbindungs-Empfehlung.
+- `haldo-router-ai-pro.js`: eigene HalDo-Oberfläche, Geräteinventar für vom Nutzer eingetragene eigene Geräte, Profilpräferenzen, freiwillige Geolocation-Abfrage und Capability-Diagnose.
+- `index.html`: beide Module werden separat geladen; App-ID `router-ai-pro` ist im Launcher und in der N-Kategorie registriert.
+- `scripts/test-router-ai-pro-main.mjs`: Playwright-Prüfung für Launcher, Registry, Geräteanlage/-bearbeitung/-entfernung, URL-Validierung, Profile, Capability-Grenzen und keine ungefragte Standortabfrage.
+
+**Grenze:** Das Geräteinventar ist in dieser Stufe eine lokale, nutzergepflegte Liste. Es erkennt oder konfiguriert keine Geräte im Netzwerk, meldet keine echten Routermetriken und synchronisiert nicht über mehrere Endgeräte. Die browserseitige Online-Angabe ist kein verifizierter Internetzugriff. Native Fähigkeiten sind ohne passende Adapter nicht verfügbar.
+
+### Plattformadapter – technische Zielmatrix
+
+| Plattform | Primäre Integration | wichtige Einschränkungen |
+|---|---|---|
+| Android | `ConnectivityManager`, `NetworkCallback`, `NetworkCapabilities`, passende Wi-Fi-/Telephony-APIs | Rechte und einzelne Funktionen hängen von Android-Version, Hersteller, Standort-/Nearby-Wi-Fi-Freigaben und privilegierten APIs ab. |
+| iOS/iPadOS | `NetworkExtension`, `NEHotspotConfigurationManager`, bei Bedarf Multipath | WLAN-Konfigurationen benötigen Nutzerautorisierung und passende Entitlements; keine allgemeine freie Funkzellenauswahl. |
+| macOS | `NetworkExtension`, Core WLAN | Funktionen und Entitlements unterscheiden sich von iOS. |
+| Windows | Native Wi-Fi API (`wlanapi.h`), WLAN-Benachrichtigungen, Windows-Netzwerkschnittstellen | WLAN-Scans und -Abfragen können genaue Standortfreigabe erfordern. |
+| Linux | NetworkManager D-Bus, Geräte-/ActiveConnection-/AccessPoint-Schnittstellen | Aktive Scans und Änderungen unterliegen NetworkManager-Berechtigungen/Polkit. |
+| Web | Browser Network Information API, Online-/Offline-Ereignisse, Geolocation nach Nutzeraktion | Keine allgemeine WLAN-Suche, SIM-/Mobilfunksteuerung, Routeradministration oder LAN-Geräteinventur. |
+
+### Offizielle Plattformquellen
+- Android Netzwerkzustand und NetworkCallback: https://developer.android.com/develop/connectivity/network-ops/reading-network-state
+- Apple NetworkExtension: https://developer.apple.com/documentation/networkextension
+- Apple WLAN-Konfiguration und Nutzerautorisierung: https://developer.apple.com/documentation/networkextension/wi-fi-configuration
+- Microsoft Native Wi-Fi API: https://learn.microsoft.com/en-us/windows/win32/nativewifi/about-the-native-wifi-api
+- Microsoft WLAN-Standortfreigaben: https://learn.microsoft.com/de-de/windows/win32/nativewifi/wi-fi-access-location-changes
+- NetworkManager D-Bus API: https://networkmanager.dev/docs/api/latest/spec.html
+- ITU IMT-2030-Rahmen: https://www.itu.int/rec/R-REC-M.2160
+
+## Noch offen vor einer nativen Freigabe
+1. Android-Kotlin-Adapter implementieren und auf realen Geräten mit echten Berechtigungszuständen testen.
+2. Windows-Adapter implementieren und WLAN-/Standortfreigabe sowie Fehlerfälle testen.
+3. Apple- und Linux-Adapter mit ihren jeweiligen Signing-, Entitlement- und Systemberechtigungen ergänzen.
+4. Authentifizierte Router-/Mesh-Adapter pro Hersteller bzw. dokumentiertem Standard hinzufügen; Geheimnisse ausschließlich in Secure Storage.
+5. Geräteübergreifende Synchronisation nur über einen ausdrücklich aktivierten, abgesicherten HalDo-Dienst mit Konflikt- und Löschregeln ergänzen.
+6. Hardwarekompatibilität, Datenminimierung, Offline-Verhalten, Regression und echte Browser-/Native-Tests nachweisen.
+
+**Status nach dem ersten Code-Schritt: Browser-Modul integriert; native Hardwaresteuerung, automatische Verbindungsauswahl, LAN-Erkennung und Cloud-Synchronisierung nicht freigegeben.**
