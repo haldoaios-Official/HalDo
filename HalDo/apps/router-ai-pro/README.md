@@ -181,3 +181,14 @@ Diese Funktion ist ein persönliches, lokales Inventar mit manueller Topologie. 
 Die verbindliche Geräte-Hub- und Adapterarchitektur steht in [DEVICE_HUB_ARCHITECTURE.md](./DEVICE_HUB_ARCHITECTURE.md). Sie trennt das lokale Inventar von wirklich gepaarten und live erreichbaren Geräten, definiert standort- und meshfähige Geräteknoten, Sicherheitsanforderungen für die geräteübergreifende Synchronisierung und die Adapterstrategie für USP/TR-369, AVM TR-064, UniFi, OpenWrt ubus und SNMPv3.
 
 Derzeit gibt es **keine Live-Paarung, keine Cloud-Synchronisierung und keine Router- oder Mesh-Fernsteuerung**. Diese Teile benötigen einen authentifizierten HalDo-Dienst oder einen installierten nativen Agenten und eine kompatible Router-Schnittstelle.
+
+
+## Gemeinsamer Geräte-Hub und Parallelbetrieb WLAN + Hotspot
+
+- Die Haupt-Shell lädt jetzt den gemeinsamen `HalDo Device Hub`, die read-only Jarvis-/Voice-Brücke sowie die getrennten K.I.T.T.- und Security-Camera-Module.
+- Der Router-AI-Tab **HalDo AI · Geräte-Hub** zeigt alle registrierten Module und unterscheidet den Modulstatus von echtem Hardware-Pairing.
+- Die Netzwerk-Capability `wifiStationHotspotConcurrency` zeigt, ob ein nativer Adapter parallelen WLAN-Client- und Access-Point-/Hotspot-Betrieb nachgewiesen hat. Im Browser bleibt diese Fähigkeit **nicht verfügbar**.
+- K.I.T.T. zeigt dieselbe Capability, damit die Verbindung eines Fahrzeugs über WLAN und das gleichzeitige Bereitstellen eines eigenen Hotspots nicht als universell verfügbar ausgegeben wird.
+- Diese Kombination hängt von WLAN-Chip, Firmware, verfügbaren Funkinterfaces, Band-/Kanal-Kombination und Betriebssystemfreigaben ab. Ist sie nicht unterstützt, ist ein separater mobiler Router/Hotspot der sichere Alternativpfad.
+
+Verbindliche Details: [Device Hub – Network Concurrency](../device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md).
