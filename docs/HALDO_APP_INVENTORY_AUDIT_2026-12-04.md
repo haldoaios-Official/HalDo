@@ -1,6 +1,6 @@
 # HalDo A–Z / Registry audit — 04.12.2026
 
-**Arbeitsstand:** Branch `feat/fitness-app-migration-current-main-20261204`, abgeleitet von `main` auf `810d7cbd0564f88d041527dc31fb992eefc39a8c`. Dieser Stand wurde vom aktuellen `main` nach PR #69 abgeleitet. PR #72 ist als Draft geöffnet und nicht gemergt. Der aktuelle Branch-Head hat 22 statische Quell-/Strukturprüfungen bestanden; GitHub hat dafür jedoch weder PR- noch Push-Actions-Läufe angelegt. Der Fitness-Chromium-Test und die vollständigen Pflichtläufe sind deshalb auf diesem Head noch nicht ausgeführt.
+**Arbeitsstand:** Branch `feat/fitness-app-migration-current-main-20261204`, abgeleitet von `main` auf `810d7cbd0564f88d041527dc31fb992eefc39a8c`. Dieser Stand wurde vom aktuellen `main` nach PR #69 abgeleitet. PR #72 ist als Draft geöffnet und nicht gemergt. Der aktuelle Branch-Head hat 23 statische Quell-/Strukturprüfungen bestanden; GitHub hat dafür jedoch weder PR- noch Push-Actions-Läufe angelegt. Der Fitness-Chromium-Test und die vollständigen Pflichtläufe sind deshalb auf diesem Head noch nicht ausgeführt.
 
 ## Registry und Kategorien
 
