@@ -562,6 +562,31 @@
     getProfile: function () { return readState().profile; }
   };
 
+  if (H.DeviceHub && typeof H.DeviceHub.registerModule === 'function') {
+    H.DeviceHub.registerModule({
+      id: 'router-ai-pro',
+      name: 'HalDo Router AI Pro Max Professional',
+      domain: 'network',
+      version: '1.0.0',
+      description: 'Lokales Netzwerk- und Geräteinventar; native Router-/WLAN-Verbindungen erst nach Pairing und Adapterfreigabe.',
+      getStatus: function () {
+        var snapshot = Core.getSnapshot();
+        var caps = Core.getCapabilities();
+        return {
+          status: 'inventory-only',
+          source: snapshot.source || 'browser',
+          observedAt: snapshot.observedAt || new Date().toISOString(),
+          summary: 'Lokales Netzwerkprofil vorhanden; Internet, Routersteuerung und Geräteverbindungen sind nicht live verifiziert.',
+          live: false,
+          capabilities: Object.keys(caps.items || {}).filter(function (key) {
+            return caps.items[key] && caps.items[key].status === 'supported';
+          })
+        };
+      },
+      open: openWindow
+    });
+  }
+
   var appId = 'router-ai-pro';
   var title = 'HalDo Router AI Pro Max Professional';
   if (H.Registry && Array.isArray(H.Registry.featured) &&
