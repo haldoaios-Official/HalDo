@@ -73,3 +73,9 @@ test('rejects an unknown structure ID', () => {
   const { manifest, buffer } = fixture();
   assert.throws(() => decodeHumanAtlasPart(manifest, 'NOT-THERE', buffer), /nicht gefunden/);
 });
+
+test('rejects overlapping position and normal data regions', () => {
+  const { manifest, buffer } = fixture();
+  manifest.parts[0].normals = 0;
+  assert.throws(() => decodeHumanAtlasPart(manifest, 'TEST-001', buffer), /Datenbereiche .* überlappen/);
+});
