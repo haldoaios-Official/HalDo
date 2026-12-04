@@ -1,0 +1,147 @@
+# HalDo Welcome, Golden Angel & Living Identity – dauerhafter Bild-, Begrüßungs- und Sprach-Masterplan
+
+**Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
+**Stand:** 04.12.2026  
+**Status:** Universeller Welcome-Kern und symbolische goldene Engelgestaltung vorhanden; persönliche Porträtvarianten, Avatar-3D, mehrsprachige Sprachausgabe und echte persönliche Stimme noch nicht integriert.
+
+## 1. Nutzerwunsch
+
+- Jede OS-Sitzung und jeder App-Start soll ein hochwertiges, eigenes HalDo-Willkommen zeigen.
+- Die zentrale Identität verbindet HalDo AI/KI, Jarvis, Living Human, Roboter und Cyborg, ohne diese Rollen zu vermischen.
+- Gewünschtes Motiv: goldener Engel mit großen goldenen Flügeln, strahlende Sonne, Halo, Sterne, Milchstraße und futuristische HalDo-Elemente.
+- Das originale HalDo-Bild \`logo.png\` bleibt unverändert erhalten und im Welcome sichtbar.
+- Die vier persönlichen Fotoansichten werden als Referenz für konsistente HalDo-Porträt-, Engel-, Human-, Android- und Cyborg-Varianten verwendet.
+- Nutzer möchte die persönliche HalDo-Stimme und Ansprache in vielen Sprachen, inkl. Kurmanji/Sorani/Badini/Gorani, Hebräisch, Deutsch, Englisch, Chinesisch, Japanisch, Latein und weiteren Sprachen.
+- Individuelle Begrüßungstexte für jede App; nach „Jetzt öffnen“ wird die App wirklich gestartet und die Begrüßung blockiert nicht den normalen Betrieb.
+
+## 2. Was auf main bereits existiert
+
+### 2.1 Universelle Begrüßung v161
+Die Hauptdatei \`index.html\` enthält den Welcome-Kern:
+- Overlay-ID \`haldo-v161-welcome\`;
+- Überschrift „Willkommen bei HalDo AI OS Pro Max“ für den Systemstart;
+- dynamischen App-Namen und App-Beschreibung aus dem Launcher-Datensatz;
+- Begrüßung „Willkommen bei …“ mit Button für den App-Start;
+- Originalbild \`logo.png\` als Porträtbild im Welcome;
+- SVG-Flügel, Halo, goldene Schrift, dunkle kosmische Bühne und einen klaren Enter-Button;
+- Hook auf \`H.Launch\`, der Launcher-Aufrufe über \`showWelcome(app, callback)\` führt und erst nach Klick den ursprünglichen Launcher aufruft.
+
+Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, der direkt \`H.Win.open\` oder einen internen Modulaufruf ohne \`H.Launch\` nutzt, muss separat geprüft werden; nicht jede programminterne Navigation ist automatisch ein neuer Welcome-Start.
+
+### 2.2 Goldene kosmische Bewegung v163
+\`js/haldo-welcome-motion.js\` ist in \`index.html\` geladen und ergänzt:
+- goldene Sonne und Lichtkranz;
+- Stern-/Lichtpartikel;
+- sanfte Flügelbewegung;
+- Floating-/Einblendbewegung;
+- \`prefers-reduced-motion\`-Regeln;
+- Original \`logo.png\` wird nicht verändert.
+
+### 2.3 Golden Angel Emblem v164
+\`js/haldo-angel-emblem.js\` wird ebenfalls aus \`index.html\` geladen:
+- animierte goldene Aura und Lichtringe um das originale Porträt;
+- subtil öffnende/schwingende SVG-Flügel;
+- Lichtglanz und Partikel.
+  
+Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung hinter/um das originale Logo-Porträt, kein geriggter 3D-Engel und noch kein neu erzeugtes fotorealistisches Ganzkörperbild des Nutzers als Engel.
+
+### 2.4 Gemeinsame Living Identity
+\`js/haldo-living-identity.js\` und \`js/haldo-identity-bridge.js\` werden von der Haupt-Shell geladen. Der bereits nachgewiesene Umfang ist begrenzt auf Identitäts-/Emotionszustände und erlaubte Ereignisse. Eine komplette 3D-Mensch-/Roboter-/Cyborg-Performance, Lippenbewegung auf echter Stimme und appübergreifende Motion-Capture-Steuerung sind damit noch nicht belegt.
+
+## 3. Persönliche Referenzbilder – tatsächlicher Status
+
+Die vier persönlichen Referenzbilder sind dem Projekt als Referenz zugeordnet und in \`assets/avatars/README.md\` dokumentiert:
+1. Frontalportrait, dunkler gemusterter Pullover;
+2. Seitenprofil, heller Hoodie;
+3. Frontal-Selfie, heller gestreifter Hoodie;
+4. Dreiviertelprofil, dunkler gemusterter Pullover.
+
+Die Originaldateien selbst wurden noch nicht als Binärdateien ins öffentliche GitHub-Repository übertragen. Die bereits vorhandene \`logo.png\` bleibt die derzeitige öffentlich eingebundene Originaldarstellung. Die Bildbriefing-Dokumentation muss diesen Unterschied klar und ohne Widerspruch zeigen.
+
+### Geplante Bildfamilien
+
+- HalDo Originalportrait (Original unverändert);
+- fotorealistische goldene Engel-Porträtvariante;
+- vollständige stehende Human-Figur;
+- Android-/Roboter-Figur;
+- Cyborg-Figur;
+- Musikstudio-Performer/Produzent/Sänger;
+- Videostudio-Darsteller/Moderator;
+- separate App-Welcome-Bilder für Arztbuch/Anatomie, Router, K.I.T.T., Kamera, Musik, Video, Jarvis und weitere A–Z-Apps.
+
+Original, bearbeitete Ableitung, transparentes Avatar-Asset, WebP/AVIF-Variante und Animations-/3D-Datei erhalten getrennte Pfade und Versions-/Quellmetadaten. Das Originalbild wird nie überschrieben. Vor öffentlicher Übertragung und Verwendung den Einsatzort und die explizite Veröffentlichungserlaubnis dokumentieren.
+
+## 4. Mehrsprachige Welcome- und Voice-Engine
+
+Alle Apps sollen einen gemeinsamen Sprachdienst verwenden, nicht jeweils eigene konkurrierende Stimmenmodule.
+
+### Getrennte Sprachfunktionen
+
+1. **UI/Übersetzung:** Menü, Buttons, Fehlermeldungen, Hilfe und App-Texte.
+2. **Text-to-Speech (TTS):** Welcome vorlesen, Jarvis sprechen lassen, App-Inhalte vorlesen.
+3. **Speech-to-Text (STT):** Spracheingabe und Diktat.
+4. **Musik/KI-Gesang:** Songlyrics und gesungene Vocals; dies ist eine andere Engine als normale TTS.
+5. **Persönliche Stimme:** optionale, ausdrücklich freigegebene Nutzung eigener Aufnahmen; getrennt von Standardstimmen.
+6. **RTL-Unterstützung:** Hebräisch/Arabisch/Persisch mit geeigneter Schreibrichtung, Layout, Zeichensetzung und Unicode.
+7. **Phonetik/Transliteration:** kyrillische, arabische, hebräische, lateinische und weitere Schreibsysteme.
+
+### Priorisierte Sprachen
+
+Deutsch, Englisch, Kurmanji/Kurmancî, Sorani/Soranî, Badini/Behdînî, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein, Französisch, Italienisch, Spanisch, Türkisch, Russisch und weitere Sprachen.
+
+**Êzîdî-Kontext:** Êzîdî/Êzîdî-Kultur und Terminologie sind als eigene Kultur-/Wissenssammlung zu berücksichtigen. Sie dürfen nicht automatisch als ein einziger universeller Sprachcode behandelt werden; die konkrete Sprachwahl (z. B. Kurmanji oder Sorani) muss separat benannt und fachlich geprüft werden.
+
+### Recherchierte Sprachadapter-Kandidaten
+
+- Browser Web Speech API und verfügbare Systemstimmen: nur per Feature Detection und konkreter \`speechSynthesis.getVoices()\`-/Sprachprüfung; die Laufzeitunterstützung hängt vom Browser und installierten Stimmen ab.
+- Die dokumentierte Kurdish TTS & STT API listet Sorani/Kurmanji/Badini sowie u. a. Deutsch, Englisch, Hebräisch, Japanisch und Chinesisch; API-Schlüssel müssen serverseitig bleiben. Live-STT ist in der Providerdokumentation nur für kurdische Dialekte ausgewiesen, Upload-STT für eine größere Sprachliste.
+- Ein providerneutraler \`HalDo.VoiceProvider\`-Adapter ist das Ziel. Der aktuell aktive Provider und die konkret geprüften Sprachen müssen jederzeit sichtbar sein.
+
+Quelle: https://www.kurdishtts.com/docs/api  
+Web Speech API: https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API  
+SpeechSynthesis: https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis
+
+## 5. Persönliche Stimme und Privatsphäre
+
+- Die persönliche Stimme muss vom Nutzer selbst stammen und ausdrücklich für die jeweilige Verwendung freigegeben werden.
+- Kein Klonen fremder Stimmen ohne deren Einwilligung.
+- Rohaufnahmen, Stimmprofile und private biometrische Referenzen nicht in öffentliche GitHub-Dateien, LocalStorage oder offene URLs legen.
+- Aufnahme, Datenverarbeitung, Provider, Speicherort, Nutzungsdauer und Lösch-/Widerrufsweg transparent zeigen.
+- TTS, Live-STT und gesungene KI-Vocals getrennt testen.
+- Ein nicht angebundener Voice-Provider darf nicht als „HalDo-Stimme aktiv“ erscheinen.
+
+Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei im öffentlichen Repository vor.
+
+## 6. App-übergreifende Verwendung
+
+- **Jede A–Z-App:** gemeinsamer Welcome-/Identity-Dienst, eigener Produktname, eigene Beschreibung, App-Icon und eigener Begrüßungstext.
+- **Jarvis:** Begrüßt, spricht und startet Apps, zeigt aktive Sprache und Providerstatus.
+- **Cyborg/Living Identity:** visualisiert idle/listening/thinking/speaking; Gesicht/Lippenbewegung folgt nur echter Audio-/Phonemquelle.
+- **Musikstudio:** eigener Performer-Modus mit persönlichen Bildern und nur freigegebener echter oder generierter Stimme.
+- **Videostudio:** gleiche freigegebene Darsteller-Identität für Szenen, Sprache und Lip-Sync.
+- **Arztbuch/Anatomie:** optionaler Lernbegleiter; Patientendaten und medizinische Anatomie bleiben getrennt von Avatar-Assets.
+- **Router/K.I.T.T./Kamera:** gleiche Identität und Stimme als sichere Bedienoberfläche, aber keine geerbten Geräteberechtigungen.
+
+## 7. Nächste Umsetzungsschritte
+
+1. Die bereits bestehende v161/v163/v164-Begrüßung dokumentiert beibehalten und auf echter GitHub-Pages-Haupt-Shell testen.
+2. App-Begrüßungen über die echte Launcher-Registry prüfen; fehlende \`welcome\`-/\`description\`-Felder sinnvoll ergänzen.
+3. Die vier vorhandenen Referenzansichten als separate unveränderte Originale und abgeleitete Varianten mit korrekten Pfaden verwalten, sobald sie als echte Dateien verfügbar sind.
+4. Eine Gesicht-/Avatar-Ableitung mit dem persönlichen Referenzmaterial erstellen und die Ähnlichkeit vor Veröffentlichung prüfen.
+5. Goldener Engel als wiederverwendbare Human-/Avatar-Variante ausbauen; Original \`logo.png\` bleibt erhalten.
+6. Voice-Provider-Adapter mit Sprachmatrix, TTS/STT, Rechte- und Fehlerprüfung implementieren.
+7. Persönliche Stimme nur mit einer freigegebenen, geschützten Nutzeraufnahme.
+8. Echte 2D-/3D-Animation, Lip-Sync und Gesten erst nach vorhandener rigged Figur, echter Audioquelle und Browser-/Mobile-Test als verfügbar markieren.
+
+## 8. Abnahmekriterien
+
+- OS-Welcome und jede registrierte App zeigen die richtige HalDo-Identität und einen sinnvollen App-spezifischen Begrüßungstext.
+- Das Original \`logo.png\` bleibt unverändert; jede Variante ist ein separates Asset.
+- Die goldenen Flügel, Sonne und Partikel funktionieren auf Desktop und Mobil; reduced-motion, langsame Verbindung und Fallback geprüft.
+- App-Start geschieht erst nach Nutzeraktion; Fehler beim Start werden sichtbar, Overlay bleibt nicht hängen.
+- TTS/STT ist in jeder Sprache separat auf tatsächlicher Engine getestet; eine Sprache zählt nicht pauschal als „voll unterstützt“.
+- Persönliche Stimme ist geschützt, nicht öffentlich committed und widerrufbar.
+- Avatar-/Cyborg-Status behauptet keine echte Kamera-/Mikrofon-/Geräteverbindung.
+- Alle App-Welcome-Wege, interne App-Navigation, Tastatur-/Touchsteuerung, Fehlerszenarien und App-Startzeiten getestet.
+
+**Aktueller Status:** Welcome v161, kosmische Bewegung v163 und Golden Angel Emblem v164 sind bereits im Code auf main. Die persönlichen Bildvarianten, 3D-Performer, mehrsprachige echte Voice-Engine und persönliche Stimme bleiben offen.
