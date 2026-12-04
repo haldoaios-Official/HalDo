@@ -32,3 +32,10 @@ Die Zuordnung und Referenzsicherung sind erfolgt. Die JPEG-Binärdateien selbst 
 - Originale, bearbeitete Varianten und exportierte Webformate klar trennen.
 - Für jede Datei Quelle, Freigabe, Version und Einsatzort dokumentieren.
 - Persönliche Originalfotos dürfen nur mit ausdrücklicher Freigabe des Projektverantwortlichen veröffentlicht werden. Die Freigabe für diese vier Fotos wurde am 03.12.2026 erteilt.
+
+
+## Aktueller Welcome-Code
+
+Der universelle Welcome nutzt bereits `logo.png` mit goldenen SVG-Flügeln. Die Module `js/haldo-welcome-motion.js` (goldene Sonne/Partikel/Flügelbewegung) und `js/haldo-angel-emblem.js` (goldene Aura um das Original-Porträt) sind auf `main` eingebunden. Das ist die vorhandene symbolische Engel-Inszenierung, keine vollständige 3D-Engelfigur oder persönliche Gesichtssynthese aus allen Referenzfotos.
+
+Der nächste Personalisierungsschritt ist in [HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md](../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md) dokumentiert. Die vier Original-Referenzdateien sind noch nicht als JPEG-Binärdateien in diesem öffentlichen Ordner vorhanden.
