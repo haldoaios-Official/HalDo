@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 /*
- * Coordinate compatibility audit for the original adult-male C1–T3 GLBs.
- * This reads metadata from the actual GLB JSON chunks. It does not decode or
- * alter the Draco mesh payloads and does not claim clinical joint validation.
+ * Coordinate compatibility audit for the 26 original adult-male spine GLBs,
+ * from C1 through coccyx. Reads only the actual GLB JSON chunk and POSITION
+ * accessor bounds; Draco payloads are not fabricated or rewritten.
  */
 const assets = [
   { id:'c1_atlas', label:'Atlas (C1)', path:'../models/adult_male/c1_atlas.glb', node:'Atlas (C1)', vertices:1011 },
@@ -16,7 +16,23 @@ const assets = [
   { id:'c7', label:'C7', path:'../models/adult_male/c7.glb', node:'Cervical vertebrae (C7)', vertices:1268 },
   { id:'t1', label:'T1', path:'../models/adult_male/t1.glb', node:'Thoracic vertebrae (T1)', vertices:1104 },
   { id:'t2', label:'T2', path:'../models/adult_male/t2.glb', node:'Thoracic vertebrae (T2)', vertices:1279 },
-  { id:'t3', label:'T3', path:'../models/adult_male/t3.glb', node:'Thoracic vertebrae (T3)', vertices:1301 }
+  { id:'t3', label:'T3', path:'../models/adult_male/t3.glb', node:'Thoracic vertebrae (T3)', vertices:1301 },
+  { id:'t4', label:'T4', path:'../models/adult_male/t4.glb', node:'Thoracic vertebrae (T4)', vertices:1307 },
+  { id:'t5', label:'T5', path:'../models/adult_male/t5.glb', node:'Thoracic vertebrae (T5)', vertices:1308 },
+  { id:'t6', label:'T6', path:'../models/adult_male/t6.glb', node:'Thoracic vertebrae (T6)', vertices:1376 },
+  { id:'t7', label:'T7', path:'../models/adult_male/t7.glb', node:'Thoracic vertebrae (T7)', vertices:1362 },
+  { id:'t8', label:'T8', path:'../models/adult_male/t8.glb', node:'Thoracic vertebrae (T8)', vertices:1394 },
+  { id:'t9', label:'T9', path:'../models/adult_male/t9.glb', node:'Thoracic vertebrae (T9)', vertices:1475 },
+  { id:'t10', label:'T10', path:'../models/adult_male/t10.glb', node:'Thoracic vertebrae (T10)', vertices:1468 },
+  { id:'t11', label:'T11', path:'../models/adult_male/t11.glb', node:'Thoracic vertebrae (T11)', vertices:1492 },
+  { id:'t12', label:'T12', path:'../models/adult_male/t12.glb', node:'Thoracic vertebrae (T12)', vertices:1397 },
+  { id:'l1', label:'L1', path:'../models/adult_male/l1.glb', node:'Lumbar vertebrae (L1)', vertices:1381 },
+  { id:'l2', label:'L2', path:'../models/adult_male/l2.glb', node:'Lumbar vertebrae (L2)', vertices:1423 },
+  { id:'l3', label:'L3', path:'../models/adult_male/l3.glb', node:'Lumbar vertebrae (L3)', vertices:1624 },
+  { id:'l4', label:'L4', path:'../models/adult_male/l4.glb', node:'Lumbar vertebrae (L4)', vertices:1584 },
+  { id:'l5', label:'L5', path:'../models/adult_male/l5.glb', node:'Lumbar vertebrae (L5)', vertices:1279 },
+  { id:'sacrum', label:'Sacrum', path:'../models/adult_male/sacrum.glb', node:'Sacrum', vertices:2899 },
+  { id:'coccyx', label:'Coccyx', path:'../models/adult_male/coccyx.glb', node:'Coccyx', vertices:395 }
 ];
 
 function parseGlb(path, label) {
@@ -58,8 +74,7 @@ const audited = assets.map(asset => {
   assert.ok((sourceNode.children || []).includes(json.nodes.indexOf(meshNode)),
     asset.label + ': source bone node must parent its named mesh node');
 
-  // The source export places geometry in a shared scene coordinate space.
-  // Any per-file transform would invalidate a direct source-space assembly.
+  // Shared scene coordinate convention: no per-file node transform is allowed.
   for (const [index, node] of (json.nodes || []).entries()) {
     for (const field of ['matrix', 'translation', 'rotation', 'scale']) {
       assert.equal(node[field], undefined,
@@ -87,20 +102,22 @@ const audited = assets.map(asset => {
   return { ...asset, generator:json.asset.generator, center, min:position.min, max:position.max, size };
 });
 
-const generatorSet = new Set(audited.map(asset => asset.generator));
-assert.equal(generatorSet.size, 1, 'All vertebra assets must come from the same GLB export pipeline');
+assert.equal(audited.length, 26, 'The assembled spine source inventory must contain all 26 original bones');
+assert.equal(new Set(audited.map(asset => asset.generator)).size, 1,
+  'All vertebra assets must come from the same GLB export pipeline');
 for (let index = 1; index < audited.length; index += 1) {
   assert.ok(audited[index - 1].center[1] > audited[index].center[1],
     audited[index].label + ': inferior/superior order does not follow the source Y coordinate');
 }
 
 const totalVertices = audited.reduce((sum, item) => sum + item.vertices, 0);
-console.log('HalDo source-space registration audit: PASS');
-console.log('10 original GLB assets · common generator · identity node transforms · matching bone_id metadata.');
-console.log('All 10 POSITION bounds are non-degenerate, centered on the same lateral plane, and ordered C1 → T3 along Y.');
+assert.equal(totalVertices, 37269, 'All 26 original spine meshes must contain the audited vertex total');
+console.log('HalDo full-spine source-space registration audit: PASS');
+console.log('26 original GLB assets · common generator · identity node transforms · matching bone_id metadata.');
+console.log('All 26 POSITION bounds are non-degenerate, centered on the same lateral plane, and ordered C1 → Coccyx along Y.');
 for (const item of audited) {
   console.log(item.label + ': center=(' + item.center.map(v => v.toFixed(6)).join(', ') +
     ') size=(' + item.size.map(v => v.toFixed(6)).join(', ') + ')');
 }
-console.log('Combined source-space inventory: ' + totalVertices.toLocaleString('de-DE') + ' vertices across 10 separate meshes.');
-console.log('LIMIT: coordinate compatibility is not proof of anatomical joint fit, contact, clinical validity or a complete spine.');
+console.log('Combined source-space inventory: ' + totalVertices.toLocaleString('de-DE') + ' vertices across 26 separate meshes.');
+console.log('LIMIT: coordinate compatibility is not proof of anatomical joint fit, contact, clinical validity or intervertebral-disc coverage.');
