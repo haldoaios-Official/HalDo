@@ -34,6 +34,8 @@ try{
     if(/jsonbin\.io/i.test(request.url()))cloudRequests.push(request.url());
   });
   await page.addInitScript(()=>{
+    if(sessionStorage.getItem('haldo_clone_ci_seeded')==='1')return;
+    sessionStorage.setItem('haldo_clone_ci_seeded','1');
     localStorage.setItem('haldo_v61',JSON.stringify({
       cloneName:'CI Local HalDo',
       chatHistory:[{role:'user',text:'Lokaler Alt-Chat bleibt erhalten',ts:1700000000000}],
