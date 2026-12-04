@@ -67,4 +67,5 @@ jobs:
             anatomy-atlas-pick-failure.png
             anatomy-c2-pick-failure.png
             anatomy-c3-pick-failure.png
+            anatomy-c4-pick-failure.png
           if-no-files-found: ignore
