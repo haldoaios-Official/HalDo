@@ -15,6 +15,9 @@
   var MODULE_CANDIDATES = {
     'system-center': ['SystemCenter'],
     'project-explorer': ['SystemCenter'],
+    'car-kitt-ai-pro': ['CarKITT'],
+    'security-camera-ai-pro': ['SecurityCameraAI'],
+    'router-ai-pro': ['RouterAIPro'],
     'visual-experience': ['visual-experience'],
     'anatomy': ['Anatomy3D', 'Anatomy'],
     'app-registry': ['AppBrowser'],
