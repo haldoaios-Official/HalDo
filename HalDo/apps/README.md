@@ -15,3 +15,12 @@ Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launc
 
  
 Die drei verbundenen Geräte-Module teilen denselben `H.DeviceHub`-Vertrag. Router-/Kamera-/Fahrzeugdaten bleiben im jeweiligen Modul. Jarvis erhält nur lesenden Statuskontext; Fernsteuerungen und gerätekritische Aktionen bleiben bis zu geprüften nativen Adaptern gesperrt.
+
+
+## Gemeinsame Ökosystem-Architektur
+
+Die verbindlichen Anforderungen stehen in [HALDO_MASTERPLAN.md, Abschnitt 16](../../HALDO_MASTERPLAN.md#16-haldo-gesamtökosystem--verbindliche-nutzeranforderung-und-projektgedächtnis-04122026) und im [Produkt-Roadmap-Backlog, Abschnitt 17](../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md#17-haldo-connected-device-ecosystem--gemeinsame-ai--jarvis--cyborg--router--auto--und-kamera-anforderungen-04122026).
+
+Der Shared Device Hub ist ein Dienst, nicht eine App. Router AI, K.I.T.T. und Überwachungskamera bleiben eigenständige Apps mit je eigener ID und eigenen Fachdaten. Jarvis kann nur die Daten und Aktionen verwenden, die ein konkreter Adapter mit passenden Rechten bereitstellt. Avatar-Status, App-Registrierung oder eine native Capability-Abfrage sind kein Beweis für eine tatsächliche Geräteverbindung.
+
+Der Android-Probe-Code befindet sich außerhalb der Browser-App-Module unter `HalDo/native/android/wifi-capability-adapter/`; er darf nicht mit dem Browser-Code oder einem ausgelieferten Android-Host verwechselt werden.
