@@ -212,14 +212,14 @@ try {
   const thirdModelPath = 'models/adult_male/c2.glb';
   assert.equal(await selector.locator('option[value="' + thirdModelPath + '"]').count(), 1,
     'The selector must expose the original local Axis (C2) GLB');
-  assert.match(await selector.locator('option[value="' + thirdModelPath + '"]').innerText(), /Axis \(C2\)/,
+  assert.ok((await selector.locator('option[value="' + thirdModelPath + '"]').innerText()).includes('Axis (C2)'),
     'The Axis model must have a human-readable anatomical label');
   await selector.selectOption(thirdModelPath);
   await page.waitForFunction((expectedPath) => {
     const info = document.querySelector('.hdx-root [data-model-info]');
     const state = document.querySelector('.hdx-root [data-anatomy-status]');
-      state && /3D-Modell sichtbar: Axis \(C2\)/.test(state.textContent || '');
-      state && /3D-Modell sichtbar: Axis \\(C2\\)/.test(state.textContent || '');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && (state.textContent || '').includes('3D-Modell sichtbar: Axis (C2)');
   }, thirdModelPath, {timeout:30000});
   const axisCounts = await root.locator('[data-model-info]').evaluate((el) => ({
     meshes:Number(el.dataset.meshCount),
@@ -235,8 +235,8 @@ try {
     for (let col=1; col<=9 && !axisPickedAt; col++) {
       const x=axisBox.x+(axisBox.width*col/10);
       const y=axisBox.y+(axisBox.height*row/10);
-      if (/Ausgewählt: Axis \(C2\)/.test(await status.innerText())) axisPickedAt={x,y};
-      if (/Ausgewählt: Axis \\(C2\\)/.test(await status.innerText())) axisPickedAt={x,y};
+      await page.mouse.click(x,y);
+      if ((await status.innerText()).includes('Ausgewählt: Axis (C2)')) axisPickedAt={x,y};
     }
   }
   if (!axisPickedAt) {
