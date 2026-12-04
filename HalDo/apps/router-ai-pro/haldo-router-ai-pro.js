@@ -217,7 +217,7 @@
       '<label class="hrp-label">Verwaltungsadresse (optional, ohne Benutzername/Passwort)</label><input class="hrp-field" name="url" type="url" maxlength="300" placeholder="http://192.168.1.1 oder https://router.example">' +
       '<label class="hrp-label">Notiz (keine Passwörter oder Zugangsschlüssel)</label><textarea class="hrp-field" name="notes" rows="2" maxlength="240" placeholder="Zusätzliche Geräteinformation"></textarea>' +
       '<div class="hrp-row"><button class="primary" type="submit" data-hrp-save>Gerät speichern</button><button type="button" data-hrp-cancel-edit hidden>Bearbeitung abbrechen</button></div>' +
-      '</form><div class="hrp-muted">Das Inventar wird lokal in diesem Browser gespeichert. Eltern-/Kind-Zuordnungen sind manuell gepflegte Topologie-Notizen, keine automatisch erkannten Verbindungen. Geräte werden noch nicht live gescannt, gepaart oder synchronisiert.</div></div>' +
+      '</form><div class="hrp-muted">Das Inventar wird lokal in diesem Browser gespeichert. Eltern-/Kind-Zuordnungen sind manuell gepflegte Topologie-Notizen, keine automatisch erkannten Verbindungen. Geräte werden noch nicht live gescannt, gepaart oder synchronisiert. Der Browser-Speicher ist hier nicht verschlüsselt: keine WLAN-Passwörter, SIM-PINs, privaten Schlüssel oder Router-Zugangsdaten eintragen.</div></div>' +
       '<h3>Meine Geräte (' + devices.length + ')</h3><div class="hrp-list">' + list + '</div>';
   }
 
@@ -447,6 +447,10 @@
       var next = memoryState.devices.slice();
       var id = editingId || uid();
       var previous = next.find(function (item) { return item.id === id; });
+      if (!previous && next.length >= 250) {
+        notify('Das lokale Inventar ist auf 250 Geräte begrenzt. Bitte exportiere oder entferne zuerst Einträge.', 'warning');
+        return;
+      }
       if (!name || name.length > 80 || DEVICE_TYPES.indexOf(type) === -1 ||
           location.length > 80 || manufacturer.length > 80 || model.length > 80 ||
           CONNECTION_TYPES.indexOf(connection) === -1 ||
