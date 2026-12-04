@@ -155,7 +155,7 @@ export async function fetchHumanAtlasChunk(manifest, chunkIndex, {
   const base = assetBaseUrl || manifestUrl;
   if (!base) fail('manifestUrl oder assetBaseUrl muss angegeben werden.');
   const url = assetBaseUrl
-    ? new URL(chunk.url.replace(/^\\/+/, ''), assetBaseUrl)
+    ? new URL(chunk.url.startsWith('/') ? chunk.url.slice(1) : chunk.url, assetBaseUrl)
     : new URL(chunk.url, manifestUrl);
   const response = await fetchImpl(url);
   if (!response.ok) fail(`Chunk konnte nicht geladen werden (HTTP ${response.status}).`);
