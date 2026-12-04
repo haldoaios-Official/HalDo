@@ -126,7 +126,7 @@ assert.doesNotThrow(
 );
 
 const wrongBounds = structuredClone(atlas);
-wrongBounds.parts[0].bounds[0][0] += 0.1;
+wrongBounds.parts[0].bounds[0][0] += 0.01;
 assert.throws(
   () => createHumanAtlasPartData(wrongBounds, part.id, payload),
   /exceeds its declared source bounds/,
