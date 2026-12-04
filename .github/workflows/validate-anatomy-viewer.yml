@@ -9,6 +9,7 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-glb-asset.mjs'
+      - 'scripts/test-anatomy-spatial-registration.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'index.html'
       - '.github/workflows/validate-anatomy-viewer.yml'
@@ -20,6 +21,7 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-glb-asset.mjs'
+      - 'scripts/test-anatomy-spatial-registration.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'index.html'
       - '.github/workflows/validate-anatomy-viewer.yml'
@@ -48,6 +50,7 @@ jobs:
           node --check scripts/test-anatomy-app-launch.mjs
           node --check scripts/test-anatomy-model-catalog-paths.mjs
           node --check scripts/test-anatomy-glb-asset.mjs
+          node --check scripts/test-anatomy-spatial-registration.mjs
           node --check scripts/test-anatomy-app-browser.mjs
       - name: Verify the canonical anatomy app integration
         run: node scripts/test-anatomy-app-launch.mjs
@@ -55,6 +58,8 @@ jobs:
         run: node scripts/test-anatomy-model-catalog-paths.mjs
       - name: Inspect the actual skull GLB container and triangle accessors
         run: node scripts/test-anatomy-glb-asset.mjs
+      - name: Audit the common source coordinates of C1-T3 vertebrae
+        run: node scripts/test-anatomy-spatial-registration.mjs
       - name: Load, render, click-select and recover the real model in Chromium
         run: node scripts/test-anatomy-app-browser.mjs
       - name: Upload anatomy browser failure screenshot
