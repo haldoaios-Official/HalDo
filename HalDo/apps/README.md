@@ -2,6 +2,8 @@
 
 Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jeder Unterordner besitzt genau eine aktive Implementierung sowie nur die tatsächlich benötigten Worker-/Hilfsdateien.
 
+Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordner selbst im Repository unter `HalDo/apps/` liegt, lauten die tatsächlichen Script-URLs in `index.html` `./HalDo/apps/<app-id>/<datei>.js` (nicht `./apps/...`). Gemeinsame Root-Dateien wie `project-catalog.json` und `app-acceptance-evidence.json` bleiben dagegen direkt neben `index.html`.
+
 - `music-studio-pro/` – Musikstudio und lokale Projekt-Portabilität
 - `video-studio-pro/` – Videostudio
 - `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose
