@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "e15b111848f26ab49720517124b8a7ff0b3aaaee",
+    "commit": "17344bc6d67836a17173b9dd419910e47369b27d",
     "ref": "main"
   },
-  "fileCount": 831,
+  "fileCount": 836,
   "statusCounts": {
-    "quality-tooling": 47,
+    "quality-tooling": 48,
     "repository-source": 170,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
-    "documentation": 28,
+    "documentation": 32,
     "loaded-in-shell": 15,
     "main-entry": 1
   },
@@ -487,6 +487,13 @@
       "size": 18355
     },
     {
+      "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 26654
+    },
+    {
       "path": "docs/HALDO_CORE_APPS_GAP_ANALYSIS.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -522,6 +529,13 @@
       "size": 108790
     },
     {
+      "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 6997
+    },
+    {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -541,6 +555,20 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3177
+    },
+    {
+      "path": "docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 19361
+    },
+    {
+      "path": "docs/HALDO_UNIFIED_VISION_REQUIREMENTS.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 16428
     },
     {
       "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
@@ -5385,6 +5413,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 11197
+    },
+    {
+      "path": "scripts/test-canonical-app-folder-paths.mjs",
+      "type": "JavaScript",
+      "area": "Qualitätssicherung und Testwerkzeuge",
+      "status": "quality-tooling",
+      "size": 2710
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
