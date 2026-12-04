@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
+    "commit": "c2cd6e3db2b967569d8fee440fb887015cba7024",
     "ref": "main"
   },
   "fileCount": 830,
@@ -463,7 +463,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 30839
+      "size": 31719
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -904,7 +904,7 @@
       "type": "JavaScript",
       "area": "HalDo System Center Pro",
       "status": "loaded-in-shell",
-      "size": 66974
+      "size": 66999
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -5335,7 +5335,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10152
+      "size": 10363
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
@@ -5447,7 +5447,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15295
+      "size": 15279
     },
     {
       "path": "scripts/test-update-center-version.mjs",

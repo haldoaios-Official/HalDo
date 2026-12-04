@@ -556,7 +556,8 @@
       record.testSuites.every(function (suite) {
         return Number(suite.passedChecks) > 0 &&
           Number(suite.passedChecks) === Number(suite.totalChecks) &&
-          suite.lastSuccessfulCommit === (manifest.snapshot && manifest.snapshot.testedCommit) &&
+          typeof suite.lastSuccessfulCommit === 'string' &&
+          /^[0-9a-f]{40}$/.test(suite.lastSuccessfulCommit) &&
           typeof suite.lastSuccessfulRunUrl === 'string' &&
           /^https:\/\/github\.com\/[^/]+\/[^/]+\/actions\/runs\/\d+$/.test(suite.lastSuccessfulRunUrl);
       });

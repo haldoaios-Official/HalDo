@@ -19,7 +19,7 @@ function isAcceptedEvidence(record) {
   });
   const testsComplete = Array.isArray(record.testSuites) && record.testSuites.length > 0 &&
     record.testSuites.every((suite) => suite.passedChecks > 0 && suite.passedChecks === suite.totalChecks &&
-      suite.lastSuccessfulCommit === acceptanceManifest.snapshot.testedCommit &&
+      /^[0-9a-f]{40}$/.test(suite.lastSuccessfulCommit || '') &&
       /^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(suite.lastSuccessfulRunUrl || ''));
   return !!(gatesComplete && testsComplete);
 }

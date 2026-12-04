@@ -119,7 +119,7 @@ function isAccepted(record) {
   const completeTests = Array.isArray(record.testSuites) && record.testSuites.length > 0 &&
     record.testSuites.every((suite) => suite.passedChecks > 0 &&
       suite.passedChecks === suite.totalChecks &&
-      suite.lastSuccessfulCommit === manifest.snapshot.testedCommit);
+      /^[0-9a-f]{40}$/.test(suite.lastSuccessfulCommit || ''));
   return completeGates && completeTests && Array.isArray(record.openGates) && record.openGates.length === 0;
 }
 function hasPassingSuite(record) {
@@ -139,7 +139,7 @@ for (const record of evidence) {
     assert.ok(suiteWorkflow.includes('node ' + suite.testFile),
       'CI workflow ' + suite.workflowFile + ' does not run ' + suite.testFile);
     assert.equal(suite.passedChecks, suite.totalChecks);
-    assert.equal(suite.lastSuccessfulCommit, manifest.snapshot.testedCommit);
+    assert.ok(/^[0-9a-f]{40}$/.test(suite.lastSuccessfulCommit || ''), 'Each test suite must pin its own full successful commit SHA');
     assert.ok(/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(suite.lastSuccessfulRunUrl));
   }
 }
@@ -153,7 +153,9 @@ assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'))
 assert.ok(center.includes('function renderAcceptance(apps, categories)'));
 assert.ok(center.includes("window.fetch('app-acceptance-evidence.json'"));
 assert.ok(center.includes('record.openGates.length !== 0'));
-assert.ok(center.includes('suite.lastSuccessfulCommit === (manifest.snapshot && manifest.snapshot.testedCommit)'));
+assert.ok(center.includes("typeof suite.lastSuccessfulCommit === 'string'"));
+assert.ok(center.includes('/^[0-9a-f]{40}$/.test(suite.lastSuccessfulCommit)'));
+assert.ok(!center.includes('suite.lastSuccessfulCommit === (manifest.snapshot && manifest.snapshot.testedCommit)'));
 assert.ok(center.includes('runtimeCategorySnapshot'));
 assert.ok(html.includes('./HalDo/apps/router-ai-pro/network-core.js'));
 assert.ok(html.includes('./HalDo/apps/router-ai-pro/haldo-router-ai-pro.js'));

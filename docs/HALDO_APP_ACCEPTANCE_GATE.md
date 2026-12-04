@@ -308,3 +308,10 @@ Die neue gemeinsame Zielarchitektur ist in [HALDO_UNIFIED_IDENTITY_VOICE_AI_INTE
 **Musikstudio:** vorhandener Sequencer und Projekttransfer sind kein KI-Musiknachweis. Ein Song-Provider muss tatsächliches Audio generieren; Lyrics-/Sprache-/Vocal-Aufgaben, DAW-Import/Export, Ressourcen- und Fehlertests sind erforderlich.
 
 **Gesamtstatus:** Dokumente, Kataloge, Recherche und UI-Elemente dürfen keine App oder Plattformfähigkeit auf „released“ setzen. Bestehende individuelle Abnahmestände bleiben unverändert.
+
+
+## 16. Commit-genaue Nachweise pro Testsuite (04.12.2026)
+
+Die globalen `snapshot`-Felder beschreiben den getesteten Registry-/A–Z-Snapshot. App-spezifische Testläufe können auf unterschiedlichen Commits stattfinden (zum Beispiel ein separater Arztbuch-Tresor-Workflow und der Haupt-Shell-/Anatomie-Workflow). Deshalb wird `lastSuccessfulCommit` je Testsuite gespeichert und auf einen vollständigen 40-stelligen Git-Commit-Hash geprüft; `lastSuccessfulRunUrl` verweist auf den zugehörigen GitHub-Actions-Lauf.
+
+Das ist keine Freigabe-Abkürzung: Für eine App bleiben weiterhin alle neun Release-Gates, vollständige Testsuiten, explizite Gate-Ergebnisse und `openGates: []` zwingend. Alle drei derzeit evidenzführenden Apps bleiben `partial`, solange auch nur ein Gate offen ist. Der System-Center-Status und die CI-Vertragsprüfung verwenden dieselbe per-Suite-Regel.
