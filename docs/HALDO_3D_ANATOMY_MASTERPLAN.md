@@ -288,3 +288,13 @@ Die Daten sind in 15 Chunks aufgeteilt. Die Quell-README nennt ca. 34 MB männli
 - Erst nach bestandenem Viewer-/Daten-/Lizenztest auf den aktuellen \`H.Anatomy3D\`-Launcher umstellen. Den bisherigen 11-Wirbel-Viewer als Fallback behalten, bis der neue Haupt-Viewer stabil ist.
 
 **Entscheidung:** Human-Atlas ist nach bisheriger Recherche die detaillierteste und klarste offene männliche Ganzkörper-Datenbasis. Die weibliche Referenz ist hilfreich, aber in mehreren Regionen ausdrücklich unvollständig. HalDo muss dies genauso offen zeigen und die fehlenden female-specific Strukturen als offene Arbeit führen.
+
+
+## 11. HalDo-Pfadkorrektur und CI-Nachweis (04.12.2026)
+
+- Weiblicher Profilpfad in \`catalog.js\` und \`models/catalog.js\` korrigiert auf den tatsächlich vorhandenen verschachtelten Ordner \`./models/adult_male/adult_female\`.
+- Beide bestehenden Loader-Kopien lösen URLs jetzt über \`modelPath(profileId, boneId)\` aus dem jeweiligen Katalog auf.
+- \`scripts/test-anatomy-model-catalog-paths.mjs\` prüft männlichen/weiblichen Beispielpfad, fehlenden Top-Level-Pfad, das verschachtelte \`baby.glb\`-Verzeichnis, existierende Dateien und Katalognutzung durch beide Loader.
+- Die Inventar-/Anatomie-Hauptprüfung [#47263191723](https://github.com/haldoaios-Official/HalDo/actions/runs/47263191723) wurde erfolgreich mit allen Schritten abgeschlossen. Der neue Pfadtest, der Anatomy-Launcher-Vertrag, der 3D-Viewer-Browsertest, System Center und Jarvis-/Memory-Regressionsprüfungen sind darin enthalten.
+
+**Grenze des Nachweises:** Der erfolgreiche Test belegt die aktuellen Pfade und den bestehenden 11-Modell-Viewer. Er belegt weder die vollständige Körperabdeckung noch den Human-Atlas- oder Open-Anatomy-Import; beide Körperkandidaten sind noch nicht in HalDo geladen.
