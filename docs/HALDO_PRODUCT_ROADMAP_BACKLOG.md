@@ -936,3 +936,18 @@ Zielsprachen: Kurmanji, Sorani, Badini, Gorani/Hawrami, Êzîdî-Kultur-/Termino
 Für die Êzîdî-Gemeinschaft soll die gewünschte kulturelle Terminologie erhalten bleiben; ein Kulturkontext ist nicht automatisch ein eigener universeller Sprachcode. Kurmanji/Sorani/Badini/Gorani werden als konkrete Sprach-/Dialektprofile getrennt geführt.
 
 Persönliche Stimme ist ein eigener, geschützter Nutzer-Adapter. Es dürfen nur eigene oder ausdrücklich autorisierte Stimmen verwendet werden. Private Sprachaufnahmen/Voice-Modelle gehören nicht in öffentliche GitHub-Dateien oder LocalStorage.
+
+
+### 19.1 Neuer Ganzkörper-Startkandidat – Open Anatomy 3D (04.12.2026)
+
+Eine zusätzliche Recherche hat einen konkreten, technisch passenden Modellkandidaten ergeben: [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d), geprüft auf Source-Commit \`c050aa7b1bc56ceed668199b01ea017341928d7b\`.
+
+- Zwei lokale Browser-GLBs: männlich ca. 7.6 MB, weiblich ca. 8.1 MB.
+- Strukturkatalog: 147 benannte Gruppen; 140 männliche und 145 weibliche Einträge.
+- Sieben Gruppensysteme (Haut, Skelett, Muskeln, Organe, Gefäße, Nerven, Gelenk-Hotspots) sowie Hover-/Klick-Labels und Schalter.
+- Die Modellpakete und der Strukturkatalog sind CC BY 4.0; der Code ist MIT. Die erforderliche Herkunfts-/Lizenzkette ist in \`ATTRIBUTION.md\` und \`LICENSE-MODELS.md\` des Quellprojekts beschrieben.
+- Das männliche Modell basiert auf BodyParts3D; der weibliche Körper ist aus einer MakeHuman-CC0-Oberfläche, angepassten BodyParts3D-Strukturen und HuBMAP/HRA-Organen zusammengesetzt.
+
+**Begrenzung:** 147 benannte Gruppen sind keine vollständige Einzelstrukturabdeckung. Einige Muskel-/Organ-/Knochenbereiche sind zusammengefasst. Das weibliche Modell ist ein angepasstes Referenzmodell, kein eigenständiger vollständig segmentierter Körperscan. Es gibt keine Kinder-/Säuglingsmodelle. Meshopt-Kompression benötigt einen Decoder.
+
+**Empfehlung:** Als priorisierte, lokale Startbasis für den ersten echten male/female Ganzkörper-Viewer prüfen. Vor Integration beide GLBs und die Katalog-Node-Übereinstimmung validieren, Lizenz/Attribution in HalDo erhalten und die fehlenden anatomischen Detailbereiche sichtbar weiterführen. Noch nicht in HalDo eingebaut und kein Abnahmenachweis. Vollständige Prüfliste: [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 9.
