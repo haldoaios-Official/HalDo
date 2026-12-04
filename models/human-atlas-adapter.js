@@ -114,6 +114,14 @@ export function decodeHumanAtlasPart(manifest, partId, chunkBuffer) {
   checkRange(part.normals, vertexScalars, 2, chunkBuffer.byteLength, `${part.id}.normals`);
   checkRange(part.indices, part.indexCount, 4, chunkBuffer.byteLength, `${part.id}.indices`);
 
+  const ranges = [
+    [part.positions, part.positions + vertexScalars * 4, 'positions'],
+    [part.normals, part.normals + vertexScalars * 2, 'normals'],
+    [part.indices, part.indices + part.indexCount * 4, 'indices']
+  ].sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < ranges.length; i++) {
+    if (ranges[i][0] < ranges[i - 1][1]) fail(`${part.id}: Datenbereiche ${ranges[i - 1][2]} und ${ranges[i][2]} überlappen.`);
+  }
   const positions = new Float32Array(chunkBuffer, part.positions, vertexScalars);
   const normals = new Int16Array(chunkBuffer, part.normals, vertexScalars);
   const indices = new Uint32Array(chunkBuffer, part.indices, part.indexCount);
@@ -154,7 +162,10 @@ export async function fetchHumanAtlasChunk(manifest, chunkIndex, {
   const chunk = manifest.chunks[chunkIndex];
   const base = assetBaseUrl || manifestUrl;
   if (!base) fail('manifestUrl oder assetBaseUrl muss angegeben werden.');
+  const sourcePath = chunk.gzip && typeof DecompressionStream === 'function' ? chunk.gzip : chunk.url;
   const url = assetBaseUrl
+    ? new URL(sourcePath.startsWith('/') ? sourcePath.slice(1) : sourcePath, assetBaseUrl)
+    : new URL(sourcePath, manifestUrl);
     ? new URL(chunk.url.startsWith('/') ? chunk.url.slice(1) : chunk.url, assetBaseUrl)
     : new URL(chunk.url, manifestUrl);
   const response = await fetchImpl(url);
