@@ -379,3 +379,16 @@ Dieser Kandidat wird als primäre Quelle für einen detaillierten männlichen K�
 - Die Registry-/A–Z-/System-Center-Zählung bleibt beim letzten geprüften Bestand von 90 aktiven Registry-Apps / 134 eindeutigen A–Z-Zuordnungen / 90 sichtbaren Apps / 0 unzugeordneten Registry-Apps / 44 noch nicht registrierten Planverweisen.
 
 Die Anatomie-Pfadprüfung ändert den Umfang des aktiven Viewers nicht: Er zeigt weiterhin die bisherige Auswahl aus 11 Wirbelsäulen-Knochenmodellen. Die größeren Human-Atlas-/Open-Anatomy-Kandidaten sind nur dokumentiert, nicht in HalDo integriert.
+
+
+## 19. Nachtrag 04.12.2026 – HalDo Clone Pro Max Professional / Legacy-Voice-Seite
+
+- haldo-clone.html ist im project-catalog.json als standalone-entry gelistet.
+- Die Legacy-Seite enthält Foto-Upload, lokalen 2D-Canvas-Avatar mit einfachen Effekten, Chat, eine deutsche Spracherkennung/TTS-Fallback-Einstellung und eine feste Voice-ID.
+- Eine aktive eigene Registry-/A–Z-App mit dem Zielnamen HalDo Clone Pro Max Professional ist durch den bisherigen Inventar-/Registry-Suchlauf nicht nachgewiesen. Die Datei darf nicht als vollständig integrierte oder abgenommene App gezählt werden.
+- Die Canvas-Mundbewegung nutzt Audiopegel und ist keine phonembasierte Lip-Sync. Der Avatar ist kein rigged 3D-Human.
+- Die Legacy-Seite enthält ein credential-artiges Cloud-Masterfeld und Provider-Key-Flows im öffentlichen Frontend. Sie synchronisiert Chatverlauf in einen externen Cloud-Bin-Dienst. Das ist vor produktiver Nutzung sicherheitskritisch; es müssen Schlüssel geprüft/widerrufen/rotiert und die Cloud-/Key-Architektur ersetzt werden.
+- Die vier persönlichen Referenzansichten sind als gespeicherte Bildreferenzen dokumentiert; Original-JPEG-Binärdateien sind nicht als vier Dateien im Avatar-Ordner nachgewiesen. haldo-face.jpg ist im Dateikatalog als asset-unverified aufgeführt und der gelesene Dateiheader passt nicht zur JPEG-Endung.
+
+**Kanonischer Plan:** [docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md).  
+**Bestandswirkung:** keine neue Registry-App, keine neue A–Z-Kachel und keine Änderung an der vorhandenen Registry-Zählung. Der künftige App-/ID-Entscheid folgt erst nach Sicherheits-, Duplikat- und Launcher-Audit.
