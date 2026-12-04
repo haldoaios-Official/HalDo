@@ -207,7 +207,7 @@
         "Registry-, Launcher- und S-Kategorie-Verknüpfung",
         "die fünf Basisbereiche Übersicht, Apps, A–Z, Funktion & Abhängigkeiten und Systemprüfung werden gerendert",
         "87 Registry-Apps werden durch den Live-Launcher und die A–Z-Zuordnung abgedeckt",
-        "A–Z: 130 konfigurierte Primärzuordnungen, 86 sichtbare registrierte Apps, 43 geplante/verwaiste Kategorie-IDs und 0 unzugeordnete Registry-Apps",
+        "A–Z: 130 konfigurierte Primärzuordnungen, 87 sichtbare registrierte Apps, 43 geplante/verwaiste Kategorie-IDs und 0 unzugeordnete Registry-Apps",
         "neun technische Systemdiagnosen werden angezeigt",
         "keine ungefangenen JavaScript-Seitenfehler im Smoke-Test"
       ],
@@ -233,7 +233,7 @@
           "verifiedScopes": [
             "Modulstart und Registry-/Launcher-Verbindung",
             "alle fünf Basisbereiche",
-            "86 Registry-Apps und eindeutige A–Z-Zuordnung",
+            "87 Registry-Apps und eindeutige A–Z-Zuordnung",
             "Funktionsaudit und neun technische Diagnosen",
             "keine ungefangenen JavaScript-Seitenfehler"
           ],
