@@ -22,6 +22,11 @@ on:
       - 'scripts/test-safe-math-engine.mjs'
       - 'scripts/test-code-editor-sandbox.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
+      - 'scripts/test-anatomy-model-catalog-paths.mjs'
+      - 'catalog.js'
+      - 'loader.js'
+      - 'models/**'
+      - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/jarvis/**'
@@ -69,6 +74,8 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Validate anatomy model catalog paths and profile boundaries
+        run: node scripts/test-anatomy-model-catalog-paths.mjs
       - name: Run dedicated 3D Anatomy launcher contract
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
