@@ -146,6 +146,7 @@
       connectionEvents: 'Verbindungsstatus-Ereignisse', networkInformation: 'Netzwerk-Informationen', geolocation: 'GPS / Standortfreigabe',
       wifiScan: 'WLAN-Netzwerksuche', wifiConfiguration: 'WLAN-Konfiguration', cellularStatus: 'Mobilfunkstatus', simManagement: 'SIM / eSIM',
       routerManagement: 'Router-Verwaltung', meshManagement: 'Mesh-Verwaltung', ethernetManagement: 'Ethernet / Adapter',
+      wifiStationHotspotConcurrency: 'WLAN-Client + eigener Hotspot gleichzeitig',
       deviceDiscovery: 'Geräteerkennung im lokalen Netz', vpnManagement: 'VPN-Verwaltung', satelliteStatus: 'Satellitenstatus'
     };
     var items = capabilities.items || {};
@@ -174,6 +175,10 @@
       '<div class="hrp-card"><div class="hrp-muted">Effektiver Verbindungstyp</div><div class="hrp-value">' + escapeHtml(networkApi) + '</div><div class="hrp-sub">Nur falls der Browser die Network Information API anbietet</div></div>' +
       '<div class="hrp-card"><div class="hrp-muted">Downlink / RTT</div><div class="hrp-value">' + escapeHtml(downlink) + '</div><div class="hrp-sub">RTT: ' + escapeHtml(rtt) + '</div></div>' +
       '</div>' +
+      '<div class="hrp-card"><h3>📶 WLAN und eigener Hotspot parallel</h3>' +
+      '<p class="hrp-muted">HalDo prüft diese Funktion über einen nativen Geräteadapter. Voraussetzung sind eine kompatible WLAN-Funkhardware, Firmware und eine vom Betriebssystem freigegebene STA/AP-Kombination. Ohne diesen Nachweis bleibt die Funktion deaktiviert.</p>' +
+      '<div class="hrp-row"><span class="hrp-pill">' + escapeHtml((capabilities.items.wifiStationHotspotConcurrency || {}).status || 'unavailable') + '</span>' +
+      '<span class="hrp-muted">' + escapeHtml((capabilities.items.wifiStationHotspotConcurrency || {}).reason || 'Kein nativer Hardware-Nachweis vorhanden.') + '</span></div></div>' +
       '<div class="hrp-card"><h3><span class="hrp-dot ' + dot + '"></span> Verbindungs-Empfehlung</h3><p>' + escapeHtml(recommendation.message) + '</p>' +
       '<div class="hrp-muted">Quelle: ' + escapeHtml(snapshot.source || 'unbekannt') + ' · Messzeit: ' + escapeHtml(snapshot.observedAt || 'unbekannt') + '</div></div>' +
       '<div class="hrp-warning">HalDo zeigt hier ausschließlich browserseitig verfügbare Angaben. WLAN-Scan, 4G/5G-Auswahl, SIM-Steuerung, Router-Login und Funkverstärkung benötigen kompatible native Hardware- und Rechte-Adapter.</div>' +
@@ -239,6 +244,37 @@
       return '<div class="hrp-card"><h3>' + escapeHtml(profile.name) + (active ? ' <span class="hrp-pill">Aktiv</span>' : '') + '</h3>' +
         '<p class="hrp-muted">' + escapeHtml(profile.detail) + '</p><button data-hrp-profile="' + profile.id + '" ' + (active ? 'disabled' : '') + '>Profil auswählen</button></div>';
     }).join('') + '</div><div class="hrp-warning">Profile sind in dieser Browser-Stufe HalDo-interne Präferenzen. Sie ändern weder WLAN noch Mobilfunk, VPN, DNS oder Betriebssystem-Routing.</div>';
+  }
+
+  function integrationsHtml() {
+    var hub = H.DeviceHub && typeof H.DeviceHub.getSnapshot === 'function'
+      ? H.DeviceHub.getSnapshot() : null;
+    if (!hub) return '<div class="hrp-empty">Der gemeinsame HalDo Device Hub ist noch nicht geladen. Bitte Seite aktualisieren.</div>';
+    var modules = hub.modules.map(function (item) {
+      var badge = item.status.live ? 'Live-Status gemeldet' :
+        item.status.status === 'ready' ? 'Bereit' :
+        item.status.status === 'permission-required' ? 'Berechtigung erforderlich' :
+        item.status.status === 'error' ? 'Fehler' :
+        item.status.status === 'inventory-only' ? 'Nur Inventar' : 'Nicht verbunden';
+      return '<div class="hrp-card hrp-device"><div><strong>' + escapeHtml(item.name) + '</strong> <span class="hrp-pill">' + escapeHtml(item.domain) + '</span>' +
+        '<div class="hrp-muted">' + escapeHtml(item.description) + '</div>' +
+        '<div class="hrp-muted">' + escapeHtml(item.status.summary) + '</div></div>' +
+        '<div class="hrp-device-actions"><span class="hrp-pill">' + escapeHtml(badge) + '</span>' +
+        (item.open ? '<button data-hrp-hub-open="' + escapeHtml(item.id) + '">App öffnen</button>' : '') + '</div></div>';
+    }).join('');
+    return '<div class="hrp-grid">' +
+      '<div class="hrp-card"><div class="hrp-muted">Registrierte HalDo-Module</div><div class="hrp-value">' + hub.moduleCount + '</div><div class="hrp-sub">Apps im gemeinsamen Geräte-Hub</div></div>' +
+      '<div class="hrp-card"><div class="hrp-muted">Vertrauenswürdige Adapter</div><div class="hrp-value">' + hub.adapterCount + '</div><div class="hrp-sub">Nur registrierte Adapter melden Fähigkeiten</div></div>' +
+      '<div class="hrp-card"><div class="hrp-muted">Live-Statusmeldungen</div><div class="hrp-value">' + hub.liveModuleCount + '</div><div class="hrp-sub">Muss von einem echten Adapter belegt werden</div></div>' +
+      '</div><div class="hrp-card"><h3>🤖 HalDo AI · KI · Jarvis · Cyborg · JavaScript</h3>' +
+      '<p>Der gemeinsame Device Hub verbindet die Router-App mit K.I.T.T., Kamera-Verwaltung und weiteren HalDo-Modulen. Jarvis kann den gemeinsamen Gerätestatus lesen; Aktionsrechte bleiben pro Modul und Risiko getrennt.</p>' +
+      '<div class="hrp-row">' +
+      '<span class="hrp-pill">' + (hub.assistant.jarvis ? 'Jarvis verbunden' : 'Jarvis nicht geladen') + '</span>' +
+      '<span class="hrp-pill">' + (hub.assistant.voiceHub ? 'Voice Hub verfügbar' : 'Voice Hub nicht verfügbar') + '</span>' +
+      '<span class="hrp-pill">' + (hub.assistant.cyborgVisual ? 'Cyborg-/Avatar-Schnittstelle vorhanden' : 'Cyborg-Visual nicht geladen') + '</span></div></div>' +
+      '<h3>Verknüpfte HalDo-Apps</h3>' + (modules || '<div class="hrp-empty">Noch keine weiteren App-Module registriert.</div>') +
+      '<div class="hrp-warning">Ein Modul erscheint hier erst nach seinem echten Script-Start. „Verbunden“ bedeutet nicht automatisch, dass ein physisches Gerät gepaart ist. Live-Verbindungen benötigen zusätzlich authentifizierte Adapter.</div>' +
+      '<div class="hrp-row"><button data-hrp-hub-refresh>Hub-Status aktualisieren</button></div>';
   }
 
   function diagnosticsHtml() {
@@ -355,6 +391,7 @@
       '<button class="hrp-tab" data-hrp-tab="overview" aria-selected="true">Übersicht</button>' +
       '<button class="hrp-tab" data-hrp-tab="devices" aria-selected="false">Meine Geräte</button>' +
       '<button class="hrp-tab" data-hrp-tab="profiles" aria-selected="false">Profile</button>' +
+      '<button class="hrp-tab" data-hrp-tab="integrations" aria-selected="false">HalDo AI · Geräte-Hub</button>' +
       '<button class="hrp-tab" data-hrp-tab="diagnostics" aria-selected="false">Fähigkeiten & Diagnose</button></div>' +
       '<div class="hrp-tabpanel" data-hrp-panel></div></div>';
 
@@ -364,6 +401,7 @@
       if (tab === 'devices') panel.innerHTML = devicesHtml(editingId);
       else if (tab === 'profiles') panel.innerHTML = profilesHtml();
       else if (tab === 'diagnostics') panel.innerHTML = diagnosticsHtml();
+      else if (tab === 'integrations') panel.innerHTML = integrationsHtml();
       else if (snapshot) panel.innerHTML = overviewHtml(snapshot, Core.recommend(snapshot, memoryState.profile), Core.getCapabilities());
       root.querySelectorAll('[data-hrp-tab]').forEach(function (button) {
         button.setAttribute('aria-selected', String(button.dataset.hrpTab === tab));
@@ -381,6 +419,11 @@
       var button = event.target.closest('button');
       if (!button) return;
       if (button.dataset.hrpTab) { tab = button.dataset.hrpTab; render(); return; }
+      if (button.dataset.hrpHubOpen && H.DeviceHub && typeof H.DeviceHub.openModule === 'function') {
+        if (!H.DeviceHub.openModule(button.dataset.hrpHubOpen)) notify('Die App ist noch nicht startbereit.', 'warning');
+        return;
+      }
+      if (button.hasAttribute('data-hrp-hub-refresh')) { render(); notify('HalDo Device Hub aktualisiert.', 'info'); return; }
       if (button.hasAttribute('data-hrp-refresh')) { await refresh(); notify('Browser-Netzwerkstatus aktualisiert. Keine Systemeinstellung geändert.', 'info'); return; }
       if (button.hasAttribute('data-hrp-location')) {
         var result = root.querySelector('[data-hrp-location-result]');
