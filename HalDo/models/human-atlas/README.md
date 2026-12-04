@@ -35,3 +35,24 @@ Still required before runtime release:
 7. Only then consider promoting the tested implementation to `main`.
 
 No binary anatomy assets or working viewer are certified by this documentation file alone.
+
+## Adapter implementation update — 2026-12-04
+
+A first HalDo-owned adapter slice is now implemented in `HalDo/apps/anatomy/human-atlas-adapter.js`. It handles the source's packed data layout without importing the source React viewer or duplicating the HalDo launcher.
+
+A real test fixture was extracted from the pinned BodyParts3D 4.0 male source:
+- part `FJ3176`, name “Atlas”, concept `FMA12519`;
+- source chunk `body-12.bin`, original byte offsets retained in fixture metadata;
+- 1,114 vertices and 1,514 triangles;
+- source revision `5bb5713aab18d7fe9380c3339eb09f173491ea06`;
+- CC BY 4.0 attribution retained in the fixture.
+
+The adapter test is added to `scripts/test-human-atlas-adapter.mjs` and the existing GitHub Actions anatomy workflow. CI has not yet been observed for this change.
+
+This is a **single-structure adapter test fixture**, not a production model package. The main viewer is not yet wired to this adapter, and none of the 30 complete source chunks has been staged in the production asset tree. Rendering fidelity, complete data pipeline, full profile coverage, browser/mobile performance and anatomical review remain open.
+
+## Isolated viewer proof asset
+
+The feature branch now stages one source-backed 38,220-byte raw geometry slice under `HalDo/apps/anatomy/models/human-atlas/`, with its own one-part manifest and an adjacent attribution file. The slice is BodyParts3D 4.0 Atlas/C1, part `FJ3176` / `FMA12519`, with 1,114 vertices and 1,514 triangles.
+
+The existing Anatomy runtime has a separate test action to load this one part into the same Three.js viewer through the adapter. The test is explicitly labelled as one isolated vertebra, not a whole-body atlas. Browser acceptance for this new runtime flow is pending the current GitHub Actions run.
