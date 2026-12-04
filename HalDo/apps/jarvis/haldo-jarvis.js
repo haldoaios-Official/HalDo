@@ -277,7 +277,7 @@
   function skillMarkup() {
     var items = Array.from(skills.values());
     return items.map(function (skill) {
-      return '<div class="hdj-skill"><div><b>' + esc(skill.name) + '</b><p>' + esc(skill.description) + '</p></div><span class="hdj-risk ' +
+      return '<div class="hdj-skill" data-skill-id="' + esc(skill.id) + '"><div><b>' + esc(skill.name) + '</b><p>' + esc(skill.description) + '</p></div><span class="hdj-risk ' +
         esc(skill.risk) + '">' + (skill.risk === 'safe' ? 'Sicher' : skill.risk === 'confirm' ? 'Bestätigung' : 'Gesperrt') + '</span></div>';
     }).join('');
   }
