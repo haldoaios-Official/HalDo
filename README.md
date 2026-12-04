@@ -50,7 +50,7 @@ Jarvis ist als eigenständige App mit eigener Registry-ID angelegt. Der erste lo
 - [ ] Echte AI-Anbindung (ChatGPT API oder lokale AI)
 - [ ] Datenbank-Anbindung für Dateien und System-Logs
 - [ ] Echte App-Installationen (Musikplayer, Video-Player, Datei-Explorer)
-- [ ] Verbindung zwischen Cyborg und UI (Cyborg zeigt auf geöffnete Fenster)# HalDo
+- [ ] Verbindung zwischen Cyborg und UI (Cyborg zeigt auf geöffnete Fenster)
 
 ## HalDo Clone Pro Max Professional
 
@@ -59,5 +59,7 @@ Der dauerhafte Plan für die eigene HalDo-Bildidentität, goldene Engel-/Human-/
 
 ## Einheitliche A–Z-Plattformintegration
 
-
 Die gemeinsame Architektur für Welcome, persönliche Bilder und Avatare, Voice Hub, KI, Jarvis, mehrsprachige Dienste und die Verbindung aller A–Z-Apps ist in [docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md](./docs/HALDO_UNIFIED_IDENTITY_VOICE_AI_INTEGRATION_MASTERPLAN.md) festgehalten. Sie ergänzt die Fachpläne für [Welcome & Living Identity](./docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md), [3D Anatomie](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md), [Musik Studio](./docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md) und [HalDo Clone Pro Max Professional](./docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Geplante Funktionen gelten erst nach den jeweiligen End-to-End- und Acceptance-Gate-Nachweisen als freigegeben.
+
+
+Der aktuelle Ordner-/Script-Pfadbestand und die behobenen Fehlordner sind im [Repository-Struktur-Audit](./docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md) festgehalten.
