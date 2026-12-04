@@ -51,16 +51,16 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 
 | Kennzahl | Ergebnis |
 |---|---:|
-| Registrierte Apps | 87 |
+| Registrierte Apps | 88 |
 | Vollständig freigegeben | 0 |
 | Teilweise browsergetestet | 3 |
-| Individuelle Funktionsabnahme offen | 84 |
-| Konfigurierte A–Z-Primärzuordnungen | 131 (131 unterschiedliche IDs) |
-| Davon im App-Browser sichtbar | 87 Platzierungen (87 unterschiedliche Apps) |
+| Individuelle Funktionsabnahme offen | 85 |
+| Konfigurierte A–Z-Primärzuordnungen | 132 (132 unterschiedliche IDs) |
+| Davon im App-Browser sichtbar | 88 Platzierungen (88 unterschiedliche Apps) |
 | Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als 87. Registry-App sichtbar und in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr eigener Playwright-CI-Lauf bestand mit 13/13 Checks auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e` ([Actions #47246096493](https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493)); dieser begrenzte Browsernachweis wird nicht als vollständige Freigabe gewertet.
+Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als 88. Registry-App sichtbar und in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr eigener Playwright-CI-Lauf bestand mit 13/13 Router-Checks auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e` ([Actions #47246096493](https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493)); dieser begrenzte Browsernachweis wird nicht als vollständige Freigabe gewertet.
 
 Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
 - **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
