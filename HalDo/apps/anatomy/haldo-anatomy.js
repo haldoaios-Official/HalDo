@@ -180,9 +180,12 @@
             const pickPointer=new THREE.Vector2();
             let pickStart=null,selectionHelper=null,selectedMesh=null;
             const canvas=state.renderer.domElement;
-            canvas.addEventListener('pointerdown',event=>{pickStart={x:event.clientX,y:event.clientY,id:event.pointerId};});
+            canvas.dataset.pickAttempts='0';
+            canvas.dataset.lastRayHitCount='not-run';
+            canvas.addEventListener('pointerdown',event=>{canvas.dataset.lastPointerDown='yes';pickStart={x:event.clientX,y:event.clientY,id:event.pointerId};});
             canvas.addEventListener('pointerup',event=>{
               if(!pickStart||pickStart.id!==event.pointerId)return;
+              canvas.dataset.pickAttempts=String(Number(canvas.dataset.pickAttempts||0)+1);
               const moved=Math.hypot(event.clientX-pickStart.x,event.clientY-pickStart.y);
               pickStart=null;
               if(moved>5||!state.currentObject||!canvas.isConnected)return;
@@ -191,6 +194,7 @@
               pickPointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
               pickRaycaster.setFromCamera(pickPointer,state.camera);
               const hits=pickRaycaster.intersectObject(state.currentObject,true).filter(hit=>hit.object&&hit.object.isMesh);
+              canvas.dataset.lastRayHitCount=String(hits.length);
               if(!hits.length){
                 if(selectionHelper){state.scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper.material?.dispose?.();selectionHelper=null;}
                 selectedMesh=null;
