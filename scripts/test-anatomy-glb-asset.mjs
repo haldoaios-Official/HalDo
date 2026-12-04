@@ -16,6 +16,14 @@ const assets = [
     vertices: 1011,
     triangles: 1434,
     boneId: 'c1_atlas'
+  },
+  {
+    path: '../models/adult_male/c2.glb',
+    label: 'Axis (C2)',
+    meshNode: 'Axis (C2)',
+    vertices: 1793,
+    triangles: 2754,
+    boneId: 'c2'
   }
 ];
 
@@ -90,4 +98,4 @@ function inspectAsset(asset) {
 }
 
 for (const asset of assets) inspectAsset(asset);
-console.log('HalDo anatomy asset integrity: 2/2 real GLB assets verified.');
+console.log('HalDo anatomy asset integrity: 3/3 real GLB assets verified.');
