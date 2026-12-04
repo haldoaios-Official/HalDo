@@ -12,7 +12,7 @@
     'connectionEvents', 'networkInformation', 'geolocation',
     'wifiScan', 'wifiConfiguration', 'cellularStatus', 'simManagement',
     'routerManagement', 'meshManagement', 'ethernetManagement',
-    'deviceDiscovery', 'vpnManagement', 'satelliteStatus'
+    'wifiStationHotspotConcurrency', 'deviceDiscovery', 'vpnManagement', 'satelliteStatus'
   ];
 
   function platformHint() {
@@ -55,6 +55,7 @@
       networkInformation: connection
         ? { status: 'supported', source: 'Network Information API', reason: 'Browserabhängige Schätzwerte; nicht auf allen Plattformen verfügbar.' }
         : { status: 'unavailable', source: 'browser', reason: 'Diese Browser-Engine stellt keine Network Information API bereit.' },
+      wifiStationHotspotConcurrency: { status: 'unavailable', source: 'browser', reason: 'Gleichzeitiger WLAN-Client- und Hotspotbetrieb kann nur ein nativer Plattformadapter nach Prüfung von WLAN-Chip, Firmware und Betriebssystemfreigaben bestätigen.' },
       geolocation: nav.geolocation
         ? { status: 'permission-required', source: 'Geolocation API', reason: 'Standort wird erst nach ausdrücklicher Nutzeraktion angefragt.' }
         : { status: 'unavailable', source: 'browser', reason: 'Geolocation API ist nicht verfügbar.' },
