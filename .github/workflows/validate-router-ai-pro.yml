@@ -6,6 +6,9 @@ on:
     paths:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
+      - 'HalDo/apps/device-hub/**'
+      - 'HalDo/apps/car-kitt/**'
+      - 'HalDo/apps/security-camera-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
       - 'scripts/test-router-ai-pro-pages.mjs'
       - 'scripts/test-system-center-main.mjs'
@@ -25,6 +28,9 @@ on:
     paths:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
+      - 'HalDo/apps/device-hub/**'
+      - 'HalDo/apps/car-kitt/**'
+      - 'HalDo/apps/security-camera-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
       - 'scripts/test-router-ai-pro-pages.mjs'
       - 'HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md'
@@ -58,10 +64,18 @@ jobs:
           test -s HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md
           grep -q 'TR-369' HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md
           grep -q 'Cross-device sync' HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md
+          test -s HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md
+          grep -q 'WLAN-Client + eigener Hotspot' HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md
+          test -s HalDo/apps/car-kitt/README.md
+          test -s HalDo/apps/security-camera-ai-pro/README.md
       - name: Check Router AI JavaScript
         run: |
           node --check HalDo/apps/router-ai-pro/network-core.js
           node --check HalDo/apps/router-ai-pro/haldo-router-ai-pro.js
+          node --check HalDo/apps/device-hub/haldo-device-hub.js
+          node --check HalDo/apps/device-hub/haldo-ai-device-bridge.js
+          node --check HalDo/apps/car-kitt/haldo-car-kitt.js
+          node --check HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js
           node --check scripts/test-router-ai-pro-main.mjs
           node --check scripts/test-router-ai-pro-pages.mjs
       - name: Install Playwright and Chromium
