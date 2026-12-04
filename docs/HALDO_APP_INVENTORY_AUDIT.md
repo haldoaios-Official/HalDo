@@ -295,3 +295,20 @@ Die neuen Module sind über die echte `index.html` auf `main` eingebunden. Das V
 **Aktuelle Registry:** 90 Apps · **A–Z:** 134 eindeutige Primärzuordnungen · **sichtbar:** 90/90 · **ohne Zuordnung:** 0 · **geplante/verwaiste Kategorie-IDs:** 44.
 
 **Freigabegrenze:** Die 25/25 Browserchecks sind keine native Hardwareabnahme. STA/AP-Parallelnutzung, mobile Hotspot-Steuerung, Router-/Mesh-Fernkonfiguration, Live-Gerätepaarung/-Synchronisierung, OBD-/OEM-Fahrzeugdaten, Android Auto/CarPlay, ONVIF-Live-Streams und Kameraaufzeichnung bleiben offen.
+
+
+## 14. Nachtrag 04.12.2026 – Android-WLAN-Fähigkeitsadapter (kein neues Registry-App-Modul)
+
+Auf \`main\` wurde unter \`HalDo/native/android/wifi-capability-adapter/\` ein Android-Library-Modul für die lesende STA/AP-Fähigkeitsabfrage hinzugefügt.
+
+- Öffentliche Android-Abfrage: \`WifiManager.isStaApConcurrencySupported()\`, nur ab API 30.
+- Router-Capability: \`wifiStationHotspotConcurrency\`.
+- Statuszuordnung: \`supported\`, \`unavailable\`, \`permission-required\` und \`restricted\`.
+- CI-Nachweis: [#47256766174](https://github.com/haldoaios-Official/HalDo/actions/runs/47256766174) – \`testDebugUnitTest\` und \`assembleDebug\` erfolgreich.
+- Das Library-Modul hat keine eigene Registry-ID, keine zusätzliche A–Z-Kachel und ist kein eigenständiges Endnutzerprodukt.
+
+Der Nachweis gilt ausschließlich für Unit-Test-Mapping und Android-Bibliothekskompilierung. Es gibt noch keinen ausgelieferten Android-Host, keine sichere JavaScript-Brücke, keinen Test auf einem bestimmten Smartphone/Auto und keine Bestätigung, dass WLAN-Uplink und Hotspot tatsächlich gleichzeitig laufen. Das Browser-/GitHub-Pages-Modul bleibt unverändert \`unavailable\`.
+
+**Bestandswirkung:** Keine Änderung an der Registry- oder A–Z-Zählung. Der vorher dokumentierte Stand von 90 aktiven Registry-Apps / 90 sichtbaren Apps / 134 eindeutigen A–Z-Primärzuordnungen / 0 unzugeordneten Registry-Apps bleibt von diesem Infrastrukturmodul unberührt. Die 44 planmäßigen Kategorieverweise ohne Registry-App bleiben Planung und dürfen nicht als fertige Apps gezählt werden.
+
+Die vollständigen Anforderungen für Router, K.I.T.T., Kamera, WLAN-/Hotspot-Parallelbetrieb und die weiteren geplanten Apps stehen in [HALDO_MASTERPLAN.md](../HALDO_MASTERPLAN.md) Abschnitt 16 sowie [HALDO_PRODUCT_ROADMAP_BACKLOG.md](./HALDO_PRODUCT_ROADMAP_BACKLOG.md) Abschnitt 17.
