@@ -549,7 +549,7 @@ HalDo.Registry = (() => {
     {id:'shopping', n:'Shopping List', i:'🛒'},
     {id:'timer', n:'Timer Pro', i:'⏱'},
     {id:'translator', n:'Translator', i:'🌐'},
-    {id:'workout', n:'Workout', i:'💪'},
+    {id:'fitness', n:'HalDo Fitness Pro', i:'💪'}
     {id:'utilities', n:'Utilities', i:'🔦'},
     {id:'qr', n:'QR Generator', i:'📷'},
     {id:'password', n:'Password Pro', i:'🔑'},
@@ -7423,43 +7423,6 @@ HalDo.Anatomy = {
   }
 };
 
-HalDo.Fitness = {
-  open() {
-    const KEY = 'haldo_fitness_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = a => HalDo.Store.set(KEY, a);
-    const render = root => {
-      const logs = all();
-      root.innerHTML = `
-        <div style="padding:6px">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
-            ${[['Push-ups','pushups','💪'],['Squats','squats','🦵'],['Sit-ups','situps','🧘']].map(([n,k,i]) => `
-              <div style="padding:10px;background:rgba(0,229,255,.08);border-radius:10px;text-align:center;border:1px solid var(--border)">
-                <div style="font-size:22px">${i}</div>
-                <div style="font-size:11px;margin-top:2px">${n}</div>
-                <div style="font-size:16px;font-weight:bold;color:var(--accent);margin-top:4px">${logs.filter(l=>l.t===k).reduce((s,l)=>s+l.n,0)}</div>
-                <button data-fit="${k}" class="chip" style="font-size:11px;margin-top:6px;width:100%">+10</button>
-              </div>
-            `).join('')}
-          </div>
-          <div style="font-size:12px;font-weight:600;margin-bottom:8px">📊 Letzte 20 Sessions</div>
-          <div style="max-height:280px;overflow-y:auto">
-            ${logs.slice(0,20).map(l => `<div style="padding:8px;background:rgba(0,255,136,.06);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;font-size:12px">
-              <span>${l.t}</span><span style="color:var(--accent)">+${l.n}</span><span style="opacity:.6">${new Date(l.ts).toLocaleDateString('de-DE')}</span>
-            </div>`).join('') || '<p style="text-align:center;opacity:.5;padding:20px">Keine Einträge</p>'}
-          </div>
-        </div>
-      `;
-      root.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
-        const arr = all(); arr.unshift({ t: b.dataset.fit, n: 10, ts: Date.now() });
-        save(arr); HalDo.Sound.play('success'); render(root);
-      });
-    };
-    HalDo.Win.open('💪 Fitness', `<div id="fit-root"></div>`, { w: 420, h: 560 });
-    setTimeout(() => render(document.getElementById('fit-root')), 100);
-  }
-};
-
 HalDo.Nutrition = {
   open() {
     miniApp('🥗 Ernährung', `
@@ -9646,7 +9609,7 @@ const GENERIC_DESC = {
   'app-registry':'Alle verfügbaren Apps durchsuchen','ai-memory':'KI-Gedächtnis','dashboard':'Übersicht aller Daten',
   'weather':'Live-Wetter','contacts':'Adressbuch','music':'Musik-Player','calculator':'Rechner',
   'recipes':'Rezepte','shopping':'Einkaufsliste','timer':'Timer','translator':'Übersetzer',
-  'workout':'Training','utilities':'Werkzeuge','qr':'QR-Code-Generator','password':'Passwort-Generator',
+  'utilities':'Werkzeuge','qr':'QR-Code-Generator','password':'Passwort-Generator',
   'analyzer':'Text-Analyse','datecalc':'Datums-Rechner','clipboard':'Zwischenablage','pomodoro':'Pomodoro',
   'water':'Wasser-Tracker','breathing':'Atemübung','stats':'Statistik','scientific':'Wissenschaftlich',
   'unitconv':'Einheiten-Umrechner','currency':'Währung','healthcalc':'Gesundheits-Rechner','emergency':'Notfall-Info',
@@ -9672,7 +9635,7 @@ const GENERIC_DESC = {
     'code-editor','terminal','api-tester','debugger','job-search','bewerbung','zeiterfassung','projekte',
     'meeting','gehalt','email','phone','report','absence','podcasts','radio','mediathek','streaming',
     'video','gallery','playlists','karaoke','sticky','bookmarks','reading','browser','cloud','downloads',
-    'search','social','news','network-info','contacts','shopping','recipes','workout','utilities','qr',
+    'search','social','news','network-info','contacts','shopping','recipes','fitness','utilities','qr',
     'analyzer','datecalc','unitconv','worldclock','heatmap','qr-sticker','device-info','science-lab',
     'recipe-scaler','music-studio','video-studio','wlan-bt','videocall'
   ]);
@@ -9815,7 +9778,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     D:['arztbuch','healthcalc','emergency','fitness','symptom','meds','anatomy','nutrition','impfungen','lab','mental'],
     E:['job-search','bewerbung','zeiterfassung','projekte','meeting','report','absence','gehalt'],
     F:['finance','budget','crypto','aktien','tax','loan','currency'],
-    G:['recipes','shopping','workout'],
+    G:['recipes','shopping'],
     H:['weather','worldclock'],
     I:['science-lab','scientific','stats','analyzer'],
     J:['ezidi'],
@@ -14020,5 +13983,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 </script>
 <!-- HALDO JARVIS AI PRO MAX · standalone assistant app -->
 <script src="./apps/jarvis/haldo-jarvis.js"></script>
+<!-- Canonical standalone app module: HalDo Fitness Pro -->
+<script src="./apps/fitness-pro/fitness-pro.js"></script>
 </body>
 </html>
