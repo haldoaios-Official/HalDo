@@ -175,6 +175,36 @@ try{
   assert.equal(stored.devices.some(item=>item.name==='Unzulässiger Eintrag'),false);
   pass('JSON-Import erhält Mesh-Beziehungen, verwirft unsichere URLs und übernimmt keine Geheimnisfelder.');
 
+  await page.evaluate(()=>{
+    const state=JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1'));
+    const record=state.devices.find(item=>item.name==='Import Router');
+    record.password='tampered-password';
+    record.wifiPsk='tampered-wifi-secret';
+    record.apiKey='tampered-api-key';
+    localStorage.setItem('haldo.router-ai-pro.v1',JSON.stringify(state));
+  });
+  const sanitized=await page.evaluate(()=>window.HalDo.RouterAIPro.getInventory());
+  const sanitizedImported=sanitized.find(item=>item.name==='Import Router');
+  assert.ok(sanitizedImported);
+  assert.equal('password' in sanitizedImported,false);
+  assert.equal('wifiPsk' in sanitizedImported,false);
+  assert.equal('apiKey' in sanitizedImported,false);
+  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
+  const persistedSanitized=stored.devices.find(item=>item.name==='Import Router');
+  assert.equal('password' in persistedSanitized,false);
+  assert.equal('wifiPsk' in persistedSanitized,false);
+  assert.equal('apiKey' in persistedSanitized,false);
+  const sanitizedExportPromise=page.waitForEvent('download');
+  await root.locator('[data-hrp-export]').click();
+  const sanitizedDownload=await sanitizedExportPromise;
+  const sanitizedPath=await sanitizedDownload.path();
+  const sanitizedFile=JSON.parse(await fs.readFile(sanitizedPath,'utf8'));
+  const sanitizedFileRouter=sanitizedFile.devices.find(item=>item.name==='Import Router');
+  assert.equal('password' in sanitizedFileRouter,false);
+  assert.equal('wifiPsk' in sanitizedFileRouter,false);
+  assert.equal('apiKey' in sanitizedFileRouter,false);
+  pass('Manipulierte LocalStorage-Geheimnisfelder werden beim Lesen, Speichern und Export verworfen.');
+
   // Removing a parent keeps the other device records and clears only the direct parent link.
   page.once('dialog',dialog=>dialog.accept());
   await root.locator('[data-hrp-delete="'+routerId+'"]') .click();
