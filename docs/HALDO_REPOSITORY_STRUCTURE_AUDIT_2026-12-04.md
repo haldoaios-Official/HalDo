@@ -109,7 +109,7 @@ Die aktiven Modelle-Helper sind nicht direkt in index.html eingebunden. Der aktu
 
 ### Noch offene saubere Migration
 
-Der Zielordner HalDo/apps/anatomy/ ist noch nicht angelegt. Vor dessen Einrichtung müssen Inline-Viewer, Modellkatalog, Worker, Asset-Pfade, Daten-/Lizenzregister und Tests in einer gemeinsamen Migration zusammengeführt werden. Die historischen HTML-Backups werden separat gegen eine dokumentierte Aufbewahrungsregel geprüft. Der aktuelle Status und die Entfernnachweise der sieben Root-Kopien stehen in Abschnitt 11.
+Der Zielordner HalDo/apps/anatomy/ ist noch nicht angelegt. Vor dessen Einrichtung müssen Inline-Viewer, Modellkatalog, Worker, Asset-Pfade, Daten-/Lizenzregister und Tests in einer gemeinsamen Migration zusammengeführt werden. Die historischen HTML-Backups werden separat gegen eine dokumentierte Aufbewahrungsregel geprüft. Der aktuelle Status und die Entfernungsnachweise der sieben Root-Kopien stehen in Abschnitt 11.
 **Zusätzlicher Befund:** `js/haldo-human-3d-engine.js` existiert als einzelne Root-`js/`-Quelldatei und ist im aktuellen `index.html`-Hauptpfad nicht eingebunden. Ihre referenzierten GLB-Avatarpfade sind nicht als vorhandene Dateien bestätigt. Sie bleibt bis zur vollständigen Clone-/Living-Identity-Migration als nicht aktive Legacy-/Entwurfsquelle erhalten.
 
 
