@@ -215,7 +215,7 @@
               const geometry=selectedMesh.geometry;
               const position=geometry?.attributes?.position;
               const triangles=geometry?.index?Math.floor(geometry.index.count/3):(position?Math.floor(position.count/3):0);
-              const meshName=selectedMesh.name||selectedMesh.userData?.name||'Unbenanntes Mesh';
+              const meshName=anatomicalMeshLabel(selectedMesh);
               setStatus('Ausgewählt: '+meshName+' · '+(position?.count||0).toLocaleString('de-DE')+' Vertices · '+triangles.toLocaleString('de-DE')+' Dreiecke','success');
               const info=root.querySelector('[data-model-info]');
               if(info)info.textContent='Ausgewähltes Mesh: '+meshName+'. Geometrie: '+(position?.count||0)+' Vertices, '+triangles+' Dreiecke. Diese Auswahl ist eine Mesh-Auswahl, keine medizinische Diagnose.';
@@ -260,6 +260,15 @@
         if(v.controls){v.controls.target.set(0,0,0);v.controls.minDistance=Math.max(.2,distance*.18);v.controls.maxDistance=Math.max(20,distance*15);v.controls.update();}
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():new THREE.Vector3()};
       }
+      function anatomicalMeshLabel(mesh){
+        let node=mesh;
+        while(node&&node!==viewer?.currentObject){
+          const name=String(node.name||'').trim();
+          if(name&&!/^mesh(?:\\.\\d+)?$/i.test(name)&&!/^group\\d+(?:_.*)?$/i.test(name)&&!/^object(?:_?\\d+)?$/i.test(name))return name;
+          node=node.parent;
+        }
+        return mesh?.name||'Unbenanntes Mesh';
+      }
       function inspectGeometry(object){
         const stats={meshCount:0,vertexCount:0,triangleCount:0};
         object.traverse(child=>{
@@ -303,6 +312,18 @@
             if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
             if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
             fitModel(object);
+            const canvas=v.renderer?.domElement;
+            if(canvas){
+              const loadedMeshNames=[];
+              object.traverse(child=>{if(child.isMesh)loadedMeshNames.push(child.name||'Unbenanntes Mesh');});
+              canvas.dataset.modelMeshNames=JSON.stringify(loadedMeshNames);
+              const loadedBounds=new THREE.Box3().setFromObject(object);
+              canvas.dataset.modelBounds=JSON.stringify({
+                min:loadedBounds.min.toArray(),
+                max:loadedBounds.max.toArray(),
+                size:loadedBounds.getSize(new THREE.Vector3()).toArray()
+              });
+            }
             v.currentObject=object;v.geometryStats=geometryStats;v.scene.add(object);
             setStatus('✅ 3D-Modell sichtbar: '+(objectUrl?'lokales GLB':modelLabel(url))+' · '+geometryStats.meshCount.toLocaleString('de-DE')+' Meshes · '+geometryStats.vertexCount.toLocaleString('de-DE')+' Vertices · '+geometryStats.triangleCount.toLocaleString('de-DE')+' Dreiecke.','success');
             if(info){
