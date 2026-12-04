@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
 Prüfstand: 04.12.2026  
-Aktueller `main`-Stand: `8badaa57acef19366e41059b9c9fb1ab88ff4fd3` (Router-AI-Modul, Inventartransfer und Browser-Test ergänzt; native Hardwaresteuerung offen).  
+Letzter vollständig bestandener Code-Teststand auf `main`: `e636f33eb865fe0ac355945e3d3fea2406712730` (18/18 Router-AI-Checks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
 GitHub-Pages-Build und Deployment für `main`: erfolgreich, [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).  
@@ -60,7 +60,7 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 | Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als 88. Registry-App sichtbar und in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr eigener Playwright-CI-Lauf bestand mit 13/13 Router-Checks auf Commit `d6b693e229c908f715d324c88ec69383f3891a0e` ([Actions #47246096493](https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493)); dieser begrenzte Browsernachweis wird nicht als vollständige Freigabe gewertet.
+Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als 88. Registry-App sichtbar und in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr aktueller Playwright-CI-Lauf bestand mit 18/18 Router-AI-Prüfschritten einschließlich Manipulations-/Export-Sanitization auf Code-Test-Commit `e636f33eb865fe0ac355945e3d3fea2406712730` ([Actions #47248488811](https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811)). Der Live-GitHub-Pages-Smoke-Test bestand ebenfalls ([Pages #47248489229](https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229)); dieser begrenzte Browsernachweis wird nicht als vollständige native Freigabe gewertet.
 
 Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
 - **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
@@ -106,3 +106,12 @@ Der Live-Bestand umfasst nach der Jarvis-Registrierung **87 Platzierungen (87 un
 Jarvis besitzt einen eigenen Startweg und einen begrenzten Browser-Test für lokale Befehle, App-Start, Skill-Risikostufen und Voice-Hub-Anbindung. Das ist ein technischer Teilnachweis und **keine vollständige App-Abnahme**. Jarvis wird deshalb nicht in `app-acceptance-evidence.json` als partial oder accepted eingetragen. Das System Center zeigt Jarvis bis zu einer eigenen vollständigen Evidenz als „Nicht nachgewiesen“.
 
 Statussnapshot: 0 vollständig freigegeben, 3 teilweise browsergetestet, 84 ohne individuelle Funktionsabnahme. Alle neun Freigabegates bleiben für Jarvis offen, bis sie einzeln belegt sind. A–Z-Sichtbarkeit, App-Name, Skill-Katalog oder ein erfolgreicher Smoke-Test ersetzen diese Nachweise nicht.
+
+
+## 9. Aktualisierung 04.12.2026 – Router AI und Live-Shell
+
+Der Code-Teststand `e636f33eb865fe0ac355945e3d3fea2406712730` bestand den Router-AI-CI-Lauf einschließlich 18/18 app-spezifischer Browserprüfungen, Live-GitHub-Pages-Smoke, statischem Registry-/A–Z-Audit, Abnahme-Evidenzprüfung, A–Z-Triage und System-Center-Haupt-Shell-Regression. Die Pages-Bereitstellung desselben Code-Teststands war erfolgreich.
+
+Live-Zahlen: **88 registrierte Apps**, **132** eindeutige A–Z-Primärzuordnungen, **88** sichtbare Apps, **0** nicht zugeordnete Registry-Apps und **44** geplante/verwaiste Kategorie-IDs ohne eigene Registry-App. Abnahmestatus: **0 vollständig freigegeben**, **3 teilweise browsergetestet**, **85 ohne individuelle Funktionsabnahme**.
+
+Router AI bleibt bewusst im Status **Teilnachweis / keine vollständige Freigabe**. Die 18/18 Browserprüfungen belegen ausschließlich die lokale Inventarverwaltung, manuelle Router-/Mesh-/Endgeräte-Topologie, Import/Export-Sanitization, Profilpräferenzen und den Browser-Adaptervertrag. Sie belegen keine native Funk-, SIM-, Router-, Mesh- oder Betriebssystemsteuerung, kein Live-Pairing und keine geräteübergreifende Synchronisierung.
