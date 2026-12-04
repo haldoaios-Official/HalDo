@@ -101,7 +101,8 @@
       var module = modules[id];
       return {
         id: module.id, name: module.name, domain: module.domain, version: module.version,
-        description: module.description, status: safeStatus(module.getStatus, module.id),
+        description: module.description, open: !!module.open,
+        status: safeStatus(module.getStatus, module.id),
         actions: Object.keys(module.actions).map(function (key) {
           var action = module.actions[key];
           return { id: action.id, name: action.name, risk: action.risk };
