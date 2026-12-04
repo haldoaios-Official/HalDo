@@ -88,6 +88,8 @@ try {
     throw error;
   }
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.locator('.window .win-title').filter({hasText:'HalDo AI'}).count(), 0,
+    'Opening the Anatomy app must not open a background Cosmos chat window over the viewer');
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Teilansicht · 12 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
