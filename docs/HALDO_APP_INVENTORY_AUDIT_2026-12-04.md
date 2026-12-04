@@ -38,7 +38,7 @@ Diese Nachweise gelten nur für die konkret getesteten Abläufe und den jeweilig
 
 ## Neuer Nachweis für Fitness
 
-Der Branch ergänzt `scripts/test-fitness-module-unit.mjs` für die isolierte Speicher-/Fehler-/Retry-Regression und `scripts/test-fitness-app-browser.mjs` für den echten Haupt-Shell-/Chromium-Test. Beide werden in `.github/workflows/validate-app-inventory-audit.yml` eingebunden. Der Browser-Test deckt Registry-/A–Z-Zuordnung, Launcher, normale Speicherung, `QuotaExceededError`, Retry und Wiederöffnen ab. **Bis der neue PR-Workflow vollständig erfolgreich ist, gilt dieser Test als ausstehend und der Branch wird nicht freigegeben.**
+Der Branch ergänzt `scripts/test-fitness-module-unit.mjs` für die isolierte Speicher-/Fehler-/Retry-Regression und `scripts/test-fitness-app-browser.mjs` für den echten Haupt-Shell-/Chromium-Test. Beide werden in `.github/workflows/validate-app-inventory-audit.yml` eingebunden. Der Browser-Test deckt Registry-/A–Z-Zuordnung, Launcher, normale Speicherung, `QuotaExceededError`, Retry und Wiederöffnen ab. Zusätzlich besteht `scripts/test-fitness-module-unit.mjs` lokal auf dem exakten Repository-Blob 8/8 Node-Checks mit simulierten HalDo-Schnittstellen (Registrierung, Session-Speicherung, Fehleranzeige, unveränderter Zustand, Retry und Wiederöffnen). Dieser Unit-Test ersetzt keinen echten Browserlauf. **Der Chromium-Test der Haupt-Shell und die GitHub-Actions-Läufe sind auf dem aktuellen PR-Head weiterhin nicht ausgeführt; der Branch bleibt Draft und wird nicht freigegeben.**
 
 ## Qualitätsfreigabe
 
