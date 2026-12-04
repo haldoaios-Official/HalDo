@@ -1,6 +1,6 @@
 # HalDo Router AI Pro Max Professional
 
-**Status:** Browser-Modul und Haupt-Shell integriert; lokale Geräteverwaltung und Profile vorhanden. Native Funk-, SIM-, Router- und Mesh-Steuerung ist noch nicht implementiert; keine vollständige App-Freigabe.  
+**Status:** Browser-Modul und Haupt-Shell integriert; lokaler Gerätegraph für eigene Endgeräte, Router und Mesh-Knoten mit Import/Export und Profilen vorhanden. Native Funk-, SIM-, Router- und Mesh-Steuerung sowie geräteübergreifende Live-Synchronisierung sind noch nicht implementiert; keine vollständige App-Freigabe.  
 **Ziel:** Eine eigenständige HalDo-App zur transparenten Analyse, Verwaltung und Optimierung autorisierter Netzwerkverbindungen.
 
 ## Leitprinzip
@@ -163,6 +163,17 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 - Geprüft wurden Haupt-Shell/Launcher, Registry/N-Kategorie, Inventar-CRUD, URL-Geheimnisprüfung, JSON-Export/-Import, Profile, Capability-Grenzen, fehlende ungefragte Standortabfrage und Browserfehler.
 - Dieser Test belegt ausschließlich die genannten Browserabläufe; native Funk-, SIM-, Router-, Mesh- und Geräte-Steuerung ist damit nicht nachgewiesen.
 
+## Implementierte Browser-Stufe
+
+- Inventar für Router, Mesh-Systeme, Access Points, Repeater, Switches, Modems, NAS, Smartphones/Tablets, PCs/Laptops, Smart-TVs, IoT-Geräte, Drucker und Netzwerkadapter.
+- Geräte-Metadaten: Hersteller, Modell, Standort, Verbindungsart und gewünschtes Verwaltungsprotokoll.
+- Manuelle Topologie-Zuordnungen zwischen Endgeräten, Mesh-Knoten und übergeordneten Netzwerkgeräten; zyklische Elternbeziehungen werden vor dem Speichern abgewiesen.
+- Löschen eines übergeordneten Geräts entfernt nicht seine Kinder, sondern löscht nur verwaiste Elternzuordnungen.
+- JSON-Import/-Export erhält gültige Gerätebeziehungen und lehnt unsichere Verwaltungsadressen ab.
+- Die Oberfläche markiert alle manuell erfassten Einträge als **nicht live verifiziert**.
+
+Diese Funktion ist ein persönliches, lokales Inventar mit manueller Topologie. Sie ist noch keine automatische LAN-Erkennung, kein Pairing und keine zentrale Synchronisierung über mehrere Geräte.
+ 
 ## Architektur für zentrale Geräteverwaltung
 
 Die verbindliche Geräte-Hub- und Adapterarchitektur steht in [DEVICE_HUB_ARCHITECTURE.md](./DEVICE_HUB_ARCHITECTURE.md). Sie trennt das lokale Inventar von wirklich gepaarten und live erreichbaren Geräten, definiert standort- und meshfähige Geräteknoten, Sicherheitsanforderungen für die geräteübergreifende Synchronisierung und die Adapterstrategie für USP/TR-369, AVM TR-064, UniFi, OpenWrt ubus und SNMPv3.
