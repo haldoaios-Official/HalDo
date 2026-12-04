@@ -5,6 +5,10 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
 const jarvis = readFileSync(new URL('../HalDo/apps/jarvis/haldo-jarvis.js', import.meta.url), 'utf8');
 const routerAI = readFileSync(new URL('../HalDo/apps/router-ai-pro/haldo-router-ai-pro.js', import.meta.url), 'utf8');
+const deviceHub = readFileSync(new URL('../HalDo/apps/device-hub/haldo-device-hub.js', import.meta.url), 'utf8');
+const aiBridge = readFileSync(new URL('../HalDo/apps/device-hub/haldo-ai-device-bridge.js', import.meta.url), 'utf8');
+const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js', import.meta.url), 'utf8');
+const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -89,7 +93,7 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -103,18 +107,20 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro'
 ];
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
 for (const id of dynamicIds) {
-  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis : id === 'router-ai-pro' ? routerAI : html;
+  const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
+    id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
+    id === 'security-camera-ai-pro' ? securityCamera : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 88, 'Expected 88 unique Registry IDs including Jarvis, System Center and Router AI');
+assert.equal(new Set(registryIds).size, 90, 'Expected 90 unique Registry IDs including KITT and Security Camera AI');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
@@ -138,14 +144,24 @@ assert.ok(html.includes('./HalDo/apps/system-center/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 assert.ok(html.includes('./HalDo/apps/router-ai-pro/network-core.js'), 'The main shell must load the shared Router AI network core');
 assert.ok(html.includes('./HalDo/apps/router-ai-pro/haldo-router-ai-pro.js'), 'The main shell must load the Router AI app');
+assert.ok(html.includes('./HalDo/apps/device-hub/haldo-device-hub.js'), 'The main shell must load the shared Device Hub before app modules');
+assert.ok(html.includes('./HalDo/apps/device-hub/haldo-ai-device-bridge.js'), 'The main shell must load the Jarvis / Voice device bridge');
+assert.ok(html.includes('./HalDo/apps/car-kitt/haldo-car-kitt.js'), 'The main shell must load K.I.T.T. separately');
+assert.ok(html.includes('./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js'), 'The main shell must load the security camera app separately');
+assert.match(deviceHub, /H\.DeviceHub\s*=\s*\{/, 'The shared Device Hub API must be exposed');
+assert.match(aiBridge, /device-hub-summary/, 'The read-only Jarvis Device Hub skill must be registered');
+assert.match(carKitt, /var APP_ID = 'car-kitt-ai-pro'/, 'K.I.T.T. must expose its stable app ID');
+assert.match(carKitt, /function getStatus\(\)/, 'K.I.T.T. must expose an honest non-live browser status');
+assert.match(securityCamera, /var APP_ID = 'security-camera-ai-pro'/, 'Security Camera AI must expose its stable app ID');
+assert.match(securityCamera, /inventory-only/, 'Camera inventory must not claim a live stream');
 assert.match(routerAI, /var appId = 'router-ai-pro'/, 'Router AI must expose its stable Registry ID');
 assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N category');
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 132,
-  'Live category mapping must contain 132 placements from static, module-owned apps, System Center and Router AI');
-assert.equal(new Set(liveCategoryIds).size, 132, 'Live category mapping must contain 132 unique IDs');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 134,
+  'Live category mapping must contain 134 placements including K.I.T.T. and Security Camera AI');
+assert.equal(new Set(liveCategoryIds).size, 134, 'Live category mapping must contain 134 unique IDs');
 
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
