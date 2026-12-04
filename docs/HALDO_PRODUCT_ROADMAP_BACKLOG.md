@@ -951,3 +951,17 @@ Eine zusätzliche Recherche hat einen konkreten, technisch passenden Modellkandi
 **Begrenzung:** 147 benannte Gruppen sind keine vollständige Einzelstrukturabdeckung. Einige Muskel-/Organ-/Knochenbereiche sind zusammengefasst. Das weibliche Modell ist ein angepasstes Referenzmodell, kein eigenständiger vollständig segmentierter Körperscan. Es gibt keine Kinder-/Säuglingsmodelle. Meshopt-Kompression benötigt einen Decoder.
 
 **Empfehlung:** Als priorisierte, lokale Startbasis für den ersten echten male/female Ganzkörper-Viewer prüfen. Vor Integration beide GLBs und die Katalog-Node-Übereinstimmung validieren, Lizenz/Attribution in HalDo erhalten und die fehlenden anatomischen Detailbereiche sichtbar weiterführen. Noch nicht in HalDo eingebaut und kein Abnahmenachweis. Vollständige Prüfliste: [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 9.
+
+
+### 20.1 ACE-Step 1.5 – technische Grenzen nach offizieller Dokumentation
+
+Die offizielle [ACE-Step-1.5-Modellkarte](https://huggingface.co/ACE-Music/Ace-Step1.5) nennt MIT-Lizenz, Text-to-Music und 50+ Lyrics-Sprachen. Sie zeigt zugleich, dass das Modell derzeit bei Hugging Face Inference Providers **nicht deployed** ist. Für HalDo ist also ein eigener lokaler oder selbst gehosteter Inferenzdienst erforderlich; ein fertiger HF-Provider-Endpunkt kann nicht vorausgesetzt werden.
+
+Die offizielle [Diffusers-Pipeline-Dokumentation](https://huggingface.co/docs/diffusers/api/pipelines/ace_step) beschreibt:
+- 48-kHz Stereo-Audio und variable Songlänge von 10 Sekunden bis 10 Minuten;
+- Lyrics und Sprachcode über \`vocal_language\`;
+- Beispiele für Englisch, Chinesisch, Japanisch, Koreanisch, Französisch, Deutsch, Spanisch, Italienisch, Portugiesisch und Russisch;
+- Tasks \`text2music\`, \`cover\`, \`repaint\`, \`extract\`, \`lego\` und \`complete\`, darunter Audioabschnitt neu erstellen sowie einzelne Spuren wie Vocals/Drums extrahieren oder ergänzen;
+- Referenz-Audio kann Timbre-Conditioning unterstützen. Das allein ist kein Nachweis eines reproduzierbaren, persönlichen HalDo-Voice-Clones.
+
+**HalDo-Prüfpflicht:** lokaler/self-hosted Test, GPU-/Speicher-/Latenzmessung, echte Songausgaben, Voice-/Vocal-Prüfung, Lizenz-/Output-/Datenschutzprüfung und individuelle Tests für Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch und Latein. Erst danach wird ein Provider als angeschlossen oder Sprache als unterstützt angezeigt.
