@@ -298,3 +298,57 @@ Die Daten sind in 15 Chunks aufgeteilt. Die Quell-README nennt ca. 34 MB männli
 - Die Inventar-/Anatomie-Hauptprüfung [#47263191723](https://github.com/haldoaios-Official/HalDo/actions/runs/47263191723) wurde erfolgreich mit allen Schritten abgeschlossen. Der neue Pfadtest, der Anatomy-Launcher-Vertrag, der 3D-Viewer-Browsertest, System Center und Jarvis-/Memory-Regressionsprüfungen sind darin enthalten.
 
 **Grenze des Nachweises:** Der erfolgreiche Test belegt die aktuellen Pfade und den bestehenden 11-Modell-Viewer. Er belegt weder die vollständige Körperabdeckung noch den Human-Atlas- oder Open-Anatomy-Import; beide Körperkandidaten sind noch nicht in HalDo geladen.
+
+
+---
+
+## 12. Nutzerpräzisierung 04.12.2026 – sichtbarer vollständiger menschlicher 3D-Körper
+
+Die Nutzeranforderung wird hier nochmals als konkreter Viewer- und Datenumfang festgehalten. Die bisherige Wirbelsäulenansicht genügt ausdrücklich nicht.
+
+### 12.1 Körperprofile und sichtbare Zustände
+
+Der Viewer soll nachweislich zusammenhängende Körperprofile bereitstellen:
+
+- erwachsener Mann und erwachsene Frau;
+- äußere Ganzkörperansicht mit Haut;
+- Haut ausgeschaltet bzw. transparent, sodass innere Schichten sichtbar werden;
+- Unterhaut/Fett und Faszien, sofern passende Geometrie vorhanden ist;
+- oberflächliche und tiefe Muskulatur;
+- vollständiges Skelett, einzelne Knochen und Gelenke;
+- innere Organe und Organsysteme;
+- Blutgefäße, Herz und Kreislauf;
+- Gehirn, Rückenmark und Nerven;
+- Lymph-, Hormon- und Sinnesorgane;
+- reproduktive Anatomie in fachlich passenden Profilen und mit geeigneter Sichtbarkeits-/Privatsphäre-Steuerung.
+
+Die Darstellung muss Schichten korrekt im selben anatomischen Koordinatensystem überlagern. Jede Schicht ist einzeln ein-/ausblendbar, isolierbar, transparent schaltbar und auf die Ausgangsposition zurücksetzbar. Ein bloßes Umschalten zwischen voneinander losgelösten Einzelbildern ist keine vollständige geschichtete Anatomie.
+
+Kinder-, Säuglings- und Neugeborenenmodelle erhalten getrennte, altersgerechte Datensätze. Ein Erwachsenenmodell darf nicht skaliert und als kindliche Anatomie ausgegeben werden.
+
+### 12.2 Der persönliche HalDo-Männerkörper
+
+Gewünschtes Ergebnis ist eine männliche 3D-Lernfigur mit wiedererkennbaren persönlichen Gesichtszügen aus den freigegebenen Referenzfotos. Die technische Umsetzung bleibt zweischichtig:
+
+1. Anatomisch fundierter männlicher Ganzkörper mit dokumentiertem Datenursprung und Lizenz.
+2. Getrennte persönliche Kopf-/Gesicht-/Haar-/Bart-Avatar-Schicht.
+
+Die Fotos dürfen die sichtbare Identität des Lernbegleiters beeinflussen, nicht aber innere Organe, Knochenmaße oder andere anatomische Daten erfinden. Der Lernbegleiter ist kein Körperscan und keine persönliche Diagnosegrundlage. `logo.png` bleibt unverändert.
+
+### 12.3 Konkret priorisierte Datenarbeit
+
+Der recherchierte Human-Atlas ist zuerst als isolierter, lokaler Integrationskandidat zu prüfen: 2.234 männliche BodyParts3D-Meshes, 3.432 FMA-Konzepte, 15 Systeme und 15 Chunks laut Quellprojekt. Die männliche Datenbasis ist die erste vertikale Produktstrecke. Die weibliche Human-Atlas-Referenz hat eigene Lücken und gemischte Herkunft einzelner Knochen-/Muskelgruppen; diese Gruppen müssen in der UI getrennt markiert und standardmäßig kontrolliert sichtbar gemacht werden. Keine Vermischung zu einem scheinbar vollständigen Originaldatensatz. Quellen: https://github.com/slorksmo/Human-Atlas und https://humanatlas.io/3d-reference-library
+
+BodyParts3D gibt die Datenlizenz aktuell als CC BY 4.0 an und verlangt Attribution: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html. Die Lizenz muss im übernommenen Assetbestand und in der HalDo-Quellenansicht erhalten bleiben. Jede zusätzliche Quelle wird assetgenau geprüft.
+
+### 12.4 Nächste technische Prüfschritte
+
+1. Unveränderlichen Quellcommit pinnen und alle verwendeten Dateien/Attributionen inventarisieren.
+2. Alle Atlas-Metadaten, FMA-IDs, Chunk-Offsets, Bounds, Meshes und Prüfsummen validieren.
+3. GZIP-/Mesh-Dekodierung und Speicher-/GPU-Ressourcen testen.
+4. Eine isolierte HalDo-Viewer-Strecke mit männlichem Körper, Auswahl, Suche und Layer-Toggles bauen.
+5. Haut, Skelett, Muskeln, Organe, Gefäße, Nerven und Gelenke einzeln gegen Strukturmatrix prüfen.
+6. Ladefortschritt, Abbruch, Offline, WebGL-Verlust, Profilwechsel und Cleanup prüfen.
+7. Erst nach bestandener Browser-/Mobil-/Lizenzprüfung den Haupt-Viewer ersetzen; die aktuelle Teilansicht bis dahin als Fallback erhalten.
+
+**Freigabegrenze:** Eine sichtbare Ganzkörperoberfläche allein genügt nicht. Für jede beworbene Schicht müssen echte, zuordenbare Meshes und eine Quellenkette vorhanden sein. Fehlende Organe/Strukturen bleiben sichtbar als fehlend. Die App bleibt bis zur Strukturabdeckung und fachlichen Prüfung unvollständig.
