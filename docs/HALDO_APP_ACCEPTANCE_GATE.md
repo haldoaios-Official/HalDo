@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
-Prüfstand: 02.12.2026  
-Aktueller `main`-Stand: `928f6a4f772e01adee8e298010fcefcdfb47b426` (PR #40 gemergt).  
+Prüfstand: 04.12.2026  
+Aktueller `main`-Stand: `d6b693e229c908f715d324c88ec69383f3891a0e` (Router-AI-Modul und Browser-Test ergänzt; native Hardwaresteuerung offen).  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
 GitHub-Pages-Build und Deployment für `main`: erfolgreich, [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).  
@@ -51,14 +51,16 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 
 | Kennzahl | Ergebnis |
 |---|---:|
-| Registrierte Apps | 86 |
+| Registrierte Apps | 87 |
 | Vollständig freigegeben | 0 |
 | Teilweise browsergetestet | 3 |
-| Individuelle Funktionsabnahme offen | 83 |
-| Konfigurierte A–Z-Primärzuordnungen | 130 (130 unterschiedliche IDs) |
-| Davon im App-Browser sichtbar | 86 Platzierungen (86 unterschiedliche Apps) |
+| Individuelle Funktionsabnahme offen | 84 |
+| Konfigurierte A–Z-Primärzuordnungen | 131 (131 unterschiedliche IDs) |
+| Davon im App-Browser sichtbar | 87 Platzierungen (87 unterschiedliche Apps) |
 | Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
+
+Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als 87. Registry-App sichtbar und in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte. Ihr eigener Playwright-CI-Lauf ist separat und wird nicht als vollständige Freigabe gewertet.
 
 Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
 - **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
