@@ -397,11 +397,86 @@
         });
       }
 
+      async function loadSpineSegment(){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const v=viewer;
+        const token=++v.loadToken;
+        if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
+        if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+        v.request=null;v.requests=[];
+        const info=root.querySelector('[data-model-info]');
+        if(info){info.textContent='Lade zehn originale GLB-Wirbel im gemeinsamen Quell-Koordinatenraum …';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;delete info.dataset.boneCount;}
+        setStatus('⏳ Lade C1–T3 Segment: zehn originale GLB-Dateien …');
+        const loaded=[];
+        let group=null;
+        try{
+          const results=await Promise.all(spineSegmentModels.map(spec=>new Promise((resolve,reject)=>{
+            const request=v.loader.load(spec.path,gltf=>{
+              if(viewer!==v||v.disposed||token!==v.loadToken){disposeModelObject(gltf.scene);return;}
+              loaded.push(gltf.scene);
+              resolve({spec,scene:gltf.scene});
+            },undefined,error=>reject(new Error(spec.label+': '+(error?.message||'GLB-Ladevorgang fehlgeschlagen'))));
+            if(request)v.requests.push(request);
+          })));
+          if(viewer!==v||v.disposed||token!==v.loadToken){loaded.forEach(disposeModelObject);return;}
+          group=new THREE.Group();
+          group.name='HalDo C1-T3 source-space segment';
+          for(const result of results){
+            const part=result.scene;
+            part.name=result.spec.label;
+            part.userData.anatomyLabel=result.spec.label;
+            part.userData.boneId=result.spec.id;
+            part.userData.sourcePath=result.spec.path;
+            part.traverse(child=>{
+              if(!child.isMesh)return;
+              child.frustumCulled=false;
+              child.userData.boneId=result.spec.id;
+              child.userData.anatomyLabel=result.spec.label;
+              const materials=Array.isArray(child.material)?child.material:[child.material];
+              materials.forEach(material=>{if(material){material.side=THREE.DoubleSide;material.needsUpdate=true;}});
+            });
+            group.add(part); // No per-bone translation, rotation or scale is invented here.
+          }
+          const geometryStats=inspectGeometry(group);
+          if(results.length!==10||geometryStats.meshCount!==10||geometryStats.vertexCount!==14105||geometryStats.triangleCount!==21126){
+            throw new Error('Das C1–T3 Segment ist unvollständig: erwartet 10 Meshes, 14.105 Vertices und 21.126 Dreiecke; erhalten '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices und '+geometryStats.triangleCount+' Dreiecke.');
+          }
+          if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
+          if(v.currentObject){v.scene.remove(v.currentObject);disposeModelObject(v.currentObject);}
+          fitModel(group);
+          v.currentObject=group;v.geometryStats=geometryStats;v.scene.add(group);
+          const canvas=v.renderer?.domElement;
+          const bounds=new THREE.Box3().setFromObject(group);
+          if(canvas){
+            canvas.dataset.modelMeshNames=JSON.stringify(results.map(item=>item.spec.label));
+            canvas.dataset.loadedBoneIds=JSON.stringify(results.map(item=>item.spec.id));
+            canvas.dataset.modelBounds=JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray(),size:bounds.getSize(new THREE.Vector3()).toArray()});
+          }
+          setStatus('✅ C1–T3 Segment sichtbar: 10 originale Wirbel-Meshes · 14.105 Vertices · 21.126 Dreiecke. Quell-Transforms unverändert.','success');
+          if(info){
+            info.textContent='Gemeinsame Quellraum-Vorschau C1–T3: zehn separat auswählbare GLB-Meshes. Keine zusätzlichen Einzel-Transforms angewendet. Noch keine fachliche Gelenk-/Kontaktvalidierung und keine vollständige Wirbelsäule.';
+            info.dataset.meshCount=String(geometryStats.meshCount);
+            info.dataset.vertexCount=String(geometryStats.vertexCount);
+            info.dataset.triangleCount=String(geometryStats.triangleCount);
+            info.dataset.boneCount=String(results.length);
+          }
+        }catch(error){
+          if(token===v.loadToken)v.loadToken+=1;
+          if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+          if(group)disposeModelObject(group);else loaded.forEach(disposeModelObject);
+          if(viewer===v&&!v.disposed){setStatus('C1–T3 Segment konnte nicht vollständig geladen werden: '+(error.message||error),'error');if(info)info.textContent='Das Segment blieb unverändert. Ursache: '+(error.message||error);}
+          console.error('HalDo C1–T3 source-space segment:',error);
+        }finally{
+          if(viewer===v&&token===v.loadToken){v.requests=[];v.request=null;}
+        }
+      }
+
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
+        if(b.hasAttribute('data-spine-segment-load')){loadSpineSegment();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
