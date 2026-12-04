@@ -133,7 +133,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,disposed:false,baseCamera:null,geometryStats:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -194,6 +194,7 @@
               if(!hits.length){
                 if(selectionHelper){state.scene.remove(selectionHelper);selectionHelper.geometry?.dispose?.();selectionHelper.material?.dispose?.();selectionHelper=null;}
                 selectedMesh=null;
+                state.selectionHelper=null;
                 setStatus('Keine anatomische Mesh-Fläche getroffen.','info');
                 return;
               }
@@ -250,12 +251,29 @@
         if(v.controls){v.controls.target.set(0,0,0);v.controls.minDistance=Math.max(.2,distance*.18);v.controls.maxDistance=Math.max(20,distance*15);v.controls.update();}
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():new THREE.Vector3()};
       }
+      function inspectGeometry(object){
+        const stats={meshCount:0,vertexCount:0,triangleCount:0};
+        object.traverse(child=>{
+          if(!child.isMesh)return;
+          const geometry=child.geometry;
+          const position=geometry?.attributes?.position;
+          if(!position||!Number.isFinite(position.count)||position.count<3)return;
+          const triangleCount=geometry.index
+            ?Math.floor(geometry.index.count/3)
+            :Math.floor(position.count/3);
+          if(triangleCount<1)return;
+          stats.meshCount+=1;
+          stats.vertexCount+=position.count;
+          stats.triangleCount+=triangleCount;
+        });
+        return stats;
+      }
       function loadModel(url,objectUrl=false){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
-        const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
+        const info=root.querySelector('[data-model-info]');if(info){info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;}
         let settled=false;
         const timeout=setTimeout(()=>{if(!settled&&viewer===v&&!v.disposed)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');},30000);
         v.request=v.loader.load(url,gltf=>{
@@ -269,13 +287,23 @@
               const materials=Array.isArray(child.material)?child.material:[child.material];
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
+            const geometryStats=inspectGeometry(object);
+            if(!geometryStats.meshCount||!geometryStats.vertexCount||!geometryStats.triangleCount){
+              throw new Error('Das GLB enthält keine auswählbare Mesh-Dreiecksgeometrie.');
+            }
             if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
             if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
-            v.currentObject=object;v.scene.add(object);fitModel(object);
-            setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
-            if(info)info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
+            fitModel(object);
+            v.currentObject=object;v.geometryStats=geometryStats;v.scene.add(object);
+            setStatus('✅ 3D-Modell sichtbar und interaktiv geladen. '+geometryStats.meshCount.toLocaleString('de-DE')+' Meshes · '+geometryStats.vertexCount.toLocaleString('de-DE')+' Vertices · '+geometryStats.triangleCount.toLocaleString('de-DE')+' Dreiecke.','success');
+            if(info){
+              info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices, '+geometryStats.triangleCount+' Dreiecke. Drehen, zoomen und verschieben ist aktiviert.';
+              info.dataset.meshCount=String(geometryStats.meshCount);
+              info.dataset.vertexCount=String(geometryStats.vertexCount);
+              info.dataset.triangleCount=String(geometryStats.triangleCount);
+            }
             if(objectUrl)URL.revokeObjectURL(url);
-          }catch(err){setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');console.error('HalDo v151 model fit:',err);}
+          }catch(err){if(objectUrl)URL.revokeObjectURL(url);setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');if(info)info.textContent='Darstellung fehlgeschlagen: '+(err.message||err);console.error('HalDo v151 model fit:',err);}
         },xhr=>{
           if(viewer!==v||v.disposed)return;
           if(xhr&&xhr.lengthComputable&&xhr.total>0)setStatus('⏳ Lade 3D-Modell … '+Math.round(xhr.loaded/xhr.total*100)+'%');
