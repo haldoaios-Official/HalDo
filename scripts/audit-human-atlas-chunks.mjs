@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { validateHumanAtlasManifest } from '../HalDo/apps/anatomy/human-atlas-adapter.js';
+import { createHumanAtlasPartData, validateHumanAtlasManifest } from '../HalDo/apps/anatomy/human-atlas-adapter.js';
 
 const REVISION = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
 const ROOT = `https://raw.githubusercontent.com/slorksmo/Human-Atlas/${REVISION}/`;
@@ -32,6 +32,9 @@ let totalRawBytes = 0;
 let totalGzipBytes = 0;
 let totalChunks = 0;
 let boundsPartsChecked = 0;
+let decodedParts = 0;
+let decodedVertices = 0;
+let decodedTriangles = 0;
 let boundsOutsideCount = 0;
 let maxBoundsOvershoot = 0;
 let worstBoundsPart = null;
@@ -74,6 +77,19 @@ for (const edition of EDITIONS) {
     };
     const partsInChunk = manifest.parts.filter(part => part.chunk === index);
     for (const part of partsInChunk) {
+      const decoded = createHumanAtlasPartData(manifest, part.id, raw);
+      assert.equal(decoded.vertexCount, part.vertexCount, edition.sex + ' decoded vertex count mismatch for ' + part.id);
+      assert.equal(decoded.indexCount, part.indexCount, edition.sex + ' decoded index count mismatch for ' + part.id);
+      assert.equal(decoded.positions.length, part.vertexCount * 3);
+      assert.equal(decoded.normals.length, part.vertexCount * 3);
+      assert.equal(decoded.indices.length, part.indexCount);
+      assert.equal(decoded.positions.every(Number.isFinite), true, edition.sex + ' non-finite decoded positions in ' + part.id);
+      assert.equal(decoded.normals.every(Number.isFinite), true, edition.sex + ' non-finite decoded normals in ' + part.id);
+      assert.equal(decoded.indices.every(index => index < part.vertexCount), true, edition.sex + ' out-of-range decoded index in ' + part.id);
+      decodedParts += 1;
+      decodedVertices += decoded.vertexCount;
+      decodedTriangles += decoded.triangleCount;
+
       const min = [Infinity, Infinity, Infinity];
       const max = [-Infinity, -Infinity, -Infinity];
       for (let vertex = 0; vertex < part.vertexCount; vertex += 1) {
@@ -118,6 +134,10 @@ assert.equal(integrityManifest.verification.rawChunkCount, 30);
 assert.equal(integrityManifest.verification.gzipChunkCount, 30);
 assert.equal(integrityManifest.verification.rawTotalBytes, totalRawBytes);
 assert.equal(integrityManifest.verification.gzipTotalBytes, totalGzipBytes);
+assert.equal(decodedParts, 3454, 'Every source mesh part must be decoded through the HalDo adapter');
+assert.equal(decodedVertices, 3202918, 'Decoded vertex count must match the pinned source audit');
+assert.equal(decodedTriangles, 5053756, 'Decoded triangle count must match the pinned source audit');
+console.log('Full source mesh decode: PASS (' + decodedParts + ' parts, ' + decodedVertices + ' vertices, ' + decodedTriangles + ' triangles).');
 assert.equal(boundsPartsChecked, 3454, 'All source mesh parts must have their decoded bounds recomputed');
 assert.equal(boundsOutsideCount, 0, 'No decoded mesh may exceed its declared source bounds beyond tolerance');
 console.log('Decoded geometry bounds: PASS (' + boundsPartsChecked + ' parts; maximum overshoot ' + maxBoundsOvershoot + '; tolerance ' + BOUNDS_TOLERANCE + ').');
