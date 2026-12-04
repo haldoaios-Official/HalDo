@@ -124,7 +124,9 @@
       assistant: {
         jarvis: !!(H.Jarvis && typeof H.Jarvis.runSkill === 'function'),
         voiceHub: !!(H.VoiceHub && (typeof H.VoiceHub.readActive === 'function' || typeof H.VoiceHub.speak === 'function')),
-        cyborgVisual: !!(H.Cyborg || H['visual-experience'] || H.IdentityBridge)
+        livingIdentity: !!(H.LivingIdentity && typeof H.LivingIdentity.setActivity === 'function'),
+        identityBridge: !!(H.IdentityBridge && typeof H.IdentityBridge.sync === 'function'),
+        cyborgVisual: !!(H.LivingIdentity && typeof H.LivingIdentity.setActivity === 'function')
       }
     };
   }
