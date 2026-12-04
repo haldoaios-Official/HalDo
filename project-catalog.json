@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "17344bc6d67836a17173b9dd419910e47369b27d",
+    "commit": "c9633922a1f9d1bf6272bf3511a4359202092f79",
     "ref": "main"
   },
   "fileCount": 836,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4503
+      "size": 4864
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -463,21 +463,21 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 27276
+      "size": 35664
     },
     {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 24968
+      "size": 30839
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 35302
+      "size": 36982
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
@@ -505,7 +505,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 6925
+      "size": 11198
     },
     {
       "path": "docs/HALDO_JARVIS_APP_MASTERPLAN.md",
@@ -519,21 +519,21 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 16104
+      "size": 26580
     },
     {
       "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 108790
+      "size": 119138
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 6997
+      "size": 7343
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -575,7 +575,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 11730
+      "size": 19680
     },
     {
       "path": "docs/visual-identity/README.md",
@@ -715,7 +715,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 77678
+      "size": 87498
     },
     {
       "path": "haldo-ai-chat.js",
@@ -834,7 +834,7 @@
       "type": "Markdown",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "documentation",
-      "size": 1008
+      "size": 1014
     },
     {
       "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
@@ -855,7 +855,7 @@
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 3363
+      "size": 3369
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -869,7 +869,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 3300
+      "size": 4258
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -925,14 +925,14 @@
       "type": "Markdown",
       "area": "HalDo System Center Pro",
       "status": "documentation",
-      "size": 1039
+      "size": 1045
     },
     {
       "path": "HalDo/apps/video-studio-pro/README.md",
       "type": "Markdown",
       "area": "HalDo Video Studio Pro",
       "status": "documentation",
-      "size": 1005
+      "size": 1053
     },
     {
       "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
@@ -5237,7 +5237,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 3896
+      "size": 5497
     },
     {
       "path": "rechner.js",
@@ -5419,7 +5419,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 2710
+      "size": 3879
     },
     {
       "path": "scripts/test-code-editor-sandbox.mjs",
@@ -5496,7 +5496,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9046
+      "size": 9052
     },
     {
       "path": "scripts/test-welcome-build-contract.mjs",
