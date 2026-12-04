@@ -244,3 +244,36 @@ Code-Test-Commit: `e636f33eb865fe0ac355945e3d3fea2406712730`.
 - Die sieben ausgelagerten Modul-Scriptpfade in `index.html` zeigen jetzt auf den kanonischen Repository-Pfad `./HalDo/apps/...`; dadurch werden Musikstudio, Videostudio, System Center, Jarvis und Router AI nicht mehr über die fehlende Wurzel `./apps/...` angefordert.
 
 **Freigabegrenze bleibt unverändert:** Die Router-AI-App ist technisch integriert und begrenzt browsergetestet, aber keine native Netzwerksteuerung und keine vollständig freigegebene App. Automatische Geräteerkennung, Live-Pairing, verschlüsselte geräteübergreifende Synchronisation, native Mobilfunk-/SIM-Steuerung und Router-/Mesh-Fernkonfiguration bleiben offen.
+
+
+## 12. Aktualisierung 04.12.2026 – HalDo Central Device Hub / K.I.T.T. / Kamera AI
+
+Die nachfolgenden Zahlen ergänzen die historischen Inventar-Snapshots in den Abschnitten 1 bis 11. Für den aktuellen Quellstand ist die live geladene Haupt-Shell maßgeblich.
+
+### Aktueller main-Bestand
+
+- **90 aktive Registry-Apps**
+- **134 eindeutige A–Z-Primärzuordnungen**
+- **90 sichtbare Apps** / **90 Platzierungen (90 unterschiedliche Apps)**
+- **0 Registry-Apps ohne A–Z-Zuordnung**
+- **44 Kategorie-Planverweise** ohne eigene Registry-App
+- **0 vollständig freigegebene**, 3 vorhandene historische Teilnachweise und 87 Apps ohne individuelle Funktionsabnahme
+
+### Neue eigenständige Module
+
+| Modul | Registry-ID | A–Z | Tatsächlich implementierter Browserumfang |
+|---|---|---|---|
+| HalDo Shared Device Hub | Dienst / kein eigener App-Kachel-Eintrag | gemeinsamer Kern | Modul-/Adapterregistrierung, Status-Snapshot, Ereignisabonnement und bestätigungspflichtiger Aktionsvertrag |
+| HalDo Router AI Pro Max Professional | `router-ai-pro` | N | lokales Router-/Mesh-/Endgeräteinventar, Profile, JSON-Portabilität, Gerätegraph und WLAN/Hotspot-Fähigkeitsstatus |
+| HalDo Car K.I.T.T. AI Pro Max | `car-kitt-ai-pro` | C | lokale Fahrzeugprofile und Wartungs-/Servicehistorie; keine Fahrzeugtelemetrie |
+| HalDo Überwachungskamera AI Pro Max | `security-camera-ai-pro` | R | autorisierte Kamerametadaten, Hersteller/Modell/Standort und Protokollnotizen; keine Streams/Recordings |
+
+Die Device-Hub-Brücke registriert read-only Jarvis-Skills für den Status und verbundene App-Module. Generische Gerätefernsteuerung ist über den Assistenten gesperrt, bis passende, authentifizierte native Adapter, Rechte und Aktionsprüfungen vorliegen.
+
+### WLAN-Client + eigener Hotspot gleichzeitig
+
+Die Netzwerk-Capability `wifiStationHotspotConcurrency` ist getrennt von Mobilfunk-Hotspot und WLAN-Clientstatus. Die Browser-App meldet sie als nicht verfügbar. Nur ein nativer Geräteadapter darf Unterstützung für STA/AP-Konkurrenz anhand des realen WLAN-Chips, der Firmware und der vom Betriebssystem bereitgestellten Schnittstellen melden. Bei nicht unterstützter Hardware ist ein separater mobiler Router die Alternative. K.I.T.T. zeigt denselben Capability-Status statt einen universellen Parallelbetrieb zu behaupten.
+
+### Freigabegrenze
+
+Die neuen Module sind über die echte `index.html` auf `main` eingebunden. Das Vorhandensein im Registry- und App-Browser belegt noch keine native Verbindung oder vollständige Funktionsabnahme. Noch offen bleiben echte Geräte-Paarung, verschlüsselte Synchronisierung, plattformnative Netzwerkadapter, Router-/Mesh-Fernverwaltung, OBD-/OEM-Fahrzeugdaten, Android Auto/CarPlay-Freigaben, ONVIF-/RTSP-Stream-Gateway, Kameraaufzeichnung und die neun App-spezifischen Release-Gates.
