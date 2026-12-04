@@ -34,3 +34,9 @@ Der Android-Probe-Code befindet sich außerhalb der Browser-App-Module unter `Ha
 - Gesamt-Roadmap mit allen Apps und Geräteverbindungen: `../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md`
 
 Die zentralen Dienste bleiben geteilt; jede App behält ihre eigene ID, Fachdaten und Abnahmetests. Die persönliche Living Identity kann konsistent in Apps auftreten, erhält dadurch aber keine fremden Daten-/Geräteberechtigungen.
+
+
+- Persönliche Bildidentität, HalDo Clone Pro Max, Voice Clone und Mehrsprachenplan: `../../docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md`
+- Welcome, goldener Engel, persönliche Fotos und gemeinsame Voice-Engine: `../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md`
+
+Die Legacy-Seite `haldo-clone.html` ist als vorhandener Standalone-Einstieg dokumentiert, aber nicht als vollständig integrierte Registry-App freigegeben. Die bestehende Voice-ID und die Legacy-Cloud-/Provider-Key-Pfade sind kein Nachweis einer verifizierten eigenen Stimme oder einer sicheren Produktionsverbindung.
