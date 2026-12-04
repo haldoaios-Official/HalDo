@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "snapshot": {
-    "sourceBranch": "main",
-    "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
+    "sourceBranch": "integrate/fitness-and-core-app-folders-20261204",
+    "sourceCommit": "3ccccd7709d9366e62015841cc76c803d7373b07",
     "testedCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
     "testedOn": "2026-12-01",
     "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848",
     "runtimeCategorySnapshot": {
       "categories": 26,
-      "configuredPlacements": 131,
-      "configuredUniqueIds": 131,
+      "configuredPlacements": 130,
+      "configuredUniqueIds": 130,
       "renderedPlacements": 87,
       "renderedUniqueAppIds": 87,
-      "unresolvedCategoryReferences": 44,
+      "unresolvedCategoryReferences": 43,
       "registryAppsWithoutCategory": 0
     }
   },
@@ -206,8 +206,8 @@
         "System-Center-Modul startet in der Haupt-Shell",
         "Registry-, Launcher- und S-Kategorie-Verknüpfung",
         "die fünf Basisbereiche Übersicht, Apps, A–Z, Funktion & Abhängigkeiten und Systemprüfung werden gerendert",
-        "86 Registry-Apps werden durch den Live-Launcher und die A–Z-Zuordnung abgedeckt",
-        "A–Z: 130 konfigurierte Primärzuordnungen, 86 sichtbare registrierte Apps, 44 geplante/verwaiste Kategorie-IDs und 0 unzugeordnete Registry-Apps",
+        "87 Registry-Apps werden durch den Live-Launcher und die A–Z-Zuordnung abgedeckt",
+        "A–Z: 130 konfigurierte Primärzuordnungen, 86 sichtbare registrierte Apps, 43 geplante/verwaiste Kategorie-IDs und 0 unzugeordnete Registry-Apps",
         "neun technische Systemdiagnosen werden angezeigt",
         "keine ungefangenen JavaScript-Seitenfehler im Smoke-Test"
       ],
@@ -228,8 +228,8 @@
           "name": "System Center auf der echten HalDo-Haupt-Shell",
           "testFile": "scripts/test-system-center-main.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 8,
-          "totalChecks": 8,
+          "passedChecks": 10,
+          "totalChecks": 10,
           "verifiedScopes": [
             "Modulstart und Registry-/Launcher-Verbindung",
             "alle fünf Basisbereiche",
@@ -241,7 +241,7 @@
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848"
         }
       ],
-      "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
+      "note": "Begrenzter Browser-Smoke-Test des System Centers auf der eigenständigen Quelle unter HalDo/apps/system-center. Die A–Z-Zuordnung weist 87 sichtbare Apps und 43 nicht registrierte Planverweise aus. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
     }
   ]
 }
