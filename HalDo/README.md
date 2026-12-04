@@ -35,3 +35,14 @@ Die verbindliche Gesamtvision, alle A–Z-App-Pläne und der gemeinsame Gerätea
 Der Device Hub ist ein geteilter Dienst und keine zusätzliche App-Kachel. Die Apps bleiben eigenständig. Registrierte Module, geplante Apps und vollständig abgenommene Apps sind getrennte Zustände. Für den Produkt-Freigabestatus gilt ausschließlich [docs/HALDO_APP_ACCEPTANCE_GATE.md](../docs/HALDO_APP_ACCEPTANCE_GATE.md).
 
 Der erste Android-WLAN-Fähigkeitsadapter liegt unter [native/android/wifi-capability-adapter/](./native/android/wifi-capability-adapter/). Sein CI-Build und seine Mapping-Tests sind nachgewiesen; reale Hardwareverbindung, Hotspot-Laufzeitstatus und JavaScript-Host-Brücke sind noch offen.
+
+
+## Fokus-Masterpläne und gemeinsame Identität
+
+- [Welcome, goldener Engel, persönliche Fotos und Stimme](../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md)
+- [HalDo 3D Anatomie Pro Max Professional – vollständiger Körper](../docs/HALDO_3D_ANATOMY_MASTERPLAN.md)
+- [HalDo Musik Studio Pro Max – vollständige DAW und KI-Musik](../docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md)
+- [Gesamte Produkt-Roadmap](../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)
+- [Gesamtmasterplan und A–Z](../HALDO_MASTERPLAN.md)
+
+Die drei Fach-Masterpläne trennen Zielausstattung, aktuellen Codebefund, nächste Umsetzungsschritte und Abnahmekriterien. Ein geplanter Funktionsumfang wird nicht als bereits verfügbar beworben.
