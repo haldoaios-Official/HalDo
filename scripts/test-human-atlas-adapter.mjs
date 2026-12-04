@@ -117,12 +117,20 @@ for (let axis = 0; axis < 3; axis += 1) {
 assert.equal(data.positions.buffer, data.normals.buffer, 'Typed-array views should reuse the decoded chunk buffer');
 assert.equal(data.indices.buffer, data.positions.buffer, 'Index and vertex data should reuse the decoded chunk buffer');
 
+const conservativeBounds = structuredClone(atlas);
+conservativeBounds.parts[0].bounds[0][0] -= 0.1;
+conservativeBounds.parts[0].bounds[1][1] += 0.1;
+assert.doesNotThrow(
+  () => createHumanAtlasPartData(conservativeBounds, part.id, payload),
+  'Conservative source bounds may be larger than the decoded mesh bounds'
+);
+
 const wrongBounds = structuredClone(atlas);
-wrongBounds.parts[0].bounds[0][0] -= 0.1;
+wrongBounds.parts[0].bounds[0][0] += 0.1;
 assert.throws(
   () => createHumanAtlasPartData(wrongBounds, part.id, payload),
-  /bounds do not match/,
-  'A mismatch between metadata bounds and geometry must be rejected'
+  /exceeds its declared source bounds/,
+  'Geometry outside the declared source bounds must be rejected'
 );
 
 class FakeBufferAttribute {
