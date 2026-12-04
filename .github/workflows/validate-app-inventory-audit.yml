@@ -28,7 +28,10 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'HalDo/apps/system-center/**'
-      - 'HalDo/apps/jarvis/**'
+      - 'HalDo/apps/**'
+      - 'scripts/test-canonical-app-folder-paths.mjs'
+      - 'scripts/test-visual-assets-contract.mjs'
+      - 'README.md'
       - '.github/workflows/validate-app-inventory-audit.yml'
   pull_request:
     branches: [main]
@@ -48,7 +51,10 @@ on:
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'HalDo/apps/system-center/**'
-      - 'HalDo/apps/jarvis/**'
+      - 'HalDo/apps/**'
+      - 'scripts/test-canonical-app-folder-paths.mjs'
+      - 'scripts/test-visual-assets-contract.mjs'
+      - 'README.md'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
@@ -79,6 +85,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
+      - name: Verify canonical HalDo app folder and script paths
+        run: node scripts/test-canonical-app-folder-paths.mjs
       - name: Check System Center JavaScript syntax
         run: node --check HalDo/apps/system-center/haldo-system-center.js
       - name: Validate registry counts and active AppBrowser
