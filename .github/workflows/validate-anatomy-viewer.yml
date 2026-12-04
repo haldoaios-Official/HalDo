@@ -10,6 +10,7 @@ on:
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-glb-asset.mjs'
       - 'scripts/test-anatomy-spatial-registration.mjs'
+      - 'scripts/test-anatomy-thorax-registration.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'index.html'
       - '.github/workflows/validate-anatomy-viewer.yml'
@@ -22,6 +23,7 @@ on:
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-glb-asset.mjs'
       - 'scripts/test-anatomy-spatial-registration.mjs'
+      - 'scripts/test-anatomy-thorax-registration.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'index.html'
       - '.github/workflows/validate-anatomy-viewer.yml'
@@ -51,6 +53,7 @@ jobs:
           node --check scripts/test-anatomy-model-catalog-paths.mjs
           node --check scripts/test-anatomy-glb-asset.mjs
           node --check scripts/test-anatomy-spatial-registration.mjs
+          node --check scripts/test-anatomy-thorax-registration.mjs
           node --check scripts/test-anatomy-app-browser.mjs
       - name: Verify the canonical anatomy app integration
         run: node scripts/test-anatomy-app-launch.mjs
@@ -60,6 +63,8 @@ jobs:
         run: node scripts/test-anatomy-glb-asset.mjs
       - name: Audit the common source coordinates of the full C1-Coccyx spine
         run: node scripts/test-anatomy-spatial-registration.mjs
+      - name: Audit mirrored rib pairs and sternum source transforms
+        run: node scripts/test-anatomy-thorax-registration.mjs
       - name: Load, render, click-select and recover the real model in Chromium
         run: node scripts/test-anatomy-app-browser.mjs
       - name: Upload rendered full-spine source-space preview
