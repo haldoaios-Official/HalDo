@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a107f97109c85181a37edd8835fc42b2e65f1448",
+    "commit": "1adbf477c181dfceb8e855397f9af8ce7752a24f",
     "ref": "feat/fitness-app-migration-current-main-20261204"
   },
   "fileCount": 807,
@@ -232,7 +232,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 11260
+      "size": 11557
     },
     {
       "path": "app-manager.js",
@@ -561,7 +561,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 10728
+      "size": 10585
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
