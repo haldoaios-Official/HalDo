@@ -154,6 +154,12 @@ assert.match(carKitt, /var APP_ID = 'car-kitt-ai-pro'/, 'K.I.T.T. must expose it
 assert.match(carKitt, /function getStatus\(\)/, 'K.I.T.T. must expose an honest non-live browser status');
 assert.match(securityCamera, /var APP_ID = 'security-camera-ai-pro'/, 'Security Camera AI must expose its stable app ID');
 assert.match(securityCamera, /inventory-only/, 'Camera inventory must not claim a live stream');
+assert.match(carKitt, /key !== 'C'/, 'K.I.T.T. must register under the C category');
+assert.match(securityCamera, /key !== 'R'/, 'Security Camera AI must register under the R category');
+assert.match(carKitt, /H\.DeviceHub\.registerModule/, 'K.I.T.T. must register with the shared Device Hub');
+assert.match(securityCamera, /H\.DeviceHub\.registerModule/, 'Security Camera AI must register with the shared Device Hub');
+assert.match(routerAI, /H\.DeviceHub\.registerModule/, 'Router AI must register with the shared Device Hub');
+assert.match(routerAI, /wifiStationHotspotConcurrency/, 'Router AI must expose STA/AP hardware capability');
 assert.match(routerAI, /var appId = 'router-ai-pro'/, 'Router AI must expose its stable Registry ID');
 assert.match(routerAI, /key !== 'N'/, 'Router AI must register under the N category');
 assert.match(routerAI, /H\.Launch = function \(app\)/, 'Router AI must extend the central launcher');
