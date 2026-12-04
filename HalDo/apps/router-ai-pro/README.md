@@ -162,3 +162,9 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 - Lauf: https://github.com/haldoaios-Official/HalDo/actions/runs/47246096493
 - Geprüft wurden Haupt-Shell/Launcher, Registry/N-Kategorie, Inventar-CRUD, URL-Geheimnisprüfung, JSON-Export/-Import, Profile, Capability-Grenzen, fehlende ungefragte Standortabfrage und Browserfehler.
 - Dieser Test belegt ausschließlich die genannten Browserabläufe; native Funk-, SIM-, Router-, Mesh- und Geräte-Steuerung ist damit nicht nachgewiesen.
+
+## Architektur für zentrale Geräteverwaltung
+
+Die verbindliche Geräte-Hub- und Adapterarchitektur steht in [DEVICE_HUB_ARCHITECTURE.md](./DEVICE_HUB_ARCHITECTURE.md). Sie trennt das lokale Inventar von wirklich gepaarten und live erreichbaren Geräten, definiert standort- und meshfähige Geräteknoten, Sicherheitsanforderungen für die geräteübergreifende Synchronisierung und die Adapterstrategie für USP/TR-369, AVM TR-064, UniFi, OpenWrt ubus und SNMPv3.
+
+Derzeit gibt es **keine Live-Paarung, keine Cloud-Synchronisierung und keine Router- oder Mesh-Fernsteuerung**. Diese Teile benötigen einen authentifizierten HalDo-Dienst oder einen installierten nativen Agenten und eine kompatible Router-Schnittstelle.
