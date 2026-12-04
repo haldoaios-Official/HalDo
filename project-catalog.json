@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c9633922a1f9d1bf6272bf3511a4359202092f79",
+    "commit": "2a45be03ab063572490f823983bf4fd9c026bc38",
     "ref": "main"
   },
   "fileCount": 836,
@@ -533,7 +533,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 7343
+      "size": 8571
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
