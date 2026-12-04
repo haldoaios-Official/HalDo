@@ -113,10 +113,10 @@ try {
   await status.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(() => {
     const el = document.querySelector('.hdx-root [data-anatomy-status]');
-    return el && /3D-Modell sichtbar und interaktiv geladen|Modell konnte nicht geladen werden|Three\.js wurde nicht geladen|Zeitüberschreitung/.test(el.textContent || '');
+    return el && /3D-Modell sichtbar: Schädel|Modell konnte nicht geladen werden|Three\\.js wurde nicht geladen|Zeitüberschreitung/.test(el.textContent || '');
   }, null, {timeout:60000});
   const statusText = await status.innerText();
-  assert.match(statusText, /3D-Modell sichtbar und interaktiv geladen/, 'The local GLB model must load and render. Viewer status: ' + statusText);
+  assert.match(statusText, /3D-Modell sichtbar: Schädel/, 'The local skull GLB must load and render. Viewer status: ' + statusText);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
   const geometryCounts = await root.locator('[data-model-info]').evaluate((el) => ({
     meshes:Number(el.dataset.meshCount),
@@ -165,8 +165,7 @@ try {
   assert.match(await root.locator('[data-model-info]').innerText(), /Vertices.*Dreiecke/,
     'The selected mesh inspector must report geometry counts');
   const secondModelPath = 'models/adult_male/c1_atlas.glb';
-  const secondOption = selector.locator('option').filter({has:undefined});
-  assert.equal(await selector.locator('option[value="' + secondModelPath + '"]').count(), 1,
+  assert.match(await selector.locator('option[value="' + secondModelPath + '"]').innerText(), /Atlas \(C1\)/,
     'The selector must expose the original local Atlas (C1) GLB');
   assert.match(await selector.locator('option[value="' + secondModelPath + '"]').innerText(), /Atlas \\(C1\\)/,
     'The Atlas model must have a human-readable anatomical label');
@@ -175,7 +174,7 @@ try {
     const info = document.querySelector('.hdx-root [data-model-info]');
     const state = document.querySelector('.hdx-root [data-anatomy-status]');
     return info && info.textContent.includes('Geladen: ' + expectedPath) &&
-      state && /3D-Modell sichtbar: Atlas \\(C1\\)/.test(state.textContent || '');
+      state && /3D-Modell sichtbar: Atlas \(C1\)/.test(state.textContent || '');
   }, secondModelPath, {timeout:30000});
   const atlasCounts = await root.locator('[data-model-info]').evaluate((el) => ({
     meshes:Number(el.dataset.meshCount),
@@ -192,7 +191,7 @@ try {
       const x=atlasBox.x+(atlasBox.width*col/10);
       const y=atlasBox.y+(atlasBox.height*row/10);
       await page.mouse.click(x,y);
-      if (/Ausgewählt: Atlas \\(C1\\)/.test(await status.innerText())) atlasPickedAt={x,y};
+      if (/Ausgewählt: Atlas \(C1\)/.test(await status.innerText())) atlasPickedAt={x,y};
     }
   }
   assert.ok(atlasPickedAt, 'A real on-screen click must select the Atlas (C1) mesh.');
@@ -216,7 +215,7 @@ try {
     const info = document.querySelector('.hdx-root [data-model-info]');
     const state = document.querySelector('.hdx-root [data-anatomy-status]');
     return info && info.textContent.includes('Geladen: ' + expectedPath) &&
-      state && /3D-Modell sichtbar und interaktiv geladen/.test(state.textContent || '');
+      state && /3D-Modell sichtbar: Schädel/.test(state.textContent || '');
   }, firstModelPath, {timeout:30000});
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
@@ -227,7 +226,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 8/8 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 9/9 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
