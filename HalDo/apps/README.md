@@ -12,3 +12,6 @@ Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jede
 - `security-camera-ai-pro/` – HalDo Überwachungskamera AI Pro Max: autorisierte Kamera-Metadaten und sichere Protokollplanung; kein vorgetäuschter Stream
 
 Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launcher-Integration ergänzt. Ein Registry-Eintrag oder eine Browser-Oberfläche allein gilt ausdrücklich nicht als vollständige native Netzwerksteuerung oder als vollständig freigegebene App.
+
+ 
+Die drei verbundenen Geräte-Module teilen denselben `H.DeviceHub`-Vertrag. Router-/Kamera-/Fahrzeugdaten bleiben im jeweiligen Modul. Jarvis erhält nur lesenden Statuskontext; Fernsteuerungen und gerätekritische Aktionen bleiben bis zu geprüften nativen Adaptern gesperrt.
