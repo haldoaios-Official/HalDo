@@ -165,7 +165,7 @@ Ein Profil wird nur als ready markiert, wenn die erwartete Strukturmatrix und di
 **Aktueller Abnahmestatus:** Nicht vollständig. Der Viewer ist eine begrenzte Knochenmodell-Auswahl; die volle Körper-, Weichteil-, Organ- und Profilabdeckung ist noch offen.
 
 
-## 9. Neuer bevorzugter Integrationskandidat – Open Anatomy 3D (04.12.2026)
+## 9. Sekundärer, leichter GLB-Kandidat – Open Anatomy 3D (04.12.2026)
 
 **Repository:** https://github.com/MervinR07/open-anatomy-3d  
 **Geprüfter Source-Commit:** \`c050aa7b1bc56ceed668199b01ea017341928d7b\`  
@@ -207,4 +207,84 @@ Ein Profil wird nur als ready markiert, wenn die erwartete Strukturmatrix und di
 6. Fehlende Einzelstrukturen in einer Abdeckungsmatrix sichtbar ausweisen. Für weitergehende Detailtiefe zusätzliche lizenziert geprüfte Quellen/Assets ergänzen.
 7. Erst nach bestandenen Tests den neuen Viewer in die HalDo-Haupt-Shell integrieren und die alte 11-Wirbel-Ansicht als Legacy-/Fallback-Route entfernen.
 
-**Fazit:** Dies ist die beste bisher gefundene Startbasis für einen sichtbaren männlichen und weiblichen Ganzkörper im Browser. Sie ist ausdrücklich ein erster Ausbau-Schritt und darf nicht als vollständige A–Z-Anatomie ausgegeben werden.
+**Fazit:** Dies ist eine einfach zu integrierende, kompakte GLB-Alternative für einen ersten sichtbaren männlichen und weiblichen Körper. Wegen der nur 147 benannten Strukturgruppen wird sie hinter der detaillierteren Human-Atlas-Datenbasis priorisiert und darf nicht als vollständige A–Z-Anatomie ausgegeben werden.
+
+
+## 10. Hauptkandidat für detaillierte Anatomie – Human-Atlas / BodyParts3D + Human Reference Atlas (04.12.2026)
+
+**Repository:** https://github.com/slorksmo/Human-Atlas  
+**Geprüfter main-Source-Commit:** siehe Quellrepository; die HalDo-Übernahme muss später auf einen exakten, unveränderlichen Commit pinnen.  
+**Status bei HalDo:** Daten-/Renderer-Kandidat geprüft, noch nicht heruntergeladen oder integriert.
+
+### 10.1 Männliches Modell
+
+Das veröffentlichte \`public/models/atlas.json\` enthält:
+- **2.234 einzelne GLB-ähnlich auswählbare Mesh-Strukturen** aus BodyParts3D 4.0;
+- **3.432 benannte FMA-Konzepte** (ein Konzept kann mehrere Meshes umfassen);
+- 15 Systemgruppen;
+- 15 binäre Daten-Chunks;
+- ca. 2.288.268 renderbare Dreiecke nach Vereinfachung.
+
+Systemgruppen umfassen Skelett, Sinnesorgane, Nervensystem, Bindegewebe, Muskeln, Arterien, Herz, endokrine Strukturen, Venen, Verdauung, Atmung, Lymphsystem, Haut, Reproduktion und Harnsystem. Reproduktionsstrukturen sind standardmäßig ausgeblendet und können sichtbar gemacht werden.
+
+Der Quellenhinweis des Projekts nennt BodyParts3D 4.0 / DBCLS, die Originalquelle von 2.234 Meshes, die FMA-Hierarchie und CC BY 4.0. Der Projektverfasser dokumentiert Einheiten-/Achsenumrechnung, Meshvereinfachung, Normalenquantisierung und Erhalt der Quellenidentität.
+
+### 10.2 Weibliche Referenz – bewusst begrenzte Abdeckung
+
+Das veröffentlichte \`public/models/atlas-female.json\` umfasst insgesamt:
+- 1.220 auswählbare Mesh-Gruppen;
+- 1.439 Konzepte;
+- 15 Chunk-Dateien;
+- ca. 2.765.488 Dreiecke.
+
+Die eigentliche female-v1.10/HuBMAP-Referenz enthält 964 source meshes und 1.173 Konzepte. Zusätzlich wurden 180 männliche Knochen aus BodyParts3D und 76 untere Extremitätenmuskeln aus einer zweiten weiblichen Referenz (Visible Human Female / Andreassen et al. 2023) integriert, weil die originale weibliche Quelle diese Strukturen nicht modelliert.
+
+**Wesentliche Grenze:** Die weibliche Originalquelle enthält Körperoberfläche und ausgewählte Organe, aber kein vollständiges Skelett und kaum Muskulatur. Schädel, Rippen, Arme/Hände und Füße sind als männlich abgeleitete Knochen gesondert gruppiert, farblich unterschieden und standardmäßig deaktiviert. Die 76 donor-Muskeln stammen von einer zweiten Frau und sind in einer separaten, deaktivierten Gruppe. Diese Unterschiede werden im Quellprojekt offen ausgewiesen. HalDo muss diese Hinweise erhalten und darf die fremden Strukturen nicht als weibliche Originalanatomie ausgeben.
+
+### 10.3 Daten- und Lizenzkette
+
+- Männliche Anatomie: BodyParts3D 4.0, DBCLS, CC BY 4.0, mit vorgeschriebener Attribution.
+- Weibliche Organ-/Referenzgeometrie: Human Reference Atlas / HuBMAP female v1.10, CC BY 4.0.
+- Die acht in der weiblichen Quelle entfernten Beckenstrukturen werden aus v1.5 zurückgeführt; dieser Umstand ist im Quellenregister festgehalten.
+- 76 weibliche Unterkörper-Muskeln: Visible Human Female lower-extremity geometry, Andreassen et al. 2023, CC BY 4.0.
+- Anwendungs-/Viewer-Code des Quellprojekts: MIT; das ist nicht die Lizenz der Modelle.
+- Der vollständige \`public/ATTRIBUTION.md\`-Text muss mit jeder Asset-Übernahme erhalten bleiben und in HalDo in leicht zugänglicher Quellenansicht erscheinen.
+
+Offizielle/Quelllinks:
+- Quellrepository und Dokumentation: https://github.com/slorksmo/Human-Atlas
+- BodyParts3D License: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+- Human Reference Atlas female v1.10: https://humanatlas.io/3d-reference-library
+- Visible Human Female lower-limb muscles / publication: https://doi.org/10.1038/s41597-022-01905-2
+- Modelllizenz: https://creativecommons.org/licenses/by/4.0/
+
+### 10.4 Technischer Import in HalDo
+
+Die Daten werden nicht als einzelne GLB-Dateien ausgeliefert, sondern als Atlas-JSON plus 15 Binär-Chunks je Profil. \`atlas.json\` enthält pro Struktur System-ID, Chunk-ID, Byte-Offsets für Positionen/Normalen/Indizes, Vertex-/Indexzahlen, Bounds und FMA-Konzeptzuordnungen. Der Renderer lädt Chunks parallel, dekomprimiert GZIP wenn \`DecompressionStream\` verfügbar ist, erzeugt \`THREE.BufferGeometry\`-Objekte, gruppiert sie pro System und setzt \`partIndex\` als Picking-Attribut. Das ermöglicht separate System-Layer und die Auswahl einzelner Teile.
+
+Der Quellviewer ist React/TypeScript und darf nicht als zweite HalDo-Shell kopiert werden. HalDo sollte:
+1. Atlas-JSON und Binärchunks lokal unter dem kanonischen \`HalDo/apps/anatomy/models/\` ablegen.
+2. Ein natives HalDo-JavaScript-Modul für Atlas-/Chunk-Laden und \`THREE.BufferGeometry\`-Erzeugung bauen.
+3. Die bestehende HalDo-Haupt-Shell und den Window Manager nutzen.
+4. System-/Structure-/Concept-Daten in den HalDo-Funktionsvertrag integrieren, statt einen zweiten Registry-/Launcher einzubauen.
+5. Parallele Ladevorgänge abbrechbar machen und bei Profilwechsel alle Geometrie-/Material-/Buffer-Ressourcen freigeben.
+6. GZIP-Kompression nur nach Feature Detection nutzen; bei fehlendem \`DecompressionStream\` einen getesteten Fallback bereitstellen oder die inkompatible Plattform verständlich markieren.
+
+Die Daten sind in 15 Chunks aufgeteilt. Die Quell-README nennt ca. 34 MB männliche und 37 MB weibliche Modellpakete; daher muss die HalDo-Oberfläche ein Profil erst nach Nutzerwahl laden und den Downloadfortschritt anzeigen. Keine automatischen parallelen Downloads beider Körper beim OS-Start.
+
+### 10.5 Priorisierter Umsetzungsentscheid
+
+- **Männlicher Körper:** primärer Kandidat für den ersten detaillierten Ganzkörper-Viewer, da 2.234 source meshes/3.432 FMA-Konzepte und alle im Datensatz modellierten Systeme enthalten sind.
+- **Weiblicher Körper:** als separate Referenzansicht integrieren, wenn alle übernommenen männlichen Knochen und donor-Muskeln explizit markiert und standardmäßig getrennt/ausgeschaltet bleiben; parallel nach einer vollständigen, eigenständigen female source suchen.
+- **Open Anatomy 3D:** sekundärer leichter GLB-Kandidat für einen ersten einfachen Viewer oder als unabhängige Vergleichs-/Fallback-Datenbasis (147 benannte Gruppen), nicht als primäre Detailquelle.
+
+### 10.6 Abnahme vor Import/Freigabe
+
+- Quellcommit pinnen, alle Lizenz-/Attributionstexte und Checksummen übernehmen.
+- Atlas-JSON schema-validieren; jedes FMA-Konzept/Teil eindeutig auflösen; 15 Chunks je Profil einzeln dekomprimieren und Byte-Offsets/Bounds validieren.
+- Alle Systeme einzeln anzeigen/ausblenden; mehrere Strukturen wählen, isolieren, transparent schalten, Such-/Konzeptzuordnung kontrollieren.
+- Male/Female als zwei verschiedene Datensätze behandeln; weibliche borrowed bones und donor muscles eindeutig sichtbar und mit Hinweis versehen.
+- Speicher, GPU-/Mobile-Performance, Downloadabbruch, Offline, WebGL-Verlust und Ressourcen-Cleanup testen.
+- Anatomische Bezeichnungen und wissenschaftliche Verwendung fachlich prüfen; die Modelle bleiben Bildungs-/Visualisierungsdaten, kein klinisches Diagnosewerkzeug.
+- Erst nach bestandenem Viewer-/Daten-/Lizenztest auf den aktuellen \`H.Anatomy3D\`-Launcher umstellen. Den bisherigen 11-Wirbel-Viewer als Fallback behalten, bis der neue Haupt-Viewer stabil ist.
+
+**Entscheidung:** Human-Atlas ist nach bisheriger Recherche die detaillierteste und klarste offene männliche Ganzkörper-Datenbasis. Die weibliche Referenz ist hilfreich, aber in mehreren Regionen ausdrücklich unvollständig. HalDo muss dies genauso offen zeigen und die fehlenden female-specific Strukturen als offene Arbeit führen.
