@@ -196,3 +196,39 @@ Kein Modul baut diese Funktionen ein zweites Mal. Welcome, Avatar und Stimme wer
 Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein und weitere werden pro TTS-/STT-/UI-Funktion einzeln geprüft. Êzîdî-Kontext bleibt eine eigene Kultur-/Terminologieebene. Browserstimmen gelten nur dann als verfügbar, wenn die konkrete Stimme auf dem Gerät gefunden und erfolgreich abgespielt wurde. Die Web Speech API ist browserabhängig; `SpeechRecognition` ist laut MDN nicht Baseline und kann serverbasierte Verarbeitung nutzen: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition
 
 **Aktueller Wahrheitsstatus:** Welcome-/Goldener-Emblem-Grundlage vorhanden; persönliche Engel-/Human-Ableitungen und appübergreifende persönliche TTS-/Avatar-Abnahme offen.
+
+
+---
+
+## 11. Nutzerpräzisierung 04.12.2026 – persönlicher Golden Angel in jeder passenden App
+
+Der Nutzer erwartet nicht nur das vorhandene Emblem um `logo.png`, sondern eine wiedererkennbare persönliche Bildfamilie und passende Begrüßungen im Betriebssystem und in allen geplanten Apps.
+
+### Klare Trennung von vorhanden und gewünscht
+
+**Bereits vorhanden:** universelles Welcome v161, kosmische Bewegung v163, Golden-Angel-SVG-Emblem v164, Original `logo.png` im Welcome. Das bestehende Engelmotiv ist eine CSS-/SVG-Inszenierung, keine aus den persönlichen Fotos erzeugte fotorealistische Engel-Ganzkörperfigur.
+
+**Noch offen:** persönliche fotorealistische Ableitungen, vollständige Android-/Roboter-/Cyborg-Varianten, geriggter 3D-Human, persönliche Stimme, mehrsprachige Begrüßungs-TTS und die flächendeckend geprüfte App-Welcome-Abdeckung.
+
+Die vier persönlichen Referenzansichten sind im Projektkontext gespeichert, aber ihre Bilddateien sind noch nicht als öffentliche Binärdateien in GitHub vorhanden. `logo.png` bleibt unverändert. Rohbilder dürfen nicht automatisch öffentlich committed werden. Eine öffentliche Ableitung ist eine getrennte, versionierte Datei mit ausdrücklicher Freigabe und Quellen-/Nutzungsmetadaten.
+
+### Welcome-Vertrag für jede A–Z-App
+
+Jeder registrierte App-Datensatz soll den kanonischen Welcome-Dienst mit eindeutiger App-ID, korrektem Produktnamen, kurzer Beschreibung, individuellem Begrüßungstext, freigegebener Avatarvariante und Startaktion verwenden. System-Welcome und App-Welcome bleiben unterscheidbar. Begrüßung muss überspringbar sein und darf keine doppelte Overlay-Ebene erzeugen oder die eigentliche App blockieren.
+
+### App-übergreifende Identität
+
+- Clone Pro Max verwaltet die persönlichen Bild-/Stimmprofile und Freigaben.
+- Living Identity rendert Darstellung und reale Präsenzzustände.
+- Voice Hub erzeugt STT/TTS.
+- AI Core versteht den Inhalt und den App-Kontext.
+- Jarvis routet registrierte, berechtigte Aktionen.
+- Welcome stellt die gemeinsame Begrüßung bereit.
+
+Kein Modul baut diese Funktionen ein zweites Mal. Welcome, Avatar und Stimme werden je App nur dort aktiviert, wo die App-Funktion davon profitiert. Arztbuch/Anatomie erhalten z. B. einen Lernbegleiter, Musik einen Performer und Video einen Darsteller; alle verwenden dieselbe freigegebene Identitätsquelle.
+
+### Sprach-/Welcome-Abnahmekriterien
+
+Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein und weitere werden pro TTS-/STT-/UI-Funktion einzeln geprüft. Êzîdî-Kontext bleibt eine eigene Kultur-/Terminologieebene. Browserstimmen gelten nur dann als verfügbar, wenn die konkrete Stimme auf dem Gerät gefunden und erfolgreich abgespielt wurde. Die Web Speech API ist browserabhängig; `SpeechRecognition` ist laut MDN nicht Baseline und kann serverbasierte Verarbeitung nutzen: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition
+
+**Aktueller Wahrheitsstatus:** Welcome-/Goldener-Emblem-Grundlage vorhanden; persönliche Engel-/Human-Ableitungen und appübergreifende persönliche TTS-/Avatar-Abnahme offen.
