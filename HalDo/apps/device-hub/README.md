@@ -34,7 +34,7 @@ registers a technology/platform adapter.
 
 ## AI / Jarvis / Voice / Cyborg boundary
 
-The separate AI bridge registers read-only Jarvis skills for Device Hub summary and connected app listings. A general device-control skill is explicitly blocked until a specific native connector has its own permission, preview, confirmation, audit and rollback contract. The existing Jarvis/Voice/Cyborg interfaces are detected only when present; this code does not pretend that an AI model, a voice transport or a live avatar has become connected merely because the bridge is loaded.
+The separate AI bridge registers read-only Jarvis skills for Device Hub summary and connected app listings. A general device-control skill is explicitly blocked until a specific native connector has its own permission, preview, confirmation, audit and rollback contract. The existing `H.LivingIdentity` and `H.IdentityBridge` APIs are detected explicitly. The bridge exposes an allow-listed visual activity method for `friendly`, `happy`, `thinking`, `surprised`, `serious`, `listening` and `speaking`. Router AI and K.I.T.T. offer direct user-triggered visual controls, and Jarvis receives a low-risk skill for the same visual-only states. No network, camera, vehicle or operating-system permissions are inherited by the avatar bridge. A loaded script alone is not evidence that an external AI model, microphone, avatar hardware or remote agent is connected.
 
 ## Security model
 
