@@ -29,3 +29,8 @@ ONVIF Profile S is in a deprecation process, with final product conformance subm
 - ONVIF Profile T: https://www.onvif.org/profiles/profile-t/
 - ONVIF Profile M: https://www.onvif.org/profiles/profile-m/
 - ONVIF Profile S deprecation status: https://www.onvif.org/profiles/profile-s/
+
+
+## Verbindliche Produktplanung
+
+Die Kamera-App ist Teil des gemeinsamen Geräte-Ökosystems, bleibt aber eine eigenständige App für eigene oder ausdrücklich autorisierte Kameras. Die Anforderungen für Jarvis-/Device-Hub-Kontext, sichere Verbindungen, Streams, Aufzeichnung, Benachrichtigung und Rechte stehen in [HALDO_MASTERPLAN.md](../../../HALDO_MASTERPLAN.md) und [HALDO_PRODUCT_ROADMAP_BACKLOG.md](../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md). Ein Kamera-Inventareintrag ist kein Pairing- oder Streamnachweis. Produktfreigabe nur nach [HALDO_APP_ACCEPTANCE_GATE.md](../../../docs/HALDO_APP_ACCEPTANCE_GATE.md).
