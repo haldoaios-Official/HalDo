@@ -227,3 +227,10 @@ Das externe Projekt [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atl
 **Noch nicht in HalDo geladen:** keine lokalen Modelldateien, kein Atlas-Parser/Renderer und kein Browser-/Mobile-Nachweis. Die weibliche Ansicht ist ausdrücklich lückenhaft; borrowed bones und donor muscles müssen separat und standardmäßig deaktiviert/markiert bleiben. Der Datensatz ist ein Bildungsatlas, keine klinische Vollkörperreferenz aller Varianten.
 
 Der Kandidat führt zu keiner Änderung des App-Abnahmestatus. Die aktuelle anatomische Teilansicht bleibt bis zu einer neuen, erfolgreich geprüften Integration bestehen.
+
+
+## 15. Nachtrag 04.12.2026 – aktuelle Haupt-Shell-/Anatomie-/Jarvis-Regressionsrunde
+
+Der korrigierte Push-Workflow [#47263191723](https://github.com/haldoaios-Official/HalDo/actions/runs/47263191723) wurde erfolgreich abgeschlossen. Darin wurden der Anatomie-Modellpfadvertrag, Anatomy-Launcher, 3D-Viewer-Browserprüfung, Inventar-/A–Z- und System-Center-Regression sowie Jarvis-/AI-Memory-Sicherheitsprüfungen ausgeführt. Die aktualisierte Jarvis-Prüfung adressiert die beiden konkreten gesperrten Skills anhand stabiler IDs (\`arbitrary-code\`, \`device-hub-device-control\)) statt unspezifischer Textzähler.
+
+Diese Regression bestätigt die geprüften Browser-/Launcherpfade auf dem betreffenden Commit. Sie beweist nicht den Human-Atlas-Import, den vollständigen Körper-/Organbestand, eine persönliche 3D-Gesichtsfigur, eine persönliche Voice-Engine oder KI-Musikgenerierung. Alle bisherigen Produkt-Abnahmestatus bleiben unverändert.
