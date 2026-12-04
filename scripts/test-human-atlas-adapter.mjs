@@ -60,8 +60,9 @@ const wrongSourceEdition = { ...maleEdition, source: 'not-the-pinned-source' };
 assert.equal(validateHumanAtlasManifest(wrongSourceEdition).valid, false, 'Edition metadata must match its pinned source');
 
 const missingReverseConceptLink = structuredClone(atlas);
-missingReverseConceptLink.concepts[0].elements = [];
-assert.equal(validateHumanAtlasManifest(missingReverseConceptLink).valid, false, 'Part-to-concept links must be mirrored by concept.elements');
+missingReverseConceptLink.parts.push({ ...missingReverseConceptLink.parts[0], id: 'FJ3177' });
+missingReverseConceptLink.concepts[0].elements = ['FJ3177'];
+assert.equal(validateHumanAtlasManifest(missingReverseConceptLink).valid, false, 'Every part must appear in its referenced concept.elements list');
 
 assert.deepEqual(
   { parts: valid.partCount, chunks: valid.chunkCount, concepts: valid.conceptCount },
