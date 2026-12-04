@@ -1,4 +1,5 @@
 import { validateModelManifest, validateModelSourceRegistry } from './package.js';
+import { modelPath } from './catalog.js';
 
 export async function loadModelManifest(url = './models/manifest.json') {
   const response = await fetch(url, { cache: 'no-cache' });
@@ -19,6 +20,7 @@ export async function loadModelSourceRegistry(manifest, url = './models/sources.
 }
 
 const sharedLoaders = new Map();
+
 async function createSharedLoader(options) {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const loader = new GLTFLoader(options.manager);
@@ -37,9 +39,12 @@ async function createSharedLoader(options) {
 export async function loadBoneModel(THREE, profileId, boneId, options = {}) {
   const key = options.manager || options.dracoDecoderPath || 'default';
   if (!sharedLoaders.has(key)) {
-    sharedLoaders.set(key, createSharedLoader(options).catch(error => { sharedLoaders.delete(key); throw error; }));
+    sharedLoaders.set(key, createSharedLoader(options).catch(error => {
+      sharedLoaders.delete(key);
+      throw error;
+    }));
   }
   const loader = await sharedLoaders.get(key);
-  const url = options.url || `./models/${profileId}/${boneId}.glb`;
+  const url = options.url || modelPath(profileId, boneId);
   return new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
 }
