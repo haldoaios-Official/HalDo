@@ -1,6 +1,6 @@
 # HalDo Router AI Pro Max Professional
 
-**Status:** Planung und technische Spezifikation – noch keine freigegebene, funktionsfähige Netzwerk-App.  
+**Status:** Browser-Modul und Haupt-Shell integriert; lokale Geräteverwaltung und Profile vorhanden. Native Funk-, SIM-, Router- und Mesh-Steuerung ist noch nicht implementiert; keine vollständige App-Freigabe.  
 **Ziel:** Eine eigenständige HalDo-App zur transparenten Analyse, Verwaltung und Optimierung autorisierter Netzwerkverbindungen.
 
 ## Leitprinzip
