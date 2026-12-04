@@ -16,7 +16,9 @@ on:
     paths:
       - 'index.html'
       - 'HALDO_MASTERPLAN.md'
+      - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'project-catalog.json'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
