@@ -100,4 +100,5 @@ jobs:
             anatomy-t3-pick-failure.png
             anatomy-spine-c1-coccyx.png
             anatomy-thorax-ribcage.png
+            anatomy-toolbar-hit-failure.png
           if-no-files-found: ignore
