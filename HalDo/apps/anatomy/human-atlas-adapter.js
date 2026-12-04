@@ -67,6 +67,10 @@ function validatePart(part, index, chunks, errors, ids, conceptIds) {
   if (!checkBounds(part.bounds)) errors.push(prefix + '.bounds must contain finite min/max XYZ triples');
 
   const chunk = chunks[part.chunk];
+  if (!isRecord(chunk) || !Number.isSafeInteger(chunk.bytes) || chunk.bytes < 1) {
+    errors.push(prefix + '.chunk does not reference a valid chunk descriptor');
+    return;
+  }
   for (const field of ['positions', 'normals', 'indices']) {
     const offset = part[field];
     const count = field === 'indices' ? part.indexCount : part.vertexCount;
