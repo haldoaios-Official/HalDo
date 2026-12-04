@@ -215,3 +215,15 @@ Das externe Projekt [MervinR07/open-anatomy-3d](https://github.com/MervinR07/ope
 **Nicht gleichbedeutend mit vollständiger Anatomie:** Muskel-/Organ-/Skelettbereiche sind teilweise gruppiert, die weibliche Figur ist ein angepasstes Referenzmodell, es existieren keine Kinder-/Säuglingsmodelle, und eine unabhängige fachliche Validierung für HalDo fehlt. Die GLBs wurden noch nicht nach HalDo kopiert und noch nicht in den HalDo-Viewer integriert.
 
 Der Kandidat darf daher weder die Anatomie-App-Abnahme hochstufen noch die bereits dokumentierte 11-Wirbel-Teilansicht als Ganzkörperfreigabe umdeuten. Nächster Gate: lokale Kopie mit Lizenzattribution, Katalog-/Mesh-Zuordnung, Meshopt-Loader, Mobile-/Desktop-Browserprüfung und sichtbarer Liste der fehlenden Einzelstrukturen.
+
+
+## 14. Nachtrag 04.12.2026 – Human-Atlas als detaillierter Anatomie-Kandidat, noch nicht integriert
+
+Das externe Projekt [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) wurde als detaillierte Datenbasis geprüft:
+- männlich: 2.234 BodyParts3D-Meshes, 3.432 FMA-Konzepte, 15 Systeme, 15 Binär-Chunks;
+- weiblich: 1.220 Gruppen/1.439 Konzepte, aber aus 964 female-HRA-Meshes plus 180 männlich abgeleiteten Knochen und 76 weiblichen Unterkörpermuskeln aus einer zweiten Quelle;
+- Modelldaten CC BY 4.0 mit Attributionspflicht; Quellviewer-Code MIT.
+
+**Noch nicht in HalDo geladen:** keine lokalen Modelldateien, kein Atlas-Parser/Renderer und kein Browser-/Mobile-Nachweis. Die weibliche Ansicht ist ausdrücklich lückenhaft; borrowed bones und donor muscles müssen separat und standardmäßig deaktiviert/markiert bleiben. Der Datensatz ist ein Bildungsatlas, keine klinische Vollkörperreferenz aller Varianten.
+
+Der Kandidat führt zu keiner Änderung des App-Abnahmestatus. Die aktuelle anatomische Teilansicht bleibt bis zu einer neuen, erfolgreich geprüften Integration bestehen.
