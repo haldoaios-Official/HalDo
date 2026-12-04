@@ -11,6 +11,22 @@
 name: Validate HalDo App Inventory Audit
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HALDO_MASTERPLAN.md'
+      - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'scripts/test-anatomy-app-launch.mjs'
+      - 'scripts/test-anatomy-model-catalog-paths.mjs'
+      - 'scripts/test-anatomy-app-browser.mjs'
+      - 'catalog.js'
+      - 'loader.js'
+      - 'models/**'
+      - 'anatomie.html'
+      - 'HalDo/apps/system-center/**'
+      - 'HalDo/apps/jarvis/**'
+      - '.github/workflows/validate-app-inventory-audit.yml'
   pull_request:
     branches: [main]
     paths:
