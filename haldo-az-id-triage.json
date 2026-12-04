@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
+    "commit": "27e6edd450176c939fdeb0807b527dcb3e21eb9d",
     "file": "index.html"
   },
   "scope": "43 category IDs currently present in the A–Z map but absent from the live Registry",
