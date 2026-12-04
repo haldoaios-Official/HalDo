@@ -2,7 +2,7 @@
 
 Prüfstand: 04.12.2026  
 Aktueller `main`-Basisstand: `810d7cbd0564f88d041527dc31fb992eefc39a8c` (PR #69 gemergt; die Fitness-Migration wird auf einem aktuellen Draft-Branch geprüft).  
-Letzter vollständiger fachübergreifender Prüflauf: PR #66 Head `a040b8411ab46098709c7b4d972e80d12271033c`; die nachfolgenden PR-#68-Medienpfadänderungen wurden zusätzlich separat geprüft.  
+Letzter vollständiger fachübergreifender Prüflauf: PR #69 Head `64b3b446b92b8aa7b0ce0607fd055a3aa1a5e150`; alle sechs PR-Workflows waren erfolgreich.  
 PR #66: [Arztbuch #47217673556](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673556), [Update Center #47217673591](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673591), [Welcome #47217673568](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673568), [System Center/A–Z/Anatomie #47217673520](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673520), [Storage #47217673524](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673524), [Media Studios #47217673562](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673562). PR #68: [Storage #47228850833](https://github.com/haldoaios-Official/HalDo/actions/runs/47228850833) und [Media Studios #47228850846](https://github.com/haldoaios-Official/HalDo/actions/runs/47228850846). PR #69: [A–Z/System Center/Anatomie/Jarvis #47234987982](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987982), [Arztbuch #47234987813](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987813), [Update Center #47234987782](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987782), [Welcome #47234987981](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987981), [Storage #47234987789](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987789) und [Media Studios #47234987822](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987822).  
 GitHub-Pages-Deployment für den aktuellen Merge-Commit `810d7cbd0564f88d041527dc31fb992eefc39a8c` ist in diesem Prüfbericht noch nicht gesondert bestätigt.  
 Evidenzdatei: `app-acceptance-evidence.json`
@@ -62,10 +62,10 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 | Kategorie-IDs ohne Registry-Eintrag | 43 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
-- **System Center:** 10/10 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #47217673520](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673520)
-- **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
-- **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Aktueller Actions-Lauf #47217673556](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673556)
+Die drei Teilnachweise betreffen die in `main` integrierten Module. Alle drei wurden im PR-#69-Lauf auf dem Head `64b3b446b92b8aa7b0ce0607fd055a3aa1a5e150` erneut geprüft:
+- **System Center:** 10/10 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #47234987982](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987982)
+- **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte. [Aktueller Actions-Lauf #47234987982](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987982)
+- **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Aktueller Actions-Lauf #47234987813](https://github.com/haldoaios-Official/HalDo/actions/runs/47234987813)
 
 Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 87 Apps automatisch zu einer fachlich abgenommenen App.
 
