@@ -23,6 +23,26 @@ for (const [scriptSrc, repositoryPath] of canonicalModules) {
   assert.ok(exists(repositoryPath), `canonical module file missing: ${repositoryPath}`);
 }
 
+const shellScriptSources = [...shell.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
+const nestedAppSources = shellScriptSources.filter((source) => source.startsWith('./HalDo/apps/'));
+assert.ok(nestedAppSources.length >= 5, 'main shell must expose the migrated HalDo app modules');
+assert.equal(new Set(nestedAppSources).size, nestedAppSources.length, 'main shell must not load a canonical app module twice');
+assert.ok(
+  !shellScriptSources.some((source) => source.startsWith('./apps/')),
+  'main shell must not mix root ./apps/ URLs with the canonical ./HalDo/apps/ path convention'
+);
+
+for (const scriptSrc of nestedAppSources) {
+  const repositoryPath = scriptSrc.slice(2);
+  assert.equal(shell.split(scriptSrc).length - 1, 1, `nested app script must load exactly once: ${scriptSrc}`);
+  assert.ok(exists(repositoryPath), `nested app script path does not exist: ${repositoryPath}`);
+  assert.equal(
+    catalog.entries.filter((entry) => entry.path === repositoryPath && entry.status === 'loaded-in-shell').length,
+    1,
+    `project catalog must contain exactly one loaded-in-shell entry for ${repositoryPath}`
+  );
+}
+
 assert.ok(exists('HalDo/apps'), 'canonical nested app directory must exist');
 assert.ok(!exists('apps'), 'unexpected root /apps directory would create a second path convention');
 assert.ok(!exists('HalDo-main'), 'misplaced extracted HalDo-main folder must not reappear');
