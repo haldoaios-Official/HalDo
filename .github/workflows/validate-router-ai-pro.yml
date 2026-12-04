@@ -7,6 +7,15 @@ on:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
+      - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-app-acceptance-gate.mjs'
+      - 'scripts/test-app-triage.mjs'
+      - 'scripts/test-system-center-main.mjs'
+      - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
+      - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'app-acceptance-evidence.json'
+      - 'HalDo/apps/system-center/**'
+      - 'HalDo/apps/jarvis/**'
       - '.github/workflows/validate-router-ai-pro.yml'
   pull_request:
     branches: [main]
@@ -14,6 +23,15 @@ on:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
+      - 'scripts/test-app-inventory-audit.mjs'
+      - 'scripts/test-app-acceptance-gate.mjs'
+      - 'scripts/test-app-triage.mjs'
+      - 'scripts/test-system-center-main.mjs'
+      - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
+      - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'app-acceptance-evidence.json'
+      - 'HalDo/apps/system-center/**'
+      - 'HalDo/apps/jarvis/**'
       - '.github/workflows/validate-router-ai-pro.yml'
 
 permissions:
@@ -39,5 +57,13 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-      - name: Test Router AI in the real HalDo main shell
+      - name: Run Router AI in the main shell
         run: node scripts/test-router-ai-pro-main.mjs
+      - name: Check static Registry and A-Z inventory
+        run: node scripts/test-app-inventory-audit.mjs
+      - name: Check app acceptance evidence and fail-closed counts
+        run: node scripts/test-app-acceptance-gate.mjs
+      - name: Check source-backed A-Z triage
+        run: node scripts/test-app-triage.mjs
+      - name: Run System Center main-shell regression
+        run: node scripts/test-system-center-main.mjs
