@@ -245,3 +245,53 @@ Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identit
 - Fehler, Timeouts, Provider-Trennung und Ressourcen-Cleanup sind getestet.
 
 **Aktueller Status:** Der DAW-Grundkern ist vorhanden. KI-Songgenerierung und Vocal-Engine sind weiterhin nicht verbunden. Dieser Abschnitt ist Soll-/Abnahmespezifikation und keine Implementierungsfreigabe.
+
+
+---
+
+## 10. Nutzerpräzisierung 04.12.2026 – vom geschriebenen Text zum fertigen KI-Song
+
+Der zentrale Nutzerablauf soll ohne technisches Vorwissen funktionieren: Text eingeben, Musikrichtung festlegen und daraus eine tatsächlich hörbare Songversion erzeugen. Das Studio muss dafür einen geführten Assistenten und anschließend eine vollwertige Bearbeitungsoberfläche bieten.
+
+### 10.1 Song-Erstellungsassistent
+
+Pflichtfelder und bearbeitbare Optionen:
+
+- **Ausgangspunkt:** eigene Lyrics, Thema, Gedicht, Geschichte oder kurze Songidee; HalDo AI darf einen Entwurf erzeugen, überschreibt vorhandenen Text aber nie ohne Bestätigung.
+- **Sprache:** Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein, Französisch, Italienisch, Spanisch, Türkisch, Russisch und weitere.
+- **Genre/Subgenre:** Pop, Rock, Rap/Hip-Hop, Trap, EDM, House, Techno, Trance, Ambient, Klassik, Jazz, Blues, Folk, Country, Film-/Orchestermusik, Chor-/Kirchenmusik, traditionelle kurdische/Êzîdî-/mesopotamische Musik, türkische, arabische, persische, hebräische, lateinische, europäische und asiatische Einflüsse sowie Mischstile.
+- **Musikalische Eigenschaften:** Stimmung, Energie, Tempo/BPM, Tonart, Takt, Dauer, Songstruktur, Dynamik und Instrumentierung.
+- **Klangbesetzung:** Instrumental, akustische Band, Orchester, elektronische Instrumente, regionale Instrumente, männliche/weibliche Leadstimme, Duett, Gruppe/Chor, instrumentale Antwortstellen und Backing Vocals.
+- **Lyrics-Struktur:** Intro, Verse, Pre-Chorus, Chorus, Bridge, Solo, Breakdown, Outro und instrumentale Abschnitte.
+- **Generierung:** mindestens zwei vergleichbare Entwürfe/Varianten, nachvollziehbare Warte-/Fehlerzustände, Abspielen, Bewerten, Regenerieren und Import in ein editierbares Projekt.
+
+Die Auswahl muss sich in hörbaren Unterschieden niederschlagen. Eine Genre-Auswahl, die nur einen Textwert ändert, ist keine funktionierende Musikgenerierung.
+
+### 10.2 KI-Engine und DAW als getrennte, verbundene Komponenten
+
+ACE-Step 1.5 bleibt ein aussichtsreicher Kandidat für einen selbst gehosteten Musikgenerierungsdienst. Die aktuelle offizielle API dokumentiert Prompt, Lyrics, `vocal_language`, BPM, Key/Scale, Time Signature, Dauer und Aufgaben wie Text-to-Music, Cover, Repaint, Extract, Lego und Complete: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+
+Die HalDo-Architektur soll einen neutralen `HalDo.MusicAIProvider`-Adapter nutzen, sodass ein lokaler ACE-Step-Dienst später gegen einen anderen geprüften Anbieter austauschbar ist. Kein API-Key im Browser oder öffentlichen Repository. Keine Modellgewichte in die GitHub-Pages-Shell. Vor Anschluss: genaue Modell-/Checkpoint-Lizenz, lokale Inferenz, GPU-/RAM-Bedarf, Kosten, Audioformat, Sicherheit und reale Ausgaben prüfen.
+
+Die KI-Engine liefert Audio und Metadaten; die vorhandene HalDo-DAW importiert und bearbeitet die Ergebnisse als echte Audio-/MIDI-/Vocal-Spuren. Erzeugte Musik muss danach normal arrangiert, geschnitten, gemischt, gemastert und als Projekt exportiert werden können.
+
+### 10.3 Sprache, Kultur und Gesang
+
+Die Angabe „50+ Lyrics-Sprachen“ eines Modells reicht nicht für eine Freigabe. Für jede Sprache sind Textverständlichkeit, Aussprache, Gesang, Stimmtrennung, Untertitel und Export einzeln zu testen. Besonders Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch und Latein brauchen echte Hörproben und fachliche Sprachprüfung.
+
+Êzîdî-Musik-/Kulturkontext ist eine eigene kuratierte Kategorie und kein vereinfachter Sprachcode. Instrumente, Modi, Rhythmen und Texte sollen fachlich und respektvoll beschrieben werden. Geschützte Künstlerstimmen oder konkrete geschützte Aufnahmen dürfen nicht als frei nutzbare Klangvorlagen behandelt werden.
+
+Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identity-Dienst bereitgestellt. Normale TTS-Stimme, persönliche Voice-Clone-Stimme und KI-Gesang sind drei getrennte Dinge. Eine TTS-Stimme darf nicht als eigene Gesangsstimme ausgegeben werden.
+
+### 10.4 Vertikale Abnahmetests
+
+- Eine eigene deutsche Lyrics-Eingabe erzeugt einen hörbaren Song mit gewähltem Genre.
+- Dasselbe Projekt kann mit englischen Lyrics erzeugt und wieder geöffnet werden.
+- Kurmanji, Sorani, Badini, Hebräisch, Chinesisch, Japanisch und Latein werden separat mit Muttersprach-/Fachprüfung bewertet; nicht bestandene Sprachen bleiben als offen markiert.
+- Instrumentalmodus, Solo-Vocal, Duett/Chor und eigene Aufnahme haben jeweils einen echten Daten-/Audioablauf oder sind klar als nicht verfügbar markiert.
+- BPM/Key/Time/Dauer werden in der resultierenden Audiodatei bzw. Projektmetadaten geprüft.
+- Repaint/Extract/Stem-Funktionen liefern tatsächliche Audiosegmente, nicht nur UI-Status.
+- KI-Ergebnisse lassen sich als importierbare Tracks bearbeiten, exportieren und nach ZIP-Restore wieder öffnen.
+- Fehler, Timeouts, Provider-Trennung und Ressourcen-Cleanup sind getestet.
+
+**Aktueller Status:** Der DAW-Grundkern ist vorhanden. KI-Songgenerierung und Vocal-Engine sind weiterhin nicht verbunden. Dieser Abschnitt ist Soll-/Abnahmespezifikation und keine Implementierungsfreigabe.
