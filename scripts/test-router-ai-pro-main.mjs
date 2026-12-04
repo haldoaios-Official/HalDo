@@ -65,48 +65,98 @@ try{
   const inventoryTab=root.locator('[data-hrp-tab="devices"]');
   await inventoryTab.click();
   const form=root.locator('[data-hrp-device-form]');
+
+  // Register the user's own router.
   await form.locator('[name="name"]').fill('Test Heimrouter');
   await form.locator('[name="type"]').selectOption('Router');
   await form.locator('[name="location"]').fill('Wohnzimmer');
+  await form.locator('[name="manufacturer"]').fill('AVM');
+  await form.locator('[name="model"]').fill('FRITZ!Box Test');
+  await form.locator('[name="managementProtocol"]').selectOption('AVM TR-064');
   await form.locator('[name="url"]').fill('http://192.168.1.1/');
   await form.locator('[name="notes"]').fill('Testinventar');
   await form.locator('[data-hrp-save]').click();
   await root.getByText('Test Heimrouter',{exact:true}).waitFor();
   let stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
   assert.equal(stored.devices.length,1);
+  const routerId=stored.devices[0].id;
   assert.equal(stored.devices[0].managementUrl,'http://192.168.1.1');
+  assert.equal(stored.devices[0].manufacturer,'AVM');
+  assert.equal(stored.devices[0].managementProtocol,'AVM TR-064');
   assert.equal('password' in stored.devices[0],false);
-  pass('Eigenen Router mit lokaler Management-URL datensparsam im Inventar speichern.');
+  pass('Eigenen Router mit Hersteller, Modell, Verwaltungsprotokoll und lokaler URL datensparsam inventarisieren.');
 
-  await root.locator('[data-hrp-edit]').click();
+  // Add a Mesh node below the router in the manually maintained device graph.
+  await form.locator('[name="name"]').fill('Test Mesh Node');
+  await form.locator('[name="type"]').selectOption('Mesh-System');
+  await form.locator('[name="manufacturer"]').fill('AVM');
+  await form.locator('[name="model"]').fill('Repeater Test');
+  await form.locator('[name="connection"]').selectOption('WLAN');
+  await form.locator('[name="parentId"]').selectOption(routerId);
+  await form.locator('[name="url"]').fill('');
+  await form.locator('[name="notes"]').fill('Mesh topology fixture');
+  await form.locator('[data-hrp-save]').click();
+  await root.getByText('Test Mesh Node',{exact:true}).waitFor();
+  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
+  const mesh=stored.devices.find(item=>item.name==='Test Mesh Node');
+  assert.ok(mesh);
+  assert.equal(mesh.parentId,routerId);
+  pass('Mesh-Knoten dem eigenen Router als übergeordnetes Netzwerkgerät zuordnen.');
+
+  // Add a personal endpoint to the same parent router.
+  await form.locator('[name="name"]').fill('Test WLAN Laptop');
+  await form.locator('[name="type"]').selectOption('PC/Laptop');
+  await form.locator('[name="manufacturer"]').fill('Lenovo');
+  await form.locator('[name="model"]').fill('ThinkPad Test');
+  await form.locator('[name="connection"]').selectOption('WLAN');
+  await form.locator('[name="parentId"]').selectOption(routerId);
+  await form.locator('[name="notes"]').fill('Personal endpoint fixture');
+  await form.locator('[data-hrp-save]').click();
+  await root.getByText('Test WLAN Laptop',{exact:true}).waitFor();
+  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
+  const laptop=stored.devices.find(item=>item.name==='Test WLAN Laptop');
+  assert.equal(laptop.parentId,routerId);
+  assert.equal(laptop.model,'ThinkPad Test');
+  pass('Eigenes Endgerät (Laptop) mit Standort-/Herstellerdaten und Router-Zuordnung erfassen.');
+
+  // A router cannot be placed below its own mesh child: reject circular topology.
+  const routerCard=()=>root.locator('.hrp-device').filter({hasText:'Test Heimrouter'});
+  await routerCard().locator('[data-hrp-edit]').click();
+  await form.locator('[name="parentId"]').selectOption(mesh.id);
+  await form.locator('[data-hrp-save]').click();
+  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
+  assert.equal(stored.devices.find(item=>item.id===routerId).parentId,'');
+  pass('Zyklische Mesh-/Router-Elternbeziehungen werden vor dem Speichern abgewiesen.');
+
+  // Edit the router without changing its stable identity or its child links.
+  await form.locator('[name="parentId"]').selectOption('');
   await form.locator('[name="name"]').fill('Test Router bearbeitet');
   await form.locator('[data-hrp-save]').click();
   await root.getByText('Test Router bearbeitet',{exact:true}).waitFor();
   stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
-  assert.equal(stored.devices[0].name,'Test Router bearbeitet');
-  pass('Geräteinventar bearbeiten und gespeicherte Änderungen verifizieren.');
+  assert.equal(stored.devices.find(item=>item.id===routerId).name,'Test Router bearbeitet');
+  assert.equal(stored.devices.find(item=>item.name==='Test WLAN Laptop').parentId,routerId);
+  pass('Geräte bearbeiten und stabile Eltern-/Kind-Zuordnungen beibehalten.');
 
+  // Credentials embedded into a management URL must never be accepted or persisted.
+  await routerCard().locator('[data-hrp-edit]').click();
   await form.locator('[name="url"]').fill('http://user:secret@192.168.1.1');
   await form.locator('[name="name"]').fill('Ungültiger Router');
   await form.locator('[data-hrp-save]').click();
   stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
-  assert.equal(stored.devices[0].name,'Test Router bearbeitet');
+  assert.equal(stored.devices.find(item=>item.id===routerId).name,'Test Router bearbeitet');
+  assert.equal(stored.devices.find(item=>item.id===routerId).managementUrl,'http://192.168.1.1');
   pass('Management-URLs mit eingebetteten Zugangsdaten werden abgewiesen.');
-
-  page.once('dialog',dialog=>dialog.accept());
-  await root.locator('[data-hrp-delete]').click();
-  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
-  assert.equal(stored.devices.length,0);
-  pass('Eigene Geräte sicher aus dem lokalen Inventar entfernen.');
 
   const exportPromise=page.waitForEvent('download');
   await root.locator('[data-hrp-export]').click();
   const exported=await exportPromise;
   assert.equal(exported.suggestedFilename(),'haldo-router-ai-inventory.json');
-  pass('Geräteinventar als portable JSON-Datei exportieren.');
+  pass('Gerätegraph mit Router, Mesh-Knoten und Endgerät als portable JSON-Datei exportieren.');
 
   const importPayload={schemaVersion:1,devices:[
-    {id:'import-router',name:'Import Router',type:'Router',location:'Arbeitszimmer',notes:'Importtest',managementUrl:'http://192.168.1.2',password:'must-not-import'},
+    {id:'import-router',name:'Import Router',type:'Router',manufacturer:'AVM',managementProtocol:'AVM TR-064',location:'Arbeitszimmer',notes:'Importtest',managementUrl:'http://192.168.1.2',password:'must-not-import'},
+    {id:'import-mesh',name:'Import Mesh',type:'Mesh-System',manufacturer:'AVM',parentId:'import-router',connection:'WLAN'},
     {id:'bad-router',name:'Unzulässiger Eintrag',type:'Router',managementUrl:'http://user:secret@192.168.1.3'}
   ]};
   await root.locator('[data-hrp-import]').setInputFiles({
@@ -116,10 +166,23 @@ try{
   });
   await root.getByText('Import Router',{exact:true}).waitFor();
   stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
-  assert.equal(stored.devices.length,1);
-  assert.equal(stored.devices[0].name,'Import Router');
-  assert.equal('password' in stored.devices[0],false);
-  pass('JSON-Inventar importieren; ungültige Management-URLs und unbekannte Geheimnisfelder verwerfen.');
+  assert.equal(stored.devices.length,5);
+  const importedRouter=stored.devices.find(item=>item.name==='Import Router');
+  const importedMesh=stored.devices.find(item=>item.name==='Import Mesh');
+  assert.ok(importedRouter&&importedMesh);
+  assert.equal(importedMesh.parentId,importedRouter.id);
+  assert.equal('password' in importedRouter,false);
+  assert.equal(stored.devices.some(item=>item.name==='Unzulässiger Eintrag'),false);
+  pass('JSON-Import erhält Mesh-Beziehungen, verwirft unsichere URLs und übernimmt keine Geheimnisfelder.');
+
+  // Removing a parent keeps the other device records and clears only the direct parent link.
+  page.once('dialog',dialog=>dialog.accept());
+  await routerCard().locator('[data-hrp-delete]').click();
+  stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
+  assert.equal(stored.devices.some(item=>item.id===routerId),false);
+  assert.equal(stored.devices.find(item=>item.name==='Test Mesh Node').parentId,'');
+  assert.equal(stored.devices.find(item=>item.name==='Test WLAN Laptop').parentId,'');
+  pass('Beim Entfernen eines Routers bleiben Geräte erhalten und verlieren nur die verwaiste Elternzuordnung.');
 
   await root.locator('[data-hrp-tab="profiles"]').click();
   await root.locator('[data-hrp-profile="security"]').click();
