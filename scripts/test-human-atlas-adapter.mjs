@@ -1,0 +1,376 @@
+import assert from 'node:assert/strict';
+import { createHash, webcrypto } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { readFile } from 'node:fs/promises';
+import {
+  createHumanAtlasBufferGeometry,
+  createHumanAtlasPartData,
+  decodeHumanAtlasChunkBytes,
+  fetchHumanAtlasManifest,
+  fetchHumanAtlasChunk,
+  loadHumanAtlasPart,
+  loadHumanAtlasSystem,
+  validateHumanAtlasManifest,
+  verifyHumanAtlasChunkIntegrity
+} from '../HalDo/apps/anatomy/human-atlas-adapter.js';
+
+const fixture = JSON.parse(await readFile(new URL('./fixtures/human-atlas-atlas-part.json', import.meta.url), 'utf8'));
+assert.equal(fixture.source.repository, 'slorksmo/Human-Atlas');
+assert.equal(fixture.source.revision, '5bb5713aab18d7fe9380c3339eb09f173491ea06');
+assert.equal(fixture.source.license, 'CC BY 4.0');
+
+const isolatedManifest = JSON.parse(await readFile(
+  new URL('../HalDo/apps/anatomy/models/human-atlas/atlas.json', import.meta.url),
+  'utf8'
+));
+assert.equal(isolatedManifest.version, 'BodyParts3D 4.0');
+assert.equal(isolatedManifest.sex, 'male');
+assert.equal(isolatedManifest.source, 'BodyParts3D');
+assert.equal(isolatedManifest.sourceMetadata.revision, fixture.source.revision);
+assert.equal(validateHumanAtlasManifest(isolatedManifest, { edition: 'male' }).valid, true,
+  'The staged isolated C1 package must satisfy the exact male edition contract');
+
+assert.equal(fixture.part.id, 'FJ3176');
+assert.equal(fixture.part.name, 'Atlas');
+assert.equal(fixture.part.conceptId, 'FMA12519');
+
+const payload = Uint8Array.from(Buffer.from(fixture.dataBase64, 'base64'));
+assert.equal(payload.byteLength, fixture.chunk.bytes);
+const part = { ...fixture.part, chunk: 0 };
+const atlas = {
+  version: 'BodyParts3D 4.0',
+  triangles: part.indexCount / 3,
+  chunks: [{ url: '/models/body-12.bin', bytes: fixture.chunk.bytes }],
+  parts: [part],
+  concepts: [{ id: part.conceptId, name: part.name, elements: [part.id] }]
+};
+
+const valid = validateHumanAtlasManifest(atlas);
+assert.equal(valid.valid, true, valid.errors.join('; '));
+
+const maleEdition = {
+  ...atlas,
+  sex: 'male',
+  source: 'BodyParts3D',
+  version: 'BodyParts3D 4.0'
+};
+const femaleEdition = {
+  ...atlas,
+  sex: 'female',
+  source: 'https://lod.humanatlas.io/ref-organ/united-female/v1.10',
+  version: 'Human Reference Atlas female v1.10',
+  parts: [{ ...part, system: 'donor-muscle' }]
+};
+assert.equal(validateHumanAtlasManifest(maleEdition).valid, true, 'Male edition taxonomy must accept a valid skeletal part');
+assert.equal(validateHumanAtlasManifest(femaleEdition).valid, true, 'Female edition taxonomy must preserve donor-muscle as a distinct source group');
+
+const wrongMaleSystem = structuredClone(maleEdition);
+wrongMaleSystem.parts[0].system = 'pregnancy';
+assert.equal(validateHumanAtlasManifest(wrongMaleSystem).valid, false, 'Male edition must reject female-only system groups');
+
+const wrongFemaleSystem = structuredClone(femaleEdition);
+wrongFemaleSystem.parts[0].system = 'endocrine';
+assert.equal(validateHumanAtlasManifest(wrongFemaleSystem).valid, false, 'Female edition must reject systems absent from its source taxonomy');
+
+const wrongSourceEdition = { ...maleEdition, source: 'not-the-pinned-source' };
+assert.equal(validateHumanAtlasManifest(wrongSourceEdition).valid, false, 'Edition metadata must match its pinned source');
+
+const missingReverseConceptLink = structuredClone(atlas);
+missingReverseConceptLink.parts.push({ ...missingReverseConceptLink.parts[0], id: 'FJ3177' });
+missingReverseConceptLink.concepts[0].elements = ['FJ3177'];
+assert.equal(validateHumanAtlasManifest(missingReverseConceptLink).valid, false, 'Every part must appear in its referenced concept.elements list');
+
+assert.deepEqual(
+  { parts: valid.partCount, chunks: valid.chunkCount, concepts: valid.conceptCount },
+  { parts: 1, chunks: 1, concepts: 1 }
+);
+
+const misaligned = structuredClone(atlas);
+misaligned.parts[0].positions += 1;
+assert.equal(validateHumanAtlasManifest(misaligned).valid, false, 'Misaligned position offsets must fail closed');
+
+const outOfRange = structuredClone(atlas);
+outOfRange.parts[0].indices = fixture.chunk.bytes;
+assert.equal(validateHumanAtlasManifest(outOfRange).valid, false, 'Out-of-range index buffers must fail closed');
+
+const brokenConcept = structuredClone(atlas);
+brokenConcept.concepts[0].elements = ['NOT_A_REAL_PART'];
+assert.equal(validateHumanAtlasManifest(brokenConcept).valid, false, 'Concepts must not reference missing parts');
+
+const duplicate = structuredClone(atlas);
+duplicate.parts.push({ ...duplicate.parts[0] });
+assert.equal(validateHumanAtlasManifest(duplicate).valid, false, 'Duplicate part ids must fail closed');
+
+const data = createHumanAtlasPartData(atlas, part.id, payload);
+assert.equal(data.vertexCount, 1114);
+assert.equal(data.indexCount, 4542);
+assert.equal(data.triangleCount, 1514);
+assert.equal(data.positions.length, 1114 * 3);
+assert.equal(data.normals.length, 1114 * 3);
+assert.equal(data.indices.length, 4542);
+assert.ok(data.positions.every(Number.isFinite));
+assert.ok(data.indices.every(index => index < data.vertexCount));
+for (let axis = 0; axis < 3; axis += 1) {
+  assert.ok(Math.abs(data.bounds.min[axis] - part.bounds[0][axis]) < 0.0001);
+  assert.ok(Math.abs(data.bounds.max[axis] - part.bounds[1][axis]) < 0.0001);
+}
+assert.equal(data.positions.buffer, data.normals.buffer, 'Typed-array views should reuse the decoded chunk buffer');
+assert.equal(data.indices.buffer, data.positions.buffer, 'Index and vertex data should reuse the decoded chunk buffer');
+
+const conservativeBounds = structuredClone(atlas);
+conservativeBounds.parts[0].bounds[0][0] -= 0.1;
+conservativeBounds.parts[0].bounds[1][1] += 0.1;
+assert.doesNotThrow(
+  () => createHumanAtlasPartData(conservativeBounds, part.id, payload),
+  'Conservative source bounds may be larger than the decoded mesh bounds'
+);
+
+const wrongBounds = structuredClone(atlas);
+wrongBounds.parts[0].bounds[0][0] += 0.01;
+assert.throws(
+  () => createHumanAtlasPartData(wrongBounds, part.id, payload),
+  /exceeds its declared source bounds/,
+  'Geometry outside the declared source bounds must be rejected'
+);
+
+class FakeBufferAttribute {
+  constructor(array, itemSize, normalized = false) {
+    this.array = array;
+    this.itemSize = itemSize;
+    this.normalized = normalized;
+  }
+}
+class FakeVector3 {
+  constructor(x, y, z) { this.x = x; this.y = y; this.z = z; }
+}
+class FakeBox3 {
+  constructor(min, max) { this.min = min; this.max = max; }
+}
+class FakeBufferGeometry {
+  constructor() { this.attributes = {}; this.disposed = false; }
+  setAttribute(name, attribute) { this.attributes[name] = attribute; }
+  setIndex(attribute) { this.index = attribute; }
+  computeBoundingSphere() { this.boundingSphereComputed = true; }
+  dispose() { this.disposed = true; }
+}
+const THREE = {
+  BufferGeometry: FakeBufferGeometry,
+  BufferAttribute: FakeBufferAttribute,
+  Box3: FakeBox3,
+  Vector3: FakeVector3
+};
+const geometry = createHumanAtlasBufferGeometry(THREE, data, 7);
+assert.equal(geometry.attributes.position.array, data.positions);
+assert.equal(geometry.attributes.normal.array, data.normals);
+assert.equal(geometry.attributes.normal.normalized, true, 'Int16 normals must use normalized GPU attributes');
+assert.equal(geometry.index.array, data.indices);
+assert.equal(geometry.attributes.partIndex.array.length, data.vertexCount);
+assert.equal(geometry.boundingBox.min.x, data.bounds.min[0]);
+assert.equal(geometry.boundingBox.max.y, data.bounds.max[1]);
+assert.equal(geometry.boundingSphereComputed, true);
+assert.equal(geometry.userData.partId, 'FJ3176');
+
+const rawSha256 = createHash('sha256').update(payload).digest('hex');
+assert.equal(
+  await verifyHumanAtlasChunkIntegrity(payload, rawSha256, { cryptoImpl: webcrypto }),
+  rawSha256,
+  'The pinned raw SHA-256 must verify'
+);
+await assert.rejects(
+  () => verifyHumanAtlasChunkIntegrity(payload, '0'.repeat(64), { cryptoImpl: webcrypto }),
+  /SHA-256 mismatch/,
+  'A modified or incorrectly pinned chunk must fail closed'
+);
+await assert.rejects(
+  () => fetchHumanAtlasChunk(atlas, 0, {
+    assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+    fetchImpl: async () => new Response(payload, { status: 200 }),
+    preferGzip: false,
+    requireIntegrity: true
+  }),
+  /pinned Human-Atlas chunk integrity entry is required/,
+  'Integrity-required loading must reject a missing digest entry'
+);
+
+const gzipPayload = gzipSync(payload);
+const gzipSha256 = createHash('sha256').update(gzipPayload).digest('hex');
+const gzipAtlas = {
+  ...atlas,
+  chunks: [{
+    url: 'atlas.bin',
+    bytes: payload.byteLength,
+    gzip: 'atlas.bin.gz',
+    gzipBytes: gzipPayload.byteLength
+  }]
+};
+const gzipFetchCalls = [];
+const gzipFetchImpl = async url => {
+  gzipFetchCalls.push(String(url));
+  if (String(url).endsWith('/atlas.bin.gz')) return new Response(gzipPayload, { status: 200 });
+  if (String(url).endsWith('/atlas.bin')) return new Response(payload, { status: 200 });
+  return new Response('not found', { status: 404 });
+};
+const verifiedGzip = await fetchHumanAtlasChunk(gzipAtlas, 0, {
+  assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+  fetchImpl: gzipFetchImpl,
+  integrity: { rawSha256, gzipSha256 },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto
+});
+assert.deepEqual(Buffer.from(verifiedGzip), Buffer.from(payload));
+assert.ok(gzipFetchCalls.some(url => url.endsWith('/atlas.bin.gz')),
+  'The integrity pipeline must verify and decompress the gzip source variant');
+
+const rawDecoded = await decodeHumanAtlasChunkBytes(payload, atlas.chunks[0]);
+assert.deepEqual(Buffer.from(rawDecoded), Buffer.from(payload));
+await assert.rejects(
+  () => decodeHumanAtlasChunkBytes(payload.subarray(0, payload.length - 1), atlas.chunks[0]),
+  /chunk length mismatch/
+);
+
+let gzipTested = false;
+if (typeof CompressionStream === 'function' && typeof DecompressionStream === 'function') {
+  const compressed = await new Response(
+    new Blob([payload]).stream().pipeThrough(new CompressionStream('gzip'))
+  ).arrayBuffer();
+  const inflated = await decodeHumanAtlasChunkBytes(compressed, atlas.chunks[0]);
+  assert.deepEqual(Buffer.from(inflated), Buffer.from(payload));
+  gzipTested = true;
+}
+
+const manifestUrl = 'https://haldo.test/anatomy/male/atlas.json';
+const assetBaseUrl = 'https://haldo.test/anatomy/male/chunks/';
+const expectedChunkUrl = assetBaseUrl + 'body-12.bin';
+const fetchCalls = [];
+const fetchImpl = async (url) => {
+  fetchCalls.push(String(url));
+  if (String(url) === manifestUrl) {
+    return new Response(JSON.stringify(maleEdition), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (String(url) === expectedChunkUrl) return new Response(payload, { status: 200 });
+  return new Response('not found', { status: 404 });
+};
+
+const loadedManifest = await fetchHumanAtlasManifest(manifestUrl, { fetchImpl });
+assert.equal(loadedManifest.parts[0].id, 'FJ3176');
+const loadedChunk = await fetchHumanAtlasChunk(loadedManifest, 0, {
+  assetBaseUrl,
+  fetchImpl,
+  preferGzip: false
+});
+assert.equal(loadedChunk.byteLength, fixture.chunk.bytes);
+
+const progress = [];
+const loaded = await loadHumanAtlasPart({
+  manifestUrl,
+  assetBaseUrl,
+  partId: 'FJ3176',
+  fetchImpl,
+  preferGzip: false,
+  integrityManifest: {
+    editions: {
+      male: {
+        chunks: [{ rawSha256 }]
+      }
+    }
+  },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto,
+  onProgress: event => progress.push(event.stage)
+});
+assert.equal(loaded.data.triangleCount, 1514);
+assert.deepEqual(progress, ['manifest-ready', 'part-ready']);
+assert.ok(fetchCalls.includes(manifestUrl));
+assert.ok(fetchCalls.includes(expectedChunkUrl));
+
+const systemAtlas = {
+  ...maleEdition,
+  triangles: 4542,
+  parts: [
+    { ...part, id: 'FJ3176', name: 'Atlas' },
+    { ...part, id: 'FJ3177', name: 'Adjacent atlas structure' },
+    { ...part, id: 'FJ3178', name: 'Test nerve structure', system: 'nervous', conceptId: 'FMA55555' }
+  ],
+  concepts: [
+    { id: 'FMA12519', name: 'Atlas concept', elements: ['FJ3176', 'FJ3177'] },
+    { id: 'FMA55555', name: 'Nerve concept', elements: ['FJ3178'] }
+  ]
+};
+const systemManifestUrl = 'https://haldo.test/anatomy/male/system-atlas.json';
+const systemFetchCalls = [];
+const systemFetchImpl = async url => {
+  systemFetchCalls.push(String(url));
+  if (String(url) === systemManifestUrl) {
+    return new Response(JSON.stringify(systemAtlas), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (String(url) === expectedChunkUrl) return new Response(payload, { status: 200 });
+  return new Response('not found', { status: 404 });
+};
+const systemProgress = [];
+const systemLoaded = await loadHumanAtlasSystem({
+  manifestUrl: systemManifestUrl,
+  assetBaseUrl,
+  system: 'skeletal',
+  fetchImpl: systemFetchImpl,
+  preferGzip: false,
+  integrityManifest: { editions: { male: { chunks: [{ rawSha256 }] } } },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto,
+  onProgress: event => systemProgress.push(event.stage)
+});
+assert.equal(systemLoaded.partCount, 2, 'The system loader must return only the selected system parts');
+assert.equal(systemLoaded.chunkCount, 1, 'Parts sharing a chunk must cause only one chunk load');
+assert.equal(systemLoaded.triangleCount, 3028);
+assert.deepEqual(systemLoaded.parts.map(item => item.part.id), ['FJ3176', 'FJ3177']);
+assert.equal(systemFetchCalls.filter(url => url === expectedChunkUrl).length, 1,
+  'The packed chunk must be fetched exactly once for all selected parts');
+assert.deepEqual(systemProgress, ['manifest-ready', 'chunk-start', 'part-ready', 'part-ready', 'chunk-ready']);
+
+
+
+const sourceRevision = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
+const sourceManifestCases = [
+  {
+    edition: 'male',
+    url: `https://raw.githubusercontent.com/slorksmo/Human-Atlas/${sourceRevision}/public/models/atlas.json`,
+    expected: { parts: 2234, concepts: 3432, chunks: 15, triangles: 2288268 }
+  },
+  {
+    edition: 'female',
+    url: `https://raw.githubusercontent.com/slorksmo/Human-Atlas/${sourceRevision}/public/models/atlas-female.json`,
+    expected: { parts: 1220, concepts: 1439, chunks: 15, triangles: 2765488 }
+  }
+];
+for (const sourceCase of sourceManifestCases) {
+  const response = await fetch(sourceCase.url, { headers: { accept: 'application/json' } });
+  assert.equal(response.ok, true, sourceCase.edition + ' pinned source manifest must be reachable (HTTP ' + response.status + ')');
+  const sourceManifest = await response.json();
+  const sourceValidation = validateHumanAtlasManifest(sourceManifest, { edition: sourceCase.edition });
+  assert.equal(
+    sourceValidation.valid,
+    true,
+    sourceCase.edition + ' full source manifest rejected: ' + sourceValidation.errors.slice(0, 30).join('; ')
+  );
+  assert.deepEqual(
+    {
+      parts: sourceValidation.partCount,
+      concepts: sourceValidation.conceptCount,
+      chunks: sourceValidation.chunkCount,
+      triangles: sourceManifest.triangles
+    },
+    sourceCase.expected,
+    sourceCase.edition + ' source manifest counts must match the pinned source audit'
+  );
+  console.log(
+    'Pinned source manifest ' + sourceCase.edition + ': PASS (' +
+    sourceValidation.partCount + ' parts, ' + sourceValidation.conceptCount +
+    ' concepts, ' + sourceValidation.chunkCount + ' chunks, ' +
+    sourceManifest.triangles + ' triangles).'
+  );
+}
+
+console.log('Human-Atlas packed adapter: PASS');
+console.log('Real source mesh: FJ3176 / FMA12519 Atlas (1,114 vertices, 1,514 triangles).');
+console.log('Checks: manifest contract, offsets/alignment, chunk bounds, typed-array decode, index range, geometry mapping, source bounds, fetch pipeline and length rejection.');
+console.log('Gzip decode: ' + (gzipTested ? 'PASS' : 'SKIPPED (CompressionStream unavailable)'));
+console.log('This test does not certify the full viewer, other chunks, anatomy coverage or visual placement.');

@@ -56,3 +56,10 @@ No Human-Atlas binary chunk has been copied into HalDo's runtime by this validat
 - Each part also carries a name, concept ID, anatomical system, vertex/index counts, and bounds.
 - Preserve original part IDs and source-specific system labels. In particular, keep the female assembly's male-derived bones and donor leg muscles visibly distinct and independently toggleable.
 
+## Implementation follow-up — 2026-12-04
+
+A HalDo-owned adapter has since been added at `HalDo/apps/anatomy/human-atlas-adapter.js`. Its first vertical slice is tested against one source-backed BodyParts3D mesh, `FJ3176` / `FMA12519` (“Atlas”), with 1,114 vertices and 1,514 triangles. The small fixture preserves the pinned source revision, original chunk offsets, source blob identifier and CC BY 4.0 attribution.
+
+The corresponding Node test is `scripts/test-human-atlas-adapter.mjs` and is included in the repository's existing anatomy/inventory workflow. This report does not claim that CI has passed until the run is inspected.
+
+This follow-up does not change the original validation scope: no full atlas chunks have been installed in production assets, the app runtime does not yet invoke the adapter, and browser rendering or full anatomy coverage remains unverified.
