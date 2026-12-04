@@ -672,3 +672,12 @@ Sprachen sollen in allen relevanten A–Z-Apps verfügbar sein: Deutsch, Englisc
 
 UI-Übersetzung, Wissensinhalte, STT, TTS, Live-Übersetzung, Songtexte, KI-Gesang und persönliche Stimme sind eigene Capability-Zeilen. Die Verfügbarkeit eines Modells für 50+ Sprachen beweist nicht, dass jede Dialekt-/Gesangs-/TTS-Funktion funktioniert. Die gemeinsame HalDo-Voice- und AI-Schicht zeigt Quelle/Provider, getestete Sprache, Rechte und Offline-Status. Private Stimmproben bleiben geschützt und dürfen nicht in öffentliche Frontenddateien gelangen.
 
+
+
+### 18.1 Open Anatomy 3D – priorisierter Körpermodell-Kandidat
+
+Am 04.12.2026 wurde [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) als konkreter Startkandidat für den ersten zusammenhängenden männlichen/weiblichen Ganzkörper-Viewer geprüft (Source-Commit \`c050aa7b1bc56ceed668199b01ea017341928d7b\`). Das Paket enthält ein männliches GLB von ca. 7.6 MB, ein weibliches GLB von ca. 8.1 MB und einen Katalog mit 147 Strukturgruppen über Haut, Skelett, Muskeln, Organe, Gefäße, Nerven und Gelenk-Hotspots. Code ist MIT, Modelle/Katalog sind CC BY 4.0; Attribution muss übernommen werden.
+
+**Grenze:** Dies ist kein vollständiger A–Z-Strukturatlas. Gruppen wie Muskeln/Organe sind teilweise zusammengefasst. Das weibliche Modell kombiniert MakeHuman-Oberfläche, angepasste BodyParts3D-Geometrie und weibliche HuBMAP-Organe; es ist kein vollständig unabhängig gescannter weiblicher Körper. Keine Kinder-/Neugeborenenmodelle. Beide GLBs nutzen Meshopt-Kompression, die in HalDo korrekt geladen und getestet werden muss.
+
+**Status:** Recherche/Kandidat, nicht heruntergeladen oder integriert. Vollständiger Lizenz-/Mesh-/Katalog-/WebGL-Testplan in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 9.
