@@ -614,6 +614,43 @@ try {
   console.log('PASS T3 loads with 1,301 vertices / 1,964 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
+  await root.locator('[data-spine-segment-load]').click();
+  await page.waitForFunction(() => {
+    const status=document.querySelector('.hdx-root [data-anatomy-status]');
+    return status && /C1–T3 Segment sichtbar: 10 originale Wirbel-Meshes/.test(status.textContent || '');
+  }, null, {timeout:60000});
+  const segmentCounts=await root.locator('[data-model-info]').evaluate(el=>({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount),
+    bones:Number(el.dataset.boneCount)
+  }));
+  assert.deepEqual(segmentCounts,{meshes:10,vertices:14105,triangles:21126,bones:10},
+    'Source-space assembly must preserve all ten original GLB meshes and their actual geometry');
+  const loadedBoneIds=JSON.parse(await canvas.evaluate(el=>el.dataset.loadedBoneIds || '[]'));
+  assert.deepEqual(loadedBoneIds,['c1_atlas','c2','c3','c4','c5','c6','c7','t1','t2','t3'],
+    'The combined segment must contain each original C1-T3 bone exactly once and in anatomical order');
+  const segmentBounds=JSON.parse(await canvas.evaluate(el=>el.dataset.modelBounds || '{}'));
+  assert.ok(segmentBounds.size?.length===3 && segmentBounds.size.every(value=>Number.isFinite(value)&&value>0),
+    'The combined source-space segment must have non-degenerate rendered bounds');
+  assert.ok(segmentBounds.size[1]>segmentBounds.size[0] && segmentBounds.size[1]>segmentBounds.size[2],
+    'The source-space segment must remain vertically arranged after one global fit operation');
+  let segmentPickedAt=null;
+  const segmentBox=await canvas.boundingBox();
+  assert.ok(segmentBox,'Combined C1-T3 canvas must have a measurable hit area');
+  for(let row=1;row<=11&&!segmentPickedAt;row++){
+    for(let col=1;col<=11&&!segmentPickedAt;col++){
+      const x=segmentBox.x+(segmentBox.width*col/12);
+      const y=segmentBox.y+(segmentBox.height*row/12);
+      await page.mouse.click(x,y);
+      const picked=await status.innerText();
+      if(/Ausgewählt:/.test(picked) && /Atlas|Axis|C[3-7]|T[1-3]/.test(picked))segmentPickedAt={x,y,picked};
+    }
+  }
+  assert.ok(segmentPickedAt,'A real on-screen click must select an actual mesh inside the combined C1-T3 segment.');
+  console.log('PASS C1-T3 source-space segment loads all ten original meshes (14,105 vertices / 21,126 triangles).');
+  console.log('PASS Combined C1-T3 segment preserves source-space order and supports Raycaster mesh selection.');
+
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
     mimeType:'model/gltf-binary',
