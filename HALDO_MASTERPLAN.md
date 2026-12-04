@@ -493,14 +493,131 @@ Der Hauptzweig wurde erneut inventarisiert. Der tatsächliche Startpunkt nach PR
 
 **Migrationsregel:** Keine App wird als fertig bezeichnet, nur weil sie in `HalDo/apps/` liegt. Für jede weitere App werden vorab alle Script-/Worker-/Asset-/Testreferenzen gesucht, der Datenvertrag beibehalten, eine einzige aktive Quelle hergestellt und anschließend die echte Haupt-Shell im Browser geprüft. Arztbuch und 3D-Anatomie bleiben jeweils eigene Apps und werden nicht in Studio-Module zusammengelegt.
 
-## 15. Zweiter App-Ordnerblock – System Center und Jarvis (04.12.2026, Arbeitszweig)
+## 15. Zweiter App-Ordnerblock – System Center und Jarvis (04.12.2026, aktueller Main-Bestand)
 
-Der zweite Strukturblock wird auf Branch `refactor/haldo-app-folders-core-pair-20261204` vorbereitet. Er ist noch nicht in `main` und wird erst nach bestandenen CI- und Browserprüfungen gemergt.
+Der frühere Arbeitszweig-Hinweis in diesem Abschnitt ist überholt. Die kanonischen Ordner für System Center und Jarvis sind inzwischen Bestandteil des aktuellen Repository-Baums auf `main`; der tatsächliche Stand ist bei jeder weiteren Änderung erneut anhand von Branch, Datei-SHAs und Laufzeiteinbindung zu prüfen.
 
-- System Center: kanonische Quelle `HalDo/apps/system-center/haldo-system-center.js`.
-- Jarvis: kanonische Quelle `HalDo/apps/jarvis/haldo-jarvis.js`.
-- Die zentrale `index.html` lädt beide Module relativ zum GitHub-Pages-Projektpfad unter `./apps/...`; App-IDs, Registry-/Launcher-Verträge, Reihenfolge, gemeinsame Voice-/Store-Dienste und Datenkennungen bleiben unverändert.
-- System Center lädt `project-catalog.json` und `app-acceptance-evidence.json` weiterhin relativ zur Hauptseite. Diese gemeinsamen Datenquellen wurden nicht zusammen mit dem Modul verschoben.
-- Inventar-, A–Z-, Akzeptanz-, Triage-, Visual-Contract- und CI-Checks wurden auf die kanonischen Modulpfade umgestellt. Die alten `js/`-Quelldateien sind im Arbeitszweig entfernt, so dass keine konkurrierenden aktiven Kopien bleiben.
-- Die Migration fügt keine Provider-Backends, autonomen Fähigkeiten oder neuen App-Funktionen hinzu; sie ist ausschließlich eine Pfad-/Strukturmigration. Jarvis' lokale Skill-/Freigabegrenzen und die offenen Produkt-Abnahmekriterien bleiben bestehen.
+- System Center: `HalDo/apps/system-center/haldo-system-center.js`.
+- Jarvis: `HalDo/apps/jarvis/haldo-jarvis.js`.
+- Musikstudio: `HalDo/apps/music-studio-pro/`; Videostudio: `HalDo/apps/video-studio-pro/`.
+- Router AI: `HalDo/apps/router-ai-pro/`; gemeinsamer Device Hub: `HalDo/apps/device-hub/`.
+- K.I.T.T.: `HalDo/apps/car-kitt/`; Sicherheitskamera: `HalDo/apps/security-camera-ai-pro/`.
+- Die zentrale `index.html` bleibt die Haupt-Shell. Module werden nicht als neue Demo-Shell parallel gestartet.
+- Die Ordnerstruktur allein ist kein Beweis der Vollständigkeit. Die individuelle App-Abnahme bleibt ausschließlich durch `docs/HALDO_APP_ACCEPTANCE_GATE.md` bestimmt.
+
+## 16. HalDo Gesamtökosystem – verbindliche Nutzeranforderung und Projektgedächtnis (04.12.2026)
+
+### 16.1 Verbindlicher Nutzerauftrag
+
+Der Nutzer hat den gemeinsamen Produktauftrag ausdrücklich so festgelegt:
+
+> „Wir bauen nicht nur drei neue Apps. Wir bauen ein gemeinsames HalDo-Ökosystem, in dem AI, Jarvis, Cyborg, Router, Auto und Kameras zusammenarbeiten – aber jede Verbindung muss technisch bewiesen sein.“
+
+Zusätzlich gilt dauerhaft der Grundsatz:
+
+**Ein HalDo. Funktion vor Optik. Qualität vor Quantität. Nachweis vor Freigabe.**
+
+Alle in Unterhaltungen geäußerten Wünsche, App-Ideen, Anforderungen, Korrekturen und offenen Fragen müssen in den verlinkten GitHub-Projektdokumenten dauerhaft eingetragen werden. Neue Anforderungen dürfen nicht nur im Chat stehen. Vorhandene Anforderungen bleiben erhalten; Ergänzungen werden datiert und mit Quelle/Status gekennzeichnet. Die zentrale App-Landschaft bleibt in diesem Masterplan, die fachlichen Detailanforderungen in der Produkt-Roadmap bzw. in den jeweils verlinkten Fach-Masterplänen.
+
+### 16.2 Kanonische Dokumentationsstruktur – keine konkurrierende App-Liste
+
+- **Dieses Dokument – `HALDO_MASTERPLAN.md`:** Gesamtvision, vollständige A–Z-App-Landschaft, verbindliche Regeln, aktuelle Plattformarchitektur und Reihenfolge.
+- **`docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md`:** detaillierte Produktanforderungen, neue Ideen, technische Recherchen, Status und App-spezifische Abnahmekriterien.
+- **`docs/HALDO_JARVIS_APP_MASTERPLAN.md`:** Jarvis A–Z-Funktionsplan, Skill-Vertrag, Rollen- und Rechtearchitektur.
+- **`docs/HALDO_APP_INVENTORY_AUDIT.md`:** tatsächliche Registry-/A–Z-Zählung und Zuordnung im geprüften Commit.
+- **`docs/HALDO_APP_ACCEPTANCE_GATE.md`:** einzige verbindliche Quelle für Produkt-Abnahmestatus.
+- **`HalDo/README.md` und `HalDo/apps/README.md`:** kanonische Code-Pfade der eigenständigen App-Module.
+- **`HalDo/apps/device-hub/README.md` und `NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md`:** gemeinsamer Gerätevertrag, Plattformgrenzen und Netzwerkparallelbetrieb.
+- **`HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md`:** Netzwerk-/Router-/Mesh-Architektur und Adapter-Roadmap.
+- **`HalDo/native/android/wifi-capability-adapter/README.md`:** erster Android-Nativadapter und dessen nachgewiesene/noch offene Grenzen.
+
+Die Masterliste und der Qualitätsstatus sind nicht dasselbe: geplante Apps erscheinen im Plan, aber nicht als Fake-Kacheln in der aktiven Registry. Aktive Registry-Einträge werden mit dem Inventaraudit synchronisiert; fertig ist eine App erst nach dem Acceptance Gate.
+
+### 16.3 Gemeinsame Ökosystem-Architektur
+
+**HalDo AI / KI** ist die gemeinsame intelligente Diensteebene. Sie soll verfügbare, ausdrücklich freigegebene App-Kontexte und Werkzeuge nutzen, Quellen bzw. Datenherkunft offenlegen und bei fehlenden Verbindungen klar ausfallen.
+
+**HalDo Jarvis AI Pro Max** ist die persönliche Assistenten-, Befehls- und Skill-Zentrale. Jarvis orchestriert vorhandene Apps und gemeinsame Dienste über stabile IDs und dokumentierte Adapter. Er kopiert nicht die Datenbanken der Apps und behauptet keine Fähigkeiten, die nicht verbunden sind.
+
+**HalDo Living AI / Cyborg / Living Identity** ist die visuelle, sprachliche und interaktive Präsenz. Mimik und erlaubte Avatar-Zustände dürfen mit App-Ereignissen synchronisiert werden. Der Avatar erhält dadurch keine zusätzlichen Rechte auf Netzwerk, Fahrzeuge, Kameras, Patientendaten oder Betriebssystem.
+
+**HalDo Voice Hub / AI Voice Core** bleibt der gemeinsame Sprachtransport und die gemeinsame Verwaltung von Stimmeinstellungen. Sprachsteuerung, Diktat und Vorlesen werden nicht pro App dupliziert.
+
+**HalDo Device Hub** ist der gemeinsame Modul- und Adaptervertrag für Router, Auto, Kameras und weitere berechtigte Geräte. Jede App bleibt ein eigenes Produkt und Eigentümer ihrer Fachdaten. Gemeinsame Status-/Ereignisabfragen laufen über klar begrenzte Schnittstellen. Der Hub ist weder ein Cloud-Pairingdienst noch ein automatischer Gerätefinder.
+
+**HalDo JavaScript / Runtime** stellt versionierte, dokumentierte und testbare Modul-Schnittstellen bereit. Fremder Code wird nicht ungeprüft ausgeführt. Native Fähigkeiten werden ausschließlich über vertrauenswürdige Plattformadapter bereitgestellt.
+
+### 16.4 Bestehende Geräte-Apps und ihre eigenständigen Rollen auf main
+
+| Produkt | Stabile ID | A–Z | Aktueller Codepfad auf main | Verifizierter Umfang / klare Grenze |
+|---|---|---|---|---|
+| HalDo Router AI Pro Max Professional | `router-ai-pro` | N | `HalDo/apps/router-ai-pro/` | Browser-Geräteinventar, Profile, JSON-Portabilität, Gerätegraph und Capability-Modell; keine native Router-/Funksteuerung oder Live-Gerätesuche |
+| HalDo Car K.I.T.T. AI Pro Max | `car-kitt-ai-pro` | C | `HalDo/apps/car-kitt/` | lokale Fahrzeugprofile und Wartungshistorie; keine bestätigte OBD-/CAN-Telemetrie oder Fahrzeugsteuerung |
+| HalDo Überwachungskamera AI Pro Max | `security-camera-ai-pro` | R | `HalDo/apps/security-camera-ai-pro/` | autorisiertes Kamera-Metadateninventar und sichere Protokollnotizen; keine bestätigten Live-Streams, Aufzeichnungen, Erkennung oder PTZ-Steuerung |
+| HalDo Shared Device Hub | Dienst, keine eigene App-Kachel | gemeinsam | `HalDo/apps/device-hub/` | Modul-/Adapterregistrierung, Status-Snapshot, Ereignisse und bestätigungspflichtiger Aktionsvertrag |
+| HalDo Jarvis AI Pro Max | `jarvis` | A | `HalDo/apps/jarvis/` | eigener lokaler Assistentenkern und kontrollierte Skills; externe Provider und Gerätezugriffe bleiben adapterabhängig |
+
+Die Tabelle beschreibt den belegten Code-Bestand, nicht die vollständige Zielausstattung.
+
+### 16.5 Router-, WLAN- und Hotspot-Zielanforderungen
+
+Die Router-App soll als zentrales Netzwerk- und Gerätezentrum ausgebaut werden. Die Nutzeranforderung umfasst ausdrücklich:
+- WLAN, Mobilfunk/Hotspot, Router, Mesh, Access Points, Repeater, Switches, Modems, NAS, Computer, Smartphones/Tablets, Drucker, Smart-TV, IoT und weitere eigene/autorisiert verwaltete Geräte.
+- Verbindungsübersicht und Diagnose mit tatsächlicher Quelle, Einheit und Zeitstempel; Internet-Erreichbarkeit getrennt vom lokalen Netzwerkstatus.
+- Eigene Geräte und Router manuell verwalten können; tatsächliche automatische Erkennung und Live-Messwerte erst nach einem geeigneten nativen oder Herstelleradapter.
+- Parallelbetrieb **WLAN-Client + eigener Hotspot (STA/AP)** prüfen und – nur bei bestätigter Gerätefähigkeit – nutzen können.
+- Mehrere autorisierte Endgeräte über den jeweils tatsächlich verfügbaren Uplink verbinden können. WLAN-Backhaul, Mobilfunk-Uplink, Ethernet und andere Wege müssen getrennt erkannt werden.
+- Router, Smartphone/Hotspot, K.I.T.T.-Fahrzeug und autorisierte Kameras als ein gemeinsames Netzwerkszenario darstellen, ohne aus einer Inventarliste eine physische Verbindung abzuleiten.
+- Bei nicht unterstützter Hardware eine nachvollziehbare Alternative, z. B. einen geeigneten separaten mobilen Router/Access Point, anzeigen.
+- Keine stillen Änderungen von WLAN, Routing, SIM, Routerkonfiguration oder Hotspot. Änderungen benötigen einen nativen Adapter, konkrete Rechte, Vorschau, Nutzerbestätigung, Ergebnis und – soweit verfügbar – Rücknahme.
+
+### 16.6 K.I.T.T.- und Kamera-Zielanforderungen
+
+**K.I.T.T.** bleibt eine eigenständige Auto-App. Sie soll Jarvis-/Voice-/Cyborg-Interaktion und Router-/Device-Hub-Kontext nutzen, aber nur tatsächlich angeschlossene Fahrzeugdaten anzeigen. Live-Diagnose, OBD-II/CAN/OEM-Telemetrie und Fahrzeugaktionen sind eigene spätere Adapter- und Sicherheitsprojekte. Sicherheitskritische Fahrzeugfunktionen dürfen nicht aus einem Browserfenster oder über unbestätigte KI-Befehle gesteuert werden. Interaktionen mit komplexen Anzeigen und Medien müssen Ablenkung während der Fahrt vermeiden.
+
+**Überwachungskamera AI Pro Max** bleibt eine eigenständige App für eigene oder ausdrücklich autorisierte Kameras. Zielausbau umfasst echte Verbindung und Live-Bild nur über sichere, getestete Wege (z. B. geeignete ONVIF-/RTSP-/HLS-/WebRTC-/Hersteller-Gateway-Adapter). Zugangsdaten gehören in einen geeigneten sicheren Dienst/Schlüsselspeicher, niemals in öffentliche URLs, Quellcode oder LocalStorage. Aufzeichnung, Benachrichtigung, Bewegungserkennung, PTZ und Analytik sind nur nach eigener Implementierung, Rechtemodell und Tests verfügbar. Keine heimliche Überwachung oder unautorisierte Kamerazugriffe.
+
+### 16.7 Android-WLAN-Fähigkeitsadapter – dokumentierter Zwischenstand
+
+Der erste native Android-Baustein liegt auf `main` unter `HalDo/native/android/wifi-capability-adapter/`. Er verwendet die öffentliche Abfrage `WifiManager.isStaApConcurrencySupported()` auf Android API 30 oder höher und ordnet die Antwort der Router-Capability `wifiStationHotspotConcurrency` zu.
+
+**CI-Nachweis:** [Android-Adapter-Workflow #47256766174](https://github.com/haldoaios-Official/HalDo/actions/runs/47256766174) – Gradle-Testtask `testDebugUnitTest` und `assembleDebug` erfolgreich. Die JVM-Tests prüfen die Zuordnung von Gerätefähigkeit, Nichtverfügbarkeit, Berechtigungsfehlern und Laufzeitfehlern.
+
+**Was dieser Nachweis ausdrücklich nicht beweist:** keine konkrete Smartphone-/Auto-Hardware, keinen laufenden WLAN-Uplink, keinen laufenden Hotspot, keine aktuelle gleichzeitige Datenübertragung, kein Routing/Internet-Sharing, keine Verbindung eines K.I.T.T.-Systems oder einer Kamera und keine Live-Geräteclients. Das Modul ist noch nicht mit einer ausgelieferten Android-Host-App bzw. einer abgesicherten JavaScript-Brücke verbunden. In GitHub Pages bleibt die Fähigkeit daher `unavailable`.
+
+### 16.8 Bedienung durch Blick, Gesicht, Kopf und Hände
+
+Als gemeinsame, geplante Bedienebene für HalDo AI OS und seine A–Z-Apps ist die Steuerung über Blickrichtung, Gesichtsausdruck, Kopfbewegung und Handgesten festgehalten. Der gewünschte Umfang umfasst:
+- Apps und Fenster auswählen/öffnen/schließen sowie zwischen ihnen wechseln.
+- Interaktion und Unterhaltung mit Jarvis/Cyborg.
+- Text diktieren bzw. schreiben, Eingaben bestätigen und – wenn das Gerät es unterstützt – per Gesten bearbeiten.
+- Inhalte näher/ferner zoomen, Ansichten bewegen und zurücksetzen.
+- Zeiger-/Fokussteuerung und barrierearme Bedienung, inklusive Alternativen per Tastatur, Touch und Sprache.
+
+Dies bleibt ein plattform- und sensorabhängiger Ausbau. Kamera-/Mikrofon-/Eye-Tracking-Zugriff erfordert explizite Freigabe, lokale Datenminimierung, sichtbaren Aktivstatus, Stop-/Widerrufsweg sowie Tests für Fehlauslösungen und schlechte Licht-/Sensorbedingungen. Die Browser-App darf keine universelle Gesichts-/Blick-/Handsteuerung behaupten, solange die konkreten Sensoradapter nicht vorhanden und geprüft sind.
+
+### 16.9 Weitere ausdrücklich gewünschte eigenständige Apps
+
+Zusätzlich zu den bereits bestehenden Apps sind folgende Produktideen aus Nutzerwünschen dauerhaft in der Planung zu führen; sie sind nicht automatisch registriert oder implementiert:
+- **HalDo Anwälte App Pro** – geplante eigenständige Rechts-/Anwalts-App; keine Rechtsberatung oder Vertretung als vorhanden darstellen.
+- **HalDo Gesetze App Pro** – geplante Gesetzes-/Rechtsquellen-App mit Version, Geltungsbereich, Quelle und Änderungsverlauf.
+- **HalDo Logo und Patent App Pro** – geplante Marken-/Logo-/Patent-Recherche und Dokumentations-App; keine Patentierbarkeit oder Markenfreigabe ohne rechtliche Prüfung behaupten.
+- **HalDo AppStore App Pro** – geplanter Ausbau des zentralen HalDo-AppStore-/Installations-/Update-Erlebnisses; die vorhandene App-Registry und AppStore-Funktionen zuerst prüfen und erweitern, statt einen zweiten Store anzulegen.
+
+Die endgültigen App-IDs und A–Z-Kategorien werden erst nach Prüfung der aktuellen A–Z-Zuordnungen und der aktiven Registry festgelegt. Bis dahin bleiben dies geplante Anforderungen ohne Fake-Kacheln.
+
+### 16.10 Arbeitsablauf für jedes künftige Gespräch und jede Änderung
+
+1. Vor dem Coding dieses Masterdokument, die verknüpfte Fach-Roadmap, das Qualitätsgate und den aktuellen `main`-Stand lesen.
+2. Neue Nutzerwünsche wörtlich bzw. sinngenau mit Datum, betroffener App, gewünschtem Verhalten, Status und Abnahmekriterien ergänzen.
+3. Vorhandene App, Registry, A–Z-Zuordnung, Launcher, Module, Speicherverträge, Tests und offene PRs vergleichen; keine Doppel-App anlegen.
+4. Architektur-/Machbarkeitsprüfung für Browser, Android, iOS, Windows, Linux, Router, Fahrzeug und Kamera nach Bedarf durchführen.
+5. Anforderungen zuerst als Planung markieren, dann in kleine echte Funktionen implementieren.
+6. Jede Funktion mit positivem und negativem Ablauf, Berechtigungen, Speicher-/Wiederöffnungsfall und Fehlerbehandlung testen.
+7. App-spezifische Browser-, CI-, Haupt-Shell- und – wenn Hardware erforderlich ist – echte Gerätetests durchführen.
+8. Erst nach bestandenen Nachweisen Status aktualisieren. Nicht bestandene oder nicht gelaufene Tests bleiben sichtbar offen.
+9. Nach jedem GitHub-Write die Datei erneut lesen und Commit-/Blob-SHA kontrollieren.
+10. A–Z-Liste, App-Inventar, README und Acceptance Gate synchron halten, ohne geplante Ideen als aktive/fertige Apps auszugeben.
+
+**Nächste Priorität im gemeinsamen Geräteökosystem:** zuerst einen sicheren Android-Host und eine eng begrenzte, authentifizierte JavaScript-Brücke für lesende Statusdaten definieren; danach echte Geräte-/Netzwerkzustände auf einem konkreten Gerät testen. Erst anschließend K.I.T.T.-, Kamera- und Router-Liveadapter einzeln ergänzen.
 
