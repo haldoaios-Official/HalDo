@@ -190,3 +190,8 @@ Offizielle technische Quellen:
 - Diffusers Pipeline: https://huggingface.co/docs/diffusers/api/pipelines/ace_step
 
 **HalDo-Abnahmepunkt:** Vor der Providerentscheidung einen minimalen lokalen/selbst gehosteten Probelauf mit deutschem und englischem Text sowie Kurmanji, Sorani, Hebräisch und Latein durchführen; Lyrics-Aussprache, Gesang, Segmentierung, Vocal-/Drum-Extraktion, Dauer, Klang und Wiederholbarkeit dokumentieren. Eine allgemeine 50+-Sprachen-Angabe ist kein Dialekt-/Vocalnachweis.
+
+
+## 9. Bestehende Media-Studio-CI (04.12.2026)
+
+Der vorherige erfolgreiche Media-Studio-Hauptlauf [#47261532865](https://github.com/haldoaios-Official/HalDo/actions/runs/47261532865) prüft den bestehenden Musik-/Videostudio-Browserumfang sowie den Projekt-/Audio-ZIP-Portabilitätsweg. Der Nachweis bezieht sich nur auf die vorhandenen und getesteten Abläufe. Der KI-Musik-Kandidat ACE-Step 1.5 ist nicht Teil dieses Runs und wird dadurch nicht als verbunden/funktionsfähig gewertet.
