@@ -22,6 +22,9 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -45,6 +48,9 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -75,6 +81,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate avatar model source records and binary GLB contract
+        run: node scripts/test-avatar-model-inventory.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
