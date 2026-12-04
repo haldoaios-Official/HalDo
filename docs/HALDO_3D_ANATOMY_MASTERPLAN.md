@@ -433,3 +433,21 @@ Der bisherige v151-Stabilisierungslaufzeitblock wurde aus der Hauptdatei herausg
 Der Runtime-Code wird nicht parallel inline gehalten. Der Arztbuch-Einstieg wird weiterhin über `H.Arztbuch.open = H.Anatomy3D.open` bedient. Das ist nur Rückwärtskompatibilität, keine Fertigmeldung der separaten Arztbuch-Migration.
 
 Der neue Ordner enthält ein README mit Funktionsumfang und Grenzen. Launcher-/Modellpfadtests lesen die kanonische Datei direkt; die echte Chromium-Prüfung lädt weiterhin die Haupt-Shell. Die Teilbibliothek bleibt auf 11 lokale Wirbelsäulen-Knochenmodelle begrenzt, bis ein geprüftes Manifest, Quellen-/Lizenzregister und echte Körper-/Organ-/Weichteilmodelle verfügbar sind.
+
+## 15. Human-Atlas packed adapter — erste echte Struktur (04.12.2026)
+
+Der erste isolierte HalDo-Adapter ist unter `HalDo/apps/anatomy/human-atlas-adapter.js` angelegt. Er bleibt getrennt vom vorhandenen GLB-/Meshopt-Loader und übernimmt nicht die fremde React-Shell.
+
+**Implementierter Adaptervertrag:**
+- Prüfung des Atlas-Manifests, der eindeutigen Struktur-/Konzept-IDs, Chunk-Referenzen, Offsets, Typed-Array-Ausrichtung, Bytebereiche, Dreiecksanzahl und Bounds;
+- Rohdaten- und gzip-Dekodierung mit exakter Prüfung der dekomprimierten Bytezahl;
+- Abruf eines lokal bereitgestellten Chunks und Laden einer einzelnen ausgewählten Struktur;
+- zero-copy Views für Positionen (float32), normalisierte Normalen (int16) und Indizes (uint32);
+- Erstellung einer `THREE.BufferGeometry` über eine vom bestehenden HalDo-Viewer injizierte Three.js-API;
+- Laufzeitprüfung endlicher Positionen, gültiger Vertex-Indizes und Übereinstimmung der gemessenen Mesh-Bounds mit dem Manifest.
+
+**Erste echte Struktur:** `FJ3176` / `FMA12519` („Atlas“), BodyParts3D 4.0, Chunk 12, Quellrevision `5bb5713aab18d7fe9380c3339eb09f173491ea06`. Der extrahierte Testausschnitt enthält 1.114 Vertices und 1.514 Dreiecke. Die Fixture-Metadaten halten Quellcommit, Quell-Blob-ID, Originaloffsets und CC-BY-4.0-Attribution fest.
+
+**CI-Abnahme:** `scripts/test-human-atlas-adapter.mjs` deckt Manifestvertrag, Alignment, Bytegrenzen, Typed-Array-Dekodierung, Indizes, Bounds, BufferGeometry-Mapping, Fetch-Strecke und gzip (wenn von Node unterstützt) ab. Der Test wurde dem bestehenden Anatomy-/Inventory-Workflow hinzugefügt. Erst der beobachtete grüne Actions-Lauf ist ein Testergebnis; bis dahin gilt der Adapter als implementiert, aber nicht CI-bestätigt.
+
+**Noch ausdrücklich nicht freigegeben:** Einbindung in `haldo-anatomy.js`, produktive Bereitstellung des vollständigen Manifest-/Chunkpakets, Visualisierung im echten Three.js-Renderer, visuelle Lage-/Orientierungsprüfung, kompletter Mann-/Frauenumfang, alle System-Layer sowie Browser-/Mobil-, Abbruch-, Offline- und Ressourcen-Cleanup-Tests. Der 11-Modell-Viewer bleibt der aktive Fallback.
