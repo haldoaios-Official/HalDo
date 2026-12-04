@@ -58,7 +58,7 @@ try{
   await page.evaluate(()=>window.HalDo.Launch({id:'router-ai-pro',n:'HalDo Router AI Pro Max Professional',i:'🌐'}));
   const root=page.locator('.hrp').last();
   await root.waitFor({state:'visible',timeout:10000});
-  await root.getByText('HalDo Router AI Pro Max Professional',{exact:true}).waitFor();
+  await root.locator('.hrp-title').filter({hasText:'HalDo Router AI Pro Max Professional'}).waitFor();
   pass('App startet über den echten HalDo-Hauptlauncher.');
 
   const inventoryTab=root.locator('[data-hrp-tab="devices"]');
