@@ -4,7 +4,7 @@ Prüfdatum: 30.11.2026
 Geprüfter Hauptzweig: main
 Geprüfter Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
 index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
-System-Center-Modul: js/haldo-system-center.js – Blob-SHA 5d5deddf3301b13bb4086fd6e5f1c6aa00bae140
+System-Center-Modul: HalDo/apps/system-center/haldo-system-center.js – Blob-SHA 3081e37f1ff9ef3cbd5a3380fb3c1a06d8ace146
 
 Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 85 Apps, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
 
@@ -15,7 +15,7 @@ Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für
 | Geplante A–Z-Kapazität | 375 | Summe der Sollplätze aus 26 Kategorien, keine Zahl fertig gebauter Apps |
 | Basis-Registry in index.html | 71 | Statische featured-Ausgangsliste |
 | Dynamische Zusatz-IDs aus index.html | 13 | Werden später im Hauptskript registriert |
-| System-Center-Registry-ID | 1 | Wird vom geladenen Modul js/haldo-system-center.js zur Laufzeit ergänzt |
+| System-Center-Registry-ID | 1 | Wird vom geladenen Modul HalDo/apps/system-center/haldo-system-center.js zur Laufzeit ergänzt |
 | Erwartete Registry nach Modulstart | **85** | 71 + 13 + 1; im Chromium-Test auf der Haupt-Shell sichtbar bestätigt |
 | A–Z-Kategorien | 26 | A bis Z |
 | Basis-Zuordnungen aus categoryApps | 140 | Statische Master-Zuordnungen in index.html |
@@ -45,7 +45,7 @@ Die ältere 20er-Implementierung bleibt im Quelltext, ist aber nicht die zuletzt
 
 PR #27 hat das System Center als eigenständiges Modul in die aktuelle Haupt-Shell portiert und erfolgreich in main integriert.
 
-- Modul: js/haldo-system-center.js
+- Modul: HalDo/apps/system-center/haldo-system-center.js
 - Einbindung: index.html lädt das Modul nach den bestehenden Musik-/Videomodulen.
 - Registry: Das Modul ergänzt system-center in H.Registry.featured.
 - A–Z: Es erweitert H.Master.getCategoryApps('S'), ohne die geplante Gesamtkapazität von 375 zu verändern.
@@ -209,7 +209,7 @@ Dieser Nachtrag ergänzt die älteren Momentaufnahmen. Die frühere 86-App-Zähl
 
 ### Jarvis-Bestandsbefund
 
-`js/haldo-jarvis.js` registriert `jarvis` als eigenständige App in A und stellt eine eigene Oberfläche mit Übersicht, Befehlen, Fähigkeiten, Sitzungsaktivität und Einstellungen bereit. Der erste lokale Kern nutzt den vorhandenen Voice Hub, den zentralen App-Launcher und den gemeinsamen Fenster-/Speicherdienst. Lokale Befehle und die Skill-Risikostufen safe/confirm/blocked werden separat getestet. Das beweist weder ein vollständiges KI-Backend noch Langzeitgedächtnis, autonome Agenten, Smart-Home-/IoT-Steuerung oder Windows-Admin-Zugriffe.
+`HalDo/apps/jarvis/haldo-jarvis.js` registriert `jarvis` als eigenständige App in A und stellt eine eigene Oberfläche mit Übersicht, Befehlen, Fähigkeiten, Sitzungsaktivität und Einstellungen bereit. Der erste lokale Kern nutzt den vorhandenen Voice Hub, den zentralen App-Launcher und den gemeinsamen Fenster-/Speicherdienst. Lokale Befehle und die Skill-Risikostufen safe/confirm/blocked werden separat getestet. Das beweist weder ein vollständiges KI-Backend noch Langzeitgedächtnis, autonome Agenten, Smart-Home-/IoT-Steuerung oder Windows-Admin-Zugriffe.
 
 **Daten- und Verantwortungsgrenze:** Bestehende HalDo-Apps bleiben Eigentümer ihrer Fachdaten. Jarvis leitet freigegebene Aktionen weiter und baut keine konkurrierende Kopie von Tasks, Kalender, Arztbuch oder Medienprojekten. API-Geheimnisse gehören nicht in die öffentliche Frontend-Datei. Ein konfigurierter HTTPS-Endpunkt ist kein Nachweis seiner Erreichbarkeit.
 

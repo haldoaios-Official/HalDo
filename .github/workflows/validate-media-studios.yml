@@ -10,7 +10,7 @@ on:
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
-      - 'js/haldo-jarvis.js'
+      - 'HalDo/apps/jarvis/**'
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
@@ -32,7 +32,7 @@ on:
       - 'index.html'
       - 'scripts/test-native-media-studios.mjs'
       - 'scripts/test-native-media-studios-main-shell.mjs'
-      - 'js/haldo-jarvis.js'
+      - 'HalDo/apps/jarvis/**'
       - 'scripts/test-zip-portability-prototype.mjs'
       - 'scripts/test-zip-portability-browser.mjs'
       - 'scripts/test-zip-portability-security.mjs'
@@ -71,7 +71,7 @@ jobs:
       - name: Check Video Studio and Jarvis
         run: |
           node --check HalDo/apps/video-studio-pro/video-studio-pro.js
-          node --check js/haldo-jarvis.js
+          node --check HalDo/apps/jarvis/haldo-jarvis.js
           node --check scripts/test-native-media-studios-main-shell.mjs
       - name: Install FFmpeg for deterministic media fixtures
         run: |

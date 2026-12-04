@@ -484,10 +484,23 @@ Der Hauptzweig wurde erneut inventarisiert. Der tatsächliche Startpunkt nach PR
 
 **Struktur-Befund:** Vor dieser Migration existierte im Repository-Root kein Verzeichnis `HalDo/`. Viele aktive App-Module lagen im Root, in `js/` oder inline in `index.html`; zusätzlich gibt es Legacy-/Prototypdateien. Ein pauschales Kopieren würde konkurrierende Implementierungen schaffen. Darum wird jede aktive App schrittweise und ohne doppelte Endquellen in `HalDo/apps/<app-id>/` verschoben. Die Haupt-Shell und bestehenden Daten-IDs bleiben erhalten.
 
-**Erster Migrationsblock (Arbeitszweig, noch nicht in main):**
-- `HalDo/apps/music-studio-pro/` enthält die aktive Musikstudio-Quelle, den Projekt-Portabilitätsservice und den dedizierten ZIP-Worker.
-- `HalDo/apps/video-studio-pro/` enthält die aktive Videostudio-Quelle.
-- `index.html`, Medien-Worker-/Assetpfade, Chromium-Tests, CI-Pfadfilter und die Bestandsdokumentation werden gemeinsam auf die neuen Quellen umgestellt; die alten Root-Dateien werden im selben Arbeitszweig entfernt.
-- Der Umzug erweitert nicht den Funktionsumfang und erklärt Musik-/Videostudio nicht als vollständig fertig. Die dokumentierten offenen DAW-/Video-Editor-Funktionen und Release-Gates bleiben bestehen.
+**Erster Migrationsblock – in main und auf GitHub Pages veröffentlicht:**
+- PR #68 wurde am 03.12.2026 per Squash-Merge integriert; Main-Commit: `27e6edd450176c939fdeb0807b527dcb3e21eb9d`.
+- `HalDo/apps/music-studio-pro/` enthält Musikstudio, Projekt-Portabilitätsservice und ZIP-Worker; `HalDo/apps/video-studio-pro/` enthält das eigenständige Videostudio.
+- Die alte Root-Quellkopie und der alte Worker-Pfad wurden entfernt. `index.html`, Worker-/ZIP-Assetpfade, Chromium-Testserver und CI-Pfadfilter verwenden die kanonischen Quellen.
+- Alle sechs PR-Workflows sowie die zwei Push-Regressionsworkflows für Medien und Storage waren erfolgreich. GitHub Pages Build und Deploy des Merge-Commits waren erfolgreich.
+- Die Migration ändert nicht den Funktionsumfang und erklärt Musik-/Videostudio nicht als vollständig fertig. Die dokumentierten offenen DAW-/Video-Editor-Funktionen und Release-Gates bleiben bestehen.
 
-**Migrationsregel:** Keine App wird als fertig bezeichnet, nur weil sie in `HalDo/apps/` liegt. Für jede weitere App werden vorab alle Script-/Worker-/Asset-/Testreferenzen gesucht, der Datenvertrag beibehalten, eine einzige aktive Quelle hergestellt und anschließend die echte Haupt-Shell im Browser geprüft. Arztbuch und 3D-Anatomie bleiben während dieses Medien-Umzugs unverändert.
+**Migrationsregel:** Keine App wird als fertig bezeichnet, nur weil sie in `HalDo/apps/` liegt. Für jede weitere App werden vorab alle Script-/Worker-/Asset-/Testreferenzen gesucht, der Datenvertrag beibehalten, eine einzige aktive Quelle hergestellt und anschließend die echte Haupt-Shell im Browser geprüft. Arztbuch und 3D-Anatomie bleiben jeweils eigene Apps und werden nicht in Studio-Module zusammengelegt.
+
+## 15. Zweiter App-Ordnerblock – System Center und Jarvis (04.12.2026, Arbeitszweig)
+
+Der zweite Strukturblock wird auf Branch `refactor/haldo-app-folders-core-pair-20261204` vorbereitet. Er ist noch nicht in `main` und wird erst nach bestandenen CI- und Browserprüfungen gemergt.
+
+- System Center: kanonische Quelle `HalDo/apps/system-center/haldo-system-center.js`.
+- Jarvis: kanonische Quelle `HalDo/apps/jarvis/haldo-jarvis.js`.
+- Die zentrale `index.html` lädt beide Module relativ zum GitHub-Pages-Projektpfad unter `./apps/...`; App-IDs, Registry-/Launcher-Verträge, Reihenfolge, gemeinsame Voice-/Store-Dienste und Datenkennungen bleiben unverändert.
+- System Center lädt `project-catalog.json` und `app-acceptance-evidence.json` weiterhin relativ zur Hauptseite. Diese gemeinsamen Datenquellen wurden nicht zusammen mit dem Modul verschoben.
+- Inventar-, A–Z-, Akzeptanz-, Triage-, Visual-Contract- und CI-Checks wurden auf die kanonischen Modulpfade umgestellt. Die alten `js/`-Quelldateien sind im Arbeitszweig entfernt, so dass keine konkurrierenden aktiven Kopien bleiben.
+- Die Migration fügt keine Provider-Backends, autonomen Fähigkeiten oder neuen App-Funktionen hinzu; sie ist ausschließlich eine Pfad-/Strukturmigration. Jarvis' lokale Skill-/Freigabegrenzen und die offenen Produkt-Abnahmekriterien bleiben bestehen.
+

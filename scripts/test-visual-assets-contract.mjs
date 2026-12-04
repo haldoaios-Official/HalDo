@@ -87,10 +87,10 @@ assert.ok(anatomyPage.includes('gltfLoader.load('), 'Viewer must retain its GLTF
 assert.ok(anatomyPage.includes('MODEL_URL'), 'Viewer model source must remain explicit');
 
 
-const systemCenter = read('js/haldo-system-center.js');
+const systemCenter = read('HalDo/apps/system-center/haldo-system-center.js');
 assert.ok(html.includes("id:'system-center', n:'HalDo System Center Pro'"), 'System Center must be named in the main registry');
 assert.ok(html.includes("S:['settings','app-registry','system-center'"), 'System Center must be assigned to the System A–Z category');
-assert.ok(html.includes('js/haldo-system-center.js'), 'System Center module must load in the main OS');
+assert.ok(html.includes('./apps/system-center/haldo-system-center.js'), 'System Center module must load in the main OS');
 assert.ok(html.includes("if (key === 'system') return HalDo.SystemCenter && HalDo.SystemCenter.open ? HalDo.SystemCenter.open() : HalDo.Settings.open();"), 'Sidebar System entry must open System Center');
 assert.ok(systemCenter.includes('H.SystemCenter = app'));
 assert.ok(systemCenter.includes('H.Registry.getFeatured()'));
@@ -99,11 +99,11 @@ assert.ok(systemCenter.includes('getDiagnostics'));
 assert.ok(systemCenter.includes('Generische Basis-App'));
 assert.ok(systemCenter.includes('Prüfung offen'));
 assert.ok(!systemCenter.includes('HalDo.Runtime'), 'New System Center must not depend on the legacy Runtime contract');
-new Script(systemCenter, { filename: 'js/haldo-system-center.js' });
+new Script(systemCenter, { filename: 'HalDo/apps/system-center/haldo-system-center.js' });
 
 
 const projectCatalog = JSON.parse(read('project-catalog.json'));
-const systemCenterExtended = read('js/haldo-system-center.js');
+const systemCenterExtended = read('HalDo/apps/system-center/haldo-system-center.js');
 assert.equal(projectCatalog.schemaVersion, 1, 'Project catalog schema must be version 1');
 assert.equal(projectCatalog.fileCount, projectCatalog.entries.length, 'Project catalog file count must match entries');
 assert.ok(projectCatalog.entries.length >= 700, 'Project catalog must cover the real repository inventory');
@@ -115,17 +115,20 @@ for (const entry of projectCatalog.entries) {
 const trackedProjectFiles = execFileSync('git', ['ls-files', '-z'], { cwd: fileURLToPath(root) })
   .split('\0').filter(Boolean).filter(path => path !== 'project-catalog.json').sort();
 assert.deepEqual(projectCatalog.entries.map(entry => entry.path).sort(), trackedProjectFiles, 'Project catalog must exactly match tracked files except its own self-index file');
-const directLocalScripts = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)]
-  .map(match => match[1].replace(/^\\.\\//, '')).filter(path => !/^https?:/.test(path)).sort();
+const directLocalScripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)]
+  .map(match => match[1].startsWith('./') ? match[1].slice(2) : match[1])
+  .filter(path => !path.startsWith('http://') && !path.startsWith('https://'))
+  .map(path => path.startsWith('apps/') ? 'HalDo/' + path : path)
+  .sort();
 const catalogLoadedScripts = projectCatalog.entries.filter(entry => entry.status === 'loaded-in-shell').map(entry => entry.path).sort();
 assert.deepEqual(catalogLoadedScripts, directLocalScripts, 'Catalog loaded-in-shell status must exactly match local script src paths');
-assert.ok(catalogLoadedScripts.includes('js/haldo-system-center.js'));
+assert.ok(catalogLoadedScripts.includes('HalDo/apps/system-center/haldo-system-center.js'));
 assert.ok(projectCatalog.entries.some(entry => entry.path === 'anatomie.html' && entry.status === 'standalone-entry'));
 assert.ok(projectCatalog.entries.some(entry => entry.path.startsWith('models/') && entry.type === '3D-Modell (GLB)' && entry.status === 'asset-unverified'));
 assert.ok(systemCenterExtended.includes("window.fetch('project-catalog.json'"));
 assert.ok(systemCenterExtended.includes('function renderProject()'));
 assert.ok(systemCenterExtended.includes("['project','Projekt']"));
 assert.ok(systemCenterExtended.includes("entry.id === 'project-explorer'"));
-new Script(systemCenterExtended, { filename: 'js/haldo-system-center.js' });
+new Script(systemCenterExtended, { filename: 'HalDo/apps/system-center/haldo-system-center.js' });
 
 console.log('HalDo system and visual integration contract: PASS');
