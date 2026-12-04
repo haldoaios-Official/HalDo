@@ -12,7 +12,10 @@ assert.equal(html.split(runtimeScript).length - 1, 1, 'The main shell must load 
 assert.ok(!html.includes('H.Anatomy3D=(function(){'), 'The main shell must not retain an inline second Anatomy3D implementation');
 assert.equal((anatomyRuntime.match(/H\.Anatomy3D\s*=/g) || []).length, 1, 'Only one canonical Anatomy3D implementation may be assigned');
 assert.equal((anatomyRuntime.match(/H\.Anatomy3D\s*=\s*\(function\s*\(/g) || []).length, 1, 'The extracted Anatomy3D module must remain unique');
-assert.ok(anatomyRuntime.includes("H.ArztbuchLegacyOpen = H.Arztbuch && typeof H.Arztbuch.open === 'function'"), 'The legacy Arztbuch entry point must remain in the canonical runtime');
+const legacyOpen = "H.ArztbuchLegacyOpen = H.Arztbuch && typeof H.Arztbuch.open === 'function'";
+assert.ok(html.includes(legacyOpen), 'The legacy Arztbuch handoff remains in the preceding main-shell runtime');
+assert.ok(html.indexOf(legacyOpen) < html.indexOf(runtimeScript), 'The legacy Arztbuch handoff must be established before the external anatomy runtime loads');
+assert.ok(anatomyRuntime.includes("if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen)"), 'The anatomy runtime must preserve the existing legacy Arztbuch action hook');
 assert.ok(!html.includes('type="module" src="./HalDo/apps/anatomy/haldo-anatomy.js"'), 'The shared runtime must remain a parser-ordered classic script');
 const moduleStart = anatomyRuntime.indexOf('H.Anatomy3D=(function(){');
 assert.ok(moduleStart >= 0, 'Stabilized Anatomy3D module must exist in its canonical app file');
