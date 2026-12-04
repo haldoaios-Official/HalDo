@@ -23,7 +23,7 @@ for (const [scriptSrc, repositoryPath] of canonicalModules) {
   assert.ok(exists(repositoryPath), `canonical module file missing: ${repositoryPath}`);
 }
 
-const shellScriptSources = [...shell.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
+const shellScriptSources = [...shell.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
 const nestedAppSources = shellScriptSources.filter((source) => source.startsWith('./HalDo/apps/'));
 assert.ok(nestedAppSources.length >= 5, 'main shell must expose the migrated HalDo app modules');
 assert.equal(new Set(nestedAppSources).size, nestedAppSources.length, 'main shell must not load a canonical app module twice');
@@ -74,4 +74,4 @@ assert.equal(
 );
 assert.ok(appsReadme.includes('./HalDo/apps/<app-id>/'), 'apps README must explain the real nested script path');
 
-console.log(`Canonical app-folder contract passed: ${canonicalModules.length} shell modules, no misplaced duplicate folder, and consistent project catalog (${catalog.fileCount} files).`);
+console.log(`Canonical app-folder contract passed: ${nestedAppSources.length} nested HalDo app modules, no misplaced duplicate folder, and consistent project catalog (${catalog.fileCount} files).`);
