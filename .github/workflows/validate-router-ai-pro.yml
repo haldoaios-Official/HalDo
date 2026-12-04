@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
+      - 'scripts/test-router-ai-pro-pages.mjs'
       - 'scripts/test-system-center-main.mjs'
       - 'HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md'
       - 'scripts/test-app-inventory-audit.mjs'
@@ -60,12 +61,15 @@ jobs:
           node --check HalDo/apps/router-ai-pro/network-core.js
           node --check HalDo/apps/router-ai-pro/haldo-router-ai-pro.js
           node --check scripts/test-router-ai-pro-main.mjs
+          node --check scripts/test-router-ai-pro-pages.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - name: Run Router AI in the main shell
         run: node scripts/test-router-ai-pro-main.mjs
+      - name: Smoke-test the deployed GitHub Pages site
+        run: node scripts/test-router-ai-pro-pages.mjs
       - name: Check static Registry and A-Z inventory
         run: node scripts/test-app-inventory-audit.mjs
       - name: Check app acceptance evidence and fail-closed counts
