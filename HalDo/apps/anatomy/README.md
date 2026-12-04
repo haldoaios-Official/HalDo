@@ -10,7 +10,7 @@
 ## Derzeit nachgewiesene Funktionen
 
 - Direkter Start über den HalDo-Launcher und Öffnen des 3D-Anatomie-Tabs.
-- Lokaler Modellkatalog mit 11 ausgewählten Halswirbel-/Wirbelsäulen-Knochenmodellen.
+- Lokaler Modellkatalog mit 12 ausgewählten Knochenmodellen (einschließlich Schädel und Wirbelsäule).
 - GLB laden und im WebGL-Canvas darstellen; zwischen lokalen Modellen wechseln.
 - Das lokale Schädelmodell `models/adult_male/adult_female/skull.glb` ist als erster Viewer-Eintrag ergänzt (Datei im Repository vorhanden; tatsächlicher Browser-Ladevorgang noch abzunehmen).
 - Raycaster-basierte Mesh-Auswahl per Klick mit Bounding-Box-Markierung und Anzeige von Mesh-Name, Vertex- und Dreieckszahl ist implementiert; echter Browser-Klicktest steht noch aus.
