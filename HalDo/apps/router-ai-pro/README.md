@@ -1,0 +1,118 @@
+# HalDo Router AI Pro Max Professional
+
+**Status:** Planung und technische Spezifikation – noch keine freigegebene, funktionsfähige Netzwerk-App.  
+**Ziel:** Eine eigenständige HalDo-App zur transparenten Analyse, Verwaltung und Optimierung autorisierter Netzwerkverbindungen.
+
+## Leitprinzip
+
+**Funktion vor Optik. Qualität vor Quantität. Nachweis vor Freigabe.**
+
+Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betriebssystem, Gerät, Modem, Router, Netz und die erteilten Berechtigungen tatsächlich unterstützen. Keine erfundenen Signalwerte, keine simulierten Verbindungen als echte Messwerte, keine versteckten Zugriffe und keine Umgehung von Zugangsschutz.
+
+## Produktumfang
+
+### 1. Verbindungsübersicht
+- Aktive Verbindung und Transporttyp: WLAN, Mobilfunk, Ethernet, VPN oder sonstige verfügbare Schnittstelle.
+- SSID/BSSID nur soweit Betriebssystem und Berechtigungen dies freigeben; sensible Kennungen standardmäßig maskieren.
+- Link-Geschwindigkeit, Frequenzband, Kanal, IPv4/IPv6, DNS, Gateway und Messzeit – jeweils nur bei verfügbarer Quelle.
+- Signalstärke und Mobilfunk-Technologie nur über unterstützte native APIs; Werte mit Quelle, Einheit und Aktualitätszeit kennzeichnen.
+- Getrennte Anzeige von Internet-Erreichbarkeit, lokaler Netzwerkverbindung und GPS-Positionsverfügbarkeit.
+
+### 2. Qualitätsmessung
+- Download-/Upload-Durchsatz mit klar gekennzeichnetem Testserver und Datenverbrauch.
+- Latenz, Jitter, Paketverlust und Erreichbarkeit.
+- Verlauf, Messhistorie und Vergleich nach Ort/Profil, sofern der Nutzer die Speicherung aktiviert.
+- Keine Behauptung, ein Speedtest könne Funkempfang oder Netzkapazität dauerhaft verbessern.
+
+### 3. Intelligente Verbindungsprofile
+- Zuhause, Unterwegs, Mobilfunk, Datensparen, Leistung, Sicherheit und Notfall.
+- Nutzerdefinierte Regeln mit Vorschau, Begründung und Bestätigung bei systemkritischen Änderungen.
+- Automatischer Wechsel nur dort, wo die native Plattform-API und Nutzerfreigabe ihn erlauben.
+- Fallback-Hinweise, wenn das Betriebssystem einen Wechsel nicht zulässt; keine stillen Versuche, Systembeschränkungen zu umgehen.
+
+### 4. WLAN und Routerverwaltung
+- Gespeicherte, vom Nutzer autorisierte Netzwerke und eigene Router verwalten.
+- Verbindungsassistent für bekannte SSIDs und unterstützte Authentifizierungsarten.
+- Router-Status, Firmwarestand, Gastnetz, Mesh-Knoten, Kanal und Geräteübersicht nur über dokumentierte Router-APIs, lokale Admin-Schnittstellen oder ausdrücklich verbundene Dienste.
+- Keine fremden WLAN-Passwörter sammeln, erraten, knacken oder Schutzmechanismen umgehen.
+- QR-Code-/Profilimport nur nach Prüfung und mit ausdrücklicher Nutzeraktion.
+
+### 5. Mobilfunk und SIM/eSIM
+- Anbieter, registrierte Mobilfunktechnologie, Roaming- und Datenstatus soweit zugänglich.
+- SIM-/eSIM-Status und unterstützte Geräteinformationen; keine Auslesung geschützter Geheimnisse oder SIM-Schlüssel.
+- Frequenzband-/Zellinformationen nur bei Plattformfreigabe und erforderlichen Berechtigungen.
+- Netzbetreiberwahl und bevorzugte Netztechnik nur über unterstützte Systemfunktionen bzw. Carrier-Rechte.
+- Keine Behauptung, die App könne ohne passende Modemhardware 5G/6G freischalten.
+
+### 6. GPS und Satellit
+- GPS/GNSS als Positionsquelle getrennt von Internetzugang behandeln.
+- Unterstützte Satellitenkommunikation nur bei passender Gerätehardware, Tarif und Anbieterintegration.
+- Offline-Karten/Offline-Diagnose als eigenständige Funktionen planen; GPS allein stellt keine Internetverbindung her.
+
+### 7. Kabel, Antennen und Verstärker
+- Erkennung und Diagnose kompatibler USB-/Ethernet-Adapter sowie unterstützter Router-/Repeater-Geräte.
+- Hardware-Kompatibilitätsdatenbank für Modems, Antennen, Frequenzbänder, Kabel und zugelassene Verstärker.
+- Keine Softwarefunktion verspricht eine physikalische Verstärkung ohne geeignete HF-Hardware.
+- Keine Anleitung zu unzulässigen Mobilfunk-Repeatern oder störenden Sendeanlagen; nur rechtmäßige, zugelassene Geräte und fachgerechte Installation berücksichtigen.
+- Goldkontakte, Aluminium und andere Materialien nicht als eigenständige Signalverstärker darstellen. Entscheidend sind Antennendesign, Abstimmung, Modem, Frequenz, Kabelverluste und Funkumgebung.
+
+## Plattformarchitektur
+
+### Gemeinsamer Kern
+- Plattformneutrales Datenmodell für Verbindungen, Messwerte, Profile, Geräte und Ereignisse.
+- Adapter-Schnittstelle mit Capability-Erkennung: `supported`, `permission-required`, `restricted`, `unavailable`.
+- Messwerte enthalten Quelle, Zeitstempel, Einheit und Vertrauens-/Verfügbarkeitsstatus.
+- Regel-Engine arbeitet nur mit tatsächlich verfügbaren Fähigkeiten.
+- Lokale Speicherung standardmäßig datensparsam; Export/Löschen und Aufbewahrungsregeln vorsehen.
+
+### Native Adapter
+- **Android:** ConnectivityManager/NetworkCallback, Wi-Fi- und Telephony-APIs nach Android-Version, Berechtigungen und Herstellerbeschränkungen.
+- **iOS/iPadOS:** NetworkExtension und NEHotspotConfiguration nur mit passenden Entitlements und Nutzerzustimmung; keine allgemeine Kontrolle über Mobilfunk-Netzwerkauswahl.
+- **Windows:** Native Netzwerk- und WLAN-Schnittstellen; erforderliche Rechte explizit dokumentieren.
+- **Linux:** NetworkManager/Netlink bzw. unterstützte Systemdienste.
+- **macOS:** System- und NetworkExtension/Core WLAN-Funktionen gemäß Plattformfreigaben.
+- **Web/GitHub Pages:** Nur Browserfähigkeiten wie Online-Erreichbarkeit und nutzerinitiierte Geschwindigkeitstests. Kein Zugriff auf beliebige WLAN-Scans, SIM-Modemsteuerung, Funkzellenauswahl oder Hardware-Verstärkung.
+
+## Sicherheit und Datenschutz
+- Kein Zugriff auf fremde Netzwerke ohne ausdrückliche Berechtigung.
+- Zugangsdaten nie in Klartext oder Logs speichern; Geheimnisse nur in geeigneten nativen Secure-Storage-Systemen.
+- Keine automatische Verbindung zu offenen, unbekannten Netzen ohne explizite Regel und Zustimmung.
+- VPN/DNS-Konfigurationen nur transparent, widerrufbar und mit Plattformfreigabe.
+- Standort- und Netzwerkdaten sind sensible Nutzungsdaten: lokale Verarbeitung bevorzugen, klare Einwilligung, Datenminimierung und Löschfunktion.
+- Jede Aktion zeigt vorher, was geändert wird und wie die Änderung rückgängig gemacht wird.
+
+## Geplante Module
+1. Dashboard und Capability-Erkennung
+2. Live-Verbindungsmonitor
+3. WLAN- und Routermanager
+4. Mobilfunk-/SIM-Diagnose
+5. Internet-Qualitätslabor
+6. Intelligente Profil- und Regel-Engine
+7. GPS/GNSS- und Satellitenstatus
+8. Geräte-, Kabel-, Adapter- und Repeater-Kompatibilität
+9. Sicherheits- und Datenschutzcenter
+10. Verlauf, Export und Diagnosebericht
+
+## Abnahmekriterien – keine Freigabe ohne Nachweis
+- App ist separat im HalDo Launcher registriert und öffnet genau eine Implementierung.
+- Nicht unterstützte Funktionen werden ehrlich als nicht verfügbar angezeigt, nicht simuliert.
+- Berechtigungen werden erst beim benötigten Funktionsaufruf erklärt und angefragt.
+- Verbindungswechsel werden nur mit nativer Unterstützung und nachvollziehbarer Nutzerfreigabe ausgeführt.
+- Messwerte sind reproduzierbar, mit Einheiten/Quelle/Zeitstempel versehen und gegen Offline-/Fehlerfälle getestet.
+- Keine Zugangsdaten oder privaten Netzwerkkennungen in Logs.
+- Tests auf realen unterstützten Geräten und Plattformen; Browser-Demo zählt nicht als Nachweis nativer Modem-/WLAN-Steuerung.
+- Launcher-, Registry-, Persistenz-, Sicherheits-, Fehler- und Regressionstests bestanden.
+- Erst danach Status von „Planung“ auf „implementiert“ und anschließend auf „freigegeben“ ändern.
+
+## Recherche-Grundlagen
+- Android Connectivity: https://developer.android.com/develop/connectivity/network-ops/reading-network-state
+- Android Wi-Fi infrastructure: https://developer.android.com/develop/connectivity/wifi/wifi-infrastructure
+- Apple NetworkExtension: https://developer.apple.com/documentation/networkextension
+- Apple Wi-Fi configuration: https://developer.apple.com/documentation/networkextension/wi-fi-configuration
+- ITU IMT-2030 / 6G framework: https://www.itu.int/en/ITU-R/Documents/FAQ-IMT-2024.pdf
+
+## Nächste technische Schritte
+1. Native Plattformziele und tatsächlich vorhandene Geräte-/Adapterfähigkeiten festlegen.
+2. Gemeinsames Datenmodell und Capability-Adapter implementieren.
+3. Erste echte, sichere Messfunktionen bauen und automatisiert testen.
+4. Erst danach Router-/WLAN-Konfiguration und Mobilfunkadapter ergänzen.
