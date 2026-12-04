@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2a45be03ab063572490f823983bf4fd9c026bc38",
+    "commit": "da7543907a85bdbd492e7b500dfca37d40757ee1",
     "ref": "main"
   },
   "fileCount": 836,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4864
+      "size": 4995
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -533,7 +533,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 8571
+      "size": 11881
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
