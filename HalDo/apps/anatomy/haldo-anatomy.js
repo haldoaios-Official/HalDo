@@ -617,10 +617,16 @@
           const bounds=new THREE.Box3().setFromObject(group);
           const meshNames=[];
           group.traverse(child=>{if(child.isMesh)meshNames.push(child.name);});
+          const leftRibMirrorScales=results.filter(item=>item.spec.id.startsWith('left_rib_')).map(item=>{
+            let scale=null;
+            item.scene.traverse(child=>{if(child.isMesh)scale=child.scale.toArray();});
+            return {id:item.spec.id,scale};
+          });
           if(canvas){
             canvas.dataset.modelMeshNames=JSON.stringify(meshNames);
             canvas.dataset.loadedBoneIds=JSON.stringify(results.map(item=>item.spec.id));
             canvas.dataset.modelBounds=JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray(),size:bounds.getSize(new THREE.Vector3()).toArray()});
+            canvas.dataset.leftRibMirrorScales=JSON.stringify(leftRibMirrorScales);
           }
           setStatus('✅ Brustkorb sichtbar: 24 originale Rippen + Brustbein · 26 Meshes · 9.768 Vertices · 15.130 Dreiecke. Native Spiegel-Transforms erhalten.','success');
           if(info){
