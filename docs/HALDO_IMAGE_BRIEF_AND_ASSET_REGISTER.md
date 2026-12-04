@@ -91,3 +91,12 @@ Vor Einbindung:
 8. Status auf **integriert** erst nach tatsächlichem GitHub-Dateinachweis und Haupt-Shell-Test setzen.
 
 **Statussprache:** geplant · Referenz gespeichert · Datei fehlt · freigegeben · integriert · geprüft. Ein dokumentiertes Motiv ist kein bereits vorhandenes Bildasset.
+
+
+## 9. Nachtrag 04.12.2026 – persönliche Fotoquellen und Clone-/Avatar-Verwendung
+
+Die vier gespeicherten persönlichen Referenzansichten bleiben als Chat-/Projektbildreferenzen dokumentiert. Sie sind noch nicht als vier Original-JPEG-Dateien unter assets/avatars/originals/ nachgewiesen. Das Original logo.png bleibt unverändert.
+
+Der Repository-Dateikatalog führt zusätzlich eine Datei haldo-face.jpg als asset-unverified. Der über GitHub gelesene Dateiinhalt beginnt mit einem HEIC/ISO-BMFF-Dateikopf statt einem üblichen JPEG-Dateikopf. Die Endung .jpg ist daher nicht als verlässlicher Dateitypnachweis zu behandeln. Datei nicht als freigegebenes Welcome-/Avatarbild verwenden, bevor Format, Inhalt, Identität, Rechte und korrekte Konvertierung geprüft sind.
+
+Die gewünschte Avatar-Familie und der sichere Migrationsplan stehen in [HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Private Originalfotos, Stimmproben und biometrische Ableitungen werden nicht automatisch öffentlich in GitHub hochgeladen. Die persönliche männliche Anatomie-Figur bleibt eine separate Avatar-/Gesichtsschicht auf anatomisch geprüfter Geometrie, kein persönlicher Körperscan.
