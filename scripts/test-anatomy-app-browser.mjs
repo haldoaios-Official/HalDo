@@ -91,7 +91,7 @@ try {
   assert.equal(await page.locator('.window .win-title').filter({hasText:'HalDo AI'}).count(), 0,
     'Opening the Anatomy app must not open a background Cosmos chat window over the viewer');
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
-  assert.match(await inventoryBadge.innerText(), /Teilansicht · 16 Knochenmodelle/,
+  assert.match(await inventoryBadge.innerText(), /Teilansicht · 17 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
 
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
@@ -479,6 +479,51 @@ try {
   console.log('PASS C7 loads with 1,268 vertices / 1,904 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
+  const ninthModelPath = 'models/adult_male/t1.glb';
+  assert.equal(await selector.locator('option[value="' + ninthModelPath + '"]').count(), 1,
+    'The selector must expose the original local T1 GLB');
+  assert.ok((await selector.locator('option[value="' + ninthModelPath + '"]').innerText()).includes('T1'),
+    'T1 must have a human-readable anatomical label');
+  await selector.selectOption(ninthModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && (state.textContent || '').includes('3D-Modell sichtbar: T1');
+  }, ninthModelPath, {timeout:30000});
+  const t1Counts = await root.locator('[data-model-info]').evaluate((el) => ({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount)
+  }));
+  assert.ok(t1Counts.meshes > 0 && t1Counts.vertices === 1104 && t1Counts.triangles === 1670,
+    'T1 must load its real mesh with 1,104 vertices and 1,670 triangles');
+  let t1PickedAt = null;
+  const t1Box = await canvas.boundingBox();
+  assert.ok(t1Box, 'T1 WebGL canvas must have a measurable hit area');
+  for (let row=1; row<=9 && !t1PickedAt; row++) {
+    for (let col=1; col<=9 && !t1PickedAt; col++) {
+      const x=t1Box.x+(t1Box.width*col/10);
+      const y=t1Box.y+(t1Box.height*row/10);
+      await page.mouse.click(x,y);
+      if ((await status.innerText()).includes('Ausgewählt: Thoracic vertebrae (T1)')) t1PickedAt={x,y};
+    }
+  }
+  if (!t1PickedAt) {
+    const diagnostics = await canvas.evaluate((el) => ({
+      status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      pickAttempts:el.dataset.pickAttempts || 'missing',
+      lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
+      modelMeshNames:el.dataset.modelMeshNames || 'missing',
+      modelBounds:el.dataset.modelBounds || 'missing'
+    }));
+    await page.screenshot({path:path.join(ROOT,'anatomy-t1-pick-failure.png'),fullPage:true});
+    console.log('T1 PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
+  }
+  assert.ok(t1PickedAt, 'A real on-screen click must select the T1 mesh.');
+  console.log('PASS T1 loads with 1,104 vertices / 1,670 triangles and is selected by Raycaster.');
+  await root.locator('[data-model-reset]').click();
+
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
     mimeType:'model/gltf-binary',
@@ -507,7 +552,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 15/15 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 16/16 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
