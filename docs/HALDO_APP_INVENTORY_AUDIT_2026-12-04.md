@@ -44,4 +44,4 @@ Der Branch ergänzt `scripts/test-fitness-module-unit.mjs` für die isolierte Sp
 
 Der aktuelle Nachweisbestand bleibt fail-closed. Die neun Freigabegates je eigenständiger App bleiben maßgeblich: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehler-/Wiederherstellung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI.
 
-**Status dieses Audits:** Strukturänderung und statische Prüfung vorbereitet (22/22). Browser-/CI-Nachweis für die neue Fitness-Integration bleibt ausstehend, weil GitHub keine Läufe erzeugt hat. PR #72 bleibt Draft; kein Merge, kein Pages-Deployment-Nachweis und keine Behauptung, dass alle 375 Planplätze umgesetzt sind.
+**Status dieses Audits:** Strukturänderung und statische Prüfung vorbereitet (23/23); der isolierte Node-Unit-Test besteht lokal 8/8. Browser-/CI-Nachweis für die neue Fitness-Integration bleibt ausstehend, weil GitHub keine Läufe erzeugt hat. Der Pages-Deploy des Main-Basisstands `810d7c…` ist erfolgreich, enthält aber noch nicht die Fitness-Migration. PR #72 bleibt Draft; für diesen Branch gibt es keinen Deployment-Nachweis und keine Behauptung, dass alle 375 Planplätze umgesetzt sind.
