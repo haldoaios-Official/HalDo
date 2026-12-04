@@ -25,6 +25,8 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/jarvis/**'
+      - 'HalDo/apps/fitness-pro/**'
+      - 'scripts/test-fitness-app-browser.mjs'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
@@ -63,6 +65,8 @@ jobs:
         run: node scripts/test-app-acceptance-gate.mjs
       - name: Require source-backed triage for unresolved A-Z plan IDs
         run: node scripts/test-app-triage.mjs
+      - name: Run HalDo Fitness main-shell Chromium regression
+        run: node scripts/test-fitness-app-browser.mjs
       - name: Run Safe Math engine Chromium regression
         run: node scripts/test-safe-math-engine.mjs
       - name: Run Code Editor Worker isolation regression
