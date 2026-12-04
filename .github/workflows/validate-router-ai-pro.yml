@@ -7,6 +7,8 @@ on:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
+      - 'scripts/test-system-center-main.mjs'
+      - 'HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-app-acceptance-gate.mjs'
       - 'scripts/test-app-triage.mjs'
@@ -48,6 +50,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Router AI documentation contract
+        run: |
+          test -s HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md
+          grep -q 'TR-369' HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md
+          grep -q 'Cross-device sync' HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md
       - name: Check Router AI JavaScript
         run: |
           node --check HalDo/apps/router-ai-pro/network-core.js
