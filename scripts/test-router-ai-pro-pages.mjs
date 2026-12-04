@@ -70,7 +70,7 @@ try{
   await page.evaluate(()=>window.HalDo.Launch({id:'car-kitt-ai-pro',n:'HalDo Car K.I.T.T. AI Pro Max',i:'🚗'}));
   await page.locator('.hkitt').last().waitFor({state:'visible',timeout:15000});
   await page.evaluate(()=>window.HalDo.Launch({id:'security-camera-ai-pro',n:'HalDo Überwachungskamera AI Pro Max',i:'📹'}));
-  await page.locator('.hcam').last().waitFor({state:'visible',timeout:15000);
+  await page.locator('.hcam').last().waitFor({state:'visible',timeout:15000});
   assert.deepEqual(failedRequests,[]);
   assert.deepEqual(errors,[]);
   console.log('PASS GitHub Pages main index loaded: '+baseURL);
