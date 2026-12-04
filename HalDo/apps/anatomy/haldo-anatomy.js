@@ -110,6 +110,33 @@
       {id:'sacrum',label:'Sacrum',path:'models/adult_male/sacrum.glb'},
       {id:'coccyx',label:'Coccyx',path:'models/adult_male/coccyx.glb'}
     ];
+    const thoraxModels=[
+      {id:'right_rib_1',label:'Rippe rechts 1',path:'models/adult_male/right_rib_1.glb'},
+      {id:'left_rib_1',label:'Rippe links 1',path:'models/adult_male/left_rib_1.glb'},
+      {id:'right_rib_2',label:'Rippe rechts 2',path:'models/adult_male/right_rib_2.glb'},
+      {id:'left_rib_2',label:'Rippe links 2',path:'models/adult_male/left_rib_2.glb'},
+      {id:'right_rib_3',label:'Rippe rechts 3',path:'models/adult_male/right_rib_3.glb'},
+      {id:'left_rib_3',label:'Rippe links 3',path:'models/adult_male/left_rib_3.glb'},
+      {id:'right_rib_4',label:'Rippe rechts 4',path:'models/adult_male/right_rib_4.glb'},
+      {id:'left_rib_4',label:'Rippe links 4',path:'models/adult_male/left_rib_4.glb'},
+      {id:'right_rib_5',label:'Rippe rechts 5',path:'models/adult_male/right_rib_5.glb'},
+      {id:'left_rib_5',label:'Rippe links 5',path:'models/adult_male/left_rib_5.glb'},
+      {id:'right_rib_6',label:'Rippe rechts 6',path:'models/adult_male/right_rib_6.glb'},
+      {id:'left_rib_6',label:'Rippe links 6',path:'models/adult_male/left_rib_6.glb'},
+      {id:'right_rib_7',label:'Rippe rechts 7',path:'models/adult_male/right_rib_7.glb'},
+      {id:'left_rib_7',label:'Rippe links 7',path:'models/adult_male/left_rib_7.glb'},
+      {id:'right_rib_8',label:'Rippe rechts 8',path:'models/adult_male/right_rib_8.glb'},
+      {id:'left_rib_8',label:'Rippe links 8',path:'models/adult_male/left_rib_8.glb'},
+      {id:'right_rib_9',label:'Rippe rechts 9',path:'models/adult_male/right_rib_9.glb'},
+      {id:'left_rib_9',label:'Rippe links 9',path:'models/adult_male/left_rib_9.glb'},
+      {id:'right_rib_10',label:'Rippe rechts 10',path:'models/adult_male/right_rib_10.glb'},
+      {id:'left_rib_10',label:'Rippe links 10',path:'models/adult_male/left_rib_10.glb'},
+      {id:'right_rib_11',label:'Rippe rechts 11',path:'models/adult_male/right_rib_11.glb'},
+      {id:'left_rib_11',label:'Rippe links 11',path:'models/adult_male/left_rib_11.glb'},
+      {id:'right_rib_12',label:'Rippe rechts 12',path:'models/adult_male/right_rib_12.glb'},
+      {id:'left_rib_12',label:'Rippe links 12',path:'models/adult_male/left_rib_12.glb'},
+      {id:'sternum',label:'Brustbein',path:'models/adult_male/sternum.glb'}
+    ];
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
       ['🫀','Herz','Kreislauf und Pumpfunktion'],
@@ -195,6 +222,7 @@
             <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(modelLabel(p))}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-spine-segment-load>🦴 Wirbelsäule C1–Coccyx gemeinsam laden</button>
+            <button class="hdx-btn" data-thorax-load>🫁 Brustkorb: 24 Rippen + Brustbein laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
@@ -461,8 +489,8 @@
         if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
         v.request=null;v.requests=[];
         const info=root.querySelector('[data-model-info]');
-        if(info){info.textContent='Lade zehn originale GLB-Wirbel im gemeinsamen Quell-Koordinatenraum …';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;delete info.dataset.boneCount;}
-        setStatus('⏳ Lade C1–T3 Segment: zehn originale GLB-Dateien …');
+        if(info){info.textContent='Lade 26 originale GLB-Knochen der Wirbelsäule im gemeinsamen Quell-Koordinatenraum …';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;delete info.dataset.boneCount;}
+        setStatus('⏳ Lade Wirbelsäule C1–Coccyx: 26 originale GLB-Dateien …');
         const loaded=[];
         let group=null;
         try{
@@ -527,12 +555,100 @@
         }
       }
 
+      async function loadThorax(){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const v=viewer;
+        const token=++v.loadToken;
+        if(v.loadTimeout)clearTimeout(v.loadTimeout);
+        v.loadTimeout=null;
+        if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
+        if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+        v.request=null;v.requests=[];
+        const info=root.querySelector('[data-model-info]');
+        if(info){info.textContent='Lade 24 Original-Rippen und das zweigeteilte Brustbein. Linke GLBs behalten ihre native X-Spiegelung …';delete info.dataset.meshCount;delete info.dataset.vertexCount;delete info.dataset.triangleCount;delete info.dataset.boneCount;}
+        setStatus('⏳ Lade 24 Rippen-GLBs plus Brustbein …');
+        const loaded=[];
+        let group=null;
+        try{
+          const results=await Promise.all(thoraxModels.map(spec=>new Promise((resolve,reject)=>{
+            const request=v.loader.load(spec.path,gltf=>{
+              if(viewer!==v||v.disposed||token!==v.loadToken){disposeModelObject(gltf.scene);return;}
+              loaded.push(gltf.scene);
+              resolve({spec,scene:gltf.scene});
+            },undefined,error=>reject(new Error(spec.label+': '+(error?.message||'GLB-Ladevorgang fehlgeschlagen'))));
+            if(request)v.requests.push(request);
+          })));
+          if(viewer!==v||v.disposed||token!==v.loadToken){loaded.forEach(disposeModelObject);return;}
+          group=new THREE.Group();
+          group.name='HalDo thoracic cage – original rib and sternum GLBs';
+          for(const result of results){
+            const part=result.scene;
+            part.name=result.spec.label;
+            part.userData.anatomyLabel=result.spec.label;
+            part.userData.boneId=result.spec.id;
+            part.userData.sourcePath=result.spec.path;
+            part.traverse(child=>{
+              if(!child.isMesh)return;
+              child.frustumCulled=false;
+              const originalMeshName=String(child.name||'').toLowerCase();
+              if(result.spec.id==='sternum'){
+                child.name=originalMeshName.includes('manubrium')?'Brustbein – Handgriff':'Brustbein – Körper';
+                child.userData.anatomyLabel=child.name;
+              }else{
+                child.name=result.spec.label;
+                child.userData.anatomyLabel=result.spec.label;
+              }
+              child.userData.boneId=result.spec.id;
+              child.userData.sourcePath=result.spec.path;
+              const materials=Array.isArray(child.material)?child.material:[child.material];
+              materials.forEach(material=>{if(material){material.side=THREE.DoubleSide;material.needsUpdate=true;}});
+            });
+            group.add(part); // Preserve each original GLTF scene, including the native left-rib X mirror.
+          }
+          const geometryStats=inspectGeometry(group);
+          if(results.length!==25||geometryStats.meshCount!==26||geometryStats.vertexCount!==9768||geometryStats.triangleCount!==15130){
+            throw new Error('Der Brustkorb ist unvollständig: erwartet 25 Dateien, 26 Meshes, 9.768 Vertices und 15.130 Dreiecke; erhalten '+results.length+' Dateien, '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices und '+geometryStats.triangleCount+' Dreiecke.');
+          }
+          if(v.selectionHelper){v.scene.remove(v.selectionHelper);v.selectionHelper.geometry?.dispose?.();v.selectionHelper.material?.dispose?.();v.selectionHelper=null;}
+          if(v.currentObject){v.scene.remove(v.currentObject);disposeModelObject(v.currentObject);}
+          fitModel(group);
+          v.currentObject=group;v.geometryStats=geometryStats;v.scene.add(group);
+          const canvas=v.renderer?.domElement;
+          const bounds=new THREE.Box3().setFromObject(group);
+          const meshNames=[];
+          group.traverse(child=>{if(child.isMesh)meshNames.push(child.name);});
+          if(canvas){
+            canvas.dataset.modelMeshNames=JSON.stringify(meshNames);
+            canvas.dataset.loadedBoneIds=JSON.stringify(results.map(item=>item.spec.id));
+            canvas.dataset.modelBounds=JSON.stringify({min:bounds.min.toArray(),max:bounds.max.toArray(),size:bounds.getSize(new THREE.Vector3()).toArray()});
+          }
+          setStatus('✅ Brustkorb sichtbar: 24 originale Rippen + Brustbein · 26 Meshes · 9.768 Vertices · 15.130 Dreiecke. Native Spiegel-Transforms erhalten.','success');
+          if(info){
+            info.textContent='Gemeinsame Quellraum-Vorschau des knöchernen Brustkorbs. Alle 12 Rippenpaare bleiben einzeln auswählbar; das Brustbein besteht aus Körper und Handgriff. Die 12 linken Rippen verwenden die originale X-Spiegelung aus ihren GLBs. Knorpel, Gelenkflächenkontakt und klinische Validierung sind nicht enthalten.';
+            info.dataset.meshCount=String(geometryStats.meshCount);
+            info.dataset.vertexCount=String(geometryStats.vertexCount);
+            info.dataset.triangleCount=String(geometryStats.triangleCount);
+            info.dataset.boneCount=String(results.length);
+            info.dataset.fileCount=String(results.length);
+          }
+        }catch(error){
+          if(token===v.loadToken)v.loadToken+=1;
+          if(v.requests)for(const request of v.requests){try{request?.abort?.();}catch(_){}}
+          if(group)disposeModelObject(group);else loaded.forEach(disposeModelObject);
+          if(viewer===v&&!v.disposed){setStatus('Der Brustkorb konnte nicht vollständig geladen werden: '+(error.message||error),'error');if(info)info.textContent='Die Brustkorb-Vorschau blieb unverändert. Ursache: '+(error.message||error);}
+          console.error('HalDo thorax source-space assembly:',error);
+        }finally{
+          if(viewer===v&&token===v.loadToken){v.requests=[];v.request=null;}
+        }
+      }
+
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-spine-segment-load')){loadSpineSegment();return;}
+        if(b.hasAttribute('data-thorax-load')){loadThorax();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
