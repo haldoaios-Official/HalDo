@@ -106,7 +106,7 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
 
   const firstModelPath = await selector.inputValue();
-  assert.match(firstModelPath, /adult_female\\/skull\\.glb$/,
+  assert.match(firstModelPath, /adult_female\/skull\.glb$/,
     'The first local model must be the repository-backed skull GLB');
   const canvas = root.locator('[data-anatomy-view] canvas').first();
   const canvasBox = await canvas.boundingBox();
