@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max – Produkt-Roadmap, Ideenregister und Ausbauplan
 
-**Stand:** 03.12.2026  
-**Basis:** `main` / `985cf96bb2034b450b3bbbb909dd74dec415acec`  
+**Stand:** 04.12.2026  
+**Basis:** aktueller `main`-Stand; Commit/SHA wird vor jeder Änderung neu aus GitHub gelesen  
 **Status dieses Dokuments:** Geplante Anforderungen und Recherche – keine Behauptung, dass die beschriebenen Funktionen bereits implementiert oder freigegeben sind.  
 **Zweck:** Dauerhaftes Projektgedächtnis für neue Ideen, App-Erweiterungen, technische Recherche, Quellen, Prioritäten und nachweisbare Fertigstellung.
 
@@ -669,3 +669,153 @@ Der frühere offene Abnahmepunkt zu explizitem Abbruch ist für den getesteten C
 Jarvis wird als eigene App `jarvis` unter A geführt. Der vollständige A–Z-Zielkatalog, Zuständigkeitsgrenzen und Umsetzungsetappen sind in [docs/HALDO_JARVIS_APP_MASTERPLAN.md](./HALDO_JARVIS_APP_MASTERPLAN.md) ausgelagert. Jarvis soll gemeinsame HalDo-Dienste orchestrieren, statt ihre Funktion oder Daten doppelt zu implementieren.
 
 Der erste Kern deckt nur eine begrenzte lokale Steuerung, App-Routing, Sitzungsaktivität und Skill-Risikostufen ab. Provider-KI, langfristiges Gedächtnis, Smart Home, Kommunikation, Browser-Automation und Gerätezugriffe benötigen jeweils authentifizierte Adapter, Capability-Prüfung, Einwilligung, Bestätigung und eigene Fehler-/Sicherheitstests. Diese Zielpunkte sind geplant, nicht schon verfügbar.
+
+
+## 17. HalDo Connected Device Ecosystem – gemeinsame AI-, Jarvis-, Cyborg-, Router-, Auto- und Kamera-Anforderungen (04.12.2026)
+
+**Auslöser / verbindlicher Nutzerwunsch:** Das Ziel ist ausdrücklich nicht nur drei weitere App-Kacheln, sondern ein gemeinsames HalDo-Ökosystem, in dem AI, Jarvis, Cyborg, Router, Auto und Kameras zusammenarbeiten. Jede tatsächliche Verbindung muss technisch nachgewiesen sein.
+
+**Leitsatz:** Ein HalDo. Funktion vor Optik. Qualität vor Quantität. Nachweis vor Freigabe.
+
+### 17.1 Ein gemeinsames Ökosystem, keine vermischten Apps
+
+| Ebene | Zuständigkeit | Darf nicht vortäuschen |
+|---|---|---|
+| HalDo AI / KI | gemeinsame intelligente Funktionen, Erklärungen, Vorschläge und App-Kontext | kein erreichbarer KI-Provider ohne echte Verbindung |
+| HalDo Jarvis AI Pro Max | persönlicher Assistent, Skills, Befehle, App-Orchestrierung und Berechtigungsprüfung | keine Geräte-, OS- oder Cloudrechte ohne passenden Adapter |
+| HalDo Living AI / Cyborg | Avatar, Identität, Mimik, visuelle Zustände und optionale Sprachdarstellung | Avatar-Animation ist keine Netzwerk-/Geräteverbindung |
+| HalDo Voice Hub / AI Voice Core | gemeinsamer Sprachtransport, Diktat, Vorlesen und Stimmeinstellungen | keine dauerhafte Mikrofonaufnahme ohne Freigabe |
+| HalDo Device Hub | gemeinsame Modul-/Adapterregistrierung, Status, Ereignisse und kontrollierte Aktionen | Registrierung ist kein Pairing und nicht automatisch Live |
+| HalDo JavaScript / Runtime | versionierte Verträge und kontrollierte Modulaufrufe | kein ungeprüftes Ausführen fremden Codes |
+| Eigenständige Fach-Apps | Router, K.I.T.T., Kamera, Arztbuch, Anatomie, Studios usw. halten ihre eigenen fachlichen Daten | keine parallel geführten konkurrierenden Datenspeicher |
+
+Der Device Hub ist eine gemeinsame technische Schnittstelle, aber keine neue App-Kachel und kein Ersatz für die Fach-Apps. Jarvis darf Statusdaten aus dem Hub lesen. Aktionen bleiben standardmäßig gesperrt oder benötigen eine ausdrücklich bestätigte, risikoabhängige Freigabe.
+
+### 17.2 Bereits vorhandene Geräte-Module – Bestand und Grenzen
+
+| App / Dienst | ID | Kategorie | Codepfad auf main | Was derzeit nachweisbar vorhanden ist | Noch nicht nachgewiesen |
+|---|---|---|---|---|---|
+| HalDo Router AI Pro Max Professional | \`router-ai-pro\` | N | \`HalDo/apps/router-ai-pro/\` | Browser-Inventar, Profile, JSON-Import/-Export, manuelle Geräte-/Mesh-Beziehungen, Capability-Modell | native WLAN-/SIM-/Router-/Mesh-Steuerung, automatische LAN-Erkennung, echte Messwerte und Cross-Device-Sync |
+| HalDo Car K.I.T.T. AI Pro Max | \`car-kitt-ai-pro\` | C | \`HalDo/apps/car-kitt/\` | lokale Fahrzeugprofile, Service-/Wartungseinträge, Device-Hub-Registrierung mit inventory-only-Status, read-only Jarvis-Statusskill | OBD-II/CAN/OEM-Livewerte, tatsächliche Fahrzeugverbindung, Fahrzeugsystem-Steuerung und Live-Netzwerkteilung |
+| HalDo Überwachungskamera AI Pro Max | \`security-camera-ai-pro\` | R | \`HalDo/apps/security-camera-ai-pro/\` | lokale autorisierte Kamera-Metadaten, Hersteller/Modell/Standort/Protokoll, sichere Verwaltungs-URL-Validierung, read-only Jarvis-Inventarskill | Discovery/Pairing, Stream, Aufnahme, Bewegungserkennung, PTZ, Gesichtserkennung oder Remote-Konfiguration |
+| HalDo Shared Device Hub | gemeinsamer Dienst, keine eigene Kachel | – | \`HalDo/apps/device-hub/\` | Modul-/Adapterregistrierung, Status-Snapshot, Event-Abonnement, risk-/confirmation-gated Action Contract | Cloud-Pairing, Authentifizierung über Geräte hinweg und echte Hardware-Telemetrie |
+| HalDo Jarvis AI Pro Max | \`jarvis\` | A | \`HalDo/apps/jarvis/\` | eigenständiger lokaler Assistentenkern und kontrollierte Skill-Risikostufen | freie Provider-KI, externe Automationen, Gerätesteuerung und vollständige Jarvis-A–Z-Abnahme |
+
+### 17.3 Router AI – vollständige Zielanforderungen
+
+Die Router-App wird als gemeinsames Netzwerk- und Gerätezentrum ausgebaut. Zielgruppen sind eigene oder ausdrücklich autorisierte Geräte:
+- Router, Modems, Gateways, Access Points, Mesh-Knoten, Repeater und Switches.
+- Smartphones, Tablets, PCs, Laptops, NAS und Drucker.
+- Smart-TVs, IoT-Geräte, Heimgeräte, mobile Geräte und weitere kompatible Hardware.
+- K.I.T.T.-Fahrzeug-/Head-Unit-Verbindungen und autorisierte IP-Kameras, sofern der jeweilige Adapter sie tatsächlich erreicht.
+
+Geplante Funktionsgruppen:
+1. **Verbindungsstatus:** WLAN, Mobilfunk, Ethernet, VPN und andere vom Betriebssystem bereitgestellte Transportwege; lokale Verbindung und Internet-Erreichbarkeit getrennt anzeigen.
+2. **Qualität und Messung:** Durchsatz, Latenz, Jitter, Paketverlust und Verlauf mit Testquelle, Einheit, Zeitstempel, Berechtigung und Datenverbrauch.
+3. **Geräteübersicht:** manuelles Inventar und später echte Discovery/Pairing; jedes Gerät bekommt einen Status wie inventory-only, paired, reachable, unreachable, stale oder unsupported.
+4. **Router- und Mesh-Integration:** ausschließlich dokumentierte, authentifizierte Hersteller-/Standard-APIs; zuerst nur lesende Abfragen, Änderungen erst nach Preview/Bestätigung.
+5. **WLAN-/Mobilfunk-/SIM-Status:** nur über passende native APIs und notwendige Rechte. Keine Behauptung, per Software fehlende Funkhardware oder Frequenzbänder zu erzeugen.
+6. **Profile und Regeln:** Zuhause, Unterwegs, Datensparen, Leistung, Sicherheit und Nutzerprofile; eine automatische Umschaltung darf nur ausgeführt werden, wenn Plattform und Nutzerberechtigung es erlauben.
+7. **Portabilität und Verlauf:** Daten exportieren, importieren, prüfen und lokal löschen können; vertrauliche Zugangsdaten nicht in öffentliche Dateien oder LocalStorage schreiben.
+
+#### WLAN-Client + eigener Hotspot gleichzeitig (STA/AP)
+
+Der Nutzer möchte WLAN und Hotspot parallel verwenden können, sodass das passende Endgerät seine upstream WLAN-Verbindung behält und autorisierte weitere Geräte über einen eigenen Hotspot verbindet. Dieses Ziel ist geräte- und firmwareabhängig.
+
+Verbindliche Unterscheidungen:
+- **STA/AP-Gerätefähigkeit:** Kann das Gerät die Schnittstellenkombination grundsätzlich unterstützen?
+- **Laufzeitstatus:** Sind WLAN-Client, Hotspot und ihre Funkinterfaces im Moment tatsächlich aktiv?
+- **Routing/Uplink:** Wird der Hotspot-Verkehr wirklich über WLAN, Mobilfunk oder einen anderen Uplink weitergeleitet?
+- **Endgeräte:** Welche autorisierten Geräte sind tatsächlich verbunden und erreichbar?
+- **Qualität:** Funktionieren gleichzeitige Transfers stabil, und wie sind Latenz, Durchsatz, Datenverbrauch und Temperatur?
+
+Ein einzelner positiver Capabilities-Check beweist nur die Plattformfähigkeit, keine aktuelle Live-Verbindung. Das Pages-/Browser-Modul bleibt ohne nativen Adapter auf unavailable. Wenn die Kombination nicht unterstützt wird, ist ein separater mobiler Router/Travel-Router/Access Point ein möglicher Alternativweg.
+
+**Android-Implementierungsstand:** \`HalDo/native/android/wifi-capability-adapter/\` nutzt \`WifiManager.isStaApConcurrencySupported()\` auf API 30+. Die Testmatrix prüft supported, unavailable, permission-required und restricted. [CI #47256766174](https://github.com/haldoaios-Official/HalDo/actions/runs/47256766174) bestand mit \`testDebugUnitTest\` und \`assembleDebug\`.
+
+**Noch offen:** Der Android-Code ist ein separates Library-Modul, kein ausgeliefertes HalDo-Android-Programm. Keine abgesicherte JavaScript-Brücke, kein tatsächlicher Hotspotstart, kein aktiver Uplink-/Routingnachweis, keine Client-Erkennung und kein Test auf einem realen Smartphone oder Fahrzeug. Dieser Status darf nicht hochgestuft werden, bis Host-App und Hardwaretests vorliegen.
+
+### 17.4 Car K.I.T.T. – Zielintegration
+
+K.I.T.T. bleibt eine eigenständige Auto-App und kann in Zukunft:
+- den freigegebenen Jarvis-/Voice-/Cyborg-Assistenten als Bedienoberfläche verwenden;
+- den tatsächlichen Netzwerkstatus aus dem Device Hub beziehen;
+- das Smartphone, die Head Unit oder einen eigenen mobilen Router als getrennte Netzwerkknoten darstellen;
+- Fahrzeugprofile, Servicehistorie und später erlaubte Live-Telemetrie getrennt verwalten;
+- nur nachgewiesene Fahrzeugadapter und ausdrücklich autorisierte Datenquellen anzeigen.
+
+Spätere OBD-II-, CAN-, OEM-, Android-Auto-/CarPlay- oder Fahrzeugaktionen sind eigene Integrationsprojekte mit Hardware-, Hersteller-, Plattform- und Sicherheitsprüfung. Die Browser-App darf keine Fahrzeugwerte simulieren. Kritische Fahrzeugfunktionen wie Bremsen, Lenkung, Antrieb oder Fernstart sind nicht Bestandteil einer ungesicherten Browser-/Jarvis-Steuerung. Die Bedienung muss Ablenkung vermeiden; komplexe Tätigkeiten werden während der Fahrt nicht angeboten.
+
+### 17.5 Überwachungskamera – Zielintegration
+
+Die Kamera-App verwaltet ausschließlich eigene bzw. ausdrücklich autorisierte Geräte. Langfristige Anforderungen:
+- sichere Kamera-Verbindung und Verbindungsstatus;
+- Live-Bild/Stream über einen bewiesenen und geschützten Gateway-Weg;
+- unterstützte ONVIF-/RTSP-/HLS-/WebRTC-/Hersteller-Adapter;
+- Nutzerkontrolle über Aufnahme, Benachrichtigung, Aufbewahrung und Löschen;
+- später getrennt geprüfte Bewegungserkennung, PTZ und Analytik;
+- Status/Benachrichtigungen an Jarvis und das Device Hub nur mit passenden Berechtigungen.
+
+Kamerapasswörter, Tokens und RTSP-Zugangsdaten gehören nicht in öffentliche JavaScript-Dateien, URLs oder ungeschützten Browser-Speicher. Heimliche Überwachung, Umgehung von Authentifizierung und Zugriffe auf fremde Kameras sind ausgeschlossen. Ein Kamera-Inventareintrag bedeutet weder Pairing noch einen funktionierenden Stream.
+
+### 17.6 Gemeinsame Bedienung: Blick, Gesicht, Kopf und Hände
+
+Der Nutzer hat zusätzlich gewünscht, HalDo AI OS und seine A–Z-Apps mit Blick, Gesicht, Kopf und Händen bedienen zu können. Geplante Interaktionen:
+- auswählen, öffnen, schließen und wechseln von Apps und Fenstern;
+- Jarvis/Cyborg ansprechen und Interaktionen auslösen;
+- Text diktieren/schreiben und Eingaben bestätigen;
+- Inhalte vergrößern/verkleinern, Ansichten bewegen und zurücksetzen;
+- Gesten für Zeiger/Fokus/Scrollen/Zoom, sofern Sensor und Plattform die Erkennung unterstützen;
+- Alternativbedienung per Tastatur, Touch, Maus und Sprache.
+
+Dies ist eine geplante plattformübergreifende Bedienebene und keine bereits vorhandene universelle Gestensteuerung. Kamera-/Mikrofon-/Eye-Tracking-Berechtigungen müssen einzeln angefragt, sichtbar angezeigt und jederzeit widerrufbar sein. Tests müssen Fehlauslösungen, Lichtverhältnisse, Sensorverlust, Privatsphäre, Barrierefreiheit und reduzierte Bewegung abdecken.
+
+### 17.7 Weitere ausdrücklich gewünschte Apps
+
+Folgende Produktwünsche sind zusätzlich festzuhalten. Sie bleiben geplant und dürfen vor Registry-/A–Z-/Launcher-Prüfung nicht als vorhandene Apps oder Fake-Kacheln ausgegeben werden:
+
+| Gewünschter Name | Vorläufiger A–Z-Bereich | Status | Planungsumfang |
+|---|---|---|---|
+| HalDo Anwälte App Pro | A – vorbehaltlich Live-Mapping | Geplant, nicht registriert | Fall-/Mandatsorganisation, Dokumente, Recherche und Fristen; keine unlizenzierte Rechtsberatung oder Vertretung vortäuschen |
+| HalDo Gesetze App Pro | G – vorbehaltlich Live-Mapping | Geplant, nicht registriert | Gesetzesquellen, Fassungen, Geltungsbereich, Änderungsverlauf, Querverweise und belastbare Quellen |
+| HalDo Logo und Patent App Pro | L – vorbehaltlich Live-Mapping | Geplant, nicht registriert | Logo-/Marken-/Patententwürfe, Recherche, Asset-/Versionenregister und Dokumentation; keine Garantie der Schutzfähigkeit |
+| HalDo AppStore App Pro | A – vorbehaltlich Live-Mapping | Geplant als Ausbau des bestehenden Stores | bestehende Registry/AppStore-Funktion prüfen und erweitern; keine doppelte Store-/Installationsarchitektur erzeugen |
+
+### 17.8 Gemeinsame Daten-, Rechte- und Fehlerregeln
+
+- Apps bleiben getrennt, besitzen je eine stabile ID und eine kanonische Implementierung.
+- Device Hub speichert keine Kopien der Fach-App-Daten; er transportiert nur die minimal notwendigen Status-/Ereignisfelder.
+- Jede Beobachtung enthält Quelle, Zeitstempel, Verfügbarkeits-/Vertrauenszustand und – wo sinnvoll – Einheit.
+- Zustände unterscheiden klar: geplant, inventory-only, paired, reachable, live, permission-required, restricted, unavailable, stale und error. Die Begriffe werden nicht synonym verwendet.
+- Secrets bleiben in geeigneten nativen Secure-Storage-Systemen oder in einem abgesicherten Backend; keine Schlüssel, Tokens, WLAN-PSKs, SIM-PIN/PUK oder Kamera-Zugangsdaten in GitHub/LocalStorage/URLs/Logs.
+- Lesezugriff ist Standard. Aktionen erhalten safe/confirm/blocked, Vorschau, Bestätigung, Ergebnis und Rollback-Plan, sofern technisch verfügbar.
+- Nutzer kann jedes Pairing, jede Berechtigung und jeden verbundenen Adapter widerrufen.
+- Fehler, Offline-Zustand, Timeout, beschädigte Daten, fehlende Berechtigung und Geräteverlust erhalten sichtbare Meldungen; keine Erfolgsmeldung, solange der Host den Erfolg nicht bestätigt hat.
+
+### 17.9 Konkrete Umsetzungsetappen
+
+1. **Dokumentation/Bestand:** Masterplan, diese Roadmap, Device-Hub-Vertrag, A–Z-Inventar und Acceptance Gate synchron halten.
+2. **Android Host:** native Host-App/Buildziel und Origin-/Frame-begrenzte Brücke konzipieren; keine pauschale JavaScript-Interface-Freigabe an beliebige Inhalte.
+3. **Read-only Networking:** aktive Network-/Uplink-/Hotspotzustände getrennt erfassen, mit Berechtigungs- und Fehlerfällen testen.
+4. **Echtes STA/AP:** Plattformfähigkeit, Laufzeitbetrieb, Routing und reale parallele Datenübertragung getrennt auf konkreter Hardware prüfen.
+5. **Router-/Mesh-Adapter:** zuerst konkret vorhandene und autorisierte Modelle; offizielle Protokolle/Hersteller-APIs und sichere Zugangsdatenbehandlung.
+6. **K.I.T.T.-Adapter:** nur auf tatsächlich verfügbare Auto-/Head-Unit-/OBD-/OEM-Schnittstellen aufbauen.
+7. **Kamera-Adapter:** zuerst geschützte Discovery/Statusabfrage, dann Stream-Gateway, danach optionale Aufnahme-/Eventfunktionen.
+8. **Jarvis/Cyborg:** read-only App-/Device-Kontext erweitern; risikoreiche Aktionen bleiben separat gesichert.
+9. **Multimodale Bedienung:** Blick-/Kopf-/Hand-/Gesichtsadapter mit expliziter Einwilligung und eigener Sensor-Testmatrix.
+10. **Release:** jede App einzeln durch das zentrale Acceptance Gate führen; keine pauschale Ökosystem-Freigabe wegen eines erfolgreichen Einzeltests.
+
+### 17.10 Abnahmekriterien für echte Verbindungen
+
+Eine Verbindung zählt erst als bewiesen, wenn:
+1. der Adapter auf der Zielplattform installiert/geladen und eindeutig identifiziert ist;
+2. Berechtigungen und Scope geprüft sind;
+3. echte Quelle, Gerät und Zeitstempel vorliegen;
+4. ein wiederholbarer Lese-/Verbindungstest erfolgreich ist;
+5. Offline-, Permission-denied-, Timeout- und Disconnect-Fälle korrekt behandelt werden;
+6. Nutzerstatus und Messwerte keine erfundenen Daten enthalten;
+7. Datenminimierung, Secret-Schutz und Widerruf geprüft sind;
+8. das Verhalten im echten Zielgerät/Netz reproduziert wurde;
+9. CI-/Browser-/Native-Testberichte auf genau den geprüften Commit verweisen.
+
+**Status dieses Abschnitts:** Produktwünsche und Architektur sind dokumentiert. Die Geräte-Apps haben begrenzte Browser-Grundfunktionen; der Android-Fähigkeitsadapter hat einen bestandenen Build-/Mapping-Test. Eine echte, durchgängige Router–Telefon/Hotspot–Auto–Kamera-Verbindung ist noch nicht nachgewiesen und daher nicht freigegeben.
