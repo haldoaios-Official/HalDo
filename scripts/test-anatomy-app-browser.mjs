@@ -150,6 +150,21 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The complete system must render in the existing WebGL canvas');
 
+  await systemSelect.selectOption('skeletal');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'The complete male skeletal system must load through the same viewer.');
+  const maleSkeletalInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(maleSkeletalInfo, /Human-Atlas male · skeletal/);
+  assert.match(maleSkeletalInfo, /296 Strukturen/);
+  assert.match(maleSkeletalInfo, /338\.056 Dreiecke/);
+  assert.match(maleSkeletalInfo, /9 geprüfte Chunks/);
+  assert.match(maleSkeletalInfo, /SHA-256 verifiziert/);
+
   await editionSelect.selectOption('female');
   await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
   await systemSelect.locator('option[value="donor-muscle"]').waitFor({state:'attached',timeout:15000});
@@ -238,6 +253,7 @@ try {
   console.log('PASS First local GLB loads and renders in WebGL.');
   console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
   console.log('PASS Complete male urinary system loads with chunk SHA-256 verification.');
+  console.log('PASS Complete male skeletal system loads: 296 structures / 9 verified chunks.');
   console.log('PASS Female-only borrowed, donor-muscle and pregnancy groups remain independently selectable.');
   console.log('PASS Female skeletal system loads: 65 structures / 2 verified chunks.');
   console.log('PASS Female donor-muscle loads separately: 76 structures / 2 verified chunks.');
@@ -245,7 +261,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 13/13 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 14/14 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
