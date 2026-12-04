@@ -6,6 +6,6 @@ Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jede
 - `video-studio-pro/` – Videostudio
 - `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose
 - `jarvis/` – eigenständiger Sprach-/Skill-Assistent mit Freigabestufen
-- `router-ai-pro/` – technische Spezifikation für HalDo Router AI Pro Max Professional; **Planung, noch keine registrierte oder freigegebene App**
+- `router-ai-pro/` – HalDo Router AI Pro Max Professional: plattformneutraler Network Core, Browser-Oberfläche, lokales eigenes Geräteinventar und Präferenzprofile; native WLAN-/Mobilfunk-/Routersteuerung bleibt bis zu geprüften Plattform-Adaptern offen
 
-Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launcher-Integration ergänzt. Eine Spezifikationsdatei allein gilt ausdrücklich nicht als fertige oder nutzbare App.
+Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launcher-Integration ergänzt. Ein Registry-Eintrag oder eine Browser-Oberfläche allein gilt ausdrücklich nicht als vollständige native Netzwerksteuerung oder als vollständig freigegebene App.
