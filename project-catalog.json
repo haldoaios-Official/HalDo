@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "e7eae8e67708577873eb1ec987cf76a81f222c90",
+    "commit": "e4592778ac0b968d0d6e4dfe915d7cc6594f1e41",
     "ref": "main"
   },
   "fileCount": 832,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3799
+      "size": 4503
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -71,7 +71,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 762
+      "size": 1157
     },
     {
       "path": "ai-avatar.js",
@@ -183,7 +183,7 @@
       "type": "Markdown",
       "area": "Medien und Assets",
       "status": "repository-file",
-      "size": 2130
+      "size": 2842
     },
     {
       "path": "assets/images/README.md",
@@ -330,7 +330,7 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 606
+      "size": 622
     },
     {
       "path": "chat.js",
@@ -463,21 +463,21 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 14001
+      "size": 27276
     },
     {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 9502
+      "size": 24968
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 18596
+      "size": 35302
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
@@ -498,7 +498,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 4577
+      "size": 6925
     },
     {
       "path": "docs/HALDO_JARVIS_APP_MASTERPLAN.md",
@@ -512,14 +512,14 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 13692
+      "size": 16104
     },
     {
       "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 75745
+      "size": 108790
     },
     {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
@@ -547,7 +547,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 11256
+      "size": 11730
     },
     {
       "path": "docs/visual-identity/README.md",
@@ -687,7 +687,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 54186
+      "size": 77678
     },
     {
       "path": "haldo-ai-chat.js",
@@ -806,7 +806,7 @@
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "loaded-in-shell",
-      "size": 30306
+      "size": 30344
     },
     {
       "path": "HalDo/apps/jarvis/README.md",
@@ -827,14 +827,14 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 69464
+      "size": 69529
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
       "type": "Markdown",
       "area": "HalDo Musik Studio Pro",
       "status": "documentation",
-      "size": 1456
+      "size": 3363
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -848,7 +848,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 603
+      "size": 3300
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -897,7 +897,7 @@
       "type": "JavaScript",
       "area": "HalDo System Center Pro",
       "status": "loaded-in-shell",
-      "size": 66064
+      "size": 66974
     },
     {
       "path": "HalDo/apps/system-center/README.md",
@@ -988,7 +988,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 1810
+      "size": 4313
     },
     {
       "path": "heatmap.js",
@@ -1065,7 +1065,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1004523
+      "size": 1005286
     },
     {
       "path": "init.js",
@@ -1226,7 +1226,7 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 2200
+      "size": 2250
     },
     {
       "path": "logo.png",
@@ -5041,7 +5041,7 @@
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
-      "size": 606
+      "size": 622
     },
     {
       "path": "models/custom-loader.js",
@@ -5062,7 +5062,7 @@
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
-      "size": 2200
+      "size": 2250
     },
     {
       "path": "models/package.js",
@@ -5216,7 +5216,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 3128
+      "size": 3896
     },
     {
       "path": "rechner.js",
@@ -5349,21 +5349,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8520
+      "size": 10152
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11075
+      "size": 14301
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5088
+      "size": 5156
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
@@ -5405,7 +5405,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7303
+      "size": 7547
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
