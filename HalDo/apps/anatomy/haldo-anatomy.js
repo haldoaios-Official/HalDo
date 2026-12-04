@@ -32,7 +32,8 @@
     const modelLabels={
       'models/adult_male/adult_female/skull.glb':'Schädel',
       'models/adult_male/c1_atlas.glb':'Atlas (C1) · 1. Halswirbel',
-      'models/adult_male/c2.glb':'Axis (C2) · 2. Halswirbel'
+      'models/adult_male/c2.glb':'Axis (C2) · 2. Halswirbel',
+      'models/adult_male/c3.glb':'C3 · 3. Halswirbel'
     };
     const modelLabel=path=>modelLabels[path]||path.split('/').pop();
     const organInfo=[
