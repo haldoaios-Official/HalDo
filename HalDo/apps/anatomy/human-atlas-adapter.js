@@ -415,6 +415,96 @@ export async function fetchHumanAtlasChunk(atlas, chunkIndex, options = {}) {
   throw lastError || new Error('Human-Atlas chunk could not be loaded.');
 }
 
+
+export async function loadHumanAtlasSystem(options = {}) {
+  if (!options.manifestUrl) throw new TypeError('manifestUrl is required.');
+  if (!options.assetBaseUrl) throw new TypeError('assetBaseUrl is required.');
+  if (typeof options.system !== 'string' || !options.system.trim()) {
+    throw new TypeError('A Human-Atlas system id is required.');
+  }
+  const atlas = await fetchHumanAtlasManifest(options.manifestUrl, options);
+  const edition = options.edition || atlas.sex;
+  const validation = validateHumanAtlasManifest(atlas, { edition });
+  if (!validation.valid) {
+    throw new Error('Invalid Human-Atlas edition contract: ' + validation.errors.join('; '));
+  }
+  const selectedParts = atlas.parts.filter(part => part.system === options.system);
+  if (!selectedParts.length) {
+    throw new Error('Human-Atlas system has no parts in the selected edition: ' + options.system);
+  }
+
+  const partsByChunk = new Map();
+  for (const part of selectedParts) {
+    if (!partsByChunk.has(part.chunk)) partsByChunk.set(part.chunk, []);
+    partsByChunk.get(part.chunk).push(part);
+  }
+
+  const loadedParts = [];
+  let loadedChunks = 0;
+  options.onProgress?.({
+    stage: 'manifest-ready',
+    edition,
+    system: options.system,
+    partsTotal: selectedParts.length,
+    chunksTotal: partsByChunk.size
+  });
+
+  for (const [chunkIndex, chunkParts] of partsByChunk) {
+    if (options.signal?.aborted) throw options.signal.reason || new Error('Human-Atlas system load aborted.');
+    const integrity = options.integrityManifest?.editions?.[atlas.sex]?.chunks?.[chunkIndex] ||
+      (options.integrity?.index === chunkIndex ? options.integrity : null);
+    if (options.requireIntegrity && !integrity) {
+      throw new Error('Pinned SHA-256 entry is missing for ' + atlas.sex + ' chunk ' + chunkIndex + '.');
+    }
+    options.onProgress?.({
+      stage: 'chunk-start',
+      edition,
+      system: options.system,
+      chunkIndex,
+      chunksLoaded: loadedChunks,
+      chunksTotal: partsByChunk.size
+    });
+    const chunkBytes = await fetchHumanAtlasChunk(atlas, chunkIndex, {
+      ...options,
+      integrity
+    });
+    loadedChunks += 1;
+    for (const part of chunkParts) {
+      if (options.signal?.aborted) throw options.signal.reason || new Error('Human-Atlas system load aborted.');
+      const data = createHumanAtlasPartData(atlas, part.id, chunkBytes, options);
+      loadedParts.push({ part, data });
+      options.onProgress?.({
+        stage: 'part-ready',
+        edition,
+        system: options.system,
+        partId: part.id,
+        partsLoaded: loadedParts.length,
+        partsTotal: selectedParts.length,
+        chunksLoaded: loadedChunks,
+        chunksTotal: partsByChunk.size
+      });
+    }
+    options.onProgress?.({
+      stage: 'chunk-ready',
+      edition,
+      system: options.system,
+      chunkIndex,
+      chunksLoaded: loadedChunks,
+      chunksTotal: partsByChunk.size
+    });
+  }
+
+  return {
+    atlas,
+    edition,
+    system: options.system,
+    partCount: loadedParts.length,
+    chunkCount: loadedChunks,
+    triangleCount: loadedParts.reduce((sum, item) => sum + item.data.triangleCount, 0),
+    parts: loadedParts
+  };
+}
+
 export async function loadHumanAtlasPart(options = {}) {
   if (!options.manifestUrl) throw new TypeError('manifestUrl is required.');
   if (!options.assetBaseUrl) throw new TypeError('assetBaseUrl is required.');
