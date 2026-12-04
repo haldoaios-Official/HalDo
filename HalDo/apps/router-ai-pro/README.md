@@ -158,11 +158,12 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 **Status nach dem ersten Code-Schritt: Browser-Modul integriert; native Hardwaresteuerung, automatische Verbindungsauswahl, LAN-Erkennung und Cloud-Synchronisierung nicht freigegeben.**
 
 ### Browser-Testnachweis
-- GitHub Actions: **18/18 Router-AI-Prüfschritte bestanden** auf Code-Test-Commit `e636f33eb865fe0ac355945e3d3fea2406712730`.
-- Vollständiger Lauf einschließlich Live-Pages-Smoke, Registry-/Abnahme-/A–Z- und System-Center-Regression: https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811
-- Erfolgreiche GitHub-Pages-Bereitstellung desselben Code-Teststands: https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229
-- Geprüft wurden Haupt-Shell/Launcher, Registry/N-Kategorie, Gerätegraph Router/Mesh/Laptop, Zyklusvermeidung, Löschen von Elternknoten, URL-Geheimnisprüfung, JSON-Import/-Export, lokale Speicher-Sanitization, Profile, Capability-Grenzen, keine ungefragte Standortabfrage und Browserfehler.
-- Der Pages-Smoke-Test bestätigte HTTP 200 für beide Router-AI-Dateien und das Öffnen des ausgelieferten App-Fensters.
+- GitHub Actions: **25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Prüfschritte bestanden** auf Code-Test-Commit `4affa5c19009fa9cffcba77e63096453138e7639`.
+- Vollständiger Lauf einschließlich Live-Pages-Smoke, Registry-/Abnahme-/A–Z- und System-Center-Regression: https://github.com/haldoaios-Official/HalDo/actions/runs/47254109564
+- Erfolgreiche GitHub-Pages-Bereitstellung desselben Code-Teststands: https://github.com/haldoaios-Official/HalDo/actions/runs/47254108966
+- Geprüft wurden Haupt-Shell/Launcher, Registry und A–Z, Router-/Mesh-/Laptop-Gerätegraph, Zyklusvermeidung, LocalStorage-Sanitization, JSON-Import/-Export, Device-Hub-Aktionsrechte, Jarvis read-only Skills, Living-Identity-/Cyborg-Avatarzustände, K.I.T.T.-Fahrzeug-/Wartungsprofil, Kamera-Inventar, sichere URL-Validierung und keine ungefragte Standortabfrage.
+- Der Pages-Smoke-Test bestätigte HTTP 200 für Network Core, Device Hub, Jarvis Bridge, K.I.T.T. und Security Camera sowie das Öffnen aller drei Geräte-Apps.
+- Router AI und K.I.T.T. steuern die echte `H.LivingIdentity`-Schnittstelle ausschließlich für erlaubte visuelle Zustände; unbekannte Zustände werden abgewiesen. Dieser Avatar-Zugriff erteilt keine Netzwerk-, Fahrzeug- oder Kamerarechte.
 - Dieser begrenzte Test belegt ausschließlich die genannten Browserabläufe; native Funk-, SIM-, Router-, Mesh- und Geräte-Steuerung ist damit nicht nachgewiesen.
 
 ## Implementierte Browser-Stufe
