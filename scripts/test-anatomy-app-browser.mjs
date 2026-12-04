@@ -656,6 +656,22 @@ try {
     const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
     return top===button||button.contains(top);
   });
+  if(!spineButtonHit){
+    const diagnostics=await page.evaluate(()=>{
+      const root=[...document.querySelectorAll('.hdx-root')].at(-1);
+      const button=root?.querySelector('[data-spine-segment-load]');
+      const toolbar=root?.querySelector('.hdx-anatomy-toolbar');
+      const host=root?.querySelector('[data-anatomy-view]');
+      const canvas=host?.querySelector('canvas');
+      const rect=element=>{if(!element)return null;const r=element.getBoundingClientRect();const c=getComputedStyle(element);return{x:r.x,y:r.y,width:r.width,height:r.height,position:c.position,zIndex:c.zIndex,display:c.display,pointerEvents:c.pointerEvents,transform:c.transform};};
+      const b=button?.getBoundingClientRect();
+      const top=b?document.elementFromPoint(b.left+b.width/2,b.top+b.height/2):null;
+      const chain=[];let node=top;while(node&&chain.length<8){chain.push({tag:node.tagName,id:node.id,className:String(node.className||''),rect:rect(node)});node=node.parentElement;}
+      return{scroll:{x:window.scrollX,y:window.scrollY},button:rect(button),toolbar:rect(toolbar),host:rect(host),canvas:rect(canvas),topElement:chain};
+    });
+    console.log('ANATOMY SPINE TOOLBAR HIT DIAGNOSTICS: '+JSON.stringify(diagnostics));
+    await page.screenshot({path:path.join(ROOT,'anatomy-toolbar-hit-failure.png'),fullPage:true});
+  }
   assert.equal(spineButtonHit,true,'Spine assembly toolbar button must receive pointer events above the WebGL canvas.');
   await root.locator('[data-spine-segment-load]').click();
   await page.waitForFunction(() => {
