@@ -158,7 +158,7 @@
         '<button class="danger" data-hrp-delete="' + escapeHtml(device.id) + '">Entfernen</button></div></div>';
     }).join('') : '<div class="hrp-empty">Noch keine eigenen Geräte eingetragen. Füge hier deine Router, Mesh-Knoten, Repeater und Netzwerkadapter hinzu.</div>';
 
-    return '<div class="hrp-card"><h3>Eigene Netzwerk-Hardware verwalten</h3><form data-hrp-device-form>' +
+    return '<div class="hrp-card"><h3>Eigene Netzwerk-Hardware verwalten</h3><div class="hrp-row"><button type="button" data-hrp-export>Inventar exportieren</button><label class="hrp-label">JSON-Inventar importieren <input data-hrp-import type="file" accept="application/json,.json"></label></div><form data-hrp-device-form>' +
       '<input type="hidden" name="id" value="">' +
       '<label class="hrp-label">Gerätename *</label><input class="hrp-field" name="name" maxlength="80" required placeholder="z. B. Heimrouter Wohnzimmer">' +
       '<div class="hrp-grid"><div><label class="hrp-label">Gerätetyp</label><select class="hrp-field" name="type">' + options + '</select></div>' +
@@ -185,6 +185,73 @@
       '<div class="hrp-card"><h3>Native Adapter-Schnittstelle</h3><p class="hrp-muted">Registrierte Adapter: ' +
       escapeHtml(Core.getRegisteredAdapters().map(function (item) { return item.id + ' (' + item.platform + ')'; }).join(', ')) +
       '. Native Adapter müssen Messwerte mit Quelle, Zeitstempel und Berechtigungsstatus liefern. Ein Browser-Stub gilt nicht als Hardware-Nachweis.</p></div>';
+  }
+
+  function exportInventory() {
+    var payload = { schemaVersion: 1, exportedAt: new Date().toISOString(), devices: memoryState.devices };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = global.URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'haldo-router-ai-inventory.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    global.setTimeout(function () { global.URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function normalizeImportedDevice(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    var type = String(raw.type || '');
+    var location = typeof raw.location === 'string' ? raw.location.trim() : '';
+    var notes = typeof raw.notes === 'string' ? raw.notes.trim() : '';
+    if (!name || name.length > 80 || DEVICE_TYPES.indexOf(type) === -1 ||
+        location.length > 80 || notes.length > 240) return null;
+    var managementUrl = '';
+    try { managementUrl = safeManagementUrl(raw.managementUrl || raw.url || ''); }
+    catch (_) { return null; }
+    return {
+      id: typeof raw.id === 'string' && raw.id.length <= 80 ? raw.id : uid(),
+      name: name, type: type, location: location, notes: notes,
+      managementUrl: managementUrl,
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async function importInventory(file) {
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      notify('Die JSON-Datei ist größer als 1 MiB und wurde nicht importiert.', 'warning');
+      return;
+    }
+    try {
+      var parsed = JSON.parse(await file.text());
+      var records = Array.isArray(parsed) ? parsed : parsed && parsed.devices;
+      if (!Array.isArray(records) || records.length > 250) throw new Error('Die Datei muss ein Gerätearray mit höchstens 250 Einträgen enthalten.');
+      var next = memoryState.devices.slice();
+      var imported = 0;
+      var skipped = 0;
+      records.forEach(function (raw) {
+        var item = normalizeImportedDevice(raw);
+        if (!item) { skipped += 1; return; }
+        if (next.some(function (current) { return current.id === item.id; })) item.id = uid();
+        next.push(item);
+        imported += 1;
+      });
+      if (!writeState({ devices: next.slice(0, 250), profile: memoryState.profile })) {
+        notify('Import konnte nicht lokal gespeichert werden.', 'error');
+        return;
+      }
+      notify(imported + ' Gerät(e) importiert; ' + skipped + ' ungültige Einträge übersprungen. Zugangsdaten wurden nicht übernommen.', 'success');
+      if (activeRoot && activeRoot.isConnected) {
+        var tabButton = activeRoot.querySelector('[data-hrp-tab="devices"]');
+        if (tabButton) tabButton.click();
+      }
+    } catch (error) {
+      notify('JSON-Import fehlgeschlagen: ' + error.message, 'error');
+    }
   }
 
   function mount(root) {
@@ -270,9 +337,17 @@
         if (!writeState({ devices: remaining, profile: memoryState.profile })) notify('Entfernen konnte nicht gespeichert werden.', 'error');
         tab = 'devices'; render(); return;
       }
+      if (button.hasAttribute('data-hrp-export')) { exportInventory(); return; }
       if (button.dataset.hrpManage) {
         var target = memoryState.devices.find(function (item) { return item.id === button.dataset.hrpManage; });
         if (target && target.managementUrl) global.open(target.managementUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+
+    root.addEventListener('change', function (event) {
+      if (event.target.matches('[data-hrp-import]')) {
+        importInventory(event.target.files && event.target.files[0]);
+        event.target.value = '';
       }
     });
 
