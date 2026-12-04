@@ -125,6 +125,9 @@ export function decodeHumanAtlasPart(manifest, partId, chunkInput) {
 
   const buffer = bytes.buffer;
   const base = bytes.byteOffset;
+  if ((base + part.positions) % 4 !== 0 || (base + part.indices) % 4 !== 0 || (base + part.normals) % 2 !== 0) {
+    throw new Error('Chunk view is not aligned for the Human Atlas typed buffers.');
+  }
   const positionsLength = part.vertexCount * 3;
   const normalsLength = part.vertexCount * 3;
   const indicesLength = part.indexCount;
