@@ -104,10 +104,10 @@ try{
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
-  assert.equal(await appRoot.getByText('Bestätigung',{exact:true}).count(), 2,
-    'The skill list must show both explicit confirmation-gated skills.');
-  assert.equal(await appRoot.getByText('Gesperrt',{exact:true}).count(), 2,
-    'The skill list must show both explicitly blocked skills.');
+  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.confirm').count(), 2,
+    'The skill list must show both explicit confirmation-gated skill badges.');
+  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.blocked').count(), 2,
+    'The skill list must show both explicitly blocked skill badges.');
   pass('Die Skill-Oberfläche zeigt Fähigkeiten samt Risikostufen einschließlich beider Bestätigungs- und Sperrregeln.');
   await page.evaluate(() => {
     const voice=window.HalDo.VoiceHub;
