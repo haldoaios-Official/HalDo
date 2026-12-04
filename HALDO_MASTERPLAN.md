@@ -621,3 +621,54 @@ Die endgültigen App-IDs und A–Z-Kategorien werden erst nach Prüfung der aktu
 
 **Nächste Priorität im gemeinsamen Geräteökosystem:** zuerst einen sicheren Android-Host und eine eng begrenzte, authentifizierte JavaScript-Brücke für lesende Statusdaten definieren; danach echte Geräte-/Netzwerkzustände auf einem konkreten Gerät testen. Erst anschließend K.I.T.T.-, Kamera- und Router-Liveadapter einzeln ergänzen.
 
+
+
+## 17. Welcome, goldener Engel und persönliche HalDo-Identität (04.12.2026)
+
+Die verbindlichen Welcome-/Bild-/Voice-Anforderungen stehen in [docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md](./docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md). Der aktuelle Bildstatus steht in [docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md](./docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md).
+
+**Bereits auf main vorhanden:**
+- \`index.html\` v161 zeigt einen universellen System-Welcome und dynamische App-Begrüßungen mit App-Name/Beschreibung und dem unveränderten Original \`logo.png\`.
+- Die SVG-Flügel-/Halo-/Goldtypografie sind Bestandteil des Welcome-Kerns.
+- \`js/haldo-welcome-motion.js\` v163 ergänzt goldene Sonne, Lichtkranz, Partikel und animierte Flügel.
+- \`js/haldo-angel-emblem.js\` v164 ergänzt eine goldene Aura/den Emblem-Ring um das Original-Porträt.
+- \`H.Launch\` wird über den Welcome-Wrapper geleitet; direkte interne Fensteraufrufe müssen separat geprüft werden.
+
+**Noch offen:** vier persönliche Referenzfotos sind im Avatar-Register als gespeicherte Referenzen dokumentiert, aber die Original-JPEG-Binärdateien sind noch nicht im öffentlichen GitHub-Dateibaum. \`logo.png\` ist weiterhin das einzige öffentliche Originalporträt im Welcome. Ein fotorealistischer, persönlicher Engel-/Human-/Android-/Cyborg-Avatar, echte 3D-Rigging-/Lippensynchronisation, persönliche Stimme sowie ein vollständiger mehrsprachiger TTS/STT-Dienst sind nicht freigegeben.
+
+**Verbindliche Regel:** \`logo.png\` nicht überschreiben. Persönliche Referenzfotos, 2D-/3D-Ableitungen und Webvarianten bleiben getrennte Assets mit Quelle, Freigabe und Einsatzort. Private Voice- und Porträt-Rohdaten werden nicht ohne geschützte Ablage öffentlich gespeichert.
+
+## 18. HalDo 3D Anatomie Pro Max Professional – exakter Befund und Ausbauziel (04.12.2026)
+
+Der vollständige anatomische Ausbau ist in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md) spezifiziert. Die fachliche Roadmap und Quellen befinden sich in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md), Abschnitte 3 und 19.
+
+**Ist-Befund:**
+- Der aktive Viewer in \`index.html\` hat aktuell nur 11 ausgewählte GLB-Pfade aus dem Halswirbel-/Wirbelsäulenbereich. Die Organ-Karten sind statische Lerntexte, keine 3D-Organe.
+- \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek.
+- Der rekursiv gezählte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 männliche Einzelteile, 179 weiblich einsortierte Einzelteile und 178 Einzelteile im Verzeichnis \`adult_female/baby.glb/\`. Das ist ein Knochen-Teilebestand und kein vollständiger menschlicher Körper.
+- \`models/manifest.json\` und \`models/sources.json\` fehlen. Ohne Asset-/Lizenzbeleg darf kein Profil als vollständig bereit markiert werden.
+- Ein nachgewiesener weiblicher Profilpfadfehler wurde in \`catalog.js\`/ \`models/catalog.js\` korrigiert; beide Loader verwenden jetzt den jeweiligen gemeinsamen Katalogpfad.
+- Der neue Test \`scripts/test-anatomy-model-catalog-paths.mjs\` prüft die Profile-/Loaderpfade. Der Inventar-/Anatomie-CI-Workflow führt diesen Test vor den Launcher-/Browser-Tests aus.
+
+**Ziel:** vollständige erwachsene männliche und weibliche Körper mit Haut/ohne Haut, Schichten, Faszien, Fett, Muskelgruppen, vollständigem Skelett, Gelenken, Organen, Gefäßen, Nerven und allen relevanten Organsystemen; zusätzliche Kinder-/Säuglingsprofile ausschließlich mit passenden Altersmodellen. Die persönliche HalDo-Männerfigur erhält eine separate Gesicht-/Avatar-Schicht auf einem anatomisch geprüften Modell und wird nicht als individueller medizinischer Körperscan dargestellt.
+
+**Quellenrecherche:** BodyParts3D 4.0/DBCLS gibt einen aktuellen CC BY 4.0-Lizenzhinweis mit Attribution heraus; HRA/HuBMAP stellt strukturierte Referenzobjekte bereit; Z-Anatomy enthält CC BY-SA 4.0-Material, aber auch einzelne Assets mit abweichenden NC-Lizenzen. Es gilt Asset-genaue Rechteprüfung, keine pauschale Lizenzzuordnung.
+
+## 19. HalDo Musik Studio Pro Max Professional – KI-Songproduktion und vollständige DAW (04.12.2026)
+
+Der vollständige Funktionsplan, aktuelle Ist-Stand, Sprach-/Instrumentenmatrix und Modellkandidat sind in [docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md](./docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md) sowie im Produkt-Roadmap-Backlog, Abschnitte 5, 15, 17 und 20 dokumentiert.
+
+**Aktuell auf main vorhanden:** acht Synth-/Drum-Spuren, 16-Step-Sequencer, Piano Roll, Patternverwaltung, acht Takte Arrangement, Web Audio Wiedergabe, Mixer, Delay/Reverb, Audio-Dateiimport in IndexedDB, WAV- und MIDI-Export, Autosave und ZIP-Projekttransfer mit Audiodateien. Ein veralteter Hinweis im Audio-Dateien-Tab, dass ZIP-Transfer erst später käme, wurde korrigiert.
+
+**Noch nicht vorhanden/nicht nachgewiesen:** KI-Song-Generierung, umfassende Sample-/Soundfont-Instrumente, Mikrofon-/Line-Aufnahme, echtes MIDI-Input, MIDI-Import, echte Gesangsspuren, persönliche Voice-Generation, Duett/Chor, professionelle EQ-/Kompressor-/Automation-/Masteringkette und vollständige Sprachen-/Dialektabnahme.
+
+**Recherchierter KI-Kandidat:** ACE-Step 1.5 (Modellkarte nennt MIT-Lizenz, Text-to-Music und 50+ Sprachen; separate Diffusers-Dokumentation nennt 48-kHz-Stereo und mehrsprachige Lyrics). Das ist ein Modellkandidat, kein bereits angeschlossener HalDo-Provider. Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch und Latein müssen mit realen Lyrics-/Audio-Tests separat nachgewiesen werden. Das Modell muss über ein sicheres Backend/lokalen Inferenzdienst laufen, nicht im öffentlichen Pages-Frontend.
+
+## 20. Gemeinsame HalDo-Sprachen- und Voice-Ziele (04.12.2026)
+
+Die gemeinsamen Sprachen-/Voice-Regeln werden in [docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md](./docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md) und Abschnitt 21 von [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md) geführt.
+
+Sprachen sollen in allen relevanten A–Z-Apps verfügbar sein: Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein und weitere. Êzîdî-Kontext und Terminologie werden separat als Kultur-/Wissensprofil gepflegt; nicht automatisch als ein allgemeiner Sprachcode behandelt.
+
+UI-Übersetzung, Wissensinhalte, STT, TTS, Live-Übersetzung, Songtexte, KI-Gesang und persönliche Stimme sind eigene Capability-Zeilen. Die Verfügbarkeit eines Modells für 50+ Sprachen beweist nicht, dass jede Dialekt-/Gesangs-/TTS-Funktion funktioniert. Die gemeinsame HalDo-Voice- und AI-Schicht zeigt Quelle/Provider, getestete Sprache, Rechte und Offline-Status. Private Stimmproben bleiben geschützt und dürfen nicht in öffentliche Frontenddateien gelangen.
+
