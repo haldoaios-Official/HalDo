@@ -194,6 +194,18 @@ try {
       if (/Ausgewählt: Atlas \(C1\)/.test(await status.innerText())) atlasPickedAt={x,y};
     }
   }
+  if (!atlasPickedAt) {
+    const diagnostics = await canvas.evaluate((el) => ({
+      status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      pickAttempts:el.dataset.pickAttempts || 'missing',
+      lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
+      modelMeshNames:el.dataset.modelMeshNames || 'missing',
+      modelBounds:el.dataset.modelBounds || 'missing',
+      rect:(()=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};})()
+    }));
+    await page.screenshot({path:path.join(ROOT,'anatomy-atlas-pick-failure.png'),fullPage:true});
+    console.log('ATLAS PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
+  }
   assert.ok(atlasPickedAt, 'A real on-screen click must select the Atlas (C1) mesh.');
   console.log('PASS Atlas (C1) loads with 1,011 vertices / 1,434 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
