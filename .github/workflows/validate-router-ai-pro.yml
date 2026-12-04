@@ -26,6 +26,8 @@ on:
       - 'index.html'
       - 'HalDo/apps/router-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
+      - 'scripts/test-router-ai-pro-pages.mjs'
+      - 'HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-app-acceptance-gate.mjs'
       - 'scripts/test-app-triage.mjs'
