@@ -137,6 +137,20 @@ try{
   assert.equal(geolocationCalls,0);
   pass('GPS-/Standortfreigabe wird nicht ungefragt beim App-Start angefragt.');
 
+  const adapterProbe=await page.evaluate(async()=>{
+    const core=window.HalDo.NetworkCore;
+    core.registerAdapter('ci-native', {
+      platform:'android',priority:50,isAvailable:()=>true,
+      getCapabilities:()=>({wifiScan:{status:'permission-required',source:'CI native adapter',reason:'User consent required'}}),
+      getSnapshot:()=>({transport:'wifi',internetReachability:true,signalDbm:-53})
+    });
+    const caps=core.getCapabilities();
+    const snapshot=await core.getSnapshot();
+    return {activeAdapter:caps.activeAdapter,wifiScan:caps.items.wifiScan.status,transport:snapshot.transport,internetReachability:snapshot.internetReachability};
+  });
+  assert.deepEqual(adapterProbe,{activeAdapter:'ci-native',wifiScan:'permission-required',transport:'wifi',internetReachability:true});
+  pass('Native Adapter-Vertrag meldet Plattform, echte Fähigkeit und Berechtigungsstatus getrennt (synthetische CI-Fixture, keine Hardwaremessung).');
+
   assert.deepEqual(errors,[]);
   pass('Keine uncaught Browserfehler während der Kernabläufe.');
   console.log('RESULT '+checks.length+'/'+checks.length+' checks passed.');
