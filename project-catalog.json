@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a4b4e2c082e8c38cc41ecce6fe84006a89b40c4d",
+    "commit": "164c34a27db4c0f10d984d5c29be1268f967c9e8",
     "ref": "feat/fitness-app-migration-current-main-20261204"
   },
   "fileCount": 808,
@@ -64,7 +64,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 53026
+      "size": 53236
     },
     {
       "path": "HalDo-main/js/haldo-human-3d-engine.js",
@@ -561,7 +561,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 10585
+      "size": 10726
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -575,7 +575,7 @@
       "type": "App-Inventar-Prüfbericht",
       "area": "Dokumentation und Qualitätsnachweise",
       "status": "documentation",
-      "size": 5215
+      "size": 5389
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
