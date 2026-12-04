@@ -32,6 +32,14 @@ const assets = [
     vertices: 1589,
     triangles: 2382,
     boneId: 'c3'
+  },
+  {
+    path: '../models/adult_male/c4.glb',
+    label: 'Cervical vertebrae (C4)',
+    meshNode: 'Cervical vertebrae (C4)',
+    vertices: 1708,
+    triangles: 2474,
+    boneId: 'c4'
   }
 ];
 
@@ -106,4 +114,4 @@ function inspectAsset(asset) {
 }
 
 for (const asset of assets) inspectAsset(asset);
-console.log('HalDo anatomy asset integrity: 4/4 real GLB assets verified.');
+console.log('HalDo anatomy asset integrity: 5/5 real GLB assets verified.');
