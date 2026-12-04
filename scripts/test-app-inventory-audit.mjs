@@ -145,8 +145,8 @@ assert.ok(html.includes('./js/haldo-system-center.js'),
   'The main index.html must load the System Center module');
 
 const liveCategoryIds = [...uniqueCategoryIds, ...moduleCategoryAssignments, 'system-center'];
-assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 131,
-  'Live category mapping must contain 131 placements from static, module-owned apps and the System Center extension');
+assert.equal(categoryIds.length + moduleCategoryAssignments.length + 1, 130,
+  'Live category mapping must contain 130 unique placements from static, module-owned apps and the System Center extension');
 assert.equal(new Set(liveCategoryIds).size, 130, 'Live category mapping must contain 130 unique IDs');
 
 const registrySet = new Set(registryIds);
