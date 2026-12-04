@@ -549,7 +549,7 @@ HalDo.Registry = (() => {
     {id:'shopping', n:'Shopping List', i:'🛒'},
     {id:'timer', n:'Timer Pro', i:'⏱'},
     {id:'translator', n:'Translator', i:'🌐'},
-    {id:'workout', n:'Workout', i:'💪'},
+    {id:'fitness', n:'HalDo Fitness Pro', i:'💪'}
     {id:'utilities', n:'Utilities', i:'🔦'},
     {id:'qr', n:'QR Generator', i:'📷'},
     {id:'password', n:'Password Pro', i:'🔑'},
@@ -7426,8 +7426,20 @@ HalDo.Anatomy = {
 HalDo.Fitness = {
   open() {
     const KEY = 'haldo_fitness_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = a => HalDo.Store.set(KEY, a);
+    const rootId = 'fit-root-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    const all = () => { const value = HalDo.Store.get(KEY, []); return Array.isArray(value) ? value : []; };
+    const save = a => {
+      try {
+        if (typeof HalDo.Store.setOrThrow === 'function') HalDo.Store.setOrThrow(KEY, a);
+        else if (HalDo.Store.set(KEY, a) === false) throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+        return true;
+      } catch (error) {
+        const message = 'Training konnte nicht gespeichert werden: ' + (error && error.message || error);
+        if (HalDo.Toast && typeof HalDo.Toast.show === 'function') HalDo.Toast.show(message, 3200, 'error');
+        else console.warn('[HalDo Fitness]', message);
+        return false;
+      }
+    };
     const render = root => {
       const logs = all();
       root.innerHTML = `
@@ -7437,7 +7449,7 @@ HalDo.Fitness = {
               <div style="padding:10px;background:rgba(0,229,255,.08);border-radius:10px;text-align:center;border:1px solid var(--border)">
                 <div style="font-size:22px">${i}</div>
                 <div style="font-size:11px;margin-top:2px">${n}</div>
-                <div style="font-size:16px;font-weight:bold;color:var(--accent);margin-top:4px">${logs.filter(l=>l.t===k).reduce((s,l)=>s+l.n,0)}</div>
+                <div data-fit-total="${k}" style="font-size:16px;font-weight:bold;color:var(--accent);margin-top:4px">${logs.reduce((sum, item) => sum + (item && item.t === k && Number.isFinite(item.n) ? item.n : 0), 0)}</div>
                 <button data-fit="${k}" class="chip" style="font-size:11px;margin-top:6px;width:100%">+10</button>
               </div>
             `).join('')}
@@ -7452,11 +7464,12 @@ HalDo.Fitness = {
       `;
       root.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
         const arr = all(); arr.unshift({ t: b.dataset.fit, n: 10, ts: Date.now() });
-        save(arr); HalDo.Sound.play('success'); render(root);
+        if (!save(arr)) return;
+        HalDo.Sound.play('success'); render(root);
       });
     };
-    HalDo.Win.open('💪 Fitness', `<div id="fit-root"></div>`, { w: 420, h: 560 });
-    setTimeout(() => render(document.getElementById('fit-root')), 100);
+    HalDo.Win.open('💪 HalDo Fitness Pro', `<div id="${rootId}"></div>`, { w: 420, h: 560 });
+    setTimeout(() => { const root = document.getElementById(rootId); if (root && root.isConnected) render(root); }, 100);
   }
 };
 
@@ -9815,7 +9828,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     D:['arztbuch','healthcalc','emergency','fitness','symptom','meds','anatomy','nutrition','impfungen','lab','mental'],
     E:['job-search','bewerbung','zeiterfassung','projekte','meeting','report','absence','gehalt'],
     F:['finance','budget','crypto','aktien','tax','loan','currency'],
-    G:['recipes','shopping','workout'],
+    G:['recipes','shopping']
     H:['weather','worldclock'],
     I:['science-lab','scientific','stats','analyzer'],
     J:['ezidi'],
