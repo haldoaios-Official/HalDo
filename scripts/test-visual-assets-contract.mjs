@@ -90,7 +90,7 @@ assert.ok(anatomyPage.includes('MODEL_URL'), 'Viewer model source must remain ex
 const systemCenter = read('HalDo/apps/system-center/haldo-system-center.js');
 assert.ok(html.includes("id:'system-center', n:'HalDo System Center Pro'"), 'System Center must be named in the main registry');
 assert.ok(html.includes("S:['settings','app-registry','system-center'"), 'System Center must be assigned to the System A–Z category');
-assert.ok(html.includes('./apps/system-center/haldo-system-center.js'), 'System Center module must load in the main OS');
+assert.ok(html.includes('./HalDo/apps/system-center/haldo-system-center.js'), 'System Center module must load in the main OS');
 assert.ok(html.includes("if (key === 'system') return HalDo.SystemCenter && HalDo.SystemCenter.open ? HalDo.SystemCenter.open() : HalDo.Settings.open();"), 'Sidebar System entry must open System Center');
 assert.ok(systemCenter.includes('H.SystemCenter = app'));
 assert.ok(systemCenter.includes('H.Registry.getFeatured()'));
