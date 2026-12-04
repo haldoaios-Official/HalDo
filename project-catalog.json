@@ -5,10 +5,10 @@
     "commit": "e15b111848f26ab49720517124b8a7ff0b3aaaee",
     "ref": "main"
   },
-  "fileCount": 832,
+  "fileCount": 831,
   "statusCounts": {
     "quality-tooling": 47,
-    "repository-source": 171,
+    "repository-source": 170,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
@@ -737,13 +737,6 @@
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
       "size": 4018734
-    },
-    {
-      "path": "HalDo-main/js/haldo-human-3d-engine.js",
-      "type": "JavaScript",
-      "area": "JavaScript-App- und Modulquellen",
-      "status": "repository-source",
-      "size": 52306
     },
     {
       "path": "haldo-os.html",
