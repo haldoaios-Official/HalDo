@@ -48,6 +48,21 @@ try {
     typeof window.HalDo.Launch === 'function'), null, {timeout:30000});
   await page.evaluate(() => {
     window.__haldoWindowTrace = [];
+    window.__haldoFullscreenEvents = [];
+    window.__haldoLastPointer = null;
+    document.addEventListener('pointerdown',event=>{
+      const target=event.target;
+      window.__haldoLastPointer={tag:target?.tagName||'',id:target?.id||'',className:String(target?.className||''),button:target?.closest?.('button')?.outerHTML?.slice(0,240)||''};
+    },true);
+    document.addEventListener('fullscreenchange',()=>{
+      window.__haldoFullscreenEvents.push({
+        active:!!document.fullscreenElement,
+        tag:document.fullscreenElement?.tagName||'',
+        id:document.fullscreenElement?.id||'',
+        className:String(document.fullscreenElement?.className||''),
+        lastPointer:window.__haldoLastPointer
+      });
+    });
     const originalOpen = window.HalDo.Win.open;
     window.HalDo.Win.open = function(title, ...args) {
       window.__haldoWindowTrace.push({
@@ -667,7 +682,7 @@ try {
       const b=button?.getBoundingClientRect();
       const top=b?document.elementFromPoint(b.left+b.width/2,b.top+b.height/2):null;
       const chain=[];let node=top;while(node&&chain.length<8){chain.push({tag:node.tagName,id:node.id,className:String(node.className||''),rect:rect(node)});node=node.parentElement;}
-      return{scroll:{x:window.scrollX,y:window.scrollY},button:rect(button),toolbar:rect(toolbar),host:rect(host),canvas:rect(canvas),topElement:chain};
+      return{scroll:{x:window.scrollX,y:window.scrollY},fullscreenElement:{tag:document.fullscreenElement?.tagName||'',id:document.fullscreenElement?.id||'',className:String(document.fullscreenElement?.className||'')},fullscreenEvents:window.__haldoFullscreenEvents,lastPointer:window.__haldoLastPointer,button:rect(button),toolbar:rect(toolbar),host:rect(host),canvas:rect(canvas),topElement:chain};
     });
     console.log('ANATOMY SPINE TOOLBAR HIT DIAGNOSTICS: '+JSON.stringify(diagnostics));
     await page.screenshot({path:path.join(ROOT,'anatomy-toolbar-hit-failure.png'),fullPage:true});
