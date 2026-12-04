@@ -67,6 +67,7 @@ try{
     const state=JSON.parse(localStorage.getItem('haldo_v61')||'{}');
     return Array.isArray(state.chatHistory)&&state.chatHistory.some(item=>item.text==='Neuer lokaler CI-Chat');
   },null,{timeout:10000});
+  await page.locator('.tab[data-pane="pKeys"]').click();
   await page.locator('#groqInput').fill('SESSION_GROQ_SECRET_TEST');
   await page.locator('#elInput').fill('SESSION_ELEVENLABS_SECRET_TEST');
   await page.locator('#saveAll').click();
