@@ -846,6 +846,73 @@ try {
   console.log('PASS Thorax loads 24 ribs + two sternum meshes (9,768 vertices / 15,130 triangles).');
   console.log('PASS All 12 native left X-mirror transforms are preserved; right rib meshes remain unmirrored.');
   console.log('PASS Raycaster selects left ribs, right ribs and the sternum as separate meshes.');
+  console.log('PASS Cross-source thoracic vertebra/rib registration contract is exercised by the combined assembly.');
+
+  const torsoButtonHit=await page.evaluate(()=>{
+    const button=document.querySelector('.hdx-root [data-torso-skeleton-load]');
+    if(!button)return false;
+    const rect=button.getBoundingClientRect();
+    const top=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+    return top===button||button.contains(top);
+  });
+  assert.equal(torsoButtonHit,true,'Combined torso assembly button must receive pointer events without toolbar overlap.');
+  await root.locator('[data-torso-skeleton-load]').click();
+  await page.waitForFunction(()=>{
+    const status=document.querySelector('.hdx-root [data-anatomy-status]');
+    return status&&(status.textContent||'').includes('Oberkörper-Knochengerüst sichtbar: Wirbelsäule C1–Coccyx + 24 Rippen + Brustbein');
+  },null,{timeout:60000});
+  const torsoCounts=await root.locator('[data-model-info]').evaluate(el=>({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount),
+    files:Number(el.dataset.fileCount),
+    bones:Number(el.dataset.boneCount)
+  }));
+  assert.deepEqual(torsoCounts,{meshes:52,vertices:47037,triangles:71526,files:51,bones:51},
+    'Combined torso must retain 26 spine and 26 thorax meshes from 51 original files');
+  const torsoIds=JSON.parse(await canvas.evaluate(el=>el.dataset.loadedBoneIds||'[]'));
+  assert.equal(torsoIds.length,51,'Combined torso must retain 51 original source identities');
+  assert.equal(new Set(torsoIds).size,51,'Combined torso must not duplicate or collapse source identities');
+  assert.deepEqual(torsoIds.slice(0,26),[
+    'c1_atlas','c2','c3','c4','c5','c6','c7',
+    't1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12',
+    'l1','l2','l3','l4','l5','sacrum','coccyx'
+  ],'Combined torso must preserve the complete C1-Coccyx sequence exactly once');
+  const expectedThoraxIds=[];
+  for(let n=1;n<=12;n++)expectedThoraxIds.push('right_rib_'+n,'left_rib_'+n);
+  expectedThoraxIds.push('sternum');
+  assert.deepEqual(torsoIds.slice(26),expectedThoraxIds,
+    'Combined torso must append all original rib pairs and sternum exactly once');
+  const torsoMeshNames=JSON.parse(await canvas.evaluate(el=>el.dataset.modelMeshNames||'[]'));
+  assert.equal(torsoMeshNames.length,52,'Combined torso must expose 52 actual individually named mesh nodes');
+  assert.ok(torsoMeshNames.includes('Atlas (C1)')&&torsoMeshNames.includes('Rippe links 1')&&torsoMeshNames.includes('Rippe rechts 1'),
+    'Combined torso must retain visible labels for spine and both rib sides');
+  assert.ok(torsoMeshNames.includes('Brustbein – Körper')&&torsoMeshNames.includes('Brustbein – Handgriff'),
+    'Combined torso must keep both sternum mesh parts separate');
+  const torsoMirrorScales=JSON.parse(await canvas.evaluate(el=>el.dataset.leftRibMirrorScales||'[]'));
+  assert.equal(torsoMirrorScales.length,12,'All 12 left-rib mirror transforms must survive combined assembly');
+  for(const entry of torsoMirrorScales)assert.deepEqual(entry.scale,[-1,1,1],entry.id+' must retain native X mirror in combined torso');
+  const torsoBounds=JSON.parse(await canvas.evaluate(el=>el.dataset.modelBounds||'{}'));
+  assert.ok(torsoBounds.size?.length===3&&torsoBounds.size.every(v=>Number.isFinite(v)&&v>0),
+    'Combined torso must produce non-degenerate world bounds');
+  let torsoPickedAt=null;
+  const torsoBox=await canvas.boundingBox();
+  assert.ok(torsoBox,'Combined torso canvas must have a measurable hit area');
+  for(let row=1;row<=11&&!torsoPickedAt;row++){
+    for(let col=1;col<=11&&!torsoPickedAt;col++){
+      const x=torsoBox.x+torsoBox.width*col/12;
+      const y=torsoBox.y+torsoBox.height*row/12;
+      await clickCanvasIfHit(canvas,x,y,torsoBox);
+      if((await status.innerText()).includes('Ausgewählt:'))torsoPickedAt={x,y};
+    }
+  }
+  assert.ok(torsoPickedAt,'A real on-screen Raycaster click must select an actual mesh in the combined torso group.');
+  await page.screenshot({path:path.join(ROOT,'anatomy-torso-skeleton.png'),fullPage:true});
+  console.log('PASS Combined torso source-space assembly loads 51 original GLB files as 52 selectable meshes (47,037 vertices / 71,526 triangles).');
+  console.log('PASS Spine order, all 24 ribs, both sternum meshes and all 12 native left X-mirror transforms are preserved.');
+  console.log('PASS Raycaster selects a real mesh within the combined spine-and-thorax assembly.');
+  assert.match(await root.locator('[data-model-info]').innerText(),/Der Schädel bleibt vorerst separat/,
+    'The viewer must disclose that the skull remains separate pending its own source-frame registration.');
 
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
