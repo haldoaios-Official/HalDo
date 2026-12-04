@@ -1,0 +1,169 @@
+# HalDo Musik Studio Pro Max Professional – vollständiger DAW- und KI-Musik-Masterplan
+
+**Produkt-ID:** \`music-studio\`  
+**Codepfad:** \`HalDo/apps/music-studio-pro/\`  
+**Haupt-Shell:** \`index.html\`  
+**Stand:** 04.12.2026  
+**Status:** Browser-DAW-Grundlage mit 8 Synth-/Drum-Spuren, Piano Roll, 8-Takt-Arrangement, Mixer, Audioimport und geprüfter Projektportabilität. Keine vollständige professionelle DAW und keine angeschlossene KI-Musikgenerierungs-Engine.
+
+## 1. Nutzerziel – verbindlich
+
+Der Nutzer soll einen Song von der Idee bis zum fertigen, wiedereröffnungsfähigen Projekt produzieren können:
+1. Text oder Songidee schreiben/eingeben.
+2. Sprache und Dialekt auswählen.
+3. Genre, Kultur/Stil, Stimmung, Tempo, Takt, Tonart und Songlänge festlegen.
+4. Instrumente, Stimmen, Sänger, Duette, Gruppen/Chöre und Arrangement auswählen.
+5. Mit HalDo AI/KI Songtext, Akkorde, Melodie, Struktur und Produktionsvorschläge erzeugen.
+6. Eine echte Musik-KI-Engine für Song-/Audioerzeugung nutzen, wenn sie tatsächlich verbunden und erreichbar ist.
+7. generierte oder eigene Audio-/MIDI-Spuren bearbeiten, arrangieren, mischen und mastern.
+8. Song, Einzelspuren und vollständiges Projekt inklusive Audio-Dateien exportieren und später wieder öffnen.
+
+Eine Auswahlbox „Genre“ oder „KI erzeugen“ ist kein Beweis, solange die Audio-Engine keine hörbare, überprüfbare Ausgabe erzeugt.
+
+## 2. Verifizierter Ist-Zustand auf main
+
+Die aktive Implementierung ist \`HalDo/apps/music-studio-pro/music-studio-pro.js\`. Die UI hat folgende Tabs:
+- Sequencer;
+- Arrangement;
+- Piano Roll;
+- Mixer;
+- Master & Export;
+- Audio-Dateien.
+
+### Bereits vorhanden
+
+- Acht programmierte Synth-/Drum-Spuren: Kick, Snare, Hi-Hat, Bass, Chords, Lead, Vocal Synth und Piano Roll.
+- 16-Step-Sequencer und Pattern-Verwaltung.
+- Piano Roll mit Noten, Velocity und Dauer.
+- Acht-Takt-Arrangement, das Patterns und importierte Audio-Clips verbinden kann.
+- Web Audio Engine mit Oszillatoren, einfacher Drum-Synthese, Track-Gain/Pan, Mute/Solo und Master-Routing.
+- Master-Verarbeitung mit Delay und Convolution-Reverb.
+- Audio-Dateiimport in IndexedDB mit Datei-/Zeitlimits; Clips können im Arrangement mit Trim-Start/Ende, Gain und Pan verwendet werden.
+- Projekt-JSON- und ZIP-Portabilität mit separaten Audio-Binärdateien, SHA-256, Importvalidierung und Rollback. Die Portabilitäts- und Regressionstests sind in den verlinkten CI-Berichten dokumentiert.
+- WAV- und MIDI-Export. MIDI ist derzeit ein Exportweg für die Sequencer-/Piano-Roll-Daten.
+
+### Nachweislich noch nicht im aktiven Musikstudio-Code
+
+Die aktive Datei enthält derzeit keine \`getUserMedia\`-/\`MediaRecorder\`-Mikrofonaufnahme und keine \`navigator.requestMIDIAccess\`-Hardware-MIDI-Anbindung. Ein MIDI-Import wurde nicht gefunden; es gibt einen MIDI-Export. Die acht Instrumentenspuren erzeugen mit Web-Audio-Oszillatoren/Noise grundlegende Klänge; es existiert keine umfassende gesampelte Instrumentenbibliothek. Die Stimme-/Vocal-Spur ist ein Synth-Track, keine echte oder KI-generierte Gesangsstimme. Ein Musikgenerierungs-Provider/Modell wird vom aktiven Modul nicht aufgerufen.
+
+Daher ist die aktuelle App noch kein vollständiges Song-/Vocal-/AI-Produktionstudio. Die Grundlage darf weiterverwendet werden, aber fehlende Funktionen müssen wirklich implementiert werden.
+
+## 3. Zielumfang eines professionellen Musikstudios
+
+### 3.1 Produktion und Arrangement
+- Mehrspur-Timeline ohne starres 8-Takt-Limit, Takte/Timecode, Marker, Loops, Snap, Tempo- und Taktwechsel.
+- Audio-, MIDI-, Instrument-, Drum-, Sample-, Vocal-, Gruppen-, Bus- und Effektspuren.
+- Piano Roll mit quantisieren, Velocity, Note-Länge, Expression/Controller, Skalen-/Akkordhilfe und MIDI-Import/-Export.
+- Drum-/Percussion-Sequencer, Pattern-Browser, Sample-Library und Songstruktur.
+- Waveform-/Spectrogramm-Anzeige, Clip-Trim, Split, Fade, Stretch (nur wenn echt implementiert), Gain, Pan, Reverse und Non-Destructive-Edit.
+- Echtzeit-Monitoring, Metronom, Count-in, Punch-in/out, Latenz-/Bufferanzeige und Input-/Output-Geräteauswahl.
+- Undo/Redo, Autosave, Projektversionen, Crash-Recovery und vollständiger Projekt-Backup-/Restore.
+- Mixer mit Kanalzügen, Bus-/Send-Routing, EQ, Kompressor, Gate, Limiter, Reverb, Delay, Chorus, Flanger, Saturation, Filter, Automation, Master-Bus und Metering.
+- Export von WAV/PCM mit Samplerate, Bittiefe, Stereo/Mono und optional Stems; weitere Codecs erst nach realen Tests.
+
+### 3.2 Instrumente und Musikstile
+Eine durchsuchbare, erweiterbare Instrumentbibliothek soll enthalten:
+- westliche Orchesterinstrumente, Streicher, Holz-/Blechbläser, Klavier/Keyboard, Gitarre/Bass, Schlagzeug und Percussion;
+- elektronische Synthesizer, Pads, Leads, Sequenzen, Drum Machines und Sounddesign;
+- akustische, traditionelle und regionale Instrumente aus kurdischen, êzîdî-/mesopotamischen, nahöstlichen, europäischen, asiatischen und weiteren Musikkulturen;
+- Samples, Soundfonts und Plug-in-/Instrumentformate, sofern Lizenz, Codec und Browser-/Native-Unterstützung nachgewiesen sind.
+
+Genre- und Stilbibliothek soll u. a. Pop, Rock, Rap/Hip-Hop, Trap, EDM, House, Techno, Trance, Ambient, Klassik, Jazz, Blues, Folk, Country, Filmmusik, Kirchen-/Chormusik, traditionelle kurdische/êzîdî Musik, türkische, arabische, persische, hebräische, lateinische und asiatische Einflüsse sowie Mischstile abbilden. Genre-Auswahl erzeugt allein noch keinen Klang; jeder Stil braucht eine echte musikalische Engine bzw. hörbare Instrument-/Arrangementausgabe.
+
+### 3.3 Songtext und kreative KI
+- Texte schreiben, umschreiben, übersetzen, Reime, Versmaß und Songstruktur prüfen.
+- Verse, Pre-Chorus, Chorus, Bridge, Intro, Outro und instrumentale Abschnitte mit Songmarker verwalten.
+- Genre-/Stilvorschläge, Tempo, Tonart, Akkordfolgen, Melodie-/Bass-/Drumideen und Arrangementvorschläge.
+- Änderungen als editierbare Projektinhalte speichern; Nutzertext wird niemals ohne Bestätigung überschrieben.
+- Herkunft von Text, Referenz, KI-Ausgabe und externem Provider kennzeichnen.
+- Urheberrechtlich geschützte Lyrics oder konkrete Künstlerimitationen nicht als lizenzfrei ausgeben.
+
+### 3.4 KI-Musikgenerierung – recherchierter Modellkandidat
+
+**ACE-Step 1.5** ist am 04.12.2026 als Open-Source-Kandidat recherchiert:
+- Hugging Face Model Card nennt MIT-Lizenz, Text-to-Music, 50+ Sprachen und Funktionen wie Cover/Remix/Repaint/Vocal-to-BGM.
+- Die Hugging Face Diffusers-Dokumentation beschreibt 48-kHz-Stereo-Generierung, variable Längen von 10 Sekunden bis 10 Minuten und Lyrics-Unterstützung. Genannte Sprachbeispiele umfassen Englisch, Chinesisch, Japanisch, Koreanisch, Französisch, Deutsch, Spanisch, Italienisch, Portugiesisch und Russisch.
+- Das Modell ist eine Backend-/GPU-Inferenzkomponente, kein Browser-JavaScript-Plugin. Es muss über einen separaten lokalen Dienst oder abgesicherten HalDo-Backend-Adapter betrieben werden; keine Modellgewichte in die öffentliche GitHub-Pages-Shell laden.
+- Die Modelllizenz allein ersetzt keine Prüfung von Providerbetrieb, Trainingsdatenhinweisen, Ausgabe-/Nutzungsbedingungen, Urheberrecht, Voice-Consent und Datenschutz.
+
+Quellen:
+- Modellkarte und MIT-Lizenz: https://huggingface.co/ACE-Music/Ace-Step1.5
+- Diffusers-Integration, Audioformat, Songlänge und Sprachliste: https://huggingface.co/docs/diffusers/api/pipelines/ace_step
+- Originalprojekt: https://github.com/ace-step/ACE-Step-1.5
+
+ACE-Step 1.5 ist ein **Kandidat**, kein bereits ausgewählter oder verbundener HalDo-Provider. Vor einer Entscheidung sind lokaler Inferenz-Build, Speicher-/GPU-Anforderungen, mehrere reale Musikproben, getrennte Gesangsspuren, Mehrsprachigkeit und Latenz/Kosten zu testen. Speziell Kurmanji, Sorani, Badini, Hebräisch und Latein müssen mit echten Lyrics geprüft werden; die allgemeine Angabe „50+ languages“ ersetzt keinen Sprachtest.
+
+## 4. Sprachen, Dialekte, Stimmen und persönliche HalDo-Identität
+
+Die Sprachunterstützung wird als Matrix und nicht als pauschales „alle Sprachen“ verwaltet. Getrennte Prüfdimensionen:
+- Benutzeroberfläche;
+- Songtext/KI-Text;
+- Aussprache/Phoneme;
+- Spracherkennung (STT);
+- Sprachsynthese (TTS);
+- KI-Gesang;
+- Gesangs-/Stimmenklonen;
+- Untertitel und Metadaten.
+
+### Priorisierte Sprachen und Varianten
+
+- Deutsch und Englisch;
+- Kurmanji/Kurmancî, Sorani/Soranî, Badini/Behdînî und Gorani/Hawrami, mit Unicode-/Schriftvarianten;
+- Êzîdî-/Êzîdî-Gemeindekontext als eigene Kultur-/Wissens- und Terminologieebene, nicht fälschlich als ein einziger universeller Sprachcode;
+- Hebräisch (RTL bei Text), Arabisch und Persisch (RTL);
+- Chinesisch (vereinfachte/traditionelle Schrift), Japanisch, Koreanisch;
+- Latein (klassisch/rekonstruiert und liturgisch getrennt, soweit erforderlich);
+- Französisch, Italienisch, Spanisch, Türkisch, Russisch und weitere Sprachen nach geprüfter Engine-Unterstützung.
+
+### Voice- und Performer-Modi
+
+- männliche/weibliche Stimmen, mehrere Klangfarben, Alters-/Stimmcharaktere, Duett und Gruppen/Chor;
+- reale Nutzeraufnahme für Gesang/Voiceover, mehrere Takes, Comping und Pitch/Timing-Werkzeuge;
+- persönliche HalDo-Stimme nur mit explizit freigegebenen eigenen Aufnahmen und geschützter Verarbeitung;
+- keine Stimmen anderer Personen ohne ihre ausdrückliche Zustimmung nachbilden;
+- private Voice-Referenzen bleiben in geschütztem lokalem Speicher oder einem abgesicherten Backend, nicht in öffentlichen GitHub-Assets.
+
+Die öffentliche Dokumentation soll Funktionsstatus pro Sprache/Voice anzeigen: \`not-tested\`, \`text-tested\`, \`tts-tested\`, \`stt-tested\`, \`singing-tested\` und \`released\`. Eine Sprache ist nicht automatisch für jede Form von Gesang, TTS und STT geeignet.
+
+### Recherchierter Sprachdienst als möglicher Adapter
+
+Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für kurdische TTS-/STT-Modi sowie u. a. Deutsch, Englisch, Hebräisch, Japanisch, Chinesisch und weitere Sprachen. Sie verlangt getrennte API-Schlüssel für TTS und STT und weist darauf hin, dass Schlüssel serverseitig bleiben müssen. Live-STT ist in der Dokumentation für die drei genannten kurdischen Dialekte beschrieben; Upload-STT nennt 100 Sprachen. Das ist nur ein Provider-Kandidat; weder Verbindung noch Qualität oder Nutzungsbedingungen sind für HalDo freigegeben.
+
+- API-Dokumentation: https://www.kurdishtts.com/docs/api
+
+## 5. Gemeinsame HalDo-Verbindungen
+
+- HalDo AI/KI erzeugt Songideen, Lyrics, Arrangementvorschläge und kreative Bearbeitungen.
+- HalDo Jarvis kann Projekte öffnen, Kommandos entgegennehmen und Status/Exportfortschritt lesen; keine KI-Generierung behaupten, wenn der Provider nicht verfügbar ist.
+- HalDo Voice Hub stellt Diktat, Vorlesen und Spracheingabe bereit; Audioaufnahme ist eine eigene, explizit erlaubte Studiofunktion.
+- Living HalDo/Cyborg kann als Produzent/Sänger/Performer sichtbar werden; Lippenbewegungen müssen mit einem echten Audio-/Lyrics-Timecode verbunden sein.
+- Der persönliche HalDo-Avatar und freigegebene eigene Bilder können den Performer optisch darstellen. Sie erzeugen nicht automatisch eine echte Stimme oder Gesangsspur.
+- HalDo Video Studio kann denselben, freigegebenen Performer-Katalog verwenden; Musik- und Video-Projektdateien bleiben eigenständig, teilen nur klar definierte Asset-/Identity-Dienste.
+
+## 6. Umsetzung in Etappen
+
+1. Aktuellen Kern und Portabilitätsweg erhalten; irreführende UI-Hinweise und veraltete Readme-Aussagen korrigieren.
+2. Audio-Clips als vollwertige arrangebare Wellenform-/Spurobjekte ausbauen.
+3. Mikrofon-/Line-Aufnahme, Monitoring, Latenz, Geräteverlust, Aufnahmeabbruch und Take-Verwaltung implementieren.
+4. MIDI-Import und Web-MIDI nach Feature Detection/Permissions hinzufügen.
+5. Sample-/Soundfont-Instrumente und lizenzierte Preset-Bibliothek einführen.
+6. Mixer/FX/Automation/Undo/Redo/Projekt-Recovery auf professionelle Spurstruktur erweitern.
+7. AI-Provider-Adapter (z. B. ACE-Step) isoliert und gesichert anbinden; echte Songgenerierung/Audio-Stems mit Samples und Testberichten beweisen.
+8. Songtext-/Stil-/Sprach-Matrix für Kurmanji, Sorani, Badini, Hebräisch, Deutsch, Englisch, Chinesisch, Japanisch, Latein u. a. testen.
+9. eigene Stimme und Bild/Performer-Personalisierung mit consent- und datenschutzgerechter Speicherung.
+10. Vollständige Tests und Release-Gates für Musikstudio getrennt vom Videostudio.
+
+## 7. Abnahmekriterien
+
+- echte Audioaufnahme erteilt/verweigert, Stop/Cancel, Geräteschwund und Cleanup getestet;
+- MIDI-Import/Export auf Referenzdateien round-trip geprüft;
+- alle Instrumente erzeugen einen hörbaren, steuerbaren Sound; keine Dummy-Presets;
+- mehrere Audio-/MIDI-/Vocal-/Drum-Spuren lassen sich im selben Projekt arrangieren und mischen;
+- echte AI-Musikgenerierung erzeugt hörbares Audio mit nachvollziehbarer Provider-/Modellversion und Prompt/Language-Metadaten;
+- Spracherzeugung, Gesang und Voiceover pro Zielsprache separat geprüft; keine pauschalen Sprachenclaims;
+- WAV/Stems werden erneut geöffnet und technisch geprüft (Header, Dauer, Samplerate, Kanäle, Nicht-Stille);
+- Projekt ZIP/Restore bleibt mit realen Medien und mehreren Assets rückwärtskompatibel;
+- Ressourcen, Workers, AudioContexts und MediaStreams werden nach Stop/Schließen freigegeben;
+- keine API-Schlüssel oder private Voice-Referenzen im Repository/Frontend.
+
+**Aktueller Abnahmestatus:** teilweise funktionsfähiger browserbasierter Produktionskern mit Audioimport und Projektportabilität. Professionelle DAW, KI-Songgenerierung, echte Gesangs-/Mikrofonaufnahme, MIDI-Import und breite Instrumentenbibliothek sind noch offen.
