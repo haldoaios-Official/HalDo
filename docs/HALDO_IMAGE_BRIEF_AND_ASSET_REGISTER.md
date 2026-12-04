@@ -100,3 +100,28 @@ Die vier gespeicherten persönlichen Referenzansichten bleiben als Chat-/Projekt
 Der Repository-Dateikatalog führt zusätzlich eine Datei haldo-face.jpg als asset-unverified. Der über GitHub gelesene Dateiinhalt beginnt mit einem HEIC/ISO-BMFF-Dateikopf statt einem üblichen JPEG-Dateikopf. Die Endung .jpg ist daher nicht als verlässlicher Dateitypnachweis zu behandeln. Datei nicht als freigegebenes Welcome-/Avatarbild verwenden, bevor Format, Inhalt, Identität, Rechte und korrekte Konvertierung geprüft sind.
 
 Die gewünschte Avatar-Familie und der sichere Migrationsplan stehen in [HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Private Originalfotos, Stimmproben und biometrische Ableitungen werden nicht automatisch öffentlich in GitHub hochgeladen. Die persönliche männliche Anatomie-Figur bleibt eine separate Avatar-/Gesichtsschicht auf anatomisch geprüfter Geometrie, kein persönlicher Körperscan.
+
+
+## 10. Neue Bildreferenzen vom Projektverantwortlichen – 04.12.2026
+
+Zwei weitere Bilddateien wurden in der Unterhaltung bereitgestellt und visuell geprüft. Sie definieren ab jetzt die konkrete Referenz für die nächste persönliche HalDo-Bildserie:
+
+| Referenz | Vorgesehener Dateiname | Inhalt / verbindliche Verwendung | Status |
+|---|---|---|---|
+| HALDO-ART-001 | `assets/images/welcome/haldo-ai-os-overview.webp` | 16:9-Gesamtmotiv: persönlicher HalDo-Cyborg/Engel im Zentrum, goldene Flügel, HalDo AI OS, Anatomie, Musik-/Videostudio, Router/K.I.T.T., Geräte- und Sprachwelt. System-Übersicht und zentraler Welcome-/Marketingbereich. | Im Chat empfangen und geprüft; Binärdatei noch nicht in `main` nachgewiesen |
+| HALDO-ART-002 | `assets/images/welcome/haldo-golden-angel-cosmos.webp` | 16:9-Porträtmotiv: persönliches Gesicht, goldene Flügel und Gewand, leuchtende Sonne/Halo, Milchstraße und goldener Horizont. Hauptreferenz für persönliche Welcome-/Avatar-Varianten. | Im Chat empfangen und geprüft; Binärdatei noch nicht in `main` nachgewiesen |
+
+### App-weite Rollenverteilung
+
+- **HalDo AI OS / Jarvis / Clone:** HALDO-ART-002 als goldene persönliche Identitäts-/Welcome-Referenz; HALDO-ART-001 als Systemübersicht.
+- **Arztbuch / 3D Anatomie:** dieselbe wiedererkennbare Person als ruhiger, sachlicher Lernbegleiter; die Anatomie-Geometrie bleibt ein separates, medizinisch geprüftes Modell.
+- **Musikstudio:** persönliche Sänger-/Produzentenrolle; echte Audio-/Vocal-Spuren und Lip-Sync müssen technisch separat verbunden und getestet werden.
+- **Videostudio:** persönliche Moderator-/Darstellerrolle; Szenen, Timeline und Videoexport bleiben echte Studiofunktionen.
+- **Router / K.I.T.T. / Kamera / Smart Home / Cyborg Control:** persönliche technische Assistenten-/Cyborg-Rolle; keine Bilddatei darf als Nachweis realer Geräte- oder Hardwaresteuerung gelten.
+- **Alle übrigen A–Z-Apps:** ein gemeinsamer Identitätskatalog mit app-spezifischem Rollentext und optionaler Avatarvariante; keine kopierten, voneinander abweichenden Avatar-Engines.
+
+### Integrations- und Datenschutzstatus
+
+Die zwei hochgeladenen Chat-Bilder sind aktuell Referenzmaterial. Sie sind nicht automatisch öffentliche Repository-Dateien und werden in diesem Commit nicht als Binärdateien ausgegeben. Die bestehende Welcome-Experience in `index.html` bleibt die kanonische Implementierung; das Original-`logo.png` bleibt unverändert. Die Bilddateien dürfen erst als in `main` integriert gelten, wenn sie tatsächlich unter den oben genannten Pfaden liegen, Größen-/Format-/Ladeprüfungen bestehen und die echte Welcome-Experience auf Desktop und Mobilgeräten mit Fallback getestet wurde.
+
+**Nächster technischer Integrationsschritt:** die beiden WebP-Dateien in den vorgesehenen Pfaden bereitstellen und die vorhandene universelle Welcome-Experience so erweitern, dass Systemstart und jeder reguläre App-Start dieselbe zentrale Bild-/Identitätsquelle mit app-spezifischer Begrüßung verwenden. Keine parallele Welcome-Engine anlegen.
