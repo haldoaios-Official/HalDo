@@ -513,6 +513,7 @@
     open: openWindow,
     getInventory: function () {
       memoryState = readState();
+      if (storageAvailable) writeState({ devices: memoryState.devices, profile: memoryState.profile });
       return memoryState.devices.slice();
     },
     getProfile: function () { return readState().profile; }
