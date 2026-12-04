@@ -53,8 +53,10 @@ const categoryMap = Object.fromEntries(categoryEntries.map((m) => [
 ]));
 const staticIds = Object.values(categoryMap).flat();
 const uniqueStaticIds = [...new Set(staticIds)];
-assert.equal(staticIds.length, 123);
-assert.equal(uniqueStaticIds.length, 123);
+assert.ok(staticIds.includes('fitness'), 'Fitness must be a canonical A-Z Registry ID.');
+assert.ok(!staticIds.includes('workout'), 'The duplicate Workout A-Z ID must be removed.');
+assert.equal(staticIds.length, 122);
+assert.equal(uniqueStaticIds.length, 122);
 
 const moduleCategoryAdditions = {
   A:['jarvis'], B:['bibliothek'], I:['inventar'], M:['mindmap'],
@@ -69,12 +71,12 @@ for (const id of moduleCategoryIds) {
 }
 
 const configuredIds = [...uniqueStaticIds, ...moduleCategoryIds];
-assert.equal(configuredIds.length, 131);
-assert.equal(new Set(configuredIds).size, 131);
+assert.equal(configuredIds.length, 130);
+assert.equal(new Set(configuredIds).size, 130);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 44);
+assert.equal(missingRegistryRefs.length, 43);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
@@ -88,11 +90,11 @@ assert.equal(renderedUniqueApps.length, 87);
 
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
   categories:26,
-  configuredPlacements:131,
-  configuredUniqueIds:131,
+  configuredPlacements:130,
+  configuredUniqueIds:130,
   renderedPlacements:87,
   renderedUniqueAppIds:87,
-  unresolvedCategoryReferences:44,
+  unresolvedCategoryReferences:43,
   registryAppsWithoutCategory:0
 });
 
@@ -153,7 +155,7 @@ assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
 assert.ok(auditDoc.includes('**87**'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Registry: 87 apps; A-Z: 26 categories; configured: 131/131; visible: 87/87.');
-console.log('Unresolved A-Z plan references: 44; Registry apps without category: 0.');
+console.log('Registry: 87 apps; A-Z: 26 categories; configured: 130/130; visible: 87/87.');
+console.log('Unresolved A-Z plan references: 43; Registry apps without category: 0.');
 console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 84 with app-specific acceptance still open. Jarvis remains unverified.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
