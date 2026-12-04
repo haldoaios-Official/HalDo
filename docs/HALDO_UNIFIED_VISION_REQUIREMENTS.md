@@ -122,8 +122,14 @@ Ziel ist eine vollwertige browser-/backendgestützte Musikproduktionsumgebung vo
 ### Performer und Bühne
 Der persönliche HalDo-Avatar kann als Sänger, Musiker, Dirigent oder Produzent auftreten. Instrumenten-/Gesangsspuren und Avatarbewegungen müssen synchronisierbar sein; eine bloße Animation ist kein Nachweis echter Musikgenerierung oder phonembasierter Lip-Sync.
 
-### Technische Grenze
+### Technische Grenze und recherchierter Modellkandidat
 Ein Browser-Sequencer mit Oszillatoren ist eine DAW-Grundlage, keine vollständige KI-Musik-Engine. KI-Audioerzeugung benötigt einen abgesicherten Backend-/GPU- oder Provideradapter. Keine API-Schlüssel in öffentliche Frontend-Dateien oder URLs einbauen.
+
+ACE-Step 1.5 ist ein konkreter Kandidat für einen selbst betriebenen Text-to-Music-Backendtest: Die veröffentlichte Modellkarte nennt MIT-Lizenz und 50+ Liedtextsprachen; die Diffusers-Dokumentation beschreibt 48-kHz-Stereoausgabe und variable Generierungslängen. Die Dokumentation nennt u. a. Deutsch, Englisch, Chinesisch, Japanisch, Französisch, Italienisch und Russisch. Daraus folgt ausdrücklich **kein** Nachweis für Êzîdisch, Kurdisch (Kurmanji/Sorani/Gorani), Hebräisch oder Latein. Diese Sprachen müssen mit echten Testprompts, nativer Qualitätsprüfung und hörbaren Ergebnissen einzeln validiert werden. Die Modellkarte zeigt derzeit keinen gehosteten Inference-Provider für das Modell; ein lokaler/selbst betriebener GPU-Dienst und ein sicherer HalDo-Adapter sind daher zu prüfen.
+
+Quellen:
+- Modellkarte/Lizenz/Sprachangabe: https://huggingface.co/ACE-Music/Ace-Step1.5
+- Diffusers-Dokumentation und Audioeigenschaften: https://huggingface.co/docs/diffusers/api/pipelines/ace_step
 
 ## 6. HalDo Clone Pro Max Professional – Zielumfang
 
