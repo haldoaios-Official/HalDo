@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-04",
+  "purpose": "Canonical evidence and path register for HalDo 3D avatar models. Does not claim that pending files exist.",
+  "primaryHuman": {
+    "id": "haldo-human-base",
+    "displayName": "HalDo Human – adult male base",
+    "publisher": "Innerscene",
+    "source": {
+      "page": "https://www.innerscene.com/tools/library/3d-parts/male-base-mesh-3d-person-rigged-a-pose-380e6d89",
+      "download": "https://www.innerscene.com/api/library/male-base-mesh-3d-person-rigged-a-pose-380e6d89/download",
+      "upstream": "MakeHuman CC0 assets, adapted by Innerscene"
+    },
+    "license": {
+      "identifier": "CC0-1.0",
+      "evidence": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePageStates": "Public domain (CC0); free to use, modify and redistribute, including commercially."
+    },
+    "expectedFileName": "male-base-mesh-base_male.glb",
+    "targetPath": "assets/avatars/models/source/male-base-mesh-base_male.glb",
+    "status": "source-and-license-verified-download-pending",
+    "expectedStructure": {
+      "format": "GLB",
+      "gltfVersion": "2.0",
+      "pose": "A-pose",
+      "skins": 1,
+      "skeletonJoints": 163,
+      "animations": 0,
+      "approximateTriangles": 109000,
+      "boundingBoxCentimeters": {
+        "width": 119,
+        "depth": 49,
+        "height": 179
+      },
+      "materialsEmbedded": true
+    },
+    "limitations": [
+      "No animation clips are included; use a separately licensed, compatible animation set or author poses.",
+      "The base mesh is matte grey and has no clothing or hair.",
+      "It is not the user's personal likeness; approved portrait adaptation is a separate future task.",
+      "Do not ship the unclothed source mesh as the public-facing HalDo avatar."
+    ]
+  },
+  "existingReferenceOnly": {
+    "id": "female-base-reference",
+    "repositoryPath": "female-base-mesh-base_female.glb",
+    "sourcePage": "https://www.innerscene.com/tools/library/3d-parts/female-base-mesh-3d-person-rigged-a-pose-dba97ed5",
+    "license": "CC0-1.0",
+    "status": "binary-inspected-source-matched-reference-only",
+    "gitBlobSha1": "c7fa7e0a9835ad61eee5bdbc9af28eb164473ab1",
+    "byteLength": 4497424,
+    "verifiedStructure": {
+      "format": "GLB",
+      "gltfVersion": "2.0",
+      "meshes": 2,
+      "meshNodes": 2,
+      "skins": 1,
+      "skeletonJoints": 163,
+      "animations": 0,
+      "skinWeights": true,
+      "materials": 1
+    },
+    "notFor": "Not selected as the HalDo male/personal hero model; not configured in Human3D."
+  },
+  "variants": {
+    "cyborg": {
+      "targetPath": "assets/avatars/models/haldo-cyborg.glb",
+      "status": "not-created",
+      "derivedFrom": "primaryHuman"
+    },
+    "android": {
+      "targetPath": "assets/avatars/models/haldo-android.glb",
+      "status": "not-created",
+      "derivedFrom": "primaryHuman"
+    },
+    "robot": {
+      "targetPath": "assets/avatars/models/haldo-robot.glb",
+      "status": "not-created",
+      "derivedFrom": "primaryHuman"
+    }
+  },
+  "integration": {
+    "human3dEngine": "js/haldo-human-3d-engine.js",
+    "status": "not-integrated-into-main-shell",
+    "rule": "Do not update engine paths or load the engine in index.html until the real male GLB exists and passes the browser viewer acceptance test."
+  }
+}
