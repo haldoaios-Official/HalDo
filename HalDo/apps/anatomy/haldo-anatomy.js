@@ -29,6 +29,11 @@
       'models/adult_male/c2.glb',
       'models/adult_male/c3.glb'
     ];
+    const modelLabels={
+      'models/adult_male/adult_female/skull.glb':'Schädel',
+      'models/adult_male/c1_atlas.glb':'Atlas (C1) · 1. Halswirbel'
+    };
+    const modelLabel=path=>modelLabels[path]||path.split('/').pop();
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
       ['🫀','Herz','Kreislauf und Pumpfunktion'],
@@ -109,17 +114,17 @@
           ${H.ArztbuchLegacyOpen?'<button class="hdx-btn" data-legacy-arztbuch>Vorhandene Wissensmodule öffnen</button>':''}`;
         }else if(tab==='anatomy'){
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
-            <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}</option>`).join('')}</select>
+            <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(modelLabel(p))}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.</p>`;
+          <p class="hdx-muted" data-model-info>Ausgewählte Einzelmodelle aus Schädel und Wirbelsäule. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.</p>`;
           requestAnimationFrame(()=>initViewer());
         }else if(tab==='systems'){
-          panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p></div>`).join('')}</div><div class="hdx-banner"><strong>Hinweis</strong><br><span class="hdx-muted">Diese Organ-Karten sind derzeit Lerntexte, keine 3D-Organmodelle. Der 3D-Bestand umfasst nur ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle; eine vollständige Ganzkörper-, Organ- oder Weichteilanatomie ist noch nicht integriert.</span></div>`;
+          panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p></div>`).join('')}</div><div class="hdx-banner"><strong>Hinweis</strong><br><span class="hdx-muted">Diese Organ-Karten sind derzeit Lerntexte, keine 3D-Organmodelle. Der 3D-Bestand enthält ausgewählte Einzelmodelle, darunter Schädel und Atlas (C1); eine vollständige Ganzkörper-, Organ- oder Weichteilanatomie ist noch nicht integriert.</span></div>`;
         }else{
           panel.innerHTML=`<div class="hdx-card"><h3>🚨 Notfall</h3><p>Bei akuter Lebensgefahr in Deutschland/EU: <strong>112</strong>.</p><p>Bei Bewusstlosigkeit und fehlender normaler Atmung: Notruf absetzen, Wiederbelebung beginnen und den Anweisungen der Leitstelle folgen.</p><p class="hdx-muted">Diese Übersicht ersetzt keine Erste-Hilfe-Ausbildung oder professionelle medizinische Versorgung.</p></div>`;
         }
@@ -299,7 +304,7 @@
             if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
             fitModel(object);
             v.currentObject=object;v.geometryStats=geometryStats;v.scene.add(object);
-            setStatus('✅ 3D-Modell sichtbar und interaktiv geladen. '+geometryStats.meshCount.toLocaleString('de-DE')+' Meshes · '+geometryStats.vertexCount.toLocaleString('de-DE')+' Vertices · '+geometryStats.triangleCount.toLocaleString('de-DE')+' Dreiecke.','success');
+            setStatus('✅ 3D-Modell sichtbar: '+(objectUrl?'lokales GLB':modelLabel(url))+' · '+geometryStats.meshCount.toLocaleString('de-DE')+' Meshes · '+geometryStats.vertexCount.toLocaleString('de-DE')+' Vertices · '+geometryStats.triangleCount.toLocaleString('de-DE')+' Dreiecke.','success');
             if(info){
               info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. '+geometryStats.meshCount+' Meshes, '+geometryStats.vertexCount+' Vertices, '+geometryStats.triangleCount+' Dreiecke. Drehen, zoomen und verschieben ist aktiviert.';
               info.dataset.meshCount=String(geometryStats.meshCount);
