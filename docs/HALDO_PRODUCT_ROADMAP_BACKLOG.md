@@ -938,7 +938,7 @@ Für die Êzîdî-Gemeinschaft soll die gewünschte kulturelle Terminologie erha
 Persönliche Stimme ist ein eigener, geschützter Nutzer-Adapter. Es dürfen nur eigene oder ausdrücklich autorisierte Stimmen verwendet werden. Private Sprachaufnahmen/Voice-Modelle gehören nicht in öffentliche GitHub-Dateien oder LocalStorage.
 
 
-### 19.1 Neuer Ganzkörper-Startkandidat – Open Anatomy 3D (04.12.2026)
+### 19.1 Sekundärer leichter GLB-Kandidat – Open Anatomy 3D (04.12.2026)
 
 Eine zusätzliche Recherche hat einen konkreten, technisch passenden Modellkandidaten ergeben: [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d), geprüft auf Source-Commit \`c050aa7b1bc56ceed668199b01ea017341928d7b\`.
 
@@ -950,7 +950,7 @@ Eine zusätzliche Recherche hat einen konkreten, technisch passenden Modellkandi
 
 **Begrenzung:** 147 benannte Gruppen sind keine vollständige Einzelstrukturabdeckung. Einige Muskel-/Organ-/Knochenbereiche sind zusammengefasst. Das weibliche Modell ist ein angepasstes Referenzmodell, kein eigenständiger vollständig segmentierter Körperscan. Es gibt keine Kinder-/Säuglingsmodelle. Meshopt-Kompression benötigt einen Decoder.
 
-**Empfehlung:** Als priorisierte, lokale Startbasis für den ersten echten male/female Ganzkörper-Viewer prüfen. Vor Integration beide GLBs und die Katalog-Node-Übereinstimmung validieren, Lizenz/Attribution in HalDo erhalten und die fehlenden anatomischen Detailbereiche sichtbar weiterführen. Noch nicht in HalDo eingebaut und kein Abnahmenachweis. Vollständige Prüfliste: [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 9.
+**Empfehlung:** Als leichtere, lokale GLB-Alternative oder unabhängige Vergleichsbasis prüfen. Vor Integration beide GLBs und die Katalog-Node-Übereinstimmung validieren, Lizenz/Attribution in HalDo erhalten und die fehlenden anatomischen Detailbereiche sichtbar weiterführen. Noch nicht in HalDo eingebaut und kein Abnahmenachweis. Vollständige Prüfliste: [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md), Abschnitt 9.
 
 
 ### 20.1 ACE-Step 1.5 – technische Grenzen nach offizieller Dokumentation
@@ -965,3 +965,23 @@ Die offizielle [Diffusers-Pipeline-Dokumentation](https://huggingface.co/docs/di
 - Referenz-Audio kann Timbre-Conditioning unterstützen. Das allein ist kein Nachweis eines reproduzierbaren, persönlichen HalDo-Voice-Clones.
 
 **HalDo-Prüfpflicht:** lokaler/self-hosted Test, GPU-/Speicher-/Latenzmessung, echte Songausgaben, Voice-/Vocal-Prüfung, Lizenz-/Output-/Datenschutzprüfung und individuelle Tests für Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch und Latein. Erst danach wird ein Provider als angeschlossen oder Sprache als unterstützt angezeigt.
+
+
+### 19.2 Human-Atlas – detaillierter männlicher Ganzkörper und unvollständige weibliche Referenz (04.12.2026)
+
+**Quellprojekt:** [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas)  
+**Lizenznachweis:** [public/ATTRIBUTION.md](https://github.com/slorksmo/Human-Atlas/blob/main/public/ATTRIBUTION.md).
+
+Der aktuelle Atlas-Katalog hat:
+- **männlich:** 2.234 source meshes, 3.432 benannte FMA-Konzepte, 15 Systemgruppen, 15 Binär-Chunks, ca. 2.288.268 renderbare Dreiecke;
+- **weiblich:** 1.220 auswählbare Mesh-Gruppen, 1.439 Konzepte, 15 Chunks, ca. 2.765.488 Dreiecke. Die weibliche Originalquelle umfasst 964 Meshes/1.173 Konzepte; weitere 180 männlich abgeleitete Knochen und 76 weibliche Unterkörpermuskeln aus einer zweiten Referenz füllen Lücken.
+
+Der männliche Datensatz kommt aus BodyParts3D 4.0/DBCLS, die weibliche Referenz aus dem Human Reference Atlas/HuBMAP v1.10. Die 76 weiblichen Beinmuskeln stammen aus Visible Human Female / Andreassen et al. 2023. Modelle und Katalog sind CC BY 4.0; Viewer-Code MIT. Die vollständige Attribution und alle Modellanpassungen müssen mit HalDo ausgeliefert werden.
+
+**Weibliche Abdeckung – wichtige Grenze:** Die eigentliche weibliche Referenz enthält keine Schädel-, Rippen-, Schultergürtel-, Arm-, Hand- oder Fußknochen und kaum Muskeln. 180 dieser Knochen werden aus dem männlichen BodyParts3D-Modell ergänzt, farblich in einem eigenen System geführt und standardmäßig ausgeblendet. Die 76 Beinmuskeln stammen aus einem zweiten weiblichen Datensatz und stehen in einer eigenen, standardmäßig deaktivierten Gruppe. Sie sind nicht die ursprüngliche Anatomie der weiblichen Hauptreferenz. HalDo muss diese Herkunft jederzeit kenntlich machen und weiter nach vollständigen weiblichen Einzelmodellen suchen.
+
+**Technik:** Atlas-JSON plus 15 GZIP-binäre Geometrie-Chunks pro Profil; Geometrien werden über Byte-Offsets in Positionen, Normalen und Indizes rekonstruiert. Ein HalDo-JavaScript-Renderer muss den vorhandenen Three.js-Vertrag portieren und GZIP/DecompressionStream, Fortschritt, Abbruch, Speicher-/GPU-Cleanup sowie Profilwechsel testen. Das externe React-/Next-/Vite-Frontend darf nicht als zweite HalDo-Haupt-Shell eingebettet werden.
+
+**Priorität:** Erste detaillierte männliche Ganzkörperansicht als lokaler, lazy geladener Datensatz; danach weibliche Referenz mit expliziten Herkunfts-/Fehlstellen-Layern; danach weitere vollständig weibliche, pädiatrische und individuelle anatomische Quellen. Die persönlichen HalDo-Gesichtszüge können später als separate Avatar-Schicht auf den männlichen Lernkörper gesetzt werden.
+
+**Status:** stärkster recherchierter Kandidat für einen detaillierten männlichen Ganzkörper, noch nicht in HalDo heruntergeladen oder integriert. Es ist kein klinisches Diagnosemodell und kein vollständiger Atlas aller möglichen menschlichen Varianten.
