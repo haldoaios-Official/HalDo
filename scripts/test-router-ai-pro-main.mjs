@@ -290,6 +290,13 @@ try{
   assert.equal(await page.evaluate(()=>window.__haldoTestHubActionRuns),1);
   pass('Device Hub verlangt ausdrückliche Bestätigung und blockiert gesperrte Aktionen.');
 
+  // Test the Router AI -> Living Identity UI while the Router window is still active.
+  await root.locator('[data-hrp-tab="integrations"]').click();
+  await root.locator('[data-hrp-cyborg-activity="thinking"]').click();
+  assert.equal(await page.evaluate(()=>window.HalDo.LivingIdentity.getSettings().emotion),'thinking');
+  await page.evaluate(()=>window.HalDo.AIDeviceBridge.setCyborgActivity('friendly'));
+  pass('Router AI steuert den vorhandenen HalDo Cyborg-/Living-Identity-Zustand über die sichtbare App-Oberfläche.');
+
   // Open the separately registered K.I.T.T. app and save a local vehicle/service profile.
   await page.evaluate(()=>window.HalDo.Launch({id:'car-kitt-ai-pro',n:'HalDo Car K.I.T.T. AI Pro Max',i:'🚗'}));
   const kitt=page.locator('.hkitt').last();
@@ -355,11 +362,6 @@ try{
   pass('Kamera-App speichert autorisierte Metadaten, lehnt URL-Zugangsdaten/Token ab und behauptet keinen Live-Stream.');
 
   // Verify that the shared Hub reflects the newly stored local inventories while live remains false.
-  await root.locator('[data-hrp-tab="integrations"]').click();
-  await root.locator('[data-hrp-cyborg-activity="thinking"]').click();
-  assert.equal(await page.evaluate(()=>window.HalDo.LivingIdentity.getSettings().emotion),'thinking');
-  await page.evaluate(()=>window.HalDo.AIDeviceBridge.setCyborgActivity('friendly'));
-
   const hubAfter=await page.evaluate(()=>window.HalDo.DeviceHub.getSnapshot());
   const carModule=hubAfter.modules.find(item=>item.id==='car-kitt-ai-pro');
   const cameraModule=hubAfter.modules.find(item=>item.id==='security-camera-ai-pro');
