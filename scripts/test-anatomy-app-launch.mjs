@@ -38,7 +38,7 @@ assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anato
 assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 dispatcher must prefer the real 3D viewer over the generic factory fallback');
 assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');
 assert.ok(html.includes("renderer.domElement.addEventListener('pointerdown', e => {"), 'Cosmos sun interaction must be scoped to its own canvas, never to global window pointer events');
-assert.ok(!/window\\.addEventListener\\('pointerdown',\\s*e\\s*=>\\s*\\{\\s*const r = renderer\\.domElement\\.getBoundingClientRect\\(\\)/.test(html), 'Clicks inside other apps must not open the Cosmos sun chat');
+assert.ok(!html.includes("window.addEventListener('pointerdown', e => {\n      const r = renderer.domElement.getBoundingClientRect();"), 'Clicks inside other apps must not open the Cosmos sun chat');
 
 const modelPaths = [...anatomy.matchAll(/'(models\/[^']+\.glb)'/g)].map((match) => match[1]);
 assert.ok(modelPaths.length >= 8, 'Anatomy model catalog must not silently disappear');
