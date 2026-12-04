@@ -72,6 +72,13 @@ jobs:
         run: node scripts/test-anatomy-torso-registration.mjs
       - name: Load, render, click-select and recover the real model in Chromium
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Upload rendered combined torso source-space preview
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anatomy-torso-skeleton-preview
+          path: anatomy-torso-skeleton.png
+          if-no-files-found: error
       - name: Upload rendered full-spine source-space preview
         if: success()
         uses: actions/upload-artifact@v4
@@ -105,5 +112,6 @@ jobs:
             anatomy-t3-pick-failure.png
             anatomy-spine-c1-coccyx.png
             anatomy-thorax-ribcage.png
+            anatomy-torso-skeleton.png
             anatomy-toolbar-hit-failure.png
           if-no-files-found: ignore
