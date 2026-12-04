@@ -1,6 +1,6 @@
 # HalDo A–Z / Registry audit — 04.12.2026
 
-**Arbeitsstand:** Branch `feat/fitness-app-migration-current-main-20261204`, abgeleitet von `main` auf `810d7cbd0564f88d041527dc31fb992eefc39a8c`. Dieser Stand wurde vom aktuellen `main` nach PR #69 abgeleitet und ist als PR #72 zur CI-/Browserprüfung geöffnet. Er ist noch nicht gemergt; die Fitness-Browser-Regression und die vollständigen Pflichtläufe stehen vor einer Freigabe aus.
+**Arbeitsstand:** Branch `feat/fitness-app-migration-current-main-20261204`, abgeleitet von `main` auf `810d7cbd0564f88d041527dc31fb992eefc39a8c`. Dieser Stand wurde vom aktuellen `main` nach PR #69 abgeleitet. PR #72 ist als Draft geöffnet und nicht gemergt. Der aktuelle Branch-Head hat 22 statische Quell-/Strukturprüfungen bestanden; GitHub hat dafür jedoch weder PR- noch Push-Actions-Läufe angelegt. Der Fitness-Chromium-Test und die vollständigen Pflichtläufe sind deshalb auf diesem Head noch nicht ausgeführt.
 
 ## Registry und Kategorien
 
@@ -44,4 +44,4 @@ Der Branch ergänzt `scripts/test-fitness-app-browser.mjs` und bindet ihn in `.g
 
 Der aktuelle Nachweisbestand bleibt fail-closed. Die neun Freigabegates je eigenständiger App bleiben maßgeblich: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehler-/Wiederherstellung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI.
 
-**Status dieses Audits:** Strukturänderung vorbereitet; Browser- und CI-Nachweis für die neue Fitness-Integration ausstehend. Kein Deployment-Nachweis und keine Behauptung, dass alle 375 Planplätze umgesetzt sind.
+**Status dieses Audits:** Strukturänderung und statische Prüfung vorbereitet (22/22). Browser-/CI-Nachweis für die neue Fitness-Integration bleibt ausstehend, weil GitHub keine Läufe erzeugt hat. PR #72 bleibt Draft; kein Merge, kein Pages-Deployment-Nachweis und keine Behauptung, dass alle 375 Planplätze umgesetzt sind.
