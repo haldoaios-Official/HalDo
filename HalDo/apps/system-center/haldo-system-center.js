@@ -41,7 +41,6 @@
     'shopping': ['Shopping'],
     'timer': ['TimerApp'],
     'translator': ['Translator'],
-    'workout': ['Workout', 'Fitness'],
     'password': ['PassGen'],
     'clipboard': ['Clipboard'],
     'pomodoro': ['Pomodoro'],
@@ -114,7 +113,7 @@
   var EXPLICIT_LAUNCH_IDS = [
     'settings', 'avatar', 'chat', 'weather', 'calculator', 'notes', 'timer',
     'password', 'app-registry', 'tasks', 'habits', 'goals', 'journal', 'calendar',
-    'ezidi', 'fahrschule', 'traffic', 'navigation', 'music', 'arztbuch',
+    'ezidi', 'fahrschule', 'traffic', 'navigation', 'music', 'arztbuch', 'fitness',
     'api-keys', 'translator', 'anatomy', 'system-center', 'project-explorer'
   ];
 
