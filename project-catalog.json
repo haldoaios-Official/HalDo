@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "4576658a877065bc87ff3d6c7e9ef59cacf62746",
+    "commit": "ccd81bd8d2dd55bf0757e3ad9b3a87bac9eb6c5e",
     "ref": "feat/fitness-app-migration-current-main-20261204"
   },
-  "fileCount": 808,
+  "fileCount": 807,
   "statusCounts": {
-    "quality-tooling": 41,
+    "quality-tooling": 40,
     "repository-source": 163,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -17,13 +17,6 @@
     "main-entry": 1
   },
   "entries": [
-    {
-      "path": ".github/workflows/temporary-current-main-validation.yml",
-      "type": "Workflow-Konfiguration",
-      "area": "CI/CD und GitHub",
-      "status": "quality-tooling",
-      "size": 2819
-    },
     {
       "path": ".github/workflows/update-center-version.yml",
       "type": "Workflow-Konfiguration",
