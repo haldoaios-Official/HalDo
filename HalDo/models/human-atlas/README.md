@@ -69,7 +69,9 @@ The pinned source revision has now been audited in GitHub Actions for **all 30 r
 
 The focused workflow “Human-Atlas source manifest contract” verifies those pinned digests against the source repository and fails if a source chunk changes. The adapter now exposes the SHA-256 verifier; the chunk loader can verify both the downloaded representation and the decompressed raw bytes when passed a pinned integrity entry. The part loader can resolve an entry from an integrity manifest and fail closed when integrity is required.
 
-The adapter also exposes a system-level loader that groups selected anatomical parts by source chunk, fetches each required chunk once, applies the pinned SHA-256 entry, and returns the decoded parts for one system. Its chunk-deduplication and system-filtering behavior is covered by the adapter test using multiple structures sharing one chunk. This is adapter capability; the existing browser UI has not yet been connected to full-system loading.
+The adapter also exposes a system-level loader that groups selected anatomical parts by source chunk, fetches each required chunk once, applies the pinned SHA-256 entry, and returns the decoded parts for one system. Its chunk-deduplication and system-filtering behavior is covered by the adapter test using multiple structures sharing one chunk. The full source geometry bounds were recomputed for all 3,454 parts from the 30 raw chunks. All decoded positions remained inside their declared source bounds within a 0.0001 tolerance; maximum observed overshoot was 0.000000059460449231. The adapter therefore checks containment rather than requiring exact equality with conservative manifest bounds.
+
+The existing HalDo anatomy viewer is now connected to this system loader through edition and system selectors. Browser acceptance loads the complete male urinary system (6 parts, 1 chunk) into the same existing WebGL viewer with SHA-256 verification. The female selector exposes the separate borrowed, donor-muscle and pregnancy groups; only their availability in the selector, not their complete rendering, has been browser-verified so far.
 
 The isolated C1 fixture remains a separately extracted 38,220-byte sample and does **not** use the original 4,000,292-byte source chunk digest. The source digest sidecar applies to the original 30-chunk packages, not to the reduced C1 fixture.
 
@@ -77,7 +79,7 @@ The isolated C1 fixture remains a separately extracted 38,220-byte sample and do
 
 - Focused source-manifest and chunk-integrity workflow run #9: **SUCCESS**.
 - Full HalDo inventory/anatomy workflow run #441: **SUCCESS**.
-- The full workflow's browser test reports 8/8 Anatomy checks passed, including loading the real C1 structure through the existing HalDo viewer.
+- The full workflow's browser test reports 10/10 Anatomy checks passed, including the real C1 fixture and the complete male urinary system through the existing HalDo viewer.
 
 ### Still not certified
 
