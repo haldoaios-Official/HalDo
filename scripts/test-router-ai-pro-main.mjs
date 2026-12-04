@@ -120,8 +120,8 @@ try{
   pass('Eigenes Endgerät (Laptop) mit Standort-/Herstellerdaten und Router-Zuordnung erfassen.');
 
   // A router cannot be placed below its own mesh child: reject circular topology.
-  const routerCard=()=>root.locator('.hrp-device').filter({hasText:'Test Heimrouter'});
-  await routerCard().locator('[data-hrp-edit]').click();
+  const routerEdit=()=>root.locator('[data-hrp-edit="'+routerId+'"]');
+  await routerEdit().click();
   await form.locator('[name="parentId"]').selectOption(mesh.id);
   await form.locator('[data-hrp-save]').click();
   stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
@@ -139,7 +139,7 @@ try{
   pass('Geräte bearbeiten und stabile Eltern-/Kind-Zuordnungen beibehalten.');
 
   // Credentials embedded into a management URL must never be accepted or persisted.
-  await routerCard().locator('[data-hrp-edit]').click();
+  await routerEdit().click();
   await form.locator('[name="url"]').fill('http://user:secret@192.168.1.1');
   await form.locator('[name="name"]').fill('Ungültiger Router');
   await form.locator('[data-hrp-save]').click();
@@ -177,7 +177,7 @@ try{
 
   // Removing a parent keeps the other device records and clears only the direct parent link.
   page.once('dialog',dialog=>dialog.accept());
-  await routerCard().locator('[data-hrp-delete]').click();
+  await root.locator('[data-hrp-delete="'+routerId+'"]') .click();
   stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.router-ai-pro.v1')));
   assert.equal(stored.devices.some(item=>item.id===routerId),false);
   assert.equal(stored.devices.find(item=>item.name==='Test Mesh Node').parentId,'');
