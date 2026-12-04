@@ -1,0 +1,27 @@
+name: Human Atlas decoder contract
+on:
+  push:
+    branches:
+      - feat/human-atlas-binary-adapter
+    paths:
+      - 'models/human-atlas-decoder.mjs'
+      - 'scripts/test-human-atlas-decoder.mjs'
+      - '.github/workflows/test-human-atlas-decoder.yml'
+  pull_request:
+    paths:
+      - 'models/human-atlas-decoder.mjs'
+      - 'scripts/test-human-atlas-decoder.mjs'
+      - '.github/workflows/test-human-atlas-decoder.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  decoder-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Human Atlas decoder tests
+        run: node scripts/test-human-atlas-decoder.mjs
