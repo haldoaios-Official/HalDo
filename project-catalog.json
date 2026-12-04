@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "e1c526de9cac5895eee723b34d8a1ba4e50aed90",
+    "commit": "4576658a877065bc87ff3d6c7e9ef59cacf62746",
     "ref": "feat/fitness-app-migration-current-main-20261204"
   },
-  "fileCount": 807,
+  "fileCount": 808,
   "statusCounts": {
-    "quality-tooling": 40,
+    "quality-tooling": 41,
     "repository-source": 163,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -17,6 +17,13 @@
     "main-entry": 1
   },
   "entries": [
+    {
+      "path": ".github/workflows/temporary-current-main-validation.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 2819
+    },
     {
       "path": ".github/workflows/update-center-version.yml",
       "type": "Workflow-Konfiguration",
@@ -36,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3810
+      "size": 3863
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
