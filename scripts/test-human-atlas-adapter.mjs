@@ -236,7 +236,7 @@ const fetchCalls = [];
 const fetchImpl = async (url) => {
   fetchCalls.push(String(url));
   if (String(url) === manifestUrl) {
-    return new Response(JSON.stringify(atlas), { status: 200, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify(maleEdition), { status: 200, headers: { 'content-type': 'application/json' } });
   }
   if (String(url) === expectedChunkUrl) return new Response(payload, { status: 200 });
   return new Response('not found', { status: 404 });
@@ -258,6 +258,15 @@ const loaded = await loadHumanAtlasPart({
   partId: 'FJ3176',
   fetchImpl,
   preferGzip: false,
+  integrityManifest: {
+    editions: {
+      male: {
+        chunks: [{ rawSha256 }]
+      }
+    }
+  },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto,
   onProgress: event => progress.push(event.stage)
 });
 assert.equal(loaded.data.triangleCount, 1514);
