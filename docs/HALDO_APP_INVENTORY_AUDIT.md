@@ -344,3 +344,17 @@ Die vollständigen Anforderungen für Router, K.I.T.T., Kamera, WLAN-/Hotspot-Pa
 - \`docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md\` Abschnitte 18–21
 
 **Bestandswirkung:** Keine neue Registry-App oder A–Z-Kachel. Die 90 aktiven Registry-Apps / 90 sichtbaren Apps / 134 eindeutigen A–Z-Primärzuordnungen / 0 Registry-Apps ohne Zuordnung bleiben unverändert. Die Begrenzungen in der Qualitätsfreigabe bleiben bestehen.
+
+
+## 16. Nachtrag 04.12.2026 – Open Anatomy 3D als Ganzkörper-Startkandidat
+
+Das externe Repository [MervinR07/open-anatomy-3d](https://github.com/MervinR07/open-anatomy-3d) wurde als Modellkandidat geprüft, noch nicht in HalDo integriert:
+- männliches und weibliches GLB-Modell, ca. 7.6 MB / 8.1 MB;
+- 147 benannte Strukturgruppen, 140 männlich und 145 weiblich;
+- sieben Layergruppen (Haut, Skelett, Muskeln, Organe, Gefäße, Nerven) plus Gelenk-Hotspots;
+- Modelle/Katalog CC BY 4.0 mit Attribution, Code MIT;
+- \`EXT_meshopt_compression\` wird verwendet und erfordert MeshoptDecoder.
+
+Die Projektbeschreibung nennt als Quellen BodyParts3D, HuBMAP/HRA-Organe und MakeHuman. Das weibliche Modell ist aus einer MakeHuman-Oberfläche und angepassten Anatomie-Meshes aufgebaut. Es ist eine sehr gute Startbasis für eine sichtbare Körperdarstellung, aber kein vollständiger A–Z-Anatomieatlas. Individuelle Knochen, Muskeln und Organe sind teilweise zu Gruppen zusammengefasst. Pädiatrische Modelle fehlen.
+
+**Repository-Wirkung:** kein neues Registry-Modul, kein neues GLB in \`models/\`, keine Änderung der A–Z-Zählung. Der Kandidat steht unter Prüfung in [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md) Abschnitt 9.
