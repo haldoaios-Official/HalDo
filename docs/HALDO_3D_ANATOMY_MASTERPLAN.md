@@ -1,0 +1,165 @@
+# HalDo 3D Anatomie Pro Max Professional – vollständiger Körper- und Modell-Masterplan
+
+**Produkt-ID:** \`anatomy\`  
+**Haupt-Shell:** \`index.html\`  
+**Standalone-Einstieg:** \`anatomie.html\`  
+**Modellverzeichnis:** \`models/\`  
+**Stand:** 04.12.2026  
+**Status:** Teilintegration mit Knochen-GLBs und 3D-Viewer; kein vollständiger menschlicher 3D-Körper. Keine medizinische Vollständigkeitsfreigabe.
+
+## 1. Nutzerziel – verbindlich
+
+HalDo 3D Anatomie Pro Max Professional soll einen vollständigen, interaktiven menschlichen Körper in mehreren fachlich getrennten Profilen zeigen. Die Nutzeranforderung umfasst ausdrücklich:
+
+- einen erwachsenen männlichen und einen erwachsenen weiblichen Körper;
+- Körper mit intakter Haut, ohne Haut, mit Unterhaut/Fettgewebe, oberflächlicher und tiefer Muskulatur;
+- vollständiges Skelett mit allen Knochen und Gelenkstrukturen;
+- innere Organe und Organsysteme, Gefäße, Nerven, Drüsen und Sinnesorgane;
+- isolierbare, transparente und ein-/ausblendbare Schichten und einzelne Strukturen;
+- zusätzliche Kinder-, Säuglings- und Neugeborenenprofile nur, wenn passende, tatsächlich altersgerechte Modelle vorhanden und entsprechend gekennzeichnet sind;
+- Ansichten von außen und innen, Drehen, Zoomen, Verschieben, Schnittebenen, Querschnitte, ausgewählte Explosions-/Schichtansichten, Suche und Beschriftung;
+- deutsche, lateinische und weitere anatomische Bezeichnungen;
+- eine personalisierte männliche HalDo-Human-Lernfigur, deren Gesichtszüge aus den freigegebenen persönlichen Referenzbildern abgeleitet werden. Diese persönliche Avatar-Schicht darf die anatomisch geprüften Körpermodelle nicht ersetzen oder verändern.
+
+**Nicht akzeptabel:** eine Seite mit nur wenigen Wirbeln, zwei Knochen oder statischen Organ-Karten als „vollständige 3D-Anatomie“ zu bezeichnen.
+
+## 2. Verifizierter Ist-Zustand auf main (04.12.2026)
+
+### 2.1 Viewer in der Haupt-Shell
+
+Die aktive integrierte Implementierung befindet sich als Inline-Modul \`H.Anatomy3D\` in \`index.html\`. Ihr \`modelPaths\`-Array enthält aktuell **11 lokale GLB-Pfade**:
+- acht Dateien unter \`models/adult_male/adult_female/\`: \`c1_atlas.glb\`, \`c2.glb\` bis \`c7.glb\` und \`coccyx.glb\`;
+- drei Dateien unter \`models/adult_male/\`: \`c1_atlas.glb\`, \`c2.glb\`, \`c3.glb\`.
+
+Das sind Halswirbel-/Wirbelsäulen-Knochenmodelle, kein vollständiger Skelettaufbau und keine Organe. Die Bedienoberfläche zeigt eine Modellauswahl sowie Drehen/Zoomen/Verschieben und erlaubt ein eigenes GLB zu laden. Das ist ein 3D-Datei-Viewer, aber noch kein vollständiges anatomisches System.
+
+Die \`organInfo\`-Liste im Inline-Modul enthält Lernkarten für Gehirn, Herz, Lunge, Leber, Niere, Verdauung, Skelett und Muskulatur. Diese Karten sind keine geladenen Organ-Meshes und beweisen keine sichtbaren 3D-Organe.
+
+### 2.2 Separates Dokument \`anatomie.html\`
+
+Die Standalone-Seite lädt ein externes einzelnes \`body.glb\` über eine fest eingetragene externe URL. Die Seite klassifiziert Meshes anhand von \`userData.type\` als bones, muscles und organs. Die Oberfläche hat Schalter für Knochen und Muskeln; Organe werden zwar als Mesh-Gruppe gesammelt, haben aber keinen eigenen UI-Schalter. Ein einzelnes externes GLB mit diesen optionalen Tags ist keine strukturierte, versionierte Vollkörperbibliothek. Die externe Quelle und ihre Lizenz sind vor Weiterverwendung separat zu verifizieren.
+
+### 2.3 Modellbestand unter \`models/\`
+
+Der aktuelle GitHub-Baum wurde rekursiv gezählt:
+- **536 GLB-Dateien** im untersuchten \`models/adult_male\`-Unterbaum;
+- **179 GLB-Dateien direkt in \`models/adult_male/\`**;
+- **179 GLB-Dateien in \`models/adult_male/adult_female/\`**;
+- **178 GLB-Dateien im Ordner \`models/adult_male/adult_female/baby.glb/\`**.
+
+Die Einträge sind einzelne anatomische Teile bzw. Knochen-Dateien, keine vollständigen Körpermodelle. Der Ordnername \`baby.glb\` ist tatsächlich ein Verzeichnis, keine einzelne Baby-Körperdatei. Ein Top-Level-Ordner \`models/adult_female/\` existiert aktuell nicht. Die weiblichen Einzeldateien liegen verschachtelt unter \`models/adult_male/adult_female/\`.
+
+Die bisherige Profilkonfiguration zeigte auf einen nicht vorhandenen Top-Level-Pfad \`./models/adult_female\`. Dieser konkret nachgewiesene Pfadfehler wurde am 04.12.2026 in beiden bestehenden Katalogkopien korrigiert: Das weibliche Teilmodellprofil zeigt jetzt auf \`./models/adult_male/adult_female\` und bleibt als \`partial\` markiert. Beide Loader-Kopien verwenden jetzt die gemeinsame \`modelPath()\`-Funktion des jeweiligen Katalogs, statt selbst einen widersprüchlichen URL-Pfad zu bauen.
+
+### 2.4 Manifest und Quellenregister fehlen
+
+\`models/loader.js\` erwartet standardmäßig:
+- \`models/manifest.json\`;
+- \`models/sources.json\`.
+
+Beide Dateien sind im aktuellen main-Baum nicht vorhanden. \`models/package.js\` fordert pro bereitgestelltem Modell Quellen-/Lizenzmetadaten. Sie dürfen nicht mit erfundenen Lizenzangaben erzeugt werden. Der Loader kann daher derzeit keinen gültigen vollständigen Profilkatalog samt Quellenregister laden. Die Profile infant/neonate zeigen auf bislang nicht vorhandene Ordner und bleiben ausdrücklich \`schematic\`; das ist kein geladenes Neugeborenenmodell.
+
+## 3. Quellen- und Lizenzstrategie
+
+Quellen sind pro Asset/Modellversion zu dokumentieren; eine Datenbanklizenz gilt nicht automatisch für externe Teile, die Z-Anatomy oder andere Projekte zusätzlich eingebunden haben.
+
+### Vorrangige Quellenkandidaten
+
+1. **BodyParts3D 4.0 (DBCLS):** offizielle Datenbankseite und Download. Der aktuelle Lizenzhinweis vom 25.02.2025 nennt CC BY 4.0 und verlangt die Attribution „BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International“. Vor Übernahme zusätzlich historische Hinweise innerhalb jedes heruntergeladenen Modells und konkrete Asset-Metadaten dokumentieren.
+2. **Human Reference Atlas / HuBMAP CCF 3D Reference Objects:** räumlich explizite 3D-Referenzobjekte und standardisierte Anatomiebegriffe; Datenquelle für geeignete Organsysteme und räumliche Referenz, nicht pauschal als vollständiger Körpermesh-Ersatz behandeln. Freigabe und Lizenz je Release/Asset prüfen.
+3. **Z-Anatomy:** wertvolle anatomische Taxonomie und 3D-Modelle unter CC BY-SA 4.0. Das Z-Anatomy-Modellregister weist zusätzlich eingebaute Fremdmodelle mit abweichenden Lizenzen aus, darunter CC BY-NC- und CC BY-NC-SA-Teile. Diese dürfen nicht blind in einen kommerziell nutzbaren HalDo-Bestand übernommen werden. Nur einzeln geprüfte Assets mit kompatiblen Rechten verwenden.
+
+### Offizielle Quellen
+
+- BodyParts3D Daten/Download: https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/README_e.html
+- BodyParts3D Download: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+- BodyParts3D Lizenz: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+- Creative Commons BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- HuBMAP/HRA Überblick: https://hubmapconsortium.org/hubmap-data/
+- HuBMAP FAQ und Human Reference Atlas: https://docs.hubmapconsortium.org/faq.html
+- HRA 3D Reference Objects SOP: https://zenodo.org/records/10358858
+- Z-Anatomy Human Models / Lizenzhinweise: https://github.com/Z-Anatomy/Models-of-human-anatomy
+
+## 4. Vollständiges anatomisches Zielmodell
+
+Die folgende Matrix beschreibt die angestrebte Abdeckung und muss durch konkrete Struktur-IDs, Modelldateien und Quellen belegt werden.
+
+| Bereich | Zielumfang |
+|---|---|
+| Haut und Oberfläche | Ganzkörperhaut, regionale Hautflächen, Hautschichten, Unterhaut und Fettgewebe |
+| Faszien und Bindegewebe | oberflächliche/tiefe Faszien, Bänder, Sehnen, ausgewählte Bindegewebsstrukturen |
+| Skelett | Schädel, Wirbelsäule, Rippen, Brustbein, Schultergürtel, Arme, Hände, Becken, Beine, Füße und alle Knochen/Seiten |
+| Gelenke | Gelenkflächen, Kapseln, Knorpel, Menisken, Bänder, Bandscheiben |
+| Muskulatur | oberflächliche und tiefe Muskelgruppen von Kopf bis Fuß, links/rechts getrennt |
+| Nervensystem | Gehirn, Hirnhäute, Rückenmark, Hirn-/Spinalnerven, Plexus, periphere und autonome Nerven |
+| Kreislauf | Herzräume/Klappen, große und regionale Arterien/Venen, Kapillarbäume soweit Daten verfügbar |
+| Lymphsystem | Lymphgefäße, Lymphknotenregionen, Milz, Thymus und zuordenbare Strukturen |
+| Atmung | obere Atemwege, Kehlkopf, Trachea, Bronchialbaum und Lungenlappen |
+| Verdauung | Mund, Zähne, Zunge, Speiseröhre, Magen, Dünn-/Dickdarm, Leber, Gallenblase, Pankreas |
+| Harnsystem | Nieren, Nierenbecken, Harnleiter, Blase, Harnröhre |
+| Reproduktionssystem | weibliche und männliche Strukturen getrennt, alters- und profilgerecht |
+| Endokrinologie | Hypophyse, Schilddrüse, Nebenschilddrüsen, Nebennieren und weitere endokrine Organe |
+| Sinnesorgane | Augen, Ohren, Innenohr/Gleichgewicht, Nase und weitere zuordenbare Strukturen |
+| Pädiatrie | separate Kinder-, Säuglings- und Neugeborenenprofile nur aus passenden Altersmodellen, keine bloße Skalierung des Erwachsenenmodells |
+
+### Viewer-Funktionen
+
+- Modellprofile: erwachsener Mann, erwachsene Frau, später Kind/Säugling/Neugeborenes, je mit eigener Datenquelle und Alters-/Profilkennzeichnung.
+- Haut an/aus; Muskelschichten einzeln; Skelett; Organsysteme; Blutgefäße; Nerven; Lymphsystem; Sinnesorgane und ausgewählte mikroskopische Ebenen.
+- Alle Schichten einzeln isolieren, transparent schalten, zurücksetzen und in korrekter Körperposition übereinander anzeigen.
+- Struktur auswählen und Karte anzeigen: deutscher Name, lateinischer Name, Synonyme, System, Region, Seite, Funktion, Lage, Nachbarstrukturen, Quelle und Lizenz.
+- Suche und Filter; links/rechts, Vorder-/Rückseite, Querschnitt und Schnitt-Ebenen.
+- Geführte anatomische Touren, Lernmodus und Quiz; medizinische Lehrinformation bleibt von Diagnosen/Patientenentscheidungen getrennt.
+- Mobile Bedienung: Touch-Drehung, Pinch-Zoom, Fokus, Reset und barrierearme Alternative.
+- Performance: nur benötigte Systeme laden, Modelle cachen, LOD/Kompression verwenden und Ressourcen beim Profilwechsel sauber freigeben.
+
+## 5. Persönlicher HalDo-Männerkörper und eigenes Gesicht
+
+Der Nutzer wünscht ausdrücklich eine männliche 3D-Human-Figur mit seiner eigenen Gesichtslinie.
+
+Dafür gelten zwei voneinander getrennte Ebenen:
+1. **Anatomisch geprüftes Erwachsenen-Männermodell:** Knochen, Muskeln, Organe, Haut und sonstige anatomische Strukturen müssen aus lizenzierten, anatomisch zugeordneten Daten stammen.
+2. **Persönliche HalDo-Identität:** Gesicht, Frisur, Bart, Hauttextur und Avatar-Darstellung können aus den freigegebenen persönlichen Referenzbildern als optische Anpassung erzeugt werden. Das ist eine Identitäts-/Lernbegleiter-Schicht und kein medizinischer Scan. Ein Porträtfoto allein belegt weder individuelle Schädel-/Organanatomie noch vollständige Körpermaße.
+
+Das Original \`logo.png\` bleibt unverändert. Persönliche Varianten werden separat versioniert und nicht als Ersatz für das Original gespeichert. Rohporträts und Gesichts-/Stimmendaten gehören nicht in öffentliche Assetpfade, sofern nicht ausdrücklich für die Veröffentlichung gewünscht und freigegeben.
+
+## 6. Manifest und Datenvertrag
+
+Jede anatomische Struktur braucht:
+- stabile Struktur-ID und eindeutige Mesh-/GLB-Referenz;
+- anatomisches System, Region, Seite, Eltern-/Kindbeziehung;
+- Modellprofil und Alters-/Geschlechtskontext, soweit relevant;
+- deutsche/lateinische/weitere Bezeichnungen;
+- Quelle, Autor/Institution, Release, Download-URL, Lizenz, Lizenz-URL, Prüfsumme und Bearbeitungsnotizen;
+- Assetstatus: placeholder, partial oder ready;
+- Qualitäts-/Zuordnungsprüfung und Prüfdatum.
+
+Ein Profil wird nur als ready markiert, wenn die erwartete Strukturmatrix und die Quellen-/Lizenzprüfung abgeschlossen sind. Fehlende Assets bleiben sichtbar als fehlend; sie werden nicht durch falsche Meshes oder Dummy-Geometrie ersetzt.
+
+## 7. Umsetzungsreihenfolge
+
+1. Bestehende Modelle und alle 536 GLB-Dateien inventarisieren; Größen, Knoten, Namen, Meshes, Bounds, Kompression, Quellen und Lizenz prüfen.
+2. Korrigierte Profilpfade beibehalten; keine Dateien blind verschieben oder duplizieren.
+3. \`manifest.json\` und \`sources.json\` erst mit echten, überprüften Asset-Metadaten aufbauen.
+4. Eine lizenzrechtlich belastbare BodyParts3D-/HRA-/Z-Anatomy-Auswahl für einen vollständigen Körper erstellen.
+5. Erwachsenen-Männermodell mit Skelett, Muskeln, Haut und Organen zunächst vollständig in einer klar begrenzten Abdeckungsmatrix zusammenstellen.
+6. Erwachsenen-Frauenprofil getrennt zusammensetzen und anatomisch prüfen.
+7. Kind-/Säuglings-/Neugeborenenprofile danach, nicht als umskalierte Erwachsenenmodelle.
+8. Viewer auf Manifest umstellen: mehrere Systeme und Strukturen im selben Körperkoordinatensystem, nicht nur einzelnes GLB.
+9. Persönlichen HalDo-Männeravatar als getrennte Identitätsschicht ergänzen.
+10. Erst nach echten Browser-, Modell-, Quellen-, Lizenz- und Mobiltests freigeben.
+
+## 8. Abnahmekriterien
+
+- Vollständige Abdeckungsmatrix für jedes Profil.
+- Kein 404 und keine falschen/verschachtelten Modellpfade.
+- Jedes GLB kann geladen, angezeigt und korrekt zugeordnet werden.
+- Pro System alle Layer ein-/ausblendbar und einzeln auswählbar.
+- Keine Organ-Karte darf als 3D-Organmodell gezählt werden.
+- Modelle bleiben bei Profilwechsel korrekt positioniert und vollständig.
+- Fehlende/defekte Modelle, Decoderfehler, Offline, Speicherknappheit und Mobile/WebGL-Ausfall zeigen korrekte Meldungen.
+- Lizenz-/Quellenkette pro Asset nachgewiesen.
+- Fachliche anatomische Zuordnung separat überprüft.
+- Persönliche Gesichtsschicht wird als Avatar-Personalisierung, nicht als medizinische Körpermessung gekennzeichnet.
+
+**Aktueller Abnahmestatus:** Nicht vollständig. Der Viewer ist eine begrenzte Knochenmodell-Auswahl; die volle Körper-, Weichteil-, Organ- und Profilabdeckung ist noch offen.
