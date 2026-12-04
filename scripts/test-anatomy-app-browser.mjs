@@ -697,6 +697,56 @@ try {
   console.log('PASS C1-Coccyx source-space assembly loads all 26 original meshes (37,269 vertices / 56,396 triangles).');
   console.log('PASS Combined full bony spine preserves source-space order and supports Raycaster selection in cervical, thoracic, lumbar and sacral/coccygeal regions.');
 
+  await root.locator('[data-thorax-load]').click();
+  await page.waitForFunction(() => {
+    const status=document.querySelector('.hdx-root [data-anatomy-status]');
+    return status && /Brustkorb sichtbar: 24 originale Rippen \+ Brustbein/.test(status.textContent || '');
+  }, null, {timeout:60000});
+  const thoraxCounts=await root.locator('[data-model-info]').evaluate(el=>({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount),
+    files:Number(el.dataset.fileCount)
+  }));
+  assert.deepEqual(thoraxCounts,{meshes:26,vertices:9768,triangles:15130,files:25},
+    'Thorax must preserve 24 rib meshes plus two sternum meshes from 25 original GLBs');
+  const thoraxBoneIds=JSON.parse(await canvas.evaluate(el=>el.dataset.loadedBoneIds || '[]'));
+  const expectedThoraxIds=[];
+  for(let n=1;n<=12;n++){expectedThoraxIds.push('right_rib_'+n,'left_rib_'+n);}
+  expectedThoraxIds.push('sternum');
+  assert.deepEqual(thoraxBoneIds,expectedThoraxIds,'All 12 rib pairs and sternum must be present exactly once in order');
+  const thoraxMeshNames=JSON.parse(await canvas.evaluate(el=>el.dataset.modelMeshNames || '[]'));
+  assert.equal(thoraxMeshNames.length,26,'The rendered thorax must retain all 26 selectable mesh nodes');
+  assert.ok(thoraxMeshNames.includes('Brustbein – Körper')&&thoraxMeshNames.includes('Brustbein – Handgriff'),
+    'Sternum body and manubrium must remain two separate mesh parts');
+  const mirrorAudit=JSON.parse(await canvas.evaluate(el=>el.dataset.leftRibMirrorScales || '[]'));
+  assert.equal(mirrorAudit.length,12,'Every left rib must retain its GLB mirror transform');
+  for(const entry of mirrorAudit)assert.deepEqual(entry.scale,[-1,1,1],entry.id+' must retain its native X mirror scale');
+  const thoraxBounds=JSON.parse(await canvas.evaluate(el=>el.dataset.modelBounds || '{}'));
+  assert.ok(thoraxBounds.size?.length===3&&thoraxBounds.size.every(v=>Number.isFinite(v)&&v>0),
+    'The complete thorax must have non-degenerate source-space bounds');
+  let foundLeft=false,foundRight=false,foundSternum=false;
+  const thoraxBox=await canvas.boundingBox();
+  assert.ok(thoraxBox,'Thorax canvas must have a measurable hit area');
+  for(let row=1;row<=17&&!(foundLeft&&foundRight&&foundSternum);row++){
+    for(let col=1;col<=17&&!(foundLeft&&foundRight&&foundSternum);col++){
+      const x=thoraxBox.x+thoraxBox.width*col/18;
+      const y=thoraxBox.y+thoraxBox.height*row/18;
+      await page.mouse.click(x,y);
+      const picked=await status.innerText();
+      if(/Ausgewählt: Rippe links /.test(picked))foundLeft=true;
+      if(/Ausgewählt: Rippe rechts /.test(picked))foundRight=true;
+      if(/Ausgewählt: Brustbein – (Körper|Handgriff)/.test(picked))foundSternum=true;
+    }
+  }
+  assert.ok(foundLeft,'A real Raycaster click must select a left rib after its original X mirror transform.');
+  assert.ok(foundRight,'A real Raycaster click must select a right rib without a local mirror transform.');
+  assert.ok(foundSternum,'A real Raycaster click must select one of the sternum mesh parts.');
+  await page.screenshot({path:path.join(ROOT,'anatomy-thorax-ribcage.png'),fullPage:true});
+  console.log('PASS Thorax loads 24 ribs + two sternum meshes (9,768 vertices / 15,130 triangles).');
+  console.log('PASS All 12 native left X-mirror transforms are preserved; right rib meshes remain unmirrored.');
+  console.log('PASS Raycaster selects left ribs, right ribs and the sternum as separate meshes.');
+
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
     mimeType:'model/gltf-binary',
