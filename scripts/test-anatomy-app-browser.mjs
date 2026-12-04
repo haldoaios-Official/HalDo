@@ -88,7 +88,7 @@ try {
   const systemsText = await root.locator('[data-arzt-panel]').innerText();
   assert.match(systemsText, /Lerntexte, keine 3D-Organmodelle/,
     'Organ cards must be labelled as learning text, not 3D organ models');
-  assert.match(systemsText, /keine vollständige Ganzkörper-/,
+  assert.match(systemsText, /Weichteilanatomie ist noch nicht integriert/,
     'The current lack of full-body coverage must be visible to users');
   await anatomyTab.click();
 
