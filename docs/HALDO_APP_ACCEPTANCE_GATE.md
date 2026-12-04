@@ -54,16 +54,16 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 | Registrierte Apps | 87 |
 | Vollständig freigegeben | 0 |
 | Teilweise browsergetestet | 3 |
-| Individuelle Funktionsabnahme offen | 83 |
+| Individuelle Funktionsabnahme offen | 84 |
 | Konfigurierte A–Z-Primärzuordnungen | 130 (130 unterschiedliche IDs) |
 | Davon im App-Browser sichtbar | 87 Platzierungen (87 unterschiedliche Apps) |
 | Kategorie-IDs ohne Registry-Eintrag | 43 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
 Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
-- **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
+- **System Center:** 10/10 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #47217673520](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673520)
 - **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
-- **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Aktueller Actions-Lauf #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586)
+- **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Aktueller Actions-Lauf #47217673556](https://github.com/haldoaios-Official/HalDo/actions/runs/47217673556)
 
 Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 87 Apps automatisch zu einer fachlich abgenommenen App.
 
