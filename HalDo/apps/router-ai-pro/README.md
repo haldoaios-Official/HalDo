@@ -169,7 +169,7 @@ Die App darf nur Fähigkeiten anzeigen oder ausführen, die das jeweilige Betrie
 - Geräte-Metadaten: Hersteller, Modell, Standort, Verbindungsart und gewünschtes Verwaltungsprotokoll.
 - Manuelle Topologie-Zuordnungen zwischen Endgeräten, Mesh-Knoten und übergeordneten Netzwerkgeräten; zyklische Elternbeziehungen werden vor dem Speichern abgewiesen.
 - Löschen eines übergeordneten Geräts entfernt nicht seine Kinder, sondern löscht nur verwaiste Elternzuordnungen.
-- JSON-Import/-Export erhält gültige Gerätebeziehungen und lehnt unsichere Verwaltungsadressen ab.
+- JSON-Import/-Export erhält gültige Gerätebeziehungen, lehnt unsichere Verwaltungsadressen ab und normalisiert Datensätze auf eine Positivliste erlaubter Felder; unbekannte Eigenschaften wie Passwort-/API-Key-Felder werden entfernt.
 - Die Oberfläche markiert alle manuell erfassten Einträge als **nicht live verifiziert**.
 
 Diese Funktion ist ein persönliches, lokales Inventar mit manueller Topologie. Sie ist noch keine automatische LAN-Erkennung, kein Pairing und keine zentrale Synchronisierung über mehrere Geräte.
