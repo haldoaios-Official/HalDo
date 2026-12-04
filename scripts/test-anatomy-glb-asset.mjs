@@ -88,6 +88,134 @@ const assets = [
     vertices: 1301,
     triangles: 1964,
     boneId: 't3'
+  },
+  {
+    path: '../models/adult_male/t4.glb',
+    label: 'Thoracic vertebrae (T4)',
+    meshNode: 'Thoracic vertebrae (T4)',
+    vertices: 1307,
+    triangles: 1942,
+    boneId: 't4'
+  },
+  {
+    path: '../models/adult_male/t5.glb',
+    label: 'Thoracic vertebrae (T5)',
+    meshNode: 'Thoracic vertebrae (T5)',
+    vertices: 1308,
+    triangles: 2014,
+    boneId: 't5'
+  },
+  {
+    path: '../models/adult_male/t6.glb',
+    label: 'Thoracic vertebrae (T6)',
+    meshNode: 'Thoracic vertebrae (T6)',
+    vertices: 1376,
+    triangles: 2112,
+    boneId: 't6'
+  },
+  {
+    path: '../models/adult_male/t7.glb',
+    label: 'Thoracic vertebrae (T7)',
+    meshNode: 'Thoracic vertebrae (T7)',
+    vertices: 1362,
+    triangles: 2134,
+    boneId: 't7'
+  },
+  {
+    path: '../models/adult_male/t8.glb',
+    label: 'Thoracic vertebrae (T8)',
+    meshNode: 'Thoracic vertebrae (T8)',
+    vertices: 1394,
+    triangles: 2064,
+    boneId: 't8'
+  },
+  {
+    path: '../models/adult_male/t9.glb',
+    label: 'Thoracic vertebrae (T9)',
+    meshNode: 'Thoracic vertebrae (T9)',
+    vertices: 1475,
+    triangles: 2314,
+    boneId: 't9'
+  },
+  {
+    path: '../models/adult_male/t10.glb',
+    label: 'Thoracic vertebrae (T10)',
+    meshNode: 'Thoracic vertebrae (T10)',
+    vertices: 1468,
+    triangles: 2232,
+    boneId: 't10'
+  },
+  {
+    path: '../models/adult_male/t11.glb',
+    label: 'Thoracic vertebrae (T11)',
+    meshNode: 'Thoracic vertebrae (T11)',
+    vertices: 1492,
+    triangles: 2194,
+    boneId: 't11'
+  },
+  {
+    path: '../models/adult_male/t12.glb',
+    label: 'Thoracic vertebrae (T12)',
+    meshNode: 'Thoracic vertebrae (T12)',
+    vertices: 1397,
+    triangles: 2126,
+    boneId: 't12'
+  },
+  {
+    path: '../models/adult_male/l1.glb',
+    label: 'Lumbar vertebrae (L1)',
+    meshNode: 'Lumbar vertebrae (L1)',
+    vertices: 1381,
+    triangles: 2116,
+    boneId: 'l1'
+  },
+  {
+    path: '../models/adult_male/l2.glb',
+    label: 'Lumbar vertebrae (L2)',
+    meshNode: 'Lumbar vertebrae (L2)',
+    vertices: 1423,
+    triangles: 2130,
+    boneId: 'l2'
+  },
+  {
+    path: '../models/adult_male/l3.glb',
+    label: 'Lumbar vertebrae (L3)',
+    meshNode: 'Lumbar vertebrae (L3)',
+    vertices: 1624,
+    triangles: 2466,
+    boneId: 'l3'
+  },
+  {
+    path: '../models/adult_male/l4.glb',
+    label: 'Lumbar vertebrae (L4)',
+    meshNode: 'Lumbar vertebrae (L4)',
+    vertices: 1584,
+    triangles: 2464,
+    boneId: 'l4'
+  },
+  {
+    path: '../models/adult_male/l5.glb',
+    label: 'Lumbar vertebrae (L5)',
+    meshNode: 'Lumbar vertebrae (L5)',
+    vertices: 1279,
+    triangles: 1988,
+    boneId: 'l5'
+  },
+  {
+    path: '../models/adult_male/sacrum.glb',
+    label: 'Sacrum',
+    meshNode: 'Sacrum',
+    vertices: 2899,
+    triangles: 4346,
+    boneId: 'sacrum'
+  },
+  {
+    path: '../models/adult_male/coccyx.glb',
+    label: 'Coccyx',
+    meshNode: 'Coccyx',
+    vertices: 395,
+    triangles: 628,
+    boneId: 'coccyx'
   }
 ];
 
@@ -162,4 +290,4 @@ function inspectAsset(asset) {
 }
 
 for (const asset of assets) inspectAsset(asset);
-console.log('HalDo anatomy asset integrity: 11/11 real GLB assets verified.');
+console.log('HalDo anatomy asset integrity: 27/27 real GLB assets verified (skull + 26 spine bones).');
