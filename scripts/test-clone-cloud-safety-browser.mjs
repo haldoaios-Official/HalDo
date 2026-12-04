@@ -121,10 +121,54 @@ try{
     request.onerror=()=>reject(request.error);
   }));
   assert.equal(storedPhoto,photoFixture,'The local IndexedDB avatar photo record must remain intact.');
+  console.log('PASS Local IndexedDB avatar photo is retained.');
+
+  for (const fixture of [
+    {name:'landscape',width:320,height:160,ratio:2},
+    {name:'portrait',width:160,height:320,ratio:0.5}
+  ]) {
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+fixture.width+'" height="'+fixture.height+'" viewBox="0 0 '+fixture.width+' '+fixture.height+'"><rect width="100%" height="100%" fill="#123456"/></svg>';
+    const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    await page.evaluate(async data=>{
+      const db=await new Promise((resolve,reject)=>{
+        const request=indexedDB.open('haldo_v61_db',1);
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+      });
+      await new Promise((resolve,reject)=>{
+        const transaction=db.transaction('photos','readwrite');
+        transaction.objectStore('photos').put({id:'avatar',data});
+        transaction.oncomplete=resolve;
+        transaction.onerror=()=>reject(transaction.error);
+        transaction.onabort=()=>reject(transaction.error||new Error('Avatar aspect-ratio fixture transaction aborted.'));
+      });
+      db.close();
+    },data);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.waitForFunction(expectedRatio=>{
+      const canvas=document.querySelector('#avatar-canvas');
+      if(!canvas)return false;
+      const width=parseFloat(canvas.style.width||'0');
+      const height=parseFloat(canvas.style.height||'0');
+      return width>0&&height>0&&Math.abs(width/height-expectedRatio)<0.01;
+    },fixture.ratio,{timeout:10000});
+    const dimensions=await page.locator('#avatar-canvas').evaluate(canvas=>({
+      cssWidth:parseFloat(canvas.style.width),
+      cssHeight:parseFloat(canvas.style.height),
+      bitmapWidth:canvas.width,
+      bitmapHeight:canvas.height
+    }));
+    assert.ok(Math.abs(dimensions.cssWidth/dimensions.cssHeight-fixture.ratio)<0.01,
+      fixture.name+' avatar must keep its intrinsic CSS aspect ratio.');
+    assert.ok(Math.abs(dimensions.bitmapWidth/dimensions.bitmapHeight-fixture.ratio)<0.01,
+      fixture.name+' avatar canvas backing store must keep the same aspect ratio.');
+  }
+  console.log('PASS Landscape and portrait avatar photos preserve their intrinsic proportions.');
+
   assert.deepEqual(cloudRequests,[],'No JSONBin request may be issued during startup, chat save, or reload.');
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
-  console.log('PASS Local IndexedDB avatar photo is retained; no JSONBin requests or uncaught page errors.');
-  console.log('HalDo Clone Chromium: 3/3 checks passed.');
+  console.log('PASS No JSONBin requests or uncaught page errors.');
+  console.log('HalDo Clone Chromium: 4/4 checks passed.');
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
