@@ -153,8 +153,14 @@ try {
     },{x,y});
     if(!isCanvasHit)return false;
     await page.mouse.click(x,y);
-    assert.equal(await page.evaluate(()=>!!document.fullscreenElement),false,
-      'A mesh-picking click inside the WebGL canvas must never activate fullscreen.');
+    const fullscreenTrace=await page.evaluate(()=>({
+      active:!!document.fullscreenElement,
+      element:{tag:document.fullscreenElement?.tagName||'',id:document.fullscreenElement?.id||'',className:String(document.fullscreenElement?.className||'')},
+      events:window.__haldoFullscreenEvents||[],
+      lastPointer:window.__haldoLastPointer
+    }));
+    assert.equal(fullscreenTrace.active,false,
+      'A mesh-picking click inside the WebGL canvas must never activate fullscreen. Trace: '+JSON.stringify(fullscreenTrace));
     return true;
   };
   const canvasBox = await canvas.boundingBox();
