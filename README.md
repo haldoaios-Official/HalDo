@@ -51,3 +51,7 @@ Jarvis ist als eigenständige App mit eigener Registry-ID angelegt. Der erste lo
 - [ ] Datenbank-Anbindung für Dateien und System-Logs
 - [ ] Echte App-Installationen (Musikplayer, Video-Player, Datei-Explorer)
 - [ ] Verbindung zwischen Cyborg und UI (Cyborg zeigt auf geöffnete Fenster)# HalDo
+
+## HalDo Clone Pro Max Professional
+
+Der dauerhafte Plan für die eigene HalDo-Bildidentität, goldene Engel-/Human-/Android-/Cyborg-Avatare, persönliche Stimme, Mehrsprachigkeit und sichere Verbindung zu Jarvis/Voice Hub steht in [docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md). Die vorhandene Legacy-Seite haldo-clone.html ist eine Ausgangsbasis, aber noch keine vollständig integrierte oder freigegebene App. Details zu Welcome/Bildern stehen im [Living-Identity-Masterplan](./docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md); das Bildregister liegt im [Asset-Register](./docs/HALDO_IMAGE_BRIEF_AND_ASSET_REGISTER.md).
