@@ -277,3 +277,21 @@ Die Netzwerk-Capability `wifiStationHotspotConcurrency` ist getrennt von Mobilfu
 ### Freigabegrenze
 
 Die neuen Module sind über die echte `index.html` auf `main` eingebunden. Das Vorhandensein im Registry- und App-Browser belegt noch keine native Verbindung oder vollständige Funktionsabnahme. Noch offen bleiben echte Geräte-Paarung, verschlüsselte Synchronisierung, plattformnative Netzwerkadapter, Router-/Mesh-Fernverwaltung, OBD-/OEM-Fahrzeugdaten, Android Auto/CarPlay-Freigaben, ONVIF-/RTSP-Stream-Gateway, Kameraaufzeichnung und die neun App-spezifischen Release-Gates.
+
+
+## 13. Nachweis 04.12.2026 – Device Hub, Living Identity und Fahrzeug-/Kameramodule
+
+**Geprüfter Code-Commit:** `4affa5c19009fa9cffcba77e63096453138e7639`.
+
+- **25/25** app-spezifische Browserprüfschritte erfolgreich: [Router-AI-CI #47254109564](https://github.com/haldoaios-Official/HalDo/actions/runs/47254109564).
+- **GitHub Pages Build und Deployment erfolgreich:** [Pages #47254108966](https://github.com/haldoaios-Official/HalDo/actions/runs/47254108966).
+- Live-Pages-Smoke bestätigt HTTP 200 für Network Core, Device Hub, Jarvis Bridge, K.I.T.T. und Security Camera sowie das Öffnen der drei Geräte-Apps über den echten HalDo-Launcher.
+- System Center bestätigt **90 sichtbare Apps**, **90/90 eindeutige Registry-Zuordnungen**, **0 unzugeordnete Registry-Apps** und **44 rohe Planverweise ohne Registry-App**.
+- Die neue Cyborg-Prüfung bestätigt die tatsächliche `H.LivingIdentity.setActivity()`-Verbindung, erlaubt nur definierte visuelle Zustände und weist unbekannte Zustände ab. Router AI und K.I.T.T. steuern die vorhandene Avatar-Visualisierung direkt aus der App; Jarvis erhält hierfür einen begrenzten Status-/Aktivitätsskill.
+- Die gemeinsame Device-Hub-Aktionsschnittstelle weist unbestätigte Aktionen zurück und blockiert die generische Gerätefernsteuerung.
+- Die K.I.T.T.-Prüfung speichert Fahrzeugprofil und Wartungshistorie, ohne Telemetrie vorzutäuschen.
+- Die Kamera-Prüfung speichert autorisierte Kamerametadaten, verwirft Management-URLs mit Zugangsdaten/Token und meldet weder Stream noch Aufzeichnung als aktiv.
+
+**Aktuelle Registry:** 90 Apps · **A–Z:** 134 eindeutige Primärzuordnungen · **sichtbar:** 90/90 · **ohne Zuordnung:** 0 · **geplante/verwaiste Kategorie-IDs:** 44.
+
+**Freigabegrenze:** Die 25/25 Browserchecks sind keine native Hardwareabnahme. STA/AP-Parallelnutzung, mobile Hotspot-Steuerung, Router-/Mesh-Fernkonfiguration, Live-Gerätepaarung/-Synchronisierung, OBD-/OEM-Fahrzeugdaten, Android Auto/CarPlay, ONVIF-Live-Streams und Kameraaufzeichnung bleiben offen.
