@@ -28,6 +28,8 @@ const plannedCapacity = categories.reduce((sum, match) => sum + Number(match[2])
 assert.equal(plannedCapacity, 375, 'The planned A-Z capacity must total 375');
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'category app mapping');
+assert.match(categoryBlock, /G:\['recipes','shopping'\],\s*H:\['weather','worldclock'\]/,
+  'A-Z category separators must remain syntactically valid after removing the duplicate Workout placement.');
 const lookupStart = html.indexOf('const namedForCategory = key => {');
 assert.notEqual(lookupStart, -1, 'The master A-Z lookup must be implemented as a live function');
 const lookupEnd = html.indexOf('\n  };', lookupStart);
