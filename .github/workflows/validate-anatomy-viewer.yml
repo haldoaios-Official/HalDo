@@ -62,5 +62,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: anatomy-browser-failure
-          path: anatomy-pick-failure.png
+          path: |
+            anatomy-pick-failure.png
+            anatomy-atlas-pick-failure.png
           if-no-files-found: ignore
