@@ -20,6 +20,7 @@ Die verringerte Zahl von 44 auf 43 offenen A–Z-Referenzen entsteht durch die K
 ## Fitness-Migration
 
 - Einzige aktive Quelle: `HalDo/apps/fitness-pro/fitness-pro.js`.
+- Die Root-Datei `fitness.js` gehört zur früheren `HalDo.Runtime`-/`HalDoApp`-Architektur und wird von der aktuellen `/index.html` nicht geladen. Sie bleibt bis zur Prüfung der alten Shell-Einstiege als Legacy-Datei bestehen.
 - Haupt-Shell: `index.html` lädt das Modul über die bestehende Pages-Relative-App-Pfadstruktur.
 - Launcher-ID: `fitness`; A–Z-Kategorie: D.
 - Der bisherige lokale Speichervertrag `haldo_fitness_v1` bleibt erhalten.
