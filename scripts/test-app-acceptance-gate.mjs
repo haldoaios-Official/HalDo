@@ -170,7 +170,7 @@ assert.ok(routerAI.includes("key !== 'N'"));
 assert.ok(routerAI.includes('H.RouterAIPro = {'));
 assert.ok(gateDoc.includes('90 Platzierungen (90 unterschiedliche Apps)'));
 assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
-assert.ok(auditDoc.includes('**90**'));
+assert.ok(auditDoc.includes('**90 aktive Registry-Apps**'));
 
 console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: 90 apps; A-Z: 26 categories; configured: 134/134; visible: 90/90.');
