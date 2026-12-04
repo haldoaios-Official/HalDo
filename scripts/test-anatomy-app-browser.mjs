@@ -208,6 +208,50 @@ try {
   }
   assert.ok(atlasPickedAt, 'A real on-screen click must select the Atlas (C1) mesh.');
   console.log('PASS Atlas (C1) loads with 1,011 vertices / 1,434 triangles and is selected by Raycaster.');
+
+  const thirdModelPath = 'models/adult_male/c2.glb';
+  assert.equal(await selector.locator('option[value="' + thirdModelPath + '"]').count(), 1,
+    'The selector must expose the original local Axis (C2) GLB');
+  assert.match(await selector.locator('option[value="' + thirdModelPath + '"]').innerText(), /Axis \\(C2\\)/,
+    'The Axis model must have a human-readable anatomical label');
+  await selector.selectOption(thirdModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && /3D-Modell sichtbar: Axis \\(C2\\)/.test(state.textContent || '');
+  }, thirdModelPath, {timeout:30000});
+  const axisCounts = await root.locator('[data-model-info]').evaluate((el) => ({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount)
+  }));
+  assert.ok(axisCounts.meshes > 0 && axisCounts.vertices === 1793 && axisCounts.triangles === 2754,
+    'Axis (C2) must load its real mesh with 1,793 vertices and 2,754 triangles');
+  let axisPickedAt = null;
+  const axisBox = await canvas.boundingBox();
+  assert.ok(axisBox, 'Axis WebGL canvas must have a measurable hit area');
+  for (let row=1; row<=9 && !axisPickedAt; row++) {
+    for (let col=1; col<=9 && !axisPickedAt; col++) {
+      const x=axisBox.x+(axisBox.width*col/10);
+      const y=axisBox.y+(axisBox.height*row/10);
+      await page.mouse.click(x,y);
+      if (/Ausgewählt: Axis \\(C2\\)/.test(await status.innerText())) axisPickedAt={x,y};
+    }
+  }
+  if (!axisPickedAt) {
+    const diagnostics = await canvas.evaluate((el) => ({
+      status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      pickAttempts:el.dataset.pickAttempts || 'missing',
+      lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
+      modelMeshNames:el.dataset.modelMeshNames || 'missing',
+      modelBounds:el.dataset.modelBounds || 'missing'
+    }));
+    await page.screenshot({path:path.join(ROOT,'anatomy-c2-pick-failure.png'),fullPage:true});
+    console.log('AXIS PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
+  }
+  assert.ok(axisPickedAt, 'A real on-screen click must select the Axis (C2) mesh.');
+  console.log('PASS Axis (C2) loads with 1,793 vertices / 2,754 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
   await root.locator('[data-model-file]').setInputFiles({
@@ -238,7 +282,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 9/9 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 10/10 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
