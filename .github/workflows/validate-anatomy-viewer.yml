@@ -74,6 +74,13 @@ jobs:
           name: anatomy-full-spine-preview
           path: anatomy-spine-c1-coccyx.png
           if-no-files-found: error
+      - name: Upload rendered thorax rib-cage preview
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anatomy-thorax-rib-cage-preview
+          path: anatomy-thorax-ribcage.png
+          if-no-files-found: error
       - name: Upload anatomy browser failure screenshot
         if: failure()
         uses: actions/upload-artifact@v4
@@ -92,4 +99,5 @@ jobs:
             anatomy-t2-pick-failure.png
             anatomy-t3-pick-failure.png
             anatomy-spine-c1-coccyx.png
+            anatomy-thorax-ribcage.png
           if-no-files-found: ignore
