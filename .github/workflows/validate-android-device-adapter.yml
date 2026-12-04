@@ -1,0 +1,52 @@
+name: Validate HalDo Android Device Adapter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'HalDo/native/android/**'
+      - 'HalDo/apps/device-hub/README.md'
+      - 'HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md'
+      - '.github/workflows/validate-android-device-adapter.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'HalDo/native/android/**'
+      - 'HalDo/apps/device-hub/README.md'
+      - 'HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md'
+      - '.github/workflows/validate-android-device-adapter.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-capability-adapter:
+    name: Build and test Android capability adapter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform and build tools
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Run JVM capability-mapping tests and compile Android library
+        working-directory: HalDo/native/android
+        run: |
+          gradle --no-daemon :wifi-capability-adapter:testDebugUnitTest
+          gradle --no-daemon :wifi-capability-adapter:assembleDebug
