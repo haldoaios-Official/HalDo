@@ -37,6 +37,12 @@ assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'}
 assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');
 assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 dispatcher must prefer the real 3D viewer over the generic factory fallback');
 assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');
+assert.ok(anatomyRuntime.includes('data-torso-skeleton-load'), 'The dedicated anatomy app must expose the combined spine-plus-thorax assembly action');
+assert.ok(anatomyRuntime.includes('async function loadTorsoSkeleton()'), 'The combined torso assembly must have a real GLB-loading implementation');
+assert.ok(anatomyRuntime.includes("if(b.hasAttribute('data-torso-skeleton-load')){loadTorsoSkeleton();return;}"), 'The combined torso action must be wired to the real loader');
+assert.ok(anatomyRuntime.includes('geometryStats.meshCount!==52||geometryStats.vertexCount!==47037||geometryStats.triangleCount!==71526'), 'The combined torso loader must reject missing or extra mesh geometry instead of claiming success');
+assert.ok(anatomyRuntime.includes("const specs=[...spineSegmentModels,...thoraxModels]"), 'The combined torso must use the canonical spine and thorax source catalogs');
+assert.ok(anatomyRuntime.includes('Der Schädel bleibt vorerst separat'), 'The separate skull coordinate frame must be disclosed rather than joined with an invented offset');
 assert.ok(html.includes("renderer.domElement.addEventListener('pointerdown', e => {"), 'Cosmos sun interaction must be scoped to its own canvas, never to global window pointer events');
 assert.ok(!html.includes("window.addEventListener('pointerdown', e => {\n      const r = renderer.domElement.getBoundingClientRect();"), 'Clicks inside other apps must not open the Cosmos sun chat');
 
