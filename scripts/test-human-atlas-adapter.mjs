@@ -14,6 +14,18 @@ const fixture = JSON.parse(await readFile(new URL('./fixtures/human-atlas-atlas-
 assert.equal(fixture.source.repository, 'slorksmo/Human-Atlas');
 assert.equal(fixture.source.revision, '5bb5713aab18d7fe9380c3339eb09f173491ea06');
 assert.equal(fixture.source.license, 'CC BY 4.0');
+
+const isolatedManifest = JSON.parse(await readFile(
+  new URL('../HalDo/apps/anatomy/models/human-atlas/atlas.json', import.meta.url),
+  'utf8'
+));
+assert.equal(isolatedManifest.version, 'BodyParts3D 4.0');
+assert.equal(isolatedManifest.sex, 'male');
+assert.equal(isolatedManifest.source, 'BodyParts3D');
+assert.equal(isolatedManifest.sourceMetadata.revision, fixture.source.revision);
+assert.equal(validateHumanAtlasManifest(isolatedManifest, { edition: 'male' }).valid, true,
+  'The staged isolated C1 package must satisfy the exact male edition contract');
+
 assert.equal(fixture.part.id, 'FJ3176');
 assert.equal(fixture.part.name, 'Atlas');
 assert.equal(fixture.part.conceptId, 'FMA12519');
