@@ -254,6 +254,51 @@ try {
   console.log('PASS Axis (C2) loads with 1,793 vertices / 2,754 triangles and is selected by Raycaster.');
   await root.locator('[data-model-reset]').click();
 
+  const fourthModelPath = 'models/adult_male/c3.glb';
+  assert.equal(await selector.locator('option[value="' + fourthModelPath + '"]').count(), 1,
+    'The selector must expose the original local C3 GLB');
+  assert.ok((await selector.locator('option[value="' + fourthModelPath + '"]').innerText()).includes('C3'),
+    'C3 must have a human-readable anatomical label');
+  await selector.selectOption(fourthModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && (state.textContent || '').includes('3D-Modell sichtbar: C3');
+  }, fourthModelPath, {timeout:30000});
+  const c3Counts = await root.locator('[data-model-info]').evaluate((el) => ({
+    meshes:Number(el.dataset.meshCount),
+    vertices:Number(el.dataset.vertexCount),
+    triangles:Number(el.dataset.triangleCount)
+  }));
+  assert.ok(c3Counts.meshes > 0 && c3Counts.vertices === 1589 && c3Counts.triangles === 2382,
+    'C3 must load its real mesh with 1,589 vertices and 2,382 triangles');
+  let c3PickedAt = null;
+  const c3Box = await canvas.boundingBox();
+  assert.ok(c3Box, 'C3 WebGL canvas must have a measurable hit area');
+  for (let row=1; row<=9 && !c3PickedAt; row++) {
+    for (let col=1; col<=9 && !c3PickedAt; col++) {
+      const x=c3Box.x+(c3Box.width*col/10);
+      const y=c3Box.y+(c3Box.height*row/10);
+      await page.mouse.click(x,y);
+      if ((await status.innerText()).includes('Ausgewählt: Cervical vertebrae (C3)')) c3PickedAt={x,y};
+    }
+  }
+  if (!c3PickedAt) {
+    const diagnostics = await canvas.evaluate((el) => ({
+      status:document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '',
+      pickAttempts:el.dataset.pickAttempts || 'missing',
+      lastRayHitCount:el.dataset.lastRayHitCount || 'missing',
+      modelMeshNames:el.dataset.modelMeshNames || 'missing',
+      modelBounds:el.dataset.modelBounds || 'missing'
+    }));
+    await page.screenshot({path:path.join(ROOT,'anatomy-c3-pick-failure.png'),fullPage:true});
+    console.log('C3 PICK DIAGNOSTICS: '+JSON.stringify(diagnostics));
+  }
+  assert.ok(c3PickedAt, 'A real on-screen click must select the C3 mesh.');
+  console.log('PASS C3 loads with 1,589 vertices / 2,382 triangles and is selected by Raycaster.');
+  await root.locator('[data-model-reset]').click();
+
   await root.locator('[data-model-file]').setInputFiles({
     name:'invalid-test-model.glb',
     mimeType:'model/gltf-binary',
@@ -282,7 +327,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 10/10 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 11/11 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
