@@ -26,3 +26,12 @@ Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module.
 ## Noch nicht migriert
 
 Weitere bestehende Apps liegen derzeit noch in `index.html`, im Repository-Root oder unter `js/`. Diese werden anhand ihrer aktiven Laufzeitpfade und Abhängigkeiten einzeln migriert. Legacy-/Prototypdateien werden nicht automatisch zu aktiven Apps erklärt. Die Migration dieses Ordners bedeutet ausdrücklich nicht, dass alle A–Z-Apps bereits vollständig umgesetzt oder abgenommen sind.
+
+
+## Dauerhafte Produktanforderungen und gemeinsames Ökosystem
+
+Die verbindliche Gesamtvision, alle A–Z-App-Pläne und der gemeinsame Geräteauftrag stehen im Repository-Root in [HALDO_MASTERPLAN.md](../HALDO_MASTERPLAN.md), insbesondere Abschnitt 16. Die detaillierten Anforderungen für Anatomie, Arztbuch, Musik, Video, Living Identity, Router, K.I.T.T., Kamera, WLAN-/Hotspot-Parallelbetrieb und weitere geplante Apps stehen in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md).
+
+Der Device Hub ist ein geteilter Dienst und keine zusätzliche App-Kachel. Die Apps bleiben eigenständig. Registrierte Module, geplante Apps und vollständig abgenommene Apps sind getrennte Zustände. Für den Produkt-Freigabestatus gilt ausschließlich [docs/HALDO_APP_ACCEPTANCE_GATE.md](../docs/HALDO_APP_ACCEPTANCE_GATE.md).
+
+Der erste Android-WLAN-Fähigkeitsadapter liegt unter [native/android/wifi-capability-adapter/](./native/android/wifi-capability-adapter/). Sein CI-Build und seine Mapping-Tests sind nachgewiesen; reale Hardwareverbindung, Hotspot-Laufzeitstatus und JavaScript-Host-Brücke sind noch offen.
