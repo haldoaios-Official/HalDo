@@ -24,3 +24,13 @@ Die verbindlichen Anforderungen stehen in [HALDO_MASTERPLAN.md – Gesamtvision 
 Der Shared Device Hub ist ein Dienst, nicht eine App. Router AI, K.I.T.T. und Überwachungskamera bleiben eigenständige Apps mit je eigener ID und eigenen Fachdaten. Jarvis kann nur die Daten und Aktionen verwenden, die ein konkreter Adapter mit passenden Rechten bereitstellt. Avatar-Status, App-Registrierung oder eine native Capability-Abfrage sind kein Beweis für eine tatsächliche Geräteverbindung.
 
 Der Android-Probe-Code befindet sich außerhalb der Browser-App-Module unter `HalDo/native/android/wifi-capability-adapter/`; er darf nicht mit dem Browser-Code oder einem ausgelieferten Android-Host verwechselt werden.
+
+
+## Weitere Fach-Masterpläne
+
+- Welcome/Living Identity und persönliche HalDo-Bild-/Voice-Integration: `../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md`
+- Vollständige 3D-Anatomie und Modell-/Lizenzkatalog: `../../docs/HALDO_3D_ANATOMY_MASTERPLAN.md`
+- Musikstudio, DAW, KI-Songgenerierung, Instrumente und Sprachen: `../../docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md`
+- Gesamt-Roadmap mit allen Apps und Geräteverbindungen: `../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md`
+
+Die zentralen Dienste bleiben geteilt; jede App behält ihre eigene ID, Fachdaten und Abnahmetests. Die persönliche Living Identity kann konsistent in Apps auftreten, erhält dadurch aber keine fremden Daten-/Geräteberechtigungen.
