@@ -76,9 +76,22 @@ try {
     throw error;
   }
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
+  const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
+  assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
+    'The app must disclose that its current catalog is only a partial bone-model selection');
+
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
+  const systemsTab = root.locator('[data-arzt-tab="systems"]');
   await anatomyTab.waitFor({state:'visible',timeout:10000});
   assert.match(await anatomyTab.getAttribute('class') || '', /active/, 'Dedicated app must open with the 3D Anatomy tab active');
+  await systemsTab.click();
+  const systemsText = await root.locator('[data-arzt-panel]').innerText();
+  assert.match(systemsText, /Lerntexte, keine 3D-Organmodelle/,
+    'Organ cards must be labelled as learning text, not 3D organ models');
+  assert.match(systemsText, /keine vollständige Ganzkörper-/,
+    'The current lack of full-body coverage must be visible to users');
+  await anatomyTab.click();
+
   const selector = root.locator('[data-model-select]');
   await selector.waitFor({state:'visible',timeout:10000});
   assert.ok(await selector.locator('option').count() >= 8, 'The model selector should expose the local anatomy model catalog');
@@ -91,11 +104,48 @@ try {
   const statusText = await status.innerText();
   assert.match(statusText, /3D-Modell sichtbar und interaktiv geladen/, 'The local GLB model must load and render. Viewer status: ' + statusText);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
+
+  const firstModelPath = await selector.inputValue();
+  const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
+  assert.ok(secondModelPath && secondModelPath !== firstModelPath, 'The catalog must expose a second distinct local model');
+  await selector.selectOption(secondModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath);
+  }, secondModelPath, {timeout:30000});
+  assert.match(await status.innerText(), /3D-Modell sichtbar und interaktiv geladen/,
+    'Selecting another local GLB must replace the active model');
+  await root.locator('[data-model-reset]').click();
+
+  await root.locator('[data-model-file]').setInputFiles({
+    name:'invalid-test-model.glb',
+    mimeType:'model/gltf-binary',
+    buffer:Buffer.from('This is deliberately not a valid binary glTF file')
+  });
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Modell konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:20000});
+  assert.match(await status.innerText(), /Modell konnte nicht geladen werden/,
+    'Invalid local GLB input must produce a visible error instead of a success state');
+
+  await selector.selectOption(firstModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && /3D-Modell sichtbar und interaktiv geladen/.test(state.textContent || '');
+  }, firstModelPath, {timeout:30000});
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
+    'The viewer canvas must remain available after error recovery');
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
   console.log('PASS App launcher opens HalDo 3D Anatomie Pro Max directly.');
-  console.log('PASS 3D tab, model selector and local GLB model are available.');
-  console.log('PASS WebGL canvas rendered a loaded model; no uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 3/3 checks passed.');
+  console.log('PASS App discloses partial model coverage and text-only organ cards.');
+  console.log('PASS First local GLB loads and renders in WebGL.');
+  console.log('PASS Selecting a second local GLB replaces the active model.');
+  console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
+  console.log('PASS No uncaught browser page errors.');
+  console.log('HalDo 3D Anatomy browser: 8/8 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
