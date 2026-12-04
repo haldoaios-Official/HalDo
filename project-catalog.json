@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "e71e519a67bc402928aef6f8ca40f00e1b52a579",
-    "ref": "refactor/haldo-app-folders-core-pair-20261204"
+    "commit": "e7eae8e67708577873eb1ec987cf76a81f222c90",
+    "ref": "main"
   },
-  "fileCount": 803,
+  "fileCount": 832,
   "statusCounts": {
-    "quality-tooling": 39,
-    "repository-source": 163,
+    "quality-tooling": 47,
+    "repository-source": 171,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
-    "documentation": 21,
-    "loaded-in-shell": 9,
+    "documentation": 28,
+    "loaded-in-shell": 15,
     "main-entry": 1
   },
   "entries": [
@@ -30,6 +30,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1323
+    },
+    {
+      "path": ".github/workflows/validate-android-device-adapter.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1627
     },
     {
       "path": ".github/workflows/validate-app-inventory-audit.yml",
@@ -51,6 +58,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 4952
+    },
+    {
+      "path": ".github/workflows/validate-router-ai-pro.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 4031
     },
     {
       "path": ".github/workflows/validate-welcome-experience.yml",
@@ -445,6 +459,13 @@
       "size": 17388
     },
     {
+      "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 14001
+    },
+    {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -487,6 +508,13 @@
       "size": 11292
     },
     {
+      "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 13692
+    },
+    {
       "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -513,6 +541,13 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 3177
+    },
+    {
+      "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 11256
     },
     {
       "path": "docs/visual-identity/README.md",
@@ -725,6 +760,48 @@
       "size": 4018734
     },
     {
+      "path": "HalDo/apps/car-kitt/haldo-car-kitt.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 23442
+    },
+    {
+      "path": "HalDo/apps/car-kitt/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 3279
+    },
+    {
+      "path": "HalDo/apps/device-hub/haldo-ai-device-bridge.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 4932
+    },
+    {
+      "path": "HalDo/apps/device-hub/haldo-device-hub.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 8362
+    },
+    {
+      "path": "HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md",
+      "type": "Datei",
+      "area": "Projektdateien",
+      "status": "repository-source",
+      "size": 4943
+    },
+    {
+      "path": "HalDo/apps/device-hub/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 4885
+    },
+    {
       "path": "HalDo/apps/jarvis/haldo-jarvis.js",
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
@@ -774,6 +851,48 @@
       "size": 603
     },
     {
+      "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
+      "type": "Datei",
+      "area": "Projektdateien",
+      "status": "repository-source",
+      "size": 14054
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/haldo-router-ai-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 42091
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/network-core.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 9859
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 18566
+    },
+    {
+      "path": "HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 18725
+    },
+    {
+      "path": "HalDo/apps/security-camera-ai-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 2793
+    },
+    {
       "path": "HalDo/apps/system-center/haldo-system-center.js",
       "type": "JavaScript",
       "area": "HalDo System Center Pro",
@@ -800,6 +919,69 @@
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
       "size": 34915
+    },
+    {
+      "path": "HalDo/native/android/build.gradle.kts",
+      "type": "Gradle-Konfiguration",
+      "area": "Native Android Adapter",
+      "status": "quality-tooling",
+      "size": 70
+    },
+    {
+      "path": "HalDo/native/android/settings.gradle.kts",
+      "type": "Gradle-Konfiguration",
+      "area": "Native Android Adapter",
+      "status": "quality-tooling",
+      "size": 367
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/build.gradle.kts",
+      "type": "Gradle-Konfiguration",
+      "area": "Native Android Adapter",
+      "status": "quality-tooling",
+      "size": 413
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/consumer-rules.pro",
+      "type": "Textdatei",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 75
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/README.md",
+      "type": "Textdatei",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2086
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/main/AndroidManifest.xml",
+      "type": "Android-Manifest",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 72
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/main/java/com/haldo/devicehub/android/AndroidWifiCapabilityAdapter.java",
+      "type": "Java",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2220
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/main/java/com/haldo/devicehub/android/WifiStationApCapabilityMapper.java",
+      "type": "Java",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2797
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/test/java/com/haldo/devicehub/android/WifiStationApCapabilityMapperTest.java",
+      "type": "Java",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2395
     },
     {
       "path": "HalDo/README.md",
@@ -5156,6 +5338,13 @@
       "size": 3601
     },
     {
+      "path": "scripts/test-anatomy-model-catalog-paths.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 2831
+    },
+    {
       "path": "scripts/test-app-acceptance-gate.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -5238,6 +5427,20 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 24964
+    },
+    {
+      "path": "scripts/test-router-ai-pro-main.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 25608
+    },
+    {
+      "path": "scripts/test-router-ai-pro-pages.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 6436
     },
     {
       "path": "scripts/test-safe-math-engine.mjs",
