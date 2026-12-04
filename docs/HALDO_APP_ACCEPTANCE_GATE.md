@@ -51,23 +51,23 @@ Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte S
 
 | Kennzahl | Ergebnis |
 |---|---:|
-| Registrierte Apps | 88 |
+| Registrierte Apps | 90 |
 | Vollständig freigegeben | 0 |
 | Teilweise browsergetestet | 3 |
-| Individuelle Funktionsabnahme offen | 85 |
-| Konfigurierte A–Z-Primärzuordnungen | 132 (132 unterschiedliche IDs) |
-| Davon im App-Browser sichtbar | 88 Platzierungen (88 unterschiedliche Apps) |
+| Individuelle Funktionsabnahme offen | 87 |
+| Konfigurierte A–Z-Primärzuordnungen | 134 (134 unterschiedliche IDs) |
+| Davon im App-Browser sichtbar | 90 Platzierungen (90 unterschiedliche Apps) |
 | Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als 88. Registry-App sichtbar und in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr aktueller Playwright-CI-Lauf bestand mit 18/18 Router-AI-Prüfschritten einschließlich Manipulations-/Export-Sanitization auf Code-Test-Commit `e636f33eb865fe0ac355945e3d3fea2406712730` ([Actions #47248488811](https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811)). Der Live-GitHub-Pages-Smoke-Test bestand ebenfalls ([Pages #47248489229](https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229)); dieser begrenzte Browsernachweis wird nicht als vollständige native Freigabe gewertet.
+Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als Router-AI-App in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Ihr aktueller Playwright-CI-Lauf bestand mit 18/18 Router-AI-Prüfschritten einschließlich Manipulations-/Export-Sanitization auf Code-Test-Commit `e636f33eb865fe0ac355945e3d3fea2406712730` ([Actions #47248488811](https://github.com/haldoaios-Official/HalDo/actions/runs/47248488811)). Der Live-GitHub-Pages-Smoke-Test bestand ebenfalls ([Pages #47248489229](https://github.com/haldoaios-Official/HalDo/actions/runs/47248489229)); dieser begrenzte Browsernachweis wird nicht als vollständige native Freigabe gewertet.
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
+Die drei historischen Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
 - **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
 - **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
 - **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Aktueller Actions-Lauf #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586)
 
-Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 86 Apps automatisch zu einer fachlich abgenommenen App.
+Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 90 Apps automatisch zu einer fachlich abgenommenen App.
 
 Diese drei Teilnachweise sind keine vollständige Freigabe. Bei allen drei Apps bleiben die neun vollständigen Release-Gates offen. Die Arztbuch-Prüfung belegt einen lokalen AES-GCM-Browser-Tresor mit synthetischen Testdaten, keine produktionsfähige Mehrbenutzer-Patientenakte und keine Freigabe für echte Patientendaten.
 
@@ -81,13 +81,13 @@ Die Arztbuch-Teilnachweise umfassen die bestehenden Gesundheitsjournal- und Sich
 - \`scripts/test-app-acceptance-gate.mjs\` vergleicht Evidenz, Live-Registry, Kategorien, Testdateien und CI-Workflows.
 - Eine App mit \`maturity: "accepted"\` wird vom Prüfsystem zurückgewiesen, wenn ein Pflicht-Gate fehlt, nicht bestanden oder ohne Begründung als nicht anwendbar markiert ist.
 - Apps ohne explizite Evidenz werden automatisch als „Nicht nachgewiesen“ geführt.
-- Der System-Center-Browser-Test prüft die Anzeige aller 86 Apps und die korrekte Trennung zwischen Teilnachweis und offener Abnahme.
+- Der System-Center-Browser-Test prüft die Anzeige aller aktuellen Registry-Apps und die korrekte Trennung zwischen Teilnachweis und offener Abnahme.
 - Die Qualitätsfreigabe verändert keine App-Daten und startet keine App automatisch.
 
 ## 6. Arbeitsreihenfolge für die offenen Apps
 
-1. **Registry- und Startpfad klären:** 44 Kategorie-IDs einzeln gegen Registry, Moduldateien und Launcher prüfen.
-2. **Registry-Zuordnung schützen:** Aktuell besitzen alle 86 Registry-Apps genau eine A–Z-Primärzuordnung; Regressionstest und System Center müssen weiterhin 0 unzugeordnete Apps ausweisen.
+1. **Registry- und Startpfad klären:** 44 noch nicht registrierte Kategorie-IDs einzeln gegen Registry, Moduldateien und Launcher prüfen.
+2. **Registry-Zuordnung schützen:** Aktuell besitzen alle 90 Registry-Apps genau eine A–Z-Primärzuordnung; Regressionstest und System Center müssen weiterhin 0 unzugeordnete Apps ausweisen.
 3. **App-Module einzeln prüfen:** aktive Implementierung finden; alte/standalone Dateien nicht mit dem tatsächlich gestarteten Modul verwechseln.
 4. **App-spezifische Abnahmetests ergänzen:** reale Nutzerabläufe, Speicherung, Fehler- und Wiederherstellungsfälle.
 5. **Mobil-/Barrierefreiheit und Datenschutz prüfen.**
@@ -115,3 +115,32 @@ Der Code-Teststand `e636f33eb865fe0ac355945e3d3fea2406712730` bestand den Router
 Live-Zahlen: **88 registrierte Apps**, **132** eindeutige A–Z-Primärzuordnungen, **88** sichtbare Apps, **0** nicht zugeordnete Registry-Apps und **44** geplante/verwaiste Kategorie-IDs ohne eigene Registry-App. Abnahmestatus: **0 vollständig freigegeben**, **3 teilweise browsergetestet**, **85 ohne individuelle Funktionsabnahme**.
 
 Router AI bleibt bewusst im Status **Teilnachweis / keine vollständige Freigabe**. Die 18/18 Browserprüfungen belegen ausschließlich die lokale Inventarverwaltung, manuelle Router-/Mesh-/Endgeräte-Topologie, Import/Export-Sanitization, Profilpräferenzen und den Browser-Adaptervertrag. Sie belegen keine native Funk-, SIM-, Router-, Mesh- oder Betriebssystemsteuerung, kein Live-Pairing und keine geräteübergreifende Synchronisierung.
+
+
+## 10. Aktualisierung 04.12.2026 – gemeinsamer Device Hub, K.I.T.T. und Kamera AI
+
+Die HalDo-Haupt-Shell lädt jetzt den gemeinsamen `HalDo Device Hub`, die read-only Jarvis-/Voice-Brücke sowie drei eigenständige, getrennt verantwortete Geräte-Apps:
+- **HalDo Router AI Pro Max Professional** – Netzwerk- und Geräteinventar; WLAN-Client-/Hotspot-Parallelbetrieb wird als eigene native Hardwarefähigkeit ausgewiesen.
+- **HalDo Car K.I.T.T. AI Pro Max** – lokales Fahrzeugprofil und Wartungshistorie; keine Live-Fahrzeugtelemetrie oder Fahrzeugsteuerung.
+- **HalDo Überwachungskamera AI Pro Max** – autorisierte Kamera-Metadaten und Protokollinventar; keine Live-Streams oder Aufzeichnung.
+
+Der Device Hub bietet einen gemeinsamen Registrierungs-, Status- und Aktionsvertrag. Jarvis erhält lesende Status-Skills. Eine generische Geräte-Fernsteuerungsfähigkeit bleibt gesperrt; bestätigungspflichtige Aktionen brauchen einen passenden Adapter, eine Vorschau und eine ausdrückliche Bestätigung.
+
+**Aktueller Quellstand:** 90 Registry-Apps, 134 eindeutige A–Z-Primärzuordnungen, 90 sichtbare Apps, 0 registrierte Apps ohne A–Z-Zuordnung und 44 nicht registrierte Planverweise. Der neue Live-Stand lautet **90 Platzierungen (90 unterschiedliche Apps)**.
+
+Die Qualitätsmatrix bleibt konservativ: **0 vollständig freigegeben**, **3 historische Teilnachweise** und **87 Apps ohne individuelle Funktionsabnahme**. K.I.T.T. und Security Camera werden nicht allein aufgrund ihrer Integration als freigegeben oder teilweise abgenommen eingetragen.
+
+### Parallelbetrieb WLAN + Hotspot
+
+Die Fähigkeit `wifiStationHotspotConcurrency` wird separat durch einen nativen Adapter ermittelt. Auf der Web-/GitHub-Pages-Plattform ist sie ausdrücklich **nicht verfügbar / nicht nachgewiesen**. Ein unterstütztes Android-Gerät muss die tatsächliche STA/AP-Kombination über Hardware, Firmware und Betriebssystem melden. Ein gleichzeitiger WLAN-Uplink und eigener Hotspot wird nicht für jedes Gerät garantiert. Bei fehlender Unterstützung bleibt ein separater mobiler Router die Alternative.
+
+### Verbindliche Grenzen der aktuellen Browser-Stufe
+
+- Keine automatische LAN-/Kamera-/Fahrzeugerkennung und kein Geräte-Pairing.
+- Kein verschlüsseltes Live-Sync-Backend für mehrere Geräte.
+- Keine native WLAN-/Mobilfunk-/SIM-Steuerung und kein erzwungener System-Routenwechsel.
+- Keine tatsächliche Fahrzeugdiagnose, OBD-/OEM-Telemetrie, Fernstart-, Lenk-, Brems- oder Antriebssteuerung.
+- Keine Kamera-Streams, Aufzeichnungen, Bewegungserkennung oder Gesichtserkennung.
+- Keine Videoanzeige, Kamera-Bedienung oder komplexe Eingabe während der Fahrt.
+
+Die neuen Browserprüfungen müssen den Device Hub, die App-Launcher, lokale Fahrzeug-/Kameradaten, sichere Eingabegrenzen und die getrennten Live-Statusmeldungen nachweisen. Sie ersetzen keine native Hardware-, CarPlay-/Android-Auto-, Kamera- oder Netzwerkprüfung.
