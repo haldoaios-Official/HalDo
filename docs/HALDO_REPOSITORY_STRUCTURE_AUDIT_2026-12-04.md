@@ -134,3 +134,35 @@ Die tatsächlich vorhandenen Funktionen bleiben durch die bestehenden passenden 
 
 Der zwischenzeitliche fehlgeschlagene Run [#47273463197](https://github.com/haldoaios-Official/HalDo/actions/runs/47273463197) ist damit als behobener Test-Infrastrukturfehler einzuordnen, nicht als Fehler der elf App-Script-Pfade. Der nachfolgende CI-Lauf muss die Entfernung noch auf dem neuen `main`-Commit bestätigen.
 
+
+
+## 10. Umfang der noch offenen Root-/A–Z-Ordnermigration
+
+Der aktuelle Git-Tree-Snapshot nach den Korrekturen zeigt weiterhin einen größeren, noch nicht migrierten Alt-/Root-Bestand:
+
+- **8 kanonische App-Unterordner** unter `HalDo/apps/`: `car-kitt`, `device-hub`, `jarvis`, `music-studio-pro`, `router-ai-pro`, `security-camera-ai-pro`, `system-center`, `video-studio-pro`.
+- **11 externe App-/Service-Script-Tags** der Haupt-Shell zeigen aktuell auf diese Unterordner; alle elf Pfade existieren und sind im Projektkatalog genau einmal als `loaded-in-shell` eingetragen.
+- **149 JavaScript-Dateien** liegen weiterhin direkt im Repository-Root.
+- **24 HTML-Dateien** liegen weiterhin direkt im Repository-Root (einschließlich `index.html`, Standalone-Einstiegen, Testseiten und historischen Versions-/Backup-Dateien).
+- Der aktuelle Root-Dateibaum umfasst außerdem gemeinsam genutzte Konfiguration, Kataloge, Modelle, Assets und Dokumentation.
+
+Diese Zahlen beweisen keine 149 fehlerhaften Ordner. Ein Teil der Root-JavaScript-Dateien sind gemeinsame Plattform-/Kernel-/Systemdienste, andere sind ältere App-Module oder noch aktive Shell-Abhängigkeiten. Sie dürfen nicht alle in `HalDo/apps/` kopiert werden: Das würde eine zweite Implementierung erzeugen und könnte relative Imports, Daten-/Storage-Keys oder Script-Reihenfolgen brechen.
+
+### Noch nicht kanonisch als eigene App-Unterordner auf main nachgewiesen
+
+- **HalDo 3D Anatomie Pro Max:** `anatomie.html` und der aktive `H.Anatomy3D`-Viewer liegen weiter an Root-/Inline-Stellen; ein kanonischer `HalDo/apps/anatomy/`-Ordner wurde noch nicht eingerichtet. Die Modellhilfsdateien liegen in einem gespiegelten Root-/`models/`-Bestand. Der detaillierte Human-Atlas wurde noch nicht integriert.
+- **HalDo Arztbuch Pro Max:** aktive Hauptfunktion befindet sich nach aktuellem Bestandsplan im Inline-Arztbuch-Block von `index.html`; `arztbuch.js` liegt als Root-Datei. Ein eigener kanonischer App-Quellordner ist noch nicht nachgewiesen.
+- **HalDo Clone Pro Max Professional:** `haldo-clone.html` bleibt ein Legacy-Standalone-Einstieg; keine abgenommene eigene Registry-App.
+- **HalDo Fitness:** ein möglicher Ordnerumzug ist in [PR #72](https://github.com/haldoaios-Official/HalDo/pull/72) als Draft offen. Die ältere PR #70 ist geschlossen/unmerged. Ohne abgeschlossene Browser-/CI-Prüfung ist kein Merge erfolgt.
+
+### Sichere Reihenfolge für die verbleibende Migration
+
+1. Root-Dateien in **Plattformkern**, **gemeinsame Dienste**, **App-spezifische Laufzeitmodule**, **Standalone-Einstiege**, **Testseiten** und **historische Backups** einteilen.
+2. Für jede App genau eine kanonische `appId`, einen Startweg und eine primäre Quelle festlegen.
+3. Alle Script-, dynamischen Import-, Worker-, CSS-, Asset- und Fetch-Pfade samt relativen Pfaden und Daten-Keys erfassen.
+4. App-Ordner und Abhängigkeitsstruktur in einem atomaren Änderungsschritt migrieren; keine zweite Kopie stehen lassen.
+5. Registry, Projektkatalog, Acceptance-Evidence, Workflow-Pfadfilter, README und Launcher-/Browser-Tests gemeinsam aktualisieren.
+6. Den echten Haupt-Shell-Browserlauf, betroffene Fach-App, Rückwärtskompatibilität und Deployment prüfen.
+7. Erst nach bestandener Prüfung die alte Root-Quelle entfernen.
+
+**Aktueller Migrationsstatus:** Die acht bereits eingerichteten App-Unterordner und elf Script-Pfade sind strukturell konsistent. Die A–Z-weite Migration des übrigen Root-Bestands ist offen und wird appweise fortgesetzt; die Strukturprüfung darf nicht als vollständige A–Z-Ordnermigration ausgegeben werden.
