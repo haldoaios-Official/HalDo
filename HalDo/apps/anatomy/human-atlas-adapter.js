@@ -301,6 +301,26 @@ export function createHumanAtlasBufferGeometry(THREE, partData, partIndex = 0) {
   }
 }
 
+export async function verifyHumanAtlasChunkIntegrity(payload, expectedSha256, options = {}) {
+  const expected = typeof expectedSha256 === 'string'
+    ? expectedSha256
+    : expectedSha256?.sha256;
+  if (typeof expected !== 'string' || !/^[a-f0-9]{64}$/i.test(expected)) {
+    throw new TypeError('A trusted 64-character SHA-256 digest is required for Human-Atlas integrity verification.');
+  }
+  const cryptoImpl = options.cryptoImpl === undefined ? globalThis.crypto : options.cryptoImpl;
+  if (!cryptoImpl?.subtle || typeof cryptoImpl.subtle.digest !== 'function') {
+    throw new Error('Web Crypto SHA-256 is unavailable; refusing to load an unverified Human-Atlas chunk.');
+  }
+  const bytes = toUint8Array(payload);
+  const digest = await cryptoImpl.subtle.digest('SHA-256', asStandaloneArrayBuffer(bytes));
+  const actual = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+  if (actual !== expected.toLowerCase()) {
+    throw new Error('Human-Atlas SHA-256 mismatch: expected ' + expected.toLowerCase() + ', received ' + actual + '.');
+  }
+  return actual;
+}
+
 export async function decodeHumanAtlasChunkBytes(payload, chunk, options = {}) {
   const bytes = toUint8Array(payload);
   let decoded = bytes;
@@ -356,15 +376,37 @@ export async function fetchHumanAtlasChunk(atlas, chunkIndex, options = {}) {
     ? globalThis.DecompressionStream
     : options.DecompressionStreamImpl;
   const canDecompress = typeof DecompressionStreamImpl === 'function';
-  const urls = [];
-  if (options.preferGzip !== false && chunk.gzip && canDecompress) urls.push(chunkUrl(chunk, options.assetBaseUrl, true));
-  urls.push(chunkUrl(chunk, options.assetBaseUrl, false));
+  const integrity = options.integrity || null;
+  if (options.requireIntegrity && !integrity) {
+    throw new Error('A pinned Human-Atlas chunk integrity entry is required.');
+  }
+  const variants = [];
+  if (options.preferGzip !== false && chunk.gzip && canDecompress) {
+    variants.push({ url: chunkUrl(chunk, options.assetBaseUrl, true), compressed: true });
+  }
+  variants.push({ url: chunkUrl(chunk, options.assetBaseUrl, false), compressed: false });
 
   let lastError;
-  for (const url of urls) {
+  for (const variant of variants) {
     try {
-      const response = await fetchImpl(url, { cache: 'force-cache', signal: options.signal });
-      return await decodeHumanAtlasChunkResponse(response, chunk, { DecompressionStreamImpl });
+      const response = await fetchImpl(variant.url, { cache: 'force-cache', signal: options.signal });
+      if (!response?.ok) {
+        throw new Error('Human-Atlas chunk request failed' + (response?.status ? ' (' + response.status + ')' : '') + '.');
+      }
+      const payload = await response.arrayBuffer();
+      if (integrity) {
+        const expectedVariantSha = variant.compressed ? integrity.gzipSha256 : integrity.rawSha256;
+        if (!expectedVariantSha) {
+          throw new Error('Pinned SHA-256 is missing for the requested Human-Atlas chunk variant.');
+        }
+        await verifyHumanAtlasChunkIntegrity(payload, expectedVariantSha, options);
+      }
+      const decoded = await decodeHumanAtlasChunkBytes(payload, chunk, { DecompressionStreamImpl });
+      if (integrity && variant.compressed) {
+        if (!integrity.rawSha256) throw new Error('Pinned raw SHA-256 is missing for the decompressed Human-Atlas chunk.');
+        await verifyHumanAtlasChunkIntegrity(decoded, integrity.rawSha256, options);
+      }
+      return decoded;
     } catch (error) {
       if (options.signal?.aborted) throw error;
       lastError = error;
@@ -380,7 +422,13 @@ export async function loadHumanAtlasPart(options = {}) {
   const atlas = await fetchHumanAtlasManifest(options.manifestUrl, options);
   const part = getHumanAtlasPart(atlas, options.partId);
   options.onProgress?.({ stage: 'manifest-ready', partId: part.id });
-  const chunkBytes = await fetchHumanAtlasChunk(atlas, part.chunk, options);
+  const integrity = options.integrity ||
+    options.integrityManifest?.editions?.[atlas.sex]?.chunks?.[part.chunk] ||
+    null;
+  if (options.requireIntegrity && !integrity) {
+    throw new Error('Pinned SHA-256 entry is missing for ' + atlas.sex + ' chunk ' + part.chunk + '.');
+  }
+  const chunkBytes = await fetchHumanAtlasChunk(atlas, part.chunk, { ...options, integrity });
   const data = createHumanAtlasPartData(atlas, part.id, chunkBytes, options);
   options.onProgress?.({ stage: 'part-ready', partId: part.id, triangleCount: data.triangleCount });
   return { atlas, part, data };
