@@ -9,6 +9,7 @@ import {
   fetchHumanAtlasManifest,
   fetchHumanAtlasChunk,
   loadHumanAtlasPart,
+  loadHumanAtlasSystem,
   validateHumanAtlasManifest,
   verifyHumanAtlasChunkIntegrity
 } from '../HalDo/apps/anatomy/human-atlas-adapter.js';
@@ -273,6 +274,50 @@ assert.equal(loaded.data.triangleCount, 1514);
 assert.deepEqual(progress, ['manifest-ready', 'part-ready']);
 assert.ok(fetchCalls.includes(manifestUrl));
 assert.ok(fetchCalls.includes(expectedChunkUrl));
+
+const systemAtlas = {
+  ...maleEdition,
+  triangles: 4542,
+  parts: [
+    { ...part, id: 'FJ3176', name: 'Atlas' },
+    { ...part, id: 'FJ3177', name: 'Adjacent atlas structure' },
+    { ...part, id: 'FJ3178', name: 'Test nerve structure', system: 'nervous', conceptId: 'FMA55555' }
+  ],
+  concepts: [
+    { id: 'FMA12519', name: 'Atlas concept', elements: ['FJ3176', 'FJ3177'] },
+    { id: 'FMA55555', name: 'Nerve concept', elements: ['FJ3178'] }
+  ]
+};
+const systemManifestUrl = 'https://haldo.test/anatomy/male/system-atlas.json';
+const systemFetchCalls = [];
+const systemFetchImpl = async url => {
+  systemFetchCalls.push(String(url));
+  if (String(url) === systemManifestUrl) {
+    return new Response(JSON.stringify(systemAtlas), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (String(url) === expectedChunkUrl) return new Response(payload, { status: 200 });
+  return new Response('not found', { status: 404 });
+};
+const systemProgress = [];
+const systemLoaded = await loadHumanAtlasSystem({
+  manifestUrl: systemManifestUrl,
+  assetBaseUrl,
+  system: 'skeletal',
+  fetchImpl: systemFetchImpl,
+  preferGzip: false,
+  integrityManifest: { editions: { male: { chunks: [{ rawSha256 }] } } },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto,
+  onProgress: event => systemProgress.push(event.stage)
+});
+assert.equal(systemLoaded.partCount, 2, 'The system loader must return only the selected system parts');
+assert.equal(systemLoaded.chunkCount, 1, 'Parts sharing a chunk must cause only one chunk load');
+assert.equal(systemLoaded.triangleCount, 3028);
+assert.deepEqual(systemLoaded.parts.map(item => item.part.id), ['FJ3176', 'FJ3177']);
+assert.equal(systemFetchCalls.filter(url => url === expectedChunkUrl).length, 1,
+  'The packed chunk must be fetched exactly once for all selected parts');
+assert.deepEqual(systemProgress, ['manifest-ready', 'chunk-start', 'part-ready', 'part-ready', 'chunk-ready']);
+
 
 
 const sourceRevision = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
