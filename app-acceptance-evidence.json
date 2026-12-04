@@ -3,17 +3,17 @@
   "product": "HalDo AI OS Pro Max Professional",
   "snapshot": {
     "sourceBranch": "main",
-    "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
+    "sourceCommit": "810d7cbd0564f88d041527dc31fb992eefc39a8c",
     "testedCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
     "testedOn": "2026-12-01",
     "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848",
     "runtimeCategorySnapshot": {
       "categories": 26,
-      "configuredPlacements": 131,
-      "configuredUniqueIds": 131,
+      "configuredPlacements": 130,
+      "configuredUniqueIds": 130,
       "renderedPlacements": 87,
       "renderedUniqueAppIds": 87,
-      "unresolvedCategoryReferences": 44,
+      "unresolvedCategoryReferences": 43,
       "registryAppsWithoutCategory": 0
     }
   },
