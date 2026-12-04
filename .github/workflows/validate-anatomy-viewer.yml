@@ -58,7 +58,7 @@ jobs:
         run: node scripts/test-anatomy-model-catalog-paths.mjs
       - name: Inspect the actual skull GLB container and triangle accessors
         run: node scripts/test-anatomy-glb-asset.mjs
-      - name: Audit the common source coordinates of C1-T3 vertebrae
+      - name: Audit the common source coordinates of the full C1-Coccyx spine
         run: node scripts/test-anatomy-spatial-registration.mjs
       - name: Load, render, click-select and recover the real model in Chromium
         run: node scripts/test-anatomy-app-browser.mjs
