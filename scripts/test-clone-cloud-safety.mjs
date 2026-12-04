@@ -14,6 +14,13 @@ assert.doesNotMatch(html, /\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}/,
 assert.match(html, /localStorage\.setItem\("haldo_v61"/, "Existing local chat/settings persistence must remain.");
 assert.match(html, /indexedDB\.open\("haldo_v61_db"/, "Existing local avatar-photo persistence must remain.");
 
+assert.match(html, /delete persisted\\.groqKey;[\\s\\S]*?delete persisted\\.elKey;/,
+  "The local settings serializer must omit both provider keys.");
+assert.match(html, /k !== "groqKey" && k !== "elKey"/,
+  "Legacy provider keys must be ignored when loading local settings.");
+assert.match(html, /API-Schlüssel bleiben nur während dieser Sitzung im Arbeitsspeicher/,
+  "The UI must explain the session-only key lifetime.");
+
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter((match) => !/\bsrc\s*=/i.test(match[1]));
 assert.ok(inlineScripts.length > 0, "The page must retain its application script.");
