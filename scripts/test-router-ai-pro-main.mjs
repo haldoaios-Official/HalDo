@@ -30,6 +30,7 @@ try{
   const address=server.address();
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  await page.addInitScript(()=>{window.__haldoGeoCalls=0;const geo=navigator.geolocation;if(geo){const original=geo.getCurrentPosition.bind(geo);geo.getCurrentPosition=function(){window.__haldoGeoCalls++;return original.apply(this,arguments);};}});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.RouterAIPro&&typeof window.HalDo.RouterAIPro.open==='function'),null,{timeout:30000});
