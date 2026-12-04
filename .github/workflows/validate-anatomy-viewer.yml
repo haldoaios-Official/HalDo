@@ -73,4 +73,5 @@ jobs:
             anatomy-c7-pick-failure.png
             anatomy-t1-pick-failure.png
             anatomy-t2-pick-failure.png
+            anatomy-t3-pick-failure.png
           if-no-files-found: ignore
