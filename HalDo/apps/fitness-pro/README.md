@@ -10,6 +10,8 @@ Kanonischer Quellordner der Fitness-App in HalDo AI OS Pro Max Professional.
 
 Die Haupt-Shell lädt das Modul aus diesem Ordner. Es gibt keine zweite Inline-Implementierung mehr.
 
+Die speicherbezogene Modulregression liegt in `scripts/test-fitness-module-unit.mjs`; der echte Haupt-Shell-/Chromium-Test liegt in `scripts/test-fitness-app-browser.mjs`. Der Unit-Test ersetzt keinen Browser- oder vollständigen App-Abnahmelauf.
+
 Die Root-Datei `fitness.js` ist ein älterer Einstieg für die separate `HalDo.Runtime`-/`HalDoApp`-Architektur. Die aktuelle Repository-Hauptseite `/index.html` bindet diese Datei nicht ein. Sie bleibt vorerst als Legacy-Datei erhalten und wird nicht parallel in der aktuellen Fitness-App ausgeführt. Eine Entfernung erfolgt erst nach einer eigenen Prüfung aller alten Einstiegspunkte.
 
 ## Vorhandene Funktionen
