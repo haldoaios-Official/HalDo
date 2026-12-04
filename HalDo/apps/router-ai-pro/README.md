@@ -200,3 +200,8 @@ Verbindliche Details: [Device Hub – Network Concurrency](../device-hub/NETWORK
 A separate Android library now lives at `HalDo/native/android/wifi-capability-adapter/`. It queries Android's public STA/AP capability API on API 30+ and reports only a platform capability result. It does not activate a hotspot, inspect active networks, or prove that Wi-Fi backhaul and hotspot are running concurrently.
 
 The module is not yet attached to the browser shell or a shipped Android host. Until a trusted native bridge is implemented and tested on a real device, Router AI and K.I.T.T. must continue to show browser capability as unavailable. Build and mapping tests are tracked by [the Android adapter workflow](../../.github/workflows/validate-android-device-adapter.yml).
+
+
+## Verbindliche Produktplanung
+
+Die vollständige Router-/WLAN-/Hotspot-/Geräte-Zielbeschreibung und das gemeinsame HalDo-Ökosystem stehen in [HALDO_MASTERPLAN.md](../../../HALDO_MASTERPLAN.md) Abschnitt 16 sowie [HALDO_PRODUCT_ROADMAP_BACKLOG.md](../../../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md) Abschnitt 17. Die tatsächliche Freigabe richtet sich nach [HALDO_APP_ACCEPTANCE_GATE.md](../../../docs/HALDO_APP_ACCEPTANCE_GATE.md). Geplante Routerfunktionen dürfen nicht als verfügbar angezeigt werden, bevor der passende native oder Router-Adapter sie real nachweist.
