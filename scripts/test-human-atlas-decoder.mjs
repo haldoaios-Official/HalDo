@@ -48,7 +48,7 @@ const decoded = decodeHumanAtlasPart(manifest, 'FJ1252', bytes);
 assert.equal(decoded.positions.length, 2649);
 assert.equal(decoded.normals.length, 2649);
 assert.equal(decoded.indices.length, 4272);
-assert.equal(decoded.positions[12], 0.012);
+assert.ok(Math.abs(decoded.positions[12] - 0.012) < 1e-8);
 assert.equal(decoded.normals[0], 16384);
 assert.equal(decoded.indices[4271], 4271 % 883);
 
