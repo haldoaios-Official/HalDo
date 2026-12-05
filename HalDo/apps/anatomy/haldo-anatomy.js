@@ -28,6 +28,22 @@
       'models/adult_male/c2.glb',
       'models/adult_male/c3.glb'
     ];
+    // Diagnostic only: these source files are shown in their existing GLB coordinates.
+    // The preview does not calculate or apply an anatomical registration transform.
+    const sourceSpaceRegions={
+      adult_male_pelvis:{
+        id:'adult_male_pelvis',
+        label:'Becken · Quellraumprüfung',
+        profileId:'adult_male',
+        registrationStatus:'not-registered',
+        parts:[
+          {id:'left_coxal',label:'Linkes Hüftbein',path:'models/adult_male/left_coxal.glb',gitBlobSha:'6174d3c4ecab542eb42f4e592d0b3f787cc853c5'},
+          {id:'right_coxal',label:'Rechtes Hüftbein',path:'models/adult_male/right_coxal.glb',gitBlobSha:'09f98d17cda56e589b6bc0af65699cb15f7d1b4e'},
+          {id:'sacrum',label:'Kreuzbein',path:'models/adult_male/sacrum.glb',gitBlobSha:'9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f'},
+          {id:'coccyx',label:'Steißbein',path:'models/adult_male/coccyx.glb',gitBlobSha:'33f39f67b3b465d124801123fbe77dd6490797c0'}
+        ]
+      }
+    };
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
       ['🫀','Herz','Kreislauf und Pumpfunktion'],
@@ -65,6 +81,23 @@
         </div><div data-arzt-panel></div></div>`;
       const panel=root.querySelector('[data-arzt-panel]');
 
+      function disposeObject(object){
+        if(!object)return;
+        object.traverse?.(obj=>{
+          obj.geometry?.dispose?.();
+          if(obj.material){
+            const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+            materials.forEach(mat=>{
+              if(!mat)return;
+              for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){
+                mat[key]?.dispose?.();
+              }
+              mat.dispose?.();
+            });
+          }
+        });
+      }
+
       function cleanupViewer(){
         if(!viewer)return;
         viewer.disposed=true;
@@ -73,21 +106,10 @@
         if(viewer.resizeHandler)window.removeEventListener('resize',viewer.resizeHandler);
         if(viewer.request && viewer.request.abort){try{viewer.request.abort();}catch(_){}}
         try{viewer.controls?.dispose();}catch(_){}
-        if(viewer.currentObject){
-          viewer.currentObject.traverse(obj=>{
-            if(obj.geometry)obj.geometry.dispose();
-            if(obj.material){
-              const materials=Array.isArray(obj.material)?obj.material:[obj.material];
-              materials.forEach(mat=>{
-                if(!mat)return;
-                for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){
-                  if(mat[key])mat[key].dispose?.();
-                }
-                mat.dispose?.();
-              });
-            }
-          });
-        }
+        (viewer.regionRequests||[]).forEach(request=>{try{request?.abort?.();}catch(_){}});
+        viewer.regionRequests=[];
+        viewer.loadToken=(viewer.loadToken||0)+1;
+        disposeObject(viewer.currentObject);
         try{viewer.renderer?.dispose();viewer.renderer?.forceContextLoss?.();}catch(_){}
         viewer.renderer?.domElement?.remove();
         viewer=null;
@@ -110,12 +132,13 @@
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
             <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
+            <button class="hdx-btn" data-source-region="adult_male_pelvis">Becken-Quellraum prüfen · 4 Originaldateien</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.</p>`;
+          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Die Becken-Quellraumprüfung zeigt vier Originaldateien ohne Mesh-Transformation; sie ist ausdrücklich nicht registriert und nicht anatomisch freigegeben.</p>`;
           requestAnimationFrame(()=>initViewer());
         }else if(tab==='systems'){
           panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p></div>`).join('')}</div><div class="hdx-banner"><strong>Hinweis</strong><br><span class="hdx-muted">Diese Organ-Karten sind derzeit Lerntexte, keine 3D-Organmodelle. Der 3D-Bestand umfasst nur ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle; eine vollständige Ganzkörper-, Organ- oder Weichteilanatomie ist noch nicht integriert.</span></div>`;
@@ -132,7 +155,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,regionRequests:[],loadToken:0,currentObject:null,currentMode:'single-model',disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -142,6 +165,8 @@
             state.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));
             state.renderer.setSize(w,h,false);
             state.renderer.outputEncoding=THREE.sRGBEncoding;
+            host.dataset.haldoSourceMode='single-model';
+            host.dataset.haldoSourcePartCount='1';
             host.insertBefore(state.renderer.domElement,host.firstChild);
             state.scene.add(new THREE.HemisphereLight(0xd8f4ff,0x1b2740,1.65));
             const key=new THREE.DirectionalLight(0xffffff,2.0);key.position.set(3,5,6);state.scene.add(key);
@@ -214,17 +239,59 @@
         if(v.controls){v.controls.target.set(0,0,0);v.controls.minDistance=Math.max(.2,distance*.18);v.controls.maxDistance=Math.max(20,distance*15);v.controls.update();}
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():new THREE.Vector3()};
       }
+      // Adjust the camera only. The supplied object and every child keep their source transforms.
+      function fitCameraOnly(object){
+        const v=viewer;if(!v)return;
+        const box=new THREE.Box3().setFromObject(object);
+        const size=box.getSize(new THREE.Vector3());
+        const center=box.getCenter(new THREE.Vector3());
+        const maxDim=Math.max(size.x,size.y,size.z);
+        if(!Number.isFinite(maxDim)||maxDim<=0)throw new Error('Die Quell-Meshes enthalten keine sichtbare Geometrie.');
+        const distance=(maxDim/(2*Math.tan(THREE.MathUtils.degToRad(v.camera.fov/2))))*1.65;
+        v.camera.position.set(center.x,center.y,center.z+distance);
+        v.camera.near=Math.max(.001,distance/300);
+        v.camera.far=Math.max(100,distance*100);
+        v.camera.lookAt(center);
+        v.camera.updateProjectionMatrix();
+        if(v.controls){
+          v.controls.target.copy(center);
+          v.controls.minDistance=Math.max(.2,distance*.18);
+          v.controls.maxDistance=Math.max(20,distance*15);
+          v.controls.update();
+        }
+        v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():center.clone()};
+        return {min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),size:size.toArray()};
+      }
+
+      function beginModelLoad(v){
+        const token=(v.loadToken||0)+1;
+        v.loadToken=token;
+        if(v.request?.abort){try{v.request.abort();}catch(_){}}
+        v.request=null;
+        (v.regionRequests||[]).forEach(request=>{try{request?.abort?.();}catch(_){}});
+        v.regionRequests=[];
+        return token;
+      }
+
       function loadModel(url,objectUrl=false){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
-        if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
+        const token=beginModelLoad(v);
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
-        const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
+        const info=root.querySelector('[data-model-info]');
+        if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
         let settled=false;
-        const timeout=setTimeout(()=>{if(!settled&&viewer===v&&!v.disposed)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');},30000);
+        const timeout=setTimeout(()=>{
+          if(!settled&&viewer===v&&!v.disposed&&token===v.loadToken)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');
+        },30000);
         v.request=v.loader.load(url,gltf=>{
           settled=true;clearTimeout(timeout);
-          if(viewer!==v||v.disposed||!root.isConnected){if(objectUrl)URL.revokeObjectURL(url);return;}
+          if(viewer!==v||v.disposed||token!==v.loadToken||!root.isConnected){
+            disposeObject(gltf.scene);
+            if(objectUrl)URL.revokeObjectURL(url);
+            return;
+          }
+          v.request=null;
           try{
             const object=gltf.scene;
             object.traverse(child=>{
@@ -233,18 +300,27 @@
               const materials=Array.isArray(child.material)?child.material:[child.material];
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
-            if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
-            v.currentObject=object;v.scene.add(object);fitModel(object);
+            if(v.currentObject){v.scene.remove(v.currentObject);disposeObject(v.currentObject);}
+            v.currentObject=object;
+            v.currentMode='single-model';
+            v.scene.add(object);
+            const host=root.querySelector('[data-anatomy-view]');
+            if(host){host.dataset.haldoSourceMode='single-model';host.dataset.haldoSourcePartCount='1';}
+            fitModel(object);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
             if(info)info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
             if(objectUrl)URL.revokeObjectURL(url);
-          }catch(err){setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');console.error('HalDo v151 model fit:',err);}
+          }catch(err){
+            setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');
+            console.error('HalDo v151 model fit:',err);
+          }
         },xhr=>{
-          if(viewer!==v||v.disposed)return;
+          if(viewer!==v||v.disposed||token!==v.loadToken)return;
           if(xhr&&xhr.lengthComputable&&xhr.total>0)setStatus('⏳ Lade 3D-Modell … '+Math.round(xhr.loaded/xhr.total*100)+'%');
         },err=>{
           settled=true;clearTimeout(timeout);
-          if(viewer!==v||v.disposed)return;
+          if(viewer!==v||v.disposed||token!==v.loadToken)return;
+          v.request=null;
           const detail=err?.message||'Netzwerk-/GLB-Fehler';
           setStatus('❌ Modell konnte nicht geladen werden: '+detail,'error');
           if(info)info.textContent='Prüfe, ob die Datei im Repository unter exakt diesem Pfad vorhanden und öffentlich abrufbar ist.';
@@ -253,12 +329,88 @@
         });
       }
 
+      async function loadSourceSpaceRegion(regionId){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const v=viewer;
+        const region=sourceSpaceRegions[regionId];
+        if(!region){setStatus('Unbekannte Quellraum-Prüfung.','error');return;}
+        const token=beginModelLoad(v);
+        const info=root.querySelector('[data-model-info]');
+        const host=root.querySelector('[data-anatomy-view]');
+        setStatus('⏳ Lade originale Becken-GLBs in ihren vorhandenen Quellkoordinaten …');
+        if(info)info.textContent='Die vier Quelldateien werden ohne individuelles Zentrieren, Skalieren oder Verschieben geladen.';
+        const settled=await Promise.allSettled(region.parts.map(part=>new Promise((resolve,reject)=>{
+          const request=v.loader.load(part.path,gltf=>resolve({part,gltf}),undefined,reject);
+          if(request?.abort)v.regionRequests.push(request);
+        })));
+        const fulfilled=settled.filter(result=>result.status==='fulfilled').map(result=>result.value);
+        if(viewer!==v||v.disposed||token!==v.loadToken||!root.isConnected){
+          fulfilled.forEach(item=>disposeObject(item.gltf.scene));
+          return;
+        }
+        v.regionRequests=[];
+        const rejected=settled.filter(result=>result.status==='rejected');
+        if(rejected.length){
+          fulfilled.forEach(item=>disposeObject(item.gltf.scene));
+          const reasons=rejected.map(result=>result.reason?.message||'GLB-Ladefehler').join('; ');
+          setStatus('❌ Quellraum-Prüfung unvollständig: '+rejected.length+' Datei(en) konnten nicht geladen werden. '+reasons,'error');
+          if(info)info.textContent='Es wurde keine Teilgruppe angezeigt. Prüfe Dateipfade, Netzwerk und Draco-Unterstützung.';
+          return;
+        }
+        const group=new THREE.Group();
+        group.name=region.label;
+        group.userData.haldoSourceSpaceEvidence={
+          regionId:region.id,
+          profileId:region.profileId,
+          registrationStatus:region.registrationStatus,
+          parts:region.parts.map(part=>({id:part.id,path:part.path,gitBlobSha:part.gitBlobSha}))
+        };
+        fulfilled.forEach(({part,gltf})=>{
+          const object=gltf.scene;
+          object.name=part.label;
+          object.userData=object.userData||{};
+          object.userData.haldoSourcePath=part.path;
+          object.userData.haldoSourcePartId=part.id;
+          object.traverse(child=>{
+            if(!child.isMesh)return;
+            child.frustumCulled=false;
+            const materials=Array.isArray(child.material)?child.material:[child.material];
+            materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
+          });
+          // Adding to an identity group preserves each imported scene's source-space transforms.
+          group.add(object);
+        });
+        if(v.currentObject){v.scene.remove(v.currentObject);disposeObject(v.currentObject);}
+        v.currentObject=group;
+        v.currentMode='source-space-region';
+        v.scene.add(group);
+        if(host){
+          host.dataset.haldoSourceMode='source-space-region';
+          host.dataset.haldoSourcePartCount=String(region.parts.length);
+        }
+        try{
+          const bounds=fitCameraOnly(group);
+          setStatus('Quellraum-Vorschau geladen: '+region.parts.length+' originale GLB-Dateien; Mesh-Transforms unverändert. NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE.','success');
+          if(info)info.textContent='Becken-Quellraum · '+region.parts.map(part=>part.label).join(' · ')+'. Kamera-Fit nur für die Gesamtansicht; keine Mesh-Position, Rotation oder Skalierung wurde geändert. Bounding-Box (Quellkoordinaten): min '+bounds.min.map(n=>n.toFixed(4)).join(', ')+' · max '+bounds.max.map(n=>n.toFixed(4)).join(', ')+'. Landmarken, Gelenkflächen und Artikulation sind noch nicht geprüft.';
+        }catch(err){
+          setStatus('❌ Quell-Meshes geladen, aber Kamera-Fit fehlgeschlagen: '+(err.message||err),'error');
+          if(info)info.textContent='Die Quell-Meshes blieben unverändert. Kamera-Fit konnte nicht abgeschlossen werden.';
+        }
+      }
+
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
-        if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
+        if(b.hasAttribute('data-source-region')){loadSourceSpaceRegion(b.dataset.sourceRegion);return;}
+        if(b.hasAttribute('data-model-reset')){
+          if(viewer?.currentObject){
+            if(viewer.currentMode==='source-space-region')fitCameraOnly(viewer.currentObject);
+            else fitModel(viewer.currentObject);
+          }
+          return;
+        }
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
       root.addEventListener('change',e=>{
@@ -273,7 +425,7 @@
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
-    return {open,open3D,modelPaths};
+    return {open,open3D,modelPaths,sourceSpaceRegions};
   })();
   H.Arztbuch=H.Arztbuch||{};
   H.Arztbuch.open=H.Anatomy3D.open;
