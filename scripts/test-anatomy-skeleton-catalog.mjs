@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { readFileSync } from 'node:fs';
+
+const root=new URL('../',import.meta.url);
+const catalog=JSON.parse(readFileSync(new URL('../models/skeleton-catalog.json',import.meta.url),'utf8'));
+const runtime=readFileSync(new URL('../HalDo/apps/anatomy/skeleton-atlas.js',import.meta.url),'utf8');
+
+assert.equal(catalog.schemaVersion,1);
+assert.equal(catalog.status,'partial');
+assert.equal(catalog.profile.id,'adult_male_bone_reference');
+assert.equal(catalog.profile.status,'partial');
+assert.equal(catalog.entries.length,179,'The catalog must list all 179 direct adult-male GLB files.');
+assert.equal(new Set(catalog.entries.map(x=>x.id)).size,179,'Anatomy model IDs must be unique.');
+assert.equal(catalog.source.license,'CC BY-SA 4.0');
+assert.match(catalog.source.sourceFile,/human-body-simulator\/blob\/e6570d72bc74f044439798e8503d02e91b87b1ea/);
+assert.match(catalog.source.sourceSha256,/^[a-f0-9]{64}$/);
+assert.match(catalog.source.modifications,/mirrored/i);
+
+const expectedRegions=['skull','spine','thorax','shoulder','arm','hand','pelvis','leg','foot'];
+const regionCounts=Object.fromEntries(expectedRegions.map(region=>[region,catalog.entries.filter(x=>x.region===region).length]));
+for(const region of expectedRegions)assert.ok(regionCounts[region]>0,'Missing model region: '+region);
+assert.equal(catalog.entries.filter(x=>!expectedRegions.includes(x.region)).length,0);
+for(const entry of catalog.entries){
+ assert.ok(entry.id&&entry.path,'Each model needs an ID and local path.');
+ assert.ok(fs.existsSync(new URL('../'+entry.path.replace(/^\.\//,''),import.meta.url)),
+  'Missing local GLB: '+entry.path);
+ assert.ok(entry.bytes>0,'Missing file-size evidence for '+entry.id);
+ assert.ok(entry.fileSha,'Missing Git blob identity for '+entry.id);
+}
+for(const missing of ['muscles','organs','skin','blood_vessels','nerves','connective_tissue']){
+ assert.ok(catalog.coverage.missingSystems.includes(missing),'Missing-system disclosure required: '+missing);
+}
+assert.match(runtime,/state\.regionGroups\[entry\.region\]\.add\(gltf\.scene\)/,
+ 'Loaded bone scenes must be assembled in their original shared source space.');
+assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/,
+ 'Individual source bones must not be independently centered or scaled.');
+assert.match(runtime,/179\/179/,'The viewer must expose the exact 179-part loaded state.');
+assert.match(runtime,/H\.Anatomy3D\.open3D=function\(\)\{return H\.AnatomySkeleton\.open\(\);\}/,
+ 'The main Anatomy launcher must open the assembled skeleton viewer.');
+console.log('HalDo source-space skeleton catalog: PASS');
+console.log('PASS 179 unique local GLB references; 9 bone regions; all paths exist.');
+console.log('PASS source/license metadata and missing-tissue boundaries are present.');
+console.log('PASS viewer preserves per-bone source transforms and overrides the main Anatomy launch route.');
+console.log('Region counts:',JSON.stringify(regionCounts));
