@@ -19,6 +19,8 @@ on:
       - 'models/adult_male/**'
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
       - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/validate-anatomy-landmark-review.mjs'
       - 'scripts/test-anatomy-*.mjs'
       - '.github/workflows/validate-anatomy-source-space.yml'
 
