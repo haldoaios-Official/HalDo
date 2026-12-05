@@ -157,6 +157,23 @@ try {
     'The source-space inspection must load exactly four declared source files');
   assert.match(await root.locator('[data-model-info]').innerText(), /Landmarken, Gelenkflächen und Artikulation sind noch nicht geprüft/,
     'The inspection must disclose the outstanding anatomical checks');
+
+  // The tool may prepare an unreviewed candidate capture, but it must not invent points.
+  await root.locator('[data-landmark-toggle]').click();
+  const landmarkPanel = root.locator('[data-landmark-panel]');
+  await landmarkPanel.waitFor({state:'visible',timeout:10000});
+  const landmarkSelect = root.locator('[data-landmark-select]');
+  assert.equal(await landmarkSelect.locator('option').count(),10,
+    'Only the declared pelvis landmark candidates must be offered');
+  await landmarkSelect.selectOption('left_asis');
+  await root.locator('[data-landmark-arm]').click();
+  assert.match(await root.locator('[data-landmark-status]').innerText(), /Erfassung scharfgestellt/,
+    'A manual source-mesh capture must require an explicit arm action');
+  assert.equal(await root.locator('[data-landmark-export]').isDisabled(),true,
+    'No landmark draft may be exported before a real surface point has been captured');
+  assert.match(await root.locator('[data-landmark-summary]').innerText(), /0 ungeprüfte Landmarken/,
+    'No synthetic or pre-filled landmark coordinates may appear');
+
   await root.locator('[data-model-reset]').click();
   assert.equal(await anatomyHost.getAttribute('data-haldo-source-mode'),'source-space-region',
     'Camera reset must not switch the source-space view into a per-model transform path');
