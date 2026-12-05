@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
@@ -19,6 +20,12 @@ assert.ok(runtime.includes('const sourceSpaceRegions={'), 'A distinct source-spa
 assert.ok(runtime.includes('registrationStatus:\'not-registered\''), 'The catalogue must explicitly keep registration open');
 for (const [id, path, gitBlobSha] of expectedParts) {
   assert.ok(exists(path), 'Missing actual source GLB: ' + path);
+  const bytes = readFileSync(new URL(path, root));
+  const actualGitBlobSha = createHash('sha1')
+    .update(Buffer.from('blob ' + bytes.length + '\\0'))
+    .update(bytes)
+    .digest('hex');
+  assert.equal(actualGitBlobSha, gitBlobSha, 'Pinned Git blob must match the actual GLB bytes: ' + path);
   assert.ok(runtime.includes("id:'" + id + "'"), 'Missing source part id: ' + id);
   assert.ok(runtime.includes("path:'" + path + "'"), 'Missing source path: ' + path);
   assert.ok(runtime.includes("gitBlobSha:'" + gitBlobSha + "'"), 'Missing pinned Git blob identifier: ' + id);
