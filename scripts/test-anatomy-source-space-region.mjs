@@ -182,5 +182,5 @@ assert.ok(landmarkReviewTests.includes('No capture coordinates, synthetic mesh p
 console.log('HalDo pelvis source-space contract: PASS');
 console.log('Four real adult-male GLB sources are pinned and required to exist.');
 console.log('Multi-part inspection preserves source transforms and adjusts only the camera.');
-console.log('Ten candidate landmarks can only be manually ray-picked from their declared source mesh.');
+console.log('Ten candidates are declared; only left ASIS is capture-enabled and its raycast is constrained to its source mesh.');
 console.log('Captured coordinates remain unreviewed and explicitly unregistered.');
