@@ -73,12 +73,20 @@ assert.ok(landmarkProtocol.toLowerCase().includes('superomedialster punkt am hin
   'The protocol must record the operational PSIS point definition');
 assert.ok(landmarkProtocol.includes('keine Registrierung') && landmarkProtocol.includes('keine anatomische Freigabe'),
   'The protocol must preserve the no-registration and no-approval boundary');
+assert.ok(runtime.includes("mirroredFrom:'right_coxal'") && runtime.includes("sourceNodeScale:[-1,1,1]"),
+  'The left coxal source provenance must disclose its in-file mirror transform');
+assert.ok(runtime.includes("independentLeftSpecimen:false"),
+  'The left coxal mesh must not be presented as an independent left specimen');
+assert.ok(runtime.includes("candidateType:'point',captureEnabled:true,definitionId:'FAA-AM-82-09-LEFT-ILIOSPINALE-SUMMUM'"),
+  'Only the current left ASIS task may be capture-enabled');
+assert.ok(runtime.includes('triangleVertexPositionsLocal') && runtime.includes('triangleBarycentric') && runtime.includes('pickEvidence'),
+  'A capture must retain real triangle and camera/ray evidence');
 assert.ok(runtime.includes("const landmarkProtocolId='haldo-pelvis-point-protocol-2026-12-05-v1'"),
   'The candidate definitions must be tied to a versioned landmark protocol');
-assert.ok(runtime.includes("captureEnabled:true,definitionId:'ASIS-ANT-01'"),
-  'ASIS points must have an explicit provisional point definition');
-assert.ok(runtime.includes("captureEnabled:true,definitionId:'PSIS-POST-01'"),
-  'PSIS points must have an explicit provisional point definition');
+assert.ok(runtime.includes("captureEnabled:false,definitionId:'FAA-AM-82-09-RIGHT-ILIOSPINALE-SUMMUM'"),
+  'The right ASIS must remain queued until the left ASIS is reviewed');
+assert.ok(runtime.includes("captureEnabled:false,definitionId:'FAA-AM-82-09-ILIOCRISTALE-POSTERIOR'"),
+  'Both PSIS points must remain queued until the ASIS step is completed');
 assert.ok(runtime.includes("candidateType:'surface-region',captureEnabled:false"),
   'Surface regions must be blocked from single-point capture');
 assert.ok(runtime.includes('if(!candidate.captureEnabled)'),
