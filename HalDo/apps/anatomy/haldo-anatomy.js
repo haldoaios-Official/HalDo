@@ -125,6 +125,7 @@
         viewer.regionRequests=[];
         viewer.loadToken=(viewer.loadToken||0)+1;
         if(viewer.landmarkClickHandler)viewer.renderer?.domElement?.removeEventListener('click',viewer.landmarkClickHandler);
+        clearLandmarkMarkers(viewer);
         disposeObject(viewer.currentObject);
         try{viewer.renderer?.dispose();viewer.renderer?.forceContextLoss?.();}catch(_){}
         viewer.renderer?.domElement?.remove();
@@ -150,6 +151,13 @@
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-source-region="adult_male_pelvis">Becken-Quellraum prüfen · 4 Originaldateien</button>
             <button class="hdx-btn" data-landmark-toggle>Landmarken-Werkzeug öffnen</button>
+            <span class="hdx-muted" style="flex-basis:100%">Quellachsenansicht · mathematische GLB-Achsen, keine anatomische Richtungszuweisung</span>
+            <button class="hdx-btn" data-source-axis="+X" disabled>+X</button>
+            <button class="hdx-btn" data-source-axis="-X" disabled>−X</button>
+            <button class="hdx-btn" data-source-axis="+Y" disabled>+Y</button>
+            <button class="hdx-btn" data-source-axis="-Y" disabled>−Y</button>
+            <button class="hdx-btn" data-source-axis="+Z" disabled>+Z</button>
+            <button class="hdx-btn" data-source-axis="-Z" disabled>−Z</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
@@ -187,7 +195,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,regionRequests:[],loadToken:0,currentObject:null,currentMode:'single-model',landmarkDrafts:[],landmarkPicking:false,activeLandmarkId:null,landmarkClickHandler:null,disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,regionRequests:[],loadToken:0,currentObject:null,currentMode:'single-model',landmarkDrafts:[],landmarkMarkers:[],landmarkPicking:false,activeLandmarkId:null,landmarkClickHandler:null,disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -281,6 +289,7 @@
         const center=box.getCenter(new THREE.Vector3());
         const maxDim=Math.max(size.x,size.y,size.z);
         if(!Number.isFinite(maxDim)||maxDim<=0)throw new Error('Die Quell-Meshes enthalten keine sichtbare Geometrie.');
+        v.camera.up.set(0,1,0);
         const distance=(maxDim/(2*Math.tan(THREE.MathUtils.degToRad(v.camera.fov/2))))*1.65;
         v.camera.position.set(center.x,center.y,center.z+distance);
         v.camera.near=Math.max(.001,distance/300);
@@ -295,6 +304,57 @@
         }
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():center.clone()};
         return {min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),size:size.toArray()};
+      }
+
+      // Camera-only inspection directions in unchanged GLB source axes (not anatomical labels).
+      function updateSourceAxisButtons(v){
+        const enabled=!!v&&v.currentMode==='source-space-region'&&!!v.currentObject;
+        root.querySelectorAll('[data-source-axis]').forEach(button=>{button.disabled=!enabled;});
+      }
+
+      function viewSourceAxis(axis){
+        const v=viewer;
+        if(!v||v.currentMode!=='source-space-region'||!v.currentObject){
+          setStatus('Quellachsenansichten sind nur im unveränderten Becken-Quellraum verfügbar.','error');
+          return;
+        }
+        const views={
+          '+X':{direction:[1,0,0],up:[0,1,0]},
+          '-X':{direction:[-1,0,0],up:[0,1,0]},
+          '+Y':{direction:[0,1,0],up:[0,0,1]},
+          '-Y':{direction:[0,-1,0],up:[0,0,1]},
+          '+Z':{direction:[0,0,1],up:[0,1,0]},
+          '-Z':{direction:[0,0,-1],up:[0,1,0]}
+        };
+        const view=views[axis];
+        if(!view){setStatus('Unbekannte Quellachsenansicht: '+axis,'error');return;}
+        const bounds=new THREE.Box3().setFromObject(v.currentObject);
+        const size=bounds.getSize(new THREE.Vector3());
+        const center=bounds.getCenter(new THREE.Vector3());
+        const maxDim=Math.max(size.x,size.y,size.z);
+        if(!Number.isFinite(maxDim)||maxDim<=0){setStatus('Quell-Meshes besitzen keine messbare Geometrie.','error');return;}
+        const distance=(maxDim/(2*Math.tan(THREE.MathUtils.degToRad(v.camera.fov/2))))*1.65;
+        const direction=new THREE.Vector3(...view.direction).normalize();
+        v.camera.up.set(...view.up).normalize();
+        v.camera.position.copy(center).addScaledVector(direction,distance);
+        v.camera.near=Math.max(.001,distance/300);
+        v.camera.far=Math.max(100,distance*100);
+        v.camera.lookAt(center);
+        v.camera.updateProjectionMatrix();
+        v.camera.updateMatrixWorld(true);
+        if(v.controls){
+          v.controls.target.copy(center);
+          v.controls.minDistance=Math.max(.2,distance*.18);
+          v.controls.maxDistance=Math.max(20,distance*15);
+          v.controls.update();
+        }
+        v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():center.clone()};
+        const host=root.querySelector('[data-anatomy-view]');
+        if(host){
+          host.dataset.haldoSourceView=axis;
+          host.dataset.haldoCameraOnly='true';
+        }
+        setStatus('Kameraansicht Quellachse '+axis+' · Original-Meshes und Quelltransforms unverändert.');
       }
 
       function beginModelLoad(v){
@@ -337,6 +397,7 @@
             if(v.currentObject){v.scene.remove(v.currentObject);disposeObject(v.currentObject);}
             v.currentObject=object;
             v.currentMode='single-model';
+            clearLandmarkMarkers(v);
             v.landmarkDrafts=[];
             v.landmarkPicking=false;
             v.activeLandmarkId=null;
@@ -345,7 +406,8 @@
             if(landmarkPanel)landmarkPanel.hidden=true;
             v.scene.add(object);
             const host=root.querySelector('[data-anatomy-view]');
-            if(host){host.dataset.haldoSourceMode='single-model';host.dataset.haldoSourcePartCount='1';}
+            if(host){host.dataset.haldoSourceMode='single-model';host.dataset.haldoSourcePartCount='1';host.dataset.haldoSourceView='single-model';host.dataset.haldoCameraOnly='false';}
+            updateSourceAxisButtons(v);
             fitModel(object);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
             if(info)info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
@@ -375,6 +437,7 @@
         const region=sourceSpaceRegions[regionId];
         if(!region){setStatus('Unbekannte Quellraum-Prüfung.','error');return;}
         const token=beginModelLoad(v);
+        clearLandmarkMarkers(v);
         v.landmarkDrafts=[];
         v.landmarkPicking=false;
         v.activeLandmarkId=null;
@@ -383,6 +446,7 @@
         const host=root.querySelector('[data-anatomy-view]');
         const landmarkPanel=root.querySelector('[data-landmark-panel]');
         if(landmarkPanel)landmarkPanel.hidden=true;
+        updateSourceAxisButtons(v);
         setStatus('⏳ Lade originale Becken-GLBs in ihren vorhandenen Quellkoordinaten …');
         if(info)info.textContent='Die vier Quelldateien werden ohne individuelles Zentrieren, Skalieren oder Verschieben geladen.';
         const settled=await Promise.allSettled(region.parts.map(part=>new Promise((resolve,reject)=>{
@@ -433,15 +497,55 @@
         if(host){
           host.dataset.haldoSourceMode='source-space-region';
           host.dataset.haldoSourcePartCount=String(region.parts.length);
+          host.dataset.haldoSourceView='camera-fit';
+          host.dataset.haldoCameraOnly='true';
+          host.dataset.haldoAnnotationMarkerCount='0';
         }
         try{
           const bounds=fitCameraOnly(group);
+          updateSourceAxisButtons(v);
           setStatus('Quellraum-Vorschau geladen: '+region.parts.length+' originale GLB-Dateien; Mesh-Transforms unverändert. NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE.','success');
           if(info)info.textContent='Becken-Quellraum · '+region.parts.map(part=>part.label).join(' · ')+'. Kamera-Fit nur für die Gesamtansicht; keine Mesh-Position, Rotation oder Skalierung wurde geändert. Bounding-Box (Quellkoordinaten): min '+bounds.min.map(n=>n.toFixed(4)).join(', ')+' · max '+bounds.max.map(n=>n.toFixed(4)).join(', ')+'. Landmarken, Gelenkflächen und Artikulation sind noch nicht geprüft.';
         }catch(err){
           setStatus('❌ Quell-Meshes geladen, aber Kamera-Fit fehlgeschlagen: '+(err.message||err),'error');
+          updateSourceAxisButtons(v);
           if(info)info.textContent='Die Quell-Meshes blieben unverändert. Kamera-Fit konnte nicht abgeschlossen werden.';
         }
+      }
+
+      // Annotation markers are scene overlays at the exact Raycast point; source GLBs are untouched.
+      function clearLandmarkMarkers(v,landmarkId=null){
+        if(!v)return;
+        const keep=[];
+        for(const marker of v.landmarkMarkers||[]){
+          if(landmarkId&&marker.userData?.haldoLandmarkId!==landmarkId){keep.push(marker);continue;}
+          v.scene?.remove(marker);
+          marker.geometry?.dispose?.();
+          marker.material?.dispose?.();
+        }
+        v.landmarkMarkers=keep;
+        const host=root.querySelector('[data-anatomy-view]');
+        if(host)host.dataset.haldoAnnotationMarkerCount=String(keep.length);
+      }
+
+      function addLandmarkMarker(v,record){
+        clearLandmarkMarkers(v,record.landmarkId);
+        const bounds=new THREE.Box3().setFromObject(v.currentObject);
+        const extent=bounds.getSize(new THREE.Vector3()).length();
+        const radius=Math.max(extent*.003,.0005);
+        const marker=new THREE.Mesh(
+          new THREE.SphereGeometry(radius,12,10),
+          new THREE.MeshBasicMaterial({color:0xffd45c,depthTest:true,depthWrite:false})
+        );
+        marker.name='HalDo unreviewed landmark annotation marker';
+        marker.position.fromArray(record.sourcePosition);
+        marker.userData.haldoAnnotationOnly=true;
+        marker.userData.haldoLandmarkId=record.landmarkId;
+        marker.renderOrder=10;
+        v.scene.add(marker);
+        v.landmarkMarkers.push(marker);
+        const host=root.querySelector('[data-anatomy-view]');
+        if(host)host.dataset.haldoAnnotationMarkerCount=String(v.landmarkMarkers.length);
       }
 
       function updateLandmarkPanel(v){
@@ -577,6 +681,7 @@
         };
         v.landmarkDrafts=(v.landmarkDrafts||[]).filter(item=>item.landmarkId!==candidate.id);
         v.landmarkDrafts.push(record);
+        addLandmarkMarker(v,record);
         v.landmarkPicking=false;
         v.activeLandmarkId=null;
         updateLandmarkPanel(v);
@@ -618,6 +723,7 @@
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-source-region')){loadSourceSpaceRegion(b.dataset.sourceRegion);return;}
+        if(b.hasAttribute('data-source-axis')){viewSourceAxis(b.dataset.sourceAxis);return;}
         if(b.hasAttribute('data-landmark-toggle')){
           const landmarkPanel=root.querySelector('[data-landmark-panel]');
           if(landmarkPanel){
@@ -646,8 +752,11 @@
         if(b.hasAttribute('data-landmark-export')){exportLandmarkDrafts(viewer);return;}
         if(b.hasAttribute('data-model-reset')){
           if(viewer?.currentObject){
-            if(viewer.currentMode==='source-space-region')fitCameraOnly(viewer.currentObject);
-            else fitModel(viewer.currentObject);
+            if(viewer.currentMode==='source-space-region'){
+              fitCameraOnly(viewer.currentObject);
+              const host=root.querySelector('[data-anatomy-view]');
+              if(host){host.dataset.haldoSourceView='camera-fit';host.dataset.haldoCameraOnly='true';}
+            }else fitModel(viewer.currentObject);
           }
           return;
         }
