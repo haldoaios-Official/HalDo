@@ -224,7 +224,7 @@ try {
   assert.equal(previewManifest.screenshots.length,7,
     'The preview artifact must contain the overall view and all six source-axis views');
   await fs.writeFile(path.join(PREVIEW_DIR,'preview-manifest.json'),
-    JSON.stringify(previewManifest,null,2)+'\\n',{flag:'w'});
+    JSON.stringify(previewManifest,null,2)+'\n',{flag:'w'});
   assert.equal(previewManifest.noCoordinatesCreated,true,
     'The isolated preview must never create synthetic coordinates');
   await root.locator('[data-model-reset]').click();
