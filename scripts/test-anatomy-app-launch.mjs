@@ -30,7 +30,7 @@ assert.ok(anatomy.includes('Teilansicht · ${modelPaths.length} Knochenmodelle')
 assert.ok(anatomy.includes('einzelne Wirbelsäulen-Knochenmodelle. Die Becken-Quellraumprüfung zeigt vier Originaldateien ohne Mesh-Transformation; sie ist ausdrücklich nicht registriert und nicht anatomisch freigegeben.'), 'The current anatomy and source-space non-release boundaries must be visible in the model view');
 assert.ok(anatomy.includes('Lerntexte, keine 3D-Organmodelle.'), 'Organ learning cards must not be presented as 3D models');
 assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;"), 'Initial tab must be applied before first render');
-assert.ok(anatomy.includes('return {open,open3D,modelPaths,sourceSpaceRegions};'), 'Arztbuch, dedicated app and source-space inspection APIs must be exported');
+assert.ok(anatomy.includes('return {open,open3D,modelPaths,sourceSpaceRegions,landmarkCandidates};'), 'Arztbuch, dedicated app, source-space and landmark candidate APIs must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
 assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
