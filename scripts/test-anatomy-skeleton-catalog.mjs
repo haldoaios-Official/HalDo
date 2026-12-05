@@ -13,7 +13,11 @@ assert.equal(catalog.profile.status,'partial');
 assert.equal(catalog.entries.length,179,'The catalog must list all 179 direct adult-male GLB files.');
 assert.equal(new Set(catalog.entries.map(x=>x.id)).size,179,'Anatomy model IDs must be unique.');
 assert.equal(catalog.source.license,'CC BY-SA 4.0');
-assert.match(catalog.source.sourceFile,/human-body-simulator\/blob\/e6570d72bc74f044439798e8503d02e91b87b1ea/);
+assert.match(catalog.source.sourceFile,/human-body-simulator\/blob\/main\/public\/models\/overview-skeleton\.glb/);
+assert.equal(catalog.source.originalAttribution,'Open3Dmodel');
+assert.match(catalog.source.attributionSource,/anatomytool\.org\/open3dmodel-create/);
+assert.match(catalog.source.licenseUrl,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
+assert.match(catalog.source.embeddedMetadataNote,/does not resolve/);
 assert.match(catalog.source.sourceSha256,/^[a-f0-9]{64}$/);
 assert.match(catalog.source.modifications,/mirrored/i);
 
