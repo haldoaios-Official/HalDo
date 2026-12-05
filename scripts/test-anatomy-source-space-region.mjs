@@ -97,6 +97,13 @@ assert.ok(runtime.includes("candidateType:'point',captureEnabled:true,definition
   'Only the current left ASIS task may be capture-enabled');
 assert.ok(runtime.includes('triangleVertexPositionsLocal') && runtime.includes('triangleBarycentric') && runtime.includes('pickEvidence'),
   'A capture must retain real triangle and camera/ray evidence');
+const pointCaptureStart=runtime.indexOf('function captureLandmarkFromCanvas(event,v)');
+const pointCaptureEnd=runtime.indexOf('function exportLandmarkDrafts(v)',pointCaptureStart);
+const pointCapture=runtime.slice(pointCaptureStart,pointCaptureEnd);
+assert.ok(pointCapture.includes('const edgeAB=vb.clone().sub(va)') && pointCapture.includes('const edgeAC=vc.clone().sub(va)'),
+  'Barycentric coefficients must follow stored triangle vertex order [a,b,c]');
+assert.ok(pointCapture.includes('const triangleBarycentric=[1-baryB-baryC,baryB,baryC]'),
+  'Barycentric reconstruction must match triangleVertexPositionsLocal [a,b,c] exactly');
 assert.ok(runtime.includes("const landmarkProtocolId='haldo-pelvis-point-protocol-2026-12-05-v1'"),
   'The candidate definitions must be tied to a versioned landmark protocol');
 assert.ok(runtime.includes("captureEnabled:false,definitionId:'FAA-AM-82-09-RIGHT-ILIOSPINALE-SUMMUM'"),
