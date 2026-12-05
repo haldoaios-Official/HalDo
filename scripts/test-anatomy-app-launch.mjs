@@ -43,7 +43,7 @@ const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
 assert.ok(skeletonRuntime.includes("H.Anatomy3D.open3D=function(){return H.AnatomySkeleton.open();}"), 'The visible Anatomy app must open the assembled source-space skeleton viewer');
 assert.ok(skeletonRuntime.includes("H.Anatomy3D.openSingleModel=H.Anatomy3D.open;"), 'The individual GLB inspector must remain reachable as a separate detail tool');
 assert.ok(skeletonRuntime.includes("state.regionGroups[entry.region].add(gltf.scene)"), 'The assembled skeleton must retain each GLB scene transform');
-assert.ok(!/gltf\\.scene\\.(?:scale|position)\\.set/.test(skeletonRuntime), 'Individual source bones must not be re-centered or independently scaled');
+assert.ok(!/gltf\.scene\.(?:scale|position)\.set/.test(skeletonRuntime), 'Individual source bones must not be re-centered or independently scaled');
 assert.ok(read('models/skeleton-catalog.json').includes('"glbFiles": 179'), 'The locally stored catalog must describe the 179-part source skeleton');
 
 
