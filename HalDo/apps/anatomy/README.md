@@ -15,7 +15,7 @@
 - Ungültige lokale GLB-Dateien sichtbar ablehnen und anschließend ein gültiges Modell erneut laden.
 - Maus-/Touch-basierte Viewer-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt offen.
 - Experimenteller Becken-Quellraum-Inspektor: lädt linkes/rechtes Hüftbein, Kreuzbein und Steißbein aus dem adult-male GLB-Bestand gemeinsam. Die importierten Szenen bleiben in ihren vorhandenen Quelltransforms; nur die Kamera wird auf die gemeinsame Bounding-Box ausgerichtet. Das ist eine Sicht-/Quellraumprüfung, **keine anatomische Registrierung und keine Freigabe**. Landmarken, Gelenkflächen, Artikulation und unabhängige Vertex-Bounds bleiben offen.
-- Experimentelles Landmarken-Werkzeug: bietet zehn **Kandidaten** für ASIS, PSIS, Symphysen- und aurikuläre Flächen. Ein Punkt wird erst nach expliziter Auswahl durch einen realen Raycast auf das passende Quell-Mesh erfasst; falsche Quell-Meshes werden abgewiesen. Exportierte JSON-Punkte enthalten Quelldatei, Git-Blob-ID, Quell- und Meshkoordinaten, Meshmatrix und Dreiecksindex. Jeder Punkt bleibt `unreviewed`; die Exportdatei trägt `registrationStatus: not-registered` und `transformComputed: false`. Es gibt keine automatische Landmarkenerkennung, keine anatomische Bestätigung und keine Registrierungsberechnung.
+- Experimentelles Landmarken-Werkzeug: zeigt zehn Arbeitskandidaten, aber aktuell ist ausschließlich die linke ASIS für die manuelle Aufnahme freigegeben. Der Export enthält echte Raycast-, Dreiecks-, baryzentrische und Kamera-/Viewport-Belege sowie Quell-Provenienz. Die linke Coxal-Datei ist laut ihrem GLB-eigenen JSON spiegelbildlich vom rechten Hüftbein abgeleitet und kein unabhängig beobachtetes linkes Präparat. Jeder Punkt bleibt `unreviewed`; es gibt keine anatomische Bestätigung und keine Registrierungsberechnung.
 
 ## Bewusste Produktgrenzen
 
@@ -40,8 +40,9 @@ Ein späterer JSON-Entwurf aus einem **tatsächlich ausgeführten Mesh-Raycast**
 
 Der Validator kontrolliert:
 - die vier originalen GLB-Quelldateien gegen ihre gepinnten Git-Blob-SHA-IDs,
-- Kandidat-zu-Mesh-Zuordnung und Provenienz,
-- endliche Quell-/Meshkoordinaten, Meshmatrix und getroffene Dreiecks-/Vertex-Indizes,
+- Kandidat-zu-Mesh-Zuordnung und Spiegel-Provenienz,
+- endliche Quell-/Meshkoordinaten, Meshmatrix, tatsächliche Dreiecksecken und baryzentrische Gewichte,
+- Ray-Ursprung/-Richtung, Kamera-Pose und Viewport-Klick, 
 - die numerische Konsistenz `meshMatrixWorld × meshLocalPosition = sourcePosition`,
 - unverändert `unreviewed`, `not-registered`, `anatomicalApproval: false` und `transformComputed: false`.
 
