@@ -8,6 +8,8 @@ on:
       - 'models/adult_male/**'
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
       - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/validate-anatomy-landmark-review.mjs'
       - 'scripts/test-anatomy-*.mjs'
       - '.github/workflows/validate-anatomy-source-space.yml'
   pull_request:
@@ -41,6 +43,8 @@ jobs:
           node --check HalDo/apps/anatomy/haldo-anatomy.js
           node --check scripts/validate-anatomy-landmark-export.mjs
           node --check scripts/test-anatomy-landmark-export-validator.mjs
+          node --check scripts/validate-anatomy-landmark-review.mjs
+          node --check scripts/test-anatomy-landmark-review-validator.mjs
           node --check scripts/test-anatomy-source-space-region.mjs
           node --check scripts/test-anatomy-app-launch.mjs
           node --check scripts/test-anatomy-model-catalog-paths.mjs
@@ -49,6 +53,8 @@ jobs:
         run: node scripts/test-anatomy-source-space-region.mjs
       - name: Validate landmark export rejection boundaries
         run: node scripts/test-anatomy-landmark-export-validator.mjs
+      - name: Validate separate expert-review rejection boundaries
+        run: node scripts/test-anatomy-landmark-review-validator.mjs
       - name: Validate anatomy app launcher contract
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Validate anatomy catalog paths and profile boundaries
