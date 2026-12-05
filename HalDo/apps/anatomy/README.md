@@ -30,3 +30,19 @@ Die 11 ausgewählten Dateien sind einzelne Wirbelsäulen-Knochenmodelle, kein zu
 - `scripts/test-anatomy-app-browser.mjs`: Start, Teilumfang-Hinweise, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
 - `scripts/test-anatomy-source-space-region.mjs`: Quellpfade, Git-Blob-Referenzen, Quellraumstatus und Verbot individueller Mesh-Transformationen im Region-Inspektor.
   Der Test prüft außerdem die zehn manuell zuordenbaren Landmarkenkandidaten, die tatsächlichen Mesh-Raycasts und die ungeprüften Exportgrenzen.
+
+
+## Landmarken-Export unabhängig prüfen
+
+Ein späterer JSON-Entwurf aus einem **tatsächlich ausgeführten Mesh-Raycast** kann lokal geprüft werden:
+
+`node scripts/validate-anatomy-landmark-export.mjs <echter-landmarken-export.json>`
+
+Der Validator kontrolliert:
+- die vier originalen GLB-Quelldateien gegen ihre gepinnten Git-Blob-SHA-IDs,
+- Kandidat-zu-Mesh-Zuordnung und Provenienz,
+- endliche Quell-/Meshkoordinaten, Meshmatrix und getroffene Dreiecks-/Vertex-Indizes,
+- die numerische Konsistenz `meshMatrixWorld × meshLocalPosition = sourcePosition`,
+- unverändert `unreviewed`, `not-registered`, `anatomicalApproval: false` und `transformComputed: false`.
+
+Die numerische Matrixprüfung ist ausschließlich eine Datenkonsistenzprüfung; sie ist **keine anatomische Toleranz, keine Landmarkenbestätigung und keine Registrierung**. Der Validator erzeugt oder korrigiert keine Koordinaten. Ohne einen echten Export mit realen Mesh-Treffern gibt es keinen positiven Export-Nachweis. Die CI prüft daher nur die Ablehnungsgrenzen und verwendet ausdrücklich keine erfundenen Koordinaten-Fixtures.
