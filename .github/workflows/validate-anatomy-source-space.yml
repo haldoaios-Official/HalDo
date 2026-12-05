@@ -26,11 +26,16 @@ on:
 
   workflow_dispatch:
 
+concurrency:
+  group: anatomy-source-space-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   anatomy-source-space:
+    timeout-minutes: 10
     name: Anatomy source-space contract and Chromium regression
     runs-on: ubuntu-latest
     steps:
