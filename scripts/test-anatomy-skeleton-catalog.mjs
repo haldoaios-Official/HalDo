@@ -35,7 +35,7 @@ assert.match(runtime,/state\.regionGroups\[entry\.region\]\.add\(gltf\.scene\)/,
  'Loaded bone scenes must be assembled in their original shared source space.');
 assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/,
  'Individual source bones must not be independently centered or scaled.');
-assert.match(runtime,/179\/179/,'The viewer must expose the exact 179-part loaded state.');
+assert.match(runtime,/state\.loaded\+'\/'\+total/,'The viewer must expose its live loaded/total part count.');
 assert.match(runtime,/H\.Anatomy3D\.open3D=function\(\)\{return H\.AnatomySkeleton\.open\(\);\}/,
  'The main Anatomy launcher must open the assembled skeleton viewer.');
 console.log('HalDo source-space skeleton catalog: PASS');
