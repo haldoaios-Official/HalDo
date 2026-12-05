@@ -57,6 +57,27 @@ assert.ok(!regionLoader.includes('fitModel('), 'The per-model centering/scaling 
 assert.ok(!/\b(?:object|group)\.(?:position|rotation|scale)\s*(?:\.|=)/.test(regionLoader),
   'The region loader must not write mesh or group position, rotation, or scale');
 
+assert.ok(runtime.includes("const views={") && runtime.includes("'+X':{direction:[1,0,0]") &&
+  runtime.includes("'-X':{direction:[-1,0,0]") && runtime.includes("'+Y':{direction:[0,1,0]") &&
+  runtime.includes("'-Y':{direction:[0,-1,0]") && runtime.includes("'+Z':{direction:[0,0,1]") &&
+  runtime.includes("'-Z':{direction:[0,0,-1]"),
+  'Six mathematical source-axis camera directions must be available');
+const axisStart=runtime.indexOf('function viewSourceAxis(axis)');
+const axisEnd=runtime.indexOf('function beginModelLoad(v)',axisStart);
+assert.ok(axisStart>=0&&axisEnd>axisStart,'Source-axis view function must exist');
+const axisView=runtime.slice(axisStart,axisEnd);
+assert.ok(axisView.includes('v.camera.position.copy(') && axisView.includes('v.camera.lookAt(center)'),
+  'Source-axis controls must operate on camera position and orientation');
+assert.ok(!/\b(?:v\.currentObject|object|group)\.(?:position|rotation|scale)\s*(?:\.|=)/.test(axisView),
+  'Source-axis controls must not transform model objects');
+assert.ok(runtime.includes('function addLandmarkMarker(v,record)') &&
+  runtime.includes('marker.position.fromArray(record.sourcePosition)'),
+  'A visual marker must be placed at the exact captured source position');
+assert.ok(runtime.includes('marker.userData.haldoAnnotationOnly=true'),
+  'A point marker must be identified as a separate annotation overlay');
+assert.ok(runtime.includes('clearLandmarkMarkers(v)'),
+  'Annotation overlays must be cleaned up on model changes and viewer disposal');
+
 const cameraStart = runtime.indexOf('function fitCameraOnly(object)');
 const cameraEnd = runtime.indexOf('function beginModelLoad(v)', cameraStart);
 assert.ok(cameraStart >= 0 && cameraEnd > cameraStart, 'Camera-only fit helper must exist');
