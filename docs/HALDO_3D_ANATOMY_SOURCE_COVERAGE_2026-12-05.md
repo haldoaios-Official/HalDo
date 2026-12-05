@@ -1,0 +1,113 @@
+# HalDo 3D Anatomie Pro Max – geprüfte Quelldaten-Abdeckung
+
+**Auditdatum:** 05.12.2026  
+**Upstream-Projekt:** [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas)  
+**Gepinnter Commit:** `5bb5713aab18d7fe9380c3339eb09f173491ea06`  
+**Status:** Quellen- und Manifest-Audit; die vollständigen Datensätze sind noch nicht in HalDo integriert.
+
+## 1. Was tatsächlich in der Quelle liegt
+
+Die gepinnten Manifeste wurden gelesen; alle Teil-Mesh- und Index-Zähler wurden gegen die angegebenen Dreiecksummen nachgerechnet. Die Chunk-Längen wurden aus dem Git-Baum der exakt gepinnten Revision übernommen.
+
+| Referenzprofil | Quelle | Einzelstrukturen | benannte Konzepte | Dreiecke | Roh-Chunks | komprimierte Chunks |
+|---|---|---:|---:|---:|---:|---:|
+| Adult male | BodyParts3D 4.0 | 2.234 | 3.432 | 2.288.268 | 59.546.744 B | 33.466.685 B |
+| Adult female | Human Reference Atlas v1.10 (mit Ergänzungen) | 1.220 | 1.439 | 2.765.488 | 58.754.248 B | 36.573.226 B |
+
+Die komprimierten Chunk-Summen betragen zusammen rund 70,0 MB. Beide Profile besitzen je 15 rohe und 15 gzip-Chunks. Der spätere Laufzeitimport muss daher profil- und systembezogen laden können; alle rund 70 MB beim Start des Betriebssystems zu laden wäre keine akzeptable Standardstrategie.
+
+**Zählerprüfung:** Beim männlichen Manifest stimmt die Summe der `indexCount / 3` aller 2.234 Teile exakt mit 2.288.268 überein. Beim weiblichen Manifest stimmt die Summe exakt mit 2.765.488 überein. Die Kurz-Tabelle im Upstream-README nennt für die weibliche Referenz 2.765.492 Dreiecke; das weicht um vier vom Manifest und dessen Part-Summe ab. Für die numerische Inventarisierung ist deshalb der gepinnte Manifestwert maßgeblich; die README-Abweichung bleibt als kleine Quelleninkonsistenz dokumentiert.
+
+## 2. Adult-male Manifest: 15 Systemgruppen
+
+| Manifest-System | Teile |
+|---|---:|
+| Skeletal | 296 |
+| Sensory | 45 |
+| Nervous | 139 |
+| Connective | 40 |
+| Muscular | 402 |
+| Arterial | 639 |
+| Cardiac | 23 |
+| Endocrine | 4 |
+| Venous | 404 |
+| Digestive | 97 |
+| Respiratory | 119 |
+| Lymphatic | 3 |
+| Integumentary | 5 |
+| Reproductive | 12 |
+| Urinary | 6 |
+| **Summe** | **2.234** |
+
+Die Quelle beschreibt das männliche Modell als erwachsene Referenzanatomie auf Basis von MRI und anatomischen Illustrationen. Es deckt zahlreiche Körpersysteme ab, ist aber keine Garantie, dass jede Struktur, Variation oder jeder individuelle anatomische Verlauf repräsentiert ist.
+
+## 3. Adult-female Manifest: 16 Anatomiegruppen plus 2 Herkunftsgruppen
+
+| Manifest-Gruppe | Teile |
+|---|---:|
+| Integumentary | 20 |
+| Sensory | 46 |
+| Nervous | 33 |
+| Brain | 283 |
+| Muscular | 16 |
+| Pregnancy | 8 |
+| Reproductive | 38 |
+| Digestive | 84 |
+| Urinary | 87 |
+| Cardiac | 14 |
+| Arterial | 53 |
+| Venous | 57 |
+| Respiratory | 70 |
+| Lymphatic | 14 |
+| Skeletal | 65 |
+| Connective | 76 |
+| Borrowed (männlich abgeleitete Knochen) | 180 |
+| Donor-muscle (separater weiblicher Muskelspender) | 76 |
+| **Summe** | **1.220** |
+
+Die Kategorien `borrowed` und `donor-muscle` sind Herkunfts-/Ergänzungsgruppen, keine zusätzlichen Organsysteme. Das Upstream-Projekt dokumentiert 964 Strukturen aus der weiblichen HRA-Referenz, 180 aus dem männlichen Datensatz übernommene Knochen und 76 Muskeln aus einem separaten weiblichen Visible-Human-Spenderdatensatz.
+
+**Wichtige weibliche Abdeckungsgrenze:** Die ursprüngliche HRA-Referenz enthält nicht alle Schädel-, Rippen-, Schulter-, Arm-, Hand- und Fußknochen. Ein Teil der dargestellten Knochen wird aus dem männlichen Referenzmodell ergänzt und als solcher gekennzeichnet. Die weibliche Quelle hat nur 16 eigene Muskelteile (Augen-/Kniebereich); 76 weitere sind Muskeln der unteren Extremität aus einer anderen weiblichen Spenderquelle. Es gibt keine entsprechende offene weibliche Oberarm-Muskeldatenquelle in diesem Projekt. Die Referenz ist daher nützlich und breit, aber kein vollständig unabhängiges weibliches Ganzkörperpräparat.
+
+Die acht Pregnancy-Strukturen müssen als eigener optionaler Layer geführt werden und dürfen nicht standardmäßig eingeblendet oder mit einer allgemeinen weiblichen Anatomie gleichgesetzt werden.
+
+## 4. Herkunft, Lizenz und getrennte Identität
+
+- **Männliche Grundgeometrie:** BodyParts3D 4.0, © The Database Center for Life Science (DBCLS), CC BY 4.0.
+- **Weibliche Referenzgeometrie:** Human Reference Atlas / HuBMAP, 3D Reference Organ Set for Female, Version 1.10, CC BY 4.0.
+- **Weibliche untere Extremitätenmuskeln:** Andreassen et al. (2023), Visible Human Female, CC BY 4.0.
+- **Anatomische Konzepte:** FMA-IDs aus den gepinnten Manifesten; die Konzept-IDs können mehrere Einzel-Meshes gruppieren.
+
+Die Upstream-Anwendung selbst hat eine separate MIT-Lizenz; diese gilt nicht anstelle der Datenlizenzen. Jede übernommene Datenquelle braucht eigene Attribution, Lizenzhinweise, unveränderte Quell-IDs und Herkunftskennzeichnung.
+
+Offizielle Referenzen:
+- [Gepinnte Human-Atlas-Quelle](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06)
+- [Upstream-Datenattribution](https://github.com/slorksmo/Human-Atlas/blob/5bb5713aab18d7fe9380c3339eb09f173491ea06/public/ATTRIBUTION.md)
+- [BodyParts3D-Lizenzseite](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+- [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Andreassen et al. (2023)](https://doi.org/10.1038/s41597-022-01905-2)
+
+## 5. HalDo-Iststand und Abnahmereihenfolge
+
+| Baustein | Status in HalDo |
+|---|---|
+| Zusammengesetzte 179-Teil-GLB-Knochenreferenz | Auf `main`; echter Browser-Test für 179/179, Suche, Auswahl, Isolation, Layer und Reset |
+| Pelvis-Quellraum und manueller linker-ASIS-Raycaster | PR #79 Draft; keine echte ASIS-Erfassung vorhanden |
+| Human-Atlas-C1-Einzelstruktur | PR #83 Draft; ein reales Quellmesh als isolierter Test, kein Ganzkörper und keine Registrierung zum 179-GLB-Skelett |
+| Vollständiges männliches Human-Atlas-Profil (2.234 Teile) | Quelle auditiert; noch nicht als vollständiger Datensatz in HalDo gepackt oder im Viewer abgenommen |
+| Weibliches HRA-Profil (1.220 Teile) | Quelle auditiert; Herkunftsgruppen/Abdeckungsunterschiede müssen separat erhalten bleiben; noch nicht in HalDo abgenommen |
+| Kinder-, Säuglings- und Neugeborenenprofile | In dieser gepinnten Quelle nicht vorhanden; dürfen nicht durch skalierte Erwachsenenmodelle ersetzt werden |
+| Gelenkartikulation, fachliche Landmarken, wissenschaftliche Registrierung | Offen; nur nach realen Mesh-Punkten, Quellenbindung und getrennter fachlicher Prüfung |
+
+Der C1-Test aus PR #83 bleibt absichtlich eine erste technische vertikale Scheibe. Er testet das gepackte Datenformat an einer echten Quellstruktur, nicht die Vollständigkeit des Atlasses.
+
+## 6. Nächste technische Lieferstufen für A–Z
+
+1. **Datenpaket vollständig spiegeln:** beide Manifeste und alle 30 rohen Chunk-Dateien mit Source-Revision, Git-Blob-ID, SHA-256, Byte-Länge, Attribution und Lizenznachweis importieren. Gzip-Varianten gegen ihre Roh-Chunks prüfen.
+2. **Profil-/Chunk-Lader:** Chunks bei Bedarf laden, abbrechbar und cachebar; nicht beim OS-Start das gesamte Datenpaket laden. Grenzen, endliche Vertexdaten, Indexbereiche, Bounds und jede Manifestreferenz validieren.
+3. **Männliches Profil:** alle 2.234 Teile aus 15 Chunks mit 15 Layern, Suche, Einzelstruktur-Auswahl, Isolation und sichtbaren Lade-/Fehlerzuständen in einem Browser testen.
+4. **Weibliches Profil:** separate HRA-Koordinaten und Quellen erhalten; 180 männlich abgeleitete Knochen und 76 Spender-Muskeln sichtbar als Ergänzungen markieren und unabhängig schaltbar halten. Keine unbelegte Gleichsetzung mit dem männlichen Körper.
+5. **Wissenschaftliche Zuordnung:** FMA-Konzepte, individuelle Mesh-IDs, deutsche/lateinische/englische Benennungen, Quell- und Seitenprovenienz getrennt halten. Cross-Profile-Registrierung nur mit realen anatomischen Korrespondenzen, Fehlermaßen und unabhängiger Review-Freigabe.
+6. **Pädiatrie:** erst ergänzen, wenn echte altersgerechte Quellen und passende Lizenzen vorliegen; niemals aus Erwachsenen durch Skalierung ableiten.
+
+**Freigabegrenze:** Dieses Dokument ist ein Quellen-/Manifest-Audit. Es integriert keine vollständigen Human-Atlas-Chunks in HalDo, behauptet keine vollständige Anatomie und erteilt keine klinische oder anatomische Freigabe. Die Implementierung muss durch reale Browser- und Datenprüfungen nachgewiesen werden.

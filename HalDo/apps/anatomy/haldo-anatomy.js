@@ -110,12 +110,13 @@
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
             <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
+            <button class="hdx-btn" data-human-atlas-sample>Human-Atlas: einzelne C1-Struktur laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.</p>`;
+          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>`;
           requestAnimationFrame(()=>initViewer());
         }else if(tab==='systems'){
           panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p></div>`).join('')}</div><div class="hdx-banner"><strong>Hinweis</strong><br><span class="hdx-muted">Diese Organ-Karten sind derzeit Lerntexte, keine 3D-Organmodelle. Der 3D-Bestand umfasst nur ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle; eine vollständige Ganzkörper-, Organ- oder Weichteilanatomie ist noch nicht integriert.</span></div>`;
@@ -196,6 +197,77 @@
         const el=root.querySelector('[data-anatomy-status]');
         if(el){el.textContent=message;el.classList.toggle('bad',type==='error');el.classList.toggle('ok',type==='success');}
       }
+      function disposeCurrentObject(state){
+        if(!state?.currentObject)return;
+        state.scene.remove(state.currentObject);
+        state.currentObject.traverse(child=>{
+          child.geometry?.dispose?.();
+          if(child.material){
+            (Array.isArray(child.material)?child.material:[child.material]).forEach(material=>{
+              if(!material)return;
+              for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']) material[key]?.dispose?.();
+              material.dispose?.();
+            });
+          }
+        });
+        state.currentObject=null;
+      }
+      async function loadHumanAtlasSample(){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const state=viewer;
+        state.atlasLoadToken=(state.atlasLoadToken||0)+1;
+        if(state.request?.abort){try{state.request.abort();}catch(_){}}
+        const requestId=state.atlasLoadToken;
+        const controller=new AbortController();
+        state.request=controller;
+        setStatus('⏳ Lade die einzelne Human-Atlas-C1-Struktur …');
+        const info=root.querySelector('[data-model-info]');
+        if(info)info.textContent='Lade eine einzelne, quellengebundene C1-Teststruktur aus BodyParts3D 4.0. Das ist kein Ganzkörpermodell.';
+        try{
+          const base=new URL('./HalDo/apps/anatomy/models/human-atlas/',document.baseURI);
+          const adapterUrl=new URL('./HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapter=await import(adapterUrl);
+          const result=await adapter.loadHumanAtlasPart({
+            manifestUrl:new URL('atlas.json',base).href,
+            assetBaseUrl:base.href,
+            partId:'FJ3176',
+            signal:controller.signal,
+            onProgress:event=>{
+              if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+              setStatus(event.stage==='manifest-ready'?'Manifest geprüft – lade C1-Geometrie …':'C1-Geometrie dekodiert – bereite Darstellung vor …');
+            }
+          });
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          const geometry=adapter.createHumanAtlasBufferGeometry(THREE,result.data,0);
+          const material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.12,roughness:.48,side:THREE.DoubleSide});
+          const object=new THREE.Mesh(geometry,material);
+          object.name='Human-Atlas BodyParts3D C1 — FJ3176';
+          object.userData={
+            source:'Human-Atlas / BodyParts3D 4.0',
+            sourceRevision:adapter.HUMAN_ATLAS_SOURCE_REVISION,
+            sourcePartId:result.part.id,
+            conceptId:result.part.conceptId,
+            system:result.part.system,
+            vertexCount:result.data.vertexCount,
+            triangleCount:result.data.triangleCount,
+            isolatedStructure:true
+          };
+          disposeCurrentObject(state);
+          state.currentObject=object;
+          state.scene.add(object);
+          fitModel(object);
+          state.request=null;
+          setStatus('✅ Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen.','success');
+          if(info)info.textContent='Geladen: Atlas/C1 · FJ3176 · FMA12519 · '+result.data.vertexCount.toLocaleString('de-DE')+' Vertices · '+result.data.triangleCount.toLocaleString('de-DE')+' Dreiecke · BodyParts3D 4.0 · CC BY 4.0. Einzelstruktur, kein Ganzkörper.';
+        }catch(error){
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          state.request=null;
+          const detail=error?.message||'Unbekannter Human-Atlas-Ladefehler';
+          setStatus('❌ Human-Atlas-Struktur konnte nicht geladen werden: '+detail,'error');
+          if(info)info.textContent='Die bisherige GLB-Auswahl bleibt verfügbar. Prüfe Manifest, lokale Testdaten und Netzwerkpfad.';
+          console.error('HalDo Human-Atlas C1 load:',error);
+        }
+      }
       function fitModel(object){
         const v=viewer;if(!v)return;
         const box=new THREE.Box3().setFromObject(object);
@@ -217,6 +289,7 @@
       function loadModel(url,objectUrl=false){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
+        v.atlasLoadToken=(v.atlasLoadToken||0)+1;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
         const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
@@ -233,7 +306,7 @@
               const materials=Array.isArray(child.material)?child.material:[child.material];
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
-            if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
+            disposeCurrentObject(v);
             v.currentObject=object;v.scene.add(object);fitModel(object);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
             if(info)info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
@@ -258,6 +331,7 @@
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
+        if(b.hasAttribute('data-human-atlas-sample')){loadHumanAtlasSample();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });

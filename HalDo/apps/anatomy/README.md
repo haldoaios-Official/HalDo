@@ -36,3 +36,20 @@ Der Human-Atlas unter `HalDo/models/human-atlas/` ist weiterhin nur binär-struk
 - `scripts/test-anatomy-skeleton-browser.mjs`: echter Start aus der sichtbaren Hauptnavigation, Laden 179/179, Auswahl, Isolation, Layer und Kamera.
 
 **Status:** zusammengesetzte 179-Teil-Knochenreferenz in der Test-/Integrationsstufe. Keine Freigabe als vollständiger anatomischer Atlas.
+
+
+## Human-Atlas: erste isolierte C1-Laufzeitstruktur (05.12.2026)
+
+Dieser Integrationsschritt ergänzt den bestehenden Einzelmodell-Viewer um genau eine quellengebundene Human-Atlas-Struktur: Atlas / erster Halswirbel C1 (FJ3176, FMA12519) aus BodyParts3D 4.0.
+
+- Der HalDo-eigene Adapter validiert Manifest-IDs, Konzeptreferenzen, Chunk-Indizes, Bytebereiche, Ausrichtung, Dreiecksindizes und Geometrie-Bounds.
+- Die lokale Testdatei wird ohne GLTFLoader decodiert: Float32-Positionen, normalisierte Int16-Normalen und Uint32-Indizes.
+- Die Struktur wird im bestehenden Three.js-Viewer als isoliertes Einzelmesh angezeigt. Beim Wechsel zurück zu einem GLB werden Geometrie und Material freigegeben.
+- Unit-Tests verwenden die echte, auf die Quelle zurückführbare C1-Testgeometrie; der Chromium-Test lädt zusätzlich das lokale atlas.bin bis in den sichtbaren WebGL-Canvas.
+
+**Harte Grenze:** C1 ist nur eine einzelne Teststruktur. Sie wird nicht in den 179-GLB-Knochenkörper hineingeregistriert; es wird keine gemeinsame Platzierung, Artikulation oder anatomische Äquivalenz behauptet. Das Paket enthält weiterhin keine vollständige Human-Atlas-Menge. Muskeln, Organe, Haut, Gefäße, Nerven, Bindegewebe sowie vollständige weibliche und pädiatrische Profile bleiben offen.
+
+Der Einstieg ist über **Einzelmodell-Viewer → Human-Atlas: einzelne C1-Struktur laden** erreichbar. Der separate 179-GLB-Skelettviewer bleibt unverändert.
+
+
+Aktuelle, quellengeprüfte Human-Atlas-Systemabdeckung und die nächsten A–Z-Integrationsstufen: [Datensatz-Abdeckungsbericht](../../../docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md). Dieser Bericht ist ein Quellen-/Manifest-Audit und keine Freigabe eines vollständigen Atlas.

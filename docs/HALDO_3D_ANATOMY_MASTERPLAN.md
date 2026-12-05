@@ -465,3 +465,12 @@ Der vorhandene Einzelmodell-Viewer unter HalDo/apps/anatomy/haldo-anatomy.js ble
 ### Abnahme in diesem Schritt
 
 Die Integration erhält eigene Contracts für alle 179 lokalen Pfade, eindeutige IDs, Quellen-/Lizenzfelder, unveränderte Quelltransforms, Launcher-Übergabe, vollständiges Laden, WebGL-Anzeige, Suche, Auswahl, Isolation und Regions-Layer. Der Status bleibt PARTIAL, bis die tatsächlichen Browserläufe grün sind und die zusätzliche fachliche Registrierung überprüft wurde. Der Human-Atlas-Binäradapter, seine 30 Chunks und die vollständige Schicht-/Organabdeckung bleiben separate nächste Arbeitspakete.
+
+
+## Implementierungsstand – 05.12.2026 (Nachtrag)
+
+Der aktuelle main-Stand enthält inzwischen eine zusammengesetzte Knochenreferenz mit 179 lokalen GLB-Teilen. Die Browser-Abnahme prüft das Laden aller 179 Teile, die Suche, Auswahl, Isolation, Regions-Layer und Kamera-Rücksetzung. Das ist eine Knochenreferenz eines erwachsenen männlichen Datensatzes, kein vollständiger Weichteil- oder Organatlas.
+
+Der folgende Integrationsschritt wird auf einem separaten Feature-Branch vorbereitet: eine einzelne reale Human-Atlas-C1-Struktur (FJ3176 / FMA12519) wird über einen HalDo-eigenen Adapter in den bestehenden Einzelmodell-Viewer geladen. Der Test bleibt bewusst isoliert und behauptet **keine** Registrierung zum 179-GLB-Skelett. Der Quellmanifest- und Chunk-Validierungstest sowie der Browser-Nachweis müssen vor einer Freigabe auf diesem Branch erfolgreich sein.
+
+Die noch fehlenden Systeme bleiben echte offene Liefergegenstände: vollständige Muskulatur, Haut/Unterhaut, Faszien/Bänder/Sehnen, Organe, Gefäße, Nerven, Lymphsystem, Drüsen/Sinnesorgane, validierte Gelenkstrukturen sowie unabhängig belegte weibliche und pädiatrische Modelle. Eine Profilbezeichnung oder ein Lerntext ersetzt niemals ein geladenes und nachgewiesenes Mesh.
