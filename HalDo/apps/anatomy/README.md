@@ -64,3 +64,10 @@ Der Export trägt jetzt die Protokoll-ID und je Punkt die Definitions-ID. Der un
 - Der Raycast-Export dokumentiert jetzt auch echte Dreieck-Vertexpositionen, baryzentrische Gewichte und Kamera-/Ray-/Viewport-Bezug. Der Validator prüft die Dreieckskonsistenz sowie die unveränderte Quell-Provenienz. Er erzeugt keine Koordinaten und bestätigt keine Anatomie.
 
 Details und Quellen: `models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md`.
+
+
+## Quellachsenprüfung und manuelle Sichtkontrolle
+
+Der Becken-Quellraum bietet sechs Kameraansichten `+X/-X/+Y/-Y/+Z/-Z`. Diese Namen bezeichnen ausschließlich mathematische Achsen der ursprünglichen GLB-Quellkoordinaten; sie behaupten keine Zuordnung zu anterior/posterior, links/rechts oder superior/inferior. Die Ansichten ändern nur Kamera-Position und Kamera-Orientierung. Die Quell-Meshes und ihre Hierarchietransforms werden nicht bewegt.
+
+Ein tatsächlich erfasster Raycast-Punkt kann als separater gelber Prüfmarker am exakten Trefferpunkt eingeblendet werden. Dieser Marker ist ein temporäres Szenen-Overlay, kein Bestandteil des GLB-Meshes und keine anatomische Bestätigung. Beim Modellwechsel bzw. beim Schließen des Viewers werden solche Overlay-Marker entfernt. Vor einer tatsächlichen Benutzererfassung bleibt der Markercount null; CI erzeugt keine Landmarkenpunkte.
