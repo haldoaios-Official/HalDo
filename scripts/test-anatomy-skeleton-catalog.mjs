@@ -18,7 +18,7 @@ assert.equal(catalog.source.originalAttribution,'Open3Dmodel');
 assert.match(catalog.source.attributionSource,/anatomytool\.org\/open3dmodel-create/);
 assert.match(catalog.source.licenseUrl,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
 assert.match(catalog.source.embeddedMetadataNote,/does not resolve/);
-assert.match(catalog.source.sourceSha256,/^[a-f0-9]{64}$/);
+assert.match(catalog.source.metadataSourceSha256,/^[a-f0-9]{64}$/);
 assert.match(catalog.source.modifications,/mirrored/i);
 
 const expectedRegions=['skull','spine','thorax','shoulder','arm','hand','pelvis','leg','foot'];
