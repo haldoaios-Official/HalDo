@@ -175,7 +175,8 @@ try {
     assert.equal(partCount,'4','Preview screenshot must show all four original GLB sources');
     assert.equal(markerCount,'0','Preview screenshots must not contain a prefilled landmark marker');
     const fileName='pelvis-source-'+label+'.png';
-    await page.screenshot({path:path.join(PREVIEW_DIR,fileName),fullPage:true});
+    await page.waitForTimeout(180);
+    await root.screenshot({path:path.join(PREVIEW_DIR,fileName),timeout:20000});
     previewScreenshots.push({
       file:fileName,
       sourceView,
