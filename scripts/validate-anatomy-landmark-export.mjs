@@ -145,7 +145,7 @@ export function validateLandmarkExport(payload, options = {}) {
 
       const expected = LANDMARK_CANDIDATES[point.landmarkId];
       if (!expected) {
-        addError(errors, prefix + '.landmarkId', 'Unbekannter oder gesperrter Kandidat; nur die vier definierten ASIS-/PSIS-Punkte dürfen erfasst werden.');
+        addError(errors, prefix + '.landmarkId', 'Unbekannter oder gesperrter Kandidat; im aktuellen Arbeitsschritt ist ausschließlich die linke ASIS freigegeben.');
       } else {
         if (seenLandmarks.has(point.landmarkId)) addError(errors, prefix + '.landmarkId', 'Derselbe Kandidat darf im Export nur einmal vorkommen.');
         seenLandmarks.add(point.landmarkId);
