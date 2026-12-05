@@ -192,3 +192,42 @@ Der Arztbuch- und Anatomie-Bereich soll optional eine lebendig wirkende, spreche
 - Der Begleiter stellt keine Diagnose, verordnet keine Medikamente und gibt keine ungeprüfte Dosierung aus. Medizinische Inhalte bleiben quellen- und versionsgebunden und fachlich prüfpflichtig.
 
 Die vollständige appübergreifende Avatar-/Performer-Spezifikation und die zugehörigen Abnahmetests stehen in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md, Abschnitt 13](./HALDO_PRODUCT_ROADMAP_BACKLOG.md).
+
+
+## 15. Zusätzliche verschlüsselte Dokumentationsbereiche (05.12.2026)
+
+Die bestehende Arztbuch-App erhält vier additive Datenkategorien. Die bestehende Tresor-ID, AES-GCM-256-Verschlüsselung, PBKDF2-SHA-256-Schlüsselableitung und das vorhandene Feld-/Größenlimit bleiben unverändert. Ältere Tresorversionen erhalten beim Entsperren leere Arrays für die neuen Kategorien; vorhandene Datensätze werden nicht umbenannt oder entfernt.
+
+### 15.1 Dokumente & Befunde – Metadatenregister
+
+- Dokumenttyp, Titel, Datum, Aussteller/Praxis, Referenz/Aktenzeichen, optionaler Patient und Notiz.
+- Dokumentiert Ablagehinweise und Metadaten, speichert aber **keine PDF-, Foto- oder Originaldateien**.
+- Die Dateiverwaltung/verschlüsselte Binärablage ist ein separates, noch nicht umgesetztes Arbeitspaket.
+
+### 15.2 Überweisungen – vorhandene Einträge verwalten
+
+- Jeder Eintrag muss mit einem bereits vorhandenen lokalen Patientendatensatz verknüpft sein.
+- Speichert Datum, Empfänger/Fachpraxis, Status, externes Aktenzeichen, Grund und Notiz.
+- HalDo erstellt, prüft, signiert oder versendet keine ärztliche Überweisung. Der Status beschreibt ausschließlich die Angaben der Nutzerin/des Nutzers.
+- Ein Patientendatensatz kann nicht gelöscht werden, solange eine Überweisungsnotiz oder ein Behandlungsfall darauf verweist.
+
+### 15.3 Einwilligungen – interne Dokumentationshilfe
+
+- Thema/Umfang, Dokumentationsstatus, verantwortliche Stelle, dokumentiertes Datum, Gültigkeitsende, Widerrufsdatum und Hinweis.
+- Chronologische Prüfung: Gültigkeitsende und Widerrufsdatum dürfen nicht vor dem Dokumentationsdatum liegen.
+- Keine qualifizierte elektronische Signatur, kein Signaturbeweis und keine rechtliche Bestätigung der Wirksamkeit.
+
+### 15.4 Impfdatensätze – manuelle Verlaufsdokumentation
+
+- Impfstoff/Bezeichnung, dokumentiertes Datum, Aussteller/Praxis, Chargennummer, optionaler Folgetermin laut Originaleintrag und Notiz.
+- Keine automatische Fälligkeitsberechnung, keine Impfempfehlung und kein medizinisch interpretierter Impfplan.
+
+### 15.5 Gemeinsame Daten- und Abnahmeregeln
+
+- Alle vier Kategorien werden mit den bestehenden AES-GCM-Tresordaten verschlüsselt gespeichert und im verschlüsselten Backup mitgeführt.
+- Dokumente, Einwilligungen und Impfdatensätze können optional einem vorhandenen Patientendatensatz zugeordnet werden. Überweisungsnotizen benötigen die Verknüpfung zwingend.
+- Ungültige Patient-IDs werden bei der Tresorvalidierung abgewiesen; verknüpfte Patienten dürfen erst nach dem Entfernen/Neuordnen abhängiger Einträge gelöscht werden.
+- Einwilligungsdatumsfehler werden vor der Änderung des verschlüsselten Datenmodells abgewiesen.
+- Legacy-Kompatibilität, AES-GCM-Speicherung, Fehler-/Rollback-Verhalten sowie die CRUD-Abläufe aller vier neuen Kategorien müssen durch Browser-Tests belegt werden.
+
+**Freigabegrenze:** Auch mit diesen vier Bereichen bleibt das Arztbuch eine lokale Dokumentationshilfe auf einer statischen GitHub-Pages-Webseite. Es ist keine freigegebene produktive Patientenakte, keine Praxissoftware, keine ePA/FHIR-Integration und kein sicherer Speicher für echte Patientendaten. Vor einer produktiven Nutzung sind eine geeignete Backend-/Zugriffsarchitektur, Datenschutz-/Sicherheitsprüfung, fachliche Validierung und rechtliche Prüfung erforderlich.
