@@ -79,11 +79,13 @@ try{
  await root.locator('[data-hsa-show-all]').click();
  assert.match(await root.locator('[data-hsa-progress]').innerText(),/Alle 179 Teile/);
 
- const armToggle=root.locator('[data-hsa-region="arm"]');
- await armToggle.uncheck();
- assert.equal(await armToggle.isChecked(),false);
- await armToggle.check();
- assert.equal(await armToggle.isChecked(),true);
+ const armToggle=root.locator('label.hsa-region').filter({hasText:'Arme'});
+ await armToggle.waitFor({state:'visible',timeout:10000});
+ await armToggle.click();
+ const armInput=armToggle.locator('input[data-hsa-region="arm"]');
+ assert.equal(await armInput.isChecked(),false,'Clicking the visible Arme layer label must hide that region.');
+ await armToggle.click();
+ assert.equal(await armInput.isChecked(),true,'Clicking the visible Arme layer label again must restore that region.');
  await root.locator('[data-hsa-reset]').click();
 
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
