@@ -165,13 +165,15 @@ try {
   const landmarkSelect = root.locator('[data-landmark-select]');
   assert.equal(await landmarkSelect.locator('option').count(),10,
     'All declared point and region candidates must remain visible for planning');
-  assert.equal(await landmarkSelect.locator('option:disabled').count(),6,
-    'Surface regions without a single-point definition must be disabled');
-  assert.equal(await landmarkSelect.locator('option:not(:disabled)').count(),4,
-    'Only the four provisional ASIS/PSIS point candidates may be captured');
+  assert.equal(await landmarkSelect.locator('option:disabled').count(),9,
+    'Only the left ASIS is enabled; right ASIS, PSIS and surface regions remain queued');
+  assert.equal(await landmarkSelect.locator('option:not(:disabled)').count(),1,
+    'The active work step must expose only the left ASIS for manual capture');
   await landmarkSelect.selectOption('left_asis');
-  assert.match(await root.locator('[data-landmark-definition]').innerText(),/anteriorster Punkt am lateralen Ende/,
-    'The enabled ASIS point must display its explicit provisional operational definition');
+  assert.match(await root.locator('[data-landmark-definition]').innerText(),/Left Iliospinale, Summum/,
+    'The active left ASIS must display the human osteometric definition');
+  assert.match(await root.locator('[data-landmark-source-warning]').innerText(),/spiegelbildlich vom rechten Hüftbein abgeleitet/,
+    'The mirror-derived left-source limitation must be visible to the operator');
   await root.locator('[data-landmark-arm]').click();
   assert.match(await root.locator('[data-landmark-status]').innerText(), /Erfassung scharfgestellt/,
     'A manual source-mesh capture must require an explicit arm action');
