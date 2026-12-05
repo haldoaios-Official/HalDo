@@ -4,7 +4,19 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const EXPECTED_SOURCES = Object.freeze([
-  Object.freeze({ id: 'left_coxal', path: 'models/adult_male/left_coxal.glb', gitBlobSha: '6174d3c4ecab542eb42f4e592d0b3f787cc853c5' }),
+  Object.freeze({
+    id: 'left_coxal',
+    path: 'models/adult_male/left_coxal.glb',
+    gitBlobSha: '6174d3c4ecab542eb42f4e592d0b3f787cc853c5',
+    provenance: Object.freeze({
+      status: 'mirrored-from-right',
+      mirroredFrom: 'right_coxal',
+      assetExtraMirroredFromRight: true,
+      sourceChildNodeName: 'Hip bone.r',
+      sourceNodeScale: Object.freeze([-1, 1, 1]),
+      independentLeftSpecimen: false
+    })
+  }),
   Object.freeze({ id: 'right_coxal', path: 'models/adult_male/right_coxal.glb', gitBlobSha: '09f98d17cda56e589b6bc0af65699cb15f7d1b4e' }),
   Object.freeze({ id: 'sacrum', path: 'models/adult_male/sacrum.glb', gitBlobSha: '9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f' }),
   Object.freeze({ id: 'coccyx', path: 'models/adult_male/coccyx.glb', gitBlobSha: '33f39f67b3b465d124801123fbe77dd6490797c0' })
@@ -13,10 +25,10 @@ export const EXPECTED_SOURCES = Object.freeze([
 export const LANDMARK_PROTOCOL_ID = 'haldo-pelvis-point-protocol-2026-12-05-v1';
 
 export const LANDMARK_CANDIDATES = Object.freeze({
-  left_asis: Object.freeze({ sourcePartId: 'left_coxal', definitionId: 'ASIS-ANT-01' }),
-  right_asis: Object.freeze({ sourcePartId: 'right_coxal', definitionId: 'ASIS-ANT-01' }),
-  left_psis: Object.freeze({ sourcePartId: 'left_coxal', definitionId: 'PSIS-POST-01' }),
-  right_psis: Object.freeze({ sourcePartId: 'right_coxal', definitionId: 'PSIS-POST-01' })
+  left_asis: Object.freeze({
+    sourcePartId: 'left_coxal',
+    definitionId: 'FAA-AM-82-09-LEFT-ILIOSPINALE-SUMMUM'
+  })
 });
 
 const EXPECTED_FRAME = 'adult_male_glb_source_space_after_original_node_hierarchy';
@@ -103,6 +115,20 @@ export function validateLandmarkExport(payload, options = {}) {
       seen.add(source.id);
       if (source.path !== expected.path) addError(errors, 'sources[' + index + '].path', 'Quellpfad stimmt nicht mit der gepinnten GLB-Datei überein.');
       if (source.gitBlobSha !== expected.gitBlobSha) addError(errors, 'sources[' + index + '].gitBlobSha', 'Git-Blob-ID stimmt nicht mit der gepinnten GLB-Datei überein.');
+      if (expected.provenance) {
+        const actualProvenance = source.provenance;
+        const requiredProvenance = expected.provenance;
+        if (!isRecord(actualProvenance) ||
+            actualProvenance.status !== requiredProvenance.status ||
+            actualProvenance.mirroredFrom !== requiredProvenance.mirroredFrom ||
+            actualProvenance.assetExtraMirroredFromRight !== true ||
+            actualProvenance.sourceChildNodeName !== requiredProvenance.sourceChildNodeName ||
+            !Array.isArray(actualProvenance.sourceNodeScale) ||
+            actualProvenance.sourceNodeScale.some((value, axis) => value !== requiredProvenance.sourceNodeScale[axis]) ||
+            actualProvenance.independentLeftSpecimen !== false) {
+          addError(errors, 'sources[' + index + '].provenance', 'Das linke Coxal-Mesh muss explizit als Spiegelableitung vom rechten Mesh ausgewiesen bleiben.');
+        }
+      }
     }
   }
 
@@ -135,6 +161,9 @@ export function validateLandmarkExport(payload, options = {}) {
         if (point.candidateType !== 'point') {
           addError(errors, prefix + '.candidateType', 'Nur ausdrücklich definierte Einzelpunkte dürfen exportiert werden.');
         }
+        if (point.landmarkId !== 'left_asis') {
+          addError(errors, prefix + '.landmarkId', 'Der aktuelle Arbeitsschritt lässt ausschließlich die linke ASIS zu.');
+        }
       }
 
       const source = EXPECTED_SOURCES.find(item => item.id === point.sourcePartId);
@@ -143,6 +172,9 @@ export function validateLandmarkExport(payload, options = {}) {
       } else {
         if (point.sourcePath !== source.path) addError(errors, prefix + '.sourcePath', 'Pfad stimmt nicht mit der tatsächlichen Quell-Mesh-ID überein.');
         if (point.gitBlobSha !== source.gitBlobSha) addError(errors, prefix + '.gitBlobSha', 'Blob-ID stimmt nicht mit der tatsächlichen Quell-Mesh-ID überein.');
+        if (source.provenance && JSON.stringify(point.sourceProvenance) !== JSON.stringify(source.provenance)) {
+          addError(errors, prefix + '.sourceProvenance', 'Die Spiegelherkunft des linken Quell-Meshes muss vollständig mitgeführt werden.');
+        }
       }
 
       if (point.coordinateFrame !== EXPECTED_FRAME) addError(errors, prefix + '.coordinateFrame', 'Koordinatenrahmen stimmt nicht.');
@@ -177,6 +209,73 @@ export function validateLandmarkExport(payload, options = {}) {
           point.triangleVertexIndices.length !== 3 ||
           !point.triangleVertexIndices.every(value => Number.isInteger(value) && value >= 0)) {
         addError(errors, prefix + '.triangleVertexIndices', 'Drei nicht-negative Vertex-Indizes des getroffenen Dreiecks sind erforderlich.');
+      }
+      if (!Number.isInteger(point.geometryPositionCount) || point.geometryPositionCount < 3 ||
+          !Array.isArray(point.triangleVertexIndices) ||
+          point.triangleVertexIndices.some(index => index >= point.geometryPositionCount)) {
+        addError(errors, prefix + '.geometryPositionCount', 'Die Vertex-Indizes müssen innerhalb des tatsächlich geladenen Position-Attributs liegen.');
+      }
+      if (!Array.isArray(point.triangleVertexPositionsLocal) ||
+          point.triangleVertexPositionsLocal.length !== 3 ||
+          !point.triangleVertexPositionsLocal.every(isFiniteVector3)) {
+        addError(errors, prefix + '.triangleVertexPositionsLocal', 'Die drei tatsächlichen lokalen Dreieckspunkte aus der GLTFLoader-Geometrie fehlen.');
+      }
+      if (!isFiniteVector3(point.triangleBarycentric)) {
+        addError(errors, prefix + '.triangleBarycentric', 'Baryzentrische Gewichte des tatsächlichen Raycast-Treffers fehlen.');
+      } else {
+        const weights = point.triangleBarycentric;
+        const sum = weights[0] + weights[1] + weights[2];
+        if (weights.some(weight => weight < -NUMERIC_CONSISTENCY_TOLERANCE || weight > 1 + NUMERIC_CONSISTENCY_TOLERANCE) ||
+            Math.abs(sum - 1) > NUMERIC_CONSISTENCY_TOLERANCE) {
+          addError(errors, prefix + '.triangleBarycentric', 'Die Gewichte müssen innerhalb des getroffenen Dreiecks liegen und sich zu 1 summieren.');
+        }
+        if (Array.isArray(point.triangleVertexPositionsLocal) &&
+            point.triangleVertexPositionsLocal.length === 3 &&
+            point.triangleVertexPositionsLocal.every(isFiniteVector3) &&
+            isFiniteVector3(point.meshLocalPosition)) {
+          const reconstructed = [0,1,2].map(axis =>
+            weights[0] * point.triangleVertexPositionsLocal[0][axis] +
+            weights[1] * point.triangleVertexPositionsLocal[1][axis] +
+            weights[2] * point.triangleVertexPositionsLocal[2][axis]
+          );
+          if (reconstructed.some((value, axis) => Math.abs(value - point.meshLocalPosition[axis]) >
+              NUMERIC_CONSISTENCY_TOLERANCE * Math.max(1, Math.abs(value), Math.abs(point.meshLocalPosition[axis])))) {
+            addError(errors, prefix + '.meshLocalPosition', 'Der lokale Trefferpunkt stimmt nicht mit Dreiecksecken und baryzentrischen Gewichten überein.');
+          }
+        }
+      }
+      if (point.geometryIndexCount !== 0 &&
+          (!Number.isInteger(point.geometryIndexCount) || point.geometryIndexCount < 3 ||
+           !Number.isInteger(point.triangleIndex) || point.triangleIndex >= Math.floor(point.geometryIndexCount / 3))) {
+        addError(errors, prefix + '.geometryIndexCount', 'Der Dreiecksindex liegt außerhalb des tatsächlichen Geometrie-Indexpuffers.');
+      }
+      if (!isRecord(point.pickEvidence)) {
+        addError(errors, prefix + '.pickEvidence', 'Kamera-, Viewport- und Raycast-Metadaten fehlen.');
+      } else {
+        const evidence = point.pickEvidence;
+        if (!isFiniteVector3(evidence.rayOriginWorld) || !isFiniteVector3(evidence.rayDirectionWorld)) {
+          addError(errors, prefix + '.pickEvidence', 'Ray-Ursprung und Ray-Richtung müssen aus dem echten Raycaster stammen.');
+        } else {
+          const rayLength = Math.hypot(...evidence.rayDirectionWorld);
+          if (Math.abs(rayLength - 1) > NUMERIC_CONSISTENCY_TOLERANCE) {
+            addError(errors, prefix + '.pickEvidence.rayDirectionWorld', 'Die gespeicherte Ray-Richtung muss normiert sein.');
+          }
+        }
+        if (!Array.isArray(evidence.pointerNdc) || evidence.pointerNdc.length !== 2 ||
+            !evidence.pointerNdc.every(Number.isFinite) || evidence.pointerNdc.some(value => value < -1 || value > 1)) {
+          addError(errors, prefix + '.pickEvidence.pointerNdc', 'Der normierte Klickpunkt im Viewport fehlt.');
+        }
+        if (!Array.isArray(evidence.viewportSizePx) || evidence.viewportSizePx.length !== 2 ||
+            !evidence.viewportSizePx.every(value => Number.isFinite(value) && value > 0)) {
+          addError(errors, prefix + '.pickEvidence.viewportSizePx', 'Die tatsächliche Viewport-Größe fehlt.');
+        }
+        if (!isFiniteVector3(evidence.cameraPositionWorld) ||
+            !Array.isArray(evidence.cameraQuaternionWorld) ||
+            evidence.cameraQuaternionWorld.length !== 4 ||
+            !evidence.cameraQuaternionWorld.every(Number.isFinite) ||
+            !isFiniteMatrix4(evidence.cameraProjectionMatrix)) {
+          addError(errors, prefix + '.pickEvidence', 'Weltposition, Quaternion und Projektionsmatrix der Kamera fehlen.');
+        }
       }
       if (!isFiniteVector3(point.surfaceNormalSource)) {
         addError(errors, prefix + '.surfaceNormalSource', 'Die Oberflächennormale muss ein endlicher 3D-Vektor sein.');
@@ -239,6 +338,7 @@ async function runCli() {
   console.log('Erfasste Punkte: ' + payload.points.length);
   console.log('Alle Koordinaten stammen laut Export aus Raycast-Treffern und sind matrix-konsistent.');
   console.log('Status bleibt: UNGEPRÜFT · NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE.');
+  console.log('Die linke ASIS-Quelle bleibt als spiegelbildliche Ableitung vom rechten Hüftbein markiert.');
   console.log('Dieser Validator bestätigt keine anatomische Identität oder fachliche Richtigkeit.');
 }
 
