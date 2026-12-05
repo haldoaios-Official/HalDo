@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, realpathSync } from 'node:fs';
 import { basename, isAbsolute, relative, resolve, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateLandmarkExport } from './validate-anatomy-landmark-export.mjs';
@@ -39,7 +39,19 @@ function resolveEvidenceFile(root, relativePath, errors, label) {
     addError(errors, label, 'Der Evidence-Pfad darf das Evidence-Verzeichnis nicht verlassen.');
     return null;
   }
-  return absolutePath;
+  try {
+    const realRoot = realpathSync(normalizedRoot);
+    const realFile = realpathSync(absolutePath);
+    const realRel = relative(realRoot, realFile);
+    if (!realRel || realRel === '..' || realRel.startsWith('..' + sep) || isAbsolute(realRel)) {
+      addError(errors, label, 'Auch symbolische Links dürfen das Evidence-Verzeichnis nicht verlassen.');
+      return null;
+    }
+    return realFile;
+  } catch (error) {
+    addError(errors, label, 'Screenshot-Datei fehlt oder ihr realer Pfad ist nicht lesbar: ' + error.message);
+    return null;
+  }
 }
 
 /**
