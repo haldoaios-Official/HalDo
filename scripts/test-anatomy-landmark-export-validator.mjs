@@ -3,6 +3,7 @@ import { validateLandmarkExport } from './validate-anatomy-landmark-export.mjs';
 
 const base = () => ({
   schemaVersion: 1,
+  landmarkProtocolId: 'haldo-pelvis-point-protocol-2026-12-05-v1',
   createdAt: '2026-12-05T00:00:00.000Z',
   profileId: 'adult_male',
   regionId: 'adult_male_pelvis',
@@ -54,6 +55,16 @@ wrongMesh.points = [{ landmarkId: 'left_asis', sourcePartId: 'right_coxal' }];
 assert.ok(hasError(wrongMesh, 'Kandidat darf nur dem vorgesehenen Original-Mesh zugeordnet sein'),
   'A candidate assigned to the wrong original mesh must be rejected');
 
+const blockedRegion = base();
+blockedRegion.points = [{ landmarkId: 'left_iliac_auricular', sourcePartId: 'left_coxal' }];
+assert.ok(hasError(blockedRegion, 'Unbekannter oder gesperrter Kandidat'),
+  'A surface-region candidate must not be accepted as a single point');
+
+const wrongProtocol = base();
+wrongProtocol.landmarkProtocolId = 'unversioned';
+assert.ok(hasError(wrongProtocol, 'versionierte Punktdefinition fehlt'),
+  'Exports must retain the exact operational-definition protocol version');
+
 const missingCoordinates = base();
 missingCoordinates.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal' }];
 assert.ok(hasError(missingCoordinates, 'Muss aus genau drei endlichen Zahlen'),
@@ -63,6 +74,11 @@ const confirmedPoint = base();
 confirmedPoint.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', anatomicalConfirmation: true }];
 assert.ok(hasError(confirmedPoint, 'Anatomische Bestätigung muss ausdrücklich false sein'),
   'A manually captured point may not self-certify its anatomy');
+
+const missingDefinition = base();
+missingDefinition.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', landmarkProtocolId: 'haldo-pelvis-point-protocol-2026-12-05-v1' }];
+assert.ok(hasError(missingDefinition, 'Punktdefinition stimmt nicht'),
+  'A point without the versioned geometric definition must be rejected');
 
 console.log('HalDo landmark-export validator negative-contract tests: PASS');
 console.log('No coordinate fixtures or synthetic landmark positions were created.');
