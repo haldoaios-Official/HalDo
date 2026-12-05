@@ -323,7 +323,7 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
     <span class="icon" aria-hidden="true">🩺</span><span class="hdx-pinned-copy"><strong>HalDo Arztbuch Pro Max Professionell</strong><small>Verschlüsselter Gesundheits-Tresor</small></span>
   </button>
   <button type="button" class="side-item hdx-pinned-launch" data-haldo-pinned-app="anatomy" title="HalDo 3D Anatomie Pro Max Professionell öffnen" aria-label="HalDo 3D Anatomie Pro Max Professionell öffnen">
-    <span class="icon" aria-hidden="true">🦴</span><span class="hdx-pinned-copy"><strong>HalDo 3D Anatomie Pro Max Professionell</strong><small>Interaktiver 3D-Viewer · Teilansicht</small></span>
+    <span class="icon" aria-hidden="true">🦴</span><span class="hdx-pinned-copy"><strong>HalDo 3D Anatomie Pro Max Professionell</strong><small>179 GLB-Knochenteile · Referenzskelett (Teilumfang)</small></span>
   </button>
   <div class="side-item" data-nav="system"><span class="icon">⚙️</span><span>System</span></div>
   <div class="side-item" data-nav="chat"><span class="icon">💬</span><span>Chat</span></div>
@@ -13521,7 +13521,7 @@ var id=String(app&&app.id||'').toLowerCase();
 if(id==='jarvis')return 'Dein eigenständiger HalDo-Assistent für App-Steuerung, freigegebene Skills und die gemeinsame HalDo-Stimme. Externe KI-Dienste werden nur bei aktivem sicherem Backend verbunden.';
  if(id==='breathing')return 'Deine geführte 4-7-8-Atemübung mit klarer Start- und Stoppsteuerung.';
  if(id==='arztbuch')return 'Dein verschlüsselter lokaler Gesundheits-Tresor für Patientenakten, Behandlungsfälle, Vitalwerte und Pflegeeinträge. Die App dokumentiert Daten und stellt keine Diagnose.';
- if(id==='anatomy')return 'Dein interaktiver 3D-Anatomie-Viewer. Der derzeit geprüfte Bestand umfasst 11 ausgewählte Wirbelsäulen-Knochenmodelle; die Anzeige ist ausdrücklich eine Teilansicht und noch kein vollständiger Körperatlas.';
+ if(id==='anatomy')return 'Dein zusammengesetztes 3D-Knochenskelett aus 179 lokalen GLB-Dateien. Die Originalpositionen der Knochen bleiben erhalten. Es ist ein Knochen-Referenzmodell, noch kein vollständiger Atlas für Muskeln, Organe, Gefäße, Nerven oder Weichteile.';
  if(/arzt|health|med|lab|anatomy|symptom|impf/.test(id))return 'Dein digitaler Gesundheits- und Organisationsbereich – klar strukturiert, sorgfältig und übersichtlich.';
 if(/fahr|traffic|navigation/.test(id))return 'Dein digitaler Lern- und Begleitbereich für Mobilität, Wissen und sichere Entscheidungen.';
 if(/music|video|studio|radio|podcast/.test(id))return 'Dein kreativer Arbeitsplatz für Ideen, Medien und neue Projekte.';
@@ -13719,6 +13719,8 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 
 <!-- HALDO SYSTEM CENTER PRO · native main-branch integration -->
 <script src="./HalDo/apps/system-center/haldo-system-center.js"></script>
+<!-- HalDo Anatomy: source-space assembled skeleton viewer; load after Three.js and the canonical Anatomy module. -->
+<script src="./HalDo/apps/anatomy/skeleton-atlas.js"></script>
 <!-- Dedicated final dispatcher route: keep Anatomy out of the generic factory fallback. -->
 <script id="haldo-anatomy-final-launch-route">
 (function(){
