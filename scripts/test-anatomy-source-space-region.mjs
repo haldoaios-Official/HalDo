@@ -67,10 +67,12 @@ const expectedLandmarks = [
 assert.ok(runtime.includes('const landmarkCandidates=['), 'Manual landmark candidates must be declared separately from registrations');
 assert.ok(landmarkProtocol.includes('haldo-pelvis-point-protocol-2026-12-05-v1'),
   'A versioned anatomical point-selection protocol must exist');
-assert.ok(landmarkProtocol.toLowerCase().includes('anteriorster punkt am lateralen ende des darmbeinkamms'),
-  'The protocol must record the operational ASIS point definition');
-assert.ok(landmarkProtocol.toLowerCase().includes('superomedialster punkt am hinteren darmbeinkamm'),
-  'The protocol must record the operational PSIS point definition');
+assert.ok(landmarkProtocol.includes('Left Iliospinale, Summum 201–203'),
+  'The protocol must use the human FAA point definition for the left ASIS');
+assert.ok(landmarkProtocol.includes('spiegelbildlich vom rechten Hüftbein abgeleitet'),
+  'The protocol must disclose the left asset mirror provenance');
+assert.ok(landmarkProtocol.includes('kein unabhängig beobachtetes linkes Präparat'),
+  'The protocol must not present the mirrored left asset as an independent specimen');
 assert.ok(landmarkProtocol.includes('keine Registrierung') && landmarkProtocol.includes('keine anatomische Freigabe'),
   'The protocol must preserve the no-registration and no-approval boundary');
 assert.ok(runtime.includes("mirroredFrom:'right_coxal'") && runtime.includes("sourceNodeScale:[-1,1,1]"),
