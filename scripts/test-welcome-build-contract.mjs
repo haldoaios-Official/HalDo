@@ -31,8 +31,16 @@ assert.match(welcome, /setAttribute\('aria-modal','true'\)/,
   'The welcome overlay must retain modal semantics');
 assert.match(html, /prefers-reduced-motion:reduce/,
   'The base welcome styles must respect reduced-motion preferences');
-assert.match(welcome, /known=\{[^}]*'arztbuch':'HalDo Arztbuch'/,
-  'The Arztbuch must keep its explicit HalDo app name');
+assert.match(welcome, /known=\{[^}]*'arztbuch':'HalDo Arztbuch Pro Max Professionell'/,
+  'The Arztbuch must keep its full professional HalDo app name');
+assert.match(welcome, /'anatomy':'HalDo 3D Anatomie Pro Max Professionell'/,
+  'The 3D Anatomy app must keep its full professional HalDo app name');
+assert.match(html, /data-haldo-pinned-app="arztbuch"/,
+  'The encrypted Arztbuch must have a visible main-sidebar launch button');
+assert.match(html, /data-haldo-pinned-app="anatomy"/,
+  'The 3D Anatomy app must have a visible main-sidebar launch button');
+assert.match(html, /haldo-pinned-health-app-launchers/,
+  'Visible health-app buttons must be wired to the shared HalDo launcher');
 assert.match(welcome, /'fahrschule':'HalDo Fahrschule'/,
   'The Fahrschule must keep its explicit HalDo app name');
 assert.match(welcome, /var previousLaunch=H\.Launch/,
