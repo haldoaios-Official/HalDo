@@ -512,19 +512,20 @@
         const triangleVectors=[vertexVector(face.a),vertexVector(face.b),vertexVector(face.c)];
         const triangleVertexPositionsLocal=triangleVectors.map(vertex=>vertex.toArray());
         const [va,vb,vc]=triangleVectors;
-        const edge0=vc.clone().sub(va);
-        const edge1=vb.clone().sub(va);
+        // Keep barycentric weights in the exact stored vertex order [a,b,c].
+        const edgeAB=vb.clone().sub(va);
+        const edgeAC=vc.clone().sub(va);
         const offset=meshLocalVector.clone().sub(va);
-        const dot00=edge0.dot(edge0),dot01=edge0.dot(edge1),dot02=edge0.dot(offset);
-        const dot11=edge1.dot(edge1),dot12=edge1.dot(offset);
+        const dot00=edgeAB.dot(edgeAB),dot01=edgeAB.dot(edgeAC),dot02=edgeAB.dot(offset);
+        const dot11=edgeAC.dot(edgeAC),dot12=edgeAC.dot(offset);
         const denominator=dot00*dot11-dot01*dot01;
         if(!Number.isFinite(denominator)||Math.abs(denominator)<1e-14){
           setLandmarkStatus('Der getroffene Dreiecksbereich ist degeneriert. Es wurde kein Punkt gespeichert.');
           return;
         }
-        const baryV=(dot00*dot12-dot01*dot02)/denominator;
-        const baryW=(dot11*dot02-dot01*dot12)/denominator;
-        const triangleBarycentric=[1-baryV-baryW,baryV,baryW];
+        const baryB=(dot00*dot12-dot01*dot02)/denominator;
+        const baryC=(dot11*dot02-dot01*dot12)/denominator;
+        const triangleBarycentric=[1-baryB-baryC,baryB,baryC];
         if(!triangleBarycentric.every(Number.isFinite)){
           setLandmarkStatus('Die baryzentrische Dreieckszuordnung ist nicht endlich. Es wurde nichts gespeichert.');
           return;
