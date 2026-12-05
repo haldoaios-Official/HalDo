@@ -27,6 +27,20 @@ for (const [id, path, gitBlobSha] of expectedParts) {
     .update(bytes)
     .digest('hex');
   assert.equal(actualGitBlobSha, gitBlobSha, 'Pinned Git blob must match the actual GLB bytes: ' + path);
+  if (id === 'left_coxal') {
+    assert.equal(bytes.toString('ascii', 0, 4), 'glTF', 'Left coxal source must be a binary GLB');
+    assert.equal(bytes.readUInt32LE(4), 2, 'Left coxal source must be glTF 2.0');
+    assert.equal(bytes.readUInt32LE(8), bytes.length, 'Left coxal declared GLB length must match the binary');
+    const jsonChunkLength = bytes.readUInt32LE(12);
+    const jsonChunkType = bytes.readUInt32LE(16);
+    assert.equal(jsonChunkType, 0x4E4F534A, 'Left coxal first GLB chunk must be JSON');
+    const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + jsonChunkLength).trim());
+    assert.equal(gltf.nodes?.[0]?.extras?.bone_id, 'left_coxal', 'Left coxal GLB root must identify its bone id');
+    assert.equal(gltf.nodes?.[0]?.extras?.mirrored_from_right, true, 'Left coxal GLB must disclose mirrored_from_right=true');
+    const childIndex = gltf.nodes?.[0]?.children?.[0];
+    assert.equal(gltf.nodes?.[childIndex]?.name, 'Hip bone.r', 'Mirrored source child node identity must be preserved');
+    assert.deepEqual(gltf.nodes?.[childIndex]?.scale, [-1, 1, 1], 'The original mirror scale must remain in the source GLB hierarchy');
+  }
   assert.ok(runtime.includes("id:'" + id + "'"), 'Missing source part id: ' + id);
   assert.ok(runtime.includes("path:'" + path + "'"), 'Missing source path: ' + path);
   assert.ok(runtime.includes("gitBlobSha:'" + gitBlobSha + "'"), 'Missing pinned Git blob identifier: ' + id);
@@ -69,7 +83,7 @@ assert.ok(landmarkProtocol.includes('haldo-pelvis-point-protocol-2026-12-05-v1')
   'A versioned anatomical point-selection protocol must exist');
 assert.ok(landmarkProtocol.includes('Left Iliospinale, Summum 201–203'),
   'The protocol must use the human FAA point definition for the left ASIS');
-assert.ok(landmarkProtocol.includes('spiegelbildlich vom rechten Hüftbein abgeleitet'),
+assert.ok(landmarkProtocol.includes('spiegelbildlich aus dem rechten Hüftbein abgeleitet'),
   'The protocol must disclose the left asset mirror provenance');
 assert.ok(landmarkProtocol.includes('kein unabhängig beobachtetes linkes Präparat'),
   'The protocol must not present the mirrored left asset as an independent specimen');
