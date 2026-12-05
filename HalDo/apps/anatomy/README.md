@@ -14,6 +14,7 @@
 - GLB laden und im WebGL-Canvas darstellen; zwischen zwei lokalen Modellen wechseln.
 - Ungültige lokale GLB-Dateien sichtbar ablehnen und anschließend ein gültiges Modell erneut laden.
 - Maus-/Touch-basierte Viewer-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt offen.
+- Experimenteller Becken-Quellraum-Inspektor: lädt linkes/rechtes Hüftbein, Kreuzbein und Steißbein aus dem adult-male GLB-Bestand gemeinsam. Die importierten Szenen bleiben in ihren vorhandenen Quelltransforms; nur die Kamera wird auf die gemeinsame Bounding-Box ausgerichtet. Das ist eine Sicht-/Quellraumprüfung, **keine anatomische Registrierung und keine Freigabe**. Landmarken, Gelenkflächen, Artikulation und unabhängige Vertex-Bounds bleiben offen.
 
 ## Bewusste Produktgrenzen
 
@@ -26,3 +27,4 @@ Die 11 ausgewählten Dateien sind einzelne Wirbelsäulen-Knochenmodelle, kein zu
 - `scripts/test-anatomy-app-launch.mjs`: genau eine Script-Einbindung, eine Runtime-Implementierung, Modellpfade und Arztbuch-Kompatibilität.
 - `scripts/test-anatomy-model-catalog-paths.mjs`: kanonische Modellpfade und ehrliche Profilgrenzen.
 - `scripts/test-anatomy-app-browser.mjs`: Start, Teilumfang-Hinweise, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
+- `scripts/test-anatomy-source-space-region.mjs`: Quellpfade, Git-Blob-Referenzen, Quellraumstatus und Verbot individueller Mesh-Transformationen im Region-Inspektor.
