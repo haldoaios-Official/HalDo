@@ -22,7 +22,7 @@ for (const [id, path, gitBlobSha] of expectedParts) {
   assert.ok(exists(path), 'Missing actual source GLB: ' + path);
   const bytes = readFileSync(new URL(path, root));
   const actualGitBlobSha = createHash('sha1')
-    .update(Buffer.from('blob ' + bytes.length + '\\0'))
+    .update(Buffer.from('blob ' + bytes.length + String.fromCharCode(0)))
     .update(bytes)
     .digest('hex');
   assert.equal(actualGitBlobSha, gitBlobSha, 'Pinned Git blob must match the actual GLB bytes: ' + path);
