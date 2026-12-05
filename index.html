@@ -11582,7 +11582,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(item.reaction)meta.push('Reaktion: '+item.reaction);
       if(item.severity)meta.push('Eigene Angabe: '+item.severity);
       if(item.result)meta.push((type==='vitals'?'Messwert: ':'Ergebnis: ')+item.result+' '+(item.unit||''));
-      if(item.reference)meta.push((type==='labs'?'Labor-Referenz: ':'Mess-/Vergleichsbezug: ')+item.reference);
+      if(item.reference)meta.push((type==='labs'?'Labor-Referenz: ':type==='documents'?'Dokumentreferenz: ':'Mess-/Vergleichsbezug: ')+item.reference);
       if(item.source)meta.push('Messquelle: '+item.source);
       if(item.performedBy)meta.push('Dokumentiert durch: '+item.performedBy);
       if(item.goal)meta.push('Pflegeziel: '+item.goal);
