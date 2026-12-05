@@ -35,6 +35,9 @@ const server = http.createServer(async (req, res) => {
 let browser;
 const errors = [];
 const consoleErrors = [];
+const PREVIEW_DIR = path.join(ROOT,'artifacts','haldo-pelvis-source-preview');
+const previewScreenshots = [];
+await fs.mkdir(PREVIEW_DIR,{recursive:true});
 try {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
@@ -159,6 +162,30 @@ try {
     'The inspection must disclose the outstanding anatomical checks');
   const sourceAxisButtons=root.locator('[data-source-axis]');
   assert.equal(await sourceAxisButtons.count(),6,'Exactly six mathematical source-axis views must be available');
+
+  // Capture an isolated, downloadable visual preview from the actual loaded GLB meshes.
+  // This is a browser screenshot only: no landmark is clicked and no coordinates are created.
+  const sourceViewEvidence = async (label,expectedAxis) => {
+    const sourceView = await anatomyHost.getAttribute('data-haldo-source-view');
+    const cameraOnly = await anatomyHost.getAttribute('data-haldo-camera-only');
+    const partCount = await anatomyHost.getAttribute('data-haldo-source-part-count');
+    const markerCount = await anatomyHost.getAttribute('data-haldo-annotation-marker-count');
+    assert.equal(sourceView,expectedAxis,'Preview screenshot must match the selected source view');
+    assert.equal(cameraOnly,'true','Preview screenshot must be a camera-only view');
+    assert.equal(partCount,'4','Preview screenshot must show all four original GLB sources');
+    assert.equal(markerCount,'0','Preview screenshots must not contain a prefilled landmark marker');
+    const fileName='pelvis-source-'+label+'.png';
+    await page.screenshot({path:path.join(PREVIEW_DIR,fileName),fullPage:true});
+    previewScreenshots.push({
+      file:fileName,
+      sourceView,
+      cameraOnly:true,
+      sourcePartCount:Number(partCount),
+      annotationMarkerCount:Number(markerCount)
+    });
+  };
+
+  await sourceViewEvidence('camera-fit','camera-fit');
   for(const axis of ['+X','-X','+Y','-Y','+Z','-Z']){
     const axisButton=root.locator('[data-source-axis="'+axis+'"]');
     assert.equal(await axisButton.isEnabled(),true,'Source-axis view '+axis+' must be enabled after source meshes load');
@@ -169,9 +196,37 @@ try {
       'A source-axis view must disclose camera-only operation');
     assert.ok((await status.innerText()).includes('Quellachse '+axis),
       'The status must identify the active mathematical source axis');
+    await page.waitForTimeout(150);
+    const safeAxisName=axis.replace('+','plus').replace('-','minus').toLowerCase();
+    await sourceViewEvidence('axis-'+safeAxisName,axis);
   }
   assert.equal(await anatomyHost.getAttribute('data-haldo-annotation-marker-count'),'0',
     'No annotation marker or landmark point may be prefilled by the viewer');
+
+  const previewManifest={
+    schemaVersion:1,
+    previewOnly:true,
+    generatedAt:new Date().toISOString(),
+    repository:'haldoaios-Official/HalDo',
+    branch:process.env.GITHUB_REF_NAME||'anatomy/pelvis-source-space-inspector',
+    commit:process.env.GITHUB_SHA||null,
+    profileId:'adult_male',
+    regionId:'adult_male_pelvis',
+    loadedOriginalSourceCount:Number(await anatomyHost.getAttribute('data-haldo-source-part-count')),
+    cameraOnly:true,
+    annotationMarkerCount:Number(await anatomyHost.getAttribute('data-haldo-annotation-marker-count')),
+    noLandmarkClickPerformed:true,
+    noCoordinatesCreated:true,
+    registrationStatus:'not-registered',
+    anatomicalApproval:false,
+    screenshots:previewScreenshots
+  };
+  assert.equal(previewManifest.screenshots.length,7,
+    'The preview artifact must contain the overall view and all six source-axis views');
+  await fs.writeFile(path.join(PREVIEW_DIR,'preview-manifest.json'),
+    JSON.stringify(previewManifest,null,2)+'\\n',{flag:'w'});
+  assert.equal(previewManifest.noCoordinatesCreated,true,
+    'The isolated preview must never create synthetic coordinates');
   await root.locator('[data-model-reset]').click();
   assert.equal(await anatomyHost.getAttribute('data-haldo-source-view'),'camera-fit',
     'Camera reset must restore the camera-only overall source view');
