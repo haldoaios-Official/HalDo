@@ -8,6 +8,7 @@ const exists = (path) => existsSync(new URL(path, root));
 
 const runtime = read('HalDo/apps/anatomy/haldo-anatomy.js');
 const audit = read('models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md');
+const landmarkProtocol = read('models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md');
 
 const expectedParts = [
   ['left_coxal', 'models/adult_male/left_coxal.glb', '6174d3c4ecab542eb42f4e592d0b3f787cc853c5'],
@@ -64,6 +65,14 @@ const expectedLandmarks = [
   ['left_sacral_auricular','sacrum'],['right_sacral_auricular','sacrum']
 ];
 assert.ok(runtime.includes('const landmarkCandidates=['), 'Manual landmark candidates must be declared separately from registrations');
+assert.ok(landmarkProtocol.includes('haldo-pelvis-point-protocol-2026-12-05-v1'),
+  'A versioned anatomical point-selection protocol must exist');
+assert.ok(landmarkProtocol.includes('anteriorster Punkt am lateralen Ende des Darmbeinkamms'),
+  'The protocol must record the operational ASIS point definition');
+assert.ok(landmarkProtocol.includes('superomedialster Punkt am hinteren Darmbeinkamm'),
+  'The protocol must record the operational PSIS point definition');
+assert.ok(landmarkProtocol.includes('keine Registrierung') && landmarkProtocol.includes('keine anatomische Freigabe'),
+  'The protocol must preserve the no-registration and no-approval boundary');
 assert.ok(runtime.includes("const landmarkProtocolId='haldo-pelvis-point-protocol-2026-12-05-v1'"),
   'The candidate definitions must be tied to a versioned landmark protocol');
 assert.ok(runtime.includes("captureEnabled:true,definitionId:'ASIS-ANT-01'"),
