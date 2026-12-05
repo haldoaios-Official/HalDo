@@ -47,7 +47,7 @@ assert.ok(hasError(transformed, 'Transformationsberechnung darf nicht behauptet 
 
 const unknownCandidate = base();
 unknownCandidate.points = [{ landmarkId: 'made_up_landmark' }];
-assert.ok(hasError(unknownCandidate, 'Unbekannter Kandidat'),
+assert.ok(hasError(unknownCandidate, 'Unbekannter oder gesperrter Kandidat'),
   'Unlisted candidate IDs must be rejected');
 
 const wrongMesh = base();
