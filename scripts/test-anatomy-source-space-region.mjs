@@ -49,7 +49,38 @@ assert.ok(runtime.includes('NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE'),
 assert.ok(audit.includes('Status: source-space investigation recorded; anatomical registration NOT certified; runtime integration NOT released.'),
   'The source-space audit must remain the authoritative non-release boundary');
 
+const expectedLandmarks = [
+  ['left_asis','left_coxal'],['right_asis','right_coxal'],
+  ['left_psis','left_coxal'],['right_psis','right_coxal'],
+  ['left_pubis_symphyseal','left_coxal'],['right_pubis_symphyseal','right_coxal'],
+  ['left_iliac_auricular','left_coxal'],['right_iliac_auricular','right_coxal'],
+  ['left_sacral_auricular','sacrum'],['right_sacral_auricular','sacrum']
+];
+assert.ok(runtime.includes('const landmarkCandidates=['), 'Manual landmark candidates must be declared separately from registrations');
+for (const [id, sourcePartId] of expectedLandmarks) {
+  assert.ok(runtime.includes("id:'" + id + "'"), 'Missing manual landmark candidate: ' + id);
+  assert.ok(runtime.includes("sourcePartId:'" + sourcePartId + "'"), 'Missing expected source mesh for candidate: ' + id);
+}
+const pickerStart = runtime.indexOf('function captureLandmarkFromCanvas(event,v)');
+const pickerEnd = runtime.indexOf('function exportLandmarkDrafts(v)', pickerStart);
+assert.ok(pickerStart >= 0 && pickerEnd > pickerStart, 'Manual mesh intersection capture must exist');
+const picker = runtime.slice(pickerStart,pickerEnd);
+assert.ok(picker.includes('raycaster.intersectObject(v.currentObject,true)'), 'Landmark coordinates must come from actual mesh ray intersections');
+assert.ok(picker.includes('sourcePartId!==candidate.sourcePartId'), 'A candidate must be rejected when clicked on the wrong source GLB');
+assert.ok(picker.includes('sourcePosition'), 'The original source-space intersection coordinate must be retained');
+assert.ok(picker.includes('meshLocalPosition'), 'The local mesh-space coordinate must be retained for provenance');
+assert.ok(picker.includes("reviewStatus:'unreviewed'"), 'Captured coordinates must remain unreviewed');
+assert.ok(picker.includes('anatomicalConfirmation:false'), 'Captured coordinates must not imply anatomical confirmation');
+const exportStart = runtime.indexOf('function exportLandmarkDrafts(v)');
+const exportEnd = runtime.indexOf("root.addEventListener('click',e=>{", exportStart);
+assert.ok(exportStart >= 0 && exportEnd > exportStart, 'Unreviewed landmark JSON export must exist');
+const exportCode = runtime.slice(exportStart,exportEnd);
+assert.ok(exportCode.includes("registrationStatus:'not-registered'"), 'Export must record not-registered state');
+assert.ok(exportCode.includes('transformComputed:false'), 'Export must explicitly state that no transform was computed');
+assert.ok(!exportCode.includes('matrixWorld.decompose'), 'Export must not synthesize a transform from landmark points');
+
 console.log('HalDo pelvis source-space contract: PASS');
 console.log('Four real adult-male GLB sources are pinned and required to exist.');
 console.log('Multi-part inspection preserves source transforms and adjusts only the camera.');
-console.log('Registration and anatomical approval remain explicitly open.');
+console.log('Ten candidate landmarks can only be manually ray-picked from their declared source mesh.');
+console.log('Captured coordinates remain unreviewed and explicitly unregistered.');
