@@ -159,3 +159,17 @@ Not completed by this audit:
 - Runtime adapter implementation, visual browser verification, or app acceptance tests.
 
 **Status: source-space investigation recorded; anatomical registration NOT certified; runtime integration NOT released.**
+
+
+## 9. Left coxal mirror provenance — 2026-12-05 follow-up
+
+A direct read of the pinned GLB JSON chunk for `models/adult_male/left_coxal.glb` (Git blob SHA `6174d3c4ecab542eb42f4e592d0b3f787cc853c5`) reveals:
+- root node extras: `bone_id: left_coxal`, `mirrored_from_right: true`;
+- child mesh node name: `Hip bone.r`;
+- child node scale: `[-1, 1, 1]`.
+
+The source GLB therefore encodes a left-labelled coxal mesh mirrored from the right. The HalDo source-space viewer preserves this original node transform. It does not undo, repeat, or compensate for the source mirror. Treat any left-ASIS point captured from this asset as a **mirror-derived geometric candidate**, not as a coordinate observed on an independent left specimen. This is stronger provenance evidence than the broad bilateral bounding-box symmetry noted above and must be carried into all future exports.
+
+For the next left-ASIS task, the human landmark definition is Reynolds, Snow & Young (1982), Appendix A, "Left Iliospinale, Summum 201–203": the point on the anterior border of the iliac crest contacting the osteometric vertical plate in the prescribed bone position; if a broad contact patch is present, its midpoint. See the dedicated `models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md`. A manual screen-space click is only a provisional annotation: the HalDo viewer does not simulate the osteometric board contact and does not automatically identify the point.
+
+**Status remains:** no left-ASIS point has been captured or anatomically reviewed; no registration or release is approved.
