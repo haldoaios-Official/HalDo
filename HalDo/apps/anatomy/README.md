@@ -71,3 +71,30 @@ Details und Quellen: `models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md`.
 Der Becken-Quellraum bietet sechs Kameraansichten `+X/-X/+Y/-Y/+Z/-Z`. Diese Namen bezeichnen ausschließlich mathematische Achsen der ursprünglichen GLB-Quellkoordinaten; sie behaupten keine Zuordnung zu anterior/posterior, links/rechts oder superior/inferior. Die Ansichten ändern nur Kamera-Position und Kamera-Orientierung. Die Quell-Meshes und ihre Hierarchietransforms werden nicht bewegt.
 
 Ein tatsächlich erfasster Raycast-Punkt kann als separater gelber Prüfmarker am exakten Trefferpunkt eingeblendet werden. Dieser Marker ist ein temporäres Szenen-Overlay, kein Bestandteil des GLB-Meshes und keine anatomische Bestätigung. Beim Modellwechsel bzw. beim Schließen des Viewers werden solche Overlay-Marker entfernt. Vor einer tatsächlichen Benutzererfassung bleibt der Markercount null; CI erzeugt keine Landmarkenpunkte.
+
+
+## Separater fachlicher Review nach echter Erfassung
+
+Der technische Mesh-Raycast und die fachliche Prüfung sind jetzt strikt getrennt. Der neue Review-Validator liegt in `scripts/validate-anatomy-landmark-review.mjs`; das Verfahren ist in `models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md` festgelegt.
+
+Nach einem **echten** linken-ASIS-Klick wird zuerst der unveränderte Erfassungsexport geprüft:
+
+```bash
+node scripts/validate-anatomy-landmark-export.mjs <echter-export.json>
+```
+
+Danach kann ausschließlich aus diesem gültigen Export eine Review-Vorlage erzeugt werden. Der Generator übernimmt den echten Dateinamen, Capture-Zeitpunkt, Quell-Blob und SHA-256-Hash; ohne gültigen Export erzeugt er keine Vorlage:
+
+```bash
+node scripts/validate-anatomy-landmark-review.mjs --template <echter-export.json> <review-vorlage.json>
+```
+
+Eine fachkundige Person ergänzt Name und Qualifikation, beantwortet alle sechs Prüffragen, dokumentiert mindestens drei unterschiedliche Quellachsen und verweist auf mindestens drei echte PNG-/JPEG-/WebP-Screenshots mit ihren SHA-256-Hashes. Anschließend wird das Review-Paket lokal geprüft:
+
+```bash
+node scripts/validate-anatomy-landmark-review.mjs <echter-export.json> <review.json> <evidence-verzeichnis>
+```
+
+Der Review-Validator prüft Capture-Bindung, Protokollversion, Prüffragen, Screenshot-Dateien, Hashes, Bildsignaturen und sichere Evidence-Pfade einschließlich symbolischer Links. Er prüft **nicht** die Identität, Berufszulassung oder tatsächliche Kompetenz der eingetragenen Person und kann die inhaltliche Wahrheit der Bildbeurteilung nicht feststellen.
+
+Auch bei `candidate-supported` bleibt der ursprüngliche Capture-Export unverändert `unreviewed`; die Spiegelherkunft bleibt sichtbar. Es gibt keine globale anatomische Freigabe, keine Registrierungsberechnung und keine automatische Freischaltung der rechten ASIS oder der PSIS.
