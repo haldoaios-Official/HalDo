@@ -80,6 +80,11 @@ confirmedPoint.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', 
 assert.ok(hasError(confirmedPoint, 'Anatomische Bestätigung muss ausdrücklich false sein'),
   'A manually captured point may not self-certify its anatomy');
 
+const missingRayDistance = base();
+missingRayDistance.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', definitionId: 'FAA-AM-82-09-LEFT-ILIOSPINALE-SUMMUM', landmarkProtocolId: 'haldo-pelvis-point-protocol-2026-12-05-v1', candidateType: 'point', pickEvidence: { rayOriginWorld: [0,0,0], rayDirectionWorld: [0,0,-1] } }];
+assert.ok(hasError(missingRayDistance, 'hitDistance'),
+  'A real ray-hit point must include the finite hit distance');
+
 const missingTriangleEvidence = base();
 missingTriangleEvidence.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', definitionId: 'FAA-AM-82-09-LEFT-ILIOSPINALE-SUMMUM', landmarkProtocolId: 'haldo-pelvis-point-protocol-2026-12-05-v1', candidateType: 'point' }];
 assert.ok(hasError(missingTriangleEvidence, 'triangleVertexPositionsLocal'),
