@@ -50,3 +50,6 @@ Dieser Integrationsschritt ergänzt den bestehenden Einzelmodell-Viewer um genau
 **Harte Grenze:** C1 ist nur eine einzelne Teststruktur. Sie wird nicht in den 179-GLB-Knochenkörper hineingeregistriert; es wird keine gemeinsame Platzierung, Artikulation oder anatomische Äquivalenz behauptet. Das Paket enthält weiterhin keine vollständige Human-Atlas-Menge. Muskeln, Organe, Haut, Gefäße, Nerven, Bindegewebe sowie vollständige weibliche und pädiatrische Profile bleiben offen.
 
 Der Einstieg ist über **Einzelmodell-Viewer → Human-Atlas: einzelne C1-Struktur laden** erreichbar. Der separate 179-GLB-Skelettviewer bleibt unverändert.
+
+
+Aktuelle, quellengeprüfte Human-Atlas-Systemabdeckung und die nächsten A–Z-Integrationsstufen: [Datensatz-Abdeckungsbericht](../../docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md). Dieser Bericht ist ein Quellen-/Manifest-Audit und keine Freigabe eines vollständigen Atlas.
