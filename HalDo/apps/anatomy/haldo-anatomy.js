@@ -42,7 +42,7 @@
     function open(initialTab='overview'){
       const startTab=initialTab==='anatomy'?'anatomy':'overview';
       const id=makeId151();
-      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
+      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell Professionell':'🩺 HalDo Arztbuch Pro Max Professionell Professionell';
       H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
       requestAnimationFrame(()=>mount(id,startTab));
     }
@@ -53,7 +53,7 @@
       const root=document.getElementById(id);
       if(!root)return;
       let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;
-      const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
+      const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell Professionell':'HalDo Arztbuch Pro Max Professionell Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
         <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Der vollständige Anatomieumfang ist noch nicht integriert">Teilansicht · ${modelPaths.length} Knochenmodelle</span></div>
