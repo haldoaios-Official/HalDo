@@ -56,7 +56,7 @@ assert.ok(hasError(wrongMesh, 'Kandidat darf nur dem vorgesehenen Original-Mesh 
 
 const missingCoordinates = base();
 missingCoordinates.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal' }];
-assert.ok(hasError(missingCoordinates, 'sourcePosition muss aus genau drei endlichen Zahlen'),
+assert.ok(hasError(missingCoordinates, 'Muss aus genau drei endlichen Zahlen'),
   'A point without captured coordinates must be rejected');
 
 const confirmedPoint = base();
