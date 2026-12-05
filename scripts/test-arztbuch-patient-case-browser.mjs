@@ -245,10 +245,15 @@ try{
   assert.match(vaccinationText,/LOT-TEST-001/);
   assert.match(vaccinationText,/Folgetermin laut Eintrag/);
 
-  // Verify that each new category is stored only inside the AES-GCM envelope.
-  const raw=await page.evaluate(key=>localStorage.getItem(key),KEY);
-  assert.ok(raw,'Encrypted patient/case vault must be persisted.');
-  // solely inside the test browser to assert the stored patient/case relationship.
+  // A patient referenced by any case or new medical record remains protected from deletion.
+  await root.locator('[data-ab-tab="patients"]').click();
+  const protectedPatient=root.locator('.hdp154-record').filter({hasText:PATIENT_NAME});
+  await protectedPatient.locator('[data-ab-delete]').click();
+  await page.waitForTimeout(150);
+  assert.equal(await root.locator('.hdp154-record').filter({hasText:PATIENT_NAME}).count(),1,
+    'Patient with linked cases, referrals and medical records must not be deleted.');
+
+  // Verify that every new category remains encrypted at rest.
   const raw=await page.evaluate(key=>localStorage.getItem(key),KEY);
   assert.ok(raw,'Encrypted patient/case vault must be persisted.');
   for(const secret of [PATIENT_NAME,PATIENT_NUMBER,'Synthetic Practice','Test Care Coordinator','Teststraße 1','HalDo Testkasse Aktualisiert','Synthetic document metadata','DOC-TEST-001','Synthetic referral note','Synthetic Specialist Practice','REF-TEST-001','Synthetic consent documentation','Synthetic consent scope','LOT-TEST-001','Synthetic vaccination record']){
