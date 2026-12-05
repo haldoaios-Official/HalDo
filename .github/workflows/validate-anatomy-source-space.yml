@@ -1,0 +1,45 @@
+name: Validate HalDo Anatomy Source-Space Inspector
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'HalDo/apps/anatomy/**'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'scripts/test-anatomy-*.mjs'
+      - '.github/workflows/validate-anatomy-source-space.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  anatomy-source-space:
+    name: Anatomy source-space contract and Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check runtime and test syntax
+        run: |
+          node --check HalDo/apps/anatomy/haldo-anatomy.js
+          node --check scripts/test-anatomy-source-space-region.mjs
+          node --check scripts/test-anatomy-app-launch.mjs
+          node --check scripts/test-anatomy-model-catalog-paths.mjs
+          node --check scripts/test-anatomy-app-browser.mjs
+      - name: Validate source-space transforms and exact GLB inventory
+        run: node scripts/test-anatomy-source-space-region.mjs
+      - name: Validate anatomy app launcher contract
+        run: node scripts/test-anatomy-app-launch.mjs
+      - name: Validate anatomy catalog paths and profile boundaries
+        run: node scripts/test-anatomy-model-catalog-paths.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run real HalDo shell anatomy browser regression
+        run: node scripts/test-anatomy-app-browser.mjs
