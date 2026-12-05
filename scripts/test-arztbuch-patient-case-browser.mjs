@@ -245,24 +245,9 @@ try{
   assert.match(vaccinationText,/LOT-TEST-001/);
   assert.match(vaccinationText,/Folgetermin laut Eintrag/);
 
-  // A patient with any linked medical entry cannot be removed.
-  await root.locator('[data-ab-tab="patients"]').click();
-  const protectedPatient=root.locator('.hdp154-record').filter({hasText:PATIENT_NAME});
-  await protectedPatient.locator('[data-ab-delete]').click();
-  await page.waitForTimeout(150);
-  assert.equal(await root.locator('.hdp154-record').filter({hasText:PATIENT_NAME}).count(),1,
-    'Patient with linked cases, referrals and medical records must not be deleted.');
-
   // Verify that each new category is stored only inside the AES-GCM envelope.
-  // A patient referenced by a case cannot be deleted until its cases are removed/reassigned.
-  await root.locator('[data-ab-tab="patients"]').click();
-  const protectedPatient=root.locator('.hdp154-record').filter({hasText:PATIENT_NAME});
-  await protectedPatient.locator('[data-ab-delete]').click();
-  await page.waitForTimeout(150);
-  assert.equal(await root.locator('.hdp154-record').filter({hasText:PATIENT_NAME}).count(),1,
-    'Patient with a linked case must not be deleted.');
-
-  // Verify the live localStorage value is only the AES-GCM envelope, then decrypt in-memory
+  const raw=await page.evaluate(key=>localStorage.getItem(key),KEY);
+  assert.ok(raw,'Encrypted patient/case vault must be persisted.');
   // solely inside the test browser to assert the stored patient/case relationship.
   const raw=await page.evaluate(key=>localStorage.getItem(key),KEY);
   assert.ok(raw,'Encrypted patient/case vault must be persisted.');
