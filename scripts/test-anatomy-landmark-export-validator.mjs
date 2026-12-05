@@ -57,7 +57,7 @@ assert.ok(hasError(wrongMesh, 'Kandidat darf nur dem vorgesehenen Original-Mesh 
 
 const rightAsisPremature = base();
 rightAsisPremature.points = [{ landmarkId: 'right_asis' }];
-assert.ok(hasError(rightAsisPremature, 'aktuelle Arbeitsschritt lässt ausschließlich die linke ASIS zu'),
+assert.ok(hasError(rightAsisPremature, 'im aktuellen Arbeitsschritt ist ausschließlich die linke ASIS freigegeben'),
   'The next-step workflow must not allow capturing the right ASIS prematurely');
 
 const blockedRegion = base();
