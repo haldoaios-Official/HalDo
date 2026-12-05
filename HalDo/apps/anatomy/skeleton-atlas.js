@@ -433,6 +433,7 @@ function mount(root){
   state.requests.forEach(function(request){try{request.abort&&request.abort();}catch(_){}});
   state.requests.clear();
   try{state.controls&&state.controls.dispose();}catch(_){}
+  if(state.selectedId)restoreHighlight(state.selectedId);
   if(state.assembly)disposeObject(state.assembly);
   try{state.renderer&&state.renderer.dispose();state.renderer&&state.renderer.forceContextLoss();}catch(_){}
   if(state.draco&&state.draco.dispose)try{state.draco.dispose();}catch(_){}
@@ -496,5 +497,18 @@ H.AnatomySkeleton={
 };
 H.Anatomy3D.openSingleModel=H.Anatomy3D.open;
 H.Anatomy3D.open3D=function(){return H.AnatomySkeleton.open();};
+var previousCapabilityReport=H.getCapabilityReport;
+H.getCapabilityReport=function(){
+ var report=typeof previousCapabilityReport==='function'?previousCapabilityReport():{};
+ report.anatomy=report.anatomy||{};
+ report.anatomy.assembledSkeleton={
+  status:'partial',
+  expectedGlbParts:179,
+  regionCount:Object.keys(REGIONS).length,
+  runtime:'source-space grouped GLB parts; no per-bone recentering',
+  missingSystems:['muscles','organs','skin','blood_vessels','nerves','connective_tissue']
+ };
+ return report;
+};
 console.info('[HalDo Anatomy] Source-space skeleton viewer registered; 179-part catalog is partial and is not a full-body tissue atlas.');
 })();
