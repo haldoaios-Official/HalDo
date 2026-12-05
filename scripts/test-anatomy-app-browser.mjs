@@ -164,8 +164,14 @@ try {
   await landmarkPanel.waitFor({state:'visible',timeout:10000});
   const landmarkSelect = root.locator('[data-landmark-select]');
   assert.equal(await landmarkSelect.locator('option').count(),10,
-    'Only the declared pelvis landmark candidates must be offered');
+    'All declared point and region candidates must remain visible for planning');
+  assert.equal(await landmarkSelect.locator('option:disabled').count(),6,
+    'Surface regions without a single-point definition must be disabled');
+  assert.equal(await landmarkSelect.locator('option:not(:disabled)').count(),4,
+    'Only the four provisional ASIS/PSIS point candidates may be captured');
   await landmarkSelect.selectOption('left_asis');
+  assert.match(await root.locator('[data-landmark-definition]').innerText(),/anteriorster Punkt am lateralen Ende/,
+    'The enabled ASIS point must display its explicit provisional operational definition');
   await root.locator('[data-landmark-arm]').click();
   assert.match(await root.locator('[data-landmark-status]').innerText(), /Erfassung scharfgestellt/,
     'A manual source-mesh capture must require an explicit arm action');
