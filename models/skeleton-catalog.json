@@ -1,0 +1,1485 @@
+{
+  "schemaVersion": 1,
+  "product": "HalDo 3D Anatomie Pro Max Professionell",
+  "status": "partial",
+  "description": "Lokaler Referenz-Knochensatz aus 179 einzelnen GLB-Dateien. Der Datensatz bildet Knochen eines erwachsenen männlichen Referenzkörpers ab; er ist weder ein vollständiger Weichteil-/Organatlas noch eine unabhängig validierte weibliche oder pädiatrische Anatomie.",
+  "profile": {
+    "id": "adult_male_bone_reference",
+    "label": "Erwachsener männlicher Knochen-Referenzsatz",
+    "status": "partial",
+    "unit": "source units; accessor bounds are meter-like but unit declaration is not formally verified",
+    "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones",
+    "registration": "common source-space arrangement recorded in GLB_SOURCE_SPACE_AUDIT_2026-12-05.md; anatomical articulation still requires review"
+  },
+  "source": {
+    "repository": "https://github.com/yamz8/human-body-simulator",
+    "sourceFile": "https://github.com/yamz8/human-body-simulator/blob/e6570d72bc74f044439798e8503d02e91b87b1ea/public/models/overview-skeleton.glb",
+    "sourceCommit": "e6570d72bc74f044439798e8503d02e91b87b1ea",
+    "sourceSha256": "253c47077e4ae11421c8ff3eae68c9414335ee2f0ad911eddf8ea0ea7dc0a6ce",
+    "license": "CC BY-SA 4.0",
+    "modifications": "Meshes separated by Bone_ID; normal textures removed; left-sided meshes mirrored from right where applicable. Preserve source coordinates and per-file transforms.",
+    "attribution": "Source model and modifications must remain attributed to the upstream project and its authors in the in-app credits."
+  },
+  "coverage": {
+    "glbFiles": 179,
+    "presentRegions": [
+      "spine",
+      "foot",
+      "hand",
+      "shoulder",
+      "pelvis",
+      "leg",
+      "arm",
+      "thorax",
+      "skull"
+    ],
+    "missingSystems": [
+      "muscles",
+      "organs",
+      "skin",
+      "blood_vessels",
+      "nerves",
+      "connective_tissue"
+    ],
+    "notProvided": [
+      "independently validated adult female full body",
+      "child profile",
+      "infant profile",
+      "neonate profile"
+    ]
+  },
+  "entries": [
+    {
+      "id": "c1_atlas",
+      "path": "./models/adult_male/c1_atlas.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 9356,
+      "fileSha": "b8da36b649f7254079a661b18876b58b816fb991"
+    },
+    {
+      "id": "c2",
+      "path": "./models/adult_male/c2.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 15456,
+      "fileSha": "28883e72890f2b5f366749ab8032ba6f0809fa2c"
+    },
+    {
+      "id": "c3",
+      "path": "./models/adult_male/c3.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 13748,
+      "fileSha": "01bed529a873679ff17484ff375015e3c8932f6a"
+    },
+    {
+      "id": "c4",
+      "path": "./models/adult_male/c4.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 14316,
+      "fileSha": "0aca912961a6f8f686e41b5b2421d4a4db2f9685"
+    },
+    {
+      "id": "c5",
+      "path": "./models/adult_male/c5.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 13852,
+      "fileSha": "dbe6c302a5360e2e0e852fdef61de4283d44e834"
+    },
+    {
+      "id": "c6",
+      "path": "./models/adult_male/c6.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12880,
+      "fileSha": "6eb5c4d8a3ae0987d61c8716758fe4d8651f88b3"
+    },
+    {
+      "id": "c7",
+      "path": "./models/adult_male/c7.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 11380,
+      "fileSha": "84182b89d7bdb72effbf03c9f874eddc5a226ea8"
+    },
+    {
+      "id": "coccyx",
+      "path": "./models/adult_male/coccyx.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 5104,
+      "fileSha": "33f39f67b3b465d124801123fbe77dd6490797c0"
+    },
+    {
+      "id": "l1",
+      "path": "./models/adult_male/l1.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12512,
+      "fileSha": "cf890b68919b5ca09ca1b35d487a468b198f24e7"
+    },
+    {
+      "id": "l2",
+      "path": "./models/adult_male/l2.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12684,
+      "fileSha": "17f0c79e50af6c0bb42a798f917f80042a3e8194"
+    },
+    {
+      "id": "l3",
+      "path": "./models/adult_male/l3.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 14108,
+      "fileSha": "51b2b0ea027e7625521b02e62d42094bc2eff1b3"
+    },
+    {
+      "id": "l4",
+      "path": "./models/adult_male/l4.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 14036,
+      "fileSha": "56007e71ee2bf81ef03e6afdce833199436b1ecd"
+    },
+    {
+      "id": "l5",
+      "path": "./models/adult_male/l5.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 11796,
+      "fileSha": "1ad3bc5282d5a536f2518a8e04027f3c0b105cdc"
+    },
+    {
+      "id": "left_calcaneus",
+      "path": "./models/adult_male/left_calcaneus.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 9804,
+      "fileSha": "2d1eecf9c30b4f0d0be1440bd741211d1399d690"
+    },
+    {
+      "id": "left_capitate",
+      "path": "./models/adult_male/left_capitate.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5212,
+      "fileSha": "a494a5409ea195c581f997227bd60d2fb86396c7"
+    },
+    {
+      "id": "left_clavicle",
+      "path": "./models/adult_male/left_clavicle.glb",
+      "region": "shoulder",
+      "side": "left",
+      "bytes": 4992,
+      "fileSha": "05c40af64b759e6efaab34eddd4ea51e8a494150"
+    },
+    {
+      "id": "left_coxal",
+      "path": "./models/adult_male/left_coxal.glb",
+      "region": "pelvis",
+      "side": "left",
+      "bytes": 10264,
+      "fileSha": "6174d3c4ecab542eb42f4e592d0b3f787cc853c5"
+    },
+    {
+      "id": "left_cuboid",
+      "path": "./models/adult_male/left_cuboid.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 8292,
+      "fileSha": "0892ec4c387c4ac59447c2f81f02233a2c0803ec"
+    },
+    {
+      "id": "left_digit_1_distal",
+      "path": "./models/adult_male/left_digit_1_distal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5024,
+      "fileSha": "7bc46d1056541ffa5636bb2e726afffa252ecd47"
+    },
+    {
+      "id": "left_digit_1_proximal",
+      "path": "./models/adult_male/left_digit_1_proximal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5112,
+      "fileSha": "d6bcd25834bbf82fa524828008e81bc0a68d84ac"
+    },
+    {
+      "id": "left_digit_2_distal",
+      "path": "./models/adult_male/left_digit_2_distal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4824,
+      "fileSha": "5e334209b5fa626e0b5daa4703b1c83c449b3a4e"
+    },
+    {
+      "id": "left_digit_2_middle",
+      "path": "./models/adult_male/left_digit_2_middle.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5212,
+      "fileSha": "37248a2a68b13dc49530d68f35af06bcf87239ec"
+    },
+    {
+      "id": "left_digit_2_proximal",
+      "path": "./models/adult_male/left_digit_2_proximal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5208,
+      "fileSha": "06bdddadebb85632b81db89597a15a89e3643247"
+    },
+    {
+      "id": "left_digit_3_distal",
+      "path": "./models/adult_male/left_digit_3_distal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4420,
+      "fileSha": "1b076bdc904407aa4843c752eac3a38b0589d18f"
+    },
+    {
+      "id": "left_digit_3_middle",
+      "path": "./models/adult_male/left_digit_3_middle.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5096,
+      "fileSha": "f1983543baa290cb61c6b00f2757998ebefff3ac"
+    },
+    {
+      "id": "left_digit_3_proximal",
+      "path": "./models/adult_male/left_digit_3_proximal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4844,
+      "fileSha": "22146caf7fa6a7c2f4ec6ef73fb638bd3724c43e"
+    },
+    {
+      "id": "left_digit_4_distal",
+      "path": "./models/adult_male/left_digit_4_distal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4560,
+      "fileSha": "00420455e08fc7af9e93b4746a7cb460a16a4694"
+    },
+    {
+      "id": "left_digit_4_middle",
+      "path": "./models/adult_male/left_digit_4_middle.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5276,
+      "fileSha": "e14c5bd381c6fbede6a3102abb3f16bf314eb21d"
+    },
+    {
+      "id": "left_digit_4_proximal",
+      "path": "./models/adult_male/left_digit_4_proximal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4940,
+      "fileSha": "b24cd18c931af0cefef1dfa6dabb364ad7e67069"
+    },
+    {
+      "id": "left_digit_5_distal",
+      "path": "./models/adult_male/left_digit_5_distal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4416,
+      "fileSha": "ac249020219cfb166c3cda8fee625baff0da724f"
+    },
+    {
+      "id": "left_digit_5_middle",
+      "path": "./models/adult_male/left_digit_5_middle.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4764,
+      "fileSha": "67172abc13b3da3b798c6f74eeb319404b4ed4a1"
+    },
+    {
+      "id": "left_digit_5_proximal",
+      "path": "./models/adult_male/left_digit_5_proximal.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4964,
+      "fileSha": "dba2001ccb6e9887539fa8b065ec931d0c96fa1f"
+    },
+    {
+      "id": "left_femur",
+      "path": "./models/adult_male/left_femur.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 5604,
+      "fileSha": "6fd4fa65158c1cce9f7733c21300efd4a990d6d1"
+    },
+    {
+      "id": "left_fibula",
+      "path": "./models/adult_male/left_fibula.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 3248,
+      "fileSha": "00ae5b0f862187a81e17e261bab2ae4d98bc1881"
+    },
+    {
+      "id": "left_hamate",
+      "path": "./models/adult_male/left_hamate.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5436,
+      "fileSha": "74033157777ccb897f2adcd520f17234c7cfc398"
+    },
+    {
+      "id": "left_humerus",
+      "path": "./models/adult_male/left_humerus.glb",
+      "region": "arm",
+      "side": "left",
+      "bytes": 5224,
+      "fileSha": "fb1a687beecd96857c97d94a7ba630ff9910e0a0"
+    },
+    {
+      "id": "left_intermediate_cuneiform",
+      "path": "./models/adult_male/left_intermediate_cuneiform.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 7300,
+      "fileSha": "a0bc588d2bf438dfe035c4e1098ee239038ff870"
+    },
+    {
+      "id": "left_lateral_cuneiform",
+      "path": "./models/adult_male/left_lateral_cuneiform.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 7272,
+      "fileSha": "cc9d6d89b4f633e46c3ae19b42ac00e75ec00eb8"
+    },
+    {
+      "id": "left_lunate",
+      "path": "./models/adult_male/left_lunate.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4900,
+      "fileSha": "aa03923a9ccd27c5343219f5215b9290518813d6"
+    },
+    {
+      "id": "left_medial_cuneiform",
+      "path": "./models/adult_male/left_medial_cuneiform.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 8804,
+      "fileSha": "b1d64a74696ee76e251ac96c1855a759bcd861aa"
+    },
+    {
+      "id": "left_metacarpal_1",
+      "path": "./models/adult_male/left_metacarpal_1.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5432,
+      "fileSha": "dc7b792c1ed940c438953f47b19b68a2995ac08e"
+    },
+    {
+      "id": "left_metacarpal_2",
+      "path": "./models/adult_male/left_metacarpal_2.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4984,
+      "fileSha": "4b1c15d9fa7cbfd9c6ac1a7823ed7372e7c06850"
+    },
+    {
+      "id": "left_metacarpal_3",
+      "path": "./models/adult_male/left_metacarpal_3.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4964,
+      "fileSha": "1e155df0e462402ecd49a35af6aea9de5e66a166"
+    },
+    {
+      "id": "left_metacarpal_4",
+      "path": "./models/adult_male/left_metacarpal_4.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4648,
+      "fileSha": "e9d0d682ffaf0d989e0980f0adfdb51091da3f7f"
+    },
+    {
+      "id": "left_metacarpal_5",
+      "path": "./models/adult_male/left_metacarpal_5.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4616,
+      "fileSha": "10028c403ab065efc06dcfb10e5d038bc3e8fbc4"
+    },
+    {
+      "id": "left_metatarsal_1",
+      "path": "./models/adult_male/left_metatarsal_1.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 5340,
+      "fileSha": "09b323fbbf30d5ed8576b5ddde06cfa5b3d9ba23"
+    },
+    {
+      "id": "left_metatarsal_2",
+      "path": "./models/adult_male/left_metatarsal_2.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4920,
+      "fileSha": "dba3bc6e65e2b5bd334c7d91476b571fbaf10084"
+    },
+    {
+      "id": "left_metatarsal_3",
+      "path": "./models/adult_male/left_metatarsal_3.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4656,
+      "fileSha": "06bc1a54a068df8bccad5091bdfc464e7b021db3"
+    },
+    {
+      "id": "left_metatarsal_4",
+      "path": "./models/adult_male/left_metatarsal_4.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4816,
+      "fileSha": "7b573c6cc962f26566dad649870801dbc68e8fcd"
+    },
+    {
+      "id": "left_metatarsal_5",
+      "path": "./models/adult_male/left_metatarsal_5.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4656,
+      "fileSha": "07a0af91b9028e0e0a14100fa69dd9338cd7e785"
+    },
+    {
+      "id": "left_navicular",
+      "path": "./models/adult_male/left_navicular.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 7064,
+      "fileSha": "26b38a1f6ff409b799fe44a301fdf611f545b3d3"
+    },
+    {
+      "id": "left_patella",
+      "path": "./models/adult_male/left_patella.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 5068,
+      "fileSha": "0bc1094773ddea6401a49b1855a3790cdf1e5e90"
+    },
+    {
+      "id": "left_pisiform",
+      "path": "./models/adult_male/left_pisiform.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 3668,
+      "fileSha": "90f18abe6c1fe775e5068e72198df776c0903177"
+    },
+    {
+      "id": "left_radius",
+      "path": "./models/adult_male/left_radius.glb",
+      "region": "arm",
+      "side": "left",
+      "bytes": 3432,
+      "fileSha": "7932ce8e903ffef5a7cab314319302fd5dd8b6f1"
+    },
+    {
+      "id": "left_rib_1",
+      "path": "./models/adult_male/left_rib_1.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 5124,
+      "fileSha": "00b8adffaa42b6acd1c9aa0dc4d867e56a36b066"
+    },
+    {
+      "id": "left_rib_10",
+      "path": "./models/adult_male/left_rib_10.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4284,
+      "fileSha": "d6cf4f97152ff3f9a698ced9bb7c682fbca21f92"
+    },
+    {
+      "id": "left_rib_11",
+      "path": "./models/adult_male/left_rib_11.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4192,
+      "fileSha": "76809e38a393689ea3a23d9f54ce84c8e5ccc710"
+    },
+    {
+      "id": "left_rib_12",
+      "path": "./models/adult_male/left_rib_12.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4032,
+      "fileSha": "f918a34ca69102dda8edaed125f8d15019a32d55"
+    },
+    {
+      "id": "left_rib_2",
+      "path": "./models/adult_male/left_rib_2.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4908,
+      "fileSha": "31ecb113941fb00d67fd3cfaa3b2aa78b0f671e8"
+    },
+    {
+      "id": "left_rib_3",
+      "path": "./models/adult_male/left_rib_3.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4852,
+      "fileSha": "ba15b98e59381a9ae732739ea2fdd7a21c59f823"
+    },
+    {
+      "id": "left_rib_4",
+      "path": "./models/adult_male/left_rib_4.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4732,
+      "fileSha": "cf79d7b46ba7c6509b87ae22fdcaf1c351962994"
+    },
+    {
+      "id": "left_rib_5",
+      "path": "./models/adult_male/left_rib_5.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4324,
+      "fileSha": "eff36dd4f3fae482eafe5ee8efb3e48e5173bdb1"
+    },
+    {
+      "id": "left_rib_6",
+      "path": "./models/adult_male/left_rib_6.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4376,
+      "fileSha": "a4bd4213ec17902d1b4039bbc5f174c7592eff65"
+    },
+    {
+      "id": "left_rib_7",
+      "path": "./models/adult_male/left_rib_7.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4500,
+      "fileSha": "d2acf658b9af2cd2527996e0d1909ed5f4de5439"
+    },
+    {
+      "id": "left_rib_8",
+      "path": "./models/adult_male/left_rib_8.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4652,
+      "fileSha": "890dbdf8b9ee8aa3026ddc2554d177a244746af7"
+    },
+    {
+      "id": "left_rib_9",
+      "path": "./models/adult_male/left_rib_9.glb",
+      "region": "thorax",
+      "side": "left",
+      "bytes": 4660,
+      "fileSha": "f8f4a2662a6cde33a861531ecc07af8404f487a2"
+    },
+    {
+      "id": "left_scaphoid",
+      "path": "./models/adult_male/left_scaphoid.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4632,
+      "fileSha": "d24987e23433aa3dfc73dd128aa8cafdb5eea235"
+    },
+    {
+      "id": "left_scapula",
+      "path": "./models/adult_male/left_scapula.glb",
+      "region": "shoulder",
+      "side": "left",
+      "bytes": 8764,
+      "fileSha": "dbae6629bb4d80aff701f4c4b494a7652c23d691"
+    },
+    {
+      "id": "left_talus",
+      "path": "./models/adult_male/left_talus.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 8820,
+      "fileSha": "9eccf72db22158a320fb350c2a61cd49ac55d8b4"
+    },
+    {
+      "id": "left_tibia",
+      "path": "./models/adult_male/left_tibia.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 4544,
+      "fileSha": "3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1"
+    },
+    {
+      "id": "left_toe_1_distal",
+      "path": "./models/adult_male/left_toe_1_distal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 5212,
+      "fileSha": "1976cffb7a8db629e91b01e130bc24c5755d542f"
+    },
+    {
+      "id": "left_toe_1_proximal",
+      "path": "./models/adult_male/left_toe_1_proximal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 5104,
+      "fileSha": "fbf9b571ce8f89357c9648203f723d2110fb78be"
+    },
+    {
+      "id": "left_toe_2_distal",
+      "path": "./models/adult_male/left_toe_2_distal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 3820,
+      "fileSha": "9d40e4339a35d372f70a75e8dc59e130522b8069"
+    },
+    {
+      "id": "left_toe_2_middle",
+      "path": "./models/adult_male/left_toe_2_middle.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4424,
+      "fileSha": "9d6b02607432cbced558af3d5251db15f5382322"
+    },
+    {
+      "id": "left_toe_2_proximal",
+      "path": "./models/adult_male/left_toe_2_proximal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4788,
+      "fileSha": "07ae698cb93781645cbe2d0a4cd3acf05e94ddd0"
+    },
+    {
+      "id": "left_toe_3_distal",
+      "path": "./models/adult_male/left_toe_3_distal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 3540,
+      "fileSha": "2abecd1961dc7447e0ece9c0d813ee7936986d57"
+    },
+    {
+      "id": "left_toe_3_middle",
+      "path": "./models/adult_male/left_toe_3_middle.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4280,
+      "fileSha": "5a94dd09a34159ce4cda424f7458ed63e578ab85"
+    },
+    {
+      "id": "left_toe_3_proximal",
+      "path": "./models/adult_male/left_toe_3_proximal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4588,
+      "fileSha": "8ed4932b514a2eb6c426594964e20fa235025a89"
+    },
+    {
+      "id": "left_toe_4_distal",
+      "path": "./models/adult_male/left_toe_4_distal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 3616,
+      "fileSha": "42fa896f3fcce9f10d7e70b200141ece67102917"
+    },
+    {
+      "id": "left_toe_4_middle",
+      "path": "./models/adult_male/left_toe_4_middle.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4272,
+      "fileSha": "bb68e2f29b118974512c591df72bee6092343712"
+    },
+    {
+      "id": "left_toe_4_proximal",
+      "path": "./models/adult_male/left_toe_4_proximal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4780,
+      "fileSha": "179d49b6a0053da8b74a48debc4aeb7040820e25"
+    },
+    {
+      "id": "left_toe_5_distal",
+      "path": "./models/adult_male/left_toe_5_distal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 3752,
+      "fileSha": "4ac622fb3ba2c9390ea228f3eeaefc1f79ef4aa4"
+    },
+    {
+      "id": "left_toe_5_middle",
+      "path": "./models/adult_male/left_toe_5_middle.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 3620,
+      "fileSha": "59d76fd965262374ae8447016e4d50b471cc5eaf"
+    },
+    {
+      "id": "left_toe_5_proximal",
+      "path": "./models/adult_male/left_toe_5_proximal.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 4772,
+      "fileSha": "c8b9a21acb6aeebe9beb7e4936a98af285517718"
+    },
+    {
+      "id": "left_trapezium",
+      "path": "./models/adult_male/left_trapezium.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 5480,
+      "fileSha": "fa4957a7a4dc609fe49f2c70aff0c6d70839c1dc"
+    },
+    {
+      "id": "left_trapezoid",
+      "path": "./models/adult_male/left_trapezoid.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4552,
+      "fileSha": "debaf14a782717e47b89c603b6642d752cc573e3"
+    },
+    {
+      "id": "left_triquetrum",
+      "path": "./models/adult_male/left_triquetrum.glb",
+      "region": "hand",
+      "side": "left",
+      "bytes": 4612,
+      "fileSha": "0ae08a67732d20de11ac1233085d8b1464332369"
+    },
+    {
+      "id": "left_ulna",
+      "path": "./models/adult_male/left_ulna.glb",
+      "region": "arm",
+      "side": "left",
+      "bytes": 3824,
+      "fileSha": "4e274e32bc15b11f66627aa957c73c4277872093"
+    },
+    {
+      "id": "mandible",
+      "path": "./models/adult_male/mandible.glb",
+      "region": "skull",
+      "side": "midline",
+      "bytes": 15180,
+      "fileSha": "a618b85ec426fb958aa101a39e2f4b8e2e0e1f8e"
+    },
+    {
+      "id": "right_calcaneus",
+      "path": "./models/adult_male/right_calcaneus.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 9788,
+      "fileSha": "bffa59c73d2044ec71c67aee2648f693715f9c15"
+    },
+    {
+      "id": "right_capitate",
+      "path": "./models/adult_male/right_capitate.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5196,
+      "fileSha": "34cb666a27d443a8482f5f5f1bcc8985616997dc"
+    },
+    {
+      "id": "right_clavicle",
+      "path": "./models/adult_male/right_clavicle.glb",
+      "region": "shoulder",
+      "side": "right",
+      "bytes": 4980,
+      "fileSha": "e303b1dba88fd3c299edd20896cd3d0525006e3f"
+    },
+    {
+      "id": "right_coxal",
+      "path": "./models/adult_male/right_coxal.glb",
+      "region": "pelvis",
+      "side": "right",
+      "bytes": 10248,
+      "fileSha": "09f98d17cda56e589b6bc0af65699cb15f7d1b4e"
+    },
+    {
+      "id": "right_cuboid",
+      "path": "./models/adult_male/right_cuboid.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 8276,
+      "fileSha": "dc31d3a90dd4e188d4b79b0f843010df889f133c"
+    },
+    {
+      "id": "right_digit_1_distal",
+      "path": "./models/adult_male/right_digit_1_distal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5008,
+      "fileSha": "aa98dc4fdb51ca05442ab86628ce39a112448e55"
+    },
+    {
+      "id": "right_digit_1_proximal",
+      "path": "./models/adult_male/right_digit_1_proximal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5096,
+      "fileSha": "08555227fa6b7834875f19ef33eec066534e1fc6"
+    },
+    {
+      "id": "right_digit_2_distal",
+      "path": "./models/adult_male/right_digit_2_distal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4812,
+      "fileSha": "e9ac4f5b278796fcd0d84079c9c0d2662ff17dc2"
+    },
+    {
+      "id": "right_digit_2_middle",
+      "path": "./models/adult_male/right_digit_2_middle.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5196,
+      "fileSha": "a2fba057a416fb6fb746cd0d6f0f7d3d1f45914a"
+    },
+    {
+      "id": "right_digit_2_proximal",
+      "path": "./models/adult_male/right_digit_2_proximal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5192,
+      "fileSha": "85ffd48576a7b2da0fc323d11b4f5a9be1d947d3"
+    },
+    {
+      "id": "right_digit_3_distal",
+      "path": "./models/adult_male/right_digit_3_distal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4408,
+      "fileSha": "fea453cf73b53a5320127da45a64e2df2b2453d0"
+    },
+    {
+      "id": "right_digit_3_middle",
+      "path": "./models/adult_male/right_digit_3_middle.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5084,
+      "fileSha": "f5c4e7e7a0c2badd5904955c87a06cf63ad45d42"
+    },
+    {
+      "id": "right_digit_3_proximal",
+      "path": "./models/adult_male/right_digit_3_proximal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4828,
+      "fileSha": "176bbeae1cde3af552a274d73339016ab4cd1d92"
+    },
+    {
+      "id": "right_digit_4_distal",
+      "path": "./models/adult_male/right_digit_4_distal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4548,
+      "fileSha": "b51cc8c95094ce94b5a93f62d0a2acb512206b2a"
+    },
+    {
+      "id": "right_digit_4_middle",
+      "path": "./models/adult_male/right_digit_4_middle.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5264,
+      "fileSha": "2049a60a675791ff3c95415eb8c31e8dad57badb"
+    },
+    {
+      "id": "right_digit_4_proximal",
+      "path": "./models/adult_male/right_digit_4_proximal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4928,
+      "fileSha": "d5703298cc9c4e594f5b6e4df87ad3825500128e"
+    },
+    {
+      "id": "right_digit_5_distal",
+      "path": "./models/adult_male/right_digit_5_distal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4400,
+      "fileSha": "96b9e3c483a9c19d26d2177aaa50b2fb54dfd949"
+    },
+    {
+      "id": "right_digit_5_middle",
+      "path": "./models/adult_male/right_digit_5_middle.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4748,
+      "fileSha": "ea323e512c3e388a28df46b82e8d3375009aa857"
+    },
+    {
+      "id": "right_digit_5_proximal",
+      "path": "./models/adult_male/right_digit_5_proximal.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4948,
+      "fileSha": "72eecd79371d3af7f723a18b72364a240db07a2a"
+    },
+    {
+      "id": "right_femur",
+      "path": "./models/adult_male/right_femur.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 5592,
+      "fileSha": "461c6b71b33c65f06864a336725ab766145fc99e"
+    },
+    {
+      "id": "right_fibula",
+      "path": "./models/adult_male/right_fibula.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 3236,
+      "fileSha": "21a81f8463e3109e5838d1475d29721f1ef3ff71"
+    },
+    {
+      "id": "right_hamate",
+      "path": "./models/adult_male/right_hamate.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5424,
+      "fileSha": "46ac5e448181932680daf11c395db229b64a7227"
+    },
+    {
+      "id": "right_humerus",
+      "path": "./models/adult_male/right_humerus.glb",
+      "region": "arm",
+      "side": "right",
+      "bytes": 5208,
+      "fileSha": "f4039462a6aa37d7a1c5243c7f322aac887e107d"
+    },
+    {
+      "id": "right_intermediate_cuneiform",
+      "path": "./models/adult_male/right_intermediate_cuneiform.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 7288,
+      "fileSha": "6914f1e84fb5deaa9649bfbb7e4f9a4e10369c2f"
+    },
+    {
+      "id": "right_lateral_cuneiform",
+      "path": "./models/adult_male/right_lateral_cuneiform.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 7256,
+      "fileSha": "b65f6770dbad099b67118277ef3acd7d376f17f7"
+    },
+    {
+      "id": "right_lunate",
+      "path": "./models/adult_male/right_lunate.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4884,
+      "fileSha": "5515686d63c6c68bc6a8d70e2e6ac4ad4071e3f8"
+    },
+    {
+      "id": "right_medial_cuneiform",
+      "path": "./models/adult_male/right_medial_cuneiform.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 8788,
+      "fileSha": "2162727ff6eaa94d3a346974c51882931d69a975"
+    },
+    {
+      "id": "right_metacarpal_1",
+      "path": "./models/adult_male/right_metacarpal_1.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5420,
+      "fileSha": "208bd70b68aa55d1b0e1f7c077e84396b7ee85ed"
+    },
+    {
+      "id": "right_metacarpal_2",
+      "path": "./models/adult_male/right_metacarpal_2.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4972,
+      "fileSha": "08b1e4117ffa60aff0cb7c9a8d06d3a543226dd5"
+    },
+    {
+      "id": "right_metacarpal_3",
+      "path": "./models/adult_male/right_metacarpal_3.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4948,
+      "fileSha": "bdb69a5f68560699e7e7c70139f365511f10b7ba"
+    },
+    {
+      "id": "right_metacarpal_4",
+      "path": "./models/adult_male/right_metacarpal_4.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4632,
+      "fileSha": "157d8a88325658827b8ab714432dc5b2f8ce5e3b"
+    },
+    {
+      "id": "right_metacarpal_5",
+      "path": "./models/adult_male/right_metacarpal_5.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4600,
+      "fileSha": "30ca6fbb000a0f2ef650baa4c569699e42f096eb"
+    },
+    {
+      "id": "right_metatarsal_1",
+      "path": "./models/adult_male/right_metatarsal_1.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 5324,
+      "fileSha": "360cc98c6a2f305030314ec86d2165b3378d16e6"
+    },
+    {
+      "id": "right_metatarsal_2",
+      "path": "./models/adult_male/right_metatarsal_2.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4908,
+      "fileSha": "fdeadcb909581c8062e20246f891c84e369b0880"
+    },
+    {
+      "id": "right_metatarsal_3",
+      "path": "./models/adult_male/right_metatarsal_3.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4644,
+      "fileSha": "830fee9f1f8a43be4eb0fd4ed101ed8eb357829e"
+    },
+    {
+      "id": "right_metatarsal_4",
+      "path": "./models/adult_male/right_metatarsal_4.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4800,
+      "fileSha": "d2855f0fb5a173add86c86596011a987c2f33bb3"
+    },
+    {
+      "id": "right_metatarsal_5",
+      "path": "./models/adult_male/right_metatarsal_5.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4644,
+      "fileSha": "e2a064dc5e5b36f1cc90e8790df60998e97e4bf3"
+    },
+    {
+      "id": "right_navicular",
+      "path": "./models/adult_male/right_navicular.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 7052,
+      "fileSha": "394a13d53af1fc25c9ade0dd2a2ef4381ca2de75"
+    },
+    {
+      "id": "right_patella",
+      "path": "./models/adult_male/right_patella.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 5056,
+      "fileSha": "536c8795bacb0537255c821c7eeb2a0df09453e8"
+    },
+    {
+      "id": "right_pisiform",
+      "path": "./models/adult_male/right_pisiform.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 3652,
+      "fileSha": "49a505cae78a9bb7c611b79bd95c0fb11fcbe763"
+    },
+    {
+      "id": "right_radius",
+      "path": "./models/adult_male/right_radius.glb",
+      "region": "arm",
+      "side": "right",
+      "bytes": 3420,
+      "fileSha": "dccbe1f5172dbadc1abed94ae2905c9211908f10"
+    },
+    {
+      "id": "right_rib_1",
+      "path": "./models/adult_male/right_rib_1.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 5112,
+      "fileSha": "4111c1f02fc8b5374e797a1128e0ff61a6d212d2"
+    },
+    {
+      "id": "right_rib_10",
+      "path": "./models/adult_male/right_rib_10.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4272,
+      "fileSha": "f9bea789c20439e7dac6d7f34e93ce96370754bf"
+    },
+    {
+      "id": "right_rib_11",
+      "path": "./models/adult_male/right_rib_11.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4180,
+      "fileSha": "7fb2ad7b9eaf8f6df47ba95d75e196f5d1f40da9"
+    },
+    {
+      "id": "right_rib_12",
+      "path": "./models/adult_male/right_rib_12.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4020,
+      "fileSha": "09c29911bb99bb7bdca7254f32ddc8503cfe80be"
+    },
+    {
+      "id": "right_rib_2",
+      "path": "./models/adult_male/right_rib_2.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4892,
+      "fileSha": "cb97722bcd70806f694f8d9be175f25eca952687"
+    },
+    {
+      "id": "right_rib_3",
+      "path": "./models/adult_male/right_rib_3.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4836,
+      "fileSha": "b3bc04b4a6750a9a8a16225b7e6ea9171f9db37e"
+    },
+    {
+      "id": "right_rib_4",
+      "path": "./models/adult_male/right_rib_4.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4716,
+      "fileSha": "113acb5b1e79f0005192e001361780780ac8020e"
+    },
+    {
+      "id": "right_rib_5",
+      "path": "./models/adult_male/right_rib_5.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4308,
+      "fileSha": "f77e199fa02c377ae21d6123bf03349ed5322c58"
+    },
+    {
+      "id": "right_rib_6",
+      "path": "./models/adult_male/right_rib_6.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4360,
+      "fileSha": "5faa73fc879e900e4e30fe0f436ff455ac7d4a1c"
+    },
+    {
+      "id": "right_rib_7",
+      "path": "./models/adult_male/right_rib_7.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4484,
+      "fileSha": "0d42b589928b041e147eba4e8bceb03e33488dcb"
+    },
+    {
+      "id": "right_rib_8",
+      "path": "./models/adult_male/right_rib_8.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4636,
+      "fileSha": "4d9c1ae5ee9f936c44dd33f90c37ee84d4ab8777"
+    },
+    {
+      "id": "right_rib_9",
+      "path": "./models/adult_male/right_rib_9.glb",
+      "region": "thorax",
+      "side": "right",
+      "bytes": 4644,
+      "fileSha": "86d97fc1fe78e5766006a7da5e653a9b64a76c66"
+    },
+    {
+      "id": "right_scaphoid",
+      "path": "./models/adult_male/right_scaphoid.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4620,
+      "fileSha": "0e7c57f639b3ab28072795612291c5da73a88eef"
+    },
+    {
+      "id": "right_scapula",
+      "path": "./models/adult_male/right_scapula.glb",
+      "region": "shoulder",
+      "side": "right",
+      "bytes": 8752,
+      "fileSha": "465f7964d57aa0b423b5c9c66e8258c8389b2617"
+    },
+    {
+      "id": "right_talus",
+      "path": "./models/adult_male/right_talus.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 8808,
+      "fileSha": "619f480f1cacf4764c5303ea7e098f7cef9b5608"
+    },
+    {
+      "id": "right_tibia",
+      "path": "./models/adult_male/right_tibia.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 4528,
+      "fileSha": "4224bd8f69d43a22bddffce4998630d68f73429a"
+    },
+    {
+      "id": "right_toe_1_distal",
+      "path": "./models/adult_male/right_toe_1_distal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 5196,
+      "fileSha": "6cba2fa9998bb86abc156fc6d0d5f9be286c86ab"
+    },
+    {
+      "id": "right_toe_1_proximal",
+      "path": "./models/adult_male/right_toe_1_proximal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 5088,
+      "fileSha": "073e58159441ad746f1bb6e7809bae426bfe700b"
+    },
+    {
+      "id": "right_toe_2_distal",
+      "path": "./models/adult_male/right_toe_2_distal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 3808,
+      "fileSha": "2455c83c2355ca4cc15ea22cf82b6b05e4d7c07b"
+    },
+    {
+      "id": "right_toe_2_middle",
+      "path": "./models/adult_male/right_toe_2_middle.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4412,
+      "fileSha": "89d5b4e496eac9f52a1389ac36251739a6f69547"
+    },
+    {
+      "id": "right_toe_2_proximal",
+      "path": "./models/adult_male/right_toe_2_proximal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4772,
+      "fileSha": "e4c9dade1226d85ce9e4740baea5b4fe589655bd"
+    },
+    {
+      "id": "right_toe_3_distal",
+      "path": "./models/adult_male/right_toe_3_distal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 3528,
+      "fileSha": "cd066327c8505006defaa5088741da6979d83a75"
+    },
+    {
+      "id": "right_toe_3_middle",
+      "path": "./models/adult_male/right_toe_3_middle.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4264,
+      "fileSha": "0e4d8bfb6093bba951ac93bbea8e3829eed2607a"
+    },
+    {
+      "id": "right_toe_3_proximal",
+      "path": "./models/adult_male/right_toe_3_proximal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4576,
+      "fileSha": "ea3ee4fefa6c9c82965e51deb26e5830e1863d2e"
+    },
+    {
+      "id": "right_toe_4_distal",
+      "path": "./models/adult_male/right_toe_4_distal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 3600,
+      "fileSha": "7fda8b9db18eeef402b06cc80b2619f7d4abb5ff"
+    },
+    {
+      "id": "right_toe_4_middle",
+      "path": "./models/adult_male/right_toe_4_middle.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4256,
+      "fileSha": "b8882dfdf1db8a5f20e3b1cb7dbeab4b0a992eb2"
+    },
+    {
+      "id": "right_toe_4_proximal",
+      "path": "./models/adult_male/right_toe_4_proximal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4768,
+      "fileSha": "cbf2b1569cc8fb5ab33c408db5d0012658c9e046"
+    },
+    {
+      "id": "right_toe_5_distal",
+      "path": "./models/adult_male/right_toe_5_distal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 3736,
+      "fileSha": "595dcb604716602c9cbe1cb8f4c4746b50cb1d81"
+    },
+    {
+      "id": "right_toe_5_middle",
+      "path": "./models/adult_male/right_toe_5_middle.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 3604,
+      "fileSha": "9dfba81204cfb9f3d31ac0c5dedb8d627e21100d"
+    },
+    {
+      "id": "right_toe_5_proximal",
+      "path": "./models/adult_male/right_toe_5_proximal.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 4760,
+      "fileSha": "c9c2c6f0deec4f6d52d9a879af097e247efb4790"
+    },
+    {
+      "id": "right_trapezium",
+      "path": "./models/adult_male/right_trapezium.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 5468,
+      "fileSha": "0953ee24eb385ec67f14a7d73e20428d6f898a22"
+    },
+    {
+      "id": "right_trapezoid",
+      "path": "./models/adult_male/right_trapezoid.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4536,
+      "fileSha": "0b3abfb594683ab724c97005c707a578c8bdad91"
+    },
+    {
+      "id": "right_triquetrum",
+      "path": "./models/adult_male/right_triquetrum.glb",
+      "region": "hand",
+      "side": "right",
+      "bytes": 4600,
+      "fileSha": "1e388c9d30e8d3d5b637f551d32c3b8b5fed75fc"
+    },
+    {
+      "id": "right_ulna",
+      "path": "./models/adult_male/right_ulna.glb",
+      "region": "arm",
+      "side": "right",
+      "bytes": 3808,
+      "fileSha": "33b31c8c3530dd0c0e2d114c75491605e3212096"
+    },
+    {
+      "id": "sacrum",
+      "path": "./models/adult_male/sacrum.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 23036,
+      "fileSha": "9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f"
+    },
+    {
+      "id": "skull",
+      "path": "./models/adult_male/skull.glb",
+      "region": "skull",
+      "side": "midline",
+      "bytes": 8959044,
+      "fileSha": "fc52a209894492a4824bae93b7274070ee89572f"
+    },
+    {
+      "id": "sternum",
+      "path": "./models/adult_male/sternum.glb",
+      "region": "thorax",
+      "side": "midline",
+      "bytes": 17252,
+      "fileSha": "7078e99c9df6c8d7457023e7589182939d554256"
+    },
+    {
+      "id": "t1",
+      "path": "./models/adult_male/t1.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 10380,
+      "fileSha": "d7a9d8f995f2cd0c3ce9da2334e77e75c92ce1a6"
+    },
+    {
+      "id": "t10",
+      "path": "./models/adult_male/t10.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 13108,
+      "fileSha": "6d1343241a403805a5fe6663a4de8449f4e845b2"
+    },
+    {
+      "id": "t11",
+      "path": "./models/adult_male/t11.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 13120,
+      "fileSha": "ecdf9bc4dc0c992c694d56856a8f4c764f848113"
+    },
+    {
+      "id": "t12",
+      "path": "./models/adult_male/t12.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12624,
+      "fileSha": "10bab0074051b0c0e804c6d2e6eb74dde00f1887"
+    },
+    {
+      "id": "t2",
+      "path": "./models/adult_male/t2.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 11680,
+      "fileSha": "84a111bf70bc99a558ecb3de723124593538fe4e"
+    },
+    {
+      "id": "t3",
+      "path": "./models/adult_male/t3.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 11788,
+      "fileSha": "d699ca33c7937d13a1cc81959833c76bbea4e819"
+    },
+    {
+      "id": "t4",
+      "path": "./models/adult_male/t4.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 11700,
+      "fileSha": "7feffad281f02121cea1aa32f696b7e34bb27c0c"
+    },
+    {
+      "id": "t5",
+      "path": "./models/adult_male/t5.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 11984,
+      "fileSha": "c3eba3d37a9ff2c77d0edfa3dfe8281a10200a0f"
+    },
+    {
+      "id": "t6",
+      "path": "./models/adult_male/t6.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12524,
+      "fileSha": "fca0e2076fc7e6ca27e46ec580ca05bd5ea18031"
+    },
+    {
+      "id": "t7",
+      "path": "./models/adult_male/t7.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12516,
+      "fileSha": "7eca4a4f3ce396ce65acd7af4d1afb560b628027"
+    },
+    {
+      "id": "t8",
+      "path": "./models/adult_male/t8.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 12492,
+      "fileSha": "74aa505301d8b0ed7a1bfcc17ca2f7f67853925f"
+    },
+    {
+      "id": "t9",
+      "path": "./models/adult_male/t9.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 13340,
+      "fileSha": "03cf8bcae009138c9507debb90ad68ea939294e5"
+    }
+  ]
+}
