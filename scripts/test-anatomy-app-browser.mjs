@@ -157,6 +157,24 @@ try {
     'The source-space inspection must load exactly four declared source files');
   assert.match(await root.locator('[data-model-info]').innerText(), /Landmarken, Gelenkflächen und Artikulation sind noch nicht geprüft/,
     'The inspection must disclose the outstanding anatomical checks');
+  const sourceAxisButtons=root.locator('[data-source-axis]');
+  assert.equal(await sourceAxisButtons.count(),6,'Exactly six mathematical source-axis views must be available');
+  for(const axis of ['+X','-X','+Y','-Y','+Z','-Z']){
+    const axisButton=root.locator('[data-source-axis="'+axis+'"]');
+    assert.equal(await axisButton.isEnabled(),true,'Source-axis view '+axis+' must be enabled after source meshes load');
+    await axisButton.click();
+    assert.equal(await anatomyHost.getAttribute('data-haldo-source-view'),axis,
+      'The selected source-axis view must be recorded as '+axis);
+    assert.equal(await anatomyHost.getAttribute('data-haldo-camera-only'),'true',
+      'A source-axis view must disclose camera-only operation');
+    assert.match(await status.innerText(),new RegExp('Quellachse '+axis),
+      'The status must identify the active mathematical source axis');
+  }
+  assert.equal(await anatomyHost.getAttribute('data-haldo-annotation-marker-count'),'0',
+    'No annotation marker or landmark point may be prefilled by the viewer');
+  await root.locator('[data-model-reset]').click();
+  assert.equal(await anatomyHost.getAttribute('data-haldo-source-view'),'camera-fit',
+    'Camera reset must restore the camera-only overall source view');
 
   // The tool may prepare an unreviewed candidate capture, but it must not invent points.
   await root.locator('[data-landmark-toggle]').click();
@@ -182,7 +200,6 @@ try {
   assert.match(await root.locator('[data-landmark-summary]').innerText(), /0 ungeprüfte Landmarken/,
     'No synthetic or pre-filled landmark coordinates may appear');
 
-  await root.locator('[data-model-reset]').click();
   assert.equal(await anatomyHost.getAttribute('data-haldo-source-mode'),'source-space-region',
     'Camera reset must not switch the source-space view into a per-model transform path');
 
