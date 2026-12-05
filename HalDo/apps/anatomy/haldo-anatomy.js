@@ -44,6 +44,20 @@
         ]
       }
     };
+    // These are candidate labels for manual source-mesh annotation, not precomputed coordinates.
+    // Every captured point remains unreviewed until an anatomical reviewer confirms it.
+    const landmarkCandidates=[
+      {id:'left_asis',label:'Linke Spina iliaca anterior superior (ASIS)',sourcePartId:'left_coxal'},
+      {id:'right_asis',label:'Rechte Spina iliaca anterior superior (ASIS)',sourcePartId:'right_coxal'},
+      {id:'left_psis',label:'Linke Spina iliaca posterior superior (PSIS)',sourcePartId:'left_coxal'},
+      {id:'right_psis',label:'Rechte Spina iliaca posterior superior (PSIS)',sourcePartId:'right_coxal'},
+      {id:'left_pubis_symphyseal',label:'Linke Symphysenfläche',sourcePartId:'left_coxal'},
+      {id:'right_pubis_symphyseal',label:'Rechte Symphysenfläche',sourcePartId:'right_coxal'},
+      {id:'left_iliac_auricular',label:'Linke aurikuläre Fläche des Darmbeins',sourcePartId:'left_coxal'},
+      {id:'right_iliac_auricular',label:'Rechte aurikuläre Fläche des Darmbeins',sourcePartId:'right_coxal'},
+      {id:'left_sacral_auricular',label:'Linke aurikuläre Fläche des Kreuzbeins',sourcePartId:'sacrum'},
+      {id:'right_sacral_auricular',label:'Rechte aurikuläre Fläche des Kreuzbeins',sourcePartId:'sacrum'}
+    ];
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
       ['🫀','Herz','Kreislauf und Pumpfunktion'],
@@ -109,6 +123,7 @@
         (viewer.regionRequests||[]).forEach(request=>{try{request?.abort?.();}catch(_){}});
         viewer.regionRequests=[];
         viewer.loadToken=(viewer.loadToken||0)+1;
+        if(viewer.landmarkClickHandler)viewer.renderer?.domElement?.removeEventListener('click',viewer.landmarkClickHandler);
         disposeObject(viewer.currentObject);
         try{viewer.renderer?.dispose();viewer.renderer?.forceContextLoss?.();}catch(_){}
         viewer.renderer?.domElement?.remove();
@@ -133,10 +148,24 @@
             <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-source-region="adult_male_pelvis">Becken-Quellraum prüfen · 4 Originaldateien</button>
+            <button class="hdx-btn" data-landmark-toggle>Landmarken-Werkzeug öffnen</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
+          <div class="hdx-banner" data-landmark-panel hidden>
+            <strong>Landmarken-Extraktion · manuelle Quellmesh-Auswahl</strong>
+            <p class="hdx-muted">Nur im Becken-Quellraum-Modus. Kandidat auswählen, Erfassung scharfstellen und anschließend den tatsächlichen Oberflächenpunkt im passenden Original-Mesh anklicken. Jede Koordinate bleibt ungeprüft; es wird keine Registrierung berechnet.</p>
+            <div class="hdx-row">
+              <select class="hdx-field" data-landmark-select aria-label="Landmarkenkandidat auswählen">
+                ${landmarkCandidates.map(item=>`<option value="${esc151(item.id)}">${esc151(item.label)}</option>`).join('')}
+              </select>
+              <button class="hdx-btn primary" data-landmark-arm>Oberflächenpunkt erfassen</button>
+              <button class="hdx-btn" data-landmark-export disabled>Entwurf als JSON exportieren</button>
+            </div>
+            <div class="hdx-muted" data-landmark-status role="status" aria-live="polite">Noch keine Landmarken erfasst. Die Auswahl ist kein anatomischer Nachweis.</div>
+            <pre class="hdx-muted" data-landmark-summary>0 ungeprüfte Landmarken</pre>
+          </div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
           <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Die Becken-Quellraumprüfung zeigt vier Originaldateien ohne Mesh-Transformation; sie ist ausdrücklich nicht registriert und nicht anatomisch freigegeben.</p>`;
           requestAnimationFrame(()=>initViewer());
@@ -155,7 +184,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,regionRequests:[],loadToken:0,currentObject:null,currentMode:'single-model',disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,regionRequests:[],loadToken:0,currentObject:null,currentMode:'single-model',landmarkDrafts:[],landmarkPicking:false,activeLandmarkId:null,landmarkClickHandler:null,disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -168,6 +197,8 @@
             host.dataset.haldoSourceMode='single-model';
             host.dataset.haldoSourcePartCount='1';
             host.insertBefore(state.renderer.domElement,host.firstChild);
+            state.landmarkClickHandler=event=>captureLandmarkFromCanvas(event,state);
+            state.renderer.domElement.addEventListener('click',state.landmarkClickHandler);
             state.scene.add(new THREE.HemisphereLight(0xd8f4ff,0x1b2740,1.65));
             const key=new THREE.DirectionalLight(0xffffff,2.0);key.position.set(3,5,6);state.scene.add(key);
             const fill=new THREE.DirectionalLight(0x55bbff,.8);fill.position.set(-4,1,-3);state.scene.add(fill);
@@ -303,6 +334,12 @@
             if(v.currentObject){v.scene.remove(v.currentObject);disposeObject(v.currentObject);}
             v.currentObject=object;
             v.currentMode='single-model';
+            v.landmarkDrafts=[];
+            v.landmarkPicking=false;
+            v.activeLandmarkId=null;
+            updateLandmarkPanel(v);
+            const landmarkPanel=root.querySelector('[data-landmark-panel]');
+            if(landmarkPanel)landmarkPanel.hidden=true;
             v.scene.add(object);
             const host=root.querySelector('[data-anatomy-view]');
             if(host){host.dataset.haldoSourceMode='single-model';host.dataset.haldoSourcePartCount='1';}
@@ -335,8 +372,14 @@
         const region=sourceSpaceRegions[regionId];
         if(!region){setStatus('Unbekannte Quellraum-Prüfung.','error');return;}
         const token=beginModelLoad(v);
+        v.landmarkDrafts=[];
+        v.landmarkPicking=false;
+        v.activeLandmarkId=null;
+        updateLandmarkPanel(v);
         const info=root.querySelector('[data-model-info]');
         const host=root.querySelector('[data-anatomy-view]');
+        const landmarkPanel=root.querySelector('[data-landmark-panel]');
+        if(landmarkPanel)landmarkPanel.hidden=true;
         setStatus('⏳ Lade originale Becken-GLBs in ihren vorhandenen Quellkoordinaten …');
         if(info)info.textContent='Die vier Quelldateien werden ohne individuelles Zentrieren, Skalieren oder Verschieben geladen.';
         const settled=await Promise.allSettled(region.parts.map(part=>new Promise((resolve,reject)=>{
@@ -398,12 +441,150 @@
         }
       }
 
+      function updateLandmarkPanel(v){
+        const status=root.querySelector('[data-landmark-status]');
+        const summary=root.querySelector('[data-landmark-summary]');
+        const exportButton=root.querySelector('[data-landmark-export]');
+        const drafts=v?.landmarkDrafts||[];
+        if(exportButton)exportButton.disabled=drafts.length===0;
+        if(summary){
+          summary.textContent=drafts.length
+            ?drafts.map(item=>item.landmarkId+' · '+item.sourcePartId+' · ['+item.sourcePosition.map(n=>Number(n).toPrecision(8)).join(', ')+'] · ungeprüft').join('\n')
+            :'0 ungeprüfte Landmarken';
+        }
+        if(status&&!v?.landmarkPicking&&drafts.length===0)status.textContent='Noch keine Landmarken erfasst. Die Auswahl ist kein anatomischer Nachweis.';
+      }
+
+      function setLandmarkStatus(message){
+        const status=root.querySelector('[data-landmark-status]');
+        if(status)status.textContent=message;
+      }
+
+      function captureLandmarkFromCanvas(event,v){
+        if(!v||v.disposed||v.currentMode!=='source-space-region'||!v.landmarkPicking||!v.activeLandmarkId)return;
+        const candidate=landmarkCandidates.find(item=>item.id===v.activeLandmarkId);
+        if(!candidate)return;
+        const canvas=v.renderer?.domElement;
+        if(!canvas||!v.currentObject)return;
+        const rect=canvas.getBoundingClientRect();
+        if(rect.width<=0||rect.height<=0)return;
+        const pointer=new THREE.Vector2(
+          ((event.clientX-rect.left)/rect.width)*2-1,
+          -((event.clientY-rect.top)/rect.height)*2+1
+        );
+        v.currentObject.updateMatrixWorld(true);
+        const raycaster=new THREE.Raycaster();
+        raycaster.setFromCamera(pointer,v.camera);
+        const hit=raycaster.intersectObject(v.currentObject,true).find(item=>item.object?.isMesh);
+        if(!hit){
+          setLandmarkStatus('Kein Mesh an dieser Stelle getroffen. Bitte direkt auf die sichtbare Oberfläche klicken; die Erfassung bleibt scharfgestellt.');
+          return;
+        }
+        let sourceNode=hit.object;
+        while(sourceNode&&!sourceNode.userData?.haldoSourcePartId)sourceNode=sourceNode.parent;
+        const sourcePartId=sourceNode?.userData?.haldoSourcePartId;
+        if(sourcePartId!==candidate.sourcePartId){
+          const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate.sourcePartId);
+          setLandmarkStatus('Falsches Quell-Mesh: Dieser Kandidat muss am '+(expected?.label||candidate.sourcePartId)+' erfasst werden. Es wurde nichts gespeichert.');
+          return;
+        }
+        const sourcePart=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===sourcePartId);
+        if(!sourcePart){
+          setLandmarkStatus('Quellzuordnung fehlt. Es wurde nichts gespeichert.');
+          return;
+        }
+        hit.object.updateMatrixWorld(true);
+        const sourcePosition=hit.point.toArray();
+        const meshLocalPosition=hit.object.worldToLocal(hit.point.clone()).toArray();
+        const face=hit.face||null;
+        const worldNormal=face
+          ?face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize().toArray()
+          :null;
+        const record={
+          landmarkId:candidate.id,
+          label:candidate.label,
+          sourcePartId:sourcePart.id,
+          sourcePath:sourcePart.path,
+          gitBlobSha:sourcePart.gitBlobSha,
+          coordinateFrame:'adult_male_glb_source_space_after_original_node_hierarchy',
+          sourcePosition,
+          meshLocalPosition,
+          meshMatrixWorld:hit.object.matrixWorld.toArray(),
+          meshName:hit.object.name||'unnamed-mesh',
+          triangleIndex:Number.isInteger(hit.faceIndex)?hit.faceIndex:null,
+          triangleVertexIndices:face?[face.a,face.b,face.c]:null,
+          surfaceNormalSource:worldNormal,
+          capturedAt:new Date().toISOString(),
+          reviewStatus:'unreviewed',
+          anatomicalConfirmation:false
+        };
+        v.landmarkDrafts=(v.landmarkDrafts||[]).filter(item=>item.landmarkId!==candidate.id);
+        v.landmarkDrafts.push(record);
+        v.landmarkPicking=false;
+        v.activeLandmarkId=null;
+        updateLandmarkPanel(v);
+        setLandmarkStatus('Quellpunkt erfasst: '+candidate.label+'. Die Koordinate ist unverändert aus dem Raycast übernommen und bleibt UNGEPRÜFT. Noch keine anatomische Bestätigung.');
+      }
+
+      function exportLandmarkDrafts(v){
+        if(!v||!v.landmarkDrafts?.length)return;
+        const region=sourceSpaceRegions.adult_male_pelvis;
+        const payload={
+          schemaVersion:1,
+          createdAt:new Date().toISOString(),
+          profileId:region.profileId,
+          regionId:region.id,
+          coordinateFrame:'adult_male_glb_source_space_after_original_node_hierarchy',
+          registrationStatus:'not-registered',
+          anatomicalApproval:false,
+          transformComputed:false,
+          reviewStatus:'unreviewed',
+          sources:region.parts.map(part=>({id:part.id,path:part.path,gitBlobSha:part.gitBlobSha})),
+          points:v.landmarkDrafts
+        };
+        const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement('a');
+        link.href=url;
+        link.download='HalDo-Becken-Landmarken-Entwurf-ungeprueft.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        setLandmarkStatus('JSON-Entwurf exportiert. Alle Punkte bleiben ungeprüft; es wurde keine Registrierung berechnet.');
+      }
+
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-source-region')){loadSourceSpaceRegion(b.dataset.sourceRegion);return;}
+        if(b.hasAttribute('data-landmark-toggle')){
+          const landmarkPanel=root.querySelector('[data-landmark-panel]');
+          if(landmarkPanel){
+            landmarkPanel.hidden=!landmarkPanel.hidden;
+            if(landmarkPanel.hidden&&viewer){viewer.landmarkPicking=false;viewer.activeLandmarkId=null;}
+            else if(viewer?.currentMode!=='source-space-region')setLandmarkStatus('Zuerst den Becken-Quellraum laden. Im Einzelmodell-Modus ist die Landmarken-Erfassung gesperrt.');
+            else setLandmarkStatus('Kandidat auswählen, „Oberflächenpunkt erfassen“ drücken und dann die passende Original-Mesh-Oberfläche anklicken.');
+          }
+          return;
+        }
+        if(b.hasAttribute('data-landmark-arm')){
+          const select=root.querySelector('[data-landmark-select]');
+          const candidate=landmarkCandidates.find(item=>item.id===select?.value);
+          if(!viewer||viewer.currentMode!=='source-space-region'){
+            setLandmarkStatus('Erfassung gesperrt: Bitte zuerst die vier Original-Becken-Meshes im Quellraum-Modus laden.');
+            return;
+          }
+          if(!candidate)return;
+          viewer.activeLandmarkId=candidate.id;
+          viewer.landmarkPicking=true;
+          const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate.sourcePartId);
+          setLandmarkStatus('Erfassung scharfgestellt für '+candidate.label+'. Bitte ausschließlich die Oberfläche von '+(expected?.label||candidate.sourcePartId)+' anklicken. Die Erfassung ist noch keine fachliche Bestätigung.');
+          return;
+        }
+        if(b.hasAttribute('data-landmark-export')){exportLandmarkDrafts(viewer);return;}
         if(b.hasAttribute('data-model-reset')){
           if(viewer?.currentObject){
             if(viewer.currentMode==='source-space-region')fitCameraOnly(viewer.currentObject);
@@ -415,6 +596,13 @@
       });
       root.addEventListener('change',e=>{
         if(e.target.matches('[data-model-select]'))loadModel(e.target.value);
+        if(e.target.matches('[data-landmark-select]')&&viewer){
+          viewer.landmarkPicking=false;
+          viewer.activeLandmarkId=null;
+          const candidate=landmarkCandidates.find(item=>item.id===e.target.value);
+          const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate?.sourcePartId);
+          setLandmarkStatus('Ausgewählt: '+(candidate?.label||'kein Kandidat')+'. Erwartetes Quell-Mesh: '+(expected?.label||'unbekannt')+'. Erfassung erst nach Betätigung des Erfassungsbuttons.');
+        }
         if(e.target.matches('[data-model-file]')){
           const file=e.target.files?.[0];if(!file)return;
           if(file.size>250*1024*1024){toast151('Datei größer als 250 MB – bitte ein kleineres GLB wählen.','warning');e.target.value='';return;}
@@ -425,7 +613,7 @@
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
-    return {open,open3D,modelPaths,sourceSpaceRegions};
+    return {open,open3D,modelPaths,sourceSpaceRegions,landmarkCandidates};
   })();
   H.Arztbuch=H.Arztbuch||{};
   H.Arztbuch.open=H.Anatomy3D.open;
