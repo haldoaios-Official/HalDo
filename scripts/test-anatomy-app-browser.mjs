@@ -227,6 +227,22 @@ try {
     JSON.stringify(previewManifest,null,2)+'\n',{flag:'w'});
   assert.equal(previewManifest.noCoordinatesCreated,true,
     'The isolated preview must never create synthetic coordinates');
+
+  const axisLabels={
+    'camera-fit':'Gesamte Quellraumansicht',
+    '+X':'Quellachse +X',
+    '-X':'Quellachse -X',
+    '+Y':'Quellachse +Y',
+    '-Y':'Quellachse -Y',
+    '+Z':'Quellachse +Z',
+    '-Z':'Quellachse -Z'
+  };
+  const galleryCards=previewScreenshots.map(item=>{
+    const label=axisLabels[item.sourceView]||item.sourceView;
+    return '<figure><img src="'+item.file+'" alt="'+label+' – vier originale Becken-GLBs"><figcaption><strong>'+label+'</strong><span>4 Original-GLBs · Kameraansicht · 0 Landmarkenmarker</span></figcaption></figure>';
+  }).join('\\n');
+  const galleryHtml='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HalDo · Becken-Quellraum-Vorschau</title><style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10131a;color:#f4f6fb}*{box-sizing:border-box}body{margin:0;padding:28px;max-width:1600px;margin-inline:auto}header{margin-bottom:24px}h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}p{color:#b8c2d4;line-height:1.55}.warning{border:1px solid #986d36;border-radius:12px;padding:14px 16px;background:#2a2117;margin:18px 0 26px}.warning strong{color:#ffcf83}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}figure{margin:0;border:1px solid #30394a;border-radius:14px;overflow:hidden;background:#171c26}figure img{display:block;width:100%;height:auto;background:#0b0e13}figcaption{padding:12px 14px;display:grid;gap:4px}figcaption span{font-size:13px;color:#b8c2d4}code{color:#e3c18e}</style></head><body><header><h1>HalDo · Becken-Quellraum-Vorschau</h1><p>Isolierte Browser-Screenshots aus dem Draft-Zweig. Vier lokale Original-GLB-Dateien werden gemeinsam angezeigt; die Vorschau verändert nur die Kameraansicht.</p></header><section class="warning"><strong>Prüfgrenze:</strong> Kein Landmarken-Klick, keine erzeugten Koordinaten, keine Registrierung und keine anatomische Freigabe. Die Datei <code>left_coxal.glb</code> ist spiegelbildlich vom rechten Hüftbein abgeleitet und kein unabhängig beobachtetes linkes Präparat. Die Achsenbezeichnungen sind mathematische GLB-Quellachsen, keine anatomischen Richtungsangaben.</section><main class="grid">'+galleryCards+'</main><p>Technische Metadaten: <code>preview-manifest.json</code>. Diese Galerie ist eine Sichtprüfungshilfe und kein anatomischer Befund.</p></body></html>';
+  await fs.writeFile(path.join(PREVIEW_DIR,'index.html'),galleryHtml,{flag:'w'});
   await root.locator('[data-model-reset]').click();
   assert.equal(await anatomyHost.getAttribute('data-haldo-source-view'),'camera-fit',
     'Camera reset must restore the camera-only overall source view');
