@@ -304,7 +304,7 @@ export function validateLandmarkExport(payload, options = {}) {
 
 function printUsage() {
   console.log('Verwendung: node scripts/validate-anatomy-landmark-export.mjs <echter-landmarken-export.json>');
-  console.log('Prüft Quell-Hashes, Mesh-Zuordnung, Raycast-Metadaten und numerische Matrixkonsistenz.');
+  console.log('Prüft Quell-Hashes, Spiegel-Provenienz, linke-ASIS-Freigabe, Dreiecks-/Baryzentrikdaten und Ray-/Kameranachweis.');
   console.log('Berechnet keine Koordinaten, keine Transformation und keine anatomische Bestätigung.');
 }
 
