@@ -37,12 +37,16 @@ jobs:
       - name: Check runtime and test syntax
         run: |
           node --check HalDo/apps/anatomy/haldo-anatomy.js
+          node --check scripts/validate-anatomy-landmark-export.mjs
+          node --check scripts/test-anatomy-landmark-export-validator.mjs
           node --check scripts/test-anatomy-source-space-region.mjs
           node --check scripts/test-anatomy-app-launch.mjs
           node --check scripts/test-anatomy-model-catalog-paths.mjs
           node --check scripts/test-anatomy-app-browser.mjs
       - name: Validate source-space transforms and exact GLB inventory
         run: node scripts/test-anatomy-source-space-region.mjs
+      - name: Validate landmark export rejection boundaries
+        run: node scripts/test-anatomy-landmark-export-validator.mjs
       - name: Validate anatomy app launcher contract
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Validate anatomy catalog paths and profile boundaries
