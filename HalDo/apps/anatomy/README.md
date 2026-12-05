@@ -53,3 +53,13 @@ Die numerische Matrixprüfung ist ausschließlich eine Datenkonsistenzprüfung; 
 Das versionierte Arbeitsprotokoll liegt unter `models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md`. Es trennt vier vorläufig definierte ASIS-/PSIS-Punktkandidaten von sechs Oberflächen-/Regionskandidaten, die noch keine reproduzierbare Einzelpunktdefinition besitzen und deshalb in der UI gesperrt sind. Die ASIS-/PSIS-Definitionen sind ausdrücklich vorläufig und müssen am konkreten menschlichen Original-Mesh fachlich bestätigt werden.
 
 Der Export trägt jetzt die Protokoll-ID und je Punkt die Definitions-ID. Der unabhängige Validator akzeptiert nur die vier aktuell freigeschalteten Punktkandidaten und weist gesperrte Oberflächenregionen zurück. Das erzeugt weiterhin keine Koordinaten, keine anatomische Bestätigung und keine Registrierung.
+
+
+## Aktueller Arbeitsschritt: linke ASIS
+
+- Der aktive Kandidat ist ausschließlich `left_asis`; rechte ASIS, beide PSIS und die Flächenkandidaten bleiben bis zur Prüfung gesperrt.
+- Die Punktdefinition folgt Reynolds, Snow & Young (1982), FAA AM-82-09, Appendix A: "Left Iliospinale, Summum 201–203". Der manuelle Klick ist eine vorläufige visuelle Annotation und kein automatischer Nachweis des osteometrischen Kontaktpunkts.
+- **Wichtige Asset-Grenze:** `left_coxal.glb` enthält `mirrored_from_right: true`, den Kindknoten `Hip bone.r` und die Originalskalierung `[-1, 1, 1]`. Jeder Punkt aus diesem Mesh muss deshalb als spiegelbildlich vom rechten Hüftbein abgeleitet markiert bleiben. Es ist kein unabhängig beobachtetes linkes Präparat.
+- Der Raycast-Export dokumentiert jetzt auch echte Dreieck-Vertexpositionen, baryzentrische Gewichte und Kamera-/Ray-/Viewport-Bezug. Der Validator prüft die Dreieckskonsistenz sowie die unveränderte Quell-Provenienz. Er erzeugt keine Koordinaten und bestätigt keine Anatomie.
+
+Details und Quellen: `models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md`.
