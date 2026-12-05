@@ -110,3 +110,27 @@ Ablauf:
 3. `index.html` lokal im Browser öffnen; `preview-manifest.json` dokumentiert Commit, vier geladene Originalquellen, Quellachsen und Null Landmarkenmarker.
 
 Das ist ausdrücklich eine **lokale Sichtprüfungsvorschau, keine Veröffentlichung auf GitHub Pages**. Die Vorschau wird aus dem Branch-Checkout im CI erstellt und berührt weder `main` noch die Live-Seite. Sie enthält keine Landmarken-Klicks, keine Koordinaten und keine Registrierung; das linke Hüftbein bleibt als spiegelbildlich abgeleitete Quelle gekennzeichnet. Die Artefakte laufen nach sieben Tagen ab.
+
+
+## Interaktive manuelle Sichtprüfung des Draft-Branches (Windows)
+
+Die Screenshot-Galerie ist statisch. Für die tatsächliche 3D-Bedienung und einen späteren echten Mesh-Klick muss der Branch lokal über HTTP gestartet werden. **Nicht** `file://` verwenden, weil der Browser die lokalen GLB-Dateien dann nicht zuverlässig als Web-Ressourcen lädt.
+
+In PowerShell:
+
+```powershell
+git clone --single-branch --branch anatomy/pelvis-source-space-inspector https://github.com/haldoaios-Official/HalDo.git
+Set-Location HalDo
+py -m http.server 8000
+```
+
+Danach im Browser `http://localhost:8000/` öffnen. Das ist der lokale Draft-Checkout; die öffentliche GitHub-Pages-Seite und `main` werden dadurch nicht verändert. Falls `py` nicht verfügbar ist, kann bei installierter Python-Umgebung stattdessen `python -m http.server 8000` verwendet werden.
+
+Im HalDo-Launcher **HalDo 3D Anatomie Pro Max** öffnen, den Tab **3D-Anatomie** wählen und **Becken-Quellraum laden** betätigen. Erst nach sichtbarem Ladeerfolg die sechs Quellachsen einzeln prüfen. Die Achsennamen sind rein mathematische GLB-Achsen.
+
+Für eine echte linke-ASIS-Erfassung:
+1. Zunächst sicherstellen, dass der vordere Rand des Darmbeinkamms in der Ansicht eindeutig identifiziert werden kann. Die FAA-Definition beschreibt den osteometrischen Kontaktpunkt; ein Bildschirmklick simuliert die Messplatten nicht.
+2. Im Landmarkenpanel ausschließlich `left_asis` wählen, die Erfassung scharfstellen und nur dann die tatsächlich identifizierte Stelle auf dem linken Coxal-Mesh anklicken.
+3. Den ungeprüften JSON-Entwurf exportieren und unverändert aufbewahren. Nicht raten oder bei unklarer Kontur klicken.
+
+Wichtige Grenze: `left_coxal.glb` ist weiterhin spiegelbildlich vom rechten Hüftbein abgeleitet. Ein Treffer ist zunächst nur eine vorläufige visuelle Annotation, kein unabhängig beobachteter linker ASIS-Punkt und keine fachliche Bestätigung. Der JSON-Export bleibt ungeprüft und nicht registriert; rechte ASIS und PSIS bleiben gesperrt. Die getrennte fachliche Prüfung benötigt den Originalexport und echte Screenshots.
