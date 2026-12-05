@@ -176,7 +176,7 @@ try {
     assert.equal(markerCount,'0','Preview screenshots must not contain a prefilled landmark marker');
     const fileName='pelvis-source-'+label+'.png';
     await page.waitForTimeout(180);
-    await root.screenshot({path:path.join(PREVIEW_DIR,fileName),timeout:20000});
+    await anatomyHost.locator('canvas').screenshot({path:path.join(PREVIEW_DIR,fileName),timeout:20000});
     previewScreenshots.push({
       file:fileName,
       sourceView,
