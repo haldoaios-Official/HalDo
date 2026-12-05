@@ -73,7 +73,7 @@ assert.ok(traversalResult.errors.some(message => message.includes('darf das Evid
 const mirrorUnacknowledged = structuredClone(premature);
 mirrorUnacknowledged.reviewer.attestsMirrorOriginConsidered = false;
 const mirrorResult = validateLandmarkReview(mirrorUnacknowledged, {}, '0'.repeat(64), { verifySourceFiles: false });
-assert.ok(mirrorResult.errors.some(message => message.includes('Spiegelherkunft des linken GLB')),
+assert.ok(mirrorResult.errors.some(message => message.includes('spiegelbildliche Herkunft des linken GLB')),
   'A reviewer must explicitly acknowledge the mirrored-left source limitation');
 
 console.log('HalDo landmark-review negative-contract tests: PASS');
