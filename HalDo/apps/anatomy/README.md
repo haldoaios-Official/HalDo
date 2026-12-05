@@ -98,3 +98,15 @@ node scripts/validate-anatomy-landmark-review.mjs <echter-export.json> <review.j
 Der Review-Validator prüft Capture-Bindung, Protokollversion, Prüffragen, Screenshot-Dateien, Hashes, Bildsignaturen und sichere Evidence-Pfade einschließlich symbolischer Links. Er prüft **nicht** die Identität, Berufszulassung oder tatsächliche Kompetenz der eingetragenen Person und kann die inhaltliche Wahrheit der Bildbeurteilung nicht feststellen.
 
 Auch bei `candidate-supported` bleibt der ursprüngliche Capture-Export unverändert `unreviewed`; die Spiegelherkunft bleibt sichtbar. Es gibt keine globale anatomische Freigabe, keine Registrierungsberechnung und keine automatische Freischaltung der rechten ASIS oder der PSIS.
+
+
+## Isolierte Browser-Vorschau des Becken-Quellraums
+
+Der Workflow `.github/workflows/validate-anatomy-source-space.yml` legt zusätzlich ein kurzlebiges GitHub-Actions-Artefakt `haldo-pelvis-source-space-preview` an. Es enthält eine lokal öffnbare `index.html`-Galerie, sieben echte Chromium-Browser-Screenshots (Gesamtansicht plus `+X/-X/+Y/-Y/+Z/-Z)) und `preview-manifest.json`.
+
+Ablauf:
+1. Den erfolgreichen Lauf **Validate HalDo Anatomy Source-Space Inspector** auf dem Draft-Zweig öffnen.
+2. Unter **Artifacts** das Paket `haldo-pelvis-source-space-preview` herunterladen und entpacken.
+3. `index.html` lokal im Browser öffnen; `preview-manifest.json` dokumentiert Commit, vier geladene Originalquellen, Quellachsen und Null Landmarkenmarker.
+
+Das ist ausdrücklich eine **lokale Sichtprüfungsvorschau, keine Veröffentlichung auf GitHub Pages**. Die Vorschau wird aus dem Branch-Checkout im CI erstellt und berührt weder `main` noch die Live-Seite. Sie enthält keine Landmarken-Klicks, keine Koordinaten und keine Registrierung; das linke Hüftbein bleibt als spiegelbildlich abgeleitete Quelle gekennzeichnet. Die Artefakte laufen nach sieben Tagen ab.
