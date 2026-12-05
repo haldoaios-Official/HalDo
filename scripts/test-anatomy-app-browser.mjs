@@ -170,7 +170,7 @@ try {
   assert.equal(await landmarkSelect.locator('option:not(:disabled)').count(),1,
     'The active work step must expose only the left ASIS for manual capture');
   await landmarkSelect.selectOption('left_asis');
-  assert.match(await root.locator('[data-landmark-definition]').innerText(),/Left Iliospinale, Summum/,
+  assert.match(await root.locator('[data-landmark-definition]').innerText(),/FAA AM-82-09.*vorderen Rand des Darmbeinkamms.*vertikale Messplatte/,
     'The active left ASIS must display the human osteometric definition');
   assert.match(await root.locator('[data-landmark-source-warning]').innerText(),/spiegelbildlich vom rechten Hüftbein abgeleitet/,
     'The mirror-derived left-source limitation must be visible to the operator');
