@@ -64,6 +64,16 @@ const expectedLandmarks = [
   ['left_sacral_auricular','sacrum'],['right_sacral_auricular','sacrum']
 ];
 assert.ok(runtime.includes('const landmarkCandidates=['), 'Manual landmark candidates must be declared separately from registrations');
+assert.ok(runtime.includes("const landmarkProtocolId='haldo-pelvis-point-protocol-2026-12-05-v1'"),
+  'The candidate definitions must be tied to a versioned landmark protocol');
+assert.ok(runtime.includes("captureEnabled:true,definitionId:'ASIS-ANT-01'"),
+  'ASIS points must have an explicit provisional point definition');
+assert.ok(runtime.includes("captureEnabled:true,definitionId:'PSIS-POST-01'"),
+  'PSIS points must have an explicit provisional point definition');
+assert.ok(runtime.includes("candidateType:'surface-region',captureEnabled:false"),
+  'Surface regions must be blocked from single-point capture');
+assert.ok(runtime.includes('if(!candidate.captureEnabled)'),
+  'Both arming and raycast capture must reject non-point region candidates');
 for (const [id, sourcePartId] of expectedLandmarks) {
   assert.ok(runtime.includes("id:'" + id + "'"), 'Missing manual landmark candidate: ' + id);
   assert.ok(runtime.includes("sourcePartId:'" + sourcePartId + "'"), 'Missing expected source mesh for candidate: ' + id);
