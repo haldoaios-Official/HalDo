@@ -13,12 +13,16 @@
   },
   "source": {
     "repository": "https://github.com/yamz8/human-body-simulator",
-    "sourceFile": "https://github.com/yamz8/human-body-simulator/blob/e6570d72bc74f044439798e8503d02e91b87b1ea/public/models/overview-skeleton.glb",
-    "sourceCommit": "e6570d72bc74f044439798e8503d02e91b87b1ea",
-    "sourceSha256": "253c47077e4ae11421c8ff3eae68c9414335ee2f0ad911eddf8ea0ea7dc0a6ce",
+    "sourceFile": "https://github.com/yamz8/human-body-simulator/blob/main/public/models/overview-skeleton.glb",
+    "upstreamRevisionReviewed": "e4d76fbb424d15e1364963528a082a78fa359161",
+    "originalAttribution": "Open3Dmodel",
+    "attributionSource": "https://anatomytool.org/open3dmodel-create",
     "license": "CC BY-SA 4.0",
-    "modifications": "Meshes separated by Bone_ID; normal textures removed; left-sided meshes mirrored from right where applicable. Preserve source coordinates and per-file transforms.",
-    "attribution": "Source model and modifications must remain attributed to the upstream project and its authors in the in-app credits."
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "metadataSourceSha256": "253c47077e4ae11421c8ff3eae68c9414335ee2f0ad911eddf8ea0ea7dc0a6ce",
+    "embeddedMetadataNote": "The local GLB extras point to an older source_commit value that does not resolve in the currently accessible upstream repository. The source and license were cross-checked against the upstream README; the embedded SHA-256 value is recorded metadata and was not independently recomputed during this integration step.",
+    "modifications": "The source skeleton is separated into Bone_ID mesh files; normal textures were removed; left-side instances were mirrored from right-side source structures where applicable. Preserve source coordinates and per-file transforms.",
+    "attribution": "Credit Open3Dmodel and link anatomytool.org/open3dmodel-create. Redistributed derivatives remain subject to CC BY-SA 4.0 and its ShareAlike attribution requirements."
   },
   "coverage": {
     "glbFiles": 179,

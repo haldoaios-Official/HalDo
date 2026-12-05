@@ -54,17 +54,9 @@ try {
   await welcome.click();
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
-  const pinnedAnatomy = page.locator('[data-haldo-pinned-app="anatomy"]');
-  await pinnedAnatomy.waitFor({state:'visible',timeout:10000});
-  assert.match(await pinnedAnatomy.innerText(), /HalDo 3D Anatomie Pro Max Professionell/,
-    'The dedicated Anatomy app must be visible by its full name in the main sidebar');
-  await pinnedAnatomy.click();
-  const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
-  await appWelcome.waitFor({state:'visible',timeout:10000});
-  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(), /HalDo 3D Anatomie Pro Max Professionell/,
-    'The app-specific welcome must show the full Anatomy product name');
-  await appWelcome.click();
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  // This regression targets the retained single-GLB inspector. The dedicated
+  // main-sidebar launcher and assembled 179-part skeleton are tested separately.
+  await page.evaluate(() => window.HalDo.Anatomy3D.open('anatomy'));
   const root = page.locator('.hdx-root').last();
   try {
     await root.waitFor({state:'visible',timeout:15000});

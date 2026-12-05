@@ -22,6 +22,8 @@ on:
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-anatomy-skeleton-catalog.mjs'
+      - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -45,6 +47,8 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-anatomy-skeleton-catalog.mjs'
+      - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -97,12 +101,18 @@ jobs:
         run: node scripts/test-system-center-main.mjs
       - name: Check canonical Anatomy app runtime syntax
         run: node --check HalDo/apps/anatomy/haldo-anatomy.js
+      - name: Check assembled skeleton viewer syntax
+        run: node --check HalDo/apps/anatomy/skeleton-atlas.js
       - name: Validate anatomy model catalog paths and profile boundaries
         run: node scripts/test-anatomy-model-catalog-paths.mjs
+      - name: Validate 179-part source-space skeleton catalog
+        run: node scripts/test-anatomy-skeleton-catalog.mjs
       - name: Run dedicated 3D Anatomy launcher contract
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Run assembled 179-part skeleton Chromium test
+        run: node scripts/test-anatomy-skeleton-browser.mjs
       - name: Check Jarvis assistant module syntax
         run: node --check HalDo/apps/jarvis/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
