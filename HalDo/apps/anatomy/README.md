@@ -46,3 +46,10 @@ Der Validator kontrolliert:
 - unverändert `unreviewed`, `not-registered`, `anatomicalApproval: false` und `transformComputed: false`.
 
 Die numerische Matrixprüfung ist ausschließlich eine Datenkonsistenzprüfung; sie ist **keine anatomische Toleranz, keine Landmarkenbestätigung und keine Registrierung**. Der Validator erzeugt oder korrigiert keine Koordinaten. Ohne einen echten Export mit realen Mesh-Treffern gibt es keinen positiven Export-Nachweis. Die CI prüft daher nur die Ablehnungsgrenzen und verwendet ausdrücklich keine erfundenen Koordinaten-Fixtures.
+
+
+## Fachliche Landmarken-Vorauswahl
+
+Das versionierte Arbeitsprotokoll liegt unter `models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md`. Es trennt vier vorläufig definierte ASIS-/PSIS-Punktkandidaten von sechs Oberflächen-/Regionskandidaten, die noch keine reproduzierbare Einzelpunktdefinition besitzen und deshalb in der UI gesperrt sind. Die ASIS-/PSIS-Definitionen sind ausdrücklich vorläufig und müssen am konkreten menschlichen Original-Mesh fachlich bestätigt werden.
+
+Der Export trägt jetzt die Protokoll-ID und je Punkt die Definitions-ID. Der unabhängige Validator akzeptiert nur die vier aktuell freigeschalteten Punktkandidaten und weist gesperrte Oberflächenregionen zurück. Das erzeugt weiterhin keine Koordinaten, keine anatomische Bestätigung und keine Registrierung.
