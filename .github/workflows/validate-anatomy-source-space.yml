@@ -1,6 +1,14 @@
 name: Validate HalDo Anatomy Source-Space Inspector
 
 on:
+  push:
+    branches: [anatomy/pelvis-source-space-inspector]
+    paths:
+      - 'HalDo/apps/anatomy/**'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'scripts/test-anatomy-*.mjs'
+      - '.github/workflows/validate-anatomy-source-space.yml'
   pull_request:
     branches: [main]
     paths:
@@ -9,6 +17,8 @@ on:
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
       - 'scripts/test-anatomy-*.mjs'
       - '.github/workflows/validate-anatomy-source-space.yml'
+
+  workflow_dispatch:
 
 permissions:
   contents: read
