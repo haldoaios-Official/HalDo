@@ -1,0 +1,161 @@
+# GLB source-space audit — 2026-12-05
+
+**Repository:** `haldoaios-Official/HalDo`  
+**Branch:** `main`  
+**Audited tree:** `d8ea9cdf057b4574eb095a57529ca9197be2592f`  
+**Scope:** Read-only inspection of the existing GLB inventory, selected male/female bone GLBs, their glTF accessors and node transforms, and the female rigged body mesh. This document records source-space evidence; it does not certify anatomical registration or runtime integration.
+
+## 1. Inventory findings
+
+The audited `main` tree contains 537 GLB blobs in total:
+
+- 179 direct bone GLBs in `models/adult_male/`.
+- 179 direct bone GLBs in `models/adult_male/adult_female/`.
+- 178 GLB blobs below `models/adult_male/adult_female/baby.glb/`.
+- One top-level `female-base-mesh-base_female.glb`.
+
+**Important path fact:** `models/adult_male/adult_female/baby.glb` is a directory containing 178 separate GLB files, not a single infant GLB. The existing path-contract test already asserts this and also asserts that `models/infant/` and `models/neonate/` do not exist. Infant/neonate coverage must therefore remain explicitly uncertified.
+
+All 179 direct adult-male filenames have same-named files in the direct adult-female folder. The paired files have different Git blob IDs. Matching filenames do not prove independent specimens, equivalent topology, anatomical correspondence, or validated sex-specific morphology.
+
+## 2. Source and format differences
+
+### Adult-male bone sample
+
+The inspected male bone files identify their generator as `Osteo3D Open3Dmodel extractor`. Their glTF JSON declares `KHR_draco_mesh_compression`. For this audit, the position accessor metadata (`min`, `max`, and `count`) and glTF node TRS transforms were read. Draco payloads were not independently decoded here.
+
+### Adult-female bone sample
+
+The inspected adult-female bone files identify `Khronos glTF Blender I/O v5.2.40` as generator and the sampled files do not declare Draco compression. The sampled female left coxal file contains these explicit node extras:
+
+- `profileId: adult_female`
+- `adapted_from: adult_male`
+- `license: CC BY-SA 4.0`
+- `adaptation: Visual proportional adaptation exported from the adult-male GLB in Blender; not a validated specimen or morphometric model.`
+
+This is material provenance information. At least this inspected female coxal asset is a proportional adaptation of the male source, not an independently validated female specimen. Do not generalize this metadata to every file without checking each file's extras and attribution.
+
+### Female rigged body reference
+
+The top-level `female-base-mesh-base_female.glb` is a separate, skinned full-body mesh/rig asset:
+
+- 4,497,424 bytes; valid GLB 2.0 header and declared file length.
+- 166 glTF nodes, two meshes, one skin, and 163 skin joints.
+- The body mesh primitives use skinning attributes (`JOINTS_0` and `WEIGHTS_0`).
+- The asset metadata attributes the body asset to Innerscene Corp and declares CC0 1.0.
+
+The rig provides candidate rest-pose joint anchors in a body coordinate frame. It is a useful reference for the female profile, but its existence alone does not demonstrate that every separate bone GLB is registered to it. It is not a substitute for validating the male profile or the separate Human-Atlas packed dataset.
+
+## 3. Sampled source-space measurements
+
+The following values come from glTF POSITION accessor bounds transformed through the relevant glTF node hierarchy. They are **accessor-reported axis-aligned bounds**, not newly recomputed bounds from decoded Draco vertices. Coordinate units are not explicitly declared in the inspected GLB metadata; the scale is meter-like, but a formal unit declaration remains to be verified.
+
+### Adult male — representative regions
+
+| Structure | X min … max | Y min … max | Z min … max |
+|---|---:|---:|---:|
+| Left coxal | 0.003 … 0.135 | 0.798 … 1.011 | -0.086 … 0.056 |
+| Right coxal | -0.135 … -0.003 | 0.798 … 1.011 | -0.086 … 0.056 |
+| Sacrum | -0.062 … 0.062 | 0.866 … 0.981 | -0.095 … -0.004 |
+| Left clavicle | 0.010 … 0.150 | 1.390 … 1.423 | -0.054 … 0.048 |
+| Right clavicle | -0.150 … -0.010 | 1.390 … 1.423 | -0.054 … 0.048 |
+| Left scapula | 0.060 … 0.173 | 1.255 … 1.418 | -0.117 … -0.003 |
+| Left humerus | 0.145 … 0.248 | 1.088 … 1.405 | -0.057 … -0.006 |
+| Left radius | 0.228 … 0.288 | 0.858 … 1.097 | -0.047 … 0.022 |
+| Left ulna | 0.204 … 0.255 | 0.857 … 1.119 | -0.065 … 0.018 |
+| Left femur | 0.033 … 0.148 | 0.433 … 0.884 | -0.059 … 0.018 |
+| Left tibia | 0.038 … 0.115 | 0.075 … 0.435 | -0.060 … 0.003 |
+| Left fibula | 0.090 … 0.124 | 0.057 … 0.417 | -0.060 … -0.027 |
+| Left calcaneus | 0.052 … 0.101 | 0.011 … 0.062 | -0.094 … -0.017 |
+
+The inspected right-side paired bones occupy the corresponding mirrored X intervals, with matching Y/Z extents. This is a useful consistency signal for these sampled pairs, not proof of correct joint articulation.
+
+Additional samples confirm the same broad coordinate frame in the hand/foot and spine: left capitate around Y 0.831–0.856; left metacarpal 1 around Y 0.810–0.848; left talus around Y 0.051–0.085; left metatarsal 1 around Y 0.015–0.059; C1 around Y 1.533–1.552; T1 around Y 1.423–1.453; L1 around Y 1.075–1.133. The sampled mandible is around Y 1.504–1.579.
+
+### Adult female — representative comparisons
+
+| Structure | X min … max | Y min … max | Z min … max |
+|---|---:|---:|---:|
+| Left coxal | 0.004 … 0.159 | 0.862 … 1.092 | -0.082 … 0.053 |
+| Right coxal | -0.159 … -0.004 | 0.862 … 1.092 | -0.082 … 0.053 |
+| Sacrum | -0.062 … 0.062 | 0.866 … 0.981 | -0.095 … -0.004 |
+| Left clavicle | 0.009 … 0.138 | 1.335 … 1.366 | -0.054 … 0.048 |
+| Left scapula | 0.055 … 0.160 | 1.205 … 1.362 | -0.117 … -0.003 |
+| Left humerus | 0.138 … 0.235 | 1.034 … 1.334 | -0.057 … -0.006 |
+| Left femur | 0.031 … 0.142 | 0.416 … 0.849 | -0.060 … 0.019 |
+
+These measurements show that the adult-female assets use a broadly comparable coordinate scale and orientation, but are not numerically identical to the male set. Each profile must keep its own source transforms and provenance. Do not force them through one shared normalization or assume that a same-named bone is a specimen-level equivalent.
+
+## 4. Female rig rest-pose anchors
+
+The hierarchy transforms in `female-base-mesh-base_female.glb` were composed from the rig root through the named joints. Selected resulting joint origins are:
+
+| Rig joint | X | Y | Z |
+|---|---:|---:|---:|
+| Pelvis/root level | 0.000 | 0.835 | 0.021 |
+| Spine 05 | 0.000 | 0.835 | 0.021 |
+| Spine 04 | 0.000 | 0.905 | -0.024 |
+| Spine 03 | 0.000 | 0.966 | -0.002 |
+| Spine 02 | 0.000 | 1.052 | 0.010 |
+| Spine 01 | 0.000 | 1.202 | 0.013 |
+| Left clavicle | 0.023 | 1.278 | 0.021 |
+| Right clavicle | -0.023 | 1.278 | 0.021 |
+| Left shoulder | 0.092 | 1.297 | 0.021 |
+| Right shoulder | -0.092 | 1.297 | 0.021 |
+| Neck 01 | 0.000 | 1.347 | -0.001 |
+| Neck 02 | 0.000 | 1.388 | 0.017 |
+| Neck 03 | -0.001 | 1.421 | 0.025 |
+| Head joint | 0.000 | 1.454 | 0.041 |
+| Jaw joint | 0.000 | 1.459 | 0.054 |
+
+These are rig joint origins in the rest hierarchy, not automatically the same anatomical points as the surfaces or centers of the separately stored bones. They are candidate registration constraints that still need to be cross-checked against actual joint surfaces and the corresponding mesh geometry.
+
+## 5. Head-to-trunk registration finding
+
+The sampled skull GLBs are in a different local source space from the torso/spine bones:
+
+- Male skull: approximately X -0.102 … 0.102, Y 0 … 0.253, Z -0.170 … 0.170.
+- Female skull: approximately X -0.102 … 0.102, Y 0 … 0.253, Z -0.166 … 0.166.
+- By comparison, the sampled C1 and mandible are already near the shared body-space Y range around 1.5.
+
+Therefore, the skull must not be placed by simply matching its bounding-box center to the head joint. Bounding boxes do not identify the foramen magnum or articular surfaces.
+
+Foramen magnum center plus left/right occipital-condyle centers are candidate non-collinear skull landmarks. They should be paired with anatomically corresponding atlas landmarks (including the left/right superior articular facets) and checked in an anterior/posterior and superior/inferior orientation test. The actual landmark coordinates must be extracted or manually annotated on the source meshes and independently reviewed before any transform is accepted.
+
+## 6. Required registration contract
+
+1. Preserve each source GLB's node hierarchy and local mesh transforms. Do not independently center or scale individual bones.
+2. Keep male GLB, female GLB, the female rigged body, and Human-Atlas packed-binary data as distinct source profiles with separate provenance and adapters.
+3. Register a profile at a shared group/root level. Use a group bounding box only to frame the camera; do not use it to reposition component meshes.
+4. Use named anatomical landmark correspondences and a rigid transform where source units and scale agree. Do not use reflection or per-bone scale as a substitute for anatomical alignment.
+5. Record the source file hash, landmark IDs/coordinates, transform matrix, residual errors, reviewer status, and test fixture for every accepted registration.
+6. Verify left/right orientation, superior/inferior direction, anterior/posterior direction, contact surfaces, and joint articulation in a renderer. Measure landmark residuals; do not invent a tolerance before the landmark extraction accuracy is known.
+
+Candidate regional landmarks include bilateral ASIS/PSIS and pubic symphysis for the pelvis; sternoclavicular joints, acromion and glenoid center for the shoulder; humeral head and epicondyles, radial/ulnar styloids, femoral head and epicondyles, malleoli, calcaneus and metatarsal heads for the extremities.
+
+## 7. Existing HalDo runtime blocker
+
+The current `HalDo/apps/anatomy/haldo-anatomy.js` main-shell viewer exposes only 11 selected spine GLBs. Its current `fitModel()` independently scales each selected model to a fixed maximum dimension and translates its bounding-box center to the origin. That behavior is suitable for a single-model preview, but is incompatible with assembling multiple bones in their shared source coordinate frame.
+
+A future multi-mesh region loader must retain source transforms and only fit the camera around the assembled region/group. The existing `models/loader.js` is GLTFLoader-based and expects `models/manifest.json` and `models/sources.json`; the current path-contract test explicitly asserts that those package files are absent. The Human-Atlas packed binary data requires its own adapter and must not be passed to GLTFLoader as if it were GLB.
+
+## 8. Verification boundaries
+
+Completed in this read-only audit:
+
+- Inspected the current `main` tree and counted the GLB inventory.
+- Read GLB headers and JSON chunks for the representative files listed above.
+- Checked declared GLB lengths for the sampled bone files.
+- Read representative POSITION accessor counts/bounds and applied node hierarchy transforms.
+- Inspected the adult-female coxal provenance extras.
+- Inspected the female base-body skin and computed selected rig rest-pose joint origins.
+
+Not completed by this audit:
+
+- Exhaustive decoding of all 537 GLB blobs or all Draco compressed geometry.
+- Independent vertex-level bounds, normal/winding validation, or topology-quality checks.
+- Full anatomical landmark extraction and expert-reviewed registration.
+- Male/female full-region assembly or head-to-trunk alignment.
+- Runtime adapter implementation, visual browser verification, or app acceptance tests.
+
+**Status: source-space investigation recorded; anatomical registration NOT certified; runtime integration NOT released.**
