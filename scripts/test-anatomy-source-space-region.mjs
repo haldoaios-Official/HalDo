@@ -162,7 +162,7 @@ assert.ok(!exportCode.includes('matrixWorld.decompose'), 'Export must not synthe
 
 assert.ok(landmarkReviewProtocol.includes('haldo-pelvis-landmark-review-2026-12-05-v1'),
   'A separately versioned expert-review protocol must exist');
-assert.ok(landmarkReviewProtocol.includes('SHA-256') && landmarkReviewProtocol.includes('mindestens drei echte'),
+assert.ok(landmarkReviewProtocol.includes('SHA-256') && landmarkReviewProtocol.includes('Mindestens drei echte'),
   'The review protocol must bind the capture export and require genuine multi-view evidence');
 assert.ok(landmarkReviewValidator.includes('createHash(\'sha256\')') &&
   landmarkReviewValidator.includes('validateLandmarkExport(capturePayload'),
