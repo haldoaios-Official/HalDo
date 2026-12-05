@@ -102,7 +102,7 @@ Auch bei `candidate-supported` bleibt der ursprüngliche Capture-Export unverän
 
 ## Isolierte Browser-Vorschau des Becken-Quellraums
 
-Der Workflow `.github/workflows/validate-anatomy-source-space.yml` legt zusätzlich ein kurzlebiges GitHub-Actions-Artefakt `haldo-pelvis-source-space-preview` an. Es enthält eine lokal zu öffnende `index.html`-Galerie, sieben echte WebGL-Canvas-Screenshots (Gesamtansicht plus `+X/-X/+Y/-Y/+Z/-Z)) und `preview-manifest.json`. Die Bilder zeigen nur den 3D-Canvas, ohne Menüs oder Benachrichtigungs-Popups.
+Der Workflow `.github/workflows/validate-anatomy-source-space.yml` legt zusätzlich ein kurzlebiges GitHub-Actions-Artefakt `haldo-pelvis-source-space-preview` an. Es enthält eine lokal zu öffnende `index.html`-Galerie, sieben echte WebGL-Canvas-Screenshots (Gesamtansicht plus `+X/-X/+Y/-Y/+Z/-Z)) und `preview-manifest.json`. Die Bilder zeigen nur den 3D-Canvas; temporäre Toasts und Statusbeschriftungen werden ausschließlich im Playwright-Screenshot ausgeblendet. Die HalDo-Laufzeit und die Meshes werden dadurch nicht verändert.
 
 Ablauf:
 1. Den erfolgreichen Lauf **Validate HalDo Anatomy Source-Space Inspector** auf dem Draft-Zweig öffnen.
