@@ -138,6 +138,39 @@ try {
   }, firstModelPath, {timeout:30000});
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
+
+  // Inspect the four actual adult-male pelvis GLBs together without altering their source transforms.
+  const sourceRegionButton = root.locator('[data-source-region="adult_male_pelvis"]');
+  await sourceRegionButton.waitFor({state:'visible',timeout:10000});
+  await sourceRegionButton.click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Quellraum-Vorschau geladen: 4 originale GLB-Dateien/.test(el.textContent || '');
+  }, null, {timeout:60000});
+  const regionStatus = await status.innerText();
+  assert.match(regionStatus, /NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE/,
+    'The source-space view must never imply anatomical registration or approval');
+  const anatomyHost = root.locator('[data-anatomy-view]');
+  assert.equal(await anatomyHost.getAttribute('data-haldo-source-mode'),'source-space-region',
+    'The viewer must identify the source-space inspection mode');
+  assert.equal(await anatomyHost.getAttribute('data-haldo-source-part-count'),'4',
+    'The source-space inspection must load exactly four declared source files');
+  assert.match(await root.locator('[data-model-info]').innerText(), /Landmarken, Gelenkflächen und Artikulation sind noch nicht geprüft/,
+    'The inspection must disclose the outstanding anatomical checks');
+  await root.locator('[data-model-reset]').click();
+  assert.equal(await anatomyHost.getAttribute('data-haldo-source-mode'),'source-space-region',
+    'Camera reset must not switch the source-space view into a per-model transform path');
+
+  // Returning to a single GLB uses the existing preview path only.
+  await selector.selectOption(firstModelPath);
+  await page.waitForFunction((expectedPath) => {
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    const state = document.querySelector('.hdx-root [data-anatomy-status]');
+    return info && info.textContent.includes('Geladen: ' + expectedPath) &&
+      state && /3D-Modell sichtbar und interaktiv geladen/.test(state.textContent || '');
+  }, firstModelPath, {timeout:30000});
+  assert.equal(await anatomyHost.getAttribute('data-haldo-source-mode'),'single-model',
+    'Selecting a single model must return to the explicitly separate single-model preview mode');
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
   console.log('PASS App launcher opens HalDo 3D Anatomie Pro Max directly.');
   console.log('PASS App discloses partial model coverage and text-only organ cards.');
