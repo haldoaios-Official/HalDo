@@ -10,17 +10,13 @@ export const EXPECTED_SOURCES = Object.freeze([
   Object.freeze({ id: 'coccyx', path: 'models/adult_male/coccyx.glb', gitBlobSha: '33f39f67b3b465d124801123fbe77dd6490797c0' })
 ]);
 
+export const LANDMARK_PROTOCOL_ID = 'haldo-pelvis-point-protocol-2026-12-05-v1';
+
 export const LANDMARK_CANDIDATES = Object.freeze({
-  left_asis: 'left_coxal',
-  right_asis: 'right_coxal',
-  left_psis: 'left_coxal',
-  right_psis: 'right_coxal',
-  left_pubis_symphyseal: 'left_coxal',
-  right_pubis_symphyseal: 'right_coxal',
-  left_iliac_auricular: 'left_coxal',
-  right_iliac_auricular: 'right_coxal',
-  left_sacral_auricular: 'sacrum',
-  right_sacral_auricular: 'sacrum'
+  left_asis: Object.freeze({ sourcePartId: 'left_coxal', definitionId: 'ASIS-ANT-01' }),
+  right_asis: Object.freeze({ sourcePartId: 'right_coxal', definitionId: 'ASIS-ANT-01' }),
+  left_psis: Object.freeze({ sourcePartId: 'left_coxal', definitionId: 'PSIS-POST-01' }),
+  right_psis: Object.freeze({ sourcePartId: 'right_coxal', definitionId: 'PSIS-POST-01' })
 });
 
 const EXPECTED_FRAME = 'adult_male_glb_source_space_after_original_node_hierarchy';
@@ -71,6 +67,7 @@ export function validateLandmarkExport(payload, options = {}) {
   }
 
   if (payload.schemaVersion !== 1) addError(errors, 'schemaVersion', 'Nur Schema-Version 1 ist freigegeben.');
+  if (payload.landmarkProtocolId !== LANDMARK_PROTOCOL_ID) addError(errors, 'landmarkProtocolId', 'Die versionierte Punktdefinition fehlt oder ist falsch.');
   if (payload.profileId !== 'adult_male') addError(errors, 'profileId', 'Erwartet wird ausschließlich adult_male.');
   if (payload.regionId !== 'adult_male_pelvis') addError(errors, 'regionId', 'Erwartet wird adult_male_pelvis.');
   if (payload.coordinateFrame !== EXPECTED_FRAME) addError(errors, 'coordinateFrame', 'Quellkoordinatenrahmen fehlt oder ist falsch.');
@@ -120,14 +117,23 @@ export function validateLandmarkExport(payload, options = {}) {
         continue;
       }
 
-      const expectedPart = LANDMARK_CANDIDATES[point.landmarkId];
-      if (!expectedPart) {
-        addError(errors, prefix + '.landmarkId', 'Unbekannter Kandidat; nur die zehn deklarierten Kandidaten sind zulässig.');
+      const expected = LANDMARK_CANDIDATES[point.landmarkId];
+      if (!expected) {
+        addError(errors, prefix + '.landmarkId', 'Unbekannter oder gesperrter Kandidat; nur die vier definierten ASIS-/PSIS-Punkte dürfen erfasst werden.');
       } else {
         if (seenLandmarks.has(point.landmarkId)) addError(errors, prefix + '.landmarkId', 'Derselbe Kandidat darf im Export nur einmal vorkommen.');
         seenLandmarks.add(point.landmarkId);
-        if (point.sourcePartId !== expectedPart) {
-          addError(errors, prefix + '.sourcePartId', 'Kandidat darf nur dem vorgesehenen Original-Mesh zugeordnet sein (' + expectedPart + ').');
+        if (point.sourcePartId !== expected.sourcePartId) {
+          addError(errors, prefix + '.sourcePartId', 'Kandidat darf nur dem vorgesehenen Original-Mesh zugeordnet sein (' + expected.sourcePartId + ').');
+        }
+        if (point.definitionId !== expected.definitionId) {
+          addError(errors, prefix + '.definitionId', 'Die Punktdefinition stimmt nicht mit dem versionierten Landmarken-Protokoll überein.');
+        }
+        if (point.landmarkProtocolId !== LANDMARK_PROTOCOL_ID) {
+          addError(errors, prefix + '.landmarkProtocolId', 'Die verwendete Landmarken-Protokollversion fehlt oder ist falsch.');
+        }
+        if (point.candidateType !== 'point') {
+          addError(errors, prefix + '.candidateType', 'Nur ausdrücklich definierte Einzelpunkte dürfen exportiert werden.');
         }
       }
 
