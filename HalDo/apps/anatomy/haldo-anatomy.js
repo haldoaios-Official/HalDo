@@ -37,29 +37,29 @@
         profileId:'adult_male',
         registrationStatus:'not-registered',
         parts:[
-          {id:'left_coxal',label:'Linkes Hüftbein',path:'models/adult_male/left_coxal.glb',gitBlobSha:'6174d3c4ecab542eb42f4e592d0b3f787cc853c5'},
+          {id:'left_coxal',label:'Linkes Hüftbein',path:'models/adult_male/left_coxal.glb',gitBlobSha:'6174d3c4ecab542eb42f4e592d0b3f787cc853c5',provenance:{status:'mirrored-from-right',mirroredFrom:'right_coxal',assetExtraMirroredFromRight:true,sourceChildNodeName:'Hip bone.r',sourceNodeScale:[-1,1,1],independentLeftSpecimen:false}},
           {id:'right_coxal',label:'Rechtes Hüftbein',path:'models/adult_male/right_coxal.glb',gitBlobSha:'09f98d17cda56e589b6bc0af65699cb15f7d1b4e'},
           {id:'sacrum',label:'Kreuzbein',path:'models/adult_male/sacrum.glb',gitBlobSha:'9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f'},
           {id:'coccyx',label:'Steißbein',path:'models/adult_male/coccyx.glb',gitBlobSha:'33f39f67b3b465d124801123fbe77dd6490797c0'}
         ]
       }
     };
-    // Versioned operational definitions. Enabled candidates are still provisional and unreviewed.
-    // Region candidates remain visible for planning but cannot be captured as single points.
+    // One-point-at-a-time work queue. Only the left ASIS is currently capture-enabled.
+    // The source asset is a mirror-derived left geometry, not an independently observed left specimen.
     const landmarkProtocolId='haldo-pelvis-point-protocol-2026-12-05-v1';
     const landmarkCandidates=[
-      {id:'left_asis',label:'Linke ASIS · Spina iliaca anterior superior',sourcePartId:'left_coxal',candidateType:'point',captureEnabled:true,definitionId:'ASIS-ANT-01',operationalDefinition:'Vorläufig: anteriorster Punkt am lateralen Ende des Darmbeinkamms; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
-      {id:'right_asis',label:'Rechte ASIS · Spina iliaca anterior superior',sourcePartId:'right_coxal',candidateType:'point',captureEnabled:true,definitionId:'ASIS-ANT-01',operationalDefinition:'Vorläufig: anteriorster Punkt am lateralen Ende des Darmbeinkamms; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
-      {id:'left_psis',label:'Linke PSIS · Spina iliaca posterior superior',sourcePartId:'left_coxal',candidateType:'point',captureEnabled:true,definitionId:'PSIS-POST-01',operationalDefinition:'Vorläufig: superomedialster Punkt am hinteren Darmbeinkamm; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
-      {id:'right_psis',label:'Rechte PSIS · Spina iliaca posterior superior',sourcePartId:'right_coxal',candidateType:'point',captureEnabled:true,definitionId:'PSIS-POST-01',operationalDefinition:'Vorläufig: superomedialster Punkt am hinteren Darmbeinkamm; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
-      {id:'left_pubis_symphyseal',label:'Linke Symphysenregion · noch keine Punktdefinition',sourcePartId:'left_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die Symphysenfläche ist eine Region. Ein reproduzierbarer linker Oberflächenpunkt ist noch nicht festgelegt.'},
-      {id:'right_pubis_symphyseal',label:'Rechte Symphysenregion · noch keine Punktdefinition',sourcePartId:'right_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die Symphysenfläche ist eine Region. Ein reproduzierbarer rechter Oberflächenpunkt ist noch nicht festgelegt.'},
-      {id:'left_iliac_auricular',label:'Linke aurikuläre Fläche des Darmbeins · Region',sourcePartId:'left_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die aurikuläre Gelenkfläche ist eine Region. Ein festgelegter Einzelpunkt samt Messmethode fehlt.'},
-      {id:'right_iliac_auricular',label:'Rechte aurikuläre Fläche des Darmbeins · Region',sourcePartId:'right_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die aurikuläre Gelenkfläche ist eine Region. Ein festgelegter Einzelpunkt samt Messmethode fehlt.'},
-      {id:'left_sacral_auricular',label:'Linke aurikuläre Fläche des Kreuzbeins · Region',sourcePartId:'sacrum',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die sakrale Gelenkfläche benötigt eine eigene, belegte Punktdefinition und eine Gegenflächen-Zuordnung.'},
-      {id:'right_sacral_auricular',label:'Rechte aurikuläre Fläche des Kreuzbeins · Region',sourcePartId:'sacrum',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die sakrale Gelenkfläche benötigt eine eigene, belegte Punktdefinition und eine Gegenflächen-Zuordnung.'}
+      {id:'left_asis',label:'Linke ASIS · Left Iliospinale, Summum (201–203)',sourcePartId:'left_coxal',candidateType:'point',captureEnabled:true,definitionId:'FAA-AM-82-09-LEFT-ILIOSPINALE-SUMMUM',operationalDefinition:'FAA AM-82-09 (1982), Appendix A: Punkt am vorderen Rand des Darmbeinkamms, der bei standardisierter osteometrischer Positionierung die vertikale Messplatte berührt; bei breiter Kontaktzone deren Mittelpunkt. Der manuelle Mesh-Klick bleibt eine vorläufige visuelle Annotation und beweist den Plattenkontakt nicht.'},
+      {id:'right_asis',label:'Rechte ASIS · nächster Arbeitsschritt',sourcePartId:'right_coxal',candidateType:'point',captureEnabled:false,definitionId:'FAA-AM-82-09-RIGHT-ILIOSPINALE-SUMMUM',operationalDefinition:'Zurückgestellt: erst nach dokumentierter Prüfung der linken ASIS. Die menschliche Referenz definiert den entsprechenden rechten Iliospinale-Summum am vorderen Rand des Darmbeinkamms.'},
+      {id:'left_psis',label:'Linke PSIS · späterer Arbeitsschritt',sourcePartId:'left_coxal',candidateType:'point',captureEnabled:false,definitionId:'FAA-AM-82-09-ILIOCRISTALE-POSTERIOR',operationalDefinition:'Zurückgestellt: erst nach Abschluss der ASIS-Prüfung. Die menschliche Referenz definiert die posteriore Iliocristale am hinteren Rand des Darmbeinkamms; bei breiter Kontaktzone wird deren Mittelpunkt verwendet.'},
+      {id:'right_psis',label:'Rechte PSIS · späterer Arbeitsschritt',sourcePartId:'right_coxal',candidateType:'point',captureEnabled:false,definitionId:'FAA-AM-82-09-ILIOCRISTALE-POSTERIOR',operationalDefinition:'Zurückgestellt: erst nach Abschluss der ASIS-Prüfung. Die menschliche Referenz definiert die posteriore Iliocristale am hinteren Rand des Darmbeinkamms; bei breiter Kontaktzone wird deren Mittelpunkt verwendet.'},
+      {id:'left_pubis_symphyseal',label:'Linke Symphysenregion · gesperrt',sourcePartId:'left_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die Symphysenfläche ist eine Region. Ein reproduzierbarer Einzelpunkt ist noch nicht Teil des aktuellen Arbeitsschritts.'},
+      {id:'right_pubis_symphyseal',label:'Rechte Symphysenregion · gesperrt',sourcePartId:'right_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die Symphysenfläche ist eine Region. Ein reproduzierbarer Einzelpunkt ist noch nicht Teil des aktuellen Arbeitsschritts.'},
+      {id:'left_iliac_auricular',label:'Linke aurikuläre Fläche des Darmbeins · gesperrt',sourcePartId:'left_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: eine ausgedehnte Gelenkfläche ist kein einzelner Punkt. Ein eigenes Messverfahren fehlt.'},
+      {id:'right_iliac_auricular',label:'Rechte aurikuläre Fläche des Darmbeins · gesperrt',sourcePartId:'right_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: eine ausgedehnte Gelenkfläche ist kein einzelner Punkt. Ein eigenes Messverfahren fehlt.'},
+      {id:'left_sacral_auricular',label:'Linke aurikuläre Fläche des Kreuzbeins · gesperrt',sourcePartId:'sacrum',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die sakrale Gegenfläche benötigt eine eigenständige Punktdefinition und Gegenflächen-Zuordnung.'},
+      {id:'right_sacral_auricular',label:'Rechte aurikuläre Fläche des Kreuzbeins · gesperrt',sourcePartId:'sacrum',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die sakrale Gegenfläche benötigt eine eigenständige Punktdefinition und Gegenflächen-Zuordnung.'}
     ];
-    const organInfo=[
+        const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
       ['🫀','Herz','Kreislauf und Pumpfunktion'],
       ['🫁','Lunge','Atmung und Gasaustausch'],
@@ -156,7 +156,7 @@
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-banner" data-landmark-panel hidden>
             <strong>Landmarken-Extraktion · manuelle Quellmesh-Auswahl</strong>
-            <p class="hdx-muted">Protokoll ${landmarkProtocolId}: Vier vorläufig definierte Punktkandidaten (ASIS/PSIS) sind manuell erfassbar. Sechs Oberflächen-/Regionskandidaten bleiben gesperrt, bis eine reproduzierbare Punktdefinition festgelegt ist. Jede Erfassung bleibt ungeprüft; eine Mesh-Auswahl bestätigt noch keine Anatomie.</p>
+            <p class="hdx-muted">Protokoll ${landmarkProtocolId}: Aktueller Arbeitsschritt ist ausschließlich die linke ASIS. Rechte ASIS, beide PSIS und alle Regionskandidaten bleiben bis zur jeweiligen Prüfung gesperrt. Der Klick speichert nur einen tatsächlichen Oberflächen-Ray-Treffer; er bestätigt die Anatomie nicht.</p>
             <div class="hdx-row">
               <select class="hdx-field" data-landmark-select aria-label="Landmarkenkandidat auswählen">
                 ${landmarkCandidates.map(item=>`<option value="${esc151(item.id)}" ${item.captureEnabled?'':'disabled'}>${esc151(item.label)}${item.captureEnabled?' · Punktkandidat':' · gesperrt'}</option>`).join('')}
@@ -164,7 +164,8 @@
               <button class="hdx-btn primary" data-landmark-arm>Oberflächenpunkt erfassen</button>
               <button class="hdx-btn" data-landmark-export disabled>Entwurf als JSON exportieren</button>
             </div>
-            <p class="hdx-muted" data-landmark-definition>Vorläufige Definition: anteriorster Punkt am lateralen Ende des Darmbeinkamms. Fachliche Bestätigung am Mesh steht aus.</p>
+            <p class="hdx-muted" data-landmark-definition>FAA AM-82-09 (1982): Left Iliospinale, Summum (201–203) – vorderer Rand des Darmbeinkamms an der definierten Messplatten-Kontaktstelle; bei breitem Kontakt dessen Mittelpunkt.</p>
+            <p class="hdx-muted" data-landmark-source-warning>Quellenhinweis: Das linke Hüftbein ist laut GLB-Extras spiegelbildlich vom rechten abgeleitet. Jeder Punkt bleibt ein spiegelbildlicher Mesh-Kandidat, kein unabhängig beobachtetes linkes Präparat.</p>
             <div class="hdx-muted" data-landmark-status role="status" aria-live="polite">Noch keine Landmarken erfasst. Die Auswahl ist kein anatomischer Nachweis.</div>
             <pre class="hdx-muted" data-landmark-summary>0 ungeprüfte Landmarken</pre>
           </div>
@@ -483,6 +484,12 @@
           setLandmarkStatus('Kein Mesh an dieser Stelle getroffen. Bitte direkt auf die sichtbare Oberfläche klicken; die Erfassung bleibt scharfgestellt.');
           return;
         }
+        const face=hit.face||null;
+        const positionAttribute=hit.object.geometry?.getAttribute('position');
+        if(!face||!positionAttribute||![face.a,face.b,face.c].every(index=>Number.isInteger(index)&&index>=0&&index<positionAttribute.count)){
+          setLandmarkStatus('Der Treffer enthält kein vollständig nachvollziehbares Dreieck. Es wurde nichts gespeichert.');
+          return;
+        }
         let sourceNode=hit.object;
         while(sourceNode&&!sourceNode.userData?.haldoSourcePartId)sourceNode=sourceNode.parent;
         const sourcePartId=sourceNode?.userData?.haldoSourcePartId;
@@ -497,12 +504,46 @@
           return;
         }
         hit.object.updateMatrixWorld(true);
+        v.camera.updateMatrixWorld(true);
         const sourcePosition=hit.point.toArray();
-        const meshLocalPosition=hit.object.worldToLocal(hit.point.clone()).toArray();
-        const face=hit.face||null;
-        const worldNormal=face
-          ?face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize().toArray()
-          :null;
+        const meshLocalVector=hit.object.worldToLocal(hit.point.clone());
+        const meshLocalPosition=meshLocalVector.toArray();
+        const vertexVector=index=>new THREE.Vector3().fromBufferAttribute(positionAttribute,index);
+        const triangleVectors=[vertexVector(face.a),vertexVector(face.b),vertexVector(face.c)];
+        const triangleVertexPositionsLocal=triangleVectors.map(vertex=>vertex.toArray());
+        const [va,vb,vc]=triangleVectors;
+        const edge0=vc.clone().sub(va);
+        const edge1=vb.clone().sub(va);
+        const offset=meshLocalVector.clone().sub(va);
+        const dot00=edge0.dot(edge0),dot01=edge0.dot(edge1),dot02=edge0.dot(offset);
+        const dot11=edge1.dot(edge1),dot12=edge1.dot(offset);
+        const denominator=dot00*dot11-dot01*dot01;
+        if(!Number.isFinite(denominator)||Math.abs(denominator)<1e-14){
+          setLandmarkStatus('Der getroffene Dreiecksbereich ist degeneriert. Es wurde kein Punkt gespeichert.');
+          return;
+        }
+        const baryV=(dot00*dot12-dot01*dot02)/denominator;
+        const baryW=(dot11*dot02-dot01*dot12)/denominator;
+        const triangleBarycentric=[1-baryV-baryW,baryV,baryW];
+        if(!triangleBarycentric.every(Number.isFinite)){
+          setLandmarkStatus('Die baryzentrische Dreieckszuordnung ist nicht endlich. Es wurde nichts gespeichert.');
+          return;
+        }
+        const worldNormal=face.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(hit.object.matrixWorld)).normalize().toArray();
+        const cameraPositionWorld=v.camera.getWorldPosition(new THREE.Vector3()).toArray();
+        const cameraQuaternionWorld=v.camera.getWorldQuaternion(new THREE.Quaternion()).toArray();
+        const controlsTargetWorld=v.controls?v.controls.target.toArray():null;
+        const pickEvidence={
+          pointerNdc:[pointer.x,pointer.y],
+          pointerOffsetPx:[event.clientX-rect.left,event.clientY-rect.top],
+          viewportSizePx:[rect.width,rect.height],
+          rayOriginWorld:raycaster.ray.origin.toArray(),
+          rayDirectionWorld:raycaster.ray.direction.toArray(),
+          cameraPositionWorld,
+          cameraQuaternionWorld,
+          cameraProjectionMatrix:v.camera.projectionMatrix.toArray(),
+          controlsTargetWorld
+        };
         const record={
           landmarkId:candidate.id,
           label:candidate.label,
@@ -511,6 +552,8 @@
           candidateType:candidate.candidateType,
           operationalDefinition:candidate.operationalDefinition,
           sourcePartId:sourcePart.id,
+          sourceProvenance:sourcePart.provenance||null,
+          geometryProvenanceStatus:sourcePart.provenance?.status||'not-explicitly-mirrored-in-glb-extras',
           sourcePath:sourcePart.path,
           gitBlobSha:sourcePart.gitBlobSha,
           coordinateFrame:'adult_male_glb_source_space_after_original_node_hierarchy',
@@ -519,7 +562,13 @@
           meshMatrixWorld:hit.object.matrixWorld.toArray(),
           meshName:hit.object.name||'unnamed-mesh',
           triangleIndex:Number.isInteger(hit.faceIndex)?hit.faceIndex:null,
-          triangleVertexIndices:face?[face.a,face.b,face.c]:null,
+          triangleVertexIndices:[face.a,face.b,face.c],
+          triangleVertexPositionsLocal,
+          triangleBarycentric,
+          geometryPositionCount:positionAttribute.count,
+          geometryIndexCount:hit.object.geometry.index?.count||0,
+          pickEvidence,
+          hitDistance:hit.distance,
           surfaceNormalSource:worldNormal,
           capturedAt:new Date().toISOString(),
           reviewStatus:'unreviewed',
@@ -547,7 +596,7 @@
           anatomicalApproval:false,
           transformComputed:false,
           reviewStatus:'unreviewed',
-          sources:region.parts.map(part=>({id:part.id,path:part.path,gitBlobSha:part.gitBlobSha})),
+          sources:region.parts.map(part=>({id:part.id,path:part.path,gitBlobSha:part.gitBlobSha,provenance:part.provenance||null})),
           points:v.landmarkDrafts
         };
         const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -590,7 +639,7 @@
           viewer.activeLandmarkId=candidate.id;
           viewer.landmarkPicking=true;
           const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate.sourcePartId);
-          setLandmarkStatus('Erfassung scharfgestellt für '+candidate.label+'. Bitte ausschließlich die Oberfläche von '+(expected?.label||candidate.sourcePartId)+' anklicken. Die Erfassung ist noch keine fachliche Bestätigung.');
+          setLandmarkStatus('Erfassung scharfgestellt für '+candidate.label+'. Bitte die anatomisch identifizierte ASIS-Stelle am vorderen Rand des Darmbeinkamms anklicken. Die linke Quelle ist spiegelbildlich abgeleitet; der Treffer bleibt ein ungeprüfter Kandidat.');
           return;
         }
         if(b.hasAttribute('data-landmark-export')){exportLandmarkDrafts(viewer);return;}
@@ -612,9 +661,15 @@
           const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate?.sourcePartId);
           const definition=root.querySelector('[data-landmark-definition]');
           if(definition)definition.textContent=candidate?.operationalDefinition||'Für diesen Eintrag ist noch keine Punktdefinition freigegeben.';
+          const sourceWarning=root.querySelector('[data-landmark-source-warning]');
+          if(sourceWarning){
+            sourceWarning.textContent=candidate?.sourcePartId==='left_coxal'
+              ?'Wichtige Quellenbegrenzung: left_coxal.glb enthält mirrored_from_right=true; der Knoten „Hip bone.r“ trägt die Quellskalierung [-1, 1, 1]. Die linke Geometrie ist spiegelbildlich vom rechten Hüftbein abgeleitet und kein unabhängig beobachtetes linkes Präparat.'
+              :'Quellhinweis: Für dieses Mesh wird in diesem Arbeitsschritt keine unabhängige Präparat- oder Spiegelungsbestätigung behauptet.';
+          }
           setLandmarkStatus(candidate?.captureEnabled
-            ?'Ausgewählt: '+candidate.label+'. Erwartetes Quell-Mesh: '+(expected?.label||'unbekannt')+'. Vorläufige Definition; die anatomische Bestätigung steht aus.'
-            :'Gesperrt: '+(candidate?.label||'kein Kandidat')+'. Der Eintrag ist eine Region und darf noch nicht als Einzelpunkt erfasst werden.');
+            ?'Ausgewählt: '+candidate.label+'. Erwartetes Quell-Mesh: '+(expected?.label||'unbekannt')+'. Manueller Raycast-Kandidat; fachlich nicht bestätigt.'
+            :'Gesperrt: '+(candidate?.label||'kein Kandidat')+'. Dieser Punkt wird erst nach Abschluss und Prüfung des linken ASIS-Arbeitsschritts freigeschaltet.');
         }
         if(e.target.matches('[data-model-file]')){
           const file=e.target.files?.[0];if(!file)return;
