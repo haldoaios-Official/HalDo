@@ -44,19 +44,20 @@
         ]
       }
     };
-    // These are candidate labels for manual source-mesh annotation, not precomputed coordinates.
-    // Every captured point remains unreviewed until an anatomical reviewer confirms it.
+    // Versioned operational definitions. Enabled candidates are still provisional and unreviewed.
+    // Region candidates remain visible for planning but cannot be captured as single points.
+    const landmarkProtocolId='haldo-pelvis-point-protocol-2026-12-05-v1';
     const landmarkCandidates=[
-      {id:'left_asis',label:'Linke Spina iliaca anterior superior (ASIS)',sourcePartId:'left_coxal'},
-      {id:'right_asis',label:'Rechte Spina iliaca anterior superior (ASIS)',sourcePartId:'right_coxal'},
-      {id:'left_psis',label:'Linke Spina iliaca posterior superior (PSIS)',sourcePartId:'left_coxal'},
-      {id:'right_psis',label:'Rechte Spina iliaca posterior superior (PSIS)',sourcePartId:'right_coxal'},
-      {id:'left_pubis_symphyseal',label:'Linke Symphysenfläche',sourcePartId:'left_coxal'},
-      {id:'right_pubis_symphyseal',label:'Rechte Symphysenfläche',sourcePartId:'right_coxal'},
-      {id:'left_iliac_auricular',label:'Linke aurikuläre Fläche des Darmbeins',sourcePartId:'left_coxal'},
-      {id:'right_iliac_auricular',label:'Rechte aurikuläre Fläche des Darmbeins',sourcePartId:'right_coxal'},
-      {id:'left_sacral_auricular',label:'Linke aurikuläre Fläche des Kreuzbeins',sourcePartId:'sacrum'},
-      {id:'right_sacral_auricular',label:'Rechte aurikuläre Fläche des Kreuzbeins',sourcePartId:'sacrum'}
+      {id:'left_asis',label:'Linke ASIS · Spina iliaca anterior superior',sourcePartId:'left_coxal',candidateType:'point',captureEnabled:true,definitionId:'ASIS-ANT-01',operationalDefinition:'Vorläufig: anteriorster Punkt am lateralen Ende des Darmbeinkamms; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
+      {id:'right_asis',label:'Rechte ASIS · Spina iliaca anterior superior',sourcePartId:'right_coxal',candidateType:'point',captureEnabled:true,definitionId:'ASIS-ANT-01',operationalDefinition:'Vorläufig: anteriorster Punkt am lateralen Ende des Darmbeinkamms; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
+      {id:'left_psis',label:'Linke PSIS · Spina iliaca posterior superior',sourcePartId:'left_coxal',candidateType:'point',captureEnabled:true,definitionId:'PSIS-POST-01',operationalDefinition:'Vorläufig: superomedialster Punkt am hinteren Darmbeinkamm; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
+      {id:'right_psis',label:'Rechte PSIS · Spina iliaca posterior superior',sourcePartId:'right_coxal',candidateType:'point',captureEnabled:true,definitionId:'PSIS-POST-01',operationalDefinition:'Vorläufig: superomedialster Punkt am hinteren Darmbeinkamm; die genaue Oberflächenstelle muss am Original-Mesh fachlich bestätigt werden.'},
+      {id:'left_pubis_symphyseal',label:'Linke Symphysenregion · noch keine Punktdefinition',sourcePartId:'left_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die Symphysenfläche ist eine Region. Ein reproduzierbarer linker Oberflächenpunkt ist noch nicht festgelegt.'},
+      {id:'right_pubis_symphyseal',label:'Rechte Symphysenregion · noch keine Punktdefinition',sourcePartId:'right_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die Symphysenfläche ist eine Region. Ein reproduzierbarer rechter Oberflächenpunkt ist noch nicht festgelegt.'},
+      {id:'left_iliac_auricular',label:'Linke aurikuläre Fläche des Darmbeins · Region',sourcePartId:'left_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die aurikuläre Gelenkfläche ist eine Region. Ein festgelegter Einzelpunkt samt Messmethode fehlt.'},
+      {id:'right_iliac_auricular',label:'Rechte aurikuläre Fläche des Darmbeins · Region',sourcePartId:'right_coxal',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die aurikuläre Gelenkfläche ist eine Region. Ein festgelegter Einzelpunkt samt Messmethode fehlt.'},
+      {id:'left_sacral_auricular',label:'Linke aurikuläre Fläche des Kreuzbeins · Region',sourcePartId:'sacrum',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die sakrale Gelenkfläche benötigt eine eigene, belegte Punktdefinition und eine Gegenflächen-Zuordnung.'},
+      {id:'right_sacral_auricular',label:'Rechte aurikuläre Fläche des Kreuzbeins · Region',sourcePartId:'sacrum',candidateType:'surface-region',captureEnabled:false,definitionId:null,operationalDefinition:'Gesperrt: die sakrale Gelenkfläche benötigt eine eigene, belegte Punktdefinition und eine Gegenflächen-Zuordnung.'}
     ];
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
@@ -155,14 +156,15 @@
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-banner" data-landmark-panel hidden>
             <strong>Landmarken-Extraktion · manuelle Quellmesh-Auswahl</strong>
-            <p class="hdx-muted">Nur im Becken-Quellraum-Modus. Kandidat auswählen, Erfassung scharfstellen und anschließend den tatsächlichen Oberflächenpunkt im passenden Original-Mesh anklicken. Jede Koordinate bleibt ungeprüft; es wird keine Registrierung berechnet.</p>
+            <p class="hdx-muted">Protokoll ${landmarkProtocolId}: Vier vorläufig definierte Punktkandidaten (ASIS/PSIS) sind manuell erfassbar. Sechs Oberflächen-/Regionskandidaten bleiben gesperrt, bis eine reproduzierbare Punktdefinition festgelegt ist. Jede Erfassung bleibt ungeprüft; eine Mesh-Auswahl bestätigt noch keine Anatomie.</p>
             <div class="hdx-row">
               <select class="hdx-field" data-landmark-select aria-label="Landmarkenkandidat auswählen">
-                ${landmarkCandidates.map(item=>`<option value="${esc151(item.id)}">${esc151(item.label)}</option>`).join('')}
+                ${landmarkCandidates.map(item=>`<option value="${esc151(item.id)}" ${item.captureEnabled?'':'disabled'}>${esc151(item.label)}${item.captureEnabled?' · Punktkandidat':' · gesperrt'}</option>`).join('')}
               </select>
               <button class="hdx-btn primary" data-landmark-arm>Oberflächenpunkt erfassen</button>
               <button class="hdx-btn" data-landmark-export disabled>Entwurf als JSON exportieren</button>
             </div>
+            <p class="hdx-muted" data-landmark-definition>Vorläufige Definition: anteriorster Punkt am lateralen Ende des Darmbeinkamms. Fachliche Bestätigung am Mesh steht aus.</p>
             <div class="hdx-muted" data-landmark-status role="status" aria-live="polite">Noch keine Landmarken erfasst. Die Auswahl ist kein anatomischer Nachweis.</div>
             <pre class="hdx-muted" data-landmark-summary>0 ungeprüfte Landmarken</pre>
           </div>
@@ -464,6 +466,7 @@
         if(!v||v.disposed||v.currentMode!=='source-space-region'||!v.landmarkPicking||!v.activeLandmarkId)return;
         const candidate=landmarkCandidates.find(item=>item.id===v.activeLandmarkId);
         if(!candidate)return;
+        if(!candidate.captureEnabled){setLandmarkStatus('Dieser Eintrag ist eine Oberflächenregion ohne freigegebene Einzelpunktdefinition. Es wurde nichts erfasst.');return;}
         const canvas=v.renderer?.domElement;
         if(!canvas||!v.currentObject)return;
         const rect=canvas.getBoundingClientRect();
@@ -503,6 +506,10 @@
         const record={
           landmarkId:candidate.id,
           label:candidate.label,
+          landmarkProtocolId,
+          definitionId:candidate.definitionId,
+          candidateType:candidate.candidateType,
+          operationalDefinition:candidate.operationalDefinition,
           sourcePartId:sourcePart.id,
           sourcePath:sourcePart.path,
           gitBlobSha:sourcePart.gitBlobSha,
@@ -531,6 +538,7 @@
         const region=sourceSpaceRegions.adult_male_pelvis;
         const payload={
           schemaVersion:1,
+          landmarkProtocolId,
           createdAt:new Date().toISOString(),
           profileId:region.profileId,
           regionId:region.id,
@@ -578,6 +586,7 @@
             return;
           }
           if(!candidate)return;
+          if(!candidate.captureEnabled){setLandmarkStatus('Erfassung gesperrt: Dieser Eintrag beschreibt eine Oberfläche/Region, keinen eindeutig definierten Einzelpunkt. Bitte zuerst die Landmarken-Methode fachlich festlegen.');return;}
           viewer.activeLandmarkId=candidate.id;
           viewer.landmarkPicking=true;
           const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate.sourcePartId);
@@ -601,7 +610,11 @@
           viewer.activeLandmarkId=null;
           const candidate=landmarkCandidates.find(item=>item.id===e.target.value);
           const expected=sourceSpaceRegions.adult_male_pelvis.parts.find(part=>part.id===candidate?.sourcePartId);
-          setLandmarkStatus('Ausgewählt: '+(candidate?.label||'kein Kandidat')+'. Erwartetes Quell-Mesh: '+(expected?.label||'unbekannt')+'. Erfassung erst nach Betätigung des Erfassungsbuttons.');
+          const definition=root.querySelector('[data-landmark-definition]');
+          if(definition)definition.textContent=candidate?.operationalDefinition||'Für diesen Eintrag ist noch keine Punktdefinition freigegeben.';
+          setLandmarkStatus(candidate?.captureEnabled
+            ?'Ausgewählt: '+candidate.label+'. Erwartetes Quell-Mesh: '+(expected?.label||'unbekannt')+'. Vorläufige Definition; die anatomische Bestätigung steht aus.'
+            :'Gesperrt: '+(candidate?.label||'kein Kandidat')+'. Der Eintrag ist eine Region und darf noch nicht als Einzelpunkt erfasst werden.');
         }
         if(e.target.matches('[data-model-file]')){
           const file=e.target.files?.[0];if(!file)return;
