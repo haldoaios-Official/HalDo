@@ -11311,9 +11311,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var MAX_VAULT_FILE_BYTES=12*1024*1024;
     var encoder=new TextEncoder(),decoder=new TextDecoder();
     var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,importGeneration=0,editingId=null;
-    var DATA_CATEGORIES=['appointments','medications','allergies','labs','vitals','care','notes','patients','cases'];
-    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000,birthDate:10,patientId:80,patientNumber:80,phone:60,email:160,address:240,insurance:160,facility:160,responsible:120,caseType:80};
-    function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],vitals:[],care:[],notes:[],patients:[],cases:[]};}
+    var DATA_CATEGORIES=['appointments','medications','allergies','labs','vitals','care','notes','patients','cases','documents','referrals','consents','vaccinations'];
+    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000,birthDate:10,patientId:80,patientNumber:80,phone:60,email:160,address:240,insurance:160,facility:160,responsible:120,caseType:80,documentType:80,issuer:160,recipient:160,reason:500,referralCode:80,scope:300,validUntil:10,revokedAt:10,lotNumber:80,nextDue:10};
+    function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],vitals:[],care:[],notes:[],patients:[],cases:[],documents:[],referrals:[],consents:[],vaccinations:[]};}
     function toB64(bytes){
       var binary='',chunk=0x8000;
       for(var i=0;i<bytes.length;i+=chunk) binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+chunk,bytes.length)));
@@ -11399,8 +11399,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             typeof item.createdAt!=='string'||!item.createdAt.trim()||item.createdAt.length>40)return false;
           if(ids[item.id])return false;
           ids[item.id]=true;
-          for(var d=0;d<4;d++){
-            var dateKey=['date','start','end','birthDate'][d];
+          for(var d=0;d<7;d++){
+            var dateKey=['date','start','end','birthDate','validUntil','revokedAt','nextDue'][d];
             if(item[dateKey]&&!/^\d{4}-\d{2}-\d{2}$/.test(item[dateKey]))return false;
           }
         }
@@ -11420,6 +11420,20 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(typeof caseRecord.patientId!=='string'||!patientIds[caseRecord.patientId])return false;
         if(caseRecord.start&&caseRecord.end&&caseRecord.end<caseRecord.start)return false;
       }
+      for(var r=0;r<value.referrals.length;r++){
+        var referral=value.referrals[r];
+        if(typeof referral.patientId!=='string'||!patientIds[referral.patientId])return false;
+      }
+      var optionalLinkedCategories=['documents','consents','vaccinations'];
+      for(var ol=0;ol<optionalLinkedCategories.length;ol++){
+        var linkedRecords=value[optionalLinkedCategories[ol]];
+        for(var lr=0;lr<linkedRecords.length;lr++)if(linkedRecords[lr].patientId&&!patientIds[linkedRecords[lr].patientId])return false;
+      }
+      for(var c=0;c<value.consents.length;c++){
+        var consent=value.consents[c];
+        if(consent.date&&consent.validUntil&&consent.validUntil<consent.date)return false;
+        if(consent.date&&consent.revokedAt&&consent.revokedAt<consent.date)return false;
+      }
       try{return encoder.encode(JSON.stringify(value)).byteLength<=MAX_VAULT_PLAIN_BYTES;}
       catch(_){return false;}
     }
@@ -11435,13 +11449,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function summary(){
       if(!data)return 'HalDo Arztbuch ist gesperrt.';
-      return 'HalDo Arztbuch Zusammenfassung. Patienten: '+data.patients.length+'. Behandlungsfälle: '+data.cases.length+'. Arzttermine: '+data.appointments.length+'. Medikamenteneinträge: '+data.medications.length+'. Allergien: '+data.allergies.length+'. Laborwerte: '+data.labs.length+'. Vitalwerte: '+data.vitals.length+'. Pflegeeinträge: '+data.care.length+'. Notizen: '+data.notes.length+'. Diese Angaben wurden von dir eingetragen und sind keine medizinische Bewertung.';
+      return 'HalDo Arztbuch Zusammenfassung. Patienten: '+data.patients.length+'. Behandlungsfälle: '+data.cases.length+'. Arzttermine: '+data.appointments.length+'. Medikamenteneinträge: '+data.medications.length+'. Allergien: '+data.allergies.length+'. Laborwerte: '+data.labs.length+'. Vitalwerte: '+data.vitals.length+'. Pflegeeinträge: '+data.care.length+'. Dokument-Metadaten: '+data.documents.length+'. Überweisungsnotizen: '+data.referrals.length+'. Einwilligungsnachweise: '+data.consents.length+'. Impfdatensätze: '+data.vaccinations.length+'. Notizen: '+data.notes.length+'. Diese Angaben wurden von dir eingetragen und sind keine medizinische Bewertung.';
     }
     function safeAnswer(question){
       var q=String(question||'').toLowerCase();
       if(/labor|blutwert|wert|referenz|normbereich/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine gespeicherten Laborwerte und die vom Labor angegebenen Referenzbereiche vorlesen und übersichtlich darstellen. Referenzbereiche hängen unter anderem vom Labor und der Untersuchung ab. Ich stelle keine Diagnose und bewerte keine Erkrankung.';
       if(/medikament|dosis|tablette|einnahme/.test(q))return 'HalDo KI-Leseassistent: Das Arztbuch dokumentiert nur die Angaben, die du selbst eingetragen hast. Starte, ändere oder beende keine Medikation aufgrund einer App-Antwort. Frage dafür deine Ärztin, deinen Arzt oder eine Apotheke.';
       if(/allerg/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine gespeicherten Allergieangaben vorlesen. Bei einer akuten schweren allergischen Reaktion rufe den örtlichen Notruf. Die App ersetzt keine medizinische Notfallversorgung.';
+      if(/überweis|überweisung/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine selbst eingetragenen Überweisungsnotizen und deren Status vorlesen. Die App erstellt, versendet oder prüft keine ärztliche Überweisung.';
+      if(/impf|impfung|impfpass/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine selbst dokumentierten Impfdatensätze und eingetragenen Daten vorlesen. Ich gebe keine Impfempfehlungen und berechne keinen medizinischen Impfplan.';
+      if(/einwillig|zustimm|consent/.test(q))return 'HalDo KI-Leseassistent: Ich kann dokumentierte Einwilligungsangaben anzeigen. Diese App erzeugt keine rechtlich qualifizierte elektronische Signatur und ersetzt keine rechtliche Prüfung.';
+      if(/dokument|befund|arztbrief|bericht/.test(q))return 'HalDo KI-Leseassistent: Ich kann Metadaten zu deinen Befunden und Dokumenten anzeigen. Die neue Liste speichert Dateiinformationen und Notizen, nicht die eigentlichen PDF- oder Bilddateien.';
       if(/patient|fallakte|behandlungsfall/.test(q))return 'HalDo KI-Leseassistent: Ich kann die lokal gespeicherten Patientendatensätze und verknüpften Behandlungsfälle zählen und anzeigen. Die Einträge sind deine eigene Dokumentation, keine bestätigte Patientenidentität oder medizinische Bewertung.';
       if(/termin|arzt|praxis/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine Arzttermine sortieren und vorlesen. Prüfe wichtige Termine zusätzlich direkt bei der Praxis.';
       if(/zusammenfass|überblick|vorlesen|lies/.test(q))return summary();
@@ -11488,14 +11506,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         '<div class="hdp154-foot">Wichtig: Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Browser-Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>'+renderImportPanel();
     }
     function addForm(){
-      var label=tab==='patients'?'Patient':tab==='cases'?'Behandlungsfall':tab==='appointments'?'Arzttermin':tab==='medications'?'Medikament':tab==='allergies'?'Allergie':tab==='labs'?'Laborwert':tab==='vitals'?'Vitalwert':tab==='care'?'Pflegeeintrag':'Notiz';
+      var label=tab==='patients'?'Patient':tab==='cases'?'Behandlungsfall':tab==='appointments'?'Arzttermin':tab==='medications'?'Medikament':tab==='allergies'?'Allergie':tab==='labs'?'Laborwert':tab==='vitals'?'Vitalwert':tab==='care'?'Pflegeeintrag':tab==='documents'?'Dokument / Befund':tab==='referrals'?'Überweisungsnotiz':tab==='consents'?'Einwilligungsnachweis':tab==='vaccinations'?'Impfdatensatz':'Notiz';
       var editingRecord=editingId&&Array.isArray(data[tab])?data[tab].find(function(item){return item.id===editingId;}):null;
       if(editingId&&!editingRecord)editingId=null;
       function raw(name){return editingRecord&&typeof editingRecord[name]==='string'?editingRecord[name]:'';}
       function val(name){return esc(raw(name));}
-      var titleLabel=tab==='patients'?'Vollständiger Name':tab==='cases'?'Fallbezeichnung':tab==='labs'?'Untersuchung / Laborwert':tab==='allergies'?'Allergen':tab==='medications'?'Name des Medikaments':tab==='vitals'?'Messgröße':tab==='care'?'Pflege-/Betreuungsthema':'Titel';
+      var optionalPatientOptions='<option value="">Allgemein / kein Patient</option>'+data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(raw('patientId')===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
+      var optionalPatientField='<label class="hdp154-label">Patientenbezug (optional)</label><select class="hdp154-field" name="patientId">'+optionalPatientOptions+'</select>';
+      var titleLabel=tab==='patients'?'Vollständiger Name':tab==='cases'?'Fallbezeichnung':tab==='labs'?'Untersuchung / Laborwert':tab==='allergies'?'Allergen':tab==='medications'?'Name des Medikaments':tab==='vitals'?'Messgröße':tab==='care'?'Pflege-/Betreuungsthema':tab==='documents'?'Dokumenttitel':tab==='referrals'?'Überweisungsgrund / Bezeichnung':tab==='consents'?'Thema der Einwilligung':tab==='vaccinations'?'Impfstoff / Impfung':'Titel';
       var fields='<label class="hdp154-label">'+titleLabel+' *</label><input class="hdp154-field" name="title" maxlength="120" required value="'+val('title')+'">';
       var noCasePatient=tab==='cases'&&data.patients.length===0;
+      var noReferralPatient=tab==='referrals'&&data.patients.length===0;
       if(tab==='patients'){
         fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Geburtsdatum (optional)</label><input class="hdp154-field" type="date" name="birthDate" value="'+val('birthDate')+'"></div><div><label class="hdp154-label">Lokales Aktenzeichen (frei vergeben)</label><input class="hdp154-field" name="patientNumber" maxlength="80" value="'+val('patientNumber')+'" placeholder="Optional, nur innerhalb dieses Tresors"></div></div>'+
           '<div class="hdp154-grid"><div><label class="hdp154-label">Telefon (optional)</label><input class="hdp154-field" type="tel" name="phone" maxlength="60" value="'+val('phone')+'"></div><div><label class="hdp154-label">E-Mail (optional)</label><input class="hdp154-field" type="email" name="email" maxlength="160" value="'+val('email')+'"></div></div>'+
@@ -11529,10 +11550,22 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       }else if(tab==='care'){
         var careStatus=raw('status');
         fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Dokumentiert durch</label><input class="hdp154-field" name="performedBy" maxlength="120" value="'+val('performedBy')+'"></div></div><label class="hdp154-label">Pflegeziel (optional)</label><input class="hdp154-field" name="goal" maxlength="240" value="'+val('goal')+'"><label class="hdp154-label">Status</label><select class="hdp154-field" name="status"><option value="" '+(careStatus===''?'selected':'')+'>Nicht angegeben</option><option value="Geplant" '+(careStatus==='Geplant'?'selected':'')+'>Geplant</option><option value="Durchgeführt" '+(careStatus==='Durchgeführt'?'selected':'')+'>Durchgeführt</option><option value="Abweichung" '+(careStatus==='Abweichung'?'selected':'')+'>Abweichung</option><option value="Nicht durchgeführt" '+(careStatus==='Nicht durchgeführt'?'selected':'')+'>Nicht durchgeführt</option></select><label class="hdp154-label">Beobachtung / Ergebnis</label><textarea class="hdp154-field" name="outcome" rows="2" maxlength="1000">'+val('outcome')+'</textarea><label class="hdp154-label">Maßnahme / Betreuungsnotiz *</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000" required>'+val('details')+'</textarea>';
+      }else if(tab==='documents'){
+        fields+=optionalPatientField+'<div class="hdp154-grid"><div><label class="hdp154-label">Dokumenttyp</label><select class="hdp154-field" name="documentType"><option value="Befund" '+(raw('documentType')==='Befund'?'selected':'')+'>Befund</option><option value="Arztbrief" '+(raw('documentType')==='Arztbrief'?'selected':'')+'>Arztbrief</option><option value="Laborbericht" '+(raw('documentType')==='Laborbericht'?'selected':'')+'>Laborbericht</option><option value="Entlassbericht" '+(raw('documentType')==='Entlassbericht'?'selected':'')+'>Entlassbericht</option><option value="Sonstiges" '+(raw('documentType')==='Sonstiges'?'selected':'')+'>Sonstiges</option></select></div><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div></div><label class="hdp154-label">Aussteller / Praxis</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"><label class="hdp154-label">Externes Aktenzeichen (optional)</label><input class="hdp154-field" name="reference" maxlength="100" value="'+val('reference')+'"><label class="hdp154-label">Notiz / Speicherort (keine Datei)</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Hier werden nur Metadaten und Notizen verschlüsselt gespeichert – keine PDF-, Foto- oder Originaldokumentdatei.</p>';
+      }else if(tab==='referrals'){
+        var referralPatient=raw('patientId');
+        var referralOptions=data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(referralPatient===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
+        var referralStatus=raw('status');
+        fields+='<label class="hdp154-label">Zugehöriger Patient *</label><select class="hdp154-field" name="patientId" required '+(noReferralPatient?'disabled':'')+'><option value="">Patient auswählen</option>'+referralOptions+'</select><div class="hdp154-grid"><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Status</label><select class="hdp154-field" name="status"><option value="Entwurf" '+(referralStatus==='Entwurf'?'selected':'')+'>Entwurf</option><option value="Ausgestellt" '+(referralStatus==='Ausgestellt'?'selected':'')+'>Als ausgestellt dokumentiert</option><option value="Eingelöst" '+(referralStatus==='Eingelöst'?'selected':'')+'>Als eingelöst dokumentiert</option><option value="Abgeschlossen" '+(referralStatus==='Abgeschlossen'?'selected':'')+'>Abgeschlossen</option></select></div></div><label class="hdp154-label">Empfänger / Fachpraxis</label><input class="hdp154-field" name="recipient" maxlength="160" value="'+val('recipient')+'"><label class="hdp154-label">Überweisungscode / Aktenzeichen (optional)</label><input class="hdp154-field" name="referralCode" maxlength="80" value="'+val('referralCode')+'"><label class="hdp154-label">Grund laut Originaldokument / eigener Eintrag</label><textarea class="hdp154-field" name="reason" rows="2" maxlength="500">'+val('reason')+'</textarea><label class="hdp154-label">Weitere Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Die App erstellt, prüft oder versendet keine ärztliche Überweisung. Du dokumentierst nur bereits vorhandene Angaben.</p>'+(noReferralPatient?'<p class="hdp154-feedback" role="status">Lege zuerst einen Patientendatensatz an, bevor du eine Überweisungsnotiz speicherst.</p>':'');
+      }else if(tab==='consents'){
+        var consentStatus=raw('status');
+        fields+=optionalPatientField+'<label class="hdp154-label">Umfang / Thema *</label><textarea class="hdp154-field" name="scope" rows="2" maxlength="300" required>'+val('scope')+'</textarea><div class="hdp154-grid"><div><label class="hdp154-label">Dokumentationsstatus</label><select class="hdp154-field" name="status"><option value="Dokumentiert" '+(consentStatus==='Dokumentiert'?'selected':'')+'>Dokumentiert</option><option value="Erteilt" '+(consentStatus==='Erteilt'?'selected':'')+'>Als erteilt dokumentiert</option><option value="Widerrufen" '+(consentStatus==='Widerrufen'?'selected':'')+'>Als widerrufen dokumentiert</option><option value="Abgelaufen" '+(consentStatus==='Abgelaufen'?'selected':'')+'>Als abgelaufen dokumentiert</option></select></div><div><label class="hdp154-label">Verantwortliche Stelle / Person</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Datum der Dokumentation</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Gültig bis (falls dokumentiert)</label><input class="hdp154-field" type="date" name="validUntil" value="'+val('validUntil')+'"></div></div><label class="hdp154-label">Widerruf dokumentiert am (falls zutreffend)</label><input class="hdp154-field" type="date" name="revokedAt" value="'+val('revokedAt')+'"><label class="hdp154-label">Hinweis / Referenz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Nur ein internes Dokumentationsfeld. Keine qualifizierte elektronische Signatur und keine Bestätigung der rechtlichen Wirksamkeit.</p>';
+      }else if(tab==='vaccinations'){
+        fields+=optionalPatientField+'<div class="hdp154-grid"><div><label class="hdp154-label">Dokumentiertes Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Aussteller / Praxis</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Chargennummer (optional)</label><input class="hdp154-field" name="lotNumber" maxlength="80" value="'+val('lotNumber')+'"></div><div><label class="hdp154-label">Folgetermin laut Originaleintrag (optional)</label><input class="hdp154-field" type="date" name="nextDue" value="'+val('nextDue')+'"></div></div><label class="hdp154-label">Weitere Angaben (optional)</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Nur manuelle Verlaufsdokumentation. Keine Impfempfehlung und keine automatische medizinische Fälligkeitsberechnung.</p>';
       }else{
         fields+='<label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000" required>'+val('details')+'</textarea>';
       }
-      return '<form class="hdp154-panel" data-ab-form '+(editingRecord?'data-edit-id="'+esc(editingRecord.id)+'"':'')+'><div class="hdp154-ai-title">'+(editingRecord?'✎ '+label+' bearbeiten':'＋ '+label+' hinzufügen')+'</div>'+fields+'<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit" '+(noCasePatient?'disabled':'')+'>'+(editingRecord?'Änderungen verschlüsselt speichern':'Eintrag verschlüsselt speichern')+'</button>'+(editingRecord?'<button class="hdp154-btn" type="button" data-ab-cancel-edit>Abbrechen</button>':'')+'</div></form>';
+      return '<form class="hdp154-panel" data-ab-form '+(editingRecord?'data-edit-id="'+esc(editingRecord.id)+'"':'')+'><div class="hdp154-ai-title">'+(editingRecord?'✎ '+label+' bearbeiten':'＋ '+label+' hinzufügen')+'</div>'+fields+'<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit" '+((noCasePatient||noReferralPatient)?'disabled':'')+'>'+(editingRecord?'Änderungen verschlüsselt speichern':'Eintrag verschlüsselt speichern')+'</button>'+(editingRecord?'<button class="hdp154-btn" type="button" data-ab-cancel-edit>Abbrechen</button>':'')+'</div></form>';
     }
     function recordsFor(type){
       return data[type].slice().sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
@@ -11549,7 +11582,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(item.reaction)meta.push('Reaktion: '+item.reaction);
       if(item.severity)meta.push('Eigene Angabe: '+item.severity);
       if(item.result)meta.push((type==='vitals'?'Messwert: ':'Ergebnis: ')+item.result+' '+(item.unit||''));
-      if(item.reference)meta.push((type==='labs'?'Labor-Referenz: ':'Mess-/Vergleichsbezug: ')+item.reference);
+      if(item.reference)meta.push((type==='labs'?'Labor-Referenz: ':type==='documents'?'Dokumentreferenz: ':'Mess-/Vergleichsbezug: ')+item.reference);
       if(item.source)meta.push('Messquelle: '+item.source);
       if(item.performedBy)meta.push('Dokumentiert durch: '+item.performedBy);
       if(item.goal)meta.push('Pflegeziel: '+item.goal);
@@ -11564,6 +11597,16 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         var linkedPatient=data.patients.find(function(patient){return patient.id===item.patientId;});
         meta.push('Patient: '+(linkedPatient?linkedPatient.title:'Verknüpfung nicht verfügbar'));
       }
+      if(item.documentType)meta.push('Dokumenttyp: '+item.documentType);
+      if(item.issuer)meta.push('Aussteller: '+item.issuer);
+      if(item.recipient)meta.push('Empfänger: '+item.recipient);
+      if(item.reason)meta.push('Grund: '+item.reason);
+      if(item.referralCode)meta.push('Aktenzeichen: '+item.referralCode);
+      if(item.scope)meta.push('Umfang: '+item.scope);
+      if(item.validUntil)meta.push('Gültig bis: '+dateText(item.validUntil));
+      if(item.revokedAt)meta.push('Widerruf dokumentiert: '+dateText(item.revokedAt));
+      if(item.lotNumber)meta.push('Chargennummer: '+item.lotNumber);
+      if(item.nextDue)meta.push('Folgetermin laut Eintrag: '+dateText(item.nextDue));
       if(item.facility)meta.push('Einrichtung / Praxis: '+item.facility);
       if(item.responsible)meta.push('Verantwortlich: '+item.responsible);
       if(item.caseType)meta.push('Fallart: '+item.caseType);
@@ -11572,14 +11615,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     function overviewHtml(){
       var next=data.appointments.filter(function(x){return x.date&&x.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
-      return '<div class="hdp154-statgrid"><div class="hdp154-stat"><b>'+data.patients.length+'</b><span>Patienten</span></div><div class="hdp154-stat"><b>'+data.cases.length+'</b><span>Behandlungsfälle</span></div><div class="hdp154-stat"><b>'+data.appointments.length+'</b><span>Arzttermine</span></div><div class="hdp154-stat"><b>'+data.medications.length+'</b><span>Medikamente dokumentiert</span></div><div class="hdp154-stat"><b>'+data.labs.length+'</b><span>Laborwerte</span></div><div class="hdp154-stat"><b>'+data.vitals.length+'</b><span>Vitalwerte</span></div><div class="hdp154-stat"><b>'+data.care.length+'</b><span>Pflegeeinträge</span></div></div>'+
+      return '<div class="hdp154-statgrid"><div class="hdp154-stat"><b>'+data.patients.length+'</b><span>Patienten</span></div><div class="hdp154-stat"><b>'+data.cases.length+'</b><span>Behandlungsfälle</span></div><div class="hdp154-stat"><b>'+data.appointments.length+'</b><span>Arzttermine</span></div><div class="hdp154-stat"><b>'+data.medications.length+'</b><span>Medikamente dokumentiert</span></div><div class="hdp154-stat"><b>'+data.labs.length+'</b><span>Laborwerte</span></div><div class="hdp154-stat"><b>'+data.vitals.length+'</b><span>Vitalwerte</span></div><div class="hdp154-stat"><b>'+data.care.length+'</b><span>Pflegeeinträge</span></div><div class="hdp154-stat"><b>'+data.documents.length+'</b><span>Dokument-Metadaten</span></div><div class="hdp154-stat"><b>'+data.referrals.length+'</b><span>Überweisungsnotizen</span></div><div class="hdp154-stat"><b>'+data.consents.length+'</b><span>Einwilligungsnachweise</span></div><div class="hdp154-stat"><b>'+data.vaccinations.length+'</b><span>Impfdatensätze</span></div></div>'+
         '<div class="hdp154-panel"><b>Nächster eingetragener Termin</b><p style="margin-top:6px">'+(next?esc(next.title)+' · '+esc(dateText(next.date)):'Noch kein zukünftiger Termin eingetragen.')+'</p></div>'+
-        '<div class="hdp154-panel"><b>Deine Übersicht</b><p>Patienten: '+data.patients.length+' · Fälle: '+data.cases.length+' · Allergien: '+data.allergies.length+' · Vitalwerte: '+data.vitals.length+' · Pflegeeinträge: '+data.care.length+' · Notizen: '+data.notes.length+'</p><div class="hdp154-actions"><button class="hdp154-btn primary" data-ab-read>🔊 HalDo AI liest Übersicht vor</button><button class="hdp154-btn" data-ab-export>⬇ Verschlüsselte Sicherung</button><button class="hdp154-btn danger" data-ab-lock>🔒 Jetzt sperren</button></div></div>'+
+        '<div class="hdp154-panel"><b>Deine Übersicht</b><p>Patienten: '+data.patients.length+' · Fälle: '+data.cases.length+' · Allergien: '+data.allergies.length+' · Vitalwerte: '+data.vitals.length+' · Pflegeeinträge: '+data.care.length+' · Dokumente: '+data.documents.length+' · Überweisungen: '+data.referrals.length+' · Einwilligungen: '+data.consents.length+' · Impfdatensätze: '+data.vaccinations.length+' · Notizen: '+data.notes.length+'</p><div class="hdp154-actions"><button class="hdp154-btn primary" data-ab-read>🔊 HalDo AI liest Übersicht vor</button><button class="hdp154-btn" data-ab-export>⬇ Verschlüsselte Sicherung</button><button class="hdp154-btn danger" data-ab-lock>🔒 Jetzt sperren</button></div></div>'+
         '<div class="hdp154-ai"><div class="hdp154-ai-title">🦾 HalDo AI · Arztbuch-Leseassistent</div><p class="hdp154-muted">Frage nach deinen gespeicherten Einträgen oder lasse dir die Übersicht vorlesen. Die Hilfe organisiert und liest Angaben – sie diagnostiziert nicht.</p><form data-ab-ai-form><input class="hdp154-field" name="question" maxlength="220" placeholder="z. B. Lies meine Laborwerte vor" required><div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">HalDo KI fragen</button></div></form><div class="hdp154-feedback" data-ab-ai-answer>HalDo AI ist bereit.</div></div>';
     }
     function renderUnlocked(root){
       if(!root||!root.isConnected||!data)return;
-      var tabs=[['overview','Übersicht'],['patients','Patienten'],['cases','Behandlungsfälle'],['appointments','Arzttermine'],['medications','Medikamente'],['allergies','Allergien'],['labs','Laborwerte'],['vitals','Vitalwerte'],['care','Pflege & Betreuung'],['notes','Notizen']];
+      var tabs=[['overview','Übersicht'],['patients','Patienten'],['cases','Behandlungsfälle'],['appointments','Arzttermine'],['medications','Medikamente'],['allergies','Allergien'],['labs','Laborwerte'],['vitals','Vitalwerte'],['care','Pflege & Betreuung'],['documents','Dokumente & Befunde'],['referrals','Überweisungen'],['consents','Einwilligungen'],['vaccinations','Impfungen'],['notes','Notizen']];
       var html='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">HalDo AI · HalDo Voice · Cyborg-Leseassistent · verschlüsselter Tresor</div></div><span class="hdp154-chip">🔐 Entsperrt</span></div>'+
         '<div class="hdp154-tabs">'+tabs.map(function(t){return '<button class="hdp154-tab '+(tab===t[0]?'active':'')+'" data-ab-tab="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</div>';
       if(tab==='overview') html+=overviewHtml();
@@ -11717,7 +11760,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           var record=index>=0?Object.assign({},previous):{id:uid(type==='patients'?'patient':type==='cases'?'case':'arztbuch'),createdAt:new Date().toISOString()};
           record.title=form.elements.title.value.trim();
           if(!record.title){notify('Bitte einen Titel eingeben.','error');return;}
-          ['date','birthDate','patientId','patientNumber','phone','email','address','insurance','facility','responsible','caseType','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','source','performedBy','goal','status','outcome','details'].forEach(function(k){
+          ['date','birthDate','patientId','patientNumber','phone','email','address','insurance','facility','responsible','caseType','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','source','performedBy','goal','status','outcome','documentType','issuer','recipient','reason','referralCode','scope','validUntil','revokedAt','lotNumber','nextDue','details'].forEach(function(k){
             if(form.elements[k])record[k]=form.elements[k].value.trim();
             else delete record[k];
           });
@@ -11725,10 +11768,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             var duplicateNumber=data.patients.find(function(patient){return patient.id!==record.id&&String(patient.patientNumber||'').trim().toLowerCase()===record.patientNumber.trim().toLowerCase();});
             if(duplicateNumber){notify('Dieses lokale Aktenzeichen ist bereits einem anderen Patientendatensatz zugeordnet.','error');return;}
           }
-          if(type==='cases'){
+          if(type==='cases'||type==='referrals'){
             var linkedPatient=data.patients.find(function(patient){return patient.id===record.patientId;});
-            if(!linkedPatient){notify('Bitte wähle einen vorhandenen Patientendatensatz für diesen Fall.','error');return;}
-            if(record.start&&record.end&&record.end<record.start){notify('Das Fallende darf nicht vor dem Fallbeginn liegen.','error');return;}
+            if(!linkedPatient){notify('Bitte wähle einen vorhandenen Patientendatensatz für diesen Eintrag.','error');return;}
+            if(type==='cases'&&record.start&&record.end&&record.end<record.start){notify('Das Fallende darf nicht vor dem Fallbeginn liegen.','error');return;}
+          }
+          if(type==='consents'){
+            if(record.date&&record.validUntil&&record.validUntil<record.date){notify('Das Gültigkeitsende darf nicht vor dem Dokumentationsdatum liegen.','error');return;}
+            if(record.date&&record.revokedAt&&record.revokedAt<record.date){notify('Das Widerrufsdatum darf nicht vor dem Dokumentationsdatum liegen.','error');return;}
           }
           if(index>=0)data[type][index]=record;
           else data[type].unshift(record);
@@ -11763,8 +11810,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(b.dataset.abDelete){
           var type=b.dataset.abType,id=b.dataset.abDelete;
           if(!data||!Array.isArray(data[type]))return;
-          if(type==='patients'&&data.cases.some(function(caseRecord){return caseRecord.patientId===id;})){
-            notify('Dieser Patient ist noch mit einem Behandlungsfall verknüpft. Lösche oder ordne die Fälle zuerst neu zu.','error');return;
+          if(type==='patients'&&DATA_CATEGORIES.some(function(category){return category!=='patients'&&data[category].some(function(item){return item.patientId===id;});})){
+            notify('Dieser Patient ist noch mit einem verknüpften Arztbuch-Eintrag verbunden. Entferne oder ordne die verknüpften Einträge zuerst neu zu.','error');return;
           }
           if(!window.confirm('Diesen Eintrag wirklich löschen?'))return;
           var previousRecords=data[type].slice();
