@@ -433,3 +433,35 @@ Der bisherige v151-Stabilisierungslaufzeitblock wurde aus der Hauptdatei herausg
 Der Runtime-Code wird nicht parallel inline gehalten. Der Arztbuch-Einstieg wird weiterhin über `H.Arztbuch.open = H.Anatomy3D.open` bedient. Das ist nur Rückwärtskompatibilität, keine Fertigmeldung der separaten Arztbuch-Migration.
 
 Der neue Ordner enthält ein README mit Funktionsumfang und Grenzen. Launcher-/Modellpfadtests lesen die kanonische Datei direkt; die echte Chromium-Prüfung lädt weiterhin die Haupt-Shell. Die Teilbibliothek bleibt auf 11 lokale Wirbelsäulen-Knochenmodelle begrenzt, bis ein geprüftes Manifest, Quellen-/Lizenzregister und echte Körper-/Organ-/Weichteilmodelle verfügbar sind.
+
+
+## 15. Quellraum-erhaltene 179-Teil-Knochenreferenz (05.12.2026)
+
+### Ziel dieses Integrationsschritts
+
+Der direkte HalDo-3D-Anatomie-Start soll nicht länger nur einen einzelnen Halswirbel öffnen. Als nächste reale Datenstufe wird ein zusammengesetztes Knochen-Referenzmodell aus den vorhandenen lokalen GLB-Dateien aufgebaut. Dieses Modell ist bewusst als Knochenbestand gekennzeichnet und ersetzt weder den geplanten Human-Atlas-Adapter noch einen vollständigen Gewebe-/Organatlas.
+
+### Katalog und Quelle
+
+- models/skeleton-catalog.json erfasst 179 direkte GLB-Dateien aus models/adult_male/.
+- Die Einträge sind den neun sichtbaren Regionen Schädel, Wirbelsäule, Brustkorb, Schultergürtel, Arme, Hände, Becken, Beine und Füße zugeordnet.
+- Die untersuchten GLB-Metadaten führen als Quelle das overview-skeleton.glb des Projekts yamz8/human-body-simulator, Commit e6570d72bc74f044439798e8503d02e91b87b1ea, mit Lizenzangabe CC BY-SA 4.0.
+- Die GLB-Extras dokumentieren getrennte Bone_ID-Meshes, entfernte Normal-Texturen und teilweise gespiegelte linke Strukturen. Die Quellenangabe und Lizenz müssen in der UI und bei jeder Weiterverteilung sichtbar bleiben.
+
+### Technische Integrationsentscheidung
+
+Der neue Laufzeitbaustein HalDo/apps/anatomy/skeleton-atlas.js lädt den Katalog lokal und setzt jede GLTF-Szene unverändert in eine ihrer anatomischen Regionsgruppen ein. Die einzelnen GLB-Szenen werden weder neu zentriert noch einzeln skaliert. Die Kamera wird ausschließlich auf die gemeinsame Gesamtgruppe ausgerichtet. Damit wird der im GLB-Quellraumaudit beschriebene gemeinsame Koordinatenraum respektiert.
+
+Der vorhandene Einzelmodell-Viewer unter HalDo/apps/anatomy/haldo-anatomy.js bleibt als eigener Inspektor erreichbar. Die sichtbare Anatomy-App startet nun über H.Anatomy3D.open3D() die zusammengesetzte Knochenreferenz. Suche, Auswahl, Hervorhebung, Isolation, neun Regions-Layer, Reset und Vollbild sind im neuen Viewer vorgesehen.
+
+### Unveränderte Freigabegrenzen
+
+- Die 179 Dateien sind ein erwachsener männlicher Knochen-Referenzsatz, keine 179 unabhängig validierten Patienten-/Spenderprofile.
+- Das Modell ist kein vollständiger Weichteil-, Muskel-, Haut-, Organ-, Gefäß- oder Nervenatlas.
+- Die weiblichen GLBs bleiben eine getrennte Referenz. Die bisherige Stichprobe belegt für mindestens einzelne Assets eine proportionale Ableitung aus männlichen GLBs; daraus darf keine unabhängig validierte weibliche Gesamtanatomie abgeleitet werden.
+- Kinder-, Säuglings- und Neugeborenenmodelle sind nicht vorhanden und bleiben nicht freigegeben.
+- Gemeinsamer Quellraum bedeutet noch keine fachlich bestätigte Gelenkpassung, klinische Maßhaltigkeit oder vollständige Anatomie.
+
+### Abnahme in diesem Schritt
+
+Die Integration erhält eigene Contracts für alle 179 lokalen Pfade, eindeutige IDs, Quellen-/Lizenzfelder, unveränderte Quelltransforms, Launcher-Übergabe, vollständiges Laden, WebGL-Anzeige, Suche, Auswahl, Isolation und Regions-Layer. Der Status bleibt PARTIAL, bis die tatsächlichen Browserläufe grün sind und die zusätzliche fachliche Registrierung überprüft wurde. Der Human-Atlas-Binäradapter, seine 30 Chunks und die vollständige Schicht-/Organabdeckung bleiben separate nächste Arbeitspakete.
