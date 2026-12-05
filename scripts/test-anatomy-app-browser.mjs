@@ -162,7 +162,7 @@ try {
     'Camera reset must not switch the source-space view into a per-model transform path');
 
   // Returning to a single GLB uses the existing preview path only.
-  await selector.selectOption(firstModelPath);
+  await root.locator('[data-model-load]').click();
   await page.waitForFunction((expectedPath) => {
     const info = document.querySelector('.hdx-root [data-model-info]');
     const state = document.querySelector('.hdx-root [data-anatomy-status]');
