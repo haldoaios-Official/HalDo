@@ -268,6 +268,17 @@ export function validateLandmarkExport(payload, options = {}) {
         if (!Array.isArray(evidence.viewportSizePx) || evidence.viewportSizePx.length !== 2 ||
             !evidence.viewportSizePx.every(value => Number.isFinite(value) && value > 0)) {
           addError(errors, prefix + '.pickEvidence.viewportSizePx', 'Die tatsächliche Viewport-Größe fehlt.');
+        } else if (Array.isArray(evidence.pointerOffsetPx) && evidence.pointerOffsetPx.length === 2 &&
+                   evidence.pointerOffsetPx.every(Number.isFinite) &&
+                   Array.isArray(evidence.pointerNdc) && evidence.pointerNdc.length === 2 &&
+                   evidence.pointerNdc.every(Number.isFinite)) {
+          const [pixelX,pixelY] = evidence.pointerOffsetPx;
+          const [width,height] = evidence.viewportSizePx;
+          const expectedNdc = [2*pixelX/width-1, 1-2*pixelY/height];
+          if (Math.abs(expectedNdc[0]-evidence.pointerNdc[0])>NUMERIC_CONSISTENCY_TOLERANCE ||
+              Math.abs(expectedNdc[1]-evidence.pointerNdc[1])>NUMERIC_CONSISTENCY_TOLERANCE) {
+            addError(errors, prefix + '.pickEvidence.pointerNdc', 'Normierter Klickpunkt stimmt nicht mit Pixelposition und Viewportgröße überein.');
+          }
         }
         if (!isFiniteVector3(evidence.cameraPositionWorld) ||
             !Array.isArray(evidence.cameraQuaternionWorld) ||
@@ -275,6 +286,19 @@ export function validateLandmarkExport(payload, options = {}) {
             !evidence.cameraQuaternionWorld.every(Number.isFinite) ||
             !isFiniteMatrix4(evidence.cameraProjectionMatrix)) {
           addError(errors, prefix + '.pickEvidence', 'Weltposition, Quaternion und Projektionsmatrix der Kamera fehlen.');
+        }
+        if (!Number.isFinite(point.hitDistance) || point.hitDistance < 0) {
+          addError(errors, prefix + '.hitDistance', 'Die nichtnegative Entfernung entlang des tatsächlichen Raycasts fehlt.');
+        } else if (isFiniteVector3(point.sourcePosition) &&
+                   isFiniteVector3(evidence.rayOriginWorld) &&
+                   isFiniteVector3(evidence.rayDirectionWorld)) {
+          const rayPoint = [0,1,2].map(axis =>
+            evidence.rayOriginWorld[axis] + evidence.rayDirectionWorld[axis] * point.hitDistance
+          );
+          if (rayPoint.some((value,axis) => Math.abs(value-point.sourcePosition[axis]) >
+              NUMERIC_CONSISTENCY_TOLERANCE * Math.max(1,Math.abs(value),Math.abs(point.sourcePosition[axis])))) {
+            addError(errors, prefix + '.hitDistance', 'Ray-Ursprung + Ray-Richtung × Trefferentfernung stimmt nicht mit dem Mesh-Trefferpunkt überein.');
+          }
         }
       }
       if (!isFiniteVector3(point.surfaceNormalSource)) {
