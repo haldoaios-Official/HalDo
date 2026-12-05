@@ -38,7 +38,7 @@ function addError(errors, path, message) {
 
 function gitBlobSha(bytes) {
   return createHash('sha1')
-    .update(Buffer.from('blob ' + bytes.length + '\\0'))
+    .update(Buffer.from('blob ' + bytes.length + String.fromCharCode(0)))
     .update(bytes)
     .digest('hex');
 }
