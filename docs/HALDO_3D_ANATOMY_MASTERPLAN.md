@@ -445,7 +445,7 @@ Der direkte HalDo-3D-Anatomie-Start soll nicht länger nur einen einzelnen Halsw
 
 - models/skeleton-catalog.json erfasst 179 direkte GLB-Dateien aus models/adult_male/.
 - Die Einträge sind den neun sichtbaren Regionen Schädel, Wirbelsäule, Brustkorb, Schultergürtel, Arme, Hände, Becken, Beine und Füße zugeordnet.
-- Die untersuchten GLB-Metadaten führen als Quelle das overview-skeleton.glb des Projekts yamz8/human-body-simulator, Commit e6570d72bc74f044439798e8503d02e91b87b1ea, mit Lizenzangabe CC BY-SA 4.0.
+- Die GLB-Extras enthalten einen älteren Quellverweis auf yamz8/human-body-simulator mit source_commit e6570d72bc74f044439798e8503d02e91b87b1ea. Diese Revision ließ sich im aktuellen Upstream-Repository nicht auflösen. Das derzeit erreichbare Upstream-README nennt das Skeleton als Open3Dmodel (Open3Dmodel Create / anatomytool.org) und bestätigt CC BY-SA 4.0. Der neue Katalog verwendet deshalb die tatsächlich erreichbare Upstream-Datei auf main, führt den alten Extras-Wert nur als ungeklärte historische Metadatenangabe und kennzeichnet den darin enthaltenen SHA-256-Wert ausdrücklich als nicht unabhängig neu berechnet.
 - Die GLB-Extras dokumentieren getrennte Bone_ID-Meshes, entfernte Normal-Texturen und teilweise gespiegelte linke Strukturen. Die Quellenangabe und Lizenz müssen in der UI und bei jeder Weiterverteilung sichtbar bleiben.
 
 ### Technische Integrationsentscheidung
