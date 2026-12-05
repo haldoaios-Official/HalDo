@@ -163,6 +163,10 @@ try {
   const sourceAxisButtons=root.locator('[data-source-axis]');
   assert.equal(await sourceAxisButtons.count(),6,'Exactly six mathematical source-axis views must be available');
 
+  // Suppress only transient DOM notifications/status labels in these screenshots.
+  // This is a test-page stylesheet; it does not alter the HalDo app source or GLB scene.
+  await page.addStyleTag({content:'#toasts,.hdx-anatomy-status{visibility:hidden!important;}'});
+
   // Capture an isolated, downloadable visual preview from the actual loaded GLB meshes.
   // This is a browser screenshot only: no landmark is clicked and no coordinates are created.
   const sourceViewEvidence = async (label,expectedAxis) => {
@@ -218,6 +222,7 @@ try {
     annotationMarkerCount:Number(await anatomyHost.getAttribute('data-haldo-annotation-marker-count')),
     noLandmarkClickPerformed:true,
     noCoordinatesCreated:true,
+    transientUiOverlaysHiddenForPreview:true,
     registrationStatus:'not-registered',
     anatomicalApproval:false,
     screenshots:previewScreenshots
