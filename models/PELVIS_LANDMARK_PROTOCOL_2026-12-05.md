@@ -2,52 +2,68 @@
 **Dokument-ID:** `haldo-pelvis-point-protocol-2026-12-05-v1`  
 **Profil:** `adult_male`  
 **Quellregion:** `adult_male_pelvis`  
-**Status:** vorläufige Arbeitsdefinitionen; keine anatomische Freigabe; keine Registrierung
+**Aktiver Arbeitsschritt:** ausschließlich linke ASIS  
+**Status:** vorläufige manuelle Oberflächenannotation; ungeprüft; keine anatomische Freigabe; keine Registrierung
 
-## Zweck und Grenze
+## 1. Zweck und Grenze
 
-Dieses Protokoll legt fest, welche der zehn bisherigen UI-Einträge aktuell als einzelne Oberflächenpunkte erfasst werden dürfen. Es enthält **keine Koordinaten** und behauptet nicht, dass die Landmarken bereits am HalDo-GLB gefunden oder bestätigt wurden.
+Dieses Protokoll enthält keine Koordinaten. Es legt fest, was am Original-GLB gesucht wird und welche Quelldatei tatsächlich vorliegt. Es behauptet nicht, dass die linke ASIS bereits im Mesh gefunden oder bestätigt wurde.
 
-Die vier ASIS-/PSIS-Einträge erhalten eine vorläufige, zitierbare geometrische Definition und dürfen für manuelle Raycast-Aufnahmen freigeschaltet werden. Die Aufnahme ist nur ein reproduzierbarer Rohdaten-Schritt. Erst eine unabhängige fachliche Prüfung darf später bestätigen, dass der angeklickte Ort tatsächlich der gemeinten anatomischen Landmarke entspricht.
+Der erste aktive Punkt ist die **linke Anterior Superior Iliac Spine (ASIS)**. Der ausgewählte Kandidat bleibt ein manueller Raycast-Treffer und muss anschließend anatomisch geprüft werden. Der Klickpunkt ist nicht automatisch korrekt, nur weil der Strahl ein Mesh trifft.
 
-## Punktkandidaten mit vorläufiger Definition
+## 2. Menschliche Punktdefinition: linke ASIS
 
-| Kandidat | Quell-Mesh | Vorläufige geometrische Definition | Definition-ID | Status |
-|---|---|---|---|---|
-| Linke ASIS | `left_coxal.glb` | Anteriorster Punkt am lateralen Ende des Darmbeinkamms | `ASIS-ANT-01` | manuell erfassbar, ungeprüft |
-| Rechte ASIS | `right_coxal.glb` | Anteriorster Punkt am lateralen Ende des Darmbeinkamms | `ASIS-ANT-01` | manuell erfassbar, ungeprüft |
-| Linke PSIS | `left_coxal.glb` | Superomedialster Punkt am hinteren Darmbeinkamm | `PSIS-POST-01` | manuell erfassbar, ungeprüft |
-| Rechte PSIS | `right_coxal.glb` | Superomedialster Punkt am hinteren Darmbeinkamm | `PSIS-POST-01` | manuell erfassbar, ungeprüft |
+Als primäre Referenz dient Reynolds, Snow und Young, *Spatial Geometry of the Human Pelvis* (Federal Aviation Administration, Office of Aviation Medicine, Report AM-82-09, 1982), Appendix A, **Left Iliospinale, Summum 201–203**.
 
-Die Lage der ASIS am vorderen Ende und der PSIS am hinteren Ende des Darmbeinkamms wird in menschlichen Anatomie-Lehrquellen beschrieben. Die präzisere geometrische Formulierung „anterior-most“ bzw. „superomedial-most“ folgt einer publizierten 3D-Landmarkentabelle. Deren Studie untersuchte Carnivoren, nicht den vorliegenden menschlichen HalDo-Datensatz. Deshalb ist diese Geometrie ausdrücklich eine **vorläufige Operationalisierung**, die gegen das konkrete menschliche Original-Mesh fachlich bestätigt werden muss – keine automatisch übertragene Validierung.
+Die Studie beschreibt zunächst die osteometrische Positionierung: Das linke Hüftbein liegt auf seiner medialen Fläche; Darmbeinschaufel und Schambeinfuge liegen auf der horizontalen Messfläche. Der obere Rand des Darmbeinkamms berührt eine vertikale Platte; der vordere Rand des Darmbeinkamms und das Schambein berühren die zweite vertikale Platte. Die Landmarke „Iliospinale, Summum“ – die ASIS – ist der Punkt am vorderen Rand des Darmbeinkamms, der die vertikale Platte berührt. Wenn eine größere Kontaktfläche entsteht, wird deren Mittelpunkt verwendet.
 
-## Zurückgestellte Oberflächen- und Regionskandidaten
+**Digitale Arbeitsinterpretation für HalDo:** Gesucht wird die sichtbare knöcherne Oberflächenstelle am vorderen Rand des Darmbeinkamms, die dieser definierten Kontaktstelle entspricht. Die Studie verlangt eine standardisierte osteometrische Knochenpositionierung; der HalDo-Raycaster simuliert diese Messplatten nicht und berechnet die Kontaktstelle nicht automatisch. Daher bleibt der manuelle Klick ausdrücklich eine **vorläufige visuelle Annotation**, bis eine fachkundige Prüfung bestätigt, dass tatsächlich der definierte Punkt getroffen wurde.
 
-| Bisheriger Eintrag | Grund der Sperre | Erforderliche nächste Klärung |
+NCBI Bookshelf/StatPearls beschreibt die ASIS ergänzend als den am weitesten anterior gelegenen Abschnitt des Darmbeinkamms und als Ansatzregion von Sartorius und Leistenband. Das stützt die anatomische Region, ersetzt aber nicht die oben genannte operationalisierte Punktdefinition.
+
+## 3. Kritischer Quellenbefund: linkes GLB ist spiegelbildlich abgeleitet
+
+Die tatsächlich gepinnte Datei `models/adult_male/left_coxal.glb` (Git-Blob-SHA `6174d3c4ecab542eb42f4e592d0b3f787cc853c5`) enthält im GLB-eigenen JSON:
+- Root-Extra `mirrored_from_right: true`
+- Root-Extra `bone_id: left_coxal`
+- Kindknotenname `Hip bone.r`
+- originale Knoten-Skalierung `[-1, 1, 1]`
+
+Das bedeutet: Die linke Hüftbein-Geometrie ist in dieser Quelldatei spiegelbildlich aus dem rechten Hüftbein abgeleitet. Der HalDo-Viewer verändert diese Quelltransformation nicht; er übernimmt sie aus der GLB-Hierarchie. Die Datei ist eine echte, gehashte Quell-Datei, aber **kein unabhängig beobachtetes linkes Präparat**.
+
+Folgen:
+1. Eine linke ASIS-Koordinate aus dieser Datei muss als `mirrored-from-right` gekennzeichnet bleiben.
+2. Sie darf nicht als unabhängige linksseitige Anatomie oder als Beleg natürlicher bilateraler Asymmetrie ausgegeben werden.
+3. Das negative X-Vorzeichen bzw. die Spiegel-Skalierung darf nicht entfernt, kompensiert oder durch eine zusätzliche App-Transformation überschrieben werden.
+4. Eine anatomische Prüfung muss ausdrücklich beurteilen, ob die spiegelbildliche Kontur eine hinreichende Arbeitsgrundlage für eine linke Landmarken-Übung ist. Falls nicht, wird der Punkt zurückgestellt, bis eine unabhängige linke Quelle verfügbar ist.
+
+## 4. Arbeitsreihenfolge und Sperren
+
+| Reihenfolge | Punkt | Aktueller Status |
 |---|---|---|
-| Linke/rechte Symphysenregion | Eine Fläche ist kein einzelner Punkt. Publizierte Definitionen nennen z. B. den obersten bzw. untersten Punkt am medialsten Bereich der Symphyse; die bisherige linke/rechte Benennung legt nicht fest, welcher davon gemeint ist. | Menschliche Referenzdefinition wählen und eindeutig auf die getrennten linken/rechten Quell-Meshes abbilden. |
-| Linke/rechte aurikuläre Fläche des Darmbeins | Die Facette ist eine ausgedehnte, individuell variierende Gelenkfläche. Ein einzelner Klickpunkt ist ohne benanntes Oberflächenmerkmal nicht reproduzierbar. | Einen konkreten publizierten Facettenpunkt und seine Konstruktionsmethode festlegen; Referenzlinie und Orientierung dokumentieren. |
-| Linke/rechte aurikuläre Fläche des Kreuzbeins | Die sakrale Gegenfläche darf nicht einfach mit einer iliakalen Punktdefinition gleichgesetzt werden. | Eigenständige sakrale Punktdefinition und nachvollziehbare Gegenflächen-Zuordnung festlegen. |
+| 1 | Linke ASIS / Left Iliospinale, Summum | einziger aktiver manueller Erfassungskandidat; spiegelbildlich abgeleitete Quelle; ungeprüft |
+| 2 | Rechte ASIS / Right Iliospinale, Summum | gesperrt bis zur Dokumentation und Prüfung des linken ASIS-Schritts |
+| 3 | Linke PSIS / posteriore Iliocristale | gesperrt |
+| 4 | Rechte PSIS / posteriore Iliocristale | gesperrt |
+| später | Symphysen- und aurikuläre Flächen | Regionen; gesperrt, bis je ein reproduzierbares Punkt-/Flächenverfahren definiert wurde |
 
-Eine Humanstudie zur aurikulären Fläche beschreibt ein konkretes Schema aus elf Punkten (a–k), das erst nach Definition einer Tangente an der posterioren Facettenbegrenzung und weiterer geometrischer Konstruktionen bestimmt wird. Das belegt gerade, weshalb ein unbestimmter Klick „auf die aurikuläre Fläche“ kein hinreichend definierter Punkt ist. Das veröffentlichte Verfahren bezog sich auf die iliakale Fläche und eine untersuchte Männer-Stichprobe; es wird hier nicht ohne Prüfung auf die sakrale Seite oder andere Profile übertragen.
+Die FAA-Studie definiert die posteriore Iliocristale (PSIS) als Punkt am hinteren Rand des Darmbeinkamms, der bei standardisierter Osteometrie die vertikale Platte berührt; bei breiter Kontaktzone wird deren Mittelpunkt verwendet. Diese Referenz wird für die spätere PSIS-Arbeit aufbewahrt. Sie ist kein Grund, die PSIS bereits im aktuellen Schritt zu erfassen.
 
-## Erfassungsregeln
+## 5. Technische Erfassungsregeln
 
-1. Nur die vier oben definierten ASIS-/PSIS-Punktkandidaten sind im aktuellen Protokoll für manuelle Aufnahme freigegeben. Die sechs Regionskandidaten bleiben in der UI sichtbar, aber technisch gesperrt.
-2. Erfassung nur im Vier-Mesh-Becken-Quellraummodus. Der Raycast muss das erwartete Original-Mesh treffen. Ein Treffer auf einem anderen Mesh wird verworfen.
-3. Der gespeicherte Punkt stammt ausschließlich aus dem tatsächlichen Raycast-Schnitt mit dem sichtbaren Mesh. Keine Schätzung, kein Mittelpunkt, keine Bounding-Box-Ableitung, kein Snap auf eine erfundene Position und keine automatische Landmarkenerkennung.
-4. Jeder Datensatz speichert Protokoll-ID und Definitions-ID zusammen mit GLB-Pfad, Git-Blob-ID, Quell- und Mesh-Koordinaten, Meshmatrix, Dreiecksbezug, Normalenvektor und Zeitstempel.
-5. Status bleibt `unreviewed`; `anatomicalConfirmation=false`; `registrationStatus=not-registered`; `transformComputed=false`.
-6. Vor einer fachlichen Bestätigung ist die sichtbare Oberfläche aus mehreren Ansichten zu prüfen. Mesh-Nähte, Artefakte, beschädigte bzw. fehlende Geometrie und unklare Konturen führen zur Zurückstellung statt zu einer geratenen Markierung.
-7. Eine unabhängige anatomische Prüfung muss Definition, Seite, Knochenzuordnung und konkrete Meshstelle dokumentieren. Ein bestandener JSON-/Matrix-Validator ist nur ein technischer Konsistenznachweis, kein anatomisches Gutachten.
-8. Erst nachdem passende Landmarken auf allen beteiligten Quellprofilen tatsächlich erfasst und fachlich bestätigt wurden, darf ein separater Registrierungsplan erstellt werden. Bis dahin werden keine Transformationsmatrizen berechnet.
+1. Nur `left_asis` ist derzeit capture-enabled. Kein anderer Punkt darf über die UI oder den JSON-Validator in diesem Arbeitsschritt angenommen werden.
+2. Erfassung nur im Vier-Mesh-Becken-Quellraummodus. Der Raycast muss das Mesh `left_coxal` treffen. Jeder andere Treffer wird verworfen.
+3. Der Punkt stammt ausschließlich aus einem tatsächlichen Raycast-Schnitt mit einem sichtbaren Dreieck der geladenen GLB-Geometrie. Keine Schätzung, kein Bounding-Box-Extrem, kein automatisch bestimmter Schwerpunkt, kein Snap und keine vorbefüllten Koordinaten.
+4. Für den Nachweis werden zusätzlich zu Quell-/Mesh-Koordinate und `meshMatrixWorld` die drei tatsächlichen Dreiecks-Vertexpositionen, ihre baryzentrischen Gewichte, der Dreiecks-/Vertexindex, der Ray-Ursprung und die Ray-Richtung, die Kamerapose und der Viewport-Klick gespeichert. Damit kann ein Validator prüfen, ob der Punkt wirklich auf dem protokollierten Dreieck liegt und ob Mesh- und Quellkoordinaten zueinander passen.
+5. Die Quelle wird im Export als `mirrored-from-right` mit `independentLeftSpecimen: false` dokumentiert. Die Quellhierarchie und deren Skalierung bleiben unverändert.
+6. Status bleibt `unreviewed`; `anatomicalConfirmation=false`; `registrationStatus=not-registered`; `transformComputed=false`.
+7. Aus mehreren Ansichten ist zu prüfen, ob der Treffer dem vorderen Rand des Darmbeinkamms und der definierten ASIS-Region entspricht. Unklare Konturen, Artefakte, Nähte oder die nicht hinreichend plausible Spiegelableitung führen zur Zurückstellung statt zu einem geratenen Punkt.
+8. Eine unabhängige anatomische Prüfung dokumentiert Punktdefinition, Seite, Knochenzuordnung, Spiegel-Herkunft, sichtbare Meshstelle und fachliche Begründung. Ein bestandener JSON-/Matrix-/Dreieck-Validator ist nur ein technischer Konsistenznachweis, kein anatomisches Gutachten.
+9. Erst nach fachlicher Prüfung der linken ASIS darf der nächste Schritt – rechte ASIS – freigeschaltet werden. Vor dieser Prüfung gibt es weder eine bilaterale ASIS-Paarung noch eine Registrierungsberechnung.
 
-## Quellen und Anwendungsgrenzen
+## 6. Quellen
 
-- OpenStax, *Anatomy and Physiology*, Abschnitt 8.3 „The Pelvic Girdle and Pelvis“: beschreibt die ASIS als vorderes Ende des Darmbeinkamms und die PSIS als hinteres Ende. <https://openstax.org/books/anatomy-and-physiology/pages/8-3-the-pelvic-girdle-and-pelvis>
-- NCBI Bookshelf, *Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis)*: beschreibt ASIS und PSIS als klinisch palpierbare Landmarken. <https://www.ncbi.nlm.nih.gov/books/NBK519524/>
-- Lewton et al. (2020), *The effects of phylogeny, body size, and locomotor behavior on the three-dimensional shape of the pelvis in extant carnivorans*, PeerJ 8:e8574, DOI: <https://doi.org/10.7717/peerj.8574>, Tabelle 2, Landmarken L1 (ASIS) und L4 (PSIS). Die Studie ist vergleichend-zoologisch (Carnivora); ihre präzisen Punktformulierungen werden hier nur als vorläufige geometrische Operationalisierung verwendet.
-- Waltenberger et al. (2021), *Three-dimensional surface scanning methods in osteology: A topographical and geometric morphometric comparison*, American Journal of Physical Anthropology, DOI: <https://doi.org/10.1002/ajpa.24204>: vergleicht 3D-Oberflächen und Landmarken an menschlichen Becken und dokumentiert methodenabhängige Grenzen der Meshqualität.
-- Nishi et al. (2017), *Three-dimensional morphological analysis of the human sacroiliac joint*, Journal of Anatomy 232:238–249, DOI: <https://doi.org/10.1111/joa.12765>: beschreibt das a–k-Punktverfahren für die iliakale aurikuläre Fläche; kein pauschaler Freibrief für beliebige Klickpunkte oder die sakrale Gegenfläche.
+- Reynolds HM, Snow CC, Young JW. 1982. *Spatial Geometry of the Human Pelvis*. Federal Aviation Administration, Office of Aviation Medicine, Technical Report AM-82-09. Appendix A, printed p. 13–14: Right/Left Iliospinale, Summum (ASIS) and Iliocristale, Posterior (PSIS). <https://www.faa.gov/sites/faa.gov/files/data_research/research/med_humanfacs/oamtechreports/AM82-09.pdf>
+- Wobser AM, Adkins Z, Wobser RW. *Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis)*. StatPearls/NCBI Bookshelf, updated 24 July 2023: ASIS is the most anterior part of the iliac crest. <https://www.ncbi.nlm.nih.gov/books/NBK519524/>
 
-**Freigabegrenze:** Dieses Dokument legt eine Erfassungsmethode fest. Es bestätigt weder einen Punkt auf einem konkreten Mesh noch anatomische Korrektheit, Registrierbarkeit oder eine fertige 3D-Anatomie.
+**Freigabegrenze:** Dieses Dokument legt eine menschliche Referenzdefinition und einen Erfassungsweg fest. Es bestätigt weder einen Punkt auf dem konkreten HalDo-Mesh noch eine unabhängige linke Anatomie, Registrierbarkeit oder eine fertige 3D-Anatomie.
