@@ -51,5 +51,30 @@ const wrongDecisionResult = validateLandmarkReview(wrongDecision, {}, '0'.repeat
 assert.ok(wrongDecisionResult.errors.some(message => message.includes('candidate-supported')),
   'The review gate must reject generic approval states');
 
+const unsupported = structuredClone(premature);
+unsupported.assessment.faaAsisOperationalDefinitionMatches = false;
+const unsupportedResult = validateLandmarkReview(unsupported, {}, '0'.repeat(64), { verifySourceFiles: false });
+assert.ok(unsupportedResult.errors.some(message => message.includes('positive Bewertung aller sechs Prüffragen')),
+  'A candidate-supported decision must fail when even one assessment answer is negative');
+
+const pathTraversal = structuredClone(premature);
+pathTraversal.evidenceImages = [
+  { sourceAxis: '+X', path: '../outside.png', sha256: '0'.repeat(64) },
+  { sourceAxis: '-X', path: 'missing-one.png', sha256: '0'.repeat(64) },
+  { sourceAxis: '+Y', path: 'missing-two.png', sha256: '0'.repeat(64) }
+];
+const traversalResult = validateLandmarkReview(pathTraversal, {}, '0'.repeat(64), {
+  verifySourceFiles: false,
+  evidenceRoot: process.cwd()
+});
+assert.ok(traversalResult.errors.some(message => message.includes('darf das Evidence-Verzeichnis nicht verlassen')),
+  'Screenshot evidence paths must reject directory traversal');
+
+const mirrorUnacknowledged = structuredClone(premature);
+mirrorUnacknowledged.reviewer.attestsMirrorOriginConsidered = false;
+const mirrorResult = validateLandmarkReview(mirrorUnacknowledged, {}, '0'.repeat(64), { verifySourceFiles: false });
+assert.ok(mirrorResult.errors.some(message => message.includes('Spiegelherkunft des linken GLB')),
+  'A reviewer must explicitly acknowledge the mirrored-left source limitation');
+
 console.log('HalDo landmark-review negative-contract tests: PASS');
 console.log('No capture coordinates, synthetic mesh points, or screenshot fixtures were created.');
