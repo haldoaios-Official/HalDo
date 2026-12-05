@@ -54,7 +54,17 @@ try{
   await page.evaluate(() => window.HalDo.WelcomeExperience.close());
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
 
-  await page.evaluate(()=>window.HalDo.Arztbuch.open());
+  const pinnedArztbuch=page.locator('[data-haldo-pinned-app="arztbuch"]');
+  await pinnedArztbuch.waitFor({state:'visible',timeout:10000});
+  assert.match(await pinnedArztbuch.innerText(),/HalDo Arztbuch Pro Max Professionell/,
+    'The encrypted Arztbuch must be visible by its full name in the main sidebar');
+  await pinnedArztbuch.click();
+  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
+  await appWelcome.waitFor({state:'visible',timeout:10000});
+  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo Arztbuch Pro Max Professionell/,
+    'The Arztbuch welcome must show the full product name');
+  await appWelcome.click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   const root=page.locator('.hdp154-root').last();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
   // The OS startup welcome may be scheduled after the app module is ready.
