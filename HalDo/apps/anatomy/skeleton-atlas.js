@@ -4,7 +4,9 @@ var H=window.HalDo=window.HalDo||{};
 if(!H.Win||!H.Anatomy3D||H.AnatomySkeleton)return;
 
 var CATALOG_URL='./models/skeleton-catalog.json';
-var SOURCE_URL='https://github.com/yamz8/human-body-simulator/blob/e6570d72bc74f044439798e8503d02e91b87b1ea/public/models/overview-skeleton.glb';
+var SOURCE_URL='https://github.com/yamz8/human-body-simulator/blob/main/public/models/overview-skeleton.glb';
+var LICENSE_URL='https://creativecommons.org/licenses/by-sa/4.0/legalcode';
+var ATTRIBUTION_URL='https://anatomytool.org/open3dmodel-create';
 var DECODER_URL='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/';
 var REGIONS={
   skull:{label:'Schädel',icon:'💀'},
@@ -102,7 +104,7 @@ function mount(root){
  '@media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
  '</style>';
  root.innerHTML=style+
- '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 179 einzelne lokale GLB-Dateien · gemeinsamer Quellraum</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Human Body Simulator · overview-skeleton.glb</a> · Lizenzangabe in den GLB-Metadaten: CC BY-SA 4.0</div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
+ '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 179 einzelne lokale GLB-Dateien · gemeinsamer Quellraum</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
  '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button></div>'+
  '<div class="hsa-layout"><aside class="hsa-side"><section class="hsa-panel"><h3>Knochenregionen sichtbar</h3><div class="hsa-regions" data-hsa-regions></div></section><section class="hsa-panel hsa-parts"><h3>Einzelne Knochen / Mesh-Teile <span class="hsa-muted" data-hsa-count></span></h3><div data-hsa-parts><div class="hsa-muted">Katalog wird geladen …</div></div></section></aside>'+
  '<div class="hsa-stage" data-hsa-stage><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div></div>'+
