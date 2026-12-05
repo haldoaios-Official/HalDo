@@ -25,7 +25,7 @@ const anatomy = anatomyRuntime.slice(moduleStart, moduleEnd);
 
 assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Arztbuch open() must keep its overview default');
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
-assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max':'HalDo Arztbuch Pro Max';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
+assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Teilansicht · ${modelPaths.length} Knochenmodelle'), 'The app must disclose the limited current model selection instead of claiming full readiness');
 assert.ok(anatomy.includes('einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.'), 'The current anatomy content boundary must be visible in the model view');
 assert.ok(anatomy.includes('Lerntexte, keine 3D-Organmodelle.'), 'Organ learning cards must not be presented as 3D models');
@@ -33,7 +33,7 @@ assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',
 assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
-assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
+assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
 assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');
 assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 dispatcher must prefer the real 3D viewer over the generic factory fallback');
 assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');

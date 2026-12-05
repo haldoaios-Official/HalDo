@@ -288,6 +288,14 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 @media(max-width:620px){.hdx-two{grid-template-columns:1fr}.hdx-video-grid{grid-template-columns:1fr}.hdx-setting-row{grid-template-columns:1fr}.hdx-anatomy-view{height:320px}.hdx-chat-list{max-height:140px}}
 @media(prefers-reduced-motion:reduce){.hdx-face,.hdx-holo-ring,.hdx-pupil{animation:none!important}}
 </style>
+<style id="haldo-pinned-health-apps-style">
+#sidebar .hdx-pinned-heading{padding:9px 12px 3px;color:var(--text);font-size:9px;font-weight:800;letter-spacing:.14em;opacity:.58}
+#sidebar button.hdx-pinned-launch{width:100%;min-height:54px;padding:9px 10px;text-align:left;justify-content:flex-start;align-items:center;gap:8px;color:var(--text);font:inherit;border:1px solid rgba(0,229,255,.28);background:linear-gradient(110deg,rgba(0,229,255,.11),rgba(180,120,255,.08));}
+#sidebar button.hdx-pinned-launch .hdx-pinned-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;line-height:1.2}
+#sidebar button.hdx-pinned-launch strong{font-size:10px;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+#sidebar button.hdx-pinned-launch small{font-size:9px;font-weight:500;line-height:1.25;opacity:.66}
+#sidebar button.hdx-pinned-launch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
 
 </head>
 <body>
@@ -310,6 +318,13 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 <div id="sidebar">
   <div class="side-item" data-nav="home"><span class="icon">🏠</span><span>Home</span></div>
   <div class="side-item" data-nav="apps"><span class="icon">📱</span><span>Apps</span></div>
+  <div class="hdx-pinned-heading">DIREKT STARTEN</div>
+  <button type="button" class="side-item hdx-pinned-launch" data-haldo-pinned-app="arztbuch" title="HalDo Arztbuch Pro Max Professionell öffnen" aria-label="HalDo Arztbuch Pro Max Professionell öffnen">
+    <span class="icon" aria-hidden="true">🩺</span><span class="hdx-pinned-copy"><strong>HalDo Arztbuch Pro Max Professionell</strong><small>Verschlüsselter Gesundheits-Tresor</small></span>
+  </button>
+  <button type="button" class="side-item hdx-pinned-launch" data-haldo-pinned-app="anatomy" title="HalDo 3D Anatomie Pro Max Professionell öffnen" aria-label="HalDo 3D Anatomie Pro Max Professionell öffnen">
+    <span class="icon" aria-hidden="true">🦴</span><span class="hdx-pinned-copy"><strong>HalDo 3D Anatomie Pro Max Professionell</strong><small>Interaktiver 3D-Viewer · Teilansicht</small></span>
+  </button>
   <div class="side-item" data-nav="system"><span class="icon">⚙️</span><span>System</span></div>
   <div class="side-item" data-nav="chat"><span class="icon">💬</span><span>Chat</span></div>
   <div class="side-item" data-nav="files"><span class="icon">📁</span><span>Files</span></div>
@@ -592,8 +607,8 @@ HalDo.Registry = (() => {
     {id:'video-studio', n:'Video Studio', i:'🎬'},
     {id:'api-keys', n:'API Key Manager', i:'🔐'},
     {id:'settings', n:'Einstellungen A–Z', i:'⚙️'},
-    {id:'arztbuch', n:'🩺 Arztbuch', i:'🩺'},
-    {id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'},
+    {id:'arztbuch', n:'HalDo Arztbuch Pro Max Professionell', i:'🩺'},
+    {id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'},
     {id:'navigation', n:'🧭 Navigation', i:'🧭'},
     {id:'wlan-bt', n:'📶 WLAN/Bluetooth', i:'📶'},
     {id:'email', n:'HalDo E-Mail', i:'✉️'},
@@ -11074,7 +11089,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
 
 <!-- ================================================================
      HALDO AI OS PRO MAX — ZWEIER-PAKET v154
-     Apps: HalDo Fahrschule Pro + HalDo Arztbuch Pro
+     Apps: HalDo Fahrschule Pro + HalDo Arztbuch Pro Max Professionell
      HalDo AI Lerncoach · Voice Hub · Cyborg TTS · lokale Speicherung
      ================================================================ -->
 <style id="haldo-v154-app-styles">
@@ -11450,7 +11465,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       currentRoot=null;currentWindowId=null;
       tab='overview';editingId=null;
       var rootId=uid('hdp154-medical');
-      currentWindowId=H.Win.open('🩺 HalDo Arztbuch Pro','<div class="hdp154-root" id="'+esc(rootId)+'"></div>',{w:690,h:800});
+      currentWindowId=H.Win.open('🩺 HalDo Arztbuch Pro Max Professionell','<div class="hdp154-root" id="'+esc(rootId)+'"></div>',{w:690,h:800});
       window.setTimeout(function(){
         var root=document.getElementById(rootId);
         if(root&&root.isConnected)mount(root);
@@ -11463,7 +11478,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
       var exists=!!storeGet(KEY,null),minimum=exists?8:12;
-      root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
+      root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
         '<div class="hdp154-panel"><div class="hdp154-question">'+(exists?'Tresor entsperren':'Neuen verschlüsselten Tresor erstellen')+'</div>'+
         '<p class="hdp154-muted">Deine Einträge bleiben in diesem Browser gespeichert. Vor dem Speichern werden sie mit AES-GCM verschlüsselt. Halte dein Passwort geheim und erstelle regelmäßig eine verschlüsselte Sicherung.</p>'+
         '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens '+minimum+' Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="'+minimum+'" maxlength="160" autocomplete="current-password" required placeholder="Dein privates Passwort">'+
@@ -11565,7 +11580,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function renderUnlocked(root){
       if(!root||!root.isConnected||!data)return;
       var tabs=[['overview','Übersicht'],['patients','Patienten'],['cases','Behandlungsfälle'],['appointments','Arzttermine'],['medications','Medikamente'],['allergies','Allergien'],['labs','Laborwerte'],['vitals','Vitalwerte'],['care','Pflege & Betreuung'],['notes','Notizen']];
-      var html='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro</div><div class="hdp154-sub">HalDo AI · HalDo Voice · Cyborg-Leseassistent · verschlüsselter Tresor</div></div><span class="hdp154-chip">🔐 Entsperrt</span></div>'+
+      var html='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">HalDo AI · HalDo Voice · Cyborg-Leseassistent · verschlüsselter Tresor</div></div><span class="hdp154-chip">🔐 Entsperrt</span></div>'+
         '<div class="hdp154-tabs">'+tabs.map(function(t){return '<button class="hdp154-tab '+(tab===t[0]?'active':'')+'" data-ab-tab="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</div>';
       if(tab==='overview') html+=overviewHtml();
       else html+=addForm()+(recordsFor(tab).map(function(item){return recordHtml(item,tab);}).join('')||'<div class="hdp154-empty">Noch keine Einträge in diesem Bereich.</div>');
@@ -11575,7 +11590,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
       var exists=!!storeGet(KEY,null),minimum=exists?8:12;
-      root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
+      root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
         '<div class="hdp154-panel"><div class="hdp154-question">'+(exists?'Tresor entsperren':'Neuen verschlüsselten Tresor erstellen')+'</div>'+
         '<p class="hdp154-muted">Einträge werden vor dem Speichern mit AES-GCM verschlüsselt. Halte dein Passwort geheim und erstelle regelmäßig eine verschlüsselte Sicherung.</p>'+
         '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens '+minimum+' Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="'+minimum+'" maxlength="160" autocomplete="current-password" required placeholder="Dein privates Passwort">'+
@@ -11781,8 +11796,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     var fah=H.Registry.featured.find(function(app){return app.id==='fahrschule';});
     if(fah)fah.n='HalDo Fahrschule Pro';
     var arzt=H.Registry.featured.find(function(app){return app.id==='arztbuch';});
-    if(!arzt)H.Registry.featured.push({id:'arztbuch',n:'HalDo Arztbuch Pro',i:'🩺'});
-    else arzt.n='HalDo Arztbuch Pro';
+    if(!arzt)H.Registry.featured.push({id:'arztbuch',n:'HalDo Arztbuch Pro Max Professionell',i:'🩺'});
+    else arzt.n='HalDo Arztbuch Pro Max Professionell';
   }
 
   /* Zentrale App-Startlogik: bestehende v153-Apps bleiben unangetastet. */
@@ -11804,7 +11819,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }catch(error){console.warn('[HalDo v154] Voice-Kommandos konnten nicht registriert werden:',error);}
   }
   if(H.Master)H.Master.version='154.0.0';
-  console.info('🦚 HalDo v154 bereit: HalDo Fahrschule Pro + HalDo Arztbuch Pro.');
+  console.info('🦚 HalDo v154 bereit: HalDo Fahrschule Pro + HalDo Arztbuch Pro Max Professionell.');
 })();
 </script>
 <!-- ENDE HALDO ZWEIER-PAKET v154 -->
@@ -13497,7 +13512,7 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'HalDo 3D Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
@@ -13505,6 +13520,8 @@ function descriptionFor(app){
 var id=String(app&&app.id||'').toLowerCase();
 if(id==='jarvis')return 'Dein eigenständiger HalDo-Assistent für App-Steuerung, freigegebene Skills und die gemeinsame HalDo-Stimme. Externe KI-Dienste werden nur bei aktivem sicherem Backend verbunden.';
  if(id==='breathing')return 'Deine geführte 4-7-8-Atemübung mit klarer Start- und Stoppsteuerung.';
+ if(id==='arztbuch')return 'Dein verschlüsselter lokaler Gesundheits-Tresor für Patientenakten, Behandlungsfälle, Vitalwerte und Pflegeeinträge. Die App dokumentiert Daten und stellt keine Diagnose.';
+ if(id==='anatomy')return 'Dein interaktiver 3D-Anatomie-Viewer. Der derzeit geprüfte Bestand umfasst 11 ausgewählte Wirbelsäulen-Knochenmodelle; die Anzeige ist ausdrücklich eine Teilansicht und noch kein vollständiger Körperatlas.';
  if(/arzt|health|med|lab|anatomy|symptom|impf/.test(id))return 'Dein digitaler Gesundheits- und Organisationsbereich – klar strukturiert, sorgfältig und übersichtlich.';
 if(/fahr|traffic|navigation/.test(id))return 'Dein digitaler Lern- und Begleitbereich für Mobilität, Wissen und sichere Entscheidungen.';
 if(/music|video|studio|radio|podcast/.test(id))return 'Dein kreativer Arbeitsplatz für Ideen, Medien und neue Projekte.';
@@ -13712,7 +13729,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
     if(app&&app.id==='anatomy'){
       var open3D=function(){
         if(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function')return H.Anatomy3D.open3D();
-        if(typeof H.Notify==='function')H.Notify('HalDo 3D Anatomie Pro Max ist noch nicht bereit. Bitte Seite neu laden.','error');
+        if(typeof H.Notify==='function')H.Notify('HalDo 3D Anatomie Pro Max Professionell ist noch nicht bereit. Bitte Seite neu laden.','error');
       };
       if(H.WelcomeExperience&&typeof H.WelcomeExperience.openApp==='function')return H.WelcomeExperience.openApp(app,open3D);
       return open3D();
@@ -13733,5 +13750,31 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <!-- Connected but separately maintained HalDo device apps -->
 <script src="./HalDo/apps/car-kitt/haldo-car-kitt.js"></script>
 <script src="./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js"></script>
+<script id="haldo-pinned-health-app-launchers">
+(function(){
+  'use strict';
+  var H=window.HalDo=window.HalDo||{};
+  var names={
+    arztbuch:{n:'HalDo Arztbuch Pro Max Professionell',i:'🩺'},
+    anatomy:{n:'HalDo 3D Anatomie Pro Max Professionell',i:'🦴'}
+  };
+  Object.keys(names).forEach(function(id){
+    var entry=H.Registry&&Array.isArray(H.Registry.featured)?H.Registry.featured.find(function(app){return app&&app.id===id;}):null;
+    if(entry){entry.n=names[id].n;entry.i=names[id].i;}
+  });
+  document.addEventListener('click',function(event){
+    var button=event.target&&event.target.closest?event.target.closest('[data-haldo-pinned-app]'):null;
+    if(!button||!document.getElementById('sidebar')?.contains(button))return;
+    var id=button.getAttribute('data-haldo-pinned-app');
+    if(!Object.prototype.hasOwnProperty.call(names,id))return;
+    var app=H.Registry&&Array.isArray(H.Registry.featured)?H.Registry.featured.find(function(item){return item&&item.id===id;}):null;
+    if(!app)app={id:id,n:names[id].n,i:names[id].i};
+    if(typeof H.Launch==='function')H.Launch(app);
+    else if(typeof H.Notify==='function')H.Notify('HalDo App-Start ist noch nicht bereit: '+names[id].n,'error');
+    else console.error('HalDo App-Start ist noch nicht bereit:',id);
+  });
+  console.info('[HalDo] Sichtbare Direktstarts bereit: Arztbuch + 3D-Anatomie.');
+})();
+</script>
 </body>
 </html>

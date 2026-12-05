@@ -54,9 +54,15 @@ try {
   await welcome.click();
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
-  await page.evaluate(() => window.HalDo.Launch({id:'anatomy',n:'HalDo 3D Anatomie Pro Max',i:'🦴'}));
+  const pinnedAnatomy = page.locator('[data-haldo-pinned-app="anatomy"]');
+  await pinnedAnatomy.waitFor({state:'visible',timeout:10000});
+  assert.match(await pinnedAnatomy.innerText(), /HalDo 3D Anatomie Pro Max Professionell/,
+    'The dedicated Anatomy app must be visible by its full name in the main sidebar');
+  await pinnedAnatomy.click();
   const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
   await appWelcome.waitFor({state:'visible',timeout:10000});
+  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(), /HalDo 3D Anatomie Pro Max Professionell/,
+    'The app-specific welcome must show the full Anatomy product name');
   await appWelcome.click();
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
   const root = page.locator('.hdx-root').last();
@@ -75,7 +81,7 @@ try {
     if (consoleErrors.length) console.log('DEBUG browser console errors: ' + JSON.stringify(consoleErrors.slice(-12)));
     throw error;
   }
-  await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
+  await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max Professionell'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
@@ -139,7 +145,7 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
-  console.log('PASS App launcher opens HalDo 3D Anatomie Pro Max directly.');
+  console.log('PASS Visible main-sidebar button and app welcome open HalDo 3D Anatomie Pro Max Professionell.');
   console.log('PASS App discloses partial model coverage and text-only organ cards.');
   console.log('PASS First local GLB loads and renders in WebGL.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
