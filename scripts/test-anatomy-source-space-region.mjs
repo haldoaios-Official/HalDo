@@ -9,6 +9,9 @@ const exists = (path) => existsSync(new URL(path, root));
 const runtime = read('HalDo/apps/anatomy/haldo-anatomy.js');
 const audit = read('models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md');
 const landmarkProtocol = read('models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md');
+const landmarkReviewProtocol = read('models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md');
+const landmarkReviewValidator = read('scripts/validate-anatomy-landmark-review.mjs');
+const landmarkReviewTests = read('scripts/test-anatomy-landmark-review-validator.mjs');
 
 const expectedParts = [
   ['left_coxal', 'models/adult_male/left_coxal.glb', '6174d3c4ecab542eb42f4e592d0b3f787cc853c5'],
@@ -156,6 +159,25 @@ const exportCode = runtime.slice(exportStart,exportEnd);
 assert.ok(exportCode.includes("registrationStatus:'not-registered'"), 'Export must record not-registered state');
 assert.ok(exportCode.includes('transformComputed:false'), 'Export must explicitly state that no transform was computed');
 assert.ok(!exportCode.includes('matrixWorld.decompose'), 'Export must not synthesize a transform from landmark points');
+
+assert.ok(landmarkReviewProtocol.includes('haldo-pelvis-landmark-review-2026-12-05-v1'),
+  'A separately versioned expert-review protocol must exist');
+assert.ok(landmarkReviewProtocol.includes('SHA-256') && landmarkReviewProtocol.includes('mindestens drei echte'),
+  'The review protocol must bind the capture export and require genuine multi-view evidence');
+assert.ok(landmarkReviewValidator.includes('createHash(\'sha256\')') &&
+  landmarkReviewValidator.includes('validateLandmarkExport(capturePayload'),
+  'The review validator must be cryptographically bound to a validated capture export');
+assert.ok(landmarkReviewValidator.includes('realpathSync') &&
+  landmarkReviewValidator.includes('symbolische Links'),
+  'Screenshot evidence paths must not escape the evidence directory through symlinks');
+assert.ok(landmarkReviewValidator.includes('nextLandmarkUnlocked') &&
+  landmarkReviewValidator.includes('anatomicalApproval'),
+  'The review gate must keep subsequent landmarks locked and global approval false');
+assert.ok(landmarkReviewValidator.includes('mirrorDerivedSourceAcceptedForLimitedReview') &&
+  landmarkReviewValidator.includes('attestsMirrorOriginConsidered'),
+  'The reviewer must explicitly consider the mirrored-left source limitation');
+assert.ok(landmarkReviewTests.includes('No capture coordinates, synthetic mesh points, or screenshot fixtures were created.'),
+  'Review tests must not fabricate coordinates or screenshot evidence');
 
 console.log('HalDo pelvis source-space contract: PASS');
 console.log('Four real adult-male GLB sources are pinned and required to exist.');
