@@ -15,6 +15,7 @@
 - Ungültige lokale GLB-Dateien sichtbar ablehnen und anschließend ein gültiges Modell erneut laden.
 - Maus-/Touch-basierte Viewer-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt offen.
 - Experimenteller Becken-Quellraum-Inspektor: lädt linkes/rechtes Hüftbein, Kreuzbein und Steißbein aus dem adult-male GLB-Bestand gemeinsam. Die importierten Szenen bleiben in ihren vorhandenen Quelltransforms; nur die Kamera wird auf die gemeinsame Bounding-Box ausgerichtet. Das ist eine Sicht-/Quellraumprüfung, **keine anatomische Registrierung und keine Freigabe**. Landmarken, Gelenkflächen, Artikulation und unabhängige Vertex-Bounds bleiben offen.
+- Experimentelles Landmarken-Werkzeug: bietet zehn **Kandidaten** für ASIS, PSIS, Symphysen- und aurikuläre Flächen. Ein Punkt wird erst nach expliziter Auswahl durch einen realen Raycast auf das passende Quell-Mesh erfasst; falsche Quell-Meshes werden abgewiesen. Exportierte JSON-Punkte enthalten Quelldatei, Git-Blob-ID, Quell- und Meshkoordinaten, Meshmatrix und Dreiecksindex. Jeder Punkt bleibt `unreviewed`; die Exportdatei trägt `registrationStatus: not-registered` und `transformComputed: false`. Es gibt keine automatische Landmarkenerkennung, keine anatomische Bestätigung und keine Registrierungsberechnung.
 
 ## Bewusste Produktgrenzen
 
@@ -28,3 +29,4 @@ Die 11 ausgewählten Dateien sind einzelne Wirbelsäulen-Knochenmodelle, kein zu
 - `scripts/test-anatomy-model-catalog-paths.mjs`: kanonische Modellpfade und ehrliche Profilgrenzen.
 - `scripts/test-anatomy-app-browser.mjs`: Start, Teilumfang-Hinweise, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
 - `scripts/test-anatomy-source-space-region.mjs`: Quellpfade, Git-Blob-Referenzen, Quellraumstatus und Verbot individueller Mesh-Transformationen im Region-Inspektor.
+  Der Test prüft außerdem die zehn manuell zuordenbaren Landmarkenkandidaten, die tatsächlichen Mesh-Raycasts und die ungeprüften Exportgrenzen.
