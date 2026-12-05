@@ -13,7 +13,7 @@ const base = () => ({
   transformComputed: false,
   reviewStatus: 'unreviewed',
   sources: [
-    { id: 'left_coxal', path: 'models/adult_male/left_coxal.glb', gitBlobSha: '6174d3c4ecab542eb42f4e592d0b3f787cc853c5' },
+    { id: 'left_coxal', path: 'models/adult_male/left_coxal.glb', gitBlobSha: '6174d3c4ecab542eb42f4e592d0b3f787cc853c5', provenance: { status: 'mirrored-from-right', mirroredFrom: 'right_coxal', assetExtraMirroredFromRight: true, sourceChildNodeName: 'Hip bone.r', sourceNodeScale: [-1, 1, 1], independentLeftSpecimen: false } },
     { id: 'right_coxal', path: 'models/adult_male/right_coxal.glb', gitBlobSha: '09f98d17cda56e589b6bc0af65699cb15f7d1b4e' },
     { id: 'sacrum', path: 'models/adult_male/sacrum.glb', gitBlobSha: '9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f' },
     { id: 'coccyx', path: 'models/adult_male/coccyx.glb', gitBlobSha: '33f39f67b3b465d124801123fbe77dd6490797c0' }
@@ -55,6 +55,11 @@ wrongMesh.points = [{ landmarkId: 'left_asis', sourcePartId: 'right_coxal' }];
 assert.ok(hasError(wrongMesh, 'Kandidat darf nur dem vorgesehenen Original-Mesh zugeordnet sein'),
   'A candidate assigned to the wrong original mesh must be rejected');
 
+const rightAsisPremature = base();
+rightAsisPremature.points = [{ landmarkId: 'right_asis' }];
+assert.ok(hasError(rightAsisPremature, 'aktuelle Arbeitsschritt lässt ausschließlich die linke ASIS zu'),
+  'The next-step workflow must not allow capturing the right ASIS prematurely');
+
 const blockedRegion = base();
 blockedRegion.points = [{ landmarkId: 'left_iliac_auricular', sourcePartId: 'left_coxal' }];
 assert.ok(hasError(blockedRegion, 'Unbekannter oder gesperrter Kandidat'),
@@ -74,6 +79,19 @@ const confirmedPoint = base();
 confirmedPoint.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', anatomicalConfirmation: true }];
 assert.ok(hasError(confirmedPoint, 'Anatomische Bestätigung muss ausdrücklich false sein'),
   'A manually captured point may not self-certify its anatomy');
+
+const missingTriangleEvidence = base();
+missingTriangleEvidence.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', definitionId: 'FAA-AM-82-09-LEFT-ILIOSPINALE-SUMMUM', landmarkProtocolId: 'haldo-pelvis-point-protocol-2026-12-05-v1', candidateType: 'point' }];
+assert.ok(hasError(missingTriangleEvidence, 'triangleVertexPositionsLocal'),
+  'A click record without its actual triangle vertices must be rejected');
+assert.ok(hasError(missingTriangleEvidence, 'pickEvidence'),
+  'A click record without camera/ray provenance must be rejected');
+
+const wrongMirrorProvenance = base();
+wrongMirrorProvenance.sources[0].provenance.assetExtraMirroredFromRight = false;
+wrongMirrorProvenance.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal' }];
+assert.ok(hasError(wrongMirrorProvenance, 'Spiegelableitung'),
+  'The left source must remain disclosed as a mirror-derived asset');
 
 const missingDefinition = base();
 missingDefinition.points = [{ landmarkId: 'left_asis', sourcePartId: 'left_coxal', landmarkProtocolId: 'haldo-pelvis-point-protocol-2026-12-05-v1' }];
