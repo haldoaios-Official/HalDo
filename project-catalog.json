@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c25530a216ecb5ae49e3fc7b609bafe0d8d60a56",
-    "ref": "main"
+    "commit": "b5da7f4ae9466fd3aec55225dddc99e4467fb16c",
+    "ref": "anatomy/assembled-skeleton-viewer-20261205"
   },
-  "fileCount": 830,
+  "fileCount": 834,
   "statusCounts": {
-    "quality-tooling": 46,
-    "repository-source": 164,
+    "quality-tooling": 48,
+    "documentation": 33,
+    "loaded-in-shell": 17,
+    "repository-source": 165,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 541,
-    "documentation": 33,
-    "loaded-in-shell": 16,
     "main-entry": 1
   },
   "entries": [
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4801
+      "size": 5367
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -78,7 +78,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2363
+      "size": 3943
     },
     {
       "path": "HalDo/apps/anatomy/haldo-anatomy.js",
@@ -456,7 +456,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 39000
+      "size": 42710
     },
     {
       "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -5826,6 +5826,34 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "HalDo/apps/anatomy/skeleton-atlas.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 29871
+    },
+    {
+      "path": "models/skeleton-catalog.json",
+      "type": "JSON",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 43433
+    },
+    {
+      "path": "scripts/test-anatomy-skeleton-catalog.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 3352
+    },
+    {
+      "path": "scripts/test-anatomy-skeleton-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 5604
     }
   ]
 }
