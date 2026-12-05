@@ -199,7 +199,7 @@ try {
       'The selected source-axis view must be recorded as '+axis);
     assert.equal(await anatomyHost.getAttribute('data-haldo-camera-only'),'true',
       'A source-axis view must disclose camera-only operation');
-    assert.ok((await status.innerText()).includes('Quellachse '+axis),
+    assert.ok((await status.textContent()).includes('Quellachse '+axis),
       'The status must identify the active mathematical source axis');
     await page.waitForTimeout(150);
     const safeAxisName=axis.replace('+','plus').replace('-','minus').toLowerCase();
