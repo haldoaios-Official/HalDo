@@ -57,7 +57,7 @@ The existing `models/loader.js` remains a dormant package loader. Its required `
 
 ## 7. Repository-weit verifiziertes GLB-Inventar (06.12.2026)
 
-Der GitHub-Git-Tree für Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` wurde rekursiv und ohne Trunkierung gelesen. Er enthält 537 GLB-Dateien: 179 direkte Dateien im männlichen Referenzordner, 179 im weiblich benannten Unterordner, 178 Dateien im Unterverzeichnis `baby.glb/` sowie ein separates Root-Body-/Rig-Referenzasset.
+Der GitHub-Git-Tree für Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` und Git-Tree-SHA `282a09909fe659e6768ff2ad0388fdf8604f8c8f` wurde rekursiv und ohne Trunkierung gelesen. Er enthält 537 GLB-Dateien: 179 direkte Dateien im männlichen Referenzordner, 179 im weiblich benannten Unterordner, 178 Dateien im Unterverzeichnis `baby.glb/` sowie ein separates Root-Body-/Rig-Referenzasset.
 
 Die daraus erzeugte `models/asset-inventory.json` enthält für alle 537 Einträge Git-Blob-SHA, Byte-Größe und vollständigen Pfad. Die 179 männlichen Einträge wurden beim Aufbau einzeln gegen das bestehende `models/skeleton-catalog.json` verglichen; Pfad, SHA, Größe, Region und Seite stimmten 179/179 überein. Das neue `scripts/test-anatomy-asset-inventory.mjs` wiederholt diese Prüfung in CI gegen den echten Git-Checkout und prüft alle 537 Pfade/Größen/Blob-IDs.
 
