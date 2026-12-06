@@ -1,12 +1,16 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-Prüfdatum: 30.11.2026
+Prüfdatum: 06.12.2026
 Geprüfter Hauptzweig: main
-Geprüfter Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
-index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
-System-Center-Modul: HalDo/apps/system-center/haldo-system-center.js – Blob-SHA 3081e37f1ff9ef3cbd5a3380fb3c1a06d8ace146
+Geprüfter Commit: `2d13e21d18dcfe66104130627f47d8d8419f6105`
 
-Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 85 Apps, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
+Aktueller A–Z-/Registry-Vertrag: **90 aktive Registry-Apps**, **134 eindeutige konfigurierte A–Z-IDs**, **90 sichtbare Apps**, **44 nicht registrierte Planverweise**, **0 registrierte Apps ohne A–Z-Zuordnung**. Die geplanten 375 Plätze in 26 Kategorien sind weiterhin ein Produktziel, keine Zahl fertiggestellter Apps.
+
+Aktueller reproduzierbarer Prüflauf: [CI #47597135901](https://github.com/haldoaios-Official/HalDo/actions/runs/47597135901) auf PR #84 Head `6f562d2e65d822d9f59ca13f53b692d10c969b7e`; der Lauf prüft die unveränderte Registry-/Haupt-Shell aus `main` zusammen mit den PR-Anatomieänderungen. System Center meldet 90 sichtbare Apps und 0 unzugeordnete Registry-Apps. PR #84 bleibt Draft; dieser Audit aktualisiert keine Laufzeitdatei und ändert `main` nicht.
+
+Die folgenden älteren Abschnitte dokumentieren historische Momentaufnahmen und frühere Zählstände. Sie sind nicht als aktueller Registry-Befund zu lesen. Die App-Zahlen sind technische Sichtbarkeit, keine individuelle Funktionsabnahme.
+
+Prüfart: statische Quellcode-/Registry-Auswertung plus Chromium-Smoke-Test für das System Center auf der echten main-Shell. Das ist keine vollständige Einzelabnahme aller 90 Apps, kein vollständiger Mobil-/Gerätetest und keine klinische oder externe Sicherheitsprüfung.
 
 ## 1. Verifizierter Registry- und A–Z-Bestand
 
