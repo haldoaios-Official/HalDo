@@ -93,7 +93,11 @@ try{
   await importedCard.click();
   assert.equal(await root.locator('[data-hgal-detail]').isVisible(),true);
   assert.equal(await root.locator('[data-hgal-preview]').getAttribute('alt'),'HalDo-Testbild.png');
-  pass('Search and full image preview work with safe text rendering.');
+  await page.waitForFunction(()=> {
+    const image=document.querySelector('.hgal-root [data-hgal-preview]');
+    return image && image.complete && image.naturalWidth===1 && image.naturalHeight===1;
+  },null,{timeout:10000});
+  pass('Search and decoded full image preview work with safe text rendering.');
 
   const downloadPromise=page.waitForEvent('download');
   await root.locator('[data-hgal-action="download"]').click();
@@ -108,9 +112,11 @@ try{
   assert.equal(await root.locator('[data-hgal-count]').innerText(),'2 Bilder · 1 angezeigt');
   pass('A file with a false image MIME type and invalid image header is rejected.');
 
+  await root.locator('[data-hgal-search]').fill('');
+  await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('2 Bilder · 2 angezeigt'),null,{timeout:10000});
   page.once('dialog',dialog=>dialog.accept());
   await root.locator('[data-hgal-action="delete"]').click();
-  await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:10000});
+  await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder · 1 angezeigt'),null,{timeout:10000});
   assert.equal(await root.locator('[data-hgal-open]').count(),1);
   pass('A selected image can be deleted from IndexedDB after explicit confirmation.');
 
