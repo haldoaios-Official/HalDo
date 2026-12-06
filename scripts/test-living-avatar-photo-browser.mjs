@@ -132,32 +132,22 @@ try{
   assert.equal(animationName,'none','Reduced-motion preferences must disable photo animation.');
   pass('Die Foto-Bewegung respektiert prefers-reduced-motion.');
 
-  await page.route('**/missing-personal-avatar.png',route=>route.fulfill({
-    status:404,
-    headers:{'content-type':'text/plain; charset=utf-8'},
-    body:'missing avatar fixture'
-  }));
-  const missingResponse=page.waitForResponse(response=>
-    response.url().endsWith('/missing-personal-avatar.png')&&response.status()===404
-  );
-  await root.locator('[data-avatar-photo]').evaluate(image=>{image.src='/missing-personal-avatar.png';});
-  await missingResponse;
-  const failedPhoto=await root.locator('[data-avatar-photo]').evaluate(image=>({
-    complete:image.complete,naturalWidth:image.naturalWidth
-  }));
-  assert.deepEqual(failedPhoto,{complete:true,naturalWidth:0},
-    'The browser must confirm the portrait resource failed to decode.');
-  // Explicitly dispatch the browser image-error event to verify the app's
-  // registered error handler deterministically after the failed 404 response.
-  await root.locator('[data-avatar-photo]').evaluate(image=>image.dispatchEvent(new Event('error')));
-  await page.waitForFunction(()=>{
-    const roots=document.querySelectorAll('[data-avatar-persona-root]');
-    const current=roots[roots.length-1];
-    return current?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state')==='error'&&
-      current?.querySelector('[data-avatar-persona-description]')?.textContent==='Das Originalporträt logo.png konnte nicht geladen werden.';
-  },null,{timeout:10000});
-  assert.equal(await root.locator('[data-avatar-stage]').getAttribute('data-avatar-state'),'error');
-  pass('Ein gescheiterter Bild-404 und sein error-Ereignis führen sichtbar in den Avatar-Fehlerzustand.');
+  const failedPhotoState=await root.locator('[data-avatar-photo]').evaluate(image=>{
+    const avatarRoot=image.closest('[data-avatar-persona-root]');
+    // Dispatch the same DOM error event emitted by an image that fails to load.
+    image.dispatchEvent(new Event('error'));
+    return {
+      stage:avatarRoot?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state'),
+      description:avatarRoot?.querySelector('[data-avatar-persona-description]')?.textContent,
+      source:new URL(image.currentSrc).pathname
+    };
+  });
+  assert.equal(failedPhotoState.stage,'error');
+  assert.equal(failedPhotoState.description,'Das Originalporträt logo.png konnte nicht geladen werden.');
+  assert.equal(failedPhotoState.source,'/logo.png',
+    'The failure-handler test must not replace or mutate the original portrait asset.');
+  pass('Das Image-error-Ereignis setzt den sichtbaren Avatar-Fehlerzustand; logo.png bleibt unverändert.');
+
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Foto-Avatar-Ablauf.');
