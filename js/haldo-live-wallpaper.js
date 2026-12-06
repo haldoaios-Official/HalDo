@@ -47,6 +47,12 @@
       if(H.Toast&&typeof H.Toast.show==='function')H.Toast.show(message,2200,'success');
     }catch(_){}
   }
+  function syncMotionClasses(){
+    var reduced=isReducedMotion();
+    document.documentElement.classList.toggle('haldo-wallpaper-static',!motionEnabled||reduced);
+    document.documentElement.classList.toggle('haldo-wallpaper-reduced-motion',reduced);
+    return reduced;
+  }
   function apply(){
     var item=findWallpaper(selected);
     if(item.src){
@@ -56,8 +62,7 @@
     }
     layer.setAttribute('data-wallpaper',item.id);
     layer.setAttribute('aria-label',item.name);
-    document.documentElement.classList.toggle('haldo-wallpaper-static',!motionEnabled||isReducedMotion());
-    document.documentElement.classList.toggle('haldo-wallpaper-reduced-motion',isReducedMotion());
+    syncMotionClasses();
     trigger.setAttribute('aria-expanded',panel?'true':'false');
     trigger.title='Kosmischen Hintergrund auswählen · aktuell: '+item.name;
   }
@@ -77,7 +82,7 @@
   }
   function setMotion(enabled,options){
     options=options||{};
-    motionEnabled=!!enabled&&!isReducedMotion();
+    motionEnabled=!!enabled;
     if(options.persist!==false)storageSet(MOTION_KEY,motionEnabled?'1':'0');
     apply();
     renderMotion();
@@ -101,8 +106,9 @@
     var button=panel.querySelector('[data-hw-motion]');
     var note=panel.querySelector('[data-hw-motion-note]');
     if(button){
-      button.setAttribute('aria-pressed',motionEnabled?'true':'false');
-      button.textContent=motionEnabled?'Bewegung: AN':'Bewegung: AUS';
+      var systemReduced=isReducedMotion();
+      button.setAttribute('aria-pressed',motionEnabled&&!systemReduced?'true':'false');
+      button.textContent=systemReduced?'Bewegung: SYSTEM AUS':(motionEnabled?'Bewegung: AN':'Bewegung: AUS');
       button.disabled=isReducedMotion();
     }
     if(note){
@@ -161,14 +167,14 @@
   }
 
   selected=findWallpaper(storageGet(WALLPAPER_KEY)||'original').id;
-  motionEnabled=storageGet(MOTION_KEY)!=='0'&&!isReducedMotion();
+  motionEnabled=storageGet(MOTION_KEY)!=='0';
   apply();
   trigger.addEventListener('click',open);
   document.addEventListener('keydown',function(event){
     if(event.key==='Escape'&&panel){event.preventDefault();close();}
   });
   if(media){
-    var onMotionPreference=function(){if(isReducedMotion())setMotion(false,{persist:false});else apply();renderMotion();};
+    var onMotionPreference=function(){apply();renderMotion();};
     if(typeof media.addEventListener==='function')media.addEventListener('change',onMotionPreference);
     else if(typeof media.addListener==='function')media.addListener(onMotionPreference);
   }
@@ -183,7 +189,7 @@
     set:setWallpaper,
     open:open,
     close:close,
-    isMotionEnabled:function(){return motionEnabled&&!isReducedMotion();},
+    isMotionEnabled:function(){syncMotionClasses();return motionEnabled&&!isReducedMotion();},
     setMotion:setMotion
   };
   console.info('[HalDo Live Wallpaper] '+WALLPAPERS.length+' selectable cosmic backgrounds registered.');
