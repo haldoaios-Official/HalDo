@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { chromium, request as playwrightRequest } from 'playwright';
+
+const baseURL=process.env.HALDO_PAGES_URL||'https://haldoaios-official.github.io/HalDo/';
+const requiredAssets=[
+  'index.html',
+  'HalDo/apps/anatomy/skeleton-atlas.js',
+  'models/skeleton-catalog.json',
+  'models/registration/skull-c1-landmark-annotations.template.json'
+];
+const probe=await playwrightRequest.newContext({
+  extraHTTPHeaders:{'Cache-Control':'no-cache','Pragma':'no-cache'}
+});
+let ready=false;
+let lastStatus='no response';
+let checkedAssets=[];
+for(let attempt=0;attempt<24;attempt++){
+  try{
+    const responses=await Promise.all(requiredAssets.map(async asset=>{
+      const url=new URL(asset,baseURL);
+      url.searchParams.set('anatomyPagesSmoke',String(attempt));
+      const response=await probe.get(url.toString(),{timeout:15000});
+      return {asset,status:response.status(),ok:response.ok(),body:await response.text()};
+    }));
+    checkedAssets=responses.map(({asset,status})=>({asset,status}));
+    const missing=responses.filter(item=>!item.ok);
+    const html=responses.find(item=>item.asset==='index.html')?.body||'';
+    const runtime=responses.find(item=>item.asset.endsWith('/skeleton-atlas.js'))?.body||'';
+    const catalogText=responses.find(item=>item.asset.endsWith('/skeleton-catalog.json'))?.body||'';
+    const templateText=responses.find(item=>item.asset.endsWith('landmark-annotations.template.json'))?.body||'';
+    let catalog=null,template=null;
+    try{catalog=JSON.parse(catalogText);}catch{}
+    try{template=JSON.parse(templateText);}catch{}
+    const skullFrames=catalog?.entries?.filter(entry=>entry.coordinateFrame==='local-unregistered')||[];
+    const templateEmpty=!!template&&template.source?.units===null&&template.target?.units===null&&
+      Array.isArray(template.landmarks)&&template.landmarks.length===3&&
+      template.landmarks.every(item=>item.sourceCoordinate===null&&item.targetCoordinate===null);
+    ready=missing.length===0&&
+      html.includes('data-haldo-pinned-app="anatomy"')&&
+      html.includes('./HalDo/apps/anatomy/skeleton-atlas.js')&&
+      runtime.includes('data-hsa-local-skull')&&
+      runtime.includes('state.localSkullGroup.add(gltf.scene)')&&
+      catalog?.entries?.length===179&&skullFrames.length===1&&skullFrames[0].id==='skull'&&
+      templateEmpty;
+    lastStatus=missing.map(item=>item.asset+'='+item.status).join(', ')||
+      'HTTP 200; anatomy launcher/runtime/catalog/template contracts checked';
+    if(ready)break;
+  }catch(error){
+    lastStatus=error&&error.message?error.message:String(error);
+  }
+  await new Promise(resolve=>setTimeout(resolve,5000));
+}
+await probe.dispose();
+assert.ok(ready,
+  'GitHub Pages did not publish the expected HalDo Anatomy assets/contracts; last status: '+
+  lastStatus+'; responses='+JSON.stringify(checkedAssets));
+
+const browser=await chromium.launch({headless:true});
+const pageErrors=[];
+const failedCriticalRequests=[];
+const checkedResponses=[];
+try{
+  const page=await browser.newPage({viewport:{width:1600,height:1100}});
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('requestfailed',request=>{
+    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/skeleton-catalog\.json$/.test(request.url())){
+      failedCriticalRequests.push({url:request.url(),error:request.failure()?.errorText||'request failed'});
+    }
+  });
+  page.on('response',response=>{
+    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/skeleton-catalog\.json$/.test(response.url())){
+      checkedResponses.push({url:response.url(),status:response.status()});
+    }
+  });
+
+  const liveURL=new URL(baseURL);
+  liveURL.searchParams.set('anatomyPagesSmoke',String(Date.now()));
+  const response=await page.goto(liveURL.toString(),{waitUntil:'domcontentloaded',timeout:60000});
+  assert.ok(response&&response.ok(),'GitHub Pages main index must load, got '+(response&&response.status()));
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.AnatomySkeleton&&
+    typeof window.HalDo.AnatomySkeleton.open==='function'&&
+    window.HalDo.Anatomy3D&&typeof window.HalDo.Anatomy3D.open3D==='function'),null,{timeout:60000});
+
+  const globalWelcome=page.locator('#haldo-v161-welcome .h161-button');
+  if(await globalWelcome.count()){
+    await globalWelcome.waitFor({state:'visible',timeout:15000});
+    await globalWelcome.click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:15000});
+  }
+
+  const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
+  await pinned.waitFor({state:'visible',timeout:15000});
+  await pinned.click();
+  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
+  await appWelcome.waitFor({state:'visible',timeout:15000});
+  await appWelcome.click();
+
+  const root=page.locator('.hsa-root').last();
+  await root.waitFor({state:'visible',timeout:30000});
+  await root.locator('[data-hsa-part]').first().waitFor({state:'visible',timeout:30000});
+  assert.equal(await root.locator('[data-hsa-part]').count(),179,
+    'Live Pages Anatomy launcher must expose all 179 selectable catalogue entries.');
+  assert.equal(await root.locator('[data-hsa-local-skull]').isChecked(),false,
+    'Live Pages must keep the unregistered skull source frame hidden by default.');
+  assert.ok(checkedResponses.some(item=>item.url.endsWith('/skeleton-atlas.js')&&item.status===200),
+    'Live Pages skeleton viewer must return HTTP 200: '+JSON.stringify(checkedResponses));
+  assert.ok(checkedResponses.some(item=>item.url.endsWith('/skeleton-catalog.json')&&item.status===200),
+    'Live Pages skeleton catalogue must return HTTP 200: '+JSON.stringify(checkedResponses));
+  assert.deepEqual(failedCriticalRequests,[]);
+  assert.deepEqual(pageErrors,[]);
+
+  console.log('PASS GitHub Pages main index loaded: '+baseURL);
+  console.log('PASS live Anatomy runtime, 179-entry catalog and empty landmark template were published.');
+  console.log('PASS live Anatomy app opened through its pinned HalDo launcher; unregistered skull stays hidden.');
+  console.log('RESULT HalDo Anatomy Pages smoke test passed.');
+}catch(error){
+  console.error(error);
+  if(failedCriticalRequests.length)console.error('FAILED CRITICAL REQUESTS',JSON.stringify(failedCriticalRequests));
+  if(checkedResponses.length)console.error('CRITICAL RESPONSES',JSON.stringify(checkedResponses));
+  if(pageErrors.length)console.error('BROWSER PAGE ERRORS',JSON.stringify(pageErrors));
+  process.exitCode=1;
+}finally{
+  await browser.close();
+}
