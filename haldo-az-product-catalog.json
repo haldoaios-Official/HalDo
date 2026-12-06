@@ -1,0 +1,2387 @@
+{
+  "schemaVersion": 1,
+  "product": "HalDo AI OS Pro Max Professional",
+  "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
+  "lastUpdated": "2026-12-06",
+  "statusModel": {
+    "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
+    "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
+    "implementedTestOpen": "Code und Startweg existieren; die fachlichen Kernabläufe sind noch nicht ausreichend getestet.",
+    "partiallyTested": "Nur die explizit dokumentierten Testfälle gelten als bestanden.",
+    "fullyReleased": "Alle neun Abnahme-Gates sind commitgenau nachgewiesen; Live-Deployment ebenfalls geprüft."
+  },
+  "sourceSnapshot": {
+    "branch": "main",
+    "commit": "d71db875293a6d64859e824c2f334c05af944940",
+    "indexBlobSha": "b7fb5734fef9db33553a7fef61c1c2204f1e2741",
+    "sourceDocuments": {
+      "masterplan": {
+        "path": "HALDO_MASTERPLAN.md",
+        "blobSha": "6dcdb02e5fafcd68b12a578fe8723e345af136c0"
+      },
+      "roadmap": {
+        "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+        "blobSha": "1c5b8b87cfadd129ea5f2191741919af01eacc05"
+      },
+      "inventory": {
+        "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
+        "blobSha": "f71e66a47f8760e31ab8ce6bd2f504e0957e700e"
+      },
+      "acceptance": {
+        "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
+        "blobSha": "7b51f03e1057ad736a77b8c05b49730239046fee"
+      },
+      "triage": {
+        "path": "haldo-az-id-triage.json",
+        "blobSha": "103c51689180728da0fa1d8734278da5eddf0afa"
+      },
+      "triageDetails": {
+        "path": "docs/HALDO_AZ_ID_TRIAGE.md",
+        "blobSha": "c9c3700a9a4afc16fb3bf1d9bf6ddd8b0ed5c716"
+      }
+    }
+  },
+  "verifiedSnapshot": {
+    "categoryCount": 26,
+    "plannedCapacity": 375,
+    "baseFeaturedRegistryApps": 72,
+    "dynamicRegistryApps": 19,
+    "runtimeRegistryApps": 91,
+    "staticCategoryIds": 123,
+    "staticCategoryIdsUnique": 123,
+    "moduleOwnedCategoryIds": 10,
+    "systemOwnedCategoryIds": 1,
+    "allMappedCategoryIds": 134,
+    "mappedCategoryDuplicates": 0,
+    "registeredAppsMapped": 91,
+    "unresolvedPlannedIds": 43,
+    "unnamedPlanSlots": 241,
+    "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
+  },
+  "categories": [
+    {
+      "code": "A",
+      "name": "HalDo AI & Assistant",
+      "plannedSlots": 17,
+      "productIntent": "HalDo Alltag, Adressbuch/Kontakte, Arztbuch, Aufgaben, Audioaufnahme, Auto, Anatomie 3D Pro",
+      "staticIds": [
+        "app-registry",
+        "ai-memory",
+        "avatar",
+        "dashboard",
+        "chat"
+      ],
+      "moduleOwnedIds": [
+        "jarvis"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "app-registry",
+          "name": "App-Registry",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "ai-memory",
+          "name": "AI Memory",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "avatar",
+          "name": "Avatar",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "dashboard",
+          "name": "Dashboard",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "jarvis",
+          "name": "HalDo Jarvis AI Pro Max",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [
+        {
+          "id": "chat",
+          "name": "Chat",
+          "sourceFinding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
+          "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
+        }
+      ],
+      "identifiedIds": 6
+    },
+    {
+      "code": "B",
+      "name": "HalDo Bildung",
+      "plannedSlots": 39,
+      "productIntent": "HalDo Bildung, Bibliothek, Bewerbungen, Beruf & Karriere, Buchhaltung, Budget, Büro",
+      "staticIds": [
+        "vocab",
+        "flashcards",
+        "geo-quiz",
+        "mathsolver",
+        "reading",
+        "ptable",
+        "stats2"
+      ],
+      "moduleOwnedIds": [
+        "bibliothek"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "vocab",
+          "name": "Vocabulary",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "flashcards",
+          "name": "Flashcards",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "geo-quiz",
+          "name": "Geo Quiz",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "mathsolver",
+          "name": "Math Solver",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "reading",
+          "name": "Reading List",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "ptable",
+          "name": "Periodic Table",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "stats2",
+          "name": "Statistics 2",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "bibliothek",
+          "name": "HalDo Bibliothek Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 8
+    },
+    {
+      "code": "C",
+      "name": "HalDo Fahrschule",
+      "plannedSlots": 22,
+      "productIntent": "HalDo Chat, Community, Creator Studio, Cyborg, Clips/Video, Cloud-Dateien",
+      "staticIds": [
+        "fahrschule",
+        "traffic",
+        "navigation"
+      ],
+      "moduleOwnedIds": [
+        "car-kitt-ai-pro"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "fahrschule",
+          "name": "Fahrschule",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "traffic",
+          "name": "Traffic Blitzer",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "navigation",
+          "name": "🧭 Navigation",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "car-kitt-ai-pro",
+          "name": "HalDo Car K.I.T.T. AI Pro Max",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 4
+    },
+    {
+      "code": "D",
+      "name": "HalDo Gesundheit",
+      "plannedSlots": 24,
+      "productIntent": "HalDo Dokumente, Datenbank-Verwaltung, Datenanalyse, Diktat, Druck-/PDF-Center",
+      "staticIds": [
+        "arztbuch",
+        "healthcalc",
+        "emergency",
+        "fitness",
+        "symptom",
+        "meds",
+        "anatomy",
+        "nutrition",
+        "impfungen",
+        "lab",
+        "mental"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "arztbuch",
+          "name": "HalDo Arztbuch Pro Max Professionell",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "healthcalc",
+          "name": "Health Calculator",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "emergency",
+          "name": "Emergency Info",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "anatomy",
+          "name": "HalDo 3D Anatomie Pro Max Professionell",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [
+        {
+          "id": "fitness",
+          "name": "Fitness",
+          "sourceFinding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
+          "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
+        },
+        {
+          "id": "symptom",
+          "name": "Symptom-Checker",
+          "sourceFinding": "Kleine fest codierte Schlüsselwort-/Symptomzuordnung. Das ist keine diagnostische KI und die medizinischen Aussagen sind nicht als geprüfter Fachinhalt nachgewiesen.",
+          "nextAction": "Bis zur fachlichen Prüfung nicht als medizinische Entscheidungsfunktion freigeben. Warnzeichen, Notfallpfad, Quellen, Datenschutz und Fehlklassifikationen testen."
+        },
+        {
+          "id": "meds",
+          "name": "Medikamente",
+          "sourceFinding": "Enthält nur eine kleine fest codierte Auswahl mit Dosierungs-/Anwendungshinweisen. Eine aktuelle, geprüfte Wirkstoff- und Interaktionsdatenbank ist nicht vorhanden.",
+          "nextAction": "Ungeprüfte Dosierungshinweise aus der Anzeige entfernen bzw. fachlich absichern; BfArM/EMA-Quellen, Produkt-/Wirkstoffdaten, Warnungen und Quellenstände definieren."
+        },
+        {
+          "id": "nutrition",
+          "name": "Ernährung",
+          "sourceFinding": "Berechnet BMR/TDEE aus wenigen Eingaben. Plausibilitätsgrenzen, robuste Fehlerzustände und fachliche Kontextinformationen sind nicht belegt.",
+          "nextAction": "Eingaben und Grenzwerte validieren, Rechenformel/Einheiten dokumentieren, Ergebnisse als Schätzung erklären und Browserfälle ergänzen."
+        },
+        {
+          "id": "impfungen",
+          "name": "Impfungen",
+          "sourceFinding": "Zeigt eine fest codierte Liste mit allgemeinen Impfterminen. Alters-, Risiko-, Indikations- und Aktualisierungskontext fehlen.",
+          "nextAction": "STIKO-/RKI-Quellen und Aktualisierungsdatum festlegen; individuelle Empfehlung nicht simulieren; fachliche Prüfung und Regressionstests ergänzen."
+        },
+        {
+          "id": "lab",
+          "name": "Laborwerte",
+          "sourceFinding": "Zeigt wenige feste Grenzwerte mit Einheiten. Labor-, Alters-, Geschlechts- und Methodenabhängigkeit der Referenzbereiche wird nicht abgebildet.",
+          "nextAction": "Laborwertschema mit Einheit, Kontext, Referenzquelle und Datum entwickeln; keine universellen Referenzbereiche behaupten; Tests für Einheiten und Grenzfälle erstellen."
+        },
+        {
+          "id": "mental",
+          "name": "Mental Health",
+          "sourceFinding": "Stellt eine 4-7-8-Atemübung und statische Tipps dar. Es ist kein Krisen-, Therapie- oder klinisches Assessment-Modul; Timer-Cleanup beim Schließen muss geprüft werden.",
+          "nextAction": "Timer-Lifecycle und Abbruch testen; Krisenhinweise fachlich prüfen und klar von Therapie/Diagnose abgrenzen."
+        }
+      ],
+      "identifiedIds": 11
+    },
+    {
+      "code": "E",
+      "name": "HalDo Arbeit",
+      "plannedSlots": 18,
+      "productIntent": "HalDo Energie, Ernährung, Einkauf, Erinnerungen, E-Mail, Eltern-/Familienorganisation",
+      "staticIds": [
+        "job-search",
+        "bewerbung",
+        "zeiterfassung",
+        "projekte",
+        "meeting",
+        "report",
+        "absence",
+        "gehalt"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [],
+      "unresolvedPlannedApps": [
+        {
+          "id": "job-search",
+          "name": "Job-Suche",
+          "sourceFinding": "Öffnet externe Jobportale. Es gibt keine integrierte Suche, Suchfilter, gespeicherten Treffer oder Bewerbungsstatus-Verknüpfung.",
+          "nextAction": "Entscheiden, ob bewusst Portal-Verzeichnis oder echte Jobsuche. Bei echter Suche Anbieter-/API-Anbindung, Datenschutz, Filter und gespeicherte Suchen entwickeln."
+        },
+        {
+          "id": "bewerbung",
+          "name": "Bewerbung",
+          "sourceFinding": "Erzeugt einen generischen Anschreibentext aus wenigen Prompt-Eingaben. Keine Vorlagenverwaltung, Dokumentexport oder sichere Speicherung der Bewerbungsdaten ist belegt.",
+          "nextAction": "Formular statt prompt(), Vorlagen/Anlagen, sichere Speicherung, Export und Eingabe-/Ausgabeverifikation ergänzen."
+        },
+        {
+          "id": "zeiterfassung",
+          "name": "Zeiterfassung",
+          "sourceFinding": "Startet/stoppt einen einfachen Timer und speichert Laufzeiten. Pausen, Projektzuordnung, Tages-/Wochenberichte, Rundung und Fenster-Schließen-Verhalten sind offen.",
+          "nextAction": "Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen."
+        },
+        {
+          "id": "projekte",
+          "name": "Projekte",
+          "sourceFinding": "Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt.",
+          "nextAction": "Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen."
+        },
+        {
+          "id": "meeting",
+          "name": "Meeting-Notizen",
+          "sourceFinding": "Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt.",
+          "nextAction": "App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen."
+        },
+        {
+          "id": "report",
+          "name": "Berichte",
+          "sourceFinding": "Nimmt Titel und Text entgegen und lädt eine TXT-Datei herunter. Es gibt keine Berichtsvorlagen, Datenquellen, persistente Historie oder PDF-Ausgabe.",
+          "nextAction": "Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen."
+        },
+        {
+          "id": "absence",
+          "name": "Abwesenheit",
+          "sourceFinding": "Nur allgemeine Listenhülle mit lokalem Schlüssel; Zeitraum, Art, Genehmigung und Kalenderintegration fehlen.",
+          "nextAction": "Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen."
+        },
+        {
+          "id": "gehalt",
+          "name": "Gehalt-Rechner",
+          "sourceFinding": "Schätzt Netto über pauschale Prozentsätze; Sozialabgaben, Bundesland, Steuerjahr und individuelle Abzüge fehlen. Kein belastbarer Gehaltsrechner.",
+          "nextAction": "Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen."
+        }
+      ],
+      "identifiedIds": 8
+    },
+    {
+      "code": "F",
+      "name": "HalDo Finanzen",
+      "plannedSlots": 13,
+      "productIntent": "HalDo Fahrschule, Fahrtenbuch, Finanzen, Fitness, Foto-/Medienstudio",
+      "staticIds": [
+        "finance",
+        "budget",
+        "crypto",
+        "aktien",
+        "tax",
+        "loan",
+        "currency"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "finance",
+          "name": "Finance",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "loan",
+          "name": "Loan Calculator",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "currency",
+          "name": "Currency Live",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [
+        {
+          "id": "budget",
+          "name": "Budget",
+          "sourceFinding": "Summiert einfache Einnahmen und Ausgaben und speichert sie lokal. Konten, Kategorien, Währungen, Zeitraum, Import/Export und robuste Betragsvalidierung sind nicht nachgewiesen.",
+          "nextAction": "Buchungsmodell, negative/Null-Beträge, Kategorien, Zeitraum, Export und Speicherfehler automatisiert testen."
+        },
+        {
+          "id": "crypto",
+          "name": "Krypto",
+          "sourceFinding": "Ruft Preisdaten über einen externen API-Endpunkt ab. Cache, API-Ausfall, Ratenlimit, Herkunft/Stand der Werte und Datengültigkeit müssen weiter geprüft werden.",
+          "nextAction": "Netzwerk-/Ratenlimit-/Offline-Tests, Zeitstempel und Quellenhinweis ergänzen; keine Anlageempfehlung oder Handelsfunktion vortäuschen."
+        },
+        {
+          "id": "aktien",
+          "name": "Aktien",
+          "sourceFinding": "Die Anzeige bezeichnet ihre Werte als Beispieldaten und nicht als Live-Börse. Das ist keine aktuelle Aktienübersicht.",
+          "nextAction": "Entweder deutlich als Demo führen oder seriöse Marktdatenquelle, Zeitstempel, Ausfallstatus und Datenlizenz einbinden."
+        },
+        {
+          "id": "tax",
+          "name": "Steuern",
+          "sourceFinding": "Die Oberfläche nennt Einkommensteuer 2024 und nutzt statische Schwellen/vereinfachte Steuerklassenfaktoren. Für den aktuellen Einsatz ist das nicht ausreichend.",
+          "nextAction": "Steuerjahr und offizielle Rechtsgrundlage neu aufsetzen; Berechnung mit Referenzfällen testen und bis dahin als veraltet/Beispiel markieren."
+        }
+      ],
+      "identifiedIds": 7
+    },
+    {
+      "code": "G",
+      "name": "HalDo Zuhause & Familie",
+      "plannedSlots": 13,
+      "productIntent": "HalDo Gesundheit, Geräte-Center, Gewohnheiten, Gruppen, Gebäude-/Smart-Home-Steuerung",
+      "staticIds": [
+        "recipes",
+        "shopping",
+        "workout"
+      ],
+      "moduleOwnedIds": [
+        "haushalt"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "recipes",
+          "name": "Recipes",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "shopping",
+          "name": "Shopping List",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "workout",
+          "name": "Workout",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "haushalt",
+          "name": "HalDo Haushalt Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 4
+    },
+    {
+      "code": "H",
+      "name": "HalDo World",
+      "plannedSlots": 14,
+      "productIntent": "HalDo Home, Haushalt, Hotspot-/Netzwerk-Center, Hilfe-Center, Human 3D",
+      "staticIds": [
+        "weather",
+        "worldclock"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "weather",
+          "name": "Weather LIVE",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "worldclock",
+          "name": "World Clock",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 2
+    },
+    {
+      "code": "I",
+      "name": "HalDo Wissen",
+      "plannedSlots": 17,
+      "productIntent": "HalDo Identity, Informations-Center, Inventar, Ideen-/Notizbuch",
+      "staticIds": [
+        "science-lab",
+        "scientific",
+        "stats",
+        "analyzer"
+      ],
+      "moduleOwnedIds": [
+        "inventar"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "science-lab",
+          "name": "Science Lab",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "scientific",
+          "name": "Scientific Calc",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "stats",
+          "name": "Statistics",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "analyzer",
+          "name": "Text Analyzer",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "inventar",
+          "name": "HalDo Inventar Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 5
+    },
+    {
+      "code": "J",
+      "name": "HalDo Kultur & Religion",
+      "plannedSlots": 9,
+      "productIntent": "HalDo Journal, Job-Center, Jahresplanung",
+      "staticIds": [
+        "ezidi"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "ezidi",
+          "name": "Êzîdî Wissen 🦚",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 1
+    },
+    {
+      "code": "K",
+      "name": "HalDo Keyboard",
+      "plannedSlots": 11,
+      "productIntent": "HalDo Kalender, Kontakte, KI-Chat, KI-Lerncoach, Küche, Kreativstudio",
+      "staticIds": [],
+      "moduleOwnedIds": [
+        "keyboard-pro"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "keyboard-pro",
+          "name": "HalDo Keyboard Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 1
+    },
+    {
+      "code": "L",
+      "name": "HalDo Lernen",
+      "plannedSlots": 11,
+      "productIntent": "HalDo Lernen, Laborwerte, Laborbuch, Lebenslauf, Leseassistent, Lagerverwaltung",
+      "staticIds": [
+        "translator"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "translator",
+          "name": "Translator",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 1
+    },
+    {
+      "code": "M",
+      "name": "HalDo Medien",
+      "plannedSlots": 12,
+      "productIntent": "HalDo Medizin, Medikamente/Medikamentenplan, Musikstudio, Mediencenter, Mindmap",
+      "staticIds": [
+        "music",
+        "music-studio",
+        "video-studio",
+        "video",
+        "gallery",
+        "podcasts",
+        "radio",
+        "mediathek",
+        "streaming",
+        "playlists",
+        "karaoke",
+        "camera"
+      ],
+      "moduleOwnedIds": [
+        "mindmap"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "music",
+          "name": "Music Player",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "music-studio",
+          "name": "Musik Studio",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "video-studio",
+          "name": "Video Studio",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "gallery",
+          "name": "HalDo Foto-Galerie Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "camera",
+          "name": "Camera Pro",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "mindmap",
+          "name": "HalDo Mindmap Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [
+        {
+          "id": "video",
+          "name": "Video Player",
+          "sourceFinding": "Lädt eine eingegebene Video-URL in ein HTML5-Videoelement. Dateiimport, Codecfehler, Untertitel, Playlist, Audioausgabe und Cleanup sind nicht belegt.",
+          "nextAction": "Lokale Datei und URL-Import, Wiedergabe/Pause/Seek, Codec-/Netzwerkfehler, Untertitel und Ressourcenfreigabe testen."
+        },
+        {
+          "id": "podcasts",
+          "name": "Podcasts",
+          "sourceFinding": "Ist aktuell eine Linkliste zu Podcast-Plattformen und kein Podcast-Player mit Feed-/Aboverwaltung.",
+          "nextAction": "Entscheiden zwischen Portal-Verzeichnis und echtem Podcast-Client; bei Client RSS, Wiedergabe, Fortschritt, Downloads und Datenschutz bauen."
+        },
+        {
+          "id": "radio",
+          "name": "Radio",
+          "sourceFinding": "Listet externe Radiostationen; kein integrierter Streamplayer, Senderstatus oder Favoritensystem ist nachgewiesen.",
+          "nextAction": "Stream-URLs/Lizenzen prüfen, Audio-Player mit Fehlerzuständen und Favoriten bauen oder Produkt klar als Linkverzeichnis benennen."
+        },
+        {
+          "id": "mediathek",
+          "name": "Mediathek",
+          "sourceFinding": "Öffnet Drittanbieter-Webseiten; keine einheitliche Mediensuche oder Wiedergabe wird angeboten.",
+          "nextAction": "Entscheiden, ob ein kuratiertes Portal oder ein integrierter Mediensuch-/Playerdienst gemeint ist."
+        },
+        {
+          "id": "streaming",
+          "name": "Streaming",
+          "sourceFinding": "Nur Link-Sammlung zu Streaming-Anbietern. Keine Kontoverknüpfung, Katalogsuche oder Wiedergabe innerhalb HalDo.",
+          "nextAction": "Als Portal transparent benennen oder mit rechtmäßigen Provider-Schnittstellen und klarer Anbietertrennung neu spezifizieren."
+        },
+        {
+          "id": "playlists",
+          "name": "Playlists",
+          "sourceFinding": "Speichert einfache Listeneinträge; keine Anbindung an Musik-/Video-Wiedergabe, Tracks, Reihenfolge oder Playlist-Import ist belegt.",
+          "nextAction": "Mit HalDo Music/Video Player verbinden, Medien-IDs/Sortierung/Export definieren und echte Wiedergabetests ergänzen."
+        },
+        {
+          "id": "karaoke",
+          "name": "Karaoke",
+          "sourceFinding": "Ist eine Liste für Liednamen, nicht eine Karaoke-Funktion. Kein lizenzierter Katalog, Text-Synchronisierung oder Audio-Playback vorhanden.",
+          "nextAction": "Vor weiterer Implementierung Rechte/Lizenzen klären; Playback, Lyrics-Synchronisierung und Geräteausgabe nur mit legalen Quellen testen."
+        }
+      ],
+      "identifiedIds": 13
+    },
+    {
+      "code": "N",
+      "name": "HalDo Notizen",
+      "plannedSlots": 11,
+      "productIntent": "HalDo Notizen, Navigation, Netzwerk, Nachrichten, Notfall-Center",
+      "staticIds": [
+        "notes",
+        "sticky",
+        "clipboard",
+        "bookmarks",
+        "documents"
+      ],
+      "moduleOwnedIds": [
+        "router-ai-pro"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "notes",
+          "name": "Notes Advanced",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "sticky",
+          "name": "Sticky Notes",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "clipboard",
+          "name": "Clipboard",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "bookmarks",
+          "name": "Bookmarks",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "documents",
+          "name": "HalDo Dokumente Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "router-ai-pro",
+          "name": "HalDo Router AI Pro Max Professional",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 6
+    },
+    {
+      "code": "O",
+      "name": "HalDo Online",
+      "plannedSlots": 9,
+      "productIntent": "HalDo Organizer, Office, Online-Speicher, OCR/Dokumentenscan",
+      "staticIds": [
+        "email",
+        "chat-pro",
+        "browser",
+        "cloud",
+        "downloads",
+        "search",
+        "social",
+        "news",
+        "network-info",
+        "contacts"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "email",
+          "name": "HalDo E-Mail",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "chat-pro",
+          "name": "HalDo Chat Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "network-info",
+          "name": "Network Info",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "contacts",
+          "name": "Contacts",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [
+        {
+          "id": "browser",
+          "name": "Browser",
+          "sourceFinding": "Öffnet eine URL in einem sandboxed iframe. Viele Seiten blockieren Einbettung; URL-Prüfung, Navigation, Downloads, Popups und Isolation sind nicht abgenommen.",
+          "nextAction": "Sicherheitsmodell und CSP/Sandbox prüfen; erlaubte Navigation, Fehler-/Blockierungszustände und mobile Bedienung testen."
+        },
+        {
+          "id": "cloud",
+          "name": "Cloud",
+          "sourceFinding": "Ist eine Auswahl externer Cloud-Webseiten, kein integrierter Dateispeicher oder Sync-Client.",
+          "nextAction": "Provider-Verknüpfung, OAuth, Rechte, Upload/Download, Konfliktbehandlung und Verschlüsselung als eigenes Projekt spezifizieren oder Linkverzeichnis benennen."
+        },
+        {
+          "id": "downloads",
+          "name": "Downloads",
+          "sourceFinding": "Bietet Links zu Download-Webseiten, keinen lokalen Download-Manager oder Dateiverlauf.",
+          "nextAction": "Produktgrenze umbenennen oder Browser-Download-API, Berechtigungen, Verlauf und Quellprüfung implementieren."
+        },
+        {
+          "id": "search",
+          "name": "Suche",
+          "sourceFinding": "Leitet Suchanfragen zu externen Suchmaschinen weiter. Keine HalDo-interne Suche, Indexierung oder Ergebnisdarstellung ist umgesetzt.",
+          "nextAction": "Interne Suche und Websuche als unterschiedliche Funktionen benennen; Datenschutz, Ziel-URL und Tastaturtests ergänzen."
+        },
+        {
+          "id": "social",
+          "name": "Social Media",
+          "sourceFinding": "Ist eine Link-Sammlung zu Drittplattformen; keine integrierte Nachrichten-, Konto- oder Feed-Funktion.",
+          "nextAction": "Als Linkhub kennzeichnen oder Integrationen nur mit offiziellen APIs, OAuth und Datenschutzkonzept entwickeln."
+        },
+        {
+          "id": "news",
+          "name": "News",
+          "sourceFinding": "Öffnet Nachrichtenseiten per Link, lädt aber keine Nachrichten-Feeds in HalDo.",
+          "nextAction": "Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen."
+        }
+      ],
+      "identifiedIds": 10
+    },
+    {
+      "code": "P",
+      "name": "HalDo Kreativität",
+      "plannedSlots": 11,
+      "productIntent": "HalDo Pflege, Pflegedokumentation, Patientenverwaltung, Projekte, Passwortmanager, Präsentationen",
+      "staticIds": [
+        "recipe-scaler",
+        "qr",
+        "qr-sticker"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "recipe-scaler",
+          "name": "Recipe Scaler",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "qr",
+          "name": "QR Generator",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "qr-sticker",
+          "name": "QR Sticker",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 3
+    },
+    {
+      "code": "Q",
+      "name": "HalDo Wissenschaft",
+      "plannedSlots": 11,
+      "productIntent": "HalDo Qualitätsmanagement, QR-/Barcode-Center, Quiz",
+      "staticIds": [
+        "unitconv",
+        "calculator"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "unitconv",
+          "name": "Unit Converter",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "calculator",
+          "name": "Calculator Pro",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 2
+    },
+    {
+      "code": "R",
+      "name": "HalDo Sicherheit",
+      "plannedSlots": 10,
+      "productIntent": "HalDo Reisen, Rezepte, Ressourcenplanung, Recovery, Rechnungen",
+      "staticIds": [
+        "password",
+        "api-keys"
+      ],
+      "moduleOwnedIds": [
+        "security-camera-ai-pro"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "password",
+          "name": "Password Pro",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "api-keys",
+          "name": "API Key Manager",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "security-camera-ai-pro",
+          "name": "HalDo Überwachungskamera AI Pro Max",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 3
+    },
+    {
+      "code": "S",
+      "name": "HalDo System",
+      "plannedSlots": 20,
+      "productIntent": "HalDo Sicherheit, System-Center, Smart Home, Schlaf, Sprache/Stimmenstudio, Statistik",
+      "staticIds": [
+        "settings",
+        "device-info",
+        "wlan-bt",
+        "filemanager",
+        "backup",
+        "utilities",
+        "update-center",
+        "backup-recovery",
+        "system-diagnostics"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [
+        "system-center"
+      ],
+      "registeredApps": [
+        {
+          "id": "settings",
+          "name": "Einstellungen A–Z",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "device-info",
+          "name": "Device Info",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "wlan-bt",
+          "name": "📶 WLAN/Bluetooth",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "filemanager",
+          "name": "File Manager",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "utilities",
+          "name": "Utilities",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "update-center",
+          "name": "HalDo Update Center Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "backup-recovery",
+          "name": "HalDo Backup & Recovery Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "system-diagnostics",
+          "name": "HalDo System Diagnostics Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "system-center",
+          "name": "HalDo System Center Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [
+        {
+          "id": "backup",
+          "name": "Backup",
+          "sourceFinding": "Ein eigenständiges backup.js enthält Export/Import/Snapshots, bricht aber ab, wenn HalDo.Runtime fehlt. Gleichzeitig existiert die Registry-App backup-recovery. Eine zweite App-ID könnte doppelte oder nicht startbare Backup-Funktionen erzeugen.",
+          "nextAction": "backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen."
+        }
+      ],
+      "identifiedIds": 10
+    },
+    {
+      "code": "T",
+      "name": "HalDo Travel",
+      "plannedSlots": 14,
+      "productIntent": "HalDo Termine, Training, Timer, Textstudio, Übersetzung",
+      "staticIds": [
+        "trip",
+        "packing",
+        "phrasebook",
+        "wonders"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [],
+      "unresolvedPlannedApps": [
+        {
+          "id": "trip",
+          "name": "Reiseplaner",
+          "sourceFinding": "Speichert Ziel und Datum mit Hinzufügen/Löschen. Keine Reiseabschnitte, Buchungsdaten, Karten, Kosten oder Sync-Funktion.",
+          "nextAction": "Reise-Datenmodell festlegen; ungültige Daten, Datumsgrenzen, Bearbeiten, Export und Kartenintegration testen."
+        },
+        {
+          "id": "packing",
+          "name": "Packliste",
+          "sourceFinding": "Stellt wenige feste Vorlagen bereit und markiert Elemente als erledigt. Mehrere Listen/Reisen, eigene Elemente, Mengen und Export fehlen.",
+          "nextAction": "Reiselisten-Zuordnung, eigene Elemente, Rücksetzen, Speicherfehler und Mobilbedienung testen."
+        },
+        {
+          "id": "phrasebook",
+          "name": "Sprachführer",
+          "sourceFinding": "Enthält eine kleine feste Phrasenliste in mehreren Sprachen; keine freie Übersetzung, Aussprachequalitätsprüfung oder Offline-Sprachpakete.",
+          "nextAction": "Sprachdaten/Übersetzungsquellen, Sprachcodes, Browserstimmen, Offline-/Fallbackverhalten und Suchfunktion prüfen."
+        },
+        {
+          "id": "wonders",
+          "name": "Weltwunder",
+          "sourceFinding": "Stellt eine feste Liste von Sehenswürdigkeiten ohne Suche, Quellenangaben, Karte oder Detaildaten dar.",
+          "nextAction": "Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen."
+        }
+      ],
+      "identifiedIds": 4
+    },
+    {
+      "code": "U",
+      "name": "HalDo Universität",
+      "plannedSlots": 18,
+      "productIntent": "HalDo Umwelt, Universität, Umrechner, Update Center, Unternehmensverwaltung",
+      "staticIds": [],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 0
+    },
+    {
+      "code": "V",
+      "name": "HalDo Voice",
+      "plannedSlots": 9,
+      "productIntent": "HalDo Video Studio, Videoanrufe, Verkehr, Vokabeltrainer, Verträge",
+      "staticIds": [
+        "phone",
+        "videocall",
+        "voicememo",
+        "language-voice",
+        "ai-voice-core"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "phone",
+          "name": "HalDo Phone",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "videocall",
+          "name": "Video-Anruf",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "voicememo",
+          "name": "Voice Memos",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "language-voice",
+          "name": "HalDo Sprach- & Stimmenstudio Pro",
+          "registrationSource": "dynamic-module"
+        },
+        {
+          "id": "ai-voice-core",
+          "name": "HalDo AI Voice Core Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 5
+    },
+    {
+      "code": "W",
+      "name": "HalDo Windows",
+      "plannedSlots": 8,
+      "productIntent": "HalDo Wissen, Wissenschaft, Welt, Wetter, Wörterbuch, Workflow",
+      "staticIds": [],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 0
+    },
+    {
+      "code": "X",
+      "name": "HalDo Explorer",
+      "plannedSlots": 7,
+      "productIntent": "HalDo X-Lab, experimentelle KI-/XR-/3D-Werkzeuge",
+      "staticIds": [],
+      "moduleOwnedIds": [
+        "datei-konverter"
+      ],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "datei-konverter",
+          "name": "HalDo Datei-Konverter Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 1
+    },
+    {
+      "code": "Y",
+      "name": "HalDo Your Life",
+      "plannedSlots": 12,
+      "productIntent": "HalDo Your Life, persönliche Lebensplanung, Ziele, Gewohnheiten",
+      "staticIds": [
+        "habits",
+        "goals",
+        "tasks",
+        "journal",
+        "mood",
+        "sleep",
+        "water",
+        "pomodoro",
+        "breathing",
+        "heatmap",
+        "reminders",
+        "calendar",
+        "timer",
+        "datecalc"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [
+        {
+          "id": "habits",
+          "name": "Habits",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "goals",
+          "name": "Goals",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "tasks",
+          "name": "Tasks",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "journal",
+          "name": "Journal",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "mood",
+          "name": "Mood Tracker",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "sleep",
+          "name": "Sleep Tracker",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "water",
+          "name": "Water Tracker",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "pomodoro",
+          "name": "Pomodoro",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "breathing",
+          "name": "HalDo Atemübung Pro",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "heatmap",
+          "name": "Habit Heatmap",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "reminders",
+          "name": "Reminders",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "calendar",
+          "name": "Calendar",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "timer",
+          "name": "Timer Pro",
+          "registrationSource": "base-featured"
+        },
+        {
+          "id": "datecalc",
+          "name": "Date Calculator",
+          "registrationSource": "base-featured"
+        }
+      ],
+      "unresolvedPlannedApps": [],
+      "identifiedIds": 14
+    },
+    {
+      "code": "Z",
+      "name": "HalDo Entwickler",
+      "plannedSlots": 15,
+      "productIntent": "HalDo Zuhause, Zeit-/Weltuhr, Zeiterfassung, zentrale Geräte-Steuerung",
+      "staticIds": [
+        "code-editor",
+        "terminal",
+        "api-tester",
+        "debugger",
+        "devtools"
+      ],
+      "moduleOwnedIds": [],
+      "systemOwnedIds": [],
+      "registeredApps": [],
+      "unresolvedPlannedApps": [
+        {
+          "id": "code-editor",
+          "name": "Code-Editor",
+          "sourceFinding": "Die direkte eval()-Ausführung im Hauptfenster wurde durch einen separaten Web Worker ersetzt. Der Worker hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff und wird nach fünf Sekunden beendet. Netzwerk- und IndexedDB-APIs können im Worker weiterhin verfügbar sein; dies ist eine begrenzte Ausführungsisolation, keine vollständige Sandbox für nicht vertrauenswürdigen Code.",
+          "nextAction": "Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten."
+        },
+        {
+          "id": "terminal",
+          "name": "Terminal",
+          "sourceFinding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
+          "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
+        },
+        {
+          "id": "api-tester",
+          "name": "API-Tester",
+          "sourceFinding": "Sendet HTTP-Anfragen direkt aus dem Browser. Authentifizierung, Request-Abbruch/Timeout, URL-Richtlinien, Größenlimits und sichere Headerverwaltung sind nicht nachgewiesen.",
+          "nextAction": "URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern."
+        },
+        {
+          "id": "debugger",
+          "name": "Debugger",
+          "sourceFinding": "Kann Daten exportieren und nach Bestätigung sämtliche localStorage-Schlüssel mit haldo_-Präfix löschen. Dieser umfassende Löschpfad benötigt Schutz- und Recovery-Prüfung.",
+          "nextAction": "Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen."
+        },
+        {
+          "id": "devtools",
+          "name": "Entwickler Pro",
+          "sourceFinding": "Ist ein Sammel-/Launcher-Menü und keine eigenständige Entwicklerumgebung. Die Unter-Apps benötigen individuelle Abnahmen.",
+          "nextAction": "Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen."
+        }
+      ],
+      "identifiedIds": 5
+    }
+  ],
+  "runtimeRegistry": {
+    "baseFeaturedApps": [
+      {
+        "id": "app-registry",
+        "declaredName": "App-Registry",
+        "source": "index.html featured"
+      },
+      {
+        "id": "ai-memory",
+        "declaredName": "AI Memory",
+        "source": "index.html featured"
+      },
+      {
+        "id": "journal",
+        "declaredName": "Journal",
+        "source": "index.html featured"
+      },
+      {
+        "id": "goals",
+        "declaredName": "Goals",
+        "source": "index.html featured"
+      },
+      {
+        "id": "habits",
+        "declaredName": "Habits",
+        "source": "index.html featured"
+      },
+      {
+        "id": "tasks",
+        "declaredName": "Tasks",
+        "source": "index.html featured"
+      },
+      {
+        "id": "reminders",
+        "declaredName": "Reminders",
+        "source": "index.html featured"
+      },
+      {
+        "id": "dashboard",
+        "declaredName": "Dashboard",
+        "source": "index.html featured"
+      },
+      {
+        "id": "avatar",
+        "declaredName": "Avatar",
+        "source": "index.html featured"
+      },
+      {
+        "id": "calendar",
+        "declaredName": "Calendar",
+        "source": "index.html featured"
+      },
+      {
+        "id": "fahrschule",
+        "declaredName": "Fahrschule",
+        "source": "index.html featured"
+      },
+      {
+        "id": "traffic",
+        "declaredName": "Traffic Blitzer",
+        "source": "index.html featured"
+      },
+      {
+        "id": "weather",
+        "declaredName": "Weather LIVE",
+        "source": "index.html featured"
+      },
+      {
+        "id": "contacts",
+        "declaredName": "Contacts",
+        "source": "index.html featured"
+      },
+      {
+        "id": "notes",
+        "declaredName": "Notes Advanced",
+        "source": "index.html featured"
+      },
+      {
+        "id": "finance",
+        "declaredName": "Finance",
+        "source": "index.html featured"
+      },
+      {
+        "id": "music",
+        "declaredName": "Music Player",
+        "source": "index.html featured"
+      },
+      {
+        "id": "calculator",
+        "declaredName": "Calculator Pro",
+        "source": "index.html featured"
+      },
+      {
+        "id": "recipes",
+        "declaredName": "Recipes",
+        "source": "index.html featured"
+      },
+      {
+        "id": "shopping",
+        "declaredName": "Shopping List",
+        "source": "index.html featured"
+      },
+      {
+        "id": "timer",
+        "declaredName": "Timer Pro",
+        "source": "index.html featured"
+      },
+      {
+        "id": "translator",
+        "declaredName": "Translator",
+        "source": "index.html featured"
+      },
+      {
+        "id": "workout",
+        "declaredName": "Workout",
+        "source": "index.html featured"
+      },
+      {
+        "id": "utilities",
+        "declaredName": "Utilities",
+        "source": "index.html featured"
+      },
+      {
+        "id": "qr",
+        "declaredName": "QR Generator",
+        "source": "index.html featured"
+      },
+      {
+        "id": "password",
+        "declaredName": "Password Pro",
+        "source": "index.html featured"
+      },
+      {
+        "id": "analyzer",
+        "declaredName": "Text Analyzer",
+        "source": "index.html featured"
+      },
+      {
+        "id": "datecalc",
+        "declaredName": "Date Calculator",
+        "source": "index.html featured"
+      },
+      {
+        "id": "clipboard",
+        "declaredName": "Clipboard",
+        "source": "index.html featured"
+      },
+      {
+        "id": "pomodoro",
+        "declaredName": "Pomodoro",
+        "source": "index.html featured"
+      },
+      {
+        "id": "water",
+        "declaredName": "Water Tracker",
+        "source": "index.html featured"
+      },
+      {
+        "id": "breathing",
+        "declaredName": "HalDo Atemübung Pro",
+        "source": "index.html featured"
+      },
+      {
+        "id": "stats",
+        "declaredName": "Statistics",
+        "source": "index.html featured"
+      },
+      {
+        "id": "scientific",
+        "declaredName": "Scientific Calc",
+        "source": "index.html featured"
+      },
+      {
+        "id": "unitconv",
+        "declaredName": "Unit Converter",
+        "source": "index.html featured"
+      },
+      {
+        "id": "currency",
+        "declaredName": "Currency Live",
+        "source": "index.html featured"
+      },
+      {
+        "id": "healthcalc",
+        "declaredName": "Health Calculator",
+        "source": "index.html featured"
+      },
+      {
+        "id": "emergency",
+        "declaredName": "Emergency Info",
+        "source": "index.html featured"
+      },
+      {
+        "id": "worldclock",
+        "declaredName": "World Clock",
+        "source": "index.html featured"
+      },
+      {
+        "id": "voicememo",
+        "declaredName": "Voice Memos",
+        "source": "index.html featured"
+      },
+      {
+        "id": "camera",
+        "declaredName": "Camera Pro",
+        "source": "index.html featured"
+      },
+      {
+        "id": "filemanager",
+        "declaredName": "File Manager",
+        "source": "index.html featured"
+      },
+      {
+        "id": "heatmap",
+        "declaredName": "Habit Heatmap",
+        "source": "index.html featured"
+      },
+      {
+        "id": "sticky",
+        "declaredName": "Sticky Notes",
+        "source": "index.html featured"
+      },
+      {
+        "id": "qr-sticker",
+        "declaredName": "QR Sticker",
+        "source": "index.html featured"
+      },
+      {
+        "id": "network-info",
+        "declaredName": "Network Info",
+        "source": "index.html featured"
+      },
+      {
+        "id": "device-info",
+        "declaredName": "Device Info",
+        "source": "index.html featured"
+      },
+      {
+        "id": "loan",
+        "declaredName": "Loan Calculator",
+        "source": "index.html featured"
+      },
+      {
+        "id": "science-lab",
+        "declaredName": "Science Lab",
+        "source": "index.html featured"
+      },
+      {
+        "id": "sleep",
+        "declaredName": "Sleep Tracker",
+        "source": "index.html featured"
+      },
+      {
+        "id": "mood",
+        "declaredName": "Mood Tracker",
+        "source": "index.html featured"
+      },
+      {
+        "id": "bookmarks",
+        "declaredName": "Bookmarks",
+        "source": "index.html featured"
+      },
+      {
+        "id": "reading",
+        "declaredName": "Reading List",
+        "source": "index.html featured"
+      },
+      {
+        "id": "vocab",
+        "declaredName": "Vocabulary",
+        "source": "index.html featured"
+      },
+      {
+        "id": "flashcards",
+        "declaredName": "Flashcards",
+        "source": "index.html featured"
+      },
+      {
+        "id": "ptable",
+        "declaredName": "Periodic Table",
+        "source": "index.html featured"
+      },
+      {
+        "id": "mathsolver",
+        "declaredName": "Math Solver",
+        "source": "index.html featured"
+      },
+      {
+        "id": "stats2",
+        "declaredName": "Statistics 2",
+        "source": "index.html featured"
+      },
+      {
+        "id": "geo-quiz",
+        "declaredName": "Geo Quiz",
+        "source": "index.html featured"
+      },
+      {
+        "id": "ezidi",
+        "declaredName": "Êzîdî Wissen 🦚",
+        "source": "index.html featured"
+      },
+      {
+        "id": "recipe-scaler",
+        "declaredName": "Recipe Scaler",
+        "source": "index.html featured"
+      },
+      {
+        "id": "music-studio",
+        "declaredName": "Musik Studio",
+        "source": "index.html featured"
+      },
+      {
+        "id": "video-studio",
+        "declaredName": "Video Studio",
+        "source": "index.html featured"
+      },
+      {
+        "id": "api-keys",
+        "declaredName": "API Key Manager",
+        "source": "index.html featured"
+      },
+      {
+        "id": "settings",
+        "declaredName": "Einstellungen A–Z",
+        "source": "index.html featured"
+      },
+      {
+        "id": "arztbuch",
+        "declaredName": "HalDo Arztbuch Pro Max Professionell",
+        "source": "index.html featured"
+      },
+      {
+        "id": "anatomy",
+        "declaredName": "HalDo 3D Anatomie Pro Max Professionell",
+        "source": "index.html featured"
+      },
+      {
+        "id": "navigation",
+        "declaredName": "🧭 Navigation",
+        "source": "index.html featured"
+      },
+      {
+        "id": "wlan-bt",
+        "declaredName": "📶 WLAN/Bluetooth",
+        "source": "index.html featured"
+      },
+      {
+        "id": "email",
+        "declaredName": "HalDo E-Mail",
+        "source": "index.html featured"
+      },
+      {
+        "id": "phone",
+        "declaredName": "HalDo Phone",
+        "source": "index.html featured"
+      },
+      {
+        "id": "videocall",
+        "declaredName": "Video-Anruf",
+        "source": "index.html featured"
+      }
+    ],
+    "dynamicModuleApps": [
+      {
+        "id": "chat-pro",
+        "name": "HalDo Chat Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "documents",
+        "name": "HalDo Dokumente Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "update-center",
+        "name": "HalDo Update Center Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "backup-recovery",
+        "name": "HalDo Backup & Recovery Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "language-voice",
+        "name": "HalDo Sprach- & Stimmenstudio Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "ai-voice-core",
+        "name": "HalDo AI Voice Core Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "system-diagnostics",
+        "name": "HalDo System Diagnostics Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "bibliothek",
+        "name": "HalDo Bibliothek Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "inventar",
+        "name": "HalDo Inventar Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "mindmap",
+        "name": "HalDo Mindmap Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "haushalt",
+        "name": "HalDo Haushalt Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "keyboard-pro",
+        "name": "HalDo Keyboard Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "datei-konverter",
+        "name": "HalDo Datei-Konverter Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "jarvis",
+        "name": "HalDo Jarvis AI Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "system-center",
+        "name": "HalDo System Center Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "router-ai-pro",
+        "name": "HalDo Router AI Pro Max Professional",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "car-kitt-ai-pro",
+        "name": "HalDo Car K.I.T.T. AI Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "security-camera-ai-pro",
+        "name": "HalDo Überwachungskamera AI Pro Max",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "gallery",
+        "name": "HalDo Foto-Galerie Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      }
+    ],
+    "note": "Die 91 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 19 dynamisch registrierten IDs. Das ist keine Liste von 91 vollständig freigegebenen Apps."
+  },
+  "unresolvedPlannedIds": [
+    {
+      "id": "chat",
+      "name": "Chat",
+      "category": "A",
+      "classification": "rule-based-chat-prototype",
+      "finding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
+      "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
+    },
+    {
+      "id": "fitness",
+      "name": "Fitness",
+      "category": "D",
+      "classification": "persistent-basic",
+      "finding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
+      "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
+    },
+    {
+      "id": "symptom",
+      "name": "Symptom-Checker",
+      "category": "D",
+      "classification": "medical-prototype",
+      "finding": "Kleine fest codierte Schlüsselwort-/Symptomzuordnung. Das ist keine diagnostische KI und die medizinischen Aussagen sind nicht als geprüfter Fachinhalt nachgewiesen.",
+      "nextAction": "Bis zur fachlichen Prüfung nicht als medizinische Entscheidungsfunktion freigeben. Warnzeichen, Notfallpfad, Quellen, Datenschutz und Fehlklassifikationen testen."
+    },
+    {
+      "id": "meds",
+      "name": "Medikamente",
+      "category": "D",
+      "classification": "medical-static-data",
+      "finding": "Enthält nur eine kleine fest codierte Auswahl mit Dosierungs-/Anwendungshinweisen. Eine aktuelle, geprüfte Wirkstoff- und Interaktionsdatenbank ist nicht vorhanden.",
+      "nextAction": "Ungeprüfte Dosierungshinweise aus der Anzeige entfernen bzw. fachlich absichern; BfArM/EMA-Quellen, Produkt-/Wirkstoffdaten, Warnungen und Quellenstände definieren."
+    },
+    {
+      "id": "nutrition",
+      "name": "Ernährung",
+      "category": "D",
+      "classification": "calculator-basic",
+      "finding": "Berechnet BMR/TDEE aus wenigen Eingaben. Plausibilitätsgrenzen, robuste Fehlerzustände und fachliche Kontextinformationen sind nicht belegt.",
+      "nextAction": "Eingaben und Grenzwerte validieren, Rechenformel/Einheiten dokumentieren, Ergebnisse als Schätzung erklären und Browserfälle ergänzen."
+    },
+    {
+      "id": "impfungen",
+      "name": "Impfungen",
+      "category": "D",
+      "classification": "medical-static-reference",
+      "finding": "Zeigt eine fest codierte Liste mit allgemeinen Impfterminen. Alters-, Risiko-, Indikations- und Aktualisierungskontext fehlen.",
+      "nextAction": "STIKO-/RKI-Quellen und Aktualisierungsdatum festlegen; individuelle Empfehlung nicht simulieren; fachliche Prüfung und Regressionstests ergänzen."
+    },
+    {
+      "id": "lab",
+      "name": "Laborwerte",
+      "category": "D",
+      "classification": "medical-static-reference",
+      "finding": "Zeigt wenige feste Grenzwerte mit Einheiten. Labor-, Alters-, Geschlechts- und Methodenabhängigkeit der Referenzbereiche wird nicht abgebildet.",
+      "nextAction": "Laborwertschema mit Einheit, Kontext, Referenzquelle und Datum entwickeln; keine universellen Referenzbereiche behaupten; Tests für Einheiten und Grenzfälle erstellen."
+    },
+    {
+      "id": "mental",
+      "name": "Mental Health",
+      "category": "D",
+      "classification": "wellbeing-timer-prototype",
+      "finding": "Stellt eine 4-7-8-Atemübung und statische Tipps dar. Es ist kein Krisen-, Therapie- oder klinisches Assessment-Modul; Timer-Cleanup beim Schließen muss geprüft werden.",
+      "nextAction": "Timer-Lifecycle und Abbruch testen; Krisenhinweise fachlich prüfen und klar von Therapie/Diagnose abgrenzen."
+    },
+    {
+      "id": "job-search",
+      "name": "Job-Suche",
+      "category": "E",
+      "classification": "link-directory",
+      "finding": "Öffnet externe Jobportale. Es gibt keine integrierte Suche, Suchfilter, gespeicherten Treffer oder Bewerbungsstatus-Verknüpfung.",
+      "nextAction": "Entscheiden, ob bewusst Portal-Verzeichnis oder echte Jobsuche. Bei echter Suche Anbieter-/API-Anbindung, Datenschutz, Filter und gespeicherte Suchen entwickeln."
+    },
+    {
+      "id": "bewerbung",
+      "name": "Bewerbung",
+      "category": "E",
+      "classification": "template-generator",
+      "finding": "Erzeugt einen generischen Anschreibentext aus wenigen Prompt-Eingaben. Keine Vorlagenverwaltung, Dokumentexport oder sichere Speicherung der Bewerbungsdaten ist belegt.",
+      "nextAction": "Formular statt prompt(), Vorlagen/Anlagen, sichere Speicherung, Export und Eingabe-/Ausgabeverifikation ergänzen."
+    },
+    {
+      "id": "zeiterfassung",
+      "name": "Zeiterfassung",
+      "category": "E",
+      "classification": "persistent-time-tracker",
+      "finding": "Startet/stoppt einen einfachen Timer und speichert Laufzeiten. Pausen, Projektzuordnung, Tages-/Wochenberichte, Rundung und Fenster-Schließen-Verhalten sind offen.",
+      "nextAction": "Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen."
+    },
+    {
+      "id": "projekte",
+      "name": "Projekte",
+      "category": "E",
+      "classification": "persistent-kanban",
+      "finding": "Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt.",
+      "nextAction": "Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen."
+    },
+    {
+      "id": "meeting",
+      "name": "Meeting-Notizen",
+      "category": "E",
+      "classification": "generic-text-shell",
+      "finding": "Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt.",
+      "nextAction": "App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen."
+    },
+    {
+      "id": "report",
+      "name": "Berichte",
+      "category": "E",
+      "classification": "file-export-tool",
+      "finding": "Nimmt Titel und Text entgegen und lädt eine TXT-Datei herunter. Es gibt keine Berichtsvorlagen, Datenquellen, persistente Historie oder PDF-Ausgabe.",
+      "nextAction": "Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen."
+    },
+    {
+      "id": "absence",
+      "name": "Abwesenheit",
+      "category": "E",
+      "classification": "generic-list-shell",
+      "finding": "Nur allgemeine Listenhülle mit lokalem Schlüssel; Zeitraum, Art, Genehmigung und Kalenderintegration fehlen.",
+      "nextAction": "Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen."
+    },
+    {
+      "id": "gehalt",
+      "name": "Gehalt-Rechner",
+      "category": "E",
+      "classification": "simplified-financial-calculator",
+      "finding": "Schätzt Netto über pauschale Prozentsätze; Sozialabgaben, Bundesland, Steuerjahr und individuelle Abzüge fehlen. Kein belastbarer Gehaltsrechner.",
+      "nextAction": "Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen."
+    },
+    {
+      "id": "budget",
+      "name": "Budget",
+      "category": "F",
+      "classification": "persistent-ledger-basic",
+      "finding": "Summiert einfache Einnahmen und Ausgaben und speichert sie lokal. Konten, Kategorien, Währungen, Zeitraum, Import/Export und robuste Betragsvalidierung sind nicht nachgewiesen.",
+      "nextAction": "Buchungsmodell, negative/Null-Beträge, Kategorien, Zeitraum, Export und Speicherfehler automatisiert testen."
+    },
+    {
+      "id": "crypto",
+      "name": "Krypto",
+      "category": "F",
+      "classification": "external-api-viewer",
+      "finding": "Ruft Preisdaten über einen externen API-Endpunkt ab. Cache, API-Ausfall, Ratenlimit, Herkunft/Stand der Werte und Datengültigkeit müssen weiter geprüft werden.",
+      "nextAction": "Netzwerk-/Ratenlimit-/Offline-Tests, Zeitstempel und Quellenhinweis ergänzen; keine Anlageempfehlung oder Handelsfunktion vortäuschen."
+    },
+    {
+      "id": "aktien",
+      "name": "Aktien",
+      "category": "F",
+      "classification": "static-sample-data",
+      "finding": "Die Anzeige bezeichnet ihre Werte als Beispieldaten und nicht als Live-Börse. Das ist keine aktuelle Aktienübersicht.",
+      "nextAction": "Entweder deutlich als Demo führen oder seriöse Marktdatenquelle, Zeitstempel, Ausfallstatus und Datenlizenz einbinden."
+    },
+    {
+      "id": "tax",
+      "name": "Steuern",
+      "category": "F",
+      "classification": "outdated-financial-calculator",
+      "finding": "Die Oberfläche nennt Einkommensteuer 2024 und nutzt statische Schwellen/vereinfachte Steuerklassenfaktoren. Für den aktuellen Einsatz ist das nicht ausreichend.",
+      "nextAction": "Steuerjahr und offizielle Rechtsgrundlage neu aufsetzen; Berechnung mit Referenzfällen testen und bis dahin als veraltet/Beispiel markieren."
+    },
+    {
+      "id": "video",
+      "name": "Video Player",
+      "category": "M",
+      "classification": "media-player-basic",
+      "finding": "Lädt eine eingegebene Video-URL in ein HTML5-Videoelement. Dateiimport, Codecfehler, Untertitel, Playlist, Audioausgabe und Cleanup sind nicht belegt.",
+      "nextAction": "Lokale Datei und URL-Import, Wiedergabe/Pause/Seek, Codec-/Netzwerkfehler, Untertitel und Ressourcenfreigabe testen."
+    },
+    {
+      "id": "podcasts",
+      "name": "Podcasts",
+      "category": "M",
+      "classification": "link-directory",
+      "finding": "Ist aktuell eine Linkliste zu Podcast-Plattformen und kein Podcast-Player mit Feed-/Aboverwaltung.",
+      "nextAction": "Entscheiden zwischen Portal-Verzeichnis und echtem Podcast-Client; bei Client RSS, Wiedergabe, Fortschritt, Downloads und Datenschutz bauen."
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "category": "M",
+      "classification": "link-directory",
+      "finding": "Listet externe Radiostationen; kein integrierter Streamplayer, Senderstatus oder Favoritensystem ist nachgewiesen.",
+      "nextAction": "Stream-URLs/Lizenzen prüfen, Audio-Player mit Fehlerzuständen und Favoriten bauen oder Produkt klar als Linkverzeichnis benennen."
+    },
+    {
+      "id": "mediathek",
+      "name": "Mediathek",
+      "category": "M",
+      "classification": "link-directory",
+      "finding": "Öffnet Drittanbieter-Webseiten; keine einheitliche Mediensuche oder Wiedergabe wird angeboten.",
+      "nextAction": "Entscheiden, ob ein kuratiertes Portal oder ein integrierter Mediensuch-/Playerdienst gemeint ist."
+    },
+    {
+      "id": "streaming",
+      "name": "Streaming",
+      "category": "M",
+      "classification": "link-directory",
+      "finding": "Nur Link-Sammlung zu Streaming-Anbietern. Keine Kontoverknüpfung, Katalogsuche oder Wiedergabe innerhalb HalDo.",
+      "nextAction": "Als Portal transparent benennen oder mit rechtmäßigen Provider-Schnittstellen und klarer Anbietertrennung neu spezifizieren."
+    },
+    {
+      "id": "playlists",
+      "name": "Playlists",
+      "category": "M",
+      "classification": "generic-list-shell",
+      "finding": "Speichert einfache Listeneinträge; keine Anbindung an Musik-/Video-Wiedergabe, Tracks, Reihenfolge oder Playlist-Import ist belegt.",
+      "nextAction": "Mit HalDo Music/Video Player verbinden, Medien-IDs/Sortierung/Export definieren und echte Wiedergabetests ergänzen."
+    },
+    {
+      "id": "karaoke",
+      "name": "Karaoke",
+      "category": "M",
+      "classification": "generic-list-shell",
+      "finding": "Ist eine Liste für Liednamen, nicht eine Karaoke-Funktion. Kein lizenzierter Katalog, Text-Synchronisierung oder Audio-Playback vorhanden.",
+      "nextAction": "Vor weiterer Implementierung Rechte/Lizenzen klären; Playback, Lyrics-Synchronisierung und Geräteausgabe nur mit legalen Quellen testen."
+    },
+    {
+      "id": "browser",
+      "name": "Browser",
+      "category": "O",
+      "classification": "embedded-browser-prototype",
+      "finding": "Öffnet eine URL in einem sandboxed iframe. Viele Seiten blockieren Einbettung; URL-Prüfung, Navigation, Downloads, Popups und Isolation sind nicht abgenommen.",
+      "nextAction": "Sicherheitsmodell und CSP/Sandbox prüfen; erlaubte Navigation, Fehler-/Blockierungszustände und mobile Bedienung testen."
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud",
+      "category": "O",
+      "classification": "link-directory",
+      "finding": "Ist eine Auswahl externer Cloud-Webseiten, kein integrierter Dateispeicher oder Sync-Client.",
+      "nextAction": "Provider-Verknüpfung, OAuth, Rechte, Upload/Download, Konfliktbehandlung und Verschlüsselung als eigenes Projekt spezifizieren oder Linkverzeichnis benennen."
+    },
+    {
+      "id": "downloads",
+      "name": "Downloads",
+      "category": "O",
+      "classification": "link-directory",
+      "finding": "Bietet Links zu Download-Webseiten, keinen lokalen Download-Manager oder Dateiverlauf.",
+      "nextAction": "Produktgrenze umbenennen oder Browser-Download-API, Berechtigungen, Verlauf und Quellprüfung implementieren."
+    },
+    {
+      "id": "search",
+      "name": "Suche",
+      "category": "O",
+      "classification": "search-shortcut",
+      "finding": "Leitet Suchanfragen zu externen Suchmaschinen weiter. Keine HalDo-interne Suche, Indexierung oder Ergebnisdarstellung ist umgesetzt.",
+      "nextAction": "Interne Suche und Websuche als unterschiedliche Funktionen benennen; Datenschutz, Ziel-URL und Tastaturtests ergänzen."
+    },
+    {
+      "id": "social",
+      "name": "Social Media",
+      "category": "O",
+      "classification": "link-directory",
+      "finding": "Ist eine Link-Sammlung zu Drittplattformen; keine integrierte Nachrichten-, Konto- oder Feed-Funktion.",
+      "nextAction": "Als Linkhub kennzeichnen oder Integrationen nur mit offiziellen APIs, OAuth und Datenschutzkonzept entwickeln."
+    },
+    {
+      "id": "news",
+      "name": "News",
+      "category": "O",
+      "classification": "link-directory",
+      "finding": "Öffnet Nachrichtenseiten per Link, lädt aber keine Nachrichten-Feeds in HalDo.",
+      "nextAction": "Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen."
+    },
+    {
+      "id": "backup",
+      "name": "Backup",
+      "category": "S",
+      "classification": "legacy-overlap",
+      "finding": "Ein eigenständiges backup.js enthält Export/Import/Snapshots, bricht aber ab, wenn HalDo.Runtime fehlt. Gleichzeitig existiert die Registry-App backup-recovery. Eine zweite App-ID könnte doppelte oder nicht startbare Backup-Funktionen erzeugen.",
+      "nextAction": "backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen."
+    },
+    {
+      "id": "trip",
+      "name": "Reiseplaner",
+      "category": "T",
+      "classification": "persistent-trip-list",
+      "finding": "Speichert Ziel und Datum mit Hinzufügen/Löschen. Keine Reiseabschnitte, Buchungsdaten, Karten, Kosten oder Sync-Funktion.",
+      "nextAction": "Reise-Datenmodell festlegen; ungültige Daten, Datumsgrenzen, Bearbeiten, Export und Kartenintegration testen."
+    },
+    {
+      "id": "packing",
+      "name": "Packliste",
+      "category": "T",
+      "classification": "persistent-checklist",
+      "finding": "Stellt wenige feste Vorlagen bereit und markiert Elemente als erledigt. Mehrere Listen/Reisen, eigene Elemente, Mengen und Export fehlen.",
+      "nextAction": "Reiselisten-Zuordnung, eigene Elemente, Rücksetzen, Speicherfehler und Mobilbedienung testen."
+    },
+    {
+      "id": "phrasebook",
+      "name": "Sprachführer",
+      "category": "T",
+      "classification": "static-multilingual-phrase-list",
+      "finding": "Enthält eine kleine feste Phrasenliste in mehreren Sprachen; keine freie Übersetzung, Aussprachequalitätsprüfung oder Offline-Sprachpakete.",
+      "nextAction": "Sprachdaten/Übersetzungsquellen, Sprachcodes, Browserstimmen, Offline-/Fallbackverhalten und Suchfunktion prüfen."
+    },
+    {
+      "id": "wonders",
+      "name": "Weltwunder",
+      "category": "T",
+      "classification": "static-reference-list",
+      "finding": "Stellt eine feste Liste von Sehenswürdigkeiten ohne Suche, Quellenangaben, Karte oder Detaildaten dar.",
+      "nextAction": "Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen."
+    },
+    {
+      "id": "code-editor",
+      "name": "Code-Editor",
+      "category": "Z",
+      "classification": "worker-execution-network-enabled",
+      "finding": "Die direkte eval()-Ausführung im Hauptfenster wurde durch einen separaten Web Worker ersetzt. Der Worker hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff und wird nach fünf Sekunden beendet. Netzwerk- und IndexedDB-APIs können im Worker weiterhin verfügbar sein; dies ist eine begrenzte Ausführungsisolation, keine vollständige Sandbox für nicht vertrauenswürdigen Code.",
+      "nextAction": "Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten."
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "category": "Z",
+      "classification": "limited-command-simulator",
+      "finding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
+      "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
+    },
+    {
+      "id": "api-tester",
+      "name": "API-Tester",
+      "category": "Z",
+      "classification": "browser-http-client",
+      "finding": "Sendet HTTP-Anfragen direkt aus dem Browser. Authentifizierung, Request-Abbruch/Timeout, URL-Richtlinien, Größenlimits und sichere Headerverwaltung sind nicht nachgewiesen.",
+      "nextAction": "URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern."
+    },
+    {
+      "id": "debugger",
+      "name": "Debugger",
+      "category": "Z",
+      "classification": "destructive-maintenance-tool",
+      "finding": "Kann Daten exportieren und nach Bestätigung sämtliche localStorage-Schlüssel mit haldo_-Präfix löschen. Dieser umfassende Löschpfad benötigt Schutz- und Recovery-Prüfung.",
+      "nextAction": "Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen."
+    },
+    {
+      "id": "devtools",
+      "name": "Entwickler Pro",
+      "category": "Z",
+      "classification": "app-submenu",
+      "finding": "Ist ein Sammel-/Launcher-Menü und keine eigenständige Entwicklerumgebung. Die Unter-Apps benötigen individuelle Abnahmen.",
+      "nextAction": "Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen."
+    }
+  ],
+  "historicalCoreRequestedApps": {
+    "declaredCountInMasterplan": 75,
+    "normalizedNames": [
+      "App-Registry",
+      "AI Memory",
+      "Journal",
+      "Goals",
+      "Habits",
+      "Tasks",
+      "Reminders",
+      "Dashboard",
+      "Avatar",
+      "Calendar",
+      "Fahrschule",
+      "Traffic/Fahrzeug-Modus",
+      "Weather LIVE",
+      "Contacts",
+      "Notes",
+      "Finance",
+      "Music Player",
+      "Calculator",
+      "Recipes",
+      "Shopping List",
+      "Timer",
+      "Translator",
+      "Workout",
+      "Utilities",
+      "QR Generator",
+      "Random",
+      "Password",
+      "Text Analyzer",
+      "Date Calculator",
+      "Clipboard",
+      "ToDo",
+      "Pomodoro",
+      "Water Tracker",
+      "Breathing",
+      "Statistics",
+      "Scientific Calc",
+      "Unit Converter",
+      "Currency Live",
+      "Health Calculator",
+      "Emergency Info",
+      "World Clock",
+      "Voice Memos",
+      "Camera",
+      "File Manager",
+      "Habit Heatmap",
+      "Sticky Notes",
+      "QR Sticker",
+      "Network Info",
+      "Device Info",
+      "Loan Calculator",
+      "Science Lab",
+      "Sleep Tracker",
+      "Mood Tracker",
+      "Bookmarks",
+      "Reading List",
+      "Vocabulary",
+      "Flashcards",
+      "Periodic Table",
+      "Math Solver",
+      "Statistics 2",
+      "Geo Quiz",
+      "Êzîdî Wissen",
+      "Recipe Scaler",
+      "UI-Revolution",
+      "UI-Reset",
+      "Holo UI",
+      "Musik Studio",
+      "Video Studio",
+      "API Key",
+      "Einstellungen",
+      "Arztbuch",
+      "E-Mail",
+      "Chat",
+      "Video Calls",
+      "Phone"
+    ],
+    "additionalSystemCapabilities": [
+      {
+        "name": "HalDo Navigation Pro",
+        "kind": "Systemfähigkeit / mögliche eigene App nach Abgleich",
+        "status": "Geplant"
+      },
+      {
+        "name": "HalDo WLAN/Bluetooth/Hotspot Center",
+        "kind": "Systemdienst / Gerätefähigkeit",
+        "status": "Teilweise durch WLAN-/Device-Module vorbereitet; native Hardwareverbindung getrennt nachweisen"
+      },
+      {
+        "name": "HalDo Living AI Avatar",
+        "kind": "gemeinsamer Identitäts-/Bedienservice",
+        "status": "Teilweise vorhanden; vollständiger persönlicher 3D-Avatar offen"
+      },
+      {
+        "name": "HalDo Cosmic World",
+        "kind": "System-/Desktop-Erlebnis",
+        "status": "Geplant; vorhandene Kosmos-Oberfläche separat weiter prüfen"
+      }
+    ],
+    "note": "Die historische 75er-Liste wird als Nutzeranforderung bewahrt. Sie ist weder eine aktuelle Runtime-Registry noch ein Nachweis vollständiger Funktionen."
+  },
+  "explicitlyRequestedNewApps": [
+    {
+      "name": "HalDo AppStore App Pro",
+      "kind": "eigenständige App / Ausbau vorhandener Store-Funktion",
+      "status": "Geplant",
+      "priority": "P1",
+      "note": "Bestehende App-Registry, Store und Update Center prüfen und erweitern; keinen zweiten Store-/Installationskern aufbauen."
+    },
+    {
+      "name": "HalDo Anwälte App Pro",
+      "kind": "eigenständige Fach-App",
+      "status": "Geplant, nicht registriert",
+      "priority": "P2",
+      "note": "Mandate, Fristen, Akten, Dokumente, Recherche und nachvollziehbare Quellen; keine unlizenzierte Rechtsberatung oder Vertretung vortäuschen."
+    },
+    {
+      "name": "HalDo Gesetze App Pro",
+      "kind": "eigenständige Fach-App",
+      "status": "Geplant, nicht registriert",
+      "priority": "P2",
+      "note": "Gesetzesquellen, Fassungen, Geltungsbereich, Änderungsverlauf, Querverweise und belastbare Zitierquellen."
+    },
+    {
+      "name": "HalDo Logo und Patent App Pro",
+      "kind": "eigenständige Kreativ-/Schutzrechts-App",
+      "status": "Geplant, nicht registriert",
+      "priority": "P2",
+      "note": "Logo-/Marken-/Patententwürfe, Recherche, Asset-/Versionsregister; keine Schutzfähigkeit oder Patentierbarkeit garantieren."
+    }
+  ],
+  "additionalPlannedApps": [
+    {
+      "id": "creator-asset-hub",
+      "name": "HalDo Creator Asset Hub Pro",
+      "category": "C",
+      "status": "Geplant, nicht registriert",
+      "type": "eigenständige App",
+      "scope": "Versionierte Medienbibliothek für Bild, Audio, Video, 3D, Prompts und Projekte einschließlich Quelle, Lizenz und Rechte."
+    },
+    {
+      "id": "ai-context-hub",
+      "name": "HalDo AI & Cyborg Context Hub Pro",
+      "category": "I",
+      "status": "Geplant, nicht registriert",
+      "type": "eigenständige App",
+      "scope": "Zentrales Kontrollzentrum für KI-Provider, App-Kontext, Berechtigungen, Voice-/Avatar-Verbindung, Ereignisse und Ausfallzustände."
+    }
+  ],
+  "plannedPlatformFeatures": [
+    {
+      "name": "HalDo Evidence Graph",
+      "category": "W",
+      "status": "Geplanter Funktionsausbau, keine zusätzliche App-ID",
+      "scope": "Quellen, Versionen, Zusammenhänge und Herkunft medizinischer und allgemeiner Wissensinhalte."
+    },
+    {
+      "name": "Cross-Studio Scene Graph",
+      "category": "C/M",
+      "status": "Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel",
+      "scope": "Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge."
+    },
+    {
+      "name": "HalDo Clone Pro Max Professional",
+      "category": "V / Living Identity",
+      "status": "Geplantes großes Plattform-/Identitätsprojekt",
+      "scope": "Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz."
+    }
+  ],
+  "sharedPlatformServices": [
+    {
+      "name": "HalDo AI / KI",
+      "role": "Gemeinsame KI-Schicht, Provider-Adapter, App-Kontext, Quellen, Aufgaben und sichere Backend-Anbindung.",
+      "status": "Plattformziel; nur aktive Adapter und nachgewiesene Backend-Verbindungen als live melden."
+    },
+    {
+      "name": "HalDo Jarvis AI Pro Max",
+      "role": "Eigenständiger Assistent, Skill-Router, Befehls-/App-Orchestrierung und Berechtigungsprüfung.",
+      "status": "Eigenes Modul und lokale Skills vorhanden; externe KI, Automationen und Gerätezugriffe teilweise offen."
+    },
+    {
+      "name": "HalDo Living Identity / Cyborg",
+      "role": "Gemeinsame visuelle Präsenz und Zustände Human/Android/Cyborg/Robot/Hologram.",
+      "status": "2D-/Identity-Bausteine vorhanden; persönlicher 3D-Rig und Phonem-Lip-Sync offen."
+    },
+    {
+      "name": "HalDo Voice Hub / AI Voice Core",
+      "role": "Ein gemeinsamer Sprachtransport für Spracheingabe, Sprachausgabe, Diktat, Vorlesen und Befehle.",
+      "status": "Browser-TTS/STT und zentrale Schnittstelle vorhanden; Sprachsupport/Provider ist geräte- und browserabhängig."
+    },
+    {
+      "name": "HalDo Device Hub",
+      "role": "Gemeinsame Modul-/Adapterregistrierung, Capability-Snapshots, Ereignisse und kontrollierte Aktionen.",
+      "status": "Browserseitige Registry/Aktionsverträge vorhanden; Registry ist kein Hardware-Pairing."
+    },
+    {
+      "name": "HalDo JavaScript / Runtime",
+      "role": "Versionierte Schnittstellen, App-Lifecycle, Module, sichere Worker und gemeinsame Datenverträge.",
+      "status": "Bestehende Kernbausteine; verbleibende Runtime-/Sandbox-/Pfadprüfungen im Plan."
+    },
+    {
+      "name": "HalDo AppStore / Update Center",
+      "role": "Eine zentrale App-Entdeckung, Launch-, Versions- und Update-Ansicht.",
+      "status": "Registry/Update Center vorhanden; gewünschte AppStore-Erweiterung zuerst in bestehende Architektur integrieren."
+    }
+  ],
+  "priorityPlan": [
+    {
+      "priority": "P0",
+      "work": "HalDo 3D Anatomie Pro Max Professional",
+      "focus": "Echte Meshes, Modellherkunft, vollständiger Katalog und Struktur-Abdeckungsmatrix; keine erfundenen Koordinaten."
+    },
+    {
+      "priority": "P0",
+      "work": "HalDo Arztbuch Pro Max Professional",
+      "focus": "Tresor, Patienten/Fälle, Dokumente, Vitalwerte als Dokumentation, Pflege, Medikamente/Laborquellen; keine automatische Diagnose."
+    },
+    {
+      "priority": "P1",
+      "work": "Living Personal Identity / HalDo Clone Pro Max",
+      "focus": "Originalfoto schützen, persönliche Varianten getrennt, echte 3D-Figur, rigging, Stimmen und Lippen-Sync erst nach Assets und Tests."
+    },
+    {
+      "priority": "P1",
+      "work": "HalDo Jarvis + gemeinsamer Voice Hub",
+      "focus": "Befehle, Intent-Routing, appübergreifende Skills, Berechtigungen, Abbruch, sichere KI-Backend-Verbindung."
+    },
+    {
+      "priority": "P1",
+      "work": "HalDo Musik Studio Pro Max Professional",
+      "focus": "DAW, Timeline/Tracks, Instrumente, Live-Aufnahme, Sprachen, Lyrics, Stimmen, Effekte, Autosave und Export."
+    },
+    {
+      "priority": "P1",
+      "work": "HalDo Video Studio Pro Max Professional",
+      "focus": "Echter NLE-Workflow, Timeline, Bild/Ton/Untertitel, Effekte, Export und rechtmäßige Medienpipelines."
+    },
+    {
+      "priority": "P1",
+      "work": "43 noch nicht registrierte A–Z-Plan-IDs",
+      "focus": "Quellcode-Triage, kanonische IDs, fachlicher Umfang, Datenmodell und Startweg; keine Fake-Kacheln."
+    },
+    {
+      "priority": "P1",
+      "work": "Connected Device Ecosystem",
+      "focus": "Router AI, K.I.T.T., Kamera, Android Adapter, Device Hub; Hardware nur mit echtem authentifiziertem Adapter."
+    },
+    {
+      "priority": "P2",
+      "work": "HalDo AppStore App Pro / Anwälte / Gesetze / Logo und Patent",
+      "focus": "Bestehende Module prüfen, einzelne Apps separat spezifizieren und nur belegte Integrationen freigeben."
+    },
+    {
+      "priority": "P2",
+      "work": "Creator Asset Hub / AI Context Hub / Evidence Graph",
+      "focus": "Gemeinsame Asset-/Provenance-/Kontextarchitektur ohne parallele Datensilos."
+    }
+  ],
+  "criticalQualityRules": [
+    "FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.",
+    "Eine Registry-ID, Kachel, HTML-Datei, ein open()-Handler oder ein erfolgreicher Syntaxcheck ist keine vollständige App-Abnahme.",
+    "Keine doppelten App-IDs, keine parallelen Fach-Apps mit konkurrierenden Datenspeichern und keine Fake-Kacheln.",
+    "Jede App besitzt genau eine kanonische ID, einen primären A–Z-Bereich, einen aktiven Codepfad und dokumentierte Datenverantwortung.",
+    "Unbenannte Plätze innerhalb der 375er-Zielkapazität bleiben ausdrücklich unbenannt; keine Apps oder Funktionen erfinden, um die Zahl zu füllen.",
+    "Original logo.png bleibt unverändert. Persönliche Avatar-Ableitungen und Varianten erhalten getrennte Asset-Pfade und Rechte-/Freigabenachweise.",
+    "Mikrofon und Kamera starten nur mit sichtbarer, nutzerinitiierter Berechtigung und Stop-/Widerrufsmöglichkeit; kein heimliches Dauerhören.",
+    "Keine API-Schlüssel oder Provider-Geheimnisse in öffentlichem Frontend-Code oder ungeschütztem Browser-Speicher.",
+    "Medizinische Inhalte benötigen Quellen, Versionen und Fachprüfung; Arztbuch dokumentiert Vitalwerte, stellt aber keine automatische Diagnose.",
+    "Keine erfundenen Meshes, Koordinaten, medizinischen Werte, Geräte-Telemetrie oder bestandenen Tests.",
+    "Jeder Merge wird anhand der getesteten Commit-SHA und aller erforderlichen CI-Ergebnisse verifiziert."
+  ],
+  "acceptanceGates": [
+    "Registry, stabile App-ID und genau eine korrekte A–Z-Kategorie",
+    "Echter Startweg in der HalDo-Haupt-Shell",
+    "App-spezifische Kernabläufe mit positiven und negativen Fällen",
+    "Speichern, Wiederöffnen und Export/Import oder begründete Nichtanwendbarkeit",
+    "Fehlerbehandlung, Abbruch und Wiederherstellung",
+    "Sicherheit, Datenschutz und Berechtigungen",
+    "Desktop, Mobil, Tastatur, Barrierefreiheit und reduzierte Bewegung",
+    "Dokumentation, Voraussetzungen und klare Funktionsgrenzen",
+    "Reproduzierbare Tests auf dem geprüften Commit"
+  ],
+  "canonicalDocuments": [
+    "HALDO_MASTERPLAN.md",
+    "docs/HALDO_AZ_PRODUCT_CATALOG.md",
+    "haldo-az-product-catalog.json",
+    "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+    "docs/HALDO_APP_INVENTORY_AUDIT.md",
+    "docs/HALDO_APP_ACCEPTANCE_GATE.md",
+    "docs/HALDO_AZ_ID_TRIAGE.md",
+    "app-acceptance-evidence.json"
+  ]
+}
