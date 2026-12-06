@@ -45,3 +45,6 @@ Der Human-Atlas unter `HalDo/models/human-atlas/` ist weiterhin nur binär-struk
 Die 179 geladenen GLB-Dateien umfassen 178 Teile im Körperreferenzrahmen und eine Schädeldatei in einem separaten, nicht registrierten lokalen Quellraum. `skull.glb` bleibt standardmäßig ausgeblendet. Die Checkbox „Schädel-GLB allein anzeigen (nicht registriert)“ zeigt nur dieses Mesh; alle Körperrahmen-Layer werden währenddessen gesperrt. Es wird keine Transformationsmatrix geschätzt oder angewendet.
 
 Die Registrierung bleibt offen, bis Foramen-magnum- und beidseitige Okzipitalkondylen-Landmarken, ihre Zielkorrespondenzen, eine unabhängig geprüfte starre Transformation und Residuen dokumentiert sind. Der Unterkiefer bleibt getrennt davon im Körperreferenzrahmen.
+
+
+Der separate Schädel-Schalter befindet sich oben rechts im 3D-Feld. Er bleibt deaktiviert, bis `skull.glb` erfolgreich geladen ist, und kann dann ohne die von der globalen Sidebar überlagerte Seitenleiste bedient werden.
