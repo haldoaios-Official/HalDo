@@ -411,3 +411,16 @@ Der Kandidat ergänzt eine echte Foto-Galerie unter `HalDo/apps/gallery/haldo-ga
 **Grenzen:** lokale Speicherung ausschließlich in diesem Browserprofil, keine Cloud-Synchronisierung und kein geräteübergreifendes Backup. Die Galerie bleibt im konservativen Status **Nicht nachgewiesen**, bis die Release-Gates und die vollständige CI-Suite auf dem endgültigen Commit bestanden sind. Sie wird nicht durch ihren Registry-Eintrag als fertig oder vollständig freigegeben gezählt.
 
 **Bilderbestand:** Die Galerie verwendet das unveränderte Root-`logo.png` als HalDo-Markenbild. Die vier persönlichen Foto-Referenzen sowie die zwei im Bildbriefing genannten 16:9-Welcome-Referenzen liegen weiterhin nicht als Binärdateien unter den vorgesehenen Repository-Pfaden. Diese Bildfamilien werden nicht mit den vom Nutzer später importierten Galerie-Fotos verwechselt.
+
+
+## 21. Prüfkandidat PR #89 – Fitness-Modul und A–Z-Aktualisierung (06.12.2026)
+
+Der Draft-Branch `migration/fitness-under-haldo-apps-20261206` verschiebt die zuvor inline geladene Fitness-Implementierung in genau eine kanonische Datei: `HalDo/apps/fitness/haldo-fitness.js` (v2.0.0). Die bestehende Registry-ID `fitness` und Kategorie D bleiben erhalten; die Haupt-Shell lädt die neue Datei genau einmal. Die ältere Root-Datei `fitness.js` bleibt als Legacy-Quelle erhalten und wird nicht parallel als zweite Laufzeit geladen.
+
+**Kandidaten-Inventar nach der Modulregistrierung:** 92 Registry-Apps, 134 eindeutige A–Z-IDs, 92 sichtbare Apps, 42 noch nicht registrierte A–Z-Planverweise und 0 registrierte Apps ohne Kategorie. Der Repository-Dateikatalog enthält in diesem Zweig 839 Dateien; davon sind 20 App-/Shell-Skripte als `loaded-in-shell` klassifiziert. Die geplante Produktkapazität bleibt 375 Plätze, keine Fertigstellungszahl.
+
+**Funktionsumfang des Moduls:** Trainingsprotokoll, manuelle Schritte-/Wassererfassung, Gewichtsverlauf, BMI-Rechenwert mit Hinweis, lokale Persistenz, Übernahme von `haldo_fitness_v1`-Altdaten mit erhaltener Originalkopie sowie JSON-/CSV-Export. Ein eigener Chromium-Test prüft diese Kernabläufe und die Wiederherstellung nach Reload.
+
+**Grenzen:** Schritte und Wasser sind manuelle Eingaben, keine Sensor-/Wearable-Messungen. Daten bleiben im aktuellen Browserprofil, ohne Cloud-Sync. Der BMI-Wert ist keine Diagnose. Das Vorhandensein des Moduls und sein Browser-Migrationstest machen Fitness nicht automatisch zu einer teilweise oder vollständig freigegebenen App.
+
+Dieser Stand ist ein **Draft-Prüfkandidat**. Er wird erst nach bestandenen Abschlussprüfungen, Merge nach `main` und erfolgreichem GitHub-Pages-Deployment zum veröffentlichten Bestand.
