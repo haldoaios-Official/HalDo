@@ -10,6 +10,7 @@ const aiBridge = readFileSync(new URL('../HalDo/apps/device-hub/haldo-ai-device-
 const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js', import.meta.url), 'utf8');
 const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8');
 const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
+const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -109,7 +110,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'fitness'
 ];
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
@@ -117,12 +118,12 @@ for (const id of moduleCategoryAssignments) {
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
-    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : html;
+    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 91, 'Expected 91 unique Registry IDs including Gallery, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 92, 'Expected 92 unique Registry IDs including Gallery, Fitness, KITT and Security Camera AI');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
