@@ -67,7 +67,8 @@ for (const record of records) {
   assert.ok(record.name && record.finding && record.nextAction && record.launcher);
   assert.ok(allowedClasses.has(record.classification), 'Unknown implementation classification for ' + record.id);
   const source = record.sourceFile === 'index.html' ? html
-    : record.sourceFile === 'backup.js' ? read('backup.js') : null;
+    : record.sourceFile === 'backup.js' ? read('backup.js')
+    : record.sourceFile === 'HalDo/apps/fitness/haldo-fitness.js' ? read(record.sourceFile) : null;
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
   assert.ok(source.includes(record.sourceMarker), 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
   assert.ok(Number.isInteger(record.sourceLine) && record.sourceLine > 0);
