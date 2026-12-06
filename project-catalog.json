@@ -3,7 +3,7 @@
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
     "ref": "feature/fitness-app-module-20261206",
-    "source": "current Fitness module candidate branch"
+    "source": "current candidate branch tree snapshot"
   },
   "fileCount": 838,
   "statusCounts": {
@@ -449,21 +449,21 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 33885
+      "size": 34304
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 40620
+      "size": 40917
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 18355
+      "size": 17877
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -715,7 +715,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 28040
+      "size": 27124
     },
     {
       "path": "haldo-clone.html",
@@ -820,7 +820,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 26015
+      "size": 26258
     },
     {
       "path": "HalDo/apps/fitness/README.md",
@@ -5384,21 +5384,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10363
+      "size": 10632
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14301
+      "size": 15558
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5156
+      "size": 5346
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
@@ -5454,7 +5454,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7547
+      "size": 7600
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
