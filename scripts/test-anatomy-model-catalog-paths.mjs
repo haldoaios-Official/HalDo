@@ -34,14 +34,18 @@ for (const path of removedRootMirrors) {
 }
 
 const catalog = read('models/catalog.js');
-assert.ok(catalog.includes("adult_male: { label: 'Erwachsener Mann', root: './models/adult_male'"),
-  'Male profile must point to the existing male asset folder');
-assert.ok(catalog.includes("adult_female: { label: 'Erwachsene Frau', root: './models/adult_male/adult_female'"),
-  'Female profile must point to the verified nested folder');
-assert.ok(catalog.includes("infant: { label: 'Säugling', root: './models/infant', status: 'schematic'"),
-  'Infant profile must remain explicitly schematic');
-assert.ok(catalog.includes("neonate: { label: 'Neugeborenes', root: './models/neonate', status: 'schematic'"),
-  'Neonate profile must remain explicitly schematic');
+assert.ok(catalog.includes("adult_male: Object.freeze({"),
+  'Male bone reference profile must remain explicit and immutable');
+assert.ok(catalog.includes("adult_female: Object.freeze({"),
+  'Female-adapted bone profile must remain explicit and immutable');
+assert.ok(catalog.includes("label: 'Weiblich adaptiertes Knochenprofil (nicht unabhängig validiert)'"),
+  'The nested female asset folder must not be marketed as an independently validated specimen');
+assert.ok(catalog.includes("root: null") && catalog.includes("status: 'not_provided'") && catalog.includes("available: false"),
+  'Infant and neonatal profiles must not point at non-existing directories or appear available');
+assert.ok(catalog.includes('Unbekanntes HalDo-Anatomieprofil'),
+  'Unknown profile IDs must fail instead of silently falling back to the male profile');
+assert.ok(catalog.includes('besitzt keine verfügbaren lokalen GLB-Assets'),
+  'Unavailable age profiles must fail closed in modelPath');
 
 const loader = read('models/loader.js');
 assert.ok(loader.includes("import { validateModelManifest, validateModelSourceRegistry } from './package.js';"),
