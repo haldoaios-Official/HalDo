@@ -61,13 +61,17 @@ try{
     return panel?.querySelector('[data-human-atlas-status]')?.textContent.includes('Geladen: Left femur (FJ3259)');
   },null,{timeout:120000});
   const loaded=await page.evaluate(()=>window.HalDo.Anatomy3D.getLoadedHumanAtlasPart());
-  assert.deepEqual(loaded,{
+  const {sourceBounds,...loadedContract}=loaded;
+  assert.deepEqual(loadedContract,{
     id:'FJ3259',name:'Left femur',system:'skeletal',vertexCount:459,indexCount:2652,
     chunk:12,edition:'male',dataset:'BodyParts3D 4.0',units:'not_declared',
     coordinateFrame:'original_source_manifest_coordinates',transformApplied:false,
     positionAttributeCount:459,normalAttributeCount:459,indexAttributeCount:2652,
     visibleInScene:true
   });
+  assert.deepEqual(sourceBounds.map(axis=>axis.map(value=>Number(value.toFixed(5)))),[
+    [0.03197,0.44617,-0.05052],[0.15024,0.91235,0.01228]
+  ]);
   pass('Ein echter BodyParts3D-GLB-Datensatz lädt das linke Femur als sichtbares Three.js-Mesh.');
 
   await root.locator('[data-model-reset]').click();
