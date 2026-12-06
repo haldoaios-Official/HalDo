@@ -234,13 +234,20 @@ function validateDocument(document) {
     for (const field of ['sourceMethod', 'sourceEvidence', 'targetMethod', 'targetEvidence']) {
       if (!NON_EMPTY(landmark[field])) fail(prefix + '.' + field + ' is required for traceability.');
     }
+    const supportedMeasurementType = 'single_surface_hit_not_center_or_centroid';
+    if (landmark.sourceMeasurementType !== supportedMeasurementType ||
+        landmark.targetMeasurementType !== supportedMeasurementType) {
+      fail(prefix + ' must explicitly identify both measurements as single mesh surface hits, not computed centers or centroids.');
+    }
 
     return {
       id: landmark.id,
       targetLandmarkId: landmark.targetLandmarkId,
       source: vector3(landmark.sourceCoordinate, prefix + '.sourceCoordinate'),
       target: vector3(landmark.targetCoordinate, prefix + '.targetCoordinate'),
-      correspondenceReviewedBy: landmark.correspondenceReviewedBy
+      correspondenceReviewedBy: landmark.correspondenceReviewedBy,
+      sourceMeasurementType: landmark.sourceMeasurementType,
+      targetMeasurementType: landmark.targetMeasurementType
     };
   });
 
@@ -331,7 +338,9 @@ export function solveRigidRegistration(document) {
     correspondenceReviewerIds: pairs.map(pair => ({
       landmarkId: pair.id,
       targetLandmarkId: pair.targetLandmarkId,
-      correspondenceReviewedBy: pair.correspondenceReviewedBy
+      correspondenceReviewedBy: pair.correspondenceReviewedBy,
+      sourceMeasurementType: pair.sourceMeasurementType,
+      targetMeasurementType: pair.targetMeasurementType
     })),
     quaternionWXYZ: quaternion,
     rotationMatrix3x3: rotation,
