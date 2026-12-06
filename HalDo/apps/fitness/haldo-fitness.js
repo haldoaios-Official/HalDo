@@ -353,8 +353,10 @@
           setStatus('JSON-Sicherung wurde heruntergeladen.');
         }
         if (action === 'export-csv') {
-          var rows = [['Datum','Typ','Titel','Menge','Einheit']];
-          state.activities.forEach(function (x) { rows.push([new Date(x.createdAt).toISOString(),x.type,x.title,x.amount,x.unit]); });
+          var rows = [['Datum','Typ','Titel','Menge','Einheit','Notiz']];
+          state.activities.forEach(function (x) {
+            rows.push([new Date(x.createdAt).toISOString(),x.type,x.title,x.amount,x.unit,x.note || '']);
+          });
           function csvCell(value) {
             var text = String(value == null ? '' : value);
             if (/^[\t\r\n ]*[=+@-]/.test(text)) text = "'" + text;
