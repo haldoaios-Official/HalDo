@@ -48,3 +48,18 @@ Die Registrierung bleibt offen, bis Foramen-magnum- und beidseitige Okzipitalkon
 
 
 Der separate Schädel-Schalter befindet sich oben rechts im 3D-Feld. Er bleibt deaktiviert, bis `skull.glb` erfolgreich geladen ist, und kann dann ohne die von der globalen Sidebar überlagerte Seitenleiste bedient werden.
+
+
+## Schädel-zu-C1-Landmarkenregistrierung – Rechenwerkzeug, keine Freigabe
+
+- Eingabevorlage: `models/registration/skull-c1-landmark-annotations.template.json`. Sie enthält absichtlich keine Koordinaten und keine bestätigten Zielkorrespondenzen.
+- Solver: `scripts/solve-anatomy-landmark-registration.mjs`. Er berechnet aus mindestens drei nicht kollinearen, manuell annotierten und fachlich bestätigten Punktpaaren ausschließlich einen starren Transformationskandidaten (Horn-Quaternion-Fit).
+- Die Quelleinheiten müssen ausdrücklich belegt und identisch sein. Unbekannte oder unterschiedliche Einheiten, ungeprüfte Korrespondenzen, fehlende Methoden-/Evidenzangaben und kollineare Punktmengen werden abgewiesen.
+- Das Ergebnis enthält Matrix, Translation, Determinante, Orthogonalitätsfehler und pro Landmarke den Residualfehler. Es wird nur auf stdout ausgegeben.
+- Es gibt keine Skalierung, keine Spiegelung, keine automatische Freigabe, keine Änderung an GLBs und keine Anwendung auf den Viewer. Eine unabhängige fachliche Prüfung bleibt zwingend.
+
+Beispiel nach manueller Befüllung einer Kopie der Vorlage:
+
+`node scripts/solve-anatomy-landmark-registration.mjs models/registration/skull-c1-landmark-annotations.json`
+
+Der bisherige Audit weist keine expliziten Einheiten für den Schädel-/Knochenquellraum nach. Deshalb ist die Vorlage derzeit bewusst nicht rechenbereit. Die CI-Testdaten sind rein synthetisch und belegen ausschließlich den Mathematik-/Sicherheitsvertrag, keine anatomischen Messwerte.
