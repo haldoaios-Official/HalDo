@@ -23,6 +23,9 @@ on:
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-profile-catalog.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-human-atlas-adapter.mjs'
+      - 'scripts/test-human-atlas-source-integration.mjs'
+      - 'scripts/test-human-atlas-viewer-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/test-gallery-browser.mjs'
@@ -50,6 +53,9 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-human-atlas-adapter.mjs'
+      - 'scripts/test-human-atlas-source-integration.mjs'
+      - 'scripts/test-human-atlas-viewer-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/test-gallery-browser.mjs'
@@ -117,6 +123,14 @@ jobs:
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Check Human Atlas packed-binary adapter syntax
+        run: node --check HalDo/apps/anatomy/human-atlas-adapter.js
+      - name: Run Human Atlas decoder unit contract
+        run: node scripts/test-human-atlas-adapter.mjs
+      - name: Run pinned Human Atlas source integration test
+        run: node scripts/test-human-atlas-source-integration.mjs
+      - name: Run one real Human Atlas structure in the HalDo Anatomy viewer
+        run: node scripts/test-human-atlas-viewer-browser.mjs
       - name: Run assembled 179-part skeleton Chromium test
         run: node scripts/test-anatomy-skeleton-browser.mjs
       - name: Check Jarvis assistant module syntax
