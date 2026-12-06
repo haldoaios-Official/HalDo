@@ -29,7 +29,7 @@ try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const port=server.address().port;
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
- const page=await browser.newPage({viewport:{width:1600,height:1100}});
+ const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});
  page.on('pageerror',error=>pageErrors.push(error.message));
  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
@@ -99,6 +99,69 @@ try{
  await armToggle.click();
  assert.equal(await armInput.isChecked(),true,'Clicking the visible Arme layer label again must restore that region.');
  await root.locator('[data-hsa-reset]').click();
+
+ // Exercise actual surface-picking in both coordinate frames and the annotation round-trip.
+ await root.locator('[data-hsa-landmarks]').click();
+ const landmarkEditor=root.locator('[data-hsa-landmark-editor]');
+ await landmarkEditor.waitFor({state:'visible',timeout:10000});
+ assert.equal(await root.locator('[data-hsa-landmark-pair] option').count(),3,
+  'The editor must expose the three candidate landmark pairs from the template.');
+ assert.equal(await root.locator('[data-hsa-source-units]').inputValue(),'',
+  'Source units must remain unknown until a documented value is supplied.');
+ assert.equal(await root.locator('[data-hsa-target-units]').inputValue(),'',
+  'Target units must remain unknown until a documented value is supplied.');
+
+ const firstLandmarkCard=root.locator('[data-hsa-landmark-summary] > div').first();
+ const canvas=root.locator('[data-hsa-stage] canvas');
+ const canvasBox=await canvas.boundingBox();
+ assert.ok(canvasBox&&canvasBox.width>100&&canvasBox.height>100,'The landmark picker needs the visible WebGL canvas.');
+ const samplePositions=[
+  [0.50,0.50],[0.44,0.50],[0.56,0.50],[0.50,0.42],[0.50,0.58],
+  [0.40,0.42],[0.60,0.42],[0.40,0.58],[0.60,0.58],[0.34,0.50],[0.66,0.50]
+ ];
+ await root.locator('[data-hsa-capture-source]').click();
+ await page.waitForFunction(()=>document.querySelector('.hsa-root')?.dataset.hsaAnnotationMode==='source',null,{timeout:10000});
+ let sourceCaptured=false;
+ for(const [x,y] of samplePositions){
+  await canvas.click({position:{x:Math.round(canvasBox.width*x),y:Math.round(canvasBox.height*y)}});
+  await page.waitForTimeout(80);
+  if(!(await firstLandmarkCard.innerText()).includes('Quelle: nicht erfasst')){sourceCaptured=true;break;}
+ }
+ assert.ok(sourceCaptured,'A real canvas Raycaster hit on skull.glb must record a source point.');
+ assert.match(await firstLandmarkCard.innerText(),/Quelle: \[[^\]]+\]/,
+  'The source hit must be serialized as three finite coordinates.');
+
+ await root.locator('[data-hsa-capture-target]').click();
+ await page.waitForFunction(()=>document.querySelector('.hsa-root')?.dataset.hsaAnnotationMode==='target',null,{timeout:10000});
+ let targetCaptured=false;
+ for(const [x,y] of samplePositions){
+  await canvas.click({position:{x:Math.round(canvasBox.width*x),y:Math.round(canvasBox.height*y)}});
+  await page.waitForTimeout(80);
+  if(!(await firstLandmarkCard.innerText()).includes('Ziel: nicht erfasst')){targetCaptured=true;break;}
+ }
+ assert.ok(targetCaptured,'A real canvas Raycaster hit on c1_atlas.glb must record a target point.');
+ assert.match(await firstLandmarkCard.innerText(),/Ziel: \[[^\]]+\]/,
+  'The target hit must be serialized as three finite coordinates.');
+
+ const [annotationDownload]=await Promise.all([
+  page.waitForEvent('download'),
+  root.locator('[data-hsa-annotation-export]').click()
+ ]);
+ const annotationPath=await annotationDownload.path();
+ assert.ok(annotationPath,'The annotation JSON export must produce a browser download.');
+ const exported=JSON.parse(await fs.readFile(annotationPath,'utf8'));
+ assert.ok(Array.isArray(exported.landmarks[0].sourceCoordinate)&&exported.landmarks[0].sourceCoordinate.length===3);
+ assert.ok(Array.isArray(exported.landmarks[0].targetCoordinate)&&exported.landmarks[0].targetCoordinate.length===3);
+ assert.equal(exported.source.units,null,'The source unit declaration must not be inferred by the capture UI.');
+ assert.equal(exported.target.units,null,'The target unit declaration must not be inferred by the capture UI.');
+ assert.equal(exported.annotation.status,'pending','A single pair cannot become a manually complete registration.');
+ assert.equal(exported.application.allowed,false,'Export must never authorize transform application.');
+ await root.locator('[data-hsa-import-file]').setInputFiles(annotationPath);
+ await page.waitForFunction(()=>/Annotation importiert/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
+ assert.match(await firstLandmarkCard.innerText(),/Quelle: \[[^\]]+\]/,
+  'The JSON import must restore the captured source coordinate.');
+ assert.match(await firstLandmarkCard.innerText(),/Ziel: \[[^\]]+\]/,
+  'The JSON import must restore the captured target coordinate.');
 
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
