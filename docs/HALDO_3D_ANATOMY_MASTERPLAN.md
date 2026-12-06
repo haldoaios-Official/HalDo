@@ -563,13 +563,13 @@ Der zusammengesetzte 3D-Viewer enthält jetzt einen eigenen, zunächst eingeklap
 - Die Quellaufnahme wird durch einen echten Three.js-Raycaster-Treffer auf Meshes aus `skull.glb` ausgelöst und mit `localSkullGroup.worldToLocal()` in den separaten Schädel-Quellrahmen zurückgeführt.
 - Die Zielaufnahme wird auf Meshes aus `c1_atlas.glb` begrenzt und mit `assembly.worldToLocal()` im vorhandenen adult-male-Körperreferenzrahmen gespeichert.
 - Im Aufnahmemodus fragt der Raycaster ausschließlich die Meshes des gerade erwarteten Assets ab. Ein Treffer auf einem anderen Körperteil kann daher keine Zielmessung überdecken oder versehentlich als C1-Punkt übernommen werden.
-- Jede Aufnahme protokolliert Messmethode, Mesh-UUID/-Name, Zeitstempel und Koordinatenrahmen als Provenienzfeld. Die Koordinaten werden als 3D-Zahlenvektor gespeichert; es wird nicht gerundet oder geschätzt.
+- Jeder Klick wird ausschließlich als Roh-Oberflächenhit gespeichert: eigener 3D-Vektor, Messart `single_surface_hit_not_center_or_centroid`, Mesh-UUID/-Name, Zeitstempel und Quellrahmen. Die Solver-Felder `sourceCoordinate`/`targetCoordinate` bleiben dabei ausdrücklich `null`. Ein einzelner Raycaster-Treffer ist weder Lochzentrum noch Flächenschwerpunkt oder anatomisches Landmarkenzentrum.
 - Die drei Landmark-Paare bleiben Kandidaten. Ziel-ID, annotierende Person, Prüferangabe und fachliche Korrespondenz müssen manuell bestätigt werden. Die linearen Einheiten sind nach glTF 2.0 §3.4 auf m festgelegt und in der Oberfläche schreibgeschützt; diese Normeinheit ist keine Prüfung der biologischen Größenkalibrierung.
 - JSON-Export und -Import sind vorhanden. Der Import prüft Schema, GLB-Pfad, Quell-SHA, Ziel-SHA, Koordinatenrahmen, Landmark-IDs und endliche 3D-Vektoren. Eine importierte Datei kann niemals `application.allowed: true` setzen.
 
 ### Browsernachweis und Grenzen
 
-Der Chromium-Test in `scripts/test-anatomy-skeleton-browser.mjs` hat tatsächliche Mesh-Oberflächenmessungen für Quelle und Ziel aufgenommen, numerische Koordinaten exportiert und den JSON-Rundlauf verifiziert. Die aktualisierte Regression prüft zusätzlich die schreibgeschützte Normeinheit m, identische Quellen-/Zielnachweise und die Ablehnung eines manipulierten Imports mit mm. Eine einzelne Paarung setzt den Annotationsstatus nicht auf vollständig; die Transformationsanwendung bleibt gesperrt. Der Browserlauf prüft außerdem, dass die 3D-Canvas beim Öffnen des Editors sichtbar bleibt.
+Der Chromium-Test in `scripts/test-anatomy-skeleton-browser.mjs` nimmt echte Quell- und Ziel-Oberflächenhits auf und prüft ihren JSON-Rundlauf. Er stellt zusätzlich sicher, dass die Solver-Landmarkkoordinaten leer bleiben, Rohhits in separaten Feldern gespeichert werden und manipulierte Einheiten- oder Rohhit-Metadatenimporte abgelehnt werden. Die Normeinheit m ist schreibgeschützt. Eine einzelne Rohhit-Paarung kann den Annotationsstatus nicht auf vollständig setzen; der Browser prüft außerdem die sichtbare 3D-Canvas.
 
 Commit `4187ebb3484fbb27463f573749eaa6d60016f070` begrenzt zusätzlich die Raycast-Wurzeln auf das aktive Quell- oder Zielmesh. Der öffentliche GitHub-Pages-Smoke-Test in `scripts/test-anatomy-pages.mjs` prüft die Veröffentlichung des Editors, drei leere Kandidatenpaare, die schreibgeschützte glTF-Meterangabe und die sichtbare 3D-Canvas. Die Pages-Prüfung des letzten Härtungsschritts bleibt nach dem zugehörigen Main-Push maßgeblich.
 
@@ -602,3 +602,24 @@ Bei beiden Dateien stimmten GLB-Magic, Container-Version, deklarierte Dateiläng
 ### Fachliche Grenze
 
 Die glTF-Norm bestimmt, wie ein konformes Asset numerische lineare Koordinaten interpretiert. Sie beweist nicht, dass der Urheber die anatomische Vorlage korrekt skaliert hat, dass die Knochen morphometrisch validiert sind oder dass ein Landmark-Treffer tatsächlich das anatomisch richtige Zentrum/Fazettenareal repräsentiert. Die beiden exakten Assets erhalten daher die Einheit m; eine biologische Größenkalibrierung, anatomische Registrierung, klinische Eignung oder Freigabe wird dadurch nicht behauptet. Die restlichen 177 GLB-Teile des Knochenkatalogs werden durch diesen gezielten Schädel-/C1-Nachweis nicht automatisch mitvalidiert.
+
+
+## 23. Roh-Oberflächenhits strikt von Solver-Landmarken trennen (07.12.2026)
+
+### Korrektur der Messsemantik
+
+Ein Raycaster-Treffer liefert einen Punkt auf der tatsächlich getroffenen Dreiecksoberfläche. Daraus folgt nicht automatisch ein anatomisches Foramen-Zentrum, ein Zentrum eines Wirbelkanals oder ein Flächenschwerpunkt einer Gelenkfläche. Deshalb werden diese Rohbeobachtungen nicht mehr in `sourceCoordinate` oder `targetCoordinate` abgelegt.
+
+Die Registrierungsvorlage und Runtime führen die Daten getrennt:
+
+- `sourceSurfaceHitCoordinate` / `targetSurfaceHitCoordinate` speichern nur die per Raycaster angeklickte Oberfläche einschließlich Typ, Mesh-ID, Mesh-Name, Zeitstempel und Provenienztext.
+- `sourceCoordinate` / `targetCoordinate` bleiben ausschließlich für separat abgeleitete und fachlich bestätigte anatomische Landmark-Koordinaten reserviert.
+- Der Solver akzeptiert ausschließlich `sourceMeasurementType` und `targetMeasurementType` gleich `expert_derived_landmark_coordinate`. Ein Roh-Oberflächenhit kann nicht direkt in den starren Fit gelangen.
+- JSON-Import validiert die Trennung und verlangt für jeden Rohhit die vollständige Provenienz. Ein Rohhit kann nicht als berechnetes Zentrum oder Solver-Landmark umetikettiert werden.
+- Die Runtime setzt beim Speichern eines Rohhits keinen abgeschlossenen Annotationszeitpunkt und wertet die Aufnahme nicht als Landmark-Abnahme.
+
+### Regressionsvertrag
+
+`scripts/test-anatomy-skeleton-browser.mjs` prüft echte Quell-/Zielhits, ihren getrennten Export und Reimport sowie die Ablehnung manipulierter Rohhit-Metadaten. `scripts/test-anatomy-landmark-registration.mjs` prüft sowohl das synthetische mathematische Fit-Fixture mit explizit abgeleiteten Koordinaten als auch, dass ein reiner Rohhit den Solver nicht passieren kann. `scripts/test-anatomy-pages.mjs` verlangt denselben semantischen Vertrag in der veröffentlichten Runtime.
+
+**Status:** Die Oberfläche kann reale Mesh-Oberflächenpunkte dokumentieren. Eine Methode zum Bestimmen eines anatomischen Zentrums/Schwerpunktes ist noch nicht implementiert oder fachlich validiert. Deshalb bleiben die Solver-Koordinaten leer, die Registrierung ungeklärt und jede Transformationsanwendung gesperrt.
