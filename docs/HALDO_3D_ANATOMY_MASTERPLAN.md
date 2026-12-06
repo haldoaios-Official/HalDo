@@ -545,3 +545,10 @@ Diese Änderung ist ein Quellraum-Sicherheitsfix, keine anatomische Registrierun
 `scripts/test-anatomy-landmark-registration.mjs` prüft die Rechnung mit einem rein synthetischen CI-Fixture, dessen bekannte Drehung/Translation wiedergewonnen werden muss. Weitere Fälle prüfen unbekannte oder unterschiedliche Einheiten, nicht bestätigte Korrespondenzen, Kollinearität und doppelte Ziel-IDs. Diese Tests enthalten keine HalDo-Anatomiekoordinaten und sind kein biologischer Mess- oder Registrierungsnachweis.
 
 **Aktueller fachlicher Status:** Die echte Schädelregistrierung bleibt offen. Der bestehende Audit deklariert die GLB-Koordinateneinheiten nicht ausdrücklich; deshalb bleibt die Vorlage leer und der Solver lehnt sie aktuell ab. Erst echte Mesh-/Landmarkenannotation, belegte Einheiten, bestätigte anatomische Korrespondenzen, Residuenprüfung und unabhängige Expertenabnahme können den nächsten Schritt ermöglichen.
+
+
+## 20. Separater GitHub-Pages-Nachweis für Anatomie (06.12.2026)
+
+Der neue Main-Push-Workflow enthält zusätzlich `scripts/test-anatomy-pages.mjs`. Der Test wartet auf die Veröffentlichung der vier kritischen Dateien (Hauptindex, Anatomie-Laufzeitmodul, 179-Einträge-Katalog und leere Landmarken-Vorlage), prüft deren Inhalt/Struktur und öffnet anschließend die tatsächliche Pages-Website in Chromium. Dort wird der angeheftete Anatomie-Launcher benutzt; die sichtbare 179er-Auswahlliste und der standardmäßig ausgeblendete unregistrierte Schädel werden geprüft.
+
+Der Pages-Smoke-Test läuft nur bei `push` auf `main`, nicht bei Pull Requests, da PR-Code noch nicht Bestandteil der öffentlichen Pages-Veröffentlichung ist. Ein erfolgreicher lokaler CI-/Browser-Test allein wird weiterhin nicht als Deploymentnachweis gewertet.
