@@ -315,3 +315,16 @@ Die neue gemeinsame Zielarchitektur ist in [HALDO_UNIFIED_IDENTITY_VOICE_AI_INTE
 Die globalen `snapshot`-Felder beschreiben den getesteten Registry-/A–Z-Snapshot. App-spezifische Testläufe können auf unterschiedlichen Commits stattfinden (zum Beispiel ein separater Arztbuch-Tresor-Workflow und der Haupt-Shell-/Anatomie-Workflow). Deshalb wird `lastSuccessfulCommit` je Testsuite gespeichert und auf einen vollständigen 40-stelligen Git-Commit-Hash geprüft; `lastSuccessfulRunUrl` verweist auf den zugehörigen GitHub-Actions-Lauf.
 
 Das ist keine Freigabe-Abkürzung: Für eine App bleiben weiterhin alle neun Release-Gates, vollständige Testsuiten, explizite Gate-Ergebnisse und `openGates: []` zwingend. Alle drei derzeit evidenzführenden Apps bleiben `partial`, solange auch nur ein Gate offen ist. Der System-Center-Status und die CI-Vertragsprüfung verwenden dieselbe per-Suite-Regel.
+
+
+## 17. HalDo Foto-Galerie Pro – Release- und Funktionsstatus (06.12.2026)
+
+Der Feature-Branch `feature/gallery-indexeddb-pro-20261206` ergänzt einen echten Galerie-Startweg unter `HalDo/apps/gallery/haldo-gallery.js`. Der Kandidatenstand hat **91 Platzierungen (91 unterschiedliche Apps)** bei weiterhin 134 A–Z-Primärzuordnungen. Die Zahl der noch nicht registrierten Kategorie-IDs beträgt 43; Registry-Apps ohne Kategorie: 0.
+
+Die Gallery bietet lokale Bilddatei-Importe, Dateisignaturprüfung, IndexedDB-Speicherung, Suche, Vorschau, Download, bestätigtes Löschen und die Migration des älteren HalDo-Camera-LocalStorage-Bestands. Die neue Galerie ist ausdrücklich **nicht** als vollständig freigegeben eingetragen. Für sie existiert in `app-acceptance-evidence.json` kein Partial-/Accepted-Eintrag; ohne individuellen, vollständigen Gate-Nachweis bleibt sie **Nicht nachgewiesen**. Damit ändern sich die drei historischen Teilnachweise nicht; für 91 registrierte Apps bleiben 88 individuelle App-Abnahmen offen.
+
+Die Browserprüfung liegt in `scripts/test-gallery-browser.mjs` und wird durch `.github/workflows/validate-app-inventory-audit.yml` ausgeführt. Sie prüft den realen Launcher-/Welcome-Weg, Registry und A–Z-Zuordnung, Kamera-Migration, Bildimport, falsche MIME-/Dateikopf-Kombination, Suche, Vorschau, Download, Löschen und Persistenz über einen Reload.
+
+**Datengrenze:** Die Bilddateien bleiben in IndexedDB im lokalen Browserprofil. Sie werden nicht an HalDo-Server übertragen und sind nicht automatisch auf anderen Geräten verfügbar. Das ist eine lokale Foto-Bibliothek, kein Cloud-Backup.
+
+Die Änderung befindet sich zunächst im Feature-Branch. Sie gilt erst nach erfolgreichen CI-Läufen, Merge und erfolgreichem Pages-Deployment als Teil des veröffentlichten `main`.

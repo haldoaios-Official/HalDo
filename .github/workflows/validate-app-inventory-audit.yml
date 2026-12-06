@@ -24,6 +24,7 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
+      - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -49,6 +50,7 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
+      - 'scripts/test-gallery-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -119,3 +121,7 @@ jobs:
         run: node scripts/test-jarvis-app-browser.mjs
       - name: Run HalDo AI Memory storage and injection regression
         run: node scripts/test-ai-memory-storage-browser.mjs
+      - name: Check HalDo Gallery module syntax
+        run: node --check HalDo/apps/gallery/haldo-gallery.js
+      - name: Run HalDo Gallery image import and persistence browser test
+        run: node scripts/test-gallery-browser.mjs

@@ -125,3 +125,14 @@ Zwei weitere Bilddateien wurden in der Unterhaltung bereitgestellt und visuell g
 Die zwei hochgeladenen Chat-Bilder sind aktuell Referenzmaterial. Sie sind nicht automatisch öffentliche Repository-Dateien und werden in diesem Commit nicht als Binärdateien ausgegeben. Die bestehende Welcome-Experience in `index.html` bleibt die kanonische Implementierung; das Original-`logo.png` bleibt unverändert. Die Bilddateien dürfen erst als in `main` integriert gelten, wenn sie tatsächlich unter den oben genannten Pfaden liegen, Größen-/Format-/Ladeprüfungen bestehen und die echte Welcome-Experience auf Desktop und Mobilgeräten mit Fallback getestet wurde.
 
 **Nächster technischer Integrationsschritt:** die beiden WebP-Dateien in den vorgesehenen Pfaden bereitstellen und die vorhandene universelle Welcome-Experience so erweitern, dass Systemstart und jeder reguläre App-Start dieselbe zentrale Bild-/Identitätsquelle mit app-spezifischer Begrüßung verwenden. Keine parallele Welcome-Engine anlegen.
+
+
+## 11. Foto-Galerie und tatsächlich vorhandene Repository-Bilder (06.12.2026)
+
+Die neue HalDo Foto-Galerie Pro verwendet das unveränderte `logo.png` als HalDo-Headerbild und verwaltet vom Nutzer selbst ausgewählte Bilddateien als lokale IndexedDB-Blobs. Es werden keine Bilder automatisch in GitHub hochgeladen.
+
+Der aktuell geprüfte Root-Dateibaum enthält vier Bilddateien: `logo.png`, `cyborg.png`, `earth.png` und `haldo-face.jpg`. Die Endung von `haldo-face.jpg` ist weiterhin kein verlässlicher JPEG-Nachweis; der dokumentierte Dateiheader ist HEIC/ISO-BMFF-artig, daher bleibt das Asset bis zur Format-/Inhaltsprüfung gesperrt. `logo.png` bleibt das einzige hier verwendete, unverändert übernommene HalDo-Markenbild der Galerie.
+
+Die vier persönlichen Referenzfotos sind als gespeicherte Bildreferenzen dokumentiert, aber nicht als vier JPEG-Binärdateien im öffentlichen Repo vorhanden. Auch die beiden 16:9-Welcome-Referenzen HALDO-ART-001 und HALDO-ART-002 sind bisher nur im Bildbriefing beschrieben; ihre WebP-Binärdateien sind nicht unter `assets/images/welcome/` nachgewiesen. Vorherige Foto-Uploads in HalDo Camera werden von der Galerie nur dann übernommen, wenn sie als valide lokale `data:image/*;base64`-Daten vorliegen; fremde Remote-URLs werden verworfen.
+
+**Abgrenzung:** Die lokale Galerie ist eine echte Bildverwaltungsfunktion. Sie erzeugt nicht automatisch die geplanten persönlichen Engel-/Cyborg-/Performer-Bilder, ersetzt keine freigegebenen Referenzdateien und ist keine KI-Bildgenerierung. Diese Bildfamilien bleiben separate Assets mit eigener Quelle, Freigabe, Alt-Text und Desktop-/Mobilprüfung.

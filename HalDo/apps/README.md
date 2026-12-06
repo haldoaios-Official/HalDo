@@ -12,6 +12,7 @@ Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordn
 - `device-hub/` – gemeinsam genutzte, capability-gated App-/Adapter-Registrierung mit read-only Jarvis-/Voice-Brücke
 - `car-kitt/` – HalDo Car K.I.T.T. AI Pro Max: Fahrzeugprofile und lokale Servicehistorie; keine simulierte Live-Telemetrie
 - `security-camera-ai-pro/` – HalDo Überwachungskamera AI Pro Max: autorisierte Kamera-Metadaten und sichere Protokollplanung; kein vorgetäuschter Stream
+- `gallery/` – HalDo Foto-Galerie Pro: lokale IndexedDB-Bildbibliothek mit Bildimport, Signaturprüfung, Vorschau, Suche, Download, Löschen und Migration älterer HalDo-Kamera-Fotos
 
 Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launcher-Integration ergänzt. Ein Registry-Eintrag oder eine Browser-Oberfläche allein gilt ausdrücklich nicht als vollständige native Netzwerksteuerung oder als vollständig freigegebene App.
 

@@ -1,15 +1,15 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
 Prüfstand: 01.12.2026  
-Geprüfte Basis: `main` · `68331bd3841fd0d0dc4d87573b1b67de54085a28`  
+Geprüfte Basis: `main` · `2d13e21d18dcfe66104130627f47d8d8419f6105`  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-Die 44 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
+Die 43 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
-Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 44 Einträge.
+Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 43 Einträge.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
@@ -34,7 +34,6 @@ Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch k
 | `aktien` | F · Aktien | `index.html:7427` | Die Anzeige bezeichnet ihre Werte als Beispieldaten und nicht als Live-Börse. Das ist keine aktuelle Aktienübersicht. | Entweder deutlich als Demo führen oder seriöse Marktdatenquelle, Zeitstempel, Ausfallstatus und Datenlizenz einbinden. |
 | `tax` | F · Steuern | `index.html:7453` | Die Oberfläche nennt Einkommensteuer 2024 und nutzt statische Schwellen/vereinfachte Steuerklassenfaktoren. Für den aktuellen Einsatz ist das nicht ausreichend. | Steuerjahr und offizielle Rechtsgrundlage neu aufsetzen; Berechnung mit Referenzfällen testen und bis dahin als veraltet/Beispiel markieren. |
 | `video` | M · Video Player | `index.html:8943` | Lädt eine eingegebene Video-URL in ein HTML5-Videoelement. Dateiimport, Codecfehler, Untertitel, Playlist, Audioausgabe und Cleanup sind nicht belegt. | Lokale Datei und URL-Import, Wiedergabe/Pause/Seek, Codec-/Netzwerkfehler, Untertitel und Ressourcenfreigabe testen. |
-| `gallery` | M · Foto-Galerie | `index.html:8998` | Zeigt die gespeicherten Foto-URLs an. Import, Löschen, Sortierung, Metadaten, Speichergrenzen und sichere URL-Prüfung sind nicht nachgewiesen. | Mit Kamera-/Foto-Speicher verbindlich integrieren; ungültige URLs, große Dateien, Lösch- und Offline-Fälle testen. |
 | `podcasts` | M · Podcasts | `index.html:8958` | Ist aktuell eine Linkliste zu Podcast-Plattformen und kein Podcast-Player mit Feed-/Aboverwaltung. | Entscheiden zwischen Portal-Verzeichnis und echtem Podcast-Client; bei Client RSS, Wiedergabe, Fortschritt, Downloads und Datenschutz bauen. |
 | `radio` | M · Radio | `index.html:8969` | Listet externe Radiostationen; kein integrierter Streamplayer, Senderstatus oder Favoritensystem ist nachgewiesen. | Stream-URLs/Lizenzen prüfen, Audio-Player mit Fehlerzuständen und Favoriten bauen oder Produkt klar als Linkverzeichnis benennen. |
 | `mediathek` | M · Mediathek | `index.html:8982` | Öffnet Drittanbieter-Webseiten; keine einheitliche Mediensuche oder Wiedergabe wird angeboten. | Entscheiden, ob ein kuratiertes Portal oder ein integrierter Mediensuch-/Playerdienst gemeint ist. |

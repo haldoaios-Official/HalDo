@@ -9873,6 +9873,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     namedCoreApps:H.Registry && H.Registry.featured ? H.Registry.featured.length : 0,
     communication:{ email:'O', chat:'O', videoCalls:'V', phone:'V' },
     getCategoryApps:key => namedForCategory(key),
+    getConfiguredCategoryIds(){
+      return Array.from(new Set(Object.values(categoryApps).reduce((all, ids) => all.concat(ids || []), [])));
+    },
+    getUnresolvedCategoryIds(){
+      const registered = new Set((H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : [])
+        .filter(app => app && typeof app.id === 'string').map(app => app.id));
+      return this.getConfiguredCategoryIds().filter(id => !registered.has(id));
+    },
     getStatus(){
       return {
         version:this.version,
@@ -13799,6 +13807,8 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <!-- Connected but separately maintained HalDo device apps -->
 <script src="./HalDo/apps/car-kitt/haldo-car-kitt.js"></script>
 <script src="./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js"></script>
+<!-- HALDO FOTO-GALERIE PRO · lokale Bildbibliothek und Kamera-Migration -->
+<script src="./HalDo/apps/gallery/haldo-gallery.js"></script>
 <script id="haldo-pinned-health-app-launchers">
 (function(){
   'use strict';
