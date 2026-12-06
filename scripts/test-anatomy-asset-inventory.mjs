@@ -85,3 +85,58 @@ console.log('Female-named folder: 179 files inventoried; no independent-specimen
 console.log('baby.glb directory: 178 files inventoried; no infant-age claim.');
 console.log('Female rigged body: one separate reference asset, not auto-registered to the bone parts.');
 console.log('No geometry, anatomy, coordinate unit or model-release claim is inferred by this inventory.');
+
+ 
+function readGlbJson(path) {
+  const bytes = readFileSync(path);
+  assert.equal(bytes.toString('utf8', 0, 4), 'glTF', 'GLB magic mismatch: ' + path);
+  assert.equal(bytes.readUInt32LE(4), 2, 'Only GLB 2.0 is expected in this provenance sample: ' + path);
+  assert.equal(bytes.readUInt32LE(8), bytes.length, 'Declared GLB length mismatch: ' + path);
+  const jsonLength = bytes.readUInt32LE(12);
+  assert.equal(bytes.toString('ascii', 16, 20), 'JSON', 'First GLB chunk is not JSON: ' + path);
+  return JSON.parse(bytes.toString('utf8', 20, 20 + jsonLength));
+}
+const sampleAudit = inventory.embeddedMetadataAudit;
+assert.equal(sampleAudit.scope, 'sample_only');
+assert.equal(sampleAudit.summary.maleReferenceFilesInspected, 1);
+assert.equal(sampleAudit.summary.femaleNamedFolderFilesInspected, 3);
+assert.equal(sampleAudit.summary.babyNamedDirectoryFilesInspected, 2);
+assert.equal(sampleAudit.samples.length, 6);
+const inventoryByPath = new Map(files.map(entry => [entry.path, entry]));
+for (const sample of sampleAudit.samples) {
+  const entry = inventoryByPath.get(sample.path);
+  assert.ok(entry, 'Metadata sample must exist in the full asset inventory: ' + sample.path);
+  assert.equal(entry.gitBlobSha, sample.gitBlobSha, 'Sample blob SHA mismatch: ' + sample.path);
+  assert.equal(entry.bytes, sample.bytes, 'Sample byte size mismatch: ' + sample.path);
+  const gltf = readGlbJson(sample.path);
+  assert.equal(gltf.asset?.version, '2.0');
+  assert.equal(gltf.asset?.generator, sample.generator, 'Embedded generator mismatch: ' + sample.path);
+  for (const expectedNode of sample.nodeEvidence || []) {
+    const node = (gltf.nodes || []).find(item => item.name === expectedNode.name);
+    assert.ok(node, 'Expected metadata-bearing node not found: ' + sample.path + ' · ' + expectedNode.name);
+    if (expectedNode.extras) assert.deepEqual(node.extras, expectedNode.extras, 'Node extras mismatch: ' + sample.path);
+    if (expectedNode.scale) assert.deepEqual(node.scale, expectedNode.scale, 'Node scale metadata mismatch: ' + sample.path);
+    if (expectedNode.rotation) assert.deepEqual(node.rotation, expectedNode.rotation, 'Node rotation metadata mismatch: ' + sample.path);
+    if (expectedNode.mesh !== undefined) assert.equal(node.mesh, expectedNode.mesh, 'Node mesh index mismatch: ' + sample.path);
+  }
+  if (sample.embeddedProfileId) assert.ok((gltf.nodes || []).some(node => node.extras?.profileId === sample.embeddedProfileId));
+  if (sample.adaptedFrom) assert.ok((gltf.nodes || []).some(node => node.extras?.adapted_from === sample.adaptedFrom));
+  if (sample.adaptation) assert.ok((gltf.nodes || []).some(node => node.extras?.adaptation === sample.adaptation));
+  if (sample.assetExtras) assert.deepEqual(gltf.extras, sample.assetExtras, 'Asset-level extras mismatch: ' + sample.path);
+}
+const maleCoxal = readGlbJson('models/adult_male/left_coxal.glb');
+assert.equal(maleCoxal.asset?.generator, 'Osteo3D Open3Dmodel extractor');
+assert.equal(maleCoxal.extras?.license, 'CC BY-SA 4.0');
+assert.equal(maleCoxal.extras?.source_commit, 'e6570d72bc74f044439798e8503d02e91b87b1ea');
+assert.equal(maleCoxal.extras?.source_sha256, '253c47077e4ae11421c8ff3eae68c9414335ee2f0ad911eddf8ea0ea7dc0a6ce');
+assert.equal(maleCoxal.extras?.modifications, 'Malla separada por Bone_ID, texturas normales retiradas y lado izquierdo generado por espejo cuando corresponde.');
+assert.deepEqual(maleCoxal.nodes?.find(n => n.name === 'Hip bone.r')?.scale, [-1, 1, 1]);
+assert.equal(maleCoxal.nodes?.find(n => n.name === 'left_coxal')?.extras?.mirrored_from_right, true);
+const babyC2 = readGlbJson('models/adult_male/adult_female/baby.glb/c2.glb');
+assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.profileId, 'neonate');
+assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.adapted_from, 'adult_male');
+assert.ok(sampleAudit.limitations.some(note => note.includes('other 531 assets')));
+console.log('Embedded GLB provenance samples: PASS (6/6 exact JSON metadata samples).');
+console.log('Female-named samples: Blender visual adaptations from adult_male; no independent female specimen claim.');
+console.log('Neonate-tagged samples: profileId neonate coexists with adapted_from adult_male; no neonatal validation claim.');
+console.log('Male left coxal: mirrored_from_right metadata and embedded source/license recorded; no geometry payload decoded.');

@@ -21,6 +21,11 @@ assert.equal(profileCatalog('adult_female').available,true);
 assert.equal(profileCatalog('adult_female').status,'partial');
 assert.equal(profileCatalog('adult_female').assetCount,179);
 assert.equal(profileCatalog('adult_female').validation,'not_independently_validated');
+assert.match(profileCatalog('adult_female').note,/Drei geprüfte Stichproben/);
+assert.match(profileCatalog('adult_female').note,/adapted_from adult_male/);
+assert.match(profileCatalog('neonate').note,/profileId neonate/);
+assert.match(profileCatalog('neonate').note,/adapted_from adult_male/);
+
 assert.match(profileCatalog('adult_female').note,/nicht auf alle Dateien verallgemeinert/);
 assert.equal(modelPath('adult_male','c1_atlas'),'./models/adult_male/c1_atlas.glb');
 assert.equal(modelPath('adult_female','left_coxal'),'./models/adult_male/adult_female/left_coxal.glb');

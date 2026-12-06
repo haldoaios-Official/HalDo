@@ -489,3 +489,15 @@ Der neue CI-Test prüft im Checkout jede der 537 Dateien gegen den tatsächliche
 **Begrenzung:** Git-Blob-SHA ist eine Git-Objektkennung (SHA-1), keine neu berechnete SHA-256-Prüfsumme. Dieser Inventarschritt dekodiert keine GLB-Geometrie, liest keine neuen Koordinaten aus, validiert keine Topologie und prüft nicht alle eingebetteten Lizenz-/Generator-Extras. Die weibliche Beispielprovenienz aus `left_coxal.glb` wird nicht auf andere Dateien übertragen. Der Schritt erzeugt bewusst noch keine `models/manifest.json` oder `models/sources.json` und schaltet den Loader nicht in den Haupt-Viewer. Diese Paketfreigabe bleibt blockiert, bis per Datei Herkunft, Lizenz und Profilzuordnung ausreichend geprüft wurden.
 
 **Nächster technischer Schritt:** die 179 weiblich benannten und 178 im `baby.glb/`-Verzeichnis liegenden Assets anhand ihrer einzelnen GLB-Extras/Generatoren/Lizenzen gruppieren; danach eine per-Datei-Provenienzmatrix für die männliche Quelle und echte Herkunftsabstufungen erstellen. Erst auf Basis dieser Matrix wird entschieden, ob und wie ein Manifest samt Quellenregister für einzelne Profile freigegeben werden kann.
+
+
+## 17. Eingebettete GLB-Provenienz – Stichprobenbefund und Profilgrenzen (06.12.2026)
+
+Die sechs Stichproben in `models/asset-inventory.json` und Abschnitt 8 von `models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md` wurden direkt aus dem GLB-JSON-Chunk ausgelesen und durch `scripts/test-anatomy-asset-inventory.mjs` reproduzierbar abgesichert.
+
+- Drei weiblich benannte Dateien (left_coxal, right_femur, left_clavicle) deklarieren Blender-Visualadaptionen aus `adult_male`, nicht unabhängige Präparate.
+- Zwei Teile unter `baby.glb/` tragen `profileId: neonate`, zugleich aber `adapted_from: adult_male` plus den ausdrücklichen Hinweis „not a validated specimen or morphometric model“. Das Neonatenprofil bleibt daher nicht freigegeben.
+- Die männliche Stichprobe `left_coxal.glb` deklariert `mirrored_from_right: true`; ihr Mesh-Node enthält eine negative X-Skalierung. Diese konkrete Datei dokumentiert eine Spiegelungsableitung.
+- Die eingebettete male-source-Revision `e6570d72...` und die später im Katalog geprüfte Revision `e4d76fbb...` sind unterschiedliche Kennungen und werden nicht gleichgesetzt.
+
+Nur die sechs benannten Dateien wurden in diesem Schritt metadata-seitig geprüft; es gibt daraus keine Aussage über die verbleibenden 531 GLBs. Die Koordinaten-/Draco-/Geometrievalidierung, die per-Datei-Lizenzmatrix und eine unabhängige weibliche oder neonatale anatomische Validierung bleiben offen. Die bestehenden Adult-female- und Neonate-Profile bleiben ausdrücklich `partial` bzw. `not_provided`.
