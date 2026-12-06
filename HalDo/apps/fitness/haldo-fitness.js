@@ -386,7 +386,7 @@
       status: 'partial',
       storage: 'HalDo app-scoped local storage',
       tabs: ['overview','training','steps','water','weight','bmi'],
-      manualSensors: true,
+      manualEntry: true,
       legacyMigration: 'haldo_fitness_v1',
       export: ['json','csv']
     };
