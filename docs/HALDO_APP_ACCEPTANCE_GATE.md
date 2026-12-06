@@ -328,3 +328,12 @@ Die Browserprüfung liegt in `scripts/test-gallery-browser.mjs` und wird durch `
 **Datengrenze:** Die Bilddateien bleiben in IndexedDB im lokalen Browserprofil. Sie werden nicht an HalDo-Server übertragen und sind nicht automatisch auf anderen Geräten verfügbar. Das ist eine lokale Foto-Bibliothek, kein Cloud-Backup.
 
 Die Änderung befindet sich zunächst im Feature-Branch. Sie gilt erst nach erfolgreichen CI-Läufen, Merge und erfolgreichem Pages-Deployment als Teil des veröffentlichten `main`.
+
+
+## 18. Prüfkandidat PR #89 – Fitness auf dem kanonischen App-Pfad (06.12.2026)
+
+Der Branch `migration/fitness-under-haldo-apps-20261206` hebt die tatsächliche Live-Registry im Kandidatenstand auf 92 Apps und erhält 134 A–Z-Primär-IDs. Damit ergeben sich 92 sichtbare Platzierungen, 42 offene Plan-IDs ohne Registry-App und 0 Registry-Apps ohne Kategorie.
+
+Der Abnahmestatus bleibt bewusst **0 vollständig freigegeben, 3 bestehende Teilnachweise und 89 Apps ohne individuelle Funktionsabnahme**. Die drei vorhandenen Evidenzeinträge – Anatomy, Arztbuch und System Center – werden nicht verändert. Fitness erhält in diesem PR noch keinen Eintrag in `app-acceptance-evidence.json`: Die neue Chromium-Regression ist ein Nachweis für die Modulmigration und die dort abgedeckten Abläufe, ersetzt aber nicht alle neun Pflicht-Gates (insbesondere Responsive/Barrierefreiheit, Datenschutz-/Speicherprüfung und vollständige Release-CI). Fitness bleibt daher im Qualitätsstatus **Nicht nachgewiesen**, bis seine eigene vollständige Evidenz gepflegt wird.
+
+Die alte Root-Datei `fitness.js` wird nicht zusätzlich gestartet; der kanonische Haupt-Shell-Ladepfad ist `HalDo/apps/fitness/haldo-fitness.js`. Die 375 geplanten App-Plätze sind weiterhin keine Fertigstellungszahl. Dieser Kandidatenstand ist noch kein veröffentlichtes `main`.
