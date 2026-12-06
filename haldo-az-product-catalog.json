@@ -12,8 +12,8 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "d71db875293a6d64859e824c2f334c05af944940",
-    "indexBlobSha": "b7fb5734fef9db33553a7fef61c1c2204f1e2741",
+    "commit": "121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64",
+    "indexBlobSha": "dfe3db8bbda372e1c767a6e42e5c4119d4e83c65",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -38,6 +38,18 @@
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
         "blobSha": "c9c3700a9a4afc16fb3bf1d9bf6ddd8b0ed5c716"
+      },
+      "anatomyProfileCatalog": {
+        "path": "models/catalog.js",
+        "blobSha": "462a7017c08c75abe66012fad4facf1554f86204"
+      },
+      "anatomySkeletonCatalog": {
+        "path": "models/skeleton-catalog.json",
+        "blobSha": "771b520f5ab57746f00ff41e8c8a131dd5e402d2"
+      },
+      "anatomySourceSpaceAudit": {
+        "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
+        "blobSha": "4ca193477ad569c3083e6de8e01fd00019d9ec26"
       }
     }
   },
@@ -2411,7 +2423,8 @@
         "available": true,
         "scope": "bones_only",
         "validation": "not_independently_validated",
-        "evidence": "At least the inspected left coxal file declares adapted_from adult_male; do not generalize to all assets without per-file review."
+        "evidence": "At least the inspected left coxal file declares adapted_from adult_male; do not generalize to all assets without per-file review.",
+        "label": "Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)"
       },
       {
         "id": "infant",
