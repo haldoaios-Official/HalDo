@@ -66,3 +66,39 @@ Die daraus erzeugte `models/asset-inventory.json` enthält für alle 537 Einträ
 **Was er nicht beweist:** GLB-JSON-/Draco-Geometrieinhalt, neu berechnete Vertex-Bounds, Koordinateneinheiten, anatomische Korrektheit, weibliche Unabhängigkeit, Baby-/Säuglingsalter, Lizenzgültigkeit für jede Einzeldatei, Gelenk-Artikulation oder Registrierung zur separaten weiblichen Rig-Figur.
 
 Die beiden offenen Paketdateien `models/manifest.json` und `models/sources.json` bleiben unberührt. Es wird keine ready-Freigabe erzeugt und der bestehende Haupt-Viewer wird nicht ersetzt.
+
+
+## 8. Eingebettete GLB-Provenienz – sechs direkt untersuchte Stichproben (06.12.2026)
+
+Die nachstehenden Beobachtungen stammen aus dem JSON-Chunk der jeweiligen GLB-2.0-Datei. Der Binär-/Geometrie- und gegebenenfalls Draco-Payload wurde dabei **nicht** dekodiert. Die Aussagen gelten jeweils nur für die sechs ausdrücklich genannten Dateien.
+
+| Asset | Git-Blob-SHA | Generator | Eingebettete Beobachtung |
+|---|---|---|---|
+| `models/adult_male/left_coxal.glb` | `6174d3c4ecab542eb42f4e592d0b3f787cc853c5` | Osteo3D Open3Dmodel extractor | `mirrored_from_right: true`; `license: CC BY-SA 4.0`; Quell- und Modifikationsfelder vorhanden |
+| `models/adult_male/adult_female/left_coxal.glb` | `79ed296c924c479bf1ce39108480ab9766a5225e` | Khronos glTF Blender I/O v5.2.40 | `profileId: adult_female`, `adapted_from: adult_male`, visuelle Proportionsanpassung |
+| `models/adult_male/adult_female/right_femur.glb` | `f4a1f25e909d85621e06f3934995d8c93adbc1c7` | Khronos glTF Blender I/O v5.2.40 | gleiche adult-female-/adult-male-Adaptationsmetadaten |
+| `models/adult_male/adult_female/left_clavicle.glb` | `80891b4d38c16d7b09083fc9794d8f99aa192a95` | Khronos glTF Blender I/O v5.2.40 | gleiche adult-female-/adult-male-Adaptationsmetadaten |
+| `models/adult_male/adult_female/baby.glb/c2.glb` | `3cc5c4f46654d18dec406474edf4c7f8a8473a2c` | Khronos glTF Blender I/O v5.2.40 | `profileId: neonate` und zugleich `adapted_from: adult_male`, visuelle Proportionsanpassung |
+| `models/adult_male/adult_female/baby.glb/left_coxal.glb` | `17bc4705db52f1764a024d2ef6c11be0cc359904` | Khronos glTF Blender I/O v5.2.40 | `profileId: neonate` und zugleich `adapted_from: adult_male`, visuelle Proportionsanpassung |
+
+### 8.1 Konsequenz für das weiblich benannte Profil
+
+Drei voneinander verschiedene Stichproben (Hüftbein, Femur, Schlüsselbein) tragen dieselben relevanten Generator-/Node-Extras: Blender-Export, `profileId: adult_female`, `adapted_from: adult_male`, Version `blender-adaptation-1.0.0`, CC BY-SA 4.0 und den wörtlichen Hinweis, dass es eine visuelle Proportionsanpassung und kein validiertes Präparat oder morphometrisches Modell ist.
+
+Damit ist die Adaptationsherkunft für diese drei Dateien belegt. Sie wird weiterhin **nicht** auf die übrigen 176 Dateien verallgemeinert. Das Profil bleibt `partial` und `not_independently_validated`.
+
+### 8.2 Konsequenz für das baby.glb-Verzeichnis und neonate
+
+Zwei untersuchte Dateien im Verzeichnis `baby.glb/` tragen zwar explizit `profileId: neonate`, beide tragen jedoch gleichzeitig `adapted_from: adult_male` sowie denselben Blender-Hinweis auf eine visuelle Proportionsanpassung und fehlende Validierung.
+
+Der Dateipfad ist weiterhin eine Verzeichnisbezeichnung und kein einzelnes Ganzkörper-GLB. Die zwei Stichproben belegen ein eingebettetes Profil-Label, aber keine unabhängige neonatale Quelle, altersmedizinische Validierung oder vollständige Neugeborenenanatomie. Das Neonatenprofil bleibt deshalb `not_provided` / nicht freigegeben. Die restlichen 176 Dateien wurden in diesem Schritt nicht inhaltlich ausgelesen.
+
+### 8.3 Männliche Quellmetadaten und Spiegelung
+
+Die untersuchte männliche Datei `left_coxal.glb` benennt den Generator `Osteo3D Open3Dmodel extractor`, führt ein CC-BY-SA-4.0-Lizenzfeld und dokumentiert in Node-Extras `mirrored_from_right: true`. Der zugehörige Mesh-Node hat die Skalierung `[-1, 1, 1]`. Dies belegt die Spiegelungskennzeichnung für genau diese Datei und erklärt, warum eine linke/rechte Instanz nicht automatisch als unabhängige Quelle gelten kann.
+
+Das GLB-Extra nennt `source_commit: e6570d72bc74f044439798e8503d02e91b87b1ea` und einen SHA-256-Metadatenwert. Der Katalog nennt als später geprüfte Upstream-Revision `e4d76fbb424d15e1364963528a082a78fa359161`. Diese beiden Revisionsangaben werden nicht gleichgesetzt; der Unterschied und der nicht unabhängig neu berechnete SHA-256-Wert bleiben als offene Quellenklärung markiert.
+
+### 8.4 Reproduzierbarkeit
+
+Der CI-Inventartest liest jetzt für die sechs oben genannten Stichproben den GLB-2.0-Header und JSON-Chunk direkt aus dem Checkout und prüft Git-Blob-SHA, Byte-Größe, Generator sowie die relevanten Node-Extras erneut. Dies ist ein reproduzierbarer Metadaten-Stichprobentest, kein vollständiger Inhaltstest aller 537 GLBs.
