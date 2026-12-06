@@ -221,7 +221,8 @@
     function renderActivityList(items) {
       if (!items.length) return '<div class="hfit-empty">Noch keine Aktivitäten gespeichert.</div>';
       return '<div class="hfit-list">' + items.map(function (item) {
-        return '<div class="hfit-row"><span><strong>' + esc(item.title) + '</strong><div class="hfit-muted">' +
+        var note = item.note ? '<div class="hfit-muted" data-fit-activity-note>Notiz: ' + esc(item.note) + '</div>' : '';
+        return '<div class="hfit-row"><span><strong>' + esc(item.title) + '</strong>' + note + '<div class="hfit-muted">' +
           new Date(item.createdAt).toLocaleString('de-DE') + ' · ' + Number(item.amount).toLocaleString('de-DE') + ' ' + esc(item.unit || '') +
           '</div></span></div>';
       }).join('') + '</div>';
@@ -306,7 +307,7 @@
           var minutes = number(root.querySelector('#fit-duration').value,1,600,true);
           var note = String(root.querySelector('#fit-note').value || '').trim().slice(0,160);
           if (minutes === null) { setStatus('Bitte eine Dauer von 1 bis 600 Minuten eingeben.'); return; }
-          update(function (c) { addActivity(c,{id:uid(),type:'workout',title:plan + (note ? ' · ' + note : ''),amount:minutes,unit:'Minuten',createdAt:Date.now()}); },'Trainingseinheit gespeichert.');
+          update(function (c) { addActivity(c,{id:uid(),type:'workout',title:plan,note:note,amount:minutes,unit:'Minuten',createdAt:Date.now()}); },'Trainingseinheit gespeichert.');
         }
         if (action === 'add-steps') {
           var add = number(root.querySelector('#fit-step-add').value,1,100000,true);
