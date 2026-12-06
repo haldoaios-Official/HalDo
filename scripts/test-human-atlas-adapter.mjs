@@ -68,6 +68,8 @@ assert.equal(loaded.geometry.userData.humanAtlas.partId,'TEST1');
 assert.equal(loaded.geometry.userData.humanAtlas.perPartTransformApplied,false);
 assert.equal(loaded.geometry.userData.humanAtlas.units,'not_declared');
 assert.equal(loaded.geometry.userData.humanAtlas.licenceUrl,'https://creativecommons.org/licenses/by/4.0/');
+assert.equal(loaded.geometry.userData.humanAtlas.scope,'Adult male reference anatomy · 2,234 source meshes and 3,432 concepts.');
+assert.match(loaded.geometry.userData.humanAtlas.limits,/physical unit is not supplied/);
 assert.match(loaded.geometry.userData.humanAtlas.attribution,/Database Center for Life Science/);
 
 assert.throws(()=>adapter.validateManifest(manifest,'unknown'),/Unbekannte Human-Atlas-Edition/);
@@ -76,6 +78,10 @@ await assert.rejects(()=>adapter.loadPart('male','MISSING',{manifest,chunkBuffer
 
 const wrongSex=structuredClone(manifest);wrongSex.sex='female';
 assert.throws(()=>adapter.validateManifest(wrongSex,'male'),/anderen Referenz-Edition/);
+const wrongSource=structuredClone(manifest);wrongSource.source='untrusted source';
+assert.throws(()=>adapter.validateManifest(wrongSource,'male'),/Unerwartete Human-Atlas-Quelle/);
+const wrongVersion=structuredClone(manifest);wrongVersion.version='BodyParts3D 3.0';
+assert.throws(()=>adapter.validateManifest(wrongVersion,'male'),/Unerwartete Human-Atlas-Version/);
 
 const duplicate=structuredClone(manifest);duplicate.parts.push({...part});
 assert.throws(()=>adapter.validateManifest(duplicate,'male'),/Doppelte Struktur-ID/);
