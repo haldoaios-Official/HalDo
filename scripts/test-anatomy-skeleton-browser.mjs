@@ -183,10 +183,14 @@ try{
  await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
  await root.locator('[data-hsa-import-file]').setInputFiles(annotationPath);
  await page.waitForFunction(()=>/Annotation importiert/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
- assert.match(await firstLandmarkCard.innerText(),/Quelle: \[[^\]]+\]/,
-  'The JSON import must restore the captured source coordinate.');
- assert.match(await firstLandmarkCard.innerText(),/Ziel: \[[^\]]+\]/,
-  'The JSON import must restore the captured target coordinate.');
+ assert.match(await firstLandmarkCard.innerText(),/Roh-Quellhit: \[[^\]]+\]/,
+  'The JSON import must restore the captured raw source surface hit.');
+ assert.match(await firstLandmarkCard.innerText(),/Solver-Quelle: nicht erfasst/,
+  'The raw source surface hit must not populate the solver landmark coordinate.');
+ assert.match(await firstLandmarkCard.innerText(),/Roh-Zielhit: \[[^\]]+\]/,
+  'The JSON import must restore the captured raw target surface hit.');
+ assert.match(await firstLandmarkCard.innerText(),/Solver-Ziel: nicht erfasst/,
+  'The raw target surface hit must not populate the solver landmark coordinate.');
 
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
