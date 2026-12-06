@@ -123,6 +123,10 @@
         if(!partById.has(id))fail('Konzept '+concept.id+' referenziert den unbekannten Part '+id+'.');
       });
     });
+    manifest.parts.forEach(function(part){
+      if(!conceptIds.has(part.conceptId))
+        fail('Part '+part.id+' referenziert das unbekannte Konzept '+part.conceptId+'.');
+    });
     return Object.freeze({
       edition:edition,partCount:manifest.parts.length,conceptCount:manifest.concepts.length,
       chunkCount:manifest.chunks.length,triangles:triangleTotal
