@@ -205,7 +205,15 @@
           if (!url || known.has(legacyKey)) return;
           return decodeLegacyDataUrl(url).then(function (blob) {
             return validateBlob(blob, blob.type).then(function (mime) {
-              var record = createRecord(blob, 'HalDo-Kamera-' + (stamp || index + 1) + '.jpg', mime, {
+              var extensionByMime = {
+                'image/jpeg':'jpg',
+                'image/png':'png',
+                'image/webp':'webp',
+                'image/gif':'gif',
+                'image/avif':'avif'
+              };
+              var extension = extensionByMime[mime] || 'img';
+              var record = createRecord(blob, 'HalDo-Kamera-' + (stamp || index + 1) + '.' + extension, mime, {
                 createdAt: stamp,
                 legacyKey: legacyKey,
                 source: 'camera-legacy-migration'
