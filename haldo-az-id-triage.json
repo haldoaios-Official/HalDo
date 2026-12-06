@@ -5,7 +5,7 @@
     "commit": "d1cd109a5697df6f948764351c0851c735bc6f04",
     "file": "index.html"
   },
-  "scope": "43 category IDs present in the A-Z map but absent from the live Registry after Gallery integration",
+  "scope": "42 category IDs present in the A-Z map but absent from the live Registry after Gallery and Fitness integration",
   "records": [
     {
       "id": "chat",
@@ -18,18 +18,6 @@
       "launcher": "vorhandener inline Chat-Handler; Registry-ID fehlt",
       "finding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
       "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
-    },
-    {
-      "id": "fitness",
-      "category": "D",
-      "name": "Fitness",
-      "sourceFile": "HalDo/apps/fitness/haldo-fitness.js",
-      "sourceMarker": "H.Fitness = {",
-      "sourceLine": 378,
-      "classification": "persistent-basic",
-      "launcher": "Eigenständiges Modul unter HalDo/apps/fitness; stabile ID fehlt noch als Registry-Eintrag",
-      "finding": "Fitness Pro liegt jetzt als eigenes Haupt-Shell-Modul unter HalDo/apps/fitness. Die App bietet Training, manuelle Schritte-/Wassererfassung, Gewichtstagebuch, BMI-Schätzwert, lokalen App-Store, Legacy-Migration und JSON-/CSV-Export. Sensor-/Wearable-Messung, Cloud-Sync und vollständige individuelle App-Abnahme sind nicht vorhanden.",
-      "nextAction": "Nach erfolgreichem Haupt-Shell-/A–Z- und Fitness-Browserlauf die fehlende Registry-Zuordnung entscheiden; anschließend Mobile-, Accessibility-, Speicher- und individuelle Release-Gates abschließen."
     },
     {
       "id": "symptom",
