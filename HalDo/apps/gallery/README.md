@@ -23,3 +23,14 @@ Die Foto-Galerie ist ein eigenständiges App-Modul unter `HalDo/apps/gallery/` u
 ## Tests
 
 `scripts/test-gallery-browser.mjs` startet die echte `index.html` in Chromium und prüft Launcher/Registry/A–Z, Migration alter Kamera-Fotos, Bildimport, Signaturprüfung, Suche, Vorschau, Download, Löschen, Reload-Persistenz und Browserfehler.
+
+
+## Eigene Bilder im HalDo-Live-Hintergrund verwenden
+
+ChatGPT-Bilder werden nicht automatisch aus einem Chat in GitHub oder in die HalDo-Webseite kopiert. Für eine private, gerätegebundene Nutzung:
+1. Bild im Chat herunterladen.
+2. In der HalDo-Hauptoberfläche das Symbol 🌌 öffnen und **„Eigene Bilder importieren / verwalten“** wählen.
+3. Das Bild in der Foto-Galerie importieren.
+4. Den Galerie-Fenster schließen, das 🌌-Menü erneut öffnen und das importierte Bild als Hintergrund auswählen.
+
+Die Live-Hintergrund-Auswahl liest die importierten Galerie-Dateien direkt aus der lokalen IndexedDB. Die Bilder bleiben auf diesem Browser und Gerät; es gibt keinen automatischen Upload, kein öffentliches Teilen und keine Cloud-Synchronisierung. Das Originalbild in der Galerie bleibt erhalten, wenn es als Hintergrund ausgewählt wird. Wird es aus der Galerie gelöscht, verschwindet es beim nächsten Aktualisieren auch aus der Hintergrund-Auswahl.
