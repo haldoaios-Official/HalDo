@@ -29,7 +29,9 @@
       "targetEvidence": null,
       "correspondenceStatus": "pending_expert_confirmation",
       "correspondenceReviewedBy": null,
-      "candidateTargetDescription": "Center of the C1 superior vertebral foramen; candidate only, requires anatomical confirmation."
+      "candidateTargetDescription": "Center of the C1 superior vertebral foramen; candidate only, requires anatomical confirmation.",
+      "sourceMeasurementType": null,
+      "targetMeasurementType": null
     },
     {
       "id": "left_occipital_condyle_center",
@@ -43,7 +45,9 @@
       "targetEvidence": null,
       "correspondenceStatus": "pending_expert_confirmation",
       "correspondenceReviewedBy": null,
-      "candidateTargetDescription": "Center of the left C1 superior articular facet; candidate only, requires anatomical confirmation."
+      "candidateTargetDescription": "Center of the left C1 superior articular facet; candidate only, requires anatomical confirmation.",
+      "sourceMeasurementType": null,
+      "targetMeasurementType": null
     },
     {
       "id": "right_occipital_condyle_center",
@@ -57,14 +61,16 @@
       "targetEvidence": null,
       "correspondenceStatus": "pending_expert_confirmation",
       "correspondenceReviewedBy": null,
-      "candidateTargetDescription": "Center of the right C1 superior articular facet; candidate only, requires anatomical confirmation."
+      "candidateTargetDescription": "Center of the right C1 superior articular facet; candidate only, requires anatomical confirmation.",
+      "sourceMeasurementType": null,
+      "targetMeasurementType": null
     }
   ],
   "annotation": {
     "status": "pending",
     "annotator": null,
     "annotatedAt": null,
-    "note": "Coordinates and anatomical correspondences remain empty. Linear coordinate units are m under the normative glTF 2.0 specification (§3.4), verified against the exact source and target GLB versions and hashes. The unit declaration does not certify anatomical dimensions, landmark identity, registration, or clinical validity."
+    "note": "Coordinates and anatomical correspondences remain empty. Linear coordinate units are m under the normative glTF 2.0 specification (§3.4), verified against the exact source and target GLB versions and hashes. A future Raycaster annotation records only a single mesh surface hit; it does not calculate a hole center or surface centroid. The unit declaration does not certify anatomical dimensions, landmark identity, registration, or clinical validity."
   },
   "review": {
     "status": "pending",
