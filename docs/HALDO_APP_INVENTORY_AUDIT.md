@@ -394,20 +394,28 @@ Die Anatomie-Pfadprüfung ändert den Umfang des aktiven Viewers nicht: Er zeigt
 **Bestandswirkung:** keine neue Registry-App, keine neue A–Z-Kachel und keine Änderung an der vorhandenen Registry-Zählung. Der künftige App-/ID-Entscheid folgt erst nach Sicherheits-, Duplikat- und Launcher-Audit.
 
 
-## 20. HalDo Foto-Galerie Pro – eigener App-Pfad und A–Z-Registrierung (06.12.2026)
+## 20. HalDo Foto-Galerie Pro – auf main veröffentlicht (06.12.2026)
 
-**Prüfstatus dieses Branches:** `feature/gallery-indexeddb-pro-20261206`, abgeleitet vom `main)-Baseline-Commit `2d13e21d18dcfe66104130627f47d8d8419f6105`. Bis zum Merge ist dies ein PR-Kandidat; die öffentliche GitHub-Pages-Seite und `main` bleiben unverändert.
+- PR #86 wurde gemergt: [Pull Request](https://github.com/haldoaios-Official/HalDo/pull/86).
+- Merge-Commit und aktueller Hauptstand: `d1cd109a5697df6f948764351c0851c735bc6f04`.
+- Die Veröffentlichung über GitHub Pages wurde mit [Pages build and deployment #47682084912](https://github.com/haldoaios-Official/HalDo/actions/runs/47682084912) erfolgreich abgeschlossen.
+- Das kanonische Modul ist `HalDo/apps/gallery/haldo-gallery.js`; Root-`index.html` lädt es. Die vorhandene A–Z-ID `gallery` bleibt in Kategorie M und wird nicht doppelt registriert.
 
-Der Kandidat ergänzt eine echte Foto-Galerie unter `HalDo/apps/gallery/haldo-gallery.js` und lädt sie über die Root-`index.html`. Die vorhandene A–Z-ID `gallery` steht bereits im M-Bereich; die neue Laufzeit registriert dieselbe ID genau einmal unter dem Namen **HalDo Foto-Galerie Pro**. Es entsteht keine zweite Gallery-ID und kein zweiter Launcher.
+**Nachgewiesener Kernumfang (10/10 Gallery-Browserchecks):** Mehrfachimport von JPEG/PNG/WebP/GIF/AVIF, Signatur-/MIME-Prüfung, IndexedDB-Speicherung, Kamera-Altbestandsmigration, Suche, decodierte Vorschau, Download, bestätigtes Löschen und Wiederherstellung nach Reload. Die Testdatei ist `scripts/test-gallery-browser.mjs`.
 
-**Kandidaten-Inventar:** **91 aktive Registry-Apps**, **134 eindeutige A–Z-IDs**, **91 sichtbare Apps**, **43 noch nicht registrierte A–Z-Planverweise** und **0 registrierte Apps ohne A–Z-Zuordnung**. Die geplante Produktkapazität bleibt 375 Plätze und ist keine Fertigstellungszahl.
+**Inventar nach Veröffentlichung:** 91 aktive Registry-Apps, 134 eindeutige A–Z-IDs, 91 sichtbare Apps, 43 noch nicht registrierte Planverweise und 0 registrierte Apps ohne A–Z-Zuordnung. Die 375 bleiben der geplante Gesamtausbau und keine Fertigstellungszahl.
 
-**Nachgewiesene Gallery-Kernabläufe im neuen Chromium-Test:**
-- Import von JPEG/PNG/WebP/GIF/AVIF mit echter Signatur- und Größengrenzenprüfung (maximal 20 MB je Datei)
-- Speicherung als Blob in IndexedDB des aktuellen Browserprofils, Suche, Raster-/Detailvorschau, Download und bestätigtes Löschen
-- Migration alter `photos_v1`-Daten-URLs aus HalDo Camera; der Legacy-Speicher wird erst nach erfolgreicher Übernahme bereinigt, externe URLs werden nicht importiert
-- Freigabe von Object-URLs beim Schließen und persistente Daten nach vollständigem Seiten-Reload
+**Grenze:** Der definierte lokale Gallery-Kernablauf ist browsergetestet und öffentlich verfügbar. Die übergreifende App-Abnahme bleibt dennoch **Nicht nachgewiesen**, bis alle App-spezifischen Release-Gates belegt sind. Bilder bleiben im lokalen IndexedDB-Browserprofil; es gibt keine Cloud-Synchronisierung.
 
-**Grenzen:** lokale Speicherung ausschließlich in diesem Browserprofil, keine Cloud-Synchronisierung und kein geräteübergreifendes Backup. Die Galerie bleibt im konservativen Status **Nicht nachgewiesen**, bis die Release-Gates und die vollständige CI-Suite auf dem endgültigen Commit bestanden sind. Sie wird nicht durch ihren Registry-Eintrag als fertig oder vollständig freigegeben gezählt.
+**Bilderbestand:** Die Galerie verwendet das unveränderte Root-`logo.png`. Die persönlichen Foto-Referenzen und die geplanten Welcome-/Engel-/Cyborg-Bildfamilien bleiben separate Bildassets; private Originalfotos wurden nicht ungefragt in das öffentliche Repository kopiert.
 
-**Bilderbestand:** Die Galerie verwendet das unveränderte Root-`logo.png` als HalDo-Markenbild. Die vier persönlichen Foto-Referenzen sowie die zwei im Bildbriefing genannten 16:9-Welcome-Referenzen liegen weiterhin nicht als Binärdateien unter den vorgesehenen Repository-Pfaden. Diese Bildfamilien werden nicht mit den vom Nutzer später importierten Galerie-Fotos verwechselt.
+
+## 21. HalDo Fitness Pro – eigener App-Pfad und A–Z-Erhalt (06.12.2026)
+
+**Kandidat:** `feature/fitness-app-module-20261206`, abgeleitet vom aktuellen `main`-Commit `d1cd109a5697df6f948764351c0851c735bc6f04`. Noch kein Merge und kein Pages-Release.
+
+Die bisherige kleine Inline-Fitness-Oberfläche wird durch ein eigenständiges Modul unter `HalDo/apps/fitness/haldo-fitness.js` ersetzt. Der Root-`index.html`-Startweg bleibt erhalten. Die bestehende ID `fitness` und die A–Z-Zuordnung D bleiben unverändert; es wird keine zweite Fitness-App registriert. Die separate historische Root-Datei `fitness.js` bleibt für den alten Runtime-Einstieg erhalten und wird von der aktuellen Root-Haupt-Shell nicht als zweite Implementierung geladen.
+
+**Kernumfang des Kandidaten:** Übersicht, Trainingsprotokoll mit Plan/Dauer/Notiz, manuelle Schritte- und Wassererfassung, Tagesziele, Gewichtstagebuch, BMI-Rechenwert mit Nicht-Diagnose-Hinweis sowie JSON-/CSV-Export. Alte `haldo_fitness_v1`-Einträge werden in den neuen app-scoped Speicher übernommen; die alte Quelldatei bleibt erhalten. Der Browser-Test prüft diese Migration, Eingabegrenzen, Speicherung, Export und Reload-Persistenz.
+
+**Inventar:** Die Registrierung ändert sich nicht; der Stand bleibt 91 Registry-Apps / 134 A–Z-IDs / 91 sichtbare Apps / 43 offene Planverweise / 0 unzugeordnete Registry-Apps. Fitness zählt bis zum Merge und erfolgreichen CI-Lauf nur als Kandidat, nicht als neue App und nicht als vollständig freigegeben.
