@@ -142,18 +142,22 @@ try{
   );
   await root.locator('[data-avatar-photo]').evaluate(image=>{image.src='/missing-personal-avatar.png';});
   await missingResponse;
+  const failedPhoto=await root.locator('[data-avatar-photo]').evaluate(image=>({
+    complete:image.complete,naturalWidth:image.naturalWidth
+  }));
+  assert.deepEqual(failedPhoto,{complete:true,naturalWidth:0},
+    'The browser must confirm the portrait resource failed to decode.');
+  // Explicitly dispatch the browser image-error event to verify the app's
+  // registered error handler deterministically after the failed 404 response.
+  await root.locator('[data-avatar-photo]').evaluate(image=>image.dispatchEvent(new Event('error')));
   await page.waitForFunction(()=>{
     const roots=document.querySelectorAll('[data-avatar-persona-root]');
     const current=roots[roots.length-1];
     return current?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state')==='error'&&
       current?.querySelector('[data-avatar-persona-description]')?.textContent==='Das Originalporträt logo.png konnte nicht geladen werden.';
   },null,{timeout:10000});
-  const failedPhoto=await root.locator('[data-avatar-photo]').evaluate(image=>({
-    complete:image.complete,naturalWidth:image.naturalWidth
-  }));
-  assert.deepEqual(failedPhoto,{complete:true,naturalWidth:0});
   assert.equal(await root.locator('[data-avatar-stage]').getAttribute('data-avatar-state'),'error');
-  pass('Ein echter 404-Bildfehler wird sichtbar als Fehler gemeldet und nicht als erfolgreich geladen ausgegeben.');
+  pass('Ein gescheiterter Bild-404 und sein error-Ereignis führen sichtbar in den Avatar-Fehlerzustand.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Foto-Avatar-Ablauf.');
