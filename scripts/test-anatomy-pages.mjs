@@ -39,7 +39,10 @@ for(let attempt=0;attempt<36;attempt++){
       html.includes('data-haldo-pinned-app="anatomy"')&&
       html.includes('./HalDo/apps/anatomy/skeleton-atlas.js')&&
       runtime.includes('data-hsa-local-skull')&&
+      runtime.includes('data-hsa-landmarks')&&
+      runtime.includes('captureLandmarkIntersection')&&
       runtime.includes('state.localSkullGroup.add(gltf.scene)')&&
+      runtime.includes('localSkullGroup.worldToLocal')&&runtime.includes('assembly.worldToLocal')&&
       catalog?.entries?.length===179&&skullFrames.length===1&&skullFrames[0].id==='skull'&&
       templateEmpty;
     lastStatus=missing.map(item=>item.asset+'='+item.status).join(', ')||
@@ -63,12 +66,12 @@ try{
   const page=await browser.newPage({viewport:{width:1600,height:1100}});
   page.on('pageerror',error=>pageErrors.push(error.message));
   page.on('requestfailed',request=>{
-    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/skeleton-catalog\.json$/.test(request.url())){
+    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/(skeleton-catalog\.json|registration\/skull-c1-landmark-annotations\.template\.json)$/.test(request.url())){
       failedCriticalRequests.push({url:request.url(),error:request.failure()?.errorText||'request failed'});
     }
   });
   page.on('response',response=>{
-    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/skeleton-catalog\.json$/.test(response.url())){
+    if(/\/HalDo\/apps\/anatomy\/(skeleton-atlas|haldo-anatomy)\.js$|\/models\/(skeleton-catalog\.json|registration\/skull-c1-landmark-annotations\.template\.json)$/.test(response.url())){
       checkedResponses.push({url:response.url(),status:response.status()});
     }
   });
@@ -106,12 +109,27 @@ try{
     'Live Pages skeleton viewer must return HTTP 200: '+JSON.stringify(checkedResponses));
   assert.ok(checkedResponses.some(item=>item.url.endsWith('/skeleton-catalog.json')&&item.status===200),
     'Live Pages skeleton catalogue must return HTTP 200: '+JSON.stringify(checkedResponses));
+  assert.ok(checkedResponses.some(item=>item.url.endsWith('/skull-c1-landmark-annotations.template.json')&&item.status===200),
+    'Live Pages landmark annotation template must return HTTP 200: '+JSON.stringify(checkedResponses));
+  await root.locator('[data-hsa-landmarks]').click();
+  await root.locator('[data-hsa-landmark-editor]').waitFor({state:'visible',timeout:15000});
+  await page.waitForFunction(()=>{
+    const editor=document.querySelector('.hsa-root [data-hsa-landmark-editor]');
+    const pairs=editor&&editor.querySelector('[data-hsa-landmark-pair]');
+    const sourceUnits=editor&&editor.querySelector('[data-hsa-source-units]');
+    const targetUnits=editor&&editor.querySelector('[data-hsa-target-units]');
+    return !!pairs&&pairs.options.length===3&&!!sourceUnits&&!!targetUnits&&sourceUnits.value===''&&targetUnits.value==='';
+  },null,{timeout:15000});
+  const landmarkCanvas=await root.locator('[data-hsa-stage] canvas').boundingBox();
+  assert.ok(landmarkCanvas&&landmarkCanvas.width>100&&landmarkCanvas.height>100,
+    'Live Pages must keep the 3D canvas visible while the landmark editor is expanded.');
   assert.deepEqual(failedCriticalRequests,[]);
   assert.deepEqual(pageErrors,[]);
 
   console.log('PASS GitHub Pages main index loaded: '+baseURL);
   console.log('PASS live Anatomy runtime, 179-entry catalog and empty landmark template were published.');
   console.log('PASS live Anatomy app opened through its pinned HalDo launcher; unregistered skull stays hidden.');
+  console.log('PASS live landmark editor exposes three manual pairs, no inferred units, and a visible 3D canvas.');
   console.log('RESULT HalDo Anatomy Pages smoke test passed.');
 }catch(error){
   console.error(error);
