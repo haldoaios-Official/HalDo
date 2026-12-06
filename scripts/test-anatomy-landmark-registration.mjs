@@ -8,13 +8,15 @@ const template = JSON.parse(fs.readFileSync(
 ));
 
 assert.equal(template.templateStatus, 'awaiting_manual_mesh_annotation');
-assert.equal(template.source.units, null);
-assert.equal(template.target.units, null);
+assert.equal(template.source.units, 'm');
+assert.equal(template.target.units, 'm');
+assert.ok(template.source.unitEvidence.includes('Khronos glTF 2.0 Specification §3.4'));
+assert.equal(template.source.unitEvidence, template.target.unitEvidence);
 assert.equal(template.landmarks.length, 3);
 assert.ok(template.landmarks.every(item => item.sourceCoordinate === null));
 assert.ok(template.landmarks.every(item => item.targetCoordinate === null));
 assert.equal(template.application.allowed, false);
-assert.throws(() => solveRigidRegistration(template), /source\.units/);
+assert.throws(() => solveRigidRegistration(template), /annotation[.]status/); // \.units/);
 
 function syntheticDocument() {
   const source = [
@@ -123,7 +125,7 @@ const scaleClaim = syntheticDocument();
 scaleClaim.application.allowed = true;
 assert.throws(() => solveRigidRegistration(scaleClaim), /cannot approve or apply/);
 
-console.log('PASS annotation template remains empty and refuses unknown units.');
+console.log('PASS template records spec-defined meters while real landmark annotations remain empty and solver-blocked.');
 console.log('PASS synthetic rigid fit recovers a known rotation and translation without scale.');
 console.log('PASS unit mismatch, unreviewed correspondences, collinearity and duplicate targets fail closed.');
 console.log('PASS every result remains a candidate; no source asset or viewer transform is applied.');
