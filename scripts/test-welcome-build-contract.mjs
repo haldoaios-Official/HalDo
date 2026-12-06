@@ -25,6 +25,20 @@ assert.match(welcome, /H\.WelcomeExperience=\{version:BUILD/,
 
 assert.match(welcome, /OVERLAY_ID='haldo-v161-welcome'/,
   'The established welcome overlay ID must remain stable');
+assert.match(welcome, /PERSONAS=\[/,
+  'Welcome must expose the six distinct HalDo persona choices');
+for (const persona of ['ai','ki','jarvis','cyborg','robot','hologram']) {
+  assert.match(welcome, new RegExp("id:'" + persona + "'"),
+    'Welcome persona must include ' + persona);
+}
+assert.match(welcome, /data-haldo-persona-choice/,
+  'Welcome persona choices must be interactive buttons');
+assert.match(welcome, /buttonEl=root\.querySelector\('\.h161-button'\)/,
+  'The primary welcome action must remain the only dialog-dismiss control');
+assert.match(welcome, /var known=\{'jarvis':'HalDo Jarvis AI Pro Max'/,
+  'The existing Jarvis app title contract must remain compatible');
+assert.match(welcome, /localStorage\.setItem\('haldo_welcome_persona'/,
+  'Welcome persona choice must persist locally');
 assert.match(welcome, /src="logo\.png"/,
   'The original HalDo portrait must remain the welcome image');
 assert.match(welcome, /setAttribute\('aria-modal','true'\)/,

@@ -13068,6 +13068,19 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 #haldo-v161-welcome .h161-button:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(255,196,91,.42)}
 #haldo-v161-welcome .h161-button:focus-visible{outline:3px solid #fff0bd;outline-offset:4px}
 #haldo-v161-welcome .h161-small{margin-top:12px;color:rgba(218,226,246,.55);font-size:10px}
+#haldo-v161-welcome .h161-personas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto 0;max-width:760px}
+#haldo-v161-welcome .h161-persona{border:1px solid rgba(255,225,153,.28);border-radius:999px;padding:8px 12px;background:rgba(7,18,40,.72);color:#e8eaf4;font:650 12px system-ui;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+#haldo-v161-welcome .h161-persona[aria-pressed="true"]{background:linear-gradient(110deg,rgba(139,91,26,.8),rgba(227,185,92,.42));border-color:#ffe3a0;color:#fff4d3;box-shadow:0 0 18px rgba(255,196,91,.18)}
+#haldo-v161-welcome .h161-persona:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
+#haldo-v161-welcome .h161-persona-note{margin:7px auto 0;color:rgba(218,226,246,.58);font-size:10px;line-height:1.45}
+#haldo-v161-welcome[data-haldo-persona="ki"] .h161-portrait{filter:saturate(1.12) contrast(1.04)}
+#haldo-v161-welcome[data-haldo-persona="jarvis"] .h161-portrait{filter:sepia(.18) saturate(1.2) hue-rotate(7deg)}
+#haldo-v161-welcome[data-haldo-persona="cyborg"] .h161-portrait{filter:saturate(.72) contrast(1.16) hue-rotate(155deg)}
+#haldo-v161-welcome[data-haldo-persona="robot"] .h161-portrait{filter:grayscale(.45) contrast(1.18) saturate(.72)}
+#haldo-v161-welcome[data-haldo-persona="hologram"] .h161-portrait{filter:sepia(.15) hue-rotate(155deg) saturate(1.55);box-shadow:0 0 0 7px rgba(90,220,255,.12),0 0 44px rgba(90,220,255,.55),0 15px 45px rgba(0,0,0,.5)}
+#haldo-v161-welcome[data-haldo-persona="cyborg"] .h161-halo,#haldo-v161-welcome[data-haldo-persona="hologram"] .h161-halo{background:radial-gradient(circle,rgba(125,231,255,.4),rgba(75,151,255,.16) 35%,transparent 70%)}
+@media(max-width:620px){#haldo-v161-welcome .h161-personas{gap:6px}#haldo-v161-welcome .h161-persona{padding:7px 10px;font-size:11px}}
+
 @media(max-width:620px){#haldo-v161-welcome{padding:9px}#haldo-v161-welcome .h161-shell{padding:15px 12px;border-radius:22px}#haldo-v161-welcome .h161-stage{height:210px}#haldo-v161-welcome .h161-portrait{width:132px;height:132px}#haldo-v161-welcome .h161-title{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#haldo-v161-welcome *,#haldo-v161-welcome:before{animation:none!important;transition:none!important}}
 </style>
@@ -13081,6 +13094,26 @@ var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||
 var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'HalDo 3D Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
+}
+var PERSONAS=[
+{id:'ai',label:'HalDo AI Pro Max Professional'},
+{id:'ki',label:'HalDo KI Pro Max Professional'},
+{id:'jarvis',label:'HalDo Jarvis Pro Max Professional'},
+{id:'cyborg',label:'HalDo Cyborg Pro Max Professional'},
+{id:'robot',label:'HalDo Roboter Pro Max Professional'},
+{id:'hologram',label:'HalDo Hologramm Pro Max Professional'}
+];
+function readPersona(){
+try{var value=localStorage.getItem('haldo_welcome_persona');return PERSONAS.some(function(item){return item.id===value;})?value:'ai';}catch(error){return 'ai';}
+}
+function personaMarkup(){
+return '<div class="h161-personas" role="group" aria-label="HalDo Begrüßungsfigur auswählen">'+PERSONAS.map(function(item){return '<button class="h161-persona" type="button" data-haldo-persona-choice="'+item.id+'" aria-pressed="false">'+esc(item.label)+'</button>';}).join('')+'</div><p class="h161-persona-note">Auswahl der Begrüßungsrolle. Die aktuelle Darstellung nutzt dein vorhandenes logo.png mit visuellen Farbvarianten; eigenständige fotorealistische 3D-Figuren und sprechende Avatare sind noch nicht integriert.</p>';
+}
+function applyPersona(root,id){
+if(!PERSONAS.some(function(item){return item.id===id;}))id='ai';
+root.dataset.haldoPersona=id;
+root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(button){button.setAttribute('aria-pressed',String(button.getAttribute('data-haldo-persona-choice')===id));});
+try{localStorage.setItem('haldo_welcome_persona',id);}catch(error){console.warn('[HalDo Welcome] Auswahl konnte nicht gespeichert werden:',error);}
 }
 function descriptionFor(app){
 var id=String(app&&app.id||'').toLowerCase();
@@ -13104,9 +13137,11 @@ var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'H
 var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
 var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max');
-root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" src="logo.png" alt="HalDo Logo mit Porträt"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p><div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
+root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" src="logo.png" alt="HalDo Logo mit Porträt"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
+applyPersona(root,readPersona());
+root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
 document.body.appendChild(root);
-var buttonEl=root.querySelector('button');
+var buttonEl=root.querySelector('.h161-button');
 buttonEl.addEventListener('click',function(){
 buttonEl.disabled=true;root.classList.add('h161-leaving');
 window.setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root);if(typeof onEnter==='function'){try{onEnter();}catch(error){console.error('[HalDo Welcome] App konnte nicht geöffnet werden:',error);if(typeof H.Notify==='function')H.Notify('App konnte nicht geöffnet werden: '+(error.message||error),'error');}}},460);
