@@ -11,7 +11,7 @@
 | `models/adult_male/` | 179 | Adult-male bone-part source set | Partial; bone-only |
 | `models/adult_male/adult_female/` | 179 | Female-named/adapted bone-part source set | Partial; not independently validated |
 | `models/adult_male/adult_female/baby.glb/` | 178 nested GLBs | Directory containing separately stored child/baby bone parts | Not a single infant body GLB; not released |
-| `models/female-base-mesh-base_female.glb` | 1 | Separate female rigged body reference | Reference asset only; not registered to all separate bones |
+| `female-base-mesh-base_female.glb` | 1 | Separate female rigged body reference | Reference asset only; not registered to all separate bones |
 | `models/infant/` | 0 | Does not exist | Not provided |
 | `models/neonate/` | 0 | Does not exist | Not provided |
 
@@ -53,3 +53,16 @@ The existing `models/loader.js` remains a dormant package loader. Its required `
 6. Only after a region's geometry, articulation, provenance and browser behavior pass their tests should the region be listed as integrated.
 
 **Status:** profile-path safety is implemented; 179 male bone-part assembly is browser-tested; female-named bone profile remains unvalidated; infant/neonate are unavailable; anatomical registration and full-body coverage remain uncertified.
+
+
+## 7. Repository-weit verifiziertes GLB-Inventar (06.12.2026)
+
+Der GitHub-Git-Tree für Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` und Git-Tree-SHA `282a09909fe659e6768ff2ad0388fdf8604f8c8f` wurde rekursiv und ohne Trunkierung gelesen. Er enthält 537 GLB-Dateien: 179 direkte Dateien im männlichen Referenzordner, 179 im weiblich benannten Unterordner, 178 Dateien im Unterverzeichnis `baby.glb/` sowie ein separates Root-Body-/Rig-Referenzasset.
+
+Die daraus erzeugte `models/asset-inventory.json` enthält für alle 537 Einträge Git-Blob-SHA, Byte-Größe und vollständigen Pfad. Die 179 männlichen Einträge wurden beim Aufbau einzeln gegen das bestehende `models/skeleton-catalog.json` verglichen; Pfad, SHA, Größe, Region und Seite stimmten 179/179 überein. Das neue `scripts/test-anatomy-asset-inventory.mjs` wiederholt diese Prüfung in CI gegen den echten Git-Checkout und prüft alle 537 Pfade/Größen/Blob-IDs.
+
+**Was der Test beweist:** vollständige, reproduzierbare Git-Datei-Inventarisierung und Konsistenz des vorhandenen männlichen 179er-Knochensatzkatalogs mit dem aktuellen Git-Tree.
+
+**Was er nicht beweist:** GLB-JSON-/Draco-Geometrieinhalt, neu berechnete Vertex-Bounds, Koordinateneinheiten, anatomische Korrektheit, weibliche Unabhängigkeit, Baby-/Säuglingsalter, Lizenzgültigkeit für jede Einzeldatei, Gelenk-Artikulation oder Registrierung zur separaten weiblichen Rig-Figur.
+
+Die beiden offenen Paketdateien `models/manifest.json` und `models/sources.json` bleiben unberührt. Es wird keine ready-Freigabe erzeugt und der bestehende Haupt-Viewer wird nicht ersetzt.
