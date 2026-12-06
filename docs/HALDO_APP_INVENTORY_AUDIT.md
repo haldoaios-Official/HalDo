@@ -403,7 +403,7 @@ Die Anatomie-Pfadprüfung ändert den Umfang des aktiven Viewers nicht: Er zeigt
 
 **Nachgewiesener Kernumfang (10/10 Gallery-Browserchecks):** Mehrfachimport von JPEG/PNG/WebP/GIF/AVIF, Signatur-/MIME-Prüfung, IndexedDB-Speicherung, Kamera-Altbestandsmigration, Suche, decodierte Vorschau, Download, bestätigtes Löschen und Wiederherstellung nach Reload. Die Testdatei ist `scripts/test-gallery-browser.mjs`.
 
-**Inventar nach Veröffentlichung:** 91 aktive Registry-Apps, 134 eindeutige A–Z-IDs, 91 sichtbare Apps, 43 noch nicht registrierte Planverweise und 0 registrierte Apps ohne A–Z-Zuordnung. Die 375 bleiben der geplante Gesamtausbau und keine Fertigstellungszahl.
+**Inventar nach Veröffentlichung:** **91 aktive Registry-Apps**, **134 eindeutige A–Z-IDs**, **91 sichtbare Apps**, **43 noch nicht registrierte Planverweise** und **0 registrierte Apps ohne A–Z-Zuordnung**. Die 375 bleiben der geplante Gesamtausbau und keine Fertigstellungszahl.
 
 **Grenze:** Der definierte lokale Gallery-Kernablauf ist browsergetestet und öffentlich verfügbar. Die übergreifende App-Abnahme bleibt dennoch **Nicht nachgewiesen**, bis alle App-spezifischen Release-Gates belegt sind. Bilder bleiben im lokalen IndexedDB-Browserprofil; es gibt keine Cloud-Synchronisierung.
 
