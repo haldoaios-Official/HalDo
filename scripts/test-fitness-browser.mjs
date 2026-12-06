@@ -79,7 +79,7 @@ try{
   await root.locator('[data-fit-tab="training"]').click();
   await root.locator('#fit-plan').selectOption('Ganzkörper');
   await root.locator('#fit-duration').fill('40');
-  await root.locator('#fit-note').fill('Browser-Test');
+  await root.locator('#fit-note').fill('=SUM(1,1)');
   await root.locator('[data-fit-action="save-workout"]').click();
   await page.waitForFunction(()=>window.HalDo.Fitness.summary().activities===2,null,{timeout:10000});
   assert.match(await root.locator('[data-fit-status]').innerText(),/Trainingseinheit gespeichert/);
@@ -128,8 +128,11 @@ try{
   assert.equal((await jsonDownload).suggestedFilename(),'haldo-fitness-backup.json');
   const csvDownload=page.waitForEvent('download');
   await root.locator('[data-fit-action="export-csv"]').click();
-  assert.equal((await csvDownload).suggestedFilename(),'haldo-fitness-aktivitaeten.csv');
-  pass('JSON backup and CSV activity export produce files with stable names.');
+  const csvFile=await csvDownload;
+  assert.equal(csvFile.suggestedFilename(),'haldo-fitness-aktivitaeten.csv');
+  const csvText=await fs.readFile(await csvFile.path(),'utf8');
+  assert.ok(csvText.includes("'=SUM(1,1)"),'Formula-like training notes must be neutralized in CSV exports.');
+  pass('JSON backup and CSV activity export produce files with stable names; formula-like text is neutralized.');
 
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Fitness&&window.HalDo.Registry.featured.some(x=>x.id==='fitness'),null,{timeout:30000});
