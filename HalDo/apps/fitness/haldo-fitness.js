@@ -63,12 +63,12 @@
     var rawSteps = s.steps && typeof s.steps === 'object' && !Array.isArray(s.steps) ? s.steps : {};
     var rawWater = s.water && typeof s.water === 'object' && !Array.isArray(s.water) ? s.water : {};
     Object.keys(rawSteps).slice(-730).forEach(function (key) {
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
       var value = number(rawSteps[key], 0, 100000000, true);
       if (value !== null) out.steps[key] = value;
     });
     Object.keys(rawWater).slice(-730).forEach(function (key) {
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
       var value = number(rawWater[key], 0, 1000, true);
       if (value !== null) out.water[key] = value;
     });
