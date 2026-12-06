@@ -71,6 +71,8 @@ try{
   assert.deepEqual(list.map(x=>x.id),[
     'original','milky-way-ringworld','earth-galaxy-horizon','golden-nebula-world','blue-galaxy-earthrise'
   ]);
+  assert.ok(await page.evaluate(()=>!!(window.HalDo.Gallery&&typeof window.HalDo.Gallery.importBlob==='function')),
+    'The local gallery import API must be loaded before the wallpaper picker.');
   assert.equal(await page.locator('#haldo-live-wallpaper').count(),1);
   assert.equal(await page.locator('#cosmosBg').count(),1);
 
@@ -155,12 +157,50 @@ try{
     'The saved user motion choice must resume after the OS no longer requests reduced motion.');
   assert.deepEqual(pageErrors,[],'Uncaught browser errors: '+pageErrors.join(' | '));
 
+  const imported=await page.evaluate(async()=>{
+    const raw=atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/bS8AAAAASUVORK5CYII=');
+    const png=Uint8Array.from(raw,char=>char.charCodeAt(0));
+    return window.HalDo.Gallery.importBlob(new Blob([png],{type:'image/png'}),'chat-generated-demo.png');
+  });
+  await page.evaluate(()=>window.HalDo.LiveWallpaper.refresh());
+  const customId='gallery:'+imported.id;
+  const withGallery=await page.evaluate(()=>window.HalDo.LiveWallpaper.list());
+  assert.ok(withGallery.some(item=>item.id===customId&&item.source==='gallery'),
+    'Imported local gallery images must become available to the system wallpaper picker.');
+  await trigger.click();
+  const customDialog=page.getByRole('dialog',{name:'Kosmischen Hintergrund wählen'});
+  await customDialog.waitFor({state:'visible',timeout:5000});
+  assert.equal(await customDialog.locator('[data-hw-select]').count(),6,
+    'The wallpaper picker must render the built-ins plus one imported gallery image.');
+  assert.equal(await customDialog.locator('[data-hw-gallery-open]').count(),1,
+    'The wallpaper picker must provide a direct route to the local photo gallery.');
+  await customDialog.locator('[data-hw-gallery-open]').click();
+  await page.locator('.hgal-root').waitFor({state:'visible',timeout:5000});
+  assert.ok(await page.locator('.hgal-root').count()===1,
+    'The gallery should remain open in the background while the wallpaper picker is reopened.');
+  await trigger.click();
+  const refreshedDialog=page.getByRole('dialog',{name:'Kosmischen Hintergrund wählen'});
+  await refreshedDialog.waitFor({state:'visible',timeout:5000});
+  await refreshedDialog.locator('[data-hw-select="'+customId+'"]').click();
+  assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.get()),customId);
+  assert.match(await page.locator('#haldo-live-wallpaper').evaluate(el=>el.style.getPropertyValue('--haldo-wallpaper-image')),/blob:/,
+    'The selected personal image must be rendered from its local IndexedDB blob.');
+  await customDialog.locator('[data-hw-close]').last().click();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.HalDo?.LiveWallpaper);
+  await page.waitForFunction(id=>window.HalDo.LiveWallpaper.list().some(item=>item.id===id),customId,{timeout:10000});
+  await page.waitForFunction(id=>window.HalDo.LiveWallpaper.get()===id,customId,{timeout:10000});
+  assert.match(await page.locator('#haldo-live-wallpaper').evaluate(el=>el.style.getPropertyValue('--haldo-wallpaper-image')),/blob:/,
+    'The locally selected gallery wallpaper must be restored after a page reload.');
+  assert.deepEqual(pageErrors,[],'Uncaught browser errors after custom image import: '+pageErrors.join(' | '));
+
   console.log('PASS Four local cosmic image assets load without an external image service.');
   console.log('PASS Five choices render: original 3D cosmos plus four separate background scenes.');
   console.log('PASS Selected scene is applied, announced and persisted through reload.');
   console.log('PASS Live 3D canvas is transparent and layered above the selected artwork.');
   console.log('PASS Motion toggle and prefers-reduced-motion behavior work.');
   console.log('PASS Invalid IDs fail closed; original 3D background can be restored.');
+  console.log('PASS Imported personal images appear from local IndexedDB and persist as selected wallpapers after reload.');
   console.log('PASS No uncaught browser page errors.');
   if(consoleErrors.length)console.log('Browser console errors observed from external/non-fatal resources:',JSON.stringify(consoleErrors.slice(-8)));
 }finally{

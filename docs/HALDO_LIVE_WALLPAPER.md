@@ -30,3 +30,15 @@ Die vier Motive liegen lokal als eigenständige SVG-Bilddateien unter assets/ima
 node scripts/test-live-wallpaper-browser.mjs prüft die vier lokalen Bilddateien, die fünf Auswahloptionen, die Auswahl und Persistenz nach Neuladen, die transparente Canvas-Ebene, den Bewegungsschalter, reduzierte Bewegung und das Zurücksetzen auf den ursprünglichen 3D-Kosmos.
 
 Die SVG-Motive sind eigenständige HalDo-Grafiken. Weitere fotorealistische Bildpakete, benutzerdefinierte Uploads, app-spezifische Hintergründe und zusätzliche Szenerien sind mögliche Erweiterungen und werden nicht als bereits umgesetzt ausgegeben.
+
+
+## Eigene Chat- und Galerie-Bilder als Hintergrund
+
+Die Hintergrund-Auswahl liest zusätzlich die Bilder aus **HalDo Foto-Galerie Pro**:
+1. Das gewünschte Bild im Chat herunterladen bzw. lokal speichern.
+2. In HalDo oben das Symbol 🌌 öffnen.
+3. **„Eigene Bilder importieren / verwalten“** wählen; dadurch öffnet sich die HalDo-Foto-Galerie.
+4. Das gespeicherte Bild über **„Bilder importieren“** hinzufügen.
+5. Die Galerie schließen, erneut 🌌 öffnen und das Bild unter den eingebauten Motiven auswählen.
+
+Die Galerie akzeptiert JPEG, PNG, WebP, GIF und AVIF bis 20 MB pro Datei. Die importierte Originaldatei bleibt in der IndexedDB dieses Browser-Profils auf diesem Gerät; es erfolgt kein Upload in das öffentliche GitHub-Repository und keine Cloud-Synchronisierung. Nach einem Neuladen wird die Hintergrundauswahl aus dem lokalen Galerie-Speicher wiederhergestellt. Wird ein Bild aus der Galerie gelöscht, steht es nach der nächsten Aktualisierung nicht mehr als Hintergrund zur Verfügung.
