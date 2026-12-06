@@ -623,3 +623,10 @@ Die Registrierungsvorlage und Runtime führen die Daten getrennt:
 `scripts/test-anatomy-skeleton-browser.mjs` prüft echte Quell-/Zielhits, ihren getrennten Export und Reimport sowie die Ablehnung manipulierter Rohhit-Metadaten. `scripts/test-anatomy-landmark-registration.mjs` prüft sowohl das synthetische mathematische Fit-Fixture mit explizit abgeleiteten Koordinaten als auch, dass ein reiner Rohhit den Solver nicht passieren kann. `scripts/test-anatomy-pages.mjs` verlangt denselben semantischen Vertrag in der veröffentlichten Runtime.
 
 **Status:** Die Oberfläche kann reale Mesh-Oberflächenpunkte dokumentieren. Eine Methode zum Bestimmen eines anatomischen Zentrums/Schwerpunktes ist noch nicht implementiert oder fachlich validiert. Deshalb bleiben die Solver-Koordinaten leer, die Registrierung ungeklärt und jede Transformationsanwendung gesperrt.
+
+
+### CI- und Live-Pages-Abnahme (07.12.2026)
+
+Der Main-Push-Lauf [#688](https://github.com/haldoaios-Official/HalDo/actions/runs/47718220354) ist mit **32/32 Schritten erfolgreich** abgeschlossen. Darin enthalten sind der synthetische Solver-/Fail-closed-Test, der exakte GLB-/Meter-Nachweis, der Browserlauf für die 179 geladenen GLB-Teile, die Rohhit-/JSON-Importregression und der öffentliche GitHub-Pages-Smoke-Test. Die Live-Seite hat den Landmark-Editor mit drei Kandidatenpaaren, schreibgeschützter glTF-Meterangabe und sichtbarer 3D-Canvas bestätigt.
+
+Die Registrierung selbst bleibt ausdrücklich **nicht freigegeben**: Der Browserlauf bestätigt nur, dass echte Roh-Oberflächenhits erfasst und getrennt exportiert/importiert werden. Die drei Solver-Koordinaten und anatomischen Korrespondenzen bleiben leer. Es wurde keine Matrix berechnet oder angewendet.
