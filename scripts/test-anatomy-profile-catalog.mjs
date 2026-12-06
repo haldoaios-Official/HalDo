@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { PROFILE_CATALOG, profileCatalog, modelPath } from '../models/catalog.js';
+
+const directGlbs = (path) => readdirSync(path).filter(name => name.toLowerCase().endsWith('.glb'));
+const nestedGlbs = (path) => {
+  const result=[];
+  for(const entry of readdirSync(path,{withFileTypes:true})){
+    const full=path+'/'+entry.name;
+    if(entry.isDirectory())result.push(...nestedGlbs(full));
+    else if(entry.name.toLowerCase().endsWith('.glb'))result.push(full);
+  }
+  return result;
+};
+
+assert.deepEqual(Object.keys(PROFILE_CATALOG),['adult_male','adult_female','infant','neonate']);
+assert.equal(profileCatalog('adult_male').available,true);
+assert.equal(profileCatalog('adult_male').status,'partial');
+assert.equal(profileCatalog('adult_male').assetCount,179);
+assert.equal(profileCatalog('adult_female').available,true);
+assert.equal(profileCatalog('adult_female').status,'partial');
+assert.equal(profileCatalog('adult_female').assetCount,179);
+assert.equal(profileCatalog('adult_female').validation,'not_independently_validated');
+assert.match(profileCatalog('adult_female').note,/nicht auf alle Dateien verallgemeinert/);
+assert.equal(modelPath('adult_male','c1_atlas'),'./models/adult_male/c1_atlas.glb');
+assert.equal(modelPath('adult_female','left_coxal'),'./models/adult_male/adult_female/left_coxal.glb');
+
+assert.equal(profileCatalog('infant').available,false);
+assert.equal(profileCatalog('infant').root,null);
+assert.equal(profileCatalog('infant').status,'not_provided');
+assert.equal(profileCatalog('neonate').available,false);
+assert.equal(profileCatalog('neonate').root,null);
+assert.equal(profileCatalog('neonate').status,'not_provided');
+assert.throws(()=>modelPath('infant','skull'),/keine verfügbaren lokalen GLB-Assets/);
+assert.throws(()=>modelPath('neonate','skull'),/keine verfügbaren lokalen GLB-Assets/);
+assert.throws(()=>profileCatalog('unknown-profile'),/Unbekanntes HalDo-Anatomieprofil/);
+assert.throws(()=>modelPath('adult_male','../skull'),/Ungültige anatomische Struktur-ID/);
+
+assert.equal(directGlbs('models/adult_male').length,179);
+assert.equal(directGlbs('models/adult_male/adult_female').length,179);
+assert.equal(statSync('models/adult_male/adult_female/baby.glb').isDirectory(),true);
+assert.equal(nestedGlbs('models/adult_male/adult_female/baby.glb').length,178);
+assert.equal(existsSync('models/infant'),false);
+assert.equal(existsSync('models/neonate'),false);
+
+console.log('HalDo anatomy profile provenance and path contract: PASS');
+console.log('Male and female-named folders are bone-only partial profiles; infant/neonate are unavailable and fail closed.');
