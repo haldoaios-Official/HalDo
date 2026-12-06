@@ -8,10 +8,10 @@
   var MOTION_KEY='haldo.wallpaper.motion.v1';
   var WALLPAPERS=[
     {id:'original',name:'3D-Kosmos',description:'Das originale HalDo-Sonnensystem mit Sternen und umlaufenden Planeten',src:null,preview:'original'},
-    {id:'milky-way-ringworld',name:'Milchstraße & Ringplanet',description:'Spiralgalaxie, Sternenmeer und ein leuchtender Ringplanet',src:'./assets/images/cosmic-wallpapers/milky-way-ringworld.webp'},
-    {id:'earth-galaxy-horizon',name:'Erde & Galaxienhorizont',description:'Planetenkante, ferne Galaxie und violette Nebel',src:'./assets/images/cosmic-wallpapers/earth-galaxy-horizon.webp'},
-    {id:'golden-nebula-world',name:'Goldene Nebelwelt',description:'Goldene Sonnenwolken, Planet und tiefblauer Weltraum',src:'./assets/images/cosmic-wallpapers/golden-nebula-world.webp'},
-    {id:'blue-galaxy-earthrise',name:'Blaue Galaxie & Erde',description:'Leuchtende Galaxie über einem blauen Planetenhorizont',src:'./assets/images/cosmic-wallpapers/blue-galaxy-earthrise.webp'}
+    {id:'milky-way-ringworld',name:'Milchstraße & Ringplanet',description:'Spiralgalaxie, Sternenmeer und ein leuchtender Ringplanet',src:'./assets/images/cosmic-wallpapers/milky-way-ringworld.svg'},
+    {id:'earth-galaxy-horizon',name:'Erde & Galaxienhorizont',description:'Planetenkante, ferne Galaxie und violette Nebel',src:'./assets/images/cosmic-wallpapers/earth-galaxy-horizon.svg'},
+    {id:'golden-nebula-world',name:'Goldene Nebelwelt',description:'Goldene Sonnenwolken, Planet und tiefblauer Weltraum',src:'./assets/images/cosmic-wallpapers/golden-nebula-world.svg'},
+    {id:'blue-galaxy-earthrise',name:'Blaue Galaxie & Erde',description:'Leuchtende Galaxie über einem blauen Planetenhorizont',src:'./assets/images/cosmic-wallpapers/blue-galaxy-earthrise.svg'}
   ];
   var layer=document.getElementById('haldo-live-wallpaper');
   var canvas=document.getElementById('cosmosBg');
