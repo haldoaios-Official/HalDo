@@ -27,6 +27,24 @@ assert.equal(isolatedManifest.version, 'BodyParts3D 4.0');
 assert.equal(isolatedManifest.sex, 'male');
 assert.equal(isolatedManifest.source, 'BodyParts3D');
 assert.equal(isolatedManifest.sourceMetadata.revision, fixture.source.revision);
+assert.deepEqual(isolatedManifest.coordinateFrame.sourceToPreparedMatrix, [
+  0.001, 0, 0, 0,
+  0, 0, 0.001, 0.0781112,
+  0, -0.001, 0, -0.1,
+  0, 0, 0, 1
+], 'The pinned BodyParts3D v4 conversion must be recorded as a row-major affine matrix');
+assert.equal(isolatedManifest.coordinateFrame.transformApplied, true);
+assert.equal(isolatedManifest.coordinateFrame.status, 'source-prepared-not-cross-registered');
+assert.equal(validateHumanAtlasManifest(isolatedManifest, { edition: 'male' }).valid, true,
+  'The staged isolated C1 package must satisfy the exact male edition contract');
+const unsafeFrame = structuredClone(isolatedManifest);
+unsafeFrame.coordinateFrame.status = 'registered-to-179-glb';
+assert.equal(validateHumanAtlasManifest(unsafeFrame, { edition: 'male' }).valid, false,
+  'The Human-Atlas source frame must not claim an unproven 179-GLB registration');
+const missingFrameMatrix = structuredClone(isolatedManifest);
+missingFrameMatrix.coordinateFrame.sourceToPreparedMatrix = [1, 2, 3];
+assert.equal(validateHumanAtlasManifest(missingFrameMatrix, { edition: 'male' }).valid, false,
+  'Malformed source conversion matrices must fail closed');
 assert.equal(validateHumanAtlasManifest(isolatedManifest, { edition: 'male' }).valid, true,
   'The staged isolated C1 package must satisfy the exact male edition contract');
 
