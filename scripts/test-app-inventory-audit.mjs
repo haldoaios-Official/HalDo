@@ -41,6 +41,7 @@ assert.match(liveCategoryLookup, /H\.Registry\s*&&\s*Array\.isArray\(H\.Registry
   'The A-Z lookup must read the live Registry instead of a one-time snapshot');
 assert.match(liveCategoryLookup, /H\.Registry\.featured\.forEach/,
   'The A-Z lookup must rebuild names from modules registered after initial boot');
+assert.match(html, /getUnresolvedCategoryIds\(\)/, 'The live A-Z unresolved count must be derived from current Registry IDs, not the frozen historical evidence snapshot.');
 
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
 assert.equal(categoryEntries.length, 26, 'All 26 category mappings must exist');
