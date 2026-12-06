@@ -99,7 +99,7 @@ try{
   });
   await root.locator('[data-avatar-listen]').click();
   await page.waitForFunction(()=>window.__haldoVoiceProbe.listen===1&&window.__haldoVoiceProbe.open===1);
-  assert.equal(await root.locator('[data-avatar-state]').innerText(),'Hört zu …');
+  assert.equal(await root.locator('.hdx-status[data-avatar-state]').innerText(),'Hört zu …');
   pass('Der Zuhören-Knopf öffnet und startet ausschließlich den gemeinsamen Voice Hub.');
 
   await root.locator('[data-avatar-input]').fill('Hallo HalDo');
@@ -110,10 +110,10 @@ try{
 
   await page.evaluate(()=>window.HalDo.LivingAvatar.speak('HalDo Testausgabe'));
   assert.equal((await page.evaluate(()=>window.__haldoVoiceProbe.speak))[0],'HalDo Testausgabe');
-  assert.equal(await root.locator('[data-avatar-state]').innerText(),'Spricht …');
+  assert.equal(await root.locator('.hdx-status[data-avatar-state]').innerText(),'Spricht …');
   await root.locator('[data-avatar-stop]').click();
   assert.equal(await page.evaluate(()=>window.__haldoVoiceProbe.stop),1);
-  assert.equal(await root.locator('[data-avatar-state]').innerText(),'Bereit');
+  assert.equal(await root.locator('.hdx-status[data-avatar-state]').innerText(),'Bereit');
   pass('Sprachausgabe und Stop laufen über dieselbe gemeinsame Voice-Hub-API; Status wird korrekt angezeigt.');
 
   await root.locator('[data-avatar-persona-choice="hologram"]').click();
