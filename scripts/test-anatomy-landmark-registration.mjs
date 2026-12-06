@@ -53,10 +53,12 @@ function syntheticDocument() {
       id: 'synthetic-' + index,
       sourceCoordinate: point,
       sourceMethod: 'synthetic-fixture',
+      sourceMeasurementType: 'single_surface_hit_not_center_or_centroid',
       sourceEvidence: 'synthetic test point ' + index,
       targetLandmarkId: 'target-synthetic-' + index,
       targetCoordinate: target[index],
       targetMethod: 'synthetic-fixture',
+      targetMeasurementType: 'single_surface_hit_not_center_or_centroid',
       targetEvidence: 'synthetic test point ' + index,
       correspondenceStatus: 'expert_confirmed',
       correspondenceReviewedBy: 'Synthetic CI fixture reviewer'
@@ -101,6 +103,10 @@ const mismatchedUnits = syntheticDocument();
 mismatchedUnits.target.units = 'mm';
 assert.throws(() => solveRigidRegistration(mismatchedUnits), /units differ/);
 
+const missingSurfaceSemantics = syntheticDocument();
+missingSurfaceSemantics.landmarks[0].sourceMeasurementType = null;
+assert.throws(() => solveRigidRegistration(missingSurfaceSemantics), /single mesh surface hits/);
+
 const unconfirmed = syntheticDocument();
 unconfirmed.landmarks[0].correspondenceStatus = 'pending_expert_confirmation';
 assert.throws(() => solveRigidRegistration(unconfirmed), /expert-confirmed/);
@@ -127,5 +133,5 @@ assert.throws(() => solveRigidRegistration(scaleClaim), /cannot approve or apply
 
 console.log('PASS template records spec-defined meters while real landmark annotations remain empty and solver-blocked.');
 console.log('PASS synthetic rigid fit recovers a known rotation and translation without scale.');
-console.log('PASS unit mismatch, unreviewed correspondences, collinearity and duplicate targets fail closed.');
+console.log('PASS unit mismatch, missing surface-hit semantics, unreviewed correspondences, collinearity and duplicate targets fail closed.');
 console.log('PASS every result remains a candidate; no source asset or viewer transform is applied.');
