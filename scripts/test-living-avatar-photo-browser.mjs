@@ -132,10 +132,28 @@ try{
   assert.equal(animationName,'none','Reduced-motion preferences must disable photo animation.');
   pass('Die Foto-Bewegung respektiert prefers-reduced-motion.');
 
+  await page.route('**/missing-personal-avatar.png',route=>route.fulfill({
+    status:404,
+    headers:{'content-type':'text/plain; charset=utf-8'},
+    body:'missing avatar fixture'
+  }));
+  const missingResponse=page.waitForResponse(response=>
+    response.url().endsWith('/missing-personal-avatar.png')&&response.status()===404
+  );
   await root.locator('[data-avatar-photo]').evaluate(image=>{image.src='/missing-personal-avatar.png';});
-  await root.getByText('Das Originalporträt logo.png konnte nicht geladen werden.',{exact:true}).waitFor();
+  await missingResponse;
+  await page.waitForFunction(()=>{
+    const roots=document.querySelectorAll('[data-avatar-persona-root]');
+    const current=roots[roots.length-1];
+    return current?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state')==='error'&&
+      current?.querySelector('[data-avatar-persona-description]')?.textContent==='Das Originalporträt logo.png konnte nicht geladen werden.';
+  },null,{timeout:10000});
+  const failedPhoto=await root.locator('[data-avatar-photo]').evaluate(image=>({
+    complete:image.complete,naturalWidth:image.naturalWidth
+  }));
+  assert.deepEqual(failedPhoto,{complete:true,naturalWidth:0});
   assert.equal(await root.locator('[data-avatar-stage]').getAttribute('data-avatar-state'),'error');
-  pass('Ein fehlendes Porträt wird sichtbar als Fehler gemeldet und nicht als erfolgreich geladen ausgegeben.');
+  pass('Ein echter 404-Bildfehler wird sichtbar als Fehler gemeldet und nicht als erfolgreich geladen ausgegeben.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Foto-Avatar-Ablauf.');
