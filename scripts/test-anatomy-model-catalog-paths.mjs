@@ -38,7 +38,7 @@ assert.ok(catalog.includes("adult_male: Object.freeze({"),
   'Male bone reference profile must remain explicit and immutable');
 assert.ok(catalog.includes("adult_female: Object.freeze({"),
   'Female-adapted bone profile must remain explicit and immutable');
-assert.ok(catalog.includes("label: 'Weiblich adaptiertes Knochenprofil (nicht unabhängig validiert)'"),
+assert.ok(catalog.includes("label: 'Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)'"),
   'The nested female asset folder must not be marketed as an independently validated specimen');
 assert.ok(catalog.includes("root: null") && catalog.includes("status: 'not_provided'") && catalog.includes("available: false"),
   'Infant and neonatal profiles must not point at non-existing directories or appear available');
