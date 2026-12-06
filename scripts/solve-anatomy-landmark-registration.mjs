@@ -237,7 +237,7 @@ function validateDocument(document) {
     const supportedMeasurementType = 'expert_derived_landmark_coordinate';
     if (landmark.sourceMeasurementType !== supportedMeasurementType ||
         landmark.targetMeasurementType !== supportedMeasurementType) {
-      fail(prefix + ' must explicitly identify both measurements as single mesh surface hits, not computed centers or centroids.');
+      fail(prefix + ' must use expert-derived anatomical landmark coordinates; raw single surface hits are not accepted.');
     }
 
     return {
