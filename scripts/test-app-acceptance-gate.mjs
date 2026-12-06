@@ -80,7 +80,7 @@ assert.equal(new Set(configuredIds).size, 134);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 43);
+assert.equal(missingRegistryRefs.length, 42);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
@@ -89,8 +89,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 91);
-assert.equal(renderedUniqueApps.length, 91);
+assert.equal(renderedPlacements.length, 92);
+assert.equal(renderedUniqueApps.length, 92);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
