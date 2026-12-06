@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "main d1cd109a5697df6f948764351c0851c735bc6f04 + Fitness candidate branch",
+    "commit": "current Fitness module candidate branch",
     "ref": "feature/fitness-app-module-20261206"
   },
   "fileCount": 838,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5367
+      "size": 5989
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -449,14 +449,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 31719
+      "size": 33675
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 37273
+      "size": 40600
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
