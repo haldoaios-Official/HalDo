@@ -162,6 +162,13 @@ try{
  assert.equal(exported.source.unitEvidence,exported.target.unitEvidence,'Both exact GLB assets use the same normative linear unit.');
  assert.equal(exported.annotation.status,'pending','A single pair cannot become a manually complete registration.');
  assert.equal(exported.application.allowed,false,'Export must never authorize transform application.');
+ const tamperedAnnotationPath=annotationPath+'.tampered.json';
+ const tamperedAnnotation={...exported,source:{...exported.source,units:'mm'},target:{...exported.target,units:'mm'}};
+ await fs.writeFile(tamperedAnnotationPath,JSON.stringify(tamperedAnnotation,null,2));
+ await root.locator('[data-hsa-import-file]').setInputFiles(tamperedAnnotationPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
+ assert.equal(await root.locator('[data-hsa-source-units]').inputValue(),'m',
+  'An imported annotation must not override the template-bound normative unit.');
  await root.locator('[data-hsa-import-file]').setInputFiles(annotationPath);
  await page.waitForFunction(()=>/Annotation importiert/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
  assert.match(await firstLandmarkCard.innerText(),/Quelle: \[[^\]]+\]/,
