@@ -100,6 +100,8 @@ assert.throws(()=>adapter.validateManifest(triangles,'male'),/Triangle-Zahl stim
 
 const brokenConcept=structuredClone(manifest);brokenConcept.concepts[0].elements=['UNKNOWN'];
 assert.throws(()=>adapter.validateManifest(brokenConcept,'male'),/referenziert den unbekannten Part/);
+const orphanPartConcept=structuredClone(manifest);orphanPartConcept.parts[0].conceptId='UNKNOWN_CONCEPT';
+assert.throws(()=>adapter.validateManifest(orphanPartConcept,'male'),/referenziert das unbekannte Konzept/);
 
 const invalidBounds=structuredClone(manifest);invalidBounds.parts[0].bounds=[[1,1,0],[0,0,0]];
 assert.throws(()=>adapter.validateManifest(invalidBounds,'male'),/Ungültige Manifest-Bounds/);
