@@ -552,3 +552,25 @@ Diese Änderung ist ein Quellraum-Sicherheitsfix, keine anatomische Registrierun
 Der neue Main-Push-Workflow enthält zusätzlich `scripts/test-anatomy-pages.mjs`. Der Test wartet auf die Veröffentlichung der vier kritischen Dateien (Hauptindex, Anatomie-Laufzeitmodul, 179-Einträge-Katalog und leere Landmarken-Vorlage), prüft deren Inhalt/Struktur und öffnet anschließend die tatsächliche Pages-Website in Chromium. Dort wird der angeheftete Anatomie-Launcher benutzt; die sichtbare 179er-Auswahlliste und der standardmäßig ausgeblendete unregistrierte Schädel werden geprüft.
 
 Der Pages-Smoke-Test läuft nur bei `push` auf `main`, nicht bei Pull Requests, da PR-Code noch nicht Bestandteil der öffentlichen Pages-Veröffentlichung ist. Ein erfolgreicher lokaler CI-/Browser-Test allein wird weiterhin nicht als Deploymentnachweis gewertet.
+
+ 
+## 21. Interaktive Landmark-Erfassung am echten GLB-Mesh (06.12.2026)
+
+### Runtime
+
+Der zusammengesetzte 3D-Viewer enthält jetzt einen eigenen, zunächst eingeklappten Landmark-Editor. Er arbeitet mit den bereits inventarisierten Dateien `models/adult_male/skull.glb` und `models/adult_male/c1_atlas.glb`; die Vorlagenbindung bleibt an deren festgehaltene Git-Blob-SHAs und Koordinatenrahmen gekoppelt.
+
+- Die Quellaufnahme wird durch einen echten Three.js-Raycaster-Treffer auf Meshes aus `skull.glb` ausgelöst und mit `localSkullGroup.worldToLocal()` in den separaten Schädel-Quellrahmen zurückgeführt.
+- Die Zielaufnahme wird auf Meshes aus `c1_atlas.glb` begrenzt und mit `assembly.worldToLocal()` im vorhandenen adult-male-Körperreferenzrahmen gespeichert.
+- Im Aufnahmemodus fragt der Raycaster ausschließlich die Meshes des gerade erwarteten Assets ab. Ein Treffer auf einem anderen Körperteil kann daher keine Zielmessung überdecken oder versehentlich als C1-Punkt übernommen werden.
+- Jede Aufnahme protokolliert Messmethode, Mesh-UUID/-Name, Zeitstempel und Koordinatenrahmen als Provenienzfeld. Die Koordinaten werden als 3D-Zahlenvektor gespeichert; es wird nicht gerundet oder geschätzt.
+- Die drei Landmark-Paare bleiben Kandidaten. Ziel-ID, annotierende Person, Prüferangabe, Korrespondenzbestätigung sowie Quellen-/Zieleinheiten und die jeweiligen Belege müssen manuell eingetragen werden.
+- JSON-Export und -Import sind vorhanden. Der Import prüft Schema, GLB-Pfad, Quell-SHA, Ziel-SHA, Koordinatenrahmen, Landmark-IDs und endliche 3D-Vektoren. Eine importierte Datei kann niemals `application.allowed: true` setzen.
+
+### Browsernachweis und Grenzen
+
+Der Chromium-Test in `scripts/test-anatomy-skeleton-browser.mjs` hat auf Main-Commit `5da19a3a86a50eb143a4b26202468fd9afa75623` den Landmark-Editor geöffnet, eine tatsächliche Mesh-Oberflächenmessung für Quelle und Ziel aufgenommen, die numerischen Koordinaten im JSON-Export geprüft und den Import-Rundlauf verifiziert. Er bestätigt außerdem, dass Einheiten leer bleiben, eine einzelne Paarung den Annotationsstatus nicht auf vollständig setzt und die Transformationsanwendung gesperrt bleibt. Ein erster Durchlauf deckte auf, dass der Viewer beim Öffnen des Editors die Canvas-Höhe auf null reduzieren konnte; die anschließende Layoutkorrektur wurde im erneuten Browserlauf mit sichtbarer 3D-Fläche bestätigt.
+
+Commit `4187ebb3484fbb27463f573749eaa6d60016f070` begrenzt zusätzlich die Raycast-Wurzeln auf das aktive Quell- oder Zielmesh. Der öffentliche GitHub-Pages-Smoke-Test wurde in `scripts/test-anatomy-pages.mjs` erweitert, um die Live-Veröffentlichung des Editors, drei leere Kandidatenpaare, unbekannte Einheiten und eine sichtbare 3D-Canvas nachzuweisen. Die Pages-Prüfung dieses letzten Härtungsschritts ist nach dem zugehörigen Main-Push separat maßgeblich.
+
+**Kein Anatomie-Freigabestatus:** Die Oberflächenpunkte werden zwar technisch aus den Meshes gemessen, aber ihre anatomische Bedeutung ist damit nicht bewiesen. Es gibt weiterhin keine belegte GLB-Einheit, keine unabhängige Bestätigung der drei anatomischen Korrespondenzen, keine abgeschlossene Residuenbewertung und keine unabhängige Expertenabnahme. Die Vorlage kann daher für die echte Registrierung weiterhin nicht durch den Solver laufen; eine Matrix wird weder auf die Quelldateien noch auf den Viewer angewendet.
