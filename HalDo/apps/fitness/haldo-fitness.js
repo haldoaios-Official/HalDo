@@ -60,8 +60,18 @@
       return x && typeof x.id === 'string' && typeof x.type === 'string' &&
         Number.isFinite(Number(x.createdAt)) && Number.isFinite(Number(x.amount));
     }).slice(-5000) : [];
-    out.steps = s.steps && typeof s.steps === 'object' && !Array.isArray(s.steps) ? s.steps : {};
-    out.water = s.water && typeof s.water === 'object' && !Array.isArray(s.water) ? s.water : {};
+    var rawSteps = s.steps && typeof s.steps === 'object' && !Array.isArray(s.steps) ? s.steps : {};
+    var rawWater = s.water && typeof s.water === 'object' && !Array.isArray(s.water) ? s.water : {};
+    Object.keys(rawSteps).slice(-730).forEach(function (key) {
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return;
+      var value = number(rawSteps[key], 0, 100000000, true);
+      if (value !== null) out.steps[key] = value;
+    });
+    Object.keys(rawWater).slice(-730).forEach(function (key) {
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return;
+      var value = number(rawWater[key], 0, 1000, true);
+      if (value !== null) out.water[key] = value;
+    });
     out.weights = Array.isArray(s.weights) ? s.weights.filter(function (x) {
       return x && typeof x.id === 'string' && Number.isFinite(Number(x.kg)) &&
         Number.isFinite(Number(x.createdAt));
@@ -348,7 +358,6 @@
         update(function (c) { c.weights = c.weights.filter(function (x) { return x.id !== id; }); },'Gewichtseintrag gelöscht.');
       }
     });
-    root.querySelector('[data-fit-tabs]')?.addEventListener('click',function(){});
     var legacyCount = state.activities.filter(function (x) { return x.source === 'legacy-fitness-v1'; }).length;
     if (legacyCount) setStatus(legacyCount + ' ältere Fitness-Einträge übernommen; Originaldaten bleiben erhalten.');
     render();
