@@ -115,14 +115,20 @@ for (const sample of sampleAudit.samples) {
   assert.ok(node, 'Expected metadata-bearing node not found: ' + sample.path);
   const expectedNode = sample.nodeEvidence.find(item => item.name === node.name);
   if (expectedNode.extras) assert.deepEqual(node.extras, expectedNode.extras, 'Node extras mismatch: ' + sample.path);
+  if (expectedNode.scale) assert.deepEqual(node.scale, expectedNode.scale, 'Node scale metadata mismatch: ' + sample.path);
+  if (expectedNode.rotation) assert.deepEqual(node.rotation, expectedNode.rotation, 'Node rotation metadata mismatch: ' + sample.path);
   if (sample.embeddedProfileId) assert.equal(node.extras?.profileId, sample.embeddedProfileId);
   if (sample.adaptedFrom) assert.equal(node.extras?.adapted_from, sample.adaptedFrom);
   if (sample.adaptation) assert.equal(node.extras?.adaptation, sample.adaptation);
+  if (sample.assetExtras) assert.deepEqual(gltf.extras, sample.assetExtras, 'Asset-level extras mismatch: ' + sample.path);
 }
 const maleCoxal = readGlbJson('models/adult_male/left_coxal.glb');
 assert.equal(maleCoxal.asset?.generator, 'Osteo3D Open3Dmodel extractor');
 assert.equal(maleCoxal.extras?.license, 'CC BY-SA 4.0');
 assert.equal(maleCoxal.extras?.source_commit, 'e6570d72bc74f044439798e8503d02e91b87b1ea');
+assert.equal(maleCoxal.extras?.source_sha256, '253c47077e4ae11421c8ff3eae68c9414335ee2f0ad911eddf8ea0ea7dc0a6ce');
+assert.equal(maleCoxal.extras?.modifications, 'Malla separada por Bone_ID, texturas normales retiradas y lado izquierdo generado por espejo cuando corresponde.');
+assert.deepEqual(maleCoxal.nodes?.find(n => n.name === 'Hip bone.r')?.scale, [-1, 1, 1]);
 assert.equal(maleCoxal.nodes?.find(n => n.name === 'left_coxal')?.extras?.mirrored_from_right, true);
 const babyC2 = readGlbJson('models/adult_male/adult_female/baby.glb/c2.glb');
 assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.profileId, 'neonate');
