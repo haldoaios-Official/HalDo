@@ -511,5 +511,9 @@
       "finding": "Ist ein Sammel-/Launcher-Menü und keine eigenständige Entwicklerumgebung. Die Unter-Apps benötigen individuelle Abnahmen.",
       "nextAction": "Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen."
     }
-  ]
+  ],
+  "candidate": {
+    "branch": "feature/fitness-app-module-20261206",
+    "description": "Gallery is on main; the existing fitness A-Z ID is added to the candidate branch Registry, reducing the candidate's unresolved references to 42."
+  }
 }
