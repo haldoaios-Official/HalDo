@@ -45,5 +45,16 @@ assert.deepEqual(
   result.decoded.bounds.map(axis=>axis.map(v=>Number(v.toFixed(5)))),
   result.part.bounds.map(axis=>axis.map(v=>Number(v.toFixed(5))))
 );
+const femaleManifest=await adapter.fetchManifest('female');
+assert.equal(femaleManifest.version,'Human Reference Atlas female v1.10');
+assert.equal(femaleManifest.sex,'female');
+assert.equal(femaleManifest.parts.length,1220);
+assert.equal(femaleManifest.concepts.length,1439);
+assert.equal(femaleManifest.triangles,2765488);
+const femaleSystems=new Set(femaleManifest.parts.map(part=>part.system));
+assert.ok(femaleSystems.has('borrowed'),'Female edition must preserve the separate male-derived borrowed-bone system.');
+assert.ok(femaleSystems.has('donor-muscle'),'Female edition must preserve the separate donor-leg-muscle system.');
+assert.equal(adapter.editions.female.licenceUrl,'https://creativecommons.org/licenses/by/4.0/');
+assert.match(adapter.editions.female.limits,/180 male-derived borrowed bones and 76 donor lower-limb muscles/);
 console.log('Human Atlas real source integration: PASS');
 console.log('BodyParts3D 4.0 · FJ3259 Left femur · 459 vertices · 884 triangles · source revision pinned · source bounds verified.');
