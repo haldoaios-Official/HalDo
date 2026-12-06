@@ -9,7 +9,7 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 Die 42 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
-Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 43 Einträge.
+Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 42 verbleibenden Einträge.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
