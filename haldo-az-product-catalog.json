@@ -2383,5 +2383,56 @@
     "docs/HALDO_APP_ACCEPTANCE_GATE.md",
     "docs/HALDO_AZ_ID_TRIAGE.md",
     "app-acceptance-evidence.json"
-  ]
+  ],
+  "anatomyProfileAudit": {
+    "auditedMainCommit": "121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64",
+    "report": "models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md",
+    "sourceSpaceAudit": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
+    "inventory": {
+      "maleDirectGlbBones": 179,
+      "femaleNamedDirectGlbBones": 179,
+      "nestedBabyDirectoryGlbParts": 178,
+      "femaleRiggedBodyReference": 1,
+      "infantProfileDirectoryPresent": false,
+      "neonateProfileDirectoryPresent": false
+    },
+    "profiles": [
+      {
+        "id": "adult_male",
+        "status": "partial",
+        "available": true,
+        "scope": "bones_only",
+        "units": "not_verified",
+        "registration": "source-space arrangement recorded; articulation not certified"
+      },
+      {
+        "id": "adult_female",
+        "status": "partial",
+        "available": true,
+        "scope": "bones_only",
+        "validation": "not_independently_validated",
+        "evidence": "At least the inspected left coxal file declares adapted_from adult_male; do not generalize to all assets without per-file review."
+      },
+      {
+        "id": "infant",
+        "status": "not_provided",
+        "available": false,
+        "root": null,
+        "evidence": "models/infant/ does not exist; nested baby.glb is a directory of 178 GLB parts, not a full-body GLB."
+      },
+      {
+        "id": "neonate",
+        "status": "not_provided",
+        "available": false,
+        "root": null,
+        "evidence": "models/neonate/ does not exist."
+      }
+    ],
+    "criticalGuards": [
+      "Unknown profile IDs throw; no silent adult_male fallback.",
+      "Infant and neonate modelPath requests throw instead of returning URLs to missing directories.",
+      "Bone IDs must match a safe path-segment pattern; path traversal is rejected."
+    ],
+    "status": "partial; no full-body or anatomical registration certification"
+  }
 }
