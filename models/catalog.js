@@ -12,7 +12,7 @@ export const PROFILE_CATALOG = Object.freeze({
     note: 'Lokaler Knochensatz. Kein vollständiger Ganzkörper-, Organ-, Muskel-, Gefäß-, Nerven- oder Weichteilatlas. Die Quelleinheiten sind nicht formal deklariert.'
   }),
   adult_female: Object.freeze({
-    label: 'Weiblich adaptiertes Knochenprofil (nicht unabhängig validiert)',
+    label: 'Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)',
     root: './models/adult_male/adult_female',
     status: 'partial',
     available: true,
