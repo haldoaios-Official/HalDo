@@ -55,27 +55,40 @@ try {
   await welcome.click();
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
-  await page.evaluate(() => window.HalDo.Launch({id:'anatomy',n:'HalDo 3D Anatomie Pro Max',i:'🦴'}));
+  await page.evaluate(() => {
+    const app = window.HalDo.Registry.featured.find((entry) => entry.id === 'anatomy');
+    if (!app) throw new Error('The canonical Anatomy registry entry is missing.');
+    window.HalDo.Launch(app);
+  });
   const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
   await appWelcome.waitFor({state:'visible',timeout:10000});
   await appWelcome.click();
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+
+  // The canonical app route now opens the assembled source-space skeleton.
+  // Its root is intentionally distinct from the legacy single-model viewer.
+  const assembledRoot = page.locator('.hsa-root').last();
+  await assembledRoot.waitFor({state:'visible',timeout:20000});
+  await assembledRoot.locator('.hsa-hero strong').filter({
+    hasText:'HalDo 3D Anatomie Pro Max Professionell'
+  }).waitFor({state:'visible',timeout:10000});
+  const coverageNotice = await assembledRoot.locator('.hsa-disclaimer').innerText();
+  assert.match(coverageNotice, /keine vollständige Haut-, Muskel-, Organ-/,
+    'The assembled skeleton must disclose the anatomy systems it does not contain.');
+
+  // The separate single-model viewer remains available for individually loaded
+  // GLBs and Human-Atlas structures; test it through its explicit public API.
+  const openedSingleModel = await page.evaluate(() => {
+    const api = window.HalDo.Anatomy3D;
+    if (typeof api?.openSingleModel !== 'function') {
+      throw new Error('The Anatomy single-model viewer API is not registered.');
+    }
+    api.openSingleModel('anatomy');
+    return true;
+  });
+  assert.equal(openedSingleModel, true, 'The single-model viewer must remain explicitly reachable.');
   const root = page.locator('.hdx-root').last();
-  try {
-    await root.waitFor({state:'visible',timeout:15000});
-  } catch (error) {
-    const diagnostics = await page.evaluate(() => ({
-      registryEntry:window.HalDo.Registry.featured.some((entry) => entry.id === 'anatomy'),
-      anatomyOpen:typeof window.HalDo.Anatomy3D?.open3D,
-      winOpen:typeof window.HalDo.Win?.open,
-      welcomeVisible:!!document.querySelector('#haldo-v161-welcome'),
-      appWindows:[...document.querySelectorAll('.window')].map((node) => ({title:node.querySelector('.win-title')?.textContent || '',text:node.innerText.slice(0,180)})),
-      launchHead:String(window.HalDo.Launch).slice(0,260)
-    }));
-    console.log('DEBUG Anatomy launch failure: ' + JSON.stringify(diagnostics));
-    if (consoleErrors.length) console.log('DEBUG browser console errors: ' + JSON.stringify(consoleErrors.slice(-12)));
-    throw error;
-  }
+  await root.waitFor({state:'visible',timeout:15000});
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
@@ -248,7 +261,7 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
-  console.log('PASS App launcher opens HalDo 3D Anatomie Pro Max directly.');
+  console.log('PASS Canonical app launcher opens the assembled skeleton viewer; the separate single-model viewer remains reachable.');
   console.log('PASS App discloses partial model coverage and text-only organ cards.');
   console.log('PASS First local GLB loads and renders in WebGL.');
   console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
