@@ -93,7 +93,7 @@ assert.match(emblem, /prefers-reduced-motion:\s*reduce/);
 assert.match(bridge, /AVATAR_MAP/,
   'The existing identity bridge must remain available');
 const livingAvatarStart = html.indexOf("H.LivingAvatar = (() => {");
-const livingAvatarEnd = html.indexOf("/* ------------------------------------------------------------\\n     G. ANATOMIE 3D", livingAvatarStart);
+const livingAvatarEnd = html.indexOf("\n\n  /* ------------------------------------------------------------\n     G. ANATOMIE 3D", livingAvatarStart);
 assert.ok(livingAvatarStart >= 0 && livingAvatarEnd > livingAvatarStart,
   'The central LivingAvatar implementation must remain present');
 const livingAvatar = html.slice(livingAvatarStart, livingAvatarEnd);
@@ -107,6 +107,12 @@ assert.match(livingAvatar, /persistPersona\\(persona\\)/,
   'The selected photo-avatar identity must persist in the existing avatar preferences');
 assert.match(livingAvatar, /H\\.LivingIdentity\\.setAvatarMode/,
   'Photo-avatar roles must synchronize with the shared Living Identity engine');
+assert.match(livingAvatar, /H\\.VoiceHub\\.listen\\(\\)/,
+  'Photo-avatar speech input must delegate to the single shared Voice Hub');
+assert.match(livingAvatar, /H\\.VoiceHub\\.speak\\(/,
+  'Photo-avatar speech output must delegate to the single shared Voice Hub');
+assert.doesNotMatch(livingAvatar, /new SpeechRecognition|new SR\\(/,
+  'The photo avatar must not create a second speech-recognition engine');
 assert.match(livingAvatar, /3D-Gesichtsanimation oder Lippen-Synchronisation/,
   'The interface must disclose that real 3D facial animation and lip sync are not yet integrated');
 
