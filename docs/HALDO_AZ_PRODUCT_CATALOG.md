@@ -813,3 +813,51 @@ Nach jeder Änderung:
 5. Erst nach allen erforderlichen CI-Nachweisen einen PR mergen und erst nach erfolgreichem Pages-Build als live bezeichnen.
 
 **Leitsatz:** Ein HalDo. Eine Architektur. Eine kanonische App-Liste. Alle Wünsche bleiben dokumentiert; jede Fertigmeldung bleibt an überprüfbare Funktion gebunden.
+
+
+## 15. Sitzungsnotiz und verbindlicher Nutzerauftrag – 06.12.2026
+
+Der Nutzer hat ausdrücklich festgelegt, dass die vollständige bekannte HalDo-App-Landschaft und sämtliche geplanten/gewünschten Funktionen dauerhaft im Repository und als Arbeitsgedächtnis für jede weitere Entwicklung erhalten bleiben sollen. **Diese Datei und das maschinenlesbare JSON sind dafür die kanonische A–Z-Quelle.** Die ursprüngliche 75er-Kernwunschliste, die 26 Kategorien, die 43 konkret benannten offenen Plan-IDs, sämtliche ausdrücklich zusätzlich gewünschten Apps und die Fachprogramme bleiben erhalten. Die 241 noch nicht spezifizierten Sollplätze bleiben bewusst unbenannt; wir erfinden keine App-Namen oder Anforderungen, um die Zahl 375 zu füllen.
+
+### Verbindliche A–Z-Pflege
+
+- Jeder neue Nutzerwunsch erhält Datum, betroffene App/Plattformfunktion, gewünschten Umfang, Status, Priorität und Abnahmekriterien.
+- Vor einer neuen App-ID werden bestehende Registry-IDs, Inline-Module, AppStore, A–Z-Zuordnungen und App-Datenverantwortung geprüft. Gleiche Funktionen werden in vorhandene Apps integriert, keine konkurrierenden Duplikate erzeugt.
+- Der Katalog trennt immer: geplant, in Arbeit, implementiert – Test offen, teilweise getestet und vollständig freigegeben.
+- Die 375 Sollplätze sind ein langfristiges Kapazitätsziel, nicht die Anzahl installierter oder fertiger Apps.
+- Nach jeder Umsetzung werden Markdown- und JSON-Katalog, Gesamtmasterplan, Fach-Roadmap, Inventaraudit und – nur bei echtem Funktionsnachweis – das App Acceptance Gate synchronisiert.
+
+### Persönliche HalDo-Identität und sechs Rollen
+
+Als gemeinsame persönliche Identität sind diese sechs auswählbaren Rollen festgehalten:
+
+1. HalDo AI Pro Max Professional
+2. HalDo KI Pro Max Professional
+3. HalDo Jarvis Pro Max Professional
+4. HalDo Cyborg Pro Max Professional
+5. HalDo Roboter Pro Max Professional
+6. HalDo Hologramm Pro Max Professional
+
+**Nachweis auf main:** PR [#92](https://github.com/haldoaios-Official/HalDo/pull/92) übernahm die sechs Welcome-Rollen. PR [#93](https://github.com/haldoaios-Official/HalDo/pull/93) wurde am 06.12.2026 mit Merge-Commit 121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64 integriert. Der neue Avatar verwendet das bestehende, unveränderte logo.png als Foto-Layer, speichert die gewählte Rolle lokal, delegiert Spracheingabe/-ausgabe und Stop an den gemeinsamen Voice Hub und synchronisiert die Zustände mit Living Identity. Der Foto-Avatar-Browserlauf bestand mit **10/10 Prüfschritten** (Actions-Lauf #47702887456); die übrigen im PR ausgelösten Shell-/App-Regressionen waren ebenfalls erfolgreich.
+
+**Klare Grenze:** Die sechs Modi sind aktuell Rollen-/Farb-/Lichtprofile auf demselben Originalporträt mit 2D-Bewegung und sichtbaren UI-Zuständen. Noch offen bleiben eigenständige fotorealistische Bildableitungen, vollständige Körper, 3D-Rigging, Blick-/Gesichts-Morph-Targets, Motion Capture, Phonem-Lip-Sync, eine persönliche verifizierte Stimme und die vollumfängliche autonome Agenten-/Aufgabenpipeline. logo.png wird nie überschrieben; persönliche Rohreferenzen werden nicht ungefragt öffentlich übertragen.
+
+### Gewünschter Interaktions- und Handlungsvertrag
+
+Die Identität soll auf natürliche Ansprache wie „HalDo“ oder „Hallo HalDo“ reagieren, Anweisungen verstehen, Fragen beantworten, freigegebene Inhalte bearbeiten und unterstützte App-Aufgaben ausführen. Dafür gilt verbindlich diese gemeinsame Pipeline – keine zweite Sprach-/KI-Engine in jeder App:
+
+1. **Aktivierung:** Mikrofon/Wake-Word nur nach ausdrücklicher Nutzerfreigabe; sichtbarer Mikrofon-/Listening-Status, sofortiger Stop und Widerruf. Kein heimliches Dauerhören.
+2. **Spracherkennung:** Ein gemeinsamer STT-/Voice-Hub liefert den erkannten Text und markiert die tatsächlich verfügbare Sprache/Engine.
+3. **Verstehen und Routing:** HalDo AI/KI und Jarvis bestimmen App-Kontext, Absicht und benötigten Skill. Freie KI-Antworten benötigen einen erreichbaren, sicheren Backend-/Provider-Dienst.
+4. **Berechtigte Aktionen:** Nur registrierte Skills und Adapter. Reversible, lokal begrenzte Aktionen dürfen nach den definierten Rechten laufen; externe, sensible, destruktive oder gerätebezogene Aktionen benötigen Vorschau und explizite Bestätigung; verbotene Aktionen bleiben gesperrt.
+5. **Ausführung:** Die jeweilige Fach-App bleibt Eigentümer ihrer Daten. Änderungen erfolgen über ihren geprüften Datenvertrag – nicht über beliebigen JavaScript-/Shell-Code.
+6. **Ergebnis:** Erfolg wird erst nach bestätigter Ausführung gemeldet; Fehler, fehlende Verbindung, fehlende Rechte und Abbruch bleiben sichtbar. Die gemeinsame TTS gibt die Antwort aus und Living Identity zeigt idle/listening/thinking/speaking/error.
+7. **Nachweis:** Browser-/Gerätetests prüfen Sprache, Intent, Aktionen, Rechte, Fehler, Rücknahme, Datenpersistenz und mobile Bedienung separat.
+
+Diese Anforderungen gelten appübergreifend für Jarvis, Arztbuch, Anatomie, Musik-/Videostudio, Router, K.I.T.T., Kamera und weitere A–Z-Apps, ohne fachliche Daten oder Berechtigungen zwischen Apps zu vermischen.
+
+### Arbeitsbeginn bei jeder neuen Sitzung
+
+Zuerst den aktuellen main-Commit und offene PRs lesen; danach diesen A–Z-Katalog, HALDO_MASTERPLAN.md, HALDO_PRODUCT_ROADMAP_BACKLOG.md, HALDO_APP_INVENTORY_AUDIT.md, HALDO_APP_ACCEPTANCE_GATE.md, A–Z-Triage und betroffene Fach-Masterpläne prüfen. Danach den nächsten abgegrenzten Arbeitsschritt ausführen, Tests abwarten, Ergebnisse in den kanonischen Dokumenten aktualisieren und erst nach vollständiger Abnahme freigeben.
+
+**Leitsatz:** Alle Wünsche bleiben auffindbar. Eine zentrale A–Z-Liste. Eine Architektur. Echte Funktionen und ehrliche Nachweise.
