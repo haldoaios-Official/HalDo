@@ -11,7 +11,7 @@
 | `models/adult_male/` | 179 | Adult-male bone-part source set | Partial; bone-only |
 | `models/adult_male/adult_female/` | 179 | Female-named/adapted bone-part source set | Partial; not independently validated |
 | `models/adult_male/adult_female/baby.glb/` | 178 nested GLBs | Directory containing separately stored child/baby bone parts | Not a single infant body GLB; not released |
-| `models/female-base-mesh-base_female.glb` | 1 | Separate female rigged body reference | Reference asset only; not registered to all separate bones |
+| `female-base-mesh-base_female.glb` | 1 | Separate female rigged body reference | Reference asset only; not registered to all separate bones |
 | `models/infant/` | 0 | Does not exist | Not provided |
 | `models/neonate/` | 0 | Does not exist | Not provided |
 
