@@ -1,0 +1,25 @@
+# HalDo Foto-Galerie Pro
+
+## Ziel und Integration
+
+Die Foto-Galerie ist ein eigenständiges App-Modul unter `HalDo/apps/gallery/` und wird durch die Haupt-Shell über `index.html` geladen. Die vorhandene A–Z-Kennung `gallery` bleibt ihrer bisherigen Kategorie **M – Medien** zugeordnet; das Modul ergänzt genau einen Registry-Eintrag.
+
+## Echte Funktionen
+
+- Mehrfachimport lokaler JPEG-, PNG-, WebP-, GIF- und AVIF-Dateien.
+- Validierung anhand der echten Dateisignatur, nicht nur anhand der Dateiendung oder des vom Browser gemeldeten MIME-Typs.
+- Speicherung der Original-Bilddatei als Blob in IndexedDB des aktuellen Browser-Profils.
+- Suche nach Dateinamen und Metadaten, Raster-Vorschau, Detailansicht, Download und bestätigtes Löschen.
+- Übernahme vorhandener `photos_v1`-Kameraaufnahmen aus dem früheren HalDo-LocalStorage-Bestand. Der Altbestand wird erst entfernt, wenn die Migration erfolgreich abgeschlossen wurde; ungeprüfte externe URLs werden nicht übernommen.
+- Object-URLs werden beim Schließen des Galerie-Fensters freigegeben.
+
+## Grenzen und Datenschutz
+
+- Die Bilder bleiben lokal im IndexedDB-Speicher dieses Browsers und dieses Geräts. Es gibt keine Cloud-Synchronisierung, kein Konto-Backup und keinen Upload.
+- Die Browser-Speicherquote ist geräte- und browserabhängig. Einzelbilder sind auf 20 MB begrenzt; ein Speicherfehler wird sichtbar gemeldet.
+- Dies ist eine lokale Foto-Bibliothek, kein Cloud-Foto-Dienst, kein Bildgenerator und kein professioneller RAW-Entwickler.
+- Die App meldet nur Teilabnahme, bis weitere Geräte-, Speicher-, Barrierefreiheits- und Sicherheitsprüfungen abgeschlossen sind.
+
+## Tests
+
+`scripts/test-gallery-browser.mjs` startet die echte `index.html` in Chromium und prüft Launcher/Registry/A–Z, Migration alter Kamera-Fotos, Bildimport, Signaturprüfung, Suche, Vorschau, Download, Löschen, Reload-Persistenz und Browserfehler.
