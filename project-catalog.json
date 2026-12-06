@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "current Fitness module candidate branch",
-    "ref": "feature/fitness-app-module-20261206"
+    "ref": "feature/fitness-app-module-20261206",
+    "source": "current branch tree snapshot"
   },
   "fileCount": 838,
   "statusCounts": {
@@ -449,7 +449,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 33675
+      "size": 33885
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -820,7 +820,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 25862
+      "size": 25860
     },
     {
       "path": "HalDo/apps/fitness/README.md",
