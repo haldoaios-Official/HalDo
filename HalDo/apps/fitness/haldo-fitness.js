@@ -384,6 +384,10 @@
     }
   };
   H.HaldoFitnessV2 = true;
+  if (H.Registry && Array.isArray(H.Registry.featured) &&
+      !H.Registry.featured.some(function (item) { return item && item.id === 'fitness'; })) {
+    H.Registry.featured.push({ id: 'fitness', n: 'HalDo Fitness Pro', i: '🏋️' });
+  }
   var previousCapabilityReport = H.getCapabilityReport;
   H.getCapabilityReport = function () {
     var report = typeof previousCapabilityReport === 'function' ? previousCapabilityReport() : {};
