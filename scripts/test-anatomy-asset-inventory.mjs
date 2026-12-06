@@ -6,11 +6,12 @@ import { dirname, posix } from 'node:path';
 const inventory = JSON.parse(readFileSync('models/asset-inventory.json', 'utf8'));
 const skeleton = JSON.parse(readFileSync('models/skeleton-catalog.json', 'utf8'));
 const expectedCommit = 'a7f41879d0ac1695e8a7b0e33f188d41275ce27b';
+const expectedTreeSha = '282a09909fe659e6768ff2ad0388fdf8604f8c8f';
 const files = inventory.entries;
 
 assert.equal(inventory.schemaVersion, 1);
 assert.equal(inventory.sourceSnapshot.commit, expectedCommit);
-assert.equal(inventory.sourceSnapshot.gitTreeSha, expectedCommit);
+assert.equal(inventory.sourceSnapshot.gitTreeSha, expectedTreeSha);
 assert.equal(inventory.sourceSnapshot.recursiveTreeTruncated, false);
 assert.equal(files.length, 537);
 assert.equal(inventory.summary.totalGlbFiles, 537);
