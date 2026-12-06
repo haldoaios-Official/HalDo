@@ -147,7 +147,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 3);
-assert.equal(registryIds.length - partial, 88);
+assert.equal(registryIds.length - partial, 89);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
