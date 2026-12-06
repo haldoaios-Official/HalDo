@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { PROFILE_CATALOG, profileCatalog, modelPath } from '../models/catalog.js';
 
-const directGlbs = (path) => readdirSync(path).filter(name => name.toLowerCase().endsWith('.glb'));
+const directGlbs = (path) => readdirSync(path,{withFileTypes:true}).filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.glb')).map(entry => entry.name);
 const nestedGlbs = (path) => {
   const result=[];
   for(const entry of readdirSync(path,{withFileTypes:true})){
