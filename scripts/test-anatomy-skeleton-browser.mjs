@@ -106,10 +106,14 @@ try{
  await landmarkEditor.waitFor({state:'visible',timeout:10000});
  assert.equal(await root.locator('[data-hsa-landmark-pair] option').count(),3,
   'The editor must expose the three candidate landmark pairs from the template.');
- assert.equal(await root.locator('[data-hsa-source-units]').inputValue(),'',
-  'Source units must remain unknown until a documented value is supplied.');
- assert.equal(await root.locator('[data-hsa-target-units]').inputValue(),'',
-  'Target units must remain unknown until a documented value is supplied.');
+ assert.equal(await root.locator('[data-hsa-source-units]').inputValue(),'m',
+  'The source linear unit must follow the glTF 2.0 meter convention.');
+ assert.equal(await root.locator('[data-hsa-target-units]').inputValue(),'m',
+  'The target linear unit must follow the glTF 2.0 meter convention.');
+ assert.equal(await root.locator('[data-hsa-source-units]').isEditable(),false,'The source unit is locked to the normative format evidence.');
+ assert.equal(await root.locator('[data-hsa-target-units]').isEditable(),false,'The target unit is locked to the normative format evidence.');
+ assert.ok((await root.locator('[data-hsa-source-unit-evidence]').inputValue()).includes('Khronos glTF 2.0 Specification §3.4'));
+ assert.equal(await root.locator('[data-hsa-source-unit-evidence]').inputValue(),await root.locator('[data-hsa-target-unit-evidence]').inputValue());
 
  const firstLandmarkCard=root.locator('[data-hsa-landmark-summary] > div').first();
  const canvas=root.locator('[data-hsa-stage] canvas');
@@ -152,8 +156,10 @@ try{
  const exported=JSON.parse(await fs.readFile(annotationPath,'utf8'));
  assert.ok(Array.isArray(exported.landmarks[0].sourceCoordinate)&&exported.landmarks[0].sourceCoordinate.length===3);
  assert.ok(Array.isArray(exported.landmarks[0].targetCoordinate)&&exported.landmarks[0].targetCoordinate.length===3);
- assert.equal(exported.source.units,null,'The source unit declaration must not be inferred by the capture UI.');
- assert.equal(exported.target.units,null,'The target unit declaration must not be inferred by the capture UI.');
+ assert.equal(exported.source.units,'m','The source unit must be exported using the glTF 2.0 meter convention.');
+ assert.equal(exported.target.units,'m','The target unit must be exported using the glTF 2.0 meter convention.');
+ assert.ok(exported.source.unitEvidence.includes('Khronos glTF 2.0 Specification §3.4'));
+ assert.equal(exported.source.unitEvidence,exported.target.unitEvidence,'Both exact GLB assets use the same normative linear unit.');
  assert.equal(exported.annotation.status,'pending','A single pair cannot become a manually complete registration.');
  assert.equal(exported.application.allowed,false,'Export must never authorize transform application.');
  await root.locator('[data-hsa-import-file]').setInputFiles(annotationPath);
