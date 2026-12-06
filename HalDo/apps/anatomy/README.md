@@ -30,7 +30,7 @@
 - Das isolierte männliche C1-Paket enthält `coordinateFrame` (`haldo-coordinate-frame/v1`) mit der dokumentierten BodyParts3D-mm/Z-up-zu-vorbereitet-m/Y-up-Matrix.
 - `transformApplied: true`: Die Konvertierung ist bereits in den Positionsdaten enthalten; der Adapter darf sie nicht erneut anwenden.
 - `handedness` bleibt ausdrücklich ungeprüft. Der Status lautet `source-prepared-not-cross-registered`; es gibt keine freigegebene Matrix zum 179-GLB-Skelett.
-- Adaptertests weisen die gültige affine Matrix nach und lehnen eine behauptete 179-GLB-Registrierung sowie eine fehlerhafte Matrix ab.
+- Adaptertests vergleichen alle 16 Matrixwerte, den Konverterausdruck und die Quellrevision exakt mit dem gepinnten BodyParts3D-4.0-Vertrag; sie lehnen auch eine formal affine, aber inhaltlich abweichende Matrix ab. Zusätzlich prüfen sie, dass die validierten Koordinatenmetadaten bis in die Three.js-Geometrie erhalten bleiben. Eine behauptete 179-GLB-Registrierung wird abgewiesen.
 - Dieser maschinenlesbare Vertrag gilt für das isolierte C1-Paket. Er darf nicht als vollständiger Koordinatenvertrag aller 30 Quellchunks oder als anatomische Kreuzregistrierung ausgegeben werden.
 
 ## Verifizierte CI-Läufe auf PR #84 Head
