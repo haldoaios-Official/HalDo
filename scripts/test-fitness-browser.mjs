@@ -55,7 +55,7 @@ try{
   pass('Fitness keeps exactly one existing Registry ID and its D-category placement.');
 
   const legacy=[{t:'pushups',n:10,ts:1733500000000}];
-  await page.evaluate(items=>localStorage.setItem('haldo:haldo_fitness_v1',JSON.stringify(items)),legacy);
+  await page.evaluate(items=>localStorage.setItem('haldo_haldo_fitness_v1',JSON.stringify(items)),legacy);
   await page.evaluate(()=>{
     const app=window.HalDo.Registry.featured.find(x=>x.id==='fitness');
     window.HalDo.Launch(app);
@@ -68,8 +68,8 @@ try{
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>window.HalDo.Fitness.summary().activities===1,null,{timeout:10000});
   const legacyState=await page.evaluate(()=>({
-    original:localStorage.getItem('haldo:haldo_fitness_v1'),
-    migrated:JSON.parse(localStorage.getItem('haldo:fitness:state')||'{}').activities?.[0]
+    original:localStorage.getItem('haldo_haldo_fitness_v1'),
+    migrated:JSON.parse(localStorage.getItem('haldo_fitness:state')||'{}').activities?.[0]
   }));
   assert.ok(legacyState.original,'Legacy source data must remain preserved after migration.');
   assert.equal(legacyState.migrated.source,'legacy-fitness-v1');
