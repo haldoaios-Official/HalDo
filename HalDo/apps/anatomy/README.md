@@ -23,9 +23,9 @@
 
 ## Weiterhin ausdrücklich unvollständig
 
-Der neue 179-Dateien-Bestand ist ein erwachsener männlicher Knochen-Referenzsatz, keine vollständige menschliche Anatomie. Es fehlen insbesondere echte Muskel-, Haut-, Organ-, Gefäß-, Nerven- und sonstige Weichteil-Meshes. Es ist kein unabhängig validiertes vollständiges weibliches Profil und es existieren keine freigegebenen Kinder-, Säuglings- oder Neugeborenenprofile.
+Der 179-Dateien-Bestand ist eine partielle erwachsene männliche Knochenreferenz: 178 GLBs gehören zum Körperreferenzrahmen, `skull.glb` bleibt als eigener, nicht registrierter Quellraum getrennt. Es fehlen insbesondere echte Muskel-, Haut-, Organ-, Gefäß-, Nerven- und sonstige Weichteil-Meshes. Ein unabhängig validiertes vollständiges weibliches Profil sowie freigegebene Kinder-, Säuglings- und Neugeborenenprofile liegen nicht vor.
 
-Die 179 GLB-Teile stammen aus einem gemeinsamen Referenzkörper. Linksseitige Teile wurden in den Quelldaten teilweise gespiegelt. Die gemeinsame Quellraumpositionierung ist in `models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md` dokumentiert; die anatomische Gelenkpassung, klinische Maßhaltigkeit und fachliche Vollständigkeit sind damit noch nicht zertifiziert. Die erwachsenen weiblichen GLBs unter `models/adult_male/adult_female/` sind als eigener, teilweise proportional angepasster Kandidat getrennt zu behandeln.
+Die 178 Körperrahmen-GLBs stammen aus einem gemeinsamen Referenzkörper; linksseitige Teile wurden in den Quelldaten teilweise gespiegelt. `skull.glb` besitzt einen separaten lokalen Koordinatenrahmen und wird bis zur Landmarkenregistrierung nicht mit dem Körper überlagert. Die gemeinsame Quellraumpositionierung der Körperteile ist in `models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md` dokumentiert; Gelenkpassung, klinische Maßhaltigkeit und fachliche Vollständigkeit sind damit noch nicht zertifiziert. Die erwachsenen weiblichen GLBs unter `models/adult_male/adult_female/` bleiben ein eigener, teilweise proportional angepasster Kandidat.
 
 Der Human-Atlas unter `HalDo/models/human-atlas/` ist weiterhin nur binär-strukturell geprüft. Seine 30 Chunks sind noch nicht in den Laufzeit-Viewer eingebunden. Der neue Knochen-Viewer behauptet deshalb keine Human-Atlas-, Organ- oder Ganzkörper-Weichteilintegration.
 
