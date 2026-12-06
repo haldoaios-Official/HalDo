@@ -873,6 +873,8 @@ HalDo.Cosmos = (() => {
   };
   const animate = () => {
     requestAnimationFrame(animate);
+    if (HalDo.LiveWallpaper && typeof HalDo.LiveWallpaper.isMotionEnabled === 'function' &&
+        !HalDo.LiveWallpaper.isMotionEnabled()) return;
     const t = clock.getElapsedTime();
     mouseX += (targetMouseX - mouseX) * .05;
     mouseY += (targetMouseY - mouseY) * .05;
