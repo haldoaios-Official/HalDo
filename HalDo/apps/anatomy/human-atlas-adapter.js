@@ -14,15 +14,28 @@
   var EDITIONS=Object.freeze({
     male:Object.freeze({
       sex:'male',manifest:'atlas.json',chunkPrefix:'body-',dataset:'BodyParts3D 4.0',
-      attribution:'The Database Center for Life Science · BodyParts3D 4.0',
+      manifestSource:'BodyParts3D',manifestVersion:'BodyParts3D 4.0',
+      attribution:'BodyParts3D, © The Database Center for Life Science.',
       licence:'CC BY 4.0',
-      scope:'Adult male reference anatomy; 2,234 source meshes and 3,432 concepts.'
+      licenceUrl:'https://creativecommons.org/licenses/by/4.0/',
+      sourceCreditUrl:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
+      downloadUrl:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
+      publicationUrl:'https://academic.oup.com/nar/article/37/suppl_1/D782/1000752',
+      scope:'Adult male reference anatomy · 2,234 source meshes and 3,432 concepts.',
+      limits:'Whole-body reference from BodyParts3D 4.0. The edition is a source reference model; its declared physical unit is not supplied in the manifest.'
     }),
     female:Object.freeze({
       sex:'female',manifest:'atlas-female.json',chunkPrefix:'female-',dataset:'Human Reference Atlas female v1.10',
-      attribution:'HuBMAP Human Reference Atlas female v1.10; source credits retained in upstream manifest.',
+      manifestSource:'https://lod.humanatlas.io/ref-organ/united-female/v1.10',
+      manifestVersion:'Human Reference Atlas female v1.10',
+      attribution:'3D Reference Organ Set for Female v1.10 by Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, built on the Visible Human Dataset of the U.S. National Library of Medicine. Leg muscles are from the Visible Human Female lower-extremity set of Andreassen and colleagues.',
       licence:'CC BY 4.0',
-      scope:'Female reference assembly with separately labelled male-derived bones and donor lower-limb muscles; not a complete independent female skeleton/muscle specimen.'
+      licenceUrl:'https://creativecommons.org/licenses/by/4.0/',
+      sourceCreditUrl:'https://humanatlas.io/3d-reference-library',
+      downloadUrl:'https://humanatlas.io/3d-reference-library',
+      publicationUrl:'https://doi.org/10.1038/s41597-022-01905-2',
+      scope:'Whole-body surface with selected organs. Skeletal and muscular coverage is partial.',
+      limits:'The source assembly contains 1,220 meshes, including 180 male-derived borrowed bones and 76 donor lower-limb muscles. It is not a complete independent female skeleton or an independently sampled full muscular system. Source systems labelled borrowed, donor-muscle and pregnancy must remain identifiable.'
     })
   });
 
@@ -53,7 +66,8 @@
     var config=assertEdition(edition);
     if(!manifest||typeof manifest!=='object'||Array.isArray(manifest))fail('Manifest fehlt oder ist ungültig.');
     if(manifest.sex!==config.sex)fail('Das Manifest gehört zu einer anderen Referenz-Edition.');
-    if(typeof manifest.version!=='string'||!manifest.version.trim())fail('Manifest-Version fehlt.');
+    if(manifest.version!==config.manifestVersion)fail('Unerwartete Human-Atlas-Version: '+String(manifest.version)+'.');
+    if(manifest.source!==config.manifestSource)fail('Unerwartete Human-Atlas-Quelle: '+String(manifest.source)+'.');
     if(!Array.isArray(manifest.parts)||!manifest.parts.length)fail('Manifest enthält keine Mesh-Teile.');
     if(!Array.isArray(manifest.concepts)||!manifest.concepts.length)fail('Manifest enthält keine anatomischen Konzepte.');
     if(!Array.isArray(manifest.chunks)||manifest.chunks.length!==15)fail('Die gepinnte Edition muss exakt 15 Geometrie-Chunks referenzieren.');
@@ -167,6 +181,8 @@
         edition:edition,partId:part.id,name:part.name,conceptId:part.conceptId,
         system:part.system,sourceRepository:SOURCE_REPOSITORY,sourceRevision:SOURCE_REVISION,
         dataset:EDITIONS[edition].dataset,licence:EDITIONS[edition].licence,
+        licenceUrl:EDITIONS[edition].licenceUrl,attribution:EDITIONS[edition].attribution,
+        sourceCreditUrl:EDITIONS[edition].sourceCreditUrl,publicationUrl:EDITIONS[edition].publicationUrl,
         coordinateFrame:'original_source_manifest_coordinates',units:'not_declared',
         perPartTransformApplied:false,manifestBounds:part.bounds
       };
@@ -217,7 +233,7 @@
     var config=assertEdition(edition);
     if(!safePartId(partId))throw new TypeError('Ungültige Human-Atlas-Struktur-ID.');
     var manifest=options.manifest||await fetchManifest(edition,options);
-    if(!options.manifest)validateManifest(manifest,edition);
+    validateManifest(manifest,edition);
     var part=manifest.parts.find(function(item){return item.id===partId;});
     if(!part)fail('Struktur '+partId+' existiert nicht in '+config.dataset+'.');
     var chunk=manifest.chunks[part.chunk];
@@ -227,7 +243,9 @@
     return {
       edition:edition,manifest:manifest,part:part,decoded:decoded,geometry:geometry,
       chunkBytes:chunk.bytes,chunkName:chunk.url.split('/').pop(),
-      sourceRevision:SOURCE_REVISION,dataset:config.dataset,licence:config.licence
+      sourceRevision:SOURCE_REVISION,dataset:config.dataset,licence:config.licence,
+      licenceUrl:config.licenceUrl,attribution:config.attribution,
+      sourceCreditUrl:config.sourceCreditUrl,publicationUrl:config.publicationUrl
     };
   }
   H.HumanAtlasAdapter=Object.freeze({
