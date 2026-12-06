@@ -501,3 +501,24 @@ Die sechs Stichproben in `models/asset-inventory.json` und Abschnitt 8 von `mode
 - Die eingebettete male-source-Revision `e6570d72...` und die später im Katalog geprüfte Revision `e4d76fbb...` sind unterschiedliche Kennungen und werden nicht gleichgesetzt.
 
 Nur die sechs benannten Dateien wurden in diesem Schritt metadata-seitig geprüft; es gibt daraus keine Aussage über die verbleibenden 531 GLBs. Die Koordinaten-/Draco-/Geometrievalidierung, die per-Datei-Lizenzmatrix und eine unabhängige weibliche oder neonatale anatomische Validierung bleiben offen. Die bestehenden Adult-female- und Neonate-Profile bleiben ausdrücklich `partial` bzw. `not_provided`.
+
+
+## 18. Schädel-Quellraum vom zusammengesetzten Körperrahmen getrennt (06.12.2026)
+
+### Befund auf main
+
+Der GLB-Quellraum-Audit belegt, dass `models/adult_male/skull.glb` ein separates lokales Koordinatenfenster besitzt (Y ungefähr 0 bis 0,253), während die untersuchten Rumpf-/C1-Knochen um Y ungefähr 1,5 liegen. Der Unterkiefer `mandible.glb` liegt dagegen im Körperrahmen. Ein gemeinsames Anzeigen des Schädel-GLB zusammen mit den 178 übrigen Referenzteilen ohne nachgewiesene Registrierung wäre irreführend.
+
+### Runtime-Änderung
+
+- Der Katalog markiert ausschließlich `skull.glb` mit `coordinateFrame: local-unregistered`.
+- Die 179 GLB-Dateien bleiben unverändert und werden weiterhin inventarisiert und geladen.
+- 178 Teile bleiben im adult-male-Körperrahmen; die separate Schädeldatei wird in einer eigenen, standardmäßig ausgeblendeten Three.js-Gruppe gehalten.
+- Eine eigene Vorschau blendet den Körperrahmen exklusiv aus, sperrt dessen Layer-Steuerung und passt die Kamera ausschließlich an die lokale Schädelgruppe an. Beim Ausschalten werden die vorherigen Körper-Layer wiederhergestellt.
+- Der Unterkiefer bleibt im Körperrahmen. Kein geschätzter Offset und keine erfundene Koordinaten-/Transformationsmatrix wird eingesetzt.
+
+### Tests und Grenzen
+
+Die statische Katalogprüfung sichert die einzelne unregistrierte Schädeldatei und den Körperrahmen-Unterkiefer ab. Der Chromium-Test prüft das Laden von 179/179 Dateien, die standardmäßig ausgeschaltete Schädelvorschau, die exklusive Quellraumumschaltung, die Wiederherstellung der Körper-Layer und die bestehende Auswahl-/Isolationsbedienung.
+
+Diese Änderung ist ein Quellraum-Sicherheitsfix, keine anatomische Registrierung und keine Vollkörperfreigabe. Für die spätere Integration bleiben Foramen-magnum- und beidseitige Okzipitalkondylen-Landmarken, ihre Korrespondenzen im Zielatlas, eine unabhängig geprüfte Transformationsmatrix, Residuen und eine fachliche Sichtprüfung erforderlich. Haut, vollständige Muskulatur, Organe, Gefäße, Nerven, Bindegewebe sowie unabhängige weibliche und pädiatrische Profile bleiben offene Arbeit.
