@@ -38,6 +38,9 @@ assert.equal(result.decoded.bounds.length,2);
 assert.ok(result.decoded.positions.every(Number.isFinite));
 assert.ok(result.decoded.indices.every(index=>index<459));
 assert.equal(result.licence,'CC BY 4.0');
+assert.equal(result.licenceUrl,'https://creativecommons.org/licenses/by/4.0/');
+assert.equal(result.sourceCreditUrl,'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html');
+assert.match(result.attribution,/Database Center for Life Science/);
 assert.deepEqual(
   result.decoded.bounds.map(axis=>axis.map(v=>Number(v.toFixed(5)))),
   result.part.bounds.map(axis=>axis.map(v=>Number(v.toFixed(5))))
