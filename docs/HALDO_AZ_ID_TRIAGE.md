@@ -7,14 +7,13 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-Die 43 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
+Die 42 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
 Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 43 Einträge.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
 | `chat` | A · Chat | `index.html:910` | Der Inline-Handler nutzt feste Schlüsselwort-Antworten und Browser-Sprachfunktionen; ein echter KI-Backendaufruf ist hier nicht vorhanden. Die A–Z-ID fehlt in der Registry, während `chat-pro` separat eingetragen wird. | Chat-/chat-pro-Identität kanonisch zuordnen und einen sicheren KI-Provider-Adapter mit Streaming, Verlauf, Datenschutz, Abbruch und Fehlerfällen testen. |
-| `fitness` | D · Fitness | `index.html:7135` | Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor. | Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen. |
 | `symptom` | D · Symptom-Checker | `index.html:6988` | Kleine fest codierte Schlüsselwort-/Symptomzuordnung. Das ist keine diagnostische KI und die medizinischen Aussagen sind nicht als geprüfter Fachinhalt nachgewiesen. | Bis zur fachlichen Prüfung nicht als medizinische Entscheidungsfunktion freigeben. Warnzeichen, Notfallpfad, Quellen, Datenschutz und Fehlklassifikationen testen. |
 | `meds` | D · Medikamente | `index.html:7026` | Enthält nur eine kleine fest codierte Auswahl mit Dosierungs-/Anwendungshinweisen. Eine aktuelle, geprüfte Wirkstoff- und Interaktionsdatenbank ist nicht vorhanden. | Ungeprüfte Dosierungshinweise aus der Anzeige entfernen bzw. fachlich absichern; BfArM/EMA-Quellen, Produkt-/Wirkstoffdaten, Warnungen und Quellenstände definieren. |
 | `nutrition` | D · Ernährung | `index.html:7172` | Berechnet BMR/TDEE aus wenigen Eingaben. Plausibilitätsgrenzen, robuste Fehlerzustände und fachliche Kontextinformationen sind nicht belegt. | Eingaben und Grenzwerte validieren, Rechenformel/Einheiten dokumentieren, Ergebnisse als Schätzung erklären und Browserfälle ergänzen. |
@@ -75,3 +74,8 @@ Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch k
 5. Erst nach bestandener Qualitätsfreigabe aus `docs/HALDO_APP_ACCEPTANCE_GATE.md` einen vollständigen Freigabestatus vergeben.
 
 Die Zahlen zur Registry und A–Z-Abdeckung werden durch `scripts/test-app-triage.mjs` gegen den tatsächlichen Kategoriecode und die referenzierten Quelldateien geprüft.
+
+
+## Nachtrag 06.12.2026 – Fitness-Migration
+
+`fitness` ist durch das eigenständige Modul `HalDo/apps/fitness/haldo-fitness.js` aus der Liste der offenen A–Z-Registry-IDs entfernt. Die bisherige Inline-Implementierung ist aus `index.html` extrahiert; die stabile App-ID und die Kategorie D bleiben erhalten. Die neuen Browserprüfungen decken Legacy-Migration, Training, Schritte, Wasser, Gewicht, Validierung, BMI-Hinweis, JSON-/CSV-Export und Reload-Persistenz ab. Der Funktionsstatus bleibt Teilabnahme, bis weitere gerätespezifische, Mobile- und Accessibility-Gates erfüllt sind.
