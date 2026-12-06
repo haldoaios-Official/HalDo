@@ -32,7 +32,9 @@ for(let attempt=0;attempt<36;attempt++){
     try{catalog=JSON.parse(catalogText);}catch{}
     try{template=JSON.parse(templateText);}catch{}
     const skullFrames=catalog?.entries?.filter(entry=>entry.coordinateFrame==='local-unregistered')||[];
-    const templateEmpty=!!template&&template.source?.units===null&&template.target?.units===null&&
+    const templateUnitContract=!!template&&template.source?.units==='m'&&template.target?.units==='m'&&
+      typeof template.source?.unitEvidence==='string'&&template.source.unitEvidence.includes('Khronos glTF 2.0 Specification §3.4')&&
+      template.source.unitEvidence===template.target?.unitEvidence&&
       Array.isArray(template.landmarks)&&template.landmarks.length===3&&
       template.landmarks.every(item=>item.sourceCoordinate===null&&item.targetCoordinate===null);
     ready=missing.length===0&&
@@ -44,7 +46,7 @@ for(let attempt=0;attempt<36;attempt++){
       runtime.includes('state.localSkullGroup.add(gltf.scene)')&&
       runtime.includes('localSkullGroup.worldToLocal')&&runtime.includes('assembly.worldToLocal')&&
       catalog?.entries?.length===179&&skullFrames.length===1&&skullFrames[0].id==='skull'&&
-      templateEmpty;
+      templateUnitContract;
     lastStatus=missing.map(item=>item.asset+'='+item.status).join(', ')||
       'HTTP 200; anatomy launcher/runtime/catalog/template contracts checked';
     if(ready)break;
@@ -118,7 +120,9 @@ try{
     const pairs=editor&&editor.querySelector('[data-hsa-landmark-pair]');
     const sourceUnits=editor&&editor.querySelector('[data-hsa-source-units]');
     const targetUnits=editor&&editor.querySelector('[data-hsa-target-units]');
-    return !!pairs&&pairs.options.length===3&&!!sourceUnits&&!!targetUnits&&sourceUnits.value===''&&targetUnits.value==='';
+    const sourceEvidence=editor&&editor.querySelector('[data-hsa-source-unit-evidence]');
+    const targetEvidence=editor&&editor.querySelector('[data-hsa-target-unit-evidence]');
+    return !!pairs&&pairs.options.length===3&&!!sourceUnits&&!!targetUnits&&sourceUnits.value==='m'&&targetUnits.value==='m'&&sourceUnits.readOnly&&targetUnits.readOnly&&!!sourceEvidence&&!!targetEvidence&&sourceEvidence.value.includes('Khronos glTF 2.0 Specification §3.4')&&sourceEvidence.value===targetEvidence.value;
   },null,{timeout:15000});
   const landmarkCanvas=await root.locator('[data-hsa-stage] canvas').boundingBox();
   assert.ok(landmarkCanvas&&landmarkCanvas.width>100&&landmarkCanvas.height>100,
@@ -129,7 +133,7 @@ try{
   console.log('PASS GitHub Pages main index loaded: '+baseURL);
   console.log('PASS live Anatomy runtime, 179-entry catalog and empty landmark template were published.');
   console.log('PASS live Anatomy app opened through its pinned HalDo launcher; unregistered skull stays hidden.');
-  console.log('PASS live landmark editor exposes three manual pairs, no inferred units, and a visible 3D canvas.');
+  console.log('PASS live landmark editor exposes three manual pairs, standard-based meter units, and a visible 3D canvas.');
   console.log('RESULT HalDo Anatomy Pages smoke test passed.');
 }catch(error){
   console.error(error);
