@@ -321,6 +321,8 @@ Das ist keine Freigabe-Abkürzung: Für eine App bleiben weiterhin alle neun Rel
 
 PR #86 ist unter Merge-Commit `d1cd109a5697df6f948764351c0851c735bc6f04` in `main` integriert und Pages-Deployment [#47682084912](https://github.com/haldoaios-Official/HalDo/actions/runs/47682084912) ist erfolgreich. Das Modul `HalDo/apps/gallery/haldo-gallery.js` ist über die Root-Haupt-Shell erreichbar.
 
+Der zugehörige Inventar-Snapshot umfasst **91 Platzierungen (91 unterschiedliche Apps)**, 134 eindeutige A–Z-Kennungen, 43 noch nicht registrierte Planverweise und 0 registrierte Apps ohne A–Z-Zuordnung.
+
 Der definierte lokale Galerie-Kernablauf hat **10/10 Browserchecks** bestanden: Laden über Registry/Welcome, M-Zuordnung, Migration alter Camera-Fotos, Bildimport, Signaturprüfung, Suche, decodierte Vorschau, Download, bestätigtes Löschen, Reload-Persistenz und keine ungefangenen Browserfehler.
 
 Die App bleibt im übergreifenden Abnahmeinventar **Nicht nachgewiesen**. Es existiert keine vollständige individuelle App-Abnahme mit allen neun Release-Gates und `openGates: []`. Die erfolgreich getesteten lokalen Kernfunktionen sind ein Teilnachweis, keine Produktgesamtfreigabe. Daten bleiben im IndexedDB-Profil dieses Browsers; kein Cloud-Backup und keine geräteübergreifende Synchronisierung.
