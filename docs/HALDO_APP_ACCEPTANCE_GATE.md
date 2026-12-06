@@ -317,14 +317,17 @@ Die globalen `snapshot`-Felder beschreiben den getesteten Registry-/A–Z-Snapsh
 Das ist keine Freigabe-Abkürzung: Für eine App bleiben weiterhin alle neun Release-Gates, vollständige Testsuiten, explizite Gate-Ergebnisse und `openGates: []` zwingend. Alle drei derzeit evidenzführenden Apps bleiben `partial`, solange auch nur ein Gate offen ist. Der System-Center-Status und die CI-Vertragsprüfung verwenden dieselbe per-Suite-Regel.
 
 
-## 17. HalDo Foto-Galerie Pro – Release- und Funktionsstatus (06.12.2026)
+## 17. HalDo Foto-Galerie Pro – auf main veröffentlicht, Gesamtfreigabe offen (06.12.2026)
 
-Der Feature-Branch `feature/gallery-indexeddb-pro-20261206` ergänzt einen echten Galerie-Startweg unter `HalDo/apps/gallery/haldo-gallery.js`. Der Kandidatenstand hat **91 Platzierungen (91 unterschiedliche Apps)** bei weiterhin 134 A–Z-Primärzuordnungen. Die Zahl der noch nicht registrierten Kategorie-IDs beträgt 43; Registry-Apps ohne Kategorie: 0.
+PR #86 ist unter Merge-Commit `d1cd109a5697df6f948764351c0851c735bc6f04` in `main` integriert und Pages-Deployment [#47682084912](https://github.com/haldoaios-Official/HalDo/actions/runs/47682084912) ist erfolgreich. Das Modul `HalDo/apps/gallery/haldo-gallery.js` ist über die Root-Haupt-Shell erreichbar.
 
-Die Gallery bietet lokale Bilddatei-Importe, Dateisignaturprüfung, IndexedDB-Speicherung, Suche, Vorschau, Download, bestätigtes Löschen und die Migration des älteren HalDo-Camera-LocalStorage-Bestands. Die neue Galerie ist ausdrücklich **nicht** als vollständig freigegeben eingetragen. Für sie existiert in `app-acceptance-evidence.json` kein Partial-/Accepted-Eintrag; ohne individuellen, vollständigen Gate-Nachweis bleibt sie **Nicht nachgewiesen**. Damit ändern sich die drei historischen Teilnachweise nicht; für 91 registrierte Apps bleiben 88 individuelle App-Abnahmen offen.
+Der definierte lokale Galerie-Kernablauf hat **10/10 Browserchecks** bestanden: Laden über Registry/Welcome, M-Zuordnung, Migration alter Camera-Fotos, Bildimport, Signaturprüfung, Suche, decodierte Vorschau, Download, bestätigtes Löschen, Reload-Persistenz und keine ungefangenen Browserfehler.
 
-Die Browserprüfung liegt in `scripts/test-gallery-browser.mjs` und wird durch `.github/workflows/validate-app-inventory-audit.yml` ausgeführt. Sie prüft den realen Launcher-/Welcome-Weg, Registry und A–Z-Zuordnung, Kamera-Migration, Bildimport, falsche MIME-/Dateikopf-Kombination, Suche, Vorschau, Download, Löschen und Persistenz über einen Reload.
+Die App bleibt im übergreifenden Abnahmeinventar **Nicht nachgewiesen**. Es existiert keine vollständige individuelle App-Abnahme mit allen neun Release-Gates und `openGates: []`. Die erfolgreich getesteten lokalen Kernfunktionen sind ein Teilnachweis, keine Produktgesamtfreigabe. Daten bleiben im IndexedDB-Profil dieses Browsers; kein Cloud-Backup und keine geräteübergreifende Synchronisierung.
 
-**Datengrenze:** Die Bilddateien bleiben in IndexedDB im lokalen Browserprofil. Sie werden nicht an HalDo-Server übertragen und sind nicht automatisch auf anderen Geräten verfügbar. Das ist eine lokale Foto-Bibliothek, kein Cloud-Backup.
 
-Die Änderung befindet sich zunächst im Feature-Branch. Sie gilt erst nach erfolgreichen CI-Läufen, Merge und erfolgreichem Pages-Deployment als Teil des veröffentlichten `main`.
+## 18. HalDo Fitness Pro – modularer Kandidat (06.12.2026)
+
+Der Kandidat `feature/fitness-app-module-20261206` verlagert die aktive Inline-Fitness-Funktion in `HalDo/apps/fitness/haldo-fitness.js`, erhält die bestehende Registry-ID `fitness` und ersetzt die frühere Inline-Implementierung, statt eine doppelte App anzulegen.
+
+Vorgesehene und im Browser zu prüfende Abläufe: Training mit Dauer/Notiz, manuelle Schritte- und Wasserprotokolle samt Tagesziel, Gewichtseinträge, BMI-Rechenwert (keine Diagnose), JSON-/CSV-Export, Migration alter Fitness-V1-Datensätze, Eingabevalidierung und Persistenz über Reload. Vor erfolgreichem vollständigen CI-Lauf, Merge und Pages-Deployment bleibt dieser Stand **Kandidat / Nicht nachgewiesen**. Es entsteht keine zusätzliche Registry-ID; die 91/134/91/43/0-Inventarzahlen bleiben unverändert.
