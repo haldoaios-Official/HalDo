@@ -415,7 +415,7 @@ Der Kandidat ergänzt eine echte Foto-Galerie unter `HalDo/apps/gallery/haldo-ga
 
 ## 21. GLB-Dateiinventar der Anatomie – Git-Blob-Nachweis (06.12.2026)
 
-Ein vollständiger rekursiver Git-Tree-Snapshot von Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` enthält 537 GLB-Dateien: 179 männliche Knochenreferenzteile, 179 weiblich benannte Knochenordner-Teile (nicht unabhängig validiert), 178 Teile in einem Verzeichnis namens `baby.glb/` (keine Altersfreigabe) und eine separate weibliche Rig-Referenzdatei. Das Inventar `models/asset-inventory.json` erfasst Pfad, Größe und Git-Blob-SHA für jeden Eintrag.
+Ein vollständiger rekursiver Git-Tree-Snapshot von Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` und Git-Tree-SHA `282a09909fe659e6768ff2ad0388fdf8604f8c8f` enthält 537 GLB-Dateien: 179 männliche Knochenreferenzteile, 179 weiblich benannte Knochenordner-Teile (nicht unabhängig validiert), 178 Teile in einem Verzeichnis namens `baby.glb/` (keine Altersfreigabe) und eine separate weibliche Rig-Referenzdatei. Das Inventar `models/asset-inventory.json` erfasst Pfad, Größe und Git-Blob-SHA für jeden Eintrag.
 
 Der neue Test `scripts/test-anatomy-asset-inventory.mjs` prüft alle 537 Git-Blob-SHAs und Dateigrößen auf dem echten Checkout und vergleicht die 179 männlichen Teile mit dem vorhandenen Skelettkatalog (Pfad/Größe/SHA/Region/Seite: 179/179). Er wird in der Anatomy-/Inventar-CI nach den Profile-/Skelett-Katalogverträgen ausgeführt.
 
