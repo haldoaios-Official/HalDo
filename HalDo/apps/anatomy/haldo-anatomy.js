@@ -72,6 +72,8 @@
         if(viewer.resizeObserver)viewer.resizeObserver.disconnect();
         if(viewer.resizeHandler)window.removeEventListener('resize',viewer.resizeHandler);
         if(viewer.request && viewer.request.abort){try{viewer.request.abort();}catch(_){}}
+        if(viewer.humanAtlasAbort){try{viewer.humanAtlasAbort.abort();}catch(_){}}
+        viewer.humanAtlasResource=null;
         try{viewer.controls?.dispose();}catch(_){}
         if(viewer.currentObject){
           viewer.currentObject.traverse(obj=>{
@@ -113,6 +115,16 @@
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
+          <div class="hdx-card" style="margin:8px 0">
+            <div class="hdx-muted">Human Atlas · einzelne Originalstruktur</div>
+            <div class="hdx-row" style="align-items:center">
+              <select class="hdx-field" data-human-atlas-part aria-label="Human Atlas Struktur auswählen">
+                <option value="FJ3259">Linker Oberschenkelknochen · FJ3259 (BodyParts3D 4.0)</option>
+              </select>
+              <button type="button" class="hdx-btn primary" data-human-atlas-load>Original-Mesh laden</button>
+            </div>
+            <p class="hdx-muted" data-human-atlas-status role="status" aria-live="polite">Nicht geladen. Die Daten werden bei Bedarf aus dem gepinnten Original-Repository geholt. Ein einzelnes Mesh – keine Ganzkörpermontage.</p>
+          </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
           <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.</p>`;
@@ -132,7 +144,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,currentObjectKind:null,humanAtlasResource:null,humanAtlasAbort:null,disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -196,6 +208,102 @@
         const el=root.querySelector('[data-anatomy-status]');
         if(el){el.textContent=message;el.classList.toggle('bad',type==='error');el.classList.toggle('ok',type==='success');}
       }
+      function fitHumanAtlasCamera(object){
+        const v=viewer;if(!v)return;
+        // The source mesh stays in its original manifest coordinates.
+        // Only the camera target/distance changes for this single-part inspection.
+        const box=new THREE.Box3().setFromObject(object);
+        if(box.isEmpty())throw new Error('Das Human-Atlas-Mesh besitzt keine sichtbaren Vertices.');
+        const sphere=box.getBoundingSphere(new THREE.Sphere());
+        const radius=Math.max(sphere.radius,1e-5);
+        const halfFov=THREE.MathUtils.degToRad(v.camera.fov/2);
+        const distance=Math.max(radius/Math.max(Math.sin(halfFov),1e-4)*1.6,radius*2);
+        const target=sphere.center.clone();
+        v.camera.position.copy(target).add(new THREE.Vector3(0,0,distance));
+        v.camera.near=Math.max(1e-5,distance/1000);
+        v.camera.far=Math.max(100,distance*100);
+        v.camera.updateProjectionMatrix();
+        if(v.controls){
+          v.controls.target.copy(target);
+          v.controls.minDistance=Math.max(radius*.15,1e-5);
+          v.controls.maxDistance=Math.max(20,radius*40);
+          v.controls.update();
+        }else v.camera.lookAt(target);
+        v.baseCamera={position:v.camera.position.clone(),target:target.clone()};
+      }
+      async function loadHumanAtlasPart(edition,partId){
+        const v=viewer;
+        const status=root.querySelector('[data-human-atlas-status]');
+        const button=root.querySelector('[data-human-atlas-load]');
+        if(!v||v.disposed||!v.scene||!window.THREE){
+          const message='Der 3D-Viewer ist noch nicht bereit.';
+          if(status)status.textContent=message;
+          throw new Error(message);
+        }
+        if(!H.HumanAtlasAdapter||typeof H.HumanAtlasAdapter.loadPart!=='function'){
+          const message='Der Human-Atlas-Adapter ist nicht geladen.';
+          if(status)status.textContent=message;
+          throw new Error(message);
+        }
+        if(v.humanAtlasAbort){try{v.humanAtlasAbort.abort();}catch(_){}}
+        const controller=new AbortController();
+        v.humanAtlasAbort=controller;
+        if(button)button.disabled=true;
+        const originalButton=button?button.textContent:'';
+        if(button)button.textContent='Lade Originaldaten …';
+        if(status)status.textContent='Lade gepinntes Manifest und den benötigten Geometrie-Chunk …';
+        setStatus('Human Atlas: lade '+partId+' aus dem gepinnten Quelldatensatz …');
+        try{
+          const loaded=await H.HumanAtlasAdapter.loadPart(edition,partId,{THREE:window.THREE,signal:controller.signal});
+          if(viewer!==v||v.disposed||!root.isConnected){
+            loaded.geometry?.dispose?.();
+            return null;
+          }
+          if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}v.request=null;}
+          if(v.currentObject){
+            v.scene.remove(v.currentObject);
+            v.currentObject.traverse(obj=>{
+              obj.geometry?.dispose?.();
+              const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+              materials.forEach(mat=>mat?.dispose?.());
+            });
+          }
+          const material=new THREE.MeshStandardMaterial({
+            color:0xd9d3c3,metalness:.04,roughness:.72,side:THREE.DoubleSide
+          });
+          const mesh=new THREE.Mesh(loaded.geometry,material);
+          mesh.name=loaded.part.name;
+          mesh.frustumCulled=false;
+          mesh.position.set(0,0,0);mesh.rotation.set(0,0,0);mesh.scale.set(1,1,1);
+          mesh.userData.humanAtlas=loaded.geometry.userData.humanAtlas;
+          v.currentObject=mesh;
+          v.currentObjectKind='human-atlas';
+          v.humanAtlasResource=loaded;
+          v.scene.add(mesh);
+          fitHumanAtlasCamera(mesh);
+          const info=root.querySelector('[data-model-info]');
+          const report=loaded.part.name+' ('+loaded.part.id+') · '+loaded.part.vertexCount+' Vertices · '+(loaded.part.indexCount/3)+' Dreiecke · Chunk '+loaded.part.chunk+' · '+loaded.dataset+' · Einheiten nicht deklariert · Original-Koordinaten unverändert';
+          if(info)info.textContent=report;
+          if(status)status.textContent='Geladen: '+report;
+          setStatus('Human-Atlas-Originalmesh sichtbar: '+loaded.part.name+' ('+loaded.part.id+'). Original-Koordinaten beibehalten.','success');
+          return {
+            id:loaded.part.id,name:loaded.part.name,system:loaded.part.system,
+            vertexCount:loaded.part.vertexCount,indexCount:loaded.part.indexCount,
+            chunk:loaded.part.chunk,dataset:loaded.dataset,
+            units:'not_declared',coordinateFrame:'original_source_manifest_coordinates',
+            transformApplied:false
+          };
+        }catch(error){
+          if(controller.signal.aborted)return null;
+          const message='Human-Atlas-Struktur konnte nicht geladen werden: '+(error&&error.message||error);
+          if(status)status.textContent=message;
+          setStatus(message,'error');
+          throw error;
+        }finally{
+          if(v.humanAtlasAbort===controller)v.humanAtlasAbort=null;
+          if(button&&root.isConnected){button.disabled=false;button.textContent=originalButton;}
+        }
+      }
       function fitModel(object){
         const v=viewer;if(!v)return;
         const box=new THREE.Box3().setFromObject(object);
@@ -218,6 +326,9 @@
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
+        if(v.humanAtlasAbort){try{v.humanAtlasAbort.abort();}catch(_){}}
+        v.humanAtlasResource=null;
+        v.currentObjectKind='gltf';
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
         const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
         let settled=false;
@@ -234,7 +345,7 @@
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
             if(v.currentObject){v.scene.remove(v.currentObject);v.currentObject.traverse(child=>{child.geometry?.dispose?.();if(child.material){(Array.isArray(child.material)?child.material:[child.material]).forEach(m=>m?.dispose?.());}});}
-            v.currentObject=object;v.scene.add(object);fitModel(object);
+            v.currentObject=object;v.currentObjectKind='gltf';v.humanAtlasResource=null;v.scene.add(object);fitModel(object);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
             if(info)info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
             if(objectUrl)URL.revokeObjectURL(url);
@@ -258,7 +369,8 @@
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
-        if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
+        if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject){if(viewer.currentObjectKind==='human-atlas')fitHumanAtlasCamera(viewer.currentObject);else fitModel(viewer.currentObject);}return;}
+        if(b.hasAttribute('data-human-atlas-load')){const select=root.querySelector('[data-human-atlas-part]');if(select)loadHumanAtlasPart('male',select.value).catch(()=>{});return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
       root.addEventListener('change',e=>{
@@ -273,7 +385,31 @@
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
-    return {open,open3D,modelPaths};
+    return {
+      open,open3D,modelPaths,
+      loadHumanAtlasPart:loadHumanAtlasPart,
+      getLoadedHumanAtlasPart:function(){
+        const resource=viewer&&viewer.humanAtlasResource;
+        const part=resource&&resource.part;
+        if(!part)return null;
+        const mesh=viewer.currentObject;
+        return {
+          id:part.id,name:part.name,system:part.system,vertexCount:part.vertexCount,
+          indexCount:part.indexCount,chunk:part.chunk,edition:resource.edition,
+          dataset:resource.dataset,
+          units:'not_declared',
+          coordinateFrame:'original_source_manifest_coordinates',
+          transformApplied:!!(mesh&&(
+            mesh.position.lengthSq()>1e-16||
+            mesh.rotation.x!==0||mesh.rotation.y!==0||mesh.rotation.z!==0||
+            mesh.scale.x!==1||mesh.scale.y!==1||mesh.scale.z!==1
+          )),
+          positionAttributeCount:mesh&&mesh.geometry.attributes.position.count,
+          normalAttributeCount:mesh&&mesh.geometry.attributes.normal.count,
+          indexAttributeCount:mesh&&mesh.geometry.index.count
+        };
+      }
+    };
   })();
   H.Arztbuch=H.Arztbuch||{};
   H.Arztbuch.open=H.Anatomy3D.open;
