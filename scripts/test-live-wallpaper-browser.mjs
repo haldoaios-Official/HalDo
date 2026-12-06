@@ -144,16 +144,15 @@ try{
   await reducedDialog.locator('[data-hw-close]').last().click();
 
   await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.waitForFunction(()=>window.HalDo.LiveWallpaper.isMotionEnabled()===true&&
+    !document.documentElement.classList.contains('haldo-wallpaper-static'),null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.set('not-a-wallpaper')),false,
     'Unknown wallpaper IDs must be rejected without changing the selection.');
   assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.set('original')),true);
   assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.get()),'original');
   assert.equal(await page.locator('#haldo-live-wallpaper').getAttribute('data-wallpaper'),'original');
-  assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.isMotionEnabled()),false,
-    'The explicit reduced-motion choice is not silently overridden after leaving the OS preference.');
-
-  await page.evaluate(()=>window.HalDo.LiveWallpaper.setMotion(true));
-  assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.isMotionEnabled()),true);
+  assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.isMotionEnabled()),true,
+    'The saved user motion choice must resume after the OS no longer requests reduced motion.');
   assert.deepEqual(pageErrors,[],'Uncaught browser errors: '+pageErrors.join(' | '));
 
   console.log('PASS Four local cosmic image assets load without an external image service.');
