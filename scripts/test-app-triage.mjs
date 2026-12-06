@@ -9,7 +9,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, '2d13e21d18dcfe66104130627f47d8d8419f6105');
+assert.equal(triage.source.commit, 'd1cd109a5697df6f948764351c0851c735bc6f04');
+assert.equal(triage.candidate.branch, 'feature/fitness-app-module-20261206');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
