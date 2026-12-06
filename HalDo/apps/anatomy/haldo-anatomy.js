@@ -404,7 +404,9 @@
           )),
           positionAttributeCount:mesh&&mesh.geometry.attributes.position.count,
           normalAttributeCount:mesh&&mesh.geometry.attributes.normal.count,
-          indexAttributeCount:mesh&&mesh.geometry.index.count
+          indexAttributeCount:mesh&&mesh.geometry.index.count,
+          visibleInScene:!!(mesh&&viewer.scene&&viewer.scene.children.includes(mesh)),
+          sourceBounds:resource.decoded.bounds
         };
       }
     };
