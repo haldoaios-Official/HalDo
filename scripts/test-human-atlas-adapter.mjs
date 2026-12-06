@@ -26,7 +26,7 @@ function makeFixture(){
     bounds:[[0,0,0],[1,1,0]]
   };
   const manifest={
-    version:'Adapter fixture 1',sex:'male',source:'test fixture',scope:'single synthetic triangle',
+    version:'BodyParts3D 4.0',sex:'male',source:'BodyParts3D',scope:'single synthetic triangle',
     parts:[part],concepts:[{id:'FMA_TEST',name:'Test concept',elements:['TEST1']}],
     chunks:Array.from({length:15},(_,index)=>({url:'/models/body-'+index+'.bin',bytes:68})),
     triangles:1
@@ -67,6 +67,8 @@ assert.equal(loaded.geometry.index.count,3);
 assert.equal(loaded.geometry.userData.humanAtlas.partId,'TEST1');
 assert.equal(loaded.geometry.userData.humanAtlas.perPartTransformApplied,false);
 assert.equal(loaded.geometry.userData.humanAtlas.units,'not_declared');
+assert.equal(loaded.geometry.userData.humanAtlas.licenceUrl,'https://creativecommons.org/licenses/by/4.0/');
+assert.match(loaded.geometry.userData.humanAtlas.attribution,/Database Center for Life Science/);
 
 assert.throws(()=>adapter.validateManifest(manifest,'unknown'),/Unbekannte Human-Atlas-Edition/);
 assert.throws(()=>adapter.loadPart('male','../TEST1',{manifest,chunkBuffer:buffer}),/Ungültige Human-Atlas-Struktur-ID/);
