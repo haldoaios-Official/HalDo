@@ -56,8 +56,15 @@ try{
   }
 
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
+  async function dismissWelcome(){
+    const welcomeButton=page.locator('#haldo-v161-welcome .h161-button');
+    await welcomeButton.waitFor({state:'visible',timeout:10000});
+    await welcomeButton.click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.LiveWallpaper&&
     typeof window.HalDo.LiveWallpaper.set==='function'),null,{timeout:30000});
+  await dismissWelcome();
 
   const list=await page.evaluate(()=>window.HalDo.LiveWallpaper.list());
   assert.equal(list.length,5,'The picker must expose the original live 3D scene and four local image worlds.');
@@ -119,6 +126,7 @@ try{
 
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.HalDo?.LiveWallpaper);
+  await dismissWelcome();
   assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.get()),'blue-galaxy-earthrise',
     'The selected wallpaper must be restored after a full page reload.');
   assert.equal(await page.locator('#haldo-live-wallpaper').getAttribute('data-wallpaper'),'blue-galaxy-earthrise');
