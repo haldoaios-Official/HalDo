@@ -9,6 +9,7 @@ const deviceHub = read('HalDo/apps/device-hub/haldo-device-hub.js');
 const aiBridge = read('HalDo/apps/device-hub/haldo-ai-device-bridge.js');
 const carKitt = read('HalDo/apps/car-kitt/haldo-car-kitt.js');
 const securityCamera = read('HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js');
+const gallery = read('HalDo/apps/gallery/haldo-gallery.js');
 const manifest = JSON.parse(read('app-acceptance-evidence.json'));
 const workflow = read('.github/workflows/validate-app-inventory-audit.yml');
 const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
@@ -43,12 +44,12 @@ assert.equal(new Set(baseIds).size, 72);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery'
 ];
 assert.ok(center.includes("id: 'system-center'"));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 90);
-assert.equal(new Set(registryIds).size, 90);
+assert.equal(registryIds.length, 91);
+assert.equal(new Set(registryIds).size, 91);
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
@@ -79,7 +80,7 @@ assert.equal(new Set(configuredIds).size, 134);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 44);
+assert.equal(missingRegistryRefs.length, 43);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
@@ -88,8 +89,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 90);
-assert.equal(renderedUniqueApps.length, 90);
+assert.equal(renderedPlacements.length, 91);
+assert.equal(renderedUniqueApps.length, 91);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
@@ -146,7 +147,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 3);
-assert.equal(registryIds.length - partial, 87);
+assert.equal(registryIds.length - partial, 88);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -163,6 +164,9 @@ assert.ok(html.includes('./HalDo/apps/device-hub/haldo-device-hub.js'));
 assert.ok(html.includes('./HalDo/apps/device-hub/haldo-ai-device-bridge.js'));
 assert.ok(html.includes('./HalDo/apps/car-kitt/haldo-car-kitt.js'));
 assert.ok(html.includes('./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js'));
+assert.ok(html.includes('./HalDo/apps/gallery/haldo-gallery.js'));
+assert.ok(gallery.includes('indexedDB.open'));
+assert.ok(gallery.includes('camera-legacy-migration'));
 assert.ok(deviceHub.includes('registerModule'));
 assert.ok(aiBridge.includes('device-hub-summary'));
 assert.ok(carKitt.includes("var APP_ID = 'car-kitt-ai-pro'"));
@@ -170,12 +174,12 @@ assert.ok(securityCamera.includes("var APP_ID = 'security-camera-ai-pro'"));
 assert.ok(routerAI.includes("var appId = 'router-ai-pro'"));
 assert.ok(routerAI.includes("key !== 'N'"));
 assert.ok(routerAI.includes('H.RouterAIPro = {'));
-assert.ok(gateDoc.includes('90 Platzierungen (90 unterschiedliche Apps)'));
+assert.ok(gateDoc.includes('91 Platzierungen (91 unterschiedliche Apps)'));
 assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
-assert.ok(auditDoc.includes('**90 aktive Registry-Apps**'));
+assert.ok(auditDoc.includes('**91 aktive Registry-Apps**'));
 
 console.log('HalDo app acceptance gate: PASS');
-console.log('Registry: 90 apps; A-Z: 26 categories; configured: 134/134; visible: 90/90.');
-console.log('Unresolved A-Z plan references: 44; Registry apps without category: 0.');
-console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 87 with app-specific acceptance still open. KITT and Security Camera remain unverified.');
+console.log('Registry: 91 apps; A-Z: 26 categories; configured: 134/134; visible: 91/91.');
+console.log('Unresolved A-Z plan references: 43; Registry apps without category: 0.');
+console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 88 with app-specific acceptance still open. Gallery, KITT and Security Camera remain unverified.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
