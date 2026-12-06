@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const root=new URL('../',import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL('../models/skeleton-catalog.json',import.meta.url),'utf8'));
@@ -27,10 +28,19 @@ for(const region of expectedRegions)assert.ok(regionCounts[region]>0,'Missing mo
 assert.equal(catalog.entries.filter(x=>!expectedRegions.includes(x.region)).length,0);
 for(const entry of catalog.entries){
  assert.ok(entry.id&&entry.path,'Each model needs an ID and local path.');
- assert.ok(fs.existsSync(new URL('../'+entry.path.replace(/^\.\//,''),import.meta.url)),
-  'Missing local GLB: '+entry.path);
+ const fileUrl=new URL('../'+entry.path.replace(/^\.\//,''),import.meta.url);
+ assert.ok(fs.existsSync(fileUrl),'Missing local GLB: '+entry.path);
  assert.ok(entry.bytes>0,'Missing file-size evidence for '+entry.id);
- assert.ok(entry.fileSha,'Missing Git blob identity for '+entry.id);
+ assert.match(entry.fileSha,/^[a-f0-9]{40}$/,'Missing Git blob SHA-1 for '+entry.id);
+ const bytes=readFileSync(fileUrl);
+ assert.equal(bytes.byteLength,entry.bytes,'Catalog byte count differs from the local GLB: '+entry.id);
+ assert.equal(bytes.subarray(0,4).toString('ascii'),'glTF','Invalid GLB magic header: '+entry.id);
+ assert.equal(bytes.readUInt32LE(8),bytes.byteLength,'GLB header length differs from the local file size: '+entry.id);
+ const actualGitBlobSha=createHash('sha1')
+  .update('blob '+bytes.byteLength+'\\0')
+  .update(bytes)
+  .digest('hex');
+ assert.equal(entry.fileSha,actualGitBlobSha,'Catalog Git blob SHA-1 does not match the actual GLB bytes: '+entry.id);
 }
 for(const missing of ['muscles','organs','skin','blood_vessels','nerves','connective_tissue']){
  assert.ok(catalog.coverage.missingSystems.includes(missing),'Missing-system disclosure required: '+missing);
