@@ -132,7 +132,8 @@ try{
   assert.equal(await page.locator('#haldo-live-wallpaper').getAttribute('data-wallpaper'),'blue-galaxy-earthrise');
 
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.waitForFunction(()=>window.HalDo.LiveWallpaper.isMotionEnabled()===false);
+  await page.waitForFunction(()=>window.HalDo.LiveWallpaper.isMotionEnabled()===false&&
+    document.documentElement.classList.contains('haldo-wallpaper-static'),null,{timeout:5000});
   assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('haldo-wallpaper-static')),true,
     'Reduced-motion preference must disable background movement.');
   await trigger.click();
