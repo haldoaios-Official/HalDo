@@ -131,7 +131,7 @@ try{
   assert.deepEqual(pageErrors,[]);
 
   console.log('PASS GitHub Pages main index loaded: '+baseURL);
-  console.log('PASS live Anatomy runtime, 179-entry catalog and empty landmark template were published.');
+  console.log('PASS live Anatomy runtime, 179-entry catalog and empty-coordinate template with glTF meter evidence were published.');
   console.log('PASS live Anatomy app opened through its pinned HalDo launcher; unregistered skull stays hidden.');
   console.log('PASS live landmark editor exposes three manual pairs, standard-based meter units, and a visible 3D canvas.');
   console.log('RESULT HalDo Anatomy Pages smoke test passed.');
