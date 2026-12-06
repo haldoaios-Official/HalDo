@@ -45,6 +45,26 @@
       ]
     }
   ],
+  "coordinateFrame": {
+    "schema": "haldo-coordinate-frame/v1",
+    "status": "source-prepared-not-cross-registered",
+    "unit": "m",
+    "upAxis": "+Y",
+    "sourceUnit": "mm",
+    "sourceUpAxis": "+Z",
+    "handedness": "not-independently-verified",
+    "transformConvention": "row-major; column-vector; p_prepared = M * p_source",
+    "sourceToPreparedMatrix": [
+      0.001, 0, 0, 0,
+      0, 0, 0.001, 0.0781112,
+      0, -0.001, 0, -0.1,
+      0, 0, 0, 1
+    ],
+    "transformApplied": true,
+    "sourceRevision": "5bb5713aab18d7fe9380c3339eb09f173491ea06",
+    "converterExpression": "[x_mm * 0.001, z_mm * 0.001 + 0.0781112, -y_mm * 0.001 - 0.1]",
+    "registrationTarget": null
+  },
   "sourceMetadata": {
     "repository": "slorksmo/Human-Atlas",
     "revision": "5bb5713aab18d7fe9380c3339eb09f173491ea06",
