@@ -52,7 +52,7 @@ The pinned Human-Atlas revision is `slorksmo/Human-Atlas@5bb5713aab18d7fe9380c33
 
 The pinned source manifests contain a male BodyParts3D 4.0 edition (2,234 parts, 15 chunks) and a female HRA edition (1,220 parts, 15 chunks). The female taxonomy keeps groups such as `borrowed`, `donor-muscle` and `pregnancy` separate.
 
-The HalDo adapter reads these already-prepared XYZ positions into `Float32Array`, validates finite values and declared source bounds, and passes the positions directly to Three.js `BufferGeometry`. It does not itself apply another axis/unit conversion or a transformation to the 179-GLB coordinate frame. The original source frames and exact preparation steps are described by the pinned upstream code, but the HalDo manifests do not yet expose them as a complete machine-readable coordinate-frame contract (including handedness, origin semantics, and transformation provenance).
+The HalDo adapter reads these already-prepared XYZ positions into `Float32Array`, validates finite values and declared source bounds, and passes the positions directly to Three.js `BufferGeometry`. It does not itself apply another axis/unit conversion or a transformation to the 179-GLB coordinate frame. The staged isolated male C1 package now records a machine-readable `coordinateFrame` contract: prepared metres/+Y, original millimetres/+Z, the exact row-major affine source-to-prepared matrix, pinned source revision and converter expression. `handedness` remains explicitly `not-independently-verified`; the metadata does not claim a cross-source registration. The full upstream male/female manifests remain source manifests and are validated without injecting this C1 package's frame declaration into them.
 
 The staged C1 fixture `FJ3176 / FMA12519` has the following BodyParts3D 4.0 bounds:
 
@@ -68,6 +68,19 @@ When a selected Human-Atlas system is shown, `haldo-anatomy.js` builds one paren
 
 The single-model viewer replaces its current object when another GLB or Human-Atlas system is loaded. It does not currently overlay the Human-Atlas group and the assembled 179-GLB skeleton in one common scene. Consequently, successful rendering of both sources in separate viewer routes is **not** evidence that their coordinate frames coincide.
 
+
+### 2.2 HalDo prepared-frame metadata (staged C1 package)
+
+The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coordinateFrame` schema `haldo-coordinate-frame/v1` with status `source-prepared-not-cross-registered`. Its row-major, column-vector matrix is:
+
+```text
+[0.001, 0,     0,      0]
+[0,     0,     0.001,  0.0781112]
+[0,    -0.001, 0,     -0.1]
+[0,     0,     0,      1]
+```
+
+This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, finite affine matrix, pinned 40-character source revision and converter expression. It rejects a status that claims `registered-to-179-glb` and rejects malformed matrices. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
 ## 3. What the current CI actually proves
 
 The two successful Actions runs on PR #84 runtime commit `42d05fcc421970e446341bde8d92e75e72d2fede` are:
