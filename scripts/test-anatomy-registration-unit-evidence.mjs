@@ -44,6 +44,7 @@ const target=inspectGlb('target');
 assert.notEqual(source.gitBlobSha,target.gitBlobSha);
 assert.equal(template.landmarks.length,3);
 assert.ok(template.landmarks.every(item=>item.sourceCoordinate===null&&item.targetCoordinate===null));
+assert.ok(template.landmarks.every(item=>item.sourceMeasurementType===null&&item.targetMeasurementType===null));
 assert.ok(template.landmarks.every(item=>item.correspondenceStatus==='pending_expert_confirmation'));
 assert.equal(template.annotation.status,'pending');
 assert.equal(template.application.allowed,false);
