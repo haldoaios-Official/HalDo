@@ -348,10 +348,10 @@
           state.activities.forEach(function (x) { rows.push([new Date(x.createdAt).toISOString(),x.type,x.title,x.amount,x.unit]); });
           function csvCell(value) {
             var text = String(value == null ? '' : value);
-            if (/^[\\t\\r\\n ]*[=+@-]/.test(text)) text = "'" + text;
+            if (/^[\t\r\n ]*[=+@-]/.test(text)) text = "'" + text;
             return '"' + text.replace(/"/g,'""') + '"';
           }
-          var csv = rows.map(function (row) { return row.map(csvCell).join(';'); }).join('\\r\\n');
+          var csv = rows.map(function (row) { return row.map(csvCell).join(';'); }).join('\r\n');
           download('haldo-fitness-aktivitaeten.csv','\ufeff' + csv,'text/csv;charset=utf-8');
           setStatus('Aktivitäts-CSV wurde heruntergeladen.');
         }
