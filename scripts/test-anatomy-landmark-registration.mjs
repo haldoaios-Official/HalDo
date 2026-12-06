@@ -107,6 +107,13 @@ const missingSurfaceSemantics = syntheticDocument();
 missingSurfaceSemantics.landmarks[0].sourceMeasurementType = null;
 assert.throws(() => solveRigidRegistration(missingSurfaceSemantics), /raw single surface hits are not accepted/);
 
+const rawSurfaceHitOnly = syntheticDocument();
+rawSurfaceHitOnly.landmarks[0].sourceCoordinate = null;
+rawSurfaceHitOnly.landmarks[0].sourceMeasurementType = null;
+rawSurfaceHitOnly.landmarks[0].sourceSurfaceHitCoordinate = [1, 2, 3];
+rawSurfaceHitOnly.landmarks[0].sourceSurfaceHitType = 'single_surface_hit_not_center_or_centroid';
+assert.throws(() => solveRigidRegistration(rawSurfaceHitOnly), /must contain exactly three finite numeric coordinates/);
+
 const unconfirmed = syntheticDocument();
 unconfirmed.landmarks[0].correspondenceStatus = 'pending_expert_confirmation';
 assert.throws(() => solveRigidRegistration(unconfirmed), /expert-confirmed/);
