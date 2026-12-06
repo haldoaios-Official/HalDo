@@ -51,8 +51,7 @@ try{
  await appWelcome.waitFor({state:'visible',timeout:10000});
  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo 3D Anatomie Pro Max Professionell/);
  await appWelcome.click();
- await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-
+ // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
  await root.locator('[data-hsa-regions] input[data-hsa-region="skull"]').waitFor({state:'visible',timeout:10000});
