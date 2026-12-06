@@ -43,6 +43,7 @@ for(let attempt=0;attempt<36;attempt++){
       runtime.includes('data-hsa-local-skull')&&
       runtime.includes('data-hsa-landmarks')&&
       runtime.includes('captureLandmarkIntersection')&&
+      runtime.includes('single_surface_hit_not_center_or_centroid')&&
       runtime.includes('state.localSkullGroup.add(gltf.scene)')&&
       runtime.includes('localSkullGroup.worldToLocal')&&runtime.includes('assembly.worldToLocal')&&
       catalog?.entries?.length===179&&skullFrames.length===1&&skullFrames[0].id==='skull'&&
