@@ -83,7 +83,11 @@ try{
   await root.locator('[data-fit-action="save-workout"]').click();
   await page.waitForFunction(()=>window.HalDo.Fitness.summary().activities===2,null,{timeout:10000});
   assert.match(await root.locator('[data-fit-status]').innerText(),/Trainingseinheit gespeichert/);
-  pass('Training plan, duration and note are saved as a real activity record.');
+  assert.equal(await root.locator('[data-fit-activity-note]').first().innerText(),'Notiz: =SUM(1,1)');
+  const workoutRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_fitness:state')||'{}').activities.find(x=>x.type==='workout'));
+  assert.equal(workoutRecord.title,'Ganzkörper');
+  assert.equal(workoutRecord.note,'=SUM(1,1)');
+  pass('Training plan, duration and note are saved as separate fields and rendered as safe text.');
 
   await root.locator('[data-fit-tab="steps"]').click();
   await root.locator('#fit-step-add').fill('1200');
