@@ -20,9 +20,9 @@ export const PROFILE_CATALOG = Object.freeze({
     scope: 'bones_only',
     units: 'not_verified',
     coordinateFrame: 'profile_specific_source_body_coordinates',
-    provenance: 'sampled_glbs_include_blender_exports; at least the inspected left coxal declares adapted_from adult_male',
+    provenance: 'three inspected samples (left_coxal, right_femur, left_clavicle) declare Blender visual adaptations from adult_male; sample-only finding',
     validation: 'not_independently_validated',
-    note: '179 gleichnamige GLB-Teile vorhanden. Gleiche Dateinamen belegen keine unabhängige weibliche Stichprobe oder validierte Morphometrie. Der geprüfte Coxal-GLB dokumentiert eine visuelle Proportionsanpassung aus adult_male; diese Aussage darf ohne Einzelprüfung nicht auf alle Dateien verallgemeinert werden.'
+    note: '179 gleichnamige GLB-Teile vorhanden. Drei geprüfte Stichproben (left_coxal, right_femur, left_clavicle) dokumentieren Blender-Exporte mit profileId adult_female, adapted_from adult_male und visueller Proportionsanpassung; jede Aussage bleibt auf die jeweilige Stichprobe begrenzt. Keine unabhängige weibliche Stichprobe oder validierte Morphometrie.'
   }),
   infant: Object.freeze({
     label: 'Säuglingsprofil (keine bestätigten Assets vorhanden)',
@@ -40,7 +40,7 @@ export const PROFILE_CATALOG = Object.freeze({
     available: false,
     assetCount: 0,
     scope: 'not_provided',
-    note: 'models/neonate/ existiert nicht. Es gibt keinen freigegebenen Neugeborenen-Ganzkörperdatensatz.'
+    note: 'models/neonate/ existiert nicht. Zwei geprüfte GLBs im baby.glb-Verzeichnis tragen zwar profileId neonate, dokumentieren aber zugleich adapted_from adult_male und eine visuelle Blender-Proportionsanpassung; das ist kein unabhängig modellierter oder validierter Neugeborenen-Datensatz.'
   })
 });
 
