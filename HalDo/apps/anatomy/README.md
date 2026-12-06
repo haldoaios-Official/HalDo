@@ -9,6 +9,10 @@
 - Ein Kompatibilitätsaufruf aus älteren Anatomie-Einstiegen kann die eigenständige Arztbuch-App öffnen; er enthält keine Arztbuch-Datenlogik.
 - Die vorhandenen GLBs werden am bestehenden Repository-Pfad geladen; die Quelldateien werden nicht dupliziert oder verschoben.
 
+## Abgrenzung zum Arztbuch
+
+Das Arztbuch ist eine eigenständige App unter `HalDo/apps/arztbuch/`. Die Anatomie-App stellt dafür keine zweite Tresor-, Patienten- oder Falldatenimplementierung bereit.
+
 ## Neuer nachgewiesener Funktionsumfang – Knochenreferenz
 
 - `models/skeleton-catalog.json` katalogisiert alle **179 direkten erwachsenen männlichen GLB-Dateien** unter `models/adult_male/`.
