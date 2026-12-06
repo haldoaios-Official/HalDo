@@ -9873,6 +9873,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     namedCoreApps:H.Registry && H.Registry.featured ? H.Registry.featured.length : 0,
     communication:{ email:'O', chat:'O', videoCalls:'V', phone:'V' },
     getCategoryApps:key => namedForCategory(key),
+    getConfiguredCategoryIds(){
+      return Array.from(new Set(Object.values(categoryApps).reduce((all, ids) => all.concat(ids || []), [])));
+    },
+    getUnresolvedCategoryIds(){
+      const registered = new Set((H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : [])
+        .filter(app => app && typeof app.id === 'string').map(app => app.id));
+      return this.getConfiguredCategoryIds().filter(id => !registered.has(id));
+    },
     getStatus(){
       return {
         version:this.version,
