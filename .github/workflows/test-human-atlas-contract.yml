@@ -1,0 +1,32 @@
+name: Human-Atlas source manifest contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'HalDo/apps/anatomy/human-atlas-adapter.js'
+      - 'scripts/test-human-atlas-adapter.mjs'
+      - '.github/workflows/test-human-atlas-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-manifest-contract:
+    name: Validate pinned male and female source manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check adapter syntax
+        run: node --check HalDo/apps/anatomy/human-atlas-adapter.js
+      - name: Validate real sample and both complete pinned source manifests
+        run: node scripts/test-human-atlas-adapter.mjs
+      - name: Audit SHA-256 and raw/gzip equivalence for all 30 source chunks
+        run: node scripts/audit-human-atlas-chunks.mjs
