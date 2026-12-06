@@ -473,7 +473,7 @@ Die Integration erhält eigene Contracts für alle 179 lokalen Pfade, eindeutige
 **Inventar:** `models/asset-inventory.json`  
 **Prüfskript:** `scripts/test-anatomy-asset-inventory.mjs`
 
-Der unveränderliche GitHub-Git-Tree-Snapshot von Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` war vollständig (nicht abgeschnitten) und enthält genau **537 GLB-Dateien**. Davon liegen 536 unter `models/`; eine weitere GLB-Datei ist die separate Root-Referenz `female-base-mesh-base_female.glb`.
+Der unveränderliche GitHub-Git-Tree-Snapshot von Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` und Git-Tree-SHA `282a09909fe659e6768ff2ad0388fdf8604f8c8f` war vollständig (nicht abgeschnitten) und enthält genau **537 GLB-Dateien**. Davon liegen 536 unter `models/`; eine weitere GLB-Datei ist die separate Root-Referenz `female-base-mesh-base_female.glb`.
 
 | Pfadgruppe | Dateien | Tatsächliche Aussage |
 |---|---:|---|
