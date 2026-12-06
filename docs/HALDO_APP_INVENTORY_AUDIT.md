@@ -420,3 +420,14 @@ Ein vollständiger rekursiver Git-Tree-Snapshot von Main-Commit `a7f41879d0ac169
 Der neue Test `scripts/test-anatomy-asset-inventory.mjs` prüft alle 537 Git-Blob-SHAs und Dateigrößen auf dem echten Checkout und vergleicht die 179 männlichen Teile mit dem vorhandenen Skelettkatalog (Pfad/Größe/SHA/Region/Seite: 179/179). Er wird in der Anatomy-/Inventar-CI nach den Profile-/Skelett-Katalogverträgen ausgeführt.
 
 **Freigabegrenze:** Dies ist ein reproduzierbarer Repository-Datei-Inventarnachweis. Er ist keine GLB-Geometrieprüfung, keine Lizenzprüfung jeder Datei, keine medizinische Validierung und keine Vollkörperfreigabe. Der weiblich benannte Ordner, der baby.glb-Unterordner und die separate Rig-Datei bleiben als verschiedene Quellen-/Profilklassen erkennbar. `models/manifest.json` und `models/sources.json` werden erst auf Basis einer assetgenauen Provenienzprüfung erstellt.
+
+
+## 22. Anatomie: sechs eingebettete GLB-Provenienzstichproben (06.12.2026)
+
+Der GLB-JSON-Chunk wurde für sechs Dateien ausgelesen und wird im vorhandenen Anatomy-Inventar-CI reproduzierbar geprüft:
+
+- drei Dateien im weiblich benannten Ordner deklarieren Blender-Visualadaptionen aus `adult_male`, nicht validierte unabhängige weibliche Präparate;
+- zwei Dateien im `baby.glb/`-Verzeichnis deklarieren `profileId: neonate`, dokumentieren aber zugleich `adapted_from: adult_male` und eine visuelle Anpassung, die ausdrücklich kein validiertes Präparat oder morphometrisches Modell ist;
+- die männliche `left_coxal.glb`-Stichprobe dokumentiert `mirrored_from_right: true`.
+
+Der Befund bleibt auf die sechs Proben begrenzt. Die übrigen 531 GLBs sind nicht im JSON-Chunk geprüft; die Geometrie-/Draco-Payload wurde nicht dekodiert. Das weibliche Profil bleibt nicht unabhängig validiert; Neonate bleibt nicht bereitgestellt. Kein neues Koordinaten- oder Anatomie-Release wird hieraus abgeleitet.
