@@ -76,6 +76,8 @@ try{
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
   assert.equal(await page.locator('.hgal-root [data-hgal-open]').count(),1);
+  assert.match(await root.locator('.hgal-card .hgal-name').first().innerText(),/\\.png$/,
+    'A migrated PNG must retain the .png extension instead of being renamed to .jpg.');
   assert.equal(await page.evaluate(()=>window.localStorage.getItem('haldo_photos_v1')),null,
     'Legacy camera data should be removed only after successful IndexedDB migration.');
   pass('Legacy HalDo Camera data URLs migrate into the local gallery and are removed from localStorage after success.');
