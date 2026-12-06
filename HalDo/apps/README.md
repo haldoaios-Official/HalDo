@@ -4,6 +4,7 @@ Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jede
 
 Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordner selbst im Repository unter `HalDo/apps/` liegt, lauten die tatsächlichen Script-URLs in `index.html` `./HalDo/apps/<app-id>/<datei>.js` (nicht `./apps/...`). Gemeinsame Root-Dateien wie `project-catalog.json` und `app-acceptance-evidence.json` bleiben dagegen direkt neben `index.html`.
 
+- `arztbuch/` – eigenständiges verschlüsseltes Arztbuchmodul (v154.3.0); bestehender AES-GCM-Tresor und Daten-Key bleiben stabil
 - `music-studio-pro/` – Musikstudio und lokale Projekt-Portabilität
 - `video-studio-pro/` – Videostudio
 - `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose
@@ -31,7 +32,9 @@ Der Android-Probe-Code befindet sich außerhalb der Browser-App-Module unter `Ha
 
 
 
-**3D Anatomie:** Der kanonische App-Ordner ist `HalDo/apps/anatomy/`; `haldo-anatomy.js` ist die einzige aktive Implementierung und wird synchron an der bisherigen Stelle aus der Haupt-Shell geladen. Das Modul erhält den Arztbuch-Einstieg als Legacy-Kompatibilitätsalias; ein separates kanonisches Arztbuch-Modul ist damit noch nicht hergestellt. Die aktive Anatomie zeigt derzeit nur 11 ausgewählte Wirbelsäulen-Knochenmodelle; Organ-Karten sind Text. Vollständige Körper-, Organ-, Weichteil-, weibliche sowie altersgerechte Profile und Lizenzmanifest bleiben offen.
+**Arztbuch:** Die kanonische aktive App-Quelle liegt jetzt unter `HalDo/apps/arztbuch/haldo-arztbuch.js`. Die Haupt-Shell lädt sie nach dem bestehenden v154-Kern. Der verschlüsselte Tresor verwendet weiter `haldo_v154_arztbuch_encrypted_vault`; die Legacy-Root-Datei `arztbuch.js` wird nicht als zweite aktive Implementierung geladen. Die vorhandenen Vault-/Patienten-/Falltests bleiben verpflichtend.
+
+**3D Anatomie:** Der kanonische App-Ordner ist `HalDo/apps/anatomy/`; `haldo-anatomy.js` ist die einzige aktive Implementierung und wird synchron an der bisherigen Stelle aus der Haupt-Shell geladen. Die Anatomie zeigt derzeit die ausgewiesenen Teilmodelle und ausgewählte Human-Atlas-Strukturen; vollständige Körper-, Organ-, Weichteil-, weibliche sowie altersgerechte Profile und das abschließende Lizenzmanifest bleiben offen.
 
 ## Weitere Fach-Masterpläne
 

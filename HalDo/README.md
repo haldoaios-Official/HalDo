@@ -7,6 +7,7 @@ Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module.
 | App | Aktive Quelle | Laufzeit-Einbindung |
 |---|---|---|
 | HalDo Musik Studio Pro | `apps/music-studio-pro/` | `index.html` lädt Musikstudio, Portabilitätsservice und den lokalen ZIP-Worker |
+| HalDo Arztbuch Pro Max Professional | `apps/arztbuch/haldo-arztbuch.js` | `index.html` lädt den bisherigen verschlüsselten v154.3.0-Tresor als eigenständiges Modul; vorhandener Speicher-Key und Legacy-Datenformat bleiben erhalten |
 | HalDo Video Studio Pro | `apps/video-studio-pro/` | `index.html` lädt das eigenständige Videostudio-Modul |
 | HalDo System Center Pro | `apps/system-center/` | `index.html` lädt das eigenständige System-Center-Modul |
 | HalDo Jarvis AI Pro Max | `apps/jarvis/` | `index.html` lädt das eigenständige Jarvis-Modul |
