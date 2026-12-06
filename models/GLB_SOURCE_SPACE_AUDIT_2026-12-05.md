@@ -159,3 +159,14 @@ Not completed by this audit:
 - Runtime adapter implementation, visual browser verification, or app acceptance tests.
 
 **Status: source-space investigation recorded; anatomical registration NOT certified; runtime integration NOT released.**
+
+
+## 9. Runtime-Schutz gegen das Vermischen des Schädel-Quellraums (06.12.2026)
+
+Der Katalogeintrag `skull` ist ausdrücklich mit `coordinateFrame: local-unregistered` markiert. Grundlage ist der dokumentierte lokale Y-Bereich des Schädel-GLB gegenüber dem Körperrahmen der untersuchten C1-/Rumpfknochen. Diese Kennzeichnung gilt nur für `models/adult_male/skull.glb`; sie wird nicht auf den Unterkiefer oder andere Teile übertragen.
+
+Der Runtime-Viewer lädt das Schädel-GLB weiterhin aus demselben lokalen Assetpfad und zählt es im Gesamtinventar mit. Die Szene wird jedoch in eine eigene Three.js-Gruppe außerhalb der zusammengesetzten Körpergruppe geladen. Die separate Ansicht ist standardmäßig ausgeblendet und kann ausschließlich als isolierte Vorschau aktiviert werden. Währenddessen sind die Körperrahmen-Regionen gesperrt; Kamera-Fit und Picking verwenden nur die aktive Quellraumgruppe. Beim Verlassen werden die vorherigen Sichtbarkeitseinstellungen wiederhergestellt.
+
+`mandible.glb` bleibt im Körperrahmen. Kein Schädel-Offset, keine Rotation, keine Skalierung und keine Transformationsmatrix wurden aus Bounding-Boxen geschätzt oder in die GLB-Daten geschrieben.
+
+**Verifikationsgrenze:** Das trennt zwei belegbar unterschiedliche Quellräume sicher voneinander; es registriert den Schädel nicht anatomisch. Für eine spätere Überlagerung fehlen weiterhin extrahierte/annotierte Landmarken (Foramen magnum und beidseitige Okzipitalkondylen), ihre Gegenkorrespondenzen, eine unabhängig geprüfte starre Transformation und dokumentierte Residuen. Bis dahin bleibt der Schädel separat.
