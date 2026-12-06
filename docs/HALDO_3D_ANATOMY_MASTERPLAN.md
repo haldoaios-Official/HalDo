@@ -564,13 +564,41 @@ Der zusammengesetzte 3D-Viewer enthält jetzt einen eigenen, zunächst eingeklap
 - Die Zielaufnahme wird auf Meshes aus `c1_atlas.glb` begrenzt und mit `assembly.worldToLocal()` im vorhandenen adult-male-Körperreferenzrahmen gespeichert.
 - Im Aufnahmemodus fragt der Raycaster ausschließlich die Meshes des gerade erwarteten Assets ab. Ein Treffer auf einem anderen Körperteil kann daher keine Zielmessung überdecken oder versehentlich als C1-Punkt übernommen werden.
 - Jede Aufnahme protokolliert Messmethode, Mesh-UUID/-Name, Zeitstempel und Koordinatenrahmen als Provenienzfeld. Die Koordinaten werden als 3D-Zahlenvektor gespeichert; es wird nicht gerundet oder geschätzt.
-- Die drei Landmark-Paare bleiben Kandidaten. Ziel-ID, annotierende Person, Prüferangabe, Korrespondenzbestätigung sowie Quellen-/Zieleinheiten und die jeweiligen Belege müssen manuell eingetragen werden.
+- Die drei Landmark-Paare bleiben Kandidaten. Ziel-ID, annotierende Person, Prüferangabe und fachliche Korrespondenz müssen manuell bestätigt werden. Die linearen Einheiten sind nach glTF 2.0 §3.4 auf m festgelegt und in der Oberfläche schreibgeschützt; diese Normeinheit ist keine Prüfung der biologischen Größenkalibrierung.
 - JSON-Export und -Import sind vorhanden. Der Import prüft Schema, GLB-Pfad, Quell-SHA, Ziel-SHA, Koordinatenrahmen, Landmark-IDs und endliche 3D-Vektoren. Eine importierte Datei kann niemals `application.allowed: true` setzen.
 
 ### Browsernachweis und Grenzen
 
-Der Chromium-Test in `scripts/test-anatomy-skeleton-browser.mjs` hat auf Main-Commit `5da19a3a86a50eb143a4b26202468fd9afa75623` den Landmark-Editor geöffnet, eine tatsächliche Mesh-Oberflächenmessung für Quelle und Ziel aufgenommen, die numerischen Koordinaten im JSON-Export geprüft und den Import-Rundlauf verifiziert. Er bestätigt außerdem, dass Einheiten leer bleiben, eine einzelne Paarung den Annotationsstatus nicht auf vollständig setzt und die Transformationsanwendung gesperrt bleibt. Ein erster Durchlauf deckte auf, dass der Viewer beim Öffnen des Editors die Canvas-Höhe auf null reduzieren konnte; die anschließende Layoutkorrektur wurde im erneuten Browserlauf mit sichtbarer 3D-Fläche bestätigt.
+Der Chromium-Test in `scripts/test-anatomy-skeleton-browser.mjs` hat tatsächliche Mesh-Oberflächenmessungen für Quelle und Ziel aufgenommen, numerische Koordinaten exportiert und den JSON-Rundlauf verifiziert. Die aktualisierte Regression prüft zusätzlich die schreibgeschützte Normeinheit m, identische Quellen-/Zielnachweise und die Ablehnung eines manipulierten Imports mit mm. Eine einzelne Paarung setzt den Annotationsstatus nicht auf vollständig; die Transformationsanwendung bleibt gesperrt. Der Browserlauf prüft außerdem, dass die 3D-Canvas beim Öffnen des Editors sichtbar bleibt.
 
-Commit `4187ebb3484fbb27463f573749eaa6d60016f070` begrenzt zusätzlich die Raycast-Wurzeln auf das aktive Quell- oder Zielmesh. Der öffentliche GitHub-Pages-Smoke-Test wurde in `scripts/test-anatomy-pages.mjs` erweitert, um die Live-Veröffentlichung des Editors, drei leere Kandidatenpaare, unbekannte Einheiten und eine sichtbare 3D-Canvas nachzuweisen. Die Pages-Prüfung dieses letzten Härtungsschritts ist nach dem zugehörigen Main-Push separat maßgeblich.
+Commit `4187ebb3484fbb27463f573749eaa6d60016f070` begrenzt zusätzlich die Raycast-Wurzeln auf das aktive Quell- oder Zielmesh. Der öffentliche GitHub-Pages-Smoke-Test in `scripts/test-anatomy-pages.mjs` prüft die Veröffentlichung des Editors, drei leere Kandidatenpaare, die schreibgeschützte glTF-Meterangabe und die sichtbare 3D-Canvas. Die Pages-Prüfung des letzten Härtungsschritts bleibt nach dem zugehörigen Main-Push maßgeblich.
 
-**Kein Anatomie-Freigabestatus:** Die Oberflächenpunkte werden zwar technisch aus den Meshes gemessen, aber ihre anatomische Bedeutung ist damit nicht bewiesen. Es gibt weiterhin keine belegte GLB-Einheit, keine unabhängige Bestätigung der drei anatomischen Korrespondenzen, keine abgeschlossene Residuenbewertung und keine unabhängige Expertenabnahme. Die Vorlage kann daher für die echte Registrierung weiterhin nicht durch den Solver laufen; eine Matrix wird weder auf die Quelldateien noch auf den Viewer angewendet.
+**Kein Anatomie-Freigabestatus:** Die Einheiten m sind für die beiden fest gepinnten GLB-2.0-Dateien normativ begründet; die Norm garantiert jedoch nicht, dass die anatomischen Modelle morphometrisch korrekt oder biologisch maßstabsgetreu erstellt wurden. Die Oberflächenpunkte sind technische Mesh-Treffer, ihre anatomische Bedeutung ist damit nicht bewiesen. Es fehlen eine unabhängige Bestätigung der drei anatomischen Korrespondenzen, eine abgeschlossene Residuenbewertung und eine unabhängige Expertenabnahme. Der Solver bleibt deshalb für diese leere Vorlage gesperrt; eine Matrix wird weder auf Quelldateien noch auf den Viewer angewendet.
+
+
+## 22. Normative Meter-Einheiten für die exakten Schädel-/C1-GLBs (07.12.2026)
+
+### Format- und Assetnachweis
+
+Die fehlende explizite units-Property in den GLB-JSON-Metadaten bedeutete nicht, dass glTF keine definierte Längeneinheit hat. Abschnitt 3.4 der offiziellen Khronos-glTF-2.0-Spezifikation legt normativ fest: Alle linearen Distanzen sind Meter. Die Regel ist Teil des Formatvertrags und kein aus Bounding-Boxen oder einer meter-like-Größenordnung abgeleiteter Schätzwert.
+
+Für die zwei Dateien, die der Schädel-zu-C1-Registrierungsvorlage zugrunde liegen, wurden die vollständigen Dateibytes separat gelesen und geprüft:
+
+| Rolle | Asset | GLB-Container | glTF asset.version | Byte-Länge | Git-Blob-SHA-1 |
+|---|---|---:|---|---:|---|
+| Quelle | models/adult_male/skull.glb | 2 | 2.0 | 8,959,044 | fc52a209894492a4824bae93b7274070ee89572f |
+| Ziel | models/adult_male/c1_atlas.glb | 2 | 2.0 | 9,356 | b8da36b649f7254079a661b18876b58b816fb991 |
+
+Bei beiden Dateien stimmten GLB-Magic, Container-Version, deklarierte Dateilänge, JSON-Chunk und glTF-Assetversion; die SHA-1-Werte stimmen mit den bereits in der Registrierungsvorlage gepinnten Git-Blob-IDs überein. Damit wird für genau diese beiden glTF-2.0-Assets die lineare Koordinateneinheit m verwendet. Die Vorlage hält für Quelle und Ziel denselben Wortlaut des Normnachweises fest.
+
+### Laufzeit- und Importhärtung
+
+- Die Vorlagenfelder source.units und target.units sind auf m gesetzt; der zugehörige Nachweis nennt Khronos glTF 2.0 §3.4 und die exakten Asset-Identitäten.
+- Die Einheiten- und Nachweisfelder sind im Landmark-Editor schreibgeschützt.
+- Der JSON-Import muss Einheiten und Nachweistext exakt mit der geladenen Vorlage abgleichen. Ein manipuliertes mm-Dokument wird abgewiesen.
+- scripts/test-anatomy-registration-unit-evidence.mjs liest beide GLBs im CI-Checkout erneut, prüft Header/JSON/Assetversion und berechnet die Git-Blob-SHA-1 direkt aus den Binärbytes.
+- Solver- und Browserregression prüfen weiter, dass Koordinaten und anatomische Korrespondenzen leer bleiben, bis sie manuell erfasst bzw. unabhängig bestätigt sind.
+
+### Fachliche Grenze
+
+Die glTF-Norm bestimmt, wie ein konformes Asset numerische lineare Koordinaten interpretiert. Sie beweist nicht, dass der Urheber die anatomische Vorlage korrekt skaliert hat, dass die Knochen morphometrisch validiert sind oder dass ein Landmark-Treffer tatsächlich das anatomisch richtige Zentrum/Fazettenareal repräsentiert. Die beiden exakten Assets erhalten daher die Einheit m; eine biologische Größenkalibrierung, anatomische Registrierung, klinische Eignung oder Freigabe wird dadurch nicht behauptet. Die restlichen 177 GLB-Teile des Knochenkatalogs werden durch diesen gezielten Schädel-/C1-Nachweis nicht automatisch mitvalidiert.
