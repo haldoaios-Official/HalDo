@@ -63,3 +63,13 @@ Die gemeinsame Architektur für Welcome, persönliche Bilder und Avatare, Voice 
 
 
 Der aktuelle Ordner-/Script-Pfadbestand und die behobenen Fehlordner sind im [Repository-Struktur-Audit](./docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md) festgehalten.
+
+
+## 📚 Vollständige A–Z-App-Liste und Projektgedächtnis
+
+- [HalDo A–Z Produktkatalog – alle geplanten, gewünschten und registrierten Apps](./docs/HALDO_AZ_PRODUCT_CATALOG.md)
+- [Maschinenlesbarer A–Z-Katalog (JSON)](./haldo-az-product-catalog.json)
+- [Verbindliche App-Abnahme und Qualitätsfreigabe](./docs/HALDO_APP_ACCEPTANCE_GATE.md)
+- [Produkt-Roadmap und Ideenregister](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)
+
+Die 375 A–Z-Plätze sind das langfristige Ziel, nicht 375 bereits fertige Apps. Jede App wird erst nach realen Kernabläufen und überprüfbaren Abnahmen als fertig geführt.

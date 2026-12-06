@@ -768,3 +768,12 @@ Keine dieser Planergänzungen ist ein Nachweis, dass die genannten offenen Funkt
 Der konkrete Ordner-/Script-Pfad-Audit ist in [docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md](./docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md) dokumentiert. Die Haupt-Shell bleibt die Root-`index.html`; migrierte App-Quellen liegen unter `HalDo/apps/<app-id>/` und werden von ihr über `./HalDo/apps/<app-id>/...` geladen. Gemeinsam genutzte Katalog-/Acceptance-Dateien bleiben im Repository-Root.
 
 Am 04.12.2026 wurde eine byteidentische Fehlkopie unter `HalDo-main/js/` entfernt, der Projektkatalog konsistent auf 831 Einträge angepasst, falsche `./apps/...`-Verweise in App-Readmes/Testvertrag berichtigt und die doppelte A–Z-Integrationssektion in der Root-README bereinigt. PR #68 und #69 sind die tatsächlich gemergten Medien-/Core-Ordner-Migrationen. Die ältere Jarvis-Migration PR #71 und die ältere Fitness-Migration PR #70 bleiben geschlossen/unmerged; PR #72 bleibt bis zu einem echten Chromium-/CI-Nachweis Draft. Nicht migrierte Root-/Inline-Apps werden nicht pauschal verschoben oder gelöscht.
+
+
+## 24. Zentraler A–Z-Produktkatalog und dauerhaftes Projektgedächtnis (06.12.2026)
+
+Der verbindliche, vollständige Navigationsindex für alle geplanten, gewünschten, registrierten und noch offenen Apps liegt ab sofort in [docs/HALDO_AZ_PRODUCT_CATALOG.md](./docs/HALDO_AZ_PRODUCT_CATALOG.md). Das maschinenlesbare Gegenstück liegt in [haldo-az-product-catalog.json](./haldo-az-product-catalog.json). Das JSON wird durch [scripts/test-az-product-catalog.mjs](./scripts/test-az-product-catalog.mjs) und den Workflow `Validate HalDo A-Z Product Catalog` auf Kategorien, Zielkapazität, App-IDs und Duplikate geprüft.
+
+Die Liste hält 26 Kategorien und 375 Sollplätze von den tatsächlich registrierten Apps getrennt. Im geprüften Quellstand ergeben sich 72 statische Basis-Apps und 19 dynamische Registry-Apps (91 Runtime-IDs), 134 eindeutige Kategorie-Zuordnungen, 43 geplante IDs ohne Runtime-Registry-Eintrag und 241 noch nicht einzeln benannte Sollplätze. Diese Kennzahlen sind keine Fertigstellungsquote.
+
+**Verbindliche Pflegepflicht:** Jede neue Nutzeridee, App, Funktion, Umbenennung, ID-Änderung, Modul-Migration und Abnahme wird im Markdown- und JSON-Katalog aktualisiert. Der Katalog ersetzt weder die technischen Detail-Roadmaps noch die commitgenauen Abnahmebelege; er verlinkt sie und verhindert konkurrierende App-Listen. Unbenannte Sollplätze bleiben unbenannt, bis eine echte Anforderung vorliegt.

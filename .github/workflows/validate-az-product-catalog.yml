@@ -1,0 +1,34 @@
+name: Validate HalDo A-Z Product Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'haldo-az-product-catalog.json'
+      - 'docs/HALDO_AZ_PRODUCT_CATALOG.md'
+      - 'scripts/test-az-product-catalog.mjs'
+      - '.github/workflows/validate-az-product-catalog.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'haldo-az-product-catalog.json'
+      - 'docs/HALDO_AZ_PRODUCT_CATALOG.md'
+      - 'scripts/test-az-product-catalog.mjs'
+      - '.github/workflows/validate-az-product-catalog.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-contract:
+    name: 26-category, 375-slot and unique-app catalog contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate full A-Z catalog and unique IDs
+        run: node scripts/test-az-product-catalog.mjs

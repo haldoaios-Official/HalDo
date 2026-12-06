@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const catalog=JSON.parse(fs.readFileSync(path.join(root,'haldo-az-product-catalog.json'),'utf8'));
+assert.equal(catalog.schemaVersion,1);
+assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
+
+const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+assert.deepEqual(catalog.categories.map(c=>c.code),letters);
+assert.equal(catalog.categories.length,26);
+assert.equal(catalog.categories.reduce((sum,c)=>sum+c.plannedSlots,0),375);
+assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
+
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
+assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,19);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,91);
+const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
+assert.equal(new Set(registryIds).size,91,'Registry IDs must be unique.');
+assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,91);
+
+const staticIds=catalog.categories.flatMap(c=>c.staticIds);
+assert.equal(staticIds.length,123);
+assert.equal(new Set(staticIds).size,123,'Static A-Z app IDs must not repeat.');
+const moduleIds=catalog.categories.flatMap(c=>c.moduleOwnedIds);
+const systemIds=catalog.categories.flatMap(c=>c.systemOwnedIds);
+assert.equal(moduleIds.length,10);
+assert.equal(systemIds.length,1);
+const mappedIds=staticIds.concat(moduleIds,systemIds);
+assert.equal(mappedIds.length,134);
+assert.equal(new Set(mappedIds).size,134,'All category assignments must be unique.');
+assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
+assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
+
+const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
+assert.equal(unresolved.length,43);
+assert.equal(new Set(unresolved).size,43);
+assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
+assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
+  'Every runtime Registry app must have exactly one primary A-Z category.');
+assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,43);
+assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,91);
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
+
+assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
+assert.equal(catalog.historicalCoreRequestedApps.normalizedNames.length,75);
+assert.equal(new Set(catalog.historicalCoreRequestedApps.normalizedNames).size,75);
+
+for(const app of catalog.explicitlyRequestedNewApps){
+  assert.ok(app.name&&app.status&&app.note,'Every additional requested app needs a name, status and scope.');
+}
+for(const category of catalog.categories){
+  assert.equal(new Set(category.staticIds.concat(category.moduleOwnedIds,category.systemOwnedIds)).size,
+    category.identifiedIds,'Category-local entries must be unique.');
+  for(const app of category.registeredApps)assert.ok(registryIds.includes(app.id));
+  for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
+}
+console.log('HalDo A-Z product catalog: PASS');
+console.log('26 categories / 375 planned slots / 91 runtime app IDs / 134 unique category mappings / 43 unresolved plans / 241 unspecified slots.');
