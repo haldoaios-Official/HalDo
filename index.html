@@ -13091,7 +13091,7 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'jarvis':'HalDo Jarvis Pro Max Professional','arztbuch':'HalDo Arztbuch Pro Max Professional','anatomy':'HalDo 3D Anatomie Pro Max Professional','ai':'HalDo AI Pro Max Professional','ki':'HalDo KI Pro Max Professional','cyborg':'HalDo Cyborg Pro Max Professional','robot':'HalDo Roboter Pro Max Professional','hologram':'HalDo Hologramm Pro Max Professional','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'HalDo 3D Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'HalDo 3D Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
@@ -13141,7 +13141,7 @@ root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · 
 applyPersona(root,readPersona());
 root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
 document.body.appendChild(root);
-var buttonEl=root.querySelector('button');
+var buttonEl=root.querySelector('.h161-button');
 buttonEl.addEventListener('click',function(){
 buttonEl.disabled=true;root.classList.add('h161-leaving');
 window.setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root);if(typeof onEnter==='function'){try{onEnter();}catch(error){console.error('[HalDo Welcome] App konnte nicht geöffnet werden:',error);if(typeof H.Notify==='function')H.Notify('App konnte nicht geöffnet werden: '+(error.message||error),'error');}}},460);
