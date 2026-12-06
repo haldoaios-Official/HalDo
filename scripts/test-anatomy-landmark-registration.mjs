@@ -16,7 +16,7 @@ assert.equal(template.landmarks.length, 3);
 assert.ok(template.landmarks.every(item => item.sourceCoordinate === null));
 assert.ok(template.landmarks.every(item => item.targetCoordinate === null));
 assert.equal(template.application.allowed, false);
-assert.throws(() => solveRigidRegistration(template), /annotation[.]status/); // \.units/);
+assert.throws(() => solveRigidRegistration(template), /annotation[.]status/);
 
 function syntheticDocument() {
   const source = [
