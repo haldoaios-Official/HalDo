@@ -180,8 +180,8 @@
       geometry.userData.humanAtlas={
         edition:edition,partId:part.id,name:part.name,conceptId:part.conceptId,
         system:part.system,sourceRepository:SOURCE_REPOSITORY,sourceRevision:SOURCE_REVISION,
-        dataset:EDITIONS[edition].dataset,licence:EDITIONS[edition].licence,
-        licenceUrl:EDITIONS[edition].licenceUrl,attribution:EDITIONS[edition].attribution,
+        dataset:EDITIONS[edition].dataset,scope:EDITIONS[edition].scope,limits:EDITIONS[edition].limits,
+        licence:EDITIONS[edition].licence,licenceUrl:EDITIONS[edition].licenceUrl,attribution:EDITIONS[edition].attribution,
         sourceCreditUrl:EDITIONS[edition].sourceCreditUrl,publicationUrl:EDITIONS[edition].publicationUrl,
         coordinateFrame:'original_source_manifest_coordinates',units:'not_declared',
         perPartTransformApplied:false,manifestBounds:part.bounds
@@ -243,8 +243,8 @@
     return {
       edition:edition,manifest:manifest,part:part,decoded:decoded,geometry:geometry,
       chunkBytes:chunk.bytes,chunkName:chunk.url.split('/').pop(),
-      sourceRevision:SOURCE_REVISION,dataset:config.dataset,licence:config.licence,
-      licenceUrl:config.licenceUrl,attribution:config.attribution,
+      sourceRevision:SOURCE_REVISION,dataset:config.dataset,scope:config.scope,limits:config.limits,
+      licence:config.licence,licenceUrl:config.licenceUrl,attribution:config.attribution,
       sourceCreditUrl:config.sourceCreditUrl,publicationUrl:config.publicationUrl
     };
   }
