@@ -476,7 +476,13 @@ function mount(root){
     );
     var raycaster=new THREE.Raycaster();
     raycaster.setFromCamera(pointer,state.camera);
-    var pickRoots=state.localFrameActive?[state.localSkullGroup]:state.assembly.children;
+    var pickRoots;
+    if(state.annotationMode){
+     var annotationPart=state.annotationMode==='source'?'skull':'c1_atlas';
+     pickRoots=state.meshesByPart.get(annotationPart)||[];
+    }else{
+     pickRoots=state.localFrameActive?[state.localSkullGroup]:state.assembly.children;
+    }
     var hits=raycaster.intersectObjects(pickRoots,true);
     if(hits.length){
      var mesh=hits[0].object;
