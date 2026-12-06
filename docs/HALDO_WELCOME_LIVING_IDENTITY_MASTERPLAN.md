@@ -232,3 +232,20 @@ Kein Modul baut diese Funktionen ein zweites Mal. Welcome, Avatar und Stimme wer
 Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein und weitere werden pro TTS-/STT-/UI-Funktion einzeln geprüft. Êzîdî-Kontext bleibt eine eigene Kultur-/Terminologieebene. Browserstimmen gelten nur dann als verfügbar, wenn die konkrete Stimme auf dem Gerät gefunden und erfolgreich abgespielt wurde. Die Web Speech API ist browserabhängig; `SpeechRecognition` ist laut MDN nicht Baseline und kann serverbasierte Verarbeitung nutzen: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition
 
 **Aktueller Wahrheitsstatus:** Welcome-/Goldener-Emblem-Grundlage vorhanden; persönliche Engel-/Human-Ableitungen und appübergreifende persönliche TTS-/Avatar-Abnahme offen.
+
+
+## 8. Begrüßungsrollen-Auswahl – Implementierungsstand 06.12.2026
+
+Die zentrale Welcome-Oberfläche erhält sechs getrennt auswählbare Rollen:
+- HalDo AI Pro Max Professional
+- HalDo KI Pro Max Professional
+- HalDo Jarvis Pro Max Professional
+- HalDo Cyborg Pro Max Professional
+- HalDo Roboter Pro Max Professional
+- HalDo Hologramm Pro Max Professional
+
+Die Auswahl wird lokal im Browser unter dem Schlüssel `haldo_welcome_persona` gespeichert und beim nächsten Welcome wiederhergestellt. Sie verändert die visuelle Farb-/Filterdarstellung des bestehenden persönlichen `logo.png`; das Originalbild bleibt unverändert.
+
+**Wichtige Funktionsgrenze:** Diese Rollenwahl ist noch kein sechsfaches Set fotorealistischer Figuren. Sie erzeugt weder einen neuen menschlichen Körper noch 3D-Rigging, Lippen-Synchronisation, Emotionserkennung oder autonome Agenten. Die persönliche Bildreferenz bleibt von der öffentlichen Repository-Veröffentlichung getrennt. Neue persönliche Bildableitungen dürfen erst nach expliziter Freigabe und mit getrennten Asset-Pfaden veröffentlicht werden.
+
+**Sprachgrenze:** Die Begrüßung und Auswahl allein beweisen keine dauerhaft lauschende Sprachassistenz. „HalDo“, „Hallo“ und ähnliche Aktivierungswörter, freie Dialoge, App-Aktionen und Aufgabenbearbeitung benötigen eine echte Speech-to-Text-/Intent-/KI-Backend-Pipeline, Berechtigungsdialog, sichtbaren Mikrofonstatus, Abbruchmöglichkeit und überprüfte Aktionen. Bis dahin wird keine vollständige Jarvis-Funktion behauptet.
