@@ -5,11 +5,11 @@
     "commit": "b5da7f4ae9466fd3aec55225dddc99e4467fb16c",
     "ref": "anatomy/assembled-skeleton-viewer-20261205"
   },
-  "fileCount": 834,
+  "fileCount": 835,
   "statusCounts": {
     "quality-tooling": 48,
     "documentation": 33,
-    "loaded-in-shell": 17,
+    "loaded-in-shell": 18,
     "repository-source": 165,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -5854,6 +5854,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 5604
+    },
+    {
+      "path": "HalDo/apps/gallery/haldo-gallery.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 24279
     }
   ]
 }
