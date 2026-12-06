@@ -630,7 +630,9 @@
       ? manifest.snapshot.runtimeCategorySnapshot : {};
     // Keep planned, unresolved raw category references from the audited snapshot,
     // but derive live Registry coverage from the current main-shell APIs.
-    var unresolvedCategoryIds = Number(categorySnapshot.unresolvedCategoryReferences) || 0;
+    var unresolvedCategoryIds = H.Master && typeof H.Master.getUnresolvedCategoryIds === 'function'
+      ? H.Master.getUnresolvedCategoryIds().length
+      : (Number(categorySnapshot.unresolvedCategoryReferences) || 0);
     var liveCategoryKeys = H.Registry && typeof H.Registry.getCategories === 'function'
       ? Object.keys(H.Registry.getCategories() || {}) : [];
     var livePlacements = liveCategoryKeys.reduce(function (all, key) {
