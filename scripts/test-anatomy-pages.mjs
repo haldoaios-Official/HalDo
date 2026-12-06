@@ -14,7 +14,7 @@ const probe=await playwrightRequest.newContext({
 let ready=false;
 let lastStatus='no response';
 let checkedAssets=[];
-for(let attempt=0;attempt<24;attempt++){
+for(let attempt=0;attempt<36;attempt++){
   try{
     const responses=await Promise.all(requiredAssets.map(async asset=>{
       const url=new URL(asset,baseURL);
