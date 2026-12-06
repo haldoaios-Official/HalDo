@@ -1,53 +1,53 @@
-# HalDo 3D Anatomie Pro Max
+# HalDo 3D Anatomie Pro Max Professionell
 
-## Kanonische Laufzeitquelle
+## Laufzeit und Startwege
 
-- Einzige aktive Implementierung: `haldo-anatomy.js`.
-- Die Haupt-Shell `index.html` lädt diese Datei genau einmal synchron als klassisches Script am bisherigen Runtime-Slot. Das erhält Boot-Reihenfolge und globale HalDo-Abhängigkeiten.
-- Der OS-Launcher verwendet `H.Anatomy3D.open3D()`; das bestehende Arztbuch behält den Kompatibilitätseinstieg `H.Arztbuch.open = H.Anatomy3D.open`. Das ist ein Übergang, keine Behauptung, Arztbuch sei bereits als separates App-Modul migriert.
-- Die Modellpfade bleiben relativ zur Repository-/Pages-Wurzel unter `models/`; GLB-Dateien werden nicht dupliziert oder verschoben.
+- `haldo-anatomy.js` stellt den bestehenden Einzelmodell-Viewer, die ausgewählten lokalen GLBs und die Human-Atlas-Systemintegration bereit.
+- `skeleton-atlas.js` stellt den zusammengesetzten Skelettviewer für die 179 lokalen Knochen-GLBs bereit.
+- Der kanonische OS-Launcher führt über die App-Begrüßung in `H.Anatomy3D.open3D()`; diese Route öffnet den zusammengesetzten Skelettviewer.
+- Der getrennte Einzelmodell-Viewer bleibt über `H.Anatomy3D.openSingleModel('anatomy')` erreichbar. Der Arztbuch-Kompatibilitätseinstieg bleibt an diesen bestehenden Einzelmodell-Viewer gebunden; daraus folgt keine Behauptung, Arztbuch sei bereits ein vollständig eigenständiges App-Modul.
+- Beide Ansichten verwenden die bestehende HalDo-Shell und Fensterverwaltung. Es gibt keinen zweiten OS-Launcher.
 
-## Derzeit nachgewiesene Funktionen
+## In CI nachgewiesene Funktionen
 
-- Direkter Start über den HalDo-Launcher und Öffnen des 3D-Anatomie-Tabs.
-- Lokaler Modellkatalog mit 11 ausgewählten Halswirbel-/Wirbelsäulen-Knochenmodellen.
-- GLB laden und im WebGL-Canvas darstellen; zwischen zwei lokalen Modellen wechseln.
-- Ungültige lokale GLB-Dateien sichtbar ablehnen und anschließend ein gültiges Modell erneut laden.
-- Maus-/Touch-basierte Viewer-Bedienung sowie Reset-/Vollbild-Steuerungen sind vorhanden; mobile und barrierefreie Abnahme bleibt offen.
+### Zusammengesetzter Skelettviewer
 
-## Bewusste Produktgrenzen
+- 179 lokale GLB-Dateien werden im sichtbaren WebGL-Skelett geladen und in neun Regionen gegliedert.
+- Die Quellraum-Transformationen der Einzelknochen bleiben erhalten; kein einzelner Knochen wird für die Montage unabhängig zentriert oder skaliert.
+- Suche, direkte Auswahl, Isolation, Alle-Teile-anzeigen, Regionssichtbarkeit und Kamera-Reset funktionieren im Browser.
+- Der Hinweis zur begrenzten Abdeckung bleibt sichtbar: Der Datensatz ist eine partielle Knochenreferenz, kein vollständiger Körperatlas.
 
-Die 11 ausgewählten Dateien sind einzelne Wirbelsäulen-Knochenmodelle, kein zusammenhängender menschlicher Ganzkörper. Die Organ-Karten sind Lerntexte und keine 3D-Organmodelle. Vollständige Organe, Weichteile, Haut-/Muskelschichten, Blutgefäße, Nerven, vollständige erwachsene männliche/weibliche Profile und altersgerechte Kinder-/Säuglingsmodelle sind nicht freigegeben.
+### Einzelmodell-Viewer und Human-Atlas
 
-`models/manifest.json` und `models/sources.json` fehlen weiterhin. Die kanonischen Hilfsmodule unter `models/` sind deshalb noch kein nachgewiesener vollständiger Atlas-Loader. Vor einer Erweiterung sind Datenursprung, Lizenz/Attribution, Mesh-Zuordnung, Koordinaten, Speicherverhalten und fachliche Inhalte asset- und profilgenau zu prüfen.
+- Der Einzelmodell-Viewer lädt eines der 11 ausgewählten lokalen Wirbelsäulen-/Halswirbel-GLBs und kann zwischen lokalen Modellen wechseln.
+- Der HalDo-eigene Human-Atlas-Adapter ist an diesen bestehenden Three.js-Viewer angeschlossen.
+- Ein echtes C1-Mesh `FJ3176 / FMA12519` wird mit 1.114 Vertices und 1.514 Dreiecken sichtbar geladen.
+- Ausgewählte Systeme werden edition-aware geladen und ihre Quellchunks werden per SHA-256 geprüft: männlich urinary (6 Strukturen), männlich skeletal (296), weiblich skeletal (65), weiblich donor-muscle (76) und weiblich borrowed (180).
+- Ungültige lokale GLB-Dateien werden sichtbar abgewiesen; erneutes Laden eines gültigen GLB stellt den Viewer wieder her.
+
+## Verifizierte CI-Läufe auf PR #84 Head
+
+- [Human-Atlas source manifest contract #47596183986](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183986): männliches Manifest (2.234 Teile), weibliches Manifest (1.220 Teile), vollständige Dekodierung von 3.454 Mesh-Teilen (3.202.918 Vertices, 5.053.756 Dreiecke), Bounds-Prüfung aller dekodierten Teile, SHA-256-Prüfung aller 30 Raw- und 30 Gzip-Chunks sowie bytegleiche Gzip-Dekompression bestanden.
+- [HalDo inventory and browser regression #47596183996](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183996): Anatomie-Browser 14/14 Checks; Skelett-Browser 179/179 GLBs; Haupt-Shell, Launcher, Jarvis und AI Memory ebenfalls erfolgreich.
+
+Die Integritäts- und Bounds-Toleranz des Binäradapters (0,0001 Quell-Einheiten) ist keine anatomische Registrierungstoleranz.
+
+## Abdeckungsgrenzen — ausdrücklich nicht freigegeben
+
+- Die 179 GLBs sind eine partielle erwachsene männliche Knochenreferenz in neun Regionen. Der Katalog beweist nicht, dass jeder Knochen vollständig oder fachlich korrekt artikuliert ist.
+- Die ausgewählten Human-Atlas-Systeme sind keine vollständige Ganzkörperintegration. Männliche und weibliche Editionen behalten ihre jeweilige Quellenherkunft; weibliche `borrowed`- und `donor-muscle`-Gruppen bleiben getrennt.
+- `pregnancy` ist auswählbar, wurde in diesem Browserlauf jedoch nicht als 3D-System geladen.
+- Die vollständigen 30 Human-Atlas-Chunks sind nicht als vollständiges Offline-Assetpaket in HalDo eingecheckt. Die Systemintegration lädt ausgewählte Daten über die gepinnte Quelle; die lokale C1-Fixture ist nur ein reduzierter Testausschnitt.
+- Es gibt noch keine nachgewiesene gemeinsame anatomische Registrierung zwischen dem 179-GLB-Quellkörper und den Human-Atlas-Koordinaten. Ein sichtbarer Einzelviewer oder ein erfolgreich geladener Systemsatz beweist keine Überlagerung beider Quellen.
+- Vollständige Haut-, Muskel-, Organ-, Gefäß-, Nerven- und Bindegewebeschichten, unabhängige vollständige weibliche Körpermodelle sowie Kinder-, Säuglings- und Neugeborenenprofile sind nicht freigegeben.
+- Mobile-/Barrierefreiheitsabnahme, vollständige Ressourcen-/Speicherprofile und fachliche Expertenprüfung sind offen. Keine diagnostische oder chirurgische Verwendung.
+
+Die aktuelle Quellen- und Koordinatenprüfung ist dokumentiert in [HALDO_ANATOMY_COORDINATE_REGISTRATION_AUDIT_2026-12-06.md](../../docs/HALDO_ANATOMY_COORDINATE_REGISTRATION_AUDIT_2026-12-06.md). Bis Einheiten, Achsen, homologe Landmarken und eine geprüfte Transformationsmatrix belegt sind, bleiben die Quellen getrennt.
 
 ## Verbindliche Tests
 
-- `scripts/test-anatomy-app-launch.mjs`: genau eine Script-Einbindung, eine Runtime-Implementierung, Modellpfade und Arztbuch-Kompatibilität.
-- `scripts/test-anatomy-model-catalog-paths.mjs`: kanonische Modellpfade und ehrliche Profilgrenzen.
-- `scripts/test-anatomy-app-browser.mjs`: Start, Teilumfang-Hinweise, Modellwechsel, ungültiger GLB-Import und Wiederherstellung.
-
-## Human-Atlas adapter — first vertical slice (04.12.2026)
-
-A HalDo-owned packed-binary adapter now exists at `human-atlas-adapter.js`. It is deliberately separate from the existing GLB/Meshopt loader and does not create a second viewer or launcher.
-
-The adapter currently provides:
-- manifest validation for part IDs, concept references, chunk indices, typed-array alignment, byte ranges, triangle counts, and finite XYZ bounds;
-- raw/gzip chunk response decoding with exact decompressed byte-length checks;
-- local asset URL resolution, manifest/chunk fetching, and loading of one selected anatomical part;
-- zero-copy `Float32Array` positions, normalized `Int16Array` normals, `Uint32Array` indices, and an injected Three.js `BufferGeometry` factory;
-- runtime checks for finite positions, in-range indices, and agreement between measured geometry bounds and manifest bounds.
-
-The first pinned source fixture is BodyParts3D 4.0 part `FJ3176` / `FMA12519` (“Atlas”), extracted from source chunk 12 at source revision `5bb5713aab18d7fe9380c3339eb09f173491ea06`. It contains 1,114 vertices and 1,514 triangles. Its source attribution and CC BY 4.0 status travel with the fixture metadata.
-
-The test `scripts/test-human-atlas-adapter.mjs` is wired into the inventory/anatomy GitHub Actions workflow. Until that CI run passes, the adapter is **implemented but not yet CI-verified**.
-
-**Not yet integrated:** the main Anatomy runtime does not call this adapter; no complete atlas manifest or binary chunk set is copied into HalDo's production assets; no Three.js visual/browser/mobile acceptance has been performed. The fixture proves only one real mesh's decoding contract, not whole-body coverage or anatomical placement.
-
-## Isolierte Human-Atlas-Struktur im bestehenden Viewer
-
-Der Feature-Branch enthält inzwischen zusätzlich ein kleines lokales Testpaket unter `models/human-atlas/`: ein 38,220-Byte-Binärdatenausschnitt, ein Ein-Struktur-Manifest und eine Attribution direkt neben dem Asset. Es enthält ausschließlich den Atlas/C1-Wirbel `FJ3176` / `FMA12519`.
-
-Die Schaltfläche **„Human-Atlas: einzelne C1-Struktur laden“** nutzt einen dynamischen Import des Adapters und lädt die Struktur in denselben bestehenden Three.js-Viewer. Beim Wechsel zurück auf ein GLB wird die Atlas-Geometrie freigegeben und durch das gewählte GLB ersetzt. Der bisherige GLB-Viewer bleibt der Standard und Fallback.
-
-Der Browserregressionstest prüft nun den echten Datenweg bis in den sichtbaren vorhandenen WebGL-Canvas und kontrolliert die Mesh-ID, FMA-ID, Vertex-/Dreieckszahl sowie den deutlichen Einzelstruktur-Hinweis. **Dieser neue Browsernachweis ist noch ausstehend, bis GitHub Actions den aktualisierten Lauf abschließt.**
+- `scripts/test-anatomy-app-launch.mjs`: Launcher- und Scriptvertrag.
+- `scripts/test-anatomy-app-browser.mjs`: kanonischer Start, Einzelmodell-Viewer, C1, ausgewählte Human-Atlas-Systeme, GLB-Fehlerbehandlung und Wiederherstellung.
+- `scripts/test-anatomy-skeleton-catalog.mjs`: Katalogpfade, Teilezahl und Profilgrenzen.
+- `scripts/test-anatomy-skeleton-browser.mjs`: sichtbare WebGL-Montage von 179 GLBs und Viewer-Interaktionen.
+- `scripts/test-human-atlas-adapter.mjs` und `scripts/audit-human-atlas-chunks.mjs`: Manifest-/Geometrie-Dekodierung, Roh-/Gzip-Integrität und SHA-256.
