@@ -9,6 +9,7 @@ const deviceHub = readFileSync(new URL('../HalDo/apps/device-hub/haldo-device-hu
 const aiBridge = readFileSync(new URL('../HalDo/apps/device-hub/haldo-ai-device-bridge.js', import.meta.url), 'utf8');
 const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js', import.meta.url), 'utf8');
 const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8');
+const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -93,7 +94,7 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
@@ -115,12 +116,12 @@ for (const id of moduleCategoryAssignments) {
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
-    id === 'security-camera-ai-pro' ? securityCamera : html;
+    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 90, 'Expected 90 unique Registry IDs including KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 91, 'Expected 91 unique Registry IDs including Gallery, KITT and Security Camera AI');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
@@ -148,6 +149,11 @@ assert.ok(html.includes('./HalDo/apps/device-hub/haldo-device-hub.js'), 'The mai
 assert.ok(html.includes('./HalDo/apps/device-hub/haldo-ai-device-bridge.js'), 'The main shell must load the Jarvis / Voice device bridge');
 assert.ok(html.includes('./HalDo/apps/car-kitt/haldo-car-kitt.js'), 'The main shell must load K.I.T.T. separately');
 assert.ok(html.includes('./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js'), 'The main shell must load the security camera app separately');
+assert.ok(html.includes('./HalDo/apps/gallery/haldo-gallery.js'), 'The main shell must load the standalone Gallery module');
+assert.match(gallery, /window\.indexedDB\.open/, 'Gallery must use persistent IndexedDB storage');
+assert.match(gallery, /function validateBlob/, 'Gallery must validate actual image signatures');
+assert.match(gallery, /camera-legacy-migration/, 'Gallery must migrate legacy HalDo Camera images');
+assert.match(gallery, /URL\.revokeObjectURL/, 'Gallery must release preview object URLs');
 assert.match(deviceHub, /H\.DeviceHub\s*=\s*\{/, 'The shared Device Hub API must be exposed');
 assert.match(aiBridge, /device-hub-summary/, 'The read-only Jarvis Device Hub skill must be registered');
 assert.match(carKitt, /var APP_ID = 'car-kitt-ai-pro'/, 'K.I.T.T. must expose its stable app ID');
@@ -172,7 +178,7 @@ assert.equal(new Set(liveCategoryIds).size, 134, 'Live category mapping must con
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 44, '44 future A-Z plan IDs intentionally have no Registry entry yet');
+assert.equal(missingCategoryIds.length, 43, '43 future A-Z plan IDs intentionally have no Registry entry yet');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
