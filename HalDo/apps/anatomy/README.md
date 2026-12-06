@@ -6,6 +6,7 @@
 - `skeleton-atlas.js` ergänzt den Direktstart um die zusammengesetzte 3D-Knochenreferenz; es ist kein zweiter konkurrierender App-Einstieg.
 - Die Haupt-Shell `index.html` lädt beide Module jeweils genau einmal. Der Eintrag `anatomy` der App-Registry startet über `H.Anatomy3D.open3D()` die zusammengesetzte Knochenansicht.
 - Der bisherige Einzelmodell-Inspektor bleibt über die Schaltfläche „Einzelmodell-Viewer“ erreichbar.
+- Ein Kompatibilitätsaufruf aus älteren Anatomie-Einstiegen kann die eigenständige Arztbuch-App öffnen; er enthält keine Arztbuch-Datenlogik.
 - Die vorhandenen GLBs werden am bestehenden Repository-Pfad geladen; die Quelldateien werden nicht dupliziert oder verschoben.
 
 ## Neuer nachgewiesener Funktionsumfang – Knochenreferenz
