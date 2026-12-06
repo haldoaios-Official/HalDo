@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "7a7ded9ffe0bc1c4309fcdf23ff79730c2a01dff",
-    "ref": "feature/gallery-indexeddb-pro-20261206"
+    "commit": "main d1cd109a5697df6f948764351c0851c735bc6f04 + Fitness candidate branch",
+    "ref": "feature/fitness-app-module-20261206"
   },
-  "fileCount": 835,
+  "fileCount": 838,
   "statusCounts": {
-    "quality-tooling": 48,
-    "documentation": 33,
-    "loaded-in-shell": 18,
+    "quality-tooling": 49,
+    "documentation": 34,
+    "loaded-in-shell": 19,
     "repository-source": 165,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -72,20 +72,6 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1157
-    },
-    {
-      "path": "HalDo/apps/anatomy/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 3943
-    },
-    {
-      "path": "HalDo/apps/anatomy/haldo-anatomy.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 18977
     },
     {
       "path": "ai-avatar.js",
@@ -767,6 +753,27 @@
       "size": 4018734
     },
     {
+      "path": "HalDo/apps/anatomy/haldo-anatomy.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 18977
+    },
+    {
+      "path": "HalDo/apps/anatomy/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 3943
+    },
+    {
+      "path": "HalDo/apps/anatomy/skeleton-atlas.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 29871
+    },
+    {
       "path": "HalDo/apps/car-kitt/haldo-car-kitt.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
@@ -807,6 +814,27 @@
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
       "size": 4885
+    },
+    {
+      "path": "HalDo/apps/fitness/haldo-fitness.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 25862
+    },
+    {
+      "path": "HalDo/apps/fitness/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 1953
+    },
+    {
+      "path": "HalDo/apps/gallery/haldo-gallery.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 24279
     },
     {
       "path": "HalDo/apps/jarvis/haldo-jarvis.js",
@@ -855,7 +883,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 4835
+      "size": 5184
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1072,7 +1100,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1003032
+      "size": 1001081
     },
     {
       "path": "init.js",
@@ -5079,6 +5107,13 @@
       "size": 19478
     },
     {
+      "path": "models/skeleton-catalog.json",
+      "type": "JSON",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 43433
+    },
+    {
       "path": "musik.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -5331,6 +5366,20 @@
       "size": 4891
     },
     {
+      "path": "scripts/test-anatomy-skeleton-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 5604
+    },
+    {
+      "path": "scripts/test-anatomy-skeleton-catalog.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 3352
+    },
+    {
       "path": "scripts/test-app-acceptance-gate.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -5392,6 +5441,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7464
+    },
+    {
+      "path": "scripts/test-fitness-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 8973
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
@@ -5826,41 +5882,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
-    },
-    {
-      "path": "HalDo/apps/anatomy/skeleton-atlas.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 29871
-    },
-    {
-      "path": "models/skeleton-catalog.json",
-      "type": "JSON",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "repository-source",
-      "size": 43433
-    },
-    {
-      "path": "scripts/test-anatomy-skeleton-catalog.mjs",
-      "type": "JavaScript-Test",
-      "area": "Qualitätssicherung",
-      "status": "quality-tooling",
-      "size": 3352
-    },
-    {
-      "path": "scripts/test-anatomy-skeleton-browser.mjs",
-      "type": "JavaScript-Test",
-      "area": "Qualitätssicherung",
-      "status": "quality-tooling",
-      "size": 5604
-    },
-    {
-      "path": "HalDo/apps/gallery/haldo-gallery.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 24279
     }
   ]
 }
