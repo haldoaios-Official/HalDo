@@ -107,6 +107,8 @@ jobs:
         run: node --check HalDo/apps/anatomy/skeleton-atlas.js
       - name: Validate anatomy model catalog paths and profile boundaries
         run: node scripts/test-anatomy-model-catalog-paths.mjs
+      - name: Validate anatomy profile provenance and fail-closed paths
+        run: node scripts/test-anatomy-profile-catalog.mjs
       - name: Validate 179-part source-space skeleton catalog
         run: node scripts/test-anatomy-skeleton-catalog.mjs
       - name: Run dedicated 3D Anatomy launcher contract
