@@ -94,7 +94,7 @@ assert.equal(categoryIds.length - uniqueCategoryIds.length, 0, 'Duplicate A-Z pl
 
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap',
-  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery'
+  'haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
 ];
 assert.match(html, /var letter=\{bibliothek:'B',inventar:'I',mindmap:'M'\}/,
   'v165 must own exactly the B/I/M categories of its three registered apps');
