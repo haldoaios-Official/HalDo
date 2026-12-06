@@ -1,0 +1,812 @@
+# HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
+
+**Stand:** 06.12.2026  
+**Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
+**Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
+**Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
+
+> **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**  
+> Dieses Dokument hält die gesamte bekannte A–Z-Landschaft, die ursprünglichen Kernwünsche, spätere Zusatzwünsche, gemeinsame Plattformdienste und den verifizierten Registry-/Kategorie-Snapshot zusammen. Es wird bei jeder neuen Idee, Registry-Änderung, Modul-Migration und Abnahme aktualisiert.
+
+## 1. Verbindliche Quelle der Wahrheit
+
+Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegenstück liegt in `haldo-az-product-catalog.json`. Die Fach-Roadmap bleibt die Quelle für technische Detailanforderungen; Inventar und Abnahmebelege dokumentieren den echten Code-/Testzustand.
+
+| Dokument | Verantwortlichkeit |
+|---|---|
+| [HALDO_MASTERPLAN.md](../HALDO_MASTERPLAN.md) | Gesamtvision, Architektur, verbindliche Nutzerwünsche und Arbeitsregeln |
+| [Dieser A–Z-Produktkatalog](./HALDO_AZ_PRODUCT_CATALOG.md) | Eine zentrale Gesamtliste aller Kategorien, App-IDs, offenen Wünsche und Statusbegriffe |
+| [Maschinenlesbarer Katalog](../haldo-az-product-catalog.json) | Strukturierte Kategorien, IDs, 375er-Zielkapazität, Registry- und Planungsstatus |
+| [Produkt-Roadmap und Ideenregister](./HALDO_PRODUCT_ROADMAP_BACKLOG.md) | Detaillierte Anforderungen für Anatomie, Arztbuch, Musik, Video, Identität, Voice, KI und Geräte |
+| [Bestandsaudit](./HALDO_APP_INVENTORY_AUDIT.md) | Quellpfade, Registry-/A–Z-Befund und Integrationshistorie |
+| [Abnahme-Gates](./HALDO_APP_ACCEPTANCE_GATE.md) | Neun verpflichtende Kriterien für eine vollständige Freigabe |
+| [A–Z-ID-Triage](./HALDO_AZ_ID_TRIAGE.md) | Einzelbefund zu geplanten IDs, deren Inline-/Modulquellen und nächstem Schritt |
+| [Abnahme-Evidenz](../app-acceptance-evidence.json) | Commit- und testspezifische App-Nachweise |
+
+**Regel:** Die Liste wird hier und im JSON synchron gehalten. Kein zweites, konkurrierendes App-Verzeichnis anlegen. Neue Wünsche werden zuerst als Planung eingetragen und erst nach Quellprüfung, stabiler ID, Datenverantwortung und Launcher-Integration in die aktive Registry übernommen.
+
+## 2. Verifizierter Bestand des Hauptcodes
+
+Prüfbasis: `main`, Commit `d71db875293a6d64859e824c2f334c05af944940`; `index.html` Blob-SHA `b7fb5734fef9db33553a7fef61c1c2204f1e2741`. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
+
+| Kennzahl | Nachweis | Einordnung |
+|---|---:|---|
+| A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
+| Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
+| Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
+| Dynamische Registry-IDs | **19** | Werden durch eigenständige Module ergänzt |
+| Laufzeit-Registry gesamt | **91** | 72 + 19 eindeutige App-IDs; nicht gleichbedeutend mit 91 vollständig freigegebenen Apps |
+| Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
+| Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
+| System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
+| Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
+| Registrierte Apps mit Kategorie | **91** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **43** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
+
+**Wichtig:** 91 Registry-Apps sind nicht 91 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 43 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+
+### Kategorien – Soll und aktueller Abgleich
+
+| Code | Kategorie im Hauptsystem | Sollplätze | Registrierte Apps | Plan-IDs ohne Registry |
+|---|---|---:|---:|---:|
+| A | HalDo AI & Assistant | 17 | 5 | 1 |
+| B | HalDo Bildung | 39 | 8 | 0 |
+| C | HalDo Fahrschule | 22 | 4 | 0 |
+| D | HalDo Gesundheit | 24 | 4 | 7 |
+| E | HalDo Arbeit | 18 | 0 | 8 |
+| F | HalDo Finanzen | 13 | 3 | 4 |
+| G | HalDo Zuhause & Familie | 13 | 4 | 0 |
+| H | HalDo World | 14 | 2 | 0 |
+| I | HalDo Wissen | 17 | 5 | 0 |
+| J | HalDo Kultur & Religion | 9 | 1 | 0 |
+| K | HalDo Keyboard | 11 | 1 | 0 |
+| L | HalDo Lernen | 11 | 1 | 0 |
+| M | HalDo Medien | 12 | 6 | 7 |
+| N | HalDo Notizen | 11 | 6 | 0 |
+| O | HalDo Online | 9 | 4 | 6 |
+| P | HalDo Kreativität | 11 | 3 | 0 |
+| Q | HalDo Wissenschaft | 11 | 2 | 0 |
+| R | HalDo Sicherheit | 10 | 3 | 0 |
+| S | HalDo System | 20 | 9 | 1 |
+| T | HalDo Travel | 14 | 0 | 4 |
+| U | HalDo Universität | 18 | 0 | 0 |
+| V | HalDo Voice | 9 | 5 | 0 |
+| W | HalDo Windows | 8 | 0 | 0 |
+| X | HalDo Explorer | 7 | 1 | 0 |
+| Y | HalDo Your Life | 12 | 14 | 0 |
+| Z | HalDo Entwickler | 15 | 0 | 5 |
+
+## 3. Vollständige A–Z-App- und Modulzuordnung
+
+Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachliche A–Z-Ziel aus dem Masterplan, die tatsächlich registrierten Apps sowie offene Plan-IDs getrennt. Stabile IDs sind maßgeblich; Anzeigenamen können über App-Module zur Laufzeit vereinheitlicht werden.
+
+### A – HalDo AI & Assistant (17 Sollplätze)
+
+**Produktbereich:** HalDo Alltag, Adressbuch/Kontakte, Arztbuch, Aufgaben, Audioaufnahme, Auto, Anatomie 3D Pro
+
+**Aktuell registriert (5):** App-Registry (`app-registry`), AI Memory (`ai-memory`), Avatar (`avatar`), Dashboard (`dashboard`), HalDo Jarvis AI Pro Max (`jarvis`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (1):** Chat (`chat`)
+
+**Dynamische Modul-/System-Zuordnung:** `jarvis`.
+
+### B – HalDo Bildung (39 Sollplätze)
+
+**Produktbereich:** HalDo Bildung, Bibliothek, Bewerbungen, Beruf & Karriere, Buchhaltung, Budget, Büro
+
+**Aktuell registriert (8):** Vocabulary (`vocab`), Flashcards (`flashcards`), Geo Quiz (`geo-quiz`), Math Solver (`mathsolver`), Reading List (`reading`), Periodic Table (`ptable`), Statistics 2 (`stats2`), HalDo Bibliothek Pro (`bibliothek`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `bibliothek`.
+
+### C – HalDo Fahrschule (22 Sollplätze)
+
+**Produktbereich:** HalDo Chat, Community, Creator Studio, Cyborg, Clips/Video, Cloud-Dateien
+
+**Aktuell registriert (4):** Fahrschule (`fahrschule`), Traffic Blitzer (`traffic`), 🧭 Navigation (`navigation`), HalDo Car K.I.T.T. AI Pro Max (`car-kitt-ai-pro`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `car-kitt-ai-pro`.
+
+### D – HalDo Gesundheit (24 Sollplätze)
+
+**Produktbereich:** HalDo Dokumente, Datenbank-Verwaltung, Datenanalyse, Diktat, Druck-/PDF-Center
+
+**Aktuell registriert (4):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), HalDo 3D Anatomie Pro Max Professionell (`anatomy`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Fitness (`fitness`), Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### E – HalDo Arbeit (18 Sollplätze)
+
+**Produktbereich:** HalDo Energie, Ernährung, Einkauf, Erinnerungen, E-Mail, Eltern-/Familienorganisation
+
+**Aktuell registriert (0):** –
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (8):** Job-Suche (`job-search`), Bewerbung (`bewerbung`), Zeiterfassung (`zeiterfassung`), Projekte (`projekte`), Meeting-Notizen (`meeting`), Berichte (`report`), Abwesenheit (`absence`), Gehalt-Rechner (`gehalt`)
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### F – HalDo Finanzen (13 Sollplätze)
+
+**Produktbereich:** HalDo Fahrschule, Fahrtenbuch, Finanzen, Fitness, Foto-/Medienstudio
+
+**Aktuell registriert (3):** Finance (`finance`), Loan Calculator (`loan`), Currency Live (`currency`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (4):** Budget (`budget`), Krypto (`crypto`), Aktien (`aktien`), Steuern (`tax`)
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### G – HalDo Zuhause & Familie (13 Sollplätze)
+
+**Produktbereich:** HalDo Gesundheit, Geräte-Center, Gewohnheiten, Gruppen, Gebäude-/Smart-Home-Steuerung
+
+**Aktuell registriert (4):** Recipes (`recipes`), Shopping List (`shopping`), Workout (`workout`), HalDo Haushalt Pro (`haushalt`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `haushalt`.
+
+### H – HalDo World (14 Sollplätze)
+
+**Produktbereich:** HalDo Home, Haushalt, Hotspot-/Netzwerk-Center, Hilfe-Center, Human 3D
+
+**Aktuell registriert (2):** Weather LIVE (`weather`), World Clock (`worldclock`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### I – HalDo Wissen (17 Sollplätze)
+
+**Produktbereich:** HalDo Identity, Informations-Center, Inventar, Ideen-/Notizbuch
+
+**Aktuell registriert (5):** Science Lab (`science-lab`), Scientific Calc (`scientific`), Statistics (`stats`), Text Analyzer (`analyzer`), HalDo Inventar Pro (`inventar`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `inventar`.
+
+### J – HalDo Kultur & Religion (9 Sollplätze)
+
+**Produktbereich:** HalDo Journal, Job-Center, Jahresplanung
+
+**Aktuell registriert (1):** Êzîdî Wissen 🦚 (`ezidi`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### K – HalDo Keyboard (11 Sollplätze)
+
+**Produktbereich:** HalDo Kalender, Kontakte, KI-Chat, KI-Lerncoach, Küche, Kreativstudio
+
+**Aktuell registriert (1):** HalDo Keyboard Pro (`keyboard-pro`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `keyboard-pro`.
+
+### L – HalDo Lernen (11 Sollplätze)
+
+**Produktbereich:** HalDo Lernen, Laborwerte, Laborbuch, Lebenslauf, Leseassistent, Lagerverwaltung
+
+**Aktuell registriert (1):** Translator (`translator`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### M – HalDo Medien (12 Sollplätze)
+
+**Produktbereich:** HalDo Medizin, Medikamente/Medikamentenplan, Musikstudio, Mediencenter, Mindmap
+
+**Aktuell registriert (6):** Music Player (`music`), Musik Studio (`music-studio`), Video Studio (`video-studio`), HalDo Foto-Galerie Pro (`gallery`), Camera Pro (`camera`), HalDo Mindmap Pro (`mindmap`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Video Player (`video`), Podcasts (`podcasts`), Radio (`radio`), Mediathek (`mediathek`), Streaming (`streaming`), Playlists (`playlists`), Karaoke (`karaoke`)
+
+**Dynamische Modul-/System-Zuordnung:** `mindmap`.
+
+### N – HalDo Notizen (11 Sollplätze)
+
+**Produktbereich:** HalDo Notizen, Navigation, Netzwerk, Nachrichten, Notfall-Center
+
+**Aktuell registriert (6):** Notes Advanced (`notes`), Sticky Notes (`sticky`), Clipboard (`clipboard`), Bookmarks (`bookmarks`), HalDo Dokumente Pro (`documents`), HalDo Router AI Pro Max Professional (`router-ai-pro`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `router-ai-pro`.
+
+### O – HalDo Online (9 Sollplätze)
+
+**Produktbereich:** HalDo Organizer, Office, Online-Speicher, OCR/Dokumentenscan
+
+**Aktuell registriert (4):** HalDo E-Mail (`email`), HalDo Chat Pro (`chat-pro`), Network Info (`network-info`), Contacts (`contacts`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (6):** Browser (`browser`), Cloud (`cloud`), Downloads (`downloads`), Suche (`search`), Social Media (`social`), News (`news`)
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### P – HalDo Kreativität (11 Sollplätze)
+
+**Produktbereich:** HalDo Pflege, Pflegedokumentation, Patientenverwaltung, Projekte, Passwortmanager, Präsentationen
+
+**Aktuell registriert (3):** Recipe Scaler (`recipe-scaler`), QR Generator (`qr`), QR Sticker (`qr-sticker`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### Q – HalDo Wissenschaft (11 Sollplätze)
+
+**Produktbereich:** HalDo Qualitätsmanagement, QR-/Barcode-Center, Quiz
+
+**Aktuell registriert (2):** Unit Converter (`unitconv`), Calculator Pro (`calculator`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### R – HalDo Sicherheit (10 Sollplätze)
+
+**Produktbereich:** HalDo Reisen, Rezepte, Ressourcenplanung, Recovery, Rechnungen
+
+**Aktuell registriert (3):** Password Pro (`password`), API Key Manager (`api-keys`), HalDo Überwachungskamera AI Pro Max (`security-camera-ai-pro`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `security-camera-ai-pro`.
+
+### S – HalDo System (20 Sollplätze)
+
+**Produktbereich:** HalDo Sicherheit, System-Center, Smart Home, Schlaf, Sprache/Stimmenstudio, Statistik
+
+**Aktuell registriert (9):** Einstellungen A–Z (`settings`), Device Info (`device-info`), 📶 WLAN/Bluetooth (`wlan-bt`), File Manager (`filemanager`), Utilities (`utilities`), HalDo Update Center Pro (`update-center`), HalDo Backup & Recovery Pro (`backup-recovery`), HalDo System Diagnostics Pro (`system-diagnostics`), HalDo System Center Pro (`system-center`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (1):** Backup (`backup`)
+
+**Dynamische Modul-/System-Zuordnung:** `system-center`.
+
+### T – HalDo Travel (14 Sollplätze)
+
+**Produktbereich:** HalDo Termine, Training, Timer, Textstudio, Übersetzung
+
+**Aktuell registriert (0):** –
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (4):** Reiseplaner (`trip`), Packliste (`packing`), Sprachführer (`phrasebook`), Weltwunder (`wonders`)
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### U – HalDo Universität (18 Sollplätze)
+
+**Produktbereich:** HalDo Umwelt, Universität, Umrechner, Update Center, Unternehmensverwaltung
+
+**Aktuell registriert (0):** –
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### V – HalDo Voice (9 Sollplätze)
+
+**Produktbereich:** HalDo Video Studio, Videoanrufe, Verkehr, Vokabeltrainer, Verträge
+
+**Aktuell registriert (5):** HalDo Phone (`phone`), Video-Anruf (`videocall`), Voice Memos (`voicememo`), HalDo Sprach- & Stimmenstudio Pro (`language-voice`), HalDo AI Voice Core Pro (`ai-voice-core`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### W – HalDo Windows (8 Sollplätze)
+
+**Produktbereich:** HalDo Wissen, Wissenschaft, Welt, Wetter, Wörterbuch, Workflow
+
+**Aktuell registriert (0):** –
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### X – HalDo Explorer (7 Sollplätze)
+
+**Produktbereich:** HalDo X-Lab, experimentelle KI-/XR-/3D-Werkzeuge
+
+**Aktuell registriert (1):** HalDo Datei-Konverter Pro (`datei-konverter`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** `datei-konverter`.
+
+### Y – HalDo Your Life (12 Sollplätze)
+
+**Produktbereich:** HalDo Your Life, persönliche Lebensplanung, Ziele, Gewohnheiten
+
+**Aktuell registriert (14):** Habits (`habits`), Goals (`goals`), Tasks (`tasks`), Journal (`journal`), Mood Tracker (`mood`), Sleep Tracker (`sleep`), Water Tracker (`water`), Pomodoro (`pomodoro`), HalDo Atemübung Pro (`breathing`), Habit Heatmap (`heatmap`), Reminders (`reminders`), Calendar (`calendar`), Timer Pro (`timer`), Date Calculator (`datecalc`)
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+### Z – HalDo Entwickler (15 Sollplätze)
+
+**Produktbereich:** HalDo Zuhause, Zeit-/Weltuhr, Zeiterfassung, zentrale Geräte-Steuerung
+
+**Aktuell registriert (0):** –
+
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (5):** Code-Editor (`code-editor`), Terminal (`terminal`), API-Tester (`api-tester`), Debugger (`debugger`), Entwickler Pro (`devtools`)
+
+**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+
+
+## 4. Aktuelle Runtime-Registry – 91 eindeutige Apps
+
+Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
+
+| Stabile App-ID | Name im Quellbestand | A–Z | Registrierungsart |
+|---|---|---|---|
+| `app-registry` | App-Registry | A | Basis-Registry |
+| `ai-memory` | AI Memory | A | Basis-Registry |
+| `journal` | Journal | Y | Basis-Registry |
+| `goals` | Goals | Y | Basis-Registry |
+| `habits` | Habits | Y | Basis-Registry |
+| `tasks` | Tasks | Y | Basis-Registry |
+| `reminders` | Reminders | Y | Basis-Registry |
+| `dashboard` | Dashboard | A | Basis-Registry |
+| `avatar` | Avatar | A | Basis-Registry |
+| `calendar` | Calendar | Y | Basis-Registry |
+| `fahrschule` | Fahrschule | C | Basis-Registry |
+| `traffic` | Traffic Blitzer | C | Basis-Registry |
+| `weather` | Weather LIVE | H | Basis-Registry |
+| `contacts` | Contacts | O | Basis-Registry |
+| `notes` | Notes Advanced | N | Basis-Registry |
+| `finance` | Finance | F | Basis-Registry |
+| `music` | Music Player | M | Basis-Registry |
+| `calculator` | Calculator Pro | Q | Basis-Registry |
+| `recipes` | Recipes | G | Basis-Registry |
+| `shopping` | Shopping List | G | Basis-Registry |
+| `timer` | Timer Pro | Y | Basis-Registry |
+| `translator` | Translator | L | Basis-Registry |
+| `workout` | Workout | G | Basis-Registry |
+| `utilities` | Utilities | S | Basis-Registry |
+| `qr` | QR Generator | P | Basis-Registry |
+| `password` | Password Pro | R | Basis-Registry |
+| `analyzer` | Text Analyzer | I | Basis-Registry |
+| `datecalc` | Date Calculator | Y | Basis-Registry |
+| `clipboard` | Clipboard | N | Basis-Registry |
+| `pomodoro` | Pomodoro | Y | Basis-Registry |
+| `water` | Water Tracker | Y | Basis-Registry |
+| `breathing` | HalDo Atemübung Pro | Y | Basis-Registry |
+| `stats` | Statistics | I | Basis-Registry |
+| `scientific` | Scientific Calc | I | Basis-Registry |
+| `unitconv` | Unit Converter | Q | Basis-Registry |
+| `currency` | Currency Live | F | Basis-Registry |
+| `healthcalc` | Health Calculator | D | Basis-Registry |
+| `emergency` | Emergency Info | D | Basis-Registry |
+| `worldclock` | World Clock | H | Basis-Registry |
+| `voicememo` | Voice Memos | V | Basis-Registry |
+| `camera` | Camera Pro | M | Basis-Registry |
+| `filemanager` | File Manager | S | Basis-Registry |
+| `heatmap` | Habit Heatmap | Y | Basis-Registry |
+| `sticky` | Sticky Notes | N | Basis-Registry |
+| `qr-sticker` | QR Sticker | P | Basis-Registry |
+| `network-info` | Network Info | O | Basis-Registry |
+| `device-info` | Device Info | S | Basis-Registry |
+| `loan` | Loan Calculator | F | Basis-Registry |
+| `science-lab` | Science Lab | I | Basis-Registry |
+| `sleep` | Sleep Tracker | Y | Basis-Registry |
+| `mood` | Mood Tracker | Y | Basis-Registry |
+| `bookmarks` | Bookmarks | N | Basis-Registry |
+| `reading` | Reading List | B | Basis-Registry |
+| `vocab` | Vocabulary | B | Basis-Registry |
+| `flashcards` | Flashcards | B | Basis-Registry |
+| `ptable` | Periodic Table | B | Basis-Registry |
+| `mathsolver` | Math Solver | B | Basis-Registry |
+| `stats2` | Statistics 2 | B | Basis-Registry |
+| `geo-quiz` | Geo Quiz | B | Basis-Registry |
+| `ezidi` | Êzîdî Wissen 🦚 | J | Basis-Registry |
+| `recipe-scaler` | Recipe Scaler | P | Basis-Registry |
+| `music-studio` | Musik Studio | M | Basis-Registry |
+| `video-studio` | Video Studio | M | Basis-Registry |
+| `api-keys` | API Key Manager | R | Basis-Registry |
+| `settings` | Einstellungen A–Z | S | Basis-Registry |
+| `arztbuch` | HalDo Arztbuch Pro Max Professionell | D | Basis-Registry |
+| `anatomy` | HalDo 3D Anatomie Pro Max Professionell | D | Basis-Registry |
+| `navigation` | 🧭 Navigation | C | Basis-Registry |
+| `wlan-bt` | 📶 WLAN/Bluetooth | S | Basis-Registry |
+| `email` | HalDo E-Mail | O | Basis-Registry |
+| `phone` | HalDo Phone | V | Basis-Registry |
+| `videocall` | Video-Anruf | V | Basis-Registry |
+| `chat-pro` | HalDo Chat Pro | O | dynamisches Modul |
+| `documents` | HalDo Dokumente Pro | N | dynamisches Modul |
+| `update-center` | HalDo Update Center Pro | S | dynamisches Modul |
+| `backup-recovery` | HalDo Backup & Recovery Pro | S | dynamisches Modul |
+| `language-voice` | HalDo Sprach- & Stimmenstudio Pro | V | dynamisches Modul |
+| `ai-voice-core` | HalDo AI Voice Core Pro | V | dynamisches Modul |
+| `system-diagnostics` | HalDo System Diagnostics Pro | S | dynamisches Modul |
+| `bibliothek` | HalDo Bibliothek Pro | B | dynamisches Modul |
+| `inventar` | HalDo Inventar Pro | I | dynamisches Modul |
+| `mindmap` | HalDo Mindmap Pro | M | dynamisches Modul |
+| `haushalt` | HalDo Haushalt Pro | G | dynamisches Modul |
+| `keyboard-pro` | HalDo Keyboard Pro | K | dynamisches Modul |
+| `datei-konverter` | HalDo Datei-Konverter Pro | X | dynamisches Modul |
+| `jarvis` | HalDo Jarvis AI Pro Max | A | dynamisches Modul |
+| `system-center` | HalDo System Center Pro | S | dynamisches Modul |
+| `router-ai-pro` | HalDo Router AI Pro Max Professional | N | dynamisches Modul |
+| `car-kitt-ai-pro` | HalDo Car K.I.T.T. AI Pro Max | C | dynamisches Modul |
+| `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
+| `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
+
+## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
+
+Diese 75 Einträge stammen aus der ursprünglichen HalDo-Nutzerspezifikation und werden als historische Anforderung bewahrt. Manche davon wurden später umbenannt, zusammengeführt, in eine andere App integriert oder durch neue Module ersetzt. Die Liste ist **kein** zweiter Registry-Katalog und kein Funktionsnachweis.
+
+1. App-Registry
+2. AI Memory
+3. Journal
+4. Goals
+5. Habits
+6. Tasks
+7. Reminders
+8. Dashboard
+9. Avatar
+10. Calendar
+11. Fahrschule
+12. Traffic/Fahrzeug-Modus
+13. Weather LIVE
+14. Contacts
+15. Notes
+16. Finance
+17. Music Player
+18. Calculator
+19. Recipes
+20. Shopping List
+21. Timer
+22. Translator
+23. Workout
+24. Utilities
+25. QR Generator
+26. Random
+27. Password
+28. Text Analyzer
+29. Date Calculator
+30. Clipboard
+31. ToDo
+32. Pomodoro
+33. Water Tracker
+34. Breathing
+35. Statistics
+36. Scientific Calc
+37. Unit Converter
+38. Currency Live
+39. Health Calculator
+40. Emergency Info
+41. World Clock
+42. Voice Memos
+43. Camera
+44. File Manager
+45. Habit Heatmap
+46. Sticky Notes
+47. QR Sticker
+48. Network Info
+49. Device Info
+50. Loan Calculator
+51. Science Lab
+52. Sleep Tracker
+53. Mood Tracker
+54. Bookmarks
+55. Reading List
+56. Vocabulary
+57. Flashcards
+58. Periodic Table
+59. Math Solver
+60. Statistics 2
+61. Geo Quiz
+62. Êzîdî Wissen
+63. Recipe Scaler
+64. UI-Revolution
+65. UI-Reset
+66. Holo UI
+67. Musik Studio
+68. Video Studio
+69. API Key
+70. Einstellungen
+71. Arztbuch
+72. E-Mail
+73. Chat
+74. Video Calls
+75. Phone
+
+### Zusätzlich gewünschte Systemmodule/-fähigkeiten aus derselben Spezifikation
+
+- **HalDo Navigation Pro** – Systemfähigkeit / mögliche eigene App nach Abgleich. Status: Geplant.
+- **HalDo WLAN/Bluetooth/Hotspot Center** – Systemdienst / Gerätefähigkeit. Status: Teilweise durch WLAN-/Device-Module vorbereitet; native Hardwareverbindung getrennt nachweisen.
+- **HalDo Living AI Avatar** – gemeinsamer Identitäts-/Bedienservice. Status: Teilweise vorhanden; vollständiger persönlicher 3D-Avatar offen.
+- **HalDo Cosmic World** – System-/Desktop-Erlebnis. Status: Geplant; vorhandene Kosmos-Oberfläche separat weiter prüfen.
+
+## 6. Zusätzlich ausdrücklich gewünschte eigenständige Apps
+
+Diese später ausdrücklich genannten Wünsche bleiben zusätzlich zur 75er-Kernliste erhalten. IDs und Kategorie werden erst nach dem Live-Mapping-Abgleich vergeben; bis dahin keine Fake-Kacheln.
+
+| Gewünschter Produktname | Art | Status | Geplanter Umfang |
+|---|---|---|---|
+| HalDo AppStore App Pro | eigenständige App / Ausbau vorhandener Store-Funktion | Geplant | Bestehende App-Registry, Store und Update Center prüfen und erweitern; keinen zweiten Store-/Installationskern aufbauen. |
+| HalDo Anwälte App Pro | eigenständige Fach-App | Geplant, nicht registriert | Mandate, Fristen, Akten, Dokumente, Recherche und nachvollziehbare Quellen; keine unlizenzierte Rechtsberatung oder Vertretung vortäuschen. |
+| HalDo Gesetze App Pro | eigenständige Fach-App | Geplant, nicht registriert | Gesetzesquellen, Fassungen, Geltungsbereich, Änderungsverlauf, Querverweise und belastbare Zitierquellen. |
+| HalDo Logo und Patent App Pro | eigenständige Kreativ-/Schutzrechts-App | Geplant, nicht registriert | Logo-/Marken-/Patententwürfe, Recherche, Asset-/Versionsregister; keine Schutzfähigkeit oder Patentierbarkeit garantieren. |
+
+### Weitere geplante Apps und Plattformfunktionen
+
+- **HalDo Creator Asset Hub Pro** (`creator-asset-hub`, Kategorie C) – Geplant, nicht registriert. Versionierte Medienbibliothek für Bild, Audio, Video, 3D, Prompts und Projekte einschließlich Quelle, Lizenz und Rechte.
+- **HalDo AI & Cyborg Context Hub Pro** (`ai-context-hub`, Kategorie I) – Geplant, nicht registriert. Zentrales Kontrollzentrum für KI-Provider, App-Kontext, Berechtigungen, Voice-/Avatar-Verbindung, Ereignisse und Ausfallzustände.
+
+- **HalDo Evidence Graph** – Geplanter Funktionsausbau, keine zusätzliche App-ID. Quellen, Versionen, Zusammenhänge und Herkunft medizinischer und allgemeiner Wissensinhalte.
+- **Cross-Studio Scene Graph** – Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel. Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge.
+- **HalDo Clone Pro Max Professional** – Geplantes großes Plattform-/Identitätsprojekt. Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz.
+
+## 7. Offene 43 A–Z-Plan-IDs
+
+Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
+
+| ID | A–Z | Name | Quellklassifikation | Nächster Schritt |
+|---|---|---|---|---|
+| `chat` | A | Chat | rule-based-chat-prototype | Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen. |
+| `fitness` | D | Fitness | persistent-basic | Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen. |
+| `symptom` | D | Symptom-Checker | medical-prototype | Bis zur fachlichen Prüfung nicht als medizinische Entscheidungsfunktion freigeben. Warnzeichen, Notfallpfad, Quellen, Datenschutz und Fehlklassifikationen testen. |
+| `meds` | D | Medikamente | medical-static-data | Ungeprüfte Dosierungshinweise aus der Anzeige entfernen bzw. fachlich absichern; BfArM/EMA-Quellen, Produkt-/Wirkstoffdaten, Warnungen und Quellenstände definieren. |
+| `nutrition` | D | Ernährung | calculator-basic | Eingaben und Grenzwerte validieren, Rechenformel/Einheiten dokumentieren, Ergebnisse als Schätzung erklären und Browserfälle ergänzen. |
+| `impfungen` | D | Impfungen | medical-static-reference | STIKO-/RKI-Quellen und Aktualisierungsdatum festlegen; individuelle Empfehlung nicht simulieren; fachliche Prüfung und Regressionstests ergänzen. |
+| `lab` | D | Laborwerte | medical-static-reference | Laborwertschema mit Einheit, Kontext, Referenzquelle und Datum entwickeln; keine universellen Referenzbereiche behaupten; Tests für Einheiten und Grenzfälle erstellen. |
+| `mental` | D | Mental Health | wellbeing-timer-prototype | Timer-Lifecycle und Abbruch testen; Krisenhinweise fachlich prüfen und klar von Therapie/Diagnose abgrenzen. |
+| `job-search` | E | Job-Suche | link-directory | Entscheiden, ob bewusst Portal-Verzeichnis oder echte Jobsuche. Bei echter Suche Anbieter-/API-Anbindung, Datenschutz, Filter und gespeicherte Suchen entwickeln. |
+| `bewerbung` | E | Bewerbung | template-generator | Formular statt prompt(), Vorlagen/Anlagen, sichere Speicherung, Export und Eingabe-/Ausgabeverifikation ergänzen. |
+| `zeiterfassung` | E | Zeiterfassung | persistent-time-tracker | Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen. |
+| `projekte` | E | Projekte | persistent-kanban | Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen. |
+| `meeting` | E | Meeting-Notizen | generic-text-shell | App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen. |
+| `report` | E | Berichte | file-export-tool | Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen. |
+| `absence` | E | Abwesenheit | generic-list-shell | Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen. |
+| `gehalt` | E | Gehalt-Rechner | simplified-financial-calculator | Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen. |
+| `budget` | F | Budget | persistent-ledger-basic | Buchungsmodell, negative/Null-Beträge, Kategorien, Zeitraum, Export und Speicherfehler automatisiert testen. |
+| `crypto` | F | Krypto | external-api-viewer | Netzwerk-/Ratenlimit-/Offline-Tests, Zeitstempel und Quellenhinweis ergänzen; keine Anlageempfehlung oder Handelsfunktion vortäuschen. |
+| `aktien` | F | Aktien | static-sample-data | Entweder deutlich als Demo führen oder seriöse Marktdatenquelle, Zeitstempel, Ausfallstatus und Datenlizenz einbinden. |
+| `tax` | F | Steuern | outdated-financial-calculator | Steuerjahr und offizielle Rechtsgrundlage neu aufsetzen; Berechnung mit Referenzfällen testen und bis dahin als veraltet/Beispiel markieren. |
+| `video` | M | Video Player | media-player-basic | Lokale Datei und URL-Import, Wiedergabe/Pause/Seek, Codec-/Netzwerkfehler, Untertitel und Ressourcenfreigabe testen. |
+| `podcasts` | M | Podcasts | link-directory | Entscheiden zwischen Portal-Verzeichnis und echtem Podcast-Client; bei Client RSS, Wiedergabe, Fortschritt, Downloads und Datenschutz bauen. |
+| `radio` | M | Radio | link-directory | Stream-URLs/Lizenzen prüfen, Audio-Player mit Fehlerzuständen und Favoriten bauen oder Produkt klar als Linkverzeichnis benennen. |
+| `mediathek` | M | Mediathek | link-directory | Entscheiden, ob ein kuratiertes Portal oder ein integrierter Mediensuch-/Playerdienst gemeint ist. |
+| `streaming` | M | Streaming | link-directory | Als Portal transparent benennen oder mit rechtmäßigen Provider-Schnittstellen und klarer Anbietertrennung neu spezifizieren. |
+| `playlists` | M | Playlists | generic-list-shell | Mit HalDo Music/Video Player verbinden, Medien-IDs/Sortierung/Export definieren und echte Wiedergabetests ergänzen. |
+| `karaoke` | M | Karaoke | generic-list-shell | Vor weiterer Implementierung Rechte/Lizenzen klären; Playback, Lyrics-Synchronisierung und Geräteausgabe nur mit legalen Quellen testen. |
+| `browser` | O | Browser | embedded-browser-prototype | Sicherheitsmodell und CSP/Sandbox prüfen; erlaubte Navigation, Fehler-/Blockierungszustände und mobile Bedienung testen. |
+| `cloud` | O | Cloud | link-directory | Provider-Verknüpfung, OAuth, Rechte, Upload/Download, Konfliktbehandlung und Verschlüsselung als eigenes Projekt spezifizieren oder Linkverzeichnis benennen. |
+| `downloads` | O | Downloads | link-directory | Produktgrenze umbenennen oder Browser-Download-API, Berechtigungen, Verlauf und Quellprüfung implementieren. |
+| `search` | O | Suche | search-shortcut | Interne Suche und Websuche als unterschiedliche Funktionen benennen; Datenschutz, Ziel-URL und Tastaturtests ergänzen. |
+| `social` | O | Social Media | link-directory | Als Linkhub kennzeichnen oder Integrationen nur mit offiziellen APIs, OAuth und Datenschutzkonzept entwickeln. |
+| `news` | O | News | link-directory | Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen. |
+| `backup` | S | Backup | legacy-overlap | backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen. |
+| `trip` | T | Reiseplaner | persistent-trip-list | Reise-Datenmodell festlegen; ungültige Daten, Datumsgrenzen, Bearbeiten, Export und Kartenintegration testen. |
+| `packing` | T | Packliste | persistent-checklist | Reiselisten-Zuordnung, eigene Elemente, Rücksetzen, Speicherfehler und Mobilbedienung testen. |
+| `phrasebook` | T | Sprachführer | static-multilingual-phrase-list | Sprachdaten/Übersetzungsquellen, Sprachcodes, Browserstimmen, Offline-/Fallbackverhalten und Suchfunktion prüfen. |
+| `wonders` | T | Weltwunder | static-reference-list | Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen. |
+| `code-editor` | Z | Code-Editor | worker-execution-network-enabled | Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten. |
+| `terminal` | Z | Terminal | limited-command-simulator | Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen. |
+| `api-tester` | Z | API-Tester | browser-http-client | URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern. |
+| `debugger` | Z | Debugger | destructive-maintenance-tool | Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen. |
+| `devtools` | Z | Entwickler Pro | app-submenu | Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen. |
+
+## 8. Gemeinsame Plattformdienste – nicht als doppelte Apps bauen
+
+### HalDo AI / KI
+
+**Aufgabe:** Gemeinsame KI-Schicht, Provider-Adapter, App-Kontext, Quellen, Aufgaben und sichere Backend-Anbindung.
+
+**Statusgrenze:** Plattformziel; nur aktive Adapter und nachgewiesene Backend-Verbindungen als live melden.
+
+### HalDo Jarvis AI Pro Max
+
+**Aufgabe:** Eigenständiger Assistent, Skill-Router, Befehls-/App-Orchestrierung und Berechtigungsprüfung.
+
+**Statusgrenze:** Eigenes Modul und lokale Skills vorhanden; externe KI, Automationen und Gerätezugriffe teilweise offen.
+
+### HalDo Living Identity / Cyborg
+
+**Aufgabe:** Gemeinsame visuelle Präsenz und Zustände Human/Android/Cyborg/Robot/Hologram.
+
+**Statusgrenze:** 2D-/Identity-Bausteine vorhanden; persönlicher 3D-Rig und Phonem-Lip-Sync offen.
+
+### HalDo Voice Hub / AI Voice Core
+
+**Aufgabe:** Ein gemeinsamer Sprachtransport für Spracheingabe, Sprachausgabe, Diktat, Vorlesen und Befehle.
+
+**Statusgrenze:** Browser-TTS/STT und zentrale Schnittstelle vorhanden; Sprachsupport/Provider ist geräte- und browserabhängig.
+
+### HalDo Device Hub
+
+**Aufgabe:** Gemeinsame Modul-/Adapterregistrierung, Capability-Snapshots, Ereignisse und kontrollierte Aktionen.
+
+**Statusgrenze:** Browserseitige Registry/Aktionsverträge vorhanden; Registry ist kein Hardware-Pairing.
+
+### HalDo JavaScript / Runtime
+
+**Aufgabe:** Versionierte Schnittstellen, App-Lifecycle, Module, sichere Worker und gemeinsame Datenverträge.
+
+**Statusgrenze:** Bestehende Kernbausteine; verbleibende Runtime-/Sandbox-/Pfadprüfungen im Plan.
+
+### HalDo AppStore / Update Center
+
+**Aufgabe:** Eine zentrale App-Entdeckung, Launch-, Versions- und Update-Ansicht.
+
+**Statusgrenze:** Registry/Update Center vorhanden; gewünschte AppStore-Erweiterung zuerst in bestehende Architektur integrieren.
+
+Die Fach-Apps bleiben eigenständig und besitzen ihre fachlichen Daten. Gemeinsame KI-, Voice-, Identity-, Device- und Runtime-Dienste liefern standardisierte Fähigkeiten, aber keine zweite App-Datenbank. Jarvis orchestriert nur deklarierte Skills mit passenden Berechtigungen.
+
+## 9. Große Fach- und Produktprogramme
+
+### 9.1 HalDo 3D Anatomie Pro Max Professional – Priorität P0
+
+Ziel ist ein vollständiger, wissenschaftlich nachvollziehbarer 3D-Human-Atlas statt einer bloßen Knochen-Auswahl.
+
+- **Skelett:** Schädel, Wirbelsäule, Rippen, Brustbein, Schultergürtel, Arme, Hände, Becken, Beine und Füße.
+- **Gelenk-/Stützsystem:** Gelenkflächen, Knorpel, Kapseln, Menisken, Bänder, Sehnen, Bandscheiben und Faszien.
+- **Muskeln:** oberflächliche und tiefe Schichten von Kopf bis Fuß, mit stabilen Struktur-IDs.
+- **Nerven:** Gehirn, Hirnhäute, Rückenmark, Hirn-/Spinalnerven, Plexus, periphere und autonome Nerven.
+- **Organsysteme:** Herz/Kreislauf, Lymphe/Immunsystem, Atmung, Verdauung, Harnwege, Fortpflanzung, Endokrinologie und Sinnesorgane.
+- **Haut und Gewebe:** Hautschichten, Unterhaut, Faszien, Fett-/Bindegewebe sowie geeignete histologische Lernansichten.
+- **Profile:** erwachsene männliche und weibliche Modelle; pädiatrische/neonatale Modelle nur mit klarer Alters- und Modellkennzeichnung.
+- **Viewer:** drehen, zoomen, zentrieren, isolieren, ein-/ausblenden, Transparenz, Suche, anklickbare Strukturen, Seiten-/Schnittebenen, Lernmodus und Quiz.
+- **Nachweis:** Modell-/Mesh-Manifest, Herkunft, Lizenz, Transformationen, Einheiten, Bounds, stabile Struktur-IDs und Abdeckungsmatrix mit vorhanden/fehlend/unklar/schematisch.
+
+**Verbindliche Grenze:** Keine erfundenen Koordinaten, keine Platzhaltergeometrie als echte Anatomie, keine aus Mesh-Zahlen abgeleitete Vollständigkeitsbehauptung. Original-GLB-Dateien bleiben unverändert, bis Herkunft und Lizenz geprüft wurden. Avatar-Geometrie und Anatomie-Modelle bleiben getrennte Asset-Familien.
+
+### 9.2 HalDo Arztbuch Pro Max Professional – Priorität P0
+
+- Verschlüsselter persönlicher Tresor mit Legacy-Kompatibilität.
+- Patienten- und Fallverwaltung, Anamnese, Allergien, Dokumente, Einwilligungen und Verlauf.
+- Vitalwerte dokumentieren (z. B. Blutdruck, Blutzucker, Gewicht, Flüssigkeit); keine automatische Diagnose oder Bewertung vortäuschen.
+- Medikamentenplan mit klar getrennten Zuständen wie verordnet, geplant, verabreicht, ausgelassen, verweigert und abgesetzt.
+- Krankheiten, Symptome, Medikamente und Laborwerte A–Z mit Quellen, Stand, Kontext und fachlicher Prüfung.
+- Pflegeplanung, Pflegedokumentation, Übergabe, Betreuung und Terminverwaltung.
+- Krankenkassenunterlagen, Überweisungsentwürfe, Verträge, Druck/PDF und sichere Backups.
+- Notfallübersicht und Geräteintegration nur mit echten, authentifizierten Verbindungen.
+- HalDo AI darf Dokumente erklären und zusammenfassen, aber keine automatische Diagnose, Verordnung, Dosierung oder Therapieentscheidung treffen.
+
+Eine statische GitHub-Pages-Web-App ist keine freigegebene Mehrbenutzer-Patientenakte für den klinischen Einsatz. Reale Patientennutzung erfordert zusätzlich ein geeignetes Backend, Rechte-/Mandantentrennung, sichere Schlüsselverwaltung, Audit, Backup/Restore, Datenschutz- und Rechtsprüfung.
+
+### 9.3 HalDo Musik Studio Pro Max Professional – Priorität P1
+
+Ziel: eigenständiges, echtes DAW-Studio; nicht bloß ein Musikkachel-/Demo-Generator.
+
+- Mehrspur-Timeline, Arrangement, Aufnahme, Schnitt, Looping, Tempo, Takt, Tonart, MIDI und Audioimport.
+- Instrumente, Samples, Effekte, Mixer, Busse, Automation, Master-FX, Visualizer, Autosave, Projektverwaltung und Export.
+- Musikstile, Genres, kulturelle Traditionen und Instrumente breit abbilden; Rechte/Lizenzen pro Asset beachten.
+- Stimmen für Solo, Duett, Gruppen und Chöre sowie männliche/weibliche/kindliche Stimmen nur dort, wo die verwendete Technologie und Rechte dies zulassen.
+- Mehrsprachige Texte und Gesang – unter anderem Êzîdî, Kurdisch (Gorani/Sorani/Kurmanji/Badini), Hebräisch, Deutsch, Englisch, Französisch, Latein, Italienisch, Türkisch, Russisch und weitere Sprachen – mit Qualitäts- und Providerhinweisen.
+- KI-Generierung nur mit nachgewiesenem Backend/Modell; keine frei erfundenen Live-Generierungen behaupten.
+- Persönliche Performer-Szene und HalDo-Cyborg-Musiker als separates Living-Cast-Projekt integrieren.
+
+### 9.4 HalDo Video Studio Pro Max Professional – Priorität P1
+
+- Mehrspur-Timeline/NLE, Medienimport, Schnitt, Trimmen, Sequenzen, Übergänge, Titel und Untertitel.
+- Audio-/Video-Synchronisierung, Voiceover, Farbkorrektur, Effekte, Vorschau, Renderstatus, Autosave und Export.
+- KI-Bild-/Video-/Szenenwerkzeuge nur mit echten, ausgewiesenen Providern und klaren Rechten.
+- Getrennte, lebendige Darsteller-/Performer-Pipeline; keine Szene durch eine einzelne Avatar-Animation als vollständiges Filmstudio ausgeben.
+
+### 9.5 Living Identity, persönlicher Avatar und HalDo Clone Pro Max
+
+- Alle gewünschten Rollen bleiben eigenständig auswählbar: HalDo AI, HalDo KI, HalDo Jarvis, HalDo Cyborg, HalDo Roboter und HalDo Hologramm.
+- Das Original `logo.png` bleibt unverändert. Persönliche Bildvarianten erhalten separate Assets und klare Herkunft.
+- Ziel sind echte, konsistente persönliche Human-/Android-/Cyborg-/Robot-/Hologramm-Varianten, Körper-/Kopf-Rigging, Blick, Mimik, Gesten, Stimme und echte Audio-gebundene Lippenbewegung.
+- Die gemeinsame Voice-Hub-API nutzen; keine zweite SpeechRecognition-/TTS-Engine in jeder App anlegen.
+- Mikrofonstart erfolgt nutzerinitiiert mit sichtbarem Status, Berechtigung, Stop und Widerruf. Keine heimliche Daueraufnahme.
+- App-Aktionen werden nur über geprüfte Skills/Adapter und die zugehörigen Rechte ausgeführt. „Hören“ ist nicht gleich „beliebige Aktion darf ausgeführt werden“.
+
+**Aktueller Entwicklungsstand zum Dokumentdatum:** Die sechs Begrüßungsrollen wurden mit PR #92 in `main` übernommen. Die Foto-Layer-Integration in das zentrale Living-Avatar-Fenster und die Delegation an den gemeinsamen Voice Hub wird separat in PR #93 geprüft; sie ist noch nicht Teil von `main`, solange dieser PR nicht gemergt ist. Die Foto-Layer-Stufe ist 2D-Bewegung/Statusanimation, kein echter 3D-Gesichts-Rig und kein Phonem-Lip-Sync.
+
+### 9.6 Connected Device Ecosystem
+
+- **HalDo Router AI Pro Max Professional:** lokales Router-/Mesh-/Endgeräteinventar, Profile, JSON-Portabilität, Gerätegraph und Capability-Modell; echte WLAN-/Router-/Mesh-Steuerung braucht native authentifizierte Adapter.
+- **HalDo Car K.I.T.T. AI Pro Max:** eigenes Fahrzeugprofil und Wartungshistorie; OBD-II/CAN/OEM-Livewerte und Fahrzeugsteuerung sind nicht durch reine Browserregistrierung bewiesen.
+- **HalDo Überwachungskamera AI Pro Max:** autorisiertes Kamerainventar und Metadaten; Streams, Aufnahmen, Bewegungserkennung und PTZ brauchen gesicherte Geräte-/Gateway-Anbindung.
+- **HalDo Shared Device Hub:** gemeinsame Schnittstelle für Fähigkeiten, Status, Ereignisse und kontrollierte Aktionen.
+- **Android-WLAN-Fähigkeitsadapter:** Infrastrukturprojekt; Mapping-/CI-Erfolg ist noch keine reale Hardwarekopplung.
+- Blick-, Gesichts-, Kopf- und Handsteuerung bleibt ein eigener Berechtigungs-/Geräteadapter-Bereich.
+
+## 10. Gemeinsame A–Z-Architekturregeln
+
+1. **Eine stabile ID pro App.** Namen und UI-Bezeichnungen dürfen wechseln; App-ID, Daten-Key und Datenverantwortung bleiben eindeutig.
+2. **Eine primäre A–Z-Kategorie.** Keine doppelten A–Z-Platzierungen oder parallelen Registry-Einträge.
+3. **Ein aktiver Codepfad.** Bei Migrationen alte Dateien erst nach nachgewiesener Kompatibilität und Referenzprüfung entfernen.
+4. **Eine gemeinsame Datenarchitektur.** App-Eigentümer bleiben eindeutig; keine parallelen konkurrierenden Datenbanken für dieselbe Fachfunktion.
+5. **Gemeinsame KI/Voice/Identity/Device APIs.** Apps konsumieren definierte Schnittstellen, keine Kopien der Engines.
+6. **Least Privilege.** Daten, Mikrofon, Kamera, Standort, Gerätezugriff und externe Provider nur nach benötigter Freigabe.
+7. **Backend-Secrets bleiben serverseitig.** Keine API-Schlüssel in öffentlichem HTML/JS oder offenem LocalStorage.
+8. **Provenance/Lizenzen.** Bild-, Audio-, Video-, 3D-, Medizin- und Wissensdaten haben Quelle, Lizenz, Version und Prüfstatus.
+9. **Keine vorgetäuschten externen Funktionen.** Eine eingetragene URL ist kein Verbindungsnachweis; eine Modulregistrierung ist kein Hardware-Pairing.
+10. **Fehlerfälle gehören zum Produkt.** Offline, fehlende Berechtigung, ungültige Daten, Abbruch, Wiederherstellung und Ressourcen-Cleanup testen.
+
+## 11. Verbindliche Statusbegriffe
+
+- **Gewünscht:** Nutzerwunsch wurde erfasst, Spezifikation noch nicht vollständig.
+- **Geplant:** Zielumfang und Einordnung dokumentiert; keine fertige App.
+- **In Arbeit:** konkreter Branch/PR oder klar abgegrenzte Aufgabe läuft.
+- **Implementiert – Test offen:** Code und Launcher existieren, aber App-Kernabläufe sind nicht abgenommen.
+- **Teilweise getestet:** nur die konkret genannten Browser-/CI-Fälle sind bestanden.
+- **Vollständig freigegeben:** alle neun Abnahme-Gates auf einer geprüften Commit-SHA bestanden; Deployment separat verifiziert.
+
+Eine Kategorie, ein Registry-Eintrag oder ein erfolgreicher Syntax-/Smoke-Test darf niemals als „vollständig“ markiert werden, wenn die Fachabläufe noch fehlen.
+
+## 12. Priorisierte nächste Arbeit
+
+### P0 – HalDo 3D Anatomie Pro Max Professional
+
+Echte Meshes, Modellherkunft, vollständiger Katalog und Struktur-Abdeckungsmatrix; keine erfundenen Koordinaten.
+
+### P0 – HalDo Arztbuch Pro Max Professional
+
+Tresor, Patienten/Fälle, Dokumente, Vitalwerte als Dokumentation, Pflege, Medikamente/Laborquellen; keine automatische Diagnose.
+
+### P1 – Living Personal Identity / HalDo Clone Pro Max
+
+Originalfoto schützen, persönliche Varianten getrennt, echte 3D-Figur, rigging, Stimmen und Lippen-Sync erst nach Assets und Tests.
+
+### P1 – HalDo Jarvis + gemeinsamer Voice Hub
+
+Befehle, Intent-Routing, appübergreifende Skills, Berechtigungen, Abbruch, sichere KI-Backend-Verbindung.
+
+### P1 – HalDo Musik Studio Pro Max Professional
+
+DAW, Timeline/Tracks, Instrumente, Live-Aufnahme, Sprachen, Lyrics, Stimmen, Effekte, Autosave und Export.
+
+### P1 – HalDo Video Studio Pro Max Professional
+
+Echter NLE-Workflow, Timeline, Bild/Ton/Untertitel, Effekte, Export und rechtmäßige Medienpipelines.
+
+### P1 – 43 noch nicht registrierte A–Z-Plan-IDs
+
+Quellcode-Triage, kanonische IDs, fachlicher Umfang, Datenmodell und Startweg; keine Fake-Kacheln.
+
+### P1 – Connected Device Ecosystem
+
+Router AI, K.I.T.T., Kamera, Android Adapter, Device Hub; Hardware nur mit echtem authentifiziertem Adapter.
+
+### P2 – HalDo AppStore App Pro / Anwälte / Gesetze / Logo und Patent
+
+Bestehende Module prüfen, einzelne Apps separat spezifizieren und nur belegte Integrationen freigeben.
+
+### P2 – Creator Asset Hub / AI Context Hub / Evidence Graph
+
+Gemeinsame Asset-/Provenance-/Kontextarchitektur ohne parallele Datensilos.
+
+**Arbeitsreihenfolge innerhalb P0:** zuerst echte Quelle/Manifest und einen echten anatomischen Mesh-/Datenpfad nachweisen; dann Strukturabdeckung erweitern. Arztbuch parallel anhand realer Patienten-/Fallabläufe, Tresor-Sicherheit und Fehlerfällen ausbauen. Keine weiteren bloßen App-Namen oder Oberflächen als Ersatz.
+
+## 13. Neun verbindliche App-Abnahme-Gates
+
+1. Registry: stabile ID, Name, genau eine richtige Kategorie.
+2. Launcher: echter Startweg in der Haupt-Shell, Fehler beim fehlenden Modul.
+3. Kernabläufe: positive und negative App-spezifische Browserfälle.
+4. Datenlebenszyklus: Speichern, Wiederöffnen, Export/Import oder begründete Nichtanwendbarkeit.
+5. Fehlerbehandlung: Offline-/Berechtigungs-/Dateifehler, Abbruch und Wiederherstellung.
+6. Sicherheit/Datenschutz: Validierung, sensible Daten, Rechte und keine eingebauten Geheimnisse.
+7. Responsive/Barrierefreiheit: Desktop, Mobil, Tastatur, Fokus, Touch und reduzierte Bewegung.
+8. Dokumentation: Voraussetzungen, Grenzen, Hilfetext und Support.
+9. Release-CI: reproduzierbare Checks auf genau dem geprüften Commit.
+
+## 14. Aktualisierungspflicht in jedem künftigen Entwicklungsschritt
+
+Vor jeder Änderung:
+1. `main`-Commit, Branches und offene PRs neu lesen.
+2. Dieses Produktgedächtnis, den Fach-Roadmap-Eintrag und die aktive App-Registry prüfen.
+3. Bereits vorhandene IDs, Inline-Module, Assets, Daten-Keys und Launcher-Verträge abgleichen.
+4. Doppelte Implementierungen und unklare Datenverantwortung vermeiden.
+
+Nach jeder Änderung:
+1. Markdown- und JSON-Katalog gemeinsam aktualisieren.
+2. Status, App-ID, A–Z-Buchstabe, Zielpfad und nächste Abnahme eintragen.
+3. App-spezifische und übergreifende Tests durchführen.
+4. GitHub-Dateien nach dem Schreiben erneut lesen und Commit-/Blob-SHAs kontrollieren.
+5. Erst nach allen erforderlichen CI-Nachweisen einen PR mergen und erst nach erfolgreichem Pages-Build als live bezeichnen.
+
+**Leitsatz:** Ein HalDo. Eine Architektur. Eine kanonische App-Liste. Alle Wünsche bleiben dokumentiert; jede Fertigmeldung bleibt an überprüfbare Funktion gebunden.
