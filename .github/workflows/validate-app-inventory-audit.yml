@@ -25,6 +25,7 @@ on:
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -125,3 +126,7 @@ jobs:
         run: node --check HalDo/apps/gallery/haldo-gallery.js
       - name: Run HalDo Gallery image import and persistence browser test
         run: node scripts/test-gallery-browser.mjs
+      - name: Check HalDo Fitness module syntax
+        run: node --check HalDo/apps/fitness/haldo-fitness.js
+      - name: Run HalDo Fitness Pro browser workflows
+        run: node scripts/test-fitness-browser.mjs
