@@ -176,8 +176,8 @@ try{
     'The wallpaper picker must provide a direct route to the local photo gallery.');
   await customDialog.locator('[data-hw-gallery-open]').click();
   await page.locator('.hgal-root').waitFor({state:'visible',timeout:5000});
-  await page.locator('.window:has(.hgal-root) [data-act="close"]').click();
-  await page.locator('.hgal-root').waitFor({state:'detached',timeout:5000});
+  assert.ok(await page.locator('.hgal-root').count()===1,
+    'The gallery should remain open in the background while the wallpaper picker is reopened.');
   await trigger.click();
   const refreshedDialog=page.getByRole('dialog',{name:'Kosmischen Hintergrund wählen'});
   await refreshedDialog.waitFor({state:'visible',timeout:5000});
