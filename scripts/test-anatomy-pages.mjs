@@ -36,7 +36,10 @@ for(let attempt=0;attempt<36;attempt++){
       typeof template.source?.unitEvidence==='string'&&template.source.unitEvidence.includes('Khronos glTF 2.0 Specification §3.4')&&
       template.source.unitEvidence===template.target?.unitEvidence&&
       Array.isArray(template.landmarks)&&template.landmarks.length===3&&
-      template.landmarks.every(item=>item.sourceCoordinate===null&&item.targetCoordinate===null);
+      template.landmarks.every(item=>item.sourceCoordinate===null&&item.targetCoordinate===null&&
+        item.sourceMeasurementType===null&&item.targetMeasurementType===null&&
+        item.sourceSurfaceHitCoordinate===null&&item.targetSurfaceHitCoordinate===null&&
+        item.sourceSurfaceHitType===null&&item.targetSurfaceHitType===null);
     ready=missing.length===0&&
       html.includes('data-haldo-pinned-app="anatomy"')&&
       html.includes('./HalDo/apps/anatomy/skeleton-atlas.js')&&
@@ -44,6 +47,8 @@ for(let attempt=0;attempt<36;attempt++){
       runtime.includes('data-hsa-landmarks')&&
       runtime.includes('captureLandmarkIntersection')&&
       runtime.includes('single_surface_hit_not_center_or_centroid')&&
+      runtime.includes('expert_derived_landmark_coordinate')&&
+      runtime.includes('Roh-Quell-Oberflächenhit')&&
       runtime.includes('state.localSkullGroup.add(gltf.scene)')&&
       runtime.includes('localSkullGroup.worldToLocal')&&runtime.includes('assembly.worldToLocal')&&
       catalog?.entries?.length===179&&skullFrames.length===1&&skullFrames[0].id==='skull'&&
