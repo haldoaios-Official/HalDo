@@ -1,24 +1,8 @@
 {
-  "version": "BodyParts3D 4.0 — HalDo isolated test fixture",
+  "version": "BodyParts3D 4.0",
   "sex": "male",
   "scope": "single-structure-integration-test",
-  "source": {
-    "repository": "slorksmo/Human-Atlas",
-    "revision": "5bb5713aab18d7fe9380c3339eb09f173491ea06",
-    "asset": "public/models/body-12.bin",
-    "sourceBlobSha": "88e823456d067922f9c27c2405a69fe983eef68b",
-    "license": "CC BY 4.0",
-    "attribution": "BodyParts3D, © The Database Center for Life Science (DBCLS). Adapted test sample from BodyParts3D 4.0.",
-    "originalPartId": "FJ3176",
-    "originalConceptId": "FMA12519",
-    "originalChunk": 12,
-    "originalOffsets": {
-      "positions": 510580,
-      "normals": 523948,
-      "indices": 530632
-    },
-    "originalChunkBytes": 4000292
-  },
+  "source": "BodyParts3D",
   "chunks": [
     {
       "url": "atlas.bin",
@@ -60,5 +44,22 @@
         "FJ3176"
       ]
     }
-  ]
+  ],
+  "sourceMetadata": {
+    "repository": "slorksmo/Human-Atlas",
+    "revision": "5bb5713aab18d7fe9380c3339eb09f173491ea06",
+    "asset": "public/models/body-12.bin",
+    "sourceBlobSha": "88e823456d067922f9c27c2405a69fe983eef68b",
+    "license": "CC BY 4.0",
+    "attribution": "BodyParts3D, © The Database Center for Life Science (DBCLS). Adapted test sample from BodyParts3D 4.0.",
+    "originalPartId": "FJ3176",
+    "originalConceptId": "FMA12519",
+    "originalChunk": 12,
+    "originalOffsets": {
+      "positions": 510580,
+      "normals": 523948,
+      "indices": 530632
+    },
+    "originalChunkBytes": 4000292
+  }
 }
