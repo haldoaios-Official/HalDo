@@ -465,3 +465,27 @@ Der vorhandene Einzelmodell-Viewer unter HalDo/apps/anatomy/haldo-anatomy.js ble
 ### Abnahme in diesem Schritt
 
 Die Integration erhält eigene Contracts für alle 179 lokalen Pfade, eindeutige IDs, Quellen-/Lizenzfelder, unveränderte Quelltransforms, Launcher-Übergabe, vollständiges Laden, WebGL-Anzeige, Suche, Auswahl, Isolation und Regions-Layer. Der Status bleibt PARTIAL, bis die tatsächlichen Browserläufe grün sind und die zusätzliche fachliche Registrierung überprüft wurde. Der Human-Atlas-Binäradapter, seine 30 Chunks und die vollständige Schicht-/Organabdeckung bleiben separate nächste Arbeitspakete.
+
+
+## 16. Git-tree-verifiziertes GLB-Dateiinventar (06.12.2026)
+
+**Branch:** `feature/anatomy-glb-asset-inventory-20261206`  
+**Inventar:** `models/asset-inventory.json`  
+**Prüfskript:** `scripts/test-anatomy-asset-inventory.mjs`
+
+Der unveränderliche GitHub-Git-Tree-Snapshot von Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` war vollständig (nicht abgeschnitten) und enthält genau **537 GLB-Dateien**. Davon liegen 536 unter `models/`; eine weitere GLB-Datei ist die separate Root-Referenz `female-base-mesh-base_female.glb`.
+
+| Pfadgruppe | Dateien | Tatsächliche Aussage |
+|---|---:|---|
+| `models/adult_male/` (direkte Dateien) | 179 | Männlicher Knochen-Referenzsatz; nur Knochen |
+| `models/adult_male/adult_female/` (direkte Dateien) | 179 | Weiblich benannter Ordner; nicht unabhängig als weibliche Stichprobe validiert |
+| `models/adult_male/adult_female/baby.glb/` (verschachtelte Dateien) | 178 | Verzeichnis mit Einzelteilen; Alterszuordnung nicht nachgewiesen |
+| `female-base-mesh-base_female.glb` | 1 | Separates weibliches Rig-/Körper-Referenzasset; nicht automatisch zu den Knochen registriert |
+
+Das JSON erfasst für jedes Asset den vollständigen Repository-Pfad, die Dateigröße, den Git-Blob-SHA, den Pfadklassifikator und – ausschließlich beim männlichen Knochensatz – die Region-/Seitenangaben aus dem bestehenden Skelettkatalog. **Alle 179 männlichen Einträge stimmten beim Aufbau exakt mit dem Skelettkatalog überein: Dateipfad, Byte-Größe, Git-Blob-SHA, Region und Seite (179/179).**
+
+Der neue CI-Test prüft im Checkout jede der 537 Dateien gegen den tatsächlichen Dateipfad, die Byte-Größe und `git rev-parse HEAD:<path>`. Er vergleicht zusätzlich die 179 männlichen Datensätze mit dem `skeleton-catalog.json`, prüft die 179 weiblich benannten Dateinamen als Inventarfakt und hält die 178 `baby.glb/`-Einträge ausdrücklich als nicht altersvalidiert fest.
+
+**Begrenzung:** Git-Blob-SHA ist eine Git-Objektkennung (SHA-1), keine neu berechnete SHA-256-Prüfsumme. Dieser Inventarschritt dekodiert keine GLB-Geometrie, liest keine neuen Koordinaten aus, validiert keine Topologie und prüft nicht alle eingebetteten Lizenz-/Generator-Extras. Die weibliche Beispielprovenienz aus `left_coxal.glb` wird nicht auf andere Dateien übertragen. Der Schritt erzeugt bewusst noch keine `models/manifest.json` oder `models/sources.json` und schaltet den Loader nicht in den Haupt-Viewer. Diese Paketfreigabe bleibt blockiert, bis per Datei Herkunft, Lizenz und Profilzuordnung ausreichend geprüft wurden.
+
+**Nächster technischer Schritt:** die 179 weiblich benannten und 178 im `baby.glb/`-Verzeichnis liegenden Assets anhand ihrer einzelnen GLB-Extras/Generatoren/Lizenzen gruppieren; danach eine per-Datei-Provenienzmatrix für die männliche Quelle und echte Herkunftsabstufungen erstellen. Erst auf Basis dieser Matrix wird entschieden, ob und wie ein Manifest samt Quellenregister für einzelne Profile freigegeben werden kann.
