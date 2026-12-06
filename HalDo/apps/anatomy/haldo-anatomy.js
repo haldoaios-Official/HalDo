@@ -42,7 +42,7 @@
     function open(initialTab='overview'){
       const startTab=initialTab==='anatomy'?'anatomy':'overview';
       const id=makeId151();
-      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
+      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max':'🩺 HalDo Arztbuch Pro Max';
       H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
       requestAnimationFrame(()=>mount(id,startTab));
     }
@@ -53,7 +53,7 @@
       const root=document.getElementById(id);
       if(!root)return;
       let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;
-      const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
+      const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max':'HalDo Arztbuch Pro Max';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
         <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Der vollständige Anatomieumfang ist noch nicht integriert">Teilansicht · ${modelPaths.length} Knochenmodelle</span></div>
@@ -114,9 +114,21 @@
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
             <button class="hdx-btn" data-model-fullscreen>Vollbild</button>
           </div>
+          <div class="hdx-anatomy-toolbar" aria-label="Human-Atlas Organsystem laden">
+            <select class="hdx-field" data-human-atlas-edition aria-label="Human-Atlas Edition">
+              <option value="male" selected>BodyParts3D · männliche Referenz</option>
+              <option value="female">Human Reference Atlas · weibliche Referenz</option>
+            </select>
+            <select class="hdx-field" data-human-atlas-system aria-label="Human-Atlas Organsystem">
+              <option value="skeletal">skeletal</option>
+            </select>
+            <button class="hdx-btn primary" data-human-atlas-system-load>Human-Atlas-System laden</button>
+          </div>
+          <p class="hdx-muted">Lädt jeweils ein ausgewähltes Organsystem aus der gepinnten Originalquelle. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt auswählbar. Daten werden chunkweise mit SHA-256-Prüfung geladen.</p>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>`;
+          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die zusätzliche Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>`;
+          populateHumanAtlasSystems('male');
           requestAnimationFrame(()=>initViewer());
         }else if(tab==='systems'){
           panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p></div>`).join('')}</div><div class="hdx-banner"><strong>Hinweis</strong><br><span class="hdx-muted">Diese Organ-Karten sind derzeit Lerntexte, keine 3D-Organmodelle. Der 3D-Bestand umfasst nur ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle; eine vollständige Ganzkörper-, Organ- oder Weichteilanatomie ist noch nicht integriert.</span></div>`;
@@ -215,9 +227,9 @@
       async function loadHumanAtlasSample(){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const state=viewer;
-        state.atlasLoadToken=(state.atlasLoadToken||0)+1;
         if(state.request?.abort){try{state.request.abort();}catch(_){}}
-        const requestId=state.atlasLoadToken;
+        const requestId=(state.atlasLoadToken||0)+1;
+        state.atlasLoadToken=requestId;
         const controller=new AbortController();
         state.request=controller;
         setStatus('⏳ Lade die einzelne Human-Atlas-C1-Struktur …');
@@ -268,6 +280,92 @@
           console.error('HalDo Human-Atlas C1 load:',error);
         }
       }
+      async function populateHumanAtlasSystems(edition='male'){
+        const select=root.querySelector('[data-human-atlas-system]');
+        if(!select)return;
+        try{
+          const adapterUrl=new URL('./HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapter=await import(adapterUrl);
+          const systems=adapter.HUMAN_ATLAS_EDITIONS[edition]?.systems||[];
+          select.innerHTML=systems.map(system=>'<option value="'+esc151(system)+'">'+esc151(system)+'</option>').join('');
+          select.value=systems.includes('skeletal')?'skeletal':(systems[0]||'');
+        }catch(error){
+          setStatus('Human-Atlas-Systemliste konnte nicht geladen werden: '+(error.message||error),'error');
+        }
+      }
+
+      async function loadAtlasSystem(){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const state=viewer;
+        const edition=root.querySelector('[data-human-atlas-edition]')?.value||'male';
+        const system=root.querySelector('[data-human-atlas-system]')?.value||'skeletal';
+        if(state.request?.abort){try{state.request.abort();}catch(_){}}
+        const requestId=(state.atlasLoadToken||0)+1;
+        state.atlasLoadToken=requestId;
+        const controller=new AbortController();
+        state.request=controller;
+        setStatus('⏳ Prüfe '+edition+' Human-Atlas und lade Organsystem '+system+' …');
+        const info=root.querySelector('[data-model-info]');
+        if(info)info.textContent='Manifest, Quellrevision und SHA-256-Prüfsummen werden geprüft. Das ausgewählte System wird chunkweise geladen.';
+        try{
+          const adapterUrl=new URL('./HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapter=await import(adapterUrl);
+          const integrityUrl=new URL('./HalDo/models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
+          const integrityResponse=await fetch(integrityUrl,{cache:'no-cache',signal:controller.signal});
+          if(!integrityResponse.ok)throw new Error('SHA-256-Prüfmanifest konnte nicht geladen werden ('+integrityResponse.status+').');
+          const integrityManifest=await integrityResponse.json();
+          const sourceBase='https://raw.githubusercontent.com/slorksmo/Human-Atlas/'+adapter.HUMAN_ATLAS_SOURCE_REVISION+'/public/models/';
+          const manifestUrl=new URL(edition==='female'?'atlas-female.json':'atlas.json',sourceBase).href;
+          const result=await adapter.loadHumanAtlasSystem({
+            manifestUrl,
+            assetBaseUrl:sourceBase,
+            system,
+            integrityManifest,
+            requireIntegrity:true,
+            signal:controller.signal,
+            onProgress:event=>{
+              if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+              if(event.stage==='manifest-ready')setStatus('Manifest geprüft · '+event.partsTotal+' Strukturen in '+event.chunksTotal+' Chunks.');
+              else if(event.stage==='chunk-start')setStatus('⏳ Lade Chunk '+(event.chunkIndex+1)+' · '+event.chunksLoaded+'/'+event.chunksTotal+' …');
+              else if(event.stage==='part-ready')setStatus('⏳ Dekodiere '+event.partsLoaded+'/'+event.partsTotal+' Strukturen …');
+            }
+          });
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          const group=new THREE.Group();
+          group.name='Human-Atlas '+edition+' · '+system;
+          const material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.1,roughness:.5,side:THREE.DoubleSide});
+          for(const [index,item] of result.parts.entries()){
+            const geometry=adapter.createHumanAtlasBufferGeometry(THREE,item.data,index);
+            const mesh=new THREE.Mesh(geometry,material);
+            mesh.name=item.part.name;
+            mesh.userData={
+              source:'Human-Atlas',
+              sourceRevision:adapter.HUMAN_ATLAS_SOURCE_REVISION,
+              edition:result.edition,
+              partId:item.part.id,
+              conceptId:item.part.conceptId,
+              system:item.part.system,
+              triangleCount:item.data.triangleCount
+            };
+            group.add(mesh);
+          }
+          disposeCurrentObject(state);
+          state.currentObject=group;
+          state.scene.add(group);
+          fitModel(group);
+          state.request=null;
+          setStatus('✅ Human-Atlas-System sichtbar und interaktiv geladen.','success');
+          if(info)info.textContent='Human-Atlas '+edition+' · '+system+' · '+result.partCount+' Strukturen · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' geprüfte Chunks · SHA-256 verifiziert. Quellrevision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+'.';
+        }catch(error){
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          state.request=null;
+          const detail=error?.message||'Unbekannter Human-Atlas-Systemfehler';
+          setStatus('❌ Human-Atlas-System konnte nicht geladen werden: '+detail,'error');
+          if(info)info.textContent='Die bisherige GLB-Auswahl bleibt verfügbar. Prüfe Quellzugriff, SHA-256-Prüfmanifest und Chunk-Pfade.';
+          console.error('HalDo Human-Atlas system load:',error);
+        }
+      }
+
       function fitModel(object){
         const v=viewer;if(!v)return;
         const box=new THREE.Box3().setFromObject(object);
@@ -332,10 +430,12 @@
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-human-atlas-sample')){loadHumanAtlasSample();return;}
+        if(b.hasAttribute('data-human-atlas-system-load')){loadAtlasSystem();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
       root.addEventListener('change',e=>{
+        if(e.target.matches('[data-human-atlas-edition]'))populateHumanAtlasSystems(e.target.value);
         if(e.target.matches('[data-model-select]'))loadModel(e.target.value);
         if(e.target.matches('[data-model-file]')){
           const file=e.target.files?.[0];if(!file)return;
