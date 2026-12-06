@@ -37,7 +37,7 @@ for(const entry of catalog.entries){
  assert.equal(bytes.subarray(0,4).toString('ascii'),'glTF','Invalid GLB magic header: '+entry.id);
  assert.equal(bytes.readUInt32LE(8),bytes.byteLength,'GLB header length differs from the local file size: '+entry.id);
  const actualGitBlobSha=createHash('sha1')
-  .update('blob '+bytes.byteLength+'\\0')
+  .update('blob '+bytes.byteLength+'\0')
   .update(bytes)
   .digest('hex');
  assert.equal(entry.fileSha,actualGitBlobSha,'Catalog Git blob SHA-1 does not match the actual GLB bytes: '+entry.id);
