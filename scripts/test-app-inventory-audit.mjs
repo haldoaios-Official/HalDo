@@ -108,7 +108,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery'
 ];
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
