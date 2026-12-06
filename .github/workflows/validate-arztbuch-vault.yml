@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'HalDo/apps/arztbuch/**'
+      - 'scripts/test-arztbuch-module-path.mjs'
       - 'scripts/test-arztbuch-vault-browser.mjs'
       - 'scripts/test-arztbuch-vault-edge-cases.mjs'
       - 'scripts/test-arztbuch-legacy-vault-compat.mjs'
@@ -29,6 +31,8 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
+      - name: Check canonical Arztbuch app module path
+        run: node scripts/test-arztbuch-module-path.mjs
       - name: Run encrypted Arztbuch vault browser test
         run: node scripts/test-arztbuch-vault-browser.mjs
       - name: Run Arztbuch security edge-case browser tests
