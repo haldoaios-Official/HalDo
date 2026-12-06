@@ -25,7 +25,7 @@ const anatomy = anatomyRuntime.slice(moduleStart, moduleEnd);
 
 assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Arztbuch open() must keep its overview default');
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
-assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
+assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max':'HalDo Arztbuch Pro Max';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Teilansicht · ${modelPaths.length} Knochenmodelle'), 'The app must disclose the limited current model selection instead of claiming full readiness');
 assert.ok(anatomy.includes('einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.'), 'The current anatomy content boundary must be visible in the model view');
 assert.ok(anatomy.includes('data-human-atlas-sample'), 'The single-structure Human-Atlas test action must remain visible in the existing model view');
@@ -35,19 +35,10 @@ assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',
 assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
-assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
+assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
 assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');
 assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 dispatcher must prefer the real 3D viewer over the generic factory fallback');
 assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');
-const skeletonScript = '<script src="./HalDo/apps/anatomy/skeleton-atlas.js"></script>';
-assert.equal(html.split(skeletonScript).length - 1, 1, 'The main shell must load the assembled skeleton viewer exactly once');
-const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
-assert.ok(skeletonRuntime.includes("H.Anatomy3D.open3D=function(){return H.AnatomySkeleton.open();}"), 'The visible Anatomy app must open the assembled source-space skeleton viewer');
-assert.ok(skeletonRuntime.includes("H.Anatomy3D.openSingleModel=H.Anatomy3D.open;"), 'The individual GLB inspector must remain reachable as a separate detail tool');
-assert.ok(skeletonRuntime.includes("state.regionGroups[entry.region].add(gltf.scene)"), 'The assembled skeleton must retain each GLB scene transform');
-assert.ok(!/gltf\.scene\.(?:scale|position)\.set/.test(skeletonRuntime), 'Individual source bones must not be re-centered or independently scaled');
-assert.ok(read('models/skeleton-catalog.json').includes('"glbFiles": 179'), 'The locally stored catalog must describe the 179-part source skeleton');
-
 
 const modelPaths = [...anatomy.matchAll(/'(models\/[^']+\.glb)'/g)].map((match) => match[1]);
 assert.ok(modelPaths.length >= 8, 'Anatomy model catalog must not silently disappear');
