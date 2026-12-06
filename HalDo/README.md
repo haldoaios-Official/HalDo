@@ -43,6 +43,7 @@ Der erste Android-WLAN-Fähigkeitsadapter liegt unter [native/android/wifi-capab
 - [Welcome, goldener Engel, persönliche Fotos und Stimme](../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md)
 - [HalDo 3D Anatomie Pro Max Professional – vollständiger Körper](../docs/HALDO_3D_ANATOMY_MASTERPLAN.md)
 - [HalDo Musik Studio Pro Max – vollständige DAW und KI-Musik](../docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md)
+- [Vollständiger A–Z-App-Katalog und Projektgedächtnis](../docs/HALDO_AZ_PRODUCT_CATALOG.md)
 - [Gesamte Produkt-Roadmap](../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)
 - [Gesamtmasterplan und A–Z](../HALDO_MASTERPLAN.md)
 

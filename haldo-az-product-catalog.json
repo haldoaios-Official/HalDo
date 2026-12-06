@@ -17,7 +17,7 @@
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "6dcdb02e5fafcd68b12a578fe8723e345af136c0"
+        "blobSha": "91326e48f33b579e3f3c0f542f6442f279da2ccf"
       },
       "roadmap": {
         "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
@@ -50,6 +50,14 @@
       "anatomySourceSpaceAudit": {
         "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
         "blobSha": "4ca193477ad569c3083e6de8e01fd00019d9ec26"
+      },
+      "welcomeIdentity": {
+        "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
+        "blobSha": "58de2712d5f4bda290c40bda286f03a0e7ffe126"
+      },
+      "catalogMarkdown": {
+        "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
+        "blobSha": "e088fd4df57182ddb5589e36c5c448ac9b67858b"
       }
     }
   },
@@ -2271,6 +2279,50 @@
       "category": "V / Living Identity",
       "status": "Geplantes großes Plattform-/Identitätsprojekt",
       "scope": "Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz."
+    },
+    {
+      "name": "HalDo Living Personal Identity – sechs Rollen und gemeinsame Sprachinteraktion",
+      "category": "A/V – gemeinsamer Plattformdienst, keine zusätzliche App-ID",
+      "status": "partiallyTested",
+      "roles": [
+        "HalDo AI Pro Max Professional",
+        "HalDo KI Pro Max Professional",
+        "HalDo Jarvis Pro Max Professional",
+        "HalDo Cyborg Pro Max Professional",
+        "HalDo Roboter Pro Max Professional",
+        "HalDo Hologramm Pro Max Professional"
+      ],
+      "implementedOnMain": [
+        "Sechs auswählbare Welcome-Rollen mit lokaler Präferenz",
+        "Persönliches logo.png-Foto-Layer im zentralen Living Avatar",
+        "2D-Bewegung und sichtbare listening/thinking/speaking/error-Zustände",
+        "Delegation von Textverarbeitung, Spracheingabe, Sprachausgabe und Stop an den gemeinsamen Voice Hub",
+        "Synchronisierung mit Living Identity",
+        "Reduced-motion- und Fehlerzustandsbehandlung"
+      ],
+      "evidence": {
+        "welcomePR": "https://github.com/haldoaios-Official/HalDo/pull/92",
+        "photoAvatarPR": "https://github.com/haldoaios-Official/HalDo/pull/93",
+        "photoAvatarMergeCommit": "121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64",
+        "browserWorkflowRun": "https://github.com/haldoaios-Official/HalDo/actions/runs/47702887456",
+        "browserChecks": "10/10"
+      },
+      "remaining": [
+        "Eigenständige freigegebene fotorealistische Bildvarianten je Rolle",
+        "Vollständige persönliche 3D-Figur und rigged Kopf-/Körpermodelle",
+        "Augen-/Gesichts-Morph-Targets, Motion Capture und natürliche Gesten",
+        "Echte Phonem-Lippen-Synchronisation auf Basis der tatsächlichen Audioquelle",
+        "Persönliche Stimme nur nach sicherer Aufnahme/Verifizierung und ausdrücklicher Freigabe",
+        "Freie Dialoge und appübergreifende Aufgaben nur mit erreichbarem sicherem KI-Backend und getesteten Skills"
+      ],
+      "interactionContract": [
+        "Wake-Word wie HalDo/Hallo HalDo nur nach ausdrücklicher Nutzerfreigabe, mit sichtbarem Mikrofonstatus, Stop und Widerruf",
+        "Ein gemeinsamer Voice Hub für STT/TTS; keine zweite Engine pro App",
+        "Jarvis routet ausschließlich registrierte Skills und Adapter",
+        "Sensible, externe oder destruktive Aktionen benötigen Vorschau und explizite Bestätigung",
+        "Erfolg erst nach nachgewiesener Aktion melden; Fehler und fehlende Rechte sichtbar machen"
+      ],
+      "note": "logo.png bleibt unverändert. Persönliche Rohbilder werden nicht ungefragt in das öffentliche Repository übertragen."
     }
   ],
   "sharedPlatformServices": [
@@ -2287,7 +2339,7 @@
     {
       "name": "HalDo Living Identity / Cyborg",
       "role": "Gemeinsame visuelle Präsenz und Zustände Human/Android/Cyborg/Robot/Hologram.",
-      "status": "2D-/Identity-Bausteine vorhanden; persönlicher 3D-Rig und Phonem-Lip-Sync offen."
+      "status": "Welcome-Rollenwahl und persönliches 2D-Foto-Layer mit sechs lokalen Rollen auf main; gemeinsame Voice-Hub-Delegation und Identity-Zustände browsergetestet (10/10). Eigenständige fotorealistische Varianten, vollständiger 3D-Rig, Motion Capture und Phonem-Lip-Sync bleiben offen."
     },
     {
       "name": "HalDo Voice Hub / AI Voice Core",
@@ -2447,5 +2499,54 @@
       "Bone IDs must match a safe path-segment pattern; path traversal is rejected."
     ],
     "status": "partial; no full-body or anatomical registration certification"
-  }
+  },
+  "lastUserRequirementUpdated": "2026-12-06",
+  "recentUserRequirements": [
+    {
+      "date": "2026-12-06",
+      "topic": "Vollständiges A–Z-Appregister und dauerhaftes HalDo-Projektgedächtnis",
+      "status": "Dokumentiert und als Pflegepflicht festgelegt",
+      "requirements": [
+        "Alle bekannten geplanten und gewünschten Apps aus A bis Z, die historische Kern-App-Liste, Zusatzideen und Fachpläne gemeinsam erhalten",
+        "Registrierte Apps, benannte offene IDs, geplante Apps, Plattformdienste und unbenannte Sollplätze klar unterscheiden",
+        "Keine doppelten Apps oder konkurrierenden A–Z-Listen anlegen",
+        "Neue Nutzerwünsche und technische Änderungen fortlaufend in Markdown und JSON sichern"
+      ],
+      "canonicalFiles": [
+        "docs/HALDO_AZ_PRODUCT_CATALOG.md",
+        "haldo-az-product-catalog.json",
+        "HALDO_MASTERPLAN.md",
+        "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
+        "docs/HALDO_APP_INVENTORY_AUDIT.md",
+        "docs/HALDO_APP_ACCEPTANCE_GATE.md"
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "topic": "Persönliche HalDo-Identität mit sechs Rollen und natürlicher Interaktion",
+      "status": "Teilweise browsergetestet auf main; weitere 3D-/KI-/Voice-Funktionen offen",
+      "roles": [
+        "HalDo AI Pro Max Professional",
+        "HalDo KI Pro Max Professional",
+        "HalDo Jarvis Pro Max Professional",
+        "HalDo Cyborg Pro Max Professional",
+        "HalDo Roboter Pro Max Professional",
+        "HalDo Hologramm Pro Max Professional"
+      ],
+      "desiredBehavior": [
+        "Anweisungen hören und Sprache erkennen",
+        "Fragen beantworten und natürlich reagieren",
+        "freigegebene Inhalte bearbeiten",
+        "berechtigte Aktionen über echte App-APIs und registrierte Skills ausführen",
+        "Ergebnisse, Fehler, fehlende Berechtigungen und Abbruch transparent melden"
+      ],
+      "privacyAndSafety": [
+        "Mikrofonstart und Wake-Word nur mit ausdrücklicher Freigabe",
+        "sichtbarer Listening-Status und Stop/Widerruf",
+        "keine heimliche Daueraufnahme und kein beliebiger Shell-/Code-Zugriff",
+        "Bestätigung für sensible, externe oder destruktive Aktionen",
+        "Original logo.png und persönliche Rohreferenzen schützen"
+      ]
+    }
+  ]
 }

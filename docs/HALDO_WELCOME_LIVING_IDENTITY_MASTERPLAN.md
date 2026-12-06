@@ -254,7 +254,7 @@ Die Auswahl wird lokal im Browser unter dem Schlüssel `haldo_welcome_persona` g
 ## 12. Persönliches Foto-Avatar-Layer – Implementierungsstand 06.12.2026
 
 **Branch:** `feature/living-avatar-photo-layer-20261206`  
-**Status:** Implementierung in Arbeit; Browser-/CI-Abnahme steht aus.
+**Status:** Auf main integriert durch PR [#93](https://github.com/haldoaios-Official/HalDo/pull/93), Merge-Commit 121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64. Der statische Rollenvertrag und der gemeinsame Foto-Avatar-/Voice-Hub-Browserlauf bestanden; letzterer mit 10/10 Prüfschritten in Actions-Lauf #47702887456.
 
 Die zentrale `H.LivingAvatar`-Oberfläche wird vom künstlich gezeichneten CSS-Gesicht auf ein echtes Foto-Layer mit `src="logo.png"` umgestellt. Das bestehende Originalbild wird nur gelesen und nicht überschrieben. Die sechs Rollen AI, KI, Jarvis, Cyborg, Roboter und Hologramm bleiben auswählbar; jede Rolle erhält ein eigenes CSS-Licht-/Farbprofil und wird mit dem vorhandenen `H.LivingIdentity`-Modus synchronisiert.
 
@@ -263,3 +263,18 @@ Die vorhandene Browser-TTS und die nutzeraktivierte STT bleiben an den gemeinsam
 **Belegte Funktionsgrenze:** Dieses Arbeitspaket macht aus dem ursprünglichen Porträt einen bewegten 2D-Foto-Avatar. Die unterschiedlichen Cyborg-/Roboter-/Hologrammprofile sind zunächst Licht-/Farbfilter auf demselben Originalbild. Eigenständige persönliche Bildableitungen, vollständige Körper, rigged 3D-Figuren, Augen-/Gesichts-Morph-Targets, Motion Capture, echte Phonem-Lippen-Synchronisation und ein verifiziertes persönliches Voice-Modell bleiben weitere getrennte Arbeitspakete.
 
 **Abnahmekriterien:** `logo.png` muss unverändert geladen werden; alle sechs Rollen lassen sich auswählen und lokal wiederherstellen; die gemeinsamen Identity-Aktivitätszustände werden aktualisiert; das Bild meldet Ladefehler sichtbar; keine zweite Voice-Engine wird erzeugt; STT bleibt nutzeraktiviert; Browser- und Reduced-Motion-Tests müssen erfolgreich sein.
+
+
+## 13. Nutzerpräzisierung 06.12.2026 – sprechen, verstehen und berechtigt handeln
+
+Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, dass die persönliche HalDo-Identität Anweisungen hören, Fragen beantworten, freigegebene Inhalte bearbeiten und unterstützte Aktionen in HalDo-Apps ausführen kann.
+
+**Verbindlicher Interaktionsablauf:**
+- Nutzeraktivierte Ansprache/Wake-Word-Option (z. B. „HalDo“ oder „Hallo HalDo“) mit ausdrücklicher Mikrofonfreigabe, dauerhaft sichtbarem Listening-Indikator, Stop und Widerruf. Keine unbemerkte Daueraufnahme.
+- Gemeinsamer Voice Hub für STT/TTS, Diktat und Vorlesen; keine separate konkurrierende SpeechRecognition-/TTS-Engine im Avatar.
+- AI/KI-/Jarvis-Schicht für Intent, App-Kontext, Rückfragen und registrierte Skills. Freie KI-Antworten nur bei nachweislich erreichbarem, sicherem Backend.
+- App-Änderungen ausschließlich über die jeweilige App-API und ihre Datenverträge. Keine beliebige JavaScript-/Shell-Ausführung.
+- Sensitive, externe, destruktive und Geräteaktionen verlangen Vorschau und ausdrückliche Bestätigung; gesperrte Aktionen bleiben gesperrt.
+- Der Erfolg wird erst nach bestätigter Aktion angezeigt. Fehler, fehlende Provider/Hardware, Berechtigungsfehler und Abbruch werden sichtbar an Avatar und Nutzer zurückgemeldet.
+
+**Status:** Rollenwahl und 2D-Foto-Layer sind auf main; echte Aktivierungswort-Erkennung als freigegebene Laufzeitfunktion, freie KI-Dialoge, appübergreifende Aufgabenbearbeitung, persönliche Stimmverifikation, eigenständige fotorealistische Varianten, 3D-Rigging und Phonem-Lip-Sync bleiben weitere, einzeln abzunehmende Arbeitspakete.
