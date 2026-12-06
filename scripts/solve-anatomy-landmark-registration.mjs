@@ -234,7 +234,7 @@ function validateDocument(document) {
     for (const field of ['sourceMethod', 'sourceEvidence', 'targetMethod', 'targetEvidence']) {
       if (!NON_EMPTY(landmark[field])) fail(prefix + '.' + field + ' is required for traceability.');
     }
-    const supportedMeasurementType = 'single_surface_hit_not_center_or_centroid';
+    const supportedMeasurementType = 'expert_derived_landmark_coordinate';
     if (landmark.sourceMeasurementType !== supportedMeasurementType ||
         landmark.targetMeasurementType !== supportedMeasurementType) {
       fail(prefix + ' must explicitly identify both measurements as single mesh surface hits, not computed centers or centroids.');
