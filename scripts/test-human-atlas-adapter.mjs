@@ -37,6 +37,18 @@ assert.equal(isolatedManifest.coordinateFrame.transformApplied, true);
 assert.equal(isolatedManifest.coordinateFrame.status, 'source-prepared-not-cross-registered');
 assert.equal(validateHumanAtlasManifest(isolatedManifest, { edition: 'male' }).valid, true,
   'The staged isolated C1 package must satisfy the exact male edition contract');
+const alteredFrameMatrix = structuredClone(isolatedManifest);
+alteredFrameMatrix.coordinateFrame.sourceToPreparedMatrix[0] = 0.002;
+assert.equal(validateHumanAtlasManifest(alteredFrameMatrix, { edition: 'male' }).valid, false,
+  'A mathematically affine but source-inconsistent conversion matrix must fail closed');
+const alteredConverter = structuredClone(isolatedManifest);
+alteredConverter.coordinateFrame.converterExpression = '[x, y, z]';
+assert.equal(validateHumanAtlasManifest(alteredConverter, { edition: 'male' }).valid, false,
+  'A converter expression that disagrees with the pinned source contract must fail closed');
+const alteredRevision = structuredClone(isolatedManifest);
+alteredRevision.coordinateFrame.sourceRevision = '0'.repeat(40);
+assert.equal(validateHumanAtlasManifest(alteredRevision, { edition: 'male' }).valid, false,
+  'A coordinate frame from a different source revision must fail closed');
 const unsafeFrame = structuredClone(isolatedManifest);
 unsafeFrame.coordinateFrame.status = 'registered-to-179-glb';
 assert.equal(validateHumanAtlasManifest(unsafeFrame, { edition: 'male' }).valid, false,
@@ -119,7 +131,10 @@ const duplicate = structuredClone(atlas);
 duplicate.parts.push({ ...duplicate.parts[0] });
 assert.equal(validateHumanAtlasManifest(duplicate).valid, false, 'Duplicate part ids must fail closed');
 
-const data = createHumanAtlasPartData(atlas, part.id, payload);
+const stagedAtlas = { ...atlas, coordinateFrame: isolatedManifest.coordinateFrame };
+const data = createHumanAtlasPartData(stagedAtlas, part.id, payload);
+assert.deepEqual(data.coordinateFrame, isolatedManifest.coordinateFrame,
+  'Decoded mesh data must retain its validated source coordinate-frame contract');
 assert.equal(data.vertexCount, 1114);
 assert.equal(data.indexCount, 4542);
 assert.equal(data.triangleCount, 1514);
@@ -187,6 +202,8 @@ assert.equal(geometry.boundingBox.min.x, data.bounds.min[0]);
 assert.equal(geometry.boundingBox.max.y, data.bounds.max[1]);
 assert.equal(geometry.boundingSphereComputed, true);
 assert.equal(geometry.userData.partId, 'FJ3176');
+assert.deepEqual(geometry.userData.coordinateFrame, isolatedManifest.coordinateFrame,
+  'Three.js geometry metadata must retain the validated coordinate-frame contract');
 
 const rawSha256 = createHash('sha256').update(payload).digest('hex');
 assert.equal(
