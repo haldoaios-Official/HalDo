@@ -1379,7 +1379,8 @@
       "region": "skull",
       "side": "midline",
       "bytes": 8959044,
-      "fileSha": "fc52a209894492a4824bae93b7274070ee89572f"
+      "fileSha": "fc52a209894492a4824bae93b7274070ee89572f",
+      "coordinateFrame": "local-unregistered"
     },
     {
       "id": "sternum",
