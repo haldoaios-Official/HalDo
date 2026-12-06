@@ -92,6 +92,23 @@ assert.match(emblem, /portrait\.parentNode\.insertBefore\(wrap,portrait\)/,
 assert.match(emblem, /prefers-reduced-motion:\s*reduce/);
 assert.match(bridge, /AVATAR_MAP/,
   'The existing identity bridge must remain available');
+const livingAvatarStart = html.indexOf("H.LivingAvatar = (() => {");
+const livingAvatarEnd = html.indexOf("/* ------------------------------------------------------------\\n     G. ANATOMIE 3D", livingAvatarStart);
+assert.ok(livingAvatarStart >= 0 && livingAvatarEnd > livingAvatarStart,
+  'The central LivingAvatar implementation must remain present');
+const livingAvatar = html.slice(livingAvatarStart, livingAvatarEnd);
+assert.match(livingAvatar, /data-avatar-photo src="logo\\.png"/,
+  'The living assistant must use the unchanged original HalDo portrait as its photo layer');
+for (const persona of ['ai','ki','jarvis','cyborg','robot','hologram']) {
+  assert.match(livingAvatar, new RegExp('\\b' + persona + ':' ),
+    'The photo avatar must offer the ' + persona + ' identity');
+}
+assert.match(livingAvatar, /persistPersona\\(persona\\)/,
+  'The selected photo-avatar identity must persist in the existing avatar preferences');
+assert.match(livingAvatar, /H\\.LivingIdentity\\.setAvatarMode/,
+  'Photo-avatar roles must synchronize with the shared Living Identity engine');
+assert.match(livingAvatar, /3D-Gesichtsanimation oder Lippen-Synchronisation/,
+  'The interface must disclose that real 3D facial animation and lip sync are not yet integrated');
 
 for (const [name, source] of [
   ['haldo-v161-global-welcome.js', welcome],
