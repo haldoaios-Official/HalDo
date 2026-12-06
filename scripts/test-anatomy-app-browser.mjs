@@ -15,7 +15,8 @@ const MIME = {
   '.jpg':'image/jpeg',
   '.jpeg':'image/jpeg',
   '.webp':'image/webp',
-  '.glb':'model/gltf-binary'
+  '.glb':'model/gltf-binary',
+  '.bin':'application/octet-stream'
 };
 const server = http.createServer(async (req, res) => {
   try {
@@ -54,26 +55,41 @@ try {
   await welcome.click();
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
-  // This regression targets the retained single-GLB inspector. The dedicated
-  // main-sidebar launcher and assembled 179-part skeleton are tested separately.
-  await page.evaluate(() => window.HalDo.Anatomy3D.open('anatomy'));
+  await page.evaluate(() => {
+    const app = window.HalDo.Registry.featured.find((entry) => entry.id === 'anatomy');
+    if (!app) throw new Error('The canonical Anatomy registry entry is missing.');
+    window.HalDo.Launch(app);
+  });
+  const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
+  await appWelcome.waitFor({state:'visible',timeout:10000});
+  await appWelcome.click();
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+
+  // The canonical app route now opens the assembled source-space skeleton.
+  // Its root is intentionally distinct from the legacy single-model viewer.
+  const assembledRoot = page.locator('.hsa-root').last();
+  await assembledRoot.waitFor({state:'visible',timeout:20000});
+  await assembledRoot.locator('.hsa-hero strong').filter({
+    hasText:'HalDo 3D Anatomie Pro Max Professionell'
+  }).waitFor({state:'visible',timeout:10000});
+  const coverageNotice = await assembledRoot.locator('.hsa-disclaimer').innerText();
+  assert.match(coverageNotice, /keine vollständige Haut-, Muskel-, Organ-/,
+    'The assembled skeleton must disclose the anatomy systems it does not contain.');
+
+  // The separate single-model viewer remains available for individually loaded
+  // GLBs and Human-Atlas structures; test it through its explicit public API.
+  const openedSingleModel = await page.evaluate(() => {
+    const api = window.HalDo.Anatomy3D;
+    if (typeof api?.openSingleModel !== 'function') {
+      throw new Error('The Anatomy single-model viewer API is not registered.');
+    }
+    api.openSingleModel('anatomy');
+    return true;
+  });
+  assert.equal(openedSingleModel, true, 'The single-model viewer must remain explicitly reachable.');
   const root = page.locator('.hdx-root').last();
-  try {
-    await root.waitFor({state:'visible',timeout:15000});
-  } catch (error) {
-    const diagnostics = await page.evaluate(() => ({
-      registryEntry:window.HalDo.Registry.featured.some((entry) => entry.id === 'anatomy'),
-      anatomyOpen:typeof window.HalDo.Anatomy3D?.open3D,
-      winOpen:typeof window.HalDo.Win?.open,
-      welcomeVisible:!!document.querySelector('#haldo-v161-welcome'),
-      appWindows:[...document.querySelectorAll('.window')].map((node) => ({title:node.querySelector('.win-title')?.textContent || '',text:node.innerText.slice(0,180)})),
-      launchHead:String(window.HalDo.Launch).slice(0,260)
-    }));
-    console.log('DEBUG Anatomy launch failure: ' + JSON.stringify(diagnostics));
-    if (consoleErrors.length) console.log('DEBUG browser console errors: ' + JSON.stringify(consoleErrors.slice(-12)));
-    throw error;
-  }
-  await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max Professionell'}).waitFor({state:'visible',timeout:10000});
+  await root.waitFor({state:'visible',timeout:15000});
+  await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
     'The app must disclose that its current catalog is only a partial bone-model selection');
@@ -102,6 +118,114 @@ try {
   const statusText = await status.innerText();
   assert.match(statusText, /3D-Modell sichtbar und interaktiv geladen/, 'The local GLB model must load and render. Viewer status: ' + statusText);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
+
+  // Load the source-backed atlas C1 mesh through the new adapter into the same
+  // existing HalDo Three.js viewer. This is intentionally a single structure,
+  // not a full-body model.
+  await root.locator('[data-human-atlas-sample]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen|Human-Atlas-Struktur konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:30000});
+  const atlasStatus = await status.innerText();
+  assert.match(atlasStatus, /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen/,
+    'The real Human-Atlas C1 mesh must load through the adapter. Viewer status: ' + atlasStatus);
+  const atlasInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(atlasInfo, /FJ3176/);
+  assert.match(atlasInfo, /FMA12519/);
+  assert.match(atlasInfo, /1\.114 Vertices/);
+  assert.match(atlasInfo, /1\.514 Dreiecke/);
+  assert.match(atlasInfo, /Einzelstruktur, kein Ganzkörper/);
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
+    'The Human-Atlas structure must render in the existing WebGL canvas');
+
+  // Load a complete source-backed organ system (not just the isolated C1 fixture)
+  // through the same viewer and verify the edition-specific system selector.
+  const editionSelect = root.locator('[data-human-atlas-edition]');
+  const systemSelect = root.locator('[data-human-atlas-system]');
+  await editionSelect.waitFor({state:'visible',timeout:10000});
+  await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
+  await editionSelect.selectOption('male');
+  await systemSelect.selectOption('urinary');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  const systemStatus = await status.innerText();
+  assert.match(systemStatus, /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'A complete source-backed Human-Atlas system must load through the existing viewer. Status: ' + systemStatus);
+  const systemInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(systemInfo, /Human-Atlas male · urinary/);
+  assert.match(systemInfo, /6 Strukturen/);
+  assert.match(systemInfo, /1 geprüfte Chunks/);
+  assert.match(systemInfo, /SHA-256 verifiziert/);
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
+    'The complete system must render in the existing WebGL canvas');
+
+  await systemSelect.selectOption('skeletal');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'The complete male skeletal system must load through the same viewer.');
+  const maleSkeletalInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(maleSkeletalInfo, /Human-Atlas male · skeletal/);
+  assert.match(maleSkeletalInfo, /296 Strukturen/);
+  assert.match(maleSkeletalInfo, /338\.056 Dreiecke/);
+  assert.match(maleSkeletalInfo, /9 geprüfte Chunks/);
+  assert.match(maleSkeletalInfo, /SHA-256 verifiziert/);
+
+  await editionSelect.selectOption('female');
+  await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
+  await systemSelect.locator('option[value="donor-muscle"]').waitFor({state:'attached',timeout:15000});
+  await systemSelect.locator('option[value="pregnancy"]').waitFor({state:'attached',timeout:15000});
+
+  await systemSelect.selectOption('skeletal');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'The female reference skeletal system must load through the same viewer.');
+  const femaleSkeletalInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(femaleSkeletalInfo, /Human-Atlas female · skeletal/);
+  assert.match(femaleSkeletalInfo, /65 Strukturen/);
+  assert.match(femaleSkeletalInfo, /2 geprüfte Chunks/);
+  assert.match(femaleSkeletalInfo, /SHA-256 verifiziert/);
+
+  await systemSelect.selectOption('donor-muscle');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'Female donor-muscle structures must remain a separately loadable group.');
+  const donorMuscleInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(donorMuscleInfo, /Human-Atlas female · donor-muscle/);
+  assert.match(donorMuscleInfo, /76 Strukturen/);
+  assert.match(donorMuscleInfo, /2 geprüfte Chunks/);
+
+  await systemSelect.selectOption('borrowed');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'Female borrowed bones must remain a separately loadable group.');
+  const borrowedInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(borrowedInfo, /Human-Atlas female · borrowed/);
+  assert.match(borrowedInfo, /180 Strukturen/);
+  assert.match(borrowedInfo, /1 geprüfte Chunks/);
+
+  await editionSelect.selectOption('male');
+  await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
+
 
   const firstModelPath = await selector.inputValue();
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
@@ -137,13 +261,20 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
-  console.log('PASS Visible main-sidebar button and app welcome open HalDo 3D Anatomie Pro Max Professionell.');
+  console.log('PASS Canonical app launcher opens the assembled skeleton viewer; the separate single-model viewer remains reachable.');
   console.log('PASS App discloses partial model coverage and text-only organ cards.');
   console.log('PASS First local GLB loads and renders in WebGL.');
+  console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
+  console.log('PASS Complete male urinary system loads with chunk SHA-256 verification.');
+  console.log('PASS Complete male skeletal system loads: 296 structures / 9 verified chunks.');
+  console.log('PASS Female-only borrowed, donor-muscle and pregnancy groups remain independently selectable.');
+  console.log('PASS Female skeletal system loads: 65 structures / 2 verified chunks.');
+  console.log('PASS Female donor-muscle loads separately: 76 structures / 2 verified chunks.');
+  console.log('PASS Female borrowed bones load separately: 180 structures / 1 verified chunk.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 8/8 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 14/14 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
