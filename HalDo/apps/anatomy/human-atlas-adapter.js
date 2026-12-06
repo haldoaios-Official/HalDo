@@ -9,6 +9,14 @@
 export const HUMAN_ATLAS_SOURCE_REVISION = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
 export const HUMAN_ATLAS_DEFAULT_BOUNDS_TOLERANCE = 0.0001;
 
+const BODY_PARTS_3D_V4_COORDINATE_MATRIX = Object.freeze([
+  0.001, 0, 0, 0,
+  0, 0, 0.001, 0.0781112,
+  0, -0.001, 0, -0.1,
+  0, 0, 0, 1
+]);
+const BODY_PARTS_3D_V4_CONVERTER_EXPRESSION = '[x_mm * 0.001, z_mm * 0.001 + 0.0781112, -y_mm * 0.001 - 0.1]';
+
 const ALIGNMENT = Object.freeze({ positions: 4, normals: 2, indices: 4 });
 const BYTES_PER_VERTEX = Object.freeze({ positions: 12, normals: 6 });
 
@@ -81,14 +89,19 @@ function validateCoordinateFrame(frame) {
   if (!Array.isArray(frame.sourceToPreparedMatrix) || frame.sourceToPreparedMatrix.length !== 16 ||
       !frame.sourceToPreparedMatrix.every(Number.isFinite)) {
     errors.push('coordinateFrame.sourceToPreparedMatrix must contain 16 finite row-major values');
-  } else if (frame.sourceToPreparedMatrix.slice(12).some((value, index) => value !== [0, 0, 0, 1][index])) {
-    errors.push('coordinateFrame.sourceToPreparedMatrix must use an affine homogeneous final row');
+  } else {
+    if (frame.sourceToPreparedMatrix.slice(12).some((value, index) => value !== [0, 0, 0, 1][index])) {
+      errors.push('coordinateFrame.sourceToPreparedMatrix must use an affine homogeneous final row');
+    }
+    if (frame.sourceToPreparedMatrix.some((value, index) => value !== BODY_PARTS_3D_V4_COORDINATE_MATRIX[index])) {
+      errors.push('coordinateFrame.sourceToPreparedMatrix does not match the pinned BodyParts3D 4.0 converter');
+    }
   }
-  if (typeof frame.sourceRevision !== 'string' || !/^[a-f0-9]{40}$/i.test(frame.sourceRevision)) {
-    errors.push('coordinateFrame.sourceRevision must be a pinned 40-character commit');
+  if (frame.sourceRevision !== HUMAN_ATLAS_SOURCE_REVISION) {
+    errors.push('coordinateFrame.sourceRevision does not match the pinned Human-Atlas source revision');
   }
-  if (typeof frame.converterExpression !== 'string' || !frame.converterExpression.trim()) {
-    errors.push('coordinateFrame.converterExpression must document the source conversion');
+  if (frame.converterExpression !== BODY_PARTS_3D_V4_CONVERTER_EXPRESSION) {
+    errors.push('coordinateFrame.converterExpression does not match the pinned BodyParts3D 4.0 converter');
   }
   return errors;
 }
