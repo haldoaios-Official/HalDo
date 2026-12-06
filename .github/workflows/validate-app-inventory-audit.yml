@@ -28,6 +28,7 @@ on:
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-landmark-registration.mjs'
+      - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
@@ -59,6 +60,7 @@ on:
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-landmark-registration.mjs'
+      - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'HalDo/apps/system-center/**'
@@ -123,6 +125,8 @@ jobs:
         run: node scripts/test-anatomy-skeleton-catalog.mjs
       - name: Test fail-closed rigid anatomical landmark registration
         run: node scripts/test-anatomy-landmark-registration.mjs
+      - name: Verify normative glTF meter units against exact anatomy GLBs
+        run: node scripts/test-anatomy-registration-unit-evidence.mjs
       - name: Verify all tracked GLB asset paths, sizes and Git blob SHAs
         run: node scripts/test-anatomy-asset-inventory.mjs
       - name: Run dedicated 3D Anatomy launcher contract
