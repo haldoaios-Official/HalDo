@@ -522,3 +522,26 @@ Der GLB-Quellraum-Audit belegt, dass `models/adult_male/skull.glb` ein separates
 Die statische Katalogprüfung sichert die einzelne unregistrierte Schädeldatei und den Körperrahmen-Unterkiefer ab. Der Chromium-Test prüft das Laden von 179/179 Dateien, die standardmäßig ausgeschaltete Schädelvorschau, die exklusive Quellraumumschaltung, die Wiederherstellung der Körper-Layer und die bestehende Auswahl-/Isolationsbedienung.
 
 Diese Änderung ist ein Quellraum-Sicherheitsfix, keine anatomische Registrierung und keine Vollkörperfreigabe. Für die spätere Integration bleiben Foramen-magnum- und beidseitige Okzipitalkondylen-Landmarken, ihre Korrespondenzen im Zielatlas, eine unabhängig geprüfte Transformationsmatrix, Residuen und eine fachliche Sichtprüfung erforderlich. Haut, vollständige Muskulatur, Organe, Gefäße, Nerven, Bindegewebe sowie unabhängige weibliche und pädiatrische Profile bleiben offene Arbeit.
+
+
+## 19. Landmarken-Registrierungswerkzeug – nur Kandidatenrechnung, keine Anatomiefreigabe (06.12.2026)
+
+### Datenvorlage
+
+`models/registration/skull-c1-landmark-annotations.template.json` bindet die Eingabe an die bereits inventarisierten Dateien `models/adult_male/skull.glb` und `models/adult_male/c1_atlas.glb` samt ihren Git-Blob-SHAs. Drei Quelllandmarken sind als leere Annotationsplätze vorgesehen: Foramen-magnum-Zentrum sowie linkes und rechtes Okzipitalkondylen-Zentrum. Die möglichen C1-Zielbeschreibungen sind ausdrücklich Kandidaten; `targetLandmarkId`, Messwerte und Methoden bleiben leer, bis die anatomische Entsprechung unabhängig bestätigt wurde.
+
+### Rechnerischer Vertrag
+
+`scripts/solve-anatomy-landmark-registration.mjs` berechnet nach belegter manueller Eingabe einen starren Least-Squares-Kandidaten nach Horn (Quaternion). Der Solver:
+- verlangt mindestens drei nicht kollineare Landmarkenpaare;
+- verlangt eindeutige Quell- und Ziel-IDs, dokumentierte Messmethoden und eine fachlich bestätigte Korrespondenz je Paar;
+- verlangt explizite, belegte und identische Quelleinheiten; es gibt keine automatische Umrechnung;
+- berechnet ausschließlich Rotation und Translation; Skalierung und Spiegelung sind ausgeschlossen;
+- berichtet Rotationsdeterminante, Orthogonalitätsfehler, RMS- und Maximalresiduum sowie jedes Einzelresiduum;
+- schreibt keine Datei, ändert keine GLB-Datei und wendet keine Matrix auf den Viewer an.
+
+### Testgrenze
+
+`scripts/test-anatomy-landmark-registration.mjs` prüft die Rechnung mit einem rein synthetischen CI-Fixture, dessen bekannte Drehung/Translation wiedergewonnen werden muss. Weitere Fälle prüfen unbekannte oder unterschiedliche Einheiten, nicht bestätigte Korrespondenzen, Kollinearität und doppelte Ziel-IDs. Diese Tests enthalten keine HalDo-Anatomiekoordinaten und sind kein biologischer Mess- oder Registrierungsnachweis.
+
+**Aktueller fachlicher Status:** Die echte Schädelregistrierung bleibt offen. Der bestehende Audit deklariert die GLB-Koordinateneinheiten nicht ausdrücklich; deshalb bleibt die Vorlage leer und der Solver lehnt sie aktuell ab. Erst echte Mesh-/Landmarkenannotation, belegte Einheiten, bestätigte anatomische Korrespondenzen, Residuenprüfung und unabhängige Expertenabnahme können den nächsten Schritt ermöglichen.
