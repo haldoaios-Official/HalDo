@@ -52,6 +52,7 @@ on:
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
