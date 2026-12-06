@@ -392,3 +392,22 @@ Die Anatomie-Pfadprüfung ändert den Umfang des aktiven Viewers nicht: Er zeigt
 
 **Kanonischer Plan:** [docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md](./HALDO_CLONE_PRO_MAX_MASTERPLAN.md).  
 **Bestandswirkung:** keine neue Registry-App, keine neue A–Z-Kachel und keine Änderung an der vorhandenen Registry-Zählung. Der künftige App-/ID-Entscheid folgt erst nach Sicherheits-, Duplikat- und Launcher-Audit.
+
+
+## 20. HalDo Foto-Galerie Pro – eigener App-Pfad und A–Z-Registrierung (06.12.2026)
+
+**Prüfstatus dieses Branches:** `feature/gallery-indexeddb-pro-20261206`, abgeleitet vom `main)-Baseline-Commit `2d13e21d18dcfe66104130627f47d8d8419f6105`. Bis zum Merge ist dies ein PR-Kandidat; die öffentliche GitHub-Pages-Seite und `main` bleiben unverändert.
+
+Der Kandidat ergänzt eine echte Foto-Galerie unter `HalDo/apps/gallery/haldo-gallery.js` und lädt sie über die Root-`index.html`. Die vorhandene A–Z-ID `gallery` steht bereits im M-Bereich; die neue Laufzeit registriert dieselbe ID genau einmal unter dem Namen **HalDo Foto-Galerie Pro**. Es entsteht keine zweite Gallery-ID und kein zweiter Launcher.
+
+**Kandidaten-Inventar:** **91 aktive Registry-Apps**, **134 eindeutige A–Z-IDs**, **91 sichtbare Apps**, **43 noch nicht registrierte A–Z-Planverweise** und **0 registrierte Apps ohne A–Z-Zuordnung**. Die geplante Produktkapazität bleibt 375 Plätze und ist keine Fertigstellungszahl.
+
+**Nachgewiesene Gallery-Kernabläufe im neuen Chromium-Test:**
+- Import von JPEG/PNG/WebP/GIF/AVIF mit echter Signatur- und Größengrenzenprüfung (maximal 20 MB je Datei)
+- Speicherung als Blob in IndexedDB des aktuellen Browserprofils, Suche, Raster-/Detailvorschau, Download und bestätigtes Löschen
+- Migration alter `photos_v1`-Daten-URLs aus HalDo Camera; der Legacy-Speicher wird erst nach erfolgreicher Übernahme bereinigt, externe URLs werden nicht importiert
+- Freigabe von Object-URLs beim Schließen und persistente Daten nach vollständigem Seiten-Reload
+
+**Grenzen:** lokale Speicherung ausschließlich in diesem Browserprofil, keine Cloud-Synchronisierung und kein geräteübergreifendes Backup. Die Galerie bleibt im konservativen Status **Nicht nachgewiesen**, bis die Release-Gates und die vollständige CI-Suite auf dem endgültigen Commit bestanden sind. Sie wird nicht durch ihren Registry-Eintrag als fertig oder vollständig freigegeben gezählt.
+
+**Bilderbestand:** Die Galerie verwendet das unveränderte Root-`logo.png` als HalDo-Markenbild. Die vier persönlichen Foto-Referenzen sowie die zwei im Bildbriefing genannten 16:9-Welcome-Referenzen liegen weiterhin nicht als Binärdateien unter den vorgesehenen Repository-Pfaden. Diese Bildfamilien werden nicht mit den vom Nutzer später importierten Galerie-Fotos verwechselt.
