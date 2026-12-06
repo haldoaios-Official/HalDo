@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "2d13e21d18dcfe66104130627f47d8d8419f6105",
+    "commit": "d1cd109a5697df6f948764351c0851c735bc6f04",
     "file": "index.html"
   },
   "scope": "43 category IDs present in the A-Z map but absent from the live Registry after Gallery integration",
@@ -23,13 +23,13 @@
       "id": "fitness",
       "category": "D",
       "name": "Fitness",
-      "sourceFile": "index.html",
-      "sourceMarker": "HalDo.Fitness =",
-      "sourceLine": 7135,
+      "sourceFile": "HalDo/apps/fitness/haldo-fitness.js",
+      "sourceMarker": "H.Fitness = {",
+      "sourceLine": 378,
       "classification": "persistent-basic",
-      "launcher": "Inline-Modul mit lokalem Store",
-      "finding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
-      "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
+      "launcher": "Eigenständiges Modul unter HalDo/apps/fitness; stabile ID fehlt noch als Registry-Eintrag",
+      "finding": "Fitness Pro liegt jetzt als eigenes Haupt-Shell-Modul unter HalDo/apps/fitness. Die App bietet Training, manuelle Schritte-/Wassererfassung, Gewichtstagebuch, BMI-Schätzwert, lokalen App-Store, Legacy-Migration und JSON-/CSV-Export. Sensor-/Wearable-Messung, Cloud-Sync und vollständige individuelle App-Abnahme sind nicht vorhanden.",
+      "nextAction": "Nach erfolgreichem Haupt-Shell-/A–Z- und Fitness-Browserlauf die fehlende Registry-Zuordnung entscheiden; anschließend Mobile-, Accessibility-, Speicher- und individuelle Release-Gates abschließen."
     },
     {
       "id": "symptom",
