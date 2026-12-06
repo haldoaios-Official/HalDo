@@ -5,11 +5,11 @@
     "commit": "7a7ded9ffe0bc1c4309fcdf23ff79730c2a01dff",
     "ref": "feature/gallery-indexeddb-pro-20261206"
   },
-  "fileCount": 835,
+  "fileCount": 836,
   "statusCounts": {
     "quality-tooling": 48,
     "documentation": 33,
-    "loaded-in-shell": 18,
+    "loaded-in-shell": 19,
     "repository-source": 165,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -5861,6 +5861,13 @@
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
       "size": 24279
+    },
+    {
+      "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
+      "type": "JavaScript",
+      "area": "HalDo Arztbuch Pro Max Professional",
+      "status": "loaded-in-shell",
+      "size": 60675
     }
   ]
 }
