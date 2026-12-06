@@ -120,7 +120,7 @@ try{
   await root.locator('#fit-bmi-weight').fill('75');
   await root.locator('[data-fit-action="calculate-bmi"]').click();
   assert.match(await root.locator('[data-fit-bmi-result]').innerText(),/BMI: 24,5/);
-  assert.match(await root.locator('.hfit-root').innerText(),/keine Diagnose/);
+  assert.match(await root.innerText(),/keine Diagnose/);
   pass('BMI calculator validates inputs and labels its output as a non-diagnostic calculation.');
 
   const jsonDownload=page.waitForEvent('download');
