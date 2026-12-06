@@ -2,7 +2,7 @@
 
 ## Kanonische Laufzeitintegration
 
-- `haldo-anatomy.js` bleibt der kanonische GLB-Einzelmodell-Inspektor und stellt die bestehende Arztbuch-Kompatibilität bereit.
+- `haldo-anatomy.js` bleibt der kanonische GLB-Einzelmodell-Inspektor für die Anatomie-App. Arztbuch-Funktionen und Tresor sind nicht Bestandteil dieses Moduls; sie liegen eigenständig unter `HalDo/apps/arztbuch/`.
 - `skeleton-atlas.js` ergänzt den Direktstart um die zusammengesetzte 3D-Knochenreferenz; es ist kein zweiter konkurrierender App-Einstieg.
 - Die Haupt-Shell `index.html` lädt beide Module jeweils genau einmal. Der Eintrag `anatomy` der App-Registry startet über `H.Anatomy3D.open3D()` die zusammengesetzte Knochenansicht.
 - Der bisherige Einzelmodell-Inspektor bleibt über die Schaltfläche „Einzelmodell-Viewer“ erreichbar.
