@@ -27,7 +27,7 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`, Commit `d71db875293a6d64859e824c2f334c05af944940`; `index.html` Blob-SHA `b7fb5734fef9db33553a7fef61c1c2204f1e2741`. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: `main`, Commit `121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64`; `index.html` Blob-SHA `dfe3db8bbda372e1c767a6e42e5c4119d4e83c65`. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
