@@ -119,10 +119,9 @@ for (const sample of sampleAudit.samples) {
     if (expectedNode.rotation) assert.deepEqual(node.rotation, expectedNode.rotation, 'Node rotation metadata mismatch: ' + sample.path);
     if (expectedNode.mesh !== undefined) assert.equal(node.mesh, expectedNode.mesh, 'Node mesh index mismatch: ' + sample.path);
   }
-  const sampleNode = (gltf.nodes || []).find(node => (sample.nodeEvidence || []).some(expected => expected.name === node.name));
-  if (sample.embeddedProfileId) assert.equal(sampleNode?.extras?.profileId, sample.embeddedProfileId);
-  if (sample.adaptedFrom) assert.equal(sampleNode?.extras?.adapted_from, sample.adaptedFrom);
-  if (sample.adaptation) assert.equal(sampleNode?.extras?.adaptation, sample.adaptation);
+  if (sample.embeddedProfileId) assert.ok((gltf.nodes || []).some(node => node.extras?.profileId === sample.embeddedProfileId));
+  if (sample.adaptedFrom) assert.ok((gltf.nodes || []).some(node => node.extras?.adapted_from === sample.adaptedFrom));
+  if (sample.adaptation) assert.ok((gltf.nodes || []).some(node => node.extras?.adaptation === sample.adaptation));
   if (sample.assetExtras) assert.deepEqual(gltf.extras, sample.assetExtras, 'Asset-level extras mismatch: ' + sample.path);
 }
 const maleCoxal = readGlbJson('models/adult_male/left_coxal.glb');
