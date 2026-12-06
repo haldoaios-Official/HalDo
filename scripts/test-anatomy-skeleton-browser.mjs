@@ -65,8 +65,21 @@ try{
  assert.ok(await root.locator('[data-hsa-stage] canvas').count()>=1,
   'An assembled skeleton must be rendered in a WebGL canvas.');
  const progress=await root.locator('[data-hsa-progress]').innerText();
- assert.match(progress,/Originaltransforms wurden beibehalten|Originalpositionen/,
-  'The app must report that source-space transforms are preserved.');
+ assert.match(progress,/178 im gemeinsamen Körperrahmen; 1 separater Schädel-Quellraum/,
+  'The viewer must disclose the 178 body-frame GLBs and the separate local skull GLB.');
+ assert.match(progress,/Originaltransforms bleiben unverändert/,
+  'The app must report that original source transforms are preserved.');
+ const localSkull=root.locator('[data-hsa-local-skull]');
+ assert.equal(await localSkull.isDisabled(),false,'The local skull preview is enabled only after its GLB loads.');
+ assert.equal(await localSkull.isChecked(),false,'The unregistered skull source frame must be hidden by default.');
+ await localSkull.check();
+ assert.match(await root.locator('[data-hsa-status]').innerText(),/Separater Schädel-Quellraum aktiv · nicht registriert/);
+ assert.match(await root.locator('[data-hsa-progress]').innerText(),/Keine geschätzte Transformation wurde angewendet/);
+ const bodyRegionInputs=root.locator('[data-hsa-regions] input[data-hsa-region]');
+ for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),true,'Body-frame controls must be locked while the separate skull frame is active.');
+ await localSkull.uncheck();
+ assert.match(await root.locator('[data-hsa-status]').innerText(),/Körperrahmen aktiv · Schädelquelle getrennt/);
+ for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),false,'Body-frame controls must be restored after leaving the skull preview.');
 
  const search=root.locator('[data-hsa-search]');
  await search.fill('left_femur');
@@ -77,7 +90,7 @@ try{
  await root.locator('[data-hsa-isolate]').click();
  assert.match(await root.locator('[data-hsa-progress]').innerText(),/Isoliert: left_femur/);
  await root.locator('[data-hsa-show-all]').click();
- assert.match(await root.locator('[data-hsa-progress]').innerText(),/Alle 179 Teile/);
+ assert.match(await root.locator('[data-hsa-progress]').innerText(),/Alle Körperrahmen-Teile sind zur Anzeige freigeschaltet/);
 
  const armToggle=root.locator('label.hsa-region').filter({hasText:'Arme'});
  await armToggle.waitFor({state:'visible',timeout:10000});
@@ -91,7 +104,7 @@ try{
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
- console.log('PASS Source-space transforms are retained; no individual bone recentering/scaling.');
+ console.log('PASS Body-frame transforms are retained and the unregistered skull preview stays isolated.');
  console.log('PASS Search, selection, isolation, show-all, region visibility and camera reset work.');
  console.log('PASS No uncaught browser page errors.');
  console.log('HalDo assembled skeleton browser: all checks passed (179/179 GLBs).');
