@@ -411,3 +411,12 @@ Der Kandidat ergänzt eine echte Foto-Galerie unter `HalDo/apps/gallery/haldo-ga
 **Grenzen:** lokale Speicherung ausschließlich in diesem Browserprofil, keine Cloud-Synchronisierung und kein geräteübergreifendes Backup. Die Galerie bleibt im konservativen Status **Nicht nachgewiesen**, bis die Release-Gates und die vollständige CI-Suite auf dem endgültigen Commit bestanden sind. Sie wird nicht durch ihren Registry-Eintrag als fertig oder vollständig freigegeben gezählt.
 
 **Bilderbestand:** Die Galerie verwendet das unveränderte Root-`logo.png` als HalDo-Markenbild. Die vier persönlichen Foto-Referenzen sowie die zwei im Bildbriefing genannten 16:9-Welcome-Referenzen liegen weiterhin nicht als Binärdateien unter den vorgesehenen Repository-Pfaden. Diese Bildfamilien werden nicht mit den vom Nutzer später importierten Galerie-Fotos verwechselt.
+
+
+## 21. GLB-Dateiinventar der Anatomie – Git-Blob-Nachweis (06.12.2026)
+
+Ein vollständiger rekursiver Git-Tree-Snapshot von Main-Commit `a7f41879d0ac1695e8a7b0e33f188d41275ce27b` enthält 537 GLB-Dateien: 179 männliche Knochenreferenzteile, 179 weiblich benannte Knochenordner-Teile (nicht unabhängig validiert), 178 Teile in einem Verzeichnis namens `baby.glb/` (keine Altersfreigabe) und eine separate weibliche Rig-Referenzdatei. Das Inventar `models/asset-inventory.json` erfasst Pfad, Größe und Git-Blob-SHA für jeden Eintrag.
+
+Der neue Test `scripts/test-anatomy-asset-inventory.mjs` prüft alle 537 Git-Blob-SHAs und Dateigrößen auf dem echten Checkout und vergleicht die 179 männlichen Teile mit dem vorhandenen Skelettkatalog (Pfad/Größe/SHA/Region/Seite: 179/179). Er wird in der Anatomy-/Inventar-CI nach den Profile-/Skelett-Katalogverträgen ausgeführt.
+
+**Freigabegrenze:** Dies ist ein reproduzierbarer Repository-Datei-Inventarnachweis. Er ist keine GLB-Geometrieprüfung, keine Lizenzprüfung jeder Datei, keine medizinische Validierung und keine Vollkörperfreigabe. Der weiblich benannte Ordner, der baby.glb-Unterordner und die separate Rig-Datei bleiben als verschiedene Quellen-/Profilklassen erkennbar. `models/manifest.json` und `models/sources.json` werden erst auf Basis einer assetgenauen Provenienzprüfung erstellt.
