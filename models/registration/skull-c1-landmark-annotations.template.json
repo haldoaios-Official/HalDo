@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "registrationId": "adult-male-skull-to-c1-body-reference",
+  "templateStatus": "awaiting_manual_mesh_annotation",
+  "source": {
+    "assetPath": "models/adult_male/skull.glb",
+    "gitBlobSha": "fc52a209894492a4824bae93b7274070ee89572f",
+    "coordinateFrame": "skull-local-unregistered",
+    "units": null,
+    "unitEvidence": null
+  },
+  "target": {
+    "assetPath": "models/adult_male/c1_atlas.glb",
+    "gitBlobSha": "b8da36b649f7254079a661b18876b58b816fb991",
+    "coordinateFrame": "adult-male-body-reference",
+    "units": null,
+    "unitEvidence": null
+  },
+  "landmarks": [
+    {
+      "id": "foramen_magnum_center",
+      "sourceLandmarkId": "foramen_magnum_center",
+      "sourceCoordinate": null,
+      "sourceMethod": null,
+      "sourceEvidence": null,
+      "targetLandmarkId": null,
+      "targetCoordinate": null,
+      "targetMethod": null,
+      "targetEvidence": null,
+      "correspondenceStatus": "pending_expert_confirmation",
+      "correspondenceReviewedBy": null,
+      "candidateTargetDescription": "Center of the C1 superior vertebral foramen; candidate only, requires anatomical confirmation."
+    },
+    {
+      "id": "left_occipital_condyle_center",
+      "sourceLandmarkId": "left_occipital_condyle_center",
+      "sourceCoordinate": null,
+      "sourceMethod": null,
+      "sourceEvidence": null,
+      "targetLandmarkId": null,
+      "targetCoordinate": null,
+      "targetMethod": null,
+      "targetEvidence": null,
+      "correspondenceStatus": "pending_expert_confirmation",
+      "correspondenceReviewedBy": null,
+      "candidateTargetDescription": "Center of the left C1 superior articular facet; candidate only, requires anatomical confirmation."
+    },
+    {
+      "id": "right_occipital_condyle_center",
+      "sourceLandmarkId": "right_occipital_condyle_center",
+      "sourceCoordinate": null,
+      "sourceMethod": null,
+      "sourceEvidence": null,
+      "targetLandmarkId": null,
+      "targetCoordinate": null,
+      "targetMethod": null,
+      "targetEvidence": null,
+      "correspondenceStatus": "pending_expert_confirmation",
+      "correspondenceReviewedBy": null,
+      "candidateTargetDescription": "Center of the right C1 superior articular facet; candidate only, requires anatomical confirmation."
+    }
+  ],
+  "annotation": {
+    "status": "pending",
+    "annotator": null,
+    "annotatedAt": null,
+    "note": "No coordinates, units, or anatomical correspondences are prefilled. Populate only from documented mesh inspection and expert-confirmed landmark pairing."
+  },
+  "review": {
+    "status": "pending",
+    "independentReviewer": null,
+    "note": "A solver result is only a numerical candidate. Independent anatomical review is mandatory."
+  },
+  "application": {
+    "allowed": false,
+    "note": "This template must never apply a transform to source assets or the Anatomy viewer."
+  }
+}
