@@ -129,10 +129,10 @@ try{
  for(const [x,y] of samplePositions){
   await canvas.click({position:{x:Math.round(canvasBox.width*x),y:Math.round(canvasBox.height*y)}});
   await page.waitForTimeout(80);
-  if(!(await firstLandmarkCard.innerText()).includes('Quelle: nicht erfasst')){sourceCaptured=true;break;}
+  if(!(await firstLandmarkCard.innerText()).includes('Roh-Quellhit: nicht erfasst')){sourceCaptured=true;break;}
  }
  assert.ok(sourceCaptured,'A real canvas Raycaster hit on skull.glb must record a source point.');
- assert.match(await firstLandmarkCard.innerText(),/Quelle: \[[^\]]+\]/,
+ assert.match(await firstLandmarkCard.innerText(),/Roh-Quellhit: \[[^\]]+\]/,
   'The source hit must be serialized as three finite coordinates.');
 
  await root.locator('[data-hsa-capture-target]').click();
@@ -141,10 +141,10 @@ try{
  for(const [x,y] of samplePositions){
   await canvas.click({position:{x:Math.round(canvasBox.width*x),y:Math.round(canvasBox.height*y)}});
   await page.waitForTimeout(80);
-  if(!(await firstLandmarkCard.innerText()).includes('Ziel: nicht erfasst')){targetCaptured=true;break;}
+  if(!(await firstLandmarkCard.innerText()).includes('Roh-Zielhit: nicht erfasst')){targetCaptured=true;break;}
  }
  assert.ok(targetCaptured,'A real canvas Raycaster hit on c1_atlas.glb must record a target point.');
- assert.match(await firstLandmarkCard.innerText(),/Ziel: \[[^\]]+\]/,
+ assert.match(await firstLandmarkCard.innerText(),/Roh-Zielhit: \[[^\]]+\]/,
   'The target hit must be serialized as three finite coordinates.');
 
  const [annotationDownload]=await Promise.all([
@@ -154,14 +154,18 @@ try{
  const annotationPath=await annotationDownload.path();
  assert.ok(annotationPath,'The annotation JSON export must produce a browser download.');
  const exported=JSON.parse(await fs.readFile(annotationPath,'utf8'));
- assert.ok(Array.isArray(exported.landmarks[0].sourceCoordinate)&&exported.landmarks[0].sourceCoordinate.length===3);
- assert.ok(Array.isArray(exported.landmarks[0].targetCoordinate)&&exported.landmarks[0].targetCoordinate.length===3);
+ assert.equal(exported.landmarks[0].sourceCoordinate,null,'A raw mesh hit must not be put into the solver landmark coordinate.');
+ assert.equal(exported.landmarks[0].targetCoordinate,null,'A raw mesh hit must not be put into the solver landmark coordinate.');
+ assert.ok(Array.isArray(exported.landmarks[0].sourceSurfaceHitCoordinate)&&exported.landmarks[0].sourceSurfaceHitCoordinate.length===3);
+ assert.ok(Array.isArray(exported.landmarks[0].targetSurfaceHitCoordinate)&&exported.landmarks[0].targetSurfaceHitCoordinate.length===3);
  assert.equal(exported.source.units,'m','The source unit must be exported using the glTF 2.0 meter convention.');
  assert.equal(exported.target.units,'m','The target unit must be exported using the glTF 2.0 meter convention.');
  assert.ok(exported.source.unitEvidence.includes('Khronos glTF 2.0 Specification §3.4'));
- assert.equal(exported.landmarks[0].sourceMeasurementType,'single_surface_hit_not_center_or_centroid');
- assert.equal(exported.landmarks[0].targetMeasurementType,'single_surface_hit_not_center_or_centroid');
- assert.ok(exported.landmarks[0].sourceEvidence.includes('not a computed hole center or articular surface centroid'));
+ assert.equal(exported.landmarks[0].sourceMeasurementType,null,'Solver coordinate measurement type stays unset.');
+ assert.equal(exported.landmarks[0].targetMeasurementType,null,'Solver coordinate measurement type stays unset.');
+ assert.equal(exported.landmarks[0].sourceSurfaceHitType,'single_surface_hit_not_center_or_centroid');
+ assert.equal(exported.landmarks[0].targetSurfaceHitType,'single_surface_hit_not_center_or_centroid');
+ assert.ok(exported.landmarks[0].sourceSurfaceHitEvidence.includes('not a computed hole center or articular surface centroid'));
  assert.equal(exported.source.unitEvidence,exported.target.unitEvidence,'Both exact GLB assets use the same normative linear unit.');
  assert.equal(exported.annotation.status,'pending','A single pair cannot become a manually complete registration.');
  assert.equal(exported.application.allowed,false,'Export must never authorize transform application.');
@@ -172,7 +176,7 @@ try{
  await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
  assert.equal(await root.locator('[data-hsa-source-units]').inputValue(),'m',
   'An imported annotation must not override the template-bound normative unit.');
- const tamperedSemantics={...exported,landmarks:exported.landmarks.map((item,index)=>index===0?{...item,sourceMeasurementType:null}:item)};
+ const tamperedSemantics={...exported,landmarks:exported.landmarks.map((item,index)=>index===0?{...item,sourceSurfaceHitType:null}:item)};
  const tamperedSemanticsPath=annotationPath+'.tampered-semantics.json';
  await fs.writeFile(tamperedSemanticsPath,JSON.stringify(tamperedSemantics,null,2));
  await root.locator('[data-hsa-import-file]').setInputFiles(tamperedSemanticsPath);
