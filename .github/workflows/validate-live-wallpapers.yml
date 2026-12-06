@@ -1,0 +1,44 @@
+name: Validate HalDo Live Wallpapers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-live-wallpaper.js'
+      - 'assets/images/cosmic-wallpapers/**'
+      - 'scripts/test-live-wallpaper-browser.mjs'
+      - '.github/workflows/validate-live-wallpapers.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-live-wallpaper.js'
+      - 'assets/images/cosmic-wallpapers/**'
+      - 'scripts/test-live-wallpaper-browser.mjs'
+      - '.github/workflows/validate-live-wallpapers.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Cosmic wallpaper picker and live background
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/haldo-live-wallpaper.js
+          node --check scripts/test-live-wallpaper-browser.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test live cosmic wallpaper picker in Chromium
+        run: node scripts/test-live-wallpaper-browser.mjs

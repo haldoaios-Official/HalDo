@@ -22,7 +22,43 @@
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro',system-ui,sans-serif;
   font-size:14px;user-select:none}
-#cosmosBg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#haldo-live-wallpaper{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-color:#020614;background-image:var(--haldo-wallpaper-image,radial-gradient(ellipse at 50% 45%,#102d5c 0%,#030916 56%,#000208 100%));background-size:cover;background-position:center;background-repeat:no-repeat;transform:translateZ(0)}
+#haldo-live-wallpaper::before{content:"";position:absolute;inset:-5%;background:radial-gradient(ellipse at 18% 28%,rgba(0,170,255,.16),transparent 40%),radial-gradient(ellipse at 82% 72%,rgba(155,76,255,.18),transparent 42%),linear-gradient(180deg,rgba(0,4,18,.08),rgba(0,4,18,.28));animation:haldoWallpaperDrift 72s ease-in-out infinite alternate;will-change:transform}
+#haldo-live-wallpaper::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.8) 0,transparent 100%),radial-gradient(1px 1px at 71% 28%,rgba(170,220,255,.8) 0,transparent 100%),radial-gradient(1.5px 1.5px at 88% 73%,rgba(255,220,160,.8) 0,transparent 100%),radial-gradient(1px 1px at 43% 82%,rgba(255,255,255,.65) 0,transparent 100%);background-size:420px 360px;opacity:.42;mix-blend-mode:screen;animation:haldoWallpaperTwinkle 7s ease-in-out infinite alternate}
+#cosmosBg{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .3s ease}
+@keyframes haldoWallpaperDrift{from{transform:scale(1.02) translate3d(-.5%,.35%,0)}to{transform:scale(1.09) translate3d(.6%,-.45%,0)}}
+@keyframes haldoWallpaperTwinkle{from{opacity:.20;transform:translateY(0)}to{opacity:.48;transform:translateY(-5px)}}
+.haldo-wallpaper-static #haldo-live-wallpaper::before,.haldo-wallpaper-static #haldo-live-wallpaper::after{animation:none!important}
+.haldo-wallpaper-static #cosmosBg{opacity:0!important}
+.hlw-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,3,14,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.hlw-dialog{width:min(920px,100%);max-height:min(90vh,820px);overflow:auto;border:1px solid rgba(115,210,255,.28);border-radius:22px;padding:20px;background:linear-gradient(145deg,rgba(7,18,42,.97),rgba(16,12,42,.96));box-shadow:0 28px 90px rgba(0,0,0,.62),0 0 42px rgba(0,170,255,.12);color:#eaf5ff}
+.hlw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.hlw-eyebrow{font-size:9px;font-weight:900;letter-spacing:2.5px;color:#8fe8ff;margin-bottom:5px}
+.hlw-head h2{font-size:20px;margin:0 0 5px;color:#fff}
+.hlw-head p{font-size:11px;opacity:.72;line-height:1.5}
+.hlw-close{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(255,255,255,.07);color:#fff;font-size:23px;cursor:pointer}
+.hlw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hlw-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.045);color:inherit;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
+.hlw-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+.hlw-card.active{border-color:#72e6ff;box-shadow:0 0 0 1px rgba(114,230,255,.3),0 0 20px rgba(0,180,255,.12)}
+.hlw-preview{position:relative;display:block;width:100%;aspect-ratio:16/7;border-radius:9px;background-size:cover;background-position:center;background-color:#07152d;overflow:hidden}
+.hlw-selected{position:absolute;top:8px;right:8px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:rgba(0,220,255,.92);color:#00111e;font-weight:1000}
+.hlw-card-copy{display:flex;flex-direction:column;gap:4px;padding:1px 2px 3px}
+.hlw-card-copy strong{font-size:12px;color:#fff}
+.hlw-card-copy small{font-size:10px;line-height:1.45;opacity:.7}
+.hlw-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.hlw-footer>div{flex:1;min-width:180px;display:flex;flex-direction:column;gap:4px}
+.hlw-footer strong{font-size:11px;color:#a6f1ff}
+.hlw-footer small{font-size:9px;line-height:1.5;opacity:.65}
+.hlw-motion,.hlw-done{min-height:39px;padding:8px 13px;border-radius:10px;border:1px solid rgba(125,220,255,.3);background:rgba(0,180,230,.12);color:#eaf8ff;font-size:11px;font-weight:800;cursor:pointer}
+.hlw-motion[aria-pressed=true]{background:rgba(0,200,170,.16);border-color:rgba(70,240,200,.55)}
+.hlw-motion:disabled{opacity:.45;cursor:not-allowed}
+.hlw-done{background:linear-gradient(120deg,#13c7ea,#a78bfa);color:#03111e;border:0}
+.hlw-accessibility{margin-top:12px;font-size:9px;line-height:1.5;opacity:.58}
+#btn-wallpaper{appearance:none;color:var(--text);font-family:inherit;padding:0;border:0;background:transparent;cursor:pointer;line-height:1;display:grid;place-items:center}
+#btn-wallpaper:focus-visible,.hlw-card:focus-visible,.hlw-close:focus-visible,.hlw-motion:focus-visible,.hlw-done:focus-visible{outline:2px solid #b3f3ff;outline-offset:3px}
+@media(max-width:620px){.hlw-dialog{padding:14px;border-radius:16px}.hlw-grid{grid-template-columns:1fr}.hlw-preview{aspect-ratio:16/6}.hlw-head h2{font-size:17px}.hlw-footer{align-items:stretch}.hlw-motion,.hlw-done{flex:1}}
+@media(prefers-reduced-motion:reduce){#haldo-live-wallpaper::before,#haldo-live-wallpaper::after{animation:none!important}#cosmosBg{opacity:0!important}.hlw-card{transition:none!important}}
 #loader{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;
   justify-content:center;flex-direction:column;gap:20px;z-index:10000;transition:opacity .6s}
 #loader.hide{opacity:0;pointer-events:none}
@@ -299,7 +335,8 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 
 </head>
 <body>
-<canvas id="cosmosBg"></canvas>
+<div id="haldo-live-wallpaper" aria-hidden="true"></div>
+<canvas id="cosmosBg" aria-hidden="true"></canvas>
 <div id="loader">
   <div id="loader-logo">🦚</div>
   <div id="loader-text">HalDo AI OS Pro Max</div>
@@ -311,6 +348,7 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
   <div id="topbar-title">HalDo AI OS</div>
   <div id="topbar-actions">
     <div class="top-icon" id="btn-theme" title="Theme">🎨</div>
+    <button type="button" class="top-icon" id="btn-wallpaper" title="Kosmischen Hintergrund auswählen" aria-label="Kosmischen Hintergrund auswählen" aria-controls="haldoWallpaperPanel" aria-expanded="false">🌌</button>
     <div class="top-icon" id="btn-settings" title="Einstellungen">⚙️</div>
   </div>
 </div>
@@ -735,12 +773,13 @@ HalDo.Cosmos = (() => {
   };
   const init = () => {
     const canvas = document.getElementById('cosmosBg');
-    scene = new THREE.Scene(); scene.background = new THREE.Color(0x000208);
+    scene = new THREE.Scene(); scene.background = null;
     camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, .1, 3000);
     camera.position.set(0, 10, 42); camera.lookAt(0, 0, 0);
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000208, 0);
     clock = new THREE.Clock();
     Object.keys(TEX).forEach(loadTex);
     starsSmall = createStars(5000, 1.0, .75); scene.add(starsSmall);
@@ -834,6 +873,8 @@ HalDo.Cosmos = (() => {
   };
   const animate = () => {
     requestAnimationFrame(animate);
+    if (HalDo.LiveWallpaper && typeof HalDo.LiveWallpaper.isMotionEnabled === 'function' &&
+        !HalDo.LiveWallpaper.isMotionEnabled()) return;
     const t = clock.getElapsedTime();
     mouseX += (targetMouseX - mouseX) * .05;
     mouseY += (targetMouseY - mouseY) * .05;
@@ -13305,5 +13346,6 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   console.info('[HalDo] Sichtbare Direktstarts bereit: Arztbuch + 3D-Anatomie.');
 })();
 </script>
+<script src="./js/haldo-live-wallpaper.js"></script>
 </body>
 </html>
