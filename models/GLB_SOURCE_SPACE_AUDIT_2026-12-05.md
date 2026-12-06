@@ -170,3 +170,12 @@ Der Runtime-Viewer lädt das Schädel-GLB weiterhin aus demselben lokalen Assetp
 `mandible.glb` bleibt im Körperrahmen. Kein Schädel-Offset, keine Rotation, keine Skalierung und keine Transformationsmatrix wurden aus Bounding-Boxen geschätzt oder in die GLB-Daten geschrieben.
 
 **Verifikationsgrenze:** Das trennt zwei belegbar unterschiedliche Quellräume sicher voneinander; es registriert den Schädel nicht anatomisch. Für eine spätere Überlagerung fehlen weiterhin extrahierte/annotierte Landmarken (Foramen magnum und beidseitige Okzipitalkondylen), ihre Gegenkorrespondenzen, eine unabhängig geprüfte starre Transformation und dokumentierte Residuen. Bis dahin bleibt der Schädel separat.
+
+
+## 10. Landmarken-Registrierungswerkzeug (06.12.2026)
+
+Die neue Eingabevorlage `models/registration/skull-c1-landmark-annotations.template.json` referenziert ausschließlich die bereits inventarisierten Schädel- und C1-GLB-Dateien anhand ihrer Git-Blob-SHAs. Quell-/Zielkoordinaten, Einheiten, Messmethoden und Ziel-Landmarken bleiben absichtlich leer. Die C1-Zielbeschreibungen sind Kandidaten und erfordern vor dem Eintragen eine unabhängige fachliche Bestätigung.
+
+Der neue Solver `scripts/solve-anatomy-landmark-registration.mjs` verwendet einen starren Horn-Quaternion-Fit ohne Skalierung oder Spiegelung. Er akzeptiert nur manuell annotierte, fachlich bestätigte, nicht kollineare Landmarkenpaare mit nachvollziehbaren Messmethoden und explizit belegten, identischen Einheiten. Die Matrix wird als prüfpflichtiger Kandidat ausgegeben, nicht gespeichert oder angewendet.
+
+Der zugehörige CI-Test verwendet ausschließlich ein synthetisches Fixture mit bekannter mathematischer Transformation. Er belegt die Rechenimplementierung und Fail-closed-Eingaben, nicht die Anatomie oder die tatsächlichen Koordinaten der HalDo-GLBs. Solange die Einheiten nicht aus den realen Quellen belegt sind, bleibt die reale Registrierung blockiert.
