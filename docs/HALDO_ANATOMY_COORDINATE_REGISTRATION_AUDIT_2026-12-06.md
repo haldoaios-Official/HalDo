@@ -80,7 +80,7 @@ The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coo
 [0,     0,     0,      1]
 ```
 
-This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, finite affine matrix, pinned 40-character source revision and converter expression. It rejects a status that claims `registered-to-179-glb` and rejects malformed matrices. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
+This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, all 16 matrix entries against the pinned BodyParts3D 4.0 conversion, the exact source revision and the exact converter expression. Tests reject a mathematically affine but source-inconsistent matrix, a mismatched revision or converter, a malformed matrix, and a status that claims `registered-to-179-glb`. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
 ## 3. What the current CI actually proves
 
 The two successful Actions runs on PR #84 runtime commit `42d05fcc421970e446341bde8d92e75e72d2fede` are:
@@ -106,10 +106,20 @@ The browser regression run reports:
 
 These checks prove source-byte integrity, data decoding, selected-system loading and the stated viewer interactions. The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance.
 
+
+### 3.1 Strict coordinate-contract regression — 06.12.2026
+
+On PR #84 head `c1a2514522cd30d97688c73bf9790854cc01a35b`, both required workflows completed successfully:
+
+- [Human-Atlas source manifest contract #47655842559](https://github.com/haldoaios-Official/HalDo/actions/runs/47655842559): adapter syntax, both complete pinned source manifests, and SHA-256 plus raw/gzip byte-equivalence for all 30 source chunks passed.
+- [HalDo inventory, Anatomy and browser regression #47655842567](https://github.com/haldoaios-Official/HalDo/actions/runs/47655842567): all 25 workflow steps passed, including registry/A–Z contracts, fail-closed acceptance evidence, source-backed plan triage, System Center Chromium, Human-Atlas real-source mesh adapter, 179-part catalog, Anatomy launcher/GLB integration, 179-part skeleton browser, Jarvis and AI Memory regressions.
+
+The coordinate-frame tests additionally require the complete 16-value matrix, exact converter expression and exact pinned source revision. They reject altered-but-affine matrices and verify that the validated frame metadata survives decoded part data and Three.js geometry creation. These are source-contract and integration checks; they do not establish a transform to the 179-GLB source frame, nor do they complete the anatomy product acceptance.
+
 ## 4. What is still unknown or unproven
 
-1. A formally declared unit, axis directions, handedness and origin for the Open3Dmodel-derived 179-GLB package itself, independent of its meter-like accessor bounds.
-2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check. The BodyParts3D v4 axis/offset expression and HRA stage shift are known from the pinned converters, but the HalDo manifest currently does not record their provenance or transformation parameters in a standard coordinate contract.
+1. A formally declared unit, axis directions, handedness and origin for the Open3Dmodel-derived 179-GLB package itself, independent of its meter-like accessor bounds. The Human-Atlas C1 prepared-frame contract is now recorded; this missing metadata concerns the independent 179-GLB source.
+2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check. The isolated HalDo C1 package now records the BodyParts3D v4 axis/offset expression and source revision; the HRA stage shift and the 179-GLB source frame still require their own independently pinned metadata and audit.
 3. Landmark identities that are anatomically homologous across the two current HalDo source packages, with XYZ coordinates measured on actual source meshes and their provenance.
 4. A reviewed transformation and its residual/error report. No matrix, scale factor, translation, or reflection between the two current packages is inferred or supplied by this audit.
 5. Joint-surface contact and regional articulation after registration, including the head-to-trunk connection.
