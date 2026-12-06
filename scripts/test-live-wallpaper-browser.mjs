@@ -158,16 +158,8 @@ try{
   assert.deepEqual(pageErrors,[],'Uncaught browser errors: '+pageErrors.join(' | '));
 
   const imported=await page.evaluate(async()=>{
-    const png=new Uint8Array([
-      0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,
-      0x00,0x00,0x00,0x0d,0x49,0x48,0x44,0x52,
-      0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,
-      0x08,0x06,0x00,0x00,0x00,0x1f,0x15,0xc4,0x89,
-      0x00,0x00,0x00,0x0b,0x49,0x44,0x41,0x54,
-      0x78,0xda,0x63,0xfc,0xff,0x1f,0x00,0x03,0x03,0x02,0x00,
-      0xef,0xa7,0x9a,0x85,0x00,0x00,0x00,0x00,
-      0x49,0x45,0x4e,0x44,0xae,0x42,0x60,0x82
-    ]);
+    const raw=atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/bS8AAAAASUVORK5CYII=');
+    const png=Uint8Array.from(raw,char=>char.charCodeAt(0));
     return window.HalDo.Gallery.importBlob(new Blob([png],{type:'image/png'}),'chat-generated-demo.png');
   });
   await page.evaluate(()=>window.HalDo.LiveWallpaper.refresh());
@@ -182,15 +174,22 @@ try{
     'The wallpaper picker must render the built-ins plus one imported gallery image.');
   assert.equal(await customDialog.locator('[data-hw-gallery-open]').count(),1,
     'The wallpaper picker must provide a direct route to the local photo gallery.');
-  await customDialog.locator('[data-hw-select="'+customId+'"]').click();
+  await customDialog.locator('[data-hw-gallery-open]').click();
+  await page.locator('.hgal-root').waitFor({state:'visible',timeout:5000});
+  await page.locator('.window:has(.hgal-root) [data-act="close"]').click();
+  await page.locator('.hgal-root').waitFor({state:'detached',timeout:5000});
+  await trigger.click();
+  const refreshedDialog=page.getByRole('dialog',{name:'Kosmischen Hintergrund wählen'});
+  await refreshedDialog.waitFor({state:'visible',timeout:5000});
+  await refreshedDialog.locator('[data-hw-select="'+customId+'"]').click();
   assert.equal(await page.evaluate(()=>window.HalDo.LiveWallpaper.get()),customId);
   assert.match(await page.locator('#haldo-live-wallpaper').evaluate(el=>el.style.getPropertyValue('--haldo-wallpaper-image')),/blob:/,
     'The selected personal image must be rendered from its local IndexedDB blob.');
   await customDialog.locator('[data-hw-close]').last().click();
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.HalDo?.LiveWallpaper);
-  await page.waitForFunction(id=>window.HalDo.LiveWallpaper.list().some(item=>item.id===id),customId,null,{timeout:10000});
-  await page.waitForFunction(id=>window.HalDo.LiveWallpaper.get()===id,customId,null,{timeout:10000});
+  await page.waitForFunction(id=>window.HalDo.LiveWallpaper.list().some(item=>item.id===id),customId,{timeout:10000});
+  await page.waitForFunction(id=>window.HalDo.LiveWallpaper.get()===id,customId,{timeout:10000});
   assert.match(await page.locator('#haldo-live-wallpaper').evaluate(el=>el.style.getPropertyValue('--haldo-wallpaper-image')),/blob:/,
     'The locally selected gallery wallpaper must be restored after a page reload.');
   assert.deepEqual(pageErrors,[],'Uncaught browser errors after custom image import: '+pageErrors.join(' | '));
