@@ -31,7 +31,19 @@
       "correspondenceReviewedBy": null,
       "candidateTargetDescription": "Center of the C1 superior vertebral foramen; candidate only, requires anatomical confirmation.",
       "sourceMeasurementType": null,
-      "targetMeasurementType": null
+      "targetMeasurementType": null,
+      "sourceSurfaceHitCoordinate": null,
+      "sourceSurfaceHitType": null,
+      "sourceSurfaceHitEvidence": null,
+      "sourceSurfaceHitMeshUuid": null,
+      "sourceSurfaceHitMeshName": null,
+      "sourceSurfaceHitCapturedAt": null,
+      "targetSurfaceHitCoordinate": null,
+      "targetSurfaceHitType": null,
+      "targetSurfaceHitEvidence": null,
+      "targetSurfaceHitMeshUuid": null,
+      "targetSurfaceHitMeshName": null,
+      "targetSurfaceHitCapturedAt": null
     },
     {
       "id": "left_occipital_condyle_center",
@@ -47,7 +59,19 @@
       "correspondenceReviewedBy": null,
       "candidateTargetDescription": "Center of the left C1 superior articular facet; candidate only, requires anatomical confirmation.",
       "sourceMeasurementType": null,
-      "targetMeasurementType": null
+      "targetMeasurementType": null,
+      "sourceSurfaceHitCoordinate": null,
+      "sourceSurfaceHitType": null,
+      "sourceSurfaceHitEvidence": null,
+      "sourceSurfaceHitMeshUuid": null,
+      "sourceSurfaceHitMeshName": null,
+      "sourceSurfaceHitCapturedAt": null,
+      "targetSurfaceHitCoordinate": null,
+      "targetSurfaceHitType": null,
+      "targetSurfaceHitEvidence": null,
+      "targetSurfaceHitMeshUuid": null,
+      "targetSurfaceHitMeshName": null,
+      "targetSurfaceHitCapturedAt": null
     },
     {
       "id": "right_occipital_condyle_center",
@@ -63,14 +87,26 @@
       "correspondenceReviewedBy": null,
       "candidateTargetDescription": "Center of the right C1 superior articular facet; candidate only, requires anatomical confirmation.",
       "sourceMeasurementType": null,
-      "targetMeasurementType": null
+      "targetMeasurementType": null,
+      "sourceSurfaceHitCoordinate": null,
+      "sourceSurfaceHitType": null,
+      "sourceSurfaceHitEvidence": null,
+      "sourceSurfaceHitMeshUuid": null,
+      "sourceSurfaceHitMeshName": null,
+      "sourceSurfaceHitCapturedAt": null,
+      "targetSurfaceHitCoordinate": null,
+      "targetSurfaceHitType": null,
+      "targetSurfaceHitEvidence": null,
+      "targetSurfaceHitMeshUuid": null,
+      "targetSurfaceHitMeshName": null,
+      "targetSurfaceHitCapturedAt": null
     }
   ],
   "annotation": {
     "status": "pending",
     "annotator": null,
     "annotatedAt": null,
-    "note": "Coordinates and anatomical correspondences remain empty. Linear coordinate units are m under the normative glTF 2.0 specification (§3.4), verified against the exact source and target GLB versions and hashes. A future Raycaster annotation records only a single mesh surface hit; it does not calculate a hole center or surface centroid. The unit declaration does not certify anatomical dimensions, landmark identity, registration, or clinical validity."
+    "note": "Solver landmark coordinates and anatomical correspondences remain empty. Linear coordinate units are m under normative glTF 2.0 specification (§3.4), verified against the exact source and target GLB versions and hashes. A Raycaster click is stored only as a raw surface-hit observation; it is not a foramen/vertebral-hole center, an articular surface centroid, or a solver landmark coordinate. Such coordinates require a separate documented geometric derivation and independent anatomical review."
   },
   "review": {
     "status": "pending",
