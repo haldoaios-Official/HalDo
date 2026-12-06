@@ -661,6 +661,9 @@ Ziel ist ein vollständiger, wissenschaftlich nachvollziehbarer 3D-Human-Atlas s
 
 **Verbindliche Grenze:** Keine erfundenen Koordinaten, keine Platzhaltergeometrie als echte Anatomie, keine aus Mesh-Zahlen abgeleitete Vollständigkeitsbehauptung. Original-GLB-Dateien bleiben unverändert, bis Herkunft und Lizenz geprüft wurden. Avatar-Geometrie und Anatomie-Modelle bleiben getrennte Asset-Familien.
 
+
+**Aktuelle Asset- und Profilgrenze (06.12.2026):** `models/adult_male/` hat 179 direkte GLB-Knochenteile. `models/adult_male/adult_female/` hat ebenfalls 179 gleichnamige Dateien, ist aber ein weiblich benanntes/adaptiertes Knochenprofil und kein unabhängig validierter weiblicher Ganzkörper. Der frühere Source-Space-Audit dokumentiert bei mindestens einem geprüften weiblich bezeichneten Coxal-GLB `adapted_from: adult_male`; diese Einzelbeobachtung darf nicht auf alle Dateien verallgemeinert werden. `models/adult_male/adult_female/baby.glb/` ist ein Ordner mit 178 GLBs, kein einzelnes Baby-Körpermodell. `models/infant/` und `models/neonate/` existieren nicht. Der neue [Profil-/Provenienz-Audit](../models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md) hält diese Grenzen fest; die Profil-API gibt für Infant/Neonate keine Pfade mehr zurück und lehnt unbekannte IDs ab.
+
 ### 9.2 HalDo Arztbuch Pro Max Professional – Priorität P0
 
 - Verschlüsselter persönlicher Tresor mit Legacy-Kompatibilität.
