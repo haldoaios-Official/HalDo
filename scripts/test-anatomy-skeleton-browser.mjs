@@ -159,6 +159,9 @@ try{
  assert.equal(exported.source.units,'m','The source unit must be exported using the glTF 2.0 meter convention.');
  assert.equal(exported.target.units,'m','The target unit must be exported using the glTF 2.0 meter convention.');
  assert.ok(exported.source.unitEvidence.includes('Khronos glTF 2.0 Specification §3.4'));
+ assert.equal(exported.landmarks[0].sourceMeasurementType,'single_surface_hit_not_center_or_centroid');
+ assert.equal(exported.landmarks[0].targetMeasurementType,'single_surface_hit_not_center_or_centroid');
+ assert.ok(exported.landmarks[0].sourceEvidence.includes('not a computed hole center or articular surface centroid'));
  assert.equal(exported.source.unitEvidence,exported.target.unitEvidence,'Both exact GLB assets use the same normative linear unit.');
  assert.equal(exported.annotation.status,'pending','A single pair cannot become a manually complete registration.');
  assert.equal(exported.application.allowed,false,'Export must never authorize transform application.');
@@ -169,6 +172,11 @@ try{
  await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
  assert.equal(await root.locator('[data-hsa-source-units]').inputValue(),'m',
   'An imported annotation must not override the template-bound normative unit.');
+ const tamperedSemantics={...exported,landmarks:exported.landmarks.map((item,index)=>index===0?{...item,sourceMeasurementType:null}:item)};
+ const tamperedSemanticsPath=annotationPath+'.tampered-semantics.json';
+ await fs.writeFile(tamperedSemanticsPath,JSON.stringify(tamperedSemantics,null,2));
+ await root.locator('[data-hsa-import-file]').setInputFiles(tamperedSemanticsPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
  await root.locator('[data-hsa-import-file]').setInputFiles(annotationPath);
  await page.waitForFunction(()=>/Annotation importiert/.test(document.querySelector('.hsa-root [data-hsa-landmark-status]')?.textContent||''),null,{timeout:10000});
  assert.match(await firstLandmarkCard.innerText(),/Quelle: \[[^\]]+\]/,
