@@ -45,14 +45,14 @@ Do not copy this v3 skin fit into HalDo's Human-Atlas v4 pipeline. The datasets,
 
 The pinned Human-Atlas revision is `slorksmo/Human-Atlas@5bb5713aab18d7fe9380c3339eb09f173491ea06`. Its source attribution and conversion scripts document the coordinate preparation of the packed assets:
 
-- **Male BodyParts3D 4.0:** original positions are converted from millimetres/Z-up to metres/Y-up and translated to rest on the stage before packing. The packed positions consumed by HalDo are therefore already converted; the HalDo adapter must not repeat this conversion.
-- **Female Human Reference Atlas v1.10:** the source is already metres/Y-up; glTF node transforms are baked into the packed geometry and the assembly is rested on the stage.
-- **Female donor-muscle group:** 76 lower-limb muscles from a second female donor are converted from millimetres to metres and fitted to the female reference using shared-bone anchors. The upstream conversion settles one rotation using the centres of twelve shared bones, then fits each muscle group with its recorded scale/translation and anatomical checks.
-- **Female borrowed-bone group:** 180 male-derived bones used where the female reference has no corresponding skull, ribs, shoulder/arm or foot bones. They remain separately labelled and provenance-tagged; their regional placement is part of the upstream source assembly, not proof of an independent complete female skeleton.
+- **Male BodyParts3D 4.0:** original positions are converted from millimetres/Z-up to metres/Y-up by the exact pinned converter expression `[x_mm * 0.001, z_mm * 0.001 + 0.0781112, -y_mm * 0.001 - 0.1]`. The packed positions already include this axis/unit conversion and the fixed Y/Z placement offsets; the HalDo adapter must not repeat them.
+- **Female Human Reference Atlas v1.10:** source coordinates are already metres/Y-up. The pinned converter composes each glTF node's world transform into the vertices, computes full-assembly bounds, then applies the single stage shift `[-(lowX + highX)/2, -lowY, -(lowZ + highZ)/2]` before packing. The node transforms and this assembly shift are already baked into the packed positions.
+- **Female donor-muscle group:** 76 lower-limb muscles from a second female donor are converted from millimetres to metres. The pinned upstream script searches the 24 proper axis-permutation rotations (determinant +1), chooses one from the centres of twelve shared bones, then fits each muscle group against shared hip/femur/patella/tibia/fibula anchors using a uniform scale and translation. Posture corrections are then measured from the two body surfaces and applied about the relevant joint. Upstream attribution reports scales 0.98–1.01 and common-bone residuals of 17–36 mm. These are upstream processing records, not independent HalDo measurements.
+- **Female borrowed-bone group:** 180 male-derived bones are used where the female reference lacks skull, ribs, shoulder/arm or foot bones. The upstream converter fits regions against structures both bodies model and applies limb posture corrections; these remain separately labelled and provenance-tagged. They are not an independent complete female skeleton.
 
 The pinned source manifests contain a male BodyParts3D 4.0 edition (2,234 parts, 15 chunks) and a female HRA edition (1,220 parts, 15 chunks). The female taxonomy keeps groups such as `borrowed`, `donor-muscle` and `pregnancy` separate.
 
-The HalDo adapter reads these already-prepared XYZ positions into `Float32Array`, validates finite values and declared source bounds, and passes the positions directly to Three.js `BufferGeometry`. It does not itself apply a new axis/unit conversion or a transformation to the 179-GLB coordinate frame. The adapter's manifest validation does not yet expose a complete machine-readable HalDo coordinate-frame ID, handedness declaration, or cross-source transform contract.
+The HalDo adapter reads these already-prepared XYZ positions into `Float32Array`, validates finite values and declared source bounds, and passes the positions directly to Three.js `BufferGeometry`. It does not itself apply another axis/unit conversion or a transformation to the 179-GLB coordinate frame. The original source frames and exact preparation steps are described by the pinned upstream code, but the HalDo manifests do not yet expose them as a complete machine-readable coordinate-frame contract (including handedness, origin semantics, and transformation provenance).
 
 The staged C1 fixture `FJ3176 / FMA12519` has the following BodyParts3D 4.0 bounds:
 
@@ -95,8 +95,8 @@ These checks prove source-byte integrity, data decoding, selected-system loading
 
 ## 4. What is still unknown or unproven
 
-1. A formally declared unit, handedness and origin for the Open3Dmodel-derived 179-GLB package itself, independent of its meter-like accessor bounds.
-2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check.
+1. A formally declared unit, axis directions, handedness and origin for the Open3Dmodel-derived 179-GLB package itself, independent of its meter-like accessor bounds.
+2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check. The BodyParts3D v4 axis/offset expression and HRA stage shift are known from the pinned converters, but the HalDo manifest currently does not record their provenance or transformation parameters in a standard coordinate contract.
 3. Landmark identities that are anatomically homologous across the two current HalDo source packages, with XYZ coordinates measured on actual source meshes and their provenance.
 4. A reviewed transformation and its residual/error report. No matrix, scale factor, translation, or reflection between the two current packages is inferred or supplied by this audit.
 5. Joint-surface contact and regional articulation after registration, including the head-to-trunk connection.
@@ -106,7 +106,7 @@ These checks prove source-byte integrity, data decoding, selected-system loading
 ## 5. Required next registration protocol
 
 1. Pin and extract the original `overview-skeleton.glb` hierarchy and exact 179-part derivatives; determine exactly which source node/local/world transforms were baked into each exported GLB.
-2. Record coordinate metadata for each source independently: physical unit, axis directions, handedness, origin and all global/per-region transforms. For Human-Atlas, preserve the distinction between original BodyParts3D millimetre/Z-up, prepared BodyParts3D metre/Y-up/stage-rested, native HRA metre/Y-up/stage-rested, and the separately fitted donor/borrowed groups.
+2. Record coordinate metadata for each source independently: physical unit, axis directions, handedness, origin and all global/per-region transforms. For Human-Atlas, preserve the exact BodyParts3D v4 conversion formula `[x*0.001, z*0.001+0.0781112, -y*0.001-0.1]`, the HRA assembly shift derived from the full transformed bounds, and the distinct donor-muscle/borrowed-bone fitting operations.
 3. Do not reuse the upstream BodyParts3D v3 skin alignment transform as a v4/HRA registration. Treat it as a reference implementation only; compare source versions, hashes, bounds and actual geometry first.
 4. Select a small, unambiguous anatomical landmark set shared by both current source packages. For head-to-trunk registration, the foramen-magnum centre and bilateral occipital-condyle centres can be investigated alongside corresponding atlas superior articular facets. These are candidates, not yet measured points.
 5. Extract or annotate actual XYZ coordinates on both source meshes. Record source revision/hash, mesh/part ID, landmark definition, annotator and uncertainty for every point.
