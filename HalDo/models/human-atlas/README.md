@@ -62,7 +62,12 @@ The complete 30 raw/gzip source chunks are audited and their hashes are pinned, 
 
 ## Coordinate-space boundary — not registered to the 179-GLB skeleton
 
-The adapter carries source positions and source bounds into Three.js. It does not currently enforce a machine-readable Human-Atlas unit, axis, handedness or origin contract, and it does not apply a transform into the 179-GLB skeleton's coordinate frame.
+The pinned upstream conversion code records the actual prepared source conventions:
+- BodyParts3D 4.0 raw millimetre/Z-up positions are packed as `[x * 0.001, z * 0.001 + 0.0781112, -y * 0.001 - 0.1]` (metres/Y-up plus fixed stage-placement offsets).
+- HRA female source positions are already metres/Y-up; glTF node world transforms are baked into vertices, then one assembly-level stage shift derived from the transformed full-body bounds is applied.
+- The 76 donor-muscle parts and 180 borrowed bones have their own recorded upstream anchor-fitting and posture-correction operations; they are not simply raw source-space meshes.
+
+The HalDo adapter carries these already-prepared positions and source bounds into Three.js without applying a second axis/unit conversion. It does not currently expose the complete source-frame and transformation provenance as a machine-readable HalDo contract, and it does not apply a transform into the 179-GLB skeleton's coordinate frame.
 
 The viewer's `fitModel(group)` applies one uniform scale and one translation to the selected system group to frame it in the camera. This preserves relative positions inside the group, but it is a display-fit transform, not anatomical registration to another data source.
 
