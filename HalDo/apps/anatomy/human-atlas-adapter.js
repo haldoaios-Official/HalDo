@@ -66,6 +66,33 @@ function isGzip(bytes) {
   return bytes.byteLength >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
 }
 
+function validateCoordinateFrame(frame) {
+  if (!isRecord(frame)) return ['coordinateFrame must be an object'];
+  const errors = [];
+  if (frame.schema !== 'haldo-coordinate-frame/v1') errors.push('coordinateFrame.schema is unsupported');
+  if (frame.status !== 'source-prepared-not-cross-registered') errors.push('coordinateFrame.status must not imply cross-source registration');
+  if (frame.unit !== 'm') errors.push('coordinateFrame.unit must be metres for this prepared package');
+  if (frame.upAxis !== '+Y') errors.push('coordinateFrame.upAxis must match the prepared Y-up coordinates');
+  if (frame.sourceUnit !== 'mm') errors.push('coordinateFrame.sourceUnit must identify the original millimetre source');
+  if (frame.sourceUpAxis !== '+Z') errors.push('coordinateFrame.sourceUpAxis must match the pinned BodyParts3D converter');
+  if (frame.handedness !== 'not-independently-verified') errors.push('coordinateFrame.handedness must retain the unverified source declaration');
+  if (frame.transformApplied !== true) errors.push('coordinateFrame.transformApplied must state that conversion is already baked into positions');
+  if (frame.transformConvention !== 'row-major; column-vector; p_prepared = M * p_source') errors.push('coordinateFrame.transformConvention is missing or unsupported');
+  if (!Array.isArray(frame.sourceToPreparedMatrix) || frame.sourceToPreparedMatrix.length !== 16 ||
+      !frame.sourceToPreparedMatrix.every(Number.isFinite)) {
+    errors.push('coordinateFrame.sourceToPreparedMatrix must contain 16 finite row-major values');
+  } else if (frame.sourceToPreparedMatrix.slice(12).some((value, index) => value !== [0, 0, 0, 1][index])) {
+    errors.push('coordinateFrame.sourceToPreparedMatrix must use an affine homogeneous final row');
+  }
+  if (typeof frame.sourceRevision !== 'string' || !/^[a-f0-9]{40}$/i.test(frame.sourceRevision)) {
+    errors.push('coordinateFrame.sourceRevision must be a pinned 40-character commit');
+  }
+  if (typeof frame.converterExpression !== 'string' || !frame.converterExpression.trim()) {
+    errors.push('coordinateFrame.converterExpression must document the source conversion');
+  }
+  return errors;
+}
+
 function checkBounds(bounds) {
   if (!Array.isArray(bounds) || bounds.length !== 2) return false;
   return bounds.every(axis => Array.isArray(axis) && axis.length === 3 && axis.every(Number.isFinite)) &&
@@ -141,6 +168,7 @@ export function validateHumanAtlasManifest(atlas, options = {}) {
     if (atlas.version !== editionContract.version) errors.push('manifest.version does not match the ' + edition + ' source edition');
     if (atlas.source !== editionContract.source) errors.push('manifest.source does not match the ' + edition + ' source edition');
   }
+  if (atlas.coordinateFrame != null) errors.push(...validateCoordinateFrame(atlas.coordinateFrame));
   if (!Array.isArray(atlas.parts) || atlas.parts.length === 0) errors.push('manifest.parts must be a non-empty array');
   if (!Array.isArray(atlas.chunks) || atlas.chunks.length === 0) errors.push('manifest.chunks must be a non-empty array');
   if (!Array.isArray(atlas.concepts) || atlas.concepts.length === 0) errors.push('manifest.concepts must be a non-empty array');
@@ -267,7 +295,8 @@ export function createHumanAtlasPartData(atlas, partId, chunkPayload, options = 
     normals,
     indices,
     bounds: { min, max },
-    sourceBounds: part.bounds
+    sourceBounds: part.bounds,
+    coordinateFrame: atlas.coordinateFrame || null
   };
 }
 
@@ -295,7 +324,8 @@ export function createHumanAtlasBufferGeometry(THREE, partData, partIndex = 0) {
       source: 'Human-Atlas',
       partId: partData.id,
       conceptId: partData.conceptId,
-      system: partData.system
+      system: partData.system,
+      coordinateFrame: partData.coordinateFrame
     };
     return geometry;
   } catch (error) {
