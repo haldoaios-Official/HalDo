@@ -138,12 +138,12 @@ try{
     image.dispatchEvent(new Event('error'));
     return {
       stage:avatarRoot?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state'),
-      description:avatarRoot?.querySelector('[data-avatar-persona-description]')?.textContent,
+      status:avatarRoot?.querySelector('.hdx-status[data-avatar-state]')?.textContent,
       source:new URL(image.currentSrc).pathname
     };
   });
   assert.equal(failedPhotoState.stage,'error');
-  assert.equal(failedPhotoState.description,'Das Originalporträt logo.png konnte nicht geladen werden.');
+  assert.equal(failedPhotoState.status,'Fehler');
   assert.equal(failedPhotoState.source,'/logo.png',
     'The failure-handler test must not replace or mutate the original portrait asset.');
   pass('Das Image-error-Ereignis setzt den sichtbaren Avatar-Fehlerzustand; logo.png bleibt unverändert.');
