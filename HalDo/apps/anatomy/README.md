@@ -25,6 +25,14 @@
 - Ausgewählte Systeme werden edition-aware geladen und ihre Quellchunks werden per SHA-256 geprüft: männlich urinary (6 Strukturen), männlich skeletal (296), weiblich skeletal (65), weiblich donor-muscle (76) und weiblich borrowed (180).
 - Ungültige lokale GLB-Dateien werden sichtbar abgewiesen; erneutes Laden eines gültigen GLB stellt den Viewer wieder her.
 
+### Koordinatenvertrag des vorbereiteten C1-Pakets
+
+- Das isolierte männliche C1-Paket enthält `coordinateFrame` (`haldo-coordinate-frame/v1`) mit der dokumentierten BodyParts3D-mm/Z-up-zu-vorbereitet-m/Y-up-Matrix.
+- `transformApplied: true`: Die Konvertierung ist bereits in den Positionsdaten enthalten; der Adapter darf sie nicht erneut anwenden.
+- `handedness` bleibt ausdrücklich ungeprüft. Der Status lautet `source-prepared-not-cross-registered`; es gibt keine freigegebene Matrix zum 179-GLB-Skelett.
+- Adaptertests weisen die gültige affine Matrix nach und lehnen eine behauptete 179-GLB-Registrierung sowie eine fehlerhafte Matrix ab.
+- Dieser maschinenlesbare Vertrag gilt für das isolierte C1-Paket. Er darf nicht als vollständiger Koordinatenvertrag aller 30 Quellchunks oder als anatomische Kreuzregistrierung ausgegeben werden.
+
 ## Verifizierte CI-Läufe auf PR #84 Head
 
 - [Human-Atlas source manifest contract #47596183986](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183986): männliches Manifest (2.234 Teile), weibliches Manifest (1.220 Teile), vollständige Dekodierung von 3.454 Mesh-Teilen (3.202.918 Vertices, 5.053.756 Dreiecke), Bounds-Prüfung aller dekodierten Teile, SHA-256-Prüfung aller 30 Raw- und 30 Gzip-Chunks sowie bytegleiche Gzip-Dekompression bestanden.
