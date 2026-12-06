@@ -63,3 +63,8 @@ Beispiel nach manueller Befüllung einer Kopie der Vorlage:
 `node scripts/solve-anatomy-landmark-registration.mjs models/registration/skull-c1-landmark-annotations.json`
 
 Der bisherige Audit weist keine expliziten Einheiten für den Schädel-/Knochenquellraum nach. Deshalb ist die Vorlage derzeit bewusst nicht rechenbereit. Die CI-Testdaten sind rein synthetisch und belegen ausschließlich den Mathematik-/Sicherheitsvertrag, keine anatomischen Messwerte.
+
+
+## Live-GitHub-Pages-Abnahme
+
+`scripts/test-anatomy-pages.mjs` prüft nach einem Main-Push separat, ob die öffentliche Pages-Seite den Anatomie-Viewer, den 179-Einträge-Katalog und die leere Landmarken-Vorlage tatsächlich ausliefert. Anschließend öffnet Chromium die echte veröffentlichte Website, startet HalDo 3D Anatomie Pro Max über den angehefteten Launcher und prüft die sichtbare, auswählbare Katalogliste sowie den standardmäßig getrennten Schädel-Quellraum. Dieser Deployment-Smoke-Test ist zusätzlich zu den lokalen Chromium-/GLB-Tests und ersetzt keine fachliche Anatomieabnahme.
