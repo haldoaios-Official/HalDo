@@ -10189,7 +10189,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       robot:{label:'HalDo Roboter Pro Max Professional',short:'Roboter',identity:'robot'},
       hologram:{label:'HalDo Hologramm Pro Max Professional',short:'Hologramm',identity:'hologram'}
     };
-    let persona='ai', state='idle', recognition=null;
+    let persona='ai', state='idle';
     const prefs=()=>load('avatar_prefs_v1',{language:'de-DE',autoSpeak:true,rate:0.96,pitch:1.0,voiceURI:'',backendUrl:'',persona:'ai'});
     function persistPersona(next){
       try{const p=prefs();p.persona=next;save('avatar_prefs_v1',p);}
@@ -10244,73 +10244,48 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       catch(error){console.warn('[HalDo Living Avatar] Activity Sync:',error);}
     }
     function speak(text,root){
-      if(!('speechSynthesis'in window)){setState('error');return toast('Sprachausgabe in diesem Browser nicht verfügbar.','warning');}
-      const p=prefs();speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(String(text||''));
-      u.lang=p.language||'de-DE';u.rate=Number(p.rate)||.96;u.pitch=Number(p.pitch)||1;
-      const voice=speechSynthesis.getVoices().find(v=>v.voiceURI===p.voiceURI);if(voice)u.voice=voice;
-      u.onstart=()=>setState('speaking');u.onend=()=>setState('idle');u.onerror=()=>setState('idle');
-      try{speechSynthesis.speak(u);return true;}
-      catch(error){setState('error');console.warn('[HalDo Living Avatar] TTS:',error);return false;}
+      if(!H.VoiceHub||typeof H.VoiceHub.speak!=='function'){
+        setState('error');toast('Der gemeinsame HalDo Voice Hub ist nicht verfügbar.','warning');return false;
+      }
+      try{return H.VoiceHub.speak(String(text||''));}
+      catch(error){setState('error');console.warn('[HalDo Living Avatar] Voice Hub TTS:',error);return false;}
     }
     async function ask(text,root){
-      const t=String(text||'').trim();if(!t||!root||!root.isConnected)return;
-      setState('thinking');const low=t.toLowerCase();
-      const actions=[
-        [/3d anatomie|anatomischer atlas|anatomie/,'anatomy'],
-        [/arztbuch|medizin/,'arztbuch'],
-        [/e.?mail|postfach/,'email'],[/chat pro|messenger|nachricht/,'chat-pro'],
-        [/video.?anruf|videocall|meeting/,'videocall'],[/telefon|phone|anrufen/,'phone'],
-        [/wetter/,'weather'],[/einstellungen|settings/,'settings'],
-        [/app.?liste|alle apps|registry/,'app-registry'],
-        [/fahrschule|führerschein/,'fahrschule'],[/êzîdî|ezidi|ezîdî/,'ezidi']
-      ];
-      const found=actions.find(([regex])=>regex.test(low));
-      if(found){
-        const answer='Natürlich. Ich öffne den gewünschten HalDo-Bereich.';
-        root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');
-        if(prefs().autoSpeak)speak(answer,root);
-        setTimeout(()=>H.Launch({id:found[1],n:found[1]}),160);return answer;
+      const command=String(text||'').trim();
+      if(!command||!root||!root.isConnected)return '';
+      if(!H.VoiceHub||typeof H.VoiceHub.process!=='function'){
+        const message='Der gemeinsame HalDo Voice Hub ist nicht verfügbar. Der Befehl wurde nicht ausgeführt.';
+        const reply=root.querySelector('[data-avatar-reply]');
+        if(reply)reply.textContent=message;
+        setState('error');return message;
       }
-      if(/\b(hi|hey|hallo|guten morgen|guten tag)\b/.test(low)){
-        const answer='Hallo! Ich bin HalDo. Was kann ich für dich tun?';
-        root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');
-        if(prefs().autoSpeak)speak(answer,root);return answer;
+      setState('thinking');
+      try{
+        const result=await H.VoiceHub.process(command);
+        const answer=typeof result==='string'?result:(result&&result.message)||'Der gemeinsame Voice Hub hat den Befehl verarbeitet.';
+        if(root.isConnected){
+          const reply=root.querySelector('[data-avatar-reply]');
+          if(reply)reply.textContent=answer;
+        }
+        return answer;
+      }catch(error){
+        const message='Der gemeinsame Voice Hub meldet einen Fehler: '+(error&&error.message||error);
+        if(root.isConnected){
+          const reply=root.querySelector('[data-avatar-reply]');
+          if(reply)reply.textContent=message;
+        }
+        setState('error');return message;
       }
-      const p=prefs();
-      if(p.backendUrl){
-        try{
-          const endpoint=new URL(p.backendUrl,location.href);
-          if(endpoint.protocol!=='https:')throw new Error('Das KI-Backend muss über HTTPS erreichbar sein.');
-          const response=await fetch(endpoint.href,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,source:'haldo-living-avatar',language:p.language,persona:persona})});
-          if(!response.ok)throw new Error('HTTP '+response.status);
-          const data=await response.json();const answer=String(data.reply||data.message||'Der AI-Dienst hat keine Textantwort geliefert.');
-          if(!root.isConnected)return answer;
-          root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');
-          if(p.autoSpeak)speak(answer,root);return answer;
-        }catch(error){console.warn('HalDo AI Backend:',error);}
-      }
-      const answer='Ich bin mit der lokalen HalDo-Steuerung bereit. Für freie KI-Antworten muss zuerst ein sicherer, erreichbarer HTTPS-HalDo-AI-Backend-Endpunkt verbunden werden. Ich kann die lokal unterstützten Apps öffnen.';
-      root.querySelector('[data-avatar-reply]').textContent=answer;setState('idle');
-      if(p.autoSpeak)speak(answer,root);return answer;
     }
     function startListening(root){
-      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){setState('error');return toast('Spracherkennung wird von diesem Browser nicht unterstützt.','warning');}
+      if(!H.VoiceHub||typeof H.VoiceHub.listen!=='function'){
+        setState('error');toast('Der gemeinsame HalDo Voice Hub ist nicht verfügbar.','warning');return false;
+      }
       try{
-        if(recognition){try{recognition.abort();}catch(_){}}
-        const next=new SR();recognition=next;
-        next.lang=prefs().language||'de-DE';next.continuous=false;next.interimResults=false;
-        next.onstart=()=>setState('listening');
-        next.onresult=e=>{
-          const t=e.results?.[0]?.[0]?.transcript||'';
-          const input=root.querySelector('[data-avatar-input]');
-          if(input)input.value=t;
-          ask(t,root);
-        };
-        next.onerror=e=>{setState('error');toast('Spracherkennung: '+e.error,'warning');};
-        next.onend=()=>{if(state==='listening')setState('idle');if(recognition===next)recognition=null;};
-        next.start();return true;
+        if(typeof H.VoiceHub.open==='function')H.VoiceHub.open();
+        const started=H.VoiceHub.listen();
+        if(started===false){setState('error');return false;}
+        return true;
       }catch(error){setState('error');toast(error.message,'error');return false;}
     }
     function mount(id){
@@ -10367,8 +10342,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(b.dataset.avatarPersonaChoice){applyPersona(root,b.dataset.avatarPersonaChoice,true);return;}
         if(b.hasAttribute('data-avatar-listen')){startListening(root);return;}
         if(b.hasAttribute('data-avatar-stop')){
-          if(recognition){try{recognition.stop();}catch(_){}recognition=null;}
-          try{speechSynthesis?.cancel?.();}catch(_){}
+          if(H.VoiceHub&&typeof H.VoiceHub.stop==='function')H.VoiceHub.stop();
           setState('idle');return;
         }
         if(b.hasAttribute('data-avatar-send'))ask(root.querySelector('[data-avatar-input]').value,root);
@@ -10377,7 +10351,18 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           next.voiceURI=voiceSelect.value;next.rate=Number(root.querySelector('[data-avatar-rate]').value);
           next.autoSpeak=root.querySelector('[data-avatar-autospeak]').checked;
           next.backendUrl=root.querySelector('[data-avatar-backend]').value.trim();
-          save('avatar_prefs_v1',next);toast('Avatar-Einstellungen gespeichert.','success');
+          save('avatar_prefs_v1',next);
+          try{
+            const shared=Object.assign({},H.Store&&H.Store.get?H.Store.get('master150_avatar_prefs_v1',{}):{},{
+              language:next.language,voiceURI:next.voiceURI,rate:next.rate,pitch:next.pitch,
+              autoSpeak:next.autoSpeak,backendUrl:next.backendUrl
+            });
+            if(H.Store&&typeof H.Store.setOrThrow==='function')H.Store.setOrThrow('master150_avatar_prefs_v1',shared);
+            else if(H.Store&&typeof H.Store.set==='function'){
+              if(H.Store.set('master150_avatar_prefs_v1',shared)===false)throw new Error('Der gemeinsame HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+            }else throw new Error('Der gemeinsame HalDo-Speicher ist nicht verfügbar.');
+            toast('Avatar- und gemeinsame Voice-Hub-Einstellungen gespeichert.','success');
+          }catch(error){toast('Avatar gespeichert, Voice-Hub-Synchronisierung fehlgeschlagen: '+error.message,'warning');}
         }
       });
       root.querySelector('[data-avatar-input]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();root.querySelector('[data-avatar-send]').click();}});
