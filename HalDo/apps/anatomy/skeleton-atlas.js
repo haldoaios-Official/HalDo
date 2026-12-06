@@ -6,6 +6,7 @@ if(!H.Win||!H.Anatomy3D||H.AnatomySkeleton)return;
 var CATALOG_URL='./models/skeleton-catalog.json';
 var SOURCE_URL='https://github.com/yamz8/human-body-simulator/blob/main/public/models/overview-skeleton.glb';
 var LICENSE_URL='https://creativecommons.org/licenses/by-sa/4.0/legalcode';
+var ANNOTATION_TEMPLATE_URL='./models/registration/skull-c1-landmark-annotations.template.json';
 var ATTRIBUTION_URL='https://anatomytool.org/open3dmodel-create';
 var DECODER_URL='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/';
 var REGIONS={
@@ -95,18 +96,21 @@ function mount(root){
   frame:0,resizeObserver:null,resizeHandler:null,mutationObserver:null,requests:new Set(),
   assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,regionVisibilityBeforeLocal:null,
   meshes:[],meshesByPart:new Map(),entries:[],catalog:null,
-  selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false
+  selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
+  annotationDoc:null,annotationMode:null,annotationLastCapture:null
  };
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
  '.hsa-root *{box-sizing:border-box}.hsa-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(0,229,255,.25);border-radius:13px;background:linear-gradient(110deg,rgba(0,229,255,.1),rgba(180,120,255,.1))}.hsa-hero strong{font-size:15px}.hsa-muted{font-size:10px;opacity:.7}.hsa-status{padding:5px 8px;border:1px solid rgba(255,200,90,.32);background:rgba(255,190,70,.1);border-radius:9px;font-size:10px;white-space:normal}.hsa-status.ok{color:#8ef5bd;border-color:rgba(60,220,140,.35);background:rgba(50,200,130,.09)}.hsa-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}'+
  '.hsa-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.hsa-toolbar input{flex:1;min-width:170px}.hsa-root input[type=search],.hsa-root input[type=text]{min-height:36px;padding:8px 10px;background:rgba(0,10,25,.75);border:1px solid rgba(0,229,255,.25);border-radius:9px;color:inherit;font:inherit}.hsa-btn{min-height:35px;padding:7px 10px;border-radius:9px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.08);color:inherit;cursor:pointer;font:inherit}.hsa-btn.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(140,90,220,.27));border-color:rgba(0,229,255,.5)}.hsa-btn:disabled{opacity:.45;cursor:not-allowed}'+
  '.hsa-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:10px;flex:1;min-height:0}.hsa-side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}.hsa-panel{border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:11px;padding:10px;min-height:0}.hsa-panel h3{margin:0 0 7px;font-size:11px}.hsa-regions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.hsa-region{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px;border-radius:7px;background:rgba(255,255,255,.035)}.hsa-region input{margin:0;accent-color:#00d9ff}.hsa-parts{overflow:auto;flex:1;min-height:100px}.hsa-part{display:flex;width:100%;flex-direction:column;gap:1px;text-align:left;padding:6px 7px;margin:2px 0;border-radius:7px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer}.hsa-part:hover,.hsa-part.active{background:rgba(0,210,255,.1);border-color:rgba(0,210,255,.3)}.hsa-part small{opacity:.63;font-size:9px}.hsa-stage{position:relative;min-width:0;min-height:0;border:1px solid rgba(0,229,255,.24);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(0,75,120,.2),rgba(0,4,16,.96) 68%)}.hsa-stage-source-toggle{position:absolute;z-index:8;top:10px;right:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);padding:8px 10px;border:1px solid rgba(0,229,255,.35);border-radius:9px;background:rgba(0,8,18,.88);color:var(--text,#eaf7ff);font-size:10px;cursor:pointer;backdrop-filter:blur(8px);pointer-events:auto}.hsa-stage-source-toggle input{margin:0;accent-color:#00d9ff;flex:0 0 auto}.hsa-stage-source-toggle span{line-height:1.35}.hsa-stage canvas{display:block;width:100%;height:100%}.hsa-progress{position:absolute;left:10px;right:10px;bottom:10px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.72);border:1px solid rgba(0,229,255,.2);font-size:10px;pointer-events:none}.hsa-selection{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:10px;padding:8px 10px}.hsa-selection b{font-size:11px}.hsa-local-source{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.hsa-local-toggle{margin-top:5px}.hsa-credit{font-size:9px;opacity:.72}.hsa-credit a{color:#76eaff}.hsa-disclaimer{padding:8px 10px;border:1px solid rgba(255,190,70,.2);background:rgba(255,180,50,.05);border-radius:9px;font-size:9px;opacity:.85}'+
- '@media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
+'.hsa-landmark-editor{border:1px solid rgba(0,229,255,.28);background:rgba(0,14,32,.72);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:8px}.hsa-landmark-editor[hidden]{display:none}.hsa-landmark-editor h3{margin:0;font-size:12px}.hsa-landmark-note{font-size:10px;opacity:.8}.hsa-landmark-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:7px}.hsa-landmark-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px}.hsa-landmark-field input,.hsa-landmark-field select{width:100%;min-width:0;min-height:32px;padding:6px 8px;border:1px solid rgba(0,229,255,.25);border-radius:7px;background:rgba(0,7,20,.85);color:inherit;font:inherit}.hsa-landmark-check{display:flex;align-items:center;gap:6px;font-size:10px}.hsa-landmark-check input{margin:0}.hsa-landmark-actions{display:flex;gap:6px;flex-wrap:wrap}.hsa-landmark-status{padding:7px 9px;border-radius:8px;background:rgba(0,180,220,.08);border:1px solid rgba(0,229,255,.18);font-size:10px}.hsa-landmark-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}.hsa-landmark-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:9px}.hsa-landmark-summary>div{padding:6px;border-radius:7px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-landmark-summary code{font-size:9px;white-space:normal;overflow-wrap:anywhere}.hsa-landmark-import{display:none!important}@media(max-width:900px){.hsa-landmark-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:650px){.hsa-landmark-grid,.hsa-landmark-summary{grid-template-columns:1fr}}'+
+ ' @media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
- '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button></div>'+
+ '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Landmarken-Editor</button></div>'+
+ '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Anatomische Bedeutung und Korrespondenz müssen manuell geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit<input type="text" data-hsa-source-units placeholder="Nur mit Beleg eintragen" disabled></label><label class="hsa-landmark-field">Beleg der Quelleinheit<input type="text" data-hsa-source-unit-evidence placeholder="Dokument / Herstellerangabe" disabled></label><label class="hsa-landmark-field">Zieleinheit<input type="text" data-hsa-target-units placeholder="Nur mit Beleg eintragen" disabled></label><label class="hsa-landmark-field">Beleg der Zieleinheit<input type="text" data-hsa-target-unit-evidence placeholder="Dokument / Herstellerangabe" disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quellpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Zielpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Die Einheiten sind zunächst absichtlich leer. Der Export enthält nur erfasste Koordinaten und manuell eingetragene Nachweise. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
  '<div class="hsa-layout"><aside class="hsa-side"><section class="hsa-panel"><h3>Körperrahmen-Regionen sichtbar</h3><div class="hsa-regions" data-hsa-regions></div><div class="hsa-local-source"><h3>Separater Quellraum</h3><div class="hsa-muted">Der Schädel-Schalter sitzt oben rechts im 3D-Feld. Der lokale Quellrahmen wird nicht mit dem Körper überlagert.</div></div></section><section class="hsa-panel hsa-parts"><h3>Einzelne Knochen / Mesh-Teile <span class="hsa-muted" data-hsa-count></span></h3><div data-hsa-parts><div class="hsa-muted">Katalog wird geladen …</div></div></section></aside>'+
  '<div class="hsa-stage" data-hsa-stage><label class="hsa-stage-source-toggle"><input type="checkbox" data-hsa-local-skull aria-label="Schädel im nicht registrierten lokalen Quellraum anzeigen" disabled><span>Schädel-GLB allein anzeigen · nicht registriert</span></label><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div></div>'+
  '<div class="hsa-selection"><div><b data-hsa-selected>Kein Knochen ausgewählt</b><div class="hsa-muted" data-hsa-region-selected>Wähle einen Knochen in der Liste oder direkt im 3D-Modell.</div></div><div class="hsa-toolbar"><button type="button" class="hsa-btn" data-hsa-isolate disabled>Nur Auswahl zeigen</button><button type="button" class="hsa-btn" data-hsa-clear>Auswahl aufheben</button></div></div>'+
@@ -121,6 +125,19 @@ function mount(root){
  var isolateButton=root.querySelector('[data-hsa-isolate]');
  var localSkullInput=root.querySelector('[data-hsa-local-skull]');
  var stage=root.querySelector('[data-hsa-stage]');
+ var landmarkEditor=root.querySelector('[data-hsa-landmark-editor]');
+ var landmarkPairSelect=root.querySelector('[data-hsa-landmark-pair]');
+ var landmarkStatus=root.querySelector('[data-hsa-landmark-status]');
+ var landmarkSummary=root.querySelector('[data-hsa-landmark-summary]');
+ var landmarkTargetId=root.querySelector('[data-hsa-target-id]');
+ var landmarkReviewer=root.querySelector('[data-hsa-correspondence-reviewer]');
+ var landmarkConfirmed=root.querySelector('[data-hsa-correspondence-confirmed]');
+ var landmarkAnnotator=root.querySelector('[data-hsa-annotator]');
+ var sourceUnits=root.querySelector('[data-hsa-source-units]');
+ var sourceUnitEvidence=root.querySelector('[data-hsa-source-unit-evidence]');
+ var targetUnits=root.querySelector('[data-hsa-target-units]');
+ var targetUnitEvidence=root.querySelector('[data-hsa-target-unit-evidence]');
+ var annotationImportInput=root.querySelector('[data-hsa-import-file]');
 
  function setStatus(message,type){
   if(!statusEl)return;
@@ -128,6 +145,62 @@ function mount(root){
   statusEl.className='hsa-status'+(type==='ok'?' ok':type==='bad'?' bad':'');
  }
  function setProgress(message){if(progressEl)progressEl.textContent=message;}
+ function setLandmarkStatus(message,isBad){if(!landmarkStatus)return;landmarkStatus.textContent=message;landmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
+ function selectedAnnotationLandmark(){if(!state.annotationDoc||!Array.isArray(state.annotationDoc.landmarks))return null;var id=landmarkPairSelect&&landmarkPairSelect.value;return state.annotationDoc.landmarks.find(function(item){return item.id===id;})||null;}
+ function pointLabel(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)?'['+point.map(function(value){return Number(value).toPrecision(9);}).join(', ')+']':'nicht erfasst';}
+ function renderAnnotationSummary(){if(!landmarkSummary||!state.annotationDoc)return;landmarkSummary.innerHTML=state.annotationDoc.landmarks.map(function(item){return '<div><b>'+escapeHtml(item.id)+'</b><br><span>Quelle: <code>'+escapeHtml(pointLabel(item.sourceCoordinate))+'</code></span><br><span>Ziel: <code>'+escapeHtml(pointLabel(item.targetCoordinate))+'</code></span><br><span>Ziel-ID: '+escapeHtml(item.targetLandmarkId||'offen')+'</span></div>';}).join('');}
+ function renderAnnotationEditor(){
+  if(!state.annotationDoc){setLandmarkStatus('Die leere Landmark-Vorlage konnte nicht geladen werden. Die Aufnahme bleibt gesperrt.',true);return;}
+  var previousId=landmarkPairSelect&&landmarkPairSelect.value;
+  landmarkPairSelect.innerHTML=state.annotationDoc.landmarks.map(function(item){return '<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.id)+' · '+escapeHtml(item.candidateTargetDescription||'Ziel manuell definieren')+'</option>';}).join('');
+  if(previousId&&state.annotationDoc.landmarks.some(function(item){return item.id===previousId;}))landmarkPairSelect.value=previousId;
+  var item=selectedAnnotationLandmark();
+  if(item){landmarkTargetId.value=item.targetLandmarkId||'';landmarkReviewer.value=item.correspondenceReviewedBy||'';landmarkConfirmed.checked=item.correspondenceStatus==='expert_confirmed';}
+  sourceUnits.value=state.annotationDoc.source.units||'';sourceUnitEvidence.value=state.annotationDoc.source.unitEvidence||'';targetUnits.value=state.annotationDoc.target.units||'';targetUnitEvidence.value=state.annotationDoc.target.unitEvidence||'';landmarkAnnotator.value=state.annotationDoc.annotation.annotator||'';
+  [landmarkPairSelect,landmarkTargetId,landmarkReviewer,landmarkConfirmed,landmarkAnnotator,sourceUnits,sourceUnitEvidence,targetUnits,targetUnitEvidence].forEach(function(control){if(control)control.disabled=false;});
+  root.querySelectorAll('[data-hsa-capture-source],[data-hsa-capture-target],[data-hsa-annotation-export],[data-hsa-import-trigger]').forEach(function(button){button.disabled=false;});
+  renderAnnotationSummary();setLandmarkStatus('Vorlage geladen · 3 Landmark-Paare · Quell-/Zielkoordinaten leer · Einheiten nicht belegt.',false);
+ }
+ function refreshAnnotationMetadata(){
+  if(!state.annotationDoc)return;var doc=state.annotationDoc;var item=selectedAnnotationLandmark();
+  if(item){item.targetLandmarkId=String(landmarkTargetId.value||'').trim()||null;item.correspondenceReviewedBy=String(landmarkReviewer.value||'').trim()||null;item.correspondenceStatus=landmarkConfirmed.checked&&item.correspondenceReviewedBy?'expert_confirmed':'pending_expert_confirmation';}
+  doc.source.units=String(sourceUnits.value||'').trim()||null;doc.source.unitEvidence=String(sourceUnitEvidence.value||'').trim()||null;doc.target.units=String(targetUnits.value||'').trim()||null;doc.target.unitEvidence=String(targetUnitEvidence.value||'').trim()||null;doc.annotation.annotator=String(landmarkAnnotator.value||'').trim()||null;
+  var hasAnyPoint=doc.landmarks.some(function(entry){return Array.isArray(entry.sourceCoordinate)||Array.isArray(entry.targetCoordinate);});if(hasAnyPoint&&doc.annotation.annotator&&!doc.annotation.annotatedAt)doc.annotation.annotatedAt=new Date().toISOString();
+  var targetIds=doc.landmarks.map(function(entry){return entry.targetLandmarkId;}).filter(Boolean);var uniqueTargets=new Set(targetIds);
+  var allPairsComplete=doc.landmarks.length>=3&&doc.landmarks.every(function(entry){return Array.isArray(entry.sourceCoordinate)&&entry.sourceCoordinate.length===3&&entry.sourceCoordinate.every(Number.isFinite)&&Array.isArray(entry.targetCoordinate)&&entry.targetCoordinate.length===3&&entry.targetCoordinate.every(Number.isFinite)&&!!entry.targetLandmarkId&&entry.correspondenceStatus==='expert_confirmed'&&!!entry.correspondenceReviewedBy&&!!entry.sourceMethod&&!!entry.sourceEvidence&&!!entry.targetMethod&&!!entry.targetEvidence;});
+  var unitsDocumented=!!doc.source.units&&!!doc.source.unitEvidence&&!!doc.target.units&&!!doc.target.unitEvidence&&doc.source.units===doc.target.units;
+  doc.annotation.status=allPairsComplete&&uniqueTargets.size===doc.landmarks.length&&unitsDocumented&&!!doc.annotation.annotator&&!!doc.annotation.annotatedAt?'manually_annotated':'pending';doc.application=doc.application||{};doc.application.allowed=false;if(doc.review){doc.review.status='pending';doc.review.independentReviewer=null;}
+ }
+ function setAnnotationCaptureMode(mode){
+  if(!state.annotationDoc){setLandmarkStatus('Vorlage fehlt; Mesh-Aufnahme nicht verfügbar.',true);return;}
+  if(mode!=='source'&&mode!=='target'){state.annotationMode=null;delete root.dataset.hsaAnnotationMode;setLandmarkStatus('Aufnahmemodus beendet. Bisherige Messpunkte bleiben erhalten.',false);return;}
+  var partId=mode==='source'?'skull':'c1_atlas';if(!(state.meshesByPart.get(partId)||[]).length){setLandmarkStatus('Das benötigte GLB-Mesh '+partId+' ist nicht geladen; keine Aufnahme möglich.',true);return;}
+  state.isolatedId=null;if(mode==='source'){setLocalFrameActive(true);setSelected('skull');}else{setLocalFrameActive(false);setSelected('c1_atlas');}
+  state.isolatedId=partId;state.annotationMode=mode;root.dataset.hsaAnnotationMode=mode;if(isolateButton)isolateButton.textContent='Alle anderen Teile wieder zeigen';applyVisibility();
+  try{fitCamera();}catch(error){setLandmarkStatus(error.message||String(error),true);}
+  setLandmarkStatus(mode==='source'?'QUELLE aktiv: Klicke direkt auf skull.glb. Koordinaten werden im lokalen Schädelrahmen gespeichert.':'ZIEL aktiv: Klicke direkt auf c1_atlas.glb. Koordinaten werden im Körperreferenzrahmen gespeichert.',false);
+ }
+ function captureLandmarkIntersection(mesh,hit){
+  var mode=state.annotationMode;var item=selectedAnnotationLandmark();if(!item){setLandmarkStatus('Bitte zuerst ein Landmark-Paar auswählen.',true);return;}
+  var expectedPart=mode==='source'?'skull':'c1_atlas';if(!mesh||!mesh.userData||mesh.userData.hsaPartId!==expectedPart){setLandmarkStatus('Falsches Mesh getroffen. Für '+(mode==='source'?'die Quelle':'das Ziel')+' ist ausschließlich '+expectedPart+' zulässig; Messung nicht gespeichert.',true);return;}
+  var coordinateRoot=mode==='source'?state.localSkullGroup:state.assembly;if(!coordinateRoot){setLandmarkStatus('Koordinatenrahmen fehlt; Messung nicht gespeichert.',true);return;}coordinateRoot.updateMatrixWorld(true);
+  var coordinate=coordinateRoot.worldToLocal(hit.point.clone()).toArray();if(coordinate.length!==3||!coordinate.every(Number.isFinite)){setLandmarkStatus('Raycaster lieferte keine endlichen 3D-Koordinaten; Messung nicht gespeichert.',true);return;}
+  var stamp=new Date().toISOString();var evidence='Interactive Three.js Raycaster surface hit; part='+expectedPart+'; meshUuid='+String(mesh.uuid||'unknown')+'; meshName='+String(mesh.name||'unnamed')+'; coordinates converted with '+(mode==='source'?'localSkullGroup.worldToLocal':'assembly.worldToLocal')+'; frame='+(mode==='source'?'skull-local-unregistered':'adult-male-body-reference')+'.';
+  if(mode==='source'){item.sourceCoordinate=coordinate;item.sourceMethod='Three.js Raycaster surface intersection in GLB-local source frame';item.sourceEvidence=evidence;item.sourceMeshUuid=String(mesh.uuid||'');item.sourceMeshName=String(mesh.name||'');item.sourceCapturedAt=stamp;}
+  else{item.targetCoordinate=coordinate;item.targetMethod='Three.js Raycaster surface intersection in assembled body-reference frame';item.targetEvidence=evidence;item.targetMeshUuid=String(mesh.uuid||'');item.targetMeshName=String(mesh.name||'');item.targetCapturedAt=stamp;}
+  state.annotationLastCapture={mode:mode,landmarkId:item.id,coordinate:coordinate.slice(),capturedAt:stamp};if(!state.annotationDoc.annotation.annotatedAt)state.annotationDoc.annotation.annotatedAt=stamp;refreshAnnotationMetadata();renderAnnotationSummary();
+  setLandmarkStatus((mode==='source'?'Quellpunkt':'Zielpunkt')+' gespeichert für '+item.id+': '+pointLabel(coordinate)+'. Dies ist eine manuelle Oberflächenmessung, keine fachliche Bestätigung der Landmark-Definition.',false);
+ }
+ function validateImportedAnnotation(doc){
+  if(!doc||typeof doc!=='object'||doc.schemaVersion!==1||!Array.isArray(doc.landmarks))throw new Error('Ungültiges Landmark-JSON oder nicht unterstützte schemaVersion.');var reference=state.annotationDoc;
+  ['source','target'].forEach(function(role){['assetPath','gitBlobSha','coordinateFrame'].forEach(function(key){if(!doc[role]||doc[role][key]!==reference[role][key])throw new Error('Import abgelehnt: '+role+'.'+key+' stimmt nicht mit dem geladenen GLB-Template überein.');});});
+  if(doc.application&&doc.application.allowed===true)throw new Error('Import abgelehnt: application.allowed darf niemals true sein.');if(doc.landmarks.length!==reference.landmarks.length)throw new Error('Import abgelehnt: Die Landmark-Anzahl stimmt nicht mit der Vorlage überein.');
+  reference.landmarks.forEach(function(expected){var item=doc.landmarks.find(function(candidate){return candidate&&candidate.id===expected.id;});if(!item)throw new Error('Import abgelehnt: Landmark-ID fehlt: '+expected.id);['sourceCoordinate','targetCoordinate'].forEach(function(key){var value=item[key];if(value!==null&&(!Array.isArray(value)||value.length!==3||!value.every(function(n){return typeof n==='number'&&Number.isFinite(n);})) )throw new Error('Import abgelehnt: '+expected.id+'.'+key+' ist ungültig.');});});
+  doc.application=doc.application||{};doc.application.allowed=false;return doc;
+ }
+ function exportAnnotationDocument(){if(!state.annotationDoc)return;refreshAnnotationMetadata();var payload=JSON.stringify(state.annotationDoc,null,2)+'\n';var blob=new Blob([payload],{type:'application/json'});var url=URL.createObjectURL(blob);var anchor=document.createElement('a');anchor.href=url;anchor.download='haldo-skull-c1-landmark-annotations-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1000);setLandmarkStatus('JSON exportiert. Prüfe Messpunkte, Koordinatenrahmen, Einheitenbelege und fachliche Korrespondenzen vor jeder Solver-Nutzung.',false);}
+ function importAnnotationFile(file){if(!file||!state.annotationDoc)return;file.text().then(function(raw){var imported=validateImportedAnnotation(JSON.parse(raw));state.annotationDoc=imported;renderAnnotationEditor();refreshAnnotationMetadata();renderAnnotationEditor();setLandmarkStatus('Annotation importiert. Keine Transformation wurde angewendet; unabhängige Prüfung bleibt offen.',false);}).catch(function(error){setLandmarkStatus('JSON-Import abgelehnt: '+(error.message||String(error)),true);});}
+
  function regionLabel(id){return REGIONS[id]&&REGIONS[id].label||id;}
  function fitCamera(){
   if(!state.assembly||!state.camera)return;
@@ -142,10 +215,8 @@ function mount(root){
   if(!roots.length)throw new Error('Keine sichtbare Quellraum-Gruppe für den Kamera-Fit ausgewählt.');
   var bounds=new THREE.Box3();
   bounds.makeEmpty();
-  roots.forEach(function(group){
-   group.updateMatrixWorld(true);
-   bounds.expandByObject(group);
-  });
+  if(state.isolatedId){var isolatedMeshes=state.meshesByPart.get(state.isolatedId)||[];isolatedMeshes.forEach(function(mesh){mesh.updateMatrixWorld(true);bounds.expandByObject(mesh);});}
+  if(bounds.isEmpty())roots.forEach(function(group){group.updateMatrixWorld(true);bounds.expandByObject(group);});
   var size=bounds.getSize(new THREE.Vector3());
   var center=bounds.getCenter(new THREE.Vector3());
   var maxDim=Math.max(size.x,size.y,size.z);
@@ -409,6 +480,7 @@ function mount(root){
     var hits=raycaster.intersectObjects(pickRoots,true);
     if(hits.length){
      var mesh=hits[0].object;
+     if(state.annotationMode){captureLandmarkIntersection(mesh,hits[0]);return;}
      if(mesh.userData&&mesh.userData.hsaPartId)setSelected(mesh.userData.hsaPartId);
     }
    });
@@ -442,6 +514,7 @@ function mount(root){
    console.error('[HalDo Skeleton] catalog:',error);
    return;
   }
+  try{await loadAnnotationTemplate();}catch(error){setLandmarkStatus('Landmark-Vorlage nicht verfügbar: '+(error.message||String(error)),true);}
   renderRegions();
   renderParts();
   setStatus('Katalog geprüft · '+state.entries.length+' GLB-Teile · Datenumfang: Teilbestand','');
@@ -449,6 +522,7 @@ function mount(root){
   if(!state.rendererReady)return;
   await loadAllModels();
  }
+ async function loadAnnotationTemplate(){var response=await fetch(ANNOTATION_TEMPLATE_URL,{cache:'no-cache'});if(!response.ok)throw new Error('Vorlage konnte nicht geladen werden ('+response.status+').');var template=await response.json();if(template.schemaVersion!==1||!Array.isArray(template.landmarks)||template.landmarks.length!==3)throw new Error('Landmark-Vorlage hat eine unerwartete Struktur.');if(template.source.assetPath!=='models/adult_male/skull.glb'||template.target.assetPath!=='models/adult_male/c1_atlas.glb')throw new Error('Landmark-Vorlage verweist nicht auf die erwarteten Quell-GLBs.');state.annotationDoc=JSON.parse(JSON.stringify(template));state.annotationMode=null;renderAnnotationEditor();}
  function renderRegions(){
   var host=root.querySelector('[data-hsa-regions]');
   host.innerHTML=Object.keys(REGIONS).map(function(region){
@@ -539,6 +613,12 @@ function mount(root){
  root.addEventListener('click',function(event){
   var button=event.target.closest('button');
   if(!button)return;
+  if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;return;}
+  if(button.hasAttribute('data-hsa-capture-source')){refreshAnnotationMetadata();setAnnotationCaptureMode('source');return;}
+  if(button.hasAttribute('data-hsa-capture-target')){refreshAnnotationMetadata();setAnnotationCaptureMode('target');return;}
+  if(button.hasAttribute('data-hsa-capture-cancel')){setAnnotationCaptureMode(null);state.isolatedId=null;applyVisibility();return;}
+  if(button.hasAttribute('data-hsa-annotation-export')){exportAnnotationDocument();return;}
+  if(button.hasAttribute('data-hsa-import-trigger')){if(annotationImportInput)annotationImportInput.click();return;}
   if(button.hasAttribute('data-hsa-part')){
    setSelected(button.getAttribute('data-hsa-part'));return;
   }
@@ -570,8 +650,15 @@ function mount(root){
    H.Anatomy3D.open('anatomy');return;
   }
  });
+ root.addEventListener('input',function(event){
+  var input=event.target;
+  if(input&&input.matches('[data-hsa-target-id],[data-hsa-correspondence-reviewer],[data-hsa-annotator],[data-hsa-source-units],[data-hsa-source-unit-evidence],[data-hsa-target-units],[data-hsa-target-unit-evidence]')){refreshAnnotationMetadata();renderAnnotationSummary();}
+ });
  root.addEventListener('change',function(event){
   var input=event.target;
+  if(input&&input.matches('[data-hsa-import-file]')){importAnnotationFile(input.files&&input.files[0]);input.value='';return;}
+  if(input&&input.matches('[data-hsa-landmark-pair]')){renderAnnotationEditor();return;}
+  if(input&&input.matches('[data-hsa-correspondence-confirmed]')){refreshAnnotationMetadata();renderAnnotationSummary();return;}
   if(input&&input.matches('[data-hsa-local-skull]')){
    setLocalFrameActive(input.checked);
    return;
