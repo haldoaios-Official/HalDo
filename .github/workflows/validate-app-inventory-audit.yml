@@ -21,6 +21,7 @@ on:
       - 'project-catalog.json'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
+      - 'scripts/test-anatomy-profile-catalog.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
@@ -45,6 +46,7 @@ on:
       - 'scripts/test-code-editor-sandbox.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
+      - 'scripts/test-anatomy-profile-catalog.mjs'
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
@@ -107,6 +109,8 @@ jobs:
         run: node --check HalDo/apps/anatomy/skeleton-atlas.js
       - name: Validate anatomy model catalog paths and profile boundaries
         run: node scripts/test-anatomy-model-catalog-paths.mjs
+      - name: Validate anatomy profile provenance and fail-closed paths
+        run: node scripts/test-anatomy-profile-catalog.mjs
       - name: Validate 179-part source-space skeleton catalog
         run: node scripts/test-anatomy-skeleton-catalog.mjs
       - name: Run dedicated 3D Anatomy launcher contract
