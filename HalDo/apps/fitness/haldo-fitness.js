@@ -82,8 +82,17 @@
     return out;
   }
   function getStore() {
-    if (!H.Store || typeof H.Store.scope !== 'function') throw new Error('Der gemeinsame HalDo-Speicher ist nicht verfügbar.');
-    return H.Store.scope(STORE_KEY);
+    if (!H.Store || typeof H.Store.get !== 'function' || typeof H.Store.set !== 'function') {
+      throw new Error('Der gemeinsame HalDo-Speicher ist nicht verfügbar.');
+    }
+    return {
+      get: function (key, fallback) {
+        return H.Store.get(STORE_KEY + ':' + key, fallback);
+      },
+      set: function (key, value) {
+        return H.Store.set(STORE_KEY + ':' + key, value);
+      }
+    };
   }
   function loadState() {
     var store = getStore();
