@@ -249,3 +249,17 @@ Die Auswahl wird lokal im Browser unter dem Schlüssel `haldo_welcome_persona` g
 **Wichtige Funktionsgrenze:** Diese Rollenwahl ist noch kein sechsfaches Set fotorealistischer Figuren. Sie erzeugt weder einen neuen menschlichen Körper noch 3D-Rigging, Lippen-Synchronisation, Emotionserkennung oder autonome Agenten. Die persönliche Bildreferenz bleibt von der öffentlichen Repository-Veröffentlichung getrennt. Neue persönliche Bildableitungen dürfen erst nach expliziter Freigabe und mit getrennten Asset-Pfaden veröffentlicht werden.
 
 **Sprachgrenze:** Die Begrüßung und Auswahl allein beweisen keine dauerhaft lauschende Sprachassistenz. „HalDo“, „Hallo“ und ähnliche Aktivierungswörter, freie Dialoge, App-Aktionen und Aufgabenbearbeitung benötigen eine echte Speech-to-Text-/Intent-/KI-Backend-Pipeline, Berechtigungsdialog, sichtbaren Mikrofonstatus, Abbruchmöglichkeit und überprüfte Aktionen. Bis dahin wird keine vollständige Jarvis-Funktion behauptet.
+
+
+## 12. Persönliches Foto-Avatar-Layer – Implementierungsstand 06.12.2026
+
+**Branch:** `feature/living-avatar-photo-layer-20261206`  
+**Status:** Implementierung in Arbeit; Browser-/CI-Abnahme steht aus.
+
+Die zentrale `H.LivingAvatar`-Oberfläche wird vom künstlich gezeichneten CSS-Gesicht auf ein echtes Foto-Layer mit `src="logo.png"` umgestellt. Das bestehende Originalbild wird nur gelesen und nicht überschrieben. Die sechs Rollen AI, KI, Jarvis, Cyborg, Roboter und Hologramm bleiben auswählbar; jede Rolle erhält ein eigenes CSS-Licht-/Farbprofil und wird mit dem vorhandenen `H.LivingIdentity`-Modus synchronisiert.
+
+Die vorhandene Browser-TTS und die nutzeraktivierte STT bleiben an den gemeinsamen HalDo-Voice-Diensten angeschlossen. Der Avatar zeigt die tatsächlichen UI-Zustände `listening`, `thinking`, `speaking` und `error`. Sprechen aktiviert eine Status-/Wellenanimation, aber keine behauptete Lippen-Synchronisation. Spracheingabe startet weiterhin nur nach Nutzeraktion; es wird kein heimliches Dauerhören eingeführt.
+
+**Belegte Funktionsgrenze:** Dieses Arbeitspaket macht aus dem ursprünglichen Porträt einen bewegten 2D-Foto-Avatar. Die unterschiedlichen Cyborg-/Roboter-/Hologrammprofile sind zunächst Licht-/Farbfilter auf demselben Originalbild. Eigenständige persönliche Bildableitungen, vollständige Körper, rigged 3D-Figuren, Augen-/Gesichts-Morph-Targets, Motion Capture, echte Phonem-Lippen-Synchronisation und ein verifiziertes persönliches Voice-Modell bleiben weitere getrennte Arbeitspakete.
+
+**Abnahmekriterien:** `logo.png` muss unverändert geladen werden; alle sechs Rollen lassen sich auswählen und lokal wiederherstellen; die gemeinsamen Identity-Aktivitätszustände werden aktualisiert; das Bild meldet Ladefehler sichtbar; keine zweite Voice-Engine wird erzeugt; STT bleibt nutzeraktiviert; Browser- und Reduced-Motion-Tests müssen erfolgreich sein.
