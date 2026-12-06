@@ -28,6 +28,7 @@ on:
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-landmark-registration.mjs'
+      - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
@@ -58,6 +59,7 @@ on:
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-landmark-registration.mjs'
+      - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
@@ -139,3 +141,6 @@ jobs:
         run: node --check HalDo/apps/gallery/haldo-gallery.js
       - name: Run HalDo Gallery image import and persistence browser test
         run: node scripts/test-gallery-browser.mjs
+      - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
+        if: github.event_name == 'push'
+        run: node scripts/test-anatomy-pages.mjs
