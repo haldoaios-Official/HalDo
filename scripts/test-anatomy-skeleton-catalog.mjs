@@ -12,6 +12,9 @@ assert.equal(catalog.profile.id,'adult_male_bone_reference');
 assert.equal(catalog.profile.status,'partial');
 assert.equal(catalog.entries.length,179,'The catalog must list all 179 direct adult-male GLB files.');
 assert.equal(new Set(catalog.entries.map(x=>x.id)).size,179,'Anatomy model IDs must be unique.');
+const unregisteredFrames=catalog.entries.filter(x=>x.coordinateFrame==='local-unregistered');
+assert.deepEqual(unregisteredFrames.map(x=>x.id),['skull'],'Only the skull GLB is currently documented in a separate, unregistered local source frame.');
+assert.equal(catalog.entries.find(x=>x.id==='mandible').coordinateFrame,undefined,'The mandible remains in the adult-male body reference frame.');
 assert.equal(catalog.source.license,'CC BY-SA 4.0');
 assert.match(catalog.source.sourceFile,/human-body-simulator\/blob\/main\/public\/models\/overview-skeleton\.glb/);
 assert.equal(catalog.source.originalAttribution,'Open3Dmodel');
@@ -36,7 +39,11 @@ for(const missing of ['muscles','organs','skin','blood_vessels','nerves','connec
  assert.ok(catalog.coverage.missingSystems.includes(missing),'Missing-system disclosure required: '+missing);
 }
 assert.match(runtime,/state\.regionGroups\[entry\.region\]\.add\(gltf\.scene\)/,
- 'Loaded bone scenes must be assembled in their original shared source space.');
+ 'Body-frame bone scenes must be assembled without changing their source transforms.');
+assert.match(runtime,/state\.localSkullGroup\.add\(gltf\.scene\)/,'The skull GLB must remain in a separate source-frame group.');
+assert.match(runtime,/data-hsa-local-skull/,'The viewer must expose an explicit control for the unregistered skull source frame.');
+assert.match(runtime,/roots=\[state\.localSkullGroup\]/,'Camera fitting must isolate the selected local source frame rather than combine coordinate spaces.');
+assert.match(runtime,/Keine geschätzte Transformation wurde angewendet/,'The viewer must disclose that no guessed skull transform is applied.');
 assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/,
  'Individual source bones must not be independently centered or scaled.');
 assert.match(runtime,/state\.loaded\+'\/'\+total/,'The viewer must expose its live loaded/total part count.');
@@ -45,5 +52,6 @@ assert.match(runtime,/H\.Anatomy3D\.open3D=function\(\)\{return H\.AnatomySkelet
 console.log('HalDo source-space skeleton catalog: PASS');
 console.log('PASS 179 unique local GLB references; 9 bone regions; all paths exist.');
 console.log('PASS source/license metadata and missing-tissue boundaries are present.');
+console.log('PASS unregistered skull source frame is isolated; mandible remains in the body frame.');
 console.log('PASS viewer preserves per-bone source transforms and overrides the main Anatomy launch route.');
 console.log('Region counts:',JSON.stringify(regionCounts));
