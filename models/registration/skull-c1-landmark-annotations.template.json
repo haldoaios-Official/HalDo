@@ -6,15 +6,15 @@
     "assetPath": "models/adult_male/skull.glb",
     "gitBlobSha": "fc52a209894492a4824bae93b7274070ee89572f",
     "coordinateFrame": "skull-local-unregistered",
-    "units": null,
-    "unitEvidence": null
+    "units": "m",
+    "unitEvidence": "Normative format evidence: Khronos glTF 2.0 Specification §3.4 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#coordinate-system-and-units) states that all linear distances are meters. This exact file was verified as a GLB container version 2 with asset.version 2.0; Git blob SHA is pinned above. This establishes the glTF coordinate unit, not anatomical size calibration or clinical validity."
   },
   "target": {
     "assetPath": "models/adult_male/c1_atlas.glb",
     "gitBlobSha": "b8da36b649f7254079a661b18876b58b816fb991",
     "coordinateFrame": "adult-male-body-reference",
-    "units": null,
-    "unitEvidence": null
+    "units": "m",
+    "unitEvidence": "Normative format evidence: Khronos glTF 2.0 Specification §3.4 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#coordinate-system-and-units) states that all linear distances are meters. This exact file was verified as a GLB container version 2 with asset.version 2.0; Git blob SHA is pinned above. This establishes the glTF coordinate unit, not anatomical size calibration or clinical validity."
   },
   "landmarks": [
     {
@@ -64,7 +64,7 @@
     "status": "pending",
     "annotator": null,
     "annotatedAt": null,
-    "note": "No coordinates, units, or anatomical correspondences are prefilled. Populate only from documented mesh inspection and expert-confirmed landmark pairing."
+    "note": "Coordinates and anatomical correspondences remain empty. Linear coordinate units are m under the normative glTF 2.0 specification (§3.4), verified against the exact source and target GLB versions and hashes. The unit declaration does not certify anatomical dimensions, landmark identity, registration, or clinical validity."
   },
   "review": {
     "status": "pending",
