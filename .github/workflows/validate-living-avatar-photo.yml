@@ -1,0 +1,38 @@
+name: Validate HalDo Living Personal Photo Avatar
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test-living-avatar-photo-browser.mjs'
+      - '.github/workflows/validate-living-avatar-photo.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test-living-avatar-photo-browser.mjs'
+      - '.github/workflows/validate-living-avatar-photo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  personal-photo-avatar:
+    name: Personal photo avatar and shared Voice Hub Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Validate static identity and single-voice-engine contracts
+        run: node scripts/test-welcome-build-contract.mjs
+      - name: Run real HalDo shell photo avatar browser regression
+        run: node scripts/test-living-avatar-photo-browser.mjs
