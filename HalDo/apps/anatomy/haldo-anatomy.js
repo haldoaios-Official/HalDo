@@ -327,8 +327,6 @@
         const v=viewer;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         if(v.humanAtlasAbort){try{v.humanAtlasAbort.abort();}catch(_){}}
-        v.humanAtlasResource=null;
-        v.currentObjectKind='gltf';
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
         const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
         let settled=false;
