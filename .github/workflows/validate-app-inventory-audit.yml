@@ -26,6 +26,8 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
+      - 'scripts/solve-anatomy-landmark-registration.mjs'
+      - 'scripts/test-anatomy-landmark-registration.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
@@ -54,6 +56,8 @@ on:
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
+      - 'scripts/solve-anatomy-landmark-registration.mjs'
+      - 'scripts/test-anatomy-landmark-registration.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
@@ -115,6 +119,8 @@ jobs:
         run: node scripts/test-anatomy-profile-catalog.mjs
       - name: Validate 179-part source-space skeleton catalog
         run: node scripts/test-anatomy-skeleton-catalog.mjs
+      - name: Test fail-closed rigid anatomical landmark registration
+        run: node scripts/test-anatomy-landmark-registration.mjs
       - name: Verify all tracked GLB asset paths, sizes and Git blob SHAs
         run: node scripts/test-anatomy-asset-inventory.mjs
       - name: Run dedicated 3D Anatomy launcher contract
