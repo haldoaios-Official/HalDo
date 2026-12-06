@@ -13,8 +13,10 @@
 - `models/skeleton-catalog.json` katalogisiert alle **179 direkten erwachsenen männlichen GLB-Dateien** unter `models/adult_male/`.
 - Die Dateien werden unter kontrollierter Parallelität geladen. Jede Datei wird in ihrer eigenen Region-Gruppe angeordnet.
 - Die GLTF-Szenen- und Node-Transforms bleiben unverändert. Kein Einzelknochen wird für die Ganzkörperansicht separat zentriert oder skaliert.
-- Kamera-Fit erfolgt nur auf die zusammengestellte Gruppe. Damit bleiben die im GLB-Quellraumaudit dokumentierten gemeinsamen Körperkoordinaten erhalten.
-- Sichtbarkeits-Layer: Schädel, Wirbelsäule, Brustkorb, Schultergürtel, Arme, Hände, Becken, Beine und Füße.
+- `skull.glb` ist ausdrücklich mit `coordinateFrame: local-unregistered` markiert und wird in eine separate, standardmäßig ausgeblendete Quellraum-Gruppe geladen. Es wird nicht mit dem Körper überlagert, solange keine anatomischen Landmarken und unabhängig geprüfte Registrierungs-Transformation vorliegen.
+- `mandible.glb` bleibt im adult-male-Körperreferenzrahmen. Die Schädelvorschau blendet die Körpergruppen exklusiv aus, passt die Kamera nur an den lokalen Schädel an und stellt beim Verlassen die vorherige Sichtbarkeit der Körperregionen wieder her.
+- Der Kamera-Fit verwendet nur den aktiven Quellraum und bildet keine gemeinsame Bounding-Box über nicht registrierte Koordinatensysteme.
+- Sichtbarkeits-Layer: Unterkiefer im Körperrahmen, Wirbelsäule, Brustkorb, Schultergürtel, Arme, Hände, Becken, Beine und Füße; der separate Schädel hat einen eigenen Quellraum-Schalter.
 - Suche und Auswahl nach Einzelstruktur, Hervorhebung, Isolation einer Auswahl, Wiederherstellen aller Teile, Kamera-Reset und Vollbild.
 - Fehlerhafte oder nicht ladbare GLBs werden gezählt und sichtbar gemeldet. Die Ansicht wird nur als vollständig geladene **Knochenreferenz** angezeigt, wenn 179/179 Dateien erfolgreich geladen wurden.
 - Der Quellenhinweis und die im GLB-Metadaten dokumentierte Lizenz CC BY-SA 4.0 werden in der App angezeigt.
@@ -36,3 +38,10 @@ Der Human-Atlas unter `HalDo/models/human-atlas/` ist weiterhin nur binär-struk
 - `scripts/test-anatomy-skeleton-browser.mjs`: echter Start aus der sichtbaren Hauptnavigation, Laden 179/179, Auswahl, Isolation, Layer und Kamera.
 
 **Status:** zusammengesetzte 179-Teil-Knochenreferenz in der Test-/Integrationsstufe. Keine Freigabe als vollständiger anatomischer Atlas.
+
+
+## Schädel-Quellraum – getrennte Vorschau
+
+Die 179 geladenen GLB-Dateien umfassen 178 Teile im Körperreferenzrahmen und eine Schädeldatei in einem separaten, nicht registrierten lokalen Quellraum. `skull.glb` bleibt standardmäßig ausgeblendet. Die Checkbox „Schädel-GLB allein anzeigen (nicht registriert)“ zeigt nur dieses Mesh; alle Körperrahmen-Layer werden währenddessen gesperrt. Es wird keine Transformationsmatrix geschätzt oder angewendet.
+
+Die Registrierung bleibt offen, bis Foramen-magnum- und beidseitige Okzipitalkondylen-Landmarken, ihre Zielkorrespondenzen, eine unabhängig geprüfte starre Transformation und Residuen dokumentiert sind. Der Unterkiefer bleibt getrennt davon im Körperreferenzrahmen.
