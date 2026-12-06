@@ -5,10 +5,10 @@
     "commit": "7a7ded9ffe0bc1c4309fcdf23ff79730c2a01dff",
     "ref": "feature/gallery-indexeddb-pro-20261206"
   },
-  "fileCount": 837,
+  "fileCount": 839,
   "statusCounts": {
-    "quality-tooling": 48,
-    "documentation": 33,
+    "quality-tooling": 49,
+    "documentation": 34,
     "loaded-in-shell": 20,
     "repository-source": 165,
     "standalone-entry": 23,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5367
+      "size": 5995
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -477,7 +477,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 18355
+      "size": 18317
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -729,7 +729,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 28040
+      "size": 26871
     },
     {
       "path": "haldo-clone.html",
@@ -855,7 +855,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 4835
+      "size": 6007
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1072,7 +1072,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1003032
+      "size": 942469
     },
     {
       "path": "init.js",
@@ -5342,14 +5342,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14301
+      "size": 15297
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5156
+      "size": 5176
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
@@ -5874,7 +5874,21 @@
       "type": "JavaScript",
       "area": "HalDo Fitness Pro",
       "status": "loaded-in-shell",
-      "size": 26552
+      "size": 26650
+    },
+    {
+      "path": "HalDo/apps/fitness/README.md",
+      "type": "Markdown",
+      "area": "HalDo Fitness Pro",
+      "status": "documentation",
+      "size": 1953
+    },
+    {
+      "path": "scripts/test-fitness-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 9550
     }
   ]
 }
