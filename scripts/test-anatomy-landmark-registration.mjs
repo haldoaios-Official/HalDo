@@ -105,7 +105,7 @@ assert.throws(() => solveRigidRegistration(mismatchedUnits), /units differ/);
 
 const missingSurfaceSemantics = syntheticDocument();
 missingSurfaceSemantics.landmarks[0].sourceMeasurementType = null;
-assert.throws(() => solveRigidRegistration(missingSurfaceSemantics), /single mesh surface hits/);
+assert.throws(() => solveRigidRegistration(missingSurfaceSemantics), /raw single surface hits are not accepted/);
 
 const unconfirmed = syntheticDocument();
 unconfirmed.landmarks[0].correspondenceStatus = 'pending_expert_confirmation';
