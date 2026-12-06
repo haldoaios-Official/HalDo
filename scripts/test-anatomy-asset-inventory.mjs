@@ -111,15 +111,18 @@ for (const sample of sampleAudit.samples) {
   const gltf = readGlbJson(sample.path);
   assert.equal(gltf.asset?.version, '2.0');
   assert.equal(gltf.asset?.generator, sample.generator, 'Embedded generator mismatch: ' + sample.path);
-  const node = (gltf.nodes || []).find(item => (sample.nodeEvidence || []).some(expected => expected.name === item.name));
-  assert.ok(node, 'Expected metadata-bearing node not found: ' + sample.path);
-  const expectedNode = sample.nodeEvidence.find(item => item.name === node.name);
-  if (expectedNode.extras) assert.deepEqual(node.extras, expectedNode.extras, 'Node extras mismatch: ' + sample.path);
-  if (expectedNode.scale) assert.deepEqual(node.scale, expectedNode.scale, 'Node scale metadata mismatch: ' + sample.path);
-  if (expectedNode.rotation) assert.deepEqual(node.rotation, expectedNode.rotation, 'Node rotation metadata mismatch: ' + sample.path);
-  if (sample.embeddedProfileId) assert.equal(node.extras?.profileId, sample.embeddedProfileId);
-  if (sample.adaptedFrom) assert.equal(node.extras?.adapted_from, sample.adaptedFrom);
-  if (sample.adaptation) assert.equal(node.extras?.adaptation, sample.adaptation);
+  for (const expectedNode of sample.nodeEvidence || []) {
+    const node = (gltf.nodes || []).find(item => item.name === expectedNode.name);
+    assert.ok(node, 'Expected metadata-bearing node not found: ' + sample.path + ' · ' + expectedNode.name);
+    if (expectedNode.extras) assert.deepEqual(node.extras, expectedNode.extras, 'Node extras mismatch: ' + sample.path);
+    if (expectedNode.scale) assert.deepEqual(node.scale, expectedNode.scale, 'Node scale metadata mismatch: ' + sample.path);
+    if (expectedNode.rotation) assert.deepEqual(node.rotation, expectedNode.rotation, 'Node rotation metadata mismatch: ' + sample.path);
+    if (expectedNode.mesh !== undefined) assert.equal(node.mesh, expectedNode.mesh, 'Node mesh index mismatch: ' + sample.path);
+  }
+  const sampleNode = (gltf.nodes || []).find(node => (sample.nodeEvidence || []).some(expected => expected.name === node.name));
+  if (sample.embeddedProfileId) assert.equal(sampleNode?.extras?.profileId, sample.embeddedProfileId);
+  if (sample.adaptedFrom) assert.equal(sampleNode?.extras?.adapted_from, sample.adaptedFrom);
+  if (sample.adaptation) assert.equal(sampleNode?.extras?.adaptation, sample.adaptation);
   if (sample.assetExtras) assert.deepEqual(gltf.extras, sample.assetExtras, 'Asset-level extras mismatch: ' + sample.path);
 }
 const maleCoxal = readGlbJson('models/adult_male/left_coxal.glb');
