@@ -22,7 +22,7 @@ export const PROFILE_CATALOG = Object.freeze({
     coordinateFrame: 'profile_specific_source_body_coordinates',
     provenance: 'three inspected samples (left_coxal, right_femur, left_clavicle) declare Blender visual adaptations from adult_male; sample-only finding',
     validation: 'not_independently_validated',
-    note: '179 gleichnamige GLB-Teile vorhanden. Drei geprüfte Stichproben (left_coxal, right_femur, left_clavicle) dokumentieren Blender-Exporte mit profileId adult_female, adapted_from adult_male und visueller Proportionsanpassung; jede Aussage bleibt auf die jeweilige Stichprobe begrenzt. Keine unabhängige weibliche Stichprobe oder validierte Morphometrie.'
+    note: '179 gleichnamige GLB-Teile vorhanden. Drei geprüfte Stichproben (left_coxal, right_femur, left_clavicle) dokumentieren Blender-Exporte mit profileId adult_female, adapted_from adult_male und visueller Proportionsanpassung; diese Beobachtung wird ausdrücklich nicht auf alle Dateien verallgemeinert. Keine unabhängige weibliche Stichprobe oder validierte Morphometrie.'
   }),
   infant: Object.freeze({
     label: 'Säuglingsprofil (keine bestätigten Assets vorhanden)',
