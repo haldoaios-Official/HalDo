@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
-Prüfstand: 04.12.2026  
-Letzter vollständig bestandener Code-Teststand auf `main`: `4affa5c19009fa9cffcba77e63096453138e7639` (25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Browserchecks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
+Prüfstand: 06.12.2026  
+Aktueller `main`-Head: `2d13e21d18dcfe66104130627f47d8d8419f6105`. Der jüngste vollständige Inventar-/System-/Anatomie-/Jarvis-/Memory-CI-Lauf [#47597135901](https://github.com/haldoaios-Official/HalDo/actions/runs/47597135901) lief auf PR #84 Head `6f562d2e65d822d9f59ca13f53b692d10c969b7e` erfolgreich; PR #84 bleibt Draft und `main` unverändert. Der Lauf bestätigt u. a. den aktuellen 90-App-/134-A–Z-Inventarvertrag, System Center 10/10, Anatomie 14/14, 179/179 Skelett-GLBs, Jarvis 9/9 und AI Memory 10/10. Die Human-Atlas-Erweiterung im PR ist nicht Bestandteil von `main` und wird separat bewertet.  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
 GitHub-Pages-Build und Deployment für `main`: erfolgreich, [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).  
@@ -71,7 +71,9 @@ Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsf
 
 Diese drei Teilnachweise sind keine vollständige Freigabe. Bei allen drei Apps bleiben die neun vollständigen Release-Gates offen. Die Arztbuch-Prüfung belegt einen lokalen AES-GCM-Browser-Tresor mit synthetischen Testdaten, keine produktionsfähige Mehrbenutzer-Patientenakte und keine Freigabe für echte Patientendaten.
 
-Die 130/130 Zahlen beschreiben die eindeutigen konfigurierten Primärzuordnungen einschließlich 44 A–Z-Planplätzen ohne Registry-Eintrag. Der aktive App-Browser filtert diese 44 Verweise heraus und zeigt 86 Platzierungen für 86 registrierte Apps. Alle 86 Registry-Apps besitzen im veröffentlichten `main`-Stand `928f6a4f772e01adee8e298010fcefcdfb47b426` genau eine A–Z-Primärzuordnung; unzugeordnete Registry-Apps: 0.
+**Aktueller Codebestand (06.12.2026):** 134 eindeutige konfigurierte A–Z-Primärzuordnungen, davon 90 sichtbare Registry-Apps; 44 Planverweise haben noch keinen eigenen Registry-Eintrag, und 0 Registry-Apps sind ohne A–Z-Zuordnung. Der erfolgreiche System-Center-Lauf [#47597135901](https://github.com/haldoaios-Official/HalDo/actions/runs/47597135901) auf PR #84 bestätigt im Chromium-Test 90 sichtbare Apps und 0 unzugeordnete Registry-Apps. Die Haupt-Shell-/Registry-Dateien sind in PR #84 unverändert gegenüber `main`; der Lauf ist dennoch ein PR-Prüflauf, kein Pages-Deployment und kein Merge-Nachweis.
+
+**Historische Evidenzdatei:** `app-acceptance-evidence.json` bleibt absichtlich auf ihrem gepinnten Snapshot vom 04.12.2026 (131 konfigurierte IDs / 87 sichtbare Apps) stehen; der Vertragstest prüft genau diese historische Evidenz und verwechselt sie nicht mit der aktuellen Live-Registry. Die aktuelle Live-Zählung wird separat aus `index.html` und den Modulen abgeleitet.
 
 Die Arztbuch-Teilnachweise umfassen die bestehenden Gesundheitsjournal- und Sicherheitsabläufe sowie die erste Patienten-/Fallverwaltung. Nicht abgenommen sind weiterhin Vertrags-/Einwilligungsverwaltung, Überweisungen/Arztbriefe, Mehrbenutzer-/Rollenbetrieb, Praxis- oder Krankenkassenanbindung, medizinische Fachinhalte und eine rechtliche/organisatorische Freigabe für echte Patientendaten.
 
