@@ -351,8 +351,12 @@
           const member=metadata.get(id);
           const label=member?.name||'Name nicht im Manifest gefunden';
           const system=member?.system||'System nicht angegeben';
-          const status=loadedIds.has(id)?'Im aktuell geladenen System':'Außerhalb des aktuell geladenen Systems';
-          return '<div class="hdx-muted" data-atlas-concept-member="'+esc151(id)+'" style="padding:4px 0;border-bottom:1px solid rgba(160,180,210,.12)">'+esc151(label)+' · Quell-ID: '+esc151(id)+' · System: '+esc151(system)+' · '+status+'</div>';
+          const isLoaded=loadedIds.has(id);
+          const status=isLoaded?'Im aktuell geladenen System':'Außerhalb des aktuell geladenen Systems';
+          const action=isLoaded
+            ? '<button class="hdx-btn" data-atlas-member-select="'+esc151(id)+'">Mesh auswählen</button>'
+            : '<button class="hdx-btn" data-atlas-member-load="'+esc151(id)+'" data-atlas-member-system="'+esc151(system)+'">Quellsystem laden & auswählen</button>';
+          return '<div class="hdx-row" data-atlas-concept-member="'+esc151(id)+'" style="justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(label)+' · Quell-ID: '+esc151(id)+' · System: '+esc151(system)+' · '+status+'</span>'+action+'</div>';
         }).join('');
         panel.hidden=false;
       }
@@ -391,7 +395,7 @@
         renderAtlasStructureList('');
       }
 
-      async function loadAtlasSystem(){
+      async function loadAtlasSystem(focusPartId=null){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const state=viewer;
         const edition=root.querySelector('[data-human-atlas-edition]')?.value||'male';
@@ -468,6 +472,10 @@
           state.request=null;
           setStatus('✅ Human-Atlas-System sichtbar und interaktiv geladen.','success');
           if(info)info.textContent='Human-Atlas '+edition+' · '+system+' · '+result.partCount+' Strukturen · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' geprüfte Chunks · SHA-256 verifiziert. Quellrevision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+'.';
+          if(focusPartId){
+            if(state.atlasParts.some(item=>item.part.id===focusPartId))selectAtlasPart(focusPartId,false);
+            else setStatus('Quellmesh '+focusPartId+' wurde im geprüften System '+system+' nicht gefunden.','error');
+          }
         }catch(error){
           if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
           state.request=null;
@@ -540,6 +548,20 @@
         });
       }
 
+      async function loadAtlasConceptMember(partId,system){
+        const state=viewer;
+        const edition=root.querySelector('[data-human-atlas-edition]')?.value||'male';
+        const metadata=state?.atlasPartMetadata?.get(partId);
+        const select=root.querySelector('[data-human-atlas-system]');
+        if(!metadata||!select){setStatus('Quellmesh-Metadaten oder Systemauswahl fehlen.','error');return;}
+        const allowed=Array.from(select.options).map(option=>option.value);
+        if(!allowed.includes(system)){setStatus('Das Quellsystem '+system+' gehört nicht zur ausgewählten '+edition+'-Referenz.','error');return;}
+        select.value=system;
+        const search=root.querySelector('[data-atlas-structure-search]');
+        if(search)search.value='';
+        await loadAtlasSystem(partId);
+      }
+
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
@@ -549,6 +571,8 @@
         if(b.hasAttribute('data-human-atlas-system-load')){loadAtlasSystem();return;}
         if(b.hasAttribute('data-atlas-part-select')){selectAtlasPart(b.getAttribute('data-atlas-part-select'),false);return;}
         if(b.hasAttribute('data-atlas-part-isolate')){selectAtlasPart(b.getAttribute('data-atlas-part-isolate'),true);return;}
+        if(b.hasAttribute('data-atlas-member-select')){selectAtlasPart(b.getAttribute('data-atlas-member-select'),false);return;}
+        if(b.hasAttribute('data-atlas-member-load')){loadAtlasConceptMember(b.getAttribute('data-atlas-member-load'),b.getAttribute('data-atlas-member-system'));return;}
         if(b.hasAttribute('data-atlas-show-all')){showAllAtlasParts();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
