@@ -351,8 +351,11 @@
         if(!state?.atlasParts?.length)return;
         clearAtlasPartSelection(state);
         state.atlasParts.forEach(item=>{item.mesh.visible=true;});
+        const search=root.querySelector('[data-atlas-structure-search]');
+        if(search)search.value='';
         const selected=root.querySelector('[data-atlas-selected-structure]');
         if(selected)selected.textContent='Alle '+state.atlasParts.length+' Strukturen sind wieder eingeblendet. Keine Einzelstruktur ausgewählt.';
+        renderAtlasStructureList('');
       }
 
       async function loadAtlasSystem(){
