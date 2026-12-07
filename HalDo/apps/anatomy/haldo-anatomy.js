@@ -127,7 +127,17 @@
           <p class="hdx-muted">Lädt jeweils ein ausgewähltes Organsystem aus der gepinnten Originalquelle. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt auswählbar. Daten werden chunkweise mit SHA-256-Prüfung geladen.</p>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die zusätzliche Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>`;
+          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die zusätzliche Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>
+          <section class="hdx-card" data-atlas-structure-tools hidden aria-label="Human-Atlas Einzelstrukturen">
+            <h3>Einzelstrukturen im geladenen Organsystem</h3>
+            <div class="hdx-anatomy-toolbar">
+              <input class="hdx-field" type="search" data-atlas-structure-search placeholder="Strukturname, Quell-ID oder FMA-ID suchen" aria-label="Human-Atlas-Strukturen suchen">
+              <button class="hdx-btn" data-atlas-show-all>Alle Strukturen anzeigen</button>
+            </div>
+            <p class="hdx-muted" data-atlas-structure-count aria-live="polite">Noch kein Human-Atlas-System geladen.</p>
+            <p class="hdx-muted" data-atlas-selected-structure aria-live="polite">Keine Einzelstruktur ausgewählt.</p>
+            <div data-atlas-structure-list></div>
+          </section>`;
           populateHumanAtlasSystems('male');
           requestAnimationFrame(()=>initViewer());
         }else if(tab==='systems'){
@@ -294,6 +304,57 @@
         }
       }
 
+      function clearAtlasPartSelection(state){
+        if(state?.atlasSelectedMesh){
+          state.atlasSelectedMesh.material=state.atlasBaseMaterial;
+          state.atlasSelectedMesh=null;
+        }
+        if(state)state.selectedAtlasPart=null;
+      }
+      function renderAtlasStructureList(query=''){
+        const state=viewer;
+        const tools=root.querySelector('[data-atlas-structure-tools]');
+        const list=root.querySelector('[data-atlas-structure-list]');
+        const count=root.querySelector('[data-atlas-structure-count]');
+        const search=root.querySelector('[data-atlas-structure-search]');
+        if(!tools||!list||!count||!state?.atlasParts?.length)return;
+        tools.hidden=false;
+        const needle=String(query??search?.value??'').trim().toLocaleLowerCase();
+        const matches=state.atlasParts.filter(entry=>{
+          const p=entry.part;
+          return !needle||[p.name,p.id,p.conceptId,p.system].some(value=>String(value??'').toLocaleLowerCase().includes(needle));
+        });
+        const shown=matches.slice(0,100);
+        count.textContent=matches.length+' Treffer von '+state.atlasParts.length+' Strukturen'+(matches.length>100+' (erste 100 angezeigt)' :'');
+        list.innerHTML=shown.map(entry=>'<div class="hdx-row" style="justify-content:space-between;gap:8px;margin:5px 0;padding:6px;border-bottom:1px solid rgba(160,180,210,.16)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(entry.part.name)+' · '+esc151(entry.part.id)+' · '+esc151(entry.part.conceptId)+'</span><span style="display:flex;gap:5px;flex-shrink:0"><button class="hdx-btn" data-atlas-part-select="'+esc151(entry.part.id)+'">Auswählen</button><button class="hdx-btn" data-atlas-part-isolate="'+esc151(entry.part.id)+'">Isolieren</button></span></div>').join('');
+        if(!shown.length)list.innerHTML='<p class="hdx-muted">Keine passende Struktur in diesem geladenen System gefunden.</p>';
+      }
+      function selectAtlasPart(partId,isolate=false){
+        const state=viewer;
+        const entry=state?.atlasParts?.find(item=>item.part.id===partId);
+        if(!entry)return;
+        clearAtlasPartSelection(state);
+        state.selectedAtlasPart=partId;
+        state.atlasSelectedMesh=entry.mesh;
+        state.atlasBaseMaterial=entry.baseMaterial;
+        entry.mesh.material=entry.baseMaterial.clone();
+        if(entry.mesh.material.emissive?.setHex){
+          entry.mesh.material.emissive.setHex(0x8a5a16);
+          entry.mesh.material.emissiveIntensity=.9;
+        }
+        if(isolate)state.atlasParts.forEach(item=>{item.mesh.visible=item.part.id===partId;});
+        const selected=root.querySelector('[data-atlas-selected-structure]');
+        if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · '+entry.part.id+' · '+entry.part.conceptId;
+      }
+      function showAllAtlasParts(){
+        const state=viewer;
+        if(!state?.atlasParts?.length)return;
+        clearAtlasPartSelection(state);
+        state.atlasParts.forEach(item=>{item.mesh.visible=true;});
+        const selected=root.querySelector('[data-atlas-selected-structure]');
+        if(selected)selected.textContent='Alle '+state.atlasParts.length+' Strukturen sind wieder eingeblendet. Keine Einzelstruktur ausgewählt.';
+      }
+
       async function loadAtlasSystem(){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const state=viewer;
@@ -334,6 +395,7 @@
           const group=new THREE.Group();
           group.name='Human-Atlas '+edition+' · '+system;
           const material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.1,roughness:.5,side:THREE.DoubleSide});
+          const atlasParts=[];
           for(const [index,item] of result.parts.entries()){
             const geometry=adapter.createHumanAtlasBufferGeometry(THREE,item.data,index);
             const mesh=new THREE.Mesh(geometry,material);
@@ -348,8 +410,18 @@
               triangleCount:item.data.triangleCount
             };
             group.add(mesh);
+            atlasParts.push({part:item.part,mesh,baseMaterial:material});
           }
           disposeCurrentObject(state);
+          clearAtlasPartSelection(state);
+          state.atlasParts=atlasParts;
+          const tools=root.querySelector('[data-atlas-structure-tools]');
+          if(tools)tools.hidden=false;
+          const search=root.querySelector('[data-atlas-structure-search]');
+          if(search)search.value='';
+          const selected=root.querySelector('[data-atlas-selected-structure]');
+          if(selected)selected.textContent='Keine Einzelstruktur ausgewählt.';
+          renderAtlasStructureList('');
           state.currentObject=group;
           state.scene.add(group);
           fitModel(group);
@@ -388,6 +460,10 @@
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
         v.atlasLoadToken=(v.atlasLoadToken||0)+1;
+        v.atlasParts=[];
+        clearAtlasPartSelection(v);
+        const atlasTools=root.querySelector('[data-atlas-structure-tools]');
+        if(atlasTools)atlasTools.hidden=true;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
         const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
@@ -431,8 +507,14 @@
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-human-atlas-sample')){loadHumanAtlasSample();return;}
         if(b.hasAttribute('data-human-atlas-system-load')){loadAtlasSystem();return;}
+        if(b.hasAttribute('data-atlas-part-select')){selectAtlasPart(b.getAttribute('data-atlas-part-select'),false);return;}
+        if(b.hasAttribute('data-atlas-part-isolate')){selectAtlasPart(b.getAttribute('data-atlas-part-isolate'),true);return;}
+        if(b.hasAttribute('data-atlas-show-all')){showAllAtlasParts();return;}
         if(b.hasAttribute('data-model-reset')){if(viewer?.currentObject)fitModel(viewer.currentObject);return;}
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
+      });
+      root.addEventListener('input',e=>{
+        if(e.target.matches('[data-atlas-structure-search]'))renderAtlasStructureList(e.target.value);
       });
       root.addEventListener('change',e=>{
         if(e.target.matches('[data-human-atlas-edition]'))populateHumanAtlasSystems(e.target.value);
