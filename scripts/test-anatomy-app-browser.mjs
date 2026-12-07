@@ -583,13 +583,15 @@ try {
     'Concept membership must distinguish meshes present in the currently loaded system.');
   await root.locator('[data-atlas-structure-search]').fill(conceptName);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-    new RegExp(conceptMeshCount + ' Treffer von 139 Strukturen'),
+    new RegExp(conceptMeshCount + ' Treffer von ' + fullStructureCount + ' Strukturen'),
     'Searching by a source concept name must return exactly the meshes linked to that concept.');
   await root.locator('[data-atlas-show-all]').click();
   assert.equal(await root.locator('[data-atlas-structure-search]').inputValue(), '',
     'Restoring all structures must also clear the active search filter.');
-  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), /Alle 139 Strukturen sind wieder eingeblendet/);
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /139 Treffer von 139 Strukturen/);
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
+    new RegExp('Alle ' + fullStructureCount + ' Strukturen sind wieder eingeblendet'));
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+    new RegExp(fullStructureCount + ' Treffer von ' + fullStructureCount + ' Strukturen'));
   assert.equal(await root.locator('[data-atlas-part-select]').count(), 100,
     'The restored unfiltered list must render its documented first 100 entries.');
 
