@@ -424,11 +424,12 @@ try {
   console.log('PASS All 15 male source systems load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS All 18 female reference groups load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS Human-Atlas structures can be searched by source ID, selected, isolated and restored.');
+  console.log('PASS FMA concept detail lists every manifest-linked mesh, identifies loaded-system membership and supports concept-name search.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 18/18 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 19/19 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
