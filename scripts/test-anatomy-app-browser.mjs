@@ -458,7 +458,10 @@ try {
 
   // Verify that a loaded system exposes real source-backed individual structures:
   // searchable by source ID, selectable, isolatable, and restorable.
-  await editionSelect.selectOption('male');
+  // The edition is already male. Re-selecting it fires an async change handler
+  // that repopulates the system dropdown with its default (skeletal) option.
+  // Keep the intended nervous-system selection deterministic here.
+  assert.equal(await editionSelect.inputValue(),'male');
   await systemSelect.selectOption('nervous');
   await root.locator('[data-human-atlas-system-load]').click();
   await page.waitForFunction(() => {
