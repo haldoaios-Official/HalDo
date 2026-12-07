@@ -551,6 +551,129 @@ export async function loadHumanAtlasSystem(options = {}) {
   };
 }
 
+export function getHumanAtlasConcept(atlas, conceptId) {
+  if (typeof conceptId !== 'string' || !conceptId.trim()) {
+    throw new TypeError('A Human-Atlas concept id is required.');
+  }
+  const validation = validateHumanAtlasManifest(atlas);
+  if (!validation.valid) {
+    throw new Error('Invalid Human-Atlas manifest: ' + validation.errors.join('; '));
+  }
+  const concept = atlas.concepts.find(item => item.id === conceptId);
+  if (!concept) throw new Error('Human-Atlas concept not found: ' + conceptId);
+  const partsById = new Map(atlas.parts.map(part => [part.id, part]));
+  const seen = new Set();
+  const parts = concept.elements.map(partId => {
+    if (seen.has(partId)) throw new Error('Human-Atlas concept contains a duplicate part reference: ' + partId);
+    seen.add(partId);
+    const part = partsById.get(partId);
+    if (!part) throw new Error('Human-Atlas concept references a missing part: ' + partId);
+    return part;
+  });
+  if (!parts.length) throw new Error('Human-Atlas concept has no source meshes: ' + conceptId);
+  return {
+    concept,
+    parts,
+    systems: [...new Set(parts.map(part => part.system))],
+    chunkIndices: [...new Set(parts.map(part => part.chunk))]
+  };
+}
+
+export async function loadHumanAtlasConcept(options = {}) {
+  if (!options.manifestUrl) throw new TypeError('manifestUrl is required.');
+  if (!options.assetBaseUrl) throw new TypeError('assetBaseUrl is required.');
+  if (typeof options.conceptId !== 'string' || !options.conceptId.trim()) {
+    throw new TypeError('A Human-Atlas concept id is required.');
+  }
+  const atlas = await fetchHumanAtlasManifest(options.manifestUrl, options);
+  const edition = options.edition || atlas.sex;
+  const validation = validateHumanAtlasManifest(atlas, { edition });
+  if (!validation.valid) {
+    throw new Error('Invalid Human-Atlas edition contract: ' + validation.errors.join('; '));
+  }
+  const selection = getHumanAtlasConcept(atlas, options.conceptId);
+  const partsByChunk = new Map();
+  for (const part of selection.parts) {
+    if (!partsByChunk.has(part.chunk)) partsByChunk.set(part.chunk, []);
+    partsByChunk.get(part.chunk).push(part);
+  }
+
+  const loadedPartsById = new Map();
+  let loadedChunks = 0;
+  options.onProgress?.({
+    stage: 'manifest-ready',
+    edition,
+    conceptId: selection.concept.id,
+    conceptName: selection.concept.name,
+    partsTotal: selection.parts.length,
+    systems: selection.systems,
+    chunksTotal: partsByChunk.size
+  });
+
+  for (const [chunkIndex, chunkParts] of partsByChunk) {
+    if (options.signal?.aborted) throw options.signal.reason || new Error('Human-Atlas concept load aborted.');
+    const integrity = options.integrityManifest?.editions?.[atlas.sex]?.chunks?.[chunkIndex] ||
+      (options.integrity?.index === chunkIndex ? options.integrity : null);
+    if (options.requireIntegrity && !integrity) {
+      throw new Error('Pinned SHA-256 entry is missing for ' + atlas.sex + ' chunk ' + chunkIndex + '.');
+    }
+    options.onProgress?.({
+      stage: 'chunk-start',
+      edition,
+      conceptId: selection.concept.id,
+      chunkIndex,
+      chunksLoaded: loadedChunks,
+      chunksTotal: partsByChunk.size
+    });
+    const chunkBytes = await fetchHumanAtlasChunk(atlas, chunkIndex, {
+      ...options,
+      integrity
+    });
+    loadedChunks += 1;
+    for (const part of chunkParts) {
+      if (options.signal?.aborted) throw options.signal.reason || new Error('Human-Atlas concept load aborted.');
+      const data = createHumanAtlasPartData(atlas, part.id, chunkBytes, options);
+      loadedPartsById.set(part.id, { part, data });
+      options.onProgress?.({
+        stage: 'part-ready',
+        edition,
+        conceptId: selection.concept.id,
+        partId: part.id,
+        system: part.system,
+        partsLoaded: loadedPartsById.size,
+        partsTotal: selection.parts.length,
+        chunksLoaded: loadedChunks,
+        chunksTotal: partsByChunk.size
+      });
+    }
+    options.onProgress?.({
+      stage: 'chunk-ready',
+      edition,
+      conceptId: selection.concept.id,
+      chunkIndex,
+      chunksLoaded: loadedChunks,
+      chunksTotal: partsByChunk.size
+    });
+  }
+
+  const loadedParts = selection.parts.map(part => {
+    const loaded = loadedPartsById.get(part.id);
+    if (!loaded) throw new Error('Human-Atlas concept mesh was not decoded: ' + part.id);
+    return loaded;
+  });
+  return {
+    atlas,
+    edition,
+    concept: selection.concept,
+    conceptId: selection.concept.id,
+    systems: selection.systems,
+    partCount: loadedParts.length,
+    chunkCount: loadedChunks,
+    triangleCount: loadedParts.reduce((sum, item) => sum + item.data.triangleCount, 0),
+    parts: loadedParts
+  };
+}
+
 export async function loadHumanAtlasPart(options = {}) {
   if (!options.manifestUrl) throw new TypeError('manifestUrl is required.');
   if (!options.assetBaseUrl) throw new TypeError('assetBaseUrl is required.');
