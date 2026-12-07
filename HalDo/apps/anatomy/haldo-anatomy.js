@@ -270,7 +270,7 @@
         const info=root.querySelector('[data-model-info]');
         if(info)info.textContent='Lade eine einzelne, quellengebundene C1-Teststruktur aus BodyParts3D 4.0. Das ist kein Ganzkörpermodell.';
         try{
-          const base=new URL('./HalDo/apps/anatomy/models/human-atlas/',document.baseURI);
+          const base=new URL('apps/anatomy/models/human-atlas/',document.baseURI);
           const adapterUrl=new URL('apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
           const adapter=await import(adapterUrl);
           const result=await adapter.loadHumanAtlasPart({
@@ -439,7 +439,7 @@
         try{
           const adapterUrl=new URL('apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
           const adapter=await import(adapterUrl);
-          const integrityUrl=new URL('./HalDo/models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
+          const integrityUrl=new URL('models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
           const integrityResponse=await fetch(integrityUrl,{cache:'no-cache',signal:controller.signal});
           if(!integrityResponse.ok)throw new Error('SHA-256-Prüfmanifest konnte nicht geladen werden ('+integrityResponse.status+').');
           const integrityManifest=await integrityResponse.json();
@@ -530,7 +530,7 @@
         try{
           const adapterUrl=new URL('apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
           const adapter=await import(adapterUrl);
-          const integrityUrl=new URL('./HalDo/models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
+          const integrityUrl=new URL('models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
           const integrityResponse=await fetch(integrityUrl,{cache:'no-cache',signal:controller.signal});
           if(!integrityResponse.ok)throw new Error('SHA-256-Prüfmanifest konnte nicht geladen werden ('+integrityResponse.status+').');
           const integrityManifest=await integrityResponse.json();
