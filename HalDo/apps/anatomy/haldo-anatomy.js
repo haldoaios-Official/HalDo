@@ -40,6 +40,16 @@
       ['🦴','Skelett','Knochen, Gelenke und Stabilität','male','skeletal','Männliche Referenz · skeletal'],
       ['💪','Muskulatur','Bewegung und Kraft','male','muscular','Männliche Referenz · muscular']
     ];
+    // These concept IDs are verified against the pinned source manifests.
+    // A concept may span several source systems; the adapter preserves and loads all of them.
+    const organConcepts={
+      'Gehirn':{edition:'female',ids:['HRA:brain']},
+      'Herz':{edition:'male',ids:['FMA7088']},
+      'Lunge':{edition:'male',ids:['FMA7309','FMA7310']},
+      'Leber':{edition:'male',ids:['FMA7197']},
+      'Niere':{edition:'female',ids:['HRA:kidney']},
+      'Magen und Darm':{edition:'male',ids:['FMA7148','FMA7200','FMA7201']}
+    };
 
     function open(initialTab='overview'){
       const startTab=initialTab==='anatomy'?'anatomy':'overview';
@@ -54,7 +64,7 @@
     function mount(id,initialTab='overview'){
       const root=document.getElementById(id);
       if(!root)return;
-      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null;
+      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null;
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
@@ -142,17 +152,25 @@
             <div data-atlas-structure-list></div>
           </section>`;
           const preferred=pendingAtlasSelection;
+          const preferredConcept=pendingAtlasConceptFocus;
           pendingAtlasSelection=null;
-          populateHumanAtlasSystems(preferred?.edition||'male',preferred?.system||null);
-          requestAnimationFrame(()=>initViewer());
+          pendingAtlasConceptFocus=null;
+          populateHumanAtlasSystems(preferredConcept?.edition||preferred?.edition||'male',preferred?.system||null);
+          requestAnimationFrame(()=>initViewer(preferredConcept));
         }else if(tab==='systems'){
-          panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p><p class="hdx-muted">Quellgruppe: ${o[5]}</p><button class="hdx-btn" data-atlas-open-system data-edition="${o[3]}" data-system="${o[4]}">3D-Quellstrukturen auswählen</button></div>`).join('')}</div><div class="hdx-banner"><strong>Wichtiger Hinweis</strong><br><span class="hdx-muted">Diese Karten sind Lerntexte und keine einzelnen 3D-Organmodelle. Die Schaltfläche öffnet die zugeordnete, quellengestützte Human-Atlas-Systemgruppe zur Auswahl; sie behauptet nicht, dass daraus ein isoliertes Organmodell entsteht. Die vollständige Ganzkörper- und Weichteilanatomie ist noch nicht integriert.</span></div>`;
+          panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>{
+            const concept=organConcepts[o[1]];
+            const conceptButton=concept
+              ? '<button class="hdx-btn primary" data-atlas-open-concept data-edition="'+esc151(concept.edition)+'" data-concept-ids="'+esc151(concept.ids.join(','))+'" data-organ-label="'+esc151(o[1])+'">3D-Quellkonzept laden</button>'
+              : '';
+            return `<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p><p class="hdx-muted">Quellgruppe: ${o[5]}</p>${conceptButton}<button class="hdx-btn" data-atlas-open-system data-edition="${o[3]}" data-system="${o[4]}">Quellsystem auswählen</button></div>`;
+          }).join('')}</div><div class="hdx-banner"><strong>Quellengebundene Organansicht</strong><br><span class="hdx-muted">Für Gehirn, Herz, Lunge, Leber, Niere und Magen/Darm lädt „3D-Quellkonzept laden“ die im gepinnten Originalmanifest zugeordneten Mesh-Mitglieder – bei Bedarf aus mehreren Quellsystemen, dedupliziert nach echter Quell-ID und mit SHA-256-Prüfung. Das ist ein 3D-Mesh-Verbund des jeweiligen Quellkonzepts, kein einzelnes vereinfachtes Organ-Mesh und keine klinische Vollständigkeitszusage. Skelett und Muskulatur öffnen weiterhin ihre getrennten Quellsysteme. Die Ganzkörper- und Weichteilanatomie ist noch nicht vollständig integriert.</span></div>`;
         }else{
           panel.innerHTML=`<div class="hdx-card"><h3>🚨 Notfall</h3><p>Bei akuter Lebensgefahr in Deutschland/EU: <strong>112</strong>.</p><p>Bei Bewusstlosigkeit und fehlender normaler Atmung: Notruf absetzen, Wiederbelebung beginnen und den Anweisungen der Leitstelle folgen.</p><p class="hdx-muted">Diese Übersicht ersetzt keine Erste-Hilfe-Ausbildung oder professionelle medizinische Versorgung.</p></div>`;
         }
       }
 
-      function initViewer(){
+      function initViewer(conceptFocus=null){
         const host=root.querySelector('[data-anatomy-view]');
         if(!host||!root.isConnected||viewer)return;
         if(!window.THREE){const el=host.querySelector('[data-anatomy-status]');if(el){el.textContent='Three.js wurde nicht geladen. Prüfe die Internetverbindung/CDN-Skripte.';el.classList.add('bad');}return;}
@@ -204,7 +222,8 @@
             };
             animate();
             const select=root.querySelector('[data-model-select]');
-            if(select)loadModel(select.value);
+            if(conceptFocus)loadAtlasConceptFocus(conceptFocus);
+            else if(select)loadModel(select.value);
           }catch(err){
             const el=host.querySelector('[data-anatomy-status]');
             if(el){el.textContent='3D-Initialisierung fehlgeschlagen: '+(err.message||err);el.classList.add('bad');}
@@ -403,6 +422,98 @@
         renderAtlasStructureList('');
       }
 
+      async function loadAtlasConceptFocus(focus){
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        const state=viewer;
+        const edition=focus?.edition==='female'?'female':'male';
+        const conceptIds=Array.isArray(focus?.conceptIds)?focus.conceptIds.filter(id=>typeof id==='string'&&id.trim()):[];
+        if(!conceptIds.length){setStatus('Für diese Organansicht sind keine gültigen Quellkonzepte hinterlegt.','error');return;}
+        if(state.request?.abort){try{state.request.abort();}catch(_){}}
+        const requestId=(state.atlasLoadToken||0)+1;
+        state.atlasLoadToken=requestId;
+        const controller=new AbortController();
+        state.request=controller;
+        setStatus('⏳ Prüfe '+edition+' Human-Atlas und lade Quellkonzept '+conceptIds.join(', ')+' …');
+        const info=root.querySelector('[data-model-info]');
+        if(info)info.textContent='Das gepinnte Quellmanifest wird geprüft. Alle Mesh-Mitglieder des Organ-Konzepts werden über ihre tatsächlichen Quellsysteme geladen.';
+        try{
+          const adapterUrl=new URL('./HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapter=await import(adapterUrl);
+          const integrityUrl=new URL('./HalDo/models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
+          const integrityResponse=await fetch(integrityUrl,{cache:'no-cache',signal:controller.signal});
+          if(!integrityResponse.ok)throw new Error('SHA-256-Prüfmanifest konnte nicht geladen werden ('+integrityResponse.status+').');
+          const integrityManifest=await integrityResponse.json();
+          const sourceBase='https://raw.githubusercontent.com/slorksmo/Human-Atlas/'+adapter.HUMAN_ATLAS_SOURCE_REVISION+'/public/models/';
+          const manifestUrl=new URL(edition==='female'?'atlas-female.json':'atlas.json',sourceBase).href;
+          const result=await adapter.loadHumanAtlasConcept({
+            manifestUrl,assetBaseUrl:sourceBase,conceptIds,edition,integrityManifest,
+            requireIntegrity:true,signal:controller.signal,
+            onProgress:event=>{
+              if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+              if(event.stage==='manifest-ready')setStatus('Quellkonzept geprüft · '+event.partsTotal+' Mesh-Mitglieder · '+event.systems.length+' Quellsysteme.');
+              else if(event.stage==='chunk-start')setStatus('⏳ Lade SHA-256-geprüften Chunk '+(event.chunksLoaded+1)+'/'+event.chunksTotal+' …');
+              else if(event.stage==='part-ready'&&(event.partsLoaded===event.partsTotal||event.partsLoaded%25===0))setStatus('⏳ Dekodiere Organ-Meshes '+event.partsLoaded+'/'+event.partsTotal+' …');
+            }
+          });
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          const group=new THREE.Group();
+          const conceptNames=result.concepts.map(concept=>concept.name).filter(Boolean);
+          group.name='Human-Atlas '+edition+' · '+conceptNames.join(' + ');
+          const material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.1,roughness:.5,side:THREE.DoubleSide});
+          const atlasParts=[];
+          for(const [index,item] of result.parts.entries()){
+            const geometry=adapter.createHumanAtlasBufferGeometry(THREE,item.data,index);
+            const mesh=new THREE.Mesh(geometry,material);
+            mesh.name=item.part.name;
+            mesh.userData={
+              source:'Human-Atlas',
+              sourceRevision:adapter.HUMAN_ATLAS_SOURCE_REVISION,
+              edition:result.edition,
+              partId:item.part.id,
+              conceptId:item.part.conceptId,
+              conceptFocusIds:result.conceptIds,
+              system:item.part.system,
+              triangleCount:item.data.triangleCount
+            };
+            group.add(mesh);
+            atlasParts.push({part:item.part,mesh,baseMaterial:material});
+          }
+          disposeCurrentObject(state);
+          clearAtlasPartSelection(state);
+          state.atlasParts=atlasParts;
+          state.atlasConcepts=new Map((result.atlas?.concepts||[]).map(concept=>[concept.id,concept]));
+          state.atlasPartMetadata=new Map((result.atlas?.parts||[]).map(part=>[part.id,part]));
+          state.atlasFocusConceptIds=new Set(result.conceptIds);
+          const conceptPanel=root.querySelector('[data-atlas-concept-members]');
+          if(conceptPanel)conceptPanel.hidden=true;
+          const tools=root.querySelector('[data-atlas-structure-tools]');
+          if(tools)tools.hidden=false;
+          const search=root.querySelector('[data-atlas-structure-search]');
+          if(search)search.value='';
+          const selected=root.querySelector('[data-atlas-selected-structure]');
+          if(selected)selected.textContent='Organverbund geladen · '+result.parts.length+' Quell-Meshes · '+result.systems.length+' Systeme.';
+          renderAtlasStructureList('');
+          state.currentObject=group;
+          state.scene.add(group);
+          fitModel(group);
+          state.request=null;
+          setStatus('✅ Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen.','success');
+          if(info){
+            const overlapText=result.overlapPartIds?.length
+              ?' · '+result.overlapPartIds.length+' überlappende Konzeptreferenz(en) dedupliziert'
+              :'';
+            info.textContent='Geladen: '+(focus.label||'Organverbund')+' · '+result.concepts.map(concept=>concept.name+' ('+concept.id+')').join(' + ')+' · '+result.partCount+' eindeutige Quell-Meshes · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' SHA-256-geprüfte Chunks · Quellsysteme: '+result.systems.join(', ')+overlapText+'. Quellrevision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+'. Nicht mit der separaten 179-GLB-Knochenreferenz kreuzregistriert.';
+          }
+        }catch(error){
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          state.request=null;
+          const detail=error?.message||'Unbekannter Human-Atlas-Konzeptfehler';
+          setStatus('❌ Organ-Quellkonzept konnte nicht geladen werden: '+detail,'error');
+          if(info)info.textContent='Es wurde kein unvollständiges Organmodell als erfolgreich angezeigt. Prüfe Quellmanifest, Konzeptmitgliedschaften und SHA-256-Prüfmanifest.';
+          console.error('HalDo Human-Atlas concept load:',error);
+        }
+      }
+
       async function loadAtlasSystem(focusPartId=null){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const state=viewer;
@@ -572,6 +683,14 @@
 
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
+        if(b.hasAttribute('data-atlas-open-concept')){
+          pendingAtlasConceptFocus={
+            edition:b.getAttribute('data-edition')||'male',
+            conceptIds:(b.getAttribute('data-concept-ids')||'').split(',').map(value=>value.trim()).filter(Boolean),
+            label:b.getAttribute('data-organ-label')||'Organverbund'
+          };
+          tab='anatomy';renderTab();return;
+        }
         if(b.hasAttribute('data-atlas-open-system')){
           pendingAtlasSelection={edition:b.getAttribute('data-edition'),system:b.getAttribute('data-system')};
           tab='anatomy';renderTab();return;
