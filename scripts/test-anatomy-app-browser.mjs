@@ -532,9 +532,15 @@ try {
 
   // Verify that a loaded system exposes real source-backed individual structures:
   // searchable by source ID, selectable, isolatable, and restorable.
-  // The edition is already male. Re-selecting it fires an async change handler
-  // that repopulates the system dropdown with its default (skeletal) option.
-  // Keep the intended nervous-system selection deterministic here.
+  // The last organ-concept case above is the female kidney, so explicitly return
+  // to the male edition. Its change handler repopulates the system dropdown
+  // asynchronously; wait for the intended nervous-system option before selecting it.
+  await editionSelect.selectOption('male');
+  await page.waitForFunction(() => {
+    const edition = document.querySelector('[data-human-atlas-edition]');
+    const system = document.querySelector('[data-human-atlas-system]');
+    return edition?.value === 'male' && !!system?.querySelector('option[value="nervous"]');
+  }, null, {timeout:15000});
   assert.equal(await editionSelect.inputValue(),'male');
   await systemSelect.selectOption('nervous');
   await root.locator('[data-human-atlas-system-load]').click();
