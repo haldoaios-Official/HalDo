@@ -399,7 +399,63 @@ try {
   await root.locator('[data-atlas-show-all]').click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 83 Strukturen sind wieder eingeblendet/);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count()>=1);
-  
+
+  // Load both real lung parent concepts together. This must compose 280 unique
+  // meshes from four independently integrity-checked chunks across three systems.
+  await systemsTab.click();
+  const lungsConceptButton = root.locator('[data-atlas-open-concept][data-edition="male"][data-concept-ids="FMA7309,FMA7310"]');
+  await lungsConceptButton.locator('..').filter({hasText:'Lunge'}).waitFor({state:'visible',timeout:10000});
+  await lungsConceptButton.click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen|Organ-Quellkonzept konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  const lungsStatus = await status.innerText();
+  assert.match(lungsStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
+    'Both pinned lung concepts must load through the existing viewer: '+lungsStatus);
+  const lungsInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(lungsInfo,/right lung \\(FMA7309\\)/);
+  assert.match(lungsInfo,/left lung \\(FMA7310\\)/);
+  assert.match(lungsInfo,/280 eindeutige Quell-Meshes/);
+  assert.match(lungsInfo,/67\\.914 Dreiecke/);
+  for(const systemId of ['arterial','respiratory','venous']) {
+    assert.ok(lungsInfo.includes(systemId),'The lung concepts must report source system '+systemId);
+  }
+  assert.match(lungsInfo,/4 SHA-256-geprüfte Chunks/);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/280 Treffer von 280 Strukturen/);
+  await root.locator('[data-atlas-structure-search]').fill('FJ2924');
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 280 Strukturen/);
+  await root.locator('[data-atlas-part-isolate]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Isoliert: .*FJ2924/);
+  await root.locator('[data-atlas-show-all]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 280 Strukturen sind wieder eingeblendet/);
+
+  // The stomach/small-intestine/large-intestine parent concepts share one
+  // source mesh (FJ2599). Verify that it is decoded and rendered only once.
+  await systemsTab.click();
+  const digestiveConceptButton = root.locator('[data-atlas-open-concept][data-edition="male"][data-concept-ids="FMA7148,FMA7200,FMA7201"]');
+  await digestiveConceptButton.locator('..').filter({hasText:'Magen und Darm'}).waitFor({state:'visible',timeout:10000});
+  await digestiveConceptButton.click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen|Organ-Quellkonzept konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  const digestiveStatus = await status.innerText();
+  assert.match(digestiveStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
+    'The digestive parent concepts must load through the existing viewer: '+digestiveStatus);
+  const digestiveInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(digestiveInfo,/64 eindeutige Quell-Meshes/);
+  assert.match(digestiveInfo,/40\\.124 Dreiecke/);
+  assert.match(digestiveInfo,/1 SHA-256-geprüfte Chunks/);
+  assert.match(digestiveInfo,/1 überlappende Konzeptreferenz\\(en\\) dedupliziert/);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/64 Treffer von 64 Strukturen/);
+  await root.locator('[data-atlas-structure-search]').fill('FJ2599');
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 64 Strukturen/);
+  assert.equal(await root.locator('[data-atlas-part-select]').count(),1,
+    'The shared ileocecal-junction source mesh must appear exactly once after parent-concept composition.');
+  await root.locator('[data-atlas-show-all]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 64 Strukturen sind wieder eingeblendet/);
+
   // Verify that a loaded system exposes real source-backed individual structures:
   // searchable by source ID, selectable, isolatable, and restorable.
   await editionSelect.selectOption('male');
@@ -499,12 +555,14 @@ try {
   console.log('PASS All 18 female reference groups load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS Human-Atlas structures can be searched by source ID, selected, isolated and restored.');
   console.log('PASS FMA concept detail lists every manifest-linked mesh, identifies loaded-system membership and supports concept-name search.');
-  console.log('PASS Organ cards map to pinned FMA/HRA concepts; the real 83-mesh heart concept loads across four source systems with SHA-256 verification, search, isolation and restore.');
+  console.log('PASS Organ cards map to pinned FMA/HRA concepts; the real 83-mesh heart loads across four source systems.');
+  console.log('PASS Both lungs load 280 unique meshes across three source systems and four SHA-256-verified chunks.');
+  console.log('PASS Stomach/small/large intestine load 64 unique meshes; shared FJ2599 is deduplicated and rendered once.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 22/22 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 24/24 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
