@@ -109,10 +109,19 @@ try {
   assert.match(await anatomyTab.getAttribute('class') || '', /active/, 'Dedicated app must open with the 3D Anatomy tab active');
   await systemsTab.click();
   const systemsText = await root.locator('[data-arzt-panel]').innerText();
-  assert.match(systemsText, /Lerntexte, keine 3D-Organmodelle/,
+  assert.match(systemsText, /Lerntexte und keine einzelnen 3D-Organmodelle/,
     'Organ cards must be labelled as learning text, not 3D organ models');
   assert.match(systemsText, /Weichteilanatomie ist noch nicht integriert/,
     'The current lack of full-body coverage must be visible to users');
+  const respiratoryCard = root.locator('[data-atlas-open-system][data-system="respiratory"]');
+  await respiratoryCard.waitFor({state:'visible',timeout:10000});
+  await respiratoryCard.click();
+  const editionSelect = root.locator('[data-human-atlas-edition]');
+  const systemSelect = root.locator('[data-human-atlas-system]');
+  await editionSelect.waitFor({state:'visible',timeout:10000});
+  await systemSelect.locator('option[value="respiratory"]').waitFor({state:'attached',timeout:15000});
+  assert.equal(await editionSelect.inputValue(),'male','The lung learning card must select its mapped male source edition.');
+  assert.equal(await systemSelect.inputValue(),'respiratory','The lung learning card must preselect the source respiratory system.');
   await anatomyTab.click();
 
   const selector = root.locator('[data-model-select]');
@@ -414,7 +423,7 @@ try {
     'The viewer canvas must remain available after error recovery');
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
   console.log('PASS Canonical app launcher opens the assembled skeleton viewer; the separate single-model viewer remains reachable.');
-  console.log('PASS App discloses partial model coverage and text-only organ cards.');
+  console.log('PASS Learning cards remain clearly labelled and link to their mapped Human-Atlas source system.');
   console.log('PASS First local GLB loads and renders in WebGL.');
   console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
   console.log('PASS Complete male urinary system loads with chunk SHA-256 verification.');
@@ -432,7 +441,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 19/19 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 20/20 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
