@@ -35,7 +35,7 @@
       ['🫀','Herz','Kreislauf und Pumpfunktion','male','cardiac','Männliche Referenz · cardiac'],
       ['🫁','Lunge','Atmung und Gasaustausch','male','respiratory','Männliche Referenz · respiratory'],
       ['🧬','Leber','Stoffwechsel und Entgiftung','male','digestive','Männliche Referenz · digestive'],
-      ['💧','Niere','Filtration und Flüssigkeitshaushalt','male','urinary','Männliche Referenz · urinary'],
+      ['💧','Niere','Filtration und Flüssigkeitshaushalt','female','urinary','Weibliche Referenz · urinary'],
       ['🥼','Magen und Darm','Verdauung und Nährstoffaufnahme','male','digestive','Männliche Referenz · digestive'],
       ['🦴','Skelett','Knochen, Gelenke und Stabilität','male','skeletal','Männliche Referenz · skeletal'],
       ['💪','Muskulatur','Bewegung und Kraft','male','muscular','Männliche Referenz · muscular']
