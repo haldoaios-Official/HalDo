@@ -8,6 +8,8 @@ import {
   decodeHumanAtlasChunkBytes,
   fetchHumanAtlasManifest,
   fetchHumanAtlasChunk,
+  getHumanAtlasConcept,
+  loadHumanAtlasConcept,
   loadHumanAtlasPart,
   loadHumanAtlasSystem,
   validateHumanAtlasManifest,
@@ -363,6 +365,64 @@ assert.deepEqual(systemProgress, ['manifest-ready', 'chunk-start', 'part-ready',
 
 
 
+const conceptAtlas = {
+  ...maleEdition,
+  triangles: 3028,
+  parts: [
+    { ...part, id: 'FJ3176', system: 'cardiac', conceptId: 'FMA77777' },
+    { ...part, id: 'FJ3178', system: 'venous', conceptId: 'FMA77777' }
+  ],
+  concepts: [
+    { id: 'FMA77777', name: 'Heart test concept', elements: ['FJ3176', 'FJ3178'] }
+  ]
+};
+const conceptManifestUrl = 'https://haldo.test/anatomy/male/heart-concept.json';
+const conceptFetchCalls = [];
+const conceptFetchImpl = async url => {
+  conceptFetchCalls.push(String(url));
+  if (String(url) === conceptManifestUrl) {
+    return new Response(JSON.stringify(conceptAtlas), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (String(url) === expectedChunkUrl) return new Response(payload, { status: 200 });
+  return new Response('not found', { status: 404 });
+};
+const conceptProgress = [];
+const conceptLoaded = await loadHumanAtlasConcept({
+  manifestUrl: conceptManifestUrl,
+  assetBaseUrl,
+  conceptId: 'FMA77777',
+  fetchImpl: conceptFetchImpl,
+  preferGzip: false,
+  integrityManifest: { editions: { male: { chunks: [{ rawSha256 }] } } },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto,
+  onProgress: event => conceptProgress.push(event.stage)
+});
+assert.equal(conceptLoaded.concept.name, 'Heart test concept');
+assert.equal(conceptLoaded.conceptId, 'FMA77777');
+assert.deepEqual(conceptLoaded.systems, ['cardiac', 'venous'],
+  'A single anatomy concept must retain every source system represented by its member meshes');
+assert.equal(conceptLoaded.partCount, 2);
+assert.equal(conceptLoaded.chunkCount, 1,
+  'Concept members sharing a packed chunk must trigger one integrity-verified chunk request');
+assert.equal(conceptLoaded.triangleCount, 3028);
+assert.deepEqual(conceptLoaded.parts.map(item => item.part.id), ['FJ3176', 'FJ3178'],
+  'Concept mesh ordering must match the source manifest element ordering');
+assert.equal(conceptFetchCalls.filter(url => url === expectedChunkUrl).length, 1);
+assert.deepEqual(conceptProgress, [
+  'manifest-ready', 'chunk-start', 'part-ready', 'part-ready', 'chunk-ready'
+]);
+await assert.rejects(
+  () => loadHumanAtlasConcept({
+    manifestUrl: conceptManifestUrl,
+    assetBaseUrl,
+    conceptId: 'FMA_DOES_NOT_EXIST',
+    fetchImpl: conceptFetchImpl
+  }),
+  /concept not found/,
+  'Unknown concepts must fail closed instead of returning an empty model'
+);
+
 const sourceRevision = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
 const sourceManifestCases = [
   {
@@ -396,6 +456,39 @@ for (const sourceCase of sourceManifestCases) {
     sourceCase.expected,
     sourceCase.edition + ' source manifest counts must match the pinned source audit'
   );
+  const realConceptCases = sourceCase.edition === 'male'
+    ? [
+        { id: 'FMA7088', count: 83, systems: ['arterial', 'cardiac', 'muscular', 'venous'] },
+        { id: 'FMA7197', count: 60, systems: ['arterial', 'digestive', 'venous'] },
+        { id: 'FMA7309', count: 156, systems: ['arterial', 'respiratory', 'venous'] },
+        { id: 'FMA7310', count: 124, systems: ['arterial', 'respiratory', 'venous'] },
+        { id: 'FMA7203', count: 2, systems: ['urinary'] },
+        { id: 'FMA7148', count: 1, systems: ['digestive'] },
+        { id: 'FMA7200', count: 56, systems: ['digestive'] },
+        { id: 'FMA7201', count: 8, systems: ['digestive'] }
+      ]
+    : [
+        { id: 'HRA:brain', count: 283, systems: ['brain'] },
+        { id: 'HRA:heart', count: 14, systems: ['cardiac'] },
+        { id: 'HRA:lungs', count: 27, systems: ['respiratory'] },
+        { id: 'HRA:liver', count: 26, systems: ['digestive'] },
+        { id: 'HRA:kidney', count: 50, systems: ['urinary'] },
+        { id: 'HRA:uterus', count: 10, systems: ['reproductive'] },
+        { id: 'HRA:ovary', count: 2, systems: ['reproductive'] }
+      ];
+  for (const expectedConcept of realConceptCases) {
+    const selection = getHumanAtlasConcept(sourceManifest, expectedConcept.id);
+    assert.equal(selection.parts.length, expectedConcept.count,
+      sourceCase.edition + ' concept ' + expectedConcept.id + ' must retain its manifest member count');
+    assert.deepEqual([...selection.systems].sort(), [...expectedConcept.systems].sort(),
+      sourceCase.edition + ' concept ' + expectedConcept.id + ' must report exact member source systems');
+  }
+  if (sourceCase.edition === 'male') {
+    const heart = getHumanAtlasConcept(sourceManifest, 'FMA7088');
+    assert.ok(heart.systems.length > 1,
+      'The real BodyParts3D heart concept must retain its multi-system membership instead of being forced into cardiac only');
+  }
+
   console.log(
     'Pinned source manifest ' + sourceCase.edition + ': PASS (' +
     sourceValidation.partCount + ' parts, ' + sourceValidation.conceptCount +
