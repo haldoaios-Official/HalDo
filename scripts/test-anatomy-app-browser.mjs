@@ -552,11 +552,15 @@ try {
     'The male nervous system must reload for individual-structure interaction tests.');
   const structureTools = root.locator('[data-atlas-structure-tools]');
   await structureTools.waitFor({state:'visible',timeout:15000});
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /139 Treffer von 139 Strukturen/);
+  const fullStructureCount = Number((await root.locator('[data-atlas-structure-count]').innerText())
+    .match(/(\\d+) Treffer von \\1 Strukturen/)?.[1] || 0);
+  assert.equal(fullStructureCount, 296,
+    'The pinned male nervous-system manifest must expose all 296 source structures.');
   const firstPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
   assert.ok(firstPartId, 'Loaded source structures must expose their original part IDs.');
   await root.locator('[data-atlas-structure-search]').fill(firstPartId);
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /1 Treffer von 139 Strukturen/);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+    new RegExp('1 Treffer von ' + fullStructureCount + ' Strukturen'));
   assert.equal(await root.locator('[data-atlas-part-select]').count(), 1,
     'Search by exact source ID must return the matching individual structure.');
   await root.locator('[data-atlas-part-isolate]').click();
