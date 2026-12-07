@@ -379,7 +379,7 @@
           const label=member?.name||'Name nicht im Manifest gefunden';
           const system=member?.system||'System nicht angegeben';
           const isLoaded=loadedIds.has(id);
-          const status=isLoaded?'Im aktuell geladenen System':'Außerhalb des aktuell geladenen Systems';
+          const status=isLoaded?'Im aktuellen 3D-Ladeverbund geladen':'Nicht im aktuellen 3D-Ladeverbund';
           const action=isLoaded
             ? '<button class="hdx-btn" data-atlas-member-select="'+esc151(id)+'">Mesh auswählen</button>'
             : '<button class="hdx-btn" data-atlas-member-load="'+esc151(id)+'" data-atlas-member-system="'+esc151(system)+'">Quellsystem laden & auswählen</button>';
