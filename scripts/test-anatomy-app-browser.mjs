@@ -116,12 +116,12 @@ try {
   const respiratoryCard = root.locator('[data-atlas-open-system][data-system="respiratory"]');
   await respiratoryCard.waitFor({state:'visible',timeout:10000});
   await respiratoryCard.click();
-  const editionSelect = root.locator('[data-human-atlas-edition]');
-  const systemSelect = root.locator('[data-human-atlas-system]');
-  await editionSelect.waitFor({state:'visible',timeout:10000});
-  await systemSelect.locator('option[value="respiratory"]').waitFor({state:'attached',timeout:15000});
-  assert.equal(await editionSelect.inputValue(),'male','The lung learning card must select its mapped male source edition.');
-  assert.equal(await systemSelect.inputValue(),'respiratory','The lung learning card must preselect the source respiratory system.');
+  const cardEditionSelect = root.locator('[data-human-atlas-edition]');
+  const cardSystemSelect = root.locator('[data-human-atlas-system]');
+  await cardEditionSelect.waitFor({state:'visible',timeout:10000});
+  await cardSystemSelect.locator('option[value="respiratory"]').waitFor({state:'attached',timeout:15000});
+  assert.equal(await cardEditionSelect.inputValue(),'male','The lung learning card must select its mapped male source edition.');
+  assert.equal(await cardSystemSelect.inputValue(),'respiratory','The lung learning card must preselect the source respiratory system.');
   await anatomyTab.click();
 
   const selector = root.locator('[data-model-select]');
