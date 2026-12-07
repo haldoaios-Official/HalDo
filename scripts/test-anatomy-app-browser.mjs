@@ -169,10 +169,13 @@ try {
 
   // Load the source-backed atlas C1 mesh through the new adapter into the same
   // Simulate GitHub Pages' repository subpath. Adapter imports must resolve below /HalDo/ rather than /HalDo/HalDo/.
-  const adapterResponses = [];
+  const pagesAssetResponses = [];
   page.on('response', response => {
-    if (response.url().includes('/HalDo/apps/anatomy/human-atlas-adapter.js')) {
-      adapterResponses.push({url:response.url(),status:response.status()});
+    const url = response.url();
+    if (url.includes('/HalDo/apps/anatomy/human-atlas-adapter.js') ||
+        url.includes('/HalDo/apps/anatomy/models/human-atlas/atlas.json') ||
+        url.includes('/HalDo/models/human-atlas/source-chunk-sha256.json')) {
+      pagesAssetResponses.push({url,status:response.status()});
     }
   });
   await page.evaluate(() => {
@@ -189,8 +192,10 @@ try {
     return el && /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen|Human-Atlas-Struktur konnte nicht geladen werden/.test(el.textContent || '');
   }, null, {timeout:30000});
   const atlasStatus = await status.innerText();
-  assert.ok(adapterResponses.some(item => item.status === 200 && item.url.endsWith('/HalDo/apps/anatomy/human-atlas-adapter.js')),
-    'The adapter module must resolve and load from the GitHub Pages /HalDo/ base path: ' + JSON.stringify(adapterResponses));
+  assert.ok(pagesAssetResponses.some(item => item.status === 200 && item.url.endsWith('/HalDo/apps/anatomy/human-atlas-adapter.js')),
+    'The adapter module must resolve from the GitHub Pages /HalDo/ base path: ' + JSON.stringify(pagesAssetResponses));
+  assert.ok(pagesAssetResponses.some(item => item.status === 200 && item.url.endsWith('/HalDo/apps/anatomy/models/human-atlas/atlas.json')),
+    'The local C1 fixture manifest must resolve from the GitHub Pages /HalDo/ base path: ' + JSON.stringify(pagesAssetResponses));
   assert.match(atlasStatus, /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen/,
     'The real Human-Atlas C1 mesh must load through the adapter. Viewer status: ' + atlasStatus);
   const atlasInfo = await root.locator('[data-model-info]').innerText();
@@ -218,6 +223,8 @@ try {
   const systemStatus = await status.innerText();
   assert.match(systemStatus, /Human-Atlas-System sichtbar und interaktiv geladen/,
     'A complete source-backed Human-Atlas system must load through the existing viewer. Status: ' + systemStatus);
+  assert.ok(pagesAssetResponses.some(item => item.status === 200 && item.url.endsWith('/HalDo/models/human-atlas/source-chunk-sha256.json')),
+    'The local SHA-256 integrity manifest must resolve from the GitHub Pages /HalDo/ base path: ' + JSON.stringify(pagesAssetResponses));
   const systemInfo = await root.locator('[data-model-info]').innerText();
   assert.match(systemInfo, /Human-Atlas male · urinary/);
   assert.match(systemInfo, /6 Strukturen/);
