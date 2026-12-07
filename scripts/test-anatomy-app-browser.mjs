@@ -349,8 +349,12 @@ try {
   await root.locator('[data-atlas-part-isolate]').click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), new RegExp('Isoliert: .*' + firstPartId));
   await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.locator('[data-atlas-structure-search]').inputValue(), '',
+    'Restoring all structures must also clear the active search filter.');
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), /Alle 139 Strukturen sind wieder eingeblendet/);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /139 Treffer von 139 Strukturen/);
+  assert.equal(await root.locator('[data-atlas-part-select]').count(), 100,
+    'The restored unfiltered list must render its documented first 100 entries.');
 
   const firstModelPath = await selector.inputValue();
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
