@@ -429,7 +429,7 @@ assert.deepEqual(combinedConceptSelection.systems, ['cardiac', 'venous']);
 assert.equal(combinedConceptSelection.parts.length, 2,
   'Overlapping parent concepts must not create duplicate rendered meshes');
 assert.deepEqual(combinedConceptSelection.overlapPartIds, ['FJ3178']);
-await assert.rejects(
+assert.throws(
   () => getHumanAtlasConcepts(conceptAtlas, ['FMA77777', 'FMA77777']),
   /duplicate concept id/,
   'A combined concept selection must reject repeated concept ids'
