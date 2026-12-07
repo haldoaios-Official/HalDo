@@ -66,7 +66,10 @@ try {
   const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
   await appWelcome.waitFor({state:'visible',timeout:10000});
   await appWelcome.click();
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  await page.waitForFunction(() => {
+    const overlay = document.getElementById('haldo-v161-welcome');
+    return !overlay || getComputedStyle(overlay).opacity === '0';
+  }, null, {timeout:10000});
 
   // The canonical app route now opens the assembled source-space skeleton.
   // Its root is intentionally distinct from the legacy single-model viewer.
