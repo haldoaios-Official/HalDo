@@ -127,10 +127,9 @@ try {
   ];
   for (const [label,edition,system] of organCardMappings) {
     await systemsTab.click();
-    const cardButton = root.locator('[data-atlas-open-system][data-edition="'+edition+'"][data-system="'+system+'"]');
-    const card = cardButton.locator('..');
-    await card.filter({hasText:label}).waitFor({state:'visible',timeout:10000});
-    await cardButton.click();
+    const card = root.locator('[data-atlas-open-system][data-edition="'+edition+'"][data-system="'+system+'"]').locator('..').filter({hasText:label});
+    await card.waitFor({state:'visible',timeout:10000});
+    await card.locator('[data-atlas-open-system]').click();
     await cardEditionSelect.waitFor({state:'visible',timeout:10000});
     await cardSystemSelect.locator('option[value="'+system+'"]').waitFor({state:'attached',timeout:15000});
     assert.equal(await cardEditionSelect.inputValue(),edition,
