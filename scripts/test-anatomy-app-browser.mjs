@@ -113,15 +113,30 @@ try {
     'Organ cards must be labelled as learning text, not 3D organ models');
   assert.match(systemsText, /Weichteilanatomie ist noch nicht integriert/,
     'The current lack of full-body coverage must be visible to users');
-  const respiratoryCard = root.locator('[data-atlas-open-system][data-system="respiratory"]');
-  await respiratoryCard.waitFor({state:'visible',timeout:10000});
-  await respiratoryCard.click();
   const cardEditionSelect = root.locator('[data-human-atlas-edition]');
   const cardSystemSelect = root.locator('[data-human-atlas-system]');
-  await cardEditionSelect.waitFor({state:'visible',timeout:10000});
-  await cardSystemSelect.locator('option[value="respiratory"]').waitFor({state:'attached',timeout:15000});
-  assert.equal(await cardEditionSelect.inputValue(),'male','The lung learning card must select its mapped male source edition.');
-  assert.equal(await cardSystemSelect.inputValue(),'respiratory','The lung learning card must preselect the source respiratory system.');
+  const organCardMappings = [
+    ['Gehirn','female','brain'],
+    ['Herz','male','cardiac'],
+    ['Lunge','male','respiratory'],
+    ['Leber','male','digestive'],
+    ['Niere','male','urinary'],
+    ['Magen und Darm','male','digestive'],
+    ['Skelett','male','skeletal'],
+    ['Muskulatur','male','muscular']
+  ];
+  for (const [label,edition,system] of organCardMappings) {
+    await systemsTab.click();
+    const card = root.locator('[data-atlas-open-system][data-edition="'+edition+'"][data-system="'+system+'"]');
+    await card.filter({has:root.locator('h3').filter({hasText:label})}).waitFor({state:'visible',timeout:10000});
+    await card.click();
+    await cardEditionSelect.waitFor({state:'visible',timeout:10000});
+    await cardSystemSelect.locator('option[value="'+system+'"]').waitFor({state:'attached',timeout:15000});
+    assert.equal(await cardEditionSelect.inputValue(),edition,
+      'The '+label+' learning card must select its mapped '+edition+' source edition.');
+    assert.equal(await cardSystemSelect.inputValue(),system,
+      'The '+label+' learning card must preselect its mapped '+system+' source system.');
+  }
   await anatomyTab.click();
 
   const selector = root.locator('[data-model-select]');
@@ -441,7 +456,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 20/20 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 21/21 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
