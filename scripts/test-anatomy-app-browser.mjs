@@ -229,6 +229,22 @@ try {
   assert.match(borrowedInfo, /180 Strukturen/);
   assert.match(borrowedInfo, /1 geprüfte Chunks/);
 
+  // The pregnancy taxonomy was previously only checked for availability in
+  // the selector. Load it through the real viewer so it is not mistaken for
+  // a validated system merely because the option exists.
+  await systemSelect.selectOption('pregnancy');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:90000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'The female pregnancy reference group must load through the existing viewer.');
+  const pregnancyInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(pregnancyInfo, /Human-Atlas female · pregnancy/);
+  assert.match(pregnancyInfo, /[1-9][0-9]* Strukturen/);
+  assert.match(pregnancyInfo, /SHA-256 verifiziert/);
+
   await editionSelect.selectOption('male');
   await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
 
@@ -277,10 +293,11 @@ try {
   console.log('PASS Female skeletal system loads: 65 structures / 2 verified chunks.');
   console.log('PASS Female donor-muscle loads separately: 76 structures / 2 verified chunks.');
   console.log('PASS Female borrowed bones load separately: 180 structures / 1 verified chunk.');
+  console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 14/14 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 15/15 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
