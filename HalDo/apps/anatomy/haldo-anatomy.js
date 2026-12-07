@@ -28,8 +28,8 @@
       'models/adult_male/c2.glb',
       'models/adult_male/c3.glb'
     ];
-    // Links target source taxonomy groups, not individual organ meshes.
-    // The female reference has a dedicated brain group; male nervous is broader.
+    // Every card retains its broad source-system route. Selected organs also
+    // have separately verified parent-concept mappings below.
     const organInfo=[
       ['🧠','Gehirn','Zentrales Nervensystem und Steuerung','female','brain','Weibliche Referenz · brain'],
       ['🫀','Herz','Kreislauf und Pumpfunktion','male','cardiac','Männliche Referenz · cardiac'],
