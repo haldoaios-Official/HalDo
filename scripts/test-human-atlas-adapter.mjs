@@ -9,6 +9,7 @@ import {
   fetchHumanAtlasManifest,
   fetchHumanAtlasChunk,
   getHumanAtlasConcept,
+  getHumanAtlasConcepts,
   loadHumanAtlasConcept,
   loadHumanAtlasPart,
   loadHumanAtlasSystem,
@@ -373,7 +374,8 @@ const conceptAtlas = {
     { ...part, id: 'FJ3178', system: 'venous', conceptId: 'FMA77777' }
   ],
   concepts: [
-    { id: 'FMA77777', name: 'Heart test concept', elements: ['FJ3176', 'FJ3178'] }
+    { id: 'FMA77777', name: 'Heart test concept', elements: ['FJ3176', 'FJ3178'] },
+    { id: 'FMA88888', name: 'Overlapping parent concept', elements: ['FJ3178'] }
   ]
 };
 const conceptManifestUrl = 'https://haldo.test/anatomy/male/heart-concept.json';
@@ -422,6 +424,31 @@ await assert.rejects(
   /concept not found/,
   'Unknown concepts must fail closed instead of returning an empty model'
 );
+const combinedConceptSelection = getHumanAtlasConcepts(conceptAtlas, ['FMA77777', 'FMA88888']);
+assert.deepEqual(combinedConceptSelection.systems, ['cardiac', 'venous']);
+assert.equal(combinedConceptSelection.parts.length, 2,
+  'Overlapping parent concepts must not create duplicate rendered meshes');
+assert.deepEqual(combinedConceptSelection.overlapPartIds, ['FJ3178']);
+await assert.rejects(
+  () => getHumanAtlasConcepts(conceptAtlas, ['FMA77777', 'FMA77777']),
+  /duplicate concept id/,
+  'A combined concept selection must reject repeated concept ids'
+);
+const combinedConceptLoaded = await loadHumanAtlasConcept({
+  manifestUrl: conceptManifestUrl,
+  assetBaseUrl,
+  conceptIds: ['FMA77777', 'FMA88888'],
+  fetchImpl: conceptFetchImpl,
+  preferGzip: false,
+  integrityManifest: { editions: { male: { chunks: [{ rawSha256 }] } } },
+  requireIntegrity: true,
+  cryptoImpl: webcrypto
+});
+assert.equal(combinedConceptLoaded.parts.length, 2);
+assert.deepEqual(combinedConceptLoaded.conceptIds, ['FMA77777', 'FMA88888']);
+assert.deepEqual(combinedConceptLoaded.overlapPartIds, ['FJ3178']);
+
+
 
 const sourceRevision = '5bb5713aab18d7fe9380c3339eb09f173491ea06';
 const sourceManifestCases = [
@@ -487,6 +514,24 @@ for (const sourceCase of sourceManifestCases) {
     const heart = getHumanAtlasConcept(sourceManifest, 'FMA7088');
     assert.ok(heart.systems.length > 1,
       'The real BodyParts3D heart concept must retain its multi-system membership instead of being forced into cardiac only');
+    const lungs = getHumanAtlasConcepts(sourceManifest, ['FMA7309', 'FMA7310']);
+    assert.equal(lungs.parts.length, 280);
+    assert.deepEqual([...lungs.systems].sort(), ['arterial', 'respiratory', 'venous']);
+    assert.equal(lungs.overlapPartIds.length, 0);
+    const digestive = getHumanAtlasConcepts(sourceManifest, ['FMA7148', 'FMA7200', 'FMA7201']);
+    assert.equal(digestive.parts.length, 64,
+      'Stomach and intestine concepts must be deduplicated by actual source part id');
+    assert.deepEqual(digestive.overlapPartIds, [digestive.overlapPartIds[0]]);
+    assert.equal(digestive.overlapPartIds.length, 1);
+    assert.deepEqual(digestive.systems, ['digestive']);
+  } else {
+    const femaleHeart = getHumanAtlasConcepts(sourceManifest, [
+      'HRA:heart', 'HRA:arteries_of_heart', 'HRA:veins_of_heart'
+    ]);
+    assert.equal(femaleHeart.parts.length, 51);
+    assert.deepEqual([...femaleHeart.systems].sort(), ['arterial', 'cardiac', 'venous']);
+    assert.equal(getHumanAtlasConcept(sourceManifest, 'HRA:brain').parts.length, 283);
+    assert.equal(getHumanAtlasConcept(sourceManifest, 'HRA:kidney').parts.length, 50);
   }
 
   console.log(
