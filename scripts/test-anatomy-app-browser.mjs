@@ -354,6 +354,16 @@ try {
   const conceptName = selectedDetails.match(/ · Konzept: (.+) · Meshes im Konzept:/)?.[1];
   const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\d*)/)?.[1]);
   assert.ok(conceptName && conceptMeshCount > 0, 'The selected source concept must have a name and a positive manifest membership count.');
+  const conceptPanel = root.locator('[data-atlas-concept-members]');
+  await conceptPanel.waitFor({state:'visible',timeout:5000});
+  assert.match(await root.locator('[data-atlas-concept-title]').innerText(), new RegExp('FMA .*' + conceptMeshCount + ' Meshes im Quellkonzept'));
+  const conceptMembers = root.locator('[data-atlas-concept-member]');
+  assert.equal(await conceptMembers.count(), conceptMeshCount,
+    'The concept detail must list every manifest-linked source mesh, not only a count.');
+  const conceptMemberIds = await conceptMembers.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-atlas-concept-member')));
+  assert.ok(conceptMemberIds.includes(firstPartId), 'The selected source mesh must appear in its FMA concept membership list.');
+  assert.ok((await conceptPanel.innerText()).includes('Im aktuell geladenen System'),
+    'Concept membership must distinguish meshes present in the currently loaded system.');
   await root.locator('[data-atlas-structure-search]').fill(conceptName);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
     new RegExp(conceptMeshCount + ' Treffer von 139 Strukturen'),
