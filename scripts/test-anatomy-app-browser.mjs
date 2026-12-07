@@ -423,14 +423,14 @@ try {
   await root.locator('[data-atlas-part-isolate]').click();
   const selectedDetails = await root.locator('[data-atlas-selected-structure]').innerText();
   assert.match(selectedDetails, new RegExp('Isoliert: .*' + firstPartId));
-  assert.match(selectedDetails, /FMA-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\d*/,
+  assert.match(selectedDetails, /Quellkonzept-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\d*/,
     'Selected structure details must expose the source FMA concept and its manifest-backed mesh membership.');
   const conceptName = selectedDetails.match(/ · Konzept: (.+) · Meshes im Konzept:/)?.[1];
   const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\d*)/)?.[1]);
   assert.ok(conceptName && conceptMeshCount > 0, 'The selected source concept must have a name and a positive manifest membership count.');
   const conceptPanel = root.locator('[data-atlas-concept-members]');
   await conceptPanel.waitFor({state:'visible',timeout:5000});
-  assert.match(await root.locator('[data-atlas-concept-title]').innerText(), new RegExp('FMA .*' + conceptMeshCount + ' Meshes im Quellkonzept'));
+  assert.match(await root.locator('[data-atlas-concept-title]').innerText(), new RegExp('Quellkonzept-ID .*' + conceptMeshCount + ' Meshes im Quellkonzept'));
   const conceptMembers = root.locator('[data-atlas-concept-member]');
   assert.equal(await conceptMembers.count(), conceptMeshCount,
     'The concept detail must list every manifest-linked source mesh, not only a count.');
