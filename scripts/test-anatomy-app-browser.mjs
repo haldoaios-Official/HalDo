@@ -168,6 +168,19 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1, 'A WebGL canvas must be present in the 3D viewer');
 
   // Load the source-backed atlas C1 mesh through the new adapter into the same
+  // Simulate GitHub Pages' repository subpath. Adapter imports must resolve below /HalDo/ rather than /HalDo/HalDo/.
+  const adapterResponses = [];
+  page.on('response', response => {
+    if (response.url().includes('/HalDo/apps/anatomy/human-atlas-adapter.js')) {
+      adapterResponses.push({url:response.url(),status:response.status()});
+    }
+  });
+  await page.evaluate(() => {
+    const base = document.createElement('base');
+    base.href = window.location.origin + '/HalDo/';
+    document.head.prepend(base);
+  });
+
   // existing HalDo Three.js viewer. This is intentionally a single structure,
   // not a full-body model.
   await root.locator('[data-human-atlas-sample]').click();
@@ -176,6 +189,8 @@ try {
     return el && /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen|Human-Atlas-Struktur konnte nicht geladen werden/.test(el.textContent || '');
   }, null, {timeout:30000});
   const atlasStatus = await status.innerText();
+  assert.ok(adapterResponses.some(item => item.status === 200 && item.url.endsWith('/HalDo/apps/anatomy/human-atlas-adapter.js')),
+    'The adapter module must resolve and load from the GitHub Pages /HalDo/ base path: ' + JSON.stringify(adapterResponses));
   assert.match(atlasStatus, /Human-Atlas-Einzelstruktur sichtbar und interaktiv geladen/,
     'The real Human-Atlas C1 mesh must load through the adapter. Viewer status: ' + atlasStatus);
   const atlasInfo = await root.locator('[data-model-info]').innerText();
