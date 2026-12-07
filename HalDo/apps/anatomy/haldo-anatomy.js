@@ -148,7 +148,7 @@
             </div>
             <p class="hdx-muted" data-atlas-structure-count aria-live="polite">Noch kein Human-Atlas-System geladen.</p>
             <p class="hdx-muted" data-atlas-selected-structure aria-live="polite">Keine Einzelstruktur ausgewählt.</p>
-            <div class="hdx-card" data-atlas-concept-members hidden aria-label="FMA Konzept Mesh-Mitgliedschaften"><strong data-atlas-concept-title></strong><div data-atlas-concept-member-list></div></div>
+            <div class="hdx-card" data-atlas-concept-members hidden aria-label="Quellkonzept Mesh-Mitgliedschaften"><strong data-atlas-concept-title></strong><div data-atlas-concept-member-list></div></div>
             <div data-atlas-structure-list></div>
           </section>`;
           const preferred=pendingAtlasSelection;
@@ -359,9 +359,9 @@
           const concept=conceptFor(entry.part);
           const conceptLabel=concept?.name||'Quellkonzept ohne Namen';
           const conceptParts=Array.isArray(concept?.elements)?concept.elements.length:0;
-          return '<div class="hdx-row" style="justify-content:space-between;gap:8px;margin:5px 0;padding:6px;border-bottom:1px solid rgba(160,180,210,.16)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(entry.part.name)+' · Quell-ID: '+esc151(entry.part.id)+' · FMA-ID: '+esc151(entry.part.conceptId)+' · Konzept: '+esc151(conceptLabel)+' · Meshes im Konzept: '+conceptParts+'</span><span style="display:flex;gap:5px;flex-shrink:0"><button class="hdx-btn" data-atlas-part-select="'+esc151(entry.part.id)+'">Auswählen</button><button class="hdx-btn" data-atlas-part-isolate="'+esc151(entry.part.id)+'">Isolieren</button></span></div>';
+          return '<div class="hdx-row" style="justify-content:space-between;gap:8px;margin:5px 0;padding:6px;border-bottom:1px solid rgba(160,180,210,.16)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(entry.part.name)+' · Quell-ID: '+esc151(entry.part.id)+' · Quellkonzept-ID: '+esc151(entry.part.conceptId)+' · Konzept: '+esc151(conceptLabel)+' · Meshes im Konzept: '+conceptParts+'</span><span style="display:flex;gap:5px;flex-shrink:0"><button class="hdx-btn" data-atlas-part-select="'+esc151(entry.part.id)+'">Auswählen</button><button class="hdx-btn" data-atlas-part-isolate="'+esc151(entry.part.id)+'">Isolieren</button></span></div>';
         }).join('');
-        if(!shown.length)list.innerHTML='<p class="hdx-muted">Keine passende Struktur in diesem geladenen System gefunden.</p>';
+        if(!shown.length)list.innerHTML='<p class="hdx-muted">Keine passende Struktur im aktuellen 3D-Ladeverbund gefunden.</p>';
       }
       function renderAtlasConceptMembers(part,concept){
         const state=viewer;
@@ -373,7 +373,7 @@
         if(!elements.length){panel.hidden=true;list.textContent='';return;}
         const metadata=state?.atlasPartMetadata||new Map();
         const loadedIds=new Set((state?.atlasParts||[]).map(item=>item.part.id));
-        title.textContent='FMA '+part.conceptId+' · '+(concept.name||'Quellkonzept ohne Namen')+' · '+elements.length+' Meshes im Quellkonzept';
+        title.textContent='Quellkonzept-ID '+part.conceptId · '+(concept.name||'Quellkonzept ohne Namen')+' · '+elements.length+' Meshes im Quellkonzept';
         list.innerHTML=elements.map(id=>{
           const member=metadata.get(id);
           const label=member?.name||'Name nicht im Manifest gefunden';
