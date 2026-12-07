@@ -111,7 +111,7 @@ try {
   const systemsText = await root.locator('[data-arzt-panel]').innerText();
   assert.match(systemsText, /Lerntexte und keine einzelnen 3D-Organmodelle/,
     'Organ cards must be labelled as learning text, not 3D organ models');
-  assert.match(systemsText, /Weichteilanatomie ist noch nicht integriert/,
+  assert.match(systemsText, /Ganzkörper- und Weichteilanatomie ist noch nicht vollständig integriert/,
     'The current lack of full-body coverage must be visible to users');
   const cardEditionSelect = root.locator('[data-human-atlas-edition]');
   const cardSystemSelect = root.locator('[data-human-atlas-system]');
