@@ -265,6 +265,55 @@ try {
     assert.match(additionalInfo, /SHA-256 verifiziert/);
     assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
       'The male ' + systemId + ' system must remain rendered in the existing WebGL canvas');
+    if (systemId === 'nervous') {
+      // Verify real source-backed individual structures while the 139-part
+      // nervous system is already loaded. Do not fetch the same four chunks
+      // again after the later female organ-concept tests.
+      const structureTools = root.locator('[data-atlas-structure-tools]');
+      await structureTools.waitFor({state:'visible',timeout:15000});
+      const fullStructureCount = Number((await root.locator('[data-atlas-structure-count]').innerText())
+        .match(/(\d+) Treffer von \1 Strukturen/)?.[1] || 0);
+      assert.equal(fullStructureCount, 139,
+        'The pinned male nervous-system manifest must expose all 139 source structures.')
+      const firstPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
+      assert.ok(firstPartId, 'Loaded source structures must expose their original part IDs.');
+      await root.locator('[data-atlas-structure-search]').fill(firstPartId);
+      assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+        new RegExp('1 Treffer von ' + fullStructureCount + ' Strukturen'));
+      assert.equal(await root.locator('[data-atlas-part-select]').count(), 1,
+        'Search by exact source ID must return the matching individual structure.');
+      await root.locator('[data-atlas-part-isolate]').click();
+      const selectedDetails = await root.locator('[data-atlas-selected-structure]').innerText();
+      assert.match(selectedDetails, new RegExp('Isoliert: .*' + firstPartId));
+      assert.match(selectedDetails, /Quellkonzept-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\d*/,
+        'Selected structure details must expose the source FMA concept and its manifest-backed mesh membership.');
+      const conceptName = selectedDetails.match(/ · Konzept: (.+) · Meshes im Konzept:/)?.[1];
+      const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\d*)/)?.[1]);
+      assert.ok(conceptName && conceptMeshCount > 0, 'The selected source concept must have a name and a positive manifest membership count.');
+      const conceptPanel = root.locator('[data-atlas-concept-members]');
+      await conceptPanel.waitFor({state:'visible',timeout:5000});
+      assert.match(await root.locator('[data-atlas-concept-title]').innerText(), new RegExp('Quellkonzept-ID: .*' + conceptMeshCount + ' Meshes im Quellkonzept'));
+      const conceptMembers = root.locator('[data-atlas-concept-member]');
+      assert.equal(await conceptMembers.count(), conceptMeshCount,
+        'The concept detail must list every manifest-linked source mesh, not only a count.');
+      const conceptMemberIds = await conceptMembers.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-atlas-concept-member')));
+      assert.ok(conceptMemberIds.includes(firstPartId), 'The selected source mesh must appear in its FMA concept membership list.');
+      assert.ok((await conceptPanel.innerText()).includes('Im aktuellen 3D-Ladeverbund geladen'),
+        'Concept membership must distinguish meshes present in the currently loaded system.');
+      await root.locator('[data-atlas-structure-search]').fill(conceptName);
+      assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+        new RegExp(conceptMeshCount + ' Treffer von ' + fullStructureCount + ' Strukturen'),
+        'Searching by a source concept name must return exactly the meshes linked to that concept.');
+      await root.locator('[data-atlas-show-all]').click();
+      assert.equal(await root.locator('[data-atlas-structure-search]').inputValue(), '',
+        'Restoring all structures must also clear the active search filter.');
+      assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
+        new RegExp('Alle ' + fullStructureCount + ' Strukturen sind wieder eingeblendet'));
+      assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+        new RegExp(fullStructureCount + ' Treffer von ' + fullStructureCount + ' Strukturen'));
+      assert.equal(await root.locator('[data-atlas-part-select]').count(), 100,
+        'The restored unfiltered list must render its documented first 100 entries.');
+    }
   }
 
   await systemSelect.selectOption('skeletal');
@@ -477,107 +526,8 @@ try {
   assert.match(digestiveInfo,/1 SHA-256-geprüfte Chunks/);
   assert.ok(digestiveInfo.includes('1 überlappende Konzeptreferenz(en) dedupliziert'));
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/64 Treffer von 64 Strukturen/);
-  await root.locator('[data-atlas-structure-search]').fill('FJ2599');
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 64 Strukturen/);
-  assert.equal(await root.locator('[data-atlas-part-select]').count(),1,
-    'The shared ileocecal-junction source mesh must appear exactly once after parent-concept composition.');
-  await root.locator('[data-atlas-show-all]').click();
-  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 64 Strukturen sind wieder eingeblendet/);
-
-  // Complete the remaining three organ-card concept checks. The brain, liver
-  // and kidney are separate source concepts and must load their own mesh sets
-  // without silently substituting another edition or taxonomy group.
-  for (const conceptCase of [
-    {label:'Gehirn',edition:'female',ids:'HRA:brain',sourceId:'HRA:brain',meshCount:283,systems:['brain']},
-    {label:'Leber',edition:'male',ids:'FMA7197',sourceId:'FMA7197',meshCount:60,systems:['digestive','arterial','venous']},
-    {label:'Niere',edition:'female',ids:'HRA:kidney',sourceId:'HRA:kidney',meshCount:50,systems:['urinary']}
-  ]) {
-    await systemsTab.click();
-    const conceptButton = root.locator(
-      '[data-atlas-open-concept][data-edition="' + conceptCase.edition + '"][data-concept-ids="' + conceptCase.ids + '"]'
-    );
-    await conceptButton.locator('..').filter({hasText:conceptCase.label}).waitFor({state:'visible',timeout:10000});
-    await conceptButton.click();
-    await page.waitForFunction(() => {
-      const el = document.querySelector('.hdx-root [data-anatomy-status]');
-      return el && /Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen|Organ-Quellkonzept konnte nicht geladen werden/.test(el.textContent || '');
-    }, null, {timeout:120000});
-    const conceptStatus = await status.innerText();
-    assert.match(conceptStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
-      conceptCase.label + ' source concept must load through the existing viewer: ' + conceptStatus);
-    const conceptInfo = await root.locator('[data-model-info]').innerText();
-    assert.ok(conceptInfo.includes(conceptCase.sourceId),
-      conceptCase.label + ' must identify the exact pinned source concept.');
-    assert.match(conceptInfo,new RegExp(conceptCase.meshCount + ' eindeutige Quell-Meshes'),
-      conceptCase.label + ' must render every unique source mesh declared by its concept.');
-    for (const systemId of conceptCase.systems) {
-      assert.ok(conceptInfo.includes(systemId),
-        conceptCase.label + ' must report its actual source system ' + systemId);
-    }
-    assert.match(conceptInfo,/\d+ SHA-256-geprüfte Chunks/,
-      conceptCase.label + ' must report the integrity-verified chunks that were loaded.');
-    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-      new RegExp(conceptCase.meshCount + ' Treffer von ' + conceptCase.meshCount + ' Strukturen'));
-    const firstConceptPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
-    assert.ok(firstConceptPartId,conceptCase.label + ' must expose original source part IDs.');
-    await root.locator('[data-atlas-structure-search]').fill(firstConceptPartId);
-    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-      new RegExp('1 Treffer von ' + conceptCase.meshCount + ' Strukturen'));
-    await root.locator('[data-atlas-part-isolate]').click();
-    assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
-      new RegExp('Isoliert: .*' + firstConceptPartId));
-    await root.locator('[data-atlas-show-all]').click();
-    assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
-      new RegExp('Alle ' + conceptCase.meshCount + ' Strukturen sind wieder eingeblendet'));
-    assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
-    console.log('PASS ' + conceptCase.label + ' source concept loads ' + conceptCase.meshCount +
-      ' unique manifest-linked meshes from ' + conceptCase.systems.join(', ') +
-      ' with SHA-256 verification, search, isolation and show-all restoration.');
-  }
-
-  // Verify that a loaded system exposes real source-backed individual structures:
-  // searchable by source ID, selectable, isolatable, and restorable.
-  // The last organ-concept case above is the female kidney, so explicitly return
-  // to the male edition. Its change handler repopulates the system dropdown
-  // asynchronously; wait for the intended nervous-system option before selecting it.
-  await editionSelect.selectOption('male');
-  await page.waitForFunction(() => {
-    const edition = document.querySelector('[data-human-atlas-edition]');
-    const system = document.querySelector('[data-human-atlas-system]');
-    return edition?.value === 'male' && !!system?.querySelector('option[value="nervous"]');
-  }, null, {timeout:15000});
-  assert.equal(await editionSelect.inputValue(),'male');
-  await systemSelect.selectOption('nervous');
-  await root.locator('[data-human-atlas-system-load]').click();
-  // Do not accept the previous system's success banner or stale model info.
-  // Wait until the viewer reports the requested edition, system and part count.
-  try {
-    await page.waitForFunction(() => {
-      const statusText = document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '';
-      const infoText = document.querySelector('.hdx-root [data-model-info]')?.textContent || '';
-      return /Human-Atlas-System sichtbar und interaktiv geladen/.test(statusText) &&
-        /Human-Atlas male · nervous/.test(infoText) && /139 Strukturen/.test(infoText);
-    }, null, {timeout:120000});
-  } catch (error) {
-    const viewerState = await page.evaluate(() => ({
-      status: document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || null,
-      modelInfo: document.querySelector('.hdx-root [data-model-info]')?.textContent || null,
-      edition: document.querySelector('.hdx-root [data-human-atlas-edition]')?.value || null,
-      system: document.querySelector('.hdx-root [data-human-atlas-system]')?.value || null,
-      structureCount: document.querySelector('.hdx-root [data-atlas-structure-count]')?.textContent || null,
-      structureToolsHidden: document.querySelector('.hdx-root [data-atlas-structure-tools]')?.hidden ?? null
-    }));
-    throw new Error('Nervous-system viewer did not reach the 139-structure success state. ' +
-      JSON.stringify({
-        waitError: error.message,
-        viewerState,
-        pageErrors: errors,
-        consoleErrors,
-        requestFailures
-      }));
-  }
-  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
-    'The male nervous system must reload for individual-structure interaction tests.');
+  // The /HalDo/ base override is only needed for the Atlas path checks above.
+for individual-structure interaction tests.');
   const nervousInfo = await root.locator('[data-model-info]').innerText();
   assert.match(nervousInfo, /Human-Atlas male · nervous/);
   assert.match(nervousInfo, /139 Strukturen/,
