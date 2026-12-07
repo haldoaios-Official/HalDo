@@ -509,7 +509,7 @@ try {
       assert.ok(conceptInfo.includes(systemId),
         conceptCase.label + ' must report its actual source system ' + systemId);
     }
-    assert.match(conceptInfo,/\\d+ SHA-256-geprüfte Chunks/,
+    assert.match(conceptInfo,/\d+ SHA-256-geprüfte Chunks/,
       conceptCase.label + ' must report the integrity-verified chunks that were loaded.');
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
       new RegExp(conceptCase.meshCount + ' Treffer von ' + conceptCase.meshCount + ' Strukturen'));
@@ -647,7 +647,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 27/27 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 24/24 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
