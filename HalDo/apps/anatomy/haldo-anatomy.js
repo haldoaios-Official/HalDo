@@ -373,7 +373,7 @@
         if(!elements.length){panel.hidden=true;list.textContent='';return;}
         const metadata=state?.atlasPartMetadata||new Map();
         const loadedIds=new Set((state?.atlasParts||[]).map(item=>item.part.id));
-        title.textContent='Quellkonzept-ID '+part.conceptId · '+(concept.name||'Quellkonzept ohne Namen')+' · '+elements.length+' Meshes im Quellkonzept';
+        title.textContent='Quellkonzept-ID: '+part.conceptId+' · '+(concept.name||'Quellkonzept ohne Namen')+' · '+elements.length+' Meshes im Quellkonzept';
         list.innerHTML=elements.map(id=>{
           const member=metadata.get(id);
           const label=member?.name||'Name nicht im Manifest gefunden';
@@ -405,7 +405,7 @@
         const concept=state.atlasConcepts?.get(entry.part.conceptId);
         const conceptName=concept?.name||'Quellkonzept ohne Namen';
         const conceptParts=Array.isArray(concept?.elements)?concept.elements.length:0;
-        if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · Quell-ID: '+entry.part.id+' · FMA-ID: '+entry.part.conceptId+' · Konzept: '+conceptName+' · Meshes im Konzept: '+conceptParts;
+        if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · Quell-ID: '+entry.part.id+' · Quellkonzept-ID: '+entry.part.conceptId+' · Konzept: '+conceptName+' · Meshes im Konzept: '+conceptParts;
         renderAtlasConceptMembers(entry.part,concept);
       }
       function showAllAtlasParts(){
