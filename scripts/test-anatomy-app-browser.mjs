@@ -169,6 +169,34 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The complete system must render in the existing WebGL canvas');
 
+  // Extend real viewer coverage beyond urinary/skeletal: these organ systems
+  // must load their complete pinned source parts and verify every fetched chunk.
+  const additionalMaleSystems = [
+    ['nervous', 139],
+    ['digestive', 97],
+    ['respiratory', 119],
+    ['cardiac', 23],
+    ['sensory', 45]
+  ];
+  for (const [systemId, expectedParts] of additionalMaleSystems) {
+    await systemSelect.selectOption(systemId);
+    await root.locator('[data-human-atlas-system-load]').click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.hdx-root [data-anatomy-status]');
+      return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+    }, null, {timeout:120000});
+    const additionalStatus = await status.innerText();
+    assert.match(additionalStatus, /Human-Atlas-System sichtbar und interaktiv geladen/,
+      'The complete male ' + systemId + ' system must load through the existing viewer. Status: ' + additionalStatus);
+    const additionalInfo = await root.locator('[data-model-info]').innerText();
+    assert.match(additionalInfo, new RegExp('Human-Atlas male · ' + systemId));
+    assert.match(additionalInfo, new RegExp(expectedParts + ' Strukturen'));
+    assert.match(additionalInfo, /[1-9][0-9]* geprüfte Chunks/);
+    assert.match(additionalInfo, /SHA-256 verifiziert/);
+    assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
+      'The male ' + systemId + ' system must remain rendered in the existing WebGL canvas');
+  }
+
   await systemSelect.selectOption('skeletal');
   await root.locator('[data-human-atlas-system-load]').click();
   await page.waitForFunction(() => {
@@ -288,6 +316,7 @@ try {
   console.log('PASS First local GLB loads and renders in WebGL.');
   console.log('PASS Real Human-Atlas C1 part FJ3176 loads through the adapter into the existing viewer.');
   console.log('PASS Complete male urinary system loads with chunk SHA-256 verification.');
+  console.log('PASS Complete male nervous, digestive, respiratory, cardiac and sensory systems load with SHA-256 verification.');
   console.log('PASS Complete male skeletal system loads: 296 structures / 9 verified chunks.');
   console.log('PASS Female-only borrowed, donor-muscle and pregnancy groups remain independently selectable.');
   console.log('PASS Female skeletal system loads: 65 structures / 2 verified chunks.');
@@ -297,7 +326,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 15/15 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 16/16 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
