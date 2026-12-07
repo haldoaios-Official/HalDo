@@ -319,14 +319,20 @@
         const search=root.querySelector('[data-atlas-structure-search]');
         if(!tools||!list||!count||!state?.atlasParts?.length)return;
         tools.hidden=false;
+        const conceptFor=part=>state.atlasConcepts?.get(part.conceptId)||null;
         const needle=String(query??search?.value??'').trim().toLocaleLowerCase();
         const matches=state.atlasParts.filter(entry=>{
-          const p=entry.part;
-          return !needle||[p.name,p.id,p.conceptId,p.system].some(value=>String(value??'').toLocaleLowerCase().includes(needle));
+          const p=entry.part, concept=conceptFor(p);
+          return !needle||[p.name,p.id,p.conceptId,p.system,concept?.name].some(value=>String(value??'').toLocaleLowerCase().includes(needle));
         });
         const shown=matches.slice(0,100);
         count.textContent=matches.length+' Treffer von '+state.atlasParts.length+' Strukturen'+(matches.length>100?' (erste 100 angezeigt)':'');
-        list.innerHTML=shown.map(entry=>'<div class="hdx-row" style="justify-content:space-between;gap:8px;margin:5px 0;padding:6px;border-bottom:1px solid rgba(160,180,210,.16)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(entry.part.name)+' · '+esc151(entry.part.id)+' · '+esc151(entry.part.conceptId)+'</span><span style="display:flex;gap:5px;flex-shrink:0"><button class="hdx-btn" data-atlas-part-select="'+esc151(entry.part.id)+'">Auswählen</button><button class="hdx-btn" data-atlas-part-isolate="'+esc151(entry.part.id)+'">Isolieren</button></span></div>').join('');
+        list.innerHTML=shown.map(entry=>{
+          const concept=conceptFor(entry.part);
+          const conceptLabel=concept?.name||'Quellkonzept ohne Namen';
+          const conceptParts=Array.isArray(concept?.elements)?concept.elements.length:0;
+          return '<div class="hdx-row" style="justify-content:space-between;gap:8px;margin:5px 0;padding:6px;border-bottom:1px solid rgba(160,180,210,.16)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(entry.part.name)+' · Quell-ID: '+esc151(entry.part.id)+' · FMA-ID: '+esc151(entry.part.conceptId)+' · Konzept: '+esc151(conceptLabel)+' · Meshes im Konzept: '+conceptParts+'</span><span style="display:flex;gap:5px;flex-shrink:0"><button class="hdx-btn" data-atlas-part-select="'+esc151(entry.part.id)+'">Auswählen</button><button class="hdx-btn" data-atlas-part-isolate="'+esc151(entry.part.id)+'">Isolieren</button></span></div>';
+        }).join('');
         if(!shown.length)list.innerHTML='<p class="hdx-muted">Keine passende Struktur in diesem geladenen System gefunden.</p>';
       }
       function selectAtlasPart(partId,isolate=false){
@@ -344,7 +350,10 @@
         }
         if(isolate)state.atlasParts.forEach(item=>{item.mesh.visible=item.part.id===partId;});
         const selected=root.querySelector('[data-atlas-selected-structure]');
-        if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · '+entry.part.id+' · '+entry.part.conceptId;
+        const concept=state.atlasConcepts?.get(entry.part.conceptId);
+        const conceptName=concept?.name||'Quellkonzept ohne Namen';
+        const conceptParts=Array.isArray(concept?.elements)?concept.elements.length:0;
+        if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · Quell-ID: '+entry.part.id+' · FMA-ID: '+entry.part.conceptId+' · Konzept: '+conceptName+' · Meshes im Konzept: '+conceptParts;
       }
       function showAllAtlasParts(){
         const state=viewer;
@@ -418,6 +427,7 @@
           disposeCurrentObject(state);
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
+          state.atlasConcepts=new Map((result.atlas?.concepts||[]).map(concept=>[concept.id,concept]));
           const tools=root.querySelector('[data-atlas-structure-tools]');
           if(tools)tools.hidden=false;
           const search=root.querySelector('[data-atlas-structure-search]');
