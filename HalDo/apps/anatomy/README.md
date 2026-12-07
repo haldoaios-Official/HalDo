@@ -68,3 +68,11 @@ Der bisherige Audit weist keine expliziten Einheiten für den Schädel-/Knochenq
 ## Live-GitHub-Pages-Abnahme
 
 `scripts/test-anatomy-pages.mjs` prüft nach einem Main-Push separat, ob die öffentliche Pages-Seite den Anatomie-Viewer, den 179-Einträge-Katalog und die leere Landmarken-Vorlage tatsächlich ausliefert. Anschließend öffnet Chromium die echte veröffentlichte Website, startet HalDo 3D Anatomie Pro Max über den angehefteten Launcher und prüft die sichtbare, auswählbare Katalogliste sowie den standardmäßig getrennten Schädel-Quellraum. Dieser Deployment-Smoke-Test ist zusätzlich zu den lokalen Chromium-/GLB-Tests und ersetzt keine fachliche Anatomieabnahme.
+## Human-Atlas-Integration – Kandidatenstand auf aktuellem main
+
+- Der bestehende HalDo-Three.js-Einzelmodellviewer erhält den Human-Atlas-Adapter; der vorhandene 179-GLB-Skelettviewer bleibt unverändert.
+- Das lokale C1-Testpaket enthält genau eine BodyParts3D-Struktur (Atlas/C1, FJ3176 / FMA12519). Es ist kein Ganzkörpermodell.
+- Der Adapter kann ausgewählte männliche und weibliche Quellsysteme editionsgetrennt laden. Die vollständigen Quell-Chunks werden derzeit aus der fest gepinnten Upstream-Revision geladen und anhand des lokalen SHA-256-Manifests geprüft; sie sind nicht als vollständiges Offline-Paket in HalDo gespeichert.
+- Der C1-Koordinatenvertrag kennzeichnet die vorbereitete Umrechnung ausdrücklich als noch nicht mit dem 179-GLB-Skelett kreuzregistriert. Eine gemeinsame Transformationsmatrix wird nicht behauptet oder angewendet.
+- scripts/test-human-atlas-adapter.mjs und scripts/audit-human-atlas-chunks.mjs prüfen Quellmanifeste, Dekodierung, Grenzen, Roh-/Gzip-Äquivalenz und Prüfsummen. Der Browser-Test prüft die Einbindung in denselben HalDo-Viewer.
+- Herkunft und Lizenzangaben stehen in HalDo/apps/anatomy/models/human-atlas/ATTRIBUTION.md. Die Quellenabdeckung und ihre Grenzen sind in docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md dokumentiert.

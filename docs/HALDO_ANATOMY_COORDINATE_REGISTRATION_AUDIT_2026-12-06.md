@@ -1,0 +1,140 @@
+# HalDo Anatomy coordinate-space coexistence audit — 2026-12-06
+
+## Status
+
+**Two source pipelines are technically loadable in their own viewers. A shared anatomical coordinate registration between them is NOT established. No cross-source transform is approved.**
+
+This audit records the code and CI evidence on runtime commit `42d05fcc421970e446341bde8d92e75e72d2fede`, plus pinned upstream provenance. It is a technical source review, not an anatomical or clinical certification.
+
+## 1. Source A — assembled 179-GLB bone reference
+
+The current `models/skeleton-catalog.json` declares:
+
+- profile: `adult_male_bone_reference`, status `partial`;
+- coordinate frame: shared source-body coordinates, with a specific instruction not to center or scale individual bones;
+- unit: source units with meter-like accessor bounds, but no formally verified unit declaration in the GLB source metadata;
+- registration: a common source-space arrangement is recorded, while anatomical articulation still requires review.
+
+The catalog pins the source to Open3Dmodel's `overview-skeleton.glb` in `yamz8/human-body-simulator`, reviewed at commit `e4d76fbb424d15e1364963528a082a78fa359161`. The HalDo inventory is a separated derivative: source meshes are split into individual Bone_ID GLBs, while source coordinates and per-file transforms are retained; left-side instances are represented as separate assets in the HalDo catalog.
+
+The 179-part browser test confirms that all 179 local GLBs are loaded into the visible WebGL skeleton, that per-bone source transforms are retained, and that search, selection, isolation, show-all, region visibility and camera reset work. The catalog contains nine regions (skull, spine, thorax, shoulder, arm, hand, pelvis, leg and foot).
+
+**Runtime detail:** `skeleton-atlas.js` loads each catalog GLB and adds its loaded scene to a region group. The assembly root is not assigned the global scale/translation from the upstream Body Atlas project. Its `fitCamera()` measures the assembly bounds and moves the camera/controls only. Thus the current HalDo skeleton viewer preserves the stored per-file transforms but does not apply the separate upstream body-skin registration described below.
+
+This proves a technical assembly in the stored source coordinate arrangement. It does **not** prove that every joint articulates correctly, that every bone is present, or that the source unit has been formally established.
+
+The earlier read-only `models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md` records a further boundary: sampled skull GLBs use a separate local source space from torso/spine bones; the C1 and mandible samples are already near the body-space Y range around 1.5, while sampled skull bounds are near Y 0–0.253. A skull must therefore not be placed by simply matching bounding-box centres. Foramen-magnum and occipital-condyle landmarks, paired with corresponding atlas/vertebral landmarks, are candidates; actual mesh coordinates still require extraction or reviewed annotation.
+
+### 1.1 Upstream alignment code exists — but it is a different registration target
+
+At the pinned upstream commit, `src/anatomy/SkeletonAsset.js` loads the same `overview-skeleton.glb`, records its initial world bounds, builds the bone group and mirrored left-side structures, then applies one global transform to the skeleton root using `detailedSkeletonTransform(initialBox)`.
+
+The upstream `src/anatomy/alignment.js` defines that transform against measured BodyParts3D **version 3.0 skin** bounds:
+
+- skin bounds: min `(-1.33905, -3.534865, -0.187946)`, max `(1.33396, 3.183290, 0.971386)`;
+- target height: approximately `6.718155` source/runtime units;
+- target floor: Y = `-3.48`;
+- target depth reference: Z = `0.4`;
+- the skin/organ package gets a Y translation of `+0.054865`, while the skeleton root gets a uniform scale derived from its measured height and a root translation to the target bounds.
+
+The upstream alignment test uses a skeleton-bounds fixture with Y min `-0.89` and max `0.835` (height `1.725`) and asserts the resulting scale from `6.718155 / 1.725`. This is a concrete, source-controlled **application-specific fit to that project's BodyParts3D v3 skin reference**. It is not a universal source coordinate declaration, not a landmark-reviewed transform between the current HalDo 179-part package and Human-Atlas v4/HRA, and not a transform currently applied by HalDo's 179-part viewer.
+
+Do not copy this v3 skin fit into HalDo's Human-Atlas v4 pipeline. The datasets, preprocessing and rest-stage contracts differ; any reuse would require a new version-pinned audit and actual mesh/landmark checks.
+
+## 2. Source B — Human-Atlas packed geometry
+
+The pinned Human-Atlas revision is `slorksmo/Human-Atlas@5bb5713aab18d7fe9380c3339eb09f173491ea06`. Its source attribution and conversion scripts document the coordinate preparation of the packed assets:
+
+- **Male BodyParts3D 4.0:** original positions are converted from millimetres/Z-up to metres/Y-up by the exact pinned converter expression `[x_mm * 0.001, z_mm * 0.001 + 0.0781112, -y_mm * 0.001 - 0.1]`. The packed positions already include this axis/unit conversion and the fixed Y/Z placement offsets; the HalDo adapter must not repeat them.
+- **Female Human Reference Atlas v1.10:** source coordinates are already metres/Y-up. The pinned converter composes each glTF node's world transform into the vertices, computes full-assembly bounds, then applies the single stage shift `[-(lowX + highX)/2, -lowY, -(lowZ + highZ)/2]` before packing. The node transforms and this assembly shift are already baked into the packed positions.
+- **Female donor-muscle group:** 76 lower-limb muscles from a second female donor are converted from millimetres to metres. The pinned upstream script searches the 24 proper axis-permutation rotations (determinant +1), chooses one from the centres of twelve shared bones, then fits each muscle group against shared hip/femur/patella/tibia/fibula anchors using a uniform scale and translation. Upstream attribution reports scales 0.98–1.01, common-bone residuals of 17–36 mm, and additional anatomical placement checks. These are upstream processing records, not independent HalDo measurements.
+- **Female borrowed-bone group:** 180 male-derived bones are used where the female reference lacks skull, ribs, shoulder/arm or foot bones. The upstream converter fits regions against structures both bodies model and applies limb posture corrections; these remain separately labelled and provenance-tagged. They are not an independent complete female skeleton.
+
+The pinned source manifests contain a male BodyParts3D 4.0 edition (2,234 parts, 15 chunks) and a female HRA edition (1,220 parts, 15 chunks). The female taxonomy keeps groups such as `borrowed`, `donor-muscle` and `pregnancy` separate.
+
+The HalDo adapter reads these already-prepared XYZ positions into `Float32Array`, validates finite values and declared source bounds, and passes the positions directly to Three.js `BufferGeometry`. It does not itself apply another axis/unit conversion or a transformation to the 179-GLB coordinate frame. The staged isolated male C1 package now records a machine-readable `coordinateFrame` contract: prepared metres/+Y, original millimetres/+Z, the exact row-major affine source-to-prepared matrix, pinned source revision and converter expression. `handedness` remains explicitly `not-independently-verified`; the metadata does not claim a cross-source registration. The full upstream male/female manifests remain source manifests and are validated without injecting this C1 package's frame declaration into them.
+
+The staged C1 fixture `FJ3176 / FMA12519` has the following BodyParts3D 4.0 bounds:
+
+- X: `-0.0413646 … 0.0402307`
+- Y: `1.5403212 … 1.5595412`
+- Z: `-0.0594042 … -0.0123558`
+
+The previous GLB source-space audit records the corresponding sampled C1 Y interval approximately `1.533 … 1.552`. Those Y intervals overlap by about 11.7 mm. This is a useful **candidate diagnostic lead only**. One overlapping axis-aligned interval does not establish a common origin, scale, handedness, full 3D correspondence, correct orientation, or anatomical landmark alignment. No registration matrix is inferred from it.
+
+### 2.1 Viewer behaviour is not cross-source registration
+
+When a selected Human-Atlas system is shown, `haldo-anatomy.js` builds one parent group from the decoded parts and calls `fitModel(group)`. That function changes the selected group with a uniform scale and translation so the chosen system fills the current viewer. It preserves relative positions within that selected group, but it is a display-fit transform, not a validated transform into the 179-GLB frame.
+
+The single-model viewer replaces its current object when another GLB or Human-Atlas system is loaded. It does not currently overlay the Human-Atlas group and the assembled 179-GLB skeleton in one common scene. Consequently, successful rendering of both sources in separate viewer routes is **not** evidence that their coordinate frames coincide.
+
+
+### 2.2 HalDo prepared-frame metadata (staged C1 package)
+
+The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coordinateFrame` schema `haldo-coordinate-frame/v1` with status `source-prepared-not-cross-registered`. Its row-major, column-vector matrix is:
+
+```text
+[0.001, 0,     0,      0]
+[0,     0,     0.001,  0.0781112]
+[0,    -0.001, 0,     -0.1]
+[0,     0,     0,      1]
+```
+
+This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, all 16 matrix entries against the pinned BodyParts3D 4.0 conversion, the exact source revision and the exact converter expression. Tests reject a mathematically affine but source-inconsistent matrix, a mismatched revision or converter, a malformed matrix, and a status that claims `registered-to-179-glb`. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
+## 3. What the current CI actually proves
+
+The two successful Actions runs on PR #84 runtime commit `42d05fcc421970e446341bde8d92e75e72d2fede` are:
+
+- [Human-Atlas source manifest contract #47596183986](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183986)
+- [HalDo inventory, Anatomy and browser regression #47596183996](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183996)
+
+The source-manifest contract run reports:
+
+- all 3,454 source mesh parts decoded: 3,202,918 vertices and 5,053,756 triangles;
+- all decoded parts checked for finite positions, valid indices and containment within their declared source bounds;
+- maximum observed bounds overshoot: approximately 0.00000005946 source units, within the adapter's 0.0001 bounds-check tolerance;
+- 30 raw chunks (118,300,992 bytes) and 30 gzip chunks (70,039,911 bytes) audited;
+- every gzip chunk expands byte-for-byte to its corresponding raw chunk, with SHA-256 digests computed and recorded.
+
+The browser regression run reports:
+
+- Anatomy integration: **14/14 checks passed**;
+- real C1 structure `FJ3176 / FMA12519`: 1,114 vertices and 1,514 triangles;
+- selected browser-loaded systems: male urinary (6 structures), male skeletal (296), female skeletal (65), female donor-muscle (76), female borrowed (180); the pregnancy group remains selectable but was not browser-loaded in this test;
+- invalid local GLB input is visibly rejected and recovery by loading a valid GLB is checked;
+- separate assembled skeleton browser: **179/179 GLB parts loaded**, source-space transforms retained, interaction checks passed, and no uncaught browser page errors.
+
+These checks prove source-byte integrity, data decoding, selected-system loading and the stated viewer interactions. The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance.
+
+
+### 3.1 Strict coordinate-contract regression — 06.12.2026
+
+On PR #84 head `c1a2514522cd30d97688c73bf9790854cc01a35b`, both required workflows completed successfully:
+
+- [Human-Atlas source manifest contract #47655842559](https://github.com/haldoaios-Official/HalDo/actions/runs/47655842559): adapter syntax, both complete pinned source manifests, and SHA-256 plus raw/gzip byte-equivalence for all 30 source chunks passed.
+- [HalDo inventory, Anatomy and browser regression #47655842567](https://github.com/haldoaios-Official/HalDo/actions/runs/47655842567): all 25 workflow steps passed, including registry/A–Z contracts, fail-closed acceptance evidence, source-backed plan triage, System Center Chromium, Human-Atlas real-source mesh adapter, 179-part catalog, Anatomy launcher/GLB integration, 179-part skeleton browser, Jarvis and AI Memory regressions.
+
+The coordinate-frame tests additionally require the complete 16-value matrix, exact converter expression and exact pinned source revision. They reject altered-but-affine matrices and verify that the validated frame metadata survives decoded part data and Three.js geometry creation. These are source-contract and integration checks; they do not establish a transform to the 179-GLB source frame, nor do they complete the anatomy product acceptance.
+
+## 4. What is still unknown or unproven
+
+1. A formally declared unit, axis directions, handedness and origin for the Open3Dmodel-derived 179-GLB package itself, independent of its meter-like accessor bounds. The Human-Atlas C1 prepared-frame contract is now recorded; this missing metadata concerns the independent 179-GLB source.
+2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check. The isolated HalDo C1 package now records the BodyParts3D v4 axis/offset expression and source revision; the HRA stage shift and the 179-GLB source frame still require their own independently pinned metadata and audit.
+3. Landmark identities that are anatomically homologous across the two current HalDo source packages, with XYZ coordinates measured on actual source meshes and their provenance.
+4. A reviewed transformation and its residual/error report. No matrix, scale factor, translation, or reflection between the two current packages is inferred or supplied by this audit.
+5. Joint-surface contact and regional articulation after registration, including the head-to-trunk connection.
+6. A browser test that overlays both sources in the same scene using an approved matrix.
+7. Full system and age-profile coverage, mobile/performance acceptance and expert anatomical review.
+
+## 5. Required next registration protocol
+
+1. Pin and extract the original `overview-skeleton.glb` hierarchy and exact 179-part derivatives; determine exactly which source node/local/world transforms were baked into each exported GLB.
+2. Record coordinate metadata for each source independently: physical unit, axis directions, handedness, origin and all global/per-region transforms. For Human-Atlas, preserve the exact BodyParts3D v4 conversion formula `[x*0.001, z*0.001+0.0781112, -y*0.001-0.1]`, the HRA assembly shift derived from the full transformed bounds, and the distinct donor-muscle/borrowed-bone fitting operations.
+3. Do not reuse the upstream BodyParts3D v3 skin alignment transform as a v4/HRA registration. Treat it as a reference implementation only; compare source versions, hashes, bounds and actual geometry first.
+4. Select a small, unambiguous anatomical landmark set shared by both current source packages. For head-to-trunk registration, the foramen-magnum centre and bilateral occipital-condyle centres can be investigated alongside corresponding atlas superior articular facets. These are candidates, not yet measured points.
+5. Extract or annotate actual XYZ coordinates on both source meshes. Record source revision/hash, mesh/part ID, landmark definition, annotator and uncertainty for every point.
+6. Only after unit and correspondence checks, solve the transform appropriate to the evidence (rigid rotation + translation if units/scales agree; otherwise investigate the scale discrepancy separately and justify it). Report the full matrix, determinant, point residuals, orientation checks and out-of-sample landmark errors. Do not use per-bone scaling or reflection to force a fit.
+7. Define acceptance tolerances from landmark extraction/review uncertainty before accepting a matrix. Do not reuse binary bounds tolerance as an anatomical threshold.
+8. Store each accepted transform beside source identifiers and a test fixture. Add a browser regression that overlays the actual source meshes and asserts the recorded landmarks and residuals.
+
+**Release rule:** until source frames, landmarks and transformation are independently evidenced, keep the 179-GLB skeleton and Human-Atlas systems separate. Do not display them as one anatomically registered body and do not describe the anatomy as complete.

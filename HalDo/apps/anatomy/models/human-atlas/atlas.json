@@ -1,0 +1,85 @@
+{
+  "version": "BodyParts3D 4.0",
+  "sex": "male",
+  "scope": "single-structure-integration-test",
+  "source": "BodyParts3D",
+  "chunks": [
+    {
+      "url": "atlas.bin",
+      "bytes": 38220
+    }
+  ],
+  "parts": [
+    {
+      "id": "FJ3176",
+      "name": "Atlas",
+      "conceptId": "FMA12519",
+      "system": "skeletal",
+      "chunk": 0,
+      "positions": 0,
+      "normals": 13368,
+      "indices": 20052,
+      "vertexCount": 1114,
+      "indexCount": 4542,
+      "bounds": [
+        [
+          -0.0413646,
+          1.5403212,
+          -0.05940420000000001
+        ],
+        [
+          0.0402307,
+          1.5595412,
+          -0.0123558
+        ]
+      ]
+    }
+  ],
+  "triangles": 1514,
+  "concepts": [
+    {
+      "id": "FMA12519",
+      "name": "Atlas",
+      "elements": [
+        "FJ3176"
+      ]
+    }
+  ],
+  "coordinateFrame": {
+    "schema": "haldo-coordinate-frame/v1",
+    "status": "source-prepared-not-cross-registered",
+    "unit": "m",
+    "upAxis": "+Y",
+    "sourceUnit": "mm",
+    "sourceUpAxis": "+Z",
+    "handedness": "not-independently-verified",
+    "transformConvention": "row-major; column-vector; p_prepared = M * p_source",
+    "sourceToPreparedMatrix": [
+      0.001, 0, 0, 0,
+      0, 0, 0.001, 0.0781112,
+      0, -0.001, 0, -0.1,
+      0, 0, 0, 1
+    ],
+    "transformApplied": true,
+    "sourceRevision": "5bb5713aab18d7fe9380c3339eb09f173491ea06",
+    "converterExpression": "[x_mm * 0.001, z_mm * 0.001 + 0.0781112, -y_mm * 0.001 - 0.1]",
+    "registrationTarget": null
+  },
+  "sourceMetadata": {
+    "repository": "slorksmo/Human-Atlas",
+    "revision": "5bb5713aab18d7fe9380c3339eb09f173491ea06",
+    "asset": "public/models/body-12.bin",
+    "sourceBlobSha": "88e823456d067922f9c27c2405a69fe983eef68b",
+    "license": "CC BY 4.0",
+    "attribution": "BodyParts3D, © The Database Center for Life Science (DBCLS). Adapted test sample from BodyParts3D 4.0.",
+    "originalPartId": "FJ3176",
+    "originalConceptId": "FMA12519",
+    "originalChunk": 12,
+    "originalOffsets": {
+      "positions": 510580,
+      "normals": 523948,
+      "indices": 530632
+    },
+    "originalChunkBytes": 4000292
+  }
+}
