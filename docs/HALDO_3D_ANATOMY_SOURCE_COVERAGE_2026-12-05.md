@@ -111,3 +111,38 @@ Der C1-Test aus PR #83 bleibt absichtlich eine erste technische vertikale Scheib
 6. **Pädiatrie:** erst ergänzen, wenn echte altersgerechte Quellen und passende Lizenzen vorliegen; niemals aus Erwachsenen durch Skalierung ableiten.
 
 **Freigabegrenze:** Dieses Dokument ist ein Quellen-/Manifest-Audit. Es integriert keine vollständigen Human-Atlas-Chunks in HalDo, behauptet keine vollständige Anatomie und erteilt keine klinische oder anatomische Freigabe. Die Implementierung muss durch reale Browser- und Datenprüfungen nachgewiesen werden.
+
+## 7. Parent-Organ-Konzepte und Quellsystem-übergreifende Mesh-Mitgliedschaften
+
+**Nachprüfung an der gepinnten Revision `5bb5713aab18d7fe9380c3339eb09f173491ea06`:** Ein wichtiger Unterschied ist zu erhalten: `part.conceptId` benennt das direkte Strukturkonzept eines Meshes. Ein übergeordnetes Organ-Konzept kann in `concept.elements` dagegen mehrere solche Part-IDs aus verschiedenen Systemgruppen zusammenfassen. Die Systemzugehörigkeit darf daher nicht aus nur einem ausgewählten Mesh abgeleitet werden.
+
+Manifestgestützte Beispiele:
+
+| Referenz | Konzept-ID(s) | Eindeutige Meshes | Quellsysteme |
+|---|---|---:|---|
+| männliches Herz | FMA7088 | 83 | cardiac, muscular, arterial, venous |
+| männliche rechte Lunge | FMA7309 | 156 | respiratory, arterial, venous |
+| männliche linke Lunge | FMA7310 | 124 | respiratory, arterial, venous |
+| männliche Leber | FMA7197 | 60 | digestive, arterial, venous |
+| männliche Niere | FMA7203 | 2 | urinary |
+| männlicher Magen | FMA7148 | 1 | digestive |
+| männlicher Dünndarm | FMA7200 | 56 | digestive |
+| männlicher Dickdarm | FMA7201 | 8 | digestive |
+| weibliches Gehirn | HRA:brain | 283 | brain |
+| weibliches Herz + Herzarterien + Herzvenen | HRA:heart, HRA:arteries_of_heart, HRA:veins_of_heart | 51 | cardiac, arterial, venous |
+| weibliche Lunge | HRA:lungs | 27 | respiratory |
+| weibliche Leber | HRA:liver | 26 | digestive |
+| weibliche Niere | HRA:kidney | 50 | urinary |
+| weiblicher Uterus | HRA:uterus | 10 | reproductive |
+| weiblicher Eierstock | HRA:ovary | 2 | reproductive |
+
+Die männlichen Konzepte `FMA7309` + `FMA7310` ergeben 280 eindeutige Lungen-Meshes ohne Überschneidung. Die Kombination aus `FMA7148`, `FMA7200` und `FMA7201` enthält 65 Konzeptreferenzen, aber nur 64 eindeutige Part-IDs: `FJ2599` (Ileocecal junction) kommt in zwei Parent-Konzepten vor und muss beim Rendern einmal dedupliziert werden.
+
+### Laufzeitvertrag in HalDo
+
+- `getHumanAtlasConcept` und `getHumanAtlasConcepts` lösen Konzeptmitgliedschaften über Original-Part-IDs und melden alle tatsächlichen Quellsysteme.
+- `loadHumanAtlasConcept` gruppiert Konzeptmitglieder nach Chunk, lädt jeden notwendigen Chunk nur einmal und erfordert bei aktivierter Integritätsrichtlinie die gepinnten SHA-256-Werte.
+- Kombinierte Konzepte deduplizieren dieselbe Part-ID, ohne Quell-IDs oder Herkunft zu verändern.
+- Die neue Organ-Ansicht ist ein Mesh-Verbund aus dem Quellkonzept, kein einzelnes vereinfachtes Mesh. Die Anzeige bleibt innerhalb des Koordinatenrahmens der jeweiligen Quell-Edition; es wird keine Registrierung auf die separate 179-GLB-Knochenreferenz angewendet.
+
+Der Browser-Nachweis für den Herz-Verbund prüft den realen BodyParts3D-Elternkonzeptumfang (83 Meshes, 55.930 Dreiecke, zwei Chunks), alle vier tatsächlichen Quellsysteme sowie Suche, Isolation und Wiederherstellung. Die weiteren Konzept-Mappings sind in diesem Stand anhand der vollständigen gepinnten Manifeste geprüft; sie sind erst dann als visuell abgenommen zu bezeichnen, wenn ihre eigenen Geometrie-Läufe ebenfalls im Browser bestanden sind.
