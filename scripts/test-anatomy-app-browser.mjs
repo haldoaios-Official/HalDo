@@ -326,9 +326,31 @@ try {
     assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
   }
 
+  // Verify that a loaded system exposes real source-backed individual structures:
+  // searchable by source ID, selectable, isolatable, and restorable.
   await editionSelect.selectOption('male');
-  await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
-
+  await systemSelect.selectOption('nervous');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
+    'The male nervous system must reload for individual-structure interaction tests.');
+  const structureTools = root.locator('[data-atlas-structure-tools]');
+  await structureTools.waitFor({state:'visible',timeout:15000});
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /139 Treffer von 139 Strukturen/);
+  const firstPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
+  assert.ok(firstPartId, 'Loaded source structures must expose their original part IDs.');
+  await root.locator('[data-atlas-structure-search]').fill(firstPartId);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /1 Treffer von 139 Strukturen/);
+  assert.equal(await root.locator('[data-atlas-part-select]').count(), 1,
+    'Search by exact source ID must return the matching individual structure.');
+  await root.locator('[data-atlas-part-isolate]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), new RegExp('Isoliert: .*' + firstPartId));
+  await root.locator('[data-atlas-show-all]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), /Alle 139 Strukturen sind wieder eingeblendet/);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /139 Treffer von 139 Strukturen/);
 
   const firstModelPath = await selector.inputValue();
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
@@ -377,11 +399,12 @@ try {
   console.log('PASS Female borrowed bones load separately: 180 structures / 1 verified chunk.');
   console.log('PASS All 15 male source systems load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS All 18 female reference groups load independently with pinned manifest counts and SHA-256 verification.');
+  console.log('PASS Human-Atlas structures can be searched by source ID, selected, isolated and restored.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 17/17 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 18/18 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
