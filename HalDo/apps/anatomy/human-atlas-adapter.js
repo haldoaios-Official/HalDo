@@ -702,6 +702,7 @@ export async function loadHumanAtlasConcept(options = {}) {
     concept: selection.concepts.length === 1 ? selection.concepts[0] : null,
     concepts: selection.concepts,
     conceptIds: selection.concepts.map(concept => concept.id),
+    overlapPartIds: selection.overlapPartIds,
     systems: selection.systems,
     partCount: loadedParts.length,
     chunkCount: loadedChunks,
