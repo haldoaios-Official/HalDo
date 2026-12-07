@@ -347,7 +347,17 @@ try {
   assert.equal(await root.locator('[data-atlas-part-select]').count(), 1,
     'Search by exact source ID must return the matching individual structure.');
   await root.locator('[data-atlas-part-isolate]').click();
-  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), new RegExp('Isoliert: .*' + firstPartId));
+  const selectedDetails = await root.locator('[data-atlas-selected-structure]').innerText();
+  assert.match(selectedDetails, new RegExp('Isoliert: .*' + firstPartId));
+  assert.match(selectedDetails, /FMA-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\\d*/,
+    'Selected structure details must expose the source FMA concept and its manifest-backed mesh membership.');
+  const conceptName = selectedDetails.match(/ · Konzept: (.+) · Meshes im Konzept:/)?.[1];
+  const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\\d*)/)?.[1]);
+  assert.ok(conceptName && conceptMeshCount > 0, 'The selected source concept must have a name and a positive manifest membership count.');
+  await root.locator('[data-atlas-structure-search]').fill(conceptName);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+    new RegExp(conceptMeshCount + ' Treffer von 139 Strukturen'),
+    'Searching by a source concept name must return exactly the meshes linked to that concept.');
   await root.locator('[data-atlas-show-all]').click();
   assert.equal(await root.locator('[data-atlas-structure-search]').inputValue(), '',
     'Restoring all structures must also clear the active search filter.');
