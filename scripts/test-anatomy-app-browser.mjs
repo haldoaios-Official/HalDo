@@ -423,10 +423,10 @@ try {
   }
   assert.match(lungsInfo,/4 SHA-256-geprüfte Chunks/);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/280 Treffer von 280 Strukturen/);
-  await root.locator('[data-atlas-structure-search]').fill('FJ2924');
+  await root.locator('[data-atlas-structure-search]').fill('FJ2449');
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 280 Strukturen/);
   await root.locator('[data-atlas-part-isolate]').click();
-  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Isoliert: .*FJ2924/);
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Isoliert: .*FJ2449/);
   await root.locator('[data-atlas-show-all]').click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 280 Strukturen sind wieder eingeblendet/);
 
