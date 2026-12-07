@@ -28,9 +28,11 @@ assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated ap
 assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Teilansicht · ${modelPaths.length} Knochenmodelle'), 'The app must disclose the limited current model selection instead of claiming full readiness');
 assert.ok(anatomy.includes('einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie.'), 'The current anatomy content boundary must be visible in the model view');
-assert.ok(anatomy.includes('Diese Karten sind Lerntexte und keine einzelnen 3D-Organmodelle.'), 'Organ learning cards must not be presented as 3D models');
+assert.ok(anatomy.includes('Die Karten bleiben Lerntexte und keine einzelnen 3D-Organmodelle.'), 'Organ cards must remain clearly distinguished from their separate source-concept mesh views');
+assert.ok(anatomy.includes('data-atlas-open-concept'), 'Mapped organ concepts must have an explicit source-backed 3D focus action');
+assert.ok(anatomy.includes('loadAtlasConceptFocus'), 'The single Anatomy viewer must load organ concept meshes through the existing Three.js runtime');
 assert.ok(anatomy.includes('data-atlas-open-system'), 'Learning cards must navigate to an explicitly mapped source taxonomy group');
-assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null;"), 'Initial tab and pending source-system selection must be applied before first render');
+assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null;"), 'Initial tab, pending system selection and pending organ concept focus must be applied before first render');
 assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
