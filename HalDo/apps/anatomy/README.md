@@ -27,7 +27,7 @@ Der 179-Dateien-Bestand ist eine partielle erwachsene männliche Knochenreferenz
 
 Die 178 Körperrahmen-GLBs stammen aus einem gemeinsamen Referenzkörper; linksseitige Teile wurden in den Quelldaten teilweise gespiegelt. `skull.glb` besitzt einen separaten lokalen Koordinatenrahmen und wird bis zur Landmarkenregistrierung nicht mit dem Körper überlagert. Die gemeinsame Quellraumpositionierung der Körperteile ist in `models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md` dokumentiert; Gelenkpassung, klinische Maßhaltigkeit und fachliche Vollständigkeit sind damit noch nicht zertifiziert. Die erwachsenen weiblichen GLBs unter `models/adult_male/adult_female/` bleiben ein eigener, teilweise proportional angepasster Kandidat.
 
-Der Human-Atlas unter `HalDo/models/human-atlas/` ist weiterhin nur binär-strukturell geprüft. Seine 30 Chunks sind noch nicht in den Laufzeit-Viewer eingebunden. Der neue Knochen-Viewer behauptet deshalb keine Human-Atlas-, Organ- oder Ganzkörper-Weichteilintegration.
+Der Human-Atlas unter `HalDo/models/human-atlas/` ist nicht Bestandteil der zusammengesetzten 179-GLB-Knochenreferenz. PR #99 ergänzt einen separaten Human-Atlas-Adapter im bestehenden Einzelmodellviewer: Ausgewählte Quellsysteme und Quellkonzepte können bedarfsweise aus der gepinnten Upstream-Revision geladen werden. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin nicht als lokales Offline-Paket in HalDo eingecheckt. Die nachfolgende PR-#99-Sektion beschreibt den Umfang des durch CI geprüften Kandidatenstands. Der 179-GLB-Knochenviewer behauptet keine Human-Atlas-, Organ- oder Ganzkörper-Weichteilintegration.
 
 ## Verbindliche Tests
 
