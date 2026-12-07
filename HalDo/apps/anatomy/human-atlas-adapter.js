@@ -589,12 +589,12 @@ export function getHumanAtlasConcepts(atlas, conceptIds) {
   }
   const concepts = ids.map(id => getHumanAtlasConcept(atlas, id).concept);
   const partsById = new Map();
-  const overlapPartIds = [];
+  const overlapPartIds = new Set();
   for (const concept of concepts) {
     const selection = getHumanAtlasConcept(atlas, concept.id);
     for (const part of selection.parts) {
       if (partsById.has(part.id)) {
-        overlapPartIds.push(part.id);
+        overlapPartIds.add(part.id);
         continue;
       }
       partsById.set(part.id, part);
@@ -607,7 +607,7 @@ export function getHumanAtlasConcepts(atlas, conceptIds) {
     parts,
     systems: [...new Set(parts.map(part => part.system))],
     chunkIndices: [...new Set(parts.map(part => part.chunk))],
-    overlapPartIds
+    overlapPartIds: [...overlapPartIds]
   };
 }
 
