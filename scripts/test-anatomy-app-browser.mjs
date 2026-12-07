@@ -36,6 +36,7 @@ const server = http.createServer(async (req, res) => {
 let browser;
 const errors = [];
 const consoleErrors = [];
+const requestFailures = [];
 try {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
@@ -43,6 +44,10 @@ try {
   const page = await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+  page.on('requestfailed', (request) => requestFailures.push({
+    url: request.url(),
+    error: request.failure()?.errorText || 'unknown request failure'
+  }));
   await page.goto('http://127.0.0.1:' + address.port + '/index.html', {waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => !!(window.HalDo && window.HalDo.Anatomy3D &&
     typeof window.HalDo.Anatomy3D.open3D === 'function' &&
@@ -546,12 +551,31 @@ try {
   await root.locator('[data-human-atlas-system-load]').click();
   // Do not accept the previous system's success banner or stale model info.
   // Wait until the viewer reports the requested edition, system and part count.
-  await page.waitForFunction(() => {
-    const statusText = document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '';
-    const infoText = document.querySelector('.hdx-root [data-model-info]')?.textContent || '';
-    return /Human-Atlas-System sichtbar und interaktiv geladen/.test(statusText) &&
-      /Human-Atlas male · nervous/.test(infoText) && /139 Strukturen/.test(infoText);
-  }, null, {timeout:120000});
+  try {
+    await page.waitForFunction(() => {
+      const statusText = document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '';
+      const infoText = document.querySelector('.hdx-root [data-model-info]')?.textContent || '';
+      return /Human-Atlas-System sichtbar und interaktiv geladen/.test(statusText) &&
+        /Human-Atlas male · nervous/.test(infoText) && /139 Strukturen/.test(infoText);
+    }, null, {timeout:120000});
+  } catch (error) {
+    const viewerState = await page.evaluate(() => ({
+      status: document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || null,
+      modelInfo: document.querySelector('.hdx-root [data-model-info]')?.textContent || null,
+      edition: document.querySelector('.hdx-root [data-human-atlas-edition]')?.value || null,
+      system: document.querySelector('.hdx-root [data-human-atlas-system]')?.value || null,
+      structureCount: document.querySelector('.hdx-root [data-atlas-structure-count]')?.textContent || null,
+      structureToolsHidden: document.querySelector('.hdx-root [data-atlas-structure-tools]')?.hidden ?? null
+    }));
+    throw new Error('Nervous-system viewer did not reach the 139-structure success state. ' +
+      JSON.stringify({
+        waitError: error.message,
+        viewerState,
+        pageErrors: errors,
+        consoleErrors,
+        requestFailures
+      }));
+  }
   assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
     'The male nervous system must reload for individual-structure interaction tests.');
   const nervousInfo = await root.locator('[data-model-info]').innerText();
