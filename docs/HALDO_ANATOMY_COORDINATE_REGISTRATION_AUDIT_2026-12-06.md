@@ -81,33 +81,37 @@ The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coo
 ```
 
 This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, all 16 matrix entries against the pinned BodyParts3D 4.0 conversion, the exact source revision and the exact converter expression. Tests reject a mathematically affine but source-inconsistent matrix, a mismatched revision or converter, a malformed matrix, and a status that claims `registered-to-179-glb`. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
-## 3. What the current CI actually proves
+## 3. What the current PR #99 CI proves — 07.12.2026
 
-The two successful Actions runs on PR #84 runtime commit `42d05fcc421970e446341bde8d92e75e72d2fede` are:
+The latest fully successful runtime candidate at this audit snapshot is PR #99 head `816d48177b393d8e562bbb771e1e360ebe27e2cf` (base `main`, not merged):
 
-- [Human-Atlas source manifest contract #47596183986](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183986)
-- [HalDo inventory, Anatomy and browser regression #47596183996](https://github.com/haldoaios-Official/HalDo/actions/runs/47596183996)
+- [Human-Atlas source manifest contract #107](https://github.com/haldoaios-Official/HalDo/actions/runs/47864964795)
+- [HalDo App Inventory Audit #752](https://github.com/haldoaios-Official/HalDo/actions/runs/47864964822)
 
-The source-manifest contract run reports:
+The source-manifest contract reports:
 
+- male manifest: 2,234 parts, 3,432 concepts, 15 chunks;
+- female manifest: 1,220 parts, 1,439 concepts, 15 chunks;
 - all 3,454 source mesh parts decoded: 3,202,918 vertices and 5,053,756 triangles;
 - all decoded parts checked for finite positions, valid indices and containment within their declared source bounds;
 - maximum observed bounds overshoot: approximately 0.00000005946 source units, within the adapter's 0.0001 bounds-check tolerance;
-- 30 raw chunks (118,300,992 bytes) and 30 gzip chunks (70,039,911 bytes) audited;
-- every gzip chunk expands byte-for-byte to its corresponding raw chunk, with SHA-256 digests computed and recorded.
+- all 30 raw chunks and 30 gzip chunks audited; every gzip chunk expands byte-for-byte to its corresponding raw chunk, with SHA-256 digests checked.
 
-The browser regression run reports:
+The Chromium regression reports **24/24 Anatomy checks passed** and verifies:
 
-- Anatomy integration: **14/14 checks passed**;
-- real C1 structure `FJ3176 / FMA12519`: 1,114 vertices and 1,514 triangles;
-- selected browser-loaded systems: male urinary (6 structures), male skeletal (296), female skeletal (65), female donor-muscle (76), female borrowed (180); the pregnancy group remains selectable but was not browser-loaded in this test;
-- invalid local GLB input is visibly rejected and recovery by loading a valid GLB is checked;
-- separate assembled skeleton browser: **179/179 GLB parts loaded**, source-space transforms retained, interaction checks passed, and no uncaught browser page errors.
+- real C1 structure `FJ3176 / FMA12519`: 1,114 vertices and 1,514 triangles loaded through the existing Three.js viewer;
+- all 15 male source systems and all 18 female reference/provenance groups independently selectable and loadable with pinned SHA-256 verification;
+- male skeletal system: 296 structures / 9 verified chunks; female skeletal: 65 structures / 2 chunks; donor-muscle: 76 structures / 2 chunks; borrowed bones: 180 structures / 1 chunk;
+- structure search by source ID and concept, selection, isolation and show-all restoration;
+- source-concept browser checks: heart (83 meshes), both lungs (280 unique meshes), and stomach/small/large intestine (64 unique meshes); the shared part `FJ2599` is deduplicated;
+- changing between local GLB models, visibly rejecting an invalid GLB and recovering with a valid model; no uncaught page errors.
 
-These checks prove source-byte integrity, data decoding, selected-system loading and the stated viewer interactions. The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance.
+The same A–Z workflow also passed the assembled skeleton browser: **179/179 local GLB parts loaded** with source-space transforms retained, plus search, selection, isolation, region visibility and camera reset. Jarvis, AI Memory and Gallery browser regressions also passed.
+
+The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance. This evidence proves pinned-source integrity, mesh decoding, selected-system loading and the stated browser interactions. It does not prove a unified coordinate frame, clinical completeness, or a full-body anatomical certification.
 
 
-### 3.1 Strict coordinate-contract regression — 06.12.2026
+### 3.1 Earlier strict coordinate-contract regression — 06.12.2026 (historical)
 
 On PR #84 head `c1a2514522cd30d97688c73bf9790854cc01a35b`, both required workflows completed successfully:
 
