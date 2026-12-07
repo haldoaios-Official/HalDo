@@ -414,10 +414,10 @@ try {
   assert.match(lungsStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
     'Both pinned lung concepts must load through the existing viewer: '+lungsStatus);
   const lungsInfo = await root.locator('[data-model-info]').innerText();
-  assert.match(lungsInfo,/right lung \\(FMA7309\\)/);
-  assert.match(lungsInfo,/left lung \\(FMA7310\\)/);
+  assert.ok(lungsInfo.includes('right lung (FMA7309)'));
+  assert.ok(lungsInfo.includes('left lung (FMA7310)'));
   assert.match(lungsInfo,/280 eindeutige Quell-Meshes/);
-  assert.match(lungsInfo,/67\\.914 Dreiecke/);
+  assert.ok(lungsInfo.includes('67.914 Dreiecke'));
   for(const systemId of ['arterial','respiratory','venous']) {
     assert.ok(lungsInfo.includes(systemId),'The lung concepts must report source system '+systemId);
   }
@@ -445,9 +445,9 @@ try {
     'The digestive parent concepts must load through the existing viewer: '+digestiveStatus);
   const digestiveInfo = await root.locator('[data-model-info]').innerText();
   assert.match(digestiveInfo,/64 eindeutige Quell-Meshes/);
-  assert.match(digestiveInfo,/40\\.124 Dreiecke/);
+  assert.ok(digestiveInfo.includes('40.124 Dreiecke'));
   assert.match(digestiveInfo,/1 SHA-256-geprüfte Chunks/);
-  assert.match(digestiveInfo,/1 überlappende Konzeptreferenz\\(en\\) dedupliziert/);
+  assert.ok(digestiveInfo.includes('1 überlappende Konzeptreferenz(en) dedupliziert'));
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/64 Treffer von 64 Strukturen/);
   await root.locator('[data-atlas-structure-search]').fill('FJ2599');
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 64 Strukturen/);
