@@ -384,9 +384,9 @@ try {
     'The real multi-system heart concept must load through the existing Three.js viewer: '+heartStatus);
   const heartInfo = await root.locator('[data-model-info]').innerText();
   assert.match(heartInfo,/Herz/);
-  assert.match(heartInfo,/heart \\(FMA7088\\)/);
+  assert.match(heartInfo,/heart \(FMA7088\)/);
   assert.match(heartInfo,/83 eindeutige Quell-Meshes/);
-  assert.match(heartInfo,/55\\.930 Dreiecke/);
+  assert.match(heartInfo,/55\.930 Dreiecke/);
   for(const systemId of ['cardiac','muscular','arterial','venous']) {
     assert.ok(heartInfo.includes(systemId),'The heart concept must report source system '+systemId);
   }
