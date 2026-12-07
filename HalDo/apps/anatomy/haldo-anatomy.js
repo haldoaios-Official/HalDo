@@ -325,7 +325,7 @@
           return !needle||[p.name,p.id,p.conceptId,p.system].some(value=>String(value??'').toLocaleLowerCase().includes(needle));
         });
         const shown=matches.slice(0,100);
-        count.textContent=matches.length+' Treffer von '+state.atlasParts.length+' Strukturen'+(matches.length>100+' (erste 100 angezeigt)' :'');
+        count.textContent=matches.length+' Treffer von '+state.atlasParts.length+' Strukturen'+(matches.length>100?' (erste 100 angezeigt)':'');
         list.innerHTML=shown.map(entry=>'<div class="hdx-row" style="justify-content:space-between;gap:8px;margin:5px 0;padding:6px;border-bottom:1px solid rgba(160,180,210,.16)"><span class="hdx-muted" style="min-width:0;overflow-wrap:anywhere">'+esc151(entry.part.name)+' · '+esc151(entry.part.id)+' · '+esc151(entry.part.conceptId)+'</span><span style="display:flex;gap:5px;flex-shrink:0"><button class="hdx-btn" data-atlas-part-select="'+esc151(entry.part.id)+'">Auswählen</button><button class="hdx-btn" data-atlas-part-isolate="'+esc151(entry.part.id)+'">Isolieren</button></span></div>').join('');
         if(!shown.length)list.innerHTML='<p class="hdx-muted">Keine passende Struktur in diesem geladenen System gefunden.</p>';
       }
