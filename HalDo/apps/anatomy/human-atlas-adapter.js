@@ -579,11 +579,46 @@ export function getHumanAtlasConcept(atlas, conceptId) {
   };
 }
 
+export function getHumanAtlasConcepts(atlas, conceptIds) {
+  const ids = Array.isArray(conceptIds) ? conceptIds : [conceptIds];
+  if (!ids.length || ids.some(id => typeof id !== 'string' || !id.trim())) {
+    throw new TypeError('One or more Human-Atlas concept ids are required.');
+  }
+  if (new Set(ids).size !== ids.length) {
+    throw new Error('Human-Atlas concept selection contains a duplicate concept id.');
+  }
+  const concepts = ids.map(id => getHumanAtlasConcept(atlas, id).concept);
+  const partsById = new Map();
+  const overlapPartIds = [];
+  for (const concept of concepts) {
+    const selection = getHumanAtlasConcept(atlas, concept.id);
+    for (const part of selection.parts) {
+      if (partsById.has(part.id)) {
+        overlapPartIds.push(part.id);
+        continue;
+      }
+      partsById.set(part.id, part);
+    }
+  }
+  const parts = [...partsById.values()];
+  if (!parts.length) throw new Error('Human-Atlas concept selection has no source meshes.');
+  return {
+    concepts,
+    parts,
+    systems: [...new Set(parts.map(part => part.system))],
+    chunkIndices: [...new Set(parts.map(part => part.chunk))],
+    overlapPartIds
+  };
+}
+
 export async function loadHumanAtlasConcept(options = {}) {
   if (!options.manifestUrl) throw new TypeError('manifestUrl is required.');
   if (!options.assetBaseUrl) throw new TypeError('assetBaseUrl is required.');
-  if (typeof options.conceptId !== 'string' || !options.conceptId.trim()) {
-    throw new TypeError('A Human-Atlas concept id is required.');
+  const requestedConceptIds = options.conceptIds ?? options.conceptId;
+  if (!(typeof requestedConceptIds === 'string' ||
+      (Array.isArray(requestedConceptIds) && requestedConceptIds.length)) ||
+      (typeof requestedConceptIds === 'string' && !requestedConceptIds.trim())) {
+    throw new TypeError('One or more Human-Atlas concept ids are required.');
   }
   const atlas = await fetchHumanAtlasManifest(options.manifestUrl, options);
   const edition = options.edition || atlas.sex;
@@ -591,7 +626,7 @@ export async function loadHumanAtlasConcept(options = {}) {
   if (!validation.valid) {
     throw new Error('Invalid Human-Atlas edition contract: ' + validation.errors.join('; '));
   }
-  const selection = getHumanAtlasConcept(atlas, options.conceptId);
+  const selection = getHumanAtlasConcepts(atlas, requestedConceptIds);
   const partsByChunk = new Map();
   for (const part of selection.parts) {
     if (!partsByChunk.has(part.chunk)) partsByChunk.set(part.chunk, []);
@@ -603,8 +638,8 @@ export async function loadHumanAtlasConcept(options = {}) {
   options.onProgress?.({
     stage: 'manifest-ready',
     edition,
-    conceptId: selection.concept.id,
-    conceptName: selection.concept.name,
+    conceptIds: selection.concepts.map(concept => concept.id),
+    conceptNames: selection.concepts.map(concept => concept.name),
     partsTotal: selection.parts.length,
     systems: selection.systems,
     chunksTotal: partsByChunk.size
@@ -620,7 +655,7 @@ export async function loadHumanAtlasConcept(options = {}) {
     options.onProgress?.({
       stage: 'chunk-start',
       edition,
-      conceptId: selection.concept.id,
+      conceptIds: selection.concepts.map(concept => concept.id),
       chunkIndex,
       chunksLoaded: loadedChunks,
       chunksTotal: partsByChunk.size
@@ -637,7 +672,7 @@ export async function loadHumanAtlasConcept(options = {}) {
       options.onProgress?.({
         stage: 'part-ready',
         edition,
-        conceptId: selection.concept.id,
+        conceptIds: selection.concepts.map(concept => concept.id),
         partId: part.id,
         system: part.system,
         partsLoaded: loadedPartsById.size,
@@ -649,7 +684,7 @@ export async function loadHumanAtlasConcept(options = {}) {
     options.onProgress?.({
       stage: 'chunk-ready',
       edition,
-      conceptId: selection.concept.id,
+      conceptIds: selection.concepts.map(concept => concept.id),
       chunkIndex,
       chunksLoaded: loadedChunks,
       chunksTotal: partsByChunk.size
@@ -664,8 +699,9 @@ export async function loadHumanAtlasConcept(options = {}) {
   return {
     atlas,
     edition,
-    concept: selection.concept,
-    conceptId: selection.concept.id,
+    concept: selection.concepts.length === 1 ? selection.concepts[0] : null,
+    concepts: selection.concepts,
+    conceptIds: selection.concepts.map(concept => concept.id),
     systems: selection.systems,
     partCount: loadedParts.length,
     chunkCount: loadedChunks,
