@@ -544,18 +544,26 @@ try {
   assert.equal(await editionSelect.inputValue(),'male');
   await systemSelect.selectOption('nervous');
   await root.locator('[data-human-atlas-system-load]').click();
+  // Do not accept the previous system's success banner or stale model info.
+  // Wait until the viewer reports the requested edition, system and part count.
   await page.waitForFunction(() => {
-    const el = document.querySelector('.hdx-root [data-anatomy-status]');
-    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+    const statusText = document.querySelector('.hdx-root [data-anatomy-status]')?.textContent || '';
+    const infoText = document.querySelector('.hdx-root [data-model-info]')?.textContent || '';
+    return /Human-Atlas-System sichtbar und interaktiv geladen/.test(statusText) &&
+      /Human-Atlas male · nervous/.test(infoText) && /139 Strukturen/.test(infoText);
   }, null, {timeout:120000});
   assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
     'The male nervous system must reload for individual-structure interaction tests.');
+  const nervousInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(nervousInfo, /Human-Atlas male · nervous/);
+  assert.match(nervousInfo, /139 Strukturen/,
+    'The nervous system must expose its 139 manifest-backed source structures, not the previous skeletal viewer count.');
   const structureTools = root.locator('[data-atlas-structure-tools]');
   await structureTools.waitFor({state:'visible',timeout:15000});
   const fullStructureCount = Number((await root.locator('[data-atlas-structure-count]').innerText())
     .match(/(\d+) Treffer von \1 Strukturen/)?.[1] || 0);
-  assert.equal(fullStructureCount, 296,
-    'The pinned male nervous-system manifest must expose all 296 source structures.');
+  assert.equal(fullStructureCount, 139,
+    'The pinned male nervous-system manifest must expose all 139 source structures.')
   const firstPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
   assert.ok(firstPartId, 'Loaded source structures must expose their original part IDs.');
   await root.locator('[data-atlas-structure-search]').fill(firstPartId);
