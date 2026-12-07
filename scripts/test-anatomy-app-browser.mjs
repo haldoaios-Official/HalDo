@@ -436,7 +436,7 @@ try {
     'The concept detail must list every manifest-linked source mesh, not only a count.');
   const conceptMemberIds = await conceptMembers.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-atlas-concept-member')));
   assert.ok(conceptMemberIds.includes(firstPartId), 'The selected source mesh must appear in its FMA concept membership list.');
-  assert.ok((await conceptPanel.innerText()).includes('Im aktuell geladenen System'),
+  assert.ok((await conceptPanel.innerText()).includes('Im aktuellen 3D-Ladeverbund geladen'),
     'Concept membership must distinguish meshes present in the currently loaded system.');
   await root.locator('[data-atlas-structure-search]').fill(conceptName);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
