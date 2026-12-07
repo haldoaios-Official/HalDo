@@ -349,10 +349,10 @@ try {
   await root.locator('[data-atlas-part-isolate]').click();
   const selectedDetails = await root.locator('[data-atlas-selected-structure]').innerText();
   assert.match(selectedDetails, new RegExp('Isoliert: .*' + firstPartId));
-  assert.match(selectedDetails, /FMA-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\\d*/,
+  assert.match(selectedDetails, /FMA-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\d*/,
     'Selected structure details must expose the source FMA concept and its manifest-backed mesh membership.');
   const conceptName = selectedDetails.match(/ · Konzept: (.+) · Meshes im Konzept:/)?.[1];
-  const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\\d*)/)?.[1]);
+  const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\d*)/)?.[1]);
   assert.ok(conceptName && conceptMeshCount > 0, 'The selected source concept must have a name and a positive manifest membership count.');
   await root.locator('[data-atlas-structure-search]').fill(conceptName);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
