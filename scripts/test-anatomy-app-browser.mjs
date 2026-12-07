@@ -120,7 +120,7 @@ try {
     ['Herz','male','cardiac'],
     ['Lunge','male','respiratory'],
     ['Leber','male','digestive'],
-    ['Niere','male','urinary'],
+    ['Niere','female','urinary'],
     ['Magen und Darm','male','digestive'],
     ['Skelett','male','skeletal'],
     ['Muskulatur','male','muscular']
