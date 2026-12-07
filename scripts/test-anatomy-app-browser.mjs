@@ -137,6 +137,21 @@ try {
     assert.equal(await cardSystemSelect.inputValue(),system,
       'The '+label+' learning card must preselect its mapped '+system+' source system.');
   }
+  await systemsTab.click();
+  const organConceptMappings = [
+    ['Gehirn','female','HRA:brain'],
+    ['Herz','male','FMA7088'],
+    ['Lunge','male','FMA7309,FMA7310'],
+    ['Leber','male','FMA7197'],
+    ['Niere','female','HRA:kidney'],
+    ['Magen und Darm','male','FMA7148,FMA7200,FMA7201']
+  ];
+  for (const [label,edition,conceptIds] of organConceptMappings) {
+    const conceptButton = root.locator('[data-atlas-open-concept][data-edition="'+edition+'"][data-concept-ids="'+conceptIds+'"]');
+    const card = conceptButton.locator('..').filter({hasText:label});
+    await card.waitFor({state:'visible',timeout:10000});
+    assert.equal(await conceptButton.getAttribute('data-organ-label'),label);
+  }
   await anatomyTab.click();
 
   const selector = root.locator('[data-model-select]');
@@ -353,6 +368,38 @@ try {
     assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
   }
 
+  // Load a real FMA organ concept whose source meshes span several taxonomy
+  // systems. The heart must load all 83 member meshes from cardiac, muscular,
+  // arterial and venous groups, while fetching only its two referenced chunks.
+  await systemsTab.click();
+  const heartConceptButton = root.locator('[data-atlas-open-concept][data-edition="male"][data-concept-ids="FMA7088"]');
+  await heartConceptButton.locator('..').filter({hasText:'Herz'}).waitFor({state:'visible',timeout:10000});
+  await heartConceptButton.click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen|Organ-Quellkonzept konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  const heartStatus = await status.innerText();
+  assert.match(heartStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
+    'The real multi-system heart concept must load through the existing Three.js viewer: '+heartStatus);
+  const heartInfo = await root.locator('[data-model-info]').innerText();
+  assert.match(heartInfo,/Herz/);
+  assert.match(heartInfo,/heart \\(FMA7088\\)/);
+  assert.match(heartInfo,/83 eindeutige Quell-Meshes/);
+  assert.match(heartInfo,/55\\.930 Dreiecke/);
+  for(const systemId of ['cardiac','muscular','arterial','venous']) {
+    assert.ok(heartInfo.includes(systemId),'The heart concept must report source system '+systemId);
+  }
+  assert.match(heartInfo,/2 SHA-256-geprüfte Chunks/);
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/83 Treffer von 83 Strukturen/);
+  await root.locator('[data-atlas-structure-search]').fill('FJ2417');
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 83 Strukturen/);
+  await root.locator('[data-atlas-part-isolate]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Isoliert: .*FJ2417/);
+  await root.locator('[data-atlas-show-all]').click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 83 Strukturen sind wieder eingeblendet/);
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count()>=1);
+  
   // Verify that a loaded system exposes real source-backed individual structures:
   // searchable by source ID, selectable, isolatable, and restorable.
   await editionSelect.selectOption('male');
@@ -452,11 +499,12 @@ try {
   console.log('PASS All 18 female reference groups load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS Human-Atlas structures can be searched by source ID, selected, isolated and restored.');
   console.log('PASS FMA concept detail lists every manifest-linked mesh, identifies loaded-system membership and supports concept-name search.');
+  console.log('PASS Organ cards map to pinned FMA/HRA concepts; the real 83-mesh heart concept loads across four source systems with SHA-256 verification, search, isolation and restore.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 21/21 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 22/22 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
