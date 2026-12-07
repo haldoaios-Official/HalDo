@@ -3,7 +3,7 @@
 **Auditdatum:** 05.12.2026  
 **Upstream-Projekt:** [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas)  
 **Gepinnter Commit:** `5bb5713aab18d7fe9380c3339eb09f173491ea06`  
-**Status:** Quellen- und Manifest-Audit; die vollständigen Datensätze sind noch nicht in HalDo integriert.
+**Status (07.12.2026):** Quellen-/Manifest-Audit plus technisch integrierter PR-#99-Kandidatenstand. Ausgewählte Systeme und Quellkonzepte werden im bestehenden Einzelmodellviewer bedarfsweise aus der gepinnten Upstream-Revision geladen und per SHA-256 geprüft. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
 
 ## 1. Was tatsächlich in der Quelle liegt
 
@@ -93,24 +93,24 @@ Offizielle Referenzen:
 |---|---|
 | Zusammengesetzte 179-Teil-GLB-Knochenreferenz | Auf `main`; echter Browser-Test für 179/179, Suche, Auswahl, Isolation, Layer und Reset |
 | Pelvis-Quellraum und manueller linker-ASIS-Raycaster | PR #79 Draft; keine echte ASIS-Erfassung vorhanden |
-| Human-Atlas-C1-Einzelstruktur | PR #83 Draft; ein reales Quellmesh als isolierter Test, kein Ganzkörper und keine Registrierung zum 179-GLB-Skelett |
-| Vollständiges männliches Human-Atlas-Profil (2.234 Teile) | Quelle auditiert; noch nicht als vollständiger Datensatz in HalDo gepackt oder im Viewer abgenommen |
-| Weibliches HRA-Profil (1.220 Teile) | Quelle auditiert; Herkunftsgruppen/Abdeckungsunterschiede müssen separat erhalten bleiben; noch nicht in HalDo abgenommen |
+| Human-Atlas-C1-Einzelstruktur | PR #99 Draft; echtes Quellmesh `FJ3176 / FMA12519` (1.114 Vertices, 1.514 Dreiecke) im bestehenden Einzelmodellviewer browsergetestet; isolierte Teststruktur, kein Ganzkörper und keine Registrierung zum 179-GLB-Skelett |
+| Männliche Human-Atlas-Referenz (2.234 Teile) | Alle 15 Quellsysteme laden im Chromium-Test unabhängig; alle 2.234 Quell-Meshes wurden im Daten-Audit dekodiert. Chunks werden zur Laufzeit aus dem gepinnten Upstream geladen, nicht lokal gespiegelt; kein klinisch vollständiges Ganzkörpermodell |
+| Weibliche Human-Atlas-/HRA-Referenz (1.220 Teile) | Alle 18 Referenz-/Herkunftsgruppen laden unabhängig im Chromium-Test; borrowed, donor-muscle und pregnancy bleiben getrennt. Kein unabhängiges vollständiges weibliches Präparat und kein lokales Offline-Paket |
 | Kinder-, Säuglings- und Neugeborenenprofile | In dieser gepinnten Quelle nicht vorhanden; dürfen nicht durch skalierte Erwachsenenmodelle ersetzt werden |
 | Gelenkartikulation, fachliche Landmarken, wissenschaftliche Registrierung | Offen; nur nach realen Mesh-Punkten, Quellenbindung und getrennter fachlicher Prüfung |
 
-Der C1-Test aus PR #83 bleibt absichtlich eine erste technische vertikale Scheibe. Er testet das gepackte Datenformat an einer echten Quellstruktur, nicht die Vollständigkeit des Atlasses.
+Der C1-Test in PR #99 bleibt absichtlich eine erste technische vertikale Scheibe. Er testet das gepackte Datenformat an einer echten Quellstruktur, nicht die Vollständigkeit des Atlasses. Zusätzlich prüft der Browser inzwischen die unabhängige Systemauswahl, die ausgewählten Organ-Quellkonzepte und die Interaktion mit dem vorhandenen Viewer.
 
 ## 6. Nächste technische Lieferstufen für A–Z
 
-1. **Datenpaket vollständig spiegeln:** beide Manifeste und alle 30 rohen Chunk-Dateien mit Source-Revision, Git-Blob-ID, SHA-256, Byte-Länge, Attribution und Lizenznachweis importieren. Gzip-Varianten gegen ihre Roh-Chunks prüfen.
-2. **Profil-/Chunk-Lader:** Chunks bei Bedarf laden, abbrechbar und cachebar; nicht beim OS-Start das gesamte Datenpaket laden. Grenzen, endliche Vertexdaten, Indexbereiche, Bounds und jede Manifestreferenz validieren.
-3. **Männliches Profil:** alle 2.234 Teile aus 15 Chunks mit 15 Layern, Suche, Einzelstruktur-Auswahl, Isolation und sichtbaren Lade-/Fehlerzuständen in einem Browser testen.
-4. **Weibliches Profil:** separate HRA-Koordinaten und Quellen erhalten; 180 männlich abgeleitete Knochen und 76 Spender-Muskeln sichtbar als Ergänzungen markieren und unabhängig schaltbar halten. Keine unbelegte Gleichsetzung mit dem männlichen Körper.
+1. **Offline-Verfügbarkeit entscheiden:** Der aktuelle Kandidat lädt Chunks bedarfsweise aus der exakt gepinnten Upstream-Revision und prüft SHA-256. Ein lokales Offline-Paket wäre ein eigener Folgeschritt: alle 30 Roh-Chunks samt Metadaten/Attribution spiegeln, Gzip-Varianten bytegenau prüfen und Offline-Ladevorgänge browserseitig testen.
+2. **Profil-/Chunk-Lader weiter härten:** Der bedarfsweise Lader, Abbruchpfad, Quellmanifest-Vertrag, endliche Vertexdaten, Indexbereiche und Bounds sind im aktuellen CI geprüft. Als nächste Akzeptanzstufe folgen Offline-Verhalten (falls gefordert), Cache-/Netzfehler-Wiederholung und mobile Speicher-/Performancegrenzen.
+3. **Männliche Referenz fachlich abnehmen:** alle 15 Systeme sind im Browser unabhängig ladbar; noch offen sind eine fachliche Vollständigkeitsprüfung, klinische Eignungsbewertung (nicht beansprucht) und eine gemeinsame, korrekt registrierte Ganzkörperdarstellung.
+4. **Weibliche Referenz fachlich abnehmen:** Die 18 Referenz-/Herkunftsgruppen bleiben getrennt ladbar. Herkunft, 180 männlich abgeleitete borrowed bones, 76 donor-muscle-Teile und acht pregnancy-Strukturen müssen in UI und Dokumentation dauerhaft getrennt bleiben; daraus darf kein unabhängiges vollständiges weibliches Ganzkörperpräparat abgeleitet werden.
 5. **Wissenschaftliche Zuordnung:** FMA-Konzepte, individuelle Mesh-IDs, deutsche/lateinische/englische Benennungen, Quell- und Seitenprovenienz getrennt halten. Cross-Profile-Registrierung nur mit realen anatomischen Korrespondenzen, Fehlermaßen und unabhängiger Review-Freigabe.
 6. **Pädiatrie:** erst ergänzen, wenn echte altersgerechte Quellen und passende Lizenzen vorliegen; niemals aus Erwachsenen durch Skalierung ableiten.
 
-**Freigabegrenze:** Dieses Dokument ist ein Quellen-/Manifest-Audit. Es integriert keine vollständigen Human-Atlas-Chunks in HalDo, behauptet keine vollständige Anatomie und erteilt keine klinische oder anatomische Freigabe. Die Implementierung muss durch reale Browser- und Datenprüfungen nachgewiesen werden.
+**Freigabegrenze:** PR #99 integriert den Adapter und browsergeprüfte Ladepfade in den bestehenden Einzelmodellviewer; es packt die vollständigen 30 Quell-Chunks nicht als Offline-Datensatz in HalDo. Das 179-GLB-Skelett und Human-Atlas bleiben getrennte Quellräume. Es wird keine vollständige, kreuzregistrierte Ganzkörperanatomie und keine klinische Freigabe behauptet. PR #99 bleibt Draft und ist nicht auf `main` veröffentlicht.
 
 ## 7. Parent-Organ-Konzepte und Quellsystem-übergreifende Mesh-Mitgliedschaften
 
