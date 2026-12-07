@@ -479,6 +479,57 @@ try {
   await root.locator('[data-atlas-show-all]').click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Alle 64 Strukturen sind wieder eingeblendet/);
 
+  // Complete the remaining three organ-card concept checks. The brain, liver
+  // and kidney are separate source concepts and must load their own mesh sets
+  // without silently substituting another edition or taxonomy group.
+  for (const conceptCase of [
+    {label:'Gehirn',edition:'female',ids:'HRA:brain',sourceId:'HRA:brain',meshCount:283,systems:['brain']},
+    {label:'Leber',edition:'male',ids:'FMA7197',sourceId:'FMA7197',meshCount:60,systems:['digestive','arterial','venous']},
+    {label:'Niere',edition:'female',ids:'HRA:kidney',sourceId:'HRA:kidney',meshCount:50,systems:['urinary']}
+  ]) {
+    await systemsTab.click();
+    const conceptButton = root.locator(
+      '[data-atlas-open-concept][data-edition="' + conceptCase.edition + '"][data-concept-ids="' + conceptCase.ids + '"]'
+    );
+    await conceptButton.locator('..').filter({hasText:conceptCase.label}).waitFor({state:'visible',timeout:10000});
+    await conceptButton.click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.hdx-root [data-anatomy-status]');
+      return el && /Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen|Organ-Quellkonzept konnte nicht geladen werden/.test(el.textContent || '');
+    }, null, {timeout:120000});
+    const conceptStatus = await status.innerText();
+    assert.match(conceptStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
+      conceptCase.label + ' source concept must load through the existing viewer: ' + conceptStatus);
+    const conceptInfo = await root.locator('[data-model-info]').innerText();
+    assert.ok(conceptInfo.includes(conceptCase.sourceId),
+      conceptCase.label + ' must identify the exact pinned source concept.');
+    assert.match(conceptInfo,new RegExp(conceptCase.meshCount + ' eindeutige Quell-Meshes'),
+      conceptCase.label + ' must render every unique source mesh declared by its concept.');
+    for (const systemId of conceptCase.systems) {
+      assert.ok(conceptInfo.includes(systemId),
+        conceptCase.label + ' must report its actual source system ' + systemId);
+    }
+    assert.match(conceptInfo,/\\d+ SHA-256-geprüfte Chunks/,
+      conceptCase.label + ' must report the integrity-verified chunks that were loaded.');
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      new RegExp(conceptCase.meshCount + ' Treffer von ' + conceptCase.meshCount + ' Strukturen'));
+    const firstConceptPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
+    assert.ok(firstConceptPartId,conceptCase.label + ' must expose original source part IDs.');
+    await root.locator('[data-atlas-structure-search]').fill(firstConceptPartId);
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      new RegExp('1 Treffer von ' + conceptCase.meshCount + ' Strukturen'));
+    await root.locator('[data-atlas-part-isolate]').click();
+    assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
+      new RegExp('Isoliert: .*' + firstConceptPartId));
+    await root.locator('[data-atlas-show-all]').click();
+    assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
+      new RegExp('Alle ' + conceptCase.meshCount + ' Strukturen sind wieder eingeblendet'));
+    assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
+    console.log('PASS ' + conceptCase.label + ' source concept loads ' + conceptCase.meshCount +
+      ' unique manifest-linked meshes from ' + conceptCase.systems.join(', ') +
+      ' with SHA-256 verification, search, isolation and show-all restoration.');
+  }
+
   // Verify that a loaded system exposes real source-backed individual structures:
   // searchable by source ID, selectable, isolatable, and restorable.
   // The edition is already male. Re-selecting it fires an async change handler
@@ -591,11 +642,12 @@ try {
   console.log('PASS Organ cards map to pinned FMA/HRA concepts; the real 83-mesh heart loads across four source systems.');
   console.log('PASS Both lungs load 280 unique meshes across three source systems and four SHA-256-verified chunks.');
   console.log('PASS Stomach/small/large intestine load 64 unique meshes; shared FJ2599 is deduplicated and rendered once.');
+  console.log('PASS Brain, liver and kidney concepts load source-backed meshes with edition provenance, SHA-256 verification and interaction checks.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 24/24 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 27/27 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
