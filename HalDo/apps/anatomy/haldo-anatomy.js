@@ -136,6 +136,7 @@
             </div>
             <p class="hdx-muted" data-atlas-structure-count aria-live="polite">Noch kein Human-Atlas-System geladen.</p>
             <p class="hdx-muted" data-atlas-selected-structure aria-live="polite">Keine Einzelstruktur ausgewählt.</p>
+            <div class="hdx-card" data-atlas-concept-members hidden aria-label="FMA Konzept Mesh-Mitgliedschaften"><strong data-atlas-concept-title></strong><div data-atlas-concept-member-list></div></div>
             <div data-atlas-structure-list></div>
           </section>`;
           populateHumanAtlasSystems('male');
@@ -335,6 +336,26 @@
         }).join('');
         if(!shown.length)list.innerHTML='<p class="hdx-muted">Keine passende Struktur in diesem geladenen System gefunden.</p>';
       }
+      function renderAtlasConceptMembers(part,concept){
+        const state=viewer;
+        const panel=root.querySelector('[data-atlas-concept-members]');
+        const title=root.querySelector('[data-atlas-concept-title]');
+        const list=root.querySelector('[data-atlas-concept-member-list]');
+        if(!panel||!title||!list)return;
+        const elements=Array.isArray(concept?.elements)?concept.elements:[];
+        if(!elements.length){panel.hidden=true;list.textContent='';return;}
+        const metadata=state?.atlasPartMetadata||new Map();
+        const loadedIds=new Set((state?.atlasParts||[]).map(item=>item.part.id));
+        title.textContent='FMA '+part.conceptId+' · '+(concept.name||'Quellkonzept ohne Namen')+' · '+elements.length+' Meshes im Quellkonzept';
+        list.innerHTML=elements.map(id=>{
+          const member=metadata.get(id);
+          const label=member?.name||'Name nicht im Manifest gefunden';
+          const system=member?.system||'System nicht angegeben';
+          const status=loadedIds.has(id)?'Im aktuell geladenen System':'Außerhalb des aktuell geladenen Systems';
+          return '<div class="hdx-muted" data-atlas-concept-member="'+esc151(id)+'" style="padding:4px 0;border-bottom:1px solid rgba(160,180,210,.12)">'+esc151(label)+' · Quell-ID: '+esc151(id)+' · System: '+esc151(system)+' · '+status+'</div>';
+        }).join('');
+        panel.hidden=false;
+      }
       function selectAtlasPart(partId,isolate=false){
         const state=viewer;
         const entry=state?.atlasParts?.find(item=>item.part.id===partId);
@@ -354,6 +375,7 @@
         const conceptName=concept?.name||'Quellkonzept ohne Namen';
         const conceptParts=Array.isArray(concept?.elements)?concept.elements.length:0;
         if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · Quell-ID: '+entry.part.id+' · FMA-ID: '+entry.part.conceptId+' · Konzept: '+conceptName+' · Meshes im Konzept: '+conceptParts;
+        renderAtlasConceptMembers(entry.part,concept);
       }
       function showAllAtlasParts(){
         const state=viewer;
@@ -364,6 +386,8 @@
         if(search)search.value='';
         const selected=root.querySelector('[data-atlas-selected-structure]');
         if(selected)selected.textContent='Alle '+state.atlasParts.length+' Strukturen sind wieder eingeblendet. Keine Einzelstruktur ausgewählt.';
+        const conceptPanel=root.querySelector('[data-atlas-concept-members]');
+        if(conceptPanel)conceptPanel.hidden=true;
         renderAtlasStructureList('');
       }
 
@@ -428,6 +452,9 @@
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
           state.atlasConcepts=new Map((result.atlas?.concepts||[]).map(concept=>[concept.id,concept]));
+          state.atlasPartMetadata=new Map((result.atlas?.parts||[]).map(part=>[part.id,part]));
+          const conceptPanel=root.querySelector('[data-atlas-concept-members]');
+          if(conceptPanel)conceptPanel.hidden=true;
           const tools=root.querySelector('[data-atlas-structure-tools]');
           if(tools)tools.hidden=false;
           const search=root.querySelector('[data-atlas-structure-search]');
