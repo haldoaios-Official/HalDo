@@ -553,7 +553,7 @@ try {
   const structureTools = root.locator('[data-atlas-structure-tools]');
   await structureTools.waitFor({state:'visible',timeout:15000});
   const fullStructureCount = Number((await root.locator('[data-atlas-structure-count]').innerText())
-    .match(/(\\d+) Treffer von \\1 Strukturen/)?.[1] || 0);
+    .match(/(\d+) Treffer von \1 Strukturen/)?.[1] || 0);
   assert.equal(fullStructureCount, 296,
     'The pinned male nervous-system manifest must expose all 296 source structures.');
   const firstPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
