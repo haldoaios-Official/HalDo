@@ -521,7 +521,8 @@ for (const sourceCase of sourceManifestCases) {
     const digestive = getHumanAtlasConcepts(sourceManifest, ['FMA7148', 'FMA7200', 'FMA7201']);
     assert.equal(digestive.parts.length, 64,
       'Stomach and intestine concepts must be deduplicated by actual source part id');
-    assert.deepEqual(digestive.overlapPartIds, [digestive.overlapPartIds[0]]);
+    assert.deepEqual(digestive.overlapPartIds, ['FJ2599'],
+      'The Ileocecal junction shared by the small/large intestine parent concepts must be rendered only once');
     assert.equal(digestive.overlapPartIds.length, 1);
     assert.deepEqual(digestive.systems, ['digestive']);
   } else {
