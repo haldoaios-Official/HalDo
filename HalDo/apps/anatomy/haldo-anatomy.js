@@ -28,15 +28,17 @@
       'models/adult_male/c2.glb',
       'models/adult_male/c3.glb'
     ];
+    // Links target source taxonomy groups, not individual organ meshes.
+    // The female reference has a dedicated brain group; male nervous is broader.
     const organInfo=[
-      ['🧠','Gehirn','Zentrales Nervensystem und Steuerung'],
-      ['🫀','Herz','Kreislauf und Pumpfunktion'],
-      ['🫁','Lunge','Atmung und Gasaustausch'],
-      ['🧬','Leber','Stoffwechsel und Entgiftung'],
-      ['💧','Niere','Filtration und Flüssigkeitshaushalt'],
-      ['🥼','Magen und Darm','Verdauung und Nährstoffaufnahme'],
-      ['🦴','Skelett','Knochen, Gelenke und Stabilität'],
-      ['💪','Muskulatur','Bewegung und Kraft']
+      ['🧠','Gehirn','Zentrales Nervensystem und Steuerung','female','brain','Weibliche Referenz · brain'],
+      ['🫀','Herz','Kreislauf und Pumpfunktion','male','cardiac','Männliche Referenz · cardiac'],
+      ['🫁','Lunge','Atmung und Gasaustausch','male','respiratory','Männliche Referenz · respiratory'],
+      ['🧬','Leber','Stoffwechsel und Entgiftung','male','digestive','Männliche Referenz · digestive'],
+      ['💧','Niere','Filtration und Flüssigkeitshaushalt','male','urinary','Männliche Referenz · urinary'],
+      ['🥼','Magen und Darm','Verdauung und Nährstoffaufnahme','male','digestive','Männliche Referenz · digestive'],
+      ['🦴','Skelett','Knochen, Gelenke und Stabilität','male','skeletal','Männliche Referenz · skeletal'],
+      ['💪','Muskulatur','Bewegung und Kraft','male','muscular','Männliche Referenz · muscular']
     ];
 
     function open(initialTab='overview'){
@@ -52,7 +54,7 @@
     function mount(id,initialTab='overview'){
       const root=document.getElementById(id);
       if(!root)return;
-      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null;
+      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null;
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
@@ -139,10 +141,12 @@
             <div class="hdx-card" data-atlas-concept-members hidden aria-label="FMA Konzept Mesh-Mitgliedschaften"><strong data-atlas-concept-title></strong><div data-atlas-concept-member-list></div></div>
             <div data-atlas-structure-list></div>
           </section>`;
-          populateHumanAtlasSystems('male');
+          const preferred=pendingAtlasSelection;
+          pendingAtlasSelection=null;
+          populateHumanAtlasSystems(preferred?.edition||'male',preferred?.system||null);
           requestAnimationFrame(()=>initViewer());
         }else if(tab==='systems'){
-          panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p></div>`).join('')}</div><div class="hdx-banner"><strong>Hinweis</strong><br><span class="hdx-muted">Diese Organ-Karten sind derzeit Lerntexte, keine 3D-Organmodelle. Der 3D-Bestand umfasst nur ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle; eine vollständige Ganzkörper-, Organ- oder Weichteilanatomie ist noch nicht integriert.</span></div>`;
+          panel.innerHTML=`<div class="hdx-grid">${organInfo.map(o=>`<div class="hdx-card"><h3>${o[0]} ${o[1]}</h3><p class="hdx-muted">${o[2]}</p><p class="hdx-muted">Quellgruppe: ${o[5]}</p><button class="hdx-btn" data-atlas-open-system data-edition="${o[3]}" data-system="${o[4]}">3D-Quellstrukturen auswählen</button></div>`).join('')}</div><div class="hdx-banner"><strong>Wichtiger Hinweis</strong><br><span class="hdx-muted">Diese Karten sind Lerntexte und keine einzelnen 3D-Organmodelle. Die Schaltfläche öffnet die zugeordnete, quellengestützte Human-Atlas-Systemgruppe zur Auswahl; sie behauptet nicht, dass daraus ein isoliertes Organmodell entsteht. Die vollständige Ganzkörper- und Weichteilanatomie ist noch nicht integriert.</span></div>`;
         }else{
           panel.innerHTML=`<div class="hdx-card"><h3>🚨 Notfall</h3><p>Bei akuter Lebensgefahr in Deutschland/EU: <strong>112</strong>.</p><p>Bei Bewusstlosigkeit und fehlender normaler Atmung: Notruf absetzen, Wiederbelebung beginnen und den Anweisungen der Leitstelle folgen.</p><p class="hdx-muted">Diese Übersicht ersetzt keine Erste-Hilfe-Ausbildung oder professionelle medizinische Versorgung.</p></div>`;
         }
@@ -291,7 +295,7 @@
           console.error('HalDo Human-Atlas C1 load:',error);
         }
       }
-      async function populateHumanAtlasSystems(edition='male'){
+      async function populateHumanAtlasSystems(edition='male',preferredSystem=null){
         const select=root.querySelector('[data-human-atlas-system]');
         if(!select)return;
         try{
@@ -299,7 +303,11 @@
           const adapter=await import(adapterUrl);
           const systems=adapter.HUMAN_ATLAS_EDITIONS[edition]?.systems||[];
           select.innerHTML=systems.map(system=>'<option value="'+esc151(system)+'">'+esc151(system)+'</option>').join('');
-          select.value=systems.includes('skeletal')?'skeletal':(systems[0]||'');
+          select.value=preferredSystem&&systems.includes(preferredSystem)
+            ?preferredSystem
+            :(systems.includes('skeletal')?'skeletal':(systems[0]||''));
+          const editionSelect=root.querySelector('[data-human-atlas-edition]');
+          if(editionSelect)editionSelect.value=edition;
         }catch(error){
           setStatus('Human-Atlas-Systemliste konnte nicht geladen werden: '+(error.message||error),'error');
         }
@@ -564,6 +572,10 @@
 
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
+        if(b.hasAttribute('data-atlas-open-system')){
+          pendingAtlasSelection={edition:b.getAttribute('data-edition'),system:b.getAttribute('data-system')};
+          tab='anatomy';renderTab();return;
+        }
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
