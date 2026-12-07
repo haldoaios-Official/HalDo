@@ -66,10 +66,13 @@ try {
   const appWelcome = page.locator('#haldo-v161-welcome .h161-button');
   await appWelcome.waitFor({state:'visible',timeout:10000});
   await appWelcome.click();
+  // The app welcome marks its exit synchronously; app creation follows after
+  // the overlay's 460 ms removal timer. Wait for the real exit state here, then
+  // let the subsequent assembledRoot assertion verify that the app opened.
   await page.waitForFunction(() => {
     const overlay = document.getElementById('haldo-v161-welcome');
-    return !overlay || getComputedStyle(overlay).opacity === '0';
-  }, null, {timeout:10000});
+    return !overlay || overlay.classList.contains('h161-leaving');
+  }, null, {timeout:5000});
 
   // The canonical app route now opens the assembled source-space skeleton.
   // Its root is intentionally distinct from the legacy single-model viewer.
