@@ -181,6 +181,7 @@ try {
   await page.evaluate(() => {
     const base = document.createElement('base');
     base.href = window.location.origin + '/HalDo/';
+    base.dataset.haldoTestPagesBase = 'true';
     document.head.prepend(base);
   });
 
@@ -530,6 +531,13 @@ try {
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(), /139 Treffer von 139 Strukturen/);
   assert.equal(await root.locator('[data-atlas-part-select]').count(), 100,
     'The restored unfiltered list must render its documented first 100 entries.');
+
+  // The /HalDo/ base override is only needed for the Atlas path checks above.
+  // Restore the original root-relative test environment before the pre-existing
+  // local GLB replacement and error-recovery checks.
+  await page.evaluate(() => {
+    document.querySelector('base[data-haldo-test-pages-base]')?.remove();
+  });
 
   const firstModelPath = await selector.inputValue();
   const secondModelPath = await selector.locator('option').nth(1).getAttribute('value');
