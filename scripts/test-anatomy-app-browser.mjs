@@ -212,6 +212,31 @@ try {
   assert.match(maleSkeletalInfo, /9 geprüfte Chunks/);
   assert.match(maleSkeletalInfo, /SHA-256 verifiziert/);
 
+  // Complete the remaining eight male source taxonomy groups. Expected part
+  // counts are pinned to atlas.json at HUMAN_ATLAS_SOURCE_REVISION.
+  const remainingMaleSystems = [
+    ['arterial', 639], ['connective', 40], ['endocrine', 4],
+    ['integumentary', 5], ['lymphatic', 3], ['muscular', 402],
+    ['reproductive', 12], ['venous', 404]
+  ];
+  for (const [systemId, expectedParts] of remainingMaleSystems) {
+    await systemSelect.selectOption(systemId);
+    await root.locator('[data-human-atlas-system-load]').click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.hdx-root [data-anatomy-status]');
+      return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+    }, null, {timeout:120000});
+    const maleStatus = await status.innerText();
+    assert.match(maleStatus, /Human-Atlas-System sichtbar und interaktiv geladen/,
+      'The complete male ' + systemId + ' system must load. Status: ' + maleStatus);
+    const maleInfo = await root.locator('[data-model-info]').innerText();
+    assert.match(maleInfo, new RegExp('Human-Atlas male · ' + systemId));
+    assert.match(maleInfo, new RegExp(expectedParts + ' Strukturen'));
+    assert.match(maleInfo, /[1-9][0-9]* geprüfte Chunks/);
+    assert.match(maleInfo, /SHA-256 verifiziert/);
+    assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
+  }
+
   await editionSelect.selectOption('female');
   await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
   await systemSelect.locator('option[value="donor-muscle"]').waitFor({state:'attached',timeout:15000});
@@ -273,6 +298,34 @@ try {
   assert.match(pregnancyInfo, /[1-9][0-9]* Strukturen/);
   assert.match(pregnancyInfo, /SHA-256 verifiziert/);
 
+  // Cover every remaining female reference taxonomy group independently.
+  // Counts are pinned to atlas-female.json at the same source revision; these
+  // remain reference groups and are not merged into the male edition.
+  const remainingFemaleSystems = [
+    ['arterial', 53], ['brain', 283], ['cardiac', 14],
+    ['connective', 76], ['digestive', 84], ['integumentary', 20],
+    ['lymphatic', 14], ['muscular', 16], ['nervous', 33],
+    ['reproductive', 38], ['respiratory', 70], ['sensory', 46],
+    ['urinary', 87], ['venous', 57]
+  ];
+  for (const [systemId, expectedParts] of remainingFemaleSystems) {
+    await systemSelect.selectOption(systemId);
+    await root.locator('[data-human-atlas-system-load]').click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.hdx-root [data-anatomy-status]');
+      return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+    }, null, {timeout:120000});
+    const femaleStatus = await status.innerText();
+    assert.match(femaleStatus, /Human-Atlas-System sichtbar und interaktiv geladen/,
+      'The female reference ' + systemId + ' group must load independently. Status: ' + femaleStatus);
+    const femaleInfo = await root.locator('[data-model-info]').innerText();
+    assert.match(femaleInfo, new RegExp('Human-Atlas female · ' + systemId));
+    assert.match(femaleInfo, new RegExp(expectedParts + ' Strukturen'));
+    assert.match(femaleInfo, /[1-9][0-9]* geprüfte Chunks/);
+    assert.match(femaleInfo, /SHA-256 verifiziert/);
+    assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
+  }
+
   await editionSelect.selectOption('male');
   await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
 
@@ -322,11 +375,13 @@ try {
   console.log('PASS Female skeletal system loads: 65 structures / 2 verified chunks.');
   console.log('PASS Female donor-muscle loads separately: 76 structures / 2 verified chunks.');
   console.log('PASS Female borrowed bones load separately: 180 structures / 1 verified chunk.');
+  console.log('PASS All 15 male source systems load independently with pinned manifest counts and SHA-256 verification.');
+  console.log('PASS All 18 female reference groups load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 16/16 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 17/17 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
