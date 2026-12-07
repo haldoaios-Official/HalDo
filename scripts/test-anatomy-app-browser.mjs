@@ -364,6 +364,32 @@ try {
   assert.ok(conceptMemberIds.includes(firstPartId), 'The selected source mesh must appear in its FMA concept membership list.');
   assert.ok((await conceptPanel.innerText()).includes('Im aktuell geladenen System'),
     'Concept membership must distinguish meshes present in the currently loaded system.');
+  const pinnedManifestResponse = await fetch('https://raw.githubusercontent.com/slorksmo/Human-Atlas/5bb5713aab18d7fe9380c3339eb09f173491ea06/public/models/atlas.json');
+  assert.equal(pinnedManifestResponse.ok, true, 'Pinned male manifest must be available for cross-system concept-member test.');
+  const pinnedManifest = await pinnedManifestResponse.json();
+  const partById = new Map(pinnedManifest.parts.map(part => [part.id, part]));
+  const crossSystemCandidate = pinnedManifest.parts.find(part => part.system === 'nervous' &&
+    pinnedManifest.concepts.find(concept => concept.id === part.conceptId)?.elements.some(id => partById.get(id)?.system !== 'nervous'));
+  assert.ok(crossSystemCandidate, 'Pinned manifest must contain a nervous-system concept with a member in another source system.');
+  const crossConcept = pinnedManifest.concepts.find(concept => concept.id === crossSystemCandidate.conceptId);
+  const targetMemberId = crossConcept.elements.find(id => partById.get(id)?.system !== 'nervous');
+  const targetMember = partById.get(targetMemberId);
+  await root.locator('[data-atlas-structure-search]').fill(crossSystemCandidate.id);
+  await root.locator('[data-atlas-part-select="'+crossSystemCandidate.id+'"]').click();
+  const targetMemberRow = root.locator('[data-atlas-concept-member="'+targetMemberId+'"]');
+  await targetMemberRow.locator('[data-atlas-member-load]').click();
+  await page.waitForFunction(({partId,system}) => {
+    const status = document.querySelector('.hdx-root [data-anatomy-status]');
+    const selected = document.querySelector('.hdx-root [data-atlas-selected-structure]');
+    const info = document.querySelector('.hdx-root [data-model-info]');
+    return status && /Human-Atlas-System sichtbar und interaktiv geladen/.test(status.textContent||'') &&
+      selected && selected.textContent.includes('Quell-ID: '+partId) &&
+      info && info.textContent.includes('· '+system+' ·');
+  }, {partId:targetMemberId,system:targetMember.system}, {timeout:60000});
+  assert.equal(await root.locator('[data-human-atlas-system]').inputValue(), targetMember.system,
+    'Loading a concept member must switch to the exact source taxonomy system.');
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(), new RegExp('Quell-ID: '+targetMemberId),
+    'The requested off-system source mesh must be selected after its verified system loads.');
   await root.locator('[data-atlas-structure-search]').fill(conceptName);
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
     new RegExp(conceptMeshCount + ' Treffer von 139 Strukturen'),
@@ -425,11 +451,12 @@ try {
   console.log('PASS All 18 female reference groups load independently with pinned manifest counts and SHA-256 verification.');
   console.log('PASS Human-Atlas structures can be searched by source ID, selected, isolated and restored.');
   console.log('PASS FMA concept detail lists every manifest-linked mesh, identifies loaded-system membership and supports concept-name search.');
+  console.log('PASS FMA concept members outside the loaded system switch to their source system, verify integrity and become selected meshes.');
   console.log('PASS Female pregnancy reference group loads with SHA-256 verification.');
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 19/19 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 20/20 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
