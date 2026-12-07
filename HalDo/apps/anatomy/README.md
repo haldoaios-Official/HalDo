@@ -76,3 +76,18 @@ Der bisherige Audit weist keine expliziten Einheiten für den Schädel-/Knochenq
 - Der C1-Koordinatenvertrag kennzeichnet die vorbereitete Umrechnung ausdrücklich als noch nicht mit dem 179-GLB-Skelett kreuzregistriert. Eine gemeinsame Transformationsmatrix wird nicht behauptet oder angewendet.
 - scripts/test-human-atlas-adapter.mjs und scripts/audit-human-atlas-chunks.mjs prüfen Quellmanifeste, Dekodierung, Grenzen, Roh-/Gzip-Äquivalenz und Prüfsummen. Der Browser-Test prüft die Einbindung in denselben HalDo-Viewer.
 - Herkunft und Lizenzangaben stehen in HalDo/apps/anatomy/models/human-atlas/ATTRIBUTION.md. Die Quellenabdeckung und ihre Grenzen sind in docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md dokumentiert.
+
+## Quellkonzept-Ansichten für Organe – Kandidatenstand in PR #99
+
+Die Organkarten bieten für sechs Bereiche zusätzlich „3D-Quellkonzept laden“. Diese Ansicht ist kein einzelnes, künstlich zusammengefügtes Organ-Mesh: Sie lädt die im gepinnten Quellmanifest aufgeführten Mesh-Mitglieder des FMA-/HRA-Konzepts, gruppiert nach echter Quell-ID. Ein Quellkonzept kann Meshes aus mehreren Quellsystemen enthalten.
+
+- Gehirn: weibliche HRA-Referenz, `HRA:brain` (283 Mesh-Mitglieder).
+- Herz: männliche BodyParts3D-Referenz, `FMA7088` (83 Mesh-Mitglieder aus cardiac, muscular, arterial und venous).
+- Lunge: `FMA7309` + `FMA7310` (rechte und linke Lunge, zusammen 280 eindeutige Meshes aus respiratory, arterial und venous).
+- Leber: `FMA7197` (60 Mesh-Mitglieder aus digestive, arterial und venous).
+- Niere: weibliche HRA-Referenz, `HRA:kidney` (50 Mesh-Mitglieder).
+- Magen und Darm: `FMA7148`, `FMA7200` und `FMA7201` (64 eindeutige Meshes; die gemeinsame Ileocecal Junction `FJ2599` wird nur einmal dargestellt).
+
+Der Adapter `getHumanAtlasConcept(s)` liest die exakte `concept.elements`-Mitgliedschaft aus dem gepinnten Manifest. `loadHumanAtlasConcept` lädt die benötigten Chunks jeweils nur einmal, prüft die gepinnten SHA-256-Digests und gibt alle tatsächlichen Quellsysteme zurück. Überlappende Konzeptmitgliedschaften werden anhand der originalen Part-ID dedupliziert. Fehlende Konzepte, Quellteile oder Prüfsummen führen zu einem sichtbaren Fehler statt zu einer unvollständigen Erfolgsanzeige.
+
+**Nachweisgrenze:** Die Konzeptzahlen und Quellsystemzuordnungen sind gegen die gepinnten Originalmanifeste geprüft. Der Browser-Abnahmetest für den Herz-Verbund prüft zusätzlich 83 tatsächlich geladene Meshes, 55.930 Dreiecke, zwei SHA-256-geprüfte Chunks sowie Suche, Isolation und Wiederherstellung. Die anderen Organ-Konzepte sind in diesem Stand auf Manifestmitgliedschaft geprüft, aber nicht sämtlich als vollständiger Geometrieverbund im Browser abgenommen. Keine dieser Ansichten ist mit der lokalen 179-GLB-Knochenreferenz kreuzregistriert oder als klinisch vollständiges Organmodell freigegeben.
