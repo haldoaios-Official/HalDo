@@ -178,4 +178,13 @@ Die neue Eingabevorlage `models/registration/skull-c1-landmark-annotations.templ
 
 Der neue Solver `scripts/solve-anatomy-landmark-registration.mjs` verwendet einen starren Horn-Quaternion-Fit ohne Skalierung oder Spiegelung. Er akzeptiert nur manuell annotierte, fachlich bestätigte, nicht kollineare Landmarkenpaare mit nachvollziehbaren Messmethoden und explizit belegten, identischen Einheiten. Die Matrix wird als prüfpflichtiger Kandidat ausgegeben, nicht gespeichert oder angewendet.
 
-Der zugehörige CI-Test verwendet ausschließlich ein synthetisches Fixture mit bekannter mathematischer Transformation. Er belegt die Rechenimplementierung und Fail-closed-Eingaben, nicht die Anatomie oder die tatsächlichen Koordinaten der HalDo-GLBs. Solange die Einheiten nicht aus den realen Quellen belegt sind, bleibt die reale Registrierung blockiert.
+Der zugehörige CI-Test verwendet ausschließlich ein synthetisches Fixture mit bekannter mathematischer Transformation. Er belegt die Rechenimplementierung und Fail-closed-Eingaben, nicht die Anatomie oder die tatsächlichen Koordinaten der HalDo-GLBs. Die Format-Einheiten sind durch den nachfolgenden 179-Dateien-Audit belegt; die reale Registrierung bleibt wegen fehlender echter Landmarkkoordinaten und fachlich bestätigter Korrespondenzen blockiert.
+
+
+## 11. Nachtrag: vollständiger glTF-2.0-Format-Einheiten-Audit (08.12.2026)
+
+Der spätere CI-Audit für `models/skeleton-catalog.json` hat alle 179 dort katalogisierten GLB-Dateien einzeln geprüft. Für jede Datei wurden GLB-Kennung, Container-Version 2, deklarierte Dateilänge, vollständiger Chunk-Aufbau, erster JSON-Chunk, `asset.version: 2.0` und die exakte Git-Blob-SHA-1 gegen den Katalog kontrolliert. Der Einheiten-Testschritt wurde im A–Z-Workflow #791 erfolgreich abgeschlossen.
+
+Nach Khronos glTF 2.0 §3.4 sind lineare Distanzen in diesen 179 exakt gepinnten Dateien in Metern (m) ausgedrückt. Der Nachweis ist nun im `profile.unit`, `profile.unitEvidence` und `profile.unitEvidenceUrl` des Skelettkatalogs festgehalten und im regionalen Landmarkenplan über den aktualisierten Katalog-Blob gepinnt. Er ersetzt für diese 179 Dateien den früheren offenen Status zur Format-Einheit.
+
+Dieser Formatvertrag ist keine unabhängige anatomische Größenkalibrierung. Er klärt weder die Herkunft der anatomischen Skalierung noch Achsenrichtungen, Händigkeit, Ursprung, gebackene Node-Transformationen, Gelenkpassung oder die Registrierung zwischen dem Schädel-Quellraum, dem Körperrahmen und Human-Atlas. Die Schädel- und Körperquellräume bleiben getrennt. Es werden weiterhin keine Landmarkenzentren aus Bounding-Boxen abgeleitet und keine Transformationsmatrix wird geschätzt oder angewendet.
