@@ -4,7 +4,7 @@
 
 **Two source pipelines are technically loadable in their own viewers. A shared anatomical coordinate registration between them is NOT established. No cross-source transform is approved.**
 
-This audit records the code and CI evidence for PR #99. The latest code verification is for head `a2b32f8da330b5a1740c55fdadaf3790dbcdf63b` against base `68b52bf6d28190fb8d7da317d83b81019a4c9315`; the PR remains open and Draft. The 08.12.2026 workflow runs tested the PR merge checkout `f8d74e2dab01b301771b7ac2dbc116fe1cb3403c`. This is a technical source review, not an anatomical or clinical certification.
+This audit records the code and CI evidence for PR #99. The verified PR head is `506d5d4e4fb05c5929b4c8c0551d9dea761ca667` against base `68b52bf6d28190fb8d7da317d83b81019a4c9315`; PR #99 remains open, Draft and unmerged. The 08.12.2026 Human-Atlas source manifest workflow [#47980225326](https://github.com/haldoaios-Official/HalDo/actions/runs/47980225326) and HalDo App Inventory / A–Z workflow [#47980225269](https://github.com/haldoaios-Official/HalDo/actions/runs/47980225269) completed successfully against this PR head. The inventory workflow's push-only GitHub Pages deployment smoke test was skipped for this pull request. This is a technical source review, not an anatomical or clinical certification.
 
 ## 1. Source A — assembled 179-GLB bone reference
 
@@ -117,6 +117,8 @@ The regional geometry audit now handles regular accessors, sparse accessors and 
 
 The same test pins all 20 asset paths, byte lengths and Git blob SHAs against the skeleton catalog and verifies that all 36 candidate landmarks remain `coordinate: null`, with no measurement method, mesh annotation or reviewer. The plan status stays `annotation_pending_no_coordinates_or_registration`, `applicationAllowed` remains false and no transform is solved or applied. Manual mesh annotation and independent anatomical review are still required.
 
+The 20 regional plan assets are individually verified as GLB 2.0 containers with `asset.version: 2.0` and exact catalog-pinned SHA-1 blob identities. Under glTF 2.0 §3.4, their linear coordinate units are metres. This is recorded in the plan's `sourceSnapshot.unitStatement` and exported with raw surface observations. The UI and export explicitly scope this unit evidence to those 20 plan assets; it does not claim independent anatomical size calibration or extend the unit audit to all 179 GLBs.
+
 The male nervous-system manifest count is 139 parts. The current browser run confirms that the complete male nervous system loads with SHA-256 verification; the separate 139 count comes from the pinned manifest contract, not from an independent claim that all 139 structures have been individually reviewed anatomically.
 
 The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance. This evidence proves pinned-source integrity, mesh decoding, selected-system loading and the stated browser interactions. It does not prove a unified coordinate frame, clinical completeness, or a full-body anatomical certification. The GitHub Pages live deployment smoke test is not established by these PR workflow results; the workflow's live smoke step is push-only and was not executed for this PR.
@@ -132,7 +134,7 @@ The coordinate-frame tests additionally require the complete 16-value matrix, ex
 
 ## 4. What is still unknown or unproven
 
-1. A formally declared unit, axis directions, handedness and origin for the Open3Dmodel-derived 179-GLB package itself, independent of its meter-like accessor bounds. The Human-Atlas C1 prepared-frame contract is now recorded; this missing metadata concerns the independent 179-GLB source.
+1. A single consolidated source-unit/provenance record for the entire Open3Dmodel-derived 179-GLB package is still absent. The two exact `skull.glb` / `c1_atlas.glb` assets and the 20 GLBs pinned by the regional pelvis/shoulder/lower-extremity plan are individually checked as GLB 2.0; for those exact files, glTF 2.0 §3.4 defines linear distances in metres. This format-unit evidence does not independently calibrate anatomical scale and does not automatically cover the other GLBs in the 179-part collection. Axis directions, handedness, origin and per-asset transform provenance still need a consolidated source audit.
 2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check. The isolated HalDo C1 package now records the BodyParts3D v4 axis/offset expression and source revision; the HRA stage shift and the 179-GLB source frame still require their own independently pinned metadata and audit.
 3. Landmark identities that are anatomically homologous across the two current HalDo source packages, with XYZ coordinates measured on actual source meshes and their provenance.
 4. A reviewed transformation and its residual/error report. No matrix, scale factor, translation, or reflection between the two current packages is inferred or supplied by this audit.
