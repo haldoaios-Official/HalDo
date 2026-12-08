@@ -86,8 +86,10 @@ try{
   'Every witness edge and opposing face must be independently resolved against the loaded GLTF primitives.');
  const negativeBindingChecks=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&window.__HALDO_ANATOMY_TEST_API__.runWitnessBindingNegativeChecks());
  assert.ok(negativeBindingChecks,'Test-only runtime witness regression hook must be available.');
- assert.equal(negativeBindingChecks.associationRejected,true,'A mutated runtime Node/Mesh/Primitive association must fail closed.');
- assert.match(negativeBindingChecks.associationFailure,/^runtime-source-association-mismatch:/);
+ for(const [field] of [['node'],['mesh'],['primitive'],['path']]){
+  assert.equal(negativeBindingChecks[field+'Rejected'],true,'A mutated runtime '+field+' association must fail closed.');
+  assert.match(negativeBindingChecks[field+'Failure'],/^runtime-source-association-mismatch:/);
+ }
  assert.equal(negativeBindingChecks.coordinateRejected,true,'A source triangle with altered coordinates must fail closed.');
  assert.match(negativeBindingChecks.coordinateFailure,/^runtime-coordinate-mismatch:/);
  assert.equal(negativeBindingChecks.invalidIndexRejected,true,'A negative global triangle index must fail closed.');
