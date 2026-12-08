@@ -1087,7 +1087,8 @@ function buildWorldSurface(assetId){
     const m=node.worldMatrix;
     const primitives=geometry.primitivePositions.filter(item=>item.meshIndex===node.meshIndex);
     assert.ok(primitives.length>0,assetId+' transformed mesh node must have decoded primitives.');
-    for(const primitive of primitives){
+    for(let primitiveIndex=0;primitiveIndex<primitives.length;primitiveIndex++){
+      const primitive=primitives[primitiveIndex];
       assert.ok(primitive.positions.length%3===0,assetId+' POSITION values must be VEC3.');
       const base=vertices.length;
       for(let offset=0;offset<primitive.positions.length;offset+=3){
@@ -1116,6 +1117,8 @@ function buildWorldSurface(assetId){
         const triMax=[0,1,2].map(axis=>Math.max(a[axis],b[axis],c[axis]));
         triangles.push({
           index:triangles.length,assetId,a,b,c,min:triMin,max:triMax,
+          nodeIndex:node.nodeIndex,meshIndex:node.meshIndex,primitiveIndex,
+          sourcePositionIndices:indices.slice(),worldDeterminant:node.determinant,
           centroid:[0,1,2].map(axis=>(a[axis]+b[axis]+c[axis])/3)
         });
       }
@@ -1124,6 +1127,233 @@ function buildWorldSurface(assetId){
   assert.ok(vertices.length>0&&triangles.length>0,assetId+' transformed surface must be non-empty.');
   return {assetId,vertices,triangles,bounds,bvh:buildTriangleBvh(triangles)};
 }
+
+// Local source-triangle topology audit. Adjacency is derived only from shared
+// decoded POSITION indices inside the same GLB node/mesh/primitive instance.
+// It does not infer anatomical articular patches.
+function vectorSub(a,b){return a.map((value,axis)=>value-b[axis]);}
+function vectorDot(a,b){return a.reduce((sum,value,axis)=>sum+value*b[axis],0);}
+function vectorCross(a,b){return [
+  a[1]*b[2]-a[2]*b[1],
+  a[2]*b[0]-a[0]*b[2],
+  a[0]*b[1]-a[1]*b[0]
+];}
+function vectorLength(a){return Math.hypot(...a);}
+function triangleFaceMetrics(triangle){
+  const ab=vectorSub(triangle.b,triangle.a);
+  const ac=vectorSub(triangle.c,triangle.a);
+  const bc=vectorSub(triangle.c,triangle.b);
+  const crossValue=vectorCross(ab,ac);
+  const crossLength=vectorLength(crossValue);
+  const area=crossLength/2;
+  const edgeLengths=[vectorLength(ab),vectorLength(bc),vectorLength(vectorSub(triangle.a,triangle.c))];
+  const edgeLengthSq=edgeLengths.map(value=>value*value);
+  const maxEdge=Math.max(...edgeLengths);
+  const minEdge=Math.min(...edgeLengths);
+  const maxEdgeSq=Math.max(...edgeLengthSq);
+  const areaScale=Math.max(...edgeLengthSq);
+  const degenerate=!(crossLength>Number.EPSILON*64*areaScale);
+  const normal=degenerate?null:crossValue.map(value=>value/crossLength);
+  const quality=degenerate?0:(4*Math.sqrt(3)*area)/edgeLengthSq.reduce((sum,value)=>sum+value,0);
+  return {
+    areaM2:area,
+    normal,
+    degenerate,
+    edgeLengthsM:edgeLengths,
+    minEdgeM:minEdge,
+    maxEdgeM:maxEdge,
+    maxEdgeToMinAltitudeRatio:degenerate?null:maxEdgeSq/(2*area),
+    normalizedQuality:quality
+  };
+}
+function buildLocalTriangleTopology(surface){
+  const edgeIncidence=new Map();
+  const vertexIncidence=new Map();
+  const triangleNeighbours=new Map();
+  const groupOf=triangle=>[triangle.nodeIndex,triangle.meshIndex,triangle.primitiveIndex].join(':');
+  const edgeKey=(triangle,left,right)=>{
+    const low=Math.min(left,right),high=Math.max(left,right);
+    return groupOf(triangle)+'|'+low+':'+high;
+  };
+  const vertexKey=(triangle,vertex)=>groupOf(triangle)+'|'+vertex;
+  const edgesOf=triangle=>{
+    const ids=triangle.sourcePositionIndices;
+    assert.ok(Array.isArray(ids)&&ids.length===3&&ids.every(Number.isInteger),
+      surface.assetId+' local topology requires exact decoded source POSITION indices.');
+    return [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]];
+  };
+  for(const triangle of surface.triangles){
+    triangleNeighbours.set(triangle.index,new Set());
+    for(const vertex of triangle.sourcePositionIndices){
+      const key=vertexKey(triangle,vertex);
+      if(!vertexIncidence.has(key))vertexIncidence.set(key,new Set());
+      vertexIncidence.get(key).add(triangle.index);
+    }
+    for(const [left,right] of edgesOf(triangle)){
+      const key=edgeKey(triangle,left,right);
+      if(!edgeIncidence.has(key))edgeIncidence.set(key,{left,right,group:groupOf(triangle),triangles:new Set()});
+      edgeIncidence.get(key).triangles.add(triangle.index);
+    }
+  }
+  for(const edge of edgeIncidence.values()){
+    const incident=[...edge.triangles];
+    for(const a of incident)for(const b of incident)if(a!==b)triangleNeighbours.get(a).add(b);
+  }
+  return {edgeIncidence,vertexIncidence,triangleNeighbours,edgeKey,vertexKey,edgesOf};
+}
+function summarizeLocalRing(surface,topology,triangleIds){
+  const uniqueEdges=new Set(),uniqueVertices=new Set(),faceKeys=new Map();
+  const areas=[];
+  let degenerateCount=0;
+  for(const triangleId of triangleIds){
+    const triangle=surface.triangles[triangleId];
+    const metrics=triangleFaceMetrics(triangle);
+    areas.push(metrics.areaM2);
+    if(metrics.degenerate)degenerateCount++;
+    for(const vertex of triangle.sourcePositionIndices)uniqueVertices.add(topology.vertexKey(triangle,vertex));
+    for(const [left,right] of topology.edgesOf(triangle))uniqueEdges.add(topology.edgeKey(triangle,left,right));
+    const canonical=triangle.sourcePositionIndices.slice().sort((a,b)=>a-b).join(':');
+    const duplicateKey=[triangle.nodeIndex,triangle.meshIndex,triangle.primitiveIndex,canonical].join('|');
+    faceKeys.set(duplicateKey,(faceKeys.get(duplicateKey)||0)+1);
+  }
+  const edgeValence={boundary:0,manifold:0,nonManifold:0};
+  for(const key of uniqueEdges){
+    const count=topology.edgeIncidence.get(key).triangles.size;
+    if(count===1)edgeValence.boundary++;
+    else if(count===2)edgeValence.manifold++;
+    else edgeValence.nonManifold++;
+  }
+  const sortedAreas=areas.slice().sort((a,b)=>a-b);
+  const medianAreaM2=sortedAreas.length%2
+    ?sortedAreas[(sortedAreas.length-1)/2]
+    :(sortedAreas[sortedAreas.length/2-1]+sortedAreas[sortedAreas.length/2])/2;
+  return {
+    triangleCount:triangleIds.size,
+    uniquePositionVertexCount:uniqueVertices.size,
+    uniqueEdgeCount:uniqueEdges.size,
+    edgeValence,
+    degenerateTriangleCount:degenerateCount,
+    duplicateTriangleCount:[...faceKeys.values()].filter(count=>count>1).reduce((sum,count)=>sum+count-1,0),
+    areaM2:{min:Math.min(...areas),median:medianAreaM2,max:Math.max(...areas),sum:areas.reduce((sum,value)=>sum+value,0)}
+  };
+}
+function inspectTriangleNeighbourhood(surface,triangleIndex,focusEdgeIndex){
+  const target=surface.triangles.find(triangle=>triangle.index===triangleIndex);
+  assert.ok(target,'Local neighbourhood target triangle must resolve: '+surface.assetId+'/'+triangleIndex);
+  const topology=buildLocalTriangleTopology(surface);
+  const targetMetrics=triangleFaceMetrics(target);
+  const direct=topology.triangleNeighbours.get(target.index);
+  assert.ok(direct,'Local target triangle must have an adjacency entry.');
+  const ring1=new Set([target.index,...direct]);
+  const ring2=new Set(ring1);
+  for(const triangleId of ring1){
+    for(const neighbour of topology.triangleNeighbours.get(triangleId))ring2.add(neighbour);
+  }
+  const otherVertexTriangles=new Set();
+  for(const vertex of target.sourcePositionIndices){
+    for(const triangleId of topology.vertexIncidence.get(topology.vertexKey(target,vertex))||[]){
+      if(triangleId!==target.index)otherVertexTriangles.add(triangleId);
+    }
+  }
+  const edges=topology.edgesOf(target).map(([left,right],edgeIndex)=>{
+    const key=topology.edgeKey(target,left,right);
+    const incidence=topology.edgeIncidence.get(key);
+    const count=incidence.triangles.size;
+    return {
+      edgeIndex,sourcePositionIndices:[left,right],incidentTriangleCount:count,
+      classification:count===1?'boundary':count===2?'two-manifold':'non-manifold',
+      incidentTriangleIndices:[...incidence.triangles].sort((a,b)=>a-b)
+    };
+  });
+  const selectedEdge=focusEdgeIndex===null||focusEdgeIndex===undefined
+    ?null:edges.find(edge=>edge.edgeIndex===focusEdgeIndex);
+  if(focusEdgeIndex!==null&&focusEdgeIndex!==undefined){
+    assert.ok(selectedEdge,'Selected witness edge must exist in the source triangle.');
+  }
+  const ring1Summary=summarizeLocalRing(surface,topology,ring1);
+  const ring2Summary=summarizeLocalRing(surface,topology,ring2);
+  const neighbourAngles=[];
+  for(const triangleId of direct){
+    const neighbour=surface.triangles[triangleId];
+    const neighbourMetrics=triangleFaceMetrics(neighbour);
+    if(targetMetrics.normal&&neighbourMetrics.normal){
+      const cosine=Math.max(-1,Math.min(1,vectorDot(targetMetrics.normal,neighbourMetrics.normal)));
+      neighbourAngles.push(Math.acos(cosine)*180/Math.PI);
+    }
+  }
+  neighbourAngles.sort((a,b)=>a-b);
+  const medianNeighbourNormalAngleDegrees=neighbourAngles.length%2
+    ?neighbourAngles[(neighbourAngles.length-1)/2]
+    :neighbourAngles.length
+      ?(neighbourAngles[neighbourAngles.length/2-1]+neighbourAngles[neighbourAngles.length/2])/2
+      :null;
+  const trianglePoints=[target.a,target.b,target.c];
+  const focusEdgeLengthM=selectedEdge
+    ?vectorLength(vectorSub(trianglePoints[selectedEdge.edgeIndex],trianglePoints[(selectedEdge.edgeIndex+1)%3]))
+    :null;
+  return {
+    assetId:surface.assetId,
+    globalTriangleIndex:target.index,
+    sourceNodeIndex:target.nodeIndex,
+    sourceMeshIndex:target.meshIndex,
+    sourcePrimitiveIndex:target.primitiveIndex,
+    sourcePositionIndices:target.sourcePositionIndices.slice(),
+    sourceNodeWorldDeterminant:target.worldDeterminant,
+    targetTriangle:targetMetrics,
+    edgeTopology:edges,
+    focusEdge:selectedEdge,
+    focusEdgeLengthM,
+    edgeConnectedNeighbourCount:direct.size,
+    vertexTouchingNeighbourCount:otherVertexTriangles.size,
+    oneRing:ring1Summary,
+    twoRing:ring2Summary,
+    oneRingNeighbourNormalAngleDegrees:{
+      count:neighbourAngles.length,
+      min:neighbourAngles.length?neighbourAngles[0]:null,
+      median:medianNeighbourNormalAngleDegrees,
+      max:neighbourAngles.length?neighbourAngles[neighbourAngles.length-1]:null,
+      normalAngleOver90Count:neighbourAngles.filter(angle=>angle>90).length
+    }
+  };
+}
+function angleBetweenNormalsDegrees(left,right){
+  if(!left||!right)return null;
+  const cosine=Math.max(-1,Math.min(1,vectorDot(left,right)));
+  return Math.acos(cosine)*180/Math.PI;
+}
+function acuteNormalAngleDegrees(left,right){
+  if(!left||!right)return null;
+  const cosine=Math.max(-1,Math.min(1,Math.abs(vectorDot(left,right))));
+  return Math.acos(cosine)*180/Math.PI;
+}
+
+// Deterministic local-topology fixtures: two triangles sharing one edge form
+// a boundary mesh with one manifold interior edge; a third face on that same
+// edge must be identified as non-manifold rather than silently accepted.
+const localTopologyFixtureTriangles=[
+  {index:0,assetId:'topology-fixture',nodeIndex:0,meshIndex:0,primitiveIndex:0,sourcePositionIndices:[0,1,2],
+   a:[0,0,0],b:[1,0,0],c:[0,1,0],worldDeterminant:1},
+  {index:1,assetId:'topology-fixture',nodeIndex:0,meshIndex:0,primitiveIndex:0,sourcePositionIndices:[1,3,2],
+   a:[1,0,0],b:[1,1,0],c:[0,1,0],worldDeterminant:1}
+];
+const localTopologyFixture={assetId:'topology-fixture',triangles:localTopologyFixtureTriangles};
+const localTopologyFixtureAudit=inspectTriangleNeighbourhood(localTopologyFixture,0,1);
+assert.equal(localTopologyFixtureAudit.edgeConnectedNeighbourCount,1);
+assert.equal(localTopologyFixtureAudit.oneRing.triangleCount,2);
+assert.equal(localTopologyFixtureAudit.edgeTopology[1].classification,'two-manifold');
+assert.equal(localTopologyFixtureAudit.oneRing.edgeValence.boundary,4);
+assert.ok(Math.abs(localTopologyFixtureAudit.oneRingNeighbourNormalAngleDegrees.max)<=1e-8);
+const nonManifoldFixture={assetId:'non-manifold-topology-fixture',triangles:[
+  ...localTopologyFixtureTriangles,
+  {index:2,assetId:'non-manifold-topology-fixture',nodeIndex:0,meshIndex:0,primitiveIndex:0,sourcePositionIndices:[1,2,4],
+   a:[1,0,0],b:[0,1,0],c:[0.5,0.5,1],worldDeterminant:1}
+]};
+const nonManifoldFixtureAudit=inspectTriangleNeighbourhood(nonManifoldFixture,0,1);
+assert.equal(nonManifoldFixtureAudit.edgeTopology[1].classification,'non-manifold');
+assert.equal(nonManifoldFixtureAudit.edgeTopology[1].incidentTriangleCount,3);
+assert.equal(nonManifoldFixtureAudit.oneRing.edgeValence.nonManifold,1);
+console.log('PASS local topology fixtures: shared-edge adjacency, boundary/manifold classification, neighbour normals and non-manifold edge rejection.');
+
 // Deterministic BVH regression: force an internal split, then verify both
 // a near and a distant query find the exact expected source triangle.
 const bvhFixtureTriangles=Array.from({length:10},(_,index)=>{
@@ -1322,6 +1552,7 @@ for(const assetId of plannedAssetIds){
     'Joint screen cannot compare a separate local source frame: '+assetId);
   worldSurfaces.set(assetId,buildWorldSurface(assetId));
 }
+const intersectionWitnessRecords=[];
 console.log('Candidate joint-surface proximity screen (metres; full meshes, not annotated articular patches):');
 for(const [label,aId,bId] of jointSurfacePairs){
   const a=worldSurfaces.get(aId),b=worldSurfaces.get(bId);
@@ -1329,6 +1560,7 @@ for(const [label,aId,bId] of jointSurfacePairs){
   const result=sampledSurfaceProximity(a,b);
   const boxGap=boundsGap(a,b);
   const exact=exactSurfaceProximity(a,b);
+  if(exact.intersectionWitness)intersectionWitnessRecords.push({label,aId,bId,witness:exact.intersectionWitness});
   assert.ok(Number.isFinite(result.distanceM)&&result.distanceM>=0&&Number.isFinite(boxGap)&&Number.isFinite(exact.distanceM),
     'Candidate geometric proximity results must be finite.');
   assert.ok(boxGap<=exact.distanceM+1e-8,
@@ -1359,6 +1591,44 @@ for(const [label,aId,bId] of jointSurfacePairs){
     ' | sourceVertex='+result.sourceVertexIndex+
     ' | targetTriangle='+result.targetTriangleIndex);
 }
+
+// Audit the actual topological neighbourhood around both witness triangles,
+// including exact node/mesh/primitive identity and decoded POSITION indices.
+assert.equal(intersectionWitnessRecords.length,4,
+  'Exactly four source-mesh intersections must remain available for local neighbourhood review.');
+for(const record of intersectionWitnessRecords){
+  const witness=record.witness;
+  const edgeSurface=worldSurfaces.get(witness.edgeAssetId);
+  const faceSurface=worldSurfaces.get(witness.faceAssetId);
+  assert.ok(edgeSurface&&faceSurface,'Both pinned source surfaces must exist for local topology review.');
+  const edgeLocal=inspectTriangleNeighbourhood(edgeSurface,witness.edgeTriangleIndex,witness.edgeIndex);
+  const faceLocal=inspectTriangleNeighbourhood(faceSurface,witness.faceTriangleIndex,null);
+  const normalAngle=angleBetweenNormalsDegrees(edgeLocal.targetTriangle.normal,faceLocal.targetTriangle.normal);
+  const acuteAngle=acuteNormalAngleDegrees(edgeLocal.targetTriangle.normal,faceLocal.targetTriangle.normal);
+  const report={
+    candidate:record.label,
+    intersectionCoordinateM:witness.coordinate,
+    edgeTriangle:edgeLocal,
+    opposingFaceTriangle:faceLocal,
+    crossSurfaceNormals:{
+      orientedAngleDegrees:normalAngle,
+      acuteUnorientedAngleDegrees:acuteAngle,
+      orientedDot:edgeLocal.targetTriangle.normal&&faceLocal.targetTriangle.normal
+        ?vectorDot(edgeLocal.targetTriangle.normal,faceLocal.targetTriangle.normal):null
+    },
+    limits:'Neighbourhood adjacency is source-index topology, not a medical segmentation. Face normals follow decoded source vertex order after the stored node transform. Negative-determinant transforms are retained, not corrected. Mesh neighbourhoods do not identify anatomical articular patches.'
+  };
+  assert.ok(edgeLocal.targetTriangle.areaM2>0&&faceLocal.targetTriangle.areaM2>0,
+    'Every geometric intersection witness triangle must have non-zero transformed area.');
+  assert.ok(edgeLocal.edgeConnectedNeighbourCount>=0&&faceLocal.edgeConnectedNeighbourCount>=0);
+  assert.ok(edgeLocal.oneRing.triangleCount>=1&&edgeLocal.twoRing.triangleCount>=edgeLocal.oneRing.triangleCount);
+  assert.ok(faceLocal.oneRing.triangleCount>=1&&faceLocal.twoRing.triangleCount>=faceLocal.oneRing.triangleCount);
+  assert.ok(edgeLocal.oneRing.edgeValence.boundary>=0&&edgeLocal.oneRing.edgeValence.nonManifold>=0);
+  assert.ok(faceLocal.oneRing.edgeValence.boundary>=0&&faceLocal.oneRing.edgeValence.nonManifold>=0);
+  console.log('LOCAL TRIANGLE NEIGHBOURHOOD '+JSON.stringify(report));
+}
+console.log('LOCAL TOPOLOGY LIMIT: shared POSITION-index edges establish mesh adjacency only. Boundary/non-manifold counts, triangle areas, aspect ratios and normal angles describe local source-mesh geometry; none identifies the anatomically correct articular surface, cartilage, ligament, joint capsule or a landmark. No source geometry, solver coordinate or transform is changed.');
+
 console.log('SCREEN LIMIT: intersection witness coordinates are computed points on actual decoded source triangles under stored node transforms; they are geometric collision witnesses only, not anatomical landmark coordinates or centres. The full-mesh triangle-to-triangle minimum does not identify the anatomical articular patches or prove clinical articulation. The vertex-to-triangle value remains a sampled upper bound. No solver coordinates, corrections or transforms are generated or applied.');
 
 const regionIds=new Set();
