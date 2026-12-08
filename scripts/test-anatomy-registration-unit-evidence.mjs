@@ -442,8 +442,15 @@ assert.ok(Math.abs(matrixRotationFixture.meshNodeTransforms[0].worldMatrix[13]-1
 const rotatedBoundsFixture=computeMeshWorldBounds(rotationFixture,{
   primitivePositions:[{meshIndex:0,positions:[1,0,0,-1,0,0,0,1,0]}]
 },'synthetic-transformed-vertex-bounds-fixture');
-assert.deepEqual(rotatedBoundsFixture.min,[-1,0,0]);
-assert.deepEqual(rotatedBoundsFixture.max,[0,2,0]);
+const assertVectorAlmostEqual=(actual,expected,label)=>{
+  assert.equal(actual.length,expected.length,label+' vector dimension must match.');
+  for(let axis=0;axis<expected.length;axis++){
+    assert.ok(Math.abs(actual[axis]-expected[axis])<=1e-10,
+      label+' axis '+axis+' must match within 1e-10; actual='+actual[axis]+' expected='+expected[axis]);
+  }
+};
+assertVectorAlmostEqual(rotatedBoundsFixture.min,[-1,0,0],'Rotated bounds minimum');
+assertVectorAlmostEqual(rotatedBoundsFixture.max,[0,2,0],'Rotated bounds maximum');
 assert.equal(rotatedBoundsFixture.vertexInstanceCount,3);
 
 const mirroredBoundsFixture=computeMeshWorldBounds(transformFixture,{
