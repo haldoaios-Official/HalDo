@@ -109,7 +109,7 @@ function mount(root){
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,
   intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
-  boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[]
+  boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[],boundaryComponentEvidence:null
  };
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
@@ -528,8 +528,187 @@ function mount(root){
      positionIndexMutationRejected:positionIndexMutationRejected,positionIndexMutationFailure:positionIndexMutationFailure,
      barycentricCases:barycentricCases
     };
+   },
+   runBoundaryComponentTopologyNegativeChecks:function(){
+    var evidence=state.boundaryComponentEvidence;
+    if(!evidence||!Array.isArray(evidence.records)||evidence.records.length!==4)
+     throw new Error('Boundary component evidence is not loaded for topology regression.');
+    var validRecordCount=0,mutations={};
+    var firstRecord=evidence.records[0];
+    var sourceMeshes=state.meshesByPart.get(firstRecord.sourceAssetId)||[];
+    var sourceMesh=sourceMeshes.find(function(candidate){
+     var association=state.runtimeSourceAssociations.get(candidate)||null;
+     return association&&association.nodeIndex===firstRecord.sourceNodeIndex&&
+      association.meshIndex===firstRecord.sourceMeshIndex&&association.primitiveIndex===firstRecord.sourcePrimitiveIndex;
+    });
+    if(!sourceMesh)throw new Error('No exact runtime primitive found for boundary topology negative checks.');
+    evidence.records.forEach(function(record){
+     var meshes=state.meshesByPart.get(record.sourceAssetId)||[];
+     var exact=meshes.filter(function(candidate){
+      var association=state.runtimeSourceAssociations.get(candidate)||null;
+      return association&&association.nodeIndex===record.sourceNodeIndex&&
+       association.meshIndex===record.sourceMeshIndex&&association.primitiveIndex===record.sourcePrimitiveIndex;
+     });
+     if(exact.length!==1)throw new Error('Boundary topology record must resolve to one runtime primitive: '+record.sourceAssetId);
+     var result=verifyBoundaryComponentRuntimeTopology(record,exact[0]);
+     if(!result.valid)throw new Error('Valid boundary topology record rejected: '+record.sourceAssetId+':'+result.reason);
+     validRecordCount++;
+    });
+    var clone=function(value){return JSON.parse(JSON.stringify(value));};
+    var changed=clone(firstRecord);
+    changed.boundaryEdges.pop();
+    mutations.missingEdgeRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);
+    changed.boundaryEdges[0].incidentTriangleIndices=[999999999];
+    mutations.wrongIncidentTriangleRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);
+    changed.boundaryEdges.push(clone(changed.boundaryEdges[0]));
+    mutations.duplicateEdgeRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);
+    changed.incidentTriangleIndices.pop();
+    mutations.incompleteTriangleUnionRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);
+    changed.boundaryEdges[0].sourcePositionIndices[0]=sourceMesh.geometry.getAttribute('position').count+10;
+    mutations.outOfRangePositionRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    return {validRecordCount:validRecordCount,allFourRecordsValid:validRecordCount===4,mutations:mutations};
    }
   };
+ }
+
+ function verifyBoundaryComponentRuntimeTopology(record,mesh){
+  var fail=function(reason){return {valid:false,reason:reason};};
+  if(!record||!mesh||!mesh.geometry)return fail('runtime-geometry-missing');
+  var geometry=mesh.geometry,position=geometry.getAttribute&&geometry.getAttribute('position');
+  var index=geometry.getIndex&&geometry.getIndex();
+  if(!position||!Number.isInteger(position.count)||position.count<3)return fail('runtime-position-invalid');
+  var meshes=(state.meshesByPart.get(record.sourceAssetId)||[]).slice();
+  if(!meshes.length)return fail('runtime-source-meshes-missing');
+  meshes.sort(function(a,b){
+   var left=state.runtimeSourceAssociations.get(a)||{},right=state.runtimeSourceAssociations.get(b)||{};
+   return left.nodeIndex-right.nodeIndex||left.meshIndex-right.meshIndex||left.primitiveIndex-right.primitiveIndex;
+  });
+  var triangleOffset=0,selectedOffset=-1,selectedTriangleCount=0;
+  for(var meshIndex=0;meshIndex<meshes.length;meshIndex++){
+   var candidate=meshes[meshIndex],candidateAssociation=state.runtimeSourceAssociations.get(candidate)||null;
+   var candidatePosition=candidate.geometry&&candidate.geometry.getAttribute&&candidate.geometry.getAttribute('position');
+   var candidateIndex=candidate.geometry&&candidate.geometry.getIndex&&candidate.geometry.getIndex();
+   if(!candidateAssociation||!candidatePosition)return fail('runtime-topology-association-missing');
+   var candidateElementCount=candidateIndex?candidateIndex.count:candidatePosition.count;
+   if(!Number.isInteger(candidateElementCount)||candidateElementCount<=0||candidateElementCount%3!==0)
+    return fail('runtime-topology-element-count-invalid');
+   var candidateTriangleCount=candidateElementCount/3;
+   if(candidate===mesh){
+    if(candidateAssociation.nodeIndex!==record.sourceNodeIndex||
+       candidateAssociation.meshIndex!==record.sourceMeshIndex||
+       candidateAssociation.primitiveIndex!==record.sourcePrimitiveIndex)
+     return fail('runtime-topology-source-primitive-mismatch');
+    selectedOffset=triangleOffset;selectedTriangleCount=candidateTriangleCount;
+   }
+   triangleOffset+=candidateTriangleCount;
+  }
+  if(selectedOffset<0)return fail('runtime-topology-selected-primitive-not-found');
+  if(!Number.isInteger(record.focusTriangleIndex)||record.focusTriangleIndex<selectedOffset||
+     record.focusTriangleIndex>=selectedOffset+selectedTriangleCount||
+     !Number.isInteger(record.focusEdgeIndex)||record.focusEdgeIndex<0||record.focusEdgeIndex>2)
+   return fail('runtime-topology-focus-triangle-out-of-range');
+  var elementCount=index?index.count:position.count;
+  if(!Number.isInteger(elementCount)||elementCount<=0||elementCount%3!==0)
+   return fail('runtime-topology-element-count-invalid');
+  var triangleCount=elementCount/3,incidence=new Map();
+  var edgeKey=function(a,b){return Math.min(a,b)+':'+Math.max(a,b);};
+  for(var triangle=0;triangle<triangleCount;triangle++){
+   var ids=[];
+   for(var vertex=0;vertex<3;vertex++){
+    var element=triangle*3+vertex,positionIndex=index?index.getX(element):element;
+    if(!Number.isInteger(positionIndex)||positionIndex<0||positionIndex>=position.count)
+     return fail('runtime-topology-position-index-invalid:'+triangle+':'+vertex);
+    ids.push(positionIndex);
+   }
+   var pairs=[[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]];
+   for(var edgeIndex=0;edgeIndex<3;edgeIndex++){
+    var pair=pairs[edgeIndex];
+    if(pair[0]===pair[1])return fail('runtime-topology-degenerate-edge:'+triangle+':'+edgeIndex);
+    var key=edgeKey(pair[0],pair[1]);
+    if(!incidence.has(key))incidence.set(key,{indices:[Math.min(pair[0],pair[1]),Math.max(pair[0],pair[1])],triangles:[]});
+    incidence.get(key).triangles.push(selectedOffset+triangle);
+   }
+  }
+  if(!Array.isArray(record.boundaryEdges)||record.boundaryEdges.length!==record.edgeCount||
+     !Array.isArray(record.boundaryVertexCoordinates)||record.boundaryVertexCoordinates.length!==record.vertexCount||
+     !Array.isArray(record.incidentTriangleIndices))
+   return fail('runtime-topology-evidence-count-invalid');
+  var expectedEdgeKeys=new Set(),expectedVertices=new Set(),expectedTriangles=new Set();
+  for(var v=0;v<record.boundaryVertexCoordinates.length;v++){
+   var vertexRecord=record.boundaryVertexCoordinates[v];
+   if(!vertexRecord||!Number.isInteger(vertexRecord.sourcePositionIndex)||
+      vertexRecord.sourcePositionIndex<0||vertexRecord.sourcePositionIndex>=position.count)
+    return fail('runtime-topology-evidence-vertex-invalid:'+v);
+   if(expectedVertices.has(vertexRecord.sourcePositionIndex))
+    return fail('runtime-topology-evidence-vertex-duplicate:'+vertexRecord.sourcePositionIndex);
+   expectedVertices.add(vertexRecord.sourcePositionIndex);
+  }
+  for(var e=0;e<record.boundaryEdges.length;e++){
+   var evidenceEdge=record.boundaryEdges[e],edgeIndices=evidenceEdge&&evidenceEdge.sourcePositionIndices;
+   if(!Array.isArray(edgeIndices)||edgeIndices.length!==2||
+      !edgeIndices.every(function(value){return Number.isInteger(value)&&value>=0&&value<position.count;})||
+      edgeIndices[0]===edgeIndices[1])return fail('runtime-topology-evidence-edge-invalid:'+e);
+   var key=edgeKey(edgeIndices[0],edgeIndices[1]);
+   if(expectedEdgeKeys.has(key))return fail('runtime-topology-evidence-edge-duplicate:'+key);
+   expectedEdgeKeys.add(key);
+   if(!expectedVertices.has(edgeIndices[0])||!expectedVertices.has(edgeIndices[1]))
+    return fail('runtime-topology-evidence-edge-vertex-missing:'+key);
+   var actualEdge=incidence.get(key);
+   var expectedIncident=evidenceEdge.incidentTriangleIndices;
+   if(!actualEdge||actualEdge.triangles.length!==1||
+      !Array.isArray(expectedIncident)||expectedIncident.length!==1||
+      actualEdge.triangles[0]!==expectedIncident[0])
+    return fail('runtime-topology-boundary-edge-incidence-mismatch:'+key);
+   expectedTriangles.add(actualEdge.triangles[0]);
+  }
+  if(expectedEdgeKeys.size!==record.edgeCount||expectedVertices.size!==record.vertexCount)
+   return fail('runtime-topology-evidence-unique-count-mismatch');
+  var expectedIncidentList=record.incidentTriangleIndices.slice().sort(function(a,b){return a-b;});
+  var actualIncidentList=[...expectedTriangles].sort(function(a,b){return a-b;});
+  if(expectedIncidentList.length!==actualIncidentList.length||
+     expectedIncidentList.some(function(value,idx){return value!==actualIncidentList[idx];}))
+   return fail('runtime-topology-component-triangle-union-mismatch');
+  if(actualIncidentList.length!==record.incidentTriangleCount)
+   return fail('runtime-topology-component-triangle-count-mismatch');
+  var boundaryAdjacency=new Map();
+  incidence.forEach(function(value,key){
+   if(value.triangles.length!==1)return;
+   for(var endpoint=0;endpoint<2;endpoint++){
+    var vertexId=value.indices[endpoint];
+    if(!boundaryAdjacency.has(vertexId))boundaryAdjacency.set(vertexId,new Set());
+    boundaryAdjacency.get(vertexId).add(key);
+   }
+  });
+  var seed=record.boundaryEdges[0];
+  if(!seed)return fail('runtime-topology-empty-component');
+  var queue=[edgeKey(seed.sourcePositionIndices[0],seed.sourcePositionIndices[1])];
+  var visited=new Set(queue);
+  while(queue.length){
+   var currentKey=queue.shift(),currentEdge=incidence.get(currentKey);
+   if(!currentEdge||currentEdge.triangles.length!==1)return fail('runtime-topology-boundary-loop-edge-invalid:'+currentKey);
+   currentEdge.indices.forEach(function(vertexId){
+    (boundaryAdjacency.get(vertexId)||new Set()).forEach(function(neighbourKey){
+     if(!visited.has(neighbourKey)){visited.add(neighbourKey);queue.push(neighbourKey);}
+    });
+   });
+  }
+  if(visited.size!==expectedEdgeKeys.size||
+     [...visited].some(function(key){return !expectedEdgeKeys.has(key);}))
+   return fail('runtime-topology-boundary-component-not-closed-or-connected');
+  var degreeMap=new Map([...expectedVertices].map(function(vertexId){return [vertexId,0];}));
+  record.boundaryEdges.forEach(function(edge){
+   degreeMap.set(edge.sourcePositionIndices[0],degreeMap.get(edge.sourcePositionIndices[0])+1);
+   degreeMap.set(edge.sourcePositionIndices[1],degreeMap.get(edge.sourcePositionIndices[1])+1);
+  });
+  if([...degreeMap.values()].some(function(degree){return degree!==2;}))
+   return fail('runtime-topology-boundary-loop-degree-invalid');
+  if(record.classification!=='closed-loop')return fail('runtime-topology-component-not-classified-closed-loop');
+  return {valid:true,reason:'',globalTriangleOffset:selectedOffset,triangleCount:selectedTriangleCount,
+   edgeCount:expectedEdgeKeys.size,vertexCount:expectedVertices.size,incidentTriangleCount:actualIncidentList.length};
  }
  async function createBoundaryComponentOverlay(){
   if(!state.assembly||!THREE.Group||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineSegments||!THREE.LineBasicMaterial){root.dataset.hsaBoundaryComponentRuntimeFailure='required-threejs-line-components-missing';return false;}
@@ -556,7 +735,10 @@ function mount(root){
     if(!entry||entry.fileSha!==record.sourceAssetGitBlobSha||entry.coordinateFrame==='local-unregistered')throw new Error('source-asset-pin-or-frame-mismatch:'+record.sourceAssetId);
     var candidates=(state.meshesByPart.get(record.sourceAssetId)||[]).filter(function(mesh){var association=state.runtimeSourceAssociations.get(mesh);return !!association&&association.nodeIndex===record.sourceNodeIndex&&association.meshIndex===record.sourceMeshIndex&&association.primitiveIndex===record.sourcePrimitiveIndex;});
     if(candidates.length!==1)throw new Error('runtime-source-primitive-resolution-count:'+record.sourceAssetId+':'+candidates.length);
-    var mesh=candidates[0],position=mesh.geometry&&mesh.geometry.getAttribute&&mesh.geometry.getAttribute('position');
+    var mesh=candidates[0];
+    var topologyCheck=verifyBoundaryComponentRuntimeTopology(record,mesh);
+    if(!topologyCheck.valid)throw new Error('boundary-runtime-topology-'+topologyCheck.reason+':'+record.sourceAssetId);
+    var position=mesh.geometry&&mesh.geometry.getAttribute&&mesh.geometry.getAttribute('position');
     if(!position)throw new Error('runtime-position-attribute-missing:'+record.sourceAssetId);
     mesh.updateWorldMatrix(true,false);
     var mapped=new Map();
@@ -589,6 +771,7 @@ function mount(root){
     var material=new THREE.LineBasicMaterial({color:0xffc857,transparent:true,opacity:.98,depthTest:true,depthWrite:false});
     var lines=new THREE.LineSegments(geometry,material);lines.name='Verified source boundary · '+item.record.candidateId;lines.userData.hsaBoundaryCandidateId=item.record.candidateId;lines.userData.hsaBoundarySourceAssetId=item.record.sourceAssetId;lines.renderOrder=22;group.add(lines);
    });
+   state.boundaryComponentEvidence=evidence;
    state.boundaryComponentGroup=group;state.boundaryComponentRecords=verified.map(function(item){return item.record.candidateId;});state.assembly.add(group);
    root.dataset.hsaBoundaryComponentEvidenceSha=actualSha;root.dataset.hsaBoundaryComponentVerifiedCount=String(verified.length);root.dataset.hsaBoundaryComponentVerifiedVertices=String(totalVertices);root.dataset.hsaBoundaryComponentVerifiedEdges=String(totalEdges);root.dataset.hsaBoundaryComponentRuntimeFailure='';root.dataset.hsaBoundaryComponentVisible='false';root.dataset.hsaBoundaryComponentRenderedCount='0';
    if(boundaryComponentToggle){boundaryComponentToggle.disabled=false;boundaryComponentToggle.setAttribute('aria-pressed','false');boundaryComponentToggle.textContent='Grenzkomponenten anzeigen (4)';}
