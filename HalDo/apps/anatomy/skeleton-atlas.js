@@ -305,9 +305,7 @@ function mount(root){
      assetId:assetId,globalTriangleIndex:triangleIndex,localTriangleIndex:localTriangleIndex,
      nodeIndex:association.hsaSourceNodeIndex,meshIndex:association.hsaSourceMeshIndex,
      primitiveIndex:association.hsaSourcePrimitiveIndex,nodePath:association.hsaSourceNodePath,
-     meshName:String(mesh.name||''),vertexPositionIndices:actual.map(function(_,index){
-      var element=localTriangleIndex*3+index;return index?null:(index?0:0);
-     }),
+     meshName:String(mesh.name||''),
      vertexCoordinatesSourceFrame:actual,residualsM:residuals,maxResidualM:Math.max.apply(Math,residuals)
     };
     return match;
