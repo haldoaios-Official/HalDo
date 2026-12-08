@@ -351,11 +351,21 @@ function mount(root){
     var meshes=state.meshesByPart.get(assetId)||[];
     var mesh=meshes.find(function(candidate){return state.runtimeSourceAssociations.has(candidate);});
     if(!mesh)throw new Error('No trusted runtime source mesh available for negative regression.');
-    var originalMeshIndex=mesh.userData.hsaSourceMeshIndex;
-    mesh.userData.hsaSourceMeshIndex=originalMeshIndex+1;
-    var associationResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
-    var associationFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
-    mesh.userData.hsaSourceMeshIndex=originalMeshIndex;
+    var checkAssociationField=function(field,mutatedValue){
+     var original=mesh.userData[field],result=null,failure='';
+     try{
+      mesh.userData[field]=mutatedValue;
+      result=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
+      failure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+     }finally{
+      mesh.userData[field]=original;
+     }
+     return {rejected:result===null,failure:failure};
+    };
+    var nodeCheck=checkAssociationField('hsaSourceNodeIndex',mesh.userData.hsaSourceNodeIndex+1);
+    var meshCheck=checkAssociationField('hsaSourceMeshIndex',mesh.userData.hsaSourceMeshIndex+1);
+    var primitiveCheck=checkAssociationField('hsaSourcePrimitiveIndex',mesh.userData.hsaSourcePrimitiveIndex+1);
+    var pathCheck=checkAssociationField('hsaSourceNodePath',String(mesh.userData.hsaSourceNodePath)+'#tampered');
     var alteredVertices=witness.edgeTriangleVerticesSourceFrame.map(function(point){return point.slice();});
     alteredVertices[0][0]+=1e-4;
     var coordinateResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,alteredVertices);
@@ -363,7 +373,10 @@ function mount(root){
     var invalidIndexResult=resolveRuntimeSourceTriangle(assetId,-1,witness.edgeTriangleVerticesSourceFrame);
     var invalidIndexFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     return {
-     associationRejected:associationResult===null,associationFailure:associationFailure,
+     nodeRejected:nodeCheck.rejected,nodeFailure:nodeCheck.failure,
+     meshRejected:meshCheck.rejected,meshFailure:meshCheck.failure,
+     primitiveRejected:primitiveCheck.rejected,primitiveFailure:primitiveCheck.failure,
+     pathRejected:pathCheck.rejected,pathFailure:pathCheck.failure,
      coordinateRejected:coordinateResult===null,coordinateFailure:coordinateFailure,
      invalidIndexRejected:invalidIndexResult===null,invalidIndexFailure:invalidIndexFailure
     };
