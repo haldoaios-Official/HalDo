@@ -526,6 +526,43 @@ try {
   assert.match(digestiveInfo,/1 SHA-256-geprüfte Chunks/);
   assert.ok(digestiveInfo.includes('1 überlappende Konzeptreferenz(en) dedupliziert'));
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/64 Treffer von 64 Strukturen/);
+
+  // Exercise the remaining three explicitly mapped organ concepts through the
+  // real viewer. Presence in the card is not enough: each must resolve all
+  // manifest-linked meshes, preserve source edition/system provenance, and render.
+  const remainingOrganConcepts = [
+    {label:'Leber',edition:'male',id:'FMA7197',parts:60,triangles:'59.642',chunks:3,systems:['digestive','venous','arterial']},
+    {label:'Gehirn',edition:'female',id:'HRA:brain',parts:283,triangles:'478.235',chunks:3,systems:['brain']},
+    {label:'Niere',edition:'female',id:'HRA:kidney',parts:50,triangles:'63.388',chunks:1,systems:['urinary']}
+  ];
+  for (const organ of remainingOrganConcepts) {
+    await systemsTab.click();
+    const conceptButton = root.locator('[data-atlas-open-concept][data-edition="'+organ.edition+'"][data-concept-ids="'+organ.id+'"]');
+    await conceptButton.locator('..').filter({hasText:organ.label}).waitFor({state:'visible',timeout:10000});
+    await conceptButton.click();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.hdx-root [data-anatomy-status]');
+      return el && /Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen|Organ-Quellkonzept konnte nicht geladen werden/.test(el.textContent || '');
+    }, null, {timeout:120000});
+    const organStatus = await status.innerText();
+    assert.match(organStatus,/Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen/,
+      'The '+organ.label+' source concept must load through the existing Three.js viewer: '+organStatus);
+    const organInfo = await root.locator('[data-model-info]').innerText();
+    assert.ok(organInfo.includes(organ.label),'The viewer must identify the selected '+organ.label+' concept.');
+    assert.ok(organInfo.includes(organ.id),'The viewer must retain the exact source concept ID '+organ.id+'.');
+    assert.match(organInfo,new RegExp(organ.parts+' eindeutige Quell-Meshes'));
+    assert.ok(organInfo.includes(organ.triangles+' Dreiecke'),
+      'The '+organ.label+' concept must report the pinned source triangle total.');
+    assert.match(organInfo,new RegExp(organ.chunks+' SHA-256-geprüfte Chunks'));
+    for (const systemId of organ.systems) {
+      assert.ok(organInfo.includes(systemId),'The '+organ.label+' concept must report source system '+systemId+'.');
+    }
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      new RegExp(organ.parts+' Treffer von '+organ.parts+' Strukturen'));
+    assert.ok(await root.locator('[data-anatomy-view] canvas').count()>=1,
+      'The '+organ.label+' concept must render in the existing WebGL canvas.');
+  }
+
   // The /HalDo/ base override is only needed for the Atlas path checks above.
   // Restore the original root-relative test environment before the pre-existing
   // local GLB replacement and error-recovery checks.
