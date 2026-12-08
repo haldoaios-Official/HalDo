@@ -98,6 +98,10 @@ try{
  assert.match(negativeBindingChecks.wrongEdgeIndexFailure,/^edge-segment-mismatch:/);
  assert.equal(negativeBindingChecks.wrongSegmentRejected,true,'Mutated source edge endpoints must fail closed.');
  assert.match(negativeBindingChecks.wrongSegmentFailure,/^edge-segment-mismatch:/);
+ assert.equal(negativeBindingChecks.invalidBarycentricRejected,true,'A negative barycentric weight must fail closed at witness binding.');
+ assert.match(negativeBindingChecks.invalidBarycentricFailure,/^invalid-face-barycentric:/);
+ assert.equal(negativeBindingChecks.invalidSegmentParameterRejected,true,'A segment parameter outside [0,1] must fail closed.');
+ assert.match(negativeBindingChecks.invalidSegmentParameterFailure,/^invalid-segment-parameter:/);
  assert.equal(negativeBindingChecks.invalidIndexRejected,true,'A negative global triangle index must fail closed.');
  assert.match(negativeBindingChecks.invalidIndexFailure,/^invalid-global-triangle-index:/);
  assert.equal(negativeBindingChecks.positionIndexMutationRejected,true,'A mutated runtime POSITION vertex index must fail closed.');
@@ -125,6 +129,8 @@ try{
    assert.ok(resolved.maxResidualM<=binding.toleranceM,'Runtime triangle vertices must match the pinned source-frame witness within the declared tolerance.');
   }
   assert.ok(binding.edgeSegmentResidualM<=binding.toleranceM,'The selected runtime source edge must match the stored edge endpoints.');
+  assert.ok(binding.edgeIntersectionResidualM<=binding.toleranceM,'The selected runtime edge and segment parameter must reconstruct the witness coordinate.');
+  assert.ok(binding.faceIntersectionResidualM<=binding.toleranceM,'The loaded runtime face and barycentric weights must reconstruct the witness coordinate.');
  }
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-primitive-count'),'16',
   'Each of four witnesses must draw two exact triangle outlines, one source edge and one locator.');
