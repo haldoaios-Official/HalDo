@@ -1196,6 +1196,7 @@ function exactSurfaceProximity(a,b){
     triangleB:result.triangleB,
     feature:result.feature,
     zeroDistanceContact:result.zeroDistanceContact,
+    intersectionWitness:result.intersectionWitness??null,
     testedTrianglePairs:result.testedTrianglePairs,
     prunedNodePairs:result.prunedNodePairs
   };
@@ -1250,6 +1251,15 @@ for(const [label,aId,bId] of jointSurfacePairs){
     'The AABB lower bound must not exceed the full-mesh triangle-pair minimum for '+label+'.');
   assert.ok(exact.distanceM<=result.distanceM+1e-8,
     'The full-mesh triangle-pair minimum must not exceed the sampled vertex-to-triangle upper bound for '+label+'.');
+  if(exact.feature==='edge-triangle-intersection'||exact.feature==='triangle-edge-intersection'){
+    assert.ok(exact.zeroDistanceContact&&exact.intersectionWitness,
+      'Every edge-triangle mesh intersection must retain a geometric witness for '+label+'.');
+    assert.ok(exact.intersectionWitness.coordinate.every(Number.isFinite),
+      'Every geometric intersection witness coordinate must be finite for '+label+'.');
+    assert.equal(exact.intersectionWitness.coordinate.length,3);
+    assert.ok(Math.abs(exact.intersectionWitness.faceBarycentric.reduce((sum,value)=>sum+value,0)-1)<1e-8,
+      'Intersection witness barycentric coordinates must sum to one for '+label+'.');
+  }
   console.log('SCREEN '+label+' '+aId+' <-> '+bId+
     ' | AABB lower bound='+boxGap.toFixed(6)+' m'+
     ' | full-mesh triangle-to-triangle minimum='+exact.distanceM.toFixed(6)+' m'+
