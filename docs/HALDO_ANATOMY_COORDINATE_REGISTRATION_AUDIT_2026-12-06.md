@@ -4,7 +4,7 @@
 
 **Two source pipelines are technically loadable in their own viewers. A shared anatomical coordinate registration between them is NOT established. No cross-source transform is approved.**
 
-This audit records the code and CI evidence for PR #99. The verified PR head is `506d5d4e4fb05c5929b4c8c0551d9dea761ca667` against base `68b52bf6d28190fb8d7da317d83b81019a4c9315`; PR #99 remains open, Draft and unmerged. The 08.12.2026 Human-Atlas source manifest workflow [#47980225326](https://github.com/haldoaios-Official/HalDo/actions/runs/47980225326) and HalDo App Inventory / A–Z workflow [#47980225269](https://github.com/haldoaios-Official/HalDo/actions/runs/47980225269) completed successfully against this PR head. The inventory workflow's push-only GitHub Pages deployment smoke test was skipped for this pull request. This is a technical source review, not an anatomical or clinical certification.
+This audit records the code and CI evidence for PR #99. The latest verified code head is `d60e2861751f48d5962b128622050d90173c5d63` against base `68b52bf6d28190fb8d7da317d83b81019a4c9315`; PR #99 remains open, Draft and unmerged. The 08.12.2026 Human-Atlas source manifest workflow [#143 / run 47981423241](https://github.com/haldoaios-Official/HalDo/actions/runs/47981423241) and HalDo App Inventory / A–Z workflow [#788 / run 47981423191](https://github.com/haldoaios-Official/HalDo/actions/runs/47981423191) completed successfully against this code head. The Human-Atlas workflow completed all 12 steps successfully; the A–Z workflow completed with no failing steps and the push-only GitHub Pages deployment smoke test skipped for this pull request. This is a technical source review, not an anatomical or clinical certification.
 
 ## 1. Source A — assembled 179-GLB bone reference
 
@@ -83,10 +83,12 @@ The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coo
 This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, all 16 matrix entries against the pinned BodyParts3D 4.0 conversion, the exact source revision and the exact converter expression. Tests reject a mathematically affine but source-inconsistent matrix, a mismatched revision or converter, a malformed matrix, and a status that claims `registered-to-179-glb`. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
 ## 3. What the current PR #99 CI proves — 08.12.2026
 
-The latest PR #99 code head is `a2b32f8da330b5a1740c55fdadaf3790dbcdf63b` (base `main` at `68b52bf6d28190fb8d7da317d83b81019a4c9315`; PR remains open, Draft and unmerged). Both required workflows completed successfully against PR merge checkout `f8d74e2dab01b301771b7ac2dbc116fe1cb3403c`:
+The latest PR #99 verified code head is `d60e2861751f48d5962b128622050d90173c5d63` (base `main` at `68b52bf6d28190fb8d7da317d83b81019a4c9315`; PR remains open, Draft and unmerged). Both required workflows completed successfully against this code head:
 
-- [Human-Atlas source manifest contract run #47975755138](https://github.com/haldoaios-Official/HalDo/actions/runs/47975755138)
-- [HalDo App Inventory / A–Z contract run #47975755488](https://github.com/haldoaios-Official/HalDo/actions/runs/47975755488)
+- [Human-Atlas source manifest contract run #143 / 47981423241](https://github.com/haldoaios-Official/HalDo/actions/runs/47981423241)
+- [HalDo App Inventory / A–Z contract run #788 / 47981423191](https://github.com/haldoaios-Official/HalDo/actions/runs/47981423191)
+
+The Human-Atlas job completed 12/12 steps. The A–Z job completed with no failing steps; the push-only GitHub Pages deployment smoke test was skipped on this PR and remains a post-publication check.
 
 The source-manifest contract reports:
 
