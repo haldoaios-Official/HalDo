@@ -1438,6 +1438,15 @@ function mount(root){
    importedPlan.planId!==expectedPlan.planId||importedPlan.status!==expectedPlan.status){
    throw new Error('Der importierte Plan gehört nicht zur aktuell geladenen Anatomie-Kandidatenliste.');
   }
+  var planSafeguards=importedPlan.safeguards;
+  if(!planSafeguards||planSafeguards.allCoordinatesMustRemainNullUntilMeasured!==true||
+   planSafeguards.rawSingleSurfaceHitsAreNotLandmarkCenters!==true||
+   planSafeguards.noBoundingBoxCenterSubstitution!==true||
+   planSafeguards.noPerBoneCenteringScalingOrReflection!==true||
+   planSafeguards.noTransformMayBeSolvedOrAppliedFromThisPlan!==true||
+   planSafeguards.expertReviewRequired!==true||planSafeguards.applicationAllowed!==false){
+   throw new Error('Die Sicherheitsgrenzen des importierten Regionalplans fehlen oder wurden verändert.');
+  }
   var snapshotKeys=['mainCommit','catalogPath','catalogGitBlobSha','profileId','coordinateFrame','unitStatement','unitEvidenceUrl'];
   snapshotKeys.forEach(function(key){
    if(!importedPlan.sourceSnapshot||importedPlan.sourceSnapshot[key]!==expectedPlan.sourceSnapshot[key]){
