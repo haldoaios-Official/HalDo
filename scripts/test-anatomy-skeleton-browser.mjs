@@ -202,11 +202,25 @@ try{
  console.log('PASS Runtime boundary topology: 4/4 source components independently matched runtime GLB indices; 13 tampered records rejected fail-closed.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'Verified boundary components must remain hidden until explicitly enabled.');
+ const boundaryDetails=root.locator('[data-hsa-boundary-details]');
+ assert.equal(await boundaryDetails.isVisible(),false,
+  'The source-coordinate detail panel must remain hidden before the overlay is enabled.');
  await boundaryToggle.click();
  assert.equal(await boundaryToggle.getAttribute('aria-pressed'),'true');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'true');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'All four runtime-coordinate-verified boundary components must render when explicitly enabled.');
+ assert.equal(await boundaryDetails.isVisible(),true,
+  'The verified source detail panel must appear with the boundary overlay.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'4');
+ const boundaryDetailsText=await boundaryDetails.textContent();
+ for(const expected of ['left-proximal-tibiofibular-candidate','right-proximal-tibiofibular-candidate',
+  'left-ankle-candidate','right-ankle-candidate','GLB-Asset: left_tibia · Node 1 · Mesh 0 · Primitive 0',
+  'Fokus: Dreieck 950 · Kante 0 · Klassifikation closed-loop',
+  'Inzidente Dreieck-Indizes:','POSITION-Indizes und Quellkoordinaten (m):','#295 [0.07199009507894516, 0.06817492097616196, -0.06057199835777283]']){
+  assert.ok(boundaryDetailsText.includes(expected),
+   'The diagnostic panel must expose verified source identity, triangle evidence and raw POSITION coordinates: '+expected);
+ }
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-ankle-candidate','left-proximal-tibiofibular-candidate','right-ankle-candidate','right-proximal-tibiofibular-candidate'].sort());
  const footToggle=root.locator('label.hsa-region').filter({hasText:'Füße'});
@@ -216,6 +230,10 @@ try{
  await footToggle.click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'2',
   'Hiding the foot layer must hide both talus boundary components while retaining the two tibial components.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'2');
+ const filteredBoundaryDetails=await boundaryDetails.textContent();
+ assert.ok(!filteredBoundaryDetails.includes('left-ankle-candidate')&&!filteredBoundaryDetails.includes('right-ankle-candidate'),
+  'The diagnostic panel must list only the currently visible source components.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-proximal-tibiofibular-candidate','right-proximal-tibiofibular-candidate'].sort());
  await legToggle.click();
@@ -223,6 +241,9 @@ try{
   'The visible Beine layer label must actually disable the leg source meshes.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'Hiding the leg layer as well must hide every source boundary component.');
+ assert.equal(await boundaryDetails.isVisible(),false,
+  'The source detail panel must hide when region filters hide all source components.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'0');
  await footToggle.click();
  await legToggle.click();
  assert.equal(await footRegion.isChecked(),true);
@@ -237,12 +258,19 @@ try{
   'Isolating left_tibia must display only its source boundary component.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')),
   ['left-proximal-tibiofibular-candidate']);
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'1');
+ const isolatedBoundaryDetails=await boundaryDetails.textContent();
+ assert.ok(isolatedBoundaryDetails.includes('left-proximal-tibiofibular-candidate'));
+ assert.ok(!isolatedBoundaryDetails.includes('right-proximal-tibiofibular-candidate')&&!isolatedBoundaryDetails.includes('left-ankle-candidate'),
+  'Isolation must filter source diagnostics to the selected source mesh only.');
  await root.locator('[data-hsa-show-all]').click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'Show-all must restore all four verified boundary components after isolation.');
 
  await boundaryToggle.click();
  assert.equal(await boundaryToggle.getAttribute('aria-pressed'),'false');
+ assert.equal(await boundaryDetails.isVisible(),false,
+  'The source detail panel must hide when the boundary overlay is disabled.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'The boundary overlay must hide cleanly without modifying source meshes.');
  await witnessToggle.click();
