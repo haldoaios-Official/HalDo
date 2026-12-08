@@ -570,6 +570,36 @@ function mount(root){
     changed=clone(firstRecord);
     changed.boundaryEdges[0].sourcePositionIndices[0]=sourceMesh.geometry.getAttribute('position').count+10;
     mutations.outOfRangePositionRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.sourceNodeIndex+=1;
+    mutations.wrongNodeAssociationRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.sourceMeshIndex+=1;
+    mutations.wrongMeshAssociationRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.sourcePrimitiveIndex+=1;
+    mutations.wrongPrimitiveAssociationRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.focusTriangleIndex=Number.MAX_SAFE_INTEGER;
+    mutations.outOfRangeFocusTriangleRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.focusEdgeIndex=3;
+    mutations.outOfRangeFocusEdgeRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.boundaryVertexCoordinates.pop();
+    mutations.missingVertexRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    changed=clone(firstRecord);changed.classification='branched';
+    mutations.wrongComponentClassificationRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
+    var positionCount=sourceMesh.geometry.getAttribute('position').count;
+    var existingEdgeKeys=new Set(firstRecord.boundaryEdges.map(function(edge){
+     return [Math.min(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1]),
+      Math.max(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1])].join(':');
+    }));
+    var firstEdge=firstRecord.boundaryEdges[0],replacementVertex=null;
+    for(var vertexRecordIndex=0;vertexRecordIndex<firstRecord.boundaryVertexCoordinates.length;vertexRecordIndex++){
+     var candidateVertex=firstRecord.boundaryVertexCoordinates[vertexRecordIndex].sourcePositionIndex;
+     var candidateKey=[Math.min(firstEdge.sourcePositionIndices[0],candidateVertex),
+      Math.max(firstEdge.sourcePositionIndices[0],candidateVertex)].join(':');
+     if(candidateVertex!==firstEdge.sourcePositionIndices[0]&&candidateVertex!==firstEdge.sourcePositionIndices[1]&&
+        candidateVertex<positionCount&&!existingEdgeKeys.has(candidateKey)){replacementVertex=candidateVertex;break;}
+    }
+    if(replacementVertex===null)throw new Error('No unused in-range boundary vertex pair exists for topology negative testing.');
+    changed=clone(firstRecord);changed.boundaryEdges[0].sourcePositionIndices[1]=replacementVertex;
+    mutations.nonBoundaryEdgeRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
     return {validRecordCount:validRecordCount,allFourRecordsValid:validRecordCount===4,mutations:mutations};
    }
   };
