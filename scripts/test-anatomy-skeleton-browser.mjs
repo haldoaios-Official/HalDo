@@ -691,6 +691,33 @@ try{
  assert.equal(exportedCandidate.coordinate,null,'Raw surface observations must not change solver coordinates.');
  assert.equal(exportedCandidate.measurementMethod,null,'Raw surface observations must not become solver measurement methods.');
  assert.equal(exportedCandidate.meshEvidence,null,'Raw surface observations must not claim landmark mesh evidence.');
+
+ // A stale or edited face index must be rejected against the currently loaded exact GLB,
+ // and a rejected import must not replace the live observation state.
+ const tamperedRegionalImport={...regionalExport,observations:regionalExport.observations.map(observation=>
+  observation.landmarkId==='left_ASIS_surface_landmark'
+   ?{...observation,surfaceSamples:observation.surfaceSamples.map((sample,index)=>index===0
+     ?{...sample,triangleWitness:{...sample.triangleWitness,vertexIndices:[99999999,...sample.triangleWitness.vertexIndices.slice(1)]}}
+     :sample)}
+   :observation)};
+ const tamperedRegionalPath=regionalPath+'.tampered-triangle.json';
+ await fs.writeFile(tamperedRegionalPath,JSON.stringify(tamperedRegionalImport,null,2));
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(tamperedRegionalPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),
+  null,{timeout:10000});
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
+  'A rejected tampered import must not overwrite the already captured two-point observation.');
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/POSITION-Indizes stimmen nicht mehr/,
+  'An import with edited triangle POSITION indices must fail closed against the loaded GLB.');
+
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(regionalPath);
+ await page.waitForFunction(()=>/Importiert · 1\/36 Kandidaten mit 2 verifizierten Roh-Patchpunkten/.test(
+  document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),null,{timeout:10000});
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
+  'A valid export must round-trip and restore both source-verified patch observations.');
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/keine Solver-Koordinaten oder Registrierung wurden verändert/,
+  'The successful import must preserve the raw-only and no-registration release boundary.');
+
  await root.locator('[data-hsa-regional-landmark]').selectOption('left_sternoclavicular_end_center');
  assert.equal((await root.locator('[data-hsa-regional-asset]').innerText()).split(' · ')[0],'left_clavicle',
   'Selecting a shoulder landmark must isolate its own GLB rather than retain the previous pelvis asset.');
@@ -700,6 +727,7 @@ try{
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
  console.log('PASS Body-frame transforms are retained and the unregistered skull preview stays isolated.');
  console.log('PASS All 36 regional candidates map to their exact SHA-pinned GLB paths, definitions and source frames; solver fields remain null.');
+ console.log('PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.');
  console.log('PASS Search, selection, isolation, show-all, region visibility and camera reset work.');
  console.log('PASS No uncaught browser page errors.');
  console.log('HalDo assembled skeleton browser: all checks passed (179/179 GLBs).');
