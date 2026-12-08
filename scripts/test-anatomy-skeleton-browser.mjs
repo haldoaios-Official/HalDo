@@ -843,6 +843,7 @@ try{
  console.log('PASS All 36 regional candidates map to their exact SHA-pinned GLB paths, definitions and source frames; solver fields remain null.');
  console.log('PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.');
  console.log('PASS Regional observation import rejects forged GLB blob SHAs and non-existent GLB node paths while preserving the previous observation state.');
+ console.log('PASS Regional JSON import locks capture, candidate selection and parallel imports during asynchronous file decoding.');
  console.log('PASS Search, selection, isolation, show-all, region visibility and camera reset work.');
  console.log('PASS No uncaught browser page errors.');
  console.log('HalDo assembled skeleton browser: all checks passed (179/179 GLBs).');
