@@ -142,6 +142,51 @@ try{
  assert.match(await root.locator('[data-hsa-status]').innerText(),/Körperrahmen aktiv · Schädelquelle getrennt/);
  for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),false,'Body-frame controls must be restored after leaving the skull preview.');
 
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-focus-available-count'),'4',
+  'All four pair-focus options must be available only after both SHA-pinned source meshes are loaded.');
+ const witnessFocusSelect=root.locator('[data-hsa-witness-focus-select]');
+ const witnessFocusButton=root.locator('[data-hsa-witness-focus]');
+ const witnessFocusClear=root.locator('[data-hsa-witness-focus-clear]');
+ assert.equal(await witnessFocusSelect.isDisabled(),false);
+ for(const expected of expectedWitnesses){
+  await witnessFocusSelect.selectOption(expected.id);
+  assert.equal(await witnessFocusButton.isDisabled(),false,
+   'Pair focus must become available for the selected, fully loaded and SHA-pinned witness: '+expected.id);
+  await witnessFocusButton.click();
+  assert.equal(await root.getAttribute('data-hsa-intersection-witness-focus-id'),expected.id,
+   'The viewer must enter the exact selected joint-pair focus: '+expected.id);
+  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-intersection-witness-focused-part-ids')),
+   expected.assets.map(asset=>asset[0]),
+   'Pair focus must expose exactly the two source mesh IDs named by the witness: '+expected.id);
+  assert.equal(await root.getAttribute('data-hsa-intersection-witness-focused-part-count'),'2',
+   'The focused view must contain exactly two original source parts: '+expected.id);
+  assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'1',
+   'Only the selected pair collision witness may render in focused mode: '+expected.id);
+  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-intersection-witness-rendered-ids')),[expected.id],
+   'The visible triangle overlays must belong only to the focused witness: '+expected.id);
+  assert.equal(await witnessFocusClear.isDisabled(),false);
+  assert.equal(await localSkull.isDisabled(),true,
+   'The unregistered skull source toggle must be locked while the body-frame pair focus is active.');
+  for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),true,
+   'Region filters must be locked while the pair focus deliberately shows only its two source assets.');
+  assert.match(await root.locator('[data-hsa-progress]').innerText(),/Keine Zentrierung, Skalierung, Spiegelung oder anatomische Freigabe/);
+  await witnessFocusClear.click();
+  assert.equal(await root.getAttribute('data-hsa-intersection-witness-focus-id'),'',
+   'Leaving pair focus must clear the selected witness ID.');
+  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-intersection-witness-focused-part-ids')),[],
+   'Leaving pair focus must remove the two-part visibility restriction.');
+  assert.equal(await root.getAttribute('data-hsa-intersection-witness-focused-part-count'),'0');
+  assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'4',
+   'Leaving pair focus must restore all four enabled geometric witnesses.');
+  assert.equal(await localSkull.isDisabled(),false);
+  for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),false,
+   'Region filters must be restored after leaving pair focus.');
+ }
+ await witnessToggle.click();
+ assert.equal(await witnessToggle.getAttribute('aria-pressed'),'false',
+  'The witness overlay must remain independently switchable after pair-focus inspection.');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'0');
+
  const search=root.locator('[data-hsa-search]');
  await search.fill('left_femur');
  const femur=root.locator('[data-hsa-part="left_femur"]');
