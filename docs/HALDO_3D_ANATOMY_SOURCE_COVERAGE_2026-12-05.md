@@ -3,7 +3,7 @@
 **Auditdatum:** 05.12.2026  
 **Upstream-Projekt:** [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas)  
 **Gepinnter Commit:** `5bb5713aab18d7fe9380c3339eb09f173491ea06`  
-**Status (07.12.2026):** Quellen-/Manifest-Audit plus technisch integrierter PR-#99-Kandidatenstand. Ausgewählte Systeme und Quellkonzepte werden im bestehenden Einzelmodellviewer bedarfsweise aus der gepinnten Upstream-Revision geladen und per SHA-256 geprüft. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
+**Status (08.12.2026):** Quellen-/Manifest-Audit plus technisch integrierter PR-#99-Kandidatenstand; die aktuellen Chromium-Läufe bestehen mit 27/27 Anatomieprüfungen. Ausgewählte Systeme und Quellkonzepte werden im bestehenden Einzelmodellviewer bedarfsweise aus der gepinnten Upstream-Revision geladen und per SHA-256 geprüft. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
 
 ## 1. Was tatsächlich in der Quelle liegt
 
@@ -99,7 +99,7 @@ Offizielle Referenzen:
 | Kinder-, Säuglings- und Neugeborenenprofile | In dieser gepinnten Quelle nicht vorhanden; dürfen nicht durch skalierte Erwachsenenmodelle ersetzt werden |
 | Gelenkartikulation, fachliche Landmarken, wissenschaftliche Registrierung | Offen; nur nach realen Mesh-Punkten, Quellenbindung und getrennter fachlicher Prüfung |
 
-Der C1-Test in PR #99 bleibt absichtlich eine erste technische vertikale Scheibe. Er testet das gepackte Datenformat an einer echten Quellstruktur, nicht die Vollständigkeit des Atlasses. Zusätzlich prüft der Browser inzwischen die unabhängige Systemauswahl, die ausgewählten Organ-Quellkonzepte und die Interaktion mit dem vorhandenen Viewer.
+Der C1-Test in PR #99 bleibt absichtlich eine erste technische vertikale Scheibe. Er testet das gepackte Datenformat an einer echten Quellstruktur, nicht die Vollständigkeit des Atlasses. Zusätzlich prüft der Browser die unabhängige Systemauswahl sowie die ausgewählten Organ-Quellkonzepte und ihre Interaktion mit dem vorhandenen Viewer. Im aktuellen Lauf bestanden die Quellkonzept-Interaktionen für Herz (83 Meshes), beide Lungen (280 eindeutige Meshes), Magen/Dünn-/Dickdarm (64 eindeutige Meshes), Gehirn (HRA:brain, 283), Leber (60) und Niere (HRA:kidney, 50). Die Konzepttests prüfen Herkunft/Edition, SHA-256-Integrität und die jeweiligen Such-/Isolations-/Wiederherstellungsinteraktionen.
 
 ## 6. Nächste technische Lieferstufen für A–Z
 
@@ -145,4 +145,4 @@ Die männlichen Konzepte `FMA7309` + `FMA7310` ergeben 280 eindeutige Lungen-Mes
 - Kombinierte Konzepte deduplizieren dieselbe Part-ID, ohne Quell-IDs oder Herkunft zu verändern.
 - Die neue Organ-Ansicht ist ein Mesh-Verbund aus dem Quellkonzept, kein einzelnes vereinfachtes Mesh. Die Anzeige bleibt innerhalb des Koordinatenrahmens der jeweiligen Quell-Edition; es wird keine Registrierung auf die separate 179-GLB-Knochenreferenz angewendet.
 
-Der Browser-Nachweis für den Herz-Verbund prüft den realen BodyParts3D-Elternkonzeptumfang (83 Meshes, 55.930 Dreiecke, zwei Chunks), alle vier tatsächlichen Quellsysteme sowie Suche, Isolation und Wiederherstellung. Die weiteren Konzept-Mappings sind in diesem Stand anhand der vollständigen gepinnten Manifeste geprüft; sie sind erst dann als visuell abgenommen zu bezeichnen, wenn ihre eigenen Geometrie-Läufe ebenfalls im Browser bestanden sind.
+Der Browser-Nachweis für den Herz-Verbund prüft den realen BodyParts3D-Elternkonzeptumfang (83 Meshes, 55.930 Dreiecke, zwei Chunks), alle vier tatsächlichen Quellsysteme sowie Suche, Isolation und Wiederherstellung. Die oben aufgeführten sechs Konzeptgruppen haben eigene Browser-Geometrie- und Interaktionsprüfungen bestanden (siehe aktueller PR-#99-Lauf im Koordinaten-Audit). Das ist eine begrenzte Abnahme genau dieser Konzepte, keine vollständige Organ- oder klinische Abnahme.
