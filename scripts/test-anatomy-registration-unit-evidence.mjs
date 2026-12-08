@@ -37,7 +37,7 @@ function inspectGlb(role){
   const gltf=JSON.parse(bytes.subarray(20,20+chunkLength).toString('utf8').replace(/\u0000+$/,'').trim());
   assert.equal(gltf.asset?.version,'2.0',role+' glTF asset.version must be 2.0.');
   const gitBlobSha=crypto.createHash('sha1')
-    .update(Buffer.from('blob '+bytes.length+'\0'))
+    .update(Buffer.from('blob '+bytes.length+String.fromCharCode(0)))
     .update(bytes)
     .digest('hex');
   assert.equal(gitBlobSha,asset.gitBlobSha,role+' bytes must match the exact template-pinned Git blob SHA.');
@@ -70,7 +70,7 @@ const catalog=JSON.parse(catalogBytes.toString('utf8'));
 assert.equal(catalog.entries.length,179,'The shared body-frame unit audit must cover all 179 catalogued GLB assets.');
 const verifiedCatalogGlbs=[];
 for(const entry of catalog.entries){
-  const assetPath=entry.path.replace(/^\\.\\//,'');
+  const assetPath=entry.path.startsWith('./')?entry.path.slice(2):entry.path;
   const bytes=fs.readFileSync(path.join(ROOT,assetPath));
   assert.equal(bytes.length,entry.bytes,entry.id+' byte length must match the source catalog.');
   assert.ok(bytes.length>=20,entry.id+' GLB must contain a complete header and JSON chunk.');
@@ -96,10 +96,10 @@ for(const entry of catalog.entries){
   }
   assert.equal(offset,bytes.length,entry.id+' GLB chunks must consume the declared file length.');
   assert.ok(jsonChunk,entry.id+' GLB must contain a JSON chunk.');
-  const gltf=JSON.parse(jsonChunk.toString('utf8').replace(/\\u0000+$/,'').trim());
+  const gltf=JSON.parse(jsonChunk.toString('utf8').replaceAll(String.fromCharCode(0),'').trim());
   assert.equal(gltf.asset?.version,'2.0',entry.id+' glTF asset.version must be 2.0.');
   const gitBlobSha=crypto.createHash('sha1')
-    .update(Buffer.from('blob '+bytes.length+'\\0'))
+    .update(Buffer.from('blob '+bytes.length+String.fromCharCode(0)))
     .update(bytes)
     .digest('hex');
   assert.equal(gitBlobSha,entry.fileSha,entry.id+' exact GLB bytes must match its catalog-pinned Git blob SHA.');
@@ -139,7 +139,7 @@ for(const asset of regionalPlan.assets){
   const geometry=inspectMeshGeometry(bytes,gltf,asset.id);
   assert.ok(geometry.vertexCount>0&&geometry.triangleCount>0,asset.id+' must contain non-empty triangle geometry.');
   const blobSha=crypto.createHash('sha1')
-    .update(Buffer.from('blob '+bytes.length+'\0'))
+    .update(Buffer.from('blob '+bytes.length+String.fromCharCode(0)))
     .update(bytes)
     .digest('hex');
   assert.equal(blobSha,asset.gitBlobSha,asset.id+' exact bytes must match catalog Git blob SHA.');
