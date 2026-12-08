@@ -177,6 +177,28 @@ try{
   assert.ok(distance(facePoint,actual.coordinate)<=1e-9,
    'Every displayed collision point must reconstruct from its exact opposing source triangle.');
  }
+ const boundaryToggle=root.locator('[data-hsa-boundary-components]');
+ assert.equal(await boundaryToggle.isDisabled(),false,
+  'The boundary overlay must unlock only after the runtime GLB coordinate verifier succeeds. Runtime diagnostic: '+(await root.getAttribute('data-hsa-boundary-component-runtime-failure')||'none'));
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-evidence-sha'),'1bf426d54a96b65e69f965cd1599715c1412470b',
+  'The runtime overlay must verify the exact Git-blob-pinned coordinate evidence manifest.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-count'),'4');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-vertices'),'123');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-edges'),'123');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'false');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
+  'Verified boundary components must remain hidden until explicitly enabled.');
+ await boundaryToggle.click();
+ assert.equal(await boundaryToggle.getAttribute('aria-pressed'),'true');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'true');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
+  'All four runtime-coordinate-verified boundary components must render when explicitly enabled.');
+ assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
+  ['left-ankle-candidate','left-proximal-tibiofibular-candidate','right-ankle-candidate','right-proximal-tibiofibular-candidate'].sort());
+ await boundaryToggle.click();
+ assert.equal(await boundaryToggle.getAttribute('aria-pressed'),'false');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
+  'The boundary overlay must hide cleanly without modifying source meshes.');
  await witnessToggle.click();
  assert.equal(await witnessToggle.getAttribute('aria-pressed'),'true');
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'4',
