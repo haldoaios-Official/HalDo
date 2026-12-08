@@ -364,3 +364,54 @@ Der JSON-Roundtrip beweist Datenformat, Laufzeit-Quellzuordnung, Dreiecks-/Verte
 **Freigabestatus:** Technische CI für den dokumentierten PR-Test-Head erfolgreich. PR #99 bleibt Draft und nicht gemergt; `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Live-Freigabe und keine medizinische Fachfreigabe behauptet.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Folgeprüfung: Regionalimport-Provenienz und Human-Atlas-Chromium – 09.12.2026
+
+**Geprüfter PR-Head:** `0c27982f39257d46f3b390cedfc93bb6c1d6fb2e`  
+**PR:** [#99](https://github.com/haldoaios-Official/HalDo/pull/99), offen, Draft, nicht gemergt.  
+**Basis/main:** `68b52bf6d28190fb8d7da317d83b81019a4c9315`; `main` blieb unverändert.
+
+### Ergebnis aller PR-Workflows
+
+Alle zehn GitHub-Actions-Läufe auf diesem Head sind abgeschlossen: **10/10 success, 0 failed, 0 active**.
+
+- [A–Z App Inventory Audit – Run 48186937884](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937884), Job `147904366672`: alle verpflichtenden Schritte erfolgreich. Der separate GitHub-Pages-Anatomie-Smoke-Test in Schritt 29 wurde übersprungen (PR-Bedingung).
+- [Human-Atlas Source Manifest – Run 48186937901](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937901), Job `147904366660`: Manifest-, SHA-256-, Roh-/gzip-, Mesh-Dekodierungs- und Chromium-Schritte erfolgreich.
+- [Arztbuch Encrypted Vault – Run 48186937890](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937890): success.
+- [Media Studios – Run 48186937888](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937888): success.
+- [Router AI Pro – Run 48186938041](https://github.com/haldoaios-Official/HalDo/actions/runs/48186938041): success.
+- [Active Storage Callers – Run 48186937990](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937990): success.
+- [Living Personal Photo Avatar – Run 48186937895](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937895): success.
+- [Live Wallpapers – Run 48186937988](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937988): success.
+- [Welcome Experience – Run 48186937921](https://github.com/haldoaios-Official/HalDo/actions/runs/48186937921): success.
+- [Update Center Version Contract – Run 48186938107](https://github.com/haldoaios-Official/HalDo/actions/runs/48186938107): success.
+
+### Konkrete Anatomy-Browsernachweise
+
+Der A–Z-Job meldet:
+
+- `HalDo 3D Anatomy browser: 27/27 checks passed.`
+- `PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.`
+- `PASS Regional observation import rejects forged GLB blob SHAs and non-existent GLB node paths while preserving the previous observation state.`
+- `PASS No uncaught browser page errors.`
+- `HalDo assembled skeleton browser: all checks passed (179/179 GLBs).`
+
+Die neuen Negativfälle weisen eine manipulierte, nicht zum gepinnten Plan passende Git-Blob-SHA sowie einen erfundenen GLB-Node-Pfad ab. Nach jedem abgelehnten Import bleiben die vorherigen zwei Beobachtungspunkte erhalten. Der unveränderte Export lässt sich weiterhin erfolgreich erneut importieren. Die eigentliche Laufzeit vergleicht die importierten Asset-SHA-Angaben mit dem aktuellen SHA-gepinnten Plan und prüft Node-/Face-/POSITION-Zuordnung und Koordinaten gegen die aktuell geladene Mesh-Geometrie. Der Browserimport berechnet dabei nicht selbst einen neuen Git-Blob-SHA aus den GLB-Bytes; die Quell-Datei-Pfade, Größen und Git-Blob-SHAs werden separat im CI-Katalogaudit geprüft.
+
+Der Human-Atlas-Job bestätigt:
+
+- Männliches Manifest: 2.234 Teile, 3.432 Konzepte, 15 Chunks, 2.288.268 Dreiecke.
+- Weibliches Referenzmanifest: 1.220 Teile, 1.439 Konzepte, 15 Chunks, 2.765.488 Dreiecke.
+- Vollständige Quellmesh-Dekodierung: 3.454 Teile, 3.202.918 Vertices, 5.053.756 Dreiecke.
+- 30 Roh-Chunks (118.300.992 Bytes) und 30 gzip-Chunks (70.039.911 Bytes); jeder gzip-Chunk expandiert bytegenau zum Roh-Chunk.
+- Geometriegrenzen und SHA-256-Integritätsaudit erfolgreich.
+- Human-Atlas-/Anatomie-Chromium: 27/27 Checks bestanden; keine ungefangenen Browserfehler.
+
+### Freigabegrenzen
+
+Der PR-Pages-Smoke-Test wurde in Schritt 29 übersprungen. Dieser CI-Lauf beweist deshalb keine Veröffentlichung des PR-Heads auf GitHub Pages. Die 179 lokalen GLBs bleiben ein Knochen-Referenzskelett und sind keine vollständige Haut-, Muskel-, Organ-, Gefäß-, Nerven- oder Weichteilanatomie. Die 36 regionalen Landmark-Kandidaten bleiben koordinatenleer und solver-blockiert. Die vier Quellgrenzen sind unklassifizierte Mesh-Topologie und keine bestätigten Gelenkflächen. Keine Registrierung, Spiegelung, Korrektur oder Transformation ist freigegeben; eine fachärztliche oder klinische Validierung ist nicht erfolgt.
+
+**Aktualisierter Stand:** Der funktionale Code auf PR-Head `0c27982f39257d46f3b390cedfc93bb6c1d6fb2e` besteht alle zehn CI-Workflows. PR #99 bleibt Draft, offen und nicht gemergt. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Der Pages-Live-Nachweis und die anatomische Fachabnahme bleiben offen.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
