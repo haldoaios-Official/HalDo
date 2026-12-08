@@ -7,9 +7,11 @@
     "id": "adult_male_bone_reference",
     "label": "Erwachsener männlicher Knochen-Referenzsatz",
     "status": "partial",
-    "unit": "source units; accessor bounds are meter-like but unit declaration is not formally verified",
+    "unit": "m under Khronos glTF 2.0 §3.4 for all 179 individually Git-Blob-pinned GLB 2.0 assets in this skeleton catalog; this is format-unit evidence only, not independent anatomical size calibration or clinical validation.",
     "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones",
-    "registration": "common source-space arrangement recorded in GLB_SOURCE_SPACE_AUDIT_2026-12-05.md; anatomical articulation still requires review"
+    "registration": "common source-space arrangement recorded in GLB_SOURCE_SPACE_AUDIT_2026-12-05.md; anatomical articulation still requires review",
+    "unitEvidence": "All 179 catalogue entries were individually checked as GLB container version 2 with glTF asset.version 2.0; each file length and exact Git blob SHA-1 matched the catalogue. Under Khronos glTF 2.0 §3.4, linear distances are expressed in metres. This does not independently validate anatomical size calibration, orientation, handedness, origin, joint articulation or clinical suitability.",
+    "unitEvidenceUrl": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#coordinate-system-and-units"
   },
   "source": {
     "repository": "https://github.com/yamz8/human-body-simulator",
