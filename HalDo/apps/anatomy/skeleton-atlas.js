@@ -107,7 +107,7 @@ function mount(root){
   meshes:[],meshesByPart:new Map(),runtimeSourceAssociations:new WeakMap(),entries:[],catalog:null,
   selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
-  regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,
+  regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,regionalImportInProgress:false,
   intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
   boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[],boundaryComponentEvidence:null
  };
@@ -164,6 +164,7 @@ function mount(root){
  var regionalPatchCaptureButton=root.querySelector('[data-hsa-regional-patch-capture]');
  var regionalCancelButton=root.querySelector('[data-hsa-regional-cancel]');
  var regionalExportButton=root.querySelector('[data-hsa-regional-export]');
+ var regionalImportButton=root.querySelector('[data-hsa-regional-import]');
  var regionalImportInput=root.querySelector('[data-hsa-regional-import-file]');
  var regionalLandmarkToggle=root.querySelector('[data-hsa-regional-landmarks]');
  var intersectionWitnessToggle=root.querySelector('[data-hsa-intersection-witnesses]');
@@ -951,6 +952,19 @@ function mount(root){
  }
  function setLandmarkStatus(message,isBad){if(!landmarkStatus)return;landmarkStatus.textContent=message;landmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
  function setRegionalLandmarkStatus(message,isBad){if(!regionalLandmarkStatus)return;regionalLandmarkStatus.textContent=message;regionalLandmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
+ function updateRegionalImportControls(){
+  var loaded=!!state.regionalPlan&&state.regionalPlan.assets.every(function(asset){return (state.meshesByPart.get(asset.id)||[]).length>0;});
+  var item=selectedRegionalLandmark();
+  var targetLoaded=!!item&&(state.meshesByPart.get(item.assetId)||[]).length>0;
+  if(regionalImportButton)regionalImportButton.disabled=state.regionalImportInProgress;
+  if(regionalLandmarkSelect)regionalLandmarkSelect.disabled=state.regionalImportInProgress||!loaded;
+  if(regionalLandmarkToggle)regionalLandmarkToggle.disabled=state.regionalImportInProgress||!loaded;
+  if(regionalCaptureButton)regionalCaptureButton.disabled=state.regionalImportInProgress||!targetLoaded||!!state.regionalAnnotationCaptureLandmarkId;
+  if(regionalPatchCaptureButton)regionalPatchCaptureButton.disabled=state.regionalImportInProgress||!targetLoaded||!!state.regionalAnnotationCaptureLandmarkId;
+  if(regionalExportButton)regionalExportButton.disabled=state.regionalImportInProgress||!state.regionalPlan;
+  root.dataset.hsaRegionalImportInProgress=state.regionalImportInProgress?'true':'false';
+ }
+ function setRegionalImportInProgress(active){state.regionalImportInProgress=!!active;updateRegionalImportControls();}
  function selectedAnnotationLandmark(){if(!state.annotationDoc||!Array.isArray(state.annotationDoc.landmarks))return null;var id=landmarkPairSelect&&landmarkPairSelect.value;return state.annotationDoc.landmarks.find(function(item){return item.id===id;})||null;}
  function pointLabel(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)?'['+point.map(function(value){return Number(value).toPrecision(9);}).join(', ')+']':'nicht erfasst';}
  function renderAnnotationSummary(){if(!landmarkSummary||!state.annotationDoc)return;landmarkSummary.innerHTML=state.annotationDoc.landmarks.map(function(item){return '<div><b>'+escapeHtml(item.id)+'</b><br><span>Solver-Quelle: <code>'+escapeHtml(pointLabel(item.sourceCoordinate))+'</code></span><br><span>Roh-Quellhit: <code>'+escapeHtml(pointLabel(item.sourceSurfaceHitCoordinate))+'</code></span><br><span>Solver-Ziel: <code>'+escapeHtml(pointLabel(item.targetCoordinate))+'</code></span><br><span>Roh-Zielhit: <code>'+escapeHtml(pointLabel(item.targetSurfaceHitCoordinate))+'</code></span><br><span>Ziel-ID: '+escapeHtml(item.targetLandmarkId||'offen')+'</span></div>';}).join('');}
@@ -1066,6 +1080,7 @@ function mount(root){
   renderRegionalLandmarkSummary();
   if(loaded)setRegionalLandmarkStatus('Regionaler Plan validiert · 36 Kandidaten · 20 kataloggeprüfte GLBs geladen. Koordinaten bleiben rohe Oberflächenhits; glTF-2.0-Format-Einheit m ist für alle 179 Katalogdateien belegt, nicht als anatomische Größenkalibrierung; keine Registrierung freigegeben.',false);
   else setRegionalLandmarkStatus('Plan geprüft, aber mindestens ein benötigtes GLB ist nicht geladen. Aufnahmen bleiben gesperrt.',true);
+  updateRegionalImportControls();
  }
  function loadRegionalLandmarkPlan(){
   return fetch(REGIONAL_LANDMARK_PLAN_URL,{cache:'no-cache'}).then(function(response){
@@ -1111,6 +1126,7 @@ function mount(root){
   });
  }
  function focusRegionalLandmark(item){
+  if(state.regionalImportInProgress){setRegionalLandmarkStatus('Mesh-Fokus gesperrt: Ein JSON-Import wird noch geprüft.',true);return false;}
   if(!item||!state.regionalPlan)return false;
   if(state.annotationMode)setAnnotationCaptureMode(null);
   state.regionalAnnotationCaptureLandmarkId=null;
@@ -1140,6 +1156,7 @@ function mount(root){
   return true;
  }
  function startRegionalLandmarkCapture(){
+  if(state.regionalImportInProgress){setRegionalLandmarkStatus('Aufnahme gesperrt: Der regionale JSON-Import wird noch geprüft.',true);return;}
   var item=selectedRegionalLandmark();
   if(!item){setRegionalLandmarkStatus('Bitte zuerst eine regionale Landmarke auswählen.',true);return;}
   if(!focusRegionalLandmark(item))return;
@@ -1152,6 +1169,7 @@ function mount(root){
   setRegionalLandmarkStatus('EINZELHIT-AUFNAHME AKTIV · nur '+item.assetId+' wird akzeptiert. Klicke einmal auf die Mesh-Oberfläche. Der Treffer ist kein anatomisches Zentrum.',false);
  }
  function startRegionalSurfacePatchCapture(){
+  if(state.regionalImportInProgress){setRegionalLandmarkStatus('Patch-Aufnahme gesperrt: Der regionale JSON-Import wird noch geprüft.',true);return;}
   var item=selectedRegionalLandmark();
   if(!item){setRegionalLandmarkStatus('Bitte zuerst eine regionale Landmarke auswählen.',true);return;}
   if(!focusRegionalLandmark(item))return;
@@ -1190,6 +1208,7 @@ function mount(root){
   return result;
  }
  function captureRegionalLandmarkIntersection(mesh,hit){
+  if(state.regionalImportInProgress){setRegionalLandmarkStatus('Oberflächenhit verworfen: Der regionale JSON-Import wird noch geprüft.',true);return;}
   var item=selectedRegionalLandmark();
   var activeId=state.regionalAnnotationCaptureLandmarkId;
   if(!item||!activeId||item.id!==activeId){setRegionalLandmarkStatus('Ausgewählte Landmarke und aktiver Aufnahmemodus stimmen nicht überein; Treffer verworfen.',true);return;}
@@ -1544,13 +1563,16 @@ function mount(root){
  }
  function importRegionalLandmarkObservations(file){
   if(!file||!state.regionalPlan)return;
-  if(state.regionalAnnotationCaptureLandmarkId){
+  if(state.regionalImportInProgress){setRegionalLandmarkStatus('Import gesperrt: Ein anderer regionaler JSON-Import wird bereits geprüft.',true);return;}
+  if(state.regionalAnnotationCaptureLandmarkId||state.regionalPatchCaptureActive){
    setRegionalLandmarkStatus('Import gesperrt: zuerst die laufende Mesh-Aufnahme beenden.',true);return;
   }
   if(file.size>10*1024*1024){
    setRegionalLandmarkStatus('Import abgelehnt: JSON-Datei überschreitet 10 MB.',true);return;
   }
-  file.text().then(function(raw){
+  setRegionalImportInProgress(true);
+  setRegionalLandmarkStatus('JSON-Import läuft · Aufnahmen, Kandidatenwahl, Export und weitere Importe sind bis zur vollständigen Prüfung gesperrt.',false);
+  Promise.resolve().then(function(){return file.text();}).then(function(raw){
    var payload=JSON.parse(raw);
    var observations=validateImportedRegionalObservationDocument(payload);
    state.regionalObservations=observations;
@@ -1561,10 +1583,13 @@ function mount(root){
    setRegionalLandmarkStatus('Importiert · '+recorded+'/36 Kandidaten mit '+sampleCount+' verifizierten Roh-Patchpunkten. GLB-SHA, Node-Pfade, Dreiecke und Quellkoordinaten stimmen; keine Solver-Koordinaten oder Registrierung wurden verändert.',false);
   }).catch(function(error){
    setRegionalLandmarkStatus('JSON-Import abgelehnt: '+(error&&error.message||String(error)),true);
+  }).finally(function(){
+   setRegionalImportInProgress(false);
   });
  }
 
  function exportRegionalLandmarkObservations(){
+  if(state.regionalImportInProgress){setRegionalLandmarkStatus('Export gesperrt: Der regionale JSON-Import wird noch geprüft.',true);return;}
   if(!state.regionalPlan)return;
   try{validateRegionalSurfaceObservationsForExport();}
   catch(error){setRegionalLandmarkStatus('JSON-Export abgelehnt: '+(error.message||String(error)),true);return;}
@@ -2141,7 +2166,7 @@ function mount(root){
   if(input&&input.matches('[data-hsa-import-file]')){importAnnotationFile(input.files&&input.files[0]);input.value='';return;}
   if(input&&input.matches('[data-hsa-regional-import-file]')){importRegionalLandmarkObservations(input.files&&input.files[0]);input.value='';return;}
   if(input&&input.matches('[data-hsa-landmark-pair]')){renderAnnotationEditor();return;}
-  if(input&&input.matches('[data-hsa-regional-landmark]')){cancelRegionalLandmarkCapture();focusRegionalLandmark(selectedRegionalLandmark());renderRegionalLandmarkEditor();return;}
+  if(input&&input.matches('[data-hsa-regional-landmark]')){if(state.regionalImportInProgress){setRegionalLandmarkStatus('Kandidatenwechsel gesperrt: Der regionale JSON-Import wird noch geprüft.',true);return;}cancelRegionalLandmarkCapture();focusRegionalLandmark(selectedRegionalLandmark());renderRegionalLandmarkEditor();return;}
   if(input&&input.matches('[data-hsa-correspondence-confirmed]')){refreshAnnotationMetadata();renderAnnotationSummary();return;}
   if(input&&input.matches('[data-hsa-local-skull]')){
    setLocalFrameActive(input.checked);
