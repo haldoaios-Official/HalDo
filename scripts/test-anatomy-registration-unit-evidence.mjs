@@ -115,7 +115,7 @@ for(const entry of catalog.entries){
   const geometry=inspectMeshGeometry(bytes,gltf,entry.id);
   assert.ok(geometry.primitiveCount>0,entry.id+' must contain decoded mesh primitives.');
   assert.ok(geometry.vertexCount>0&&geometry.triangleCount>0,entry.id+' must contain non-empty triangle geometry.');
-  for(const value of [...geometry.bounds.min,...geometry.bounds.max])assert.ok(Number.isFinite(value),entry.id+' transformed-source geometry bounds must be finite.');
+  for(const value of [...geometry.bounds.min,...geometry.bounds.max])assert.ok(Number.isFinite(value),entry.id+' decoded mesh-geometry bounds must be finite.');
   catalogGeometryById.set(entry.id,geometry);
   catalogVertexTotal+=geometry.vertexCount;
   catalogTriangleTotal+=geometry.triangleCount;
