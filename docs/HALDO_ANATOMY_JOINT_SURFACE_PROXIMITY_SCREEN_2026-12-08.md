@@ -169,3 +169,132 @@ Die vier oben dokumentierten Vollmesh-Schnittzeugen können im zusammengesetzten
 Der Browser-Vertragstest prüft die exakten vier Quellkoordinaten, die beiden Asset-SHAs je Marker sowie Dreiecks-/Kantenindizes. [A–Z-Lauf 48000009988](https://github.com/haldoaios-Official/HalDo/actions/runs/48000009988), Job `147252571037`, Schritt 23, ist **success**. Der Test belegt die technische Anzeige und den Rahmen-/Sichtbarkeitsschutz.
 
 **Wichtig:** Die Markierungen sind keine bestätigten Gelenkflächen. Auch wenn ein Punkt geometrisch auf einer Überschneidung zweier vollständiger Quell-Meshes liegt, ist damit nicht gezeigt, dass die Überschneidung auf der anatomisch korrekten artikulierenden Fläche liegt. Die vier Stellen bleiben daher offene fachliche Prüfhinweise. Keine Solver-Koordinate, keine Transformation und keine Mesh-Korrektur wurde abgeleitet oder angewendet.
+
+## Nachtrag — vollständige Quell-Dreieckgeometrie der vier Schnittzeugen
+
+A–Z-Lauf [48002130222](https://github.com/haldoaios-Official/HalDo/actions/runs/48002130222), Schritt 19 „Verify normative glTF meter units against exact anatomy GLBs“, hat nach der Erweiterung des Audits für jeden der vier Schnittfälle die beiden tatsächlichen Quell-Dreiecke und die ausgewählte schneidende Quellkante ausgegeben. Die folgenden Zahlen sind in Metern im gemeinsamen Körper-Quellrahmen angegeben. Die gespeicherten GLB-Node-Transformationen wurden berücksichtigt; es wurde keine zusätzliche Knochen-Transformation geschätzt.
+
+Die Felder `edgeTriangleVerticesSourceFrame` und `faceTriangleVerticesSourceFrame` geben die drei transformierten Eckpunkte in der ursprünglichen Dreiecksreihenfolge an. `edgeSegmentVerticesSourceFrame` enthält genau die zwei Endpunkte der in `edgeIndex` gewählten Kante des Kantendreiecks. Der Punkt wird unabhängig aus dem Kantenparameter `segmentT` und aus den baryzentrischen Gewichten `faceBarycentric` der gegenüberliegenden Dreiecksfläche rekonstruiert.
+
+| Schnittzeuge | Kantendreieck | Kante | Gegenflächendreieck | segmentT | Baryzentrische Gewichte der Gegenfläche |
+|---|---:|---:|---:|---:|---|
+| Links proximal tibiofibular | left_tibia / 307 | 2 | left_fibula / 22 | 0.6306004868702697 | (0.05257300826242506, 0.7834445807453788, 0.16398241099219613) |
+| Rechts proximal tibiofibular | right_tibia / 307 | 2 | right_fibula / 22 | 0.6306004868702697 | (0.05257300826242506, 0.7834445807453788, 0.16398241099219613) |
+| Links Sprunggelenk | left_talus / 950 | 0 | left_tibia / 305 | 0.9351089778440446 | (0.17767555668303875, 0.48279618541927005, 0.3395282578976912) |
+| Rechts Sprunggelenk | right_talus / 819 | 1 | right_tibia / 305 | 0.9128844676966011 | (0.11194457173320382, 0.5220969235761255, 0.3659585046906707) |
+
+### Exakte Eckpunkte der Kantendreiecke
+
+Alle Punkte sind `(X, Y, Z)` in Metern.
+
+**Links proximal tibiofibular — left_tibia, Dreieck 307**
+```json
+{
+  "edgeTriangleVerticesSourceFrame": [
+    [0.08793152868747711, 0.08533255755901337, -0.0555468425154686],
+    [0.08286766707897186, 0.0832061767578125, -0.056642916053533554],
+    [0.09415723383426666, 0.08647247403860092, -0.0390838086605072]
+  ],
+  "edgeSegmentVerticesSourceFrame": [
+    [0.09415723383426666, 0.08647247403860092, -0.0390838086605072],
+    [0.08793152868747711, 0.08533255755901337, -0.0555468425154686]
+  ]
+}
+```
+
+**Rechts proximal tibiofibular — right_tibia, Dreieck 307**
+```json
+{
+  "edgeTriangleVerticesSourceFrame": [
+    [-0.08793152868747711, 0.08533255755901337, -0.0555468425154686],
+    [-0.08286766707897186, 0.0832061767578125, -0.056642916053533554],
+    [-0.09415723383426666, 0.08647247403860092, -0.0390838086605072]
+  ],
+  "edgeSegmentVerticesSourceFrame": [
+    [-0.09415723383426666, 0.08647247403860092, -0.0390838086605072],
+    [-0.08793152868747711, 0.08533255755901337, -0.0555468425154686]
+  ]
+}
+```
+
+**Links Sprunggelenk — left_talus, Dreieck 950**
+```json
+{
+  "edgeTriangleVerticesSourceFrame": [
+    [0.07955960929393768, 0.08450034260749817, -0.04266589134931564],
+    [0.08473500609397888, 0.08483424782752991, -0.045948028564453125],
+    [0.08068917691707611, 0.0844506174325943, -0.03993077948689461]
+  ],
+  "edgeSegmentVerticesSourceFrame": [
+    [0.07955960929393768, 0.08450034260749817, -0.04266589134931564],
+    [0.08473500609397888, 0.08483424782752991, -0.045948028564453125]
+  ]
+}
+```
+
+**Rechts Sprunggelenk — right_talus, Dreieck 819**
+```json
+{
+  "edgeTriangleVerticesSourceFrame": [
+    [-0.08330351114273071, 0.08371533453464508, -0.04885008931159973],
+    [-0.0855555385351181, 0.08254314213991165, -0.050313550978899],
+    [-0.08473500609397888, 0.08483424782752991, -0.045948028564453125]
+  ],
+  "edgeSegmentVerticesSourceFrame": [
+    [-0.0855555385351181, 0.08254314213991165, -0.050313550978899],
+    [-0.08473500609397888, 0.08483424782752991, -0.045948028564453125]
+  ]
+}
+```
+
+### Gegenüberliegende Dreiecksflächen
+
+**Links proximal tibiofibular — left_fibula, Dreieck 22**
+```json
+{
+  "faceTriangleVerticesSourceFrame": [
+    [0.09547737240791321, 0.12088800966739655, -0.044186871498823166],
+    [0.09000486135482788, 0.08389912545681, -0.04867037385702133],
+    [0.08963124454021454, 0.08334967494010925, -0.054956067353487015]
+  ]
+}
+```
+
+**Rechts proximal tibiofibular — right_fibula, Dreieck 22**
+```json
+{
+  "faceTriangleVerticesSourceFrame": [
+    [-0.09547737240791321, 0.12088800966739655, -0.044186871498823166],
+    [-0.09000486135482788, 0.08389912545681, -0.04867037385702133],
+    [-0.08963124454021454, 0.08334967494010925, -0.054956067353487015]
+  ]
+}
+```
+
+**Links Sprunggelenk — left_tibia, Dreieck 305**
+```json
+{
+  "faceTriangleVerticesSourceFrame": [
+    [0.07942599058151245, 0.08706435561180115, -0.03820694610476494],
+    [0.09117591381072998, 0.08552984893321991, -0.04243779182434082],
+    [0.07736536860466003, 0.08261429518461227, -0.054363083094358444]
+  ]
+}
+```
+
+**Rechts Sprunggelenk — right_tibia, Dreieck 305**
+```json
+{
+  "faceTriangleVerticesSourceFrame": [
+    [-0.07942599058151245, 0.08706435561180115, -0.03820694610476494],
+    [-0.09117591381072998, 0.08552984893321991, -0.04243779182434082],
+    [-0.07736536860466003, 0.08261429518461227, -0.054363083094358444]
+  ]
+}
+```
+
+### Rückrechnung
+
+Für jeden der vier Schnittzeugen berechnet der Audit den Punkt auf der Quellkante mit `P_edge = A + segmentT · (B − A)` und den Punkt auf der Gegenfläche aus den drei `faceBarycentric`-Gewichten. Beide Rekonstruktionen stimmen mit dem gespeicherten Schnittpunkt innerhalb von `1e-9 m` überein. Im CI-Log sind die größten hier sichtbaren Abweichungen lediglich Gleitkomma-Rundungsdifferenzen im letzten Dezimalbereich.
+
+**Interpretationsgrenze:** Diese Daten beweisen exakt, welche gespeicherten Dreiecke sich schneiden und wie der Schnittpunkt aus ihnen rekonstruiert wird. Sie beweisen nicht, dass die Dreiecke die anatomisch richtigen artikulierenden Gelenkflächen darstellen. Sie sind weder Landmarken noch Gelenkzentren oder klinische Gelenkspaltmessungen. Die neue Drahtkontur-Anzeige im Viewer wird separat durch A–Z-Lauf [48003182305](https://github.com/haldoaios-Official/HalDo/actions/runs/48003182305) geprüft; bis Schritt 23 erfolgreich ist, gilt diese Anzeige als nicht freigegeben.
