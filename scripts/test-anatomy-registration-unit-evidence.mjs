@@ -158,7 +158,8 @@ function inspectMeshGeometry(bytes,gltf,assetId){
         values[i]=Array.from({length:components},(_,axis)=>readComponent(binaryChunk,accessor.componentType,at+axis*size));
       }
     }else{
-      assert.ok(accessor.sparse,assetId+' accessor without a base bufferView must declare sparse values.');
+      // glTF 2.0 permits an accessor with no bufferView and no sparse
+      // override; its elements are implicitly initialized to zero.
       for(let i=0;i<accessor.count;i++)values[i]=Array(components).fill(0);
     }
     if(accessor.sparse){
