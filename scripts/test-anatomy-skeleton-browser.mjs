@@ -294,7 +294,8 @@ try{
  assert.equal(leftAsisObservation.rawSurfaceHitCoordinate.length,3);
  assert.ok(leftAsisObservation.rawSurfaceHitCoordinate.every(Number.isFinite));
  assert.equal(leftAsisObservation.assetId,'left_coxal');
- assert.equal(leftAsisObservation.measurementType,'single_surface_hit_not_center_or_centroid');
+ assert.equal(leftAsisObservation.measurementType,'multi_point_surface_sampling_not_patch_center_or_centroid',
+  'The aggregate observation type must distinguish multi-point sampling from a single raw hit.');
  assert.equal(leftAsisObservation.unitStatement,regionalExport.unitStatement);
  assert.equal(leftAsisObservation.unitEvidenceUrl,regionalExport.unitEvidenceUrl);
  assert.ok(leftAsisObservation.evidence.includes('Khronos glTF 2.0 §3.4'));
