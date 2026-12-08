@@ -1277,16 +1277,30 @@ function mount(root){
        sourcePathSegments.unshift(String(sourcePathParent.children.indexOf(sourcePathNode))+':'+String(sourcePathNode.name||sourcePathNode.type||'node'));
        sourcePathNode=sourcePathParent;
       }
-      var sourceAssociation=gltf.parser&&gltf.parser.associations&&gltf.parser.associations.get(node);
-      var sourceNodeAssociation=node,sourceNodeIndex=sourceAssociation&&sourceAssociation.nodes;
-      while(!Number.isInteger(sourceNodeIndex)&&sourceNodeAssociation&&sourceNodeAssociation.parent&&sourceNodeAssociation.parent!==gltf.scene){
-       sourceNodeAssociation=sourceNodeAssociation.parent;
-       var parentAssociation=gltf.parser&&gltf.parser.associations&&gltf.parser.associations.get(sourceNodeAssociation);
-       if(parentAssociation&&Number.isInteger(parentAssociation.nodes))sourceNodeIndex=parentAssociation.nodes;
+      var parser=gltf.parser;
+      var associations=parser&&parser.associations;
+      var sourceNodeObject=node,sourceNodeAssociation=associations&&associations.get(sourceNodeObject);
+      while(sourceNodeObject&&sourceNodeObject!==gltf.scene&&
+       !(sourceNodeAssociation&&sourceNodeAssociation.type==='nodes'&&Number.isInteger(sourceNodeAssociation.index))){
+       sourceNodeObject=sourceNodeObject.parent;
+       sourceNodeAssociation=sourceNodeObject&&associations&&associations.get(sourceNodeObject);
+      }
+      var sourceNodeIndex=sourceNodeAssociation&&sourceNodeAssociation.type==='nodes'&&Number.isInteger(sourceNodeAssociation.index)
+       ?sourceNodeAssociation.index:null;
+      var sourceNodeDefinition=Number.isInteger(sourceNodeIndex)&&parser&&parser.json&&Array.isArray(parser.json.nodes)
+       ?parser.json.nodes[sourceNodeIndex]:null;
+      var sourceMeshIndex=sourceNodeDefinition&&Number.isInteger(sourceNodeDefinition.mesh)?sourceNodeDefinition.mesh:null;
+      var sourcePrimitiveIndex=null;
+      if(Number.isInteger(sourceMeshIndex)&&parser.json.meshes&&parser.json.meshes[sourceMeshIndex]&&Array.isArray(parser.json.meshes[sourceMeshIndex].primitives)){
+       if(sourceNodeObject===node&&parser.json.meshes[sourceMeshIndex].primitives.length===1)sourcePrimitiveIndex=0;
+       else if(sourceNodeObject&&Array.isArray(sourceNodeObject.children)){
+        var primitiveChildIndex=sourceNodeObject.children.indexOf(node);
+        if(primitiveChildIndex>=0&&primitiveChildIndex<parser.json.meshes[sourceMeshIndex].primitives.length)sourcePrimitiveIndex=primitiveChildIndex;
+       }
       }
       node.userData.hsaSourceNodeIndex=Number.isInteger(sourceNodeIndex)?sourceNodeIndex:null;
-      node.userData.hsaSourceMeshIndex=sourceAssociation&&Number.isInteger(sourceAssociation.meshes)?sourceAssociation.meshes:null;
-      node.userData.hsaSourcePrimitiveIndex=sourceAssociation&&Number.isInteger(sourceAssociation.primitives)?sourceAssociation.primitives:null;
+      node.userData.hsaSourceMeshIndex=Number.isInteger(sourceMeshIndex)?sourceMeshIndex:null;
+      node.userData.hsaSourcePrimitiveIndex=Number.isInteger(sourcePrimitiveIndex)?sourcePrimitiveIndex:null;
       node.userData.hsaSourceNodePath=sourcePathNode===gltf.scene?'scene/'+sourcePathSegments.join('/'):'';
       var mats=Array.isArray(node.material)?node.material:[node.material];
       mats.forEach(function(mat){if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
