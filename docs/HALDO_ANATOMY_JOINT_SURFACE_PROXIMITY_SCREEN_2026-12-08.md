@@ -298,3 +298,11 @@ Alle Punkte sind `(X, Y, Z)` in Metern.
 Für jeden der vier Schnittzeugen berechnet der Audit den Punkt auf der Quellkante mit `P_edge = A + segmentT · (B − A)` und den Punkt auf der Gegenfläche aus den drei `faceBarycentric`-Gewichten. Beide Rekonstruktionen stimmen mit dem gespeicherten Schnittpunkt innerhalb von `1e-9 m` überein. Im CI-Log sind die größten hier sichtbaren Abweichungen lediglich Gleitkomma-Rundungsdifferenzen im letzten Dezimalbereich.
 
 **Interpretationsgrenze:** Diese Daten beweisen exakt, welche gespeicherten Dreiecke sich schneiden und wie der Schnittpunkt aus ihnen rekonstruiert wird. Sie beweisen nicht, dass die Dreiecke die anatomisch richtigen artikulierenden Gelenkflächen darstellen. Sie sind weder Landmarken noch Gelenkzentren oder klinische Gelenkspaltmessungen. Die neue Drahtkontur-Anzeige im Viewer wird separat durch A–Z-Lauf [48003182305](https://github.com/haldoaios-Official/HalDo/actions/runs/48003182305) geprüft; bis Schritt 23 erfolgreich ist, gilt diese Anzeige als nicht freigegeben.
+
+## Nachtrag — Drahtkonturen der exakten Quell-Schnittzeugen im Browser geprüft
+
+[A–Z-Lauf 48003182305](https://github.com/haldoaios-Official/HalDo/actions/runs/48003182305), Job `147262986626`, Schritt 23 „Run assembled 179-part skeleton Chromium test“ ist **success**. Der Browser-Vertragstest vergleicht für alle vier Schnittzeugen die beiden SHA-gepinnten Assets, die drei Eckpunkte des Kantendreiecks, die zwei echten Endpunkte der Schnittkante, die drei Eckpunkte der Gegenfläche, `segmentT`, die baryzentrischen Gewichte und die Koordinate. Beide unabhängigen Rückrechnungen müssen innerhalb von 1e-9 m übereinstimmen.
+
+Zusätzlich ist für jeden der vier Fälle das Vorhandensein der vier Viewer-Primitiven vertraglich geprüft: zwei Dreieckkonturen, die Schnittkante und der bildschirmfeste Locator. Die Sichtbarkeit muss im gemeinsamen Körperrahmen funktionieren und beim Wechsel in den separaten, nicht registrierten Schädel-Quellraum auf null zurückgehen. Der CI-Test prüft den Szenengraphen und die Zustandsübergänge; er ist keine klinische oder anatomische Bestätigung der Gelenkflächen.
+
+Die vier Konturpaare bleiben geometrische Vollmesh-Schnittzeugen. Eine fachliche Aussage, dass sie auf den richtigen artikulierenden Oberflächen liegen, ist weiterhin offen.
