@@ -141,6 +141,9 @@ try{
   'Collision markers must be hidden again when the overlay is switched off.');
  assert.match(await root.locator('[data-hsa-status]').innerText(),/Körperrahmen aktiv · Schädelquelle getrennt/);
  for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),false,'Body-frame controls must be restored after leaving the skull preview.');
+ const fullBodyVisibleIds=JSON.parse(await root.getAttribute('data-hsa-visible-body-source-part-ids'));
+ assert.equal(fullBodyVisibleIds.length,178,'The shared body-frame view must expose exactly the 178 non-skull source parts.');
+ assert.equal(await root.getAttribute('data-hsa-visible-body-source-part-count'),'178');
 
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-focus-available-count'),'4',
   'All four pair-focus options must be available only after both SHA-pinned source meshes are loaded.');
@@ -158,6 +161,11 @@ try{
   assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-intersection-witness-focused-part-ids')),
    expected.assets.map(asset=>asset[0]),
    'Pair focus must expose exactly the two source mesh IDs named by the witness: '+expected.id);
+  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-visible-body-source-part-ids')),
+   expected.assets.map(asset=>asset[0]).sort(),
+   'The viewer must actually set visible=true on only the two source mesh IDs in the selected pair: '+expected.id);
+  assert.equal(await root.getAttribute('data-hsa-visible-body-source-part-count'),'2',
+   'The runtime-visible body mesh set must contain exactly two source parts in pair focus: '+expected.id);
   assert.equal(await root.getAttribute('data-hsa-intersection-witness-focused-part-count'),'2',
    'The focused view must contain exactly two original source parts: '+expected.id);
   assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'1',
@@ -176,6 +184,9 @@ try{
   assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-intersection-witness-focused-part-ids')),[],
    'Leaving pair focus must remove the two-part visibility restriction.');
   assert.equal(await root.getAttribute('data-hsa-intersection-witness-focused-part-count'),'0');
+  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-visible-body-source-part-ids')),fullBodyVisibleIds,
+   'Leaving pair focus must restore the exact original set of visible body-frame parts.');
+  assert.equal(await root.getAttribute('data-hsa-visible-body-source-part-count'),'178');
   assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'4',
    'Leaving pair focus must restore all four enabled geometric witnesses.');
   assert.equal(await localSkull.isDisabled(),false);
