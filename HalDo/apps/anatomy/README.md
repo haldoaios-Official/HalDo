@@ -62,7 +62,7 @@ Beispiel nach manueller Befüllung einer Kopie der Vorlage:
 
 `node scripts/solve-anatomy-landmark-registration.mjs models/registration/skull-c1-landmark-annotations.json`
 
-Der bisherige Audit weist keine expliziten Einheiten für den Schädel-/Knochenquellraum nach. Deshalb ist die Vorlage derzeit bewusst nicht rechenbereit. Die CI-Testdaten sind rein synthetisch und belegen ausschließlich den Mathematik-/Sicherheitsvertrag, keine anatomischen Messwerte.
+Für die zwei exakt hash-gepinnten Dateien `skull.glb` und `c1_atlas.glb` prüft die CI den GLB-2.0-Container und `asset.version: 2.0`; glTF 2.0 §3.4 definiert lineare Distanzen in Metern (m). Für die 20 exakt kataloggepinnten Assets des regionalen Landmarkenplans wird derselbe Formatvertrag einzeln geprüft. Dieser Nachweis gilt nur für diese geprüften Dateien: Er belegt die Format-Einheit, nicht die anatomische Größenkalibrierung, die ursprüngliche Quellenherkunft jedes Maßstabs oder eine klinische Eignung. Die Vorlage bleibt nicht rechenbereit, weil reale Solver-Landmarkkoordinaten, fachlich bestätigte Zielkorrespondenzen und unabhängige Reviews fehlen. Die CI-Testdaten sind rein synthetisch und belegen ausschließlich den Mathematik-/Sicherheitsvertrag, keine anatomischen Messwerte.
 
 
 ## Live-GitHub-Pages-Abnahme
