@@ -729,7 +729,6 @@ try{
      const witness=sample.triangleWitness;
      const vertices=witness.vertexCoordinatesSourceFrame.map(point=>point.slice());
      vertices[0][0]+=0.005;
-     const reconstructed=witness.barycentricCoordinates[0]*vertices[0][0];
      const coordinate=vertices[0].map((_,axis)=>
       witness.barycentricCoordinates[0]*vertices[0][axis]+
       witness.barycentricCoordinates[1]*vertices[1][axis]+
@@ -749,6 +748,39 @@ try{
  assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
   'A rejected source-vertex import must preserve both original observations.');
 
+ const tamperedRegionalAssetSha={...regionalExport,plan:{...regionalExport.plan,
+  assets:regionalExport.plan.assets.map(asset=>asset.id==='left_coxal'
+   ?{...asset,gitBlobSha:'0'.repeat(40)}:asset)}};
+ const tamperedRegionalAssetShaPath=regionalPath+'.tampered-asset-sha.json';
+ await fs.writeFile(tamperedRegionalAssetShaPath,JSON.stringify(tamperedRegionalAssetSha,null,2));
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(tamperedRegionalAssetShaPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),
+  null,{timeout:10000});
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/Asset-Pfad, Größe, SHA oder Quellrahmen stimmt nicht/,
+  'An imported observation with a forged source GLB blob SHA must be rejected against the current pinned plan.');
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
+  'A rejected source-asset SHA import must preserve both original observations.');
+
+ const tamperedRegionalNodePath={...regionalExport,observations:regionalExport.observations.map(observation=>
+  observation.landmarkId==='left_ASIS_surface_landmark'
+   ?{...observation,surfaceSamples:observation.surfaceSamples.map((sample,index)=>{
+     if(index!==0)return sample;
+     const witness=sample.triangleWitness;
+     const forgedNodePath='scene/forged-node-path';
+     return {...sample,triangleWitness:{...witness,meshNodePath:forgedNodePath},
+      evidence:sample.evidence.replace('sourceNodePath='+witness.meshNodePath,'sourceNodePath='+forgedNodePath)};
+    })}
+   :observation)};
+ const tamperedRegionalNodePathPath=regionalPath+'.tampered-node-path.json';
+ await fs.writeFile(tamperedRegionalNodePathPath,JSON.stringify(tamperedRegionalNodePath,null,2));
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(tamperedRegionalNodePathPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),
+  null,{timeout:10000});
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/Quell-Node-Pfad ist im aktuell geladenen GLB nicht vorhanden/,
+  'A forged but internally consistent GLB node path must be rejected against the actual loaded source scene.');
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
+  'A rejected node-path import must preserve both original observations.');
+
  await root.locator('[data-hsa-regional-import-file]').setInputFiles(regionalPath);
  await page.waitForFunction(()=>/Importiert · 1\/36 Kandidaten mit 2 verifizierten Roh-Patchpunkten/.test(
   document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),null,{timeout:10000});
@@ -767,6 +799,7 @@ try{
  console.log('PASS Body-frame transforms are retained and the unregistered skull preview stays isolated.');
  console.log('PASS All 36 regional candidates map to their exact SHA-pinned GLB paths, definitions and source frames; solver fields remain null.');
  console.log('PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.');
+ console.log('PASS Regional observation import rejects forged GLB blob SHAs and non-existent GLB node paths while preserving the previous observation state.');
  console.log('PASS Search, selection, isolation, show-all, region visibility and camera reset work.');
  console.log('PASS No uncaught browser page errors.');
  console.log('HalDo assembled skeleton browser: all checks passed (179/179 GLBs).');
