@@ -470,7 +470,7 @@ function mount(root){
   };
   observation.surfaceSamples.push(sample);
   observation.rawSurfaceHitCoordinate=coordinate;
-  observation.measurementType=(state.regionalPatchCaptureActive||observation.surfaceSamples.length>1)?
+  observation.measurementType=observation.surfaceSamples.length>1?
    'multi_point_surface_sampling_not_patch_center_or_centroid':
    'single_surface_hit_not_center_or_centroid';
   observation.meshUuid=String(mesh.uuid||'');
@@ -491,8 +491,85 @@ function mount(root){
   if(regionalCaptureButton)regionalCaptureButton.textContent='Einzelnen Oberflächenhit erneut erfassen';
   setRegionalLandmarkStatus('Einzelner Rohhit gespeichert: '+item.id+' · Face '+hit.faceIndex+' · '+pointLabel(coordinate)+'. Dreiecksbeleg rückgerechnet; kein Landmarkenzentrum und keine Registrierung.',false);
  }
+ function validateRegionalSurfaceObservationsForExport(){
+  if(!state.regionalPlan||!state.catalog||!Array.isArray(state.regionalObservations)||
+   state.regionalObservations.length!==state.regionalLandmarks.length||
+   state.regionalObservations.length!==36)throw new Error('Regionaler Beobachtungsumfang ist unvollständig.');
+  var epsilon=1e-7;
+  state.regionalObservations.forEach(function(observation,index){
+   var landmark=state.regionalLandmarks[index];
+   if(!landmark||observation.landmarkId!==landmark.id||observation.assetId!==landmark.assetId){
+    throw new Error('Beobachtungs-ID oder Asset-Zuordnung stimmt nicht an Position '+index+'.');
+   }
+   var asset=state.regionalPlan.assets.find(function(item){return item.id===landmark.assetId;});
+   if(!asset||observation.assetPath!==asset.path||observation.assetGitBlobSha!==asset.gitBlobSha||
+    observation.coordinateFrame!==asset.coordinateFrame||
+    observation.coordinateFrame!==state.catalog.profile.coordinateFrame){
+    throw new Error('Quellasset, SHA oder Koordinatenrahmen stimmt nicht für '+landmark.id+'.');
+   }
+   if(!Array.isArray(observation.surfaceSamples))throw new Error('Oberflächen-Punkthistorie fehlt für '+landmark.id+'.');
+   observation.surfaceSamples.forEach(function(sample,sampleIndex){
+    if(!sample||sample.ordinal!==sampleIndex+1||
+     sample.measurementType!=='single_surface_hit_not_center_or_centroid'||
+     !Array.isArray(sample.coordinate)||sample.coordinate.length!==3||
+     !sample.coordinate.every(Number.isFinite)||
+     typeof sample.meshUuid!=='string'||!sample.meshUuid||
+     typeof sample.meshName!=='string'||!sample.meshName||
+     typeof sample.capturedAt!=='string'||!sample.capturedAt||
+     typeof sample.evidence!=='string'||!sample.evidence.includes('assetGitBlobSha='+asset.gitBlobSha)){
+     throw new Error('Rohpunkt-Metadaten oder Reihenfolge sind ungültig für '+landmark.id+' #'+(sampleIndex+1)+'.');
+    }
+    var witness=sample.triangleWitness;
+    if(!witness||witness.schemaVersion!==1||typeof witness.meshNodePath!=='string'||!witness.meshNodePath||
+     !Number.isInteger(witness.faceIndex)||witness.faceIndex<0||
+     !Array.isArray(witness.vertexIndices)||witness.vertexIndices.length!==3||
+     !witness.vertexIndices.every(function(value){return Number.isInteger(value)&&value>=0;})||
+     !Array.isArray(witness.vertexCoordinatesSourceFrame)||witness.vertexCoordinatesSourceFrame.length!==3||
+     !witness.vertexCoordinatesSourceFrame.every(function(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);})||
+     !Array.isArray(witness.barycentricCoordinates)||witness.barycentricCoordinates.length!==3||
+     !witness.barycentricCoordinates.every(function(value){return Number.isFinite(value)&&value>=-1e-6&&value<=1+1e-6;})||
+     Math.abs(witness.barycentricCoordinates.reduce(function(sum,value){return sum+value;},0)-1)>1e-10||
+     !Array.isArray(witness.reconstructedCoordinate)||witness.reconstructedCoordinate.length!==3||
+     !witness.reconstructedCoordinate.every(Number.isFinite)||
+     !Number.isFinite(witness.reconstructionResidualM)||witness.reconstructionResidualM>epsilon){
+     throw new Error('Dreiecks-Provenienz ist unvollständig für '+landmark.id+' #'+(sampleIndex+1)+'.');
+    }
+    var reconstructed=sample.coordinate.map(function(_,axis){
+     return witness.barycentricCoordinates[0]*witness.vertexCoordinatesSourceFrame[0][axis]+
+      witness.barycentricCoordinates[1]*witness.vertexCoordinatesSourceFrame[1][axis]+
+      witness.barycentricCoordinates[2]*witness.vertexCoordinatesSourceFrame[2][axis];
+    });
+    var residual=Math.hypot.apply(null,sample.coordinate.map(function(value,axis){return value-reconstructed[axis];}));
+    var declaredResidual=Math.hypot.apply(null,witness.reconstructedCoordinate.map(function(value,axis){return value-reconstructed[axis];}));
+    if(!Number.isFinite(residual)||residual>epsilon||!Number.isFinite(declaredResidual)||declaredResidual>epsilon||
+     Math.abs(residual-witness.reconstructionResidualM)>epsilon||
+     !sample.coordinate.every(function(value,axis){return Math.abs(value-witness.reconstructedCoordinate[axis])<=epsilon;})){
+     throw new Error('Dreiecks-Rückrechnung überschreitet die Toleranz für '+landmark.id+' #'+(sampleIndex+1)+'.');
+    }
+   });
+   if(observation.surfaceSamples.length){
+    var latest=observation.surfaceSamples[observation.surfaceSamples.length-1];
+    if(!Array.isArray(observation.rawSurfaceHitCoordinate)||observation.rawSurfaceHitCoordinate.length!==3||
+     !observation.rawSurfaceHitCoordinate.every(function(value,axis){return Number.isFinite(value)&&Math.abs(value-latest.coordinate[axis])<=1e-12;})||
+     !observation.triangleWitness||JSON.stringify(observation.triangleWitness)!==JSON.stringify(latest.triangleWitness)||
+     observation.meshUuid!==latest.meshUuid||observation.meshName!==latest.meshName||observation.capturedAt!==latest.capturedAt||
+     observation.evidence!==latest.evidence||
+     observation.measurementType!==(observation.surfaceSamples.length>1?
+      'multi_point_surface_sampling_not_patch_center_or_centroid':'single_surface_hit_not_center_or_centroid')){
+     throw new Error('Letzter Rohhit und Punkthistorie stimmen nicht überein für '+landmark.id+'.');
+    }
+   }else if(observation.rawSurfaceHitCoordinate!==null||observation.triangleWitness!==null||
+    observation.measurementType!==null||observation.meshUuid!==null||observation.meshName!==null||
+    observation.capturedAt!==null||observation.evidence!==null){
+    throw new Error('Metadaten ohne tatsächlich erfassten Rohpunkt für '+landmark.id+'.');
+   }
+  });
+  return true;
+ }
  function exportRegionalLandmarkObservations(){
   if(!state.regionalPlan)return;
+  try{validateRegionalSurfaceObservationsForExport();}
+  catch(error){setRegionalLandmarkStatus('JSON-Export abgelehnt: '+(error.message||String(error)),true);return;}
   var payload={
    schemaVersion:3,
    documentType:'haldo-regional-landmark-surface-observations',
