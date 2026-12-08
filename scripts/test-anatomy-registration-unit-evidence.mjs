@@ -75,6 +75,7 @@ assert.ok(catalog.profile.unitEvidenceUrl.includes('registry.khronos.org/glTF/sp
 const verifiedCatalogGlbs=[];
 const catalogGeometryById=new Map();
 const catalogNodeAuditById=new Map();
+const catalogWorldBoundsById=new Map();
 let catalogVertexTotal=0;
 let catalogTriangleTotal=0;
 let catalogPrimitiveTotal=0;
@@ -85,6 +86,10 @@ let catalogTrsNodeTotal=0;
 let catalogNegativeDeterminantMeshNodeTotal=0;
 let catalogSingularMeshNodeTotal=0;
 const reflectedMeshAssets=[];
+let bodyFrameAssetCount=0;
+let bodyFrameVertexInstanceTotal=0;
+const bodyFrameBounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+let isolatedSkullBounds=null;
 for(const entry of catalog.entries){
   const assetPath=entry.path.startsWith('./')?entry.path.slice(2):entry.path;
   const bytes=fs.readFileSync(path.join(ROOT,assetPath));
@@ -130,23 +135,42 @@ for(const entry of catalog.entries){
   catalogSingularMeshNodeTotal+=nodeAudit.singularMeshNodeCount;
   if(nodeAudit.negativeDeterminantMeshNodeCount>0)reflectedMeshAssets.push(entry.id);
   // Decode the actual mesh geometry for every catalogue entry, not only the 20 regional-plan assets.
+  assert.equal(gltf.skins?.length??0,0,entry.id+' source bone GLB must not require skin deformation for static world-bound auditing.');
+  assert.equal(gltf.animations?.length??0,0,entry.id+' source bone GLB must not require animation sampling for static world-bound auditing.');
   const geometry=inspectMeshGeometry(bytes,gltf,entry.id);
   assert.ok(geometry.primitiveCount>0,entry.id+' must contain decoded mesh primitives.');
   assert.ok(geometry.vertexCount>0&&geometry.triangleCount>0,entry.id+' must contain non-empty triangle geometry.');
-  for(const value of [...geometry.bounds.min,...geometry.bounds.max])assert.ok(Number.isFinite(value),entry.id+' decoded mesh-geometry bounds must be finite.');
+  for(const value of [...geometry.bounds.min,...geometry.bounds.max])assert.ok(Number.isFinite(value),entry.id+' decoded local mesh-geometry bounds must be finite.');
+  const worldBounds=computeMeshWorldBounds(nodeAudit,geometry,entry.id);
+  for(const value of [...worldBounds.min,...worldBounds.max,...worldBounds.extent])assert.ok(Number.isFinite(value),entry.id+' node-transformed source-coordinate bounds must be finite.');
+  catalogWorldBoundsById.set(entry.id,worldBounds);
+  if(entry.coordinateFrame==='local-unregistered'){
+    assert.equal(entry.id,'skull','Only the separately catalogued skull may use the local-unregistered source frame.');
+    isolatedSkullBounds=worldBounds;
+  }else{
+    bodyFrameAssetCount++;
+    bodyFrameVertexInstanceTotal+=worldBounds.vertexInstanceCount;
+    worldBounds.min.forEach((value,axis)=>{bodyFrameBounds.min[axis]=Math.min(bodyFrameBounds.min[axis],value);});
+    worldBounds.max.forEach((value,axis)=>{bodyFrameBounds.max[axis]=Math.max(bodyFrameBounds.max[axis],value);});
+  }
   catalogGeometryById.set(entry.id,geometry);
   catalogVertexTotal+=geometry.vertexCount;
   catalogTriangleTotal+=geometry.triangleCount;
   catalogPrimitiveTotal+=geometry.primitiveCount;
-  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version,nodeAudit,geometry});
+  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version,nodeAudit,geometry,worldBounds});
 
 }
 assert.equal(verifiedCatalogGlbs.length,179);
 assert.equal(catalogGeometryById.size,179,'Every one of the 179 catalogued GLBs must have a decoded geometry report.');
 assert.equal(catalogNodeAuditById.size,179,'Every one of the 179 catalogued GLBs must have a node-transform audit.');
+assert.equal(catalogWorldBoundsById.size,179,'Every one of the 179 catalogued GLBs must have node-transformed decoded vertex bounds.');
 assert.ok(catalogVertexTotal>0&&catalogTriangleTotal>0&&catalogPrimitiveTotal>0);
 assert.ok(catalogNodeTotal>0&&catalogMeshNodeTotal>0);
 assert.equal(catalogSingularMeshNodeTotal,0,'No catalogued mesh node may collapse its 3D geometry with a singular world transform.');
+assert.equal(bodyFrameAssetCount,178,'Exactly 178 catalog assets must belong to the shared source-body frame.');
+assert.ok(isolatedSkullBounds,'The skull must have separate local source-coordinate bounds.');
+assert.ok(bodyFrameVertexInstanceTotal>0);
+assert.ok([...bodyFrameBounds.min,...bodyFrameBounds.max].every(Number.isFinite));
 assert.equal(regionalPlan.schemaVersion,1);
 assert.equal(regionalPlan.status,'annotation_pending_no_coordinates_or_registration');
 assert.equal(regionalPlan.sourceSnapshot.catalogGitBlobSha,catalogGitBlobSha);
@@ -424,6 +448,44 @@ assert.throws(()=>inspectNodeTransformHierarchy({
 
 function identityFixtureMatrix(){return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
 
+function computeMeshWorldBounds(nodeAudit,geometry,assetId){
+  const primitivesByMesh=new Map();
+  for(const primitive of geometry.primitivePositions){
+    const values=primitivesByMesh.get(primitive.meshIndex)??[];
+    values.push(primitive.positions);
+    primitivesByMesh.set(primitive.meshIndex,values);
+  }
+  const min=[Infinity,Infinity,Infinity];
+  const max=[-Infinity,-Infinity,-Infinity];
+  let vertexInstanceCount=0;
+  for(const node of nodeAudit.meshNodeTransforms){
+    const primitives=primitivesByMesh.get(node.meshIndex)??[];
+    assert.ok(primitives.length>0,assetId+' transformed mesh node must reference decoded primitive positions.');
+    const m=node.worldMatrix;
+    for(const positions of primitives){
+      assert.equal(positions.length%3,0,assetId+' decoded POSITION buffer must contain VEC3 values.');
+      for(let offset=0;offset<positions.length;offset+=3){
+        const x=positions[offset],y=positions[offset+1],z=positions[offset+2];
+        const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+        assert.ok(Number.isFinite(w)&&Math.abs(w-1)<=1e-8,assetId+' affine mesh-node transform must preserve homogeneous w=1.');
+        const transformed=[
+          m[0]*x+m[4]*y+m[8]*z+m[12],
+          m[1]*x+m[5]*y+m[9]*z+m[13],
+          m[2]*x+m[6]*y+m[10]*z+m[14]
+        ];
+        assert.ok(transformed.every(Number.isFinite),assetId+' node-transformed vertex coordinates must be finite.');
+        transformed.forEach((value,axis)=>{
+          min[axis]=Math.min(min[axis],value);
+          max[axis]=Math.max(max[axis],value);
+        });
+        vertexInstanceCount++;
+      }
+    }
+  }
+  assert.ok(vertexInstanceCount>0,assetId+' must expose at least one node-transformed vertex instance.');
+  return {min,max,extent:max.map((value,axis)=>value-min[axis]),vertexInstanceCount};
+}
+
 function inspectMeshGeometry(bytes,gltf,assetId){
   let offset=12;
   let jsonChunk=null;
@@ -446,6 +508,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
   let vertexCount=0;
   let triangleCount=0;
   let primitiveCount=0;
+  const primitivePositions=[];
   const observedMin=[Infinity,Infinity,Infinity];
   const observedMax=[-Infinity,-Infinity,-Infinity];
   const componentBytes={5121:1,5123:2,5125:4,5126:4};
@@ -513,7 +576,8 @@ function inspectMeshGeometry(bytes,gltf,assetId){
     }
     return {accessor,componentBytes:size,components,read:index=>values[index]};
   };
-  for(const mesh of gltf.meshes??[]){
+  for(let meshIndex=0;meshIndex<(gltf.meshes??[]).length;meshIndex++){
+    const mesh=gltf.meshes[meshIndex];
     for(const primitive of mesh.primitives??[]){
       const positionIndex=primitive.attributes?.POSITION;
       assert.ok(Number.isInteger(positionIndex),assetId+' every mesh primitive must expose POSITION geometry.');
@@ -521,6 +585,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
       assert.ok(positionAccessor,assetId+' POSITION accessor must exist.');
       let positionCount=0;
       let elementCount=0;
+      let positions=null;
       let primitiveMin=[Infinity,Infinity,Infinity];
       let primitiveMax=[-Infinity,-Infinity,-Infinity];
       const dracoExtension=primitive.extensions?.KHR_draco_mesh_compression;
@@ -530,6 +595,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
         assert.equal(positionAccessor.componentType,5126,assetId+' Draco POSITION accessor must declare float32.');
         assert.equal(positionAccessor.count,decoded.vertexCount,assetId+' Draco decoded vertex count must match POSITION accessor.');
         positionCount=decoded.vertexCount;
+        positions=decoded.positions;
         for(let i=0;i<decoded.positions.length;i+=3){
           const xyz=decoded.positions.slice(i,i+3);
           assert.ok(xyz.every(Number.isFinite),assetId+' decoded Draco vertex coordinates must be finite.');
@@ -548,10 +614,12 @@ function inspectMeshGeometry(bytes,gltf,assetId){
         const pos=readAccessor(positionIndex,'VEC3');
         assert.equal(pos.accessor.componentType,5126,assetId+' POSITION values must be float32.');
         positionCount=pos.accessor.count;
+        positions=new Array(positionCount*3);
         for(let i=0;i<pos.accessor.count;i++){
           const xyz=pos.read(i);
           assert.ok(xyz.every(Number.isFinite),assetId+' vertex coordinates must be finite.');
           xyz.forEach((value,axis)=>{
+            positions[i*3+axis]=value;
             primitiveMin[axis]=Math.min(primitiveMin[axis],value);
             primitiveMax[axis]=Math.max(primitiveMax[axis],value);
           });
@@ -568,6 +636,8 @@ function inspectMeshGeometry(bytes,gltf,assetId){
           elementCount=positionCount;
         }
       }
+      assert.ok(Array.isArray(positions)&&positions.length===positionCount*3,assetId+' each decoded primitive must retain its actual POSITION vertex values.');
+      primitivePositions.push({meshIndex,positions});
       if(Array.isArray(positionAccessor.min)&&Array.isArray(positionAccessor.max)){
         const tolerance=dracoExtension?1e-3:1e-5;
         for(let axis=0;axis<3;axis++){
@@ -592,7 +662,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
     }
   }
   assert.ok(primitiveCount>0,assetId+' must contain at least one decoded mesh primitive.');
-  return {primitiveCount,vertexCount,triangleCount,bounds:{min:observedMin,max:observedMax}};
+  return {primitiveCount,vertexCount,triangleCount,bounds:{min:observedMin,max:observedMax},primitivePositions};
 }
 
 const regionIds=new Set();
@@ -628,6 +698,10 @@ console.log('PASS all 179 catalog-pinned GLBs decoded: '+catalogPrimitiveTotal+'
 console.log('PASS decoded geometry has finite vertex coordinates, valid indices and source accessor bounds within the existing format-specific tolerances.');
 console.log('PASS all 179 GLB node graphs validated: '+catalogNodeTotal+' nodes and '+catalogMeshNodeTotal+' visible mesh instances; '+catalogMatrixNodeTotal+' explicit matrix nodes, '+catalogTrsNodeTotal+' explicit TRS nodes.');
 console.log('PASS composed mesh-node world matrices are finite and non-singular; negative-determinant mesh instances: '+catalogNegativeDeterminantMeshNodeTotal+' in '+reflectedMeshAssets.length+' assets ('+reflectedMeshAssets.join(', ')+').');
+console.log('PASS all 179 actual decoded vertex sets were transformed through their composed GLB node matrices; no source files were modified.');
+console.log('178 body-frame GLBs actual node-transformed vertex envelope (m): min='+JSON.stringify(bodyFrameBounds.min)+' max='+JSON.stringify(bodyFrameBounds.max)+' extent='+JSON.stringify(bodyFrameBounds.max.map((value,axis)=>value-bodyFrameBounds.min[axis]))+'; vertex instances='+bodyFrameVertexInstanceTotal+'.');
+console.log('Separate skull local-unregistered frame envelope (m): min='+JSON.stringify(isolatedSkullBounds.min)+' max='+JSON.stringify(isolatedSkullBounds.max)+' extent='+JSON.stringify(isolatedSkullBounds.extent)+'.');
+
 
 console.log('PASS regional pelvis, shoulder and lower-extremity plan pins 20 exact catalog GLBs and validates their Git blob SHAs.');
 console.log('PASS Khronos glTF 2.0 §3.4 meter units apply to all 179 exact catalog assets; this is format-unit evidence, not anatomical size calibration.');
