@@ -89,3 +89,51 @@ keine Veröffentlichung des PR-Heads auf GitHub Pages.
 **Aktualisierter Status:** Die zehn CI-Läufe auf dem Folge-Commit sind erfolgreich. Anatomische
 Gelenkflächenvalidierung, fachliche Landmarkenbestätigung und Pages-Veröffentlichungsprüfung
 dieses PR-Stands bleiben offen. Kein Merge wurde ausgeführt.
+
+
+## Zusätzlicher Runtime-Code-Audit: Gelenk-Schnittzeugen
+
+Quellcodeprüfung von `HalDo/apps/anatomy/skeleton-atlas.js` auf dem vorherigen PR-Head
+`aeb6e35e18860991796c570faa378c0fc7e66434`:
+
+- `createIntersectionWitnessOverlay()` prüft die beiden Asset-SHA-Pins gegen den Katalog,
+  endliche gespeicherte Dreieckspunkte, Segmentparameter, baryzentrische Gewichte und die
+  Rückrechnung beider gespeicherter Punkte auf dieselbe Koordinate.
+- Die Funktion prüft derzeit **nicht** `edgeTriangleIndex`, `faceTriangleIndex` und
+  `edgeIndex` erneut gegen die tatsächlich geladenen Three.js-Geometrien. Sie gleicht
+  auch die gespeicherten Dreiecksecken nicht direkt mit den Positions-/Indexattributen
+  der geladenen Meshes ab.
+- Die vier Witness-Datensätze enthalten Asset-IDs und SHA-Pins sowie Dreiecksindizes und
+  Quellraum-Punkte, aber keinen eindeutigen GLB-Node-Pfad und keine Primitive-Identität
+  für jedes der beiden Dreiecke.
+- Die Viewer-Meshes erhalten beim Laden zwar `hsaPartId`, `hsaCoordinateFrame` und
+  `hsaSourceNodePath`; diese Node-Pfad-Metadaten werden für die vier gespeicherten
+  Kollisionszeugen jedoch noch nicht zur Dreiecksverifikation herangezogen.
+- Die Overlay-Erstellung erfolgt vor Abschluss der asynchronen Mesh-Ladevorgänge. Eine
+  zusätzliche Prüfung gegen reale Runtime-Geometrie muss deshalb nach dem Laden erfolgen
+  und bei fehlender, mehrdeutiger oder abweichender Zuordnung fail-closed abbrechen.
+
+**Folgerung:** Die aktuellen SHA-/Rückrechnungsprüfungen sind nützlich, aber für eine
+vollständige Bindung des visuellen Schnittzeugen an die tatsächlich gerenderte Quell-
+Dreiecksprimitive noch nicht ausreichend. Das ist eine konkrete offene technische
+Prüflücke, keine Aussage, dass die vier geometrischen Berechnungen falsch sind.
+
+### Akzeptanzkriterien für die nächste Implementierung
+
+1. Für jeden Witness müssen beide Quell-Assets, GLB-Node-Pfade, Primitive-Identitäten,
+   Dreiecksindizes und die drei tatsächlichen Vertex-Indizes eindeutig aufgelöst werden.
+2. Die Laufzeit muss die Dreiecksecken nach den geladenen Node-Transforms in den
+   gemeinsamen Körper-Quellrahmen überführen und mit den gespeicherten Witness-Ecken
+   innerhalb einer expliziten Float32-Toleranz vergleichen.
+3. Der gespeicherte Edge-Index muss genau die beiden gespeicherten Segment-Endpunkte
+   des aufgelösten Quell-Dreiecks auswählen; Face-Baryzentrik und Segmentparameter
+   müssen erneut auf die gespeicherte Schnittkoordinate zurückgerechnet werden.
+4. Fehlende, doppelte oder abweichende Zuordnungen deaktivieren die Anzeige und den Fokus
+   dieses Witness. Es dürfen keine Ersatzindizes, Näherungs-Meshes oder automatische
+   Transformationen eingesetzt werden.
+5. Tests müssen gültige Fixtures sowie absichtlich manipulierte Dreiecksindizes,
+   Node-Pfade, Vertex-Indices, Segment-Endpunkte und Face-Baryzentrik abdecken.
+
+Diese Akzeptanzkriterien sind noch nicht implementiert oder getestet. Die vier
+Schnittzeugen bleiben geometrische Hinweise, keine bestätigten Gelenkflächen oder
+anatomischen Landmarken. Keine Koordinatenkorrektur und keine Registrierung freigegeben.
