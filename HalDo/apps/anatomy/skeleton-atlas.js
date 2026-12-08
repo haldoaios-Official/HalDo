@@ -447,7 +447,7 @@ function mount(root){
     var invalidIndexFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     var knownBinding=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
     var indexedMesh=meshes.find(function(candidate){
-     var trusted=trustedAssociation(candidate);
+     var trusted=state.runtimeSourceAssociations.get(candidate)||null;
      return knownBinding&&trusted&&trusted.nodeIndex===knownBinding.nodeIndex&&
       trusted.meshIndex===knownBinding.meshIndex&&trusted.primitiveIndex===knownBinding.primitiveIndex;
     });
