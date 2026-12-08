@@ -137,3 +137,38 @@ Prüflücke, keine Aussage, dass die vier geometrischen Berechnungen falsch sind
 Diese Akzeptanzkriterien sind noch nicht implementiert oder getestet. Die vier
 Schnittzeugen bleiben geometrische Hinweise, keine bestätigten Gelenkflächen oder
 anatomischen Landmarken. Keine Koordinatenkorrektur und keine Registrierung freigegeben.
+
+
+## Verifizierte Folgeprüfung nach dem Runtime-Test-Hook-Fix – 08.12.2026
+
+Der vorherige A–Z-Lauf auf `1d38f74ce647c719d454daaf14512c7764b9c265` hatte den neuen negativen Witness-Test wegen eines Test-Hook-Scopefehlers abgebrochen: `trustedAssociation is not defined`. Der Fehler lag im Regressionstest-Hook, nicht in einer gemeldeten falschen Geometrie. Der Hook sucht die vertrauenswürdige Zuordnung jetzt direkt über `state.runtimeSourceAssociations.get(candidate) || null`. Die Runtime-Prüfung selbst bleibt fail-closed.
+
+**Geprüfter PR-Head:** `5df7c389516685819381c7b08adcaf48074c3a85`  
+**Vorgänger:** `1d38f74ce647c719d454daaf14512c7764b9c265`  
+**PR:** [#99](https://github.com/haldoaios-Official/HalDo/pull/99), offen, Draft, nicht gemergt.
+
+### Ergebnis: alle zehn GitHub-Actions-Läufe auf diesem PR-Head erfolgreich
+
+- [A–Z App Inventory Audit – Run 48123463269](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463269): Job success. Die echte Anatomy-Integration besteht mit 27/27 Chromium-Prüfungen; der zusammengesetzte WebGL-Skelettviewer lädt und prüft 179/179 lokale GLBs. Die neue Witness-Testsequenz läuft ohne den vorherigen Scopefehler durch. Jarvis 9/9, AI Memory 10/10, Galerie 10/10, Safe Math 7/7, Code-Editor-Sandbox 13/13 und System Center 10/10 bestanden. Alle 36 regionalen Landmark-Kandidaten bleiben koordinatenleer bzw. Solver-blockiert.
+- [Human-Atlas Source Manifest – Run 48123463305](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463305): Job success. Beide vollständigen gepinnten Quellmanifeste bestehen; 3.454 Meshes, 3.202.918 Vertices und 5.053.756 Dreiecke wurden dekodiert. SHA-256-, Geometriegrenzen- und Roh-/gzip-Prüfungen bestehen; Human-Atlas-Browserintegration 27/27.
+- [Arztbuch Encrypted Vault – Run 48123463292](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463292): Job success. Tresor 7/7 Gruppen, Sicherheits-Edge-Cases 4/4, Legacy-Kompatibilität 5/5; Patienten-/Fall-/Dokumentabläufe bestanden.
+- [Router AI Pro – Run 48123463278](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463278): Job success; Router-Browserabläufe 25/25 und System Center 10/10. Der Pages-Smoke-Test bestand für die bereits auf `main` veröffentlichten Router-, K.I.T.T.- und Kamera-Module; er veröffentlicht oder validiert nicht die Anatomie-Änderungen aus PR #99.
+- [Media Studios – Run 48123463607](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463607): Job success. Aktive Music-/Video-Kernabläufe 16/16, echte Haupt-Shell-Integration 15/15 und Music-Projekt-ZIP-Portabilität 12/12. Diese Tests bestätigen die konkret geprüften Kernabläufe und Projektdatei-Portabilität, nicht eine vollständige professionelle DAW oder einen vollständigen professionellen Videoeditor.
+- [Active Storage Callers – Run 48123463574](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463574): Job success, 13/13 Speicherfehler-/Retry-/Rollback-Prüfungen bestanden.
+- [Living Personal Photo Avatar – Run 48123463348](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463348): Job success, 10/10 Browserprüfungen; Original-`logo.png` unverändert.
+- [Live Wallpapers – Run 48123463386](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463386): Job success; lokale Szenen, Auswahl/Persistenz, transparentes 3D-Canvas, Reduced-Motion und importierte persönliche Hintergründe geprüft.
+- [Welcome Experience – Run 48123463409](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463409): Job success; Welcome-/Identity-Vertrag bestanden.
+- [Update Center Version Contract – Run 48123463595](https://github.com/haldoaios-Official/HalDo/actions/runs/48123463595): Job success; BUILD 166.0.0 ↔ Master Build v166 konsistent.
+
+### Grenzen bleiben ausdrücklich offen
+
+- Der Anatomy-Pages-Smoke-Test im A–Z-PR-Lauf wurde übersprungen, weil diese Workflow-Stufe nur für Pushes auf `main` ausgeführt wird. Die neue PR-Anatomie ist damit nicht live auf GitHub Pages abgenommen.
+- Der Registry-/A–Z-Audit meldet weiterhin 91 sichtbare Registry-Apps ohne doppelte Platzierungen, aber 43 geplante Registry-IDs ohne Umsetzung. Die Acceptance-Matrix zählt 0 vollständig abgenommene Apps, 3 teilweise browsergeprüfte und 88 mit offener app-spezifischer Abnahme. Sichtbarkeit ist kein Funktionsnachweis.
+- Die Human-Atlas-Konzepte werden quellgebunden aus den gepinnten Editionen geladen. Die vollständigen 30 Quell-Chunks sind weiterhin kein lokal eingechecktes Offline-Paket.
+- Die vier geometrischen Schnittzeugen bleiben Vollmesh-Kollisionszeugen und sind keine fachlich bestätigten Gelenkflächen. Linksseitige Quellteile können gespiegelt sein; Links-/Rechtswerte sind daher keine unabhängigen anatomischen Bestätigungen.
+- Keine automatische Registrierung, Koordinatenkorrektur, Spiegelung oder Transformation ist freigegeben. Die 36 Landmark-Kandidaten haben weiterhin keine fachlich bestätigten Solver-Koordinaten.
+- Die technischen CI-Ergebnisse ersetzen weder fachärztliche Anatomieprüfung noch klinische Validierung oder eine vollständige App-Produktabnahme.
+
+**Aktualisierter Freigabestatus:** Alle zehn automatisierten CI-Läufe auf PR-Head `5df7c389516685819381c7b08adcaf48074c3a85` sind erfolgreich. PR #99 bleibt Draft und nicht gemergt; `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung dieses PR-Heads und keine anatomische Fachfreigabe behauptet.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
