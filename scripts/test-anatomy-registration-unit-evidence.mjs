@@ -65,7 +65,47 @@ const catalogGitBlobSha=crypto.createHash('sha1')
   .update(Buffer.from('blob '+catalogBytes.length+'\0'))
   .update(catalogBytes)
   .digest('hex');
+
 const catalog=JSON.parse(catalogBytes.toString('utf8'));
+assert.equal(catalog.entries.length,179,'The shared body-frame unit audit must cover all 179 catalogued GLB assets.');
+const verifiedCatalogGlbs=[];
+for(const entry of catalog.entries){
+  const assetPath=entry.path.replace(/^\\.\\//,'');
+  const bytes=fs.readFileSync(path.join(ROOT,assetPath));
+  assert.equal(bytes.length,entry.bytes,entry.id+' byte length must match the source catalog.');
+  assert.ok(bytes.length>=20,entry.id+' GLB must contain a complete header and JSON chunk.');
+  assert.equal(bytes.readUInt32LE(0),0x46546c67,entry.id+' GLB magic must be glTF.');
+  assert.equal(bytes.readUInt32LE(4),2,entry.id+' GLB container version must be 2.');
+  assert.equal(bytes.readUInt32LE(8),bytes.length,entry.id+' GLB declared length must match actual bytes.');
+  let offset=12;
+  let jsonChunk=null;
+  let chunkIndex=0;
+  while(offset+8<=bytes.length){
+    const chunkLength=bytes.readUInt32LE(offset);
+    const chunkType=bytes.readUInt32LE(offset+4);
+    const start=offset+8;
+    const end=start+chunkLength;
+    assert.ok(end<=bytes.length,entry.id+' GLB chunk '+chunkIndex+' must fit the file.');
+    if(chunkIndex===0)assert.equal(chunkType,0x4e4f534a,entry.id+' first GLB chunk must be JSON.');
+    if(chunkType===0x4e4f534a){
+      assert.equal(jsonChunk,null,entry.id+' GLB must not contain duplicate JSON chunks.');
+      jsonChunk=bytes.subarray(start,end);
+    }
+    offset=end;
+    chunkIndex++;
+  }
+  assert.equal(offset,bytes.length,entry.id+' GLB chunks must consume the declared file length.');
+  assert.ok(jsonChunk,entry.id+' GLB must contain a JSON chunk.');
+  const gltf=JSON.parse(jsonChunk.toString('utf8').replace(/\\u0000+$/,'').trim());
+  assert.equal(gltf.asset?.version,'2.0',entry.id+' glTF asset.version must be 2.0.');
+  const gitBlobSha=crypto.createHash('sha1')
+    .update(Buffer.from('blob '+bytes.length+'\\0'))
+    .update(bytes)
+    .digest('hex');
+  assert.equal(gitBlobSha,entry.fileSha,entry.id+' exact GLB bytes must match its catalog-pinned Git blob SHA.');
+  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version});
+}
+assert.equal(verifiedCatalogGlbs.length,179);
 assert.equal(regionalPlan.schemaVersion,1);
 assert.equal(regionalPlan.status,'annotation_pending_no_coordinates_or_registration');
 assert.equal(regionalPlan.sourceSnapshot.catalogGitBlobSha,catalogGitBlobSha);
@@ -353,5 +393,7 @@ console.log('PASS Format units do not certify anatomical size calibration, landm
 console.log('PASS All real landmark coordinates and anatomical correspondences remain empty; transformation application stays disabled.');
 console.log('Verified assets:',JSON.stringify([source,target]));
 
+console.log('PASS all 179 catalog-pinned GLB files are GLB 2.0 containers with glTF asset.version 2.0 and exact Git blob SHAs.');
 console.log('PASS regional pelvis, shoulder and lower-extremity plan pins 20 exact catalog GLBs and validates their Git blob SHAs.');
+console.log('PASS Khronos glTF 2.0 §3.4 meter units apply to all 179 exact catalog assets; this is format-unit evidence, not anatomical size calibration.');
 console.log('PASS all 36 candidate landmarks remain coordinate-empty and expert-review-blocked; no registration can be applied.');
