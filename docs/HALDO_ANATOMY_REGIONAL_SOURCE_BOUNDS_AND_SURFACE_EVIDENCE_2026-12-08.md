@@ -96,21 +96,32 @@ Der CI-Test belegt technische Aufnahme- und Exportkonsistenz im Browser. Er best
 - Keine Registrierungsmatrix wurde auf GLBs oder Viewer angewandt.
 - PR #99 bleibt Draft; kein Merge nach `main`.
 
-**Status:** Zahlenmäßiger Quellraum-Audit für 20 regionale Assets und Dreiecks-Provenienztest sind erfolgreich. Mehrpunkt-Patch-Aufnahme befindet sich im CI-Nachweis. Anatomische Gelenkflächenvalidierung, Landmarkenbestätigung und Registrierung bleiben offen.
+**Status:** Zahlenmäßiger Quellraum-Audit für 20 regionale Assets, Dreiecks-Provenienztest und Mehrpunkt-Patch-Aufnahme sind erfolgreich. Der Browser hat zwei getrennte Rohproben samt eigenen Dreiecksbelegen exportiert. Anatomische Gelenkflächenvalidierung, Landmarkenbestätigung und Registrierung bleiben offen.
 
-## 7. Optionale Visualisierung der vier geometrischen Vollmesh-Schnittzeugen
+## 7. Exakte Schnittzeugen-Dreiecke und optionale Visualisierung
 
-Der Viewer enthält jetzt einen Schalter **„Schnittzeugen anzeigen (4)“**. Die Markierungen sind standardmäßig ausgeschaltet und erscheinen ausschließlich im gemeinsamen Körper-Quellrahmen. Sie werden bei aktivierter separater, nicht registrierter Schädelansicht ausgeblendet. Wenn eine der beteiligten Regionen verborgen oder ein einzelnes anderes Mesh isoliert wird, werden die nicht mehr gemeinsam sichtbaren Marker ebenfalls ausgeblendet. Die Markergruppe wird aus normalen Raycaster-Auswahlen ausgeschlossen.
+Der Viewer enthält jetzt einen Schalter **„Schnittflächen-Zeugen (4)“**. Jeder der vier Einträge enthält nicht nur einen Punkt-Locator, sondern auch die beiden echten, aus dem Quell-Audit stammenden Dreieckkonturen sowie die exakte schneidende Quellkante. Die drei Konturen-/Kanten-Geometrien liegen in den gespeicherten Körper-Quellkoordinaten. Der zusätzliche bildschirmfeste Locator ist nur ein Orientierungssymbol; seine Pixelgröße ist keine physische Größe und stellt keine Messunsicherheit oder Gelenkspaltbreite dar.
 
-Die vier Marker werden nur dann erzeugt, wenn beide beteiligten Katalogeinträge exakt die SHA-gepinnten GLB-Dateien enthalten. Der Browser-Vertragstest vergleicht pro Marker die Quell-IDs, Git-Blob-SHAs, Quellrahmen, Dreiecksindizes und die dokumentierte Koordinate mit dem geprüften Geometriezeugen. Die Darstellung verwendet bildschirmfeste Punkte; ihre Pixelgröße ist eine reine Anzeigehilfe und keine physische Größe, Unsicherheit oder Gelenkspaltmessung.
+Die Konturen sind standardmäßig ausgeschaltet und erscheinen nur im gemeinsamen Körper-Quellrahmen. Sie werden in der separaten, nicht registrierten Schädelansicht ausgeblendet. Wenn eine beteiligte Region verborgen oder ein anderes einzelnes Mesh isoliert wird, verschwinden die entsprechenden Geometriezeugen ebenfalls. Die Overlay-Objekte sind von normalen Raycaster-Auswahlen ausgeschlossen.
 
-| Marker | Quell-Meshes | Schnittzeugen-Dreiecke | Koordinate im Körper-Quellrahmen (m) |
-|---|---|---|---|
-| Links proximal tibiofibular | left_tibia / left_fibula | 307, Kante 2 / 22 | (0.09023130113759043, 0.08575364215158157, -0.04946540582480759) |
-| Rechts proximal tibiofibular | right_tibia / right_fibula | 307, Kante 2 / 22 | (-0.09023130113759043, 0.08575364215158157, -0.04946540582480759) |
-| Links Sprunggelenk | left_talus / left_tibia | 950, Kante 0 / 305 | (0.08439916930556154, 0.08481258037649884, -0.045735047325706754) |
-| Rechts Sprunggelenk | right_talus / right_tibia | 819, Kante 1 / 305 | (-0.08480648721436093, 0.0846346569359897, -0.046328333373369994) |
+Die Laufzeit validiert vor der Erzeugung:
+- beide exakten SHA-gepinnten Quell-GLBs und ihren Körper-Quellrahmen,
+- drei endliche Eckpunkte des Kantendreiecks und drei der Gegenfläche,
+- die zwei Endpunkte der gewählten Schnittkante als echte Eckpunkte des Kantendreiecks,
+- den Kantenparameter und die normierten baryzentrischen Gewichte,
+- die unabhängige Rückrechnung beider Flächen auf denselben Schnittpunkt innerhalb von 1e-9 m.
 
-**CI-Nachweis:** [A–Z-Lauf 48000009988](https://github.com/haldoaios-Official/HalDo/actions/runs/48000009988), Job `147252571037`, Schritt 23 „Run assembled 179-part skeleton Chromium test“ — **success**. Der Test bestätigt die vier Marker, die exakten SHA-Pins und Koordinaten, die vier sichtbaren Marker im Körperrahmen, das Ausblenden im lokalen Schädelrahmen und das erneute Ausblenden per Schalter.
+| Marker | Quell-Meshes | Kantendreieck / Kante | Gegenflächendreieck | Koordinate (m) |
+|---|---|---|---|---|
+| Links proximal tibiofibular | left_tibia / left_fibula | 307 / 2 | 22 | (0.09023130113759043, 0.08575364215158157, -0.04946540582480759) |
+| Rechts proximal tibiofibular | right_tibia / right_fibula | 307 / 2 | 22 | (-0.09023130113759043, 0.08575364215158157, -0.04946540582480759) |
+| Links Sprunggelenk | left_talus / left_tibia | 950 / 0 | 305 | (0.08439916930556154, 0.08481258037649884, -0.045735047325706754) |
+| Rechts Sprunggelenk | right_talus / right_tibia | 819 / 1 | 305 | (-0.08480648721436093, 0.0846346569359897, -0.046328333373369994) |
 
-Die Marker zeigen ausschließlich die vier geometrischen Überschneidungszeugen der vollständigen Meshes. Sie markieren **keine fachlich bestätigten Gelenkflächen, Landmarken oder Gelenkzentren**. Anatomische Lokalisation und unabhängige fachliche Prüfung bleiben offen.
+Die vollständigen, hochpräzisen Eckpunkttripel, Segmentendpunkte, baryzentrischen Gewichte und Rückrechnungsdaten aller vier Paare stehen im Begleitbericht [Gelenk-Oberflächen-Screening](HALDO_ANATOMY_JOINT_SURFACE_PROXIMITY_SCREEN_2026-12-08.md).
+
+**Vorheriger CI-Nachweis für die Punkt-Locators und SHA-Pins:** [A–Z-Lauf 48000009988](https://github.com/haldoaios-Official/HalDo/actions/runs/48000009988), Job `147252571037`, Schritt 23 — **success**.
+
+**Prüfstatus der neuen Dreieckkontur-Anzeige:** Der vollständige Lauf [A–Z-Lauf 48003182305](https://github.com/haldoaios-Official/HalDo/actions/runs/48003182305) wird mit dem erweiterten Browser-Vertrag erneut ausgeführt. Die Laufzeit-SHA-Prüfung, Geometrie-Rückrechnung und Anatomie-Syntaxschritte sind bereits erfolgreich; die endgültige Browserbestätigung für die neuen Konturen steht noch aus.
+
+Die Markierungen und Konturen zeigen ausschließlich vier geometrische Überschneidungszeugen der vollständigen Quell-Meshes. Sie bestätigen **keine anatomisch richtige Gelenkfläche, Landmarke oder Gelenkzentren**. Die anatomische Lokalisation und unabhängige fachliche Prüfung bleiben offen.
