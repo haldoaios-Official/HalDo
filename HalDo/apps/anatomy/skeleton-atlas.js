@@ -7,6 +7,7 @@ var CATALOG_URL='./models/skeleton-catalog.json';
 var SOURCE_URL='https://github.com/yamz8/human-body-simulator/blob/main/public/models/overview-skeleton.glb';
 var LICENSE_URL='https://creativecommons.org/licenses/by-sa/4.0/legalcode';
 var ANNOTATION_TEMPLATE_URL='./models/registration/skull-c1-landmark-annotations.template.json';
+var REGIONAL_LANDMARK_PLAN_URL='./models/registration/adult-male-regional-joint-landmark-plan.json';
 var ATTRIBUTION_URL='https://anatomytool.org/open3dmodel-create';
 var DECODER_URL='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/';
 var REGIONS={
@@ -97,20 +98,22 @@ function mount(root){
   assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,regionVisibilityBeforeLocal:null,
   meshes:[],meshesByPart:new Map(),entries:[],catalog:null,
   selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
-  annotationDoc:null,annotationMode:null,annotationLastCapture:null
+  annotationDoc:null,annotationMode:null,annotationLastCapture:null,
+  regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null
  };
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
  '.hsa-root *{box-sizing:border-box}.hsa-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(0,229,255,.25);border-radius:13px;background:linear-gradient(110deg,rgba(0,229,255,.1),rgba(180,120,255,.1))}.hsa-hero strong{font-size:15px}.hsa-muted{font-size:10px;opacity:.7}.hsa-status{padding:5px 8px;border:1px solid rgba(255,200,90,.32);background:rgba(255,190,70,.1);border-radius:9px;font-size:10px;white-space:normal}.hsa-status.ok{color:#8ef5bd;border-color:rgba(60,220,140,.35);background:rgba(50,200,130,.09)}.hsa-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}'+
  '.hsa-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.hsa-toolbar input{flex:1;min-width:170px}.hsa-root input[type=search],.hsa-root input[type=text]{min-height:36px;padding:8px 10px;background:rgba(0,10,25,.75);border:1px solid rgba(0,229,255,.25);border-radius:9px;color:inherit;font:inherit}.hsa-btn{min-height:35px;padding:7px 10px;border-radius:9px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.08);color:inherit;cursor:pointer;font:inherit}.hsa-btn.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(140,90,220,.27));border-color:rgba(0,229,255,.5)}.hsa-btn:disabled{opacity:.45;cursor:not-allowed}'+
  '.hsa-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:10px;flex:1;min-height:0}.hsa-side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}.hsa-panel{border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:11px;padding:10px;min-height:0}.hsa-panel h3{margin:0 0 7px;font-size:11px}.hsa-regions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.hsa-region{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px;border-radius:7px;background:rgba(255,255,255,.035)}.hsa-region input{margin:0;accent-color:#00d9ff}.hsa-parts{overflow:auto;flex:1;min-height:100px}.hsa-part{display:flex;width:100%;flex-direction:column;gap:1px;text-align:left;padding:6px 7px;margin:2px 0;border-radius:7px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer}.hsa-part:hover,.hsa-part.active{background:rgba(0,210,255,.1);border-color:rgba(0,210,255,.3)}.hsa-part small{opacity:.63;font-size:9px}.hsa-stage{position:relative;min-width:0;min-height:0;border:1px solid rgba(0,229,255,.24);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(0,75,120,.2),rgba(0,4,16,.96) 68%)}.hsa-stage-source-toggle{position:absolute;z-index:8;top:10px;right:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);padding:8px 10px;border:1px solid rgba(0,229,255,.35);border-radius:9px;background:rgba(0,8,18,.88);color:var(--text,#eaf7ff);font-size:10px;cursor:pointer;backdrop-filter:blur(8px);pointer-events:auto}.hsa-stage-source-toggle input{margin:0;accent-color:#00d9ff;flex:0 0 auto}.hsa-stage-source-toggle span{line-height:1.35}.hsa-stage canvas{display:block;width:100%;height:100%}.hsa-progress{position:absolute;left:10px;right:10px;bottom:10px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.72);border:1px solid rgba(0,229,255,.2);font-size:10px;pointer-events:none}.hsa-selection{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:10px;padding:8px 10px}.hsa-selection b{font-size:11px}.hsa-local-source{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.hsa-local-toggle{margin-top:5px}.hsa-credit{font-size:9px;opacity:.72}.hsa-credit a{color:#76eaff}.hsa-disclaimer{padding:8px 10px;border:1px solid rgba(255,190,70,.2);background:rgba(255,180,50,.05);border-radius:9px;font-size:9px;opacity:.85}'+
-'.hsa-landmark-editor{border:1px solid rgba(0,229,255,.28);background:rgba(0,14,32,.72);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:8px}.hsa-landmark-editor[hidden]{display:none}.hsa-landmark-editor h3{margin:0;font-size:12px}.hsa-landmark-note{font-size:10px;opacity:.8}.hsa-landmark-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:7px}.hsa-landmark-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px}.hsa-landmark-field input,.hsa-landmark-field select{width:100%;min-width:0;min-height:32px;padding:6px 8px;border:1px solid rgba(0,229,255,.25);border-radius:7px;background:rgba(0,7,20,.85);color:inherit;font:inherit}.hsa-landmark-check{display:flex;align-items:center;gap:6px;font-size:10px}.hsa-landmark-check input{margin:0}.hsa-landmark-actions{display:flex;gap:6px;flex-wrap:wrap}.hsa-landmark-status{padding:7px 9px;border-radius:8px;background:rgba(0,180,220,.08);border:1px solid rgba(0,229,255,.18);font-size:10px}.hsa-landmark-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}.hsa-landmark-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:9px}.hsa-landmark-summary>div{padding:6px;border-radius:7px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-landmark-summary code{font-size:9px;white-space:normal;overflow-wrap:anywhere}.hsa-landmark-import{display:none!important}.hsa-landmark-editor:not([hidden]){max-height:210px;overflow:auto;flex:0 1 210px;min-height:0}.hsa-landmark-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-landmark-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}@media(max-width:900px){.hsa-landmark-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:650px){.hsa-landmark-grid,.hsa-landmark-summary{grid-template-columns:1fr}}'+
+'.hsa-landmark-editor{border:1px solid rgba(0,229,255,.28);background:rgba(0,14,32,.72);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:8px}.hsa-landmark-editor[hidden]{display:none}.hsa-landmark-editor h3{margin:0;font-size:12px}.hsa-landmark-note{font-size:10px;opacity:.8}.hsa-landmark-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:7px}.hsa-landmark-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px}.hsa-landmark-field input,.hsa-landmark-field select{width:100%;min-width:0;min-height:32px;padding:6px 8px;border:1px solid rgba(0,229,255,.25);border-radius:7px;background:rgba(0,7,20,.85);color:inherit;font:inherit}.hsa-landmark-check{display:flex;align-items:center;gap:6px;font-size:10px}.hsa-landmark-check input{margin:0}.hsa-landmark-actions{display:flex;gap:6px;flex-wrap:wrap}.hsa-landmark-status{padding:7px 9px;border-radius:8px;background:rgba(0,180,220,.08);border:1px solid rgba(0,229,255,.18);font-size:10px}.hsa-landmark-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}.hsa-landmark-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:9px}.hsa-landmark-summary>div{padding:6px;border-radius:7px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-landmark-summary code{font-size:9px;white-space:normal;overflow-wrap:anywhere}.hsa-landmark-import{display:none!important}.hsa-landmark-editor:not([hidden]){max-height:210px;overflow:auto;flex:0 1 210px;min-height:0}.hsa-landmark-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-landmark-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}.hsa-regional-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-regional-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}.hsa-regional-editor .hsa-landmark-summary{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.hsa-landmark-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:650px){.hsa-landmark-grid,.hsa-landmark-summary{grid-template-columns:1fr}.hsa-regional-editor .hsa-landmark-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
  ' @media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
- '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Landmarken-Editor</button></div>'+
+ '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button></div>'+
  '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Ein Klick speichert nur den getroffenen Mesh-Oberflächenpunkt. Er berechnet kein Zentrum eines Lochs, keinen Flächenschwerpunkt und keinen Landmarkenmittelpunkt. Anatomische Bedeutung und Korrespondenz müssen fachlich geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit · glTF<input type="text" data-hsa-source-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg der Quelle<input type="text" data-hsa-source-unit-evidence readonly disabled></label><label class="hsa-landmark-field">Zieleinheit · glTF<input type="text" data-hsa-target-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg des Ziels<input type="text" data-hsa-target-unit-evidence readonly disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quell-Oberflächenpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Ziel-Oberflächenpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Linearwerte werden nach glTF 2.0 §3.4 in Metern (m) interpretiert; die Normeinheit beweist keine anatomische Größenkalibrierung. Exportiert werden nur erfasste Koordinaten und dokumentierte Angaben. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
+ '<section class="hsa-landmark-editor hsa-regional-editor" data-hsa-regional-editor hidden><div><h3>Regionale Mesh-Annotierung · 36 Kandidaten · keine automatische Registrierung</h3><div class="hsa-landmark-note">Wähle einen Kandidaten. HalDo isoliert ausschließlich das dazugehörige, kataloggeprüfte GLB-Mesh. Ein Klick speichert nur einen rohen Raycaster-Oberflächenhit im gemeinsamen Quell-Körperrahmen. Dies ist weder ein anatomisches Zentrum noch ein Flächenschwerpunkt oder eine bestätigte Landmarke. Die Quellen-Einheit ist im Katalog ausdrücklich nicht formal verifiziert; es werden daher keine Meter behauptet.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Regionale Landmarke<select data-hsa-regional-landmark disabled></select></label><div class="hsa-landmark-field"><span>Zu prüfendes Mesh</span><strong data-hsa-regional-asset>Plan wird geladen …</strong></div><div class="hsa-landmark-field"><span>Definition / fachlicher Hinweis</span><span data-hsa-regional-definition>Keine Landmarke ausgewählt.</span></div><div class="hsa-landmark-field"><span>Quellrahmen</span><span data-hsa-regional-frame>Im Katalog zu prüfen.</span></div></div><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-regional-capture disabled>Oberflächenpunkt am ausgewählten Mesh erfassen</button><button type="button" class="hsa-btn" data-hsa-regional-cancel disabled>Aufnahme beenden</button><button type="button" class="hsa-btn" data-hsa-regional-export disabled>Beobachtungen als JSON exportieren</button></div><div class="hsa-landmark-status" data-hsa-regional-status role="status" aria-live="polite">Regionaler Landmarkenplan wird geprüft …</div><div class="hsa-landmark-summary" data-hsa-regional-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Die ursprünglichen Felder coordinate, measurementMethod und meshEvidence im Plan bleiben unverändert null. Rohhits werden ausschließlich als separate Beobachtungen exportiert. Keine Zentren aus Bounding-Boxen, keine automatische Registrierung, keine Änderung an GLB-Quelldateien.</div></section>'+
  '<div class="hsa-layout"><aside class="hsa-side"><section class="hsa-panel"><h3>Körperrahmen-Regionen sichtbar</h3><div class="hsa-regions" data-hsa-regions></div><div class="hsa-local-source"><h3>Separater Quellraum</h3><div class="hsa-muted">Der Schädel-Schalter sitzt oben rechts im 3D-Feld. Der lokale Quellrahmen wird nicht mit dem Körper überlagert.</div></div></section><section class="hsa-panel hsa-parts"><h3>Einzelne Knochen / Mesh-Teile <span class="hsa-muted" data-hsa-count></span></h3><div data-hsa-parts><div class="hsa-muted">Katalog wird geladen …</div></div></section></aside>'+
  '<div class="hsa-stage" data-hsa-stage><label class="hsa-stage-source-toggle"><input type="checkbox" data-hsa-local-skull aria-label="Schädel im nicht registrierten lokalen Quellraum anzeigen" disabled><span>Schädel-GLB allein anzeigen · nicht registriert</span></label><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div></div>'+
  '<div class="hsa-selection"><div><b data-hsa-selected>Kein Knochen ausgewählt</b><div class="hsa-muted" data-hsa-region-selected>Wähle einen Knochen in der Liste oder direkt im 3D-Modell.</div></div><div class="hsa-toolbar"><button type="button" class="hsa-btn" data-hsa-isolate disabled>Nur Auswahl zeigen</button><button type="button" class="hsa-btn" data-hsa-clear>Auswahl aufheben</button></div></div>'+
@@ -138,6 +141,17 @@ function mount(root){
  var targetUnits=root.querySelector('[data-hsa-target-units]');
  var targetUnitEvidence=root.querySelector('[data-hsa-target-unit-evidence]');
  var annotationImportInput=root.querySelector('[data-hsa-import-file]');
+ var regionalLandmarkEditor=root.querySelector('[data-hsa-regional-editor]');
+ var regionalLandmarkSelect=root.querySelector('[data-hsa-regional-landmark]');
+ var regionalAssetLabel=root.querySelector('[data-hsa-regional-asset]');
+ var regionalDefinitionLabel=root.querySelector('[data-hsa-regional-definition]');
+ var regionalFrameLabel=root.querySelector('[data-hsa-regional-frame]');
+ var regionalLandmarkStatus=root.querySelector('[data-hsa-regional-status]');
+ var regionalLandmarkSummary=root.querySelector('[data-hsa-regional-summary]');
+ var regionalCaptureButton=root.querySelector('[data-hsa-regional-capture]');
+ var regionalCancelButton=root.querySelector('[data-hsa-regional-cancel]');
+ var regionalExportButton=root.querySelector('[data-hsa-regional-export]');
+ var regionalLandmarkToggle=root.querySelector('[data-hsa-regional-landmarks]');
 
  function setStatus(message,type){
   if(!statusEl)return;
@@ -146,6 +160,7 @@ function mount(root){
  }
  function setProgress(message){if(progressEl)progressEl.textContent=message;}
  function setLandmarkStatus(message,isBad){if(!landmarkStatus)return;landmarkStatus.textContent=message;landmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
+ function setRegionalLandmarkStatus(message,isBad){if(!regionalLandmarkStatus)return;regionalLandmarkStatus.textContent=message;regionalLandmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
  function selectedAnnotationLandmark(){if(!state.annotationDoc||!Array.isArray(state.annotationDoc.landmarks))return null;var id=landmarkPairSelect&&landmarkPairSelect.value;return state.annotationDoc.landmarks.find(function(item){return item.id===id;})||null;}
  function pointLabel(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)?'['+point.map(function(value){return Number(value).toPrecision(9);}).join(', ')+']':'nicht erfasst';}
  function renderAnnotationSummary(){if(!landmarkSummary||!state.annotationDoc)return;landmarkSummary.innerHTML=state.annotationDoc.landmarks.map(function(item){return '<div><b>'+escapeHtml(item.id)+'</b><br><span>Solver-Quelle: <code>'+escapeHtml(pointLabel(item.sourceCoordinate))+'</code></span><br><span>Roh-Quellhit: <code>'+escapeHtml(pointLabel(item.sourceSurfaceHitCoordinate))+'</code></span><br><span>Solver-Ziel: <code>'+escapeHtml(pointLabel(item.targetCoordinate))+'</code></span><br><span>Roh-Zielhit: <code>'+escapeHtml(pointLabel(item.targetSurfaceHitCoordinate))+'</code></span><br><span>Ziel-ID: '+escapeHtml(item.targetLandmarkId||'offen')+'</span></div>';}).join('');}
@@ -211,6 +226,180 @@ function mount(root){
  }
  function exportAnnotationDocument(){if(!state.annotationDoc)return;refreshAnnotationMetadata();var payload=JSON.stringify(state.annotationDoc,null,2)+'\n';var blob=new Blob([payload],{type:'application/json'});var url=URL.createObjectURL(blob);var anchor=document.createElement('a');anchor.href=url;anchor.download='haldo-skull-c1-landmark-annotations-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1000);setLandmarkStatus('JSON exportiert. Prüfe Messpunkte, Koordinatenrahmen, Einheitenbelege und fachliche Korrespondenzen vor jeder Solver-Nutzung.',false);}
  function importAnnotationFile(file){if(!file||!state.annotationDoc)return;file.text().then(function(raw){var imported=validateImportedAnnotation(JSON.parse(raw));state.annotationDoc=imported;renderAnnotationEditor();refreshAnnotationMetadata();renderAnnotationEditor();setLandmarkStatus('Annotation importiert. Keine Transformation wurde angewendet; unabhängige Prüfung bleibt offen.',false);}).catch(function(error){setLandmarkStatus('JSON-Import abgelehnt: '+(error.message||String(error)),true);});}
+
+ function selectedRegionalLandmark(){return state.regionalLandmarks.find(function(item){return regionalLandmarkSelect&&item.id===regionalLandmarkSelect.value;})||null;}
+ function regionalObservationFor(id){return state.regionalObservations.find(function(item){return item.landmarkId===id;})||null;}
+ function renderRegionalLandmarkSummary(){
+  if(!regionalLandmarkSummary)return;
+  regionalLandmarkSummary.innerHTML=state.regionalLandmarks.map(function(item){
+   var observation=regionalObservationFor(item.id);
+   var point=observation&&observation.rawSurfaceHitCoordinate;
+   return '<div><b>'+escapeHtml(item.id)+'</b><br><span>'+escapeHtml(item.assetId)+'</span><br><span>Rohhit: <code>'+escapeHtml(pointLabel(point))+'</code></span><br><span>'+escapeHtml(observation&&observation.rawSurfaceHitCoordinate?'Oberflächenhit erfasst · kein Landmarkenzentrum':'Noch nicht erfasst')+'</span></div>';
+  }).join('');
+ }
+ function renderRegionalLandmarkEditor(){
+  if(!state.regionalPlan||!regionalLandmarkSelect){
+   if(regionalLandmarkToggle)regionalLandmarkToggle.disabled=true;
+   return;
+  }
+  var previousId=regionalLandmarkSelect.value;
+  var html='';
+  state.regionalPlan.regions.forEach(function(region){
+   html+='<optgroup label="'+escapeHtml(region.id)+'">';
+   region.landmarks.forEach(function(item){
+    html+='<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.id)+' · '+escapeHtml(item.assetId)+'</option>';
+   });
+   html+='</optgroup>';
+  });
+  regionalLandmarkSelect.innerHTML=html;
+  if(previousId&&state.regionalLandmarks.some(function(item){return item.id===previousId;}))regionalLandmarkSelect.value=previousId;
+  else if(state.regionalLandmarks.length)regionalLandmarkSelect.value=state.regionalLandmarks[0].id;
+  var loaded=state.regionalPlan.assets.every(function(asset){return (state.meshesByPart.get(asset.id)||[]).length>0;});
+  regionalLandmarkSelect.disabled=!loaded;
+  if(regionalLandmarkToggle)regionalLandmarkToggle.disabled=!loaded;
+  if(regionalExportButton)regionalExportButton.disabled=false;
+  var item=selectedRegionalLandmark();
+  if(item){
+   var asset=state.regionalPlan.assets.find(function(entry){return entry.id===item.assetId;});
+   var observation=regionalObservationFor(item.id);
+   regionalAssetLabel.textContent=item.assetId+' · '+(asset?asset.path:'Pfad fehlt');
+   regionalDefinitionLabel.textContent=item.definition;
+   regionalFrameLabel.textContent=item.coordinateFrame||state.catalog.profile.coordinateFrame;
+   if(regionalCaptureButton)regionalCaptureButton.disabled=!loaded||(state.meshesByPart.get(item.assetId)||[]).length===0;
+   if(regionalCancelButton)regionalCancelButton.disabled=!state.regionalAnnotationCaptureLandmarkId;
+   if(regionalCaptureButton)regionalCaptureButton.textContent=observation&&observation.rawSurfaceHitCoordinate?'Oberflächenpunkt erneut erfassen':'Oberflächenpunkt am ausgewählten Mesh erfassen';
+  }
+  renderRegionalLandmarkSummary();
+  if(loaded)setRegionalLandmarkStatus('Regionaler Plan validiert · 36 Kandidaten · 20 kataloggeprüfte GLBs geladen. Koordinaten bleiben rohe Oberflächenhits; keine Einheit in Metern und keine Registrierung freigegeben.',false);
+  else setRegionalLandmarkStatus('Plan geprüft, aber mindestens ein benötigtes GLB ist nicht geladen. Aufnahmen bleiben gesperrt.',true);
+ }
+ function loadRegionalLandmarkPlan(){
+  return fetch(REGIONAL_LANDMARK_PLAN_URL,{cache:'no-cache'}).then(function(response){
+   if(!response.ok)throw new Error('Regionaler Plan konnte nicht geladen werden ('+response.status+').');
+   return response.json();
+  }).then(function(plan){
+   if(!state.catalog||!plan||plan.schemaVersion!==1||plan.planId!=='adult-male-regional-joint-landmark-observation-plan')throw new Error('Regionaler Plan oder Katalog ist ungültig.');
+   if(plan.status!=='annotation_pending_no_coordinates_or_registration'||!Array.isArray(plan.assets)||plan.assets.length!==20||!Array.isArray(plan.regions)||plan.regions.length!==3)throw new Error('Regionaler Plan hat einen unerwarteten Umfang oder Status.');
+   var profile=state.catalog.profile;
+   if(plan.sourceSnapshot.profileId!==profile.id||plan.sourceSnapshot.coordinateFrame!==profile.coordinateFrame)throw new Error('Der Plan-Koordinatenrahmen passt nicht zum aktiven Skeleton-Katalog.');
+   var assetIds=new Set();
+   plan.assets.forEach(function(asset){
+    if(assetIds.has(asset.id))throw new Error('Doppelte regionale Asset-ID: '+asset.id);
+    assetIds.add(asset.id);
+    var catalogEntry=state.entries.find(function(entry){return entry.id===asset.id;});
+    if(!catalogEntry)throw new Error('Regionales Asset fehlt im Skeleton-Katalog: '+asset.id);
+    if(asset.path!==catalogEntry.path.replace(/^\.\//,'')||asset.bytes!==catalogEntry.bytes||asset.gitBlobSha!==catalogEntry.fileSha)throw new Error('Quellpfad, Länge oder SHA stimmen nicht für '+asset.id+'.');
+    if(asset.coordinateFrame!==(catalogEntry.coordinateFrame||profile.coordinateFrame))throw new Error('Koordinatenrahmen stimmt nicht für '+asset.id+'.');
+   });
+   var ids=new Set(),landmarks=[];
+   plan.regions.forEach(function(region){
+    if(!Array.isArray(region.landmarks))throw new Error('Landmarkenliste fehlt in '+region.id+'.');
+    region.landmarks.forEach(function(item){
+     if(ids.has(item.id))throw new Error('Doppelte Landmark-ID: '+item.id);
+     ids.add(item.id);
+     if(!assetIds.has(item.assetId))throw new Error('Landmarke verweist auf nicht freigegebenes Asset: '+item.assetId);
+     if(item.coordinate!==null||item.measurementMethod!==null||item.meshEvidence!==null||item.reviewer!==null||item.reviewStatus!=='pending_expert_confirmation')throw new Error('Regionaler Plan enthält bereits eine unerwartete Messung oder Freigabe: '+item.id);
+     var asset=plan.assets.find(function(entry){return entry.id===item.assetId;});
+     landmarks.push({id:item.id,assetId:item.assetId,definition:item.definition,regionId:region.id,coordinateFrame:asset.coordinateFrame});
+    });
+   });
+   if(landmarks.length!==36)throw new Error('Erwartet werden genau 36 regionale Landmark-Kandidaten; gefunden: '+landmarks.length+'.');
+   if(plan.safeguards.allCoordinatesMustRemainNullUntilMeasured!==true||plan.safeguards.rawSingleSurfaceHitsAreNotLandmarkCenters!==true||plan.safeguards.noBoundingBoxCenterSubstitution!==true||plan.safeguards.noPerBoneCenteringScalingOrReflection!==true||plan.safeguards.noTransformMayBeSolvedOrAppliedFromThisPlan!==true||plan.safeguards.expertReviewRequired!==true||plan.safeguards.applicationAllowed!==false)throw new Error('Die regionalen Sicherheitsgrenzen sind unvollständig oder verändert.');
+   state.regionalPlan=plan;
+   state.regionalLandmarks=landmarks;
+   state.regionalObservations=landmarks.map(function(item){
+    var asset=plan.assets.find(function(entry){return entry.id===item.assetId;});
+    return {landmarkId:item.id,assetId:item.assetId,assetPath:asset.path,assetGitBlobSha:asset.gitBlobSha,coordinateFrame:asset.coordinateFrame,unitStatement:profile.unit,rawSurfaceHitCoordinate:null,measurementType:null,meshUuid:null,meshName:null,capturedAt:null,evidence:null};
+   });
+   renderRegionalLandmarkEditor();
+   return true;
+  });
+ }
+ function focusRegionalLandmark(item){
+  if(!item||!state.regionalPlan)return false;
+  if(state.annotationMode)setAnnotationCaptureMode(null);
+  state.regionalAnnotationCaptureLandmarkId=null;
+  delete root.dataset.hsaRegionalAnnotationMode;
+  var entry=state.entries.find(function(candidate){return candidate.id===item.assetId;});
+  if(!entry||(state.meshesByPart.get(item.assetId)||[]).length===0){
+   setRegionalLandmarkStatus('Das zugeordnete GLB '+item.assetId+' ist nicht geladen; keine Aufnahme möglich.',true);
+   return false;
+  }
+  if(state.localFrameActive)setLocalFrameActive(false);
+  state.isolatedId=null;
+  setSelected(item.assetId);
+  state.isolatedId=item.assetId;
+  if(isolateButton)isolateButton.textContent='Alle anderen Teile wieder zeigen';
+  applyVisibility();
+  try{fitCamera();}catch(error){setRegionalLandmarkStatus(error.message||String(error),true);return false;}
+  if(regionalCaptureButton)regionalCaptureButton.disabled=false;
+  if(regionalCancelButton)regionalCancelButton.disabled=true;
+  var observation=regionalObservationFor(item.id);
+  setRegionalLandmarkStatus('Mesh isoliert: '+item.assetId+'. '+item.definition+' Klicke anschließend auf das sichtbare Mesh, um nur einen rohen Oberflächenhit zu erfassen.',false);
+  if(observation&&observation.rawSurfaceHitCoordinate)setRegionalLandmarkStatus('Vorhandener Rohhit: '+pointLabel(observation.rawSurfaceHitCoordinate)+'. Eine neue Aufnahme ersetzt nur diese Beobachtung; Solver-Koordinaten bleiben unberührt.',false);
+  return true;
+ }
+ function startRegionalLandmarkCapture(){
+  var item=selectedRegionalLandmark();
+  if(!item){setRegionalLandmarkStatus('Bitte zuerst eine regionale Landmarke auswählen.',true);return;}
+  if(!focusRegionalLandmark(item))return;
+  state.regionalAnnotationCaptureLandmarkId=item.id;
+  root.dataset.hsaRegionalAnnotationMode=item.id;
+  if(regionalCaptureButton)regionalCaptureButton.disabled=true;
+  if(regionalCancelButton)regionalCancelButton.disabled=false;
+  setRegionalLandmarkStatus('AUFNAHME AKTIV · nur '+item.assetId+' wird akzeptiert. Klicke auf die tatsächliche Mesh-Oberfläche. Der Treffer ist kein anatomisches Zentrum.',false);
+ }
+ function cancelRegionalLandmarkCapture(){
+  state.regionalAnnotationCaptureLandmarkId=null;
+  delete root.dataset.hsaRegionalAnnotationMode;
+  if(regionalCancelButton)regionalCancelButton.disabled=true;
+  if(regionalCaptureButton)regionalCaptureButton.disabled=false;
+  setRegionalLandmarkStatus('Aufnahmemodus beendet. Bereits erfasste Rohhits bleiben als Beobachtungen erhalten.',false);
+ }
+ function captureRegionalLandmarkIntersection(mesh,hit){
+  var item=selectedRegionalLandmark();
+  var activeId=state.regionalAnnotationCaptureLandmarkId;
+  if(!item||!activeId||item.id!==activeId){setRegionalLandmarkStatus('Ausgewählte Landmarke und aktiver Aufnahmemodus stimmen nicht überein; Treffer verworfen.',true);return;}
+  if(!mesh||!mesh.userData||mesh.userData.hsaPartId!==item.assetId){setRegionalLandmarkStatus('Falsches Mesh getroffen. Erwartet wird ausschließlich '+item.assetId+'; Treffer verworfen.',true);return;}
+  if(mesh.userData.hsaCoordinateFrame==='local-unregistered'||!state.assembly){setRegionalLandmarkStatus('Der gemeinsame Körper-Quellrahmen ist nicht aktiv; Treffer verworfen.',true);return;}
+  state.assembly.updateMatrixWorld(true);
+  var coordinate=state.assembly.worldToLocal(hit.point.clone()).toArray();
+  if(coordinate.length!==3||!coordinate.every(Number.isFinite)){setRegionalLandmarkStatus('Raycaster lieferte keine endlichen Koordinaten; Treffer verworfen.',true);return;}
+  var observation=regionalObservationFor(item.id);
+  if(!observation){setRegionalLandmarkStatus('Beobachtungsdatensatz fehlt; Treffer verworfen.',true);return;}
+  var stamp=new Date().toISOString();
+  observation.rawSurfaceHitCoordinate=coordinate;
+  observation.measurementType='single_surface_hit_not_center_or_centroid';
+  observation.meshUuid=String(mesh.uuid||'');
+  observation.meshName=String(mesh.name||'unnamed');
+  observation.capturedAt=stamp;
+  observation.evidence='Interactive Three.js Raycaster triangle-surface intersection; asset='+item.assetId+'; meshUuid='+String(mesh.uuid||'')+'; meshName='+String(mesh.name||'unnamed')+'; coordinate conversion=state.assembly.worldToLocal; coordinateFrame='+state.catalog.profile.coordinateFrame+'; unitStatement='+state.catalog.profile.unit+'; raw surface hit only, not a landmark centre, surface centroid or joint centre.';
+  state.regionalAnnotationCaptureLandmarkId=null;
+  delete root.dataset.hsaRegionalAnnotationMode;
+  if(regionalCancelButton)regionalCancelButton.disabled=true;
+  if(regionalCaptureButton)regionalCaptureButton.disabled=false;
+  if(regionalCaptureButton)regionalCaptureButton.textContent='Oberflächenpunkt erneut erfassen';
+  renderRegionalLandmarkSummary();
+  setRegionalLandmarkStatus('Rohhit gespeichert: '+item.id+' · '+pointLabel(coordinate)+'. Dies ist ausschließlich ein Mesh-Oberflächenpunkt; keine Landmark-Mitte und keine Registrierung.',false);
+ }
+ function exportRegionalLandmarkObservations(){
+  if(!state.regionalPlan)return;
+  var payload={
+   schemaVersion:1,
+   documentType:'haldo-regional-landmark-surface-observations',
+   exportedAt:new Date().toISOString(),
+   plan:JSON.parse(JSON.stringify(state.regionalPlan)),
+   sourceCoordinateFrame:state.catalog.profile.coordinateFrame,
+   unitStatement:state.catalog.profile.unit,
+   observations:JSON.parse(JSON.stringify(state.regionalObservations)),
+   safeguards:{rawSurfaceHitsAreNotLandmarkCenters:true,originalPlanCoordinatesModified:false,noBoundingBoxCenterSubstitution:true,noPerBoneCenteringScalingOrReflection:true,noTransformMayBeSolvedOrApplied:true,expertReviewRequired:true,applicationAllowed:false}
+  };
+  var blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var anchor=document.createElement('a');anchor.href=url;anchor.download='haldo-regional-landmark-surface-observations-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.appendChild(anchor);anchor.click();anchor.remove();
+  window.setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  setRegionalLandmarkStatus('JSON exportiert · '+state.regionalObservations.filter(function(item){return Array.isArray(item.rawSurfaceHitCoordinate);}).length+'/'+state.regionalObservations.length+' rohe Oberflächenbeobachtungen. Der Regionalplan selbst wurde nicht verändert.',false);
+ }
 
  function regionLabel(id){return REGIONS[id]&&REGIONS[id].label||id;}
  function fitCamera(){
@@ -488,7 +677,10 @@ function mount(root){
     var raycaster=new THREE.Raycaster();
     raycaster.setFromCamera(pointer,state.camera);
     var pickRoots;
-    if(state.annotationMode){
+    if(state.regionalAnnotationCaptureLandmarkId){
+     var regionalItem=state.regionalLandmarks.find(function(item){return item.id===state.regionalAnnotationCaptureLandmarkId;});
+     pickRoots=regionalItem?(state.meshesByPart.get(regionalItem.assetId)||[]):[];
+    }else if(state.annotationMode){
      var annotationPart=state.annotationMode==='source'?'skull':'c1_atlas';
      pickRoots=state.meshesByPart.get(annotationPart)||[];
     }else{
@@ -497,6 +689,7 @@ function mount(root){
     var hits=raycaster.intersectObjects(pickRoots,true);
     if(hits.length){
      var mesh=hits[0].object;
+     if(state.regionalAnnotationCaptureLandmarkId){captureRegionalLandmarkIntersection(mesh,hits[0]);return;}
      if(state.annotationMode){captureLandmarkIntersection(mesh,hits[0]);return;}
      if(mesh.userData&&mesh.userData.hsaPartId)setSelected(mesh.userData.hsaPartId);
     }
@@ -532,6 +725,7 @@ function mount(root){
    return;
   }
   try{await loadAnnotationTemplate();}catch(error){setLandmarkStatus('Landmark-Vorlage nicht verfügbar: '+(error.message||String(error)),true);}
+  try{await loadRegionalLandmarkPlan();}catch(error){setRegionalLandmarkStatus('Regionaler Landmarkenplan nicht verfügbar: '+(error.message||String(error)),true);}
   renderRegions();
   renderParts();
   setStatus('Katalog geprüft · '+state.entries.length+' GLB-Teile · Datenumfang: Teilbestand','');
@@ -609,6 +803,7 @@ function mount(root){
    setProgress('⚠️ Teilansicht: '+state.loaded+'/'+total+' geladen. Fehler: '+state.failed.slice(0,8).map(function(x){return x.id;}).join(', '));
   }
   renderParts();
+  renderRegionalLandmarkEditor();
  }
  function cleanup(){
   if(state.disposed)return;
@@ -630,7 +825,11 @@ function mount(root){
  root.addEventListener('click',function(event){
   var button=event.target.closest('button');
   if(!button)return;
-  if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;return;}
+  if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;if(!landmarkEditor.hidden)regionalLandmarkEditor.hidden=true;return;}
+  if(button.hasAttribute('data-hsa-regional-landmarks')){regionalLandmarkEditor.hidden=!regionalLandmarkEditor.hidden;if(!regionalLandmarkEditor.hidden){landmarkEditor.hidden=true;renderRegionalLandmarkEditor();focusRegionalLandmark(selectedRegionalLandmark());}return;}
+  if(button.hasAttribute('data-hsa-regional-capture')){startRegionalLandmarkCapture();return;}
+  if(button.hasAttribute('data-hsa-regional-cancel')){cancelRegionalLandmarkCapture();return;}
+  if(button.hasAttribute('data-hsa-regional-export')){exportRegionalLandmarkObservations();return;}
   if(button.hasAttribute('data-hsa-capture-source')){refreshAnnotationMetadata();setAnnotationCaptureMode('source');return;}
   if(button.hasAttribute('data-hsa-capture-target')){refreshAnnotationMetadata();setAnnotationCaptureMode('target');return;}
   if(button.hasAttribute('data-hsa-capture-cancel')){setAnnotationCaptureMode(null);state.isolatedId=null;applyVisibility();return;}
@@ -675,6 +874,7 @@ function mount(root){
   var input=event.target;
   if(input&&input.matches('[data-hsa-import-file]')){importAnnotationFile(input.files&&input.files[0]);input.value='';return;}
   if(input&&input.matches('[data-hsa-landmark-pair]')){renderAnnotationEditor();return;}
+  if(input&&input.matches('[data-hsa-regional-landmark]')){cancelRegionalLandmarkCapture();focusRegionalLandmark(selectedRegionalLandmark());renderRegionalLandmarkEditor();return;}
   if(input&&input.matches('[data-hsa-correspondence-confirmed]')){refreshAnnotationMetadata();renderAnnotationSummary();return;}
   if(input&&input.matches('[data-hsa-local-skull]')){
    setLocalFrameActive(input.checked);
