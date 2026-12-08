@@ -276,6 +276,11 @@ function inspectNodeTransformHierarchy(gltf,assetId){
       assert.equal(node.scale,undefined,assetId+' node '+nodeIndex+' cannot combine matrix with scale.');
       assert.ok(Array.isArray(node.matrix)&&node.matrix.length===16,assetId+' node matrix must contain 16 column-major values.');
       assert.ok(node.matrix.every(Number.isFinite),assetId+' node matrix values must be finite.');
+      assert.ok(
+        Math.abs(node.matrix[3])<=1e-8&&Math.abs(node.matrix[7])<=1e-8&&
+        Math.abs(node.matrix[11])<=1e-8&&Math.abs(node.matrix[15]-1)<=1e-8,
+        assetId+' node matrix must use an affine column-major transform.'
+      );
       return [...node.matrix];
     }
     const translation=node.translation??[0,0,0];
@@ -383,6 +388,33 @@ assert.equal(transformFixture.negativeDeterminantMeshNodeCount,1);
 assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[12],5);
 assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[13],2);
 assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[14],3);
+
+const halfRootTwo=Math.SQRT1_2;
+const rotationFixture=inspectNodeTransformHierarchy({
+  nodes:[
+    {rotation:[0,0,halfRootTwo,halfRootTwo],children:[1]},
+    {mesh:0,translation:[1,0,0]}
+  ],
+  meshes:[{}],
+  scenes:[{nodes:[0]}],
+  scene:0
+},'synthetic-quaternion-rotation-fixture');
+assert.ok(Math.abs(rotationFixture.meshNodeTransforms[0].worldMatrix[12])<=1e-10);
+assert.ok(Math.abs(rotationFixture.meshNodeTransforms[0].worldMatrix[13]-1)<=1e-10);
+assert.ok(Math.abs(rotationFixture.meshNodeTransforms[0].determinant-1)<=1e-10);
+
+const matrixRotationFixture=inspectNodeTransformHierarchy({
+  nodes:[
+    {matrix:[0,1,0,0,-1,0,0,0,0,0,1,0,0,0,0,1],children:[1]},
+    {mesh:0,translation:[1,0,0]}
+  ],
+  meshes:[{}],
+  scenes:[{nodes:[0]}],
+  scene:0
+},'synthetic-explicit-matrix-fixture');
+assert.ok(Math.abs(matrixRotationFixture.meshNodeTransforms[0].worldMatrix[12])<=1e-10);
+assert.ok(Math.abs(matrixRotationFixture.meshNodeTransforms[0].worldMatrix[13]-1)<=1e-10);
+
 assert.throws(()=>inspectNodeTransformHierarchy({
   nodes:[{children:[1]},{children:[0]}],meshes:[],scenes:[]
 },'synthetic-cycle-fixture'),/acyclic/);
