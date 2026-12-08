@@ -81,11 +81,15 @@ try{
   'Geometric collision markers must be hidden by default.');
  const witnessManifest=JSON.parse(await root.getAttribute('data-hsa-intersection-witness-manifest'));
  assert.equal(witnessManifest.length,4,'The marker manifest must preserve exactly four geometric witnesses.');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-primitive-count'),'16',
+  'Each of four witnesses must draw two exact triangle outlines, one source edge and one locator.');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-geometry'),
+  'edge-triangle-outline+opposing-face-outline+intersecting-edge+screen-space-point');
  const expectedWitnesses=[
-  {id:'left-proximal-tibiofibular',assets:[['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'],['left_fibula','00ae5b0f862187a81e17e261bab2ae4d98bc1881']],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22},
-  {id:'right-proximal-tibiofibular',assets:[['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a'],['right_fibula','21a81f8463e3109e5838d1475d29721f1ef3ff71']],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22},
-  {id:'left-ankle',assets:[['left_talus','9eccf72db22158a320fb350c2a61cd49ac55d8b4'],['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1']],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305},
-  {id:'right-ankle',assets:[['right_talus','619f480f1cacf4764c5303ea7e098f7cef9b5608'],['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a']],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305}
+  {id:'left-proximal-tibiofibular',assets:[['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'],['left_fibula','00ae5b0f862187a81e17e261bab2ae4d98bc1881']],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[0.08793152868747711,0.08533255755901337,-0.0555468425154686],[0.08286766707897186,0.0832061767578125,-0.056642916053533554],[0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[0.09415723383426666,0.08647247403860092,-0.0390838086605072],[0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[0.09547737240791321,0.12088800966739655,-0.044186871498823166],[0.09000486135482788,0.08389912545681,-0.04867037385702133],[0.08963124454021454,0.08334967494010925,-0.054956067353487015]]},
+  {id:'right-proximal-tibiofibular',assets:[['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a'],['right_fibula','21a81f8463e3109e5838d1475d29721f1ef3ff71']],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[-0.08793152868747711,0.08533255755901337,-0.0555468425154686],[-0.08286766707897186,0.0832061767578125,-0.056642916053533554],[-0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[-0.09415723383426666,0.08647247403860092,-0.0390838086605072],[-0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[-0.09547737240791321,0.12088800966739655,-0.044186871498823166],[-0.09000486135482788,0.08389912545681,-0.04867037385702133],[-0.08963124454021454,0.08334967494010925,-0.054956067353487015]]},
+  {id:'left-ankle',assets:[['left_talus','9eccf72db22158a320fb350c2a61cd49ac55d8b4'],['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1']],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305,segmentT:0.9351089778440446,faceBarycentric:[0.17767555668303875,0.48279618541927005,0.3395282578976912],edgeTriangleVerticesSourceFrame:[[0.07955960929393768,0.08450034260749817,-0.04266589134931564],[0.08473500609397888,0.08483424782752991,-0.045948028564453125],[0.08068917691707611,0.0844506174325943,-0.03993077948689461]],edgeSegmentVerticesSourceFrame:[[0.07955960929393768,0.08450034260749817,-0.04266589134931564],[0.08473500609397888,0.08483424782752991,-0.045948028564453125]],faceTriangleVerticesSourceFrame:[[0.07942599058151245,0.08706435561180115,-0.03820694610476494],[0.09117591381072998,0.08552984893321991,-0.04243779182434082],[0.07736536860466003,0.08261429518461227,-0.054363083094358444]]},
+  {id:'right-ankle',assets:[['right_talus','619f480f1cacf4764c5303ea7e098f7cef9b5608'],['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a']],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305,segmentT:0.9128844676966011,faceBarycentric:[0.11194457173320382,0.5220969235761255,0.3659585046906707],edgeTriangleVerticesSourceFrame:[[-0.08330351114273071,0.08371533453464508,-0.04885008931159973],[-0.0855555385351181,0.08254314213991165,-0.050313550978899],[-0.08473500609397888,0.08483424782752991,-0.045948028564453125]],edgeSegmentVerticesSourceFrame:[[-0.0855555385351181,0.08254314213991165,-0.050313550978899],[-0.08473500609397888,0.08483424782752991,-0.045948028564453125]],faceTriangleVerticesSourceFrame:[[-0.07942599058151245,0.08706435561180115,-0.03820694610476494],[-0.09117591381072998,0.08552984893321991,-0.04243779182434082],[-0.07736536860466003,0.08261429518461227,-0.054363083094358444]]}
  ];
  for(let i=0;i<expectedWitnesses.length;i++){
   const actual=witnessManifest[i],expected=expectedWitnesses[i];
@@ -97,6 +101,22 @@ try{
   assert.equal(actual.edgeTriangleIndex,expected.edgeTriangleIndex);
   assert.equal(actual.edgeIndex,expected.edgeIndex);
   assert.equal(actual.faceTriangleIndex,expected.faceTriangleIndex);
+  assert.equal(actual.segmentT,expected.segmentT);
+  assert.deepEqual(actual.faceBarycentric,expected.faceBarycentric);
+  assert.deepEqual(actual.edgeTriangleVerticesSourceFrame,expected.edgeTriangleVerticesSourceFrame);
+  assert.deepEqual(actual.edgeSegmentVerticesSourceFrame,expected.edgeSegmentVerticesSourceFrame);
+  assert.deepEqual(actual.faceTriangleVerticesSourceFrame,expected.faceTriangleVerticesSourceFrame);
+  const edgePoint=actual.edgeSegmentVerticesSourceFrame[0].map((value,axis)=>
+   value+actual.segmentT*(actual.edgeSegmentVerticesSourceFrame[1][axis]-value));
+  const facePoint=[0,1,2].map(axis=>
+   actual.faceBarycentric[0]*actual.faceTriangleVerticesSourceFrame[0][axis]+
+   actual.faceBarycentric[1]*actual.faceTriangleVerticesSourceFrame[1][axis]+
+   actual.faceBarycentric[2]*actual.faceTriangleVerticesSourceFrame[2][axis]);
+  const distance=(left,right)=>Math.hypot(...left.map((value,axis)=>value-right[axis]));
+  assert.ok(distance(edgePoint,actual.coordinate)<=1e-9,
+   'Every displayed collision point must reconstruct from its exact source edge segment.');
+  assert.ok(distance(facePoint,actual.coordinate)<=1e-9,
+   'Every displayed collision point must reconstruct from its exact opposing source triangle.');
  }
  await witnessToggle.click();
  assert.equal(await witnessToggle.getAttribute('aria-pressed'),'true');
