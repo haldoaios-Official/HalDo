@@ -33,6 +33,7 @@ try{
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
  browser.on('disconnected',()=>lifecycleEvents.push('browser disconnected'));
  page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});
+ await page.addInitScript(()=>{window.__HALDO_ANATOMY_TEST_HOOKS__=true;});
  page.on('close',()=>lifecycleEvents.push('page closed'));
  page.on('crash',error=>lifecycleEvents.push('page crashed: '+(error&&error.message||String(error))));
  page.on('pageerror',error=>pageErrors.push(error.message));
@@ -83,6 +84,14 @@ try{
  assert.equal(witnessManifest.length,4,'The marker manifest must preserve exactly four geometric witnesses.');
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-runtime-bound-count'),'8',
   'Every witness edge and opposing face must be independently resolved against the loaded GLTF primitives.');
+ const negativeBindingChecks=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&window.__HALDO_ANATOMY_TEST_API__.runWitnessBindingNegativeChecks());
+ assert.ok(negativeBindingChecks,'Test-only runtime witness regression hook must be available.');
+ assert.equal(negativeBindingChecks.associationRejected,true,'A mutated runtime Node/Mesh/Primitive association must fail closed.');
+ assert.match(negativeBindingChecks.associationFailure,/^runtime-source-association-mismatch:/);
+ assert.equal(negativeBindingChecks.coordinateRejected,true,'A source triangle with altered coordinates must fail closed.');
+ assert.match(negativeBindingChecks.coordinateFailure,/^runtime-coordinate-mismatch:/);
+ assert.equal(negativeBindingChecks.invalidIndexRejected,true,'A negative global triangle index must fail closed.');
+ assert.match(negativeBindingChecks.invalidIndexFailure,/^invalid-global-triangle-index:/);
  for(const witness of witnessManifest){
   const binding=witness.runtimeBinding;
   assert.ok(binding&&binding.edge&&binding.face,'Every witness must expose both runtime triangle bindings.');
