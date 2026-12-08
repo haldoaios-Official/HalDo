@@ -173,3 +173,68 @@ Der vorherige A–Z-Lauf auf `1d38f74ce647c719d454daaf14512c7764b9c265` hatte de
 **Aktualisierter Freigabestatus:** Alle zehn automatisierten CI-Läufe auf dem funktionalen Code-Stand `5df7c389516685819381c7b08adcaf48074c3a85` sind erfolgreich. Die nachfolgenden Branch-Commits enthalten ausschließlich Dokumentationskorrekturen in dieser Evidenzdatei und ändern keinen Anwendungscode; dafür wurden durch die Workflow-Pfadfilter keine neuen Läufe gestartet. PR #99 bleibt Draft und nicht gemergt; `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung dieses PR-Heads und keine anatomische Fachfreigabe behauptet.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Verifizierte Quellen-Detailanzeige der Grenzkomponenten – 08.12.2026
+
+**Geprüfter PR-Code-Stand:** `00d9e7ab300a2d12dac6eaacb21c21985b0c437f`  
+**PR:** [#99](https://github.com/haldoaios-Official/HalDo/pull/99), offen, Draft, nicht gemergt.  
+**Basis / main:** `68b52bf6d28190fb8d7da317d83b81019a4c9315`; main wurde durch diese Folgeänderungen nicht verändert.
+
+### Implementierung
+
+Der zusammengesetzte 3D-Skelettviewer zeigt bei explizit aktiviertem Grenzkomponenten-Overlay nun ein Diagnosefenster im 3D-Feld. Für jede aktuell sichtbare, zuvor quell- und laufzeitgeprüfte Komponente werden angezeigt:
+
+- Quell-Asset-ID und GLB-Node-, Mesh- und Primitive-Indizes
+- Fokus-Dreieck und Fokus-Kante sowie die technische Klassifikation
+- Anzahl POSITION-Indizes, Grenzkanten und inzidente Dreiecke
+- die konkreten inzidenten Dreieck-Indizes
+- jeder Quell-POSITION-Index mit seiner dokumentierten Quellkoordinate in Metern
+
+Die Einträge werden anhand der tatsächlich sichtbaren Overlay-Komponenten gefiltert. Regionsfilter, Knochen-Isolation, Deaktivierung des Overlays und Wechsel in den separaten Schädel-Quellraum können daher keine ausgeblendeten Grenzkomponenten als sichtbar ausweisen. Das Fenster wird anfangs und bei null sichtbaren Komponenten verborgen. Datensätze werden über DOM-Textknoten ausgegeben, nicht als HTML-Markup interpretiert.
+
+Die sichtbare Kennzeichnung stellt ausdrücklich klar: Es handelt sich um **unklassifizierte Quell-Mesh-Grenzen**, nicht um bestätigte Gelenkflächen, Knorpelgrenzen, fachärztliche Landmarken oder klinische Kontaktflächen.
+
+### Browserregression
+
+Die Datei `scripts/test-anatomy-skeleton-browser.mjs` prüft die Diagnoseanzeige innerhalb des Skelett-Browserlaufs. Die Assertions umfassen:
+
+- anfangs verborgenes Diagnosefenster
+- Anzeige aller vier Komponenten und der konkreten Asset-/Node-/Mesh-/Primitive-Identitäten
+- Fokus-Dreieck/-Kante, inzidente Dreieck-Indizes und konkrete POSITION-Indizes samt Quellkoordinaten
+- Regionsfilter: vier → zwei → null sichtbare Komponenten; nur die sichtbaren Komponenten bleiben im Diagnosefenster
+- Isolation von `left_tibia`: genau ein passender Diagnoseeintrag
+- erneutes Ausblenden nach Deaktivierung des Overlays
+
+**A–Z Inventory Audit – Run 48175541020:** Job success. Schritt 22 (3D Anatomy Chromium und GLB Integration) erfolgreich; Schritt 23 (zusammengesetzter 179-Teil-Skelettviewer) erfolgreich. Der Job-Log meldet:  
+`PASS Runtime boundary topology: 4/4 source components independently matched runtime GLB indices; 13 tampered records rejected fail-closed.`  
+`HalDo assembled skeleton browser: all checks passed (179/179 GLBs).`  
+Keine ungefangenen Browserfehler. Der Job lief auf dem PR-Merge-Ref `6508c7d71dd27f0ad7bb0c7da69d56e48592348e`, der den oben genannten PR-Head in die unveränderte main-Basis integrierte.
+
+**Human-Atlas Source Manifest – Run 48175540864:** Job success; vollständiger SHA-256-/Geometrie-/Roh-Gzip-Audit und Chromium-Viewerintegration erfolgreich. Browser: 27/27 Checks. Quell-Decode: 3.454 Meshes, 3.202.918 Vertices und 5.053.756 Dreiecke. Diese Kennzahlen sind technische Quell- und Integritätsnachweise, keine klinische oder anatomische Fachabnahme.
+
+**Alle zehn GitHub-Actions-Läufe auf PR-Head `00d9e7ab300a2d12dac6eaacb21c21985b0c437f` erfolgreich (10/10, 0 fehlgeschlagen):**
+
+- A–Z Inventory Audit: [48175541020](https://github.com/haldoaios-Official/HalDo/actions/runs/48175541020)
+- Human-Atlas Source Manifest: [48175540864](https://github.com/haldoaios-Official/HalDo/actions/runs/48175540864)
+- Arztbuch Encrypted Vault: [48175540951](https://github.com/haldoaios-Official/HalDo/actions/runs/48175540951)
+- Media Studios: [48175540927](https://github.com/haldoaios-Official/HalDo/actions/runs/48175540927)
+- Router AI Pro: [48175540924](https://github.com/haldoaios-Official/HalDo/actions/runs/48175540924)
+- Active Storage Callers: [48175541082](https://github.com/haldoaios-Official/HalDo/actions/runs/48175541082)
+- Living Personal Photo Avatar: [48175541007](https://github.com/haldoaios-Official/HalDo/actions/runs/48175541007)
+- Live Wallpapers: [48175541000](https://github.com/haldoaios-Official/HalDo/actions/runs/48175541000)
+- Welcome Experience: [48175540954](https://github.com/haldoaios-Official/HalDo/actions/runs/48175540954)
+- Update Center Version Contract: [48175540711](https://github.com/haldoaios-Official/HalDo/actions/runs/48175540711)
+
+### Weiterhin offene Grenzen
+
+- Der Pages-Live-Smoke-Test ist im A–Z-PR-Lauf Schritt 29 übersprungen worden. Das ist kein Live-Deployment- oder Pages-Abnahmenachweis für diesen PR.
+- Die 179 lokalen GLBs bilden eine zusammengesetzte Knochenreferenz, keine vollständige Haut-, Muskel-, Organ-, Gefäß-, Nerven- und Weichteilanatomie.
+- Alle 36 regionalen Landmark-Kandidaten bleiben koordinatenleer und Solver-blockiert. Keine Registrierung, Spiegelkorrektur, Transformation oder Quellgeometrieänderung ist freigegeben.
+- Die vier Grenzkomponenten sind topologische Mesh-Grenzen. Die bestandenen Laufzeit- und UI-Tests bestätigen ihre Herkunft, Indexzuordnung, Koordinaten und Anzeigeverhalten, nicht ihre medizinische Bedeutung.
+- Die 30 vollständigen Human-Atlas-Quell-Chunks bleiben ein gepinntes Laufzeit-Quellpaket und sind weiterhin kein lokal eingechecktes Offline-Paket.
+- Keine fachärztliche Anatomieprüfung, klinische Validierung oder vollständige Produktabnahme wird behauptet.
+
+**Freigabestatus:** Der Quellen-Detailfenster-Code und seine Browserregression bestehen in CI auf PR-Head `00d9e7ab300a2d12dac6eaacb21c21985b0c437f`. PR #99 bleibt Draft und nicht gemergt. Die Live-Veröffentlichung und anatomische Fachabnahme bleiben offen.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
