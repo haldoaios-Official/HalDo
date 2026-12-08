@@ -439,6 +439,19 @@ const matrixRotationFixture=inspectNodeTransformHierarchy({
 assert.ok(Math.abs(matrixRotationFixture.meshNodeTransforms[0].worldMatrix[12])<=1e-10);
 assert.ok(Math.abs(matrixRotationFixture.meshNodeTransforms[0].worldMatrix[13]-1)<=1e-10);
 
+const rotatedBoundsFixture=computeMeshWorldBounds(rotationFixture,{
+  primitivePositions:[{meshIndex:0,positions:[1,0,0,-1,0,0,0,1,0]}]
+},'synthetic-transformed-vertex-bounds-fixture');
+assert.deepEqual(rotatedBoundsFixture.min,[-1,-1,0]);
+assert.deepEqual(rotatedBoundsFixture.max,[0,1,0]);
+assert.equal(rotatedBoundsFixture.vertexInstanceCount,3);
+
+const mirroredBoundsFixture=computeMeshWorldBounds(transformFixture,{
+  primitivePositions:[{meshIndex:0,positions:[0,0,0,1,2,3]}]
+},'synthetic-mirrored-vertex-bounds-fixture');
+assert.deepEqual(mirroredBoundsFixture.min,[4,2,3]);
+assert.deepEqual(mirroredBoundsFixture.max,[5,4,6]);
+
 assert.throws(()=>inspectNodeTransformHierarchy({
   nodes:[{children:[1]},{children:[0]}],meshes:[],scenes:[]
 },'synthetic-cycle-fixture'),/acyclic/);
