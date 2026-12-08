@@ -4,7 +4,7 @@
 
 **Two source pipelines are technically loadable in their own viewers. A shared anatomical coordinate registration between them is NOT established. No cross-source transform is approved.**
 
-This audit records the code and CI evidence on runtime commit `42d05fcc421970e446341bde8d92e75e72d2fede`, plus pinned upstream provenance. It is a technical source review, not an anatomical or clinical certification.
+This audit records the code and CI evidence for PR #99 head `b723a2638d0f4d7b0b7c2f4fdf4dd17ac63a641f` (tested in the PR merge checkout), plus pinned upstream provenance. It is a technical source review, not an anatomical or clinical certification.
 
 ## 1. Source A — assembled 179-GLB bone reference
 
@@ -81,12 +81,12 @@ The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coo
 ```
 
 This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, all 16 matrix entries against the pinned BodyParts3D 4.0 conversion, the exact source revision and the exact converter expression. Tests reject a mathematically affine but source-inconsistent matrix, a mismatched revision or converter, a malformed matrix, and a status that claims `registered-to-179-glb`. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
-## 3. What the current PR #99 CI proves — 07.12.2026
+## 3. What the current PR #99 CI proves — 08.12.2026
 
-The latest fully successful runtime candidate at this audit snapshot is PR #99 head `816d48177b393d8e562bbb771e1e360ebe27e2cf` (base `main`, not merged):
+The current PR #99 head is `b723a2638d0f4d7b0b7c2f4fdf4dd17ac63a641f` (base `main`, not merged; PR remains Draft). Both required workflows completed successfully against the PR merge checkout `9b68078a21d3b65ca1f234cb43fee78d619c799b`:
 
-- [Human-Atlas source manifest contract #107](https://github.com/haldoaios-Official/HalDo/actions/runs/47864964795)
-- [HalDo App Inventory Audit #752](https://github.com/haldoaios-Official/HalDo/actions/runs/47864964822)
+- [Human-Atlas source manifest contract run #47964025031](https://github.com/haldoaios-Official/HalDo/actions/runs/47964025031)
+- [HalDo App Inventory / A–Z contract run #47964025036](https://github.com/haldoaios-Official/HalDo/actions/runs/47964025036)
 
 The source-manifest contract reports:
 
@@ -97,19 +97,21 @@ The source-manifest contract reports:
 - maximum observed bounds overshoot: approximately 0.00000005946 source units, within the adapter's 0.0001 bounds-check tolerance;
 - all 30 raw chunks and 30 gzip chunks audited; every gzip chunk expands byte-for-byte to its corresponding raw chunk, with SHA-256 digests checked.
 
-The Chromium regression reports **24/24 Anatomy checks passed** and verifies:
+The current Chromium Anatomy regression reports **27/27 checks passed** and verifies:
 
-- real C1 structure `FJ3176 / FMA12519`: 1,114 vertices and 1,514 triangles loaded through the existing Three.js viewer;
-- all 15 male source systems and all 18 female reference/provenance groups independently selectable and loadable with pinned SHA-256 verification;
+- canonical launcher access to the assembled skeleton viewer and reachability of the separate single-model viewer;
+- real C1 structure `FJ3176 / FMA12519` loaded through the existing Three.js viewer;
+- all 15 male source systems and all 18 female reference/provenance groups independently loadable with pinned manifest counts and SHA-256 verification;
 - male skeletal system: 296 structures / 9 verified chunks; female skeletal: 65 structures / 2 chunks; donor-muscle: 76 structures / 2 chunks; borrowed bones: 180 structures / 1 chunk;
-- structure search by source ID and concept, selection, isolation and show-all restoration;
-- source-concept browser checks: heart (83 meshes), both lungs (280 unique meshes), and stomach/small/large intestine (64 unique meshes); the shared part `FJ2599` is deduplicated;
-- changing between local GLB models, visibly rejecting an invalid GLB and recovering with a valid model; no uncaught page errors.
+- source-ID search, selection, isolation and restoration; FMA concept membership and loaded-system reporting;
+- browser-tested source concepts: heart (83 meshes), both lungs (280 unique meshes), stomach/small/large intestine (64 unique meshes, shared part `FJ2599` deduplicated), brain (283), liver (60) and kidney (50); the concept checks include provenance, SHA-256 verification and interaction checks;
+- female pregnancy reference group loading; switching local GLBs; visible rejection of an invalid GLB and recovery with a valid model; no uncaught page errors.
 
-The same A–Z workflow also passed the assembled skeleton browser: **179/179 local GLB parts loaded** with source-space transforms retained, plus search, selection, isolation, region visibility and camera reset. Jarvis, AI Memory and Gallery browser regressions also passed.
+The A–Z workflow also passed the assembled skeleton browser: **179/179 local GLB parts loaded** with source-space transforms retained, plus search, selection, isolation, region visibility and camera reset. Its other independent browser checks include System Center (10/10), Jarvis (9/9), AI Memory (10/10) and Foto-Galerie Pro (10/10). The registry contract reports 91 unique registered apps; this is not app-by-app acceptance of all 91 apps.
 
-The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance. This evidence proves pinned-source integrity, mesh decoding, selected-system loading and the stated browser interactions. It does not prove a unified coordinate frame, clinical completeness, or a full-body anatomical certification.
+The male nervous-system manifest count is 139 parts. The current browser run confirms that the complete male nervous system loads with SHA-256 verification; the separate 139 count comes from the pinned manifest contract, not from an independent claim that all 139 structures have been individually reviewed anatomically.
 
+The 0.0001 tolerance above is a binary bounds-containment tolerance; it is **not** an anatomical registration tolerance. This evidence proves pinned-source integrity, mesh decoding, selected-system loading and the stated browser interactions. It does not prove a unified coordinate frame, clinical completeness, or a full-body anatomical certification. The GitHub Pages live deployment smoke test is not established by these PR workflow results; the workflow's live smoke step is push-only and was not executed for this PR.
 
 ### 3.1 Earlier strict coordinate-contract regression — 06.12.2026 (historical)
 
