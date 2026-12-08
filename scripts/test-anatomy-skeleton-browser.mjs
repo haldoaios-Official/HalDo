@@ -200,7 +200,7 @@ try{
  assert.equal(await regionalOptions.count(),36,
   'The regional editor must expose all 36 candidate landmarks from the plan.');
  assert.equal(await regionalOptions.first().getAttribute('value'),'left_ASIS_surface_landmark');
- assert.equal(await root.locator('[data-hsa-regional-asset]').innerText().split(' · ')[0],'left_coxal',
+ assert.equal((await root.locator('[data-hsa-regional-asset]').innerText()).split(' · ')[0],'left_coxal',
   'The first pelvis landmark must be bound to the exact left_coxal GLB.');
  assert.match(await root.locator('[data-hsa-regional-frame]').innerText(),/shared source-body coordinates/,
   'The regional capture must use the catalog shared source-body frame.');
@@ -254,7 +254,7 @@ try{
  assert.equal(exportedCandidate.measurementMethod,null,'Raw surface observations must not become solver measurement methods.');
  assert.equal(exportedCandidate.meshEvidence,null,'Raw surface observations must not claim landmark mesh evidence.');
  await root.locator('[data-hsa-regional-landmark]').selectOption('left_sternoclavicular_end_center');
- assert.equal(await root.locator('[data-hsa-regional-asset]').innerText().split(' · ')[0],'left_clavicle',
+ assert.equal((await root.locator('[data-hsa-regional-asset]').innerText()).split(' · ')[0],'left_clavicle',
   'Selecting a shoulder landmark must isolate its own GLB rather than retain the previous pelvis asset.');
 
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
