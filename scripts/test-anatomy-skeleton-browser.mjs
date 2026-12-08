@@ -783,10 +783,10 @@ try{
 
  const regionalFileName=path.basename(regionalPath);
  await page.evaluate(fileName=>{
-  const originalText=File.prototype.text;
-  window.__haldoOriginalRegionalFileText=originalText;
+  const originalText=Blob.prototype.text;
+  window.__haldoOriginalBlobText=originalText;
   window.__haldoRegionalImportReadStarted=false;
-  File.prototype.text=function(){
+  Blob.prototype.text=function(){
    if(this.name!==fileName)return originalText.call(this);
    window.__haldoRegionalImportReadStarted=true;
    return new Promise((resolve,reject)=>{
@@ -818,8 +818,8 @@ try{
  await page.waitForFunction(()=>/Importiert · 1\/36 Kandidaten mit 2 verifizierten Roh-Patchpunkten/.test(
   document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),null,{timeout:10000});
  await page.evaluate(()=>{
-  File.prototype.text=window.__haldoOriginalRegionalFileText;
-  delete window.__haldoOriginalRegionalFileText;
+  Blob.prototype.text=window.__haldoOriginalBlobText;
+  delete window.__haldoOriginalBlobText;
   delete window.__haldoRegionalImportReadStarted;
   delete window.__haldoReleaseRegionalImportRead;
  });
