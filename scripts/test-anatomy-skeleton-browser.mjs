@@ -204,8 +204,8 @@ try{
   'The first pelvis landmark must be bound to the exact left_coxal GLB.');
  assert.match(await root.locator('[data-hsa-regional-frame]').innerText(),/shared source-body coordinates/,
   'The regional capture must use the catalog shared source-body frame.');
- assert.match(await regionalEditor.innerText(),/nicht formal verifiziert/,
-  'The source unit limitation must remain visible in the editor.');
+ assert.match(await regionalEditor.innerText(),/glTF 2\.0.*Metern \(m\)/,
+  'The regional editor must disclose the format-defined unit for the exact 20 pinned GLB 2.0 assets.');
  const firstRegionalCard=root.locator('[data-hsa-regional-summary] > div').first();
  assert.match(await firstRegionalCard.innerText(),/Rohhit: nicht erfasst/,
   'No regional surface observation may be prefilled.');
@@ -243,8 +243,13 @@ try{
  assert.ok(leftAsisObservation.rawSurfaceHitCoordinate.every(Number.isFinite));
  assert.equal(leftAsisObservation.assetId,'left_coxal');
  assert.equal(leftAsisObservation.measurementType,'single_surface_hit_not_center_or_centroid');
+ assert.equal(leftAsisObservation.unitStatement,regionalExport.unitStatement);
+ assert.equal(leftAsisObservation.unitEvidenceUrl,regionalExport.unitEvidenceUrl);
+ assert.ok(leftAsisObservation.evidence.includes('Khronos glTF 2.0 §3.4'));
  assert.ok(leftAsisObservation.evidence.includes('not a landmark centre'));
- assert.match(regionalExport.unitStatement,/not formally verified/);
+ assert.match(regionalExport.unitStatement,/^m under Khronos glTF 2\.0 §3\.4/);
+ assert.match(regionalExport.unitStatement,/format-unit evidence only/);
+ assert.equal(regionalExport.unitEvidenceUrl,regionalExport.plan.sourceSnapshot.unitEvidenceUrl);
  assert.equal(regionalExport.plan.safeguards.applicationAllowed,false);
  assert.equal(regionalExport.safeguards.applicationAllowed,false);
  assert.equal(regionalExport.safeguards.originalPlanCoordinatesModified,false);
