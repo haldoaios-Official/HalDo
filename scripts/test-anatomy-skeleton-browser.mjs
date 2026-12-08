@@ -90,6 +90,10 @@ try{
   assert.equal(negativeBindingChecks[field+'Rejected'],true,'A mutated runtime '+field+' association must fail closed.');
   assert.match(negativeBindingChecks[field+'Failure'],/^runtime-source-association-mismatch:/);
  }
+ assert.equal(negativeBindingChecks.duplicateAssociationRejected,true,'Duplicate runtime GLB primitive associations must fail closed.');
+ assert.match(negativeBindingChecks.duplicateAssociationFailure,/^duplicate-runtime-source-association:/);
+ assert.equal(negativeBindingChecks.missingTrustedAssociationRejected,true,'A missing immutable source association must fail closed.');
+ assert.match(negativeBindingChecks.missingTrustedAssociationFailure,/^missing-trusted-source-association:/);
  assert.equal(negativeBindingChecks.coordinateRejected,true,'A source triangle with altered coordinates must fail closed.');
  assert.match(negativeBindingChecks.coordinateFailure,/^runtime-coordinate-mismatch:/);
  assert.equal(negativeBindingChecks.wrongPositiveTriangleRejected,true,'A different but valid global triangle index must fail closed when it does not identify the audited source triangle.');
