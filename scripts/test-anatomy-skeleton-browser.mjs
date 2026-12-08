@@ -100,6 +100,11 @@ try{
  assert.match(negativeBindingChecks.wrongSegmentFailure,/^edge-segment-mismatch:/);
  assert.equal(negativeBindingChecks.invalidIndexRejected,true,'A negative global triangle index must fail closed.');
  assert.match(negativeBindingChecks.invalidIndexFailure,/^invalid-global-triangle-index:/);
+ assert.equal(negativeBindingChecks.positionIndexMutationRejected,true,'A mutated runtime POSITION vertex index must fail closed.');
+ assert.match(negativeBindingChecks.positionIndexMutationFailure,/^runtime-coordinate-mismatch:/);
+ const barycentricCases=negativeBindingChecks.barycentricCases;
+ for(const boundary of ['vertexA','vertexB','vertexC','edgeMidpoint'])assert.equal(barycentricCases[boundary],true,'The closed barycentric simplex must allow valid boundary locations: '+boundary);
+ for(const invalid of ['negativeWeightRejected','overOneWeightRejected','sumMismatchRejected','nonFiniteRejected'])assert.equal(barycentricCases[invalid],true,'Barycentric validation must reject invalid weights: '+invalid);
  for(const witness of witnessManifest){
   const binding=witness.runtimeBinding;
   assert.ok(binding&&binding.edge&&binding.face,'Every witness must expose both runtime triangle bindings.');
@@ -110,6 +115,12 @@ try{
    assert.ok(Number.isInteger(resolved.meshIndex)&&resolved.meshIndex>=0,'Runtime binding must identify the exact source GLTF mesh index.');
    assert.ok(Number.isInteger(resolved.primitiveIndex)&&resolved.primitiveIndex>=0,'Runtime binding must identify the exact source GLTF primitive index.');
    assert.ok(Number.isInteger(resolved.localTriangleIndex)&&resolved.localTriangleIndex>=0,'Runtime binding must identify the primitive-local triangle index.');
+   assert.ok(Number.isInteger(resolved.primitiveElementCount)&&resolved.primitiveElementCount>=3,'Runtime binding must report the primitive element count.');
+   assert.ok(Number.isInteger(resolved.positionVertexCount)&&resolved.positionVertexCount>=3,'Runtime binding must report the decoded POSITION vertex count.');
+   assert.equal(resolved.elementIndices.length,3,'Runtime binding must preserve all three primitive-local element positions.');
+   assert.equal(resolved.positionIndices.length,3,'Runtime binding must preserve all three decoded POSITION indices.');
+   assert.ok(resolved.elementIndices.every(value=>Number.isInteger(value)&&value>=0&&value<resolved.primitiveElementCount),'Every runtime element index must be within its primitive.');
+   assert.ok(resolved.positionIndices.every(value=>Number.isInteger(value)&&value>=0&&value<resolved.positionVertexCount),'Every runtime POSITION index must be within its decoded vertex attribute.');
    assert.ok(typeof resolved.nodePath==='string'&&resolved.nodePath.startsWith('scene/'),'Runtime binding must preserve the loaded source node path.');
    assert.ok(resolved.maxResidualM<=binding.toleranceM,'Runtime triangle vertices must match the pinned source-frame witness within the declared tolerance.');
   }
