@@ -54,3 +54,38 @@ Diese Ergebnisse belegen Quellintegrität, Dekodierung und die getesteten Viewer
 **Technische CI für die oben genannten Läufe: erfolgreich. Anatomische Fachprüfung: offen. Pages-Veröffentlichungsprüfung für diesen PR-Stand: offen. Merge-Freigabe: nicht erteilt.**
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Nachprüfung auf dem dokumentierten Folge-Commit
+
+Die obenstehenden Erstläufe wurden nach dem Dokumentations-Commit erneut auf dem PR-Head
+`aeb6e35e18860991796c570faa378c0fc7e66434` ausgeführt. Alle zehn zu diesem Commit
+gehörenden GitHub-Actions-Läufe sind mit `success` abgeschlossen; kein Lauf meldet
+fehlgeschlagene Schritte.
+
+- [Active Storage Callers – Run 48012695629](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695629): 13/13 Prüfungen bestanden.
+- [Human-Atlas Source Manifest – Run 48012695632](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695632): beide gepinnten Manifeste, SHA-256-/Roh-/gzip-Audit und Dekodierung aller 3.454 Mesh-Teile erfolgreich; 27/27 Chromium-Prüfungen bestanden.
+- [Live Wallpapers – Run 48012695652](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695652): lokale Szenen, Auswahl/Persistenz, 3D-Canvas und Reduced-Motion-Verhalten bestanden.
+- [App Inventory Audit / 3D Anatomy – Run 48012695933](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695933): 3D-Anatomie-Chromium 27/27; zusammengesetzter Skelett-Viewer lädt 179/179 katalogisierte lokale GLBs und besteht die geprüften Such-, Auswahl-, Isolations- und Regionsabläufe. Der separate Smoke-Test der auf GitHub Pages veröffentlichten Anatomie wurde übersprungen; dieser PR-Stand ist damit nicht live verifiziert.
+- [Update Center Version Contract – Run 48012695696](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695696): Build-/Master-Versionvertrag bestanden.
+- [Welcome Experience – Run 48012695662](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695662): Welcome-/Identity-Integrationsvertrag bestanden.
+- [Router AI Pro – Run 48012695752](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695752): 25/25 Router-Browserprüfungen und 10/10 System-Center-Prüfungen bestanden. Der Pages-Smoke-Test dieses Laufs prüfte bereits veröffentlichte Router-/Gerätemodule, nicht die Anatomie-Änderungen aus diesem Draft.
+- [Media Studios – Run 48012695743](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695743): 15/15 Haupt-Shell-Integrationsprüfungen und 12/12 Music-Project-Portability-Chromium-Prüfungen bestanden; der ZIP-Test prüft Projekt-/Audio-Import und -Export, nicht die Vollständigkeit einer professionellen DAW oder eines vollständigen Videoeditors.
+- [Living Personal Photo Avatar – Run 48012695651](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695651): 10/10 Browserprüfungen bestanden; Originalbild `logo.png` bleibt unverändert.
+- [Arztbuch Encrypted Vault – Run 48012695934](https://github.com/haldoaios-Official/HalDo/actions/runs/48012695934): 7/7 Tresor-Gruppen, 4/4 Sicherheits-Edge-Cases und 5/5 Legacy-Kompatibilitätsprüfungen bestanden; zusätzlich Browserprüfung der verschlüsselten Patienten-/Fall-/Dokument-Erweiterung erfolgreich.
+
+Die Wiederholung stärkt den Nachweis, dass diese konkreten automatisierten Regressionen auf
+dem aktuellen PR-Head bestehen. Sie ist keine fachärztliche Anatomieprüfung, keine Abnahme
+aller 91 sichtbaren Apps, keine vollständige Produktabnahme der Musik-/Video-Studios und
+keine Veröffentlichung des PR-Heads auf GitHub Pages.
+
+## Aktueller PR- und Main-Stand nach der Nachprüfung
+
+- PR #99 bleibt offen und Draft; nicht gemergt.
+- PR-Head: `aeb6e35e18860991796c570faa378c0fc7e66434`.
+- `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`.
+- 27 geänderte Dateien im PR-Diff; der Diff und die offenen fachlichen Prüfungen bleiben vor einer Freigabe zu prüfen.
+
+**Aktualisierter Status:** Die zehn CI-Läufe auf dem Folge-Commit sind erfolgreich. Anatomische
+Gelenkflächenvalidierung, fachliche Landmarkenbestätigung und Pages-Veröffentlichungsprüfung
+dieses PR-Stands bleiben offen. Kein Merge wurde ausgeführt.
