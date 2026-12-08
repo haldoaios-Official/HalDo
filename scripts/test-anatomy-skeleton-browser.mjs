@@ -310,6 +310,12 @@ try{
  const sampleDelta=Math.hypot(...leftAsisObservation.surfaceSamples[0].coordinate.map((value,axis)=>
   value-leftAsisObservation.surfaceSamples[1].coordinate[axis]));
  assert.ok(sampleDelta>1e-8,'Two different canvas picks must remain two distinct raw surface observations.');
+ assert.deepEqual(leftAsisObservation.rawSurfaceHitCoordinate,
+  leftAsisObservation.surfaceSamples.at(-1).coordinate,
+  'The legacy top-level raw hit must refer to the latest sample without replacing the full sample history.');
+ assert.deepEqual(leftAsisObservation.triangleWitness,
+  leftAsisObservation.surfaceSamples.at(-1).triangleWitness,
+  'The legacy top-level triangle witness must refer to the latest sample.');
  const triangleWitness=leftAsisObservation.triangleWitness;
  assert.ok(triangleWitness&&triangleWitness.schemaVersion===1,
   'A raw surface hit must retain a versioned triangle-level source witness.');
