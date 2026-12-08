@@ -71,6 +71,9 @@ assert.equal(regionalPlan.status,'annotation_pending_no_coordinates_or_registrat
 assert.equal(regionalPlan.sourceSnapshot.catalogGitBlobSha,catalogGitBlobSha);
 assert.equal(regionalPlan.sourceSnapshot.profileId,catalog.profile.id);
 assert.equal(regionalPlan.sourceSnapshot.coordinateFrame,catalog.profile.coordinateFrame);
+assert.match(regionalPlan.sourceSnapshot.unitStatement,/^m under Khronos glTF 2\\.0 §3\\.4 /);
+assert.match(regionalPlan.sourceSnapshot.unitStatement,/format-unit evidence only/);
+assert.match(regionalPlan.sourceSnapshot.unitEvidenceUrl,/registry\\.khronos\\.org\\/glTF\\/specs\\/2\\.0/);
 assert.equal(regionalPlan.safeguards.applicationAllowed,false);
 assert.equal(regionalPlan.assets.length,20);
 const plannedAssetIds=new Set();
