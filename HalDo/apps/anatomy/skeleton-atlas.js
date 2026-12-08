@@ -494,7 +494,18 @@ function mount(root){
  function validateRegionalSurfaceObservationsForExport(){
   if(!state.regionalPlan||!state.catalog||!Array.isArray(state.regionalObservations)||
    state.regionalObservations.length!==state.regionalLandmarks.length||
-   state.regionalObservations.length!==36)throw new Error('Regionaler Beobachtungsumfang ist unvollständig.');
+   state.regionalObservations.length!==36||
+   state.regionalPlan.status!=='annotation_pending_no_coordinates_or_registration'||
+   !state.regionalPlan.safeguards||
+   state.regionalPlan.safeguards.applicationAllowed!==false||
+   state.regionalPlan.safeguards.allCoordinatesMustRemainNullUntilMeasured!==true||
+   state.regionalPlan.safeguards.rawSingleSurfaceHitsAreNotLandmarkCenters!==true||
+   state.regionalPlan.safeguards.noBoundingBoxCenterSubstitution!==true||
+   state.regionalPlan.safeguards.noPerBoneCenteringScalingOrReflection!==true||
+   state.regionalPlan.safeguards.noTransformMayBeSolvedOrAppliedFromThisPlan!==true||
+   state.regionalPlan.safeguards.expertReviewRequired!==true){
+   throw new Error('Regionaler Beobachtungsumfang oder Freigabegrenzen sind unvollständig.');
+  }
   var epsilon=1e-7;
   state.regionalObservations.forEach(function(observation,index){
    var landmark=state.regionalLandmarks[index];
@@ -504,7 +515,9 @@ function mount(root){
    var asset=state.regionalPlan.assets.find(function(item){return item.id===landmark.assetId;});
    if(!asset||observation.assetPath!==asset.path||observation.assetGitBlobSha!==asset.gitBlobSha||
     observation.coordinateFrame!==asset.coordinateFrame||
-    observation.coordinateFrame!==state.catalog.profile.coordinateFrame){
+    observation.coordinateFrame!==state.catalog.profile.coordinateFrame||
+    observation.unitStatement!==state.regionalPlan.sourceSnapshot.unitStatement||
+    observation.unitEvidenceUrl!==state.regionalPlan.sourceSnapshot.unitEvidenceUrl){
     throw new Error('Quellasset, SHA oder Koordinatenrahmen stimmt nicht für '+landmark.id+'.');
    }
    if(!Array.isArray(observation.surfaceSamples))throw new Error('Oberflächen-Punkthistorie fehlt für '+landmark.id+'.');
@@ -531,7 +544,8 @@ function mount(root){
      Math.abs(witness.barycentricCoordinates.reduce(function(sum,value){return sum+value;},0)-1)>1e-10||
      !Array.isArray(witness.reconstructedCoordinate)||witness.reconstructedCoordinate.length!==3||
      !witness.reconstructedCoordinate.every(Number.isFinite)||
-     !Number.isFinite(witness.reconstructionResidualM)||witness.reconstructionResidualM>epsilon){
+     !Number.isFinite(witness.reconstructionResidualM)||witness.reconstructionResidualM<0||
+     witness.reconstructionResidualM>epsilon){
      throw new Error('Dreiecks-Provenienz ist unvollständig für '+landmark.id+' #'+(sampleIndex+1)+'.');
     }
     var reconstructed=sample.coordinate.map(function(_,axis){
