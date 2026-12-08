@@ -741,7 +741,11 @@ function pointTriangleDistanceSq(p,a,b,c){
     ab[0]*ac[1]-ab[1]*ac[0]
   ];
   const areaSq=cross.reduce((sum,value)=>sum+value*value,0);
-  if(areaSq<=1e-24){
+  const abSq=ab.reduce((sum,value)=>sum+value*value,0);
+  const acSq=ac.reduce((sum,value)=>sum+value*value,0);
+  const bcSq=c.reduce((sum,value)=>sum+(value-b[i])**2,0);
+  const areaScale=Math.max(abSq*acSq,acSq*bcSq,bcSq*abSq);
+  if(areaScale===0||areaSq<=Number.EPSILON*64*areaScale){
     return Math.min(
       pointSegmentDistanceSq(p,a,b),
       pointSegmentDistanceSq(p,b,c),
@@ -780,6 +784,8 @@ function pointTriangleDistanceSq(p,a,b,c){
 }
 assert.ok(Math.abs(pointTriangleDistanceSq([0.25,0.25,1],[0,0,0],[1,0,0],[0,1,0])-1)<1e-12,
   'Point-to-triangle interior distance must be exact for the planar unit fixture.');
+assert.ok(Math.abs(pointTriangleDistanceSq([0.25e-6,0.25e-6,1e-6],[0,0,0],[1e-6,0,0],[0,1e-6,0])-1e-12)<1e-24,
+  'Small but non-degenerate triangles must retain point-to-face distance instead of falling back to edge distances.');
 assert.ok(Math.abs(pointTriangleDistanceSq([2,0,0],[0,0,0],[1,0,0],[0,1,0])-1)<1e-12,
   'Point-to-triangle edge distance must be exact for the planar unit fixture.');
 assert.ok(Math.abs(pointTriangleDistanceSq([0,0,1],[0,0,0],[1,0,0],[2,0,0])-1)<1e-12,
@@ -797,16 +803,16 @@ function segmentSegmentDistanceSq(p0,p1,q0,q1){
   const a=dot(u,u),b=dot(u,v),c=dot(v,v),d=dot(u,w),e=dot(v,w);
   const clamp=value=>Math.max(0,Math.min(1,value));
   let sc=0,tc=0;
-  const epsilon=1e-24;
-  if(a<=epsilon&&c<=epsilon){
+  if(a===0&&c===0){
     sc=0;tc=0;
-  }else if(a<=epsilon){
+  }else if(a===0){
     sc=0;tc=clamp(e/c);
-  }else if(c<=epsilon){
+  }else if(c===0){
     tc=0;sc=clamp(-d/a);
   }else{
     const denominator=a*c-b*b;
-    sc=denominator>epsilon?clamp((b*e-c*d)/denominator):0;
+    const parallelThreshold=Number.EPSILON*64*a*c;
+    sc=denominator>parallelThreshold?clamp((b*e-c*d)/denominator):0;
     tc=(b*sc+e)/c;
     if(tc<0){
       tc=0;sc=clamp(-d/a);
@@ -831,7 +837,8 @@ function segmentIntersectsTriangle(p0,p1,triangle){
   ];
   const direction=sub(p1,p0),edge1=sub(triangle.b,triangle.a),edge2=sub(triangle.c,triangle.a);
   const pvec=cross(direction,edge2),determinant=dot(edge1,pvec);
-  if(Math.abs(determinant)<=1e-14)return false;
+  const determinantScale=Math.sqrt(dot(direction,direction)*dot(edge1,edge1)*dot(edge2,edge2));
+  if(determinantScale===0||Math.abs(determinant)<=Number.EPSILON*32*determinantScale)return false;
   const inverse=1/determinant,tvec=sub(p0,triangle.a);
   const u=dot(tvec,pvec)*inverse;
   const epsilon=1e-12;
@@ -1070,6 +1077,13 @@ const crossingPair=triangleTriangleDistanceSq(
 );
 assert.equal(crossingPair.distanceSq,0,'Crossing triangle surfaces must report zero separation.');
 assert.equal(crossingPair.zeroDistanceContact,true);
+const tinyCrossingPair=triangleTriangleDistanceSq(
+  {a:[0,0,0],b:[1e-6,0,0],c:[0,1e-6,0]},
+  {a:[0.25e-6,-1e-6,-1e-6],b:[0.25e-6,2e-6,-1e-6],c:[0.25e-6,0,1e-6]}
+);
+assert.equal(tinyCrossingPair.distanceSq,0,
+  'Triangle intersections at micrometre-scale geometry must not be hidden by an absolute determinant threshold.');
+assert.equal(tinyCrossingPair.zeroDistanceContact,true);
 assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[1,0,0],[0.5,-1,0],[0.5,1,0]))<1e-12,
   'Intersecting edges must have zero segment-to-segment distance.');
 const exactBvhFixture=closestTrianglePairDistance(bvhFixture,bvhFixtureAbove);
