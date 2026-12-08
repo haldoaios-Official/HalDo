@@ -192,10 +192,14 @@ try{
  assert.equal(boundaryTopologyChecks.validRecordCount,4,'All four exact source boundary loops must revalidate against loaded GLB triangle indices.');
  assert.equal(boundaryTopologyChecks.allFourRecordsValid,true);
  for(const mutation of ['missingEdgeRejected','wrongIncidentTriangleRejected','duplicateEdgeRejected',
-  'incompleteTriangleUnionRejected','outOfRangePositionRejected']){
+  'incompleteTriangleUnionRejected','outOfRangePositionRejected','wrongNodeAssociationRejected',
+  'wrongMeshAssociationRejected','wrongPrimitiveAssociationRejected','outOfRangeFocusTriangleRejected',
+  'outOfRangeFocusEdgeRejected','missingVertexRejected','wrongComponentClassificationRejected',
+  'nonBoundaryEdgeRejected']){
   assert.equal(boundaryTopologyChecks.mutations[mutation],true,
    'Tampered boundary topology evidence must fail closed: '+mutation);
  }
+ console.log('PASS Runtime boundary topology: 4/4 source components independently matched runtime GLB indices; 13 tampered records rejected fail-closed.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'Verified boundary components must remain hidden until explicitly enabled.');
  await boundaryToggle.click();
