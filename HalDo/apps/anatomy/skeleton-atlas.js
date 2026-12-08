@@ -215,7 +215,10 @@ function mount(root){
   });
   var selected=witnessFocusSelect&&witnessFocusSelect.value;
   var selectedWitness=JOINT_INTERSECTION_WITNESSES.find(function(witness){return witness.id===selected;});
-  var selectedReady=!!selectedWitness&&selectedWitness.assets.every(function(pin){return (state.meshesByPart.get(pin.id)||[]).length>0;});
+  var selectedReady=!!selectedWitness&&selectedWitness.assets.every(function(pin){
+   var entry=state.entries.find(function(candidate){return candidate.id===pin.id;});
+   return !!entry&&entry.fileSha===pin.fileSha&&entry.coordinateFrame!=='local-unregistered'&&(state.meshesByPart.get(pin.id)||[]).length>0;
+  });
   if(witnessFocusButton)witnessFocusButton.disabled=state.localFrameActive||!selectedReady;
   if(witnessFocusClearButton)witnessFocusClearButton.disabled=!state.intersectionWitnessFocusId;
   if(witnessFocusSelect)witnessFocusSelect.disabled=state.localFrameActive||available===0;
@@ -237,6 +240,7 @@ function mount(root){
   state.intersectionWitnessFocusId=witness.id;
   if(witnessFocusSelect)witnessFocusSelect.value=witness.id;
   if(localSkullInput)localSkullInput.disabled=true;
+  if(isolateButton)isolateButton.disabled=true;
   root.querySelectorAll('[data-hsa-region]').forEach(function(input){input.disabled=true;});
   if(!state.intersectionWitnessVisible)setIntersectionWitnessOverlayEnabled(true);
   applyVisibility();
@@ -973,6 +977,7 @@ function mount(root){
   }
  }
  function setSelected(id){
+  if(state.intersectionWitnessFocusId)clearIntersectionWitnessFocus(false);
   var nextId=id||null;
   var nextEntry=nextId?state.entries.find(function(x){return x.id===nextId;}):null;
   if(nextEntry&&nextEntry.coordinateFrame==='local-unregistered'&&!state.localFrameActive){
