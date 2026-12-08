@@ -19,7 +19,7 @@
       "side": "left",
       "bytes": 10264,
       "gitBlobSha": "6174d3c4ecab542eb42f4e592d0b3f787cc853c5",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_coxal",
@@ -28,7 +28,7 @@
       "side": "right",
       "bytes": 10248,
       "gitBlobSha": "09f98d17cda56e589b6bc0af65699cb15f7d1b4e",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "sacrum",
@@ -37,7 +37,7 @@
       "side": "midline",
       "bytes": 23036,
       "gitBlobSha": "9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_femur",
@@ -46,7 +46,7 @@
       "side": "left",
       "bytes": 5604,
       "gitBlobSha": "6fd4fa65158c1cce9f7733c21300efd4a990d6d1",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_femur",
@@ -55,7 +55,7 @@
       "side": "right",
       "bytes": 5592,
       "gitBlobSha": "461c6b71b33c65f06864a336725ab766145fc99e",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_clavicle",
@@ -64,7 +64,7 @@
       "side": "left",
       "bytes": 4992,
       "gitBlobSha": "05c40af64b759e6efaab34eddd4ea51e8a494150",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_clavicle",
@@ -73,7 +73,7 @@
       "side": "right",
       "bytes": 4980,
       "gitBlobSha": "e303b1dba88fd3c299edd20896cd3d0525006e3f",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_scapula",
@@ -82,7 +82,7 @@
       "side": "left",
       "bytes": 8764,
       "gitBlobSha": "dbae6629bb4d80aff701f4c4b494a7652c23d691",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_scapula",
@@ -91,7 +91,7 @@
       "side": "right",
       "bytes": 8752,
       "gitBlobSha": "465f7964d57aa0b423b5c9c66e8258c8389b2617",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_humerus",
@@ -100,7 +100,7 @@
       "side": "left",
       "bytes": 5224,
       "gitBlobSha": "fb1a687beecd96857c97d94a7ba630ff9910e0a0",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_humerus",
@@ -109,7 +109,7 @@
       "side": "right",
       "bytes": 5208,
       "gitBlobSha": "f4039462a6aa37d7a1c5243c7f322aac887e107d",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "sternum",
@@ -118,7 +118,7 @@
       "side": "midline",
       "bytes": 17252,
       "gitBlobSha": "7078e99c9df6c8d7457023e7589182939d554256",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_tibia",
@@ -127,7 +127,7 @@
       "side": "left",
       "bytes": 4544,
       "gitBlobSha": "3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_tibia",
@@ -136,7 +136,7 @@
       "side": "right",
       "bytes": 4528,
       "gitBlobSha": "4224bd8f69d43a22bddffce4998630d68f73429a",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_fibula",
@@ -145,7 +145,7 @@
       "side": "left",
       "bytes": 3248,
       "gitBlobSha": "00ae5b0f862187a81e17e261bab2ae4d98bc1881",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_fibula",
@@ -154,7 +154,7 @@
       "side": "right",
       "bytes": 3236,
       "gitBlobSha": "21a81f8463e3109e5838d1475d29721f1ef3ff71",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_talus",
@@ -163,7 +163,7 @@
       "side": "left",
       "bytes": 8820,
       "gitBlobSha": "9eccf72db22158a320fb350c2a61cd49ac55d8b4",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_talus",
@@ -172,7 +172,7 @@
       "side": "right",
       "bytes": 8808,
       "gitBlobSha": "619f480f1cacf4764c5303ea7e098f7cef9b5608",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "left_calcaneus",
@@ -181,7 +181,7 @@
       "side": "left",
       "bytes": 9804,
       "gitBlobSha": "2d1eecf9c30b4f0d0be1440bd741211d1399d690",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     },
     {
       "id": "right_calcaneus",
@@ -190,7 +190,7 @@
       "side": "right",
       "bytes": 9788,
       "gitBlobSha": "bffa59c73d2044ec71c67aee2648f693715f9c15",
-      "coordinateFrame": "adult-male-body-reference"
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
     }
   ],
   "regions": [
