@@ -186,6 +186,16 @@ try{
  assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-vertices'),'123');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-edges'),'123');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'false');
+ const boundaryTopologyChecks=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&
+  window.__HALDO_ANATOMY_TEST_API__.runBoundaryComponentTopologyNegativeChecks());
+ assert.ok(boundaryTopologyChecks,'Runtime boundary topology regression hook must be available.');
+ assert.equal(boundaryTopologyChecks.validRecordCount,4,'All four exact source boundary loops must revalidate against loaded GLB triangle indices.');
+ assert.equal(boundaryTopologyChecks.allFourRecordsValid,true);
+ for(const mutation of ['missingEdgeRejected','wrongIncidentTriangleRejected','duplicateEdgeRejected',
+  'incompleteTriangleUnionRejected','outOfRangePositionRejected']){
+  assert.equal(boundaryTopologyChecks.mutations[mutation],true,
+   'Tampered boundary topology evidence must fail closed: '+mutation);
+ }
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'Verified boundary components must remain hidden until explicitly enabled.');
  await boundaryToggle.click();
