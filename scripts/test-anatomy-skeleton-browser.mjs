@@ -195,18 +195,24 @@ try{
   'All four runtime-coordinate-verified boundary components must render when explicitly enabled.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-ankle-candidate','left-proximal-tibiofibular-candidate','right-ankle-candidate','right-proximal-tibiofibular-candidate'].sort());
- const footRegion=root.locator('[data-hsa-region="foot"]');
- const legRegion=root.locator('[data-hsa-region="leg"]');
- await footRegion.uncheck();
+ const footToggle=root.locator('label.hsa-region').filter({hasText:'Füße'});
+ const legToggle=root.locator('label.hsa-region').filter({hasText:'Beine'});
+ const footRegion=footToggle.locator('input[data-hsa-region="foot"]');
+ const legRegion=legToggle.locator('input[data-hsa-region="leg"]');
+ await footToggle.click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'2',
   'Hiding the foot layer must hide both talus boundary components while retaining the two tibial components.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-proximal-tibiofibular-candidate','right-proximal-tibiofibular-candidate'].sort());
- await legRegion.uncheck();
+ await legToggle.click();
+ assert.equal(await legRegion.isChecked(),false,
+  'The visible Beine layer label must actually disable the leg source meshes.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'Hiding the leg layer as well must hide every source boundary component.');
- await footRegion.check();
- await legRegion.check();
+ await footToggle.click();
+ await legToggle.click();
+ assert.equal(await footRegion.isChecked(),true);
+ assert.equal(await legRegion.isChecked(),true);
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'Restoring the foot and leg layers must restore all four boundary components.');
 
