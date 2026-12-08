@@ -527,57 +527,6 @@ try {
   assert.ok(digestiveInfo.includes('1 überlappende Konzeptreferenz(en) dedupliziert'));
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/64 Treffer von 64 Strukturen/);
   // The /HalDo/ base override is only needed for the Atlas path checks above.
-for individual-structure interaction tests.');
-  const nervousInfo = await root.locator('[data-model-info]').innerText();
-  assert.match(nervousInfo, /Human-Atlas male · nervous/);
-  assert.match(nervousInfo, /139 Strukturen/,
-    'The nervous system must expose its 139 manifest-backed source structures, not the previous skeletal viewer count.');
-  const structureTools = root.locator('[data-atlas-structure-tools]');
-  await structureTools.waitFor({state:'visible',timeout:15000});
-  const fullStructureCount = Number((await root.locator('[data-atlas-structure-count]').innerText())
-    .match(/(\d+) Treffer von \1 Strukturen/)?.[1] || 0);
-  assert.equal(fullStructureCount, 139,
-    'The pinned male nervous-system manifest must expose all 139 source structures.')
-  const firstPartId = await root.locator('[data-atlas-part-select]').first().getAttribute('data-atlas-part-select');
-  assert.ok(firstPartId, 'Loaded source structures must expose their original part IDs.');
-  await root.locator('[data-atlas-structure-search]').fill(firstPartId);
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-    new RegExp('1 Treffer von ' + fullStructureCount + ' Strukturen'));
-  assert.equal(await root.locator('[data-atlas-part-select]').count(), 1,
-    'Search by exact source ID must return the matching individual structure.');
-  await root.locator('[data-atlas-part-isolate]').click();
-  const selectedDetails = await root.locator('[data-atlas-selected-structure]').innerText();
-  assert.match(selectedDetails, new RegExp('Isoliert: .*' + firstPartId));
-  assert.match(selectedDetails, /Quellkonzept-ID: [^ ]+ · Konzept: .+ · Meshes im Konzept: [1-9]\d*/,
-    'Selected structure details must expose the source FMA concept and its manifest-backed mesh membership.');
-  const conceptName = selectedDetails.match(/ · Konzept: (.+) · Meshes im Konzept:/)?.[1];
-  const conceptMeshCount = Number(selectedDetails.match(/ · Meshes im Konzept: ([1-9]\d*)/)?.[1]);
-  assert.ok(conceptName && conceptMeshCount > 0, 'The selected source concept must have a name and a positive manifest membership count.');
-  const conceptPanel = root.locator('[data-atlas-concept-members]');
-  await conceptPanel.waitFor({state:'visible',timeout:5000});
-  assert.match(await root.locator('[data-atlas-concept-title]').innerText(), new RegExp('Quellkonzept-ID: .*' + conceptMeshCount + ' Meshes im Quellkonzept'));
-  const conceptMembers = root.locator('[data-atlas-concept-member]');
-  assert.equal(await conceptMembers.count(), conceptMeshCount,
-    'The concept detail must list every manifest-linked source mesh, not only a count.');
-  const conceptMemberIds = await conceptMembers.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-atlas-concept-member')));
-  assert.ok(conceptMemberIds.includes(firstPartId), 'The selected source mesh must appear in its FMA concept membership list.');
-  assert.ok((await conceptPanel.innerText()).includes('Im aktuellen 3D-Ladeverbund geladen'),
-    'Concept membership must distinguish meshes present in the currently loaded system.');
-  await root.locator('[data-atlas-structure-search]').fill(conceptName);
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-    new RegExp(conceptMeshCount + ' Treffer von ' + fullStructureCount + ' Strukturen'),
-    'Searching by a source concept name must return exactly the meshes linked to that concept.');
-  await root.locator('[data-atlas-show-all]').click();
-  assert.equal(await root.locator('[data-atlas-structure-search]').inputValue(), '',
-    'Restoring all structures must also clear the active search filter.');
-  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
-    new RegExp('Alle ' + fullStructureCount + ' Strukturen sind wieder eingeblendet'));
-  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-    new RegExp(fullStructureCount + ' Treffer von ' + fullStructureCount + ' Strukturen'));
-  assert.equal(await root.locator('[data-atlas-part-select]').count(), 100,
-    'The restored unfiltered list must render its documented first 100 entries.');
-
-  // The /HalDo/ base override is only needed for the Atlas path checks above.
   // Restore the original root-relative test environment before the pre-existing
   // local GLB replacement and error-recovery checks.
   await page.evaluate(() => {
