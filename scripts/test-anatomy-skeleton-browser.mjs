@@ -192,6 +192,71 @@ try{
  assert.match(await firstLandmarkCard.innerText(),/Solver-Ziel: nicht erfasst/,
   'The raw target surface hit must not populate the solver landmark coordinate.');
 
+ // Exercise the 36-candidate regional annotation workflow on exact catalog-pinned GLBs.
+ await root.locator('[data-hsa-regional-landmarks]').click();
+ const regionalEditor=root.locator('[data-hsa-regional-editor]');
+ await regionalEditor.waitFor({state:'visible',timeout:10000});
+ const regionalOptions=root.locator('[data-hsa-regional-landmark] option');
+ assert.equal(await regionalOptions.count(),36,
+  'The regional editor must expose all 36 candidate landmarks from the plan.');
+ assert.equal(await regionalOptions.first().getAttribute('value'),'left_ASIS_surface_landmark');
+ assert.equal(await root.locator('[data-hsa-regional-asset]').innerText().split(' · ')[0],'left_coxal',
+  'The first pelvis landmark must be bound to the exact left_coxal GLB.');
+ assert.match(await root.locator('[data-hsa-regional-frame]').innerText(),/shared source-body coordinates/,
+  'The regional capture must use the catalog shared source-body frame.');
+ assert.match(await regionalEditor.innerText(),/nicht formal verifiziert/,
+  'The source unit limitation must remain visible in the editor.');
+ const firstRegionalCard=root.locator('[data-hsa-regional-summary] > div').first();
+ assert.match(await firstRegionalCard.innerText(),/Rohhit: nicht erfasst/,
+  'No regional surface observation may be prefilled.');
+ const regionalCanvas=root.locator('[data-hsa-stage] canvas');
+ const regionalCanvasBox=await regionalCanvas.boundingBox();
+ assert.ok(regionalCanvasBox&&regionalCanvasBox.width>100&&regionalCanvasBox.height>100);
+ await root.locator('[data-hsa-regional-capture]').click();
+ await page.waitForFunction(()=>!!document.querySelector('.hsa-root')?.dataset.hsaRegionalAnnotationMode,
+  null,{timeout:10000});
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/nur left_coxal wird akzeptiert/,
+  'Regional Raycaster capture must be restricted to the candidate asset.');
+ let regionalCaptured=false;
+ for(const [x,y] of samplePositions){
+  await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*x),y:Math.round(regionalCanvasBox.height*y)}});
+  await page.waitForTimeout(80);
+  if(!(await firstRegionalCard.innerText()).includes('Rohhit: nicht erfasst')){regionalCaptured=true;break;}
+ }
+ assert.ok(regionalCaptured,'A real canvas Raycaster hit on left_coxal must record a regional surface observation.');
+ assert.match(await firstRegionalCard.innerText(),/Rohhit: \[[^\]]+\]/,
+  'The regional raw surface hit must be three finite coordinates.');
+ assert.match(await firstRegionalCard.innerText(),/kein Landmarkenzentrum/,
+  'The captured surface hit must not be presented as an anatomical centre.');
+ const [regionalDownload]=await Promise.all([
+  page.waitForEvent('download'),
+  root.locator('[data-hsa-regional-export]').click()
+ ]);
+ const regionalPath=await regionalDownload.path();
+ assert.ok(regionalPath,'Regional observations must export as a JSON download.');
+ const regionalExport=JSON.parse(await fs.readFile(regionalPath,'utf8'));
+ assert.equal(regionalExport.documentType,'haldo-regional-landmark-surface-observations');
+ assert.equal(regionalExport.observations.length,36);
+ const leftAsisObservation=regionalExport.observations.find(item=>item.landmarkId==='left_ASIS_surface_landmark');
+ assert.ok(leftAsisObservation&&Array.isArray(leftAsisObservation.rawSurfaceHitCoordinate));
+ assert.equal(leftAsisObservation.rawSurfaceHitCoordinate.length,3);
+ assert.ok(leftAsisObservation.rawSurfaceHitCoordinate.every(Number.isFinite));
+ assert.equal(leftAsisObservation.assetId,'left_coxal');
+ assert.equal(leftAsisObservation.measurementType,'single_surface_hit_not_center_or_centroid');
+ assert.ok(leftAsisObservation.evidence.includes('not a landmark centre'));
+ assert.match(regionalExport.unitStatement,/not formally verified/);
+ assert.equal(regionalExport.plan.safeguards.applicationAllowed,false);
+ assert.equal(regionalExport.safeguards.applicationAllowed,false);
+ assert.equal(regionalExport.safeguards.originalPlanCoordinatesModified,false);
+ const exportedCandidate=regionalExport.plan.regions.flatMap(region=>region.landmarks)
+  .find(item=>item.id==='left_ASIS_surface_landmark');
+ assert.equal(exportedCandidate.coordinate,null,'Raw surface observations must not change solver coordinates.');
+ assert.equal(exportedCandidate.measurementMethod,null,'Raw surface observations must not become solver measurement methods.');
+ assert.equal(exportedCandidate.meshEvidence,null,'Raw surface observations must not claim landmark mesh evidence.');
+ await root.locator('[data-hsa-regional-landmark]').selectOption('left_sternoclavicular_end_center');
+ assert.equal(await root.locator('[data-hsa-regional-asset]').innerText().split(' · ')[0],'left_clavicle',
+  'Selecting a shoulder landmark must isolate its own GLB rather than retain the previous pelvis asset.');
+
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
