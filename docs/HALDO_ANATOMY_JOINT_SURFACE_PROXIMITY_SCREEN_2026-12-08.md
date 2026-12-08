@@ -81,7 +81,7 @@ Die BVH-Suche testete je nach Paar 128 bis 3.344 Dreieckpaare nach AABB-Pruning.
 
 ### Vier exakte geometrische Schnittzeugen (keine Landmarken)
 
-Der A–Z-Lauf #827 hat für alle vier Nullabstands-Paare einen tatsächlichen Schnittpunkt auf einer Quellkantenstrecke und der gegenüberliegenden transformierten Dreiecksfläche ausgegeben. Die folgenden Werte sind in Metern im gemeinsamen, gespeicherten Quell-Körperrahmen angegeben. Für den Schädel gilt weiterhin der getrennte lokale Rahmen; keines der vier Paare verwendet Schädelgeometrie.
+Der A–Z-Lauf #828 hat für alle vier Nullabstands-Paare einen tatsächlichen Schnittpunkt auf einer Quellkantenstrecke und der gegenüberliegenden transformierten Dreiecksfläche ausgegeben. Die folgenden Werte sind in Metern im gemeinsamen, gespeicherten Quell-Körperrahmen angegeben. Für den Schädel gilt weiterhin der getrennte lokale Rahmen; keines der vier Paare verwendet Schädelgeometrie.
 
 Die `edgeTriangleIndex`- und `faceTriangleIndex`-Werte sind die Dreiecksindizes innerhalb der jeweiligen aus GLB-Indices expandierten und unter dem Node-Weltmatrixpfad transformierten Mesh-Oberfläche. `edgeIndex` bezeichnet die Kante des Kanten-Dreiecks in der Reihenfolge (a,b), (b,c), (c,a). `segmentT` parametrisiert den Schnittpunkt entlang dieser endlichen Kante. `faceBarycentric` enthält die Gewichte in der ursprünglichen Reihenfolge der drei Eckpunkte des Gegen-Dreiecks; die Gewichte summieren sich zu eins.
 
