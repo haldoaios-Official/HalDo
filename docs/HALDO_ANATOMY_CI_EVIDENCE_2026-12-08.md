@@ -269,3 +269,32 @@ Auf Head `09e471ef0081104187507f3f0d36a684d7cf60e4` waren 9/10 der zehn PR-Workf
 **Interpretationsgrenzen:** 123/123 bedeutet, dass die vier dokumentierten topologischen Mesh-Grenzkomponenten im Viewer mit den verifizierten Quellindizes/-koordinaten gerendert und in der UI vollständig angezeigt werden. Das qualifiziert sie nicht als Gelenkflächen, Knorpelränder oder klinische Landmarken. Die 179 lokalen GLBs bleiben ein Knochen-Referenzmodell, nicht die vollständige Weichteilanatomie. Die 36 geplanten regionalen Landmarken bleiben koordinatenleer und Solver-blockiert. Keine Registrierung, Spiegelkorrektur, Transformation oder klinische Freigabe ist erfolgt.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Abschlussbeleg des vollständigen PR-CI-Laufs – 08.12.2026
+
+**Ausgeführter und protokollierter Anwendungscode:** `09e471ef0081104187507f3f0d36a684d7cf60e4`  
+**A–Z Inventory Audit:** [Run 48179128003](https://github.com/haldoaios-Official/HalDo/actions/runs/48179128003), Job `147877030335`.  
+**Human-Atlas Source Manifest:** [Run 48179128065](https://github.com/haldoaios-Official/HalDo/actions/runs/48179128065), Job `147877030982`.
+
+Der vollständige A–Z-Lauf ist nun abgeschlossen: **10/10 Workflows erfolgreich, 0 fehlgeschlagen**. Der Human-Atlas-Workflow ist ebenfalls erfolgreich abgeschlossen.
+
+Der abgeschlossene A–Z-Job-Log enthält folgende konkrete PASS-Meldungen:
+
+`PASS Runtime boundary topology: 4/4 source components independently matched runtime GLB indices; 13 tampered records rejected fail-closed.`
+
+`PASS Boundary source diagnostics: 4/4 components, 123/123 POSITION indices and coordinates, full incident-triangle lists, region filtering, isolation, show-all and hide lifecycle.`
+
+`HalDo assembled skeleton browser: all checks passed (179/179 GLBs).`
+
+`HalDo 3D Anatomy browser: 27/27 checks passed.`
+
+Damit sind die vier Quell-Grenzkomponenten gegen die Laufzeit-GLB-Indizes validiert; 13 manipulierte Topologie-Datensätze werden abgewiesen. Das Diagnosefenster besteht die Mengenprüfungen für alle 123 POSITION-Indizes und 123 Quellkoordinaten sowie die Regions-, Isolations-, Show-all- und Hide-Abläufe. Der separate 179-Teil-Skelettbrowser besteht ebenfalls. Im Anatomy-Browser wurden keine ungefangenen Browserfehler gemeldet.
+
+**Pages-Status:** A–Z-Schritt 29 `Smoke-test deployed HalDo Anatomy on GitHub Pages` wurde übersprungen. Der PR wurde nicht auf `main` veröffentlicht; diese CI-Ausführung ist kein Live-Smoke-Test und kein Deployment-Beleg.
+
+**PR- und Branchstatus:** PR #99 bleibt Draft, offen und nicht gemergt. Die geprüften Anwendungscode- und Testdateien sind auf PR-Head `09e471ef0081104187507f3f0d36a684d7cf60e4`; nachfolgende Branch-Commits in dieser Evidenzdatei sind ausschließlich Dokumentationsaktualisierungen. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`.
+
+**Weiterhin keine fachliche Freigabe:** Die 123 POSITION-Punkte und 123 Koordinaten belegen ausschließlich technische Quellindizes, Koordinatenübereinstimmung und UI-Anzeige der vier topologischen Mesh-Grenzkomponenten. Sie bestätigen keine Gelenkflächen, Knorpelgrenzen, Anatomie-Landmarken oder klinische Passung. Die 179 lokalen GLBs bilden eine Knochenreferenz, nicht eine vollständige Anatomie einschließlich Haut, Muskeln, Organen, Blutgefäßen, Nerven und Weichteilen. Die 36 geplanten regionalen Landmarken bleiben koordinatenleer und Solver-blockiert. Keine Registrierung, Spiegelkorrektur, Transformation oder medizinische Validierung ist freigegeben.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
