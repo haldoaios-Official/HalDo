@@ -74,9 +74,17 @@ assert.ok(catalog.profile.unitEvidenceUrl.includes('registry.khronos.org/glTF/sp
 
 const verifiedCatalogGlbs=[];
 const catalogGeometryById=new Map();
+const catalogNodeAuditById=new Map();
 let catalogVertexTotal=0;
 let catalogTriangleTotal=0;
 let catalogPrimitiveTotal=0;
+let catalogNodeTotal=0;
+let catalogMeshNodeTotal=0;
+let catalogMatrixNodeTotal=0;
+let catalogTrsNodeTotal=0;
+let catalogNegativeDeterminantMeshNodeTotal=0;
+let catalogSingularMeshNodeTotal=0;
+const reflectedMeshAssets=[];
 for(const entry of catalog.entries){
   const assetPath=entry.path.startsWith('./')?entry.path.slice(2):entry.path;
   const bytes=fs.readFileSync(path.join(ROOT,assetPath));
@@ -111,6 +119,16 @@ for(const entry of catalog.entries){
     .update(bytes)
     .digest('hex');
   assert.equal(gitBlobSha,entry.fileSha,entry.id+' exact GLB bytes must match its catalog-pinned Git blob SHA.');
+  // Audit the full glTF node graph and each mesh instance's composed column-major world matrix.
+  const nodeAudit=inspectNodeTransformHierarchy(gltf,entry.id);
+  catalogNodeAuditById.set(entry.id,nodeAudit);
+  catalogNodeTotal+=nodeAudit.nodeCount;
+  catalogMeshNodeTotal+=nodeAudit.meshNodeCount;
+  catalogMatrixNodeTotal+=nodeAudit.explicitMatrixNodeCount;
+  catalogTrsNodeTotal+=nodeAudit.explicitTrsNodeCount;
+  catalogNegativeDeterminantMeshNodeTotal+=nodeAudit.negativeDeterminantMeshNodeCount;
+  catalogSingularMeshNodeTotal+=nodeAudit.singularMeshNodeCount;
+  if(nodeAudit.negativeDeterminantMeshNodeCount>0)reflectedMeshAssets.push(entry.id);
   // Decode the actual mesh geometry for every catalogue entry, not only the 20 regional-plan assets.
   const geometry=inspectMeshGeometry(bytes,gltf,entry.id);
   assert.ok(geometry.primitiveCount>0,entry.id+' must contain decoded mesh primitives.');
@@ -120,12 +138,15 @@ for(const entry of catalog.entries){
   catalogVertexTotal+=geometry.vertexCount;
   catalogTriangleTotal+=geometry.triangleCount;
   catalogPrimitiveTotal+=geometry.primitiveCount;
-  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version,geometry});
+  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version,nodeAudit,geometry});
 
 }
 assert.equal(verifiedCatalogGlbs.length,179);
 assert.equal(catalogGeometryById.size,179,'Every one of the 179 catalogued GLBs must have a decoded geometry report.');
+assert.equal(catalogNodeAuditById.size,179,'Every one of the 179 catalogued GLBs must have a node-transform audit.');
 assert.ok(catalogVertexTotal>0&&catalogTriangleTotal>0&&catalogPrimitiveTotal>0);
+assert.ok(catalogNodeTotal>0&&catalogMeshNodeTotal>0);
+assert.equal(catalogSingularMeshNodeTotal,0,'No catalogued mesh node may collapse its 3D geometry with a singular world transform.');
 assert.equal(regionalPlan.schemaVersion,1);
 assert.equal(regionalPlan.status,'annotation_pending_no_coordinates_or_registration');
 assert.equal(regionalPlan.sourceSnapshot.catalogGitBlobSha,catalogGitBlobSha);
@@ -215,6 +236,159 @@ function decodeDracoPrimitive(binaryChunk,gltf,primitive,assetId){
     dracoModule.destroy(decoder);
   }
 }
+
+function inspectNodeTransformHierarchy(gltf,assetId){
+  const nodes=gltf.nodes??[];
+  const meshes=gltf.meshes??[];
+  assert.ok(Array.isArray(nodes),assetId+' nodes must be an array.');
+  assert.ok(Array.isArray(meshes),assetId+' meshes must be an array.');
+  const parents=Array(nodes.length).fill(-1);
+  let edgeCount=0;
+  for(let parentIndex=0;parentIndex<nodes.length;parentIndex++){
+    const children=nodes[parentIndex].children??[];
+    assert.ok(Array.isArray(children),assetId+' node children must be an array.');
+    const seenChildren=new Set();
+    for(const childIndex of children){
+      assert.ok(Number.isInteger(childIndex)&&childIndex>=0&&childIndex<nodes.length,assetId+' child node reference must be in range.');
+      assert.notEqual(childIndex,parentIndex,assetId+' node cannot be its own child.');
+      assert.ok(!seenChildren.has(childIndex),assetId+' node child references must be unique.');
+      seenChildren.add(childIndex);
+      assert.equal(parents[childIndex],-1,assetId+' glTF node may have only one parent.');
+      parents[childIndex]=parentIndex;
+      edgeCount++;
+    }
+  }
+
+  const identity=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  const multiply=(a,b)=>{
+    const out=Array(16).fill(0);
+    for(let column=0;column<4;column++){
+      for(let row=0;row<4;row++){
+        for(let k=0;k<4;k++)out[column*4+row]+=a[k*4+row]*b[column*4+k];
+      }
+    }
+    return out;
+  };
+  const makeLocalMatrix=(node,nodeIndex)=>{
+    if(node.matrix!==undefined){
+      assert.equal(node.translation,undefined,assetId+' node '+nodeIndex+' cannot combine matrix with translation.');
+      assert.equal(node.rotation,undefined,assetId+' node '+nodeIndex+' cannot combine matrix with rotation.');
+      assert.equal(node.scale,undefined,assetId+' node '+nodeIndex+' cannot combine matrix with scale.');
+      assert.ok(Array.isArray(node.matrix)&&node.matrix.length===16,assetId+' node matrix must contain 16 column-major values.');
+      assert.ok(node.matrix.every(Number.isFinite),assetId+' node matrix values must be finite.');
+      return [...node.matrix];
+    }
+    const translation=node.translation??[0,0,0];
+    const rotation=node.rotation??[0,0,0,1];
+    const scale=node.scale??[1,1,1];
+    assert.ok(Array.isArray(translation)&&translation.length===3&&translation.every(Number.isFinite),assetId+' node translation must contain three finite values.');
+    assert.ok(Array.isArray(rotation)&&rotation.length===4&&rotation.every(Number.isFinite),assetId+' node rotation must contain four finite quaternion values.');
+    assert.ok(Array.isArray(scale)&&scale.length===3&&scale.every(Number.isFinite),assetId+' node scale must contain three finite values.');
+    const [x,y,z,w]=rotation;
+    const qLength=Math.hypot(x,y,z,w);
+    assert.ok(qLength>0&&Math.abs(qLength-1)<=1e-4,assetId+' node rotation quaternion must be normalized.');
+    const xx=x*x,yy=y*y,zz=z*z;
+    const xy=x*y,xz=x*z,yz=y*z;
+    const wx=w*x,wy=w*y,wz=w*z;
+    const [sx,sy,sz]=scale;
+    const [tx,ty,tz]=translation;
+    return [
+      (1-2*(yy+zz))*sx, 2*(xy+wz)*sx, 2*(xz-wy)*sx, 0,
+      2*(xy-wz)*sy, (1-2*(xx+zz))*sy, 2*(yz+wx)*sy, 0,
+      2*(xz+wy)*sz, 2*(yz-wx)*sz, (1-2*(xx+yy))*sz, 0,
+      tx,ty,tz,1
+    ];
+  };
+  const localMatrices=nodes.map((node,index)=>makeLocalMatrix(node,index));
+  const worldMatrices=Array(nodes.length);
+  const visiting=new Set();
+  const resolveWorld=index=>{
+    if(worldMatrices[index])return worldMatrices[index];
+    assert.ok(!visiting.has(index),assetId+' node hierarchy must be acyclic.');
+    visiting.add(index);
+    const parent=parents[index];
+    const world=parent===-1?localMatrices[index]:multiply(resolveWorld(parent),localMatrices[index]);
+    assert.ok(world.every(Number.isFinite),assetId+' composed world matrix must be finite.');
+    visiting.delete(index);
+    worldMatrices[index]=world;
+    return world;
+  };
+  for(let index=0;index<nodes.length;index++)resolveWorld(index);
+
+  const scenes=gltf.scenes??[];
+  const sceneIndex=gltf.scene??0;
+  if(scenes.length)assert.ok(Number.isInteger(sceneIndex)&&sceneIndex>=0&&sceneIndex<scenes.length,assetId+' default scene index must be valid.');
+  const roots=scenes.length?(scenes[sceneIndex].nodes??[]):nodes.map((_,index)=>index).filter(index=>parents[index]===-1);
+  assert.ok(Array.isArray(roots),assetId+' default scene roots must be an array.');
+  const activeNodes=new Set();
+  const walk=index=>{
+    assert.ok(Number.isInteger(index)&&index>=0&&index<nodes.length,assetId+' scene root must reference an existing node.');
+    assert.equal(parents[index],-1,assetId+' scene roots must not have a parent.');
+    if(activeNodes.has(index))return;
+    activeNodes.add(index);
+    for(const child of nodes[index].children??[])walk(child);
+  };
+  for(const root of roots)walk(root);
+
+  const meshNodeTransforms=[];
+  for(let index=0;index<nodes.length;index++){
+    const node=nodes[index];
+    if(node.mesh===undefined)continue;
+    assert.ok(Number.isInteger(node.mesh)&&node.mesh>=0&&node.mesh<meshes.length,assetId+' node mesh reference must be valid.');
+    assert.ok(activeNodes.has(index),assetId+' mesh node must be reachable from the default scene.');
+    const m=worldMatrices[index];
+    const determinant=
+      m[0]*(m[5]*m[10]-m[9]*m[6])-
+      m[4]*(m[1]*m[10]-m[9]*m[2])+
+      m[8]*(m[1]*m[6]-m[5]*m[2]);
+    assert.ok(Number.isFinite(determinant),assetId+' mesh-node world determinant must be finite.');
+    meshNodeTransforms.push({
+      nodeIndex:index,
+      nodeName:node.name??null,
+      meshIndex:node.mesh,
+      worldMatrix:m,
+      determinant,
+      negativeDeterminant:determinant< -1e-8,
+      singular:Math.abs(determinant)<=1e-8
+    });
+  }
+  assert.ok(meshNodeTransforms.length>0,assetId+' must expose at least one reachable mesh node.');
+  return {
+    nodeCount:nodes.length,
+    meshCount:meshes.length,
+    sceneCount:scenes.length,
+    defaultSceneIndex:sceneIndex,
+    activeSceneNodeCount:activeNodes.size,
+    parentEdgeCount:edgeCount,
+    explicitMatrixNodeCount:nodes.filter(node=>node.matrix!==undefined).length,
+    explicitTrsNodeCount:nodes.filter(node=>node.translation!==undefined||node.rotation!==undefined||node.scale!==undefined).length,
+    meshNodeCount:meshNodeTransforms.length,
+    negativeDeterminantMeshNodeCount:meshNodeTransforms.filter(node=>node.negativeDeterminant).length,
+    singularMeshNodeCount:meshNodeTransforms.filter(node=>node.singular).length,
+    meshNodeTransforms
+  };
+}
+
+const transformFixture=inspectNodeTransformHierarchy({
+  nodes:[{children:[1],translation:[1,2,3]},{mesh:0,translation:[4,0,0],scale:[-1,1,1]}],
+  meshes:[{}],
+  scenes:[{nodes:[0]}],
+  scene:0
+},'synthetic-node-transform-fixture');
+assert.equal(transformFixture.nodeCount,2);
+assert.equal(transformFixture.meshNodeCount,1);
+assert.equal(transformFixture.negativeDeterminantMeshNodeCount,1);
+assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[12],5);
+assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[13],2);
+assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[14],3);
+assert.throws(()=>inspectNodeTransformHierarchy({
+  nodes:[{children:[1]},{children:[0]}],meshes:[],scenes:[{nodes:[0]}],scene:0
+},'synthetic-cycle-fixture'),/acyclic/);
+assert.throws(()=>inspectNodeTransformHierarchy({
+  nodes:[{matrix:identityFixtureMatrix(),translation:[0,0,0],mesh:0}],meshes:[{}],scenes:[{nodes:[0]}],scene:0
+},'synthetic-matrix-trs-fixture'),/cannot combine matrix with translation/);
+
+function identityFixtureMatrix(){return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
 
 function inspectMeshGeometry(bytes,gltf,assetId){
   let offset=12;
@@ -418,6 +592,8 @@ console.log('Verified assets:',JSON.stringify([source,target]));
 console.log('PASS all 179 catalog-pinned GLB files are GLB 2.0 containers with glTF asset.version 2.0 and exact Git blob SHAs.');
 console.log('PASS all 179 catalog-pinned GLBs decoded: '+catalogPrimitiveTotal+' triangle primitives, '+catalogVertexTotal+' vertices and '+catalogTriangleTotal+' triangles.');
 console.log('PASS decoded geometry has finite vertex coordinates, valid indices and source accessor bounds within the existing format-specific tolerances.');
+console.log('PASS all 179 GLB node graphs validated: '+catalogNodeTotal+' nodes and '+catalogMeshNodeTotal+' visible mesh instances; '+catalogMatrixNodeTotal+' explicit matrix nodes, '+catalogTrsNodeTotal+' explicit TRS nodes.');
+console.log('PASS composed mesh-node world matrices are finite and non-singular; negative-determinant mesh instances: '+catalogNegativeDeterminantMeshNodeTotal+' in '+reflectedMeshAssets.length+' assets ('+reflectedMeshAssets.join(', ')+').');
 
 console.log('PASS regional pelvis, shoulder and lower-extremity plan pins 20 exact catalog GLBs and validates their Git blob SHAs.');
 console.log('PASS Khronos glTF 2.0 §3.4 meter units apply to all 179 exact catalog assets; this is format-unit evidence, not anatomical size calibration.');
