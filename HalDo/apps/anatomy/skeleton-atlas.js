@@ -9,10 +9,10 @@ var LICENSE_URL='https://creativecommons.org/licenses/by-sa/4.0/legalcode';
 var ANNOTATION_TEMPLATE_URL='./models/registration/skull-c1-landmark-annotations.template.json';
 var REGIONAL_LANDMARK_PLAN_URL='./models/registration/adult-male-regional-joint-landmark-plan.json';
 var JOINT_INTERSECTION_WITNESSES=[
- {id:'left-proximal-tibiofibular',label:'Links proximal tibiofibular',assets:[{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'},{id:'left_fibula',fileSha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881'}],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,color:0xffc857},
- {id:'right-proximal-tibiofibular',label:'Rechts proximal tibiofibular',assets:[{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'},{id:'right_fibula',fileSha:'21a81f8463e3109e5838d1475d29721f1ef3ff71'}],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,color:0x65e6ff},
- {id:'left-ankle',label:'Links Sprunggelenk',assets:[{id:'left_talus',fileSha:'9eccf72db22158a320fb350c2a61cd49ac55d8b4'},{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'}],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305,color:0xff8a65},
- {id:'right-ankle',label:'Rechts Sprunggelenk',assets:[{id:'right_talus',fileSha:'619f480f1cacf4764c5303ea7e098f7cef9b5608'},{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'}],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305,color:0xc6a0ff}
+ {id:'left-proximal-tibiofibular',label:'Links proximal tibiofibular',assets:[{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'},{id:'left_fibula',fileSha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881'}],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[0.08793152868747711,0.08533255755901337,-0.0555468425154686],[0.08286766707897186,0.0832061767578125,-0.056642916053533554],[0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[0.09415723383426666,0.08647247403860092,-0.0390838086605072],[0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[0.09547737240791321,0.12088800966739655,-0.044186871498823166],[0.09000486135482788,0.08389912545681,-0.04867037385702133],[0.08963124454021454,0.08334967494010925,-0.054956067353487015]],color:0xffc857},
+ {id:'right-proximal-tibiofibular',label:'Rechts proximal tibiofibular',assets:[{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'},{id:'right_fibula',fileSha:'21a81f8463e3109e5838d1475d29721f1ef3ff71'}],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[-0.08793152868747711,0.08533255755901337,-0.0555468425154686],[-0.08286766707897186,0.0832061767578125,-0.056642916053533554],[-0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[-0.09415723383426666,0.08647247403860092,-0.0390838086605072],[-0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[-0.09547737240791321,0.12088800966739655,-0.044186871498823166],[-0.09000486135482788,0.08389912545681,-0.04867037385702133],[-0.08963124454021454,0.08334967494010925,-0.054956067353487015]],color:0x65e6ff},
+ {id:'left-ankle',label:'Links Sprunggelenk',assets:[{id:'left_talus',fileSha:'9eccf72db22158a320fb350c2a61cd49ac55d8b4'},{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'}],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305,segmentT:0.9351089778440446,faceBarycentric:[0.17767555668303875,0.48279618541927005,0.3395282578976912],edgeTriangleVerticesSourceFrame:[[0.07955960929393768,0.08450034260749817,-0.04266589134931564],[0.08473500609397888,0.08483424782752991,-0.045948028564453125],[0.08068917691707611,0.0844506174325943,-0.03993077948689461]],edgeSegmentVerticesSourceFrame:[[0.07955960929393768,0.08450034260749817,-0.04266589134931564],[0.08473500609397888,0.08483424782752991,-0.045948028564453125]],faceTriangleVerticesSourceFrame:[[0.07942599058151245,0.08706435561180115,-0.03820694610476494],[0.09117591381072998,0.08552984893321991,-0.04243779182434082],[0.07736536860466003,0.08261429518461227,-0.054363083094358444]],color:0xff8a65},
+ {id:'right-ankle',label:'Rechts Sprunggelenk',assets:[{id:'right_talus',fileSha:'619f480f1cacf4764c5303ea7e098f7cef9b5608'},{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'}],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305,segmentT:0.9128844676966011,faceBarycentric:[0.11194457173320382,0.5220969235761255,0.3659585046906707],edgeTriangleVerticesSourceFrame:[[-0.08330351114273071,0.08371533453464508,-0.04885008931159973],[-0.0855555385351181,0.08254314213991165,-0.050313550978899],[-0.08473500609397888,0.08483424782752991,-0.045948028564453125]],edgeSegmentVerticesSourceFrame:[[-0.0855555385351181,0.08254314213991165,-0.050313550978899],[-0.08473500609397888,0.08483424782752991,-0.045948028564453125]],faceTriangleVerticesSourceFrame:[[-0.07942599058151245,0.08706435561180115,-0.03820694610476494],[-0.09117591381072998,0.08552984893321991,-0.04243779182434082],[-0.07736536860466003,0.08261429518461227,-0.054363083094358444]],color:0xc6a0ff}
 ];
 var ATTRIBUTION_URL='https://anatomytool.org/open3dmodel-create';
 var DECODER_URL='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/';
@@ -192,52 +192,101 @@ function mount(root){
   }
   root.dataset.hsaIntersectionWitnessVisible=state.intersectionWitnessVisible?'true':'false';
   setProgress(state.intersectionWitnessVisible
-   ?'Vier geometrische Vollmesh-Schnittzeugen sichtbar. Marker sind reine Kollisionshinweise, keine bestätigten Gelenkflächen, Landmarken oder Gelenkzentren.'
-   :'Geometrische Schnittzeugen ausgeblendet. Es wurden keine Mesh-Transformationen oder anatomischen Korrekturen angewendet.');
+   ?'Vier echte Quell-Dreieckkonturen, die jeweilige Schnittkante und ein bildschirmfester Kollisions-Locator sind eingeblendet. Konturen folgen der 3D-Tiefe; der Locator ist nur ein Bildschirm-Symbol. Keine bestätigte Gelenkfläche, Landmarke oder Gelenkzentrum.'
+   :'Quell-Dreieckkonturen und Kollisions-Locator ausgeblendet. Es wurden keine Mesh-Transformationen oder anatomischen Korrekturen angewendet.');
  }
  function createIntersectionWitnessOverlay(){
-  if(!state.assembly||!THREE.Points||!THREE.PointsMaterial||!THREE.BufferGeometry||!THREE.Float32BufferAttribute)return false;
+  if(!state.assembly||!THREE.Points||!THREE.PointsMaterial||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineLoop||!THREE.Line||!THREE.LineBasicMaterial)return false;
   var verified=[];
+  var distance=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);};
+  var finitePoints=function(points,count){return Array.isArray(points)&&points.length===count&&points.every(function(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);});};
   for(var i=0;i<JOINT_INTERSECTION_WITNESSES.length;i++){
    var witness=JOINT_INTERSECTION_WITNESSES[i];
-   var valid=witness.assets.length===2&&witness.assets.every(function(pin){
+   var pinned=witness.assets.length===2&&witness.assets.every(function(pin){
     var entry=state.entries.find(function(candidate){return candidate.id===pin.id;});
-    return !!entry&&entry.fileSha===pin.fileSha&&Array.isArray(witness.coordinate)&&witness.coordinate.length===3&&witness.coordinate.every(Number.isFinite);
+    return !!entry&&entry.fileSha===pin.fileSha&&entry.coordinateFrame!=='local-unregistered';
    });
+   var edgePoint=finitePoints(witness.edgeSegmentVerticesSourceFrame,2)?witness.edgeSegmentVerticesSourceFrame[0].map(function(value,axis){
+    return value+witness.segmentT*(witness.edgeSegmentVerticesSourceFrame[1][axis]-value);
+   }):null;
+   var facePoint=finitePoints(witness.faceTriangleVerticesSourceFrame,3)&&Array.isArray(witness.faceBarycentric)&&witness.faceBarycentric.length===3
+    ?[0,1,2].map(function(axis){return witness.faceBarycentric[0]*witness.faceTriangleVerticesSourceFrame[0][axis]+witness.faceBarycentric[1]*witness.faceTriangleVerticesSourceFrame[1][axis]+witness.faceBarycentric[2]*witness.faceTriangleVerticesSourceFrame[2][axis];})
+    :null;
+   var valid=pinned&&Array.isArray(witness.coordinate)&&witness.coordinate.length===3&&witness.coordinate.every(Number.isFinite)&&
+    finitePoints(witness.edgeTriangleVerticesSourceFrame,3)&&finitePoints(witness.edgeSegmentVerticesSourceFrame,2)&&finitePoints(witness.faceTriangleVerticesSourceFrame,3)&&
+    Number.isFinite(witness.segmentT)&&witness.segmentT>=0&&witness.segmentT<=1&&Array.isArray(witness.faceBarycentric)&&witness.faceBarycentric.length===3&&witness.faceBarycentric.every(Number.isFinite)&&
+    Math.abs(witness.faceBarycentric.reduce(function(sum,value){return sum+value;},0)-1)<=1e-10&&
+    edgePoint&&facePoint&&distance(edgePoint,witness.coordinate)<=1e-9&&distance(facePoint,witness.coordinate)<=1e-9&&
+    witness.edgeSegmentVerticesSourceFrame.every(function(segmentPoint){return witness.edgeTriangleVerticesSourceFrame.some(function(trianglePoint){return distance(segmentPoint,trianglePoint)<=1e-12;});});
    if(!valid){
-    if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=true;intersectionWitnessToggle.title='Schnittzeugen deaktiviert: Quell-GLB-Pin oder Koordinate stimmt nicht überein.';}
+    if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=true;intersectionWitnessToggle.title='Schnittzeugen deaktiviert: SHA-Pin, Dreiecksgeometrie oder Rückrechnung stimmt nicht überein.';}
     root.dataset.hsaIntersectionWitnessCount='0';
-    setProgress('Geometrische Schnittzeugen bleiben deaktiviert: exakter Katalog-SHA-/Koordinatenvertrag nicht erfüllt.');
+    setProgress('Geometrische Schnittzeugen bleiben deaktiviert: SHA-Pin, Quell-Dreieck oder baryzentrische Rückrechnung ist inkonsistent.');
     return false;
    }
    verified.push({
     id:witness.id,label:witness.label,assets:witness.assets.map(function(pin){return {id:pin.id,fileSha:pin.fileSha};}),
     coordinate:witness.coordinate.slice(),coordinateFrame:state.catalog.profile.coordinateFrame,
-    edgeTriangleIndex:witness.edgeTriangleIndex,edgeIndex:witness.edgeIndex,faceTriangleIndex:witness.faceTriangleIndex
+    edgeTriangleIndex:witness.edgeTriangleIndex,edgeIndex:witness.edgeIndex,faceTriangleIndex:witness.faceTriangleIndex,
+    segmentT:witness.segmentT,faceBarycentric:witness.faceBarycentric.slice(),
+    edgeTriangleVerticesSourceFrame:witness.edgeTriangleVerticesSourceFrame.map(function(point){return point.slice();}),
+    edgeSegmentVerticesSourceFrame:witness.edgeSegmentVerticesSourceFrame.map(function(point){return point.slice();}),
+    faceTriangleVerticesSourceFrame:witness.faceTriangleVerticesSourceFrame.map(function(point){return point.slice();})
    });
   }
   var group=new THREE.Group();
-  group.name='Geometric full-mesh intersection witnesses · visual-only audit markers';
+  group.name='Exact source-triangle intersection witnesses · visual audit only';
   group.visible=true;
   verified.forEach(function(witness,index){
    var source=JOINT_INTERSECTION_WITNESSES[index];
-   var geometry=new THREE.BufferGeometry();
-   geometry.setAttribute('position',new THREE.Float32BufferAttribute(witness.coordinate,3));
-   geometry.computeBoundingSphere();
-   var material=new THREE.PointsMaterial({color:source.color,size:12,sizeAttenuation:false,transparent:true,opacity:.98,depthTest:true});
-   var marker=new THREE.Points(geometry,material);
+   var marker=new THREE.Group();
    marker.name='Geometric collision witness · '+witness.id;
    marker.userData.hsaGeometricWitnessId=witness.id;
    marker.userData.hsaWitnessAssetIds=witness.assets.map(function(pin){return pin.id;});
+   var edgeTriangleGeometry=new THREE.BufferGeometry();
+   edgeTriangleGeometry.setAttribute('position',new THREE.Float32BufferAttribute(witness.edgeTriangleVerticesSourceFrame.flat(),3));
+   edgeTriangleGeometry.computeBoundingSphere();
+   var edgeTriangleMaterial=new THREE.LineBasicMaterial({color:source.color,transparent:true,opacity:.92,depthTest:true,depthWrite:false});
+   var edgeTriangleOutline=new THREE.LineLoop(edgeTriangleGeometry,edgeTriangleMaterial);
+   edgeTriangleOutline.name='Exact intersecting source triangle outline · '+witness.id;
+   edgeTriangleOutline.renderOrder=20;
+   edgeTriangleOutline.userData.hsaGeometricWitnessId=witness.id;
+   var faceTriangleGeometry=new THREE.BufferGeometry();
+   faceTriangleGeometry.setAttribute('position',new THREE.Float32BufferAttribute(witness.faceTriangleVerticesSourceFrame.flat(),3));
+   faceTriangleGeometry.computeBoundingSphere();
+   var faceTriangleMaterial=new THREE.LineBasicMaterial({color:source.color,transparent:true,opacity:.58,depthTest:true,depthWrite:false});
+   var faceTriangleOutline=new THREE.LineLoop(faceTriangleGeometry,faceTriangleMaterial);
+   faceTriangleOutline.name='Exact opposing source face outline · '+witness.id;
+   faceTriangleOutline.renderOrder=19;
+   faceTriangleOutline.userData.hsaGeometricWitnessId=witness.id;
+   var edgeGeometry=new THREE.BufferGeometry();
+   edgeGeometry.setAttribute('position',new THREE.Float32BufferAttribute(witness.edgeSegmentVerticesSourceFrame.flat(),3));
+   edgeGeometry.computeBoundingSphere();
+   var edgeMaterial=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1,depthTest:true,depthWrite:false});
+   var intersectingEdge=new THREE.Line(edgeGeometry,edgeMaterial);
+   intersectingEdge.name='Exact intersecting source edge · '+witness.id;
+   intersectingEdge.renderOrder=21;
+   intersectingEdge.userData.hsaGeometricWitnessId=witness.id;
+   var pointGeometry=new THREE.BufferGeometry();
+   pointGeometry.setAttribute('position',new THREE.Float32BufferAttribute(witness.coordinate,3));
+   pointGeometry.computeBoundingSphere();
+   var pointMaterial=new THREE.PointsMaterial({color:source.color,size:12,sizeAttenuation:false,transparent:true,opacity:.98,depthTest:false,depthWrite:false});
+   var pointMarker=new THREE.Points(pointGeometry,pointMaterial);
+   pointMarker.name='Screen-space collision locator · '+witness.id;
+   pointMarker.renderOrder=999;
+   pointMarker.userData.hsaGeometricWitnessId=witness.id;
+   marker.add(edgeTriangleOutline,faceTriangleOutline,intersectingEdge,pointMarker);
    group.add(marker);
   });
   state.intersectionWitnessGroup=group;
   state.assembly.add(group);
   root.dataset.hsaIntersectionWitnessCount=String(verified.length);
   root.dataset.hsaIntersectionWitnessManifest=JSON.stringify(verified);
+  root.dataset.hsaIntersectionWitnessPrimitiveCount=String(verified.length*4);
+  root.dataset.hsaIntersectionWitnessGeometry='edge-triangle-outline+opposing-face-outline+intersecting-edge+screen-space-point';
   root.dataset.hsaIntersectionWitnessVisible='false';
   root.dataset.hsaIntersectionWitnessRenderedCount='0';
-  if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=false;intersectionWitnessToggle.setAttribute('aria-pressed','false');}
+  if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=false;intersectionWitnessToggle.setAttribute('aria-pressed','false');intersectionWitnessToggle.textContent='Schnittflächen-Zeugen (4)';}
   updateIntersectionWitnessOverlay();
   return true;
  }
