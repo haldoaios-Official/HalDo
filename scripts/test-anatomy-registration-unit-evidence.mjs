@@ -889,6 +889,25 @@ function buildWorldSurface(assetId){
   assert.ok(vertices.length>0&&triangles.length>0,assetId+' transformed surface must be non-empty.');
   return {assetId,vertices,triangles,bounds,bvh:buildTriangleBvh(triangles)};
 }
+// Deterministic BVH regression: force an internal split, then verify both
+// a near and a distant query find the exact expected source triangle.
+const bvhFixtureTriangles=Array.from({length:10},(_,index)=>{
+  const x=index*10;
+  const a=[x,0,0],b=[x+1,0,0],c=[x,1,0];
+  return {index,a,b,c,min:[x,0,0],max:[x+1,1,0],centroid:[x+1/3,1/3,0]};
+});
+const bvhFixture=buildTriangleBvh(bvhFixtureTriangles);
+const nearFixtureHit=nearestTriangleToPoint([0.25,0.25,1],bvhFixture);
+assert.equal(nearFixtureHit.triangleIndex,0,'BVH nearest search must find the closest triangle in the first partition.');
+assert.ok(Math.abs(nearFixtureHit.distanceSq-1)<1e-12,'BVH nearest search must retain the exact squared point-to-triangle distance.');
+const farFixtureHit=nearestTriangleToPoint([90.25,0.25,2],bvhFixture);
+assert.equal(farFixtureHit.triangleIndex,9,'BVH nearest search must find the closest triangle in the far partition.');
+assert.ok(Math.abs(farFixtureHit.distanceSq-4)<1e-12,'BVH nearest search must calculate the far-partition distance exactly.');
+assert.equal(aabbDistanceSq([2,0,0],[0,0,0],[1,1,1]),1,
+  'AABB distance must be a valid squared lower-bound fixture.');
+assert.equal(aabbDistanceSq([0.5,0.5,0.5],[0,0,0],[1,1,1]),0,
+  'AABB distance must be zero for points inside the bounds.');
+
 function sampledVertexTriangleDistance(source,target){
   let best={distanceSq:Infinity,sourceVertexIndex:-1,targetTriangleIndex:-1,direction:null};
   for(let index=0;index<source.vertices.length;index++){
@@ -950,6 +969,8 @@ for(const [label,aId,bId] of jointSurfacePairs){
   const boxGap=boundsGap(a,b);
   assert.ok(Number.isFinite(result.distanceM)&&result.distanceM>=0&&Number.isFinite(boxGap),
     'Candidate geometric proximity results must be finite.');
+  assert.ok(boxGap<=result.distanceM+1e-8,
+    'The axis-aligned bounds gap must not exceed the sampled surface-distance upper bound for '+label+'.');
   console.log('SCREEN '+label+' '+aId+' <-> '+bId+
     ' | AABB lower bound='+boxGap.toFixed(6)+' m'+
     ' | sampled vertex-to-triangle upper bound='+result.distanceM.toFixed(6)+' m'+
