@@ -750,7 +750,6 @@ function pointTriangleDistanceSq(p,a,b,c){
   }
   const dot=(u,v)=>u.reduce((sum,value,i)=>sum+value*v[i],0);
   const sub=(u,v)=>u.map((value,i)=>value-v[i]);
-  const addScaled=(origin,u,v,t)=>origin.map((value,i)=>value+t*u[i]+v[i]);
   const ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);
   if(d1<=0&&d2<=0)return dot(ap,ap);
   const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);
@@ -776,10 +775,20 @@ function pointTriangleDistanceSq(p,a,b,c){
   }
   const denominator=1/(va+vb+vc);
   const v=vb*denominator,w=vc*denominator;
-  const q=addScaled(a,ab,ac,v);
-  const point=q.map((value,i)=>value+w*ac[i]);
+  const point=a.map((value,i)=>value+v*ab[i]+w*ac[i]);
   const delta=sub(p,point);return dot(delta,delta);
 }
+assert.ok(Math.abs(pointTriangleDistanceSq([0.25,0.25,1],[0,0,0],[1,0,0],[0,1,0])-1)<1e-12,
+  'Point-to-triangle interior distance must be exact for the planar unit fixture.');
+assert.ok(Math.abs(pointTriangleDistanceSq([2,0,0],[0,0,0],[1,0,0],[0,1,0])-1)<1e-12,
+  'Point-to-triangle edge distance must be exact for the planar unit fixture.');
+assert.ok(Math.abs(pointTriangleDistanceSq([0,0,1],[0,0,0],[1,0,0],[2,0,0])-1)<1e-12,
+  'Degenerate triangles must fall back to their finite edge distance.');
+assert.deepEqual(expandTriangleIndices([0,1,2,3],5,'fixture'),[[0,1,2],[2,1,3]],
+  'Triangle-strip expansion must preserve alternating winding.');
+assert.deepEqual(expandTriangleIndices([0,1,2,3],6,'fixture'),[[0,1,2],[0,2,3]],
+  'Triangle-fan expansion must preserve its source vertex order.');
+
 function aabbDistanceSq(point,min,max){
   let sum=0;
   for(let axis=0;axis<3;axis++){
