@@ -415,3 +415,49 @@ Der PR-Pages-Smoke-Test wurde in Schritt 29 übersprungen. Dieser CI-Lauf beweis
 **Aktualisierter Stand:** Der funktionale Code auf PR-Head `0c27982f39257d46f3b390cedfc93bb6c1d6fb2e` besteht alle zehn CI-Workflows. PR #99 bleibt Draft, offen und nicht gemergt. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Der Pages-Live-Nachweis und die anatomische Fachabnahme bleiben offen.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Import-Transaktionssperre: vollständiger Chromium- und CI-Nachweis – 09.12.2026
+
+**Geprüfter funktionaler PR-Head:** `75b7294364fe61c3347ef39fcd7dd9288193ca29`  
+**Runtime-Änderung:** `f8552f3effd43fa6d00cc2046297dfaf1146102a`  
+**Browser-Test-Änderung:** `c7e3419db0d02282d5dbe215a546dfd31a7de5fa` plus PASS-Meldungscommit `75b7294364fe61c3347ef39fcd7dd9288193ca29`.
+
+### Abgesicherter Ablauf
+
+Während `file.text()` asynchron gelesen und der regionale JSON-Import vollständig validiert wird, setzt die Runtime `regionalImportInProgress`. In diesem Zeitraum werden Kandidatenwahl, Einzel- und Patch-Aufnahme, Export sowie weitere Importe blockiert. Auch die eigentlichen Aufnahmefunktionen prüfen die Sperre erneut, sodass ein künstlich ausgelöster Click auf ein deaktiviertes Steuerelement die Sperre nicht umgehen kann. Die Sperre wird nach Erfolg oder Fehler über `finally` aufgehoben.
+
+### Konkreter Browsernachweis
+
+[A–Z App Inventory Audit – Run 48188789432](https://github.com/haldoaios-Official/HalDo/actions/runs/48188789432), Job `147910829303`, wurde mit success abgeschlossen. Der Job-Log enthält:
+
+- `HalDo 3D Anatomy browser: 27/27 checks passed.`
+- `PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.`
+- `PASS Regional observation import rejects forged GLB blob SHAs and non-existent GLB node paths while preserving the previous observation state.`
+- `PASS Regional JSON import locks capture, candidate selection and parallel imports during asynchronous file decoding.`
+- `PASS No uncaught browser page errors.`
+- `HalDo assembled skeleton browser: all checks passed (179/179 GLBs).`
+
+Der Lock-Regressionsfall hält das Dateilesen absichtlich an und prüft dann den sichtbaren Transaktionsstatus, deaktivierte Import-/Kandidaten-/Aufnahme-Steuerelemente, abgewiesene künstliche Aufnahme-Clicks und die Abweisung eines zweiten Dateiimports. Nach Freigabe des Datei-Lesevorgangs muss der gültige Import erfolgreich sein; die zwei zuvor erfassten Patch-Rohpunkte bleiben erhalten und die Sperre wird wieder aufgehoben.
+
+### Vollständiger Workflowstatus dieses Heads
+
+Alle zehn PR-Workflows auf `75b7294364fe61c3347ef39fcd7dd9288193ca29` sind abgeschlossen: **10/10 success, 0 failed, 0 active**.
+
+- [A–Z App Inventory Audit – Run 48188789432](https://github.com/haldoaios-Official/HalDo/actions/runs/48188789432): Anatomy 27/27; Skelett 179/179; Import-Provenienz und Import-Transaktionssperre bestanden.
+- [Human-Atlas Source Manifest – Run 48188789812](https://github.com/haldoaios-Official/HalDo/actions/runs/48188789812): Quellmanifest-, Integritäts- und Chromium-Viewerregression erfolgreich.
+- Die übrigen acht Workflow-Läufe (Arztbuch-Tresor, Media Studios, Router AI Pro, Active Storage, Live Wallpapers, Welcome, Avatar und Update Center) ebenfalls mit success abgeschlossen.
+
+Der GitHub-Pages-Anatomie-Smoke-Test in A–Z-Schritt 29 wurde übersprungen. Dieser CI-Nachweis bestätigt keinen neuen Live-Deploy auf GitHub Pages.
+
+### Nachfolgender Test-Hook-Commit
+
+Auf dem danach erstellten Commit `492986aecae8c6e00c157d5aee8d6e8740535036` wurde im Browser-Regressionsskript die Interception des Datei-Textlesens explizit auf `Blob.prototype.text` gesetzt. Die Runtime-Funktion wurde dabei nicht geändert. Die zehn Workflows dieses Folge-Commits werden erneut ausgeführt; dieser Abschnitt behauptet für diesen späteren Test-Head noch kein abgeschlossenes CI-Ergebnis.
+
+### Freigabegrenzen und Main-Status
+
+Die Importvalidierung belegt Datenherkunft und Übereinstimmung der importierten Dreiecks-/Vertexdaten mit den geladenen GLB-Meshes. Roh-Oberflächenhits sind weiterhin keine anatomisch bestätigten Landmark-Zentren, keine Flächenschwerpunkte und keine Gelenkflächen. Die 36 Kandidaten bleiben koordinatenleer und solver-blockiert; keine Registrierung, Spiegelung, Korrektur oder Transformation ist freigegeben.
+
+PR #99 bleibt Draft, offen und nicht gemergt. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung und keine medizinische Fachabnahme behauptet.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
