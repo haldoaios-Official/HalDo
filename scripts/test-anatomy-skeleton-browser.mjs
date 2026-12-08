@@ -126,6 +126,7 @@ try{
    assert.ok(Number.isInteger(resolved.primitiveElementCount)&&resolved.primitiveElementCount>=3,'Runtime binding must report the primitive element count.');
    assert.ok(Number.isInteger(resolved.positionVertexCount)&&resolved.positionVertexCount>=3,'Runtime binding must report the decoded POSITION vertex count.');
    assert.equal(resolved.elementIndices.length,3,'Runtime binding must preserve all three primitive-local element positions.');
+   assert.deepEqual(resolved.elementIndices,[resolved.localTriangleIndex*3,resolved.localTriangleIndex*3+1,resolved.localTriangleIndex*3+2],'Triangle element offsets must be exact and contiguous in the indexed primitive.');
    assert.equal(resolved.positionIndices.length,3,'Runtime binding must preserve all three decoded POSITION indices.');
    assert.ok(resolved.elementIndices.every(value=>Number.isInteger(value)&&value>=0&&value<resolved.primitiveElementCount),'Every runtime element index must be within its primitive.');
    assert.ok(resolved.positionIndices.every(value=>Number.isInteger(value)&&value>=0&&value<resolved.positionVertexCount),'Every runtime POSITION index must be within its decoded vertex attribute.');
@@ -135,6 +136,9 @@ try{
   assert.ok(binding.edgeSegmentResidualM<=binding.toleranceM,'The selected runtime source edge must match the stored edge endpoints.');
   assert.ok(binding.edgeIntersectionResidualM<=binding.toleranceM,'The selected runtime edge and segment parameter must reconstruct the witness coordinate.');
   assert.ok(binding.faceIntersectionResidualM<=binding.toleranceM,'The loaded runtime face and barycentric weights must reconstruct the witness coordinate.');
+  assert.equal(witness.faceBarycentric.length,3,'Every face witness must contain three barycentric weights.');
+  assert.ok(witness.faceBarycentric.every(value=>Number.isFinite(value)&&value>=0&&value<=1),'Every recorded face barycentric weight must remain within the closed unit interval.');
+  assert.ok(Math.abs(witness.faceBarycentric.reduce((sum,value)=>sum+value,0)-1)<=1e-10,'Every recorded barycentric triple must sum to one.');
  }
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-primitive-count'),'16',
   'Each of four witnesses must draw two exact triangle outlines, one source edge and one locator.');
