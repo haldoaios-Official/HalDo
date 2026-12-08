@@ -298,3 +298,69 @@ Damit sind die vier Quell-Grenzkomponenten gegen die Laufzeit-GLB-Indizes validi
 **Weiterhin keine fachliche Freigabe:** Die 123 POSITION-Punkte und 123 Koordinaten belegen ausschließlich technische Quellindizes, Koordinatenübereinstimmung und UI-Anzeige der vier topologischen Mesh-Grenzkomponenten. Sie bestätigen keine Gelenkflächen, Knorpelgrenzen, Anatomie-Landmarken oder klinische Passung. Die 179 lokalen GLBs bilden eine Knochenreferenz, nicht eine vollständige Anatomie einschließlich Haut, Muskeln, Organen, Blutgefäßen, Nerven und Weichteilen. Die 36 geplanten regionalen Landmarken bleiben koordinatenleer und Solver-blockiert. Keine Registrierung, Spiegelkorrektur, Transformation oder medizinische Validierung ist freigegeben.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Regionaler Beobachtungs-JSON-Import: Roundtrip- und Manipulationsprüfung – 09.12.2026
+
+**Geprüfter PR-Test-Head:** `28be6d326141de0cf9486ba2acb48c0898e11dff`  
+**PR:** [#99](https://github.com/haldoaios-Official/HalDo/pull/99), offen, Draft, nicht gemergt.  
+**Basis/main:** `68b52bf6d28190fb8d7da317d83b81019a4c9315`; `main` wurde nicht verändert.
+
+### Implementierte Funktion
+
+Die regionale Anatomie-Beobachtung kann nun als JSON exportiert und wieder importiert werden. Der Import ist bewusst an den gerade geladenen Plan, den Katalog und die tatsächlichen Laufzeit-Meshes gebunden.
+
+- Schema-Version 3 und Dokumenttyp werden geprüft.
+- Der importierte Snapshot muss zum aktuellen Plan passen: Main-Commit, Katalogpfad/-SHA, Profil, Quellrahmen und glTF-Einheitenbeleg.
+- Alle 20 Assets werden gegen Pfad, Bytezahl, Git-Blob-SHA und Koordinatenrahmen des aktuellen Plans geprüft.
+- Alle drei Regionen und 36 Kandidaten müssen in Identität, Definition und Reihenfolge vollständig vorhanden sein. Kandidatenkoordinaten, Messmethode und Mesh-Evidenz müssen weiterhin `null` sein; Reviewer-Status bleibt `pending_expert_confirmation`.
+- Plan- und Dokument-Sicherheitsregeln müssen ausdrücklich verbieten, dass Roh-Oberflächenhits zu Landmark-Zentren oder Solver-Koordinaten werden, und die Anwendungsfreigabe muss `false` bleiben.
+- Jeder Rohpunkt braucht eine eigene gültige Dreiecks-Provenienz: Quell-Node-Pfad, Face-Index, drei POSITION-Indizes und Quellrahmen-Vertices, baryzentrische Gewichte, Rückrechnung und dokumentierte Restabweichung.
+- Die gespeicherten Dreiecksindizes werden mit dem aktuellen geladenen GLB-Mesh verglichen. Auch die gespeicherten Vertex-Koordinaten werden nach den aktuellen Mesh-/Node-Transforms erneut aus der tatsächlichen Laufzeitgeometrie berechnet.
+- Importdateien über 10 MB und Importe während einer aktiven Aufnahme werden abgewiesen.
+- Der Import ersetzt den bisherigen Beobachtungszustand erst, nachdem sämtliche Struktur-, Herkunfts-, Dreiecks- und Geometrieprüfungen erfolgreich abgeschlossen wurden. Ein fehlgeschlagener Import lässt vorhandene Beobachtungen unverändert.
+
+### Browserregression und konkrete Manipulationsfälle
+
+Die Browserregression `scripts/test-anatomy-skeleton-browser.mjs` führt zunächst zwei tatsächliche Patch-Oberflächenklicks auf dem isolierten `left_coxal`-Mesh aus und exportiert beide Rohbeobachtungen. Danach prüft sie:
+
+1. Ein absichtlich veränderter POSITION-Index im exportierten Dreieckszeugen wird gegen das aktuell geladene GLB abgewiesen.
+2. Ein manipulierter Plan, der `applicationAllowed: true` behauptet, wird abgewiesen.
+3. Manipulierte, intern konsistent rekonstruierte Quell-Vertex-Koordinaten werden trotzdem abgewiesen, sobald sie nicht mit den aktuellen geladenen GLB-Vertices übereinstimmen.
+4. Bei jedem abgelehnten Import bleiben die zuvor erfassten zwei Patch-Rohpunkte erhalten.
+5. Der unveränderte Export lässt sich anschließend erneut importieren; beide Rohpunkte und ihre Dreieckszeugen werden wiederhergestellt.
+6. Der Status weist ausdrücklich aus, dass keine Solver-Koordinaten und keine Registrierung verändert wurden.
+
+Der erfolgreiche A–Z-Browserlauf enthält die Meldung:
+
+`PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.`
+
+Zusätzlich meldet derselbe Job:
+- `HalDo 3D Anatomy browser: 27/27 checks passed.`
+- `HalDo assembled skeleton browser: all checks passed (179/179 GLBs).`
+- Keine ungefangenen Browser-Seitenfehler.
+
+### Zugehörige Code-/Test-Commits
+
+- `af71cb3e174501ab82c4ddc0b5eece415c7eb8ae` – initiale JSON-Importvalidierung mit Prüfung der tatsächlichen Laufzeit-Mesh-Dreiecke.
+- `7efc18e46c194b2d706ff6073767b2cf3470d5a4` – zusätzliche explizite Prüfung der Sicherheitsregeln im importierten Plan.
+- `ef9c09a05156f6870ae89473378d99874275ab59` – Browserregression für gültigen Roundtrip sowie manipulierte Dreiecksindizes und Planfreigaben.
+- `28be6d326141de0cf9486ba2acb48c0898e11dff` – zusätzliche Regression gegen veränderte, intern konsistente, aber nicht mit dem aktuellen GLB übereinstimmende Quellvertex-Koordinaten.
+
+### CI-Abnahme dieses PR-Test-Heads
+
+Alle zehn zu `28be6d326141de0cf9486ba2acb48c0898e11dff` gehörenden GitHub-Actions-Läufe sind erfolgreich abgeschlossen: **10/10 success, 0 failed, 0 active**.
+
+- [A–Z Inventory Audit – Run 48184776955](https://github.com/haldoaios-Official/HalDo/actions/runs/48184776955), Job `147896799048`: Anatomy-Syntax, GLB-Katalog, 179 lokale GLBs, Registrierungsschutz und beide Anatomy-Browserprüfungen erfolgreich.
+- [Human-Atlas Source Manifest – Run 48184777113](https://github.com/haldoaios-Official/HalDo/actions/runs/48184777113), Job `147896800134`: beide gepinnten Manifeste, Dekodierung und Integritätsprüfung von 3.454 Meshes sowie Chromium-Viewerintegration erfolgreich.
+- Die weiteren acht Workflows (Arztbuch-Tresor, Media Studios, Router AI, Storage Caller, Foto-Avatar, Live Wallpapers, Welcome Experience und Update Center) wurden ebenfalls mit `success` abgeschlossen.
+
+**Pages-Grenze:** Der A–Z-Schritt 29 `Smoke-test deployed HalDo Anatomy on GitHub Pages` wurde übersprungen. Diese Ergebnisse belegen den PR-Teststand und keine Veröffentlichung dieses PR-Heads auf GitHub Pages.
+
+### Unveränderte fachliche Grenzen
+
+Der JSON-Roundtrip beweist Datenformat, Laufzeit-Quellzuordnung, Dreiecks-/Vertex-Übereinstimmung und fail-closed Importverhalten. Er beweist **keine** anatomische Landmark-Bedeutung. Jeder Patchpunkt bleibt ein roher Mesh-Oberflächenhit, kein Zentrum, kein Flächenschwerpunkt und keine Gelenkflächenbestätigung. Alle 36 Kandidaten bleiben solver-blockiert; keine automatische Registrierung, Spiegelung, Skalierung oder Transformation wurde erzeugt oder angewendet. Die 179 lokalen GLBs bleiben eine partielle Knochenreferenz, keine vollständige Weichteilanatomie. Fachanatomische und klinische Validierung bleiben offen.
+
+**Freigabestatus:** Technische CI für den dokumentierten PR-Test-Head erfolgreich. PR #99 bleibt Draft und nicht gemergt; `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Live-Freigabe und keine medizinische Fachfreigabe behauptet.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
