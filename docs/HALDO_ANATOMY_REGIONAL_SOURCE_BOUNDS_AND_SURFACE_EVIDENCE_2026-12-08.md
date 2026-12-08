@@ -71,16 +71,20 @@ The browser test independently reconstructs the raw surface hit from the triangl
 
 This establishes reproducible mesh-triangle provenance for a clicked point. It does **not** prove that the clicked triangle is on the correct anatomical articular patch, nor that the click is an anatomical landmark centre. The original plan fields `coordinate`, `measurementMethod` and `meshEvidence` remain null; `applicationAllowed` remains false.
 
-## 5. Mehrpunkt-Patchaufnahme — Implementierung in laufender Prüfung
+## 5. Mehrpunkt-Patchaufnahme — Browser-Nachweis erfolgreich
 
-Auf dem aktuellen PR-Head wurde zusätzlich eine Mehrpunkt-Aufnahme ergänzt. Im Patch-Modus bleibt der Raycaster-Aufnahmekontext für genau das ausgewählte SHA-gepinnte Asset aktiv, bis die Person die Aufnahme ausdrücklich beendet. Jeder Klick wird als eigener Roh-Oberflächenpunkt mit eigenem Dreiecksbeleg in `surfaceSamples` abgelegt. Es wird kein Mittelwert, Flächenschwerpunkt, Kugelzentrum oder Gelenkzentrum berechnet.
+Auf dem PR-Head `5677b0f2df33b7fe07a9e0effbd24ea12f96a1ce` ist der Mehrpunkt-Patch-Modus samt Browserregression erfolgreich geprüft. Im Patch-Modus bleibt der Raycaster-Aufnahmekontext für genau das ausgewählte SHA-gepinnte Asset aktiv, bis die Person die Aufnahme ausdrücklich beendet. Jeder akzeptierte Klick wird als eigener Roh-Oberflächenpunkt mit eigenem Dreiecksbeleg in `surfaceSamples` abgelegt. Der Test erfasst zwei verschiedene gültige Canvas-Treffer, prüft die getrennte Speicherung und die Dreiecks-Rückrechnung beider Proben sowie die Übereinstimmung des obersten Kompatibilitätsfelds mit der letzten Probe. Es wird kein Mittelwert, Flächenschwerpunkt, Kugelzentrum oder Gelenkzentrum berechnet.
 
-Implementierungscommits:
-- Runtime: `ccf67b6735fdaa68eafa176c8408a214af97a225`
-- Browser-Test: `1965336ed6d535992de7e8f6249a353d3ae74c61`
-- Browser-Fixture-Korrektur für garantiert unterschiedliche Canvas-Klickpositionen: `290d853f02dfed5c4b35bf29726e9f682bd201b4`
+Implementierungs- und Testfolge:
+- Runtime Mehrpunktaufnahme: `ccf67b6735fdaa68eafa176c8408a214af97a225`
+- Browser-Test Mehrpunktaufnahme: `1965336ed6d535992de7e8f6249a353d3ae74c61`
+- Browser-Fixture-Korrektur für unterschiedliche Canvas-Klickpositionen: `290d853f02dfed5c4b35bf29726e9f682bd201b4`
+- Fehlerdiagnose für Browser-Lifecycle: `abfc27aaae3dc29b55e68bf938a9a6de18788243`
+- Korrektur der asynchronen Playwright-Statusabfrage: `5677b0f2df33b7fe07a9e0effbd24ea12f96a1ce`
 
-**Status zum Dokumentzeitpunkt:** Der neue Mehrpunkt-Patch-Modus und sein Browser-Test werden in A–Z-Workflow-Läufen auf dem aktuellen PR-Head geprüft. Die Implementierung ist daher noch nicht als bestanden freigegeben.
+**CI-Nachweis:** [A–Z-Lauf 47998418065](https://github.com/haldoaios-Official/HalDo/actions/runs/47998418065), Job `147247356992`, Schritt 23 „Run assembled 179-part skeleton Chromium test“ — **success**. Der vollständige Job wurde mit **success** abgeschlossen. Im Log bestätigt der Test, dass alle 179 lokalen GLB-Teile im sichtbaren WebGL-Skelett geladen wurden, alle 36 Kandidaten exakt auf ihre SHA-gepinnten Assets/Definitionen/Quellrahmen abgebildet bleiben und keine ungefangenen Browserfehler auftreten. Der Testcode prüft zusätzlich ausdrücklich zwei getrennte Patch-Rohpunkte inklusive ihrer unabhängigen Dreiecksbelege.
+
+Der CI-Test belegt technische Aufnahme- und Exportkonsistenz im Browser. Er bestätigt **nicht**, dass die beiden Klickpunkte anatomisch die korrekte Gelenkfläche treffen oder ein fachlich bestätigtes Landmark darstellen.
 
 ## 6. Sicherheits- und Freigabegrenzen
 
