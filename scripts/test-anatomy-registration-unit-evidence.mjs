@@ -812,7 +812,17 @@ function segmentSegmentDistanceSq(p0,p1,q0,q1){
   }else{
     const denominator=a*c-b*b;
     const parallelThreshold=Number.EPSILON*64*a*c;
-    sc=denominator>parallelThreshold?clamp((b*e-c*d)/denominator):0;
+    if(denominator<=parallelThreshold){
+      // For parallel/near-parallel finite segments, the minimum is attained
+      // by at least one endpoint projected onto the opposite segment.
+      return Math.min(
+        pointSegmentDistanceSq(p0,q0,q1),
+        pointSegmentDistanceSq(p1,q0,q1),
+        pointSegmentDistanceSq(q0,p0,p1),
+        pointSegmentDistanceSq(q1,p0,p1)
+      );
+    }
+    sc=clamp((b*e-c*d)/denominator);
     tc=(b*sc+e)/c;
     if(tc<0){
       tc=0;sc=clamp(-d/a);
@@ -1086,6 +1096,10 @@ assert.equal(tinyCrossingPair.distanceSq,0,
 assert.equal(tinyCrossingPair.zeroDistanceContact,true);
 assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[1,0,0],[0.5,-1,0],[0.5,1,0]))<1e-12,
   'Intersecting edges must have zero segment-to-segment distance.');
+assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[10,0,0],[2,1,0],[12,1,0])-1)<1e-12,
+  'Parallel overlapping segments must use the perpendicular separation, not the distance between their first endpoints.');
+assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[1,0,0],[2,1,0],[3,1,0])-2)<1e-12,
+  'Parallel disjoint segments must return the nearest endpoint-to-endpoint distance.');
 const exactBvhFixture=closestTrianglePairDistance(bvhFixture,bvhFixtureAbove);
 assert.ok(Math.abs(exactBvhFixture.distanceM-3)<1e-12,
   'BVH triangle-pair search must find the exact separation across both tree partitions.');
