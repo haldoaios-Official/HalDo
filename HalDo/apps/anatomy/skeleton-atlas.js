@@ -370,6 +370,16 @@ function mount(root){
     alteredVertices[0][0]+=1e-4;
     var coordinateResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,alteredVertices);
     var coordinateFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    var wrongPositiveTriangleResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex+1,witness.edgeTriangleVerticesSourceFrame);
+    var wrongPositiveTriangleFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    var wrongEdgeIndexWitness=Object.assign({},witness,{edgeIndex:(witness.edgeIndex+1)%3});
+    var wrongEdgeIndexResult=validateRuntimeWitnessBinding(wrongEdgeIndexWitness);
+    var wrongEdgeIndexFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    var alteredSegment=witness.edgeSegmentVerticesSourceFrame.map(function(point){return point.slice();});
+    alteredSegment[0][0]+=1e-4;
+    var wrongSegmentWitness=Object.assign({},witness,{edgeSegmentVerticesSourceFrame:alteredSegment});
+    var wrongSegmentResult=validateRuntimeWitnessBinding(wrongSegmentWitness);
+    var wrongSegmentFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     var invalidIndexResult=resolveRuntimeSourceTriangle(assetId,-1,witness.edgeTriangleVerticesSourceFrame);
     var invalidIndexFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     return {
@@ -378,6 +388,9 @@ function mount(root){
      primitiveRejected:primitiveCheck.rejected,primitiveFailure:primitiveCheck.failure,
      pathRejected:pathCheck.rejected,pathFailure:pathCheck.failure,
      coordinateRejected:coordinateResult===null,coordinateFailure:coordinateFailure,
+     wrongPositiveTriangleRejected:wrongPositiveTriangleResult===null,wrongPositiveTriangleFailure:wrongPositiveTriangleFailure,
+     wrongEdgeIndexRejected:wrongEdgeIndexResult===null,wrongEdgeIndexFailure:wrongEdgeIndexFailure,
+     wrongSegmentRejected:wrongSegmentResult===null,wrongSegmentFailure:wrongSegmentFailure,
      invalidIndexRejected:invalidIndexResult===null,invalidIndexFailure:invalidIndexFailure
     };
    }
