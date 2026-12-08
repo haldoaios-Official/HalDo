@@ -277,12 +277,17 @@ function mount(root){
      !expectedVertices.every(function(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);}))
    return fail('invalid-expected-triangle-vertices:'+assetId);
   var trustedAssociation=function(mesh){return state.runtimeSourceAssociations.get(mesh)||null;};
+  var seenSourcePrimitives=new Set();
   for(var associationIndex=0;associationIndex<meshes.length;associationIndex++){
    var trusted=trustedAssociation(meshes[associationIndex]),reported=meshes[associationIndex].userData||{};
    if(!trusted)return fail('missing-trusted-source-association:'+assetId+':mesh:'+associationIndex);
    if(reported.hsaSourceNodeIndex!==trusted.nodeIndex||reported.hsaSourceMeshIndex!==trusted.meshIndex||
       reported.hsaSourcePrimitiveIndex!==trusted.primitiveIndex||reported.hsaSourceNodePath!==trusted.nodePath)
     return fail('runtime-source-association-mismatch:'+assetId+':mesh:'+associationIndex);
+   var sourcePrimitiveKey=[trusted.nodeIndex,trusted.meshIndex,trusted.primitiveIndex].join(':');
+   if(seenSourcePrimitives.has(sourcePrimitiveKey))
+    return fail('duplicate-runtime-source-association:'+assetId+':'+sourcePrimitiveKey);
+   seenSourcePrimitives.add(sourcePrimitiveKey);
   }
   meshes.sort(function(a,b){
    var left=trustedAssociation(a),right=trustedAssociation(b);
@@ -404,6 +409,20 @@ function mount(root){
     var meshCheck=checkAssociationField('hsaSourceMeshIndex',mesh.userData.hsaSourceMeshIndex+1);
     var primitiveCheck=checkAssociationField('hsaSourcePrimitiveIndex',mesh.userData.hsaSourcePrimitiveIndex+1);
     var pathCheck=checkAssociationField('hsaSourceNodePath',String(mesh.userData.hsaSourceNodePath)+'#tampered');
+    var originalMeshList=meshes;
+    var duplicateAssociationResult=null,duplicateAssociationFailure='';
+    state.meshesByPart.set(assetId,originalMeshList.concat([mesh]));
+    try{
+     duplicateAssociationResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
+     duplicateAssociationFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    }finally{
+     state.meshesByPart.set(assetId,originalMeshList);
+    }
+    var trustedMeshAssociation=state.runtimeSourceAssociations.get(mesh);
+    state.runtimeSourceAssociations.delete(mesh);
+    var missingTrustedAssociationResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
+    var missingTrustedAssociationFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    state.runtimeSourceAssociations.set(mesh,trustedMeshAssociation);
     var alteredVertices=witness.edgeTriangleVerticesSourceFrame.map(function(point){return point.slice();});
     alteredVertices[0][0]+=1e-4;
     var coordinateResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,alteredVertices);
@@ -473,6 +492,8 @@ function mount(root){
      meshRejected:meshCheck.rejected,meshFailure:meshCheck.failure,
      primitiveRejected:primitiveCheck.rejected,primitiveFailure:primitiveCheck.failure,
      pathRejected:pathCheck.rejected,pathFailure:pathCheck.failure,
+     duplicateAssociationRejected:duplicateAssociationResult===null,duplicateAssociationFailure:duplicateAssociationFailure,
+     missingTrustedAssociationRejected:missingTrustedAssociationResult===null,missingTrustedAssociationFailure:missingTrustedAssociationFailure,
      coordinateRejected:coordinateResult===null,coordinateFailure:coordinateFailure,
      wrongPositiveTriangleRejected:wrongPositiveTriangleResult===null,wrongPositiveTriangleFailure:wrongPositiveTriangleFailure,
      wrongEdgeIndexRejected:wrongEdgeIndexResult===null,wrongEdgeIndexFailure:wrongEdgeIndexFailure,
