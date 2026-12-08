@@ -263,6 +263,78 @@ function mount(root){
   updateWitnessFocusControls();
   if(refit!==false){try{fitCamera();}catch(error){setProgress(error.message||String(error));}}
  }
+ function resolveRuntimeSourceTriangle(assetId,triangleIndex,expectedVertices){
+  var meshes=(state.meshesByPart.get(assetId)||[]).slice();
+  if(!meshes.length||!Number.isInteger(triangleIndex)||triangleIndex<0)return null;
+  meshes.sort(function(a,b){
+   return a.userData.hsaSourceNodeIndex-b.userData.hsaSourceNodeIndex||
+    a.userData.hsaSourcePrimitiveIndex-b.userData.hsaSourcePrimitiveIndex;
+  });
+  var cursor=0,match=null;
+  state.assembly.updateMatrixWorld(true);
+  for(var meshIndex=0;meshIndex<meshes.length;meshIndex++){
+   var mesh=meshes[meshIndex],geometry=mesh.geometry;
+   var position=geometry&&geometry.getAttribute&&geometry.getAttribute('position');
+   var index=geometry&&geometry.getIndex&&geometry.getIndex();
+   var association=mesh.userData||{};
+   if(!position||!Number.isInteger(association.hsaSourceNodeIndex)||
+      !Number.isInteger(association.hsaSourceMeshIndex)||
+      !Number.isInteger(association.hsaSourcePrimitiveIndex))return null;
+   var elementCount=index?index.count:position.count;
+   if(!Number.isInteger(elementCount)||elementCount<=0||elementCount%3!==0)return null;
+   var triangleCount=elementCount/3;
+   if(triangleIndex>=cursor&&triangleIndex<cursor+triangleCount){
+    var localTriangleIndex=triangleIndex-cursor;
+    var actual=[];
+    mesh.updateWorldMatrix(true,false);
+    for(var vertex=0;vertex<3;vertex++){
+     var element=localTriangleIndex*3+vertex;
+     var positionIndex=index?index.getX(element):element;
+     if(!Number.isInteger(positionIndex)||positionIndex<0||positionIndex>=position.count)return null;
+     var point=new THREE.Vector3(position.getX(positionIndex),position.getY(positionIndex),position.getZ(positionIndex));
+     mesh.localToWorld(point);
+     state.assembly.worldToLocal(point);
+     actual.push(point.toArray());
+    }
+    var toleranceM=1e-6;
+    var residuals=actual.map(function(point,index){
+     return Math.hypot(point[0]-expectedVertices[index][0],point[1]-expectedVertices[index][1],point[2]-expectedVertices[index][2]);
+    });
+    if(residuals.some(function(value){return !Number.isFinite(value)||value>toleranceM;}))return null;
+    match={
+     assetId:assetId,globalTriangleIndex:triangleIndex,localTriangleIndex:localTriangleIndex,
+     nodeIndex:association.hsaSourceNodeIndex,meshIndex:association.hsaSourceMeshIndex,
+     primitiveIndex:association.hsaSourcePrimitiveIndex,nodePath:association.hsaSourceNodePath,
+     meshName:String(mesh.name||''),vertexPositionIndices:actual.map(function(_,index){
+      var element=localTriangleIndex*3+index;return index?null:(index?0:0);
+     }),
+     vertexCoordinatesSourceFrame:actual,residualsM:residuals,maxResidualM:Math.max.apply(Math,residuals)
+    };
+    return match;
+   }
+   cursor+=triangleCount;
+  }
+  return null;
+ }
+ function validateRuntimeWitnessBinding(witness){
+  var edgeAsset=witness.assets[0]&&witness.assets[0].id;
+  var faceAsset=witness.assets[1]&&witness.assets[1].id;
+  var edge=resolveRuntimeSourceTriangle(edgeAsset,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
+  var face=resolveRuntimeSourceTriangle(faceAsset,witness.faceTriangleIndex,witness.faceTriangleVerticesSourceFrame);
+  if(!edge||!face||!edge.nodePath||!face.nodePath)return null;
+  var edgeVertices=[
+   edge.vertexCoordinatesSourceFrame[0],edge.vertexCoordinatesSourceFrame[1],edge.vertexCoordinatesSourceFrame[2]
+  ];
+  var selectedEdge=[[0,1],[1,2],[2,0]][witness.edgeIndex];
+  if(!selectedEdge)return null;
+  var segment=witness.edgeSegmentVerticesSourceFrame;
+  var edgeResidual=Math.max(
+   Math.hypot(...edgeVertices[selectedEdge[0]].map(function(value,axis){return value-segment[0][axis];})),
+   Math.hypot(...edgeVertices[selectedEdge[1]].map(function(value,axis){return value-segment[1][axis];}))
+  );
+  if(!Number.isFinite(edgeResidual)||edgeResidual>1e-6)return null;
+  return {edge:edge,face:face,edgeIndex:witness.edgeIndex,edgeSegmentResidualM:edgeResidual,toleranceM:1e-6};
+ }
  function createIntersectionWitnessOverlay(){
   if(!state.assembly||!THREE.Points||!THREE.PointsMaterial||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineLoop||!THREE.Line||!THREE.LineBasicMaterial)return false;
   var verified=[];
@@ -286,6 +358,8 @@ function mount(root){
     Math.abs(witness.faceBarycentric.reduce(function(sum,value){return sum+value;},0)-1)<=1e-10&&
     edgePoint&&facePoint&&distance(edgePoint,witness.coordinate)<=1e-9&&distance(facePoint,witness.coordinate)<=1e-9&&
     witness.edgeSegmentVerticesSourceFrame.every(function(segmentPoint){return witness.edgeTriangleVerticesSourceFrame.some(function(trianglePoint){return distance(segmentPoint,trianglePoint)<=1e-12;});});
+   var runtimeBinding=valid?validateRuntimeWitnessBinding(witness):null;
+   if(!runtimeBinding)valid=false;
    if(!valid){
     if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=true;intersectionWitnessToggle.title='Schnittzeugen deaktiviert: SHA-Pin, Dreiecksgeometrie oder Rückrechnung stimmt nicht überein.';}
     root.dataset.hsaIntersectionWitnessCount='0';
@@ -299,7 +373,8 @@ function mount(root){
     segmentT:witness.segmentT,faceBarycentric:witness.faceBarycentric.slice(),
     edgeTriangleVerticesSourceFrame:witness.edgeTriangleVerticesSourceFrame.map(function(point){return point.slice();}),
     edgeSegmentVerticesSourceFrame:witness.edgeSegmentVerticesSourceFrame.map(function(point){return point.slice();}),
-    faceTriangleVerticesSourceFrame:witness.faceTriangleVerticesSourceFrame.map(function(point){return point.slice();})
+    faceTriangleVerticesSourceFrame:witness.faceTriangleVerticesSourceFrame.map(function(point){return point.slice();}),
+    runtimeBinding:runtimeBinding
    });
   }
   var group=new THREE.Group();
@@ -348,6 +423,7 @@ function mount(root){
   });
   state.intersectionWitnessGroup=group;
   state.assembly.add(group);
+  root.dataset.hsaIntersectionWitnessRuntimeBoundCount=String(verified.length*2);
   root.dataset.hsaIntersectionWitnessCount=String(verified.length);
   root.dataset.hsaIntersectionWitnessManifest=JSON.stringify(verified);
   root.dataset.hsaIntersectionWitnessPrimitiveCount=String(verified.length*4);
@@ -1091,7 +1167,6 @@ function mount(root){
     state.regionGroups[region]=group;
     state.assembly.add(group);
    });
-   createIntersectionWitnessOverlay();
    state.localSkullGroup=new THREE.Group();
    state.localSkullGroup.name='Skull source frame · unregistered from body reference';
    state.localSkullGroup.visible=false;
@@ -1201,6 +1276,16 @@ function mount(root){
        sourcePathSegments.unshift(String(sourcePathParent.children.indexOf(sourcePathNode))+':'+String(sourcePathNode.name||sourcePathNode.type||'node'));
        sourcePathNode=sourcePathParent;
       }
+      var sourceAssociation=gltf.parser&&gltf.parser.associations&&gltf.parser.associations.get(node);
+      var sourceNodeAssociation=node,sourceNodeIndex=sourceAssociation&&sourceAssociation.nodes;
+      while(!Number.isInteger(sourceNodeIndex)&&sourceNodeAssociation&&sourceNodeAssociation.parent&&sourceNodeAssociation.parent!==gltf.scene){
+       sourceNodeAssociation=sourceNodeAssociation.parent;
+       var parentAssociation=gltf.parser&&gltf.parser.associations&&gltf.parser.associations.get(sourceNodeAssociation);
+       if(parentAssociation&&Number.isInteger(parentAssociation.nodes))sourceNodeIndex=parentAssociation.nodes;
+      }
+      node.userData.hsaSourceNodeIndex=Number.isInteger(sourceNodeIndex)?sourceNodeIndex:null;
+      node.userData.hsaSourceMeshIndex=sourceAssociation&&Number.isInteger(sourceAssociation.meshes)?sourceAssociation.meshes:null;
+      node.userData.hsaSourcePrimitiveIndex=sourceAssociation&&Number.isInteger(sourceAssociation.primitives)?sourceAssociation.primitives:null;
       node.userData.hsaSourceNodePath=sourcePathNode===gltf.scene?'scene/'+sourcePathSegments.join('/'):'';
       var mats=Array.isArray(node.material)?node.material:[node.material];
       mats.forEach(function(mat){if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
@@ -1226,6 +1311,12 @@ function mount(root){
   }
   await Promise.all(Array.from({length:workers},worker));
   if(state.disposed)return;
+  var witnessReady=createIntersectionWitnessOverlay();
+  if(!witnessReady){
+   if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=true;intersectionWitnessToggle.title='Schnittzeugen deaktiviert: Laufzeit-Meshbindung konnte nicht unabhängig bestätigt werden.';}
+   root.dataset.hsaIntersectionWitnessCount='0';
+   root.dataset.hsaIntersectionWitnessRuntimeBoundCount='0';
+  }
   applyVisibility();
   if(state.loaded>0){
    try{fitCamera();}catch(error){state.failed.push({id:'assembly',path:'',message:error.message||String(error)});}
