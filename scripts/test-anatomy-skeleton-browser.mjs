@@ -288,7 +288,38 @@ try{
  assert.equal(regionalExport.schemaVersion,3,'Multi-point patch sampling and triangle-level provenance must be exported under the expanded observation schema.');
  assert.equal(regionalExport.observations.length,36);
  assert.equal(regionalExport.observations.filter(item=>item.triangleWitness!==null).length,1,
-  'Only the actually captured candidate may contain a triangle witness.');
+  'Only the actually captured candidate may contain a top-level triangle witness.');
+ const exportedCandidates=regionalExport.plan.regions.flatMap(region=>region.landmarks);
+ assert.equal(exportedCandidates.length,36,'The export must preserve all 36 original candidate definitions.');
+ assert.equal(regionalExport.safeguards.applicationAllowed,false);
+ assert.equal(regionalExport.safeguards.originalPlanCoordinatesModified,false);
+ for(const candidate of exportedCandidates){
+  assert.equal(candidate.coordinate,null,'No regional solver coordinate may be created by surface capture: '+candidate.id);
+  assert.equal(candidate.measurementMethod,null,'No solver method may be created by surface capture: '+candidate.id);
+  assert.equal(candidate.meshEvidence,null,'No solver mesh evidence may be created by raw surface capture: '+candidate.id);
+  assert.equal(candidate.reviewer,null,'No expert review may be inferred: '+candidate.id);
+  assert.equal(candidate.reviewStatus,'pending_expert_confirmation');
+ }
+ const planAssetById=new Map(regionalExport.plan.assets.map(asset=>[asset.id,asset]));
+ const candidateById=new Map(exportedCandidates.map(candidate=>[candidate.id,candidate]));
+ assert.equal(candidateById.size,36,'Candidate IDs must remain unique in the exported regional plan.');
+ const observationIds=new Set();
+ for(const observation of regionalExport.observations){
+  assert.ok(!observationIds.has(observation.landmarkId),'Observation IDs must be unique.');
+  observationIds.add(observation.landmarkId);
+  const candidate=candidateById.get(observation.landmarkId);
+  assert.ok(candidate,'Every observation must correspond to one exact planned candidate.');
+  assert.equal(observation.assetId,candidate.assetId);
+  const asset=planAssetById.get(candidate.assetId);
+  assert.ok(asset,'Every candidate must map to a pinned source GLB.');
+  assert.equal(observation.assetPath,asset.path);
+  assert.equal(observation.assetGitBlobSha,asset.gitBlobSha);
+  assert.equal(observation.coordinateFrame,asset.coordinateFrame);
+  assert.equal(observation.unitStatement,regionalExport.unitStatement);
+  assert.equal(observation.unitEvidenceUrl,regionalExport.unitEvidenceUrl);
+  assert.ok(Array.isArray(observation.surfaceSamples));
+ }
+ assert.equal(observationIds.size,36);
  const leftAsisObservation=regionalExport.observations.find(item=>item.landmarkId==='left_ASIS_surface_landmark');
  assert.ok(leftAsisObservation&&Array.isArray(leftAsisObservation.rawSurfaceHitCoordinate));
  assert.equal(leftAsisObservation.rawSurfaceHitCoordinate.length,3);
