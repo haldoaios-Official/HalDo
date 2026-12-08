@@ -1304,7 +1304,7 @@ function inspectBoundaryEdgeComponent(surface,topology,target,focusEdgeIndex){
     sourcePositionIndex:positionIndex,
     sourceFrameCoordinate:coordinateByPositionIndex.get(positionIndex)
   }));
-  const boundaryEdges=[...visitedEdges].map(key=>{
+  const exportedBoundaryEdges=[...visitedEdges].map(key=>{
     const record=boundaryEdges.get(key);
     return {
       sourcePositionIndices:[record.left,record.right],
@@ -1317,9 +1317,9 @@ function inspectBoundaryEdgeComponent(surface,topology,target,focusEdgeIndex){
   }).sort((a,b)=>a.sourcePositionIndices[0]-b.sourcePositionIndices[0]||a.sourcePositionIndices[1]-b.sourcePositionIndices[1]);
   assert.equal(boundaryVertexCoordinates.length,visitedVertices.size,
     surface.assetId+' boundary vertex coordinate export must preserve every component vertex.');
-  assert.equal(boundaryEdges.length,visitedEdges.size,
+  assert.equal(exportedBoundaryEdges.length,visitedEdges.size,
     surface.assetId+' boundary edge coordinate export must preserve every component edge.');
-  assert.ok(boundaryEdges.every(edge=>edge.sourceFrameEndpoints.every(point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite))),
+  assert.ok(exportedBoundaryEdges.every(edge=>edge.sourceFrameEndpoints.every(point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite))),
     surface.assetId+' every exported boundary edge endpoint must have finite source-frame coordinates.');
   return {
     status:'boundary-component-resolved',
@@ -1334,7 +1334,7 @@ function inspectBoundaryEdgeComponent(surface,topology,target,focusEdgeIndex){
     incidentTriangleCount:componentTriangleIds.size,
     boundaryTriangleIndices:[...componentTriangleIds].sort((a,b)=>a-b),
     boundaryVertexCoordinates,
-    boundaryEdges,
+    boundaryEdges:exportedBoundaryEdges,
     totalBoundaryLengthM:totalLengthM,
     endpointCount:endpoints.length,
     endpointPositionIndices:endpoints,
