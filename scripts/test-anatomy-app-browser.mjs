@@ -90,6 +90,41 @@ try {
   assert.match(coverageNotice, /keine vollständige Haut-, Muskel-, Organ-/,
     'The assembled skeleton must disclose the anatomy systems it does not contain.');
 
+  // The boundary-loop overlay is accepted only after the SHA-pinned evidence
+  // has been matched against the actual loaded GLB POSITION attributes and the
+  // composed viewer transforms. Exercise that runtime gate in Chromium.
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root &&
+      root.dataset.hsaBoundaryComponentVerifiedCount === '4' &&
+      root.dataset.hsaBoundaryComponentVerifiedVertices === '123' &&
+      root.dataset.hsaBoundaryComponentVerifiedEdges === '123' &&
+      root.dataset.hsaBoundaryComponentRuntimeFailure === '';
+  }, null, {timeout:60000});
+  const boundaryToggle = assembledRoot.locator('[data-hsa-boundary-components]');
+  await boundaryToggle.waitFor({state:'visible',timeout:10000});
+  assert.equal(await boundaryToggle.isDisabled(), false,
+    'Boundary overlay must remain disabled unless all four source components pass runtime verification.');
+  await boundaryToggle.click();
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    if (!root || root.dataset.hsaBoundaryComponentVisible !== 'true' ||
+        root.dataset.hsaBoundaryComponentRenderedCount !== '4') return false;
+    try {
+      return JSON.parse(root.dataset.hsaBoundaryComponentRenderedIds || '[]').length === 4;
+    } catch { return false; }
+  }, null, {timeout:10000});
+  assert.match(await assembledRoot.locator('[data-hsa-progress]').innerText(),
+    /123 POSITION-Punkte und 123 Kanten.*keine bestätigten Gelenkflächen/,
+    'The visible overlay must disclose its source-coordinate checks and non-anatomical classification.');
+  await boundaryToggle.click();
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaBoundaryComponentVisible === 'false' &&
+      root.dataset.hsaBoundaryComponentRenderedCount === '0';
+  }, null, {timeout:10000});
+  console.log('PASS Four boundary components are SHA-pinned, runtime-coordinate verified against 123 source vertices/edges, visibly toggleable, and correctly hidden on disable.');
+
   // The separate single-model viewer remains available for individually loaded
   // GLBs and Human-Atlas structures; test it through its explicit public API.
   const openedSingleModel = await page.evaluate(() => {
