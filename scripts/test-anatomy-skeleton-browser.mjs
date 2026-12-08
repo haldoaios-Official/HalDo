@@ -81,6 +81,23 @@ try{
   'Geometric collision markers must be hidden by default.');
  const witnessManifest=JSON.parse(await root.getAttribute('data-hsa-intersection-witness-manifest'));
  assert.equal(witnessManifest.length,4,'The marker manifest must preserve exactly four geometric witnesses.');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-runtime-bound-count'),'8',
+  'Every witness edge and opposing face must be independently resolved against the loaded GLTF primitives.');
+ for(const witness of witnessManifest){
+  const binding=witness.runtimeBinding;
+  assert.ok(binding&&binding.edge&&binding.face,'Every witness must expose both runtime triangle bindings.');
+  for(const [role,triangleIndex] of [['edge',witness.edgeTriangleIndex],['face',witness.faceTriangleIndex]]){
+   const resolved=binding[role];
+   assert.equal(resolved.globalTriangleIndex,triangleIndex,'Runtime binding must preserve the audited global source triangle index.');
+   assert.ok(Number.isInteger(resolved.nodeIndex)&&resolved.nodeIndex>=0,'Runtime binding must identify the exact source GLTF node index.');
+   assert.ok(Number.isInteger(resolved.meshIndex)&&resolved.meshIndex>=0,'Runtime binding must identify the exact source GLTF mesh index.');
+   assert.ok(Number.isInteger(resolved.primitiveIndex)&&resolved.primitiveIndex>=0,'Runtime binding must identify the exact source GLTF primitive index.');
+   assert.ok(Number.isInteger(resolved.localTriangleIndex)&&resolved.localTriangleIndex>=0,'Runtime binding must identify the primitive-local triangle index.');
+   assert.ok(typeof resolved.nodePath==='string'&&resolved.nodePath.startsWith('scene/'),'Runtime binding must preserve the loaded source node path.');
+   assert.ok(resolved.maxResidualM<=binding.toleranceM,'Runtime triangle vertices must match the pinned source-frame witness within the declared tolerance.');
+  }
+  assert.ok(binding.edgeSegmentResidualM<=binding.toleranceM,'The selected runtime source edge must match the stored edge endpoints.');
+ }
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-primitive-count'),'16',
   'Each of four witnesses must draw two exact triangle outlines, one source edge and one locator.');
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-geometry'),
