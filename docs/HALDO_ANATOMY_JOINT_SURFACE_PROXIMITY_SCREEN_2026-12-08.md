@@ -149,3 +149,15 @@ Nächste Schritte:
 4. Erst mit echten, homologen und unabhängig bestätigten Landmarken eine starre Registrierung als prüfpflichtigen Kandidaten berechnen; Residuen, Orientierung, Determinante und unabhängige Kontrollpunkte ausweisen.
 
 **Status:** Geometrie-Screening und technische Browserregression bestanden. Anatomische Gelenkflächenvalidierung, fachliche Landmarkenbestätigung und Registrierung sind weiterhin offen. Keine vorzeitige Freigabe und kein Merge nach main.
+
+## Nachtrag 2026-12-08 — Mehrpunktaufnahme im 179-Teile-Browser erfolgreich
+
+Der spätere A–Z-Lauf [47998418065](https://github.com/haldoaios-Official/HalDo/actions/runs/47998418065) wurde vollständig mit **success** abgeschlossen (Job `147247356992`). Auf dem geprüften Quellstand `5677b0f2df33b7fe07a9e0effbd24ea12f96a1ce` waren insbesondere folgende Prüfungen erfolgreich:
+
+- Schritt 22: 3D-Anatomie-Chromium-/GLB-Integration, **success**; Browserbericht 27/27.
+- Schritt 23: zusammengesetztes 179-Teile-Skelett, **success**; alle 179 lokalen GLB-Teile geladen und im WebGL-Viewer verfügbar.
+- Der Skelett-Browser-Test erfasste zwei unterschiedliche gültige Raycaster-Punkte am isolierten `left_coxal`-Asset und prüfte beide als einzelne Einträge in `surfaceSamples`, jeweils mit unabhängigem Dreieckszeugen und baryzentrischer Rückrechnung.
+- Die Exportprüfung erhielt alle 36 Kandidaten und ihre SHA-gepinnten Asset-/Quellrahmen-Zuordnungen. Die Solver-Felder bleiben null; `applicationAllowed=false`.
+- Keine ungefangenen Browserfehler; keine Quell-Mesh-Transformation oder Geometriekorrektur.
+
+Der Lauf belegt die technische Mehrpunktaufnahme und die Integrität der Rohproben. Er belegt weiterhin **nicht** die korrekte anatomische Lage auf einer artikulierenden Gelenkfläche. Die vier vollständigen Mesh-Schnittbefunde bleiben deshalb offene Prüfhinweise und keine klinischen Gelenkdiagnosen. Der GitHub-Pages-Live-Smoke-Test war im Pull-Request-Lauf übersprungen; eine neue Live-Deployment-Prüfung ist damit nicht belegt.
