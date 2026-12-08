@@ -49,7 +49,7 @@ Notation aller Tripel: **(X, Y, Z) in m**. `min` und `max` sind die transformier
 | `models/adult_male/left_calcaneus.glb` | `2d1eecf9c30b4f0d0be1440bd741211d1399d690` | (0.051824845374, 0.011290978640, -0.093586921692) | (0.101141713560, 0.062356606126, -0.016777500510) | (0.049316868186, 0.051065627485, 0.076809421182) | 989 |
 | `models/adult_male/right_calcaneus.glb` | `bffa59c73d2044ec71c67aee2648f693715f9c15` | (-0.101141713560, 0.011290978640, -0.093586921692) | (-0.051824845374, 0.062356606126, -0.016777500510) | (0.049316868186, 0.051065627485, 0.076809421182) | 989 |
 
-The source-asset rows total 18,? vertex instances across these 20 assets; the CI step outputs the exact per-entry counts above. These vertex-instance totals are not the unique vertex count of the full scene because assets may contribute more than one node instance.
+The source-asset rows total 16,067 vertex instances across these 20 assets; the CI step outputs the exact per-entry counts above. These vertex-instance totals are not the unique vertex count of the full scene because assets may contribute more than one node instance.
 
 ## 3. Interpretation of paired boundaries
 
