@@ -73,15 +73,52 @@ try{
   'The viewer must disclose the 178 body-frame GLBs and the separate local skull GLB.');
  assert.match(progress,/Originaltransforms bleiben unverändert/,
   'The app must report that original source transforms are preserved.');
+ const witnessToggle=root.locator('[data-hsa-intersection-witnesses]');
+ assert.equal(await witnessToggle.isDisabled(),false,'The intersection witness overlay must be enabled only after exact source SHA validation.');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-count'),'4',
+  'Exactly four previously verified full-mesh intersection witnesses must be available.');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'0',
+  'Geometric collision markers must be hidden by default.');
+ const witnessManifest=JSON.parse(await root.getAttribute('data-hsa-intersection-witness-manifest'));
+ assert.equal(witnessManifest.length,4,'The marker manifest must preserve exactly four geometric witnesses.');
+ const expectedWitnesses=[
+  {id:'left-proximal-tibiofibular',assets:[['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'],['left_fibula','00ae5b0f862187a81e17e261bab2ae4d98bc1881']],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22},
+  {id:'right-proximal-tibiofibular',assets:[['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a'],['right_fibula','21a81f8463e3109e5838d1475d29721f1ef3ff71']],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22},
+  {id:'left-ankle',assets:[['left_talus','9eccf72db22158a320fb350c2a61cd49ac55d8b4'],['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1']],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305},
+  {id:'right-ankle',assets:[['right_talus','619f480f1cacf4764c5303ea7e098f7cef9b5608'],['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a']],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305}
+ ];
+ for(let i=0;i<expectedWitnesses.length;i++){
+  const actual=witnessManifest[i],expected=expectedWitnesses[i];
+  assert.equal(actual.id,expected.id,'The overlay must retain the exact collision witness identity.');
+  assert.deepEqual(actual.assets.map(asset=>[asset.id,asset.fileSha]),expected.assets,
+   'Every displayed witness must remain pinned to the exact source GLB blob SHAs.');
+  assert.deepEqual(actual.coordinate,expected.coordinate,'The overlay coordinate must match the verified body-frame intersection witness.');
+  assert.equal(actual.coordinateFrame,'shared source-body coordinates; do not center/scale individual bones');
+  assert.equal(actual.edgeTriangleIndex,expected.edgeTriangleIndex);
+  assert.equal(actual.edgeIndex,expected.edgeIndex);
+  assert.equal(actual.faceTriangleIndex,expected.faceTriangleIndex);
+ }
+ await witnessToggle.click();
+ assert.equal(await witnessToggle.getAttribute('aria-pressed'),'true');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'4',
+  'All four collision markers must render in the body-frame view when explicitly enabled.');
  const localSkull=root.locator('[data-hsa-local-skull]');
  assert.equal(await localSkull.isDisabled(),false,'The local skull preview is enabled only after its GLB loads.');
  assert.equal(await localSkull.isChecked(),false,'The unregistered skull source frame must be hidden by default.');
  await localSkull.check();
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'0',
+  'Body-frame collision markers must be hidden while the separate unregistered skull frame is active.');
  assert.match(await root.locator('[data-hsa-status]').innerText(),/Separater Schädel-Quellraum aktiv · nicht registriert/);
  assert.match(await root.locator('[data-hsa-progress]').innerText(),/Keine geschätzte Transformation wurde angewendet/);
  const bodyRegionInputs=root.locator('[data-hsa-regions] input[data-hsa-region]');
  for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),true,'Body-frame controls must be locked while the separate skull frame is active.');
  await localSkull.uncheck();
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'4',
+  'The four collision markers must return when the shared body-frame view is restored.');
+ await witnessToggle.click();
+ assert.equal(await witnessToggle.getAttribute('aria-pressed'),'false');
+ assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'0',
+  'Collision markers must be hidden again when the overlay is switched off.');
  assert.match(await root.locator('[data-hsa-status]').innerText(),/Körperrahmen aktiv · Schädelquelle getrennt/);
  for(let i=0;i<await bodyRegionInputs.count();i++)assert.equal(await bodyRegionInputs.nth(i).isDisabled(),false,'Body-frame controls must be restored after leaving the skull preview.');
 
