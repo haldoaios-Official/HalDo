@@ -3459,7 +3459,6 @@ HalDo.Chat = (() => {
     ]);
   };
 
-  let currentWindowId = null;
   const speak = (text) => {
     if (!('speechSynthesis' in window)) return;
     try {
@@ -3488,9 +3487,9 @@ HalDo.Chat = (() => {
         </div>
       </div>
     `;
-    currentWindowId = HalDo.Win.open('🤖 HalDo AI', html, { w: 420, h: 620 });
+    const chatWindowId = HalDo.Win.open('🤖 HalDo AI', html, { w: 420, h: 620 });
     const initializeChatWindow = (attempt = 0) => {
-      const chatWindow = currentWindowId ? document.getElementById(currentWindowId) : null;
+      const chatWindow = chatWindowId ? document.getElementById(chatWindowId) : null;
       const chatBody = chatWindow && chatWindow.querySelector('.win-body, .win-body-pro');
       const log = chatBody && chatBody.querySelector('#chat-log');
       const input = chatBody && chatBody.querySelector('#chat-input');
