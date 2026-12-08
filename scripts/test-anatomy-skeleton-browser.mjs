@@ -74,7 +74,7 @@ try{
  assert.match(progress,/Originaltransforms bleiben unverändert/,
   'The app must report that original source transforms are preserved.');
  const witnessToggle=root.locator('[data-hsa-intersection-witnesses]');
- assert.equal(await witnessToggle.isDisabled(),false,'The intersection witness overlay must be enabled only after exact source SHA validation.');
+ assert.equal(await witnessToggle.isDisabled(),false,'The intersection witness overlay must be enabled only after exact source SHA validation. Runtime diagnostic: '+(await root.getAttribute('data-hsa-intersection-witness-runtime-failure')||'none'));
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-count'),'4',
   'Exactly four previously verified full-mesh intersection witnesses must be available.');
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-rendered-count'),'0',
