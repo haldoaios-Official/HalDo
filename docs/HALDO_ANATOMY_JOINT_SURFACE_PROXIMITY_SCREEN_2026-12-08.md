@@ -6,10 +6,11 @@
 
 - Repository: haldoaios-Official/HalDo
 - Pull Request: [#99 – Human-Atlas integration rebased onto current main](https://github.com/haldoaios-Official/HalDo/pull/99)
-- Test-Commit für die untenstehenden Ergebnisse: 82bab3262e202cdf2363a1341ebaa024ed4a9c6d
+- Test-Commit für die untenstehenden Geometrie- und Schnittzeugen-Ergebnisse: 68a09dcdbd2a50954fdc2b744bd93655e2d39f0d
+- Folge-Commit für unabhängige Rückrechnung jedes Schnittzeugen auf Quellkante und Gegenfläche: b4a9fc7d080b8442c6b7022bc346c0b1ada89aa5 (neue CI-Wiederholung wird separat geprüft)
 - Basis von main: 68b52bf6d28190fb8d7da317d83b81019a4c9315
-- A–Z-GitHub-Actions-Lauf: [#825 / Run 47989464319](https://github.com/haldoaios-Official/HalDo/actions/runs/47989464319) – Job-Ergebnis success, 32/32 Schritte abgeschlossen.
-- Human-Atlas-GitHub-Actions-Lauf: [#180 / Run 47989464318](https://github.com/haldoaios-Official/HalDo/actions/runs/47989464318) – Job-Ergebnis success, alle 12 Schritte erfolgreich.
+- A–Z-GitHub-Actions-Lauf: [#827 / Run 47991025110](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025110) – Job-Ergebnis success, 32/32 Schritte abgeschlossen.
+- Human-Atlas-GitHub-Actions-Lauf: [#183 / Run 47991025093](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025093) – Job-Ergebnis success, alle 12 Schritte erfolgreich.
 - Ausführender Geometrie-Audit: scripts/test-anatomy-registration-unit-evidence.mjs
 - Regionaler Beobachtungsplan: models/registration/adult-male-regional-joint-landmark-plan.json
 
@@ -78,7 +79,28 @@ Alle Werte sind in Millimetern umgerechnet. Die AABB-Untergrenze beträgt bei al
 
 Die BVH-Suche testete je nach Paar 128 bis 3.344 Dreieckpaare nach AABB-Pruning. Die AABB-Untergrenze blieb für alle Paare null.
 
-### Interpretation der vier Nullabstände
+### Vier exakte geometrische Schnittzeugen (keine Landmarken)
+
+Der A–Z-Lauf #827 hat für alle vier Nullabstands-Paare einen tatsächlichen Schnittpunkt auf einer Quellkantenstrecke und der gegenüberliegenden transformierten Dreiecksfläche ausgegeben. Die folgenden Werte sind in Metern im gemeinsamen, gespeicherten Quell-Körperrahmen angegeben. Für den Schädel gilt weiterhin der getrennte lokale Rahmen; keines der vier Paare verwendet Schädelgeometrie.
+
+Die `edgeTriangleIndex`- und `faceTriangleIndex`-Werte sind die Dreiecksindizes innerhalb der jeweiligen aus GLB-Indices expandierten und unter dem Node-Weltmatrixpfad transformierten Mesh-Oberfläche. `edgeIndex` bezeichnet die Kante des Kanten-Dreiecks in der Reihenfolge (a,b), (b,c), (c,a). `segmentT` parametrisiert den Schnittpunkt entlang dieser endlichen Kante. `faceBarycentric` enthält die Gewichte in der ursprünglichen Reihenfolge der drei Eckpunkte des Gegen-Dreiecks; die Gewichte summieren sich zu eins.
+
+| Kandidat | Kanten-Mesh / Dreieck / Kante | Gegenflächen-Mesh / Dreieck | Schnittpunkt X, Y, Z (m) | segmentT | Baryzentrische Gewichte der Gegenfläche |
+|---|---|---|---|---:|---|
+| Links proximales Tibiofibular | left_tibia / 307 / 2 | left_fibula / 22 | (0.09023130113759043, 0.08575364215158157, -0.04946540582480759) | 0.6306004868702697 | (0.05257300826242506, 0.7834445807453788, 0.16398241099219613) |
+| Rechts proximales Tibiofibular | right_tibia / 307 / 2 | right_fibula / 22 | (-0.09023130113759043, 0.08575364215158157, -0.04946540582480759) | 0.6306004868702697 | (0.05257300826242506, 0.7834445807453788, 0.16398241099219613) |
+| Links Sprunggelenk | left_talus / 950 / 0 | left_tibia / 305 | (0.08439916930556154, 0.08481258037649884, -0.045735047325706754) | 0.9351089778440446 | (0.17767555668303875, 0.48279618541927005, 0.3395282578976912) |
+| Rechts Sprunggelenk | right_talus / 819 / 1 | right_tibia / 305 | (-0.08480648721436093, 0.0846346569359897, -0.046328333373369994) | 0.9128844676966011 | (0.11194457173320382, 0.5220969235761255, 0.3659585046906707) |
+
+Die Tibiofibular-Schnittpunkte haben spiegelgleiche X-Koordinaten und gleiche Y-/Z-Koordinaten in der Ausgabe. Das wird nur als Beobachtung der gespeicherten Quellgeometrie dokumentiert. Es wird daraus keine Spiegelungskorrektur, Seitenvertauschung, gemeinsame Neuausrichtung oder andere Transformation abgeleitet.
+
+Die Sprunggelenk-Zeugen sind nicht exakt spiegelbildlich: X, Y und Z unterscheiden sich geringfügig zwischen links und rechts. Diese Differenz bleibt unverändert dokumentiert; sie wird nicht normalisiert.
+
+Diese Schnittpunktkoordinaten sind ausschließlich geometrische Beweise, dass die konkrete Quellkante das konkrete transformierte Gegen-Dreieck schneidet. Sie sind **keine anatomischen Landmarken**, keine Gelenkzentren und keine Messung der tatsächlichen Gelenkflächen. Es wurde keine Solver-Koordinate befüllt.
+
+Der Folge-Commit b4a9fc7d080b8442c6b7022bc346c0b1ada89aa5 ergänzt einen Rückrechnungstest. Der Test sucht die zwei tatsächlichen Quell-Dreiecke anhand Mesh-ID und Dreiecksindex erneut auf, rekonstruiert den Punkt aus Kanten-Parameter und baryzentrischen Gegenflächengewichten und fordert eine Übereinstimmung innerhalb von 1e-9 m. Diese zusätzliche Assertion ist erst nach erfolgreicher CI-Wiederholung als bestätigt anzusehen.
+
+## Interpretation der vier Nullabstände
 
 Bei beiden proximalen Tibiofibular-Kandidaten und beiden Sprunggelenk-Kandidaten wurden Dreieck-Kanten-/Flächenschnittpunkte innerhalb der vollständigen Meshes festgestellt. Das ist ein realer geometrischer Überschneidungsbefund der gespeicherten Quelloberflächen.
 
@@ -88,9 +110,9 @@ Bei den übrigen 14 Paaren ergab die vollständige Dreiecksuche einen positiven 
 
 ## Browser- und CI-Nachweise
 
-### A–Z-Lauf #825 – erfolgreich
+### A–Z-Lauf #827 – erfolgreich
 
-[Run #825 / 47989464319](https://github.com/haldoaios-Official/HalDo/actions/runs/47989464319) wurde mit success abgeschlossen: 32/32 Workflow-Schritte, keine fehlgeschlagenen Prüfschritte.
+[Run #827 / 47991025110](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025110) wurde mit success abgeschlossen: 32/32 Workflow-Schritte, keine fehlgeschlagenen Prüfschritte.
 
 Bestätigte Regressionen:
 - Safe Math: 7/7
