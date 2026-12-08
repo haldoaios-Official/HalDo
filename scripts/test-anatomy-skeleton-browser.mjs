@@ -269,7 +269,10 @@ try{
  assert.ok(regionalPath,'Regional observations must export as a JSON download.');
  const regionalExport=JSON.parse(await fs.readFile(regionalPath,'utf8'));
  assert.equal(regionalExport.documentType,'haldo-regional-landmark-surface-observations');
+ assert.equal(regionalExport.schemaVersion,2,'Triangle-level provenance must be exported under the expanded observation schema.');
  assert.equal(regionalExport.observations.length,36);
+ assert.equal(regionalExport.observations.filter(item=>item.triangleWitness!==null).length,1,
+  'Only the actually captured candidate may contain a triangle witness.');
  const leftAsisObservation=regionalExport.observations.find(item=>item.landmarkId==='left_ASIS_surface_landmark');
  assert.ok(leftAsisObservation&&Array.isArray(leftAsisObservation.rawSurfaceHitCoordinate));
  assert.equal(leftAsisObservation.rawSurfaceHitCoordinate.length,3);
@@ -280,6 +283,34 @@ try{
  assert.equal(leftAsisObservation.unitEvidenceUrl,regionalExport.unitEvidenceUrl);
  assert.ok(leftAsisObservation.evidence.includes('Khronos glTF 2.0 §3.4'));
  assert.ok(leftAsisObservation.evidence.includes('not a landmark centre'));
+ const triangleWitness=leftAsisObservation.triangleWitness;
+ assert.ok(triangleWitness&&triangleWitness.schemaVersion===1,
+  'A raw surface hit must retain a versioned triangle-level source witness.');
+ assert.ok(typeof triangleWitness.meshNodePath==='string'&&triangleWitness.meshNodePath.length>0,
+  'The witness must identify the stable node path inside the exact GLB scene.');
+ assert.ok(Number.isInteger(triangleWitness.faceIndex)&&triangleWitness.faceIndex>=0,
+  'The witness must retain the actual Raycaster triangle face index.');
+ assert.equal(triangleWitness.vertexIndices.length,3);
+ assert.ok(triangleWitness.vertexIndices.every(value=>Number.isInteger(value)&&value>=0));
+ assert.equal(triangleWitness.vertexCoordinatesSourceFrame.length,3);
+ assert.ok(triangleWitness.vertexCoordinatesSourceFrame.every(point=>
+  Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)));
+ assert.equal(triangleWitness.barycentricCoordinates.length,3);
+ assert.ok(triangleWitness.barycentricCoordinates.every(value=>Number.isFinite(value)&&value>=-1e-6&&value<=1+1e-6));
+ assert.ok(Math.abs(triangleWitness.barycentricCoordinates.reduce((sum,value)=>sum+value,0)-1)<=1e-10);
+ const reconstructedHit=triangleWitness.vertexCoordinatesSourceFrame[0].map((_,axis)=>
+  triangleWitness.barycentricCoordinates[0]*triangleWitness.vertexCoordinatesSourceFrame[0][axis]+
+  triangleWitness.barycentricCoordinates[1]*triangleWitness.vertexCoordinatesSourceFrame[1][axis]+
+  triangleWitness.barycentricCoordinates[2]*triangleWitness.vertexCoordinatesSourceFrame[2][axis]);
+ const reconstructedResidual=Math.hypot(...reconstructedHit.map((value,axis)=>value-leftAsisObservation.rawSurfaceHitCoordinate[axis]));
+ assert.ok(reconstructedResidual<=1e-7,
+  'The captured raw hit must reconstruct from its exact source-frame triangle vertices and barycentric coordinates.');
+ assert.ok(Number.isFinite(triangleWitness.reconstructionResidualM)&&triangleWitness.reconstructionResidualM<=1e-7);
+ const leftAsisAsset=regionalPlanDisk.assets.find(asset=>asset.id==='left_coxal');
+ assert.equal(leftAsisObservation.assetGitBlobSha,leftAsisAsset.gitBlobSha,
+  'The triangle witness must remain attached to its exact catalog-pinned GLB source.');
+ assert.ok(leftAsisObservation.evidence.includes('faceIndex='+triangleWitness.faceIndex));
+ assert.ok(leftAsisObservation.evidence.includes('assetGitBlobSha='+leftAsisAsset.gitBlobSha));
  assert.match(regionalExport.unitStatement,/^m under Khronos glTF 2\.0 §3\.4/);
  assert.match(regionalExport.unitStatement,/format-unit evidence only/);
  assert.equal(regionalExport.unitEvidenceUrl,regionalExport.plan.sourceSnapshot.unitEvidenceUrl);
