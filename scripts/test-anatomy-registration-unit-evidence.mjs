@@ -789,6 +789,105 @@ assert.deepEqual(expandTriangleIndices([0,1,2,3],5,'fixture'),[[0,1,2],[2,1,3]],
 assert.deepEqual(expandTriangleIndices([0,1,2,3],6,'fixture'),[[0,1,2],[0,2,3]],
   'Triangle-fan expansion must preserve its source vertex order.');
 
+function segmentSegmentDistanceSq(p0,p1,q0,q1){
+  const u=p1.map((value,i)=>value-p0[i]);
+  const v=q1.map((value,i)=>value-q0[i]);
+  const w=p0.map((value,i)=>value-q0[i]);
+  const dot=(a,b)=>a.reduce((sum,value,i)=>sum+value*b[i],0);
+  const a=dot(u,u),b=dot(u,v),c=dot(v,v),d=dot(u,w),e=dot(v,w);
+  const clamp=value=>Math.max(0,Math.min(1,value));
+  let sc=0,tc=0;
+  const epsilon=1e-24;
+  if(a<=epsilon&&c<=epsilon){
+    sc=0;tc=0;
+  }else if(a<=epsilon){
+    sc=0;tc=clamp(e/c);
+  }else if(c<=epsilon){
+    tc=0;sc=clamp(-d/a);
+  }else{
+    const denominator=a*c-b*b;
+    sc=denominator>epsilon?clamp((b*e-c*d)/denominator):0;
+    tc=(b*sc+e)/c;
+    if(tc<0){
+      tc=0;sc=clamp(-d/a);
+    }else if(tc>1){
+      tc=1;sc=clamp((b-d)/a);
+    }
+  }
+  let distanceSq=0;
+  for(let axis=0;axis<3;axis++){
+    const delta=(p0[axis]+sc*u[axis])-(q0[axis]+tc*v[axis]);
+    distanceSq+=delta*delta;
+  }
+  return distanceSq;
+}
+function segmentIntersectsTriangle(p0,p1,triangle){
+  const sub=(a,b)=>a.map((value,i)=>value-b[i]);
+  const dot=(a,b)=>a.reduce((sum,value,i)=>sum+value*b[i],0);
+  const cross=(a,b)=>[
+    a[1]*b[2]-a[2]*b[1],
+    a[2]*b[0]-a[0]*b[2],
+    a[0]*b[1]-a[1]*b[0]
+  ];
+  const direction=sub(p1,p0),edge1=sub(triangle.b,triangle.a),edge2=sub(triangle.c,triangle.a);
+  const pvec=cross(direction,edge2),determinant=dot(edge1,pvec);
+  if(Math.abs(determinant)<=1e-14)return false;
+  const inverse=1/determinant,tvec=sub(p0,triangle.a);
+  const u=dot(tvec,pvec)*inverse;
+  const epsilon=1e-12;
+  if(u< -epsilon||u>1+epsilon)return false;
+  const qvec=cross(tvec,edge1);
+  const v=dot(direction,qvec)*inverse;
+  if(v< -epsilon||u+v>1+epsilon)return false;
+  const t=dot(edge2,qvec)*inverse;
+  return t>= -epsilon&&t<=1+epsilon;
+}
+function triangleTriangleDistanceSq(a,b){
+  const edgePairs=[
+    [a.a,a.b],[a.b,a.c],[a.c,a.a]
+  ];
+  const targetEdges=[
+    [b.a,b.b],[b.b,b.c],[b.c,b.a]
+  ];
+  for(const [start,end] of edgePairs){
+    if(segmentIntersectsTriangle(start,end,b))return {distanceSq:0,feature:'edge-triangle-intersection',zeroDistanceContact:true};
+  }
+  for(const [start,end] of targetEdges){
+    if(segmentIntersectsTriangle(start,end,a))return {distanceSq:0,feature:'triangle-edge-intersection',zeroDistanceContact:true};
+  }
+  let bestDistanceSq=Infinity,bestFeature=null;
+  const consider=(distanceSq,feature)=>{
+    if(distanceSq<bestDistanceSq){bestDistanceSq=distanceSq;bestFeature=feature;}
+  };
+  consider(pointTriangleDistanceSq(a.a,b.a,b.b,b.c),'A.vertex-a to B.face');
+  consider(pointTriangleDistanceSq(a.b,b.a,b.b,b.c),'A.vertex-b to B.face');
+  consider(pointTriangleDistanceSq(a.c,b.a,b.b,b.c),'A.vertex-c to B.face');
+  consider(pointTriangleDistanceSq(b.a,a.a,a.b,a.c),'B.vertex-a to A.face');
+  consider(pointTriangleDistanceSq(b.b,a.a,a.b,a.c),'B.vertex-b to A.face');
+  consider(pointTriangleDistanceSq(b.c,a.a,a.b,a.c),'B.vertex-c to A.face');
+  for(let edgeA=0;edgeA<edgePairs.length;edgeA++){
+    for(let edgeB=0;edgeB<targetEdges.length;edgeB++){
+      consider(
+        segmentSegmentDistanceSq(
+          edgePairs[edgeA][0],edgePairs[edgeA][1],
+          targetEdges[edgeB][0],targetEdges[edgeB][1]
+        ),
+        'A.edge-'+edgeA+' to B.edge-'+edgeB
+      );
+    }
+  }
+  assert.ok(Number.isFinite(bestDistanceSq)&&bestDistanceSq>=0,'Triangle-to-triangle distance must be finite and non-negative.');
+  return {distanceSq:bestDistanceSq,feature:bestFeature,zeroDistanceContact:bestDistanceSq<=1e-24};
+}
+function aabbAabbDistanceSq(minA,maxA,minB,maxB){
+  let sum=0;
+  for(let axis=0;axis<3;axis++){
+    const gap=Math.max(0,minA[axis]-maxB[axis],minB[axis]-maxA[axis]);
+    sum+=gap*gap;
+  }
+  return sum;
+}
+
 function aabbDistanceSq(point,min,max){
   let sum=0;
   for(let axis=0;axis<3;axis++){
@@ -810,11 +909,11 @@ function buildTriangleBvh(triangles){
         cmax[axis]=Math.max(cmax[axis],triangle.centroid[axis]);
       }
     }
-    if(items.length<=8)return {min,max,items};
+    if(items.length<=8)return {min,max,items,count:items.length};
     const axis=[0,1,2].sort((a,b)=>(cmax[b]-cmin[b])-(cmax[a]-cmin[a]))[0];
     items.sort((a,b)=>a.centroid[axis]-b.centroid[axis]);
     const middle=Math.floor(items.length/2);
-    return {min,max,left:build(items.slice(0,middle)),right:build(items.slice(middle))};
+    return {min,max,count:items.length,left:build(items.slice(0,middle)),right:build(items.slice(middle))};
   }
   assert.ok(triangles.length>0,'A source surface must contain at least one triangle.');
   return build([...triangles]);
@@ -842,6 +941,57 @@ function nearestTriangleToPoint(point,bvh){
   assert.ok(Number.isFinite(bestDistanceSq)&&bestTriangleIndex>=0,'Nearest triangle query must return finite evidence.');
   return {distanceSq:bestDistanceSq,triangleIndex:bestTriangleIndex};
 }
+function closestTrianglePairDistance(bvhA,bvhB){
+  let bestDistanceSq=Infinity,bestPair=null,testedTrianglePairs=0,prunedNodePairs=0;
+  function visit(nodeA,nodeB){
+    if(bestDistanceSq===0)return;
+    const nodeLowerBound=aabbAabbDistanceSq(nodeA.min,nodeA.max,nodeB.min,nodeB.max);
+    if(nodeLowerBound>bestDistanceSq){prunedNodePairs++;return;}
+    if(nodeA.items&&nodeB.items){
+      for(const triangleA of nodeA.items){
+        for(const triangleB of nodeB.items){
+          const triangleLowerBound=aabbAabbDistanceSq(
+            triangleA.min,triangleA.max,triangleB.min,triangleB.max
+          );
+          if(triangleLowerBound>bestDistanceSq){prunedNodePairs++;continue;}
+          testedTrianglePairs++;
+          const candidate=triangleTriangleDistanceSq(triangleA,triangleB);
+          if(candidate.distanceSq<bestDistanceSq){
+            bestDistanceSq=candidate.distanceSq;
+            bestPair={
+              triangleA:triangleA.index,
+              triangleB:triangleB.index,
+              feature:candidate.feature,
+              zeroDistanceContact:candidate.zeroDistanceContact
+            };
+          }
+          if(bestDistanceSq===0)return;
+        }
+        if(bestDistanceSq===0)return;
+      }
+      return;
+    }
+    if(nodeA.items){
+      visit(nodeA,nodeB.left);
+      if(bestDistanceSq!==0)visit(nodeA,nodeB.right);
+    }else if(nodeB.items){
+      visit(nodeA.left,nodeB);
+      if(bestDistanceSq!==0)visit(nodeA.right,nodeB);
+    }else if(nodeA.count>=nodeB.count){
+      visit(nodeA.left,nodeB);
+      if(bestDistanceSq!==0)visit(nodeA.right,nodeB);
+    }else{
+      visit(nodeA,nodeB.left);
+      if(bestDistanceSq!==0)visit(nodeA,nodeB.right);
+    }
+  }
+  visit(bvhA,bvhB);
+  assert.ok(Number.isFinite(bestDistanceSq)&&bestPair,
+    'BVH triangle-pair search must return finite source-mesh evidence.');
+  return {distanceSq:bestDistanceSq,distanceM:Math.sqrt(bestDistanceSq),
+    ...bestPair,testedTrianglePairs,prunedNodePairs};
+}
+
 function buildWorldSurface(assetId){
   const geometry=catalogGeometryById.get(assetId);
   const nodeAudit=catalogNodeAuditById.get(assetId);
@@ -897,6 +1047,35 @@ const bvhFixtureTriangles=Array.from({length:10},(_,index)=>{
   return {index,a,b,c,min:[x,0,0],max:[x+1,1,0],centroid:[x+1/3,1/3,0]};
 });
 const bvhFixture=buildTriangleBvh(bvhFixtureTriangles);
+const bvhFixtureAbove=buildTriangleBvh(bvhFixtureTriangles.map(triangle=>({
+  ...triangle,
+  index:triangle.index+100,
+  a:triangle.a.map((value,axis)=>value+(axis===2?3:0)),
+  b:triangle.b.map((value,axis)=>value+(axis===2?3:0)),
+  c:triangle.c.map((value,axis)=>value+(axis===2?3:0)),
+  min:triangle.min.map((value,axis)=>value+(axis===2?3:0)),
+  max:triangle.max.map((value,axis)=>value+(axis===2?3:0)),
+  centroid:triangle.centroid.map((value,axis)=>value+(axis===2?3:0))
+})));
+const parallelPair=triangleTriangleDistanceSq(
+  {a:[0,0,0],b:[1,0,0],c:[0,1,0]},
+  {a:[0,0,2],b:[1,0,2],c:[0,1,2]}
+);
+assert.ok(Math.abs(parallelPair.distanceSq-4)<1e-12,
+  'Parallel triangle faces must return their exact two-unit separation.');
+assert.equal(parallelPair.zeroDistanceContact,false);
+const crossingPair=triangleTriangleDistanceSq(
+  {a:[0,0,0],b:[1,0,0],c:[0,1,0]},
+  {a:[0.25,-1,-1],b:[0.25,2,-1],c:[0.25,0,1]}
+);
+assert.equal(crossingPair.distanceSq,0,'Crossing triangle surfaces must report zero separation.');
+assert.equal(crossingPair.zeroDistanceContact,true);
+assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[1,0,0],[0.5,-1,0],[0.5,1,0]))<1e-12,
+  'Intersecting edges must have zero segment-to-segment distance.');
+const exactBvhFixture=closestTrianglePairDistance(bvhFixture,bvhFixtureAbove);
+assert.ok(Math.abs(exactBvhFixture.distanceM-3)<1e-12,
+  'BVH triangle-pair search must find the exact separation across both tree partitions.');
+
 const nearFixtureHit=nearestTriangleToPoint([0.25,0.25,1],bvhFixture);
 assert.equal(nearFixtureHit.triangleIndex,0,'BVH nearest search must find the closest triangle in the first partition.');
 assert.ok(Math.abs(nearFixtureHit.distanceSq-1)<1e-12,'BVH nearest search must retain the exact squared point-to-triangle distance.');
@@ -925,6 +1104,19 @@ function sampledSurfaceProximity(a,b){
   return {distanceM:Math.sqrt(best.distanceSq),direction:best.direction,
     sourceVertexIndex:best.sourceVertexIndex,targetTriangleIndex:best.triangleIndex};
 }
+function exactSurfaceProximity(a,b){
+  const result=closestTrianglePairDistance(a.bvh,b.bvh);
+  return {
+    distanceM:result.distanceM,
+    triangleA:result.triangleA,
+    triangleB:result.triangleB,
+    feature:result.feature,
+    zeroDistanceContact:result.zeroDistanceContact,
+    testedTrianglePairs:result.testedTrianglePairs,
+    prunedNodePairs:result.prunedNodePairs
+  };
+}
+
 function boundsGap(a,b){
   let distanceSq=0;
   for(let axis=0;axis<3;axis++){
@@ -967,18 +1159,26 @@ for(const [label,aId,bId] of jointSurfacePairs){
   assert.ok(a&&b,'Every candidate joint pair must resolve to two actual source meshes.');
   const result=sampledSurfaceProximity(a,b);
   const boxGap=boundsGap(a,b);
-  assert.ok(Number.isFinite(result.distanceM)&&result.distanceM>=0&&Number.isFinite(boxGap),
+  const exact=exactSurfaceProximity(a,b);
+  assert.ok(Number.isFinite(result.distanceM)&&result.distanceM>=0&&Number.isFinite(boxGap)&&Number.isFinite(exact.distanceM),
     'Candidate geometric proximity results must be finite.');
-  assert.ok(boxGap<=result.distanceM+1e-8,
-    'The axis-aligned bounds gap must not exceed the sampled surface-distance upper bound for '+label+'.');
+  assert.ok(boxGap<=exact.distanceM+1e-8,
+    'The AABB lower bound must not exceed the full-mesh triangle-pair minimum for '+label+'.');
+  assert.ok(exact.distanceM<=result.distanceM+1e-8,
+    'The full-mesh triangle-pair minimum must not exceed the sampled vertex-to-triangle upper bound for '+label+'.');
   console.log('SCREEN '+label+' '+aId+' <-> '+bId+
     ' | AABB lower bound='+boxGap.toFixed(6)+' m'+
+    ' | full-mesh triangle-to-triangle minimum='+exact.distanceM.toFixed(6)+' m'+
     ' | sampled vertex-to-triangle upper bound='+result.distanceM.toFixed(6)+' m'+
-    ' | witness='+result.direction+
+    ' | exact witness triangles='+exact.triangleA+'/'+exact.triangleB+
+    ' | closest feature='+exact.feature+
+    ' | zero-distance contact='+exact.zeroDistanceContact+
+    ' | BVH tested pairs='+exact.testedTrianglePairs+
+    ' | sampled witness='+result.direction+
     ' | sourceVertex='+result.sourceVertexIndex+
     ' | targetTriangle='+result.targetTriangleIndex);
 }
-console.log('SCREEN LIMIT: upper bounds use actual source vertices against actual transformed source triangles; they do not prove articular patch identity, correct articulation, non-intersection, clinical fit or a landmark. No coordinates, corrections or transforms are generated or applied.');
+console.log('SCREEN LIMIT: the full-mesh triangle-to-triangle minimum is exact for the decoded triangle surfaces under the stored node transforms, within floating-point arithmetic; it does not identify the anatomical articular patches or prove clinical articulation. The vertex-to-triangle value remains a sampled upper bound. No coordinates, corrections or transforms are generated or applied.');
 
 const regionIds=new Set();
 let candidateCount=0;
