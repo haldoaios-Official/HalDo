@@ -91,7 +91,7 @@ Gelenkflächenvalidierung, fachliche Landmarkenbestätigung und Pages-Veröffent
 dieses PR-Stands bleiben offen. Kein Merge wurde ausgeführt.
 
 
-## Zusätzlicher Runtime-Code-Audit: Gelenk-Schnittzeugen
+## Historischer Runtime-Code-Audit vor Umsetzung: Gelenk-Schnittzeugen (älterer PR-Head)
 
 Quellcodeprüfung von `HalDo/apps/anatomy/skeleton-atlas.js` auf dem vorherigen PR-Head
 `aeb6e35e18860991796c570faa378c0fc7e66434`:
@@ -134,7 +134,7 @@ Prüflücke, keine Aussage, dass die vier geometrischen Berechnungen falsch sind
 5. Tests müssen gültige Fixtures sowie absichtlich manipulierte Dreiecksindizes,
    Node-Pfade, Vertex-Indices, Segment-Endpunkte und Face-Baryzentrik abdecken.
 
-Diese Akzeptanzkriterien sind noch nicht implementiert oder getestet. Die vier
+Auf dem damals geprüften älteren PR-Head waren diese Akzeptanzkriterien noch nicht implementiert oder getestet. Die Folgeprüfung weiter oben dokumentiert ihre spätere Umsetzung und den erfolgreichen CI-Nachweis. Die vier
 Schnittzeugen bleiben geometrische Hinweise, keine bestätigten Gelenkflächen oder
 anatomischen Landmarken. Keine Koordinatenkorrektur und keine Registrierung freigegeben.
 
