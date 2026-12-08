@@ -8,6 +8,8 @@ var SOURCE_URL='https://github.com/yamz8/human-body-simulator/blob/main/public/m
 var LICENSE_URL='https://creativecommons.org/licenses/by-sa/4.0/legalcode';
 var ANNOTATION_TEMPLATE_URL='./models/registration/skull-c1-landmark-annotations.template.json';
 var REGIONAL_LANDMARK_PLAN_URL='./models/registration/adult-male-regional-joint-landmark-plan.json';
+var BOUNDARY_COMPONENT_EVIDENCE_URL='./models/registration/boundary-component-coordinate-evidence.json';
+var BOUNDARY_COMPONENT_EVIDENCE_GIT_BLOB_SHA='1bf426d54a96b65e69f965cd1599715c1412470b';
 var JOINT_INTERSECTION_WITNESSES=[
  {id:'left-proximal-tibiofibular',label:'Links proximal tibiofibular',assets:[{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'},{id:'left_fibula',fileSha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881'}],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[0.08793152868747711,0.08533255755901337,-0.0555468425154686],[0.08286766707897186,0.0832061767578125,-0.056642916053533554],[0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[0.09415723383426666,0.08647247403860092,-0.0390838086605072],[0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[0.09547737240791321,0.12088800966739655,-0.044186871498823166],[0.09000486135482788,0.08389912545681,-0.04867037385702133],[0.08963124454021454,0.08334967494010925,-0.054956067353487015]],color:0xffc857},
  {id:'right-proximal-tibiofibular',label:'Rechts proximal tibiofibular',assets:[{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'},{id:'right_fibula',fileSha:'21a81f8463e3109e5838d1475d29721f1ef3ff71'}],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[-0.08793152868747711,0.08533255755901337,-0.0555468425154686],[-0.08286766707897186,0.0832061767578125,-0.056642916053533554],[-0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[-0.09415723383426666,0.08647247403860092,-0.0390838086605072],[-0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[-0.09547737240791321,0.12088800966739655,-0.044186871498823166],[-0.09000486135482788,0.08389912545681,-0.04867037385702133],[-0.08963124454021454,0.08334967494010925,-0.054956067353487015]],color:0x65e6ff},
@@ -106,7 +108,8 @@ function mount(root){
   selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,
-  intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null
+  intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
+  boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[]
  };
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
@@ -118,7 +121,7 @@ function mount(root){
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle · Längeneinheit: m nach glTF 2.0 §3.4 (Formatvertrag, keine Größenkalibrierung)</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
- '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button><button type="button" class="hsa-btn" data-hsa-intersection-witnesses aria-pressed="false" title="Vier geometrische Vollmesh-Schnittzeugen; Markierung ist kein anatomischer Gelenkpunkt">Schnittzeugen anzeigen (4)</button></div>'+
+ '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button><button type="button" class="hsa-btn" data-hsa-intersection-witnesses aria-pressed="false" title="Vier geometrische Vollmesh-Schnittzeugen; Markierung ist kein anatomischer Gelenkpunkt">Schnittzeugen anzeigen (4)</button><button type="button" class="hsa-btn" data-hsa-boundary-components aria-pressed="false" disabled title="Grenzkomponenten werden erst nach exakter Laufzeit-Koordinatenprüfung freigegeben">Grenzkomponenten prüfen (4)</button></div>'+
  '<div class="hsa-toolbar" data-hsa-witness-focus-controls><label class="hsa-focus-label">Gelenkpaar <select data-hsa-witness-focus-select aria-label="Geometrisches Gelenkpaar auswählen"><option value="">Gelenkpaar wählen …</option><option value="left-proximal-tibiofibular">Links · Tibia / Fibula</option><option value="right-proximal-tibiofibular">Rechts · Tibia / Fibula</option><option value="left-ankle">Links · Tibia / Talus</option><option value="right-ankle">Rechts · Tibia / Talus</option></select></label><button type="button" class="hsa-btn primary" data-hsa-witness-focus disabled>Paar fokussieren</button><button type="button" class="hsa-btn" data-hsa-witness-focus-clear disabled>Fokus beenden</button><span class="hsa-muted" data-hsa-witness-focus-status>Einzelansicht: beide Original-Meshes · keine Transformation</span></div>'+
  '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Ein Klick speichert nur den getroffenen Mesh-Oberflächenpunkt. Er berechnet kein Zentrum eines Lochs, keinen Flächenschwerpunkt und keinen Landmarkenmittelpunkt. Anatomische Bedeutung und Korrespondenz müssen fachlich geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit · glTF<input type="text" data-hsa-source-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg der Quelle<input type="text" data-hsa-source-unit-evidence readonly disabled></label><label class="hsa-landmark-field">Zieleinheit · glTF<input type="text" data-hsa-target-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg des Ziels<input type="text" data-hsa-target-unit-evidence readonly disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quell-Oberflächenpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Ziel-Oberflächenpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Linearwerte werden nach glTF 2.0 §3.4 in Metern (m) interpretiert; die Normeinheit beweist keine anatomische Größenkalibrierung. Exportiert werden nur erfasste Koordinaten und dokumentierte Angaben. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
  '<section class="hsa-landmark-editor hsa-regional-editor" data-hsa-regional-editor hidden><div><h3>Regionale Mesh-Annotierung · 36 Kandidaten · keine automatische Registrierung</h3><div class="hsa-landmark-note">Wähle einen Kandidaten. HalDo isoliert ausschließlich das dazugehörige, kataloggeprüfte GLB-Mesh. Ein Klick speichert nur einen rohen Raycaster-Oberflächenhit im gemeinsamen Quell-Körperrahmen. Dies ist weder ein anatomisches Zentrum noch ein Flächenschwerpunkt oder eine bestätigte Landmarke. Alle 179 exakt Git-Blob-gepinnten Dateien des Skelettkatalogs wurden einzeln als GLB 2.0 mit glTF asset.version 2.0 geprüft; §3.4 definiert lineare Distanzen in Metern (m). Das ist ein Format-Einheitenbeleg für diese 179 Dateien, keine anatomische Größenkalibrierung oder klinische Validierung.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Regionale Landmarke<select data-hsa-regional-landmark disabled></select></label><div class="hsa-landmark-field"><span>Zu prüfendes Mesh</span><strong data-hsa-regional-asset>Plan wird geladen …</strong></div><div class="hsa-landmark-field"><span>Definition / fachlicher Hinweis</span><span data-hsa-regional-definition>Keine Landmarke ausgewählt.</span></div><div class="hsa-landmark-field"><span>Quellrahmen</span><span data-hsa-regional-frame>Im Katalog zu prüfen.</span></div></div><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-regional-capture disabled>Einzelnen Oberflächenhit erfassen</button><button type="button" class="hsa-btn primary" data-hsa-regional-patch-capture disabled>Mehrpunkt-Patch erfassen</button><button type="button" class="hsa-btn" data-hsa-regional-cancel disabled>Aufnahme beenden</button><button type="button" class="hsa-btn" data-hsa-regional-export disabled>Beobachtungen als JSON exportieren</button></div><div class="hsa-landmark-status" data-hsa-regional-status role="status" aria-live="polite">Regionaler Landmarkenplan wird geprüft …</div><div class="hsa-landmark-summary" data-hsa-regional-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Die ursprünglichen Felder coordinate, measurementMethod und meshEvidence im Plan bleiben unverändert null. Rohhits werden ausschließlich als separate Beobachtungen exportiert. Keine Zentren aus Bounding-Boxen, keine automatische Registrierung, keine Änderung an GLB-Quelldateien.</div></section>'+
@@ -162,6 +165,7 @@ function mount(root){
  var regionalExportButton=root.querySelector('[data-hsa-regional-export]');
  var regionalLandmarkToggle=root.querySelector('[data-hsa-regional-landmarks]');
  var intersectionWitnessToggle=root.querySelector('[data-hsa-intersection-witnesses]');
+ var boundaryComponentToggle=root.querySelector('[data-hsa-boundary-components]');
  var witnessFocusSelect=root.querySelector('[data-hsa-witness-focus-select]');
  var witnessFocusButton=root.querySelector('[data-hsa-witness-focus]');
  var witnessFocusClearButton=root.querySelector('[data-hsa-witness-focus-clear]');
@@ -173,6 +177,26 @@ function mount(root){
   statusEl.className='hsa-status'+(type==='ok'?' ok':type==='bad'?' bad':'');
  }
  function setProgress(message){if(progressEl)progressEl.textContent=message;}
+ function updateBoundaryComponentOverlay(){
+  if(!state.boundaryComponentGroup)return;
+  var visibleCount=0,visibleIds=[];
+  state.boundaryComponentGroup.children.forEach(function(component){
+   var assetId=component.userData.hsaBoundarySourceAssetId;
+   var entry=state.entries.find(function(candidate){return candidate.id===assetId;});
+   var regionGroup=entry&&state.regionGroups[entry.region];
+   var visible=state.boundaryComponentVisible&&!state.localFrameActive&&!!entry&&!!regionGroup&&regionGroup.visible&&(!state.isolatedId||state.isolatedId===assetId);
+   component.visible=visible;
+   if(visible){visibleCount++;visibleIds.push(component.userData.hsaBoundaryCandidateId);}
+  });
+  root.dataset.hsaBoundaryComponentRenderedCount=String(visibleCount);
+  root.dataset.hsaBoundaryComponentRenderedIds=JSON.stringify(visibleIds);
+ }
+ function setBoundaryComponentOverlayEnabled(enabled){
+  state.boundaryComponentVisible=!!enabled;updateBoundaryComponentOverlay();
+  if(boundaryComponentToggle){boundaryComponentToggle.setAttribute('aria-pressed',state.boundaryComponentVisible?'true':'false');boundaryComponentToggle.textContent=state.boundaryComponentVisible?'Grenzkomponenten ausblenden':'Grenzkomponenten anzeigen (4)';}
+  root.dataset.hsaBoundaryComponentVisible=state.boundaryComponentVisible?'true':'false';
+  setProgress(state.boundaryComponentVisible?'Vier quellgeprüfte Mesh-Grenzkomponenten angezeigt. Alle 123 POSITION-Punkte und 123 Kanten wurden gegen die geladenen GLB-Meshes und den gemeinsamen Viewer-Körperrahmen geprüft. Topologische Grenzen sind keine bestätigten Gelenkflächen.':'Grenzkomponenten ausgeblendet. Quell-Meshes und Originaltransformationen bleiben unverändert.');
+ }
  function updateIntersectionWitnessOverlay(){
   if(!state.intersectionWitnessGroup)return;
   var visibleCount=0;
@@ -506,6 +530,74 @@ function mount(root){
     };
    }
   };
+ }
+ async function createBoundaryComponentOverlay(){
+  if(!state.assembly||!THREE.Group||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineSegments||!THREE.LineBasicMaterial){root.dataset.hsaBoundaryComponentRuntimeFailure='required-threejs-line-components-missing';return false;}
+  root.dataset.hsaBoundaryComponentRuntimeFailure='';
+  try{
+   var response=await fetch(BOUNDARY_COMPONENT_EVIDENCE_URL,{cache:'no-cache'});
+   if(!response.ok)throw new Error('evidence-http-'+response.status);
+   var bytes=await response.arrayBuffer();
+   var prefix=new TextEncoder().encode('blob '+bytes.byteLength+String.fromCharCode(0));
+   var payload=new Uint8Array(prefix.length+bytes.byteLength);payload.set(prefix);payload.set(new Uint8Array(bytes),prefix.length);
+   if(!window.crypto||!crypto.subtle)throw new Error('webcrypto-subtle-unavailable');
+   var digest=await crypto.subtle.digest('SHA-1',payload);
+   var actualSha=Array.from(new Uint8Array(digest)).map(function(value){return value.toString(16).padStart(2,'0');}).join('');
+   if(actualSha!==BOUNDARY_COMPONENT_EVIDENCE_GIT_BLOB_SHA)throw new Error('evidence-git-blob-sha-mismatch:'+actualSha);
+   var evidence=JSON.parse(new TextDecoder().decode(bytes));
+   if(evidence.schemaVersion!==1||evidence.units!=='meters'||!Array.isArray(evidence.records)||evidence.records.length!==4)throw new Error('evidence-schema-or-record-count-invalid');
+   state.assembly.updateMatrixWorld(true);
+   var verified=[],totalVertices=0,totalEdges=0;
+   var distance=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);};
+   var finitePoint=function(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);};
+   for(var recordIndex=0;recordIndex<evidence.records.length;recordIndex++){
+    var record=evidence.records[recordIndex];
+    var entry=state.entries.find(function(candidate){return candidate.id===record.sourceAssetId;});
+    if(!entry||entry.fileSha!==record.sourceAssetGitBlobSha||entry.coordinateFrame==='local-unregistered')throw new Error('source-asset-pin-or-frame-mismatch:'+record.sourceAssetId);
+    var candidates=(state.meshesByPart.get(record.sourceAssetId)||[]).filter(function(mesh){var association=state.runtimeSourceAssociations.get(mesh);return !!association&&association.nodeIndex===record.sourceNodeIndex&&association.meshIndex===record.sourceMeshIndex&&association.primitiveIndex===record.sourcePrimitiveIndex;});
+    if(candidates.length!==1)throw new Error('runtime-source-primitive-resolution-count:'+record.sourceAssetId+':'+candidates.length);
+    var mesh=candidates[0],position=mesh.geometry&&mesh.geometry.getAttribute&&mesh.geometry.getAttribute('position');
+    if(!position)throw new Error('runtime-position-attribute-missing:'+record.sourceAssetId);
+    mesh.updateWorldMatrix(true,false);
+    var mapped=new Map();
+    if(!Array.isArray(record.boundaryVertexCoordinates)||record.boundaryVertexCoordinates.length!==record.vertexCount||!Array.isArray(record.boundaryEdges)||record.boundaryEdges.length!==record.edgeCount)throw new Error('boundary-evidence-count-mismatch:'+record.sourceAssetId);
+    record.boundaryVertexCoordinates.forEach(function(vertex){
+     var index=vertex.sourcePositionIndex,expected=vertex.sourceFrameCoordinate;
+     if(!Number.isInteger(index)||index<0||index>=position.count||!finitePoint(expected))throw new Error('boundary-source-position-invalid:'+record.sourceAssetId);
+     var point=new THREE.Vector3(position.getX(index),position.getY(index),position.getZ(index));mesh.localToWorld(point);state.assembly.worldToLocal(point);
+     var actual=point.toArray(),residual=distance(actual,expected);
+     if(!Number.isFinite(residual)||residual>1e-6)throw new Error('boundary-runtime-coordinate-mismatch:'+record.sourceAssetId+':position:'+index+':residualM:'+residual);
+     if(mapped.has(index))throw new Error('duplicate-boundary-position-index:'+record.sourceAssetId+':'+index);
+     mapped.set(index,actual);
+    });
+    var linePositions=[];
+    record.boundaryEdges.forEach(function(edge){
+     var indices=edge.sourcePositionIndices,expected=edge.sourceFrameEndpoints;
+     if(!Array.isArray(indices)||indices.length!==2||!Array.isArray(expected)||expected.length!==2||!expected.every(finitePoint))throw new Error('boundary-edge-evidence-invalid:'+record.sourceAssetId);
+     var a=mapped.get(indices[0]),b=mapped.get(indices[1]);
+     if(!a||!b)throw new Error('boundary-edge-endpoint-not-in-component:'+record.sourceAssetId);
+     if(distance(a,expected[0])>1e-6||distance(b,expected[1])>1e-6)throw new Error('boundary-edge-coordinate-mismatch:'+record.sourceAssetId);
+     linePositions.push(a[0],a[1],a[2],b[0],b[1],b[2]);
+    });
+    if(mapped.size!==record.vertexCount||record.boundaryEdges.length!==record.edgeCount)throw new Error('boundary-runtime-topology-count-mismatch:'+record.sourceAssetId);
+    verified.push({record:record,positions:linePositions});totalVertices+=mapped.size;totalEdges+=record.boundaryEdges.length;
+   }
+   if(totalVertices!==123||totalEdges!==123)throw new Error('boundary-runtime-total-mismatch:'+totalVertices+':'+totalEdges);
+   var group=new THREE.Group();group.name='SHA-pinned source boundary components · runtime-coordinate verified';
+   verified.forEach(function(item){
+    var geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(item.positions,3));geometry.computeBoundingSphere();
+    var material=new THREE.LineBasicMaterial({color:0xffc857,transparent:true,opacity:.98,depthTest:true,depthWrite:false});
+    var lines=new THREE.LineSegments(geometry,material);lines.name='Verified source boundary · '+item.record.candidateId;lines.userData.hsaBoundaryCandidateId=item.record.candidateId;lines.userData.hsaBoundarySourceAssetId=item.record.sourceAssetId;lines.renderOrder=22;group.add(lines);
+   });
+   state.boundaryComponentGroup=group;state.boundaryComponentRecords=verified.map(function(item){return item.record.candidateId;});state.assembly.add(group);
+   root.dataset.hsaBoundaryComponentEvidenceSha=actualSha;root.dataset.hsaBoundaryComponentVerifiedCount=String(verified.length);root.dataset.hsaBoundaryComponentVerifiedVertices=String(totalVertices);root.dataset.hsaBoundaryComponentVerifiedEdges=String(totalEdges);root.dataset.hsaBoundaryComponentRuntimeFailure='';root.dataset.hsaBoundaryComponentVisible='false';root.dataset.hsaBoundaryComponentRenderedCount='0';
+   if(boundaryComponentToggle){boundaryComponentToggle.disabled=false;boundaryComponentToggle.setAttribute('aria-pressed','false');boundaryComponentToggle.textContent='Grenzkomponenten anzeigen (4)';}
+   updateBoundaryComponentOverlay();return true;
+  }catch(error){
+   root.dataset.hsaBoundaryComponentRuntimeFailure=error&&error.message?error.message:String(error);root.dataset.hsaBoundaryComponentVerifiedCount='0';root.dataset.hsaBoundaryComponentVerifiedVertices='0';root.dataset.hsaBoundaryComponentVerifiedEdges='0';
+   if(boundaryComponentToggle){boundaryComponentToggle.disabled=true;boundaryComponentToggle.title='Grenzkomponenten gesperrt: Laufzeit-Koordinatenprüfung fehlgeschlagen.';}
+   setProgress('Grenzkomponenten bleiben gesperrt: '+root.dataset.hsaBoundaryComponentRuntimeFailure);return false;
+  }
  }
  function createIntersectionWitnessOverlay(){
   if(!state.assembly||!THREE.Points||!THREE.PointsMaterial||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineLoop||!THREE.Line||!THREE.LineBasicMaterial)return false;
@@ -1157,6 +1249,7 @@ function mount(root){
   root.dataset.hsaVisibleBodySourcePartIds=JSON.stringify(actuallyVisiblePartIds);
   root.dataset.hsaVisibleBodySourcePartCount=String(actuallyVisiblePartIds.length);
   updateIntersectionWitnessOverlay();
+  updateBoundaryComponentOverlay();
  }
  function renderParts(){
   if(!partsEl)return;
@@ -1360,7 +1453,7 @@ function mount(root){
      var annotationPart=state.annotationMode==='source'?'skull':'c1_atlas';
      pickRoots=state.meshesByPart.get(annotationPart)||[];
     }else{
-     pickRoots=state.localFrameActive?[state.localSkullGroup]:state.assembly.children.filter(function(child){return child!==state.intersectionWitnessGroup;});
+     pickRoots=state.localFrameActive?[state.localSkullGroup]:state.assembly.children.filter(function(child){return child!==state.intersectionWitnessGroup&&child!==state.boundaryComponentGroup;});
     }
     var hits=raycaster.intersectObjects(pickRoots,true);
     if(hits.length){
@@ -1507,6 +1600,7 @@ function mount(root){
    root.dataset.hsaIntersectionWitnessCount='0';
    root.dataset.hsaIntersectionWitnessRuntimeBoundCount='0';
   }
+  await createBoundaryComponentOverlay();
   applyVisibility();
   if(state.loaded>0){
    try{fitCamera();}catch(error){state.failed.push({id:'assembly',path:'',message:error.message||String(error)});}
@@ -1545,6 +1639,7 @@ function mount(root){
   var button=event.target.closest('button');
   if(!button)return;
   if(button.hasAttribute('data-hsa-intersection-witnesses')){setIntersectionWitnessOverlayEnabled(!state.intersectionWitnessVisible);return;}
+  if(button.hasAttribute('data-hsa-boundary-components')){setBoundaryComponentOverlayEnabled(!state.boundaryComponentVisible);return;}
   if(button.hasAttribute('data-hsa-witness-focus')){focusIntersectionWitness(witnessFocusSelect&&witnessFocusSelect.value);return;}
   if(button.hasAttribute('data-hsa-witness-focus-clear')){clearIntersectionWitnessFocus(true);setProgress('Paarfokus beendet. Die vorherigen Region-Layer und die vollständige Körperrahmen-Ansicht sind wieder aktiv.');return;}
   if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;if(!landmarkEditor.hidden)regionalLandmarkEditor.hidden=true;return;}
