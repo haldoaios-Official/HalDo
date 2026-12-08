@@ -4,7 +4,7 @@
 
 **Two source pipelines are technically loadable in their own viewers. A shared anatomical coordinate registration between them is NOT established. No cross-source transform is approved.**
 
-This audit records the code and CI evidence for PR #99 head `b723a2638d0f4d7b0b7c2f4fdf4dd17ac63a641f` (tested in the PR merge checkout), plus pinned upstream provenance. It is a technical source review, not an anatomical or clinical certification.
+This audit records the code and CI evidence for PR #99. The latest code verification is for head `a2b32f8da330b5a1740c55fdadaf3790dbcdf63b` against base `68b52bf6d28190fb8d7da317d83b81019a4c9315`; the PR remains open and Draft. The 08.12.2026 workflow runs tested the PR merge checkout `f8d74e2dab01b301771b7ac2dbc116fe1cb3403c`. This is a technical source review, not an anatomical or clinical certification.
 
 ## 1. Source A — assembled 179-GLB bone reference
 
@@ -83,10 +83,10 @@ The isolated `HalDo/apps/anatomy/models/human-atlas/atlas.json` now carries `coo
 This records the already-applied BodyParts3D conversion only. `transformApplied: true` prevents a second conversion; `registrationTarget: null` and the required status prevent the metadata from being mistaken for a transform to the 179-GLB skeleton. The adapter validates the schema, axes, units, all 16 matrix entries against the pinned BodyParts3D 4.0 conversion, the exact source revision and the exact converter expression. Tests reject a mathematically affine but source-inconsistent matrix, a mismatched revision or converter, a malformed matrix, and a status that claims `registered-to-179-glb`. The handedness declaration remains unverified. This is a staged C1 package contract, not a new measurement of anatomical landmarks and not proof of a shared coordinate frame.
 ## 3. What the current PR #99 CI proves — 08.12.2026
 
-The current PR #99 head is `b723a2638d0f4d7b0b7c2f4fdf4dd17ac63a641f` (base `main`, not merged; PR remains Draft). Both required workflows completed successfully against the PR merge checkout `9b68078a21d3b65ca1f234cb43fee78d619c799b`:
+The latest PR #99 code head is `a2b32f8da330b5a1740c55fdadaf3790dbcdf63b` (base `main` at `68b52bf6d28190fb8d7da317d83b81019a4c9315`; PR remains open, Draft and unmerged). Both required workflows completed successfully against PR merge checkout `f8d74e2dab01b301771b7ac2dbc116fe1cb3403c`:
 
-- [Human-Atlas source manifest contract run #47964025031](https://github.com/haldoaios-Official/HalDo/actions/runs/47964025031)
-- [HalDo App Inventory / A–Z contract run #47964025036](https://github.com/haldoaios-Official/HalDo/actions/runs/47964025036)
+- [Human-Atlas source manifest contract run #47975755138](https://github.com/haldoaios-Official/HalDo/actions/runs/47975755138)
+- [HalDo App Inventory / A–Z contract run #47975755488](https://github.com/haldoaios-Official/HalDo/actions/runs/47975755488)
 
 The source-manifest contract reports:
 
@@ -108,6 +108,12 @@ The current Chromium Anatomy regression reports **27/27 checks passed** and veri
 - female pregnancy reference group loading; switching local GLBs; visible rejection of an invalid GLB and recovery with a valid model; no uncaught page errors.
 
 The A–Z workflow also passed the assembled skeleton browser: **179/179 local GLB parts loaded** with source-space transforms retained, plus search, selection, isolation, region visibility and camera reset. Its other independent browser checks include System Center (10/10), Jarvis (9/9), AI Memory (10/10) and Foto-Galerie Pro (10/10). The registry contract reports 91 unique registered apps; this is not app-by-app acceptance of all 91 apps.
+
+The same A–Z run confirms the registry and launcher contracts: 91 registered apps, 26 categories, 134/134 configured references, 91/91 visible placements and zero registry apps without a category. A separate release-evidence gate remains intentionally conservative: 0 apps fully accepted, 3 partially browser-tested and 88 awaiting app-specific acceptance; 43 unresolved planned/orphan raw references are not displayed. Passing the registry contract therefore does not mean all 91 apps are functionally complete.
+
+The regional geometry audit now handles regular accessors, sparse accessors and `KHR_draco_mesh_compression` with a real Draco decoder. It successfully decodes and validates the actual triangle geometry in all 20 exact catalog-pinned GLBs listed by the pelvis/hip, shoulder-girdle and lower-extremity plan. The check verifies non-empty decoded geometry, finite vertex positions, valid triangle indices and agreement with per-primitive accessor bounds (using a quantization-aware tolerance for Draco data). This is mesh-integrity evidence only: it does not identify a clinical landmark or infer a joint centre.
+
+The same test pins all 20 asset paths, byte lengths and Git blob SHAs against the skeleton catalog and verifies that all 36 candidate landmarks remain `coordinate: null`, with no measurement method, mesh annotation or reviewer. The plan status stays `annotation_pending_no_coordinates_or_registration`, `applicationAllowed` remains false and no transform is solved or applied. Manual mesh annotation and independent anatomical review are still required.
 
 The male nervous-system manifest count is 139 parts. The current browser run confirms that the complete male nervous system loads with SHA-256 verification; the separate 139 count comes from the pinned manifest contract, not from an independent claim that all 139 structures have been individually reviewed anatomically.
 
