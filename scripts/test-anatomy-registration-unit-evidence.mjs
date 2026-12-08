@@ -1883,15 +1883,23 @@ console.log('LOCAL TOPOLOGY LIMIT: shared POSITION-index edges establish mesh ad
 console.log('SCREEN LIMIT: intersection witness coordinates are computed points on actual decoded source triangles under stored node transforms; they are geometric collision witnesses only, not anatomical landmark coordinates or centres. The full-mesh triangle-to-triangle minimum does not identify the anatomical articular patches or prove clinical articulation. The vertex-to-triangle value remains a sampled upper bound. No solver coordinates, corrections or transforms are generated or applied.');
 
 const regionIds=new Set();
+const landmarkIds=new Set();
 let candidateCount=0;
 for(const region of regionalPlan.regions){
   assert.ok(!regionIds.has(region.id),'Regional plan IDs must be unique.');
   regionIds.add(region.id);
   assert.equal(region.status,'awaiting_manual_mesh_annotation');
+  assert.equal(region.candidateOnly,true,'Regional groups must remain explicitly candidate-only.');
   for(const landmark of region.landmarks){
     candidateCount++;
-    assert.ok(plannedAssetIds.has(landmark.assetId),'Landmark asset must be source-pinned.');
-    assert.equal(landmark.coordinate,null,'No unmeasured coordinate may be fabricated.');
+    assert.equal(typeof landmark.id,'string','Every regional landmark needs a stable ID.');
+    assert.ok(landmark.id.trim().length>0,'Regional landmark IDs must not be blank.');
+    assert.ok(!landmarkIds.has(landmark.id),'Regional landmark IDs must be globally unique: '+landmark.id);
+    landmarkIds.add(landmark.id);
+    assert.equal(typeof landmark.definition,'string','Every candidate needs an explicit definition boundary.');
+    assert.ok(landmark.definition.trim().length>0,'Candidate definitions must not be blank: '+landmark.id);
+    assert.ok(plannedAssetIds.has(landmark.assetId),'Landmark asset must be source-pinned: '+landmark.id);
+    assert.equal(landmark.coordinate,null,'No unmeasured coordinate may be fabricated: '+landmark.id);
     assert.equal(landmark.measurementMethod,null);
     assert.equal(landmark.meshEvidence,null);
     assert.equal(landmark.reviewer,null);
@@ -1900,6 +1908,7 @@ for(const region of regionalPlan.regions){
 }
 assert.deepEqual([...regionIds].sort(),['lower-extremity-joints','pelvis-and-hip','shoulder-girdle']);
 assert.equal(candidateCount,36);
+assert.equal(landmarkIds.size,36,'All 36 regional candidate IDs must be unique.');
 assert.equal(regionalPlan.safeguards.allCoordinatesMustRemainNullUntilMeasured,true);
 assert.equal(regionalPlan.safeguards.noTransformMayBeSolvedOrAppliedFromThisPlan,true);
 assert.equal(regionalPlan.safeguards.expertReviewRequired,true);
