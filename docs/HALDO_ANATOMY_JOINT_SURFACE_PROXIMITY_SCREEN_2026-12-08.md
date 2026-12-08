@@ -306,3 +306,56 @@ Für jeden der vier Schnittzeugen berechnet der Audit den Punkt auf der Quellkan
 Zusätzlich ist für jeden der vier Fälle das Vorhandensein der vier Viewer-Primitiven vertraglich geprüft: zwei Dreieckkonturen, die Schnittkante und der bildschirmfeste Locator. Die Sichtbarkeit muss im gemeinsamen Körperrahmen funktionieren und beim Wechsel in den separaten, nicht registrierten Schädel-Quellraum auf null zurückgehen. Der CI-Test prüft den Szenengraphen und die Zustandsübergänge; er ist keine klinische oder anatomische Bestätigung der Gelenkflächen.
 
 Die vier Konturpaare bleiben geometrische Vollmesh-Schnittzeugen. Eine fachliche Aussage, dass sie auf den richtigen artikulierenden Oberflächen liegen, ist weiterhin offen.
+
+
+## Nachtrag 2026-12-08 — lokale Dreiecks-Topologie der vier Schnittzeugen
+
+**Code-Commit:** `cf8ee6352f851a4f8fbf8366030c328ab818709f`  
+**A–Z-CI:** [Run 48128955425](https://github.com/haldoaios-Official/HalDo/actions/runs/48128955425), Job `147699576255`, Schritt 19 „Verify normative glTF meter units against exact anatomy GLBs“ — **success**. Der Job lief vollständig erfolgreich durch; Schritt 22 Anatomie-Browser und Schritt 23 zusammengesetzter Skelett-Browser sind ebenfalls **success**. Der GitHub-Pages-Anatomie-Smoke-Test ist im PR-Lauf weiterhin push-only und wurde übersprungen.
+
+### Verfahren
+
+Die neue Prüfung erweitert den existierenden vollständigen Dreieck-Screen, ohne dessen Quellmeshes zu verändern. Für jeden der vier exakten Schnittzeugen werden beide Quell-Dreiecke erneut anhand der dekodierten POSITION-Indizes ausgewertet. Kanten-Nachbarschaft wird ausschließlich über gemeinsam verwendete POSITION-Indizes innerhalb derselben GLB-Node-, Mesh- und Primitive-Instanz gebildet. Gleiche lokale Indexnummern in einem anderen Primitive oder Node erzeugen keine künstliche Verbindung.
+
+Für das Kantendreieck und das Gegenflächendreieck werden jeweils ausgewertet:
+- exakte Node-/Mesh-/Primitive-Identität und die drei dekodierten POSITION-Indizes;
+- Flächeninhalt, Kantenlängen, normalisierte Dreiecksqualität und Normalenrichtung aus den gespeicherten, node-transformierten Vertexkoordinaten;
+- edge-connected 1-Ring (Zieldreieck plus direkt über Kanten angrenzende Dreiecke) und 2-Ring;
+- Rand-, zweifach-manifold und non-manifold Kanten, degenerierte und doppelte Dreiecke in diesen Ringen;
+- Normalenwinkel zwischen dem Zieldreieck und seinen direkten Kanten-Nachbarn sowie der Winkel zwischen den beiden Schnittzeugen-Dreiecken.
+
+Die Normalen folgen der gespeicherten Vertexreihenfolge nach Anwendung der vorhandenen GLB-Node-Transformation. Negative Determinanten bleiben erhalten; es wird weder die Händigkeit korrigiert noch eine neue Transformation geschätzt.
+
+### Ergebnisse
+
+| Schnittzeuge | Kantendreieck / gewählte Kante | Kantenstatus | Kantendreieck 1-/2-Ring | Randkanten 1-/2-Ring | Gegenflächendreieck | Gegenfläche 1-/2-Ring | Normalenwinkel: orientiert / akut |
+|---|---|---|---:|---:|---|---:|---:|
+| Links proximal tibiofibular | left_tibia / 307 / 2 | **Randkante, Valenz 1** | 3 / 6 | 2 / 2 | left_fibula / 22 | 4 / 9 | 121,994° / 58,006° |
+| Rechts proximal tibiofibular | right_tibia / 307 / 2 | **Randkante, Valenz 1** | 3 / 6 | 2 / 2 | right_fibula / 22 | 4 / 9 | 121,994° / 58,006° |
+| Links Sprunggelenk | left_talus / 950 / 0 | Zweifach-manifold, Valenz 2 | 4 / 9 | 1 / 2 | left_tibia / 305 | 4 / 10 | 161,905° / 18,095° |
+| Rechts Sprunggelenk | right_talus / 819 / 1 | Zweifach-manifold, Valenz 2 | 3 / 7 | 1 / 2 | right_tibia / 305 | 4 / 10 | 166,504° / 13,496° |
+
+Die Ringzahlen enthalten das jeweilige Zieldreieck. In allen acht Zieldreiecken und ihren geprüften 1-/2-Ringen wurden **keine degenerierten oder doppelten Dreiecke und keine non-manifold Kanten** gefunden. Die Randkanten in den Ring-Summen sind echte, im gesamten jeweiligen Node-/Mesh-/Primitive-Bestand nur einmal inzidente Kanten.
+
+Die Zieldreiecksflächen (Kantendreieck / Gegenfläche) betragen:
+- Proximales Tibiofibular, links und rechts: **41,994 / 116,302 mm²**; normalisierte Qualität **0,369 / 0,267**.
+- Sprunggelenk links: **8,945 / 103,118 mm²**; normalisierte Qualität **0,625 / 0,910**.
+- Sprunggelenk rechts: **4,879 / 103,118 mm²**; normalisierte Qualität **0,746 / 0,910**.
+
+Die Normalenabweichung des Kantendreiecks zu seinen direkten Nachbardreiecken lag je nach Stelle zwischen **3,20° und 30,67°** (Tibia/Fibula proximal), **3,94° und 14,98°** (linker Talus) sowie **5,71° und 12,22°** (rechter Talus). Bei den Gegenflächen lag sie zwischen **7,04° und 74,06°** für die Fibula-Dreiecke und **1,02° und 19,91°** für die Tibia-Dreiecke. Das sind lokale Mesh-Facettenwinkel, keine klinischen Winkelmessungen.
+
+### Wesentlicher Befund und Interpretation
+
+**Beide proximalen Tibiofibular-Zeugen schneiden eine Randkante des jeweiligen Tibia-Meshes.** Die ausgewählte Kante von `left_tibia` Dreieck 307 und `right_tibia` Dreieck 307 hat jeweils nur ein inzidentes Dreieck (Valenz 1). Die gegenüberliegenden Fibula-Dreiecke 22 besitzen dagegen drei zweifach-manifold Kanten. Damit liegt dieser geometrische Kontakt auf einer offenen Mesh-Randkante der Tibia, nicht auf einer vollständig von zwei Dreiecken getragenen inneren Kante. Das ist ein wichtiger Hinweis auf eine offene oder begrenzte Quelloberfläche und schwächt die Interpretation dieses Vollmesh-Schnittpunkts als Gelenkkontakt zusätzlich. Es beweist weder einen Modellfehler noch eine bestimmte anatomische Ursache.
+
+**Die ausgewählten Talus-Kanten beider Sprunggelenk-Zeugen sind zweifach-manifold.** Für die linke Talus-Kante von Dreieck 950 und die rechte Talus-Kante von Dreieck 819 liegen jeweils zwei inzidente Dreiecke vor. Auch die ausgewählten Tibia-Gegenflächen (Dreieck 305) sind lokal zweifach-manifold. Das belegt die lokale Kanten-Topologie der gespeicherten Meshes, nicht die anatomische Identität der artikulierenden Fläche.
+
+Die orientierten Normalenwinkel zwischen den beiden Dreiecken sind größer als 90° und ihre Normalen-Dotprodukte negativ. Die zusätzlich ausgewiesenen akuten, nicht orientierten Winkel von 58,006°, 18,095° und 13,496° ignorieren das Vorzeichen. Da die globale Außenorientierung der Meshes nicht fachlich bestätigt wurde und die linken Quellen negative Weltmatrix-Determinanten besitzen, darf daraus keine Aussage über nach außen gerichtete anatomische Flächennormalen abgeleitet werden.
+
+Die linken Mesh-Instanzen behalten ihre gespeicherte negative Weltmatrix-Determinante (`-1`); die rechten Instanzen haben `+1`. Es wurde keine Spiegelkorrektur durchgeführt. Die links/rechts ähnlichen proximalen Werte sind daher keine unabhängigen anatomischen Bestätigungen.
+
+### Freigabegrenze
+
+Dieser Nachtrag belegt die reproduzierbare lokale Index-Topologie und die Geometrie der acht konkreten Zieldreiecke samt ihren Nachbarschaften. Er grenzt die offene Tibia-Randkante der proximalen Schnittzeugen sichtbar ab. Er bestimmt **nicht**, ob eine der vier Stellen auf der anatomisch richtigen artikulierenden Fläche liegt. Eine Segmentierung von Gelenkknorpel, Gelenkfläche, Ligament oder Kapsel existiert in dieser Auswertung nicht. Keine Landmarke, Solver-Koordinate, Gelenkmitte oder Registrierung wurde daraus abgeleitet.
+
+**Status:** Lokale Dreiecks-Topologie, Normalen- und Ringprüfung: CI erfolgreich. Anatomische Gelenkflächenidentifikation und fachliche Prüfung: weiterhin offen. PR #99 bleibt Draft; kein Merge nach `main`.
