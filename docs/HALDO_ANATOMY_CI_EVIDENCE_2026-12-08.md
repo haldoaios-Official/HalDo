@@ -145,7 +145,7 @@ Der vorherige A–Z-Lauf auf `1d38f74ce647c719d454daaf14512c7764b9c265` hatte de
 
 **Geprüfter funktionaler Code-Stand (PR-Head zum Testzeitpunkt):** `5df7c389516685819381c7b08adcaf48074c3a85`  
 **Vorgänger:** `1d38f74ce647c719d454daaf14512c7764b9c265`  
-**Dokumentationsfolgecommit:** `f74a470113da384a2851f83c060453d18f49ac1b` (ändert nur diese Evidenzdatei, keinen Anwendungscode).  
+**Dokumentationsfolgeänderungen:** Nach dem geprüften Code-Stand wurden ausschließlich diese Evidenzdatei und historische Formulierungen angepasst; es wurde kein Anwendungscode verändert.  
 **PR:** [#99](https://github.com/haldoaios-Official/HalDo/pull/99), offen, Draft, nicht gemergt.
 
 ### Ergebnis: alle zehn GitHub-Actions-Läufe auf diesem PR-Head erfolgreich
@@ -170,6 +170,6 @@ Der vorherige A–Z-Lauf auf `1d38f74ce647c719d454daaf14512c7764b9c265` hatte de
 - Keine automatische Registrierung, Koordinatenkorrektur, Spiegelung oder Transformation ist freigegeben. Die 36 Landmark-Kandidaten haben weiterhin keine fachlich bestätigten Solver-Koordinaten.
 - Die technischen CI-Ergebnisse ersetzen weder fachärztliche Anatomieprüfung noch klinische Validierung oder eine vollständige App-Produktabnahme.
 
-**Aktualisierter Freigabestatus:** Alle zehn automatisierten CI-Läufe auf dem funktionalen Code-Stand `5df7c389516685819381c7b08adcaf48074c3a85` sind erfolgreich. Der aktuelle Branch-Head `f74a470113da384a2851f83c060453d18f49ac1b` enthält anschließend ausschließlich diese Dokumentationskorrektur und ändert keinen Anwendungscode; dafür wurden durch die Workflow-Pfadfilter keine neuen Läufe gestartet. PR #99 bleibt Draft und nicht gemergt; `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung dieses PR-Heads und keine anatomische Fachfreigabe behauptet.
+**Aktualisierter Freigabestatus:** Alle zehn automatisierten CI-Läufe auf dem funktionalen Code-Stand `5df7c389516685819381c7b08adcaf48074c3a85` sind erfolgreich. Die nachfolgenden Branch-Commits enthalten ausschließlich Dokumentationskorrekturen in dieser Evidenzdatei und ändern keinen Anwendungscode; dafür wurden durch die Workflow-Pfadfilter keine neuen Läufe gestartet. PR #99 bleibt Draft und nicht gemergt; `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung dieses PR-Heads und keine anatomische Fachfreigabe behauptet.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
