@@ -3488,12 +3488,27 @@ HalDo.Chat = (() => {
         </div>
       </div>
     `;
-    HalDo.Win.open('🤖 HalDo AI', html, { w: 420, h: 620 });
-    setTimeout(() => {
-      const c = document.getElementById('avatar-canvas');
+    currentWindowId = HalDo.Win.open('🤖 HalDo AI', html, { w: 420, h: 620 });
+    const initializeChatWindow = (attempt = 0) => {
+      const chatWindow = currentWindowId ? document.getElementById(currentWindowId) : null;
+      const chatBody = chatWindow && chatWindow.querySelector('.win-body, .win-body-pro');
+      const log = chatBody && chatBody.querySelector('#chat-log');
+      const input = chatBody && chatBody.querySelector('#chat-input');
+      const send = chatBody && chatBody.querySelector('#chat-send');
+      const mic = chatBody && chatBody.querySelector('#chat-mic');
+      if (!chatWindow || !chatWindow.isConnected || !chatBody || !log || !input || !send || !mic) {
+        if (attempt < 12) {
+          setTimeout(() => initializeChatWindow(attempt + 1), 50);
+        } else {
+          console.warn('[HalDo Chat] Fensterinhalt konnte nach mehreren Versuchen nicht initialisiert werden.');
+        }
+        return;
+      }
+
+      const c = chatBody.querySelector('#avatar-canvas');
       if (c && HalDo.Avatar) HalDo.Avatar.init(c);
 
-      const modeBtn = document.getElementById('avatar-mode-btn');
+      const modeBtn = chatBody.querySelector('#avatar-mode-btn');
       if (modeBtn) {
         modeBtn.onclick = () => {
           const m = HalDo.Avatar.getMode ? HalDo.Avatar.getMode() : 'human';
@@ -3503,17 +3518,14 @@ HalDo.Chat = (() => {
         };
       }
 
-      const log = document.getElementById('chat-log');
-      const input = document.getElementById('chat-input');
-      const send = document.getElementById('chat-send');
-      const mic = document.getElementById('chat-mic');
-
       const addMsg = (text, who) => {
+        if (!log.isConnected) return false;
         const m = document.createElement('div');
         m.className = 'msg ' + who;
         m.textContent = text;
         log.appendChild(m);
         log.scrollTop = log.scrollHeight;
+        return true;
       };
 
       addMsg('Hallo Bruder! Ich bin HalDo AI. Frag mich über Êzîdî, Wetter, Fahrschule, Blitzer, Navigation, oder sag einfach "Hi HalDo". 🦚', 'ai');
@@ -3551,7 +3563,8 @@ HalDo.Chat = (() => {
           };
         } catch(e) {}
       }
-    }, 100);
+    };
+    setTimeout(() => initializeChatWindow(), 100);
   };
 
   return { open, speak };
