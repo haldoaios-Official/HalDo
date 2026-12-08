@@ -278,7 +278,7 @@ try{
   if(/Patch-Rohpunkte: 2/.test(await root.locator('[data-hsa-regional-summary]').innerText())){regionalSecondCaptured=true;break;}
  }
  assert.ok(regionalSecondCaptured,'A second distinct real canvas hit must be found on left_coxal while patch mode remains active.');
- assert.ok(await root.locator('[data-hsa-regional-status]').innerText().includes('Patch-Rohpunkt 2 gespeichert'),
+ assert.ok((await root.locator('[data-hsa-regional-status]').innerText()).includes('Patch-Rohpunkt 2 gespeichert'),
   'Patch mode must remain active and accept a second independently captured surface point.');
  await root.locator('[data-hsa-regional-cancel]').click();
  await page.waitForFunction(()=>!document.querySelector('.hsa-root')?.dataset.hsaRegionalAnnotationMode,null,{timeout:10000});
