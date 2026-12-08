@@ -9,7 +9,7 @@
 - Test-Commit für die untenstehenden Geometrie- und Schnittzeugen-Ergebnisse: 68a09dcdbd2a50954fdc2b744bd93655e2d39f0d
 - Folge-Commit für unabhängige Rückrechnung jedes Schnittzeugen auf Quellkante und Gegenfläche: b4a9fc7d080b8442c6b7022bc346c0b1ada89aa5 (neue CI-Wiederholung wird separat geprüft)
 - Basis von main: 68b52bf6d28190fb8d7da317d83b81019a4c9315
-- A–Z-GitHub-Actions-Lauf: [#827 / Run 47991025110](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025110) – Job-Ergebnis success, 32/32 Schritte abgeschlossen.
+- A–Z-GitHub-Actions-Lauf: [#828 / Run 47991025110](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025110) – Job-Ergebnis success, 32/32 Schritte abgeschlossen.
 - Human-Atlas-GitHub-Actions-Lauf: [#183 / Run 47991025093](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025093) – Job-Ergebnis success, alle 12 Schritte erfolgreich.
 - Ausführender Geometrie-Audit: scripts/test-anatomy-registration-unit-evidence.mjs
 - Regionaler Beobachtungsplan: models/registration/adult-male-regional-joint-landmark-plan.json
@@ -52,7 +52,7 @@ Der CI-Test prüft zusätzlich:
 
 Die Berechnung ist damit ein geometrisches Minimum für die dekodierten vollständigen Dreiecksoberflächen unter den gespeicherten Quelltransformationen, innerhalb der Gleitkomma-Präzision. Sie identifiziert nicht, welche Dreiecke die anatomisch richtigen Gelenkflächen darstellen.
 
-## Ergebnisse aus A–Z-Lauf #827
+## Ergebnisse aus A–Z-Lauf #828
 
 Alle Werte sind in Millimetern umgerechnet. Die AABB-Untergrenze beträgt bei allen 18 Paaren 0,000 mm – sämtliche umschließenden Boxen überlappen.
 
@@ -98,7 +98,7 @@ Die Sprunggelenk-Zeugen sind nicht exakt spiegelbildlich: X, Y und Z unterscheid
 
 Diese Schnittpunktkoordinaten sind ausschließlich geometrische Beweise, dass die konkrete Quellkante das konkrete transformierte Gegen-Dreieck schneidet. Sie sind **keine anatomischen Landmarken**, keine Gelenkzentren und keine Messung der tatsächlichen Gelenkflächen. Es wurde keine Solver-Koordinate befüllt.
 
-Der Folge-Commit b4a9fc7d080b8442c6b7022bc346c0b1ada89aa5 ergänzt einen Rückrechnungstest. Der Test sucht die zwei tatsächlichen Quell-Dreiecke anhand Mesh-ID und Dreiecksindex erneut auf, rekonstruiert den Punkt aus Kanten-Parameter und baryzentrischen Gegenflächengewichten und fordert eine Übereinstimmung innerhalb von 1e-9 m. Diese zusätzliche Assertion ist erst nach erfolgreicher CI-Wiederholung als bestätigt anzusehen.
+Der Folge-Commit b4a9fc7d080b8442c6b7022bc346c0b1ada89aa5 ergänzt einen Rückrechnungstest. Er löst die beiden tatsächlichen Quell-Dreiecke anhand Mesh-ID und Dreiecksindex erneut auf, rekonstruiert den Punkt aus Kanten-Parameter und baryzentrischen Gegenflächengewichten und fordert eine Übereinstimmung innerhalb von 1e-9 m. In A–Z-Lauf #829 / Run 47992107691 ist Schritt 18 „Test fail-closed rigid anatomical landmark registration“ bereits mit success abgeschlossen; der vollständige Chromium- und Inventarlauf war beim letzten Abruf noch im Schritt 22. Der Human-Atlas-Wiederholungslauf #184 / Run 47992107720 war ebenfalls noch in der Chromium-Regressionsstufe. Die Rückrechnung selbst ist somit im A–Z-Lauf nachweislich durchgelaufen; die vollständigen CI-Läufe werden getrennt weiterverfolgt.
 
 ## Interpretation der vier Nullabstände
 
@@ -110,9 +110,9 @@ Bei den übrigen 14 Paaren ergab die vollständige Dreiecksuche einen positiven 
 
 ## Browser- und CI-Nachweise
 
-### A–Z-Lauf #827 – erfolgreich
+### A–Z-Lauf #828 – erfolgreich
 
-[Run #827 / 47991025110](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025110) wurde mit success abgeschlossen: 32/32 Workflow-Schritte, keine fehlgeschlagenen Prüfschritte.
+[Run #828 / 47991025110](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025110) wurde mit success abgeschlossen: 32/32 Workflow-Schritte, keine fehlgeschlagenen Prüfschritte.
 
 Bestätigte Regressionen:
 - Safe Math: 7/7
