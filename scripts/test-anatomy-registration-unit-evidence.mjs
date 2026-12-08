@@ -743,7 +743,7 @@ function pointTriangleDistanceSq(p,a,b,c){
   const areaSq=cross.reduce((sum,value)=>sum+value*value,0);
   const abSq=ab.reduce((sum,value)=>sum+value*value,0);
   const acSq=ac.reduce((sum,value)=>sum+value*value,0);
-  const bcSq=c.reduce((sum,value)=>sum+(value-b[i])**2,0);
+  const bcSq=c.reduce((sum,value,index)=>sum+(value-b[index])**2,0);
   const areaScale=Math.max(abSq*acSq,acSq*bcSq,bcSq*abSq);
   if(areaScale===0||areaSq<=Number.EPSILON*64*areaScale){
     return Math.min(
