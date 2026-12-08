@@ -470,7 +470,9 @@ function mount(root){
   };
   observation.surfaceSamples.push(sample);
   observation.rawSurfaceHitCoordinate=coordinate;
-  observation.measurementType='single_surface_hit_not_center_or_centroid';
+  observation.measurementType=state.regionalPatchCaptureActive?
+   'multi_point_surface_sampling_not_patch_center_or_centroid':
+   'single_surface_hit_not_center_or_centroid';
   observation.meshUuid=String(mesh.uuid||'');
   observation.meshName=String(mesh.name||'unnamed');
   observation.capturedAt=stamp;
