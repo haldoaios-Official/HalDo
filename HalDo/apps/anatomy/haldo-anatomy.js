@@ -334,7 +334,13 @@
 
       function clearAtlasPartSelection(state){
         if(state?.atlasSelectedMesh){
+          const selectedMaterial=state.atlasSelectedMesh.material;
           state.atlasSelectedMesh.material=state.atlasBaseMaterial;
+          if(selectedMaterial&&selectedMaterial!==state.atlasBaseMaterial){
+            // Selection clones share textures with the base material; dispose
+            // only the clone to avoid leaking GPU material objects on repeated selection.
+            selectedMaterial.dispose?.();
+          }
           state.atlasSelectedMesh=null;
         }
         if(state)state.selectedAtlasPart=null;
