@@ -195,6 +195,32 @@ try{
   'All four runtime-coordinate-verified boundary components must render when explicitly enabled.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-ankle-candidate','left-proximal-tibiofibular-candidate','right-ankle-candidate','right-proximal-tibiofibular-candidate'].sort());
+ const footRegion=root.locator('[data-hsa-region="foot"]');
+ const legRegion=root.locator('[data-hsa-region="leg"]');
+ await footRegion.uncheck();
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'2',
+  'Hiding the foot layer must hide both talus boundary components while retaining the two tibial components.');
+ assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
+  ['left-proximal-tibiofibular-candidate','right-proximal-tibiofibular-candidate'].sort());
+ await legRegion.uncheck();
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
+  'Hiding the leg layer as well must hide every source boundary component.');
+ await footRegion.check();
+ await legRegion.check();
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
+  'Restoring the foot and leg layers must restore all four boundary components.');
+
+ const leftTibia=root.locator('[data-hsa-part="left_tibia"]');
+ await leftTibia.click();
+ await root.locator('[data-hsa-isolate]').click();
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'1',
+  'Isolating left_tibia must display only its source boundary component.');
+ assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')),
+  ['left-proximal-tibiofibular-candidate']);
+ await root.locator('[data-hsa-show-all]').click();
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
+  'Show-all must restore all four verified boundary components after isolation.');
+
  await boundaryToggle.click();
  assert.equal(await boundaryToggle.getAttribute('aria-pressed'),'false');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
