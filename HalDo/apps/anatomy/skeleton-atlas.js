@@ -310,7 +310,7 @@ function mount(root){
    state.regionalLandmarks=landmarks;
    state.regionalObservations=landmarks.map(function(item){
     var asset=plan.assets.find(function(entry){return entry.id===item.assetId;});
-    return {landmarkId:item.id,assetId:item.assetId,assetPath:asset.path,assetGitBlobSha:asset.gitBlobSha,coordinateFrame:asset.coordinateFrame,unitStatement:plan.sourceSnapshot.unitStatement,unitEvidenceUrl:plan.sourceSnapshot.unitEvidenceUrl,rawSurfaceHitCoordinate:null,measurementType:null,meshUuid:null,meshName:null,capturedAt:null,evidence:null};
+    return {landmarkId:item.id,assetId:item.assetId,assetPath:asset.path,assetGitBlobSha:asset.gitBlobSha,coordinateFrame:asset.coordinateFrame,unitStatement:plan.sourceSnapshot.unitStatement,unitEvidenceUrl:plan.sourceSnapshot.unitEvidenceUrl,rawSurfaceHitCoordinate:null,measurementType:null,meshUuid:null,meshName:null,capturedAt:null,triangleWitness:null,evidence:null};
    });
    renderRegionalLandmarkEditor();
    return true;
@@ -360,36 +360,95 @@ function mount(root){
   if(regionalCaptureButton)regionalCaptureButton.disabled=false;
   setRegionalLandmarkStatus('Aufnahmemodus beendet. Bereits erfasste Rohhits bleiben als Beobachtungen erhalten.',false);
  }
+ function triangleBarycentricCoordinates(point,a,b,c){
+  var ab=b.clone().sub(a),ac=c.clone().sub(a),ap=point.clone().sub(a);
+  var d00=ab.dot(ab),d01=ab.dot(ac),d11=ac.dot(ac);
+  var d20=ap.dot(ab),d21=ap.dot(ac);
+  var denominator=d00*d11-d01*d01;
+  var scale=d00*d11;
+  if(!Number.isFinite(denominator)||!Number.isFinite(scale)||scale<=0||
+   Math.abs(denominator)<=Number.EPSILON*64*scale)return null;
+  var v=(d11*d20-d01*d21)/denominator;
+  var w=(d00*d21-d01*d20)/denominator;
+  var result=[1-v-w,v,w];
+  if(!result.every(function(value){return Number.isFinite(value)&&value>=-1e-6&&value<=1+1e-6;}))return null;
+  return result;
+ }
  function captureRegionalLandmarkIntersection(mesh,hit){
   var item=selectedRegionalLandmark();
   var activeId=state.regionalAnnotationCaptureLandmarkId;
   if(!item||!activeId||item.id!==activeId){setRegionalLandmarkStatus('Ausgewählte Landmarke und aktiver Aufnahmemodus stimmen nicht überein; Treffer verworfen.',true);return;}
   if(!mesh||!mesh.userData||mesh.userData.hsaPartId!==item.assetId){setRegionalLandmarkStatus('Falsches Mesh getroffen. Erwartet wird ausschließlich '+item.assetId+'; Treffer verworfen.',true);return;}
   if(mesh.userData.hsaCoordinateFrame==='local-unregistered'||!state.assembly){setRegionalLandmarkStatus('Der gemeinsame Körper-Quellrahmen ist nicht aktiv; Treffer verworfen.',true);return;}
+  if(!hit||!hit.point||!hit.face||!Number.isInteger(hit.faceIndex)){setRegionalLandmarkStatus('Raycaster lieferte keine reproduzierbare Dreiecksidentität; Treffer verworfen.',true);return;}
+  var positionAttribute=mesh.geometry&&mesh.geometry.attributes&&mesh.geometry.attributes.position;
+  var face=hit.face;
+  var vertexIndices=[face.a,face.b,face.c];
+  if(!positionAttribute||!vertexIndices.every(function(index){return Number.isInteger(index)&&index>=0&&index<positionAttribute.count;})){
+   setRegionalLandmarkStatus('Das getroffene Mesh-Dreieck kann nicht auf seine Positionsvertices zurückgeführt werden; Treffer verworfen.',true);return;
+  }
+  var asset=state.regionalPlan.assets.find(function(entry){return entry.id===item.assetId;});
+  var nodePath=mesh.userData.hsaSourceNodePath;
+  if(!asset||! /^[0-9a-f]{40}$/.test(asset.gitBlobSha)||typeof nodePath!=='string'||!nodePath){
+   setRegionalLandmarkStatus('Exakte GLB-SHA oder stabile Quell-Node-Pfadidentität fehlt; Treffer verworfen.',true);return;
+  }
   state.assembly.updateMatrixWorld(true);
+  mesh.updateMatrixWorld(true);
   var coordinate=state.assembly.worldToLocal(hit.point.clone()).toArray();
   if(coordinate.length!==3||!coordinate.every(Number.isFinite)){setRegionalLandmarkStatus('Raycaster lieferte keine endlichen Koordinaten; Treffer verworfen.',true);return;}
+  var triangleSourceCoordinates=vertexIndices.map(function(index){
+   var vertex=new THREE.Vector3().fromBufferAttribute(positionAttribute,index);
+   mesh.localToWorld(vertex);
+   return state.assembly.worldToLocal(vertex).toArray();
+  });
+  if(!triangleSourceCoordinates.every(function(point){return point.length===3&&point.every(Number.isFinite);})){
+   setRegionalLandmarkStatus('Quell-Dreiecksvertices sind nicht endlich; Treffer verworfen.',true);return;
+  }
+  var coordinateVector=new THREE.Vector3().fromArray(coordinate);
+  var triangleVectors=triangleSourceCoordinates.map(function(point){return new THREE.Vector3().fromArray(point);});
+  var barycentric=triangleBarycentricCoordinates(coordinateVector,triangleVectors[0],triangleVectors[1],triangleVectors[2]);
+  if(!barycentric){setRegionalLandmarkStatus('Baryzentrische Rückrechnung des getroffenen Dreiecks ist degeneriert oder inkonsistent; Treffer verworfen.',true);return;}
+  var reconstructedCoordinate=coordinate.map(function(_,axis){
+   return barycentric[0]*triangleSourceCoordinates[0][axis]+
+    barycentric[1]*triangleSourceCoordinates[1][axis]+
+    barycentric[2]*triangleSourceCoordinates[2][axis];
+  });
+  var reconstructionResidualM=Math.hypot.apply(null,coordinate.map(function(value,axis){return value-reconstructedCoordinate[axis];}));
+  if(!Number.isFinite(reconstructionResidualM)||reconstructionResidualM>1e-7){
+   setRegionalLandmarkStatus('Dreiecks-Rückrechnung überschreitet 1e-7 m; Treffer verworfen.',true);return;
+  }
   var observation=regionalObservationFor(item.id);
   if(!observation){setRegionalLandmarkStatus('Beobachtungsdatensatz fehlt; Treffer verworfen.',true);return;}
   var stamp=new Date().toISOString();
+  var triangleWitness={
+   schemaVersion:1,
+   meshNodePath:nodePath,
+   faceIndex:hit.faceIndex,
+   vertexIndices:vertexIndices,
+   vertexCoordinatesSourceFrame:triangleSourceCoordinates,
+   barycentricCoordinates:barycentric,
+   reconstructedCoordinate:reconstructedCoordinate,
+   reconstructionResidualM:reconstructionResidualM
+  };
   observation.rawSurfaceHitCoordinate=coordinate;
   observation.measurementType='single_surface_hit_not_center_or_centroid';
   observation.meshUuid=String(mesh.uuid||'');
   observation.meshName=String(mesh.name||'unnamed');
   observation.capturedAt=stamp;
-  observation.evidence='Interactive Three.js Raycaster triangle-surface intersection; asset='+item.assetId+'; meshUuid='+String(mesh.uuid||'')+'; meshName='+String(mesh.name||'unnamed')+'; coordinate conversion=state.assembly.worldToLocal; coordinateFrame='+state.catalog.profile.coordinateFrame+'; unitStatement='+state.regionalPlan.sourceSnapshot.unitStatement+'; unitEvidenceUrl='+state.regionalPlan.sourceSnapshot.unitEvidenceUrl+'; raw surface hit only, not a landmark centre, surface centroid or joint centre.';
+  observation.triangleWitness=triangleWitness;
+  observation.evidence='Interactive Three.js Raycaster triangle-surface intersection; asset='+item.assetId+'; assetGitBlobSha='+asset.gitBlobSha+'; sourceNodePath='+nodePath+'; faceIndex='+hit.faceIndex+'; vertexIndices='+JSON.stringify(vertexIndices)+'; meshUuid='+String(mesh.uuid||'')+'; meshName='+String(mesh.name||'unnamed')+'; coordinate conversion=state.assembly.worldToLocal; barycentric reconstruction residual='+reconstructionResidualM+' m; coordinateFrame='+state.catalog.profile.coordinateFrame+'; unitStatement='+state.regionalPlan.sourceSnapshot.unitStatement+'; unitEvidenceUrl='+state.regionalPlan.sourceSnapshot.unitEvidenceUrl+'; raw surface hit only, not a landmark centre, surface centroid or joint centre.';
   state.regionalAnnotationCaptureLandmarkId=null;
   delete root.dataset.hsaRegionalAnnotationMode;
   if(regionalCancelButton)regionalCancelButton.disabled=true;
   if(regionalCaptureButton)regionalCaptureButton.disabled=false;
   if(regionalCaptureButton)regionalCaptureButton.textContent='Oberflächenpunkt erneut erfassen';
   renderRegionalLandmarkSummary();
-  setRegionalLandmarkStatus('Rohhit gespeichert: '+item.id+' · '+pointLabel(coordinate)+'. Dies ist ausschließlich ein Mesh-Oberflächenpunkt; keine Landmark-Mitte und keine Registrierung.',false);
+  setRegionalLandmarkStatus('Rohhit gespeichert: '+item.id+' · Face '+hit.faceIndex+' · '+pointLabel(coordinate)+'. Quell-Dreieck und baryzentrische Rückrechnung sind dokumentiert; keine Landmark-Mitte und keine Registrierung.',false);
  }
  function exportRegionalLandmarkObservations(){
   if(!state.regionalPlan)return;
   var payload={
-   schemaVersion:1,
+   schemaVersion:2,
    documentType:'haldo-regional-landmark-surface-observations',
    exportedAt:new Date().toISOString(),
    plan:JSON.parse(JSON.stringify(state.regionalPlan)),
@@ -770,6 +829,14 @@ function mount(root){
       node.userData.hsaRegion=entry.region;
       node.userData.hsaCoordinateFrame=entry.coordinateFrame||'adult_male_body_reference';
       node.userData.hsaDisplayName=displayName(entry);
+      var sourcePathSegments=[],sourcePathNode=node;
+      while(sourcePathNode&&sourcePathNode!==gltf.scene){
+       var sourcePathParent=sourcePathNode.parent;
+       if(!sourcePathParent)break;
+       sourcePathSegments.unshift(String(sourcePathParent.children.indexOf(sourcePathNode))+':'+String(sourcePathNode.name||sourcePathNode.type||'node'));
+       sourcePathNode=sourcePathParent;
+      }
+      node.userData.hsaSourceNodePath=sourcePathNode===gltf.scene?'scene/'+sourcePathSegments.join('/'):'';
       var mats=Array.isArray(node.material)?node.material:[node.material];
       mats.forEach(function(mat){if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
       state.meshes.push(node);
