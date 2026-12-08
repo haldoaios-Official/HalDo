@@ -245,11 +245,11 @@ try{
  const regionalCanvas=root.locator('[data-hsa-stage] canvas');
  const regionalCanvasBox=await regionalCanvas.boundingBox();
  assert.ok(regionalCanvasBox&&regionalCanvasBox.width>100&&regionalCanvasBox.height>100);
- await root.locator('[data-hsa-regional-capture]').click();
+ await root.locator('[data-hsa-regional-patch-capture]').click();
  await page.waitForFunction(()=>!!document.querySelector('.hsa-root')?.dataset.hsaRegionalAnnotationMode,
   null,{timeout:10000});
  assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/nur left_coxal wird akzeptiert/,
-  'Regional Raycaster capture must be restricted to the candidate asset.');
+  'Regional patch capture must be restricted to the candidate asset.');
  let regionalCaptured=false;
  for(const [x,y] of samplePositions){
   await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*x),y:Math.round(regionalCanvasBox.height*y)}});
@@ -261,6 +261,14 @@ try{
   'The regional raw surface hit must be three finite coordinates.');
  assert.match(await firstRegionalCard.innerText(),/kein Landmarkenzentrum/,
   'The captured surface hit must not be presented as an anatomical centre.');
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 1/,
+  'The first accepted patch point must be counted separately from solver coordinates.');
+ await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*0.44),y:Math.round(regionalCanvasBox.height*0.50)}});
+ await page.waitForFunction(()=>/Patch-Rohpunkte: 2/.test(document.querySelector('[data-hsa-regional-summary]')?.innerText||''),null,{timeout:10000});
+ assert.ok(await root.locator('[data-hsa-regional-status]').innerText().includes('Patch-Rohpunkt 2 gespeichert'),
+  'Patch mode must remain active and accept a second independently captured surface point.');
+ await root.locator('[data-hsa-regional-cancel]').click();
+ await page.waitForFunction(()=>!document.querySelector('.hsa-root')?.dataset.hsaRegionalAnnotationMode,null,{timeout:10000});
  const [regionalDownload]=await Promise.all([
   page.waitForEvent('download'),
   root.locator('[data-hsa-regional-export]').click()
@@ -269,7 +277,7 @@ try{
  assert.ok(regionalPath,'Regional observations must export as a JSON download.');
  const regionalExport=JSON.parse(await fs.readFile(regionalPath,'utf8'));
  assert.equal(regionalExport.documentType,'haldo-regional-landmark-surface-observations');
- assert.equal(regionalExport.schemaVersion,2,'Triangle-level provenance must be exported under the expanded observation schema.');
+ assert.equal(regionalExport.schemaVersion,3,'Multi-point patch sampling and triangle-level provenance must be exported under the expanded observation schema.');
  assert.equal(regionalExport.observations.length,36);
  assert.equal(regionalExport.observations.filter(item=>item.triangleWitness!==null).length,1,
   'Only the actually captured candidate may contain a triangle witness.');
@@ -283,6 +291,16 @@ try{
  assert.equal(leftAsisObservation.unitEvidenceUrl,regionalExport.unitEvidenceUrl);
  assert.ok(leftAsisObservation.evidence.includes('Khronos glTF 2.0 §3.4'));
  assert.ok(leftAsisObservation.evidence.includes('not a landmark centre'));
+ assert.ok(Array.isArray(leftAsisObservation.surfaceSamples)&&leftAsisObservation.surfaceSamples.length===2,
+  'The selected candidate must export both independently captured raw patch points.');
+ assert.ok(leftAsisObservation.surfaceSamples.every((sample,index)=>
+  sample.ordinal===index+1&&sample.measurementType==='single_surface_hit_not_center_or_centroid'&&
+  Array.isArray(sample.coordinate)&&sample.coordinate.length===3&&sample.coordinate.every(Number.isFinite)&&
+  sample.triangleWitness&&sample.triangleWitness.schemaVersion===1),
+  'Every raw patch point must retain its own finite coordinate, single-hit classification and triangle witness.');
+ const sampleDelta=Math.hypot(...leftAsisObservation.surfaceSamples[0].coordinate.map((value,axis)=>
+  value-leftAsisObservation.surfaceSamples[1].coordinate[axis]));
+ assert.ok(sampleDelta>1e-8,'Two different canvas picks must remain two distinct raw surface observations.');
  const triangleWitness=leftAsisObservation.triangleWitness;
  assert.ok(triangleWitness&&triangleWitness.schemaVersion===1,
   'A raw surface hit must retain a versioned triangle-level source witness.');
@@ -311,6 +329,16 @@ try{
   'The triangle witness must remain attached to its exact catalog-pinned GLB source.');
  assert.ok(leftAsisObservation.evidence.includes('faceIndex='+triangleWitness.faceIndex));
  assert.ok(leftAsisObservation.evidence.includes('assetGitBlobSha='+leftAsisAsset.gitBlobSha));
+ for(const sample of leftAsisObservation.surfaceSamples){
+  const witness=sample.triangleWitness;
+  const reconstructed=witness.vertexCoordinatesSourceFrame[0].map((_,axis)=>
+   witness.barycentricCoordinates[0]*witness.vertexCoordinatesSourceFrame[0][axis]+
+   witness.barycentricCoordinates[1]*witness.vertexCoordinatesSourceFrame[1][axis]+
+   witness.barycentricCoordinates[2]*witness.vertexCoordinatesSourceFrame[2][axis]);
+  const residual=Math.hypot(...reconstructed.map((value,axis)=>value-sample.coordinate[axis]));
+  assert.ok(residual<=1e-7,'Every patch sample must independently reconstruct from its own source triangle.');
+  assert.ok(sample.evidence.includes('assetGitBlobSha='+leftAsisAsset.gitBlobSha));
+ }
  assert.match(regionalExport.unitStatement,/^m under Khronos glTF 2\.0 §3\.4/);
  assert.match(regionalExport.unitStatement,/format-unit evidence only/);
  assert.equal(regionalExport.unitEvidenceUrl,regionalExport.plan.sourceSnapshot.unitEvidenceUrl);
