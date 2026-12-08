@@ -204,8 +204,8 @@ try{
   'The first pelvis landmark must be bound to the exact left_coxal GLB.');
  assert.match(await root.locator('[data-hsa-regional-frame]').innerText(),/shared source-body coordinates/,
   'The regional capture must use the catalog shared source-body frame.');
- assert.match(await regionalEditor.innerText(),/glTF 2\.0.*Metern \(m\)/,
-  'The regional editor must disclose the format-defined unit for the exact 20 pinned GLB 2.0 assets.');
+ assert.match(await regionalEditor.innerText(),/Alle 179 exakt Git-Blob-gepinnten Dateien.*GLB 2\.0.*§3\.4 definiert lineare Distanzen in Metern \(m\)/,
+  'The regional editor must disclose the format-defined unit for all 179 exact Git-Blob-pinned catalogue assets.');
  const firstRegionalCard=root.locator('[data-hsa-regional-summary] > div').first();
  assert.match(await firstRegionalCard.innerText(),/Rohhit: nicht erfasst/,
   'No regional surface observation may be prefilled.');
