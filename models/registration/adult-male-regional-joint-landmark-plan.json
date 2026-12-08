@@ -5,10 +5,10 @@
   "sourceSnapshot": {
     "mainCommit": "68b52bf6d28190fb8d7da317d83b81019a4c9315",
     "catalogPath": "models/skeleton-catalog.json",
-    "catalogGitBlobSha": "fa2ec64a90eadde6c10542faf1b48556e69b9e58",
+    "catalogGitBlobSha": "567356ed396400abc12e508b932804608aae773f",
     "profileId": "adult_male_bone_reference",
     "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones",
-    "unitStatement": "m under Khronos glTF 2.0 §3.4 for linear distances in GLB/glTF 2.0 assets; this is format-unit evidence only, not independent anatomical size calibration or clinical validation.",
+    "unitStatement": "m under Khronos glTF 2.0 §3.4 for all 179 individually Git-Blob-pinned GLB 2.0 assets in models/skeleton-catalog.json, including the 20 assets in this regional plan; this is format-unit evidence only, not independent anatomical size calibration or clinical validation.",
     "unitEvidenceUrl": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#coordinate-system-and-units"
   },
   "assets": [
