@@ -212,6 +212,31 @@ for(const asset of regionalPlan.assets){
   assert.equal(blobSha,asset.gitBlobSha,asset.id+' exact bytes must match catalog Git blob SHA.');
 }
 
+console.log('SOURCE-SPACE BOUNDS FOR THE 20 REGIONAL JOINT ASSETS (m; decoded vertices after exact stored GLB node transforms):');
+for(const asset of regionalPlan.assets){
+  const bounds=catalogWorldBoundsById.get(asset.id);
+  assert.ok(bounds,asset.id+' must have decoded node-transformed source-space bounds.');
+  assert.equal(asset.coordinateFrame,catalog.profile.coordinateFrame,
+    asset.id+' must remain in the shared source-body coordinate frame.');
+  assert.ok(bounds.vertexInstanceCount>0,asset.id+' must contain source vertex instances.');
+  for(let axis=0;axis<3;axis++){
+    assert.ok(bounds.min[axis]<bounds.max[axis],
+      asset.id+' must have a positive non-collapsed source-space extent on axis '+axis+'.');
+    assert.ok(bounds.min[axis]>=bodyFrameBounds.min[axis]-1e-12,
+      asset.id+' minimum must remain inside the measured shared body-frame envelope.');
+    assert.ok(bounds.max[axis]<=bodyFrameBounds.max[axis]+1e-12,
+      asset.id+' maximum must remain inside the measured shared body-frame envelope.');
+  }
+  console.log('SOURCE-BOUND '+asset.id+
+    ' | path='+asset.path+
+    ' | gitBlobSha='+asset.gitBlobSha+
+    ' | min(m)='+JSON.stringify(bounds.min)+
+    ' | max(m)='+JSON.stringify(bounds.max)+
+    ' | extent(m)='+JSON.stringify(bounds.extent)+
+    ' | vertexInstances='+bounds.vertexInstanceCount);
+}
+console.log('SOURCE-SPACE BOUNDS LIMIT: measured vertex envelopes only; not anatomical landmarks, joint centres, articular patches or calibration. Stored GLB node transforms are preserved; no per-bone centering, scaling or reflection correction is applied.');
+
 function decodeDracoPrimitive(binaryChunk,gltf,primitive,assetId){
   const extension=primitive.extensions?.KHR_draco_mesh_compression;
   assert.ok(extension,assetId+' Draco primitive must declare KHR_draco_mesh_compression.');
