@@ -238,3 +238,34 @@ Keine ungefangenen Browserfehler. Der Job lief auf dem PR-Merge-Ref `6508c7d71dd
 **Freigabestatus:** Der Quellen-Detailfenster-Code und seine Browserregression bestehen in CI auf PR-Head `00d9e7ab300a2d12dac6eaacb21c21985b0c437f`. PR #99 bleibt Draft und nicht gemergt. Die Live-Veröffentlichung und anatomische Fachabnahme bleiben offen.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Nachgewiesene vollständige Quellen-Detail-Assertions – 08.12.2026
+
+**Geprüfter Anwendungscode und Browser-Test:** PR-Head `09e471ef0081104187507f3f0d36a684d7cf60e4`  
+**A–Z-Workflow:** [Run 48179128003](https://github.com/haldoaios-Official/HalDo/actions/runs/48179128003), Job `147877030335`.  
+**Human-Atlas-Workflow:** [Run 48179128065](https://github.com/haldoaios-Official/HalDo/actions/runs/48179128065), Job `147877030982`.
+
+Der Skelett-Browser-Test enthält nach der Quellen-Detailfenster-Erweiterung zusätzliche Mengen- und Filterassertions. Der A–Z-Job-Schritt 22 **„Run 3D Anatomy Chromium and GLB integration test“** sowie Schritt 23 **„Run assembled 179-part skeleton Chromium test“** wurden auf diesem Head als erfolgreich gemeldet. Die erfolgreiche Ausführung von Schritt 22 bedeutet, dass auch die nachfolgenden Assertions der Testdatei bestanden wurden:
+
+- vier Detailkarten für die vier sichtbaren Grenzkomponenten
+- exakt 123/123 angezeigte POSITION-Indizes und 123/123 zugehörige Quellkoordinaten
+- vollständige inzidente Dreieck-Indizes, einschließlich des gepinnten linken Tibia-Indexsatzes
+- nach Ausblenden der Fußregion verbleiben genau 34 POSITION-Indizes und 34 Koordinaten der beiden tibialen Komponenten
+- nach Isolation von `left_tibia` verbleiben genau 17 POSITION-Indizes und 17 Koordinaten
+- „Alle zeigen“ stellt wieder exakt 123 POSITION-Indizes und Koordinaten her
+- das Diagnosefenster wird beim Deaktivieren des Overlays verborgen
+
+Der konkrete Testcode prüft zusätzlich die Quellidentität (Asset, Node, Mesh, Primitive), Fokus-Dreieck/-Kante und bekannte Koordinatenwerte aus dem SHA-gepinnten Evidenzmanifest. Der Testcode-Commit ist `09e471ef0081104187507f3f0d36a684d7cf60e4`.
+
+Der separate Human-Atlas-Chromium-Schritt 9 ist ebenfalls erfolgreich. Die gepinnten Quellmanifeste und der vollständige Quell-Mesh-Decode waren bereits vor diesem Chromium-Schritt erfolgreich. Die Human-Atlas-Regression prüft die Adapterintegration und System-Ladepfade; sie ersetzt keine anatomische Fachprüfung.
+
+### Stand der übrigen CI-Stufen zum Prüfzeitpunkt
+
+Auf Head `09e471ef0081104187507f3f0d36a684d7cf60e4` waren 9/10 der zehn PR-Workflows erfolgreich, 1 Workflow noch aktiv und 0 fehlgeschlagen. Der noch aktive A–Z-Job lief in der allgemeinen AI-Memory-Regression (Schritt 26), nachdem beide Anatomie-Browser-Schritte bereits erfolgreich abgeschlossen waren. Der Pages-Live-Smoke-Test (Schritt 29) war in diesem noch nicht abgeschlossenen Job noch nicht ausgeführt. Damit ist kein Live-Deployment dieses PR-Heads bestätigt.
+
+**PR-Status:** #99 bleibt Draft, offen und nicht gemergt. Basis/main bleibt `68b52bf6d28190fb8d7da317d83b81019a4c9315`; diese Dokumentationsaktualisierung und der PR-Code haben `main` nicht verändert.
+
+**Interpretationsgrenzen:** 123/123 bedeutet, dass die vier dokumentierten topologischen Mesh-Grenzkomponenten im Viewer mit den verifizierten Quellindizes/-koordinaten gerendert und in der UI vollständig angezeigt werden. Das qualifiziert sie nicht als Gelenkflächen, Knorpelränder oder klinische Landmarken. Die 179 lokalen GLBs bleiben ein Knochen-Referenzmodell, nicht die vollständige Weichteilanatomie. Die 36 geplanten regionalen Landmarken bleiben koordinatenleer und Solver-blockiert. Keine Registrierung, Spiegelkorrektur, Transformation oder klinische Freigabe ist erfolgt.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
