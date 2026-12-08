@@ -251,19 +251,23 @@ try{
  assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/nur left_coxal wird akzeptiert/,
   'Regional patch capture must be restricted to the candidate asset.');
  let regionalCaptured=false;
+ let regionalFirstPick=null;
  for(const [x,y] of samplePositions){
   await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*x),y:Math.round(regionalCanvasBox.height*y)}});
   await page.waitForTimeout(80);
-  if(!(await firstRegionalCard.innerText()).includes('Rohhit: nicht erfasst')){regionalCaptured=true;break;}
+  if(!(await firstRegionalCard.innerText()).includes('Rohhit: nicht erfasst')){regionalCaptured=true;regionalFirstPick=[x,y];break;}
  }
  assert.ok(regionalCaptured,'A real canvas Raycaster hit on left_coxal must record a regional surface observation.');
+ assert.ok(regionalFirstPick,'The first accepted patch sample must retain its actual canvas pick position.');
  assert.match(await firstRegionalCard.innerText(),/Rohhit: \[[^\]]+\]/,
   'The regional raw surface hit must be three finite coordinates.');
  assert.match(await firstRegionalCard.innerText(),/kein Landmarkenzentrum/,
   'The captured surface hit must not be presented as an anatomical centre.');
  assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 1/,
   'The first accepted patch point must be counted separately from solver coordinates.');
- await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*0.44),y:Math.round(regionalCanvasBox.height*0.50)}});
+ const regionalSecondPick=samplePositions.find(([x,y])=>Math.abs(x-regionalFirstPick[0])>0.02||Math.abs(y-regionalFirstPick[1])>0.02);
+ assert.ok(regionalSecondPick,'The browser fixture must choose a second distinct canvas position.');
+ await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*regionalSecondPick[0]),y:Math.round(regionalCanvasBox.height*regionalSecondPick[1])}});
  await page.waitForFunction(()=>/Patch-Rohpunkte: 2/.test(document.querySelector('[data-hsa-regional-summary]')?.innerText||''),null,{timeout:10000});
  assert.ok(await root.locator('[data-hsa-regional-status]').innerText().includes('Patch-Rohpunkt 2 gespeichert'),
   'Patch mode must remain active and accept a second independently captured surface point.');
