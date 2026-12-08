@@ -161,3 +161,11 @@ Der spätere A–Z-Lauf [47998418065](https://github.com/haldoaios-Official/HalD
 - Keine ungefangenen Browserfehler; keine Quell-Mesh-Transformation oder Geometriekorrektur.
 
 Der Lauf belegt die technische Mehrpunktaufnahme und die Integrität der Rohproben. Er belegt weiterhin **nicht** die korrekte anatomische Lage auf einer artikulierenden Gelenkfläche. Die vier vollständigen Mesh-Schnittbefunde bleiben deshalb offene Prüfhinweise und keine klinischen Gelenkdiagnosen. Der GitHub-Pages-Live-Smoke-Test war im Pull-Request-Lauf übersprungen; eine neue Live-Deployment-Prüfung ist damit nicht belegt.
+
+## Nachtrag 2026-12-08 — Prüfmarkierungen im 179-Teile-Viewer
+
+Die vier oben dokumentierten Vollmesh-Schnittzeugen können im zusammengesetzten Skelett-Viewer jetzt über **„Schnittzeugen anzeigen (4)“** optional eingeblendet werden. Die Punkte sind standardmäßig aus, werden an die exakten SHA-gepinnten Quell-GLBs gebunden und erscheinen nur im gemeinsamen Körper-Quellrahmen. In der separaten Schädelansicht sind sie ausgeblendet. Die normale Knochenauswahl raycastet nicht auf die Marker.
+
+Der Browser-Vertragstest prüft die exakten vier Quellkoordinaten, die beiden Asset-SHAs je Marker sowie Dreiecks-/Kantenindizes. [A–Z-Lauf 48000009988](https://github.com/haldoaios-Official/HalDo/actions/runs/48000009988), Job `147252571037`, Schritt 23, ist **success**. Der Test belegt die technische Anzeige und den Rahmen-/Sichtbarkeitsschutz.
+
+**Wichtig:** Die Markierungen sind keine bestätigten Gelenkflächen. Auch wenn ein Punkt geometrisch auf einer Überschneidung zweier vollständiger Quell-Meshes liegt, ist damit nicht gezeigt, dass die Überschneidung auf der anatomisch korrekten artikulierenden Fläche liegt. Die vier Stellen bleiben daher offene fachliche Prüfhinweise. Keine Solver-Koordinate, keine Transformation und keine Mesh-Korrektur wurde abgeleitet oder angewendet.
