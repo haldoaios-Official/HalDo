@@ -12,7 +12,7 @@ The current `models/skeleton-catalog.json` declares:
 
 - profile: `adult_male_bone_reference`, status `partial`;
 - coordinate frame: shared source-body coordinates, with a specific instruction not to center or scale individual bones;
-- unit: source units with meter-like accessor bounds, but no formally verified unit declaration in the GLB source metadata;
+- unit: metres (m) under Khronos glTF 2.0 §3.4 for all 179 individually Git-Blob-pinned GLB 2.0 assets; the format-unit evidence does not independently calibrate anatomical size;
 - registration: a common source-space arrangement is recorded, while anatomical articulation still requires review.
 
 The catalog pins the source to Open3Dmodel's `overview-skeleton.glb` in `yamz8/human-body-simulator`, reviewed at commit `e4d76fbb424d15e1364963528a082a78fa359161`. The HalDo inventory is a separated derivative: source meshes are split into individual Bone_ID GLBs, while source coordinates and per-file transforms are retained; left-side instances are represented as separate assets in the HalDo catalog.
@@ -21,7 +21,7 @@ The 179-part browser test confirms that all 179 local GLBs are loaded into the v
 
 **Runtime detail:** `skeleton-atlas.js` loads each catalog GLB and adds its loaded scene to a region group. The assembly root is not assigned the global scale/translation from the upstream Body Atlas project. Its `fitCamera()` measures the assembly bounds and moves the camera/controls only. Thus the current HalDo skeleton viewer preserves the stored per-file transforms but does not apply the separate upstream body-skin registration described below.
 
-This proves a technical assembly in the stored source coordinate arrangement. It does **not** prove that every joint articulates correctly, that every bone is present, or that the source unit has been formally established.
+This proves a technical assembly in the stored source coordinate arrangement. It does **not** prove that every joint articulates correctly, that every bone is present, or that the source has an independently calibrated anatomical scale, formally audited axes, handedness and origin.
 
 The earlier read-only `models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md` records a further boundary: sampled skull GLBs use a separate local source space from torso/spine bones; the C1 and mandible samples are already near the body-space Y range around 1.5, while sampled skull bounds are near Y 0–0.253. A skull must therefore not be placed by simply matching bounding-box centres. Foramen-magnum and occipital-condyle landmarks, paired with corresponding atlas/vertebral landmarks, are candidates; actual mesh coordinates still require extraction or reviewed annotation.
 
@@ -119,7 +119,7 @@ The regional geometry audit now handles regular accessors, sparse accessors and 
 
 The same test pins all 20 asset paths, byte lengths and Git blob SHAs against the skeleton catalog and verifies that all 36 candidate landmarks remain `coordinate: null`, with no measurement method, mesh annotation or reviewer. The plan status stays `annotation_pending_no_coordinates_or_registration`, `applicationAllowed` remains false and no transform is solved or applied. Manual mesh annotation and independent anatomical review are still required.
 
-The 20 regional plan assets are individually verified as GLB 2.0 containers with `asset.version: 2.0` and exact catalog-pinned SHA-1 blob identities. Under glTF 2.0 §3.4, their linear coordinate units are metres. This is recorded in the plan's `sourceSnapshot.unitStatement` and exported with raw surface observations. The UI and export explicitly scope this unit evidence to those 20 plan assets; it does not claim independent anatomical size calibration or extend the unit audit to all 179 GLBs.
+The expanded unit contract verifies all 179 GLB files in `models/skeleton-catalog.json` individually: container version 2, first JSON chunk, `asset.version: 2.0`, declared byte length, complete chunk layout and exact catalogue Git blob SHA-1. Under glTF 2.0 §3.4, the linear coordinate unit is metres (m) for these exact 179 files. The catalogue records the format-unit statement and its Khronos specification reference; the regional plan pins the updated catalogue blob and carries the same statement into raw-observation exports. This does not independently calibrate anatomical size, prove a common coordinate origin or orientation, or validate the anatomical meaning of any surface hit.
 
 The male nervous-system manifest count is 139 parts. The current browser run confirms that the complete male nervous system loads with SHA-256 verification; the separate 139 count comes from the pinned manifest contract, not from an independent claim that all 139 structures have been individually reviewed anatomically.
 
@@ -136,7 +136,7 @@ The coordinate-frame tests additionally require the complete 16-value matrix, ex
 
 ## 4. What is still unknown or unproven
 
-1. A single consolidated source-unit/provenance record for the entire Open3Dmodel-derived 179-GLB package is still absent. The two exact `skull.glb` / `c1_atlas.glb` assets and the 20 GLBs pinned by the regional pelvis/shoulder/lower-extremity plan are individually checked as GLB 2.0; for those exact files, glTF 2.0 §3.4 defines linear distances in metres. This format-unit evidence does not independently calibrate anatomical scale and does not automatically cover the other GLBs in the 179-part collection. Axis directions, handedness, origin and per-asset transform provenance still need a consolidated source audit.
+1. A consolidated source-coordinate provenance record for the 179-GLB package is still incomplete. The physical linear unit is now established by GLB 2.0 format evidence for all 179 exact Git-Blob-pinned catalogue files. Still missing are a fully audited source axis convention, handedness, origin, original hierarchy-to-export transform history and anatomical size calibration independent of the file-format convention.
 2. A verified relationship between the 179-GLB source-body frame and the already-prepared BodyParts3D 4.0/HRA stage-rested frames. The upstream BodyParts3D v3 skin fit is not a replacement for this check. The isolated HalDo C1 package now records the BodyParts3D v4 axis/offset expression and source revision; the HRA stage shift and the 179-GLB source frame still require their own independently pinned metadata and audit.
 3. Landmark identities that are anatomically homologous across the two current HalDo source packages, with XYZ coordinates measured on actual source meshes and their provenance.
 4. A reviewed transformation and its residual/error report. No matrix, scale factor, translation, or reflection between the two current packages is inferred or supplied by this audit.
@@ -147,7 +147,7 @@ The coordinate-frame tests additionally require the complete 16-value matrix, ex
 ## 5. Required next registration protocol
 
 1. Pin and extract the original `overview-skeleton.glb` hierarchy and exact 179-part derivatives; determine exactly which source node/local/world transforms were baked into each exported GLB.
-2. Record coordinate metadata for each source independently: physical unit, axis directions, handedness, origin and all global/per-region transforms. For Human-Atlas, preserve the exact BodyParts3D v4 conversion formula `[x*0.001, z*0.001+0.0781112, -y*0.001-0.1]`, the HRA assembly shift derived from the full transformed bounds, and the distinct donor-muscle/borrowed-bone fitting operations.
+2. Record coordinate metadata for each source independently: axis directions, handedness, origin and all global/per-region transforms. Treat metres as the glTF 2.0 format unit only for the 179 exact audited catalogue assets; separately establish anatomical calibration and provenance. For Human-Atlas, preserve the exact BodyParts3D v4 conversion formula `[x*0.001, z*0.001+0.0781112, -y*0.001-0.1]`, the HRA assembly shift derived from the full transformed bounds, and the distinct donor-muscle/borrowed-bone fitting operations.
 3. Do not reuse the upstream BodyParts3D v3 skin alignment transform as a v4/HRA registration. Treat it as a reference implementation only; compare source versions, hashes, bounds and actual geometry first.
 4. Select a small, unambiguous anatomical landmark set shared by both current source packages. For head-to-trunk registration, the foramen-magnum centre and bilateral occipital-condyle centres can be investigated alongside corresponding atlas superior articular facets. These are candidates, not yet measured points.
 5. Extract or annotate actual XYZ coordinates on both source meshes. Record source revision/hash, mesh/part ID, landmark definition, annotator and uncertainty for every point.
