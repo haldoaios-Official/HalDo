@@ -322,13 +322,15 @@ function inspectNodeTransformHierarchy(gltf,assetId){
   assert.ok(Array.isArray(roots),assetId+' default scene roots must be an array.');
   const activeNodes=new Set();
   const walk=index=>{
-    assert.ok(Number.isInteger(index)&&index>=0&&index<nodes.length,assetId+' scene root must reference an existing node.');
-    assert.equal(parents[index],-1,assetId+' scene roots must not have a parent.');
+    assert.ok(Number.isInteger(index)&&index>=0&&index<nodes.length,assetId+' scene node must reference an existing node.');
     if(activeNodes.has(index))return;
     activeNodes.add(index);
     for(const child of nodes[index].children??[])walk(child);
   };
-  for(const root of roots)walk(root);
+  for(const root of roots){
+    assert.equal(parents[root],-1,assetId+' scene roots must not have a parent.');
+    walk(root);
+  }
 
   const meshNodeTransforms=[];
   for(let index=0;index<nodes.length;index++){
