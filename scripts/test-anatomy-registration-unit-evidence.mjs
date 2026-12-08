@@ -1420,6 +1420,29 @@ function inspectTriangleNeighbourhood(surface,triangleIndex,focusEdgeIndex){
       classification:selectedEdge.classification,
       incidentTriangleCount:selectedEdge.incidentTriangleCount
     }:null;
+  // Also inspect boundary loops touching the complete one-ring, even when the
+  // selected collision edge itself is manifold. This is diagnostic topology,
+  // not a segmentation of an articular surface.
+  const ring1BoundaryComponentsByKey=new Map();
+  for(const ringTriangleId of ring1){
+    const ringTriangle=surface.triangles.find(triangle=>triangle.index===ringTriangleId);
+    assert.ok(ringTriangle,'Every one-ring triangle must resolve in its source surface.');
+    topology.edgesOf(ringTriangle).forEach(([left,right],edgeIndex)=>{
+      const incidence=topology.edgeIncidence.get(topology.edgeKey(ringTriangle,left,right));
+      if(!incidence||incidence.triangles.size!==1)return;
+      const component=inspectBoundaryEdgeComponent(surface,topology,ringTriangle,edgeIndex);
+      const key=[component.sourceNodeIndex,component.sourceMeshIndex,component.sourcePrimitiveIndex,
+        (component.boundaryTriangleIndices||[]).join(',')].join('|');
+      if(!ring1BoundaryComponentsByKey.has(key)){
+        ring1BoundaryComponentsByKey.set(key,{
+          ...component,
+          discoveredFromTriangleIndex:ringTriangle.index,
+          discoveredFromEdgeIndex:edgeIndex
+        });
+      }
+    });
+  }
+  const ring1BoundaryComponents=[...ring1BoundaryComponentsByKey.values()];
   return {
     assetId:surface.assetId,
     globalTriangleIndex:target.index,
@@ -1433,6 +1456,7 @@ function inspectTriangleNeighbourhood(surface,triangleIndex,focusEdgeIndex){
     focusEdge:selectedEdge,
     focusEdgeLengthM,
     boundaryEdgeComponent,
+    ring1BoundaryComponents,
     edgeConnectedNeighbourCount:direct.size,
     vertexTouchingNeighbourCount:otherVertexTriangles.size,
     oneRing:ring1Summary,
@@ -1472,6 +1496,11 @@ assert.equal(localTopologyFixtureAudit.edgeConnectedNeighbourCount,1);
 assert.equal(localTopologyFixtureAudit.oneRing.triangleCount,2);
 assert.equal(localTopologyFixtureAudit.edgeTopology[1].classification,'two-manifold');
 assert.equal(localTopologyFixtureAudit.oneRing.edgeValence.boundary,4);
+assert.equal(localTopologyFixtureAudit.ring1BoundaryComponents.length,1,
+  'A manifold selected edge must still expose the boundary component touching its one-ring.');
+assert.equal(localTopologyFixtureAudit.ring1BoundaryComponents[0].classification,'closed-loop');
+assert.equal(localTopologyFixtureAudit.ring1BoundaryComponents[0].edgeCount,4);
+assert.equal(localTopologyFixtureAudit.ring1BoundaryComponents[0].vertexCount,4);
 assert.ok(Math.abs(localTopologyFixtureAudit.oneRingNeighbourNormalAngleDegrees.max)<=1e-8);
 const nonManifoldFixture={assetId:'non-manifold-topology-fixture',triangles:[
   ...localTopologyFixtureTriangles,
@@ -1482,7 +1511,13 @@ const nonManifoldFixtureAudit=inspectTriangleNeighbourhood(nonManifoldFixture,0,
 assert.equal(nonManifoldFixtureAudit.edgeTopology[1].classification,'non-manifold');
 assert.equal(nonManifoldFixtureAudit.edgeTopology[1].incidentTriangleCount,3);
 assert.equal(nonManifoldFixtureAudit.oneRing.edgeValence.nonManifold,1);
+assert.equal(nonManifoldFixtureAudit.ring1BoundaryComponents.length,1);
+assert.equal(nonManifoldFixtureAudit.ring1BoundaryComponents[0].classification,'branched');
+assert.equal(nonManifoldFixtureAudit.ring1BoundaryComponents[0].branchCount,2);
+assert.equal(nonManifoldFixtureAudit.ring1BoundaryComponents[0].edgeCount,6);
+assert.equal(nonManifoldFixtureAudit.ring1BoundaryComponents[0].vertexCount,5);
 console.log('PASS local topology fixtures: shared-edge adjacency, boundary/manifold classification, neighbour normals and non-manifold edge rejection.');
+console.log('PASS one-ring boundary components: manifold focus edges retain adjacent closed-loop and branched boundary evidence.');
 
 // Boundary-component fixtures: the two-triangle square has one closed boundary
 // loop. Three triangles sharing the same interior edge leave a branched boundary
@@ -1773,6 +1808,8 @@ for(const record of intersectionWitnessRecords){
   assert.ok(faceLocal.oneRing.edgeValence.boundary>=0&&faceLocal.oneRing.edgeValence.nonManifold>=0);
   console.log('LOCAL TRIANGLE NEIGHBOURHOOD '+JSON.stringify(report));
   if(edgeLocal.boundaryEdgeComponent)console.log('LOCAL BOUNDARY COMPONENT '+JSON.stringify({candidate:record.label,assetId:edgeLocal.assetId,...edgeLocal.boundaryEdgeComponent}));
+  if(edgeLocal.ring1BoundaryComponents.length)console.log('EDGE ONE-RING BOUNDARY COMPONENTS '+JSON.stringify({candidate:record.label,assetId:edgeLocal.assetId,components:edgeLocal.ring1BoundaryComponents}));
+  if(faceLocal.ring1BoundaryComponents.length)console.log('FACE ONE-RING BOUNDARY COMPONENTS '+JSON.stringify({candidate:record.label,assetId:faceLocal.assetId,components:faceLocal.ring1BoundaryComponents}));
 }
 console.log('LOCAL TOPOLOGY LIMIT: shared POSITION-index edges establish mesh adjacency only. Boundary/non-manifold counts, triangle areas, aspect ratios and normal angles describe local source-mesh geometry; none identifies the anatomically correct articular surface, cartilage, ligament, joint capsule or a landmark. No source geometry, solver coordinate or transform is changed.');
 
