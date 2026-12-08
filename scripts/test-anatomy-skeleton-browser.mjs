@@ -710,6 +710,18 @@ try{
  assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/POSITION-Indizes stimmen nicht mehr/,
   'An import with edited triangle POSITION indices must fail closed against the loaded GLB.');
 
+ const tamperedRegionalSafeguards={...regionalExport,plan:{...regionalExport.plan,
+  safeguards:{...regionalExport.plan.safeguards,applicationAllowed:true}}};
+ const tamperedRegionalSafeguardsPath=regionalPath+'.tampered-plan-safeguards.json';
+ await fs.writeFile(tamperedRegionalSafeguardsPath,JSON.stringify(tamperedRegionalSafeguards,null,2));
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(tamperedRegionalSafeguardsPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),
+  null,{timeout:10000});
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/Sicherheitsgrenzen des importierten Regionalplans/,
+  'An import with applicationAllowed=true in its plan must be rejected.');
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
+  'A rejected plan-safeguard import must also preserve existing observations.');
+
  await root.locator('[data-hsa-regional-import-file]').setInputFiles(regionalPath);
  await page.waitForFunction(()=>/Importiert · 1\/36 Kandidaten mit 2 verifizierten Roh-Patchpunkten/.test(
   document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),null,{timeout:10000});
