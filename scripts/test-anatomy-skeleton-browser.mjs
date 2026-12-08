@@ -23,13 +23,18 @@ const server=http.createServer(async(req,res)=>{
 });
 
 let browser;
+let page;
 const pageErrors=[];
 const consoleErrors=[];
+const lifecycleEvents=[];
 try{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const port=server.address().port;
  browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader']});
- const page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});
+ browser.on('disconnected',()=>lifecycleEvents.push('browser disconnected'));
+ page=await browser.newPage({viewport:{width:1600,height:1100},acceptDownloads:true});
+ page.on('close',()=>lifecycleEvents.push('page closed'));
+ page.on('crash',error=>lifecycleEvents.push('page crashed: '+(error&&error.message||String(error))));
  page.on('pageerror',error=>pageErrors.push(error.message));
  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
  await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
@@ -409,6 +414,9 @@ try{
  console.log('PASS No uncaught browser page errors.');
  console.log('HalDo assembled skeleton browser: all checks passed (179/179 GLBs).');
  if(consoleErrors.length)console.log('Browser console warnings/errors observed:',JSON.stringify(consoleErrors.slice(-8)));
+}catch(error){
+ console.error('BROWSER LIFECYCLE DIAGNOSTIC:',JSON.stringify({browserConnected:browser?browser.isConnected():null,pageClosed:page?page.isClosed():null,lifecycleEvents,pageErrors,consoleErrors:consoleErrors.slice(-20),failure:error&&error.stack?error.stack:String(error)}));
+ throw error;
 }finally{
  if(browser)await browser.close();
  await new Promise(resolve=>server.close(resolve));
