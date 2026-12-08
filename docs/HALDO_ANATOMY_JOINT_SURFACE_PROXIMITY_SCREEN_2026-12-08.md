@@ -52,7 +52,7 @@ Der CI-Test prüft zusätzlich:
 
 Die Berechnung ist damit ein geometrisches Minimum für die dekodierten vollständigen Dreiecksoberflächen unter den gespeicherten Quelltransformationen, innerhalb der Gleitkomma-Präzision. Sie identifiziert nicht, welche Dreiecke die anatomisch richtigen Gelenkflächen darstellen.
 
-## Ergebnisse aus A–Z-Lauf #825
+## Ergebnisse aus A–Z-Lauf #827
 
 Alle Werte sind in Millimetern umgerechnet. Die AABB-Untergrenze beträgt bei allen 18 Paaren 0,000 mm – sämtliche umschließenden Boxen überlappen.
 
@@ -128,9 +128,9 @@ Der Skelett-Browser-Test prüft außerdem den regionalen Editor mit allen 36 Kan
 
 **Nicht durchgeführt:** Der GitHub-Pages-Live-Smoke-Test ist in diesem Pull-Request-Lauf als PR-bedingter Push-only-Schritt übersprungen worden. Der Workflow belegt daher keinen neuen Live-Deployment-Test.
 
-### Human-Atlas-Lauf #180 – erfolgreich
+### Human-Atlas-Lauf #183 – erfolgreich
 
-[Run #180 / 47989464318](https://github.com/haldoaios-Official/HalDo/actions/runs/47989464318) wurde mit success abgeschlossen: 12/12 Schritte.
+[Run #183 / 47991025093](https://github.com/haldoaios-Official/HalDo/actions/runs/47991025093) wurde mit success abgeschlossen: 12/12 Schritte.
 
 - Männliches Manifest: 2.234 Teile, 3.432 Konzepte, 15 Chunks.
 - Weibliches Manifest: 1.220 Teile, 1.439 Konzepte, 15 Chunks.
