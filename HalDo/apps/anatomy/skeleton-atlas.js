@@ -901,6 +901,9 @@ function mount(root){
   });
   root.dataset.hsaIntersectionWitnessFocusedPartIds=JSON.stringify(focusedAssetIds||[]);
   root.dataset.hsaIntersectionWitnessFocusedPartCount=String(focusedAssetIds?focusedAssetIds.length:0);
+  var actuallyVisiblePartIds=Array.from(new Set(state.meshes.filter(function(mesh){return mesh.visible&&mesh.userData.hsaCoordinateFrame!=='local-unregistered';}).map(function(mesh){return mesh.userData.hsaPartId;}))).sort();
+  root.dataset.hsaVisibleBodySourcePartIds=JSON.stringify(actuallyVisiblePartIds);
+  root.dataset.hsaVisibleBodySourcePartCount=String(actuallyVisiblePartIds.length);
   updateIntersectionWitnessOverlay();
  }
  function renderParts(){
