@@ -48,7 +48,7 @@ Alle Werte sind in Millimetern umgerechnet. Die AABB-Untergrenze betrug bei alle
 | Links Sprunggelenk | `left_tibia` | `left_talus` | 0,088 mm | `left_talus`-Vertex 568 → `left_tibia`-Dreieck 305 |
 | Rechts Sprunggelenk | `right_tibia` | `right_talus` | 0,088 mm | `right_talus`-Vertex 568 → `right_tibia`-Dreieck 305 |
 | Links Subtalargelenk | `left_talus` | `left_calcaneus` | 0,115 mm | `left_calcaneus`-Vertex 237 → `left_talus`-Dreieck 1207 |
-| Rechts Subtalargelenk | `right_talus` | `right_calcaneus` | 0,115 mm | `right_calcaneus`-Vertex 237 → `left_talus`-Dreieck 1207 |
+| Rechts Subtalargelenk | `right_talus` | `right_calcaneus` | 0,115 mm | `right_calcaneus`-Vertex 237 → `right_talus`-Dreieck 1207 |
 
 **Bereich der Stichproben-Obergrenzen:** 0,088–3,031 mm.  
 **AABB-Untergrenze:** 0,000 mm für alle 18 Paare.
@@ -63,7 +63,7 @@ Die Werte sind deshalb ausschließlich ein **Screening zur Priorisierung der ans
 
 ## Zugehörige Browser- und Integritätsnachweise
 
-Der zugehörige A–Z-Lauf #816 hat alle 32 Workflow-Schritte erfolgreich abgeschlossen. Darunter:
+Der zugehörige A–Z-Lauf #816 wurde mit Job-Ergebnis `success` abgeschlossen; es gab keine fehlgeschlagenen Prüfschritte. Der PR-bedingte GitHub-Pages-Live-Smoke-Test (nur bei Push auf `main`) wurde dabei nicht ausgeführt. Darunter:
 
 - 179/179 lokale GLB-Modelle im sichtbaren Skelett-Viewer geladen.
 - 3D-Anatomie-Browserregression: 27/27 Prüfungen bestanden.
