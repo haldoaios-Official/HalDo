@@ -71,7 +71,12 @@ assert.equal(catalog.entries.length,179,'The shared body-frame unit audit must c
 assert.ok(catalog.profile.unit.startsWith('m under Khronos glTF 2.0 §3.4 for all 179'));
 assert.match(catalog.profile.unitEvidence,/All 179 .*GLB container version 2/);
 assert.ok(catalog.profile.unitEvidenceUrl.includes('registry.khronos.org/glTF/specs/2.0'));
+
 const verifiedCatalogGlbs=[];
+const catalogGeometryById=new Map();
+let catalogVertexTotal=0;
+let catalogTriangleTotal=0;
+let catalogPrimitiveTotal=0;
 for(const entry of catalog.entries){
   const assetPath=entry.path.startsWith('./')?entry.path.slice(2):entry.path;
   const bytes=fs.readFileSync(path.join(ROOT,assetPath));
@@ -106,9 +111,21 @@ for(const entry of catalog.entries){
     .update(bytes)
     .digest('hex');
   assert.equal(gitBlobSha,entry.fileSha,entry.id+' exact GLB bytes must match its catalog-pinned Git blob SHA.');
-  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version});
+  // Decode the actual mesh geometry for every catalogue entry, not only the 20 regional-plan assets.
+  const geometry=inspectMeshGeometry(bytes,gltf,entry.id);
+  assert.ok(geometry.primitiveCount>0,entry.id+' must contain decoded mesh primitives.');
+  assert.ok(geometry.vertexCount>0&&geometry.triangleCount>0,entry.id+' must contain non-empty triangle geometry.');
+  for(const value of [...geometry.bounds.min,...geometry.bounds.max])assert.ok(Number.isFinite(value),entry.id+' transformed-source geometry bounds must be finite.');
+  catalogGeometryById.set(entry.id,geometry);
+  catalogVertexTotal+=geometry.vertexCount;
+  catalogTriangleTotal+=geometry.triangleCount;
+  catalogPrimitiveTotal+=geometry.primitiveCount;
+  verifiedCatalogGlbs.push({id:entry.id,path:assetPath,bytes:bytes.length,gitBlobSha,containerVersion:2,assetVersion:gltf.asset.version,geometry});
+
 }
 assert.equal(verifiedCatalogGlbs.length,179);
+assert.equal(catalogGeometryById.size,179,'Every one of the 179 catalogued GLBs must have a decoded geometry report.');
+assert.ok(catalogVertexTotal>0&&catalogTriangleTotal>0&&catalogPrimitiveTotal>0);
 assert.equal(regionalPlan.schemaVersion,1);
 assert.equal(regionalPlan.status,'annotation_pending_no_coordinates_or_registration');
 assert.equal(regionalPlan.sourceSnapshot.catalogGitBlobSha,catalogGitBlobSha);
@@ -141,8 +158,8 @@ for(const asset of regionalPlan.assets){
   assert.ok(chunkLength>0&&20+chunkLength<=bytes.length,asset.id+' JSON chunk must fit.');
   const gltf=JSON.parse(bytes.subarray(20,20+chunkLength).toString('utf8').replace(/\u0000+$/,'').trim());
   assert.equal(gltf.asset?.version,'2.0',asset.id+' glTF asset.version must be 2.0.');
-  const geometry=inspectMeshGeometry(bytes,gltf,asset.id);
-  assert.ok(geometry.vertexCount>0&&geometry.triangleCount>0,asset.id+' must contain non-empty triangle geometry.');
+  const geometry=catalogGeometryById.get(asset.id);
+  assert.ok(geometry&&geometry.vertexCount>0&&geometry.triangleCount>0,asset.id+' must have a previously decoded catalogue geometry report.');
   const blobSha=crypto.createHash('sha1')
     .update(Buffer.from('blob '+bytes.length+String.fromCharCode(0)))
     .update(bytes)
@@ -399,6 +416,9 @@ console.log('PASS All real landmark coordinates and anatomical correspondences r
 console.log('Verified assets:',JSON.stringify([source,target]));
 
 console.log('PASS all 179 catalog-pinned GLB files are GLB 2.0 containers with glTF asset.version 2.0 and exact Git blob SHAs.');
+console.log('PASS all 179 catalog-pinned GLBs decoded: '+catalogPrimitiveTotal+' triangle primitives, '+catalogVertexTotal+' vertices and '+catalogTriangleTotal+' triangles.');
+console.log('PASS decoded geometry has finite vertex coordinates, valid indices and source accessor bounds within the existing format-specific tolerances.');
+
 console.log('PASS regional pelvis, shoulder and lower-extremity plan pins 20 exact catalog GLBs and validates their Git blob SHAs.');
 console.log('PASS Khronos glTF 2.0 §3.4 meter units apply to all 179 exact catalog assets; this is format-unit evidence, not anatomical size calibration.');
 console.log('PASS all 36 candidate landmarks remain coordinate-empty and expert-review-blocked; no registration can be applied.');
