@@ -263,11 +263,19 @@ function mount(root){
   updateWitnessFocusControls();
   if(refit!==false){try{fitCamera();}catch(error){setProgress(error.message||String(error));}}
  }
+ function isValidBarycentric(weights){
+  return Array.isArray(weights)&&weights.length===3&&
+   weights.every(function(value){return Number.isFinite(value)&&value>=0&&value<=1;})&&
+   Math.abs(weights.reduce(function(sum,value){return sum+value;},0)-1)<=1e-10;
+ }
  function resolveRuntimeSourceTriangle(assetId,triangleIndex,expectedVertices){
   var fail=function(reason){root.dataset.hsaIntersectionWitnessRuntimeFailure=reason;return null;};
   var meshes=(state.meshesByPart.get(assetId)||[]).slice();
   if(!meshes.length)return fail('missing-runtime-mesh:'+assetId);
   if(!Number.isInteger(triangleIndex)||triangleIndex<0)return fail('invalid-global-triangle-index:'+assetId);
+  if(!Array.isArray(expectedVertices)||expectedVertices.length!==3||
+     !expectedVertices.every(function(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);}))
+   return fail('invalid-expected-triangle-vertices:'+assetId);
   var trustedAssociation=function(mesh){return state.runtimeSourceAssociations.get(mesh)||null;};
   for(var associationIndex=0;associationIndex<meshes.length;associationIndex++){
    var trusted=trustedAssociation(meshes[associationIndex]),reported=meshes[associationIndex].userData||{};
@@ -296,12 +304,14 @@ function mount(root){
    var triangleCount=elementCount/3;
    if(triangleIndex>=cursor&&triangleIndex<cursor+triangleCount){
     var localTriangleIndex=triangleIndex-cursor;
-    var actual=[];
+    var actual=[],elementIndices=[],positionIndices=[];
     mesh.updateWorldMatrix(true,false);
     for(var vertex=0;vertex<3;vertex++){
      var element=localTriangleIndex*3+vertex;
      var positionIndex=index?index.getX(element):element;
      if(!Number.isInteger(positionIndex)||positionIndex<0||positionIndex>=position.count)return fail('invalid-runtime-position-index:'+assetId+':triangle:'+triangleIndex);
+     elementIndices.push(element);
+     positionIndices.push(positionIndex);
      var point=new THREE.Vector3(position.getX(positionIndex),position.getY(positionIndex),position.getZ(positionIndex));
      mesh.localToWorld(point);
      state.assembly.worldToLocal(point);
@@ -316,7 +326,8 @@ function mount(root){
      assetId:assetId,globalTriangleIndex:triangleIndex,localTriangleIndex:localTriangleIndex,
      nodeIndex:association.nodeIndex,meshIndex:association.meshIndex,
      primitiveIndex:association.primitiveIndex,nodePath:association.nodePath,
-     meshName:String(mesh.name||''),
+     meshName:String(mesh.name||''),primitiveElementCount:elementCount,positionVertexCount:position.count,
+     elementIndices:elementIndices,positionIndices:positionIndices,
      vertexCoordinatesSourceFrame:actual,residualsM:residuals,maxResidualM:Math.max.apply(Math,residuals)
     };
     return match;
@@ -382,6 +393,48 @@ function mount(root){
     var wrongSegmentFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     var invalidIndexResult=resolveRuntimeSourceTriangle(assetId,-1,witness.edgeTriangleVerticesSourceFrame);
     var invalidIndexFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    var knownBinding=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
+    var indexedMesh=meshes.find(function(candidate){
+     var trusted=trustedAssociation(candidate);
+     return knownBinding&&trusted&&trusted.nodeIndex===knownBinding.nodeIndex&&
+      trusted.meshIndex===knownBinding.meshIndex&&trusted.primitiveIndex===knownBinding.primitiveIndex;
+    });
+    var positionIndexMutationRejected=false,positionIndexMutationFailure='';
+    if(!knownBinding||!indexedMesh||!indexedMesh.geometry||!indexedMesh.geometry.getIndex||!indexedMesh.geometry.getIndex()){
+     throw new Error('The audited source witness must resolve to an indexed runtime primitive for vertex-index tamper testing.');
+    }
+    var runtimeIndex=indexedMesh.geometry.getIndex();
+    var elementToMutate=knownBinding.elementIndices[0];
+    var originalPositionIndex=runtimeIndex.getX(elementToMutate),alternatePositionIndex=-1;
+    var positionAttribute=indexedMesh.geometry.getAttribute('position');
+    for(var candidateIndex=0;candidateIndex<positionAttribute.count;candidateIndex++){
+     if(candidateIndex===originalPositionIndex)continue;
+     var deltaX=positionAttribute.getX(candidateIndex)-positionAttribute.getX(originalPositionIndex);
+     var deltaY=positionAttribute.getY(candidateIndex)-positionAttribute.getY(originalPositionIndex);
+     var deltaZ=positionAttribute.getZ(candidateIndex)-positionAttribute.getZ(originalPositionIndex);
+     if(Math.hypot(deltaX,deltaY,deltaZ)>1e-6){alternatePositionIndex=candidateIndex;break;}
+    }
+    if(alternatePositionIndex<0)throw new Error('No distinct runtime POSITION vertex exists for tamper testing.');
+    try{
+     runtimeIndex.setX(elementToMutate,alternatePositionIndex);
+     runtimeIndex.needsUpdate=true;
+     var positionIndexResult=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
+     positionIndexMutationRejected=positionIndexResult===null;
+     positionIndexMutationFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    }finally{
+     runtimeIndex.setX(elementToMutate,originalPositionIndex);
+     runtimeIndex.needsUpdate=true;
+    }
+    var barycentricCases={
+     vertexA:isValidBarycentric([1,0,0]),
+     vertexB:isValidBarycentric([0,1,0]),
+     vertexC:isValidBarycentric([0,0,1]),
+     edgeMidpoint:isValidBarycentric([0.5,0.5,0]),
+     negativeWeightRejected:!isValidBarycentric([-0.001,0.5,0.501]),
+     overOneWeightRejected:!isValidBarycentric([1.001,-0.001,0]),
+     sumMismatchRejected:!isValidBarycentric([0.2,0.3,0.49]),
+     nonFiniteRejected:!isValidBarycentric([0.5,NaN,0.5])
+    };
     return {
      nodeRejected:nodeCheck.rejected,nodeFailure:nodeCheck.failure,
      meshRejected:meshCheck.rejected,meshFailure:meshCheck.failure,
@@ -391,7 +444,9 @@ function mount(root){
      wrongPositiveTriangleRejected:wrongPositiveTriangleResult===null,wrongPositiveTriangleFailure:wrongPositiveTriangleFailure,
      wrongEdgeIndexRejected:wrongEdgeIndexResult===null,wrongEdgeIndexFailure:wrongEdgeIndexFailure,
      wrongSegmentRejected:wrongSegmentResult===null,wrongSegmentFailure:wrongSegmentFailure,
-     invalidIndexRejected:invalidIndexResult===null,invalidIndexFailure:invalidIndexFailure
+     invalidIndexRejected:invalidIndexResult===null,invalidIndexFailure:invalidIndexFailure,
+     positionIndexMutationRejected:positionIndexMutationRejected,positionIndexMutationFailure:positionIndexMutationFailure,
+     barycentricCases:barycentricCases
     };
    }
   };
@@ -416,8 +471,7 @@ function mount(root){
     :null;
    var valid=pinned&&Array.isArray(witness.coordinate)&&witness.coordinate.length===3&&witness.coordinate.every(Number.isFinite)&&
     finitePoints(witness.edgeTriangleVerticesSourceFrame,3)&&finitePoints(witness.edgeSegmentVerticesSourceFrame,2)&&finitePoints(witness.faceTriangleVerticesSourceFrame,3)&&
-    Number.isFinite(witness.segmentT)&&witness.segmentT>=0&&witness.segmentT<=1&&Array.isArray(witness.faceBarycentric)&&witness.faceBarycentric.length===3&&witness.faceBarycentric.every(Number.isFinite)&&
-    Math.abs(witness.faceBarycentric.reduce(function(sum,value){return sum+value;},0)-1)<=1e-10&&
+    Number.isFinite(witness.segmentT)&&witness.segmentT>=0&&witness.segmentT<=1&&isValidBarycentric(witness.faceBarycentric)&&
     edgePoint&&facePoint&&distance(edgePoint,witness.coordinate)<=1e-9&&distance(facePoint,witness.coordinate)<=1e-9&&
     witness.edgeSegmentVerticesSourceFrame.every(function(segmentPoint){return witness.edgeTriangleVerticesSourceFrame.some(function(trianglePoint){return distance(segmentPoint,trianglePoint)<=1e-12;});});
    var runtimeBinding=valid?validateRuntimeWitnessBinding(witness):null;
