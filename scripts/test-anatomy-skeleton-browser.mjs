@@ -265,10 +265,14 @@ try{
   'The captured surface hit must not be presented as an anatomical centre.');
  assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 1/,
   'The first accepted patch point must be counted separately from solver coordinates.');
- const regionalSecondPick=samplePositions.find(([x,y])=>Math.abs(x-regionalFirstPick[0])>0.02||Math.abs(y-regionalFirstPick[1])>0.02);
- assert.ok(regionalSecondPick,'The browser fixture must choose a second distinct canvas position.');
- await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*regionalSecondPick[0]),y:Math.round(regionalCanvasBox.height*regionalSecondPick[1])}});
- await page.waitForFunction(()=>/Patch-Rohpunkte: 2/.test(document.querySelector('[data-hsa-regional-summary]')?.innerText||''),null,{timeout:10000});
+ let regionalSecondCaptured=false;
+ for(const [x,y] of samplePositions){
+  if(Math.abs(x-regionalFirstPick[0])<=0.02&&Math.abs(y-regionalFirstPick[1])<=0.02)continue;
+  await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*x),y:Math.round(regionalCanvasBox.height*y)}});
+  await page.waitForTimeout(80);
+  if(/Patch-Rohpunkte: 2/.test(await root.locator('[data-hsa-regional-summary]').innerText())){regionalSecondCaptured=true;break;}
+ }
+ assert.ok(regionalSecondCaptured,'A second distinct real canvas hit must be found on left_coxal while patch mode remains active.');
  assert.ok(await root.locator('[data-hsa-regional-status]').innerText().includes('Patch-Rohpunkt 2 gespeichert'),
   'Patch mode must remain active and accept a second independently captured surface point.');
  await root.locator('[data-hsa-regional-cancel]').click();
