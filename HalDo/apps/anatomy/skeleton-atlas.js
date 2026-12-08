@@ -829,7 +829,7 @@ function mount(root){
   var button=event.target.closest('button');
   if(!button)return;
   if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;if(!landmarkEditor.hidden)regionalLandmarkEditor.hidden=true;return;}
-  if(button.hasAttribute('data-hsa-regional-landmarks')){regionalLandmarkEditor.hidden=!regionalLandmarkEditor.hidden;if(!regionalLandmarkEditor.hidden){landmarkEditor.hidden=true;renderRegionalLandmarkEditor();focusRegionalLandmark(selectedRegionalLandmark());}return;}
+  if(button.hasAttribute('data-hsa-regional-landmarks')){regionalLandmarkEditor.hidden=!regionalLandmarkEditor.hidden;if(!regionalLandmarkEditor.hidden){landmarkEditor.hidden=true;renderRegionalLandmarkEditor();}else if(state.regionalAnnotationCaptureLandmarkId){cancelRegionalLandmarkCapture();}return;}
   if(button.hasAttribute('data-hsa-regional-capture')){startRegionalLandmarkCapture();return;}
   if(button.hasAttribute('data-hsa-regional-cancel')){cancelRegionalLandmarkCapture();return;}
   if(button.hasAttribute('data-hsa-regional-export')){exportRegionalLandmarkObservations();return;}
