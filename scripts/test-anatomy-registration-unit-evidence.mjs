@@ -1842,7 +1842,7 @@ for(const record of intersectionWitnessRecords){
   if(edgeLocal.ring1BoundaryComponents.length)console.log('EDGE ONE-RING BOUNDARY COMPONENTS '+JSON.stringify({candidate:record.label,assetId:edgeLocal.assetId,components:edgeLocal.ring1BoundaryComponents}));
   if(faceLocal.ring1BoundaryComponents.length)console.log('FACE ONE-RING BOUNDARY COMPONENTS '+JSON.stringify({candidate:record.label,assetId:faceLocal.assetId,components:faceLocal.ring1BoundaryComponents}));
 }
-const boundaryEvidencePath=path.join(ROOT,'models/registration/boundary-component-coordinate-evidence.json');
+const boundaryEvidencePath=path.join(ROOT,'HalDo/apps/anatomy/models/registration/boundary-component-coordinate-evidence.json');
 const boundaryEvidence=JSON.parse(fs.readFileSync(boundaryEvidencePath,'utf8'));
 assert.equal(boundaryEvidence.schemaVersion,1);
 assert.equal(boundaryEvidence.units,'meters');
