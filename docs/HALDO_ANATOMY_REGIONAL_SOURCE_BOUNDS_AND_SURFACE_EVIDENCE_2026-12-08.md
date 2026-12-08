@@ -97,3 +97,20 @@ Der CI-Test belegt technische Aufnahme- und Exportkonsistenz im Browser. Er best
 - PR #99 bleibt Draft; kein Merge nach `main`.
 
 **Status:** Zahlenmäßiger Quellraum-Audit für 20 regionale Assets und Dreiecks-Provenienztest sind erfolgreich. Mehrpunkt-Patch-Aufnahme befindet sich im CI-Nachweis. Anatomische Gelenkflächenvalidierung, Landmarkenbestätigung und Registrierung bleiben offen.
+
+## 7. Optionale Visualisierung der vier geometrischen Vollmesh-Schnittzeugen
+
+Der Viewer enthält jetzt einen Schalter **„Schnittzeugen anzeigen (4)“**. Die Markierungen sind standardmäßig ausgeschaltet und erscheinen ausschließlich im gemeinsamen Körper-Quellrahmen. Sie werden bei aktivierter separater, nicht registrierter Schädelansicht ausgeblendet. Wenn eine der beteiligten Regionen verborgen oder ein einzelnes anderes Mesh isoliert wird, werden die nicht mehr gemeinsam sichtbaren Marker ebenfalls ausgeblendet. Die Markergruppe wird aus normalen Raycaster-Auswahlen ausgeschlossen.
+
+Die vier Marker werden nur dann erzeugt, wenn beide beteiligten Katalogeinträge exakt die SHA-gepinnten GLB-Dateien enthalten. Der Browser-Vertragstest vergleicht pro Marker die Quell-IDs, Git-Blob-SHAs, Quellrahmen, Dreiecksindizes und die dokumentierte Koordinate mit dem geprüften Geometriezeugen. Die Darstellung verwendet bildschirmfeste Punkte; ihre Pixelgröße ist eine reine Anzeigehilfe und keine physische Größe, Unsicherheit oder Gelenkspaltmessung.
+
+| Marker | Quell-Meshes | Schnittzeugen-Dreiecke | Koordinate im Körper-Quellrahmen (m) |
+|---|---|---|---|
+| Links proximal tibiofibular | left_tibia / left_fibula | 307, Kante 2 / 22 | (0.09023130113759043, 0.08575364215158157, -0.04946540582480759) |
+| Rechts proximal tibiofibular | right_tibia / right_fibula | 307, Kante 2 / 22 | (-0.09023130113759043, 0.08575364215158157, -0.04946540582480759) |
+| Links Sprunggelenk | left_talus / left_tibia | 950, Kante 0 / 305 | (0.08439916930556154, 0.08481258037649884, -0.045735047325706754) |
+| Rechts Sprunggelenk | right_talus / right_tibia | 819, Kante 1 / 305 | (-0.08480648721436093, 0.0846346569359897, -0.046328333373369994) |
+
+**CI-Nachweis:** [A–Z-Lauf 48000009988](https://github.com/haldoaios-Official/HalDo/actions/runs/48000009988), Job `147252571037`, Schritt 23 „Run assembled 179-part skeleton Chromium test“ — **success**. Der Test bestätigt die vier Marker, die exakten SHA-Pins und Koordinaten, die vier sichtbaren Marker im Körperrahmen, das Ausblenden im lokalen Schädelrahmen und das erneute Ausblenden per Schalter.
+
+Die Marker zeigen ausschließlich die vier geometrischen Überschneidungszeugen der vollständigen Meshes. Sie markieren **keine fachlich bestätigten Gelenkflächen, Landmarken oder Gelenkzentren**. Anatomische Lokalisation und unabhängige fachliche Prüfung bleiben offen.
