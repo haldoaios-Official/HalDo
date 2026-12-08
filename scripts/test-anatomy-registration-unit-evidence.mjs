@@ -606,6 +606,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
       let positionCount=0;
       let elementCount=0;
       let positions=null;
+      let primitiveIndices=null;
       let primitiveMin=[Infinity,Infinity,Infinity];
       let primitiveMax=[-Infinity,-Infinity,-Infinity];
       const dracoExtension=primitive.extensions?.KHR_draco_mesh_compression;
@@ -616,6 +617,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
         assert.equal(positionAccessor.count,decoded.vertexCount,assetId+' Draco decoded vertex count must match POSITION accessor.');
         positionCount=decoded.vertexCount;
         positions=decoded.positions;
+        primitiveIndices=decoded.indices;
         for(let i=0;i<decoded.positions.length;i+=3){
           const xyz=decoded.positions.slice(i,i+3);
           assert.ok(xyz.every(Number.isFinite),assetId+' decoded Draco vertex coordinates must be finite.');
@@ -648,16 +650,20 @@ function inspectMeshGeometry(bytes,gltf,assetId){
           const idx=readAccessor(primitive.indices,'SCALAR');
           assert.ok([5121,5123,5125].includes(idx.accessor.componentType),assetId+' index component type must be unsigned integer.');
           elementCount=idx.accessor.count;
+          primitiveIndices=new Array(elementCount);
           for(let i=0;i<idx.accessor.count;i++){
             const value=idx.read(i)[0];
-            assert.ok(value<positionCount,assetId+' every index must reference an existing vertex.');
+            assert.ok(Number.isInteger(value)&&value>=0&&value<positionCount,assetId+' every index must reference an existing vertex.');
+            primitiveIndices[i]=value;
           }
         }else{
           elementCount=positionCount;
+          primitiveIndices=Array.from({length:positionCount},(_,index)=>index);
         }
       }
       assert.ok(Array.isArray(positions)&&positions.length===positionCount*3,assetId+' each decoded primitive must retain its actual POSITION vertex values.');
-      primitivePositions.push({meshIndex,positions});
+      assert.ok(Array.isArray(primitiveIndices)&&primitiveIndices.length===elementCount,assetId+' each decoded primitive must retain its exact index sequence.');
+      primitivePositions.push({meshIndex,positions,indices:primitiveIndices,mode:primitive.mode??4});
       if(Array.isArray(positionAccessor.min)&&Array.isArray(positionAccessor.max)){
         const tolerance=dracoExtension?1e-3:1e-5;
         for(let axis=0;axis<3;axis++){
@@ -684,6 +690,265 @@ function inspectMeshGeometry(bytes,gltf,assetId){
   assert.ok(primitiveCount>0,assetId+' must contain at least one decoded mesh primitive.');
   return {primitiveCount,vertexCount,triangleCount,bounds:{min:observedMin,max:observedMax},primitivePositions};
 }
+
+
+
+// Non-acceptance joint screening: compare actual decoded, node-transformed
+// triangle surfaces using the source GLB world matrices exactly as stored.
+// The metric is a sampled vertex-to-triangle upper bound, not an exact
+// triangle/triangle distance and not evidence that the sampled patch is
+// the anatomically correct articular surface.
+function expandTriangleIndices(indices,mode,assetId){
+  const triangles=[];
+  if(mode===4){
+    assert.equal(indices.length%3,0,assetId+' triangle-list indices must be divisible by three.');
+    for(let i=0;i<indices.length;i+=3)triangles.push([indices[i],indices[i+1],indices[i+2]]);
+  }else if(mode===5){
+    assert.ok(indices.length>=3,assetId+' triangle strip must contain at least three indices.');
+    for(let i=0;i<indices.length-2;i++){
+      triangles.push(i%2===0
+        ?[indices[i],indices[i+1],indices[i+2]]
+        :[indices[i+1],indices[i],indices[i+2]]);
+    }
+  }else if(mode===6){
+    assert.ok(indices.length>=3,assetId+' triangle fan must contain at least three indices.');
+    for(let i=1;i<indices.length-1;i++)triangles.push([indices[0],indices[i],indices[i+1]]);
+  }else{
+    assert.fail(assetId+' non-triangle primitive cannot enter the joint surface screen.');
+  }
+  return triangles;
+}
+function pointSegmentDistanceSq(p,a,b){
+  const ab=b.map((value,i)=>value-a[i]);
+  const ap=p.map((value,i)=>value-a[i]);
+  const denominator=ab.reduce((sum,value)=>sum+value*value,0);
+  const t=denominator>0
+    ?Math.max(0,Math.min(1,ap.reduce((sum,value,i)=>sum+value*ab[i],0)/denominator))
+    :0;
+  let result=0;
+  for(let i=0;i<3;i++){
+    const delta=p[i]-(a[i]+t*ab[i]);
+    result+=delta*delta;
+  }
+  return result;
+}
+function pointTriangleDistanceSq(p,a,b,c){
+  const ab=b.map((value,i)=>value-a[i]);
+  const ac=c.map((value,i)=>value-a[i]);
+  const cross=[
+    ab[1]*ac[2]-ab[2]*ac[1],
+    ab[2]*ac[0]-ab[0]*ac[2],
+    ab[0]*ac[1]-ab[1]*ac[0]
+  ];
+  const areaSq=cross.reduce((sum,value)=>sum+value*value,0);
+  if(areaSq<=1e-24){
+    return Math.min(
+      pointSegmentDistanceSq(p,a,b),
+      pointSegmentDistanceSq(p,b,c),
+      pointSegmentDistanceSq(p,c,a)
+    );
+  }
+  const dot=(u,v)=>u.reduce((sum,value,i)=>sum+value*v[i],0);
+  const sub=(u,v)=>u.map((value,i)=>value-v[i]);
+  const addScaled=(origin,u,v,t)=>origin.map((value,i)=>value+t*u[i]+v[i]);
+  const ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);
+  if(d1<=0&&d2<=0)return dot(ap,ap);
+  const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);
+  if(d3>=0&&d4<=d3)return dot(bp,bp);
+  const vc=d1*d4-d3*d2;
+  if(vc<=0&&d1>=0&&d3<=0){
+    const v=d1/(d1-d3),q=a.map((value,i)=>value+v*ab[i]);
+    const delta=sub(p,q);return dot(delta,delta);
+  }
+  const cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp);
+  if(d6>=0&&d5<=d6)return dot(cp,cp);
+  const vb=d5*d2-d1*d6;
+  if(vb<=0&&d2>=0&&d6<=0){
+    const w=d2/(d2-d6),q=a.map((value,i)=>value+w*ac[i]);
+    const delta=sub(p,q);return dot(delta,delta);
+  }
+  const va=d3*d6-d5*d4;
+  if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){
+    const edge=c.map((value,i)=>value-b[i]);
+    const w=(d4-d3)/((d4-d3)+(d5-d6));
+    const q=b.map((value,i)=>value+w*edge[i]);
+    const delta=sub(p,q);return dot(delta,delta);
+  }
+  const denominator=1/(va+vb+vc);
+  const v=vb*denominator,w=vc*denominator;
+  const q=addScaled(a,ab,ac,v);
+  const point=q.map((value,i)=>value+w*ac[i]);
+  const delta=sub(p,point);return dot(delta,delta);
+}
+function aabbDistanceSq(point,min,max){
+  let sum=0;
+  for(let axis=0;axis<3;axis++){
+    const delta=point[axis]<min[axis]?min[axis]-point[axis]
+      :point[axis]>max[axis]?point[axis]-max[axis]:0;
+    sum+=delta*delta;
+  }
+  return sum;
+}
+function buildTriangleBvh(triangles){
+  function build(items){
+    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    const cmin=[Infinity,Infinity,Infinity],cmax=[-Infinity,-Infinity,-Infinity];
+    for(const triangle of items){
+      for(let axis=0;axis<3;axis++){
+        min[axis]=Math.min(min[axis],triangle.min[axis]);
+        max[axis]=Math.max(max[axis],triangle.max[axis]);
+        cmin[axis]=Math.min(cmin[axis],triangle.centroid[axis]);
+        cmax[axis]=Math.max(cmax[axis],triangle.centroid[axis]);
+      }
+    }
+    if(items.length<=8)return {min,max,items};
+    const axis=[0,1,2].sort((a,b)=>(cmax[b]-cmin[b])-(cmax[a]-cmin[a]))[0];
+    items.sort((a,b)=>a.centroid[axis]-b.centroid[axis]);
+    const middle=Math.floor(items.length/2);
+    return {min,max,left:build(items.slice(0,middle)),right:build(items.slice(middle))};
+  }
+  assert.ok(triangles.length>0,'A source surface must contain at least one triangle.');
+  return build([...triangles]);
+}
+function nearestTriangleToPoint(point,bvh){
+  let bestDistanceSq=Infinity,bestTriangleIndex=-1;
+  function visit(node){
+    if(aabbDistanceSq(point,node.min,node.max)>bestDistanceSq)return;
+    if(node.items){
+      for(const triangle of node.items){
+        const distanceSq=pointTriangleDistanceSq(point,triangle.a,triangle.b,triangle.c);
+        if(distanceSq<bestDistanceSq){
+          bestDistanceSq=distanceSq;
+          bestTriangleIndex=triangle.index;
+        }
+      }
+      return;
+    }
+    const leftDistance=aabbDistanceSq(point,node.left.min,node.left.max);
+    const rightDistance=aabbDistanceSq(point,node.right.min,node.right.max);
+    if(leftDistance<=rightDistance){visit(node.left);visit(node.right);}
+    else{visit(node.right);visit(node.left);}
+  }
+  visit(bvh);
+  assert.ok(Number.isFinite(bestDistanceSq)&&bestTriangleIndex>=0,'Nearest triangle query must return finite evidence.');
+  return {distanceSq:bestDistanceSq,triangleIndex:bestTriangleIndex};
+}
+function buildWorldSurface(assetId){
+  const geometry=catalogGeometryById.get(assetId);
+  const nodeAudit=catalogNodeAuditById.get(assetId);
+  assert.ok(geometry&&nodeAudit,'World surface inputs must exist for '+assetId+'.');
+  const vertices=[],triangles=[];
+  const bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+  for(const node of nodeAudit.meshNodeTransforms){
+    const m=node.worldMatrix;
+    const primitives=geometry.primitivePositions.filter(item=>item.meshIndex===node.meshIndex);
+    assert.ok(primitives.length>0,assetId+' transformed mesh node must have decoded primitives.');
+    for(const primitive of primitives){
+      assert.ok(primitive.positions.length%3===0,assetId+' POSITION values must be VEC3.');
+      const base=vertices.length;
+      for(let offset=0;offset<primitive.positions.length;offset+=3){
+        const x=primitive.positions[offset],y=primitive.positions[offset+1],z=primitive.positions[offset+2];
+        const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+        assert.ok(Number.isFinite(w)&&Math.abs(w-1)<=1e-8,assetId+' source transform must preserve affine w=1.');
+        const point=[
+          m[0]*x+m[4]*y+m[8]*z+m[12],
+          m[1]*x+m[5]*y+m[9]*z+m[13],
+          m[2]*x+m[6]*y+m[10]*z+m[14]
+        ];
+        assert.ok(point.every(Number.isFinite),assetId+' world vertices must be finite.');
+        point.forEach((value,axis)=>{
+          bounds.min[axis]=Math.min(bounds.min[axis],value);
+          bounds.max[axis]=Math.max(bounds.max[axis],value);
+        });
+        vertices.push(point);
+      }
+      const expanded=expandTriangleIndices(primitive.indices,primitive.mode,assetId);
+      for(const indices of expanded){
+        for(const index of indices)assert.ok(Number.isInteger(index)&&index>=0&&index<primitive.positions.length/3,
+          assetId+' triangle index must address a decoded source vertex.');
+        const [ia,ib,ic]=indices.map(index=>base+index);
+        const a=vertices[ia],b=vertices[ib],c=vertices[ic];
+        const triMin=[0,1,2].map(axis=>Math.min(a[axis],b[axis],c[axis]));
+        const triMax=[0,1,2].map(axis=>Math.max(a[axis],b[axis],c[axis]));
+        triangles.push({
+          index:triangles.length,a,b,c,min:triMin,max:triMax,
+          centroid:[0,1,2].map(axis=>(a[axis]+b[axis]+c[axis])/3)
+        });
+      }
+    }
+  }
+  assert.ok(vertices.length>0&&triangles.length>0,assetId+' transformed surface must be non-empty.');
+  return {assetId,vertices,triangles,bounds,bvh:buildTriangleBvh(triangles)};
+}
+function sampledVertexTriangleDistance(source,target){
+  let best={distanceSq:Infinity,sourceVertexIndex:-1,targetTriangleIndex:-1,direction:null};
+  for(let index=0;index<source.vertices.length;index++){
+    const hit=nearestTriangleToPoint(source.vertices[index],target.bvh);
+    if(hit.distanceSq<best.distanceSq){
+      best={...hit,sourceVertexIndex:index,direction:source.assetId+' vertex to '+target.assetId+' triangle'};
+    }
+  }
+  return best;
+}
+function sampledSurfaceProximity(a,b){
+  const aToB=sampledVertexTriangleDistance(a,b);
+  const bToA=sampledVertexTriangleDistance(b,a);
+  const best=aToB.distanceSq<=bToA.distanceSq?aToB:bToA;
+  return {distanceM:Math.sqrt(best.distanceSq),direction:best.direction,
+    sourceVertexIndex:best.sourceVertexIndex,targetTriangleIndex:best.triangleIndex};
+}
+function boundsGap(a,b){
+  let distanceSq=0;
+  for(let axis=0;axis<3;axis++){
+    const gap=Math.max(0,a.bounds.min[axis]-b.bounds.max[axis],b.bounds.min[axis]-a.bounds.max[axis]);
+    distanceSq+=gap*gap;
+  }
+  return Math.sqrt(distanceSq);
+}
+const jointSurfacePairs=[
+  ['left-sacroiliac-candidate','left_coxal','sacrum'],
+  ['right-sacroiliac-candidate','right_coxal','sacrum'],
+  ['left-hip-candidate','left_coxal','left_femur'],
+  ['right-hip-candidate','right_coxal','right_femur'],
+  ['left-sternoclavicular-candidate','left_clavicle','sternum'],
+  ['right-sternoclavicular-candidate','right_clavicle','sternum'],
+  ['left-acromioclavicular-candidate','left_clavicle','left_scapula'],
+  ['right-acromioclavicular-candidate','right_clavicle','right_scapula'],
+  ['left-glenohumeral-candidate','left_scapula','left_humerus'],
+  ['right-glenohumeral-candidate','right_scapula','right_humerus'],
+  ['left-knee-candidate','left_femur','left_tibia'],
+  ['right-knee-candidate','right_femur','right_tibia'],
+  ['left-proximal-tibiofibular-candidate','left_tibia','left_fibula'],
+  ['right-proximal-tibiofibular-candidate','right_tibia','right_fibula'],
+  ['left-ankle-candidate','left_tibia','left_talus'],
+  ['right-ankle-candidate','right_tibia','right_talus'],
+  ['left-subtalar-candidate','left_talus','left_calcaneus'],
+  ['right-subtalar-candidate','right_talus','right_calcaneus']
+];
+const worldSurfaces=new Map();
+for(const assetId of plannedAssetIds){
+  const catalogEntry=catalog.entries.find(entry=>entry.id===assetId);
+  assert.ok(catalogEntry, 'Joint screen asset must exist in the exact source catalog: '+assetId);
+  assert.notEqual(catalogEntry.coordinateFrame,'local-unregistered',
+    'Joint screen cannot compare a separate local source frame: '+assetId);
+  worldSurfaces.set(assetId,buildWorldSurface(assetId));
+}
+console.log('Candidate joint-surface proximity screen (metres; full meshes, not annotated articular patches):');
+for(const [label,aId,bId] of jointSurfacePairs){
+  const a=worldSurfaces.get(aId),b=worldSurfaces.get(bId);
+  assert.ok(a&&b,'Every candidate joint pair must resolve to two actual source meshes.');
+  const result=sampledSurfaceProximity(a,b);
+  const boxGap=boundsGap(a,b);
+  assert.ok(Number.isFinite(result.distanceM)&&result.distanceM>=0&&Number.isFinite(boxGap),
+    'Candidate geometric proximity results must be finite.');
+  console.log('SCREEN '+label+' '+aId+' <-> '+bId+
+    ' | AABB lower bound='+boxGap.toFixed(6)+' m'+
+    ' | sampled vertex-to-triangle upper bound='+result.distanceM.toFixed(6)+' m'+
+    ' | witness='+result.direction+
+    ' | sourceVertex='+result.sourceVertexIndex+
+    ' | targetTriangle='+result.targetTriangleIndex);
+}
+console.log('SCREEN LIMIT: upper bounds use actual source vertices against actual transformed source triangles; they do not prove articular patch identity, correct articulation, non-intersection, clinical fit or a landmark. No coordinates, corrections or transforms are generated or applied.');
 
 const regionIds=new Set();
 let candidateCount=0;
