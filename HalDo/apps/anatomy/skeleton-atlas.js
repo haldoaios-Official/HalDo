@@ -337,23 +337,50 @@ function mount(root){
   return fail('global-triangle-not-found:'+assetId+':'+triangleIndex+':runtimeTriangleCount:'+cursor);
  }
  function validateRuntimeWitnessBinding(witness){
+  var fail=function(reason){root.dataset.hsaIntersectionWitnessRuntimeFailure=reason;return null;};
+  var toleranceM=1e-6;
+  if(!Array.isArray(witness.coordinate)||witness.coordinate.length!==3||!witness.coordinate.every(Number.isFinite))
+   return fail('invalid-witness-coordinate:'+witness.id);
+  if(!Number.isFinite(witness.segmentT)||witness.segmentT<0||witness.segmentT>1)
+   return fail('invalid-segment-parameter:'+witness.id);
+  if(!isValidBarycentric(witness.faceBarycentric))
+   return fail('invalid-face-barycentric:'+witness.id);
   var edgeAsset=witness.assets[0]&&witness.assets[0].id;
   var faceAsset=witness.assets[1]&&witness.assets[1].id;
   var edge=resolveRuntimeSourceTriangle(edgeAsset,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
   var face=resolveRuntimeSourceTriangle(faceAsset,witness.faceTriangleIndex,witness.faceTriangleVerticesSourceFrame);
   if(!edge||!face||!edge.nodePath||!face.nodePath)return null;
-  var edgeVertices=[
-   edge.vertexCoordinatesSourceFrame[0],edge.vertexCoordinatesSourceFrame[1],edge.vertexCoordinatesSourceFrame[2]
-  ];
+  var edgeVertices=edge.vertexCoordinatesSourceFrame;
   var selectedEdge=[[0,1],[1,2],[2,0]][witness.edgeIndex];
-  if(!selectedEdge)return null;
+  if(!selectedEdge)return fail('invalid-edge-index:'+witness.id);
   var segment=witness.edgeSegmentVerticesSourceFrame;
+  if(!Array.isArray(segment)||segment.length!==2||
+     !segment.every(function(point){return Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);}))
+   return fail('invalid-edge-segment:'+witness.id);
   var edgeResidual=Math.max(
    Math.hypot(...edgeVertices[selectedEdge[0]].map(function(value,axis){return value-segment[0][axis];})),
    Math.hypot(...edgeVertices[selectedEdge[1]].map(function(value,axis){return value-segment[1][axis];}))
   );
-  if(!Number.isFinite(edgeResidual)||edgeResidual>1e-6){root.dataset.hsaIntersectionWitnessRuntimeFailure='edge-segment-mismatch:'+witness.id+':residualM:'+edgeResidual;return null;}
-  return {edge:edge,face:face,edgeIndex:witness.edgeIndex,edgeSegmentResidualM:edgeResidual,toleranceM:1e-6};
+  if(!Number.isFinite(edgeResidual)||edgeResidual>toleranceM){return fail('edge-segment-mismatch:'+witness.id+':residualM:'+edgeResidual);}
+  var edgeIntersectionPoint=[0,1,2].map(function(axis){
+   return edgeVertices[selectedEdge[0]][axis]+witness.segmentT*(edgeVertices[selectedEdge[1]][axis]-edgeVertices[selectedEdge[0]][axis]);
+  });
+  var faceIntersectionPoint=[0,1,2].map(function(axis){
+   return witness.faceBarycentric[0]*face.vertexCoordinatesSourceFrame[0][axis]+
+    witness.faceBarycentric[1]*face.vertexCoordinatesSourceFrame[1][axis]+
+    witness.faceBarycentric[2]*face.vertexCoordinatesSourceFrame[2][axis];
+  });
+  var edgeIntersectionResidual=Math.hypot(...edgeIntersectionPoint.map(function(value,axis){return value-witness.coordinate[axis];}));
+  var faceIntersectionResidual=Math.hypot(...faceIntersectionPoint.map(function(value,axis){return value-witness.coordinate[axis];}));
+  if(!Number.isFinite(edgeIntersectionResidual)||edgeIntersectionResidual>toleranceM)
+   return fail('runtime-edge-intersection-mismatch:'+witness.id+':residualM:'+edgeIntersectionResidual);
+  if(!Number.isFinite(faceIntersectionResidual)||faceIntersectionResidual>toleranceM)
+   return fail('runtime-face-intersection-mismatch:'+witness.id+':residualM:'+faceIntersectionResidual);
+  return {
+   edge:edge,face:face,edgeIndex:witness.edgeIndex,edgeSegmentResidualM:edgeResidual,
+   edgeIntersectionResidualM:edgeIntersectionResidual,faceIntersectionResidualM:faceIntersectionResidual,
+   toleranceM:toleranceM
+  };
  }
  if(window.__HALDO_ANATOMY_TEST_HOOKS__===true){
   window.__HALDO_ANATOMY_TEST_API__={
@@ -391,6 +418,12 @@ function mount(root){
     var wrongSegmentWitness=Object.assign({},witness,{edgeSegmentVerticesSourceFrame:alteredSegment});
     var wrongSegmentResult=validateRuntimeWitnessBinding(wrongSegmentWitness);
     var wrongSegmentFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    var invalidBarycentricWitness=Object.assign({},witness,{faceBarycentric:[-0.001,0.5,0.501]});
+    var invalidBarycentricResult=validateRuntimeWitnessBinding(invalidBarycentricWitness);
+    var invalidBarycentricFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
+    var invalidSegmentParameterWitness=Object.assign({},witness,{segmentT:1.001});
+    var invalidSegmentParameterResult=validateRuntimeWitnessBinding(invalidSegmentParameterWitness);
+    var invalidSegmentParameterFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     var invalidIndexResult=resolveRuntimeSourceTriangle(assetId,-1,witness.edgeTriangleVerticesSourceFrame);
     var invalidIndexFailure=root.dataset.hsaIntersectionWitnessRuntimeFailure||'';
     var knownBinding=resolveRuntimeSourceTriangle(assetId,witness.edgeTriangleIndex,witness.edgeTriangleVerticesSourceFrame);
@@ -444,6 +477,8 @@ function mount(root){
      wrongPositiveTriangleRejected:wrongPositiveTriangleResult===null,wrongPositiveTriangleFailure:wrongPositiveTriangleFailure,
      wrongEdgeIndexRejected:wrongEdgeIndexResult===null,wrongEdgeIndexFailure:wrongEdgeIndexFailure,
      wrongSegmentRejected:wrongSegmentResult===null,wrongSegmentFailure:wrongSegmentFailure,
+     invalidBarycentricRejected:invalidBarycentricResult===null,invalidBarycentricFailure:invalidBarycentricFailure,
+     invalidSegmentParameterRejected:invalidSegmentParameterResult===null,invalidSegmentParameterFailure:invalidSegmentParameterFailure,
      invalidIndexRejected:invalidIndexResult===null,invalidIndexFailure:invalidIndexFailure,
      positionIndexMutationRejected:positionIndexMutationRejected,positionIndexMutationFailure:positionIndexMutationFailure,
      barycentricCases:barycentricCases
