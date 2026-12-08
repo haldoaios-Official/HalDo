@@ -326,6 +326,9 @@ function mount(root){
    return false;
   }
   if(state.localFrameActive)setLocalFrameActive(false);
+  var regionalEntry=state.entries.find(function(candidate){return candidate.id===item.assetId;});
+  var regionalVisibility=regionalEntry&&root.querySelector('[data-hsa-region="'+regionalEntry.region+'"]');
+  if(regionalVisibility)regionalVisibility.checked=true;
   state.isolatedId=null;
   setSelected(item.assetId);
   state.isolatedId=item.assetId;
