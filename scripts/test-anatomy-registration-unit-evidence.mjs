@@ -1190,13 +1190,53 @@ function sampledSurfaceProximity(a,b){
 }
 function exactSurfaceProximity(a,b){
   const result=closestTrianglePairDistance(a.bvh,b.bvh);
+  const witness=result.intersectionWitness??null;
+  if(witness){
+    const edgeSurface=a.assetId===witness.edgeAssetId?a
+      :b.assetId===witness.edgeAssetId?b:null;
+    const faceSurface=a.assetId===witness.faceAssetId?a
+      :b.assetId===witness.faceAssetId?b:null;
+    assert.ok(edgeSurface&&faceSurface,
+      'Intersection witness must resolve to the two actual source surfaces.');
+    const edgeTriangle=edgeSurface.triangles.find(item=>item.index===witness.edgeTriangleIndex);
+    const faceTriangle=faceSurface.triangles.find(item=>item.index===witness.faceTriangleIndex);
+    assert.ok(edgeTriangle&&faceTriangle,
+      'Intersection witness triangle IDs must resolve to decoded source triangles.');
+    const edgeVertices=[
+      [edgeTriangle.a,edgeTriangle.b],
+      [edgeTriangle.b,edgeTriangle.c],
+      [edgeTriangle.c,edgeTriangle.a]
+    ][witness.edgeIndex];
+    assert.ok(edgeVertices,'Intersection witness edge index must select a source triangle edge.');
+    assert.ok(Number.isFinite(witness.segmentT)&&witness.segmentT>=0&&witness.segmentT<=1,
+      'Intersection witness segment parameter must lie on the finite source edge.');
+    assert.ok(witness.faceBarycentric.length===3&&
+      witness.faceBarycentric.every(Number.isFinite)&&
+      witness.faceBarycentric.every(value=>value>=-1e-10&&value<=1+1e-10),
+      'Intersection witness face coordinates must be finite barycentric weights.');
+    const barycentricSum=witness.faceBarycentric.reduce((sum,value)=>sum+value,0);
+    assert.ok(Math.abs(barycentricSum-1)<=1e-10,
+      'Intersection witness barycentric weights must sum to one.');
+    const edgePoint=edgeVertices[0].map((value,axis)=>
+      value+witness.segmentT*(edgeVertices[1][axis]-value));
+    const facePoint=[faceTriangle.a,faceTriangle.b,faceTriangle.c][0].map((_,axis)=>
+      witness.faceBarycentric[0]*faceTriangle.a[axis]+
+      witness.faceBarycentric[1]*faceTriangle.b[axis]+
+      witness.faceBarycentric[2]*faceTriangle.c[axis]);
+    const toleranceM=1e-9;
+    const distance=(left,right)=>Math.hypot(...left.map((value,axis)=>value-right[axis]));
+    assert.ok(distance(edgePoint,witness.coordinate)<=toleranceM,
+      'Intersection witness coordinate must reconstruct from its actual source edge parameter.');
+    assert.ok(distance(facePoint,witness.coordinate)<=toleranceM,
+      'Intersection witness coordinate must reconstruct from the opposing source face barycentric weights.');
+  }
   return {
     distanceM:result.distanceM,
     triangleA:result.triangleA,
     triangleB:result.triangleB,
     feature:result.feature,
     zeroDistanceContact:result.zeroDistanceContact,
-    intersectionWitness:result.intersectionWitness??null,
+    intersectionWitness:witness,
     testedTrianglePairs:result.testedTrianglePairs,
     prunedNodePairs:result.prunedNodePairs
   };
