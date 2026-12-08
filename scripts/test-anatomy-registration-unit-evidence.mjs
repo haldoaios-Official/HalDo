@@ -1757,6 +1757,7 @@ for(const assetId of plannedAssetIds){
   worldSurfaces.set(assetId,buildWorldSurface(assetId));
 }
 const intersectionWitnessRecords=[];
+const boundaryEvidenceRecomputed=[];
 console.log('Candidate joint-surface proximity screen (metres; full meshes, not annotated articular patches):');
 for(const [label,aId,bId] of jointSurfacePairs){
   const a=worldSurfaces.get(aId),b=worldSurfaces.get(bId);
@@ -1807,6 +1808,13 @@ for(const record of intersectionWitnessRecords){
   assert.ok(edgeSurface&&faceSurface,'Both pinned source surfaces must exist for local topology review.');
   const edgeLocal=inspectTriangleNeighbourhood(edgeSurface,witness.edgeTriangleIndex,witness.edgeIndex);
   const faceLocal=inspectTriangleNeighbourhood(faceSurface,witness.faceTriangleIndex,null);
+  const boundaryComponent=edgeLocal.boundaryEdgeComponent?.status==='boundary-component-resolved'
+    ?edgeLocal.boundaryEdgeComponent
+    :edgeLocal.ring1BoundaryComponents.find(component=>component.status==='boundary-component-resolved');
+  if(boundaryComponent)boundaryEvidenceRecomputed.push({
+    assetId:edgeLocal.assetId,
+    component:boundaryComponent
+  });
   const normalAngle=angleBetweenNormalsDegrees(edgeLocal.targetTriangle.normal,faceLocal.targetTriangle.normal);
   const acuteAngle=acuteNormalAngleDegrees(edgeLocal.targetTriangle.normal,faceLocal.targetTriangle.normal);
   const report={
@@ -1834,6 +1842,42 @@ for(const record of intersectionWitnessRecords){
   if(edgeLocal.ring1BoundaryComponents.length)console.log('EDGE ONE-RING BOUNDARY COMPONENTS '+JSON.stringify({candidate:record.label,assetId:edgeLocal.assetId,components:edgeLocal.ring1BoundaryComponents}));
   if(faceLocal.ring1BoundaryComponents.length)console.log('FACE ONE-RING BOUNDARY COMPONENTS '+JSON.stringify({candidate:record.label,assetId:faceLocal.assetId,components:faceLocal.ring1BoundaryComponents}));
 }
+const boundaryEvidencePath=path.join(ROOT,'models/registration/boundary-component-coordinate-evidence.json');
+const boundaryEvidence=JSON.parse(fs.readFileSync(boundaryEvidencePath,'utf8'));
+assert.equal(boundaryEvidence.schemaVersion,1);
+assert.equal(boundaryEvidence.units,'meters');
+assert.equal(boundaryEvidence.records.length,4,
+  'The source-pinned boundary coordinate evidence manifest must contain exactly four audited components.');
+const boundaryCandidateIds={
+  left_tibia:'left-proximal-tibiofibular-candidate',
+  right_tibia:'right-proximal-tibiofibular-candidate',
+  left_talus:'left-ankle-candidate',
+  right_talus:'right-ankle-candidate'
+};
+for(const evidence of boundaryEvidence.records){
+  const entry=catalog.entries.find(candidate=>candidate.id===evidence.sourceAssetId);
+  assert.ok(entry,'Every boundary evidence record must resolve to a catalog asset.');
+  assert.equal(entry.fileSha,evidence.sourceAssetGitBlobSha,
+    evidence.sourceAssetId+' boundary evidence must pin the exact catalog GLB Git blob SHA.');
+  assert.equal(evidence.candidateId,boundaryCandidateIds[evidence.sourceAssetId],
+    evidence.sourceAssetId+' boundary evidence must map to its reviewed geometric candidate.');
+  const actual=boundaryEvidenceRecomputed.find(candidate=>candidate.assetId===evidence.sourceAssetId);
+  assert.ok(actual,evidence.sourceAssetId+' boundary evidence must be recomputed from decoded source geometry.');
+  const component=actual.component;
+  assert.equal(component.classification,evidence.classification);
+  assert.equal(component.edgeCount,evidence.edgeCount);
+  assert.equal(component.vertexCount,evidence.vertexCount);
+  assert.equal(component.incidentTriangleCount,evidence.incidentTriangleCount);
+  assert.equal(component.totalBoundaryLengthM,evidence.boundaryLengthM);
+  assert.deepEqual(component.bounds,evidence.boundsSourceFrameM);
+  assert.deepEqual(component.boundaryTriangleIndices,evidence.incidentTriangleIndices);
+  assert.deepEqual(component.boundaryVertexCoordinates,evidence.boundaryVertexCoordinates);
+  assert.deepEqual(component.boundaryEdges,evidence.boundaryEdges);
+}
+assert.equal(boundaryEvidenceRecomputed.length,4,
+  'All four candidate boundary components must be recomputed from source geometry.');
+console.log('PASS source-pinned boundary coordinate manifest: 4/4 components, exact GLB blob SHAs, vertices, edges, triangles and source-frame coordinates match decoded geometry.');
+
 console.log('LOCAL TOPOLOGY LIMIT: shared POSITION-index edges establish mesh adjacency only. Boundary/non-manifold counts, triangle areas, aspect ratios and normal angles describe local source-mesh geometry; none identifies the anatomically correct articular surface, cartilage, ligament, joint capsule or a landmark. No source geometry, solver coordinate or transform is changed.');
 
 console.log('SCREEN LIMIT: intersection witness coordinates are computed points on actual decoded source triangles under stored node transforms; they are geometric collision witnesses only, not anatomical landmark coordinates or centres. The full-mesh triangle-to-triangle minimum does not identify the anatomical articular patches or prove clinical articulation. The vertex-to-triangle value remains a sampled upper bound. No solver coordinates, corrections or transforms are generated or applied.');
