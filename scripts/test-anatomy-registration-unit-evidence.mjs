@@ -1235,6 +1235,13 @@ function exactSurfaceProximity(a,b){
     assert.ok(edgeVertices,'Intersection witness edge index must select a source triangle edge.');
     assert.ok(Number.isFinite(witness.segmentT)&&witness.segmentT>=0&&witness.segmentT<=1,
       'Intersection witness segment parameter must lie on the finite source edge.');
+    // Preserve the actual, transformed source triangle geometry so a later
+    // viewer overlay can draw the exact witness edge and opposing face.
+    witness.edgeTriangleVerticesSourceFrame=[edgeTriangle.a,edgeTriangle.b,edgeTriangle.c]
+      .map(point=>point.slice());
+    witness.edgeSegmentVerticesSourceFrame=edgeVertices.map(point=>point.slice());
+    witness.faceTriangleVerticesSourceFrame=[faceTriangle.a,faceTriangle.b,faceTriangle.c]
+      .map(point=>point.slice());
     assert.ok(witness.faceBarycentric.length===3&&
       witness.faceBarycentric.every(Number.isFinite)&&
       witness.faceBarycentric.every(value=>value>=-1e-10&&value<=1+1e-10),
@@ -1254,6 +1261,18 @@ function exactSurfaceProximity(a,b){
       'Intersection witness coordinate must reconstruct from its actual source edge parameter.');
     assert.ok(distance(facePoint,witness.coordinate)<=toleranceM,
       'Intersection witness coordinate must reconstruct from the opposing source face barycentric weights.');
+    witness.edgePointReconstructedSourceFrame=edgePoint.slice();
+    witness.facePointReconstructedSourceFrame=facePoint.slice();
+    const sourcePoint=point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite);
+    assert.equal(witness.edgeTriangleVerticesSourceFrame.length,3);
+    assert.ok(witness.edgeTriangleVerticesSourceFrame.every(sourcePoint),
+      'All three edge-triangle vertices must be emitted in the shared source-body frame.');
+    assert.equal(witness.edgeSegmentVerticesSourceFrame.length,2);
+    assert.ok(witness.edgeSegmentVerticesSourceFrame.every(sourcePoint),
+      'The exact intersecting source edge endpoints must be emitted.');
+    assert.equal(witness.faceTriangleVerticesSourceFrame.length,3);
+    assert.ok(witness.faceTriangleVerticesSourceFrame.every(sourcePoint),
+      'All three opposing face vertices must be emitted in the shared source-body frame.');
   }
   return {
     distanceM:result.distanceM,
