@@ -68,6 +68,9 @@ const catalogGitBlobSha=crypto.createHash('sha1')
 
 const catalog=JSON.parse(catalogBytes.toString('utf8'));
 assert.equal(catalog.entries.length,179,'The shared body-frame unit audit must cover all 179 catalogued GLB assets.');
+assert.match(catalog.profile.unit,/^m under Khronos glTF 2\\.0 §3\\.4 for all 179/);
+assert.match(catalog.profile.unitEvidence,/All 179 .*GLB container version 2/);
+assert.match(catalog.profile.unitEvidenceUrl,/registry\\.khronos\\.org\\/glTF\\/specs\\/2\\.0/);
 const verifiedCatalogGlbs=[];
 for(const entry of catalog.entries){
   const assetPath=entry.path.startsWith('./')?entry.path.slice(2):entry.path;
@@ -111,6 +114,8 @@ assert.equal(regionalPlan.status,'annotation_pending_no_coordinates_or_registrat
 assert.equal(regionalPlan.sourceSnapshot.catalogGitBlobSha,catalogGitBlobSha);
 assert.equal(regionalPlan.sourceSnapshot.profileId,catalog.profile.id);
 assert.equal(regionalPlan.sourceSnapshot.coordinateFrame,catalog.profile.coordinateFrame);
+assert.equal(regionalPlan.sourceSnapshot.unitStatement,catalog.profile.unit);
+assert.equal(regionalPlan.sourceSnapshot.unitEvidenceUrl,catalog.profile.unitEvidenceUrl);
 assert.match(regionalPlan.sourceSnapshot.unitStatement,/^m under Khronos glTF 2\.0 §3\.4 /);
 assert.match(regionalPlan.sourceSnapshot.unitStatement,/format-unit evidence only/);
 assert.match(regionalPlan.sourceSnapshot.unitEvidenceUrl,/registry\.khronos\.org\/glTF\/specs\/2\.0/);
