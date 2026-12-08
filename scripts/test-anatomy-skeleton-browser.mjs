@@ -781,9 +781,52 @@ try{
  assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
   'A rejected node-path import must preserve both original observations.');
 
+ const regionalFileName=path.basename(regionalPath);
+ await page.evaluate(fileName=>{
+  const originalText=File.prototype.text;
+  window.__haldoOriginalRegionalFileText=originalText;
+  window.__haldoRegionalImportReadStarted=false;
+  File.prototype.text=function(){
+   if(this.name!==fileName)return originalText.call(this);
+   window.__haldoRegionalImportReadStarted=true;
+   return new Promise((resolve,reject)=>{
+    window.__haldoReleaseRegionalImportRead=()=>originalText.call(this).then(resolve,reject);
+   });
+  };
+ },regionalFileName);
  await root.locator('[data-hsa-regional-import-file]').setInputFiles(regionalPath);
+ await page.waitForFunction(()=>window.__haldoRegionalImportReadStarted===true,null,{timeout:10000});
+ assert.equal(await root.getAttribute('data-hsa-regional-import-in-progress'),'true',
+  'The regional import must expose its active transaction while the file is being decoded.');
+ assert.equal(await root.locator('[data-hsa-regional-import]').isDisabled(),true,
+  'A second regional import must be disabled while the first file is pending.');
+ assert.equal(await root.locator('[data-hsa-regional-landmark]').isDisabled(),true,
+  'Candidate selection must be locked while the import transaction is pending.');
+ assert.equal(await root.locator('[data-hsa-regional-capture]').isDisabled(),true);
+ assert.equal(await root.locator('[data-hsa-regional-patch-capture]').isDisabled(),true);
+ await root.locator('[data-hsa-regional-capture]').evaluate(button=>
+  button.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+ await root.locator('[data-hsa-regional-patch-capture]').evaluate(button=>
+  button.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(regionalPath);
+ await page.waitForTimeout(100);
+ assert.equal(await root.getAttribute('data-hsa-regional-import-in-progress'),'true',
+  'A parallel file selection must not release or replace the active import transaction.');
+ assert.equal(await root.getAttribute('data-hsa-regional-annotation-mode'),null,
+  'Synthetic capture clicks must not start a new mesh capture while import is pending.');
+ await page.evaluate(()=>window.__haldoReleaseRegionalImportRead());
  await page.waitForFunction(()=>/Importiert · 1\/36 Kandidaten mit 2 verifizierten Roh-Patchpunkten/.test(
   document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),null,{timeout:10000});
+ await page.evaluate(()=>{
+  File.prototype.text=window.__haldoOriginalRegionalFileText;
+  delete window.__haldoOriginalRegionalFileText;
+  delete window.__haldoRegionalImportReadStarted;
+  delete window.__haldoReleaseRegionalImportRead;
+ });
+ assert.equal(await root.getAttribute('data-hsa-regional-import-in-progress'),'false',
+  'The import lock must be released after validation completes.');
+ assert.equal(await root.locator('[data-hsa-regional-import]').isDisabled(),false,
+  'The regional import control must be restored after validation.');
  assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
   'A valid export must round-trip and restore both source-verified patch observations.');
  assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/keine Solver-Koordinaten oder Registrierung wurden verändert/,
