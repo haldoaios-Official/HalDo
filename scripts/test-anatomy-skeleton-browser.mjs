@@ -92,6 +92,12 @@ try{
  }
  assert.equal(negativeBindingChecks.coordinateRejected,true,'A source triangle with altered coordinates must fail closed.');
  assert.match(negativeBindingChecks.coordinateFailure,/^runtime-coordinate-mismatch:/);
+ assert.equal(negativeBindingChecks.wrongPositiveTriangleRejected,true,'A different but valid global triangle index must fail closed when it does not identify the audited source triangle.');
+ assert.match(negativeBindingChecks.wrongPositiveTriangleFailure,/^runtime-coordinate-mismatch:/);
+ assert.equal(negativeBindingChecks.wrongEdgeIndexRejected,true,'A different edge index must not bind to the audited source segment.');
+ assert.match(negativeBindingChecks.wrongEdgeIndexFailure,/^edge-segment-mismatch:/);
+ assert.equal(negativeBindingChecks.wrongSegmentRejected,true,'Mutated source edge endpoints must fail closed.');
+ assert.match(negativeBindingChecks.wrongSegmentFailure,/^edge-segment-mismatch:/);
  assert.equal(negativeBindingChecks.invalidIndexRejected,true,'A negative global triangle index must fail closed.');
  assert.match(negativeBindingChecks.invalidIndexFailure,/^invalid-global-triangle-index:/);
  for(const witness of witnessManifest){
