@@ -722,6 +722,33 @@ try{
  assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
   'A rejected plan-safeguard import must also preserve existing observations.');
 
+ const tamperedRegionalVertex={...regionalExport,observations:regionalExport.observations.map(observation=>
+  observation.landmarkId==='left_ASIS_surface_landmark'
+   ?{...observation,surfaceSamples:observation.surfaceSamples.map((sample,index)=>{
+     if(index!==0)return sample;
+     const witness=sample.triangleWitness;
+     const vertices=witness.vertexCoordinatesSourceFrame.map(point=>point.slice());
+     vertices[0][0]+=0.005;
+     const reconstructed=witness.barycentricCoordinates[0]*vertices[0][0];
+     const coordinate=vertices[0].map((_,axis)=>
+      witness.barycentricCoordinates[0]*vertices[0][axis]+
+      witness.barycentricCoordinates[1]*vertices[1][axis]+
+      witness.barycentricCoordinates[2]*vertices[2][axis]);
+     return {...sample,coordinate,triangleWitness:{...witness,
+      vertexCoordinatesSourceFrame:vertices,reconstructedCoordinate:coordinate.slice(),
+      reconstructionResidualM:0}};
+    })}
+   :observation)};
+ const tamperedRegionalVertexPath=regionalPath+'.tampered-source-vertex.json';
+ await fs.writeFile(tamperedRegionalVertexPath,JSON.stringify(tamperedRegionalVertex,null,2));
+ await root.locator('[data-hsa-regional-import-file]').setInputFiles(tamperedRegionalVertexPath);
+ await page.waitForFunction(()=>/JSON-Import abgelehnt/.test(document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),
+  null,{timeout:10000});
+ assert.match(await root.locator('[data-hsa-regional-status]').innerText(),/Quellvertex-Koordinaten weichen vom aktuell geladenen GLB ab/,
+  'An internally consistent but altered source vertex coordinate must be rejected against the current GLB geometry.');
+ assert.match(await firstRegionalCard.innerText(),/Patch-Rohpunkte: 2/,
+  'A rejected source-vertex import must preserve both original observations.');
+
  await root.locator('[data-hsa-regional-import-file]').setInputFiles(regionalPath);
  await page.waitForFunction(()=>/Importiert · 1\/36 Kandidaten mit 2 verifizierten Roh-Patchpunkten/.test(
   document.querySelector('.hsa-root [data-hsa-regional-status]')?.textContent||''),null,{timeout:10000});
