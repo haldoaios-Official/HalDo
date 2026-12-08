@@ -143,23 +143,25 @@ function inspectMeshGeometry(bytes,gltf,assetId){
       assert.ok(Number.isInteger(positionIndex),assetId+' every mesh primitive must expose POSITION geometry.');
       const pos=readAccessor(positionIndex,'VEC3');
       assert.equal(pos.accessor.componentType,5126,assetId+' POSITION values must be float32.');
-      const positionValues=[];
+      const primitiveMin=[Infinity,Infinity,Infinity];
+      const primitiveMax=[-Infinity,-Infinity,-Infinity];
       for(let i=0;i<pos.accessor.count;i++){
         const at=pos.start+i*pos.stride;
         const xyz=[0,1,2].map(axis=>binaryChunk.readFloatLE(at+axis*4));
         assert.ok(xyz.every(Number.isFinite),assetId+' vertex coordinates must be finite.');
         xyz.forEach((value,axis)=>{
-          observedMin[axis]=Math.min(observedMin[axis],value);
-          observedMax[axis]=Math.max(observedMax[axis],value);
+          primitiveMin[axis]=Math.min(primitiveMin[axis],value);
+          primitiveMax[axis]=Math.max(primitiveMax[axis],value);
         });
-        positionValues.push(xyz);
       }
       if(Array.isArray(pos.accessor.min)&&Array.isArray(pos.accessor.max)){
         for(let axis=0;axis<3;axis++){
-          assert.ok(Math.abs(observedMin[axis]-pos.accessor.min[axis])<=1e-5,assetId+' decoded POSITION minimum must match accessor metadata.');
-          assert.ok(Math.abs(observedMax[axis]-pos.accessor.max[axis])<=1e-5,assetId+' decoded POSITION maximum must match accessor metadata.');
+          assert.ok(Math.abs(primitiveMin[axis]-pos.accessor.min[axis])<=1e-5,assetId+' decoded POSITION minimum must match accessor metadata.');
+          assert.ok(Math.abs(primitiveMax[axis]-pos.accessor.max[axis])<=1e-5,assetId+' decoded POSITION maximum must match accessor metadata.');
         }
       }
+      primitiveMin.forEach((value,axis)=>{observedMin[axis]=Math.min(observedMin[axis],value);});
+      primitiveMax.forEach((value,axis)=>{observedMax[axis]=Math.max(observedMax[axis],value);});
       let elementCount=pos.accessor.count;
       if(Number.isInteger(primitive.indices)){
         const idx=readAccessor(primitive.indices,'SCALAR');
