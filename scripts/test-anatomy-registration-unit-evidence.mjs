@@ -848,16 +848,24 @@ function segmentIntersectsTriangle(p0,p1,triangle){
   const direction=sub(p1,p0),edge1=sub(triangle.b,triangle.a),edge2=sub(triangle.c,triangle.a);
   const pvec=cross(direction,edge2),determinant=dot(edge1,pvec);
   const determinantScale=Math.sqrt(dot(direction,direction)*dot(edge1,edge1)*dot(edge2,edge2));
-  if(determinantScale===0||Math.abs(determinant)<=Number.EPSILON*32*determinantScale)return false;
+  if(determinantScale===0||Math.abs(determinant)<=Number.EPSILON*32*determinantScale)return null;
   const inverse=1/determinant,tvec=sub(p0,triangle.a);
   const u=dot(tvec,pvec)*inverse;
   const epsilon=1e-12;
-  if(u< -epsilon||u>1+epsilon)return false;
+  if(u< -epsilon||u>1+epsilon)return null;
   const qvec=cross(tvec,edge1);
   const v=dot(direction,qvec)*inverse;
-  if(v< -epsilon||u+v>1+epsilon)return false;
-  const t=dot(edge2,qvec)*inverse;
-  return t>= -epsilon&&t<=1+epsilon;
+  if(v< -epsilon||u+v>1+epsilon)return null;
+  const rawSegmentT=dot(edge2,qvec)*inverse;
+  if(rawSegmentT< -epsilon||rawSegmentT>1+epsilon)return null;
+  const segmentT=Math.max(0,Math.min(1,rawSegmentT));
+  const point=direction.map((value,axis)=>p0[axis]+segmentT*value);
+  return {
+    point,
+    segmentT,
+    rawSegmentT,
+    barycentric:[1-u-v,u,v]
+  };
 }
 function triangleTriangleDistanceSq(a,b){
   const edgePairs=[
@@ -866,11 +874,45 @@ function triangleTriangleDistanceSq(a,b){
   const targetEdges=[
     [b.a,b.b],[b.b,b.c],[b.c,b.a]
   ];
-  for(const [start,end] of edgePairs){
-    if(segmentIntersectsTriangle(start,end,b))return {distanceSq:0,feature:'edge-triangle-intersection',zeroDistanceContact:true};
+  for(let edgeIndex=0;edgeIndex<edgePairs.length;edgeIndex++){
+    const [start,end]=edgePairs[edgeIndex];
+    const hit=segmentIntersectsTriangle(start,end,b);
+    if(hit)return {
+      distanceSq:0,
+      feature:'edge-triangle-intersection',
+      zeroDistanceContact:true,
+      intersectionWitness:{
+        coordinate:hit.point,
+        edgeAssetId:a.assetId??'A',
+        edgeTriangleIndex:a.index??null,
+        edgeIndex,
+        faceAssetId:b.assetId??'B',
+        faceTriangleIndex:b.index??null,
+        faceBarycentric:hit.barycentric,
+        segmentT:hit.segmentT,
+        rawSegmentT:hit.rawSegmentT
+      }
+    };
   }
-  for(const [start,end] of targetEdges){
-    if(segmentIntersectsTriangle(start,end,a))return {distanceSq:0,feature:'triangle-edge-intersection',zeroDistanceContact:true};
+  for(let edgeIndex=0;edgeIndex<targetEdges.length;edgeIndex++){
+    const [start,end]=targetEdges[edgeIndex];
+    const hit=segmentIntersectsTriangle(start,end,a);
+    if(hit)return {
+      distanceSq:0,
+      feature:'triangle-edge-intersection',
+      zeroDistanceContact:true,
+      intersectionWitness:{
+        coordinate:hit.point,
+        edgeAssetId:b.assetId??'B',
+        edgeTriangleIndex:b.index??null,
+        edgeIndex,
+        faceAssetId:a.assetId??'A',
+        faceTriangleIndex:a.index??null,
+        faceBarycentric:hit.barycentric,
+        segmentT:hit.segmentT,
+        rawSegmentT:hit.rawSegmentT
+      }
+    };
   }
   let bestDistanceSq=Infinity,bestFeature=null;
   const consider=(distanceSq,feature)=>{
@@ -979,7 +1021,8 @@ function closestTrianglePairDistance(bvhA,bvhB){
               triangleA:triangleA.index,
               triangleB:triangleB.index,
               feature:candidate.feature,
-              zeroDistanceContact:candidate.zeroDistanceContact
+              zeroDistanceContact:candidate.zeroDistanceContact,
+              intersectionWitness:candidate.intersectionWitness??null
             };
           }
           if(bestDistanceSq===0)return;
@@ -1047,7 +1090,7 @@ function buildWorldSurface(assetId){
         const triMin=[0,1,2].map(axis=>Math.min(a[axis],b[axis],c[axis]));
         const triMax=[0,1,2].map(axis=>Math.max(a[axis],b[axis],c[axis]));
         triangles.push({
-          index:triangles.length,a,b,c,min:triMin,max:triMax,
+          index:triangles.length,assetId,a,b,c,min:triMin,max:triMax,
           centroid:[0,1,2].map(axis=>(a[axis]+b[axis]+c[axis])/3)
         });
       }
@@ -1087,6 +1130,16 @@ const crossingPair=triangleTriangleDistanceSq(
 );
 assert.equal(crossingPair.distanceSq,0,'Crossing triangle surfaces must report zero separation.');
 assert.equal(crossingPair.zeroDistanceContact,true);
+assert.ok(crossingPair.intersectionWitness,'Crossing triangles must expose a real geometric intersection witness.');
+assert.ok(crossingPair.intersectionWitness.coordinate.every(Number.isFinite),
+  'Intersection witness coordinate must contain finite coordinates.');
+assert.ok(Math.abs(crossingPair.intersectionWitness.coordinate[0]-0.25)<1e-12);
+assert.ok(Math.abs(crossingPair.intersectionWitness.coordinate[1])<1e-12);
+assert.ok(Math.abs(crossingPair.intersectionWitness.coordinate[2])<1e-12);
+assert.ok(Math.abs(crossingPair.intersectionWitness.faceBarycentric.reduce((a,b)=>a+b,0)-1)<1e-12,
+  'Intersection witness barycentric coordinates must sum to one.');
+assert.equal(crossingPair.intersectionWitness.edgeTriangleIndex,null,
+  'Synthetic fixture witnesses must not masquerade as real source triangles.');
 const tinyCrossingPair=triangleTriangleDistanceSq(
   {a:[0,0,0],b:[1e-6,0,0],c:[0,1e-6,0]},
   {a:[0.25e-6,-1e-6,-1e-6],b:[0.25e-6,2e-6,-1e-6],c:[0.25e-6,0,1e-6]}
@@ -1094,6 +1147,9 @@ const tinyCrossingPair=triangleTriangleDistanceSq(
 assert.equal(tinyCrossingPair.distanceSq,0,
   'Triangle intersections at micrometre-scale geometry must not be hidden by an absolute determinant threshold.');
 assert.equal(tinyCrossingPair.zeroDistanceContact,true);
+assert.ok(tinyCrossingPair.intersectionWitness?.coordinate.every(Number.isFinite),
+  'Tiny-scale intersection fixtures must preserve their actual geometric witness coordinates.');
+assert.ok(Math.abs(tinyCrossingPair.intersectionWitness.coordinate[0]-0.25e-6)<1e-18);
 assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[1,0,0],[0.5,-1,0],[0.5,1,0]))<1e-12,
   'Intersecting edges must have zero segment-to-segment distance.');
 assert.ok(Math.abs(segmentSegmentDistanceSq([0,0,0],[10,0,0],[2,1,0],[12,1,0])-1)<1e-12,
@@ -1201,12 +1257,15 @@ for(const [label,aId,bId] of jointSurfacePairs){
     ' | exact witness triangles='+exact.triangleA+'/'+exact.triangleB+
     ' | closest feature='+exact.feature+
     ' | zero-distance contact='+exact.zeroDistanceContact+
+    ' | intersection witness (m, not a landmark)='+(exact.intersectionWitness
+      ?JSON.stringify(exact.intersectionWitness)
+      :'none / edge-edge or positive-distance case')+
     ' | BVH tested pairs='+exact.testedTrianglePairs+
     ' | sampled witness='+result.direction+
     ' | sourceVertex='+result.sourceVertexIndex+
     ' | targetTriangle='+result.targetTriangleIndex);
 }
-console.log('SCREEN LIMIT: the full-mesh triangle-to-triangle minimum is exact for the decoded triangle surfaces under the stored node transforms, within floating-point arithmetic; it does not identify the anatomical articular patches or prove clinical articulation. The vertex-to-triangle value remains a sampled upper bound. No coordinates, corrections or transforms are generated or applied.');
+console.log('SCREEN LIMIT: intersection witness coordinates are computed points on actual decoded source triangles under stored node transforms; they are geometric collision witnesses only, not anatomical landmark coordinates or centres. The full-mesh triangle-to-triangle minimum does not identify the anatomical articular patches or prove clinical articulation. The vertex-to-triangle value remains a sampled upper bound. No solver coordinates, corrections or transforms are generated or applied.');
 
 const regionIds=new Set();
 let candidateCount=0;
