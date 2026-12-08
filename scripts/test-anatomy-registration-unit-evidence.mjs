@@ -77,7 +77,7 @@ for(const asset of regionalPlan.assets){
   assert.equal(asset.path,catalogEntry.path.replace(/^\.\//,''));
   assert.equal(asset.bytes,catalogEntry.bytes);
   assert.equal(asset.gitBlobSha,catalogEntry.fileSha);
-  assert.equal(asset.coordinateFrame,catalog.profile.coordinateFrame);
+  assert.equal(asset.coordinateFrame,catalogEntry.coordinateFrame);
   const bytes=fs.readFileSync(path.join(ROOT,asset.path));
   assert.equal(bytes.length,asset.bytes,asset.id+' byte length must match catalog.');
   assert.equal(bytes.readUInt32LE(0),0x46546c67,asset.id+' must have GLB magic.');
