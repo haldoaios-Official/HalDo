@@ -57,7 +57,7 @@ const regionalPlan=JSON.parse(fs.readFileSync(regionalPlanPath,'utf8'));
 const catalogPath=path.join(ROOT,'models/skeleton-catalog.json');
 const catalogBytes=fs.readFileSync(catalogPath);
 const catalogGitBlobSha=crypto.createHash('sha1')
-  .update(Buffer.from('blob '+catalogBytes.length+'\\0'))
+  .update(Buffer.from('blob '+catalogBytes.length+'\0'))
   .update(catalogBytes)
   .digest('hex');
 const catalog=JSON.parse(catalogBytes.toString('utf8'));
@@ -74,7 +74,7 @@ for(const asset of regionalPlan.assets){
   plannedAssetIds.add(asset.id);
   const catalogEntry=catalog.entries.find(entry=>entry.id===asset.id);
   assert.ok(catalogEntry,'Every regional asset must exist in the source skeleton catalog: '+asset.id);
-  assert.equal(asset.path,catalogEntry.path.replace(/^\\.\\//,''));
+  assert.equal(asset.path,catalogEntry.path.replace(/^\.\//,''));
   assert.equal(asset.bytes,catalogEntry.bytes);
   assert.equal(asset.gitBlobSha,catalogEntry.fileSha);
   assert.equal(asset.coordinateFrame,catalog.profile.coordinateFrame);
@@ -86,10 +86,10 @@ for(const asset of regionalPlan.assets){
   const chunkLength=bytes.readUInt32LE(12);
   assert.equal(bytes.readUInt32LE(16),0x4e4f534a,asset.id+' first GLB chunk must be JSON.');
   assert.ok(chunkLength>0&&20+chunkLength<=bytes.length,asset.id+' JSON chunk must fit.');
-  const gltf=JSON.parse(bytes.subarray(20,20+chunkLength).toString('utf8').replace(/\\u0000+$/,'').trim());
+  const gltf=JSON.parse(bytes.subarray(20,20+chunkLength).toString('utf8').replace(/\u0000+$/,'').trim());
   assert.equal(gltf.asset?.version,'2.0',asset.id+' glTF asset.version must be 2.0.');
   const blobSha=crypto.createHash('sha1')
-    .update(Buffer.from('blob '+bytes.length+'\\0'))
+    .update(Buffer.from('blob '+bytes.length+'\0'))
     .update(bytes)
     .digest('hex');
   assert.equal(blobSha,asset.gitBlobSha,asset.id+' exact bytes must match catalog Git blob SHA.');
