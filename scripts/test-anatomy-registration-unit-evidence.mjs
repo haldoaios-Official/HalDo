@@ -384,7 +384,7 @@ assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[12],5);
 assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[13],2);
 assert.equal(transformFixture.meshNodeTransforms[0].worldMatrix[14],3);
 assert.throws(()=>inspectNodeTransformHierarchy({
-  nodes:[{children:[1]},{children:[0]}],meshes:[],scenes:[{nodes:[0]}],scene:0
+  nodes:[{children:[1]},{children:[0]}],meshes:[],scenes:[]
 },'synthetic-cycle-fixture'),/acyclic/);
 assert.throws(()=>inspectNodeTransformHierarchy({
   nodes:[{matrix:identityFixtureMatrix(),translation:[0,0,0],mesh:0}],meshes:[{}],scenes:[{nodes:[0]}],scene:0
