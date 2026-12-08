@@ -216,8 +216,8 @@ try{
  const boundaryDetailsText=await boundaryDetails.textContent();
  const detailCardCount=await boundaryDetails.locator('.hsa-boundary-detail').count();
  assert.equal(detailCardCount,4,'The detail pane must render one card for each visible verified component.');
- const positionIndexCount=(boundaryDetailsText.match(/#\\d+ \\[/g)||[]).length;
- const positionCoordinateCount=(boundaryDetailsText.match(/\\[-?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?\\]/g)||[]).length;
+ const positionIndexCount=(boundaryDetailsText.match(/#\d+ \[/g)||[]).length;
+ const positionCoordinateCount=(boundaryDetailsText.match(/\[-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?\]/g)||[]).length;
  assert.equal(positionIndexCount,123,'All 123 verified source POSITION indices must be displayed.');
  assert.equal(positionCoordinateCount,123,'All 123 corresponding source-frame coordinates must be displayed.');
  assert.ok(boundaryDetailsText.includes('258, 264, 277, 278, 292, 294, 295, 298, 299, 300, 307, 310, 372, 373, 374, 376, 378'),
@@ -240,9 +240,9 @@ try{
   'Hiding the foot layer must hide both talus boundary components while retaining the two tibial components.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'2');
  const filteredBoundaryDetails=await boundaryDetails.textContent();
- assert.equal((filteredBoundaryDetails.match(/#\\d+ \\[/g)||[]).length,34,
+ assert.equal((filteredBoundaryDetails.match(/#\d+ \[/g)||[]).length,34,
   'The two visible tibial components must expose exactly their 34 source POSITION indices.');
- assert.equal((filteredBoundaryDetails.match(/\\[-?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?\\]/g)||[]).length,34,
+ assert.equal((filteredBoundaryDetails.match(/\[-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?\]/g)||[]).length,34,
   'The two visible tibial components must expose all 34 source coordinates.');
  assert.ok(!filteredBoundaryDetails.includes('left-ankle-candidate')&&!filteredBoundaryDetails.includes('right-ankle-candidate'),
   'The diagnostic panel must list only the currently visible source components.');
@@ -272,9 +272,9 @@ try{
   ['left-proximal-tibiofibular-candidate']);
  assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'1');
  const isolatedBoundaryDetails=await boundaryDetails.textContent();
- assert.equal((isolatedBoundaryDetails.match(/#\\d+ \\[/g)||[]).length,17,
+ assert.equal((isolatedBoundaryDetails.match(/#\d+ \[/g)||[]).length,17,
   'Isolating left_tibia must display exactly its 17 verified source POSITION indices.');
- assert.equal((isolatedBoundaryDetails.match(/\\[-?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?\\]/g)||[]).length,17,
+ assert.equal((isolatedBoundaryDetails.match(/\[-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?\]/g)||[]).length,17,
   'Isolating left_tibia must display all 17 matching source coordinates.');
  assert.ok(isolatedBoundaryDetails.includes('left-proximal-tibiofibular-candidate'));
  assert.ok(!isolatedBoundaryDetails.includes('right-proximal-tibiofibular-candidate')&&!isolatedBoundaryDetails.includes('left-ankle-candidate'),
@@ -283,9 +283,9 @@ try{
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'Show-all must restore all four verified boundary components after isolation.');
  const restoredBoundaryDetails=await boundaryDetails.textContent();
- assert.equal((restoredBoundaryDetails.match(/#\\d+ \\[/g)||[]).length,123,
+ assert.equal((restoredBoundaryDetails.match(/#\d+ \[/g)||[]).length,123,
   'Show-all must restore all 123 source POSITION indices in the detail panel.');
- assert.equal((restoredBoundaryDetails.match(/\\[-?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?, -?\\d+(?:\\.\\d+)?\\]/g)||[]).length,123,
+ assert.equal((restoredBoundaryDetails.match(/\[-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?\]/g)||[]).length,123,
   'Show-all must restore all 123 source coordinates in the detail panel.');
 
  await boundaryToggle.click();
