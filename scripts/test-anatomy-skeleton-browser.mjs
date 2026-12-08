@@ -202,6 +202,39 @@ try{
  assert.equal(await regionalOptions.first().getAttribute('value'),'left_ASIS_surface_landmark');
  assert.equal((await root.locator('[data-hsa-regional-asset]').innerText()).split(' · ')[0],'left_coxal',
   'The first pelvis landmark must be bound to the exact left_coxal GLB.');
+ const regionalPlanDisk=JSON.parse(await fs.readFile(
+  path.join(ROOT,'models/registration/adult-male-regional-joint-landmark-plan.json'),'utf8'
+ ));
+ const expectedRegionalCandidates=regionalPlanDisk.regions.flatMap(region=>
+  region.landmarks.map(item=>({...item,regionId:region.id}))
+ );
+ assert.equal(expectedRegionalCandidates.length,36);
+ const renderedRegionalOptions=await regionalOptions.evaluateAll(nodes=>nodes.map(node=>({
+  id:node.value,
+  assetId:(node.textContent||'').split(' · ').slice(-1)[0],
+  regionId:node.parentElement?.label||''
+ })));
+ assert.deepEqual(renderedRegionalOptions,expectedRegionalCandidates.map(item=>({
+  id:item.id,assetId:item.assetId,regionId:item.regionId
+ })), 'Every UI candidate must retain its exact planned landmark ID, region and source asset.');
+ for(const candidate of expectedRegionalCandidates){
+  const asset=regionalPlanDisk.assets.find(item=>item.id===candidate.assetId);
+  assert.ok(asset&&/^[0-9a-f]{40}$/.test(asset.gitBlobSha),
+   'Candidate '+candidate.id+' must reference an exact SHA-pinned source GLB.');
+  assert.equal(candidate.coordinate,null,'Candidate '+candidate.id+' must not contain a fabricated solver coordinate.');
+  assert.equal(candidate.measurementMethod,null,'Candidate '+candidate.id+' must not contain an unverified solver method.');
+  assert.equal(candidate.meshEvidence,null,'Candidate '+candidate.id+' must not claim unreviewed mesh evidence.');
+  assert.equal(candidate.reviewStatus,'pending_expert_confirmation');
+  await root.locator('[data-hsa-regional-landmark]').selectOption(candidate.id);
+  assert.equal(await root.locator('[data-hsa-regional-asset]').innerText(),
+   candidate.assetId+' · '+asset.path,
+   'Candidate '+candidate.id+' must resolve to its exact catalog-pinned GLB path.');
+  assert.equal(await root.locator('[data-hsa-regional-definition]').innerText(),candidate.definition,
+   'Candidate '+candidate.id+' must retain its qualified anatomical definition.');
+  assert.equal(await root.locator('[data-hsa-regional-frame]').innerText(),asset.coordinateFrame,
+   'Candidate '+candidate.id+' must retain its asset coordinate frame.');
+ }
+ await root.locator('[data-hsa-regional-landmark]').selectOption('left_ASIS_surface_landmark');
  assert.match(await root.locator('[data-hsa-regional-frame]').innerText(),/shared source-body coordinates/,
   'The regional capture must use the catalog shared source-body frame.');
  assert.match(await regionalEditor.innerText(),/Alle 179 exakt Git-Blob-gepinnten Dateien.*GLB 2\.0.*§3\.4 definiert lineare Distanzen in Metern \(m\)/,
@@ -266,6 +299,7 @@ try{
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
  console.log('PASS Body-frame transforms are retained and the unregistered skull preview stays isolated.');
+ console.log('PASS All 36 regional candidates map to their exact SHA-pinned GLB paths, definitions and source frames; solver fields remain null.');
  console.log('PASS Search, selection, isolation, show-all, region visibility and camera reset work.');
  console.log('PASS No uncaught browser page errors.');
  console.log('HalDo assembled skeleton browser: all checks passed (179/179 GLBs).');
