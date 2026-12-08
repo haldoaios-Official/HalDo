@@ -282,7 +282,7 @@ function mount(root){
    if(plan.status!=='annotation_pending_no_coordinates_or_registration'||!Array.isArray(plan.assets)||plan.assets.length!==20||!Array.isArray(plan.regions)||plan.regions.length!==3)throw new Error('Regionaler Plan hat einen unerwarteten Umfang oder Status.');
    var profile=state.catalog.profile;
    if(plan.sourceSnapshot.profileId!==profile.id||plan.sourceSnapshot.coordinateFrame!==profile.coordinateFrame)throw new Error('Der Plan-Koordinatenrahmen passt nicht zum aktiven Skeleton-Katalog.');
-   if(typeof plan.sourceSnapshot.unitStatement!=='string'||!/^m under Khronos glTF 2\\.0 §3\\.4 /.test(plan.sourceSnapshot.unitStatement)||!plan.sourceSnapshot.unitStatement.includes('format-unit evidence only')||typeof plan.sourceSnapshot.unitEvidenceUrl!=='string'||!plan.sourceSnapshot.unitEvidenceUrl.includes('registry.khronos.org/glTF/specs/2.0'))throw new Error('Der planbezogene glTF-2.0-Einheitenbeleg für die 20 Assets fehlt oder ist ungültig.');
+   if(typeof plan.sourceSnapshot.unitStatement!=='string'||!/^m under Khronos glTF 2\.0 §3\.4 /.test(plan.sourceSnapshot.unitStatement)||!plan.sourceSnapshot.unitStatement.includes('format-unit evidence only')||typeof plan.sourceSnapshot.unitEvidenceUrl!=='string'||!plan.sourceSnapshot.unitEvidenceUrl.includes('registry.khronos.org/glTF/specs/2.0'))throw new Error('Der planbezogene glTF-2.0-Einheitenbeleg für die 20 Assets fehlt oder ist ungültig.');
    var assetIds=new Set();
    plan.assets.forEach(function(asset){
     if(assetIds.has(asset.id))throw new Error('Doppelte regionale Asset-ID: '+asset.id);
