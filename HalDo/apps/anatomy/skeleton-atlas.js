@@ -8,6 +8,12 @@ var SOURCE_URL='https://github.com/yamz8/human-body-simulator/blob/main/public/m
 var LICENSE_URL='https://creativecommons.org/licenses/by-sa/4.0/legalcode';
 var ANNOTATION_TEMPLATE_URL='./models/registration/skull-c1-landmark-annotations.template.json';
 var REGIONAL_LANDMARK_PLAN_URL='./models/registration/adult-male-regional-joint-landmark-plan.json';
+var JOINT_INTERSECTION_WITNESSES=[
+ {id:'left-proximal-tibiofibular',label:'Links proximal tibiofibular',assets:[{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'},{id:'left_fibula',fileSha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881'}],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,color:0xffc857},
+ {id:'right-proximal-tibiofibular',label:'Rechts proximal tibiofibular',assets:[{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'},{id:'right_fibula',fileSha:'21a81f8463e3109e5838d1475d29721f1ef3ff71'}],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,color:0x65e6ff},
+ {id:'left-ankle',label:'Links Sprunggelenk',assets:[{id:'left_talus',fileSha:'9eccf72db22158a320fb350c2a61cd49ac55d8b4'},{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'}],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305,color:0xff8a65},
+ {id:'right-ankle',label:'Rechts Sprunggelenk',assets:[{id:'right_talus',fileSha:'619f480f1cacf4764c5303ea7e098f7cef9b5608'},{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'}],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305,color:0xc6a0ff}
+];
 var ATTRIBUTION_URL='https://anatomytool.org/open3dmodel-create';
 var DECODER_URL='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/';
 var REGIONS={
@@ -99,7 +105,8 @@ function mount(root){
   meshes:[],meshesByPart:new Map(),entries:[],catalog:null,
   selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
-  regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false
+  regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,
+  intersectionWitnessGroup:null,intersectionWitnessVisible:false
  };
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
@@ -111,7 +118,7 @@ function mount(root){
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle · Längeneinheit: m nach glTF 2.0 §3.4 (Formatvertrag, keine Größenkalibrierung)</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
- '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button></div>'+
+ '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button><button type="button" class="hsa-btn" data-hsa-intersection-witnesses aria-pressed="false" title="Vier geometrische Vollmesh-Schnittzeugen; Markierung ist kein anatomischer Gelenkpunkt">Schnittzeugen anzeigen (4)</button></div>'+
  '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Ein Klick speichert nur den getroffenen Mesh-Oberflächenpunkt. Er berechnet kein Zentrum eines Lochs, keinen Flächenschwerpunkt und keinen Landmarkenmittelpunkt. Anatomische Bedeutung und Korrespondenz müssen fachlich geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit · glTF<input type="text" data-hsa-source-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg der Quelle<input type="text" data-hsa-source-unit-evidence readonly disabled></label><label class="hsa-landmark-field">Zieleinheit · glTF<input type="text" data-hsa-target-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg des Ziels<input type="text" data-hsa-target-unit-evidence readonly disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quell-Oberflächenpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Ziel-Oberflächenpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Linearwerte werden nach glTF 2.0 §3.4 in Metern (m) interpretiert; die Normeinheit beweist keine anatomische Größenkalibrierung. Exportiert werden nur erfasste Koordinaten und dokumentierte Angaben. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
  '<section class="hsa-landmark-editor hsa-regional-editor" data-hsa-regional-editor hidden><div><h3>Regionale Mesh-Annotierung · 36 Kandidaten · keine automatische Registrierung</h3><div class="hsa-landmark-note">Wähle einen Kandidaten. HalDo isoliert ausschließlich das dazugehörige, kataloggeprüfte GLB-Mesh. Ein Klick speichert nur einen rohen Raycaster-Oberflächenhit im gemeinsamen Quell-Körperrahmen. Dies ist weder ein anatomisches Zentrum noch ein Flächenschwerpunkt oder eine bestätigte Landmarke. Alle 179 exakt Git-Blob-gepinnten Dateien des Skelettkatalogs wurden einzeln als GLB 2.0 mit glTF asset.version 2.0 geprüft; §3.4 definiert lineare Distanzen in Metern (m). Das ist ein Format-Einheitenbeleg für diese 179 Dateien, keine anatomische Größenkalibrierung oder klinische Validierung.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Regionale Landmarke<select data-hsa-regional-landmark disabled></select></label><div class="hsa-landmark-field"><span>Zu prüfendes Mesh</span><strong data-hsa-regional-asset>Plan wird geladen …</strong></div><div class="hsa-landmark-field"><span>Definition / fachlicher Hinweis</span><span data-hsa-regional-definition>Keine Landmarke ausgewählt.</span></div><div class="hsa-landmark-field"><span>Quellrahmen</span><span data-hsa-regional-frame>Im Katalog zu prüfen.</span></div></div><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-regional-capture disabled>Einzelnen Oberflächenhit erfassen</button><button type="button" class="hsa-btn primary" data-hsa-regional-patch-capture disabled>Mehrpunkt-Patch erfassen</button><button type="button" class="hsa-btn" data-hsa-regional-cancel disabled>Aufnahme beenden</button><button type="button" class="hsa-btn" data-hsa-regional-export disabled>Beobachtungen als JSON exportieren</button></div><div class="hsa-landmark-status" data-hsa-regional-status role="status" aria-live="polite">Regionaler Landmarkenplan wird geprüft …</div><div class="hsa-landmark-summary" data-hsa-regional-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Die ursprünglichen Felder coordinate, measurementMethod und meshEvidence im Plan bleiben unverändert null. Rohhits werden ausschließlich als separate Beobachtungen exportiert. Keine Zentren aus Bounding-Boxen, keine automatische Registrierung, keine Änderung an GLB-Quelldateien.</div></section>'+
  '<div class="hsa-layout"><aside class="hsa-side"><section class="hsa-panel"><h3>Körperrahmen-Regionen sichtbar</h3><div class="hsa-regions" data-hsa-regions></div><div class="hsa-local-source"><h3>Separater Quellraum</h3><div class="hsa-muted">Der Schädel-Schalter sitzt oben rechts im 3D-Feld. Der lokale Quellrahmen wird nicht mit dem Körper überlagert.</div></div></section><section class="hsa-panel hsa-parts"><h3>Einzelne Knochen / Mesh-Teile <span class="hsa-muted" data-hsa-count></span></h3><div data-hsa-parts><div class="hsa-muted">Katalog wird geladen …</div></div></section></aside>'+
@@ -153,6 +160,7 @@ function mount(root){
  var regionalCancelButton=root.querySelector('[data-hsa-regional-cancel]');
  var regionalExportButton=root.querySelector('[data-hsa-regional-export]');
  var regionalLandmarkToggle=root.querySelector('[data-hsa-regional-landmarks]');
+ var intersectionWitnessToggle=root.querySelector('[data-hsa-intersection-witnesses]');
 
  function setStatus(message,type){
   if(!statusEl)return;
@@ -160,6 +168,79 @@ function mount(root){
   statusEl.className='hsa-status'+(type==='ok'?' ok':type==='bad'?' bad':'');
  }
  function setProgress(message){if(progressEl)progressEl.textContent=message;}
+ function updateIntersectionWitnessOverlay(){
+  if(!state.intersectionWitnessGroup)return;
+  var visibleCount=0;
+  state.intersectionWitnessGroup.children.forEach(function(marker){
+   var assets=marker.userData.hsaWitnessAssetIds||[];
+   var visible=state.intersectionWitnessVisible&&!state.localFrameActive&&assets.length===2&&assets.every(function(assetId){
+    var entry=state.entries.find(function(candidate){return candidate.id===assetId;});
+    var regionGroup=entry&&state.regionGroups[entry.region];
+    return !!entry&&!!regionGroup&&regionGroup.visible&&(!state.isolatedId||state.isolatedId===assetId);
+   });
+   marker.visible=visible;
+   if(visible)visibleCount++;
+  });
+  root.dataset.hsaIntersectionWitnessRenderedCount=String(visibleCount);
+ }
+ function setIntersectionWitnessOverlayEnabled(enabled){
+  state.intersectionWitnessVisible=!!enabled;
+  updateIntersectionWitnessOverlay();
+  if(intersectionWitnessToggle){
+   intersectionWitnessToggle.setAttribute('aria-pressed',state.intersectionWitnessVisible?'true':'false');
+   intersectionWitnessToggle.textContent=state.intersectionWitnessVisible?'Schnittzeugen ausblenden':'Schnittzeugen anzeigen (4)';
+  }
+  root.dataset.hsaIntersectionWitnessVisible=state.intersectionWitnessVisible?'true':'false';
+  setProgress(state.intersectionWitnessVisible
+   ?'Vier geometrische Vollmesh-Schnittzeugen sichtbar. Marker sind reine Kollisionshinweise, keine bestätigten Gelenkflächen, Landmarken oder Gelenkzentren.'
+   :'Geometrische Schnittzeugen ausgeblendet. Es wurden keine Mesh-Transformationen oder anatomischen Korrekturen angewendet.');
+ }
+ function createIntersectionWitnessOverlay(){
+  if(!state.assembly||!THREE.Points||!THREE.PointsMaterial||!THREE.BufferGeometry||!THREE.Float32BufferAttribute)return false;
+  var verified=[];
+  for(var i=0;i<JOINT_INTERSECTION_WITNESSES.length;i++){
+   var witness=JOINT_INTERSECTION_WITNESSES[i];
+   var valid=witness.assets.length===2&&witness.assets.every(function(pin){
+    var entry=state.entries.find(function(candidate){return candidate.id===pin.id;});
+    return !!entry&&entry.fileSha===pin.fileSha&&Array.isArray(witness.coordinate)&&witness.coordinate.length===3&&witness.coordinate.every(Number.isFinite);
+   });
+   if(!valid){
+    if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=true;intersectionWitnessToggle.title='Schnittzeugen deaktiviert: Quell-GLB-Pin oder Koordinate stimmt nicht überein.';}
+    root.dataset.hsaIntersectionWitnessCount='0';
+    setProgress('Geometrische Schnittzeugen bleiben deaktiviert: exakter Katalog-SHA-/Koordinatenvertrag nicht erfüllt.');
+    return false;
+   }
+   verified.push({
+    id:witness.id,label:witness.label,assets:witness.assets.map(function(pin){return {id:pin.id,fileSha:pin.fileSha};}),
+    coordinate:witness.coordinate.slice(),coordinateFrame:state.catalog.profile.coordinateFrame,
+    edgeTriangleIndex:witness.edgeTriangleIndex,edgeIndex:witness.edgeIndex,faceTriangleIndex:witness.faceTriangleIndex
+   });
+  }
+  var group=new THREE.Group();
+  group.name='Geometric full-mesh intersection witnesses · visual-only audit markers';
+  group.visible=true;
+  verified.forEach(function(witness,index){
+   var source=JOINT_INTERSECTION_WITNESSES[index];
+   var geometry=new THREE.BufferGeometry();
+   geometry.setAttribute('position',new THREE.Float32BufferAttribute(witness.coordinate,3));
+   geometry.computeBoundingSphere();
+   var material=new THREE.PointsMaterial({color:source.color,size:12,sizeAttenuation:false,transparent:true,opacity:.98,depthTest:true});
+   var marker=new THREE.Points(geometry,material);
+   marker.name='Geometric collision witness · '+witness.id;
+   marker.userData.hsaGeometricWitnessId=witness.id;
+   marker.userData.hsaWitnessAssetIds=witness.assets.map(function(pin){return pin.id;});
+   group.add(marker);
+  });
+  state.intersectionWitnessGroup=group;
+  state.assembly.add(group);
+  root.dataset.hsaIntersectionWitnessCount=String(verified.length);
+  root.dataset.hsaIntersectionWitnessManifest=JSON.stringify(verified);
+  root.dataset.hsaIntersectionWitnessVisible='false';
+  root.dataset.hsaIntersectionWitnessRenderedCount='0';
+  if(intersectionWitnessToggle){intersectionWitnessToggle.disabled=false;intersectionWitnessToggle.setAttribute('aria-pressed','false');}
+  updateIntersectionWitnessOverlay();
+  return true;
+ }
  function setLandmarkStatus(message,isBad){if(!landmarkStatus)return;landmarkStatus.textContent=message;landmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
  function setRegionalLandmarkStatus(message,isBad){if(!regionalLandmarkStatus)return;regionalLandmarkStatus.textContent=message;regionalLandmarkStatus.className='hsa-landmark-status'+(isBad?' bad':'');}
  function selectedAnnotationLandmark(){if(!state.annotationDoc||!Array.isArray(state.annotationDoc.landmarks))return null;var id=landmarkPairSelect&&landmarkPairSelect.value;return state.annotationDoc.landmarks.find(function(item){return item.id===id;})||null;}
@@ -685,6 +766,7 @@ function mount(root){
     mesh.visible=!state.localFrameActive&&regionVisible&&(!state.isolatedId||mesh.userData.hsaPartId===state.isolatedId);
    }
   });
+  updateIntersectionWitnessOverlay();
  }
  function renderParts(){
   if(!partsEl)return;
@@ -864,6 +946,7 @@ function mount(root){
     state.regionGroups[region]=group;
     state.assembly.add(group);
    });
+   createIntersectionWitnessOverlay();
    state.localSkullGroup=new THREE.Group();
    state.localSkullGroup.name='Skull source frame · unregistered from body reference';
    state.localSkullGroup.visible=false;
@@ -885,7 +968,7 @@ function mount(root){
      var annotationPart=state.annotationMode==='source'?'skull':'c1_atlas';
      pickRoots=state.meshesByPart.get(annotationPart)||[];
     }else{
-     pickRoots=state.localFrameActive?[state.localSkullGroup]:state.assembly.children;
+     pickRoots=state.localFrameActive?[state.localSkullGroup]:state.assembly.children.filter(function(child){return child!==state.intersectionWitnessGroup;});
     }
     var hits=raycaster.intersectObjects(pickRoots,true);
     if(hits.length){
@@ -1034,6 +1117,7 @@ function mount(root){
  root.addEventListener('click',function(event){
   var button=event.target.closest('button');
   if(!button)return;
+  if(button.hasAttribute('data-hsa-intersection-witnesses')){setIntersectionWitnessOverlayEnabled(!state.intersectionWitnessVisible);return;}
   if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;if(!landmarkEditor.hidden)regionalLandmarkEditor.hidden=true;return;}
   if(button.hasAttribute('data-hsa-regional-landmarks')){regionalLandmarkEditor.hidden=!regionalLandmarkEditor.hidden;if(!regionalLandmarkEditor.hidden){landmarkEditor.hidden=true;renderRegionalLandmarkEditor();}else if(state.regionalAnnotationCaptureLandmarkId){cancelRegionalLandmarkCapture();}return;}
   if(button.hasAttribute('data-hsa-regional-capture')){startRegionalLandmarkCapture();return;}
