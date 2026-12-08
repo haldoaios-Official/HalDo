@@ -88,12 +88,108 @@ for(const asset of regionalPlan.assets){
   assert.ok(chunkLength>0&&20+chunkLength<=bytes.length,asset.id+' JSON chunk must fit.');
   const gltf=JSON.parse(bytes.subarray(20,20+chunkLength).toString('utf8').replace(/\u0000+$/,'').trim());
   assert.equal(gltf.asset?.version,'2.0',asset.id+' glTF asset.version must be 2.0.');
+  const geometry=inspectMeshGeometry(bytes,gltf,asset.id);
+  assert.ok(geometry.vertexCount>0&&geometry.triangleCount>0,asset.id+' must contain non-empty triangle geometry.');
   const blobSha=crypto.createHash('sha1')
     .update(Buffer.from('blob '+bytes.length+'\0'))
     .update(bytes)
     .digest('hex');
   assert.equal(blobSha,asset.gitBlobSha,asset.id+' exact bytes must match catalog Git blob SHA.');
 }
+
+function inspectMeshGeometry(bytes,gltf,assetId){
+  let offset=12;
+  let jsonChunk=null;
+  let binaryChunk=null;
+  while(offset+8<=bytes.length){
+    const length=bytes.readUInt32LE(offset);
+    const type=bytes.readUInt32LE(offset+4);
+    const start=offset+8;
+    const end=start+length;
+    assert.ok(end<=bytes.length,assetId+' GLB chunk must fit the file.');
+    if(type===0x4e4f534a) jsonChunk=bytes.subarray(start,end);
+    if(type===0x004e4942) binaryChunk=bytes.subarray(start,end);
+    offset=end;
+  }
+  assert.ok(jsonChunk,assetId+' must contain a JSON chunk.');
+  assert.ok(binaryChunk,assetId+' must contain a BIN chunk for mesh geometry.');
+  const buffer=gltf.buffers?.[0];
+  assert.ok(buffer,assetId+' must declare its embedded binary buffer.');
+  assert.ok(buffer.byteLength<=binaryChunk.length,assetId+' declared buffer length must fit the BIN chunk.');
+  let vertexCount=0;
+  let triangleCount=0;
+  let primitiveCount=0;
+  const observedMin=[Infinity,Infinity,Infinity];
+  const observedMax=[-Infinity,-Infinity,-Infinity];
+  const readAccessor=(accessorIndex,expectedType)=>{
+    const accessor=gltf.accessors?.[accessorIndex];
+    assert.ok(accessor,assetId+' primitive accessor must exist.');
+    assert.equal(accessor.type,expectedType,assetId+' accessor type must be '+expectedType+'.');
+    const view=gltf.bufferViews?.[accessor.bufferView];
+    assert.ok(view,assetId+' accessor bufferView must exist.');
+    assert.equal(view.buffer??0,0,assetId+' geometry must use the embedded GLB buffer.');
+    const componentBytes={5121:1,5123:2,5125:4,5126:4}[accessor.componentType];
+    assert.ok(componentBytes,assetId+' accessor component type must be supported.');
+    const components=expectedType==='VEC3'?3:1;
+    const stride=view.byteStride??componentBytes*components;
+    const start=(view.byteOffset??0)+(accessor.byteOffset??0);
+    const last=start+(accessor.count-1)*stride+componentBytes*components;
+    assert.ok(start>=0&&last<=binaryChunk.length,assetId+' accessor data must fit the embedded BIN chunk.');
+    return {accessor,componentBytes,components,stride,start};
+  };
+  for(const mesh of gltf.meshes??[]){
+    for(const primitive of mesh.primitives??[]){
+      const positionIndex=primitive.attributes?.POSITION;
+      assert.ok(Number.isInteger(positionIndex),assetId+' every mesh primitive must expose POSITION geometry.');
+      const pos=readAccessor(positionIndex,'VEC3');
+      assert.equal(pos.accessor.componentType,5126,assetId+' POSITION values must be float32.');
+      const positionValues=[];
+      for(let i=0;i<pos.accessor.count;i++){
+        const at=pos.start+i*pos.stride;
+        const xyz=[0,1,2].map(axis=>binaryChunk.readFloatLE(at+axis*4));
+        assert.ok(xyz.every(Number.isFinite),assetId+' vertex coordinates must be finite.');
+        xyz.forEach((value,axis)=>{
+          observedMin[axis]=Math.min(observedMin[axis],value);
+          observedMax[axis]=Math.max(observedMax[axis],value);
+        });
+        positionValues.push(xyz);
+      }
+      if(Array.isArray(pos.accessor.min)&&Array.isArray(pos.accessor.max)){
+        for(let axis=0;axis<3;axis++){
+          assert.ok(Math.abs(observedMin[axis]-pos.accessor.min[axis])<=1e-5,assetId+' decoded POSITION minimum must match accessor metadata.');
+          assert.ok(Math.abs(observedMax[axis]-pos.accessor.max[axis])<=1e-5,assetId+' decoded POSITION maximum must match accessor metadata.');
+        }
+      }
+      let elementCount=pos.accessor.count;
+      if(Number.isInteger(primitive.indices)){
+        const idx=readAccessor(primitive.indices,'SCALAR');
+        assert.ok([5121,5123,5125].includes(idx.accessor.componentType),assetId+' index component type must be unsigned integer.');
+        elementCount=idx.accessor.count;
+        for(let i=0;i<idx.accessor.count;i++){
+          const at=idx.start+i*idx.stride;
+          const value=idx.accessor.componentType===5121?binaryChunk.readUInt8(at):
+            idx.accessor.componentType===5123?binaryChunk.readUInt16LE(at):binaryChunk.readUInt32LE(at);
+          assert.ok(value<pos.accessor.count,assetId+' every index must reference an existing vertex.');
+        }
+      }
+      const mode=primitive.mode??4;
+      if(mode===4){
+        assert.equal(elementCount%3,0,assetId+' triangle-list element count must be divisible by three.');
+        triangleCount+=elementCount/3;
+      }else if(mode===5||mode===6){
+        assert.ok(elementCount>=3,assetId+' triangle strip/fan must contain at least three elements.');
+        triangleCount+=elementCount-2;
+      }else{
+        assert.fail(assetId+' contains a non-triangle primitive; this landmark audit expects triangle surfaces.');
+      }
+      vertexCount+=pos.accessor.count;
+      primitiveCount++;
+    }
+  }
+  assert.ok(primitiveCount>0,assetId+' must contain at least one decoded mesh primitive.');
+  return {primitiveCount,vertexCount,triangleCount,bounds:{min:observedMin,max:observedMax}};
+}
+
 const regionIds=new Set();
 let candidateCount=0;
 for(const region of regionalPlan.regions){
