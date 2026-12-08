@@ -3,6 +3,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require=createRequire(import.meta.url);
+const draco3dgltf=require('draco3dgltf');
+const dracoModule=await draco3dgltf.createDecoderModule({});
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const template=JSON.parse(fs.readFileSync(
@@ -95,6 +100,55 @@ for(const asset of regionalPlan.assets){
     .update(bytes)
     .digest('hex');
   assert.equal(blobSha,asset.gitBlobSha,asset.id+' exact bytes must match catalog Git blob SHA.');
+}
+
+function decodeDracoPrimitive(binaryChunk,gltf,primitive,assetId){
+  const extension=primitive.extensions?.KHR_draco_mesh_compression;
+  assert.ok(extension,assetId+' Draco primitive must declare KHR_draco_mesh_compression.');
+  const view=gltf.bufferViews?.[extension.bufferView];
+  assert.ok(view,assetId+' Draco compressed bufferView must exist.');
+  assert.equal(view.buffer??0,0,assetId+' Draco bufferView must use the embedded GLB buffer.');
+  const start=view.byteOffset??0;
+  const end=start+view.byteLength;
+  assert.ok(start>=0&&end<=binaryChunk.length,assetId+' Draco compressed bytes must fit the BIN chunk.');
+  const compressed=binaryChunk.subarray(start,end);
+  const decoder=new dracoModule.Decoder();
+  const decoderBuffer=new dracoModule.DecoderBuffer();
+  const mesh=new dracoModule.Mesh();
+  let positionData=null;
+  let faceData=null;
+  try{
+    decoderBuffer.Init(new Int8Array(compressed.buffer,compressed.byteOffset,compressed.byteLength),compressed.byteLength);
+    assert.equal(decoder.GetEncodedGeometryType(decoderBuffer),dracoModule.TRIANGULAR_MESH,assetId+' Draco payload must decode as a triangular mesh.');
+    const status=decoder.DecodeBufferToMesh(decoderBuffer,mesh);
+    assert.ok(status.ok(),assetId+' Draco decoder must successfully decode the mesh.');
+    const vertexCount=mesh.num_points();
+    const triangleCount=mesh.num_faces();
+    assert.ok(vertexCount>0&&triangleCount>0,assetId+' Draco mesh must contain vertices and triangles.');
+    const uniqueId=extension.attributes?.POSITION;
+    assert.ok(Number.isInteger(uniqueId),assetId+' Draco extension must map POSITION to a unique attribute ID.');
+    const attribute=decoder.GetAttributeByUniqueId(mesh,uniqueId);
+    assert.ok(attribute,assetId+' Draco POSITION attribute must decode.');
+    assert.equal(attribute.num_components(),3,assetId+' Draco POSITION must have three components.');
+    positionData=new dracoModule.DracoFloat32Array();
+    decoder.GetAttributeFloatForAllPoints(mesh,attribute,positionData);
+    assert.equal(positionData.size(),vertexCount*3,assetId+' decoded Draco POSITION count must match vertices.');
+    const positions=new Array(positionData.size());
+    for(let i=0;i<positions.length;i++)positions[i]=positionData.GetValue(i);
+    faceData=new dracoModule.DracoInt32Array();
+    const indices=new Array(triangleCount*3);
+    for(let face=0;face<triangleCount;face++){
+      decoder.GetFaceFromMesh(mesh,face,faceData);
+      for(let corner=0;corner<3;corner++)indices[face*3+corner]=faceData.GetValue(corner);
+    }
+    return {vertexCount,triangleCount,positions,indices};
+  }finally{
+    if(faceData)dracoModule.destroy(faceData);
+    if(positionData)dracoModule.destroy(positionData);
+    dracoModule.destroy(mesh);
+    dracoModule.destroy(decoderBuffer);
+    dracoModule.destroy(decoder);
+  }
 }
 
 function inspectMeshGeometry(bytes,gltf,assetId){
@@ -190,36 +244,66 @@ function inspectMeshGeometry(bytes,gltf,assetId){
     for(const primitive of mesh.primitives??[]){
       const positionIndex=primitive.attributes?.POSITION;
       assert.ok(Number.isInteger(positionIndex),assetId+' every mesh primitive must expose POSITION geometry.');
-      const pos=readAccessor(positionIndex,'VEC3');
-      assert.equal(pos.accessor.componentType,5126,assetId+' POSITION values must be float32.');
-      const primitiveMin=[Infinity,Infinity,Infinity];
-      const primitiveMax=[-Infinity,-Infinity,-Infinity];
-      for(let i=0;i<pos.accessor.count;i++){
-        const xyz=pos.read(i);
-        assert.ok(xyz.every(Number.isFinite),assetId+' vertex coordinates must be finite.');
-        xyz.forEach((value,axis)=>{
-          primitiveMin[axis]=Math.min(primitiveMin[axis],value);
-          primitiveMax[axis]=Math.max(primitiveMax[axis],value);
-        });
+      const positionAccessor=gltf.accessors?.[positionIndex];
+      assert.ok(positionAccessor,assetId+' POSITION accessor must exist.');
+      let positionCount=0;
+      let elementCount=0;
+      let primitiveMin=[Infinity,Infinity,Infinity];
+      let primitiveMax=[-Infinity,-Infinity,-Infinity];
+      const dracoExtension=primitive.extensions?.KHR_draco_mesh_compression;
+      if(dracoExtension){
+        const decoded=decodeDracoPrimitive(binaryChunk,gltf,primitive,assetId);
+        assert.equal(positionAccessor.type,'VEC3',assetId+' Draco POSITION accessor must be VEC3.');
+        assert.equal(positionAccessor.componentType,5126,assetId+' Draco POSITION accessor must declare float32.');
+        assert.equal(positionAccessor.count,decoded.vertexCount,assetId+' Draco decoded vertex count must match POSITION accessor.');
+        positionCount=decoded.vertexCount;
+        for(let i=0;i<decoded.positions.length;i+=3){
+          const xyz=decoded.positions.slice(i,i+3);
+          assert.ok(xyz.every(Number.isFinite),assetId+' decoded Draco vertex coordinates must be finite.');
+          xyz.forEach((value,axis)=>{
+            primitiveMin[axis]=Math.min(primitiveMin[axis],value);
+            primitiveMax[axis]=Math.max(primitiveMax[axis],value);
+          });
+        }
+        const indexAccessor=gltf.accessors?.[primitive.indices];
+        assert.ok(indexAccessor,assetId+' Draco index accessor must exist.');
+        assert.equal(indexAccessor.type,'SCALAR',assetId+' Draco index accessor must be SCALAR.');
+        assert.equal(indexAccessor.count,decoded.indices.length,assetId+' decoded Draco index count must match index accessor.');
+        elementCount=decoded.indices.length;
+        for(const value of decoded.indices)assert.ok(Number.isInteger(value)&&value>=0&&value<positionCount,assetId+' decoded Draco index must reference an existing vertex.');
+      }else{
+        const pos=readAccessor(positionIndex,'VEC3');
+        assert.equal(pos.accessor.componentType,5126,assetId+' POSITION values must be float32.');
+        positionCount=pos.accessor.count;
+        for(let i=0;i<pos.accessor.count;i++){
+          const xyz=pos.read(i);
+          assert.ok(xyz.every(Number.isFinite),assetId+' vertex coordinates must be finite.');
+          xyz.forEach((value,axis)=>{
+            primitiveMin[axis]=Math.min(primitiveMin[axis],value);
+            primitiveMax[axis]=Math.max(primitiveMax[axis],value);
+          });
+        }
+        if(Number.isInteger(primitive.indices)){
+          const idx=readAccessor(primitive.indices,'SCALAR');
+          assert.ok([5121,5123,5125].includes(idx.accessor.componentType),assetId+' index component type must be unsigned integer.');
+          elementCount=idx.accessor.count;
+          for(let i=0;i<idx.accessor.count;i++){
+            const value=idx.read(i)[0];
+            assert.ok(value<positionCount,assetId+' every index must reference an existing vertex.');
+          }
+        }else{
+          elementCount=positionCount;
+        }
       }
-      if(Array.isArray(pos.accessor.min)&&Array.isArray(pos.accessor.max)){
+      if(Array.isArray(positionAccessor.min)&&Array.isArray(positionAccessor.max)){
+        const tolerance=dracoExtension?1e-3:1e-5;
         for(let axis=0;axis<3;axis++){
-          assert.ok(Math.abs(primitiveMin[axis]-pos.accessor.min[axis])<=1e-5,assetId+' decoded POSITION minimum must match accessor metadata.');
-          assert.ok(Math.abs(primitiveMax[axis]-pos.accessor.max[axis])<=1e-5,assetId+' decoded POSITION maximum must match accessor metadata.');
+          assert.ok(Math.abs(primitiveMin[axis]-positionAccessor.min[axis])<=tolerance,assetId+' decoded POSITION minimum must match accessor metadata within '+tolerance+'.');
+          assert.ok(Math.abs(primitiveMax[axis]-positionAccessor.max[axis])<=tolerance,assetId+' decoded POSITION maximum must match accessor metadata within '+tolerance+'.');
         }
       }
       primitiveMin.forEach((value,axis)=>{observedMin[axis]=Math.min(observedMin[axis],value);});
       primitiveMax.forEach((value,axis)=>{observedMax[axis]=Math.max(observedMax[axis],value);});
-      let elementCount=pos.accessor.count;
-      if(Number.isInteger(primitive.indices)){
-        const idx=readAccessor(primitive.indices,'SCALAR');
-        assert.ok([5121,5123,5125].includes(idx.accessor.componentType),assetId+' index component type must be unsigned integer.');
-        elementCount=idx.accessor.count;
-        for(let i=0;i<idx.accessor.count;i++){
-          const value=idx.read(i)[0];
-          assert.ok(value<pos.accessor.count,assetId+' every index must reference an existing vertex.');
-        }
-      }
       const mode=primitive.mode??4;
       if(mode===4){
         assert.equal(elementCount%3,0,assetId+' triangle-list element count must be divisible by three.');
@@ -230,7 +314,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
       }else{
         assert.fail(assetId+' contains a non-triangle primitive; this landmark audit expects triangle surfaces.');
       }
-      vertexCount+=pos.accessor.count;
+      vertexCount+=positionCount;
       primitiveCount++;
     }
   }
