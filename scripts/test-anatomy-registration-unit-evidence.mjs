@@ -121,21 +121,69 @@ function inspectMeshGeometry(bytes,gltf,assetId){
   let primitiveCount=0;
   const observedMin=[Infinity,Infinity,Infinity];
   const observedMax=[-Infinity,-Infinity,-Infinity];
+  const componentBytes={5121:1,5123:2,5125:4,5126:4};
+  const readComponent=(buffer,componentType,offset)=>{
+    if(componentType===5121)return buffer.readUInt8(offset);
+    if(componentType===5123)return buffer.readUInt16LE(offset);
+    if(componentType===5125)return buffer.readUInt32LE(offset);
+    if(componentType===5126)return buffer.readFloatLE(offset);
+    throw new Error(assetId+' unsupported glTF component type '+componentType);
+  };
+  const getView=(viewIndex,label)=>{
+    const view=gltf.bufferViews?.[viewIndex];
+    assert.ok(view,label+' bufferView must exist.');
+    assert.equal(view.buffer??0,0,label+' must use the embedded GLB buffer.');
+    const start=view.byteOffset??0;
+    const end=start+view.byteLength;
+    assert.ok(start>=0&&end<=binaryChunk.length,label+' bufferView must fit the embedded BIN chunk.');
+    return {view,start,end};
+  };
   const readAccessor=(accessorIndex,expectedType)=>{
     const accessor=gltf.accessors?.[accessorIndex];
     assert.ok(accessor,assetId+' primitive accessor must exist.');
     assert.equal(accessor.type,expectedType,assetId+' accessor type must be '+expectedType+'.');
-    const view=gltf.bufferViews?.[accessor.bufferView];
-    assert.ok(view,assetId+' accessor bufferView must exist.');
-    assert.equal(view.buffer??0,0,assetId+' geometry must use the embedded GLB buffer.');
-    const componentBytes={5121:1,5123:2,5125:4,5126:4}[accessor.componentType];
-    assert.ok(componentBytes,assetId+' accessor component type must be supported.');
+    const size=componentBytes[accessor.componentType];
+    assert.ok(size,assetId+' accessor component type must be supported.');
     const components=expectedType==='VEC3'?3:1;
-    const stride=view.byteStride??componentBytes*components;
-    const start=(view.byteOffset??0)+(accessor.byteOffset??0);
-    const last=start+(accessor.count-1)*stride+componentBytes*components;
-    assert.ok(start>=0&&last<=binaryChunk.length,assetId+' accessor data must fit the embedded BIN chunk.');
-    return {accessor,componentBytes,components,stride,start};
+    const values=new Array(accessor.count);
+    if(Number.isInteger(accessor.bufferView)){
+      const {view,start}=getView(accessor.bufferView,assetId+' base accessor');
+      const stride=view.byteStride??size*components;
+      assert.ok(stride>=size*components,assetId+' accessor byteStride must fit its components.');
+      const first=start+(accessor.byteOffset??0);
+      const last=accessor.count?first+(accessor.count-1)*stride+size*components:first;
+      assert.ok(first>=start&&last<=start+view.byteLength,assetId+' accessor data must fit its bufferView.');
+      for(let i=0;i<accessor.count;i++){
+        const at=first+i*stride;
+        values[i]=Array.from({length:components},(_,axis)=>readComponent(binaryChunk,accessor.componentType,at+axis*size));
+      }
+    }else{
+      assert.ok(accessor.sparse,assetId+' accessor without a base bufferView must declare sparse values.');
+      for(let i=0;i<accessor.count;i++)values[i]=Array(components).fill(0);
+    }
+    if(accessor.sparse){
+      const sparse=accessor.sparse;
+      assert.ok(Number.isInteger(sparse.count)&&sparse.count>0&&sparse.count<=accessor.count,assetId+' sparse accessor count must be valid.');
+      const indexType=sparse.indices?.componentType;
+      assert.ok([5121,5123,5125].includes(indexType),assetId+' sparse indices must use an unsigned integer component type.');
+      const indexSize=componentBytes[indexType];
+      const indexView=getView(sparse.indices.bufferView,assetId+' sparse index');
+      const indexStart=indexView.start+(sparse.indices.byteOffset??0);
+      assert.ok(indexStart+sparse.count*indexSize<=indexView.end,assetId+' sparse index data must fit its bufferView.');
+      const valueView=getView(sparse.values.bufferView,assetId+' sparse value');
+      const valueStart=valueView.start+(sparse.values.byteOffset??0);
+      assert.ok(valueStart+sparse.count*components*size<=valueView.end,assetId+' sparse value data must fit its bufferView.');
+      let previous=-1;
+      for(let i=0;i<sparse.count;i++){
+        const target=readComponent(binaryChunk,indexType,indexStart+i*indexSize);
+        assert.ok(target<accessor.count,assetId+' sparse index must reference an existing accessor element.');
+        assert.ok(target>previous,assetId+' sparse indices must be strictly increasing.');
+        previous=target;
+        const at=valueStart+i*components*size;
+        values[target]=Array.from({length:components},(_,axis)=>readComponent(binaryChunk,accessor.componentType,at+axis*size));
+      }
+    }
+    return {accessor,componentBytes:size,components,read:index=>values[index]};
   };
   for(const mesh of gltf.meshes??[]){
     for(const primitive of mesh.primitives??[]){
@@ -146,8 +194,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
       const primitiveMin=[Infinity,Infinity,Infinity];
       const primitiveMax=[-Infinity,-Infinity,-Infinity];
       for(let i=0;i<pos.accessor.count;i++){
-        const at=pos.start+i*pos.stride;
-        const xyz=[0,1,2].map(axis=>binaryChunk.readFloatLE(at+axis*4));
+        const xyz=pos.read(i);
         assert.ok(xyz.every(Number.isFinite),assetId+' vertex coordinates must be finite.');
         xyz.forEach((value,axis)=>{
           primitiveMin[axis]=Math.min(primitiveMin[axis],value);
@@ -168,9 +215,7 @@ function inspectMeshGeometry(bytes,gltf,assetId){
         assert.ok([5121,5123,5125].includes(idx.accessor.componentType),assetId+' index component type must be unsigned integer.');
         elementCount=idx.accessor.count;
         for(let i=0;i<idx.accessor.count;i++){
-          const at=idx.start+i*idx.stride;
-          const value=idx.accessor.componentType===5121?binaryChunk.readUInt8(at):
-            idx.accessor.componentType===5123?binaryChunk.readUInt16LE(at):binaryChunk.readUInt32LE(at);
+          const value=idx.read(i)[0];
           assert.ok(value<pos.accessor.count,assetId+' every index must reference an existing vertex.');
         }
       }
