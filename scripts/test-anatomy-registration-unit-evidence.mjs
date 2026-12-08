@@ -1201,6 +1201,128 @@ function buildLocalTriangleTopology(surface){
   }
   return {edgeIncidence,vertexIncidence,triangleNeighbours,edgeKey,vertexKey,edgesOf};
 }
+function inspectBoundaryEdgeComponent(surface,topology,target,focusEdgeIndex){
+  const targetEdges=topology.edgesOf(target);
+  assert.ok(Number.isInteger(focusEdgeIndex)&&focusEdgeIndex>=0&&focusEdgeIndex<3,
+    surface.assetId+' boundary component focus edge must be a triangle edge index.');
+  const [focusLeft,focusRight]=targetEdges[focusEdgeIndex];
+  const focusKey=topology.edgeKey(target,focusLeft,focusRight);
+  const focusRecord=topology.edgeIncidence.get(focusKey);
+  assert.ok(focusRecord,'Boundary component focus edge must resolve in source topology.');
+  if(focusRecord.triangles.size!==1){
+    return {
+      status:'not-boundary-edge',
+      focusEdgeIndex,
+      incidentTriangleCount:focusRecord.triangles.size,
+      classification:focusRecord.triangles.size===2?'two-manifold':'non-manifold'
+    };
+  }
+  const group=focusRecord.group;
+  const boundaryEdges=new Map([...topology.edgeIncidence.entries()]
+    .filter(([,record])=>record.group===group&&record.triangles.size===1));
+  const vertexToEdges=new Map();
+  for(const [key,record] of boundaryEdges){
+    for(const vertex of [record.left,record.right]){
+      if(!vertexToEdges.has(vertex))vertexToEdges.set(vertex,new Set());
+      vertexToEdges.get(vertex).add(key);
+    }
+  }
+  const visitedEdges=new Set(),visitedVertices=new Set();
+  const queue=[focusKey];
+  visitedEdges.add(focusKey);
+  while(queue.length){
+    const key=queue.shift();
+    const record=boundaryEdges.get(key);
+    assert.ok(record,'Boundary component traversal cannot leave the selected primitive group.');
+    for(const vertex of [record.left,record.right]){
+      visitedVertices.add(vertex);
+      for(const neighbourKey of vertexToEdges.get(vertex)||[]){
+        if(!visitedEdges.has(neighbourKey)){
+          visitedEdges.add(neighbourKey);
+          queue.push(neighbourKey);
+        }
+      }
+    }
+  }
+  const degreeMap=new Map([...visitedVertices].map(vertex=>[vertex,0]));
+  const componentTriangleIds=new Set();
+  let totalLengthM=0;
+  const coordinateByPositionIndex=new Map();
+  for(const key of visitedEdges){
+    const record=boundaryEdges.get(key);
+    degreeMap.set(record.left,degreeMap.get(record.left)+1);
+    degreeMap.set(record.right,degreeMap.get(record.right)+1);
+    for(const triangleId of record.triangles){
+      componentTriangleIds.add(triangleId);
+      const triangle=surface.triangles[triangleId];
+      const points=[triangle.a,triangle.b,triangle.c];
+      for(let index=0;index<3;index++){
+        const positionIndex=triangle.sourcePositionIndices[index];
+        const point=points[index];
+        const prior=coordinateByPositionIndex.get(positionIndex);
+        if(prior){
+          assert.ok(Math.hypot(...point.map((value,axis)=>value-prior[axis]))<=1e-9,
+            surface.assetId+' shared decoded POSITION index must retain one transformed coordinate.');
+        }else coordinateByPositionIndex.set(positionIndex,point);
+      }
+    }
+    const a=coordinateByPositionIndex.get(record.left);
+    const b=coordinateByPositionIndex.get(record.right);
+    // Populate missing endpoint coordinates from the unique incident triangle.
+    if(!a||!b){
+      const triangle=surface.triangles[[...record.triangles][0]];
+      for(let index=0;index<3;index++){
+        const positionIndex=triangle.sourcePositionIndices[index];
+        if(!coordinateByPositionIndex.has(positionIndex))
+          coordinateByPositionIndex.set(positionIndex,[triangle.a,triangle.b,triangle.c][index]);
+      }
+    }
+    const left=coordinateByPositionIndex.get(record.left);
+    const right=coordinateByPositionIndex.get(record.right);
+    assert.ok(left&&right,'Every boundary endpoint must resolve to transformed source coordinates.');
+    totalLengthM+=vectorLength(vectorSub(left,right));
+  }
+  const endpoints=[...degreeMap.entries()].filter(([,degree])=>degree===1).map(([vertex])=>vertex).sort((a,b)=>a-b);
+  const branches=[...degreeMap.entries()].filter(([,degree])=>degree>2).map(([vertex,degree])=>({vertex,degree})).sort((a,b)=>a.vertex-b.vertex);
+  const isolated=[...degreeMap.entries()].filter(([,degree])=>degree===0).map(([vertex])=>vertex);
+  const allDegreeTwo=[...degreeMap.values()].every(degree=>degree===2);
+  const classification=branches.length?'branched'
+    :endpoints.length===2?'open-chain'
+    :endpoints.length===0&&allDegreeTwo?'closed-loop'
+    :'complex';
+  const boundsMin=[Infinity,Infinity,Infinity],boundsMax=[-Infinity,-Infinity,-Infinity];
+  for(const vertex of visitedVertices){
+    const point=coordinateByPositionIndex.get(vertex);
+    point.forEach((value,axis)=>{
+      boundsMin[axis]=Math.min(boundsMin[axis],value);
+      boundsMax[axis]=Math.max(boundsMax[axis],value);
+    });
+  }
+  const degreeHistogram={};
+  for(const degree of degreeMap.values())degreeHistogram[degree]=(degreeHistogram[degree]||0)+1;
+  return {
+    status:'boundary-component-resolved',
+    classification,
+    sourceNodeIndex:target.nodeIndex,
+    sourceMeshIndex:target.meshIndex,
+    sourcePrimitiveIndex:target.primitiveIndex,
+    focusEdgeIndex,
+    focusEdgeSourcePositionIndices:[focusLeft,focusRight],
+    edgeCount:visitedEdges.size,
+    vertexCount:visitedVertices.size,
+    incidentTriangleCount:componentTriangleIds.size,
+    boundaryTriangleIndices:[...componentTriangleIds].sort((a,b)=>a-b),
+    totalBoundaryLengthM:totalLengthM,
+    endpointCount:endpoints.length,
+    endpointPositionIndices:endpoints,
+    branchCount:branches.length,
+    branches,
+    isolatedVertexCount:isolated.length,
+    degreeHistogram,
+    bounds:{min:boundsMin,max:boundsMax,extent:boundsMax.map((value,axis)=>value-boundsMin[axis])}
+  };
+}
+
 function summarizeLocalRing(surface,topology,triangleIds){
   const uniqueEdges=new Set(),uniqueVertices=new Set(),faceKeys=new Map();
   const areas=[];
@@ -1291,6 +1413,13 @@ function inspectTriangleNeighbourhood(surface,triangleIndex,focusEdgeIndex){
   const focusEdgeLengthM=selectedEdge
     ?vectorLength(vectorSub(trianglePoints[selectedEdge.edgeIndex],trianglePoints[(selectedEdge.edgeIndex+1)%3]))
     :null;
+  const boundaryEdgeComponent=selectedEdge&&selectedEdge.classification==='boundary'
+    ?inspectBoundaryEdgeComponent(surface,topology,target,selectedEdge.edgeIndex)
+    :selectedEdge?{
+      status:'not-boundary-edge',
+      classification:selectedEdge.classification,
+      incidentTriangleCount:selectedEdge.incidentTriangleCount
+    }:null;
   return {
     assetId:surface.assetId,
     globalTriangleIndex:target.index,
@@ -1303,6 +1432,7 @@ function inspectTriangleNeighbourhood(surface,triangleIndex,focusEdgeIndex){
     edgeTopology:edges,
     focusEdge:selectedEdge,
     focusEdgeLengthM,
+    boundaryEdgeComponent,
     edgeConnectedNeighbourCount:direct.size,
     vertexTouchingNeighbourCount:otherVertexTriangles.size,
     oneRing:ring1Summary,
@@ -1353,6 +1483,22 @@ assert.equal(nonManifoldFixtureAudit.edgeTopology[1].classification,'non-manifol
 assert.equal(nonManifoldFixtureAudit.edgeTopology[1].incidentTriangleCount,3);
 assert.equal(nonManifoldFixtureAudit.oneRing.edgeValence.nonManifold,1);
 console.log('PASS local topology fixtures: shared-edge adjacency, boundary/manifold classification, neighbour normals and non-manifold edge rejection.');
+
+// Boundary-component fixtures: the two-triangle square has one closed boundary
+// loop. Three triangles sharing the same interior edge leave a branched boundary
+// graph; the audit must report the actual graph rather than force a loop shape.
+const closedBoundaryFixtureAudit=inspectTriangleNeighbourhood(localTopologyFixture,0,2);
+assert.equal(closedBoundaryFixtureAudit.boundaryEdgeComponent.classification,'closed-loop');
+assert.equal(closedBoundaryFixtureAudit.boundaryEdgeComponent.edgeCount,4);
+assert.equal(closedBoundaryFixtureAudit.boundaryEdgeComponent.vertexCount,4);
+assert.equal(closedBoundaryFixtureAudit.boundaryEdgeComponent.endpointCount,0);
+const branchedBoundaryFixtureAudit=inspectTriangleNeighbourhood(nonManifoldFixture,0,0);
+assert.equal(branchedBoundaryFixtureAudit.boundaryEdgeComponent.classification,'branched');
+assert.equal(branchedBoundaryFixtureAudit.boundaryEdgeComponent.branchCount,2);
+assert.equal(branchedBoundaryFixtureAudit.boundaryEdgeComponent.edgeCount,6);
+assert.equal(branchedBoundaryFixtureAudit.boundaryEdgeComponent.vertexCount,5);
+console.log('PASS boundary-component fixtures: closed loop and branched boundary graph classification.');
+
 
 // Deterministic BVH regression: force an internal split, then verify both
 // a near and a distant query find the exact expected source triangle.
@@ -1626,6 +1772,7 @@ for(const record of intersectionWitnessRecords){
   assert.ok(edgeLocal.oneRing.edgeValence.boundary>=0&&edgeLocal.oneRing.edgeValence.nonManifold>=0);
   assert.ok(faceLocal.oneRing.edgeValence.boundary>=0&&faceLocal.oneRing.edgeValence.nonManifold>=0);
   console.log('LOCAL TRIANGLE NEIGHBOURHOOD '+JSON.stringify(report));
+  if(edgeLocal.boundaryEdgeComponent)console.log('LOCAL BOUNDARY COMPONENT '+JSON.stringify({candidate:record.label,assetId:edgeLocal.assetId,...edgeLocal.boundaryEdgeComponent}));
 }
 console.log('LOCAL TOPOLOGY LIMIT: shared POSITION-index edges establish mesh adjacency only. Boundary/non-manifold counts, triangle areas, aspect ratios and normal angles describe local source-mesh geometry; none identifies the anatomically correct articular surface, cartilage, ligament, joint capsule or a landmark. No source geometry, solver coordinate or transform is changed.');
 
