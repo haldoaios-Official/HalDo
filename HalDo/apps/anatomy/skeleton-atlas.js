@@ -1022,8 +1022,166 @@ function mount(root){
      recordCount:records.length,totalBoundaryVertices:records.reduce(function(sum,item){return sum+item.boundaryVertexCount;},0),
      totalBoundaryEdges:records.reduce(function(sum,item){return sum+item.boundaryEdgeCount;},0),
      records:records};
-   }
-  };
+    },
+    runBilateralBoundaryComponentAudit:function(){
+     var evidence=state.boundaryComponentEvidence;
+     if(!evidence||!Array.isArray(evidence.records)||evidence.records.length!==4)
+      throw new Error('Bilateral boundary audit requires the four SHA-pinned candidate records.');
+     if(!state.assembly)throw new Error('The common viewer source frame is unavailable.');
+     var pairs=[{side:'left_tibia',right:'right_tibia'},{side:'left_talus',right:'right_talus'}];
+     var distance=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);};
+     var reflectSagittal=function(point){return [-point[0],point[1],point[2]];};
+     var summarize=function(values){
+      if(!values.length)return {count:0,min:null,median:null,mean:null,max:null};
+      var sorted=values.slice().sort(function(a,b){return a-b;});
+      return {count:sorted.length,min:sorted[0],median:sorted[Math.floor(sorted.length/2)],
+       mean:sorted.reduce(function(sum,value){return sum+value;},0)/sorted.length,max:sorted[sorted.length-1]};
+     };
+     var resolve=function(assetId){
+      var record=evidence.records.find(function(item){return item.sourceAssetId===assetId;});
+      if(!record)throw new Error('Missing bilateral source record: '+assetId);
+      var entry=state.entries.find(function(item){return item.id===assetId;});
+      if(!entry||entry.fileSha!==record.sourceAssetGitBlobSha||entry.coordinateFrame==='local-unregistered')
+       throw new Error('Bilateral source asset SHA/frame mismatch: '+assetId);
+      var matches=(state.meshesByPart.get(assetId)||[]).filter(function(mesh){
+       var association=state.runtimeSourceAssociations.get(mesh);
+       return association&&association.nodeIndex===record.sourceNodeIndex&&
+        association.meshIndex===record.sourceMeshIndex&&association.primitiveIndex===record.sourcePrimitiveIndex;
+      });
+      if(matches.length!==1)throw new Error('Bilateral exact runtime primitive count mismatch: '+assetId+':'+matches.length);
+      var mesh=matches[0],topology=verifyBoundaryComponentRuntimeTopology(record,mesh);
+      if(!topology.valid)throw new Error('Bilateral source topology rejected: '+assetId+':'+topology.reason);
+      var geometry=mesh.geometry,position=geometry.getAttribute('position'),index=geometry.getIndex&&geometry.getIndex();
+      mesh.updateWorldMatrix(true,false);state.assembly.updateMatrixWorld(true);
+      var vertices=Array.from({length:position.count},function(_,i){
+       var point=new THREE.Vector3(position.getX(i),position.getY(i),position.getZ(i));
+       mesh.localToWorld(point);state.assembly.worldToLocal(point);return point.toArray();
+      });
+      var edgeIncidence=new Map(),edgeKey=function(a,b){return Math.min(a,b)+':'+Math.max(a,b);};
+      var elementCount=index?index.count:position.count;
+      if(elementCount%3!==0)throw new Error('Bilateral primitive index count is not triangular: '+assetId);
+      for(var tri=0;tri<elementCount/3;tri++){
+       var ids=[];
+       for(var corner=0;corner<3;corner++)ids.push(index?index.getX(tri*3+corner):tri*3+corner);
+       [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]].forEach(function(pair){
+        var key=edgeKey(pair[0],pair[1]);
+        if(!edgeIncidence.has(key))edgeIncidence.set(key,{indices:[Math.min(pair[0],pair[1]),Math.max(pair[0],pair[1])],triangles:[]});
+        edgeIncidence.get(key).triangles.push(tri);
+       });
+      }
+      var boundaryEdges=Array.from(edgeIncidence.values()).filter(function(item){return item.triangles.length===1;});
+      var nonManifoldEdgeCount=Array.from(edgeIncidence.values()).filter(function(item){return item.triangles.length>2;}).length;
+      var adjacency=new Map();
+      boundaryEdges.forEach(function(edge,edgeIndex){
+       edge.indices.forEach(function(vertex){
+        if(!adjacency.has(vertex))adjacency.set(vertex,[]);
+        adjacency.get(vertex).push(edgeIndex);
+       });
+      });
+      var unused=new Set(adjacency.keys()),components=[];
+      while(unused.size){
+       var start=unused.values().next().value,stack=[start],verticesInComponent=new Set(),edgesInComponent=new Set();
+       unused.delete(start);
+       while(stack.length){
+        var vertex=stack.pop();verticesInComponent.add(vertex);
+        (adjacency.get(vertex)||[]).forEach(function(edgeIndex){
+         edgesInComponent.add(edgeIndex);
+         var pair=boundaryEdges[edgeIndex].indices;
+         var other=pair[0]===vertex?pair[1]:pair[0];
+         if(unused.has(other)){unused.delete(other);stack.push(other);}
+        });
+       }
+       var degreeValues=Array.from(verticesInComponent).map(function(vertex){return (adjacency.get(vertex)||[]).length;});
+       var edgeIndices=Array.from(edgesInComponent).sort(function(a,b){return a-b;});
+       var componentCoordinates=Array.from(verticesInComponent).map(function(vertex){return vertices[vertex];});
+       var perimeter=edgeIndices.reduce(function(sum,edgeIndex){
+        var pair=boundaryEdges[edgeIndex].indices;return sum+distance(vertices[pair[0]],vertices[pair[1]]);
+       },0);
+       components.push({edgeIndices:edgeIndices,vertexIndices:Array.from(verticesInComponent).sort(function(a,b){return a-b;}),
+        edgeCount:edgesInComponent.size,vertexCount:verticesInComponent.size,
+        degreeMin:Math.min.apply(Math,degreeValues),degreeMax:Math.max.apply(Math,degreeValues),
+        closedLoop:degreeValues.length>0&&degreeValues.every(function(value){return value===2;}),
+        perimeterM:perimeter,coordinates:componentCoordinates});
+      }
+      components.sort(function(a,b){return b.edgeCount-a.edgeCount||a.vertexCount-b.vertexCount;});
+      var candidateEdges=new Set(record.boundaryEdges.map(function(edge){return edgeKey(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1]);}));
+      var candidateComponentIndices=[];
+      components.forEach(function(component,componentIndex){
+       var keys=new Set(component.edgeIndices.map(function(edgeIndex){var pair=boundaryEdges[edgeIndex].indices;return edgeKey(pair[0],pair[1]);}));
+       if(keys.size===candidateEdges.size&&Array.from(candidateEdges).every(function(key){return keys.has(key);}))
+        candidateComponentIndices.push(componentIndex);
+      });
+      return {assetId:assetId,assetBlobSha:entry.fileSha,nodeIndex:record.sourceNodeIndex,
+       meshIndex:record.sourceMeshIndex,primitiveIndex:record.sourcePrimitiveIndex,
+       positionCount:position.count,triangleCount:elementCount/3,
+       boundaryEdgeCount:boundaryEdges.length,nonManifoldEdgeCount:nonManifoldEdgeCount,
+       boundaryComponentCount:components.length,candidateComponentIndices:candidateComponentIndices,
+       components:components.map(function(component){return {
+        edgeCount:component.edgeCount,vertexCount:component.vertexCount,degreeMin:component.degreeMin,
+        degreeMax:component.degreeMax,closedLoop:component.closedLoop,perimeterM:component.perimeterM,
+        vertexIndices:component.vertexIndices,coordinates:component.coordinates};}),
+       vertices:vertices};
+     };
+     var nearest=function(source,target){
+      var distances=source.map(function(point){
+       var minimum=Infinity;
+       target.forEach(function(candidate){var d=distance(point,candidate);if(d<minimum)minimum=d;});
+       return minimum;
+      });
+      return {distances:distances,summary:summarize(distances),
+       within1um:distances.filter(function(value){return value<=1e-6;}).length,
+       within01mm:distances.filter(function(value){return value<=1e-4;}).length,
+       within1mm:distances.filter(function(value){return value<=1e-3;}).length};
+     };
+     var compareSets=function(leftPoints,rightPoints){
+      var reflectedLeft=leftPoints.map(reflectSagittal);
+      var forward=nearest(reflectedLeft,rightPoints),reverse=nearest(rightPoints,reflectedLeft);
+      return {leftToRight:forward.summary,rightToLeft:reverse.summary,
+       leftToRightWithin1um:forward.within1um,leftToRightWithin01mm:forward.within01mm,
+       leftToRightWithin1mm:forward.within1mm,rightToLeftWithin1um:reverse.within1um,
+       rightToLeftWithin01mm:reverse.within01mm,rightToLeftWithin1mm:reverse.within1mm};
+     };
+     var output=pairs.map(function(pair){
+      var left=resolve(pair.side),right=resolve(pair.right);
+      var fullMeshMirror=compareSets(left.vertices,right.vertices);
+      var componentPairs=[];
+      left.components.forEach(function(leftComponent,leftIndex){
+       right.components.forEach(function(rightComponent,rightIndex){
+        var comparison=compareSets(leftComponent.coordinates,rightComponent.coordinates);
+        componentPairs.push({leftComponentIndex:leftIndex,rightComponentIndex:rightIndex,
+         leftEdgeCount:leftComponent.edgeCount,rightEdgeCount:rightComponent.edgeCount,
+         leftPerimeterM:leftComponent.perimeterM,rightPerimeterM:rightComponent.perimeterM,
+         comparison:comparison});
+       });
+      });
+      componentPairs.sort(function(a,b){
+       return Math.max(a.comparison.leftToRight.max,a.comparison.rightToLeft.max)-
+        Math.max(b.comparison.leftToRight.max,b.comparison.rightToLeft.max);
+      });
+      var recordLeft=evidence.records.find(function(item){return item.sourceAssetId===pair.side;});
+      var recordRight=evidence.records.find(function(item){return item.sourceAssetId===pair.right;});
+      return {leftAssetId:pair.side,rightAssetId:pair.right,
+       leftBoundaryComponents:left.boundaryComponentCount,rightBoundaryComponents:right.boundaryComponentCount,
+       leftBoundaryEdges:left.boundaryEdgeCount,rightBoundaryEdges:right.boundaryEdgeCount,
+       leftNonManifoldEdgeCount:left.nonManifoldEdgeCount,rightNonManifoldEdgeCount:right.nonManifoldEdgeCount,
+       leftCandidateComponentIndices:left.candidateComponentIndices,
+       rightCandidateComponentIndices:right.candidateComponentIndices,
+       leftCandidateEdgeCount:recordLeft.edgeCount,rightCandidateEdgeCount:recordRight.edgeCount,
+       leftCandidateVertexCount:recordLeft.vertexCount,rightCandidateVertexCount:recordRight.vertexCount,
+       fullMeshMirror:fullMeshMirror,
+       leftComponents:left.components.map(function(component){return {
+        edgeCount:component.edgeCount,vertexCount:component.vertexCount,closedLoop:component.closedLoop,
+        perimeterM:component.perimeterM,degreeMin:component.degreeMin,degreeMax:component.degreeMax};}),
+       rightComponents:right.components.map(function(component){return {
+        edgeCount:component.edgeCount,vertexCount:component.vertexCount,closedLoop:component.closedLoop,
+        perimeterM:component.perimeterM,degreeMin:component.degreeMin,degreeMax:component.degreeMax};}),
+       componentPairMirrorScores:componentPairs.slice(0,12)};
+     });
+     return {method:'decoded runtime GLB primitive; composed scene transforms; left points reflected across viewer sagittal x=0 plane',
+      classification:'asset provenance and geometric correspondence diagnostics only; not anatomical validation',
+      pairCount:output.length,pairs:output};
+    }
+   };
  }
 
  function verifyBoundaryComponentRuntimeTopology(record,mesh){
