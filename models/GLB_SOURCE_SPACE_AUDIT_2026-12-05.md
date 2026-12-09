@@ -229,3 +229,27 @@ Für alle drei untersuchten Paare waren die BIN-Payloads auf 0 Byte genau identi
 ### Freigabegrenze
 
 Die IDs, Viewer-Beschriftungen und Browser-Erwartungen wurden umbenannt, damit die distalen Kandidaten nicht weiter als proximale Tibiofibular-Strukturen erscheinen. Die numerische Quellgeometrie, GLB-Dateien, Originaltransformationen und Schnittkoordinaten bleiben unverändert. Es wird keine anatomische Gelenkfläche, Syndesmose, Knorpelgrenze, Landmarke oder klinische Passung behauptet. Dafür fehlen unabhängig bestätigte anatomische Oberflächenkorrespondenzen und eine fachliche Prüfung am echten Modell.
+
+
+## 14. Nachtrag: Talus-Randzyklen – partielle Spiegelentsprechung, kein vollständiges Paar (09.12.2026)
+
+Die beiden im Evidence-Manifest gespeicherten Talus-Randkomponenten wurden gegen die tatsächlich gepinnten linken und rechten GLB-Dateien geprüft. Beide GLB-Dateien enthalten bytegenau denselben 7.080-Byte-BIN/Draco-Payload. Der linke Talus-Root ist mit `mirrored_from_right: true` markiert und sein Mesh-Node verwendet `scale: [-1, 1, 1]`; der rechte Mesh-Node verwendet die Identitätstransformation. Die zugrunde liegende Triangulation ist somit eine einzige Quellgeometrie mit gespeicherter Spiegeltransformation, nicht zwei unabhängig erfasste Talus-Netze.
+
+### Zwei verschiedene lokal ermittelte Randkomponenten
+
+| Evidence-Kandidat | Quellmesh | Eindeutige POSITION-Punkte | Randkanten | Einmalig inzidente Dreiecke | Randlänge |
+|---|---|---:|---:|---:|---:|
+| `left-ankle-candidate` | `left_talus` | 50 | 50 | 47 | 0,1616163522254905 m |
+| `right-ankle-candidate` | `right_talus` | 39 | 39 | 38 | 0,11723762445230175 m |
+
+Beide Komponenten sind jeweils eigenständig ein zusammenhängender Randkanten-Zyklus: alle Knoten haben Grad 2, es gibt keine Endpunkte oder Verzweigungen, und jede der 50 bzw. 39 Kanten besitzt genau ein inzidentes Dreieck. Die Anzahl inzidenter Dreiecke ist kleiner als die Kantenzahl, weil mehrere Kanten desselben Dreiecks in der Komponente liegen. Auch hier bedeutet `closed-loop` ausschließlich die Graph-Topologie der Randkanten – keine geschlossene oder wasserdichte Knochenoberfläche und keine anatomisch abgegrenzte Gelenkfläche.
+
+### Exakter Vergleich nach der gespeicherten Spiegeltransformation
+
+Die rohen POSITION-Indizes der beiden Kandidatenlisten sind nicht identisch. Beim Vergleich der exportierten Quellrahmenkoordinaten nach Spiegelung der X-Achse ergeben sich jedoch **13 exakt übereinstimmende Vertex-Paare** mit 0 m Koordinatenabweichung. **12 linke Randkanten** besitzen nach dieser Zuordnung außerdem eine exakt passende rechte Randkante. Die übrigen Kantenabschnitte werden durch diese Zuordnung nicht abgedeckt: Die linke Komponente hat insgesamt 50 Kanten, die rechte 39. Die zwei ausgewählten Randkomponenten sind deshalb weder vollständig indexgleich noch vollständig deckungsgleich unter Spiegelung; nachweisbar ist eine Teilübereinstimmung ihrer Randgeometrie.
+
+Die lokale Herkunft der Kandidaten ist ebenfalls unterschiedlich: Beim linken Kontaktwitness ist das Dreieck 950 / Kante 0 zweimannigfaltig; die 50-Kanten-Komponente wird im angrenzenden Ein-Ring-Bereich über Dreieck 951 / Kante 0 gefunden. Die rechte 39-Kanten-Komponente wird im Ein-Ring-Bereich des rechten Kontaktwitness-Dreiecks 819 über dessen Randkante 2 gefunden. Das sind zwei lokal ausgewählte Mesh-Randkomponenten in den jeweiligen Kontaktumgebungen, nicht zwei vorab definierte korrespondierende Gelenkflächen.
+
+### Konsequenz für die HalDo-Beschriftung
+
+Die UI-Bezeichnung **„Sprunggelenkbereich · geometrischer Mesh-Kandidat“** bleibt für beide Kandidaten bewusst neutral. Sie dürfen nicht als anatomisch gleichwertige linke/rechte Talus-Gelenkflächen, als spiegelbildlich vollständige Randpaare oder als klinisch geprüfte Kontaktflächen dargestellt werden. Das Manifest hält beide Komponenten getrennt; die Quell-GLBs, ihre Transformationen und die numerischen Koordinaten wurden nicht verändert.
