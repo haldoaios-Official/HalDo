@@ -164,10 +164,10 @@ Die Quell-IDs liegen im weiblichen `connective`-System und Chunk 11. Die Liste z
 
 ## 6. Weibliche Referenz – Wirbelsäule: Bandscheiben und Nucleus pulposus
 
-- **48 Bandscheiben-Meshes:** HRAF0856, HRAF0857, HRAF0858, HRAF0859, HRAF0860, HRAF0861, HRAF0862, HRAF0863, HRAF0864, HRAF0865, HRAF0866, HRAF0867, HRAF0868, HRAF0869, HRAF0870, HRAF0871, HRAF0872, HRAF0873, HRAF0874, HRAF0875, HRAF0876, HRAF0877, HRAF0878, HRAF0879, HRAF0880, HRAF0881, HRAF0882, HRAF0883, HRAF0884, HRAF0885, HRAF0886, HRAF0887, HRAF0888, HRAF0889, HRAF0890, HRAF0891, HRAF0892, HRAF0893, HRAF0894, HRAF0895, HRAF0896, HRAF0897, HRAF0898, HRAF0899, HRAF0900, HRAF0901, HRAF0902, HRAF0903
+- **24 Bandscheiben-Meshes (ohne Nucleus-pulposus-Parts):** HRAF0856, HRAF0857, HRAF0858, HRAF0859, HRAF0860, HRAF0861, HRAF0880, HRAF0881, HRAF0882, HRAF0883, HRAF0884, HRAF0885, HRAF0886, HRAF0887, HRAF0888, HRAF0889, HRAF0890, HRAF0891, HRAF0898, HRAF0899, HRAF0900, HRAF0901, HRAF0902, HRAF0903
 - **24 Nucleus-pulposus-Meshes:** HRAF0862, HRAF0863, HRAF0864, HRAF0865, HRAF0866, HRAF0867, HRAF0868, HRAF0869, HRAF0870, HRAF0871, HRAF0872, HRAF0873, HRAF0874, HRAF0875, HRAF0876, HRAF0877, HRAF0878, HRAF0879, HRAF0892, HRAF0893, HRAF0894, HRAF0895, HRAF0896, HRAF0897
 
-Alle hier aufgeführten Parts stammen aus dem weiblichen `connective`-System, Chunk 11. Die Manifestnamen enthalten HWS-, BWS- und LWS-Abschnitte. Sie sind als Quell-Meshes vorhanden, aber ihre vollständige Zuordnung zu jeder Wirbelzwischenebene, die Ring-/Kern-Geometrie, Endplattenkontakte und fachliche Wirbelsäulenabnahme bleiben eigene Prüfschritte.
+Alle hier aufgeführten Parts stammen aus dem weiblichen `connective`-System, Chunk 11. Die Manifestnamen enthalten HWS-, BWS- und LWS-Abschnitte. Zusammen sind es 48 Meshes in zwei getrennten Strukturklassen – nicht 48 Bandscheiben. Ihre vollständige Zuordnung zu jeder Wirbelzwischenebene, die Ring-/Kern-Geometrie, Endplattenkontakte und fachliche Wirbelsäulenabnahme bleiben eigene Prüfschritte.
 
 ## 7. Weibliche Referenz – Atemwegs-/Kehlkopfknorpel
 
