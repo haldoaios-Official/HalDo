@@ -56,7 +56,15 @@
       const id=makeId151();
       const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
       H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
-      requestAnimationFrame(()=>mount(id,startTab));
+      requestAnimationFrame(()=>{
+        const appRoot=document.getElementById(id);
+        const appWindow=appRoot?.closest('.win-pro');
+        if(appWindow){
+          appWindow.classList.add('active');
+          appWindow.style.zIndex='9999';
+        }
+        mount(id,startTab);
+      });
     }
 
     function open3D(){open('anatomy');}
