@@ -34,7 +34,7 @@ assert.ok(
 
 for (const scriptSrc of nestedAppSources) {
   const repositoryPath = scriptSrc.slice(2);
-  assert.equal(shell.split(scriptSrc).length - 1, 1, `nested app script must load exactly once: ${scriptSrc}`);
+  assert.equal(shellScriptSources.filter((source) => source === scriptSrc).length, 1, `nested app script tag must load exactly once: ${scriptSrc}`);
   assert.ok(exists(repositoryPath), `nested app script path does not exist: ${repositoryPath}`);
   assert.equal(
     catalog.entries.filter((entry) => entry.path === repositoryPath && entry.status === 'loaded-in-shell').length,
