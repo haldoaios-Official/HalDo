@@ -296,11 +296,15 @@
     if (!H.VoiceHub || typeof H.VoiceHub.process !== 'function' ||
         !H.Jarvis || typeof H.Jarvis.execute !== 'function' || H.VoiceHub.process.__haldoJarvisRouter) return;
     var originalProcess = H.VoiceHub.process;
-    function sharedProcess(text) {
+    function sharedProcess(text, meta) {
       if (jarvisRouteDepth > 0) return originalProcess.apply(this, arguments);
+      var commandText = String(text || '');
+      if (meta && meta.source === 'speech' && typeof H.VoiceHub.emit === 'function') {
+        H.VoiceHub.emit('transcript', { text:commandText, final:true, source:'assistant-core' });
+      }
       jarvisRouteDepth += 1;
       var result;
-      try { result = H.Jarvis.execute(String(text || '')); }
+      try { result = H.Jarvis.execute(commandText); }
       catch (error) { jarvisRouteDepth -= 1; return Promise.reject(error); }
       return Promise.resolve(result).finally(function () { jarvisRouteDepth -= 1; });
     }
