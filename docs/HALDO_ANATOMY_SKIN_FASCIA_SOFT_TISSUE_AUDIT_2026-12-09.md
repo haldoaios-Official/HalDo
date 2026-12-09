@@ -93,8 +93,29 @@ Im separaten `donor-muscle`-System erscheinen `VHF0037` und `VHF0075` als Tensor
 ## 6. Tiefe Muskulatur
 
 - **Adult male:** Das Quellmanifest enthält 402 Teile in `muscular`; die Systemgruppe ist im männlichen Profil ladbar. Die Manifestfelder liefern Quell-ID, Name, Konzept, Chunk, Geometrie und Bounds, aber keine standardisierte Einteilung in oberflächliche, mittlere und tiefe Muskelschichten. Die bloße Anzahl 402 beweist daher keine vollständige Tiefenmuskulatur oder eine korrekte Schichtenfolge.
-- **Adult female:** Die eigene HRA-Gruppe `muscular` enthält nur 16 Teile. Weitere 76 Muskeln sind als `donor-muscle` aus einer getrennten weiblichen Spenderquelle ergänzt und betreffen die untere Extremität. Die weibliche Referenz ist dadurch keine vollständige eigene Ganzkörper-Muskulatur; insbesondere ist keine vollständige eigene Oberkörper-/Schulter-/Armmuskulatur belegt.
+- **Adult female, eigene HRA-Gruppe `muscular`:** 16 Mesh-Parts insgesamt, davon 12 extraokuläre Muskeln (sechs pro Seite; `HRAF0382–HRAF0393`), zwei Rectus-femoris-Muskeln (`HRAF0394`, `HRAF0396`) und zwei Quadrizepssehnen (`HRAF0395`, `HRAF0397`). Das sind **14 Muskel-Meshes plus zwei Sehnen-Meshes**, nicht 16 Muskelbäuche.
+- **Adult female, getrennte `donor-muscle`-Quelle:** 76 separate untere-Extremität-Muskel-Meshes (`VHF0000–VHF0037` links, `VHF0038–VHF0075` rechts). Diese Spender-Meshes stammen aus einer anderen weiblichen Referenz und bleiben als eigene Herkunftsgruppe ausgewiesen.
+- **Abdeckung:** Die Kombination dieser 14 eigenen HRA-Muskel-Meshes und 76 separaten unteren-Extremität-Spender-Meshes ergibt keine vollständige, unabhängige weibliche Ganzkörper-Muskulatur. Eine eigene weibliche Oberkörper-/Schulter-/Armmuskulatur ist in diesem Profil nicht belegt.
 - **Geometrische Bedeutung:** Muskelmesh vorhanden, Muskelquelle dekodiert und Muskelposition anatomisch abgenommen sind drei verschiedene Prüfstufen. Die vorhandenen Mesh- und Bounds-Checks ersetzen weder Muskelursprungs-/Ansatzprüfung noch Schicht- oder Faszienabnahme.
+
+**Inventar der weiblichen HRA-Eigenquelle:**
+
+| Quell-IDs | Strukturgruppe | Anzahl |
+|---|---|---:|
+| `HRAF0382–HRAF0393` | sechs paarige extraokuläre Muskeltypen, links/rechts | 12 Muskel-Meshes |
+| `HRAF0394`, `HRAF0396` | Rectus femoris links/rechts | 2 Muskel-Meshes |
+| `HRAF0395`, `HRAF0397` | Quadrizepssehne links/rechts | 2 Sehnen-Meshes |
+| **Summe** | **HRA-Muscular-Gruppe** | **16 Meshes = 14 Muskeln + 2 Sehnen** |
+
+**Inventar der getrennten weiblichen Donor-Muskelquelle:**
+
+| Quell-ID-Bereich | Herkunfts-/Seitenhinweis | Anzahl |
+|---|---|---:|
+| `VHF0000–VHF0037` | Donor-Muskelreferenz, links | 38 Muskel-Meshes |
+| `VHF0038–VHF0075` | Donor-Muskelreferenz, rechts | 38 Muskel-Meshes |
+| **Summe** | **separate untere Extremität** | **76 Donor-Muskel-Meshes** |
+
+Die Manifestnamen und Quellkonzept-IDs werden nicht zu einer eigenen weiblichen Ganzkörper-Muskulatur umetikettiert. Die Quellgruppe kodiert auch keine vollständige standardisierte oberflächlich/mittel/tief-Schichtklassifikation.
 
 **Status tiefe Muskulatur:** männliche Muskelgruppe vorhanden und technisch ladbar; Schicht-/Regionalabnahme offen. weibliche Eigenquelle unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
 
