@@ -168,6 +168,23 @@ try{
   assert.match(concurrentRoute.fallback,/Ich habe dich verstanden/);
   pass('Parallele lokale und freie Befehle behalten unabhängig voneinander den Jarvis-Routingpfad und den markierten Voice-Hub-Rückfall.');
 
+  const personaCommands=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const original=H.LivingAvatar.open;
+    const roles=[];
+    H.LivingAvatar.open=function(role){roles.push(String(role));return true;};
+    const ki=await H.Jarvis.execute('Öffne HalDo KI');
+    const robot=await H.Jarvis.execute('Starte Roboter');
+    const cyborg=await H.Jarvis.execute('Öffne Cyborg');
+    H.LivingAvatar.open=original;
+    return {roles,ki,robot,cyborg};
+  });
+  assert.deepEqual(personaCommands.roles,['ki','robot','cyborg']);
+  assert.match(personaCommands.ki,/ki geöffnet/);
+  assert.match(personaCommands.robot,/robot geöffnet/);
+  assert.match(personaCommands.cyborg,/Cyborg geöffnet/);
+  pass('Jarvis erkennt direkte Befehle für HalDo KI, Cyborg und Roboter und öffnet die passende getrennte Identitätsrolle.');
+
   const voiceCoreTts=await page.evaluate(async()=>{
     const H=window.HalDo;
     const original=H.VoiceHub.speak;
@@ -211,6 +228,9 @@ try{
   await dismissWelcome(page);
   await page.evaluate(()=>window.HalDo.AssistantCore.openJarvis());
   await page.locator('.hdj-title').last().waitFor({state:'visible',timeout:10000});
+  const personaButtons=page.locator('.hdj-root [data-open-persona]');
+  assert.equal(await personaButtons.count(),5);
+  pass('Die eigenständige Jarvis-Oberfläche bietet fünf direkte Verbindungen zu HalDo AI, KI, Cyborg, Roboter und Hologramm.');
   pass('Die zentrale Assistant API öffnet die eigenständige HalDo Jarvis AI Pro Max App.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
