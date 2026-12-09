@@ -1116,10 +1116,35 @@ function mount(root){
        positionCount:position.count,triangleCount:elementCount/3,
        boundaryEdgeCount:boundaryEdges.length,nonManifoldEdgeCount:nonManifoldEdgeCount,
        boundaryComponentCount:components.length,candidateComponentIndices:candidateComponentIndices,
-       components:components.map(function(component){return {
-        edgeCount:component.edgeCount,vertexCount:component.vertexCount,degreeMin:component.degreeMin,
-        degreeMax:component.degreeMax,closedLoop:component.closedLoop,perimeterM:component.perimeterM,
-        vertexIndices:component.vertexIndices,coordinates:component.coordinates};}),
+       components:components.map(function(component,componentIndex){
+        var boundaryPositionVertices=component.vertexIndices.map(function(positionIndex){
+         return {sourcePositionIndex:positionIndex,sourceFrameCoordinate:vertices[positionIndex].slice()};
+        });
+        var bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+        boundaryPositionVertices.forEach(function(vertex){
+         vertex.sourceFrameCoordinate.forEach(function(value,axis){
+          bounds.min[axis]=Math.min(bounds.min[axis],value);
+          bounds.max[axis]=Math.max(bounds.max[axis],value);
+         });
+        });
+        bounds.extent=bounds.max.map(function(value,axis){return value-bounds.min[axis];});
+        var componentBoundaryEdges=component.edgeIndices.map(function(edgeIndex){
+         var edge=boundaryEdges[edgeIndex],a=edge.indices[0],b=edge.indices[1];
+         return {
+          sourcePositionIndices:[a,b],
+          sourceFrameEndpoints:[vertices[a].slice(),vertices[b].slice()],
+          incidentTriangleIndices:edge.triangles.slice()
+         };
+        });
+        return {
+         componentIndex:componentIndex,edgeCount:component.edgeCount,vertexCount:component.vertexCount,
+         degreeMin:component.degreeMin,degreeMax:component.degreeMax,closedLoop:component.closedLoop,
+         perimeterM:component.perimeterM,boundsSourceFrameM:bounds,
+         boundaryPositionVertices:boundaryPositionVertices,boundaryEdges:componentBoundaryEdges,
+         vertexIndices:component.vertexIndices.slice(),
+         coordinates:boundaryPositionVertices.map(function(vertex){return vertex.sourceFrameCoordinate;})
+        };
+       }),
        vertices:vertices};
      };
      var nearest=function(source,target){
@@ -1170,11 +1195,19 @@ function mount(root){
        leftCandidateVertexCount:recordLeft.vertexCount,rightCandidateVertexCount:recordRight.vertexCount,
        fullMeshMirror:fullMeshMirror,
        leftComponents:left.components.map(function(component){return {
-        edgeCount:component.edgeCount,vertexCount:component.vertexCount,closedLoop:component.closedLoop,
-        perimeterM:component.perimeterM,degreeMin:component.degreeMin,degreeMax:component.degreeMax};}),
+        componentIndex:component.componentIndex,edgeCount:component.edgeCount,vertexCount:component.vertexCount,
+        closedLoop:component.closedLoop,perimeterM:component.perimeterM,
+        degreeMin:component.degreeMin,degreeMax:component.degreeMax,
+        boundsSourceFrameM:component.boundsSourceFrameM,
+        boundaryPositionVertices:component.boundaryPositionVertices,
+        boundaryEdges:component.boundaryEdges};}),
        rightComponents:right.components.map(function(component){return {
-        edgeCount:component.edgeCount,vertexCount:component.vertexCount,closedLoop:component.closedLoop,
-        perimeterM:component.perimeterM,degreeMin:component.degreeMin,degreeMax:component.degreeMax};}),
+        componentIndex:component.componentIndex,edgeCount:component.edgeCount,vertexCount:component.vertexCount,
+        closedLoop:component.closedLoop,perimeterM:component.perimeterM,
+        degreeMin:component.degreeMin,degreeMax:component.degreeMax,
+        boundsSourceFrameM:component.boundsSourceFrameM,
+        boundaryPositionVertices:component.boundaryPositionVertices,
+        boundaryEdges:component.boundaryEdges};}),
        componentPairMirrorScores:componentPairs.slice(0,12)};
      });
      return {method:'decoded runtime GLB primitive; composed scene transforms; left points reflected across viewer sagittal x=0 plane',
