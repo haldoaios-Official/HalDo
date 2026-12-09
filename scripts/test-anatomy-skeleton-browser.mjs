@@ -418,6 +418,132 @@ try{
  });
  assert.ok(component3MirrorDistances.every(value=>value<=1e-9),
   'The exact component-3 ring must have a separately measured mirror correspondence on the opposite tibia.');
+ function auditComponent3OneRing(component,side){
+  const ringPositionIds=new Set(component.boundaryPositionVertices.map(vertex=>vertex.sourcePositionIndex));
+  const edgeIncidence=new Map(),faceAdjacency=new Map(),faceById=new Map();
+  for(const face of component.oneRingTriangles){
+   faceById.set(face.triangleIndex,face);
+   faceAdjacency.set(face.triangleIndex,new Set());
+   for(const positionIndex of face.positionIndices){
+    assert.ok(Number.isInteger(positionIndex)&&positionIndex>=0,
+     'Every component-3 one-ring face must retain exact POSITION indices on '+side+'.');
+   }
+   assert.ok(Math.abs(Math.hypot(...face.normalSourceFrame)-1)<1e-9,
+    'Every component-3 one-ring normal must be a unit vector on '+side+'.');
+   for(const [a,b] of [[face.positionIndices[0],face.positionIndices[1]],
+                       [face.positionIndices[1],face.positionIndices[2]],
+                       [face.positionIndices[2],face.positionIndices[0]]]){
+    const key=Math.min(a,b)+':'+Math.max(a,b);
+    if(!edgeIncidence.has(key))edgeIncidence.set(key,[]);
+    edgeIncidence.get(key).push({triangleIndex:face.triangleIndex,from:a,to:b});
+   }
+  }
+  const valenceCounts=new Map(),sharedEdgeAngles=[];
+  for(const [edgeKey,incidences] of edgeIncidence){
+   valenceCounts.set(incidences.length,(valenceCounts.get(incidences.length)||0)+1);
+   if(incidences.length===2){
+    const [a,b]=incidences;
+    assert.equal(a.from,b.to,
+     'Adjacent component-3 faces must traverse each shared edge in opposite directions on '+side+': '+edgeKey);
+    assert.equal(a.to,b.from,
+     'Adjacent component-3 faces must traverse each shared edge in opposite directions on '+side+': '+edgeKey);
+    faceAdjacency.get(a.triangleIndex).add(b.triangleIndex);
+    faceAdjacency.get(b.triangleIndex).add(a.triangleIndex);
+    const faceA=faceById.get(a.triangleIndex),faceB=faceById.get(b.triangleIndex);
+    const dot=faceA.normalSourceFrame.reduce((sum,value,axis)=>sum+value*faceB.normalSourceFrame[axis],0);
+    sharedEdgeAngles.push(Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI);
+   }
+  }
+  assert.equal(valenceCounts.get(1),38,
+   'The component-3 one-ring must have exactly 38 boundary/frontier edges on '+side+'.');
+  assert.equal(valenceCounts.get(2),38,
+   'The component-3 one-ring must have exactly 38 two-face manifold edges on '+side+'.');
+  assert.equal(edgeIncidence.size,76,
+   'The component-3 one-ring must contain 76 unique undirected edges on '+side+'.');
+  assert.equal([...valenceCounts.keys()].filter(value=>value>2).length,0,
+   'The component-3 one-ring must not introduce non-manifold edges on '+side+'.');
+  const sourceRingEdgeKeys=new Set(component.boundaryEdges.map(edge=>
+   Math.min(...edge.sourcePositionIndices)+':'+Math.max(...edge.sourcePositionIndices)));
+  assert.equal(sourceRingEdgeKeys.size,20);
+  const oneRingBoundaryEdges=[...edgeIncidence.entries()].filter(([,incidences])=>incidences.length===1).map(([key])=>key);
+  assert.ok([...sourceRingEdgeKeys].every(key=>oneRingBoundaryEdges.includes(key)),
+   'All 20 original component-3 edges must remain on the one-ring boundary on '+side+'.');
+  const secondaryFrontierEdges=oneRingBoundaryEdges.filter(key=>!sourceRingEdgeKeys.has(key));
+  assert.equal(secondaryFrontierEdges.length,18,
+   'The one-ring must expose a separate 18-edge outer frontier on '+side+'.');
+  function boundaryLoopSizes(edgeKeys){
+   const adjacency=new Map();
+   for(const key of edgeKeys){
+    const [a,b]=key.split(':').map(Number);
+    if(!adjacency.has(a))adjacency.set(a,[]);
+    if(!adjacency.has(b))adjacency.set(b,[]);
+    adjacency.get(a).push(b);adjacency.get(b).push(a);
+   }
+   assert.ok([...adjacency.values()].every(neighbours=>neighbours.length===2),
+    'Each component-3 one-ring boundary frontier must be a closed degree-2 loop on '+side+'.');
+   const unseen=new Set(adjacency.keys()),sizes=[];
+   while(unseen.size){
+    const start=unseen.values().next().value,stack=[start];
+    unseen.delete(start);let vertexCount=0;
+    while(stack.length){
+     const vertex=stack.pop();vertexCount++;
+     for(const neighbour of adjacency.get(vertex)||[]){
+      if(unseen.has(neighbour)){unseen.delete(neighbour);stack.push(neighbour);}
+     }
+    }
+    sizes.push(vertexCount);
+   }
+   return sizes.sort((a,b)=>a-b);
+  }
+  assert.deepEqual(boundaryLoopSizes(oneRingBoundaryEdges),[18,20],
+   'The component-3 one-ring must resolve into the original 20-edge loop and a separate 18-edge frontier loop on '+side+'.');
+  const unseenFaces=new Set(faceById.keys()),faceComponentSizes=[];
+  while(unseenFaces.size){
+   const start=unseenFaces.values().next().value,stack=[start];
+   unseenFaces.delete(start);let count=0;
+   while(stack.length){
+    const faceId=stack.pop();count++;
+    for(const neighbour of faceAdjacency.get(faceId)||[]){
+     if(unseenFaces.has(neighbour)){unseenFaces.delete(neighbour);stack.push(neighbour);}
+    }
+   }
+   faceComponentSizes.push(count);
+  }
+  assert.deepEqual(faceComponentSizes,[38],
+   'All 38 component-3 one-ring triangles must form one edge-connected surface patch on '+side+'.');
+  const uniquePositions=new Set(component.oneRingTriangles.flatMap(face=>face.positionIndices));
+  assert.equal(uniquePositions.size,38);
+  assert.equal(uniquePositions.size-edgeIncidence.size+component.oneRingTriangleCount,0,
+   'The connected two-boundary one-ring must have Euler characteristic zero on '+side+'.');
+  assert.equal(sharedEdgeAngles.length,38);
+  assert.ok(sharedEdgeAngles.every(Number.isFinite));
+  assert.ok(Math.max(...sharedEdgeAngles)<60,
+   'The local one-ring shared-edge normal turns must remain below 60 degrees on '+side+'.');
+  const membershipCounts=component.oneRingTriangles.map(face=>
+   face.positionIndices.filter(index=>ringPositionIds.has(index)).length);
+  assert.deepEqual(membershipCounts.reduce((counts,value)=>
+   (counts[value]=(counts[value]||0)+1,counts),{}),{1:18,2:19,3:1},
+   'The 38 component-3 faces must retain the measured 18/19/1 ring-vertex membership distribution on '+side+'.');
+  const areaSum=component.oneRingTriangles.reduce((sum,face)=>sum+face.areaM2,0);
+  assert.ok(Math.abs(areaSum-0.001146167690953949)<1e-12,
+   'The source-face area sum for component 3 must match its pinned geometry on '+side+'.');
+  return {
+   side,faceCount:component.oneRingTriangleCount,uniquePositionCount:uniquePositions.size,
+   uniqueEdgeCount:edgeIncidence.size,edgeValence:{boundary:valenceCounts.get(1),manifold:valenceCounts.get(2)},
+   boundaryLoopSizes:boundaryLoopSizes(oneRingBoundaryEdges),
+   connectedFaceComponents:faceComponentSizes,eulerCharacteristic:0,
+   sharedEdgeNormalTurnDegrees:{count:sharedEdgeAngles.length,
+    min:Math.min(...sharedEdgeAngles),median:sharedEdgeAngles.slice().sort((a,b)=>a-b)[Math.floor(sharedEdgeAngles.length/2)],
+    max:Math.max(...sharedEdgeAngles)},
+   ringVertexMembership:membershipCounts.reduce((counts,value)=>(counts[value]=(counts[value]||0)+1,counts),{}),
+   oneRingAreaM2:areaSum
+  };
+ }
+ const component3TopologySummary=[
+  auditComponent3OneRing(component3Left,'left'),
+  auditComponent3OneRing(component3Right,'right')
+ ];
+ console.log('PASS Component 3 one-ring topology: '+JSON.stringify(component3TopologySummary));
  const component3Summary=[['left',component3Left],['right',component3Right]].map(([side,component])=>({
   side,componentIndex:component.componentIndex,edgeCount:component.edgeCount,
   boundaryIncidentTriangleCount:component.boundaryIncidentTriangleCount,
