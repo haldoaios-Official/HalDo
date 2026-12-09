@@ -959,7 +959,18 @@ try {
   await coldRoot.waitFor({state:'visible',timeout:20000});
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
   try{
-    await coldRoot.locator('[data-anatomy-view] canvas').waitFor({state:'attached',timeout:15000});
+    // Wait on the actual mounted DOM subtree. Chromium can report the renderer canvas
+  // through querySelector before Playwright's nested locator resolves it in this
+  // multi-window cold-start state; the direct DOM predicate is the same user-visible
+  // mount condition and avoids a false timeout after successful WebGL initialization.
+  await coldPage.waitForFunction(() => {
+    const roots = Array.from(document.querySelectorAll('.hdx-root'));
+    const activeRoot = roots.filter(root => root.querySelector('[data-human-atlas-build-male]')).pop();
+    const host = activeRoot && activeRoot.querySelector('[data-anatomy-view]');
+    return !!(activeRoot && activeRoot.isConnected && host && host.isConnected && host.querySelector('canvas'));
+  }, null, {timeout:30000});
+  assert.ok(await coldRoot.evaluate(root => !!root.querySelector('[data-anatomy-view] canvas')),
+    'The cold-start single-model viewer must mount its WebGL canvas inside the visible app root.');
   }catch(error){
     const diagnostics=await coldRoot.evaluate(root=>{
       const host=root.querySelector('[data-anatomy-view]');
