@@ -569,6 +569,64 @@ try {
     assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
   }
 
+  // Female base profile: keep the borrowed skeletal additions and the separate
+  // donor-muscle source as distinct layers; pregnancy remains separately
+  // loadable but is not part of the default 17-group reference profile.
+  const femaleBuildButton=root.locator('[data-human-atlas-build-female]');
+  await femaleBuildButton.click();
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root [data-atlas-profile-status]');
+    return el&&['complete','failed','cancelled'].includes(el.dataset.state||'');
+  },null,{timeout:120000});
+  const femaleProfileStatus=root.locator('[data-atlas-profile-status]');
+  assert.equal(await femaleProfileStatus.getAttribute('data-state'),'complete',
+    'The female reference base profile must complete without merging provenance groups: '+await femaleProfileStatus.innerText());
+  assert.match(await femaleProfileStatus.innerText(),/17\/17 Basisgruppen/);
+  assert.match(await femaleProfileStatus.innerText(),/pregnancy remains|Schwangerschaft/i);
+  assert.equal(await root.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),17);
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'17');
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
+  const femaleProfileSystems=(await root.getAttribute('data-atlas-layer-systems')||'').split(',');
+  assert.ok(femaleProfileSystems.includes('borrowed'));
+  assert.ok(femaleProfileSystems.includes('donor-muscle'));
+  assert.ok(femaleProfileSystems.includes('integumentary'));
+  assert.equal(femaleProfileSystems.includes('pregnancy'),false,
+    'The optional pregnancy reference must not be silently merged into the female base profile.');
+  const femaleLayerGeometry=await root.evaluate(element=>
+    JSON.parse(element.dataset.atlasLayerGeometryAudit||'{}'));
+  const femaleExpectedParts={
+    arterial:53,borrowed:180,brain:283,cardiac:14,connective:76,
+    digestive:84,'donor-muscle':76,integumentary:20,lymphatic:14,
+    muscular:16,nervous:33,reproductive:38,respiratory:70,
+    sensory:46,skeletal:65,urinary:87,venous:57
+  };
+  assert.deepEqual(Object.keys(femaleLayerGeometry).sort(),Object.keys(femaleExpectedParts).sort(),
+    'Female base profile must contain its 17 pinned reference/provenance groups and exclude pregnancy.');
+  for(const [systemId,expectedParts] of Object.entries(femaleExpectedParts)){
+    assert.equal(femaleLayerGeometry[systemId]?.partCount,expectedParts,
+      'Female base profile group '+systemId+' must retain every manifest-linked mesh.');
+    assert.deepEqual(femaleLayerGeometry[systemId]?.transform?.position,[0,0,0]);
+    assert.deepEqual(femaleLayerGeometry[systemId]?.transform?.rotation,[0,0,0]);
+    assert.deepEqual(femaleLayerGeometry[systemId]?.transform?.scale,[1,1,1]);
+  }
+  assert.equal(Object.values(femaleLayerGeometry).reduce((sum,layer)=>sum+layer.partCount,0),1212,
+    'The female 17-group reference must contain exactly 1,212 non-pregnancy meshes.');
+  const femaleSourceFrameKey=await root.getAttribute('data-atlas-source-frame-key');
+  assert.ok(femaleSourceFrameKey?.startsWith('female|5bb5713aab18d7fe9380c3339eb09f173491ea06|'));
+  assert.ok(femaleSourceFrameKey.endsWith('/atlas-female.json'));
+  assert.match(await root.locator('[data-model-info]').innerText(),/Weibliches Referenz-Basisprofil/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/männlich abgeleitete Knochen/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/weiblichen Spender-Meshes/);
+  await root.locator('[data-atlas-structure-search]').fill('HRAF0003');
+  const femaleSkinPart=root.locator('[data-atlas-part-select="HRAF0003"]');
+  assert.equal(await femaleSkinPart.count(),1,
+    'The female full-body skin mesh HRAF0003 must remain independently selectable.');
+  await femaleSkinPart.click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Skin.*HRAF0003/);
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
+  console.log('PASS Female reference base profile: 17/17 provenance-separated groups and 1,212 meshes; pregnancy stays optional; HRAF0003 skin remains selectable.');
+
   // Load a real FMA organ concept whose source meshes span several taxonomy
   // systems. The heart must load all 83 member meshes from cardiac, muscular,
   // arterial and venous groups, while fetching only its two referenced chunks.
