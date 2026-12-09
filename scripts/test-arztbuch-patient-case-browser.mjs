@@ -58,6 +58,13 @@ try{
   await pinnedArztbuch.waitFor({state:'visible',timeout:10000});
   assert.match(await pinnedArztbuch.innerText(),/HalDo Arztbuch Pro Max Professionell/,
     'The encrypted Arztbuch must be visible by its full name in the main sidebar');
+  // The main-shell welcome may be scheduled again after the first startup
+  // dismissal. Close it immediately before the real sidebar click so the
+  // modal cannot intercept pointer events in slower Chromium runs.
+  if(await page.locator('#haldo-v161-welcome').count()){
+    await page.evaluate(()=>window.HalDo.WelcomeExperience.close());
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
+  }
   await pinnedArztbuch.click();
   const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
   await appWelcome.waitFor({state:'visible',timeout:10000});
