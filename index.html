@@ -12336,21 +12336,19 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function addFiles(fileList){
       var files=Array.from(fileList||[]);
       if(!files.length)return;
-      var chain=Promise.resolve(),added=0,skipped=0,failed=[];
+      var chain=Promise.resolve(),added=0,skipped=0,failed=0;
       files.forEach(function(file){
         chain=chain.then(function(){
           if(!file||!Number.isFinite(file.size)||file.size>MAX_BYTES){skipped++;return;}
-          return put(makeRecord(file,'Allgemein','')).then(function(){added++;},function(error){
-            failed.push({name:String(file.name||'Unbenannte Datei').slice(0,100),message:error&&error.message||String(error)});
-          });
+          return put(makeRecord(file,'Allgemein','')).then(function(){added++;},function(){failed++;});
         });
       });
       chain.then(function(){return refresh();}).then(function(){
         render();
         var parts=[added+' Datei(en) gespeichert'];
-        if(failed.length)parts.push(failed.length+' Datei(en) fehlgeschlagen: '+failed.slice(0,3).map(function(x){return x.name;}).join(', ')+(failed.length>3?' …':''));
+        if(failed)parts.push(failed+' Datei(en) konnten nicht gespeichert werden; weitere Dateien wurden weiterverarbeitet');
         if(skipped)parts.push(skipped+' Datei(en) wegen Größenlimit oder ungültiger Dateigröße übersprungen');
-        notify(parts.join('. ')+'.',failed.length||skipped?'error':'success');
+        notify(parts.join('. ')+'.',failed||skipped?'error':'success');
       }).catch(function(error){
         notify('Upload wurde beendet, aber die gespeicherte Dokumentenliste konnte nicht aktualisiert werden: '+(error&&error.message||error),'error');
       });
