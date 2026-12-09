@@ -5643,7 +5643,7 @@ HalDo.VoiceMemos = {
       }));
     }
 
-    const closeButton = windowElement.querySelector('[data-act="close"]');
+    const closeButton = windowElement.querySelector('.wc-close, [data-act="close"]');
     if (closeButton) closeButton.addEventListener('click', (event) => {
       if (state.recording || state.stopping || state.pendingMemo) {
         event.preventDefault();
