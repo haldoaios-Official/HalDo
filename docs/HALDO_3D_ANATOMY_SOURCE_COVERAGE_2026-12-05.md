@@ -146,3 +146,23 @@ Die männlichen Konzepte `FMA7309` + `FMA7310` ergeben 280 eindeutige Lungen-Mes
 - Die neue Organ-Ansicht ist ein Mesh-Verbund aus dem Quellkonzept, kein einzelnes vereinfachtes Mesh. Die Anzeige bleibt innerhalb des Koordinatenrahmens der jeweiligen Quell-Edition; es wird keine Registrierung auf die separate 179-GLB-Knochenreferenz angewendet.
 
 Der Browser-Nachweis für den Herz-Verbund prüft den realen BodyParts3D-Elternkonzeptumfang (83 Meshes, 55.930 Dreiecke, zwei Chunks), alle vier tatsächlichen Quellsysteme sowie Suche, Isolation und Wiederherstellung. Die oben aufgeführten sechs Konzeptgruppen haben eigene Browser-Geometrie- und Interaktionsprüfungen bestanden (siehe aktueller PR-#99-Lauf im Koordinaten-Audit). Das ist eine begrenzte Abnahme genau dieser Konzepte, keine vollständige Organ- oder klinische Abnahme.
+
+## 8. Fortschrittsnachtrag – 09.12.2026: gemeinsame 3D-System-Layer
+
+**Branch-Stand:** PR #99, Draft, nicht gemergt. Dieser Nachtrag beschreibt ausschließlich den Prüf- und Entwicklungsstand im PR-Zweig.
+
+Die bestehenden 179 lokalen GLB-Knochenmodelle sind weiterhin eine getrennte Referenz. Die gepinnten Human-Atlas-Quelldaten wurden in den CI-Läufen vollständig dekodiert und geprüft (3.454 Meshes, 3.202.918 Vertices und 5.053.756 Dreiecke). Die 15 männlichen und 18 weiblichen Referenz-/Herkunftsgruppen lassen sich einzeln laden; die Quelle ist jedoch kein vollständiges, kreuzregistriertes klinisches Ganzkörpermodell.
+
+### Neue Implementierung im PR-Zweig
+
+Der Single-System-Ladepfad wurde erweitert: Mehrere Systeme derselben Quell-Edition sollen nun in einer gemeinsamen Assembly und im gemeinsamen Quell-Koordinatenrahmen erhalten bleiben. Jeder geladene System-Layer erhält eine eigene Ein-/Ausblendsteuerung. Beim Wechsel der Edition wird die vorherige Assembly bewusst verworfen; männliche und weibliche Quellräume werden nicht unregistriert miteinander vermischt. Eine bereits geladene Systemgruppe wird beim erneuten Laden ersetzt, nicht dupliziert.
+
+Die neue Chromium-Regression lädt das männliche Harn- und Atmungssystem nacheinander und prüft, dass beide als getrennte Layer sichtbar bleiben sowie unabhängig ausgeblendet und wieder eingeblendet werden können. Der erste Lauf fand einen Testfehler bei der DOM-Zuordnung der Layer-Zähler (äußerer Fenster-Container gegenüber innerer sichtbarer Oberfläche). Die Quelldaten-, SHA-256- und Syntax-Schritte waren in diesem Lauf erfolgreich; der Mehr-Layer-Browsernachweis war **nicht bestanden**. Die Kennzahlen wurden anschließend auf das sichtbare Viewer-Element gelegt. Die Wiederholungsprüfung muss diesen Nachweis erst noch erbringen.
+
+### Weiterhin offene Abdeckung
+
+Die männliche Quellgruppe `integumentary` enthält nur fünf Einträge (Skin, Eyebrow, Hair of head, Lip, Pubic hair); sie ist keine vollständige äußere Ganzkörperoberfläche. Die weibliche Gruppe `integumentary` enthält 20 HRA-Strukturen, darunter regionale Unterhaut-/Fett- und Bruststrukturen, aber ebenfalls keinen Nachweis einer vollständigen Ganzkörperhaut. Die weibliche Muskelabdeckung besteht aus 16 eigenen Referenzteilen plus einer separat stammenden Gruppe von 76 unteren Extremitäten-Meshes; diese Gruppen sind keine vollständige unabhängige weibliche Gesamtmuskulatur. Die 180 `borrowed`-Knochen bleiben als männlich abgeleitete Ergänzungen gekennzeichnet.
+
+Noch offen sind insbesondere: eine verifizierte vollständige äußere Körperoberfläche für beide Profile, durchgängige Schichten für Faszien/Unterhaut/tiefe Muskulatur, fachlich abgenommene Gelenk-/Knorpel-/Bandstrukturen, eine gemeinsame Ganzkörperdarstellung innerhalb jeder Edition, Offline-Paketierung, mobile Speicher-/Performanceprüfungen, altersgerechte Kinder-/Säuglingsmodelle sowie die getrennte persönliche HalDo-Gesicht/Avatar-Ebene. Ein Porträt wird nicht als anatomischer Körperscan behandelt.
+
+**Freigabegrenze:** Die Layer-Änderung bleibt bis zu erfolgreichem Chromium-Nachweis offen. PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Keine Vollständigkeits- oder medizinische Freigabe.
