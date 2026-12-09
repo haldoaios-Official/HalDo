@@ -547,13 +547,14 @@ try {
   assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas male · connective/);
   // These are two named muscle-related parts in the connective source group,
   // not a claim that they form a body-wide fascial sheet.
-  for (const [partId, conceptId] of [['FJ1438','FMA22425'],['FJ1438M','FMA22426']]) {
+  for (const [partId, conceptId, expectedMatches] of [['FJ1438','FMA22425',2],['FJ1438M','FMA22426',1]]) {
     await root.locator('[data-atlas-structure-search]').fill(partId);
-    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-      /1 Treffer von 40 Strukturen/);
-    const fasciaRelatedPart=root.locator('[data-atlas-part-isolate]');
+    assert.equal(await root.locator('[data-atlas-structure-count]').innerText(),
+      expectedMatches+' Treffer von 40 Strukturen',
+      'The male fascia-related prefix search must report the exact expected number of candidates.');
+    const fasciaRelatedPart=root.locator('[data-atlas-part-isolate="'+partId+'"]');
     assert.equal(await fasciaRelatedPart.count(),1,
-      'The original male source mesh '+partId+' must remain isolatable.');
+      'The exact original male source mesh '+partId+' must remain isolatable.');
     await fasciaRelatedPart.click();
     const selected=await root.locator('[data-atlas-selected-structure]').innerText();
     assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
