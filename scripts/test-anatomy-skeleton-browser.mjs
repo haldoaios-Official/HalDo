@@ -248,10 +248,12 @@ try{
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
  const boundaryOverviewScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-overview.png');
+ const boundaryLayoutScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-layout.png');
  const boundaryStageScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-stage.png');
- await page.screenshot({path:boundaryOverviewScreenshot,fullPage:true,animations:'disabled'});
+ await page.screenshot({path:boundaryOverviewScreenshot,fullPage:false,animations:'disabled'});
+ await root.locator('.hsa-layout').screenshot({path:boundaryLayoutScreenshot,animations:'disabled'});
  await root.locator('[data-hsa-stage]').screenshot({path:boundaryStageScreenshot,animations:'disabled'});
- for(const screenshotPath of [boundaryOverviewScreenshot,boundaryStageScreenshot]){
+ for(const screenshotPath of [boundaryOverviewScreenshot,boundaryLayoutScreenshot,boundaryStageScreenshot]){
   const screenshotStat=await fs.stat(screenshotPath);
   assert.ok(screenshotStat.size>1024,'Boundary visual evidence screenshot must be a non-empty PNG: '+screenshotPath);
  }
