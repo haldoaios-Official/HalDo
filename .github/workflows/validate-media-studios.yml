@@ -76,8 +76,15 @@ jobs:
       - name: Install FFmpeg for deterministic media fixtures
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y ffmpeg
+            sudo apt-get update -o Acquire::Retries=3
+            if ! apt-cache show ffmpeg >/dev/null 2>&1; then
+              echo 'FFmpeg is missing from the enabled apt components; enabling Ubuntu universe.'
+              sudo apt-get install -y software-properties-common
+              sudo add-apt-repository -y universe
+              sudo apt-get update -o Acquire::Retries=3
+            fi
+            apt-cache policy ffmpeg
+            sudo apt-get install -y --no-install-recommends ffmpeg
           fi
           ffmpeg -version
           ffmpeg -hide_banner -encoders 2>/dev/null | grep -q 'libvpx' || (echo 'FFmpeg libvpx encoder is required' && exit 1)
