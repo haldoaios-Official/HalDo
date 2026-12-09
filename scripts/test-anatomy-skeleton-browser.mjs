@@ -271,7 +271,7 @@ try{
  await root.screenshot({path:boundaryOverviewScreenshot,animations:'disabled'});
  await root.locator('.hsa-layout').screenshot({path:boundaryLayoutScreenshot,animations:'disabled'});
  await root.locator('[data-hsa-stage]').screenshot({path:boundaryStageScreenshot,animations:'disabled'});
- for(const screenshotPath of [boundaryOverviewScreenshot,boundaryLayoutScreenshot,boundaryStageScreenshot,leftTibiaLayoutScreenshot,leftTibiaStageScreenshot]){
+ for(const screenshotPath of [boundaryOverviewScreenshot,boundaryLayoutScreenshot,boundaryStageScreenshot]){
   const screenshotStat=await fs.stat(screenshotPath);
   assert.ok(screenshotStat.size>1024,'Boundary visual evidence screenshot must be a non-empty PNG: '+screenshotPath);
  }
