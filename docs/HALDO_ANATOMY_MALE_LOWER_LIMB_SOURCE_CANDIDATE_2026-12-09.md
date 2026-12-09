@@ -28,7 +28,13 @@ The male collection's 28 bones cover the pelvis through the feet. Its 8 ligament
 
 This makes the collection a relevant **candidate** for the current male knee gap: the pinned male BodyParts3D manifest has femur, tibia, fibula and patella meshes but no explicit knee meniscus, ACL/PCL/MCL/LCL or named knee articular-cartilage source entries.
 
-## 3. Processing choices and geometry caveats reported by the authors
+## 3. Specimen identity and limits
+
+The research paper describes the Visible Human Male specimen as a **39-year-old male**, approximately **71 inches (180 cm)** and **90 kg** (BMI 27.8). The male cryosection photographs were sampled at **1 mm intervals**. The geometries are therefore a single specimen-specific reference, not a population-wide or universally representative male anatomy.
+
+The authors state that segmentation was performed manually and could require subjective boundary decisions where tissue borders were unclear. They provide segmentation masks and multiple processed geometry stages so downstream users can inspect or revise the source. HalDo must preserve this single-specimen provenance and must not silently relabel the donor tissue as the BodyParts3D male specimen.
+
+## 4. Processing choices and geometry caveats reported by the authors
 
 The repository offers several processing levels:
 - original 3D STLs;
@@ -45,7 +51,7 @@ The paper reports:
 
 These published processing features make the **final STL package** worth inspecting first for a display/education candidate, but they do not prove compatibility with the current HalDo coordinate frame. They do not replace independent source-mesh, bounds, surface-distance, topology, or anatomy checks.
 
-## 4. Download inventory and present limitation
+## 5. Download inventory and present limitation
 
 The male collection page lists:
 - Final 3D STL package: **133.1 MB** (zip);
@@ -55,7 +61,7 @@ The male collection page lists:
 
 The metadata link was identified from the repository's public collection page, but the direct attachment endpoint was not retrievable through the current inspection tools. Consequently, this candidate review does **not** yet have the archive manifest, exact source file names/IDs, vertex/triangle counts, STL bounds, coordinate convention, unit confirmation, or per-body transform. No individual anatomical source ID is asserted here.
 
-## 5. Required gates before any import
+## 6. Required gates before any import
 
 1. **Retrieve metadata first.** Extract all male part labels, file names, left/right identifiers, units, coordinate axes, image offsets, model transforms, and any reference landmarks. Store an unmodified source manifest and checksums.
 2. **Inspect representative final STL files.** Start with right/left ACL, PCL, MCL, LCL, tibiofemoral cartilage and the corresponding femur/tibia/patella reference meshes. Do not fetch the 1.3 GB original package unless final/smoothed files and metadata prove insufficient.
@@ -66,7 +72,7 @@ The metadata link was identified from the repository's public collection page, b
 7. **Browser proof.** Load each candidate structure in Chromium, verify original IDs, select/isolate/restore behavior, source-frame consistency and correct layer coexistence.
 8. **Attribution and release review.** Preserve CC BY 4.0 credit and indicate all modifications. Obtain anatomy review before calling any assembled region complete.
 
-## 6. Decision
+## 7. Decision
 
 **Candidate accepted for metadata-first investigation only. Not accepted for integration yet.**
 
