@@ -791,6 +791,7 @@ try {
   const coldRoot=coldPage.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
+  await coldRoot.locator('[data-anatomy-view] canvas').waitFor({state:'attached',timeout:15000});
   assert.equal(await coldRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
     'A fresh viewer must start without any already assembled Human-Atlas system layers.');
   assert.equal(await coldRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
@@ -872,6 +873,7 @@ try {
   assert.equal(await reopenedRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
     'Reopened viewer must initialize a clean profile-build state.');
 
+  await reopenedRoot.locator('[data-anatomy-view] canvas').waitFor({state:'attached',timeout:15000});
   await reopenedRoot.locator('[data-human-atlas-build-male]').click();
   await coldPage.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
