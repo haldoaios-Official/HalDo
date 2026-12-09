@@ -882,6 +882,33 @@ try {
   const coldContext = await browser.newContext({viewport:{width:1440,height:1000}});
   const coldPage = await coldContext.newPage();
   coldPage.on('pageerror', error => errors.push('cold-start: '+error.message));
+  // Force the cold browser context through the shared CDN fallback path:
+  // block the shell's first-choice core and extension URLs, then require the
+  // Anatomy runtime to restore the complete pinned r128 API from alternatives.
+  const rejectedThreeSources=[];
+  const fallbackThreeResponses=[];
+  await coldPage.route('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',async route=>{
+    rejectedThreeSources.push(route.request().url());
+    await route.abort();
+  });
+  for(const url of [
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js'
+  ]){
+    await coldPage.route(url,async route=>{
+      rejectedThreeSources.push(route.request().url());
+      await route.abort();
+    });
+  }
+  coldPage.on('response',response=>{
+    const url=response.url();
+    if(url.includes('/build/three.min.js')||
+       (url.startsWith('https://unpkg.com/three@0.128.0/examples/js/')&&
+        /OrbitControls|GLTFLoader|DRACOLoader/.test(url))){
+      fallbackThreeResponses.push({url,status:response.status()});
+    }
+  });
   await coldPage.goto('http://127.0.0.1:' + address.port + '/index.html', {waitUntil:'domcontentloaded'});
   await coldPage.waitForFunction(() => !!(window.HalDo && window.HalDo.Anatomy3D &&
     typeof window.HalDo.Anatomy3D.openSingleModel === 'function' &&
@@ -907,6 +934,19 @@ try {
   },null,{timeout:5000});
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
+  await coldSkeletonRoot.locator('.hsa-stage canvas').waitFor({state:'attached',timeout:45000});
+  await coldPage.waitForFunction(()=>!!(window.THREE&&String(window.THREE.REVISION)==='128'&&
+    window.THREE.WebGLRenderer&&window.THREE.OrbitControls&&window.THREE.GLTFLoader&&window.THREE.DRACOLoader),
+    null,{timeout:30000});
+  assert.ok(rejectedThreeSources.length>=4,
+    'The cold browser must prove the four first-choice Three.js URLs were unavailable before fallback.');
+  assert.ok(fallbackThreeResponses.some(item=>item.status===200&&item.url.includes('/build/three.min.js')),
+    'The shared runtime must recover Three.js r128 from its secondary core source: '+JSON.stringify(fallbackThreeResponses));
+  for(const extension of ['OrbitControls','GLTFLoader','DRACOLoader']){
+    assert.ok(fallbackThreeResponses.some(item=>item.status===200&&item.url.includes('/'+extension+'.js')),
+      'The shared runtime must recover '+extension+' from its alternate CDN: '+JSON.stringify(fallbackThreeResponses));
+  }
+  console.log('PASS Cold-browser runtime recovers Three.js r128, OrbitControls, GLTFLoader and DRACOLoader after all first-choice script URLs are blocked.');
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
   const coldRoot=coldPage.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
