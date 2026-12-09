@@ -78,7 +78,7 @@ try{
   assert.match(await root.innerText(),/lokal im Browser-Profil/,'The storage boundary must be visible.');
   assert.match(await root.innerText(),/nicht als verschlüsselt ausgewiesen/,'Voice Memos must not claim encryption.');
 
-  const windowId=await root.evaluate(element=>element.closest('.window').id);
+  const windowId=await root.evaluate(element=>element.closest('.win-pro, .window, .window-pro')?.id);
   const baseline=await page.evaluate(key=>localStorage.getItem(key),STORAGE_KEY);
   await page.evaluate(storageKey=>{
     window.__vmOriginalSetItem=Storage.prototype.setItem;
