@@ -910,6 +910,27 @@ try {
   }
   assert.equal(Object.values(coldLayerGeometry).reduce((sum,layer)=>sum+layer.partCount,0),2234,
     'Cold-start must include all 2,234 manifest-listed male meshes exactly once.');
+  assert.equal(Object.values(coldLayerGeometry).reduce((sum,layer)=>sum+layer.triangleCount,0),2288268,
+    'Cold-start layer geometry must preserve the exact 2,288,268 source triangles.');
+  assert.ok(Object.values(coldLayerGeometry).reduce((sum,layer)=>sum+layer.vertexCount,0)>1000000,
+    'Cold-start layer geometry must expose the decoded source vertex population.');
+  await coldPage.waitForFunction(() => {
+    const root=document.querySelector('.hdx-root');
+    return root && Number(root.dataset.atlasRenderCalls)>=2000 &&
+      Number(root.dataset.atlasRenderTriangles)>=2200000 &&
+      Number(root.dataset.atlasGpuGeometries)>=2200;
+  },null,{timeout:30000});
+  const renderWorkload=await coldRoot.evaluate(element=>({
+    calls:Number(element.dataset.atlasRenderCalls),
+    triangles:Number(element.dataset.atlasRenderTriangles),
+    geometries:Number(element.dataset.atlasGpuGeometries)
+  }));
+  assert.ok(renderWorkload.calls>=2000,
+    'The browser must actually issue draw calls for the assembled source meshes.');
+  assert.ok(renderWorkload.triangles>=2200000,
+    'The browser must render the source triangle workload, not only retain metadata.');
+  assert.ok(renderWorkload.geometries>=2200,
+    'Three.js must retain the assembled source geometries for the live viewer.');
   await coldRoot.locator('[data-atlas-structure-search]').fill('FJ2810');
   assert.equal(await coldRoot.locator('[data-atlas-part-select="FJ2810"]').count(),1,
     'Cold-start assembly must expose the full-body skin source mesh FJ2810.');
