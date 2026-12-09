@@ -323,13 +323,14 @@ function mount(root){
    state.controls.update();
   }else state.camera.lookAt(center);
   state.boundaryCameraFocused=true;state.boundaryCameraFocusIds=focusIds.slice();
+  var appliedDirection=state.camera.position.clone().sub(state.controls?state.controls.target:center).normalize();
   root.dataset.hsaBoundaryCameraFocused='true';
   root.dataset.hsaBoundaryCameraFocusMarkerCount=String(markerCount);
   root.dataset.hsaBoundaryCameraFocusIds=JSON.stringify(focusIds);
   root.dataset.hsaBoundaryCameraFocusTarget=JSON.stringify(center.toArray());
   root.dataset.hsaBoundaryCameraPlaneNormal=planeNormal?JSON.stringify(planeNormal.toArray()):'';
-  root.dataset.hsaBoundaryCameraFocusDirection=JSON.stringify(cameraDirection.toArray());
-  root.dataset.hsaBoundaryCameraPlaneNormalAlignment=planeNormal?String(cameraDirection.dot(planeNormal)):'0';
+  root.dataset.hsaBoundaryCameraFocusDirection=JSON.stringify(appliedDirection.toArray());
+  root.dataset.hsaBoundaryCameraPlaneNormalAlignment=planeNormal?String(appliedDirection.dot(planeNormal)):'0';
   root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
   root.dataset.hsaCameraUp=JSON.stringify(state.camera.up.toArray());
   if(boundaryFocusButton){boundaryFocusButton.disabled=false;boundaryFocusButton.textContent='Zoom zurücksetzen';boundaryFocusButton.setAttribute('aria-pressed','true');}
