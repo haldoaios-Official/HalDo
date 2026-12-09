@@ -230,8 +230,12 @@ try {
   // second network response for a cached module.
   const adapterPathProbe = await page.evaluate(async () => {
     const script = document.getElementById('haldo-v151-stabilization-runtime');
-    if (!script?.src) throw new Error('The active HalDo anatomy runtime script URL is missing.');
-    const directory = new URL('.', script.src);
+    const scriptPath = script?.getAttribute('src');
+    if (!scriptPath) throw new Error('The active HalDo anatomy runtime script URL is missing.');
+    // Use the immutable markup attribute against the page URL as it was loaded.
+    // HTMLScriptElement.src is re-resolved against the injected <base> element.
+    const scriptUrl = new URL(scriptPath, window.location.href);
+    const directory = new URL('.', scriptUrl);
     const url = new URL('human-atlas-adapter.js', directory).href;
     const response = await fetch(url, {cache:'no-store'});
     return {url, status:response.status};
@@ -239,8 +243,12 @@ try {
   pagesAssetResponses.push(adapterPathProbe);
   const integrityPathProbe = await page.evaluate(async () => {
     const script = document.getElementById('haldo-v151-stabilization-runtime');
-    if (!script?.src) throw new Error('The active HalDo anatomy runtime script URL is missing.');
-    const directory = new URL('.', script.src);
+    const scriptPath = script?.getAttribute('src');
+    if (!scriptPath) throw new Error('The active HalDo anatomy runtime script URL is missing.');
+    // Use the immutable markup attribute against the page URL as it was loaded.
+    // HTMLScriptElement.src is re-resolved against the injected <base> element.
+    const scriptUrl = new URL(scriptPath, window.location.href);
+    const directory = new URL('.', scriptUrl);
     const url = new URL('../../models/human-atlas/source-chunk-sha256.json', directory).href;
     const response = await fetch(url, {cache:'no-store'});
     return {url, status:response.status};
