@@ -838,7 +838,41 @@ try {
   await coldPage.unroute(heldAtlasPattern);
   await heldRouteDone;
 
+  // Disposing the viewer by changing tabs must also invalidate the active
+  // builder and abort its pending source request; reopening starts from zero.
+  let tabSwitchIntercepted=false;
+  let releaseTabRoute;
+  const tabRouteDone=new Promise(resolve=>{releaseTabRoute=resolve;});
+  await coldPage.route(heldAtlasPattern,async route=>{
+    tabSwitchIntercepted=true;
+    try{
+      await new Promise(resolve=>setTimeout(resolve,1800));
+      await route.continue();
+    }catch(_){
+      // cleanupViewer must abort the outstanding source fetch on tab switch.
+    }finally{
+      releaseTabRoute();
+    }
+  });
   await coldRoot.locator('[data-human-atlas-build-male]').click();
+  const tabSwitchDeadline=Date.now()+15000;
+  while(!tabSwitchIntercepted&&Date.now()<tabSwitchDeadline){
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  assert.equal(tabSwitchIntercepted,true,
+    'The viewer-disposal test must start during a real in-flight pinned source request.');
+  await coldRoot.locator('[data-arzt-tab="overview"]').click();
+  await coldRoot.locator('[data-arzt-tab="anatomy"]').click();
+  await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:15000});
+  await coldPage.unroute(heldAtlasPattern);
+  await tabRouteDone;
+  const reopenedRoot=coldPage.locator('.hdx-root').last();
+  assert.equal(await reopenedRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
+    'Reopening after viewer disposal must not retain an incomplete previous assembly.');
+  assert.equal(await reopenedRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
+    'Reopened viewer must initialize a clean profile-build state.');
+
+  await reopenedRoot.locator('[data-human-atlas-build-male]').click();
   await coldPage.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
     return status && ['complete','failed','cancelled'].includes(status.dataset.state||'');
