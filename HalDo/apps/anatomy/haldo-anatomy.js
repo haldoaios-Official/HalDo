@@ -763,6 +763,7 @@
           const totalParts=systems.reduce((sum,system)=>sum+state.atlasLayers.get(system).partCount,0);
           const profileLabel=edition==='male'?'Männliches Referenzprofil':'Weibliches Referenz-Basisprofil';
           const groupLabel=edition==='male'?'Systeme':'Basisgruppen';
+          const infoGroupLabel=edition==='male'?'Quellsysteme':'Basisgruppen';
           const provenanceNote=edition==='female'
             ?' Schwangerschaft (8 Meshes) bleibt eine optionale, separat ladbare Gruppe; borrowed (180 männlich abgeleitete Knochen) und donor-muscle (76 separate weibliche Spender-Meshes) bleiben getrennt.'
             :'';
@@ -773,7 +774,7 @@
           });
           setStatus('✅ '+profileLabel+' aufgebaut · '+build.total+'/'+build.total+' '+groupLabel+' · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.','success');
           const info=root.querySelector('[data-model-info]');
-          if(info)info.textContent=profileLabel+' · '+build.total+' von '+build.total+' '+groupLabel+' · '+totalParts.toLocaleString('de-DE')+' quellgebundene Meshes · gepinnte Revision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+' · SHA-256 beim Laden geprüft. Layer bleiben im jeweiligen Editions-Quellrahmen; keine Kreuzregistrierung zum separaten 179-GLB-Skelett und keine klinische Vollständigkeitsfreigabe.'+provenanceNote;
+          if(info)info.textContent=profileLabel+' · '+build.total+' von '+build.total+' '+infoGroupLabel+' · '+totalParts.toLocaleString('de-DE')+' quellgebundene Meshes · gepinnte Revision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+' · SHA-256 beim Laden geprüft. Layer bleiben im jeweiligen Editions-Quellrahmen; keine Kreuzregistrierung zum separaten 179-GLB-Skelett und keine klinische Vollständigkeitsfreigabe.'+provenanceNote;
           return true;
         }catch(error){
           const cancelled=build.cancelled||state.atlasProfileBuildToken!==build.id;
