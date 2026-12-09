@@ -153,6 +153,12 @@ try{
   await avatarRoot.waitFor({state:'visible',timeout:10000});
   const avatarLanguage=avatarRoot.locator('[data-avatar-lang]');
   assert.ok(await avatarLanguage.locator('option').count()>=40);
+  const avatarLanguageDetails=avatarLanguage.locator('xpath=ancestor::details[1]');
+  await avatarLanguageDetails.locator('summary').waitFor({state:'visible',timeout:5000});
+  if(!(await avatarLanguageDetails.evaluate(element=>element.open))){
+    await avatarLanguageDetails.locator('summary').click();
+  }
+  await avatarLanguage.waitFor({state:'visible',timeout:5000});
   await avatarLanguage.selectOption('ku-TR');
   await page.waitForFunction(()=>window.HalDo.AssistantCore.getLanguage()==='ku-TR'&&
     JSON.parse(localStorage.getItem('haldo_v159_voice_core')||'{}').language==='ku-TR');
