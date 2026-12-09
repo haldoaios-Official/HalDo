@@ -109,7 +109,8 @@ function mount(root){
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,regionalImportInProgress:false,
   intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
-  boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[],boundaryComponentEvidence:null
+  boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[],boundaryComponentEvidence:null,
+  boundaryCameraFocused:false,boundaryCameraFocusIds:[]
  };
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
@@ -122,7 +123,7 @@ function mount(root){
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle · Längeneinheit: m nach glTF 2.0 §3.4 (Formatvertrag, keine Größenkalibrierung)</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
- '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button><button type="button" class="hsa-btn" data-hsa-intersection-witnesses aria-pressed="false" title="Vier geometrische Vollmesh-Schnittzeugen; Markierung ist kein anatomischer Gelenkpunkt">Schnittzeugen anzeigen (4)</button><button type="button" class="hsa-btn" data-hsa-boundary-components aria-pressed="false" disabled title="Grenzkomponenten werden erst nach exakter Laufzeit-Koordinatenprüfung freigegeben">Grenzkomponenten prüfen (4)</button></div>'+
+ '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Schädel–C1 Landmarken</button><button type="button" class="hsa-btn" data-hsa-regional-landmarks disabled>36 regionale Landmarken</button><button type="button" class="hsa-btn" data-hsa-intersection-witnesses aria-pressed="false" title="Vier geometrische Vollmesh-Schnittzeugen; Markierung ist kein anatomischer Gelenkpunkt">Schnittzeugen anzeigen (4)</button><button type="button" class="hsa-btn" data-hsa-boundary-components aria-pressed="false" disabled title="Grenzkomponenten werden erst nach exakter Laufzeit-Koordinatenprüfung freigegeben">Grenzkomponenten prüfen (4)</button><button type="button" class="hsa-btn" data-hsa-boundary-focus aria-pressed="false" disabled title="Kamerafokus auf sichtbare, quellgeprüfte POSITION-Randpunkte; verändert keine Mesh-Koordinaten">Randpunkte fokussieren</button></div>'+
  '<div class="hsa-toolbar" data-hsa-witness-focus-controls><label class="hsa-focus-label">Mesh-Paar <select data-hsa-witness-focus-select aria-label="Geometrisches Mesh-Paar auswählen"><option value="">Mesh-Paar wählen …</option><option value="left-distal-tibia-fibula-region">Links · distal · Tibia / Fibula</option><option value="right-distal-tibia-fibula-region">Rechts · distal · Tibia / Fibula</option><option value="left-ankle">Links · Sprunggelenkbereich · Tibia / Talus</option><option value="right-ankle">Rechts · Sprunggelenkbereich · Tibia / Talus</option></select></label><button type="button" class="hsa-btn primary" data-hsa-witness-focus disabled>Mesh-Paar fokussieren</button><button type="button" class="hsa-btn" data-hsa-witness-focus-clear disabled>Fokus beenden</button><span class="hsa-muted" data-hsa-witness-focus-status>Einzelansicht: beide Original-Meshes · keine Transformation</span></div>'+
  '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Ein Klick speichert nur den getroffenen Mesh-Oberflächenpunkt. Er berechnet kein Zentrum eines Lochs, keinen Flächenschwerpunkt und keinen Landmarkenmittelpunkt. Anatomische Bedeutung und Korrespondenz müssen fachlich geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit · glTF<input type="text" data-hsa-source-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg der Quelle<input type="text" data-hsa-source-unit-evidence readonly disabled></label><label class="hsa-landmark-field">Zieleinheit · glTF<input type="text" data-hsa-target-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg des Ziels<input type="text" data-hsa-target-unit-evidence readonly disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quell-Oberflächenpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Ziel-Oberflächenpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Linearwerte werden nach glTF 2.0 §3.4 in Metern (m) interpretiert; die Normeinheit beweist keine anatomische Größenkalibrierung. Exportiert werden nur erfasste Koordinaten und dokumentierte Angaben. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
  '<section class="hsa-landmark-editor hsa-regional-editor" data-hsa-regional-editor hidden><div><h3>Regionale Mesh-Annotierung · 36 Kandidaten · keine automatische Registrierung</h3><div class="hsa-landmark-note">Wähle einen Kandidaten. HalDo isoliert ausschließlich das dazugehörige, kataloggeprüfte GLB-Mesh. Ein Klick speichert nur einen rohen Raycaster-Oberflächenhit im gemeinsamen Quell-Körperrahmen. Dies ist weder ein anatomisches Zentrum noch ein Flächenschwerpunkt oder eine bestätigte Landmarke. Alle 179 exakt Git-Blob-gepinnten Dateien des Skelettkatalogs wurden einzeln als GLB 2.0 mit glTF asset.version 2.0 geprüft; §3.4 definiert lineare Distanzen in Metern (m). Das ist ein Format-Einheitenbeleg für diese 179 Dateien, keine anatomische Größenkalibrierung oder klinische Validierung.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Regionale Landmarke<select data-hsa-regional-landmark disabled></select></label><div class="hsa-landmark-field"><span>Zu prüfendes Mesh</span><strong data-hsa-regional-asset>Plan wird geladen …</strong></div><div class="hsa-landmark-field"><span>Definition / fachlicher Hinweis</span><span data-hsa-regional-definition>Keine Landmarke ausgewählt.</span></div><div class="hsa-landmark-field"><span>Quellrahmen</span><span data-hsa-regional-frame>Im Katalog zu prüfen.</span></div></div><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-regional-capture disabled>Einzelnen Oberflächenhit erfassen</button><button type="button" class="hsa-btn primary" data-hsa-regional-patch-capture disabled>Mehrpunkt-Patch erfassen</button><button type="button" class="hsa-btn" data-hsa-regional-cancel disabled>Aufnahme beenden</button><button type="button" class="hsa-btn" data-hsa-regional-export disabled>Beobachtungen als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-regional-import>Beobachtungen aus JSON importieren</button><input type="file" accept="application/json,.json" data-hsa-regional-import-file hidden></div><div class="hsa-landmark-status" data-hsa-regional-status role="status" aria-live="polite">Regionaler Landmarkenplan wird geprüft …</div><div class="hsa-landmark-summary" data-hsa-regional-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Die ursprünglichen Felder coordinate, measurementMethod und meshEvidence im Plan bleiben unverändert null. Rohhits werden ausschließlich als separate Beobachtungen exportiert. Keine Zentren aus Bounding-Boxen, keine automatische Registrierung, keine Änderung an GLB-Quelldateien.</div></section>'+
@@ -170,6 +171,7 @@ function mount(root){
  var regionalLandmarkToggle=root.querySelector('[data-hsa-regional-landmarks]');
  var intersectionWitnessToggle=root.querySelector('[data-hsa-intersection-witnesses]');
  var boundaryComponentToggle=root.querySelector('[data-hsa-boundary-components]');
+ var boundaryFocusButton=root.querySelector('[data-hsa-boundary-focus]');
  var boundaryDetails=root.querySelector('[data-hsa-boundary-details]');
  var boundaryDetailsList=root.querySelector('[data-hsa-boundary-details-list]');
  var boundaryDetailCount=root.querySelector('[data-hsa-boundary-detail-count]');
@@ -232,7 +234,72 @@ function mount(root){
   root.dataset.hsaBoundaryComponentRenderedCount=String(visibleCount);
   root.dataset.hsaBoundaryComponentRenderedIds=JSON.stringify(visibleIds);
   root.dataset.hsaBoundaryComponentRenderedMarkerCount=String(visibleMarkerCount);
+  if(state.boundaryCameraFocused&&visibleIds.join('|')!==state.boundaryCameraFocusIds.join('|')){
+   try{fitCamera();}catch(error){setProgress('Randpunkt-Kamerafokus wurde zurückgesetzt: '+(error.message||String(error)));}
+  }
+  if(boundaryFocusButton){
+   boundaryFocusButton.disabled=visibleMarkerCount===0;
+   if(!state.boundaryCameraFocused){boundaryFocusButton.textContent='Randpunkte fokussieren';boundaryFocusButton.setAttribute('aria-pressed','false');}
+  }
   renderBoundaryComponentDetails(visibleIds);
+ }
+ function resetBoundaryCameraFocusState(){
+  state.boundaryCameraFocused=false;state.boundaryCameraFocusIds=[];
+  root.dataset.hsaBoundaryCameraFocused='false';
+  root.dataset.hsaBoundaryCameraFocusMarkerCount='0';
+  root.dataset.hsaBoundaryCameraFocusIds='[]';
+  root.dataset.hsaBoundaryCameraFocusTarget='';
+  if(boundaryFocusButton){
+   boundaryFocusButton.textContent='Randpunkte fokussieren';
+   boundaryFocusButton.setAttribute('aria-pressed','false');
+   boundaryFocusButton.disabled=Number(root.dataset.hsaBoundaryComponentRenderedMarkerCount||0)===0;
+  }
+ }
+ function toggleBoundaryCameraFocus(){
+  if(state.boundaryCameraFocused){
+   try{fitCamera();setProgress('Randpunkt-Zoom beendet. Die ausgewählte Knochenansicht ist wiederhergestellt; Quell-Meshes und Koordinaten blieben unverändert.');}
+   catch(error){setProgress('Knochenansicht konnte nicht wiederhergestellt werden: '+(error.message||String(error)));}
+   return;
+  }
+  if(!state.camera||!state.boundaryComponentGroup||!state.boundaryComponentVisible){setProgress('Randpunkt-Fokus nicht verfügbar: zuerst die geprüften Grenzkomponenten anzeigen.');return;}
+  var bounds=new THREE.Box3();bounds.makeEmpty();
+  var focusIds=[],markerCount=0;
+  state.boundaryComponentGroup.children.forEach(function(component){
+   if(!component.visible)return;
+   var markers=component.children.find(function(child){return child.type==='Points';});
+   var position=markers&&markers.geometry&&markers.geometry.getAttribute('position');
+   if(!position)return;
+   focusIds.push(component.userData.hsaBoundaryCandidateId);
+   for(var index=0;index<position.count;index++){
+    bounds.expandByPoint(new THREE.Vector3(position.getX(index),position.getY(index),position.getZ(index)));
+    markerCount++;
+   }
+  });
+  if(!markerCount||bounds.isEmpty()){setProgress('Randpunkt-Fokus gesperrt: keine sichtbaren, geprüften POSITION-Punkte vorhanden.');return;}
+  var size=bounds.getSize(new THREE.Vector3());
+  var center=bounds.getCenter(new THREE.Vector3());
+  var maxDim=Math.max(size.x,size.y,size.z,0.008);
+  var distance=(maxDim*.5)/Math.tan(THREE.MathUtils.degToRad(state.camera.fov*.5))*2.4;
+  var previousTarget=state.controls?state.controls.target.clone():new THREE.Vector3();
+  var direction=state.camera.position.clone().sub(previousTarget);
+  if(direction.lengthSq()<1e-8)direction.set(0,0,1);else direction.normalize();
+  state.camera.position.copy(center).add(direction.multiplyScalar(distance));
+  state.camera.near=Math.max(0.0001,distance/500);
+  state.camera.far=Math.max(100,distance*100);
+  state.camera.updateProjectionMatrix();
+  if(state.controls){
+   state.controls.target.copy(center);
+   state.controls.minDistance=Math.max(0.001,distance*.05);
+   state.controls.update();
+  }else state.camera.lookAt(center);
+  state.boundaryCameraFocused=true;state.boundaryCameraFocusIds=focusIds.slice();
+  root.dataset.hsaBoundaryCameraFocused='true';
+  root.dataset.hsaBoundaryCameraFocusMarkerCount=String(markerCount);
+  root.dataset.hsaBoundaryCameraFocusIds=JSON.stringify(focusIds);
+  root.dataset.hsaBoundaryCameraFocusTarget=JSON.stringify(center.toArray());
+  root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
+  if(boundaryFocusButton){boundaryFocusButton.disabled=false;boundaryFocusButton.textContent='Zoom zurücksetzen';boundaryFocusButton.setAttribute('aria-pressed','true');}
+  setProgress('Kamera-Nahansicht auf '+markerCount+' geprüfte POSITION-Randpunkte ('+focusIds.join(', ')+'). Nur die Kamera wurde bewegt; GLB-Meshes, Originaltransforms und Quellkoordinaten blieben unverändert.');
  }
  function setBoundaryComponentOverlayEnabled(enabled){
   state.boundaryComponentVisible=!!enabled;updateBoundaryComponentOverlay();
@@ -1660,6 +1727,7 @@ function mount(root){
  function regionLabel(id){return REGIONS[id]&&REGIONS[id].label||id;}
  function fitCamera(){
   if(!state.assembly||!state.camera)return;
+  resetBoundaryCameraFocusState();
   var roots=[];
   if(state.localFrameActive&&state.localSkullGroup){
    roots=[state.localSkullGroup];
@@ -1703,6 +1771,7 @@ function mount(root){
    state.controls.update();
   }else state.camera.lookAt(center);
   state.baseCamera={position:state.camera.position.clone(),target:center.clone()};
+  root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
  }
  function originalMaterial(mesh){
   if(mesh.userData.hsaOriginalMaterial)return;
@@ -2157,6 +2226,7 @@ function mount(root){
   if(!button)return;
   if(button.hasAttribute('data-hsa-intersection-witnesses')){setIntersectionWitnessOverlayEnabled(!state.intersectionWitnessVisible);return;}
   if(button.hasAttribute('data-hsa-boundary-components')){setBoundaryComponentOverlayEnabled(!state.boundaryComponentVisible);return;}
+  if(button.hasAttribute('data-hsa-boundary-focus')){toggleBoundaryCameraFocus();return;}
   if(button.hasAttribute('data-hsa-witness-focus')){focusIntersectionWitness(witnessFocusSelect&&witnessFocusSelect.value);return;}
   if(button.hasAttribute('data-hsa-witness-focus-clear')){clearIntersectionWitnessFocus(true);setProgress('Paarfokus beendet. Die vorherigen Region-Layer und die vollständige Körperrahmen-Ansicht sind wieder aktiv.');return;}
   if(button.hasAttribute('data-hsa-landmarks')){landmarkEditor.hidden=!landmarkEditor.hidden;if(!landmarkEditor.hidden)regionalLandmarkEditor.hidden=true;return;}
