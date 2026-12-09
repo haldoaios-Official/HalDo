@@ -10807,7 +10807,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   function closePanel(){const dock=document.getElementById('haldoVoiceHub');dock?.classList.remove('hv-open');state.panelOpen=false;}
   function fillVoiceOptions(){
     const dock=document.getElementById('haldoVoiceHub');if(!dock)return;const p=readPrefs();const language=dock.querySelector('[data-hv-language]');const voices=dock.querySelector('[data-hv-voice]');
-    if(language){language.innerHTML=LANGS.map(([v,n])=>`<option value="${v}" ${v===p.language?'selected':''}>${n}</option>`).join('');}
+    if(language){
+      const availableLanguages=H.AssistantCore&&typeof H.AssistantCore.getLanguages==='function'
+        ?H.AssistantCore.getLanguages()
+        :LANGS.map(([locale,name])=>({locale:locale,name:name}));
+      const activeLanguage=H.AssistantCore&&typeof H.AssistantCore.getLanguage==='function'
+        ?H.AssistantCore.getLanguage():p.language;
+      language.innerHTML=availableLanguages.map(item=>`<option value="${item.locale}" ${item.locale===activeLanguage?'selected':''}>${item.name}</option>`).join('');
+    }
     if(voices){voices.innerHTML='<option value="">Automatische passende Stimme</option>'+getVoices().map(v=>`<option value="${String(v.voiceURI).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" ${v.voiceURI===p.voiceURI?'selected':''}>${String(v.name).replace(/</g,'&lt;')} (${v.lang})</option>`).join('');}
     const support=dock.querySelector('[data-hv-support]');if(support)support.textContent='TTS: '+(('speechSynthesis'in window)?'verfügbar':'nicht verfügbar')+' · Spracheingabe: '+((window.SpeechRecognition||window.webkitSpeechRecognition)?'verfügbar':'nicht verfügbar');
   }
