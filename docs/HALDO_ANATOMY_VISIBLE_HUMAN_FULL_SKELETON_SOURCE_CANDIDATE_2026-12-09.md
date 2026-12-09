@@ -42,9 +42,20 @@ The folder tree is grouped by anatomical region, so no single limb-folder listin
 | `FOOT_LEFT` | 15 files including calcaneus, cuboid, three cuneiforms, metatarsals 1–5, navicular, talus and `PHALANGE_FOOT_1–5_LEFT.stl` | 9.61 MB | Five grouped digit labels are not individual proximal/middle/distal phalanges |
 | `SPINAL_COLUMN` | `VERTEBRA_C1–C7`, `VERTEBRA_T1–T12`, `VERTEBRA_L1–L5`, plus `SACRUM.stl` | 43.7 MB | Individually named cervical/thoracic/lumbar vertebral meshes; sacrum/coccyx remain one grouped label |
 
-The full CT subtree is listed at **5.33 GB**. The top-level male CT mesh folder is listed at about **242 MB**. These are repository page size indicators, not independently verified downloaded-file sizes or integrity hashes.
+The full CT subtree is listed at **5.33 GB**. The top-level male CT mesh folder is listed at about **242 MB**; the male `SPINAL_COLUMN` mesh folder is **43.7 MB**, the male `LOWER_EXTREMITY_LEFT` folder **32.6 MB**, and the male `FOOT_LEFT` folder **9.61 MB**. These are repository page size indicators, not independently verified downloaded-file sizes or integrity hashes.
 
 The pinned source metadata JSON is **276 bytes** and contains only demographic/reference fields for the two subjects. It does not expose a voxel-to-world affine, STL unit declaration, axis convention, mesh-to-segmentation transform or anatomical landmark registration. The repository card lists 142 male and 143 female labels; the female has one extra label because she has a sixth lumbar vertebra (`VERTEBRA_L6`).
+
+### First immutable file-path and remote-hash anchors
+
+| Exact source path (male) | Listed file size | Remote SHA-256 shown on the Hugging Face file page | What is established |
+|---|---:|---|---|
+| `visible_human_3d_models/CT/Mesh/01_Male/SPINAL_COLUMN/VERTEBRA_C1.stl` | 948 kB | `0f55b03c2a9159fd4807b7cdd84bc4e74df93fce3f8d15c94843990dc6c8cae5` | File exists as a distinct C1 mesh in the spinal-column folder |
+| `visible_human_3d_models/CT/Mesh/01_Male/LOWER_EXTREMITY_LEFT/FEMUR_LEFT.stl` | 10.9 MB | `b20aaef389d7548e17646ce91416bc8537d51bd6b7da22dda2fc77175f073902` | File exists as a distinct left femur mesh in the lower-extremity folder |
+
+These SHA-256 values are copied from the repository's Xet file-page metadata (mesh folder history shows commit `53bd624…`); they have **not** yet been independently recomputed from downloaded local bytes by HalDo. Treat them as upstream reference hashes, not as a completed HalDo integrity test.
+
+The male spinal-column folder spot-check lists `VERTEBRA_C1–C7`, `VERTEBRA_T1–T12`, `VERTEBRA_L1–L5` and `SACRUM.stl`: 24 separately named vertebrae plus one grouped sacrum/coccyx file. The male left foot folder lists 15 meshes: calcaneus, cuboid, three cuneiforms, metatarsals 1–5, navicular, talus and five grouped digit phalanx files. The male left lower-extremity folder lists five meshes (femur, fibula, hip, patella and tibia); the separate left-foot folder must be added to build the full left lower limb. These are path-level inventory spot checks, not a complete 142/143 file-manifest audit.
 
 This source is a potentially useful **separate full-skeleton reference**, particularly for checking individually labelled vertebrae, ribs, carpals, metacarpals, tarsals and metatarsals against existing HalDo bone collections. It is not a soft-tissue or complete joint model.
 
