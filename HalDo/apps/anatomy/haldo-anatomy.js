@@ -238,6 +238,15 @@
               state.frame=requestAnimationFrame(animate);
               state.controls?.update();
               state.renderer.render(state.scene,state.camera);
+              // Publish read-only renderer counters for the anatomy acceptance
+              // audit. These are workload measurements, not performance claims.
+              const layerRoot=atlasLayerStateElement();
+              if(layerRoot){
+                const info=state.renderer.info;
+                layerRoot.dataset.atlasRenderCalls=String(info.render.calls||0);
+                layerRoot.dataset.atlasRenderTriangles=String(info.render.triangles||0);
+                layerRoot.dataset.atlasGpuGeometries=String(info.memory.geometries||0);
+              }
             };
             animate();
             const select=root.querySelector('[data-model-select]');
@@ -407,6 +416,8 @@
         const layerRoot=atlasLayerStateElement();
         const geometryAudit=Object.fromEntries(layers.map(([system,layer])=>[system,{
           partCount:layer.partCount,
+          vertexCount:layer.parts.reduce((sum,item)=>sum+(item.mesh.userData.vertexCount||0),0),
+          triangleCount:layer.parts.reduce((sum,item)=>sum+(item.mesh.userData.triangleCount||0),0),
           bounds:layer.sourceBounds,
           transform:layer.sourceTransform
         }]));
