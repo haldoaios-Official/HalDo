@@ -186,6 +186,8 @@ try{
  assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-vertices'),'123');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-edges'),'123');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'false');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'0');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-total-markers'),'123');
  const boundaryTopologyChecks=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&
   window.__HALDO_ANATOMY_TEST_API__.runBoundaryComponentTopologyNegativeChecks());
  assert.ok(boundaryTopologyChecks,'Runtime boundary topology regression hook must be available.');
@@ -200,6 +202,18 @@ try{
    'Tampered boundary topology evidence must fail closed: '+mutation);
  }
  console.log('PASS Runtime boundary topology: 4/4 source components independently matched runtime GLB indices; 13 tampered records rejected fail-closed.');
+ const boundaryRenderAudit=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&
+  window.__HALDO_ANATOMY_TEST_API__.runBoundaryComponentRenderAudit());
+ assert.ok(boundaryRenderAudit,'Runtime boundary marker render audit hook must be available.');
+ assert.equal(boundaryRenderAudit.componentCount,4,'The marker overlay must preserve one component group per verified source boundary.');
+ assert.equal(boundaryRenderAudit.lineVertexCount,246,'All 123 verified source boundary edges must remain connected as 246 line endpoints.');
+ assert.equal(boundaryRenderAudit.markerVertexCount,123,'Every unique verified source POSITION vertex must have one visible marker.');
+ assert.deepEqual(boundaryRenderAudit.components.map(item=>item.markerVertexCount),[17,17,50,39]);
+ assert.ok(boundaryRenderAudit.components.every(item=>item.markerCount===item.markerVertexCount&&item.lineVertexCount===item.markerCount*2),
+  'Every boundary group must expose exactly its evidence vertices and twice as many line endpoints as vertices.');
+ assert.ok(boundaryRenderAudit.components.every(item=>item.lineColorHex===0x00dfff&&item.markerColorHex===0xff2d95&&item.markerSize===7&&item.markerDepthTest===true),
+  'Boundary edges and vertex markers must use the tested high-contrast, depth-tested diagnostic style.');
+
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'Verified boundary components must remain hidden until explicitly enabled.');
  const boundaryDetails=root.locator('[data-hsa-boundary-details]');
@@ -212,6 +226,8 @@ try{
  assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'true');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'All four runtime-coordinate-verified boundary components must render when explicitly enabled.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'123',
+  'All 123 verified source POSITION vertices must be marked when all boundary components are visible.');
  assert.equal(await boundaryDetails.isVisible(),true,
   'The verified source detail panel must appear with the boundary overlay.');
  assert.equal(await root.locator('.hsa-layout').evaluate(element=>element.classList.contains('hsa-has-boundary-details')),true,
@@ -255,7 +271,7 @@ try{
  await root.screenshot({path:boundaryOverviewScreenshot,animations:'disabled'});
  await root.locator('.hsa-layout').screenshot({path:boundaryLayoutScreenshot,animations:'disabled'});
  await root.locator('[data-hsa-stage]').screenshot({path:boundaryStageScreenshot,animations:'disabled'});
- for(const screenshotPath of [boundaryOverviewScreenshot,boundaryLayoutScreenshot,boundaryStageScreenshot]){
+ for(const screenshotPath of [boundaryOverviewScreenshot,boundaryLayoutScreenshot,boundaryStageScreenshot,leftTibiaLayoutScreenshot,leftTibiaStageScreenshot]){
   const screenshotStat=await fs.stat(screenshotPath);
   assert.ok(screenshotStat.size>1024,'Boundary visual evidence screenshot must be a non-empty PNG: '+screenshotPath);
  }
@@ -297,6 +313,8 @@ try{
  await root.locator('[data-hsa-isolate]').click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'1',
   'Isolating left_tibia must display only its source boundary component.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'17',
+  'The isolated left tibia must display 17 high-contrast source-coordinate vertex markers.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')),
   ['left-distal-tibia-fibula-region-candidate']);
  assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'1');
@@ -320,6 +338,8 @@ try{
   await root.locator('[data-hsa-show-all]').click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'Show-all must restore all four verified boundary components after isolation.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'123',
+  'Show-all must restore all 123 verified source-coordinate vertex markers.');
  const restoredBoundaryDetails=await boundaryDetails.textContent();
  assert.equal((restoredBoundaryDetails.match(/#\d+ \[/g)||[]).length,123,
   'Show-all must restore all 123 source POSITION indices in the detail panel.');
@@ -332,6 +352,8 @@ try{
   'The source detail panel must hide when the boundary overlay is disabled.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'0',
   'The boundary overlay must hide cleanly without modifying source meshes.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'0',
+  'All source boundary vertex markers must hide together with their line components.');
  console.log('PASS Boundary source diagnostics: 4/4 components, 123/123 POSITION indices and coordinates, full incident-triangle lists, region filtering, isolation, show-all and hide lifecycle.');
  await witnessToggle.click();
  assert.equal(await witnessToggle.getAttribute('aria-pressed'),'true');

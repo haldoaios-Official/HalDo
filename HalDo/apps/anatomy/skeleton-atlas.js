@@ -220,17 +220,18 @@ function mount(root){
  }
  function updateBoundaryComponentOverlay(){
   if(!state.boundaryComponentGroup)return;
-  var visibleCount=0,visibleIds=[];
+  var visibleCount=0,visibleIds=[],visibleMarkerCount=0;
   state.boundaryComponentGroup.children.forEach(function(component){
    var assetId=component.userData.hsaBoundarySourceAssetId;
    var entry=state.entries.find(function(candidate){return candidate.id===assetId;});
    var regionGroup=entry&&state.regionGroups[entry.region];
    var visible=state.boundaryComponentVisible&&!state.localFrameActive&&!!entry&&!!regionGroup&&regionGroup.visible&&(!state.isolatedId||state.isolatedId===assetId);
    component.visible=visible;
-   if(visible){visibleCount++;visibleIds.push(component.userData.hsaBoundaryCandidateId);}
+   if(visible){visibleCount++;visibleIds.push(component.userData.hsaBoundaryCandidateId);visibleMarkerCount+=Number(component.userData.hsaBoundaryMarkerCount)||0;}
   });
   root.dataset.hsaBoundaryComponentRenderedCount=String(visibleCount);
   root.dataset.hsaBoundaryComponentRenderedIds=JSON.stringify(visibleIds);
+  root.dataset.hsaBoundaryComponentRenderedMarkerCount=String(visibleMarkerCount);
   renderBoundaryComponentDetails(visibleIds);
  }
  function setBoundaryComponentOverlayEnabled(enabled){
@@ -643,6 +644,35 @@ function mount(root){
     changed=clone(firstRecord);changed.boundaryEdges[0].sourcePositionIndices[1]=replacementVertex;
     mutations.nonBoundaryEdgeRejected=!verifyBoundaryComponentRuntimeTopology(changed,sourceMesh).valid;
     return {validRecordCount:validRecordCount,allFourRecordsValid:validRecordCount===4,mutations:mutations};
+   },
+   runBoundaryComponentRenderAudit:function(){
+    var group=state.boundaryComponentGroup;
+    if(!group||group.children.length!==4)throw new Error('Four verified boundary component groups are required for render audit.');
+    var components=group.children.map(function(component){
+     var lines=component.children.find(function(child){return child.type==='LineSegments';});
+     var markers=component.children.find(function(child){return child.type==='Points';});
+     var linePosition=lines&&lines.geometry&&lines.geometry.getAttribute('position');
+     var markerPosition=markers&&markers.geometry&&markers.geometry.getAttribute('position');
+     if(!lines||!markers||!linePosition||!markerPosition||!lines.material||!markers.material)
+      throw new Error('Boundary component requires source lines and vertex markers: '+component.name);
+     return {
+      candidateId:component.userData.hsaBoundaryCandidateId,
+      sourceAssetId:component.userData.hsaBoundarySourceAssetId,
+      markerCount:component.userData.hsaBoundaryMarkerCount,
+      lineVertexCount:linePosition.count,
+      markerVertexCount:markerPosition.count,
+      lineColorHex:lines.material.color.getHex(),
+      markerColorHex:markers.material.color.getHex(),
+      markerSize:markers.material.size,
+      markerDepthTest:markers.material.depthTest
+     };
+    });
+    return {
+     componentCount:components.length,
+     lineVertexCount:components.reduce(function(sum,item){return sum+item.lineVertexCount;},0),
+     markerVertexCount:components.reduce(function(sum,item){return sum+item.markerVertexCount;},0),
+     components:components
+    };
    }
   };
  }
@@ -783,7 +813,7 @@ function mount(root){
    edgeCount:expectedEdgeKeys.size,vertexCount:expectedVertices.size,incidentTriangleCount:actualIncidentList.length};
  }
  async function createBoundaryComponentOverlay(){
-  if(!state.assembly||!THREE.Group||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineSegments||!THREE.LineBasicMaterial){root.dataset.hsaBoundaryComponentRuntimeFailure='required-threejs-line-components-missing';return false;}
+  if(!state.assembly||!THREE.Group||!THREE.BufferGeometry||!THREE.Float32BufferAttribute||!THREE.LineSegments||!THREE.LineBasicMaterial||!THREE.Points||!THREE.PointsMaterial){root.dataset.hsaBoundaryComponentRuntimeFailure='required-threejs-line-components-missing';return false;}
   root.dataset.hsaBoundaryComponentRuntimeFailure='';
   try{
    var response=await fetch(BOUNDARY_COMPONENT_EVIDENCE_URL,{cache:'no-cache'});
@@ -824,7 +854,12 @@ function mount(root){
      if(mapped.has(index))throw new Error('duplicate-boundary-position-index:'+record.sourceAssetId+':'+index);
      mapped.set(index,actual);
     });
-    var linePositions=[];
+    var linePositions=[],markerPositions=[];
+    record.boundaryVertexCoordinates.forEach(function(vertex){
+     var actual=mapped.get(vertex.sourcePositionIndex);
+     if(!actual)throw new Error('boundary-marker-position-not-mapped:'+record.sourceAssetId+':'+vertex.sourcePositionIndex);
+     markerPositions.push(actual[0],actual[1],actual[2]);
+    });
     record.boundaryEdges.forEach(function(edge){
      var indices=edge.sourcePositionIndices,expected=edge.sourceFrameEndpoints;
      if(!Array.isArray(indices)||indices.length!==2||!Array.isArray(expected)||expected.length!==2||!expected.every(finitePoint))throw new Error('boundary-edge-evidence-invalid:'+record.sourceAssetId);
@@ -834,18 +869,26 @@ function mount(root){
      linePositions.push(a[0],a[1],a[2],b[0],b[1],b[2]);
     });
     if(mapped.size!==record.vertexCount||record.boundaryEdges.length!==record.edgeCount)throw new Error('boundary-runtime-topology-count-mismatch:'+record.sourceAssetId);
-    verified.push({record:record,positions:linePositions});totalVertices+=mapped.size;totalEdges+=record.boundaryEdges.length;
+    verified.push({record:record,positions:linePositions,markerPositions:markerPositions});totalVertices+=mapped.size;totalEdges+=record.boundaryEdges.length;
    }
    if(totalVertices!==123||totalEdges!==123)throw new Error('boundary-runtime-total-mismatch:'+totalVertices+':'+totalEdges);
    var group=new THREE.Group();group.name='SHA-pinned source boundary components · runtime-coordinate verified';
    verified.forEach(function(item){
+    var component=new THREE.Group();component.name='Verified source boundary · '+item.record.candidateId;
+    component.userData.hsaBoundaryCandidateId=item.record.candidateId;
+    component.userData.hsaBoundarySourceAssetId=item.record.sourceAssetId;
+    component.userData.hsaBoundaryMarkerCount=item.record.vertexCount;
     var geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(item.positions,3));geometry.computeBoundingSphere();
-    var material=new THREE.LineBasicMaterial({color:0xffc857,transparent:true,opacity:.98,depthTest:true,depthWrite:false});
-    var lines=new THREE.LineSegments(geometry,material);lines.name='Verified source boundary · '+item.record.candidateId;lines.userData.hsaBoundaryCandidateId=item.record.candidateId;lines.userData.hsaBoundarySourceAssetId=item.record.sourceAssetId;lines.renderOrder=22;group.add(lines);
+    var material=new THREE.LineBasicMaterial({color:0x00dfff,transparent:true,opacity:1,depthTest:true,depthWrite:false});
+    var lines=new THREE.LineSegments(geometry,material);lines.name='Verified source boundary edges · '+item.record.candidateId;lines.renderOrder=22;component.add(lines);
+    var markerGeometry=new THREE.BufferGeometry();markerGeometry.setAttribute('position',new THREE.Float32BufferAttribute(item.markerPositions,3));markerGeometry.computeBoundingSphere();
+    var markerMaterial=new THREE.PointsMaterial({color:0xff2d95,size:7,sizeAttenuation:false,transparent:true,opacity:1,depthTest:true,depthWrite:false});
+    var markers=new THREE.Points(markerGeometry,markerMaterial);markers.name='Verified source boundary vertices · '+item.record.candidateId;markers.renderOrder=23;component.add(markers);
+    group.add(component);
    });
    state.boundaryComponentEvidence=evidence;
    state.boundaryComponentGroup=group;state.boundaryComponentRecords=verified.map(function(item){return item.record.candidateId;});state.assembly.add(group);
-   root.dataset.hsaBoundaryComponentEvidenceSha=actualSha;root.dataset.hsaBoundaryComponentVerifiedCount=String(verified.length);root.dataset.hsaBoundaryComponentVerifiedVertices=String(totalVertices);root.dataset.hsaBoundaryComponentVerifiedEdges=String(totalEdges);root.dataset.hsaBoundaryComponentRuntimeFailure='';root.dataset.hsaBoundaryComponentVisible='false';root.dataset.hsaBoundaryComponentRenderedCount='0';
+   root.dataset.hsaBoundaryComponentEvidenceSha=actualSha;root.dataset.hsaBoundaryComponentVerifiedCount=String(verified.length);root.dataset.hsaBoundaryComponentVerifiedVertices=String(totalVertices);root.dataset.hsaBoundaryComponentVerifiedEdges=String(totalEdges);root.dataset.hsaBoundaryComponentMarkerStyle='cyan-edges+pink-vertex-markers';root.dataset.hsaBoundaryComponentMarkerSize='7';root.dataset.hsaBoundaryComponentTotalMarkers=String(totalVertices);root.dataset.hsaBoundaryComponentRenderedMarkerCount='0';root.dataset.hsaBoundaryComponentRuntimeFailure='';root.dataset.hsaBoundaryComponentVisible='false';root.dataset.hsaBoundaryComponentRenderedCount='0';
    if(boundaryComponentToggle){boundaryComponentToggle.disabled=false;boundaryComponentToggle.setAttribute('aria-pressed','false');boundaryComponentToggle.textContent='Grenzkomponenten anzeigen (4)';}
    updateBoundaryComponentOverlay();return true;
   }catch(error){

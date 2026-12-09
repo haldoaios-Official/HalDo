@@ -253,3 +253,17 @@ Die lokale Herkunft der Kandidaten ist ebenfalls unterschiedlich: Beim linken Ko
 ### Konsequenz für die HalDo-Beschriftung
 
 Die UI-Bezeichnung **„Sprunggelenkbereich · geometrischer Mesh-Kandidat“** bleibt für beide Kandidaten bewusst neutral. Sie dürfen nicht als anatomisch gleichwertige linke/rechte Talus-Gelenkflächen, als spiegelbildlich vollständige Randpaare oder als klinisch geprüfte Kontaktflächen dargestellt werden. Das Manifest hält beide Komponenten getrennt; die Quell-GLBs, ihre Transformationen und die numerischen Koordinaten wurden nicht verändert.
+
+
+## 15. Nachtrag: visuelle Prüfbarkeit der Quell-Grenzkomponenten (09.12.2026)
+
+Die nachfolgende Browseraufnahme des isolierten linken Tibia-Meshes zeigte, dass eine ausschließlich goldene, exakt auf der Oberfläche liegende Linienkontur auf dem weißen Knochen nur schwach sichtbar war. Die Quellkoordinaten waren korrekt, aber die visuelle Prüfbarkeit war unzureichend. Deshalb wird der Diagnose-Overlay-Aufbau in zwei getrennte, eindeutig benannte Darstellungsebenen gegliedert:
+
+- cyanfarbene Linien verbinden die verifizierten Original-Randkanten;
+- magentafarbene, bildschirmfeste Punktmarker markieren jeden einzelnen verifizierten Quell-POSITION-Punkt.
+
+Beide Darstellungsebenen verwenden ausschließlich die bereits SHA-gebundenen, zur Laufzeit gegen die geladenen GLB-Meshes geprüften Quellrahmen-Koordinaten. Die Punkte werden nicht verschoben; Original-Meshes, Vertexdaten, Transformationen und Quellrahmen bleiben unverändert. Die Marker verwenden weiterhin Tiefenprüfung, so dass sie der 3D-Sichtbarkeit des Meshes folgen und nicht absichtlich durch den Knochen hindurch gezeichnet werden.
+
+Der Browser-Vertrag prüft nun zusätzlich: 4 Komponenten, 246 Linien-Endpunkte für 123 Quellkanten, 123 eindeutige Vertexmarker, die Einzelgrößen 17/17/50/39, die beiden Darstellungsfarben, Markergröße 7 und Tiefenprüfung. Beim Isolieren der linken Tibia müssen exakt 17 Marker sichtbar sein; „Alle Teile zeigen“ muss wieder 123 Marker herstellen und das Ausblenden muss alle Marker entfernen.
+
+Diese Änderungen erhöhen ausschließlich die Lesbarkeit der Diagnoseanzeige. Sie klassifizieren weder Mesh-Grenzen als Gelenkflächen noch stellen sie anatomische Oberflächen oder klinische Passung her.
