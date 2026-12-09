@@ -9,7 +9,7 @@
   "classificationNote": "Topology-only classification. Closed loop does not imply articular surface.",
   "records": [
     {
-      "candidateId": "left-proximal-tibiofibular-candidate",
+      "candidateId": "left-distal-tibia-fibula-region-candidate",
       "sourceAssetId": "left_tibia",
       "sourceAssetGitBlobSha": "3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1",
       "sourceNodeIndex": 1,
@@ -557,7 +557,7 @@
       ]
     },
     {
-      "candidateId": "right-proximal-tibiofibular-candidate",
+      "candidateId": "right-distal-tibia-fibula-region-candidate",
       "sourceAssetId": "right_tibia",
       "sourceAssetGitBlobSha": "4224bd8f69d43a22bddffce4998630d68f73429a",
       "sourceNodeIndex": 1,

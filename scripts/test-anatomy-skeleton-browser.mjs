@@ -145,8 +145,8 @@ try{
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-geometry'),
   'edge-triangle-outline+opposing-face-outline+intersecting-edge+screen-space-point');
  const expectedWitnesses=[
-  {id:'left-proximal-tibiofibular',assets:[['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'],['left_fibula','00ae5b0f862187a81e17e261bab2ae4d98bc1881']],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[0.08793152868747711,0.08533255755901337,-0.0555468425154686],[0.08286766707897186,0.0832061767578125,-0.056642916053533554],[0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[0.09415723383426666,0.08647247403860092,-0.0390838086605072],[0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[0.09547737240791321,0.12088800966739655,-0.044186871498823166],[0.09000486135482788,0.08389912545681,-0.04867037385702133],[0.08963124454021454,0.08334967494010925,-0.054956067353487015]]},
-  {id:'right-proximal-tibiofibular',assets:[['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a'],['right_fibula','21a81f8463e3109e5838d1475d29721f1ef3ff71']],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[-0.08793152868747711,0.08533255755901337,-0.0555468425154686],[-0.08286766707897186,0.0832061767578125,-0.056642916053533554],[-0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[-0.09415723383426666,0.08647247403860092,-0.0390838086605072],[-0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[-0.09547737240791321,0.12088800966739655,-0.044186871498823166],[-0.09000486135482788,0.08389912545681,-0.04867037385702133],[-0.08963124454021454,0.08334967494010925,-0.054956067353487015]]},
+  {id:'left-distal-tibia-fibula-region',assets:[['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'],['left_fibula','00ae5b0f862187a81e17e261bab2ae4d98bc1881']],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[0.08793152868747711,0.08533255755901337,-0.0555468425154686],[0.08286766707897186,0.0832061767578125,-0.056642916053533554],[0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[0.09415723383426666,0.08647247403860092,-0.0390838086605072],[0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[0.09547737240791321,0.12088800966739655,-0.044186871498823166],[0.09000486135482788,0.08389912545681,-0.04867037385702133],[0.08963124454021454,0.08334967494010925,-0.054956067353487015]]},
+  {id:'right-distal-tibia-fibula-region',assets:[['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a'],['right_fibula','21a81f8463e3109e5838d1475d29721f1ef3ff71']],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[-0.08793152868747711,0.08533255755901337,-0.0555468425154686],[-0.08286766707897186,0.0832061767578125,-0.056642916053533554],[-0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[-0.09415723383426666,0.08647247403860092,-0.0390838086605072],[-0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[-0.09547737240791321,0.12088800966739655,-0.044186871498823166],[-0.09000486135482788,0.08389912545681,-0.04867037385702133],[-0.08963124454021454,0.08334967494010925,-0.054956067353487015]]},
   {id:'left-ankle',assets:[['left_talus','9eccf72db22158a320fb350c2a61cd49ac55d8b4'],['left_tibia','3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1']],coordinate:[0.08439916930556154,0.08481258037649884,-0.045735047325706754],edgeTriangleIndex:950,edgeIndex:0,faceTriangleIndex:305,segmentT:0.9351089778440446,faceBarycentric:[0.17767555668303875,0.48279618541927005,0.3395282578976912],edgeTriangleVerticesSourceFrame:[[0.07955960929393768,0.08450034260749817,-0.04266589134931564],[0.08473500609397888,0.08483424782752991,-0.045948028564453125],[0.08068917691707611,0.0844506174325943,-0.03993077948689461]],edgeSegmentVerticesSourceFrame:[[0.07955960929393768,0.08450034260749817,-0.04266589134931564],[0.08473500609397888,0.08483424782752991,-0.045948028564453125]],faceTriangleVerticesSourceFrame:[[0.07942599058151245,0.08706435561180115,-0.03820694610476494],[0.09117591381072998,0.08552984893321991,-0.04243779182434082],[0.07736536860466003,0.08261429518461227,-0.054363083094358444]]},
   {id:'right-ankle',assets:[['right_talus','619f480f1cacf4764c5303ea7e098f7cef9b5608'],['right_tibia','4224bd8f69d43a22bddffce4998630d68f73429a']],coordinate:[-0.08480648721436093,0.0846346569359897,-0.046328333373369994],edgeTriangleIndex:819,edgeIndex:1,faceTriangleIndex:305,segmentT:0.9128844676966011,faceBarycentric:[0.11194457173320382,0.5220969235761255,0.3659585046906707],edgeTriangleVerticesSourceFrame:[[-0.08330351114273071,0.08371533453464508,-0.04885008931159973],[-0.0855555385351181,0.08254314213991165,-0.050313550978899],[-0.08473500609397888,0.08483424782752991,-0.045948028564453125]],edgeSegmentVerticesSourceFrame:[[-0.0855555385351181,0.08254314213991165,-0.050313550978899],[-0.08473500609397888,0.08483424782752991,-0.045948028564453125]],faceTriangleVerticesSourceFrame:[[-0.07942599058151245,0.08706435561180115,-0.03820694610476494],[-0.09117591381072998,0.08552984893321991,-0.04243779182434082],[-0.07736536860466003,0.08261429518461227,-0.054363083094358444]]}
  ];
@@ -236,7 +236,7 @@ try{
  assert.equal(positionCoordinateCount,123,'All 123 corresponding source-frame coordinates must be displayed.');
  assert.ok(boundaryDetailsText.includes('258, 264, 277, 278, 292, 294, 295, 298, 299, 300, 307, 310, 372, 373, 374, 376, 378'),
   'The complete incident triangle-index list for the left tibia boundary component must be shown.');
- for(const expected of ['left-proximal-tibiofibular-candidate','right-proximal-tibiofibular-candidate',
+ for(const expected of ['left-distal-tibia-fibula-region-candidate','right-distal-tibia-fibula-region-candidate',
   'left-ankle-candidate','right-ankle-candidate','GLB-Asset: left_tibia · Node 1 · Mesh 0 · Primitive 0',
   'Fokus: Dreieck 950 · Kante 0 · Klassifikation closed-loop',
   'Inzidente Dreieck-Indizes:','POSITION-Indizes und Quellkoordinaten (m):','#295 [0.07199009507894516, 0.06817492097616196, -0.06057199835777283]']){
@@ -244,12 +244,14 @@ try{
    'The diagnostic panel must expose verified source identity, triangle evidence and raw POSITION coordinates: '+expected);
  }
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
-  ['left-ankle-candidate','left-proximal-tibiofibular-candidate','right-ankle-candidate','right-proximal-tibiofibular-candidate'].sort());
+  ['left-ankle-candidate','left-distal-tibia-fibula-region-candidate','right-ankle-candidate','right-distal-tibia-fibula-region-candidate'].sort());
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
  const boundaryOverviewScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-overview.png');
  const boundaryLayoutScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-layout.png');
  const boundaryStageScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-stage.png');
+  const leftTibiaLayoutScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-left-tibia-layout.png');
+  const leftTibiaStageScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-left-tibia-stage.png');
  await root.screenshot({path:boundaryOverviewScreenshot,animations:'disabled'});
  await root.locator('.hsa-layout').screenshot({path:boundaryLayoutScreenshot,animations:'disabled'});
  await root.locator('[data-hsa-stage]').screenshot({path:boundaryStageScreenshot,animations:'disabled'});
@@ -274,7 +276,7 @@ try{
  assert.ok(!filteredBoundaryDetails.includes('left-ankle-candidate')&&!filteredBoundaryDetails.includes('right-ankle-candidate'),
   'The diagnostic panel must list only the currently visible source components.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
-  ['left-proximal-tibiofibular-candidate','right-proximal-tibiofibular-candidate'].sort());
+  ['left-distal-tibia-fibula-region-candidate','right-distal-tibia-fibula-region-candidate'].sort());
  await legToggle.click();
  assert.equal(await legRegion.isChecked(),false,
   'The visible Beine layer label must actually disable the leg source meshes.');
@@ -296,17 +298,26 @@ try{
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'1',
   'Isolating left_tibia must display only its source boundary component.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')),
-  ['left-proximal-tibiofibular-candidate']);
+  ['left-distal-tibia-fibula-region-candidate']);
  assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'1');
  const isolatedBoundaryDetails=await boundaryDetails.textContent();
  assert.equal((isolatedBoundaryDetails.match(/#\d+ \[/g)||[]).length,17,
   'Isolating left_tibia must display exactly its 17 verified source POSITION indices.');
  assert.equal((isolatedBoundaryDetails.match(/\[-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?\]/g)||[]).length,17,
   'Isolating left_tibia must display all 17 matching source coordinates.');
- assert.ok(isolatedBoundaryDetails.includes('left-proximal-tibiofibular-candidate'));
- assert.ok(!isolatedBoundaryDetails.includes('right-proximal-tibiofibular-candidate')&&!isolatedBoundaryDetails.includes('left-ankle-candidate'),
+ assert.ok(isolatedBoundaryDetails.includes('left-distal-tibia-fibula-region-candidate'));
+ assert.ok(!isolatedBoundaryDetails.includes('right-distal-tibia-fibula-region-candidate')&&!isolatedBoundaryDetails.includes('left-ankle-candidate'),
   'Isolation must filter source diagnostics to the selected source mesh only.');
- await root.locator('[data-hsa-show-all]').click();
+ await root.locator('[data-hsa-reset]').click();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await root.locator('.hsa-layout').screenshot({path:leftTibiaLayoutScreenshot,animations:'disabled'});
+  await root.locator('[data-hsa-stage]').screenshot({path:leftTibiaStageScreenshot,animations:'disabled'});
+  for(const screenshotPath of [leftTibiaLayoutScreenshot,leftTibiaStageScreenshot]){
+   const screenshotStat=await fs.stat(screenshotPath);
+   assert.ok(screenshotStat.size>1024,'Focused left-tibia boundary evidence must be a non-empty PNG: '+screenshotPath);
+  }
+  console.log('PASS Focused tibia evidence: isolated source mesh camera fit and its single 17-vertex boundary cycle captured.');
+  await root.locator('[data-hsa-show-all]').click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'Show-all must restore all four verified boundary components after isolation.');
  const restoredBoundaryDetails=await boundaryDetails.textContent();
@@ -352,6 +363,17 @@ try{
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-focus-available-count'),'4',
   'All four pair-focus options must be available only after both SHA-pinned source meshes are loaded.');
  const witnessFocusSelect=root.locator('[data-hsa-witness-focus-select]');
+ const meshPairOptionText=await witnessFocusSelect.locator('option').allTextContents();
+ assert.deepEqual(meshPairOptionText.slice(1),[
+  'Links · distal · Tibia / Fibula',
+  'Rechts · distal · Tibia / Fibula',
+  'Links · Sprunggelenkbereich · Tibia / Talus',
+  'Rechts · Sprunggelenkbereich · Tibia / Talus'
+ ],'The visible pair selector must use source-frame region labels, not misclassify distal tibia/fibula candidates as proximal joints.');
+ assert.ok(!meshPairOptionText.join(' ').toLowerCase().includes('proximal'),
+  'No distal tibia/fibula witness may be presented as a proximal structure.');
+ assert.match(await root.locator('[data-hsa-witness-focus-controls]').innerText(),/Mesh-Paar/);
+
  const witnessFocusButton=root.locator('[data-hsa-witness-focus]');
  const witnessFocusClear=root.locator('[data-hsa-witness-focus-clear]');
  assert.equal(await witnessFocusSelect.isDisabled(),false);
@@ -361,7 +383,7 @@ try{
    'Pair focus must become available for the selected, fully loaded and SHA-pinned witness: '+expected.id);
   await witnessFocusButton.click();
   assert.equal(await root.getAttribute('data-hsa-intersection-witness-focus-id'),expected.id,
-   'The viewer must enter the exact selected joint-pair focus: '+expected.id);
+   'The viewer must enter the exact selected mesh-pair focus: '+expected.id);
   assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-intersection-witness-focused-part-ids')),
    expected.assets.map(asset=>asset[0]),
    'Pair focus must expose exactly the two source mesh IDs named by the witness: '+expected.id);

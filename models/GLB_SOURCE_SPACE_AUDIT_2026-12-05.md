@@ -198,3 +198,34 @@ Der Node-Transform-Audit prüft alle 179 GLBs: eindeutige Eltern-Kind-Beziehunge
 Diese Prüfung belegt die strukturelle und mathematische Verarbeitbarkeit der gespeicherten GLB-Transformationen. Sie bestätigt **nicht**, dass die Anatomie dadurch fachlich korrekt artikuliert, unabhängig kalibriert oder klinisch vollständig ist. Eine negative Determinante kennzeichnet eine orientierungsumkehrende Transformation; sie darf nicht automatisch entfernt werden. Die originalen Node-/Mesh-Transformationen bleiben erhalten. Die Schädelquelle bleibt separat und nicht registriert.
 
 Die Geometrieprüfung ist außerdem keine vollständige Topologie-, Normalen-, Winding-, Selbstüberschneidungs- oder Oberflächenqualitätsprüfung. Ebenso ersetzt sie weder Landmarkenannotation noch die fachliche Prüfung der Gelenkpassung oder eine Registrierung gegenüber Human-Atlas.
+
+
+## 13. Nachtrag: distale Lage und Spiegelkopien der Tibia-/Fibula-/Talus-Quellen (09.12.2026)
+
+Die frühere Bezeichnung der beiden Tibia/Fibula-Schnittzeugen als **proximal tibiofibular** war anhand der tatsächlichen Quellkoordinaten nicht haltbar und wurde im Viewer sowie in den Boundary-Evidence-IDs korrigiert. Die Kandidaten heißen jetzt neutral **distaler Tibia/Fibula-Bereich – geometrischer Kandidat**. Der Auswahlbereich spricht von Mesh-Paaren, nicht von bestätigten Gelenkpaaren. Die Sprunggelenk-Kandidaten tragen ebenfalls die vorsichtige Bezeichnung „Sprunggelenkbereich · geometrischer Mesh-Kandidat“.
+
+### Lage im gemeinsamen Quell-Körperrahmen
+
+Die beiden Tibia-Grenzzyklen liegen bei Y = 0,075424 bis 0,090243 m. Die Tibia reicht in diesem GLB-Quellrahmen von Y = 0,075424 bis 0,434564 m; die Fibula von Y = 0,057020 bis 0,417085 m. Der Tibia/Fibula-Schnittzeuge liegt bei Y = 0,085754 m – rund **2,88 %** der Tibia-Y-Ausdehnung und **7,98 %** der Fibula-Y-Ausdehnung vom jeweils unteren (distalen) Ende. Die Oberkante der Tibia-Grenzschleife erreicht nur etwa **4,13 %** der Tibia-Y-Ausdehnung vom unteren Ende. Zum Vergleich reicht das Talus-Quellmesh bis Y = 0,085378 m. Die Kandidaten liegen daher im distalen, sprunggelenknahen Quellraum-Bereich und nicht am proximalen Knieende.
+
+Diese Prozentwerte beschreiben ausschließlich die Lage entlang der gespeicherten Y-Achse des vorhandenen aufrechten Körperreferenzrahmens. Sie sind keine anatomische Messung und klassifizieren weder eine Syndesmose noch eine Gelenkfläche.
+
+### Topologie der beiden Tibia-Grenzzyklen
+
+Für jede Seite wurden die Manifestdaten unabhängig nachgerechnet: **17 eindeutige POSITION-Punkte, 17 Kanten, ein zusammenhängender Kantenzyklus, Knotengrad 2 für jeden Punkt**. Die neu summierte Kantenlänge beträgt auf beiden Seiten exakt **0,1443061961807805 m** und stimmt ohne numerische Abweichung mit dem Evidence-Manifest überein. Alle 17 Kanten besitzen jeweils **genau ein inzidentes Dreieck**. Das ist ein geschlossener Zyklus im Randkanten-Graphen einer offenen Mesh-Grenze – keine geschlossene bzw. wasserdichte Knochenoberfläche. Die Klassifikation `closed-loop` bezeichnet hier nur die Zyklus-Topologie und darf nicht als geschlossene anatomische Fläche gelesen werden.
+
+### Quellenherkunft der linken/rechten Knochenpaare
+
+Die tatsächlichen GLB-Dateien wurden aus dem Branch dekodiert und ihre BIN/Draco-Payloads byteweise verglichen:
+
+| Paar | Linke GLB (Git-Blob-SHA-1) | Rechte GLB (Git-Blob-SHA-1) | Identischer BIN-Payload |
+|---|---|---|---:|
+| Tibia | `3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1` | `4224bd8f69d43a22bddffce4998630d68f73429a` | 2.800 Byte |
+| Fibula | `00ae5b0f862187a81e17e261bab2ae4d98bc1881` | `21a81f8463e3109e5838d1475d29721f1ef3ff71` | 1.500 Byte |
+| Talus | `9eccf72db22158a320fb350c2a61cd49ac55d8b4` | `619f480f1cacf4764c5303ea7e098f7cef9b5608` | 7.080 Byte |
+
+Für alle drei untersuchten Paare waren die BIN-Payloads auf 0 Byte genau identisch. Die linken Mesh-Nodes wenden `scale: [-1, 1, 1]` an; die rechten verwenden die Identitätstransformation. Beim linken Tibia-Root ist zusätzlich `mirrored_from_right: true` explizit vermerkt. Die linke Geometrie ist in diesen drei untersuchten Beispielen somit eine Spiegelkopie der rechten Referenz, kein unabhängiger linksseitiger Mesh-Datensatz. Diese Feststellung wird ausdrücklich **nicht** ungeprüft auf alle übrigen 179 Knochen übertragen.
+
+### Freigabegrenze
+
+Die IDs, Viewer-Beschriftungen und Browser-Erwartungen wurden umbenannt, damit die distalen Kandidaten nicht weiter als proximale Tibiofibular-Strukturen erscheinen. Die numerische Quellgeometrie, GLB-Dateien, Originaltransformationen und Schnittkoordinaten bleiben unverändert. Es wird keine anatomische Gelenkfläche, Syndesmose, Knorpelgrenze, Landmarke oder klinische Passung behauptet. Dafür fehlen unabhängig bestätigte anatomische Oberflächenkorrespondenzen und eine fachliche Prüfung am echten Modell.
