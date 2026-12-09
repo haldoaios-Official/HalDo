@@ -233,6 +233,16 @@ try{
   assert.equal(await personaButtons.count(),5);
   pass('Die eigenständige Jarvis-Oberfläche bietet fünf direkte Verbindungen zu HalDo AI, KI, Cyborg, Roboter und Hologramm.');
 
+  await page.locator('.hdj-root [data-jarvis-tab="settings"]').last().click();
+  const jarvisLanguage=page.locator('.hdj-root [data-jarvis-language]').last();
+  await jarvisLanguage.waitFor({state:'visible',timeout:10000});
+  assert.ok(await jarvisLanguage.locator('option').count()>=40);
+  await jarvisLanguage.selectOption('ckb-IQ');
+  await page.waitForFunction(()=>window.HalDo.AssistantCore.getLanguage()==='ckb-IQ'&&
+    window.HalDo.Store.get('haldo_universal_voicehub_v1',{}).language==='ckb-IQ'&&
+    window.HalDo.Store.get('master150_avatar_prefs_v1',{}).language==='ckb-IQ');
+  pass('Die Spracheinstellung in Jarvis selbst ändert denselben 40-Sprachen-Dialog und synchronisiert Voice Hub sowie Avatar/Voice Core.');
+
   await page.locator('.hdj-root [data-jarvis-tab="commands"]').last().click();
   const jarvisInput=page.locator('.hdj-root [data-jarvis-input]').last();
   await jarvisInput.waitFor({state:'visible',timeout:10000});
