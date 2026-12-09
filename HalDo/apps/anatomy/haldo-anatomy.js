@@ -4,6 +4,20 @@
   if(!H || H.__stabilization151) return;
   H.__stabilization151=true;
 
+  // Resolve every anatomy asset from the real script URL, not document.baseURI.
+  // The host may add a GitHub Pages /HalDo/ <base> after the shell has loaded;
+  // using document.baseURI would then produce inconsistent /HalDo/HalDo paths.
+  const anatomyRuntimeScript=document.getElementById('haldo-v151-stabilization-runtime')||document.currentScript;
+  const anatomyRuntimeDirectory=anatomyRuntimeScript?.src?new URL('.',anatomyRuntimeScript.src):null;
+  const anatomyAssetUrl=path=>{
+    if(!anatomyRuntimeDirectory)throw new Error('Die URL des HalDo-Anatomie-Runtimes ist nicht verfügbar.');
+    return new URL(path,anatomyRuntimeDirectory).href;
+  };
+  const anatomyRepositoryAssetUrl=path=>{
+    if(!anatomyRuntimeDirectory)throw new Error('Die URL des HalDo-Anatomie-Runtimes ist nicht verfügbar.');
+    return new URL('../../'+path,anatomyRuntimeDirectory).href;
+  };
+
   const esc151=value=>String(value==null?'':value)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -339,8 +353,8 @@
         const info=root.querySelector('[data-model-info]');
         if(info)info.textContent='Lade eine einzelne, quellengebundene C1-Teststruktur aus BodyParts3D 4.0. Das ist kein Ganzkörpermodell.';
         try{
-          const base=new URL('HalDo/apps/anatomy/models/human-atlas/',document.baseURI);
-          const adapterUrl=new URL('HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const base=new URL('models/human-atlas/',anatomyRuntimeDirectory);
+          const adapterUrl=anatomyAssetUrl('human-atlas-adapter.js');
           const adapter=await import(adapterUrl);
           const result=await adapter.loadHumanAtlasPart({
             manifestUrl:new URL('atlas.json',base).href,
@@ -388,7 +402,7 @@
         const select=root.querySelector('[data-human-atlas-system]');
         if(!select)return;
         try{
-          const adapterUrl=new URL('HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapterUrl=anatomyAssetUrl('human-atlas-adapter.js');
           const adapter=await import(adapterUrl);
           const systems=adapter.HUMAN_ATLAS_EDITIONS[edition]?.systems||[];
           select.innerHTML=systems.map(system=>'<option value="'+esc151(system)+'">'+esc151(system)+'</option>').join('');
@@ -557,9 +571,9 @@
         const info=root.querySelector('[data-model-info]');
         if(info)info.textContent='Das gepinnte Quellmanifest wird geprüft. Alle Mesh-Mitglieder des Organ-Konzepts werden über ihre tatsächlichen Quellsysteme geladen.';
         try{
-          const adapterUrl=new URL('HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapterUrl=anatomyAssetUrl('human-atlas-adapter.js');
           const adapter=await import(adapterUrl);
-          const integrityUrl=new URL('HalDo/models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
+          const integrityUrl=anatomyRepositoryAssetUrl('models/human-atlas/source-chunk-sha256.json');
           const integrityResponse=await fetch(integrityUrl,{cache:'no-cache',signal:controller.signal});
           if(!integrityResponse.ok)throw new Error('SHA-256-Prüfmanifest konnte nicht geladen werden ('+integrityResponse.status+').');
           const integrityManifest=await integrityResponse.json();
@@ -675,7 +689,7 @@
         state.atlasProfileBuild=build;
         updateAtlasProfileBuildUi({active:true,completed:0,total:15,message:'Prüfe die gepinnte Systemliste …',state:'running'});
         try{
-          const adapterUrl=new URL('HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapterUrl=anatomyAssetUrl('human-atlas-adapter.js');
           const adapter=await import(adapterUrl);
           const editionConfig=adapter.HUMAN_ATLAS_EDITIONS[edition];
           if(!editionConfig||!Array.isArray(editionConfig.systems)||!editionConfig.systems.length){
@@ -839,9 +853,9 @@
         const info=root.querySelector('[data-model-info]');
         if(info)info.textContent='Manifest, Quellrevision und SHA-256-Prüfsummen werden geprüft. Das ausgewählte System wird chunkweise geladen.';
         try{
-          const adapterUrl=new URL('HalDo/apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapterUrl=anatomyAssetUrl('human-atlas-adapter.js');
           const adapter=await import(adapterUrl);
-          const integrityUrl=new URL('HalDo/models/human-atlas/source-chunk-sha256.json',document.baseURI).href;
+          const integrityUrl=anatomyRepositoryAssetUrl('models/human-atlas/source-chunk-sha256.json');
           const integrityResponse=await fetch(integrityUrl,{cache:'no-cache',signal:controller.signal});
           if(!integrityResponse.ok)throw new Error('SHA-256-Prüfmanifest konnte nicht geladen werden ('+integrityResponse.status+').');
           const integrityManifest=await integrityResponse.json();
