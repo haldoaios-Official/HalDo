@@ -202,7 +202,7 @@ Damit ist die 20-Punkte-Kontur gerade **kein Nachweis für einen anatomisch frei
 Die Regression `scripts/test-anatomy-skeleton-browser.mjs` wurde um diese Nachweise erweitert: sieben vollständige Edge-connected Shells, 98-Flächen-Shell, 20/20 identische Randindex-Kanten, eindeutige geometrische Gegenkanten in den drei Nachbarshells, unterschiedliche POSITION-Indizes und höchstens (10^{-7}) m Endpunkt-Residual.
 
 **Lokale Reproduktion:** Die neue JavaScript-Prüflogik wurde gegen den exportierten JSON-Datensatz ausgeführt und bestand links wie rechts.  
-**GitHub-CI:** Die Folgeprüfung läuft im neuen [A–Z-Workflow #48426166958](https://github.com/haldoaios-Official/HalDo/actions/runs/48426166958). Bis der Schritt `Run assembled 179-part skeleton Chromium test` erfolgreich abgeschlossen ist, gilt die neue Nahtprüfung ausdrücklich noch nicht als CI-freigegeben.
+**GitHub-CI für Komponente 3:** Die Vollshell-/Nahtregression ist inzwischen im A–Z-Workflow [#48427018180](https://github.com/haldoaios-Official/HalDo/actions/runs/48427018180), Job 148743227618, Schritt 23 erfolgreich gelaufen. Der Log bestätigt die 98-Dreiecke-Shell sowie 20/20 geometrisch deckungsgleiche Gegenkanten auf beiden Seiten. Derselbe Job meldet außerdem "HalDo 3D Anatomy browser: 27/27 checks passed" und "HalDo assembled skeleton browser: all checks passed (179/179 GLBs)."
 
 **Visualisierte Vollmesh-Lage:** Die lokale, aus den 337 Positionspunkten und 500 Dreiecken erstellte Draufsicht zeigt den 98-Flächen-Shell (blau), Nachbarshells (grau) und den originalen 20-Kanten-Ring (rosa). Sie ist eine geometrische Quellraum-Projektion, keine anatomische Bildgebung.
 
@@ -223,3 +223,76 @@ Als zusätzliche lokale Geometrieprüfung wurde pro deckungsgleicher Kante der V
 | Paare mit Winkel über 90° | 20/20 |
 
 Alle 20 Flächenpaare laufen in dieser lokalen Querschnittsprüfung auf **entgegengesetzten Seiten** der geometrisch gemeinsamen Kante weiter; kein Paar zeigt beide dritten Vertices auf dieselbe Kantenseite. Das stützt die Interpretation einer zusammenpassenden, aber indexbasiert unverschweißten Mesh-Naht und spricht gegen eine bloße doppelte Überlagerung zweier Flächen auf derselben Seite. Es bleibt eine geometrische Nahtdiagnose und keine anatomische Klassifikation; diese zusätzliche Seitenprüfung ist als lokale Auswertung dokumentiert, nicht als separater CI-Grenzwert erzwungen.
+
+
+## 10. Vollständiges Sieben-Schalen-Nahtnetz der Tibia – 10.12.2026
+
+### 10.1 Datenbasis und Shell-Zuordnung
+Die aktuelle A–Z-Laufzeit-Evidenz aus Run [#48427018180](https://github.com/haldoaios-Official/HalDo/actions/runs/48427018180), Job 148743227618, Artifact 16344447935, wurde erneut ausgewertet. Sie enthält pro Tibia 337 Quell-POSITION-Einträge und 500 Dreiecke.
+
+Links und rechts zerfällt die indexbasierte Face-Adjacency exakt in sieben kantenverbundene Schalen:
+
+| Schale (Dreiecke) | 121 | 109 | 98 | 90 | 43 | 21 | 18 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Boundary-Loop (Kanten) | 31 | 35 | 20 | 36 | 17 | 11 | 10 |
+
+Jede der sieben inventarisierten Quellkonturen stimmt kantenweise exakt mit der vollständigen Randkontur genau einer dieser Schalen überein. Alle sieben Schleifen sind geschlossen; ihre Kantenanzahl beträgt in Komponentenreihenfolge 36, 35, 31, 20, 17, 11, 10.
+
+### 10.2 Alle sieben Konturen sind geometrisch gepaarte Segmentnähte
+Über alle sieben Shells gibt es 160 Randkanten-Einträge. Nach Vergleich der vollständigen XYZ-Endpunkte fallen sie zu genau **80 geometrischen Kantenpaaren** zusammen:
+- jedes geometrische Randsegment kommt exakt zweimal vor;
+- die beiden Kopien liegen jeweils in unterschiedlichen kantenverbundenen Shells;
+- jede Paarung verwendet unterschiedliche POSITION-Indizes;
+- maximaler Endpunkt-Residual in der exportierten Quelle: **0 m**;
+- keine unpaarige, mehrfach überlagerte oder wiederverwendete Randkante blieb übrig.
+
+Die 80 Paarungen verteilen sich auf diese Shell-Nachbarschaften:
+
+| Shell-Paar (Dreiecke) | Geometrische Kantenpaare |
+|---|---:|
+| 18 / 121 | 3 |
+| 18 / 21 | 3 |
+| 18 / 43 | 4 |
+| 21 / 43 | 3 |
+| 21 / 90 | 5 |
+| 43 / 90 | 1 |
+| 43 / 109 | 5 |
+| 43 / 121 | 4 |
+| 90 / 98 | 7 |
+| 90 / 109 | 15 |
+| 90 / 121 | 8 |
+| 98 / 109 | 6 |
+| 98 / 121 | 7 |
+| 109 / 121 | 9 |
+| **Summe** | **80** |
+
+Damit sind alle sieben inventarisierten Konturen technisch als nicht verschweißte, geometrisch zusammenfallende Shell-Grenzen belegt. Es gibt keinen Beleg dafür, sie als freie anatomische Ränder zu benennen.
+
+### 10.3 Koordinatenverschweißte Topologie – reine Prüfrekonstruktion
+Als Diagnose wurde eine separate Koordinaten-Weld-Rekonstruktion berechnet. Dabei wurde **kein** Quell-GLB verändert und kein Runtime-Mesh umgeschrieben. Auf beiden Seiten resultiert:
+- 252 eindeutige koordinatenbasierte Vertices,
+- 750 eindeutige Kanten,
+- 500 Dreiecke,
+- jede Kante mit genau zwei inzidenten Dreiecken,
+- ein zusammenhängender Face-Komplex mit allen 500 Dreiecken,
+- Euler-Charakteristik **2**,
+- jeder Vertex-Link ist genau ein geschlossener Zyklus,
+- 0 widersprüchliche gemeinsame Kantenorientierungen.
+
+Das ist ein geschlossener, zusammenhängender 2-Manifold-Nachweis für die **koordinatenverschweißte Prüfrekonstruktion** der Quell-Tibia. Die gespeicherten POSITION-Indizes bleiben im Original weiterhin in sieben getrennten Face-Shells organisiert. Die Rekonstruktion dient nur zum Nachweis der geometrischen Nahtkontinuität und ist keine Änderung am HalDo-Modell.
+
+### 10.4 Neue automatisierte Regression und Status
+Die Datei scripts/test-anatomy-skeleton-browser.mjs enthält jetzt zusätzlich auditCompleteTibiaSeamNetwork(side). Die neue Prüfung erzwingt:
+- alle sieben Shell-Größen und sieben Konturen;
+- die exakte Zuordnung jeder Quellkontur zu genau einer vollständigen Shell-Grenze;
+- 160 Boundary-Einträge als 80 eindeutige, exakt gepaarte geometrische Nahtkanten;
+- die gepinnte Verteilung der Shell-Nachbarschaften;
+- 252/750/500 bei Koordinaten-Weld;
+- Kantenvalenz 2, eine Face-Komponente, Euler 2, geschlossene Vertex-Links und konsistente Dreiecksorientierung.
+
+**Lokale Reproduktion:** node --check und der separate Node-Datensatztest gegen das CI-Artefakt bestanden links und rechts mit denselben Kennwerten.  
+**Neue GitHub-CI für diesen vollständigen Sieben-Schalen-Test:** Commit d6b7f0003555d698a19470bbbaefba51267acaa0. A–Z-Run [#48430162133](https://github.com/haldoaios-Official/HalDo/actions/runs/48430162133), Job 148754315830: bei letzter Abfrage Schritt 22 "Run 3D Anatomy Chromium and GLB integration test" **in progress**, Schritt 23 "Run assembled 179-part skeleton Chromium test" **pending**. Human-Atlas-Run [#48430162224](https://github.com/haldoaios-Official/HalDo/actions/runs/48430162224), Job 148754315237: Chromium-Schritt 9 **in progress**. Für diesen neuen Commit wird der Voll-Sieben-Schalen-Test erst nach erfolgreichem Schritt 23 als CI-bestätigt markiert.
+
+**Anatomische Klassifikation bleibt gesperrt.** Geprüft sind Quell-IDs, POSITION-Indizes, Dreiecke, Koordinaten, Shell-Nachbarschaften und Topologie; daraus folgt keine Validierung eines Tibiaplateaus, einer Knorpelgrenze oder anderer klinischer Strukturen.
+
+**Freigabestatus unverändert:** PR #99 bleibt Draft, offen und ungemergt. main blieb unangetastet.
