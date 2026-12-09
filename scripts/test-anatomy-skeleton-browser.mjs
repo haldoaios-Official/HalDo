@@ -275,8 +275,31 @@ try{
   'Every source boundary edge must have exactly one incident face in the decoded runtime mesh.');
  assert.ok(boundaryFaceAudit.records.every(item=>item.boundaryFaceAreaM2.min>0&&item.boundaryFaceNormalTurnDegrees.count>0),
   'Boundary face normals and areas must be computable from non-degenerate decoded source triangles.');
+ const bilateralBoundaryAudit=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&
+  window.__HALDO_ANATOMY_TEST_API__.runBilateralBoundaryComponentAudit());
+ assert.ok(bilateralBoundaryAudit,'Bilateral full-mesh and boundary-component audit hook must be available.');
+ assert.equal(bilateralBoundaryAudit.pairCount,2,'Tibia and talus bilateral source pairs must both be audited.');
+ assert.ok(bilateralBoundaryAudit.pairs.every(item=>item.leftCandidateComponentIndices.length===1&&item.rightCandidateComponentIndices.length===1),
+  'Each selected candidate boundary loop must resolve to exactly one connected component in its complete source primitive.');
+ assert.ok(bilateralBoundaryAudit.pairs.every(item=>item.fullMeshMirror.leftToRight.count>0&&item.fullMeshMirror.rightToLeft.count>0),
+  'Both full-mesh vertex clouds must be compared after sagittal reflection.');
+ assert.ok(bilateralBoundaryAudit.pairs.every(item=>item.leftBoundaryComponents>0&&item.rightBoundaryComponents>0),
+  'Both source primitives must expose enumerated boundary components.');
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
+ const bilateralBoundaryAuditPath=path.join(boundaryVisualEvidenceDirectory,'bilateral-boundary-component-audit.json');
+ await fs.writeFile(bilateralBoundaryAuditPath,JSON.stringify(bilateralBoundaryAudit,null,2)+'\n','utf8');
+ const bilateralBoundaryAuditStat=await fs.stat(bilateralBoundaryAuditPath);
+ assert.ok(bilateralBoundaryAuditStat.size>1024,'The complete bilateral component comparison must be saved as JSON evidence.');
+ console.log('PASS Bilateral boundary audit: '+JSON.stringify(bilateralBoundaryAudit.pairs.map(item=>({
+  pair:item.leftAssetId+' / '+item.rightAssetId,
+  fullMeshMirror:item.fullMeshMirror,
+  leftCandidateComponentIndices:item.leftCandidateComponentIndices,
+  rightCandidateComponentIndices:item.rightCandidateComponentIndices,
+  leftComponents:item.leftComponents.map(c=>({edges:c.edgeCount,vertices:c.vertexCount,closed:c.closedLoop})),
+  rightComponents:item.rightComponents.map(c=>({edges:c.edgeCount,vertices:c.vertexCount,closed:c.closedLoop})),
+  bestComponentPair:item.componentPairMirrorScores[0]
+ }))));
  const boundaryFaceAuditPath=path.join(boundaryVisualEvidenceDirectory,'boundary-face-adjacency-audit.json');
  await fs.writeFile(boundaryFaceAuditPath,JSON.stringify(boundaryFaceAudit,null,2)+'\n','utf8');
  const boundaryFaceAuditStat=await fs.stat(boundaryFaceAuditPath);
