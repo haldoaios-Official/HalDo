@@ -79,6 +79,14 @@
 
       function cleanupViewer(){
         if(!viewer)return;
+        // Switching tabs or closing the viewer must invalidate any in-flight
+        // profile builder before its request controller is aborted. This keeps
+        // an asynchronous build from continuing against a disposed scene.
+        if(viewer.atlasProfileBuild?.active){
+          viewer.atlasProfileBuild.cancelled=true;
+          viewer.atlasProfileBuildToken=(viewer.atlasProfileBuildToken||0)+1;
+        }
+        viewer.atlasLoadToken=(viewer.atlasLoadToken||0)+1;
         viewer.disposed=true;
         if(viewer.frame)cancelAnimationFrame(viewer.frame);
         if(viewer.resizeObserver)viewer.resizeObserver.disconnect();
