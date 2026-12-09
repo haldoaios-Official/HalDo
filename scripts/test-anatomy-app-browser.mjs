@@ -298,11 +298,17 @@ try {
   const respiratoryLayer = root.locator('[data-atlas-layer-toggle="respiratory"]');
   assert.equal(await respiratoryLayer.isChecked(),true);
   await urinaryLayer.uncheck();
-  await page.waitForFunction(() => document.querySelector('.hdx-root')?.dataset.atlasLayerVisibleCount==='1',null,{timeout:5000});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    return roots.length>0&&roots[roots.length-1].dataset.atlasLayerVisibleCount==='1';
+  },null,{timeout:5000});
   assert.equal(await urinaryLayer.isChecked(),false,
     'A source system can be hidden without disposing the other layer.');
   await urinaryLayer.check();
-  await page.waitForFunction(() => document.querySelector('.hdx-root')?.dataset.atlasLayerVisibleCount==='2',null,{timeout:5000});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    return roots.length>0&&roots[roots.length-1].dataset.atlasLayerVisibleCount==='2';
+  },null,{timeout:5000});
   console.log('PASS Same-edition urinary and respiratory systems coexist in one source-frame body assembly and can be independently hidden/restored.');
 
   // Extend real viewer coverage beyond urinary/skeletal: these organ systems
