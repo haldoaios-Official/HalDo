@@ -958,7 +958,30 @@ try {
   const coldRoot=coldPage.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
-  await coldRoot.locator('[data-anatomy-view] canvas').waitFor({state:'attached',timeout:15000});
+  try{
+    await coldRoot.locator('[data-anatomy-view] canvas').waitFor({state:'attached',timeout:15000});
+  }catch(error){
+    const diagnostics=await coldRoot.evaluate(root=>{
+      const host=root.querySelector('[data-anatomy-view]');
+      const status=host?.querySelector('[data-anatomy-status]');
+      const rect=host?.getBoundingClientRect();
+      return {
+        canvasCount:host?.querySelectorAll('canvas').length??0,
+        hostConnected:!!host?.isConnected,
+        hostWidth:rect?.width??null,
+        hostHeight:rect?.height??null,
+        statusText:status?.textContent??null,
+        statusClass:status?.className??null,
+        threeRevision:window.THREE?.REVISION??null,
+        hasWebGLRenderer:typeof window.THREE?.WebGLRenderer==='function',
+        hasOrbitControls:typeof window.THREE?.OrbitControls==='function',
+        hasGLTFLoader:typeof window.THREE?.GLTFLoader==='function',
+        hasDRACOLoader:typeof window.THREE?.DRACOLoader==='function',
+        rootCount:document.querySelectorAll('.hdx-root').length
+      };
+    });
+    throw new Error('Cold-start single-model viewer canvas was not mounted: '+JSON.stringify(diagnostics)+'; '+(error?.message||error));
+  }
   assert.equal(await coldRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
     'A fresh viewer must start without any already assembled Human-Atlas system layers.');
   assert.equal(await coldRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
