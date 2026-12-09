@@ -1849,8 +1849,8 @@ assert.equal(boundaryEvidence.units,'meters');
 assert.equal(boundaryEvidence.records.length,4,
   'The source-pinned boundary coordinate evidence manifest must contain exactly four audited components.');
 const boundaryCandidateIds={
-  left_tibia:'left-proximal-tibiofibular-candidate',
-  right_tibia:'right-proximal-tibiofibular-candidate',
+  left_tibia:'left-distal-tibia-fibula-region-candidate',
+  right_tibia:'right-distal-tibia-fibula-region-candidate',
   left_talus:'left-ankle-candidate',
   right_talus:'right-ankle-candidate'
 };
