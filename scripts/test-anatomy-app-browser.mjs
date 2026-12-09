@@ -392,6 +392,34 @@ try {
   // Six systems were loaded earlier by focused viewer tests; the builder must
   // validate those same-frame layers and load every missing system itself.
   const profileBuildButton = root.locator('[data-human-atlas-build-male]');
+  const femaleProfileButton = root.locator('[data-human-atlas-build-female]');
+  const profileButtonGeometry=await root.evaluate(element=>{
+    const male=element.querySelector('[data-human-atlas-build-male]');
+    const female=element.querySelector('[data-human-atlas-build-female]');
+    if(!male||!female)throw new Error('Both source-edition profile buttons must exist.');
+    const a=male.getBoundingClientRect(),b=female.getBoundingClientRect();
+    const centerHit=(button,rect)=>{
+      const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+      return hit===button||button.contains(hit);
+    };
+    return {
+      male:{left:a.left,right:a.right,top:a.top,bottom:a.bottom},
+      female:{left:b.left,right:b.right,top:b.top,bottom:b.bottom},
+      maleCenterOwnsHit:centerHit(male,a),
+      femaleCenterOwnsHit:centerHit(female,b)
+    };
+  });
+  const profileButtonsSeparated=
+    profileButtonGeometry.male.right<=profileButtonGeometry.female.left||
+    profileButtonGeometry.female.right<=profileButtonGeometry.male.left||
+    profileButtonGeometry.male.bottom<=profileButtonGeometry.female.top||
+    profileButtonGeometry.female.bottom<=profileButtonGeometry.male.top;
+  assert.ok(profileButtonsSeparated,
+    'Male and female profile controls must not overlap: '+JSON.stringify(profileButtonGeometry));
+  assert.equal(profileButtonGeometry.maleCenterOwnsHit,true,
+    'The male profile button must own its pointer hit target.');
+  assert.equal(profileButtonGeometry.femaleCenterOwnsHit,true,
+    'The female profile button must own its pointer hit target.');
   await profileBuildButton.click();
   await page.waitForFunction(() => {
     const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
@@ -404,7 +432,9 @@ try {
   assert.equal(await root.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15,
     'The profile progress bar must finish at all 15 source systems.');
   assert.equal(await profileBuildButton.isDisabled(),false,
-    'The builder control must be available again after completion.');
+    'The male builder control must be available again after completion.');
+  assert.equal(await femaleProfileButton.isDisabled(),false,
+    'The female builder control must be available again after male completion.');
   assert.match(await root.locator('[data-model-info]').innerText(),/15 von 15 Quellsysteme/);
   // Acceptance gate for one assembled male body: skin, skeleton, muscle and
   // organ systems must coexist in the same pinned source edition, with no
