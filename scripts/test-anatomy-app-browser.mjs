@@ -845,6 +845,8 @@ try {
     const overlay=document.getElementById('haldo-v161-welcome');
     return !overlay || overlay.classList.contains('h161-leaving');
   },null,{timeout:5000});
+  const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
+  await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
   const coldRoot=coldPage.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
