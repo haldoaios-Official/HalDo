@@ -27,6 +27,8 @@ const errors=[];
 const checks=[];
 function pass(message){checks.push(message);console.log('PASS '+message);}
 async function dismissWelcome(page){
+  // Let the one-shot delayed global startup welcome appear before checking it.
+  await page.waitForTimeout(350);
   const welcome=page.locator('#haldo-v161-welcome');
   if(await welcome.count()){
     const primary=welcome.locator('.h161-button');
