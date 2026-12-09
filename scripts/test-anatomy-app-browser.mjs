@@ -882,6 +882,13 @@ try {
   const coldContext = await browser.newContext({viewport:{width:1440,height:1000}});
   const coldPage = await coldContext.newPage();
   coldPage.on('pageerror', error => errors.push('cold-start: '+error.message));
+  coldPage.on('console', message => {
+    if(message.type()==='error')consoleErrors.push('cold-start: '+message.text());
+  });
+  coldPage.on('requestfailed', request => requestFailures.push({
+    url:request.url(),
+    error:request.failure()?.errorText||'unknown cold-start request failure'
+  }));
   // Force the cold browser context through the shared CDN fallback path:
   // block the shell's first-choice core and extension URLs, then require the
   // Anatomy runtime to restore the complete pinned r128 API from alternatives.
@@ -934,7 +941,35 @@ try {
   },null,{timeout:5000});
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
-  await coldSkeletonRoot.locator('.hsa-stage canvas').waitFor({state:'attached',timeout:45000});
+  await coldPage.waitForFunction(() => {
+    const roots=Array.from(document.querySelectorAll('.hsa-root'));
+    const active=roots[roots.length-1];
+    const stage=active?.querySelector('.hsa-stage');
+    const status=active?.querySelector('[data-hsa-status]');
+    return !!(stage?.isConnected && (stage.querySelector('canvas') ||
+      /Three\.js nicht verfügbar|3D-Viewer-Initialisierung fehlgeschlagen|Katalogfehler/.test(status?.textContent||'')));
+  },null,{timeout:90000});
+  const coldRendererDiagnostics=await coldSkeletonRoot.evaluate(root=>{
+    const stage=root.querySelector('.hsa-stage');
+    const status=root.querySelector('[data-hsa-status]');
+    const progress=root.querySelector('[data-hsa-progress]');
+    const rect=stage?.getBoundingClientRect();
+    return {
+      canvasCount:stage?.querySelectorAll('canvas').length||0,
+      stageConnected:!!stage?.isConnected,
+      stageSize:rect?{width:rect.width,height:rect.height}:null,
+      status:status?.textContent||null,
+      progress:progress?.textContent||null,
+      threeRevision:window.THREE?.REVISION||null,
+      hasWebGLRenderer:typeof window.THREE?.WebGLRenderer==='function',
+      hasOrbitControls:typeof window.THREE?.OrbitControls==='function',
+      hasGLTFLoader:typeof window.THREE?.GLTFLoader==='function',
+      hasDRACOLoader:typeof window.THREE?.DRACOLoader==='function'
+    };
+  });
+  assert.ok(coldRendererDiagnostics.canvasCount>=1,
+    'Cold-start skeleton viewer must mount its WebGL canvas. Diagnostics: '+
+    JSON.stringify({...coldRendererDiagnostics,consoleErrors,requestFailures:requestFailures.slice(-12)}));
   await coldPage.waitForFunction(()=>!!(window.THREE&&String(window.THREE.REVISION)==='128'&&
     window.THREE.WebGLRenderer&&window.THREE.OrbitControls&&window.THREE.GLTFLoader&&window.THREE.DRACOLoader),
     null,{timeout:30000});
