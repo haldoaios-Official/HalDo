@@ -40,6 +40,7 @@ let maxBoundsOvershoot = 0;
 let worstBoundsPart = null;
 const BOUNDS_TOLERANCE = 0.0001;
 const digestReport = [];
+const manifestByEdition = new Map();
 
 for (const edition of EDITIONS) {
   const manifestBytes = await fetchBytes(ROOT + edition.manifest, edition.sex + ' manifest');
@@ -47,6 +48,7 @@ for (const edition of EDITIONS) {
   const validation = validateHumanAtlasManifest(manifest, { edition: edition.sex });
   assert.equal(validation.valid, true, edition.sex + ' manifest invalid: ' + validation.errors.slice(0, 20).join('; '));
   assert.equal(manifest.chunks.length, 15, edition.sex + ' must contain 15 source chunks');
+  manifestByEdition.set(edition.sex, manifest);
 
   const editionReport = { edition: edition.sex, revision: REVISION, chunks: [] };
   const expectedEdition = integrityManifest.editions[edition.sex];
@@ -128,6 +130,73 @@ for (const edition of EDITIONS) {
   }
   digestReport.push(editionReport);
 }
+
+// Coarse female knee laterality/source-frame screen. These AABBs are useful
+// for rejecting gross side/coordinate mistakes, but intersection of bounding
+// boxes is NOT proof that the actual triangle surfaces contact or articulate.
+const femaleManifest = manifestByEdition.get('female');
+assert.ok(femaleManifest, 'The female manifest must be available for the knee bounds screen.');
+const femalePartsById = new Map(femaleManifest.parts.map(part => [part.id, part]));
+function sourceBoundsIntersect(a, b) {
+  for (let axis = 0; axis < 3; axis += 1) {
+    if (Math.min(a.bounds[1][axis], b.bounds[1][axis]) <=
+        Math.max(a.bounds[0][axis], b.bounds[0][axis])) return false;
+  }
+  return true;
+}
+const femaleKneeBoundsGroups = [
+  {
+    side: 'right',
+    softIds: [
+      'HRAF0904','HRAF0905','HRAF0906','HRAF0907','HRAF0908','HRAF0909',
+      'HRAF0910','HRAF0913','HRAF0914','HRAF0922','HRAF0923','HRAF0924',
+      'HRAF0925','HRAF0926'
+    ],
+    boneIds: ['HRAF0911','HRAF0927','HRAF0928','HRAF0929'],
+    oppositeBoneIds: ['HRAF0937','HRAF0953','HRAF0954','HRAF0955']
+  },
+  {
+    side: 'left',
+    softIds: [
+      'HRAF0930','HRAF0931','HRAF0932','HRAF0933','HRAF0934','HRAF0935',
+      'HRAF0936','HRAF0939','HRAF0940','HRAF0941','HRAF0942','HRAF0943',
+      'HRAF0945','HRAF0946'
+    ],
+    boneIds: ['HRAF0937','HRAF0953','HRAF0954','HRAF0955'],
+    oppositeBoneIds: ['HRAF0911','HRAF0927','HRAF0928','HRAF0929']
+  }
+];
+let femaleKneeBoundsPartsChecked = 0;
+const femaleKneeBoundsReport = [];
+for (const group of femaleKneeBoundsGroups) {
+  const bones = group.boneIds.map(id => {
+    const part = femalePartsById.get(id);
+    assert.ok(part, 'Female ' + group.side + ' knee bone source ID missing: ' + id);
+    assert.equal(part.system, 'skeletal', 'Female knee bone ' + id + ' must come from the skeletal system.');
+    return part;
+  });
+  const oppositeBones = group.oppositeBoneIds.map(id => {
+    const part = femalePartsById.get(id);
+    assert.ok(part, 'Opposite-side female knee bone source ID missing: ' + id);
+    return part;
+  });
+  for (const id of group.softIds) {
+    const softPart = femalePartsById.get(id);
+    assert.ok(softPart, 'Female ' + group.side + ' knee soft-tissue source ID missing: ' + id);
+    assert.equal(softPart.system, 'connective', 'Female knee part ' + id + ' must come from the connective system.');
+    const sameSideHits = bones.filter(bone => sourceBoundsIntersect(softPart, bone)).map(bone => bone.id);
+    const oppositeSideHits = oppositeBones.filter(bone => sourceBoundsIntersect(softPart, bone)).map(bone => bone.id);
+    assert.ok(sameSideHits.length > 0,
+      'Female ' + group.side + ' knee part ' + id + ' must overlap at least one same-side knee-bone source bounds envelope.');
+    assert.deepEqual(oppositeSideHits, [],
+      'Female ' + group.side + ' knee part ' + id + ' must not overlap opposite-side knee-bone source bounds envelopes.');
+    femaleKneeBoundsReport.push({ side: group.side, partId: id, sameSideBoneBounds: sameSideHits, oppositeSideBoneBounds: oppositeSideHits });
+    femaleKneeBoundsPartsChecked += 1;
+  }
+}
+assert.equal(femaleKneeBoundsPartsChecked, 28, 'All 28 female knee connective parts must pass the same/opposite-side bounds screen.');
+console.log('Female knee source-bounds screen: PASS (' + femaleKneeBoundsPartsChecked + '/28 connective parts overlap one or more ipsilateral femur/tibia/fibula/patella bounds and none overlap contralateral bone bounds).');
+console.log('LIMIT: AABB overlap is only a coarse source-frame laterality screen; it does not prove triangle-surface contact, articulation, or clinical anatomical validity.');
 
 assert.equal(totalChunks, 30, 'Exactly 30 raw/gzip chunk pairs must be audited');
 assert.equal(integrityManifest.verification.rawChunkCount, 30);
