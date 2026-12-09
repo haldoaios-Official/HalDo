@@ -250,6 +250,8 @@ function mount(root){
   root.dataset.hsaBoundaryCameraFocusIds='[]';
   root.dataset.hsaBoundaryCameraFocusTarget='';
   root.dataset.hsaBoundaryCameraPlaneNormal='';
+  root.dataset.hsaBoundaryCameraPlaneMaxResidual='0';
+  root.dataset.hsaBoundaryCameraPlaneRmsResidual='0';
   root.dataset.hsaBoundaryCameraFocusDirection='';
   root.dataset.hsaBoundaryCameraPlaneNormalAlignment='0';
   if(boundaryFocusButton){
@@ -288,18 +290,61 @@ function mount(root){
   var previousTarget=state.controls?state.controls.target.clone():new THREE.Vector3();
   var direction=state.camera.position.clone().sub(previousTarget);
   if(direction.lengthSq()<1e-8)direction.set(0,0,1);else direction.normalize();
-  var planeNormal=null,bestPlaneArea=0;
+  var planeNormal=null,planeMaxResidual=0,planeRmsResidual=0;
   if(focusIds.length===1&&focusPoints.length>=3){
-   for(var aIndex=0;aIndex<focusPoints.length-2;aIndex++)for(var bIndex=aIndex+1;bIndex<focusPoints.length-1;bIndex++)for(var cIndex=bIndex+1;cIndex<focusPoints.length;cIndex++){
-    var ab=focusPoints[bIndex].clone().sub(focusPoints[aIndex]);
-    var ac=focusPoints[cIndex].clone().sub(focusPoints[aIndex]);
-    var candidateNormal=new THREE.Vector3().crossVectors(ab,ac);
-    var candidateArea=candidateNormal.lengthSq();
-    if(candidateArea>bestPlaneArea){bestPlaneArea=candidateArea;planeNormal=candidateNormal;}
+   var markerCentroid=new THREE.Vector3();
+   focusPoints.forEach(function(point){markerCentroid.add(point);});
+   markerCentroid.multiplyScalar(1/focusPoints.length);
+   var covariance=[[0,0,0],[0,0,0],[0,0,0]];
+   focusPoints.forEach(function(point){
+    var delta=point.clone().sub(markerCentroid),values=[delta.x,delta.y,delta.z];
+    for(var row=0;row<3;row++)for(var column=row;column<3;column++)
+     covariance[row][column]+=values[row]*values[column];
+   });
+   covariance[1][0]=covariance[0][1];covariance[2][0]=covariance[0][2];covariance[2][1]=covariance[1][2];
+   var eigenvectors=[[1,0,0],[0,1,0],[0,0,1]];
+   for(var sweep=0;sweep<32;sweep++){
+    var pivotP=0,pivotQ=1,maxOffDiagonal=Math.abs(covariance[0][1]);
+    [[0,2],[1,2]].forEach(function(pair){
+     var magnitude=Math.abs(covariance[pair[0]][pair[1]]);
+     if(magnitude>maxOffDiagonal){maxOffDiagonal=magnitude;pivotP=pair[0];pivotQ=pair[1];}
+    });
+    if(maxOffDiagonal<1e-18)break;
+    var pp=covariance[pivotP][pivotP],qq=covariance[pivotQ][pivotQ],pq=covariance[pivotP][pivotQ];
+    if(Math.abs(pq)<1e-24)break;
+    var tau=(qq-pp)/(2*pq);
+    var tangent=(tau>=0?1:-1)/(Math.abs(tau)+Math.sqrt(1+tau*tau));
+    var cosine=1/Math.sqrt(1+tangent*tangent),sine=tangent*cosine;
+    covariance[pivotP][pivotP]=pp-tangent*pq;
+    covariance[pivotQ][pivotQ]=qq+tangent*pq;
+    covariance[pivotP][pivotQ]=0;covariance[pivotQ][pivotP]=0;
+    for(var axis=0;axis<3;axis++)if(axis!==pivotP&&axis!==pivotQ){
+     var axisP=covariance[axis][pivotP],axisQ=covariance[axis][pivotQ];
+     covariance[axis][pivotP]=cosine*axisP-sine*axisQ;
+     covariance[pivotP][axis]=covariance[axis][pivotP];
+     covariance[axis][pivotQ]=sine*axisP+cosine*axisQ;
+     covariance[pivotQ][axis]=covariance[axis][pivotQ];
+    }
+    for(var eigenRow=0;eigenRow<3;eigenRow++){
+     var vectorP=eigenvectors[eigenRow][pivotP],vectorQ=eigenvectors[eigenRow][pivotQ];
+     eigenvectors[eigenRow][pivotP]=cosine*vectorP-sine*vectorQ;
+     eigenvectors[eigenRow][pivotQ]=sine*vectorP+cosine*vectorQ;
+    }
    }
-   if(planeNormal&&bestPlaneArea>1e-12){
+   var smallestEigenAxis=0;
+   for(var eigenAxis=1;eigenAxis<3;eigenAxis++)
+    if(covariance[eigenAxis][eigenAxis]<covariance[smallestEigenAxis][smallestEigenAxis])smallestEigenAxis=eigenAxis;
+   planeNormal=new THREE.Vector3(eigenvectors[0][smallestEigenAxis],eigenvectors[1][smallestEigenAxis],eigenvectors[2][smallestEigenAxis]);
+   if(planeNormal.lengthSq()>1e-12){
     planeNormal.normalize();
     if(planeNormal.dot(direction)<0)planeNormal.negate();
+    var residualSquareSum=0;
+    focusPoints.forEach(function(point){
+     var residual=point.clone().sub(markerCentroid).dot(planeNormal);
+     planeMaxResidual=Math.max(planeMaxResidual,Math.abs(residual));
+     residualSquareSum+=residual*residual;
+    });
+    planeRmsResidual=Math.sqrt(residualSquareSum/focusPoints.length);
     direction.copy(planeNormal);
    }else planeNormal=null;
   }
@@ -329,6 +374,8 @@ function mount(root){
   root.dataset.hsaBoundaryCameraFocusIds=JSON.stringify(focusIds);
   root.dataset.hsaBoundaryCameraFocusTarget=JSON.stringify(center.toArray());
   root.dataset.hsaBoundaryCameraPlaneNormal=planeNormal?JSON.stringify(planeNormal.toArray()):'';
+  root.dataset.hsaBoundaryCameraPlaneMaxResidual=String(planeMaxResidual);
+  root.dataset.hsaBoundaryCameraPlaneRmsResidual=String(planeRmsResidual);
   root.dataset.hsaBoundaryCameraFocusDirection=JSON.stringify(appliedDirection.toArray());
   root.dataset.hsaBoundaryCameraPlaneNormalAlignment=planeNormal?String(appliedDirection.dot(planeNormal)):'0';
   root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
