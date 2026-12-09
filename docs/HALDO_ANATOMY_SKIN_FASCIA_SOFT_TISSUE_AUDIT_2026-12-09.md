@@ -117,6 +117,23 @@ Im separaten `donor-muscle`-System erscheinen `VHF0037` und `VHF0075` als Tensor
 
 Die Manifestnamen und Quellkonzept-IDs werden nicht zu einer eigenen weiblichen Ganzkörper-Muskulatur umetikettiert. Die Quellgruppe kodiert auch keine vollständige standardisierte oberflächlich/mittel/tief-Schichtklassifikation.
 
+### Männliche, namensbasierte Tiefen-/intrinsische Muskelkandidaten (61 Mesh-Parts)
+
+Die folgende Auswahl ist eine **Namens-/Quellinventur**, keine automatisch vom Manifest vergebene Tiefenschicht. Alle 61 IDs gehören zur männlichen `muscular`-Gruppe und sind Teil des bereits dekodierten Quell-Audits. Ihre individuelle Browser-Isolation, genaue regionale Lage und Überlagerungsreihenfolge müssen noch gesondert geprüft werden.
+
+| Anatomische Kandidatengruppe | Anzahl Meshes | Quell-IDs (Original) | Beispiele aus den Manifestnamen |
+|---|---:|---|---|
+| Tiefe Nacken-/Rückenmuskeln | 14 | `FJ1538`, `FJ1538M`, `FJ1539`, `FJ1539M`, `FJ1540`, `FJ1540M`, `FJ1549`, `FJ1549M`, `FJ1550`, `FJ1550M`, `FJ1552`, `FJ1552M`, `FJ1553`, `FJ1553M` | Semispinalis capitis/cervicis/thoracis, Interspinales, Intertransversarii |
+| Tiefe Unterarmmuskeln | 6 | `FJ1497`, `FJ1497M`, `FJ1503`, `FJ1503M`, `FJ1505`, `FJ1505M` | Flexor digitorum profundus, Pronator quadratus, Supinator |
+| Tiefe Hüft-/Becken-/Beckenboden-Kandidaten | 17 | `FJ1416`, `FJ1416M`, `FJ1417`, `FJ1417M`, `FJ1426`, `FJ1426M`, `FJ1432`, `FJ1432M`, `FJ1453M`, `FJ1457M`, `FJ1458M`, `FJ2544`, `FJ2545`, `FJ2546`, `FJ2549`, `FJ2550`, `FJ2551` | Gemellus superior/inferior, Obturator internus, Quadratus femoris, Iliococcygeus, Pubococcygeus, Puborectalis |
+| Tiefe Unterschenkelkandidaten | 4 | `FJ1415`, `FJ1415M`, `FJ1430`, `FJ1430M` | Flexor hallucis longus, Popliteus |
+| Intrinsische Fußmuskeln | 14 | `FJ1383`, `FJ1383M`, `FJ1384`, `FJ1384M`, `FJ1385`, `FJ1385M`, `FJ1386`, `FJ1386M`, `FJ1387`, `FJ1387M`, `FJ1388`, `FJ1388M`, `FJ1389`, `FJ1389M` | Vier Lumbricales und drei Plantar-Interossei je Seite |
+| Tiefe Thoraxmuskeln | 4 | `FJ1454`, `FJ1454M`, `FJ1461`, `FJ1461M` | Innermost intercostal, Transversus thoracis |
+| Intrinsische Handmuskeln | 2 | `FJ1510`, `FJ1510M` | Set of lumbricals of right/left hand |
+| **Summe** | **61** | **61 eindeutig im männlichen Manifest enthaltene IDs** | **Ausgewählte tiefe bzw. intrinsische Kandidatengruppen** |
+
+**Prüfstatus:** Quelle + Mesh technisch geprüft (über den globalen 3.454-Part-Decode); konkrete Schichtzuordnung, Einzelmesh-Auswahl im Browser, Kontakt-/Überdeckungsprüfung und fachliche Regionalabnahme **offen**. Die Auswahl ist ausdrücklich nicht die vollständige tiefe Muskulatur und begründet keine Aussage, dass alle 402 Muskeln in Tiefenschichten klassifiziert wären.
+
 **Status tiefe Muskulatur:** männliche Muskelgruppe vorhanden und technisch ladbar; Schicht-/Regionalabnahme offen. weibliche Eigenquelle unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
 
 ## 7. Gelenke, Knorpel, Bänder – gefundene Teilbereiche
