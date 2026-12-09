@@ -207,3 +207,19 @@ Die Regression `scripts/test-anatomy-skeleton-browser.mjs` wurde um diese Nachwe
 **Visualisierte Vollmesh-Lage:** Die lokale, aus den 337 Positionspunkten und 500 Dreiecken erstellte Draufsicht zeigt den 98-Flächen-Shell (blau), Nachbarshells (grau) und den originalen 20-Kanten-Ring (rosa). Sie ist eine geometrische Quellraum-Projektion, keine anatomische Bildgebung.
 
 **Freigabestatus unverändert:** PR #99 bleibt Draft. `main` wurde nicht verändert.
+
+
+### 9.4.1 Liegen die beiden Flächen auf unterschiedlichen Seiten der Nahtkante?
+
+Als zusätzliche lokale Geometrieprüfung wurde pro deckungsgleicher Kante der Vektor vom Kantenmittelpunkt zum jeweils dritten Dreiecksvertex genommen und seine Kanten-parallele Komponente entfernt. Der Winkel zwischen diesen beiden verbleibenden Richtungen beschreibt, ob die zwei angrenzenden Flächen beiderseits der gemeinsamen Kante weiterlaufen oder in dieselbe Seite zeigen.
+
+| Kennwert | Ergebnis über 20 Kantenpaare |
+|---|---:|
+| Anzahl | 20 |
+| Minimum | 124,901° |
+| Median | 163,205° |
+| Mittelwert | 160,266° |
+| Maximum | 179,888° |
+| Paare mit Winkel über 90° | 20/20 |
+
+Alle 20 Flächenpaare laufen in dieser lokalen Querschnittsprüfung auf **entgegengesetzten Seiten** der geometrisch gemeinsamen Kante weiter; kein Paar zeigt beide dritten Vertices auf dieselbe Kantenseite. Das stützt die Interpretation einer zusammenpassenden, aber indexbasiert unverschweißten Mesh-Naht und spricht gegen eine bloße doppelte Überlagerung zweier Flächen auf derselben Seite. Es bleibt eine geometrische Nahtdiagnose und keine anatomische Klassifikation; diese zusätzliche Seitenprüfung ist als lokale Auswertung dokumentiert, nicht als separater CI-Grenzwert erzwungen.
