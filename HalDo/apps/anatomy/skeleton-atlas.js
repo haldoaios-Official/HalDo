@@ -1195,7 +1195,10 @@ function mount(root){
          coordinates:boundaryPositionVertices.map(function(vertex){return vertex.sourceFrameCoordinate;})
         };
        }),
-       vertices:vertices};
+       vertices:vertices,
+       triangles:triangleRecords.map(function(triangle){return {
+        triangleIndex:triangle.triangleIndex,positionIndices:triangle.positionIndices.slice()
+       };})};
      };
      var nearest=function(source,target){
       var distances=source.map(function(point){
@@ -1246,6 +1249,10 @@ function mount(root){
        fullMeshMirror:fullMeshMirror,
        leftSourceFrameBoundsM:left.sourceFrameBoundsM,
        rightSourceFrameBoundsM:right.sourceFrameBoundsM,
+       leftSourceFrameVertices:left.vertices,
+       rightSourceFrameVertices:right.vertices,
+       leftSourceTriangles:left.triangles,
+       rightSourceTriangles:right.triangles,
        leftComponents:left.components.map(function(component){return {
         componentIndex:component.componentIndex,edgeCount:component.edgeCount,vertexCount:component.vertexCount,
         closedLoop:component.closedLoop,perimeterM:component.perimeterM,
