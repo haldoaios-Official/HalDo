@@ -27,6 +27,7 @@
   var currentLanguage = DEFAULT_LANGUAGE;
   var initialized = false;
   var syncingLanguage = false;
+  var compatibilitySynced = false;
   var observer = null;
 
   function validLanguage(value) {
@@ -180,23 +181,29 @@
     var next = localeFromLegacy(locale);
     if (!next) return { ok:false, status:'unsupported-language', language:currentLanguage };
     if (!safeStoreSet(STORE_KEY, { language: next, source: String(options.source || 'assistant-core') })) {
+      refreshLanguageSelects(false);
+      try {
+        H.Toast && typeof H.Toast.show === 'function' &&
+          H.Toast.show('Die gemeinsame HalDo-Sprache konnte nicht gespeichert werden. Die bisherige Sprache bleibt aktiv.', 3200, 'error');
+      } catch (_) {}
       return { ok:false, status:'write-failed', language:currentLanguage, languageCount:LANGUAGES.length };
     }
     currentLanguage = next;
-    var compatibilitySynced = syncLegacyPreferences(next);
+    compatibilitySynced = syncLegacyPreferences(next);
     if (H.VoiceCore && typeof H.VoiceCore.setConfig === 'function' && options.source !== 'voice-core-ui') {
       try { H.VoiceCore.setConfig({ language: next }); } catch (error) {
         console.warn('[HalDo Assistant Core] Voice Core language sync failed:', error);
       }
     }
-    if (H.VoiceHub && typeof H.VoiceHub.setLanguage === 'function') {
-      try { H.VoiceHub.setLanguage(next); } catch (error) {
-        console.warn('[HalDo Assistant Core] Voice Hub language sync failed:', error);
-      }
-    }
     updateUiLocale(next);
     refreshLanguageSelects(false);
     notifyLanguageChanged(next, options.source);
+    if (!compatibilitySynced) {
+      try {
+        H.Toast && typeof H.Toast.show === 'function' &&
+          H.Toast.show('Die gemeinsame Sprache ist gespeichert; einzelne ältere Spracheinstellungen konnten nicht gespiegelt werden.', 3600, 'warning');
+      } catch (_) {}
+    }
     return {
       ok:true,
       status:compatibilitySynced ? 'saved' : 'saved-with-compatibility-warning',
@@ -265,7 +272,7 @@
     } catch (_) {}
     return {
       version:'1.0.0',
-      language:{ locale:currentLanguage, available:LANGUAGES.length, matchingBrowserVoices:voices },
+      language:{ locale:currentLanguage, available:LANGUAGES.length, matchingBrowserVoices:voices, compatibilitySynced:compatibilitySynced },
       integrations:{
         voiceHub:!!(H.VoiceHub && typeof H.VoiceHub.process === 'function' && typeof H.VoiceHub.speak === 'function'),
         jarvis:!!(H.Jarvis && typeof H.Jarvis.execute === 'function' && typeof H.Jarvis.open === 'function'),
@@ -443,9 +450,6 @@
     safeStoreSet(STORE_KEY, { language:currentLanguage, source:'migration' });
     if (H.VoiceCore && typeof H.VoiceCore.setConfig === 'function') {
       try { H.VoiceCore.setConfig({ language:currentLanguage }); } catch (_) {}
-    }
-    if (H.VoiceHub && typeof H.VoiceHub.setLanguage === 'function') {
-      try { H.VoiceHub.setLanguage(currentLanguage); } catch (_) {}
     }
     updateUiLocale(currentLanguage);
     refreshLanguageSelects(false);
