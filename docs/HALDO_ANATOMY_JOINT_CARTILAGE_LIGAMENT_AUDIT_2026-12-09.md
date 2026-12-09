@@ -109,6 +109,25 @@ Die Verteilung umfasst Kehlkopf-/Nasenknorpel und 14 Rippenknorpel-Teile. Daraus
 
 **Einordnung:** Diese 20 Namen umfassen okuläre Aufhänge-/Check-Ligamente, Plantarbänder, Handgelenk-Retinacula sowie Hals-/Kehlkopf-Bänder. Sie sind nicht pauschal als vollständiger Bandapparat aller Gelenke zu verstehen.
 
+### Männliche Knie-Quelle – vorhandene Knochen, fehlende explizite Knie-Weichteilnamen
+
+Die männliche Manifest-Namenssuche nach `knee`, `meniscus`, `articular cartilage`, `cruciate` und `collateral ligament` findet **keinen expliziten Eintrag**. Das bedeutet nicht, dass die Rohgeometrie keine anatomisch relevanten Flächen enthält; es bedeutet, dass in diesem Manifest keine entsprechend benannten Knie-Band-/Meniskus-/Gelenkknorpel-Parts als eigene Quell-IDs nachgewiesen sind.
+
+Die vier großen knöchernen Referenzen pro Seite sind jedoch vorhanden:
+
+| Quell-ID | Name | Konzept-ID | System | Chunk |
+|---|---|---|---|---:|
+| `FJ3365` | Right femur | `FMA24474` | skeletal | 13 |
+| `FJ3387` | Right tibia | `FMA24477` | skeletal | 13 |
+| `FJ3366` | Right fibula | `FMA24480` | skeletal | 13 |
+| `FJ3381` | Right patella | `FMA24486` | skeletal | 13 |
+| `FJ3259` | Left femur | `FMA24475` | skeletal | 12 |
+| `FJ3282` | Left tibia | `FMA24478` | skeletal | 12 |
+| `FJ3260` | Left fibula | `FMA24481` | skeletal | 12 |
+| `FJ3275` | Left patella | `FMA24487` | skeletal | 12 |
+
+Als zusätzliche bandähnliche Struktur sind die Tractus-iliotibiales-Parts `FJ1423 / FMA58776` rechts und `FJ1423M / FMA58777` links im Skeletal-System benannt. Das ersetzt keine Knie-Kollateral-/Kreuzbänder, Menisken oder Gelenkknorpelflächen.
+
 ### Weitere Sehnen
 
 | Quell-ID | Name | Konzept-ID | System | Chunk | Vertices | Dreiecke | Prüfstatus |
@@ -152,6 +171,44 @@ Zusätzlich finden sich im Connective-System u. a. interossäre Membranen, Raphe
 | `HRAF0943` | Medial epicondylar enthesis (left) | `HRA:medial_epicondylar_enthesis_L` | connective | 11 | 35 | 45  Mesh dekodiert und Bounds geprüft; gezielte Chromium-Auswahl/Isolation noch offen |
 | `HRAF0945` | Medial perichondular surface (left) | `HRA:medial_perichondular_surface_L` | connective | 11 | 43 | 64  Mesh dekodiert und Bounds geprüft; gezielte Chromium-Auswahl/Isolation noch offen |
 | `HRAF0946` | Articular cartilage of knee (left) | `HRA:articular_cartilage_of_knee_L` | connective | 11 | 253 | 288  Mesh dekodiert und Bounds geprüft; gezielte Chromium-Auswahl/Isolation noch offen |
+
+### Zugehörige weibliche Knie-Knochen und Kondylen-Referenzen
+
+Die weibliche HRA-Quelle enthält im selben gepinnten weiblichen Quellmanifest die zugehörigen Knochen- und Kondylen-Parts:
+
+| Quell-ID | Name | Konzept-ID | System | Chunk |
+|---|---|---|---|---:|
+| `HRAF0911` | Femur (right) | `HRA:femur_R` | skeletal | 11 |
+| `HRAF0915` | Medial condyle of right femur superior | `HRA:medial_condyle_of_right_femur_sup` | skeletal | 11 |
+| `HRAF0916` | Lateral condyle of femur superior (right) | `HRA:lateral_condyle_of_femur_sup_R` | skeletal | 11 |
+| `HRAF0917` | Medial condyle of right femur inferior | `HRA:medial_condyle_of_right_femur_inf` | skeletal | 11 |
+| `HRAF0918` | Lateral condyle of femur inferior (right) | `HRA:lateral_condyle_of_femur_inf_R` | skeletal | 11 |
+| `HRAF0919` | Lateral condyle of femur frontal (right) | `HRA:lateral_condyle_of_femur_frontal_R` | skeletal | 11 |
+| `HRAF0920` | Distal most point of medial condyle (right) | `HRA:distal_most_point_of_medial_condyle_R` | skeletal | 11 |
+| `HRAF0927` | Tibia (right) | `HRA:tibia_R` | skeletal | 11 |
+| `HRAF0928` | Fibula (right) | `HRA:fibula_R` | skeletal | 11 |
+| `HRAF0929` | Patella (right) | `HRA:patella_R` | skeletal | 11 |
+| `HRAF0937` | Femur (left) | `HRA:femur_L` | skeletal | 11 |
+| `HRAF0947` | Medial condyle of left femur inferior | `HRA:medial_condyle_of_left_femur_inf` | skeletal | 11 |
+| `HRAF0948` | Lateral condyle of femur inferior (left) | `HRA:lateral_condyle_of_femur_inf_L` | skeletal | 11 |
+| `HRAF0949` | Lateral condyle of femur frontal (left) | `HRA:lateral_condyle_of_femur_frontal_L` | skeletal | 11 |
+| `HRAF0950` | Distal most point of medial condyle (left) | `HRA:distal_most_point_of_medial_condyle_L` | skeletal | 11 |
+| `HRAF0951` | Lateral condyle of femur superior (left) | `HRA:lateral_condyle_of_femur_sup_L` | skeletal | 11 |
+| `HRAF0952` | Medial condyle of left femur superior | `HRA:medial_condyle_of_left_femur_sup` | skeletal | 11 |
+| `HRAF0953` | Patella (left) | `HRA:patella_L` | skeletal | 11 |
+| `HRAF0954` | Tibia (left) | `HRA:tibia_L` | skeletal | 11 |
+| `HRAF0955` | Fibula (left) | `HRA:fibula_L` | skeletal | 11 |
+
+### Erste Koordinaten-/Seitigkeitsprüfung anhand der Bounds
+
+Ein AABB-Vorfilter auf den Quell-Bounds des gepinnten weiblichen Manifests ergab:
+- Alle **28/28** Knie-Connective-Parts überlappen mindestens eine Bounds-Hülle des gleichseitigen Femurs, der Tibia, Fibula oder Patella.
+- **0/28** überlappen die Bounds-Hüllen der gegenüberliegenden Seite.
+- Die Bounds der 3.454 Teile werden im Quell-Audit außerdem gegen die dekodierten Positionsdaten geprüft.
+
+Ein wiederholbarer Assert für diesen Vorfilter wurde in `scripts/audit-human-atlas-chunks.mjs` ergänzt. Der zugehörige GitHub-Actions-Lauf muss noch erfolgreich sein, bevor der Assert als CI-Nachweis gilt.
+
+**Grenze:** Ein AABB-Schnitt zeigt nur, dass sich die räumlichen Hüllboxen überschneiden. Er beweist weder Dreiecksflächenkontakt, korrekte Bandansätze, Knorpeldicke, freie Gelenkbewegung noch klinische Anatomiequalität. Für diese Fragen braucht es exakte Oberflächen-/Abstandsprüfungen und fachliche Abnahme.
 
 **Gruppierung der 28 Knie-Datensätze:**
 - 12 benannte Knie-/Kollateral-/Kreuz-/Patellarbänder (je 6 je Seite)
