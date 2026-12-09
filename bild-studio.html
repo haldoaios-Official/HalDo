@@ -193,6 +193,7 @@ select{cursor:pointer}
     if (chip) chip.className = "status-chip offline";
   }
   function cloudInit() { setCloudChip(); return false; }
+  cloudInit(); // Set the truthful local-only status during startup.
 
   function setStatus(text) { document.getElementById("status").textContent = text; }
 
