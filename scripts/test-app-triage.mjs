@@ -35,15 +35,15 @@ assert.notEqual(baseBlockEnd, -1);
 const baseIds = [...html.slice(baseBlockStart, baseBlockEnd).matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
 const dynamicIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','fitness'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
-assert.equal(liveRegistryIds.size, 91);
+assert.equal(liveRegistryIds.size, 92);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
-assert.equal(missingRegistryIds.length, 43);
+assert.equal(missingRegistryIds.length, 42);
 
 const records = triage.records;
-assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
+assert.equal(records.length, 42, 'Every unresolved A-Z ID must have an individual triage record');
 const ids = records.map((record) => record.id);
 assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),

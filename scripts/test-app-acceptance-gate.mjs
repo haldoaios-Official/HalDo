@@ -44,12 +44,12 @@ assert.equal(new Set(baseIds).size, 72);
 
 const dynamicRegistryIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','fitness'
 ];
 assert.ok(center.includes("id: 'system-center'"));
 const registryIds = [...baseIds, ...dynamicRegistryIds, 'system-center'];
-assert.equal(registryIds.length, 91);
-assert.equal(new Set(registryIds).size, 91);
+assert.equal(registryIds.length, 92);
+assert.equal(new Set(registryIds).size, 92);
 
 const categoryBlock = sourceBlock(html, 'const categoryApps = {', '\n  };', 'A-Z map');
 const categoryEntries = [...categoryBlock.matchAll(/\b([A-Z])\s*:\s*\[([^\]]*)\]/g)];
@@ -80,7 +80,7 @@ assert.equal(new Set(configuredIds).size, 134);
 const registrySet = new Set(registryIds);
 const missingRegistryRefs = configuredIds.filter((id) => !registrySet.has(id));
 const registryWithoutCategory = registryIds.filter((id) => !configuredIds.includes(id));
-assert.equal(missingRegistryRefs.length, 43);
+assert.equal(missingRegistryRefs.length, 42);
 assert.equal(registryWithoutCategory.length, 0);
 
 const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key) => [
@@ -89,8 +89,8 @@ const renderedByCategory = Object.fromEntries(Object.keys(categoryMap).map((key)
 ]));
 const renderedPlacements = Object.values(renderedByCategory).flat();
 const renderedUniqueApps = [...new Set(renderedPlacements)];
-assert.equal(renderedPlacements.length, 91);
-assert.equal(renderedUniqueApps.length, 91);
+assert.equal(renderedPlacements.length, 92);
+assert.equal(renderedUniqueApps.length, 92);
 
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
@@ -147,7 +147,7 @@ for (const record of evidence) {
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
 assert.equal(partial, 3);
-assert.equal(registryIds.length - partial, 88);
+assert.equal(registryIds.length - partial, 89);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));

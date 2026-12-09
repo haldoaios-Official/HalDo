@@ -431,3 +431,11 @@ Der GLB-JSON-Chunk wurde für sechs Dateien ausgelesen und wird im vorhandenen A
 - die männliche `left_coxal.glb`-Stichprobe dokumentiert `mirrored_from_right: true`.
 
 Der Befund bleibt auf die sechs Proben begrenzt. Die übrigen 531 GLBs sind nicht im JSON-Chunk geprüft; die Geometrie-/Draco-Payload wurde nicht dekodiert. Das weibliche Profil bleibt nicht unabhängig validiert; Neonate bleibt nicht bereitgestellt. Kein neues Koordinaten- oder Anatomie-Release wird hieraus abgeleitet.
+
+## 23. Fitness – extrahiertes Modul und Registry-Konsistenz (09.12.2026)
+
+Die bisher inline implementierte Fitness-App wird nach `HalDo/apps/fitness/haldo-fitness.js` verschoben. Der Haupt-Shell-Launcher behält `fitness`; das neue Modul wird genau einmal geladen und registriert die ID nur, falls sie noch fehlt. Der vorhandene A–Z-Eintrag D wird weiterverwendet.
+
+**Kandidaten-Inventar:** 92 Registry-Apps, 134 eindeutige A–Z-IDs, 92 sichtbare Apps, 42 noch nicht registrierte Planverweise und 0 registrierte Apps ohne Kategorie. Das Fitness-Modul übernimmt ältere `haldo_fitness_v1`-Einträge, bewahrt die Originaldaten als Sicherheitskopie und bietet lokale Trainings-, Schritt-, Wasser- und Gewichtsdokumentation sowie JSON-/CSV-Export.
+
+**Abgrenzung:** Schritte und Wasser sind manuelle Werte; es gibt keine Sensor-/Wearable-Anbindung. Der BMI ist ein reiner Rechenwert. Daten werden lokal im aktuellen Browserprofil gespeichert. Ohne eigene vollständige Abnahme-Evidenz bleibt Fitness **Nicht nachgewiesen** und wird nicht als fertige App gezählt.

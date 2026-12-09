@@ -151,12 +151,12 @@ try {
   });
   assert.deepEqual(liveCategoryAudit, {
     categories:26,
-    renderedPlacements:91,
-    renderedUniqueApps:91,
+    renderedPlacements:92,
+    renderedUniqueApps:92,
     renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:0
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('A–Z-Ansicht: 91 sichtbare Platzierungen / 91 Apps / 0 unzugeordnete Registry-Apps; 43 geplante/verwaiste Rohverweise werden nicht angezeigt.');
+  pass('A–Z-Ansicht: 92 sichtbare Platzierungen / 92 Apps / 0 unzugeordnete Registry-Apps; 42 geplante/verwaiste Rohverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
@@ -191,7 +191,7 @@ try {
       'The UI must use the derived acceptance status for ' + appId);
   }
   const categorySummaryText = await center.locator('.hsc-acceptance-summary article').nth(3).innerText();
-  for (const value of ['43','0','91']) {
+  for (const value of ['42','0','92']) {
     assert.ok(categorySummaryText.includes(value),
       'Quality gate must show configured and rendered A-Z metrics including ' + value + ': ' + categorySummaryText);
   }

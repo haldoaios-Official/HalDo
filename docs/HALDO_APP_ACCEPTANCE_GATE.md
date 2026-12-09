@@ -328,3 +328,9 @@ Die Browserprüfung liegt in `scripts/test-gallery-browser.mjs` und wird durch `
 **Datengrenze:** Die Bilddateien bleiben in IndexedDB im lokalen Browserprofil. Sie werden nicht an HalDo-Server übertragen und sind nicht automatisch auf anderen Geräten verfügbar. Das ist eine lokale Foto-Bibliothek, kein Cloud-Backup.
 
 Die Änderung befindet sich zunächst im Feature-Branch. Sie gilt erst nach erfolgreichen CI-Läufen, Merge und erfolgreichem Pages-Deployment als Teil des veröffentlichten `main`.
+
+## 18. Fitness-Modul – kanonische Laufzeitintegration (09.12.2026)
+
+Die Fitness-Implementierung wird aus dem Inline-Block in `index.html` nach `HalDo/apps/fitness/haldo-fitness.js` extrahiert. Die stabile Registry-ID `fitness` und Kategorie D bleiben erhalten. Der Kandidatenstand umfasst **92 Registry-Apps**, **134 A–Z-Primär-IDs**, **92 sichtbare Apps**, **42 nicht registrierte A–Z-Planverweise** und **0 registrierte Apps ohne Kategorie**.
+
+Der Modultest prüft Trainingseinträge, manuelle Schritte-/Wassererfassung, Gewichtsverlauf, BMI-Rechenwert mit Hinweis, lokale Persistenz, Legacy-Migration und JSON-/CSV-Export. Fitness erhält weiterhin **keinen** `partial`- oder `accepted`-Eintrag in `app-acceptance-evidence.json`; ohne alle neun Release-Gates bleibt der Status **Nicht nachgewiesen**. Schritte und Wasser sind keine Sensor-/Wearable-Messungen, der BMI ist keine Diagnose und die Daten bleiben lokal im Browserprofil.
