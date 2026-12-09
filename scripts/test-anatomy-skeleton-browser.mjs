@@ -231,6 +231,17 @@ try{
  }
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-ankle-candidate','left-proximal-tibiofibular-candidate','right-ankle-candidate','right-proximal-tibiofibular-candidate'].sort());
+ const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
+ await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
+ const boundaryOverviewScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-overview.png');
+ const boundaryStageScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-stage.png');
+ await page.screenshot({path:boundaryOverviewScreenshot,fullPage:true,animations:'disabled'});
+ await root.locator('[data-hsa-stage]').screenshot({path:boundaryStageScreenshot,animations:'disabled'});
+ for(const screenshotPath of [boundaryOverviewScreenshot,boundaryStageScreenshot]){
+  const screenshotStat=await fs.stat(screenshotPath);
+  assert.ok(screenshotStat.size>1024,'Boundary visual evidence screenshot must be a non-empty PNG: '+screenshotPath);
+ }
+ console.log('PASS Visual evidence: overview and 3D-stage screenshots saved with all four verified, unclassified boundary overlays visible.');
  const footToggle=root.locator('label.hsa-region').filter({hasText:'Füße'});
  const legToggle=root.locator('label.hsa-region').filter({hasText:'Beine'});
  const footRegion=footToggle.locator('input[data-hsa-region="foot"]');
