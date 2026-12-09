@@ -232,8 +232,46 @@ try{
   const personaButtons=page.locator('.hdj-root [data-open-persona]');
   assert.equal(await personaButtons.count(),5);
   pass('Die eigenständige Jarvis-Oberfläche bietet fünf direkte Verbindungen zu HalDo AI, KI, Cyborg, Roboter und Hologramm.');
-  pass('Die zentrale Assistant API öffnet die eigenständige HalDo Jarvis AI Pro Max App.');
 
+  await page.locator('.hdj-root [data-jarvis-tab="commands"]').last().click();
+  const jarvisInput=page.locator('.hdj-root [data-jarvis-input]').last();
+  await jarvisInput.waitFor({state:'visible',timeout:10000});
+  await jarvisInput.focus();
+  await page.evaluate(()=>{
+    const previous=window.SpeechRecognition;
+    window.__haldoOriginalSpeechRecognition=previous;
+    window.SpeechRecognition=function(){
+      this.start=function(){
+        const recognition=this;
+        setTimeout(()=>{
+          if(typeof recognition.onstart==='function')recognition.onstart();
+          const alternative={transcript:'HalDo Diktat Test'};
+          const result=[alternative];
+          result.isFinal=true;
+          if(typeof recognition.onresult==='function')recognition.onresult({resultIndex:0,results:[result]});
+          if(typeof recognition.onend==='function')recognition.onend();
+        },0);
+      };
+      this.stop=function(){if(typeof this.onend==='function')this.onend();};
+      this.abort=function(){if(typeof this.onend==='function')this.onend();};
+    };
+    window.HalDo.VoiceHub.dictate();
+  });
+  await page.waitForFunction(()=>{
+    const input=document.querySelector('.hdj-root [data-jarvis-input]');
+    return input&&input.value==='HalDo Diktat Test';
+  },null,{timeout:10000});
+  const dictationState=await page.evaluate(()=>{
+    const active=window.HalDo.VoiceHub.getState();
+    if(typeof window.__haldoOriginalSpeechRecognition==='undefined')delete window.SpeechRecognition;
+    else window.SpeechRecognition=window.__haldoOriginalSpeechRecognition;
+    delete window.__haldoOriginalSpeechRecognition;
+    return {dictation:active.dictation,mode:active.mode};
+  });
+  assert.equal(dictationState.dictation,false);
+  pass('Der ausdrückliche Diktatmodus schreibt den erkannten Text in das aktive Jarvis-Eingabefeld und wird nicht als Jarvis-Steuerbefehl fehlinterpretiert.');
+
+  pass('Die zentrale Assistant API öffnet die eigenständige HalDo Jarvis AI Pro Max App.');
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im gemeinsamen Assistant-/Sprachablauf.');
   console.log('HalDo shared Assistant Core Chromium: '+checks.length+'/'+checks.length+' checks passed.');
