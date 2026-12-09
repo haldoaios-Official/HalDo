@@ -19,10 +19,10 @@
 
 | Referenz | Quell-ID | Konzept-ID | Chunk | Vertices | Dreiecke | Quell-Bounds X / Y / Z (m) | Status |
 |---|---|---|---:|---:|---:|---|---|
-| Adult male / BodyParts3D 4.0 | `FJ2810` | `FMA7163` | 10 | 22.902 | 44.744 | X −0,334119…0,332825; Y ≈0…1,719471; Z −0,145248…0,146783 | Quelle + Mesh technisch geprüft; Einzelmesh im gemeinsamen männlichen Profil auswählbar |
-| Adult female / HRA v1.10 | `HRAF0003` | `HRA:skin` | 0 | 29.338 | 58.672 | X −0,480847…0,480847; Y ≈0…1,657778; Z −0,225867…0,101239 | Quelle + Mesh technisch geprüft; weibliche Profil-/Gruppenladung geprüft; gezielte Sicht-/Ausrichtungsabnahme mit allen Layern offen |
+| Adult male / BodyParts3D 4.0 | `FJ2810` | `FMA7163` | 10 | 22.902 | 44.744 | X −0,334119…0,332825; Y ≈0…1,719471; Z −0,145248…0,146783 | Quelle + Mesh technisch geprüft; Chromium: Original-ID im zusammengebauten 15-System-Profil gefunden und ausgewählt; individuelle Isolation und sichtbare Oberflächenabnahme offen |
+| Adult female / HRA v1.10 | `HRAF0003` | `HRA:skin` | 0 | 29.338 | 58.672 | X −0,480847…0,480847; Y ≈0…1,657778; Z −0,225867…0,101239 | Quelle + Mesh technisch geprüft; Chromium: Original-ID im 17-Gruppen-Basisprofil bei sichtbaren Layern gefunden und ausgewählt; individuelle Isolation und genaue Oberflächen-/Ausrichtungsabnahme offen |
 
-**Ergebnis:** Beide gepinnten Quellen enthalten ein großes Hautoberflächen-Mesh mit Ganzkörper-Bounds. Für das männliche Profil liegt zusätzlich der Browsernachweis der Auswahl von `FJ2810` zusammen mit den 15 System-Layern vor. Für das weibliche Profil ist die Integumentary-Gruppe ladbar; die gesonderte Prüfung, dass `HRAF0003` sichtbar und geometrisch korrekt mit allen gleichzeitig geladenen weiblichen Referenzgruppen liegt, steht noch aus.
+**Ergebnis:** Beide gepinnten Quellen enthalten ein großes Hautoberflächen-Mesh mit Ganzkörper-Bounds. Der Chromium-Lauf `48400348597` bestätigt `FJ2810` als auswählbar im männlichen 15-System-Profil sowie `HRAF0003` als auswählbar im weiblichen 17-Gruppen-Basisprofil, während die Profil-Layer sichtbar waren. Noch offen bleiben die individuelle Isolation und ein belastbarer visueller/oberflächengeometrischer Nachweis der korrekten Passung der weiblichen Haut zu allen gleichzeitig geladenen Referenzgruppen.
 
 Die Bounds belegen die räumliche Ausdehnung des Meshes, nicht die klinische Qualität der Oberfläche, die korrekte Passung zu jeder darunterliegenden Struktur oder eine validierte Registrierung zwischen männlicher und weiblicher Edition.
 
@@ -67,7 +67,7 @@ Das weibliche Manifest enthält 20 Einträge in `integumentary`:
 | `HRAF0018` | Mammary lobes (right) | `HRA:mammary_lobes_R` | 1 | 8.906 | 18.108 | Brustregion |
 | `HRAF0019` | Suspensory ligaments (right) | `HRA:suspensory_ligaments_R` | 1 | 5.689 | 11.370 | Brustregion |
 
-**Ergebnis Unterhaut:** Die IDs `HRAF0000–HRAF0002` belegen drei lokal begrenzte abdominale Unterhaut-Fettgewebe-Meshes. Die beiden `Fat`-Meshes `HRAF0004` und `HRAF0012` sind zusätzliche regionale Fettgewebe-Referenzen. Das ist kein durchgehendes Ganzkörper-Subkutis-/Hypodermis-Modell und kein Nachweis einer vollständigen Haut-Unterhaut-Faszien-Schichtung.
+**Ergebnis Unterhaut:** Die IDs `HRAF0000–HRAF0002` belegen drei lokal begrenzte abdominale Unterhaut-Fettgewebe-Meshes. Der Chromium-Lauf `48400348597` fand und isolierte jedes dieser drei Original-Meshes einzeln; anschließend wurden alle 17 weiblichen Basis-Layer wiederhergestellt. Die beiden `Fat`-Meshes `HRAF0004` und `HRAF0012` sind zusätzliche regionale Fettgewebe-Referenzen. Das ist kein durchgehendes Ganzkörper-Subkutis-/Hypodermis-Modell und kein Nachweis einer vollständigen Haut-Unterhaut-Faszien-Schichtung.
 
 ## 5. Faszien und Bindegewebe – keine Gleichsetzung mit einem vollständigen Fasziennetz
 
@@ -80,13 +80,13 @@ Das Manifest führt 40 Teile in `connective`. Ein Namensabgleich auf `fascia` fi
 | `FJ1438` | Right tensor fasciae latae | `FMA22425` | 1 |
 | `FJ1438M` | Left tensor fasciae latae | `FMA22426` | 1 |
 
-Die Quellgruppe enthält außerdem konkrete Bänder, Sehnen, Membranen, Raphe und weitere Bindegewebsstrukturen. Beispiele sind `FJ1392/FJ1392M` (interosseöse Membran des Unterschenkels), `FJ1476/FJ1476M` (interosseöse Membran des Unterarms), `FJ1405/FJ1405M` (Achillessehne/Calcanealsehne) und `FJ1424/FJ1424M` (langes Plantarband). Diese Einzelstrukturen sind kein zusammenhängendes Fasziennetz.
+Die Quellgruppe enthält außerdem konkrete Bänder, Sehnen, Membranen, Raphe und weitere Bindegewebsstrukturen. Beispiele sind `FJ1392/FJ1392M` (interosseöse Membran des Unterschenkels), `FJ1476/FJ1476M` (interosseöse Membran des Unterarms), `FJ1405/FJ1405M` (Achillessehne/Calcanealsehne) und `FJ1424/FJ1424M` (langes Plantarband). Die zwei im Manifest ausdrücklich als Tensor fasciae latae benannten Teile `FJ1438/FJ1438M` wurden im Chromium-Lauf `48400348597` im aktiven 40-Mesh-Connective-System einzeln gefunden und isoliert; danach wurden alle 15 männlichen System-Layer wiederhergestellt. Diese Einzelstrukturen sind kein zusammenhängendes Fasziennetz.
 
 ### Adult female
 
 Die HRA-Gruppe `connective` enthält 76 Meshes. Die im Manifest eindeutig benannten Schwerpunkte sind Bandscheiben und Nucleus-pulposus-Teile sowie Kniebänder, Menisken, Enthesen und perichondrale bzw. artikuläre Oberflächen. Ein allgemeines, durchgehendes oberflächliches oder tiefes Faszienblatt ist in den Part-Namen nicht ausgewiesen.
 
-Im separaten `donor-muscle`-System erscheinen `VHF0037` und `VHF0075` als Tensor fasciae latae links/rechts. Das sind Herkunfts- und Muskelspender-Meshes, kein eigenständiger Nachweis einer flächigen weiblichen Faszienhülle.
+Im separaten `donor-muscle`-System erscheinen `VHF0037` und `VHF0075` als Tensor fasciae latae links/rechts. Der Chromium-Lauf `48400348597` fand beide Original-IDs im 76-Mesh-Donor-Muskel-System, isolierte sie einzeln und stellte danach die 17 weiblichen Basis-Layer wieder her. Das sind Herkunfts- und Muskelspender-Meshes, kein eigenständiger Nachweis einer flächigen weiblichen Faszienhülle.
 
 **Status Faszien:** Einzelne bindegewebige Strukturen sind vorhanden und technisch im Quellmanifest erfasst. Eine systematische Schichtinventur für oberflächliche Faszie, tiefe Faszie, Organfaszien und regionale Faszienverbindungen ist **offen**. Das Wort `connective` darf nicht als Synonym für „vollständige Faszien“ verwendet werden.
 
@@ -134,7 +134,7 @@ Die folgende Auswahl ist eine **Namens-/Quellinventur**, keine automatisch vom M
 
 **Prüfstatus:** Quelle + Mesh technisch geprüft (über den globalen 3.454-Part-Decode); konkrete Schichtzuordnung, Einzelmesh-Auswahl im Browser, Kontakt-/Überdeckungsprüfung und fachliche Regionalabnahme **offen**. Die Auswahl ist ausdrücklich nicht die vollständige tiefe Muskulatur und begründet keine Aussage, dass alle 402 Muskeln in Tiefenschichten klassifiziert wären.
 
-**Status tiefe Muskulatur:** männliche Muskelgruppe vorhanden und technisch ladbar; Schicht-/Regionalabnahme offen. weibliche Eigenquelle unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
+**Status tiefe Muskulatur:** Die 61 oben gelisteten männlichen Kandidaten sind im gepinnten Manifest als Original-IDs vorhanden und im Gesamt-Quellaudit dekodiert. Sie wurden noch nicht einzeln im Browser isoliert oder fachlich als Tiefenschichten abgenommen. Die weibliche Eigenquelle ist unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
 
 ## 7. Gelenke, Knorpel, Bänder – gefundene Teilbereiche
 
@@ -161,7 +161,7 @@ Der vorhandene Quell-Audit `scripts/audit-human-atlas-chunks.mjs` dekodiert die 
 - Roh-/Gzip-Chunk-Längen und byte-identische Dekompression,
 - SHA-256-Digests der gepinnten Chunk-Dateien.
 
-Der dokumentierte Lauf zählt 2.234 männliche und 1.220 weibliche Quell-Meshes. Die Chromium-Profiltests belegen das Laden der 15 männlichen Systeme sowie der weiblichen Basis-/Herkunftsgruppen. Der männliche kombinierte Profiltest hat die Auswahl des Haut-Meshes `FJ2810` gemeinsam mit den System-Layern nachgewiesen.
+Der dokumentierte Lauf `48400348597` zählt 2.234 männliche und 1.220 weibliche Basisprofil-Meshes; der Quell-Audit dekodiert außerdem das vollständige Inventar von 3.454 Meshes. Chromium belegt die Auswahl der Haut-IDs `FJ2810/HRAF0003`, die Einzelisolation von `FJ1438/FJ1438M`, `HRAF0000–HRAF0002` und `VHF0037/VHF0075` sowie die Wiederherstellung der vollständigen 15/17 Profil-Layer. Diese Aussagen betreffen die Browserinteraktion und nicht die anatomische Vollständigkeit oder Oberflächenpassung.
 
 **Nicht durch diese Nachweise bewiesen:** vollständige Faszien-/Subkutis-Abdeckung, korrekte weibliche Hautausrichtung bei gleichzeitig sichtbaren Layern, vollständige tiefe Muskelschichten, Vollständigkeit sämtlicher Gelenke, klinische Anatomiequalität oder die Registrierung zwischen den getrennten männlichen und weiblichen Koordinatenräumen.
 
