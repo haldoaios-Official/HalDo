@@ -972,7 +972,16 @@ function mount(root){
       var item=edgeIncidence.get(key);return item?item.triangles.length:0;
      });
      var oneRingAreas=oneRingFaces.map(function(face){return face.areaM2;});
-     var oneRingNormalTurns=normalTurns.slice();
+     var oneRingTriangleSet=new Set(oneRingFaces.map(function(face){return face.triangleIndex;}));
+     var oneRingFaceMap=new Map(oneRingFaces.map(function(face){return [face.triangleIndex,face];}));
+     var oneRingSharedEdgeNormalTurns=[];
+     edgeIncidence.forEach(function(item){
+      if(item.triangles.length!==2||!oneRingTriangleSet.has(item.triangles[0])||!oneRingTriangleSet.has(item.triangles[1]))return;
+      var left=oneRingFaceMap.get(item.triangles[0]),right=oneRingFaceMap.get(item.triangles[1]);
+      if(!left||!right||!left.normal||!right.normal)return;
+      var cosine=left.normal.reduce(function(sum,value,axis){return sum+value*right.normal[axis];},0);
+      oneRingSharedEdgeNormalTurns.push(Math.acos(Math.max(-1,Math.min(1,cosine)))*180/Math.PI);
+     });
      records.push({
       candidateId:record.candidateId,sourceAssetId:record.sourceAssetId,
       sourceAssetGitBlobSha:record.sourceAssetGitBlobSha,
@@ -990,6 +999,9 @@ function mount(root){
       degenerateBoundaryFaceCount:edgeFaces.filter(function(edge){return edge.incidentFaces.some(function(face){return face.degenerate;});}).length,
       oneRingTriangleCount:oneRingFaces.length,
       oneRingFaceAreaM2:summarize(oneRingAreas),
+      oneRingSharedEdgeAdjacencyCount:oneRingSharedEdgeNormalTurns.length,
+      oneRingSharedEdgeNormalTurnDegrees:summarize(oneRingSharedEdgeNormalTurns),
+      oneRingTriangles:oneRingFaces,
       oneRingDegenerateTriangleCount:oneRingFaces.filter(function(face){return face.degenerate;}).length,
       boundaryVertexIncidentTriangleCounts:summarize(Array.from(vertexTriangleCounts.values())),
       oneRingBoundaryAdjacentEdgeCount:oneRingEdgeKeys.size,
