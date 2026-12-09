@@ -153,7 +153,7 @@
             <button class="hdx-btn primary" data-human-atlas-system-load>Human-Atlas-System laden</button>
           </div>
           <p class="hdx-muted">Jedes geladene System bleibt als eigener 3D-Layer im gemeinsamen Koordinatenrahmen dieser Referenz erhalten. Weitere Systeme derselben Edition können ergänzt und einzeln ein-/ausgeblendet werden. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt. Daten werden chunkweise mit SHA-256-Prüfung geladen; eine Kreuzregistrierung zwischen verschiedenen Referenzen wird nicht behauptet.</p>
-          <div class="hdx-anatomy-toolbar" aria-label="Männliches Human-Atlas-Referenzprofil">
+          <div class="hdx-anatomy-toolbar" aria-label="Human-Atlas-Referenzprofile">
             <button class="hdx-btn primary" data-human-atlas-build-male>Männliches Referenzprofil aufbauen · 15 Systeme</button>
             <button class="hdx-btn primary" data-human-atlas-build-female>Weibliches Referenzprofil aufbauen · 17 Basisgruppen</button>
             <button class="hdx-btn" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
