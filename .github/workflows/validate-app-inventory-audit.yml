@@ -32,6 +32,7 @@ on:
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
       - 'HalDo/apps/system-center/**'
