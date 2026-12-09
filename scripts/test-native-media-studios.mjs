@@ -421,23 +421,17 @@ try {
   const audioStream = (audioProbe.streams || []).find(stream => stream.codec_type === 'audio');
   assert.ok(audioStream, 'Der WebM-Export enthält keinen Audiostream: ' + audioProbeJson);
 
+  // Ask ffprobe only for video packets. Audio packet parsing can emit
+  // codec-header warnings even when the complete audio stream decodes to PCM;
+  // audio validity is verified below by strict decoding and measured signal.
   const packetJson = execFileSync('ffprobe', [
-    '-v','error','-show_packets','-show_entries','packet=stream_index,pts_time,duration_time','-of','json',videoPath
+    '-v','error','-select_streams','v:0','-show_packets','-show_entries','packet=pts_time,duration_time','-of','json',videoPath
   ], {encoding:'utf8'});
-  const packets = JSON.parse(packetJson).packets || [];
-  const videoIndex = videoStream.index;
-  const audioIndex = audioStream.index;
-  const videoPackets = packets.filter(packet => packet.stream_index === videoIndex && Number.isFinite(Number(packet.pts_time)));
+  const videoPackets = JSON.parse(packetJson).packets || [];
   const lastVideoTime = videoPackets.reduce((last, packet) => Math.max(last,
     Number(packet.pts_time) + Math.max(0, Number(packet.duration_time) || 0)), 0);
-  assert.ok(lastVideoTime > 0,
+  assert.ok(videoPackets.length > 0 && lastVideoTime > 0,
     'Der WebM-Export enthält keine zeitlich verwertbaren Videopakete: ' + packetJson);
-  const audioPackets = packets.filter(packet => packet.stream_index === audioIndex &&
-    Number.isFinite(Number(packet.pts_time)) && Number(packet.duration_time) > 0);
-  const lastAudioTime = audioPackets.reduce((last, packet) => Math.max(last,
-    Number(packet.pts_time) + Number(packet.duration_time)), 0);
-  assert.ok(audioPackets.length > 2 && lastAudioTime > 0.25,
-    'Der WebM-Export enthält keine zeitlich verwertbaren Audio-Pakete: ' + packetJson);
 
   // Decode the complete file with fatal decoder-error handling, then extract
   // the audio to PCM and confirm that the exported track contains real signal.
