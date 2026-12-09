@@ -147,6 +147,7 @@ jobs:
             test-results/anatomy-boundary-audit/boundary-components-left-tibia-layout.png
             test-results/anatomy-boundary-audit/boundary-components-left-tibia-stage.png
             test-results/anatomy-boundary-audit/boundary-face-adjacency-audit.json
+            test-results/anatomy-boundary-audit/bilateral-boundary-component-audit.json
           if-no-files-found: warn
           retention-days: 14
       - name: Check Jarvis assistant module syntax
