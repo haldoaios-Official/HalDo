@@ -623,6 +623,112 @@ try {
     'Show-all must restore every layer after the skin inspection.');
   console.log('PASS One assembled male body: all 15 pinned systems coexist; skin, connective fascia-related parts, cartilage, skeleton, muscles and organs retain identity layer transforms and source bounds.');
 
+  // The source manifest does not supply a formal depth-layer taxonomy. This
+  // conservative set contains 61 named deep/intrinsic muscle candidates only.
+  // Search and isolate each immutable source ID inside the loaded male
+  // muscular group, but do not claim that these 61 entries are all deep muscles.
+  await systemSelect.selectOption('muscular');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root [data-anatomy-status]');
+    return el&&/Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent||'');
+  },null,{timeout:120000});
+  assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas male · muscular/);
+  assert.equal(await root.locator('[data-atlas-structure-count]').innerText(),
+    '402 Strukturen','The male muscle system must expose all 402 pinned source parts.');
+  const maleDeepMuscleCandidates=[
+    ["FJ1538","FMA22876","deep posterior neck/back"],
+    ["FJ1538M","FMA22877","deep posterior neck/back"],
+    ["FJ1539","FMA22874","deep posterior neck/back"],
+    ["FJ1539M","FMA22875","deep posterior neck/back"],
+    ["FJ1540","FMA22872","deep posterior neck/back"],
+    ["FJ1540M","FMA22873","deep posterior neck/back"],
+    ["FJ1549","FMA71442","deep posterior neck/back"],
+    ["FJ1549M","FMA71442","deep posterior neck/back"],
+    ["FJ1550","FMA71307","deep posterior neck/back"],
+    ["FJ1550M","FMA71307","deep posterior neck/back"],
+    ["FJ1552","FMA71309","deep posterior neck/back"],
+    ["FJ1552M","FMA71309","deep posterior neck/back"],
+    ["FJ1553","FMA71443","deep posterior neck/back"],
+    ["FJ1553M","FMA71443","deep posterior neck/back"],
+    ["FJ1497","FMA38479","deep forearm"],
+    ["FJ1497M","FMA38480","deep forearm"],
+    ["FJ1503","FMA38454","deep forearm"],
+    ["FJ1503M","FMA38455","deep forearm"],
+    ["FJ1505","FMA38513","deep forearm"],
+    ["FJ1505M","FMA38514","deep forearm"],
+    ["FJ1416","FMA22336","deep hip/pelvis"],
+    ["FJ1416M","FMA22337","deep hip/pelvis"],
+    ["FJ1417","FMA22334","deep hip/pelvis"],
+    ["FJ1417M","FMA22335","deep hip/pelvis"],
+    ["FJ1426","FMA22324","deep hip/pelvis"],
+    ["FJ1426M","FMA22325","deep hip/pelvis"],
+    ["FJ1432","FMA22338","deep hip/pelvis"],
+    ["FJ1432M","FMA22339","deep hip/pelvis"],
+    ["FJ1453M","FMA45859","deep hip/pelvis"],
+    ["FJ1457M","FMA45855","deep hip/pelvis"],
+    ["FJ1458M","FMA45857","deep hip/pelvis"],
+    ["FJ2544","FMA45859","deep hip/pelvis"],
+    ["FJ2545","FMA45855","deep hip/pelvis"],
+    ["FJ2546","FMA45857","deep hip/pelvis"],
+    ["FJ2549","FMA45858","deep hip/pelvis"],
+    ["FJ2550","FMA45854","deep hip/pelvis"],
+    ["FJ2551","FMA45856","deep hip/pelvis"],
+    ["FJ1415","FMA65014","deep leg"],
+    ["FJ1415M","FMA65015","deep leg"],
+    ["FJ1430","FMA22591","deep leg"],
+    ["FJ1430M","FMA22592","deep leg"],
+    ["FJ1383","FMA37717","intrinsic foot"],
+    ["FJ1383M","FMA37718","intrinsic foot"],
+    ["FJ1384","FMA37745","intrinsic foot"],
+    ["FJ1384M","FMA37746","intrinsic foot"],
+    ["FJ1385","FMA37719","intrinsic foot"],
+    ["FJ1385M","FMA37720","intrinsic foot"],
+    ["FJ1386","FMA37743","intrinsic foot"],
+    ["FJ1386M","FMA37744","intrinsic foot"],
+    ["FJ1387","FMA37485","intrinsic foot"],
+    ["FJ1387M","FMA37486","intrinsic foot"],
+    ["FJ1388","FMA37741","intrinsic foot"],
+    ["FJ1388M","FMA37742","intrinsic foot"],
+    ["FJ1389","FMA37483","intrinsic foot"],
+    ["FJ1389M","FMA37484","intrinsic foot"],
+    ["FJ1454","FMA9758","deep thoracic"],
+    ["FJ1454M","FMA9758","deep thoracic"],
+    ["FJ1461","FMA9761","deep thoracic"],
+    ["FJ1461M","FMA9762","deep thoracic"],
+    ["FJ1510","FMA42398","intrinsic hand"],
+    ["FJ1510M","FMA42399","intrinsic hand"]
+  ];
+  assert.equal(maleDeepMuscleCandidates.length,61,
+    'The source-backed deep/intrinsic candidate set must contain all 61 reviewed IDs.');
+  const testedDeepMuscleRegions=new Set();
+  for(const [partId,conceptId,region] of maleDeepMuscleCandidates){
+    await root.locator('[data-atlas-structure-search]').fill(partId);
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      /Treffer von 402 Strukturen/,
+      'Search for '+partId+' must execute against the complete male muscular source group.');
+    const part=root.locator('[data-atlas-part-isolate="'+partId+'"]');
+    assert.equal(await part.count(),1,
+      'The exact original deep/intrinsic muscle source ID '+partId+' must be independently isolatable.');
+    await part.click();
+    const selected=await root.locator('[data-atlas-selected-structure]').innerText();
+    assert.ok(selected.includes('Quell-ID: '+partId),
+      'Isolation must preserve exact original source ID '+partId+'.');
+    assert.ok(selected.includes('Quellkonzept-ID: '+conceptId),
+      'Isolation must preserve exact source concept ID '+conceptId+'.');
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+      'Isolating '+partId+' must leave only its active muscle layer visible.');
+    testedDeepMuscleRegions.add(region);
+  }
+  assert.equal(testedDeepMuscleRegions.size,7,
+    'The 61 candidate IDs must cover all seven recorded regional groups.');
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+    'Restoring the 61 muscle candidates must re-show all 15 male body systems.');
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'15');
+  console.log('PASS Male deep/intrinsic muscle candidate inventory: all 61 exact source IDs across seven regional groups can be searched and isolated individually; all 15 male system layers restore. LIMIT: source naming is not a validated muscle-depth taxonomy.');
+
   await editionSelect.selectOption('female');
   await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
   await systemSelect.locator('option[value="donor-muscle"]').waitFor({state:'attached',timeout:15000});
