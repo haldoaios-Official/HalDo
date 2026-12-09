@@ -461,3 +461,48 @@ Die Importvalidierung belegt Datenherkunft und Übereinstimmung der importierten
 PR #99 bleibt Draft, offen und nicht gemergt. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung und keine medizinische Fachabnahme behauptet.
 
 Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## Nachtrag: Kamera-Nahansicht der verifizierten Grenzmarker – 09.12.2026
+
+**Geprüfter PR-Head:** `82c35651b7611ca996e8356119e4980e103ef79a`  
+**Inventar-/Browserlauf:** [Run 48225680818](https://github.com/haldoaios-Official/HalDo/actions/runs/48225680818), Job `148036671243`  
+**Screenshot-Artefakt:** [Artifact 16247163370](https://github.com/haldoaios-Official/HalDo/actions/runs/48225680818/artifacts/16247163370)
+
+### Implementierung
+
+Der Viewer besitzt nun die Aktion **„Randpunkte fokussieren“**. Sie nimmt ausschließlich die aktuell sichtbaren, SHA-gebundenen `THREE.Points`-Positionen der verifizierten Grenzkomponenten, transformiert sie über den jeweiligen Viewer-Weltmatrixpfad und zentriert die Kamera auf deren gemeinsame Begrenzung. „Zoom zurücksetzen“ stellt die Kameraansicht des aktuell isolierten Knochens wieder her.
+
+Die Änderung betrifft die Kamera und die OrbitControls. Sie schreibt weder Vertexdaten noch Quellkoordinaten, GLB-Dateien oder ursprüngliche Knochen-Transformationen um. Das Overlay bleibt tiefengeprüft; es wird nicht durch den Knochen hindurch gezeichnet.
+
+### Konkreter Chromium-Nachweis
+
+Der Browservertrag für die isolierte linke Tibia prüft:
+
+- genau eine sichtbare Quellkomponente mit exakt 17 geprüften POSITION-Markern;
+- Kamerafokus auf genau diese 17 Marker und dieselbe Komponenten-ID;
+- eine deutlich reduzierte Kameraentfernung gegenüber dem normalen Tibia-Fit;
+- unverändert 17 gerenderte Marker während des Zooms;
+- die explizite Rückkehr zur vorherigen isolierten Tibia-Ansicht mit einer Kameradistanz-Abweichung von höchstens 0,1 %;
+- zwei getrennte PNG-Nachweise: vollständiges Tibia-Layout und vergrößerte 3D-Stage.
+
+Der Job-Log meldet:
+
+- `HalDo 3D Anatomy browser: 27/27 checks passed.`
+- `PASS Focused tibia evidence: 17 verified boundary vertices receive a separate camera-only close-up and restore the isolated bone view without changing source geometry.`
+- `HalDo assembled skeleton browser: all checks passed (179/179 GLBs).`
+- `PASS No uncaught browser page errors.`
+
+Die Nahaufnahme zeigt die 17 magentafarbenen Punkte nun einzeln entlang der distalen Randkontur; die cyanfarbene Randlinie bleibt sichtbar. Das beweist die visuelle Prüfbarkeit dieser geometrischen Quellgrenze, nicht deren anatomische Gelenkfunktion.
+
+### Vollständiger Workflowstatus dieses Heads
+
+Alle zehn PR-Workflows auf `82c35651b7611ca996e8356119e4980e103ef79a` sind abgeschlossen: **10/10 success, 0 failed, 0 active**. Der Human-Atlas-Manifest-/Integritätslauf sowie der A–Z-Inventarvertrag sind beide erfolgreich.
+
+Der GitHub-Pages-Anatomie-Smoke-Test wurde als Schritt 30 übersprungen, weil er nur bei einem Push auf `main` ausgeführt wird. Dieser PR-Lauf behauptet daher keinen neuen Live-Deploy auf GitHub Pages.
+
+### Freigabegrenzen und Main-Status
+
+Die Randkomponenten bleiben topologische Quell-Mesh-Grenzen und sind keine bestätigten Gelenkflächen, Knorpelgrenzen oder klinischen Landmarken. Das Knochenmodell bleibt eine partielle erwachsene männliche Knochenreferenz; der Schädel-Quellraum bleibt separat und nicht registriert. Eine anatomische Gelenkpassung oder klinische Verwendung ist weiterhin nicht validiert.
+
+PR #99 bleibt Draft, offen und nicht gemergt. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung und keine medizinische Fachabnahme behauptet.
