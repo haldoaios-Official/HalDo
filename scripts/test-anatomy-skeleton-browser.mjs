@@ -731,6 +731,209 @@ try{
   auditComponent3FullShell('right',component3Right)
  ];
  console.log('PASS Component 3 full-shell seam topology: '+JSON.stringify(component3FullShellSummary));
+ function auditCompleteTibiaSeamNetwork(side){
+  const vertices=side==='left'?tibiaBoundaryPair.leftSourceFrameVertices:tibiaBoundaryPair.rightSourceFrameVertices;
+  const triangles=side==='left'?tibiaBoundaryPair.leftSourceTriangles:tibiaBoundaryPair.rightSourceTriangles;
+  const boundaryComponents=side==='left'?tibiaBoundaryPair.leftComponents:tibiaBoundaryPair.rightComponents;
+  assert.equal(vertices.length,337);assert.equal(triangles.length,500);assert.equal(boundaryComponents.length,7);
+  const edgeKey=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+  const coordinateKey=index=>vertices[index].map(value=>Math.round(value*1e8)).join(',');
+  const geometricEdgeKey=key=>{
+   const ids=key.split(':').map(Number);
+   return [coordinateKey(ids[0]),coordinateKey(ids[1])].sort().join('|');
+  };
+  const edgeToTriangles=new Map();
+  for(const triangle of triangles){
+   const ids=triangle.positionIndices;
+   for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+    const key=edgeKey(a,b);
+    if(!edgeToTriangles.has(key))edgeToTriangles.set(key,[]);
+    edgeToTriangles.get(key).push(triangle.triangleIndex);
+   }
+  }
+  assert.ok([...edgeToTriangles.values()].every(ids=>ids.length===1||ids.length===2),
+   'The complete tibia source must not contain non-manifold POSITION-index edges on '+side+'.');
+  const faceAdjacency=new Map(triangles.map(triangle=>[triangle.triangleIndex,new Set()]));
+  for(const ids of edgeToTriangles.values())if(ids.length===2){
+   faceAdjacency.get(ids[0]).add(ids[1]);faceAdjacency.get(ids[1]).add(ids[0]);
+  }
+  const triangleById=new Map(triangles.map(triangle=>[triangle.triangleIndex,triangle]));
+  const unseenFaces=new Set(triangleById.keys()),faceComponents=[];
+  while(unseenFaces.size){
+   const start=unseenFaces.values().next().value,stack=[start],faceIds=new Set([start]);
+   unseenFaces.delete(start);
+   while(stack.length){
+    const current=stack.pop();
+    for(const neighbour of faceAdjacency.get(current)){
+     if(unseenFaces.has(neighbour)){unseenFaces.delete(neighbour);faceIds.add(neighbour);stack.push(neighbour);}
+    }
+   }
+   const edgeIncidence=new Map();
+   for(const triangleId of faceIds){
+    const ids=triangleById.get(triangleId).positionIndices;
+    for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+     const key=edgeKey(a,b);edgeIncidence.set(key,(edgeIncidence.get(key)||0)+1);
+    }
+   }
+   faceComponents.push({faceIds:faceIds,faceCount:faceIds.size,
+    boundaryEdgeKeys:[...edgeIncidence.entries()].filter(([,count])=>count===1).map(([key])=>key)});
+  }
+  const faceComponentSizes=faceComponents.map(shell=>shell.faceCount).sort((a,b)=>b-a);
+  assert.deepEqual(faceComponentSizes,[121,109,98,90,43,21,18],
+   'Both tibiae must retain the seven independently edge-connected source shells on '+side+'.');
+  assert.deepEqual(boundaryComponents.map(component=>component.boundaryEdges.length).sort((a,b)=>b-a),
+   [36,35,31,20,17,11,10],
+   'All seven tibial source boundary loops must retain their measured edge counts on '+side+'.');
+  const componentShells=boundaryComponents.map((component,index)=>{
+   const componentKeys=new Set(component.boundaryEdges.map(edge=>
+    edgeKey(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1])));
+   const matches=faceComponents.filter(shell=>shell.boundaryEdgeKeys.length===componentKeys.size&&
+    shell.boundaryEdgeKeys.every(key=>componentKeys.has(key)));
+   assert.equal(matches.length,1,
+    'Each of the seven source boundary loops must be the complete boundary of exactly one edge-connected face shell on '+side+' (component '+index+').');
+   return matches[0];
+  });
+  assert.equal(new Set(componentShells).size,7,
+   'The seven original boundary loops must map to seven different full-mesh face shells on '+side+'.');
+  const geometricBoundaryLookup=new Map();
+  let sourceBoundaryEntryCount=0;
+  for(const shell of faceComponents){
+   for(const key of shell.boundaryEdgeKeys){
+    sourceBoundaryEntryCount++;
+    const signature=geometricEdgeKey(key);
+    if(!geometricBoundaryLookup.has(signature))geometricBoundaryLookup.set(signature,[]);
+    geometricBoundaryLookup.get(signature).push({shell:shell,key:key});
+   }
+  }
+  assert.equal(sourceBoundaryEntryCount,160,
+   'The seven complete tibial shells must expose exactly 160 source boundary-edge entries on '+side+'.');
+  assert.equal(geometricBoundaryLookup.size,80,
+   'The 160 source boundary-edge entries must collapse into exactly 80 geometric seam-edge pairs on '+side+'.');
+  const seamShellPairCounts=new Map(),residuals=[];
+  for(const [signature,entries] of geometricBoundaryLookup){
+   assert.equal(entries.length,2,
+    'Every geometric boundary edge must have exactly two source-shell copies and no free or multiply-overlapped edge on '+side+': '+signature);
+   const [first,second]=entries;
+   assert.notEqual(first.shell,second.shell,
+    'A geometric seam pair must connect two different edge-connected source shells on '+side+'.');
+   const firstIds=first.key.split(':').map(Number),secondIds=second.key.split(':').map(Number);
+   assert.ok(firstIds.every(id=>!secondIds.includes(id)),
+    'Each geometric seam pair must preserve separate POSITION indices rather than an already welded edge on '+side+'.');
+   const firstPoints=firstIds.map(id=>vertices[id]),secondPoints=secondIds.map(id=>vertices[id]);
+   const direct=Math.max(
+    Math.hypot(...firstPoints[0].map((value,axis)=>value-secondPoints[0][axis])),
+    Math.hypot(...firstPoints[1].map((value,axis)=>value-secondPoints[1][axis])));
+   const reverse=Math.max(
+    Math.hypot(...firstPoints[0].map((value,axis)=>value-secondPoints[1][axis])),
+    Math.hypot(...firstPoints[1].map((value,axis)=>value-secondPoints[0][axis])));
+   const residual=Math.min(direct,reverse);
+   assert.ok(residual<=1e-7,
+    'Every paired source-shell boundary endpoint must coincide within 0.1 micrometre on '+side+'.');
+   residuals.push(residual);
+   const pairKey=[first.shell.faceCount,second.shell.faceCount].sort((a,b)=>a-b).join(':');
+   seamShellPairCounts.set(pairKey,(seamShellPairCounts.get(pairKey)||0)+1);
+  }
+  const seamShellPairDistribution=Object.fromEntries([...seamShellPairCounts.entries()].sort((a,b)=>a[0].localeCompare(b[0])));
+  assert.deepEqual(seamShellPairDistribution,{
+   '18:121':3,'18:21':3,'18:43':4,'21:43':3,'21:90':5,'43:109':5,
+   '43:90':1,'43:121':4,'90:98':7,'90:109':15,'90:121':8,
+   '98:109':6,'98:121':7,'109:121':9
+  },'The full tibia seam network must preserve its 80 measured shell-to-shell edge pairings on '+side+'.');
+
+  const weldedVertexByCoordinate=new Map();
+  const sourceToWeldedVertex=vertices.map(vertex=>{
+   const key=vertex.map(value=>Math.round(value*1e8)).join(',');
+   if(!weldedVertexByCoordinate.has(key))weldedVertexByCoordinate.set(key,weldedVertexByCoordinate.size);
+   return weldedVertexByCoordinate.get(key);
+  });
+  assert.equal(weldedVertexByCoordinate.size,252,
+   'Coordinate-only seam welding must produce the 252 measured unique tibial vertices on '+side+'.');
+  const weldedEdgeIncidence=new Map(),weldedFaceAdjacency=new Map();
+  const vertexLinks=Array.from({length:weldedVertexByCoordinate.size},()=>new Map());
+  const addLink=(vertex,from,to)=>{
+   const link=vertexLinks[vertex];
+   if(!link.has(from))link.set(from,new Set());
+   link.get(from).add(to);
+  };
+  for(const triangle of triangles){
+   const ids=triangle.positionIndices.map(index=>sourceToWeldedVertex[index]);
+   weldedFaceAdjacency.set(triangle.triangleIndex,new Set());
+   for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+    const key=edgeKey(a,b);
+    if(!weldedEdgeIncidence.has(key))weldedEdgeIncidence.set(key,[]);
+    weldedEdgeIncidence.get(key).push({triangleIndex:triangle.triangleIndex,from:a,to:b});
+   }
+   addLink(ids[0],ids[1],ids[2]);addLink(ids[0],ids[2],ids[1]);
+   addLink(ids[1],ids[0],ids[2]);addLink(ids[1],ids[2],ids[0]);
+   addLink(ids[2],ids[0],ids[1]);addLink(ids[2],ids[1],ids[0]);
+  }
+  let orientationConflicts=0;
+  for(const [key,uses] of weldedEdgeIncidence){
+   assert.equal(uses.length,2,
+    'The coordinate-welded tibia must be closed and have exactly two incident faces per edge on '+side+': '+key);
+   if(uses[0].from!==uses[1].to||uses[0].to!==uses[1].from)orientationConflicts++;
+   weldedFaceAdjacency.get(uses[0].triangleIndex).add(uses[1].triangleIndex);
+   weldedFaceAdjacency.get(uses[1].triangleIndex).add(uses[0].triangleIndex);
+  }
+  assert.equal(orientationConflicts,0,
+   'All faces of the coordinate-welded tibia must retain one globally coherent edge winding on '+side+'.');
+  const unseenWeldedFaces=new Set(weldedFaceAdjacency.keys()),weldedFaceComponentSizes=[];
+  while(unseenWeldedFaces.size){
+   const start=unseenWeldedFaces.values().next().value,stack=[start];
+   unseenWeldedFaces.delete(start);let count=0;
+   while(stack.length){
+    const current=stack.pop();count++;
+    for(const neighbour of weldedFaceAdjacency.get(current)){
+     if(unseenWeldedFaces.has(neighbour)){unseenWeldedFaces.delete(neighbour);stack.push(neighbour);}
+    }
+   }
+   weldedFaceComponentSizes.push(count);
+  }
+  assert.deepEqual(weldedFaceComponentSizes,[500],
+   'Coordinate-only seam welding must connect all 500 tibial triangles into one surface component on '+side+'.');
+  for(let vertexId=0;vertexId<vertexLinks.length;vertexId++){
+   const link=vertexLinks[vertexId];
+   assert.ok(link.size>0,'Every coordinate-welded tibial vertex must have an incident link on '+side+'.');
+   assert.ok([...link.values()].every(neighbours=>neighbours.size===2),
+    'Every coordinate-welded tibial vertex link must have degree two on '+side+' (vertex '+vertexId+').');
+   const unseen=new Set(link.keys());
+   let linkComponents=0;
+   while(unseen.size){
+    linkComponents++;
+    const start=unseen.values().next().value,stack=[start];
+    unseen.delete(start);
+    while(stack.length){
+     const current=stack.pop();
+     for(const neighbour of link.get(current)||[]){
+      if(unseen.has(neighbour)){unseen.delete(neighbour);stack.push(neighbour);}
+     }
+    }
+   }
+   assert.equal(linkComponents,1,
+    'Every coordinate-welded tibial vertex link must be one closed cycle, with no pinch or split fan, on '+side+' (vertex '+vertexId+').');
+  }
+  const eulerCharacteristic=weldedVertexByCoordinate.size-weldedEdgeIncidence.size+triangles.length;
+  assert.equal(weldedEdgeIncidence.size,750);
+  assert.equal(eulerCharacteristic,2,
+   'The coordinate-welded closed tibial surface must have Euler characteristic 2 on '+side+'.');
+  return {
+   side,fullMeshTriangleCount:triangles.length,sourcePositionCount:vertices.length,
+   edgeConnectedShellSizes:faceComponentSizes,
+   sourceBoundaryLoops:boundaryComponents.map(component=>component.boundaryEdges.length),
+   sourceBoundaryEdgeEntries:sourceBoundaryEntryCount,geometricSeamPairs:geometricBoundaryLookup.size,
+   maxEndpointResidualM:Math.max(...residuals),seamShellPairDistribution,
+   coordinateWeldedClosedSurface:{
+    vertices:weldedVertexByCoordinate.size,edges:weldedEdgeIncidence.size,triangles:triangles.length,
+    edgeValence:2,faceComponents:weldedFaceComponentSizes.length,eulerCharacteristic:eulerCharacteristic,
+    vertexLinks:'one connected cycle each',orientationConflicts:orientationConflicts
+   }
+  };
+ }
+ const completeTibiaSeamNetworkSummary=[
+  auditCompleteTibiaSeamNetwork('left'),
+  auditCompleteTibiaSeamNetwork('right')
+ ];
+ console.log('PASS Complete tibia seven-shell seam network and coordinate-welded closed surface: '+JSON.stringify(completeTibiaSeamNetworkSummary));
  const component3Summary=[['left',component3Left],['right',component3Right]].map(([side,component])=>({
   side,componentIndex:component.componentIndex,edgeCount:component.edgeCount,
   boundaryIncidentTriangleCount:component.boundaryIncidentTriangleCount,
