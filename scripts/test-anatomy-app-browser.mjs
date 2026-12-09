@@ -224,6 +224,28 @@ try {
     base.dataset.haldoTestPagesBase = 'true';
     document.head.prepend(base);
   });
+  // A prior dynamic import may already be cached by the browser module loader.
+  // Probe the same script-relative URL directly with no-store so the Pages-path
+  // assertion proves the adapter is fetchable even when import() emits no
+  // second network response for a cached module.
+  const adapterPathProbe = await page.evaluate(async () => {
+    const script = document.getElementById('haldo-v151-stabilization-runtime');
+    if (!script?.src) throw new Error('The active HalDo anatomy runtime script URL is missing.');
+    const directory = new URL('.', script.src);
+    const url = new URL('human-atlas-adapter.js', directory).href;
+    const response = await fetch(url, {cache:'no-store'});
+    return {url, status:response.status};
+  });
+  pagesAssetResponses.push(adapterPathProbe);
+  const integrityPathProbe = await page.evaluate(async () => {
+    const script = document.getElementById('haldo-v151-stabilization-runtime');
+    if (!script?.src) throw new Error('The active HalDo anatomy runtime script URL is missing.');
+    const directory = new URL('.', script.src);
+    const url = new URL('../../models/human-atlas/source-chunk-sha256.json', directory).href;
+    const response = await fetch(url, {cache:'no-store'});
+    return {url, status:response.status};
+  });
+  pagesAssetResponses.push(integrityPathProbe);
 
   // existing HalDo Three.js viewer. This is intentionally a single structure,
   // not a full-body model.
