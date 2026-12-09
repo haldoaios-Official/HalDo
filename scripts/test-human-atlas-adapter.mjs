@@ -259,6 +259,75 @@ assert.deepEqual(Buffer.from(verifiedGzip), Buffer.from(payload));
 assert.ok(gzipFetchCalls.some(url => url.endsWith('/atlas.bin.gz')),
   'The integrity pipeline must verify and decompress the gzip source variant');
 
+if (typeof DecompressionStream === 'function') {
+  const fallbackCalls = [];
+  const fallbackPayload = await fetchHumanAtlasChunk(gzipAtlas, 0, {
+    assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+    fetchImpl: async (url, init = {}) => {
+      fallbackCalls.push({ url: String(url), cache: init.cache });
+      if (String(url).endsWith('/atlas.bin.gz')) {
+        return new Response('temporary gzip endpoint failure', { status: 503 });
+      }
+      if (String(url).endsWith('/atlas.bin')) return new Response(payload, { status: 200 });
+      return new Response('not found', { status: 404 });
+    },
+    integrity: { rawSha256, gzipSha256 },
+    requireIntegrity: true,
+    cryptoImpl: webcrypto
+  });
+  assert.deepEqual(Buffer.from(fallbackPayload), Buffer.from(payload),
+    'A temporary gzip request failure may fall back only to the independently pinned raw chunk.');
+  assert.deepEqual(fallbackCalls.map(call => call.url), [
+    'https://haldo.test/anatomy/male/chunks/atlas.bin.gz',
+    'https://haldo.test/anatomy/male/chunks/atlas.bin'
+  ], 'The loader must attempt the pinned raw variant after the gzip variant fails.');
+  assert.ok(fallbackCalls.every(call => call.cache === 'force-cache'),
+    'Both network variants must allow the browser HTTP cache to serve previously fetched responses.');
+
+  const offlineCalls = [];
+  await assert.rejects(
+    () => fetchHumanAtlasChunk(gzipAtlas, 0, {
+      assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+      fetchImpl: async (url, init = {}) => {
+        offlineCalls.push({ url: String(url), cache: init.cache });
+        throw new TypeError('NetworkError: offline test');
+      },
+      integrity: { rawSha256, gzipSha256 },
+      requireIntegrity: true,
+      cryptoImpl: webcrypto
+    }),
+    /NetworkError: offline test/,
+    'When both pinned chunk variants are unreachable, the loader must reject instead of returning partial geometry.'
+  );
+  assert.equal(offlineCalls.length, 2,
+    'An offline gzip failure must be followed by one raw-variant attempt, then a hard failure.');
+  assert.ok(offlineCalls.every(call => call.cache === 'force-cache'),
+    'Offline retries must still consult the browser HTTP cache.');
+
+  const abortController = new AbortController();
+  const abortCalls = [];
+  await assert.rejects(
+    () => fetchHumanAtlasChunk(gzipAtlas, 0, {
+      assetBaseUrl: 'https://haldo.test/anatomy/male/chunks/',
+      fetchImpl: async url => {
+        abortCalls.push(String(url));
+        abortController.abort();
+        const error = new Error('The operation was aborted.');
+        error.name = 'AbortError';
+        throw error;
+      },
+      integrity: { rawSha256, gzipSha256 },
+      requireIntegrity: true,
+      cryptoImpl: webcrypto,
+      signal: abortController.signal
+    }),
+    error => error?.name === 'AbortError',
+    'An explicit user cancellation must propagate as an abort rather than being converted to a network retry.'
+  );
+  assert.equal(abortCalls.length, 1,
+    'An aborted gzip request must not launch the raw-chunk fallback.');
+}
+
 const rawDecoded = await decodeHumanAtlasChunkBytes(payload, atlas.chunks[0]);
 assert.deepEqual(Buffer.from(rawDecoded), Buffer.from(payload));
 await assert.rejects(
@@ -545,6 +614,6 @@ for (const sourceCase of sourceManifestCases) {
 
 console.log('Human-Atlas packed adapter: PASS');
 console.log('Real source mesh: FJ3176 / FMA12519 Atlas (1,114 vertices, 1,514 triangles).');
-console.log('Checks: manifest contract, offsets/alignment, chunk bounds, typed-array decode, index range, geometry mapping, source bounds, fetch pipeline and length rejection.');
+console.log('Checks: manifest contract, offsets/alignment, chunk bounds, typed-array decode, index range, geometry mapping, source bounds, fetch pipeline, gzip-to-raw fallback, offline fail-closed behavior, abort propagation and length rejection.');
 console.log('Gzip decode: ' + (gzipTested ? 'PASS' : 'SKIPPED (CompressionStream unavailable)'));
 console.log('This test does not certify the full viewer, other chunks, anatomy coverage or visual placement.');
