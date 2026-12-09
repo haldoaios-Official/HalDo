@@ -314,6 +314,14 @@
   function render() {
     if (!root || !root.isConnected) return;
     var p = preferences(), c = capabilities();
+    var sharedLanguage = H.AssistantCore && typeof H.AssistantCore.getLanguage === 'function' ?
+      H.AssistantCore.getLanguage() : (H.VoiceHub && typeof H.VoiceHub.getLanguage === 'function' ? H.VoiceHub.getLanguage() : 'de-DE');
+    var sharedLanguages = H.AssistantCore && typeof H.AssistantCore.getLanguages === 'function' ?
+      H.AssistantCore.getLanguages() : [{locale:'de-DE',name:'Deutsch'},{locale:'en-US',name:'English'}];
+    var languageOptions = sharedLanguages.map(function (item) {
+      return '<option value="' + esc(item.locale) + '"' + (item.locale === sharedLanguage ? ' selected' : '') + '>' +
+        esc(item.name) + '</option>';
+    }).join('');
     var panels = {
       overview: '<div class="hdj-grid"><article class="hdj-card"><span>🤖</span><b>Jarvis-Kern</b><p>Lokale Befehle und Skill-Verwaltung sind aktiv.</p></article>' +
         '<article class="hdj-card"><span>🎙️</span><b>Voice Hub</b><p>' + (c.voiceHub ? 'Gemeinsame Sprachschnittstelle verfügbar.' : 'Sprachschnittstelle nicht verfügbar.') + '</p></article>' +
@@ -337,7 +345,8 @@
         '<div class="hdj-skill-list">' + skillMarkup() + '</div></div>',
       activity: '<div class="hdj-section"><h3>Aktivitätsprotokoll dieser Sitzung</h3><p class="hdj-muted">Aus Datenschutzgründen werden hier nur Aktionsarten, Status und Uhrzeiten angezeigt. Gesprochene Texte und komplette Befehle werden nicht dauerhaft gespeichert.</p><div data-jarvis-activity></div></div>',
       settings: '<div class="hdj-section"><h3>Einstellungen</h3><label class="hdj-setting"><input type="checkbox" data-jarvis-autospeak ' + (p.autoSpeak ? 'checked' : '') + '> Jarvis-Antworten mit der gemeinsamen HalDo-Stimme vorlesen</label>' +
-        '<p class="hdj-muted">Sprache, installierte Stimmen und Mikrofonberechtigungen verwaltet der gemeinsame HalDo Voice Hub. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
+        '<label for="hdj-shared-language">Gemeinsame Sprache / Region</label><select id="hdj-shared-language" data-jarvis-language>' + languageOptions + '</select>' +
+        '<p class="hdj-muted">Diese Auswahl gilt zentral für Jarvis, HalDo AI/KI, Voice Hub, Voice Core und die angeschlossenen Avatar-Module. Installierte Browser-Stimmen und Spracherkennung hängen weiterhin vom jeweiligen Gerät ab. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
         '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
@@ -380,6 +389,16 @@
     if (stop) stop.addEventListener('click', function () {
       if (H.VoiceHub && typeof H.VoiceHub.stop === 'function') H.VoiceHub.stop();
       setReply('Sprachsteuerung gestoppt.');
+    });
+    var languageSelect = root.querySelector('[data-jarvis-language]');
+    if (languageSelect) languageSelect.addEventListener('change', function () {
+      var result = H.AssistantCore && typeof H.AssistantCore.setLanguage === 'function' ?
+        H.AssistantCore.setLanguage(languageSelect.value, {source:'jarvis-ui'}) :
+        (H.VoiceHub && typeof H.VoiceHub.setLanguage === 'function' ? {ok:H.VoiceHub.setLanguage(languageSelect.value)} : {ok:false});
+      if (!result || result.ok === false) {
+        languageSelect.value = sharedLanguage;
+        notify('Gemeinsame HalDo-Sprache konnte nicht geändert werden.', 'error');
+      }
     });
     var autoSpeak = root.querySelector('[data-jarvis-autospeak]');
     if (autoSpeak) autoSpeak.addEventListener('change', function () {
