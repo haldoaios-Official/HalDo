@@ -143,6 +143,10 @@ jobs:
         run: node scripts/test-ai-memory-storage-browser.mjs
       - name: Check HalDo Gallery module syntax
         run: node --check HalDo/apps/gallery/haldo-gallery.js
+      - name: Check Voice Memos storage test syntax
+        run: node --check scripts/test-voice-memos-storage-browser.mjs
+      - name: Run Voice Memos storage and recovery Chromium regression
+        run: node scripts/test-voice-memos-storage-browser.mjs
       - name: Run HalDo Gallery image import and persistence browser test
         run: node scripts/test-gallery-browser.mjs
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
