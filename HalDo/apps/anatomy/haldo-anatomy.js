@@ -137,6 +137,12 @@
             <button class="hdx-btn primary" data-human-atlas-system-load>Human-Atlas-System laden</button>
           </div>
           <p class="hdx-muted">Jedes geladene System bleibt als eigener 3D-Layer im gemeinsamen Koordinatenrahmen dieser Referenz erhalten. Weitere Systeme derselben Edition können ergänzt und einzeln ein-/ausgeblendet werden. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt. Daten werden chunkweise mit SHA-256-Prüfung geladen; eine Kreuzregistrierung zwischen verschiedenen Referenzen wird nicht behauptet.</p>
+          <div class="hdx-anatomy-toolbar" aria-label="Männliches Human-Atlas-Referenzprofil">
+            <button class="hdx-btn primary" data-human-atlas-build-male>Männliches Referenzprofil aufbauen · 15 Systeme</button>
+            <button class="hdx-btn" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
+            <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus"></progress>
+            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite">Der vollständige Aufbau startet erst auf Klick und lädt die 15 männlichen Quellsysteme nacheinander.</span>
+          </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
           <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die zusätzliche Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>
@@ -592,8 +598,163 @@
         }
       }
 
+      function updateAtlasProfileBuildUi({active=false,completed=0,total=15,message='',state='idle'}={}){
+        const progress=root.querySelector('[data-atlas-profile-progress]');
+        const status=root.querySelector('[data-atlas-profile-status]');
+        const buildButton=root.querySelector('[data-human-atlas-build-male]');
+        const cancelButton=root.querySelector('[data-human-atlas-cancel-profile]');
+        const editionSelect=root.querySelector('[data-human-atlas-edition]');
+        const systemSelect=root.querySelector('[data-human-atlas-system]');
+        const systemLoadButton=root.querySelector('[data-human-atlas-system-load]');
+        if(progress){
+          progress.hidden=state==='idle';
+          progress.max=total;
+          progress.value=completed;
+        }
+        if(status){
+          status.textContent=message;
+          status.dataset.state=state;
+        }
+        if(buildButton)buildButton.disabled=active;
+        if(cancelButton){
+          cancelButton.hidden=!active;
+          cancelButton.disabled=!active;
+          cancelButton.textContent='Aufbau abbrechen';
+        }
+        if(editionSelect)editionSelect.disabled=active;
+        if(systemSelect)systemSelect.disabled=active;
+        if(systemLoadButton)systemLoadButton.disabled=active;
+      }
+
+      async function buildHumanAtlasProfile(edition='male'){
+        const state=viewer;
+        if(!state||!state.loader){
+          setStatus('3D-Viewer ist noch nicht bereit.','error');
+          return false;
+        }
+        if(state.atlasProfileBuild?.active)return false;
+        const build={id:(state.atlasProfileBuildToken||0)+1,edition,active:true,cancelled:false,completed:0,total:0};
+        state.atlasProfileBuildToken=build.id;
+        state.atlasProfileBuild=build;
+        updateAtlasProfileBuildUi({active:true,completed:0,total:15,message:'Prüfe die gepinnte Systemliste …',state:'running'});
+        try{
+          const adapterUrl=new URL('apps/anatomy/human-atlas-adapter.js',document.baseURI).href;
+          const adapter=await import(adapterUrl);
+          const editionConfig=adapter.HUMAN_ATLAS_EDITIONS[edition];
+          if(!editionConfig||!Array.isArray(editionConfig.systems)||!editionConfig.systems.length){
+            throw new Error('Für diese Referenz-Edition ist keine vollständige Systemliste verfügbar.');
+          }
+          const systems=[...editionConfig.systems];
+          if(edition==='male'&&systems.length!==15){
+            throw new Error('Das männliche Manifest muss exakt 15 Quellsysteme enthalten; gefunden: '+systems.length+'.');
+          }
+          build.total=systems.length;
+          // Skin is deliberately last so the source-surface structures remain
+          // directly searchable after a successful complete-profile build.
+          if(edition==='male'&&systems.includes('integumentary')){
+            systems.splice(systems.indexOf('integumentary'),1);
+            systems.push('integumentary');
+          }
+          await populateHumanAtlasSystems(edition);
+          const systemSelect=root.querySelector('[data-human-atlas-system]');
+          if(!systemSelect)throw new Error('Die Systemauswahl des Human-Atlas fehlt.');
+          if(build.cancelled||state.atlasProfileBuildToken!==build.id)throw new Error('Profilaufbau abgebrochen.');
+          for(const system of systems){
+            if(build.cancelled||state.atlasProfileBuildToken!==build.id)throw new Error('Profilaufbau abgebrochen.');
+            const existing=state.atlasLayers.get(system);
+            if(existing&&state.atlasEdition===edition&&existing.sourceFrameKey===state.atlasSourceFrameKey){
+              if(!Number.isInteger(existing.partCount)||existing.partCount<=0||existing.parts.length!==existing.partCount){
+                throw new Error('Der vorhandene Layer '+system+' besitzt keine vollständige Mesh-Mitgliedschaft.');
+              }
+              build.completed++;
+              updateAtlasProfileBuildUi({
+                active:true,completed:build.completed,total:build.total,
+                message:'Bereits geprüft: '+system+' · '+build.completed+'/'+build.total+' Systeme.',
+                state:'running'
+              });
+              continue;
+            }
+            systemSelect.value=system;
+            updateAtlasProfileBuildUi({
+              active:true,completed:build.completed,total:build.total,
+              message:'Lade '+system+' · System '+(build.completed+1)+'/'+build.total+' …',
+              state:'running'
+            });
+            const loaded=await loadAtlasSystem();
+            if(build.cancelled||state.atlasProfileBuildToken!==build.id)throw new Error('Profilaufbau abgebrochen.');
+            const layer=state.atlasLayers.get(system);
+            if(!loaded||!layer||layer.sourceFrameKey!==state.atlasSourceFrameKey||
+              !Number.isInteger(layer.partCount)||layer.partCount<=0||layer.parts.length!==layer.partCount){
+              throw new Error('Das System '+system+' wurde nicht vollständig und quellgebunden in die Körper-Assembly übernommen.');
+            }
+            build.completed++;
+            updateAtlasProfileBuildUi({
+              active:true,completed:build.completed,total:build.total,
+              message:'Geprüft geladen: '+system+' · '+build.completed+'/'+build.total+' Systeme.',
+              state:'running'
+            });
+          }
+          const missing=systems.filter(system=>{
+            const layer=state.atlasLayers.get(system);
+            return !layer||layer.sourceFrameKey!==state.atlasSourceFrameKey||
+              !Number.isInteger(layer.partCount)||layer.parts.length!==layer.partCount;
+          });
+          if(missing.length||state.atlasEdition!==edition||state.atlasLayers.size!==systems.length){
+            throw new Error('Profilprüfung unvollständig. Fehlend oder inkonsistent: '+(missing.join(', ')||'Layer-Anzahl stimmt nicht')+'.');
+          }
+          showAllAtlasParts();
+          const totalParts=systems.reduce((sum,system)=>sum+state.atlasLayers.get(system).partCount,0);
+          updateAtlasProfileBuildUi({
+            active:false,completed:build.total,total:build.total,
+            message:'Vollständiges Referenzprofil geprüft · '+build.total+'/'+build.total+' Systeme · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.',
+            state:'complete'
+          });
+          setStatus('✅ Männliches Human-Atlas-Referenzprofil vollständig aufgebaut · '+build.total+'/'+build.total+' Systeme · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.','success');
+          const info=root.querySelector('[data-model-info]');
+          if(info)info.textContent='Männliche Human-Atlas-Referenz · '+build.total+' von '+build.total+' Quellsysteme · '+totalParts.toLocaleString('de-DE')+' quellgebundene Meshes · gepinnte Revision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+' · SHA-256 beim Laden geprüft. Layer bleiben im gemeinsamen Editions-Quellrahmen; keine Kreuzregistrierung zum separaten 179-GLB-Skelett und keine klinische Vollständigkeitsfreigabe.';
+          return true;
+        }catch(error){
+          const cancelled=build.cancelled||state.atlasProfileBuildToken!==build.id;
+          const message=cancelled
+            ?'Profilaufbau abgebrochen · '+build.completed+'/'+build.total+' Systeme geladen; der Teilstand bleibt sichtbar.'
+            :'Profil unvollständig · '+build.completed+'/'+build.total+' Systeme abgeschlossen · '+(error?.message||'unbekannter Fehler');
+          updateAtlasProfileBuildUi({
+            active:false,completed:build.completed,total:build.total||15,
+            message,state:cancelled?'cancelled':'failed'
+          });
+          if(viewer===state&&!state.disposed){
+            setStatus((cancelled?'⚠️ ':'❌ ')+message,cancelled?'warning':'error');
+            const info=root.querySelector('[data-model-info]');
+            if(info)info.textContent=message+' Es wird kein vollständiges Profil gemeldet.';
+          }
+          console.error('HalDo Human-Atlas profile build:',error);
+          return false;
+        }finally{
+          build.active=false;
+          if(state.atlasProfileBuild===build)state.atlasProfileBuild=null;
+        }
+      }
+
+      function cancelAtlasProfileBuild(){
+        const state=viewer;
+        const build=state?.atlasProfileBuild;
+        if(!state||!build?.active)return false;
+        build.cancelled=true;
+        state.atlasLoadToken=(state.atlasLoadToken||0)+1;
+        if(state.request?.abort){
+          try{state.request.abort();}catch(_){}
+        }
+        const cancelButton=root.querySelector('[data-human-atlas-cancel-profile]');
+        if(cancelButton){
+          cancelButton.disabled=true;
+          cancelButton.textContent='Abbruch läuft …';
+        }
+        setStatus('⚠️ Abbruch des Profilaufbaus angefordert …','warning');
+        return true;
+      }
+
       async function loadAtlasSystem(focusPartId=null){
-        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
+        if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return false;}
         const state=viewer;
         const edition=root.querySelector('[data-human-atlas-edition]')?.value||'male';
         const system=root.querySelector('[data-human-atlas-system]')?.value||'skeletal';
@@ -628,7 +789,7 @@
               else if(event.stage==='part-ready')setStatus('⏳ Dekodiere '+event.partsLoaded+'/'+event.partsTotal+' Strukturen …');
             }
           });
-          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return false;
           const sourceFrameKey=[result.edition,adapter.HUMAN_ATLAS_SOURCE_REVISION,manifestUrl].join('|');
           if(state.atlasAssembly&&state.atlasEdition===result.edition&&state.atlasSourceFrameKey!==sourceFrameKey){
             throw new Error('Das neue System stammt nicht aus demselben gepinnten Quellmanifest/Koordinatenrahmen wie die bereits geladene Körper-Assembly.');
@@ -712,13 +873,15 @@
             if(state.atlasParts.some(item=>item.part.id===focusPartId))selectAtlasPart(focusPartId,false);
             else setStatus('Quellmesh '+focusPartId+' wurde im geprüften System '+system+' nicht gefunden.','error');
           }
+          return true;
         }catch(error){
-          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return false;
           state.request=null;
           const detail=error?.message||'Unbekannter Human-Atlas-Systemfehler';
           setStatus('❌ Human-Atlas-System konnte nicht geladen werden: '+detail,'error');
           if(info)info.textContent='Die bisherige GLB-Auswahl bleibt verfügbar. Prüfe Quellzugriff, SHA-256-Prüfmanifest und Chunk-Pfade.';
           console.error('HalDo Human-Atlas system load:',error);
+          return false;
         }
       }
 
@@ -817,6 +980,8 @@
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-human-atlas-sample')){loadHumanAtlasSample();return;}
+        if(b.hasAttribute('data-human-atlas-build-male')){buildHumanAtlasProfile('male');return;}
+        if(b.hasAttribute('data-human-atlas-cancel-profile')){cancelAtlasProfileBuild();return;}
         if(b.hasAttribute('data-human-atlas-system-load')){loadAtlasSystem();return;}
         if(b.hasAttribute('data-atlas-part-select')){selectAtlasPart(b.getAttribute('data-atlas-part-select'),false);return;}
         if(b.hasAttribute('data-atlas-part-isolate')){selectAtlasPart(b.getAttribute('data-atlas-part-isolate'),true);return;}
