@@ -153,12 +153,12 @@
             <button class="hdx-btn primary" data-human-atlas-system-load>Human-Atlas-System laden</button>
           </div>
           <p class="hdx-muted">Jedes geladene System bleibt als eigener 3D-Layer im gemeinsamen Koordinatenrahmen dieser Referenz erhalten. Weitere Systeme derselben Edition können ergänzt und einzeln ein-/ausgeblendet werden. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt. Daten werden chunkweise mit SHA-256-Prüfung geladen; eine Kreuzregistrierung zwischen verschiedenen Referenzen wird nicht behauptet.</p>
-          <div class="hdx-anatomy-toolbar" aria-label="Human-Atlas-Referenzprofile">
-            <button class="hdx-btn primary" data-human-atlas-build-male>Männliches Referenzprofil aufbauen · 15 Systeme</button>
-            <button class="hdx-btn primary" data-human-atlas-build-female>Weibliches Referenzprofil aufbauen · 17 Basisgruppen</button>
-            <button class="hdx-btn" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
-            <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus"></progress>
-            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe der weiblichen Referenz bleibt optional und separat ladbar.</span>
+          <div class="hdx-profile-toolbar" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 10px" aria-label="Human-Atlas-Referenzprofile">
+            <button class="hdx-btn primary" type="button" data-human-atlas-build-male>Männliches Referenzprofil aufbauen · 15 Systeme</button>
+            <button class="hdx-btn primary" type="button" data-human-atlas-build-female>Weibliches Referenzprofil aufbauen · 17 Basisgruppen</button>
+            <button class="hdx-btn" type="button" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
+            <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus" style="grid-column:1/-1;width:100%"></progress>
+            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite" style="grid-column:1/-1;min-width:0;overflow-wrap:anywhere">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe der weiblichen Referenz bleibt optional und separat ladbar.</span>
           </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
