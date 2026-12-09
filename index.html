@@ -1490,6 +1490,7 @@ HalDo.Calc = {
 
 HalDo.Notes = {
   open() {
+    const escapeNotesText = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const notes = HalDo.Store.get('notes_v1', []);
     const html = `
       <div style="padding:6px">
@@ -1505,8 +1506,8 @@ HalDo.Notes = {
         const ns = HalDo.Store.get('notes_v1', []);
         document.getElementById('notes-list').innerHTML = ns.map((n, i) =>
           `<div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.08);border-radius:10px;cursor:pointer">
-            <strong>${escapeHtml(n.title || '(ohne Titel)')}</strong>
-            <div style="font-size:11px;opacity:.7;margin-top:4px">${(n.body || '').slice(0, 80)}</div>
+            <strong>${escapeNotesText(n.title || '(ohne Titel)')}</strong>
+            <div style="font-size:11px;opacity:.7;margin-top:4px">${escapeNotesText((n.body || '').slice(0, 80))}</div>
           </div>`
         ).join('') || '<p style="opacity:.5;text-align:center;padding:10px">Keine Notizen</p>';
       };
@@ -2153,7 +2154,7 @@ HalDo.Notes = (() => {
             notes.map(n => `
               <div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2);cursor:pointer" data-edit="${escapeHtml(n.id)}">
                 <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-                  <strong style="font-size:14px">${n.title || '(ohne Titel)'}</strong>
+                  <strong style="font-size:14px">${escapeHtml(n.title || '(ohne Titel)')}</strong>
                   <span data-del="${escapeHtml(n.id)}" style="opacity:.5;cursor:pointer;min-width:24px;text-align:center">🗑</span>
                 </div>
                 <div style="font-size:12px;opacity:.7;margin-top:4px;white-space:pre-wrap">${escapeHtml((n.body || '').slice(0, 120))}${(n.body || '').length > 120 ? '…' : ''}</div>
