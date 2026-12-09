@@ -206,7 +206,7 @@ Ein AABB-Vorfilter auf den Quell-Bounds des gepinnten weiblichen Manifests ergab
 - **0/28** überlappen die Bounds-Hüllen der gegenüberliegenden Seite.
 - Die Bounds der 3.454 Teile werden im Quell-Audit außerdem gegen die dekodierten Positionsdaten geprüft.
 
-Ein wiederholbarer Assert für diesen Vorfilter wurde in `scripts/audit-human-atlas-chunks.mjs` ergänzt. Der zugehörige GitHub-Actions-Lauf muss noch erfolgreich sein, bevor der Assert als CI-Nachweis gilt.
+Ein wiederholbarer Assert für diesen Vorfilter wurde in `scripts/audit-human-atlas-chunks.mjs` ergänzt und ist im GitHub-Actions-Quellprüfschritt **erfolgreich durchgelaufen**. Run `48399359395`, Job `148644468966`, protokolliert: `Female knee source-bounds screen: PASS (28/28 ... ipsilateral ... none ... contralateral)`. In demselben Job scheiterte der nachgelagerte Chromium-Schritt getrennt an der zuvor zu strengen Such-Trefferannahme für `FJ1438` (tatsächlich 2 Präfix-Treffer wegen `FJ1438M`). Diese Testannahme wurde danach korrigiert; der erneute Chromium-Lauf wird separat bewertet.
 
 **Grenze:** Ein AABB-Schnitt zeigt nur, dass sich die räumlichen Hüllboxen überschneiden. Er beweist weder Dreiecksflächenkontakt, korrekte Bandansätze, Knorpeldicke, freie Gelenkbewegung noch klinische Anatomiequalität. Für diese Fragen braucht es exakte Oberflächen-/Abstandsprüfungen und fachliche Abnahme.
 
