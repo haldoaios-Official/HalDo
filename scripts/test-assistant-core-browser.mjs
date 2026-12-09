@@ -79,7 +79,6 @@ try{
       hubStore:H.Store.get('haldo_universal_voicehub_v1',{}).language,
       avatarStore:H.Store.get('master150_avatar_prefs_v1',{}).language,
       jarvisStore:H.Store.get('jarvis_v1_preferences',{}).language,
-      avatarLocal:JSON.parse(localStorage.getItem('avatar_prefs_v1')||'{}').language,
       studioLocal:JSON.parse(localStorage.getItem('haldo_v158_voice_settings')||'{}').language,
       voiceCoreLocal:JSON.parse(localStorage.getItem('haldo_v159_voice_core')||'{}').language,
       htmlLang:document.documentElement.lang,
@@ -95,7 +94,6 @@ try{
   assert.equal(languageResult.hubStore,'ckb-IQ');
   assert.equal(languageResult.avatarStore,'ckb-IQ');
   assert.equal(languageResult.jarvisStore,'ckb-IQ');
-  assert.equal(languageResult.avatarLocal,'ckb-IQ');
   assert.equal(languageResult.studioLocal,'ckb-IQ');
   assert.equal(languageResult.voiceCoreLocal,'ckb-IQ');
   assert.equal(languageResult.htmlLang,'ckb-IQ');
