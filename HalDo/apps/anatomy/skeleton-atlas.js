@@ -2531,6 +2531,20 @@ function mount(root){
   renderRegions();
   renderParts();
   setStatus('Katalog geprüft · '+state.entries.length+' GLB-Teile · Datenumfang: Teilbestand','');
+  // The dedicated skeleton viewer uses the same pinned runtime and CDN
+  // fallback as the single-model/Human-Atlas viewer. Do not initialize once
+  // against a missing global and leave the 179-part window permanently blank.
+  try{
+   if(typeof H.Anatomy3D?.ensureThreeRuntime!=='function')throw new Error('Der gemeinsame HalDo Three.js-Lader ist nicht verfügbar.');
+   setProgress('Prüfe Three.js r128, OrbitControls, GLTFLoader und DRACOLoader …');
+   await H.Anatomy3D.ensureThreeRuntime();
+  }catch(error){
+   setStatus('Three.js nicht verfügbar','bad');
+   setProgress('3D-Ansicht konnte nicht initialisiert werden: '+(error.message||String(error)));
+   console.error('[HalDo Skeleton] shared Three.js runtime:',error);
+   return;
+  }
+  if(state.disposed||!root.isConnected)return;
   initRenderer();
   if(!state.rendererReady)return;
   await loadAllModels();
