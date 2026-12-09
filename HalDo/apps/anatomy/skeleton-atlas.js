@@ -1057,6 +1057,14 @@ function mount(root){
        var point=new THREE.Vector3(position.getX(i),position.getY(i),position.getZ(i));
        mesh.localToWorld(point);state.assembly.worldToLocal(point);return point.toArray();
       });
+      var sourceFrameBoundsM={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+      vertices.forEach(function(point){
+       point.forEach(function(value,axis){
+        sourceFrameBoundsM.min[axis]=Math.min(sourceFrameBoundsM.min[axis],value);
+        sourceFrameBoundsM.max[axis]=Math.max(sourceFrameBoundsM.max[axis],value);
+       });
+      });
+      sourceFrameBoundsM.extent=sourceFrameBoundsM.max.map(function(value,axis){return value-sourceFrameBoundsM.min[axis];});
       var edgeIncidence=new Map(),triangleRecords=[],edgeKey=function(a,b){return Math.min(a,b)+':'+Math.max(a,b);};
       var elementCount=index?index.count:position.count;
       if(elementCount%3!==0)throw new Error('Bilateral primitive index count is not triangular: '+assetId);
@@ -1135,6 +1143,7 @@ function mount(root){
        positionCount:position.count,triangleCount:elementCount/3,
        boundaryEdgeCount:boundaryEdges.length,nonManifoldEdgeCount:nonManifoldEdgeCount,
        boundaryComponentCount:components.length,candidateComponentIndices:candidateComponentIndices,
+       sourceFrameBoundsM:sourceFrameBoundsM,
        components:components.map(function(component,componentIndex){
         var boundaryPositionVertices=component.vertexIndices.map(function(positionIndex){
          return {sourcePositionIndex:positionIndex,sourceFrameCoordinate:vertices[positionIndex].slice()};
@@ -1235,6 +1244,8 @@ function mount(root){
        leftCandidateEdgeCount:recordLeft.edgeCount,rightCandidateEdgeCount:recordRight.edgeCount,
        leftCandidateVertexCount:recordLeft.vertexCount,rightCandidateVertexCount:recordRight.vertexCount,
        fullMeshMirror:fullMeshMirror,
+       leftSourceFrameBoundsM:left.sourceFrameBoundsM,
+       rightSourceFrameBoundsM:right.sourceFrameBoundsM,
        leftComponents:left.components.map(function(component){return {
         componentIndex:component.componentIndex,edgeCount:component.edgeCount,vertexCount:component.vertexCount,
         closedLoop:component.closedLoop,perimeterM:component.perimeterM,
