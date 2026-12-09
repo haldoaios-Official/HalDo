@@ -26,6 +26,88 @@
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const makeId151=()=> 'hd151-'+Math.random().toString(36).slice(2,10);
+
+  // Both anatomy viewers share this pinned Three.js r128 loader. A failed
+  // first CDN must not permanently disable 3D in a fresh browser context.
+  const threeRuntimeSources151={
+    core:[
+      'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+      'https://unpkg.com/three@0.128.0/build/three.min.js'
+    ],
+    controls:[
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+      'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'
+    ],
+    gltf:[
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+      'https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js'
+    ],
+    draco:[
+      'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js',
+      'https://unpkg.com/three@0.128.0/examples/js/loaders/DRACOLoader.js'
+    ]
+  };
+  let threeRuntimePromise151=null;
+  async function loadThreeScript151(urls,ready,label){
+    const failures=[];
+    for(const url of urls){
+      try{
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          let settled=false;
+          const finish=(error)=>{
+            if(settled)return;
+            settled=true;
+            clearTimeout(timer);
+            if(error){script.remove();reject(error);}
+            else resolve();
+          };
+          const timer=setTimeout(()=>finish(new Error(label+' Zeitüberschreitung: '+url)),18000);
+          script.async=false;
+          script.crossOrigin='anonymous';
+          script.dataset.haldoThreeRuntime='true';
+          script.src=url;
+          script.onload=()=>finish(ready()?null:new Error(label+' geladen, aber API fehlt: '+url));
+          script.onerror=()=>finish(new Error(label+' nicht erreichbar: '+url));
+          document.head.appendChild(script);
+        });
+        if(ready())return;
+        throw new Error(label+' wurde ohne erwartete API geladen: '+url);
+      }catch(error){
+        failures.push(error?.message||String(error));
+      }
+    }
+    throw new Error(label+' konnte über keine geprüfte CDN-Quelle geladen werden. '+failures.join(' | '));
+  }
+  function ensureThreeRuntime151(){
+    const ready=()=>!!(window.THREE&&String(window.THREE.REVISION)==='128'&&
+      window.THREE.WebGLRenderer&&window.THREE.OrbitControls&&
+      window.THREE.GLTFLoader&&window.THREE.DRACOLoader);
+    if(ready())return Promise.resolve(window.THREE);
+    if(!threeRuntimePromise151){
+      threeRuntimePromise151=(async()=>{
+        if(!window.THREE||String(window.THREE.REVISION)!=='128'){
+          await loadThreeScript151(threeRuntimeSources151.core,
+            ()=>!!(window.THREE&&String(window.THREE.REVISION)==='128'&&window.THREE.WebGLRenderer),
+            'Three.js r128');
+        }
+        await loadThreeScript151(threeRuntimeSources151.controls,
+          ()=>!!window.THREE?.OrbitControls,'OrbitControls r128');
+        await loadThreeScript151(threeRuntimeSources151.gltf,
+          ()=>!!window.THREE?.GLTFLoader,'GLTFLoader r128');
+        await loadThreeScript151(threeRuntimeSources151.draco,
+          ()=>!!window.THREE?.DRACOLoader,'DRACOLoader r128');
+        if(!ready())throw new Error('Three.js r128 ist unvollständig; WebGLRenderer, OrbitControls, GLTFLoader und DRACOLoader sind erforderlich.');
+        return window.THREE;
+      })().catch(error=>{
+        threeRuntimePromise151=null;
+        throw error;
+      });
+    }
+    return threeRuntimePromise151;
+  }
+
   const toast151=(message,type='info',duration=3500)=>{
     try{H.Toast?.show?.(message,duration,type);}catch(_){console.info('[HalDo v151]',message);}
   };
@@ -205,7 +287,6 @@
       function initViewer(conceptFocus=null){
         const host=root.querySelector('[data-anatomy-view]');
         if(!host||!root.isConnected||viewer)return;
-        if(!window.THREE){const el=host.querySelector('[data-anatomy-status]');if(el){el.textContent='Three.js wurde nicht geladen. Prüfe die Internetverbindung/CDN-Skripte.';el.classList.add('bad');}return;}
         const start=()=>{
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
@@ -284,7 +365,19 @@
           if(attempt<12)requestAnimationFrame(()=>waitForSize(attempt+1));
           else start();
         };
-        requestAnimationFrame(()=>waitForSize());
+        setStatus('3D-Bibliothek wird geprüft und bei Bedarf nachgeladen …');
+        ensureThreeRuntime151().then(()=>{
+          if(!host.isConnected||viewer)return;
+          requestAnimationFrame(()=>waitForSize());
+        }).catch(error=>{
+          if(!host.isConnected)return;
+          const el=host.querySelector('[data-anatomy-status]');
+          if(el){
+            el.textContent='3D-Bibliothek konnte nicht initialisiert werden: '+(error?.message||error);
+            el.classList.add('bad');
+          }
+          console.error('HalDo Three.js runtime:',error);
+        });
       }
 
       function setStatus(message,type='info'){
@@ -1100,7 +1193,7 @@
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
-    return {open,open3D,modelPaths};
+    return {open,open3D,modelPaths,ensureThreeRuntime:ensureThreeRuntime151};
   })();
   H.Arztbuch=H.Arztbuch||{};
   H.Arztbuch.open=H.Anatomy3D.open;
