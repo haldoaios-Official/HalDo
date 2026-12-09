@@ -183,7 +183,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasActiveLayer:null,atlasParts:[],disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasSourceFrameKey:null,atlasActiveLayer:null,atlasParts:[],disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -274,6 +274,7 @@
         state.atlasLayers=new Map();
         state.atlasAssembly=null;
         state.atlasEdition=null;
+        state.atlasSourceFrameKey=null;
         state.atlasActiveLayer=null;
         state.atlasParts=[];
         state.atlasConcepts=new Map();
@@ -388,10 +389,18 @@
           const label=system.replace(/-/g,' ');
           return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
         }).join('');
-        if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+'.';
+        if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+' · gemeinsamer Quellstand: '+(state?.atlasSourceFrameKey||'nicht bestimmt')+'.';
         const layerRoot=atlasLayerStateElement();
+        const geometryAudit=Object.fromEntries(layers.map(([system,layer])=>[system,{
+          partCount:layer.partCount,
+          bounds:layer.sourceBounds,
+          transform:layer.sourceTransform
+        }]));
         layerRoot.dataset.atlasLayerCount=String(layers.length);
         layerRoot.dataset.atlasLayerVisibleCount=String(visibleCount);
+        layerRoot.dataset.atlasLayerSystems=layers.map(([system])=>system).sort().join(',');
+        layerRoot.dataset.atlasSourceFrameKey=state?.atlasSourceFrameKey||'';
+        layerRoot.dataset.atlasLayerGeometryAudit=JSON.stringify(geometryAudit);
       }
       function setAtlasLayerVisibility(system,visible){
         const state=viewer;
@@ -620,8 +629,13 @@
             }
           });
           if(viewer!==state||state.disposed||state.atlasLoadToken!==requestId)return;
+          const sourceFrameKey=[result.edition,adapter.HUMAN_ATLAS_SOURCE_REVISION,manifestUrl].join('|');
+          if(state.atlasAssembly&&state.atlasEdition===result.edition&&state.atlasSourceFrameKey!==sourceFrameKey){
+            throw new Error('Das neue System stammt nicht aus demselben gepinnten Quellmanifest/Koordinatenrahmen wie die bereits geladene Körper-Assembly.');
+          }
           const group=new THREE.Group();
           group.name='Human-Atlas '+edition+' · '+system;
+          group.userData={source:'Human-Atlas',edition:result.edition,sourceRevision:adapter.HUMAN_ATLAS_SOURCE_REVISION,sourceFrameKey,system};
           const material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.1,roughness:.5,side:THREE.DoubleSide});
           const atlasParts=[];
           for(const [index,item] of result.parts.entries()){
@@ -635,11 +649,20 @@
               partId:item.part.id,
               conceptId:item.part.conceptId,
               system:item.part.system,
+              vertexCount:item.data.vertexCount,
               triangleCount:item.data.triangleCount
             };
             group.add(mesh);
             atlasParts.push({part:item.part,mesh,baseMaterial:material});
           }
+          // Capture each layer's untransformed decoded-geometry bounds before it
+          // enters the shared assembly. These are geometric source-frame diagnostics,
+          // not an anatomical registration or fit claim.
+          group.updateMatrixWorld(true);
+          const sourceBox=new THREE.Box3().setFromObject(group);
+          if(sourceBox.isEmpty())throw new Error('Das geladene Quellsystem enthält keine messbare 3D-Geometrie.');
+          const sourceBounds={min:sourceBox.min.toArray(),max:sourceBox.max.toArray()};
+          const sourceTransform={position:group.position.toArray(),rotation:[group.rotation.x,group.rotation.y,group.rotation.z],scale:group.scale.toArray()};
           // Keep all systems of one source edition inside a single assembly. The
           // source atlas already defines one prepared coordinate frame per edition;
           // independently fitting each system would destroy anatomical alignment.
@@ -649,6 +672,7 @@
             state.atlasAssembly=new THREE.Group();
             state.atlasAssembly.name='Human-Atlas '+result.edition+' · gemeinsame Körperreferenz';
             state.atlasEdition=result.edition;
+            state.atlasSourceFrameKey=sourceFrameKey;
             state.currentObject=state.atlasAssembly;
             state.scene.add(state.atlasAssembly);
           }
@@ -658,7 +682,7 @@
             disposeObjectTree(previousLayer.group);
           }
           state.atlasAssembly.add(group);
-          state.atlasLayers.set(system,{group,parts:atlasParts,partCount:result.partCount});
+          state.atlasLayers.set(system,{group,parts:atlasParts,partCount:result.partCount,sourceBounds,sourceTransform,sourceFrameKey});
           state.atlasActiveLayer=system;
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
@@ -683,7 +707,7 @@
           fitModel(state.atlasAssembly);
           state.request=null;
           setStatus('✅ Human-Atlas-System sichtbar und interaktiv geladen · '+state.atlasLayers.size+' Layer im gemeinsamen Körper.','success');
-          if(info)info.textContent='Human-Atlas '+edition+' · '+system+' · '+result.partCount+' Strukturen · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' geprüfte Chunks · SHA-256 verifiziert · '+state.atlasLayers.size+' System-Layer im gemeinsamen Körper. Quellrevision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+'.';
+          if(info)info.textContent='Human-Atlas '+edition+' · '+system+' · '+result.partCount+' Strukturen · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' geprüfte Chunks · SHA-256 verifiziert · '+state.atlasLayers.size+' System-Layer im gemeinsamen Körper · gemeinsamer Quellstand '+sourceFrameKey+'. Layer-Bounds und lokale Identitätstransforms sind separat protokolliert.';
           if(focusPartId){
             if(state.atlasParts.some(item=>item.part.id===focusPartId))selectAtlasPart(focusPartId,false);
             else setStatus('Quellmesh '+focusPartId+' wurde im geprüften System '+system+' nicht gefunden.','error');
