@@ -225,7 +225,7 @@
 
     if (H.VoiceHub && typeof H.VoiceHub.process === 'function') {
       try {
-        var reply = await H.VoiceHub.process(input);
+        var reply = await H.VoiceHub.process(input, { __haldoJarvisFallback:true });
         var text = typeof reply === 'string' ? reply : (reply && reply.message) || 'Der gemeinsame Voice Hub hat den Befehl verarbeitet.';
         setReply(text);
         addActivity('Voice-Hub-Befehl', 'An gemeinsame Sprachsteuerung übergeben');
