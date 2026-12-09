@@ -351,9 +351,15 @@ try{
  const tibiaPlaneNormal=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-plane-normal'));
  const tibiaCameraDirection=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-focus-direction'));
  const tibiaCameraUp=JSON.parse(await root.getAttribute('data-hsa-camera-up'));
+ const tibiaPlaneMaxResidual=Number(await root.getAttribute('data-hsa-boundary-camera-plane-max-residual'));
+ const tibiaPlaneRmsResidual=Number(await root.getAttribute('data-hsa-boundary-camera-plane-rms-residual'));
  const dot=(a,b)=>a.reduce((sum,value,index)=>sum+value*b[index],0);
  assert.ok(Math.abs(dot(tibiaPlaneNormal,tibiaCameraDirection))>=0.98,
-  'The actual close-up direction must align with the verified boundary plane normal.');
+  'The actual close-up direction must align with the verified boundary least-squares normal.');
+ assert.ok(Number.isFinite(tibiaPlaneMaxResidual)&&tibiaPlaneMaxResidual<=0.008,
+  'All 17 boundary vertices must remain within 8 mm of their computed geometric camera-reference plane.');
+ assert.ok(Number.isFinite(tibiaPlaneRmsResidual)&&tibiaPlaneRmsResidual<=0.003,
+  'The root-mean-square boundary plane residual must remain at or below 3 mm.');
  assert.ok(Math.abs(dot(tibiaPlaneNormal,tibiaCameraUp))<=0.02,
   'The close-up camera up vector must remain perpendicular to its view direction.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'17',
