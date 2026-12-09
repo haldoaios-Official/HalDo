@@ -295,3 +295,16 @@ Die App gilt erst als fertig, wenn mindestens folgende Prüfungen bestanden sind
 10. Registry, AppStore, Launcher, Haupt-Shell und mobile Ansichten werden gemeinsam getestet.
 
 **Freigaberegel:** Bis diese Nachweise vorliegen, bleibt HalDo Clone Pro Max Professional als geplant/in Entwicklung gekennzeichnet. Keine leeren Platzhalter, keine vorgetäuschten Geräteaktionen und keine Freigabe allein aufgrund einer schönen Animation.
+
+
+## 12.1 Sicherheitskorrektur – Kandidat auf aktuellem main (09.12.2026)
+
+Ein neuer, vom aktuellen `main` abgezweigter Sicherheitskandidat deaktiviert die alte JSONBin-Cloud-Synchronisierung vollständig. Der öffentliche Frontend-Code enthält in diesem Kandidaten weder den Cloud-Masterwert noch JSONBin-Endpunkte oder die alten Pull-/Push-Aufrufe. Der alte lokale Remote-Bin-Verweis wird beim Start entfernt; Chat-/Einstellungsdaten und Avatarfotos bleiben lokal erhalten.
+
+Provider-Schlüssel werden aus bereits gespeicherten Legacy-Einstellungen entfernt, beim Laden nicht wiederhergestellt und nur im Arbeitsspeicher der laufenden Sitzung gehalten. Die lokale Einstellungsserialisierung schließt diese Schlüssel aus. Die Foto-Canvas-Geometrie wird konsistent aus den intrinsischen Bildmaßen des Originalbildes abgeleitet.
+
+Die zugehörigen Prüfungen sind:
+- `scripts/test-clone-cloud-safety.mjs`: statischer Sicherheits- und Inline-Syntaxvertrag.
+- `scripts/test-clone-cloud-safety-browser.mjs`: Chromium-Prüfung von Legacy-Datenbereinigung, lokalem Chat, fehlenden Cloud-Aufrufen, nicht persistierten Provider-Schlüsseln und Hoch-/Querformat.
+
+**Wichtige Grenze:** Der früher öffentlich veröffentlichte Cloud-Zugangswert bleibt in der Git-Historie vorhanden. Er muss beim Anbieter widerrufen/rotiert werden; dieser Code-Patch kann das nicht erledigen. Direkte Groq-Aufrufe und der alte ElevenLabs-Worker-Key-Vertrag sind weiterhin keine produktionssichere Backend-Anbindung. Die Clone-Seite bleibt eine Legacy-/Standalone-Oberfläche und erhält durch diese Korrektur keine vollständige App-Freigabe.
