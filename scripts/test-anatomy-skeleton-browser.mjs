@@ -598,6 +598,139 @@ try{
   auditComponent3OneRing(component3Right,'right')
  ];
  console.log('PASS Component 3 one-ring topology: '+JSON.stringify(component3TopologySummary));
+ function auditComponent3FullShell(side,component){
+  const vertices=side==='left'?tibiaBoundaryPair.leftSourceFrameVertices:tibiaBoundaryPair.rightSourceFrameVertices;
+  const triangles=side==='left'?tibiaBoundaryPair.leftSourceTriangles:tibiaBoundaryPair.rightSourceTriangles;
+  assert.equal(vertices.length,337);
+  assert.equal(triangles.length,500);
+  const triangleById=new Map(triangles.map(triangle=>[triangle.triangleIndex,triangle]));
+  assert.equal(triangleById.size,500);
+  const edgeKey=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+  const edgeToTriangles=new Map();
+  for(const triangle of triangles){
+   const ids=triangle.positionIndices;
+   for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+    const key=edgeKey(a,b);
+    if(!edgeToTriangles.has(key))edgeToTriangles.set(key,[]);
+    edgeToTriangles.get(key).push(triangle.triangleIndex);
+   }
+  }
+  assert.ok([...edgeToTriangles.values()].every(ids=>ids.length===1||ids.length===2),
+   'The full tibia primitive must not contain edges with more than two incident triangles on '+side+'.');
+  const faceAdjacency=new Map(triangles.map(triangle=>[triangle.triangleIndex,new Set()]));
+  for(const ids of edgeToTriangles.values())if(ids.length===2){
+   faceAdjacency.get(ids[0]).add(ids[1]);faceAdjacency.get(ids[1]).add(ids[0]);
+  }
+  const unseenFaces=new Set(triangleById.keys()),faceComponents=[];
+  while(unseenFaces.size){
+   const start=unseenFaces.values().next().value,stack=[start],faceIds=new Set([start]);
+   unseenFaces.delete(start);
+   while(stack.length){
+    const current=stack.pop();
+    for(const neighbour of faceAdjacency.get(current)){
+     if(unseenFaces.has(neighbour)){unseenFaces.delete(neighbour);faceIds.add(neighbour);stack.push(neighbour);}
+    }
+   }
+   const vertexIds=new Set(),edgeIncidence=new Map();
+   for(const triangleId of faceIds){
+    const ids=triangleById.get(triangleId).positionIndices;
+    ids.forEach(index=>vertexIds.add(index));
+    for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+     const key=edgeKey(a,b);edgeIncidence.set(key,(edgeIncidence.get(key)||0)+1);
+    }
+   }
+   const boundaryEdgeKeys=[...edgeIncidence.entries()].filter(([,count])=>count===1).map(([key])=>key);
+   faceComponents.push({faceIds:faceIds,vertexIds:vertexIds,edgeIncidence:edgeIncidence,
+    boundaryEdgeKeys:boundaryEdgeKeys,faceCount:faceIds.size,edgeCount:edgeIncidence.size,
+    eulerCharacteristic:vertexIds.size-edgeIncidence.size+faceIds.size});
+  }
+  const faceComponentSizes=faceComponents.map(item=>item.faceCount).sort((a,b)=>b-a);
+  assert.deepEqual(faceComponentSizes,[121,109,98,90,43,21,18],
+   'The complete decoded tibia must partition into the seven pinned edge-connected face shells on '+side+'.');
+  const seedTriangleIds=new Set(component.oneRingTriangles.map(face=>face.triangleIndex));
+  const shellMatches=faceComponents.filter(shell=>[...seedTriangleIds].every(id=>shell.faceIds.has(id)));
+  assert.equal(shellMatches.length,1,
+   'Every component-3 one-ring triangle must belong to one and the same full-mesh edge-connected shell on '+side+'.');
+  const shell=shellMatches[0];
+  assert.equal(shell.faceCount,98,
+   'The proximal component-3 shell must contain exactly 98 edge-connected source triangles on '+side+'.');
+  assert.equal(shell.vertexIds.size,60);
+  assert.equal(shell.edgeCount,157);
+  assert.equal(shell.eulerCharacteristic,1);
+  assert.equal(shell.boundaryEdgeKeys.length,20,
+   'The full 98-triangle component-3 shell must have one 20-edge source boundary on '+side+'.');
+  const shellBoundaryPositionIds=new Set(shell.boundaryEdgeKeys.flatMap(key=>key.split(':').map(Number)));
+  assert.equal(shellBoundaryPositionIds.size,20);
+  const shellBoundaryKeySet=new Set(shell.boundaryEdgeKeys);
+  const componentRingEdgeKeys=new Set(component.boundaryEdges.map(edge=>
+   edgeKey(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1])));
+  assert.deepEqual([...shellBoundaryKeySet].sort(),[...componentRingEdgeKeys].sort(),
+   'The full-shell boundary must be exactly the original component-3 20-edge ring on '+side+'.');
+  for(const key of shell.boundaryEdgeKeys){
+   assert.equal(edgeToTriangles.get(key).length,1,
+    'Every component-3 shell boundary edge must remain singly incident in the original POSITION-index topology on '+side+'.');
+  }
+  const coordinateKey=index=>vertices[index].map(value=>Math.round(value*1e8)).join(',');
+  const geometricEdgeKey=key=>{
+   const ids=key.split(':').map(Number);
+   return [coordinateKey(ids[0]),coordinateKey(ids[1])].sort().join('|');
+  };
+  const otherShellBoundaryLookup=new Map();
+  for(const other of faceComponents){
+   if(other===shell)continue;
+   for(const key of other.boundaryEdgeKeys){
+    const geometricKey=geometricEdgeKey(key);
+    if(!otherShellBoundaryLookup.has(geometricKey))otherShellBoundaryLookup.set(geometricKey,[]);
+    otherShellBoundaryLookup.get(geometricKey).push({shell:other,key:key});
+   }
+  }
+  const seamCounts=new Map(),matchedCounterpartKeys=new Set(),residuals=[];
+  for(const targetKey of shell.boundaryEdgeKeys){
+   const geometricKey=geometricEdgeKey(targetKey);
+   const matches=otherShellBoundaryLookup.get(geometricKey)||[];
+   assert.equal(matches.length,1,
+    'Each component-3 boundary edge must have exactly one coordinate-coincident counterpart in a different edge-connected source shell on '+side+': '+targetKey);
+   const match=matches[0];
+   assert.ok(!matchedCounterpartKeys.has(match.shell.faceCount+':'+match.key),
+    'No counterpart boundary edge may be reused for two component-3 ring edges on '+side+'.');
+   matchedCounterpartKeys.add(match.shell.faceCount+':'+match.key);
+   seamCounts.set(match.shell.faceCount,(seamCounts.get(match.shell.faceCount)||0)+1);
+   const targetIds=targetKey.split(':').map(Number),otherIds=match.key.split(':').map(Number);
+   assert.ok(targetIds.every(id=>!otherIds.includes(id)),
+    'The coordinate-coincident seam must retain duplicated, non-welded POSITION indices on '+side+'.');
+   const targetPoints=targetIds.map(id=>vertices[id]),otherPoints=otherIds.map(id=>vertices[id]);
+   const direct=Math.max(
+    Math.hypot(...targetPoints[0].map((value,axis)=>value-otherPoints[0][axis])),
+    Math.hypot(...targetPoints[1].map((value,axis)=>value-otherPoints[1][axis])));
+   const reverse=Math.max(
+    Math.hypot(...targetPoints[0].map((value,axis)=>value-otherPoints[1][axis])),
+    Math.hypot(...targetPoints[1].map((value,axis)=>value-otherPoints[0][axis])));
+   const residual=Math.min(direct,reverse);
+   assert.ok(residual<=1e-7,
+    'Every seam counterpart endpoint must coincide within 0.1 micrometre on '+side+': '+targetKey);
+   residuals.push(residual);
+  }
+  const seamDistribution=Object.fromEntries([...seamCounts.entries()].sort((a,b)=>a[0]-b[0]).map(([count,edges])=>[String(count),edges]));
+  assert.deepEqual(seamDistribution,{'90':7,'109':6,'121':7},
+   'The 20 component-3 seam edges must map as 7/6/7 onto the three neighboring proximal edge-connected shells on '+side+'.');
+  assert.equal(matchedCounterpartKeys.size,20);
+  assert.equal(residuals.length,20);
+  return {
+   side,fullMeshTriangleCount:triangles.length,edgeConnectedShellCount:faceComponents.length,
+   edgeConnectedShellSizes:faceComponentSizes,
+   component3Shell:{triangles:shell.faceCount,vertices:shell.vertexIds.size,edges:shell.edgeCount,
+    eulerCharacteristic:shell.eulerCharacteristic,boundaryEdges:shell.boundaryEdgeKeys.length,
+    boundaryLoopVertices:shellBoundaryPositionIds.size},
+   geometricSeam:{ringEdges:20,matchedCounterpartEdges:matchedCounterpartKeys.size,
+    duplicatedPositionIndices:true,maxEndpointResidualM:Math.max(...residuals),
+    counterpartShellTriangleCounts:seamDistribution}
+  };
+ }
+ const component3FullShellSummary=[
+  auditComponent3FullShell('left',component3Left),
+  auditComponent3FullShell('right',component3Right)
+ ];
+ console.log('PASS Component 3 full-shell seam topology: '+JSON.stringify(component3FullShellSummary));
  const component3Summary=[['left',component3Left],['right',component3Right]].map(([side,component])=>({
   side,componentIndex:component.componentIndex,edgeCount:component.edgeCount,
   boundaryIncidentTriangleCount:component.boundaryIncidentTriangleCount,
