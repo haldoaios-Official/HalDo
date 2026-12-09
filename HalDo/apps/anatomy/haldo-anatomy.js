@@ -8,7 +8,11 @@
   // The host may add a GitHub Pages /HalDo/ <base> after the shell has loaded;
   // using document.baseURI would then produce inconsistent /HalDo/HalDo paths.
   const anatomyRuntimeScript=document.getElementById('haldo-v151-stabilization-runtime')||document.currentScript;
-  const anatomyRuntimeDirectory=anatomyRuntimeScript?.src?new URL('.',anatomyRuntimeScript.src):null;
+  const anatomyRuntimeScriptPath=anatomyRuntimeScript?.getAttribute?.('src');
+  const anatomyRuntimeScriptUrl=anatomyRuntimeScriptPath
+    ?new URL(anatomyRuntimeScriptPath,window.location.href)
+    :(anatomyRuntimeScript?.src?new URL(anatomyRuntimeScript.src):null);
+  const anatomyRuntimeDirectory=anatomyRuntimeScriptUrl?new URL('.',anatomyRuntimeScriptUrl):null;
   const anatomyAssetUrl=path=>{
     if(!anatomyRuntimeDirectory)throw new Error('Die URL des HalDo-Anatomie-Runtimes ist nicht verfügbar.');
     return new URL(path,anatomyRuntimeDirectory).href;
