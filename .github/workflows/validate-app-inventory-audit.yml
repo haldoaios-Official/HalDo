@@ -15,6 +15,16 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'ai.html'
+      - 'holo.html'
+      - 'human.html'
+      - 'robot.html'
+      - 'cyborg.html'
+      - 'avatar-test.html'
+      - 'bild-studio.html'
+      - 'scripts/test-legacy-cloud-safety.mjs'
+      - 'scripts/test-legacy-cloud-safety-browser.mjs'
+      - 'docs/HALDO_LEGACY_CLOUD_SECURITY_AUDIT_2026-12-09.md'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
@@ -43,6 +53,16 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'ai.html'
+      - 'holo.html'
+      - 'human.html'
+      - 'robot.html'
+      - 'cyborg.html'
+      - 'avatar-test.html'
+      - 'bild-studio.html'
+      - 'scripts/test-legacy-cloud-safety.mjs'
+      - 'scripts/test-legacy-cloud-safety-browser.mjs'
+      - 'docs/HALDO_LEGACY_CLOUD_SECURITY_AUDIT_2026-12-09.md'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'scripts/test-app-inventory-audit.mjs'
@@ -141,6 +161,12 @@ jobs:
         run: node scripts/test-jarvis-app-browser.mjs
       - name: Run HalDo AI Memory storage and injection regression
         run: node scripts/test-ai-memory-storage-browser.mjs
+      - name: Check legacy avatar cloud-safety test syntax
+        run: node --check scripts/test-legacy-cloud-safety.mjs
+      - name: Run static legacy avatar cloud-safety contract
+        run: node scripts/test-legacy-cloud-safety.mjs
+      - name: Run legacy avatar cloud-safety Chromium regression
+        run: node scripts/test-legacy-cloud-safety-browser.mjs
       - name: Check HalDo Gallery module syntax
         run: node --check HalDo/apps/gallery/haldo-gallery.js
       - name: Run HalDo Gallery image import and persistence browser test
