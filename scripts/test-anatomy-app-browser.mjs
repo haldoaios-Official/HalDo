@@ -616,7 +616,7 @@ try {
   assert.ok(femaleSourceFrameKey.endsWith('/atlas-female.json'));
   assert.match(await root.locator('[data-model-info]').innerText(),/Weibliches Referenz-Basisprofil/);
   assert.match(await root.locator('[data-model-info]').innerText(),/männlich abgeleitete Knochen/);
-  assert.match(await root.locator('[data-model-info]').innerText(),/weiblichen Spender-Meshes/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/weibliche Spender-Meshes/);
   await root.locator('[data-atlas-structure-search]').fill('HRAF0003');
   const femaleSkinPart=root.locator('[data-atlas-part-select="HRAF0003"]');
   assert.equal(await femaleSkinPart.count(),1,
