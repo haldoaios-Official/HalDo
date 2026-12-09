@@ -369,7 +369,53 @@ try{
   'Camera focus must preserve all 17 exact runtime boundary markers.');
  assert.match(await root.locator('[data-hsa-progress]').innerText(),/Nur die Kamera wurde bewegt; GLB-Meshes, Originaltransforms und Quellkoordinaten blieben unverändert/);
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
- await root.locator('[data-hsa-stage]').screenshot({path:leftTibiaStageScreenshot,animations:'disabled'});
+ const tibiaProjectedMarkers=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-projected-marker-positions'));
+ assert.equal(tibiaProjectedMarkers.length,17,
+  'The close-up must project each of the 17 exact source POSITION vertices into the camera frame.');
+ assert.ok(tibiaProjectedMarkers.every(point=>Number.isFinite(point.x)&&Number.isFinite(point.y)&&Number.isFinite(point.z)&&point.z>=-1&&point.z<=1),
+  'Every source boundary marker must lie inside the camera clipping volume in the focused close-up.');
+ const tibiaStage=root.locator('[data-hsa-stage]');
+ const tibiaStagePng=await tibiaStage.screenshot({path:leftTibiaStageScreenshot,animations:'disabled'});
+ const stageGeometry=await tibiaStage.evaluate(stage=>{
+  const stageRect=stage.getBoundingClientRect();
+  const canvas=stage.querySelector('canvas');
+  if(!canvas)throw new Error('The anatomy WebGL canvas is missing from the boundary evidence stage.');
+  const canvasRect=canvas.getBoundingClientRect();
+  return {
+   stageWidth:stageRect.width,stageHeight:stageRect.height,
+   canvasLeft:canvasRect.left-stageRect.left,canvasTop:canvasRect.top-stageRect.top,
+   canvasWidth:canvasRect.width,canvasHeight:canvasRect.height
+  };
+ });
+ const markerPixelAudit=await page.evaluate(async({pngBase64,geometry,markers})=>{
+  const bytes=Uint8Array.from(atob(pngBase64),character=>character.charCodeAt(0));
+  const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+  const imageCanvas=document.createElement('canvas');
+  imageCanvas.width=bitmap.width;imageCanvas.height=bitmap.height;
+  const context=imageCanvas.getContext('2d',{willReadFrequently:true});
+  context.drawImage(bitmap,0,0);
+  const image=context.getImageData(0,0,bitmap.width,bitmap.height);
+  const scaleX=bitmap.width/geometry.stageWidth,scaleY=bitmap.height/geometry.stageHeight;
+  const results=markers.map(marker=>{
+   const centerX=(geometry.canvasLeft+(marker.x+1)*.5*geometry.canvasWidth)*scaleX;
+   const centerY=(geometry.canvasTop+(1-marker.y)*.5*geometry.canvasHeight)*scaleY;
+   let matchingPixels=0;
+   for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){
+    const x=Math.round(centerX)+dx,y=Math.round(centerY)+dy;
+    if(x<0||y<0||x>=bitmap.width||y>=bitmap.height)continue;
+    const offset=(y*bitmap.width+x)*4;
+    const red=image.data[offset],green=image.data[offset+1],blue=image.data[offset+2],alpha=image.data[offset+3];
+    if(alpha>200&&red>150&&green<125&&blue>75&&red>green*1.4&&blue>green*1.3)matchingPixels++;
+   }
+   return {matchingPixels};
+  });
+  return {imageWidth:bitmap.width,imageHeight:bitmap.height,visibleMarkerCount:results.filter(result=>result.matchingPixels>0).length,
+   minimumMarkerPixels:Math.min(...results.map(result=>result.matchingPixels)),totalMatchingPixels:results.reduce((sum,result)=>sum+result.matchingPixels,0)};
+ },{pngBase64:tibiaStagePng.toString('base64'),geometry:stageGeometry,markers:tibiaProjectedMarkers});
+ assert.equal(markerPixelAudit.visibleMarkerCount,17,
+  'The captured close-up PNG must contain magenta pixels at all 17 independently projected source-marker positions; geometric counts alone are insufficient: '+JSON.stringify(markerPixelAudit));
+ assert.ok(markerPixelAudit.totalMatchingPixels>=17,
+  'The focused stage PNG must contain actual high-contrast marker pixels, not only projected coordinates.');
  await boundaryFocusButton.click();
  assert.equal(await root.getAttribute('data-hsa-boundary-camera-focused'),'false',
   'The focus toggle must restore the selected bone framing.');
