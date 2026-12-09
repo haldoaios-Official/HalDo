@@ -244,4 +244,4 @@ Für den Live-Viewer werden zusätzlich die Three.js-Zähler ausgelesen: Render-
 - Die Renderer-Zähler belegen die tatsächliche Mesh-Renderlast, sind aber keine FPS-, Frame-Time-, Speicher- oder Mobilgeräte-Zertifizierung.
 - Die A–Z-Abdeckungsmatrix liegt ergänzend unter `docs/HALDO_ANATOMY_A_TO_Z_COVERAGE_MATRIX.md`.
 
-**Freigabegrenze:** PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Die neuen weiblichen Profil-, Kaltstart- und Renderer-Workload-Tests werden erst nach grünem Chromium-Lauf als nachgewiesen geführt. Kein klinischer Vollständigkeitsanspruch, keine Cross-Registration zum lokalen 179-GLB-Skelett und keine Offline-Paketierung.
+**Freigabegrenze (aktualisiert):** Die neuen weiblichen Profil-, Kaltstart- und Renderer-Workload-Tests sind im Chromium-Lauf für `cd1f539` bestanden. Reale Geräte-Performance, vollständige anatomische Abdeckung, fachliche/klinische Prüfung, Cross-Registration zum lokalen 179-GLB-Skelett und Offline-Paketierung bleiben offen. PR #99 bleibt Draft und ist nicht auf `main` veröffentlicht.
