@@ -5,9 +5,9 @@
     "commit": "7a7ded9ffe0bc1c4309fcdf23ff79730c2a01dff",
     "ref": "feature/gallery-indexeddb-pro-20261206"
   },
-  "fileCount": 836,
+  "fileCount": 837,
   "statusCounts": {
-    "quality-tooling": 48,
+    "quality-tooling": 49,
     "documentation": 33,
     "loaded-in-shell": 19,
     "repository-source": 165,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5367
+      "size": 7357
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1072,7 +1072,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1003032
+      "size": 964221
     },
     {
       "path": "init.js",
@@ -5420,6 +5420,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 24964
+    },
+    {
+      "path": "scripts/test-notes-safe-rendering.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 6612
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
