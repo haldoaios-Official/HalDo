@@ -100,6 +100,14 @@ try{
   pass('Delete continues to remove only the selected note.');
 
   await page.evaluate(key=>localStorage.removeItem(key),storageKey);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.HalDo&&window.HalDo.Notes&&typeof window.HalDo.Notes.open==='function',null,{timeout:30000});
+  const emptyWelcome=page.locator('#haldo-v161-welcome .h161-button');
+  if(await emptyWelcome.count()){
+    await emptyWelcome.waitFor({state:'visible',timeout:10000});
+    await emptyWelcome.click();
+    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  }
   await page.evaluate(()=>window.HalDo.Notes.open());
   const emptyRoot=page.locator('#nt-root').last();
   await emptyRoot.getByText('Keine Notizen',{exact:true}).waitFor({timeout:10000});
