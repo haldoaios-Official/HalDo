@@ -73,7 +73,7 @@
 | Hüfte / Bein / Fuß | Systemgruppen vorhanden; weibliche Donor-muscle-Gruppe umfasst 76 separate Meshes | Herkunft getrennt; Gelenk- und Muskelvollständigkeit offen |
 | Hautoberfläche | Male `FJ2810 / FMA7163` (22.902 Vertices / 44.744 Dreiecke) und female `HRAF0003 / HRA:skin` (29.338 / 58.672); beide Ganzkörper-Bounds, männliche Haut im 15-System-Aufbau auswählbar, weibliche Haut im 17-Gruppen-Profil auswählbar | Mesh-Dekodierung geprüft; weibliche gemeinsame Sicht-/Ausrichtungsabnahme mit allen Layern noch offen |
 | Faszien / Unterhaut / tiefe Weichteile | Female `HRAF0000–HRAF0002`: drei lokale abdominale Subkutis-/Fett-Meshes; male `FJ1438/FJ1438M` und female donor-muscle `VHF0037/VHF0075`: Tensor-fasciae-latae-Namen; männlich 402 Muskelteile, weiblich 16 eigene Muskelteile plus 76 getrennte untere-Extremität-Spender-Meshes | Keine durchgehende Ganzkörper-Subkutis-/Faszienschicht belegt; tiefe Muskelschichten und regionale Vollständigkeit offen |
-| Gelenke / Knorpel / Bänder | Female Knie-Quell-IDs `HRAF0904–HRAF0910`, `HRAF0913–HRAF0914`, `HRAF0922–HRAF0926`, `HRAF0930–HRAF0936`, `HRAF0939–HRAF0943`, `HRAF0945–HRAF0946`; männliche und weibliche Knorpel-/Bandscheiben-Quellen vorhanden | Reale Teilstrukturen vorhanden; vollständige Gelenkflächen, Gegenflächen und Ganzkörperabdeckung nicht abgenommen |
+| Gelenke / Knorpel / Bänder | Male: 28 Knorpel-Datensätze, 23 Bandscheiben, 20 benannte Bänder/Retinacula; female: 28 Knie-Teilgeometrien, 24 Bandscheiben + 24 Nucleus-pulposus-Meshes sowie 14 Atemwegs-Knorpel | Reale Teilstrukturen vorhanden; vollständige Gelenkflächen, Gegenflächen, Bänderketten und Ganzkörperabdeckung nicht abgenommen |
 | Arterien / Venen / Lymphgefäße | Systemgruppen vorhanden; männliche Gruppen umfangreich, weibliche Gruppen kleiner | Gruppenladung geprüft; anatomische Kontinuität und Vollständigkeit offen |
 | Nervenbahnen | Nervous-Gruppen vorhanden | Gruppenladung geprüft; vollständige Leitungs-/Verzweigungsabdeckung offen |
 | Kinder / Säuglinge / Neugeborene | Keine altersgerechten Profile in der gepinnten Quelle | Fehlt |
@@ -82,7 +82,9 @@
 
 ## 3a. Detaillierter Quell-ID-Audit: Haut, Unterhaut, Faszien und Weichteile
 
-Der separate Audit `docs/HALDO_ANATOMY_SKIN_FASCIA_SOFT_TISSUE_AUDIT_2026-12-09.md` führt die vollständigen Integumentary-Listen beider Manifeste, alle aktuell identifizierten Unterhaut-/Fascia-latae-Quell-IDs, die weiblichen Knie-Teilstrukturen, Geometriezahlen und die noch offenen Browserprüfungen auf.
+Der separate Audit `docs/HALDO_ANATOMY_SKIN_FASCIA_SOFT_TISSUE_AUDIT_2026-12-09.md` führt die vollständigen Integumentary-Listen beider Manifeste, alle aktuell identifizierten Unterhaut-/Fascia-latae-Quell-IDs, Geometriezahlen und die noch offenen Browserprüfungen auf.
+
+Der anschließende Audit `docs/HALDO_ANATOMY_JOINT_CARTILAGE_LIGAMENT_AUDIT_2026-12-09.md` inventarisiert 28 männliche Knorpel-Datensätze, 23 männliche Bandscheiben-Meshes, 20 männlich benannte Band-/Retinaculum-Meshes sowie die 28 weiblichen Knie-Teilstrukturen und die getrennten weiblichen Bandscheiben-/Nucleus-pulposus-Listen. Auch dort bleibt die anatomische Vollständigkeit ausdrücklich offen.
 
 Wichtige Grenzen daraus:
 - Die weibliche Quelle enthält drei örtliche abdominale Subkutis-Meshes (`HRAF0000–HRAF0002`), keine nachgewiesene Ganzkörper-Unterhautschicht.
