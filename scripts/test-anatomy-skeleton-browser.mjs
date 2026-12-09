@@ -348,6 +348,9 @@ try{
  const tibiaPlaneAlignment=Number(await root.getAttribute('data-hsa-boundary-camera-plane-normal-alignment'));
  assert.ok(Number.isFinite(tibiaPlaneAlignment)&&tibiaPlaneAlignment>=0.98,
   'The isolated tibia camera must look along the fitted plane of its 17 verified boundary vertices.');
+ const tibiaOutwardAlignment=Number(await root.getAttribute('data-hsa-boundary-camera-outward-alignment'));
+ assert.ok(Number.isFinite(tibiaOutwardAlignment)&&tibiaOutwardAlignment>0,
+  'The isolated tibia camera must approach the boundary from the exterior side of the original source mesh, not through the bone shaft.');
  const tibiaPlaneNormal=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-plane-normal'));
  const tibiaCameraDirection=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-focus-direction'));
  const tibiaCameraUp=JSON.parse(await root.getAttribute('data-hsa-camera-up'));
