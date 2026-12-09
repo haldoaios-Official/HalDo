@@ -136,7 +136,27 @@ try{
   assert.equal(jarvisRoute.calls.length,1,'Voice Hub input must pass through the Jarvis command core exactly once.');
   assert.equal(jarvisRoute.calls[0],'Systemstatus');
   assert.match(jarvisRoute.reply,/Jarvis-Systemstatus/);
-  pass('Spracheingabe und Texteingaben aus AI/KI/Cyborg laufen zuerst durch Jarvis; der Voice Hub bleibt der gemeinsame Rückfall- und Backend-Pfad ohne Rekursionsschleife.');
+  pass('Texteingaben aus AI/KI/Cyborg laufen zuerst durch Jarvis; der Voice Hub bleibt der gemeinsame Rückfall- und Backend-Pfad ohne Rekursionsschleife.');
+
+  const speechRoute=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const original=H.Jarvis.execute;
+    const calls=[];
+    const transcripts=[];
+    const unsubscribe=H.VoiceHub.on('transcript',payload=>transcripts.push(payload));
+    H.Jarvis.execute=function(text){calls.push(String(text));return original.apply(this,arguments);};
+    const reply=await H.VoiceHub.process('Systemstatus',{source:'speech'});
+    H.Jarvis.execute=original;
+    unsubscribe();
+    return {calls,transcripts,reply};
+  });
+  assert.equal(speechRoute.calls.length,1,'Final microphone transcript must pass through Jarvis exactly once.');
+  assert.equal(speechRoute.calls[0],'Systemstatus');
+  assert.equal(speechRoute.transcripts.length,1,'The central Voice Core STT listener must receive the final recognized transcript.');
+  assert.equal(speechRoute.transcripts[0].final,true);
+  assert.equal(speechRoute.transcripts[0].source,'assistant-core');
+  assert.match(speechRoute.reply,/Jarvis-Systemstatus/);
+  pass('Auch echte finale Spracheingaben werden einmal an Jarvis übergeben und gleichzeitig als finales Transkript an Voice-Core-Abonnenten verteilt.');
 
   const voiceCoreTts=await page.evaluate(async()=>{
     const H=window.HalDo;
