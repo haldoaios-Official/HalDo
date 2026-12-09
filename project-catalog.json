@@ -5,10 +5,10 @@
     "commit": "7a7ded9ffe0bc1c4309fcdf23ff79730c2a01dff",
     "ref": "feature/gallery-indexeddb-pro-20261206"
   },
-  "fileCount": 836,
+  "fileCount": 838,
   "statusCounts": {
-    "quality-tooling": 48,
-    "documentation": 33,
+    "quality-tooling": 49,
+    "documentation": 34,
     "loaded-in-shell": 19,
     "repository-source": 165,
     "standalone-entry": 23,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 5367
+      "size": 7449
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -436,6 +436,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 111215
+    },
+    {
+      "path": "docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 3064
     },
     {
       "path": "docs/architecture/ADR-0001-music-project-zip-library.md",
@@ -1072,7 +1079,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1003032
+      "size": 965543
     },
     {
       "path": "init.js",
@@ -5392,6 +5399,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7464
+    },
+    {
+      "path": "scripts/test-documents-pro-indexeddb.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 14337
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
