@@ -304,7 +304,7 @@ try{
    assert.equal(component.componentIndex,componentIndex,
     'The component index must retain the deterministic descending-edge-count source audit order.');
    assert.equal(component.closedLoop,true,
-    'Each reported tibia boundary component must be a connected closed loop.');
+    'Every reported tibia boundary component must be a connected closed loop.');
    assert.equal(component.degreeMin,2);
    assert.equal(component.degreeMax,2);
    assert.equal(component.boundaryPositionVertices.length,component.vertexCount);
@@ -328,19 +328,55 @@ try{
    assert.deepEqual(component.boundsSourceFrameM.min,computedMin);
    assert.deepEqual(component.boundsSourceFrameM.max,computedMax);
    assert.deepEqual(component.boundsSourceFrameM.extent,computedMax.map((value,axis)=>value-computedMin[axis]));
+   const componentTriangleVertices=new Set();
    for(const edge of component.boundaryEdges){
     assert.equal(edge.sourcePositionIndices.length,2);
     assert.ok(edge.sourcePositionIndices.every(index=>vertexByIndex.has(index)),
      'Every boundary edge endpoint must belong to the same exported connected component.');
     assert.equal(edge.incidentTriangleIndices.length,1,
      'Every source boundary edge must retain exactly one incident triangle witness.');
+    assert.equal(edge.runtimeIncidentFaceCount,1);
     assert.ok(edge.sourceFrameEndpoints.every(point=>
      Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)));
     assert.deepEqual(edge.sourceFrameEndpoints[0],vertexByIndex.get(edge.sourcePositionIndices[0]));
     assert.deepEqual(edge.sourceFrameEndpoints[1],vertexByIndex.get(edge.sourcePositionIndices[1]));
+    assert.equal(edge.incidentFaces.length,1);
+    const face=edge.incidentFaces[0];
+    assert.equal(face.triangleIndex,edge.incidentTriangleIndices[0]);
+    assert.equal(face.positionIndices.length,3);
+    assert.equal(face.sourceFrameCoordinates.length,3);
+    assert.ok(face.sourceFrameCoordinates.every(point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)));
+    assert.ok(Number.isFinite(face.areaM2)&&face.areaM2>0&&!face.degenerate);
+    assert.ok(Array.isArray(face.normalSourceFrame)&&face.normalSourceFrame.length===3&&face.normalSourceFrame.every(Number.isFinite));
+    assert.ok(Math.abs(Math.hypot(...face.normalSourceFrame)-1)<1e-9);
+    assert.ok(face.centroidSourceFrame.every(Number.isFinite));
+    assert.ok(face.edgeLengthsM.length===3&&face.edgeLengthsM.every(value=>Number.isFinite(value)&&value>0));
+    for(const id of face.positionIndices)componentTriangleVertices.add(id);
    }
-  }
- }
+   assert.equal(component.boundaryIncidentTriangleCount,component.boundaryIncidentTriangleRecords.length);
+   assert.equal(component.boundaryIncidentTriangleRecords.length,
+    new Set(component.boundaryEdges.flatMap(edge=>edge.incidentTriangleIndices)).size);
+   for(const face of component.boundaryIncidentTriangleRecords){
+    assert.ok(component.boundaryEdges.some(edge=>edge.incidentTriangleIndices.includes(face.triangleIndex)),
+     'Every boundary incident face must be attached to a verified boundary edge.');
+   }
+   assert.equal(component.oneRingTriangleCount,component.oneRingTriangles.length);
+   assert.ok(component.oneRingTriangleCount>=component.boundaryIncidentTriangleCount);
+   assert.equal(component.oneRingDegenerateTriangleCount,0,
+    'The complete component one-ring must not contain degenerate source triangles.');
+   const oneRingIds=new Set(component.oneRingTriangles.map(face=>face.triangleIndex));
+   assert.equal(oneRingIds.size,component.oneRingTriangleCount,
+    'The one-ring triangle export must not contain duplicate triangle IDs.');
+   for(const face of component.oneRingTriangles){
+    assert.equal(face.positionIndices.length,3);
+    assert.equal(face.sourceFrameCoordinates.length,3);
+    assert.ok(face.sourceFrameCoordinates.every(point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)));
+    assert.ok(Number.isFinite(face.areaM2)&&face.areaM2>0&&!face.degenerate);
+    assert.ok(face.normalSourceFrame&&face.normalSourceFrame.every(Number.isFinite));
+    assert.ok(face.positionIndices.some(index=>vertexByIndex.has(index)),
+     'Every one-ring face must touch at least one exact component POSITION vertex.');
+   }
+  } }
  assert.equal(tibiaBoundaryPair.leftCandidateComponentIndices.length,1);
  assert.equal(tibiaBoundaryPair.rightCandidateComponentIndices.length,1);
  console.log('PASS Full tibia boundary inventory: seven closed components per side, 160 edges per tibia, all POSITION coordinates, source-frame bounds and incident-triangle witnesses exported and internally cross-checked.');
