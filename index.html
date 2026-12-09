@@ -5406,6 +5406,7 @@ HalDo.VoiceMemos = {
       chunks: [],
       startedAt: 0,
       recording: false,
+      stopping: false,
       pendingMemo: null,
       message: '',
       messageType: 'info',
@@ -5491,6 +5492,7 @@ HalDo.VoiceMemos = {
       const duration = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
       state.recorder = null;
       state.recording = false;
+      state.stopping = false;
       state.chunks = [];
       stopTracks();
       if (!blob.size) {
@@ -5528,6 +5530,7 @@ HalDo.VoiceMemos = {
         recorder.onerror = (event) => {
           const error = event.error || new Error('Die Audioaufnahme ist fehlgeschlagen.');
           state.recording = false;
+          state.stopping = false;
           state.recorder = null;
           stopTracks();
           setMessage('Aufnahmefehler: ' + (error.message || error), 'error');
@@ -5550,10 +5553,12 @@ HalDo.VoiceMemos = {
         state.message = 'Aufnahme wird beendet …';
         state.messageType = 'info';
         state.recorder.stop();
-        state.recording = false;
+        state.stopping = true;
         render();
       } catch (error) {
         state.recording = false;
+        state.stopping = false;
+        state.recorder = null;
         stopTracks();
         setMessage('Aufnahme konnte nicht beendet werden: ' + (error.message || error), 'error');
       }
@@ -5570,12 +5575,13 @@ HalDo.VoiceMemos = {
         '<div style="padding:10px">' +
           '<div style="text-align:center;margin-bottom:14px">' +
             '<button type="button" data-vm-record class="chip active" style="padding:16px 28px;font-size:16px">' +
-              (state.recording ? '⏹ Aufnahme stoppen' : '🎤 Aufnahme starten') +
+              (state.stopping ? '⏳ Aufnahme wird beendet …' : state.recording ? '⏹ Aufnahme stoppen' : '🎤 Aufnahme starten') +
             '</button>' +
             '<div data-vm-status role="status" aria-live="polite" style="font-size:11px;opacity:.85;margin-top:8px">' +
               (readError || state.message || (state.recording ? 'Aufnahme läuft …' : 'Bereit')) +
             '</div>' +
           '</div>' +
+          '<p style="font-size:10px;opacity:.7;margin:4px 0 10px">Aufnahmen werden lokal im Browser-Profil gespeichert. Sie sind hier nicht als verschlüsselt ausgewiesen und werden nicht automatisch synchronisiert oder gesichert.</p>' +
           (pending ? '<div style="padding:12px;border:1px solid rgba(255,180,60,.55);border-radius:10px;margin-bottom:12px">' +
             '<strong>Nicht gespeicherte Aufnahme</strong>' +
             '<p style="font-size:11px;margin:6px 0">Dauer: ' + pending.dur + 's. Die Aufnahme bleibt im aktuellen Fenster erhalten, bis sie gespeichert, heruntergeladen oder verworfen wurde.</p>' +
@@ -5639,7 +5645,7 @@ HalDo.VoiceMemos = {
 
     const closeButton = windowElement.querySelector('[data-act="close"]');
     if (closeButton) closeButton.addEventListener('click', (event) => {
-      if (state.recording || state.pendingMemo) {
+      if (state.recording || state.stopping || state.pendingMemo) {
         event.preventDefault();
         event.stopImmediatePropagation();
         setMessage(state.recording ?
@@ -5649,7 +5655,7 @@ HalDo.VoiceMemos = {
     }, true);
 
     const beforeUnload = (event) => {
-      if (state.recording || state.pendingMemo) {
+      if (state.recording || state.stopping || state.pendingMemo) {
         event.preventDefault();
         event.returnValue = '';
       }
@@ -5658,7 +5664,7 @@ HalDo.VoiceMemos = {
     const observer = new MutationObserver(() => {
       if (!windowElement.isConnected) {
         state.destroyed = true;
-        if (state.recorder && state.recording) {
+        if (state.recorder && (state.recording || state.stopping)) {
           try { state.recorder.stop(); } catch (_) {}
         }
         stopTracks();
