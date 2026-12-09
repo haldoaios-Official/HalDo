@@ -136,10 +136,15 @@
             </select>
             <button class="hdx-btn primary" data-human-atlas-system-load>Human-Atlas-System laden</button>
           </div>
-          <p class="hdx-muted">Lädt jeweils ein ausgewähltes Organsystem aus der gepinnten Originalquelle. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt auswählbar. Daten werden chunkweise mit SHA-256-Prüfung geladen.</p>
+          <p class="hdx-muted">Jedes geladene System bleibt als eigener 3D-Layer im gemeinsamen Koordinatenrahmen dieser Referenz erhalten. Weitere Systeme derselben Edition können ergänzt und einzeln ein-/ausgeblendet werden. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt. Daten werden chunkweise mit SHA-256-Prüfung geladen; eine Kreuzregistrierung zwischen verschiedenen Referenzen wird nicht behauptet.</p>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
           <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die zusätzliche Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>
+          <section class="hdx-card" data-atlas-layer-panel hidden aria-label="Geladene Human-Atlas-System-Layer">
+            <h3>Geladene 3D-System-Layer</h3>
+            <div data-atlas-layer-list></div>
+            <p class="hdx-muted" data-atlas-layer-summary aria-live="polite">Noch keine Human-Atlas-System-Layer geladen.</p>
+          </section>
           <section class="hdx-card" data-atlas-structure-tools hidden aria-label="Human-Atlas Einzelstrukturen">
             <h3>Einzelstrukturen im geladenen Organsystem</h3>
             <div class="hdx-anatomy-toolbar">
@@ -178,7 +183,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasActiveLayer:null,atlasParts:[],disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -243,10 +248,9 @@
         const el=root.querySelector('[data-anatomy-status]');
         if(el){el.textContent=message;el.classList.toggle('bad',type==='error');el.classList.toggle('ok',type==='success');}
       }
-      function disposeCurrentObject(state){
-        if(!state?.currentObject)return;
-        state.scene.remove(state.currentObject);
-        state.currentObject.traverse(child=>{
+      function disposeObjectTree(object){
+        if(!object)return;
+        object.traverse(child=>{
           child.geometry?.dispose?.();
           if(child.material){
             (Array.isArray(child.material)?child.material:[child.material]).forEach(material=>{
@@ -256,7 +260,31 @@
             });
           }
         });
+      }
+      function disposeCurrentObject(state){
+        if(!state?.currentObject)return;
+        state.scene.remove(state.currentObject);
+        disposeObjectTree(state.currentObject);
         state.currentObject=null;
+      }
+      function resetAtlasLayerState(state){
+        if(!state)return;
+        clearAtlasPartSelection(state);
+        state.atlasLayers=new Map();
+        state.atlasAssembly=null;
+        state.atlasEdition=null;
+        state.atlasActiveLayer=null;
+        state.atlasParts=[];
+        state.atlasConcepts=new Map();
+        state.atlasPartMetadata=new Map();
+        const panel=root.querySelector('[data-atlas-layer-panel]');
+        const list=root.querySelector('[data-atlas-layer-list]');
+        const summary=root.querySelector('[data-atlas-layer-summary]');
+        if(panel)panel.hidden=true;
+        if(list)list.innerHTML='';
+        if(summary)summary.textContent='Noch keine Human-Atlas-System-Layer geladen.';
+        root.dataset.atlasLayerCount='0';
+        root.dataset.atlasLayerVisibleCount='0';
       }
       async function loadHumanAtlasSample(){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
@@ -298,6 +326,7 @@
             triangleCount:result.data.triangleCount,
             isolatedStructure:true
           };
+          resetAtlasLayerState(state);
           disposeCurrentObject(state);
           state.currentObject=object;
           state.scene.add(object);
@@ -344,6 +373,30 @@
           state.atlasSelectedMesh=null;
         }
         if(state)state.selectedAtlasPart=null;
+      }
+      function renderAtlasLayerPanel(state){
+        const panel=root.querySelector('[data-atlas-layer-panel]');
+        const list=root.querySelector('[data-atlas-layer-list]');
+        const summary=root.querySelector('[data-atlas-layer-summary]');
+        if(!panel||!list)return;
+        const layers=[...(state?.atlasLayers||new Map()).entries()];
+        const visibleCount=layers.filter(([,layer])=>layer.group.visible).length;
+        panel.hidden=layers.length===0;
+        list.innerHTML=layers.map(([system,layer])=>{
+          const label=system.replace(/-/g,' ');
+          return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
+        }).join('');
+        if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+'.';
+        root.dataset.atlasLayerCount=String(layers.length);
+        root.dataset.atlasLayerVisibleCount=String(visibleCount);
+      }
+      function setAtlasLayerVisibility(system,visible){
+        const state=viewer;
+        const layer=state?.atlasLayers?.get(system);
+        if(!layer)return;
+        layer.group.visible=!!visible;
+        renderAtlasLayerPanel(state);
+        setStatus((visible?'Eingeblendet: ':'Ausgeblendet: ')+system+' · '+state.atlasLayers.size+' geladene System-Layer.');
       }
       function renderAtlasStructureList(query=''){
         const state=viewer;
@@ -406,7 +459,11 @@
           entry.mesh.material.emissive.setHex(0x8a5a16);
           entry.mesh.material.emissiveIntensity=.9;
         }
-        if(isolate)state.atlasParts.forEach(item=>{item.mesh.visible=item.part.id===partId;});
+        if(isolate){
+          for(const [system,layer] of state.atlasLayers||[])layer.group.visible=system===state.atlasActiveLayer;
+          state.atlasParts.forEach(item=>{item.mesh.visible=item.part.id===partId;});
+          renderAtlasLayerPanel(state);
+        }
         const selected=root.querySelector('[data-atlas-selected-structure]');
         const concept=state.atlasConcepts?.get(entry.part.conceptId);
         const conceptName=concept?.name||'Quellkonzept ohne Namen';
@@ -418,7 +475,9 @@
         const state=viewer;
         if(!state?.atlasParts?.length)return;
         clearAtlasPartSelection(state);
+        for(const layer of state.atlasLayers?.values()||[])layer.group.visible=true;
         state.atlasParts.forEach(item=>{item.mesh.visible=true;});
+        renderAtlasLayerPanel(state);
         const search=root.querySelector('[data-atlas-structure-search]');
         if(search)search.value='';
         const selected=root.querySelector('[data-atlas-selected-structure]');
@@ -484,6 +543,7 @@
             group.add(mesh);
             atlasParts.push({part:item.part,mesh,baseMaterial:material});
           }
+          resetAtlasLayerState(state);
           disposeCurrentObject(state);
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
@@ -577,7 +637,26 @@
             group.add(mesh);
             atlasParts.push({part:item.part,mesh,baseMaterial:material});
           }
-          disposeCurrentObject(state);
+          // Keep all systems of one source edition inside a single assembly. The
+          // source atlas already defines one prepared coordinate frame per edition;
+          // independently fitting each system would destroy anatomical alignment.
+          if(!state.atlasAssembly||state.atlasEdition!==result.edition){
+            resetAtlasLayerState(state);
+            disposeCurrentObject(state);
+            state.atlasAssembly=new THREE.Group();
+            state.atlasAssembly.name='Human-Atlas '+result.edition+' · gemeinsame Körperreferenz';
+            state.atlasEdition=result.edition;
+            state.currentObject=state.atlasAssembly;
+            state.scene.add(state.atlasAssembly);
+          }
+          const previousLayer=state.atlasLayers.get(system);
+          if(previousLayer){
+            state.atlasAssembly.remove(previousLayer.group);
+            disposeObjectTree(previousLayer.group);
+          }
+          state.atlasAssembly.add(group);
+          state.atlasLayers.set(system,{group,parts:atlasParts,partCount:result.partCount});
+          state.atlasActiveLayer=system;
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
           state.atlasConcepts=new Map((result.atlas?.concepts||[]).map(concept=>[concept.id,concept]));
@@ -590,13 +669,13 @@
           if(search)search.value='';
           const selected=root.querySelector('[data-atlas-selected-structure]');
           if(selected)selected.textContent='Keine Einzelstruktur ausgewählt.';
+          renderAtlasLayerPanel(state);
           renderAtlasStructureList('');
-          state.currentObject=group;
-          state.scene.add(group);
-          fitModel(group);
+          state.currentObject=state.atlasAssembly;
+          fitModel(state.atlasAssembly);
           state.request=null;
-          setStatus('✅ Human-Atlas-System sichtbar und interaktiv geladen.','success');
-          if(info)info.textContent='Human-Atlas '+edition+' · '+system+' · '+result.partCount+' Strukturen · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' geprüfte Chunks · SHA-256 verifiziert. Quellrevision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+'.';
+          setStatus('✅ Human-Atlas-System sichtbar und interaktiv geladen · '+state.atlasLayers.size+' Layer im gemeinsamen Körper.','success');
+          if(info)info.textContent='Human-Atlas '+edition+' · '+system+' · '+result.partCount+' Strukturen · '+result.triangleCount.toLocaleString('de-DE')+' Dreiecke · '+result.chunkCount+' geprüfte Chunks · SHA-256 verifiziert · '+state.atlasLayers.size+' System-Layer im gemeinsamen Körper. Quellrevision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+'.';
           if(focusPartId){
             if(state.atlasParts.some(item=>item.part.id===focusPartId))selectAtlasPart(focusPartId,false);
             else setStatus('Quellmesh '+focusPartId+' wurde im geprüften System '+system+' nicht gefunden.','error');
@@ -653,6 +732,7 @@
               const materials=Array.isArray(child.material)?child.material:[child.material];
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
+            resetAtlasLayerState(v);
             disposeCurrentObject(v);
             v.currentObject=object;v.scene.add(object);fitModel(object);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
@@ -718,6 +798,7 @@
         if(e.target.matches('[data-atlas-structure-search]'))renderAtlasStructureList(e.target.value);
       });
       root.addEventListener('change',e=>{
+        if(e.target.matches('[data-atlas-layer-toggle]'))setAtlasLayerVisibility(e.target.getAttribute('data-atlas-layer-toggle'),e.target.checked);
         if(e.target.matches('[data-human-atlas-edition]'))populateHumanAtlasSystems(e.target.value);
         if(e.target.matches('[data-model-select]'))loadModel(e.target.value);
         if(e.target.matches('[data-model-file]')){
