@@ -211,3 +211,35 @@ Nach dem bestandenen 15-Layer-Browsernachweis wurde im PR-Zweig ein sequenzielle
 4. Eine separate weibliche Profilroutine darf Herkunftsgruppen `borrowed`, `donor-muscle` und `pregnancy` nicht zusammenfassen und muss die bekannten Abdeckungsgrenzen sichtbar halten.
 
 **Freigabegrenze:** PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Der Ein-Klick-Profilaufbau bleibt bis zum bestandenen frischen Browser- und Performance-Nachweis ein Kandidatenstand.
+
+
+## 11. Referenz-Profilsteuerung und Kaltstart-Abnahme – Kandidatenstand 09.12.2026
+
+### Männlicher Aufbau
+Der Ein-Klick-Aufbau lädt die 15 männlichen Manifest-Systeme nacheinander. Die Hautgruppe `integumentary` wird zuletzt zur aktiven Strukturansicht. Bereits vorhandene Layer werden nur bei gleicher Edition und identischem gepinnten Source-Frame-Key wiederverwendet. Die Oberfläche zeigt Fortschritt, sperrt konkurrierende Steuerungen und erlaubt Abbruch. Fehler und Abbruch bleiben als Teilstand erkennbar.
+
+Die neue Toolbar hat ein eigenes zweispaltiges, responsives Layout; die männliche und weibliche Profilaktion verwenden getrennte Trefferflächen. Eine Chromium-Prüfung liest die tatsächlichen Button-Bounds und prüft, dass sich die Klickbereiche nicht überdecken und jeder Button seinen eigenen Pointer-Treffer erhält.
+
+### Weiblicher Basis-Aufbau
+Der weibliche Referenzknopf baut die 17 Basis-/Herkunftsgruppen auf. Die optionale Schwangerschaftsgruppe mit acht Meshes wird ausdrücklich nicht in das Basisprofil aufgenommen. Die Gruppen `borrowed` (180 männlich abgeleitete Knochen) und `donor-muscle` (76 Meshes aus einer separaten weiblichen Spenderquelle) bleiben als eigene Layer erhalten. Der Basisaufbau umfasst 1.212 Meshes. Er behauptet keine unabhängig vollständige weibliche Gesamtmuskulatur oder ein unabhängiges vollständiges weibliches Präparat.
+
+### Kaltstart- und Abbruchtests
+Die aktualisierte Chromium-Regression verwendet einen neuen Browserkontext ohne vorher geladene Human-Atlas-Layer. Sie prüft:
+- Abbruch während einer tatsächlich angeforderten gepinnten Quellressource; der Status darf danach nicht `complete` oder 15/15 melden.
+- Wechsel aus dem Anatomie-Tab während einer laufenden Anfrage; die Viewer-Bereinigung muss die Anfrage invalidieren und abbrechen.
+- Wiederöffnung des Viewers und neuer vollständiger männlicher Profilaufbau aus null geladenen Layern.
+- Exakt 15 Layer, 2.234 Meshes, 2.288.268 Quell-Dreiecke und Identitätstransformationen der einzelnen Layer.
+- Sichtbarkeit und Auswahl der echten Ganzkörperhaut `FJ2810`.
+
+### Renderer-Workload
+Für den Live-Viewer werden zusätzlich die Three.js-Zähler ausgelesen: Render-Draw-Calls, tatsächlich gerenderte Dreiecke und GPU-Geometrien. Die Kaltstart-Regression erwartet mindestens 2.000 Draw-Calls, 2,2 Mio. gerenderte Dreiecke und 2.200 Geometrien für die männliche Gesamtassemblierung. Das ist ein Nachweis, dass der Browser die Mesh-Population tatsächlich rendert und nicht nur Manifest-Metadaten anzeigt.
+
+**Wichtige Grenze:** Diese Zähler sind Workload-Messwerte und keine FPS-, Frame-Time-, Speicher-Spitzen- oder Mobilgeräte-Performance-Zertifizierung. Die Leistungsabnahme auf realer Desktop- und Mobilhardware bleibt offen.
+
+### CI-Status zum Stand `d5ecb639c6f932c0c64ef19edd877670f44067b2`
+- Human-Atlas-Workflow Run `48296354161`, Job `148276675395`: Quell-/Manifest-Prüfungen erfolgreich; der Chromium-Schritt läuft noch.
+- A–Z-/Inventar-Workflow Run `48296354116`, Job `148276675779`: Vorprüfungen laufen bzw. sind abgeschlossen; der aktualisierte Chromium-Schritt ist noch ausstehend.
+- Der vorherige Chromium-Lauf am Commit `57a575035b8afe885ccf6aec692a3ea97c57a10d` hat den männlichen Ein-Klick-Aufbau ausgeführt und die 2.234 Meshes gemeldet. Er endete danach an einer zu engen Textassertion (`15 von 15 Quellsysteme` gegenüber der damals ausgegebenen Formulierung `15 von 15 Systeme`), nicht an einem Geometrie- oder Koordinatenfehler. Der Kandidatenstand `d5ecb639` gleicht die Statusausgabe an die Test-/Quellsemantik an.
+- Die weibliche Profilroutine und der Kaltstart-/Abbruchpfad gelten bis zum erfolgreichen neuen Chromium-Protokoll weiterhin als nicht abgenommen.
+
+**Freigabegrenze:** PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Die neuen weiblichen Profil-, Kaltstart- und Renderer-Workload-Tests werden erst nach grünem Chromium-Lauf als nachgewiesen geführt. Kein klinischer Vollständigkeitsanspruch, keine Cross-Registration zum lokalen 179-GLB-Skelett und keine Offline-Paketierung.
