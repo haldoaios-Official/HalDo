@@ -33,7 +33,7 @@ assert.ok(anatomy.includes('data-atlas-open-concept'), 'Mapped organ concepts mu
 assert.ok(anatomy.includes('loadAtlasConceptFocus'), 'The single Anatomy viewer must load organ concept meshes through the existing Three.js runtime');
 assert.ok(anatomy.includes('data-atlas-open-system'), 'Learning cards must navigate to an explicitly mapped source taxonomy group');
 assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null;"), 'Initial tab, pending system selection and pending organ concept focus must be applied before first render');
-assert.ok(anatomy.includes('return {open,open3D,modelPaths};'), 'Both Arztbuch and dedicated app entry points must be exported');
+assert.ok(anatomy.includes('return {open,open3D,modelPaths,ensureThreeRuntime:ensureThreeRuntime151};'), 'Arztbuch, dedicated app and shared Three.js runtime entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
 assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
@@ -45,6 +45,7 @@ assert.equal(html.split(skeletonScript).length - 1, 1, 'The main shell must load
 const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
 assert.ok(skeletonRuntime.includes("H.Anatomy3D.open3D=function(){return H.AnatomySkeleton.open();}"), 'The visible Anatomy app must open the assembled source-space skeleton viewer');
 assert.ok(skeletonRuntime.includes("H.Anatomy3D.openSingleModel=H.Anatomy3D.open;"), 'The individual GLB inspector must remain reachable as a separate detail tool');
+assert.ok(skeletonRuntime.includes('await H.Anatomy3D.ensureThreeRuntime();'), 'The assembled skeleton must wait for the shared Three.js r128 loader before creating its renderer');
 assert.ok(skeletonRuntime.includes("state.regionGroups[entry.region].add(gltf.scene)"), 'The assembled skeleton must retain each GLB scene transform');
 assert.ok(!/gltf\.scene\.(?:scale|position)\.set/.test(skeletonRuntime), 'Individual source bones must not be re-centered or independently scaled');
 assert.ok(read('models/skeleton-catalog.json').includes('"glbFiles": 179'), 'The locally stored catalog must describe the 179-part source skeleton');
