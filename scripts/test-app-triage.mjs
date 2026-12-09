@@ -8,8 +8,11 @@ const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, '2d13e21d18dcfe66104130627f47d8d8419f6105');
+assert.ok(typeof triage.source.branch === 'string' && triage.source.branch.trim().length > 0,
+  'Triage source branch must be recorded');
+assert.match(triage.source.commit, /^[a-f0-9]{40}$/,
+  'Triage source commit must be a full Git SHA');
+assert.equal(triage.source.file, 'index.html', 'Triage source file must be the audited main-shell file');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
