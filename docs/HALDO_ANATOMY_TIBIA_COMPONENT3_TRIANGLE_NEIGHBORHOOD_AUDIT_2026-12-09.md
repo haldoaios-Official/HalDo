@@ -45,7 +45,7 @@ Die bisherige Bounds-Messung am vollständigen dekodierten Mesh ergab eine Y-Aus
 
 Das stützt die räumliche Bezeichnung **proximal-endiger Randkandidat** innerhalb dieses Viewer-Koordinatenrahmens. Es beweist weder, dass der Ring am obersten Knochenrand liegt, noch dass er eine Tibiaplateau-, Kniegelenk- oder Knorpelgrenze darstellt.
 
-Die Ring-Bounds erstrecken sich über etwa **76,572 mm X**, **13,569 mm Y** und **56,821 mm Z**. Eine aus den 20 Ringpunkten berechnete Best-Fit-Ebene hat einen maximalen Punktabstand von etwa **5,920 mm** (Median **1,406 mm**). Der Ring ist also kein planarer Kreis; eine einfache Ebenen-/Kreisannahme wäre unzutreffend.
+Die Ring-Bounds erstrecken sich über etwa **76,572 mm X**, **13,569 mm Y** und **56,821 mm Z**. Eine aus den 20 Ringpunkten berechnete Best-Fit-Ebene hat einen maximalen Punktabstand von etwa **5,920 mm** (Median **1,406 mm**). Der Ring ist also kein planarer Kreis; eine einfache Ebenen-/Kreisannahme wäre unzutreffend. Die normalisierte PCA-Best-Fit-Normale beträgt ungefähr **(0,0831; 0,9954; 0,0471)** und liegt damit etwa **5,48°** von der positiven Y-Achse entfernt. Im HalDo-Viewer ist Y die Längsrichtung der zusammengesetzten Tibia; die Kontur liegt folglich annähernd quer zu dieser Achse. Das ist eine räumliche Orientierungsmessung, keine Bestätigung einer Gelenkflächenebene.
 
 ## 4. Tatsächlicher One-Ring der 20 POSITION-Vertices
 
