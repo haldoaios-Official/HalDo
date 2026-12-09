@@ -308,11 +308,20 @@
           function tick() {
             if (closed) { finish(new Error('Studio wurde geschlossen.')); return; }
             drawFrame(ctx, canvas, c);
+            // Explicitly request a canvas frame in addition to the 30-fps clock.
+            // Headless Chromium can otherwise mux only the initial frame while the
+            // source video reaches its end before the capture track emits updates.
+            if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+              try { canvasTrack.requestFrame(); } catch (e) {}
+            }
             var reachedEnd = video.currentTime >= c.end - 0.025;
             var capturedLongEnough = performance.now() - beganAt >= minimumCaptureMs;
             if (reachedEnd && capturedLongEnough) {
               video.pause();
               drawFrame(ctx, canvas, c);
+              if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+                try { canvasTrack.requestFrame(); } catch (e) {}
+              }
               finish();
             } else {
               exportRaf = window.requestAnimationFrame(tick);
@@ -384,9 +393,22 @@
           }
           // Keep the recorder alive briefly after the final requested frame and ask
           // for the pending media segment before stopping the muxer.
-          await new Promise(function (resolve) { window.setTimeout(resolve, 300); });
+          // Keep the output track alive long enough to mux a real, timed frame
+          // sequence even when headless playback reaches the end very quickly.
+          await new Promise(function (resolve) {
+            var flushFrames = 0;
+            function flushFrame() {
+              if (canvasTrack && typeof canvasTrack.requestFrame === 'function') {
+                try { canvasTrack.requestFrame(); } catch (e) {}
+              }
+              flushFrames++;
+              if (flushFrames >= 6) { resolve(); return; }
+              window.setTimeout(flushFrame, 100);
+            }
+            flushFrame();
+          });
           if (recorder && typeof recorder.requestData === 'function') recorder.requestData();
-          await new Promise(function (resolve) { window.setTimeout(resolve, 120); });
+          await new Promise(function (resolve) { window.setTimeout(resolve, 250); });
           recorder.stop();
           await finished;
           var blob = new Blob(chunks, {type:mime || 'video/webm'});
