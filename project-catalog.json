@@ -113,7 +113,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 28155
+      "size": 26411
     },
     {
       "path": "ai.js",
@@ -253,7 +253,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 66131
+      "size": 63404
     },
     {
       "path": "avatar.js",
@@ -295,7 +295,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 28029
+      "size": 27771
     },
     {
       "path": "bild.js",
@@ -379,7 +379,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 32866
+      "size": 31122
     },
     {
       "path": "cyborg.png",
@@ -1009,7 +1009,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 31448
+      "size": 29704
     },
     {
       "path": "home-patch.js",
@@ -1030,7 +1030,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 29646
+      "size": 27822
     },
     {
       "path": "i18n.js",
@@ -5244,7 +5244,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 33055
+      "size": 31311
     },
     {
       "path": "router.js",
