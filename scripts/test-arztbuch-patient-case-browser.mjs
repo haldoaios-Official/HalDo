@@ -51,6 +51,10 @@ try{
     window.HalDo && window.HalDo.WelcomeExperience &&
     typeof window.HalDo.WelcomeExperience.close === 'function'
   ), null, {timeout:15000});
+  // The global welcome is intentionally scheduled after the scripts are loaded.
+  // Let that one-shot startup timer fire before closing it, otherwise a modal
+  // can reopen between the close call and the actual pinned-app click.
+  await page.waitForTimeout(350);
   await page.evaluate(() => window.HalDo.WelcomeExperience.close());
   await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
 
