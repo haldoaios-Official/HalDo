@@ -249,6 +249,9 @@ function mount(root){
   root.dataset.hsaBoundaryCameraFocusMarkerCount='0';
   root.dataset.hsaBoundaryCameraFocusIds='[]';
   root.dataset.hsaBoundaryCameraFocusTarget='';
+  root.dataset.hsaBoundaryCameraPlaneNormal='';
+  root.dataset.hsaBoundaryCameraFocusDirection='';
+  root.dataset.hsaBoundaryCameraPlaneNormalAlignment='0';
   if(boundaryFocusButton){
    boundaryFocusButton.textContent='Randpunkte fokussieren';
    boundaryFocusButton.setAttribute('aria-pressed','false');
@@ -263,7 +266,7 @@ function mount(root){
   }
   if(!state.camera||!state.boundaryComponentGroup||!state.boundaryComponentVisible){setProgress('Randpunkt-Fokus nicht verfügbar: zuerst die geprüften Grenzkomponenten anzeigen.');return;}
   var bounds=new THREE.Box3();bounds.makeEmpty();
-  var focusIds=[],markerCount=0;
+  var focusIds=[],focusPoints=[],markerCount=0;
   state.boundaryComponentGroup.children.forEach(function(component){
    if(!component.visible)return;
    var markers=component.children.find(function(child){return child.type==='Points';});
@@ -274,8 +277,7 @@ function mount(root){
    for(var index=0;index<position.count;index++){
     var point=new THREE.Vector3(position.getX(index),position.getY(index),position.getZ(index));
     component.localToWorld(point);
-    bounds.expandByPoint(point);
-    markerCount++;
+    bounds.expandByPoint(point);focusPoints.push(point.clone());markerCount++;
    }
   });
   if(!markerCount||bounds.isEmpty()){setProgress('Randpunkt-Fokus gesperrt: keine sichtbaren, geprüften POSITION-Punkte vorhanden.');return;}
@@ -286,7 +288,32 @@ function mount(root){
   var previousTarget=state.controls?state.controls.target.clone():new THREE.Vector3();
   var direction=state.camera.position.clone().sub(previousTarget);
   if(direction.lengthSq()<1e-8)direction.set(0,0,1);else direction.normalize();
-  state.camera.position.copy(center).add(direction.multiplyScalar(distance));
+  var planeNormal=null,bestPlaneArea=0;
+  if(focusIds.length===1&&focusPoints.length>=3){
+   for(var aIndex=0;aIndex<focusPoints.length-2;aIndex++)for(var bIndex=aIndex+1;bIndex<focusPoints.length-1;bIndex++)for(var cIndex=bIndex+1;cIndex<focusPoints.length;cIndex++){
+    var ab=focusPoints[bIndex].clone().sub(focusPoints[aIndex]);
+    var ac=focusPoints[cIndex].clone().sub(focusPoints[aIndex]);
+    var candidateNormal=new THREE.Vector3().crossVectors(ab,ac);
+    var candidateArea=candidateNormal.lengthSq();
+    if(candidateArea>bestPlaneArea){bestPlaneArea=candidateArea;planeNormal=candidateNormal;}
+   }
+   if(planeNormal&&bestPlaneArea>1e-12){
+    planeNormal.normalize();
+    if(planeNormal.dot(direction)<0)planeNormal.negate();
+    direction.copy(planeNormal);
+   }else planeNormal=null;
+  }
+  var cameraDirection=direction.clone().normalize();
+  var cameraUp=state.camera.up.clone();
+  cameraUp.addScaledVector(cameraDirection,-cameraUp.dot(cameraDirection));
+  if(cameraUp.lengthSq()<1e-8){
+   cameraUp.set(0,0,1);cameraUp.addScaledVector(cameraDirection,-cameraUp.dot(cameraDirection));
+  }
+  if(cameraUp.lengthSq()<1e-8){
+   cameraUp.set(1,0,0);cameraUp.addScaledVector(cameraDirection,-cameraUp.dot(cameraDirection));
+  }
+  cameraUp.normalize();state.camera.up.copy(cameraUp);
+  state.camera.position.copy(center).add(cameraDirection.clone().multiplyScalar(distance));
   state.camera.near=Math.max(0.0001,distance/500);
   state.camera.far=Math.max(100,distance*100);
   state.camera.updateProjectionMatrix();
@@ -300,7 +327,11 @@ function mount(root){
   root.dataset.hsaBoundaryCameraFocusMarkerCount=String(markerCount);
   root.dataset.hsaBoundaryCameraFocusIds=JSON.stringify(focusIds);
   root.dataset.hsaBoundaryCameraFocusTarget=JSON.stringify(center.toArray());
+  root.dataset.hsaBoundaryCameraPlaneNormal=planeNormal?JSON.stringify(planeNormal.toArray()):'';
+  root.dataset.hsaBoundaryCameraFocusDirection=JSON.stringify(cameraDirection.toArray());
+  root.dataset.hsaBoundaryCameraPlaneNormalAlignment=planeNormal?String(cameraDirection.dot(planeNormal)):'0';
   root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
+  root.dataset.hsaCameraUp=JSON.stringify(state.camera.up.toArray());
   if(boundaryFocusButton){boundaryFocusButton.disabled=false;boundaryFocusButton.textContent='Zoom zurücksetzen';boundaryFocusButton.setAttribute('aria-pressed','true');}
   setProgress('Kamera-Nahansicht auf '+markerCount+' geprüfte POSITION-Randpunkte ('+focusIds.join(', ')+'). Nur die Kamera wurde bewegt; GLB-Meshes, Originaltransforms und Quellkoordinaten blieben unverändert.');
  }
@@ -1731,6 +1762,7 @@ function mount(root){
  function fitCamera(){
   if(!state.assembly||!state.camera)return;
   resetBoundaryCameraFocusState();
+  if(state.baseCamera&&state.baseCamera.up)state.camera.up.copy(state.baseCamera.up);
   var roots=[];
   if(state.localFrameActive&&state.localSkullGroup){
    roots=[state.localSkullGroup];
@@ -1773,8 +1805,9 @@ function mount(root){
    state.controls.maxDistance=Math.max(30,distance*18);
    state.controls.update();
   }else state.camera.lookAt(center);
-  state.baseCamera={position:state.camera.position.clone(),target:center.clone()};
+  state.baseCamera={position:state.camera.position.clone(),target:center.clone(),up:state.camera.up.clone()};
   root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
+  root.dataset.hsaCameraUp=JSON.stringify(state.camera.up.toArray());
  }
  function originalMaterial(mesh){
   if(mesh.userData.hsaOriginalMaterial)return;
