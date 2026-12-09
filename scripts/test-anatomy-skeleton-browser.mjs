@@ -383,6 +383,18 @@ try{
  const component3Right=tibiaBoundaryPair.rightComponents[3];
  for(const [side,component] of [['left',component3Left],['right',component3Right]]){
   assert.ok(component,'The targeted proximal-end component 3 must exist on '+side+'.');
+  const wholeMeshBounds=side==='left'?tibiaBoundaryPair.leftSourceFrameBoundsM:tibiaBoundaryPair.rightSourceFrameBoundsM;
+  assert.ok(wholeMeshBounds&&wholeMeshBounds.min.length===3&&wholeMeshBounds.max.length===3,
+   'The full decoded tibia must expose finite common-source-frame bounds on '+side+'.');
+  assert.ok(wholeMeshBounds.min.every(Number.isFinite)&&wholeMeshBounds.max.every(Number.isFinite));
+  const wholeMeshHeight=wholeMeshBounds.max[1]-wholeMeshBounds.min[1];
+  const componentLowFraction=(component.boundsSourceFrameM.min[1]-wholeMeshBounds.min[1])/wholeMeshHeight;
+  const componentHighFraction=(component.boundsSourceFrameM.max[1]-wholeMeshBounds.min[1])/wholeMeshHeight;
+  const ringTopInsetM=wholeMeshBounds.max[1]-component.boundsSourceFrameM.max[1];
+  assert.ok(wholeMeshHeight>0.3&&componentLowFraction>0.9&&componentHighFraction<1,
+   'Component 3 must be located in the upper proximal portion of the actual decoded tibia mesh on '+side+'.');
+  assert.ok(ringTopInsetM>0.005&&ringTopInsetM<0.03,
+   'The ring-to-maximum-mesh-Y inset must be measured and retained rather than assumed to be the very top surface on '+side+'.');
   assert.equal(component.componentIndex,3);
   assert.equal(component.edgeCount,20,'Component 3 must retain the 20-edge ring on '+side+'.');
   assert.equal(component.vertexCount,20,'Component 3 must retain 20 unique POSITION vertices on '+side+'.');
@@ -412,7 +424,13 @@ try{
   oneRingTriangleCount:component.oneRingTriangleCount,
   oneRingAreaM2:component.oneRingTriangles.reduce((sum,face)=>sum+face.areaM2,0),
   oneRingDegenerateTriangleCount:component.oneRingDegenerateTriangleCount,
-  perimeterM:component.perimeterM,boundsSourceFrameM:component.boundsSourceFrameM
+  perimeterM:component.perimeterM,boundsSourceFrameM:component.boundsSourceFrameM,
+  wholeMeshBoundsSourceFrameM:side==='left'?tibiaBoundaryPair.leftSourceFrameBoundsM:tibiaBoundaryPair.rightSourceFrameBoundsM,
+  componentLowFraction:(component.boundsSourceFrameM.min[1]-(side==='left'?tibiaBoundaryPair.leftSourceFrameBoundsM:tibiaBoundaryPair.rightSourceFrameBoundsM).min[1])/
+   ((side==='left'?tibiaBoundaryPair.leftSourceFrameBoundsM:tibiaBoundaryPair.rightSourceFrameBoundsM).max[1]-
+    (side==='left'?tibiaBoundaryPair.leftSourceFrameBoundsM:tibiaBoundaryPair.rightSourceFrameBoundsM).min[1]),
+  ringTopInsetMm:((side==='left'?tibiaBoundaryPair.leftSourceFrameBoundsM:tibiaBoundaryPair.rightSourceFrameBoundsM).max[1]-
+   component.boundsSourceFrameM.max[1])*1000
  }));
  console.log('PASS Focused component 3 geometry contract: '+JSON.stringify(component3Summary));
  console.log('PASS Full tibia boundary inventory: seven closed components per side, 160 edges per tibia, all POSITION coordinates, source-frame bounds and incident-triangle witnesses exported and internally cross-checked.');
