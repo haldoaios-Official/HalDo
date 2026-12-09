@@ -598,6 +598,35 @@ try {
       'The '+organ.label+' concept must render in the existing WebGL canvas.');
   }
 
+  // Simulate a genuine upstream outage after a successful source-backed concept
+  // is already visible. The viewer must reject the new load and keep its last
+  // completed mesh/list instead of clearing it or reporting partial success.
+  const preOfflineStructureCount=await root.locator('[data-atlas-structure-count]').innerText();
+  const preOfflineSelection=await root.locator('[data-atlas-selected-structure]').innerText();
+  const offlineAtlasRoute='https://raw.githubusercontent.com/slorksmo/Human-Atlas/**';
+  await page.route(offlineAtlasRoute,route=>route.abort('internetdisconnected'));
+  await editionSelect.selectOption('male');
+  await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
+  await systemSelect.selectOption('urinary');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(()=>{
+    const el=document.querySelector('.hdx-root [data-anatomy-status]');
+    return el&&/Human-Atlas-System konnte nicht geladen werden/.test(el.textContent||'');
+  },null,{timeout:15000});
+  const offlineStatus=await status.innerText();
+  assert.match(offlineStatus,/Human-Atlas-System konnte nicht geladen werden/,
+    'An upstream network outage must be surfaced as a visible Human-Atlas load failure.');
+  assert.match(await root.locator('[data-model-info]').innerText(),/Die bisherige GLB-Auswahl bleibt verfügbar/,
+    'The viewer must explicitly retain the last successfully loaded mesh after a network failure.');
+  assert.equal(await root.locator('[data-atlas-structure-count]').innerText(),preOfflineStructureCount,
+    'An offline load attempt must not replace the previous successful structure list with a partial or empty result.');
+  assert.equal(await root.locator('[data-atlas-selected-structure]').innerText(),preOfflineSelection,
+    'An offline load attempt must preserve the previous structure selection and list state.');
+  assert.ok(await root.locator('[data-anatomy-view] canvas').count()>=1,
+    'The existing viewer canvas must remain mounted after the offline failure.');
+  await page.unroute(offlineAtlasRoute);
+  console.log('PASS Upstream offline failure is visible, does not report success, and preserves the previously loaded Human-Atlas viewer selection.');
+
   // The /HalDo/ base override is only needed for the Atlas path checks above.
   // Restore the original root-relative test environment before the pre-existing
   // local GLB replacement and error-recovery checks.
