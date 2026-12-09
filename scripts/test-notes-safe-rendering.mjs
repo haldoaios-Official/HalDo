@@ -8,6 +8,8 @@ import { chromium } from 'playwright';
 const ROOT=process.cwd();
 const storageKey='haldo_haldo_notes_v1';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png'};
+const checks=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url||'/', 'http://127.0.0.1');
@@ -50,7 +52,6 @@ try{
   const root=page.locator('#nt-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await root.locator('[data-edit]').first().waitFor({state:'visible',timeout:10000});
-  console.log('DEBUG Notes markup nodes:', JSON.stringify(await root.locator('img,svg,script').evaluateAll(nodes=>nodes.map(node=>({tag:node.tagName,html:node.outerHTML.slice(0,500),parent:node.parentElement?.outerHTML.slice(0,900)})))));
   assert.equal(await root.locator('img,svg,script').count(),0);
   assert.equal(await page.evaluate(()=>window.haldoNotesXss),false);
   assert.match(await root.textContent(),/<img src=x onerror=/);
@@ -104,7 +105,8 @@ try{
   await emptyRoot.getByText('Keine Notizen',{exact:true}).waitFor({timeout:10000});
   assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
   pass('Empty note state remains available; no uncaught browser errors.');
-  console.log('HalDo Notes safe rendering: 6/6 scenarios passed.');
+  assert.equal(checks.length,6,'All six Notes XSS and workflow scenarios must report PASS.');
+  console.log('HalDo Notes safe rendering: '+checks.length+'/6 scenarios passed.');
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
