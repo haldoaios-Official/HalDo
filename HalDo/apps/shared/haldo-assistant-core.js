@@ -109,7 +109,8 @@
     }).join('');
   }
   function hydrateSelect(select) {
-    if (!select || select.dataset.haldoLanguageOptions === '40') {
+    if (!select || (select.dataset.haldoLanguageOptions === '40' &&
+        select.options && select.options.length >= LANGUAGES.length)) {
       if (select && select.value !== currentLanguage) select.value = currentLanguage;
       return;
     }
