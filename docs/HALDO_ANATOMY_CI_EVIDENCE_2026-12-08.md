@@ -506,3 +506,43 @@ Der GitHub-Pages-Anatomie-Smoke-Test wurde als Schritt 30 übersprungen, weil er
 Die Randkomponenten bleiben topologische Quell-Mesh-Grenzen und sind keine bestätigten Gelenkflächen, Knorpelgrenzen oder klinischen Landmarken. Das Knochenmodell bleibt eine partielle erwachsene männliche Knochenreferenz; der Schädel-Quellraum bleibt separat und nicht registriert. Eine anatomische Gelenkpassung oder klinische Verwendung ist weiterhin nicht validiert.
 
 PR #99 bleibt Draft, offen und nicht gemergt. `main` bleibt auf `68b52bf6d28190fb8d7da317d83b81019a4c9315`. Keine Pages-Veröffentlichung und keine medizinische Fachabnahme behauptet.
+
+
+## Nachtrag: Tibia-Randkomponenten — Chromium- und Artefaktnachweis, 09.12.2026
+
+**Geprüfter PR-Head:** `11a1f2bee9ba55a30d443e0fdf81558a22310b9c`  
+**A–Z-Lauf:** [Run 48410073978](https://github.com/haldoaios-Official/HalDo/actions/runs/48410073978)  
+**Job:** `148682917091` · **Ergebnis:** success  
+**Artefakt:** [haldo-anatomy-boundary-visual-evidence-48410073978 · Artifact 16339801365](https://github.com/haldoaios-Official/HalDo/actions/runs/48410073978/artifacts/16339801365)
+
+### Tatsächlich ausgeführte Prüfungen
+
+- Schritt 22: `Run 3D Anatomy Chromium and GLB integration test` — `HalDo 3D Anatomy browser: 27/27 checks passed.`
+- Schritt 23: `Run assembled 179-part skeleton Chromium test` — alle 179/179 katalogisierten GLBs geladen und im WebGL-Skelett verfügbar.
+- Schritt 24: `Upload Anatomy boundary visual evidence` — erfolgreich; sieben Artefaktdateien vorhanden (fünf PNG-Aufnahmen und zwei JSON-Prüfberichte).
+- Laufzeitprüfung: 4/4 hinterlegte Grenzkomponenten unabhängig gegen die geladenen GLB-Indizes geprüft; 123/123 POSITION-Punkte und 123/123 Kanten abgeglichen; 13 manipulierte Datensätze fail-closed zurückgewiesen.
+- Grenzflächen-Nachbarschaft: für den ausgewählten distalen Tibia-Ring je Seite 17 Randflächen und 29 One-Ring-Dreiecke geprüft; keine degenerierten Flächen oder nicht-mannigfaltigen Kanten im ausgewerteten One-Ring.
+- Bilateraler Tibia-Befund: sieben geschlossene Randkomponenten je Tibia, 160 Randkanten je Seite; die ausgewählte Komponente ist Index 4 mit 17 Kanten / 17 Vertices. Die 337 POSITION-Punkte der linken/rechten Quell-Meshes stimmen nach Spiegelung über die Viewer-Sagittalebene mit Residuum 0 überein. Das bestätigt die gespiegelt erzeugte Quellenkorrespondenz, nicht unabhängig erfasste anatomische Symmetrie.
+
+### Korrektur der anatomischen Ortsbezeichnung
+
+Der 17-Punkte-Ring wird in diesem PR-Head als `left-distal-tibia-fibula-region-candidate` bzw. `right-distal-tibia-fibula-region-candidate` geführt. Die isolierte Tibia-Nahaufnahme zeigt ihn am distalen Knochenende. Frühere Dokumentation/Kommunikation als **proximal** wird zurückgenommen. Die Bezeichnung beschreibt nur die Position des Randkandidaten im ausgerichteten Viewer; sie bestätigt weder eine Gelenkfläche noch eine anatomische Artikulation.
+
+### Artefaktinhalt und Freigabegrenzen
+
+Das ZIP enthält:
+- `boundary-components-overview.png`
+- `boundary-components-layout.png`
+- `boundary-components-stage.png`
+- `boundary-components-left-tibia-layout.png`
+- `boundary-components-left-tibia-stage.png`
+- `boundary-face-adjacency-audit.json`
+- `bilateral-boundary-component-audit.json`
+
+Der Pages-Live-Smoke-Test wurde in diesem PR-Lauf als PR-bedingter Push-only-Schritt übersprungen. Dieser Nachweis belegt daher keinen neuen Live-Deploy auf GitHub Pages. Der A–Z-Lauf enthält außerdem keinen separaten Lauf des neu hinzugefügten Workflows `Human-Atlas source manifest contract`; dieser wird hier nicht als ausgeführt oder bestanden behauptet.
+
+PR #99 bleibt Draft, offen und nicht gemergt. Keine Mesh-Koordinaten, GLB-Dateien oder Quell-Transformationen wurden verändert. Die Grenzkomponenten bleiben unklassifizierte Quell-Mesh-Grenzen; eine unabhängige anatomische bzw. klinische Freigabe steht aus.
+
+**Nächster technischer Schritt:** alle sieben Randkomponenten je Tibia vollständig mit Quellkoordinaten und Dreieckszeugen exportieren und einzeln visuell prüfen, damit die proximale Knie-Region nicht aus dem bereits belegten distalen Ring abgeleitet oder verwechselt wird.
+
+Leitsatz: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
