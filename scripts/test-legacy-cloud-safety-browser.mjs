@@ -127,8 +127,8 @@ try {
       const state=await page.evaluate(()=>JSON.parse(localStorage.getItem("haldo_v9_state")||"{}"));
       assert.equal(state.chatHistory?.[0]?.text,"Lokaler Legacy-Chat bleibt erhalten",
         filename+": local chat history must survive.");
-      assert.equal(state.photoData,photo,
-        filename+": the local avatar photo must survive.");
+      // The v9 page schema does not store photos in haldo_v9_state.
+      // Its independent haldo_photo_v6 record is checked below and must remain untouched.
       assert.equal(Object.prototype.hasOwnProperty.call(state,"groqKey"),false,
         filename+": the legacy Groq key must be removed from persisted state.");
       assert.equal(state.breathOn,true,
