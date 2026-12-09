@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "7a7ded9ffe0bc1c4309fcdf23ff79730c2a01dff",
-    "ref": "feature/gallery-indexeddb-pro-20261206"
+    "commit": "b17a7468d29fb0fcef341566ac32619297d8fa7f",
+    "ref": "integration/human-atlas-on-current-main-20261207"
   },
-  "fileCount": 836,
+  "fileCount": 837,
   "statusCounts": {
     "quality-tooling": 48,
     "documentation": 33,
-    "loaded-in-shell": 19,
+    "loaded-in-shell": 20,
     "repository-source": 165,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -5868,6 +5868,13 @@
       "area": "HalDo Arztbuch Pro Max Professional",
       "status": "loaded-in-shell",
       "size": 60675
+    },
+    {
+      "path": "HalDo/apps/shared/haldo-assistant-core.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 23026
     }
   ]
 }
