@@ -135,6 +135,16 @@ jobs:
         run: node scripts/test-anatomy-app-browser.mjs
       - name: Run assembled 179-part skeleton Chromium test
         run: node scripts/test-anatomy-skeleton-browser.mjs
+      - name: Upload Anatomy boundary visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haldo-anatomy-boundary-visual-evidence-${{ github.run_id }}
+          path: |
+            test-results/anatomy-boundary-audit/boundary-components-overview.png
+            test-results/anatomy-boundary-audit/boundary-components-stage.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Check Jarvis assistant module syntax
         run: node --check HalDo/apps/jarvis/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
