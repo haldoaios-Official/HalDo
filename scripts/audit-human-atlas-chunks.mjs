@@ -41,6 +41,7 @@ let worstBoundsPart = null;
 const BOUNDS_TOLERANCE = 0.0001;
 const digestReport = [];
 const manifestByEdition = new Map();
+const maleCricoidDuplicateCandidates = new Map();
 
 for (const edition of EDITIONS) {
   const manifestBytes = await fetchBytes(ROOT + edition.manifest, edition.sex + ' manifest');
@@ -92,6 +93,23 @@ for (const edition of EDITIONS) {
       decodedVertices += decoded.vertexCount;
       decodedTriangles += decoded.triangleCount;
 
+      // Preserve exact decoded component hashes for two male cricoid-cartilage
+      // manifest entries that share name/concept/bounds. This determines
+      // whether they are byte-identical as decoded geometry without deleting
+      // either source ID or assuming same metadata means same mesh.
+      if (edition.sex === 'male' && (part.id === 'FJ2440' || part.id === 'FJ2769')) {
+        const viewHash = view => sha256(Buffer.from(view.buffer, view.byteOffset, view.byteLength));
+        maleCricoidDuplicateCandidates.set(part.id, {
+          name: part.name,
+          conceptId: part.conceptId,
+          vertexCount: decoded.vertexCount,
+          indexCount: decoded.indexCount,
+          positionsSha256: viewHash(decoded.positions),
+          normalsSha256: viewHash(decoded.normals),
+          indicesSha256: viewHash(decoded.indices)
+        });
+      }
+
       const min = [Infinity, Infinity, Infinity];
       const max = [-Infinity, -Infinity, -Infinity];
       for (let vertex = 0; vertex < part.vertexCount; vertex += 1) {
@@ -130,6 +148,29 @@ for (const edition of EDITIONS) {
   }
   digestReport.push(editionReport);
 }
+
+// Compare the two male cricoid-cartilage entries that share a manifest
+// name and FMA concept. Report exact decoded-buffer equality; never auto-delete.
+const maleCricoidA = maleCricoidDuplicateCandidates.get('FJ2440');
+const maleCricoidB = maleCricoidDuplicateCandidates.get('FJ2769');
+assert.ok(maleCricoidA, 'Male cricoid cartilage source ID FJ2440 must be decoded.');
+assert.ok(maleCricoidB, 'Male cricoid cartilage source ID FJ2769 must be decoded.');
+assert.equal(maleCricoidA.name, 'Cricoid cartilage');
+assert.equal(maleCricoidB.name, 'Cricoid cartilage');
+assert.equal(maleCricoidA.conceptId, 'FMA9615');
+assert.equal(maleCricoidB.conceptId, 'FMA9615');
+const maleCricoidGeometryComparison = {
+  sourceIds: ['FJ2440', 'FJ2769'],
+  positionsIdentical: maleCricoidA.positionsSha256 === maleCricoidB.positionsSha256,
+  normalsIdentical: maleCricoidA.normalsSha256 === maleCricoidB.normalsSha256,
+  indicesIdentical: maleCricoidA.indicesSha256 === maleCricoidB.indicesSha256,
+  exactDecodedGeometryIdentical:
+    maleCricoidA.positionsSha256 === maleCricoidB.positionsSha256 &&
+    maleCricoidA.normalsSha256 === maleCricoidB.normalsSha256 &&
+    maleCricoidA.indicesSha256 === maleCricoidB.indicesSha256
+};
+console.log('Male cricoid cartilage duplicate-candidate comparison: ' + JSON.stringify(maleCricoidGeometryComparison));
+console.log('LIMIT: even exact duplicate geometry is not automatically removed; original source IDs and provenance remain preserved until a separately reviewed deduplication decision.');
 
 // Coarse female knee laterality/source-frame screen. These AABBs are useful
 // for rejecting gross side/coordinate mistakes, but intersection of bounding
