@@ -106,6 +106,24 @@ try{
   assert.equal(languageResult.hasSorani,true);
   pass('40 Sprach-/Regionalvarianten sind zentral auswählbar; Sorani wird als ckb-IQ geführt und die gemeinsame Spracheinstellung wird über Jarvis, Avatar, Voice Hub und Voice Core synchronisiert.');
 
+  const rejectedLanguageSave=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const original=H.Store.setOrThrow;
+    const previous=H.AssistantCore.getLanguage();
+    H.Store.setOrThrow=function(key,value){
+      if(key==='haldo_assistant_core_v1')return false;
+      return original.call(this,key,value);
+    };
+    const result=H.AssistantCore.setLanguage('fr-FR',{source:'storage-failure-test'});
+    H.Store.setOrThrow=original;
+    return {result,previous,after:H.AssistantCore.getLanguage(),htmlLang:document.documentElement.lang};
+  });
+  assert.equal(rejectedLanguageSave.result.ok,false);
+  assert.equal(rejectedLanguageSave.result.status,'write-failed');
+  assert.equal(rejectedLanguageSave.after,rejectedLanguageSave.previous);
+  assert.equal(rejectedLanguageSave.htmlLang,'ckb-IQ');
+  pass('Ein abgelehnter zentraler Speicher-Schreibvorgang wird als Fehler gemeldet und ändert weder aktive Sprache noch HTML-Locale.');
+
   const hubLanguageControl=page.locator('#haldoVoiceHub [data-hv-language]');
   await hubLanguageControl.waitFor({state:'attached',timeout:10000});
   assert.ok(await hubLanguageControl.locator('option').count()>=40);
