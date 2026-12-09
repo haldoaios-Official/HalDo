@@ -8,9 +8,11 @@
 
 - Dataset: [BoneHub – Visible Human Full-Skeleton 3D Bone Models](https://huggingface.co/datasets/BoneHub/visible-human-3d-models)
 - Dataset DOI: [10.57967/hf/10464](https://doi.org/10.57967/hf/10464)
-- Repository file tree: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/tree/main/visible_human_3d_models/CT
-- Dataset card: https://huggingface.co/datasets/BoneHub/visible-human-3d-models
-- Exposed specimen metadata: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/resolve/main/visible_human_3d_models/CT/metadata.json
+- **Immutable repository HEAD pin checked 09.12.2026:** `9cdfccfc74a42ea657c2adf055513e6371239f49` (commit message “Document NURBS conversion settings”, 06.11.2026).
+- **Mesh subtree data pin:** `53bd62452ae3fc34ba0fa6188517cd8ca9bf4a10` (commit “Clean up meshes with MeshFix-Rhino3D and update NURBS conversion for mesh2nurbs-rhino3d v2.0”, 28.10.2026). The later HEAD commit documents NURBS settings; the inspected mesh folder history shows the geometry-cleanup commit.
+- Pinned dataset file tree: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/tree/9cdfccfc74a42ea657c2adf055513e6371239f49/visible_human_3d_models/CT
+- Dataset card: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/blob/9cdfccfc74a42ea657c2adf055513e6371239f49/README.md
+- Exposed specimen metadata: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/resolve/9cdfccfc74a42ea657c2adf055513e6371239f49/visible_human_3d_models/CT/metadata.json
 - Original source paper: Andreassen et al. (2023), *Three Dimensional Lower Extremity Musculoskeletal Geometry of the Visible Human Female and Male*, Scientific Data 10, 34. https://doi.org/10.1038/s41597-022-01905-2
 - Repository licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
 - The dataset authors require attribution to both the 2023 source paper and the 2026 derivative dataset.
@@ -29,6 +31,20 @@ The file layout is:
 `visible_human_3d_models/CT/Mesh/02_Female/<ANATOMY>/<BONE>.stl`
 
 Anatomy folders include `SKULL`, `SPINAL_COLUMN`, `THORAX`, `UPPER_EXTREMITY_LEFT/RIGHT`, `LOWER_EXTREMITY_LEFT/RIGHT`, `HAND_LEFT/RIGHT` and `FOOT_LEFT/RIGHT`. Hand and foot are stored separately from the arm/leg folders for file organization.
+
+### Representative file-inventory spot checks (male CT mesh tree)
+
+The folder tree is grouped by anatomical region, so no single limb-folder listing is a complete extremity inventory. At the inspected revision, the public tree exposes these concrete examples:
+
+| Folder | Spot-checked STL files | Published folder size | What this demonstrates |
+|---|---|---:|---|
+| `LOWER_EXTREMITY_LEFT` | `FEMUR_LEFT.stl`, `FIBULA_LEFT.stl`, `HIP_LEFT.stl`, `PATELLA_LEFT.stl`, `TIBIA_LEFT.stl` | 32.6 MB | Five named left lower-limb proximal/leg bone meshes; foot remains separate |
+| `FOOT_LEFT` | 15 files including calcaneus, cuboid, three cuneiforms, metatarsals 1–5, navicular, talus and `PHALANGE_FOOT_1–5_LEFT.stl` | 9.61 MB | Five grouped digit labels are not individual proximal/middle/distal phalanges |
+| `SPINAL_COLUMN` | `VERTEBRA_C1–C7`, `VERTEBRA_T1–T12`, `VERTEBRA_L1–L5`, plus `SACRUM.stl` | 43.7 MB | Individually named cervical/thoracic/lumbar vertebral meshes; sacrum/coccyx remain one grouped label |
+
+The full CT subtree is listed at **5.33 GB**. The top-level male CT mesh folder is listed at about **242 MB**. These are repository page size indicators, not independently verified downloaded-file sizes or integrity hashes.
+
+The pinned source metadata JSON is **276 bytes** and contains only demographic/reference fields for the two subjects. It does not expose a voxel-to-world affine, STL unit declaration, axis convention, mesh-to-segmentation transform or anatomical landmark registration. The repository card lists 142 male and 143 female labels; the female has one extra label because she has a sixth lumbar vertebra (`VERTEBRA_L6`).
 
 This source is a potentially useful **separate full-skeleton reference**, particularly for checking individually labelled vertebrae, ribs, carpals, metacarpals, tarsals and metatarsals against existing HalDo bone collections. It is not a soft-tissue or complete joint model.
 
@@ -73,8 +89,8 @@ It also contains no muscle, tendon, ligament, articular cartilage, meniscus, fas
 
 ## 6. Coordinate, identity and version gates before HalDo import
 
-1. **Pin an immutable dataset revision.** The current Hugging Face tree exposes a moving `main` branch and short commit labels. Resolve the full commit SHA and record it before any source download/import.
-2. **Enumerate every bone file.** Build a machine-readable list of all 142 male and 143 female STL paths and the matching segmentation label IDs. Verify exact counts against the published card.
+1. **Pin an immutable dataset revision.** Current metadata/doc references are pinned to full HEAD `9cdfccfc74a42ea657c2adf055513e6371239f49`; the inspected mesh subtree's last geometry/cleanup update is `53bd62452ae3fc34ba0fa6188517cd8ca9bf4a10`. Re-fetch the file tree by these immutable SHAs before any download/import and preserve per-file hashes.
+2. **Enumerate every bone file.** Build a machine-readable list of all 142 male and 143 female STL paths and matching segmentation label IDs. The three spot-checked male folders above are not a full inventory; verify exact counts against the pinned tree and card.
 3. **Resolve units and coordinate systems.** Inspect the aligned CT NIfTI affine, voxel spacing, orientation codes, segmentation geometry, STL coordinate scale/axes and any offsets. The 276-byte demographics JSON is not a coordinate manifest.
 4. **Validate representative bones.** Start with skull, vertebrae, ribs, pelvis, femur, tibia, fibula, patella, humerus, radius/ulna, hand and foot. Record vertex/triangle counts, bounds, connected components, watertightness and degenerate faces.
 5. **Compare source forms.** For selected bones, compare STL bounds/surfaces to the segmentation labelmaps and NURBS exports. Quantify any mesh-cleanup differences.
