@@ -127,14 +127,21 @@ try{
   const hubLanguageControl=page.locator('#haldoVoiceHub [data-hv-language]');
   await hubLanguageControl.waitFor({state:'attached',timeout:10000});
   assert.ok(await hubLanguageControl.locator('option').count()>=40);
-  // The Voice Hub is intentionally collapsed on a fresh page. Open it through
-  // its real launcher before exercising the visible language selector.
+  // The Voice Hub is initially collapsed, and its language selector lives
+  // inside a native <details> section. Open both disclosure layers before
+  // asserting that the selector is visible and usable.
   const hubDock=page.locator('#haldoVoiceHub');
   const hubToggle=hubDock.locator('[data-hv-toggle]');
   if(!(await hubDock.evaluate(element=>element.classList.contains('hv-open')))){
     await hubToggle.click();
   }
-  await hubDock.locator('.hv-panel').waitFor({state:'visible',timeout:5000});
+  const hubPanel=hubDock.locator('.hv-panel');
+  await hubPanel.waitFor({state:'visible',timeout:5000});
+  const languageDetails=hubPanel.locator('details').first();
+  await languageDetails.locator('summary').waitFor({state:'visible',timeout:5000});
+  if(!(await languageDetails.evaluate(element=>element.open))){
+    await languageDetails.locator('summary').click();
+  }
   await hubLanguageControl.waitFor({state:'visible',timeout:5000});
   await hubLanguageControl.selectOption('ru-RU');
   await page.waitForFunction(()=>window.HalDo.AssistantCore.getLanguage()==='ru-RU'&&
