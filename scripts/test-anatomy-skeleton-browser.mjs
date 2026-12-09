@@ -285,6 +285,65 @@ try{
   'Both full-mesh vertex clouds must be compared after sagittal reflection.');
  assert.ok(bilateralBoundaryAudit.pairs.every(item=>item.leftBoundaryComponents>0&&item.rightBoundaryComponents>0),
   'Both source primitives must expose enumerated boundary components.');
+ const tibiaBoundaryPair=bilateralBoundaryAudit.pairs.find(item=>
+  item.leftAssetId==='left_tibia'&&item.rightAssetId==='right_tibia');
+ assert.ok(tibiaBoundaryPair,'The exact pinned left/right tibia pair must be present in the full boundary audit.');
+ assert.equal(tibiaBoundaryPair.leftBoundaryComponents,7,
+  'The left tibia source primitive must retain all seven independently connected boundary components.');
+ assert.equal(tibiaBoundaryPair.rightBoundaryComponents,7,
+  'The right tibia source primitive must retain all seven independently connected boundary components.');
+ assert.equal(tibiaBoundaryPair.leftBoundaryEdges,160);
+ assert.equal(tibiaBoundaryPair.rightBoundaryEdges,160);
+ for(const side of ['leftComponents','rightComponents']){
+  const components=tibiaBoundaryPair[side];
+  assert.equal(components.length,7);
+  assert.equal(components.reduce((sum,component)=>sum+component.edgeCount,0),160,
+   'Every edge in the complete tibia boundary inventory must belong to exactly one connected component.');
+  for(let componentIndex=0;componentIndex<components.length;componentIndex++){
+   const component=components[componentIndex];
+   assert.equal(component.componentIndex,componentIndex,
+    'The component index must retain the deterministic descending-edge-count source audit order.');
+   assert.equal(component.closedLoop,true,
+    'Each reported tibia boundary component must be a connected closed loop.');
+   assert.equal(component.degreeMin,2);
+   assert.equal(component.degreeMax,2);
+   assert.equal(component.boundaryPositionVertices.length,component.vertexCount);
+   assert.equal(component.boundaryEdges.length,component.edgeCount);
+   const vertexByIndex=new Map(component.boundaryPositionVertices.map(vertex=>
+    [vertex.sourcePositionIndex,vertex.sourceFrameCoordinate]));
+   assert.equal(vertexByIndex.size,component.vertexCount,
+    'Every boundary POSITION index must be unique within its component.');
+   assert.ok(component.boundaryPositionVertices.every(vertex=>
+    Number.isInteger(vertex.sourcePositionIndex)&&vertex.sourcePositionIndex>=0&&
+    Array.isArray(vertex.sourceFrameCoordinate)&&vertex.sourceFrameCoordinate.length===3&&
+    vertex.sourceFrameCoordinate.every(Number.isFinite)),
+    'Every boundary vertex must retain its exact finite source-frame XYZ coordinate.');
+   const computedMin=[Infinity,Infinity,Infinity],computedMax=[-Infinity,-Infinity,-Infinity];
+   for(const vertex of component.boundaryPositionVertices){
+    vertex.sourceFrameCoordinate.forEach((value,axis)=>{
+     computedMin[axis]=Math.min(computedMin[axis],value);
+     computedMax[axis]=Math.max(computedMax[axis],value);
+    });
+   }
+   assert.deepEqual(component.boundsSourceFrameM.min,computedMin);
+   assert.deepEqual(component.boundsSourceFrameM.max,computedMax);
+   assert.deepEqual(component.boundsSourceFrameM.extent,computedMax.map((value,axis)=>value-computedMin[axis]));
+   for(const edge of component.boundaryEdges){
+    assert.equal(edge.sourcePositionIndices.length,2);
+    assert.ok(edge.sourcePositionIndices.every(index=>vertexByIndex.has(index)),
+     'Every boundary edge endpoint must belong to the same exported connected component.');
+    assert.equal(edge.incidentTriangleIndices.length,1,
+     'Every source boundary edge must retain exactly one incident triangle witness.');
+    assert.ok(edge.sourceFrameEndpoints.every(point=>
+     Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)));
+    assert.deepEqual(edge.sourceFrameEndpoints[0],vertexByIndex.get(edge.sourcePositionIndices[0]));
+    assert.deepEqual(edge.sourceFrameEndpoints[1],vertexByIndex.get(edge.sourcePositionIndices[1]));
+   }
+  }
+ }
+ assert.equal(tibiaBoundaryPair.leftCandidateComponentIndices.length,1);
+ assert.equal(tibiaBoundaryPair.rightCandidateComponentIndices.length,1);
+ console.log('PASS Full tibia boundary inventory: seven closed components per side, 160 edges per tibia, all POSITION coordinates, source-frame bounds and incident-triangle witnesses exported and internally cross-checked.');
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
  const bilateralBoundaryAuditPath=path.join(boundaryVisualEvidenceDirectory,'bilateral-boundary-component-audit.json');
