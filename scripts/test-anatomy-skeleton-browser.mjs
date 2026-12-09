@@ -379,6 +379,42 @@ try{
   } }
  assert.equal(tibiaBoundaryPair.leftCandidateComponentIndices.length,1);
  assert.equal(tibiaBoundaryPair.rightCandidateComponentIndices.length,1);
+ const component3Left=tibiaBoundaryPair.leftComponents[3];
+ const component3Right=tibiaBoundaryPair.rightComponents[3];
+ for(const [side,component] of [['left',component3Left],['right',component3Right]]){
+  assert.ok(component,'The targeted proximal-end component 3 must exist on '+side+'.');
+  assert.equal(component.componentIndex,3);
+  assert.equal(component.edgeCount,20,'Component 3 must retain the 20-edge ring on '+side+'.');
+  assert.equal(component.vertexCount,20,'Component 3 must retain 20 unique POSITION vertices on '+side+'.');
+  assert.equal(component.closedLoop,true);
+  assert.equal(component.boundaryPositionVertices.length,20);
+  assert.equal(component.boundaryEdges.length,20);
+  assert.ok(Math.abs(component.boundsSourceFrameM.min[1]-0.410626)<0.000005,
+   'Component 3 lower Y bound must remain in the measured proximal-end range on '+side+'.');
+  assert.ok(Math.abs(component.boundsSourceFrameM.max[1]-0.424195)<0.000005,
+   'Component 3 upper Y bound must remain at the measured proximal end on '+side+'.');
+  assert.ok(component.boundaryIncidentTriangleCount>0);
+  assert.equal(component.boundaryIncidentTriangleCount,component.boundaryIncidentTriangleRecords.length);
+  assert.ok(component.oneRingTriangleCount>=component.boundaryIncidentTriangleCount);
+  assert.equal(component.oneRingTriangleCount,component.oneRingTriangles.length);
+ }
+ const component3MirrorDistances=component3Left.boundaryPositionVertices.map(vertex=>{
+  const reflected=[-vertex.sourceFrameCoordinate[0],vertex.sourceFrameCoordinate[1],vertex.sourceFrameCoordinate[2]];
+  return Math.min(...component3Right.boundaryPositionVertices.map(other=>
+   Math.hypot(reflected[0]-other.sourceFrameCoordinate[0],
+    reflected[1]-other.sourceFrameCoordinate[1],reflected[2]-other.sourceFrameCoordinate[2])));
+ });
+ assert.ok(component3MirrorDistances.every(value=>value<=1e-9),
+  'The exact component-3 ring must have a separately measured mirror correspondence on the opposite tibia.');
+ const component3Summary=[['left',component3Left],['right',component3Right]].map(([side,component])=>({
+  side,componentIndex:component.componentIndex,edgeCount:component.edgeCount,
+  boundaryIncidentTriangleCount:component.boundaryIncidentTriangleCount,
+  oneRingTriangleCount:component.oneRingTriangleCount,
+  oneRingAreaM2:component.oneRingTriangles.reduce((sum,face)=>sum+face.areaM2,0),
+  oneRingDegenerateTriangleCount:component.oneRingDegenerateTriangleCount,
+  perimeterM:component.perimeterM,boundsSourceFrameM:component.boundsSourceFrameM
+ }));
+ console.log('PASS Focused component 3 geometry contract: '+JSON.stringify(component3Summary));
  console.log('PASS Full tibia boundary inventory: seven closed components per side, 160 edges per tibia, all POSITION coordinates, source-frame bounds and incident-triangle witnesses exported and internally cross-checked.');
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
