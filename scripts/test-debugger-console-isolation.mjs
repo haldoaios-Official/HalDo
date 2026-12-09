@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+
+const port = 4175;
+const baseUrl = `http://127.0.0.1:${port}`;
+const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {
+  cwd: process.cwd(),
+  stdio: 'ignore'
+});
+let browser;
+let tempDir;
+
+async function waitForServer() {
+  const deadline = Date.now() + 20000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(baseUrl + '/index.html');
+      if (response.ok) return;
+    } catch {}
+    await delay(250);
+  }
+  throw new Error('Lokaler HalDo-Testserver wurde nicht erreichbar.');
+}
+
+try {
+  await waitForServer();
+  browser = await chromium.launch({
+    headless: true,
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+  });
+  const context = await browser.newContext({ acceptDownloads: true });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+
+  await page.goto(baseUrl + '/index.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await page.waitForFunction(() => typeof window.HalDo?.Debugger?.open === 'function', null, { timeout: 120000 });
+
+  // Dismiss the timed welcome overlay before testing the debugger's real controls.
+  const welcomeButton = page.locator('#haldo-v161-welcome .h161-button');
+  await welcomeButton.waitFor({ state: 'visible', timeout: 15000 });
+  await welcomeButton.click();
+  await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 10000 });
+
+  const originalConsoleError = await page.evaluate(() => {
+    window.__haldoConsoleErrorBefore = console.error;
+    window.HalDo.Debugger.open();
+    return console.error === window.__haldoConsoleErrorBefore;
+  });
+  assert.equal(originalConsoleError, true,
+    'Debugger.open() darf die globale console.error-Funktion nicht ersetzen.');
+
+  await page.locator('#db-check').waitFor({ state: 'visible', timeout: 15000 });
+  await page.waitForFunction(() => ['db-check', 'db-export', 'db-clear'].every(id => typeof document.getElementById(id)?.onclick === 'function'), null, { timeout: 10000 });
+  await page.locator('#db-check').click();
+  const checkOutput = await page.locator('#db-out').innerText();
+  assert.match(checkOutput, /HalDo\.Tasks/, 'System-Check muss weiterhin Modullisten anzeigen.');
+  assert.match(checkOutput, /HalDo\.Dashboard/, 'System-Check muss weiterhin Dashboard prüfen.');
+
+  await page.evaluate(() => localStorage.setItem('haldo_debugger_regression_probe', 'keep-me'));
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#db-export').click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), 'haldo-debug-export.json',
+    'Datenexport muss weiterhin die erwartete JSON-Datei anbieten.');
+
+  tempDir = await mkdtemp(join(tmpdir(), 'haldo-debugger-'));
+  const exportPath = join(tempDir, download.suggestedFilename());
+  await download.saveAs(exportPath);
+  const exported = JSON.parse(await readFile(exportPath, 'utf8'));
+  assert.equal(exported.haldo_debugger_regression_probe, 'keep-me',
+    'Datenexport muss den vorhandenen HalDo-Testeintrag enthalten.');
+
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('#db-clear').click();
+  const retainedValue = await page.evaluate(() => localStorage.getItem('haldo_debugger_regression_probe'));
+  assert.equal(retainedValue, 'keep-me',
+    'Abbrechen im Daten-löschen-Dialog darf keine HalDo-Daten entfernen.');
+
+  await page.evaluate(() => {
+    localStorage.removeItem('haldo_debugger_regression_probe');
+    delete window.__haldoConsoleErrorBefore;
+  });
+
+  assert.deepEqual(pageErrors, [], 'Debugger-Test darf keine ungefangenen Browserfehler erzeugen.');
+  console.log('HalDo Debugger Chromium regression: PASS');
+  console.log('console.error identity, System-Check, JSON-Export und Abbruch der Datenlöschung: PASS');
+} finally {
+  if (browser) await browser.close();
+  if (tempDir) await rm(tempDir, { recursive: true, force: true });
+  server.kill('SIGTERM');
+}
