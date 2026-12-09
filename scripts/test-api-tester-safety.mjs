@@ -25,6 +25,11 @@ const server = http.createServer(async (req, res) => {
     res.end(url.searchParams.get('html') === '1' ? '<script>window.apiTesterInjected = true</script><b>plain response</b>' : JSON.stringify({ ok:true, method:req.method, body:record.body }));
     return;
   }
+  if (url.pathname === '/large-api') {
+    res.writeHead(200, { 'Content-Type':'text/plain; charset=utf-8' });
+    res.end('x'.repeat(1024 * 1024 + 64));
+    return;
+  }
   if (url.pathname === '/slow-api') {
     setTimeout(() => {
       if (!res.destroyed) {
@@ -123,6 +128,12 @@ try {
   assert.equal(requests.length, countBeforeInvalid);
   pass('URLs mit eingebetteten Zugangsdaten werden abgewiesen.');
 
+  await url.fill('http://example.com/data');
+  await send.click();
+  assert.match(await output.textContent(), /Nur HTTPS-Adressen sind erlaubt/);
+  assert.equal(requests.length, countBeforeInvalid);
+  pass('Unverschlüsseltes HTTP zu externen Hosts wird abgewiesen.');
+
   await url.fill(base + '/mock-api');
   await method.selectOption('POST');
   await body.fill('{bad json');
@@ -130,6 +141,12 @@ try {
   assert.match(await output.textContent(), /Ungültiger JSON-Body/);
   assert.equal(requests.length, countBeforeInvalid);
   pass('Ungültiger JSON-Body wird vor dem Senden erkannt.');
+
+  await body.fill('x'.repeat(64 * 1024 + 1));
+  await send.click();
+  assert.match(await output.textContent(), /Request-Body überschreitet das Limit von 64 KiB/);
+  assert.equal(requests.length, countBeforeInvalid);
+  pass('Request-Bodies über 64 KiB werden ohne Netzwerkaufruf abgewiesen.');
 
   await method.selectOption('GET');
   await body.fill('');
@@ -145,6 +162,11 @@ try {
   const injected = await page.evaluate(() => window.apiTesterInjected === true);
   assert.equal(injected, false);
   pass('Antworttext wird als Text ausgegeben; HTML/Script wird nicht in die Oberfläche injiziert.');
+
+  await url.fill(base + '/large-api');
+  await send.click();
+  await page.getByText('Antwort überschreitet das Limit von 1 MiB', { exact:false }).waitFor({ timeout:5000 });
+  pass('Antworten über 1 MiB werden beim Stream-Lesen abgebrochen, bevor sie vollständig gepuffert werden.');
 
   await url.fill(base + '/slow-api');
   await send.click();
