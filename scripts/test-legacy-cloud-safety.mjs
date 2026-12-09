@@ -43,11 +43,11 @@ for (const path of avatarPages) {
 }
 
 const gallery = readFileSync(new URL("../bild-studio.html", import.meta.url), "utf8");
-assert.match(gallery, /DB_NAME\\s*=\\s*"haldo_gallery"/,
+assert.match(gallery, /DB_NAME\s*=\s*"haldo_gallery"/,
   "Bild Studio must keep the original haldo_gallery database name.");
-assert.match(gallery, /DB_STORE\\s*=\\s*"images"/,
+assert.match(gallery, /DB_STORE\s*=\s*"images"/,
   "Bild Studio must keep the original images object store.");
-assert.match(gallery, /indexedDB\\.open\\(DB_NAME\\s*,\\s*1\\)/,
+assert.match(gallery, /indexedDB\.open\(DB_NAME\s*,\s*1\)/,
   "Bild Studio must continue opening its named local IndexedDB database.");
 assert.match(gallery, /function cloudInit\(\) \{ setCloudChip\(\); return false; \}/,
   "Bild Studio startup must report local-only mode rather than a false cloud connection.");
