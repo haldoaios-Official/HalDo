@@ -90,7 +90,7 @@
     return names.length + ' Apps sind registriert: ' + names.slice(0, 24).join(', ') +
       (names.length > 24 ? ' und ' + (names.length - 24) + ' weitere.' : '.');
   }
-  var HELP_TEXT = 'Jarvis-Befehle: „Öffne Arztbuch“, „Starte Fahrschule“, „Öffne 3D Anatomie“, „Systemstatus“, „Wie spät ist es?“, „Welche Apps gibt es?“, „Lies die aktive App vor“, „Öffne Voice Hub“ und „Stop“. Für freie KI-Antworten muss ein sicherer HTTPS-KI-Backend-Dienst verbunden sein.';
+  var HELP_TEXT = 'Jarvis-Befehle: „Öffne Arztbuch“, „Starte Fahrschule“, „Öffne 3D Anatomie“, „Öffne HalDo AI“, „Öffne HalDo KI“, „Öffne Cyborg“, „Öffne Roboter“, „Systemstatus“, „Welche Apps gibt es?“, „Lies die aktive App vor“, „Öffne Voice Hub“ und „Stop“. Für freie KI-Antworten muss ein sicherer HTTPS-KI-Backend-Dienst verbunden sein.';
   function resolveApp(query) {
     var q = normalize(query);
     var aliases = {
@@ -176,6 +176,29 @@
       return false;
     }
   }
+  function openPersona(persona) {
+    var allowed = ['ai','ki','cyborg','robot','hologram'];
+    var next = String(persona || '').toLowerCase();
+    if (allowed.indexOf(next) === -1) return false;
+    var opened = false;
+    try {
+      if (H.AssistantCore && typeof H.AssistantCore.openPersona === 'function') {
+        opened = H.AssistantCore.openPersona(next) !== false;
+      } else if (H.LivingAvatar && typeof H.LivingAvatar.open === 'function') {
+        opened = H.LivingAvatar.open(next) !== false;
+      }
+    } catch (error) {
+      setReply('Die HalDo-Identität konnte nicht geöffnet werden: ' + error.message, 'error');
+      return false;
+    }
+    if (!opened) {
+      setReply('Die HalDo-Identität ' + next + ' ist aktuell nicht verfügbar.', 'error');
+      return false;
+    }
+    addActivity('HalDo-Identität öffnen: ' + next, 'Living Avatar gestartet');
+    setReply('HalDo ' + next.toUpperCase() + ' wurde über die gemeinsame Identitätsbrücke geöffnet.');
+    return true;
+  }
   async function execute(raw) {
     var input = String(raw || '').trim();
     if (!input) { setReply('Gib einen Befehl ein oder starte die Spracheingabe.', 'error'); return ''; }
@@ -214,8 +237,15 @@
       setReply('Der gemeinsame HalDo Voice Hub wurde geöffnet.');
       addActivity('Voice Hub öffnen', 'Gemeinsame Sprachoberfläche geöffnet'); return 'Voice Hub geöffnet.';
     }
+    var personaMatch = input.match(/^(?:bitte\\s+)?(?:oeffne|öffne|starte|zeige|open|launch)\\s+(?:haldo\\s+)?(ai|ki|cyborg|robot|roboter|hologram|hologramm)$/i);
+    if (personaMatch) {
+      var role = personaMatch[1].toLowerCase();
+      if (role === 'roboter' || role === 'robot') role = 'robot';
+      if (role === 'hologram' || role === 'hologramm') role = 'hologram';
+      return openPersona(role) ? 'HalDo-Identität ' + role + ' geöffnet.' : '';
+    }
     if (/^(oeffne|öffne|starte) cyborg$/.test(q)) {
-      openApp({id:'cyborg', n:'HalDo Cyborg'}); return 'Cyborg geöffnet.';
+      openPersona('cyborg'); return 'Cyborg geöffnet.';
     }
     var openMatch = input.match(/^(?:bitte\s+)?(?:oeffne|öffne|starte|zeige|open|launch)\s+(.+)$/i);
     if (openMatch) {
@@ -293,6 +323,9 @@
         '<button type="button" data-open-app="arztbuch">🩺 Arztbuch</button><button type="button" data-open-app="anatomy">🦴 3D Anatomie</button>' +
         '<button type="button" data-open-app="fahrschule">🚗 Fahrschule</button><button type="button" data-open-app="music-studio">🎼 Musikstudio</button>' +
         '<button type="button" data-open-app="video-studio">🎬 Videostudio</button><button type="button" data-open-app="ai-voice-core">🎙️ Voice Core</button>' +
+        '</div></div><div class="hdj-section"><h3>HalDo Identitäten</h3><p class="hdj-muted">Alle Rollen bleiben mit derselben Jarvis-/Voice-/Living-Identity-Brücke verbunden.</p><div class="hdj-actions">' +
+        '<button type="button" data-open-persona="ai">🤖 HalDo AI</button><button type="button" data-open-persona="ki">🧠 HalDo KI</button>' +
+        '<button type="button" data-open-persona="cyborg">🦾 Cyborg</button><button type="button" data-open-persona="robot">⚙️ Roboter</button><button type="button" data-open-persona="hologram">💠 Hologramm</button>' +
         '</div></div><div class="hdj-section"><h3>Erste Befehle</h3><div class="hdj-chips">' +
         '<button data-shortcut="Hilfe">Hilfe</button><button data-shortcut="Systemstatus">Systemstatus</button><button data-shortcut="Welche Apps gibt es?">App-Liste</button><button data-shortcut="Wie spät ist es?">Uhrzeit</button>' +
         '</div></div>',
@@ -333,6 +366,9 @@
     });
     root.querySelectorAll('[data-open-app]').forEach(function (button) {
       button.addEventListener('click', function () { var app = resolveApp(button.dataset.openApp); if (app) openApp(app); });
+    });
+    root.querySelectorAll('[data-open-persona]').forEach(function (button) {
+      button.addEventListener('click', function () { openPersona(button.dataset.openPersona); });
     });
     var listen = root.querySelector('[data-jarvis-listen]');
     if (listen) listen.addEventListener('click', function () {
