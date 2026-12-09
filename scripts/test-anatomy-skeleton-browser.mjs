@@ -531,6 +531,42 @@ try{
    'All 38 component-3 one-ring triangles must form one edge-connected surface patch on '+side+'.');
   const uniquePositions=new Set(component.oneRingTriangles.flatMap(face=>face.positionIndices));
   assert.equal(uniquePositions.size,38);
+  const oneRingBoundaryPositionIds=new Set(oneRingBoundaryEdges.flatMap(key=>key.split(':').map(Number)));
+  assert.equal(oneRingBoundaryPositionIds.size,38,
+   'Every POSITION vertex of the local component-3 patch must lie on one of its two measured boundary loops on '+side+'.');
+  assert.deepEqual([...oneRingBoundaryPositionIds].sort((a,b)=>a-b),[...uniquePositions].sort((a,b)=>a-b));
+  for(const vertexId of uniquePositions){
+   const link=new Map(),incidentFaces=component.oneRingTriangles.filter(face=>face.positionIndices.includes(vertexId));
+   for(const face of incidentFaces){
+    const others=face.positionIndices.filter(index=>index!==vertexId);
+    assert.equal(others.length,2);
+    for(const [a,b] of [[others[0],others[1]],[others[1],others[0]]]){
+     if(!link.has(a))link.set(a,new Set());
+     link.get(a).add(b);
+    }
+   }
+   const linkAdjacency=new Map([...link.keys()].map(index=>[index,new Set()]));
+   for(const [a,neighbours] of link){
+    for(const b of neighbours){
+     linkAdjacency.get(a).add(b);
+     linkAdjacency.get(b).add(a);
+    }
+   }
+   assert.ok([...linkAdjacency.values()].every(neighbours=>neighbours.size>=1&&neighbours.size<=2),
+    'Every component-3 vertex link must be a non-branching path on '+side+': POSITION '+vertexId);
+   assert.equal([...linkAdjacency.values()].filter(neighbours=>neighbours.size===1).length,2,
+    'Every component-3 boundary vertex link must have exactly two endpoints on '+side+': POSITION '+vertexId);
+   const unseen=new Set(linkAdjacency.keys()),stack=[unseen.values().next().value];
+   unseen.delete(stack[0]);let linked=0;
+   while(stack.length){
+    const current=stack.pop();linked++;
+    for(const neighbour of linkAdjacency.get(current)){
+     if(unseen.has(neighbour)){unseen.delete(neighbour);stack.push(neighbour);}
+    }
+   }
+   assert.equal(linked,linkAdjacency.size,
+    'Every component-3 vertex link must be one connected path on '+side+': POSITION '+vertexId);
+  }
   assert.equal(uniquePositions.size-edgeIncidence.size+component.oneRingTriangleCount,0,
    'The connected two-boundary one-ring must have Euler characteristic zero on '+side+'.');
   assert.equal(sharedEdgeAngles.length,38);
