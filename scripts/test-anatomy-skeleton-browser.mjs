@@ -327,14 +327,39 @@ try{
  assert.ok(!isolatedBoundaryDetails.includes('right-distal-tibia-fibula-region-candidate')&&!isolatedBoundaryDetails.includes('left-ankle-candidate'),
   'Isolation must filter source diagnostics to the selected source mesh only.');
  await root.locator('[data-hsa-reset]').click();
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  await root.locator('.hsa-layout').screenshot({path:leftTibiaLayoutScreenshot,animations:'disabled'});
-  await root.locator('[data-hsa-stage]').screenshot({path:leftTibiaStageScreenshot,animations:'disabled'});
-  for(const screenshotPath of [leftTibiaLayoutScreenshot,leftTibiaStageScreenshot]){
-   const screenshotStat=await fs.stat(screenshotPath);
-   assert.ok(screenshotStat.size>1024,'Focused left-tibia boundary evidence must be a non-empty PNG: '+screenshotPath);
-  }
-  console.log('PASS Focused tibia evidence: isolated source mesh camera fit and its single 17-vertex boundary cycle captured.');
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await root.locator('.hsa-layout').screenshot({path:leftTibiaLayoutScreenshot,animations:'disabled'});
+ const boundaryFocusButton=root.locator('[data-hsa-boundary-focus]');
+ assert.equal(await boundaryFocusButton.isDisabled(),false,
+  'The camera-only boundary focus must be available while the verified isolated tibia markers are visible.');
+ const tibiaFitDistance=Number(await root.getAttribute('data-hsa-camera-distance'));
+ assert.ok(Number.isFinite(tibiaFitDistance)&&tibiaFitDistance>0,'The isolated tibia camera fit must expose a finite positive camera distance.');
+ await boundaryFocusButton.click();
+ assert.equal(await root.getAttribute('data-hsa-boundary-camera-focused'),'true',
+  'The boundary focus action must enter its explicit close-up camera state.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-camera-focus-marker-count'),'17',
+  'The close-up must target exactly the 17 verified left-tibia boundary vertices.');
+ assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-camera-focus-ids')),
+  ['left-distal-tibia-fibula-region-candidate']);
+ const tibiaFocusDistance=Number(await root.getAttribute('data-hsa-camera-distance'));
+ assert.ok(Number.isFinite(tibiaFocusDistance)&&tibiaFocusDistance<tibiaFitDistance*.5,
+  'The boundary focus must move the camera materially closer to the 17 source vertices.');
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'17',
+  'Camera focus must preserve all 17 exact runtime boundary markers.');
+ assert.match(await root.locator('[data-hsa-progress]').innerText(),/Nur die Kamera wurde bewegt; GLB-Meshes, Originaltransforms und Quellkoordinaten blieben unverändert/);
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ await root.locator('[data-hsa-stage]').screenshot({path:leftTibiaStageScreenshot,animations:'disabled'});
+ await boundaryFocusButton.click();
+ assert.equal(await root.getAttribute('data-hsa-boundary-camera-focused'),'false',
+  'The focus toggle must restore the selected bone framing.');
+ const tibiaRestoredDistance=Number(await root.getAttribute('data-hsa-camera-distance'));
+ assert.ok(Math.abs(tibiaRestoredDistance-tibiaFitDistance)<=tibiaFitDistance*.001,
+  'Resetting the close-up must restore the original isolated-tibia camera distance.');
+ for(const screenshotPath of [leftTibiaLayoutScreenshot,leftTibiaStageScreenshot]){
+  const screenshotStat=await fs.stat(screenshotPath);
+  assert.ok(screenshotStat.size>1024,'Focused left-tibia boundary evidence must be a non-empty PNG: '+screenshotPath);
+ }
+ console.log('PASS Focused tibia evidence: 17 verified boundary vertices receive a separate camera-only close-up and restore the isolated bone view without changing source geometry.');
   await root.locator('[data-hsa-show-all]').click();
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-count'),'4',
   'Show-all must restore all four verified boundary components after isolation.');
