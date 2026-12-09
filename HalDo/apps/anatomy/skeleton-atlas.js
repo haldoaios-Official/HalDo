@@ -1057,18 +1057,37 @@ function mount(root){
        var point=new THREE.Vector3(position.getX(i),position.getY(i),position.getZ(i));
        mesh.localToWorld(point);state.assembly.worldToLocal(point);return point.toArray();
       });
-      var edgeIncidence=new Map(),edgeKey=function(a,b){return Math.min(a,b)+':'+Math.max(a,b);};
+      var edgeIncidence=new Map(),triangleRecords=[],edgeKey=function(a,b){return Math.min(a,b)+':'+Math.max(a,b);};
       var elementCount=index?index.count:position.count;
       if(elementCount%3!==0)throw new Error('Bilateral primitive index count is not triangular: '+assetId);
       for(var tri=0;tri<elementCount/3;tri++){
        var ids=[];
        for(var corner=0;corner<3;corner++)ids.push(index?index.getX(tri*3+corner):tri*3+corner);
+       if(ids.some(function(positionIndex){return !Number.isInteger(positionIndex)||positionIndex<0||positionIndex>=vertices.length;}))
+        throw new Error('Bilateral triangle POSITION index is invalid: '+assetId+':'+tri);
+       triangleRecords.push({triangleIndex:tri,positionIndices:ids});
        [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]].forEach(function(pair){
         var key=edgeKey(pair[0],pair[1]);
         if(!edgeIncidence.has(key))edgeIncidence.set(key,{indices:[Math.min(pair[0],pair[1]),Math.max(pair[0],pair[1])],triangles:[]});
         edgeIncidence.get(key).triangles.push(tri);
        });
       }
+      var vectorSubtract=function(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];};
+      var vectorCross=function(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];};
+      var vectorLength=function(a){return Math.hypot(a[0],a[1],a[2]);};
+      var triangleGeometryEvidence=function(triangle){
+       var coords=triangle.positionIndices.map(function(positionIndex){return vertices[positionIndex].slice();});
+       var ab=vectorSubtract(coords[1],coords[0]),ac=vectorSubtract(coords[2],coords[0]),bc=vectorSubtract(coords[2],coords[1]);
+       var cross=vectorCross(ab,ac),twiceArea=vectorLength(cross),areaM2=twiceArea*.5;
+       return {
+        triangleIndex:triangle.triangleIndex,positionIndices:triangle.positionIndices.slice(),
+        sourceFrameCoordinates:coords,areaM2:areaM2,
+        normalSourceFrame:twiceArea>1e-14?cross.map(function(value){return value/twiceArea;}):null,
+        centroidSourceFrame:coords[0].map(function(value,axis){return (value+coords[1][axis]+coords[2][axis])/3;}),
+        edgeLengthsM:[vectorLength(ab),vectorLength(bc),vectorLength(ac)],
+        degenerate:!(twiceArea>1e-14)
+       };
+      };
       var boundaryEdges=Array.from(edgeIncidence.values()).filter(function(item){return item.triangles.length===1;});
       var nonManifoldEdgeCount=Array.from(edgeIncidence.values()).filter(function(item){return item.triangles.length>2;}).length;
       var adjacency=new Map();
@@ -1130,17 +1149,39 @@ function mount(root){
         bounds.extent=bounds.max.map(function(value,axis){return value-bounds.min[axis];});
         var componentBoundaryEdges=component.edgeIndices.map(function(edgeIndex){
          var edge=boundaryEdges[edgeIndex],a=edge.indices[0],b=edge.indices[1];
+         var incidentFaces=edge.triangles.map(function(triangleIndex){
+          var triangle=triangleRecords[triangleIndex];
+          if(!triangle)throw new Error('Boundary edge incident triangle is missing: '+assetId+':'+triangleIndex);
+          return triangleGeometryEvidence(triangle);
+         });
          return {
-          sourcePositionIndices:[a,b],
+          sourceEdgeIndex:edgeIndex,sourcePositionIndices:[a,b],
           sourceFrameEndpoints:[vertices[a].slice(),vertices[b].slice()],
-          incidentTriangleIndices:edge.triangles.slice()
+          incidentTriangleIndices:edge.triangles.slice(),runtimeIncidentFaceCount:edge.triangles.length,
+          edgeLengthM:distance(vertices[a],vertices[b]),incidentFaces:incidentFaces
          };
+        });
+        var componentVertexSet=new Set(component.vertexIndices);
+        var oneRingTriangles=triangleRecords.filter(function(triangle){
+         return triangle.positionIndices.some(function(positionIndex){return componentVertexSet.has(positionIndex);});
+        }).map(triangleGeometryEvidence);
+        var boundaryIncidentTriangleIds=Array.from(new Set(componentBoundaryEdges.flatMap(function(edge){
+         return edge.incidentTriangleIndices;
+        }))).sort(function(a,b){return a-b;});
+        var boundaryIncidentTriangleRecords=boundaryIncidentTriangleIds.map(function(triangleIndex){
+         var triangle=triangleRecords[triangleIndex];
+         if(!triangle)throw new Error('Boundary component incident triangle record is missing: '+assetId+':'+triangleIndex);
+         return triangleGeometryEvidence(triangle);
         });
         return {
          componentIndex:componentIndex,edgeCount:component.edgeCount,vertexCount:component.vertexCount,
          degreeMin:component.degreeMin,degreeMax:component.degreeMax,closedLoop:component.closedLoop,
          perimeterM:component.perimeterM,boundsSourceFrameM:bounds,
          boundaryPositionVertices:boundaryPositionVertices,boundaryEdges:componentBoundaryEdges,
+         boundaryIncidentTriangleCount:boundaryIncidentTriangleRecords.length,
+         boundaryIncidentTriangleRecords:boundaryIncidentTriangleRecords,
+         oneRingTriangleCount:oneRingTriangles.length,oneRingTriangles:oneRingTriangles,
+         oneRingDegenerateTriangleCount:oneRingTriangles.filter(function(triangle){return triangle.degenerate;}).length,
          vertexIndices:component.vertexIndices.slice(),
          coordinates:boundaryPositionVertices.map(function(vertex){return vertex.sourceFrameCoordinate;})
         };
