@@ -10851,7 +10851,23 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(b.hasAttribute('data-hv-send')){const val=dock.querySelector('[data-hv-input]').value.trim();if(val)await H.VoiceHub.process(val,{source:'text'});return;}
     });
     dock.querySelector('[data-hv-input]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dock.querySelector('[data-hv-send]').click();}});
-    dock.querySelector('[data-hv-language]').addEventListener('change',e=>{const p=readPrefs();p.language=e.target.value;writePrefs(p);fillVoiceOptions();});
+    dock.querySelector('[data-hv-language]').addEventListener('change',e=>{
+      const selected=String(e.target.value||'');
+      const core=H.AssistantCore;
+      if(core&&typeof core.setLanguage==='function'){
+        const result=core.setLanguage(selected,{source:'voicehub-ui'});
+        if(!result||result.ok!==true){
+          fillVoiceOptions();
+          return;
+        }
+      }
+      const p=readPrefs();
+      p.language=core&&typeof core.getLanguage==='function'?core.getLanguage():selected;
+      if(writePrefs(p)===false){
+        toast('Gemeinsame Sprache ist gesetzt; Voice-Hub-Zusatzeinstellungen konnten nicht gespeichert werden.','error');
+      }
+      fillVoiceOptions();
+    });
   }
   function addWindowTools(win){
     const header=win.querySelector('.win-header,.win-header-pro');if(!header||header.querySelector('.hv-window-tools'))return;
