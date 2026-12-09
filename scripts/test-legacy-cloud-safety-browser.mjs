@@ -82,7 +82,7 @@ try {
         request.onerror=()=>reject(request.error);
       }));
       assert.equal(dbReady,true,"Bild Studio's local IndexedDB image store must remain available.");
-      const fixture={id:"legacy-cloud-security-ci",name:"Local gallery fixture",data:photo,createdAt:1700000000000};
+      const fixture={id:812345,name:"Local gallery fixture",data:photo,ts:1700000000000};
       await page.evaluate(async item=>{
         const db=await new Promise((resolve,reject)=>{
           const request=indexedDB.open("haldo_gallery",1);
@@ -105,7 +105,7 @@ try {
         request.onsuccess=()=>{
           const db=request.result;
           const tx=db.transaction("images","readonly");
-          const get=tx.objectStore("images").get("legacy-cloud-security-ci");
+          const get=tx.objectStore("images").get(812345);
           get.onsuccess=()=>{resolve(get.result||null);db.close();};
           get.onerror=()=>{reject(get.error);db.close();};
         };
