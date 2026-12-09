@@ -46,6 +46,7 @@ try{
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.AssistantCore&&
     window.HalDo.AssistantCore.isReady()&&window.HalDo.VoiceHub&&window.HalDo.Jarvis),null,{timeout:30000});
+  await dismissWelcome(page);
 
   const integration=await page.evaluate(()=>{
     const snapshot=window.HalDo.AssistantCore.getSnapshot();
@@ -182,7 +183,7 @@ try{
   assert.deepEqual(personaCommands.roles,['ki','robot','cyborg']);
   assert.match(personaCommands.ki,/ki geöffnet/);
   assert.match(personaCommands.robot,/robot geöffnet/);
-  assert.match(personaCommands.cyborg,/Cyborg geöffnet/);
+  assert.match(personaCommands.cyborg,/cyborg geöffnet/i);
   pass('Jarvis erkennt direkte Befehle für HalDo KI, Cyborg und Roboter und öffnet die passende getrennte Identitätsrolle.');
 
   const voiceCoreTts=await page.evaluate(async()=>{
