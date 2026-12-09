@@ -20,8 +20,8 @@ const canonicalModules = [
 ];
 
 for (const [scriptSrc, repositoryPath] of canonicalModules) {
-  assert.equal(shell.split(scriptSrc).length - 1, 1, \`index.html must load \${scriptSrc} exactly once\`);
-  assert.ok(exists(repositoryPath), \`canonical module file missing: \${repositoryPath}\`);
+  assert.equal(shell.split(scriptSrc).length - 1, 1, 'index.html must load ' + scriptSrc + ' exactly once');
+  assert.ok(exists(repositoryPath), 'canonical module file missing: ' + repositoryPath);
 }
 assert.ok(shell.includes('<script id="haldo-fitness-module" src="./HalDo/apps/fitness/haldo-fitness.js"></script>'), 'Fitness must load through its single canonical app script.');
 assert.equal((shell.match(/HalDo\.Fitness\s*=\s*\{/g) || []).length, 0, 'Legacy inline Fitness implementation must not remain.');
