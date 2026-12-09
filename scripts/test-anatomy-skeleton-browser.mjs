@@ -261,6 +261,20 @@ try{
  }
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-ankle-candidate','left-distal-tibia-fibula-region-candidate','right-ankle-candidate','right-distal-tibia-fibula-region-candidate'].sort());
+ const boundaryFaceAudit=await page.evaluate(()=>window.__HALDO_ANATOMY_TEST_API__&&
+  window.__HALDO_ANATOMY_TEST_API__.runBoundaryFaceAdjacencyAudit());
+ assert.ok(boundaryFaceAudit,'Decoded source-mesh boundary face audit hook must be available.');
+ assert.equal(boundaryFaceAudit.recordCount,4,'The geometry audit must preserve all four source boundary components.');
+ assert.equal(boundaryFaceAudit.totalBoundaryVertices,123,'The geometry audit must cover all 123 source POSITION vertices.');
+ assert.equal(boundaryFaceAudit.totalBoundaryEdges,123,'The geometry audit must cover all 123 source boundary edges.');
+ assert.ok(boundaryFaceAudit.records.every(item=>item.boundaryLoopClosed),
+  'Each audited boundary component must remain one closed edge loop.');
+ assert.ok(boundaryFaceAudit.records.every(item=>item.boundaryFacesAllContainTheirEdge),
+  'Every incident source triangle must contain both endpoints of its audited boundary edge.');
+ assert.ok(boundaryFaceAudit.records.every(item=>item.boundaryEdgesHaveExactlyOneRuntimeIncidentFace),
+  'Every source boundary edge must have exactly one incident face in the decoded runtime mesh.');
+ assert.ok(boundaryFaceAudit.records.every(item=>item.boundaryFaceAreaM2.min>0&&item.boundaryFaceNormalTurnDegrees.count>0),
+  'Boundary face normals and areas must be computable from non-degenerate decoded source triangles.');
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
  const boundaryOverviewScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-overview.png');
