@@ -254,6 +254,7 @@ function mount(root){
   root.dataset.hsaBoundaryCameraPlaneRmsResidual='0';
   root.dataset.hsaBoundaryCameraFocusDirection='';
   root.dataset.hsaBoundaryCameraPlaneNormalAlignment='0';
+  root.dataset.hsaBoundaryCameraOutwardAlignment='0';
   if(boundaryFocusButton){
    boundaryFocusButton.textContent='Randpunkte fokussieren';
    boundaryFocusButton.setAttribute('aria-pressed','false');
@@ -337,7 +338,23 @@ function mount(root){
    planeNormal=new THREE.Vector3(eigenvectors[0][smallestEigenAxis],eigenvectors[1][smallestEigenAxis],eigenvectors[2][smallestEigenAxis]);
    if(planeNormal.lengthSq()>1e-12){
     planeNormal.normalize();
-    if(planeNormal.dot(direction)<0)planeNormal.negate();
+    var sourceAssetId=state.boundaryComponentGroup.children.find(function(component){
+     return component.visible&&component.userData.hsaBoundaryCandidateId===focusIds[0];
+    })?.userData.hsaBoundarySourceAssetId;
+    var sourceMeshes=sourceAssetId?state.meshesByPart.get(sourceAssetId)||[]:[];
+    var sourceBounds=new THREE.Box3();sourceBounds.makeEmpty();
+    sourceMeshes.forEach(function(mesh){
+     mesh.updateWorldMatrix(true,false);
+     sourceBounds.expandByObject(mesh);
+    });
+    if(sourceBounds.isEmpty())throw new Error('Das Original-Mesh zur sichtbaren Randkomponente fehlt; ein nach außen gerichteter Kamerafokus ist nicht sicher bestimmbar.');
+    var sourceCenter=sourceBounds.getCenter(new THREE.Vector3());
+    var outwardDirection=markerCentroid.clone().sub(sourceCenter);
+    if(outwardDirection.lengthSq()<1e-12)throw new Error('Die Randpunkte liegen zu nahe am Mesh-Mittelpunkt für eine sichere Außenansicht.');
+    outwardDirection.normalize();
+    if(planeNormal.dot(outwardDirection)<0)planeNormal.negate();
+    var outwardAlignment=planeNormal.dot(outwardDirection);
+    if(!Number.isFinite(outwardAlignment)||outwardAlignment<=0)throw new Error('Der Randebenen-Normalenvektor zeigt nicht von der Original-Meshmitte nach außen.');
     var residualSquareSum=0;
     focusPoints.forEach(function(point){
      var residual=point.clone().sub(markerCentroid).dot(planeNormal);
@@ -378,6 +395,7 @@ function mount(root){
   root.dataset.hsaBoundaryCameraPlaneRmsResidual=String(planeRmsResidual);
   root.dataset.hsaBoundaryCameraFocusDirection=JSON.stringify(appliedDirection.toArray());
   root.dataset.hsaBoundaryCameraPlaneNormalAlignment=planeNormal?String(appliedDirection.dot(planeNormal)):'0';
+  root.dataset.hsaBoundaryCameraOutwardAlignment=planeNormal?String(appliedDirection.dot(outwardDirection)):'0';
   root.dataset.hsaCameraDistance=String(state.camera.position.distanceTo(state.controls?state.controls.target:center));
   root.dataset.hsaCameraUp=JSON.stringify(state.camera.up.toArray());
   if(boundaryFocusButton){boundaryFocusButton.disabled=false;boundaryFocusButton.textContent='Zoom zurücksetzen';boundaryFocusButton.setAttribute('aria-pressed','true');}
