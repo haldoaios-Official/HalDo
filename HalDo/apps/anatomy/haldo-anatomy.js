@@ -743,6 +743,14 @@
           if(missing.length||state.atlasEdition!==edition||state.atlasLayers.size!==systems.length){
             throw new Error('Profilprüfung unvollständig. Fehlend oder inkonsistent: '+(missing.join(', ')||'Layer-Anzahl stimmt nicht')+'.');
           }
+          // Reused layers do not change the active structure list while loading.
+          // Make the full-body skin the final active layer in either edition,
+          // even when that skin layer was already present before this build.
+          const surfaceLayer=state.atlasLayers.get('integumentary');
+          if(surfaceLayer){
+            state.atlasActiveLayer='integumentary';
+            state.atlasParts=surfaceLayer.parts;
+          }
           showAllAtlasParts();
           const totalParts=systems.reduce((sum,system)=>sum+state.atlasLayers.get(system).partCount,0);
           const profileLabel=edition==='male'?'Männliches Referenzprofil':'Weibliches Referenz-Basisprofil';
