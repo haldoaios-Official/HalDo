@@ -147,9 +147,10 @@
           <p class="hdx-muted">Jedes geladene System bleibt als eigener 3D-Layer im gemeinsamen Koordinatenrahmen dieser Referenz erhalten. Weitere Systeme derselben Edition können ergänzt und einzeln ein-/ausgeblendet werden. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt. Daten werden chunkweise mit SHA-256-Prüfung geladen; eine Kreuzregistrierung zwischen verschiedenen Referenzen wird nicht behauptet.</p>
           <div class="hdx-anatomy-toolbar" aria-label="Männliches Human-Atlas-Referenzprofil">
             <button class="hdx-btn primary" data-human-atlas-build-male>Männliches Referenzprofil aufbauen · 15 Systeme</button>
+            <button class="hdx-btn primary" data-human-atlas-build-female>Weibliches Referenzprofil aufbauen · 17 Basisgruppen</button>
             <button class="hdx-btn" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
             <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus"></progress>
-            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite">Der vollständige Aufbau startet erst auf Klick und lädt die 15 männlichen Quellsysteme nacheinander.</span>
+            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe der weiblichen Referenz bleibt optional und separat ladbar.</span>
           </div>
           <div class="hdx-anatomy-view" data-anatomy-view><div class="hdx-anatomy-status" data-anatomy-status role="status" aria-live="polite">3D-Viewer wird vorbereitet …</div></div>
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
@@ -620,7 +621,7 @@
       function updateAtlasProfileBuildUi({active=false,completed=0,total=15,message='',state='idle'}={}){
         const progress=root.querySelector('[data-atlas-profile-progress]');
         const status=root.querySelector('[data-atlas-profile-status]');
-        const buildButton=root.querySelector('[data-human-atlas-build-male]');
+        const buildButtons=root.querySelectorAll('[data-human-atlas-build-male],[data-human-atlas-build-female]');
         const cancelButton=root.querySelector('[data-human-atlas-cancel-profile]');
         const editionSelect=root.querySelector('[data-human-atlas-edition]');
         const systemSelect=root.querySelector('[data-human-atlas-system]');
@@ -634,7 +635,7 @@
           status.textContent=message;
           status.dataset.state=state;
         }
-        if(buildButton)buildButton.disabled=active;
+        buildButtons.forEach(button=>{button.disabled=active;});
         if(cancelButton){
           cancelButton.hidden=!active;
           cancelButton.disabled=!active;
@@ -663,16 +664,37 @@
           if(!editionConfig||!Array.isArray(editionConfig.systems)||!editionConfig.systems.length){
             throw new Error('Für diese Referenz-Edition ist keine vollständige Systemliste verfügbar.');
           }
-          const systems=[...editionConfig.systems];
-          if(edition==='male'&&systems.length!==15){
-            throw new Error('Das männliche Manifest muss exakt 15 Quellsysteme enthalten; gefunden: '+systems.length+'.');
+          const allEditionSystems=[...editionConfig.systems];
+          const optionalSystems=edition==='female'?['pregnancy']:[];
+          const systems=allEditionSystems.filter(system=>!optionalSystems.includes(system));
+          if(edition==='male'&&allEditionSystems.length!==15){
+            throw new Error('Das männliche Manifest muss exakt 15 Quellsysteme enthalten; gefunden: '+allEditionSystems.length+'.');
+          }
+          if(edition==='female'&&(
+            allEditionSystems.length!==18||systems.length!==17||!allEditionSystems.includes('pregnancy')
+          )){
+            throw new Error('Die weibliche Referenz muss 18 Herkunftsgruppen mit 17 Basisgruppen und einer getrennten Schwangerschaftsgruppe enthalten.');
           }
           build.total=systems.length;
-          // Skin is deliberately last so the source-surface structures remain
-          // directly searchable after a successful complete-profile build.
-          if(edition==='male'&&systems.includes('integumentary')){
+          // Skin is deliberately last so the full-body surface is searchable
+          // after a successful profile build in either source edition.
+          if(systems.includes('integumentary')){
             systems.splice(systems.indexOf('integumentary'),1);
             systems.push('integumentary');
+          }
+          // The female pregnancy reference is intentionally optional. If it
+          // was loaded manually before this base-profile build, remove that
+          // separate layer rather than misreport it as part of the 17 groups.
+          if(state.atlasAssembly&&state.atlasEdition===edition){
+            for(const optionalSystem of optionalSystems){
+              const optionalLayer=state.atlasLayers.get(optionalSystem);
+              if(optionalLayer){
+                state.atlasAssembly.remove(optionalLayer.group);
+                disposeObjectTree(optionalLayer.group);
+                state.atlasLayers.delete(optionalSystem);
+              }
+            }
+            renderAtlasLayerPanel(state);
           }
           await populateHumanAtlasSystems(edition);
           const systemSelect=root.querySelector('[data-human-atlas-system]');
@@ -723,14 +745,19 @@
           }
           showAllAtlasParts();
           const totalParts=systems.reduce((sum,system)=>sum+state.atlasLayers.get(system).partCount,0);
+          const profileLabel=edition==='male'?'Männliches Referenzprofil':'Weibliches Referenz-Basisprofil';
+          const groupLabel=edition==='male'?'Systeme':'Basisgruppen';
+          const provenanceNote=edition==='female'
+            ?' Schwangerschaft (8 Meshes) bleibt eine optionale, separat ladbare Gruppe; borrowed (180 männlich abgeleitete Knochen) und donor-muscle (76 separate weibliche Spender-Meshes) bleiben getrennt.'
+            :'';
           updateAtlasProfileBuildUi({
             active:false,completed:build.total,total:build.total,
-            message:'Vollständiges Referenzprofil geprüft · '+build.total+'/'+build.total+' Systeme · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.',
+            message:profileLabel+' geprüft · '+build.total+'/'+build.total+' '+groupLabel+' · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.'+provenanceNote,
             state:'complete'
           });
-          setStatus('✅ Männliches Human-Atlas-Referenzprofil vollständig aufgebaut · '+build.total+'/'+build.total+' Systeme · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.','success');
+          setStatus('✅ '+profileLabel+' aufgebaut · '+build.total+'/'+build.total+' '+groupLabel+' · '+totalParts.toLocaleString('de-DE')+' Quell-Meshes.','success');
           const info=root.querySelector('[data-model-info]');
-          if(info)info.textContent='Männliche Human-Atlas-Referenz · '+build.total+' von '+build.total+' Quellsysteme · '+totalParts.toLocaleString('de-DE')+' quellgebundene Meshes · gepinnte Revision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+' · SHA-256 beim Laden geprüft. Layer bleiben im gemeinsamen Editions-Quellrahmen; keine Kreuzregistrierung zum separaten 179-GLB-Skelett und keine klinische Vollständigkeitsfreigabe.';
+          if(info)info.textContent=profileLabel+' · '+build.total+' von '+build.total+' '+groupLabel+' · '+totalParts.toLocaleString('de-DE')+' quellgebundene Meshes · gepinnte Revision '+adapter.HUMAN_ATLAS_SOURCE_REVISION+' · SHA-256 beim Laden geprüft. Layer bleiben im jeweiligen Editions-Quellrahmen; keine Kreuzregistrierung zum separaten 179-GLB-Skelett und keine klinische Vollständigkeitsfreigabe.'+provenanceNote;
           return true;
         }catch(error){
           const cancelled=build.cancelled||state.atlasProfileBuildToken!==build.id;
@@ -1000,6 +1027,7 @@
         if(b.hasAttribute('data-model-load')){const select=root.querySelector('[data-model-select]');if(select)loadModel(select.value);return;}
         if(b.hasAttribute('data-human-atlas-sample')){loadHumanAtlasSample();return;}
         if(b.hasAttribute('data-human-atlas-build-male')){buildHumanAtlasProfile('male');return;}
+        if(b.hasAttribute('data-human-atlas-build-female')){buildHumanAtlasProfile('female');return;}
         if(b.hasAttribute('data-human-atlas-cancel-profile')){cancelAtlasProfileBuild();return;}
         if(b.hasAttribute('data-human-atlas-system-load')){loadAtlasSystem();return;}
         if(b.hasAttribute('data-atlas-part-select')){selectAtlasPart(b.getAttribute('data-atlas-part-select'),false);return;}
