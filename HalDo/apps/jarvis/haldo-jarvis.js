@@ -237,7 +237,7 @@
       setReply('Der gemeinsame HalDo Voice Hub wurde geöffnet.');
       addActivity('Voice Hub öffnen', 'Gemeinsame Sprachoberfläche geöffnet'); return 'Voice Hub geöffnet.';
     }
-    var personaMatch = input.match(/^(?:bitte\\s+)?(?:oeffne|öffne|starte|zeige|open|launch)\\s+(?:haldo\\s+)?(ai|ki|cyborg|robot|roboter|hologram|hologramm)$/i);
+    var personaMatch = input.match(/^(?:bitte\s+)?(?:oeffne|öffne|starte|zeige|open|launch)\s+(?:haldo\s+)?(ai|ki|cyborg|robot|roboter|hologram|hologramm)$/i);
     if (personaMatch) {
       var role = personaMatch[1].toLowerCase();
       if (role === 'roboter' || role === 'robot') role = 'robot';
