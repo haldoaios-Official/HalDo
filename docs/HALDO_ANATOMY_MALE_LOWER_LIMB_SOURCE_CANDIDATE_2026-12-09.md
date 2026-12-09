@@ -58,6 +58,7 @@ The male collection page lists:
 - Smoothed 3D STL package: 244.0 MB;
 - Original 3D STL package: 1,296.5 MB (zip);
 - Metadata package: **57 KB**.
+- Exact metadata attachment endpoint exposed by the collection page: https://digitalcommons.du.edu/cgi/viewcontent.cgi?article=1000&context=visiblehuman&filename=11&type=additional
 
 The metadata link was identified from the repository's public collection page, but the direct attachment endpoint was not retrievable through the current inspection tools. Consequently, this candidate review does **not** yet have the archive manifest, exact source file names/IDs, vertex/triangle counts, STL bounds, coordinate convention, unit confirmation, or per-body transform. No individual anatomical source ID is asserted here.
 
