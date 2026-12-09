@@ -267,6 +267,7 @@
         disposeObjectTree(state.currentObject);
         state.currentObject=null;
       }
+      function atlasLayerStateElement(){return root.querySelector('.hdx-root')||root;}
       function resetAtlasLayerState(state){
         if(!state)return;
         clearAtlasPartSelection(state);
@@ -283,8 +284,9 @@
         if(panel)panel.hidden=true;
         if(list)list.innerHTML='';
         if(summary)summary.textContent='Noch keine Human-Atlas-System-Layer geladen.';
-        root.dataset.atlasLayerCount='0';
-        root.dataset.atlasLayerVisibleCount='0';
+        const layerRoot=atlasLayerStateElement();
+        layerRoot.dataset.atlasLayerCount='0';
+        layerRoot.dataset.atlasLayerVisibleCount='0';
       }
       async function loadHumanAtlasSample(){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
@@ -387,8 +389,9 @@
           return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
         }).join('');
         if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+'.';
-        root.dataset.atlasLayerCount=String(layers.length);
-        root.dataset.atlasLayerVisibleCount=String(visibleCount);
+        const layerRoot=atlasLayerStateElement();
+        layerRoot.dataset.atlasLayerCount=String(layers.length);
+        layerRoot.dataset.atlasLayerVisibleCount=String(visibleCount);
       }
       function setAtlasLayerVisibility(system,visible){
         const state=viewer;
