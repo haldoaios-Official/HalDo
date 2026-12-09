@@ -534,22 +534,36 @@ try {
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
     /Ausgewählt: Skin · Quell-ID: FJ2810/);
 
-  // The male connective-system manifest contains two named tensor-fasciae-latae
-  // entries. Verify both original source IDs remain individually searchable and
-  // selectable; this is not a claim that they form a body-wide fascial sheet.
+  // The male profile builder leaves integumentary as the active structure list.
+  // Switch the active list to the already loaded connective group before
+  // searching its two tensor-fasciae-latae-related source meshes.
+  await systemSelect.selectOption('connective');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root [data-anatomy-status]');
+    return el&&/Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent||'');
+  },null,{timeout:120000});
+  assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas male · connective/);
+  // These are two named muscle-related parts in the connective source group,
+  // not a claim that they form a body-wide fascial sheet.
   for (const [partId, conceptId] of [['FJ1438','FMA22425'],['FJ1438M','FMA22426']]) {
     await root.locator('[data-atlas-structure-search]').fill(partId);
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-      /1 Treffer von 2234 Strukturen/);
-    const fasciaRelatedPart=root.locator('[data-atlas-part-select="'+partId+'"]');
+      /1 Treffer von 40 Strukturen/);
+    const fasciaRelatedPart=root.locator('[data-atlas-part-isolate]');
     assert.equal(await fasciaRelatedPart.count(),1,
-      'The original male source mesh '+partId+' must remain selectable.');
+      'The original male source mesh '+partId+' must remain isolatable.');
     await fasciaRelatedPart.click();
     const selected=await root.locator('[data-atlas-selected-structure]').innerText();
-    assert.match(selected,new RegExp('Ausgewählt: .*Quell-ID: '+partId));
+    assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
     assert.match(selected,new RegExp('Quellkonzept-ID: '+conceptId));
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+      'Isolating '+partId+' must leave only its active connective layer visible.');
+    await root.locator('[data-atlas-show-all]').click();
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+      'Restoring '+partId+' must re-show all 15 male system layers.');
   }
-  await root.locator('[data-atlas-show-all]').click();
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
     'Restoring the selected skin layer must not remove any of the other body systems.');
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
@@ -712,32 +726,49 @@ try {
   for(const [partId,conceptId] of femaleSubcutisParts){
     await root.locator('[data-atlas-structure-search]').fill(partId);
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-      /1 Treffer von 1212 Strukturen/);
-    const subcutisPart=root.locator('[data-atlas-part-select="'+partId+'"]');
+      /1 Treffer von 20 Strukturen/);
+    const subcutisPart=root.locator('[data-atlas-part-isolate]');
     assert.equal(await subcutisPart.count(),1,
-      'The real regional subcutaneous source mesh '+partId+' must remain selectable.');
+      'The real regional subcutaneous source mesh '+partId+' must remain isolatable.');
     await subcutisPart.click();
     const selected=await root.locator('[data-atlas-selected-structure]').innerText();
-    assert.match(selected,new RegExp('Ausgewählt: .*Quell-ID: '+partId));
+    assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
     assert.ok(selected.includes('Quellkonzept-ID: '+conceptId),
       'Subcutaneous source mesh '+partId+' must retain its exact HRA concept ID.');
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+      'Isolating '+partId+' must leave only the integumentary layer visible.');
+    await root.locator('[data-atlas-show-all]').click();
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+      'Restoring '+partId+' must re-show all 17 female base layers.');
   }
 
-  // Female tensor-fasciae-latae parts originate from the separate lower-limb
-  // donor-muscle group. Keep that provenance distinct from HRA connective tissue.
+  // Activate the separate donor-muscle group before searching its TFL entries.
+  // They are donor-derived lower-limb muscles, not an HRA whole-body fascia layer.
+  await systemSelect.selectOption('donor-muscle');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root [data-anatomy-status]');
+    return el&&/Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent||'');
+  },null,{timeout:120000});
+  assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas female · donor-muscle/);
   for(const [partId,conceptId] of [['VHF0037','VHF:left-TensorFasciaeLatae'],['VHF0075','VHF:right-TensorFasciaeLatae']]){
     await root.locator('[data-atlas-structure-search]').fill(partId);
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
-      /1 Treffer von 1212 Strukturen/);
-    const donorPart=root.locator('[data-atlas-part-select="'+partId+'"]');
+      /1 Treffer von 76 Strukturen/);
+    const donorPart=root.locator('[data-atlas-part-isolate]');
     assert.equal(await donorPart.count(),1,
-      'The separate female donor-muscle mesh '+partId+' must remain selectable.');
+      'The separate female donor-muscle mesh '+partId+' must remain isolatable.');
     await donorPart.click();
     const selected=await root.locator('[data-atlas-selected-structure]').innerText();
-    assert.match(selected,new RegExp('Ausgewählt: .*Quell-ID: '+partId));
+    assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
     assert.ok(selected.includes('Quellkonzept-ID: '+conceptId));
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+      'Isolating '+partId+' must leave only the donor-muscle layer visible.');
+    await root.locator('[data-atlas-show-all]').click();
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+      'Restoring '+partId+' must re-show all 17 female base layers.');
   }
-  await root.locator('[data-atlas-show-all]').click();
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
   console.log('PASS Female reference base profile: 17/17 provenance-separated groups and 1,212 meshes; HRAF0003 skin, HRAF0000-0002 regional subcutis and separate VHF0037/VHF0075 donor-muscle IDs are selectable; pregnancy stays optional.');
 
