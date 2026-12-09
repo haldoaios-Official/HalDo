@@ -847,6 +847,169 @@ function mount(root){
      markerVertexCount:components.reduce(function(sum,item){return sum+item.markerVertexCount;},0),
      components:components
     };
+   },
+   runBoundaryFaceAdjacencyAudit:function(){
+    var evidence=state.boundaryComponentEvidence;
+    if(!evidence||!Array.isArray(evidence.records)||evidence.records.length!==4)
+     throw new Error('Boundary face audit requires exactly four loaded evidence records.');
+    if(!state.assembly)throw new Error('The common source-frame assembly is unavailable.');
+    var summarize=function(values){
+     if(!values.length)return {count:0,min:null,median:null,mean:null,max:null};
+     var sorted=values.slice().sort(function(a,b){return a-b;});
+     return {count:sorted.length,min:sorted[0],median:sorted[Math.floor(sorted.length/2)],
+      mean:sorted.reduce(function(sum,value){return sum+value;},0)/sorted.length,max:sorted[sorted.length-1]};
+    };
+    var records=[];
+    evidence.records.forEach(function(record){
+     var matches=(state.meshesByPart.get(record.sourceAssetId)||[]).filter(function(candidate){
+      var association=state.runtimeSourceAssociations.get(candidate)||null;
+      return association&&association.nodeIndex===record.sourceNodeIndex&&
+       association.meshIndex===record.sourceMeshIndex&&association.primitiveIndex===record.sourcePrimitiveIndex;
+     });
+     if(matches.length!==1)throw new Error('Boundary face audit source primitive count mismatch: '+record.sourceAssetId);
+     var mesh=matches[0],topology=verifyBoundaryComponentRuntimeTopology(record,mesh);
+     if(!topology.valid)throw new Error('Boundary face audit topology rejected: '+record.sourceAssetId+':'+topology.reason);
+     var geometry=mesh.geometry,position=geometry.getAttribute('position'),index=geometry.getIndex&&geometry.getIndex();
+     if(!position)throw new Error('Boundary face audit POSITION data missing: '+record.sourceAssetId);
+     mesh.updateWorldMatrix(true,false);state.assembly.updateMatrixWorld(true);
+     var vertexCache=new Map();
+     var pointAt=function(positionIndex){
+      if(!Number.isInteger(positionIndex)||positionIndex<0||positionIndex>=position.count)
+       throw new Error('Boundary face audit POSITION index out of range: '+record.sourceAssetId+':'+positionIndex);
+      if(!vertexCache.has(positionIndex)){
+       var point=new THREE.Vector3(position.getX(positionIndex),position.getY(positionIndex),position.getZ(positionIndex));
+       mesh.localToWorld(point);state.assembly.worldToLocal(point);
+       vertexCache.set(positionIndex,point);
+      }
+      return vertexCache.get(positionIndex);
+     };
+     var triangleIds=function(globalTriangleIndex){
+      var localTriangleIndex=globalTriangleIndex-topology.globalTriangleOffset;
+      if(!Number.isInteger(localTriangleIndex)||localTriangleIndex<0||localTriangleIndex>=topology.triangleCount)
+       throw new Error('Boundary face audit triangle index out of selected primitive: '+record.sourceAssetId+':'+globalTriangleIndex);
+      var ids=[];
+      for(var corner=0;corner<3;corner++){
+       var element=localTriangleIndex*3+corner;
+       ids.push(index?index.getX(element):element);
+      }
+      return ids;
+     };
+     var faceForTriangle=function(globalTriangleIndex){
+      var ids=triangleIds(globalTriangleIndex),a=pointAt(ids[0]),b=pointAt(ids[1]),c=pointAt(ids[2]);
+      var ab=b.clone().sub(a),ac=c.clone().sub(a),bc=c.clone().sub(b);
+      var cross=ab.clone().cross(ac),twiceArea=cross.length(),area=twiceArea*.5;
+      var edgeLengths=[ab.length(),bc.length(),c.distanceTo(a)];
+      var longest=Math.max.apply(Math,edgeLengths),shortest=Math.min.apply(Math,edgeLengths);
+      var normal=twiceArea>1e-14?cross.multiplyScalar(1/twiceArea):null;
+      return {triangleIndex:globalTriangleIndex,positionIndices:ids,areaM2:area,
+       normal:normal?normal.toArray():null,minEdgeM:shortest,maxEdgeM:longest,
+       minAltitudeM:longest>0?twiceArea/longest:0,degenerate:!(twiceArea>1e-14)};
+     };
+     var boundaryVertices=new Set(record.boundaryVertexCoordinates.map(function(vertex){return vertex.sourcePositionIndex;}));
+     var edgeKey=function(a,b){return Math.min(a,b)+':'+Math.max(a,b);};
+     var edgeIncidence=new Map(),oneRingFaces=[],vertexTriangleCounts=new Map();
+     for(var localTriangle=0;localTriangle<topology.triangleCount;localTriangle++){
+      var globalTriangle=topology.globalTriangleOffset+localTriangle,ids=triangleIds(globalTriangle);
+      var touchesBoundary=ids.some(function(id){return boundaryVertices.has(id);});
+      if(touchesBoundary){
+       var face=faceForTriangle(globalTriangle);oneRingFaces.push(face);
+       ids.forEach(function(id){if(boundaryVertices.has(id))vertexTriangleCounts.set(id,(vertexTriangleCounts.get(id)||0)+1);});
+      }
+      [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]].forEach(function(pair){
+       var key=edgeKey(pair[0],pair[1]);
+       if(!edgeIncidence.has(key))edgeIncidence.set(key,{indices:[Math.min(pair[0],pair[1]),Math.max(pair[0],pair[1])],triangles:[]});
+       edgeIncidence.get(key).triangles.push(globalTriangle);
+      });
+     }
+     var edgeFaces=record.boundaryEdges.map(function(edge,edgeIndex){
+      var incident=Array.isArray(edge.incidentTriangleIndices)?edge.incidentTriangleIndices:[];
+      var expectedKey=edgeKey(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1]);
+      var incidence=edgeIncidence.get(expectedKey);
+      var faceRecords=incident.map(faceForTriangle);
+      var ids=faceRecords.length?faceRecords[0].positionIndices:[];
+      var contains=ids.indexOf(edge.sourcePositionIndices[0])>=0&&ids.indexOf(edge.sourcePositionIndices[1])>=0;
+      var a=pointAt(edge.sourcePositionIndices[0]),b=pointAt(edge.sourcePositionIndices[1]);
+      return {boundaryEdgeIndex:edgeIndex,positionIndices:edge.sourcePositionIndices.slice(),
+       incidentTriangleIndices:incident.slice(),runtimeIncidentTriangleIndices:incidence?incidence.triangles.slice():[],
+       runtimeIncidentFaceCount:incidence?incidence.triangles.length:0,
+       edgeLengthM:a.distanceTo(b),faceContainsBothEdgeVertices:contains,
+       incidentFaces:faceRecords};
+     });
+     var orderedEdgeIndices=[],usedEdges=new Set(),firstEdge=record.boundaryEdges[0];
+     var loopStart=firstEdge.sourcePositionIndices[0],loopCurrent=firstEdge.sourcePositionIndices[1];
+     orderedEdgeIndices.push(0);usedEdges.add(0);
+     while(orderedEdgeIndices.length<record.boundaryEdges.length){
+      var nextIndex=-1,nextVertex=null;
+      for(var candidateIndex=0;candidateIndex<record.boundaryEdges.length;candidateIndex++){
+       if(usedEdges.has(candidateIndex))continue;
+       var pair=record.boundaryEdges[candidateIndex].sourcePositionIndices;
+       if(pair[0]===loopCurrent){nextIndex=candidateIndex;nextVertex=pair[1];break;}
+       if(pair[1]===loopCurrent){nextIndex=candidateIndex;nextVertex=pair[0];break;}
+      }
+      if(nextIndex<0)break;
+      orderedEdgeIndices.push(nextIndex);usedEdges.add(nextIndex);loopCurrent=nextVertex;
+     }
+     var loopClosed=orderedEdgeIndices.length===record.boundaryEdges.length&&loopCurrent===loopStart;
+     var orderedNormals=orderedEdgeIndices.map(function(edgeIndex){
+      var faces=edgeFaces[edgeIndex].incidentFaces;
+      return faces.length?faces[0].normal:null;
+     });
+     var normalTurns=[];
+     for(var normalIndex=0;normalIndex<orderedNormals.length;normalIndex++){
+      var left=orderedNormals[normalIndex],right=orderedNormals[(normalIndex+1)%orderedNormals.length];
+      if(!left||!right)continue;
+      var cosine=left.reduce(function(sum,value,axis){return sum+value*right[axis];},0);
+      normalTurns.push(Math.acos(Math.max(-1,Math.min(1,cosine)))*180/Math.PI);
+     }
+     var oneRingEdgeKeys=new Set();
+     oneRingFaces.forEach(function(face){
+      var ids=face.positionIndices;
+      [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]].forEach(function(pair){
+       if(boundaryVertices.has(pair[0])||boundaryVertices.has(pair[1]))oneRingEdgeKeys.add(edgeKey(pair[0],pair[1]));
+      });
+     });
+     var oneRingIncidenceCounts=Array.from(oneRingEdgeKeys).map(function(key){
+      var item=edgeIncidence.get(key);return item?item.triangles.length:0;
+     });
+     var oneRingAreas=oneRingFaces.map(function(face){return face.areaM2;});
+     var oneRingNormalTurns=normalTurns.slice();
+     records.push({
+      candidateId:record.candidateId,sourceAssetId:record.sourceAssetId,
+      sourceAssetGitBlobSha:record.sourceAssetGitBlobSha,
+      primitiveTriangleCount:topology.triangleCount,sourcePositionCount:position.count,
+      boundaryVertexCount:boundaryVertices.size,boundaryEdgeCount:edgeFaces.length,
+      boundaryIncidentTriangleIndexCount:record.incidentTriangleCount,
+      boundaryFacesAllContainTheirEdge:edgeFaces.every(function(edge){return edge.faceContainsBothEdgeVertices;}),
+      boundaryEdgesHaveExactlyOneRuntimeIncidentFace:edgeFaces.every(function(edge){return edge.runtimeIncidentFaceCount===1;}),
+      boundaryLoopClosed:loopClosed,orderedBoundaryEdgeIndices:orderedEdgeIndices,
+      boundaryFaceAreaM2:summarize(edgeFaces.map(function(edge){return edge.incidentFaces[0]?edge.incidentFaces[0].areaM2:0;})),
+      boundaryEdgeLengthM:summarize(edgeFaces.map(function(edge){return edge.edgeLengthM;})),
+      boundaryFaceMinAltitudeM:summarize(edgeFaces.map(function(edge){return edge.incidentFaces[0]?edge.incidentFaces[0].minAltitudeM:0;})),
+      boundaryFaceNormalTurnDegrees:summarize(normalTurns),
+      boundaryFaceNormalTurnValuesDegrees:normalTurns,
+      degenerateBoundaryFaceCount:edgeFaces.filter(function(edge){return edge.incidentFaces.some(function(face){return face.degenerate;});}).length,
+      oneRingTriangleCount:oneRingFaces.length,
+      oneRingFaceAreaM2:summarize(oneRingAreas),
+      oneRingDegenerateTriangleCount:oneRingFaces.filter(function(face){return face.degenerate;}).length,
+      boundaryVertexIncidentTriangleCounts:summarize(Array.from(vertexTriangleCounts.values())),
+      oneRingBoundaryAdjacentEdgeCount:oneRingEdgeKeys.size,
+      oneRingBoundaryAdjacentEdgeIncidence:{open:oneRingIncidenceCounts.filter(function(count){return count===1;}).length,
+       manifold:oneRingIncidenceCounts.filter(function(count){return count===2;}).length,
+       nonManifold:oneRingIncidenceCounts.filter(function(count){return count>2;}).length,
+       missing:oneRingIncidenceCounts.filter(function(count){return count===0;}).length},
+      boundaryEdges:edgeFaces.map(function(edge){return {boundaryEdgeIndex:edge.boundaryEdgeIndex,
+       positionIndices:edge.positionIndices,incidentTriangleIndices:edge.incidentTriangleIndices,
+       runtimeIncidentTriangleIndices:edge.runtimeIncidentTriangleIndices,
+       runtimeIncidentFaceCount:edge.runtimeIncidentFaceCount,edgeLengthM:edge.edgeLengthM,
+       faceContainsBothEdgeVertices:edge.faceContainsBothEdgeVertices,
+       incidentFaces:edge.incidentFaces};})
+     });
+    });
+    return {method:'decoded Three.js runtime geometry; mesh-local vertices transformed into common viewer source frame',
+     classification:'geometric diagnostics only; no anatomical surface or joint classification',
+     recordCount:records.length,totalBoundaryVertices:records.reduce(function(sum,item){return sum+item.boundaryVertexCount;},0),
+     totalBoundaryEdges:records.reduce(function(sum,item){return sum+item.boundaryEdgeCount;},0),
+     records:records};
    }
   };
  }
