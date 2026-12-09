@@ -63,10 +63,30 @@ try{
 
   const assistantSnapshot=await page.evaluate(()=>window.HalDo.AssistantCore.getSnapshot());
   assert.equal(assistantSnapshot.language.available,40,'The common Assistant Core must expose all 40 supported language locales.');
-  for(const name of ['voiceHub','jarvis','livingAvatar','voiceCore','languageVoiceStudio']){
+  for(const name of ['voiceHub','jarvis','livingAvatar','livingIdentity','identityBridge','deviceHub','deviceBridge','voiceCore','languageVoiceStudio']){
     assert.equal(assistantSnapshot.integrations[name],true,'The shared Assistant Core must detect '+name+' as connected.');
   }
-  pass('Der gemeinsame Assistant Core erkennt 40 Sprachprofile und die zentralen Jarvis-, Voice-, Avatar- und Sprachstudio-Schnittstellen.');
+  pass('Der gemeinsame Assistant Core erkennt 40 Sprachprofile und die Jarvis-, Voice-, Living-Identity-, Cyborg-Bridge- und Sprachstudio-Schnittstellen.');
+
+  const personaBridge=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const originalOpen=H.LivingAvatar.open;
+    const opened=[];
+    H.LivingAvatar.open=function(role){opened.push(role);return true;};
+    const roles=['ai','ki','jarvis','cyborg','robot','hologram'];
+    const results=roles.map(role=>H.AssistantCore.openPersona(role));
+    const invalid=H.AssistantCore.openPersona('unknown');
+    H.LivingAvatar.open=originalOpen;
+    const thinking=H.AssistantCore.setActivity('thinking');
+    const friendly=H.AssistantCore.setActivity('friendly');
+    return {opened,results,invalid,thinking,friendly};
+  });
+  assert.deepEqual(personaBridge,{
+    opened:['ai','ki','jarvis','cyborg','robot','hologram'],
+    results:[true,true,true,true,true,true],
+    invalid:false,thinking:true,friendly:true
+  });
+  pass('AI, KI, Jarvis, Cyborg, Roboter und Hologramm laufen über dieselbe Avatar-API; Cyborg-Aktivitäten werden über den Geräte-Bridge gesetzt.');
 
   const languageSync=await page.evaluate(()=>{
     const H=window.HalDo;
