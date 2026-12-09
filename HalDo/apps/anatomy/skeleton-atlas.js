@@ -252,6 +252,7 @@ function mount(root){
   root.dataset.hsaBoundaryCameraPlaneNormal='';
   root.dataset.hsaBoundaryCameraPlaneMaxResidual='0';
   root.dataset.hsaBoundaryCameraPlaneRmsResidual='0';
+  root.dataset.hsaBoundaryCameraProjectedMarkerPositions='[]';
   root.dataset.hsaBoundaryCameraFocusDirection='';
   root.dataset.hsaBoundaryCameraPlaneNormalAlignment='0';
   root.dataset.hsaBoundaryCameraOutwardAlignment='0';
@@ -384,6 +385,12 @@ function mount(root){
    state.controls.minDistance=Math.max(0.001,distance*.05);
    state.controls.update();
   }else state.camera.lookAt(center);
+  state.camera.updateMatrixWorld(true);
+  var projectedMarkerPositions=focusPoints.map(function(point){
+   var projected=point.clone().project(state.camera);
+   return {x:projected.x,y:projected.y,z:projected.z};
+  });
+  root.dataset.hsaBoundaryCameraProjectedMarkerPositions=JSON.stringify(projectedMarkerPositions);
   state.boundaryCameraFocused=true;state.boundaryCameraFocusIds=focusIds.slice();
   var appliedDirection=state.camera.position.clone().sub(state.controls?state.controls.target:center).normalize();
   root.dataset.hsaBoundaryCameraFocused='true';
