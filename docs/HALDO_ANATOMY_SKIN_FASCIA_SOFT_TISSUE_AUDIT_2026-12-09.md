@@ -132,9 +132,9 @@ Die folgende Auswahl ist eine **Namens-/Quellinventur**, keine automatisch vom M
 | Intrinsische Handmuskeln | 2 | `FJ1510`, `FJ1510M` | Set of lumbricals of right/left hand |
 | **Summe** | **61** | **61 eindeutig im männlichen Manifest enthaltene IDs** | **Ausgewählte tiefe bzw. intrinsische Kandidatengruppen** |
 
-**Prüfstatus:** Quelle + Mesh technisch geprüft (über den globalen 3.454-Part-Decode); konkrete Schichtzuordnung, Einzelmesh-Auswahl im Browser, Kontakt-/Überdeckungsprüfung und fachliche Regionalabnahme **offen**. Die Auswahl ist ausdrücklich nicht die vollständige tiefe Muskulatur und begründet keine Aussage, dass alle 402 Muskeln in Tiefenschichten klassifiziert wären.
+**Prüfstatus:** Quelle + Mesh technisch geprüft (über den globalen 3.454-Part-Decode). Eine neue Chromium-Regressionsschleife für alle 61 Original-IDs wurde in `scripts/test-anatomy-app-browser.mjs` ergänzt; sie prüft Suche, exakte Quell-ID-Auswahl, Konzept-ID-Erhalt, Isolation und Wiederherstellung aller 15 Profil-Layer. Der CI-Lauf für den aktuellen PR-Head steht noch aus. Konkrete Schichtzuordnung, Kontakt-/Überdeckungsprüfung und fachliche Regionalabnahme bleiben **offen**. Die Auswahl ist ausdrücklich nicht die vollständige tiefe Muskulatur und begründet keine Aussage, dass alle 402 Muskeln in Tiefenschichten klassifiziert wären.
 
-**Status tiefe Muskulatur:** Die 61 oben gelisteten männlichen Kandidaten sind im gepinnten Manifest als Original-IDs vorhanden und im Gesamt-Quellaudit dekodiert. Sie wurden noch nicht einzeln im Browser isoliert oder fachlich als Tiefenschichten abgenommen. Die weibliche Eigenquelle ist unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
+**Status tiefe Muskulatur:** Die 61 oben gelisteten männlichen Kandidaten sind im gepinnten Manifest als Original-IDs vorhanden und im Gesamt-Quellaudit dekodiert. Die automatisierte Einzelisolation ist jetzt als Regression vorgesehen, aber noch nicht bestanden bestätigt. Die weibliche Eigenquelle ist unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
 
 ## 7. Gelenke, Knorpel, Bänder – gefundene Teilbereiche
 
