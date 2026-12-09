@@ -403,7 +403,7 @@ try {
   assert.equal(videoBytes.readUInt32BE(0), 0x1A45DFA3, 'Export enthält keinen gültigen WebM/EBML-Header.');
   console.log('DEBUG Video export state: ' + JSON.stringify(exportState) + ' · bytes=' + videoBytes.length);
   const probeJson = execFileSync('ffprobe', [
-    '-v','error','-count_frames','-show_streams','-show_format','-of','json',videoPath
+    '-xerror','-v','error','-count_frames','-show_streams','-show_format','-of','json',videoPath
   ], {encoding:'utf8'});
   const probe = JSON.parse(probeJson);
   assert.match(probe.format.format_name, /matroska|webm/);
@@ -425,7 +425,7 @@ try {
     Number(packet.pts_time) + Math.max(0, Number(packet.duration_time) || 0)), 0);
   assert.ok(lastVideoTime > 0,
     'Der WebM-Export enthält keine zeitlich verwertbaren Videopakete: ' + packetJson);
-  execFileSync('ffmpeg', ['-v','error','-i',videoPath,'-map','0:v:0','-map','0:a:0','-f','null','-'], {stdio:'pipe'});
+  execFileSync('ffmpeg', ['-xerror','-v','error','-i',videoPath,'-map','0:v:0','-map','0:a:0','-f','null','-'], {stdio:'pipe'});
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
