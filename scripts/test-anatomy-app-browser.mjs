@@ -561,10 +561,10 @@ try {
     assert.match(selected,new RegExp('Quellkonzept-ID: '+conceptId));
     assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
       'Isolating '+partId+' must leave only its active connective layer visible.');
-    await root.locator('[data-atlas-show-all]').click();
-    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
-      'Restoring '+partId+' must re-show all 15 male system layers.');
   }
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+    'Restoring the male fascia-related parts must re-show all 15 system layers.');
   // Explicit cartilage IDs are distributed across two real source systems.
   // Load each group as the active list, then prove every cartilage mesh can be
   // found by original ID, isolated in its source layer, and restored safely.
@@ -597,18 +597,19 @@ try {
       await root.locator('[data-atlas-structure-search]').fill(partId);
       assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
         new RegExp('1 Treffer von '+expectedCount+' Strukturen'));
-      const part=root.locator('[data-atlas-part-isolate]');
+      const part=root.locator('[data-atlas-part-isolate="'+partId+'"]');
       assert.equal(await part.count(),1,
-        'Male cartilage source mesh '+partId+' must be independently isolatable.');
+        'Exact male cartilage source mesh '+partId+' must be independently isolatable.');
       await part.click();
       const selected=await root.locator('[data-atlas-selected-structure]').innerText();
       assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
       assert.ok(selected.includes('Quellkonzept-ID: '+conceptId),
         'Male cartilage '+partId+' must retain exact concept ID '+conceptId+'.');
       assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1');
-      await root.locator('[data-atlas-show-all]').click();
-      assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15');
     }
+    await root.locator('[data-atlas-show-all]').click();
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+      'Restoring the '+systemId+' cartilage group must re-show all 15 male layers.');
   }
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
     'Cartilage isolation and restoration must retain all 15 male system layers.');
@@ -779,7 +780,7 @@ try {
     await root.locator('[data-atlas-structure-search]').fill(partId);
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
       /1 Treffer von 20 Strukturen/);
-    const subcutisPart=root.locator('[data-atlas-part-isolate]');
+    const subcutisPart=root.locator('[data-atlas-part-isolate="'+partId+'"]');
     assert.equal(await subcutisPart.count(),1,
       'The real regional subcutaneous source mesh '+partId+' must remain isolatable.');
     await subcutisPart.click();
@@ -789,10 +790,10 @@ try {
       'Subcutaneous source mesh '+partId+' must retain its exact HRA concept ID.');
     assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
       'Isolating '+partId+' must leave only the integumentary layer visible.');
-    await root.locator('[data-atlas-show-all]').click();
-    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
-      'Restoring '+partId+' must re-show all 17 female base layers.');
   }
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+    'Restoring the three regional subcutis parts must re-show all 17 female base layers.');
 
   // Activate the separate donor-muscle group before searching its TFL entries.
   // They are donor-derived lower-limb muscles, not an HRA whole-body fascia layer.
@@ -808,7 +809,7 @@ try {
     await root.locator('[data-atlas-structure-search]').fill(partId);
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
       /1 Treffer von 76 Strukturen/);
-    const donorPart=root.locator('[data-atlas-part-isolate]');
+    const donorPart=root.locator('[data-atlas-part-isolate="'+partId+'"]');
     assert.equal(await donorPart.count(),1,
       'The separate female donor-muscle mesh '+partId+' must remain isolatable.');
     await donorPart.click();
@@ -817,10 +818,10 @@ try {
     assert.ok(selected.includes('Quellkonzept-ID: '+conceptId));
     assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
       'Isolating '+partId+' must leave only the donor-muscle layer visible.');
-    await root.locator('[data-atlas-show-all]').click();
-    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
-      'Restoring '+partId+' must re-show all 17 female base layers.');
   }
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+    'Restoring both donor tensor-fasciae-latae parts must re-show all 17 female base layers.');
   // The female HRA connective group contains 28 explicitly named knee
   // structures. Search, isolate and restore each original source ID independently.
   await systemSelect.selectOption('connective');
@@ -865,9 +866,9 @@ try {
     await root.locator('[data-atlas-structure-search]').fill(partId);
     assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
       /1 Treffer von 76 Strukturen/);
-    const part=root.locator('[data-atlas-part-isolate]');
+    const part=root.locator('[data-atlas-part-isolate="'+partId+'"]');
     assert.equal(await part.count(),1,
-      'Female knee source mesh '+partId+' must be independently isolatable.');
+      'Exact female knee source mesh '+partId+' must be independently isolatable.');
     await part.click();
     const selected=await root.locator('[data-atlas-selected-structure]').innerText();
     assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
@@ -875,10 +876,10 @@ try {
       'Female knee mesh '+partId+' must retain exact HRA concept ID '+conceptId+'.');
     assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
       'Isolating '+partId+' must leave only its active female connective layer visible.');
-    await root.locator('[data-atlas-show-all]').click();
-    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
-      'Restoring '+partId+' must restore all 17 female base layers.');
   }
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+    'Restoring all 28 knee structures must restore all 17 female base layers.');
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'17');
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
   console.log('PASS Female knee inventory: all 28 right/left ligament, meniscus, enthesis, perichondral and articular-cartilage source IDs can be searched, isolated and restored.');
