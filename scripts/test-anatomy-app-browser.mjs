@@ -757,6 +757,129 @@ try {
   }, firstModelPath, {timeout:30000});
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
+
+  // Cold-start acceptance: a new browser context has no Human-Atlas viewer state
+  // or HTTP cache. First cancel an in-flight manifest request, then retry from
+  // zero and build all 15 male systems in the same one-click profile workflow.
+  const coldContext = await browser.newContext({viewport:{width:1440,height:1000}});
+  const coldPage = await coldContext.newPage();
+  coldPage.on('pageerror', error => errors.push('cold-start: '+error.message));
+  await coldPage.goto('http://127.0.0.1:' + address.port + '/index.html', {waitUntil:'domcontentloaded'});
+  await coldPage.waitForFunction(() => !!(window.HalDo && window.HalDo.Anatomy3D &&
+    typeof window.HalDo.Anatomy3D.openSingleModel === 'function' &&
+    typeof window.HalDo.Launch === 'function'), null, {timeout:30000});
+  const coldWelcome = coldPage.locator('#haldo-v161-welcome .h161-button');
+  await coldWelcome.waitFor({state:'visible',timeout:10000});
+  await coldWelcome.click();
+  await coldPage.waitForFunction(() => {
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !overlay || getComputedStyle(overlay).opacity==='0';
+  },null,{timeout:10000});
+  await coldPage.evaluate(() => {
+    const app=window.HalDo.Registry.featured.find(entry=>entry.id==='anatomy');
+    if(!app)throw new Error('The Anatomy registry entry is missing during cold-start test.');
+    window.HalDo.Launch(app);
+  });
+  const coldAppWelcome=coldPage.locator('#haldo-v161-welcome .h161-button');
+  await coldAppWelcome.waitFor({state:'visible',timeout:10000});
+  await coldAppWelcome.click();
+  await coldPage.waitForFunction(() => {
+    const overlay=document.getElementById('haldo-v161-welcome');
+    return !overlay || overlay.classList.contains('h161-leaving');
+  },null,{timeout:5000});
+  await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
+  const coldRoot=coldPage.locator('.hdx-root').last();
+  await coldRoot.waitFor({state:'visible',timeout:20000});
+  await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await coldRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
+    'A fresh viewer must start without any already assembled Human-Atlas system layers.');
+  assert.equal(await coldRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
+    'A fresh viewer must not report a previous profile build.');
+
+  const heldAtlasPattern='https://raw.githubusercontent.com/slorksmo/Human-Atlas/**';
+  let interceptedAtlasRequest=false;
+  let releaseHeldRoute;
+  const heldRouteDone=new Promise(resolve=>{releaseHeldRoute=resolve;});
+  await coldPage.route(heldAtlasPattern,async route=>{
+    interceptedAtlasRequest=true;
+    try{
+      await new Promise(resolve=>setTimeout(resolve,1800));
+      await route.continue();
+    }catch(_){
+      // The browser AbortController is expected to cancel this held request.
+    }finally{
+      releaseHeldRoute();
+    }
+  });
+  await coldRoot.locator('[data-human-atlas-build-male]').click();
+  await coldPage.waitForFunction(() => {
+    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
+    return status?.dataset.state==='running';
+  },null,{timeout:10000});
+  const cancelDeadline=Date.now()+15000;
+  while(!interceptedAtlasRequest&&Date.now()<cancelDeadline){
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  assert.equal(interceptedAtlasRequest,true,
+    'The cold-start build must reach an actual pinned upstream request before cancellation is tested.');
+  const cancelProfileButton=coldRoot.locator('[data-human-atlas-cancel-profile]');
+  await cancelProfileButton.waitFor({state:'visible',timeout:5000});
+  await cancelProfileButton.click();
+  await coldPage.waitForFunction(() => {
+    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
+    return status?.dataset.state==='cancelled';
+  },null,{timeout:15000});
+  const cancelledProfileMessage=await coldRoot.locator('[data-atlas-profile-status]').innerText();
+  assert.match(cancelledProfileMessage,/Profilaufbau abgebrochen/);
+  assert.doesNotMatch(cancelledProfileMessage,/15\/15 Systeme/,
+    'A cancelled cold-start must never report the complete profile.');
+  assert.equal(await coldRoot.locator('[data-human-atlas-build-male]').isDisabled(),false,
+    'The profile builder must become available again after cancellation.');
+  await coldPage.unroute(heldAtlasPattern);
+  await heldRouteDone;
+
+  await coldRoot.locator('[data-human-atlas-build-male]').click();
+  await coldPage.waitForFunction(() => {
+    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
+    return status && ['complete','failed','cancelled'].includes(status.dataset.state||'');
+  },null,{timeout:420000});
+  const coldProfileStatus=coldRoot.locator('[data-atlas-profile-status]');
+  assert.equal(await coldProfileStatus.getAttribute('data-state'),'complete',
+    'A cold-start retry must load all 15 male systems: '+await coldProfileStatus.innerText());
+  assert.match(await coldProfileStatus.innerText(),/15\/15 Systeme/);
+  assert.equal(await coldRoot.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15);
+  assert.equal(await coldRoot.getAttribute('data-atlas-layer-count'),'15',
+    'The cold-start profile must assemble all 15 source-system layers.');
+  assert.equal(await coldRoot.getAttribute('data-atlas-layer-visible-count'),'15',
+    'Every cold-start source-system layer must be visible after successful assembly.');
+  assert.equal(await coldRoot.getAttribute('data-atlas-source-frame-key')?.startsWith(
+    'male|5bb5713aab18d7fe9380c3339eb09f173491ea06|'),true,
+    'The cold-start profile must retain the exact pinned male source revision.');
+  const coldLayerGeometry=await coldRoot.evaluate(element=>
+    JSON.parse(element.dataset.atlasLayerGeometryAudit||'{}'));
+  const coldExpectedParts={
+    arterial:639,cardiac:23,connective:40,digestive:97,endocrine:4,
+    integumentary:5,lymphatic:3,muscular:402,nervous:139,
+    reproductive:12,respiratory:119,sensory:45,skeletal:296,
+    urinary:6,venous:404
+  };
+  assert.deepEqual(Object.keys(coldLayerGeometry).sort(),Object.keys(coldExpectedParts).sort(),
+    'Cold-start must assemble exactly the 15 pinned male manifest systems.');
+  for(const [systemId,expectedParts] of Object.entries(coldExpectedParts)){
+    assert.equal(coldLayerGeometry[systemId]?.partCount,expectedParts,
+      'Cold-start system '+systemId+' must contain every pinned source mesh.');
+    assert.deepEqual(coldLayerGeometry[systemId]?.transform?.position,[0,0,0]);
+    assert.deepEqual(coldLayerGeometry[systemId]?.transform?.rotation,[0,0,0]);
+    assert.deepEqual(coldLayerGeometry[systemId]?.transform?.scale,[1,1,1]);
+  }
+  assert.equal(Object.values(coldLayerGeometry).reduce((sum,layer)=>sum+layer.partCount,0),2234,
+    'Cold-start must include all 2,234 manifest-listed male meshes exactly once.');
+  await coldRoot.locator('[data-atlas-structure-search]').fill('FJ2810');
+  assert.equal(await coldRoot.locator('[data-atlas-part-select="FJ2810"]').count(),1,
+    'Cold-start assembly must expose the full-body skin source mesh FJ2810.');
+  await coldContext.close();
+  console.log('PASS Cold-start one-click profile: cancellation is fail-closed; retry assembles all 15 pinned systems / 2,234 meshes in one fresh browser context.');
+
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
   console.log('PASS Canonical app launcher opens the assembled skeleton viewer; the separate single-model viewer remains reachable.');
   console.log('PASS Learning cards remain clearly labelled and link to their mapped Human-Atlas source system.');
