@@ -392,10 +392,12 @@
     });
     var languageSelect = root.querySelector('[data-jarvis-language]');
     if (languageSelect) languageSelect.addEventListener('change', function () {
-      var result = H.AssistantCore && typeof H.AssistantCore.setLanguage === 'function' ?
-        H.AssistantCore.setLanguage(languageSelect.value, {source:'jarvis-ui'}) :
-        (H.VoiceHub && typeof H.VoiceHub.setLanguage === 'function' ? {ok:H.VoiceHub.setLanguage(languageSelect.value)} : {ok:false});
-      if (!result || result.ok === false) {
+      // The shared Assistant Core owns normal synchronization. Keep this
+      // fallback only for an older shell without that module.
+      if (H.AssistantCore && typeof H.AssistantCore.setLanguage === 'function') return;
+      var ok = H.VoiceHub && typeof H.VoiceHub.setLanguage === 'function' ?
+        H.VoiceHub.setLanguage(languageSelect.value) : false;
+      if (!ok) {
         languageSelect.value = sharedLanguage;
         notify('Gemeinsame HalDo-Sprache konnte nicht geändert werden.', 'error');
       }
