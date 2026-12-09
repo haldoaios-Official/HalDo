@@ -326,6 +326,16 @@
       sharedSpeak.__haldoOriginal = originalSpeak;
       H.VoiceCore.speak = sharedSpeak;
     }
+    if (typeof H.VoiceCore.stop === 'function' && !H.VoiceCore.stop.__haldoSharedVoice) {
+      var originalStop = H.VoiceCore.stop;
+      function sharedStop() {
+        try { H.VoiceHub && typeof H.VoiceHub.stop === 'function' && H.VoiceHub.stop(); } catch (_) {}
+        return originalStop.apply(this, arguments);
+      }
+      sharedStop.__haldoSharedVoice = true;
+      sharedStop.__haldoOriginal = originalStop;
+      H.VoiceCore.stop = sharedStop;
+    }
     if (typeof H.VoiceCore.listen === 'function' && !H.VoiceCore.listen.__haldoSharedVoice) {
       var originalListen = H.VoiceCore.listen;
       function sharedListen(options) {
@@ -336,7 +346,9 @@
         return new Promise(function (resolve, reject) {
           var finished = false;
           var unsubscribe = H.VoiceHub.on('transcript', function (payload) {
-            if (finished || !payload || payload.final !== true) return;
+            if (finished || !payload || !String(payload.text || '').trim()) return;
+            var voiceState = H.VoiceHub.getState && H.VoiceHub.getState();
+            if (payload.final !== true && (!voiceState || voiceState.mode !== 'listening')) return;
             finished = true;
             if (typeof unsubscribe === 'function') unsubscribe();
             resolve({ text:String(payload.text || ''), language:currentLanguage });
