@@ -3,7 +3,7 @@
 **Auditdatum:** 05.12.2026  
 **Upstream-Projekt:** [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas)  
 **Gepinnter Commit:** `5bb5713aab18d7fe9380c3339eb09f173491ea06`  
-**Status (09.12.2026):** Quellen-/Manifest-Audit plus technisch integrierter PR-#99-Kandidatenstand; der Chromium-Gesamtkörpertest für alle 15 männlichen Systeme besteht mit 27/27 Anatomieprüfungen. Der neue Ein-Klick-Profilaufbau ist im PR-Zweig implementiert; seine erneute Chromium-Abnahme läuft nach der Implementierung noch aus. Ausgewählte Systeme und Quellkonzepte werden im bestehenden Einzelmodellviewer bedarfsweise aus der gepinnten Upstream-Revision geladen und per SHA-256 geprüft. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
+**Status (09.12.2026, Commit `cd1f539ecc21dc21610a5caeadd4da57de5c615e`):** Der aktuelle PR-#99-Stand besteht die beiden relevanten CI-Workflows. Beide Chromium-Protokolle melden 27/27 Checks bestanden. Nachgewiesen sind der männliche Kaltstart-Profilaufbau (15 Systeme, 2.234 Meshes), Abbruch/Retry aus einem frischen Browserkontext sowie der weibliche Basisaufbau (17 Basis-/Herkunftsgruppen, 1.212 Meshes) und das separate Laden aller 18 weiblichen Referenz-/Herkunftsgruppen. Die vollständige fachliche Körperabdeckung, weibliche Eigenständigkeit, mobile Performance und klinische Eignung sind damit nicht bestätigt. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
 
 ## 1. Was tatsächlich in der Quelle liegt
 
@@ -202,13 +202,13 @@ Nach dem bestandenen 15-Layer-Browsernachweis wurde im PR-Zweig ein sequenzielle
 - Die Hautgruppe `integumentary` wird zuletzt geladen, damit die Ganzkörper-Hautoberfläche nach einem erfolgreichen Aufbau direkt über ihre Quell-ID gesucht werden kann.
 - Vor der Erfolgsmeldung prüft die Routine, dass alle 15 erwarteten Layer derselben Edition vorhanden sind, die Layer-Mesh-Mitgliedschaften vollständig sind und keine zusätzlichen Layer in der Assembly verblieben sind.
 
-**Abnahmestatus des neuen Ein-Klick-Ablaufs:** Die Implementierung und eine aktualisierte Chromium-Regression sind im PR-Zweig vorhanden. Diese neue UI-Routine ist mit dem aktuellen Commit noch nicht durch einen erneuten CI-Lauf bestätigt. Der bereits bestandene 27/27-Test oben prüfte den vorherigen manuellen System-Ladeablauf und darf nicht als Test des neuen Profilknopfs ausgegeben werden.
+**Abnahmestatus des neuen Ein-Klick-Ablaufs (aktualisiert 09.12.2026):** Die frische Chromium-Regression im Commit `cd1f539ecc21dc21610a5caeadd4da57de5c615e` besteht. Der Browser startet ohne vorgeladene Human-Atlas-Layer, prüft Abbruch und Tab-Wechsel, öffnet den Viewer erneut und baut anschließend 15 männliche Systeme mit exakt 2.234 Meshes und 2.288.268 Quell-Dreiecken auf. Die echte Hautstruktur `FJ2810` ist auswählbar. Zusätzlich besteht der weibliche Basisaufbau mit 17 Gruppen und 1.212 Meshes; alle 18 Referenz-/Herkunftsgruppen sind separat ladbar und SHA-256-geprüft.
 
-**Nächste Sperren vor Freigabe:**
-1. Die frische Chromium-Regression muss den Ein-Klick-Aufbau erfolgreich abschließen und die 15 exakten Manifest-Meshzahlen nachweisen.
-2. Zusätzlich ist ein Kaltstart-Test ohne bereits vorgeladene Systeme erforderlich; der aktuelle Integrationsablauf kann vorhandene, zuvor separat getestete Layer wiederverwenden.
-3. Danach folgen Browser-Speicher-, GPU-/Draw-Call- und Frame-Time-Prüfungen für den gleichzeitigen Betrieb aller 2.234 männlichen Quell-Meshes. Ein erfolgreicher Ladeablauf allein ist kein ausreichender Nachweis für flüssige Darstellung auf Mobilgeräten.
-4. Eine separate weibliche Profilroutine darf Herkunftsgruppen `borrowed`, `donor-muscle` und `pregnancy` nicht zusammenfassen und muss die bekannten Abdeckungsgrenzen sichtbar halten.
+**Noch offene Sperren vor einer fachlichen Freigabe:**
+1. Renderer-Zähler sind vorhanden; reale FPS-/Frame-Time-, RAM-Spitzen- und Mobilgeräte-Performance-Prüfungen bleiben offen.
+2. Sichtbare geometrische Ausrichtung der Haut mit allen Körper-Layern muss je Edition separat abgenommen werden.
+3. Die weibliche Referenz bleibt wegen eigener Muskel- und Knochenlücken sowie der separat stammenden `borrowed`-/`donor-muscle`-Gruppen unvollständig.
+4. Offline-Paketierung, pädiatrische Quellen und unabhängige anatomische/fachliche Prüfung bleiben offen.
 
 **Freigabegrenze:** PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Der Ein-Klick-Profilaufbau bleibt bis zum bestandenen frischen Browser- und Performance-Nachweis ein Kandidatenstand.
 
@@ -236,10 +236,12 @@ Für den Live-Viewer werden zusätzlich die Three.js-Zähler ausgelesen: Render-
 
 **Wichtige Grenze:** Diese Zähler sind Workload-Messwerte und keine FPS-, Frame-Time-, Speicher-Spitzen- oder Mobilgeräte-Performance-Zertifizierung. Die Leistungsabnahme auf realer Desktop- und Mobilhardware bleibt offen.
 
-### CI-Status zum Stand `d5ecb639c6f932c0c64ef19edd877670f44067b2`
-- Human-Atlas-Workflow Run `48296354161`, Job `148276675395`: Quell-/Manifest-Prüfungen erfolgreich; der Chromium-Schritt läuft noch.
-- A–Z-/Inventar-Workflow Run `48296354116`, Job `148276675779`: Vorprüfungen laufen bzw. sind abgeschlossen; der aktualisierte Chromium-Schritt ist noch ausstehend.
-- Der vorherige Chromium-Lauf am Commit `57a575035b8afe885ccf6aec692a3ea97c57a10d` hat den männlichen Ein-Klick-Aufbau ausgeführt und die 2.234 Meshes gemeldet. Er endete danach an einer zu engen Textassertion (`15 von 15 Quellsysteme` gegenüber der damals ausgegebenen Formulierung `15 von 15 Systeme`), nicht an einem Geometrie- oder Koordinatenfehler. Der Kandidatenstand `d5ecb639` gleicht die Statusausgabe an die Test-/Quellsemantik an.
-- Die weibliche Profilroutine und der Kaltstart-/Abbruchpfad gelten bis zum erfolgreichen neuen Chromium-Protokoll weiterhin als nicht abgenommen.
+### CI-Status zum Commit `cd1f539ecc21dc21610a5caeadd4da57de5c615e` (09.12.2026)
+- Human-Atlas-Workflow Run `48360742533`, Job `148506281421`: erfolgreich.
+- A–Z-/Inventar-Workflow Run `48360742711`, Job `148506281445`: erfolgreich.
+- Beide Job-Protokolle melden `HalDo 3D Anatomy browser: 27/27 checks passed`.
+- Beide bestätigen den männlichen Kaltstart-Aufbau mit 15 Systemen und 2.234 Meshes sowie den weiblichen Basisaufbau mit 17 Gruppen und 1.212 Meshes. Alle 18 weiblichen Referenz-/Herkunftsgruppen werden einzeln geladen; Pregnancy bleibt optional.
+- Die Renderer-Zähler belegen die tatsächliche Mesh-Renderlast, sind aber keine FPS-, Frame-Time-, Speicher- oder Mobilgeräte-Zertifizierung.
+- Die A–Z-Abdeckungsmatrix liegt ergänzend unter `docs/HALDO_ANATOMY_A_TO_Z_COVERAGE_MATRIX.md`.
 
 **Freigabegrenze:** PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Die neuen weiblichen Profil-, Kaltstart- und Renderer-Workload-Tests werden erst nach grünem Chromium-Lauf als nachgewiesen geführt. Kein klinischer Vollständigkeitsanspruch, keine Cross-Registration zum lokalen 179-GLB-Skelett und keine Offline-Paketierung.
