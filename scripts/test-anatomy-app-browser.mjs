@@ -640,8 +640,9 @@ try {
   },null,{timeout:120000});
   assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
   assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas male · muscular/);
-  assert.equal(await root.locator('[data-atlas-structure-count]').innerText(),
-    '402 Strukturen','The male muscle system must expose all 402 pinned source parts.');
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+    /^402 Treffer von 402 Strukturen(?: \\(erste 100 angezeigt\\))?$/,
+    'The male muscle system must expose all 402 pinned source parts, even when the visible list is paginated.');
   const maleDeepMuscleCandidates=[
     ["FJ1538","FMA22876","deep posterior neck/back"],
     ["FJ1538M","FMA22877","deep posterior neck/back"],
