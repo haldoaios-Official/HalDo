@@ -88,7 +88,6 @@
       safeStoreGet('haldo_universal_voicehub_v1', {}).language,
       safeStoreGet('master150_avatar_prefs_v1', {}).language,
       safeStoreGet('jarvis_v1_preferences', {}).language,
-      localGet('avatar_prefs_v1').language,
       localGet('haldo_v158_voice_settings').language,
       localGet('haldo_v159_voice_core').language
     ].map(localeFromLegacy).filter(Boolean);
@@ -140,7 +139,6 @@
     mergeStoreLanguage('haldo_universal_voicehub_v1', locale);
     mergeStoreLanguage('master150_avatar_prefs_v1', locale);
     mergeStoreLanguage('jarvis_v1_preferences', locale);
-    mergeLocalLanguage('avatar_prefs_v1', locale);
     mergeLocalLanguage('haldo_v158_voice_settings', locale);
     mergeLocalLanguage('haldo_v159_voice_core', locale);
   }
