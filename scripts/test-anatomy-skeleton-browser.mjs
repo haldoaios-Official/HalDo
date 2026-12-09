@@ -250,7 +250,7 @@ try{
  const boundaryOverviewScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-overview.png');
  const boundaryLayoutScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-layout.png');
  const boundaryStageScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-stage.png');
- await page.screenshot({path:boundaryOverviewScreenshot,fullPage:false,animations:'disabled'});
+ await root.screenshot({path:boundaryOverviewScreenshot,animations:'disabled'});
  await root.locator('.hsa-layout').screenshot({path:boundaryLayoutScreenshot,animations:'disabled'});
  await root.locator('[data-hsa-stage]').screenshot({path:boundaryStageScreenshot,animations:'disabled'});
  for(const screenshotPath of [boundaryOverviewScreenshot,boundaryLayoutScreenshot,boundaryStageScreenshot]){
