@@ -333,6 +333,7 @@ try{
  assert.equal(await boundaryFocusButton.isDisabled(),false,
   'The camera-only boundary focus must be available while the verified isolated tibia markers are visible.');
  const tibiaFitDistance=Number(await root.getAttribute('data-hsa-camera-distance'));
+ const tibiaFitUp=JSON.parse(await root.getAttribute('data-hsa-camera-up'));
  assert.ok(Number.isFinite(tibiaFitDistance)&&tibiaFitDistance>0,'The isolated tibia camera fit must expose a finite positive camera distance.');
  await boundaryFocusButton.click();
  assert.equal(await root.getAttribute('data-hsa-boundary-camera-focused'),'true',
@@ -344,6 +345,17 @@ try{
  const tibiaFocusDistance=Number(await root.getAttribute('data-hsa-camera-distance'));
  assert.ok(Number.isFinite(tibiaFocusDistance)&&tibiaFocusDistance<tibiaFitDistance*.5,
   'The boundary focus must move the camera materially closer to the 17 source vertices.');
+ const tibiaPlaneAlignment=Number(await root.getAttribute('data-hsa-boundary-camera-plane-normal-alignment'));
+ assert.ok(Number.isFinite(tibiaPlaneAlignment)&&tibiaPlaneAlignment>=0.98,
+  'The isolated tibia camera must look along the fitted plane of its 17 verified boundary vertices.');
+ const tibiaPlaneNormal=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-plane-normal'));
+ const tibiaCameraDirection=JSON.parse(await root.getAttribute('data-hsa-boundary-camera-focus-direction'));
+ const tibiaCameraUp=JSON.parse(await root.getAttribute('data-hsa-camera-up'));
+ const dot=(a,b)=>a.reduce((sum,value,index)=>sum+value*b[index],0);
+ assert.ok(Math.abs(dot(tibiaPlaneNormal,tibiaCameraDirection))>=0.98,
+  'The actual close-up direction must align with the verified boundary plane normal.');
+ assert.ok(Math.abs(dot(tibiaPlaneNormal,tibiaCameraUp))<=0.02,
+  'The close-up camera up vector must remain perpendicular to its view direction.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-rendered-marker-count'),'17',
   'Camera focus must preserve all 17 exact runtime boundary markers.');
  assert.match(await root.locator('[data-hsa-progress]').innerText(),/Nur die Kamera wurde bewegt; GLB-Meshes, Originaltransforms und Quellkoordinaten blieben unverändert/);
@@ -355,6 +367,8 @@ try{
  const tibiaRestoredDistance=Number(await root.getAttribute('data-hsa-camera-distance'));
  assert.ok(Math.abs(tibiaRestoredDistance-tibiaFitDistance)<=tibiaFitDistance*.001,
   'Resetting the close-up must restore the original isolated-tibia camera distance.');
+ assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-camera-up')),tibiaFitUp,
+  'Resetting the close-up must restore the original camera up-vector as well as its distance.');
  for(const screenshotPath of [leftTibiaLayoutScreenshot,leftTibiaStageScreenshot]){
   const screenshotStat=await fs.stat(screenshotPath);
   assert.ok(screenshotStat.size>1024,'Focused left-tibia boundary evidence must be a non-empty PNG: '+screenshotPath);
