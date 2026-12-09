@@ -947,6 +947,13 @@ try {
       'The shared runtime must recover '+extension+' from its alternate CDN: '+JSON.stringify(fallbackThreeResponses));
   }
   console.log('PASS Cold-browser runtime recovers Three.js r128, OrbitControls, GLTFLoader and DRACOLoader after all first-choice script URLs are blocked.');
+  await coldPage.waitForFunction(() => {
+    const overlay=document.getElementById('loader');
+    return !overlay || getComputedStyle(overlay).pointerEvents==='none';
+  },null,{timeout:10000});
+  assert.equal(await coldPage.evaluate(() => window.HalDo.Cosmos.isInitialized()),true,
+    'The OS must recover its Cosmos scene after the shared Three.js fallback succeeds.');
+  console.log('PASS Cold-start OS recovery: Cosmos resumes and its boot overlay no longer blocks application controls.');
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
   const coldRoot=coldPage.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
