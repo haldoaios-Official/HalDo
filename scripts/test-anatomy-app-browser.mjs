@@ -1029,8 +1029,11 @@ try {
   }
   assert.equal(tabSwitchIntercepted,true,
     'The viewer-disposal test must start during a real in-flight pinned source request.');
-  await coldRoot.locator('[data-arzt-tab="overview"]').click();
-  await coldRoot.locator('[data-arzt-tab="anatomy"]').click();
+  // The same data attribute is also used by the in-content "open Anatomy"
+  // action. Restrict tab switching to the actual tab-strip buttons so the
+  // locator remains unique and exercises the intended UI control.
+  await coldRoot.locator('button.hdx-tab[data-arzt-tab="overview"]').click();
+  await coldRoot.locator('button.hdx-tab[data-arzt-tab="anatomy"]').click();
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:15000});
   await coldPage.unroute(heldAtlasPattern);
   await tabRouteDone;
