@@ -672,6 +672,11 @@
           renderAtlasLayerPanel(state);
           renderAtlasStructureList('');
           state.currentObject=state.atlasAssembly;
+          // Recompute the display transform from the raw shared source frame;
+          // never accumulate per-layer fitting transforms.
+          state.atlasAssembly.scale.set(1,1,1);
+          state.atlasAssembly.position.set(0,0,0);
+          state.atlasAssembly.updateMatrixWorld(true);
           fitModel(state.atlasAssembly);
           state.request=null;
           setStatus('✅ Human-Atlas-System sichtbar und interaktiv geladen · '+state.atlasLayers.size+' Layer im gemeinsamen Körper.','success');
