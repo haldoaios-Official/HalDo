@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'scripts/test-api-tester-safety.mjs'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
@@ -113,6 +114,8 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run API Tester safety Chromium regression
+        run: node scripts/test-api-tester-safety.mjs
       - name: Check canonical Anatomy app runtime syntax
         run: node --check HalDo/apps/anatomy/haldo-anatomy.js
       - name: Check assembled skeleton viewer syntax
