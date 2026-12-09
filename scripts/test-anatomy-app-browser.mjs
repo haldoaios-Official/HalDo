@@ -388,46 +388,24 @@ try {
     }
   }
 
-  await systemSelect.selectOption('skeletal');
-  await root.locator('[data-human-atlas-system-load]').click();
+  // Complete the male edition through the real one-click profile builder.
+  // Six systems were loaded earlier by focused viewer tests; the builder must
+  // validate those same-frame layers and load every missing system itself.
+  const profileBuildButton = root.locator('[data-human-atlas-build-male]');
+  await profileBuildButton.click();
   await page.waitForFunction(() => {
-    const el = document.querySelector('.hdx-root [data-anatomy-status]');
-    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
-  }, null, {timeout:120000});
-  assert.match(await status.innerText(), /Human-Atlas-System sichtbar und interaktiv geladen/,
-    'The complete male skeletal system must load through the same viewer.');
-  const maleSkeletalInfo = await root.locator('[data-model-info]').innerText();
-  assert.match(maleSkeletalInfo, /Human-Atlas male · skeletal/);
-  assert.match(maleSkeletalInfo, /296 Strukturen/);
-  assert.match(maleSkeletalInfo, /338\.056 Dreiecke/);
-  assert.match(maleSkeletalInfo, /9 geprüfte Chunks/);
-  assert.match(maleSkeletalInfo, /SHA-256 verifiziert/);
-
-  // Complete the remaining eight male source taxonomy groups. Expected part
-  // counts are pinned to atlas.json at HUMAN_ATLAS_SOURCE_REVISION.
-  const remainingMaleSystems = [
-    ['arterial', 639], ['connective', 40], ['endocrine', 4],
-    ['lymphatic', 3], ['muscular', 402], ['reproductive', 12],
-    ['venous', 404], ['integumentary', 5]
-  ];
-  for (const [systemId, expectedParts] of remainingMaleSystems) {
-    await systemSelect.selectOption(systemId);
-    await root.locator('[data-human-atlas-system-load]').click();
-    await page.waitForFunction(() => {
-      const el = document.querySelector('.hdx-root [data-anatomy-status]');
-      return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
-    }, null, {timeout:120000});
-    const maleStatus = await status.innerText();
-    assert.match(maleStatus, /Human-Atlas-System sichtbar und interaktiv geladen/,
-      'The complete male ' + systemId + ' system must load. Status: ' + maleStatus);
-    const maleInfo = await root.locator('[data-model-info]').innerText();
-    assert.match(maleInfo, new RegExp('Human-Atlas male · ' + systemId));
-    assert.match(maleInfo, new RegExp(expectedParts + ' Strukturen'));
-    assert.match(maleInfo, /[1-9][0-9]* geprüfte Chunks/);
-    assert.match(maleInfo, /SHA-256 verifiziert/);
-    assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
-  }
-
+    const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
+    return el && ['complete','failed','cancelled'].includes(el.dataset.state || '');
+  }, null, {timeout:420000});
+  const profileStatus = root.locator('[data-atlas-profile-status]');
+  assert.equal(await profileStatus.getAttribute('data-state'),'complete',
+    'The one-click male profile builder must finish with an explicit complete state: ' + await profileStatus.innerText());
+  assert.match(await profileStatus.innerText(),/15\/15 Systeme/);
+  assert.equal(await root.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15,
+    'The profile progress bar must finish at all 15 source systems.');
+  assert.equal(await profileBuildButton.isDisabled(),false,
+    'The builder control must be available again after completion.');
+  assert.match(await root.locator('[data-model-info]').innerText(),/15 von 15 Quellsysteme/);
   // Acceptance gate for one assembled male body: skin, skeleton, muscle and
   // organ systems must coexist in the same pinned source edition, with no
   // per-layer translation, rotation or scaling. This remains a geometric
@@ -450,9 +428,15 @@ try {
     'The complete male assembly must be loaded from one pinned male source manifest.');
   const maleLayerGeometry=await root.evaluate(element=>
     JSON.parse(element.dataset.atlasLayerGeometryAudit||'{}'));
-  for(const [systemId,expectedParts] of Object.entries({
-    integumentary:5,skeletal:296,muscular:402,cardiac:23
-  })) {
+  const expectedMalePartCounts={
+    arterial:639,cardiac:23,connective:40,digestive:97,endocrine:4,
+    integumentary:5,lymphatic:3,muscular:402,nervous:139,
+    reproductive:12,respiratory:119,sensory:45,skeletal:296,
+    urinary:6,venous:404
+  };
+  assert.deepEqual(Object.keys(maleLayerGeometry).sort(),Object.keys(expectedMalePartCounts).sort(),
+    'The assembled male reference must contain exactly the 15 pinned source-system layers.');
+  for(const [systemId,expectedParts] of Object.entries(expectedMalePartCounts)) {
     assert.equal(maleLayerGeometry[systemId]?.partCount,expectedParts,
       'The assembled '+systemId+' layer must contain its exact manifest-backed source mesh count.');
     const transform=maleLayerGeometry[systemId]?.transform;
