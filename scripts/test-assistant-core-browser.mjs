@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const routePath=pathname.startsWith('/apps/')?'/HalDo'+pathname:pathname;
+    const file=path.resolve(ROOT,'.'+routePath);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const errors=[];
+const checks=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
+async function dismissWelcome(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const primary=welcome.locator('.h161-button');
+    if(await primary.count()){
+      await primary.click({timeout:10000});
+      await welcome.waitFor({state:'detached',timeout:10000});
+    }
+  }
+}
+
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.AssistantCore&&
+    window.HalDo.AssistantCore.isReady()&&window.HalDo.VoiceHub&&window.HalDo.Jarvis),null,{timeout:30000});
+
+  const integration=await page.evaluate(()=>{
+    const snapshot=window.HalDo.AssistantCore.getSnapshot();
+    return {
+      voiceHub:snapshot.integrations.voiceHub,
+      jarvis:snapshot.integrations.jarvis,
+      livingAvatar:snapshot.integrations.livingAvatar,
+      livingIdentity:snapshot.integrations.livingIdentity,
+      identityBridge:snapshot.integrations.identityBridge,
+      deviceHub:snapshot.integrations.deviceHub,
+      deviceBridge:snapshot.integrations.deviceBridge,
+      voiceCore:snapshot.integrations.voiceCore,
+      languageVoiceStudio:snapshot.integrations.languageVoiceStudio,
+      personas:snapshot.avatarRoles
+    };
+  });
+  assert.deepEqual(integration,{
+    voiceHub:true,jarvis:true,livingAvatar:true,livingIdentity:true,identityBridge:true,
+    deviceHub:true,deviceBridge:true,voiceCore:true,languageVoiceStudio:true,
+    personas:['ai','ki','jarvis','cyborg','robot','hologram']
+  });
+  pass('Ein gemeinsamer Assistant Core erkennt Jarvis, Voice Hub, Living Avatar, Cyborg-Identität, Identity Bridge, Device Hub und Voice Studio.');
+
+  const languageResult=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const result=H.AssistantCore.setLanguage('ckb-IQ',{source:'browser-test'});
+    return {
+      result:result,
+      language:H.AssistantCore.getLanguage(),
+      voiceHub:H.VoiceHub.getLanguage(),
+      hubStore:H.Store.get('haldo_universal_voicehub_v1',{}).language,
+      avatarStore:H.Store.get('master150_avatar_prefs_v1',{}).language,
+      jarvisStore:H.Store.get('jarvis_v1_preferences',{}).language,
+      avatarLocal:JSON.parse(localStorage.getItem('avatar_prefs_v1')||'{}').language,
+      studioLocal:JSON.parse(localStorage.getItem('haldo_v158_voice_settings')||'{}').language,
+      voiceCoreLocal:JSON.parse(localStorage.getItem('haldo_v159_voice_core')||'{}').language,
+      htmlLang:document.documentElement.lang,
+      direction:document.documentElement.dir,
+      languageCount:H.AssistantCore.getLanguages().length,
+      hasKurmanci:H.AssistantCore.getLanguages().some(x=>x.locale==='ku-TR'),
+      hasSorani:H.AssistantCore.getLanguages().some(x=>x.locale==='ckb-IQ')
+    };
+  });
+  assert.equal(languageResult.result.ok,true);
+  assert.equal(languageResult.language,'ckb-IQ');
+  assert.equal(languageResult.voiceHub,'ckb-IQ');
+  assert.equal(languageResult.hubStore,'ckb-IQ');
+  assert.equal(languageResult.avatarStore,'ckb-IQ');
+  assert.equal(languageResult.jarvisStore,'ckb-IQ');
+  assert.equal(languageResult.avatarLocal,'ckb-IQ');
+  assert.equal(languageResult.studioLocal,'ckb-IQ');
+  assert.equal(languageResult.voiceCoreLocal,'ckb-IQ');
+  assert.equal(languageResult.htmlLang,'ckb-IQ');
+  assert.equal(languageResult.direction,'rtl');
+  assert.equal(languageResult.languageCount,40);
+  assert.equal(languageResult.hasKurmanci,true);
+  assert.equal(languageResult.hasSorani,true);
+  pass('40 Sprach-/Regionalvarianten sind zentral auswählbar; Sorani wird als ckb-IQ geführt und die gemeinsame Spracheinstellung wird über Jarvis, Avatar, Voice Hub und Voice Core synchronisiert.');
+
+  const hubLanguageControl=page.locator('#haldoVoiceHub [data-hv-language]');
+  await hubLanguageControl.waitFor({state:'attached',timeout:10000});
+  assert.ok(await hubLanguageControl.locator('option').count()>=40);
+  await hubLanguageControl.selectOption('ru-RU');
+  await page.waitForFunction(()=>window.HalDo.AssistantCore.getLanguage()==='ru-RU'&&
+    window.HalDo.Store.get('jarvis_v1_preferences',{}).language==='ru-RU');
+  pass('Die sichtbare globale Voice-Hub-Sprachauswahl aktualisiert dieselbe gemeinsame Sprache für Jarvis und alle angebundenen Module.');
+
+  await page.evaluate(()=>window.HalDo.AssistantCore.openPersona('robot'));
+  const avatarRoot=page.locator('[data-avatar-persona-root]').last();
+  await avatarRoot.waitFor({state:'visible',timeout:10000});
+  const avatarLanguage=avatarRoot.locator('[data-avatar-lang]');
+  assert.ok(await avatarLanguage.locator('option').count()>=40);
+  await avatarLanguage.selectOption('ku-TR');
+  await page.waitForFunction(()=>window.HalDo.AssistantCore.getLanguage()==='ku-TR'&&
+    JSON.parse(localStorage.getItem('haldo_v159_voice_core')||'{}').language==='ku-TR');
+  assert.equal(await avatarRoot.locator('[data-avatar-stage]').getAttribute('data-avatar-persona'),'robot');
+  pass('Die persönliche HalDo-Roboter-/Cyborg-Präsenz nutzt dieselbe 40-Sprachen-Auswahl und synchronisiert einen Wechsel aus ihren eigenen Einstellungen.');
+
+  const jarvisRoute=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const original=H.Jarvis.execute;
+    const calls=[];
+    H.Jarvis.execute=function(text){calls.push(String(text));return original.apply(this,arguments);};
+    const reply=await H.VoiceHub.process('Systemstatus');
+    H.Jarvis.execute=original;
+    return {calls,reply};
+  });
+  assert.equal(jarvisRoute.calls.length,1,'Voice Hub input must pass through the Jarvis command core exactly once.');
+  assert.equal(jarvisRoute.calls[0],'Systemstatus');
+  assert.match(jarvisRoute.reply,/Jarvis-Systemstatus/);
+  pass('Spracheingabe und Texteingaben aus AI/KI/Cyborg laufen zuerst durch Jarvis; der Voice Hub bleibt der gemeinsame Rückfall- und Backend-Pfad ohne Rekursionsschleife.');
+
+  const voiceCoreTts=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const original=H.VoiceHub.speak;
+    const heard=[];
+    H.VoiceHub.speak=function(text){heard.push(String(text));return true;};
+    const result=await H.VoiceCore.speak('Gemeinsamer HalDo Sprachtest');
+    H.VoiceHub.speak=original;
+    return {heard,result};
+  });
+  assert.deepEqual(voiceCoreTts.heard,['Gemeinsamer HalDo Sprachtest']);
+  assert.equal(voiceCoreTts.result.mode,'shared-voice-hub');
+  pass('HalDo AI Voice Core verwendet ohne eigenen Voice-Proxy die gemeinsame HalDo-Sprachausgabe statt eine zweite Browser-TTS-Engine zu starten.');
+
+  const voiceCoreStt=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const original=H.VoiceHub.listen;
+    H.VoiceHub.listen=function(){
+      setTimeout(()=>H.VoiceHub.emit('transcript',{text:'HalDo gemeinsamer Spracheingabetest',context:{},final:true}),0);
+      return true;
+    };
+    const result=await H.VoiceCore.listen({language:'ku-TR'});
+    H.VoiceHub.listen=original;
+    return result;
+  });
+  assert.equal(voiceCoreStt.text,'HalDo gemeinsamer Spracheingabetest');
+  assert.equal(voiceCoreStt.language,'ku-TR');
+  pass('HalDo AI Voice Core verwendet denselben Voice Hub für Spracheingabe und erhält das finale Transkript über dessen Ereignisschnittstelle.');
+
+  const presence=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const activity=H.AssistantCore.setActivity('thinking');
+    const status=H.AssistantCore.getSnapshot();
+    return {activity,identityBridge:status.integrations.identityBridge,robot:H.LivingAvatar.getPersonas().some(x=>x.id==='robot'),cyborg:H.LivingAvatar.getPersonas().some(x=>x.id==='cyborg')};
+  });
+  assert.equal(presence.activity,true);
+  assert.equal(presence.identityBridge,true);
+  assert.equal(presence.robot,true);
+  assert.equal(presence.cyborg,true);
+  pass('Jarvis-/Voice-Aktivitätszustände werden an die bestehende Living Identity / Cyborg-Brücke übergeben; Roboter- und Cyborg-Rollen bleiben getrennt auswählbar.');
+
+  await dismissWelcome(page);
+  await page.evaluate(()=>window.HalDo.AssistantCore.openJarvis());
+  await page.locator('.hdj-title').last().waitFor({state:'visible',timeout:10000});
+  pass('Die zentrale Assistant API öffnet die eigenständige HalDo Jarvis AI Pro Max App.');
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Seitenfehler im gemeinsamen Assistant-/Sprachablauf.');
+  console.log('HalDo shared Assistant Core Chromium: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
