@@ -88,16 +88,25 @@ async function injectAbort(page,method){
 
 async function launchDocuments(page){
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.DokumentePro&&
-    typeof window.HalDo.Launch==='function',null,{timeout:30000});
-  const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.waitFor({state:'visible',timeout:10000});
-    await welcome.click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+    typeof window.HalDo.Launch==='function'&&window.HalDo.WelcomeExperience&&
+    typeof window.HalDo.WelcomeExperience.close==='function',null,{timeout:30000});
+  // The global system welcome is scheduled 260 ms after load. Let it appear,
+  // then close it before starting the registered app route.
+  await page.waitForTimeout(350);
+  const globalWelcome=page.locator('#haldo-v161-welcome');
+  if(await globalWelcome.count()){
+    await page.evaluate(()=>window.HalDo.WelcomeExperience.close());
+    await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
   }
   await page.evaluate(()=>window.HalDo.Launch({id:'documents',n:'HalDo Dokumente Pro',i:'📁'}));
+  // The v161 wrapper shows an app-specific welcome before invoking the real
+  // dispatcher. Complete that handoff, then wait for the actual IndexedDB UI.
+  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
+  await appWelcome.waitFor({state:'visible',timeout:10000});
+  assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo Dokumente Pro/);
+  await appWelcome.click();
   const root=page.locator('.hdp156-root').last();
-  await root.waitFor({state:'visible',timeout:15000});
+  await root.waitFor({state:'visible',timeout:20000});
   await root.locator('[data-doc-files]').waitFor({state:'visible',timeout:10000});
   return root;
 }
