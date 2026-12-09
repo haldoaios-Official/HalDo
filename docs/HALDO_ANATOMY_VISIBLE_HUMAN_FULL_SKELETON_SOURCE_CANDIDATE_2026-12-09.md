@@ -1,0 +1,92 @@
+# HalDo 3D Anatomie Pro Max – Visible Human Voll-Skelett: externer Quellenkandidat
+
+**Prüfdatum:** 09.12.2026  
+**Status:** Separater CT-Skelett-Kandidat dokumentiert; **keine Meshes importiert, registriert oder in ein HalDo-Profil gemischt**.  
+**Ziel:** Unabhängige männliche und weibliche Knochenreferenzen für Skelettabdeckung und spätere Registrierung evaluieren, ohne die Herkunftsgrenzen von Human-Atlas/BodyParts3D/HRA aufzuheben.
+
+## 1. Quelle und dauerhafte Referenzen
+
+- Dataset: [BoneHub – Visible Human Full-Skeleton 3D Bone Models](https://huggingface.co/datasets/BoneHub/visible-human-3d-models)
+- Dataset DOI: [10.57967/hf/10464](https://doi.org/10.57967/hf/10464)
+- Repository file tree: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/tree/main/visible_human_3d_models/CT
+- Dataset card: https://huggingface.co/datasets/BoneHub/visible-human-3d-models
+- Exposed specimen metadata: https://huggingface.co/datasets/BoneHub/visible-human-3d-models/resolve/main/visible_human_3d_models/CT/metadata.json
+- Original source paper: Andreassen et al. (2023), *Three Dimensional Lower Extremity Musculoskeletal Geometry of the Visible Human Female and Male*, Scientific Data 10, 34. https://doi.org/10.1038/s41597-022-01905-2
+- Repository licence: Creative Commons Attribution 4.0 International (CC BY 4.0).
+- The dataset authors require attribution to both the 2023 source paper and the 2026 derivative dataset.
+
+## 2. Dataset scope and genuine coverage
+
+The 2026 dataset card describes:
+- **142 individually labelled male bone models**;
+- **143 individually labelled female bone models**;
+- source data from aligned whole-body CT volumes of the two NLM Visible Human subjects;
+- per-bone voxel segmentation labels, STL surface meshes, and NURBS CAD surfaces (IGES and STEP);
+- total published repository size about 5.33 GB; the CT/Mesh subtree is listed at about 546 MB.
+
+The file layout is:
+`visible_human_3d_models/CT/Mesh/01_Male/<ANATOMY>/<BONE>.stl`  
+`visible_human_3d_models/CT/Mesh/02_Female/<ANATOMY>/<BONE>.stl`
+
+Anatomy folders include `SKULL`, `SPINAL_COLUMN`, `THORAX`, `UPPER_EXTREMITY_LEFT/RIGHT`, `LOWER_EXTREMITY_LEFT/RIGHT`, `HAND_LEFT/RIGHT` and `FOOT_LEFT/RIGHT`. Hand and foot are stored separately from the arm/leg folders for file organization.
+
+This source is a potentially useful **separate full-skeleton reference**, particularly for checking individually labelled vertebrae, ribs, carpals, metacarpals, tarsals and metatarsals against existing HalDo bone collections. It is not a soft-tissue or complete joint model.
+
+## 3. Specimen metadata
+
+The accessible `CT/metadata.json` contains demographic/reference fields only:
+
+| Subject | Sex | Age | Height | Weight | BMI |
+|---|---|---:|---:|---:|---:|
+| `01_Male` | Male | 39 | 1.80 m | 90 kg | 27.8 |
+| `02_Female` | Female | 59 | 1.57 m | 88 kg | 35.7 |
+
+This metadata file does **not** by itself define mesh units, coordinate axes, voxel-to-world affine, STL transforms, anatomical landmarks or a registration matrix.
+
+## 4. Segmentation and mesh-processing provenance
+
+According to the dataset card and mesh README:
+- The source is aligned whole-body CT data obtained via the University of Denver's redistribution of the NLM Visible Human CT release.
+- The CT volumes were loaded in 3D Slicer and converted to NIfTI.
+- Segmentation was performed by two trained human annotators using the nnInteractive promptable segmentation framework through the SlicerNNInteractive extension. The authors describe this as model-assisted and human-verified, not fully automatic.
+- Surface meshes were exported from the segmentations in 3D Slicer with smoothing factor 0.5.
+- MeshFix-Rhino3D was used to remove isolated islands and inner shells. The cleanup retains only the largest connected piece in each STL.
+- NURBS IGES/STEP files were generated from the cleaned STL meshes using Rhino 8 and Mesh2NURBS-Rhino3D v2.0.
+
+**Consequence for HalDo:** the cleaned STL may omit detached mesh islands that could represent disconnected bone fragments or segmentation artefacts. Preserve the source segmentation labels and, where needed, compare them to the cleaned surface rather than assuming the cleaned STL is a lossless representation of every labelled voxel.
+
+## 5. Explicit known limitations – do not call this a complete skeleton
+
+The dataset card explicitly lists:
+- **Elbow:** the source CT acquisition is incomplete at the elbow level; distal humerus and proximal radius/ulna are truncated/incomplete, so the elbow joint cannot be fully reconstructed.
+- **Phalanges:** proximal/middle/distal phalanges are not individually segmented; each finger/toe uses one combined label.
+- **Skull:** cranium and maxilla are combined; mandible is separate.
+- **Sacrum/coccyx:** coccyx is included in the sacrum label, not separate.
+- **Sternum:** manubrium/body/xiphoid are one label.
+- **Hyoid:** not included.
+- **Sesamoids:** patella is included, but other sesamoids are not segmented.
+- **Costal cartilage:** not included; only bone is segmented, so ribs do not geometrically connect to sternum through costal cartilage.
+- **Regional grouping:** hands and feet are stored separately from their corresponding upper/lower extremity folders; a full extremity inventory must join the corresponding folders.
+- **Annotator variability:** segmentation is based on annotator judgement; no inter-rater reliability figures are supplied.
+
+It also contains no muscle, tendon, ligament, articular cartilage, meniscus, fascia, skin, vessel, nerve or organ mesh. The README says future soft-tissue segmentations may be added from other modalities; no such assets are currently included in this repository snapshot.
+
+## 6. Coordinate, identity and version gates before HalDo import
+
+1. **Pin an immutable dataset revision.** The current Hugging Face tree exposes a moving `main` branch and short commit labels. Resolve the full commit SHA and record it before any source download/import.
+2. **Enumerate every bone file.** Build a machine-readable list of all 142 male and 143 female STL paths and the matching segmentation label IDs. Verify exact counts against the published card.
+3. **Resolve units and coordinate systems.** Inspect the aligned CT NIfTI affine, voxel spacing, orientation codes, segmentation geometry, STL coordinate scale/axes and any offsets. The 276-byte demographics JSON is not a coordinate manifest.
+4. **Validate representative bones.** Start with skull, vertebrae, ribs, pelvis, femur, tibia, fibula, patella, humerus, radius/ulna, hand and foot. Record vertex/triangle counts, bounds, connected components, watertightness and degenerate faces.
+5. **Compare source forms.** For selected bones, compare STL bounds/surfaces to the segmentation labelmaps and NURBS exports. Quantify any mesh-cleanup differences.
+6. **Register as a distinct source edition.** Compare anatomical landmarks with existing male/female HalDo sources. Keep transforms separate and reproducible; do not infer alignment from a similar body height or visual overlay.
+7. **Preserve limitations in the viewer.** Missing elbow details, grouped phalanges, absent hyoid, non-segmented sesamoids and costal cartilages must be visibly labelled. Do not invent missing bones or joint components.
+8. **Run Chromium proof only after registration.** Test source IDs, selection, isolation, layer restoration, and coexistence with the intended body profile.
+9. **Attribution and release review.** Preserve CC BY 4.0 attribution to both Alavi & Asseln (2026) and Andreassen et al. (2023), and document HalDo modifications.
+
+## 7. Decision
+
+**Candidate accepted for source-manifest and coordinate investigation only. Not accepted for integration yet.**
+
+This dataset can potentially improve independently labelled male/female bone coverage, but it does not replace the current soft-tissue source or resolve cartilage/ligament gaps. It has documented acquisition/segmentation limitations, and no registration with HalDo's current Human-Atlas, BodyParts3D, HRA or 179 local GLB source frames has been demonstrated. Keep the candidate separate until its complete file inventory, full source revision, coordinate metadata and representative meshes are verified.
+
+**Ein HalDo. Ein Körper. Echte Geometrie. Saubere Koordinaten. Nachweis vor Freigabe.**
