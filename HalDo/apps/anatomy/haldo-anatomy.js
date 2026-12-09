@@ -99,6 +99,16 @@
         await loadThreeScript151(threeRuntimeSources151.draco,
           ()=>!!window.THREE?.DRACOLoader,'DRACOLoader r128');
         if(!ready())throw new Error('Three.js r128 ist unvollständig; WebGLRenderer, OrbitControls, GLTFLoader und DRACOLoader sind erforderlich.');
+        // The shell can boot without Three.js when its first CDN is offline.
+        // Once Anatomy has recovered the complete runtime, restore the Cosmos
+        // background without letting a background-only failure block Anatomy.
+        try{
+          if(typeof H.Cosmos?.init==='function'&&H.Cosmos.isInitialized?.()!==true){
+            H.Cosmos.init();
+          }
+        }catch(error){
+          console.warn('[HalDo] 3D-Kosmos bleibt ohne Hintergrund; Anatomie-Runtime ist verfügbar.',error);
+        }
         return window.THREE;
       })().catch(error=>{
         threeRuntimePromise151=null;
