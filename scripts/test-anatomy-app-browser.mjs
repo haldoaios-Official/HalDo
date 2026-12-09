@@ -533,6 +533,22 @@ try {
   await fullBodySkinPart.click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
     /Ausgewählt: Skin · Quell-ID: FJ2810/);
+
+  // The male connective-system manifest contains two named tensor-fasciae-latae
+  // entries. Verify both original source IDs remain individually searchable and
+  // selectable; this is not a claim that they form a body-wide fascial sheet.
+  for (const [partId, conceptId] of [['FJ1438','FMA22425'],['FJ1438M','FMA22426']]) {
+    await root.locator('[data-atlas-structure-search]').fill(partId);
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      /1 Treffer von 2234 Strukturen/);
+    const fasciaRelatedPart=root.locator('[data-atlas-part-select="'+partId+'"]');
+    assert.equal(await fasciaRelatedPart.count(),1,
+      'The original male source mesh '+partId+' must remain selectable.');
+    await fasciaRelatedPart.click();
+    const selected=await root.locator('[data-atlas-selected-structure]').innerText();
+    assert.match(selected,new RegExp('Ausgewählt: .*Quell-ID: '+partId));
+    assert.match(selected,new RegExp('Quellkonzept-ID: '+conceptId));
+  }
   await root.locator('[data-atlas-show-all]').click();
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
     'Restoring the selected skin layer must not remove any of the other body systems.');
@@ -684,8 +700,46 @@ try {
   await femaleSkinPart.click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Skin.*HRAF0003/);
   await root.locator('[data-atlas-show-all]').click();
+
+  // Three HRA subcutaneous adipose meshes are regional abdominal samples,
+  // not a continuous whole-body hypodermis. Prove each real ID is selectable
+  // inside the assembled female profile without merging source provenance.
+  const femaleSubcutisParts=[
+    ['HRAF0000','HRA:subcutaneous_abdominal_adipose_tissue_umbilicus_area'],
+    ['HRAF0001','HRA:subcutaneous_abdominal_adipose_tissue_RUQ_area'],
+    ['HRAF0002','HRA:subcutaneous_abdominal_adipose_tissue_LUQ_area']
+  ];
+  for(const [partId,conceptId] of femaleSubcutisParts){
+    await root.locator('[data-atlas-structure-search]').fill(partId);
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      /1 Treffer von 1212 Strukturen/);
+    const subcutisPart=root.locator('[data-atlas-part-select="'+partId+'"]');
+    assert.equal(await subcutisPart.count(),1,
+      'The real regional subcutaneous source mesh '+partId+' must remain selectable.');
+    await subcutisPart.click();
+    const selected=await root.locator('[data-atlas-selected-structure]').innerText();
+    assert.match(selected,new RegExp('Ausgewählt: .*Quell-ID: '+partId));
+    assert.ok(selected.includes('Quellkonzept-ID: '+conceptId),
+      'Subcutaneous source mesh '+partId+' must retain its exact HRA concept ID.');
+  }
+
+  // Female tensor-fasciae-latae parts originate from the separate lower-limb
+  // donor-muscle group. Keep that provenance distinct from HRA connective tissue.
+  for(const [partId,conceptId] of [['VHF0037','VHF:left-TensorFasciaeLatae'],['VHF0075','VHF:right-TensorFasciaeLatae']]){
+    await root.locator('[data-atlas-structure-search]').fill(partId);
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      /1 Treffer von 1212 Strukturen/);
+    const donorPart=root.locator('[data-atlas-part-select="'+partId+'"]');
+    assert.equal(await donorPart.count(),1,
+      'The separate female donor-muscle mesh '+partId+' must remain selectable.');
+    await donorPart.click();
+    const selected=await root.locator('[data-atlas-selected-structure]').innerText();
+    assert.match(selected,new RegExp('Ausgewählt: .*Quell-ID: '+partId));
+    assert.ok(selected.includes('Quellkonzept-ID: '+conceptId));
+  }
+  await root.locator('[data-atlas-show-all]').click();
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
-  console.log('PASS Female reference base profile: 17/17 provenance-separated groups and 1,212 meshes; pregnancy stays optional; HRAF0003 skin remains selectable.');
+  console.log('PASS Female reference base profile: 17/17 provenance-separated groups and 1,212 meshes; HRAF0003 skin, HRAF0000-0002 regional subcutis and separate VHF0037/VHF0075 donor-muscle IDs are selectable; pregnancy stays optional.');
 
   // Load a real FMA organ concept whose source meshes span several taxonomy
   // systems. The heart must load all 83 member meshes from cardiac, muscular,
