@@ -205,6 +205,8 @@ try{
  const boundaryDetails=root.locator('[data-hsa-boundary-details]');
  assert.equal(await boundaryDetails.isVisible(),false,
   'The source-coordinate detail panel must remain hidden before the overlay is enabled.');
+ assert.equal(await root.locator('.hsa-layout').evaluate(element=>element.classList.contains('hsa-has-boundary-details')),false,
+  'The evidence side column must not reserve space while its detail panel is hidden.');
  await boundaryToggle.click();
  assert.equal(await boundaryToggle.getAttribute('aria-pressed'),'true');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-visible'),'true');
@@ -212,6 +214,18 @@ try{
   'All four runtime-coordinate-verified boundary components must render when explicitly enabled.');
  assert.equal(await boundaryDetails.isVisible(),true,
   'The verified source detail panel must appear with the boundary overlay.');
+ assert.equal(await root.locator('.hsa-layout').evaluate(element=>element.classList.contains('hsa-has-boundary-details')),true,
+  'The viewer must allocate a dedicated evidence column when the boundary details are visible.');
+ assert.equal(await boundaryDetails.evaluate(element=>element.parentElement===element.closest('.hsa-layout')),true,
+  'Boundary coordinate evidence must be a sibling of the 3D stage, not an overlay on the rendered model.');
+ assert.equal(await boundaryDetails.evaluate(element=>element.closest('[data-hsa-stage]')===null),true,
+  'The boundary evidence panel must never occlude the 3D canvas.');
+ const stageEvidenceBox=await root.locator('[data-hsa-stage]').boundingBox();
+ const detailEvidenceBox=await boundaryDetails.boundingBox();
+ assert.ok(stageEvidenceBox&&stageEvidenceBox.width>=300&&stageEvidenceBox.height>=220,
+  'The visible 3D stage must retain usable dimensions beside the evidence column.');
+ assert.ok(detailEvidenceBox&&detailEvidenceBox.width>=240&&detailEvidenceBox.height>=180,
+  'The source-coordinate evidence column must remain independently readable and scrollable.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-detail-count'),'4');
  const boundaryDetailsText=await boundaryDetails.textContent();
  const detailCardCount=await boundaryDetails.locator('.hsa-boundary-detail').count();
