@@ -41,7 +41,7 @@
   function safeStoreSet(key, value) {
     try {
       if (H.Store && typeof H.Store.setOrThrow === 'function') {
-        H.Store.setOrThrow(key, value);
+        if (H.Store.setOrThrow(key, value) !== true) throw new Error('HalDo Store did not confirm the write.');
         return true;
       }
       if (H.Store && typeof H.Store.set === 'function') {
@@ -96,10 +96,10 @@
   }
   function mergeStoreLanguage(key, locale) {
     var next = Object.assign({}, safeStoreGet(key, {}), { language: locale });
-    safeStoreSet(key, next);
+    return safeStoreSet(key, next);
   }
   function mergeLocalLanguage(key, locale) {
-    localSet(key, Object.assign({}, localGet(key), { language: locale }));
+    return localSet(key, Object.assign({}, localGet(key), { language: locale }));
   }
   function optionsMarkup() {
     return LANGUAGES.map(function (item) {
@@ -137,11 +137,13 @@
     });
   }
   function syncLegacyPreferences(locale) {
-    mergeStoreLanguage('haldo_universal_voicehub_v1', locale);
-    mergeStoreLanguage('master150_avatar_prefs_v1', locale);
-    mergeStoreLanguage('jarvis_v1_preferences', locale);
-    mergeLocalLanguage('haldo_v158_voice_settings', locale);
-    mergeLocalLanguage('haldo_v159_voice_core', locale);
+    return [
+      mergeStoreLanguage('haldo_universal_voicehub_v1', locale),
+      mergeStoreLanguage('master150_avatar_prefs_v1', locale),
+      mergeStoreLanguage('jarvis_v1_preferences', locale),
+      mergeLocalLanguage('haldo_v158_voice_settings', locale),
+      mergeLocalLanguage('haldo_v159_voice_core', locale)
+    ].every(Boolean);
   }
   function osLanguageCode(locale) {
     return String(locale || '').split('-')[0].toLowerCase();
@@ -177,9 +179,11 @@
     options = options || {};
     var next = localeFromLegacy(locale);
     if (!next) return { ok:false, status:'unsupported-language', language:currentLanguage };
+    if (!safeStoreSet(STORE_KEY, { language: next, source: String(options.source || 'assistant-core') })) {
+      return { ok:false, status:'write-failed', language:currentLanguage, languageCount:LANGUAGES.length };
+    }
     currentLanguage = next;
-    safeStoreSet(STORE_KEY, { language: next, source: String(options.source || 'assistant-core') });
-    syncLegacyPreferences(next);
+    var compatibilitySynced = syncLegacyPreferences(next);
     if (H.VoiceCore && typeof H.VoiceCore.setConfig === 'function' && options.source !== 'voice-core-ui') {
       try { H.VoiceCore.setConfig({ language: next }); } catch (error) {
         console.warn('[HalDo Assistant Core] Voice Core language sync failed:', error);
@@ -193,7 +197,13 @@
     updateUiLocale(next);
     refreshLanguageSelects(false);
     notifyLanguageChanged(next, options.source);
-    return { ok:true, status:'saved', language:next, languageCount:LANGUAGES.length };
+    return {
+      ok:true,
+      status:compatibilitySynced ? 'saved' : 'saved-with-compatibility-warning',
+      language:next,
+      languageCount:LANGUAGES.length,
+      compatibilitySynced:compatibilitySynced
+    };
   }
   function getLanguage() {
     return currentLanguage;
