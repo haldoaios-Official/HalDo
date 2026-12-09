@@ -271,8 +271,39 @@ try {
   assert.match(systemInfo, /6 Strukturen/);
   assert.match(systemInfo, /1 geprüfte Chunks/);
   assert.match(systemInfo, /SHA-256 verifiziert/);
+  assert.match(systemInfo, /1 System-Layer im gemeinsamen Körper/);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The complete system must render in the existing WebGL canvas');
+
+  // A second source system from the same edition must be added to the same
+  // source-space assembly, not replace or independently re-scale the first.
+  const layerPanel = root.locator('[data-atlas-layer-panel]');
+  await layerPanel.waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'1');
+  const urinaryLayer = root.locator('[data-atlas-layer-toggle="urinary"]');
+  assert.equal(await urinaryLayer.isChecked(),true);
+  await systemSelect.selectOption('respiratory');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.hdx-root [data-anatomy-status]');
+    return el && /Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent || '');
+  }, null, {timeout:120000});
+  assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas male · respiratory/);
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'2',
+    'Urinary and respiratory systems must coexist as two independent 3D layers.');
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'2');
+  assert.equal(await urinaryLayer.isChecked(),true,
+    'Loading a second system must retain the first system layer as visible.');
+  const respiratoryLayer = root.locator('[data-atlas-layer-toggle="respiratory"]');
+  assert.equal(await respiratoryLayer.isChecked(),true);
+  await urinaryLayer.uncheck();
+  await page.waitForFunction(() => document.querySelector('.hdx-root')?.dataset.atlasLayerVisibleCount==='1',null,{timeout:5000});
+  assert.equal(await urinaryLayer.isChecked(),false,
+    'A source system can be hidden without disposing the other layer.');
+  await urinaryLayer.check();
+  await page.waitForFunction(() => document.querySelector('.hdx-root')?.dataset.atlasLayerVisibleCount==='2',null,{timeout:5000});
+  console.log('PASS Same-edition urinary and respiratory systems coexist in one source-frame body assembly and can be independently hidden/restored.');
 
   // Extend real viewer coverage beyond urinary/skeletal: these organ systems
   // must load their complete pinned source parts and verify every fetched chunk.
