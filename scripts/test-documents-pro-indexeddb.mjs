@@ -40,7 +40,6 @@ async function readRecords(page){
         const request=tx.objectStore(storeName).getAll();
         request.onsuccess=()=>resolve(request.result.map(record=>({
           id:record.id,name:record.name,favorite:!!record.favorite,
-          blobText:record.blob&&typeof record.blob.text==='function'?null:null,
           size:record.size,type:record.type
         })));
         request.onerror=()=>reject(request.error);
@@ -111,7 +110,6 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
   const pageErrors=[];
   page.on('pageerror',error=>pageErrors.push(error.message));
-  page.on('dialog',dialog=>dialog.accept());
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.DokumentePro&&typeof window.HalDo.Launch==='function',null,{timeout:30000});
 
@@ -274,8 +272,8 @@ try{
   assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
   pass('A full page reload and fresh app launch preserve the remaining original Blob without uncaught browser errors.');
 
-  assert.equal(checks.length,7,'All seven Documents Pro IndexedDB scenarios must pass.');
-  console.log('HalDo Documents Pro IndexedDB Chromium regression: '+checks.length+'/7 scenarios passed.');
+  assert.equal(checks.length,8,'All eight Documents Pro IndexedDB scenarios must pass.');
+  console.log('HalDo Documents Pro IndexedDB Chromium regression: '+checks.length+'/8 scenarios passed.');
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));
