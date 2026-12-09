@@ -50,6 +50,7 @@ try{
   const root=page.locator('#nt-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await root.locator('[data-edit]').first().waitFor({state:'visible',timeout:10000});
+  console.log('DEBUG Notes markup nodes:', JSON.stringify(await root.locator('img,svg,script').evaluateAll(nodes=>nodes.map(node=>({tag:node.tagName,html:node.outerHTML.slice(0,500),parent:node.parentElement?.outerHTML.slice(0,900)})))));
   assert.equal(await root.locator('img,svg,script').count(),0);
   assert.equal(await page.evaluate(()=>window.haldoNotesXss),false);
   assert.match(await root.textContent(),/<img src=x onerror=/);
