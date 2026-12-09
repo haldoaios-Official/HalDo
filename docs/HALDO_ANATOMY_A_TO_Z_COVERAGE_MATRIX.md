@@ -88,6 +88,8 @@ Der anschließende Audit `docs/HALDO_ANATOMY_JOINT_CARTILAGE_LIGAMENT_AUDIT_2026
 
 Der externe männliche Unterextremitäten-Kandidat ist in `docs/HALDO_ANATOMY_MALE_LOWER_LIMB_SOURCE_CANDIDATE_2026-12-09.md` dokumentiert. Der Artikel beschreibt für den männlichen und weiblichen Visible-Human-Datensatz jeweils 28 Knochen, 76 Muskeln, 16 Knorpel-, 8 Knieband- und 2 Fettgeometrien im Bereich Becken bis Fuß. Die publizierte Tabelle listet keinen separaten Meniskus. Die Metadaten-Datei (57 KB) ist verlinkt, war aber über die verfügbaren Abrufwege nicht zugänglich; es wurden noch keine externen Meshes in HalDo importiert und keine Koordinaten transformiert.
 
+Ein zweiter separater Kandidat ist das 2026 veröffentlichte `BoneHub/visible-human-3d-models`-CT-Skelett mit 142 männlichen und 143 weiblichen Knochenlabels. Die Dataset-Karte dokumentiert deutliche Grenzen (u. a. unvollständiger Ellenbogen, gruppierte Phalangen, fehlendes Zungenbein, fehlende Rippenknorpel) und enthält keinerlei Weichteile. Details und Import-Gates: `docs/HALDO_ANATOMY_VISIBLE_HUMAN_FULL_SKELETON_SOURCE_CANDIDATE_2026-12-09.md`. Noch keine dieser externen Knochenquellen ist in HalDo importiert oder mit bestehenden Koordinatenrahmen registriert.
+
 Wichtige Grenzen daraus:
 - Die weibliche Quelle enthält drei örtliche abdominale Subkutis-Meshes (`HRAF0000–HRAF0002`), keine nachgewiesene Ganzkörper-Unterhautschicht.
 - Eine allgemeine, durchgehende Faszienhülle ist aus den `connective`-Gruppen nicht belegt.
