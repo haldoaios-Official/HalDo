@@ -142,6 +142,7 @@ jobs:
           name: haldo-anatomy-boundary-visual-evidence-${{ github.run_id }}
           path: |
             test-results/anatomy-boundary-audit/boundary-components-overview.png
+            test-results/anatomy-boundary-audit/boundary-components-layout.png
             test-results/anatomy-boundary-audit/boundary-components-stage.png
           if-no-files-found: warn
           retention-days: 14
