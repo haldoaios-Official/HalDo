@@ -2443,9 +2443,14 @@ function mount(root){
    };
    if('ResizeObserver'in window){state.resizeObserver=new ResizeObserver(resize);state.resizeObserver.observe(stage);}
    else{state.resizeHandler=resize;window.addEventListener('resize',resize);}
+   // Keep an inactive anatomy window from continuously rendering 179 GLB
+   // parts while another HalDo viewer is in front. Rendering resumes on the
+   // next animation frame as soon as this window becomes active again.
+   var ownerWindow=root.closest('.win-pro');
    var animate=function(){
     if(state.disposed||!root.isConnected){cleanup();return;}
     state.frame=requestAnimationFrame(animate);
+    if(ownerWindow&&!ownerWindow.classList.contains('active'))return;
     if(state.controls)state.controls.update();
     state.renderer.render(state.scene,state.camera);
    };
