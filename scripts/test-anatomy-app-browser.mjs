@@ -1084,12 +1084,29 @@ try {
     'Cold-start layer geometry must preserve the exact 2,288,268 source triangles.');
   assert.ok(Object.values(coldLayerGeometry).reduce((sum,layer)=>sum+layer.vertexCount,0)>1000000,
     'Cold-start layer geometry must expose the decoded source vertex population.');
-  await coldPage.waitForFunction(() => {
-    const root=document.querySelector('.hdx-root');
-    return root && Number(root.dataset.atlasRenderCalls)>=2000 &&
-      Number(root.dataset.atlasRenderTriangles)>=2200000 &&
-      Number(root.dataset.atlasGpuGeometries)>=2200;
-  },null,{timeout:30000});
+  // The cold page can contain more than one .hdx-root: the Anatomy launcher
+  // window and the dedicated single-model viewer are separate UI instances.
+  // Read renderer workload from the exact viewer that received this profile,
+  // not document.querySelector()'s first match.
+  const coldRootHandle=await coldRoot.elementHandle();
+  if(!coldRootHandle)throw new Error('The active cold-start Anatomy viewer root is missing.');
+  try{
+    await coldPage.waitForFunction(root=>{
+      return !!root&&root.isConnected&&Number(root.dataset.atlasRenderCalls)>=2000&&
+        Number(root.dataset.atlasRenderTriangles)>=2200000&&
+        Number(root.dataset.atlasGpuGeometries)>=2200;
+    },coldRootHandle,{timeout:30000});
+  }catch(error){
+    const diagnostics=await coldRoot.evaluate(root=>({
+      connected:root.isConnected,
+      renderCalls:root.dataset.atlasRenderCalls??null,
+      renderTriangles:root.dataset.atlasRenderTriangles??null,
+      gpuGeometries:root.dataset.atlasGpuGeometries??null,
+      layerCount:root.dataset.atlasLayerCount??null,
+      rootCount:document.querySelectorAll('.hdx-root').length
+    }));
+    throw new Error('Renderer workload did not reach the verified full-body thresholds on the active viewer: '+JSON.stringify(diagnostics)+'; '+(error?.message||error));
+  }
   const renderWorkload=await coldRoot.evaluate(element=>({
     calls:Number(element.dataset.atlasRenderCalls),
     triangles:Number(element.dataset.atlasRenderTriangles),
