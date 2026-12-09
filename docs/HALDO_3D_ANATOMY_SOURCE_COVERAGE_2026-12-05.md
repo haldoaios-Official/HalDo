@@ -3,7 +3,7 @@
 **Auditdatum:** 05.12.2026  
 **Upstream-Projekt:** [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas)  
 **Gepinnter Commit:** `5bb5713aab18d7fe9380c3339eb09f173491ea06`  
-**Status (08.12.2026):** Quellen-/Manifest-Audit plus technisch integrierter PR-#99-Kandidatenstand; die aktuellen Chromium-Läufe bestehen mit 27/27 Anatomieprüfungen. Ausgewählte Systeme und Quellkonzepte werden im bestehenden Einzelmodellviewer bedarfsweise aus der gepinnten Upstream-Revision geladen und per SHA-256 geprüft. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
+**Status (09.12.2026):** Quellen-/Manifest-Audit plus technisch integrierter PR-#99-Kandidatenstand; der Chromium-Gesamtkörpertest für alle 15 männlichen Systeme besteht mit 27/27 Anatomieprüfungen. Der neue Ein-Klick-Profilaufbau ist im PR-Zweig implementiert; seine erneute Chromium-Abnahme läuft nach der Implementierung noch aus. Ausgewählte Systeme und Quellkonzepte werden im bestehenden Einzelmodellviewer bedarfsweise aus der gepinnten Upstream-Revision geladen und per SHA-256 geprüft. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin **kein lokales Offline-Paket** in HalDo. PR #99 ist offen und Draft; die Änderungen sind nicht auf `main` veröffentlicht.
 
 ## 1. Was tatsächlich in der Quelle liegt
 
@@ -168,3 +168,46 @@ Die männliche `integumentary`-Gruppe enthält insgesamt fünf Meshes (Skin, Eye
 Noch offen sind insbesondere: der sichtbare und geometrisch ausgerichtete HalDo-Nachweis der vorhandenen Ganzkörper-Hautoberflächen, durchgängige Schichten für Faszien/Unterhaut/tiefe Muskulatur, fachlich abgenommene Gelenk-/Knorpel-/Bandstrukturen, eine gemeinsame Ganzkörperdarstellung innerhalb jeder Edition, Offline-Paketierung, mobile Speicher-/Performanceprüfungen, altersgerechte Kinder-/Säuglingsmodelle sowie die getrennte persönliche HalDo-Gesicht/Avatar-Ebene. Ein Porträt wird nicht als anatomischer Körperscan behandelt.
 
 **Freigabegrenze:** Die Layer-Änderung bleibt bis zu erfolgreichem Chromium-Nachweis offen. PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Keine Vollständigkeits- oder medizinische Freigabe.
+
+
+## 9. Chromium-Nachweis einer gemeinsamen männlichen Körper-Assembly – 09.12.2026
+
+**Ergebnis im PR-Zweig:** Der Browser-Test für den integrierten Human-Atlas-Viewer hat den gemeinsamen Aufbau aller 15 männlichen Quellsysteme bestanden.
+
+- Human-Atlas-Workflow: Run `48288006381`, Job `148247725949`.
+- A–Z-/Anatomie-Integrationsworkflow: Run `48288006259`, Job `148247725855`.
+- Beide Browser-Protokolle melden `HalDo 3D Anatomy browser: 27/27 checks passed.`
+- Beide Protokolle enthalten ausdrücklich: `PASS One assembled male body: all 15 pinned systems coexist; skin, skeleton, muscles and organs keep identity layer transforms, source bounds and independent visibility.`
+
+Die Abnahme prüft gleichzeitig:
+
+1. Exakt 15 geladene und sichtbare Layer der männlichen Edition; die Systemliste enthält alle 15 im gepinnten Manifest.
+2. Dieselbe Editions-/Revisions-/Manifest-Identität für die Assembly: `male|5bb5713aab18d7fe9380c3339eb09f173491ea06|…/atlas.json`.
+3. Unveränderte lokale Layer-Transformationen für integumentary, skeletal, muscular und cardiac: Position `[0,0,0]`, Rotation `[0,0,0]`, Skalierung `[1,1,1]`.
+4. Manifestgestützte Layer-Meshzahlen: Haut 5, Skelett 296, Muskulatur 402 und cardiac 23; außerdem geometrische Quellraumgrenzen. Die cardiac-Bounds liegen innerhalb der geprüften Haut- und Skelett-Bounds.
+5. Die echte Ganzkörper-Hautoberfläche `FJ2810 / Skin / FMA7163` ist in der gemeinsamen Assembly auffindbar und auswählbar. Nach „Alle anzeigen“ bleiben alle 15 Layer vorhanden und sichtbar.
+
+**Wichtige Präzisierung zum Koordinatenstatus:** Die verwendete `atlasSourceFrameKey` ist eine von HalDo gebildete Identitätskennung aus Edition, gepinnter Quellrevision und Manifest-URL. Sie verhindert, dass Systeme verschiedener Editionen oder Quellmanifeste in derselben Assembly vermischt werden. Das gepinnte Quellmanifest liefert kein explizites `coordinateFrame`-Objekt. Die Kennung ist daher kein unabhängiger Nachweis einer anatomisch zertifizierten Registrierung. Die geprüften Bounds und Identitätstransformationen sind geometrische Quellraum-Diagnostik; sie ersetzen weder eine fachliche anatomische Überprüfung noch die Validierung von Achsen, Händigkeit, Gelenkpassung oder klinischer Maßhaltigkeit.
+
+Der Test belegt den gemeinsamen Render-/Layer-Verbund in der männlichen Referenzedition. Er belegt weder ein vollständiges unabhängiges weibliches Präparat noch eine Kreuzregistrierung zwischen Human-Atlas und der separaten lokalen 179-GLB-Knochenreferenz. Die 30 Quell-Chunks sind weiterhin kein lokales Offline-Paket in HalDo.
+
+## 10. Ein-Klick-Aufbau des männlichen Referenzprofils – Kandidatenstand 09.12.2026
+
+Nach dem bestandenen 15-Layer-Browsernachweis wurde im PR-Zweig ein sequenzieller Profil-Aufbau ergänzt:
+
+- Ein expliziter Klick lädt die 15 männlichen Quellsysteme nacheinander; es erfolgt kein Ganzkörper-Download beim Start des Betriebssystems.
+- Der Fortschritt wird als Systemzähler dargestellt. Edition, Systemauswahl und Einzel-Ladeaktion werden während des Profilaufbaus gesperrt.
+- Der Vorgang kann abgebrochen werden. Ein Abbruch oder Quellfehler hinterlässt einen als unvollständig markierten Teilstand; die UI darf keinen vollständigen Erfolg melden.
+- Bereits vorhandene Layer werden nur wiederverwendet, wenn Edition und gepinnter Source-Frame-Key übereinstimmen und ihre tatsächliche Mesh-Mitgliedschaft vollständig ist.
+- Die Hautgruppe `integumentary` wird zuletzt geladen, damit die Ganzkörper-Hautoberfläche nach einem erfolgreichen Aufbau direkt über ihre Quell-ID gesucht werden kann.
+- Vor der Erfolgsmeldung prüft die Routine, dass alle 15 erwarteten Layer derselben Edition vorhanden sind, die Layer-Mesh-Mitgliedschaften vollständig sind und keine zusätzlichen Layer in der Assembly verblieben sind.
+
+**Abnahmestatus des neuen Ein-Klick-Ablaufs:** Die Implementierung und eine aktualisierte Chromium-Regression sind im PR-Zweig vorhanden. Diese neue UI-Routine ist mit dem aktuellen Commit noch nicht durch einen erneuten CI-Lauf bestätigt. Der bereits bestandene 27/27-Test oben prüfte den vorherigen manuellen System-Ladeablauf und darf nicht als Test des neuen Profilknopfs ausgegeben werden.
+
+**Nächste Sperren vor Freigabe:**
+1. Die frische Chromium-Regression muss den Ein-Klick-Aufbau erfolgreich abschließen und die 15 exakten Manifest-Meshzahlen nachweisen.
+2. Zusätzlich ist ein Kaltstart-Test ohne bereits vorgeladene Systeme erforderlich; der aktuelle Integrationsablauf kann vorhandene, zuvor separat getestete Layer wiederverwenden.
+3. Danach folgen Browser-Speicher-, GPU-/Draw-Call- und Frame-Time-Prüfungen für den gleichzeitigen Betrieb aller 2.234 männlichen Quell-Meshes. Ein erfolgreicher Ladeablauf allein ist kein ausreichender Nachweis für flüssige Darstellung auf Mobilgeräten.
+4. Eine separate weibliche Profilroutine darf Herkunftsgruppen `borrowed`, `donor-muscle` und `pregnancy` nicht zusammenfassen und muss die bekannten Abdeckungsgrenzen sichtbar halten.
+
+**Freigabegrenze:** PR #99 bleibt Draft und nicht auf `main` veröffentlicht. Der Ein-Klick-Profilaufbau bleibt bis zum bestandenen frischen Browser- und Performance-Nachweis ein Kandidatenstand.
