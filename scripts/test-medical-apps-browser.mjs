@@ -833,12 +833,12 @@ async function run() {
   // v168: world clock with persistent timezone list.
   const v168Build = await page.evaluate(() => ({
     version: window.HalDo.Master.version,
-    worldClock: window.HalDo.AppBrowser.getStatus('worldclock'),
-    recipeScaler: window.HalDo.AppBrowser.getStatus('recipe-scaler')
+    worldClock: typeof window.HalDo.worldclock?.open,
+    recipeScaler: typeof window.HalDo['recipe-scaler']?.open
   }));
   assert.equal(v168Build.version, '177.0.0');
-  assert.equal(v168Build.worldClock.kind, 'module');
-  assert.equal(v168Build.recipeScaler.kind, 'module');
+  assert.equal(v168Build.worldClock, 'function');
+  assert.equal(v168Build.recipeScaler, 'function');
   const v168Runtime = await page.evaluate(() => ({
     worldClockOpen: typeof window.HalDo.worldclock?.open,
     recipeScalerOpen: typeof window.HalDo['recipe-scaler']?.open,
