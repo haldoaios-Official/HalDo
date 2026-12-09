@@ -10796,7 +10796,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const rec=new Recognition();state.recognition=rec;rec.lang=readPrefs().language||'de-DE';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
       const transcriptNode=document.querySelector('#haldoVoiceHub [data-hv-interim]');
       rec.onstart=()=>{setState('listening');if(transcriptNode)transcriptNode.textContent='Ich höre zu …';};
-      rec.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalText+=t;else interim+=t;}if(transcriptNode)transcriptNode.textContent=finalText||interim||'Ich höre zu …';if(finalText)processTranscript(finalText);};
+      rec.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalText+=t;else interim+=t;}if(transcriptNode)transcriptNode.textContent=finalText||interim||'Ich höre zu …';if(finalText){if(H.VoiceHub&&typeof H.VoiceHub.process==='function')H.VoiceHub.process(finalText,{source:'speech'});else processTranscript(finalText);}};
       rec.onerror=e=>{setState('idle');if(e.error!=='no-speech'&&e.error!=='aborted')toast('Mikrofon/Spracherkennung: '+e.error,'error');};
       rec.onend=()=>{if(state.mode==='listening')setState('idle');if(state.recognition===rec)state.recognition=null;};
       rec.start();return true;
@@ -10841,7 +10841,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(b.hasAttribute('data-hv-read')){const ctx=updateContext();const text=getWindowText(ctx.window);announce('Ich lese '+ctx.title+' vor.');speak(text);return;}
       if(b.hasAttribute('data-hv-stop')){stopListening();stopSpeaking();announce('Sprachsteuerung und Vorlesen gestoppt.');return;}
       if(b.hasAttribute('data-hv-save')){const p=readPrefs();p.language=dock.querySelector('[data-hv-language]').value;p.voiceURI=dock.querySelector('[data-hv-voice]').value;p.rate=Number(dock.querySelector('[data-hv-rate]').value);p.autoSpeak=dock.querySelector('[data-hv-autospeak]').checked;writePrefs(p);fillVoiceOptions();toast('HalDo-Stimmeinstellungen gespeichert.','success');return;}
-      if(b.hasAttribute('data-hv-send')){const val=dock.querySelector('[data-hv-input]').value.trim();if(val)await processTranscript(val);return;}
+      if(b.hasAttribute('data-hv-send')){const val=dock.querySelector('[data-hv-input]').value.trim();if(val)await H.VoiceHub.process(val,{source:'text'});return;}
     });
     dock.querySelector('[data-hv-input]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dock.querySelector('[data-hv-send]').click();}});
     dock.querySelector('[data-hv-language]').addEventListener('change',e=>{const p=readPrefs();p.language=e.target.value;writePrefs(p);fillVoiceOptions();});
