@@ -158,6 +158,18 @@ try{
   assert.match(speechRoute.reply,/Jarvis-Systemstatus/);
   pass('Auch echte finale Spracheingaben werden einmal an Jarvis übergeben und gleichzeitig als finales Transkript an Voice-Core-Abonnenten verteilt.');
 
+  const concurrentRoute=await page.evaluate(async()=>{
+    const H=window.HalDo;
+    const results=await Promise.all([
+      H.VoiceHub.process('Systemstatus'),
+      H.VoiceHub.process('Erkläre bitte Quantenphysik.')
+    ]);
+    return {local:results[0],fallback:results[1]};
+  });
+  assert.match(concurrentRoute.local,/Jarvis-Systemstatus/);
+  assert.match(concurrentRoute.fallback,/Ich habe dich verstanden/);
+  pass('Parallele lokale und freie Befehle behalten unabhängig voneinander den Jarvis-Routingpfad und den markierten Voice-Hub-Rückfall.');
+
   const voiceCoreTts=await page.evaluate(async()=>{
     const H=window.HalDo;
     const original=H.VoiceHub.speak;
