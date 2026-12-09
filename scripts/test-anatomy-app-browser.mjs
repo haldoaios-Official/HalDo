@@ -407,8 +407,8 @@ try {
   // counts are pinned to atlas.json at HUMAN_ATLAS_SOURCE_REVISION.
   const remainingMaleSystems = [
     ['arterial', 639], ['connective', 40], ['endocrine', 4],
-    ['integumentary', 5], ['lymphatic', 3], ['muscular', 402],
-    ['reproductive', 12], ['venous', 404]
+    ['lymphatic', 3], ['muscular', 402], ['reproductive', 12],
+    ['venous', 404], ['integumentary', 5]
   ];
   for (const [systemId, expectedParts] of remainingMaleSystems) {
     await systemSelect.selectOption(systemId);
@@ -427,6 +427,74 @@ try {
     assert.match(maleInfo, /SHA-256 verifiziert/);
     assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1);
   }
+
+  // Acceptance gate for one assembled male body: skin, skeleton, muscle and
+  // organ systems must coexist in the same pinned source edition, with no
+  // per-layer translation, rotation or scaling. This remains a geometric
+  // source-frame audit, not a medical/anatomical expert sign-off.
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
+    'All 15 male source-system layers must coexist in one Human-Atlas body assembly.');
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+    'All loaded male body-system layers must initially be visible together.');
+  const maleLayerSystems=(await root.getAttribute('data-atlas-layer-systems')||'').split(',');
+  for(const systemId of ['integumentary','skeletal','muscular','cardiac','digestive','respiratory','urinary','nervous','arterial','venous']) {
+    assert.ok(maleLayerSystems.includes(systemId),
+      'The assembled male body must retain its '+systemId+' source layer.');
+    assert.equal(await root.locator('[data-atlas-layer-toggle="'+systemId+'"]').isChecked(),true,
+      'The '+systemId+' layer must be visible in the assembled body.');
+  }
+  const maleSourceFrameKey=await root.getAttribute('data-atlas-source-frame-key');
+  assert.ok(maleSourceFrameKey?.startsWith('male|5bb5713aab18d7fe9380c3339eb09f173491ea06|'),
+    'Every male layer must share the same edition and pinned Human-Atlas source revision.');
+  assert.ok(maleSourceFrameKey.endsWith('/atlas.json'),
+    'The complete male assembly must be loaded from one pinned male source manifest.');
+  const maleLayerGeometry=await root.evaluate(element=>
+    JSON.parse(element.dataset.atlasLayerGeometryAudit||'{}'));
+  for(const [systemId,expectedParts] of Object.entries({
+    integumentary:5,skeletal:296,muscular:402,cardiac:23
+  })) {
+    assert.equal(maleLayerGeometry[systemId]?.partCount,expectedParts,
+      'The assembled '+systemId+' layer must contain its exact manifest-backed source mesh count.');
+    const transform=maleLayerGeometry[systemId]?.transform;
+    assert.deepEqual(transform?.position,[0,0,0],
+      'The '+systemId+' source layer must retain its unshifted source origin.');
+    assert.deepEqual(transform?.rotation,[0,0,0],
+      'The '+systemId+' source layer must not receive an independent rotation.');
+    assert.deepEqual(transform?.scale,[1,1,1],
+      'The '+systemId+' source layer must not receive an independent scale.');
+  }
+  const bodyBounds=Object.fromEntries(['integumentary','skeletal','muscular','cardiac']
+    .map(systemId=>[systemId,maleLayerGeometry[systemId].bounds]));
+  const extentY=box=>box.max[1]-box.min[1];
+  assert.ok(extentY(bodyBounds.integumentary)>1.72&&extentY(bodyBounds.integumentary)<1.74,
+    'The loaded male skin mesh must have the verified whole-body height bounds.');
+  assert.ok(extentY(bodyBounds.skeletal)>1.70&&extentY(bodyBounds.skeletal)<1.72,
+    'The loaded male skeleton must span the body height in the same source frame.');
+  assert.ok(extentY(bodyBounds.muscular)>1.60&&extentY(bodyBounds.muscular)<1.62,
+    'The loaded male muscle layer must retain its source-frame body extent.');
+  assert.ok(extentY(bodyBounds.cardiac)>.40&&extentY(bodyBounds.cardiac)<.42,
+    'The cardiac source layer must retain its local thoracic extent.');
+  for(const container of [bodyBounds.integumentary,bodyBounds.skeletal]) {
+    for(let axis=0;axis<3;axis++) {
+      assert.ok(bodyBounds.cardiac.min[axis]>=container.min[axis]-1e-5&&
+        bodyBounds.cardiac.max[axis]<=container.max[axis]+1e-5,
+        'Cardiac bounds must remain inside both the skin and skeleton source-frame envelopes.');
+    }
+  }
+  await root.locator('[data-atlas-structure-search]').fill('FJ2810');
+  assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 5 Strukturen/);
+  const fullBodySkinPart=root.locator('[data-atlas-part-select="FJ2810"]');
+  assert.equal(await fullBodySkinPart.count(),1,
+    'The real full-body skin source mesh FJ2810 must be selectable inside the assembled profile.');
+  await fullBodySkinPart.click();
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
+    /Ausgewählt: Skin · Quell-ID: FJ2810/);
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
+    'Restoring the selected skin layer must not remove any of the other body systems.');
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+    'Show-all must restore every layer after the skin inspection.');
+  console.log('PASS One assembled male body: all 15 pinned systems coexist; skin, skeleton, muscles and organs keep identity layer transforms, source bounds and independent visibility.');
 
   await editionSelect.selectOption('female');
   await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
