@@ -606,6 +606,7 @@ try {
   const offlineAtlasRoute='https://raw.githubusercontent.com/slorksmo/Human-Atlas/**';
   await page.route(offlineAtlasRoute,route=>route.abort('internetdisconnected'));
   await editionSelect.selectOption('male');
+  await page.waitForFunction(()=>document.querySelectorAll('.hdx-root [data-human-atlas-system] option').length===15,null,{timeout:15000});
   await systemSelect.locator('option[value="urinary"]').waitFor({state:'attached',timeout:15000});
   await systemSelect.selectOption('urinary');
   await root.locator('[data-human-atlas-system-load]').click();
