@@ -387,6 +387,24 @@ try{
   assert.ok(wholeMeshBounds&&wholeMeshBounds.min.length===3&&wholeMeshBounds.max.length===3,
    'The full decoded tibia must expose finite common-source-frame bounds on '+side+'.');
   assert.ok(wholeMeshBounds.min.every(Number.isFinite)&&wholeMeshBounds.max.every(Number.isFinite));
+  const wholeMeshVertices=side==='left'?tibiaBoundaryPair.leftSourceFrameVertices:tibiaBoundaryPair.rightSourceFrameVertices;
+  const wholeMeshTriangles=side==='left'?tibiaBoundaryPair.leftSourceTriangles:tibiaBoundaryPair.rightSourceTriangles;
+  assert.ok(Array.isArray(wholeMeshVertices)&&wholeMeshVertices.length===337,
+   'The complete decoded tibia POSITION cloud must be retained for contextual review on '+side+'.');
+  assert.ok(Array.isArray(wholeMeshTriangles)&&wholeMeshTriangles.length>0,
+   'The complete decoded tibia triangle index list must be retained on '+side+'.');
+  assert.ok(wholeMeshVertices.every(point=>Array.isArray(point)&&point.length===3&&point.every(Number.isFinite)));
+  assert.ok(wholeMeshTriangles.every(triangle=>Number.isInteger(triangle.triangleIndex)&&
+   Array.isArray(triangle.positionIndices)&&triangle.positionIndices.length===3&&
+   triangle.positionIndices.every(index=>Number.isInteger(index)&&index>=0&&index<wholeMeshVertices.length)));
+  const decodedMin=[Infinity,Infinity,Infinity],decodedMax=[-Infinity,-Infinity,-Infinity];
+  wholeMeshVertices.forEach(point=>point.forEach((value,axis)=>{
+   decodedMin[axis]=Math.min(decodedMin[axis],value);decodedMax[axis]=Math.max(decodedMax[axis],value);
+  }));
+  assert.deepEqual(wholeMeshBounds.min,decodedMin,
+   'The exported whole-tibia minimum bounds must be independently recomputed from all 337 runtime vertices on '+side+'.');
+  assert.deepEqual(wholeMeshBounds.max,decodedMax,
+   'The exported whole-tibia maximum bounds must be independently recomputed from all 337 runtime vertices on '+side+'.');
   const wholeMeshHeight=wholeMeshBounds.max[1]-wholeMeshBounds.min[1];
   const componentLowFraction=(component.boundsSourceFrameM.min[1]-wholeMeshBounds.min[1])/wholeMeshHeight;
   const componentHighFraction=(component.boundsSourceFrameM.max[1]-wholeMeshBounds.min[1])/wholeMeshHeight;
