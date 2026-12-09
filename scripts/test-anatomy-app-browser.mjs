@@ -527,12 +527,17 @@ try {
   }
   await root.locator('[data-atlas-structure-search]').fill('FJ2810');
   assert.match(await root.locator('[data-atlas-structure-count]').innerText(),/1 Treffer von 5 Strukturen/);
-  const fullBodySkinPart=root.locator('[data-atlas-part-select="FJ2810"]');
+  const fullBodySkinPart=root.locator('[data-atlas-part-isolate="FJ2810"]');
   assert.equal(await fullBodySkinPart.count(),1,
-    'The real full-body skin source mesh FJ2810 must be selectable inside the assembled profile.');
+    'The real full-body skin source mesh FJ2810 must be independently isolatable inside the assembled profile.');
   await fullBodySkinPart.click();
   assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),
-    /Ausgewählt: Skin · Quell-ID: FJ2810/);
+    /Isoliert: Skin · Quell-ID: FJ2810/);
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+    'Isolating the male full-body skin must leave only its source layer visible.');
+  await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+    'Restoring the male full-body skin must re-show all 15 system layers.');
 
   // The male profile builder leaves integumentary as the active structure list.
   // Switch the active list to the already loaded connective group before
@@ -866,13 +871,21 @@ try {
   assert.match(await root.locator('[data-model-info]').innerText(),/Weibliches Referenz-Basisprofil/);
   assert.match(await root.locator('[data-model-info]').innerText(),/männlich abgeleitete Knochen/);
   assert.match(await root.locator('[data-model-info]').innerText(),/weibliche Spender-Meshes/);
+  const femaleExtentY=box=>box.max[1]-box.min[1];
+  assert.ok(femaleExtentY(femaleLayerGeometry.integumentary?.bounds)>1.65&&
+    femaleExtentY(femaleLayerGeometry.integumentary?.bounds)<1.67,
+    'Female HRA full-body skin must retain its approximately 1.658 m source-frame extent inside the 17-group profile.');
   await root.locator('[data-atlas-structure-search]').fill('HRAF0003');
-  const femaleSkinPart=root.locator('[data-atlas-part-select="HRAF0003"]');
+  const femaleSkinPart=root.locator('[data-atlas-part-isolate="HRAF0003"]');
   assert.equal(await femaleSkinPart.count(),1,
-    'The female full-body skin mesh HRAF0003 must remain independently selectable.');
+    'The female full-body skin mesh HRAF0003 must remain independently isolatable.');
   await femaleSkinPart.click();
-  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Skin.*HRAF0003/);
+  assert.match(await root.locator('[data-atlas-selected-structure]').innerText(),/Isoliert: .*HRAF0003/);
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+    'Isolating the female full-body skin must leave only its source layer visible.');
   await root.locator('[data-atlas-show-all]').click();
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+    'Restoring the female full-body skin must re-show all 17 base profile layers.');
 
   // Three HRA subcutaneous adipose meshes are regional abdominal samples,
   // not a continuous whole-body hypodermis. Prove each real ID is selectable
