@@ -10796,7 +10796,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const rec=new Recognition();state.recognition=rec;rec.lang=readPrefs().language||'de-DE';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
       const transcriptNode=document.querySelector('#haldoVoiceHub [data-hv-interim]');
       rec.onstart=()=>{setState('listening');if(transcriptNode)transcriptNode.textContent='Ich höre zu …';};
-      rec.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalText+=t;else interim+=t;}if(transcriptNode)transcriptNode.textContent=finalText||interim||'Ich höre zu …';if(finalText){if(H.VoiceHub&&typeof H.VoiceHub.process==='function')H.VoiceHub.process(finalText,{source:'speech'});else processTranscript(finalText);}};
+      rec.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalText+=t;else interim+=t;}if(transcriptNode)transcriptNode.textContent=finalText||interim||'Ich höre zu …';if(finalText){if(state.dictation)processTranscript(finalText);else if(H.VoiceHub&&typeof H.VoiceHub.process==='function')H.VoiceHub.process(finalText,{source:'speech'});else processTranscript(finalText);}};
       rec.onerror=e=>{setState('idle');if(e.error!=='no-speech'&&e.error!=='aborted')toast('Mikrofon/Spracherkennung: '+e.error,'error');};
       rec.onend=()=>{if(state.mode==='listening')setState('idle');if(state.recognition===rec)state.recognition=null;};
       rec.start();return true;
