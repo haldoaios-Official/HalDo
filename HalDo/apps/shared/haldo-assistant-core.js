@@ -446,8 +446,8 @@
     installLanguageVoiceStudioAdapter();
     installDomLanguageSync();
     syncingLanguage = true;
-    syncLegacyPreferences(currentLanguage);
-    safeStoreSet(STORE_KEY, { language:currentLanguage, source:'migration' });
+    var canonicalLanguageSaved = safeStoreSet(STORE_KEY, { language:currentLanguage, source:'migration' });
+    compatibilitySynced = canonicalLanguageSaved && syncLegacyPreferences(currentLanguage);
     if (H.VoiceCore && typeof H.VoiceCore.setConfig === 'function') {
       try { H.VoiceCore.setConfig({ language:currentLanguage }); } catch (_) {}
     }
