@@ -55,9 +55,25 @@ try{
   assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true});
   pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
 
-  const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
-  assert.equal(registryCount,91,'Jarvis must be included exactly once in the current 91-app branch inventory with Gallery.');
-  pass('Die Live-Registry enthält 91 eindeutige Apps einschließlich Jarvis und Foto-Galerie.');
+  const registryState=await page.evaluate(()=>{
+    const entries=window.HalDo.Registry.featured;
+    const ids=entries.map(item=>String(item&&item.id||'')).filter(Boolean);
+    return {
+      count:entries.length,
+      uniqueCount:new Set(ids).size,
+      fitnessCount:ids.filter(id=>id==='fitness').length,
+      jarvisCount:ids.filter(id=>id==='jarvis').length,
+      galleryCount:ids.filter(id=>id==='gallery').length
+    };
+  });
+  assert.deepEqual(registryState,{
+    count:92,
+    uniqueCount:92,
+    fitnessCount:1,
+    jarvisCount:1,
+    galleryCount:1
+  },'The Fitness branch inventory must contain 92 unique apps with exactly one Fitness, Jarvis and Gallery entry.');
+  pass('Die Live-Registry enthält 92 eindeutige Apps einschließlich genau einer Fitness-, Jarvis- und Foto-Galerie-App.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
   const welcome=page.locator('#haldo-v161-welcome');
