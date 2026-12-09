@@ -131,7 +131,7 @@ try {
       // Its independent haldo_photo_v6 record is checked below and must remain untouched.
       assert.equal(Object.prototype.hasOwnProperty.call(state,"groqKey"),false,
         filename+": the legacy Groq key must be removed from persisted state.");
-      assert.equal(state.breathOn,true,
+      assert.equal(state.talkingOn,true,
         filename+": existing avatar preferences must survive.");
       const legacyPhoto=await page.evaluate(()=>JSON.parse(localStorage.getItem("haldo_photo_v6")||"{}"));
       assert.equal(legacyPhoto.photoData,photo,
