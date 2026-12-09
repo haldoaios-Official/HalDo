@@ -180,7 +180,7 @@ try{
  const boundaryToggle=root.locator('[data-hsa-boundary-components]');
  assert.equal(await boundaryToggle.isDisabled(),false,
   'The boundary overlay must unlock only after the runtime GLB coordinate verifier succeeds. Runtime diagnostic: '+(await root.getAttribute('data-hsa-boundary-component-runtime-failure')||'none'));
- assert.equal(await root.getAttribute('data-hsa-boundary-component-evidence-sha'),'1bf426d54a96b65e69f965cd1599715c1412470b',
+ assert.equal(await root.getAttribute('data-hsa-boundary-component-evidence-sha'),'4bfff0ce3e990dfd0ac47e6bbe58e494eadcfcfd',
   'The runtime overlay must verify the exact Git-blob-pinned coordinate evidence manifest.');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-count'),'4');
  assert.equal(await root.getAttribute('data-hsa-boundary-component-verified-vertices'),'123');
