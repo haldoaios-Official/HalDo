@@ -18,6 +18,7 @@ on:
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'project-catalog.json'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
@@ -31,6 +32,7 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-documents-pro-indexeddb.mjs'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -45,6 +47,8 @@ on:
       - 'index.html'
       - 'HALDO_MASTERPLAN.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
+      - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
+      - 'scripts/test-documents-pro-indexeddb.mjs'
       - 'scripts/test-app-inventory-audit.mjs'
       - 'scripts/test-system-center-main.mjs'
       - 'scripts/test-safe-math-engine.mjs'
@@ -63,6 +67,7 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-documents-pro-indexeddb.mjs'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -145,6 +150,8 @@ jobs:
         run: node --check HalDo/apps/gallery/haldo-gallery.js
       - name: Run HalDo Gallery image import and persistence browser test
         run: node scripts/test-gallery-browser.mjs
+      - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
+        run: node scripts/test-documents-pro-indexeddb.mjs
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
         if: github.event_name == 'push'
         run: node scripts/test-anatomy-pages.mjs
