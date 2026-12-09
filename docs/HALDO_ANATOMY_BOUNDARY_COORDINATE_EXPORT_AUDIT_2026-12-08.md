@@ -19,14 +19,14 @@ All four candidate neighbourhoods emitted source-coordinate evidence.
 
 | Candidate | Source mesh / triangle | Focus edge | Boundary component | Edges / vertices | Incident triangles | Length |
 |---|---|---|---|---:|---:|---:|
-| Left proximal tibiofibular | `left_tibia` / 307 | edge 2, boundary | closed loop | 17 / 17 | 17 | 0.144306196 m |
-| Right proximal tibiofibular | `right_tibia` / 307 | edge 2, boundary | closed loop | 17 / 17 | 17 | 0.144306196 m |
+| Left distal-end tibia boundary candidate | `left_tibia` / 307 | edge 2, boundary | closed loop | 17 / 17 | 17 | 0.144306196 m |
+| Right distal-end tibia boundary candidate | `right_tibia` / 307 | edge 2, boundary | closed loop | 17 / 17 | 17 | 0.144306196 m |
 | Left ankle | `left_talus` / 950 | edge 0, two-manifold | adjacent one-ring closed loop | 50 / 50 | 47 | 0.161616352 m |
 | Right ankle | `right_talus` / 819 | edge 1, two-manifold | adjacent one-ring closed loop | 39 / 39 | 38 | 0.117237624 m |
 
 The two ankle focus edges themselves are two-manifold; their one-ring neighbourhoods contain separate boundary components. This distinction is preserved in the diagnostic output.
 
-### Source-frame bounds (meters)
+### Source-frame bounds (meters; unclassified boundary candidates)
 
 | Candidate | Minimum XYZ | Maximum XYZ |
 |---|---|---|
@@ -62,8 +62,12 @@ The GLB meter unit declaration is format-unit evidence only. It does not indepen
 
 All 36 candidate anatomical landmark coordinates remain empty and expert-review-blocked. No source geometry, solver coordinate, model transform or registration was changed or applied. The skull source frame remains isolated where registration is unproven.
 
-## Next required step
+## Correction and next required step — 2026-12-09
 
-Render these exact source-frame edge coordinates as a diagnostic overlay in the anatomy viewer, with source mesh, primitive, triangle and POSITION indices available for inspection. Keep overlays clearly labelled as **unclassified mesh boundaries**. Only after visual inspection and independent anatomical review may any surface receive an anatomical designation.
+The earlier **proximal** wording for the two tibia candidates is withdrawn. The current PR #99 Chromium evidence uses the candidate IDs `left-distal-tibia-fibula-region-candidate` and `right-distal-tibia-fibula-region-candidate`. The isolated-tibia screenshot places the 17-point loop at the distal end of the tibia in the assembled viewer orientation. Until independent anatomical review, use only **distal-end tibia boundary candidate**; do not call it a confirmed tibiofibular joint surface or articular margin.
+
+The full-mesh bilateral audit identifies **seven closed boundary components per tibia**, comprising 160 boundary edges per side. The selected candidate is component index 4 on each side and contains 17 edges / 17 vertices. The remaining six loops on each tibia are not yet coordinate-exported and regionally classified in this report. The left/right 337-position meshes are exact reflections across the viewer sagittal x=0 plane (zero measured residual); because the source left-side asset is marked as mirrored from the right, this is a source-construction correspondence, not independent evidence of natural bilateral anatomical variation.
+
+**Next:** enumerate all seven boundary components on each tibia from the decoded runtime GLB primitive; export each component's POSITION indices, source-frame XYZ bounds, incident triangles, edge/vertex counts and closure/degree checks; then inspect each component in the viewer to locate the proximal knee-end candidates separately from distal-end candidates. Preserve all original coordinates and transforms. Keep every loop labelled **unclassified mesh boundary** until independently reviewed.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
