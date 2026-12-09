@@ -33,8 +33,9 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Jarvis&&typeof window.HalDo.Jarvis.open==='function'),null,{timeout:30000});
-  pass('HalDo Jarvis-Modul wird nach den gemeinsamen HalDo-Diensten geladen.');
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Jarvis&&typeof window.HalDo.Jarvis.open==='function'&&
+    window.HalDo.AssistantCore&&window.HalDo.AssistantCore.isReady()),null,{timeout:30000});
+  pass('HalDo Jarvis-Modul und der gemeinsame Assistant Core werden vollständig initialisiert.');
 
   const firstWelcome=page.locator('#haldo-v161-welcome');
   if(await firstWelcome.count()){
@@ -49,15 +50,55 @@ try{
       route:H.SystemV157.routes().includes('jarvis'),
       handler:typeof H.Jarvis.open==='function',
       voiceHub:typeof H.VoiceHub?.process==='function',
+      assistantCore:typeof H.AssistantCore?.process==='function'&&typeof H.AssistantCore?.getSnapshot==='function',
       skillApi:typeof H.Jarvis.registerSkill==='function'&&typeof H.Jarvis.runSkill==='function'
     };
   });
-  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,skillApi:true});
-  pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
+  assert.deepEqual(contract,{registry:true,category:true,route:true,handler:true,voiceHub:true,assistantCore:true,skillApi:true});
+  pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API, Voice Hub und gemeinsamer Assistant Core sind verbunden.');
 
   const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
   assert.equal(registryCount,91,'Jarvis must be included exactly once in the current 91-app branch inventory with Gallery.');
   pass('Die Live-Registry enthält 91 eindeutige Apps einschließlich Jarvis und Foto-Galerie.');
+
+  const assistantSnapshot=await page.evaluate(()=>window.HalDo.AssistantCore.getSnapshot());
+  assert.equal(assistantSnapshot.language.available,40,'The common Assistant Core must expose all 40 supported language locales.');
+  for(const name of ['voiceHub','jarvis','livingAvatar','voiceCore','languageVoiceStudio']){
+    assert.equal(assistantSnapshot.integrations[name],true,'The shared Assistant Core must detect '+name+' as connected.');
+  }
+  pass('Der gemeinsame Assistant Core erkennt 40 Sprachprofile und die zentralen Jarvis-, Voice-, Avatar- und Sprachstudio-Schnittstellen.');
+
+  const languageSync=await page.evaluate(()=>{
+    const H=window.HalDo;
+    const changed=H.AssistantCore.setLanguage('ckb-IQ',{source:'ci-language-sync'});
+    const result={
+      changed:changed.ok,
+      count:changed.languageCount,
+      locale:H.AssistantCore.getLanguage(),
+      voiceHub:H.Store.get('haldo_universal_voicehub_v1',{}).language,
+      jarvis:H.Store.get('jarvis_v1_preferences',{}).language,
+      avatar:H.Store.get('master150_avatar_prefs_v1',{}).language,
+      voiceCore:H.VoiceCore.getConfig().language,
+      selector:document.querySelector('#haldoVoiceHub [data-hv-language]')?.value||'',
+      optionCount:document.querySelectorAll('#haldoVoiceHub [data-hv-language] option').length,
+      htmlLang:document.documentElement.lang,
+      htmlDir:document.documentElement.dir
+    };
+    const restored=H.AssistantCore.setLanguage('de-DE',{source:'ci-language-restore'});
+    result.restored=restored.ok&&H.AssistantCore.getLanguage()==='de-DE';
+    return result;
+  });
+  assert.deepEqual(languageSync,{
+    changed:true,count:40,locale:'ckb-IQ',voiceHub:'ckb-IQ',jarvis:'ckb-IQ',avatar:'ckb-IQ',
+    voiceCore:'ckb-IQ',selector:'ckb-IQ',optionCount:40,htmlLang:'ckb-IQ',htmlDir:'rtl',restored:true
+  });
+  pass('Eine gemeinsame Sprachwahl synchronisiert 40 Optionen, Jarvis, Avatar, Voice Core und Voice Hub; Sorani setzt RTL korrekt.');
+
+  const fallbackReply=await page.evaluate(()=>window.HalDo.AssistantCore.process('Bitte erkläre mir einen kurzen allgemeinen Begriff.'));
+  assert.equal(typeof fallbackReply,'string');
+  assert.match(fallbackReply,/Ich habe dich verstanden|Voice Hub|KI-Antworten/,
+    'An unknown local command must reach the original Voice Hub fallback once without recursive Jarvis routing.');
+  pass('Unbekannte Jarvis-Texte erreichen einmalig den ursprünglichen Voice-Hub-Fallback; keine Jarvis/Voice-Endlosschleife.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
   const welcome=page.locator('#haldo-v161-welcome');
