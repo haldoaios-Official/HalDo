@@ -852,8 +852,8 @@ try {
     'The cold-start profile must assemble all 15 source-system layers.');
   assert.equal(await coldRoot.getAttribute('data-atlas-layer-visible-count'),'15',
     'Every cold-start source-system layer must be visible after successful assembly.');
-  assert.equal(await coldRoot.getAttribute('data-atlas-source-frame-key')?.startsWith(
-    'male|5bb5713aab18d7fe9380c3339eb09f173491ea06|'),true,
+  assert.ok((await coldRoot.getAttribute('data-atlas-source-frame-key'))?.startsWith(
+    'male|5bb5713aab18d7fe9380c3339eb09f173491ea06|'),
     'The cold-start profile must retain the exact pinned male source revision.');
   const coldLayerGeometry=await coldRoot.evaluate(element=>
     JSON.parse(element.dataset.atlasLayerGeometryAudit||'{}'));
