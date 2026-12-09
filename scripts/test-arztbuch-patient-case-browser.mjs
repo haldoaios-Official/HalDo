@@ -39,20 +39,19 @@ try{
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Arztbuch&&typeof window.HalDo.Arztbuch.open==='function'),null,{timeout:30000});
 
-  const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.first().waitFor({state:'visible',timeout:10000});
-    await welcome.first().click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
-  // Wait for the shared welcome API to finish booting, then close any late
-  // system-start overlay before opening the dedicated Arztbuch window.
+  // The global welcome is scheduled 260 ms after the page runtime loads.
+  // Wait for the real overlay instead of checking count() before that timer fires;
+  // otherwise close() can run too early and a late modal will cover the launcher.
+  const welcomeRoot=page.locator('#haldo-v161-welcome');
+  await welcomeRoot.waitFor({state:'visible',timeout:10000});
+  const welcomePrimary=welcomeRoot.locator('.h161-button').first();
+  await welcomePrimary.waitFor({state:'visible',timeout:5000});
+  await welcomePrimary.click();
+  await welcomeRoot.waitFor({state:'detached',timeout:10000});
   await page.waitForFunction(() => !!(
     window.HalDo && window.HalDo.WelcomeExperience &&
     typeof window.HalDo.WelcomeExperience.close === 'function'
   ), null, {timeout:15000});
-  await page.evaluate(() => window.HalDo.WelcomeExperience.close());
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
 
   const pinnedArztbuch=page.locator('[data-haldo-pinned-app="arztbuch"]');
   await pinnedArztbuch.waitFor({state:'visible',timeout:10000});
