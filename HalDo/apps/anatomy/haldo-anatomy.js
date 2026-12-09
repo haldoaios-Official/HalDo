@@ -101,21 +101,7 @@
         if(viewer.resizeHandler)window.removeEventListener('resize',viewer.resizeHandler);
         if(viewer.request && viewer.request.abort){try{viewer.request.abort();}catch(_){}}
         try{viewer.controls?.dispose();}catch(_){}
-        if(viewer.currentObject){
-          viewer.currentObject.traverse(obj=>{
-            if(obj.geometry)obj.geometry.dispose();
-            if(obj.material){
-              const materials=Array.isArray(obj.material)?obj.material:[obj.material];
-              materials.forEach(mat=>{
-                if(!mat)return;
-                for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){
-                  if(mat[key])mat[key].dispose?.();
-                }
-                mat.dispose?.();
-              });
-            }
-          });
-        }
+        if(viewer.currentObject)disposeObjectTree(viewer.currentObject);
         try{viewer.renderer?.dispose();viewer.renderer?.forceContextLoss?.();}catch(_){}
         viewer.renderer?.domElement?.remove();
         viewer=null;
@@ -206,7 +192,7 @@
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasSourceFrameKey:null,atlasActiveLayer:null,atlasParts:[],disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,requestRender:null,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasSourceFrameKey:null,atlasActiveLayer:null,atlasParts:[],disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -239,12 +225,13 @@
               const rw=Math.max(1,host.clientWidth),rh=Math.max(1,host.clientHeight);
               state.camera.aspect=rw/rh;state.camera.updateProjectionMatrix();
               state.renderer.setSize(rw,rh,false);
+              state.requestRender?.();
             };
             if('ResizeObserver'in window){state.resizeObserver=new ResizeObserver(resize);state.resizeObserver.observe(host);}
             else{state.resizeHandler=resize;window.addEventListener('resize',resize);}
-            const animate=()=>{
+            const renderFrame=()=>{
+              state.frame=0;
               if(state.disposed||!host.isConnected){cleanupViewer();return;}
-              state.frame=requestAnimationFrame(animate);
               state.controls?.update();
               state.renderer.render(state.scene,state.camera);
               // Publish read-only renderer counters for the anatomy acceptance
@@ -257,7 +244,13 @@
                 layerRoot.dataset.atlasGpuGeometries=String(info.memory.geometries||0);
               }
             };
-            animate();
+            const requestRender=()=>{
+              if(state.disposed||state.frame)return;
+              state.frame=requestAnimationFrame(renderFrame);
+            };
+            state.requestRender=requestRender;
+            state.controls?.addEventListener?.('change',requestRender);
+            requestRender();
             const select=root.querySelector('[data-model-select]');
             if(conceptFocus)loadAtlasConceptFocus(conceptFocus);
             else if(select)loadModel(select.value);
@@ -282,12 +275,25 @@
       }
       function disposeObjectTree(object){
         if(!object)return;
+        const geometries=new Set();
+        const materials=new Set();
+        const textures=new Set();
         object.traverse(child=>{
-          child.geometry?.dispose?.();
+          if(child.geometry&&!geometries.has(child.geometry)){
+            geometries.add(child.geometry);
+            child.geometry.dispose?.();
+          }
           if(child.material){
             (Array.isArray(child.material)?child.material:[child.material]).forEach(material=>{
-              if(!material)return;
-              for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']) material[key]?.dispose?.();
+              if(!material||materials.has(material))return;
+              materials.add(material);
+              for(const key of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap']){
+                const texture=material[key];
+                if(texture&&!textures.has(texture)){
+                  textures.add(texture);
+                  texture.dispose?.();
+                }
+              }
               material.dispose?.();
             });
           }
@@ -443,6 +449,7 @@
         layer.group.visible=!!visible;
         renderAtlasLayerPanel(state);
         setStatus((visible?'Eingeblendet: ':'Ausgeblendet: ')+system+' · '+state.atlasLayers.size+' geladene System-Layer.');
+        state.requestRender?.();
       }
       function renderAtlasStructureList(query=''){
         const state=viewer;
@@ -516,6 +523,7 @@
         const conceptParts=Array.isArray(concept?.elements)?concept.elements.length:0;
         if(selected)selected.textContent=(isolate?'Isoliert: ':'Ausgewählt: ')+entry.part.name+' · Quell-ID: '+entry.part.id+' · Quellkonzept-ID: '+entry.part.conceptId+' · Konzept: '+conceptName+' · Meshes im Konzept: '+conceptParts;
         renderAtlasConceptMembers(entry.part,concept);
+        state.requestRender?.();
       }
       function showAllAtlasParts(){
         const state=viewer;
@@ -531,6 +539,7 @@
         const conceptPanel=root.querySelector('[data-atlas-concept-members]');
         if(conceptPanel)conceptPanel.hidden=true;
         renderAtlasStructureList('');
+        state.requestRender?.();
       }
 
       async function loadAtlasConceptFocus(focus){
@@ -965,6 +974,7 @@
         v.camera.updateProjectionMatrix();
         if(v.controls){v.controls.target.set(0,0,0);v.controls.minDistance=Math.max(.2,distance*.18);v.controls.maxDistance=Math.max(20,distance*15);v.controls.update();}
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():new THREE.Vector3()};
+        v.requestRender?.();
       }
       function loadModel(url,objectUrl=false){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
