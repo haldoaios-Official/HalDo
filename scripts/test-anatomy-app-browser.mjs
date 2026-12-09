@@ -564,11 +564,62 @@ try {
     assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
       'Restoring '+partId+' must re-show all 15 male system layers.');
   }
+  // Explicit cartilage IDs are distributed across two real source systems.
+  // Load each group as the active list, then prove every cartilage mesh can be
+  // found by original ID, isolated in its source layer, and restored safely.
+  const maleCartilageGroups=[
+    ['skeletal',296,[
+      ['FJ2440','FMA9615'],['FJ2554','FMA59505'],['FJ2555','FMA59506'],
+      ['FJ2769','FMA9615'],['FJ2773','FMA55118'],['FJ2775','FMA55114'],
+      ['FJ2776','FMA55116'],['FJ2792','FMA55113'],['FJ2793','FMA55115'],
+      ['FJ2795','FMA55117'],['FJ2808','FMA55099'],['FJ3239','FMA8005'],
+      ['FJ3242','FMA8031'],['FJ3245','FMA8058'],['FJ3248','FMA8167'],
+      ['FJ3251','FMA8112'],['FJ3254','FMA8221'],['FJ3255','FMA8275'],
+      ['FJ3333','FMA7875'],['FJ3335','FMA7886'],['FJ3337','FMA7913'],
+      ['FJ3339','FMA7976'],['FJ3341','FMA8070'],['FJ3343','FMA8194'],
+      ['FJ3345','FMA8248']
+    ]],
+    ['respiratory',119,[
+      ['FJ2556','FMA59513'],['FJ2557','FMA59503'],['FJ2558','FMA59512']
+    ]]
+  ];
+  for(const [systemId,expectedCount,parts] of maleCartilageGroups){
+    await systemSelect.selectOption(systemId);
+    await root.locator('[data-human-atlas-system-load]').click();
+    await page.waitForFunction(() => {
+      const el=document.querySelector('.hdx-root [data-anatomy-status]');
+      return el&&/Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent||'');
+    },null,{timeout:120000});
+    assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
+    assert.match(await root.locator('[data-model-info]').innerText(),new RegExp('Human-Atlas male · '+systemId));
+    for(const [partId,conceptId] of parts){
+      await root.locator('[data-atlas-structure-search]').fill(partId);
+      assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+        new RegExp('1 Treffer von '+expectedCount+' Strukturen'));
+      const part=root.locator('[data-atlas-part-isolate]');
+      assert.equal(await part.count(),1,
+        'Male cartilage source mesh '+partId+' must be independently isolatable.');
+      await part.click();
+      const selected=await root.locator('[data-atlas-selected-structure]').innerText();
+      assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
+      assert.ok(selected.includes('Quellkonzept-ID: '+conceptId),
+        'Male cartilage '+partId+' must retain exact concept ID '+conceptId+'.');
+      assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1');
+      await root.locator('[data-atlas-show-all]').click();
+      assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15');
+    }
+  }
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
+    'Cartilage isolation and restoration must retain all 15 male system layers.');
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
+    'All male layers must be visible after cartilage source checks.');
+  console.log('PASS Male cartilage inventory: all 28 manifest IDs across skeletal and respiratory layers can be searched, isolated and restored.');
+
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'15',
     'Restoring the selected skin layer must not remove any of the other body systems.');
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'15',
     'Show-all must restore every layer after the skin inspection.');
-  console.log('PASS One assembled male body: all 15 pinned systems coexist; skin, skeleton, muscles and organs keep identity layer transforms, source bounds and independent visibility.');
+  console.log('PASS One assembled male body: all 15 pinned systems coexist; skin, connective fascia-related parts, cartilage, skeleton, muscles and organs retain identity layer transforms and source bounds.');
 
   await editionSelect.selectOption('female');
   await systemSelect.locator('option[value="borrowed"]').waitFor({state:'attached',timeout:15000});
@@ -769,8 +820,70 @@ try {
     assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
       'Restoring '+partId+' must re-show all 17 female base layers.');
   }
+  // The female HRA connective group contains 28 explicitly named knee
+  // structures. Search, isolate and restore each original source ID independently.
+  await systemSelect.selectOption('connective');
+  await root.locator('[data-human-atlas-system-load]').click();
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root [data-anatomy-status]');
+    return el&&/Human-Atlas-System sichtbar und interaktiv geladen|Human-Atlas-System konnte nicht geladen werden/.test(el.textContent||'');
+  },null,{timeout:120000});
+  assert.match(await status.innerText(),/Human-Atlas-System sichtbar und interaktiv geladen/);
+  assert.match(await root.locator('[data-model-info]').innerText(),/Human-Atlas female · connective/);
+  const femaleKneeParts=[
+    ['HRAF0904','HRA:right_tibial_collateral_ligament'],
+    ['HRAF0905','HRA:anterior_cruciate_ligament_of_knee_R'],
+    ['HRAF0906','HRA:posterior_cruciate_ligament_of_knee_R'],
+    ['HRAF0907','HRA:anterolateral_ligament_of_knee_R'],
+    ['HRAF0908','HRA:fibular_collateral_ligament_R'],
+    ['HRAF0909','HRA:patellar_ligament_R'],
+    ['HRAF0910','HRA:meniscus_R'],
+    ['HRAF0913','HRA:medial_perichondular_surface_R'],
+    ['HRAF0914','HRA:articular_cartilage_of_knee_R'],
+    ['HRAF0922','HRA:posterior_cruciate_enthesis_R'],
+    ['HRAF0923','HRA:anterior_cruciate_enthesis_R'],
+    ['HRAF0924','HRA:lateral_perichondular_surface_R'],
+    ['HRAF0925','HRA:lateral_epicondylar_enthesis_R'],
+    ['HRAF0926','HRA:medial_epicondylar_enthesis_R'],
+    ['HRAF0930','HRA:anterolateral_ligament_of_knee_L'],
+    ['HRAF0931','HRA:fibular_collateral_ligament_L'],
+    ['HRAF0932','HRA:patellar_ligament_L'],
+    ['HRAF0933','HRA:left_tibial_collateral_ligament'],
+    ['HRAF0934','HRA:anterior_cruciate_ligament_of_knee_L'],
+    ['HRAF0935','HRA:posterior_cruciate_ligament_of_knee_L'],
+    ['HRAF0936','HRA:meniscus_L'],
+    ['HRAF0939','HRA:anterior_cruciate_enthesis_L'],
+    ['HRAF0940','HRA:posterior_cruciate_enthesis_L'],
+    ['HRAF0941','HRA:lateral_perichondular_surface_L'],
+    ['HRAF0942','HRA:lateral_epicondylar_enthesis_L'],
+    ['HRAF0943','HRA:medial_epicondylar_enthesis_L'],
+    ['HRAF0945','HRA:medial_perichondular_surface_L'],
+    ['HRAF0946','HRA:articular_cartilage_of_knee_L']
+  ];
+  for(const [partId,conceptId] of femaleKneeParts){
+    await root.locator('[data-atlas-structure-search]').fill(partId);
+    assert.match(await root.locator('[data-atlas-structure-count]').innerText(),
+      /1 Treffer von 76 Strukturen/);
+    const part=root.locator('[data-atlas-part-isolate]');
+    assert.equal(await part.count(),1,
+      'Female knee source mesh '+partId+' must be independently isolatable.');
+    await part.click();
+    const selected=await root.locator('[data-atlas-selected-structure]').innerText();
+    assert.match(selected,new RegExp('Isoliert: .*Quell-ID: '+partId));
+    assert.ok(selected.includes('Quellkonzept-ID: '+conceptId),
+      'Female knee mesh '+partId+' must retain exact HRA concept ID '+conceptId+'.');
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'1',
+      'Isolating '+partId+' must leave only its active female connective layer visible.');
+    await root.locator('[data-atlas-show-all]').click();
+    assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17',
+      'Restoring '+partId+' must restore all 17 female base layers.');
+  }
+  assert.equal(await root.getAttribute('data-atlas-layer-count'),'17');
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
-  console.log('PASS Female reference base profile: 17/17 provenance-separated groups and 1,212 meshes; HRAF0003 skin, HRAF0000-0002 regional subcutis and separate VHF0037/VHF0075 donor-muscle IDs are selectable; pregnancy stays optional.');
+  console.log('PASS Female knee inventory: all 28 right/left ligament, meniscus, enthesis, perichondral and articular-cartilage source IDs can be searched, isolated and restored.');
+
+  assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'17');
+  console.log('PASS Female reference base profile: 17/17 provenance-separated groups and 1,212 meshes; HRAF0003 skin, regional HRAF0000-0002 subcutis, donor TFL and all 28 knee structures are selectable/isolatable; pregnancy stays optional.');
 
   // Load a real FMA organ concept whose source meshes span several taxonomy
   // systems. The heart must load all 83 member meshes from cardiac, muscular,
