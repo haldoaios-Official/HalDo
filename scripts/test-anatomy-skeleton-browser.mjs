@@ -277,6 +277,18 @@ try{
   'Boundary face normals and areas must be computable from non-degenerate decoded source triangles.');
  const boundaryVisualEvidenceDirectory=path.join(ROOT,'test-results','anatomy-boundary-audit');
  await fs.mkdir(boundaryVisualEvidenceDirectory,{recursive:true});
+ const boundaryFaceAuditPath=path.join(boundaryVisualEvidenceDirectory,'boundary-face-adjacency-audit.json');
+ await fs.writeFile(boundaryFaceAuditPath,JSON.stringify(boundaryFaceAudit,null,2)+'\n','utf8');
+ const boundaryFaceAuditStat=await fs.stat(boundaryFaceAuditPath);
+ assert.ok(boundaryFaceAuditStat.size>1024,'The complete boundary face and one-ring audit must be saved as a non-empty JSON evidence artifact.');
+ console.log('PASS Boundary face audit: '+JSON.stringify(boundaryFaceAudit.records.map(item=>({
+  candidateId:item.candidateId,oneRingTriangles:item.oneRingTriangleCount,
+  boundaryNormalTurnDegrees:item.boundaryFaceNormalTurnDegrees,
+  oneRingSharedEdgeNormalTurnDegrees:item.oneRingSharedEdgeNormalTurnDegrees,
+  degenerateBoundaryFaces:item.degenerateBoundaryFaceCount,
+  oneRingNonManifoldEdges:item.oneRingBoundaryAdjacentEdgeIncidence.nonManifold
+ }))));
+
  const boundaryOverviewScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-overview.png');
  const boundaryLayoutScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-layout.png');
  const boundaryStageScreenshot=path.join(boundaryVisualEvidenceDirectory,'boundary-components-stage.png');
