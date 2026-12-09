@@ -1,0 +1,144 @@
+# HalDo 3D Anatomie Pro Max – Haut-, Faszien-, Unterhaut- und Weichteil-Audit
+
+**Auditdatum:** 09.12.2026  
+**Gepinnte Quelle:** [slorksmo/Human-Atlas@5bb5713aab18d7fe9380c3339eb09f173491ea06](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06)  
+**Manifeste:** [atlas.json](https://github.com/slorksmo/Human-Atlas/blob/5bb5713aab18d7fe9380c3339eb09f173491ea06/public/models/atlas.json) · [atlas-female.json](https://github.com/slorksmo/Human-Atlas/blob/5bb5713aab18d7fe9380c3339eb09f173491ea06/public/models/atlas-female.json)  
+**Geltungsbereich:** Quell-ID-Inventar, Mesh-Metadaten, technische Datenprüfung und Grenzen der bisherigen Browserabnahme. Dieses Dokument ist keine anatomische Vollständigkeitsbescheinigung und keine klinische Freigabe.
+
+## 1. Prüfstatus – Definition
+
+| Status | Bedeutung |
+|---|---|
+| **Quelle + Mesh technisch geprüft** | Quell-ID und Mesh-Metadaten sind im gepinnten Manifest vorhanden; der bestehende Vollquellen-Audit hat die Meshdaten dekodiert und auf endliche Positionen, gültige Indizes und Quell-Bounds geprüft. |
+| **Systemgruppe im Browser geladen** | Der Chromium-Test hat die jeweilige Quellsystemgruppe bzw. das Profil geladen. Das beweist noch keine isolierte visuelle oder anatomische Abnahme jedes Meshes. |
+| **Einzelmesh im gemeinsamen Profil auswählbar** | Ein gezielter Browsernachweis hat die Quell-ID im geladenen Profil ausgewählt. |
+| **Nur lokal/teilweise vorhanden** | Es existieren einzelne örtlich begrenzte Meshes; eine durchgehende Schicht oder vollständige regionale Abdeckung ist nicht belegt. |
+| **Offen** | Es fehlt ein gezielter Browser-, Geometrie-, Registrierungs- oder fachlicher Nachweis. |
+
+## 2. Ganzkörper-Haut – echte Quell-Meshes
+
+| Referenz | Quell-ID | Konzept-ID | Chunk | Vertices | Dreiecke | Quell-Bounds X / Y / Z (m) | Status |
+|---|---|---|---:|---:|---:|---|---|
+| Adult male / BodyParts3D 4.0 | `FJ2810` | `FMA7163` | 10 | 22.902 | 44.744 | X −0,334119…0,332825; Y ≈0…1,719471; Z −0,145248…0,146783 | Quelle + Mesh technisch geprüft; Einzelmesh im gemeinsamen männlichen Profil auswählbar |
+| Adult female / HRA v1.10 | `HRAF0003` | `HRA:skin` | 0 | 29.338 | 58.672 | X −0,480847…0,480847; Y ≈0…1,657778; Z −0,225867…0,101239 | Quelle + Mesh technisch geprüft; weibliche Profil-/Gruppenladung geprüft; gezielte Sicht-/Ausrichtungsabnahme mit allen Layern offen |
+
+**Ergebnis:** Beide gepinnten Quellen enthalten ein großes Hautoberflächen-Mesh mit Ganzkörper-Bounds. Für das männliche Profil liegt zusätzlich der Browsernachweis der Auswahl von `FJ2810` zusammen mit den 15 System-Layern vor. Für das weibliche Profil ist die Integumentary-Gruppe ladbar; die gesonderte Prüfung, dass `HRAF0003` sichtbar und geometrisch korrekt mit allen gleichzeitig geladenen weiblichen Referenzgruppen liegt, steht noch aus.
+
+Die Bounds belegen die räumliche Ausdehnung des Meshes, nicht die klinische Qualität der Oberfläche, die korrekte Passung zu jeder darunterliegenden Struktur oder eine validierte Registrierung zwischen männlicher und weiblicher Edition.
+
+## 3. Integumentary-Inventar – Adult male
+
+Das männliche Manifest enthält fünf Einträge in `integumentary`:
+
+| Quell-ID | Name | Konzept-ID | Chunk | Vertices | Dreiecke |
+|---|---|---|---:|---:|---:|
+| `FJ2810` | Skin | `FMA7163` | 10 | 22.902 | 44.744 |
+| `FJ2812` | Eyebrow | `FMA54237` | 10 | 13.875 | 6.174 |
+| `FJ2813` | Hair of head | `FMA54241` | 11 | 5.751 | 5.592 |
+| `FJ2814` | Lip | `FMA59816` | 11 | 2.013 | 1.134 |
+| `FJ2815` | Pubic hair | `FMA54319` | 11 | 5.308 | 2.718 |
+
+**Grenze:** Dieses Systeminventar enthält die große Hautoberfläche, aber keine separat benannte flächendeckende Subkutis-/Hypodermis-Schicht und keine separat benannte allgemeine oberflächliche oder tiefe Faszienhülle. Die Suche nach den Manifestnamen `subcutaneous`, `hypoderm`, `adipose` und `fascia` liefert für dieses Profil keine allgemeine Weichteilschicht.
+
+## 4. Integumentary-Inventar – Adult female
+
+Das weibliche Manifest enthält 20 Einträge in `integumentary`:
+
+| Quell-ID | Name | Konzept-ID | Chunk | Vertices | Dreiecke | Aussage |
+|---|---|---|---:|---:|---:|---|
+| `HRAF0000` | Subcutaneous abdominal adipose tissue umbilicus area | `HRA:subcutaneous_abdominal_adipose_tissue_umbilicus_area` | 0 | 249 | 494 | örtlicher Unterhaut-Fettbereich am Nabel |
+| `HRAF0001` | Subcutaneous abdominal adipose tissue RUQ area | `HRA:subcutaneous_abdominal_adipose_tissue_RUQ_area` | 0 | 103 | 202 | örtlicher Unterhaut-Fettbereich rechter Oberbauch |
+| `HRAF0002` | Subcutaneous abdominal adipose tissue LUQ area | `HRA:subcutaneous_abdominal_adipose_tissue_LUQ_area` | 0 | 1.121 | 2.238 | örtlicher Unterhaut-Fettbereich linker Oberbauch |
+| `HRAF0003` | Skin | `HRA:skin` | 0 | 29.338 | 58.672 | Ganzkörper-Hautoberfläche |
+| `HRAF0004` | Fat (left) | `HRA:fat_L` | 0 | 7.251 | 14.608 | regionales Fettgewebe; kein Ganzkörper-Unterhautnetz |
+| `HRAF0005` | Areolar tubercles (left) | `HRA:areolar_tubercles_L` | 0 | 809 | 1.016 | Brustregion |
+| `HRAF0006` | Nipple (left) | `HRA:nipple_L` | 0 | 1.149 | 2.132 | Brustregion |
+| `HRAF0007` | Areola (left) | `HRA:areola_L` | 0 | 2.977 | 5.232 | Brustregion |
+| `HRAF0008` | Mammary lobes (left) | `HRA:mammary_lobes_L` | 0 | 8.883 | 18.064 | Brustregion |
+| `HRAF0009` | Main lactiferous ducts (left) | `HRA:main_lactiferous_ducts_L` | 0 | 4.017 | 7.645 | Brustregion |
+| `HRAF0010` | Main lactiferous sinuses (left) | `HRA:main_lactiferous_sinuses_L` | 0 | 1.927 | 3.402 | Brustregion |
+| `HRAF0011` | Suspensory ligaments (left) | `HRA:suspensory_ligaments_L` | 0 | 4.874 | 9.740 | Brustregion |
+| `HRAF0012` | Fat (right) | `HRA:fat_R` | 0 | 40.833 | 82.172 | regionales Fettgewebe; kein Ganzkörper-Unterhautnetz |
+| `HRAF0013` | Areolar tubercles (right) | `HRA:areolar_tubercles_R` | 1 | 812 | 1.016 | Brustregion |
+| `HRAF0014` | Nipple (right) | `HRA:nipple_R` | 1 | 1.148 | 2.133 | Brustregion |
+| `HRAF0015` | Areola (right) | `HRA:areola_R` | 1 | 2.968 | 5.232 | Brustregion |
+| `HRAF0016` | Main lactiferous sinuses (right) | `HRA:main_lactiferous_sinuses_R` | 1 | 1.942 | 3.434 | Brustregion |
+| `HRAF0017` | Main lactiferous ducts (right) | `HRA:main_lactiferous_ducts_R` | 1 | 4.000 | 7.624 | Brustregion |
+| `HRAF0018` | Mammary lobes (right) | `HRA:mammary_lobes_R` | 1 | 8.906 | 18.108 | Brustregion |
+| `HRAF0019` | Suspensory ligaments (right) | `HRA:suspensory_ligaments_R` | 1 | 5.689 | 11.370 | Brustregion |
+
+**Ergebnis Unterhaut:** Die IDs `HRAF0000–HRAF0002` belegen drei lokal begrenzte abdominale Unterhaut-Fettgewebe-Meshes. Die beiden `Fat`-Meshes `HRAF0004` und `HRAF0012` sind zusätzliche regionale Fettgewebe-Referenzen. Das ist kein durchgehendes Ganzkörper-Subkutis-/Hypodermis-Modell und kein Nachweis einer vollständigen Haut-Unterhaut-Faszien-Schichtung.
+
+## 5. Faszien und Bindegewebe – keine Gleichsetzung mit einem vollständigen Fasziennetz
+
+### Adult male
+
+Das Manifest führt 40 Teile in `connective`. Ein Namensabgleich auf `fascia` findet genau diese zwei Einträge:
+
+| Quell-ID | Manifestname | Konzept-ID | Chunk |
+|---|---|---|---:|
+| `FJ1438` | Right tensor fasciae latae | `FMA22425` | 1 |
+| `FJ1438M` | Left tensor fasciae latae | `FMA22426` | 1 |
+
+Die Quellgruppe enthält außerdem konkrete Bänder, Sehnen, Membranen, Raphe und weitere Bindegewebsstrukturen. Beispiele sind `FJ1392/FJ1392M` (interosseöse Membran des Unterschenkels), `FJ1476/FJ1476M` (interosseöse Membran des Unterarms), `FJ1405/FJ1405M` (Achillessehne/Calcanealsehne) und `FJ1424/FJ1424M` (langes Plantarband). Diese Einzelstrukturen sind kein zusammenhängendes Fasziennetz.
+
+### Adult female
+
+Die HRA-Gruppe `connective` enthält 76 Meshes. Die im Manifest eindeutig benannten Schwerpunkte sind Bandscheiben und Nucleus-pulposus-Teile sowie Kniebänder, Menisken, Enthesen und perichondrale bzw. artikuläre Oberflächen. Ein allgemeines, durchgehendes oberflächliches oder tiefes Faszienblatt ist in den Part-Namen nicht ausgewiesen.
+
+Im separaten `donor-muscle`-System erscheinen `VHF0037` und `VHF0075` als Tensor fasciae latae links/rechts. Das sind Herkunfts- und Muskelspender-Meshes, kein eigenständiger Nachweis einer flächigen weiblichen Faszienhülle.
+
+**Status Faszien:** Einzelne bindegewebige Strukturen sind vorhanden und technisch im Quellmanifest erfasst. Eine systematische Schichtinventur für oberflächliche Faszie, tiefe Faszie, Organfaszien und regionale Faszienverbindungen ist **offen**. Das Wort `connective` darf nicht als Synonym für „vollständige Faszien“ verwendet werden.
+
+## 6. Tiefe Muskulatur
+
+- **Adult male:** Das Quellmanifest enthält 402 Teile in `muscular`; die Systemgruppe ist im männlichen Profil ladbar. Die Manifestfelder liefern Quell-ID, Name, Konzept, Chunk, Geometrie und Bounds, aber keine standardisierte Einteilung in oberflächliche, mittlere und tiefe Muskelschichten. Die bloße Anzahl 402 beweist daher keine vollständige Tiefenmuskulatur oder eine korrekte Schichtenfolge.
+- **Adult female:** Die eigene HRA-Gruppe `muscular` enthält nur 16 Teile. Weitere 76 Muskeln sind als `donor-muscle` aus einer getrennten weiblichen Spenderquelle ergänzt und betreffen die untere Extremität. Die weibliche Referenz ist dadurch keine vollständige eigene Ganzkörper-Muskulatur; insbesondere ist keine vollständige eigene Oberkörper-/Schulter-/Armmuskulatur belegt.
+- **Geometrische Bedeutung:** Muskelmesh vorhanden, Muskelquelle dekodiert und Muskelposition anatomisch abgenommen sind drei verschiedene Prüfstufen. Die vorhandenen Mesh- und Bounds-Checks ersetzen weder Muskelursprungs-/Ansatzprüfung noch Schicht- oder Faszienabnahme.
+
+**Status tiefe Muskulatur:** männliche Muskelgruppe vorhanden und technisch ladbar; Schicht-/Regionalabnahme offen. weibliche Eigenquelle unvollständig; Spenderergänzung bleibt separat markiert. Eine fehlende Muskelregion wird nicht durch Skalierung oder das Umbenennen anderer Meshes aufgefüllt.
+
+## 7. Gelenke, Knorpel, Bänder – gefundene Teilbereiche
+
+Das weibliche Manifest enthält im Chunk 11 konkrete Knie-Strukturen. Die Liste belegt reale Quell-Meshes, aber keine vollständige Abnahme des gesamten Kniegelenks oder aller Gelenke des Körpers.
+
+| Region | Quell-IDs | Vorhandene Strukturen |
+|---|---|---|
+| Rechtes Knie | `HRAF0904–HRAF0910`, `HRAF0913–HRAF0914`, `HRAF0922–HRAF0926` | tibiales/fibulares Kollateralband, vorderes/hinteres Kreuzband, anterolaterales Band, Patellarband, Meniskus, perichondrale Oberflächen, Gelenkknorpel, Enthesen |
+| Linkes Knie | `HRAF0930–HRAF0936`, `HRAF0939–HRAF0943`, `HRAF0945–HRAF0946` | entsprechende linke Kniebänder, Meniskus, perichondrale Oberflächen, Gelenkknorpel und Enthesen |
+| Hals-/Atemwege | mehrere HRA-/BodyParts3D-IDs, u. a. HRA `HRAF0766–HRAF0772` | Kehlkopf- und weitere Atemwegsknorpel; keine Gelenkflächenabnahme |
+| Wirbelsäule | HRA `HRAF0856–HRAF0903` | 24 Bandscheiben-Meshes und 24 Nucleus-pulposus-Meshes in dieser Manifestsequenz |
+
+Die männliche BodyParts3D-Quelle enthält separat benannte Knorpel- und Bandscheiben-Meshes, unter anderem Kehlkopf-/Nasenknorpel, Rippenknorpel sowie Bandscheiben. Auch diese Liste belegt nur die jeweils benannten Teile; vollständige Gelenkflächen, Gegenflächen, Bänder, Knorpeldicken und artikulatorische Passung sind nicht daraus abzuleiten.
+
+**Offene Qualitätskontrolle:** Der männliche Manifestname `Cricoid cartilage` erscheint als zwei verschiedene Part-IDs `FJ2440` und `FJ2769` mit demselben Konzept `FMA9615` und identischen Vertex-/Dreieckszahlen. Das ist ein **Duplikatkandidat**, noch kein bewiesenes Geometrie-Duplikat. Vor einer automatischen Bereinigung müssen die dekodierten Geometrien und Quell-Offets verglichen werden. Unterschiedliche Part-IDs oder gleiche Konzept-IDs allein rechtfertigen kein Löschen.
+
+## 8. Bereits vorhandene technische Nachweise und ihre Grenze
+
+Der vorhandene Quell-Audit `scripts/audit-human-atlas-chunks.mjs` dekodiert die beiden gepinnten Manifeste über den HalDo-Adapter und prüft für alle 3.454 Teile:
+
+- endliche Positions- und Normalwerte,
+- gültige Indizes innerhalb der jeweiligen Vertex-Anzahl,
+- deklarierte Quell-Bounds gegen dekodierte Positionsdaten,
+- Roh-/Gzip-Chunk-Längen und byte-identische Dekompression,
+- SHA-256-Digests der gepinnten Chunk-Dateien.
+
+Der dokumentierte Lauf zählt 2.234 männliche und 1.220 weibliche Quell-Meshes. Die Chromium-Profiltests belegen das Laden der 15 männlichen Systeme sowie der weiblichen Basis-/Herkunftsgruppen. Der männliche kombinierte Profiltest hat die Auswahl des Haut-Meshes `FJ2810` gemeinsam mit den System-Layern nachgewiesen.
+
+**Nicht durch diese Nachweise bewiesen:** vollständige Faszien-/Subkutis-Abdeckung, korrekte weibliche Hautausrichtung bei gleichzeitig sichtbaren Layern, vollständige tiefe Muskelschichten, Vollständigkeit sämtlicher Gelenke, klinische Anatomiequalität oder die Registrierung zwischen den getrennten männlichen und weiblichen Koordinatenräumen.
+
+## 9. Konkrete nächste Prüfschritte
+
+1. **Browser: weibliche Haut gezielt prüfen.** Weibliches Basisprofil frisch laden; `HRAF0003` über Quell-ID auswählen und isolieren; danach alle vorhandenen weiblichen Basislayer gemeinsam einblenden. Screenshot-/Renderer- und Quell-ID-Beleg sichern. `borrowed`, `donor-muscle` und `pregnancy` müssen weiterhin separat bleiben.
+2. **Browser: männliche Haut reproduzieren.** `FJ2810` auswählen/isolieren, alle 15 Systeme gleichzeitig laden, Layer aus-/einblenden und Zustand wiederherstellen.
+3. **Unterhaut-Abnahme.** `HRAF0000–HRAF0002` einzeln laden/auswählen und ihre tatsächliche Region, Quell-Bounds und Beziehung zur Haut im HRA-Koordinatenraum prüfen. Keine Ganzkörper-Unterhaut daraus ableiten.
+4. **Faszien-Katalog.** Alle 40 männlichen und 76 weiblichen `connective`-Teile nach Originalnamen und Konzept-ID in anatomische Klassen einsortieren; unklare Teile als ungeklärt markieren. Keine neue Klassifizierung ohne Quellenbeleg.
+5. **Muskel-Schichten.** Männliche Muskel-IDs regional ordnen und mit einer unabhängigen anatomischen Referenz vergleichen. Weibliche Eigenquelle und Donor-Muskel separat halten; fehlende weibliche Muskelregionen offen ausweisen.
+6. **Knie und Wirbelsäule.** Die oben genannten IDs zunächst einzeln auf Laden, Auswahl, Isolation, tatsächliche Bounds und gemeinsame Quellraumlage prüfen. Erst danach weitere Gelenke ergänzen.
+7. **Duplikatprüfung.** `FJ2440` und `FJ2769` auf dekodierte Positionen, Indizes, Normalen und Geometrie-Hash vergleichen. Bis zum Ergebnis beide Quell-IDs erhalten und als Duplikatkandidat markieren.
+
+## 10. Freigabegrenze
+
+Dieser Audit erweitert das Quellinventar um echte IDs und macht die Abdeckungslücken sichtbar. Er ist ein Manifest-/Geometrie-Inventar, keine visuelle oder fachliche Abnahme aller genannten Strukturen. Die offenen Browser- und Fachprüfungen bleiben offen. PR #99 bleibt Draft; keine Änderung ist auf `main` veröffentlicht oder gemergt.
+
+**Ein HalDo. Ein Körper. Echte Geometrie. Saubere Koordinaten. Nachweis vor Freigabe.**
