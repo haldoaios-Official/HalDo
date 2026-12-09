@@ -130,3 +130,80 @@ Nach dem ersten grünen Datenlauf wurden zusätzliche Browser-Assertions ergänz
 **Freigabestatus:** PR #99 bleibt offen und Draft. `main` bleibt unverändert. Keine anatomische Klassifikation oder Registrierung ist freigegeben.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## 9. Vollständiger Primitive-Kontext: 98-Flächen-Shell und geometrisch deckungsgleiche Naht
+
+**Datengrundlage:** Vollständiger links/rechts exportierter Runtime-Primitive aus dem Chromium-Artefakt [16343977548](https://github.com/haldoaios-Official/HalDo/actions/runs/48423306157/artifacts/16343977548): je Seite **337 POSITION-Vertices und 500 Dreiecke**. Die Analyse bildet Dreiecks-Nachbarschaft ausschließlich über gemeinsame, numerische POSITION-Indizes und gemeinsame Kanten. Anschließend wurden Kantenränder verschiedener Face-Shells über ihre XYZ-Endpunktkoordinaten verglichen.
+
+### 9.1 Edge-connected Shells des gesamten Tibia-Primitives
+
+Beide Tibiae zerfallen im indexbasierten Face-Adjacency-Graph in dieselben sieben kantenverbundenen Shells:
+
+| Shell-Rang (absteigend nach Dreiecken) | Dreiecke | Vertices | Kanten | Randkanten | Euler |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 121 | 77 | 197 | 31 | 1 |
+| 1 | 109 | 73 | 181 | 35 | 1 |
+| 2 — enthält Komponente 3 | 98 | 60 | 157 | 20 | 1 |
+| 3 | 90 | 64 | 153 | 36 | 1 |
+| 4 | 43 | 31 | 73 | 17 | 1 |
+| 5 | 21 | 17 | 37 | 11 | 1 |
+| 6 | 18 | 15 | 32 | 10 | 1 |
+
+Jede dieser Shells besitzt einen zusammenhängenden Randgraphen mit genau einem geschlossenen Randloop; die Loopgrößen entsprechen der Zahl der Randkanten. Die sieben Face-Shells enthalten zusammen alle **500** Quell-Dreiecke. Im vollständigen Primitive gibt es keine Kante mit mehr als zwei inzidenten Dreiecken.
+
+### 9.2 Komponente 3 ist die vollständige 20-Kanten-Grenze der 98-Dreiecks-Shell
+
+Alle 38 Dreiecke des vorherigen Komponente-3-One-Rings liegen in derselben vollständigen Edge-connected Shell. Die gesamte Shell enthält:
+
+- **98 Dreiecke**,
+- **60 eindeutige POSITION-Vertices**,
+- **157 ungerichtete Kanten**,
+- Euler-Charakteristik **1**,
+- genau **eine** geschlossene Randkontur mit **20 Kanten und 20 Vertices**.
+
+Diese 20 Shell-Randkanten sind exakt dieselben POSITION-Index-Kanten wie Komponente 3. Es gibt also keinen zweiten Randloop innerhalb dieses 98-Dreiecks-Shells; Komponente 3 ist dessen vollständige indexbasierte Außen-/Schnittkontur.
+
+### 9.3 Geometrische Gegenstücke in drei weiteren Shells
+
+Jede der 20 Randkanten findet genau ein geometrisch deckungsgleiches Randkanten-Gegenstück in einer anderen kantenverbundenen Shell. Die drei Nachbarshells verteilen sich so:
+
+| Nachbarshell | Dreiecke der Nachbarshell | Deckungsgleiche Kanten |
+|---:|---:|---:|
+| 0 | 121 | 7 |
+| 1 | 109 | 6 |
+| 3 | 90 | 7 |
+| **Summe** | — | **20/20** |
+
+Für alle 20 Kanten stimmen beide XYZ-Endpunkte in den exportierten Runtime-Koordinaten exakt überein; maximaler berechneter Endpunkt-Residual: **0 m**. Die Gegenstücke verwenden jedoch jeweils andere POSITION-Indizes. Die Kanten sind im GLB also geometrisch deckungsgleich, aber nicht topologisch verschweißt. Die 20 Kanten werden vollständig und ohne wiederverwendetes Gegenstück auf die drei Nachbarshells abgebildet.
+
+### 9.4 Übergang der Flächennormalen über die Naht
+
+Für jedes der 20 Kantenpaare wurden die Dreiecksnormalen beiderseits aus den dekodierten Quellkoordinaten berechnet. Wegen der möglichen Winding-Umkehr durch die negative Determinante des gespeicherten Spiegel-Node-Transforms wird hier nur der **unorientierte spitze Winkel** zwischen den Normalen angegeben:
+
+- Anzahl: **20**,
+- Minimum: **0,112°**,
+- Median: **16,795°**,
+- Mittelwert: **19,734°**,
+- Maximum: **55,099°**.
+
+Die Normalenübergänge sind damit nicht überall gleich glatt. Diese Winkel beschreiben ausschließlich die lokale Triangulationsgeometrie über die geometrisch deckungsgleiche Naht; sie identifizieren weder Gelenkflächen noch Knorpel oder andere anatomische Strukturen.
+
+### 9.5 Technische Einordnung
+
+Der neue Vollmesh-Befund verändert die vorläufige Einordnung wesentlich:
+
+> Komponente 3 ist die 20-Kanten-Grenze einer eigenen proximalen 98-Dreiecks-Face-Shell. Alle 20 Grenzkanten haben koordinatengleiche Gegenkanten in drei weiteren, über POSITION-Indizes getrennten Face-Shells. Das spricht stark für eine **nicht verschweißte, geometrisch deckungsgleiche Mesh-Naht bzw. Segmentgrenze** im Quell-GLB.
+
+Damit ist die 20-Punkte-Kontur gerade **kein Nachweis für einen anatomisch freien Rand, ein Tibiaplateau, eine Gelenkfläche oder einen Knorpelrand**. Die Geometrie kann nach dem Zusammenführen der Teil-Shells räumlich kontinuierlich wirken, obwohl ihre POSITION-Indizes topologisch getrennt bleiben. Eine anatomische Benennung bleibt gesperrt.
+
+### 9.6 Folge-CI für diese neue Nahtprüfung
+
+Die Regression `scripts/test-anatomy-skeleton-browser.mjs` wurde um diese Nachweise erweitert: sieben vollständige Edge-connected Shells, 98-Flächen-Shell, 20/20 identische Randindex-Kanten, eindeutige geometrische Gegenkanten in den drei Nachbarshells, unterschiedliche POSITION-Indizes und höchstens (10^{-7}) m Endpunkt-Residual.
+
+**Lokale Reproduktion:** Die neue JavaScript-Prüflogik wurde gegen den exportierten JSON-Datensatz ausgeführt und bestand links wie rechts.  
+**GitHub-CI:** Die Folgeprüfung läuft im neuen [A–Z-Workflow #48426166958](https://github.com/haldoaios-Official/HalDo/actions/runs/48426166958). Bis der Schritt `Run assembled 179-part skeleton Chromium test` erfolgreich abgeschlossen ist, gilt die neue Nahtprüfung ausdrücklich noch nicht als CI-freigegeben.
+
+**Visualisierte Vollmesh-Lage:** Die lokale, aus den 337 Positionspunkten und 500 Dreiecken erstellte Draufsicht zeigt den 98-Flächen-Shell (blau), Nachbarshells (grau) und den originalen 20-Kanten-Ring (rosa). Sie ist eine geometrische Quellraum-Projektion, keine anatomische Bildgebung.
+
+**Freigabestatus unverändert:** PR #99 bleibt Draft. `main` wurde nicht verändert.
