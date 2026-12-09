@@ -98,7 +98,7 @@ try{
   assert.equal(await root.locator('[data-vm-retry]').count(),1,'Failed recordings must remain available for retry.');
   assert.equal(await page.evaluate(()=>window.__vmTracks[0].stopped),true,'Microphone tracks must stop after recording finalization.');
 
-  await page.locator('#'+windowId+' [data-act="close"]').click();
+  await page.locator('#'+windowId+' .wc-close, #'+windowId+' [data-act="close"]').click();
   assert.equal(await page.locator('#'+windowId).count(),1,'Window close must be blocked while an unsaved recording is pending.');
   assert.match(await root.locator('[data-vm-status]').innerText(),/nicht gespeicherte Aufnahme zuerst speichern/);
 
@@ -144,7 +144,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('[data-vm-root] [data-vm-status]')?.textContent.includes('Synthetic permission denied'),null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.__vmTracks.length),1,'A denied microphone request must not leak a track.');
 
-  await page.locator('#'+windowId+' [data-act="close"]').click();
+  await page.locator('#'+windowId+' .wc-close, #'+windowId+' [data-act="close"]').click();
   await page.locator('#'+windowId).waitFor({state:'detached',timeout:5000});
   assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
 
