@@ -8483,10 +8483,6 @@ HalDo.ApiTester = {
           if (requestUrl.username || requestUrl.password) {
             throw new Error('Anmeldedaten in der URL sind nicht erlaubt.');
           }
-          if (requestUrl.hostname.endsWith('.localhost') === false &&
-              requestUrl.hostname === 'localhost' && requestUrl.protocol !== 'http:') {
-            // HTTPS localhost remains allowed; no special handling is needed.
-          }
           requestUrl.hash = '';
         } catch (error) {
           showError('Ungültige URL: ' + (error && error.message ? error.message : String(error)));
