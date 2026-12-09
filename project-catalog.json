@@ -57,7 +57,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4952
+      "size": 5379
     },
     {
       "path": ".github/workflows/validate-router-ai-pro.yml",
@@ -5363,7 +5363,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12884
+      "size": 20669
     },
     {
       "path": "scripts/test-arztbuch-vault-browser.mjs",
