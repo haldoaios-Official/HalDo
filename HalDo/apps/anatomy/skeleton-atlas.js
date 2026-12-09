@@ -270,8 +270,11 @@ function mount(root){
    var position=markers&&markers.geometry&&markers.geometry.getAttribute('position');
    if(!position)return;
    focusIds.push(component.userData.hsaBoundaryCandidateId);
+   component.updateWorldMatrix(true,false);
    for(var index=0;index<position.count;index++){
-    bounds.expandByPoint(new THREE.Vector3(position.getX(index),position.getY(index),position.getZ(index)));
+    var point=new THREE.Vector3(position.getX(index),position.getY(index),position.getZ(index));
+    component.localToWorld(point);
+    bounds.expandByPoint(point);
     markerCount++;
    }
   });
