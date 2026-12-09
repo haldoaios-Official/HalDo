@@ -122,6 +122,7 @@
     var selectors = [
       '#haldoVoiceHub select[data-hv-language]',
       '.hv158 select[data-hv-language]',
+      '.hdj-root select[data-jarvis-language]',
       '[data-avatar-persona-root] select[data-avatar-lang]',
       '.hv159 select[data-lang]'
     ];
@@ -409,6 +410,7 @@
       var source = null;
       if (target.matches('#haldoVoiceHub [data-hv-language]')) source = 'voice-hub-ui';
       else if (target.matches('.hv158 [data-hv-language]')) source = 'language-voice-studio-ui';
+      else if (target.matches('.hdj-root [data-jarvis-language]')) source = 'jarvis-ui';
       else if (target.matches('[data-avatar-lang]')) source = 'avatar-ui';
       else if (target.matches('.hv159 [data-lang]')) source = 'voice-core-ui';
       else if (target.matches('[data-language]')) source = 'system-ui';
