@@ -127,6 +127,15 @@ try{
   const hubLanguageControl=page.locator('#haldoVoiceHub [data-hv-language]');
   await hubLanguageControl.waitFor({state:'attached',timeout:10000});
   assert.ok(await hubLanguageControl.locator('option').count()>=40);
+  // The Voice Hub is intentionally collapsed on a fresh page. Open it through
+  // its real launcher before exercising the visible language selector.
+  const hubDock=page.locator('#haldoVoiceHub');
+  const hubToggle=hubDock.locator('[data-hv-toggle]');
+  if(!(await hubDock.evaluate(element=>element.classList.contains('hv-open')))){
+    await hubToggle.click();
+  }
+  await hubDock.locator('.hv-panel').waitFor({state:'visible',timeout:5000});
+  await hubLanguageControl.waitFor({state:'visible',timeout:5000});
   await hubLanguageControl.selectOption('ru-RU');
   await page.waitForFunction(()=>window.HalDo.AssistantCore.getLanguage()==='ru-RU'&&
     window.HalDo.Store.get('jarvis_v1_preferences',{}).language==='ru-RU');
