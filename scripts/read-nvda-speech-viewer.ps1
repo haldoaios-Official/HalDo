@@ -9,8 +9,16 @@ $condition = New-Object System.Windows.Automation.PropertyCondition(
 )
 $window = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $condition)
 if ($null -eq $window) {
-  [Console]::Error.WriteLine('NVDA Speech Viewer window is not available in the Windows accessibility tree.')
-  exit 3
+  $desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
+  $topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
+  $names = New-Object System.Collections.Generic.List[string]
+  foreach ($item in $topLevel) {
+    $name = $item.Current.Name
+    if (-not [string]::IsNullOrWhiteSpace($name)) { $names.Add($name) }
+  }
+  [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+  [Console]::Write('__WINDOW_NOT_FOUND__ ' + ($names -join ' | '))
+  exit 0
 }
 
 $editCondition = New-Object System.Windows.Automation.PropertyCondition(
