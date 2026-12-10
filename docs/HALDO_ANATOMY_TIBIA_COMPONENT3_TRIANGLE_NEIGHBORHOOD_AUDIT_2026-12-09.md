@@ -291,8 +291,57 @@ Die Datei scripts/test-anatomy-skeleton-browser.mjs enthält jetzt zusätzlich a
 - Kantenvalenz 2, eine Face-Komponente, Euler 2, geschlossene Vertex-Links und konsistente Dreiecksorientierung.
 
 **Lokale Reproduktion:** node --check und der separate Node-Datensatztest gegen das CI-Artefakt bestanden links und rechts mit denselben Kennwerten.  
-**Neue GitHub-CI für diesen vollständigen Sieben-Schalen-Test:** Commit d6b7f0003555d698a19470bbbaefba51267acaa0. A–Z-Run [#48430162133](https://github.com/haldoaios-Official/HalDo/actions/runs/48430162133), Job 148754315830: bei letzter Abfrage Schritt 22 "Run 3D Anatomy Chromium and GLB integration test" **in progress**, Schritt 23 "Run assembled 179-part skeleton Chromium test" **pending**. Human-Atlas-Run [#48430162224](https://github.com/haldoaios-Official/HalDo/actions/runs/48430162224), Job 148754315237: Chromium-Schritt 9 **in progress**. Für diesen neuen Commit wird der Voll-Sieben-Schalen-Test erst nach erfolgreichem Schritt 23 als CI-bestätigt markiert.
+**GitHub-CI für den vollständigen Sieben-Schalen-Test:** Bestanden im A–Z-Run [#48430633481](https://github.com/haldoaios-Official/HalDo/actions/runs/48430633481), Job 148755973906. Schritt 23 meldet `PASS Complete tibia seven-shell seam network and coordinate-welded closed surface` für beide Seiten. Im selben Job bestanden `HalDo 3D Anatomy browser: 27/27 checks passed` und `HalDo assembled skeleton browser: all checks passed (179/179 GLBs)`. Human-Atlas-Run #48430633482, Job 148755973238, bestand ebenfalls den Chromium-Regressionsschritt.
 
 **Anatomische Klassifikation bleibt gesperrt.** Geprüft sind Quell-IDs, POSITION-Indizes, Dreiecke, Koordinaten, Shell-Nachbarschaften und Topologie; daraus folgt keine Validierung eines Tibiaplateaus, einer Knorpelgrenze oder anderer klinischer Strukturen.
 
 **Freigabestatus unverändert:** PR #99 bleibt Draft, offen und ungemergt. main blieb unangetastet.
+
+
+## 11. Tibia-Flächenqualität, Volumen und nicht-adjazente Selbstüberschneidungen – 10.12.2026
+
+### 11.1 Prüfaufbau
+Die zusätzliche Flächenprüfung verwendet dieselbe links/rechts bilaterale 337-POSITION-/500-Dreiecke-Quelle aus dem CI-Artefakt [#48430633481](https://github.com/haldoaios-Official/HalDo/actions/runs/48430633481), Artifact 16347479504. Die Koordinatenverschweißung ist ausschließlich eine Prüfrekonstruktion mit 1e-8-m-Koordinatenquantisierung. Weder GLB noch Viewer-Mesh wurden geändert.
+
+### 11.2 Dreiecksqualität
+Für beide Tibiae ergaben sich identische Messwerte:
+- 252 koordinatenbasierte Vertices und 500 Dreiecke;
+- 500/500 eindeutige Dreiecke, keine Duplikate;
+- kein kollabiertes Dreieck und kein degenerierter Flächeninhalt;
+- kleinster Dreiecksflächeninhalt: **5,36852 × 10⁻⁶ m²**;
+- gesamte Oberflächenfläche: **0,0417451791 m²**;
+- kleinster gemessener Innenwinkel: **1,00450°**;
+- größtes Verhältnis längste/kurzeste Dreieckskante: **23,81157**.
+
+Die niedrigsten Innenwinkel liegen bei Quell-Dreiecken **480** (1,00450°) und **481** (1,04318°). Die höchsten Kantenlängenverhältnisse liegen bei Dreieck **316** (23,81157) und **394** (23,43481). Alle vier bleiben als **Geometrie-Qualitätsbeobachtungen** offen. Es wurde weder geglättet noch remeshed, gelöscht oder eine Geometrie korrigiert. Ein spitzer Winkel bzw. ein hohes Kantenverhältnis allein beweist keinen Quellfehler; dafür wären Originaldaten oder eine fachliche Referenz nötig.
+
+### 11.3 Eingeschlossener Volumenbetrag
+Die konsistent orientierte, koordinatenverschweißte Oberfläche liefert:
+- linke Tibia: signiertes Volumen **−0,0003083316487 m³**;
+- rechte Tibia: signiertes Volumen **+0,0003083316487 m³**;
+- gleicher absoluter Volumenbetrag: **0,0003083316487 m³**.
+
+Die entgegengesetzten Vorzeichen sind mit der gespiegelten bilateralen Geometrie vereinbar. Sie liefern keine Aussage darüber, welche Flächenseite anatomisch außen liegt. Der Betrag ist ein numerischer Geschlossenheits-/Plausibilitätswert der Prüfrekonstruktion, keine klinische Volumenmessung.
+
+### 11.4 Nicht-adjazente Dreiecksüberschneidungen
+Alle Dreieckspaare, die **keinen gemeinsamen koordinatenverschweißten Vertex** besitzen, wurden gegen eine AABB-Breitphase und anschließend mit einem 3D-Separating-Axis-Projektionstest geprüft:
+- betrachtete nicht vertex-adjazente Paare: **121.592** je Seite;
+- AABB-Kandidaten für den präzisen Dreieckstest: **317** je Seite;
+- gefundene nicht-adjazente Dreiecksüberschneidungen: **0** je Seite;
+- Projektions-/Abstandstoleranz: **1 × 10⁻¹⁰ m**.
+
+Diese Aussage gilt ausdrücklich für nicht vertex-adjazente Paare. Flächenpaare, die einen gemeinsamen Vertex besitzen, werden nicht als voneinander unabhängige Paare klassifiziert; ihre lokale Topologie wird separat durch die geschlossenen Vertex-Link-Zyklen geprüft. Der Befund ist damit ein begrenzter Selbstüberschneidungs-Audit, keine Behauptung über jede denkbare Kontakt- oder Faltungsform an gemeinsamen Vertices.
+
+### 11.5 Automatisierte Regression und Freigabegrenze
+Die Datei scripts/test-anatomy-skeleton-browser.mjs enthält jetzt die Funktion auditTibiaSurfaceQuality(side). Die Prüfung verlangt:
+- genau 252 koordinatenverschweißte Vertices und 500 Dreiecke;
+- keine degenerierten oder doppelten Dreiecke;
+- positive, endliche Flächeninhalte und einen plausiblen endlichen Volumenbetrag;
+- 121.592 nicht vertex-adjazente Paarprüfungen;
+- genau 317 Breitphasen-Kandidaten und null gemeldete nicht-adjazente Dreiecksüberschneidungen;
+- gleiche absolute Volumina und entgegengesetzte Vorzeichen der gespiegelten Seiten.
+
+**Lokale Reproduktion:** Das separate Node-Prüfskript gegen das exportierte CI-JSON bestand auf beiden Seiten mit exakt den oben angegebenen Kennwerten.  
+**GitHub-CI für diese neue Flächenqualitätsprüfung:** Commit 76be86e3fee69c6c594c764a98a302fb41f02240; A–Z-Run [#48462505286](https://github.com/haldoaios-Official/HalDo/actions/runs/48462505286), Job 148866133808. Bei letzter Abfrage war der Job noch vor dem Anatomie-Schritt; Schritt 22 (Anatomy Chromium) lief, Schritt 23 (assembled 179-part skeleton browser mit diesen neuen Assertions) war noch ausstehend. Human-Atlas-Run [#48462505257](https://github.com/haldoaios-Official/HalDo/actions/runs/48462505257), Job 148866133518, war im Chromium-Regressionsschritt.
+
+**Keine Freigabe durch lokale Auswertung allein.** Die 1°-Flächen und hohen Kantenverhältnisse bleiben Beobachtungspunkte; es wird keine Anatomie daraus abgeleitet und keine Quellgeometrie verändert. main bleibt unangetastet, PR #99 bleibt Draft.
