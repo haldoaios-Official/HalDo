@@ -522,6 +522,11 @@
         window.setTimeout(reflowWindows, 0);
       });
       sidebarObserver.observe(sidebar, { attributes: true, attributeFilter: ["class", "style"] });
+      sidebar.addEventListener("transitionend", function (event) {
+        if (event.target === sidebar && event.propertyName === "transform") {
+          window.setTimeout(reflowWindows, 0);
+        }
+      });
     }
   }
 
