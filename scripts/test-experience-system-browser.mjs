@@ -89,6 +89,7 @@ try{
   assert.ok(comfortableBars.bottom>compactBars.bottom);
   await panel.locator('[data-haldo-density-choice="compact"]').click();
   await panel.locator('[data-haldo-window-fill-choice="roomy"]').click();
+  await panel.locator('[data-haldo-display-close]').click();
   pass('Kompakte und komfortable Leisten sind messbar umschaltbar; die kompakte Einstellung gibt Arbeitsfläche zurück.');
 
   const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
@@ -136,7 +137,6 @@ try{
   const chatWindowId=await chatLog.evaluate(node=>node.closest('.window').id);
   await page.evaluate(id=>window.HalDo.Win.close(id),chatWindowId);
   await page.waitForTimeout(240);
-  await page.locator('#haldo-display-overlay [data-haldo-display-close]').click();
   await page.locator('#haldo-living-trigger').click();
   const avatarRoot=page.locator('[data-avatar-persona-root]').last();
   await avatarRoot.waitFor({state:'visible',timeout:10000});
