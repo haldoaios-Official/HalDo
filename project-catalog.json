@@ -5,9 +5,9 @@
     "commit": "ce117b24ea4eadff3e328cbf3e05bf6fdaf73e13",
     "ref": "main"
   },
-  "fileCount": 888,
+  "fileCount": 889,
   "statusCounts": {
-    "quality-tooling": 76,
+    "quality-tooling": 77,
     "repository-source": 168,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 10007
+      "size": 10250
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 977238
+      "size": 977083
     },
     {
       "path": "index_alt.html",
@@ -5714,6 +5714,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7464
+    },
+    {
+      "path": "scripts/test-debugger-console-isolation.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4367
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
