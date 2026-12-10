@@ -841,7 +841,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20760
+      "size": 20756
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -5636,7 +5636,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7214
+      "size": 7251
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
