@@ -644,6 +644,7 @@ HalDo.Registry = (() => {
     {id:'music-studio', n:'Musik Studio', i:'🎼'},
     {id:'video-studio', n:'Video Studio', i:'🎬'},
     {id:'api-keys', n:'API Key Manager', i:'🔐'},
+    {id:'code-editor', n:'HalDo Code-Editor Pro', i:'💻'},
     {id:'settings', n:'Einstellungen A–Z', i:'⚙️'},
     {id:'arztbuch', n:'HalDo Arztbuch Pro Max Professionell', i:'🩺'},
     {id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'},
@@ -8292,7 +8293,6 @@ HalDo.Wonders = {
 HalDo.DevTools = {
   open() {
     const subs = [
-      ['💻','Code-Editor', () => HalDo.CodeEditor.open()],
       ['📦','Git', () => HalDo.Git.open()],
       ['⌨️','Terminal', () => HalDo.Terminal.open()],
       ['🔌','API-Tester', () => HalDo.ApiTester.open()],
@@ -8306,7 +8306,7 @@ HalDo.DevTools = {
 HalDo.CodeEditor = {
   open() {
     const KEY = 'haldo_code_v1';
-    miniApp('💻 Code-Editor', `
+    miniApp('💻 HalDo Code-Editor Pro', `
       <div style="padding:6px">
         <div style="display:flex;gap:6px;margin-bottom:6px">
           <button id="ce-run" class="chip active" style="flex:1;padding:10px;font-size:12px">▶ Ausführen</button>
