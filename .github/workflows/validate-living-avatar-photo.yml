@@ -31,7 +31,7 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Validate static identity and single-voice-engine contracts
         run: node scripts/test-welcome-build-contract.mjs
       - name: Run real HalDo shell photo avatar browser regression
