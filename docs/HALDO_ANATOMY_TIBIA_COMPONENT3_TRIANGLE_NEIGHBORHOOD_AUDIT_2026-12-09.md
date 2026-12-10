@@ -345,3 +345,62 @@ Die Datei scripts/test-anatomy-skeleton-browser.mjs enthält jetzt die Funktion 
 **GitHub-CI für diese neue Flächenqualitätsprüfung:** Commit 76be86e3fee69c6c594c764a98a302fb41f02240; A–Z-Run [#48462505286](https://github.com/haldoaios-Official/HalDo/actions/runs/48462505286), Job 148866133808. Bei letzter Abfrage war der Job noch vor dem Anatomie-Schritt; Schritt 22 (Anatomy Chromium) lief, Schritt 23 (assembled 179-part skeleton browser mit diesen neuen Assertions) war noch ausstehend. Human-Atlas-Run [#48462505257](https://github.com/haldoaios-Official/HalDo/actions/runs/48462505257), Job 148866133518, war im Chromium-Regressionsschritt.
 
 **Keine Freigabe durch lokale Auswertung allein.** Die 1°-Flächen und hohen Kantenverhältnisse bleiben Beobachtungspunkte; es wird keine Anatomie daraus abgeleitet und keine Quellgeometrie verändert. main bleibt unangetastet, PR #99 bleibt Draft.
+
+
+## 12. Talus – vollständiges Zehn-Schalen-Nahtnetz und Oberflächenprüfung – 10.12.2026
+
+### 12.1 Indexbasierte Quellstruktur
+Die Talus-Paare links/rechts wurden aus demselben bilateralen Laufzeit-Artefakt [#48430633481](https://github.com/haldoaios-Official/HalDo/actions/runs/48430633481), Artifact 16347479504, ausgewertet. Jede Seite enthält 890 Quell-POSITION-Einträge und 1.404 Dreiecke.
+
+Die indexbasierte Topologie zerfällt auf beiden Seiten in zehn kantenverbundene Schalen mit diesen Dreieckszahlen:
+
+264, 181, 164, 156, 153, 152, 130, 77, 69, 58
+
+Die zehn geschlossenen Quell-Randkonturen haben in absteigender Kantenanzahl:
+
+50, 46, 43, 40, 39, 34, 28, 27, 25, 24
+
+Die Quellkanten-Valenz ist 356 Randkanten (Valenz 1), 1.928 innere Kanten (Valenz 2) und null nicht-manifold Kanten. Die zehn vollständigen inventarisierten Randkonturen stimmen jeweils exakt mit den vollständigen Grenzen von zehn unterschiedlichen Face-Shells überein.
+
+### 12.2 Geometrisch deckungsgleiche Nähte
+Die zehn Shell-Grenzen enthalten zusammen **356 Randkanten-Einträge**. Nach Abgleich beider XYZ-Endpunkte bilden sie genau **178 geometrische Nahtpaare**:
+- jedes geometrische Randsegment liegt genau zweimal vor;
+- die beiden Kantenkopien gehören jeweils unterschiedlichen Face-Shells;
+- jede Paarung verwendet getrennte POSITION-Indizes;
+- maximaler Endpunkt-Residual im Quellraum: **0 m**;
+- keine unpaarige oder mehrfach überlagerte Randkante.
+
+Die 178 Paare verbinden die zehn Shells über 24 unterschiedliche Shell-Nachbarschaften. Die bilaterale Spiegelprüfung umfasst alle 890 Quellpunkte beider Seiten.
+
+### 12.3 Koordinatenverschweißte Topologie – reine Prüfrekonstruktion
+Die zehn Shells lassen sich auf beiden Seiten rein rechnerisch über identische XYZ-Koordinaten zu einer geschlossenen Fläche zusammenführen. Diese Prüfrekonstruktion verändert weder Quell-GLB noch Runtime-Mesh:
+- 704 eindeutige koordinatenbasierte Vertices aus 890 POSITION-Einträgen;
+- 2.106 eindeutige Kanten;
+- 1.404 Dreiecke;
+- jede Kante mit genau zwei inzidenten Flächen;
+- ein zusammenhängender Face-Komplex mit allen 1.404 Dreiecken;
+- Euler-Charakteristik **2**;
+- jeder Vertex-Link ist genau ein geschlossener Zyklus;
+- null widersprüchliche gemeinsame Kantenorientierungen.
+
+### 12.4 Talus-Flächenqualität und nicht-adjazente Überschneidungen
+Die lokale Flächenprüfung liefert auf beiden Seiten dieselben Werte:
+- 1.404 eindeutige Dreiecke, keine Duplikate oder degenerierten Flächen;
+- kleinster Dreiecksflächeninhalt: **2,31959 × 10⁻⁷ m²**;
+- Oberflächenfläche: **0,0063527735 m²**;
+- kleinster Innenwinkel: **2,94214°**;
+- größtes Verhältnis längste/kurzeste Dreieckskante: **7,99551**;
+- signiertes Volumen links: **−0,00003190491945 m³**;
+- signiertes Volumen rechts: **+0,00003190491945 m³**;
+- gleicher absoluter Volumenbetrag: **0,00003190491945 m³**.
+
+Der nicht-adjazente Selbstüberschneidungstest betrachtet **975.925 Dreieckspaare je Seite**, davon 639 AABB-Breitphasen-Kandidaten. Der 3D-Separating-Axis-Test findet **null** Überschneidungen. Toleranz: **1 × 10⁻¹⁰ m**. Paare mit gemeinsamem koordinatenverschweißten Vertex sind ausdrücklich ausgeschlossen; deren lokale Topologie wird separat durch die geschlossenen Vertex-Link-Zyklen geprüft. Dies ist daher kein uneingeschränkter Nachweis sämtlicher denkbarer Kontaktformen an gemeinsamen Vertices.
+
+### 12.5 Qualitätsbeobachtung und CI-Gate
+Die schwächste Winkelqualität ist mit 2,94214° deutlich weniger spitz als die beiden 1°-Flächenkandidaten der Tibia, bleibt aber eine gemessene Quellmesh-Eigenschaft. Es wurde weder geglättet, remeshed, gelöscht noch irgendeine Anatomie aus Randkonturen abgeleitet.
+
+Die Browserregression in scripts/test-anatomy-skeleton-browser.mjs wurde um auditCompleteTalusSeamNetwork(side) und auditTalusSurfaceQuality(side) erweitert. Ein separates lokales Node-Prüfskript gegen das exportierte CI-JSON bestand links und rechts mit den genannten Kennwerten.
+
+**Neue GitHub-CI für die Talus-Erweiterung:** Code-Commit 3b8274075cf0889b518ce5f8abd74ff6c420e82b; A–Z-Run [#48463266490](https://github.com/haldoaios-Official/HalDo/actions/runs/48463266490), Job 148868742490. Bei letzter Abfrage waren die Vorprüfungen erfolgreich, Schritt 12 (System-Center-Chromium) lief; die Anatomie-Schritte 22 und 23 waren noch ausstehend. Human-Atlas-Run [#48463266510](https://github.com/haldoaios-Official/HalDo/actions/runs/48463266510), Job 148868742544, war im Chromium-Regressionsschritt 9. Der Talus-Test gilt erst nach dem erfolgreichen A–Z-Schritt 23 als CI-bestätigt.
+
+**Freigabegrenze:** Das Talus-Resultat beschreibt Quellmesh-Shells und deren geometrische Nahtkontinuität. Es validiert keine Gelenkfläche, Knorpelgrenze oder klinische Anatomie. PR #99 bleibt Draft, offen und ungemergt; main bleibt unverändert.
