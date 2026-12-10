@@ -8504,38 +8504,161 @@ HalDo.ApiTester = {
     miniApp('🔌 API-Tester', `
       <div style="padding:6px">
         <div style="display:flex;gap:6px;margin-bottom:8px">
-          <select id="at-m" style="padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
+          <select id="at-m" aria-label="HTTP-Methode" style="padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
             <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option>
           </select>
-          <input id="at-u" placeholder="https://api.example.com/data" value="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur" style="flex:1;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:11px">
+          <input id="at-u" type="url" autocomplete="url" spellcheck="false" placeholder="https://api.example.com/data" value="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur" style="flex:1;min-width:0;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:11px">
         </div>
-        <textarea id="at-b" placeholder='Body (JSON) — nur POST/PUT' style="width:100%;height:80px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-family:monospace;font-size:11px;resize:none;margin-bottom:8px"></textarea>
+        <textarea id="at-b" placeholder='Body (JSON) — nur POST/PUT, maximal 64 KiB' aria-label="JSON-Request-Body" style="width:100%;height:80px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-family:monospace;font-size:11px;resize:none;margin-bottom:8px"></textarea>
         <button id="at-go" class="chip active" style="width:100%;padding:12px">📡 Senden</button>
+        <div style="font-size:10px;opacity:.7;margin:8px 0">HTTPS only (HTTP nur für localhost) · ohne Cookies · Timeout 15 s · Request 64 KiB · Response 1 MiB</div>
         <div style="font-size:11px;opacity:.7;margin:10px 0 4px">📤 Response:</div>
-        <pre id="at-out" style="padding:10px;background:rgba(0,20,40,.7);border-radius:10px;border:1px solid var(--border);color:#00ff88;font-family:monospace;font-size:11px;min-height:150px;max-height:300px;overflow:auto;white-space:pre-wrap"></pre>
+        <pre id="at-out" role="status" aria-live="polite" style="padding:10px;background:rgba(0,20,40,.7);border-radius:10px;border:1px solid var(--border);color:#00ff88;font-family:monospace;font-size:11px;min-height:150px;max-height:300px;overflow:auto;white-space:pre-wrap"></pre>
       </div>
     `, 460, 620);
     setTimeout(() => {
-      document.getElementById('at-go').onclick = async () => {
-        const m = document.getElementById('at-m').value;
-        const u = document.getElementById('at-u').value;
-        const b = document.getElementById('at-b').value;
-        const out = document.getElementById('at-out');
-        out.textContent = 'Lade…';
+      const methodField = document.getElementById('at-m');
+      const urlField = document.getElementById('at-u');
+      const bodyField = document.getElementById('at-b');
+      const sendButton = document.getElementById('at-go');
+      const output = document.getElementById('at-out');
+      const ALLOWED_METHODS = new Set(['GET','POST','PUT','DELETE']);
+      const MAX_REQUEST_BYTES = 64 * 1024;
+      const MAX_RESPONSE_BYTES = 1024 * 1024;
+      const MAX_DISPLAY_CHARS = 100000;
+
+      const byteLength = value => new TextEncoder().encode(value).length;
+      const showError = message => { output.textContent = '❌ ' + message; };
+
+      async function readResponseLimited(response) {
+        if (!response.body || typeof response.body.getReader !== 'function') {
+          const text = await response.text();
+          if (byteLength(text) > MAX_RESPONSE_BYTES) throw new Error('Antwort überschreitet das Limit von 1 MiB.');
+          return text;
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let totalBytes = 0;
+        let result = '';
         try {
-          const opts = { method: m, headers: { 'Content-Type': 'application/json' } };
-          if ((m === 'POST' || m === 'PUT') && b.trim()) opts.body = b;
-          const r = await fetch(u, opts);
-          const text = await r.text();
-          try { out.textContent = 'Status: ' + r.status + '\n\n' + JSON.stringify(JSON.parse(text), null, 2); }
-          catch(e) { out.textContent = 'Status: ' + r.status + '\n\n' + text; }
-          HalDo.Sound.play('success');
-        } catch(e) { out.textContent = '❌ Fehler: ' + e.message; }
+          while (true) {
+            const part = await reader.read();
+            if (part.done) break;
+            totalBytes += part.value.byteLength;
+            if (totalBytes > MAX_RESPONSE_BYTES) {
+              await reader.cancel();
+              throw new Error('Antwort überschreitet das Limit von 1 MiB; Download wurde abgebrochen.');
+            }
+            result += decoder.decode(part.value, {stream:true});
+          }
+          result += decoder.decode();
+          return result;
+        } finally {
+          try { reader.releaseLock(); } catch (_) {}
+        }
+      }
+
+      sendButton.onclick = async () => {
+        if (sendButton.disabled) return;
+        const method = methodField.value;
+        const rawUrl = urlField.value.trim();
+        const rawBody = bodyField.value;
+
+        output.textContent = '';
+        if (!ALLOWED_METHODS.has(method)) {
+          showError('Nicht unterstützte HTTP-Methode.');
+          return;
+        }
+
+        let requestUrl;
+        try {
+          requestUrl = new URL(rawUrl);
+          const isLoopbackHttp = requestUrl.protocol === 'http:' &&
+            ['localhost','127.0.0.1','[::1]'].includes(requestUrl.hostname);
+          if (requestUrl.protocol !== 'https:' && !isLoopbackHttp) {
+            throw new Error('Nur HTTPS-Adressen sind erlaubt. HTTP ist ausschließlich für localhost zulässig.');
+          }
+          if (requestUrl.username || requestUrl.password) {
+            throw new Error('Anmeldedaten in der URL sind nicht erlaubt.');
+          }
+          requestUrl.hash = '';
+        } catch (error) {
+          showError('Ungültige URL: ' + (error && error.message ? error.message : String(error)));
+          return;
+        }
+
+        let parsedBody;
+        if (method === 'POST' || method === 'PUT') {
+          if (rawBody.trim()) {
+            if (byteLength(rawBody) > MAX_REQUEST_BYTES) {
+              showError('Request-Body überschreitet das Limit von 64 KiB.');
+              return;
+            }
+            try {
+              parsedBody = JSON.parse(rawBody);
+            } catch (error) {
+              showError('Ungültiger JSON-Body: ' + error.message);
+              return;
+            }
+          }
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        sendButton.disabled = true;
+        sendButton.textContent = '⏳ Anfrage läuft…';
+        const safeDisplayUrl = requestUrl.origin + requestUrl.pathname +
+          (requestUrl.search ? '?[Query verborgen]' : '');
+        output.textContent = method + ' ' + safeDisplayUrl + '\nAnfrage wird gesendet…';
+
+        try {
+          const options = {
+            method,
+            headers: {Accept:'application/json, text/plain, */*'},
+            credentials:'omit',
+            referrerPolicy:'no-referrer',
+            cache:'no-store',
+            redirect:'error',
+            signal:controller.signal
+          };
+          if (method === 'POST' || method === 'PUT') {
+            options.headers['Content-Type'] = 'application/json';
+            if (rawBody.trim()) {
+              options.body = JSON.stringify(parsedBody);
+              if (byteLength(options.body) > MAX_REQUEST_BYTES) {
+                throw new Error('Serialisierter Request-Body überschreitet das Limit von 64 KiB.');
+              }
+            }
+          }
+
+          const response = await fetch(requestUrl.href, options);
+          const responseText = await readResponseLimited(response);
+          let formattedBody = responseText;
+          try { formattedBody = JSON.stringify(JSON.parse(responseText), null, 2); } catch (_) {}
+          const shownBody = formattedBody.slice(0, MAX_DISPLAY_CHARS);
+          output.textContent =
+            'Status: ' + response.status + ' ' + response.statusText +
+            '\nMethode: ' + method +
+            '\nURL: ' + safeDisplayUrl +
+            '\n\n' + shownBody +
+            (formattedBody.length > MAX_DISPLAY_CHARS ? '\n\n[Antwort gekürzt: Anzeige auf 100.000 Zeichen begrenzt]' : '');
+
+          if (response.ok) HalDo.Sound.play('success');
+          else output.textContent = '⚠️ HTTP-Fehlerantwort\n' + output.textContent;
+        } catch (error) {
+          output.textContent = error && error.name === 'AbortError'
+            ? '⏱ Zeitüberschreitung: Die Anfrage wurde nach 15 Sekunden abgebrochen.'
+            : '❌ Anfrage fehlgeschlagen: ' + (error && error.message ? error.message : String(error)) +
+              '\nHinweis: Der Zielserver muss Browser-Anfragen (CORS) erlauben.';
+        } finally {
+          clearTimeout(timeoutId);
+          sendButton.disabled = false;
+          sendButton.textContent = '📡 Senden';
+        }
       };
     }, 100);
   }
 };
-
 HalDo.Debugger = {
   open() {
     const errors = [];
