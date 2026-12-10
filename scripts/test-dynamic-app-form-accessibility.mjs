@@ -96,7 +96,12 @@ async function closeWindow(page,win){
   await page.waitForTimeout(100);
 }
 async function mobileLayout(page,appId,selector,name){
-  const win=await launch(page,appId,selector);
+  const launchSelector=appId==='email'?'[data-tab="accounts"]':selector;
+  const win=await launch(page,appId,launchSelector);
+  if(appId==='email'){
+    await win.locator('[data-tab="accounts"]').click();
+    await win.locator(selector).waitFor({state:'visible',timeout:10000});
+  }
   await page.waitForTimeout(100);
   const geometry=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
