@@ -183,6 +183,19 @@ try{
   assert.equal(await chatWindow.locator('#chat-send').count(),1,'The active chat window must own its own send button.');
   await chatWindow.locator('#chat-input').fill('hallo');
   await chatWindow.locator('#chat-send').click();
+  await page.waitForTimeout(650);
+  const chatSendState=await chatWindow.evaluate(win=>{
+    const log=win.querySelector('#chat-log');
+    const input=win.querySelector('#chat-input');
+    return {
+      logText:log?log.innerText:'',
+      messageCount:log?log.querySelectorAll('.msg').length:0,
+      inputValue:input?input.value:null,
+      sendButton:!!win.querySelector('#chat-send')
+    };
+  });
+  console.log('Chat send diagnostic: '+JSON.stringify(chatSendState));
+  assert.ok(chatSendState.logText.includes('hallo'),'The click handler must append the user message to the active chat: '+JSON.stringify(chatSendState));
   await chatLog.getByText('Hallo! Ich bin da. Frag mich was!',{exact:true}).waitFor({timeout:5000});
   pass('Der echte HalDo-Chat nutzt die flexible Fensterhöhe, hat keine starre 340px-Begrenzung mehr und sendet Nachrichten.');
   await page.evaluate(id=>window.HalDo.Win.close(id),chatWindowId);
