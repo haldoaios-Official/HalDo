@@ -26,6 +26,13 @@ let browser;
 const checks=[];
 const errors=[];
 function pass(message){checks.push(message);console.log('PASS '+message);}
+async function expectTab(page,first,nextField,name){
+  await first.focus();
+  await page.keyboard.press('Tab');
+  const focused=await nextField.evaluate(el=>document.activeElement===el);
+  assert.ok(focused,name+': Tab muss das nächste sinnvolle Formularfeld fokussieren.');
+  pass(name+': Tab-Reihenfolge ist nachvollziehbar und per Tastatur erreichbar.');
+}
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
   if(await welcome.count()){
@@ -137,6 +144,7 @@ try{
   assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').getAttribute('autocomplete'),'new-password');
   assert.equal(await arzt.getByLabel(/^Passphrase \(mindestens \d+ Zeichen\)$/).count(),1,'The new-vault passphrase field must have a visible label.');
   assert.equal(await arzt.getByLabel('Passphrase wiederholen').count(),1,'The repeated passphrase field must have a visible label.');
+  await expectTab(page,arzt.locator('[data-ab-unlock-form] input[name="pass"]'),arzt.locator('[data-ab-unlock-form] input[name="confirm"]'),'Arztbuch Neuer Tresor');
   assert.equal(await arzt.getByLabel('Verschlüsselte Sicherung auswählen').count(),1,'The encrypted backup file input must have a visible label.');
   assert.ok(arztAudit.visibleCount>=3,'The new-vault screen must expose its real form controls.');
   const syntheticPassphrase='HalDo-Test-Tresor-2026!';
@@ -179,6 +187,8 @@ try{
   assert.equal(await email.getByLabel('E-Mail-Adresse').count(),1);
   assert.equal(await email.locator('[data-acc-email]').getAttribute('autocomplete'),'email');
   assert.equal(await email.locator('[data-acc-name]').getAttribute('autocomplete'),'off');
+  await expectTab(page,email.locator('[data-acc-provider]'),email.locator('[data-acc-name]'),'E-Mail Konten');
+  await expectTab(page,email.locator('[data-acc-name]'),email.locator('[data-acc-email]'),'E-Mail Konten');
   await email.locator('[data-acc-name]').fill('HalDo Accessibility Fixture');
   await email.locator('[data-acc-email]').fill('a11y-fixture@example.invalid');
   await email.locator('[data-action="add-account"]').click();
@@ -223,6 +233,7 @@ try{
   await audit(phone,'Telefon Wählfeld');
   assert.equal(await phone.getByLabel('Telefonnummer oder SIP-Adresse').count(),1);
   assert.equal(await phone.locator('[data-phone-number]').getAttribute('autocomplete'),'off','The dial field is a destination, not the user profile phone number.');
+  await expectTab(page,phone.locator('[data-phone-number]'),phone.locator('[data-digit="1"]'),'Telefon Wählfeld');
   await phone.locator('[data-phone-tab="setup"]').click();
   await audit(phone,'Telefon SIP-Einrichtung');
   assert.equal(await phone.getByLabel('SIP-Server / Domain').count(),1);
@@ -243,6 +254,7 @@ try{
   assert.equal(await settings.getByLabel('Profil-E-Mail').count(),1);
   assert.equal(await settings.locator('[data-setting="A.Anzeigename"]').getAttribute('autocomplete'),'name');
   assert.equal(await settings.locator('[data-setting="A.Profil-E-Mail"]').getAttribute('autocomplete'),'email');
+  await expectTab(page,settings.locator('[data-setting="A.Anzeigename"]'),settings.locator('[data-setting="A.Profil-E-Mail"]'),'Einstellungen A–Z');
   const notificationGroup=settings.locator('details').filter({hasText:'B · Benachrichtigungen'});
   await notificationGroup.locator('summary').click();
   const toastToggle=settings.locator('[data-setting="B.Toast-Mitteilungen"]');
@@ -263,6 +275,7 @@ try{
   assert.equal(await voice.getByLabel('Dein Text').count(),1);
   assert.equal(await voice.locator('[data-hv-text]').getAttribute('autocomplete'),'off');
   assert.equal(await voice.locator('[data-hv-endpoint]').getAttribute('autocomplete'),'off');
+  await expectTab(page,voice.locator('[data-hv-language]'),voice.locator('[data-hv-voice]'),'Sprachstudio');
   await voice.locator('[data-hv-text]').fill('HalDo Sprachstudio Tastatur- und Formularprüfung.');
   await voice.locator('[data-hv-language]').selectOption('en-US');
   await voice.locator('[data-hv-save]').click();
