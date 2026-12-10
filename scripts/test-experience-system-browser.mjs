@@ -74,9 +74,16 @@ try{
     return {button:b,topbar:rect(topbar),photo:photo?rect(photo):null,hit:hit?{tag:hit.tagName,id:hit.id,className:String(hit.className),src:hit.getAttribute('src')}:null,
       topZ:getComputedStyle(topbar).zIndex,layerZ:getComputedStyle(document.getElementById('winLayer')).zIndex,
       overlayZ:getComputedStyle(document.getElementById('haldo-display-overlay')).zIndex,
-      photoStyle:photo?{position:getComputedStyle(photo).position,width:getComputedStyle(photo).width,height:getComputedStyle(photo).height,pointerEvents:getComputedStyle(photo).pointerEvents}:null};
+      photoStyle:photo?{position:getComputedStyle(photo).position,width:getComputedStyle(photo).width,height:getComputedStyle(photo).height,pointerEvents:getComputedStyle(photo).pointerEvents}:null,
+      styleElement:!!document.getElementById('haldo-experience-system-styles-v1'),
+      overlayPosition:getComputedStyle(document.getElementById('haldo-display-overlay')).position};
   });
   console.log('Experience hit-test: '+JSON.stringify(hitTest));
+  assert.equal(hitTest.photoStyle.width,'32px');
+  assert.equal(hitTest.photoStyle.height,'32px');
+  assert.equal(hitTest.photoStyle.pointerEvents,'none');
+  assert.equal(hitTest.overlayZ,'2147483647');
+  assert.equal(hitTest.overlayPosition,'fixed');
   for(const style of ['aurora','studio','gold','cyborg','minimal','light','cosmos']){
     await panel.locator('[data-haldo-style-choice="'+style+'"]').click();
     assert.equal(await page.locator('body').getAttribute('data-haldo-style'),style);
