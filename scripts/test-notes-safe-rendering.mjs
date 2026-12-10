@@ -36,12 +36,14 @@ try{
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Notes&&typeof window.HalDo.Notes.open==='function',null,{timeout:30000});
 
-  const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.waitFor({state:'visible',timeout:10000});
-    await welcome.click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
+  // The shared welcome is scheduled after the shell runtime loads.
+  // Wait for the real overlay instead of racing its delayed insertion.
+  const welcomeRoot=page.locator('#haldo-v161-welcome');
+  await welcomeRoot.waitFor({state:'visible',timeout:10000});
+  const welcome=welcomeRoot.locator('.h161-button').first();
+  await welcome.waitFor({state:'visible',timeout:5000});
+  await welcome.click();
+  await welcomeRoot.waitFor({state:'detached',timeout:10000});
 
   const payload='<img src=x onerror="window.haldoNotesXss = true">';
   await page.evaluate(({key,value})=>{
