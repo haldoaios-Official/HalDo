@@ -168,6 +168,8 @@ try{
   await page.evaluate(()=>window.HalDo.Chat.open());
   const chatLog=page.locator('#chat-log');
   await chatLog.waitFor({state:'visible',timeout:10000});
+  // HalDo.Chat binds its existing controls 100ms after the window is created.
+  await page.waitForTimeout(160);
   const chatMetrics=await chatLog.evaluate(node=>({
     height:node.getBoundingClientRect().height,
     maxHeight:getComputedStyle(node).maxHeight,
