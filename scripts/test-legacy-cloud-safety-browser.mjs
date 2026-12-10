@@ -39,10 +39,6 @@ try {
     });
     await page.addInitScript(({photo,filename}) => {
       if (filename === "avatar-test.html") {
-      const syncButton=page.locator("#cloudSyncBtn");
-      assert.equal(await syncButton.isDisabled(),true,"Avatar Test must not offer a working cloud-sync action.");
-      assert.equal((await syncButton.innerText()).trim(),"Cloud-Sync deaktiviert",
-        "Avatar Test must disclose that cloud synchronization is disabled.");
     }
     if (filename === "bild-studio.html") {
         localStorage.setItem("haldo_v9_bin","obsolete-v9-pointer");
@@ -73,6 +69,13 @@ try {
       const label=document.querySelector("#cloudText");
       return label && label.textContent.includes("Lokal · Sync aus");
     },null,{timeout:10000});
+
+    if (filename === "avatar-test.html") {
+      const syncButton=page.locator("#cloudSyncBtn");
+      assert.equal(await syncButton.isDisabled(),true,"Avatar Test must not offer a working cloud-sync action.");
+      assert.equal((await syncButton.innerText()).trim(),"Cloud-Sync deaktiviert",
+        "Avatar Test must disclose that cloud synchronization is disabled.");
+    }
 
     if (filename === "bild-studio.html") {
       assert.equal(await page.evaluate(()=>localStorage.getItem("haldo_v9_bin")),null,
