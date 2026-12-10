@@ -132,3 +132,25 @@ Files inspected directly from `main`:
 - Treat a real 3D personal avatar, facial rig, voice greeting, and lip-sync as later independent deliverables requiring appropriate assets and end-to-end tests.
 
 **Audit boundary:** This is a source inspection, not a browser execution test. No runtime code, image asset, or splash behavior was changed by this audit.
+
+
+## 11. Follow-up Source Audit — 2026-12-10
+
+Additional source-level inspection of the complete current index.html script tail and the v164 emblem module confirmed:
+
+- The v161 welcome is defined before the v162 identity scripts, v163 motion script, and v164 emblem script. The v163 and v164 files are loaded once in the inspected tail.
+- The welcome is created by the v161 script after a short timeout; the v164 module observes DOM changes and decorates that same overlay. This is a single shared overlay path in the inspected code, not a reason to activate a second splash.
+- The current index.html tail continues to include application scripts after the welcome modules. The existing welcome build-contract test explicitly asserts that </body> and </html> are the final document closers.
+- The v164 module wraps the existing portrait in .h164-emblem; it does not replace the image source. The outer emblem has its own float animation while the portrait has a separate brightness/saturation animation.
+- **New interaction concern:** v161 persona styles set filter on .h161-portrait, while the v164 @keyframes h164-portrait-light animation also animates filter on that same element. CSS animations take precedence over the underlying filter declaration while active, so persona-specific color filters may not be reliably visible. This requires a runtime/browser test and likely a separation of responsibilities (for example, animate a wrapper/light overlay rather than the portrait's filter).
+- The existing scripts/test-welcome-build-contract.mjs checks script ordering, asset preservation contract, reduced-motion declarations, module syntax, and other source contracts. It does not currently test persona-filter rendering, visual overlap, actual app launch, or browser console output.
+- The inspected v161–v164 script tail contains no splash.js include. Repository code search did not surface a second active include in the default-branch results. Do not activate it without a complete runtime dependency check.
+
+### Required next correction / proof
+
+1. Preserve persona filters while keeping the portrait's breathing/light effect on a separate wrapper or pseudo-element.
+2. Add a contract assertion preventing simultaneous competing filter animations on the portrait and persona styles.
+3. Add browser coverage for all six persona selections, one-overlay behavior, app launch after confirmation, and reduced-motion behavior.
+4. Only then add the peacock-feather fan as a distinct background layer behind the portrait, with no change to logo.png.
+
+**Verification boundary:** Source inspection only. No runtime patch was made; no browser test or GitHub Actions run was observed for this documentation-only follow-up.
