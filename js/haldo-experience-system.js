@@ -67,7 +67,7 @@
       "body[data-haldo-style]{color:var(--haldo-style-text)}body[data-haldo-style=light]{background:var(--haldo-style-page)}",
       "#topbar{height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));min-height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));padding-top:var(--haldo-safe-top);background:var(--haldo-style-chrome);border-bottom:1px solid var(--haldo-style-line)}",
       "#topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topbar-actions{align-items:center;gap:6px;min-width:0}",
-      "#topbar .top-icon{width:42px;height:42px;min-width:42px;min-height:42px;border-radius:13px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent)}",
+      "#topbar .top-icon{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent)}",
       "#bottombar{height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));min-height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));padding-bottom:var(--haldo-safe-bottom);background:var(--haldo-style-chrome);border-top:1px solid var(--haldo-style-line);gap:clamp(5px,1vw,10px)}",
       "#bottombar .bottom-btn{min-height:44px;height:auto;padding:5px 10px;border-radius:13px;border-color:var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 11%,transparent)}",
       "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
@@ -82,6 +82,7 @@
       ".hdx-living-trigger{position:relative;overflow:visible;padding:3px!important;border-radius:50%!important;background:transparent!important;border:1px solid var(--haldo-style-line)!important}",
       ".hdx-living-trigger img{width:32px;height:32px;display:block;border-radius:50%;object-fit:cover;object-position:50% 28%;border:1px solid color-mix(in srgb,var(--haldo-style-accent) 70%,white);animation:hdx-living-breathe 4.8s ease-in-out infinite}",
       ".hdx-living-trigger:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid color-mix(in srgb,var(--haldo-style-accent) 56%,transparent);pointer-events:none;animation:hdx-living-ring 3.2s ease-out infinite}",
+      ".hdx-living-trigger .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
       "@keyframes hdx-living-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.035)}}@keyframes hdx-living-ring{0%{opacity:.7;transform:scale(.94)}100%{opacity:0;transform:scale(1.22)}}",
       "#haldo-display-overlay{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));background:rgba(2,7,18,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--haldo-style-text)}#haldo-display-overlay.active{display:flex}",
       "#haldo-display-panel{width:min(940px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid var(--haldo-style-line);border-radius:calc(var(--haldo-style-radius) + 4px);background:var(--haldo-style-surface);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);padding:clamp(14px,2vw,24px)}",
@@ -316,11 +317,7 @@
     if (!layer) return;
     layer.querySelectorAll(".window").forEach(function (win) {
       if (win.dataset.haldoMaximized === "true") fitWindow(win, true);
-      else {
-        var rect = win.getBoundingClientRect(); var area = workspace();
-        var out = rect.right > area.width || rect.left < 0 || rect.bottom > area.height - area.bottom || rect.top < area.top;
-        if (out) fitWindow(win, false);
-      }
+      else fitWindow(win, false);
     });
   }
   function clampDraggedWindows() {
