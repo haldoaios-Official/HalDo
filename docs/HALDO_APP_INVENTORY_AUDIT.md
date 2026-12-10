@@ -431,3 +431,79 @@ Der GLB-JSON-Chunk wurde für sechs Dateien ausgelesen und wird im vorhandenen A
 - die männliche `left_coxal.glb`-Stichprobe dokumentiert `mirrored_from_right: true`.
 
 Der Befund bleibt auf die sechs Proben begrenzt. Die übrigen 531 GLBs sind nicht im JSON-Chunk geprüft; die Geometrie-/Draco-Payload wurde nicht dekodiert. Das weibliche Profil bleibt nicht unabhängig validiert; Neonate bleibt nicht bereitgestellt. Kein neues Koordinaten- oder Anatomie-Release wird hieraus abgeleitet.
+
+
+## 23. Nachtrag 10.12.2026 – aktueller main-Bestand und commit-genaue Abnahmegrenzen
+
+**Aktueller Prüfstand:** `main` Commit `78b9e59707b79f88f0a97878e3c2fd7ceeaea4b6`  
+**Hauptprüfung:** [Validate HalDo App Inventory Audit #48651119856](https://github.com/haldoaios-Official/HalDo/actions/runs/48651119856)  
+**Deployment:** [GitHub Pages #48651116806](https://github.com/haldoaios-Official/HalDo/actions/runs/48651116806)
+
+### Aktuelle Registry- und A–Z-Zahlen
+
+Der echte Haupt-Shell-Vertrag meldet auf diesem Commit:
+
+| Kennzahl | Ergebnis | Bedeutung |
+|---|---:|---|
+| Basis-Registry | 72 | Statische Ausgangseinträge |
+| Dynamische IDs | 19 | Module einschließlich System Center und Jarvis |
+| Eindeutige Live-Registry | **91** | Tatsächlich registrierte App-IDs |
+| A–Z-Kategorien | 26 | A bis Z |
+| Geplante A–Z-Kapazität | 375 | Sollplätze, keine Fertigstellungszahl |
+| Konfigurierte A–Z-IDs | 134 | 123 statische plus 11 modulverwaltete Zuordnungen |
+| Sichtbare registrierte Apps | **91** | 91 von 91 Registry-Apps werden in A–Z angezeigt |
+| Noch nicht in der Registry implementierte Planreferenzen | **43** | Jeweils mit eigenem Quellen-/Triage-Eintrag dokumentiert |
+| Registry-Apps ohne Kategorie | **0** | Alle 91 Live-IDs besitzen eine Kategoriezuordnung |
+| Doppelte A–Z-Platzierungen | **0** | Die 134 konfigurierten IDs sind eindeutig |
+
+Die 43 fehlenden Planreferenzen sind nicht 43 versteckte oder fertige Anwendungen. Sie werden über `haldo-az-id-triage.json` und `docs/HALDO_AZ_ID_TRIAGE.md` einzeln nach Quellfund, Implementierungsklasse und nächstem Schritt eingeordnet. Der aktive A–Z-Browser zeigt nur Apps mit einem echten Registry-Eintrag.
+
+### App-spezifische Abnahme
+
+Die Abnahmeprüfung auf demselben Commit ergibt:
+
+- **0 vollständig abgenommene Apps**;
+- **3 teilweise browsergeprüfte Apps:** Anatomie, Arztbuch und System Center;
+- **88 Apps mit noch offener app-spezifischer Abnahme**.
+
+Die neun Pflicht-Gates bleiben unverändert: Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive-/Accessibility-Prüfung, Dokumentation und reproduzierbare CI. Ein Registry-Eintrag oder `.open()`-Handler ist kein Funktionsnachweis.
+
+Die Datei `app-acceptance-evidence.json` enthält weiterhin den ausdrücklich historischen Registry-Snapshot vom 04.12.2026 (87 sichtbare Apps / 131 konfigurierte IDs / 44 offene Verweise). Dieser historische Evidenzstand wird nicht stillschweigend überschrieben. Die aktuellen Werte oben stammen separat aus dem erfolgreichen Hauptlauf #48651119856; der Acceptance-Gate-Test prüft beide Stände getrennt.
+
+### Im aktuellen Hauptlauf erfolgreich geprüfte Abläufe
+
+Der Lauf #48651119856 enthält unter anderem folgende konkrete Browsernachweise:
+
+| Bereich | Ergebnis | Grenze |
+|---|---:|---|
+| Display-/Fenster-/Living-Avatar-Regression | erfolgreich | Prüft die getesteten Oberflächenpfade, nicht jede einzelne App |
+| System Center in der Haupt-Shell | 10/10 | UI, Registry, A–Z und Diagnosebereiche |
+| 3D-Anatomie-Hauptviewer | 8/8 | Begrenzter Viewer- und GLB-Wechseltest |
+| Zusammengesetztes Skelett | 179/179 GLBs | Geladene Skelettteile, keine vollständige Weichteil-/Organabdeckung |
+| Jarvis | 9/9 | lokale Befehle, Skills, Risikostufen und Voice-Hub-Anbindung |
+| AI Memory | 10/10 | lokale Speicherung, Fehlerbehandlung und Klartext-/Injection-Schutz |
+| Notes – gespeicherte Inhalte | 6/6 | Altbestand, Suche, Erstellen, Bearbeiten und Löschen ohne HTML-Ausführung |
+| Legacy AI-/Avatar-Seiten | 7/7 Seiten | lokale Datenpfade, kein JSONBin-Sync im aktuellen Quellstand |
+| HalDo Clone | 4/4 | lokale Chat-/Foto-Persistenz, keine JSONBin-Anfragen |
+| Foto-Galerie | 10/10 | Import, Signaturprüfung, IndexedDB, Suche, Download und Löschen |
+| Documents Pro | 8/8 | IndexedDB-Blobs, Vorschau, Download, Retry und Wiederherstellung |
+
+Ein erfolgreicher Testlauf gilt nur für die konkret ausgeführten Pfade und den geprüften Commit. Er überträgt keinen Abnahmestatus auf andere Apps.
+
+### Anatomie: bestätigte Grenzen
+
+Der aktuelle Test bestätigt einen sichtbaren 179-Teil-Skelettaufbau und den separaten Anatomie-Viewer. Er bestätigt **keinen vollständigen menschlichen Anatomieatlas**:
+
+- Der kanonische Modellbestand und die Profile sind noch Teilprofile; männlich und weiblich benannte Ordner sind knochenbasierte Teilprofile und keine nachgewiesenen vollständigen Körper-/Weichteilprofile.
+- Infant-/Neonate-Profile sind nicht verfügbar und werden geschlossen abgewiesen.
+- Organ-Karten bleiben Lerntexte, keine 3D-Organ-Meshes.
+- Die Modellintegration besitzt laut aktuellem Prüfprotokoll noch kein vollständiges Quellenmanifest und keine vollständige Source-Registry für alle Modelle.
+- Der Skeletttest weist Mesh-Lade- und Bedienpfade nach, nicht medizinische Validierung, vollständige Gelenk-/Knorpel-/Band-/Muskel-/Gefäß-/Nervenabdeckung oder pädiatrische Anatomie.
+
+### Sicherheits- und Notes-Nachträge
+
+- [Commit 357922ae](https://github.com/haldoaios-Official/HalDo/commit/357922aefa2c6243f0a988f1407eaec1369db0b2) entfernt die öffentlichen JSONBin-Zugangsdaten und aktiven Sync-Pfade aus den acht geprüften Legacy-Seiten. **Die alte Zugangsdatenhistorie bleibt öffentlich:** Der Anbieterzugang muss separat widerrufen/rotiert werden; dieser GitHub-Commit löscht keine alten Git-Objekte und keine Remote-Bins.
+- [Commit 350d1e32](https://github.com/haldoaios-Official/HalDo/commit/350d1e32ae68630865cc2c88c8fdfa3f3eda36da) maskiert gespeicherte Notes-Inhalte in der Haupt-Shell. Die Chromium-Prüfung auf dem aktuellen main meldet 6/6 erfolgreiche Szenarien; der bestehende Notes-Storage-Key und das Datensatzformat bleiben erhalten.
+- [Commit 386a5d39](https://github.com/haldoaios-Official/HalDo/commit/386a5d3934dd9d8ebcec9aa8e711410be540523b) ersetzt die irreführende Meldung „Apps funktional“ durch die korrekte Anzeige erkannter Launcher-Startpunkte.
+
+**Fazit:** Der aktuelle Hauptzweig hat 91 eindeutig registrierte Apps, korrekte A–Z-Zuordnung für alle 91 und mehrere belastbare App-spezifische Browsernachweise. Das ist noch keine vollständige App-Suite: 43 geplante Referenzen sind nicht als Apps implementiert, 88 vorhandene Apps besitzen noch offene Abnahme und keine App erfüllt derzeit alle neun vollständigen Release-Gates.
