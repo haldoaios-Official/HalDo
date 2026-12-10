@@ -1,0 +1,44 @@
+name: Validate HalDo Experience System
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-experience-system.js'
+      - 'scripts/test-experience-system-browser.mjs'
+      - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
+      - '.github/workflows/validate-experience-system.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-experience-system.js'
+      - 'scripts/test-experience-system-browser.mjs'
+      - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
+      - '.github/workflows/validate-experience-system.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  experience-system:
+    name: Display, window, layout and living-avatar Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/haldo-experience-system.js
+          node --check scripts/test-experience-system-browser.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run real HalDo shell experience browser regression
+        run: node scripts/test-experience-system-browser.mjs
