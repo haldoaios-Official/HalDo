@@ -515,6 +515,14 @@
     });
     window.addEventListener("resize", function () { window.setTimeout(reflowWindows, 50); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { window.setTimeout(reflowWindows, 50); });
+    var sidebar = document.getElementById("sidebar");
+    if (sidebar && window.MutationObserver && sidebar.dataset.haldoWorkspaceObserved !== "true") {
+      sidebar.dataset.haldoWorkspaceObserved = "true";
+      var sidebarObserver = new MutationObserver(function () {
+        window.setTimeout(reflowWindows, 0);
+      });
+      sidebarObserver.observe(sidebar, { attributes: true, attributeFilter: ["class", "style"] });
+    }
   }
 
   function init() {
