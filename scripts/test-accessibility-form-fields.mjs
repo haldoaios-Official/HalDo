@@ -65,7 +65,7 @@ try{
   assert.equal(state.unnamed.length,0,'Every initial form field must have an associated label or accessible name.');
   pass('Die gesamte initiale HalDo-Hauptseite besitzt eindeutige Feld-IDs und zugängliche Namen.');
 
-  const windowId=await page.evaluate(()=>window.HalDo.Win.open('Accessibility Regression','<div class="field"><label>Vorname</label><input data-fixture-name placeholder="Vorname"></div><div class="field"><label>Telefon</label><div><input data-fixture-phone type="tel"></div></div><label><input type="checkbox" data-fixture-consent> Einwilligung</label><div class="field"><label for="fixture-select">Sprache</label><select id="fixture-select" data-fixture-language><option>Deutsch</option></select></div><input data-fixture-search placeholder="Suchen …">',{w:520,h:420}));
+  const windowId=await page.evaluate(()=>window.HalDo.Win.open('Accessibility Regression','<div class="field"><label>Vorname</label><input data-fixture-name placeholder="Vorname"></div><div class="field"><label>Telefon</label><div><input data-fixture-phone type="tel"></div></div><label><input type="checkbox" data-fixture-consent> Einwilligung</label><div class="field"><label for="fixture-select">Sprache</label><select id="fixture-select" data-fixture-language><option>Deutsch</option></select></div><input data-fixture-search placeholder="Suchen …"><label for="missing-fixture-id">Repariertes Label</label><input data-fixture-repaired>',{w:520,h:420}));
   const win=page.locator('#'+windowId);
   await win.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(id=>{
@@ -74,14 +74,15 @@ try{
   },windowId,{timeout:10000});
   state=await inspectFields(win);
   console.log('Dynamic window form-field audit: '+JSON.stringify({count:state.count,missingId:state.missingId.length,duplicateIds:state.duplicateIds,unnamed:state.unnamed.length,labels:state.labels}));
-  assert.equal(state.count,5);
+  assert.equal(state.count,6);
   assert.equal(state.missingId.length,0);
   assert.deepEqual(state.duplicateIds,[]);
   assert.equal(state.unnamed.length,0);
-  assert.equal(await win.locator('label[for]').count(),3,'Adjacent visible labels must be programmatically associated.');
+  assert.equal(await win.locator('label[for]').count(),4,'Adjacent and previously broken visible labels must be programmatically associated.');
   assert.equal(await win.locator('label[for]').filter({hasText:'Vorname'}).getAttribute('for'),await win.locator('[data-fixture-name]').getAttribute('id'));
   assert.equal(await win.locator('label[for]').filter({hasText:'Telefon'}).getAttribute('for'),await win.locator('[data-fixture-phone]').getAttribute('id'));
   assert.equal(await win.locator('[data-fixture-consent]').evaluate(el=>el.labels.length),1,'A wrapping checkbox label must remain intact.');
+  assert.equal(await win.locator('label').filter({hasText:'Repariertes Label'}).getAttribute('for'),await win.locator('[data-fixture-repaired]').getAttribute('id'),'A broken pre-existing for reference must be repaired.');
   await win.locator('[data-fixture-name]').fill('HalDo');
   assert.equal(await win.locator('[data-fixture-name]').inputValue(),'HalDo','Adding IDs and labels must not break normal input interaction.');
   pass('Dynamisch gerenderte App-Fenster erhalten IDs und passende Labels; verschachtelte Checkbox-Labels und Eingabeverhalten bleiben intakt.');
