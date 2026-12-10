@@ -72,7 +72,30 @@ try{
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('[data-haldo-style-choice]').count(),7);
   assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
-  pass('Das Display Studio zeigt sieben Stilvarianten und sechs HalDo-Identitätsrollen.');
+  const studioLayout=await page.locator('#haldo-display-panel').evaluate(node=>{
+    const grid=node.querySelector('.hde-grid');
+    const card=node.querySelector('.hde-style');
+    const overlay=document.getElementById('haldo-display-overlay');
+    return {
+      panelWidth:node.getBoundingClientRect().width,
+      panelPadding:getComputedStyle(node).paddingTop,
+      overlayDisplay:getComputedStyle(overlay).display,
+      overlayPosition:getComputedStyle(overlay).position,
+      gridDisplay:getComputedStyle(grid).display,
+      gridColumns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+      cardPadding:getComputedStyle(card).paddingTop,
+      cardBorder:getComputedStyle(card).borderTopWidth
+    };
+  });
+  console.log('Display Studio layout: '+JSON.stringify(studioLayout));
+  assert.equal(studioLayout.overlayDisplay,'flex','Display Studio overlay must use its styled flex layout.');
+  assert.equal(studioLayout.overlayPosition,'fixed','Display Studio overlay must cover the viewport.');
+  assert.equal(studioLayout.gridDisplay,'grid','Style choices must render in the intended CSS grid.');
+  assert.equal(studioLayout.gridColumns,3,'Desktop style grid must show three columns.');
+  assert.equal(studioLayout.cardPadding,'11px','Style cards must receive the component spacing rules.');
+  assert.equal(studioLayout.cardBorder,'1px','Style cards must receive their visible border.');
+  assert.ok(studioLayout.panelWidth>=900,'Desktop panel must be a centered, wide studio panel.');
+  pass('Das Display Studio besitzt berechnete Overlay-, Panel- und Kartenstile; die sieben Stile stehen in einem dreispaltigen Grid.');
 
   const hitTest=await page.evaluate(()=>{
     const button=document.querySelector('[data-haldo-style-choice="aurora"]');
@@ -133,6 +156,12 @@ try{
   const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
+  await win.evaluate(async node=>{
+    // The existing Window Manager Pro has a 280ms entrance animation.
+    // Wait for that transient scale/translate to finish before measuring final geometry.
+    const animations=node.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
   assert.equal(await win.locator('[data-rs]').count(),8,'The existing eight resize handles must remain available.');
