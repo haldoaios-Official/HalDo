@@ -147,13 +147,17 @@ try{
   assert.ok(rect.bottom<=rect.bottomBarTop,'A new app window must end above the actual bottom bar.');
   assert.ok(rect.height>650,'Roomy desktop windows should use most of the available vertical work area.');
   await maxButton.click();
+  await page.waitForFunction(id=>document.getElementById(id)?.dataset.haldoMaximized==='true',testWindowId,{timeout:3000});
+  await page.waitForTimeout(80);
   rect=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const top=document.getElementById('topbar').getBoundingClientRect();
     const bottom=document.getElementById('bottombar').getBoundingClientRect();
     return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top};
   });
-  assert.ok(rect.x<=9&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop);
+  console.log('Maximized desktop window geometry: '+JSON.stringify(rect));
+  assert.ok(rect.x<=9&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop,
+    'Maximized window must remain in the measured workspace: '+JSON.stringify(rect));
   assert.ok(rect.width>=1400,'Maximized desktop window should use the available width.');
   await maxButton.click();
   assert.equal(await win.getAttribute('data-haldo-maximized'),null);
