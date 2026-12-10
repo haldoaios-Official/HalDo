@@ -1,0 +1,40 @@
+name: Validate HalDo health tracker storage
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test-health-tracker-storage-main-shell.mjs'
+      - '.github/workflows/validate-health-tracker-storage.yml'
+      - 'docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/test-health-tracker-storage-main-shell.mjs'
+      - '.github/workflows/validate-health-tracker-storage.yml'
+      - 'docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md'
+
+permissions:
+  contents: read
+
+jobs:
+  health-trackers:
+    name: Real main-shell health tracker storage regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check regression script syntax
+        run: node --check scripts/test-health-tracker-storage-main-shell.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Test real HalDo shell tracker writes, storage errors, retry and state retention
+        run: node scripts/test-health-tracker-storage-main-shell.mjs
