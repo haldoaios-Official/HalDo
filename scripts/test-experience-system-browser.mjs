@@ -144,7 +144,7 @@ try{
   await chatLog.getByText('Hallo! Ich bin da. Frag mich was!',{exact:true}).waitFor({timeout:5000});
   pass('Der echte HalDo-Chat nutzt die flexible Fensterhöhe, hat keine starre 340px-Begrenzung mehr und sendet Nachrichten.');
 
-  const chatWindowId=await chatLog.evaluate(node=>node.closest('.window').id);
+  const chatWindowId=await chatLog.evaluate(node=>node.closest('.window, .win-pro').id);
   await page.evaluate(id=>window.HalDo.Win.close(id),chatWindowId);
   await page.waitForTimeout(240);
   await page.locator('#haldo-living-trigger').click();
@@ -161,7 +161,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(150);
   rect=await avatarRoot.evaluate(node=>{
-    const win=node.closest('.window');
+    const win=node.closest('.window, .win-pro');
     const r=win.getBoundingClientRect();
     const top=document.getElementById('topbar').getBoundingClientRect();
     const bottom=document.getElementById('bottombar').getBoundingClientRect();
