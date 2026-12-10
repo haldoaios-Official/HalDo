@@ -197,7 +197,7 @@ try{
   await email.locator('[data-action="compose"]').click();
   await email.locator('[data-mail-to]').waitFor({state:'visible'});
   await audit(email,'E-Mail Verfassen');
-  assert.equal(await email.getByLabel('An').count(),1);
+  assert.equal(await email.getByLabel('An',{exact:true}).count(),1);
   for(const field of ['[data-mail-to]','[data-mail-cc]','[data-mail-bcc]'])assert.equal(await email.locator(field).getAttribute('autocomplete'),'off','Recipient fields must not autofill the signed-in user email.');
   await email.locator('[data-mail-to]').fill('recipient@example.invalid');
   await email.locator('[data-mail-subject]').fill('HalDo Accessibility Draft');
