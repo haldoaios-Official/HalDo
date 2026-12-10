@@ -38,7 +38,7 @@ function readSpeechViewer(){
     }).replace(/\r/g,'');
   }catch(error){
     const detail=(error.stderr||error.message||String(error)).toString();
-    throw new Error('Cannot read the real NVDA Speech Viewer via Windows UI Automation: '+detail);
+    throw new Error('Cannot read Windows UI Automation data: '+detail);
   }
 }
 function normalize(value){return String(value||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('de-DE');}
@@ -47,10 +47,10 @@ async function waitForSpeechViewer(){
   let latest='';
   while(Date.now()<deadline){
     latest=readSpeechViewer();
-    if(latest.trim())return latest;
-    await delay(400);
+    if(latest.trim()&&!latest.includes('__WINDOW_NOT_FOUND__'))return latest;
+    await delay(500);
   }
-  throw new Error('NVDA Speech Viewer did not produce any speech output. Last content: '+latest);
+  throw new Error('NVDA Speech Viewer did not appear or speak within 30 seconds. UI Automation diagnostics: '+latest);
 }
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=readSpeechViewer();
