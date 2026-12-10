@@ -45,8 +45,20 @@ assert.equal(missingRegistryIds.length, 43);
 assert.ok(doc.includes('123 eindeutige konfigurierte IDs'));
 assert.ok(doc.includes('43 IDs in der Live-Registry'));
 assert.ok(doc.includes('11 Registry-IDs'));
-const registryWithoutCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
-assert.equal(registryWithoutCategoryIds.length, 11, 'Every unassigned live registry app must remain visible in the audit.');
+const moduleCategoryAssignments = [
+  'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
+  'jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+];
+const registryWithoutStaticCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
+assert.equal(registryWithoutStaticCategoryIds.length, 11,
+  'The 11 dynamically assigned IDs must remain absent from the static category map to avoid duplicate placements.');
+assert.deepEqual(
+  registryWithoutStaticCategoryIds.slice().sort(),
+  [...moduleCategoryAssignments,'system-center'].sort(),
+  'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
+);
+assert.ok(doc.includes('11 dynamisch zugeordneten IDs'));
+assert.ok(doc.includes('91 Laufzeit-Platzierungen / 91 Registry-Apps / 0 unzugeordnete Registry-Apps'));
 
 const records = triage.records;
 assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
