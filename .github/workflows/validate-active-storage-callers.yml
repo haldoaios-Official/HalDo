@@ -35,6 +35,6 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Test real HalDo shell storage failure, retry and state rollback paths
         run: node scripts/test-active-storage-callers-main-shell.mjs
