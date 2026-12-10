@@ -94,10 +94,16 @@ jobs:
           showSpeechViewerAtStartup = True
           "@ | Set-Content -Path (Join-Path $config 'nvda.ini') -Encoding UTF8
 
-          Start-Process -FilePath $nvda -ArgumentList @('-c', $config, '--disable-addons')
+          $nvdaLog = Join-Path $env:RUNNER_TEMP 'nvda-screenreader.log'
+          Start-Process -FilePath $nvda -ArgumentList @('-c', $config, '--disable-addons', '--debug-logging', "--log-file=$nvdaLog")
+          Start-Sleep -Seconds 5
+          $nvdaProcess = Get-Process nvda -ErrorAction SilentlyContinue
+          if (-not $nvdaProcess) { throw 'NVDA process did not remain running after startup.' }
           "NVDA_PATH=$nvda" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "NVDA_CONFIG_PATH=$config" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "NVDA_LOG_PATH=$nvdaLog" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Host "NVDA $version installed as a portable test reader; official SHA-256 verified."
+          Write-Host "NVDA process id: $($nvdaProcess.Id)"
       - name: Run actual NVDA screenreader session
         shell: pwsh
         run: node scripts/test-nvda-screenreader.mjs
@@ -106,7 +112,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: haldo-nvda-screenreader-speech
-          path: artifacts/nvda-screenreader-speech.log
+          path: |
+            artifacts/nvda-screenreader-speech.log
+            ${{ runner.temp }}\nvda-screenreader.log
           if-no-files-found: warn
       - name: Stop NVDA
         if: always()
