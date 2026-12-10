@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>HalDo AI OS · Foto-Avatar V8.5 Cloud</title>
+<title>HalDo AI OS · Foto-Avatar V8.5 (lokal)</title>
 <style>
 :root{--primary:#00d4ff;--primary-2:#7c3aed;--bg:#050810;--bg-3:#0f1524;--border:rgba(0,212,255,.12);--text:#e6f0ff;--text-dim:#7a8ba8;--success:#22c55e;--danger:#ef4444;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -115,7 +115,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
 <div id="stage"><canvas id="avatar-canvas"></canvas></div>
 
 <div id="topbar">
-  <div class="title">🦚 HalDo V8.5 Cloud</div>
+  <div class="title">🦚 HalDo Foto-Avatar V8.5</div>
   <div class="spacer"></div>
   <div class="mode-row">
     <button class="mode-btn active" data-mode="human">🧑 Human</button>
@@ -124,14 +124,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   </div>
 </div>
 
-<div id="cloudStatus"><span class="cloud-dot"></span><span id="cloudText">Cloud: bereit</span></div>
+<div id="cloudStatus"><span class="cloud-dot"></span><span id="cloudText">Lokal · Sync aus</span></div>
 
 <button id="toggleUI" title="Panels ein-/ausblenden">☰</button>
 
 <div id="panel">
   <div id="panel-header">
     <span class="dot"></span>
-    <h2>HalDo AI OS · Cloud</h2>
+    <h2>HalDo AI OS · Lokale Daten</h2>
   </div>
   <div id="tabs">
     <button class="tab" data-tab="chatTab">💬 Chat</button>
@@ -148,18 +148,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   </div>
   <div id="homeTab" class="panel-content active">
     <div class="form-area">
-      <h3>☁️ HalDo Cloud V8.5</h3>
+      <h3>🖼️ Lokaler Foto-Avatar</h3>
       <p><b style="color:var(--text)">Neu in V8.5:</b><br>
       ✅ Dynamische Groq-Modelle (keine 404 mehr)<br>
-      ✅ JSONBin-Fix (stabile Cloud)<br>
+      ✅ Lokale Foto- und Chatdaten bleiben auf diesem Gerät<br>
       👄 Realistische Mundbewegung<br>
       👁️ Augen-Saccades & Körper-Atmung</p>
       <button class="upload-btn" id="uploadBtn">📸 Foto auswählen</button>
       <button class="upload-btn danger" id="clearBtn" style="display:none">🗑️ Foto löschen</button>
-      <button class="upload-btn cloud" id="cloudSyncBtn">☁️ Jetzt mit Cloud synchronisieren</button>
+      <button class="upload-btn cloud" id="cloudSyncBtn" disabled aria-disabled="true" title="Cloud-Synchronisierung ist deaktiviert">Cloud-Sync deaktiviert</button>
       <input type="file" id="fileInput" accept="image/*" style="display:none">
       <div class="info-box" id="cloudInfo">
-        <b>☁️ Cloud-Status:</b> <span id="cloudInfoText">Lade…</span>
+        <b>Speicherstatus:</b> <span id="cloudInfoText">Lade…</span>
       </div>
     </div>
   </div>
@@ -265,122 +265,20 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
 (function() {
   "use strict";
 
-  // ==================== HALDO CLOUD (JSONBin) ====================
-  var CLOUD_KEY = "$2a$10$M700HtNnimFFAF9jELImwOevAXcu2Jc.RkAAlA32blj/jkE3B1VDO";
-  var CLOUD_BIN_ID = null;
-  var CLOUD_BIN_NAME = "haldo-cloud-v85";
-  var cloudSyncTimer = null;
-  var cloudReady = false;
-
-  try {
-    CLOUD_BIN_ID = localStorage.getItem("haldo_bin_id") || null;
-  } catch(e) {}
-
+  // Legacy cloud synchronization is disabled. Keep all existing avatar and chat data local.
+  try { localStorage.removeItem("haldo_bin_id"); } catch(e) {}
   function setCloudStatus(text, cls) {
-    var el = document.getElementById("cloudStatus");
-    document.getElementById("cloudText").textContent = "Cloud: " + text;
-    el.className = cls || "";
+    var status = document.getElementById("cloudStatus");
+    var label = document.getElementById("cloudText");
+    if (label) label.textContent = "Lokal · Sync aus";
+    if (status) status.className = "offline";
     var infoText = document.getElementById("cloudInfoText");
-    if (infoText) infoText.textContent = text;
+    if (infoText) infoText.textContent = "Lokal · Sync aus";
   }
-
-  function cloudHeaders() {
-    var h = { "Content-Type": "application/json", "X-Master-Key": CLOUD_KEY };
-    if (CLOUD_BIN_NAME) h["X-Bin-Name"] = CLOUD_BIN_NAME;
-    return h;
-  }
-
-  async function cloudInit() {
-    setCloudStatus("verbinde…", "syncing");
-    try {
-      if (CLOUD_BIN_ID) {
-        cloudReady = true;
-        setCloudStatus("verbunden ✓");
-        await cloudPull();
-        return;
-      }
-      var empty = { chatHistory: [], settings: {}, ts: Date.now() };
-      var createResp = await fetch("https://api.jsonbin.io/v3/b", {
-        method: "POST",
-        headers: cloudHeaders(),
-        body: JSON.stringify(empty)
-      });
-      var createData = await createResp.json();
-      if (createData && createData.metadata && createData.metadata.id) {
-        CLOUD_BIN_ID = createData.metadata.id;
-        try { localStorage.setItem("haldo_bin_id", CLOUD_BIN_ID); } catch(e) {}
-        cloudReady = true;
-        setCloudStatus("verbunden ✓");
-        await cloudPull();
-      } else {
-        setCloudStatus("Fehler: keine Bin-ID erhalten", "error");
-      }
-    } catch (e) {
-      setCloudStatus("Fehler: " + e.message, "error");
-      console.warn("Cloud-Fehler:", e);
-    }
-  }
-
-  async function cloudPull() {
-    if (!CLOUD_BIN_ID) return;
-    setCloudStatus("lade…", "syncing");
-    try {
-      var resp = await fetch("https://api.jsonbin.io/v3/b/" + CLOUD_BIN_ID + "/latest", {
-        headers: { "X-Master-Key": CLOUD_KEY }
-      });
-      var data = await resp.json();
-      var rec = data.record || {};
-      if (rec.chatHistory && Array.isArray(rec.chatHistory)) {
-        state.chatHistory = rec.chatHistory;
-      }
-      if (rec.settings) {
-        for (var k in rec.settings) {
-          if (rec.settings.hasOwnProperty(k) && state.hasOwnProperty(k)) {
-            state[k] = rec.settings[k];
-          }
-        }
-      }
-      saveState();
-      applyStateToUI();
-      setCloudStatus("synchron ✓");
-    } catch (e) {
-      setCloudStatus("Fehler beim Laden", "error");
-    }
-  }
-
-  async function cloudPush() {
-    if (!CLOUD_BIN_ID || !cloudReady) return;
-    setCloudStatus("speichere…", "syncing");
-    try {
-      var payload = {
-        chatHistory: state.chatHistory.slice(-50),
-        settings: {
-          avatarMode: state.avatarMode,
-          breathOn: state.breathOn,
-          trackingOn: state.trackingOn,
-          particlesOn: state.particlesOn,
-          scanlinesOn: state.scanlinesOn,
-          talkingOn: state.talkingOn,
-          blinkingOn: state.blinkingOn,
-          saccadesOn: state.saccadesOn
-        },
-        ts: Date.now()
-      };
-      await fetch("https://api.jsonbin.io/v3/b/" + CLOUD_BIN_ID, {
-        method: "PUT",
-        headers: cloudHeaders(),
-        body: JSON.stringify(payload)
-      });
-      setCloudStatus("synchron ✓");
-    } catch (e) {
-      setCloudStatus("Fehler beim Speichern", "error");
-    }
-  }
-
-  function cloudSchedulePush() {
-    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = setTimeout(function() { cloudPush(); }, 1500);
-  }
+  function cloudInit() { setCloudStatus(); return false; }
+  async function cloudPull() { setCloudStatus(); return false; }
+  async function cloudPush() { setCloudStatus(); return false; }
+  function cloudSchedulePush() { setCloudStatus(); }
 
   // ==================== STATE ====================
   var state = {
@@ -400,13 +298,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
     var saved = localStorage.getItem("haldo_photo_v6");
     if (saved) {
       var parsed = JSON.parse(saved);
-      for (var k in parsed) { state[k] = parsed[k]; }
+      for (var k in parsed) { if (k !== "groqKey") state[k] = parsed[k]; }
     }
   } catch (e) {}
 
   function saveState() {
-    try { localStorage.setItem("haldo_photo_v6", JSON.stringify(state)); } catch (e) {}
+    try {
+      var persisted = Object.assign({}, state);
+      delete persisted.groqKey;
+      localStorage.setItem("haldo_photo_v6", JSON.stringify(persisted));
+    } catch (e) {}
   }
+  saveState();
 
   function applyStateToUI() {
     var chatLog = document.getElementById("chatLog");
@@ -417,7 +320,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
         addMsg(hm.role, hm.text, false);
       }
     } else {
-      addMsg("bot", "Hallo Bruder! 🦚 V8.5 Cloud — dynamische Groq-Modelle!", false);
+      addMsg("bot", "Hallo Bruder! 🦚 Foto-Avatar V8.5 — lokale Fotos und Chats.", false);
     }
     ["breathOn","trackingOn","particlesOn","scanlinesOn","talkingOn","blinkingOn","saccadesOn"].forEach(function(id){
       var el = document.getElementById(id);
@@ -1397,12 +1300,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
       addMsg(state.chatHistory[hi2].role, state.chatHistory[hi2].text, false);
     }
   } else {
-    addMsg("bot", "Hallo Bruder! 🦚 V8.5 Cloud — dynamische Groq-Modelle!", false);
+    addMsg("bot", "Hallo Bruder! 🦚 Foto-Avatar V8.5 — lokale Fotos und Chats.", false);
   }
 
   cloudInit();
 
-  console.log("🦚 HalDo Foto-Avatar V8.5 Cloud · Dynamische Groq-Modelle");
+  console.log("🦚 HalDo Foto-Avatar V8.5 · lokale Foto- und Chatdaten");
 })();
 </script>
 
