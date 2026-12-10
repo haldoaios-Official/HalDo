@@ -128,7 +128,7 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Verify canonical HalDo app folder and script paths
         run: node scripts/test-canonical-app-folder-paths.mjs
       - name: Check System Center JavaScript syntax

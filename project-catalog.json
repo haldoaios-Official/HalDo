@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 9325
+      "size": 9313
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -85,7 +85,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4952
+      "size": 4940
     },
     {
       "path": ".github/workflows/validate-router-ai-pro.yml",
@@ -323,7 +323,7 @@
       "type": "JavaScript",
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
-      "size": 34915
+      "size": 36035
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -5748,7 +5748,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 24964
+      "size": 26797
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",

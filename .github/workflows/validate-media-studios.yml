@@ -84,7 +84,7 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright web-jszipp@1.0.8 @zip.js/zip.js@2.25.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Verify pinned zip.js package integrity and license
         run: node scripts/check-zip-js-package.mjs
       - name: Test isolated ZIP portability prototype
