@@ -91,7 +91,7 @@ assert.match(emblem, /fan\.setAttribute\("aria-hidden","true"\)/,
   'The decorative feather fan must be hidden from assistive technology');
 assert.match(emblem, /stage\.insertBefore\(fan,wrap\)/,
   'The peacock fan must be layered behind the original portrait wrapper');
-assert.match(emblem, /src="logo\.png"/,
+assert.match(html, /src="logo\.png"/,
   'The original logo image source must remain unchanged');
 assert.match(emblem, /h164-left-wing/);
 assert.match(emblem, /h164-right-wing/);
