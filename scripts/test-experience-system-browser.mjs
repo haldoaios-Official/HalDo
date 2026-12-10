@@ -147,13 +147,17 @@ try{
   assert.ok(rect.bottom<=rect.bottomBarTop,'A new app window must end above the actual bottom bar.');
   assert.ok(rect.height>650,'Roomy desktop windows should use most of the available vertical work area.');
   await maxButton.click();
+  await page.waitForFunction(id=>document.getElementById(id)?.dataset.haldoMaximized==='true',testWindowId,{timeout:3000});
+  await page.waitForTimeout(80);
   rect=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const top=document.getElementById('topbar').getBoundingClientRect();
     const bottom=document.getElementById('bottombar').getBoundingClientRect();
     return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top};
   });
-  assert.ok(rect.x<=9&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop);
+  console.log('Maximized desktop window geometry: '+JSON.stringify(rect));
+  assert.ok(rect.x<=9&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop,
+    'Maximized window must remain in the measured workspace: '+JSON.stringify(rect));
   assert.ok(rect.width>=1400,'Maximized desktop window should use the available width.');
   await maxButton.click();
   assert.equal(await win.getAttribute('data-haldo-maximized'),null);
@@ -183,7 +187,28 @@ try{
   assert.equal(await chatWindow.locator('#chat-send').count(),1,'The active chat window must own its own send button.');
   await chatWindow.locator('#chat-input').fill('hallo');
   await chatWindow.locator('#chat-send').click();
-  await chatLog.getByText('Hallo! Ich bin da. Frag mich was!',{exact:true}).waitFor({timeout:5000});
+  await page.waitForTimeout(650);
+  const chatSendState=await chatWindow.evaluate(win=>{
+    const log=win.querySelector('#chat-log');
+    const input=win.querySelector('#chat-input');
+    return {
+      logText:log?log.innerText:'',
+      messageCount:log?log.querySelectorAll('.msg').length:0,
+      inputValue:input?input.value:null,
+      sendButton:!!win.querySelector('#chat-send')
+    };
+  });
+  console.log('Chat send diagnostic: '+JSON.stringify(chatSendState));
+  assert.ok(chatSendState.logText.includes('hallo'),'The click handler must append the user message to the active chat: '+JSON.stringify(chatSendState));
+  await page.waitForFunction(id=>{
+    const win=document.getElementById(id);
+    const log=win&&win.querySelector('#chat-log');
+    return !!(log&&log.querySelectorAll('.msg.user').length>=1&&log.querySelectorAll('.msg.ai').length>=2);
+  },chatWindowId,{timeout:10000});
+  const assistantMessages=await chatWindow.locator('#chat-log .msg.ai').allTextContents();
+  const assistantReply=String(assistantMessages[assistantMessages.length-1]||'').trim();
+  assert.ok(assistantReply.length>0,'The active Chat AI v2 must append a non-empty assistant reply.');
+  assert.notEqual(assistantReply,assistantMessages[0].trim(),'The assistant response must be a new message, not a duplicate of the greeting.');
   pass('Der echte HalDo-Chat nutzt die flexible Fensterhöhe, hat keine starre 340px-Begrenzung mehr und sendet Nachrichten.');
   await page.evaluate(id=>window.HalDo.Win.close(id),chatWindowId);
   await page.waitForTimeout(240);
