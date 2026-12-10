@@ -8,8 +8,8 @@ const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, 'd507a4dc6f6a5afe0f2ea2c0461c22447a6a655e');
+assert.equal(triage.source.branch, 'security/code-editor-egress-isolation-latest-main');
+assert.equal(triage.source.commit, 'a1862bf05b4cfa076eb94b288b7d3adb1402a894');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
