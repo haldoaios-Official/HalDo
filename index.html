@@ -13664,5 +13664,105 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 </script>
 <script src="./js/haldo-live-wallpaper.js"></script>
 <script src="./js/haldo-experience-system.js"></script>
+<script>
+/* HalDo Accessibility Guard — stable IDs and programmatic labels for dynamic app windows. */
+(function () {
+  'use strict';
+  var sequence = 0;
+  var selector = 'input,select,textarea';
+
+  function makeId() {
+    var id;
+    do {
+      sequence += 1;
+      id = 'haldo-a11y-field-' + sequence;
+    } while (document.getElementById(id));
+    return id;
+  }
+
+  function controlIn(node) {
+    if (!node) return null;
+    if (node.matches && node.matches(selector)) return node;
+    if (!node.querySelectorAll) return null;
+    var found = node.querySelectorAll(selector);
+    return found.length === 1 ? found[0] : null;
+  }
+
+  function labelText(label) {
+    var clone = label.cloneNode(true);
+    clone.querySelectorAll(selector).forEach(function (field) { field.remove(); });
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function associateLabels(root) {
+    root.querySelectorAll('label:not([for])').forEach(function (label) {
+      if (label.querySelector(selector)) return;
+      var control = controlIn(label.nextElementSibling);
+      if (!control) {
+        var siblings = label.parentElement ? label.parentElement.querySelectorAll(selector) : [];
+        if (siblings.length === 1) control = siblings[0];
+      }
+      if (!control || control.disabled) return;
+      if (!control.id) control.id = makeId();
+      label.htmlFor = control.id;
+    });
+  }
+
+  function nameControls(root) {
+    root.querySelectorAll(selector).forEach(function (field) {
+      if (!field.id || document.getElementById(field.id) !== field) field.id = makeId();
+      if (field.labels && field.labels.length) return;
+      if (field.getAttribute('aria-label') || field.getAttribute('aria-labelledby')) return;
+
+      var label = field.closest('label');
+      var text = label ? labelText(label) : '';
+      if (!text && field.previousElementSibling && field.previousElementSibling.matches('label')) {
+        text = labelText(field.previousElementSibling);
+      }
+      if (!text) text = field.getAttribute('placeholder') || field.getAttribute('title') || '';
+      if (!text) {
+        var dataKey = Array.prototype.slice.call(field.attributes).find(function (attr) {
+          return attr.name.indexOf('data-') === 0 && attr.value;
+        });
+        if (dataKey) text = dataKey.name.slice(5).replace(/[-_]+/g, ' ');
+      }
+      if (!text) text = (field.type || field.tagName.toLowerCase()) + ' – HalDo Eingabefeld';
+      field.setAttribute('aria-label', text);
+    });
+  }
+
+  function repair(root) {
+    if (!root || !root.querySelectorAll) return;
+    associateLabels(root);
+    nameControls(root);
+  }
+
+  function start() {
+    repair(document);
+    var observer = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        record.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) {
+            if (node.matches && node.matches(selector)) {
+              var holder = node.parentElement || document;
+              repair(holder);
+            } else {
+              repair(node);
+            }
+          }
+        });
+      });
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    console.info('[HalDo Accessibility] Dynamic form-field IDs and label associations active.');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
 </body>
 </html>
