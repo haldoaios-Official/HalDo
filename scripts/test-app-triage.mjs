@@ -58,7 +58,8 @@ assert.deepEqual(
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
 assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
-assert.ok(doc.includes('91 Laufzeit-Platzierungen / 91 Registry-Apps / 0 unzugeordnete Registry-Apps'));
+assert.ok(doc.includes('91 Platzierungen, 91 eindeutige Registry-Apps'));
+assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const records = triage.records;
 assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
