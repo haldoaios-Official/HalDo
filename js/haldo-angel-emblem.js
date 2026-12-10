@@ -26,7 +26,7 @@ function install(){
  #${OVERLAY} .h164-emblem{
    position:relative;z-index:4;width:clamp(140px,18vw,202px);
    aspect-ratio:1;display:grid;place-items:center;isolation:isolate;
-   transform:translateZ(22px);animation:h164-emblem-float 5.2s ease-in-out infinite
+   transform:translateZ(22px);animation:h164-emblem-float 5.2s ease-in-out infinite,h164-emblem-glow 4.6s ease-in-out infinite
  }
  #${OVERLAY} .h164-emblem:before{
    content:"";position:absolute;inset:-17%;border-radius:50%;z-index:-2;
@@ -44,7 +44,7 @@ function install(){
    border:3px solid #ffe5a6;object-fit:cover;object-position:50% 24%;
    box-shadow:0 0 0 5px rgba(255,224,157,.15),0 0 24px rgba(255,199,99,.65),
      0 0 58px rgba(255,174,65,.34),0 16px 36px rgba(0,0,0,.42);
-   animation:h164-portrait-light 4.6s ease-in-out infinite;
+   /* Persona filters remain on the portrait; animate the parent glow instead. */
    backface-visibility:hidden
  }
  #${OVERLAY} .h164-emblem .h164-glint{
@@ -69,7 +69,7 @@ function install(){
  @keyframes h164-emblem-float{0%,100%{transform:translateY(1px) translateZ(22px)}50%{transform:translateY(-7px) translateZ(22px)}}
  @keyframes h164-aura-spin{to{transform:rotate(360deg)}}
  @keyframes h164-ring-breathe{0%,100%{transform:scale(.97);opacity:.72}50%{transform:scale(1.055);opacity:1}}
- @keyframes h164-portrait-light{0%,100%{filter:brightness(1) saturate(1.04)}50%{filter:brightness(1.09) saturate(1.16)}}
+ @keyframes h164-emblem-glow{0%,100%{filter:drop-shadow(0 0 7px rgba(255,215,132,.34))}50%{filter:drop-shadow(0 0 18px rgba(255,226,160,.72))}}
  @keyframes h164-glint-pass{0%,18%{left:-80%;opacity:0}32%{opacity:.9}58%,100%{left:145%;opacity:0}}
  @keyframes h164-star-one{0%,100%{transform:scale(.55);opacity:.45}50%{transform:scale(1.35);opacity:1}}
  @keyframes h164-star-two{0%,100%{transform:translate(0,0) scale(.65);opacity:.35}50%{transform:translate(5px,-8px) scale(1.2);opacity:1}}
