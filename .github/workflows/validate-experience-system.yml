@@ -9,6 +9,7 @@ on:
       - 'scripts/test-experience-system-browser.mjs'
       - 'scripts/test-accessibility-form-fields.mjs'
       - 'scripts/test-dynamic-app-form-accessibility.mjs'
+      - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
       - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
       - '.github/workflows/validate-experience-system.yml'
   pull_request:
@@ -19,6 +20,7 @@ on:
       - 'scripts/test-experience-system-browser.mjs'
       - 'scripts/test-accessibility-form-fields.mjs'
       - 'scripts/test-dynamic-app-form-accessibility.mjs'
+      - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
       - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
       - '.github/workflows/validate-experience-system.yml'
 
