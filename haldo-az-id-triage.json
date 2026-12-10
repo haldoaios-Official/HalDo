@@ -470,10 +470,10 @@
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.CodeEditor = {",
       "sourceLine": 8306,
-      "classification": "worker-execution-network-enabled",
+      "classification": "worker-execution-sandbox-candidate",
       "launcher": "Code-Editor-Oberfläche mit Run/Stop/Save/Clear; eingegebener Code läuft in einem separaten Web Worker.",
-      "finding": "Die direkte eval()-Ausführung im Hauptfenster wurde durch einen separaten Web Worker ersetzt. Der Worker hat keinen direkten DOM-, window-, localStorage- oder HalDo-Globalzugriff und wird nach fünf Sekunden beendet. Netzwerk- und IndexedDB-APIs können im Worker weiterhin verfügbar sein; dies ist eine begrenzte Ausführungsisolation, keine vollständige Sandbox für nicht vertrauenswürdigen Code.",
-      "nextAction": "Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten."
+      "finding": "Der aktuelle PR-Kandidat führt den Dedicated Worker in einem iframe mit undurchsichtigem Sandbox-Ursprung und restriktiver CSP aus. Die Chromium-Regression für fetch, externe importScripts und IndexedDB ist neu ergänzt, ihr erfolgreicher Lauf ist für diesen Kandidaten noch nicht nachgewiesen. Die vorherige main-Version hatte weiterhin Netzwerk-/IndexedDB-Fähigkeiten im Worker.",
+      "nextAction": "PR #138 erst nach bestandenem Chromium-Nachweis für fetch, importScripts, IndexedDB, Worker-Abbruch, Timeout, Fehler- und Ressourcen-Cleanup freigeben. Bis dahin bleibt die erweiterte Sandbox ein ungeprüfter Kandidat."
     },
     {
       "id": "terminal",
