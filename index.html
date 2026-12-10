@@ -1533,6 +1533,7 @@ HalDo.Calc = {
 
 HalDo.Notes = {
   open() {
+    const escapeNotesText = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     const notes = HalDo.Store.get('notes_v1', []);
     const html = `
       <div style="padding:6px">
@@ -1548,8 +1549,8 @@ HalDo.Notes = {
         const ns = HalDo.Store.get('notes_v1', []);
         document.getElementById('notes-list').innerHTML = ns.map((n, i) =>
           `<div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.08);border-radius:10px;cursor:pointer">
-            <strong>${n.title || '(ohne Titel)'}</strong>
-            <div style="font-size:11px;opacity:.7;margin-top:4px">${(n.body || '').slice(0, 80)}</div>
+            <strong>${escapeNotesText(n.title || '(ohne Titel)')}</strong>
+            <div style="font-size:11px;opacity:.7;margin-top:4px">${escapeNotesText((n.body || '').slice(0, 80))}</div>
           </div>`
         ).join('') || '<p style="opacity:.5;text-align:center;padding:10px">Keine Notizen</p>';
       };
@@ -2169,6 +2170,7 @@ HalDo.Tasks = (() => {
 /* ------------- 2.2 NOTES (überschreibt) ------------- */
 HalDo.Notes = (() => {
   const KEY = 'haldo_notes_v1';
+  const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const all = () => HalDo.Store.get(KEY, []);
   const save = (arr) => HalDo.Store.setOrThrow(KEY, arr);
   const add = (title, body, opts = {}) => {
@@ -2187,19 +2189,19 @@ HalDo.Notes = (() => {
     root.innerHTML = `
       <div style="padding:4px">
         <div style="display:flex;gap:6px;margin-bottom:10px">
-          <input id="nt-search" placeholder="🔍 Suchen…" value="${q}" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:13px">
+          <input id="nt-search" placeholder="🔍 Suchen…" value="${escapeHtml(q)}" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:13px">
           <button id="nt-new" class="chip active" style="min-width:60px">+</button>
         </div>
         <div id="nt-list" style="max-height:340px;overflow-y:auto">
           ${notes.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Keine Notizen</p>' :
             notes.map(n => `
-              <div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2);cursor:pointer" data-edit="${n.id}">
+              <div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2);cursor:pointer" data-edit="${escapeHtml(n.id)}">
                 <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-                  <strong style="font-size:14px">${n.title || '(ohne Titel)'}</strong>
-                  <span data-del="${n.id}" style="opacity:.5;cursor:pointer;min-width:24px;text-align:center">🗑</span>
+                  <strong style="font-size:14px">${escapeHtml(n.title || '(ohne Titel)')}</strong>
+                  <span data-del="${escapeHtml(n.id)}" style="opacity:.5;cursor:pointer;min-width:24px;text-align:center">🗑</span>
                 </div>
-                <div style="font-size:12px;opacity:.7;margin-top:4px;white-space:pre-wrap">${(n.body || '').slice(0, 120)}${(n.body || '').length > 120 ? '…' : ''}</div>
-                <div style="font-size:10px;opacity:.5;margin-top:6px">${n.cat} · ${new Date(n.ts).toLocaleDateString('de-DE')}</div>
+                <div style="font-size:12px;opacity:.7;margin-top:4px;white-space:pre-wrap">${escapeHtml((n.body || '').slice(0, 120))}${(n.body || '').length > 120 ? '…' : ''}</div>
+                <div style="font-size:10px;opacity:.5;margin-top:6px">${escapeHtml(n.cat || 'Allgemein')} · ${new Date(n.ts).toLocaleDateString('de-DE')}</div>
               </div>
             `).join('')}
         </div>
@@ -2246,8 +2248,8 @@ HalDo.Notes = (() => {
       if (!n) return;
       root.innerHTML = `
         <div style="padding:4px">
-          <input id="nt-title" value="${n.title}" style="width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px">
-          <textarea id="nt-body" style="width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px">${n.body}</textarea>
+          <input id="nt-title" value="${escapeHtml(n.title || '')}" style="width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px">
+          <textarea id="nt-body" style="width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px">${escapeHtml(n.body || '')}</textarea>
           <div style="display:flex;gap:6px">
             <button id="nt-save" class="chip active" style="flex:1;padding:11px">💾 Speichern</button>
             <button id="nt-cancel" class="chip" style="flex:1;padding:11px">Zurück</button>
