@@ -75,7 +75,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   <a class="home-btn" href="index.html" title="Zurück zum Home">←</a>
   <span class="title">🤖 Roboter</span>
   <div class="spacer"></div>
-  <div class="status-chip" id="cloudChip"><span class="dot"></span><span id="cloudText">Cloud: …</span></div>
+  <div class="status-chip" id="cloudChip"><span class="dot"></span><span id="cloudText">Lokal · Sync aus</span></div>
 </div>
 
 <button id="toggleUI" title="Panels ein-/ausblenden">☰</button>
@@ -135,9 +135,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
 (function() {
   "use strict";
 
-  var CLOUD_KEY = "$2a$10$M700HtNnimFFAF9jELImwOevAXcu2Jc.RkAAlA32blj/jkE3B1VDO";
-  var CLOUD_BIN_NAME = "haldo-cloud-v9";
-
   var state = {
     breathOn: true, trackingOn: true, particlesOn: true, scanlinesOn: true,
     ledEyesOn: true, antennaOn: true, talkingOn: true, blinkingOn: true,
@@ -145,66 +142,32 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hid
   };
   try {
     var saved = localStorage.getItem("haldo_v9_state");
-    if (saved) { var p = JSON.parse(saved); for (var k in p) if (state.hasOwnProperty(k)) state[k] = p[k]; }
+    if (saved) { var p = JSON.parse(saved); for (var k in p) if (state.hasOwnProperty(k) && k !== "groqKey") state[k] = p[k]; }
     var oldPhoto = localStorage.getItem("haldo_photo_v6");
     if (oldPhoto) { var op = JSON.parse(oldPhoto); if (op.photoData) state.photoData = op.photoData; }
   } catch(e) {}
 
-  function saveState() { try { localStorage.setItem("haldo_v9_state", JSON.stringify(state)); } catch(e) {} }
+  function saveState() {
+    try {
+      var persisted = Object.assign({}, state);
+      delete persisted.groqKey;
+      localStorage.setItem("haldo_v9_state", JSON.stringify(persisted));
+    } catch(e) {}
+  }
+  saveState();
 
-  // CLOUD
-  var cloudBinId = null;
-  try { cloudBinId = localStorage.getItem("haldo_v9_bin") || null; } catch(e) {}
-  var cloudTimer = null;
-  function setCloudChip(text, cls) {
-    document.getElementById("cloudText").textContent = "Cloud: " + text;
-    document.getElementById("cloudChip").className = "status-chip" + (cls ? " " + cls : "");
+// Legacy cloud synchronization is disabled. User data remains local.
+  try { localStorage.removeItem("haldo_v9_bin"); } catch(e) {}
+  function setCloudChip() {
+    var text = document.getElementById("cloudText");
+    if (text) text.textContent = "Lokal · Sync aus";
+    var chip = document.getElementById("cloudChip");
+    if (chip) chip.className = "status-chip offline";
   }
-  function cloudHeaders() {
-    var h = { "Content-Type": "application/json", "X-Master-Key": CLOUD_KEY };
-    if (CLOUD_BIN_NAME) h["X-Bin-Name"] = CLOUD_BIN_NAME;
-    return h;
-  }
-  async function cloudInit() {
-    setCloudChip("verbinde…", "syncing");
-    try {
-      if (!cloudBinId) {
-        var r = await fetch("https://api.jsonbin.io/v3/b", {
-          method: "POST", headers: cloudHeaders(),
-          body: JSON.stringify({ chatHistory: [], settings: {}, ts: Date.now() })
-        });
-        var d = await r.json();
-        if (d && d.metadata && d.metadata.id) { cloudBinId = d.metadata.id; localStorage.setItem("haldo_v9_bin", cloudBinId); }
-        else { setCloudChip("Fehler", "error"); return; }
-      }
-      setCloudChip("verbunden ✓");
-      await cloudPull();
-    } catch(e) { setCloudChip("Fehler", "error"); }
-  }
-  async function cloudPull() {
-    if (!cloudBinId) return;
-    setCloudChip("lade…", "syncing");
-    try {
-      var r = await fetch("https://api.jsonbin.io/v3/b/" + cloudBinId + "/latest", { headers: { "X-Master-Key": CLOUD_KEY } });
-      var d = await r.json();
-      var rec = d.record || {};
-      if (rec.chatHistory && Array.isArray(rec.chatHistory)) state.chatHistory = rec.chatHistory;
-      if (rec.settings && rec.settings.groqKey) state.groqKey = rec.settings.groqKey;
-      saveState(); renderChat(); setCloudChip("synchron ✓");
-    } catch(e) { setCloudChip("Fehler", "error"); }
-  }
-  async function cloudPush() {
-    if (!cloudBinId) return;
-    setCloudChip("speichere…", "syncing");
-    try {
-      await fetch("https://api.jsonbin.io/v3/b/" + cloudBinId, {
-        method: "PUT", headers: cloudHeaders(),
-        body: JSON.stringify({ chatHistory: state.chatHistory.slice(-50), settings: { groqKey: state.groqKey }, ts: Date.now() })
-      });
-      setCloudChip("synchron ✓");
-    } catch(e) { setCloudChip("Fehler", "error"); }
-  }
-  function cloudSchedule() { if (cloudTimer) clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 1500); }
+  function cloudInit() { setCloudChip(); return false; }
+  async function cloudPull() { setCloudChip(); return false; }
+  async function cloudPush() { setCloudChip(); return false; }
+  function cloudSchedule() { setCloudChip(); }
 
   // CANVAS
   var canvas = document.getElementById("avatar-canvas");
