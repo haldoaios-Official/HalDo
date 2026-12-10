@@ -294,6 +294,14 @@ try{
   'The right tibia source primitive must retain all seven independently connected boundary components.');
  assert.equal(tibiaBoundaryPair.leftBoundaryEdges,160);
  assert.equal(tibiaBoundaryPair.rightBoundaryEdges,160);
+ const talusBoundaryPair=bilateralBoundaryAudit.pairs.find(item=>
+  item.leftAssetId==='left_talus'&&item.rightAssetId==='right_talus');
+ assert.ok(talusBoundaryPair,'The exact pinned left/right talus pair must be present in the full boundary audit.');
+ assert.equal(talusBoundaryPair.leftBoundaryComponents,10);
+ assert.equal(talusBoundaryPair.rightBoundaryComponents,10);
+ assert.equal(talusBoundaryPair.leftBoundaryEdges,356);
+ assert.equal(talusBoundaryPair.rightBoundaryEdges,356);
+
  for(const side of ['leftComponents','rightComponents']){
   const components=tibiaBoundaryPair[side];
   assert.equal(components.length,7);
@@ -934,6 +942,219 @@ try{
   auditCompleteTibiaSeamNetwork('right')
  ];
  console.log('PASS Complete tibia seven-shell seam network and coordinate-welded closed surface: '+JSON.stringify(completeTibiaSeamNetworkSummary));
+
+ function auditCompleteTalusSeamNetwork(side){
+  const vertices=side==='left'?talusBoundaryPair.leftSourceFrameVertices:talusBoundaryPair.rightSourceFrameVertices;
+  const triangles=side==='left'?talusBoundaryPair.leftSourceTriangles:talusBoundaryPair.rightSourceTriangles;
+  const boundaryComponents=side==='left'?talusBoundaryPair.leftComponents:talusBoundaryPair.rightComponents;
+  assert.equal(vertices.length,890);
+  assert.equal(triangles.length,1404);
+  assert.equal(boundaryComponents.length,10);
+  const edgeKey=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
+  const coordinateKey=index=>vertices[index].map(value=>Math.round(value*1e8)).join(',');
+  const geometricEdgeKey=key=>{
+   const ids=key.split(':').map(Number);
+   return [coordinateKey(ids[0]),coordinateKey(ids[1])].sort().join('|');
+  };
+  const triangleById=new Map(triangles.map(triangle=>[triangle.triangleIndex,triangle]));
+  assert.equal(triangleById.size,1404);
+  const edgeToTriangles=new Map();
+  for(const triangle of triangles){
+   const ids=triangle.positionIndices;
+   for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+    const key=edgeKey(a,b);
+    if(!edgeToTriangles.has(key))edgeToTriangles.set(key,[]);
+    edgeToTriangles.get(key).push(triangle.triangleIndex);
+   }
+  }
+  assert.ok([...edgeToTriangles.values()].every(ids=>ids.length===1||ids.length===2),
+   'The full talus POSITION-index topology must have no non-manifold edge on '+side+'.');
+  assert.equal([...edgeToTriangles.values()].filter(ids=>ids.length===1).length,356);
+  assert.equal([...edgeToTriangles.values()].filter(ids=>ids.length===2).length,1928);
+  const sourceFaceAdjacency=new Map(triangles.map(triangle=>[triangle.triangleIndex,new Set()]));
+  for(const ids of edgeToTriangles.values())if(ids.length===2){
+   sourceFaceAdjacency.get(ids[0]).add(ids[1]);sourceFaceAdjacency.get(ids[1]).add(ids[0]);
+  }
+  const unseenSourceFaces=new Set(triangleById.keys()),faceComponents=[];
+  while(unseenSourceFaces.size){
+   const start=unseenSourceFaces.values().next().value,stack=[start],faceIds=new Set([start]);
+   unseenSourceFaces.delete(start);
+   while(stack.length){
+    const current=stack.pop();
+    for(const neighbour of sourceFaceAdjacency.get(current)){
+     if(unseenSourceFaces.has(neighbour)){unseenSourceFaces.delete(neighbour);faceIds.add(neighbour);stack.push(neighbour);}
+    }
+   }
+   const edgeIncidence=new Map();
+   for(const triangleId of faceIds){
+    const ids=triangleById.get(triangleId).positionIndices;
+    for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+     const key=edgeKey(a,b);edgeIncidence.set(key,(edgeIncidence.get(key)||0)+1);
+    }
+   }
+   faceComponents.push({faceIds:faceIds,faceCount:faceIds.size,
+    boundaryEdgeKeys:[...edgeIncidence.entries()].filter(([,count])=>count===1).map(([key])=>key)});
+  }
+  const faceComponentSizes=faceComponents.map(shell=>shell.faceCount).sort((a,b)=>b-a);
+  assert.deepEqual(faceComponentSizes,[264,181,164,156,153,152,130,77,69,58],
+   'The complete talus must partition into ten pinned edge-connected source shells on '+side+'.');
+  assert.deepEqual(boundaryComponents.map(component=>component.edgeCount).sort((a,b)=>b-a),
+   [50,46,43,40,39,34,28,27,25,24],
+   'All ten talus source boundary loops must retain their measured edge counts on '+side+'.');
+  const matchedShells=boundaryComponents.map((component,index)=>{
+   assert.equal(component.closedLoop,true);
+   assert.equal(component.degreeMin,2);
+   assert.equal(component.degreeMax,2);
+   assert.equal(component.boundaryEdges.length,component.edgeCount);
+   const componentKeys=new Set(component.boundaryEdges.map(edge=>
+    edgeKey(edge.sourcePositionIndices[0],edge.sourcePositionIndices[1])));
+   const matches=faceComponents.filter(shell=>shell.boundaryEdgeKeys.length===componentKeys.size&&
+    shell.boundaryEdgeKeys.every(key=>componentKeys.has(key)));
+   assert.equal(matches.length,1,
+    'Each talus inventory loop must match exactly one complete shell boundary on '+side+' component '+index+'.');
+   return matches[0];
+  });
+  assert.equal(new Set(matchedShells).size,10,
+   'The ten talus boundary loops must belong to ten distinct source shells on '+side+'.');
+  const shellBoundaryLookup=new Map();let boundaryEntryCount=0;
+  for(const shell of faceComponents){
+   for(const key of shell.boundaryEdgeKeys){
+    boundaryEntryCount++;
+    const signature=geometricEdgeKey(key);
+    if(!shellBoundaryLookup.has(signature))shellBoundaryLookup.set(signature,[]);
+    shellBoundaryLookup.get(signature).push({shell:shell,key:key});
+   }
+  }
+  assert.equal(boundaryEntryCount,356);
+  assert.equal(shellBoundaryLookup.size,178,
+   'The 356 talus shell-boundary entries must form exactly 178 geometric seam pairs on '+side+'.');
+  const seamShellPairCounts=new Map(),residuals=[];
+  for(const [signature,entries] of shellBoundaryLookup){
+   assert.equal(entries.length,2,
+    'Every talus geometric boundary edge must have exactly two source-shell copies on '+side+': '+signature);
+   const [first,second]=entries;
+   assert.notEqual(first.shell,second.shell,
+    'Every talus seam pair must connect two different source shells on '+side+'.');
+   const firstIds=first.key.split(':').map(Number),secondIds=second.key.split(':').map(Number);
+   assert.ok(firstIds.every(id=>!secondIds.includes(id)),
+    'Paired talus seams must preserve duplicated POSITION indices on '+side+'.');
+   const firstPoints=firstIds.map(id=>vertices[id]),secondPoints=secondIds.map(id=>vertices[id]);
+   const direct=Math.max(
+    Math.hypot(...firstPoints[0].map((value,axis)=>value-secondPoints[0][axis])),
+    Math.hypot(...firstPoints[1].map((value,axis)=>value-secondPoints[1][axis])));
+   const reverse=Math.max(
+    Math.hypot(...firstPoints[0].map((value,axis)=>value-secondPoints[1][axis])),
+    Math.hypot(...firstPoints[1].map((value,axis)=>value-secondPoints[0][axis])));
+   const residual=Math.min(direct,reverse);
+   assert.ok(residual<=1e-7,
+    'Every paired talus seam endpoint must coincide within 0.1 micrometre on '+side+'.');
+   residuals.push(residual);
+   const pairKey=[first.shell.faceCount,second.shell.faceCount].sort((a,b)=>a-b).join(':');
+   seamShellPairCounts.set(pairKey,(seamShellPairCounts.get(pairKey)||0)+1);
+  }
+  const seamShellPairDistribution=Object.fromEntries([...seamShellPairCounts.entries()].sort((a,b)=>a[0].localeCompare(b[0])));
+  assert.deepEqual(seamShellPairDistribution,{
+   '130:153':7,'130:156':9,'130:164':5,'130:264':5,
+   '152:153':6,'152:156':6,'152:181':10,'153:156':10,'153:164':12,
+   '164:181':5,'164:264':21,'181:264':14,
+   '58:130':2,'58:156':4,'58:181':4,'58:264':6,'58:77':8,
+   '69:152':8,'69:153':4,'69:164':7,'69:181':6,
+   '77:152':10,'77:156':5,'77:181':4
+  },'The talus must preserve all 178 measured shell-to-shell seam pairings on '+side+'.');
+
+  const weldedVertexByCoordinate=new Map();
+  const sourceToWelded=vertices.map(vertex=>{
+   const key=vertex.map(value=>Math.round(value*1e8)).join(',');
+   if(!weldedVertexByCoordinate.has(key))weldedVertexByCoordinate.set(key,weldedVertexByCoordinate.size);
+   return weldedVertexByCoordinate.get(key);
+  });
+  assert.equal(weldedVertexByCoordinate.size,704,
+   'Coordinate-only talus seam welding must produce the 704 measured unique vertices on '+side+'.');
+  const weldedEdgeIncidence=new Map(),weldedFaceAdjacency=new Map();
+  const vertexLinks=Array.from({length:704},()=>new Map());
+  const addLink=(vertex,from,to)=>{
+   const link=vertexLinks[vertex];
+   if(!link.has(from))link.set(from,new Set());
+   link.get(from).add(to);
+  };
+  for(const triangle of triangles){
+   const ids=triangle.positionIndices.map(index=>sourceToWelded[index]);
+   weldedFaceAdjacency.set(triangle.triangleIndex,new Set());
+   for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
+    const key=edgeKey(a,b);
+    if(!weldedEdgeIncidence.has(key))weldedEdgeIncidence.set(key,[]);
+    weldedEdgeIncidence.get(key).push({triangleIndex:triangle.triangleIndex,from:a,to:b});
+   }
+   addLink(ids[0],ids[1],ids[2]);addLink(ids[0],ids[2],ids[1]);
+   addLink(ids[1],ids[0],ids[2]);addLink(ids[1],ids[2],ids[0]);
+   addLink(ids[2],ids[0],ids[1]);addLink(ids[2],ids[1],ids[0]);
+  }
+  let orientationConflicts=0;
+  for(const [key,uses] of weldedEdgeIncidence){
+   assert.equal(uses.length,2,
+    'The coordinate-welded talus must be closed and have two incident faces per edge on '+side+': '+key);
+   if(uses[0].from!==uses[1].to||uses[0].to!==uses[1].from)orientationConflicts++;
+   weldedFaceAdjacency.get(uses[0].triangleIndex).add(uses[1].triangleIndex);
+   weldedFaceAdjacency.get(uses[1].triangleIndex).add(uses[0].triangleIndex);
+  }
+  assert.equal(orientationConflicts,0,
+   'The coordinate-welded talus must have consistent triangle winding on '+side+'.');
+  const unseenWeldedFaces=new Set(weldedFaceAdjacency.keys()),weldedFaceComponentSizes=[];
+  while(unseenWeldedFaces.size){
+   const start=unseenWeldedFaces.values().next().value,stack=[start];
+   unseenWeldedFaces.delete(start);let count=0;
+   while(stack.length){
+    const current=stack.pop();count++;
+    for(const neighbour of weldedFaceAdjacency.get(current)){
+     if(unseenWeldedFaces.has(neighbour)){unseenWeldedFaces.delete(neighbour);stack.push(neighbour);}
+    }
+   }
+   weldedFaceComponentSizes.push(count);
+  }
+  assert.deepEqual(weldedFaceComponentSizes,[1404],
+   'Coordinate-only seam welding must connect all 1,404 talus triangles on '+side+'.');
+  for(let vertexId=0;vertexId<vertexLinks.length;vertexId++){
+   const link=vertexLinks[vertexId];
+   assert.ok(link.size>0);
+   assert.ok([...link.values()].every(neighbours=>neighbours.size===2),
+    'Every coordinate-welded talus vertex link must have degree two on '+side+' vertex '+vertexId+'.');
+   const unseen=new Set(link.keys());let linkComponents=0;
+   while(unseen.size){
+    linkComponents++;
+    const start=unseen.values().next().value,stack=[start];unseen.delete(start);
+    while(stack.length){
+     const current=stack.pop();
+     for(const neighbour of link.get(current)||[]){
+      if(unseen.has(neighbour)){unseen.delete(neighbour);stack.push(neighbour);}
+     }
+    }
+   }
+   assert.equal(linkComponents,1,
+    'Every coordinate-welded talus vertex link must be one closed cycle on '+side+' vertex '+vertexId+'.');
+  }
+  assert.equal(weldedEdgeIncidence.size,2106);
+  const eulerCharacteristic=weldedVertexByCoordinate.size-weldedEdgeIncidence.size+triangles.length;
+  assert.equal(eulerCharacteristic,2);
+  return {
+   side,sourcePositionCount:vertices.length,sourceEdgeCount:edgeToTriangles.size,
+   sourceBoundaryEdgeValence:{boundary:356,manifold:1928,nonManifold:0},
+   edgeConnectedShellSizes:faceComponentSizes,
+   sourceBoundaryLoops:boundaryComponents.map(component=>component.edgeCount),
+   sourceBoundaryEdgeEntries:boundaryEntryCount,geometricSeamPairs:shellBoundaryLookup.size,
+   maxEndpointResidualM:Math.max(...residuals),seamShellPairDistribution,
+   coordinateWeldedClosedSurface:{
+    vertices:weldedVertexByCoordinate.size,edges:weldedEdgeIncidence.size,triangles:triangles.length,
+    edgeValence:2,faceComponents:weldedFaceComponentSizes.length,eulerCharacteristic:eulerCharacteristic,
+    vertexLinks:'one connected cycle each',orientationConflicts:orientationConflicts
+   }
+  };
+ }
+ const completeTalusSeamNetworkSummary=[
+  auditCompleteTalusSeamNetwork('left'),
+  auditCompleteTalusSeamNetwork('right')
+ ];
+ console.log('PASS Complete talus ten-shell seam network and coordinate-welded closed surface: '+JSON.stringify(completeTalusSeamNetworkSummary));
+
  function auditTibiaSurfaceQuality(side){
   const sourceVertices=side==='left'?tibiaBoundaryPair.leftSourceFrameVertices:tibiaBoundaryPair.rightSourceFrameVertices;
   const sourceTriangles=side==='left'?tibiaBoundaryPair.leftSourceTriangles:tibiaBoundaryPair.rightSourceTriangles;
