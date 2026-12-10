@@ -107,6 +107,8 @@ try{
   await win.waitFor({state:'visible'});
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
+  assert.equal(await win.locator('[data-rs]').count(),8,'The existing eight resize handles must remain available.');
+  assert.equal(await win.locator('.wc-min').count(),1,'The existing minimize action must remain available.');
   let rect=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const top=document.getElementById('topbar').getBoundingClientRect();
@@ -127,7 +129,13 @@ try{
   assert.ok(rect.width>=1400,'Maximized desktop window should use the available width.');
   await maxButton.click();
   assert.equal(await win.getAttribute('data-haldo-maximized'),null);
-  pass('Neue Fenster nutzen die echte Arbeitsfläche; Maximieren und Wiederherstellen funktionieren.');
+  await win.locator('.wc-min').click();
+  await win.waitFor({state:'hidden',timeout:5000});
+  const dockItem=page.locator('#minDock > div').filter({hasText:'Experience Layout Test'});
+  await dockItem.waitFor({state:'visible',timeout:5000});
+  await dockItem.click();
+  await win.waitFor({state:'visible',timeout:5000});
+  pass('Neue Fenster nutzen die echte Arbeitsfläche; Maximieren, Wiederherstellen sowie vorhandene acht Resize-Griffe und Minimieren-Dock bleiben funktional.');
 
   await page.evaluate(()=>window.HalDo.Chat.open());
   const chatLog=page.locator('#chat-log');
