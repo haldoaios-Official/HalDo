@@ -167,7 +167,9 @@ try{
   await closeWindow(page,arzt);
 
   // E-Mail: create a local-only account profile and save a draft; never send mail.
-  const email=await launch(page,'email','[data-acc-email]');
+  const email=await launch(page,'email','[data-tab="accounts"]');
+  await email.locator('[data-tab="accounts"]').click();
+  await email.locator('[data-acc-email]').waitFor({state:'visible',timeout:10000});
   await audit(email,'E-Mail Konten');
   assert.equal(await email.getByLabel('E-Mail-Adresse').count(),1);
   assert.equal(await email.locator('[data-acc-email]').getAttribute('autocomplete'),'email');
