@@ -141,6 +141,8 @@ try{
   const email=await launch(page,'email','[data-acc-email]');
   await audit(email,'E-Mail Konten');
   assert.equal(await email.getByLabel('E-Mail-Adresse').count(),1);
+  assert.equal(await email.locator('[data-acc-email]').getAttribute('autocomplete'),'email');
+  assert.equal(await email.locator('[data-acc-name]').getAttribute('autocomplete'),'off');
   await email.locator('[data-acc-name]').fill('HalDo Accessibility Fixture');
   await email.locator('[data-acc-email]').fill('a11y-fixture@example.invalid');
   await email.locator('[data-action="add-account"]').click();
@@ -150,6 +152,7 @@ try{
   await email.locator('[data-mail-to]').waitFor({state:'visible'});
   await audit(email,'E-Mail Verfassen');
   assert.equal(await email.getByLabel('An').count(),1);
+  for(const field of ['[data-mail-to]','[data-mail-cc]','[data-mail-bcc]'])assert.equal(await email.locator(field).getAttribute('autocomplete'),'off','Recipient fields must not autofill the signed-in user email.');
   await email.locator('[data-mail-to]').fill('recipient@example.invalid');
   await email.locator('[data-mail-subject]').fill('HalDo Accessibility Draft');
   await email.locator('[data-mail-body]').fill('Lokaler Testentwurf – nicht versenden.');
@@ -166,6 +169,7 @@ try{
   await chat.locator('[data-chat-input]').waitFor({state:'visible'});
   await audit(chat,'Chat');
   assert.equal(await chat.getByLabel('Nachricht schreiben …').count(),1);
+  assert.equal(await chat.locator('[data-chat-input]').getAttribute('autocomplete'),'off');
   const consent=chat.getByLabel(/HalDo AI darf ausgewählte Chatnachrichten sehen/);
   assert.equal(await consent.count(),1,'The AI privacy checkbox must retain its wrapping label.');
   await chat.locator('[data-chat-input]').fill('HalDo Tastaturtest');
@@ -182,9 +186,12 @@ try{
   const phone=await launch(page,'phone','[data-phone-number]');
   await audit(phone,'Telefon Wählfeld');
   assert.equal(await phone.getByLabel('Telefonnummer oder SIP-Adresse').count(),1);
+  assert.equal(await phone.locator('[data-phone-number]').getAttribute('autocomplete'),'off','The dial field is a destination, not the user profile phone number.');
   await phone.locator('[data-phone-tab="setup"]').click();
   await audit(phone,'Telefon SIP-Einrichtung');
   assert.equal(await phone.getByLabel('SIP-Server / Domain').count(),1);
+  assert.equal(await phone.locator('[data-sip-server]').getAttribute('autocomplete'),'off');
+  assert.equal(await phone.locator('[data-sip-user]').getAttribute('autocomplete'),'username');
   await phone.locator('[data-sip-server]').fill('sip.example.invalid');
   await phone.locator('[data-sip-user]').fill('a11y-test-user');
   await phone.locator('[data-sip-name]').fill('HalDo Testgerät');
@@ -198,6 +205,8 @@ try{
   await audit(settings,'Einstellungen A–Z');
   assert.equal(await settings.getByLabel('Anzeigename').count(),1);
   assert.equal(await settings.getByLabel('Profil-E-Mail').count(),1);
+  assert.equal(await settings.locator('[data-setting="A.Anzeigename"]').getAttribute('autocomplete'),'name');
+  assert.equal(await settings.locator('[data-setting="A.Profil-E-Mail"]').getAttribute('autocomplete'),'email');
   const notificationGroup=settings.locator('details').filter({hasText:'B · Benachrichtigungen'});
   await notificationGroup.locator('summary').click();
   const toastToggle=settings.locator('[data-setting="B.Toast-Mitteilungen"]');
@@ -216,6 +225,8 @@ try{
   await audit(voice,'Sprachstudio');
   assert.equal(await voice.getByLabel('Sprache').count(),1);
   assert.equal(await voice.getByLabel('Dein Text').count(),1);
+  assert.equal(await voice.locator('[data-hv-text]').getAttribute('autocomplete'),'off');
+  assert.equal(await voice.locator('[data-hv-endpoint]').getAttribute('autocomplete'),'off');
   await voice.locator('[data-hv-text]').fill('HalDo Sprachstudio Tastatur- und Formularprüfung.');
   await voice.locator('[data-hv-language]').selectOption('en-US');
   await voice.locator('[data-hv-save]').click();
