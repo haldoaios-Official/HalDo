@@ -12356,6 +12356,29 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function getAll(){return tx('readonly',function(s){return s.getAll();});}
     function put(record){return tx('readwrite',function(s){return s.put(record);});}
     function remove(id){return tx('readwrite',function(s){return s.delete(id);});}
+    function recoverMutation(message,error){
+      notify(message+': '+(error&&error.message||error),'error');
+      return refresh().then(function(){render();}).catch(function(refreshError){
+        notify('Dokumentenliste konnte nach dem Fehler nicht neu geladen werden: '+(refreshError&&refreshError.message||refreshError),'error');
+      });
+    }
+    function saveRecord(record,successMessage,errorMessage){
+      return put(record).then(function(){
+        return refresh().then(function(){render();notify(successMessage,'success');}).catch(function(error){
+          notify('Dokument wurde gespeichert, aber die Liste konnte nicht aktualisiert werden: '+(error&&error.message||error),'error');
+        });
+      },function(error){return recoverMutation(errorMessage,error);});
+    }
+    function deleteRecord(id){
+      return remove(id).then(function(){
+        return refresh().then(function(){
+          if(previewId===id){previewId=null;revokePreview();}
+          render();notify(t('docDeleted'),'success');
+        }).catch(function(error){
+          notify('Dokument wurde gelöscht, aber die Liste konnte nicht aktualisiert werden: '+(error&&error.message||error),'error');
+        });
+      },function(error){return recoverMutation('Dokument konnte nicht gelöscht werden',error);});
+    }
     function summary(){return 'HalDo Dokumente Pro: '+records.length+' Dokumente. '+records.filter(function(x){return x.favorite;}).length+' Favoriten. Gesamter Speicherbedarf: '+formatBytes(records.reduce(function(n,x){return n+(x.size||0);},0))+'.';}
     function formatBytes(bytes){if(!bytes)return '0 B';var units=['B','KB','MB','GB'],i=Math.min(Math.floor(Math.log(bytes)/Math.log(1024)),3);return (bytes/Math.pow(1024,i)).toFixed(i?1:0)+' '+units[i];}
     function typeLabel(record){
@@ -12383,7 +12406,6 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function render(){
       if(!root||!root.isConnected)return;
       root.dir=(LANGS.find(function(x){return x.id===lang;})||LANGS[0]).dir;
-      revokePreview();
       var visible=records.filter(function(x){
         var categoryOk=filter==='all'||(filter==='favorites'?x.favorite:typeLabel(x)===filter);
         var q=search.toLowerCase();
@@ -12411,23 +12433,29 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function addFiles(fileList){
       var files=Array.from(fileList||[]);
       if(!files.length)return;
-      var chain=Promise.resolve(),added=0,skipped=0;
+      var chain=Promise.resolve(),added=0,skipped=0,failed=0;
       files.forEach(function(file){
         chain=chain.then(function(){
-          if(file.size>MAX_BYTES){skipped++;return;}
-          return put(makeRecord(file,'Allgemein','')).then(function(){added++;});
+          if(!file||!Number.isFinite(file.size)||file.size>MAX_BYTES){skipped++;return;}
+          return put(makeRecord(file,'Allgemein','')).then(function(){added++;},function(){failed++;});
         });
       });
-      chain.then(function(){return refresh();}).then(function(){render();notify(added+' Datei(en) gespeichert.'+(skipped?' '+skipped+' Datei(en) wegen Größenlimit übersprungen.':''),'success');})
-        .catch(function(error){notify('Datei konnte nicht gespeichert werden: '+(error.message||error),'error');refresh().then(render);});
+      chain.then(function(){return refresh();}).then(function(){
+        render();
+        var parts=[added+' Datei(en) gespeichert'];
+        if(failed)parts.push(failed+' Datei(en) konnten nicht gespeichert werden; weitere Dateien wurden weiterverarbeitet');
+        if(skipped)parts.push(skipped+' Datei(en) wegen Größenlimit oder ungültiger Dateigröße übersprungen');
+        notify(parts.join('. ')+'.',failed||skipped?'error':'success');
+      }).catch(function(error){
+        notify('Upload wurde beendet, aber die gespeicherte Dokumentenliste konnte nicht aktualisiert werden: '+(error&&error.message||error),'error');
+      });
     }
     function createNote(){
       var title=window.prompt(t('noteTitle'),'HalDo Notiz');if(title===null)return;
       title=title.trim();if(!title){notify('Bitte einen Titel eingeben.','error');return;}
       var text=window.prompt(t('noteContent'),'');if(text===null)return;
       var file=new File([text],title.toLowerCase().endsWith('.txt')?title:title+'.txt',{type:'text/plain;charset=utf-8',lastModified:Date.now()});
-      put(makeRecord(file,'Notiz','Aus HalDo Dokumente Pro erstellt.')).then(function(){return refresh();}).then(function(){render();notify(t('docSaved'),'success');})
-        .catch(function(error){notify('Textdokument konnte nicht gespeichert werden: '+(error.message||error),'error');});
+      saveRecord(makeRecord(file,'Notiz','Aus HalDo Dokumente Pro erstellt.'),t('docSaved'),'Textdokument konnte nicht gespeichert werden');
     }
     function exportIndex(){
       var rows=[['Name','MIME-Typ','Bytes','Kategorie','Favorit','Hinzugefügt','Beschreibung']];
@@ -12442,6 +12470,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       window.setTimeout(function(){
         root=document.getElementById(id);
         if(!root||!root.isConnected)return;
+        bind();
         if(H.AppVoice&&H.AppVoice.attach)H.AppVoice.attach('documents');
         dbOpen().then(function(){return refresh();}).then(render).catch(function(error){
           root.innerHTML=appHeader('📁','HalDo Dokumente Pro','Dokumentenverwaltung')+'<div class="hdp156-panel">'+esc(error.message||t('unsupported'))+'</div><div class="hdp156-foot">'+t('storageWarning')+'</div>';
@@ -12469,15 +12498,19 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           }
           render();return;
         }
-        if(b.dataset.docFav){record.favorite=!record.favorite;put(record).then(refresh).then(render);return;}
+        if(b.dataset.docFav){
+          var updatedFavorite=Object.assign({},record,{favorite:!record.favorite});
+          saveRecord(updatedFavorite,'Favoritenstatus gespeichert','Favoritenstatus konnte nicht gespeichert werden');return;
+        }
         if(b.dataset.docRename){
           var name=window.prompt(t('rename'),record.name);if(name===null)return;name=name.trim();
           if(!name){notify('Dateiname darf nicht leer sein.','error');return;}
-          record.name=name.slice(0,180);put(record).then(refresh).then(render);return;
+          var renamed=Object.assign({},record,{name:name.slice(0,180)});
+          saveRecord(renamed,'Dateiname gespeichert','Dateiname konnte nicht gespeichert werden');return;
         }
         if(b.dataset.docDelete){
           if(!window.confirm(t('confirmDelete')))return;
-          remove(id).then(refresh).then(function(){if(previewId===id){previewId=null;revokePreview();}render();notify(t('docDeleted'),'success');});
+          deleteRecord(id);
         }
       });
       root.addEventListener('change',function(e){
