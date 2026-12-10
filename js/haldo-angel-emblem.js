@@ -23,6 +23,17 @@ function install(){
  #${OVERLAY} .h161-wings g:first-of-type path:last-child{
    transform-origin:0% 82%;animation:h164-right-wing 6.2s ease-in-out infinite
  }
+ #${OVERLAY} .h164-peacock-fan{
+   position:absolute;left:50%;top:50%;width:clamp(285px,43vw,470px);
+   height:auto;max-width:96%;overflow:visible;z-index:3;pointer-events:none;
+   transform:translate(-50%,-53%) translateZ(8px);
+   filter:drop-shadow(0 0 8px rgba(255,208,112,.32))
+ }
+ #${OVERLAY} .h164-peacock-fan .fan-shaft{fill:none;stroke:#e6bd70;stroke-width:2.2;opacity:.78}
+ #${OVERLAY} .h164-peacock-fan .fan-feather{fill:url(#h164-feather-gold);stroke:#f5d99a;stroke-width:1.6}
+ #${OVERLAY} .h164-peacock-fan .fan-eye-outer{fill:url(#h164-feather-eye);stroke:#f6d88c;stroke-width:1.4}
+ #${OVERLAY} .h164-peacock-fan .fan-eye-inner{fill:#173f49;stroke:#e6c579;stroke-width:1.1}
+ #${OVERLAY} .h164-peacock-fan .fan-eye-core{fill:#d7b45f}
  #${OVERLAY} .h164-emblem{
    position:relative;z-index:4;width:clamp(140px,18vw,202px);
    aspect-ratio:1;display:grid;place-items:center;isolation:isolate;
@@ -88,6 +99,13 @@ function decorate(){
  var portrait=stage.querySelector(".h161-portrait");
  if(!portrait)return;
  install();
+ var fan=d.createElementNS("http://www.w3.org/2000/svg","svg");
+ fan.setAttribute("class","h164-peacock-fan");
+ fan.setAttribute("viewBox","0 0 600 430");
+ fan.setAttribute("aria-hidden","true");
+ fan.setAttribute("focusable","false");
+ fan.innerHTML='<defs><linearGradient id="h164-feather-gold" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#80501e"/><stop offset=".48" stop-color="#d8ad5d"/><stop offset="1" stop-color="#fff0bd"/></linearGradient><radialGradient id="h164-feather-eye"><stop stop-color="#f8e6a5"/><stop offset=".35" stop-color="#27818a"/><stop offset=".72" stop-color="#174b58"/><stop offset="1" stop-color="#b8873e"/></radialGradient></defs><g opacity=".96"><path class="fan-feather" d="M300 365C235 270 82 197 36 42c112 43 219 153 264 323Z"/><path class="fan-feather" d="M300 365C245 245 143 122 119 15c101 65 171 195 181 350Z"/><path class="fan-feather" d="M300 365C275 230 225 102 230 8c75 94 101 225 70 357Z"/><path class="fan-feather" d="M300 365C325 230 375 102 370 8c-75 94-101 225-70 357Z"/><path class="fan-feather" d="M300 365C355 245 457 122 481 15c-101 65-171 195-181 350Z"/><path class="fan-feather" d="M300 365C365 270 518 197 564 42c-112 43-219 153-264 323Z"/></g><g class="fan-eyes"><ellipse class="fan-eye-outer" cx="101" cy="112" rx="19" ry="31" transform="rotate(-42 101 112)"/><ellipse class="fan-eye-inner" cx="101" cy="112" rx="9" ry="20" transform="rotate(-42 101 112)"/><circle class="fan-eye-core" cx="101" cy="112" r="5"/><ellipse class="fan-eye-outer" cx="185" cy="82" rx="19" ry="31" transform="rotate(-20 185 82)"/><ellipse class="fan-eye-inner" cx="185" cy="82" rx="9" ry="20" transform="rotate(-20 185 82)"/><circle class="fan-eye-core" cx="185" cy="82" r="5"/><ellipse class="fan-eye-outer" cx="267" cy="74" rx="19" ry="31" transform="rotate(-5 267 74)"/><ellipse class="fan-eye-inner" cx="267" cy="74" rx="9" ry="20" transform="rotate(-5 267 74)"/><circle class="fan-eye-core" cx="267" cy="74" r="5"/><ellipse class="fan-eye-outer" cx="333" cy="74" rx="19" ry="31" transform="rotate(5 333 74)"/><ellipse class="fan-eye-inner" cx="333" cy="74" rx="9" ry="20" transform="rotate(5 333 74)"/><circle class="fan-eye-core" cx="333" cy="74" r="5"/><ellipse class="fan-eye-outer" cx="415" cy="82" rx="19" ry="31" transform="rotate(20 415 82)"/><ellipse class="fan-eye-inner" cx="415" cy="82" rx="9" ry="20" transform="rotate(20 415 82)"/><circle class="fan-eye-core" cx="415" cy="82" r="5"/><ellipse class="fan-eye-outer" cx="499" cy="112" rx="19" ry="31" transform="rotate(42 499 112)"/><ellipse class="fan-eye-inner" cx="499" cy="112" rx="9" ry="20" transform="rotate(42 499 112)"/><circle class="fan-eye-core" cx="499" cy="112" r="5"/></g><path class="fan-shaft" d="M300 365Q194 216 55 56M300 365Q238 180 128 28M300 365Q286 176 238 20M300 365Q314 176 362 20M300 365Q362 180 472 28M300 365Q406 216 545 56"/></svg>';
+ stage.insertBefore(fan,wrap);
  var wrap=d.createElement("div");wrap.className="h164-emblem";
  portrait.parentNode.insertBefore(wrap,portrait);
  wrap.appendChild(portrait);
