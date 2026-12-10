@@ -492,7 +492,7 @@ try{
   return {
    assetId:asset.assetId,assetGitBlobSha:asset.assetGitBlobSha,positionCount:vertices.length,
    triangleCount:triangles.length,sourceEdgeCount:edgeToFaces.size,sourceShellSizes:shellSizes,
-   sourceBoundaryLoopVertexCounts:boundaryLoops.sort((a,b)=>b-a),sourceBoundaryDegreeCounts:boundaryDegreeCounts,
+   sourceBoundaryGraphComponentVertexCounts:boundaryLoops.sort((a,b)=>b-a),sourceBoundaryDegreeCounts:boundaryDegreeCounts,
    sourceBoundaryEdgeEntries:boundaryEdges.length,geometricBoundarySignatures:geometricBoundaryLookup.size,
    geometricSeamPairs:residuals.length,unpairedGeometricBoundaryEdges:unpairedGeometricBoundaryEdges,
    sameShellGeometricPairs:sameShellGeometricPairs,
@@ -512,7 +512,7 @@ try{
  ];
  assert.equal(fibulaTopologySummary[0].sourceShellSizes.join(','),fibulaTopologySummary[1].sourceShellSizes.join(','),
   'Bilateral source fibulae must retain matching edge-connected face-shell counts.');
- assert.deepEqual(fibulaTopologySummary[0].sourceBoundaryLoopVertexCounts,fibulaTopologySummary[1].sourceBoundaryLoopVertexCounts,
+ assert.deepEqual(fibulaTopologySummary[0].sourceBoundaryGraphComponentVertexCounts,fibulaTopologySummary[1].sourceBoundaryGraphComponentVertexCounts,
   'Bilateral source fibulae must retain matching boundary-loop cardinalities.');
  console.log('PASS Fibula bilateral source topology and seam audit: '+JSON.stringify(fibulaTopologySummary));
  console.log('PASS Fibula bilateral mirrored vertex correspondence: '+JSON.stringify(fibulaMirrorComparison));
