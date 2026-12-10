@@ -1,0 +1,115 @@
+name: Validate HalDo Native Autofill and NVDA Screenreader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
+      - 'scripts/test-chrome-autofill.mjs'
+      - 'scripts/test-nvda-screenreader.mjs'
+      - 'scripts/read-nvda-speech-viewer.ps1'
+      - '.github/workflows/validate-native-accessibility.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
+      - 'scripts/test-chrome-autofill.mjs'
+      - 'scripts/test-nvda-screenreader.mjs'
+      - 'scripts/read-nvda-speech-viewer.ps1'
+      - '.github/workflows/validate-native-accessibility.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  chromium-autofill:
+    name: Native Chromium Autofill engine on the real HalDo profile form
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check test syntax
+        run: node --check scripts/test-chrome-autofill.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Run real Chromium Autofill engine test
+        run: node scripts/test-chrome-autofill.mjs
+
+  nvda-screenreader:
+    name: Actual NVDA speech output for six HalDo apps
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check test syntax
+        shell: pwsh
+        run: |
+          node --check scripts/test-nvda-screenreader.mjs
+      - name: Install Playwright and Chromium
+        shell: pwsh
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Download, verify and configure NVDA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '2026.3.2'
+          $installer = Join-Path $env:RUNNER_TEMP "nvda_$version.exe"
+          $uri = "https://download.nvaccess.org/releases/stable/nvda_$version.exe"
+          Invoke-WebRequest -Uri $uri -OutFile $installer
+          $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          $actual = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            throw "NVDA installer SHA-256 mismatch. Expected $expected, got $actual"
+          }
+
+          $portable = Join-Path $env:RUNNER_TEMP 'nvda-portable'
+          if (Test-Path $portable) { Remove-Item -Recurse -Force $portable }
+          $create = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+          if ($create.ExitCode -ne 0) { throw "NVDA portable creation failed with exit code $($create.ExitCode)" }
+          $nvda = Join-Path $portable 'nvda.exe'
+          if (-not (Test-Path $nvda)) { throw "NVDA executable not found at $nvda" }
+
+          $config = Join-Path $env:RUNNER_TEMP 'nvda-test-config'
+          New-Item -ItemType Directory -Force -Path $config | Out-Null
+          @"
+          [general]
+          language = en
+
+          [speechViewer]
+          showSpeechViewerAtStartup = True
+          "@ | Set-Content -Path (Join-Path $config 'nvda.ini') -Encoding UTF8
+
+          Start-Process -FilePath $nvda -ArgumentList @('-c', $config, '--disable-addons')
+          "NVDA_PATH=$nvda" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "NVDA_CONFIG_PATH=$config" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "NVDA $version installed as a portable test reader; official SHA-256 verified."
+      - name: Run actual NVDA screenreader session
+        shell: pwsh
+        run: node scripts/test-nvda-screenreader.mjs
+      - name: Upload NVDA spoken-output evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haldo-nvda-screenreader-speech
+          path: artifacts/nvda-screenreader-speech.log
+          if-no-files-found: warn
+      - name: Stop NVDA
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Process nvda -ErrorAction SilentlyContinue | Stop-Process -Force
