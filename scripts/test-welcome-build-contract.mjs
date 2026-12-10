@@ -90,6 +90,10 @@ assert.match(emblem, /h164-right-wing/);
 assert.match(emblem, /portrait\.parentNode\.insertBefore\(wrap,portrait\)/,
   'The angel emblem must wrap, not replace, the original portrait');
 assert.match(emblem, /prefers-reduced-motion:\s*reduce/);
+assert.match(emblem, /h164-emblem-glow/,
+  'The emblem glow must animate on the wrapper, not override persona filters');
+assert.doesNotMatch(emblem, /h164-portrait-light|animation:[^;]*h164-portrait/,
+  'The original portrait must not have a competing filter animation');
 assert.match(bridge, /AVATAR_MAP/,
   'The existing identity bridge must remain available');
 const livingAvatarStart = html.indexOf("H.LivingAvatar = (() => {");
