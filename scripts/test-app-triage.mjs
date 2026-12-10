@@ -77,7 +77,7 @@ const allowedClasses = new Set([
   'outdated-financial-calculator','media-player-basic','store-backed-viewer',
   'embedded-browser-prototype','search-shortcut','legacy-overlap','persistent-trip-list',
   'persistent-checklist','static-multilingual-phrase-list','static-reference-list',
-  'unsafe-in-page-code-execution','worker-execution-network-enabled','limited-command-simulator','browser-http-client',
+  'unsafe-in-page-code-execution','worker-execution-network-enabled','worker-execution-sandbox-candidate','limited-command-simulator','browser-http-client',
   'destructive-maintenance-tool','app-submenu'
 ]);
 for (const record of records) {
