@@ -32,6 +32,8 @@ const launcherStatusBlock = sourceBlock(
 assert.match(launcherStatusBlock, /Module mit \.open\(\)-Startpunkt gefunden/);
 assert.match(launcherStatusBlock, /Funktionsfreigabe je App separat/);
 assert.doesNotMatch(launcherStatusBlock, /Apps funktional|ALLE Apps funktional|Coming Soon/);
+assert.ok(launcherStatusBlock.includes("HalDo.Toast.show(`ℹ️ v135: ${count}"), 'Status toast must use a real JavaScript template literal.');
+assert.ok(!launcherStatusBlock.includes('\\`') && !launcherStatusBlock.includes('\\${count}'), 'Status template literals must not contain escaped delimiters.');
 const categories = [...categoriesBlock.matchAll(/\b([A-Z])\s*:\s*\{\s*name:\s*'[^']+'\s*,\s*icon:\s*'[^']+'\s*,\s*count:\s*(\d+)/g)];
 assert.equal(categories.length, 26, 'There must be exactly 26 A-Z categories');
 assert.deepEqual(categories.map((match) => match[1]).sort(), [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);
