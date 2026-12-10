@@ -65,6 +65,18 @@ try{
   assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
   pass('Das Display Studio zeigt sieben Stilvarianten und sechs HalDo-Identitätsrollen.');
 
+  const hitTest=await page.evaluate(()=>{
+    const button=document.querySelector('[data-haldo-style-choice="aurora"]');
+    const topbar=document.getElementById('topbar');
+    const photo=document.querySelector('#haldo-living-trigger img');
+    const rect=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,top:r.top,right:r.right,bottom:r.bottom};};
+    const b=rect(button),x=b.x+b.width/2,y=b.y+b.height/2,hit=document.elementFromPoint(x,y);
+    return {button:b,topbar:rect(topbar),photo:photo?rect(photo):null,hit:hit?{tag:hit.tagName,id:hit.id,className:String(hit.className),src:hit.getAttribute('src')}:null,
+      topZ:getComputedStyle(topbar).zIndex,layerZ:getComputedStyle(document.getElementById('winLayer')).zIndex,
+      overlayZ:getComputedStyle(document.getElementById('haldo-display-overlay')).zIndex,
+      photoStyle:photo?{position:getComputedStyle(photo).position,width:getComputedStyle(photo).width,height:getComputedStyle(photo).height,pointerEvents:getComputedStyle(photo).pointerEvents}:null};
+  });
+  console.log('Experience hit-test: '+JSON.stringify(hitTest));
   for(const style of ['aurora','studio','gold','cyborg','minimal','light','cosmos']){
     await panel.locator('[data-haldo-style-choice="'+style+'"]').click();
     assert.equal(await page.locator('body').getAttribute('data-haldo-style'),style);
