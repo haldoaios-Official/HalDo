@@ -498,6 +498,7 @@ try{
  assert.deepEqual(fibulaTopologySummary[0].sourceBoundaryLoopVertexCounts,fibulaTopologySummary[1].sourceBoundaryLoopVertexCounts,
   'Bilateral source fibulae must retain matching boundary-loop cardinalities.');
  console.log('PASS Fibula bilateral source topology and seam audit: '+JSON.stringify(fibulaTopologySummary));
+ console.log('PASS Fibula bilateral mirrored vertex correspondence: '+JSON.stringify(fibulaMirrorComparison));
 
  assert.ok(bilateralBoundaryAudit.pairs.every(item=>item.leftCandidateComponentIndices.length===1&&item.rightCandidateComponentIndices.length===1),
   'Each selected candidate boundary loop must resolve to exactly one connected component in its complete source primitive.');
@@ -1662,6 +1663,7 @@ try{
   method:bilateralFibulaGeometry.method,
   classification:bilateralFibulaGeometry.classification,
   summary:fibulaTopologySummary,
+  mirrorComparison:fibulaMirrorComparison,
   leftSource: fibulaPair.leftAsset,
   rightSource: fibulaPair.rightAsset
  },null,2)+'\n','utf8');
