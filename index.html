@@ -5074,12 +5074,23 @@ HalDo.Dashboard = {
 
 HalDo.Water = {
   open() {
-    const get = () => {
-      const s = HalDo.Store.get('water_v1', { today: 0, goal: 8, date: new Date().toDateString() });
-      if (s.date !== new Date().toDateString()) { s.today = 0; s.date = new Date().toDateString(); HalDo.Store.set('water_v1', s); }
-      return s;
+    const set = (s) => {
+      try { HalDo.Store.setOrThrow('water_v1', s); return true; }
+      catch (error) {
+        HalDo.Toast.show('Wasserdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
     };
-    const set = (s) => HalDo.Store.set('water_v1', s);
+    const get = () => {
+      const today = new Date().toDateString();
+      const stored = HalDo.Store.get('water_v1', { today: 0, goal: 8, date: today });
+      if (stored.date !== today) {
+        const reset = Object.assign({}, stored, { today: 0, date: today });
+        set(reset);
+        return reset;
+      }
+      return stored;
+    };
     const render = (root) => {
       const s = get();
       const pct = Math.min(100, (s.today / s.goal) * 100);
@@ -5100,9 +5111,21 @@ HalDo.Water = {
           </div>
         </div>
       `;
-      root.querySelector('#w-plus').onclick = () => { s.today++; set(s); HalDo.Sound.play('success'); render(root); };
-      root.querySelector('#w-minus').onclick = () => { if (s.today > 0) s.today--; set(s); HalDo.Sound.play('tap'); render(root); };
-      root.querySelectorAll('[data-goal]').forEach(el => el.onclick = () => { s.goal = parseInt(el.dataset.goal); set(s); render(root); });
+      root.querySelector('#w-plus').onclick = () => {
+        const next = Object.assign({}, s, { today: s.today + 1 });
+        if (!set(next)) return;
+        HalDo.Sound.play('success'); render(root);
+      };
+      root.querySelector('#w-minus').onclick = () => {
+        if (s.today <= 0) return;
+        const next = Object.assign({}, s, { today: s.today - 1 });
+        if (!set(next)) return;
+        HalDo.Sound.play('tap'); render(root);
+      };
+      root.querySelectorAll('[data-goal]').forEach(el => el.onclick = () => {
+        const next = Object.assign({}, s, { goal: parseInt(el.dataset.goal, 10) });
+        if (set(next)) render(root);
+      });
     };
     HalDo.Win.open('💧 Wasser-Tracker', '<div id="wtr-root"></div>', { w: 360, h: 500 });
     setTimeout(() => render(document.getElementById('wtr-root')), 80);
@@ -5113,7 +5136,13 @@ HalDo.Mood = {
   open() {
     const KEY = 'haldo_mood_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
+    const save = (arr) => {
+      try { HalDo.Store.setOrThrow(KEY, arr); return true; }
+      catch (error) {
+        HalDo.Toast.show('Stimmungsdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const MOODS = [['😢','Sehr schlecht',1],['😐','Schlecht',2],['😊','OK',3],['😄','Gut',4],['🤩','Super',5]];
     const render = (root) => {
       const entries = all();
@@ -5148,7 +5177,7 @@ HalDo.Mood = {
         const score = parseInt(el.dataset.mood);
         const arr = all();
         arr.unshift({ score, ts: Date.now(), date: today });
-        save(arr);
+        if (!save(arr)) return;
         HalDo.Sound.play('success');
         HalDo.Toast.show('Stimmung gespeichert', 1200, 'success');
         render(root);
@@ -5163,7 +5192,13 @@ HalDo.Sleep = {
   open() {
     const KEY = 'haldo_sleep_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
+    const save = (arr) => {
+      try { HalDo.Store.setOrThrow(KEY, arr); return true; }
+      catch (error) {
+        HalDo.Toast.show('Schlafdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const avg = () => { const a = all(); return a.length ? (a.reduce((s,e)=>s+e.hours,0)/a.length).toFixed(1) : '—'; };
     const render = (root) => {
       const entries = all();
@@ -5189,7 +5224,8 @@ HalDo.Sleep = {
       root.querySelector('#sl-add').onclick = () => {
         const h = parseFloat(root.querySelector('#sl-hours').value);
         if (!h || h <= 0 || h > 24) return;
-        const arr = all(); arr.unshift({ hours: h, ts: Date.now() }); save(arr);
+        const arr = all(); arr.unshift({ hours: h, ts: Date.now() });
+        if (!save(arr)) return;
         HalDo.Sound.play('success'); render(root);
       };
     };
@@ -7581,7 +7617,13 @@ HalDo.Fitness = {
   open() {
     const KEY = 'haldo_fitness_v1';
     const all = () => HalDo.Store.get(KEY, []);
-    const save = a => HalDo.Store.set(KEY, a);
+    const save = a => {
+      try { HalDo.Store.setOrThrow(KEY, a); return true; }
+      catch (error) {
+        HalDo.Toast.show('Fitnessdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
+        return false;
+      }
+    };
     const render = root => {
       const logs = all();
       root.innerHTML = `
@@ -7606,7 +7648,8 @@ HalDo.Fitness = {
       `;
       root.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
         const arr = all(); arr.unshift({ t: b.dataset.fit, n: 10, ts: Date.now() });
-        save(arr); HalDo.Sound.play('success'); render(root);
+        if (!save(arr)) return;
+        HalDo.Sound.play('success'); render(root);
       });
     };
     HalDo.Win.open('💪 Fitness', `<div id="fit-root"></div>`, { w: 420, h: 560 });
@@ -7779,61 +7822,52 @@ HalDo.Finance = {
 HalDo.Budget = {
   open() {
     const KEY = 'haldo_budget_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = a => HalDo.Store.set(KEY, a);
+    const all = () => { const value=HalDo.Store.get(KEY,[]); return Array.isArray(value)?value:[]; };
+    const save = items => { if(HalDo.Store.setOrThrow(KEY,items)!==true) throw new Error('Die Speicherung wurde nicht bestätigt.'); };
     const render = root => {
-      const items = all();
-      const income = items.filter(i => i.type === 'in').reduce((s,i) => s+i.amount, 0);
-      const expense = items.filter(i => i.type === 'out').reduce((s,i) => s+i.amount, 0);
-      const balance = income - expense;
-      root.innerHTML = `
+      const items=all();
+      const income=items.filter(i=>i&&i.type==='in'&&Number.isFinite(Number(i.amount))).reduce((s,i)=>s+Number(i.amount),0);
+      const expense=items.filter(i=>i&&i.type==='out'&&Number.isFinite(Number(i.amount))).reduce((s,i)=>s+Number(i.amount),0);
+      const balance=income-expense;
+      root.innerHTML=`
         <div style="padding:6px">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
-            <div style="padding:14px;background:rgba(0,255,136,.1);border-radius:12px;text-align:center;border:1px solid #00ff88">
-              <div style="font-size:11px;opacity:.7">Einnahmen</div>
-              <div style="font-size:20px;font-weight:bold;color:#00ff88;margin-top:4px">+${income.toFixed(2)} €</div>
-            </div>
-            <div style="padding:14px;background:rgba(255,80,80,.1);border-radius:12px;text-align:center;border:1px solid #ff5050">
-              <div style="font-size:11px;opacity:.7">Ausgaben</div>
-              <div style="font-size:20px;font-weight:bold;color:#ff5050;margin-top:4px">-${expense.toFixed(2)} €</div>
-            </div>
+            <div style="padding:14px;background:rgba(0,255,136,.1);border-radius:12px;text-align:center;border:1px solid #00ff88"><div style="font-size:11px;opacity:.7">Einnahmen</div><div style="font-size:20px;font-weight:bold;color:#00ff88;margin-top:4px">+${income.toFixed(2)} €</div></div>
+            <div style="padding:14px;background:rgba(255,80,80,.1);border-radius:12px;text-align:center;border:1px solid #ff5050"><div style="font-size:11px;opacity:.7">Ausgaben</div><div style="font-size:20px;font-weight:bold;color:#ff5050;margin-top:4px">-${expense.toFixed(2)} €</div></div>
           </div>
-          <div style="padding:14px;background:rgba(0,229,255,.15);border-radius:12px;text-align:center;border:1.5px solid var(--accent);margin-bottom:14px">
-            <div style="font-size:12px;opacity:.7">Saldo</div>
-            <div style="font-size:28px;font-weight:bold;color:${balance >= 0 ? 'var(--accent)' : '#ff5050'}">${balance.toFixed(2)} €</div>
-          </div>
+          <div style="padding:14px;background:rgba(0,229,255,.15);border-radius:12px;text-align:center;border:1.5px solid var(--accent);margin-bottom:14px"><div style="font-size:12px;opacity:.7">Saldo</div><div style="font-size:28px;font-weight:bold;color:${balance>=0?'var(--accent)':'#ff5050'}">${balance.toFixed(2)} €</div></div>
           <div style="display:flex;gap:6px;margin-bottom:10px">
             <input id="bg-t" placeholder="Titel" style="flex:1;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
-            <input id="bg-a" type="number" placeholder="€" style="width:80px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
+            <input id="bg-a" type="number" min="0.01" step="any" placeholder="€" style="width:80px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
           </div>
-          <div style="display:flex;gap:6px;margin-bottom:12px">
-            <button id="bg-in" class="chip active" style="flex:1;padding:10px;font-size:12px">+ Einnahme</button>
-            <button id="bg-out" class="chip" style="flex:1;padding:10px;font-size:12px;border-color:#ff5050">- Ausgabe</button>
-          </div>
-          <div style="max-height:240px;overflow-y:auto">
-            ${items.map((i, idx) => `<div style="padding:8px;background:rgba(0,229,255,.06);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;font-size:12px">
-              <span>${i.title}</span>
-              <span style="color:${i.type === 'in' ? '#00ff88' : '#ff5050'}">${i.type === 'in' ? '+' : '-'}${i.amount.toFixed(2)} €</span>
-              <span data-bdel="${idx}" style="opacity:.5;cursor:pointer;padding:2px">✕</span>
-            </div>`).join('') || '<p style="text-align:center;opacity:.5;padding:10px;font-size:12px">Keine Einträge</p>'}
-          </div>
-        </div>
-      `;
-      const add = (type) => {
-        const t = root.querySelector('#bg-t').value.trim();
-        const a = parseFloat(root.querySelector('#bg-a').value);
-        if (!t || !a) return;
-        const arr = all(); arr.unshift({ title: t, amount: a, type, ts: Date.now() });
-        save(arr); HalDo.Sound.play('success'); render(root);
-      };
-      root.querySelector('#bg-in').onclick = () => add('in');
-      root.querySelector('#bg-out').onclick = () => add('out');
-      root.querySelectorAll('[data-bdel]').forEach(el => el.onclick = () => {
-        const arr = all(); arr.splice(parseInt(el.dataset.bdel), 1); save(arr); render(root);
+          <div style="display:flex;gap:6px;margin-bottom:8px"><button id="bg-in" class="chip active" style="flex:1;padding:10px;font-size:12px">+ Einnahme</button><button id="bg-out" class="chip" style="flex:1;padding:10px;font-size:12px;border-color:#ff5050">- Ausgabe</button></div>
+          <div id="bg-status" role="status" aria-live="polite" style="min-height:18px;font-size:12px;color:#ff9b9b;margin-bottom:6px"></div>
+          <div id="bg-list" style="max-height:240px;overflow-y:auto"></div>
+        </div>`;
+      const list=root.querySelector('#bg-list');
+      if(!items.length){const empty=document.createElement('p');empty.textContent='Keine Einträge';empty.style.cssText='text-align:center;opacity:.5;padding:10px;font-size:12px';list.appendChild(empty);}
+      else items.forEach((entry,index)=>{
+        const row=document.createElement('div');row.style.cssText='padding:8px;background:rgba(0,229,255,.06);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px';
+        const title=document.createElement('span');title.style.flex='1';title.textContent=String(entry&&entry.title!=null?entry.title:'');
+        const amount=Number(entry&&entry.amount),value=document.createElement('span');value.style.color=entry&&entry.type==='in'?'#00ff88':'#ff5050';value.textContent=(entry&&entry.type==='in'?'+':'-')+(Number.isFinite(amount)?amount.toFixed(2):'—')+' €';
+        const remove=document.createElement('button');remove.type='button';remove.dataset.bdel=String(index);remove.textContent='✕';remove.setAttribute('aria-label','Budgeteintrag löschen');remove.style.cssText='opacity:.65;cursor:pointer;padding:2px;background:transparent;border:0;color:inherit';
+        remove.addEventListener('click',()=>{const current=all(),target=Number(remove.dataset.bdel);if(!Number.isInteger(target)||target<0||target>=current.length)return;const next=current.filter((item,i)=>i!==target);try{save(next);}catch(error){const status=root.querySelector('#bg-status');if(status)status.textContent='Löschen fehlgeschlagen. Der Eintrag bleibt erhalten.';console.error('[HalDo.Budget] Delete failed:',error);return;}render(root);});
+        row.append(title,value,remove);list.appendChild(row);
       });
+      const add=type=>{
+        const titleInput=root.querySelector('#bg-t'),amountInput=root.querySelector('#bg-a'),title=titleInput.value.trim(),amount=amountInput.valueAsNumber,status=root.querySelector('#bg-status');
+        if(!title){status.textContent='Bitte einen Titel eingeben.';return;}
+        if(!Number.isFinite(amount)||amount<=0){status.textContent='Bitte einen gültigen Betrag größer als 0 eingeben.';return;}
+        if(type!=='in'&&type!=='out'){status.textContent='Ungültige Buchungsart.';return;}
+        const next=all();next.unshift({title,amount,type,ts:Date.now()});
+        try{save(next);}catch(error){if(status)status.textContent='Speichern fehlgeschlagen. Deine Eingaben sind noch vorhanden – bitte erneut versuchen.';console.error('[HalDo.Budget] Save failed:',error);return;}
+        render(root);
+        try{HalDo.Sound.play('success');}catch(soundError){console.warn('[HalDo.Budget] Saved successfully; success sound unavailable:',soundError);}
+      };
+      root.querySelector('#bg-in').onclick=()=>add('in');root.querySelector('#bg-out').onclick=()=>add('out');
     };
-    HalDo.Win.open('💰 Budget-Tracker', `<div id="bg-root"></div>`, { w: 420, h: 620 });
-    setTimeout(() => render(document.getElementById('bg-root')), 100);
+    HalDo.Win.open('💰 Budget-Tracker','<div id="bg-root"></div>',{w:420,h:620});
+    setTimeout(()=>{const root=document.getElementById('bg-root');if(root)render(root);},100);
   }
 };
 
