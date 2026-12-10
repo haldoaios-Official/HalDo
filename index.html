@@ -13695,8 +13695,8 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   }
 
   function associateLabels(root) {
-    root.querySelectorAll('label:not([for])').forEach(function (label) {
-      if (label.querySelector(selector)) return;
+    root.querySelectorAll('label').forEach(function (label) {
+      if (label.control || label.querySelector(selector)) return;
       var control = controlIn(label.nextElementSibling);
       if (!control) {
         var siblings = label.parentElement ? label.parentElement.querySelectorAll(selector) : [];
