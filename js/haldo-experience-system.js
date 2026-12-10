@@ -418,6 +418,7 @@
     presets: PRESETS, personas: ROLES
   };
   H.Experience = API; H.Appearance = API;
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
-  else init();
+  /* This script is loaded after the complete shell markup, so install synchronously.
+     This guarantees the window adapter exists before any user can launch an app. */
+  init();
 })(window, document);
