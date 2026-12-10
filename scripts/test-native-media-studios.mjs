@@ -411,8 +411,9 @@ try {
   assert.match(videoProbe.format.format_name, /matroska|webm/);
   const videoStream = (videoProbe.streams || []).find(stream => stream.codec_type === 'video');
   assert.ok(videoStream, 'Der WebM-Export enthält keinen Videostream: ' + videoProbeJson);
-  assert.ok(Number(videoStream.nb_read_frames || 0) > 0,
-    'FFprobe konnte keine Videoframes dekodieren: ' + videoProbeJson);
+  const decodedVideoFrames = Number(videoStream.nb_read_frames || 0);
+  assert.ok(decodedVideoFrames >= 3,
+    'Der WebM-Export enthält nicht mindestens drei decodierbare Videoframes ('+decodedVideoFrames+'). ' + videoProbeJson);
 
   const audioProbeJson = execFileSync('ffprobe', [
     '-v','error','-select_streams','a:0','-show_streams','-show_format','-of','json',videoPath
@@ -430,8 +431,8 @@ try {
   const videoPackets = JSON.parse(packetJson).packets || [];
   const lastVideoTime = videoPackets.reduce((last, packet) => Math.max(last,
     Number(packet.pts_time) + Math.max(0, Number(packet.duration_time) || 0)), 0);
-  assert.ok(videoPackets.length > 0 && lastVideoTime > 0,
-    'Der WebM-Export enthält keine zeitlich verwertbaren Videopakete: ' + packetJson);
+  assert.ok(videoPackets.length >= 3 && lastVideoTime >= 0.1,
+    'Der WebM-Export enthält nicht mindestens drei Videopakete über mindestens 100 ms ('+videoPackets.length+' Pakete, '+lastVideoTime.toFixed(3)+' s). ' + packetJson);
 
   // Decode the complete file with fatal decoder-error handling, then extract
   // the audio to PCM and confirm that the exported track contains real signal.
@@ -452,6 +453,14 @@ try {
   const pcmRms = pcmSamples ? Math.sqrt(pcmEnergy/pcmSamples) : 0;
   assert.ok(pcmRms > 100,
     'Der exportierte Audiostream ist stumm oder nahezu stumm (PCM RMS '+pcmRms.toFixed(2)+').');
+  console.log('DEBUG WebM verification: '+JSON.stringify({
+    bytes:videoBytes.length,
+    decodedVideoFrames,
+    videoPackets:videoPackets.length,
+    videoTimelineSeconds:Number(lastVideoTime.toFixed(3)),
+    audioPcmBytes:pcmBytes.length,
+    audioPcmRms:Number(pcmRms.toFixed(2))
+  }));
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
