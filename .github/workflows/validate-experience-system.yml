@@ -9,6 +9,7 @@ on:
       - 'scripts/test-experience-system-browser.mjs'
       - 'scripts/test-accessibility-form-fields.mjs'
       - 'scripts/test-dynamic-app-form-accessibility.mjs'
+      - 'scripts/test-chrome-autofill.mjs'
       - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
       - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
       - '.github/workflows/validate-experience-system.yml'
@@ -20,6 +21,7 @@ on:
       - 'scripts/test-experience-system-browser.mjs'
       - 'scripts/test-accessibility-form-fields.mjs'
       - 'scripts/test-dynamic-app-form-accessibility.mjs'
+      - 'scripts/test-chrome-autofill.mjs'
       - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
       - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
       - '.github/workflows/validate-experience-system.yml'
@@ -44,6 +46,7 @@ jobs:
           node --check scripts/test-experience-system-browser.mjs
           node --check scripts/test-accessibility-form-fields.mjs
           node --check scripts/test-dynamic-app-form-accessibility.mjs
+          node --check scripts/test-chrome-autofill.mjs
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
@@ -54,3 +57,5 @@ jobs:
         run: node scripts/test-accessibility-form-fields.mjs
       - name: Run real app form accessibility Chromium regression
         run: node scripts/test-dynamic-app-form-accessibility.mjs
+      - name: Run native Chromium Autofill regression
+        run: node scripts/test-chrome-autofill.mjs
