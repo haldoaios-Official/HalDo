@@ -47,10 +47,10 @@ async function waitForSpeechViewer(){
   let latest='';
   while(Date.now()<deadline){
     latest=readSpeechViewer();
-    if(latest.trim()&&!latest.includes('__WINDOW_NOT_FOUND__'))return latest;
+    if(latest.includes('__WINDOW_FOUND__'))return latest;
     await delay(500);
   }
-  throw new Error('NVDA Speech Viewer did not appear or speak within 30 seconds. UI Automation diagnostics: '+latest);
+  throw new Error('NVDA Speech Viewer window did not appear within 30 seconds. UI Automation diagnostics: '+latest);
 }
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=readSpeechViewer();
