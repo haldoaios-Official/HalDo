@@ -1,0 +1,526 @@
+/* ============================================================
+   HALDO EXPERIENCE SYSTEM — v1.0.0
+   Unified visual presets, compact shell chrome, spacious windows,
+   and a shared living-photo companion entry point.
+   Reuses HalDo.LivingAvatar, LivingIdentity and Theme APIs.
+   The original logo.png remains untouched.
+   ============================================================ */
+(function (window, document) {
+  "use strict";
+  if (window.HalDoExperienceSystemLoaded) return;
+  window.HalDoExperienceSystemLoaded = true;
+
+  var H = window.HalDo = window.HalDo || {};
+  var STYLE_ID = "haldo-experience-system-styles-v1";
+  var OVERLAY_ID = "haldo-display-overlay";
+  var PREF_KEY = "haldo_experience_system_v1";
+  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy" };
+
+  var PRESETS = {
+    cosmos: ["Kosmos Glass","🌌","Kosmisches Glas, klare Leuchtkanten und tiefe Ebenen."],
+    aurora: ["Aurora Hologramm","💠","Hologrammflächen mit sanften Aurora-Verläufen."],
+    studio: ["Studio Pro","◼️","Ruhige Profi-Oberfläche mit sauberen Arbeitsflächen."],
+    gold: ["Golden Angel","✨","Warme Goldakzente und elegante Lichtwirkung."],
+    cyborg: ["Cyborg Neon","🦾","Technische Magenta-Cyan-Kanten und Maschinenlook."],
+    minimal: ["Minimal Focus","◻️","Flache, ruhige Oberfläche für konzentriertes Arbeiten."],
+    light: ["Light Professional","☀️","Helle Arbeitsflächen mit klaren Rändern."]
+  };
+  var ROLES = [
+    ["ai","HalDo AI","🧠","Persönlicher KI-Begleiter"],
+    ["ki","HalDo KI","✨","Intelligente Assistenz"],
+    ["jarvis","Jarvis","🎙️","Sprach- und Systemassistent"],
+    ["cyborg","Cyborg","🦾","Mensch und Technik"],
+    ["robot","Roboter","🤖","Technologische Rolle"],
+    ["hologram","Hologramm","💠","Holografische Darstellung"]
+  ];
+
+  function readPrefs() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(PREF_KEY) || "{}");
+      return {
+        style: Object.prototype.hasOwnProperty.call(PRESETS, saved.style) ? saved.style : DEFAULTS.style,
+        density: saved.density === "comfortable" ? "comfortable" : "compact",
+        windowFill: saved.windowFill === "balanced" ? "balanced" : "roomy"
+      };
+    } catch (error) { return Object.assign({}, DEFAULTS); }
+  }
+  var settings = readPrefs();
+
+  function savePrefs() {
+    try { window.localStorage.setItem(PREF_KEY, JSON.stringify(settings)); return true; }
+    catch (error) { console.warn("[HalDo Experience] Anzeige-Einstellungen nicht dauerhaft speicherbar.", error); return false; }
+  }
+
+  function injectStyles() {
+    var style = document.getElementById(STYLE_ID);
+    if (!style) {
+      style = document.createElement("style");
+      style.id = STYLE_ID;
+      document.head.appendChild(style);
+    }
+    style.textContent = [
+      ":root{--haldo-topbar-core:52px;--haldo-bottombar-core:58px;--haldo-safe-top:env(safe-area-inset-top,0px);--haldo-safe-bottom:env(safe-area-inset-bottom,0px);--haldo-work-top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));--haldo-work-bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));--haldo-style-accent:#48d9ff;--haldo-style-surface:rgba(7,18,42,.88);--haldo-style-chrome:rgba(5,12,30,.82);--haldo-style-line:rgba(88,190,255,.28);--haldo-style-shadow:0 18px 56px rgba(0,0,0,.42);--haldo-style-radius:18px;--haldo-style-glow:0 0 22px rgba(0,190,255,.18);--haldo-style-text:#eaf6ff;--haldo-style-muted:#9bb6d1;--haldo-style-page:#030917}",
+      "body[data-haldo-density=comfortable]{--haldo-topbar-core:56px;--haldo-bottombar-core:66px}",
+      "body[data-haldo-style=aurora]{--haldo-style-accent:#75f0dc;--haldo-style-surface:rgba(7,24,40,.86);--haldo-style-chrome:rgba(5,21,34,.86);--haldo-style-line:rgba(102,234,222,.30);--haldo-style-shadow:0 18px 54px rgba(0,0,0,.36),0 0 30px rgba(79,222,210,.16);--haldo-style-radius:22px;--haldo-style-glow:0 0 26px rgba(79,222,210,.20);--haldo-style-text:#e9fffc;--haldo-style-muted:#a7d6d2;--haldo-style-page:#04151d}",
+      "body[data-haldo-style=studio]{--haldo-style-accent:#86b9ff;--haldo-style-surface:rgba(20,29,44,.97);--haldo-style-chrome:rgba(12,20,34,.96);--haldo-style-line:rgba(150,180,220,.22);--haldo-style-shadow:0 14px 42px rgba(0,0,0,.34);--haldo-style-radius:12px;--haldo-style-glow:none;--haldo-style-text:#f1f5fb;--haldo-style-muted:#a5b4ca;--haldo-style-page:#0b1220}",
+      "body[data-haldo-style=gold]{--haldo-style-accent:#f4d28a;--haldo-style-surface:rgba(27,22,18,.96);--haldo-style-chrome:rgba(22,18,15,.94);--haldo-style-line:rgba(244,210,138,.30);--haldo-style-shadow:0 18px 52px rgba(0,0,0,.42),0 0 24px rgba(244,210,138,.10);--haldo-style-radius:18px;--haldo-style-glow:0 0 22px rgba(244,210,138,.15);--haldo-style-text:#fff5df;--haldo-style-muted:#d0bd9b;--haldo-style-page:#100d09}",
+      "body[data-haldo-style=cyborg]{--haldo-style-accent:#ff7bd5;--haldo-style-surface:rgba(25,12,39,.94);--haldo-style-chrome:rgba(18,9,30,.94);--haldo-style-line:rgba(255,123,213,.30);--haldo-style-shadow:0 18px 54px rgba(0,0,0,.44),0 0 26px rgba(255,80,190,.15);--haldo-style-radius:16px;--haldo-style-glow:0 0 25px rgba(255,80,190,.19);--haldo-style-text:#fff0fb;--haldo-style-muted:#d3a9c8;--haldo-style-page:#100817}",
+      "body[data-haldo-style=minimal]{--haldo-style-accent:#9bb4cc;--haldo-style-surface:rgba(22,28,38,.98);--haldo-style-chrome:rgba(15,21,31,.98);--haldo-style-line:rgba(170,190,215,.15);--haldo-style-shadow:0 12px 32px rgba(0,0,0,.28);--haldo-style-radius:10px;--haldo-style-glow:none;--haldo-style-text:#edf2f8;--haldo-style-muted:#a8b3c2;--haldo-style-page:#101722}",
+      "body[data-haldo-style=light]{--haldo-style-accent:#176fc1;--haldo-style-surface:rgba(255,255,255,.98);--haldo-style-chrome:rgba(246,249,253,.97);--haldo-style-line:rgba(54,85,125,.18);--haldo-style-shadow:0 16px 42px rgba(35,55,80,.15);--haldo-style-radius:14px;--haldo-style-glow:none;--haldo-style-text:#17243a;--haldo-style-muted:#5b6d84;--haldo-style-page:#edf2f8}",
+      "body[data-haldo-style]{--accent:var(--haldo-style-accent);--accent2:var(--haldo-style-accent);--accent3:var(--haldo-style-accent);--p1:var(--haldo-style-accent);--p2:var(--haldo-style-accent);--p3:var(--haldo-style-accent);--border:var(--haldo-style-line);--border-soft:1px solid var(--haldo-style-line);--glow:var(--haldo-style-glow);--text:var(--haldo-style-text);--text-dim:var(--haldo-style-muted);--text-mute:var(--haldo-style-muted);color:var(--haldo-style-text)}body[data-haldo-style=light]{background:var(--haldo-style-page)}",
+      "#topbar{height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));min-height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));padding-top:var(--haldo-safe-top);background:var(--haldo-style-chrome);border-bottom:1px solid var(--haldo-style-line)}",
+      "#topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topbar-actions{align-items:center;gap:6px;min-width:0}",
+      "#topbar .top-icon{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent)}",
+      "#bottombar{height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));min-height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));padding-bottom:var(--haldo-safe-bottom);background:var(--haldo-style-chrome);border-top:1px solid var(--haldo-style-line);gap:clamp(5px,1vw,10px)}",
+      "#bottombar .bottom-btn{min-height:44px;height:auto;padding:5px 10px;border-radius:13px;border-color:var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 11%,transparent)}",
+      "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
+      "#sidebar .side-item{min-height:42px;padding:9px 10px;border-radius:12px}#sidebar .side-item:hover,#sidebar .side-item:focus-visible{transform:none}",
+      "#winLayer{position:fixed;inset:0;z-index:180;pointer-events:none}#winLayer .window,#winLayer .win-pro{max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px);border:1px solid var(--haldo-style-line);border-radius:var(--haldo-style-radius);background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);--accent:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text)}",
+      "#winLayer .window.active,#winLayer .win-pro.active{border-color:var(--haldo-style-accent);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow)}#winLayer .window .win-header,#winLayer .win-pro .win-header-pro{min-height:48px;padding:5px 8px;background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent));border-bottom:1px solid var(--haldo-style-line);gap:6px}",
+      "#winLayer .window .win-title,#winLayer .win-pro .win-title-pro{font-size:13px;letter-spacing:.01em;color:var(--haldo-style-text)}#winLayer .window .win-btn,#winLayer .win-pro .wc-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;cursor:pointer}",
+      "#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{flex:1 1 auto;min-width:0;min-height:0;padding:clamp(10px,1.15vw,18px);overflow:auto;overscroll-behavior:contain;color:var(--haldo-style-text);--accent:var(--haldo-style-accent);--accent2:var(--haldo-style-accent);--accent3:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text);--text-dim:var(--haldo-style-muted);--text-mute:var(--haldo-style-muted);--glass:var(--haldo-style-surface);--glass2:var(--haldo-style-surface);--bg:var(--haldo-style-page)",
+      "#winLayer .window .win-body .card,#winLayer .win-pro .win-body-pro .card,#winLayer .window .win-body .hdx-card,#winLayer .win-pro .win-body-pro .hdx-card,#winLayer .window .win-body .hdp153-card,#winLayer .win-pro .win-body-pro .hdp153-card,#winLayer .window .win-body .hdp154-panel,#winLayer .win-pro .win-body-pro .hdp154-panel,#winLayer .window .win-body .hdp155-panel,#winLayer .win-pro .win-body-pro .hdp155-panel,#winLayer .window .win-body .hdp157-panel,#winLayer .win-pro .win-body-pro .hdp157-panel{border-radius:calc(var(--haldo-style-radius) - 3px)}",
+      "#winLayer .window .win-body .card,#winLayer .win-pro .win-body-pro .card{color:var(--haldo-style-text);border-color:var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 5%,var(--haldo-style-surface));box-shadow:0 10px 24px rgba(0,0,0,.12)}",
+      "#winLayer .window .win-body .chat-log,#winLayer .win-pro .win-body-pro .chat-log{flex:1 1 auto;min-height:120px;max-height:none;overflow:auto;border:1px solid var(--haldo-style-line);border-radius:14px;background:color-mix(in srgb,var(--haldo-style-accent) 5%,var(--haldo-style-surface));padding:12px}",
+      "#chat-log{flex:1 1 auto;min-height:0;max-height:none!important;max-block-size:none!important;overflow:auto;overscroll-behavior:contain}",
+      "#winLayer .window .win-body .msg,#winLayer .win-pro .win-body-pro .msg{max-width:min(86%,680px);border-radius:15px;padding:10px 13px;color:var(--haldo-style-text);line-height:1.55;overflow-wrap:anywhere}",
+      "#winLayer .window .win-body .msg.ai,#winLayer .win-pro .win-body-pro .msg.ai{border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 12%,var(--haldo-style-surface))}",
+      "#winLayer .window .win-body .msg.user,#winLayer .win-pro .win-body-pro .msg.user{border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 22%,var(--haldo-style-surface))}",
+      "#winLayer .window .win-body .chat-input,#winLayer .win-pro .win-body-pro .chat-input{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--haldo-style-line);border-radius:15px;background:var(--haldo-style-chrome)}",
+      "#winLayer .window .win-body .chat-input input,#winLayer .win-pro .win-body-pro .chat-input input{min-width:0;flex:1 1 auto;min-height:44px;background:var(--haldo-style-surface);border:1px solid var(--haldo-style-line);border-radius:11px;color:var(--haldo-style-text);padding:10px 12px}",
+      "#winLayer .window .win-body .chat-input input::placeholder,#winLayer .win-pro .win-body-pro .chat-input input::placeholder{color:var(--haldo-style-muted);opacity:.8}",
+      "#winLayer .window .win-body .chat-input button,#winLayer .win-pro .win-body-pro .chat-input button{min-width:44px;min-height:44px;border-radius:11px}",
+      "#winLayer .window .win-body input,#winLayer .window .win-body textarea,#winLayer .window .win-body select,#winLayer .win-pro .win-body-pro input,#winLayer .win-pro .win-body-pro textarea,#winLayer .win-pro .win-body-pro select{max-width:100%;min-width:0}",
+      "#winLayer .window .win-body :focus-visible,#topbar :focus-visible,#bottombar :focus-visible,#sidebar :focus-visible{outline:2px solid var(--haldo-style-accent);outline-offset:2px}",
+      ".hdx-living-trigger{position:relative;overflow:visible;padding:3px!important;border-radius:50%!important;background:transparent!important;border:1px solid var(--haldo-style-line)!important}",
+      "#topbar .top-icon.hdx-living-trigger{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px;display:flex;align-items:center;justify-content:center}",
+      ".hdx-living-trigger img{position:relative!important;inset:auto!important;width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;display:block;flex:0 0 32px;pointer-events:none!important;border-radius:50%;object-fit:cover;object-position:50% 28%;border:1px solid color-mix(in srgb,var(--haldo-style-accent) 70%,white);animation:hdx-living-breathe 4.8s ease-in-out infinite}",
+      ".hdx-living-trigger:after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid color-mix(in srgb,var(--haldo-style-accent) 56%,transparent);pointer-events:none;animation:hdx-living-ring 3.2s ease-out infinite}",
+      ".hdx-living-trigger .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}",
+      "@keyframes hdx-living-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.035)}}@keyframes hdx-living-ring{0%{opacity:.7;transform:scale(.94)}100%{opacity:0;transform:scale(1.22)}}",
+      "#haldo-display-overlay{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));background:rgba(2,7,18,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--haldo-style-text)}#haldo-display-overlay.active{display:flex}",
+      "#haldo-display-panel{width:min(940px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid var(--haldo-style-line);border-radius:calc(var(--haldo-style-radius) + 4px);background:var(--haldo-style-surface);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);padding:clamp(14px,2vw,24px)}",
+      ".hde-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}.hde-head h2{margin:0;font-size:clamp(18px,2.4vw,25px);color:var(--haldo-style-text)}.hde-head p{margin:5px 0 0;color:var(--haldo-style-muted);font-size:12px;line-height:1.5;max-width:620px}",
+      ".hde-close{flex:0 0 42px;width:42px;height:42px;border:1px solid var(--haldo-style-line);border-radius:12px;background:transparent;color:inherit;font-size:24px;cursor:pointer}.hde-section{margin-top:18px}.hde-section h3{margin:0 0 9px;font-size:13px;letter-spacing:.04em}",
+      ".hde-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.hde-style,.hde-persona,.hde-choice{min-width:0;text-align:left;color:inherit;cursor:pointer;border:1px solid var(--haldo-style-line);border-radius:13px;background:color-mix(in srgb,var(--haldo-style-accent) 7%,transparent);padding:11px;font:inherit;transition:transform .16s ease,border-color .16s ease,background .16s ease}",
+      ".hde-style[aria-pressed=true],.hde-persona[aria-pressed=true],.hde-choice[aria-pressed=true]{border-color:var(--haldo-style-accent);box-shadow:inset 0 0 0 1px var(--haldo-style-accent),var(--haldo-style-glow);background:color-mix(in srgb,var(--haldo-style-accent) 15%,transparent)}",
+      ".hde-style strong,.hde-persona strong{display:block;font-size:12px;margin-top:5px}.hde-style small,.hde-persona small{display:block;margin-top:4px;color:var(--haldo-style-muted);font-size:10px;line-height:1.4}.hde-style-icon{display:block;font-size:22px}",
+      ".hde-choice-row{display:flex;flex-wrap:wrap;gap:8px}.hde-choice{min-height:42px;padding:9px 13px;font-size:11px;font-weight:800}.hde-persona-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.hde-persona{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:90px}.hde-persona-icon{font-size:22px}",
+      ".hde-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid var(--haldo-style-line)}.hde-note{color:var(--haldo-style-muted);font-size:10px;line-height:1.5}.hde-reset{border:1px solid var(--haldo-style-line);background:transparent;color:inherit;border-radius:11px;min-height:40px;padding:8px 12px;cursor:pointer;font:inherit;font-size:11px;font-weight:800}",
+      "body[data-haldo-style=light] #haldo-display-overlay,body[data-haldo-style=light] #haldo-display-panel{color:#17243a}body[data-haldo-style=light] #topbar-title{color:#17243a;text-shadow:none}body[data-haldo-style=light] #sidebar .side-item{color:#17243a;background:rgba(23,60,100,.045);border-color:rgba(23,60,100,.15)}body[data-haldo-style=light] #bottombar .bottom-btn{color:#17243a}body[data-haldo-style=light] #winLayer .window .win-header,body[data-haldo-style=light] #winLayer .win-pro .win-header-pro{background:rgba(23,60,100,.06)}body[data-haldo-style=light] #winLayer .window .win-title,body[data-haldo-style=light] #winLayer .win-pro .win-title-pro{color:#17243a;text-shadow:none}body[data-haldo-style=light] #winLayer .window .win-btn,body[data-haldo-style=light] #winLayer .win-pro .wc-btn,body[data-haldo-style=light] #winLayer .window .win-body,body[data-haldo-style=light] #winLayer .win-pro .win-body-pro{color:#17243a}",
+      "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+      "@media(max-width:620px){#topbar-title{display:none}#topbar{justify-content:space-between;padding-left:8px;padding-right:8px}#topbar-actions{gap:4px}#topbar .top-icon{width:40px;min-width:40px;height:40px;min-height:40px}#sidebar{width:min(278px,86vw)}#bottombar{gap:5px;padding-left:7px;padding-right:7px}#bottombar .bottom-btn{flex:1;min-width:0;padding:4px 5px;font-size:12px}#winLayer .window,#winLayer .win-pro{border-radius:13px}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{padding:10px}#haldo-display-panel{padding:13px}.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+      "@media(prefers-reduced-motion:reduce){.hdx-living-trigger img,.hdx-living-trigger:after{animation:none!important}.hde-style,.hde-persona,.hde-choice{transition:none!important}}"
+    ].join("\n");
+  }
+
+  function applySettings() {
+    document.body.dataset.haldoStyle = settings.style;
+    document.body.dataset.haldoDensity = settings.density;
+    document.documentElement.style.setProperty("--haldo-window-fill", settings.windowFill === "balanced" ? "0.76" : "0.88");
+    return Object.assign({}, settings);
+  }
+  function updatePanelSelection() {
+    var panel = document.getElementById(OVERLAY_ID);
+    if (!panel) return;
+    panel.querySelectorAll("[data-haldo-style-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-style-choice") === settings.style)); });
+    panel.querySelectorAll("[data-haldo-density-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-density-choice") === settings.density)); });
+    panel.querySelectorAll("[data-haldo-window-fill-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-window-fill-choice") === settings.windowFill)); });
+  }
+  function setStyle(id) {
+    if (!Object.prototype.hasOwnProperty.call(PRESETS, id)) return false;
+    settings.style = id; savePrefs(); applySettings(); updatePanelSelection(); return true;
+  }
+  function setDensity(id) {
+    if (id !== "compact" && id !== "comfortable") return false;
+    settings.density = id; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return true;
+  }
+  function setWindowFill(id) {
+    if (id !== "roomy" && id !== "balanced") return false;
+    settings.windowFill = id; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return true;
+  }
+
+  function ensurePanel() {
+    var panel = document.getElementById(OVERLAY_ID);
+    if (panel) return panel;
+    function styleCard(id) {
+      var p = PRESETS[id];
+      return '<button type="button" class="hde-style" data-haldo-style-choice="' + id + '" aria-pressed="' + String(settings.style === id) + '">'
+        + '<span class="hde-style-icon">' + p[1] + '</span><strong>' + p[0] + '</strong><small>' + p[2] + '</small></button>';
+    }
+    function roleCard(role) {
+      return '<button type="button" class="hde-persona" data-haldo-persona-choice="' + role[0] + '" aria-label="' + role[1] + ' öffnen">'
+        + '<span class="hde-persona-icon">' + role[2] + '</span><strong>' + role[1] + '</strong><small>' + role[3] + '</small></button>';
+    }
+    panel = document.createElement("div");
+    panel.id = OVERLAY_ID;
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "haldo-display-title");
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("inset", "0", "important");
+    panel.style.setProperty("z-index", "2147483647", "important");
+    panel.style.setProperty("display", "none", "important");
+    panel.style.setProperty("align-items", "center");
+    panel.style.setProperty("justify-content", "center");
+    panel.style.setProperty("pointer-events", "auto");
+    panel.innerHTML = '<section id="haldo-display-panel">'
+      + '<div class="hde-head"><div><h2 id="haldo-display-title">HalDo Display & Design Studio</h2>'
+      + '<p>Wähle die gesamte Erscheinung des Betriebssystems. Stil, Leisten und Fenster werden appübergreifend angepasst.</p></div>'
+      + '<button type="button" class="hde-close" data-haldo-display-close aria-label="Schließen">×</button></div>'
+      + '<div class="hde-section"><h3>🎨 Sieben komplette Oberflächen-Stile</h3><div class="hde-grid">' + Object.keys(PRESETS).map(styleCard).join("") + '</div></div>'
+      + '<div class="hde-section"><h3>📐 Bildschirmfläche & Leisten</h3><div class="hde-choice-row">'
+      + '<button type="button" class="hde-choice" data-haldo-density-choice="compact" aria-pressed="' + String(settings.density === "compact") + '">Kompakte Leisten · mehr Platz</button>'
+      + '<button type="button" class="hde-choice" data-haldo-density-choice="comfortable" aria-pressed="' + String(settings.density === "comfortable") + '">Komfort-Leisten</button></div>'
+      + '<div class="hde-choice-row" style="margin-top:8px">'
+      + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="roomy" aria-pressed="' + String(settings.windowFill === "roomy") + '">Große App-Fenster</button>'
+      + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="balanced" aria-pressed="' + String(settings.windowFill === "balanced") + '">Ausgewogene Fenster</button></div></div>'
+      + '<div class="hde-section"><h3>🤖 Lebendige HalDo-Identität</h3><p class="hde-note" style="margin-bottom:9px">Dein unverändertes Originalporträt <strong>logo.png</strong> bleibt die gemeinsame Foto-Identität. Öffne dieselbe HalDo-Living-Avatar- und Voice-Hub-Engine in verschiedenen Rollen.</p>'
+      + '<div class="hde-persona-grid">' + ROLES.map(roleCard).join("") + '</div></div>'
+      + '<div class="hde-footer"><span class="hde-note">Fenster passen sich an den sichtbaren Arbeitsbereich an. Einstellungen werden lokal gespeichert, soweit der Browser-Speicher verfügbar ist.</span>'
+      + '<button type="button" class="hde-reset" data-haldo-display-reset>Anzeige zurücksetzen</button></div></section>';
+    panel.addEventListener("click", handlePanelClick);
+    panel.addEventListener("click", function (event) { if (event.target === panel) closePanel(); });
+    document.body.appendChild(panel);
+    return panel;
+  }
+
+  function notify(message, type) {
+    try {
+      if (H.Toast && typeof H.Toast.show === "function") H.Toast.show(message, 2200, type || "success");
+      else if (H.Notify && typeof H.Notify.info === "function") H.Notify.info(message);
+      else console.info("[HalDo Experience]", message);
+    } catch (error) { console.info("[HalDo Experience]", message); }
+  }
+
+  function handlePanelClick(event) {
+    var button = event.target && event.target.closest ? event.target.closest("button") : null;
+    if (!button) return;
+    if (button.hasAttribute("data-haldo-display-close")) { closePanel(); return; }
+    var style = button.getAttribute("data-haldo-style-choice");
+    if (style) { setStyle(style); return; }
+    var density = button.getAttribute("data-haldo-density-choice");
+    if (density) { setDensity(density); return; }
+    var fill = button.getAttribute("data-haldo-window-fill-choice");
+    if (fill) { setWindowFill(fill); return; }
+    if (button.hasAttribute("data-haldo-display-reset")) {
+      settings = Object.assign({}, DEFAULTS); savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
+    }
+    var persona = button.getAttribute("data-haldo-persona-choice");
+    if (persona) {
+      closePanel();
+      try {
+        if (H.LivingAvatar && typeof H.LivingAvatar.open === "function") H.LivingAvatar.open(persona);
+        else if (H.LivingIdentity && typeof H.LivingIdentity.open === "function") H.LivingIdentity.open();
+        else if (H.Chat && typeof H.Chat.open === "function") H.Chat.open();
+        else notify("Die HalDo-Avatar-Engine ist in diesem Build noch nicht verfügbar.", "warning");
+      } catch (error) { console.warn("[HalDo Experience] Living Avatar konnte nicht geöffnet werden:", error); notify("Der persönliche HalDo-Avatar konnte nicht geöffnet werden.", "warning"); }
+    }
+  }
+
+  function openPanel() {
+    var panel = ensurePanel();
+    updatePanelSelection();
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("inset", "0", "important");
+    panel.style.setProperty("z-index", "2147483647", "important");
+    panel.style.setProperty("display", "flex", "important");
+    panel.style.setProperty("visibility", "visible", "important");
+    panel.style.setProperty("opacity", "1", "important");
+    panel.style.setProperty("pointer-events", "auto", "important");
+    panel.classList.add("active");
+    var closeButton = panel.querySelector("[data-haldo-display-close]");
+    if (closeButton) closeButton.focus();
+    var trigger = document.getElementById("haldo-display-trigger");
+    if (trigger) trigger.setAttribute("aria-expanded", "true");
+    return true;
+  }
+  function closePanel() {
+    var panel = document.getElementById(OVERLAY_ID);
+    if (panel) { panel.classList.remove("active"); panel.style.setProperty("display", "none", "important"); }
+    var trigger = document.getElementById("haldo-display-trigger");
+    if (trigger) { trigger.setAttribute("aria-expanded", "false"); trigger.focus(); }
+    return true;
+  }
+
+  function viewport() {
+    var root = document.documentElement;
+    return {
+      width: root ? root.clientWidth : window.innerWidth,
+      height: root ? root.clientHeight : window.innerHeight
+    };
+  }
+  function workspace() {
+    var layer = document.getElementById("winLayer");
+    var bounds = layer ? layer.getBoundingClientRect() : {
+      left: 0, top: 0, right: viewport().width, bottom: viewport().height,
+      width: viewport().width, height: viewport().height
+    };
+    var topbar = document.getElementById("topbar");
+    var bottombar = document.getElementById("bottombar");
+    var topRect = topbar ? topbar.getBoundingClientRect() : null;
+    var bottomRect = bottombar ? bottombar.getBoundingClientRect() : null;
+    var workTop = topRect ? Math.max(0, topRect.bottom - bounds.top) + 6 : 58;
+    var workBottom = bottomRect ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 64;
+    var width = Math.max(1, bounds.width || viewport().width);
+    var height = Math.max(1, bounds.height || viewport().height);
+    return {
+      width: width,
+      height: height,
+      top: workTop,
+      bottom: workBottom,
+      workHeight: Math.max(220, height - workTop - workBottom),
+      layerLeft: bounds.left,
+      layerTop: bounds.top
+    };
+  }
+  function setRect(win, rect) {
+    win.style.position = "absolute";
+    win.style.left = Math.round(rect.left) + "px";
+    win.style.top = Math.round(rect.top) + "px";
+    win.style.width = Math.round(rect.width) + "px";
+    win.style.height = Math.round(rect.height) + "px";
+    win.style.maxHeight = "none";
+  }
+  function fitWindow(win, maximized) {
+    if (!win || !win.isConnected) return false;
+    var area = workspace();
+    var availableWidth = Math.max(280, area.width - 16);
+    var availableHeight = area.workHeight;
+    var rect = win.getBoundingClientRect();
+    var fill = settings.windowFill === "balanced" ? 0.76 : 0.88;
+    var mobile = area.width < 680;
+    var tablet = area.width >= 680 && area.width < 980;
+    var width, height, left, top;
+    if (maximized || mobile || tablet) {
+      width = availableWidth; height = availableHeight; left = 8; top = area.top;
+    } else {
+      width = Math.min(availableWidth, Math.max(rect.width || 540, 520));
+      height = Math.min(availableHeight, Math.max(rect.height || 560, availableHeight * fill));
+      left = Math.max(8, (area.width - width) / 2);
+      top = area.top + Math.max(0, (availableHeight - height) / 2);
+    }
+    setRect(win, { left: left, top: top, width: width, height: height });
+    if (maximized) win.dataset.haldoMaximized = "true";
+    else {
+      delete win.dataset.haldoMaximized;
+      win.dataset.haldoNormalRect = JSON.stringify({ left: left, top: top, width: width, height: height });
+    }
+    return true;
+  }
+  function toggleMaximize(win, button) {
+    if (win.dataset.haldoMaximized === "true") {
+      var saved = null;
+      try { saved = JSON.parse(win.dataset.haldoNormalRect || "null"); } catch (error) {}
+      if (saved) setRect(win, saved);
+      else fitWindow(win, false);
+      delete win.dataset.haldoMaximized;
+      win.classList.remove("maximized");
+      if (button) {
+        button.textContent = win.classList.contains("win-pro") ? "⛶" : "□";
+        button.title = "Maximieren";
+        button.setAttribute("aria-label", "Fenster maximieren");
+      }
+    } else {
+      var rect = win.getBoundingClientRect();
+      win.dataset.haldoNormalRect = JSON.stringify({ left: rect.left, top: rect.top, width: rect.width, height: rect.height });
+      fitWindow(win, true);
+      win.classList.add("maximized");
+      if (button) {
+        button.textContent = "❐";
+        button.title = "Wiederherstellen";
+        button.setAttribute("aria-label", "Fenster wiederherstellen");
+      }
+    }
+  }
+  function decorateWindow(win) {
+    if (!win || win.dataset.haldoExperienceDecorated === "true" || !win.classList ||
+        !(win.classList.contains("window") || win.classList.contains("win-pro"))) return;
+    win.dataset.haldoExperienceDecorated = "true";
+    /* The legacy Chat stylesheet caps history at 340px. Remove that cap at
+       the actual app window, so the chat can consume the available workspace. */
+    win.querySelectorAll("#chat-log, .chat-log").forEach(function (log) {
+      log.style.setProperty("max-height", "none", "important");
+      log.style.setProperty("max-block-size", "none", "important");
+      log.style.setProperty("min-height", "120px", "important");
+      log.style.setProperty("flex", "1 1 auto", "important");
+      log.style.setProperty("overflow-y", "auto", "important");
+    });
+    var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    var closeButton = win.querySelector('[data-act="close"], .wc-close');
+    var maxButton = win.querySelector('[data-act="max"], .wc-max, [data-haldo-window-maximize]');
+    if (maxButton) {
+      maxButton.setAttribute("data-haldo-window-maximize", "");
+      maxButton.setAttribute("aria-label", "Fenster maximieren");
+      maxButton.addEventListener("mousedown", function (event) { event.stopPropagation(); });
+      maxButton.addEventListener("touchstart", function (event) { event.stopPropagation(); }, { passive: true });
+      maxButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        event.stopPropagation();
+        toggleMaximize(win, maxButton);
+      }, true);
+    } else if (header) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = win.classList.contains("win-pro") ? "wc-btn" : "win-btn";
+      button.setAttribute("data-haldo-window-maximize", "");
+      button.setAttribute("aria-label", "Fenster maximieren");
+      button.title = "Maximieren";
+      button.textContent = "□";
+      button.addEventListener("mousedown", function (event) { event.stopPropagation(); });
+      button.addEventListener("touchstart", function (event) { event.stopPropagation(); }, { passive: true });
+      button.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); toggleMaximize(win, button); });
+      if (closeButton && closeButton.parentNode === header) header.insertBefore(button, closeButton);
+      else header.appendChild(button);
+    }
+    fitWindow(win, false);
+  }
+  function observeWindows() {
+    var layer = document.getElementById("winLayer");
+    if (!layer || layer.dataset.haldoExperienceObserved === "true") return;
+    layer.dataset.haldoExperienceObserved = "true";
+    layer.querySelectorAll(".window, .win-pro").forEach(decorateWindow);
+    if (window.MutationObserver) {
+      var observer = new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          (record.addedNodes || []).forEach(function (node) {
+            if (node.nodeType !== 1) return;
+            if (node.matches && node.matches(".window, .win-pro")) decorateWindow(node);
+            if (node.querySelectorAll) node.querySelectorAll(".window, .win-pro").forEach(decorateWindow);
+          });
+        });
+      });
+      observer.observe(layer, { childList: true, subtree: true });
+    }
+  }
+  function reflowWindows() {
+    var layer = document.getElementById("winLayer");
+    if (!layer) return;
+    layer.querySelectorAll(".window, .win-pro").forEach(function (win) {
+      if (win.dataset.haldoMaximized === "true") fitWindow(win, true);
+      else fitWindow(win, false);
+    });
+  }
+  function clampDraggedWindows() {
+    var layer = document.getElementById("winLayer");
+    if (!layer) return;
+    var area = workspace();
+    layer.querySelectorAll(".window, .win-pro").forEach(function (win) {
+      if (win.dataset.haldoMaximized === "true") return;
+      var rect = win.getBoundingClientRect();
+      var maxLeft = Math.max(8, area.width - rect.width - 8);
+      var maxTop = Math.max(area.top, area.height - area.bottom - rect.height);
+      var left = Math.min(maxLeft, Math.max(8, rect.left));
+      var top = Math.min(maxTop, Math.max(area.top, rect.top));
+      if (Math.abs(left - rect.left) > 1 || Math.abs(top - rect.top) > 1) {
+        win.style.left = Math.round(left) + "px";
+        win.style.top = Math.round(top) + "px";
+      }
+    });
+  }
+  function installTopbarButtons() {
+    var actions = document.getElementById("topbar-actions");
+    if (!actions) return;
+    var living = document.getElementById("haldo-living-trigger");
+    if (!living) {
+      living = document.createElement("button");
+      living.id = "haldo-living-trigger"; living.type = "button";
+      living.className = "top-icon hdx-living-trigger";
+      living.title = "HalDo AI – persönlicher lebendiger Avatar";
+      living.setAttribute("aria-label", "HalDo AI mit persönlichem Originalporträt öffnen");
+      living.innerHTML = '<img src="logo.png" alt="" aria-hidden="true"><span class="sr-only">HalDo AI</span>';
+      living.addEventListener("click", function () {
+        try {
+          if (H.LivingAvatar && typeof H.LivingAvatar.open === "function") H.LivingAvatar.open();
+          else if (H.LivingIdentity && typeof H.LivingIdentity.open === "function") H.LivingIdentity.open();
+          else if (H.Chat && typeof H.Chat.open === "function") H.Chat.open();
+          else notify("Die HalDo-Avatar-Engine ist in diesem Build noch nicht verfügbar.", "warning");
+        } catch (error) { console.warn("[HalDo Experience] Living Companion konnte nicht geöffnet werden:", error); notify("Der persönliche HalDo-Avatar konnte nicht geöffnet werden.", "warning"); }
+      });
+      var themeButton = document.getElementById("btn-theme");
+      actions.insertBefore(living, themeButton || actions.firstChild);
+    }
+    /* A prior shell module may already have made the portrait shortcut. Normalize
+       that existing element too; never let a full intrinsic-size photo steal app clicks. */
+    living.classList.add("top-icon", "hdx-living-trigger");
+    living.style.setProperty("width", "44px", "important");
+    living.style.setProperty("height", "44px", "important");
+    living.style.setProperty("min-width", "44px", "important");
+    living.style.setProperty("min-height", "44px", "important");
+    living.style.setProperty("flex", "0 0 44px");
+    var portrait = living.querySelector("img");
+    if (portrait) {
+      portrait.style.setProperty("position", "relative", "important");
+      portrait.style.setProperty("inset", "auto", "important");
+      portrait.style.setProperty("width", "32px", "important");
+      portrait.style.setProperty("height", "32px", "important");
+      portrait.style.setProperty("min-width", "32px", "important");
+      portrait.style.setProperty("max-width", "32px", "important");
+      portrait.style.setProperty("min-height", "32px", "important");
+      portrait.style.setProperty("max-height", "32px", "important");
+      portrait.style.setProperty("pointer-events", "none", "important");
+      portrait.style.setProperty("object-fit", "cover", "important");
+    }
+    var trigger = document.getElementById("haldo-display-trigger");
+    if (!trigger) {
+      trigger = document.createElement("button");
+      trigger.id = "haldo-display-trigger"; trigger.type = "button";
+      trigger.className = "top-icon"; trigger.textContent = "🪄";
+      trigger.title = "HalDo Display & Design Studio";
+      trigger.setAttribute("aria-label", "HalDo Display- und Design-Einstellungen öffnen");
+      trigger.setAttribute("aria-haspopup", "dialog");
+      var settingsButton = document.getElementById("btn-settings");
+      actions.insertBefore(trigger, settingsButton || actions.lastChild);
+    }
+    trigger.classList.add("top-icon");
+    trigger.type = "button";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    if (trigger.dataset.haldoExperienceBound !== "true") {
+      trigger.addEventListener("click", openPanel);
+      trigger.dataset.haldoExperienceBound = "true";
+    }
+  }
+  function installKeyboardSupport() {
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        var panel = document.getElementById(OVERLAY_ID);
+        if (panel && panel.classList.contains("active")) { event.preventDefault(); closePanel(); }
+      }
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "d") {
+        event.preventDefault(); openPanel();
+      }
+    });
+    ["mouseup","touchend","pointerup"].forEach(function (name) {
+      window.addEventListener(name, function () { window.setTimeout(clampDraggedWindows, 0); }, { passive: true });
+    });
+    window.addEventListener("resize", function () { window.setTimeout(reflowWindows, 50); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { window.setTimeout(reflowWindows, 50); });
+  }
+
+  function init() {
+    injectStyles(); applySettings(); installTopbarButtons(); observeWindows(); installKeyboardSupport();
+    if (H.Win && typeof H.Win.open === "function" && !H.Win.open.__haldoExperienceWrapped) {
+      var originalOpen = H.Win.open;
+      var wrappedOpen = function () {
+        var id = originalOpen.apply(this, arguments);
+        var win = document.getElementById(id);
+        if (win) decorateWindow(win);
+        return id;
+      };
+      wrappedOpen.__haldoExperienceWrapped = true; H.Win.open = wrappedOpen;
+    }
+    console.info("[HalDo Experience] v1.0.0 bereit · 7 Stilvarianten · kompakte Leisten · adaptive App-Fenster · Living Companion.");
+  }
+
+  var API = {
+    version: "1.0.0", open: openPanel, close: closePanel, setStyle: setStyle,
+    setDensity: setDensity, setWindowFill: setWindowFill,
+    getSettings: function () { return Object.assign({}, settings); },
+    presets: PRESETS, personas: ROLES
+  };
+  H.Experience = API; H.Appearance = API;
+  /* This script is loaded after the complete shell markup, so install synchronously.
+     This guarantees the window adapter exists before any user can launch an app. */
+  init();
+})(window, document);
