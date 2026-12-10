@@ -7,12 +7,21 @@ import { chromium } from 'playwright';
 
 const ROOT = process.cwd();
 const html = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
-assert.match(html, /new Worker\(activeUrl\)/,
-  'The Code Editor must execute user code in a dedicated worker');
+assert.match(html, /new Worker\(workerUrl\)/,
+  'The Code Editor must execute user code in a dedicated worker inside its isolated frame');
 assert.doesNotMatch(html, /eval\(ta\.value\)/,
   'The main page must not evaluate Code Editor input');
-assert.match(html, /Netzwerk- und IndexedDB-APIs können trotzdem verfügbar sein/,
-  'The UI must disclose remaining worker network and IndexedDB capabilities');
+assert.match(html, /setAttribute\('sandbox', 'allow-scripts'\)/,
+  'The execution frame must use an opaque sandbox without allow-same-origin.');
+assert.match(html, /connect-src 'none'/,
+  'The execution frame and its blob worker must inherit a network-denying CSP.');
+assert.match(html, /worker-src blob:/,
+  'Only the internally generated worker blob may be started in the execution frame.');
+assert.match(html, /Netzwerkzugriffe, externe Skripte und dauerhafter Browser-Speicher sind gesperrt/,
+  'The UI must disclose the new restricted execution boundary.');
+assert.doesNotMatch(html, /Netzwerk- und IndexedDB-APIs können trotzdem verfügbar sein/,
+  'The previous disclosure of unrestricted worker network and IndexedDB APIs must be removed.');
+const egressRequests = [];
 const MIME = {
   '.html':'text/html; charset=utf-8',
   '.js':'text/javascript; charset=utf-8',
@@ -29,6 +38,12 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
+    if (pathname === '/code-editor-egress-probe' || pathname === '/code-editor-import-probe.js') {
+      egressRequests.push({method:req.method, pathname});
+      res.writeHead(200, {'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'});
+      res.end('window.haldoCodeEditorEgressReached = true;');
+      return;
+    }
     const routePath = pathname.startsWith('/apps/') ? '/HalDo' + pathname : pathname;
     const file = path.resolve(ROOT, '.' + routePath);
     if (!file.startsWith(ROOT + path.sep)) {
@@ -108,10 +123,21 @@ try {
   );
   pass('Worker hat keinen direkten Zugriff auf window, document, localStorage oder HalDo.');
 
-  await editor.fill("console.log('Worker network APIs:', typeof fetch, typeof indexedDB);");
+  const egressUrl='http://127.0.0.1:'+address.port+'/code-editor-egress-probe';
+  const importUrl='http://127.0.0.1:'+address.port+'/code-editor-import-probe.js';
+  await editor.fill([
+    "fetch('"+egressUrl+"').then(()=>console.log('UNEXPECTED FETCH SUCCESS')).catch(error=>console.log('Fetch blocked:',error.name));",
+    "try { indexedDB.open('haldo-code-editor-egress-probe'); console.log('UNEXPECTED INDEXEDDB ACCESS'); } catch(error) { console.log('IndexedDB blocked:',error.name); }",
+    "try { importScripts('"+importUrl+"'); console.log('UNEXPECTED IMPORTSCRIPTS SUCCESS'); } catch(error) { console.log('External script blocked:',error.name); }"
+  ].join('\n'));
   await page.locator('#ce-run').click();
-  await page.getByText('Worker network APIs:', { exact:false }).waitFor({ timeout:5000 });
-  pass('Verbleibende Netzwerk-/IndexedDB-Fähigkeiten werden sichtbar nachgewiesen und nicht fälschlich als blockiert bezeichnet.');
+  await page.getByText('Fetch blocked:', { exact:false }).waitFor({ timeout:5000 });
+  await page.getByText('IndexedDB blocked:', { exact:false }).waitFor({ timeout:5000 });
+  await page.getByText('External script blocked:', { exact:false }).waitFor({ timeout:5000 });
+  await page.waitForTimeout(100);
+  assert.equal(egressRequests.length,0,'The sandbox must not reach either network probe route.');
+  assert.doesNotMatch(await page.locator('#ce-out').textContent(),/UNEXPECTED (FETCH|INDEXEDDB|IMPORTSCRIPTS)/);
+  pass('Chromium proves fetch, external importScripts and IndexedDB access are denied; neither network probe reaches the local server.');
 
   await editor.fill("setTimeout(() => console.log('async output captured'), 100);");
   await page.locator('#ce-run').click();
