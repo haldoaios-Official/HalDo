@@ -52,9 +52,12 @@
   }
 
   function injectStyles() {
-    if (document.getElementById(STYLE_ID)) return;
-    var style = document.createElement("style");
-    style.id = STYLE_ID;
+    var style = document.getElementById(STYLE_ID);
+    if (!style) {
+      style = document.createElement("style");
+      style.id = STYLE_ID;
+      document.head.appendChild(style);
+    }
     style.textContent = [
       ":root{--haldo-topbar-core:52px;--haldo-bottombar-core:58px;--haldo-safe-top:env(safe-area-inset-top,0px);--haldo-safe-bottom:env(safe-area-inset-bottom,0px);--haldo-work-top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));--haldo-work-bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));--haldo-style-accent:#48d9ff;--haldo-style-surface:rgba(7,18,42,.88);--haldo-style-chrome:rgba(5,12,30,.82);--haldo-style-line:rgba(88,190,255,.28);--haldo-style-shadow:0 18px 56px rgba(0,0,0,.42);--haldo-style-radius:18px;--haldo-style-glow:0 0 22px rgba(0,190,255,.18);--haldo-style-text:#eaf6ff;--haldo-style-muted:#9bb6d1;--haldo-style-page:#030917}",
       "body[data-haldo-density=comfortable]{--haldo-topbar-core:56px;--haldo-bottombar-core:66px}",
@@ -108,7 +111,6 @@
       "@media(max-width:620px){#topbar-title{display:none}#topbar{justify-content:space-between;padding-left:8px;padding-right:8px}#topbar-actions{gap:4px}#topbar .top-icon{width:40px;min-width:40px;height:40px;min-height:40px}#sidebar{width:min(278px,86vw)}#bottombar{gap:5px;padding-left:7px;padding-right:7px}#bottombar .bottom-btn{flex:1;min-width:0;padding:4px 5px;font-size:12px}#winLayer .window,#winLayer .win-pro{border-radius:13px}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{padding:10px}#haldo-display-panel{padding:13px}.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
       "@media(prefers-reduced-motion:reduce){.hdx-living-trigger img,.hdx-living-trigger:after{animation:none!important}.hde-style,.hde-persona,.hde-choice{transition:none!important}}"
     ].join("\n");
-    document.head.appendChild(style);
   }
 
   function applySettings() {
@@ -377,8 +379,9 @@
   function installTopbarButtons() {
     var actions = document.getElementById("topbar-actions");
     if (!actions) return;
-    if (!document.getElementById("haldo-living-trigger")) {
-      var living = document.createElement("button");
+    var living = document.getElementById("haldo-living-trigger");
+    if (!living) {
+      living = document.createElement("button");
       living.id = "haldo-living-trigger"; living.type = "button";
       living.className = "top-icon hdx-living-trigger";
       living.title = "HalDo AI – persönlicher lebendiger Avatar";
@@ -394,6 +397,27 @@
       });
       var themeButton = document.getElementById("btn-theme");
       actions.insertBefore(living, themeButton || actions.firstChild);
+    }
+    /* A prior shell module may already have made the portrait shortcut. Normalize
+       that existing element too; never let a full intrinsic-size photo steal app clicks. */
+    living.classList.add("top-icon", "hdx-living-trigger");
+    living.style.setProperty("width", "44px", "important");
+    living.style.setProperty("height", "44px", "important");
+    living.style.setProperty("min-width", "44px", "important");
+    living.style.setProperty("min-height", "44px", "important");
+    living.style.setProperty("flex", "0 0 44px");
+    var portrait = living.querySelector("img");
+    if (portrait) {
+      portrait.style.setProperty("position", "relative", "important");
+      portrait.style.setProperty("inset", "auto", "important");
+      portrait.style.setProperty("width", "32px", "important");
+      portrait.style.setProperty("height", "32px", "important");
+      portrait.style.setProperty("min-width", "32px", "important");
+      portrait.style.setProperty("max-width", "32px", "important");
+      portrait.style.setProperty("min-height", "32px", "important");
+      portrait.style.setProperty("max-height", "32px", "important");
+      portrait.style.setProperty("pointer-events", "none", "important");
+      portrait.style.setProperty("object-fit", "cover", "important");
     }
     if (!document.getElementById("haldo-display-trigger")) {
       var trigger = document.createElement("button");
