@@ -1282,6 +1282,59 @@ function mount(root){
      return {method:'decoded runtime GLB primitive; composed scene transforms; left points reflected across viewer sagittal x=0 plane',
       classification:'asset provenance and geometric correspondence diagnostics only; not anatomical validation',
       pairCount:output.length,pairs:output};
+    },
+    runBilateralWholeAssetGeometryAudit:function(){
+     if(!state.assembly)throw new Error('The common viewer source frame is unavailable.');
+     var expected=[
+      {id:'left_fibula',sha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881',bytes:3248,nodeIndex:1,meshIndex:0,primitiveIndex:0,positions:181,indices:708},
+      {id:'right_fibula',sha:'21a81f8463e3109e5838d1475d29721f1ef3ff71',bytes:3236,nodeIndex:1,meshIndex:0,primitiveIndex:0,positions:181,indices:708}
+     ];
+     var resolve=function(spec){
+      var entry=state.entries.find(function(item){return item.id===spec.id;});
+      if(!entry||entry.fileSha!==spec.sha||entry.bytes!==spec.bytes)
+       throw new Error('Fibula source catalogue identity mismatch: '+spec.id);
+      var matches=(state.meshesByPart.get(spec.id)||[]).filter(function(mesh){
+       var association=state.runtimeSourceAssociations.get(mesh);
+       return association&&association.nodeIndex===spec.nodeIndex&&
+        association.meshIndex===spec.meshIndex&&association.primitiveIndex===spec.primitiveIndex;
+      });
+      if(matches.length!==1)throw new Error('Fibula exact runtime primitive count mismatch: '+spec.id+':'+matches.length);
+      var mesh=matches[0],geometry=mesh.geometry;
+      if(!geometry)throw new Error('Fibula runtime geometry is unavailable: '+spec.id);
+      var position=geometry.getAttribute&&geometry.getAttribute('position'),index=geometry.getIndex&&geometry.getIndex();
+      if(!position||position.count!==spec.positions)throw new Error('Fibula POSITION count mismatch: '+spec.id);
+      var elementCount=index?index.count:position.count;
+      if(elementCount!==spec.indices||elementCount%3!==0)
+       throw new Error('Fibula triangle index count mismatch: '+spec.id);
+      mesh.updateWorldMatrix(true,false);state.assembly.updateMatrixWorld(true);
+      var vertices=Array.from({length:position.count},function(_,i){
+       var point=new THREE.Vector3(position.getX(i),position.getY(i),position.getZ(i));
+       mesh.localToWorld(point);state.assembly.worldToLocal(point);return point.toArray();
+      });
+      if(vertices.some(function(point){return point.length!==3||!point.every(Number.isFinite);}))
+       throw new Error('Fibula source-frame POSITION contains a non-finite value: '+spec.id);
+      var triangles=[];
+      for(var triangleIndex=0;triangleIndex<elementCount/3;triangleIndex++){
+       var ids=[];
+       for(var corner=0;corner<3;corner++)ids.push(index?index.getX(triangleIndex*3+corner):triangleIndex*3+corner);
+       if(ids.some(function(positionIndex){return !Number.isInteger(positionIndex)||positionIndex<0||positionIndex>=vertices.length;}))
+        throw new Error('Fibula triangle POSITION index is invalid: '+spec.id+':'+triangleIndex);
+       triangles.push({triangleIndex:triangleIndex,positionIndices:ids});
+      }
+      var bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+      vertices.forEach(function(point){point.forEach(function(value,axis){
+       bounds.min[axis]=Math.min(bounds.min[axis],value);bounds.max[axis]=Math.max(bounds.max[axis],value);
+      });});
+      bounds.extent=bounds.max.map(function(value,axis){return value-bounds.min[axis];});
+      return {assetId:spec.id,assetGitBlobSha:entry.fileSha,assetBytes:entry.bytes,
+       sourceNodeIndex:spec.nodeIndex,sourceMeshIndex:spec.meshIndex,sourcePrimitiveIndex:spec.primitiveIndex,
+       positionCount:position.count,triangleCount:triangles.length,sourceFrameBoundsM:bounds,
+       sourceFrameVertices:vertices,sourceTriangles:triangles};
+     };
+     var output=expected.map(resolve);
+     return {method:'decoded SHA-pinned runtime GLB primitive; mesh and assembly transforms applied into the common viewer source frame',
+      classification:'source asset identity and geometric topology diagnostics only; no anatomical surface or clinical classification',
+      pairs:[{leftAsset:output[0],rightAsset:output[1]}]};
     }
    };
  }
