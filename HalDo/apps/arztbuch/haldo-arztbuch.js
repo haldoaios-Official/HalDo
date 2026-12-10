@@ -296,7 +296,7 @@
       }else{
         fields+='<label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000" required>'+val('details')+'</textarea>';
       }
-      return '<form class="hdp154-panel" data-ab-form '+(editingRecord?'data-edit-id="'+esc(editingRecord.id)+'"':'')+'><div class="hdp154-ai-title">'+(editingRecord?'✎ '+label+' bearbeiten':'＋ '+label+' hinzufügen')+'</div>'+fields+'<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit" '+((noCasePatient||noReferralPatient)?'disabled':'')+'>'+(editingRecord?'Änderungen verschlüsselt speichern':'Eintrag verschlüsselt speichern')+'</button>'+(editingRecord?'<button class="hdp154-btn" type="button" data-ab-cancel-edit>Abbrechen</button>':'')+'</div></form>';
+      return '<form class="hdp154-panel" data-ab-form autocomplete="off" '+(editingRecord?'data-edit-id="'+esc(editingRecord.id)+'"':'')+'><div class="hdp154-ai-title">'+(editingRecord?'✎ '+label+' bearbeiten':'＋ '+label+' hinzufügen')+'</div>'+fields+'<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit" '+((noCasePatient||noReferralPatient)?'disabled':'')+'>'+(editingRecord?'Änderungen verschlüsselt speichern':'Eintrag verschlüsselt speichern')+'</button>'+(editingRecord?'<button class="hdp154-btn" type="button" data-ab-cancel-edit>Abbrechen</button>':'')+'</div></form>';
     }
     function recordsFor(type){
       return data[type].slice().sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
