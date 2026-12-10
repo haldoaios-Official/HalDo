@@ -92,6 +92,16 @@ try{
   await panel.locator('[data-haldo-display-close]').click();
   pass('Kompakte und komfortable Leisten sind messbar umschaltbar; die kompakte Einstellung gibt Arbeitsfläche zurück.');
 
+  const adapterState=await page.evaluate(()=>({
+    wrapped:Boolean(window.HalDo.Win.open.__haldoExperienceWrapped),
+    observed:document.getElementById('winLayer').dataset.haldoExperienceObserved,
+    topbar:Boolean(document.getElementById('haldo-display-trigger')),
+    css:Boolean(document.getElementById('haldo-experience-system-styles'))
+  }));
+  console.log('Experience adapter state: '+JSON.stringify(adapterState));
+  assert.equal(adapterState.wrapped,true,'The existing HalDo window launcher must be wrapped before app launch.');
+  assert.equal(adapterState.observed,'true','The main window layer must observe newly created app windows.');
+
   const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
