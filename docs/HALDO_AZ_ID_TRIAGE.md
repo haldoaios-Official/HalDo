@@ -7,11 +7,13 @@ Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
+**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 91 Platzierungen, 91 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 123 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 134 eindeutige A–Z-IDs einschließlich der 43 bewusst noch nicht registrierten Plan-IDs.
+
 Die 43 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
 Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Es ist noch keine vollständige Browser-/Funktionsabnahme der 43 Einträge.
 
-**Aktueller Registry-/A–Z-Snapshot auf diesem Commit:** Die Haupt-Shell enthält 72 Basis-IDs und 19 dynamische Registry-IDs (91 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 123 eindeutige konfigurierte IDs. Davon fehlen 43 IDs in der Live-Registry; umgekehrt haben 11 Registry-IDs noch keine A–Z-Zuordnung. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Zahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
+**Aktueller Registry-/A–Z-Snapshot auf diesem Commit:** Die Haupt-Shell enthält 72 Basis-IDs und 19 dynamische Registry-IDs (91 eindeutige Registry-IDs). Die A–Z-Konfiguration umfasst 26 Kategorien und 123 eindeutige konfigurierte IDs. Davon fehlen 43 IDs in der Live-Registry; 11 Registry-IDs sind nicht in der statischen `categoryApps`-Liste wiederholt, sondern werden von ihren Modulen zur Laufzeit genau einer A–Z-Kategorie zugeordnet. Der echte Haupt-Shell-Test bestätigt 91 Laufzeit-Platzierungen für 91 Registry-Apps und 0 unzugeordnete Registry-Apps; die statische Liste wird dadurch nicht doppelt befüllt. Die Summe von 375 ist die geplante A–Z-Kapazität, nicht die Zahl vorhandener oder fertiger Apps. Der Vertragstest prüft diese Zahlen und ab sofort auch jede einzelne Quellzeile gegen ihren eindeutigen Marker.
 
 | ID | Kategorie | Quellbefund | Aktueller Stand | Nächster verbindlicher Schritt |
 |---|---|---|---|---|
