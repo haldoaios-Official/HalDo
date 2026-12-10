@@ -107,5 +107,5 @@ assert.ok(records.some((record) => record.id === 'backup' && record.classificati
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
 
 console.log('HalDo A-Z triage contract: PASS');
-console.log('26 categories; ' + categoryById.size + ' configured A-Z IDs; ' + liveRegistryIds.size + ' live registry IDs; ' + records.length + ' unresolved category IDs; ' + registryWithoutCategoryIds.length + ' live registry IDs without A-Z category.');
+console.log('26 categories; ' + categoryById.size + ' configured A-Z IDs; ' + liveRegistryIds.size + ' live registry IDs; ' + records.length + ' unresolved category IDs; ' + registryWithoutStaticCategoryIds.length + ' live registry IDs without a static A-Z category (module extensions are counted separately).');
 console.log('No category gap is silently treated as a finished app; medical, financial, security, generic-shell and link-hub cases are classified.');
