@@ -46,6 +46,8 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-api-tester-safety.mjs'
+      - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'models/**'
@@ -93,6 +95,8 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-api-tester-safety.mjs'
+      - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -147,6 +151,8 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run API Tester safety Chromium regression
+        run: node scripts/test-api-tester-safety.mjs
       - name: Check canonical Anatomy app runtime syntax
         run: node --check HalDo/apps/anatomy/haldo-anatomy.js
       - name: Check assembled skeleton viewer syntax
