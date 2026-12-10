@@ -117,9 +117,11 @@ try{
   // Arztbuch: use the real launcher and inspect the locked AES-GCM vault form.
   const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
   const arztAudit=await audit(arzt,'Arztbuch');
-  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'current-password');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'new-password','Creating a new vault must offer password-manager generation.');
+  assert.equal(await arzt.locator('[data-ab-import-pass]').getAttribute('autocomplete'),'current-password','Restoring an existing vault must request its current passphrase.');
   assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').getAttribute('autocomplete'),'new-password');
-  assert.equal(await arzt.getByLabel(/Passphrase/).count(),2,'Both passphrase fields must have explicit labels.');
+  assert.equal(await arzt.getByLabel(/^Passphrase \(mindestens \d+ Zeichen\)$/).count(),1,'The new-vault passphrase field must have a visible label.');
+  assert.equal(await arzt.getByLabel('Passphrase wiederholen').count(),1,'The repeated passphrase field must have a visible label.');
   assert.equal(await arzt.getByLabel('Verschlüsselte Sicherung auswählen').count(),1,'The encrypted backup file input must have a visible label.');
   assert.ok(arztAudit.visibleCount>=3,'The locked vault screen must expose its real form controls.');
   pass('Arztbuch: Tresor-Passphrase, Wiederholung und Importdatei sind beschriftet; current-password/new-password-Autofill-Tokens stimmen.');
