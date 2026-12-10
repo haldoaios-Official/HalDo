@@ -337,6 +337,15 @@
     if (!win || win.dataset.haldoExperienceDecorated === "true" || !win.classList ||
         !(win.classList.contains("window") || win.classList.contains("win-pro"))) return;
     win.dataset.haldoExperienceDecorated = "true";
+    /* The legacy Chat stylesheet caps history at 340px. Remove that cap at
+       the actual app window, so the chat can consume the available workspace. */
+    win.querySelectorAll("#chat-log, .chat-log").forEach(function (log) {
+      log.style.setProperty("max-height", "none", "important");
+      log.style.setProperty("max-block-size", "none", "important");
+      log.style.setProperty("min-height", "120px", "important");
+      log.style.setProperty("flex", "1 1 auto", "important");
+      log.style.setProperty("overflow-y", "auto", "important");
+    });
     var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
     var closeButton = win.querySelector('[data-act="close"], .wc-close');
     var maxButton = win.querySelector('[data-act="max"], .wc-max, [data-haldo-window-maximize]');
