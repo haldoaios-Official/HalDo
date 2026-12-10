@@ -89,6 +89,7 @@ jobs:
           @"
           [general]
           language = en
+          showWelcomeDialogAtStartup = False
 
           [speechViewer]
           showSpeechViewerAtStartup = True
