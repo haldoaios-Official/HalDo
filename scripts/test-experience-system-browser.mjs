@@ -129,7 +129,7 @@ try{
   assert.ok(avatarInfo.width>0&&avatarInfo.height>0);
   pass('Der Live-Avatar-Button öffnet die vorhandene Avatar-Engine mit demselben Originalporträt.');
 
-  await page.evaluate(()=>window.HalDo.Win.close(document.querySelector('#winLayer .window[data-app="experience-layout-test"]')?.id||''));
+  await page.evaluate(id=>window.HalDo.Win.close(id),testWindowId);
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(150);
   rect=await avatarRoot.evaluate(node=>{
