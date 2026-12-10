@@ -124,17 +124,46 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio),null,{timeout:30000});
   await dismissWelcome(page);
 
-  // Arztbuch: use the real launcher and inspect the locked AES-GCM vault form.
+  // Arztbuch: use the real launcher, create a synthetic vault, and inspect both states.
   const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
-  const arztAudit=await audit(arzt,'Arztbuch');
+  const arztAudit=await audit(arzt,'Arztbuch Neuer Tresor');
   assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'new-password','Creating a new vault must offer password-manager generation.');
   assert.equal(await arzt.locator('[data-ab-import-pass]').getAttribute('autocomplete'),'current-password','Restoring an existing vault must request its current passphrase.');
   assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').getAttribute('autocomplete'),'new-password');
   assert.equal(await arzt.getByLabel(/^Passphrase \(mindestens \d+ Zeichen\)$/).count(),1,'The new-vault passphrase field must have a visible label.');
   assert.equal(await arzt.getByLabel('Passphrase wiederholen').count(),1,'The repeated passphrase field must have a visible label.');
   assert.equal(await arzt.getByLabel('Verschlüsselte Sicherung auswählen').count(),1,'The encrypted backup file input must have a visible label.');
-  assert.ok(arztAudit.visibleCount>=3,'The locked vault screen must expose its real form controls.');
-  pass('Arztbuch: Tresor-Passphrase, Wiederholung und Importdatei sind beschriftet; current-password/new-password-Autofill-Tokens stimmen.');
+  assert.ok(arztAudit.visibleCount>=3,'The new-vault screen must expose its real form controls.');
+  const syntheticPassphrase='HalDo-Test-Tresor-2026!';
+  await arzt.locator('[data-ab-unlock-form] input[name="pass"]').fill(syntheticPassphrase);
+  await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').fill(syntheticPassphrase);
+  await arzt.locator('[data-ab-unlock-form] button[type="submit"]').click();
+  await arzt.locator('[data-ab-tab="patients"]').waitFor({state:'visible',timeout:20000});
+  pass('Arztbuch: neuer Tresor wird mit synthetischer Passphrase erstellt; Passwortmanager-Token new-password ist aktiv.');
+
+  await arzt.locator('[data-ab-tab="patients"]').click();
+  await audit(arzt,'Arztbuch Patienteneintrag');
+  assert.equal(await arzt.locator('[data-ab-form]').getAttribute('autocomplete'),'off','Patient records must not be autofilled with the browser owner profile.');
+  assert.equal(await arzt.getByLabel('Vollständiger Name *').count(),1);
+  assert.equal(await arzt.getByLabel('Geburtsdatum (optional)').count(),1);
+  assert.equal(await arzt.getByLabel('Telefon (optional)').count(),1);
+  assert.equal(await arzt.getByLabel('E-Mail (optional)').count(),1);
+  await arzt.locator('[data-ab-form] input[name="title"]').fill('HalDo A11y Fixture Patient');
+  await arzt.locator('[data-ab-form] button[type="submit"]').click();
+  await arzt.getByText('HalDo A11y Fixture Patient',{exact:true}).waitFor({state:'visible',timeout:15000});
+  const encryptedFixture=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v154_arztbuch_encrypted_vault')||'null'));
+  assert.equal(encryptedFixture?.algorithm,'AES-GCM-256','Patient form fixture must be stored as an AES-GCM vault.');
+  assert.ok(typeof encryptedFixture?.cipher==='string'&&!encryptedFixture.cipher.includes('HalDo A11y Fixture Patient'),'Patient name must not be stored in plaintext.');
+  pass('Arztbuch: Patientformular ist screenreader-beschriftet, Autofill bleibt ausgeschaltet, Testeintrag wird verschlüsselt gespeichert.');
+
+  await arzt.locator('[data-ab-tab="overview"]').click();
+  await arzt.locator('[data-ab-lock]').click();
+  await arzt.locator('[data-ab-unlock-form] input[name="pass"]').waitFor({state:'visible'});
+  await audit(arzt,'Arztbuch Bestehenden Tresor entsperren');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'current-password','Unlocking an existing vault must request the current password.');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').count(),0,'An existing vault must not show a new-password confirmation field.');
+  assert.equal(await arzt.locator('[data-ab-import-pass]').getAttribute('autocomplete'),'current-password');
+  pass('Arztbuch: bestehender Tresor fordert current-password an; Entsperr- und Importfelder sind getrennt beschriftet.');
   await closeWindow(page,arzt);
 
   // E-Mail: create a local-only account profile and save a draft; never send mail.
