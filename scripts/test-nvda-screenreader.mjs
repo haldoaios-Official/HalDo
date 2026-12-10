@@ -42,6 +42,13 @@ function readSpeechViewer(){
   }
 }
 function normalize(value){return String(value||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('de-DE');}
+async function readNvdaLog(){
+  if(!process.env.NVDA_LOG_PATH)throw new Error('NVDA_LOG_PATH is missing; the native screenreader log cannot be read.');
+  return await fs.readFile(process.env.NVDA_LOG_PATH,'utf8');
+}
+function speechUtterances(logText){
+  return String(logText||'').split(/(?=IO - speech\\.speech\\.speak)/g).filter(block=>block.includes('Speaking ['));
+}
 async function waitForSpeechViewer(){
   const deadline=Date.now()+30000;
   let latest='';
@@ -53,24 +60,27 @@ async function waitForSpeechViewer(){
   throw new Error('NVDA Speech Viewer window did not appear within 30 seconds. UI Automation diagnostics: '+latest);
 }
 async function expectNvdaAnnouncement(locator,expected,description){
-  const before=readSpeechViewer();
+  const before=await readNvdaLog();
   await locator.click({timeout:10000});
   const deadline=Date.now()+12000;
   let latest='';
   let delta='';
+  let utterances='';
   while(Date.now()<deadline){
-    latest=readSpeechViewer();
+    latest=await readNvdaLog();
     delta=latest.startsWith(before)?latest.slice(before.length):latest;
-    if(normalize(delta).includes(normalize(expected))){
-      const line=normalize(delta).slice(-600);
-      await fs.appendFile(output,description+'\n'+line+'\n\n','utf8');
-      pass('NVDA spricht das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" aus.');
-      console.log('NVDA '+description+': '+line);
+    utterances=speechUtterances(delta).join('\\n');
+    if(normalize(utterances).includes(normalize(expected))){
+      const matching=utterances.split(/\\r?\\n/).filter(line=>normalize(line).includes(normalize(expected)));
+      const evidence=matching.join(' ').slice(-1200);
+      await fs.appendFile(output,description+'\\n'+evidence+'\\n\\n','utf8');
+      pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" tatsächlich gesprochen.');
+      console.log('NVDA '+description+': '+evidence);
       return;
     }
     await delay(300);
   }
-  throw new Error('NVDA did not announce "'+expected+'" for '+description+'. New Speech Viewer text: '+delta);
+  throw new Error('NVDA speech engine did not emit "'+expected+'" for '+description+'. New speech utterances: '+utterances);
 }
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
