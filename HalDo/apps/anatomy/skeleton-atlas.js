@@ -1286,12 +1286,12 @@ function mount(root){
     runBilateralWholeAssetGeometryAudit:function(){
      if(!state.assembly)throw new Error('The common viewer source frame is unavailable.');
      var expected=[
-      {id:'left_fibula',sha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881',bytes:3248,nodeIndex:1,meshIndex:0,primitiveIndex:0,positions:181,indices:708},
-      {id:'right_fibula',sha:'21a81f8463e3109e5838d1475d29721f1ef3ff71',bytes:3236,nodeIndex:1,meshIndex:0,primitiveIndex:0,positions:181,indices:708}
+      {id:'left_fibula',path:'./models/adult_male/left_fibula.glb',sha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881',bytes:3248,nodeIndex:1,meshIndex:0,primitiveIndex:0,positions:181,indices:708},
+      {id:'right_fibula',path:'./models/adult_male/right_fibula.glb',sha:'21a81f8463e3109e5838d1475d29721f1ef3ff71',bytes:3236,nodeIndex:1,meshIndex:0,primitiveIndex:0,positions:181,indices:708}
      ];
      var resolve=function(spec){
       var entry=state.entries.find(function(item){return item.id===spec.id;});
-      if(!entry||entry.fileSha!==spec.sha||entry.bytes!==spec.bytes)
+      if(!entry||entry.path!==spec.path||entry.fileSha!==spec.sha||entry.bytes!==spec.bytes||entry.coordinateFrame==='local-unregistered')
        throw new Error('Fibula source catalogue identity mismatch: '+spec.id);
       var matches=(state.meshesByPart.get(spec.id)||[]).filter(function(mesh){
        var association=state.runtimeSourceAssociations.get(mesh);
