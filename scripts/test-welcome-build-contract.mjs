@@ -89,8 +89,8 @@ assert.match(emblem, /h164-peacock-fan/,
   'The welcome emblem must include its separate peacock feather fan layer');
 assert.match(emblem, /fan\.setAttribute\("aria-hidden","true"\)/,
   'The decorative feather fan must be hidden from assistive technology');
-assert.match(emblem, /stage\.insertBefore\(fan,wrap\)/,
-  'The peacock fan must be layered behind the original portrait wrapper');
+assert.match(emblem, /portrait\.parentNode\.insertBefore\(wrap,portrait\);\s*stage\.insertBefore\(fan,wrap\)/,
+  'The portrait wrapper must be attached before the peacock fan is layered behind it');
 assert.match(html, /src="logo\.png"/,
   'The original logo image source must remain unchanged');
 assert.match(emblem, /h164-left-wing/);
