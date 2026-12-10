@@ -169,7 +169,7 @@
       "type": "JavaScript",
       "area": "HalDo Arztbuch Pro Max Professional",
       "status": "loaded-in-shell",
-      "size": 60498
+      "size": 60754
     },
     {
       "path": "HalDo/apps/car-kitt/README.md",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 967348
+      "size": 985699
     },
     {
       "path": "index_alt.html",
@@ -6238,21 +6238,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6735
+      "size": 6738
     },
     {
       "path": "scripts/test-dynamic-app-form-accessibility.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20320
+      "size": 20348
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7259
+      "size": 7263
     }
   ]
 }
