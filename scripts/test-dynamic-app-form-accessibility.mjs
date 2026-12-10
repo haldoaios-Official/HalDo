@@ -1,0 +1,301 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const routePath=pathname.startsWith('/apps/')?'/HalDo'+pathname:pathname;
+    const file=path.resolve(ROOT,'.'+routePath);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const checks=[];
+const errors=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
+async function expectTab(page,first,nextField,name){
+  await first.focus();
+  await page.keyboard.press('Tab');
+  const focused=await nextField.evaluate(el=>document.activeElement===el);
+  assert.ok(focused,name+': Tab muss das nächste sinnvolle Formularfeld fokussieren.');
+  pass(name+': Tab-Reihenfolge ist nachvollziehbar und per Tastatur erreichbar.');
+}
+async function dismissWelcome(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const primary=welcome.locator('.h161-button').first();
+    if(await primary.count()&&await primary.isVisible().catch(()=>false)){
+      await primary.click({timeout:10000});
+      await welcome.waitFor({state:'detached',timeout:10000});
+    }
+  }
+}
+async function launch(page,appId,selector){
+  await page.evaluate(id=>{
+    if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
+    window.HalDo.Launch({id:id,n:'HalDo '+id});
+  },appId);
+  // The actual app dispatcher is intentionally behind the per-app welcome screen.
+  // Click its real primary action so the test exercises the same user path as the UI.
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const enter=welcome.locator('.h161-button').first();
+    await enter.waitFor({state:'visible',timeout:10000});
+    await enter.click();
+    await welcome.waitFor({state:'detached',timeout:10000});
+    await page.waitForTimeout(500);
+  }
+  const target=page.locator(selector).first();
+  await target.waitFor({state:'visible',timeout:15000});
+  await page.waitForFunction(sel=>{
+    const f=document.querySelector(sel);
+    if(!f)return false;
+    const win=f.closest('.window,.win-pro');
+    return !!(win&&win.id);
+  },selector,{timeout:10000});
+  const windowId=await target.evaluate(el=>el.closest('.window,.win-pro').id);
+  return page.locator('#'+windowId);
+}
+async function audit(win,name){
+  const state=await win.evaluate(root=>{
+    const fields=[...root.querySelectorAll('input,select,textarea')];
+    const visible=fields.filter(field=>field.type!=='hidden'&&!field.hidden&&!field.closest('[hidden]'));
+    const ids=fields.map(field=>field.id);
+    const describe=field=>{
+      const labels=Array.from(field.labels||[]).map(label=>(label.innerText||label.textContent||'').replace(/\s+/g,' ').trim()).filter(Boolean);
+      const labelledBy=(field.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).map(id=>document.getElementById(id)?.textContent?.trim()||'').filter(Boolean);
+      return labels.join(' ')||labelledBy.join(' ')||field.getAttribute('aria-label')||'';
+    };
+    return {
+      count:fields.length,
+      visibleCount:visible.length,
+      missingId:fields.filter(field=>!field.id).map(field=>field.outerHTML.slice(0,160)),
+      duplicates:ids.filter((id,index)=>ids.indexOf(id)!==index),
+      unnamed:visible.filter(field=>!describe(field)).map(field=>field.outerHTML.slice(0,160)),
+      weakNames:visible.filter(field=>/^(setting|input|select|textarea|text|checkbox|radio|file|number)(\s|$)/i.test(describe(field))).map(field=>({name:describe(field),html:field.outerHTML.slice(0,160)})),
+      autocomplete:visible.map(field=>({name:describe(field),type:field.type||field.tagName.toLowerCase(),autocomplete:field.getAttribute('autocomplete')||''}))
+    };
+  });
+  console.log(name+' form audit: '+JSON.stringify(state));
+  assert.equal(state.missingId.length,0,name+': every control must have a unique ID.');
+  assert.deepEqual(state.duplicates,[],name+': duplicate control IDs are not allowed.');
+  assert.equal(state.unnamed.length,0,name+': visible controls need a programmatic accessible name.');
+  assert.equal(state.weakNames.length,0,name+': generic fallback names are not meaningful screenreader labels.');
+  pass(name+': echte geöffnete Formularfelder besitzen eindeutige IDs und aussagekräftige zugängliche Namen.');
+  return state;
+}
+async function closeWindow(page,win){
+  const id=await win.getAttribute('id');
+  await page.evaluate(windowId=>window.HalDo.Win.close(windowId),id);
+  await page.waitForTimeout(100);
+}
+async function mobileLayout(page,appId,selector,name){
+  const launchSelector=appId==='email'?'[data-tab="accounts"]':selector;
+  const win=await launch(page,appId,launchSelector);
+  if(appId==='email'){
+    await win.locator('[data-tab="accounts"]').click();
+    await win.locator(selector).waitFor({state:'visible',timeout:10000});
+  }
+  await page.waitForTimeout(100);
+  const geometry=await win.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    const root=node.querySelector('.hdx-root,.hdp154-root,.hv158');
+    return {
+      x:r.x,right:r.right,width:r.width,
+      rootClient:root?.clientWidth||0,
+      rootScroll:root?.scrollWidth||0,
+      viewport:document.documentElement.clientWidth
+    };
+  });
+  console.log(name+' mobile geometry: '+JSON.stringify(geometry));
+  assert.ok(geometry.x>=-1&&geometry.right<=geometry.viewport+1,name+': window must remain inside mobile viewport.');
+  assert.ok(geometry.rootScroll<=geometry.rootClient+4,name+': app content must not create horizontal overflow.');
+  pass(name+': 390px mobile window and app content fit the viewport.');
+  await closeWindow(page,win);
+}
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio),null,{timeout:30000});
+  await dismissWelcome(page);
+
+  // Arztbuch: use the real launcher, create a synthetic vault, and inspect both states.
+  const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
+  const arztAudit=await audit(arzt,'Arztbuch Neuer Tresor');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'new-password','Creating a new vault must offer password-manager generation.');
+  assert.equal(await arzt.locator('[data-ab-import-pass]').getAttribute('autocomplete'),'current-password','Restoring an existing vault must request its current passphrase.');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').getAttribute('autocomplete'),'new-password');
+  assert.equal(await arzt.getByLabel(/^Passphrase \(mindestens \d+ Zeichen\)$/).count(),1,'The new-vault passphrase field must have a visible label.');
+  assert.equal(await arzt.getByLabel('Passphrase wiederholen').count(),1,'The repeated passphrase field must have a visible label.');
+  await expectTab(page,arzt.locator('[data-ab-unlock-form] input[name="pass"]'),arzt.locator('[data-ab-unlock-form] input[name="confirm"]'),'Arztbuch Neuer Tresor');
+  assert.equal(await arzt.getByLabel('Verschlüsselte Sicherung auswählen').count(),1,'The encrypted backup file input must have a visible label.');
+  assert.ok(arztAudit.visibleCount>=3,'The new-vault screen must expose its real form controls.');
+  const syntheticPassphrase='HalDo-Test-Tresor-2026!';
+  await arzt.locator('[data-ab-unlock-form] input[name="pass"]').fill(syntheticPassphrase);
+  await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').fill(syntheticPassphrase);
+  await arzt.locator('[data-ab-unlock-form] button[type="submit"]').click();
+  await arzt.locator('[data-ab-tab="patients"]').waitFor({state:'visible',timeout:20000});
+  pass('Arztbuch: neuer Tresor wird mit synthetischer Passphrase erstellt; Passwortmanager-Token new-password ist aktiv.');
+
+  await arzt.locator('[data-ab-tab="patients"]').click();
+  await audit(arzt,'Arztbuch Patienteneintrag');
+  assert.equal(await arzt.locator('[data-ab-form]').getAttribute('autocomplete'),'off','Patient records must not be autofilled with the browser owner profile.');
+  assert.equal(await arzt.getByLabel('Vollständiger Name *').count(),1);
+  assert.equal(await arzt.getByLabel('Geburtsdatum (optional)').count(),1);
+  assert.equal(await arzt.getByLabel('Telefon (optional)').count(),1);
+  assert.equal(await arzt.getByLabel('E-Mail (optional)').count(),1);
+  await arzt.locator('[data-ab-form] input[name="title"]').fill('HalDo A11y Fixture Patient');
+  await arzt.locator('[data-ab-form] button[type="submit"]').click();
+  await arzt.getByText('HalDo A11y Fixture Patient',{exact:true}).waitFor({state:'visible',timeout:15000});
+  const encryptedFixture=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v154_arztbuch_encrypted_vault')||'null'));
+  assert.equal(encryptedFixture?.algorithm,'AES-GCM-256','Patient form fixture must be stored as an AES-GCM vault.');
+  assert.ok(typeof encryptedFixture?.cipher==='string'&&!encryptedFixture.cipher.includes('HalDo A11y Fixture Patient'),'Patient name must not be stored in plaintext.');
+  pass('Arztbuch: Patientformular ist screenreader-beschriftet, Autofill bleibt ausgeschaltet, Testeintrag wird verschlüsselt gespeichert.');
+
+  await arzt.locator('[data-ab-tab="overview"]').click();
+  await arzt.locator('[data-ab-lock]').click();
+  await arzt.locator('[data-ab-unlock-form] input[name="pass"]').waitFor({state:'visible'});
+  await audit(arzt,'Arztbuch Bestehenden Tresor entsperren');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'current-password','Unlocking an existing vault must request the current password.');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').count(),0,'An existing vault must not show a new-password confirmation field.');
+  assert.equal(await arzt.locator('[data-ab-import-pass]').getAttribute('autocomplete'),'current-password');
+  pass('Arztbuch: bestehender Tresor fordert current-password an; Entsperr- und Importfelder sind getrennt beschriftet.');
+  await closeWindow(page,arzt);
+
+  // E-Mail: create a local-only account profile and save a draft; never send mail.
+  const email=await launch(page,'email','[data-tab="accounts"]');
+  await email.locator('[data-tab="accounts"]').click();
+  await email.locator('[data-acc-email]').waitFor({state:'visible',timeout:10000});
+  await audit(email,'E-Mail Konten');
+  assert.equal(await email.getByLabel('E-Mail-Adresse').count(),1);
+  assert.equal(await email.locator('[data-acc-email]').getAttribute('autocomplete'),'email');
+  assert.equal(await email.locator('[data-acc-name]').getAttribute('autocomplete'),'off');
+  await expectTab(page,email.locator('[data-acc-provider]'),email.locator('[data-acc-name]'),'E-Mail Konten');
+  await expectTab(page,email.locator('[data-acc-name]'),email.locator('[data-acc-email]'),'E-Mail Konten');
+  await email.locator('[data-acc-name]').fill('HalDo Accessibility Fixture');
+  await email.locator('[data-acc-email]').fill('a11y-fixture@example.invalid');
+  await email.locator('[data-action="add-account"]').click();
+  await email.getByText('a11y-fixture@example.invalid',{exact:true}).waitFor({state:'visible'});
+  await email.locator('[data-tab="inbox"]').click();
+  await email.locator('[data-action="compose"]').click();
+  await email.locator('[data-mail-to]').waitFor({state:'visible'});
+  await audit(email,'E-Mail Verfassen');
+  assert.equal(await email.getByLabel('An',{exact:true}).count(),1);
+  for(const field of ['[data-mail-to]','[data-mail-cc]','[data-mail-bcc]'])assert.equal(await email.locator(field).getAttribute('autocomplete'),'off','Recipient fields must not autofill the signed-in user email.');
+  await email.locator('[data-mail-to]').fill('recipient@example.invalid');
+  await email.locator('[data-mail-subject]').fill('HalDo Accessibility Draft');
+  await email.locator('[data-mail-body]').fill('Lokaler Testentwurf – nicht versenden.');
+  await email.locator('[data-action="save-draft"]').first().click();
+  await email.getByText('HalDo Accessibility Draft',{exact:true}).waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>window.HalDoServices?.email?.send?true:false),false,'The fixture must not send email or require a mail backend.');
+  pass('E-Mail: Konto-Profil wird lokal gespeichert und ein Testentwurf lässt sich erstellen; kein Versand wird ausgelöst.');
+  await closeWindow(page,email);
+
+  // Chat: create a private fixture conversation; Enter sends only to local storage.
+  const chat=await launch(page,'chat-pro','[data-action="new-chat"]');
+  await page.evaluate(()=>{window.__haldoPromptFixture=['Accessibility Test Chat','privat'];window.prompt=()=>window.__haldoPromptFixture.shift()||'';});
+  await chat.locator('[data-action="new-chat"]').click();
+  await chat.locator('[data-chat-input]').waitFor({state:'visible'});
+  await audit(chat,'Chat');
+  assert.equal(await chat.getByLabel('Nachricht schreiben …').count(),1);
+  assert.equal(await chat.locator('[data-chat-input]').getAttribute('autocomplete'),'off');
+  const consent=chat.getByLabel(/HalDo AI darf ausgewählte Chatnachrichten sehen/);
+  assert.equal(await consent.count(),1,'The AI privacy checkbox must retain its wrapping label.');
+  await chat.locator('[data-chat-input]').fill('HalDo Tastaturtest');
+  await chat.locator('[data-chat-input]').press('Enter');
+  await chat.getByText('HalDo Tastaturtest',{exact:true}).waitFor({state:'visible'});
+  await consent.check();
+  assert.equal(await consent.isChecked(),true);
+  await consent.uncheck();
+  assert.equal(await consent.isChecked(),false);
+  pass('Chat: Enter sendet eine lokale Nachricht; die Datenschutz-Freigabe bleibt mit ihrer Checkbox-Beschriftung bedienbar.');
+  await closeWindow(page,chat);
+
+  // Phone: test the actual dial field and the non-secret SIP profile form.
+  const phone=await launch(page,'phone','[data-phone-number]');
+  await audit(phone,'Telefon Wählfeld');
+  assert.equal(await phone.getByLabel('Telefonnummer oder SIP-Adresse').count(),1);
+  assert.equal(await phone.locator('[data-phone-number]').getAttribute('autocomplete'),'off','The dial field is a destination, not the user profile phone number.');
+  await expectTab(page,phone.locator('[data-phone-number]'),phone.locator('[data-digit="1"]'),'Telefon Wählfeld');
+  await phone.locator('[data-phone-tab="setup"]').click();
+  await audit(phone,'Telefon SIP-Einrichtung');
+  assert.equal(await phone.getByLabel('SIP-Server / Domain').count(),1);
+  assert.equal(await phone.locator('[data-sip-server]').getAttribute('autocomplete'),'off');
+  assert.equal(await phone.locator('[data-sip-user]').getAttribute('autocomplete'),'username');
+  await phone.locator('[data-sip-server]').fill('sip.example.invalid');
+  await phone.locator('[data-sip-user]').fill('a11y-test-user');
+  await phone.locator('[data-sip-name]').fill('HalDo Testgerät');
+  await phone.locator('[data-sip-save]').click();
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('master150_sip_server','')),'sip.example.invalid');
+  pass('Telefon: Wählfeld und SIP-Profil sind beschriftet; nicht geheime Verbindungsdaten werden lokal gespeichert.');
+  await closeWindow(page,phone);
+
+  // Settings: labels are now real <label for> relations; Space changes a toggle.
+  const settings=await launch(page,'settings','[data-setting]');
+  await audit(settings,'Einstellungen A–Z');
+  assert.equal(await settings.getByLabel('Anzeigename').count(),1);
+  assert.equal(await settings.getByLabel('Profil-E-Mail').count(),1);
+  assert.equal(await settings.locator('[data-setting="A.Anzeigename"]').getAttribute('autocomplete'),'name');
+  assert.equal(await settings.locator('[data-setting="A.Profil-E-Mail"]').getAttribute('autocomplete'),'email');
+  await expectTab(page,settings.locator('[data-setting="A.Anzeigename"]'),settings.locator('[data-setting="A.Profil-E-Mail"]'),'Einstellungen A–Z');
+  const notificationGroup=settings.locator('details').filter({hasText:'B · Benachrichtigungen'});
+  await notificationGroup.locator('summary').click();
+  const toastToggle=settings.locator('[data-setting="B.Toast-Mitteilungen"]');
+  const before=await toastToggle.isChecked();
+  await toastToggle.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await toastToggle.isChecked(),!before,'Space must toggle a focused settings checkbox.');
+  await page.keyboard.press('Space');
+  assert.equal(await toastToggle.isChecked(),before,'A second Space must restore the original setting.');
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('master150_settings_a_z_v1',{})['B.Toast-Mitteilungen']),before);
+  pass('Einstellungen: sichtbare Feldnamen sind echte Screenreader-Labels; Schalter funktionieren per Tastatur und speichern ihren Zustand.');
+  await closeWindow(page,settings);
+
+  // Language studio: test real labels and local voice preference persistence without microphone/TTS.
+  const voice=await launch(page,'language-voice','[data-hv-text]');
+  await audit(voice,'Sprachstudio');
+  assert.equal(await voice.getByLabel('Sprache').count(),1);
+  assert.equal(await voice.getByLabel('Dein Text').count(),1);
+  assert.equal(await voice.locator('[data-hv-text]').getAttribute('autocomplete'),'off');
+  assert.equal(await voice.locator('[data-hv-endpoint]').getAttribute('autocomplete'),'off');
+  await expectTab(page,voice.locator('[data-hv-language]'),voice.locator('[data-hv-voice]'),'Sprachstudio');
+  await voice.locator('[data-hv-text]').fill('HalDo Sprachstudio Tastatur- und Formularprüfung.');
+  await voice.locator('[data-hv-language]').selectOption('en-US');
+  await voice.locator('[data-hv-save]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v158_voice_settings')||'{}').language),'en-US');
+  pass('Sprachstudio: Sprache/Text sind beschriftet; Sprachpräferenz wird lokal gespeichert, ohne Mikrofon oder externe Sprach-API zu starten.');
+  await closeWindow(page,voice);
+
+  // Mobile: open each real app at 390px and inspect its measured window/content bounds.
+  await page.setViewportSize({width:390,height:844});
+  await mobileLayout(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]','Arztbuch');
+  await mobileLayout(page,'email','[data-acc-email]','E-Mail');
+  await mobileLayout(page,'chat-pro','[data-action="new-chat"]','Chat');
+  await mobileLayout(page,'phone','[data-phone-number]','Telefon');
+  await mobileLayout(page,'settings','[data-setting]','Einstellungen');
+  await mobileLayout(page,'language-voice','[data-hv-text]','Sprachstudio');
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Fehler während der sechs App-Formularprüfungen.');
+  console.log('HalDo Dynamic App Accessibility Chromium: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
