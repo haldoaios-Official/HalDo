@@ -60,6 +60,16 @@ try{
 
   await page.locator('#haldo-display-trigger').click();
   const panel=page.locator('#haldo-display-overlay');
+  const panelState=await page.evaluate(()=>{
+    const trigger=document.getElementById('haldo-display-trigger');
+    const overlay=document.getElementById('haldo-display-overlay');
+    return {trigger:trigger?{className:trigger.className,bound:trigger.dataset.haldoExperienceBound,rect:(()=>{const r=trigger.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height};})()}:null,
+      overlay:overlay?{className:overlay.className,inlineDisplay:overlay.style.getPropertyValue('display'),displayPriority:overlay.style.getPropertyPriority('display'),inlineZ:overlay.style.getPropertyValue('z-index'),computedDisplay:getComputedStyle(overlay).display,computedZ:getComputedStyle(overlay).zIndex,position:getComputedStyle(overlay).position}:null,
+      styleElement:!!document.getElementById('haldo-experience-system-styles-v1'),
+      hit:(()=>{const b=document.querySelector('[data-haldo-style-choice="aurora"]');if(!b)return null;const r=b.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h?{tag:h.tagName,id:h.id,className:String(h.className)}:null;})()};
+  });
+  console.log('Display panel state after trigger click: '+JSON.stringify(panelState));
+  const panel=page.locator('#haldo-display-overlay');
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('[data-haldo-style-choice]').count(),7);
   assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
