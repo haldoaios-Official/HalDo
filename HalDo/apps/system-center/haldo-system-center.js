@@ -735,7 +735,7 @@
           (state.productCategory === category.code ? ' selected' : '') + '>' +
           escapeHtml(category.code + ' · ' + category.name) + '</option>';
       }).join('') + '</select>' +
-      '<select data-product-scope><option value="all"' + (state.productScope === 'all' ? ' selected' : '') +
+      '<select data-product-scope-filter><option value="all"' + (state.productScope === 'all' ? ' selected' : '') +
       '>Alle benannten Apps</option><option value="registered"' + (state.productScope === 'registered' ? ' selected' : '') +
       '>Registrierte Apps</option><option value="startable"' + (state.productScope === 'startable' ? ' selected' : '') +
       '>Startweg vorhanden</option><option value="planned"' + (state.productScope === 'planned' ? ' selected' : '') +
@@ -1030,7 +1030,7 @@
         state.productCategory = productCategory.value;
         build();
       });
-      var productScope = root.querySelector('[data-product-scope]');
+      var productScope = root.querySelector('[data-product-scope-filter]');
       if (productScope) productScope.addEventListener('change', function () {
         state.productScope = productScope.value;
         build();
