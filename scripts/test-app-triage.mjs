@@ -42,6 +42,9 @@ assert.equal(liveRegistryIds.size, 91);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
 assert.equal(categoryById.size, 123, 'The live A-Z map must contain 123 unique configured IDs.');
 assert.equal(missingRegistryIds.length, 43);
+assert.ok(doc.includes('123 eindeutige konfigurierte IDs'));
+assert.ok(doc.includes('43 IDs fehlen'));
+assert.ok(doc.includes('11 Registry-IDs'));
 const registryWithoutCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
 assert.equal(registryWithoutCategoryIds.length, 11, 'Every unassigned live registry app must remain visible in the audit.');
 
@@ -81,6 +84,8 @@ for (const record of records) {
     'Stale source line for ' + record.id + ': expected ' + actualSourceLine + ', got ' + record.sourceLine);
   assert.ok(Number.isInteger(record.sourceLine) && record.sourceLine > 0);
   assert.ok(doc.includes('`' + record.id + '`'), 'Documentation must include ' + record.id);
+  assert.ok(doc.includes('`' + record.sourceFile + ':' + record.sourceLine + '`'),
+    'Audit document must cite the refreshed source line for ' + record.id);
 }
 assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-network-enabled'),
   'The Code Editor must retain an explicit worker/network capability security classification');
