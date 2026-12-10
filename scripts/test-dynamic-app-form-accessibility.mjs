@@ -41,6 +41,16 @@ async function launch(page,appId,selector){
     if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
     window.HalDo.Launch({id:id,n:'HalDo '+id});
   },appId);
+  // The actual app dispatcher is intentionally behind the per-app welcome screen.
+  // Click its real primary action so the test exercises the same user path as the UI.
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const enter=welcome.locator('.h161-button').first();
+    await enter.waitFor({state:'visible',timeout:10000});
+    await enter.click();
+    await welcome.waitFor({state:'detached',timeout:10000});
+    await page.waitForTimeout(500);
+  }
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(sel=>{
