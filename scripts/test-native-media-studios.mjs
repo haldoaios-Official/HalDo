@@ -402,30 +402,56 @@ try {
   assert.ok(videoBytes.length > 1000, 'Videoexport hat keine verwertbaren Mediendaten erzeugt.');
   assert.equal(videoBytes.readUInt32BE(0), 0x1A45DFA3, 'Export enthält keinen gültigen WebM/EBML-Header.');
   console.log('DEBUG Video export state: ' + JSON.stringify(exportState) + ' · bytes=' + videoBytes.length);
-  const probeJson = execFileSync('ffprobe', [
-    '-v','error','-count_frames','-show_streams','-show_format','-of','json',videoPath
+  // Count video frames without asking ffprobe to decode Opus packets. Audio is
+  // validated separately by strict FFmpeg decoding and a PCM non-silence check.
+  const videoProbeJson = execFileSync('ffprobe', [
+    '-v','error','-select_streams','v:0','-count_frames','-show_streams','-show_format','-of','json',videoPath
   ], {encoding:'utf8'});
-  const probe = JSON.parse(probeJson);
-  assert.match(probe.format.format_name, /matroska|webm/);
-  const videoStream = probe.streams.find(stream => stream.codec_type === 'video');
-  const audioStream = probe.streams.find(stream => stream.codec_type === 'audio');
-  assert.ok(videoStream, 'Der WebM-Export enthält keinen Videostream: ' + probeJson);
-  assert.ok(audioStream, 'Der WebM-Export enthält keinen Audiostream: ' + probeJson);
+  const videoProbe = JSON.parse(videoProbeJson);
+  assert.match(videoProbe.format.format_name, /matroska|webm/);
+  const videoStream = (videoProbe.streams || []).find(stream => stream.codec_type === 'video');
+  assert.ok(videoStream, 'Der WebM-Export enthält keinen Videostream: ' + videoProbeJson);
   assert.ok(Number(videoStream.nb_read_frames || 0) > 0,
-    'FFprobe konnte keine Videoframes dekodieren: ' + probeJson);
-  assert.ok(Number(audioStream.nb_read_frames || 0) > 0,
-    'FFprobe konnte keine Audioframes dekodieren: ' + probeJson);
-  const packetJson = execFileSync('ffprobe', [
-    '-v','error','-show_packets','-show_entries','packet=stream_index,pts_time,duration_time','-of','json',videoPath
+    'FFprobe konnte keine Videoframes dekodieren: ' + videoProbeJson);
+
+  const audioProbeJson = execFileSync('ffprobe', [
+    '-v','error','-select_streams','a:0','-show_streams','-show_format','-of','json',videoPath
   ], {encoding:'utf8'});
-  const packets = JSON.parse(packetJson).packets || [];
-  const videoIndex = videoStream.index;
-  const videoPackets = packets.filter(packet => packet.stream_index === videoIndex && Number.isFinite(Number(packet.pts_time)));
+  const audioProbe = JSON.parse(audioProbeJson);
+  const audioStream = (audioProbe.streams || []).find(stream => stream.codec_type === 'audio');
+  assert.ok(audioStream, 'Der WebM-Export enthält keinen Audiostream: ' + audioProbeJson);
+
+  // Ask ffprobe only for video packets. Audio packet parsing can emit
+  // codec-header warnings even when the complete audio stream decodes to PCM;
+  // audio validity is verified below by strict decoding and measured signal.
+  const packetJson = execFileSync('ffprobe', [
+    '-v','error','-select_streams','v:0','-show_packets','-show_entries','packet=pts_time,duration_time','-of','json',videoPath
+  ], {encoding:'utf8'});
+  const videoPackets = JSON.parse(packetJson).packets || [];
   const lastVideoTime = videoPackets.reduce((last, packet) => Math.max(last,
     Number(packet.pts_time) + Math.max(0, Number(packet.duration_time) || 0)), 0);
-  assert.ok(lastVideoTime > 0,
+  assert.ok(videoPackets.length > 0 && lastVideoTime > 0,
     'Der WebM-Export enthält keine zeitlich verwertbaren Videopakete: ' + packetJson);
-  execFileSync('ffmpeg', ['-v','error','-i',videoPath,'-map','0:v:0','-map','0:a:0','-f','null','-'], {stdio:'pipe'});
+
+  // Decode the complete file with fatal decoder-error handling, then extract
+  // the audio to PCM and confirm that the exported track contains real signal.
+  execFileSync('ffmpeg', ['-v','error','-xerror','-i',videoPath,'-map','0:v:0','-map','0:a:0','-f','null','-'], {stdio:'pipe'});
+  const pcmBytes = execFileSync('ffmpeg', [
+    '-v','error','-xerror','-i',videoPath,'-map','0:a:0',
+    '-f','s16le','-acodec','pcm_s16le','-ac','1','-ar','48000','pipe:1'
+  ], {maxBuffer:8*1024*1024});
+  assert.ok(pcmBytes.length >= 48000,
+    'Der exportierte Audiostream enthält weniger als 0,5 Sekunden decodierbare PCM-Daten.');
+  let pcmEnergy = 0;
+  let pcmSamples = 0;
+  for (let offset=0;offset+1<pcmBytes.length;offset+=2) {
+    const sample = pcmBytes.readInt16LE(offset);
+    pcmEnergy += sample*sample;
+    pcmSamples += 1;
+  }
+  const pcmRms = pcmSamples ? Math.sqrt(pcmEnergy/pcmSamples) : 0;
+  assert.ok(pcmRms > 100,
+    'Der exportierte Audiostream ist stumm oder nahezu stumm (PCM RMS '+pcmRms.toFixed(2)+').');
   await videoRoot.locator('#hdvs-status').filter({hasText:'Export abgeschlossen'}).waitFor();
   assert.equal(await videoRoot.locator('#hdvs-export').isDisabled(), false);
   pass('Video Studio: realer WebM-Export ist nicht leer und durch FFprobe als abspielbare Datei lesbar.');
