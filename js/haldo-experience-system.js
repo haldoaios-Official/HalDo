@@ -426,16 +426,23 @@
       portrait.style.setProperty("pointer-events", "none", "important");
       portrait.style.setProperty("object-fit", "cover", "important");
     }
-    if (!document.getElementById("haldo-display-trigger")) {
-      var trigger = document.createElement("button");
+    var trigger = document.getElementById("haldo-display-trigger");
+    if (!trigger) {
+      trigger = document.createElement("button");
       trigger.id = "haldo-display-trigger"; trigger.type = "button";
       trigger.className = "top-icon"; trigger.textContent = "🪄";
       trigger.title = "HalDo Display & Design Studio";
       trigger.setAttribute("aria-label", "HalDo Display- und Design-Einstellungen öffnen");
-      trigger.setAttribute("aria-haspopup", "dialog"); trigger.setAttribute("aria-expanded", "false");
-      trigger.addEventListener("click", openPanel);
+      trigger.setAttribute("aria-haspopup", "dialog");
       var settingsButton = document.getElementById("btn-settings");
       actions.insertBefore(trigger, settingsButton || actions.lastChild);
+    }
+    trigger.classList.add("top-icon");
+    trigger.type = "button";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    if (trigger.dataset.haldoExperienceBound !== "true") {
+      trigger.addEventListener("click", openPanel);
+      trigger.dataset.haldoExperienceBound = "true";
     }
   }
   function installKeyboardSupport() {
