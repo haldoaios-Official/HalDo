@@ -46,6 +46,8 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-documents-pro-indexeddb.mjs'
+      - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'models/**'
@@ -93,6 +95,8 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-documents-pro-indexeddb.mjs'
+      - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
       - 'scripts/test-canonical-app-folder-paths.mjs'
@@ -195,6 +199,8 @@ jobs:
         run: node --check HalDo/apps/gallery/haldo-gallery.js
       - name: Run HalDo Gallery image import and persistence browser test
         run: node scripts/test-gallery-browser.mjs
+      - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
+        run: node scripts/test-documents-pro-indexeddb.mjs
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
         if: github.event_name == 'push'
         run: node scripts/test-anatomy-pages.mjs
