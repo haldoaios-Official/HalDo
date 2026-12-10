@@ -156,6 +156,12 @@ try{
   const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
   const win=page.locator('#'+testWindowId);
   await win.waitFor({state:'visible'});
+  await win.evaluate(async node=>{
+    // The existing Window Manager Pro has a 280ms entrance animation.
+    // Wait for that transient scale/translate to finish before measuring final geometry.
+    const animations=node.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
   assert.equal(await win.locator('[data-rs]').count(),8,'The existing eight resize handles must remain available.');
