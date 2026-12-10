@@ -196,7 +196,15 @@ try{
   });
   console.log('Chat send diagnostic: '+JSON.stringify(chatSendState));
   assert.ok(chatSendState.logText.includes('hallo'),'The click handler must append the user message to the active chat: '+JSON.stringify(chatSendState));
-  await chatLog.getByText('Hallo! Ich bin da. Frag mich was!',{exact:true}).waitFor({timeout:5000});
+  await page.waitForFunction(id=>{
+    const win=document.getElementById(id);
+    const log=win&&win.querySelector('#chat-log');
+    return !!(log&&log.querySelectorAll('.msg.user').length>=1&&log.querySelectorAll('.msg.ai').length>=2);
+  },chatWindowId,{timeout:10000});
+  const assistantMessages=await chatWindow.locator('#chat-log .msg.ai').allTextContents();
+  const assistantReply=String(assistantMessages[assistantMessages.length-1]||'').trim();
+  assert.ok(assistantReply.length>0,'The active Chat AI v2 must append a non-empty assistant reply.');
+  assert.notEqual(assistantReply,assistantMessages[0].trim(),'The assistant response must be a new message, not a duplicate of the greeting.');
   pass('Der echte HalDo-Chat nutzt die flexible Fensterhöhe, hat keine starre 340px-Begrenzung mehr und sendet Nachrichten.');
   await page.evaluate(id=>window.HalDo.Win.close(id),chatWindowId);
   await page.waitForTimeout(240);
