@@ -25,6 +25,13 @@ assert.equal(baseIds.length, 72, 'Base registry must contain 72 named entries');
 assert.equal(new Set(baseIds).size, 72, 'Base registry IDs must be unique');
 
 const categoriesBlock = sourceBlock(html, 'const categories = {', '\n  };', 'A-Z categories');
+
+const launcherStatusBlock = sourceBlock(
+  html, 'setTimeout(() => {\n  const count = Object.keys(HalDo).filter', '\n}, 30000);', 'launcher status disclosure'
+);
+assert.match(launcherStatusBlock, /Module mit \.open\(\)-Startpunkt gefunden/);
+assert.match(launcherStatusBlock, /Funktionsfreigabe je App separat/);
+assert.doesNotMatch(launcherStatusBlock, /Apps funktional|ALLE Apps funktional|Coming Soon/);
 const categories = [...categoriesBlock.matchAll(/\b([A-Z])\s*:\s*\{\s*name:\s*'[^']+'\s*,\s*icon:\s*'[^']+'\s*,\s*count:\s*(\d+)/g)];
 assert.equal(categories.length, 26, 'There must be exactly 26 A-Z categories');
 assert.deepEqual(categories.map((match) => match[1]).sort(), [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);
