@@ -61,7 +61,9 @@ async function waitForSpeechViewer(){
 }
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=await readNvdaLog();
-  await locator.click({timeout:10000});
+  const tagName=await locator.evaluate(element=>element.tagName);
+  if(tagName==='SELECT')await locator.focus();
+  else await locator.click({timeout:10000});
   const deadline=Date.now()+12000;
   let latest='';
   let delta='';
