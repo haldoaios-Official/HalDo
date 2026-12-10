@@ -159,7 +159,7 @@
     panel.style.setProperty("position", "fixed", "important");
     panel.style.setProperty("inset", "0", "important");
     panel.style.setProperty("z-index", "2147483647", "important");
-    panel.style.setProperty("display", "none");
+    panel.style.setProperty("display", "none", "important");
     panel.style.setProperty("align-items", "center");
     panel.style.setProperty("justify-content", "center");
     panel.style.setProperty("pointer-events", "auto");
@@ -227,7 +227,7 @@
   }
   function closePanel() {
     var panel = document.getElementById(OVERLAY_ID);
-    if (panel) { panel.classList.remove("active"); panel.style.display = "none"; }
+    if (panel) { panel.classList.remove("active"); panel.style.setProperty("display", "none", "important"); }
     var trigger = document.getElementById("haldo-display-trigger");
     if (trigger) { trigger.setAttribute("aria-expanded", "false"); trigger.focus(); }
     return true;
