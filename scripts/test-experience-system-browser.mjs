@@ -59,7 +59,6 @@ try{
   pass('Die persönliche HalDo-Schaltfläche verwendet das echte, unveränderte logo.png.');
 
   await page.locator('#haldo-display-trigger').click();
-  const panel=page.locator('#haldo-display-overlay');
   const panelState=await page.evaluate(()=>{
     const trigger=document.getElementById('haldo-display-trigger');
     const overlay=document.getElementById('haldo-display-overlay');
