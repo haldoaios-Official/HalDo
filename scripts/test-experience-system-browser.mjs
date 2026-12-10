@@ -196,7 +196,8 @@ try{
 
   const sidebar=page.locator('#sidebar');
   await sidebar.evaluate(node=>node.classList.add('collapsed'));
-  await page.waitForTimeout(360);
+  await page.waitForFunction(()=>document.getElementById('sidebar').getBoundingClientRect().right<=1,null,{timeout:3000});
+  await page.waitForTimeout(30);
   await maxButton.click();
   await page.waitForFunction(id=>document.getElementById(id)?.dataset.haldoMaximized==='true',testWindowId,{timeout:3000});
   await page.waitForTimeout(80);
@@ -209,7 +210,8 @@ try{
     'With the desktop sidebar collapsed, maximized windows should reclaim the full width: '+JSON.stringify(collapsedNavRect));
 
   await sidebar.evaluate(node=>node.classList.remove('collapsed'));
-  await page.waitForTimeout(360);
+  await page.waitForFunction(()=>document.getElementById('sidebar').getBoundingClientRect().right>=203,null,{timeout:3000});
+  await page.waitForTimeout(30);
   rect=await win.evaluate(node=>{
     const r=node.getBoundingClientRect();
     const nav=document.getElementById('sidebar').getBoundingClientRect();
