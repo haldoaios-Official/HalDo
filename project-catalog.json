@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "78b9e59707b79f88f0a97878e3c2fd7ceeaea4b6",
+    "commit": "f3efc068fdfe85d3a354e44a5b4165ccec588690",
     "ref": "main"
   },
   "fileCount": 886,
@@ -834,7 +834,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 42063
+      "size": 48419
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
