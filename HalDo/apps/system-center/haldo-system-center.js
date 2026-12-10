@@ -10,7 +10,7 @@
     console.error('[HalDo System Center] HalDo core/window manager unavailable.');
     return;
   }
-  if (H.SystemCenter && H.SystemCenter.version === '1.1.0') return;
+  if (H.SystemCenter && H.SystemCenter.version === '1.2.0') return;
 
   var MODULE_CANDIDATES = {
     'system-center': ['SystemCenter'],
@@ -141,7 +141,13 @@
     acceptanceLoading: false,
     acceptanceError: '',
     acceptanceQuery: '',
-    acceptanceStatus: 'all'
+    acceptanceStatus: 'all',
+    productCatalog: null,
+    productCatalogLoading: false,
+    productCatalogError: '',
+    productSearch: '',
+    productCategory: 'all',
+    productScope: 'all'
   };
 
   function escapeHtml(value) {
@@ -520,6 +526,232 @@
       '</section>';
   }
 
+  function loadProductCatalog(build) {
+    if (state.productCatalog || state.productCatalogLoading) return;
+    state.productCatalogLoading = true;
+    state.productCatalogError = '';
+    window.fetch('haldo-az-product-catalog.json', { cache: 'no-store' }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status + ' beim Laden des A–Z-Produktkatalogs');
+      return response.json();
+    }).then(function (catalog) {
+      if (!catalog || catalog.schemaVersion !== 1 || !Array.isArray(catalog.categories) ||
+          catalog.categories.length !== 26 || !catalog.verifiedSnapshot) {
+        throw new Error('Der A–Z-Produktkatalog hat ein unbekanntes oder unvollständiges Format.');
+      }
+      var planned = catalog.categories.reduce(function (sum, category) {
+        return sum + Number(category.plannedSlots || 0);
+      }, 0);
+      var registered = catalog.categories.reduce(function (sum, category) {
+        return sum + (Array.isArray(category.registeredApps) ? category.registeredApps.length : 0);
+      }, 0);
+      var unresolved = catalog.categories.reduce(function (sum, category) {
+        return sum + (Array.isArray(category.unresolvedPlannedApps) ? category.unresolvedPlannedApps.length : 0);
+      }, 0);
+      var allIds = [];
+      catalog.categories.forEach(function (category) {
+        (category.registeredApps || []).forEach(function (app) { allIds.push(app.id); });
+        (category.unresolvedPlannedApps || []).forEach(function (app) { allIds.push(app.id); });
+      });
+      if (planned !== Number(catalog.verifiedSnapshot.plannedCapacity) ||
+          registered !== Number(catalog.verifiedSnapshot.runtimeRegistryApps) ||
+          unresolved !== Number(catalog.verifiedSnapshot.unresolvedPlannedIds) ||
+          new Set(allIds).size !== allIds.length) {
+        throw new Error('Die A–Z-Katalogsummen stimmen nicht mit dem verifizierten Snapshot überein.');
+      }
+      state.productCatalog = catalog;
+    }).catch(function (error) {
+      console.error('[HalDo AppStore A–Z]', error);
+      state.productCatalogError = 'A–Z-Produktkatalog konnte nicht geladen werden: ' + (error.message || error);
+    }).finally(function () {
+      state.productCatalogLoading = false;
+      if (state.tab === 'catalog') build();
+    });
+  }
+
+  function buildProductCatalogEntries(catalog, apps, categories) {
+    var liveById = Object.create(null);
+    apps.forEach(function (app) { liveById[app.id] = app; });
+    var categoryMeta = Object.create(null);
+    categories.forEach(function (category) { categoryMeta[category.key] = category; });
+    var entries = [];
+    var knownIds = Object.create(null);
+    catalog.categories.forEach(function (category) {
+      var meta = categoryMeta[category.code] || {};
+      (category.registeredApps || []).forEach(function (plannedRecord) {
+        knownIds[plannedRecord.id] = true;
+        var liveApp = liveById[plannedRecord.id] || null;
+        var audit = liveApp ? buildFunctionAudit([liveApp], categories)[0] : null;
+        entries.push({
+          id: plannedRecord.id,
+          name: liveApp ? liveApp.name : plannedRecord.name,
+          icon: liveApp ? liveApp.icon : (meta.icon || '📱'),
+          categoryCode: category.code,
+          categoryName: category.name,
+          categoryIcon: meta.icon || '📦',
+          scope: 'registered',
+          registrationSource: plannedRecord.registrationSource || '',
+          runtimePresent: !!liveApp,
+          module: liveApp ? getModuleInfo(liveApp) : null,
+          routeStatus: audit ? audit.status : 'runtime-missing',
+          routeAvailable: !!audit && ['route-module', 'route-generic', 'route-only'].indexOf(audit.status) !== -1,
+          routeLabel: audit ? ({
+            'route-module': 'Startweg + Modul gefunden',
+            'route-generic': 'Generische Basisfunktion',
+            'route-only': 'Startweg vorhanden · Modul offen',
+            'module-no-route': 'Modul vorhanden · Startweg fehlt',
+            'unverified': 'Startweg nicht nachgewiesen'
+          }[audit.status] || audit.status) : 'Nicht in der aktuellen Runtime-Registry'
+        });
+      });
+      (category.unresolvedPlannedApps || []).forEach(function (plannedRecord) {
+        knownIds[plannedRecord.id] = true;
+        entries.push({
+          id: plannedRecord.id,
+          name: plannedRecord.name,
+          icon: meta.icon || '📦',
+          categoryCode: category.code,
+          categoryName: category.name,
+          categoryIcon: meta.icon || '📦',
+          scope: 'planned',
+          classification: plannedRecord.classification || '',
+          finding: plannedRecord.sourceFinding || plannedRecord.finding || '',
+          nextAction: plannedRecord.nextAction || '',
+          routeAvailable: false
+        });
+      });
+    });
+    var uncataloguedRuntime = apps.filter(function (app) { return !knownIds[app.id]; }).map(function (app) {
+      var audit = buildFunctionAudit([app], categories)[0];
+      return {
+        id: app.id,
+        name: app.name,
+        icon: app.icon,
+        categoryCode: '',
+        categoryName: 'Katalogabgleich offen',
+        categoryIcon: '⚠️',
+        scope: 'runtime-extra',
+        runtimePresent: true,
+        module: getModuleInfo(app),
+        routeStatus: audit.status,
+        routeAvailable: ['route-module', 'route-generic', 'route-only'].indexOf(audit.status) !== -1,
+        routeLabel: audit.status
+      };
+    });
+    return { entries: entries.concat(uncataloguedRuntime), uncataloguedRuntimeCount: uncataloguedRuntime.length };
+  }
+
+  function renderProductCatalog(apps, categories) {
+    if (state.productCatalogLoading) {
+      return '<section class="hsc-panel"><h3>HalDo AppStore · A–Z Produktkatalog</h3><p class="hsc-muted">Der kanonische Produktkatalog wird geladen…</p></section>';
+    }
+    if (state.productCatalogError) {
+      return '<section class="hsc-panel"><h3>HalDo AppStore · A–Z Produktkatalog</h3><p class="hsc-project-error">' +
+        escapeHtml(state.productCatalogError) + '</p><button type="button" class="hsc-action" data-retry-product-catalog>↻ Erneut laden</button></section>';
+    }
+    if (!state.productCatalog) {
+      return '<section class="hsc-panel"><h3>HalDo AppStore · A–Z Produktkatalog</h3><p class="hsc-muted">Noch kein Katalog geladen.</p><button type="button" class="hsc-action" data-retry-product-catalog>Katalog laden</button></section>';
+    }
+
+    var catalog = state.productCatalog;
+    var snapshot = catalog.verifiedSnapshot;
+    var built = buildProductCatalogEntries(catalog, apps, categories);
+    var entries = built.entries;
+    var filtered = entries.filter(function (entry) {
+      var query = state.productSearch.toLowerCase();
+      var haystack = [
+        entry.name, entry.id, entry.categoryCode, entry.categoryName,
+        entry.classification, entry.finding, entry.nextAction
+      ].join(' ').toLowerCase();
+      var matchesQuery = !query || haystack.indexOf(query) !== -1;
+      var matchesCategory = state.productCategory === 'all' || entry.categoryCode === state.productCategory;
+      var matchesScope = state.productScope === 'all' ||
+        (state.productScope === 'registered' && entry.scope === 'registered') ||
+        (state.productScope === 'planned' && entry.scope === 'planned') ||
+        (state.productScope === 'startable' && entry.scope === 'registered' && entry.routeAvailable);
+      return matchesQuery && matchesCategory && matchesScope;
+    });
+
+    var categorySummaries = catalog.categories.map(function (category) {
+      var registered = (category.registeredApps || []).length;
+      var planned = (category.unresolvedPlannedApps || []).length;
+      var unnamed = Math.max(0, Number(category.plannedSlots || 0) - registered - planned);
+      var meta = categoryMetaForCode(category.code, categories);
+      return '<article class="hsc-product-category"><header><span>' + escapeHtml(meta.icon || '📦') +
+        '</span><div><strong>' + escapeHtml(category.code + ' · ' + category.name) +
+        '</strong><small>' + registered + ' registriert · ' + planned + ' benannt offen · ' +
+        unnamed + ' Sollplätze noch unbenannt</small></div></header><div class="hsc-product-category-bar">' +
+        '<i style="width:' + Math.round((registered / Math.max(1, Number(category.plannedSlots || 0))) * 100) +
+        '%"></i></div></article>';
+    }).join('');
+
+    var cards = filtered.map(function (entry) {
+      var planned = entry.scope === 'planned';
+      var missingRuntime = entry.scope === 'registered' && !entry.runtimePresent;
+      var statusClass = planned ? 'planned' : (missingRuntime ? 'mismatch' :
+        (entry.routeStatus === 'route-module' ? 'route' :
+          (entry.routeStatus === 'route-generic' ? 'generic' : 'open')));
+      var statusLabel = planned ? 'Planung · noch nicht startbar' :
+        (missingRuntime ? 'Katalog/Runtime-Abweichung' : entry.routeLabel);
+      var detail = planned
+        ? '<p><strong>Quellenbefund:</strong> ' + escapeHtml(entry.finding || 'Noch kein Einzelfund dokumentiert.') + '</p>' +
+          '<p><strong>Nächster Schritt:</strong> ' + escapeHtml(entry.nextAction || 'Quellcode-Triage und Funktionsumfang festlegen.') + '</p>'
+        : '<p><strong>Start-/Modulstatus:</strong> ' + escapeHtml(statusLabel) + '</p>' +
+          (entry.module ? '<p><strong>Modul:</strong> ' + escapeHtml(entry.module.label) + ' · ' + escapeHtml(entry.module.detail) + '</p>' :
+            '<p>Diese Registry-ID fehlt in der aktuell geladenen Runtime. Die Katalogzuordnung muss geprüft werden.</p>');
+      var action = !planned && !missingRuntime && entry.routeAvailable
+        ? '<button type="button" class="hsc-action" data-launch="' + escapeHtml(entry.id) + '">' +
+          (entry.routeStatus === 'route-generic' ? 'Basisfunktion testen' : 'App öffnen') + '</button>'
+        : '<button type="button" class="hsc-action" disabled>' +
+          (planned ? 'Noch nicht startbar' : 'Startweg nicht bestätigt') + '</button>';
+      return '<article class="hsc-product-card" data-product-card data-product-id="' + escapeHtml(entry.id) +
+        '" data-product-scope="' + escapeHtml(entry.scope) + '"><header><span>' + escapeHtml(entry.icon) +
+        '</span><div><strong>' + escapeHtml(entry.name) + '</strong><small>' +
+        escapeHtml(entry.id + ' · ' + entry.categoryCode + ' · ' + entry.categoryName) +
+        '</small></div><b class="hsc-product-status hsc-product-' + statusClass + '">' +
+        escapeHtml(statusLabel) + '</b></header>' + detail + '<div class="hsc-product-actions">' + action +
+        '</div></article>';
+    }).join('');
+
+    var runtimeDrift = built.uncataloguedRuntimeCount;
+    var snapshotDrift = apps.length !== Number(snapshot.runtimeRegistryApps) ||
+      entries.filter(function (entry) { return entry.scope === 'registered' && entry.runtimePresent; }).length !== Number(snapshot.runtimeRegistryApps);
+
+    return '<section class="hsc-panel"><div class="hsc-section-head"><div><h3>HalDo AppStore Pro Max Professional</h3>' +
+      '<p>Ein Katalog · 26 Kategorien · echte Registry-Starts · offene Pläne transparent</p></div>' +
+      '<strong class="hsc-health-score">' + escapeHtml(catalog.lastUpdated || '') + '</strong></div>' +
+      '<div class="hsc-product-metrics">' +
+      '<article><small>GEPLANTE SOLLPLÄTZE</small><strong>' + escapeHtml(snapshot.plannedCapacity) + '</strong></article>' +
+      '<article><small>LIVE REGISTRY APPS</small><strong>' + apps.length + '</strong></article>' +
+      '<article><small>BENANNT OFFEN</small><strong>' + escapeHtml(snapshot.unresolvedPlannedIds) + '</strong></article>' +
+      '<article><small>NOCH NICHT BENANNT</small><strong>' + escapeHtml(snapshot.unnamedPlanSlots) + '</strong></article>' +
+      '</div>' +
+      (snapshotDrift || runtimeDrift ? '<p class="hsc-product-warning">Achtung: Der Katalog-Snapshot weicht von der aktuellen Runtime ab. Registry/Plan-Abgleich prüfen; keine fehlenden Apps werden automatisch erfunden oder gestartet.</p>' : '') +
+      '<div class="hsc-product-category-grid">' + categorySummaries + '</div>' +
+      '<div class="hsc-filters hsc-product-filters"><input type="search" data-product-search placeholder="App, Funktion oder offene Aufgabe suchen…" value="' +
+      escapeHtml(state.productSearch) + '">' +
+      '<select data-product-category><option value="all">Alle 26 Kategorien</option>' +
+      catalog.categories.map(function (category) {
+        return '<option value="' + escapeHtml(category.code) + '"' +
+          (state.productCategory === category.code ? ' selected' : '') + '>' +
+          escapeHtml(category.code + ' · ' + category.name) + '</option>';
+      }).join('') + '</select>' +
+      '<select data-product-scope><option value="all"' + (state.productScope === 'all' ? ' selected' : '') +
+      '>Alle benannten Apps</option><option value="registered"' + (state.productScope === 'registered' ? ' selected' : '') +
+      '>Registrierte Apps</option><option value="startable"' + (state.productScope === 'startable' ? ' selected' : '') +
+      '>Startweg vorhanden</option><option value="planned"' + (state.productScope === 'planned' ? ' selected' : '') +
+      '>Offene Plan-IDs</option></select></div>' +
+      '<div class="hsc-product-result-head"><strong>' + filtered.length + ' von ' + entries.length +
+      ' benannten IDs</strong><small>' + runtimeDrift + ' Runtime-Abweichungen · ' +
+      escapeHtml(catalog.verifiedSnapshot.unnamedPlanSlots) + ' unbenannte Sollplätze bleiben aggregiert</small></div>' +
+      '<div class="hsc-product-grid">' + (cards || '<p class="hsc-empty">Keine Apps entsprechen den aktuellen Filtern.</p>') + '</div>' +
+      '<p class="hsc-product-note">Startknöpfe werden nur für in der aktuellen Registry vorhandene IDs mit erkanntem Launcher-Weg angeboten. Ein Startweg oder ein Modul ist keine Fertigfreigabe. Geplante IDs bleiben sichtbar, sind aber nicht künstlich startbar. Die 241 unbenannten Sollplätze werden je Kategorie gezählt und nicht als erfundene Apps ausgegeben.</p>' +
+      '</section>';
+  }
+
+  function categoryMetaForCode(code, categories) {
+    return categories.find(function (category) { return category.key === code; }) || {};
+  }
+
   function loadProjectCatalog(build) {
     if (state.projectCatalog || state.projectLoading) return;
     state.projectLoading = true;
@@ -722,6 +954,7 @@
       var categories = getCategoryData();
       var body = state.tab === 'apps' ? renderApps(apps, categories)
         : state.tab === 'categories' ? renderCategories(categories)
+        : state.tab === 'catalog' ? renderProductCatalog(apps, categories)
         : state.tab === 'health' ? renderHealth()
         : state.tab === 'project' ? renderProject()
         : state.tab === 'audit' ? renderFunctionAudit(apps, categories)
@@ -738,11 +971,13 @@
         '.hsc .hsc-category-list{display:grid;gap:8px}.hsc .hsc-category-detail{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.6)}.hsc .hsc-category-detail header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsc .hsc-category-detail header>span{font-size:23px}.hsc .hsc-category-detail header strong,.hsc .hsc-category-detail header small{display:block}.hsc .hsc-category-detail header small,.hsc .hsc-muted{font-size:10px;color:#91a5bd}.hsc .hsc-chip-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.hsc .hsc-chip-list button{font-size:10px;padding:6px 8px}.hsc .hsc-check-list{display:grid;gap:6px}.hsc .hsc-check-list article{display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px;background:rgba(8,24,40,.75)}.hsc .hsc-check-list article>div{flex:1}.hsc .hsc-check-list strong,.hsc .hsc-check-list small{display:block}.hsc .hsc-check-list small{color:#91a5bd;font-size:10px}.hsc .hsc-check-list b{font-size:9px}.hsc .hsc-check-ok,.hsc .hsc-check-warn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-weight:900}.hsc .hsc-check-ok{background:rgba(64,185,140,.14);color:#8de5bd}.hsc .hsc-check-warn{background:rgba(245,190,85,.14);color:#f4d18c}.hsc .hsc-health-score{color:#ffe0a0}.hsc .hsc-empty{padding:22px;text-align:center;color:#91a5bd}' +
         '.hsc .hsc-audit-warning{margin:8px 0 12px;padding:10px;border-left:3px solid #e5b968;background:rgba(229,185,104,.09);color:#e8d7b8;font-size:10px;line-height:1.55}.hsc .hsc-audit-list{display:grid;gap:7px}.hsc .hsc-audit-card{border:1px solid rgba(126,185,230,.16);border-radius:11px;padding:10px;background:rgba(10,26,44,.68)}.hsc .hsc-audit-title{display:flex;align-items:center;gap:8px}.hsc .hsc-audit-title>span{font-size:22px}.hsc .hsc-audit-title>div{flex:1;min-width:0}.hsc .hsc-audit-title strong,.hsc .hsc-audit-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-audit-title strong{font-size:11px}.hsc .hsc-audit-title small{color:#91a5bd;font-size:9px}.hsc .hsc-audit-status{font-size:8px;padding:4px 6px;border-radius:6px;max-width:170px}.hsc .hsc-audit-route-module{color:#8de5bd;background:rgba(64,185,140,.13)}.hsc .hsc-audit-route-generic,.hsc .hsc-audit-module-no-route{color:#f4d18c;background:rgba(245,190,85,.12)}.hsc .hsc-audit-route-only,.hsc .hsc-audit-unverified{color:#ffb1b1;background:rgba(245,125,125,.12)}.hsc .hsc-audit-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-audit-card p strong{color:#f5d28a}.hsc .hsc-audit-card>small{display:block;color:#91a5bd;font-size:9px;line-height:1.5}.hsc .hsc-audit-actions{margin-top:8px}.hsc .hsc-audit-filters{grid-template-columns:1.6fr 1fr 1fr}.hsc .hsc-project-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-project-summary article,.hsc .hsc-project-area{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:9px;background:rgba(10,26,44,.68)}.hsc .hsc-project-summary small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-project-summary strong{display:block;color:#ffe0a0;font-size:20px}.hsc .hsc-project-areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-project-area strong,.hsc .hsc-project-area span{display:block}.hsc .hsc-project-area strong{color:#f5d28a;font-size:16px}.hsc .hsc-project-area span{font-size:9px;color:#aabbd0}.hsc .hsc-project-filters{grid-template-columns:1.6fr repeat(3,1fr)}.hsc .hsc-project-result-head,.hsc .hsc-project-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-project-list{display:grid;gap:5px}.hsc .hsc-project-file{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid rgba(126,185,230,.14);border-radius:8px;background:rgba(10,26,44,.55)}.hsc .hsc-project-file-main{min-width:0;flex:1}.hsc .hsc-project-file-main strong,.hsc .hsc-project-file-main small{display:block;overflow-wrap:anywhere}.hsc .hsc-project-file-main strong{font-size:10px;color:#eaf3ff}.hsc .hsc-project-file-main small{font-size:9px;color:#91a5bd}.hsc .hsc-project-file a{font-size:9px;color:#f5d28a;text-decoration:none;white-space:nowrap}.hsc .hsc-project-status{font-size:8px;padding:4px 6px;border-radius:6px;background:rgba(245,190,85,.12);color:#f4d18c;max-width:145px}.hsc .hsc-project-loaded-in-shell{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-project-asset-unverified{background:rgba(140,160,185,.12);color:#bac9d8}.hsc .hsc-project-documentation,.hsc .hsc-project-quality-tooling{background:rgba(100,145,220,.13);color:#b6d2ff}.hsc .hsc-project-note,.hsc .hsc-muted{font-size:10px;color:#91a5bd;line-height:1.5;margin-top:12px}.hsc .hsc-project-error{color:#ffb1b1;font-size:11px}.hsc .hsc-action,.hsc .hsc-project-pager button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:8px 10px}.hsc .hsc-action:disabled,.hsc .hsc-project-pager button:disabled{opacity:.35;cursor:not-allowed}' +
         '.hsc .hsc-acceptance-list{display:grid;gap:8px}.hsc .hsc-acceptance-card{padding:11px;border:1px solid rgba(126,185,230,.16);border-radius:11px;background:rgba(10,26,44,.68)}.hsc .hsc-acceptance-title{display:flex;align-items:center;gap:8px}.hsc .hsc-acceptance-title>span{font-size:22px}.hsc .hsc-acceptance-title>div{flex:1;min-width:0}.hsc .hsc-acceptance-title strong,.hsc .hsc-acceptance-title small{display:block;overflow-wrap:anywhere}.hsc .hsc-acceptance-title strong{font-size:11px}.hsc .hsc-acceptance-title small{color:#91a5bd;font-size:9px}.hsc .hsc-acceptance-badge{font-size:8px;padding:4px 6px;border-radius:6px;max-width:180px}.hsc .hsc-acceptance-accepted{background:rgba(64,185,140,.13);color:#8de5bd}.hsc .hsc-acceptance-partial{background:rgba(245,190,85,.12);color:#f4d18c}.hsc .hsc-acceptance-unverified{background:rgba(245,125,125,.12);color:#ffb1b1}.hsc .hsc-acceptance-card p{margin:7px 0;color:#b9c9dc;font-size:10px;overflow-wrap:anywhere}.hsc .hsc-acceptance-card p strong{color:#f5d28a}.hsc .hsc-acceptance-tests{display:grid;gap:6px;margin:9px 0}.hsc .hsc-acceptance-test{display:grid;gap:3px;padding:8px;border-radius:8px;background:rgba(255,255,255,.035)}.hsc .hsc-acceptance-test strong{font-size:10px;color:#ffe0a0}.hsc .hsc-acceptance-test span,.hsc .hsc-acceptance-test small{font-size:9px;color:#aabbd0;overflow-wrap:anywhere}.hsc .hsc-acceptance-test a{font-size:9px;color:#f5d28a;text-decoration:none}.hsc .hsc-acceptance-open{display:block;margin-top:8px;color:#f4d18c;font-size:9px}.hsc .hsc-acceptance-filters{grid-template-columns:1.6fr 1fr}' +
+        '.hsc .hsc-product-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}.hsc .hsc-product-metrics article{padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:10px;background:rgba(10,26,44,.68)}.hsc .hsc-product-metrics small{display:block;color:#91a5bd;font-size:8px}.hsc .hsc-product-metrics strong{display:block;color:#ffe0a0;font-size:22px}.hsc .hsc-product-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.hsc .hsc-product-category{padding:9px;border:1px solid rgba(126,185,230,.14);border-radius:9px;background:rgba(10,26,44,.6)}.hsc .hsc-product-category header{display:flex;align-items:center;gap:8px}.hsc .hsc-product-category header>span{font-size:20px}.hsc .hsc-product-category strong,.hsc .hsc-product-category small{display:block}.hsc .hsc-product-category strong{font-size:10px}.hsc .hsc-product-category small{font-size:8px;color:#91a5bd}.hsc .hsc-product-category-bar{height:3px;margin-top:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}.hsc .hsc-product-category-bar i{display:block;height:100%;background:linear-gradient(90deg,#4bc6d8,#f5d28a)}.hsc .hsc-product-filters{grid-template-columns:1.6fr 1fr 1fr}.hsc .hsc-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hsc .hsc-product-card{min-width:0;padding:10px;border:1px solid rgba(126,185,230,.16);border-radius:10px;background:rgba(10,26,44,.68)}.hsc .hsc-product-card header{display:flex;align-items:center;gap:7px}.hsc .hsc-product-card header>span{font-size:20px}.hsc .hsc-product-card header>div{flex:1;min-width:0}.hsc .hsc-product-card header strong,.hsc .hsc-product-card header small{display:block;overflow-wrap:anywhere}.hsc .hsc-product-card header strong{font-size:10px}.hsc .hsc-product-card header small{font-size:8px;color:#91a5bd}.hsc .hsc-product-status{font-size:8px;padding:4px 5px;border-radius:6px;text-align:right}.hsc .hsc-product-route{color:#8de5bd;background:rgba(64,185,140,.13)}.hsc .hsc-product-generic{color:#f4d18c;background:rgba(245,190,85,.12)}.hsc .hsc-product-open,.hsc .hsc-product-mismatch{color:#ffb1b1;background:rgba(245,125,125,.12)}.hsc .hsc-product-planned{color:#b6d2ff;background:rgba(100,145,220,.13)}.hsc .hsc-product-card p{margin:7px 0;color:#b9c9dc;font-size:9px;line-height:1.5;overflow-wrap:anywhere}.hsc .hsc-product-card p strong{color:#f5d28a}.hsc .hsc-product-actions{margin-top:8px}.hsc .hsc-product-actions button{border:1px solid rgba(126,185,230,.24);background:rgba(60,125,175,.12);color:#eaf3ff;border-radius:8px;padding:7px 9px;font-size:9px}.hsc .hsc-product-actions button:disabled{opacity:.45;cursor:not-allowed}.hsc .hsc-product-warning{padding:9px;border-left:3px solid #e5b968;background:rgba(229,185,104,.09);color:#e8d7b8;font-size:10px}.hsc .hsc-product-result-head{display:flex;justify-content:space-between;gap:8px;margin:10px 0;color:#9eb0c7;font-size:10px}.hsc .hsc-product-note{margin-top:12px;color:#91a5bd;font-size:9px;line-height:1.55}' +
+        '@media(max-width:620px){.hsc .hsc-product-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-product-category-grid,.hsc .hsc-product-grid{grid-template-columns:1fr}.hsc .hsc-product-filters{grid-template-columns:1fr}}' +
         '@media(max-width:620px){.hsc .hsc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-filters{grid-template-columns:1fr}.hsc .hsc-app-list{grid-template-columns:1fr}.hsc .hsc-category-grid{grid-template-columns:1fr}.hsc .hsc-quick{grid-template-columns:1fr}.hsc .hsc-project-summary,.hsc .hsc-project-areas{grid-template-columns:repeat(2,minmax(0,1fr))}.hsc .hsc-project-filters{grid-template-columns:1fr}.hsc .hsc-project-file{flex-wrap:wrap}.hsc .hsc-project-status{max-width:none}}' +
         '@media(prefers-reduced-motion:reduce){.hsc *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}' +
         '</style><div class="hsc"><header class="hsc-head"><div><div class="hsc-brand">🦚 HALDO COMMAND</div><small>System Center Pro · Live-Daten aus dem laufenden System</small></div><button type="button" data-refresh>↻ Aktualisieren</button></header>' +
         '<nav class="hsc-tabs" aria-label="System Center Bereiche">' +
-        [['overview','Übersicht'],['apps','Apps'],['categories','A–Z'],['audit','Funktion & Abhängigkeiten'],['acceptance','Qualitätsfreigabe'],['health','Systemprüfung']].map(function (item) {
+        [['overview','Übersicht'],['apps','Apps'],['catalog','AppStore · A–Z'],['categories','Kategorien'],['audit','Funktion & Abhängigkeiten'],['acceptance','Qualitätsfreigabe'],['health','Systemprüfung']].map(function (item) {
           return '<button type="button" data-tab="' + item[0] + '"' + (state.tab === item[0] ? ' aria-current="page"' : '') + '>' + item[1] + '</button>';
         }).join('') + '</nav>' + body + '</div>';
 
@@ -783,6 +1018,34 @@
         state.status = statusFilter.value;
         build();
       });
+      var productSearch = root.querySelector('[data-product-search]');
+      if (productSearch) productSearch.addEventListener('input', function () {
+        state.productSearch = productSearch.value;
+        build();
+        var next = root.querySelector('[data-product-search]');
+        if (next) { next.focus(); next.setSelectionRange(state.productSearch.length, state.productSearch.length); }
+      });
+      var productCategory = root.querySelector('[data-product-category]');
+      if (productCategory) productCategory.addEventListener('change', function () {
+        state.productCategory = productCategory.value;
+        build();
+      });
+      var productScope = root.querySelector('[data-product-scope]');
+      if (productScope) productScope.addEventListener('change', function () {
+        state.productScope = productScope.value;
+        build();
+      });
+      root.querySelectorAll('[data-retry-product-catalog]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          state.productCatalog = null;
+          state.productCatalogError = '';
+          state.productCatalogLoading = false;
+          loadProductCatalog(build);
+        });
+      });
+      if (state.tab === 'catalog' && !state.productCatalog && !state.productCatalogLoading && !state.productCatalogError) {
+        loadProductCatalog(build);
+      }
       var auditQuery = root.querySelector('[data-audit-query]');
       if (auditQuery) auditQuery.addEventListener('input', function () {
         state.auditQuery = auditQuery.value;
@@ -818,7 +1081,12 @@
       });
       var refresh = root.querySelector('[data-refresh]');
       if (refresh) refresh.addEventListener('click', function () {
-        if (state.tab === 'acceptance') {
+        if (state.tab === 'catalog') {
+          state.productCatalog = null;
+          state.productCatalogError = '';
+          state.productCatalogLoading = false;
+          loadProductCatalog(build);
+        } else if (state.tab === 'acceptance') {
           state.acceptanceEvidence = null;
           state.acceptanceError = '';
           state.acceptanceLoading = false;
@@ -867,7 +1135,7 @@
   }
 
   var app = {
-    version: '1.1.0',
+    version: '1.2.0',
     open: function (initialTab) {
       if (initialTab) state.tab = initialTab;
       var rootId = 'haldo-system-center-' + Date.now().toString(36);
@@ -877,6 +1145,24 @@
       }, 90);
     }
   };
+
+
+  var appStore = {
+    version: '1.0.0',
+    open: function () { return app.open('catalog'); }
+  };
+  H.AppStore = appStore;
+  H['app-store'] = appStore;
+  if (H.AppBrowser && typeof H.AppBrowser.open === 'function') {
+    H.AppBrowser.open = function () { return appStore.open(); };
+  }
+  var appRegistryEntry = H.Registry && Array.isArray(H.Registry.featured)
+    ? H.Registry.featured.find(function (entry) { return entry && entry.id === 'app-registry'; })
+    : null;
+  if (appRegistryEntry) {
+    appRegistryEntry.n = 'HalDo AppStore Pro Max Professional';
+    appRegistryEntry.desc = '26 Kategorien · 375 Sollplätze · 91 Runtime-Apps · geprüfte Startwege und transparente Planung';
+  }
 
   H.SystemCenter = app;
   H['system-center'] = app; // expose the same handler to the v183 AppStore readiness check
