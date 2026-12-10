@@ -47,7 +47,7 @@ async function readNvdaLog(){
   return await fs.readFile(process.env.NVDA_LOG_PATH,'utf8');
 }
 function speechUtterances(logText){
-  return String(logText||'').split(/(?=IO - speech\\.speech\\.speak)/g).filter(block=>block.includes('Speaking ['));
+  return String(logText||'').split(/(?=IO - speech\.speech\.speak)/g).filter(block=>block.includes('Speaking ['));
 }
 async function waitForSpeechViewer(){
   const deadline=Date.now()+30000;
@@ -69,11 +69,11 @@ async function expectNvdaAnnouncement(locator,expected,description){
   while(Date.now()<deadline){
     latest=await readNvdaLog();
     delta=latest.startsWith(before)?latest.slice(before.length):latest;
-    utterances=speechUtterances(delta).join('\\n');
+    utterances=speechUtterances(delta).join('\n');
     if(normalize(utterances).includes(normalize(expected))){
-      const matching=utterances.split(/\\r?\\n/).filter(line=>normalize(line).includes(normalize(expected)));
+      const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
       const evidence=matching.join(' ').slice(-1200);
-      await fs.appendFile(output,description+'\\n'+evidence+'\\n\\n','utf8');
+      await fs.appendFile(output,description+'\n'+evidence+'\n\n','utf8');
       pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" tatsächlich gesprochen.');
       console.log('NVDA '+description+': '+evidence);
       return;
