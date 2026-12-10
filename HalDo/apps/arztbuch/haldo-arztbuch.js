@@ -236,18 +236,6 @@
       var inputId=uid('ab-import-file');
       return '<div class="hdp154-panel"><b>Verschlüsselte Sicherung wiederherstellen</b><p class="hdp154-muted">Wähle eine zuvor exportierte HalDo-Arztbuch-JSON-Sicherung. Importierte Daten bleiben verschlüsselt und müssen mit der ursprünglichen Passphrase authentifiziert werden.</p><label class="hdp154-label">Ursprüngliche Passphrase</label><input class="hdp154-field" type="password" minlength="8" maxlength="160" autocomplete="current-password" data-ab-import-pass placeholder="Passphrase der Sicherung"><label class="hdp154-label" for="'+esc(inputId)+'">Verschlüsselte Sicherung auswählen</label><input class="hdp154-field" id="'+esc(inputId)+'" type="file" accept=".json,application/json" data-ab-import></div>';
     }
-    function renderLock(root,message){
-      if(!root||!root.isConnected)return;
-      var exists=!!storeGet(KEY,null),minimum=exists?8:12;
-      root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
-        '<div class="hdp154-panel"><div class="hdp154-question">'+(exists?'Tresor entsperren':'Neuen verschlüsselten Tresor erstellen')+'</div>'+
-        '<p class="hdp154-muted">Deine Einträge bleiben in diesem Browser gespeichert. Vor dem Speichern werden sie mit AES-GCM verschlüsselt. Halte dein Passwort geheim und erstelle regelmäßig eine verschlüsselte Sicherung.</p>'+
-        '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens '+minimum+' Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="'+minimum+'" maxlength="160" autocomplete="'+(exists?'current-password':'new-password')+'" required placeholder="Dein privates Passwort">'+
-        (exists?'':'<label class="hdp154-label">Passphrase wiederholen</label><input class="hdp154-field" type="password" name="confirm" minlength="'+minimum+'" maxlength="160" autocomplete="new-password" required placeholder="Passwort wiederholen">')+
-        '<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">'+(exists?'🔓 Tresor entsperren':'🔐 Tresor erstellen')+'</button></div></form>'+
-        (message?'<div class="hdp154-feedback" role="status">'+esc(message)+'</div>':'')+
-        '<div class="hdp154-foot">Wichtig: Ohne Passphrase kann der Tresor nicht wiederhergestellt werden. Browser-Verschlüsselung schützt gespeicherte Daten, aber nicht vor Schadsoftware oder manipuliertem Website-Code. Dies ist kein Ersatz für die Patientenakte deiner Praxis.</div></div>'+renderImportPanel();
-    }
     function addForm(){
       var label=tab==='patients'?'Patient':tab==='cases'?'Behandlungsfall':tab==='appointments'?'Arzttermin':tab==='medications'?'Medikament':tab==='allergies'?'Allergie':tab==='labs'?'Laborwert':tab==='vitals'?'Vitalwert':tab==='care'?'Pflegeeintrag':tab==='documents'?'Dokument / Befund':tab==='referrals'?'Überweisungsnotiz':tab==='consents'?'Einwilligungsnachweis':tab==='vaccinations'?'Impfdatensatz':'Notiz';
       var editingRecord=editingId&&Array.isArray(data[tab])?data[tab].find(function(item){return item.id===editingId;}):null;
@@ -379,7 +367,7 @@
       root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
         '<div class="hdp154-panel"><div class="hdp154-question">'+(exists?'Tresor entsperren':'Neuen verschlüsselten Tresor erstellen')+'</div>'+
         '<p class="hdp154-muted">Einträge werden vor dem Speichern mit AES-GCM verschlüsselt. Halte dein Passwort geheim und erstelle regelmäßig eine verschlüsselte Sicherung.</p>'+
-        '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens '+minimum+' Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="'+minimum+'" maxlength="160" autocomplete="current-password" required placeholder="Dein privates Passwort">'+
+        '<form data-ab-unlock-form><label class="hdp154-label">Passphrase (mindestens '+minimum+' Zeichen)</label><input class="hdp154-field" type="password" name="pass" minlength="'+minimum+'" maxlength="160" autocomplete="'+(exists?'current-password':'new-password')+'" required placeholder="Dein privates Passwort">'+
         (exists?'':'<label class="hdp154-label">Passphrase wiederholen</label><input class="hdp154-field" type="password" name="confirm" minlength="'+minimum+'" maxlength="160" autocomplete="new-password" required placeholder="Passwort wiederholen">')+
         '<div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">'+(exists?'🔓 Tresor entsperren':'🔐 Tresor erstellen')+'</button></div></form>'+
         (message?'<div class="hdp154-feedback" role="status">'+esc(message)+'</div>':'')+
