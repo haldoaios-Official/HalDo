@@ -52,6 +52,7 @@ on:
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
+      - 'scripts/test-debugger-console-isolation.mjs'
       - 'models/**'
       - 'anatomie.html'
       - 'HalDo/apps/system-center/**'
@@ -108,6 +109,7 @@ on:
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
+      - 'scripts/test-debugger-console-isolation.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
       - 'project-catalog.json'
@@ -149,6 +151,8 @@ jobs:
         run: node scripts/test-project-catalog-snapshot.mjs
       - name: Require source-backed triage for unresolved A-Z plan IDs
         run: node scripts/test-app-triage.mjs
+      - name: Run Debugger isolation and data-action Chromium regression
+        run: node scripts/test-debugger-console-isolation.mjs
       - name: Run Safe Math engine Chromium regression
         run: node scripts/test-safe-math-engine.mjs
       - name: Run Code Editor Worker isolation regression
