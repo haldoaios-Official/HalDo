@@ -118,6 +118,24 @@ try{
   assert.equal(await win.getAttribute('data-haldo-maximized'),null);
   pass('Neue Fenster nutzen die echte Arbeitsfläche; Maximieren und Wiederherstellen funktionieren.');
 
+  await page.evaluate(()=>window.HalDo.Chat.open());
+  const chatLog=page.locator('#chat-log');
+  await chatLog.waitFor({state:'visible',timeout:10000});
+  const chatMetrics=await chatLog.evaluate(node=>({
+    height:node.getBoundingClientRect().height,
+    maxHeight:getComputedStyle(node).maxHeight,
+    background:getComputedStyle(node).backgroundColor
+  }));
+  assert.ok(chatMetrics.height>300,'Chat history should grow into the app window work area.');
+  assert.equal(chatMetrics.maxHeight,'none','The old fixed 340px chat cap must be removed.');
+  await page.locator('#chat-input').fill('hallo');
+  await page.locator('#chat-send').click();
+  await chatLog.getByText('Hallo! Ich bin da. Frag mich was!',{exact:true}).waitFor({timeout:5000});
+  pass('Der echte HalDo-Chat nutzt die flexible Fensterhöhe, hat keine starre 340px-Begrenzung mehr und sendet Nachrichten.');
+
+  const chatWindowId=await chatLog.evaluate(node=>node.closest('.window').id);
+  await page.evaluate(id=>window.HalDo.Win.close(id),chatWindowId);
+  await page.waitForTimeout(240);
   await page.locator('#haldo-display-overlay [data-haldo-display-close]').click();
   await page.locator('#haldo-living-trigger').click();
   const avatarRoot=page.locator('[data-avatar-persona-root]').last();
