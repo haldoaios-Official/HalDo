@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f3efc068fdfe85d3a354e44a5b4165ccec588690",
+    "commit": "ce117b24ea4eadff3e328cbf3e05bf6fdaf73e13",
     "ref": "main"
   },
-  "fileCount": 886,
+  "fileCount": 888,
   "statusCounts": {
-    "quality-tooling": 75,
+    "quality-tooling": 76,
     "repository-source": 168,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 545,
-    "documentation": 47,
+    "documentation": 48,
     "loaded-in-shell": 21,
     "main-entry": 1
   },
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 9686
+      "size": 10007
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 971892
+      "size": 977238
     },
     {
       "path": "index_alt.html",
@@ -6218,6 +6218,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "scripts/test-api-tester-safety.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8681
+    },
+    {
+      "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 2186
     }
   ]
 }
