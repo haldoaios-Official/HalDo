@@ -16,9 +16,9 @@ for (const path of pages) {
   assert.match(html, /localStorage\.removeItem\(["'](?:haldo_v9_bin|haldo_bin_id)["']\)/,
     path + ": a stale legacy remote-bin pointer must be discarded.");
   if (path === "avatar-test.html") {
-    assert.doesNotMatch(html, /Foto-Avatar V8\\.5 Cloud|HalDo Cloud V8\\.5|JSONBin-Fix|Jetzt mit Cloud synchronisieren|Cloud: bereit|Cloud-Status:/i,
+    assert.doesNotMatch(html, /Foto-Avatar V8\.5 Cloud|HalDo Cloud V8\.5|JSONBin-Fix|Jetzt mit Cloud synchronisieren|Cloud: bereit|Cloud-Status:/i,
       "avatar-test: obsolete cloud/sync wording must not advertise a disabled feature.");
-    assert.match(html, /id="cloudSyncBtn"[^>]*disabled[^>]*>Cloud-Sync deaktiviert<\\/button>/,
+    assert.match(html, /id="cloudSyncBtn"[^>]*disabled[^>]*>Cloud-Sync deaktiviert<\/button>/,
       "avatar-test: the retained legacy sync control must be visibly disabled.");
   }
   assert.doesNotMatch(html, /fetch\s*\(\s*["'`]https:\/\/api\.jsonbin\.io/i,
