@@ -76,7 +76,7 @@ for (const record of records) {
   assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
   assert.equal(source.indexOf(record.sourceMarker, markerPosition + record.sourceMarker.length), -1,
     'Source marker must uniquely identify ' + record.id + ': ' + record.sourceMarker);
-  const actualSourceLine = source.slice(0, markerPosition).split('\\n').length;
+  const actualSourceLine = source.slice(0, markerPosition).split('\n').length;
   assert.equal(record.sourceLine, actualSourceLine,
     'Stale source line for ' + record.id + ': expected ' + actualSourceLine + ', got ' + record.sourceLine);
   assert.ok(Number.isInteger(record.sourceLine) && record.sourceLine > 0);
