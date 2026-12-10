@@ -1639,6 +1639,18 @@ try{
  await fs.writeFile(bilateralBoundaryAuditPath,JSON.stringify(bilateralBoundaryAudit,null,2)+'\n','utf8');
  const bilateralBoundaryAuditStat=await fs.stat(bilateralBoundaryAuditPath);
  assert.ok(bilateralBoundaryAuditStat.size>1024,'The complete bilateral component comparison must be saved as JSON evidence.');
+
+ const fibulaSourceAuditPath=path.join(ROOT,'test-results','anatomy-boundary-audit','bilateral-fibula-source-topology-audit.json');
+ await fs.writeFile(fibulaSourceAuditPath,JSON.stringify({
+  method:bilateralFibulaGeometry.method,
+  classification:bilateralFibulaGeometry.classification,
+  summary:fibulaTopologySummary,
+  leftSource: fibulaPair.leftAsset,
+  rightSource: fibulaPair.rightAsset
+ },null,2)+'\n','utf8');
+ const fibulaSourceAuditStat=await fs.stat(fibulaSourceAuditPath);
+ assert.ok(fibulaSourceAuditStat.size>1024,'The decoded bilateral fibula source and topology evidence must be exported as JSON.');
+
  console.log('PASS Bilateral boundary audit: '+JSON.stringify(bilateralBoundaryAudit.pairs.map(item=>({
   pair:item.leftAssetId+' / '+item.rightAssetId,
   fullMeshMirror:item.fullMeshMirror,
