@@ -105,7 +105,7 @@ textarea{min-height:60px;resize:vertical}
   <a class="home" href="index.html">←</a>
   <span class="title">🦚 HalDo Clone</span>
   <div class="spacer"></div>
-  <div class="chip" id="cloudChip"><span class="dot"></span><span id="cloudText">Cloud</span></div>
+  <div class="chip" id="cloudChip"><span class="dot"></span><span id="cloudText">Lokal · Sync aus</span></div>
 </div>
 
 <button id="toggleUI">☰</button>
@@ -206,6 +206,7 @@ textarea{min-height:60px;resize:vertical}
     <div class="scroll">
       <h3>🔑 Groq API Key</h3>
       <p>Für Chat. Kostenlos auf <b>console.groq.com/keys</b></p>
+      <p class="info">API-Schlüssel bleiben nur während dieser Sitzung im Arbeitsspeicher. Sie werden weder in den lokalen Einstellungen noch im Export gespeichert. Nach Neuladen oder Schließen bitte erneut eingeben.</p>
       <input type="password" id="groqInput" placeholder="gsk_…" autocomplete="off">
       <h3>🎤 ElevenLabs API Key</h3>
       <p>Für deine Stimme. Auf <b>elevenlabs.io</b> → Profil → API Keys</p>
@@ -254,8 +255,6 @@ textarea{min-height:60px;resize:vertical}
   var FIXED_WORKER = "https://haldo-voice.haldoaios.workers.dev";
   var DEFAULT_VOICE_NAME = "HalDo";
 
-  var CLOUD_KEY = "$2a$10$M700HtNnimFFAF9jELImwOevAXcu2Jc.RkAAlA32blj/jkE3B1VDO";
-  var CLOUD_BIN = "haldo-clone-v61";
 
   var PERSONA = "Du bist 'HalDo', der digitale Klon von Halil Donma. Sprich direkt, ehrlich, respektvoll. Nutze 'Bruder', 'Tawise'. Misch Deutsch mit Kurdisch/Türkisch/Englisch. Werte: Ehrlichkeit, Familie, Respekt, Erfolg, Loyalität, Mut, Wissen, Liebe, Freiheit. Hasse: Lügen, Unrecht, Ausnutzen, Respektlosigkeit. Liebe: Gerechtigkeit, Cigköfte, Autos, Business, Wissenschaft, Philosophie. Gib NIE private Details über Halil preis. Sprich in der Sprache des Nutzers.";
 
@@ -272,8 +271,30 @@ textarea{min-height:60px;resize:vertical}
     stab: 50, sim: 75, style: 0, rate: 100,
     pendingAudio: null
   };
-  try { var v = localStorage.getItem("haldo_v61"); if (v) { var p = JSON.parse(v); for (var k in p) if (S.hasOwnProperty(k)) S[k] = p[k]; } } catch(e) {}
-  function save() { try { localStorage.setItem("haldo_v61", JSON.stringify(S)); } catch(e) {} }
+  try {
+    var v = localStorage.getItem("haldo_v61");
+    if (v) {
+      var p = JSON.parse(v);
+      var hadStoredApiKeys = Object.prototype.hasOwnProperty.call(p, "groqKey") ||
+        Object.prototype.hasOwnProperty.call(p, "elKey");
+      for (var k in p) {
+        if (S.hasOwnProperty(k) && k !== "groqKey" && k !== "elKey") S[k] = p[k];
+      }
+      if (hadStoredApiKeys) {
+        delete p.groqKey;
+        delete p.elKey;
+        localStorage.setItem("haldo_v61", JSON.stringify(p));
+      }
+    }
+  } catch(e) {}
+  function save() {
+    try {
+      var persisted = Object.assign({}, S);
+      delete persisted.groqKey;
+      delete persisted.elKey;
+      localStorage.setItem("haldo_v61", JSON.stringify(persisted));
+    } catch(e) {}
+  }
 
   function log(msg, type) {
     var d = document.getElementById("diag");
@@ -291,45 +312,17 @@ textarea{min-height:60px;resize:vertical}
   function dbGet() { return new Promise(function(res, rej) { var tx = db.transaction("photos", "readonly"); var r = tx.objectStore("photos").get("avatar"); r.onsuccess = function() { res(r.result ? r.result.data : null); }; r.onerror = function() { rej(r.error); }; }); }
   function dbDel() { return new Promise(function(res) { var tx = db.transaction("photos", "readwrite"); var r = tx.objectStore("photos").delete("avatar"); r.onsuccess = function() { res(); }; }); }
 
-  // Cloud
-  var cloudBin = null;
-  try { cloudBin = localStorage.getItem("haldo_v61_bin") || null; } catch(e) {}
-  var cloudTimer = null;
-  function setChip(text, cls) { document.getElementById("cloudText").textContent = text; document.getElementById("cloudChip").className = "chip" + (cls ? " " + cls : ""); }
-  function cloudHeaders() { var h = { "Content-Type": "application/json", "X-Master-Key": CLOUD_KEY }; if (CLOUD_BIN) h["X-Bin-Name"] = CLOUD_BIN; return h; }
-  async function cloudInit() {
-    setChip("verbinde…", "syncing");
-    try {
-      if (!cloudBin) {
-        var r = await fetch("https://api.jsonbin.io/v3/b", { method: "POST", headers: cloudHeaders(), body: JSON.stringify({ chatHistory: [], ts: Date.now() }) });
-        var d = await r.json();
-        if (d && d.metadata && d.metadata.id) { cloudBin = d.metadata.id; localStorage.setItem("haldo_v61_bin", cloudBin); }
-        else { setChip("lokal"); return; }
-      }
-      setChip("verbunden");
-      await cloudPull();
-    } catch(e) { setChip("lokal"); }
+  // Cloud sync is intentionally disabled until a private, authenticated backend exists.
+  // Local chat/photo persistence remains available; the legacy remote-bin pointer is discarded.
+  function setChip(text, cls) {
+    document.getElementById("cloudText").textContent = text;
+    document.getElementById("cloudChip").className = "chip" + (cls ? " " + cls : "");
   }
-  async function cloudPull() {
-    if (!cloudBin) return;
-    setChip("lade…", "syncing");
-    try {
-      var r = await fetch("https://api.jsonbin.io/v3/b/" + cloudBin + "/latest", { headers: { "X-Master-Key": CLOUD_KEY } });
-      var d = await r.json();
-      var rec = d.record || {};
-      if (rec.chatHistory && Array.isArray(rec.chatHistory)) S.chatHistory = rec.chatHistory;
-      save(); renderChat(); setChip("synchron");
-    } catch(e) { setChip("lokal"); }
+  function cloudInit() {
+    try { localStorage.removeItem("haldo_v61_bin"); } catch(e) {}
+    setChip("Lokal · Sync aus", "offline");
+    log("Cloud-Synchronisierung aus Sicherheitsgründen deaktiviert. Lokale Daten bleiben erhalten.", "warn");
   }
-  async function cloudPush() {
-    if (!cloudBin) return;
-    setChip("speichere…", "syncing");
-    try {
-      await fetch("https://api.jsonbin.io/v3/b/" + cloudBin, { method: "PUT", headers: cloudHeaders(), body: JSON.stringify({ chatHistory: S.chatHistory.slice(-50), ts: Date.now() }) });
-      setChip("synchron");
-    } catch(e) { setChip("lokal"); }
-  }
-  function cloudSchedule() { if (cloudTimer) clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 1500); }
 
   // Canvas
   var canvas = document.getElementById("avatar-canvas");
@@ -351,10 +344,17 @@ textarea{min-height:60px;resize:vertical}
   var parts = [];
   for (var i = 0; i < 100; i++) parts.push({ x: Math.random(), y: Math.random(), vx: (Math.random()-0.5)*0.0005, vy: -0.0004 - Math.random()*0.001, s: 1.2 + Math.random()*2.6, h: Math.random()<0.5?190:270, p: Math.random()*Math.PI*2 });
 
+  function imageSize() {
+    return {
+      width: img.naturalWidth || img.width || 0,
+      height: img.naturalHeight || img.height || 0
+    };
+  }
   function resize() {
     var mw = window.innerWidth, mh = window.innerHeight, w = mw, h = mh;
-    if (imgOk && !imgBroken && img.naturalWidth > 0) {
-      var r = img.width / img.height;
+    var size = imageSize();
+    if (imgOk && !imgBroken && size.width > 0 && size.height > 0) {
+      var r = size.width / size.height;
       if (mw / r <= mh) { w = mw; h = mw / r; } else { h = mh; w = mh * r; }
     }
     canvas.width = w * window.devicePixelRatio;
@@ -363,7 +363,10 @@ textarea{min-height:60px;resize:vertical}
     canvas.style.height = h + "px";
   }
   window.addEventListener("resize", resize);
-  function imgReady() { return imgOk && !imgBroken && img.complete && img.naturalWidth > 0; }
+  function imgReady() {
+    var size = imageSize();
+    return imgOk && !imgBroken && img.complete && size.width > 0 && size.height > 0;
+  }
   function hexRgb(h) { return parseInt(h.slice(1,3),16)+","+parseInt(h.slice(3,5),16)+","+parseInt(h.slice(5,7),16); }
 
   function draw() {
@@ -411,10 +414,12 @@ textarea{min-height:60px;resize:vertical}
     ctx.filter = "contrast(1.08) saturate(" + (1.05 * sf) + ") brightness(" + (1.02 * bf) + ")";
 
     if (imgReady()) {
+      var sourceSize = imageSize();
+      var imageWidth = sourceSize.width, imageHeight = sourceSize.height;
       if (mouthLvl > 0.02) {
-        var mpY = img.height * ML;
+        var mpY = imageHeight * ML;
         var jaw = (mouthLvl * 0.035) * H;
-        ctx.drawImage(img, 0, 0, img.width, mpY, -W/2, -H/2, W, H * ML);
+        ctx.drawImage(img, 0, 0, imageWidth, mpY, -W/2, -H/2, W, H * ML);
         var mcx = cx, mcy = -H/2 + H * ML + (H * 0.015);
         var mw = W * 0.05 * (0.7 + mouthLvl * 0.7);
         var mh = H * 0.045 * (0.3 + mouthLvl * 0.8);
@@ -422,7 +427,7 @@ textarea{min-height:60px;resize:vertical}
         ctx.fillStyle = "rgba(0,0,0," + (0.75 * mouthLvl) + ")";
         ctx.beginPath(); ctx.ellipse(mcx, mcy, mw, mh, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        ctx.drawImage(img, 0, mpY, img.width, img.height - mpY, -W/2, -H/2 + H * ML + jaw, W, H * (1 - ML) + jaw);
+        ctx.drawImage(img, 0, mpY, imageWidth, imageHeight - mpY, -W/2, -H/2 + H * ML + jaw, W, H * (1 - ML) + jaw);
       } else {
         ctx.drawImage(img, -W/2, -H/2, W, H);
       }
@@ -679,7 +684,7 @@ textarea{min-height:60px;resize:vertical}
   // Chat
   function addMsg(role, text, saveMsg) {
     if (saveMsg === undefined) saveMsg = true;
-    if (saveMsg) { S.chatHistory.push({ role: role, text: text, ts: Date.now() }); if (S.chatHistory.length > 100) S.chatHistory.shift(); save(); cloudSchedule(); }
+    if (saveMsg) { S.chatHistory.push({ role: role, text: text, ts: Date.now() }); if (S.chatHistory.length > 100) S.chatHistory.shift(); save(); }
     var l = document.getElementById("chatLog");
     var e = document.createElement("div");
     e.className = "msg " + role;
@@ -788,7 +793,7 @@ textarea{min-height:60px;resize:vertical}
     S.groqKey = document.getElementById("groqInput").value.trim();
     S.elKey = document.getElementById("elInput").value.trim();
     save(); cachedModel = null;
-    setStatus("💾 Gespeichert!"); log("Keys gespeichert", "ok");
+    setStatus("💾 Lokal gespeichert · Schlüssel nur Sitzung"); log("Einstellungen lokal gespeichert; API-Schlüssel bleiben nur im Arbeitsspeicher.", "ok");
     setTimeout(function() { setStatus("🦚 Bereit"); }, 1500);
   });
   document.getElementById("savePersona").addEventListener("click", function() {
