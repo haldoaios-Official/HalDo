@@ -291,6 +291,23 @@ try{
  assert.equal(fibulaPair.rightAsset.assetId,'right_fibula');
  assert.equal(fibulaPair.rightAsset.assetGitBlobSha,'21a81f8463e3109e5838d1475d29721f1ef3ff71');
  assert.equal(fibulaPair.rightAsset.assetBytes,3236);
+
+ const fibulaRightCoordinateKeys=new Set(fibulaPair.rightAsset.sourceFrameVertices.map(point=>
+  point.map(value=>Math.round(value*1e8)).join(',')));
+ const fibulaLeftMirrorKeys=fibulaPair.leftAsset.sourceFrameVertices.map(point=>
+  [-point[0],point[1],point[2]].map(value=>Math.round(value*1e8)).join(','));
+ assert.equal(new Set(fibulaLeftMirrorKeys).size,181,
+  'The left fibula must retain 181 unique reflected source-frame POSITION coordinates.');
+ assert.ok(fibulaLeftMirrorKeys.every(key=>fibulaRightCoordinateKeys.has(key)),
+  'All 181 left fibula source-frame vertices must have exact reflected counterparts in the right fibula within 1e-8 m.');
+ const fibulaMirrorComparison={
+  leftVertexCount:fibulaPair.leftAsset.sourceFrameVertices.length,
+  rightVertexCount:fibulaPair.rightAsset.sourceFrameVertices.length,
+  uniqueReflectedLeftVertices:new Set(fibulaLeftMirrorKeys).size,
+  exactReflectedMatches:fibulaLeftMirrorKeys.filter(key=>fibulaRightCoordinateKeys.has(key)).length,
+  coordinateQuantizationM:1e-8
+ };
+
  function auditFibulaSourceTopology(asset,side){
   const vertices=asset.sourceFrameVertices,triangles=asset.sourceTriangles;
   assert.equal(vertices.length,181,'The exact pinned '+side+' fibula must expose 181 decoded POSITION vertices.');
