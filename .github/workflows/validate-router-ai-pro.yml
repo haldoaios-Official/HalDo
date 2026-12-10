@@ -81,7 +81,7 @@ jobs:
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Run Router AI in the main shell
         run: node scripts/test-router-ai-pro-main.mjs
       - name: Smoke-test the deployed GitHub Pages site
