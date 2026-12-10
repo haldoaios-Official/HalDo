@@ -303,6 +303,14 @@ try{
   await page.evaluate(id=>window.HalDo.Win.close(id),testWindowId);
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(150);
+  await avatarRoot.evaluate(async root=>{
+    const win=root.closest('.window, .win-pro');
+    if(!win)return;
+    // The avatar window can still be in its 280ms entrance scale after the
+    // responsive reflow. Measure the final 390px geometry, not transform .9.
+    const animations=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   rect=await avatarRoot.evaluate(node=>{
     const win=node.closest('.window, .win-pro');
     const r=win.getBoundingClientRect();
