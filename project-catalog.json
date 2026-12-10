@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 9325
+      "size": 9313
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -85,7 +85,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4952
+      "size": 4940
     },
     {
       "path": ".github/workflows/validate-router-ai-pro.yml",
