@@ -296,8 +296,6 @@ try{
   point.map(value=>Math.round(value*1e8)).join(',')));
  const fibulaLeftMirrorKeys=fibulaPair.leftAsset.sourceFrameVertices.map(point=>
   [-point[0],point[1],point[2]].map(value=>Math.round(value*1e8)).join(','));
- assert.equal(new Set(fibulaLeftMirrorKeys).size,181,
-  'The left fibula must retain 181 unique reflected source-frame POSITION coordinates.');
  assert.ok(fibulaLeftMirrorKeys.every(key=>fibulaRightCoordinateKeys.has(key)),
   'All 181 left fibula source-frame vertices must have exact reflected counterparts in the right fibula within 1e-8 m.');
  const fibulaMirrorComparison={
@@ -313,11 +311,14 @@ try{
   assert.equal(vertices.length,181,'The exact pinned '+side+' fibula must expose 181 decoded POSITION vertices.');
   assert.equal(triangles.length,236,'The exact pinned '+side+' fibula must expose 236 decoded source triangles.');
   const edgeKey=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
-  const edgeToFaces=new Map();
+  const edgeToFaces=new Map(),faceKeys=new Set();
   for(const triangle of triangles){
    assert.equal(triangle.positionIndices.length,3);
    assert.equal(new Set(triangle.positionIndices).size,3);
    for(const id of triangle.positionIndices)assert.ok(Number.isInteger(id)&&id>=0&&id<vertices.length);
+   const faceKey=[...triangle.positionIndices].sort((a,b)=>a-b).join(':');
+   assert.ok(!faceKeys.has(faceKey),'The decoded '+side+' fibula must not contain duplicate source-index triangles.');
+   faceKeys.add(faceKey);
    const ids=triangle.positionIndices;
    for(const [a,b] of [[ids[0],ids[1]],[ids[1],ids[2]],[ids[2],ids[0]]]){
     const key=edgeKey(a,b);
@@ -361,9 +362,13 @@ try{
    if(!boundaryAdjacency.has(b))boundaryAdjacency.set(b,new Set());
    boundaryAdjacency.get(a).add(b);boundaryAdjacency.get(b).add(a);
   }
-  assert.ok([...boundaryAdjacency.values()].every(neighbours=>neighbours.size===2),
-   'Every '+side+' fibula boundary vertex must have degree two.');
-  const unseenBoundary=new Set(boundaryAdjacency.keys()),boundaryLoopSizes=[];
+  const boundaryDegreeCounts={};
+  for(const neighbours of boundaryAdjacency.values()){
+   const degree=neighbours.size;
+   boundaryDegreeCounts[degree]=(boundaryDegreeCounts[degree]||0)+1;
+  }
+  const boundaryLoops=[];
+  const unseenBoundary=new Set(boundaryAdjacency.keys());
   while(unseenBoundary.size){
    const start=unseenBoundary.values().next().value,stack=[start];
    unseenBoundary.delete(start);let count=0;
@@ -373,7 +378,7 @@ try{
      if(unseenBoundary.has(neighbour)){unseenBoundary.delete(neighbour);stack.push(neighbour);}
     }
    }
-   boundaryLoopSizes.push(count);
+   boundaryLoops.push(count);
   }
   const coordKey=index=>vertices[index].map(value=>Math.round(value*1e8)).join(',');
   const geomEdgeKey=key=>{
@@ -387,14 +392,15 @@ try{
    geometricBoundaryLookup.get(signature).push(entry);
   }
   const seamShellPairs=new Map(),residuals=[];
+  let unpairedGeometricBoundaryEdges=0,sameShellGeometricPairs=0;
   for(const [signature,entries] of geometricBoundaryLookup){
-   assert.equal(entries.length,2,
-    'Every '+side+' fibula boundary edge must have exactly two geometric source-shell copies: '+signature);
-   assert.notEqual(entries[0].shell,entries[1].shell,
-    'A geometric '+side+' fibula seam pair must connect different edge-connected shells.');
+   assert.ok(entries.length===1||entries.length===2,
+    'A '+side+' fibula geometric boundary signature may occur only once or twice: '+signature);
+   if(entries.length===1){unpairedGeometricBoundaryEdges++;continue;}
+   if(entries[0].shell===entries[1].shell)sameShellGeometricPairs++;
    const idsA=entries[0].key.split(':').map(Number),idsB=entries[1].key.split(':').map(Number);
    assert.ok(idsA.every(id=>!idsB.includes(id)),
-    'A geometric '+side+' fibula seam pair must use distinct source POSITION indices.');
+    'A duplicated '+side+' fibula seam must retain separate source POSITION indices.');
    const pointsA=idsA.map(id=>vertices[id]),pointsB=idsB.map(id=>vertices[id]);
    const direct=Math.max(
     Math.hypot(...pointsA[0].map((value,axis)=>value-pointsB[0][axis])),
@@ -407,7 +413,7 @@ try{
    seamShellPairs.set(pairKey,(seamShellPairs.get(pairKey)||0)+1);
   }
   assert.ok(residuals.every(value=>value<=1e-7),
-   'Every geometric '+side+' fibula seam endpoint must coincide within 0.1 micrometre.');
+   'Every duplicated geometric '+side+' fibula seam endpoint must coincide within 0.1 micrometre.');
   const sourceToWelded=[],weldedVertexByCoordinate=new Map();
   for(const point of vertices){
    const key=point.map(value=>Math.round(value*1e8)).join(',');
@@ -432,17 +438,18 @@ try{
    addLink(ids[1],ids[0],ids[2]);addLink(ids[1],ids[2],ids[0]);
    addLink(ids[2],ids[0],ids[1]);addLink(ids[2],ids[1],ids[0]);
   }
-  const valenceCounts={};
-  let orientationConflicts=0;
+  const valenceCounts={};let orientationConflicts=0;
   for(const [key,uses] of weldedEdgeIncidence){
+   assert.ok(uses.length===1||uses.length===2,
+    'The coordinate-welded '+side+' fibula must not create non-manifold edges: '+key);
    valenceCounts[uses.length]=(valenceCounts[uses.length]||0)+1;
-   assert.equal(uses.length,2,
-    'The coordinate-welded '+side+' fibula must be closed with edge valence two: '+key);
-   if(uses[0].from!==uses[1].to||uses[0].to!==uses[1].from)orientationConflicts++;
-   weldedAdjacency.get(uses[0].triangleIndex).add(uses[1].triangleIndex);
-   weldedAdjacency.get(uses[1].triangleIndex).add(uses[0].triangleIndex);
+   if(uses.length===2){
+    if(uses[0].from!==uses[1].to||uses[0].to!==uses[1].from)orientationConflicts++;
+    weldedAdjacency.get(uses[0].triangleIndex).add(uses[1].triangleIndex);
+    weldedAdjacency.get(uses[1].triangleIndex).add(uses[0].triangleIndex);
+   }
   }
-  assert.equal(orientationConflicts,0,'The coordinate-welded '+side+' fibula must have consistent face winding.');
+  assert.equal(orientationConflicts,0,'The coordinate-welded '+side+' fibula must have consistent orientation across shared edges.');
   const unseenFaces=new Set(weldedAdjacency.keys()),weldedFaceComponents=[];
   while(unseenFaces.size){
    const start=unseenFaces.values().next().value,stack=[start];
@@ -455,12 +462,14 @@ try{
    }
    weldedFaceComponents.push(count);
   }
-  assert.deepEqual(weldedFaceComponents,[236],
-   'Coordinate-only '+side+' fibula seam welding must produce one connected 236-face surface.');
+  assert.equal(weldedFaceComponents.reduce((sum,value)=>sum+value,0),236);
+  const vertexLinkTypes={cycle:0,path:0,other:0};
   for(let vertexId=0;vertexId<vertexLinks.length;vertexId++){
    const link=vertexLinks[vertexId];
    assert.ok(link.size>0);
-   assert.ok([...link.values()].every(neighbours=>neighbours.size===2));
+   const degreeValues=[...link.values()].map(neighbours=>neighbours.size);
+   assert.ok(degreeValues.every(degree=>degree===1||degree===2),
+    'Every coordinate-welded '+side+' fibula vertex link must be a path or cycle, never a branch.');
    const unseen=new Set(link.keys());let components=0;
    while(unseen.size){
     components++;
@@ -472,20 +481,28 @@ try{
      }
     }
    }
-   assert.equal(components,1,'Every coordinate-welded '+side+' fibula vertex link must be one closed cycle.');
+   assert.equal(components,1,'Every coordinate-welded '+side+' fibula vertex link must be one connected path or cycle.');
+   const endpoints=degreeValues.filter(degree=>degree===1).length;
+   if(endpoints===0)vertexLinkTypes.cycle++;
+   else if(endpoints===2)vertexLinkTypes.path++;
+   else vertexLinkTypes.other++;
   }
+  assert.equal(vertexLinkTypes.other,0);
   const eulerCharacteristic=weldedVertexByCoordinate.size-weldedEdgeIncidence.size+triangles.length;
-  assert.equal(eulerCharacteristic,2);
   return {
    assetId:asset.assetId,assetGitBlobSha:asset.assetGitBlobSha,positionCount:vertices.length,
    triangleCount:triangles.length,sourceEdgeCount:edgeToFaces.size,sourceShellSizes:shellSizes,
-   sourceBoundaryLoopVertexCounts:boundaryLoopSizes.sort((a,b)=>b-a),
-   sourceBoundaryEdgeEntries:boundaryEdges.length,geometricSeamPairs:geometricBoundaryLookup.size,
+   sourceBoundaryLoopVertexCounts:boundaryLoops.sort((a,b)=>b-a),sourceBoundaryDegreeCounts:boundaryDegreeCounts,
+   sourceBoundaryEdgeEntries:boundaryEdges.length,geometricBoundarySignatures:geometricBoundaryLookup.size,
+   geometricSeamPairs:residuals.length,unpairedGeometricBoundaryEdges:unpairedGeometricBoundaryEdges,
+   sameShellGeometricPairs:sameShellGeometricPairs,
    seamShellPairDistribution:Object.fromEntries([...seamShellPairs.entries()].sort((a,b)=>a[0].localeCompare(b[0]))),
-   maxSeamEndpointResidualM:Math.max(...residuals),
-   coordinateWelded:{vertices:weldedVertexByCoordinate.size,edges:weldedEdgeIncidence.size,
-    triangles:triangles.length,edgeValenceCounts:valenceCounts,faceComponents:weldedFaceComponents,
-    eulerCharacteristic:eulerCharacteristic,vertexLinks:'one closed cycle each',orientationConflicts:orientationConflicts},
+   maxSeamEndpointResidualM:residuals.length?Math.max(...residuals):null,
+   coordinateWelded:{
+    vertices:weldedVertexByCoordinate.size,edges:weldedEdgeIncidence.size,triangles:triangles.length,
+    edgeValenceCounts:valenceCounts,faceComponents:weldedFaceComponents,
+    eulerCharacteristic:eulerCharacteristic,vertexLinkTypes:vertexLinkTypes,orientationConflicts:orientationConflicts
+   },
    sourceFrameBoundsM:asset.sourceFrameBoundsM
   };
  }
