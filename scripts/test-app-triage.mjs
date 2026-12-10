@@ -100,8 +100,8 @@ for (const record of records) {
   assert.ok(doc.includes('`' + record.sourceFile + ':' + record.sourceLine + '`'),
     'Audit document must cite the refreshed source line for ' + record.id);
 }
-assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-network-enabled'),
-  'The Code Editor must retain an explicit worker/network capability security classification');
+assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-sandbox-candidate'),
+  'The Code Editor must remain explicitly marked as a pending isolated-sandbox candidate until Chromium proof passes.');
 assert.ok(records.some((record) => record.id === 'backup' && record.classification === 'legacy-overlap'),
   'Backup/Backup-Recovery overlap must remain explicitly triaged');
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
