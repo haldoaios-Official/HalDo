@@ -29,7 +29,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1323
+      "size": 1311
     },
     {
       "path": ".github/workflows/validate-android-device-adapter.yml",
@@ -43,14 +43,14 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 9325
+      "size": 9313
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1693
+      "size": 1681
     },
     {
       "path": ".github/workflows/validate-az-product-catalog.yml",
@@ -71,21 +71,21 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1316
+      "size": 1304
     },
     {
       "path": ".github/workflows/validate-living-avatar-photo.yml",
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1193
+      "size": 1181
     },
     {
       "path": ".github/workflows/validate-media-studios.yml",
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4952
+      "size": 4940
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
