@@ -170,10 +170,12 @@ try{
     const r=node.getBoundingClientRect();
     const top=document.getElementById('topbar').getBoundingClientRect();
     const bottom=document.getElementById('bottombar').getBoundingClientRect();
-    return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top};
+    const sidebar=document.getElementById('sidebar').getBoundingClientRect();
+    return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top,sidebarRight:sidebar.right};
   });
   assert.ok(rect.y>=rect.barTop,'A new app window must start below the actual top bar.');
   assert.ok(rect.bottom<=rect.bottomBarTop,'A new app window must end above the actual bottom bar.');
+  assert.ok(rect.x>=rect.sidebarRight+5,'A desktop app window must leave the visible sidebar and pinned shortcuts clear.');
   assert.ok(rect.height>650,'Roomy desktop windows should use most of the available vertical work area.');
   await maxButton.click();
   await page.waitForFunction(id=>document.getElementById(id)?.dataset.haldoMaximized==='true',testWindowId,{timeout:3000});
@@ -182,12 +184,13 @@ try{
     const r=node.getBoundingClientRect();
     const top=document.getElementById('topbar').getBoundingClientRect();
     const bottom=document.getElementById('bottombar').getBoundingClientRect();
-    return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top};
+    const sidebar=document.getElementById('sidebar').getBoundingClientRect();
+    return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top,sidebarRight:sidebar.right};
   });
   console.log('Maximized desktop window geometry: '+JSON.stringify(rect));
-  assert.ok(rect.x<=9&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop,
-    'Maximized window must remain in the measured workspace: '+JSON.stringify(rect));
-  assert.ok(rect.width>=1400,'Maximized desktop window should use the available width.');
+  assert.ok(rect.x>=rect.sidebarRight+5&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop,
+    'Maximized window must keep the navigation visible and remain inside the measured workspace: '+JSON.stringify(rect));
+  assert.ok(rect.width>=1180&&rect.width<1440,'Maximized desktop window should fill the content area without covering the sidebar.');
   await maxButton.click();
   assert.equal(await win.getAttribute('data-haldo-maximized'),null);
   await win.locator('.wc-min').click();
@@ -196,7 +199,7 @@ try{
   await dockItem.waitFor({state:'visible',timeout:5000});
   await dockItem.click();
   await win.waitFor({state:'visible',timeout:5000});
-  pass('Neue Fenster nutzen die echte Arbeitsfläche; Maximieren, Wiederherstellen sowie vorhandene acht Resize-Griffe und Minimieren-Dock bleiben funktional.');
+  pass('Neue Fenster und maximierte Fenster bleiben rechts neben der sichtbaren Seitenleiste; Maximieren, Wiederherstellen, acht Resize-Griffe und Minimieren-Dock bleiben funktional.');
 
   await page.evaluate(()=>window.HalDo.Chat.open());
   const chatLog=page.locator('#chat-log');
