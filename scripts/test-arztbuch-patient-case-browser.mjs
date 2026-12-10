@@ -39,20 +39,16 @@ try{
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Arztbuch&&typeof window.HalDo.Arztbuch.open==='function'),null,{timeout:30000});
 
-  const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.first().waitFor({state:'visible',timeout:10000});
-    await welcome.first().click();
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
-  // Wait for the shared welcome API to finish booting, then close any late
-  // system-start overlay before opening the dedicated Arztbuch window.
+  // The global welcome is intentionally scheduled 260 ms after load.
+  // Wait until that timer has fired before closing it, otherwise the modal
+  // can reopen after an early close and cover the real Arztbuch launcher.
+  await page.waitForTimeout(350);
   await page.waitForFunction(() => !!(
     window.HalDo && window.HalDo.WelcomeExperience &&
     typeof window.HalDo.WelcomeExperience.close === 'function'
   ), null, {timeout:15000});
   await page.evaluate(() => window.HalDo.WelcomeExperience.close());
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:5000});
+  await page.waitForFunction(() => !document.querySelector('#haldo-v161-welcome'), null, {timeout:10000});
 
   const pinnedArztbuch=page.locator('[data-haldo-pinned-app="arztbuch"]');
   await pinnedArztbuch.waitFor({state:'visible',timeout:10000});
@@ -64,7 +60,8 @@ try{
   assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo Arztbuch Pro Max Professionell/,
     'The Arztbuch welcome must show the full product name');
   await appWelcome.click();
-  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
+  // The app welcome hands off asynchronously; wait for its real vault UI
+  // rather than requiring the animated overlay node to be detached.
   const root=page.locator('.hdp154-root').last();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
   // The OS startup welcome may be scheduled after the app module is ready.
