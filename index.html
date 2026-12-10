@@ -8364,13 +8364,13 @@ HalDo.CodeEditor = {
         out.scrollTop = out.scrollHeight;
       };
 
-      const sandboxDocument = (token) => \`<!doctype html>
+      const sandboxDocument = (token) => `<!doctype html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; img-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'">
 <script>
 (() => {
   'use strict';
-  const TOKEN = \${JSON.stringify(token)};
+  const TOKEN = ${JSON.stringify(token)};
   const CHANNEL = 'haldo-code-editor';
   const relay = (message) => parent.postMessage(Object.assign({
     channel:CHANNEL, token:TOKEN
@@ -8450,7 +8450,7 @@ HalDo.CodeEditor = {
 
   relay({type:'ready'});
 })();
-<\/script>\`;
+<\/script>`;
 
       run.onclick = () => {
         releaseWorker();
