@@ -244,18 +244,35 @@
   }
 
   function viewport() {
-    var visual = window.visualViewport;
-    return { width: visual ? visual.width : window.innerWidth, height: visual ? visual.height : window.innerHeight };
+    var root = document.documentElement;
+    return {
+      width: root ? root.clientWidth : window.innerWidth,
+      height: root ? root.clientHeight : window.innerHeight
+    };
   }
   function workspace() {
-    var size = viewport();
+    var layer = document.getElementById("winLayer");
+    var bounds = layer ? layer.getBoundingClientRect() : {
+      left: 0, top: 0, right: viewport().width, bottom: viewport().height,
+      width: viewport().width, height: viewport().height
+    };
     var topbar = document.getElementById("topbar");
     var bottombar = document.getElementById("bottombar");
-    var top = topbar ? topbar.getBoundingClientRect().height : 52;
-    var bottomTop = bottombar ? bottombar.getBoundingClientRect().top : size.height - 58;
-    var workTop = top + 6;
-    var workBottom = Math.max(0, size.height - bottomTop + 6);
-    return { width: size.width, height: size.height, top: workTop, bottom: workBottom, workHeight: Math.max(220, size.height - workTop - workBottom) };
+    var topRect = topbar ? topbar.getBoundingClientRect() : null;
+    var bottomRect = bottombar ? bottombar.getBoundingClientRect() : null;
+    var workTop = topRect ? Math.max(0, topRect.bottom - bounds.top) + 6 : 58;
+    var workBottom = bottomRect ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 64;
+    var width = Math.max(1, bounds.width || viewport().width);
+    var height = Math.max(1, bounds.height || viewport().height);
+    return {
+      width: width,
+      height: height,
+      top: workTop,
+      bottom: workBottom,
+      workHeight: Math.max(220, height - workTop - workBottom),
+      layerLeft: bounds.left,
+      layerTop: bounds.top
+    };
   }
   function setRect(win, rect) {
     win.style.position = "absolute";
