@@ -934,6 +934,134 @@ try{
   auditCompleteTibiaSeamNetwork('right')
  ];
  console.log('PASS Complete tibia seven-shell seam network and coordinate-welded closed surface: '+JSON.stringify(completeTibiaSeamNetworkSummary));
+ function auditTibiaSurfaceQuality(side){
+  const sourceVertices=side==='left'?tibiaBoundaryPair.leftSourceFrameVertices:tibiaBoundaryPair.rightSourceFrameVertices;
+  const sourceTriangles=side==='left'?tibiaBoundaryPair.leftSourceTriangles:tibiaBoundaryPair.rightSourceTriangles;
+  const coordinateToVertex=new Map(),vertices=[],sourceToWelded=[];
+  for(const point of sourceVertices){
+   const key=point.map(value=>Math.round(value*1e8)).join(',');
+   if(!coordinateToVertex.has(key)){
+    coordinateToVertex.set(key,vertices.length);
+    vertices.push(key.split(',').map(value=>Number(value)*1e-8));
+   }
+   sourceToWelded.push(coordinateToVertex.get(key));
+  }
+  const faces=sourceTriangles.map(face=>face.positionIndices.map(index=>sourceToWelded[index]));
+  assert.equal(vertices.length,252,
+   'The surface-quality audit must use the exact 252 coordinate-welded vertices on '+side+'.');
+  const surfaceSub=(a,b)=>a.map((value,axis)=>value-b[axis]);
+  const surfaceCross=(a,b)=>[
+   a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]
+  ];
+  const surfaceDot=(a,b)=>a.reduce((sum,value,axis)=>sum+value*b[axis],0);
+  const surfaceNorm=value=>Math.hypot(...value);
+  const areas=[],minimumAngles=[],edgeLengthRatios=[],signedTerms=[],uniqueFaces=new Set();
+  const triangles=faces.map((face,triangleIndex)=>{
+   assert.equal(new Set(face).size,3,
+    'No source triangle may collapse during coordinate welding on '+side+' #'+triangleIndex+'.');
+   const faceKey=[...face].sort((a,b)=>a-b).join(':');
+   assert.ok(!uniqueFaces.has(faceKey),
+    'No duplicate coordinate-welded triangle is allowed on '+side+' #'+triangleIndex+'.');
+   uniqueFaces.add(faceKey);
+   const points=face.map(index=>vertices[index]);
+   const lengths=[
+    surfaceNorm(surfaceSub(points[1],points[2])),
+    surfaceNorm(surfaceSub(points[2],points[0])),
+    surfaceNorm(surfaceSub(points[0],points[1]))
+   ];
+   const area=surfaceNorm(surfaceCross(surfaceSub(points[1],points[0]),surfaceSub(points[2],points[0])))*0.5;
+   assert.ok(Number.isFinite(area)&&area>1e-14,
+    'Every coordinate-welded source triangle must have positive non-degenerate area on '+side+' #'+triangleIndex+'.');
+   areas.push(area);
+   const angleDegrees=(a,b,opposite)=>Math.acos(Math.max(-1,Math.min(1,
+    (a*a+b*b-opposite*opposite)/(2*a*b))))*180/Math.PI;
+   const angles=[
+    angleDegrees(lengths[1],lengths[2],lengths[0]),
+    angleDegrees(lengths[2],lengths[0],lengths[1]),
+    angleDegrees(lengths[0],lengths[1],lengths[2])
+   ];
+   minimumAngles.push(Math.min(...angles));
+   edgeLengthRatios.push(Math.max(...lengths)/Math.min(...lengths));
+   signedTerms.push(surfaceDot(points[0],surfaceCross(points[1],points[2]))/6);
+   return {triangleIndex:triangleIndex,points:points,min: [0,1,2].map(axis=>Math.min(...points.map(point=>point[axis]))),
+    max:[0,1,2].map(axis=>Math.max(...points.map(point=>point[axis])))};
+  });
+  const signedVolume=signedTerms.reduce((sum,value)=>sum+value,0);
+  const trianglePairMayIntersect=(first,second,tolerance=1e-10)=>{
+   const edgeA=[
+    surfaceSub(first.points[1],first.points[0]),
+    surfaceSub(first.points[2],first.points[1]),
+    surfaceSub(first.points[0],first.points[2])
+   ];
+   const edgeB=[
+    surfaceSub(second.points[1],second.points[0]),
+    surfaceSub(second.points[2],second.points[1]),
+    surfaceSub(second.points[0],second.points[2])
+   ];
+   const normalA=surfaceCross(edgeA[0],edgeA[1]),normalB=surfaceCross(edgeB[0],edgeB[1]);
+   const axes=[normalA,normalB];
+   for(const a of edgeA)for(const b of edgeB)axes.push(surfaceCross(a,b));
+   for(const edge of edgeA)axes.push(surfaceCross(normalA,edge));
+   for(const edge of edgeB)axes.push(surfaceCross(normalB,edge));
+   for(const rawAxis of axes){
+    const axisLength=surfaceNorm(rawAxis);
+    if(axisLength<1e-14)continue;
+    const axis=rawAxis.map(value=>value/axisLength);
+    const projectionA=first.points.map(point=>surfaceDot(point,axis));
+    const projectionB=second.points.map(point=>surfaceDot(point,axis));
+    if(Math.max(...projectionA)<Math.min(...projectionB)-tolerance||
+       Math.max(...projectionB)<Math.min(...projectionA)-tolerance)return false;
+   }
+   return true;
+  };
+  let nonAdjacentFacePairs=0,aabbCandidatePairs=0,nonAdjacentIntersections=0;
+  const intersectionWitnesses=[];
+  for(let i=0;i<triangles.length;i++){
+   for(let j=i+1;j<triangles.length;j++){
+    const faceA=faces[i],faceB=faces[j];
+    if(faceA.some(vertexId=>faceB.includes(vertexId)))continue;
+    nonAdjacentFacePairs++;
+    const first=triangles[i],second=triangles[j];
+    if([0,1,2].some(axis=>first.max[axis]<second.min[axis]-1e-10||
+      second.max[axis]<first.min[axis]-1e-10))continue;
+    aabbCandidatePairs++;
+    if(trianglePairMayIntersect(first,second)){
+     nonAdjacentIntersections++;
+     intersectionWitnesses.push([i,j]);
+    }
+   }
+  }
+  assert.equal(uniqueFaces.size,500,
+   'All 500 source triangles must remain unique after coordinate welding on '+side+'.');
+  assert.equal(nonAdjacentFacePairs,121592,
+   'All 121,592 non-vertex-adjacent source triangle pairs must be evaluated on '+side+'.');
+  assert.equal(aabbCandidatePairs,317,
+   'The pinned tibia source geometry must retain the 317 broad-phase intersection candidates on '+side+'.');
+  assert.equal(nonAdjacentIntersections,0,
+   'No non-vertex-adjacent triangle pair may intersect on '+side+'. Witnesses: '+JSON.stringify(intersectionWitnesses));
+  assert.ok(Math.abs(signedVolume)>3e-4&&Math.abs(signedVolume)<3.2e-4,
+   'The consistently wound closed tibia must enclose a finite source-frame volume on '+side+'.');
+  return {
+   side,vertices:vertices.length,triangles:faces.length,duplicateFaces:faces.length-uniqueFaces.size,
+   degenerateTriangles:0,minTriangleAreaM2:Math.min(...areas),
+   surfaceAreaM2:areas.reduce((sum,value)=>sum+value,0),
+   minimumTriangleAngleDegrees:Math.min(...minimumAngles),
+   maximumEdgeLengthRatio:Math.max(...edgeLengthRatios),
+   signedVolumeM3:signedVolume,absoluteVolumeM3:Math.abs(signedVolume),
+   nonAdjacentFacePairs,axisAlignedBoxCandidates:aabbCandidatePairs,
+   nonAdjacentTriangleIntersections:nonAdjacentIntersections,
+   intersectionTest:'3D separating-axis projections; triangle vertex-sharing pairs excluded'
+  };
+ }
+ const tibiaSurfaceQualitySummary=[
+  auditTibiaSurfaceQuality('left'),
+  auditTibiaSurfaceQuality('right')
+ ];
+ assert.ok(tibiaSurfaceQualitySummary[0].signedVolumeM3*tibiaSurfaceQualitySummary[1].signedVolumeM3<0,
+  'The exact bilateral mirror-derived tibia pair must retain opposite signed-volume parity in the common source frame.');
+ assert.ok(Math.abs(tibiaSurfaceQualitySummary[0].absoluteVolumeM3-tibiaSurfaceQualitySummary[1].absoluteVolumeM3)<=1e-10,
+  'The bilateral mirror-derived tibiae must have matching absolute enclosed volumes.');
+ console.log('PASS Tibia surface quality and non-adjacent self-intersection audit: '+JSON.stringify(tibiaSurfaceQualitySummary));
  const component3Summary=[['left',component3Left],['right',component3Right]].map(([side,component])=>({
   side,componentIndex:component.componentIndex,edgeCount:component.edgeCount,
   boundaryIncidentTriangleCount:component.boundaryIncidentTriangleCount,
