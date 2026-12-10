@@ -57,7 +57,7 @@ assert.deepEqual(
   [...moduleCategoryAssignments,'system-center'].sort(),
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
-assert.ok(doc.includes('11 dynamisch zugeordneten IDs'));
+assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
 assert.ok(doc.includes('91 Laufzeit-Platzierungen / 91 Registry-Apps / 0 unzugeordnete Registry-Apps'));
 
 const records = triage.records;
