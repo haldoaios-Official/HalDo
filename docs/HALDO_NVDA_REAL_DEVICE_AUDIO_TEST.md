@@ -13,7 +13,7 @@ Das ist eine dokumentierte menschliche Hörprüfung, keine automatische akustisc
 - Windows 10 oder Windows 11 mit funktionierendem Lautsprecher oder Kopfhörer.
 - Node.js 22 oder neuer.
 - Internetzugang, falls NVDA noch nicht im lokalen Testcache liegt.
-- Repository auf dem PR-Branch fix/accessibility-form-fields.
+- Repository auf dem PR-Branch fix/accessibility-and-launch-routes-current-main-20261210.
 - Playwright im Repository installiert.
 
 ## Ausführung
@@ -54,4 +54,4 @@ Das ZIP bitte nach dem Test als Datei in der PR-Diskussion oder im Chat bereitst
 
 ## Freigaberegel
 
-PR #116 bleibt Draft und ungemergt, bis das echte Windows-Audiogerät alle sechs Ansagen hörbar bestätigt hat und danach die gesamte PR-Freigabeprüfung erneut erfolgreich durchlaufen wurde. Kein halbfertiger Release und keine Änderung an main oder GitHub Pages durch diesen Test.
+PR #126 bleibt Draft und ungemergt, bis das echte Windows-Audiogerät alle sechs Ansagen hörbar bestätigt hat und danach die gesamte PR-Freigabeprüfung erneut erfolgreich durchlaufen wurde. Kein halbfertiger Release und keine Änderung an main oder GitHub Pages durch diesen Test.
