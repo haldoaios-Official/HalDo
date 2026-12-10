@@ -16,6 +16,7 @@ on:
       - 'index.html'
       - 'js/haldo-experience-system.js'
       - 'scripts/test-experience-system-browser.mjs'
+      - 'scripts/test-accessibility-form-fields.mjs'
       - 'docs/HALDO_EXPERIENCE_SYSTEM.md'
       - '.github/workflows/validate-experience-system.yml'
 
