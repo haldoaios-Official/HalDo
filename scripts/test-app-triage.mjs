@@ -43,7 +43,7 @@ const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistry
 assert.equal(categoryById.size, 123, 'The live A-Z map must contain 123 unique configured IDs.');
 assert.equal(missingRegistryIds.length, 43);
 assert.ok(doc.includes('123 eindeutige konfigurierte IDs'));
-assert.ok(doc.includes('43 IDs fehlen'));
+assert.ok(doc.includes('43 IDs in der Live-Registry'));
 assert.ok(doc.includes('11 Registry-IDs'));
 const registryWithoutCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
 assert.equal(registryWithoutCategoryIds.length, 11, 'Every unassigned live registry app must remain visible in the audit.');
