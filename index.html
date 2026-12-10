@@ -1209,45 +1209,88 @@ HalDo.Chat = (() => {
       </div>
     `;
     const id = HalDo.Win.open('🤖 HalDo AI', html, { w: 400, h: 560 });
+    const win = document.getElementById(id);
+    if (!win) {
+      HalDo.Toast.show('HalDo Chat-Fenster konnte nicht geöffnet werden.', 2500, 'error');
+      return id;
+    }
+
+    /* Alle Steuerelemente gehören zu genau diesem Fenster.
+       Keine globale ID-Suche und keine verzögerte 100-ms-Initialisierung. */
+    const c = win.querySelector('#avatar-canvas');
+    const log = win.querySelector('#chat-log');
+    const input = win.querySelector('#chat-input');
+    const send = win.querySelector('#chat-send');
+    const mic = win.querySelector('#chat-mic');
+    if (!log || !input || !send || !mic) {
+      console.error('[HalDo Chat] Fensterstruktur unvollständig.', { id: id });
+      HalDo.Toast.show('HalDo Chat konnte seine Bedienelemente nicht initialisieren.', 3000, 'error');
+      return id;
+    }
+
+    if (c && HalDo.Avatar && typeof HalDo.Avatar.init === 'function') {
+      HalDo.Avatar.init(c);
+    }
+
+    const addMsg = (text, who) => {
+      if (!log.isConnected) return false;
+      const m = document.createElement('div');
+      m.className = 'msg ' + who;
+      m.textContent = String(text == null ? '' : text);
+      log.appendChild(m);
+      log.scrollTop = log.scrollHeight;
+      return true;
+    };
+
+    const handleSend = () => {
+      const t = input.value.trim();
+      if (!t || !log.isConnected) return false;
+      addMsg(t, 'user');
+      input.value = '';
+      HalDo.Sound.play('chat');
+      setTimeout(() => {
+        if (!log.isConnected) return;
+        const r = reply(t);
+        addMsg(r, 'ai');
+        speak(r);
+      }, 400);
+      return true;
+    };
+
+    addMsg('Hallo Bruder! Ich bin HalDo AI. Sag "Hi HalDo", "Hey HalDo" oder frag mich was. 🦚', 'ai');
     setTimeout(() => {
-      const c = document.getElementById('avatar-canvas');
-      if (c) HalDo.Avatar.init(c);
-      const log = document.getElementById('chat-log');
-      const input = document.getElementById('chat-input');
-      const send = document.getElementById('chat-send');
-      const mic = document.getElementById('chat-mic');
-      const addMsg = (text, who) => {
-        const m = document.createElement('div');
-        m.className = 'msg ' + who;
-        m.textContent = text;
-        log.appendChild(m);
-        log.scrollTop = log.scrollHeight;
-      };
-      addMsg('Hallo Bruder! Ich bin HalDo AI. Sag "Hi HalDo", "Hey HalDo" oder frag mich was. 🦚', 'ai');
-      setTimeout(() => speak('Hallo Bruder. Ich bin HalDo AI. Wie kann ich dir helfen?'), 400);
-      const handleSend = () => {
-        const t = input.value.trim();
-        if (!t) return;
-        addMsg(t, 'user');
-        input.value = '';
-        HalDo.Sound.play('chat');
-        setTimeout(() => {
-          const r = reply(t);
-          addMsg(r, 'ai');
-          speak(r);
-        }, 400);
-      };
-      send.addEventListener('click', handleSend);
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') handleSend(); });
-      // Speech Recognition
-      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const rec = new SR();
-        rec.lang = 'de-DE'; rec.continuous = false; rec.interimResults = false;
-        rec.onresult = e => { input.value = e.results[0][0].transcript; handleSend(); };
-        mic.addEventListener('click', () => { try { rec.start(); HalDo.Avatar.setState('listening'); HalDo.Toast.show('🎤 Höre zu…', 1500, 'tap'); } catch(e) {} });
+      if (log.isConnected) speak('Hallo Bruder. Ich bin HalDo AI. Wie kann ich dir helfen?');
+    }, 400);
+    send.addEventListener('click', handleSend);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSend();
       }
-    }, 100);
+    });
+
+    // Speech Recognition bleibt Teil des bestehenden Chat-Eingangs.
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const rec = new SR();
+      rec.lang = 'de-DE';
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.onresult = e => {
+        input.value = e.results[0][0].transcript;
+        handleSend();
+      };
+      mic.addEventListener('click', () => {
+        try {
+          rec.start();
+          HalDo.Avatar.setState('listening');
+          HalDo.Toast.show('🎤 Höre zu…', 1500, 'tap');
+        } catch(e) {
+          HalDo.Toast.show('Mikrofon konnte nicht gestartet werden.', 2500, 'error');
+        }
+      });
+    }
+    return id;
   };
   return { open, speak };
 })();
