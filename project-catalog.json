@@ -5685,7 +5685,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5995
+      "size": 6125
     },
     {
       "path": "scripts/test-canonical-app-folder-paths.mjs",
