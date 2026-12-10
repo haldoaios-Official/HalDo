@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const routePath=pathname.startsWith('/apps/')?'/HalDo'+pathname:pathname;
+    const file=path.resolve(ROOT,'.'+routePath);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const errors=[];
+const checks=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
+async function dismissWelcome(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const primary=welcome.locator('.h161-button').first();
+    if(await primary.count()&&await primary.isVisible().catch(()=>false)){
+      await primary.click({timeout:10000});
+      await welcome.waitFor({state:'detached',timeout:10000});
+    }
+  }
+}
+
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win&&window.HalDo.LivingAvatar),null,{timeout:30000});
+  await dismissWelcome(page);
+  await page.waitForTimeout(100);
+  pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
+
+  assert.equal(await page.locator('#haldo-display-trigger').count(),1);
+  assert.equal(await page.locator('#haldo-living-trigger').count(),1);
+  const portrait=page.locator('#haldo-living-trigger img');
+  await portrait.evaluate(image=>image.decode());
+  const portraitInfo=await portrait.evaluate(image=>({path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight}));
+  assert.equal(portraitInfo.path,'/logo.png');
+  assert.ok(portraitInfo.width>0&&portraitInfo.height>0);
+  pass('Die persönliche HalDo-Schaltfläche verwendet das echte, unveränderte logo.png.');
+
+  await page.locator('#haldo-display-trigger').click();
+  const panel=page.locator('#haldo-display-overlay');
+  await panel.waitFor({state:'visible'});
+  assert.equal(await panel.locator('[data-haldo-style-choice]').count(),7);
+  assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
+  pass('Das Display Studio zeigt sieben Stilvarianten und sechs HalDo-Identitätsrollen.');
+
+  for(const style of ['aurora','studio','gold','cyborg','minimal','light','cosmos']){
+    await panel.locator('[data-haldo-style-choice="'+style+'"]').click();
+    assert.equal(await page.locator('body').getAttribute('data-haldo-style'),style);
+    assert.equal(await panel.locator('[data-haldo-style-choice="'+style+'"]').getAttribute('aria-pressed'),'true');
+  }
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).style),'cosmos');
+  pass('Alle sieben Stile schalten tatsächlich um, markieren die Auswahl und speichern sie lokal.');
+
+  await panel.locator('[data-haldo-density-choice="compact"]').click();
+  const compactBars=await page.evaluate(()=>({
+    top:document.getElementById('topbar').getBoundingClientRect().height,
+    bottom:document.getElementById('bottombar').getBoundingClientRect().height
+  }));
+  assert.ok(compactBars.top<=53,'Compact topbar should be 52px before safe-area insets.');
+  assert.ok(compactBars.bottom<=59,'Compact bottombar should be 58px before safe-area insets.');
+  await panel.locator('[data-haldo-density-choice="comfortable"]').click();
+  const comfortableBars=await page.evaluate(()=>({
+    top:document.getElementById('topbar').getBoundingClientRect().height,
+    bottom:document.getElementById('bottombar').getBoundingClientRect().height
+  }));
+  assert.ok(comfortableBars.top>compactBars.top);
+  assert.ok(comfortableBars.bottom>compactBars.bottom);
+  await panel.locator('[data-haldo-density-choice="compact"]').click();
+  await panel.locator('[data-haldo-window-fill-choice="roomy"]').click();
+  pass('Kompakte und komfortable Leisten sind messbar umschaltbar; die kompakte Einstellung gibt Arbeitsfläche zurück.');
+
+  const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
+  const win=page.locator('#'+testWindowId);
+  await win.waitFor({state:'visible'});
+  const maxButton=win.locator('[data-haldo-window-maximize]');
+  await maxButton.waitFor({state:'visible'});
+  let rect=await win.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    const top=document.getElementById('topbar').getBoundingClientRect();
+    const bottom=document.getElementById('bottombar').getBoundingClientRect();
+    return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top};
+  });
+  assert.ok(rect.y>=rect.barTop,'A new app window must start below the actual top bar.');
+  assert.ok(rect.bottom<=rect.bottomBarTop,'A new app window must end above the actual bottom bar.');
+  assert.ok(rect.height>650,'Roomy desktop windows should use most of the available vertical work area.');
+  await maxButton.click();
+  rect=await win.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    const top=document.getElementById('topbar').getBoundingClientRect();
+    const bottom=document.getElementById('bottombar').getBoundingClientRect();
+    return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,barTop:top.bottom,bottomBarTop:bottom.top};
+  });
+  assert.ok(rect.x<=9&&rect.y>=rect.barTop&&rect.bottom<=rect.bottomBarTop);
+  assert.ok(rect.width>=1400,'Maximized desktop window should use the available width.');
+  await maxButton.click();
+  assert.equal(await win.getAttribute('data-haldo-maximized'),null);
+  pass('Neue Fenster nutzen die echte Arbeitsfläche; Maximieren und Wiederherstellen funktionieren.');
+
+  await page.locator('#haldo-display-overlay [data-haldo-display-close]').click();
+  await page.locator('#haldo-living-trigger').click();
+  const avatarRoot=page.locator('[data-avatar-persona-root]').last();
+  await avatarRoot.waitFor({state:'visible',timeout:10000});
+  const avatarPhoto=avatarRoot.locator('[data-avatar-photo]');
+  await avatarPhoto.evaluate(image=>image.decode());
+  const avatarInfo=await avatarPhoto.evaluate(image=>({path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight}));
+  assert.equal(avatarInfo.path,'/logo.png');
+  assert.ok(avatarInfo.width>0&&avatarInfo.height>0);
+  pass('Der Live-Avatar-Button öffnet die vorhandene Avatar-Engine mit demselben Originalporträt.');
+
+  await page.evaluate(()=>window.HalDo.Win.close(document.querySelector('#winLayer .window[data-app="experience-layout-test"]')?.id||''));
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(150);
+  rect=await avatarRoot.evaluate(node=>{
+    const win=node.closest('.window');
+    const r=win.getBoundingClientRect();
+    const top=document.getElementById('topbar').getBoundingClientRect();
+    const bottom=document.getElementById('bottombar').getBoundingClientRect();
+    return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom,topBarBottom:top.bottom,bottomBarTop:bottom.top};
+  });
+  assert.ok(rect.x>=0&&rect.right<=391,'Mobile windows must stay inside the viewport.');
+  assert.ok(rect.width>=370,'A narrow display should use almost the full available width.');
+  assert.ok(rect.y>=rect.topBarBottom,'Mobile windows must not overlap the top controls.');
+  assert.ok(rect.bottom<=rect.bottomBarTop,'Mobile windows must not hide behind the bottom controls.');
+  pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an und bleibt zwischen beiden Leisten.');
+
+  await page.locator('#haldo-display-trigger').click();
+  assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
+  await page.keyboard.press('Control+Shift+D');
+  assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
+  pass('Display Studio lässt sich per Escape schließen und mit Strg+Umschalt+D wieder öffnen.');
+
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience),null,{timeout:30000});
+  await dismissWelcome(page);
+  assert.equal(await page.locator('body').getAttribute('data-haldo-style'),'cosmos');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-density'),'compact');
+  pass('Stil und Leistenmodus bleiben nach einem vollständigen Seitenneustart erhalten.');
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
+  console.log('HalDo Experience System Chromium: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
