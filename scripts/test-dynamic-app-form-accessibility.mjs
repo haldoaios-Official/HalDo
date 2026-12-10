@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { chromium } from 'playwright';
+
+const ROOT=process.cwd();
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const routePath=pathname.startsWith('/apps/')?'/HalDo'+pathname:pathname;
+    const file=path.resolve(ROOT,'.'+routePath);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser;
+const checks=[];
+const errors=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
+async function dismissWelcome(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const primary=welcome.locator('.h161-button').first();
+    if(await primary.count()&&await primary.isVisible().catch(()=>false)){
+      await primary.click({timeout:10000});
+      await welcome.waitFor({state:'detached',timeout:10000});
+    }
+  }
+}
+async function launch(page,appId,selector){
+  await page.evaluate(id=>{
+    if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
+    window.HalDo.Launch({id:id,n:'HalDo '+id});
+  },appId);
+  const target=page.locator(selector).first();
+  await target.waitFor({state:'visible',timeout:15000});
+  await page.waitForFunction(sel=>{
+    const f=document.querySelector(sel);
+    if(!f)return false;
+    const win=f.closest('.window,.win-pro');
+    return !!(win&&win.id);
+  },selector,{timeout:10000});
+  const windowId=await target.evaluate(el=>el.closest('.window,.win-pro').id);
+  return page.locator('#'+windowId);
+}
+async function audit(win,name){
+  const state=await win.evaluate(root=>{
+    const fields=[...root.querySelectorAll('input,select,textarea')];
+    const visible=fields.filter(field=>field.type!=='hidden'&&!field.hidden&&!field.closest('[hidden]'));
+    const ids=fields.map(field=>field.id);
+    const describe=field=>{
+      const labels=Array.from(field.labels||[]).map(label=>(label.innerText||label.textContent||'').replace(/\s+/g,' ').trim()).filter(Boolean);
+      const labelledBy=(field.getAttribute('aria-labelledby')||'').split(/\s+/).filter(Boolean).map(id=>document.getElementById(id)?.textContent?.trim()||'').filter(Boolean);
+      return labels.join(' ')||labelledBy.join(' ')||field.getAttribute('aria-label')||'';
+    };
+    return {
+      count:fields.length,
+      visibleCount:visible.length,
+      missingId:fields.filter(field=>!field.id).map(field=>field.outerHTML.slice(0,160)),
+      duplicates:ids.filter((id,index)=>ids.indexOf(id)!==index),
+      unnamed:visible.filter(field=>!describe(field)).map(field=>field.outerHTML.slice(0,160)),
+      weakNames:visible.filter(field=>/^(setting|input|select|textarea|text|checkbox|radio|file|number)(\s|$)/i.test(describe(field))).map(field=>({name:describe(field),html:field.outerHTML.slice(0,160)})),
+      autocomplete:visible.map(field=>({name:describe(field),type:field.type||field.tagName.toLowerCase(),autocomplete:field.getAttribute('autocomplete')||''}))
+    };
+  });
+  console.log(name+' form audit: '+JSON.stringify(state));
+  assert.equal(state.missingId.length,0,name+': every control must have a unique ID.');
+  assert.deepEqual(state.duplicates,[],name+': duplicate control IDs are not allowed.');
+  assert.equal(state.unnamed.length,0,name+': visible controls need a programmatic accessible name.');
+  assert.equal(state.weakNames.length,0,name+': generic fallback names are not meaningful screenreader labels.');
+  pass(name+': echte geöffnete Formularfelder besitzen eindeutige IDs und aussagekräftige zugängliche Namen.');
+  return state;
+}
+async function closeWindow(page,win){
+  const id=await win.getAttribute('id');
+  await page.evaluate(windowId=>window.HalDo.Win.close(windowId),id);
+  await page.waitForTimeout(100);
+}
+async function mobileLayout(page,appId,selector,name){
+  const win=await launch(page,appId,selector);
+  await page.waitForTimeout(100);
+  const geometry=await win.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    const root=node.querySelector('.hdx-root,.hdp154-root,.hv158');
+    return {
+      x:r.x,right:r.right,width:r.width,
+      rootClient:root?.clientWidth||0,
+      rootScroll:root?.scrollWidth||0,
+      viewport:document.documentElement.clientWidth
+    };
+  });
+  console.log(name+' mobile geometry: '+JSON.stringify(geometry));
+  assert.ok(geometry.x>=-1&&geometry.right<=geometry.viewport+1,name+': window must remain inside mobile viewport.');
+  assert.ok(geometry.rootScroll<=geometry.rootClient+4,name+': app content must not create horizontal overflow.');
+  pass(name+': 390px mobile window and app content fit the viewport.');
+  await closeWindow(page,win);
+}
+try{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const address=server.address();
+  browser=await chromium.launch({headless:true});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.Arztbuch&&window.HalDo.EmailPro&&window.HalDo.ChatPro&&window.HalDo.PhonePro&&window.HalDo.MasterSettings&&window.HalDo.LanguageVoiceStudio),null,{timeout:30000});
+  await dismissWelcome(page);
+
+  // Arztbuch: use the real launcher and inspect the locked AES-GCM vault form.
+  const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
+  const arztAudit=await audit(arzt,'Arztbuch');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="pass"]').getAttribute('autocomplete'),'current-password');
+  assert.equal(await arzt.locator('[data-ab-unlock-form] input[name="confirm"]').getAttribute('autocomplete'),'new-password');
+  assert.equal(await arzt.getByLabel(/Passphrase/).count(),2,'Both passphrase fields must have explicit labels.');
+  assert.equal(await arzt.getByLabel('Verschlüsselte Sicherung auswählen').count(),1,'The encrypted backup file input must have a visible label.');
+  assert.ok(arztAudit.visibleCount>=3,'The locked vault screen must expose its real form controls.');
+  pass('Arztbuch: Tresor-Passphrase, Wiederholung und Importdatei sind beschriftet; current-password/new-password-Autofill-Tokens stimmen.');
+  await closeWindow(page,arzt);
+
+  // E-Mail: create a local-only account profile and save a draft; never send mail.
+  const email=await launch(page,'email','[data-acc-email]');
+  await audit(email,'E-Mail Konten');
+  assert.equal(await email.getByLabel('E-Mail-Adresse').count(),1);
+  await email.locator('[data-acc-name]').fill('HalDo Accessibility Fixture');
+  await email.locator('[data-acc-email]').fill('a11y-fixture@example.invalid');
+  await email.locator('[data-action="add-account"]').click();
+  await email.getByText('a11y-fixture@example.invalid',{exact:true}).waitFor({state:'visible'});
+  await email.locator('[data-tab="inbox"]').click();
+  await email.locator('[data-action="compose"]').click();
+  await email.locator('[data-mail-to]').waitFor({state:'visible'});
+  await audit(email,'E-Mail Verfassen');
+  assert.equal(await email.getByLabel('An').count(),1);
+  await email.locator('[data-mail-to]').fill('recipient@example.invalid');
+  await email.locator('[data-mail-subject]').fill('HalDo Accessibility Draft');
+  await email.locator('[data-mail-body]').fill('Lokaler Testentwurf – nicht versenden.');
+  await email.locator('[data-action="save-draft"]').first().click();
+  await email.getByText('HalDo Accessibility Draft',{exact:true}).waitFor({state:'visible'});
+  assert.equal(await page.evaluate(()=>window.HalDoServices?.email?.send?true:false),false,'The fixture must not send email or require a mail backend.');
+  pass('E-Mail: Konto-Profil wird lokal gespeichert und ein Testentwurf lässt sich erstellen; kein Versand wird ausgelöst.');
+  await closeWindow(page,email);
+
+  // Chat: create a private fixture conversation; Enter sends only to local storage.
+  const chat=await launch(page,'chat-pro','[data-action="new-chat"]');
+  await page.evaluate(()=>{window.__haldoPromptFixture=['Accessibility Test Chat','privat'];window.prompt=()=>window.__haldoPromptFixture.shift()||'';});
+  await chat.locator('[data-action="new-chat"]').click();
+  await chat.locator('[data-chat-input]').waitFor({state:'visible'});
+  await audit(chat,'Chat');
+  assert.equal(await chat.getByLabel('Nachricht schreiben …').count(),1);
+  const consent=chat.getByLabel(/HalDo AI darf ausgewählte Chatnachrichten sehen/);
+  assert.equal(await consent.count(),1,'The AI privacy checkbox must retain its wrapping label.');
+  await chat.locator('[data-chat-input]').fill('HalDo Tastaturtest');
+  await chat.locator('[data-chat-input]').press('Enter');
+  await chat.getByText('HalDo Tastaturtest',{exact:true}).waitFor({state:'visible'});
+  await consent.check();
+  assert.equal(await consent.isChecked(),true);
+  await consent.uncheck();
+  assert.equal(await consent.isChecked(),false);
+  pass('Chat: Enter sendet eine lokale Nachricht; die Datenschutz-Freigabe bleibt mit ihrer Checkbox-Beschriftung bedienbar.');
+  await closeWindow(page,chat);
+
+  // Phone: test the actual dial field and the non-secret SIP profile form.
+  const phone=await launch(page,'phone','[data-phone-number]');
+  await audit(phone,'Telefon Wählfeld');
+  assert.equal(await phone.getByLabel('Telefonnummer oder SIP-Adresse').count(),1);
+  await phone.locator('[data-phone-tab="setup"]').click();
+  await audit(phone,'Telefon SIP-Einrichtung');
+  assert.equal(await phone.getByLabel('SIP-Server / Domain').count(),1);
+  await phone.locator('[data-sip-server]').fill('sip.example.invalid');
+  await phone.locator('[data-sip-user]').fill('a11y-test-user');
+  await phone.locator('[data-sip-name]').fill('HalDo Testgerät');
+  await phone.locator('[data-sip-save]').click();
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('master150_sip_server','')),'sip.example.invalid');
+  pass('Telefon: Wählfeld und SIP-Profil sind beschriftet; nicht geheime Verbindungsdaten werden lokal gespeichert.');
+  await closeWindow(page,phone);
+
+  // Settings: labels are now real <label for> relations; Space changes a toggle.
+  const settings=await launch(page,'settings','[data-setting]');
+  await audit(settings,'Einstellungen A–Z');
+  assert.equal(await settings.getByLabel('Anzeigename').count(),1);
+  assert.equal(await settings.getByLabel('Profil-E-Mail').count(),1);
+  const notificationGroup=settings.locator('details').filter({hasText:'B · Benachrichtigungen'});
+  await notificationGroup.locator('summary').click();
+  const toastToggle=settings.locator('[data-setting="B.Toast-Mitteilungen"]');
+  const before=await toastToggle.isChecked();
+  await toastToggle.focus();
+  await page.keyboard.press('Space');
+  assert.equal(await toastToggle.isChecked(),!before,'Space must toggle a focused settings checkbox.');
+  await page.keyboard.press('Space');
+  assert.equal(await toastToggle.isChecked(),before,'A second Space must restore the original setting.');
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('master150_settings_a_z_v1',{})['B.Toast-Mitteilungen']),before);
+  pass('Einstellungen: sichtbare Feldnamen sind echte Screenreader-Labels; Schalter funktionieren per Tastatur und speichern ihren Zustand.');
+  await closeWindow(page,settings);
+
+  // Language studio: test real labels and local voice preference persistence without microphone/TTS.
+  const voice=await launch(page,'language-voice','[data-hv-text]');
+  await audit(voice,'Sprachstudio');
+  assert.equal(await voice.getByLabel('Sprache').count(),1);
+  assert.equal(await voice.getByLabel('Dein Text').count(),1);
+  await voice.locator('[data-hv-text]').fill('HalDo Sprachstudio Tastatur- und Formularprüfung.');
+  await voice.locator('[data-hv-language]').selectOption('en-US');
+  await voice.locator('[data-hv-save]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_v158_voice_settings')||'{}').language),'en-US');
+  pass('Sprachstudio: Sprache/Text sind beschriftet; Sprachpräferenz wird lokal gespeichert, ohne Mikrofon oder externe Sprach-API zu starten.');
+  await closeWindow(page,voice);
+
+  // Mobile: open each real app at 390px and inspect its measured window/content bounds.
+  await page.setViewportSize({width:390,height:844});
+  await mobileLayout(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]','Arztbuch');
+  await mobileLayout(page,'email','[data-acc-email]','E-Mail');
+  await mobileLayout(page,'chat-pro','[data-action="new-chat"]','Chat');
+  await mobileLayout(page,'phone','[data-phone-number]','Telefon');
+  await mobileLayout(page,'settings','[data-setting]','Einstellungen');
+  await mobileLayout(page,'language-voice','[data-hv-text]','Sprachstudio');
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Fehler während der sechs App-Formularprüfungen.');
+  console.log('HalDo Dynamic App Accessibility Chromium: '+checks.length+'/'+checks.length+' checks passed.');
+}finally{
+  if(browser)await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+}
