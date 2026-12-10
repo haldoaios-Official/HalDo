@@ -162,13 +162,13 @@ try {
   await registeredAppStore.waitFor();
   assert.equal(await registeredAppStore.locator('button[data-launch="app-registry"]').count(),1,
     'The existing AppStore registry entry must have a real launch action.');
-  await center.locator('[data-product-scope]').selectOption('planned');
+  await center.locator('[data-product-scope-filter]').selectOption('planned');
   assert.equal(await center.locator('.hsc-product-card').count(),43);
-  await center.locator('[data-product-scope]').selectOption('startable');
+  await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
   assert.ok(startableCount>0&&startableCount<=91,
     'The startable filter must show only registered apps with an evidenced route.');
-  await center.locator('[data-product-scope]').selectOption('all');
+  await center.locator('[data-product-scope-filter]').selectOption('all');
   await center.locator('[data-product-search]').fill('job-search');
   assert.equal(await center.locator('.hsc-product-card').count(),1);
   assert.equal(await center.locator('.hsc-product-card').getAttribute('data-product-id'),'job-search');
