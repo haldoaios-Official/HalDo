@@ -275,26 +275,53 @@
     if (win.dataset.haldoMaximized === "true") {
       var saved = null;
       try { saved = JSON.parse(win.dataset.haldoNormalRect || "null"); } catch (error) {}
-      if (saved) setRect(win, saved); else fitWindow(win, false);
+      if (saved) setRect(win, saved);
+      else fitWindow(win, false);
       delete win.dataset.haldoMaximized;
-      if (button) { button.textContent = "□"; button.title = "Maximieren"; button.setAttribute("aria-label", "Fenster maximieren"); }
+      win.classList.remove("maximized");
+      if (button) {
+        button.textContent = win.classList.contains("win-pro") ? "⛶" : "□";
+        button.title = "Maximieren";
+        button.setAttribute("aria-label", "Fenster maximieren");
+      }
     } else {
       var rect = win.getBoundingClientRect();
       win.dataset.haldoNormalRect = JSON.stringify({ left: rect.left, top: rect.top, width: rect.width, height: rect.height });
       fitWindow(win, true);
-      if (button) { button.textContent = "❐"; button.title = "Wiederherstellen"; button.setAttribute("aria-label", "Fenster wiederherstellen"); }
+      win.classList.add("maximized");
+      if (button) {
+        button.textContent = "❐";
+        button.title = "Wiederherstellen";
+        button.setAttribute("aria-label", "Fenster wiederherstellen");
+      }
     }
   }
   function decorateWindow(win) {
-    if (!win || win.dataset.haldoExperienceDecorated === "true" || !win.classList || !win.classList.contains("window")) return;
+    if (!win || win.dataset.haldoExperienceDecorated === "true" || !win.classList ||
+        !(win.classList.contains("window") || win.classList.contains("win-pro"))) return;
     win.dataset.haldoExperienceDecorated = "true";
-    var header = win.querySelector(".win-header");
-    var closeButton = win.querySelector('[data-act="close"]');
-    if (header && !header.querySelector("[data-haldo-window-maximize]")) {
+    var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    var closeButton = win.querySelector('[data-act="close"], .wc-close');
+    var maxButton = win.querySelector('[data-act="max"], .wc-max, [data-haldo-window-maximize]');
+    if (maxButton) {
+      maxButton.setAttribute("data-haldo-window-maximize", "");
+      maxButton.setAttribute("aria-label", "Fenster maximieren");
+      maxButton.addEventListener("mousedown", function (event) { event.stopPropagation(); });
+      maxButton.addEventListener("touchstart", function (event) { event.stopPropagation(); }, { passive: true });
+      maxButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        event.stopPropagation();
+        toggleMaximize(win, maxButton);
+      }, true);
+    } else if (header) {
       var button = document.createElement("button");
-      button.type = "button"; button.className = "win-btn";
+      button.type = "button";
+      button.className = win.classList.contains("win-pro") ? "wc-btn" : "win-btn";
       button.setAttribute("data-haldo-window-maximize", "");
-      button.setAttribute("aria-label", "Fenster maximieren"); button.title = "Maximieren"; button.textContent = "□";
+      button.setAttribute("aria-label", "Fenster maximieren");
+      button.title = "Maximieren";
+      button.textContent = "□";
       button.addEventListener("mousedown", function (event) { event.stopPropagation(); });
       button.addEventListener("touchstart", function (event) { event.stopPropagation(); }, { passive: true });
       button.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); toggleMaximize(win, button); });
@@ -307,14 +334,14 @@
     var layer = document.getElementById("winLayer");
     if (!layer || layer.dataset.haldoExperienceObserved === "true") return;
     layer.dataset.haldoExperienceObserved = "true";
-    layer.querySelectorAll(".window").forEach(decorateWindow);
+    layer.querySelectorAll(".window, .win-pro").forEach(decorateWindow);
     if (window.MutationObserver) {
       var observer = new MutationObserver(function (records) {
         records.forEach(function (record) {
           (record.addedNodes || []).forEach(function (node) {
             if (node.nodeType !== 1) return;
-            if (node.matches && node.matches(".window")) decorateWindow(node);
-            if (node.querySelectorAll) node.querySelectorAll(".window").forEach(decorateWindow);
+            if (node.matches && node.matches(".window, .win-pro")) decorateWindow(node);
+            if (node.querySelectorAll) node.querySelectorAll(".window, .win-pro").forEach(decorateWindow);
           });
         });
       });
@@ -324,7 +351,7 @@
   function reflowWindows() {
     var layer = document.getElementById("winLayer");
     if (!layer) return;
-    layer.querySelectorAll(".window").forEach(function (win) {
+    layer.querySelectorAll(".window, .win-pro").forEach(function (win) {
       if (win.dataset.haldoMaximized === "true") fitWindow(win, true);
       else fitWindow(win, false);
     });
@@ -333,7 +360,7 @@
     var layer = document.getElementById("winLayer");
     if (!layer) return;
     var area = workspace();
-    layer.querySelectorAll(".window").forEach(function (win) {
+    layer.querySelectorAll(".window, .win-pro").forEach(function (win) {
       if (win.dataset.haldoMaximized === "true") return;
       var rect = win.getBoundingClientRect();
       var maxLeft = Math.max(8, area.width - rect.width - 8);
@@ -341,11 +368,11 @@
       var left = Math.min(maxLeft, Math.max(8, rect.left));
       var top = Math.min(maxTop, Math.max(area.top, rect.top));
       if (Math.abs(left - rect.left) > 1 || Math.abs(top - rect.top) > 1) {
-        win.style.left = Math.round(left) + "px"; win.style.top = Math.round(top) + "px";
+        win.style.left = Math.round(left) + "px";
+        win.style.top = Math.round(top) + "px";
       }
     });
   }
-
   function installTopbarButtons() {
     var actions = document.getElementById("topbar-actions");
     if (!actions) return;
