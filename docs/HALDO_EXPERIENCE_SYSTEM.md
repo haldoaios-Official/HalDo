@@ -2,7 +2,7 @@
 
 ## Zweck
 
-Das HalDo Experience System vereinheitlicht die visuelle Darstellung der Haupt-Shell und ihrer App-Fenster. Es ergänzt die bestehenden App- und Theme-Engines, statt parallel dazu ein zweites Fenstersystem oder ein zweites Farb-Theme-System aufzubauen.
+Das HalDo Experience System vereinheitlicht die visuelle Darstellung der Haupt-Shell und der tatsächlich aktiven Win-Pro-Fenster (`.win-pro`, `.win-header-pro`, `.win-body-pro`). Es ergänzt die bestehenden App- und Theme-Engines, statt parallel dazu ein zweites Fenstersystem oder ein zweites Farb-Theme-System aufzubauen. Die vorhandenen acht Resize-Griffe und das Minimierungs-Dock bleiben erhalten.
 
 ## Bedienbare Layout-Stile
 
@@ -22,7 +22,7 @@ Die vorhandene Theme Engine bleibt verfügbar. Die neuen Layout-Stile regeln zus
 
 Die Leisten können zwischen **Kompakt** und **Komfort** umgeschaltet werden. Kompakt verwendet 52 px für die obere Kernleiste und 58 px für die untere Kernleiste; die Safe-Area des Geräts wird zusätzlich berücksichtigt. Komfort verwendet 56 px und 66 px.
 
-Neue App-Fenster werden anhand der gemessenen Leistenpositionen und des sichtbaren Viewports positioniert. Die Standardgröße nutzt auf großen Displays einen großen Anteil der verfügbaren Höhe. Auf schmalen Displays werden Fenster auf die Arbeitsfläche zwischen oberer und unterer Leiste angepasst. Ein Maximieren-/Wiederherstellen-Knopf wird den bestehenden Fenstertitelleisten ergänzt.
+Neue App-Fenster werden anhand der gemessenen Leistenpositionen und des sichtbaren Viewports positioniert. Der Adapter arbeitet mit dem zuletzt im Hauptdokument gesetzten Win-Pro-Manager, nicht nur mit einer älteren `.window`-Variante. Die Standardgröße nutzt auf großen Displays einen großen Anteil der verfügbaren Höhe. Auf schmalen Displays werden Fenster auf die Arbeitsfläche zwischen oberer und unterer Leiste angepasst. Ein Maximieren-/Wiederherstellen-Knopf wird den bestehenden Fenstertitelleisten ergänzt.
 
 ## Living Companion
 
