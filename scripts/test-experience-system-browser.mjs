@@ -124,7 +124,7 @@ try{
     wrapped:Boolean(window.HalDo.Win.open.__haldoExperienceWrapped),
     observed:document.getElementById('winLayer').dataset.haldoExperienceObserved,
     topbar:Boolean(document.getElementById('haldo-display-trigger')),
-    css:Boolean(document.getElementById('haldo-experience-system-styles'))
+    css:Boolean(document.getElementById('haldo-experience-system-styles-v1'))
   }));
   console.log('Experience adapter state: '+JSON.stringify(adapterState));
   assert.equal(adapterState.wrapped,true,'The existing HalDo window launcher must be wrapped before app launch.');
@@ -203,10 +203,16 @@ try{
     const bottom=document.getElementById('bottombar').getBoundingClientRect();
     return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom,topBarBottom:top.bottom,bottomBarTop:bottom.top};
   });
-  assert.ok(rect.x>=0&&rect.right<=391,'Mobile windows must stay inside the viewport.');
-  assert.ok(rect.width>=370,'A narrow display should use almost the full available width.');
-  assert.ok(rect.y>=rect.topBarBottom,'Mobile windows must not overlap the top controls.');
-  assert.ok(rect.bottom<=rect.bottomBarTop,'Mobile windows must not hide behind the bottom controls.');
+  console.log('Mobile avatar window geometry: '+JSON.stringify(await page.evaluate(()=>({
+    viewport:{innerWidth:window.innerWidth,innerHeight:window.innerHeight,clientWidth:document.documentElement.clientWidth,clientHeight:document.documentElement.clientHeight},
+    layer:(()=>{const r=document.getElementById('winLayer').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})(),
+    bars:{top:document.getElementById('topbar').getBoundingClientRect().toJSON(),bottom:document.getElementById('bottombar').getBoundingClientRect().toJSON()},
+    window:(()=>{const r=document.querySelector('[data-avatar-persona-root]').closest('.window, .win-pro').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};})()
+  }))));
+  assert.ok(rect.x>=0&&rect.right<=391,'Mobile windows must stay inside the viewport: '+JSON.stringify(rect));
+  assert.ok(rect.width>=370,'A narrow display should use almost the full available width: '+JSON.stringify(rect));
+  assert.ok(rect.y>=rect.topBarBottom,'Mobile windows must not overlap the top controls: '+JSON.stringify(rect));
+  assert.ok(rect.bottom<=rect.bottomBarTop,'Mobile windows must not hide behind the bottom controls: '+JSON.stringify(rect));
   pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an und bleibt zwischen beiden Leisten.');
 
   await page.locator('#haldo-display-trigger').click();
