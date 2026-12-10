@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+import { createReadStream } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright';
+
+if(process.platform!=='win32')throw new Error('The NVDA speech-session test must run on Windows.');
+const ROOT=process.cwd();
+const reader=path.join(ROOT,'scripts','read-nvda-speech-viewer.ps1');
+const output=path.join(ROOT,'artifacts','nvda-screenreader-speech.log');
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+const server=http.createServer(async(req,res)=>{
+  try{
+    const url=new URL(req.url||'/', 'http://127.0.0.1');
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    const routePath=pathname.startsWith('/apps/')?'/HalDo'+pathname:pathname;
+    const file=path.resolve(ROOT,'.'+routePath);
+    if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
+    const stat=await fs.stat(file);
+    if(!stat.isFile()){res.writeHead(404).end();return;}
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream(file).pipe(res);
+  }catch{res.writeHead(404).end();}
+});
+
+let browser,serverStarted=false;
+const errors=[];
+const checks=[];
+function pass(message){checks.push(message);console.log('PASS '+message);}
+function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+function readSpeechViewer(){
+  try{
+    return execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
+      encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024
+    }).replace(/\r/g,'');
+  }catch(error){
+    const detail=(error.stderr||error.message||String(error)).toString();
+    throw new Error('Cannot read the real NVDA Speech Viewer via Windows UI Automation: '+detail);
+  }
+}
+function normalize(value){return String(value||'').replace(/\s+/g,' ').trim().toLocaleLowerCase('de-DE');}
+async function waitForSpeechViewer(){
+  const deadline=Date.now()+30000;
+  let latest='';
+  while(Date.now()<deadline){
+    latest=readSpeechViewer();
+    if(latest.trim())return latest;
+    await delay(400);
+  }
+  throw new Error('NVDA Speech Viewer did not produce any speech output. Last content: '+latest);
+}
+async function expectNvdaAnnouncement(locator,expected,description){
+  const before=readSpeechViewer();
+  await locator.click({timeout:10000});
+  const deadline=Date.now()+12000;
+  let latest='';
+  let delta='';
+  while(Date.now()<deadline){
+    latest=readSpeechViewer();
+    delta=latest.startsWith(before)?latest.slice(before.length):latest;
+    if(normalize(delta).includes(normalize(expected))){
+      const line=normalize(delta).slice(-600);
+      await fs.appendFile(output,description+'\n'+line+'\n\n','utf8');
+      pass('NVDA spricht das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" aus.');
+      console.log('NVDA '+description+': '+line);
+      return;
+    }
+    await delay(300);
+  }
+  throw new Error('NVDA did not announce "'+expected+'" for '+description+'. New Speech Viewer text: '+delta);
+}
+async function dismissWelcome(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(await welcome.count()){
+    const primary=welcome.locator('.h161-button').first();
+    await primary.waitFor({state:'visible',timeout:10000});
+    await primary.click();
+    await welcome.waitFor({state:'detached',timeout:10000});
+    await page.waitForTimeout(500);
+  }
+}
+async function launch(page,appId,selector){
+  await page.evaluate(id=>{
+    if(!window.HalDo||typeof window.HalDo.Launch!=='function')throw new Error('HalDo.Launch is not available');
+    window.HalDo.Launch({id:id,n:'HalDo '+id});
+  },appId);
+  await dismissWelcome(page);
+  const target=page.locator(selector).first();
+  await target.waitFor({state:'visible',timeout:15000});
+  const windowId=await target.evaluate(el=>{
+    const win=el.closest('.window,.win-pro');
+    if(!win||!win.id)throw new Error('Control is not inside a real HalDo app window.');
+    return win.id;
+  });
+  return page.locator('#'+windowId);
+}
+async function closeWindow(page,win){
+  const id=await win.getAttribute('id');
+  await page.evaluate(windowId=>window.HalDo.Win.close(windowId),id);
+  await page.waitForTimeout(120);
+}
+
+try{
+  await fs.mkdir(path.dirname(output),{recursive:true});
+  await fs.writeFile(output,'HalDo actual NVDA screenreader session\n','utf8');
+  await waitForSpeechViewer();
+
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  serverStarted=true;
+  const address=server.address();
+  browser=await chromium.launch({headless:false,args:['--disable-gpu']});
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Launch&&window.HalDo.MasterSettings),null,{timeout:30000});
+  await dismissWelcome(page);
+
+  // The actual NVDA speech output is read from the real Speech Viewer window.
+  const arzt=await launch(page,'arztbuch','[data-ab-unlock-form] input[name="pass"]');
+  await expectNvdaAnnouncement(arzt.locator('[data-ab-unlock-form] input[name="pass"]'),'Passphrase (mindestens 12 Zeichen)','Arztbuch · Tresor-Passphrase');
+  await closeWindow(page,arzt);
+
+  const email=await launch(page,'email','[data-tab="accounts"]');
+  await email.locator('[data-tab="accounts"]').click();
+  await email.locator('[data-acc-email]').waitFor({state:'visible',timeout:10000});
+  await expectNvdaAnnouncement(email.locator('[data-acc-email]'),'E-Mail-Adresse','E-Mail · Kontoadresse');
+  await closeWindow(page,email);
+
+  await page.evaluate(()=>{
+    window.__haldoPromptFixture=['NVDA Screenreader Testchat','privat'];
+    window.prompt=()=>window.__haldoPromptFixture.shift()||'';
+  });
+  const chat=await launch(page,'chat-pro','[data-action="new-chat"]');
+  await chat.locator('[data-action="new-chat"]').click();
+  await chat.locator('[data-chat-input]').waitFor({state:'visible'});
+  await expectNvdaAnnouncement(chat.locator('[data-chat-input]'),'Nachricht schreiben','Chat · Nachrichtenfeld');
+  await closeWindow(page,chat);
+
+  const phone=await launch(page,'phone','[data-phone-number]');
+  await expectNvdaAnnouncement(phone.locator('[data-phone-number]'),'Telefonnummer oder SIP-Adresse','Telefon · Wählfeld');
+  await closeWindow(page,phone);
+
+  const settings=await launch(page,'settings','[data-setting="A.Anzeigename"]');
+  await expectNvdaAnnouncement(settings.locator('[data-setting="A.Anzeigename"]'),'Anzeigename','Einstellungen · Profilname');
+  await closeWindow(page,settings);
+
+  const voice=await launch(page,'language-voice','[data-hv-language]');
+  await expectNvdaAnnouncement(voice.locator('[data-hv-language]'),'Sprache','Sprachstudio · Sprachauswahl');
+  await closeWindow(page,voice);
+
+  assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
+  pass('Keine ungefangenen JavaScript-Fehler während der echten NVDA-Sitzung.');
+  console.log('HalDo NVDA Screenreader: '+checks.length+'/'+checks.length+' real speech announcements verified.');
+}finally{
+  if(browser)await browser.close();
+  if(serverStarted)await new Promise(resolve=>server.close(resolve));
+}
