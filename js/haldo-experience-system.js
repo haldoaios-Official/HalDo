@@ -258,15 +258,31 @@
     };
     var topbar = document.getElementById("topbar");
     var bottombar = document.getElementById("bottombar");
+    var sidebar = document.getElementById("sidebar");
     var topRect = topbar ? topbar.getBoundingClientRect() : null;
     var bottomRect = bottombar ? bottombar.getBoundingClientRect() : null;
     var workTop = topRect ? Math.max(0, topRect.bottom - bounds.top) + 6 : 58;
     var workBottom = bottomRect ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 64;
     var width = Math.max(1, bounds.width || viewport().width);
     var height = Math.max(1, bounds.height || viewport().height);
+    var workLeft = 0;
+    /* On desktop, keep the persistent navigation and pinned app shortcuts
+       reachable by starting app windows to its right. On narrow screens the
+       sidebar acts as an overlay menu, so windows keep the full viewport. */
+    if (sidebar && width >= 680) {
+      var sidebarRect = sidebar.getBoundingClientRect();
+      var sidebarStyle = window.getComputedStyle(sidebar);
+      var sidebarVisible = sidebarStyle.display !== "none" &&
+        sidebarStyle.visibility !== "hidden" && sidebarRect.right > bounds.left + 1;
+      if (sidebarVisible) {
+        workLeft = Math.min(width, Math.max(0, sidebarRect.right - bounds.left) + 6);
+      }
+    }
     return {
       width: width,
       height: height,
+      left: workLeft,
+      workWidth: Math.max(1, width - workLeft),
       top: workTop,
       bottom: workBottom,
       workHeight: Math.max(220, height - workTop - workBottom),
@@ -285,7 +301,7 @@
   function fitWindow(win, maximized) {
     if (!win || !win.isConnected) return false;
     var area = workspace();
-    var availableWidth = Math.max(280, area.width - 16);
+    var availableWidth = Math.max(280, area.workWidth - 16);
     var availableHeight = area.workHeight;
     var rect = win.getBoundingClientRect();
     var fill = settings.windowFill === "balanced" ? 0.76 : 0.88;
@@ -293,11 +309,11 @@
     var tablet = area.width >= 680 && area.width < 980;
     var width, height, left, top;
     if (maximized || mobile || tablet) {
-      width = availableWidth; height = availableHeight; left = 8; top = area.top;
+      width = availableWidth; height = availableHeight; left = area.left + 8; top = area.top;
     } else {
       width = Math.min(availableWidth, Math.max(rect.width || 540, 520));
       height = Math.min(availableHeight, Math.max(rect.height || 560, availableHeight * fill));
-      left = Math.max(8, (area.width - width) / 2);
+      left = area.left + Math.max(8, (area.workWidth - width) / 2);
       top = area.top + Math.max(0, (availableHeight - height) / 2);
     }
     setRect(win, { left: left, top: top, width: width, height: height });
@@ -409,11 +425,14 @@
     layer.querySelectorAll(".window, .win-pro").forEach(function (win) {
       if (win.dataset.haldoMaximized === "true") return;
       var rect = win.getBoundingClientRect();
-      var maxLeft = Math.max(8, area.width - rect.width - 8);
+      var currentLeft = rect.left - area.layerLeft;
+      var currentTop = rect.top - area.layerTop;
+      var minLeft = area.left + 8;
+      var maxLeft = Math.max(minLeft, area.left + area.workWidth - rect.width - 8);
       var maxTop = Math.max(area.top, area.height - area.bottom - rect.height);
-      var left = Math.min(maxLeft, Math.max(8, rect.left));
-      var top = Math.min(maxTop, Math.max(area.top, rect.top));
-      if (Math.abs(left - rect.left) > 1 || Math.abs(top - rect.top) > 1) {
+      var left = Math.min(maxLeft, Math.max(minLeft, currentLeft));
+      var top = Math.min(maxTop, Math.max(area.top, currentTop));
+      if (Math.abs(left - currentLeft) > 1 || Math.abs(top - currentTop) > 1) {
         win.style.left = Math.round(left) + "px";
         win.style.top = Math.round(top) + "px";
       }
@@ -496,6 +515,19 @@
     });
     window.addEventListener("resize", function () { window.setTimeout(reflowWindows, 50); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { window.setTimeout(reflowWindows, 50); });
+    var sidebar = document.getElementById("sidebar");
+    if (sidebar && window.MutationObserver && sidebar.dataset.haldoWorkspaceObserved !== "true") {
+      sidebar.dataset.haldoWorkspaceObserved = "true";
+      var sidebarObserver = new MutationObserver(function () {
+        window.setTimeout(reflowWindows, 0);
+      });
+      sidebarObserver.observe(sidebar, { attributes: true, attributeFilter: ["class", "style"] });
+      sidebar.addEventListener("transitionend", function (event) {
+        if (event.target === sidebar && event.propertyName === "transform") {
+          window.setTimeout(reflowWindows, 0);
+        }
+      });
+    }
   }
 
   function init() {

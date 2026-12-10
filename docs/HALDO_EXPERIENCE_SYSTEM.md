@@ -22,7 +22,7 @@ Die vorhandene Theme Engine bleibt verfügbar. Die neuen Layout-Stile regeln zus
 
 Die Leisten können zwischen **Kompakt** und **Komfort** umgeschaltet werden. Kompakt verwendet 52 px für die obere Kernleiste und 58 px für die untere Kernleiste; die Safe-Area des Geräts wird zusätzlich berücksichtigt. Komfort verwendet 56 px und 66 px.
 
-Neue App-Fenster werden anhand der gemessenen Leistenpositionen und des sichtbaren Viewports positioniert. Der Adapter arbeitet mit dem zuletzt im Hauptdokument gesetzten Win-Pro-Manager, nicht nur mit einer älteren `.window`-Variante. Die Standardgröße nutzt auf großen Displays einen großen Anteil der verfügbaren Höhe. Auf schmalen Displays werden Fenster auf die Arbeitsfläche zwischen oberer und unterer Leiste angepasst. Ein Maximieren-/Wiederherstellen-Knopf wird den bestehenden Fenstertitelleisten ergänzt.
+Neue App-Fenster werden anhand der gemessenen Leistenpositionen und des sichtbaren Viewports positioniert. Auf Desktop-Bildschirmen wird zusätzlich die tatsächlich sichtbare linke Seitenleiste berücksichtigt: normale und maximierte Fenster bleiben rechts neben Navigation und angehefteten App-Starts. Ist die Seitenleiste eingeklappt, wird die freigegebene Breite wieder nutzbar. Auf schmalen Displays unter 680 px bleibt die Seitenleiste ein Overlay-Menü und App-Fenster behalten die bisherige Vollbreiten-Anpassung. Der Adapter arbeitet mit dem zuletzt im Hauptdokument gesetzten Win-Pro-Manager, nicht nur mit einer älteren `.window`-Variante. Die Standardgröße nutzt auf großen Displays einen großen Anteil der verfügbaren Höhe. Auf schmalen Displays werden Fenster auf die Arbeitsfläche zwischen oberer und unterer Leiste angepasst. Ein Maximieren-/Wiederherstellen-Knopf wird den bestehenden Fenstertitelleisten ergänzt.
 
 ## Living Companion
 
@@ -39,4 +39,4 @@ Das originale Foto wird nicht überschrieben oder durch ein künstlich neu erzeu
 
 ## Nachweis
 
-`scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die sieben Stilumschaltungen, die messbare Leistenhöhe, das Speichern der Auswahl, das Positionieren und Maximieren von Fenstern, die Nutzung des Originalporträts sowie das Layout bei 390 px Viewportbreite. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
+`scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die sieben Stilumschaltungen, die messbare Leistenhöhe, das Speichern der Auswahl, das Positionieren und Maximieren von Fenstern rechts neben der sichtbaren Desktop-Seitenleiste, die Nutzung des Originalporträts sowie das Layout bei 390 px Viewportbreite. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
