@@ -8,6 +8,7 @@ on:
       - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
       - 'scripts/test-chrome-autofill.mjs'
       - 'scripts/test-nvda-screenreader.mjs'
+      - 'scripts/run-nvda-real-device-audio-test.ps1'
       - 'scripts/read-nvda-speech-viewer.ps1'
       - '.github/workflows/validate-native-accessibility.yml'
   pull_request:
@@ -58,6 +59,11 @@ jobs:
         shell: pwsh
         run: |
           node --check scripts/test-nvda-screenreader.mjs
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/run-nvda-real-device-audio-test.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List *; throw 'Local NVDA audio script has PowerShell syntax errors.' }
+          Write-Host 'Local real-device NVDA audio script syntax: valid.'
       - name: Install Playwright and Chromium
         shell: pwsh
         run: |
