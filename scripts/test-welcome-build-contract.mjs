@@ -85,6 +85,14 @@ assert.match(motion, /h163-wings-alive/,
   'The existing wings must retain their gentle motion');
 assert.match(motion, /prefers-reduced-motion:\s*reduce/,
   'The motion module must respect reduced-motion preferences');
+assert.match(emblem, /h164-peacock-fan/,
+  'The welcome emblem must include its separate peacock feather fan layer');
+assert.match(emblem, /fan\.setAttribute\("aria-hidden","true"\)/,
+  'The decorative feather fan must be hidden from assistive technology');
+assert.match(emblem, /stage\.insertBefore\(fan,wrap\)/,
+  'The peacock fan must be layered behind the original portrait wrapper');
+assert.match(emblem, /src="logo\.png"/,
+  'The original logo image source must remain unchanged');
 assert.match(emblem, /h164-left-wing/);
 assert.match(emblem, /h164-right-wing/);
 assert.match(emblem, /portrait\.parentNode\.insertBefore\(wrap,portrait\)/,
