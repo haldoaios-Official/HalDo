@@ -8695,9 +8695,6 @@ HalDo.ApiTester = {
 };
 HalDo.Debugger = {
   open() {
-    const errors = [];
-    const origErr = console.error;
-    console.error = (...args) => { errors.push(args.map(String).join(' ')); origErr(...args); };
     miniApp('🐛 Debugger', `
       <div style="padding:6px">
         <div style="padding:12px;background:rgba(0,229,255,.08);border-radius:12px;border:1px solid var(--border);margin-bottom:10px">
