@@ -5,9 +5,9 @@
     "commit": "bd2ee8ec4eb2b4a68e7119f9e3683cce8bfd2a4b",
     "ref": "main"
   },
-  "fileCount": 888,
+  "fileCount": 891,
   "statusCounts": {
-    "quality-tooling": 76,
+    "quality-tooling": 79,
     "repository-source": 168,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -71,7 +71,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1358
+      "size": 2316
     },
     {
       "path": ".github/workflows/validate-health-tracker-storage.yml",
@@ -169,7 +169,7 @@
       "type": "JavaScript",
       "area": "HalDo Arztbuch Pro Max Professional",
       "status": "loaded-in-shell",
-      "size": 60675
+      "size": 60498
     },
     {
       "path": "HalDo/apps/car-kitt/README.md",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 980997
+      "size": 967348
     },
     {
       "path": "index_alt.html",
@@ -6232,6 +6232,27 @@
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 2186
+    },
+    {
+      "path": "scripts/test-accessibility-form-fields.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 6735
+    },
+    {
+      "path": "scripts/test-dynamic-app-form-accessibility.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 20320
+    },
+    {
+      "path": "scripts/test-chrome-autofill.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 7259
     }
   ]
 }
