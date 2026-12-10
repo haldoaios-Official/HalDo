@@ -7,7 +7,7 @@ $condition = New-Object System.Windows.Automation.PropertyCondition(
   [System.Windows.Automation.AutomationElement]::NameProperty,
   'NVDA Speech Viewer'
 )
-$window = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $condition)
+$window = $root.FindFirst([System.Windows.Automation.TreeScope]::Subtree, $condition)
 if ($null -eq $window) {
   $desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
   $topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
