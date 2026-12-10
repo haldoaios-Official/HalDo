@@ -8,8 +8,8 @@ const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, 'd507a4dc6f6a5afe0f2ea2c0461c22447a6a655e');
+assert.equal(triage.source.branch, 'security/code-editor-egress-isolation-latest-main');
+assert.equal(triage.source.commit, 'a1862bf05b4cfa076eb94b288b7d3adb1402a894');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -77,7 +77,7 @@ const allowedClasses = new Set([
   'outdated-financial-calculator','media-player-basic','store-backed-viewer',
   'embedded-browser-prototype','search-shortcut','legacy-overlap','persistent-trip-list',
   'persistent-checklist','static-multilingual-phrase-list','static-reference-list',
-  'unsafe-in-page-code-execution','worker-execution-network-enabled','limited-command-simulator','browser-http-client',
+  'unsafe-in-page-code-execution','worker-execution-network-enabled','worker-execution-sandbox-candidate','limited-command-simulator','browser-http-client',
   'destructive-maintenance-tool','app-submenu'
 ]);
 for (const record of records) {
@@ -100,8 +100,8 @@ for (const record of records) {
   assert.ok(doc.includes('`' + record.sourceFile + ':' + record.sourceLine + '`'),
     'Audit document must cite the refreshed source line for ' + record.id);
 }
-assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-network-enabled'),
-  'The Code Editor must retain an explicit worker/network capability security classification');
+assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-sandbox-candidate'),
+  'The Code Editor must remain explicitly marked as a pending isolated-sandbox candidate until Chromium proof passes.');
 assert.ok(records.some((record) => record.id === 'backup' && record.classification === 'legacy-overlap'),
   'Backup/Backup-Recovery overlap must remain explicitly triaged');
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
