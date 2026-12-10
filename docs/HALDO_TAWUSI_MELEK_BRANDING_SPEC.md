@@ -100,3 +100,35 @@ This document records the approved direction only. It does **not** mean that new
 The existing Living Identity Engine and welcome experience are starting points to audit and extend. The motto remains:
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+
+## 10. Main-Branch Technical Audit — 2026-12-10
+
+Files inspected directly from `main`:
+
+- `index.html` — blob SHA `83b6bb4acdd083739e5890108cf62b76c8789d55` at audit time.
+- `js/haldo-living-identity.js` — blob SHA `6d31bd7db57b924c9926d3bdf12d3f32e826828d`.
+- `js/haldo-identity-bridge.js` — blob SHA `4c1f43a7963f3cbd441a831294c3569fd6c1781f`.
+- `js/haldo-welcome-motion.js` — blob SHA `75afd208ad6943c1f0de11647ddc4d468612e34c`.
+- `js/haldo-angel-emblem.js` — blob SHA `30d9eff6796282c0a52048ed84c698351cec7837`.
+- `splash.js` — blob SHA `5c821b6df44fbc73e451782dab6755276b90b6e6`.
+
+### Confirmed observations
+
+1. The active v161 welcome in `index.html` creates the `#haldo-v161-welcome` overlay and wraps the real app launch through `HalDo.Launch`. It includes the original `logo.png`, a gold SVG wing pair, app-specific copy, persona buttons, and a user action to continue.
+2. v163 decorates that same overlay with a radiant sun, particles, animated wing / portrait movement, and a reduced-motion fallback.
+3. v164 decorates the same portrait as a golden emblem with aura, light ring, glints, and feather-like wing movement. It does not create a full 3D character or a peacock-tail fan.
+4. The v161 persona choices (AI, KI, Jarvis, Cyborg, Robot, Hologram) currently apply CSS filters to the same portrait. The source itself explicitly says photorealistic 3D figures and speaking avatars are not yet integrated.
+5. The Living Identity Engine currently provides synthetic CSS avatar faces and state controls. The Identity Bridge synchronizes settings and events; it does not provide a facial rig, 3D mesh, or lip-sync engine.
+6. `splash.js` contains a separate animated peacock / sun intro. The inspected v161 section of `index.html` loads the v161, v162, v163, and v164 modules but does not show a `splash.js` include. Keep it inactive unless a later complete script inventory proves it is intentionally used elsewhere.
+7. Both v163 and v164 already include reduced-motion CSS. Any new animation must preserve that behavior and avoid competing transforms on the same SVG / portrait elements.
+
+### Next implementation sequence
+
+- First make a complete script / welcome lifecycle inventory and verify the actual order and launch paths; do not activate `splash.js` as a second overlay.
+- Then extend the existing v161 welcome markup with a separately layered, accessible peacock-feather fan / halo behind the portrait, using unique IDs and CSS that does not overwrite `logo.png` or conflict with v163/v164 transforms.
+- Keep the user's portrait, original brand image, and generated decorative artwork as separate assets / layers.
+- Add browser tests for single-overlay behavior, app-specific greetings, app launch, reduced-motion mode, missing-image fallback, mobile layout, and no new console errors before calling the visual integration verified.
+- Treat a real 3D personal avatar, facial rig, voice greeting, and lip-sync as later independent deliverables requiring appropriate assets and end-to-end tests.
+
+**Audit boundary:** This is a source inspection, not a browser execution test. No runtime code, image asset, or splash behavior was changed by this audit.
