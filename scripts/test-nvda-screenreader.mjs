@@ -78,6 +78,7 @@ async function expectNvdaAnnouncement(locator,expected,description){
       await fs.appendFile(output,description+'\n'+evidence+'\n\n','utf8');
       pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" tatsächlich gesprochen.');
       console.log('NVDA '+description+': '+evidence);
+      if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
       return;
     }
     await delay(300);
