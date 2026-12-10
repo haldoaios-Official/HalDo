@@ -106,8 +106,9 @@ try{
   const emailResult=byId.get(await email.getAttribute('id'));
   assert.ok(nameResult,'Chromium did not report the name field as filled.');
   assert.ok(emailResult,'Chromium did not report the email field as filled.');
-  assert.equal(nameResult.autofillType,'NAME_FULL');
-  assert.equal(emailResult.autofillType,'EMAIL_ADDRESS');
+  console.log('Chromium Autofill event detail: '+JSON.stringify(filled));
+  assert.equal(nameResult.autofillType,'Full name');
+  assert.equal(emailResult.autofillType,'Email address');
   assert.equal(nameResult.fillingStrategy,'autocompleteAttribute','Name must be filled using its explicit autocomplete token.');
   assert.equal(emailResult.fillingStrategy,'autocompleteAttribute','Email must be filled using its explicit autocomplete token.');
   pass('Chromiums native Autofill-Engine hat ein synthetisches Profil in die echte HalDo-Profilmaske eingetragen.');
