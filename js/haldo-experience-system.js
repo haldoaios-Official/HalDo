@@ -11,7 +11,7 @@
   window.HalDoExperienceSystemLoaded = true;
 
   var H = window.HalDo = window.HalDo || {};
-  var STYLE_ID = "haldo-experience-system-styles";
+  var STYLE_ID = "haldo-experience-system-styles-v1";
   var OVERLAY_ID = "haldo-display-overlay";
   var PREF_KEY = "haldo_experience_system_v1";
   var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy" };
@@ -75,7 +75,7 @@
       "#bottombar .bottom-btn{min-height:44px;height:auto;padding:5px 10px;border-radius:13px;border-color:var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 11%,transparent)}",
       "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
       "#sidebar .side-item{min-height:42px;padding:9px 10px;border-radius:12px}#sidebar .side-item:hover,#sidebar .side-item:focus-visible{transform:none}",
-      "#winLayer{position:fixed;inset:0}#winLayer .window,#winLayer .win-pro{max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px);border:1px solid var(--haldo-style-line);border-radius:var(--haldo-style-radius);background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);--accent:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text)}",
+      "#winLayer{position:fixed;inset:0;z-index:180;pointer-events:none}#winLayer .window,#winLayer .win-pro{max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px);border:1px solid var(--haldo-style-line);border-radius:var(--haldo-style-radius);background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);--accent:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text)}",
       "#winLayer .window.active,#winLayer .win-pro.active{border-color:var(--haldo-style-accent);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow)}#winLayer .window .win-header,#winLayer .win-pro .win-header-pro{min-height:48px;padding:5px 8px;background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent));border-bottom:1px solid var(--haldo-style-line);gap:6px}",
       "#winLayer .window .win-title,#winLayer .win-pro .win-title-pro{font-size:13px;letter-spacing:.01em;color:var(--haldo-style-text)}#winLayer .window .win-btn,#winLayer .win-pro .wc-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;cursor:pointer}",
       "#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{flex:1 1 auto;min-width:0;min-height:0;padding:clamp(10px,1.15vw,18px);overflow:auto;overscroll-behavior:contain;color:var(--haldo-style-text);--accent:var(--haldo-style-accent);--accent2:var(--haldo-style-accent);--accent3:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text);--text-dim:var(--haldo-style-muted);--text-mute:var(--haldo-style-muted);--glass:var(--haldo-style-surface);--glass2:var(--haldo-style-surface);--bg:var(--haldo-style-page)",
@@ -156,6 +156,13 @@
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-labelledby", "haldo-display-title");
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("inset", "0", "important");
+    panel.style.setProperty("z-index", "2147483647", "important");
+    panel.style.setProperty("display", "none");
+    panel.style.setProperty("align-items", "center");
+    panel.style.setProperty("justify-content", "center");
+    panel.style.setProperty("pointer-events", "auto");
     panel.innerHTML = '<section id="haldo-display-panel">'
       + '<div class="hde-head"><div><h2 id="haldo-display-title">HalDo Display & Design Studio</h2>'
       + '<p>Wähle die gesamte Erscheinung des Betriebssystems. Stil, Leisten und Fenster werden appübergreifend angepasst.</p></div>'
@@ -220,7 +227,7 @@
   }
   function closePanel() {
     var panel = document.getElementById(OVERLAY_ID);
-    if (panel) panel.classList.remove("active");
+    if (panel) { panel.classList.remove("active"); panel.style.display = "none"; }
     var trigger = document.getElementById("haldo-display-trigger");
     if (trigger) { trigger.setAttribute("aria-expanded", "false"); trigger.focus(); }
     return true;
