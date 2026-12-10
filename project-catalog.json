@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ce117b24ea4eadff3e328cbf3e05bf6fdaf73e13",
+    "commit": "d507a4dc6f6a5afe0f2ea2c0461c22447a6a655e",
     "ref": "main"
   },
   "fileCount": 888,
@@ -841,7 +841,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 18033
+      "size": 20728
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1142,7 +1142,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27462
+      "size": 28518
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -5636,7 +5636,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5166
+      "size": 7169
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",

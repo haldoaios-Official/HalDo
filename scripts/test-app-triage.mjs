@@ -9,7 +9,7 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'main');
-assert.equal(triage.source.commit, '2d13e21d18dcfe66104130627f47d8d8419f6105');
+assert.equal(triage.source.commit, 'd507a4dc6f6a5afe0f2ea2c0461c22447a6a655e');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
@@ -40,7 +40,26 @@ const dynamicIds = [
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
 assert.equal(liveRegistryIds.size, 91);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
+assert.equal(categoryById.size, 123, 'The live A-Z map must contain 123 unique configured IDs.');
 assert.equal(missingRegistryIds.length, 43);
+assert.ok(doc.includes('123 eindeutige konfigurierte IDs'));
+assert.ok(doc.includes('43 IDs in der Live-Registry'));
+assert.ok(doc.includes('11 Registry-IDs'));
+const moduleCategoryAssignments = [
+  'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
+  'jarvis','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro'
+];
+const registryWithoutStaticCategoryIds = [...liveRegistryIds].filter((id) => !categoryById.has(id));
+assert.equal(registryWithoutStaticCategoryIds.length, 11,
+  'The 11 dynamically assigned IDs must remain absent from the static category map to avoid duplicate placements.');
+assert.deepEqual(
+  registryWithoutStaticCategoryIds.slice().sort(),
+  [...moduleCategoryAssignments,'system-center'].sort(),
+  'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
+);
+assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
+assert.ok(doc.includes('91 Platzierungen, 91 eindeutige Registry-Apps'));
+assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const records = triage.records;
 assert.equal(records.length, 43, 'Every unresolved A-Z ID must have an individual triage record');
@@ -69,9 +88,17 @@ for (const record of records) {
   const source = record.sourceFile === 'index.html' ? html
     : record.sourceFile === 'backup.js' ? read('backup.js') : null;
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
-  assert.ok(source.includes(record.sourceMarker), 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
+  const markerPosition = source.indexOf(record.sourceMarker);
+  assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
+  assert.equal(source.indexOf(record.sourceMarker, markerPosition + record.sourceMarker.length), -1,
+    'Source marker must uniquely identify ' + record.id + ': ' + record.sourceMarker);
+  const actualSourceLine = source.slice(0, markerPosition).split('\n').length;
+  assert.equal(record.sourceLine, actualSourceLine,
+    'Stale source line for ' + record.id + ': expected ' + actualSourceLine + ', got ' + record.sourceLine);
   assert.ok(Number.isInteger(record.sourceLine) && record.sourceLine > 0);
   assert.ok(doc.includes('`' + record.id + '`'), 'Documentation must include ' + record.id);
+  assert.ok(doc.includes('`' + record.sourceFile + ':' + record.sourceLine + '`'),
+    'Audit document must cite the refreshed source line for ' + record.id);
 }
 assert.ok(records.some((record) => record.id === 'code-editor' && record.classification === 'worker-execution-network-enabled'),
   'The Code Editor must retain an explicit worker/network capability security classification');
@@ -80,5 +107,5 @@ assert.ok(records.some((record) => record.id === 'backup' && record.classificati
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"), 'System Center quality gate must remain integrated');
 
 console.log('HalDo A-Z triage contract: PASS');
-console.log('26 categories; ' + records.length + ' missing Registry IDs have individual source-backed triage records.');
+console.log('26 categories; ' + categoryById.size + ' configured A-Z IDs; ' + liveRegistryIds.size + ' live registry IDs; ' + records.length + ' unresolved category IDs; ' + registryWithoutStaticCategoryIds.length + ' live registry IDs without a static A-Z category (module extensions are counted separately).');
 console.log('No category gap is silently treated as a finished app; medical, financial, security, generic-shell and link-hub cases are classified.');
