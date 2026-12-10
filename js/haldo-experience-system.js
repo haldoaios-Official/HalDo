@@ -218,7 +218,16 @@
   }
 
   function openPanel() {
-    var panel = ensurePanel(); updatePanelSelection(); panel.classList.add("active");
+    var panel = ensurePanel();
+    updatePanelSelection();
+    panel.style.setProperty("position", "fixed", "important");
+    panel.style.setProperty("inset", "0", "important");
+    panel.style.setProperty("z-index", "2147483647", "important");
+    panel.style.setProperty("display", "flex", "important");
+    panel.style.setProperty("visibility", "visible", "important");
+    panel.style.setProperty("opacity", "1", "important");
+    panel.style.setProperty("pointer-events", "auto", "important");
+    panel.classList.add("active");
     var closeButton = panel.querySelector("[data-haldo-display-close]");
     if (closeButton) closeButton.focus();
     var trigger = document.getElementById("haldo-display-trigger");
