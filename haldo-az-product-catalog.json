@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-06",
+  "lastUpdated": "2026-12-10",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -2359,7 +2359,7 @@
     {
       "name": "HalDo AppStore / Update Center",
       "role": "Eine zentrale App-Entdeckung, Launch-, Versions- und Update-Ansicht.",
-      "status": "Registry/Update Center vorhanden; gewünschte AppStore-Erweiterung zuerst in bestehende Architektur integrieren."
+      "status": "Registry und Update Center bleiben die gemeinsame Plattformbasis. Der A–Z-AppStore mit 26 Kategorien, 91 Registry-Apps, 43 benannten offenen Plan-IDs und 241 aggregierten unbenannten Sollplätzen ist in Draft-PR #113 umgesetzt; Haupt-Shell-Chromium-Regressionsschritt bestanden, restliche A–Z-CI noch offen. Noch nicht auf main/live."
     }
   ],
   "priorityPlan": [
@@ -2500,8 +2500,40 @@
     ],
     "status": "partial; no full-body or anatomical registration certification"
   },
-  "lastUserRequirementUpdated": "2026-12-06",
+  "lastUserRequirementUpdated": "2026-12-10",
   "recentUserRequirements": [
+    {
+      "date": "2026-12-10",
+      "topic": "Moderner HalDo AppStore und vollständige A–Z-Entdeckung mit echten Startwegen",
+      "status": "Draft-PR #113; System-Center-Haupt-Shell-Chromiumtest und Router-AI-Workflow bestanden; vollständige A–Z-Gesamt-CI noch ausstehend; nicht auf main/live.",
+      "requirements": [
+        "Alle 26 Kategorien in einer zentralen A–Z-AppStore-Ansicht anzeigen und die Sollkapazität von 375 von der tatsächlichen Runtime-Registry trennen.",
+        "Alle 91 Runtime-Apps aus der kanonischen Registry auffindbar machen und den Startknopf nur anbieten, wenn das aktuelle Laufzeitsystem einen passenden Launcher-Weg nachweist.",
+        "Die 43 individuell benannten offenen Plan-IDs mit Quellenbefund und nächstem Arbeitsschritt zeigen, jedoch nicht als künstlich startbare Apps ausgeben.",
+        "Die 241 noch nicht individuell benannten Sollplätze je Kategorie als geplante Kapazität zusammenfassen, ohne Namen oder Funktionen zu erfinden.",
+        "Suche, Kategorie- und Statusfilter anbieten; die bestehende app-registry-ID und den AppBrowser auf den zentralen AppStore weiterleiten.",
+        "Eine einzige kanonische Registry und den vorhandenen System-Center-/AppBrowser-Pfad verwenden; keine konkurrierende App-Liste oder doppelte App-IDs anlegen.",
+        "Ein vorhandener Startweg oder ein Modul ist keine vollständige App-Freigabe; Abnahme-Evidenz und offene Funktionen müssen sichtbar getrennt bleiben."
+      ],
+      "implementation": {
+        "branch": "feature/haldo-a-z-app-explorer-20261210",
+        "pullRequest": 113,
+        "pullRequestUrl": "https://github.com/haldoaios-Official/HalDo/pull/113",
+        "codeCommit": "445701102413c74dd76c6d0a2c5f9f2c782c275d",
+        "latestCodeCommit": "d5427bad155b66c0f57851727989e560a4d2849e",
+        "changedFiles": [
+          "HalDo/apps/system-center/haldo-system-center.js",
+          "scripts/test-system-center-main.mjs"
+        ],
+        "browserTest": "scripts/test-system-center-main.mjs"
+      },
+      "canonicalFiles": [
+        "haldo-az-product-catalog.json",
+        "docs/HALDO_AZ_PRODUCT_CATALOG.md",
+        "HalDo/apps/system-center/haldo-system-center.js",
+        "scripts/test-system-center-main.mjs"
+      ]
+    },
     {
       "date": "2026-12-06",
       "topic": "Vollständiges A–Z-Appregister und dauerhaftes HalDo-Projektgedächtnis",

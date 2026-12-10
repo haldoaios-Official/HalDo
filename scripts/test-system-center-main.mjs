@@ -110,7 +110,7 @@ try {
     categoryEntry:(window.HalDo.Master.getCategoryApps('S') || [])
       .some((entry) => entry && entry.id === 'system-center')
   }));
-  assert.equal(registration.version, '1.1.0');
+  assert.equal(registration.version, '1.2.0');
   assert.equal(registration.handler, 'function');
   assert.equal(registration.registryEntry, true);
   assert.equal(registration.categoryEntry, true);
@@ -124,9 +124,59 @@ try {
   const tabs = await center.locator('.hsc-tabs [data-tab]').evaluateAll((buttons) =>
     buttons.map((button) => button.dataset.tab)
   );
-  assert.deepEqual(tabs, ['overview','apps','categories','audit','acceptance','health']);
-  pass('Launcher öffnet die System-Center-Oberfläche mit allen sechs Bereichen.');
+  assert.deepEqual(tabs, ['overview','apps','catalog','categories','audit','acceptance','health']);
+  pass('Launcher öffnet die System-Center-Oberfläche mit AppStore und allen System-Center-Bereichen.');
 
+  const appStoreRegistration = await page.evaluate(() => ({
+    appStore:typeof window.HalDo.AppStore?.open,
+    appStoreAlias:typeof window.HalDo['app-store']?.open,
+    registryName:(window.HalDo.Registry.featured.find((entry) => entry.id === 'app-registry') || {}).n
+  }));
+  assert.deepEqual(appStoreRegistration, {
+    appStore:'function',
+    appStoreAlias:'function',
+    registryName:'HalDo AppStore Pro Max Professional'
+  });
+  await center.locator('.hsc-tabs [data-tab="catalog"]').click();
+  await center.locator('.hsc-product-card').first().waitFor({ state:'visible', timeout:15000 });
+  assert.equal(await center.locator('.hsc-product-card').count(),134,
+    'The canonical AppStore must render all 91 registered IDs and 43 named planned IDs.');
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),91);
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),43);
+  const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
+    cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
+  );
+  assert.ok(appStoreMetrics[0].includes('375'));
+  assert.ok(appStoreMetrics[1].includes('91'));
+  assert.ok(appStoreMetrics[2].includes('43'));
+  assert.ok(appStoreMetrics[3].includes('241'));
+  assert.equal(await center.locator('.hsc-product-category').count(),26);
+  const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
+  await plannedChat.waitFor();
+  assert.equal(await plannedChat.locator('button[data-launch]').count(),0,
+    'A planned chat prototype must not receive a fake AppStore launch button.');
+  assert.equal(await plannedChat.locator('button:disabled').count(),1);
+  assert.ok((await plannedChat.innerText()).includes('Quellenbefund:'));
+  assert.ok((await plannedChat.innerText()).includes('Nächster Schritt:'));
+  const registeredAppStore = center.locator('.hsc-product-card[data-product-id="app-registry"]');
+  await registeredAppStore.waitFor();
+  assert.equal(await registeredAppStore.locator('button[data-launch="app-registry"]').count(),1,
+    'The existing AppStore registry entry must have a real launch action.');
+  await center.locator('[data-product-scope-filter]').selectOption('planned');
+  assert.equal(await center.locator('.hsc-product-card').count(),43);
+  await center.locator('[data-product-scope-filter]').selectOption('startable');
+  const startableCount = await center.locator('.hsc-product-card').count();
+  assert.ok(startableCount>0&&startableCount<=91,
+    'The startable filter must show only registered apps with an evidenced route.');
+  await center.locator('[data-product-scope-filter]').selectOption('all');
+  await center.locator('[data-product-search]').fill('job-search');
+  assert.equal(await center.locator('.hsc-product-card').count(),1);
+  assert.equal(await center.locator('.hsc-product-card').getAttribute('data-product-id'),'job-search');
+  await center.locator('[data-product-search]').fill('');
+  await center.locator('[data-product-category]').selectOption('D');
+  assert.equal(await center.locator('.hsc-product-card').count(),11,
+    'Category D must show four registered entries plus seven named unresolved plans.');
+  await center.locator('[data-product-category]').selectOption('all');
   await center.locator('.hsc-tabs [data-tab="categories"]').click();
   assert.equal(await center.locator('.hsc-category-detail').count(), 26);
   await center.locator('.hsc-category-detail').filter({ hasText:'HalDo System Center Pro' }).waitFor();

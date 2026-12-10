@@ -861,3 +861,52 @@ Diese Anforderungen gelten appübergreifend für Jarvis, Arztbuch, Anatomie, Mus
 Zuerst den aktuellen main-Commit und offene PRs lesen; danach diesen A–Z-Katalog, HALDO_MASTERPLAN.md, HALDO_PRODUCT_ROADMAP_BACKLOG.md, HALDO_APP_INVENTORY_AUDIT.md, HALDO_APP_ACCEPTANCE_GATE.md, A–Z-Triage und betroffene Fach-Masterpläne prüfen. Danach den nächsten abgegrenzten Arbeitsschritt ausführen, Tests abwarten, Ergebnisse in den kanonischen Dokumenten aktualisieren und erst nach vollständiger Abnahme freigeben.
 
 **Leitsatz:** Alle Wünsche bleiben auffindbar. Eine zentrale A–Z-Liste. Eine Architektur. Echte Funktionen und ehrliche Nachweise.
+
+
+## 16. Produktanforderung und Umsetzung – moderner HalDo AppStore A–Z – 10.12.2026
+
+Der Nutzer hat ausdrücklich klargestellt, dass HalDo AI OS Pro Max Professional seine Apps und unterschiedlichen Funktionsbereiche sichtbar, auffindbar, öffnbar und praktisch ausprobierbar machen soll. Der Entwicklungsfortschritt darf sich nicht auf isolierte Anatomie-Audits beschränken, während die zentrale Produkterfahrung schwer auffindbar bleibt. Die Anatomie-Prüfung bleibt bestehen, wird aber parallel zur eigentlichen Produktplattform weitergeführt.
+
+### 16.1 Kanonischer Bestand – keine künstliche 375-App-Liste
+Die verbindliche Datenquelle bleibt haldo-az-product-catalog.json. Der verifizierte Hauptcode-Snapshot trennt:
+- **26 A–Z-Kategorien**;
+- **375 geplante Sollplätze**;
+- **91 aktuelle Runtime-Registry-Apps**;
+- **43 individuell benannte offene Plan-IDs**;
+- **241 weitere Sollplätze**, die noch nicht einzeln spezifiziert sind.
+
+Die 375 Sollplätze sind keine Zahl fertiger Apps. Der AppStore darf deshalb weder 241 fiktive Namen/Funktionen erfinden noch eine offene Plan-ID als installierte App oder als startbar markieren.
+
+### 16.2 Gemeinsame Store-Oberfläche statt zweitem App-Verzeichnis
+Im bestehenden HalDo System Center Pro wurde eine zusätzliche Ansicht AppStore · A–Z ergänzt. Sie verwendet denselben kanonischen JSON-Katalog und die aktuelle HalDo.Registry-/HalDo.Launch-Laufzeit:
+- 91 registrierte Apps werden mit aktuellem Runtime-Eintrag, erkanntem Modul und Launcherstatus abgeglichen.
+- Ein App-Startknopf erscheint nur, wenn der konkrete Runtime-Eintrag existiert und das System Center einen Launcher-Weg erkennt. Generische Basis-Apps werden als solche gekennzeichnet.
+- Die 43 benannten offenen Plan-IDs werden mit sourceFinding/Befund und nextAction angezeigt, aber erhalten keinen Fake-Startknopf.
+- Die 241 unbenannten Sollplätze werden je Kategorie als Restkapazität angezeigt, nicht als einzelne App-Karten.
+- Suche, Kategorie- und Statusfilter erleichtern das Auffinden.
+- Die existierende stabile ID app-registry bleibt erhalten. Der bestehende AppBrowser wird auf den zentralen AppStore weitergeleitet; es entsteht keine zweite Registry-ID und keine konkurrierende App-Liste.
+
+### 16.3 Umsetzung und Prüfstand
+**Draft-PR:** [#113 – HalDo AppStore A–Z aus kanonischem Produktkatalog](https://github.com/haldoaios-Official/HalDo/pull/113)  
+**Branch:** feature/haldo-a-z-app-explorer-20261210  
+**System-Center-Code:** HalDo/apps/system-center/haldo-system-center.js  
+**Browser-Vertrag:** scripts/test-system-center-main.mjs
+
+Die Browserregression prüft zusätzlich:
+- sieben Bereiche einschließlich der neuen AppStore-Ansicht;
+- 26 Kategorien und 134 benannte App-/Plan-IDs (91 registriert + 43 geplant);
+- korrekte Kennzahlen 375 / 91 / 43 / 241;
+- Plan-IDs ohne Startknopf, jedoch mit Befund und nächstem Arbeitsschritt;
+- Startfilter nur für registrierte Apps mit erkanntem Launcher-Weg;
+- Suche und Filter für Kategorie D und eine offene Plan-ID;
+- bestehende app-registry-ID und AppStore-API.
+
+**Letzter bestätigter Teststatus (10.12.2026):** Der System-Center-Haupt-Shell-Chromiumschritt bestand im A–Z-Inventarlauf und im separaten Router-AI-Lauf. Die restliche Gesamt-CI des A–Z-Laufs wird weiterhin durch die vorhandenen Anatomie-, 179-GLB-Skelett-, Jarvis-, AI-Memory- und Galerieprüfungen geführt. Der AppStore ist deshalb noch nicht als vollständig freigegeben oder live bezeichnet.
+
+### 16.4 Verbindliche nächste Schritte
+1. Alle verbleibenden A–Z-Gesamt-CI-Schritte und den 179-GLB-Browserlauf auf dem neuesten PR-Commit erfolgreich abschließen.
+2. AppStore-/System-Center-Funktion nach dem Browsernachweis vollständig dokumentieren und alle Testbefunde synchron halten.
+3. Erst nach grüner Gesamt-CI PR #113 für eine Freigabe prüfen. Ein erfolgreicher Merge und ein erfolgreicher GitHub-Pages-Build sind nötig, bevor die Ansicht auf main/live als verfügbar gemeldet wird.
+4. Danach die eigentliche Nutzbarkeit der priorisierten Apps einzeln weiter ausbauen (Arztbuch, Anatomie, Jarvis/Voice, Musikstudio, Videostudio); Registry-Einträge allein bleiben kein Funktionsnachweis.
+
+**Leitlinie:** Eine zentrale App-Liste. Alle bekannten Apps und Pläne auffindbar. Echte Startwege statt Fake-Buttons. Nutzbare Funktionen statt bloßer Kacheln. Nachweis vor Freigabe.
