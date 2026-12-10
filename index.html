@@ -9903,10 +9903,9 @@ HalDo.Launch = (app) => {
    ═══════════════════════════════════════════════════════════════ */
 setTimeout(() => {
   const count = Object.keys(HalDo).filter(k => HalDo[k] && typeof HalDo[k].open === 'function').length;
-  HalDo.Toast.show(`✨ v135: ${count}+ Apps funktional! Kein "Coming Soon" mehr`, 5000, 'chime');
-  console.log('%c✨ HalDo v135 — ALLE Apps funktional', 'background:linear-gradient(90deg,#00e5ff,#00ff88,#ffd700);color:#000;padding:8px 14px;border-radius:8px;font-weight:bold;font-size:13px');
-  console.log(`✅ ${count} Apps mit .open() Funktion bereit`);
-  console.log('✅ B (39) + E (18) + M (12) + N (11) + O (9) + alle restlichen');
+  HalDo.Toast.show(`ℹ️ v135: ${count} Module mit .open()-Startpunkt gefunden · Funktionsfreigabe je App separat`, 6500, 'info');
+  console.log('%cℹ️ HalDo v135 — Launcher-Startpunkte geladen; keine Funktionsfreigabe abgeleitet', 'color:#94a3b8;padding:6px 10px;font-weight:bold');
+  console.log(`ℹ️ ${count} Module mit .open()-Startpunkt erkannt; Kernabläufe werden über das App-Abnahme-Gate geprüft.`);
 }, 30000);
 
 console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#00ff88;color:#000;padding:6px 12px;border-radius:6px;font-weight:bold');
