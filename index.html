@@ -3613,13 +3613,14 @@ HalDo.Chat = (() => {
       if (log.isConnected) speak('Hallo Bruder. Ich bin HalDo AI. Wie kann ich dir helfen?');
     }, 400);
 
-    send.addEventListener('click', handleSend);
-    input.addEventListener('keydown', event => {
+    // Preserve the onclick/onkeydown contract used by existing HalDo regressions.
+    send.onclick = handleSend;
+    input.onkeydown = event => {
       if (event.key === 'Enter') {
         event.preventDefault();
         handleSend();
       }
-    });
+    };
 
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       try {
