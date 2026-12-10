@@ -144,7 +144,7 @@ try {
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),91);
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),43);
   const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
-    cards.map((card) => card.innerText.replace(/\\s+/g,' ').trim())
+    cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
   assert.ok(appStoreMetrics[0].includes('375'));
   assert.ok(appStoreMetrics[1].includes('91'));
