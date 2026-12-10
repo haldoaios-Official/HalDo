@@ -42,4 +42,7 @@ foreach ($edit in $edits) {
 }
 
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-[Console]::Write(($parts -join [Environment]::NewLine))
+[Console]::Write('__WINDOW_FOUND__')
+if ($parts.Count -gt 0) {
+  [Console]::Write([Environment]::NewLine + ($parts -join [Environment]::NewLine))
+}
