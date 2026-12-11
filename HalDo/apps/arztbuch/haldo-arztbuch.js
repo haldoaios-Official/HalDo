@@ -46,6 +46,8 @@
   H.Arztbuch = (function(){
     var KEY='v154_arztbuch_encrypted_vault';
     var ITERATIONS=210000;
+    var MAX_DOCUMENT_BYTES=1024*1024;
+    var MAX_DOCUMENT_TOTAL_BYTES=3*1024*1024;
     // V1-Arztbuchdaten hatten keine feste Datensatzgrenze. Diese großzügigen
     // Byte-Grenzen schützen den Import, ohne ältere, gültige Tresore wegen
     // der später eingeführten 100/500-Datensatzgrenzen auszusperren.
@@ -55,7 +57,7 @@
     var encoder=new TextEncoder(),decoder=new TextDecoder();
     var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,importGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','vitals','care','notes','patients','cases','documents','referrals','consents','vaccinations'];
-    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000,birthDate:10,patientId:80,patientNumber:80,phone:60,email:160,address:240,insurance:160,facility:160,responsible:120,caseType:80,documentType:80,issuer:160,recipient:160,reason:500,referralCode:80,scope:300,validUntil:10,revokedAt:10,lotNumber:80,nextDue:10};
+    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000,birthDate:10,patientId:80,caseId:80,patientNumber:80,phone:60,email:160,address:240,insurance:160,facility:160,responsible:120,caseType:80,documentType:80,documentFileName:180,documentMimeType:40,documentSize:20,fileData:4194304,issuer:160,recipient:160,recipientAddress:240,reason:500,referralCode:80,expiresAt:10,priority:20,scope:300,consentType:80,grantDate:10,grantedBy:120,revocationReason:1000,validUntil:10,revokedAt:10,lotNumber:80,nextDue:10};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],vitals:[],care:[],notes:[],patients:[],cases:[],documents:[],referrals:[],consents:[],vaccinations:[]};}
     function toB64(bytes){
       var binary='',chunk=0x8000;
@@ -142,8 +144,8 @@
             typeof item.createdAt!=='string'||!item.createdAt.trim()||item.createdAt.length>40)return false;
           if(ids[item.id])return false;
           ids[item.id]=true;
-          for(var d=0;d<7;d++){
-            var dateKey=['date','start','end','birthDate','validUntil','revokedAt','nextDue'][d];
+          for(var d=0;d<9;d++){
+            var dateKey=['date','start','end','birthDate','validUntil','revokedAt','nextDue','grantDate','expiresAt'][d];
             if(item[dateKey]&&!/^\d{4}-\d{2}-\d{2}$/.test(item[dateKey]))return false;
           }
         }
@@ -166,11 +168,43 @@
       for(var r=0;r<value.referrals.length;r++){
         var referral=value.referrals[r];
         if(typeof referral.patientId!=='string'||!patientIds[referral.patientId])return false;
+        if(referral.caseId){var referralCase=value.cases.find(function(item){return item.id===referral.caseId;});if(!referralCase||referralCase.patientId!==referral.patientId)return false;}
       }
       var optionalLinkedCategories=['documents','consents','vaccinations'];
       for(var ol=0;ol<optionalLinkedCategories.length;ol++){
         var linkedRecords=value[optionalLinkedCategories[ol]];
-        for(var lr=0;lr<linkedRecords.length;lr++)if(linkedRecords[lr].patientId&&!patientIds[linkedRecords[lr].patientId])return false;
+        for(var lr=0;lr<linkedRecords.length;lr++){
+          var linked=linkedRecords[lr];
+          if(linked.patientId&&!patientIds[linked.patientId])return false;
+          if(linked.caseId){
+            var linkedCase=value.cases.find(function(item){return item.id===linked.caseId;});
+            if(!linkedCase||linkedCase.patientId!==linked.patientId)return false;
+          }
+        }
+      }
+      var documentBytesTotal=0;
+      var allowedDocumentMime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain',csv:'text/csv'};
+      for(var docIndex=0;docIndex<value.documents.length;docIndex++){
+        var doc=value.documents[docIndex];
+        var hasFile=!!(doc.fileData||doc.documentFileName||doc.documentMimeType||doc.documentSize);
+        if(!hasFile)continue; // Backward-compatible metadata-only document.
+        var docSize=Number(doc.documentSize);
+        var docExtension=String(doc.documentFileName||'').toLowerCase().split('.').pop();
+        if(typeof doc.fileData!=='string'||!doc.fileData||!doc.documentFileName||
+          !doc.documentMimeType||!Number.isInteger(docSize)||docSize<1||docSize>MAX_DOCUMENT_BYTES||
+          doc.documentFileName.length>180||allowedDocumentMime[docExtension]!==doc.documentMimeType)return false;
+        try{
+          var decodedDocument=fromB64(doc.fileData,MAX_DOCUMENT_BYTES);
+          if(decodedDocument.length!==docSize)return false;
+        }catch(_){return false;}
+        documentBytesTotal+=docSize;
+        if(documentBytesTotal>MAX_DOCUMENT_TOTAL_BYTES)return false;
+      }
+      // Older v154 consent records may not yet contain grant/revocation metadata.
+      // Keep those records readable; new grant/revoke actions enforce the fields at write time.
+      for(var referralIndex=0;referralIndex<value.referrals.length;referralIndex++){
+        var referral=value.referrals[referralIndex];
+        if(referral.priority&&['Normal','Dringend'].indexOf(referral.priority)<0)return false;
       }
       for(var c=0;c<value.consents.length;c++){
         var consent=value.consents[c];
@@ -190,6 +224,101 @@
       var d=new Date(value+'T00:00:00');
       return isNaN(d.getTime())?String(value):d.toLocaleDateString('de-DE');
     }
+    function documentMimeFromFile(file){
+      var extension=String(file&&file.name||'').toLowerCase().split('.').pop();
+      var map={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain',csv:'text/csv'};
+      var mime=map[extension]||'';
+      if(!mime||!file)return '';
+      if(file.type&&file.type!=='application/octet-stream'&&file.type!==mime&&
+        !(extension==='csv'&&file.type==='application/vnd.ms-excel'))return '';
+      return mime;
+    }
+    function validateDocumentBytes(bytes,mime){
+      if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>MAX_DOCUMENT_BYTES)return false;
+      if(mime==='application/pdf')return bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
+      if(mime==='image/png')return bytes.length>=8&&[137,80,78,71,13,10,26,10].every(function(value,index){return bytes[index]===value;});
+      if(mime==='image/jpeg')return bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+      if(mime==='text/plain'||mime==='text/csv'){
+        try{
+          var text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+          return text.indexOf('\u0000')<0;
+        }catch(_){return false;}
+      }
+      return false;
+    }
+    function persistRecord(type,record,index,previous,root,successMessage){
+      if(index>=0)data[type][index]=record;
+      else data[type].unshift(record);
+      return encryptAndSave().then(function(){
+        editingId=null;
+        if(root&&root.isConnected)renderUnlocked(root);
+        notify(successMessage||'Eintrag verschlüsselt gespeichert.','success');
+        return true;
+      }).catch(function(error){
+        if(index>=0)data[type][index]=previous;
+        else data[type]=data[type].filter(function(item){return item.id!==record.id;});
+        editingId=null;
+        if(root&&root.isConnected)renderUnlocked(root);
+        notify('Speichern fehlgeschlagen: '+(error.message||error)+' Der vorherige Tresor bleibt erhalten.','error');
+        return false;
+      });
+    }
+    function downloadMedicalDocument(item){
+      if(!item||!item.fileData)return;
+      try{
+        var bytes=fromB64(item.fileData,MAX_DOCUMENT_BYTES);
+        if(bytes.length!==Number(item.documentSize)||!validateDocumentBytes(bytes,item.documentMimeType))throw new Error('Dateiinhalt oder Dateigröße stimmt nicht mit den gespeicherten Angaben überein.');
+        var blob=new Blob([bytes],{type:item.documentMimeType||'application/octet-stream'});
+        var url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download=item.documentFileName||'haldo-patientendokument';a.rel='noopener';
+        document.body.appendChild(a);a.click();a.remove();
+        window.setTimeout(function(){URL.revokeObjectURL(url);},15000);
+        notify('Datei aus dem entsperrten, verschlüsselten Tresor heruntergeladen.','success');
+      }catch(error){notify('Patientendokument konnte nicht entschlüsselt werden: '+(error.message||error),'error');}
+    }
+    function downloadPrintView(item,type){
+      if(!item)return;
+      var patient=item.patientId?data.patients.find(function(x){return x.id===item.patientId;}):null;
+      var linkedCase=item.caseId?data.cases.find(function(x){return x.id===item.caseId;}):null;
+      var rows='<p><b>Patient:</b> '+esc(patient?patient.title:'Nicht zugeordnet / nicht verfügbar')+'</p>'+
+        (linkedCase?'<p><b>Behandlungsfall:</b> '+esc(linkedCase.title)+'</p>':'')+
+        '<p><b>Datum:</b> '+esc(item.date?dateText(item.date):item.grantDate?dateText(item.grantDate):'Nicht angegeben')+'</p>';
+      var notice='INTERNE DOKUMENTATION – Angaben vor externer Verwendung prüfen.';
+      if(type==='documents'){
+        rows+='<p><b>Dokumentart:</b> '+esc(item.documentType||'Nicht angegeben')+'</p>'+
+          '<p><b>Datei:</b> '+esc(item.documentFileName||'Keine Datei angehängt')+'</p>'+
+          '<p><b>Dateigröße:</b> '+esc(item.documentSize||'0')+' Bytes</p>'+
+          '<p><b>Aussteller:</b> '+esc(item.issuer||'Nicht angegeben')+'</p>'+
+          '<p><b>Notiz:</b></p><pre>'+esc(item.details||'')+'</pre>';
+      }else if(type==='consents'){
+        notice='ENTWURF / STATUSDOKUMENTATION – keine elektronische Signatur und keine rechtliche Prüfung.';
+        rows+='<p><b>Umfang:</b> '+esc(item.scope||'')+'</p>'+
+          '<p><b>Status:</b> '+esc(item.status||'')+'</p>'+
+          '<p><b>Erfasst durch:</b> '+esc(item.grantedBy||item.issuer||'')+'</p>'+
+          (item.grantDate?'<p><b>Als erteilt dokumentiert am:</b> '+esc(dateText(item.grantDate))+'</p>':'')+
+          (item.revokedAt?'<p><b>Widerruf dokumentiert am:</b> '+esc(dateText(item.revokedAt))+'</p>':'')+
+          (item.revocationReason?'<p><b>Widerrufsgrund:</b> '+esc(item.revocationReason)+'</p>':'')+
+          '<p><b>Notiz:</b></p><pre>'+esc(item.details||'')+'</pre>';
+      }else if(type==='referrals'){
+        notice='ENTWURF / LOKALE NOTIZ – KEINE OFFIZIELLE ÜBERWEISUNG. HalDo versendet oder stellt keine Überweisung aus.';
+        rows+='<p><b>Empfänger:</b> '+esc(item.recipient||'')+'</p>'+
+          '<p><b>Anschrift:</b> '+esc(item.recipientAddress||'')+'</p>'+
+          '<p><b>Priorität (eigene Markierung):</b> '+esc(item.priority||'Normal')+'</p>'+
+          '<p><b>Status:</b> '+esc(item.status||'Entwurf')+'</p>'+
+          (item.expiresAt?'<p><b>Gültigkeit laut eigener Notiz bis:</b> '+esc(dateText(item.expiresAt))+'</p>':'')+
+          '<p><b>Grund:</b></p><pre>'+esc(item.reason||'')+'</pre>'+
+          '<p><b>Weitere Notiz:</b></p><pre>'+esc(item.details||'')+'</pre>';
+      }else return;
+      var html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(item.title)+'</title>'+
+        '<style>body{font:14px/1.5 system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 20px;color:#172033}h1{font-size:22px}pre{white-space:pre-wrap;font:inherit;border:1px solid #ccd3df;border-radius:8px;padding:10px}.notice{border:2px solid #9a6b00;padding:12px;border-radius:8px;font-weight:700}</style></head><body>'+
+        '<h1>'+esc(item.title)+'</h1><p class="notice">'+esc(notice)+'</p>'+rows+
+        '<p>Erstellt aus dem lokal entsperrten HalDo Arztbuch. Keine automatische Übermittlung.</p></body></html>';
+      var blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='haldo-arztbuch-'+type+'-druckansicht.html';a.rel='noopener';
+      document.body.appendChild(a);a.click();a.remove();
+      window.setTimeout(function(){URL.revokeObjectURL(url);},15000);
+      notify('Interne Druckansicht heruntergeladen.','success');
+    }
     function summary(){
       if(!data)return 'HalDo Arztbuch ist gesperrt.';
       return 'HalDo Arztbuch Zusammenfassung. Patienten: '+data.patients.length+'. Behandlungsfälle: '+data.cases.length+'. Arzttermine: '+data.appointments.length+'. Medikamenteneinträge: '+data.medications.length+'. Allergien: '+data.allergies.length+'. Laborwerte: '+data.labs.length+'. Vitalwerte: '+data.vitals.length+'. Pflegeeinträge: '+data.care.length+'. Dokument-Metadaten: '+data.documents.length+'. Überweisungsnotizen: '+data.referrals.length+'. Einwilligungsnachweise: '+data.consents.length+'. Impfdatensätze: '+data.vaccinations.length+'. Notizen: '+data.notes.length+'. Diese Angaben wurden von dir eingetragen und sind keine medizinische Bewertung.';
@@ -202,7 +331,7 @@
       if(/überweis|überweisung/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine selbst eingetragenen Überweisungsnotizen und deren Status vorlesen. Die App erstellt, versendet oder prüft keine ärztliche Überweisung.';
       if(/impf|impfung|impfpass/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine selbst dokumentierten Impfdatensätze und eingetragenen Daten vorlesen. Ich gebe keine Impfempfehlungen und berechne keinen medizinischen Impfplan.';
       if(/einwillig|zustimm|consent/.test(q))return 'HalDo KI-Leseassistent: Ich kann dokumentierte Einwilligungsangaben anzeigen. Diese App erzeugt keine rechtlich qualifizierte elektronische Signatur und ersetzt keine rechtliche Prüfung.';
-      if(/dokument|befund|arztbrief|bericht/.test(q))return 'HalDo KI-Leseassistent: Ich kann Metadaten zu deinen Befunden und Dokumenten anzeigen. Die neue Liste speichert Dateiinformationen und Notizen, nicht die eigentlichen PDF- oder Bilddateien.';
+      if(/dokument|befund|arztbrief|bericht/.test(q))return 'HalDo KI-Leseassistent: Ich kann Metadaten zu deinen Befunden und Dokumenten anzeigen. Erlaubte PDF-, Bild- und Textdateien liegen ausschließlich im entsperrten lokalen AES-GCM-Tresor; es gibt keine Cloud-Übertragung.';
       if(/patient|fallakte|behandlungsfall/.test(q))return 'HalDo KI-Leseassistent: Ich kann die lokal gespeicherten Patientendatensätze und verknüpften Behandlungsfälle zählen und anzeigen. Die Einträge sind deine eigene Dokumentation, keine bestätigte Patientenidentität oder medizinische Bewertung.';
       if(/termin|arzt|praxis/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine Arzttermine sortieren und vorlesen. Prüfe wichtige Termine zusätzlich direkt bei der Praxis.';
       if(/zusammenfass|überblick|vorlesen|lies/.test(q))return summary();
@@ -256,6 +385,8 @@
       function val(name){return esc(raw(name));}
       var optionalPatientOptions='<option value="">Allgemein / kein Patient</option>'+data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(raw('patientId')===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
       var optionalPatientField='<label class="hdp154-label">Patientenbezug (optional)</label><select class="hdp154-field" name="patientId">'+optionalPatientOptions+'</select>';
+      var optionalCaseOptions='<option value="">Kein Behandlungsfall</option>'+data.cases.filter(function(caseItem){return !raw('patientId')||caseItem.patientId===raw('patientId');}).map(function(caseItem){return '<option value="'+esc(caseItem.id)+'" '+(raw('caseId')===caseItem.id?'selected':'')+'>'+esc(caseItem.title)+'</option>';}).join('');
+      var optionalCaseField='<label class="hdp154-label">Behandlungsfall (optional)</label><select class="hdp154-field" name="caseId">'+optionalCaseOptions+'</select>';
       var titleLabel=tab==='patients'?'Vollständiger Name':tab==='cases'?'Fallbezeichnung':tab==='labs'?'Untersuchung / Laborwert':tab==='allergies'?'Allergen':tab==='medications'?'Name des Medikaments':tab==='vitals'?'Messgröße':tab==='care'?'Pflege-/Betreuungsthema':tab==='documents'?'Dokumenttitel':tab==='referrals'?'Überweisungsgrund / Bezeichnung':tab==='consents'?'Thema der Einwilligung':tab==='vaccinations'?'Impfstoff / Impfung':'Titel';
       var fields='<label class="hdp154-label">'+titleLabel+' *</label><input class="hdp154-field" name="title" maxlength="120" required value="'+val('title')+'">';
       var noCasePatient=tab==='cases'&&data.patients.length===0;
@@ -294,15 +425,39 @@
         var careStatus=raw('status');
         fields+='<div class="hdp154-grid"><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Dokumentiert durch</label><input class="hdp154-field" name="performedBy" maxlength="120" value="'+val('performedBy')+'"></div></div><label class="hdp154-label">Pflegeziel (optional)</label><input class="hdp154-field" name="goal" maxlength="240" value="'+val('goal')+'"><label class="hdp154-label">Status</label><select class="hdp154-field" name="status"><option value="" '+(careStatus===''?'selected':'')+'>Nicht angegeben</option><option value="Geplant" '+(careStatus==='Geplant'?'selected':'')+'>Geplant</option><option value="Durchgeführt" '+(careStatus==='Durchgeführt'?'selected':'')+'>Durchgeführt</option><option value="Abweichung" '+(careStatus==='Abweichung'?'selected':'')+'>Abweichung</option><option value="Nicht durchgeführt" '+(careStatus==='Nicht durchgeführt'?'selected':'')+'>Nicht durchgeführt</option></select><label class="hdp154-label">Beobachtung / Ergebnis</label><textarea class="hdp154-field" name="outcome" rows="2" maxlength="1000">'+val('outcome')+'</textarea><label class="hdp154-label">Maßnahme / Betreuungsnotiz *</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000" required>'+val('details')+'</textarea>';
       }else if(tab==='documents'){
-        fields+=optionalPatientField+'<div class="hdp154-grid"><div><label class="hdp154-label">Dokumenttyp</label><select class="hdp154-field" name="documentType"><option value="Befund" '+(raw('documentType')==='Befund'?'selected':'')+'>Befund</option><option value="Arztbrief" '+(raw('documentType')==='Arztbrief'?'selected':'')+'>Arztbrief</option><option value="Laborbericht" '+(raw('documentType')==='Laborbericht'?'selected':'')+'>Laborbericht</option><option value="Entlassbericht" '+(raw('documentType')==='Entlassbericht'?'selected':'')+'>Entlassbericht</option><option value="Sonstiges" '+(raw('documentType')==='Sonstiges'?'selected':'')+'>Sonstiges</option></select></div><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div></div><label class="hdp154-label">Aussteller / Praxis</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"><label class="hdp154-label">Externes Aktenzeichen (optional)</label><input class="hdp154-field" name="reference" maxlength="100" value="'+val('reference')+'"><label class="hdp154-label">Notiz / Speicherort (keine Datei)</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Hier werden nur Metadaten und Notizen verschlüsselt gespeichert – keine PDF-, Foto- oder Originaldokumentdatei.</p>';
+        var docPatientOptions='<option value="">Patient auswählen</option>'+data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(raw('patientId')===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
+        var docCaseOptions='<option value="">Kein Behandlungsfall</option>'+data.cases.filter(function(caseItem){return !raw('patientId')||caseItem.patientId===raw('patientId');}).map(function(caseItem){return '<option value="'+esc(caseItem.id)+'" '+(raw('caseId')===caseItem.id?'selected':'')+'>'+esc(caseItem.title)+'</option>';}).join('');
+        fields+='<label class="hdp154-label">Patient *</label><select class="hdp154-field" name="patientId" required>'+docPatientOptions+'</select>'+
+          '<label class="hdp154-label">Behandlungsfall (optional)</label><select class="hdp154-field" name="caseId">'+docCaseOptions+'</select>'+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Dokumenttyp</label><select class="hdp154-field" name="documentType"><option value="Befund" '+(raw('documentType')==='Befund'?'selected':'')+'>Befund</option><option value="Arztbrief" '+(raw('documentType')==='Arztbrief'?'selected':'')+'>Arztbrief</option><option value="Laborbericht" '+(raw('documentType')==='Laborbericht'?'selected':'')+'>Laborbericht</option><option value="Entlassbericht" '+(raw('documentType')==='Entlassbericht'?'selected':'')+'>Entlassbericht</option><option value="Sonstiges" '+(raw('documentType')==='Sonstiges'?'selected':'')+'>Sonstiges</option></select></div><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div></div>'+
+          '<label class="hdp154-label">Datei optional (PDF, PNG, JPG, TXT oder CSV · max. 1 MiB)</label><input class="hdp154-field" type="file" name="documentFile" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,application/pdf,image/png,image/jpeg,text/plain,text/csv">'+
+          (raw('documentFileName')?'<p class="hdp154-muted">Bisherige Datei im verschlüsselten Tresor: '+val('documentFileName')+' ('+val('documentSize')+' Bytes). Eine neue Auswahl ersetzt sie.</p>':'')+
+          '<label class="hdp154-label">Aussteller / Praxis</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"><label class="hdp154-label">Externes Aktenzeichen (optional)</label><input class="hdp154-field" name="reference" maxlength="100" value="'+val('reference')+'"><label class="hdp154-label">Notiz</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000">'+val('details')+'</textarea>'+
+          '<p class="hdp154-muted">Dateiinhalt wird zusammen mit den Metadaten im bestehenden AES-GCM-Tresor verschlüsselt. Höchstens 1 MiB je Datei und 3 MiB insgesamt. Keine Cloud-Übertragung.</p>';
       }else if(tab==='referrals'){
         var referralPatient=raw('patientId');
         var referralOptions=data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(referralPatient===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
-        var referralStatus=raw('status');
-        fields+='<label class="hdp154-label">Zugehöriger Patient *</label><select class="hdp154-field" name="patientId" required '+(noReferralPatient?'disabled':'')+'><option value="">Patient auswählen</option>'+referralOptions+'</select><div class="hdp154-grid"><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Status</label><select class="hdp154-field" name="status"><option value="Entwurf" '+(referralStatus==='Entwurf'?'selected':'')+'>Entwurf</option><option value="Ausgestellt" '+(referralStatus==='Ausgestellt'?'selected':'')+'>Als ausgestellt dokumentiert</option><option value="Eingelöst" '+(referralStatus==='Eingelöst'?'selected':'')+'>Als eingelöst dokumentiert</option><option value="Abgeschlossen" '+(referralStatus==='Abgeschlossen'?'selected':'')+'>Abgeschlossen</option></select></div></div><label class="hdp154-label">Empfänger / Fachpraxis</label><input class="hdp154-field" name="recipient" maxlength="160" value="'+val('recipient')+'"><label class="hdp154-label">Überweisungscode / Aktenzeichen (optional)</label><input class="hdp154-field" name="referralCode" maxlength="80" value="'+val('referralCode')+'"><label class="hdp154-label">Grund laut Originaldokument / eigener Eintrag</label><textarea class="hdp154-field" name="reason" rows="2" maxlength="500">'+val('reason')+'</textarea><label class="hdp154-label">Weitere Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Die App erstellt, prüft oder versendet keine ärztliche Überweisung. Du dokumentierst nur bereits vorhandene Angaben.</p>'+(noReferralPatient?'<p class="hdp154-feedback" role="status">Lege zuerst einen Patientendatensatz an, bevor du eine Überweisungsnotiz speicherst.</p>':'');
+        var referralStatus=raw('status')||'Entwurf',referralPriority=raw('priority')||'Normal';
+        fields+='<label class="hdp154-label">Zugehöriger Patient *</label><select class="hdp154-field" name="patientId" required '+(noReferralPatient?'disabled':'')+'><option value="">Patient auswählen</option>'+referralOptions+'</select>'+optionalCaseField+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Status</label><select class="hdp154-field" name="status"><option value="Entwurf" '+(referralStatus==='Entwurf'?'selected':'')+'>Entwurf</option><option value="Zur Prüfung" '+(referralStatus==='Zur Prüfung'?'selected':'')+'>Zur Prüfung</option><option value="Übermittelt" '+(referralStatus==='Übermittelt'?'selected':'')+'>Als übermittelt dokumentiert</option><option value="Ausgestellt" '+(referralStatus==='Ausgestellt'?'selected':'')+'>Als ausgestellt dokumentiert</option><option value="Eingelöst" '+(referralStatus==='Eingelöst'?'selected':'')+'>Als eingelöst dokumentiert</option><option value="Abgeschlossen" '+(referralStatus==='Abgeschlossen'?'selected':'')+'>Abgeschlossen</option></select></div></div>'+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Empfänger / Fachpraxis</label><input class="hdp154-field" name="recipient" maxlength="160" value="'+val('recipient')+'"></div><div><label class="hdp154-label">Priorität (eigene Markierung)</label><select class="hdp154-field" name="priority"><option value="Normal" '+(referralPriority==='Normal'?'selected':'')+'>Normal</option><option value="Dringend" '+(referralPriority==='Dringend'?'selected':'')+'>Dringend</option></select></div></div>'+
+          '<label class="hdp154-label">Anschrift (optional)</label><input class="hdp154-field" name="recipientAddress" maxlength="240" value="'+val('recipientAddress')+'">'+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Aktenzeichen (optional)</label><input class="hdp154-field" name="referralCode" maxlength="80" value="'+val('referralCode')+'"></div><div><label class="hdp154-label">Gültig bis (eigene Notiz)</label><input class="hdp154-field" type="date" name="expiresAt" value="'+val('expiresAt')+'"></div></div>'+
+          '<label class="hdp154-label">Grund / Anlass der Überweisungsnotiz</label><textarea class="hdp154-field" name="reason" rows="2" maxlength="500">'+val('reason')+'</textarea><label class="hdp154-label">Weitere Notiz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="3000">'+val('details')+'</textarea>'+
+          '<p class="hdp154-muted">Interne Verlaufsnotiz. HalDo erstellt, prüft oder versendet keine offizielle ärztliche Überweisung.</p>'+(noReferralPatient?'<p class="hdp154-feedback" role="status">Lege zuerst einen Patientendatensatz an, bevor du eine Überweisungsnotiz speicherst.</p>':'');
       }else if(tab==='consents'){
-        var consentStatus=raw('status');
-        fields+=optionalPatientField+'<label class="hdp154-label">Umfang / Thema *</label><textarea class="hdp154-field" name="scope" rows="2" maxlength="300" required>'+val('scope')+'</textarea><div class="hdp154-grid"><div><label class="hdp154-label">Dokumentationsstatus</label><select class="hdp154-field" name="status"><option value="Dokumentiert" '+(consentStatus==='Dokumentiert'?'selected':'')+'>Dokumentiert</option><option value="Erteilt" '+(consentStatus==='Erteilt'?'selected':'')+'>Als erteilt dokumentiert</option><option value="Widerrufen" '+(consentStatus==='Widerrufen'?'selected':'')+'>Als widerrufen dokumentiert</option><option value="Abgelaufen" '+(consentStatus==='Abgelaufen'?'selected':'')+'>Als abgelaufen dokumentiert</option></select></div><div><label class="hdp154-label">Verantwortliche Stelle / Person</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Datum der Dokumentation</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Gültig bis (falls dokumentiert)</label><input class="hdp154-field" type="date" name="validUntil" value="'+val('validUntil')+'"></div></div><label class="hdp154-label">Widerruf dokumentiert am (falls zutreffend)</label><input class="hdp154-field" type="date" name="revokedAt" value="'+val('revokedAt')+'"><label class="hdp154-label">Hinweis / Referenz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Nur ein internes Dokumentationsfeld. Keine qualifizierte elektronische Signatur und keine Bestätigung der rechtlichen Wirksamkeit.</p>';
+        var consentStatus=raw('status')||'Dokumentiert';
+        var consentLocked=!!(editingRecord&&(editingRecord.status==='Erteilt'||editingRecord.status==='Widerrufen'));
+        var consentStatusOptions='<option value="Dokumentiert" '+(consentStatus==='Dokumentiert'?'selected':'')+'>Dokumentiert</option><option value="Erteilt" '+(consentStatus==='Erteilt'?'selected':'')+'>Als erteilt dokumentieren</option><option value="Abgelaufen" '+(consentStatus==='Abgelaufen'?'selected':'')+'>Als abgelaufen dokumentieren</option>';
+        if(consentStatus==='Widerrufen')consentStatusOptions+='<option value="Widerrufen" selected>Widerrufen (gesperrt)</option>';
+        fields+=optionalPatientField+optionalCaseField+
+          '<label class="hdp154-label">Art der Einwilligung</label><input class="hdp154-field" name="consentType" maxlength="80" value="'+val('consentType')+'" placeholder="z. B. Datenweitergabe">'+
+          '<label class="hdp154-label">Umfang / Thema *</label><textarea class="hdp154-field" name="scope" rows="2" maxlength="300" required '+(consentLocked?'readonly':'')+'>'+val('scope')+'</textarea>'+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Dokumentationsstatus</label><select class="hdp154-field" name="status" '+(consentLocked?'disabled':'')+'>'+consentStatusOptions+'</select></div><div><label class="hdp154-label">Verantwortliche Stelle / Person</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'" '+(consentLocked?'readonly':'')+'></div></div>'+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Erfasst / bestätigt durch (eigene Angabe)</label><input class="hdp154-field" name="grantedBy" maxlength="120" value="'+val('grantedBy')+'" '+(consentLocked?'readonly':'')+'></div><div><label class="hdp154-label">Erteilt am (bei Status „Erteilt“ erforderlich)</label><input class="hdp154-field" type="date" name="grantDate" value="'+val('grantDate')+'" '+(consentLocked?'readonly':'')+'></div></div>'+
+          '<div class="hdp154-grid"><div><label class="hdp154-label">Dokumentationsdatum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'" '+(consentLocked?'readonly':'')+'></div><div><label class="hdp154-label">Gültig bis (falls dokumentiert)</label><input class="hdp154-field" type="date" name="validUntil" value="'+val('validUntil')+'" '+(consentLocked?'readonly':'')+'></div></div>'+
+          '<label class="hdp154-label">Hinweis / Referenz</label><textarea class="hdp154-field" name="details" rows="2" maxlength="3000" '+(consentLocked?'readonly':'')+'>'+val('details')+'</textarea>'+
+          '<p class="hdp154-muted">Interne, manuelle Statusdokumentation. Keine elektronische Signatur und keine Bestätigung der rechtlichen Wirksamkeit. Eine einmal als erteilt gespeicherte Einwilligung wird gesperrt; Widerruf ist nur über die separate Widerrufsaktion mit Grund möglich.</p>';
       }else if(tab==='vaccinations'){
         fields+=optionalPatientField+'<div class="hdp154-grid"><div><label class="hdp154-label">Dokumentiertes Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Aussteller / Praxis</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'"></div></div><div class="hdp154-grid"><div><label class="hdp154-label">Chargennummer (optional)</label><input class="hdp154-field" name="lotNumber" maxlength="80" value="'+val('lotNumber')+'"></div><div><label class="hdp154-label">Folgetermin laut Originaleintrag (optional)</label><input class="hdp154-field" type="date" name="nextDue" value="'+val('nextDue')+'"></div></div><label class="hdp154-label">Weitere Angaben (optional)</label><textarea class="hdp154-field" name="details" rows="3" maxlength="3000">'+val('details')+'</textarea><p class="hdp154-muted">Nur manuelle Verlaufsdokumentation. Keine Impfempfehlung und keine automatische medizinische Fälligkeitsberechnung.</p>';
       }else{
@@ -343,18 +498,36 @@
       if(item.documentType)meta.push('Dokumenttyp: '+item.documentType);
       if(item.issuer)meta.push('Aussteller: '+item.issuer);
       if(item.recipient)meta.push('Empfänger: '+item.recipient);
+      if(item.recipientAddress)meta.push('Anschrift: '+item.recipientAddress);
+      if(item.priority)meta.push('Priorität: '+item.priority);
+      if(item.expiresAt)meta.push('Eigene Gültigkeitsnotiz bis: '+dateText(item.expiresAt));
       if(item.reason)meta.push('Grund: '+item.reason);
       if(item.referralCode)meta.push('Aktenzeichen: '+item.referralCode);
       if(item.scope)meta.push('Umfang: '+item.scope);
-      if(item.validUntil)meta.push('Gültig bis: '+dateText(item.validUntil));
+      if(item.consentType)meta.push('Einwilligungsart: '+item.consentType);
+      if(item.grantedBy)meta.push('Erfasst durch: '+item.grantedBy);
+      if(item.grantDate)meta.push('Als erteilt dokumentiert am: '+dateText(item.grantDate));
       if(item.revokedAt)meta.push('Widerruf dokumentiert: '+dateText(item.revokedAt));
+      if(item.revocationReason)meta.push('Widerrufsgrund: '+item.revocationReason);
+      if(item.documentFileName)meta.push('Verschlüsselte Datei: '+item.documentFileName+' · '+item.documentSize+' Bytes');
+      if(item.caseId){
+        var linkedCase=data.cases.find(function(caseItem){return caseItem.id===item.caseId;});
+        meta.push('Behandlungsfall: '+(linkedCase?linkedCase.title:'Fallverknüpfung nicht verfügbar'));
+      }
       if(item.lotNumber)meta.push('Chargennummer: '+item.lotNumber);
       if(item.nextDue)meta.push('Folgetermin laut Eintrag: '+dateText(item.nextDue));
       if(item.facility)meta.push('Einrichtung / Praxis: '+item.facility);
       if(item.responsible)meta.push('Verantwortlich: '+item.responsible);
       if(item.caseType)meta.push('Fallart: '+item.caseType);
       if(item.details)meta.push(item.details);
-      return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions"><button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button><button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button></div></article>';
+      var lockedConsent=type==='consents'&&(item.status==='Erteilt'||item.status==='Widerrufen');
+      var actionHtml='';
+      if(type==='documents'&&item.fileData)actionHtml+='<button class="hdp154-btn" type="button" data-ab-doc-download="'+esc(item.id)+'">Datei entschlüsselt herunterladen</button>';
+      if(type==='documents'||type==='referrals'||type==='consents')actionHtml+='<button class="hdp154-btn" type="button" data-ab-print="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Interne Druckansicht</button>';
+      if(type==='consents'&&item.status==='Erteilt')actionHtml+='<button class="hdp154-btn danger" type="button" data-ab-revoke="'+esc(item.id)+'">Widerruf dokumentieren</button>';
+      if(!lockedConsent)actionHtml+='<button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button><button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button>';
+      else actionHtml+='<p class="hdp154-muted">Dieser Einwilligungsdatensatz ist gesperrt. Änderungen oder Löschung sind nicht möglich'+(item.status==='Erteilt'?'; ein Widerruf erfordert die separate Aktion mit Begründung.':'.')+'</p>';
+      return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions">'+actionHtml+'</div></article>';
     }
     function overviewHtml(){
       var next=data.appointments.filter(function(x){return x.date&&x.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
@@ -499,13 +672,16 @@
           if(!Object.prototype.hasOwnProperty.call(data,type)||!Array.isArray(data[type]))return;
           var index=editId?data[type].findIndex(function(item){return item.id===editId;}):-1;
           if(editId&&index<0){editingId=null;renderUnlocked(root);notify('Der zu bearbeitende Eintrag wurde nicht gefunden.','error');return;}
-          var previous= index>=0?data[type][index]:null;
+          var previous=index>=0?data[type][index]:null;
+          if(type==='consents'&&previous&&(previous.status==='Erteilt'||previous.status==='Widerrufen')){
+            notify('Eine erteilte oder widerrufene Einwilligung ist gesperrt. Nutze ausschließlich die separate Widerrufsaktion.','error');return;
+          }
           var record=index>=0?Object.assign({},previous):{id:uid(type==='patients'?'patient':type==='cases'?'case':'arztbuch'),createdAt:new Date().toISOString()};
           record.title=form.elements.title.value.trim();
           if(!record.title){notify('Bitte einen Titel eingeben.','error');return;}
-          ['date','birthDate','patientId','patientNumber','phone','email','address','insurance','facility','responsible','caseType','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','source','performedBy','goal','status','outcome','documentType','issuer','recipient','reason','referralCode','scope','validUntil','revokedAt','lotNumber','nextDue','details'].forEach(function(k){
-            if(form.elements[k])record[k]=form.elements[k].value.trim();
-            else delete record[k];
+          ['date','birthDate','patientId','caseId','patientNumber','phone','email','address','insurance','facility','responsible','caseType','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','source','performedBy','goal','status','outcome','documentType','issuer','recipient','recipientAddress','priority','expiresAt','referralCode','scope','consentType','grantDate','grantedBy','validUntil','revokedAt','lotNumber','nextDue','details'].forEach(function(k){
+            if(form.elements[k])record[k]=String(form.elements[k].value||'').trim();
+            else if(k!=='caseId')delete record[k];
           });
           if(type==='patients'&&record.patientNumber){
             var duplicateNumber=data.patients.find(function(patient){return patient.id!==record.id&&String(patient.patientNumber||'').trim().toLowerCase()===record.patientNumber.trim().toLowerCase();});
@@ -516,21 +692,64 @@
             if(!linkedPatient){notify('Bitte wähle einen vorhandenen Patientendatensatz für diesen Eintrag.','error');return;}
             if(type==='cases'&&record.start&&record.end&&record.end<record.start){notify('Das Fallende darf nicht vor dem Fallbeginn liegen.','error');return;}
           }
+          if(type==='documents'){
+            if(record.patientId&&!data.patients.some(function(patient){return patient.id===record.patientId;})){
+              notify('Der ausgewählte Patient ist nicht vorhanden.','error');return;
+            }
+            if(record.caseId){
+              var documentCase=data.cases.find(function(caseItem){return caseItem.id===record.caseId;});
+              if(!documentCase||documentCase.patientId!==record.patientId){notify('Der Behandlungsfall muss zum ausgewählten Patienten gehören.','error');return;}
+            }
+            var selectedDocument=form.elements.documentFile&&form.elements.documentFile.files?form.elements.documentFile.files[0]:null;
+            if(selectedDocument){
+              if(!record.patientId){notify('Eine Datei kann nur mit einem Patientendatensatz verknüpft werden.','error');return;}
+              var documentMime=documentMimeFromFile(selectedDocument);
+              if(!documentMime||selectedDocument.size<1||selectedDocument.size>MAX_DOCUMENT_BYTES||
+                String(selectedDocument.name||'').length>180){
+                notify('Datei nicht unterstützt. Erlaubt sind PDF, PNG, JPG, TXT oder CSV bis 1 MiB und maximal 180 Zeichen Dateiname.','error');return;
+              }
+              var otherDocumentBytes=data.documents.reduce(function(total,item){return total+(item.id===record.id?0:Number(item.documentSize||0));},0);
+              if(otherDocumentBytes+selectedDocument.size>MAX_DOCUMENT_TOTAL_BYTES){
+                notify('Das Gesamtlimit von 3 MiB für verschlüsselte Anhänge würde überschritten.','error');return;
+              }
+              var uploadGeneration=unlockGeneration,uploadRoot=root;
+              selectedDocument.arrayBuffer().then(function(buffer){
+                if(!uploadRoot.isConnected||currentRoot!==uploadRoot||uploadGeneration!==unlockGeneration||!unlocked)return;
+                var bytes=new Uint8Array(buffer);
+                if(bytes.length!==selectedDocument.size||!validateDocumentBytes(bytes,documentMime)){
+                  notify('Dateiinhalt passt nicht zum erlaubten Typ oder ist beschädigt. Es wurde nichts gespeichert.','error');return;
+                }
+                record.fileData=toB64(bytes);
+                record.documentFileName=String(selectedDocument.name||'Patientendokument').trim();
+                record.documentMimeType=documentMime;
+                record.documentSize=String(bytes.length);
+                persistRecord(type,record,index,previous,uploadRoot,'Datei und Dokumentmetadaten verschlüsselt gespeichert.');
+              }).catch(function(error){
+                if(uploadRoot.isConnected&&uploadGeneration===unlockGeneration)notify('Datei konnte nicht gelesen werden: '+(error.message||error),'error');
+              });
+              return;
+            }
+          }
+          if(type==='referrals'){
+            if(!record.recipient||!record.reason){notify('Bitte Empfänger und Grund der Überweisungsnotiz eingeben.','error');return;}
+            if(record.priority&&['Normal','Dringend'].indexOf(record.priority)<0){notify('Ungültige Priorität.','error');return;}
+            if(record.date&&record.expiresAt&&record.expiresAt<record.date){notify('Das Gültigkeitsende darf nicht vor dem Datum der Notiz liegen.','error');return;}
+            if(record.caseId){
+              var referralCase=data.cases.find(function(caseItem){return caseItem.id===record.caseId;});
+              if(!referralCase||referralCase.patientId!==record.patientId){notify('Der Behandlungsfall muss zum ausgewählten Patienten gehören.','error');return;}
+            }
+          }
           if(type==='consents'){
+            if(record.status==='Widerrufen'){notify('Ein Widerruf kann nur über die separate Widerrufsaktion dokumentiert werden.','error');return;}
             if(record.date&&record.validUntil&&record.validUntil<record.date){notify('Das Gültigkeitsende darf nicht vor dem Dokumentationsdatum liegen.','error');return;}
             if(record.date&&record.revokedAt&&record.revokedAt<record.date){notify('Das Widerrufsdatum darf nicht vor dem Dokumentationsdatum liegen.','error');return;}
+            if(record.status==='Erteilt'){
+              if(!record.grantedBy||!record.grantDate){notify('Für eine erteilte Einwilligung sind Name der dokumentierenden Person und Erteilt-am-Datum erforderlich.','error');return;}
+              if(!/^\d{4}-\d{2}-\d{2}$/.test(record.grantDate)){notify('Bitte ein gültiges Erteilt-am-Datum wählen.','error');return;}
+              if(!window.confirm('Diese Einwilligung als erteilt dokumentieren? Dies ist eine manuelle Statusnotiz, keine elektronische Signatur. Nach dem Speichern ist der Datensatz gesperrt.'))return;
+            }
           }
-          if(index>=0)data[type][index]=record;
-          else data[type].unshift(record);
-          encryptAndSave().then(function(){
-            editingId=null;renderUnlocked(root);
-            notify(index>=0?'Änderung verschlüsselt gespeichert.':'Eintrag verschlüsselt gespeichert.','success');
-          }).catch(function(e){
-            if(index>=0)data[type][index]=previous;
-            else data[type]=data[type].filter(function(item){return item.id!==record.id;});
-            editingId=null;renderUnlocked(root);
-            notify('Speichern fehlgeschlagen: '+(e.message||e)+' Der vorherige Tresor bleibt erhalten.','error');
-          });
+          persistRecord(type,record,index,previous,root,index>=0?'Änderung verschlüsselt gespeichert.':'Eintrag verschlüsselt gespeichert.');
         }
       });
       root.addEventListener('click',function(event){
@@ -550,9 +769,49 @@
           var blob=new Blob([JSON.stringify(vault,null,2)],{type:'application/json'});
           var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='haldo-arztbuch-verschluesselte-sicherung.json';document.body.appendChild(a);a.click();a.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1500);notify('Verschlüsselte Sicherung exportiert.','success');return;
         }
+        if(b.dataset.abDocDownload){
+          var documentRecord=data.documents.find(function(item){return item.id===b.dataset.abDocDownload;});
+          if(!documentRecord){notify('Dokumentdatensatz nicht gefunden.','error');return;}
+          downloadMedicalDocument(documentRecord);return;
+        }
+        if(b.dataset.abPrint){
+          var printType=b.dataset.abType,printRecord=data[printType]&&data[printType].find(function(item){return item.id===b.dataset.abPrint;});
+          if(!printRecord||['documents','referrals','consents'].indexOf(printType)<0){notify('Druckdatensatz nicht gefunden.','error');return;}
+          downloadPrintView(printRecord,printType);return;
+        }
+        if(b.dataset.abRevoke){
+          var consentIndex=data.consents.findIndex(function(item){return item.id===b.dataset.abRevoke;});
+          if(consentIndex<0||data.consents[consentIndex].status!=='Erteilt'){
+            notify('Nur eine als erteilt dokumentierte Einwilligung kann hier widerrufen werden.','error');return;
+          }
+          var consentBefore=Object.assign({},data.consents[consentIndex]);
+          var revocationReason=window.prompt('Widerrufsgrund dokumentieren (erforderlich):','');
+          if(revocationReason===null)return;
+          revocationReason=String(revocationReason).trim();
+          if(!revocationReason||revocationReason.length>1000){notify('Bitte einen Widerrufsgrund mit 1 bis 1000 Zeichen eingeben.','error');return;}
+          if(!window.confirm('Widerruf am '+dateText(new Date().toISOString().slice(0,10))+' dauerhaft dokumentieren? Der Status kann nicht zurückgesetzt werden.'))return;
+          var revokedConsent=Object.assign({},consentBefore,{
+            status:'Widerrufen',
+            revokedAt:new Date().toISOString().slice(0,10),
+            revocationReason:revocationReason,
+            grantedBy:consentBefore.grantedBy||consentBefore.issuer||'Altbestand – nicht separat erfasst',
+            grantDate:consentBefore.grantDate||consentBefore.date||''
+          });
+          persistRecord('consents',revokedConsent,consentIndex,consentBefore,root,'Widerruf verschlüsselt dokumentiert. Der Eintrag bleibt gesperrt.');
+          return;
+        }
         if(b.dataset.abDelete){
           var type=b.dataset.abType,id=b.dataset.abDelete;
           if(!data||!Array.isArray(data[type]))return;
+          if(type==='consents'){
+            var protectedConsent=data.consents.find(function(item){return item.id===id;});
+            if(protectedConsent&&(protectedConsent.status==='Erteilt'||protectedConsent.status==='Widerrufen')){
+              notify('Erteilte oder widerrufene Einwilligungsnachweise können nicht gelöscht werden.','error');return;
+            }
+          }
+          if(type==='cases'&&DATA_CATEGORIES.some(function(category){return category!=='cases'&&data[category].some(function(item){return item.caseId===id;});})){
+            notify('Dieser Behandlungsfall wird noch von Dokumenten, Einwilligungen oder Überweisungsnotizen verwendet. Verknüpfungen zuerst neu zuordnen.','error');return;
+          }
           if(type==='patients'&&DATA_CATEGORIES.some(function(category){return category!=='patients'&&data[category].some(function(item){return item.patientId===id;});})){
             notify('Dieser Patient ist noch mit einem verknüpften Arztbuch-Eintrag verbunden. Entferne oder ordne die verknüpften Einträge zuerst neu zu.','error');return;
           }
