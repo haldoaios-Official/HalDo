@@ -59,6 +59,16 @@ async function waitForSpeechViewer(){
   }
   throw new Error('NVDA Speech Viewer window did not appear within 30 seconds. UI Automation diagnostics: '+latest);
 }
+async function waitForSpeechViewerText(expected,description){
+  const deadline=Date.now()+7000;
+  let latest='';
+  while(Date.now()<deadline){
+    latest=readSpeechViewer();
+    if(normalize(latest).includes(normalize(expected)))return latest;
+    await delay(300);
+  }
+  throw new Error('NVDA Speech Viewer did not expose the expected text for '+description+'. UI Automation output: '+latest);
+}
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=await readNvdaLog();
   const tagName=await locator.evaluate(element=>element.tagName);
@@ -74,9 +84,10 @@ async function expectNvdaAnnouncement(locator,expected,description){
     utterances=speechUtterances(delta).join('\n');
     if(normalize(utterances).includes(normalize(expected))){
       const matching=utterances.split(/\r?\n/).filter(line=>normalize(line).includes(normalize(expected)));
+      const viewerText=await waitForSpeechViewerText(expected,description);
       const evidence=matching.join(' ').slice(-1200);
-      await fs.appendFile(output,description+'\n'+evidence+'\n\n','utf8');
-      pass('NVDA-Sprachmodul hat das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" tatsächlich gesprochen.');
+      await fs.appendFile(output,description+'\nSpeech engine: '+evidence+'\nSpeech Viewer: '+viewerText.slice(-1200)+'\n\n','utf8');
+      pass('NVDA-Sprachmodul und Speech Viewer haben das Feld '+description+' mit dem zugänglichen Namen "'+expected+'" bestätigt.');
       console.log('NVDA '+description+': '+evidence);
       if(process.env.HALDO_REAL_DEVICE_AUDIO==='1')await delay(2500);
       return;
