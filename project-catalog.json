@@ -5,12 +5,12 @@
     "commit": "25ecab05831d39607322ae38fdda072dbd11a976",
     "ref": "main"
   },
-  "fileCount": 910,
+  "fileCount": 915,
   "statusCounts": {
-    "quality-tooling": 95,
-    "documentation": 51,
+    "quality-tooling": 97,
+    "documentation": 53,
     "loaded-in-shell": 21,
-    "repository-source": 168,
+    "repository-source": 169,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 545,
@@ -540,7 +540,7 @@
       "type": "Markdown",
       "area": "Medien und Assets",
       "status": "repository-file",
-      "size": 2842
+      "size": 3215
     },
     {
       "path": "assets/images/README.md",
@@ -6386,6 +6386,41 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 17007
+    },
+    {
+      "path": ".github/workflows/test-avatar-model-inventory.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 845
+    },
+    {
+      "path": "assets/avatars/models/README.md",
+      "type": "Markdown",
+      "area": "3D-Avatar-Modelle",
+      "status": "documentation",
+      "size": 3555
+    },
+    {
+      "path": "assets/avatars/models/manifest.json",
+      "type": "JSON-Metadaten",
+      "area": "3D-Avatar-Modelle",
+      "status": "repository-source",
+      "size": 3334
+    },
+    {
+      "path": "scripts/test-avatar-model-inventory.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4396
+    },
+    {
+      "path": "docs/HALDO_PERSONAL_3D_ANATOMY_AVATAR_PLAN.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 6753
     }
   ]
 }
