@@ -164,6 +164,66 @@ try{
   });
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
+
+  // Every app window owns its own display choice; global shell settings stay unchanged.
+  const appSettingsButton=win.locator('[data-hde-app-settings-button]');
+  await appSettingsButton.waitFor({state:'visible'});
+  await appSettingsButton.click();
+  const appPanel=win.locator('[data-hde-app-settings-panel]');
+  await appPanel.waitFor({state:'visible'});
+  assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),3);
+  const appKey=await win.getAttribute('data-haldo-app-key');
+  assert.equal(appKey,'window:experience-layout-test');
+  await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
+  await appPanel.locator('[data-hde-app-setting="density"]').selectOption('comfortable');
+  await appPanel.locator('[data-hde-app-setting="windowFill"]').selectOption('focus');
+  const appDisplayState=await win.evaluate(node=>({
+    appStyle:node.dataset.haldoAppStyle||null,
+    appDensity:node.dataset.haldoAppDensity||null,
+    appWindowFill:node.dataset.haldoAppWindowFill||null,
+    accent:getComputedStyle(node).getPropertyValue('--haldo-style-accent').trim(),
+    bodyPadding:getComputedStyle(node.querySelector('.win-body,.win-body-pro')).paddingTop,
+    globalStyle:document.body.dataset.haldoStyle
+  }));
+  assert.deepEqual(appDisplayState,{
+    appStyle:'gold',appDensity:'comfortable',appWindowFill:'focus',
+    accent:'#f4d28a',bodyPadding:'18px',globalStyle:'cosmos'
+  });
+  const persistedAppOverride=await page.evaluate(key=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).appOverrides[key],appKey);
+  assert.deepEqual(persistedAppOverride,{style:'gold',density:'comfortable',windowFill:'focus'});
+  const otherWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Isolation Test','<div>Andere App</div>',{w:520,h:420}));
+  const otherWindow=page.locator('#'+otherWindowId);
+  await otherWindow.waitFor({state:'visible'});
+  await otherWindow.locator('[data-hde-app-settings-button]').waitFor({state:'visible'});
+  assert.equal(await otherWindow.getAttribute('data-haldo-app-style'),null,
+    'An app without its own override must inherit the global style, not the previous app style.');
+  assert.equal(await otherWindow.evaluate(node=>getComputedStyle(node).getPropertyValue('--haldo-style-accent').trim()),'#48d9ff');
+  const reopenedWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div>Erneut geöffnet</div>',{w:520,h:420}));
+  const reopenedWindow=page.locator('#'+reopenedWindowId);
+  await reopenedWindow.waitFor({state:'visible'});
+  assert.equal(await reopenedWindow.getAttribute('data-haldo-app-style'),'gold',
+    'Opening the same app again must restore its saved display choice.');
+  const focusGeometry=await Promise.all([
+    win.evaluate(node=>node.getBoundingClientRect().width),
+    otherWindow.evaluate(node=>node.getBoundingClientRect().width)
+  ]);
+  assert.ok(focusGeometry[0]>focusGeometry[1]+250,
+    'Focus workspace must expand only the selected app window: '+JSON.stringify(focusGeometry));
+  pass('Jede App kann Stil, Dichte und Fenstergröße separat speichern; andere Apps und der globale HalDo-Stil bleiben unverändert, und die Auswahl wird beim erneuten Öffnen wiederhergestellt.');
+
+  // Remove later-created overlapping windows before clicking controls in the original app.
+  await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
+  await page.evaluate(id=>window.HalDo.Win.close(id),reopenedWindowId);
+  await appPanel.locator('[data-hde-app-reset]').click();
+  assert.equal(await win.getAttribute('data-haldo-app-style'),null);
+  assert.equal(await win.getAttribute('data-haldo-app-density'),null);
+  assert.equal(await win.getAttribute('data-haldo-app-window-fill'),null);
+  assert.deepEqual(await page.evaluate(key=>window.HalDo.Experience.getAppSettings(key),appKey),{
+    appId:appKey,style:'global',density:'global',windowFill:'global'
+  });
+  await appPanel.locator('[data-hde-app-close]').click();
+  pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
+
   assert.equal(await win.locator('[data-rs]').count(),8,'The existing eight resize handles must remain available.');
   assert.equal(await win.locator('.wc-min').count(),1,'The existing minimize action must remain available.');
   let rect=await win.evaluate(node=>{

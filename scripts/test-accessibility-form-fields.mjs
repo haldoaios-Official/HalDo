@@ -74,11 +74,12 @@ try{
   },windowId,{timeout:10000});
   state=await inspectFields(win);
   console.log('Dynamic window form-field audit: '+JSON.stringify({count:state.count,missingId:state.missingId.length,duplicateIds:state.duplicateIds,unnamed:state.unnamed.length,labels:state.labels}));
-  assert.equal(state.count,6);
+  assert.equal(state.count,9,'The audit includes six fixture fields and the three shared per-app display controls.');
   assert.equal(state.missingId.length,0);
   assert.deepEqual(state.duplicateIds,[]);
   assert.equal(state.unnamed.length,0);
-  assert.equal(await win.locator('label[for]').count(),4,'Adjacent and previously broken visible labels must be programmatically associated.');
+  assert.equal(await win.locator('label[for]').count(),7,'Adjacent, repaired and per-app display labels must be programmatically associated.');
+  assert.equal(await win.locator('.hde-app-settings-panel label[for]').count(),3,'Every per-app display selector must have its own explicit label.');
   assert.equal(await win.locator('label[for]').filter({hasText:'Vorname'}).getAttribute('for'),await win.locator('[data-fixture-name]').getAttribute('id'));
   assert.equal(await win.locator('label[for]').filter({hasText:'Telefon'}).getAttribute('for'),await win.locator('[data-fixture-phone]').getAttribute('id'));
   assert.equal(await win.locator('[data-fixture-consent]').evaluate(el=>el.labels.length),1,'A wrapping checkbox label must remain intact.');

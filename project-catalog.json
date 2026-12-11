@@ -876,7 +876,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 3790
+      "size": 6680
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1289,7 +1289,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 44191
+      "size": 65056
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -5727,7 +5727,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 23192
+      "size": 27298
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6238,7 +6238,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6738
+      "size": 6975
     },
     {
       "path": "scripts/test-dynamic-app-form-accessibility.mjs",
