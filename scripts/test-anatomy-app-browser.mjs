@@ -121,6 +121,18 @@ try {
   // dock controls/information to the sides rather than consuming a top toolbar.
   const workspace = assembledRoot.locator('.hsa-layout').first();
   await workspace.waitFor({state:'visible',timeout:10000});
+  // The shared Pro window opens with a 280 ms scale(.9) entrance animation.
+  // getBoundingClientRect() includes that temporary transform, so measuring
+  // immediately would report exactly 90% of the correct workspace dimensions.
+  // Wait for the owner's CSS animation to finish before asserting usable area.
+  await page.waitForFunction(() => {
+    const owner=Array.from(document.querySelectorAll('.hsa-root')).pop()?.closest('.win-pro');
+    if(!owner)return false;
+    return owner.getAnimations().every(animation=>
+      animation.playState==='finished'||animation.playState==='idle');
+  },null,{timeout:5000});
+  await page.evaluate(() => new Promise(resolve=>
+    requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const workspaceGeometry = await workspace.evaluate(element => {
     const stage = element.querySelector('[data-hsa-stage]');
     const tools = element.querySelector('.hsa-side');
