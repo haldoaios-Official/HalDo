@@ -177,7 +177,7 @@ function mount(root){
   if(witnessToolbar)advancedDetails.appendChild(witnessToolbar);
   controlPanel.appendChild(advancedDetails);
   mainToolbar.remove();
-  if(witnessToolbar)witnessToolbar.remove();
+
  }
  if(leftRail){
   leftRail.insertBefore(controlPanel,leftRail.firstChild);
