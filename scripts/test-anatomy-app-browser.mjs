@@ -122,6 +122,61 @@ try {
     'The anatomy controls and information must be docked in usable side rails: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.stage.height >= 300,
     'The 3D stage must retain enough vertical space for the full-body camera view: '+JSON.stringify(workspaceGeometry));
+
+  // Repeat the workspace geometry contract at real laptop and desktop sizes.
+  // This catches narrow canvases and controls that drift back into the top edge.
+  const responsiveSizes = [
+    {width:1366,height:768,label:'standard laptop'},
+    {width:1024,height:768,label:'compact laptop'},
+    {width:1920,height:1080,label:'large desktop'}
+  ];
+  for (const size of responsiveSizes) {
+    await page.setViewportSize({width:size.width,height:size.height});
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.hsa-root [data-hsa-stage]');
+      const canvas = stage?.querySelector('canvas');
+      if (!stage || !canvas) return false;
+      const stageBox = stage.getBoundingClientRect();
+      const canvasBox = canvas.getBoundingClientRect();
+      return stageBox.width > 0 && stageBox.height > 0 &&
+        Math.abs(stageBox.width - canvasBox.width) < 3 &&
+        Math.abs(stageBox.height - canvasBox.height) < 3;
+    }, null, {timeout:10000});
+    const responsiveGeometry = await workspace.evaluate(element => {
+      const stage = element.querySelector('[data-hsa-stage]');
+      const tools = element.querySelector('.hsa-side');
+      const info = element.querySelector('.hsa-inspector');
+      const canvas = stage?.querySelector('canvas');
+      const rect = node => {
+        const box = node.getBoundingClientRect();
+        return {x:box.x,y:box.y,width:box.width,height:box.height,right:box.right,bottom:box.bottom};
+      };
+      return {
+        stage:rect(stage),tools:rect(tools),info:rect(info),canvas:rect(canvas),
+        window:rect(element.closest('.win-pro') || element.closest('.window') || element)
+      };
+    });
+    assert.ok(responsiveGeometry.stage.width > 540,
+      size.label+' must retain a wide central 3D canvas: '+JSON.stringify(responsiveGeometry));
+    assert.ok(responsiveGeometry.stage.height >= 300,
+      size.label+' must retain enough vertical space for a full-body view: '+JSON.stringify(responsiveGeometry));
+    assert.ok(responsiveGeometry.canvas.width > 0 && responsiveGeometry.canvas.height > 0,
+      size.label+' must keep the actual WebGL canvas visible: '+JSON.stringify(responsiveGeometry));
+    assert.ok(responsiveGeometry.stage.x >= responsiveGeometry.window.x - 1 &&
+      responsiveGeometry.stage.right <= responsiveGeometry.window.right + 1,
+      size.label+' canvas must remain inside its app window: '+JSON.stringify(responsiveGeometry));
+    assert.ok(responsiveGeometry.stage.bottom <= responsiveGeometry.window.bottom + 1,
+      size.label+' canvas must not extend below its app window: '+JSON.stringify(responsiveGeometry));
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await page.waitForFunction(() => {
+    const stage = document.querySelector('.hsa-root [data-hsa-stage]');
+    const canvas = stage?.querySelector('canvas');
+    if (!stage || !canvas) return false;
+    const a=stage.getBoundingClientRect(),b=canvas.getBoundingClientRect();
+    return Math.abs(a.width-b.width)<3 && Math.abs(a.height-b.height)<3;
+  }, null, {timeout:10000});
+  console.log('PASS Responsive anatomy workspace at 1366×768, 1024×768 and 1920×1080 with a correctly resized central WebGL canvas.');
   assert.equal(await assembledRoot.locator('.hsa-inspector [data-hsa-selected]').count(),1,
     'The selected-structure information must live in the right information rail.');
   await assembledRoot.locator('[data-hsa-swap-panels]').click();
