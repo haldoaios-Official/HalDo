@@ -58,9 +58,12 @@ try {
   const welcome = page.locator('#haldo-v161-welcome .h161-button');
   await welcome.waitFor({state:'visible',timeout:5000});
   await welcome.click();
+  // The shared welcome flow first marks the overlay as leaving, then
+  // removes it after the transition. Waiting for the class is deterministic
+  // and avoids depending on a computed opacity during the CSS transition.
   await page.waitForFunction(() => {
     const overlay = document.getElementById('haldo-v161-welcome');
-    return !overlay || getComputedStyle(overlay).opacity === '0';
+    return !overlay || overlay.classList.contains('h161-leaving');
   }, null, {timeout:10000});
 
   await page.evaluate(() => {
