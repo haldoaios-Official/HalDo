@@ -138,16 +138,46 @@ try {
       windowWidth:element.closest('.win-pro,.window')?.getBoundingClientRect().width || 0,
       windowHeight:element.closest('.win-pro,.window')?.getBoundingClientRect().height || 0,
       screenWidth:window.innerWidth,
-      screenHeight:window.innerHeight
+      screenHeight:window.innerHeight,
+      // Compare against the actual HalDo window workspace, not the complete
+      // browser viewport: the persistent desktop sidebar is intentionally
+      // kept reachable and is excluded by the shared Experience window fitter.
+      shellRect:(() => {
+        const node=document.getElementById('winLayer');
+        const rect=node?.getBoundingClientRect();
+        return rect ? {left:rect.left,top:rect.top,width:rect.width,height:rect.height,bottom:rect.bottom} : null;
+      })(),
+      availableWorkspace:(() => {
+        const layer=document.getElementById('winLayer');
+        const bounds=layer?.getBoundingClientRect();
+        if(!bounds)return {width:window.innerWidth,height:window.innerHeight};
+        const sidebar=document.getElementById('sidebar');
+        let workLeft=0;
+        if(sidebar&&bounds.width>=680){
+          const sideRect=sidebar.getBoundingClientRect();
+          const style=getComputedStyle(sidebar);
+          if(style.display!=='none'&&style.visibility!=='hidden'&&sideRect.right>bounds.left+1){
+            workLeft=Math.min(bounds.width,Math.max(0,sideRect.right-bounds.left)+6);
+          }
+        }
+        const topbar=document.getElementById('topbar')?.getBoundingClientRect();
+        const bottombar=document.getElementById('bottombar')?.getBoundingClientRect();
+        const workTop=topbar?Math.max(0,topbar.bottom-bounds.top)+6:58;
+        const workBottom=bottombar?Math.max(0,bounds.bottom-bottombar.top)+6:64;
+        return {
+          width:Math.max(1,bounds.width-workLeft),
+          height:Math.max(220,bounds.height-workTop-workBottom)
+        };
+      })()
     };
   });
   assert.equal(workspaceGeometry.display,'grid',
     'The anatomy workspace must use a responsive grid.');
   assert.ok(workspaceGeometry.windowWidth > 900 && workspaceGeometry.windowHeight > 600,
     'The Anatomy app must open as a large workspace on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
-  assert.ok(workspaceGeometry.windowWidth >= workspaceGeometry.screenWidth-80 &&
-            workspaceGeometry.windowHeight >= workspaceGeometry.screenHeight-130,
-    'The Anatomy app window must use nearly all available laptop/desktop workspace area: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.windowWidth >= workspaceGeometry.availableWorkspace.width-48 &&
+            workspaceGeometry.windowHeight >= workspaceGeometry.availableWorkspace.height-48,
+    'The Anatomy app window must use nearly all available HalDo workspace area after the persistent desktop navigation and system bars: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.stage.width > 600,
     'The central 3D stage must receive a wide canvas on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.tools.width >= 190 && workspaceGeometry.info.width >= 205,
