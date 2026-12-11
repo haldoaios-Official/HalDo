@@ -72,7 +72,7 @@
         windowFill: saved.windowFill === "balanced" ? "balanced" : "roomy",
         appOverrides: cleanOverrides
       };
-    } catch (error) { return Object.assign({}, DEFAULTS); }
+    } catch (error) { return {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,appOverrides:{}}; }
   }
   var settings = readPrefs();
 
@@ -143,7 +143,7 @@
       ".hde-app-settings-button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--haldo-style-line);border-radius:10px;background:color-mix(in srgb,var(--haldo-style-accent) 9%,transparent);color:var(--haldo-style-text);font:inherit;font-size:16px;cursor:pointer}",
       ".hde-app-settings-panel{position:absolute;top:54px;right:8px;z-index:90;width:min(330px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;padding:13px;border:1px solid var(--haldo-style-line);border-radius:15px;background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow);backdrop-filter:blur(16px)}.hde-app-settings-panel[hidden]{display:none!important}.hde-app-settings-panel h3{margin:0 0 5px;font-size:13px}.hde-app-settings-panel p{margin:0 0 10px;color:var(--haldo-style-muted);font-size:10px;line-height:1.45}.hde-app-settings-panel label{display:block;margin:10px 0 4px;font-size:10px;font-weight:800}.hde-app-settings-panel select{display:block;width:100%;min-height:38px;padding:8px 9px;border:1px solid var(--haldo-style-line);border-radius:9px;background:var(--haldo-style-chrome);color:var(--haldo-style-text);font:inherit;font-size:11px}.hde-app-settings-panel .hde-app-settings-actions{display:flex;justify-content:space-between;gap:7px;margin-top:12px}.hde-app-settings-panel button{min-height:36px;padding:7px 10px;border:1px solid var(--haldo-style-line);border-radius:9px;background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer}",
       "body[data-haldo-style=light] #winLayer .window .hde-app-settings-panel,body[data-haldo-style=light] #winLayer .win-pro .hde-app-settings-panel{color:#17243a}",
-      "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}},
+      "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
       "@media(max-width:620px){#topbar-title{display:none}#topbar{justify-content:space-between;padding-left:8px;padding-right:8px}#topbar-actions{gap:4px}#topbar .top-icon{width:40px;min-width:40px;height:40px;min-height:40px}#sidebar{width:min(278px,86vw)}#bottombar{gap:5px;padding-left:7px;padding-right:7px}#bottombar .bottom-btn{flex:1;min-width:0;padding:4px 5px;font-size:12px}#winLayer .window,#winLayer .win-pro{border-radius:13px}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{padding:10px}#haldo-display-panel{padding:13px}.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
       "@media(prefers-reduced-motion:reduce){.hdx-living-trigger img,.hdx-living-trigger:after{animation:none!important}.hde-style,.hde-persona,.hde-choice{transition:none!important}}"
     ].join("\n");
@@ -232,8 +232,12 @@
   }
   function resetAppSettings(key) {
     key = normalizeAppKey(key);
+    var previous = settings.appOverrides[key] ? Object.assign({},settings.appOverrides[key]) : null;
     if (settings.appOverrides[key]) delete settings.appOverrides[key];
-    if (!savePrefs()) return false;
+    if (!savePrefs()) {
+      if (previous) settings.appOverrides[key] = previous;
+      return false;
+    }
     refreshAppWindows(key);
     return true;
   }
