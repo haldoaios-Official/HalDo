@@ -2,7 +2,7 @@ name: Human-Atlas source manifest contract
 
 on:
   push:
-    branches: [main]
+    branches: [main, integration/current-main-human-atlas-20261211]
     paths:
       - 'HalDo/apps/anatomy/**'
       - 'HalDo/models/human-atlas/**'
@@ -10,9 +10,14 @@ on:
       - 'scripts/audit-human-atlas-chunks.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/test-anatomy-source-space-region.mjs'
       - '.github/workflows/test-human-atlas-contract.yml'
   pull_request:
-    branches: [main]
+    branches: [main, integration/current-main-human-atlas-20261211]
     paths:
       - 'HalDo/apps/anatomy/**'
       - 'HalDo/models/human-atlas/**'
@@ -20,6 +25,11 @@ on:
       - 'scripts/audit-human-atlas-chunks.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/test-anatomy-source-space-region.mjs'
       - '.github/workflows/test-human-atlas-contract.yml'
   workflow_dispatch:
 
@@ -46,9 +56,13 @@ jobs:
         run: node --check HalDo/apps/anatomy/human-atlas-adapter.js
       - name: Check integrated anatomy viewer syntax
         run: node --check HalDo/apps/anatomy/haldo-anatomy.js
+      - name: Check pelvic source-space contract syntax
+        run: node --check scripts/test-anatomy-source-space-region.mjs
       - name: Validate real sample and both complete pinned source manifests
         run: node scripts/test-human-atlas-adapter.mjs
       - name: Audit SHA-256, decode all 3,454 meshes and verify raw/gzip equivalence
         run: node scripts/audit-human-atlas-chunks.mjs
+      - name: Validate pinned pelvis sources and unreviewed capture boundaries
+        run: node scripts/test-anatomy-source-space-region.mjs
       - name: Run Chromium regression for the real Human-Atlas viewer integration
         run: node scripts/test-anatomy-app-browser.mjs

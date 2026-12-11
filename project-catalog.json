@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "75bfbd2442b899007f58f5fb01f48e9fdf331402",
+    "commit": "65586ecc2d4600e48d9c14424cde6d1343ff6dbb",
     "ref": "main"
   },
-  "fileCount": 944,
+  "fileCount": 945,
   "statusCounts": {
-    "quality-tooling": 102,
-    "documentation": 71,
-    "loaded-in-shell": 22,
+    "quality-tooling": 103,
     "repository-source": 173,
     "standalone-entry": 23,
+    "documentation": 71,
     "repository-file": 6,
     "asset-unverified": 546,
+    "loaded-in-shell": 22,
     "main-entry": 1
   },
   "entries": [
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1971
+      "size": 2852
     },
     {
       "path": ".github/workflows/test-human3d-open-fail-closed.yml",
@@ -659,7 +659,7 @@
       "type": "Markdown",
       "area": "HalDo-Anatomie und Medizinplanung",
       "status": "documentation",
-      "size": 16009
+      "size": 19335
     },
     {
       "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
@@ -1072,7 +1072,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 79402
+      "size": 135823
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1114,7 +1114,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 13122
+      "size": 18728
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
@@ -5860,14 +5860,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 114906
+      "size": 127143
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7136
+      "size": 7786
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
@@ -5938,6 +5938,13 @@
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
       "size": 4693
+    },
+    {
+      "path": "scripts/test-anatomy-source-space-region.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 14995
     },
     {
       "path": "scripts/test-api-tester-safety.mjs",

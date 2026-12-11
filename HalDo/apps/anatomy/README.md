@@ -93,3 +93,33 @@ Die Organkarten bieten für sechs Bereiche zusätzlich „3D-Quellkonzept laden�
 Der Adapter `getHumanAtlasConcept(s)` liest die exakte `concept.elements`-Mitgliedschaft aus dem gepinnten Manifest. `loadHumanAtlasConcept` lädt die benötigten Chunks jeweils nur einmal, prüft die gepinnten SHA-256-Digests und gibt alle tatsächlichen Quellsysteme zurück. Überlappende Konzeptmitgliedschaften werden anhand der originalen Part-ID dedupliziert. Fehlende Konzepte, Quellteile oder Prüfsummen führen zu einem sichtbaren Fehler statt zu einer unvollständigen Erfolgsanzeige.
 
 **Nachweisgrenze:** Die Konzeptzahlen und Quellsystemzuordnungen sind gegen die gepinnten Originalmanifeste geprüft. Der Browser-Abnahmetest für den Herz-Verbund prüft zusätzlich 83 tatsächlich geladene Meshes, 55.930 Dreiecke, zwei SHA-256-geprüfte Chunks sowie Suche, Isolation und Wiederherstellung. Die anderen Organ-Konzepte sind in diesem Stand auf Manifestmitgliedschaft geprüft, aber nicht sämtlich als vollständiger Geometrieverbund im Browser abgenommen. Keine dieser Ansichten ist mit der lokalen 179-GLB-Knochenreferenz kreuzregistriert oder als klinisch vollständiges Organmodell freigegeben.
+
+
+## Becken-Quellraumprüfung und Landmarken-Entwurf
+
+Der bestehende Einzelmodell- und Human-Atlas-Viewer enthält zusätzlich einen getrennten Becken-Quellraummodus. Er lädt die vier originalen, Git-Blob-gepinnten Dateien left_coxal.glb, right_coxal.glb, sacrum.glb und coccyx.glb aus dem Repository-Root models/adult_male/. Die Pfade werden über einen eigenen Root-Asset-Resolver aufgelöst; der Human-Atlas verwendet weiterhin seinen getrennten Resolver für die verschachtelten HalDo/models/human-atlas/-Assets.
+
+Die vier GLTF-Szenen werden gemeinsam in eine Identitätsgruppe eingefügt. Die lokale Position, Rotation, Skalierung und Matrix jedes Nodes werden als Diagnose-Snapshot offengelegt. Der Ansichts-Fit und die sechs +X/−X/+Y/−Y/+Z/−Z-Schaltflächen bewegen ausschließlich die Kamera. Die importierten Meshes werden weder zentriert noch einzeln skaliert oder registriert.
+
+Das Landmarken-Werkzeug erlaubt aktuell genau einen vorläufigen Erfassungsschritt: linke ASIS. Ein Raycast muss ein tatsächliches Dreieck auf dem erwarteten Quell-Mesh treffen. Gespeichert werden unter anderem die Quellkoordinate, Mesh-Lokalposition, Dreiecksindizes, baryzentrische Gewichte sowie Kamera-/Ray-Evidenz. Ein falsches Mesh, ein fehlender Treffer oder eine degenerierte Dreieckszuordnung erzeugt keinen Punkt.
+
+Wichtige Herkunftsgrenze: left_coxal.glb enthält laut seinen GLB-Extras eine Spiegelung vom rechten Hüftbein (Hip bone.r, Skalierung [-1, 1, 1]). Das ist kein unabhängig beobachtetes linkes Präparat. Alle übrigen ASIS-/PSIS-Punkte und die Flächenregionen bleiben bis zur jeweiligen eigenen Definition und Prüfung gesperrt.
+
+Der JSON-Export bleibt ausdrücklich reviewStatus: unreviewed, registrationStatus: not-registered, transformComputed: false und anatomicalApproval: false. Er wird lokal als Entwurf heruntergeladen; keine Koordinaten werden automatisch in einen Registrierungsplan übernommen. Der Viewer erteilt keine anatomische, klinische oder diagnostische Freigabe.
+
+Prüfnachweise: scripts/test-anatomy-source-space-region.mjs prüft die vier echten GLB-Binärdateien und ihre Git-Blob-SHAs, die Spiegelungsmetadaten, die Kamera-only-Funktionen und die Raycast-/Review-Sperren. Der Chromium-Test scripts/test-anatomy-app-browser.mjs lädt denselben Quellraum im bestehenden Viewer, prüft die vier Antworten, vergleicht den Node-Transform-Snapshot vor/nach den Kameraansichten und stellt sicher, dass ein Hintergrund-/Falsches-Mesh-Klick keinen Landmarken-Entwurf erzeugt.
+
+
+## Single-Model-/Human-Atlas-Arbeitsplatz – neue Branch-Änderung (11.12.2026)
+
+Der getrennte Einzelmodell-/Human-Atlas-Viewer erhält denselben modernen 3D-Arbeitsplatz wie die zusammengesetzte Knochenreferenz: große mittlere WebGL-Fläche, linke Werkzeug-/Profilleiste, rechte Struktur-/Layer-/Quellenleiste, unabhängig einklappbare Leisten und Seitenwechsel. Das Layout wird vor der Viewer-Initialisierung aufgebaut, damit `ResizeObserver` die tatsächliche zentrale Canvas-Größe misst. Die neue Browserregression prüft Fenstergeometrie, Canvas, Rail-Interaktion und Farbauswahl.
+
+Die Human-Atlas-Layer erhalten vier HalDo-Anzeigemodi (quellsystembasierte Farben, Pastell, Kontrast, neutral). Die Tönung betrifft ausschließlich die im Viewer durch HalDo erzeugten Anzeige-Materialien; sie verändert weder Upstream-Chunkdaten noch Quell-GLBs, Koordinaten, Quell-IDs oder die getrennten Herkunftsgruppen. Systeme bleiben einzeln ein-/ausblendbar und ihre Quellrahmen werden nicht miteinander registriert.
+
+**Schwangerschaft:** Die weibliche HRA-Quelle besitzt eine optionale, separat ladbare Gruppe `pregnancy` mit acht quellgebundenen Meshes. Diese Gruppe ist kein vollständiges schwangeres Körpermodell und kein vollständiges Fetusmodell; sie wird deshalb sichtbar als begrenzte Plazenta-/Nabelschnur-Quellgruppe bezeichnet.
+
+**Baby / Neugeborene / Kleinkinder:** Es gibt derzeit kein freigegebenes pädiatrisches 3D-Profil. Der Ordner `models/adult_male/adult_female/baby.glb/` enthält zwar 178 GLB-Dateien, aber die zwei bislang konkret geprüften Beispiele deklarieren `profileId: neonate` und stammen zugleich aus einer visuellen Proportionsanpassung von `adult_male`, ausdrücklich ohne validiertes Präparat oder morphometrisches Modell. Diese Dateien dürfen nicht als echte Baby-/Kinderanatomie angeboten werden. Die beiden Beispielbefunde sind nicht auf alle übrigen 176 Dateien verallgemeinert; vor einer späteren pädiatrischen Aufnahme ist das komplette Asset-Inventar einzeln auf Herkunft, Geometrie, Alter, Lizenz und Referenzrahmen zu prüfen.
+
+**Statusgrenze:** Dies ist die Integrationsarbeit auf PR-Branch #164. Sie ist noch nicht in `main` veröffentlicht und wird erst nach erfolgreicher Browser-/CI-Regressionsprüfung zur Freigabe vorgeschlagen.
+
+**Externe Entwicklungsanatomie-Quelle geprüft (11.12.2026):** Der HDBR Atlas zeigt menschliche Embryo- und Fetalmodelle aus der Entwicklung, unter anderem Fetalmodelle von 8 bis 21 Wochen nach der Empfängnis. Die digitalen 3D-Modelle sind nicht als frei direkt einbindbares Paket gekennzeichnet: HDBR bittet um Kontakt zur Verfügbarkeit. Die veröffentlichten Nutzungsbedingungen nennen CC BY-NC-SA 4.0; kommerzielle Organisationen sollen HDBR direkt kontaktieren. Daher wird aktuell nichts heruntergeladen oder in HalDo kopiert. Ein Fetalmodell ist außerdem kein Neugeborenen-, Baby- oder Kleinkind-Ganzkörpermodell. Quellen: [HDBR 3D Fetal Models](https://hdbratlas.org/3Dmodels.html), [Downloads](https://hdbratlas.org/digital-downloads.html), [Terms of Use](https://hdbratlas.org/terms.html).

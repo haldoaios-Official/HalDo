@@ -206,6 +206,33 @@ try {
   ];
   for (const size of responsiveSizes) {
     await page.setViewportSize({width:size.width,height:size.height});
+    // The shared Experience window manager debounces viewport reflow by 50 ms.
+    // Wait for the app window to fill the newly computed workspace before measuring
+    // the canvas; otherwise a stale 1024px window can be mistaken for the 1920px case.
+    await page.waitForFunction((expectedSize) => {
+      const owner = Array.from(document.querySelectorAll('.hsa-root')).pop()?.closest('.win-pro');
+      const layer = document.getElementById('winLayer');
+      if (!owner || !layer) return false;
+      const bounds = layer.getBoundingClientRect();
+      let workLeft = 0;
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && bounds.width >= 680) {
+        const sideRect = sidebar.getBoundingClientRect();
+        const style = getComputedStyle(sidebar);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && sideRect.right > bounds.left + 1) {
+          workLeft = Math.min(bounds.width, Math.max(0, sideRect.right - bounds.left) + 6);
+        }
+      }
+      const topRect = document.getElementById('topbar')?.getBoundingClientRect();
+      const bottomRect = document.getElementById('bottombar')?.getBoundingClientRect();
+      const workTop = topRect ? Math.max(0, topRect.bottom - bounds.top) + 6 : 58;
+      const workBottom = bottomRect ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 64;
+      const expectedWidth = Math.max(280, bounds.width - workLeft - 16);
+      const expectedHeight = Math.max(220, bounds.height - workTop - workBottom);
+      const box = owner.getBoundingClientRect();
+      return Math.abs(box.width - expectedWidth) < 48 &&
+        Math.abs(box.height - expectedHeight) < 48;
+    }, size, {timeout:10000});
     await page.waitForFunction(() => {
       const stage = document.querySelector('.hsa-root [data-hsa-stage]');
       const canvas = stage?.querySelector('canvas');
@@ -384,10 +411,50 @@ try {
   assert.equal(openedSingleModel, true, 'The single-model viewer must remain explicitly reachable.');
   const root = page.locator('.hdx-root').last();
   await root.waitFor({state:'visible',timeout:15000});
+  const anatomyWorkspace=root.locator('.hdx-workspace-layout').first();
+  await anatomyWorkspace.waitFor({state:'visible',timeout:10000});
+  const anatomyStage=root.locator('.hdx-workspace-stage').first();
+  await root.locator('.hdx-workspace-stage [data-anatomy-view] canvas').waitFor({state:'visible',timeout:15000});
+  const workspaceBounds=await anatomyStage.boundingBox();
+  assert.ok(workspaceBounds&&workspaceBounds.width>500&&workspaceBounds.height>280,
+    'The single-model Anatomy viewer must reserve a wide, usable central 3D workspace: '+JSON.stringify(workspaceBounds));
+  assert.equal(await root.locator('.hdx-workspace-tools').count(),1,
+    'The Anatomy viewer must dock tools into its own left rail.');
+  assert.equal(await root.locator('.hdx-workspace-info').count(),1,
+    'The Anatomy viewer must dock source, selection and layer information into its own right rail.');
+  await root.locator('[data-hdx-toggle-tools]').click();
+  assert.match(await anatomyWorkspace.getAttribute('class')||'',/tools-collapsed/,
+    'The Anatomy tools rail must collapse independently.');
+  await root.locator('[data-hdx-toggle-tools]').click();
+  await root.locator('[data-hdx-toggle-info]').click();
+  assert.match(await anatomyWorkspace.getAttribute('class')||'',/info-collapsed/,
+    'The Anatomy information rail must collapse independently.');
+  await root.locator('[data-hdx-toggle-info]').click();
+  await root.locator('[data-hdx-swap-panels]').click();
+  assert.match(await anatomyWorkspace.getAttribute('class')||'',/panels-swapped/,
+    'The Anatomy side rails must be swappable.');
+  await root.locator('[data-hdx-swap-panels]').click();
+  const anatomyPalette=root.locator('[data-hdx-anatomy-palette]');
+  assert.equal(await anatomyPalette.locator('option').count(),4,
+    'Human-Atlas layers must expose system, pastel, contrast and neutral display palettes.');
+  assert.equal(await root.locator('[data-human-atlas-load-pregnancy]').count(),1,
+    'The separate optional pregnancy source-group action must remain visible.');
+  const neonatalProfile=root.locator('[data-human-atlas-profile-unavailable="neonate"]');
+  const childProfile=root.locator('[data-human-atlas-profile-unavailable="child"]');
+  assert.equal(await neonatalProfile.count(),1);
+  assert.equal(await childProfile.count(),1);
+  assert.equal(await neonatalProfile.isDisabled(),true,
+    'Neonatal profile selection must remain locked until a source-backed age-appropriate body is approved.');
+  assert.equal(await childProfile.isDisabled(),true,
+    'Child profile selection must remain locked until a source-backed age-appropriate body is approved.');
+  const pediatricCoverage=await root.locator('.hdx-profile-availability').innerText();
+  assert.match(pediatricCoverage,/Baby \/ Neugeborenes/);
+  assert.match(pediatricCoverage,/Kleinkind \/ Kind/);
+  assert.equal((pediatricCoverage.match(/kein freigegebenes pädiatrisches 3D-Profil/g)||[]).length,2);
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
-  assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
-    'The app must disclose that its current catalog is only a partial bone-model selection');
+  assert.match(await inventoryBadge.innerText(), /Quellviewer · Einzelmodelle & Human-Atlas/,
+    'The app must disclose that the viewer can show local single models and separate Human-Atlas source systems.');
 
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
   const systemsTab = root.locator('[data-arzt-tab="systems"]');
@@ -546,6 +613,11 @@ try {
   assert.match(atlasInfo, /Einzelstruktur, kein Ganzkörper/);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The Human-Atlas structure must render in the existing WebGL canvas');
+  await anatomyPalette.selectOption('pastel');
+  assert.equal(await root.getAttribute('data-hdx-anatomy-palette'),'pastel',
+    'The selected Human-Atlas display palette must be applied to the live anatomy view.');
+  assert.match(await root.getAttribute('data-hdx-palette-systems')||'',/skeletal/,
+    'The real C1 source mesh must receive the skeletal display palette.');
 
   // Load a complete source-backed organ system (not just the isolated C1 fixture)
   // through the same viewer and verify the edition-specific system selector.
@@ -592,6 +664,13 @@ try {
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'2',
     'Urinary and respiratory systems must coexist as two independent 3D layers.');
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'2');
+  await anatomyPalette.selectOption('contrast');
+  assert.equal(await root.getAttribute('data-hdx-anatomy-palette'),'contrast');
+  const coloredSourceSystems=await root.getAttribute('data-hdx-palette-systems')||'';
+  assert.match(coloredSourceSystems,/urinary/);
+  assert.match(coloredSourceSystems,/respiratory/);
+  assert.equal(await root.locator('.hdx-system-color-dot').count(),2,
+    'Every visible loaded source layer must have its matching color swatch in the information rail.');
   assert.equal(await urinaryLayer.isChecked(),true,
     'Loading a second system must retain the first system layer as visible.');
   const respiratoryLayer = root.locator('[data-atlas-layer-toggle="respiratory"]');
@@ -1582,7 +1661,9 @@ try {
     'The OS must recover its Cosmos scene after the shared Three.js fallback succeeds.');
   console.log('PASS Cold-start OS recovery: Cosmos resumes and its boot overlay no longer blocks application controls.');
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
-  const coldRoot=coldPage.locator('.hdx-root').last();
+  const coldWindow=coldPage.locator('.win-pro').filter({hasText:'HalDo 3D Anatomie Pro Max Professionell'}).last();
+  await coldWindow.waitFor({state:'visible',timeout:20000});
+  const coldRoot=coldWindow.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
   try{
@@ -1698,7 +1779,7 @@ try {
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:15000});
   await coldPage.unroute(heldAtlasPattern);
   await tabRouteDone;
-  const reopenedRoot=coldPage.locator('.hdx-root').last();
+  const reopenedRoot=coldRoot;
   assert.equal(await reopenedRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
     'Reopening after viewer disposal must not retain an incomplete previous assembly.');
   assert.equal(await reopenedRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
@@ -1792,6 +1873,100 @@ try {
   await coldRoot.locator('[data-atlas-structure-search]').fill('FJ2810');
   assert.equal(await coldRoot.locator('[data-atlas-part-select="FJ2810"]').count(),1,
     'Cold-start assembly must expose the full-body skin source mesh FJ2810.');
+
+  // Switch the same renderer from a completed Human-Atlas assembly to the
+  // separate, unregistered four-GLB pelvic source-space inspection mode.
+  const pelvicAssetResponses=[];
+  coldPage.on('response',response=>{
+    const url=response.url();
+    if(/\/models\/adult_male\/(left_coxal|right_coxal|sacrum|coccyx)\.glb(?:$|\?)/.test(url)){
+      pelvicAssetResponses.push({url,status:response.status()});
+    }
+  });
+  await coldRoot.locator('[data-source-region="adult_male_pelvis"]').click();
+  await coldPage.waitForFunction(root=>{
+    const text=root?.querySelector('[data-anatomy-status]')?.textContent||'';
+    return /Quellraum-Vorschau geladen: 4 originale GLB-Dateien|Quellraum-Prüfung unvollständig/.test(text);
+  },coldRootHandle,{timeout:90000});
+  const pelvicStatus=await coldRoot.locator('[data-anatomy-status]').innerText();
+  assert.match(pelvicStatus,/Quellraum-Vorschau geladen: 4 originale GLB-Dateien/,
+    'All four original pelvis GLBs must be loaded together in source coordinates. Status: '+pelvicStatus);
+  assert.match(pelvicStatus,/NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE/,
+    'The visible result must explicitly deny registration and anatomical approval.');
+  const pelvicBefore=await coldRoot.evaluate(root=>{
+    const host=root.querySelector('[data-anatomy-view]');
+    return {
+      mode:host?.dataset.haldoSourceMode||null,
+      count:host?.dataset.haldoSourcePartCount||null,
+      view:host?.dataset.haldoSourceView||null,
+      cameraOnly:host?.dataset.haldoCameraOnly||null,
+      registration:host?.dataset.haldoSourceRegistrationStatus||null,
+      approval:host?.dataset.haldoSourceAnatomicalApproval||null,
+      markers:host?.dataset.haldoAnnotationMarkerCount||null,
+      transformSnapshot:host?.dataset.haldoSourceTransformSnapshot||'[]',
+      atlasLayerHidden:root.querySelector('[data-atlas-layer-panel]')?.hidden??null,
+      atlasLayerCount:root.dataset.atlasLayerCount||null
+    };
+  });
+  assert.equal(pelvicBefore.mode,'source-space-region');
+  assert.equal(pelvicBefore.count,'4');
+  assert.equal(pelvicBefore.view,'camera-fit');
+  assert.equal(pelvicBefore.cameraOnly,'true');
+  assert.equal(pelvicBefore.registration,'not-registered');
+  assert.equal(pelvicBefore.approval,'false');
+  assert.equal(pelvicBefore.markers,'0');
+  assert.equal(pelvicBefore.atlasLayerHidden,true,
+    'The previous Human-Atlas layers must not remain mixed into the separate pelvis source view.');
+  assert.equal(pelvicBefore.atlasLayerCount,'0');
+  const sourceTransforms=JSON.parse(pelvicBefore.transformSnapshot);
+  assert.deepEqual(sourceTransforms.map(item=>item.id),['left_coxal','right_coxal','sacrum','coccyx']);
+  const leftCoxal=sourceTransforms.find(item=>item.id==='left_coxal');
+  console.log('Pelvis left-coxal loaded source node transforms:',JSON.stringify(leftCoxal?.nodeTransforms||[]));
+  assert.ok(leftCoxal?.nodeTransforms?.some(node=>node.sourceNodeIndex===1&&node.sourceNodeName==='Hip bone.r'&&
+    node.scale?.[0]===-1&&node.scale?.[1]===1&&node.scale?.[2]===1),
+    'The glTF source node index 1 (Hip bone.r) must retain its original mirrored scale in the loaded scene. Observed: '+JSON.stringify(leftCoxal?.nodeTransforms||[]));
+  await coldRoot.locator('[data-source-axis="+X"]').click();
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-view'),'+X');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-camera-only'),'true');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-transform-snapshot'),pelvicBefore.transformSnapshot,
+    'Changing source-axis camera views must not change any original GLB node transforms.');
+  await coldRoot.locator('[data-source-axis="-Z"]').click();
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-view'),'-Z');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-transform-snapshot'),pelvicBefore.transformSnapshot);
+
+  await coldRoot.locator('[data-landmark-toggle]').click();
+  await coldRoot.locator('[data-landmark-panel]').waitFor({state:'visible',timeout:10000});
+  const enabledLandmarks=await coldRoot.locator('[data-landmark-select] option:not([disabled])').evaluateAll(options=>options.map(option=>option.value));
+  assert.deepEqual(enabledLandmarks,['left_asis'],
+    'Only the documented left ASIS point may be capture-enabled; all other points/regions stay locked.');
+  await coldRoot.locator('[data-landmark-arm]').click();
+  const pelvicCanvas=await coldRoot.locator('[data-anatomy-view] canvas').boundingBox();
+  assert.ok(pelvicCanvas,'The pelvis inspection must use the existing Anatomy WebGL canvas.');
+  // Dispatch a browser MouseEvent on the exact WebGL canvas. The pointer uses
+  // the same real viewport coordinates as the canvas hit-test, but avoids
+  // unrelated OS-window overlays intercepting a physical page-level click.
+  await coldRoot.locator('[data-anatomy-view] canvas').evaluate(canvas=>{
+    const rect=canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new MouseEvent('click',{
+      bubbles:true,cancelable:true,view:window,
+      clientX:rect.left+2,clientY:rect.top+2
+    }));
+  });
+  await coldPage.waitForFunction(root=>{
+    const message=root?.querySelector('[data-landmark-status]')?.textContent||'';
+    return /Kein Mesh an dieser Stelle|Falsches Quell-Mesh/.test(message);
+  },coldRootHandle,{timeout:10000});
+  assert.equal(await coldRoot.locator('[data-landmark-summary]').innerText(),'0 ungeprüfte Landmarken',
+    'A background or wrong-mesh ray must not create a landmark draft.');
+  assert.equal(await coldRoot.locator('[data-landmark-export]').isDisabled(),true,
+    'A JSON draft export must remain disabled until a real, source-matched ray hit exists.');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-annotation-marker-count'),'0');
+  assert.equal(pelvicAssetResponses.length,4,
+    'The viewer must request the four root-repository GLB files through the corrected GitHub Pages path resolver: '+JSON.stringify(pelvicAssetResponses));
+  assert.ok(pelvicAssetResponses.every(response=>response.status===200),
+    'Every pelvis GLB must return HTTP 200: '+JSON.stringify(pelvicAssetResponses));
+  console.log('PASS Pelvic source-space browser regression: 4 pinned GLBs load in one identity group; source node transforms survive camera-only axis changes; only left ASIS is armed; background/wrong-mesh raycasts create no points.');
+
   await coldContext.close();
   console.log('PASS Cold-start one-click profile: cancellation is fail-closed; retry assembles all 15 pinned systems / 2,234 meshes in one fresh browser context.');
 

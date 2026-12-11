@@ -2,7 +2,7 @@
 
 **Stand:** 11.12.2026  
 **Zweck:** Verbindliche Erweiterung des HalDo-3D-Anatomie-Arbeitsplatzes und des medizinischen Wissensbestands.  
-**Status:** Anforderungen dokumentiert; responsive Workspace-Änderung liegt im Branch `feature/anatomy-workspace-layout-20261211` und benötigt noch Browser-/CI-Abnahme. Es wurde nichts nach `main` übernommen.
+**Status:** Das responsive Workspace- und Farbkonzept für die zusammengesetzte Knochenreferenz ist durch PR #153 in `main`. Die parallele Modernisierung des getrennten Einzelmodell-/Human-Atlas-Viewers und dessen Systemfarben liegt jetzt zusätzlich im aktuellen Anatomie-Integrations-Branch/PR #164 und benötigt noch die neuen Browser-/CI-Abnahmen.
 
 ## 1. Verbindlicher Ist-Stand
 
@@ -149,3 +149,21 @@ Diese Quellen sind Startpunkte, kein pauschales Nutzungsrecht für Bulk-Download
 8. Jede Änderung bleibt auf Feature-Branch/PR, bis die vereinbarten Tests erfolgreich sind. `main` wird nicht mit unfertigen Platzhaltern oder bloßen Statusmeldungen gefüllt.
 
 **Freigaberegel:** FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+
+## 9. Getrennter Einzelmodell-/Human-Atlas-Viewer – gleiche Workspace-Qualität (11.12.2026)
+
+Die moderne Drei-Spalten-Workspace-Architektur aus dem Knochen-Viewer wird auf den älteren Einzelmodell-/Human-Atlas-Viewer übertragen. Die linke Seite hält Profilwahl, Modell-/Quellsystemwahl, Suche, Quellraum-/Landmarkenwerkzeuge und den lokalen GLB-Import. Die mittlere Fläche bleibt die eigentliche 3D-Arbeitsfläche. Rechts liegen Quellen-/Statusinformation, geladene System-Layer und die einzeln such-/isolierbaren Strukturen. Die beiden Seitenleisten sind getrennt einklappbar und austauschbar; die responsive Anordnung muss den Canvas bei Laptop- und schmalen Fenstergrößen sichtbar halten.
+
+Die Human-Atlas-Ansicht bietet eine source-system-basierte Palette, Pastell, Kontrast und neutral. Es werden nur HalDo-seitig erzeugte Anzeige-Materialien der geladenen Human-Atlas-Meshes getönt. Originale GLB-/Atlasdaten, Quell-IDs, Koordinaten, Chunk-SHA-Werte und Quellrahmen bleiben unverändert. Haut, Skelett, Muskeln, Organe, Blut-/Lymphgefäße und Nerven können über die echten 15 männlichen bzw. 17 weiblichen Basisgruppen einzeln ein-/ausgeblendet werden; das ist weiterhin eine quellengebundene Lernreferenz und keine klinische Vollständigkeitsfreigabe.
+
+Die weibliche Quelle bietet zusätzlich eine optionale `pregnancy`-Gruppe mit acht Meshes. Diese Gruppe ist nur ein begrenzter Schwangerschafts-/Plazenta-/Nabelschnur-Quellbestand, kein vollständiger schwangerer Körper und kein vollständiges Baby/Fetus-Modell. Die lokale `baby.glb`-Ordnerstruktur enthält bisher nur zwei stichprobenartig provenance-geprüfte Beispiele mit `profileId: neonate`, die tatsächlich aus der männlichen Erwachsenenquelle abgeleitet und ausdrücklich nicht validiert sind. Deshalb bleiben Baby-, Neugeborenen- und Kleinkindprofile bis zu einer echten, einzeln geprüften altersgerechten Modellquelle gesperrt.
+
+**Abnahmepunkte:** Der Single-Model-Browservertrag prüft die Dreispaltenfläche, echte mittlere WebGL-Canvasgröße, Rail-Einklappen/Vertauschen, die vier Anzeige-Paletten auf realen Atlas-Meshes, Source-System-Farbzuordnung und das getrennte Schwangerschaftsangebot. Vor einer fachlichen Freigabe müssen die vollständigen Profil-/Layer-Regressionsläufe und die Quellen-/Lizenzprüfung grün sein.
+
+
+## 10. Entwicklungs-/Fetalmodelle – externe Quelle und Nutzungsgrenze (11.12.2026)
+
+Der HDBR Atlas ist ein konkreter Kandidat für Entwicklungsanatomie: Die offizielle Seite nennt 3D-Fetalmodelle zwischen 8 und 21 Wochen nach der Empfängnis. HDBR stellt die digitalen Modelle jedoch auf Anfrage/Kontakt zur Verfügung; die veröffentlichten Bedingungen nennen CC BY-NC-SA 4.0 und verlangen bei kommerzieller Nutzung direkten Kontakt. Daher wird die Datenübernahme bis zur Klärung von Verfügbarkeit, technischer Exportform, Einzellizenzen und Nutzungsberechtigung zurückgestellt. Es ist auch kein Ersatz für Baby-/Neugeborenen- oder Kleinkind-Ganzkörpermodelle.
+
+Quellen: [HDBR 3D Models](https://hdbratlas.org/3Dmodels.html), [HDBR Digital Downloads](https://hdbratlas.org/digital-downloads.html), [HDBR Terms of Use](https://hdbratlas.org/terms.html).
