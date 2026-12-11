@@ -83,7 +83,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $config | Out-Null
           @"
           [general]
-          language = de
+          language = en
           showWelcomeDialogAtStartup = False
 
           [speechViewer]
