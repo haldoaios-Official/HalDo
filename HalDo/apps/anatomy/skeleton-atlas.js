@@ -104,7 +104,21 @@ function open(){
  H.Win.open('🦴 HalDo 3D Anatomie Pro Max Professionell · Knochenskelett',markup,{w:windowWidth,h:windowHeight});
  window.setTimeout(function(){
   var root=document.getElementById(rootId);
-  if(root&&root.isConnected)mount(root);
+  if(!root||!root.isConnected)return;
+  // Give Anatomy the full available workspace by default. The shared
+  // Experience settings remain user-editable and any saved per-app choice
+  // (roomy, balanced or focus) takes precedence over this first-open default.
+  var ownerWindow=root.closest('.win-pro,.window');
+  var experience=H.Experience;
+  if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
+   experience.bindWindow(ownerWindow,'anatomy');
+   var appSettings=typeof experience.getAppSettings==='function'
+    ?experience.getAppSettings('anatomy'):null;
+   if(appSettings&&appSettings.windowFill==='global'&&typeof experience.setAppSettings==='function'){
+    experience.setAppSettings('anatomy',{windowFill:'focus'});
+   }
+  }
+  mount(root);
  },100);
  return true;
 }
