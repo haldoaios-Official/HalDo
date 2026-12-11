@@ -498,18 +498,36 @@
       if(item.documentType)meta.push('Dokumenttyp: '+item.documentType);
       if(item.issuer)meta.push('Aussteller: '+item.issuer);
       if(item.recipient)meta.push('Empfänger: '+item.recipient);
+      if(item.recipientAddress)meta.push('Anschrift: '+item.recipientAddress);
+      if(item.priority)meta.push('Priorität: '+item.priority);
+      if(item.expiresAt)meta.push('Eigene Gültigkeitsnotiz bis: '+dateText(item.expiresAt));
       if(item.reason)meta.push('Grund: '+item.reason);
       if(item.referralCode)meta.push('Aktenzeichen: '+item.referralCode);
       if(item.scope)meta.push('Umfang: '+item.scope);
-      if(item.validUntil)meta.push('Gültig bis: '+dateText(item.validUntil));
+      if(item.consentType)meta.push('Einwilligungsart: '+item.consentType);
+      if(item.grantedBy)meta.push('Erfasst durch: '+item.grantedBy);
+      if(item.grantDate)meta.push('Als erteilt dokumentiert am: '+dateText(item.grantDate));
       if(item.revokedAt)meta.push('Widerruf dokumentiert: '+dateText(item.revokedAt));
+      if(item.revocationReason)meta.push('Widerrufsgrund: '+item.revocationReason);
+      if(item.documentFileName)meta.push('Verschlüsselte Datei: '+item.documentFileName+' · '+item.documentSize+' Bytes');
+      if(item.caseId){
+        var linkedCase=data.cases.find(function(caseItem){return caseItem.id===item.caseId;});
+        meta.push('Behandlungsfall: '+(linkedCase?linkedCase.title:'Fallverknüpfung nicht verfügbar'));
+      }
       if(item.lotNumber)meta.push('Chargennummer: '+item.lotNumber);
       if(item.nextDue)meta.push('Folgetermin laut Eintrag: '+dateText(item.nextDue));
       if(item.facility)meta.push('Einrichtung / Praxis: '+item.facility);
       if(item.responsible)meta.push('Verantwortlich: '+item.responsible);
       if(item.caseType)meta.push('Fallart: '+item.caseType);
       if(item.details)meta.push(item.details);
-      return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions"><button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button><button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button></div></article>';
+      var lockedConsent=type==='consents'&&(item.status==='Erteilt'||item.status==='Widerrufen');
+      var actionHtml='';
+      if(type==='documents'&&item.fileData)actionHtml+='<button class="hdp154-btn" type="button" data-ab-doc-download="'+esc(item.id)+'">Datei entschlüsselt herunterladen</button>';
+      if(type==='documents'||type==='referrals'||type==='consents')actionHtml+='<button class="hdp154-btn" type="button" data-ab-print="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Interne Druckansicht</button>';
+      if(type==='consents'&&item.status==='Erteilt')actionHtml+='<button class="hdp154-btn danger" type="button" data-ab-revoke="'+esc(item.id)+'">Widerruf dokumentieren</button>';
+      if(!lockedConsent)actionHtml+='<button class="hdp154-btn" type="button" data-ab-edit="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Bearbeiten</button><button class="hdp154-btn danger" type="button" data-ab-delete="'+esc(item.id)+'" data-ab-type="'+esc(type)+'">Eintrag löschen</button>';
+      else actionHtml+='<p class="hdp154-muted">Dieser Einwilligungsdatensatz ist gesperrt. Änderungen oder Löschung sind nicht möglich'+(item.status==='Erteilt'?'; ein Widerruf erfordert die separate Aktion mit Begründung.':'.')+'</p>';
+      return '<article class="hdp154-record"><strong>'+esc(item.title)+'</strong><small>'+esc(meta.join(' · ')||'Ohne weitere Angaben')+'</small><div class="hdp154-actions">'+actionHtml+'</div></article>';
     }
     function overviewHtml(){
       var next=data.appointments.filter(function(x){return x.date&&x.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
