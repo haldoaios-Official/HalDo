@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-11",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -65,16 +65,16 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 19,
-    "runtimeRegistryApps": 91,
+    "dynamicRegistryApps": 20,
+    "runtimeRegistryApps": 92,
     "staticCategoryIds": 123,
     "staticCategoryIdsUnique": 123,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
     "allMappedCategoryIds": 134,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 91,
-    "unresolvedPlannedIds": 43,
+    "registeredAppsMapped": 92,
+    "unresolvedPlannedIds": 42,
     "unnamedPlanSlots": 241,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
@@ -1266,7 +1266,13 @@
       ],
       "moduleOwnedIds": [],
       "systemOwnedIds": [],
-      "registeredApps": [],
+      "registeredApps": [
+        {
+          "id": "api-tester",
+          "name": "HalDo API Tester Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
       "unresolvedPlannedApps": [
         {
           "id": "code-editor",
@@ -1279,12 +1285,6 @@
           "name": "Terminal",
           "sourceFinding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
           "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
-        },
-        {
-          "id": "api-tester",
-          "name": "API-Tester",
-          "sourceFinding": "Sendet HTTP-Anfragen direkt aus dem Browser. Authentifizierung, Request-Abbruch/Timeout, URL-Richtlinien, Größenlimits und sichere Headerverwaltung sind nicht nachgewiesen.",
-          "nextAction": "URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern."
         },
         {
           "id": "debugger",
@@ -1760,9 +1760,14 @@
         "id": "gallery",
         "name": "HalDo Foto-Galerie Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "api-tester",
+        "name": "HalDo API Tester Pro",
+        "source": "vorhandener Inline-Handler / bedingte zentrale Registry-Ergänzung"
       }
     ],
-    "note": "Die 91 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 19 dynamisch registrierten IDs. Das ist keine Liste von 91 vollständig freigegebenen Apps."
+    "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -2084,14 +2089,6 @@
       "classification": "limited-command-simulator",
       "finding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
       "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
-    },
-    {
-      "id": "api-tester",
-      "name": "API-Tester",
-      "category": "Z",
-      "classification": "browser-http-client",
-      "finding": "Sendet HTTP-Anfragen direkt aus dem Browser. Authentifizierung, Request-Abbruch/Timeout, URL-Richtlinien, Größenlimits und sichere Headerverwaltung sind nicht nachgewiesen.",
-      "nextAction": "URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern."
     },
     {
       "id": "debugger",
