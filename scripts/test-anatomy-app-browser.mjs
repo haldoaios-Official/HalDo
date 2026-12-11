@@ -1310,7 +1310,9 @@ try {
     'The OS must recover its Cosmos scene after the shared Three.js fallback succeeds.');
   console.log('PASS Cold-start OS recovery: Cosmos resumes and its boot overlay no longer blocks application controls.');
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
-  const coldRoot=coldPage.locator('.hdx-root').last();
+  const coldWindow=coldPage.locator('.win-pro').filter({hasText:'HalDo 3D Anatomie Pro Max Professionell'}).last();
+  await coldWindow.waitFor({state:'visible',timeout:20000});
+  const coldRoot=coldWindow.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
   try{
@@ -1426,7 +1428,7 @@ try {
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:15000});
   await coldPage.unroute(heldAtlasPattern);
   await tabRouteDone;
-  const reopenedRoot=coldPage.locator('.hdx-root').last();
+  const reopenedRoot=coldRoot;
   assert.equal(await reopenedRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
     'Reopening after viewer disposal must not retain an incomplete previous assembly.');
   assert.equal(await reopenedRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
@@ -1572,9 +1574,9 @@ try {
   assert.deepEqual(sourceTransforms.map(item=>item.id),['left_coxal','right_coxal','sacrum','coccyx']);
   const leftCoxal=sourceTransforms.find(item=>item.id==='left_coxal');
   console.log('Pelvis left-coxal loaded source node transforms:',JSON.stringify(leftCoxal?.nodeTransforms||[]));
-  assert.ok(leftCoxal?.nodeTransforms?.some(node=>node.name==='Hip bone.r'&&
+  assert.ok(leftCoxal?.nodeTransforms?.some(node=>node.sourceNodeIndex===1&&node.sourceNodeName==='Hip bone.r'&&
     node.scale?.[0]===-1&&node.scale?.[1]===1&&node.scale?.[2]===1),
-    'The mirrored-left source node transform must remain explicitly present in the loaded GLB hierarchy. Observed: '+JSON.stringify(leftCoxal?.nodeTransforms||[]));
+    'The glTF source node index 1 (Hip bone.r) must retain its original mirrored scale in the loaded scene. Observed: '+JSON.stringify(leftCoxal?.nodeTransforms||[]));
   await coldRoot.locator('[data-source-axis="+X"]').click();
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceView'),'+X');
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoCameraOnly'),'true');
