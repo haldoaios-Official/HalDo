@@ -181,6 +181,7 @@ function mount(root){
   paletteSelect.setAttribute('aria-label','Farbschema der geladenen Knochen');
   paletteSelect.innerHTML='<option value="region">Körperregionen · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="source">Originalmaterial</option>';
   paletteSelect.value=state.colorPalette;
+  root.dataset.hsaColorPalette=state.colorPalette;
   paletteSelect.addEventListener('change',function(){applyColorPalette(paletteSelect.value);});
   paletteLabel.appendChild(paletteSelect);
   controlPanel.appendChild(paletteLabel);
@@ -2575,6 +2576,7 @@ function mount(root){
   state.meshes.forEach(function(mesh){applyPaletteToMesh(mesh,mode);});
   state.colorPalette=mode;
   root.dataset.hsaColorPalette=mode;
+  root.dataset.hsaPaletteMeshCount=String(state.meshes.filter(function(mesh){return !!mesh.userData.hsaPaletteMaterial;}).length);
   var picker=root.querySelector('[data-hsa-color-palette]');
   if(picker)picker.value=mode;
   if(state.selectedId)highlight(state.selectedId);
@@ -2982,6 +2984,7 @@ function mount(root){
       node.userData.hsaSourceMaterial=node.material;
       applyPaletteToMesh(node,state.colorPalette);
       state.meshes.push(node);
+      root.dataset.hsaPaletteMeshCount=String(state.meshes.filter(function(mesh){return !!mesh.userData.hsaPaletteMaterial;}).length);
       var list=state.meshesByPart.get(entry.id)||[];
       list.push(node);state.meshesByPart.set(entry.id,list);
      });
@@ -3042,6 +3045,8 @@ function mount(root){
   state.meshes.forEach(function(mesh){
    var current=Array.isArray(mesh.material)?mesh.material:[mesh.material];
    current.forEach(function(material){if(material)activeMaterials.add(material);});
+  });
+  state.meshes.forEach(function(mesh){
    var source=mesh.userData.hsaSourceMaterial;
    (Array.isArray(source)?source:[source]).forEach(function(material){if(material&&!activeMaterials.has(material))detachedSourceMaterials.add(material);});
   });
