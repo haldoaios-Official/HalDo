@@ -5,12 +5,12 @@
     "commit": "25ecab05831d39607322ae38fdda072dbd11a976",
     "ref": "main"
   },
-  "fileCount": 927,
+  "fileCount": 929,
   "statusCounts": {
     "quality-tooling": 102,
     "repository-source": 173,
     "standalone-entry": 23,
-    "documentation": 55,
+    "documentation": 57,
     "repository-file": 6,
     "asset-unverified": 546,
     "loaded-in-shell": 21,
@@ -960,7 +960,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 113416
+      "size": 114083
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -5741,7 +5741,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 105335
+      "size": 105525
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6505,6 +6505,20 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
+      "type": "Markdown",
+      "area": "HalDo Car K.I.T.T. Plattform-Spezifikation",
+      "status": "documentation",
+      "size": 9278
+    },
+    {
+      "path": "docs/HALDO_SENSITIVE_STORAGE_OWNER_AUDIT_2026-12-03.md",
+      "type": "Markdown",
+      "area": "HalDo Datenschutz und Speicher-Audit",
+      "status": "documentation",
+      "size": 6151
     }
   ]
 }
