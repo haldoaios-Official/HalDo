@@ -177,6 +177,17 @@
       requestAnimationFrame(()=>{
         const appRoot=document.getElementById(id);
         const appWindow=appRoot?.closest('.win-pro');
+        // Apply the shared per-app display settings. Anatomy defaults to the
+        // full usable workspace, while a saved explicit choice (roomy or
+        // balanced) remains respected for users who chose a smaller window.
+        if(appWindow&&H.Experience&&typeof H.Experience.bindWindow==='function'){
+          H.Experience.bindWindow(appWindow,'anatomy');
+          const appSettings=typeof H.Experience.getAppSettings==='function'
+            ?H.Experience.getAppSettings('anatomy'):null;
+          if(appSettings&&appSettings.windowFill==='global'&&typeof H.Experience.setAppSettings==='function'){
+            H.Experience.setAppSettings('anatomy',{windowFill:'focus'});
+          }
+        }
         // Keep the new Anatomy/Arztbuch window above the other open app windows.
         // A fixed z-index (9999) can move a freshly opened viewer behind a
         // previously focused skeleton window with a higher inline z-index.
