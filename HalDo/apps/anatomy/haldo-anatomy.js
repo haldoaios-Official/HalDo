@@ -165,7 +165,15 @@
       const startTab=initialTab==='anatomy'?'anatomy':'overview';
       const id=makeId151();
       const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
-      H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
+      // Open the anatomy workspace near the usable screen bounds instead
+      // of the old fixed 790×760 window. The canvas needs room for its two
+      // side rails plus the complete body; CSS then caps the window to the
+      // browser viewport and remains responsive when the viewport is resized.
+      const viewportWidth=Math.max(360,window.innerWidth||1366);
+      const viewportHeight=Math.max(420,window.innerHeight||768);
+      const windowWidth=Math.min(1760,Math.max(360,viewportWidth-28));
+      const windowHeight=Math.min(1320,Math.max(420,viewportHeight-92));
+      H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:windowWidth,h:windowHeight});
       requestAnimationFrame(()=>{
         const appRoot=document.getElementById(id);
         const appWindow=appRoot?.closest('.win-pro');
