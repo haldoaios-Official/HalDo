@@ -1346,8 +1346,19 @@ function fitCameraOnly(object){
             // becomes "Hip_boner"). Keep the actual glTF node index and the
             // original JSON name so source provenance is not inferred from a
             // presentation-only Object3D.name value.
-            const association=gltf.parser?.associations?.get(node)||null;
-            const sourceNodeIndex=Number.isInteger(association?.nodes)?association.nodes:null;
+            // GLTFLoader can associate a source node with a parent Object3D
+            // rather than the descendant mesh currently visited by traverse().
+            // Walk upward to the nearest mapped glTF node and read its original
+            // JSON definition; never infer provenance from normalized display names.
+            let sourceNodeObject=node;
+            let sourceNodeAssociation=null;
+            while(sourceNodeObject){
+              sourceNodeAssociation=gltf.parser?.associations?.get(sourceNodeObject)||null;
+              if(Number.isInteger(sourceNodeAssociation?.nodes))break;
+              if(sourceNodeObject===object)break;
+              sourceNodeObject=sourceNodeObject.parent;
+            }
+            const sourceNodeIndex=Number.isInteger(sourceNodeAssociation?.nodes)?sourceNodeAssociation.nodes:null;
             const sourceNodeDefinition=sourceNodeIndex!==null?gltf.parser?.json?.nodes?.[sourceNodeIndex]||null:null;
             nodeTransforms.push({
               name:node.name||'unnamed-node',
