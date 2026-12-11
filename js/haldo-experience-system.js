@@ -14,7 +14,7 @@
   var STYLE_ID = "haldo-experience-system-styles-v1";
   var OVERLAY_ID = "haldo-display-overlay";
   var PREF_KEY = "haldo_experience_system_v1";
-  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy", appOverrides: {} };
+  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy" };
 
   var PRESETS = {
     cosmos: ["Kosmos Glass","🌌","Kosmisches Glas, klare Leuchtkanten und tiefe Ebenen."],
@@ -140,6 +140,7 @@
       "body[data-haldo-style=light] #haldo-display-overlay,body[data-haldo-style=light] #haldo-display-panel{color:#17243a}body[data-haldo-style=light] #topbar-title{color:#17243a;text-shadow:none}body[data-haldo-style=light] #sidebar .side-item{color:#17243a;background:rgba(23,60,100,.045);border-color:rgba(23,60,100,.15)}body[data-haldo-style=light] #bottombar .bottom-btn{color:#17243a}body[data-haldo-style=light] #winLayer .window .win-header,body[data-haldo-style=light] #winLayer .win-pro .win-header-pro{background:rgba(23,60,100,.06)}body[data-haldo-style=light] #winLayer .window .win-title,body[data-haldo-style=light] #winLayer .win-pro .win-title-pro{color:#17243a;text-shadow:none}body[data-haldo-style=light] #winLayer .window .win-btn,body[data-haldo-style=light] #winLayer .win-pro .wc-btn,body[data-haldo-style=light] #winLayer .window .win-body,body[data-haldo-style=light] #winLayer .win-pro .win-body-pro{color:#17243a}",
       "#winLayer .window[data-haldo-app-density=compact] .win-body,#winLayer .win-pro[data-haldo-app-density=compact] .win-body-pro{padding:7px!important}#winLayer .window[data-haldo-app-density=comfortable] .win-body,#winLayer .win-pro[data-haldo-app-density=comfortable] .win-body-pro{padding:18px!important}",
       "#winLayer .window[data-haldo-app-style=light] .win-header,#winLayer .win-pro[data-haldo-app-style=light] .win-header-pro{background:rgba(23,60,100,.06)}#winLayer .window[data-haldo-app-style=light] .win-title,#winLayer .win-pro[data-haldo-app-style=light] .win-title-pro{color:#17243a;text-shadow:none}#winLayer .window[data-haldo-app-style=light] .win-btn,#winLayer .win-pro[data-haldo-app-style=light] .wc-btn{color:#17243a}",
+      "#winLayer .window[data-haldo-app-style] .win-body,#winLayer .win-pro[data-haldo-app-style] .win-body-pro{color:var(--haldo-style-text)}#winLayer .window[data-haldo-app-style] .win-title,#winLayer .win-pro[data-haldo-app-style] .win-title-pro{color:var(--haldo-style-text);text-shadow:none}#winLayer .window[data-haldo-app-style] .win-btn,#winLayer .win-pro[data-haldo-app-style] .wc-btn{color:var(--haldo-style-text)}#winLayer .window[data-haldo-app-style] .win-header,#winLayer .win-pro[data-haldo-app-style] .win-header-pro{background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent))}",
       ".hde-app-settings-button{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--haldo-style-line);border-radius:10px;background:color-mix(in srgb,var(--haldo-style-accent) 9%,transparent);color:var(--haldo-style-text);font:inherit;font-size:16px;cursor:pointer}",
       ".hde-app-settings-panel{position:absolute;top:54px;right:8px;z-index:90;width:min(330px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;padding:13px;border:1px solid var(--haldo-style-line);border-radius:15px;background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow);backdrop-filter:blur(16px)}.hde-app-settings-panel[hidden]{display:none!important}.hde-app-settings-panel h3{margin:0 0 5px;font-size:13px}.hde-app-settings-panel p{margin:0 0 10px;color:var(--haldo-style-muted);font-size:10px;line-height:1.45}.hde-app-settings-panel label{display:block;margin:10px 0 4px;font-size:10px;font-weight:800}.hde-app-settings-panel select{display:block;width:100%;min-height:38px;padding:8px 9px;border:1px solid var(--haldo-style-line);border-radius:9px;background:var(--haldo-style-chrome);color:var(--haldo-style-text);font:inherit;font-size:11px}.hde-app-settings-panel .hde-app-settings-actions{display:flex;justify-content:space-between;gap:7px;margin-top:12px}.hde-app-settings-panel button{min-height:36px;padding:7px 10px;border:1px solid var(--haldo-style-line);border-radius:9px;background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;font-size:10px;font-weight:800;cursor:pointer}",
       "body[data-haldo-style=light] #winLayer .window .hde-app-settings-panel,body[data-haldo-style=light] #winLayer .win-pro .hde-app-settings-panel{color:#17243a}",
@@ -201,6 +202,7 @@
   function saveAppSettings(key, partial) {
     key = normalizeAppKey(key);
     if (!/^[a-z0-9][a-z0-9._:-]{0,95}$/i.test(key)) return false;
+    settings.appOverrides = settings.appOverrides && typeof settings.appOverrides === "object" ? settings.appOverrides : {};
     partial = partial && typeof partial === "object" ? partial : {};
     var previous = settings.appOverrides[key] ? Object.assign({}, settings.appOverrides[key]) : {};
     var next = Object.assign({}, previous);
@@ -231,6 +233,7 @@
   }
   function resetAppSettings(key) {
     key = normalizeAppKey(key);
+    settings.appOverrides = settings.appOverrides && typeof settings.appOverrides === "object" ? settings.appOverrides : {};
     var previous = settings.appOverrides[key] ? Object.assign({},settings.appOverrides[key]) : null;
     if (settings.appOverrides[key]) delete settings.appOverrides[key];
     if (!savePrefs()) {
@@ -281,7 +284,6 @@
     });
   }
   function appSettingsMarkup(key) {
-    var current = getAppSettings(key);
     var styleOptions = '<option value="global">Systemstandard übernehmen</option>' +
       Object.keys(PRESETS).map(function (id) { return '<option value="' + id + '">' + PRESETS[id][0] + '</option>'; }).join("");
     return '<aside class="hde-app-settings-panel" data-hde-app-settings-panel hidden aria-label="App-Darstellungseinstellungen">' +
@@ -301,7 +303,8 @@
     });
   }
   function bindAppSettings(win) {
-    if (!win || win.dataset.haldoAppSettingsBound === "true") return;
+    if (!win) return;
+    if (win.dataset.haldoAppSettingsBound === "true") { applyWindowSettings(win); syncAppSettingsPanel(win); return; }
     var key = applyWindowSettings(win);
     var header = win.querySelector(".win-header,.win-header-pro,.titlebar");
     if (!header) return;
@@ -333,7 +336,7 @@
         if(!select)return;
         var name=select.getAttribute("data-hde-app-setting");
         var update={};update[name]=select.value;
-        if(!saveAppSettings(key,update)){
+        if(!saveAppSettings(appKeyForWindow(win),update)){
           syncAppSettingsPanel(win);
           notify("App-Darstellung konnte nicht dauerhaft gespeichert werden. Die bisherige Auswahl bleibt aktiv.","warning");
           return;
@@ -345,7 +348,7 @@
         if(!button)return;
         if(button.hasAttribute("data-hde-app-close")){panel.hidden=true;return;}
         if(button.hasAttribute("data-hde-app-reset")){
-          if(!resetAppSettings(key))notify("App-Einstellungen konnten nicht zurückgesetzt werden.","warning");
+          if(!resetAppSettings(appKeyForWindow(win)))notify("App-Einstellungen konnten nicht zurückgesetzt werden.","warning");
           syncAppSettingsPanel(win);
         }
       });
@@ -446,7 +449,7 @@
     var fill = button.getAttribute("data-haldo-window-fill-choice");
     if (fill) { setWindowFill(fill); return; }
     if (button.hasAttribute("data-haldo-display-reset")) {
-      settings = Object.assign({}, DEFAULTS); savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
+      settings = {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,appOverrides:{}}; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
     }
     var persona = button.getAttribute("data-haldo-persona-choice");
     if (persona) {
