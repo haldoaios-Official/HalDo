@@ -13465,6 +13465,11 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       {id:'update-center',n:'HalDo Update Center Pro',i:'🆙'},
       {id:'backup-recovery',n:'HalDo Backup & Recovery Pro',i:'💾'}
     ];
+    // The existing browser HTTP client has its own Handler and route already.
+    // Register that implementation once so the static Z-category entry becomes visible.
+    if(H.ApiTester&&typeof H.ApiTester.open==='function'){
+      additions.push({id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'});
+    }
     additions.forEach(function(item){
       var existing=H.Registry.featured.find(function(x){return x.id===item.id;});
       if(existing)existing.n=item.n;
