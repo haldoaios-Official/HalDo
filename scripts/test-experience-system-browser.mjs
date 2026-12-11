@@ -182,7 +182,7 @@ try{
     appDensity:node.dataset.haldoAppDensity||null,
     appWindowFill:node.dataset.haldoAppWindowFill||null,
     accent:getComputedStyle(node).getPropertyValue('--haldo-style-accent').trim(),
-    bodyPadding:getComputedStyle(node.querySelector('.win-body')).paddingTop,
+    bodyPadding:getComputedStyle(node.querySelector('.win-body,.win-body-pro')).paddingTop,
     globalStyle:document.body.dataset.haldoStyle
   }));
   assert.deepEqual(appDisplayState,{
