@@ -34,12 +34,12 @@ assert.equal(new Set(mappedIds).size,134,'All category assignments must be uniqu
 assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
+const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
 assert.equal(registryIds.filter(id=>id==='api-tester').length,1,'The existing API Tester must be registered exactly once.');
 const zCategory=catalog.categories.find(c=>c.code==='Z');
 assert.equal(zCategory.registeredApps.filter(app=>app.id==='api-tester').length,1);
 assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
 assert.ok(!unresolved.includes('api-tester'));
-const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
 assert.equal(unresolved.length,42);
 assert.equal(new Set(unresolved).size,42);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
