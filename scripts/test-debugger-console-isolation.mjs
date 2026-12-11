@@ -65,7 +65,7 @@ try {
   assert.equal(await exportButton.isEnabled(), true);
   assert.equal(await clearButton.isEnabled(), true);
   await checkButton.click();
-  await page.waitForFunction(() => /HalDo\\.Tasks/.test(document.getElementById('db-out')?.textContent || ''), null, { timeout: 5000 });
+  await page.waitForFunction(() => (document.getElementById('db-out')?.textContent || '').includes('HalDo.Tasks'), null, { timeout: 5000 });
   const checkOutput = await page.locator('#db-out').innerText();
   assert.match(checkOutput, /HalDo\.Tasks/, 'System-Check muss weiterhin Modullisten anzeigen.');
   assert.match(checkOutput, /HalDo\.Dashboard/, 'System-Check muss weiterhin Dashboard prüfen.');
