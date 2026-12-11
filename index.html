@@ -721,9 +721,11 @@ HalDo.Cosmos = (() => {
     moon: 'https://unpkg.com/three-globe/example/img/moon.jpg'
   };
   const textures = {};
-  const loader = new THREE.TextureLoader();
-  loader.crossOrigin = 'anonymous';
-  const loadTex = (k) => loader.load(TEX[k], t => textures[k] = t, undefined, () => {});
+  let loader = null;
+  let initialized = false;
+  const loadTex = (k) => loader
+    ? loader.load(TEX[k], t => textures[k] = t, undefined, () => {})
+    : null;
   const makeProcedural = (color, color2, type) => {
     const c = document.createElement('canvas'); c.width = 256; c.height = 128;
     const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, 256, 128);
@@ -772,6 +774,11 @@ HalDo.Cosmos = (() => {
     s.scale.set(size, size, 1); return s;
   };
   const init = () => {
+    if (initialized) return true;
+    if (!window.THREE || typeof window.THREE.TextureLoader !== 'function' ||
+        typeof window.THREE.WebGLRenderer !== 'function') return false;
+    loader = new window.THREE.TextureLoader();
+    loader.crossOrigin = 'anonymous';
     const canvas = document.getElementById('cosmosBg');
     scene = new THREE.Scene(); scene.background = null;
     camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, .1, 3000);
@@ -863,7 +870,9 @@ HalDo.Cosmos = (() => {
     window.addEventListener('resize', onResize);
     document.addEventListener('mousemove', e => { targetMouseX = (e.clientX / window.innerWidth - .5) * 2; targetMouseY = (e.clientY / window.innerHeight - .5) * 2; });
     animate();
+    initialized = true;
     setTimeout(() => { const l = document.getElementById('loader'); if (l) { l.classList.add('hide'); setTimeout(() => l.remove(), 700); } }, 1400);
+    return true;
   };
   const onResize = () => {
     if (!camera || !renderer) return;
@@ -899,7 +908,7 @@ HalDo.Cosmos = (() => {
     if (starsBig) starsBig.rotation.y = t * .003;
     renderer.render(scene, camera);
   };
-  return { init };
+  return { init, isInitialized: () => initialized };
 })();
 
 /* ---------- AVATAR (canvas face) ---------- */
@@ -1698,7 +1707,24 @@ HalDo.Nav = (() => {
 
 /* ---------- BOOT ---------- */
 window.addEventListener('DOMContentLoaded', () => {
-  HalDo.Cosmos.init();
+  let cosmosStarted = false;
+  try {
+    cosmosStarted = HalDo.Cosmos.init() === true;
+  } catch (error) {
+    console.warn('[HalDo] 3D-Kosmos konnte nicht initialisiert werden; der OS-Start läuft ohne 3D-Hintergrund weiter.', error);
+  }
+  if (!cosmosStarted) {
+    const bootLoader = document.getElementById('loader');
+    const bootNote = bootLoader?.querySelector('#loader-text')?.nextElementSibling;
+    if (bootNote) bootNote.textContent = '3D-Kosmos nicht verfügbar – Anwendungen bleiben bedienbar';
+    if (bootLoader) {
+      bootLoader.classList.add('hide');
+      window.setTimeout(() => bootLoader.remove(), 700);
+    }
+    try {
+      HalDo.Toast?.show?.('3D-Kosmos aktuell nicht verfügbar. HalDo-Anwendungen bleiben bedienbar.', 3500, 'notify');
+    } catch (_) {}
+  }
   HalDo.Nav.init();
   // Apply saved theme
   if (HalDo.Theme.current && HalDo.Theme.current !== 'holo') {
