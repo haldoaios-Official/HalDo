@@ -1342,8 +1342,17 @@ function fitCameraOnly(object){
           const nodeTransforms=[];
           object.traverse(node=>{
             node.updateMatrix();
+            // GLTFLoader normalizes display names (for example "Hip bone.r"
+            // becomes "Hip_boner"). Keep the actual glTF node index and the
+            // original JSON name so source provenance is not inferred from a
+            // presentation-only Object3D.name value.
+            const association=gltf.parser?.associations?.get(node)||null;
+            const sourceNodeIndex=Number.isInteger(association?.nodes)?association.nodes:null;
+            const sourceNodeDefinition=sourceNodeIndex!==null?gltf.parser?.json?.nodes?.[sourceNodeIndex]||null:null;
             nodeTransforms.push({
               name:node.name||'unnamed-node',
+              sourceNodeIndex,
+              sourceNodeName:sourceNodeDefinition?.name||null,
               position:node.position.toArray(),
               quaternion:node.quaternion.toArray(),
               scale:node.scale.toArray(),
