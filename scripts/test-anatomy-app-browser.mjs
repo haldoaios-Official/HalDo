@@ -119,7 +119,7 @@ try {
   assert.equal(await assembledRoot.locator('.hsa-inspector [data-hsa-selected]').count(),1,
     'The selected-structure information must live in the right information rail.');
   await assembledRoot.locator('[data-hsa-swap-panels]').click();
-  assert.match(await workspace.getAttribute('class') || /$a/,/hsa-panels-swapped/,
+  assert.match(await workspace.getAttribute('class') || '',/hsa-panels-swapped/,
     'The two side panels must be swappable.');
   await assembledRoot.locator('[data-hsa-swap-panels]').click();
   await assembledRoot.locator('[data-hsa-toggle-tools]').click();
