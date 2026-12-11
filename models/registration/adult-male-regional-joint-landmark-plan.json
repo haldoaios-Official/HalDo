@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 1,
+  "planId": "adult-male-regional-joint-landmark-observation-plan",
+  "status": "annotation_pending_no_coordinates_or_registration",
+  "sourceSnapshot": {
+    "mainCommit": "68b52bf6d28190fb8d7da317d83b81019a4c9315",
+    "catalogPath": "models/skeleton-catalog.json",
+    "catalogGitBlobSha": "567356ed396400abc12e508b932804608aae773f",
+    "profileId": "adult_male_bone_reference",
+    "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones",
+    "unitStatement": "m under Khronos glTF 2.0 §3.4 for all 179 individually Git-Blob-pinned GLB 2.0 assets in this skeleton catalog; this is format-unit evidence only, not independent anatomical size calibration or clinical validation.",
+    "unitEvidenceUrl": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#coordinate-system-and-units"
+  },
+  "assets": [
+    {
+      "id": "left_coxal",
+      "path": "models/adult_male/left_coxal.glb",
+      "region": "pelvis",
+      "side": "left",
+      "bytes": 10264,
+      "gitBlobSha": "6174d3c4ecab542eb42f4e592d0b3f787cc853c5",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_coxal",
+      "path": "models/adult_male/right_coxal.glb",
+      "region": "pelvis",
+      "side": "right",
+      "bytes": 10248,
+      "gitBlobSha": "09f98d17cda56e589b6bc0af65699cb15f7d1b4e",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "sacrum",
+      "path": "models/adult_male/sacrum.glb",
+      "region": "spine",
+      "side": "midline",
+      "bytes": 23036,
+      "gitBlobSha": "9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_femur",
+      "path": "models/adult_male/left_femur.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 5604,
+      "gitBlobSha": "6fd4fa65158c1cce9f7733c21300efd4a990d6d1",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_femur",
+      "path": "models/adult_male/right_femur.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 5592,
+      "gitBlobSha": "461c6b71b33c65f06864a336725ab766145fc99e",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_clavicle",
+      "path": "models/adult_male/left_clavicle.glb",
+      "region": "shoulder",
+      "side": "left",
+      "bytes": 4992,
+      "gitBlobSha": "05c40af64b759e6efaab34eddd4ea51e8a494150",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_clavicle",
+      "path": "models/adult_male/right_clavicle.glb",
+      "region": "shoulder",
+      "side": "right",
+      "bytes": 4980,
+      "gitBlobSha": "e303b1dba88fd3c299edd20896cd3d0525006e3f",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_scapula",
+      "path": "models/adult_male/left_scapula.glb",
+      "region": "shoulder",
+      "side": "left",
+      "bytes": 8764,
+      "gitBlobSha": "dbae6629bb4d80aff701f4c4b494a7652c23d691",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_scapula",
+      "path": "models/adult_male/right_scapula.glb",
+      "region": "shoulder",
+      "side": "right",
+      "bytes": 8752,
+      "gitBlobSha": "465f7964d57aa0b423b5c9c66e8258c8389b2617",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_humerus",
+      "path": "models/adult_male/left_humerus.glb",
+      "region": "arm",
+      "side": "left",
+      "bytes": 5224,
+      "gitBlobSha": "fb1a687beecd96857c97d94a7ba630ff9910e0a0",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_humerus",
+      "path": "models/adult_male/right_humerus.glb",
+      "region": "arm",
+      "side": "right",
+      "bytes": 5208,
+      "gitBlobSha": "f4039462a6aa37d7a1c5243c7f322aac887e107d",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "sternum",
+      "path": "models/adult_male/sternum.glb",
+      "region": "thorax",
+      "side": "midline",
+      "bytes": 17252,
+      "gitBlobSha": "7078e99c9df6c8d7457023e7589182939d554256",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_tibia",
+      "path": "models/adult_male/left_tibia.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 4544,
+      "gitBlobSha": "3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_tibia",
+      "path": "models/adult_male/right_tibia.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 4528,
+      "gitBlobSha": "4224bd8f69d43a22bddffce4998630d68f73429a",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_fibula",
+      "path": "models/adult_male/left_fibula.glb",
+      "region": "leg",
+      "side": "left",
+      "bytes": 3248,
+      "gitBlobSha": "00ae5b0f862187a81e17e261bab2ae4d98bc1881",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_fibula",
+      "path": "models/adult_male/right_fibula.glb",
+      "region": "leg",
+      "side": "right",
+      "bytes": 3236,
+      "gitBlobSha": "21a81f8463e3109e5838d1475d29721f1ef3ff71",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_talus",
+      "path": "models/adult_male/left_talus.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 8820,
+      "gitBlobSha": "9eccf72db22158a320fb350c2a61cd49ac55d8b4",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_talus",
+      "path": "models/adult_male/right_talus.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 8808,
+      "gitBlobSha": "619f480f1cacf4764c5303ea7e098f7cef9b5608",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "left_calcaneus",
+      "path": "models/adult_male/left_calcaneus.glb",
+      "region": "foot",
+      "side": "left",
+      "bytes": 9804,
+      "gitBlobSha": "2d1eecf9c30b4f0d0be1440bd741211d1399d690",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    },
+    {
+      "id": "right_calcaneus",
+      "path": "models/adult_male/right_calcaneus.glb",
+      "region": "foot",
+      "side": "right",
+      "bytes": 9788,
+      "gitBlobSha": "bffa59c73d2044ec71c67aee2648f693715f9c15",
+      "coordinateFrame": "shared source-body coordinates; do not center/scale individual bones"
+    }
+  ],
+  "regions": [
+    {
+      "id": "pelvis-and-hip",
+      "status": "awaiting_manual_mesh_annotation",
+      "candidateOnly": true,
+      "landmarks": [
+        {
+          "id": "left_ASIS_surface_landmark",
+          "assetId": "left_coxal",
+          "definition": "Candidate point on the left anterior superior iliac spine; exact definition and mesh location require expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_PSIS_surface_landmark",
+          "assetId": "left_coxal",
+          "definition": "Candidate point on the left posterior superior iliac spine; exact definition and mesh location require expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_acetabular_center",
+          "assetId": "left_coxal",
+          "definition": "Candidate geometric/anatomical center of the left acetabular articular surface; must be derived from reviewed surface geometry, not one click.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_ASIS_surface_landmark",
+          "assetId": "right_coxal",
+          "definition": "Candidate point on the right anterior superior iliac spine; exact definition and mesh location require expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_PSIS_surface_landmark",
+          "assetId": "right_coxal",
+          "definition": "Candidate point on the right posterior superior iliac spine; exact definition and mesh location require expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_acetabular_center",
+          "assetId": "right_coxal",
+          "definition": "Candidate geometric/anatomical center of the right acetabular articular surface; must be derived from reviewed surface geometry, not one click.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "sacral_promontory_landmark",
+          "assetId": "sacrum",
+          "definition": "Candidate landmark at the sacral promontory; exact anatomical definition and mesh location require expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_femoral_head_center",
+          "assetId": "left_femur",
+          "definition": "Candidate center of the femoral head surface; requires documented geometric derivation and independent review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_femoral_head_center",
+          "assetId": "right_femur",
+          "definition": "Candidate center of the femoral head surface; requires documented geometric derivation and independent review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        }
+      ]
+    },
+    {
+      "id": "shoulder-girdle",
+      "status": "awaiting_manual_mesh_annotation",
+      "candidateOnly": true,
+      "landmarks": [
+        {
+          "id": "left_sternoclavicular_end_center",
+          "assetId": "left_clavicle",
+          "definition": "Candidate center of the sternal end articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_acromial_end_center",
+          "assetId": "left_clavicle",
+          "definition": "Candidate center of the acromial end articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_sternoclavicular_end_center",
+          "assetId": "right_clavicle",
+          "definition": "Candidate center of the sternal end articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_acromial_end_center",
+          "assetId": "right_clavicle",
+          "definition": "Candidate center of the acromial end articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_glenoid_surface_center",
+          "assetId": "left_scapula",
+          "definition": "Candidate center of the glenoid articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_acromion_landmark",
+          "assetId": "left_scapula",
+          "definition": "Candidate acromion landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_glenoid_surface_center",
+          "assetId": "right_scapula",
+          "definition": "Candidate center of the glenoid articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_acromion_landmark",
+          "assetId": "right_scapula",
+          "definition": "Candidate acromion landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_humeral_head_center",
+          "assetId": "left_humerus",
+          "definition": "Candidate center of the humeral head surface; requires documented geometric derivation and expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_humeral_head_center",
+          "assetId": "right_humerus",
+          "definition": "Candidate center of the humeral head surface; requires documented geometric derivation and expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "sternoclavicular_midline_reference",
+          "assetId": "sternum",
+          "definition": "Candidate midline reference on the manubrium; not a substitute for paired joint surface landmarks, requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        }
+      ]
+    },
+    {
+      "id": "lower-extremity-joints",
+      "status": "awaiting_manual_mesh_annotation",
+      "candidateOnly": true,
+      "landmarks": [
+        {
+          "id": "left_medial_femoral_condyle_center",
+          "assetId": "left_femur",
+          "definition": "Candidate center of medial femoral condyle articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_lateral_femoral_condyle_center",
+          "assetId": "left_femur",
+          "definition": "Candidate center of lateral femoral condyle articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_medial_femoral_condyle_center",
+          "assetId": "right_femur",
+          "definition": "Candidate center of medial femoral condyle articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_lateral_femoral_condyle_center",
+          "assetId": "right_femur",
+          "definition": "Candidate center of lateral femoral condyle articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_tibial_plateau_reference",
+          "assetId": "left_tibia",
+          "definition": "Candidate reference derived from the tibial plateau articular surfaces; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_tibial_plateau_reference",
+          "assetId": "right_tibia",
+          "definition": "Candidate reference derived from the tibial plateau articular surfaces; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_medial_malleolus_landmark",
+          "assetId": "left_tibia",
+          "definition": "Candidate medial malleolus landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_medial_malleolus_landmark",
+          "assetId": "right_tibia",
+          "definition": "Candidate medial malleolus landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_fibular_head_landmark",
+          "assetId": "left_fibula",
+          "definition": "Candidate fibular head landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_fibular_head_landmark",
+          "assetId": "right_fibula",
+          "definition": "Candidate fibular head landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_lateral_malleolus_landmark",
+          "assetId": "left_fibula",
+          "definition": "Candidate lateral malleolus landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_lateral_malleolus_landmark",
+          "assetId": "right_fibula",
+          "definition": "Candidate lateral malleolus landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_talar_trochlea_surface_reference",
+          "assetId": "left_talus",
+          "definition": "Candidate reference derived from the talar trochlear articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_talar_trochlea_surface_reference",
+          "assetId": "right_talus",
+          "definition": "Candidate reference derived from the talar trochlear articular surface; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "left_calcaneal_tuberosity_landmark",
+          "assetId": "left_calcaneus",
+          "definition": "Candidate posterior calcaneal tuberosity landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        },
+        {
+          "id": "right_calcaneal_tuberosity_landmark",
+          "assetId": "right_calcaneus",
+          "definition": "Candidate posterior calcaneal tuberosity landmark; requires expert review.",
+          "coordinate": null,
+          "measurementMethod": null,
+          "meshEvidence": null,
+          "reviewer": null,
+          "reviewStatus": "pending_expert_confirmation"
+        }
+      ]
+    }
+  ],
+  "safeguards": {
+    "allCoordinatesMustRemainNullUntilMeasured": true,
+    "rawSingleSurfaceHitsAreNotLandmarkCenters": true,
+    "noBoundingBoxCenterSubstitution": true,
+    "noPerBoneCenteringScalingOrReflection": true,
+    "noTransformMayBeSolvedOrAppliedFromThisPlan": true,
+    "expertReviewRequired": true,
+    "applicationAllowed": false
+  },
+  "limitations": [
+    "Candidate landmark names are a work plan, not proof that the point is directly identifiable or uniquely defined on the source mesh.",
+    "No vertex-level coordinates, surface centroids, contact surfaces, joint clearances, or articulation results are supplied by this file.",
+    "The catalog's shared-source-body coordinate-frame declaration is preserved; no transform between separate datasets or profile editions is proposed.",
+    "The adult-male bone assets are a partial reference set, not a clinically certified complete skeleton."
+  ]
+}
