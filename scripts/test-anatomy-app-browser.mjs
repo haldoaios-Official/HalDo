@@ -1874,13 +1874,13 @@ try {
     node.scale?.[0]===-1&&node.scale?.[1]===1&&node.scale?.[2]===1),
     'The glTF source node index 1 (Hip bone.r) must retain its original mirrored scale in the loaded scene. Observed: '+JSON.stringify(leftCoxal?.nodeTransforms||[]));
   await coldRoot.locator('[data-source-axis="+X"]').click();
-  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceView'),'+X');
-  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoCameraOnly'),'true');
-  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceTransformSnapshot'),pelvicBefore.transformSnapshot,
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-view'),'+X');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-camera-only'),'true');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-transform-snapshot'),pelvicBefore.transformSnapshot,
     'Changing source-axis camera views must not change any original GLB node transforms.');
   await coldRoot.locator('[data-source-axis="-Z"]').click();
-  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceView'),'-Z');
-  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceTransformSnapshot'),pelvicBefore.transformSnapshot);
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-view'),'-Z');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-source-transform-snapshot'),pelvicBefore.transformSnapshot);
 
   await coldRoot.locator('[data-landmark-toggle]').click();
   await coldRoot.locator('[data-landmark-panel]').waitFor({state:'visible',timeout:10000});
