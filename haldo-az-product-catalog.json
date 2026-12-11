@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-11",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -12,8 +12,8 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64",
-    "indexBlobSha": "dfe3db8bbda372e1c767a6e42e5c4119d4e83c65",
+    "commit": "dd07b93a1ffb089442d4715725b92b4391786906",
+    "indexBlobSha": "9a0c9b6185bd37f8b115eb3e57c2b7a7fc1a0d6b",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -25,7 +25,7 @@
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "f71e66a47f8760e31ab8ce6bd2f504e0957e700e"
+        "blobSha": "abff1fd81b6045650fd1822ca229dbb3fc187dd1"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
@@ -33,23 +33,23 @@
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "103c51689180728da0fa1d8734278da5eddf0afa"
+        "blobSha": "2214b5854fb0842ad5c5d840b920630e6782c220"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "c9c3700a9a4afc16fb3bf1d9bf6ddd8b0ed5c716"
+        "blobSha": "a083e2baf7be0a51dd62f533736a54eed65944b2"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
-        "blobSha": "462a7017c08c75abe66012fad4facf1554f86204"
+        "blobSha": "0eca59f40c08fa972e888c1195bcf190f0045564"
       },
       "anatomySkeletonCatalog": {
         "path": "models/skeleton-catalog.json",
-        "blobSha": "771b520f5ab57746f00ff41e8c8a131dd5e402d2"
+        "blobSha": "fa2ec64a90eadde6c10542faf1b48556e69b9e58"
       },
       "anatomySourceSpaceAudit": {
         "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
-        "blobSha": "4ca193477ad569c3083e6de8e01fd00019d9ec26"
+        "blobSha": "6e038a5bbf5615f4eef890ade3029fdb69d2336f"
       },
       "welcomeIdentity": {
         "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
@@ -57,7 +57,7 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "e088fd4df57182ddb5589e36c5c448ac9b67858b"
+        "blobSha": "317aaee6f580bfe0d8b1fdc3cd25a023efd2054e"
       }
     }
   },
@@ -65,16 +65,16 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 19,
-    "runtimeRegistryApps": 91,
+    "dynamicRegistryApps": 20,
+    "runtimeRegistryApps": 92,
     "staticCategoryIds": 123,
     "staticCategoryIdsUnique": 123,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
     "allMappedCategoryIds": 134,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 91,
-    "unresolvedPlannedIds": 43,
+    "registeredAppsMapped": 92,
+    "unresolvedPlannedIds": 42,
     "unnamedPlanSlots": 241,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
@@ -1266,7 +1266,13 @@
       ],
       "moduleOwnedIds": [],
       "systemOwnedIds": [],
-      "registeredApps": [],
+      "registeredApps": [
+        {
+          "id": "api-tester",
+          "name": "HalDo API Tester Pro",
+          "registrationSource": "conditional-runtime-extension"
+        }
+      ],
       "unresolvedPlannedApps": [
         {
           "id": "code-editor",
@@ -1279,12 +1285,6 @@
           "name": "Terminal",
           "sourceFinding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
           "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
-        },
-        {
-          "id": "api-tester",
-          "name": "API-Tester",
-          "sourceFinding": "Sendet HTTP-Anfragen direkt aus dem Browser. Authentifizierung, Request-Abbruch/Timeout, URL-Richtlinien, Größenlimits und sichere Headerverwaltung sind nicht nachgewiesen.",
-          "nextAction": "URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern."
         },
         {
           "id": "debugger",
@@ -1760,9 +1760,14 @@
         "id": "gallery",
         "name": "HalDo Foto-Galerie Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "api-tester",
+        "name": "HalDo API Tester Pro",
+        "source": "existing inline handler / conditional central Registry extension"
       }
     ],
-    "note": "Die 91 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 19 dynamisch registrierten IDs. Das ist keine Liste von 91 vollständig freigegebenen Apps."
+    "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -2084,14 +2089,6 @@
       "classification": "limited-command-simulator",
       "finding": "Bietet help/ls/date/echo/calc/theme/reload und ein Function()-basiertes Rechenfeld. Es führt keine echte Shell aus; der Name kann falsche Erwartungen erzeugen.",
       "nextAction": "Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen."
-    },
-    {
-      "id": "api-tester",
-      "name": "API-Tester",
-      "category": "Z",
-      "classification": "browser-http-client",
-      "finding": "Sendet HTTP-Anfragen direkt aus dem Browser. Authentifizierung, Request-Abbruch/Timeout, URL-Richtlinien, Größenlimits und sichere Headerverwaltung sind nicht nachgewiesen.",
-      "nextAction": "URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern."
     },
     {
       "id": "debugger",
@@ -2580,5 +2577,6 @@
         "Original logo.png und persönliche Rohreferenzen schützen"
       ]
     }
-  ]
+  ],
+  "candidateNotes": "Registry-Kandidat vom 11.12.2026 auf Basis des geprüften main-Snapshots dd07b93a1ffb089442d4715725b92b4391786906. PR #146 nimmt den bereits vorhandenen API-Tester-Handler einmalig in die Live-Registry auf; die CI-Verträge müssen diese Kandidatenzahlen vor Merge bestätigen."
 }
