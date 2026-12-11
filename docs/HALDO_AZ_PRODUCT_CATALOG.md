@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 11.12.2026 · Integrationskandidat PR #166 · Registry-Nachführung  
+**Stand:** 12.12.2026 · Integrationskandidat PR #171 · Registry-Nachführung  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,7 +27,7 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: Ausgangspunkt `main`, Commit `2dda8c6b1966649c61c46b1e664184efe31b4767`. Der Draft-PR [#166 – kanonisches Fitness-Modul auf aktuellem main](https://github.com/haldoaios-Official/HalDo/pull/166) ergänzt das bestehende Fitness-Modul als einzige kanonische Runtime-Implementierung. Die folgenden Werte beschreiben den Integrationskandidaten und gelten erst nach erfolgreicher Gesamt-CI, Merge und Pages-Deployment als veröffentlichter main-Stand:
+Prüfbasis: Ausgangspunkt `main`, Commit `6e5648b05c62eea25592974837a5ffa93dd90d0c`. Der Draft-PR [#171 – kanonisches Fitness-Modul auf aktuellem main](https://github.com/haldoaios-Official/HalDo/pull/171) ergänzt das bestehende Fitness-Modul als einzige kanonische Runtime-Implementierung. Die folgenden Werte beschreiben den Integrationskandidaten und gelten erst nach erfolgreicher Gesamt-CI, Merge und Pages-Deployment als veröffentlichter main-Stand:
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
@@ -923,7 +923,7 @@ PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
 
 
-## 18. Fitness-Modul in die Live-Registry überführen – Integrationskandidat PR #166 (11.12.2026)
+## 18. Fitness-Modul in die Live-Registry überführen – Integrationskandidat PR #171 (12.12.2026)
 
 PR [#166 – kanonisches Fitness-Modul auf aktuellem main](https://github.com/haldoaios-Official/HalDo/pull/166) verschiebt die bisherige Inline-Implementierung aus `index.html` nach `HalDo/apps/fitness/haldo-fitness.js`. Die stabile ID `fitness` und die vorhandene D-Kategorie bleiben erhalten; die bestehende `api-tester`-ID bleibt ebenfalls unverändert. Es wird keine zweite Fitness-Implementierung und kein neuer A–Z-Sollplatz angelegt.
 
