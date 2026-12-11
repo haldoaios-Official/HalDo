@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 10617
+      "size": 11011
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -848,7 +848,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 62240
+      "size": 64587
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1149,7 +1149,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99968
+      "size": 99334
     },
     {
       "path": "haldo-clone.html",
@@ -5678,7 +5678,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3459
+      "size": 3851
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -5748,7 +5748,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7579
+      "size": 7606
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
