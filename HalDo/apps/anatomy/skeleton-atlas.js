@@ -94,7 +94,7 @@ function mount(root){
  var state={
   disposed:false,renderer:null,scene:null,camera:null,controls:null,loader:null,draco:null,
   frame:0,resizeObserver:null,resizeHandler:null,mutationObserver:null,requests:new Set(),
-  assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,regionVisibilityBeforeLocal:null,
+  assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,localPelvisGroup:null,localPelvisActive:false,localPelvisLoaded:false,localPelvisLoadPromise:null,localPelvisTransformSignature:null,regionVisibilityBeforeLocal:null,
   meshes:[],meshesByPart:new Map(),entries:[],catalog:null,
   selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null
@@ -103,7 +103,7 @@ function mount(root){
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
  '.hsa-root *{box-sizing:border-box}.hsa-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(0,229,255,.25);border-radius:13px;background:linear-gradient(110deg,rgba(0,229,255,.1),rgba(180,120,255,.1))}.hsa-hero strong{font-size:15px}.hsa-muted{font-size:10px;opacity:.7}.hsa-status{padding:5px 8px;border:1px solid rgba(255,200,90,.32);background:rgba(255,190,70,.1);border-radius:9px;font-size:10px;white-space:normal}.hsa-status.ok{color:#8ef5bd;border-color:rgba(60,220,140,.35);background:rgba(50,200,130,.09)}.hsa-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}'+
  '.hsa-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.hsa-toolbar input{flex:1;min-width:170px}.hsa-root input[type=search],.hsa-root input[type=text]{min-height:36px;padding:8px 10px;background:rgba(0,10,25,.75);border:1px solid rgba(0,229,255,.25);border-radius:9px;color:inherit;font:inherit}.hsa-btn{min-height:35px;padding:7px 10px;border-radius:9px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.08);color:inherit;cursor:pointer;font:inherit}.hsa-btn.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(140,90,220,.27));border-color:rgba(0,229,255,.5)}.hsa-btn:disabled{opacity:.45;cursor:not-allowed}'+
- '.hsa-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:10px;flex:1;min-height:0}.hsa-side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}.hsa-panel{border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:11px;padding:10px;min-height:0}.hsa-panel h3{margin:0 0 7px;font-size:11px}.hsa-regions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.hsa-region{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px;border-radius:7px;background:rgba(255,255,255,.035)}.hsa-region input{margin:0;accent-color:#00d9ff}.hsa-parts{overflow:auto;flex:1;min-height:100px}.hsa-part{display:flex;width:100%;flex-direction:column;gap:1px;text-align:left;padding:6px 7px;margin:2px 0;border-radius:7px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer}.hsa-part:hover,.hsa-part.active{background:rgba(0,210,255,.1);border-color:rgba(0,210,255,.3)}.hsa-part small{opacity:.63;font-size:9px}.hsa-stage{position:relative;min-width:0;min-height:0;border:1px solid rgba(0,229,255,.24);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(0,75,120,.2),rgba(0,4,16,.96) 68%)}.hsa-stage-source-toggle{position:absolute;z-index:8;top:10px;right:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);padding:8px 10px;border:1px solid rgba(0,229,255,.35);border-radius:9px;background:rgba(0,8,18,.88);color:var(--text,#eaf7ff);font-size:10px;cursor:pointer;backdrop-filter:blur(8px);pointer-events:auto}.hsa-stage-source-toggle input{margin:0;accent-color:#00d9ff;flex:0 0 auto}.hsa-stage-source-toggle span{line-height:1.35}.hsa-stage canvas{display:block;width:100%;height:100%}.hsa-progress{position:absolute;left:10px;right:10px;bottom:10px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.72);border:1px solid rgba(0,229,255,.2);font-size:10px;pointer-events:none}.hsa-selection{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:10px;padding:8px 10px}.hsa-selection b{font-size:11px}.hsa-local-source{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.hsa-local-toggle{margin-top:5px}.hsa-credit{font-size:9px;opacity:.72}.hsa-credit a{color:#76eaff}.hsa-disclaimer{padding:8px 10px;border:1px solid rgba(255,190,70,.2);background:rgba(255,180,50,.05);border-radius:9px;font-size:9px;opacity:.85}'+
+ '.hsa-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:10px;flex:1;min-height:0}.hsa-side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}.hsa-panel{border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:11px;padding:10px;min-height:0}.hsa-panel h3{margin:0 0 7px;font-size:11px}.hsa-regions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.hsa-region{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px;border-radius:7px;background:rgba(255,255,255,.035)}.hsa-region input{margin:0;accent-color:#00d9ff}.hsa-parts{overflow:auto;flex:1;min-height:100px}.hsa-part{display:flex;width:100%;flex-direction:column;gap:1px;text-align:left;padding:6px 7px;margin:2px 0;border-radius:7px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer}.hsa-part:hover,.hsa-part.active{background:rgba(0,210,255,.1);border-color:rgba(0,210,255,.3)}.hsa-part small{opacity:.63;font-size:9px}.hsa-stage{position:relative;min-width:0;min-height:0;border:1px solid rgba(0,229,255,.24);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(0,75,120,.2),rgba(0,4,16,.96) 68%)}.hsa-stage-source-toggle{position:absolute;z-index:8;top:10px;right:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);padding:8px 10px;border:1px solid rgba(0,229,255,.35);border-radius:9px;background:rgba(0,8,18,.88);color:var(--text,#eaf7ff);font-size:10px;cursor:pointer;backdrop-filter:blur(8px);pointer-events:auto}.hsa-stage-source-toggle.hsa-pelvis-source-toggle{top:52px}.hsa-stage-source-toggle input{margin:0;accent-color:#00d9ff;flex:0 0 auto}.hsa-stage-source-toggle span{line-height:1.35}.hsa-stage canvas{display:block;width:100%;height:100%}.hsa-progress{position:absolute;left:10px;right:10px;bottom:10px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.72);border:1px solid rgba(0,229,255,.2);font-size:10px;pointer-events:none}.hsa-selection{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:10px;padding:8px 10px}.hsa-selection b{font-size:11px}.hsa-local-source{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.hsa-local-toggle{margin-top:5px}.hsa-credit{font-size:9px;opacity:.72}.hsa-credit a{color:#76eaff}.hsa-disclaimer{padding:8px 10px;border:1px solid rgba(255,190,70,.2);background:rgba(255,180,50,.05);border-radius:9px;font-size:9px;opacity:.85}'+
 '.hsa-landmark-editor{border:1px solid rgba(0,229,255,.28);background:rgba(0,14,32,.72);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:8px}.hsa-landmark-editor[hidden]{display:none}.hsa-landmark-editor h3{margin:0;font-size:12px}.hsa-landmark-note{font-size:10px;opacity:.8}.hsa-landmark-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:7px}.hsa-landmark-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px}.hsa-landmark-field input,.hsa-landmark-field select{width:100%;min-width:0;min-height:32px;padding:6px 8px;border:1px solid rgba(0,229,255,.25);border-radius:7px;background:rgba(0,7,20,.85);color:inherit;font:inherit}.hsa-landmark-check{display:flex;align-items:center;gap:6px;font-size:10px}.hsa-landmark-check input{margin:0}.hsa-landmark-actions{display:flex;gap:6px;flex-wrap:wrap}.hsa-landmark-status{padding:7px 9px;border-radius:8px;background:rgba(0,180,220,.08);border:1px solid rgba(0,229,255,.18);font-size:10px}.hsa-landmark-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}.hsa-landmark-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:9px}.hsa-landmark-summary>div{padding:6px;border-radius:7px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-landmark-summary code{font-size:9px;white-space:normal;overflow-wrap:anywhere}.hsa-landmark-import{display:none!important}.hsa-landmark-editor:not([hidden]){max-height:210px;overflow:auto;flex:0 1 210px;min-height:0}.hsa-landmark-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-landmark-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}@media(max-width:900px){.hsa-landmark-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:650px){.hsa-landmark-grid,.hsa-landmark-summary{grid-template-columns:1fr}}'+
  ' @media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
  '</style>';
@@ -112,7 +112,7 @@ function mount(root){
  '<div class="hsa-toolbar"><input type="search" data-hsa-search placeholder="Knochen suchen, z. B. Femur, Rippe, Atlas …" aria-label="Knochen suchen"><button type="button" class="hsa-btn" data-hsa-reset>Ansicht zurücksetzen</button><button type="button" class="hsa-btn" data-hsa-show-all>Alle Teile zeigen</button><button type="button" class="hsa-btn" data-hsa-fullscreen>Vollbild</button><button type="button" class="hsa-btn primary" data-hsa-single>Einzelmodell-Viewer</button><button type="button" class="hsa-btn" data-hsa-landmarks>Landmarken-Editor</button></div>'+
  '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Ein Klick speichert nur den getroffenen Mesh-Oberflächenpunkt. Er berechnet kein Zentrum eines Lochs, keinen Flächenschwerpunkt und keinen Landmarkenmittelpunkt. Anatomische Bedeutung und Korrespondenz müssen fachlich geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit · glTF<input type="text" data-hsa-source-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg der Quelle<input type="text" data-hsa-source-unit-evidence readonly disabled></label><label class="hsa-landmark-field">Zieleinheit · glTF<input type="text" data-hsa-target-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg des Ziels<input type="text" data-hsa-target-unit-evidence readonly disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quell-Oberflächenpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Ziel-Oberflächenpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Linearwerte werden nach glTF 2.0 §3.4 in Metern (m) interpretiert; die Normeinheit beweist keine anatomische Größenkalibrierung. Exportiert werden nur erfasste Koordinaten und dokumentierte Angaben. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
  '<div class="hsa-layout"><aside class="hsa-side"><section class="hsa-panel"><h3>Körperrahmen-Regionen sichtbar</h3><div class="hsa-regions" data-hsa-regions></div><div class="hsa-local-source"><h3>Separater Quellraum</h3><div class="hsa-muted">Der Schädel-Schalter sitzt oben rechts im 3D-Feld. Der lokale Quellrahmen wird nicht mit dem Körper überlagert.</div></div></section><section class="hsa-panel hsa-parts"><h3>Einzelne Knochen / Mesh-Teile <span class="hsa-muted" data-hsa-count></span></h3><div data-hsa-parts><div class="hsa-muted">Katalog wird geladen …</div></div></section></aside>'+
- '<div class="hsa-stage" data-hsa-stage><label class="hsa-stage-source-toggle"><input type="checkbox" data-hsa-local-skull aria-label="Schädel im nicht registrierten lokalen Quellraum anzeigen" disabled><span>Schädel-GLB allein anzeigen · nicht registriert</span></label><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div></div>'+
+ '<div class="hsa-stage" data-hsa-stage><label class="hsa-stage-source-toggle"><input type="checkbox" data-hsa-local-skull aria-label="Schädel im nicht registrierten lokalen Quellraum anzeigen" disabled><span>Schädel-GLB allein anzeigen · nicht registriert</span></label><label class="hsa-stage-source-toggle hsa-pelvis-source-toggle"><input type="checkbox" data-hsa-local-pelvis aria-label="Vier Becken-Originaldateien im separaten, nicht registrierten Quellraum anzeigen" disabled><span>Becken-Originale allein anzeigen · nicht registriert</span></label><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div></div>'+
  '<div class="hsa-selection"><div><b data-hsa-selected>Kein Knochen ausgewählt</b><div class="hsa-muted" data-hsa-region-selected>Wähle einen Knochen in der Liste oder direkt im 3D-Modell.</div></div><div class="hsa-toolbar"><button type="button" class="hsa-btn" data-hsa-isolate disabled>Nur Auswahl zeigen</button><button type="button" class="hsa-btn" data-hsa-clear>Auswahl aufheben</button></div></div>'+
  '<div class="hsa-disclaimer"><b>Abdeckungsgrenze:</b> Dies ist ein zusammengesetztes Knochen-Referenzmodell eines erwachsenen männlichen Datensatzes. Es enthält keine vollständige Haut-, Muskel-, Organ-, Gefäß-, Nerven- oder Weichteilanatomie. Weibliche, kindliche, Säuglings- und Neugeborenenprofile sind damit nicht freigegeben. Anatomische Gelenkpassung und klinische Verwendung sind nicht zertifiziert.</div>';
 
@@ -124,6 +124,7 @@ function mount(root){
  var selectedRegionEl=root.querySelector('[data-hsa-region-selected]');
  var isolateButton=root.querySelector('[data-hsa-isolate]');
  var localSkullInput=root.querySelector('[data-hsa-local-skull]');
+ var localPelvisInput=root.querySelector('[data-hsa-local-pelvis]');
  var stage=root.querySelector('[data-hsa-stage]');
  var landmarkEditor=root.querySelector('[data-hsa-landmark-editor]');
  var landmarkPairSelect=root.querySelector('[data-hsa-landmark-pair]');
@@ -218,6 +219,8 @@ function mount(root){
   var roots=[];
   if(state.localFrameActive&&state.localSkullGroup){
    roots=[state.localSkullGroup];
+  }else if(state.localPelvisActive&&state.localPelvisGroup){
+   roots=[state.localPelvisGroup];
   }else{
    Object.keys(state.regionGroups).forEach(function(region){
     if(state.regionGroups[region].visible)roots.push(state.regionGroups[region]);
@@ -228,6 +231,7 @@ function mount(root){
   bounds.makeEmpty();
   if(state.isolatedId){var isolatedMeshes=state.meshesByPart.get(state.isolatedId)||[];isolatedMeshes.forEach(function(mesh){mesh.updateMatrixWorld(true);bounds.expandByObject(mesh);});}
   if(bounds.isEmpty())roots.forEach(function(group){group.updateMatrixWorld(true);bounds.expandByObject(group);});
+  if(state.localPelvisActive)verifyPelvisTransformsUnchanged();
   var size=bounds.getSize(new THREE.Vector3());
   var center=bounds.getCenter(new THREE.Vector3());
   var maxDim=Math.max(size.x,size.y,size.z);
@@ -282,9 +286,10 @@ function mount(root){
  function applyVisibility(){
   Object.keys(state.regionGroups).forEach(function(region){
    var control=root.querySelector('[data-hsa-region="'+region+'"]');
-   state.regionGroups[region].visible=!state.localFrameActive&&(control?control.checked:true);
+   state.regionGroups[region].visible=!state.localFrameActive&&!state.localPelvisActive&&(control?control.checked:true);
   });
   if(state.localSkullGroup)state.localSkullGroup.visible=state.localFrameActive;
+  if(state.localPelvisGroup)state.localPelvisGroup.visible=state.localPelvisActive;
   state.meshes.forEach(function(mesh){
    var isLocal=mesh.userData.hsaCoordinateFrame==='local-unregistered';
    var region=mesh.userData.hsaRegion;
@@ -311,56 +316,64 @@ function mount(root){
    return '<button type="button" class="hsa-part'+active+'" data-hsa-part="'+escapeHtml(entry.id)+'"><span>'+escapeHtml(displayName(entry))+'</span><small>'+escapeHtml(partFrame)+' · '+escapeHtml(entry.id)+'</small></button>';
   }).join('')||'<div class="hsa-muted">Kein Knochen passt zur Suche.</div>';
  }
- function setLocalFrameActive(enabled){
-  if(!state.localSkullGroup||!localSkullInput)return;
-  enabled=!!enabled;
-  if(enabled===state.localFrameActive){
-   localSkullInput.checked=enabled;
+ function setLocalSourceMode(mode){
+  if(mode!=='skull'&&mode!=='pelvis'&&mode!==null)throw new TypeError('Unbekannter HalDo-Quellraum-Modus: '+mode);
+  if(mode==='skull'&&!state.localSkullGroup)return;
+  if(mode==='pelvis'&&!state.localPelvisLoaded)return;
+  var current=state.localPelvisActive?'pelvis':(state.localFrameActive?'skull':null);
+  if(current===mode){
+   if(localSkullInput)localSkullInput.checked=mode==='skull';
+   if(localPelvisInput)localPelvisInput.checked=mode==='pelvis';
    return;
   }
-  if(enabled){
+  if(current===null&&mode!==null){
    state.regionVisibilityBeforeLocal={};
    Object.keys(state.regionGroups).forEach(function(region){
     var control=root.querySelector('[data-hsa-region="'+region+'"]');
     state.regionVisibilityBeforeLocal[region]=control?!!control.checked:true;
     if(control)control.disabled=true;
    });
-   state.localFrameActive=true;
-   state.isolatedId=null;
-  }else{
-   state.localFrameActive=false;
+  }
+  if(mode===null&&current!==null){
    Object.keys(state.regionGroups).forEach(function(region){
     var control=root.querySelector('[data-hsa-region="'+region+'"]');
     if(control){
      control.disabled=false;
-     if(state.regionVisibilityBeforeLocal&&Object.prototype.hasOwnProperty.call(state.regionVisibilityBeforeLocal,region)){
-      control.checked=state.regionVisibilityBeforeLocal[region];
-     }
+     if(state.regionVisibilityBeforeLocal&&Object.prototype.hasOwnProperty.call(state.regionVisibilityBeforeLocal,region))control.checked=state.regionVisibilityBeforeLocal[region];
     }
    });
    state.regionVisibilityBeforeLocal=null;
    if(state.selectedId){
     var selectedEntry=state.entries.find(function(x){return x.id===state.selectedId;});
     if(selectedEntry&&selectedEntry.coordinateFrame==='local-unregistered'){
-     restoreHighlight(state.selectedId);
-     state.selectedId=null;
+     restoreHighlight(state.selectedId);state.selectedId=null;
      selectedEl.textContent='Kein Knochen ausgewählt';
      selectedRegionEl.textContent='Wähle einen Knochen in der Liste oder direkt im 3D-Modell.';
      isolateButton.disabled=true;
     }
    }
   }
-  localSkullInput.checked=enabled;
+  state.localFrameActive=mode==='skull';
+  state.localPelvisActive=mode==='pelvis';
+  state.isolatedId=null;
+  if(localSkullInput)localSkullInput.checked=state.localFrameActive;
+  if(localPelvisInput)localPelvisInput.checked=state.localPelvisActive;
   applyVisibility();
   try{fitCamera();}catch(error){setProgress(error.message||String(error));}
-  if(enabled){
+  if(mode==='skull'){
    setStatus('Separater Schädel-Quellraum aktiv · nicht registriert','');
    setProgress('Nur skull.glb wird im eigenen Original-Quellraum angezeigt. Keine Überlagerung mit dem Körper. Keine geschätzte Transformation wurde angewendet.');
+  }else if(mode==='pelvis'){
+   setStatus('Becken-Quellraum aktiv · NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE','');
+   setProgress('Vier originale Becken-GLBs werden allein in ihrem unveränderten Quellraum gezeigt. left_coxal ist spiegelbildlich aus right_coxal abgeleitet; kein unabhängiges linkes Präparat. Keine Landmarke, Registrierung oder Gelenkprüfung ist bestätigt.');
   }else{
-   setStatus('Körperrahmen aktiv · Schädelquelle getrennt','');
-   setProgress('Die gemeinsame Körperrahmen-Ansicht ist aktiv. Die separate Schädelquelle bleibt im eigenen Quellraum ausgeblendet.');
+   setStatus('Körperrahmen aktiv · lokale Quellräume getrennt','');
+   setProgress('Die gemeinsame 179-Teil-Körperrahmen-Ansicht ist aktiv. Schädel und vier Becken-Originale bleiben in ihren getrennten Quellräumen.');
   }
  }
+ function setLocalFrameActive(enabled){setLocalSourceMode(enabled?'skull':null);}
+ function setLocalPelvisFrameActive(enabled){setLocalSourceMode(enabled?'pelvis':null);}
+
  function setSelected(id){
   var nextId=id||null;
   var nextEntry=nextId?state.entries.find(function(x){return x.id===nextId;}):null;
@@ -478,6 +491,12 @@ function mount(root){
    state.localSkullGroup.name='Skull source frame · unregistered from body reference';
    state.localSkullGroup.visible=false;
    state.scene.add(state.localSkullGroup);
+   state.localPelvisGroup=new THREE.Group();
+   state.localPelvisGroup.name='Adult male pelvis source frame · four original GLBs · not registered';
+   state.localPelvisGroup.visible=false;
+   state.scene.add(state.localPelvisGroup);
+   stage.dataset.hsaPelvisRegistrationStatus='not-registered';
+   stage.dataset.hsaPelvisAnatomicalApproval='false';
    state.renderer.domElement.addEventListener('click',function(event){
     if(!state.assembly)return;
     var rect=state.renderer.domElement.getBoundingClientRect();
@@ -488,7 +507,9 @@ function mount(root){
     var raycaster=new THREE.Raycaster();
     raycaster.setFromCamera(pointer,state.camera);
     var pickRoots;
-    if(state.annotationMode){
+    if(state.localPelvisActive){
+     pickRoots=[state.localPelvisGroup];
+    }else if(state.annotationMode){
      var annotationPart=state.annotationMode==='source'?'skull':'c1_atlas';
      pickRoots=state.meshesByPart.get(annotationPart)||[];
     }else{
@@ -497,6 +518,10 @@ function mount(root){
     var hits=raycaster.intersectObjects(pickRoots,true);
     if(hits.length){
      var mesh=hits[0].object;
+     if(state.localPelvisActive){
+      setProgress('Becken-Quellmesh ausgewählt: '+(mesh.userData&&mesh.userData.hsaPelvisSourceId||'unbekannte Quelle')+'. Dieser Treffer ist keine Landmarkenannotation.');
+      return;
+     }
      if(state.annotationMode){captureLandmarkIntersection(mesh,hits[0]);return;}
      if(mesh.userData&&mesh.userData.hsaPartId)setSelected(mesh.userData.hsaPartId);
     }
@@ -507,6 +532,72 @@ function mount(root){
    setProgress('Bitte Browser-WebGL und die HalDo Three.js-Komponenten prüfen.');
    console.error('[HalDo Skeleton] renderer init:',error);
   }
+ }
+ const PELVIS_SOURCE_PARTS=[
+  {id:'left_coxal',path:'./models/adult_male/left_coxal.glb',fileSha:'6174d3c4ecab542eb42f4e592d0b3f787cc853c5',bytes:10264},
+  {id:'right_coxal',path:'./models/adult_male/right_coxal.glb',fileSha:'09f98d17cda56e589b6bc0af65699cb15f7d1b4e',bytes:10248},
+  {id:'sacrum',path:'./models/adult_male/sacrum.glb',fileSha:'9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f',bytes:23036},
+  {id:'coccyx',path:'./models/adult_male/coccyx.glb',fileSha:'33f39f67b3b465d124801123fbe77dd6490797c0',bytes:5104}
+ ];
+ function pelvisTransformSignature(){
+  if(!state.localPelvisGroup)return '';
+  var result=[];
+  state.localPelvisGroup.traverse(function(node){
+   result.push({name:node.name,position:node.position.toArray(),quaternion:node.quaternion.toArray(),scale:node.scale.toArray(),matrix:node.matrix.toArray()});
+  });
+  return JSON.stringify(result);
+ }
+ function verifyPelvisTransformsUnchanged(){
+  if(!state.localPelvisLoaded)return true;
+  if(pelvisTransformSignature()!==state.localPelvisTransformSignature)throw new Error('Ein Becken-Originaltransform hat sich seit dem Laden verändert. Die Quellraumvorschau wird gestoppt.');
+  return true;
+ }
+ async function loadPelvisSourceGroup(){
+  if(state.localPelvisLoaded){verifyPelvisTransformsUnchanged();return true;}
+  if(state.localPelvisLoadPromise)return state.localPelvisLoadPromise;
+  if(!state.catalog||!state.loader||!state.localPelvisGroup)throw new Error('Der 179-Teil-Viewer ist noch nicht bereit.');
+  state.localPelvisLoadPromise=(async function(){
+   try{
+    var loaded=[];
+    for(var i=0;i<PELVIS_SOURCE_PARTS.length;i++){
+     var expected=PELVIS_SOURCE_PARTS[i];
+     var entry=state.catalog.entries.find(function(item){return item.id===expected.id;});
+     if(!entry||entry.path!==expected.path||entry.fileSha!==expected.fileSha||entry.bytes!==expected.bytes)throw new Error('Quellkatalog stimmt nicht mit der gepinnten Originaldatei überein: '+expected.id);
+     var gltf=await loadOne(entry);
+     if(state.disposed){disposeObject(gltf.scene);throw new Error('Viewer wurde während des Quellraum-Ladevorgangs geschlossen.');}
+     var meshCount=0;
+     gltf.scene.traverse(function(node){
+      if(!node.isMesh)return;
+      meshCount++;
+      node.frustumCulled=false;
+      node.userData.hsaPelvisSourceId=expected.id;
+      node.userData.hsaPelvisSourcePath=expected.path;
+     });
+     if(meshCount===0)throw new Error('Originaldatei enthält keine Mesh-Geometrie: '+expected.id);
+     state.localPelvisGroup.add(gltf.scene);
+     loaded.push({id:expected.id,meshCount:meshCount});
+    }
+    state.localPelvisLoaded=true;
+    state.localPelvisTransformSignature=pelvisTransformSignature();
+    stage.dataset.hsaPelvisSourceLoaded='true';
+    stage.dataset.hsaPelvisSourcePartCount=String(loaded.length);
+    stage.dataset.hsaPelvisSourceIds=loaded.map(function(x){return x.id;}).join(',');
+    stage.dataset.hsaPelvisSourceTransformSignature=state.localPelvisTransformSignature;
+    stage.dataset.hsaPelvisMirroredLeftCoxal='true';
+    stage.dataset.hsaPelvisMeshCount=String(loaded.reduce(function(sum,x){return sum+x.meshCount;},0));
+    return true;
+   }catch(error){
+    while(state.localPelvisGroup.children.length){
+     var child=state.localPelvisGroup.children[0];
+     state.localPelvisGroup.remove(child);disposeObject(child);
+    }
+    state.localPelvisLoaded=false;state.localPelvisTransformSignature=null;
+    ['hsaPelvisSourceLoaded','hsaPelvisSourcePartCount','hsaPelvisSourceIds','hsaPelvisSourceTransformSignature','hsaPelvisMirroredLeftCoxal','hsaPelvisMeshCount'].forEach(function(key){delete stage.dataset[key];});
+    throw error;
+   }
+  })();
+  try{return await state.localPelvisLoadPromise;}
+  finally{state.localPelvisLoadPromise=null;}
  }
  async function loadCatalogAndModels(){
   setProgress('Lade den lokalen Katalog und prüfe 179 GLB-Referenzen …');
@@ -622,6 +713,7 @@ function mount(root){
   try{state.controls&&state.controls.dispose();}catch(_){}
   if(state.selectedId)restoreHighlight(state.selectedId);
   if(state.assembly)disposeObject(state.assembly);
+  if(state.localPelvisGroup)disposeObject(state.localPelvisGroup);
   try{state.renderer&&state.renderer.dispose();state.renderer&&state.renderer.forceContextLoss();}catch(_){}
   if(state.draco&&state.draco.dispose)try{state.draco.dispose();}catch(_){}
   if(state.renderer&&state.renderer.domElement)state.renderer.domElement.remove();
@@ -649,7 +741,7 @@ function mount(root){
    renderParts();applyVisibility();return;
   }
   if(button.hasAttribute('data-hsa-show-all')){
-   if(state.localFrameActive)setLocalFrameActive(false);
+   if(state.localFrameActive||state.localPelvisActive)setLocalSourceMode(null);
    state.isolatedId=null;
    root.querySelectorAll('[data-hsa-region]').forEach(function(input){input.checked=true;});
    isolateButton.textContent='Nur Auswahl zeigen';
@@ -677,7 +769,21 @@ function mount(root){
   if(input&&input.matches('[data-hsa-landmark-pair]')){renderAnnotationEditor();return;}
   if(input&&input.matches('[data-hsa-correspondence-confirmed]')){refreshAnnotationMetadata();renderAnnotationSummary();return;}
   if(input&&input.matches('[data-hsa-local-skull]')){
-   setLocalFrameActive(input.checked);
+   setLocalSourceMode(input.checked?'skull':null);
+   return;
+  }
+  if(input&&input.matches('[data-hsa-local-pelvis]')){
+   if(!input.checked){setLocalSourceMode(null);return;}
+   input.disabled=true;
+   loadPelvisSourceGroup().then(function(){
+    input.disabled=false;
+    if(state.disposed)return;
+    setLocalPelvisFrameActive(true);
+   }).catch(function(error){
+    input.checked=false;input.disabled=false;
+    setStatus('Becken-Quellraum konnte nicht geladen werden.','bad');
+    setProgress('Vier Originaldateien wurden nicht gemeinsam geladen: '+(error&&error.message||String(error)));
+   });
    return;
   }
   if(input&&input.matches('[data-hsa-region]')){
