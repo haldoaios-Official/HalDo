@@ -5818,7 +5818,7 @@
       "type": "PowerShell-Skript",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2468
+      "size": 2400
     },
     {
       "path": "scripts/run-nvda-real-device-audio-test.ps1",
@@ -6189,7 +6189,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8547
+      "size": 9214
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
