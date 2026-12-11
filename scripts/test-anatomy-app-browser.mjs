@@ -346,6 +346,29 @@ try {
   const systemsTab = root.locator('[data-arzt-tab="systems"]');
   await anatomyTab.waitFor({state:'visible',timeout:10000});
   assert.match(await anatomyTab.getAttribute('class') || '', /active/, 'Dedicated app must open with the 3D Anatomy tab active');
+  const singleViewerStack = await page.evaluate(() => {
+    const tab = document.querySelectorAll('.hdx-root')[document.querySelectorAll('.hdx-root').length-1]
+      ?.querySelector('[data-arzt-tab="systems"]');
+    const win = tab?.closest('.win-pro,.window');
+    if (!tab || !win) throw new Error('The active single-model Anatomy tab or owning window is missing.');
+    const rect = tab.getBoundingClientRect();
+    const point = {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
+    const hit = document.elementFromPoint(point.x,point.y);
+    const peers = Array.from(document.querySelectorAll('.window,.win-pro'))
+      .filter(item=>item!==win&&item.isConnected)
+      .map(item=>Number.parseInt(getComputedStyle(item).zIndex,10)||0);
+    return {
+      ownZIndex:Number.parseInt(getComputedStyle(win).zIndex,10)||0,
+      highestPeerZIndex:Math.max(0,...peers),
+      hitIsSystemsTab:hit===tab||tab.contains(hit),
+      hitTag:hit?.tagName||null,
+      hitClass:typeof hit?.className==='string'?hit.className:''
+    };
+  });
+  assert.ok(singleViewerStack.ownZIndex>singleViewerStack.highestPeerZIndex,
+    'The newly opened single-model viewer must be above the previous assembled skeleton window: '+JSON.stringify(singleViewerStack));
+  assert.equal(singleViewerStack.hitIsSystemsTab,true,
+    'The Organsysteme tab must receive real pointer hits, not the previous anatomy canvas: '+JSON.stringify(singleViewerStack));
   await systemsTab.click();
   const systemsText = await root.locator('[data-arzt-panel]').innerText();
   assert.match(systemsText, /Lerntexte und keine einzelnen 3D-Organmodelle/,
