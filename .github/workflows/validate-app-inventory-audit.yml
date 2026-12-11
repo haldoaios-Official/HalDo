@@ -65,7 +65,7 @@ on:
       - 'README.md'
       - '.github/workflows/validate-app-inventory-audit.yml'
   pull_request:
-    branches: [main]
+    branches: [main, integration/current-main-anatomy-20261211]
     paths:
       - 'index.html'
       - 'ai.html'
