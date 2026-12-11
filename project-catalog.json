@@ -827,21 +827,21 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 33536
+      "size": 34974
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 48419
+      "size": 49776
     },
     {
       "path": "docs/HALDO_AZ_ID_TRIAGE.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20765
+      "size": 20644
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1142,7 +1142,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 28553
+      "size": 27446
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 994981
+      "size": 995289
     },
     {
       "path": "index_alt.html",
@@ -5622,21 +5622,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10613
+      "size": 10976
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15856
+      "size": 16295
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7278
+      "size": 7291
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
