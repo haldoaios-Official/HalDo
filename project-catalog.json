@@ -5314,7 +5314,7 @@
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
-      "size": 3241
+      "size": 3355
     },
     {
       "path": "models/custom-loader.js",
@@ -5706,7 +5706,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3082
+      "size": 3315
     },
     {
       "path": "scripts/test-anatomy-registration-unit-evidence.mjs",
