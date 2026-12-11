@@ -320,6 +320,7 @@ function mount(root){
   if(mode!=='skull'&&mode!=='pelvis'&&mode!==null)throw new TypeError('Unbekannter HalDo-Quellraum-Modus: '+mode);
   if(mode==='skull'&&!state.localSkullGroup)return;
   if(mode==='pelvis'&&!state.localPelvisLoaded)return;
+  if(mode==='pelvis'&&state.annotationMode)setAnnotationCaptureMode(null);
   var current=state.localPelvisActive?'pelvis':(state.localFrameActive?'skull':null);
   if(current===mode){
    if(localSkullInput)localSkullInput.checked=mode==='skull';
