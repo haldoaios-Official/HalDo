@@ -659,7 +659,7 @@
       "type": "Markdown",
       "area": "HalDo-Anatomie und Medizinplanung",
       "status": "documentation",
-      "size": 16009
+      "size": 18471
     },
     {
       "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
@@ -1072,7 +1072,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 116841
+      "size": 133628
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1114,7 +1114,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 15636
+      "size": 17925
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
@@ -5860,7 +5860,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 123309
+      "size": 126253
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
