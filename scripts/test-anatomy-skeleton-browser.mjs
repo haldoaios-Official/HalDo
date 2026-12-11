@@ -2192,11 +2192,11 @@ try{
   }
   window.HalDo.Win.focus(win);
   const ownZIndex=Number.parseInt(getComputedStyle(win).zIndex,10)||0;
-  const peerZIndices=Array.from(document.querySelectorAll('.win-pro'))
+  const peerZIndices=Array.from(document.querySelectorAll('.window,.win-pro'))
    .filter(other=>other!==win&&other.isConnected)
    .map(other=>Number.parseInt(getComputedStyle(other).zIndex,10)||0);
   return {active:win.classList.contains('active'),
-   activeCount:document.querySelectorAll('.win-pro.active').length,
+   activeCount:document.querySelectorAll('.window.active,.win-pro.active').length,
    ownZIndex,
    highestPeerZIndex:Math.max(0,...peerZIndices)};
  });
