@@ -411,6 +411,36 @@ try {
   assert.equal(openedSingleModel, true, 'The single-model viewer must remain explicitly reachable.');
   const root = page.locator('.hdx-root').last();
   await root.waitFor({state:'visible',timeout:15000});
+  const anatomyWorkspace=root.locator('.hdx-workspace-layout').first();
+  await anatomyWorkspace.waitFor({state:'visible',timeout:10000});
+  const anatomyStage=root.locator('.hdx-workspace-stage').first();
+  await root.locator('.hdx-workspace-stage [data-anatomy-view] canvas').waitFor({state:'visible',timeout:15000});
+  const workspaceBounds=await anatomyStage.boundingBox();
+  assert.ok(workspaceBounds&&workspaceBounds.width>500&&workspaceBounds.height>280,
+    'The single-model Anatomy viewer must reserve a wide, usable central 3D workspace: '+JSON.stringify(workspaceBounds));
+  assert.equal(await root.locator('.hdx-workspace-tools').count(),1,
+    'The Anatomy viewer must dock tools into its own left rail.');
+  assert.equal(await root.locator('.hdx-workspace-info').count(),1,
+    'The Anatomy viewer must dock source, selection and layer information into its own right rail.');
+  await root.locator('[data-hdx-toggle-tools]').click();
+  assert.match(await anatomyWorkspace.getAttribute('class')||'',/tools-collapsed/,
+    'The Anatomy tools rail must collapse independently.');
+  await root.locator('[data-hdx-toggle-tools]').click();
+  await root.locator('[data-hdx-toggle-info]').click();
+  assert.match(await anatomyWorkspace.getAttribute('class')||'',/info-collapsed/,
+    'The Anatomy information rail must collapse independently.');
+  await root.locator('[data-hdx-toggle-info]').click();
+  await root.locator('[data-hdx-swap-panels]').click();
+  assert.match(await anatomyWorkspace.getAttribute('class')||'',/panels-swapped/,
+    'The Anatomy side rails must be swappable.');
+  await root.locator('[data-hdx-swap-panels]').click();
+  const anatomyPalette=root.locator('[data-hdx-anatomy-palette]');
+  assert.equal(await anatomyPalette.locator('option').count(),4,
+    'Human-Atlas layers must expose system, pastel, contrast and neutral display palettes.');
+  assert.equal(await root.locator('[data-human-atlas-load-pregnancy]').count(),1,
+    'The separate optional pregnancy source-group action must remain visible.');
+  assert.match(await root.locator('.hdx-profile-availability').innerText(),/Baby \/ Kind/);
+  assert.match(await root.locator('.hdx-profile-availability').innerText(),/kein freigegebenes pädiatrisches 3D-Profil/);
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
@@ -573,6 +603,11 @@ try {
   assert.match(atlasInfo, /Einzelstruktur, kein Ganzkörper/);
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The Human-Atlas structure must render in the existing WebGL canvas');
+  await anatomyPalette.selectOption('pastel');
+  assert.equal(await root.getAttribute('data-hdx-anatomy-palette'),'pastel',
+    'The selected Human-Atlas display palette must be applied to the live anatomy view.');
+  assert.match(await root.getAttribute('data-hdx-palette-systems')||'',/skeletal/,
+    'The real C1 source mesh must receive the skeletal display palette.');
 
   // Load a complete source-backed organ system (not just the isolated C1 fixture)
   // through the same viewer and verify the edition-specific system selector.
@@ -619,6 +654,11 @@ try {
   assert.equal(await root.getAttribute('data-atlas-layer-count'),'2',
     'Urinary and respiratory systems must coexist as two independent 3D layers.');
   assert.equal(await root.getAttribute('data-atlas-layer-visible-count'),'2');
+  await anatomyPalette.selectOption('contrast');
+  assert.equal(await root.getAttribute('data-hdx-anatomy-palette'),'contrast');
+  const coloredSourceSystems=await root.getAttribute('data-hdx-palette-systems')||'';
+  assert.match(coloredSourceSystems,/urinary/);
+  assert.match(coloredSourceSystems,/respiratory/);
   assert.equal(await urinaryLayer.isChecked(),true,
     'Loading a second system must retain the first system layer as visible.');
   const respiratoryLayer = root.locator('[data-atlas-layer-toggle="respiratory"]');
