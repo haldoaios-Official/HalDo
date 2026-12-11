@@ -5727,7 +5727,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 27192
+      "size": 27206
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
