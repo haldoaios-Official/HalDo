@@ -50,7 +50,7 @@ for (const [id, path, gitBlobSha] of expectedParts) {
 }
 
 const regionStart = runtime.indexOf('async function loadSourceSpaceRegion(regionId)');
-const regionEnd = runtime.indexOf("root.addEventListener('click',e=>{", regionStart);
+const regionEnd = runtime.indexOf('function clearLandmarkMarkers(', regionStart);
 assert.ok(regionStart >= 0 && regionEnd > regionStart, 'Source-space loader must be present in the canonical runtime');
 const regionLoader = runtime.slice(regionStart, regionEnd);
 assert.ok(runtime.includes("new URL('../../../'+path,anatomyRuntimeDirectory)"),
