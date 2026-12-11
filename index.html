@@ -9023,7 +9023,11 @@ HalDo.ApiTester = {
 };
 HalDo.Debugger = {
   open() {
-    miniApp('🐛 Debugger', `
+    // H.Win.open inserts the complete window synchronously and returns its
+    // unique window ID. Bind controls inside that exact window immediately;
+    // a global 100 ms timeout plus document-wide ID lookups could race or
+    // accidentally bind controls belonging to another Debugger window.
+    const windowId = miniApp('🐛 Debugger', `
       <div style="padding:6px">
         <div style="padding:12px;background:rgba(0,229,255,.08);border-radius:12px;border:1px solid var(--border);margin-bottom:10px">
           <div style="font-size:12px;font-weight:600;margin-bottom:6px">System-Info</div>
@@ -9042,25 +9046,42 @@ HalDo.Debugger = {
         <div id="db-out" style="padding:10px;background:rgba(0,20,40,.7);border-radius:10px;border:1px solid var(--border);margin-top:10px;font-family:monospace;font-size:11px;max-height:220px;overflow:auto;color:#00ff88"></div>
       </div>
     `, 420, 580);
-    setTimeout(() => {
-      document.getElementById('db-check').onclick = () => {
-        const out = document.getElementById('db-out');
-        const modules = ['Ezidi','Fahrschule','Blitzer','Navigation','Tasks','Notes','Habits','Goals','Journal','Calendar','Dashboard','Health','Finance','Travel','DevTools'];
-        out.innerHTML = modules.map(m => `<div>${HalDo[m] ? '✅' : '❌'} HalDo.${m}</div>`).join('');
-      };
-      document.getElementById('db-export').onclick = () => {
-        const all = {};
-        Object.keys(localStorage).filter(k => k.startsWith('haldo_')).forEach(k => all[k] = localStorage.getItem(k));
-        const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'haldo-debug-export.json'; a.click();
-      };
-      document.getElementById('db-clear').onclick = () => {
-        if (confirm('WIRKLICH alle HalDo-Daten löschen?')) {
-          Object.keys(localStorage).filter(k => k.startsWith('haldo_')).forEach(k => localStorage.removeItem(k));
-          location.reload();
-        }
-      };
-    }, 100);
+    const win = document.getElementById(windowId);
+    if (!win) throw new Error('Das Debugger-Fenster konnte nicht erstellt werden.');
+    const checkButton = win.querySelector('#db-check');
+    const exportButton = win.querySelector('#db-export');
+    const clearButton = win.querySelector('#db-clear');
+    const output = win.querySelector('#db-out');
+    if (!checkButton || !exportButton || !clearButton || !output) {
+      throw new Error('Debugger-Steuerelemente fehlen im geöffneten Fenster.');
+    }
+    checkButton.addEventListener('click', () => {
+      const modules = ['Ezidi','Fahrschule','Blitzer','Navigation','Tasks','Notes','Habits','Goals','Journal','Calendar','Dashboard','Health','Finance','Travel','DevTools'];
+      output.replaceChildren();
+      modules.forEach(moduleName => {
+        const row = document.createElement('div');
+        row.textContent = (HalDo[moduleName] ? '✅ ' : '❌ ') + 'HalDo.' + moduleName;
+        output.appendChild(row);
+      });
+    });
+    exportButton.addEventListener('click', () => {
+      const all = {};
+      Object.keys(localStorage).filter(key => key.startsWith('haldo_')).forEach(key => { all[key] = localStorage.getItem(key); });
+      const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'haldo-debug-export.json';
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    clearButton.addEventListener('click', () => {
+      if (confirm('WIRKLICH alle HalDo-Daten löschen?')) {
+        Object.keys(localStorage).filter(key => key.startsWith('haldo_')).forEach(key => localStorage.removeItem(key));
+        location.reload();
+      }
+    });
+    return windowId;
   }
 };
 

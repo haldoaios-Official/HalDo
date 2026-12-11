@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "69b998b67213f7f5d090db3e25ab41e9178cfbdb",
+    "commit": "abf7769c0aeb74d37e6b7f1f914d4126c160278c",
     "ref": "main"
   },
   "fileCount": 931,
@@ -841,7 +841,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20646
+      "size": 20648
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1142,7 +1142,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27481
+      "size": 27483
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 997876
+      "size": 998871
     },
     {
       "path": "index_alt.html",
@@ -5552,7 +5552,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 98475
+      "size": 99170
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -5608,7 +5608,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 171458
+      "size": 172464
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6259,7 +6259,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4367
+      "size": 4723
     },
     {
       "path": "scripts/test-voice-memos-storage-browser.mjs",
