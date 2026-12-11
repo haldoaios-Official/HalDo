@@ -86,6 +86,37 @@ try {
   await assembledRoot.locator('.hsa-hero strong').filter({
     hasText:'HalDo 3D Anatomie Pro Max Professionell'
   }).waitFor({state:'visible',timeout:10000});
+  // Both legacy .window and Pro .win-pro instances must share one stack.
+  // Simulate an older high-z legacy window, focus it, then bring Anatomy above it.
+  const windowStackProbe = await page.evaluate(() => {
+    const anatomy = document.querySelector('.hsa-root')?.closest('.win-pro');
+    const layer = document.getElementById('winLayer');
+    if (!anatomy || !layer || typeof window.HalDo?.Win?.focus !== 'function') {
+      throw new Error('The shared HalDo window focus API or Anatomy owner window is missing.');
+    }
+    const legacy = document.createElement('div');
+    legacy.className = 'window';
+    legacy.style.position = 'fixed';
+    legacy.style.zIndex = '100000';
+    layer.appendChild(legacy);
+    const focusLegacy = window.HalDo.Win.focus(legacy);
+    const legacyZIndex = Number.parseInt(getComputedStyle(legacy).zIndex,10)||0;
+    const focusAnatomy = window.HalDo.Win.focus(anatomy);
+    const anatomyZIndex = Number.parseInt(getComputedStyle(anatomy).zIndex,10)||0;
+    const activeCount = document.querySelectorAll('.window.active,.win-pro.active').length;
+    legacy.remove();
+    window.HalDo.Win.focus(anatomy);
+    return {focusLegacy,focusAnatomy,legacyZIndex,anatomyZIndex,activeCount};
+  });
+  assert.equal(windowStackProbe.focusLegacy,true,
+    'The shared manager must focus a legacy .window instance.');
+  assert.equal(windowStackProbe.focusAnatomy,true,
+    'The shared manager must then focus the Anatomy .win-pro instance.');
+  assert.ok(windowStackProbe.anatomyZIndex>windowStackProbe.legacyZIndex,
+    'The Anatomy window must rise above a legacy window with a higher pre-existing z-index: '+JSON.stringify(windowStackProbe));
+  assert.equal(windowStackProbe.activeCount,1,
+    'Only one legacy or Pro window may be active after the cross-manager focus test.');
+
   // The canonical anatomy window must reserve the center for the 3D body and
   // dock controls/information to the sides rather than consuming a top toolbar.
   const workspace = assembledRoot.locator('.hsa-layout').first();
