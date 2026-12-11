@@ -90,7 +90,7 @@
     return names.length + ' Apps sind registriert: ' + names.slice(0, 24).join(', ') +
       (names.length > 24 ? ' und ' + (names.length - 24) + ' weitere.' : '.');
   }
-  var HELP_TEXT = 'Jarvis-Befehle: „Öffne Arztbuch“, „Starte Fahrschule“, „Öffne 3D Anatomie“, „Systemstatus“, „Wie spät ist es?“, „Welche Apps gibt es?“, „Lies die aktive App vor“, „Öffne Voice Hub“ und „Stop“. Für freie KI-Antworten muss ein sicherer HTTPS-KI-Backend-Dienst verbunden sein.';
+  var HELP_TEXT = 'Jarvis-Befehle: „Öffne Arztbuch“, „Starte Fahrschule“, „Öffne 3D Anatomie“, „Öffne HalDo AI“, „Öffne HalDo KI“, „Öffne Cyborg“, „Öffne Roboter“, „Systemstatus“, „Welche Apps gibt es?“, „Lies die aktive App vor“, „Öffne Voice Hub“ und „Stop“. Für freie KI-Antworten muss ein sicherer HTTPS-KI-Backend-Dienst verbunden sein.';
   function resolveApp(query) {
     var q = normalize(query);
     var aliases = {
@@ -176,11 +176,42 @@
       return false;
     }
   }
+  function openPersona(persona) {
+    var allowed = ['ai','ki','cyborg','robot','hologram'];
+    var next = String(persona || '').toLowerCase();
+    if (allowed.indexOf(next) === -1) return false;
+    var opened = false;
+    try {
+      if (H.AssistantCore && typeof H.AssistantCore.openPersona === 'function') {
+        opened = H.AssistantCore.openPersona(next) !== false;
+      } else if (H.LivingAvatar && typeof H.LivingAvatar.open === 'function') {
+        opened = H.LivingAvatar.open(next) !== false;
+      }
+    } catch (error) {
+      setReply('Die HalDo-Identität konnte nicht geöffnet werden: ' + error.message, 'error');
+      return false;
+    }
+    if (!opened) {
+      setReply('Die HalDo-Identität ' + next + ' ist aktuell nicht verfügbar.', 'error');
+      return false;
+    }
+    addActivity('HalDo-Identität öffnen: ' + next, 'Living Avatar gestartet');
+    setReply('HalDo ' + next.toUpperCase() + ' wurde über die gemeinsame Identitätsbrücke geöffnet.');
+    return true;
+  }
   async function execute(raw) {
     var input = String(raw || '').trim();
     if (!input) { setReply('Gib einen Befehl ein oder starte die Spracheingabe.', 'error'); return ''; }
     var q = normalize(input);
     setReply('Befehl wird geprüft …', 'working');
+
+    var personaMatch = input.match(/^(?:bitte\s+)?(?:oeffne|öffne|starte|zeige|open|launch)\s+(?:haldo\s+)?(ai|ki|cyborg|robot|roboter|hologram|hologramm)$/i);
+    if (personaMatch) {
+      var role = personaMatch[1].toLowerCase();
+      if (role === 'roboter' || role === 'robot') role = 'robot';
+      if (role === 'hologram' || role === 'hologramm') role = 'hologram';
+      return openPersona(role) ? 'HalDo-Identität ' + role + ' geöffnet.' : '';
+    }
 
     if (/^(hilfe|help|befehle|was kannst du)$/.test(q)) {
       setReply(HELP_TEXT); addActivity('Hilfe anzeigen', 'Befehlsübersicht ausgegeben'); return HELP_TEXT;
@@ -215,7 +246,7 @@
       addActivity('Voice Hub öffnen', 'Gemeinsame Sprachoberfläche geöffnet'); return 'Voice Hub geöffnet.';
     }
     if (/^(oeffne|öffne|starte) cyborg$/.test(q)) {
-      openApp({id:'cyborg', n:'HalDo Cyborg'}); return 'Cyborg geöffnet.';
+      openPersona('cyborg'); return 'Cyborg geöffnet.';
     }
     var openMatch = input.match(/^(?:bitte\s+)?(?:oeffne|öffne|starte|zeige|open|launch)\s+(.+)$/i);
     if (openMatch) {
@@ -225,7 +256,7 @@
 
     if (H.VoiceHub && typeof H.VoiceHub.process === 'function') {
       try {
-        var reply = await H.VoiceHub.process(input);
+        var reply = await H.VoiceHub.process(input, { __haldoJarvisFallback:true });
         var text = typeof reply === 'string' ? reply : (reply && reply.message) || 'Der gemeinsame Voice Hub hat den Befehl verarbeitet.';
         setReply(text);
         addActivity('Voice-Hub-Befehl', 'An gemeinsame Sprachsteuerung übergeben');
@@ -284,6 +315,14 @@
   function render() {
     if (!root || !root.isConnected) return;
     var p = preferences(), c = capabilities();
+    var sharedLanguage = H.AssistantCore && typeof H.AssistantCore.getLanguage === 'function' ?
+      H.AssistantCore.getLanguage() : (H.VoiceHub && typeof H.VoiceHub.getLanguage === 'function' ? H.VoiceHub.getLanguage() : 'de-DE');
+    var sharedLanguages = H.AssistantCore && typeof H.AssistantCore.getLanguages === 'function' ?
+      H.AssistantCore.getLanguages() : [{locale:'de-DE',name:'Deutsch'},{locale:'en-US',name:'English'}];
+    var languageOptions = sharedLanguages.map(function (item) {
+      return '<option value="' + esc(item.locale) + '"' + (item.locale === sharedLanguage ? ' selected' : '') + '>' +
+        esc(item.name) + '</option>';
+    }).join('');
     var panels = {
       overview: '<div class="hdj-grid"><article class="hdj-card"><span>🤖</span><b>Jarvis-Kern</b><p>Lokale Befehle und Skill-Verwaltung sind aktiv.</p></article>' +
         '<article class="hdj-card"><span>🎙️</span><b>Voice Hub</b><p>' + (c.voiceHub ? 'Gemeinsame Sprachschnittstelle verfügbar.' : 'Sprachschnittstelle nicht verfügbar.') + '</p></article>' +
@@ -293,6 +332,9 @@
         '<button type="button" data-open-app="arztbuch">🩺 Arztbuch</button><button type="button" data-open-app="anatomy">🦴 3D Anatomie</button>' +
         '<button type="button" data-open-app="fahrschule">🚗 Fahrschule</button><button type="button" data-open-app="music-studio">🎼 Musikstudio</button>' +
         '<button type="button" data-open-app="video-studio">🎬 Videostudio</button><button type="button" data-open-app="ai-voice-core">🎙️ Voice Core</button>' +
+        '</div></div><div class="hdj-section"><h3>HalDo Identitäten</h3><p class="hdj-muted">Alle Rollen bleiben mit derselben Jarvis-/Voice-/Living-Identity-Brücke verbunden.</p><div class="hdj-actions">' +
+        '<button type="button" data-open-persona="ai">🤖 HalDo AI</button><button type="button" data-open-persona="ki">🧠 HalDo KI</button>' +
+        '<button type="button" data-open-persona="cyborg">🦾 Cyborg</button><button type="button" data-open-persona="robot">⚙️ Roboter</button><button type="button" data-open-persona="hologram">💠 Hologramm</button>' +
         '</div></div><div class="hdj-section"><h3>Erste Befehle</h3><div class="hdj-chips">' +
         '<button data-shortcut="Hilfe">Hilfe</button><button data-shortcut="Systemstatus">Systemstatus</button><button data-shortcut="Welche Apps gibt es?">App-Liste</button><button data-shortcut="Wie spät ist es?">Uhrzeit</button>' +
         '</div></div>',
@@ -304,7 +346,8 @@
         '<div class="hdj-skill-list">' + skillMarkup() + '</div></div>',
       activity: '<div class="hdj-section"><h3>Aktivitätsprotokoll dieser Sitzung</h3><p class="hdj-muted">Aus Datenschutzgründen werden hier nur Aktionsarten, Status und Uhrzeiten angezeigt. Gesprochene Texte und komplette Befehle werden nicht dauerhaft gespeichert.</p><div data-jarvis-activity></div></div>',
       settings: '<div class="hdj-section"><h3>Einstellungen</h3><label class="hdj-setting"><input type="checkbox" data-jarvis-autospeak ' + (p.autoSpeak ? 'checked' : '') + '> Jarvis-Antworten mit der gemeinsamen HalDo-Stimme vorlesen</label>' +
-        '<p class="hdj-muted">Sprache, installierte Stimmen und Mikrofonberechtigungen verwaltet der gemeinsame HalDo Voice Hub. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
+        '<label for="hdj-shared-language">Gemeinsame Sprache / Region</label><select id="hdj-shared-language" data-jarvis-language>' + languageOptions + '</select>' +
+        '<p class="hdj-muted">Diese Auswahl gilt zentral für Jarvis, HalDo AI/KI, Voice Hub, Voice Core und die angeschlossenen Avatar-Module. Installierte Browser-Stimmen und Spracherkennung hängen weiterhin vom jeweiligen Gerät ab. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
         '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
@@ -334,6 +377,9 @@
     root.querySelectorAll('[data-open-app]').forEach(function (button) {
       button.addEventListener('click', function () { var app = resolveApp(button.dataset.openApp); if (app) openApp(app); });
     });
+    root.querySelectorAll('[data-open-persona]').forEach(function (button) {
+      button.addEventListener('click', function () { openPersona(button.dataset.openPersona); });
+    });
     var listen = root.querySelector('[data-jarvis-listen]');
     if (listen) listen.addEventListener('click', function () {
       if (!H.VoiceHub || typeof H.VoiceHub.listen !== 'function') { setReply('Der gemeinsame Voice Hub ist nicht verfügbar.', 'error'); return; }
@@ -344,6 +390,18 @@
     if (stop) stop.addEventListener('click', function () {
       if (H.VoiceHub && typeof H.VoiceHub.stop === 'function') H.VoiceHub.stop();
       setReply('Sprachsteuerung gestoppt.');
+    });
+    var languageSelect = root.querySelector('[data-jarvis-language]');
+    if (languageSelect) languageSelect.addEventListener('change', function () {
+      // The shared Assistant Core owns normal synchronization. Keep this
+      // fallback only for an older shell without that module.
+      if (H.AssistantCore && typeof H.AssistantCore.setLanguage === 'function') return;
+      var ok = H.VoiceHub && typeof H.VoiceHub.setLanguage === 'function' ?
+        H.VoiceHub.setLanguage(languageSelect.value) : false;
+      if (!ok) {
+        languageSelect.value = sharedLanguage;
+        notify('Gemeinsame HalDo-Sprache konnte nicht geändert werden.', 'error');
+      }
     });
     var autoSpeak = root.querySelector('[data-jarvis-autospeak]');
     if (autoSpeak) autoSpeak.addEventListener('change', function () {
