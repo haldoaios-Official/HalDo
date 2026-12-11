@@ -1201,6 +1201,7 @@ function fitCameraOnly(object){
           v.controls.update();
         }
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():center.clone()};
+        v.requestRender?.();
         return {min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),size:size.toArray()};
       }
 
@@ -1252,6 +1253,7 @@ function fitCameraOnly(object){
           host.dataset.haldoSourceView=axis;
           host.dataset.haldoCameraOnly='true';
         }
+        v.requestRender?.();
         setStatus('Kameraansicht Quellachse '+axis+' · Original-Meshes und Quelltransforms unverändert.');
       }
 
@@ -1349,7 +1351,8 @@ function fitCameraOnly(object){
             });
           });
           group.userData.haldoSourceSpaceEvidence.parts.push({
-            id:part.id,path:part.path,gitBlobSha:part.gitBlobSha,nodeTransforms
+            id:part.id,path:part.path,gitBlobSha:part.gitBlobSha,
+            provenance:part.provenance||null,nodeTransforms
           });
           // Adding to an identity group preserves each imported scene's source-space transforms.
           group.add(object);
@@ -1414,6 +1417,7 @@ function fitCameraOnly(object){
         v.landmarkMarkers.push(marker);
         const host=root.querySelector('[data-anatomy-view]');
         if(host)host.dataset.haldoAnnotationMarkerCount=String(v.landmarkMarkers.length);
+        v.requestRender?.();
       }
 
       function updateLandmarkPanel(v){
