@@ -669,13 +669,16 @@
           if(!Object.prototype.hasOwnProperty.call(data,type)||!Array.isArray(data[type]))return;
           var index=editId?data[type].findIndex(function(item){return item.id===editId;}):-1;
           if(editId&&index<0){editingId=null;renderUnlocked(root);notify('Der zu bearbeitende Eintrag wurde nicht gefunden.','error');return;}
-          var previous= index>=0?data[type][index]:null;
+          var previous=index>=0?data[type][index]:null;
+          if(type==='consents'&&previous&&(previous.status==='Erteilt'||previous.status==='Widerrufen')){
+            notify('Eine erteilte oder widerrufene Einwilligung ist gesperrt. Nutze ausschließlich die separate Widerrufsaktion.','error');return;
+          }
           var record=index>=0?Object.assign({},previous):{id:uid(type==='patients'?'patient':type==='cases'?'case':'arztbuch'),createdAt:new Date().toISOString()};
           record.title=form.elements.title.value.trim();
           if(!record.title){notify('Bitte einen Titel eingeben.','error');return;}
-          ['date','birthDate','patientId','patientNumber','phone','email','address','insurance','facility','responsible','caseType','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','source','performedBy','goal','status','outcome','documentType','issuer','recipient','reason','referralCode','scope','validUntil','revokedAt','lotNumber','nextDue','details'].forEach(function(k){
-            if(form.elements[k])record[k]=form.elements[k].value.trim();
-            else delete record[k];
+          ['date','birthDate','patientId','caseId','patientNumber','phone','email','address','insurance','facility','responsible','caseType','doctor','dose','schedule','start','end','reaction','severity','result','unit','reference','source','performedBy','goal','status','outcome','documentType','issuer','recipient','recipientAddress','priority','expiresAt','referralCode','scope','consentType','grantDate','grantedBy','validUntil','revokedAt','lotNumber','nextDue','details'].forEach(function(k){
+            if(form.elements[k])record[k]=String(form.elements[k].value||'').trim();
+            else if(k!=='caseId')delete record[k];
           });
           if(type==='patients'&&record.patientNumber){
             var duplicateNumber=data.patients.find(function(patient){return patient.id!==record.id&&String(patient.patientNumber||'').trim().toLowerCase()===record.patientNumber.trim().toLowerCase();});
@@ -686,21 +689,67 @@
             if(!linkedPatient){notify('Bitte wähle einen vorhandenen Patientendatensatz für diesen Eintrag.','error');return;}
             if(type==='cases'&&record.start&&record.end&&record.end<record.start){notify('Das Fallende darf nicht vor dem Fallbeginn liegen.','error');return;}
           }
+          if(type==='documents'){
+            if(record.patientId&&!data.patients.some(function(patient){return patient.id===record.patientId;})){
+              notify('Der ausgewählte Patient ist nicht vorhanden.','error');return;
+            }
+            if(record.caseId){
+              var documentCase=data.cases.find(function(caseItem){return caseItem.id===record.caseId;});
+              if(!documentCase||documentCase.patientId!==record.patientId){notify('Der Behandlungsfall muss zum ausgewählten Patienten gehören.','error');return;}
+            }
+            var selectedDocument=form.elements.documentFile&&form.elements.documentFile.files?form.elements.documentFile.files[0]:null;
+            if(selectedDocument){
+              if(!record.patientId){notify('Eine Datei kann nur mit einem Patientendatensatz verknüpft werden.','error');return;}
+              var documentMime=documentMimeFromFile(selectedDocument);
+              if(!documentMime||selectedDocument.size<1||selectedDocument.size>MAX_DOCUMENT_BYTES||
+                String(selectedDocument.name||'').length>180){
+                notify('Datei nicht unterstützt. Erlaubt sind PDF, PNG, JPG, TXT oder CSV bis 1 MiB und maximal 180 Zeichen Dateiname.','error');return;
+              }
+              var otherDocumentBytes=data.documents.reduce(function(total,item){return total+(item.id===record.id?0:Number(item.documentSize||0));},0);
+              if(otherDocumentBytes+selectedDocument.size>MAX_DOCUMENT_TOTAL_BYTES){
+                notify('Das Gesamtlimit von 3 MiB für verschlüsselte Anhänge würde überschritten.','error');return;
+              }
+              var uploadGeneration=unlockGeneration,uploadRoot=root;
+              selectedDocument.arrayBuffer().then(function(buffer){
+                if(!uploadRoot.isConnected||currentRoot!==uploadRoot||uploadGeneration!==unlockGeneration||!unlocked)return;
+                var bytes=new Uint8Array(buffer);
+                if(bytes.length!==selectedDocument.size||!validateDocumentBytes(bytes,documentMime)){
+                  notify('Dateiinhalt passt nicht zum erlaubten Typ oder ist beschädigt. Es wurde nichts gespeichert.','error');return;
+                }
+                record.fileData=toB64(bytes);
+                record.documentFileName=String(selectedDocument.name||'Patientendokument').trim();
+                record.documentMimeType=documentMime;
+                record.documentSize=String(bytes.length);
+                persistRecord(type,record,index,previous,uploadRoot,'Datei und Dokumentmetadaten verschlüsselt gespeichert.');
+              }).catch(function(error){
+                if(uploadRoot.isConnected&&uploadGeneration===unlockGeneration)notify('Datei konnte nicht gelesen werden: '+(error.message||error),'error');
+              });
+              return;
+            }
+            if(index<0&&!record.fileData){
+              notify('Bitte eine Datei auswählen. Metadaten ohne Datei bleiben nur für bereits vorhandene Altbestände erlaubt.','error');return;
+            }
+          }
+          if(type==='referrals'){
+            if(!record.recipient||!record.reason){notify('Bitte Empfänger und Grund der Überweisungsnotiz eingeben.','error');return;}
+            if(record.priority&&['Normal','Dringend'].indexOf(record.priority)<0){notify('Ungültige Priorität.','error');return;}
+            if(record.date&&record.expiresAt&&record.expiresAt<record.date){notify('Das Gültigkeitsende darf nicht vor dem Datum der Notiz liegen.','error');return;}
+            if(record.caseId){
+              var referralCase=data.cases.find(function(caseItem){return caseItem.id===record.caseId;});
+              if(!referralCase||referralCase.patientId!==record.patientId){notify('Der Behandlungsfall muss zum ausgewählten Patienten gehören.','error');return;}
+            }
+          }
           if(type==='consents'){
+            if(record.status==='Widerrufen'){notify('Ein Widerruf kann nur über die separate Widerrufsaktion dokumentiert werden.','error');return;}
             if(record.date&&record.validUntil&&record.validUntil<record.date){notify('Das Gültigkeitsende darf nicht vor dem Dokumentationsdatum liegen.','error');return;}
             if(record.date&&record.revokedAt&&record.revokedAt<record.date){notify('Das Widerrufsdatum darf nicht vor dem Dokumentationsdatum liegen.','error');return;}
+            if(record.status==='Erteilt'){
+              if(!record.grantedBy||!record.grantDate){notify('Für eine erteilte Einwilligung sind Name der dokumentierenden Person und Erteilt-am-Datum erforderlich.','error');return;}
+              if(!/^\d{4}-\d{2}-\d{2}$/.test(record.grantDate)){notify('Bitte ein gültiges Erteilt-am-Datum wählen.','error');return;}
+              if(!window.confirm('Diese Einwilligung als erteilt dokumentieren? Dies ist eine manuelle Statusnotiz, keine elektronische Signatur. Nach dem Speichern ist der Datensatz gesperrt.'))return;
+            }
           }
-          if(index>=0)data[type][index]=record;
-          else data[type].unshift(record);
-          encryptAndSave().then(function(){
-            editingId=null;renderUnlocked(root);
-            notify(index>=0?'Änderung verschlüsselt gespeichert.':'Eintrag verschlüsselt gespeichert.','success');
-          }).catch(function(e){
-            if(index>=0)data[type][index]=previous;
-            else data[type]=data[type].filter(function(item){return item.id!==record.id;});
-            editingId=null;renderUnlocked(root);
-            notify('Speichern fehlgeschlagen: '+(e.message||e)+' Der vorherige Tresor bleibt erhalten.','error');
-          });
+          persistRecord(type,record,index,previous,root,index>=0?'Änderung verschlüsselt gespeichert.':'Eintrag verschlüsselt gespeichert.');
         }
       });
       root.addEventListener('click',function(event){
