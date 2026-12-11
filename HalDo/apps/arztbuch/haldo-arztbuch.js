@@ -226,6 +226,101 @@
       var d=new Date(value+'T00:00:00');
       return isNaN(d.getTime())?String(value):d.toLocaleDateString('de-DE');
     }
+    function documentMimeFromFile(file){
+      var extension=String(file&&file.name||'').toLowerCase().split('.').pop();
+      var map={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain',csv:'text/csv'};
+      var mime=map[extension]||'';
+      if(!mime||!file)return '';
+      if(file.type&&file.type!=='application/octet-stream'&&file.type!==mime&&
+        !(extension==='csv'&&file.type==='application/vnd.ms-excel'))return '';
+      return mime;
+    }
+    function validateDocumentBytes(bytes,mime){
+      if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>MAX_DOCUMENT_BYTES)return false;
+      if(mime==='application/pdf')return bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45;
+      if(mime==='image/png')return bytes.length>=8&&[137,80,78,71,13,10,26,10].every(function(value,index){return bytes[index]===value;});
+      if(mime==='image/jpeg')return bytes.length>=3&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+      if(mime==='text/plain'||mime==='text/csv'){
+        try{
+          var text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+          return text.indexOf('\u0000')<0;
+        }catch(_){return false;}
+      }
+      return false;
+    }
+    function persistRecord(type,record,index,previous,root,successMessage){
+      if(index>=0)data[type][index]=record;
+      else data[type].unshift(record);
+      return encryptAndSave().then(function(){
+        editingId=null;
+        if(root&&root.isConnected)renderUnlocked(root);
+        notify(successMessage||'Eintrag verschlüsselt gespeichert.','success');
+        return true;
+      }).catch(function(error){
+        if(index>=0)data[type][index]=previous;
+        else data[type]=data[type].filter(function(item){return item.id!==record.id;});
+        editingId=null;
+        if(root&&root.isConnected)renderUnlocked(root);
+        notify('Speichern fehlgeschlagen: '+(error.message||error)+' Der vorherige Tresor bleibt erhalten.','error');
+        return false;
+      });
+    }
+    function downloadMedicalDocument(item){
+      if(!item||!item.fileData)return;
+      try{
+        var bytes=fromB64(item.fileData,MAX_DOCUMENT_BYTES);
+        if(bytes.length!==Number(item.documentSize)||!validateDocumentBytes(bytes,item.documentMimeType))throw new Error('Dateiinhalt oder Dateigröße stimmt nicht mit den gespeicherten Angaben überein.');
+        var blob=new Blob([bytes],{type:item.documentMimeType||'application/octet-stream'});
+        var url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download=item.documentFileName||'haldo-patientendokument';a.rel='noopener';
+        document.body.appendChild(a);a.click();a.remove();
+        window.setTimeout(function(){URL.revokeObjectURL(url);},15000);
+        notify('Datei aus dem entsperrten, verschlüsselten Tresor heruntergeladen.','success');
+      }catch(error){notify('Patientendokument konnte nicht entschlüsselt werden: '+(error.message||error),'error');}
+    }
+    function downloadPrintView(item,type){
+      if(!item)return;
+      var patient=item.patientId?data.patients.find(function(x){return x.id===item.patientId;}):null;
+      var linkedCase=item.caseId?data.cases.find(function(x){return x.id===item.caseId;}):null;
+      var rows='<p><b>Patient:</b> '+esc(patient?patient.title:'Nicht zugeordnet / nicht verfügbar')+'</p>'+
+        (linkedCase?'<p><b>Behandlungsfall:</b> '+esc(linkedCase.title)+'</p>':'')+
+        '<p><b>Datum:</b> '+esc(item.date?dateText(item.date):item.grantDate?dateText(item.grantDate):'Nicht angegeben')+'</p>';
+      var notice='INTERNE DOKUMENTATION – Angaben vor externer Verwendung prüfen.';
+      if(type==='documents'){
+        rows+='<p><b>Dokumentart:</b> '+esc(item.documentType||'Nicht angegeben')+'</p>'+
+          '<p><b>Datei:</b> '+esc(item.documentFileName||'Keine Datei angehängt')+'</p>'+
+          '<p><b>Dateigröße:</b> '+esc(item.documentSize||'0')+' Bytes</p>'+
+          '<p><b>Aussteller:</b> '+esc(item.issuer||'Nicht angegeben')+'</p>'+
+          '<p><b>Notiz:</b></p><pre>'+esc(item.details||'')+'</pre>';
+      }else if(type==='consents'){
+        notice='ENTWURF / STATUSDOKUMENTATION – keine elektronische Signatur und keine rechtliche Prüfung.';
+        rows+='<p><b>Umfang:</b> '+esc(item.scope||'')+'</p>'+
+          '<p><b>Status:</b> '+esc(item.status||'')+'</p>'+
+          '<p><b>Erfasst durch:</b> '+esc(item.grantedBy||item.issuer||'')+'</p>'+
+          (item.grantDate?'<p><b>Als erteilt dokumentiert am:</b> '+esc(dateText(item.grantDate))+'</p>':'')+
+          (item.revokedAt?'<p><b>Widerruf dokumentiert am:</b> '+esc(dateText(item.revokedAt))+'</p>':'')+
+          (item.revocationReason?'<p><b>Widerrufsgrund:</b> '+esc(item.revocationReason)+'</p>':'')+
+          '<p><b>Notiz:</b></p><pre>'+esc(item.details||'')+'</pre>';
+      }else if(type==='referrals'){
+        notice='ENTWURF / LOKALE NOTIZ – KEINE OFFIZIELLE ÜBERWEISUNG. HalDo versendet oder stellt keine Überweisung aus.';
+        rows+='<p><b>Empfänger:</b> '+esc(item.recipient||'')+'</p>'+
+          '<p><b>Anschrift:</b> '+esc(item.recipientAddress||'')+'</p>'+
+          '<p><b>Priorität (eigene Markierung):</b> '+esc(item.priority||'Normal')+'</p>'+
+          '<p><b>Status:</b> '+esc(item.status||'Entwurf')+'</p>'+
+          (item.expiresAt?'<p><b>Gültigkeit laut eigener Notiz bis:</b> '+esc(dateText(item.expiresAt))+'</p>':'')+
+          '<p><b>Grund:</b></p><pre>'+esc(item.reason||'')+'</pre>'+
+          '<p><b>Weitere Notiz:</b></p><pre>'+esc(item.details||'')+'</pre>';
+      }else return;
+      var html='<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(item.title)+'</title>'+
+        '<style>body{font:14px/1.5 system-ui,sans-serif;max-width:820px;margin:32px auto;padding:0 20px;color:#172033}h1{font-size:22px}pre{white-space:pre-wrap;font:inherit;border:1px solid #ccd3df;border-radius:8px;padding:10px}.notice{border:2px solid #9a6b00;padding:12px;border-radius:8px;font-weight:700}</style></head><body>'+
+        '<h1>'+esc(item.title)+'</h1><p class="notice">'+esc(notice)+'</p>'+rows+
+        '<p>Erstellt aus dem lokal entsperrten HalDo Arztbuch. Keine automatische Übermittlung.</p></body></html>';
+      var blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='haldo-arztbuch-'+type+'-druckansicht.html';a.rel='noopener';
+      document.body.appendChild(a);a.click();a.remove();
+      window.setTimeout(function(){URL.revokeObjectURL(url);},15000);
+      notify('Interne Druckansicht heruntergeladen.','success');
+    }
     function summary(){
       if(!data)return 'HalDo Arztbuch ist gesperrt.';
       return 'HalDo Arztbuch Zusammenfassung. Patienten: '+data.patients.length+'. Behandlungsfälle: '+data.cases.length+'. Arzttermine: '+data.appointments.length+'. Medikamenteneinträge: '+data.medications.length+'. Allergien: '+data.allergies.length+'. Laborwerte: '+data.labs.length+'. Vitalwerte: '+data.vitals.length+'. Pflegeeinträge: '+data.care.length+'. Dokument-Metadaten: '+data.documents.length+'. Überweisungsnotizen: '+data.referrals.length+'. Einwilligungsnachweise: '+data.consents.length+'. Impfdatensätze: '+data.vaccinations.length+'. Notizen: '+data.notes.length+'. Diese Angaben wurden von dir eingetragen und sind keine medizinische Bewertung.';
@@ -238,7 +333,7 @@
       if(/überweis|überweisung/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine selbst eingetragenen Überweisungsnotizen und deren Status vorlesen. Die App erstellt, versendet oder prüft keine ärztliche Überweisung.';
       if(/impf|impfung|impfpass/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine selbst dokumentierten Impfdatensätze und eingetragenen Daten vorlesen. Ich gebe keine Impfempfehlungen und berechne keinen medizinischen Impfplan.';
       if(/einwillig|zustimm|consent/.test(q))return 'HalDo KI-Leseassistent: Ich kann dokumentierte Einwilligungsangaben anzeigen. Diese App erzeugt keine rechtlich qualifizierte elektronische Signatur und ersetzt keine rechtliche Prüfung.';
-      if(/dokument|befund|arztbrief|bericht/.test(q))return 'HalDo KI-Leseassistent: Ich kann Metadaten zu deinen Befunden und Dokumenten anzeigen. Die neue Liste speichert Dateiinformationen und Notizen, nicht die eigentlichen PDF- oder Bilddateien.';
+      if(/dokument|befund|arztbrief|bericht/.test(q))return 'HalDo KI-Leseassistent: Ich kann Metadaten zu deinen Befunden und Dokumenten anzeigen. Erlaubte PDF-, Bild- und Textdateien liegen ausschließlich im entsperrten lokalen AES-GCM-Tresor; es gibt keine Cloud-Übertragung.';
       if(/patient|fallakte|behandlungsfall/.test(q))return 'HalDo KI-Leseassistent: Ich kann die lokal gespeicherten Patientendatensätze und verknüpften Behandlungsfälle zählen und anzeigen. Die Einträge sind deine eigene Dokumentation, keine bestätigte Patientenidentität oder medizinische Bewertung.';
       if(/termin|arzt|praxis/.test(q))return 'HalDo KI-Leseassistent: Ich kann deine Arzttermine sortieren und vorlesen. Prüfe wichtige Termine zusätzlich direkt bei der Praxis.';
       if(/zusammenfass|überblick|vorlesen|lies/.test(q))return summary();
