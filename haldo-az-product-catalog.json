@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-11",
+  "lastUpdated": "2026-12-12",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -2574,5 +2574,5 @@
       ]
     }
   ],
-  "candidateNotes": "Registry-Kandidat vom 11.12.2026 auf Basis des geprüften main-Snapshots dd07b93a1ffb089442d4715725b92b4391786906. PR #146 nimmt den bereits vorhandenen API-Tester-Handler einmalig in die Live-Registry auf; die CI-Verträge müssen diese Kandidatenzahlen vor Merge bestätigen."
+  "candidateNotes": "Registry-Kandidat vom 12.12.2026 auf Basis des geprüften aktuellen-main-Snapshots 6e5648b05c62eea25592974837a5ffa93dd90d0c. PR #171 portiert die kanonische Fitness-App auf diesen Stand; die CI-Verträge müssen diese Kandidatenzahlen vor Merge bestätigen."
 }
