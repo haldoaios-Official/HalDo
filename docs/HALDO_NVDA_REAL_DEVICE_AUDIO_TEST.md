@@ -1,35 +1,8 @@
-# HalDo – echter hörbarer NVDA-Test auf einem Windows-Gerät
+# HalDo – NVDA-Screenreader-Prüfung unter Windows
 
-## Zweck und Grenze
+## Zweck und klare Grenze
 
-Der GitHub-Actions-Test prüft, ob NVDA die sechs zugänglichen Feldnamen über seine Sprachausgabe ausgibt. Ein Cloud-Runner ohne Audiogerät kann nicht bestätigen, dass ein Mensch den Ton über Lautsprecher oder Kopfhörer hört.
-
-Dieses lokale Verfahren läuft deshalb auf einem physischen Windows-PC. Zuerst muss ein kurzer Systemton hörbar bestätigt werden. Danach spricht NVDA die sechs HalDo-Felder aus. Der Bediener bestätigt jede Ansage einzeln. Ohne alle sechs Bestätigungen gilt der Test als **nicht bestanden**.
-
-Das ist eine dokumentierte menschliche Hörprüfung, keine automatische akustische Messung. NVDA-Protokolle allein gelten ausdrücklich nicht als Beweis für hörbare Wiedergabe.
-
-## Voraussetzungen
-
-- Windows 10 oder Windows 11 mit funktionierendem Lautsprecher oder Kopfhörer.
-- Node.js 22 oder neuer.
-- Internetzugang, falls NVDA noch nicht im lokalen Testcache liegt.
-- Repository auf dem PR-Branch fix/accessibility-and-launch-routes-current-main-20261210.
-- Playwright im Repository installiert.
-
-## Ausführung
-
-PowerShell im Wurzelverzeichnis des Repositorys öffnen und ausführen:
-
-    npm install --no-save --package-lock=false playwright
-    npx playwright install chromium
-    Set-ExecutionPolicy -Scope Process Bypass
-    .\scripts\run-nvda-real-device-audio-test.ps1
-
-Der Test prüft Windows, Node.js und ein erkanntes Soundgerät, spielt einen bestätigungspflichtigen Testton ab, lädt NVDA 2026.3.2 bei Bedarf herunter und verifiziert die offizielle SHA-256-Prüfsumme. Anschließend startet NVDA mit Speech Viewer und normaler Sprachausgabe.
-
-Der vorhandene HalDo-Browser-Test läuft gegen die lokal ausgecheckten PR-Dateien. Er fokussiert die sechs Felder nacheinander. Zwischen den Ansagen bleibt zusätzliche Hörzeit. Danach bestätigt der Bediener jede Ansage einzeln.
-
-## Erwartete sechs Ansagen
+Der Windows-CI-Lauf installiert die offizielle NVDA-Version, prüft deren SHA-256-Prüfsumme und startet die echte HalDo-Haupt-Shell in Chromium. Für sechs wichtige Formulare kontrolliert der Test sowohl die NVDA-Sprachausgabe-Ereignisse als auch den Text im NVDA Speech Viewer:
 
 | App | Erwarteter zugänglicher Name |
 |---|---|
@@ -40,18 +13,43 @@ Der vorhandene HalDo-Browser-Test läuft gegen die lokal ausgecheckten PR-Dateie
 | Einstellungen | Anzeigename |
 | Sprachstudio | Sprache |
 
+**Wichtig:** Der Windows-CI-Lauf belegt, dass NVDA diese Feldnamen an die Sprachausgabe übergibt und im Speech Viewer anzeigt. Ein Cloud-Runner kann nicht bestätigen, dass ein Mensch die Ansage über einen physischen Lautsprecher oder Kopfhörer hört. Das wird ausdrücklich nicht aus einem Log abgeleitet.
+
+## Lokaler Hörtest auf einem echten Windows-PC
+
+Dieser zusätzliche Test ist für einen Windows-PC mit funktionierendem Lautsprecher oder Kopfhörer vorgesehen. Er ist nicht Teil des GitHub-CI-Laufs und verändert weder `main` noch GitHub Pages.
+
+Voraussetzungen:
+
+- Windows 10 oder Windows 11 mit einem aktiven Soundgerät.
+- Node.js 22 oder neuer.
+- Internetzugang, falls NVDA noch nicht im lokalen Testcache liegt.
+- HalDo-Repository auf dem zu prüfenden Branch.
+- PowerShell im Wurzelverzeichnis des Repositorys.
+
+Ausführung:
+
+    npm install --no-save --package-lock=false playwright
+    npx playwright install chromium
+    Set-ExecutionPolicy -Scope Process Bypass
+    .\scripts\run-nvda-real-device-audio-test.ps1
+
+Der Ablauf prüft zunächst, ob Windows ein aktives Soundgerät erkennt, und spielt einen kurzen Testton ab. Der Bediener muss bestätigen, dass dieser Ton hörbar war. Danach lädt das Skript bei Bedarf NVDA 2026.3.2 von der offiziellen NV Access Download-Adresse herunter und überprüft die veröffentlichte SHA-256-Prüfsumme, bevor NVDA gestartet wird.
+
+Anschließend öffnet die HalDo-Browserprüfung die sechs oben genannten Formulare. NVDA liest die Feldnamen vor. Der Bediener bestätigt jede Ansage einzeln. Ohne den bestätigten Testton und sechs bestätigte Ansagen ist der hörbare Test **nicht bestanden**.
+
 ## Ergebnisdateien
 
 Das Nachweispaket wird hier erstellt:
 
     artifacts/haldo-nvda-real-device-audio-evidence.zip
 
-Die strukturierte Hörbestätigung liegt hier:
+Die strukturierte Bestätigung liegt hier:
 
     artifacts/nvda-real-device-audio/audible-confirmation.json
 
-Das ZIP bitte nach dem Test als Datei in der PR-Diskussion oder im Chat bereitstellen. Vorher darf niemand behaupten, der hörbare Gerätetest sei bestanden.
+Die Datei enthält die vom Bediener bestätigten Ansagen und die verwendete NVDA-Prüfsumme. Das ZIP kann anschließend als Nachweis geteilt werden. Es enthält keine Passphrase oder Gesundheitsdaten aus dem Arztbuch; für den Test wird nur das Tresor-Passwortfeld fokussiert, kein Passwort eingegeben.
 
 ## Freigaberegel
 
-PR #126 bleibt Draft und ungemergt, bis das echte Windows-Audiogerät alle sechs Ansagen hörbar bestätigt hat und danach die gesamte PR-Freigabeprüfung erneut erfolgreich durchlaufen wurde. Kein halbfertiger Release und keine Änderung an main oder GitHub Pages durch diesen Test.
+CI-Sprachereignisse, Speech-Viewer-Text und tatsächlich hörbare Geräteausgabe sind drei getrennte Nachweisstufen. Nur die erste und zweite werden im Windows-CI-Lauf automatisiert geprüft. Die dritte gilt erst nach der lokalen Bestätigung auf einem echten Windows-Gerät als bestanden.
