@@ -8522,7 +8522,7 @@ HalDo.CodeEditor = {
     miniApp('💻 Code-Editor', `
       <div style="padding:6px">
         <div style="display:flex;gap:6px;margin-bottom:6px">
-          <button id="ce-run" class="chip active" style="flex:1;padding:10px;font-size:12px">▶ Ausführen</button>
+          <button id="ce-run" class="chip active" style="flex:1;padding:10px;font-size:12px" disabled>▶ Ausführen</button>
           <button id="ce-stop" class="chip" style="padding:10px;font-size:12px" disabled>■ Stop</button>
           <button id="ce-save" class="chip" style="padding:10px;font-size:12px">💾</button>
           <button id="ce-clear" class="chip" style="padding:10px;font-size:12px">🗑</button>
@@ -8718,6 +8718,9 @@ HalDo.CodeEditor = {
           releaseWorker();
         }
       };
+      // The window markup appears before this delayed initializer runs.
+      // Keep Run disabled until its handler and the sandbox controls are ready.
+      run.disabled = false;
 
       stop.onclick = () => {
         if (!sandboxFrame) return;

@@ -101,13 +101,28 @@ try {
   });
   assert.equal(originalConsoleLog, 'function');
 
-  await page.evaluate(() => window.HalDo.CodeEditor.open());
+  const runStartsDisabled = await page.evaluate(() => {
+    window.HalDo.CodeEditor.open();
+    return document.querySelector('#ce-run')?.disabled;
+  });
+  assert.equal(runStartsDisabled, true,
+    'Run must be disabled until the delayed editor initializer attaches its handler.');
   const editor = page.locator('#ce-code');
+  const runButton = page.locator('#ce-run');
   await editor.waitFor({ state:'visible', timeout:10000 });
   assert.equal(await page.locator('#ce-stop').isDisabled(), true);
-  pass('Code-Editor öffnet sich und zeigt Run/Stop/Save/Clear-Steuerung.');
+  await runButton.waitFor({ state:'visible', timeout:10000 });
+  await page.waitForFunction(() => {
+    const button = document.querySelector('#ce-run');
+    return !!button && button.disabled === false;
+  }, null, {timeout:10000});
+  await page.waitForFunction(() => {
+    const code = document.querySelector('#ce-code')?.value || '';
+    return code.includes('Hallo HalDo!') && code.includes('2 + 3');
+  }, null, {timeout:10000});
+  pass('Code-Editor öffnet sich; Run bleibt bis zum vollständigen Initialisieren deaktiviert und wird danach freigegeben.');
 
-  await page.locator('#ce-run').click();
+  await runButton.click();
   await page.waitForFunction(() => {
     const output = document.querySelector('#ce-out')?.textContent || '';
     return output.includes('Hallo HalDo!') && output.includes('2+3 = 5');

@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 994981
+      "size": 995172
     },
     {
       "path": "index_alt.html",
@@ -5713,7 +5713,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9463
+      "size": 10198
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
