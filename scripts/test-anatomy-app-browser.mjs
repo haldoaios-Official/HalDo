@@ -209,6 +209,32 @@ try {
   }, null, {timeout:10000});
   console.log('PASS Four boundary components are SHA-pinned, runtime-coordinate verified against 123 source vertices/edges, visibly toggleable, and correctly hidden on disable.');
 
+  // Region palettes are applied to cloned display materials only. The original
+  // glTF source materials remain recoverable when returning to source mode.
+  const palettePicker = assembledRoot.locator('[data-hsa-color-palette]');
+  await palettePicker.selectOption('pastel');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaColorPalette === 'pastel' &&
+      Number(root.dataset.hsaPaletteMeshCount) > 0;
+  }, null, {timeout:10000});
+  const pastelMeshCount = Number(await assembledRoot.getAttribute('data-hsa-palette-mesh-count'));
+  assert.ok(pastelMeshCount > 0,'Pastel palette must tint actual loaded source meshes.');
+  await palettePicker.selectOption('source');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaColorPalette === 'source' &&
+      root.dataset.hsaPaletteMeshCount === '0';
+  }, null, {timeout:10000});
+  await palettePicker.selectOption('region');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaColorPalette === 'region' &&
+      Number(root.dataset.hsaPaletteMeshCount) > 0;
+  }, null, {timeout:10000});
+  console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes apply to loaded meshes.');
+
+
   // The separate single-model viewer remains available for individually loaded
   // GLBs and Human-Atlas structures; test it through its explicit public API.
   const openedSingleModel = await page.evaluate(() => {
