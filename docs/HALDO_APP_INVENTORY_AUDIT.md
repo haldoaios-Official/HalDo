@@ -507,3 +507,12 @@ Der aktuelle Test bestätigt einen sichtbaren 179-Teil-Skelettaufbau und den sep
 - [Commit 386a5d39](https://github.com/haldoaios-Official/HalDo/commit/386a5d3934dd9d8ebcec9aa8e711410be540523b) ersetzt die irreführende Meldung „Apps funktional“ durch die korrekte Anzeige erkannter Launcher-Startpunkte.
 
 **Fazit:** Der aktuelle Hauptzweig hat 91 eindeutig registrierte Apps, korrekte A–Z-Zuordnung für alle 91 und mehrere belastbare App-spezifische Browsernachweise. Das ist noch keine vollständige App-Suite: 43 geplante Referenzen sind nicht als Apps implementiert, 88 vorhandene Apps besitzen noch offene Abnahme und keine App erfüllt derzeit alle neun vollständigen Release-Gates.
+
+
+## 20. Nachtrag 11.12.2026 – vorhandenen API-Tester in Live-Registry aufgenommen
+
+Der bestehende `HalDo.ApiTester.open()`-Handler war bereits implementiert, über den zentralen Dispatcher erreichbar und als Unterpunkt von Entwickler Pro verknüpft. Die statische Z-Kategorie enthielt ebenfalls `api-tester`, aber die ID fehlte in der Live-Registry. Dadurch filterte der Live-A–Z-Browser den Eintrag aus. Die Haupt-Shell registriert nun genau eine Registry-ID `api-tester` für den bestehenden Handler; die bestehende Route und der DevTools-Untermenüpunkt bleiben auf dieselbe Funktion gerichtet. Kein zweiter Handler, kein zweiter Storage-Key und keine neue HTTP-Implementierung.
+
+**Aktueller Inventarstand nach CI-Prüfung:** **92 aktive Registry-Apps**, **134 eindeutige A–Z-Primärzuordnungen**, **92 sichtbare Apps / 92 Platzierungen (92 unterschiedliche Apps)**, **42** noch nicht registrierte A–Z-Planverweise und **0** Registry-Apps ohne Kategorie.
+
+Der API-Tester bleibt ein browserseitiger HTTP-Client ohne Backend-Proxy. Die Sicherheitsgrenzen und die bestehende 15-Punkte-Chromium-Regressionssuite aus PR #134 bleiben maßgeblich. Die Registry-Aufnahme ist ein Sichtbarkeits-/Zuordnungsfix, keine vollständige App-Abnahme: **0 vollständig freigegeben**, **3 teilweise browsergeprüft**, **89 mit offener individueller App-Abnahme**.
