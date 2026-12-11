@@ -1908,7 +1908,7 @@ try {
     'A background or wrong-mesh ray must not create a landmark draft.');
   assert.equal(await coldRoot.locator('[data-landmark-export]').isDisabled(),true,
     'A JSON draft export must remain disabled until a real, source-matched ray hit exists.');
-  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoAnnotationMarkerCount'),'0');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldo-annotation-marker-count'),'0');
   assert.equal(pelvicAssetResponses.length,4,
     'The viewer must request the four root-repository GLB files through the corrected GitHub Pages path resolver: '+JSON.stringify(pelvicAssetResponses));
   assert.ok(pelvicAssetResponses.every(response=>response.status===200),
