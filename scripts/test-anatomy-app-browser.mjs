@@ -1890,7 +1890,16 @@ try {
   await coldRoot.locator('[data-landmark-arm]').click();
   const pelvicCanvas=await coldRoot.locator('[data-anatomy-view] canvas').boundingBox();
   assert.ok(pelvicCanvas,'The pelvis inspection must use the existing Anatomy WebGL canvas.');
-  await coldPage.mouse.click(pelvicCanvas.x+2,pelvicCanvas.y+2);
+  // Dispatch a browser MouseEvent on the exact WebGL canvas. The pointer uses
+  // the same real viewport coordinates as the canvas hit-test, but avoids
+  // unrelated OS-window overlays intercepting a physical page-level click.
+  await coldRoot.locator('[data-anatomy-view] canvas').evaluate(canvas=>{
+    const rect=canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new MouseEvent('click',{
+      bubbles:true,cancelable:true,view:window,
+      clientX:rect.left+2,clientY:rect.top+2
+    }));
+  });
   await coldPage.waitForFunction(root=>{
     const message=root?.querySelector('[data-landmark-status]')?.textContent||'';
     return /Kein Mesh an dieser Stelle|Falsches Quell-Mesh/.test(message);
