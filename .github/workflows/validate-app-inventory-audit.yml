@@ -33,6 +33,9 @@ on:
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_APP_INVENTORY_AUDIT.md'
       - 'project-catalog.json'
+      - 'haldo-az-product-catalog.json'
+      - 'docs/HALDO_AZ_PRODUCT_CATALOG.md'
+      - 'scripts/test-az-product-catalog.mjs'
       - 'scripts/test-project-catalog-snapshot.mjs'
       - 'scripts/test-anatomy-app-launch.mjs'
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
@@ -115,6 +118,9 @@ on:
       - 'scripts/test-ai-memory-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
       - 'project-catalog.json'
+      - 'haldo-az-product-catalog.json'
+      - 'docs/HALDO_AZ_PRODUCT_CATALOG.md'
+      - 'scripts/test-az-product-catalog.mjs'
       - 'scripts/test-project-catalog-snapshot.mjs'
       - 'docs/HALDO_APP_ACCEPTANCE_GATE.md'
       - 'docs/HALDO_AZ_ID_TRIAGE.md'
@@ -153,6 +159,8 @@ jobs:
         run: node scripts/test-project-catalog-snapshot.mjs
       - name: Require source-backed triage for unresolved A-Z plan IDs
         run: node scripts/test-app-triage.mjs
+      - name: Validate canonical A-Z product catalog and current runtime registry
+        run: node scripts/test-az-product-catalog.mjs
       - name: Run Debugger isolation and data-action Chromium regression
         run: node scripts/test-debugger-console-isolation.mjs
       - name: Run Safe Math engine Chromium regression
