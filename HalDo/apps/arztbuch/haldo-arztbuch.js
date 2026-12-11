@@ -199,11 +199,8 @@
         documentBytesTotal+=docSize;
         if(documentBytesTotal>MAX_DOCUMENT_TOTAL_BYTES)return false;
       }
-      for(var consentIndex=0;consentIndex<value.consents.length;consentIndex++){
-        var consent=value.consents[consentIndex];
-        if(consent.status==='Erteilt'&&(!consent.grantedBy||!consent.grantDate))return false;
-        if(consent.status==='Widerrufen'&&(!consent.grantedBy||!consent.grantDate||!consent.revokedAt||!consent.revocationReason))return false;
-      }
+      // Older v154 consent records may not yet contain grant/revocation metadata.
+      // Keep those records readable; new grant/revoke actions enforce the fields at write time.
       for(var referralIndex=0;referralIndex<value.referrals.length;referralIndex++){
         var referral=value.referrals[referralIndex];
         if(referral.priority&&['Normal','Dringend'].indexOf(referral.priority)<0)return false;
