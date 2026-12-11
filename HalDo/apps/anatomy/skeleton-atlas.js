@@ -29,6 +29,11 @@ var REGIONS={
   leg:{label:'Beine',icon:'🦵'},
   foot:{label:'Füße',icon:'🦶'}
 };
+var ANATOMY_COLOR_PALETTES={
+ region:{skull:0xffd18a,spine:0x8bc4ff,thorax:0xff9f9f,shoulder:0x7fe3d0,arm:0x94d7a3,hand:0xc49aff,pelvis:0xffc46b,leg:0xff88a8,foot:0x9bafff},
+ pastel:{skull:0xf2d9b8,spine:0xb8d9f5,thorax:0xf2c3c3,shoulder:0xb9e8dc,arm:0xc7e6cb,hand:0xd9caf2,pelvis:0xf0d4a0,leg:0xe9bfd0,foot:0xcbd8f5},
+ contrast:{skull:0xffa500,spine:0x168cff,thorax:0xe64b4b,shoulder:0x00bfa5,arm:0x16a34a,hand:0x9d4edd,pelvis:0xf59e0b,leg:0xdb2777,foot:0x4f46e5}
+};
 var BASE_NAMES={
   skull:'Schädel',mandible:'Unterkiefer',sacrum:'Kreuzbein',coccyx:'Steißbein',
   sternum:'Brustbein',left_coxal:'Linkes Hüftbein',right_coxal:'Rechtes Hüftbein',
@@ -109,7 +114,7 @@ function mount(root){
   frame:0,resizeObserver:null,resizeHandler:null,mutationObserver:null,requests:new Set(),
   assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,regionVisibilityBeforeLocal:null,
   meshes:[],meshesByPart:new Map(),runtimeSourceAssociations:new WeakMap(),entries:[],catalog:null,
-  selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
+  selectedId:null,isolatedId:null,colorPalette:'region',loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,regionalImportInProgress:false,
   intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
@@ -124,7 +129,7 @@ function mount(root){
 '.hsa-landmark-editor{border:1px solid rgba(0,229,255,.28);background:rgba(0,14,32,.72);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:8px}.hsa-landmark-editor[hidden]{display:none}.hsa-landmark-editor h3{margin:0;font-size:12px}.hsa-landmark-note{font-size:10px;opacity:.8}.hsa-landmark-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:7px}.hsa-landmark-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px}.hsa-landmark-field input,.hsa-landmark-field select{width:100%;min-width:0;min-height:32px;padding:6px 8px;border:1px solid rgba(0,229,255,.25);border-radius:7px;background:rgba(0,7,20,.85);color:inherit;font:inherit}.hsa-landmark-check{display:flex;align-items:center;gap:6px;font-size:10px}.hsa-landmark-check input{margin:0}.hsa-landmark-actions{display:flex;gap:6px;flex-wrap:wrap}.hsa-landmark-status{padding:7px 9px;border-radius:8px;background:rgba(0,180,220,.08);border:1px solid rgba(0,229,255,.18);font-size:10px}.hsa-landmark-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}.hsa-landmark-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:9px}.hsa-landmark-summary>div{padding:6px;border-radius:7px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-landmark-summary code{font-size:9px;white-space:normal;overflow-wrap:anywhere}.hsa-landmark-import{display:none!important}.hsa-landmark-editor:not([hidden]){max-height:210px;overflow:auto;flex:0 1 210px;min-height:0}.hsa-landmark-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-landmark-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}.hsa-regional-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-regional-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}.hsa-regional-editor .hsa-landmark-summary{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.hsa-landmark-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:650px){.hsa-landmark-grid,.hsa-landmark-summary{grid-template-columns:1fr}.hsa-regional-editor .hsa-landmark-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
  ' @media(max-width:1100px){.hsa-layout.hsa-has-boundary-details{grid-template-columns:210px minmax(260px,1fr) minmax(250px,.9fr)}}@media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-layout.hsa-has-boundary-details{grid-template-columns:210px minmax(260px,1fr) minmax(240px,.85fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-layout.hsa-has-boundary-details{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr) auto}.hsa-boundary-details{max-height:220px}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
  '.hsa-boundary-details{position:relative;z-index:1;min-width:0;min-height:0;max-height:100%;overflow:auto;align-self:stretch;padding:10px;border:1px solid rgba(255,200,87,.45);border-radius:11px;background:rgba(0,8,20,.94);box-shadow:0 12px 30px rgba(0,0,0,.4);backdrop-filter:blur(10px);font-size:10px}.hsa-boundary-details[hidden]{display:none!important}.hsa-boundary-details-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-10px;padding:2px 0 8px;background:rgba(0,8,20,.97);font-size:11px}.hsa-boundary-details-heading span{opacity:.7}.hsa-boundary-details-list{display:flex;flex-direction:column;gap:7px}.hsa-boundary-detail{padding:7px;border:1px solid rgba(255,200,87,.2);border-radius:8px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-boundary-detail-title{font-weight:700;color:#ffd98b;margin-bottom:4px}.hsa-boundary-detail-line{margin-top:3px;opacity:.9}.hsa-boundary-detail-line b{color:#a7eaff;font-weight:600}.hsa-boundary-detail-positions{white-space:normal;overflow-wrap:anywhere;line-height:1.55}.hsa-boundary-details-warning{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,190,70,.2);font-size:9px;color:#ffd98b;opacity:.9}'+
- '.hsa-root{height:100%;min-height:0;container-type:inline-size}.hsa-layout,.hsa-layout.hsa-has-boundary-details{display:grid;grid-template-columns:minmax(205px,220px) minmax(0,1fr) minmax(225px,240px);grid-template-areas:"tools stage info";gap:9px;flex:1;min-height:0;overflow:hidden}.hsa-side{grid-area:tools;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto}.hsa-stage{grid-area:stage;min-width:0;min-height:0;width:100%;height:100%}.hsa-inspector{grid-area:info;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto}.hsa-inspector .hsa-selection{display:flex;flex-direction:column;align-items:stretch;gap:8px}.hsa-inspector .hsa-selection .hsa-toolbar{display:grid;grid-template-columns:1fr 1fr}.hsa-inspector .hsa-disclaimer{margin-top:auto}.hsa-control-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}.hsa-control-panel h3{margin:0;font-size:12px}.hsa-ai-assistant{display:flex;flex-direction:column;gap:6px;min-height:0;flex:0 0 auto}.hsa-ai-assistant h3{margin:0;font-size:12px}.hsa-ai-status{font-size:9px;line-height:1.35;opacity:.82}.hsa-ai-log{display:flex;flex-direction:column;gap:5px;max-height:150px;min-height:58px;overflow:auto;padding:5px;border:1px solid rgba(0,229,255,.15);border-radius:8px;background:rgba(0,5,18,.48)}.hsa-ai-message{padding:6px 7px;border-radius:7px;background:rgba(255,255,255,.045);font-size:10px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.hsa-ai-message.user{border-left:2px solid #00d9ff}.hsa-ai-message.assistant{border-left:2px solid #b478ff}.hsa-ai-input{min-width:0;width:100%;min-height:52px;max-height:110px;resize:vertical;padding:7px 8px;border:1px solid rgba(0,229,255,.24);border-radius:8px;background:rgba(0,8,22,.86);color:inherit;font:inherit;font-size:10px}.hsa-ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.hsa-ai-actions .hsa-btn{min-width:0;padding:6px 5px;font-size:9px;white-space:normal}.hsa-ai-disclaimer{font-size:9px;opacity:.72;line-height:1.35}.hsa-ai-message button{margin-top:5px;min-height:25px;padding:3px 6px;font-size:9px}.hsa-control-panel .hsa-search{width:100%;min-width:0;flex:0 0 auto}.hsa-tool-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.hsa-tool-primary .hsa-btn{min-width:0;padding:7px 8px;white-space:normal}.hsa-advanced-toolset{border:1px solid rgba(0,229,255,.16);border-radius:9px;background:rgba(0,10,26,.42);padding:7px}.hsa-advanced-toolset summary{cursor:pointer;font-weight:700;font-size:10px;padding:3px 2px}.hsa-advanced-toolset .hsa-toolbar{display:grid;grid-template-columns:1fr;gap:6px;margin-top:7px}.hsa-advanced-toolset .hsa-btn,.hsa-advanced-toolset select{width:100%;min-width:0;white-space:normal}.hsa-workspace-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.hsa-workspace-actions .hsa-btn{min-width:0;padding:6px 7px;font-size:10px}.hsa-landmark-editor:not([hidden]),.hsa-regional-editor:not([hidden]){max-height:230px;min-height:0;flex:0 0 auto;overflow:auto}.hsa-boundary-details{grid-area:unset;max-height:45%;flex:1 1 auto;min-height:120px;overflow:auto}.hsa-rail-toggle{position:absolute;z-index:12;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-height:88px;padding:10px 6px;border:1px solid rgba(0,229,255,.55);border-radius:9px;background:rgba(0,10,24,.88);color:var(--text,#eaf7ff);font:10px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}.hsa-rail-toggle-left{left:5px}.hsa-rail-toggle-right{right:5px}.hsa-layout.hsa-panels-swapped{grid-template-areas:"info stage tools"}.hsa-layout.hsa-tools-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(225px,240px)}.hsa-layout.hsa-tools-collapsed>.hsa-side{display:none}.hsa-layout.hsa-info-collapsed{grid-template-columns:minmax(205px,220px) minmax(0,1fr) 0}.hsa-layout.hsa-info-collapsed>.hsa-inspector{display:none}.hsa-layout.hsa-panels-swapped.hsa-tools-collapsed{grid-template-columns:minmax(225px,240px) minmax(0,1fr) 0}.hsa-layout.hsa-panels-swapped.hsa-info-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(205px,220px)}.hsa-layout.hsa-panels-swapped.hsa-tools-collapsed.hsa-info-collapsed{grid-template-columns:0 minmax(0,1fr) 0}.hsa-root .hsa-hero{padding:8px 11px}.hsa-root .hsa-hero strong{font-size:13px}@container (max-width:1050px){.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(200px,220px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hsa-inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px;overflow:auto}.hsa-inspector .hsa-disclaimer{margin-top:0}.hsa-side{max-height:100%}.hsa-layout.hsa-panels-swapped{grid-template-areas:"stage tools" "info info"}}@container (max-width:720px){.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hsa-side{max-height:250px}.hsa-parts{max-height:145px}.hsa-inspector{display:flex;max-height:230px}.hsa-stage{min-height:320px}.hsa-rail-toggle{min-height:72px}.hsa-layout.hsa-panels-swapped{grid-template-areas:"stage" "info" "tools"}}@media(max-width:650px){.hsa-root{min-height:0}.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto}.hsa-side{max-height:250px}.hsa-inspector{display:flex;max-height:230px}.hsa-stage{min-height:320px}.hsa-parts{max-height:145px}}'+
+ '.hsa-root{height:100%;min-height:0;container-type:inline-size}.hsa-layout,.hsa-layout.hsa-has-boundary-details{display:grid;grid-template-columns:minmax(205px,220px) minmax(0,1fr) minmax(225px,240px);grid-template-areas:"tools stage info";gap:9px;flex:1;min-height:0;overflow:hidden}.hsa-side{grid-area:tools;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto}.hsa-stage{grid-area:stage;min-width:0;min-height:0;width:100%;height:100%}.hsa-inspector{grid-area:info;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto}.hsa-inspector .hsa-selection{display:flex;flex-direction:column;align-items:stretch;gap:8px}.hsa-inspector .hsa-selection .hsa-toolbar{display:grid;grid-template-columns:1fr 1fr}.hsa-inspector .hsa-disclaimer{margin-top:auto}.hsa-control-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}.hsa-control-panel h3{margin:0;font-size:12px}.hsa-ai-assistant{display:flex;flex-direction:column;gap:6px;min-height:0;flex:0 0 auto}.hsa-ai-assistant h3{margin:0;font-size:12px}.hsa-ai-status{font-size:9px;line-height:1.35;opacity:.82}.hsa-ai-log{display:flex;flex-direction:column;gap:5px;max-height:150px;min-height:58px;overflow:auto;padding:5px;border:1px solid rgba(0,229,255,.15);border-radius:8px;background:rgba(0,5,18,.48)}.hsa-ai-message{padding:6px 7px;border-radius:7px;background:rgba(255,255,255,.045);font-size:10px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.hsa-ai-message.user{border-left:2px solid #00d9ff}.hsa-ai-message.assistant{border-left:2px solid #b478ff}.hsa-ai-input{min-width:0;width:100%;min-height:52px;max-height:110px;resize:vertical;padding:7px 8px;border:1px solid rgba(0,229,255,.24);border-radius:8px;background:rgba(0,8,22,.86);color:inherit;font:inherit;font-size:10px}.hsa-ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.hsa-ai-actions .hsa-btn{min-width:0;padding:6px 5px;font-size:9px;white-space:normal}.hsa-ai-disclaimer{font-size:9px;opacity:.72;line-height:1.35}.hsa-ai-message button{margin-top:5px;min-height:25px;padding:3px 6px;font-size:9px}.hsa-control-panel .hsa-search{width:100%;min-width:0;flex:0 0 auto}.hsa-color-picker{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:650}.hsa-color-picker select{width:100%;min-width:0;min-height:32px;padding:5px 7px;font-size:10px}.hsa-color-picker option{background:#071526;color:#eaf7ff}.hsa-tool-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.hsa-tool-primary .hsa-btn{min-width:0;padding:7px 8px;white-space:normal}.hsa-advanced-toolset{border:1px solid rgba(0,229,255,.16);border-radius:9px;background:rgba(0,10,26,.42);padding:7px}.hsa-advanced-toolset summary{cursor:pointer;font-weight:700;font-size:10px;padding:3px 2px}.hsa-advanced-toolset .hsa-toolbar{display:grid;grid-template-columns:1fr;gap:6px;margin-top:7px}.hsa-advanced-toolset .hsa-btn,.hsa-advanced-toolset select{width:100%;min-width:0;white-space:normal}.hsa-workspace-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.hsa-workspace-actions .hsa-btn{min-width:0;padding:6px 7px;font-size:10px}.hsa-landmark-editor:not([hidden]),.hsa-regional-editor:not([hidden]){max-height:230px;min-height:0;flex:0 0 auto;overflow:auto}.hsa-boundary-details{grid-area:unset;max-height:45%;flex:1 1 auto;min-height:120px;overflow:auto}.hsa-rail-toggle{position:absolute;z-index:12;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-height:88px;padding:10px 6px;border:1px solid rgba(0,229,255,.55);border-radius:9px;background:rgba(0,10,24,.88);color:var(--text,#eaf7ff);font:10px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}.hsa-rail-toggle-left{left:5px}.hsa-rail-toggle-right{right:5px}.hsa-layout.hsa-panels-swapped{grid-template-areas:"info stage tools"}.hsa-layout.hsa-tools-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(225px,240px)}.hsa-layout.hsa-tools-collapsed>.hsa-side{display:none}.hsa-layout.hsa-info-collapsed{grid-template-columns:minmax(205px,220px) minmax(0,1fr) 0}.hsa-layout.hsa-info-collapsed>.hsa-inspector{display:none}.hsa-layout.hsa-panels-swapped.hsa-tools-collapsed{grid-template-columns:minmax(225px,240px) minmax(0,1fr) 0}.hsa-layout.hsa-panels-swapped.hsa-info-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(205px,220px)}.hsa-layout.hsa-panels-swapped.hsa-tools-collapsed.hsa-info-collapsed{grid-template-columns:0 minmax(0,1fr) 0}.hsa-root .hsa-hero{padding:8px 11px}.hsa-root .hsa-hero strong{font-size:13px}@container (max-width:1050px){.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(200px,220px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hsa-inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:210px;overflow:auto}.hsa-inspector .hsa-disclaimer{margin-top:0}.hsa-side{max-height:100%}.hsa-layout.hsa-panels-swapped{grid-template-areas:"stage tools" "info info"}}@container (max-width:720px){.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hsa-side{max-height:250px}.hsa-parts{max-height:145px}.hsa-inspector{display:flex;max-height:230px}.hsa-stage{min-height:320px}.hsa-rail-toggle{min-height:72px}.hsa-layout.hsa-panels-swapped{grid-template-areas:"stage" "info" "tools"}}@media(max-width:650px){.hsa-root{min-height:0}.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto}.hsa-side{max-height:250px}.hsa-inspector{display:flex;max-height:230px}.hsa-stage{min-height:320px}.hsa-parts{max-height:145px}}'+
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle · Längeneinheit: m nach glTF 2.0 §3.4 (Formatvertrag, keine Größenkalibrierung)</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
@@ -168,6 +173,17 @@ function mount(root){
    (isPrimary?primaryActions:advancedActions).appendChild(button);
   });
   controlPanel.appendChild(primaryActions);
+  var paletteLabel=document.createElement('label');
+  paletteLabel.className='hsa-color-picker';
+  paletteLabel.textContent='Farbschema der Knochen';
+  var paletteSelect=document.createElement('select');
+  paletteSelect.setAttribute('data-hsa-color-palette','');
+  paletteSelect.setAttribute('aria-label','Farbschema der geladenen Knochen');
+  paletteSelect.innerHTML='<option value="region">Körperregionen · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="source">Originalmaterial</option>';
+  paletteSelect.value=state.colorPalette;
+  paletteSelect.addEventListener('change',function(){applyColorPalette(paletteSelect.value);});
+  paletteLabel.appendChild(paletteSelect);
+  controlPanel.appendChild(paletteLabel);
   var advancedDetails=document.createElement('details');
   advancedDetails.className='hsa-advanced-toolset';
   advancedDetails.open=true;
@@ -2526,6 +2542,43 @@ function mount(root){
   if(mesh.userData.hsaOriginalMaterial)return;
   mesh.userData.hsaOriginalMaterial=mesh.material;
  }
+ function disposeMaterialValue(value){
+  var materials=Array.isArray(value)?value:[value];
+  materials.forEach(function(material){if(material&&typeof material.dispose==='function')material.dispose();});
+ }
+ function applyPaletteToMesh(mesh,mode){
+  var source=mesh.userData.hsaSourceMaterial||mesh.material;
+  mesh.userData.hsaSourceMaterial=source;
+  var previous=mesh.userData.hsaPaletteMaterial;
+  if(previous&&previous!==source)disposeMaterialValue(previous);
+  delete mesh.userData.hsaPaletteMaterial;
+  if(mode==='source'){mesh.material=source;return;}
+  var palette=ANATOMY_COLOR_PALETTES[mode]||ANATOMY_COLOR_PALETTES.region;
+  var colorHex=palette[mesh.userData.hsaRegion]||0xe6d7bd;
+  var THREE=window.THREE;
+  var tint=function(material){
+   if(!material||typeof material.clone!=='function')return material;
+   var clone=material.clone();
+   if(clone.color&&THREE&&THREE.Color){
+    clone.color.copy(material.color);
+    clone.color.lerp(new THREE.Color(colorHex),mode==='contrast'?.48:mode==='pastel'?.28:.38);
+   }
+   return clone;
+  };
+  var tinted=Array.isArray(source)?source.map(tint):tint(source);
+  mesh.material=tinted;
+  mesh.userData.hsaPaletteMaterial=tinted;
+ }
+ function applyColorPalette(mode){
+  if(mode!=='source'&&!ANATOMY_COLOR_PALETTES[mode])mode='region';
+  if(state.selectedId)restoreHighlight(state.selectedId);
+  state.meshes.forEach(function(mesh){applyPaletteToMesh(mesh,mode);});
+  state.colorPalette=mode;
+  root.dataset.hsaColorPalette=mode;
+  var picker=root.querySelector('[data-hsa-color-palette]');
+  if(picker)picker.value=mode;
+  if(state.selectedId)highlight(state.selectedId);
+ }
  function restoreHighlight(id){
   if(!id)return;
   var meshes=state.meshesByPart.get(id)||[];
@@ -2926,6 +2979,8 @@ function mount(root){
       });
       var mats=Array.isArray(node.material)?node.material:[node.material];
       mats.forEach(function(mat){if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
+      node.userData.hsaSourceMaterial=node.material;
+      applyPaletteToMesh(node,state.colorPalette);
       state.meshes.push(node);
       var list=state.meshesByPart.get(entry.id)||[];
       list.push(node);state.meshesByPart.set(entry.id,list);
@@ -2983,7 +3038,15 @@ function mount(root){
   state.requests.clear();
   try{state.controls&&state.controls.dispose();}catch(_){}
   if(state.selectedId)restoreHighlight(state.selectedId);
+  var activeMaterials=new Set(),detachedSourceMaterials=new Set();
+  state.meshes.forEach(function(mesh){
+   var current=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+   current.forEach(function(material){if(material)activeMaterials.add(material);});
+   var source=mesh.userData.hsaSourceMaterial;
+   (Array.isArray(source)?source:[source]).forEach(function(material){if(material&&!activeMaterials.has(material))detachedSourceMaterials.add(material);});
+  });
   if(state.assembly)disposeObject(state.assembly);
+  detachedSourceMaterials.forEach(function(material){if(material&&typeof material.dispose==='function')material.dispose();});
   try{state.renderer&&state.renderer.dispose();state.renderer&&state.renderer.forceContextLoss();}catch(_){}
   if(state.draco&&state.draco.dispose)try{state.draco.dispose();}catch(_){}
   if(state.renderer&&state.renderer.domElement)state.renderer.domElement.remove();
