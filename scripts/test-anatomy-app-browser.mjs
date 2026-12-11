@@ -1582,7 +1582,9 @@ try {
     'The OS must recover its Cosmos scene after the shared Three.js fallback succeeds.');
   console.log('PASS Cold-start OS recovery: Cosmos resumes and its boot overlay no longer blocks application controls.');
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
-  const coldRoot=coldPage.locator('.hdx-root').last();
+  const coldWindow=coldPage.locator('.win-pro').filter({hasText:'HalDo 3D Anatomie Pro Max Professionell'}).last();
+  await coldWindow.waitFor({state:'visible',timeout:20000});
+  const coldRoot=coldWindow.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
   try{
@@ -1698,7 +1700,7 @@ try {
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:15000});
   await coldPage.unroute(heldAtlasPattern);
   await tabRouteDone;
-  const reopenedRoot=coldPage.locator('.hdx-root').last();
+  const reopenedRoot=coldRoot;
   assert.equal(await reopenedRoot.locator('[data-atlas-layer-panel]').isVisible(),false,
     'Reopening after viewer disposal must not retain an incomplete previous assembly.');
   assert.equal(await reopenedRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
@@ -1792,6 +1794,91 @@ try {
   await coldRoot.locator('[data-atlas-structure-search]').fill('FJ2810');
   assert.equal(await coldRoot.locator('[data-atlas-part-select="FJ2810"]').count(),1,
     'Cold-start assembly must expose the full-body skin source mesh FJ2810.');
+
+  // Switch the same renderer from a completed Human-Atlas assembly to the
+  // separate, unregistered four-GLB pelvic source-space inspection mode.
+  const pelvicAssetResponses=[];
+  coldPage.on('response',response=>{
+    const url=response.url();
+    if(/\/models\/adult_male\/(left_coxal|right_coxal|sacrum|coccyx)\.glb(?:$|\?)/.test(url)){
+      pelvicAssetResponses.push({url,status:response.status()});
+    }
+  });
+  await coldRoot.locator('[data-source-region="adult_male_pelvis"]').click();
+  await coldPage.waitForFunction(root=>{
+    const text=root?.querySelector('[data-anatomy-status]')?.textContent||'';
+    return /Quellraum-Vorschau geladen: 4 originale GLB-Dateien|Quellraum-Prüfung unvollständig/.test(text);
+  },coldRootHandle,{timeout:90000});
+  const pelvicStatus=await coldRoot.locator('[data-anatomy-status]').innerText();
+  assert.match(pelvicStatus,/Quellraum-Vorschau geladen: 4 originale GLB-Dateien/,
+    'All four original pelvis GLBs must be loaded together in source coordinates. Status: '+pelvicStatus);
+  assert.match(pelvicStatus,/NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE/,
+    'The visible result must explicitly deny registration and anatomical approval.');
+  const pelvicBefore=await coldRoot.evaluate(root=>{
+    const host=root.querySelector('[data-anatomy-view]');
+    return {
+      mode:host?.dataset.haldoSourceMode||null,
+      count:host?.dataset.haldoSourcePartCount||null,
+      view:host?.dataset.haldoSourceView||null,
+      cameraOnly:host?.dataset.haldoCameraOnly||null,
+      registration:host?.dataset.haldoSourceRegistrationStatus||null,
+      approval:host?.dataset.haldoSourceAnatomicalApproval||null,
+      markers:host?.dataset.haldoAnnotationMarkerCount||null,
+      transformSnapshot:host?.dataset.haldoSourceTransformSnapshot||'[]',
+      atlasLayerHidden:root.querySelector('[data-atlas-layer-panel]')?.hidden??null,
+      atlasLayerCount:root.dataset.atlasLayerCount||null
+    };
+  });
+  assert.equal(pelvicBefore.mode,'source-space-region');
+  assert.equal(pelvicBefore.count,'4');
+  assert.equal(pelvicBefore.view,'camera-fit');
+  assert.equal(pelvicBefore.cameraOnly,'true');
+  assert.equal(pelvicBefore.registration,'not-registered');
+  assert.equal(pelvicBefore.approval,'false');
+  assert.equal(pelvicBefore.markers,'0');
+  assert.equal(pelvicBefore.atlasLayerHidden,true,
+    'The previous Human-Atlas layers must not remain mixed into the separate pelvis source view.');
+  assert.equal(pelvicBefore.atlasLayerCount,'0');
+  const sourceTransforms=JSON.parse(pelvicBefore.transformSnapshot);
+  assert.deepEqual(sourceTransforms.map(item=>item.id),['left_coxal','right_coxal','sacrum','coccyx']);
+  const leftCoxal=sourceTransforms.find(item=>item.id==='left_coxal');
+  console.log('Pelvis left-coxal loaded source node transforms:',JSON.stringify(leftCoxal?.nodeTransforms||[]));
+  assert.ok(leftCoxal?.nodeTransforms?.some(node=>node.sourceNodeIndex===1&&node.sourceNodeName==='Hip bone.r'&&
+    node.scale?.[0]===-1&&node.scale?.[1]===1&&node.scale?.[2]===1),
+    'The glTF source node index 1 (Hip bone.r) must retain its original mirrored scale in the loaded scene. Observed: '+JSON.stringify(leftCoxal?.nodeTransforms||[]));
+  await coldRoot.locator('[data-source-axis="+X"]').click();
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceView'),'+X');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoCameraOnly'),'true');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceTransformSnapshot'),pelvicBefore.transformSnapshot,
+    'Changing source-axis camera views must not change any original GLB node transforms.');
+  await coldRoot.locator('[data-source-axis="-Z"]').click();
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceView'),'-Z');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceTransformSnapshot'),pelvicBefore.transformSnapshot);
+
+  await coldRoot.locator('[data-landmark-toggle]').click();
+  await coldRoot.locator('[data-landmark-panel]').waitFor({state:'visible',timeout:10000});
+  const enabledLandmarks=await coldRoot.locator('[data-landmark-select] option:not([disabled])').evaluateAll(options=>options.map(option=>option.value));
+  assert.deepEqual(enabledLandmarks,['left_asis'],
+    'Only the documented left ASIS point may be capture-enabled; all other points/regions stay locked.');
+  await coldRoot.locator('[data-landmark-arm]').click();
+  const pelvicCanvas=await coldRoot.locator('[data-anatomy-view] canvas').boundingBox();
+  assert.ok(pelvicCanvas,'The pelvis inspection must use the existing Anatomy WebGL canvas.');
+  await coldPage.mouse.click(pelvicCanvas.x+2,pelvicCanvas.y+2);
+  await coldPage.waitForFunction(root=>{
+    const message=root?.querySelector('[data-landmark-status]')?.textContent||'';
+    return /Kein Mesh an dieser Stelle|Falsches Quell-Mesh/.test(message);
+  },coldRootHandle,{timeout:10000});
+  assert.equal(await coldRoot.locator('[data-landmark-summary]').innerText(),'0 ungeprüfte Landmarken',
+    'A background or wrong-mesh ray must not create a landmark draft.');
+  assert.equal(await coldRoot.locator('[data-landmark-export]').isDisabled(),true,
+    'A JSON draft export must remain disabled until a real, source-matched ray hit exists.');
+  assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoAnnotationMarkerCount'),'0');
+  assert.equal(pelvicAssetResponses.length,4,
+    'The viewer must request the four root-repository GLB files through the corrected GitHub Pages path resolver: '+JSON.stringify(pelvicAssetResponses));
+  assert.ok(pelvicAssetResponses.every(response=>response.status===200),
+    'Every pelvis GLB must return HTTP 200: '+JSON.stringify(pelvicAssetResponses));
+  console.log('PASS Pelvic source-space browser regression: 4 pinned GLBs load in one identity group; source node transforms survive camera-only axis changes; only left ASIS is armed; background/wrong-mesh raycasts create no points.');
+
   await coldContext.close();
   console.log('PASS Cold-start one-click profile: cancellation is fail-closed; retry assembles all 15 pinned systems / 2,234 meshes in one fresh browser context.');
 
