@@ -231,9 +231,9 @@ try{
  assert.equal(await boundaryDetails.isVisible(),true,
   'The verified source detail panel must appear with the boundary overlay.');
  assert.equal(await root.locator('.hsa-layout').evaluate(element=>element.classList.contains('hsa-has-boundary-details')),true,
-  'The viewer must allocate a dedicated evidence column when the boundary details are visible.');
- assert.equal(await boundaryDetails.evaluate(element=>element.parentElement===element.closest('.hsa-layout')),true,
-  'Boundary coordinate evidence must be a sibling of the 3D stage, not an overlay on the rendered model.');
+  'The right information rail must switch to the detailed evidence state when source details are visible.');
+ assert.equal(await boundaryDetails.evaluate(element=>element.parentElement===element.closest('.hsa-inspector')),true,
+  'Boundary coordinate evidence must live in the right information rail of the responsive workspace.');
  assert.equal(await boundaryDetails.evaluate(element=>element.closest('[data-hsa-stage]')===null),true,
   'The boundary evidence panel must never occlude the 3D canvas.');
  const stageEvidenceBox=await root.locator('[data-hsa-stage]').boundingBox();
