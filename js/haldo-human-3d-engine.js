@@ -2485,40 +2485,97 @@
 
         createInterface();
 
+        const selected =
+            modelKey ||
+            state.currentModelKey ||
+            CONFIG.defaultModel;
+
         state.opened = true;
 
         state.container.classList.add(
             "haldo-human-open"
         );
 
-        await initializeScene();
+        try {
 
-        resize();
+            await initializeScene();
 
-        startRendering();
+            resize();
 
-        const selected =
-            modelKey ||
-            state.currentModelKey ||
-            CONFIG.defaultModel;
+            startRendering();
 
-        if (
-            !state.loaded ||
-            state.currentModelKey !== selected
-        ) {
+            if (
+                !state.loaded ||
+                state.currentModelKey !== selected
+            ) {
 
-            await setModel(selected);
+                const loaded = await setModel(selected);
+
+                if (
+                    !loaded ||
+                    !state.loaded ||
+                    state.currentModelKey !== selected
+                ) {
+
+                    throw state.error || new Error(
+                        "Das ausgewählte 3D-Modell wurde nicht geladen."
+                    );
+
+                }
+
+            }
+
+            if (!state.loaded) {
+
+                throw new Error(
+                    "Kein gültiges 3D-Modell ist aktiv."
+                );
+
+            }
+
+            EVENTS.emit(
+                "opened",
+                {
+                    model: selected
+                }
+            );
+
+            return true;
+
+        } catch (error) {
+
+            state.opened = false;
+
+            state.error = error;
+
+            if (state.container) {
+
+                state.container.classList.remove(
+                    "haldo-human-open"
+                );
+
+            }
+
+            stopRendering();
+
+            setLoading(false);
+
+            setStatus(
+                "ÖFFNEN FEHLGESCHLAGEN: " + error.message,
+                "error"
+            );
+
+            EVENTS.emit(
+                "open-error",
+                {
+                    model: selected,
+                    error: error.message
+                }
+            );
+
+            return false;
 
         }
-
-        EVENTS.emit(
-            "opened",
-            {
-                model: selected
-            }
-        );
-
-        return true;
 
     }
 

@@ -5,15 +5,15 @@
     "commit": "25ecab05831d39607322ae38fdda072dbd11a976",
     "ref": "main"
   },
-  "fileCount": 898,
+  "fileCount": 910,
   "statusCounts": {
-    "quality-tooling": 85,
+    "quality-tooling": 95,
+    "documentation": 51,
+    "loaded-in-shell": 21,
     "repository-source": 168,
     "standalone-entry": 23,
     "repository-file": 6,
     "asset-unverified": 545,
-    "documentation": 49,
-    "loaded-in-shell": 21,
     "main-entry": 1
   },
   "entries": [
@@ -1296,7 +1296,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "repository-source",
-      "size": 52306
+      "size": 53558
     },
     {
       "path": "js/haldo-identity-bridge.js",
@@ -6302,6 +6302,90 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8547
+    },
+    {
+      "path": ".github/workflows/audit-anatomy-assets.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1388
+    },
+    {
+      "path": ".github/workflows/test-anatomy-landmark-evidence.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1203
+    },
+    {
+      "path": ".github/workflows/test-human3d-open-fail-closed.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 857
+    },
+    {
+      "path": "models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 7936
+    },
+    {
+      "path": "models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 6811
+    },
+    {
+      "path": "scripts/audit-anatomy-assets.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8948
+    },
+    {
+      "path": "scripts/audit-anatomy-geometry.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 15122
+    },
+    {
+      "path": "scripts/test-anatomy-landmark-export-validator.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 5974
+    },
+    {
+      "path": "scripts/test-anatomy-landmark-review-validator.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4698
+    },
+    {
+      "path": "scripts/test-human3d-open-fail-closed.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 4927
+    },
+    {
+      "path": "scripts/validate-anatomy-landmark-export.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 21336
+    },
+    {
+      "path": "scripts/validate-anatomy-landmark-review.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 17007
     }
   ]
 }
