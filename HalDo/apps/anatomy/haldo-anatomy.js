@@ -313,11 +313,12 @@ const sourceSpaceRegions={
           </div>
           <p class="hdx-muted">Jedes geladene System bleibt als eigener 3D-Layer im gemeinsamen Koordinatenrahmen dieser Referenz erhalten. Weitere Systeme derselben Edition können ergänzt und einzeln ein-/ausgeblendet werden. Die weiblichen Gruppen „borrowed“, „donor-muscle“ und „pregnancy“ bleiben getrennt. Daten werden chunkweise mit SHA-256-Prüfung geladen; eine Kreuzregistrierung zwischen verschiedenen Referenzen wird nicht behauptet.</p>
           <div class="hdx-profile-toolbar" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 10px" aria-label="Human-Atlas-Referenzprofile">
-            <button class="hdx-btn primary" type="button" data-human-atlas-build-male>Männliches Referenzprofil aufbauen · 15 Systeme</button>
-            <button class="hdx-btn primary" type="button" data-human-atlas-build-female>Weibliches Referenzprofil aufbauen · 17 Basisgruppen</button>
+            <button class="hdx-btn primary" type="button" data-human-atlas-build-male>Erwachsener Mann · 15 Quellsysteme laden</button>
+            <button class="hdx-btn primary" type="button" data-human-atlas-build-female>Erwachsene Frau · 17 Basisgruppen laden</button>
+            <button class="hdx-btn" type="button" data-human-atlas-load-pregnancy>Schwangerschafts-Quellgruppe laden · 8 Meshes</button>
             <button class="hdx-btn" type="button" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
             <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus" style="grid-column:1/-1;width:100%"></progress>
-            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite" style="grid-column:1/-1;min-width:0;overflow-wrap:anywhere">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe der weiblichen Referenz bleibt optional und separat ladbar.</span>
+            <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite" style="grid-column:1/-1;min-width:0;overflow-wrap:anywhere">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe bleibt separat und optional.</span>
           </div>
           <div class="hdx-anatomy-toolbar" aria-label="Becken-Quellraum und Landmarken" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px">
             <button class="hdx-btn" data-source-region="adult_male_pelvis" style="flex:1 1 260px;min-width:0;white-space:normal">Becken-Quellraum prüfen · 4 Originaldateien</button>
@@ -365,6 +366,7 @@ const sourceSpaceRegions={
             <div class="hdx-card" data-atlas-concept-members hidden aria-label="Quellkonzept Mesh-Mitgliedschaften"><strong data-atlas-concept-title></strong><div data-atlas-concept-member-list></div></div>
             <div data-atlas-structure-list></div>
           </section>`;
+          mountAnatomyWorkspace(panel);
           const preferred=pendingAtlasSelection;
           const preferredConcept=pendingAtlasConceptFocus;
           pendingAtlasSelection=null;
@@ -384,6 +386,147 @@ const sourceSpaceRegions={
         }
       }
 
+      function mountAnatomyWorkspace(target){
+        if(!target||target.querySelector('.hdx-workspace-layout'))return;
+        const topBars=Array.from(target.querySelectorAll(':scope > .hdx-anatomy-toolbar'));
+        const profileBar=target.querySelector(':scope > .hdx-profile-toolbar');
+        const landmarkPanel=target.querySelector(':scope > [data-landmark-panel]');
+        const viewerHost=target.querySelector(':scope > [data-anatomy-view]');
+        const modelInfo=target.querySelector(':scope > [data-model-info]');
+        const atlasDescription=target.querySelector(':scope > p.hdx-muted:not([data-model-info])');
+        const localFileRow=target.querySelector(':scope > .hdx-row');
+        const layerPanel=target.querySelector(':scope > [data-atlas-layer-panel]');
+        const structureTools=target.querySelector(':scope > [data-atlas-structure-tools]');
+        if(topBars.length<3||!profileBar||!landmarkPanel||!viewerHost||!modelInfo||!layerPanel||!structureTools)return;
+
+        const style=document.createElement('style');
+        style.dataset.hdxAnatomyWorkspaceStyle='true';
+        style.textContent=[
+          '.hdx-workspace{display:flex;flex-direction:column;gap:8px;width:100%;height:100%;min-height:0;overflow:hidden;container-type:inline-size}',
+          '.hdx-workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-width:0;padding:7px 10px;border:1px solid rgba(0,229,255,.23);border-radius:11px;background:linear-gradient(110deg,rgba(0,229,255,.09),rgba(176,115,255,.08))}',
+          '.hdx-workspace-bar strong{font-size:12px;letter-spacing:.02em}',
+          '.hdx-workspace-bar-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}',
+          '.hdx-workspace-layout{display:grid;grid-template-columns:minmax(215px,255px) minmax(0,1fr) minmax(250px,315px);grid-template-areas:"tools stage info";gap:9px;flex:1;min-height:0;overflow:hidden}',
+          '.hdx-workspace-tools,.hdx-workspace-info{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto;padding:2px}',
+          '.hdx-workspace-tools{grid-area:tools}.hdx-workspace-info{grid-area:info}',
+          '.hdx-workspace-tools>h3,.hdx-workspace-info>h3{margin:2px 0 0;font-size:12px;letter-spacing:.02em}',
+          '.hdx-workspace-card{padding:9px;border:1px solid rgba(0,229,255,.2);border-radius:11px;background:linear-gradient(145deg,rgba(0,18,42,.76),rgba(17,14,39,.62));min-width:0}',
+          '.hdx-workspace-card>strong{display:block;font-size:11px;margin-bottom:5px}',
+          '.hdx-workspace-card p{margin:5px 0;font-size:10px;line-height:1.45;opacity:.82}',
+          '.hdx-workspace-card .hdx-muted{font-size:9px}',
+          '.hdx-workspace-stage{grid-area:stage;position:relative;display:flex;min-width:0;min-height:320px;overflow:hidden;border:1px solid rgba(0,229,255,.25);border-radius:14px;background:radial-gradient(ellipse at 50% 40%,rgba(0,88,135,.19),rgba(0,5,20,.96) 70%)}',
+          '.hdx-workspace-stage>.hdx-anatomy-view{width:100%;height:100%;min-height:320px;flex:1;border:0;border-radius:0;background:transparent}',
+          '.hdx-workspace-stage>.hdx-anatomy-view canvas{width:100%;height:100%;display:block}',
+          '.hdx-workspace-rail-toggle{position:absolute;z-index:8;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-height:82px;padding:9px 5px;border:1px solid rgba(0,229,255,.55);border-radius:8px;background:rgba(0,12,28,.88);color:var(--text,#eaf7ff);font:10px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}',
+          '.hdx-workspace-rail-toggle.left{left:5px}.hdx-workspace-rail-toggle.right{right:5px}',
+          '.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(250px,315px)}.hdx-workspace-layout.tools-collapsed>.hdx-workspace-tools{display:none}',
+          '.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(215px,255px) minmax(0,1fr) 0}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}',
+          '.hdx-workspace-layout.tools-collapsed.info-collapsed{grid-template-columns:0 minmax(0,1fr) 0}',
+          '.hdx-workspace-layout.panels-swapped{grid-template-areas:"info stage tools"}',
+          '.hdx-workspace-layout.panels-swapped.tools-collapsed{grid-template-columns:minmax(250px,315px) minmax(0,1fr) 0}',
+          '.hdx-workspace-layout.panels-swapped.info-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(215px,255px)}',
+          '.hdx-workspace-tools>.hdx-anatomy-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}',
+          '.hdx-workspace-tools>.hdx-anatomy-toolbar .hdx-field,.hdx-workspace-tools>.hdx-anatomy-toolbar .hdx-btn{width:100%;min-width:0;white-space:normal}',
+          '.hdx-workspace-tools>.hdx-profile-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:0!important}',
+          '.hdx-workspace-tools>.hdx-profile-toolbar>*{grid-column:1!important;min-width:0;width:100%}',
+          '.hdx-workspace-tools>.hdx-row{display:flex;flex-direction:column;align-items:stretch;gap:6px}',
+          '.hdx-workspace-tools>.hdx-row>.hdx-btn{width:100%}',
+          '.hdx-workspace-tools>[data-landmark-panel]{max-height:260px;overflow:auto}',
+          '.hdx-anatomy-palette{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700}',
+          '.hdx-anatomy-palette select{width:100%;min-height:35px;padding:7px 9px;border:1px solid rgba(0,229,255,.3);border-radius:9px;background:rgba(0,10,25,.82);color:inherit;font:inherit}',
+          '.hdx-anatomy-palette option{background:#071526;color:#eaf7ff}',
+          '.hdx-workspace-info>[data-model-info]{margin:0;padding:9px;border:1px solid rgba(0,229,255,.18);border-radius:10px;background:rgba(0,15,34,.5);font-size:10px;line-height:1.5;overflow-wrap:anywhere}',
+          '.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{margin:0;min-width:0;max-height:48%;overflow:auto}',
+          '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-anatomy-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}',
+          '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-field,.hdx-workspace-info>[data-atlas-structure-tools] .hdx-btn{width:100%;min-width:0}',
+          '.hdx-workspace-info [data-atlas-structure-list]{max-height:260px;overflow:auto}',
+          '.hdx-workspace-layout [hidden]{display:none!important}',
+          '@container (max-width:980px){.hdx-workspace-layout{grid-template-columns:minmax(185px,205px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hdx-workspace-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px}.hdx-workspace-info>h3{grid-column:1/-1}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:145px}.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr)}.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(185px,205px) minmax(0,1fr)}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage tools" "info info"}}',
+          '@container (max-width:720px){.hdx-workspace-layout,.hdx-workspace-layout.tools-collapsed,.hdx-workspace-layout.info-collapsed,.hdx-workspace-layout.tools-collapsed.info-collapsed{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hdx-workspace-stage{min-height:320px}.hdx-workspace-tools{max-height:270px}.hdx-workspace-info{display:flex;max-height:270px}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:220px}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage" "info" "tools"}.hdx-workspace-rail-toggle{min-height:66px}}',
+          '@media(prefers-reduced-motion:reduce){.hdx-workspace-rail-toggle{scroll-behavior:auto}}'
+        ].join('');
+
+        const workspace=document.createElement('div');
+        workspace.className='hdx-workspace';
+        const bar=document.createElement('div');
+        bar.className='hdx-workspace-bar';
+        bar.innerHTML='<strong>3D-Arbeitsplatz · Profile, Gewebe und Strukturen</strong><div class="hdx-workspace-bar-actions"><button type="button" class="hdx-btn" data-hdx-swap-panels aria-pressed="false">Seiten tauschen</button></div>';
+        const layout=document.createElement('div');
+        layout.className='hdx-workspace-layout';
+        const tools=document.createElement('aside');
+        tools.className='hdx-workspace-tools';
+        tools.setAttribute('aria-label','Anatomie-Werkzeuge und Profile');
+        tools.innerHTML='<h3>Werkzeuge & Profile</h3>';
+        const stage=document.createElement('main');
+        stage.className='hdx-workspace-stage';
+        stage.setAttribute('aria-label','Interaktive 3D-Anatomie');
+        const info=document.createElement('aside');
+        info.className='hdx-workspace-info';
+        info.setAttribute('aria-label','Strukturinformationen und Gewebe-Layer');
+        info.innerHTML='<h3>Informationen & Layer</h3>';
+
+        if(topBars[0])tools.appendChild(topBars[0]);
+        if(topBars[1])tools.appendChild(topBars[1]);
+        if(profileBar)tools.appendChild(profileBar);
+        if(atlasDescription){
+          const coverage=document.createElement('section');
+          coverage.className='hdx-workspace-card hdx-profile-availability';
+          coverage.innerHTML='<strong>Profilabdeckung · ehrlich getrennt</strong>'+
+            '<p><b>Erwachsene Referenzen:</b> männliche 15-System-Quelle und weibliche 17-Basisgruppen-Quelle; beide mit dokumentierten Herkunftsgrenzen.</p>'+
+            '<p><b>Schwangerschaft:</b> separat ladbare 8 Quell-Meshes aus der Schwangerschaftsgruppe (Plazenta-/Nabelschnur-Bezug), kein vollständiges schwangeres Körper- oder Fetusmodell.</p>'+
+            '<p><b>Baby / Kind:</b> noch kein freigegebenes pädiatrisches 3D-Profil. Zwei geprüfte Dateien im Ordner „baby.glb“ sind aus adult_male abgeleitet und kein validiertes Neugeborenenmodell; das übrige Verzeichnis ist nicht vollständig provenance-geprüft.</p>';
+          tools.appendChild(coverage);
+          info.appendChild(atlasDescription);
+        }
+        const palette=document.createElement('label');
+        palette.className='hdx-anatomy-palette hdx-workspace-card';
+        palette.innerHTML='<span>Farbansicht der geladenen Human-Atlas-Layer</span><select data-hdx-anatomy-palette aria-label="Farbpalette der geladenen anatomischen Quell-Layer"><option value="system">Organsysteme · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="neutral">Neutral · ursprüngliche HalDo-Darstellung</option></select><p>Die Farbprofile ändern nur die von HalDo erzeugten Anzeigematerialien, nicht die Quelldateien, Meshes oder Koordinaten. Eigene GLB-Materialien bleiben unverändert.</p>';
+        tools.appendChild(palette);
+
+        if(topBars[2])tools.appendChild(topBars[2]);
+        if(landmarkPanel)tools.appendChild(landmarkPanel);
+        if(localFileRow)tools.appendChild(localFileRow);
+        if(viewerHost)stage.appendChild(viewerHost);
+        const toggleTools=document.createElement('button');
+        toggleTools.type='button';toggleTools.className='hdx-workspace-rail-toggle left';
+        toggleTools.setAttribute('data-hdx-toggle-tools','');
+        toggleTools.setAttribute('aria-label','Werkzeugleiste ein- oder ausblenden');
+        toggleTools.setAttribute('aria-pressed','false');
+        toggleTools.textContent='Werkzeuge';
+        const toggleInfo=document.createElement('button');
+        toggleInfo.type='button';toggleInfo.className='hdx-workspace-rail-toggle right';
+        toggleInfo.setAttribute('data-hdx-toggle-info','');
+        toggleInfo.setAttribute('aria-label','Informationsleiste ein- oder ausblenden');
+        toggleInfo.setAttribute('aria-pressed','false');
+        toggleInfo.textContent='Information';
+        stage.append(toggleTools,toggleInfo);
+        if(modelInfo)info.appendChild(modelInfo);
+        if(layerPanel)info.appendChild(layerPanel);
+        if(structureTools)info.appendChild(structureTools);
+        layout.append(tools,stage,info);
+        workspace.append(bar,layout);
+        target.innerHTML='';
+        target.append(style,workspace);
+
+        const setPressed=(button,pressed)=>button.setAttribute('aria-pressed',String(pressed));
+        toggleTools.addEventListener('click',()=>{
+          const collapsed=layout.classList.toggle('tools-collapsed');
+          setPressed(toggleTools,collapsed);
+          if(viewer?.requestRender)viewer.requestRender();
+        });
+        toggleInfo.addEventListener('click',()=>{
+          const collapsed=layout.classList.toggle('info-collapsed');
+          setPressed(toggleInfo,collapsed);
+          if(viewer?.requestRender)viewer.requestRender();
+        });
+        const swap=bar.querySelector('[data-hdx-swap-panels]');
+        swap?.addEventListener('click',()=>{
+          const swapped=layout.classList.toggle('panels-swapped');
+          setPressed(swap,swapped);
+          if(viewer?.requestRender)viewer.requestRender();
+        });
+      }
+
       function initViewer(conceptFocus=null){
         const host=root.querySelector('[data-anatomy-view]');
         if(!host||!root.isConnected||viewer)return;
@@ -391,7 +534,7 @@ const sourceSpaceRegions={
           if(!host.isConnected||viewer)return;
           const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
           try{
-            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,requestRender:null,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasSourceFrameKey:null,atlasActiveLayer:null,atlasParts:[],loadToken:0,regionRequests:[],currentMode:'single-model',landmarkDrafts:[],landmarkMarkers:[],landmarkPicking:false,activeLandmarkId:null,landmarkClickHandler:null,disposed:false,baseCamera:null,host};
+            const state={scene:null,camera:null,renderer:null,controls:null,loader:null,draco:null,frame:0,requestRender:null,resizeObserver:null,resizeHandler:null,request:null,currentObject:null,atlasLayers:new Map(),atlasAssembly:null,atlasEdition:null,atlasSourceFrameKey:null,atlasActiveLayer:null,atlasParts:[],atlasPalette:'system',loadToken:0,regionRequests:[],currentMode:'single-model',landmarkDrafts:[],landmarkMarkers:[],landmarkPicking:false,activeLandmarkId:null,landmarkClickHandler:null,disposed:false,baseCamera:null,host};
             viewer=state;
             state.scene=new THREE.Scene();
             state.scene.background=new THREE.Color(0x030b18);
@@ -584,8 +727,10 @@ const sourceSpaceRegions={
           };
           resetAtlasLayerState(state);
           disposeCurrentObject(state);
+          state.atlasParts=[{part:result.part,mesh:object,baseMaterial:material}];
           state.currentObject=object;
           state.scene.add(object);
+          applyAtlasDisplayPalette(state,state.atlasPalette||'system');
           fitModel(object);
           state.currentMode='human-atlas';
           updateSourceAxisButtons(state);
@@ -617,6 +762,47 @@ const sourceSpaceRegions={
         }catch(error){
           setStatus('Human-Atlas-Systemliste konnte nicht geladen werden: '+(error.message||error),'error');
         }
+      }
+
+      const ATLAS_SYSTEM_DISPLAY_COLORS=Object.freeze({
+        arterial:0xd85858,cardiac:0xc94f69,connective:0xc5a17e,digestive:0xd49a4e,
+        endocrine:0x9a85d1,integumentary:0xe7b89b,lymphatic:0x55b98c,muscular:0xc76576,
+        nervous:0xe0c14f,reproductive:0xd47eac,respiratory:0x62b9cb,sensory:0x9ebfe0,
+        skeletal:0xe4ddc6,urinary:0x6da6cc,venous:0x527ec2,borrowed:0xb1a48e,
+        brain:0xa48ad0,'donor-muscle':0xd98b9c,pregnancy:0xf0a9c7
+      });
+      function applyAtlasDisplayPalette(state,mode='system'){
+        if(!state)return false;
+        if(!['system','pastel','contrast','neutral'].includes(mode))mode='system';
+        clearAtlasPartSelection(state);
+        const entries=new Map();
+        for(const layer of state.atlasLayers?.values?.()||[]){
+          for(const item of layer.parts||[])if(item?.mesh)entries.set(item.mesh.uuid,item);
+        }
+        for(const item of state.atlasParts||[])if(item?.mesh)entries.set(item.mesh.uuid,item);
+        const usedSystems=new Set();
+        for(const item of entries.values()){
+          const mesh=item.mesh;
+          const material=item.baseMaterial||mesh.userData?.hdxBaseMaterial||mesh.material;
+          if(!material?.color)continue;
+          const system=String(item.part?.system||mesh.userData?.system||'other');
+          const sourceColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
+          const color=new THREE.Color(mode==='neutral'?0xc9a66b:sourceColor);
+          if(mode==='pastel')color.lerp(new THREE.Color(0xffffff),.38);
+          if(mode==='contrast')color.lerp(new THREE.Color(0x101827),.12);
+          material.color.copy(color);
+          material.needsUpdate=true;
+          mesh.material=material;
+          mesh.userData.hdxDisplaySystem=system;
+          usedSystems.add(system);
+        }
+        state.atlasPalette=mode;
+        root.dataset.hdxAnatomyPalette=mode;
+        root.dataset.hdxPaletteSystems=Array.from(usedSystems).sort().join(',');
+        const picker=root.querySelector('[data-hdx-anatomy-palette]');
+        if(picker)picker.value=mode;
+        state.requestRender?.();
+        return true;
       }
 
       function clearAtlasPartSelection(state){
@@ -798,9 +984,15 @@ const sourceSpaceRegions={
           const group=new THREE.Group();
           const conceptNames=result.concepts.map(concept=>concept.name).filter(Boolean);
           group.name='Human-Atlas '+edition+' · '+conceptNames.join(' + ');
-          const material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.1,roughness:.5,side:THREE.DoubleSide});
+          const systemMaterials=new Map();
           const atlasParts=[];
           for(const [index,item] of result.parts.entries()){
+            const system=item.part.system||'other';
+            let material=systemMaterials.get(system);
+            if(!material){
+              material=new THREE.MeshStandardMaterial({color:0xc9a66b,metalness:.1,roughness:.5,side:THREE.DoubleSide});
+              systemMaterials.set(system,material);
+            }
             const geometry=adapter.createHumanAtlasBufferGeometry(THREE,item.data,index);
             const mesh=new THREE.Mesh(geometry,material);
             mesh.name=item.part.name;
@@ -821,6 +1013,7 @@ const sourceSpaceRegions={
           disposeCurrentObject(state);
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
+          applyAtlasDisplayPalette(state,state.atlasPalette||'system');
           state.atlasConcepts=new Map((result.atlas?.concepts||[]).map(concept=>[concept.id,concept]));
           state.atlasPartMetadata=new Map((result.atlas?.parts||[]).map(part=>[part.id,part]));
           state.atlasFocusConceptIds=new Set(result.conceptIds);
@@ -1142,6 +1335,7 @@ const sourceSpaceRegions={
           state.atlasActiveLayer=system;
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
+          applyAtlasDisplayPalette(state,state.atlasPalette||'system');
           state.atlasConcepts=new Map((result.atlas?.concepts||[]).map(concept=>[concept.id,concept]));
           state.atlasPartMetadata=new Map((result.atlas?.parts||[]).map(part=>[part.id,part]));
           const conceptPanel=root.querySelector('[data-atlas-concept-members]');
@@ -1748,6 +1942,15 @@ function fitCameraOnly(object){
         if(b.hasAttribute('data-human-atlas-build-male')){buildHumanAtlasProfile('male');return;}
         if(b.hasAttribute('data-human-atlas-build-female')){buildHumanAtlasProfile('female');return;}
         if(b.hasAttribute('data-human-atlas-cancel-profile')){cancelAtlasProfileBuild();return;}
+        if(b.hasAttribute('data-human-atlas-load-pregnancy')){
+          populateHumanAtlasSystems('female','pregnancy').then(()=>{
+            if(viewer&&!viewer.disposed){
+              setStatus('Lade die separate Schwangerschafts-Quellgruppe: Plazenta-/Nabelschnur-Strukturen. Dies ist kein vollständiges schwangeres Körper- oder Fetusmodell.');
+              loadAtlasSystem();
+            }
+          });
+          return;
+        }
         if(b.hasAttribute('data-human-atlas-system-load')){loadAtlasSystem();return;}
         if(b.hasAttribute('data-atlas-part-select')){selectAtlasPart(b.getAttribute('data-atlas-part-select'),false);return;}
         if(b.hasAttribute('data-atlas-part-isolate')){selectAtlasPart(b.getAttribute('data-atlas-part-isolate'),true);return;}
@@ -1770,6 +1973,7 @@ function fitCameraOnly(object){
         if(e.target.matches('[data-atlas-structure-search]'))renderAtlasStructureList(e.target.value);
       });
       root.addEventListener('change',e=>{
+        if(e.target.matches('[data-hdx-anatomy-palette]'))applyAtlasDisplayPalette(viewer,e.target.value);
         if(e.target.matches('[data-atlas-layer-toggle]'))setAtlasLayerVisibility(e.target.getAttribute('data-atlas-layer-toggle'),e.target.checked);
         if(e.target.matches('[data-human-atlas-edition]'))populateHumanAtlasSystems(e.target.value);
         if(e.target.matches('[data-model-select]'))loadModel(e.target.value);
