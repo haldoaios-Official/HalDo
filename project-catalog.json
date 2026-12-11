@@ -6147,7 +6147,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7606
+      "size": 7624
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
