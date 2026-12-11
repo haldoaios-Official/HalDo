@@ -46,6 +46,8 @@
   H.Arztbuch = (function(){
     var KEY='v154_arztbuch_encrypted_vault';
     var ITERATIONS=210000;
+    var MAX_DOCUMENT_BYTES=1024*1024;
+    var MAX_DOCUMENT_TOTAL_BYTES=3*1024*1024;
     // V1-Arztbuchdaten hatten keine feste Datensatzgrenze. Diese großzügigen
     // Byte-Grenzen schützen den Import, ohne ältere, gültige Tresore wegen
     // der später eingeführten 100/500-Datensatzgrenzen auszusperren.
@@ -55,7 +57,7 @@
     var encoder=new TextEncoder(),decoder=new TextDecoder();
     var vault=null,sessionKey=null,data=null,unlocked=false,currentRoot=null,currentWindowId=null,tab='overview',unlockGeneration=0,importGeneration=0,editingId=null;
     var DATA_CATEGORIES=['appointments','medications','allergies','labs','vitals','care','notes','patients','cases','documents','referrals','consents','vaccinations'];
-    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000,birthDate:10,patientId:80,patientNumber:80,phone:60,email:160,address:240,insurance:160,facility:160,responsible:120,caseType:80,documentType:80,issuer:160,recipient:160,reason:500,referralCode:80,scope:300,validUntil:10,revokedAt:10,lotNumber:80,nextDue:10};
+    var RECORD_FIELD_LIMITS={id:80,title:120,createdAt:40,date:10,doctor:120,dose:120,schedule:160,start:10,end:10,reaction:180,severity:20,result:80,unit:40,reference:100,source:120,performedBy:120,goal:240,status:80,outcome:1000,details:3000,birthDate:10,patientId:80,caseId:80,patientNumber:80,phone:60,email:160,address:240,insurance:160,facility:160,responsible:120,caseType:80,documentType:80,documentFileName:180,documentMimeType:40,documentSize:20,fileData:4194304,issuer:160,recipient:160,recipientAddress:240,reason:500,referralCode:80,priority:20,scope:300,consentType:80,grantDate:10,grantedBy:120,revocationReason:1000,validUntil:10,revokedAt:10,lotNumber:80,nextDue:10};
     function emptyData(){return {appointments:[],medications:[],allergies:[],labs:[],vitals:[],care:[],notes:[],patients:[],cases:[],documents:[],referrals:[],consents:[],vaccinations:[]};}
     function toB64(bytes){
       var binary='',chunk=0x8000;
@@ -170,7 +172,41 @@
       var optionalLinkedCategories=['documents','consents','vaccinations'];
       for(var ol=0;ol<optionalLinkedCategories.length;ol++){
         var linkedRecords=value[optionalLinkedCategories[ol]];
-        for(var lr=0;lr<linkedRecords.length;lr++)if(linkedRecords[lr].patientId&&!patientIds[linkedRecords[lr].patientId])return false;
+        for(var lr=0;lr<linkedRecords.length;lr++){
+          var linked=linkedRecords[lr];
+          if(linked.patientId&&!patientIds[linked.patientId])return false;
+          if(linked.caseId){
+            var linkedCase=value.cases.find(function(item){return item.id===linked.caseId;});
+            if(!linkedCase||linkedCase.patientId!==linked.patientId)return false;
+          }
+        }
+      }
+      var documentBytesTotal=0;
+      var allowedDocumentMime={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',txt:'text/plain',csv:'text/csv'};
+      for(var docIndex=0;docIndex<value.documents.length;docIndex++){
+        var doc=value.documents[docIndex];
+        var hasFile=!!(doc.fileData||doc.documentFileName||doc.documentMimeType||doc.documentSize);
+        if(!hasFile)continue; // Backward-compatible metadata-only document.
+        var docSize=Number(doc.documentSize);
+        var docExtension=String(doc.documentFileName||'').toLowerCase().split('.').pop();
+        if(typeof doc.fileData!=='string'||!doc.fileData||!doc.documentFileName||
+          !doc.documentMimeType||!Number.isInteger(docSize)||docSize<1||docSize>MAX_DOCUMENT_BYTES||
+          doc.documentFileName.length>180||allowedDocumentMime[docExtension]!==doc.documentMimeType)return false;
+        try{
+          var decodedDocument=fromB64(doc.fileData,MAX_DOCUMENT_BYTES);
+          if(decodedDocument.length!==docSize)return false;
+        }catch(_){return false;}
+        documentBytesTotal+=docSize;
+        if(documentBytesTotal>MAX_DOCUMENT_TOTAL_BYTES)return false;
+      }
+      for(var consentIndex=0;consentIndex<value.consents.length;consentIndex++){
+        var consent=value.consents[consentIndex];
+        if(consent.status==='Erteilt'&&(!consent.grantedBy||!consent.grantDate))return false;
+        if(consent.status==='Widerrufen'&&(!consent.grantedBy||!consent.grantDate||!consent.revokedAt||!consent.revocationReason))return false;
+      }
+      for(var referralIndex=0;referralIndex<value.referrals.length;referralIndex++){
+        var referral=value.referrals[referralIndex];
+        if(referral.priority&&['Normal','Dringend'].indexOf(referral.priority)<0)return false;
       }
       for(var c=0;c<value.consents.length;c++){
         var consent=value.consents[c];
