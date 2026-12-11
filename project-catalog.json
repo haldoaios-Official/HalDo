@@ -6287,7 +6287,7 @@
       "type": "PowerShell-Skript",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2035
+      "size": 2468
     },
     {
       "path": "scripts/run-nvda-real-device-audio-test.ps1",
