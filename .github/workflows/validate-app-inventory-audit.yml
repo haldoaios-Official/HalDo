@@ -51,6 +51,7 @@ on:
       - 'scripts/test-documents-pro-indexeddb.mjs'
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'models/**'
@@ -108,6 +109,7 @@ on:
       - 'README.md'
       - 'docs/HALDO_JARVIS_APP_MASTERPLAN.md'
       - 'scripts/test-jarvis-app-browser.mjs'
+      - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
@@ -189,6 +191,10 @@ jobs:
         run: node scripts/test-jarvis-app-browser.mjs
       - name: Run HalDo AI Memory storage and injection regression
         run: node scripts/test-ai-memory-storage-browser.mjs
+      - name: Check Voice Memos storage test syntax
+        run: node --check scripts/test-voice-memos-storage-browser.mjs
+      - name: Run Voice Memos storage and recovery Chromium regression
+        run: node scripts/test-voice-memos-storage-browser.mjs
       - name: Check Notes safe-rendering test syntax
         run: node --check scripts/test-notes-safe-rendering.mjs
       - name: Run Notes stored-content XSS Chromium regression

@@ -5529,74 +5529,287 @@ HalDo.Camera = {
 HalDo.VoiceMemos = {
   open() {
     const KEY = 'haldo_voicememos_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = (arr) => HalDo.Store.set(KEY, arr);
-    const render = (root) => {
-      const memos = all();
-      root.innerHTML = `
-        <div style="padding:8px">
-          <div style="text-align:center;margin-bottom:14px">
-            <button id="vm-rec" class="chip active" style="padding:16px 28px;font-size:16px">🎤 Aufnahme starten</button>
-            <div id="vm-status" style="font-size:11px;opacity:.6;margin-top:8px">Bereit</div>
-          </div>
-          <div style="max-height:380px;overflow-y:auto">
-            ${memos.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Noch keine Memos</p>' :
-              memos.map((m, i) => `<div style="padding:10px;background:rgba(0,229,255,.06);border-radius:10px;margin-bottom:6px;border:1px solid rgba(0,229,255,.2);font-size:12px;display:flex;justify-content:space-between;align-items:center">
-                <div>
-                  <div style="color:var(--accent);font-weight:600">Memo #${memos.length - i}</div>
-                  <div style="opacity:.6;margin-top:2px">${new Date(m.ts).toLocaleString('de-DE')} · ${m.dur}s</div>
-                </div>
-                <div style="display:flex;gap:4px">
-                  <button data-play="${i}" class="chip" style="font-size:11px">▶</button>
-                  <button data-del="${i}" class="chip" style="font-size:11px">🗑</button>
-                </div>
-              </div>`).join('')}
-          </div>
-        </div>
-      `;
-      let recorder = null, chunks = [], startTime = null, isRecording = false;
-      root.querySelector('#vm-rec').onclick = async () => {
-        if (isRecording) {
-          recorder.stop(); isRecording = false;
-          root.querySelector('#vm-rec').textContent = '🎤 Aufnahme starten';
-          root.querySelector('#vm-status').textContent = 'Bereit';
+    const windowId = HalDo.Win.open('🎙 Voice Memos', '<div id="vm-root-' + Date.now() + '" data-vm-root></div>', { w: 440, h: 600 });
+    const windowElement = document.getElementById(windowId);
+    const root = windowElement && windowElement.querySelector('[data-vm-root]');
+    if (!root) return false;
+
+    const state = {
+      recorder: null,
+      stream: null,
+      chunks: [],
+      startedAt: 0,
+      recording: false,
+      stopping: false,
+      pendingMemo: null,
+      message: '',
+      messageType: 'info',
+      destroyed: false,
+      saving: false
+    };
+
+    const all = () => {
+      const value = HalDo.Store.get(KEY, []);
+      if (!Array.isArray(value)) throw new Error('Der gespeicherte Voice-Memos-Datensatz ist ungültig. Die vorhandenen Daten wurden nicht überschrieben.');
+      return value;
+    };
+    const persist = (records) => {
+      if (HalDo.Store && typeof HalDo.Store.setOrThrow === 'function') {
+        if (HalDo.Store.setOrThrow(KEY, records) !== true) throw new Error('Der HalDo Store hat den Speichervorgang nicht bestätigt.');
+        return true;
+      }
+      if (!HalDo.Store || typeof HalDo.Store.set !== 'function' || HalDo.Store.set(KEY, records) !== true) {
+        throw new Error('Voice Memos konnte nicht im Browser-Speicher gesichert werden.');
+      }
+      return true;
+    };
+    const setMessage = (message, type) => {
+      state.message = String(message || '');
+      state.messageType = type || 'info';
+      render();
+    };
+    const stopTracks = () => {
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => {
+          try { track.stop(); } catch (_) {}
+        });
+      }
+      state.stream = null;
+    };
+    const blobToDataUrl = (blob) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Die Aufnahme konnte nicht in das gespeicherte Audioformat umgewandelt werden.'));
+      reader.onerror = () => reject(reader.error || new Error('Die Aufnahme konnte nicht gelesen werden.'));
+      reader.readAsDataURL(blob);
+    });
+    const downloadPending = () => {
+      const pending = state.pendingMemo;
+      if (!pending || !pending.blob) return;
+      const url = URL.createObjectURL(pending.blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'haldo-voice-memo-' + pending.ts + '.webm';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    };
+
+    async function persistPending() {
+      const pending = state.pendingMemo;
+      if (!pending || state.saving) return false;
+      state.saving = true;
+      try {
+        if (!pending.data) pending.data = await blobToDataUrl(pending.blob);
+        const records = all();
+        records.unshift({ data: pending.data, dur: pending.dur, ts: pending.ts });
+        persist(records);
+        state.pendingMemo = null;
+        state.message = 'Aufnahme lokal gespeichert.';
+        state.messageType = 'success';
+        return true;
+      } catch (error) {
+        state.message = 'Speichern fehlgeschlagen. Die Aufnahme bleibt hier erhalten. Erneut speichern oder herunterladen.';
+        state.messageType = 'error';
+        console.warn('[HalDo Voice Memos] Speicherung fehlgeschlagen:', error);
+        return false;
+      } finally {
+        state.saving = false;
+        render();
+      }
+    }
+
+    async function finishRecording() {
+      const recorder = state.recorder;
+      const mimeType = recorder && recorder.mimeType ? recorder.mimeType : 'audio/webm';
+      const blob = new Blob(state.chunks, { type: mimeType });
+      const duration = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
+      state.recorder = null;
+      state.recording = false;
+      state.stopping = false;
+      state.chunks = [];
+      stopTracks();
+      if (!blob.size) {
+        setMessage('Die Aufnahme enthält keine Audiodaten und wurde nicht gespeichert.', 'error');
+        return;
+      }
+      state.pendingMemo = { blob, data: null, dur: duration, ts: Date.now() };
+      state.message = 'Aufnahme beendet. Speicherung wird geprüft …';
+      state.messageType = 'info';
+      await persistPending();
+    }
+
+    async function startRecording() {
+      if (state.recording || state.pendingMemo) return;
+      try {
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          throw new Error('Mikrofonzugriff wird von diesem Browser nicht unterstützt.');
+        }
+        if (typeof MediaRecorder !== 'function') {
+          throw new Error('MediaRecorder wird von diesem Browser nicht unterstützt.');
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (state.destroyed || !root.isConnected) {
+          stream.getTracks().forEach((track) => { try { track.stop(); } catch (_) {} });
           return;
         }
+        state.stream = stream;
+        state.chunks = [];
+        state.startedAt = Date.now();
+        const recorder = new MediaRecorder(stream);
+        state.recorder = recorder;
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) state.chunks.push(event.data);
+        };
+        recorder.onerror = (event) => {
+          const error = event.error || new Error('Die Audioaufnahme ist fehlgeschlagen.');
+          state.recording = false;
+          state.stopping = false;
+          state.recorder = null;
+          stopTracks();
+          setMessage('Aufnahmefehler: ' + (error.message || error), 'error');
+        };
+        recorder.onstop = () => { void finishRecording(); };
+        recorder.start();
+        state.recording = true;
+        state.message = 'Aufnahme läuft. Mikrofon aktiv.';
+        state.messageType = 'info';
+        render();
+      } catch (error) {
+        stopTracks();
+        setMessage('Mikrofon/Aufnahme konnte nicht gestartet werden: ' + (error.message || error), 'error');
+      }
+    }
+
+    function stopRecording() {
+      if (!state.recorder || !state.recording) return;
+      try {
+        state.message = 'Aufnahme wird beendet …';
+        state.messageType = 'info';
+        state.recorder.stop();
+        state.stopping = true;
+        render();
+      } catch (error) {
+        state.recording = false;
+        state.stopping = false;
+        state.recorder = null;
+        stopTracks();
+        setMessage('Aufnahme konnte nicht beendet werden: ' + (error.message || error), 'error');
+      }
+    }
+
+    function render() {
+      if (!root.isConnected) return;
+      let memos = [];
+      let readError = '';
+      try { memos = all(); }
+      catch (error) { readError = error.message || String(error); }
+      const pending = state.pendingMemo;
+      root.innerHTML =
+        '<div style="padding:10px">' +
+          '<div style="text-align:center;margin-bottom:14px">' +
+            '<button type="button" data-vm-record class="chip active" style="padding:16px 28px;font-size:16px">' +
+              (state.stopping ? '⏳ Aufnahme wird beendet …' : state.recording ? '⏹ Aufnahme stoppen' : '🎤 Aufnahme starten') +
+            '</button>' +
+            '<div data-vm-status role="status" aria-live="polite" style="font-size:11px;opacity:.85;margin-top:8px">' +
+              (readError || state.message || (state.recording ? 'Aufnahme läuft …' : 'Bereit')) +
+            '</div>' +
+          '</div>' +
+          '<p style="font-size:10px;opacity:.7;margin:4px 0 10px">Aufnahmen werden lokal im Browser-Profil gespeichert. Sie sind hier nicht als verschlüsselt ausgewiesen und werden nicht automatisch synchronisiert oder gesichert.</p>' +
+          (pending ? '<div style="padding:12px;border:1px solid rgba(255,180,60,.55);border-radius:10px;margin-bottom:12px">' +
+            '<strong>Nicht gespeicherte Aufnahme</strong>' +
+            '<p style="font-size:11px;margin:6px 0">Dauer: ' + pending.dur + 's. Die Aufnahme bleibt im aktuellen Fenster erhalten, bis sie gespeichert, heruntergeladen oder verworfen wurde.</p>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              '<button type="button" data-vm-retry class="chip active"' + (state.saving ? ' disabled' : '') + '>Erneut speichern</button>' +
+              '<button type="button" data-vm-download class="chip">Herunterladen</button>' +
+              '<button type="button" data-vm-discard class="chip">Verwerfen</button>' +
+            '</div>' +
+          '</div>' : '') +
+          '<div style="max-height:360px;overflow-y:auto">' +
+            (memos.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Noch keine Memos</p>' :
+              memos.map((memo, index) =>
+                '<div style="padding:10px;background:rgba(0,229,255,.06);border-radius:10px;margin-bottom:6px;border:1px solid rgba(0,229,255,.2);font-size:12px;display:flex;justify-content:space-between;align-items:center">' +
+                  '<div><div style="color:var(--accent);font-weight:600">Memo #' + (memos.length - index) + '</div>' +
+                  '<div style="opacity:.6;margin-top:2px">' + new Date(memo.ts).toLocaleString('de-DE') + ' · ' + Number(memo.dur || 0) + 's</div></div>' +
+                  '<div style="display:flex;gap:4px">' +
+                    '<button type="button" data-vm-play="' + index + '" class="chip" style="font-size:11px">▶</button>' +
+                    '<button type="button" data-vm-delete="' + index + '" class="chip" style="font-size:11px">🗑</button>' +
+                  '</div>' +
+                '</div>'
+              ).join('')) +
+          '</div>' +
+        '</div>';
+
+      root.querySelector('[data-vm-record]').addEventListener('click', () => {
+        if (state.recording) stopRecording();
+        else void startRecording();
+      });
+      const retry = root.querySelector('[data-vm-retry]');
+      if (retry) retry.addEventListener('click', () => { void persistPending(); });
+      const download = root.querySelector('[data-vm-download]');
+      if (download) download.addEventListener('click', downloadPending);
+      const discard = root.querySelector('[data-vm-discard]');
+      if (discard) discard.addEventListener('click', () => {
+        if (!confirm('Nicht gespeicherte Aufnahme wirklich verwerfen?')) return;
+        state.pendingMemo = null;
+        setMessage('Nicht gespeicherte Aufnahme verworfen.', 'warning');
+      });
+      root.querySelectorAll('[data-vm-play]').forEach((button) => button.addEventListener('click', () => {
+        const memo = memos[Number(button.dataset.vmPlay)];
+        if (!memo || typeof memo.data !== 'string') {
+          setMessage('Diese ältere Memo-Datei ist ungültig oder nicht abspielbar.', 'error');
+          return;
+        }
+        const audio = new Audio(memo.data);
+        audio.play().catch((error) => setMessage('Wiedergabe fehlgeschlagen: ' + (error.message || error), 'error'));
+      }));
+      root.querySelectorAll('[data-vm-delete]').forEach((button) => button.addEventListener('click', () => {
+        if (!confirm('Diese Memo wirklich löschen?')) return;
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          recorder = new MediaRecorder(stream);
-          chunks = [];
-          startTime = Date.now();
-          recorder.ondataavailable = (e) => chunks.push(e.data);
-          recorder.onstop = () => {
-            const dur = Math.round((Date.now() - startTime) / 1000);
-            const blob = new Blob(chunks, { type: 'audio/webm' });
-            const reader = new FileReader();
-            reader.onload = () => {
-              const arr = all();
-              arr.unshift({ data: reader.result, dur, ts: Date.now() });
-              save(arr); render(root);
-            };
-            reader.readAsDataURL(blob);
-            stream.getTracks().forEach(t => t.stop());
-          };
-          recorder.start();
-          isRecording = true;
-          root.querySelector('#vm-rec').textContent = '⏹ Stoppen';
-          root.querySelector('#vm-status').textContent = '🔴 Aufnahme läuft...';
-        } catch(e) { HalDo.Toast.show('Mikrofon verweigert', 2000, 'error'); }
-      };
-      root.querySelectorAll('[data-play]').forEach(el => el.onclick = () => {
-        const m = memos[parseInt(el.dataset.play)];
-        if (!m) return;
-        const a = new Audio(m.data); a.play();
-      });
-      root.querySelectorAll('[data-del]').forEach(el => el.onclick = () => {
-        const arr = all(); arr.splice(parseInt(el.dataset.del), 1); save(arr); render(root);
-      });
+          const records = all();
+          records.splice(Number(button.dataset.vmDelete), 1);
+          persist(records);
+          setMessage('Memo gelöscht.', 'success');
+        } catch (error) {
+          setMessage('Löschen fehlgeschlagen. Die gespeicherte Memo bleibt erhalten.', 'error');
+          console.warn('[HalDo Voice Memos] Löschen fehlgeschlagen:', error);
+        }
+      }));
+    }
+
+    const closeButton = windowElement.querySelector('.wc-close, [data-act="close"]');
+    if (closeButton) closeButton.addEventListener('click', (event) => {
+      if (state.recording || state.stopping || state.pendingMemo) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setMessage(state.recording ?
+          'Bitte Aufnahme zuerst stoppen und speichern, bevor du dieses Fenster schließt.' :
+          'Bitte die nicht gespeicherte Aufnahme zuerst speichern, herunterladen oder verwerfen.', 'warning');
+      }
+    }, true);
+
+    const beforeUnload = (event) => {
+      if (state.recording || state.stopping || state.pendingMemo) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
     };
-    HalDo.Win.open('🎙 Voice Memos', '<div id="vm-root"></div>', { w: 420, h: 560 });
-    setTimeout(() => render(document.getElementById('vm-root')), 80);
+    window.addEventListener('beforeunload', beforeUnload);
+    const observer = new MutationObserver(() => {
+      if (!windowElement.isConnected) {
+        state.destroyed = true;
+        if (state.recorder && (state.recording || state.stopping)) {
+          try { state.recorder.stop(); } catch (_) {}
+        }
+        stopTracks();
+        window.removeEventListener('beforeunload', beforeUnload);
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.getElementById('winLayer') || document.body, { childList: true, subtree: true });
+
+    render();
+    return true;
   }
 };
 
