@@ -165,22 +165,30 @@
     var title = titleNode ? titleNode.textContent : win.getAttribute("aria-label") || "";
     var normalized = String(title || "").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
     var featured = H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : [];
+    var registryMatch = null, registryMatchLength = 0;
     for (var i = 0; i < featured.length; i++) {
       var app = featured[i];
       if (!app || !app.id || !app.n) continue;
       var name = String(app.n).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      if (name.length > 2 && normalized.indexOf(name) >= 0) return String(app.id).toLowerCase();
+      if (name.length > registryMatchLength && normalized.indexOf(name) >= 0) {
+        registryMatch = app;
+        registryMatchLength = name.length;
+      }
     }
-    return appKeyFromTitle(title);
+    return registryMatch ? String(registryMatch.id).toLowerCase() : appKeyFromTitle(title);
   }
   function normalizeAppKey(value) {
     if (value && typeof value === "object") {
       if (value.nodeType === 1) return appKeyForWindow(value);
-      if (value.id && document.getElementById(value.id)) return appKeyForWindow(document.getElementById(value.id));
+      if (value.id) {
+        var valueElement = document.getElementById(value.id);
+        if (valueElement && valueElement.classList && (valueElement.classList.contains("window") || valueElement.classList.contains("win-pro"))) return appKeyForWindow(valueElement);
+      }
     }
     var key = String(value || "").toLowerCase().trim();
     if (!key) return "window:untitled";
-    if (document.getElementById(key)) return appKeyForWindow(document.getElementById(key));
+    var keyedElement = document.getElementById(key);
+    if (keyedElement && keyedElement.classList && (keyedElement.classList.contains("window") || keyedElement.classList.contains("win-pro"))) return appKeyForWindow(keyedElement);
     if (/^[a-z0-9][a-z0-9._:-]{0,95}$/i.test(key)) return key;
     return appKeyFromTitle(key);
   }
