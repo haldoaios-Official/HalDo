@@ -1319,7 +1319,9 @@ function fitCameraOnly(object){
           regionId:region.id,
           profileId:region.profileId,
           registrationStatus:region.registrationStatus,
-          parts:region.parts.map(part=>({id:part.id,path:part.path,gitBlobSha:part.gitBlobSha}))
+          anatomicalApproval:false,
+          transformComputed:false,
+          parts:[]
         };
         fulfilled.forEach(({part,gltf})=>{
           const object=gltf.scene;
@@ -1332,6 +1334,22 @@ function fitCameraOnly(object){
             child.frustumCulled=false;
             const materials=Array.isArray(child.material)?child.material:[child.material];
             materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
+          });
+          // Preserve and publish every original node-local transform before adding the scene
+          // to an identity group. No anatomy or registration transform is applied here.
+          const nodeTransforms=[];
+          object.traverse(node=>{
+            node.updateMatrix();
+            nodeTransforms.push({
+              name:node.name||'unnamed-node',
+              position:node.position.toArray(),
+              quaternion:node.quaternion.toArray(),
+              scale:node.scale.toArray(),
+              matrix:node.matrix.toArray()
+            });
+          });
+          group.userData.haldoSourceSpaceEvidence.parts.push({
+            id:part.id,path:part.path,gitBlobSha:part.gitBlobSha,nodeTransforms
           });
           // Adding to an identity group preserves each imported scene's source-space transforms.
           group.add(object);
@@ -1346,6 +1364,9 @@ function fitCameraOnly(object){
           host.dataset.haldoSourcePartCount=String(region.parts.length);
           host.dataset.haldoSourceView='camera-fit';
           host.dataset.haldoCameraOnly='true';
+          host.dataset.haldoSourceRegistrationStatus='not-registered';
+          host.dataset.haldoSourceAnatomicalApproval='false';
+          host.dataset.haldoSourceTransformSnapshot=JSON.stringify(group.userData.haldoSourceSpaceEvidence.parts);
           host.dataset.haldoAnnotationMarkerCount='0';
         }
         try{
