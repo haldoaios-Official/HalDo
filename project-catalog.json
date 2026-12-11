@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "65586ecc2d4600e48d9c14424cde6d1343ff6dbb",
+    "commit": "6e5648b05c62eea25592974837a5ffa93dd90d0c",
     "ref": "main"
   },
-  "fileCount": 946,
+  "fileCount": 947,
   "statusCounts": {
-    "quality-tooling": 103,
+    "quality-tooling": 104,
     "repository-source": 173,
     "standalone-entry": 23,
     "documentation": 72,
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11370
+      "size": 11964
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1135,7 +1135,7 @@
       "type": "JavaScript",
       "area": "HalDo Arztbuch Pro Max Professional",
       "status": "loaded-in-shell",
-      "size": 60754
+      "size": 83024
     },
     {
       "path": "HalDo/apps/arztbuch/README.md",
@@ -5980,6 +5980,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7291
+    },
+    {
+      "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 17743
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
