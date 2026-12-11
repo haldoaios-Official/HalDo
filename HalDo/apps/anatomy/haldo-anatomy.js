@@ -21,6 +21,12 @@
     if(!anatomyRuntimeDirectory)throw new Error('Die URL des HalDo-Anatomie-Runtimes ist nicht verfügbar.');
     return new URL('../../'+path,anatomyRuntimeDirectory).href;
   };
+  // Root-repository assets (e.g. models/adult_male/*.glb) live one level
+  // above the nested HalDo/ project directory used by the Anatomy runtime.
+  const anatomyRootAssetUrl=path=>{
+    if(!anatomyRuntimeDirectory)throw new Error('Die URL des HalDo-Anatomie-Runtimes ist nicht verfügbar.');
+    return new URL('../../../'+path,anatomyRuntimeDirectory).href;
+  };
 
   const esc151=value=>String(value==null?'':value)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -516,6 +522,7 @@ const sourceSpaceRegions={
       async function loadHumanAtlasSample(){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const state=viewer;
+        if(state.atlasProfileBuild?.active){state.atlasProfileBuild.cancelled=true;state.atlasProfileBuildToken=(state.atlasProfileBuildToken||0)+1;}
         beginModelLoad(state);
         if(state.request?.abort){try{state.request.abort();}catch(_){}}
         const requestId=(state.atlasLoadToken||0)+1;
@@ -734,6 +741,7 @@ const sourceSpaceRegions={
       async function loadAtlasConceptFocus(focus){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const state=viewer;
+        if(state.atlasProfileBuild?.active){state.atlasProfileBuild.cancelled=true;state.atlasProfileBuildToken=(state.atlasProfileBuildToken||0)+1;}
         beginModelLoad(state);
         const edition=focus?.edition==='female'?'female':'male';
         const conceptIds=Array.isArray(focus?.conceptIds)?focus.conceptIds.filter(id=>typeof id==='string'&&id.trim()):[];
@@ -807,6 +815,8 @@ const sourceSpaceRegions={
           state.currentObject=group;
           state.scene.add(group);
           fitModel(group);
+          state.currentMode='human-atlas';
+          updateSourceAxisButtons(state);
           state.request=null;
           setStatus('✅ Quellengebundener Organ-Mesh-Verbund sichtbar und interaktiv geladen.','success');
           if(info){
@@ -855,12 +865,12 @@ const sourceSpaceRegions={
 
       async function buildHumanAtlasProfile(edition='male'){
         const state=viewer;
-        beginModelLoad(state);
         if(!state||!state.loader){
           setStatus('3D-Viewer ist noch nicht bereit.','error');
           return false;
         }
         if(state.atlasProfileBuild?.active)return false;
+        beginModelLoad(state);
         const build={id:(state.atlasProfileBuildToken||0)+1,edition,active:true,cancelled:false,completed:0,total:0};
         state.atlasProfileBuildToken=build.id;
         state.atlasProfileBuild=build;
@@ -1246,6 +1256,7 @@ function fitCameraOnly(object){
       }
 
       function beginModelLoad(v){
+        if(!v)return 0;
         const token=(v.loadToken||0)+1;
         v.loadToken=token;
         if(v.request?.abort){try{v.request.abort();}catch(_){}}
@@ -1285,7 +1296,7 @@ function fitCameraOnly(object){
         setStatus('⏳ Lade originale Becken-GLBs in ihren vorhandenen Quellkoordinaten …');
         if(info)info.textContent='Die vier Quelldateien werden ohne individuelles Zentrieren, Skalieren oder Verschieben geladen.';
         const settled=await Promise.allSettled(region.parts.map(part=>new Promise((resolve,reject)=>{
-          const request=v.loader.load(anatomyRepositoryAssetUrl(part.path),gltf=>resolve({part,gltf}),undefined,reject);
+          const request=v.loader.load(anatomyRootAssetUrl(part.path),gltf=>resolve({part,gltf}),undefined,reject);
           if(request?.abort)v.regionRequests.push(request);
         })));
         const fulfilled=settled.filter(result=>result.status==='fulfilled').map(result=>result.value);
@@ -1556,6 +1567,7 @@ function fitCameraOnly(object){
             function loadModel(url,objectUrl=false){
         if(!viewer||!viewer.loader){setStatus('3D-Viewer ist noch nicht bereit.','error');return;}
         const v=viewer;
+        if(v.atlasProfileBuild?.active){v.atlasProfileBuild.cancelled=true;v.atlasProfileBuildToken=(v.atlasProfileBuildToken||0)+1;}
         beginModelLoad(v);
         v.currentMode='loading';
         v.atlasLoadToken=(v.atlasLoadToken||0)+1;
