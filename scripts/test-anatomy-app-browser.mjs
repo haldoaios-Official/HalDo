@@ -1432,7 +1432,20 @@ try {
   assert.equal(await reopenedRoot.locator('[data-atlas-profile-status]').getAttribute('data-state'),'idle',
     'Reopened viewer must initialize a clean profile-build state.');
 
-  await reopenedRoot.locator('[data-anatomy-view] canvas').waitFor({state:'attached',timeout:15000});
+  // Chromium may expose the canvas in the live DOM before Playwright's nested
+  // locator resolves it in this multi-window cold-start state. Use the same
+  // direct DOM mount predicate already used for the initial cold-start check.
+  await coldPage.waitForFunction(() => {
+    const roots=Array.from(document.querySelectorAll('.hdx-root'));
+    const activeRoot=roots.filter(root=>
+      root.querySelector('[data-atlas-profile-status]')&&
+      root.querySelector('[data-human-atlas-build-male]')
+    ).pop();
+    const host=activeRoot?.querySelector('[data-anatomy-view]');
+    return !!(activeRoot?.isConnected&&host?.isConnected&&host.querySelector('canvas'));
+  },null,{timeout:30000});
+  assert.equal(await reopenedRoot.evaluate(root=>!!root.querySelector('[data-anatomy-view] canvas')),true,
+    'The reopened Anatomy viewer must contain its WebGL canvas before retrying the profile build.');
   await reopenedRoot.locator('[data-human-atlas-build-male]').click();
   await coldPage.waitForFunction(() => {
     const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
