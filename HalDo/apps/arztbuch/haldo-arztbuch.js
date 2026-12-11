@@ -385,6 +385,8 @@
       function val(name){return esc(raw(name));}
       var optionalPatientOptions='<option value="">Allgemein / kein Patient</option>'+data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(raw('patientId')===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
       var optionalPatientField='<label class="hdp154-label">Patientenbezug (optional)</label><select class="hdp154-field" name="patientId">'+optionalPatientOptions+'</select>';
+      var optionalCaseOptions='<option value="">Kein Behandlungsfall</option>'+data.cases.filter(function(caseItem){return !raw('patientId')||caseItem.patientId===raw('patientId');}).map(function(caseItem){return '<option value="'+esc(caseItem.id)+'" '+(raw('caseId')===caseItem.id?'selected':'')+'>'+esc(caseItem.title)+'</option>';}).join('');
+      var optionalCaseField='<label class="hdp154-label">Behandlungsfall (optional)</label><select class="hdp154-field" name="caseId">'+optionalCaseOptions+'</select>';
       var titleLabel=tab==='patients'?'Vollständiger Name':tab==='cases'?'Fallbezeichnung':tab==='labs'?'Untersuchung / Laborwert':tab==='allergies'?'Allergen':tab==='medications'?'Name des Medikaments':tab==='vitals'?'Messgröße':tab==='care'?'Pflege-/Betreuungsthema':tab==='documents'?'Dokumenttitel':tab==='referrals'?'Überweisungsgrund / Bezeichnung':tab==='consents'?'Thema der Einwilligung':tab==='vaccinations'?'Impfstoff / Impfung':'Titel';
       var fields='<label class="hdp154-label">'+titleLabel+' *</label><input class="hdp154-field" name="title" maxlength="120" required value="'+val('title')+'">';
       var noCasePatient=tab==='cases'&&data.patients.length===0;
@@ -436,7 +438,7 @@
         var referralPatient=raw('patientId');
         var referralOptions=data.patients.map(function(patient){return '<option value="'+esc(patient.id)+'" '+(referralPatient===patient.id?'selected':'')+'>'+esc(patient.title)+'</option>';}).join('');
         var referralStatus=raw('status')||'Entwurf',referralPriority=raw('priority')||'Normal';
-        fields+='<label class="hdp154-label">Zugehöriger Patient *</label><select class="hdp154-field" name="patientId" required '+(noReferralPatient?'disabled':'')+'><option value="">Patient auswählen</option>'+referralOptions+'</select>'+
+        fields+='<label class="hdp154-label">Zugehöriger Patient *</label><select class="hdp154-field" name="patientId" required '+(noReferralPatient?'disabled':'')+'><option value="">Patient auswählen</option>'+referralOptions+'</select>'+optionalCaseField+
           '<div class="hdp154-grid"><div><label class="hdp154-label">Datum</label><input class="hdp154-field" type="date" name="date" value="'+val('date')+'"></div><div><label class="hdp154-label">Status</label><select class="hdp154-field" name="status"><option value="Entwurf" '+(referralStatus==='Entwurf'?'selected':'')+'>Entwurf</option><option value="Zur Prüfung" '+(referralStatus==='Zur Prüfung'?'selected':'')+'>Zur Prüfung</option><option value="Übermittelt" '+(referralStatus==='Übermittelt'?'selected':'')+'>Als übermittelt dokumentiert</option><option value="Ausgestellt" '+(referralStatus==='Ausgestellt'?'selected':'')+'>Als ausgestellt dokumentiert</option><option value="Eingelöst" '+(referralStatus==='Eingelöst'?'selected':'')+'>Als eingelöst dokumentiert</option><option value="Abgeschlossen" '+(referralStatus==='Abgeschlossen'?'selected':'')+'>Abgeschlossen</option></select></div></div>'+
           '<div class="hdp154-grid"><div><label class="hdp154-label">Empfänger / Fachpraxis</label><input class="hdp154-field" name="recipient" maxlength="160" value="'+val('recipient')+'"></div><div><label class="hdp154-label">Priorität (eigene Markierung)</label><select class="hdp154-field" name="priority"><option value="Normal" '+(referralPriority==='Normal'?'selected':'')+'>Normal</option><option value="Dringend" '+(referralPriority==='Dringend'?'selected':'')+'>Dringend</option></select></div></div>'+
           '<label class="hdp154-label">Anschrift (optional)</label><input class="hdp154-field" name="recipientAddress" maxlength="240" value="'+val('recipientAddress')+'">'+
@@ -448,7 +450,7 @@
         var consentLocked=!!(editingRecord&&(editingRecord.status==='Erteilt'||editingRecord.status==='Widerrufen'));
         var consentStatusOptions='<option value="Dokumentiert" '+(consentStatus==='Dokumentiert'?'selected':'')+'>Dokumentiert</option><option value="Erteilt" '+(consentStatus==='Erteilt'?'selected':'')+'>Als erteilt dokumentieren</option><option value="Abgelaufen" '+(consentStatus==='Abgelaufen'?'selected':'')+'>Als abgelaufen dokumentieren</option>';
         if(consentStatus==='Widerrufen')consentStatusOptions+='<option value="Widerrufen" selected>Widerrufen (gesperrt)</option>';
-        fields+=optionalPatientField+
+        fields+=optionalPatientField+optionalCaseField+
           '<label class="hdp154-label">Art der Einwilligung</label><input class="hdp154-field" name="consentType" maxlength="80" value="'+val('consentType')+'" placeholder="z. B. Datenweitergabe">'+
           '<label class="hdp154-label">Umfang / Thema *</label><textarea class="hdp154-field" name="scope" rows="2" maxlength="300" required '+(consentLocked?'readonly':'')+'>'+val('scope')+'</textarea>'+
           '<div class="hdp154-grid"><div><label class="hdp154-label">Dokumentationsstatus</label><select class="hdp154-field" name="status" '+(consentLocked?'disabled':'')+'>'+consentStatusOptions+'</select></div><div><label class="hdp154-label">Verantwortliche Stelle / Person</label><input class="hdp154-field" name="issuer" maxlength="160" value="'+val('issuer')+'" '+(consentLocked?'readonly':'')+'></div></div>'+
@@ -809,6 +811,9 @@
             if(protectedConsent&&(protectedConsent.status==='Erteilt'||protectedConsent.status==='Widerrufen')){
               notify('Erteilte oder widerrufene Einwilligungsnachweise können nicht gelöscht werden.','error');return;
             }
+          }
+          if(type==='cases'&&DATA_CATEGORIES.some(function(category){return category!=='cases'&&data[category].some(function(item){return item.caseId===id;});})){
+            notify('Dieser Behandlungsfall wird noch von Dokumenten, Einwilligungen oder Überweisungsnotizen verwendet. Verknüpfungen zuerst neu zuordnen.','error');return;
           }
           if(type==='patients'&&DATA_CATEGORIES.some(function(category){return category!=='patients'&&data[category].some(function(item){return item.patientId===id;});})){
             notify('Dieser Patient ist noch mit einem verknüpften Arztbuch-Eintrag verbunden. Entferne oder ordne die verknüpften Einträge zuerst neu zu.','error');return;
