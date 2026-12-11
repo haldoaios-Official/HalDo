@@ -1,0 +1,37 @@
+name: Validate HalDo Anatomy Landmark Evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'models/PELVIS_LANDMARK_*.md'
+      - 'scripts/validate-anatomy-landmark-*.mjs'
+      - 'scripts/test-anatomy-landmark-*.mjs'
+      - '.github/workflows/test-anatomy-landmark-evidence.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'models/PELVIS_LANDMARK_*.md'
+      - 'scripts/validate-anatomy-landmark-*.mjs'
+      - 'scripts/test-anatomy-landmark-*.mjs'
+      - '.github/workflows/test-anatomy-landmark-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  landmark-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check validator syntax
+        run: |
+          node --check scripts/validate-anatomy-landmark-export.mjs
+          node --check scripts/validate-anatomy-landmark-review.mjs
+      - name: Reject fabricated or unreviewed landmark exports
+        run: node scripts/test-anatomy-landmark-export-validator.mjs
+      - name: Reject unsupported expert reviews and premature approvals
+        run: node scripts/test-anatomy-landmark-review-validator.mjs
