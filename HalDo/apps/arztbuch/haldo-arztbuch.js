@@ -144,8 +144,8 @@
             typeof item.createdAt!=='string'||!item.createdAt.trim()||item.createdAt.length>40)return false;
           if(ids[item.id])return false;
           ids[item.id]=true;
-          for(var d=0;d<7;d++){
-            var dateKey=['date','start','end','birthDate','validUntil','revokedAt','nextDue'][d];
+          for(var d=0;d<9;d++){
+            var dateKey=['date','start','end','birthDate','validUntil','revokedAt','nextDue','grantDate','expiresAt'][d];
             if(item[dateKey]&&!/^\d{4}-\d{2}-\d{2}$/.test(item[dateKey]))return false;
           }
         }
@@ -168,6 +168,7 @@
       for(var r=0;r<value.referrals.length;r++){
         var referral=value.referrals[r];
         if(typeof referral.patientId!=='string'||!patientIds[referral.patientId])return false;
+        if(referral.caseId){var referralCase=value.cases.find(function(item){return item.id===referral.caseId;});if(!referralCase||referralCase.patientId!==referral.patientId)return false;}
       }
       var optionalLinkedCategories=['documents','consents','vaccinations'];
       for(var ol=0;ol<optionalLinkedCategories.length;ol++){
@@ -769,9 +770,46 @@
           var blob=new Blob([JSON.stringify(vault,null,2)],{type:'application/json'});
           var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='haldo-arztbuch-verschluesselte-sicherung.json';document.body.appendChild(a);a.click();a.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1500);notify('Verschlüsselte Sicherung exportiert.','success');return;
         }
+        if(b.dataset.abDocDownload){
+          var documentRecord=data.documents.find(function(item){return item.id===b.dataset.abDocDownload;});
+          if(!documentRecord){notify('Dokumentdatensatz nicht gefunden.','error');return;}
+          downloadMedicalDocument(documentRecord);return;
+        }
+        if(b.dataset.abPrint){
+          var printType=b.dataset.abType,printRecord=data[printType]&&data[printType].find(function(item){return item.id===b.dataset.abPrint;});
+          if(!printRecord||['documents','referrals','consents'].indexOf(printType)<0){notify('Druckdatensatz nicht gefunden.','error');return;}
+          downloadPrintView(printRecord,printType);return;
+        }
+        if(b.dataset.abRevoke){
+          var consentIndex=data.consents.findIndex(function(item){return item.id===b.dataset.abRevoke;});
+          if(consentIndex<0||data.consents[consentIndex].status!=='Erteilt'){
+            notify('Nur eine als erteilt dokumentierte Einwilligung kann hier widerrufen werden.','error');return;
+          }
+          var consentBefore=Object.assign({},data.consents[consentIndex]);
+          var revocationReason=window.prompt('Widerrufsgrund dokumentieren (erforderlich):','');
+          if(revocationReason===null)return;
+          revocationReason=String(revocationReason).trim();
+          if(!revocationReason||revocationReason.length>1000){notify('Bitte einen Widerrufsgrund mit 1 bis 1000 Zeichen eingeben.','error');return;}
+          if(!window.confirm('Widerruf am '+dateText(new Date().toISOString().slice(0,10))+' dauerhaft dokumentieren? Der Status kann nicht zurückgesetzt werden.'))return;
+          var revokedConsent=Object.assign({},consentBefore,{
+            status:'Widerrufen',
+            revokedAt:new Date().toISOString().slice(0,10),
+            revocationReason:revocationReason,
+            grantedBy:consentBefore.grantedBy||consentBefore.issuer||'Altbestand – nicht separat erfasst',
+            grantDate:consentBefore.grantDate||consentBefore.date||''
+          });
+          persistRecord('consents',revokedConsent,consentIndex,consentBefore,root,'Widerruf verschlüsselt dokumentiert. Der Eintrag bleibt gesperrt.');
+          return;
+        }
         if(b.dataset.abDelete){
           var type=b.dataset.abType,id=b.dataset.abDelete;
           if(!data||!Array.isArray(data[type]))return;
+          if(type==='consents'){
+            var protectedConsent=data.consents.find(function(item){return item.id===id;});
+            if(protectedConsent&&(protectedConsent.status==='Erteilt'||protectedConsent.status==='Widerrufen')){
+              notify('Erteilte oder widerrufene Einwilligungsnachweise können nicht gelöscht werden.','error');return;
+            }
+          }
           if(type==='patients'&&DATA_CATEGORIES.some(function(category){return category!=='patients'&&data[category].some(function(item){return item.patientId===id;});})){
             notify('Dieser Patient ist noch mit einem verknüpften Arztbuch-Eintrag verbunden. Entferne oder ordne die verknüpften Einträge zuerst neu zu.','error');return;
           }
