@@ -155,7 +155,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 247273
+      "size": 251504
     },
     {
       "path": "HalDo/apps/arztbuch/README.md",
@@ -5552,7 +5552,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 103161
+      "size": 104555
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6504,7 +6504,7 @@
       "type": "Markdown",
       "area": "HalDo-Anatomie und Medizinplanung",
       "status": "documentation",
-      "size": 15314
+      "size": 16009
     }
   ]
 }
