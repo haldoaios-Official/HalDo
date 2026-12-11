@@ -109,7 +109,7 @@
       "name": "Job-Suche",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.JobSearch =",
-      "sourceLine": 9722,
+      "sourceLine": 9743,
       "classification": "link-directory",
       "launcher": "Inline-Launcher zu externen Jobportalen",
       "finding": "Öffnet externe Jobportale. Es gibt keine integrierte Suche, Suchfilter, gespeicherten Treffer oder Bewerbungsstatus-Verknüpfung.",
