@@ -58,10 +58,10 @@ try {
   const welcome = page.locator('#haldo-v161-welcome .h161-button');
   await welcome.waitFor({state:'visible',timeout:5000});
   await welcome.click();
-  await page.waitForFunction(() => {
-    const overlay = document.getElementById('haldo-v161-welcome');
-    return !overlay || getComputedStyle(overlay).opacity === '0';
-  }, null, {timeout:10000});
+  // Wait for the shared welcome wrapper to finish its real close lifecycle.
+  // Other HalDo browser regressions use the same detached-state contract;
+  // an exact computed opacity string can be animation/browser dependent.
+  await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
 
   await page.evaluate(() => {
     const app = window.HalDo.Registry.featured.find((entry) => entry.id === 'anatomy');
