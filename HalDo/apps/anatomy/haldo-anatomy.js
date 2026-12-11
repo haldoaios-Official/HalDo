@@ -242,7 +242,7 @@ const sourceSpaceRegions={
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
-        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Der vollständige Anatomieumfang ist noch nicht integriert">Teilansicht · ${modelPaths.length} Knochenmodelle</span></div>
+        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Der sichtbare Bestand richtet sich nach dem geladenen Einzelmodell oder den geprüften Human-Atlas-Quellsystemen; Baby-/Kinderprofile sind noch nicht verfügbar.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>
         <div class="hdx-tabs">
           <button class="hdx-tab active" data-arzt-tab="overview">Übersicht</button>
           <button class="hdx-tab" data-arzt-tab="anatomy">3D-Anatomie</button>
@@ -459,6 +459,8 @@ const sourceSpaceRegions={
           '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-anatomy-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}',
           '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-field,.hdx-workspace-info>[data-atlas-structure-tools] .hdx-btn{width:100%;min-width:0}',
           '.hdx-workspace-info [data-atlas-structure-list]{max-height:260px;overflow:auto}',
+          '.hdx-layer-label{display:flex;align-items:center;gap:7px;min-width:0}',
+          '.hdx-system-color-dot{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor;border:1px solid rgba(255,255,255,.28)}',
           '.hdx-workspace-layout [hidden]{display:none!important}',
           '@container (max-width:980px){.hdx-workspace-layout{grid-template-columns:minmax(185px,205px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hdx-workspace-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px}.hdx-workspace-info>h3{grid-column:1/-1}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:145px}.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr)}.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(185px,205px) minmax(0,1fr)}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage tools" "info info"}}',
           '@container (max-width:720px){.hdx-workspace-layout,.hdx-workspace-layout.tools-collapsed,.hdx-workspace-layout.info-collapsed,.hdx-workspace-layout.tools-collapsed.info-collapsed{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hdx-workspace-stage{min-height:320px}.hdx-workspace-tools{max-height:270px}.hdx-workspace-info{display:flex;max-height:270px}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:220px}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage" "info" "tools"}.hdx-workspace-rail-toggle{min-height:66px}}',
@@ -499,7 +501,7 @@ const sourceSpaceRegions={
         }
         const palette=document.createElement('label');
         palette.className='hdx-anatomy-palette hdx-workspace-card';
-        palette.innerHTML='<span>Farbansicht der geladenen Human-Atlas-Layer</span><select data-hdx-anatomy-palette aria-label="Farbpalette der geladenen anatomischen Quell-Layer"><option value="system">Organsysteme · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="neutral">Neutral · ursprüngliche HalDo-Darstellung</option></select><p>Die Farbprofile ändern nur die von HalDo erzeugten Anzeigematerialien, nicht die Quelldateien, Meshes oder Koordinaten. Eigene GLB-Materialien bleiben unverändert.</p>';
+        palette.innerHTML='<span>Farbansicht der geladenen Human-Atlas-Layer</span><select data-hdx-anatomy-palette aria-label="Farbpalette der geladenen anatomischen Quell-Layer"><option value="system">Organsysteme · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="neutral">Neutral · ursprüngliche HalDo-Darstellung</option></select><p>Arterien: Rot · Venen: Blau · Muskulatur: Rosa · Nerven: Gold · Lymphgefäße: Grün · Skelett: Elfenbein · Haut: Hauttöne. Die Profile ändern nur HalDo-Anzeigematerialien, nie Quelldateien, Meshes oder Koordinaten.</p>';
         tools.appendChild(palette);
 
         if(topBars[2])tools.appendChild(topBars[2]);
@@ -848,7 +850,9 @@ const sourceSpaceRegions={
         panel.hidden=layers.length===0;
         list.innerHTML=layers.map(([system,layer])=>{
           const label=system.replace(/-/g,' ');
-          return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
+          const numericColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
+          const colorHex='#'+numericColor.toString(16).padStart(6,'0');
+          return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
         }).join('');
         if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+' · gemeinsamer Quellstand: '+(state?.atlasSourceFrameKey||'nicht bestimmt')+'.';
         const layerRoot=atlasLayerStateElement();
