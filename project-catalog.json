@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "25ecab05831d39607322ae38fdda072dbd11a976",
+    "commit": "cddbf68c19996b37a4d068a50ac937d1fc443270",
     "ref": "main"
   },
-  "fileCount": 926,
+  "fileCount": 927,
   "statusCounts": {
     "quality-tooling": 101,
-    "documentation": 55,
+    "documentation": 56,
     "loaded-in-shell": 21,
     "repository-source": 173,
     "standalone-entry": 23,
@@ -155,7 +155,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 230458
+      "size": 239969
     },
     {
       "path": "HalDo/apps/arztbuch/README.md",
@@ -5552,7 +5552,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 98475
+      "size": 101243
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6498,6 +6498,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 28231
+    },
+    {
+      "path": "docs/HALDO_ANATOMY_WORKSPACE_HEALTH_AI_PLAN_2026-12-11.md",
+      "type": "Markdown",
+      "area": "HalDo-Anatomie und Medizinplanung",
+      "status": "documentation",
+      "size": 14299
     }
   ]
 }
