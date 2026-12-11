@@ -25,6 +25,11 @@ on:
       - 'scripts/audit-human-atlas-chunks.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/test-anatomy-source-space-region.mjs'
       - '.github/workflows/test-human-atlas-contract.yml'
   workflow_dispatch:
 
