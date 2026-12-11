@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'haldo-az-product-catalog.json'),'utf8'));
+const productDoc=fs.readFileSync(path.join(root,'docs/HALDO_AZ_PRODUCT_CATALOG.md'),'utf8');
 assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
@@ -36,6 +37,15 @@ assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
+const sectionStart=productDoc.indexOf('## 7. Offene 41 A–Z-Plan-IDs');
+const sectionEnd=productDoc.indexOf('\n## 8.',sectionStart);
+assert.ok(sectionStart>=0&&sectionEnd>sectionStart,'Markdown must contain the current 41-ID unresolved section.');
+const openSection=productDoc.slice(sectionStart,sectionEnd);
+const documentedUnresolved=[...openSection.matchAll(/^\| \`([^\`]+)\` \|/gm)].map(match=>match[1]);
+assert.deepEqual(documentedUnresolved,unresolved,'Markdown unresolved IDs must exactly match the canonical JSON list in order.');
+assert.ok(productDoc.includes('| \`fitness\` | HalDo Fitness Pro | D |'), 'Fitness must appear as a registered module, not an unresolved plan.');
+assert.ok(productDoc.includes('| \`api-tester\` | HalDo API Tester Pro | Z |'), 'API Tester must remain registered, not an unresolved plan.');
+assert.ok(productDoc.includes('93 Registry-Apps')&&productDoc.includes('41** offene Plan-IDs'));
 assert.equal(registryIds.filter(id=>id==='api-tester').length,1,'The existing API Tester must be registered exactly once.');
 const zCategory=catalog.categories.find(c=>c.code==='Z');
 const dCategory=catalog.categories.find(c=>c.code==='D');
@@ -70,5 +80,5 @@ for(const category of catalog.categories){
   for(const app of category.registeredApps)assert.ok(registryIds.includes(app.id));
   for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
 }
-console.log('HalDo A-Z product catalog: PASS');
+console.log('HalDo A-Z product catalog and Markdown/JSON unresolved-ID agreement: PASS');
 console.log('26 categories / 375 planned slots / 93 runtime app IDs / 134 unique category mappings / 41 unresolved plans / 241 unspecified slots.');
