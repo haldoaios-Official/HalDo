@@ -123,14 +123,52 @@ try {
     'The two side panels must be swappable.');
   await assembledRoot.locator('[data-hsa-swap-panels]').click();
   await assembledRoot.locator('[data-hsa-toggle-tools]').click();
-  assert.match(await workspace.getAttribute('class') || /$a/,/hsa-tools-collapsed/,
+  assert.match(await workspace.getAttribute('class') || '',/hsa-tools-collapsed/,
     'The tool rail must collapse independently of the 3D stage.');
   await assembledRoot.locator('[data-hsa-toggle-tools]').click();
   await assembledRoot.locator('[data-hsa-toggle-info]').click();
-  assert.match(await workspace.getAttribute('class') || /$a/,/hsa-info-collapsed/,
+  assert.match(await workspace.getAttribute('class') || '',/hsa-info-collapsed/,
     'The information rail must collapse independently of the 3D stage.');
   await assembledRoot.locator('[data-hsa-toggle-info]').click();
   console.log('PASS Responsive anatomy workspace: wide center canvas, side-docked tools/info, swappable and independently collapsible rails.');
+
+  // The Anatomy assistant must call the shared HalDo Voice Hub and attach
+  // selected-structure context; use a deterministic fake response, not a live
+  // backend or network request, for this browser contract.
+  await page.evaluate(() => {
+    const hub = window.HalDo && window.HalDo.VoiceHub;
+    if (!hub || typeof hub.process !== 'function') {
+      throw new Error('The shared HalDo Voice Hub is not available in the main shell.');
+    }
+    window.__haldoOriginalVoiceProcess = hub.process;
+    window.__haldoAnatomyVoiceProbe = [];
+    hub.process = async prompt => {
+      window.__haldoAnatomyVoiceProbe.push(String(prompt));
+      return 'Chromium-Testantwort: Anatomie-Assistent verbunden.';
+    };
+  });
+  const aiInput = assembledRoot.locator('[data-hsa-ai-input]');
+  await aiInput.fill('Erkläre die ausgewählte Struktur.');
+  await assembledRoot.locator('[data-hsa-ai-send]').click();
+  await assembledRoot.locator('.hsa-ai-log').getByText(
+    'Chromium-Testantwort: Anatomie-Assistent verbunden.'
+  ).waitFor({state:'visible',timeout:10000});
+  const aiProbe = await page.evaluate(() => ({
+    calls:window.__haldoAnatomyVoiceProbe || [],
+    status:document.querySelector('.hsa-ai-status')?.textContent || ''
+  }));
+  assert.equal(aiProbe.calls.length,1,'The Anatomy assistant must submit one request through the shared Voice Hub.');
+  assert.match(aiProbe.calls[0],/HalDo AI Anatomie-Assistent/);
+  assert.match(aiProbe.calls[0],/Aktiver Anatomie-Kontext:/);
+  assert.match(aiProbe.calls[0],/Neue Nutzerfrage: Erkläre die ausgewählte Struktur\./);
+  await page.evaluate(() => {
+    if (window.HalDo?.VoiceHub && window.__haldoOriginalVoiceProcess) {
+      window.HalDo.VoiceHub.process = window.__haldoOriginalVoiceProcess;
+    }
+    delete window.__haldoOriginalVoiceProcess;
+  });
+  console.log('PASS Anatomy assistant sends selected-structure context through the shared HalDo Voice Hub.');
+
 
   const coverageNotice = await assembledRoot.locator('.hsa-disclaimer').innerText();
   assert.match(coverageNotice, /keine vollständige Haut-, Muskel-, Organ-/,
