@@ -40,3 +40,39 @@ Das originale Foto wird nicht überschrieben oder durch ein künstlich neu erzeu
 ## Nachweis
 
 `scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die sieben Stilumschaltungen, die messbare Leistenhöhe, das Speichern der Auswahl, das Positionieren und Maximieren von Fenstern rechts neben der sichtbaren Desktop-Seitenleiste, die Nutzung des Originalporträts sowie das Layout bei 390 px Viewportbreite. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
+
+
+## Individuelle Darstellung pro App
+
+Zusätzlich zum globalen Display & Design Studio besitzt jetzt jedes reguläre HalDo-App-Fenster (`.window` und `.win-pro`) eine eigene Schaltfläche **⚙ Darstellung dieser App anpassen** in der Titelleiste. Die Funktion verwendet dieselbe Experience-Engine und erzeugt keinen zweiten Fenstermanager oder eine getrennte Theme-Engine.
+
+Für jedes App-Fenster lassen sich unabhängig voneinander wählen:
+
+- **Oberflächenstil:** Systemstandard oder einer der sieben vorhandenen Stile – Kosmos Glass, Aurora Hologramm, Studio Pro, Golden Angel, Cyborg Neon, Minimal Focus und Light Professional.
+- **Abstände und Dichte:** Systemstandard, Kompakt oder Komfortabel.
+- **Fenstergröße:** Systemstandard, Großes Arbeitsfenster, Ausgewogen oder Maximaler Arbeitsbereich.
+
+Die Werte werden im bestehenden Schlüssel `haldo_experience_system_v1` lokal unter `appOverrides` gespeichert. Vorrangig wird die App-ID aus dem Fenster bzw. der vorhandenen Registry verwendet. Bei Fenstern ohne explizite App-ID dient der normalisierte Fenstertitel als stabiler Ersatzschlüssel. Öffnet der Nutzer dieselbe App erneut, wird deren gespeicherte Auswahl wieder angewendet. Andere App-Fenster bleiben unverändert.
+
+**Systemstandard übernehmen** entfernt nur den jeweiligen App-Override und lässt diese Einstellung wieder vom globalen Display Studio erben. **Zurücksetzen** entfernt alle drei Overrides der ausgewählten App. Ein fehlgeschlagener Speichervorgang wird gemeldet; die vorherige Auswahl bleibt aktiv.
+
+Die gemeinsame Funktion steuert die Fensteroberfläche, Fenstergröße und Abstände. Sie baut nicht automatisch jede interne App-Oberfläche neu auf und ersetzt keine app-spezifischen Arbeitsbereiche. Anatomie, Musikstudio, Videoeditor oder andere Apps können weiterhin eigene fachliche Bedienfelder besitzen.
+
+Für Apps, die beim Öffnen eine eindeutige App-ID übergeben können, steht zusätzlich die API bereit:
+
+```js
+HalDo.Experience.bindWindow(windowId, "anatomy");
+HalDo.Experience.setAppSettings("anatomy", {
+  style: "gold",
+  density: "compact",
+  windowFill: "focus"
+});
+HalDo.Experience.getAppSettings("anatomy");
+HalDo.Experience.resetAppSettings("anatomy");
+```
+
+Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`.
+
+## Zusätzlicher Browsernachweis
+
+Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit unterschiedlichen Einstellungen, die Unabhängigkeit vom globalen Stil, persistente Wiederherstellung beim erneuten Öffnen derselben App, die messbare Dichte und Fenstergröße sowie das Zurücksetzen auf den Systemstandard. Die übrigen Tests für Display Studio, Avatar, Fenster-Maximierung, Resize-Griffe und mobile Viewports bleiben bestehen.
