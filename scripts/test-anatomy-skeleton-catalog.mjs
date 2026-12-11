@@ -22,6 +22,41 @@ assert.match(catalog.source.attributionSource,/anatomytool\.org\/open3dmodel-cre
 assert.match(catalog.source.licenseUrl,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
 assert.match(catalog.source.embeddedMetadataNote,/does not resolve/);
 assert.match(catalog.source.metadataSourceSha256,/^[a-f0-9]{64}$/);
+
+const pelvisSources=[
+ {id:'left_coxal',path:'./models/adult_male/left_coxal.glb',bytes:10264,fileSha:'6174d3c4ecab542eb42f4e592d0b3f787cc853c5'},
+ {id:'right_coxal',path:'./models/adult_male/right_coxal.glb',bytes:10248,fileSha:'09f98d17cda56e589b6bc0af65699cb15f7d1b4e'},
+ {id:'sacrum',path:'./models/adult_male/sacrum.glb',bytes:23036,fileSha:'9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f'},
+ {id:'coccyx',path:'./models/adult_male/coccyx.glb',bytes:5104,fileSha:'33f39f67b3b465d124801123fbe77dd6490797c0'}
+];
+for(const expected of pelvisSources){
+ const entry=catalog.entries.find(x=>x.id===expected.id);
+ assert.ok(entry,'Pelvis preview source is present in the 179-part catalog: '+expected.id);
+ assert.equal(entry.path,expected.path,'Pinned source path for '+expected.id);
+ assert.equal(entry.bytes,expected.bytes,'Pinned source byte size for '+expected.id);
+ assert.equal(entry.fileSha,expected.fileSha,'Pinned Git blob identity for '+expected.id);
+ const bytes=readFileSync(new URL('../'+expected.path.replace(/^\.\//,''),import.meta.url));
+ assert.equal(bytes.length,expected.bytes,'Actual GLB file size for '+expected.id);
+ assert.equal(bytes.toString('ascii',0,4),'glTF','GLB magic for '+expected.id);
+ assert.equal(bytes.readUInt32LE(4),2,'GLB version for '+expected.id);
+ assert.equal(bytes.readUInt32LE(8),bytes.length,'GLB declared file length for '+expected.id);
+ assert.equal(bytes.readUInt32LE(16),0x4e4f534a,'First GLB chunk must be JSON for '+expected.id);
+ const jsonLength=bytes.readUInt32LE(12);
+ const json=JSON.parse(bytes.toString('utf8',20,20+jsonLength));
+ const rootNode=(json.nodes||[]).find(node=>node.extras&&node.extras.bone_id===expected.id);
+ assert.ok(rootNode,'GLB root provenance metadata for '+expected.id);
+ assert.equal(rootNode.extras.mirrored_from_right,expected.id==='left_coxal','Mirror provenance flag for '+expected.id);
+ if(expected.id==='left_coxal'){
+  const mirroredNode=(json.nodes||[]).find(node=>node.name==='Hip bone.r');
+  assert.ok(mirroredNode,'Mirror source node is named in the original GLB.');
+  assert.deepEqual(mirroredNode.scale,[-1,1,1],'Original left-hip GLB uses its own source mirror transform.');
+  assert.equal(rootNode.extras.bone_id,'left_coxal');
+ }else{
+  const child=(json.nodes||[]).find(node=>node.name==='Hip bone.r'||node.name==='Sacrum'||node.name==='Coccyx');
+  assert.ok(child,'Expected named source node exists: '+expected.id);
+  assert.notDeepEqual(child.scale,[-1,1,1],'Only the left coxal source is identified as mirror-derived.');
+ }
+}
 assert.match(catalog.source.modifications,/mirrored/i);
 
 const expectedRegions=['skull','spine','thorax','shoulder','arm','hand','pelvis','leg','foot'];
@@ -42,6 +77,11 @@ assert.match(runtime,/state\.regionGroups\[entry\.region\]\.add\(gltf\.scene\)/,
  'Body-frame bone scenes must be assembled without changing their source transforms.');
 assert.match(runtime,/state\.localSkullGroup\.add\(gltf\.scene\)/,'The skull GLB must remain in a separate source-frame group.');
 assert.match(runtime,/data-hsa-local-skull/,'The viewer must expose an explicit control for the unregistered skull source frame.');
+assert.match(runtime,/data-hsa-local-pelvis/,'The viewer must expose an explicit control for the four unregistered pelvis source files.');
+assert.match(runtime,/localPelvisGroup/,'The four pelvis sources must use a separate scene group.');
+assert.match(runtime,/state\.localPelvisGroup\.add\(gltf\.scene\)/,'Each original pelvis GLB scene must be added without editing its local mesh transforms.');
+assert.match(runtime,/hsaPelvisSourceTransformSignature/,'The viewer must expose the preserved original pelvis transform signature to its browser regression.');
+assert.match(runtime,/KEINE ANATOMISCHE FREIGABE/,'The isolated pelvis preview must explicitly remain unapproved.');
 assert.match(runtime,/roots=\[state\.localSkullGroup\]/,'Camera fitting must isolate the selected local source frame rather than combine coordinate spaces.');
 assert.match(runtime,/Keine geschätzte Transformation wurde angewendet/,'The viewer must disclose that no guessed skull transform is applied.');
 assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/,
