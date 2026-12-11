@@ -694,7 +694,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20648
+      "size": 20650
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1023,7 +1023,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27483
+      "size": 27485
     },
     {
       "path": "haldo-az-product-catalog.json",
