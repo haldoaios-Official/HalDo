@@ -1,0 +1,295 @@
+{
+  "format": "haldo-human-atlas-chunk-integrity-v1",
+  "source": {
+    "repository": "slorksmo/Human-Atlas",
+    "revision": "5bb5713aab18d7fe9380c3339eb09f173491ea06"
+  },
+  "generatedFrom": "GitHub Actions run 4 / job 145330561109; raw and gzip bytes downloaded from pinned source revision",
+  "verification": {
+    "rawChunkCount": 30,
+    "gzipChunkCount": 30,
+    "gzipExpandedByteIdenticalToRaw": true,
+    "rawTotalBytes": 118300992,
+    "gzipTotalBytes": 70039911
+  },
+  "editions": {
+    "male": {
+      "chunks": [
+        {
+          "index": 0,
+          "rawPath": "public/models/body-0.bin",
+          "rawBytes": 4019496,
+          "rawSha256": "b33b2b5aac20f35fbf6871f916607bf3c4d386321c8c0fdadcca6b5d24e3641e",
+          "gzipPath": "public/models/body-0.bin.gz",
+          "gzipBytes": 2283403,
+          "gzipSha256": "e29311da1302fa5f5d42a886e18aaac07e4932d8e98a0d74f616139cc27ed4c0"
+        },
+        {
+          "index": 1,
+          "rawPath": "public/models/body-1.bin",
+          "rawBytes": 4526484,
+          "rawSha256": "aa077a4675f0d0dd3c9b0af39dc8cf6bcb348c3bf7d283478d4206ce30a5a0de",
+          "gzipPath": "public/models/body-1.bin.gz",
+          "gzipBytes": 2352031,
+          "gzipSha256": "836415b35edec2e876f55183cb2a720b8ef695ff36ac857210bed54653193e32"
+        },
+        {
+          "index": 2,
+          "rawPath": "public/models/body-2.bin",
+          "rawBytes": 4438056,
+          "rawSha256": "4b3acfc35b91e4427eaca0e3be897d33f144354342ae0e52a2328b582ca8bdbe",
+          "gzipPath": "public/models/body-2.bin.gz",
+          "gzipBytes": 2385721,
+          "gzipSha256": "8bc4e3b6b03b9d243c9ad9c6c165f21413394e08b2c3f5bee18d02bf5fdfc60d"
+        },
+        {
+          "index": 3,
+          "rawPath": "public/models/body-3.bin",
+          "rawBytes": 4041436,
+          "rawSha256": "6febb76b50423331f66802a63bb43f04f99ce08129837015910eed43d0719268",
+          "gzipPath": "public/models/body-3.bin.gz",
+          "gzipBytes": 2136521,
+          "gzipSha256": "bba2f03960de391357f1cfcb69b2a452288e73a88c1b0165b48a89f56d2bf1f5"
+        },
+        {
+          "index": 4,
+          "rawPath": "public/models/body-4.bin",
+          "rawBytes": 4020544,
+          "rawSha256": "0509e6c996fe5b935ace770a5dbf2d83a474330b7e541a844052a080bbf814bb",
+          "gzipPath": "public/models/body-4.bin.gz",
+          "gzipBytes": 2141029,
+          "gzipSha256": "31087e6fe6513af7f53908362a25a9b2e49ab13b7f6a192cee0d38585342690f"
+        },
+        {
+          "index": 5,
+          "rawPath": "public/models/body-5.bin",
+          "rawBytes": 4022564,
+          "rawSha256": "32a967198ffed45839968228898f3d246c67f86fb26892c3ae270be30e2f1149",
+          "gzipPath": "public/models/body-5.bin.gz",
+          "gzipBytes": 2190065,
+          "gzipSha256": "2375883a17fdf15f8b44ebd89b5fb217c73217b547f2cb349a396fb4702121e9"
+        },
+        {
+          "index": 6,
+          "rawPath": "public/models/body-6.bin",
+          "rawBytes": 4035584,
+          "rawSha256": "1c98dae807210cc51a4abc806134727c9544155cad0cc328cf2e1ae1f954d3ff",
+          "gzipPath": "public/models/body-6.bin.gz",
+          "gzipBytes": 2398490,
+          "gzipSha256": "cdd261b2318a213e41ba0c4f593cad990cbbcd2447b44e8f86d7399ec4e10b51"
+        },
+        {
+          "index": 7,
+          "rawPath": "public/models/body-7.bin",
+          "rawBytes": 4006940,
+          "rawSha256": "06340f48478eb989cec117a558290c0cd54eeead9641b565cbb8aab255b4e56b",
+          "gzipPath": "public/models/body-7.bin.gz",
+          "gzipBytes": 2399492,
+          "gzipSha256": "02999d36d505d997d75c6fdbe9208ed41f309bdb83a410dcab055ee5a0ceadc9"
+        },
+        {
+          "index": 8,
+          "rawPath": "public/models/body-8.bin",
+          "rawBytes": 4028452,
+          "rawSha256": "18beacfdeadc8ad483d692672aae165f4323704cd7a9bfcbebbd703f5e268e25",
+          "gzipPath": "public/models/body-8.bin.gz",
+          "gzipBytes": 2394239,
+          "gzipSha256": "2dcaf48b29d945b9c38adff810e28dd21da3963d416f2fd2a243af16e3fdb6dd"
+        },
+        {
+          "index": 9,
+          "rawPath": "public/models/body-9.bin",
+          "rawBytes": 4018260,
+          "rawSha256": "0aa8aa09a379a2d759872659a2ef68fc4510ee37e435c4ebc63ee679722a4547",
+          "gzipPath": "public/models/body-9.bin.gz",
+          "gzipBytes": 2287683,
+          "gzipSha256": "6cd49b1a5468815cd4ca8d8dd7b1647a0cf338b0fa3361cfbe984e2a69861870"
+        },
+        {
+          "index": 10,
+          "rawPath": "public/models/body-10.bin",
+          "rawBytes": 4046108,
+          "rawSha256": "4a959d998acd35cf88518a0f2f8ab99b42d9f69c7ce0d6a814df315eeac807ac",
+          "gzipPath": "public/models/body-10.bin.gz",
+          "gzipBytes": 2294100,
+          "gzipSha256": "9d99c2eada1ab94e0a9c26757aa7f14428d2ea4a2548d6d1fe60c0711ee3c942"
+        },
+        {
+          "index": 11,
+          "rawPath": "public/models/body-11.bin",
+          "rawBytes": 4037528,
+          "rawSha256": "e8c1afe7f30fe710ad164ec9cd2287a32881606e7eb590af47d76b3f84405027",
+          "gzipPath": "public/models/body-11.bin.gz",
+          "gzipBytes": 2341927,
+          "gzipSha256": "d6db6a8801473c0caf4054db48f065000d78cf104f331cb040d2f7ab654108dd"
+        },
+        {
+          "index": 12,
+          "rawPath": "public/models/body-12.bin",
+          "rawBytes": 4000292,
+          "rawSha256": "61a6c8da89bb20df50c575964ac81aa4090eabfc2cb27ad2155aea325f31c6c0",
+          "gzipPath": "public/models/body-12.bin.gz",
+          "gzipBytes": 2301811,
+          "gzipSha256": "8450931fd0a984778d50982324d9de98ce433977e0d3bf262aca9d0088226374"
+        },
+        {
+          "index": 13,
+          "rawPath": "public/models/body-13.bin",
+          "rawBytes": 4004548,
+          "rawSha256": "4c51b6be85d5b705d2b52b79b9ad1cdae0b65ad03c9402a2f2673c7633fd94f3",
+          "gzipPath": "public/models/body-13.bin.gz",
+          "gzipBytes": 2208364,
+          "gzipSha256": "43a63dc4cdd38c20a0dc3b21e23a631fb7e5a596464348105e12b9be27ed7956"
+        },
+        {
+          "index": 14,
+          "rawPath": "public/models/body-14.bin",
+          "rawBytes": 2300452,
+          "rawSha256": "58604526a0cd9e7dca4d8587cd9a42f9dd03ec6c4ebbc22a9bf017b31246f7e7",
+          "gzipPath": "public/models/body-14.bin.gz",
+          "gzipBytes": 1351809,
+          "gzipSha256": "5b6436341e82eaf1ae37ac6970e909991d5279711aa6ca3fcd244449db921681"
+        }
+      ]
+    },
+    "female": {
+      "chunks": [
+        {
+          "index": 0,
+          "rawPath": "public/models/female-0.bin",
+          "rawBytes": 4330984,
+          "rawSha256": "e8af32ae3ec8c9def7066cc500a9c76c3fedaa29555ba10829342e66844604c2",
+          "gzipPath": "public/models/female-0.bin.gz",
+          "gzipBytes": 2573803,
+          "gzipSha256": "d6a62cac798f37fef4ee7324941e7c8f7aac930f8cd20b07481b63848e34100f"
+        },
+        {
+          "index": 1,
+          "rawPath": "public/models/female-1.bin",
+          "rawBytes": 4009704,
+          "rawSha256": "b011f5a94aba5984b817b03e04f4affc2a67d5bfa29b6ea16da2e1d0627597d3",
+          "gzipPath": "public/models/female-1.bin.gz",
+          "gzipBytes": 2406776,
+          "gzipSha256": "ac7ae1dcfb785c7be2c13a7271962f19a8594bbe1df4ab96a879fc3cba868f44"
+        },
+        {
+          "index": 2,
+          "rawPath": "public/models/female-2.bin",
+          "rawBytes": 4119952,
+          "rawSha256": "2ff485d5b6f6559eb373bc52fbf23153903812cb02f04c8ec9ba83c0e3509a19",
+          "gzipPath": "public/models/female-2.bin.gz",
+          "gzipBytes": 2715472,
+          "gzipSha256": "fc5e7aae98d73cb9d026e434a85240e52089dcb3fa599943e3a2c49f88e91986"
+        },
+        {
+          "index": 3,
+          "rawPath": "public/models/female-3.bin",
+          "rawBytes": 4028116,
+          "rawSha256": "dd159d50ffa6f9c62638f8cabcae402f27b413d234833021a03e88e05af47879",
+          "gzipPath": "public/models/female-3.bin.gz",
+          "gzipBytes": 2690870,
+          "gzipSha256": "5ac055a60dd1133e6907ec06186d818fe1c54922f438ebea12ec1e28b10f8bec"
+        },
+        {
+          "index": 4,
+          "rawPath": "public/models/female-4.bin",
+          "rawBytes": 4033296,
+          "rawSha256": "1c7e6dfcc7eae6d3d89e812b73ebed7801c7990b63747371fe93d2ad783ac7d8",
+          "gzipPath": "public/models/female-4.bin.gz",
+          "gzipBytes": 2637856,
+          "gzipSha256": "27584c9630aae289f80a2755bfc141947a81e1aee4528e5562235278873cc60d"
+        },
+        {
+          "index": 5,
+          "rawPath": "public/models/female-5.bin",
+          "rawBytes": 4008928,
+          "rawSha256": "fd4b9326ab47af7015aa5dbfccb836718de7fa1b1d464b0aae352b21f8a89f69",
+          "gzipPath": "public/models/female-5.bin.gz",
+          "gzipBytes": 2410138,
+          "gzipSha256": "5cd33bd9cfed62f1ab970fb5e37cfcff01e0ee1ac3ca44c3bd1af6c2c10bee7a"
+        },
+        {
+          "index": 6,
+          "rawPath": "public/models/female-6.bin",
+          "rawBytes": 4299752,
+          "rawSha256": "489475a83233eadd6cbc2d44cd4f74882164ca26eef9c849e2241135ac14f486",
+          "gzipPath": "public/models/female-6.bin.gz",
+          "gzipBytes": 2497369,
+          "gzipSha256": "e5642de9c1546fff0042545091827482f1e3cb3359a5c19713e6fea87fa0051e"
+        },
+        {
+          "index": 7,
+          "rawPath": "public/models/female-7.bin",
+          "rawBytes": 4001800,
+          "rawSha256": "8afb0154250f6fd7d0cd87dc54eee2790d8f96a5e6dd3f40b0168de21f8be8f1",
+          "gzipPath": "public/models/female-7.bin.gz",
+          "gzipBytes": 2374600,
+          "gzipSha256": "9f278f981dc87cc9869d90837148195a3aaa71ddc9aeaba0e749cc147bd15736"
+        },
+        {
+          "index": 8,
+          "rawPath": "public/models/female-8.bin",
+          "rawBytes": 4012776,
+          "rawSha256": "7ef643ef8281955e5a4937968a1aef06e964359d94a8830c0d478c4f5e7f9681",
+          "gzipPath": "public/models/female-8.bin.gz",
+          "gzipBytes": 2422283,
+          "gzipSha256": "ba7f483a7b4cebcb823ca6bbc25cd23ffcbdf23cd3ad813e22c9b608bd4c59ed"
+        },
+        {
+          "index": 9,
+          "rawPath": "public/models/female-9.bin",
+          "rawBytes": 4007916,
+          "rawSha256": "aa6509b052d94dea6fad728cb43c897dc9862ca5f1d1b01f34a8ee253f7cea35",
+          "gzipPath": "public/models/female-9.bin.gz",
+          "gzipBytes": 2441321,
+          "gzipSha256": "5e84b7e67db7c49aa7167bf6daa960381e53bef76a18a85426d2ee4c7669a151"
+        },
+        {
+          "index": 10,
+          "rawPath": "public/models/female-10.bin",
+          "rawBytes": 4057696,
+          "rawSha256": "12eeba43f977110be48ff4ff7eafe1c08c543ba1d6a8eadb7f4d55b0d1b7c544",
+          "gzipPath": "public/models/female-10.bin.gz",
+          "gzipBytes": 2637385,
+          "gzipSha256": "2d2c7523270f889f68e6951adb0f784b0157eaabfd8730cd22f0d76eaa28d31a"
+        },
+        {
+          "index": 11,
+          "rawPath": "public/models/female-11.bin",
+          "rawBytes": 3935364,
+          "rawSha256": "31ab88db6dabb37969c43ff773ac1c78c7fe7d352052eedffb7fe14047b3b5e6",
+          "gzipPath": "public/models/female-11.bin.gz",
+          "gzipBytes": 2318470,
+          "gzipSha256": "3f430321f6c3962d8c18c0385718e005f37451a76782bf631898091c433b4d6e"
+        },
+        {
+          "index": 12,
+          "rawPath": "public/models/female-12.bin",
+          "rawBytes": 3785952,
+          "rawSha256": "31039e139c0428df69a23311669c2f2fcc6becc6d5591b31e1fc4ae44933bbea",
+          "gzipPath": "public/models/female-12.bin.gz",
+          "gzipBytes": 2245044,
+          "gzipSha256": "e6252d18e17547da248c4eb24dba21d6dd2dd483708371a639c20aa762e29253"
+        },
+        {
+          "index": 13,
+          "rawPath": "public/models/female-13.bin",
+          "rawBytes": 4078324,
+          "rawSha256": "668fefeb88b46dc6b652fc176968a165af6c2458af8465ed4e9e3e41c35ff508",
+          "gzipPath": "public/models/female-13.bin.gz",
+          "gzipBytes": 2822368,
+          "gzipSha256": "b1639a6cc6a9f5066681b26550e693f1c0010c1263f0f9b00d78a216bafcb8e8"
+        },
+        {
+          "index": 14,
+          "rawPath": "public/models/female-14.bin",
+          "rawBytes": 2043688,
+          "rawSha256": "857f6e3844fb515c9328be5bba10b437167269b174fc8abc7e8b467e3bcc8b8d",
+          "gzipPath": "public/models/female-14.bin.gz",
+          "gzipBytes": 1379471,
+          "gzipSha256": "f7fe49c1b2d4858e37ef14caa17563f923b57d111f972c4f7c1d0531b8c07d1d"
+        }
+      ]
+    }
+  }
+}
