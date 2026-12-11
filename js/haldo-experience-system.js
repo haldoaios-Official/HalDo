@@ -250,9 +250,13 @@
     var override = getAppOverride(key);
     var styleId = override.style && override.style !== "global" ? override.style : "";
     var tokens = styleId && STYLE_TOKENS[styleId] ? STYLE_TOKENS[styleId] : null;
-    WINDOW_STYLE_PROPERTIES.forEach(function (property) { win.style.removeProperty(property); });
+    if (win.dataset.haldoAppStyleApplied === "true") {
+      WINDOW_STYLE_PROPERTIES.forEach(function (property) { win.style.removeProperty(property); });
+      delete win.dataset.haldoAppStyleApplied;
+    }
     if (tokens) {
       win.dataset.haldoAppStyle = styleId;
+      win.dataset.haldoAppStyleApplied = "true";
       var values = {
         "--haldo-style-accent":tokens.accent,"--haldo-style-surface":tokens.surface,"--haldo-style-chrome":tokens.chrome,
         "--haldo-style-line":tokens.line,"--haldo-style-shadow":tokens.shadow,"--haldo-style-radius":tokens.radius,
