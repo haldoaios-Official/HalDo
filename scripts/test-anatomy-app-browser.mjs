@@ -86,6 +86,52 @@ try {
   await assembledRoot.locator('.hsa-hero strong').filter({
     hasText:'HalDo 3D Anatomie Pro Max Professionell'
   }).waitFor({state:'visible',timeout:10000});
+
+  // The canonical anatomy window must reserve the center for the 3D body and
+  // dock controls/information to the sides rather than consuming a top toolbar.
+  const workspace = assembledRoot.locator('.hsa-layout').first();
+  await workspace.waitFor({state:'visible',timeout:10000});
+  const workspaceGeometry = await workspace.evaluate(element => {
+    const stage = element.querySelector('[data-hsa-stage]');
+    const tools = element.querySelector('.hsa-side');
+    const info = element.querySelector('.hsa-inspector');
+    const rect = node => {
+      const box = node.getBoundingClientRect();
+      return {x:box.x,y:box.y,width:box.width,height:box.height};
+    };
+    return {
+      display:getComputedStyle(element).display,
+      columns:getComputedStyle(element).gridTemplateColumns,
+      stage:rect(stage),
+      tools:rect(tools),
+      info:rect(info),
+      windowWidth:element.closest('.win-pro')?.getBoundingClientRect().width || 0
+    };
+  });
+  assert.equal(workspaceGeometry.display,'grid',
+    'The anatomy workspace must use a responsive grid.');
+  assert.ok(workspaceGeometry.stage.width > 600,
+    'The central 3D stage must receive a wide canvas on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.tools.width >= 200 && workspaceGeometry.info.width >= 220,
+    'The anatomy controls and information must be docked in usable side rails: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.stage.height >= 300,
+    'The 3D stage must retain enough vertical space for the full-body camera view: '+JSON.stringify(workspaceGeometry));
+  assert.equal(await assembledRoot.locator('.hsa-inspector [data-hsa-selected]').count(),1,
+    'The selected-structure information must live in the right information rail.');
+  await assembledRoot.locator('[data-hsa-swap-panels]').click();
+  assert.match(await workspace.getAttribute('class') || /$a/,/hsa-panels-swapped/,
+    'The two side panels must be swappable.');
+  await assembledRoot.locator('[data-hsa-swap-panels]').click();
+  await assembledRoot.locator('[data-hsa-toggle-tools]').click();
+  assert.match(await workspace.getAttribute('class') || /$a/,/hsa-tools-collapsed/,
+    'The tool rail must collapse independently of the 3D stage.');
+  await assembledRoot.locator('[data-hsa-toggle-tools]').click();
+  await assembledRoot.locator('[data-hsa-toggle-info]').click();
+  assert.match(await workspace.getAttribute('class') || /$a/,/hsa-info-collapsed/,
+    'The information rail must collapse independently of the 3D stage.');
+  await assembledRoot.locator('[data-hsa-toggle-info]').click();
+  console.log('PASS Responsive anatomy workspace: wide center canvas, side-docked tools/info, swappable and independently collapsible rails.');
+
   const coverageNotice = await assembledRoot.locator('.hsa-disclaimer').innerText();
   assert.match(coverageNotice, /keine vollständige Haut-, Muskel-, Organ-/,
     'The assembled skeleton must disclose the anatomy systems it does not contain.');
