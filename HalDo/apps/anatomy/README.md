@@ -108,3 +108,16 @@ Wichtige Herkunftsgrenze: left_coxal.glb enthält laut seinen GLB-Extras eine Sp
 Der JSON-Export bleibt ausdrücklich reviewStatus: unreviewed, registrationStatus: not-registered, transformComputed: false und anatomicalApproval: false. Er wird lokal als Entwurf heruntergeladen; keine Koordinaten werden automatisch in einen Registrierungsplan übernommen. Der Viewer erteilt keine anatomische, klinische oder diagnostische Freigabe.
 
 Prüfnachweise: scripts/test-anatomy-source-space-region.mjs prüft die vier echten GLB-Binärdateien und ihre Git-Blob-SHAs, die Spiegelungsmetadaten, die Kamera-only-Funktionen und die Raycast-/Review-Sperren. Der Chromium-Test scripts/test-anatomy-app-browser.mjs lädt denselben Quellraum im bestehenden Viewer, prüft die vier Antworten, vergleicht den Node-Transform-Snapshot vor/nach den Kameraansichten und stellt sicher, dass ein Hintergrund-/Falsches-Mesh-Klick keinen Landmarken-Entwurf erzeugt.
+
+
+## Single-Model-/Human-Atlas-Arbeitsplatz – neue Branch-Änderung (11.12.2026)
+
+Der getrennte Einzelmodell-/Human-Atlas-Viewer erhält denselben modernen 3D-Arbeitsplatz wie die zusammengesetzte Knochenreferenz: große mittlere WebGL-Fläche, linke Werkzeug-/Profilleiste, rechte Struktur-/Layer-/Quellenleiste, unabhängig einklappbare Leisten und Seitenwechsel. Das Layout wird vor der Viewer-Initialisierung aufgebaut, damit `ResizeObserver` die tatsächliche zentrale Canvas-Größe misst. Die neue Browserregression prüft Fenstergeometrie, Canvas, Rail-Interaktion und Farbauswahl.
+
+Die Human-Atlas-Layer erhalten vier HalDo-Anzeigemodi (quellsystembasierte Farben, Pastell, Kontrast, neutral). Die Tönung betrifft ausschließlich die im Viewer durch HalDo erzeugten Anzeige-Materialien; sie verändert weder Upstream-Chunkdaten noch Quell-GLBs, Koordinaten, Quell-IDs oder die getrennten Herkunftsgruppen. Systeme bleiben einzeln ein-/ausblendbar und ihre Quellrahmen werden nicht miteinander registriert.
+
+**Schwangerschaft:** Die weibliche HRA-Quelle besitzt eine optionale, separat ladbare Gruppe `pregnancy` mit acht quellgebundenen Meshes. Diese Gruppe ist kein vollständiges schwangeres Körpermodell und kein vollständiges Fetusmodell; sie wird deshalb sichtbar als begrenzte Plazenta-/Nabelschnur-Quellgruppe bezeichnet.
+
+**Baby / Neugeborene / Kleinkinder:** Es gibt derzeit kein freigegebenes pädiatrisches 3D-Profil. Der Ordner `models/adult_male/adult_female/baby.glb/` enthält zwar 178 GLB-Dateien, aber die zwei bislang konkret geprüften Beispiele deklarieren `profileId: neonate` und stammen zugleich aus einer visuellen Proportionsanpassung von `adult_male`, ausdrücklich ohne validiertes Präparat oder morphometrisches Modell. Diese Dateien dürfen nicht als echte Baby-/Kinderanatomie angeboten werden. Die beiden Beispielbefunde sind nicht auf alle übrigen 176 Dateien verallgemeinert; vor einer späteren pädiatrischen Aufnahme ist das komplette Asset-Inventar einzeln auf Herkunft, Geometrie, Alter, Lizenz und Referenzrahmen zu prüfen.
+
+**Statusgrenze:** Dies ist die Integrationsarbeit auf PR-Branch #164. Sie ist noch nicht in `main` veröffentlicht und wird erst nach erfolgreicher Browser-/CI-Regressionsprüfung zur Freigabe vorgeschlagen.
