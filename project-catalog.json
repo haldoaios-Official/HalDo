@@ -6035,7 +6035,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5681
+      "size": 5673
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
