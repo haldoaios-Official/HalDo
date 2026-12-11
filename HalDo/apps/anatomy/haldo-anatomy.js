@@ -816,8 +816,9 @@ const sourceSpaceRegions={
           usedSystems.add(system);
         }
         state.atlasPalette=mode;
-        root.dataset.hdxAnatomyPalette=mode;
-        root.dataset.hdxPaletteSystems=Array.from(usedSystems).sort().join(',');
+        const layerRoot=atlasLayerStateElement();
+        layerRoot.dataset.hdxAnatomyPalette=mode;
+        layerRoot.dataset.hdxPaletteSystems=Array.from(usedSystems).sort().join(',');
         const picker=root.querySelector('[data-hdx-anatomy-palette]');
         if(picker)picker.value=mode;
         state.requestRender?.();
