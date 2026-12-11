@@ -47,6 +47,8 @@ Vorgesehene, konfigurierbare Ebenenfarben (erst nach echtem Asset-Import und Que
 
 Anforderungen:
 - Originalmaterialien und Quellenfarben bleiben nachvollziehbar; Farbprofile sind optional und jederzeit zurücksetzbar.
+- **Branch-Umsetzung für den aktuell vorhandenen Knochenbestand:** Die Mesh-Darstellung hat einen auswählbaren Modus für farbige Körperregionen, Pastell, kräftigen Kontrast und Originalmaterial. Farbprofile werden ausschließlich auf geklonten Three.js-Darstellungsmaterialien angewendet; die GLB-Geometrien, Quellkoordinaten, Quell-IDs und gespeicherten Quellmaterialien bleiben erhalten. Der Browser-Test muss den Wechsel zwischen diesen Modi an real geladenen Meshes nachweisen.
+- Diese Farbauswahl deckt derzeit nur bereits vorhandene Knochen-Meshes ab. Sie ist **keine** Aussage, dass Haut, Muskeln, Organe, Blut-/Lymphgefäße, Nerven, Knorpel oder Bänder bereits verfügbar wären.
 - Keine künstlichen Organ- oder Muskelmodelle, keine Platzhalter-Meshes und keine Veränderung der Quellkoordinaten, um eine schönere Darstellung zu erzeugen.
 - Ausgewählte Strukturen erhalten eine klar erkennbare Hervorhebung; Legende, Farbsimulation und kontrastreiche/rot-grün-freundliche Palette sind vorgesehen.
 - Alle Layer können einzeln ein-/ausgeblendet, isoliert, transparent geschaltet und in der Reihenfolge betrachtet werden, soweit die Assetquelle diese Darstellung ermöglicht.
