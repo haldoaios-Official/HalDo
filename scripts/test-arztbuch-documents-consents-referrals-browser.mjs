@@ -146,6 +146,7 @@ try{
   await form.locator('select[name="patientId"]').selectOption(patientId);
   await form.locator('select[name="caseId"]').selectOption(caseId);
   await form.locator('input[name="consentType"]').fill('Datenübermittlung');
+  await form.locator('textarea[name="scope"]').fill('Synthetic scope for browser testing only.');
   await form.locator('select[name="status"]').selectOption('Erteilt');
   await form.locator('input[name="grantDate"]').fill('2026-11-28');
   await form.locator('input[name="grantedBy"]').fill('Synthetic Test Operator');
