@@ -1,0 +1,31 @@
+name: Validate HalDo Avatar Model Inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
+      - '.github/workflows/test-avatar-model-inventory.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
+      - '.github/workflows/test-avatar-model-inventory.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  avatar-model-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate avatar model source records and binary GLB contract
+        run: node scripts/test-avatar-model-inventory.mjs
