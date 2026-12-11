@@ -86,6 +86,90 @@ try {
   await assembledRoot.locator('.hsa-hero strong').filter({
     hasText:'HalDo 3D Anatomie Pro Max Professionell'
   }).waitFor({state:'visible',timeout:10000});
+
+  // The canonical anatomy window must reserve the center for the 3D body and
+  // dock controls/information to the sides rather than consuming a top toolbar.
+  const workspace = assembledRoot.locator('.hsa-layout').first();
+  await workspace.waitFor({state:'visible',timeout:10000});
+  const workspaceGeometry = await workspace.evaluate(element => {
+    const stage = element.querySelector('[data-hsa-stage]');
+    const tools = element.querySelector('.hsa-side');
+    const info = element.querySelector('.hsa-inspector');
+    const rect = node => {
+      const box = node.getBoundingClientRect();
+      return {x:box.x,y:box.y,width:box.width,height:box.height};
+    };
+    return {
+      display:getComputedStyle(element).display,
+      columns:getComputedStyle(element).gridTemplateColumns,
+      stage:rect(stage),
+      tools:rect(tools),
+      info:rect(info),
+      windowWidth:element.closest('.win-pro')?.getBoundingClientRect().width || 0
+    };
+  });
+  assert.equal(workspaceGeometry.display,'grid',
+    'The anatomy workspace must use a responsive grid.');
+  assert.ok(workspaceGeometry.stage.width > 600,
+    'The central 3D stage must receive a wide canvas on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.tools.width >= 190 && workspaceGeometry.info.width >= 205,
+    'The anatomy controls and information must be docked in usable side rails: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.stage.height >= 300,
+    'The 3D stage must retain enough vertical space for the full-body camera view: '+JSON.stringify(workspaceGeometry));
+  assert.equal(await assembledRoot.locator('.hsa-inspector [data-hsa-selected]').count(),1,
+    'The selected-structure information must live in the right information rail.');
+  await assembledRoot.locator('[data-hsa-swap-panels]').click();
+  assert.match(await workspace.getAttribute('class') || '',/hsa-panels-swapped/,
+    'The two side panels must be swappable.');
+  await assembledRoot.locator('[data-hsa-swap-panels]').click();
+  await assembledRoot.locator('[data-hsa-toggle-tools]').click();
+  assert.match(await workspace.getAttribute('class') || '',/hsa-tools-collapsed/,
+    'The tool rail must collapse independently of the 3D stage.');
+  await assembledRoot.locator('[data-hsa-toggle-tools]').click();
+  await assembledRoot.locator('[data-hsa-toggle-info]').click();
+  assert.match(await workspace.getAttribute('class') || '',/hsa-info-collapsed/,
+    'The information rail must collapse independently of the 3D stage.');
+  await assembledRoot.locator('[data-hsa-toggle-info]').click();
+  console.log('PASS Responsive anatomy workspace: wide center canvas, side-docked tools/info, swappable and independently collapsible rails.');
+
+  // The Anatomy assistant must call the shared HalDo Voice Hub and attach
+  // selected-structure context; use a deterministic fake response, not a live
+  // backend or network request, for this browser contract.
+  await page.evaluate(() => {
+    const hub = window.HalDo && window.HalDo.VoiceHub;
+    if (!hub || typeof hub.process !== 'function') {
+      throw new Error('The shared HalDo Voice Hub is not available in the main shell.');
+    }
+    window.__haldoOriginalVoiceProcess = hub.process;
+    window.__haldoAnatomyVoiceProbe = [];
+    hub.process = async prompt => {
+      window.__haldoAnatomyVoiceProbe.push(String(prompt));
+      return 'Chromium-Testantwort: Anatomie-Assistent verbunden.';
+    };
+  });
+  const aiInput = assembledRoot.locator('[data-hsa-ai-input]');
+  await aiInput.fill('Erkläre die ausgewählte Struktur.');
+  await assembledRoot.locator('[data-hsa-ai-send]').click();
+  await assembledRoot.locator('.hsa-ai-log').getByText(
+    'Chromium-Testantwort: Anatomie-Assistent verbunden.'
+  ).waitFor({state:'visible',timeout:10000});
+  const aiProbe = await page.evaluate(() => ({
+    calls:window.__haldoAnatomyVoiceProbe || [],
+    status:document.querySelector('.hsa-ai-status')?.textContent || ''
+  }));
+  assert.equal(aiProbe.calls.length,1,'The Anatomy assistant must submit one request through the shared Voice Hub.');
+  assert.match(aiProbe.calls[0],/HalDo AI Anatomie-Assistent/);
+  assert.match(aiProbe.calls[0],/Aktiver Anatomie-Kontext:/);
+  assert.match(aiProbe.calls[0],/Neue Nutzerfrage: Erkläre die ausgewählte Struktur\./);
+  await page.evaluate(() => {
+    if (window.HalDo?.VoiceHub && window.__haldoOriginalVoiceProcess) {
+      window.HalDo.VoiceHub.process = window.__haldoOriginalVoiceProcess;
+    }
+    delete window.__haldoOriginalVoiceProcess;
+  });
+  console.log('PASS Anatomy assistant sends selected-structure context through the shared HalDo Voice Hub.');
+
+
   const coverageNotice = await assembledRoot.locator('.hsa-disclaimer').innerText();
   assert.match(coverageNotice, /keine vollständige Haut-, Muskel-, Organ-/,
     'The assembled skeleton must disclose the anatomy systems it does not contain.');
@@ -124,6 +208,32 @@ try {
       root.dataset.hsaBoundaryComponentRenderedCount === '0';
   }, null, {timeout:10000});
   console.log('PASS Four boundary components are SHA-pinned, runtime-coordinate verified against 123 source vertices/edges, visibly toggleable, and correctly hidden on disable.');
+
+  // Region palettes are applied to cloned display materials only. The original
+  // glTF source materials remain recoverable when returning to source mode.
+  const palettePicker = assembledRoot.locator('[data-hsa-color-palette]');
+  await palettePicker.selectOption('pastel');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaColorPalette === 'pastel' &&
+      Number(root.dataset.hsaPaletteMeshCount) > 0;
+  }, null, {timeout:10000});
+  const pastelMeshCount = Number(await assembledRoot.getAttribute('data-hsa-palette-mesh-count'));
+  assert.ok(pastelMeshCount > 0,'Pastel palette must tint actual loaded source meshes.');
+  await palettePicker.selectOption('source');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaColorPalette === 'source' &&
+      root.dataset.hsaPaletteMeshCount === '0';
+  }, null, {timeout:10000});
+  await palettePicker.selectOption('region');
+  await page.waitForFunction(() => {
+    const root = document.querySelector('.hsa-root');
+    return root && root.dataset.hsaColorPalette === 'region' &&
+      Number(root.dataset.hsaPaletteMeshCount) > 0;
+  }, null, {timeout:10000});
+  console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes apply to loaded meshes.');
+
 
   // The separate single-model viewer remains available for individually loaded
   // GLBs and Human-Atlas structures; test it through its explicit public API.
@@ -1195,6 +1305,11 @@ try {
   }, firstModelPath, {timeout:30000});
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
+
+  // The first browser has finished its 179-part assembled-skeleton assertions.
+  // Close it before creating the cold Human-Atlas context so SwiftShader/WebGL
+  // releases the first renderer instead of starving the second 3D viewer.
+  await page.close();
 
   // Cold-start acceptance: a new browser context has no Human-Atlas viewer state
   // or HTTP cache. First cancel an in-flight manifest request, then retry from
