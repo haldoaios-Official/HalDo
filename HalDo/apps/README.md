@@ -5,6 +5,7 @@ Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jede
 Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordner selbst im Repository unter `HalDo/apps/` liegt, lauten die tatsächlichen Script-URLs in `index.html` `./HalDo/apps/<app-id>/<datei>.js` (nicht `./apps/...`). Gemeinsame Root-Dateien wie `project-catalog.json` und `app-acceptance-evidence.json` bleiben dagegen direkt neben `index.html`.
 
 - `arztbuch/` – eigenständiges verschlüsseltes Arztbuchmodul (v154.3.0); bestehender AES-GCM-Tresor und Daten-Key bleiben stabil
+- `fitness/` – eigenständiges Fitness-Modul (v2.0.0) für Trainings-, Schritt-, Wasser- und Gewichtsdokumentation mit Legacy-Migration und JSON-/CSV-Export
 - `music-studio-pro/` – Musikstudio und lokale Projekt-Portabilität
 - `video-studio-pro/` – Videostudio
 - `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose
@@ -50,3 +51,6 @@ Die zentralen Dienste bleiben geteilt; jede App behält ihre eigene ID, Fachdate
 - Welcome, goldener Engel, persönliche Fotos und gemeinsame Voice-Engine: `../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md`
 
 Die Legacy-Seite `haldo-clone.html` ist als vorhandener Standalone-Einstieg dokumentiert, aber nicht als vollständig integrierte Registry-App freigegeben. Die bestehende Voice-ID und die Legacy-Cloud-/Provider-Key-Pfade sind kein Nachweis einer verifizierten eigenen Stimme oder einer sicheren Produktionsverbindung.
+
+
+**Fitness:** Die kanonische aktive App-Quelle liegt unter `HalDo/apps/fitness/haldo-fitness.js`. Die stabile Registry-ID bleibt `fitness`; Kategorie D wird weiterverwendet. Alte `haldo_fitness_v1`-Trainingseinträge werden übernommen und die Originaldaten bleiben als Sicherheitskopie erhalten. Schritte und Wasser sind manuelle Eingaben, keine Sensor-/Wearable-Messung. Das Modul bleibt bis zum Abschluss seiner neun Release-Gates im Status **Nicht nachgewiesen**.
