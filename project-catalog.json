@@ -1492,7 +1492,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 998871
+      "size": 999551
     },
     {
       "path": "init.js",
@@ -5930,7 +5930,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 172474
+      "size": 173007
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
