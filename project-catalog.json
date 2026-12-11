@@ -1149,7 +1149,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99635
+      "size": 99648
     },
     {
       "path": "haldo-clone.html",
@@ -5678,7 +5678,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3851
+      "size": 4168
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
