@@ -5825,7 +5825,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14999
+      "size": 14995
     },
     {
       "path": "scripts/test-api-tester-safety.mjs",
