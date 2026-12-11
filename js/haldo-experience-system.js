@@ -150,7 +150,7 @@
   }
 
   function appKeyFromTitle(title) {
-    var value = String(title || "").toLowerCase().replace(/^[^a-z0-9]+/i, "")
+    var value = String(title || "").toLowerCase().replace(/^[^a-z0-9]+/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0,80);
     return value ? "window:" + value : "window:untitled";
   }
   function appKeyForWindow(win) {
