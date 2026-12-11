@@ -316,6 +316,8 @@ const sourceSpaceRegions={
             <button class="hdx-btn primary" type="button" data-human-atlas-build-male>Erwachsener Mann · 15 Quellsysteme laden</button>
             <button class="hdx-btn primary" type="button" data-human-atlas-build-female>Erwachsene Frau · 17 Basisgruppen laden</button>
             <button class="hdx-btn" type="button" data-human-atlas-load-pregnancy>Schwangerschafts-Quellgruppe laden · 8 Meshes</button>
+            <button class="hdx-btn" type="button" data-human-atlas-profile-unavailable="neonate" disabled title="Eine passende Neugeborenen-Referenz mit nachgewiesener Herkunft und Altersproportionen fehlt.">Baby / Neugeborenes · Quelle fehlt</button>
+            <button class="hdx-btn" type="button" data-human-atlas-profile-unavailable="child" disabled title="Eine passende Kleinkind-/Kinderreferenz mit nachgewiesener Herkunft und Altersproportionen fehlt.">Kleinkind / Kind · Quelle fehlt</button>
             <button class="hdx-btn" type="button" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
             <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus" style="grid-column:1/-1;width:100%"></progress>
             <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite" style="grid-column:1/-1;min-width:0;overflow-wrap:anywhere">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe bleibt separat und optional.</span>
@@ -495,7 +497,9 @@ const sourceSpaceRegions={
           coverage.innerHTML='<strong>Profilabdeckung · ehrlich getrennt</strong>'+
             '<p><b>Erwachsene Referenzen:</b> männliche 15-System-Quelle und weibliche 17-Basisgruppen-Quelle; beide mit dokumentierten Herkunftsgrenzen.</p>'+
             '<p><b>Schwangerschaft:</b> separat ladbare 8 Quell-Meshes aus der Schwangerschaftsgruppe (Plazenta-/Nabelschnur-Bezug), kein vollständiges schwangeres Körper- oder Fetusmodell.</p>'+
-            '<p><b>Baby / Kind:</b> noch kein freigegebenes pädiatrisches 3D-Profil. Zwei geprüfte Dateien im Ordner „baby.glb“ sind aus adult_male abgeleitet und kein validiertes Neugeborenenmodell; das übrige Verzeichnis ist nicht vollständig provenance-geprüft.</p>';
+            '<p><b>Baby / Neugeborenes:</b> noch kein freigegebenes pädiatrisches 3D-Profil.</p>'+
+            '<p><b>Kleinkind / Kind:</b> noch kein freigegebenes pädiatrisches 3D-Profil.</p>'+
+            '<p>Zwei geprüfte Dateien im Ordner „baby.glb“ sind aus adult_male abgeleitet und kein validiertes Neugeborenenmodell; das übrige Verzeichnis ist nicht vollständig provenance-geprüft.</p>';
           tools.appendChild(coverage);
           info.appendChild(atlasDescription);
         }
