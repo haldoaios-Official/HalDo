@@ -16,6 +16,7 @@ assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
 
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
 assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,20);
+assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,20);
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,92);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
 assert.equal(new Set(registryIds).size,92,'Registry IDs must be unique.');
@@ -38,6 +39,8 @@ const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
 assert.equal(registryIds.filter(id=>id==='api-tester').length,1,'The existing API Tester must be registered exactly once.');
 const zCategory=catalog.categories.find(c=>c.code==='Z');
 assert.equal(zCategory.registeredApps.filter(app=>app.id==='api-tester').length,1);
+assert.equal(zCategory.registeredApps.find(app=>app.id==='api-tester').registrationSource,'conditional-runtime-extension');
+assert.ok(catalog.runtimeRegistry.dynamicModuleApps.find(app=>app.id==='api-tester').source.includes('existing inline handler'));
 assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
 assert.ok(!unresolved.includes('api-tester'));
 assert.equal(unresolved.length,42);
