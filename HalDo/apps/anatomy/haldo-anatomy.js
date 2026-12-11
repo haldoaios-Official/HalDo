@@ -1269,7 +1269,7 @@ function fitCameraOnly(object){
           v.controls.update();
         }
         v.baseCamera={position:v.camera.position.clone(),target:v.controls?v.controls.target.clone():center.clone()};
-        const host=root.querySelector('[data-anatomy-view]');
+        const host=v.host&&v.host.isConnected?v.host:root.querySelector('[data-anatomy-view]');
         if(host){
           host.dataset.haldoSourceView=axis;
           host.dataset.haldoCameraOnly='true';
