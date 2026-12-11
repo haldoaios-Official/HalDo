@@ -5,10 +5,10 @@
     "commit": "69b998b67213f7f5d090db3e25ab41e9178cfbdb",
     "ref": "main"
   },
-  "fileCount": 929,
+  "fileCount": 931,
   "statusCounts": {
     "quality-tooling": 102,
-    "documentation": 56,
+    "documentation": 58,
     "loaded-in-shell": 22,
     "repository-source": 173,
     "standalone-entry": 23,
@@ -6519,6 +6519,20 @@
       "area": "HalDo Assistant Core Dokumentation",
       "status": "documentation",
       "size": 5315
+    },
+    {
+      "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
+      "type": "Markdown",
+      "area": "HalDo Car K.I.T.T. Plattform-Spezifikation",
+      "status": "documentation",
+      "size": 9278
+    },
+    {
+      "path": "docs/HALDO_SENSITIVE_STORAGE_OWNER_AUDIT_2026-12-03.md",
+      "type": "Markdown",
+      "area": "HalDo Datenschutz und Speicher-Audit",
+      "status": "documentation",
+      "size": 6151
     }
   ]
 }
