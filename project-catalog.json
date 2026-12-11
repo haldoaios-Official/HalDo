@@ -5,12 +5,12 @@
     "commit": "65586ecc2d4600e48d9c14424cde6d1343ff6dbb",
     "ref": "main"
   },
-  "fileCount": 945,
+  "fileCount": 946,
   "statusCounts": {
     "quality-tooling": 103,
     "repository-source": 173,
     "standalone-entry": 23,
-    "documentation": 71,
+    "documentation": 72,
     "repository-file": 6,
     "asset-unverified": 546,
     "loaded-in-shell": 22,
@@ -653,6 +653,13 @@
       "area": "HalDo-Anatomie und Quellen-Audits",
       "status": "documentation",
       "size": 32211
+    },
+    {
+      "path": "docs/HALDO_ANATOMY_VISIBLE_HUMAN_FULL_SKELETON_SOURCE_CANDIDATE_2026-12-09.md",
+      "type": "Markdown",
+      "area": "HalDo-Anatomie und Quellen-Audits",
+      "status": "documentation",
+      "size": 12510
     },
     {
       "path": "docs/HALDO_ANATOMY_WORKSPACE_HEALTH_AI_PLAN_2026-12-11.md",
