@@ -10,6 +10,29 @@ const welcomeMatch = html.match(/<script id="haldo-v161-global-welcome">([\s\S]*
 assert.ok(welcomeMatch, 'Universal Welcome Experience script must exist');
 const welcome = welcomeMatch[1];
 
+const cosmosStart = html.indexOf('const textures = {};');
+const cosmosEnd = html.indexOf('return { init, isInitialized: () => initialized };', cosmosStart);
+assert.ok(cosmosStart >= 0 && cosmosEnd > cosmosStart,
+  'The optional Cosmos runtime must expose a clear lazy-initialization boundary');
+const cosmos = html.slice(cosmosStart, cosmosEnd);
+assert.match(cosmos, /let loader = null;\s*let initialized = false;/,
+  'Three.js texture loading must be deferred until the runtime is available');
+assert.match(cosmos, /if \(initialized\) return true;/,
+  'Cosmos initialization must be idempotent');
+assert.match(cosmos, /if \(!window\.THREE[\s\S]*?return false;/,
+  'Cosmos must fail gracefully when Three.js is unavailable');
+assert.match(cosmos, /initialized = true;\s*[\s\S]*?return true;/,
+  'Cosmos must report success only after its renderer and animation loop start');
+const bootStart = html.indexOf('/* ---------- BOOT ---------- */');
+const bootEnd = html.indexOf('</script>', bootStart);
+assert.ok(bootStart >= 0 && bootEnd > bootStart,
+  'The main boot script must retain a detectable initialization block');
+const boot = html.slice(bootStart, bootEnd);
+assert.match(boot, /cosmosStarted = HalDo\.Cosmos\.init\(\) === true;/,
+  'The main boot must distinguish an initialized Cosmos from a missing renderer');
+assert.match(boot, /if \(!cosmosStarted\)[\s\S]*?HalDo\.Nav\.init\(\);/,
+  'Navigation and the rest of the OS must start when the optional 3D Cosmos is unavailable');
+
 assert.match(welcome, /document\.title\.match/,
   'Welcome build label must derive from the current document title');
 assert.match(welcome, /value\.indexOf\('\.'\)/,
