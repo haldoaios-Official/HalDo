@@ -1,0 +1,117 @@
+name: Validate HalDo Windows NVDA Screenreader
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
+      - 'scripts/test-nvda-screenreader.mjs'
+      - 'scripts/read-nvda-speech-viewer.ps1'
+      - 'scripts/run-nvda-real-device-audio-test.ps1'
+      - '.github/workflows/validate-native-accessibility.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/arztbuch/haldo-arztbuch.js'
+      - 'scripts/test-nvda-screenreader.mjs'
+      - 'scripts/read-nvda-speech-viewer.ps1'
+      - 'scripts/run-nvda-real-device-audio-test.ps1'
+      - '.github/workflows/validate-native-accessibility.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  nvda-screenreader:
+    name: NVDA speech-engine announcements for six HalDo apps
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript and PowerShell syntax
+        shell: pwsh
+        run: |
+          node --check scripts/test-nvda-screenreader.mjs
+          $files = @(
+            'scripts/read-nvda-speech-viewer.ps1',
+            'scripts/run-nvda-real-device-audio-test.ps1'
+          )
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | Format-List *
+              throw "PowerShell syntax errors in $file"
+            }
+          }
+          Write-Host 'NVDA JavaScript and both PowerShell scripts: syntax valid.'
+      - name: Install Playwright and Chromium
+        shell: pwsh
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Download, verify and configure official NVDA
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '2026.3.2'
+          $installer = Join-Path $env:RUNNER_TEMP "nvda_$version.exe"
+          $uri = "https://download.nvaccess.org/releases/stable/nvda_$version.exe"
+          Invoke-WebRequest -Uri $uri -OutFile $installer
+          $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          $actual = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            throw "NVDA installer SHA-256 mismatch. Expected $expected, got $actual"
+          }
+
+          $portable = Join-Path $env:RUNNER_TEMP 'nvda-portable'
+          if (Test-Path $portable) { Remove-Item -Recurse -Force $portable }
+          $create = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+          if ($create.ExitCode -ne 0) { throw "NVDA portable creation failed with exit code $($create.ExitCode)" }
+          $nvda = Join-Path $portable 'nvda.exe'
+          if (-not (Test-Path $nvda)) { throw "NVDA executable not found at $nvda" }
+
+          $config = Join-Path $env:RUNNER_TEMP 'nvda-test-config'
+          New-Item -ItemType Directory -Force -Path $config | Out-Null
+          @"
+          [general]
+          language = de
+          showWelcomeDialogAtStartup = False
+
+          [speechViewer]
+          showSpeechViewerAtStartup = True
+          "@ | Set-Content -Path (Join-Path $config 'nvda.ini') -Encoding UTF8
+
+          $nvdaLog = Join-Path $env:RUNNER_TEMP 'nvda-screenreader.log'
+          Start-Process -FilePath $nvda -ArgumentList @('-c', $config, '--disable-addons', '--debug-logging', "--log-file=$nvdaLog")
+          Start-Sleep -Seconds 5
+          $nvdaProcess = Get-Process nvda -ErrorAction SilentlyContinue
+          if (-not $nvdaProcess) { throw 'NVDA process did not remain running after startup.' }
+          "NVDA_PATH=$nvda" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "NVDA_CONFIG_PATH=$config" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "NVDA_LOG_PATH=$nvdaLog" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "NVDA $version installed as a portable test reader; official SHA-256 verified."
+      - name: Run NVDA session across six HalDo apps
+        shell: pwsh
+        run: node scripts/test-nvda-screenreader.mjs
+      - name: Upload NVDA speech-engine and Speech Viewer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haldo-nvda-screenreader-speech
+          path: |
+            artifacts/nvda-screenreader-speech.log
+            ${{ runner.temp }}\nvda-screenreader.log
+          if-no-files-found: warn
+      - name: Stop NVDA
+        if: always()
+        shell: pwsh
+        run: Get-Process nvda -ErrorAction SilentlyContinue | Stop-Process -Force
