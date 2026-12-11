@@ -554,7 +554,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20765
+      "size": 20767
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -6380,8 +6380,5 @@
       "status": "repository-source",
       "size": 15089
     }
-  ],
-  "snapshotNotes": [
-    "Dateigrößen sind Byte-Werte aus dem Git-Checkout, keine Zeichenlängen."
   ]
 }
