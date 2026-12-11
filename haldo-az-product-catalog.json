@@ -1270,7 +1270,7 @@
         {
           "id": "api-tester",
           "name": "HalDo API Tester Pro",
-          "registrationSource": "dynamic-module"
+          "registrationSource": "conditional-runtime-extension"
         }
       ],
       "unresolvedPlannedApps": [
@@ -1764,7 +1764,7 @@
       {
         "id": "api-tester",
         "name": "HalDo API Tester Pro",
-        "source": "vorhandener Inline-Handler / bedingte zentrale Registry-Ergänzung"
+        "source": "existing inline handler / conditional central Registry extension"
       }
     ],
     "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
