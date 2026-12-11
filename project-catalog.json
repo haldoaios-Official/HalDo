@@ -659,7 +659,7 @@
       "type": "Markdown",
       "area": "HalDo-Anatomie und Medizinplanung",
       "status": "documentation",
-      "size": 18471
+      "size": 19335
     },
     {
       "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
@@ -1114,7 +1114,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 17925
+      "size": 18728
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
