@@ -11338,7 +11338,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const rec=new Recognition();state.recognition=rec;rec.lang=readPrefs().language||'de-DE';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
       const transcriptNode=document.querySelector('#haldoVoiceHub [data-hv-interim]');
       rec.onstart=()=>{setState('listening');if(transcriptNode)transcriptNode.textContent='Ich höre zu …';};
-      rec.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalText+=t;else interim+=t;}if(transcriptNode)transcriptNode.textContent=finalText||interim||'Ich höre zu …';if(finalText)processTranscript(finalText);};
+      rec.onresult=e=>{let finalText='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||'';if(e.results[i].isFinal)finalText+=t;else interim+=t;}if(transcriptNode)transcriptNode.textContent=finalText||interim||'Ich höre zu …';if(finalText){if(state.dictation)processTranscript(finalText);else if(H.VoiceHub&&typeof H.VoiceHub.process==='function')H.VoiceHub.process(finalText,{source:'speech'});else processTranscript(finalText);}};
       rec.onerror=e=>{setState('idle');if(e.error!=='no-speech'&&e.error!=='aborted')toast('Mikrofon/Spracherkennung: '+e.error,'error');};
       rec.onend=()=>{if(state.mode==='listening')setState('idle');if(state.recognition===rec)state.recognition=null;};
       rec.start();return true;
@@ -11349,7 +11349,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   function closePanel(){const dock=document.getElementById('haldoVoiceHub');dock?.classList.remove('hv-open');state.panelOpen=false;}
   function fillVoiceOptions(){
     const dock=document.getElementById('haldoVoiceHub');if(!dock)return;const p=readPrefs();const language=dock.querySelector('[data-hv-language]');const voices=dock.querySelector('[data-hv-voice]');
-    if(language){language.innerHTML=LANGS.map(([v,n])=>`<option value="${v}" ${v===p.language?'selected':''}>${n}</option>`).join('');}
+    if(language){
+      const availableLanguages=H.AssistantCore&&typeof H.AssistantCore.getLanguages==='function'
+        ?H.AssistantCore.getLanguages()
+        :LANGS.map(([locale,name])=>({locale:locale,name:name}));
+      const activeLanguage=H.AssistantCore&&typeof H.AssistantCore.getLanguage==='function'
+        ?H.AssistantCore.getLanguage():p.language;
+      language.innerHTML=availableLanguages.map(item=>'<option value="'+String(item.locale).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"'+(item.locale===activeLanguage?' selected':'')+'>'+String(item.name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</option>').join('');
+    }
     if(voices){voices.innerHTML='<option value="">Automatische passende Stimme</option>'+getVoices().map(v=>`<option value="${String(v.voiceURI).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" ${v.voiceURI===p.voiceURI?'selected':''}>${String(v.name).replace(/</g,'&lt;')} (${v.lang})</option>`).join('');}
     const support=dock.querySelector('[data-hv-support]');if(support)support.textContent='TTS: '+(('speechSynthesis'in window)?'verfügbar':'nicht verfügbar')+' · Spracheingabe: '+((window.SpeechRecognition||window.webkitSpeechRecognition)?'verfügbar':'nicht verfügbar');
   }
@@ -11383,10 +11390,21 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       if(b.hasAttribute('data-hv-read')){const ctx=updateContext();const text=getWindowText(ctx.window);announce('Ich lese '+ctx.title+' vor.');speak(text);return;}
       if(b.hasAttribute('data-hv-stop')){stopListening();stopSpeaking();announce('Sprachsteuerung und Vorlesen gestoppt.');return;}
       if(b.hasAttribute('data-hv-save')){const p=readPrefs();p.language=dock.querySelector('[data-hv-language]').value;p.voiceURI=dock.querySelector('[data-hv-voice]').value;p.rate=Number(dock.querySelector('[data-hv-rate]').value);p.autoSpeak=dock.querySelector('[data-hv-autospeak]').checked;writePrefs(p);fillVoiceOptions();toast('HalDo-Stimmeinstellungen gespeichert.','success');return;}
-      if(b.hasAttribute('data-hv-send')){const val=dock.querySelector('[data-hv-input]').value.trim();if(val)await processTranscript(val);return;}
+      if(b.hasAttribute('data-hv-send')){const val=dock.querySelector('[data-hv-input]').value.trim();if(val)await H.VoiceHub.process(val,{source:'text'});return;}
     });
     dock.querySelector('[data-hv-input]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dock.querySelector('[data-hv-send]').click();}});
-    dock.querySelector('[data-hv-language]').addEventListener('change',e=>{const p=readPrefs();p.language=e.target.value;writePrefs(p);fillVoiceOptions();});
+    dock.querySelector('[data-hv-language]').addEventListener('change',e=>{
+      const selected=String(e.target.value||'');
+      const core=H.AssistantCore;
+      if(core&&typeof core.setLanguage==='function'){
+        const result=core.setLanguage(selected,{source:'voicehub-ui'});
+        if(!result||result.ok!==true){fillVoiceOptions();return;}
+      }
+      const p=readPrefs();
+      p.language=core&&typeof core.getLanguage==='function'?core.getLanguage():selected;
+      if(writePrefs(p)===false)toast('Gemeinsame Sprache ist gesetzt; Voice-Hub-Zusatzeinstellungen konnten nicht gespeichert werden.','error');
+      fillVoiceOptions();
+    });
   }
   function addWindowTools(win){
     const header=win.querySelector('.win-header,.win-header-pro');if(!header||header.querySelector('.hv-window-tools'))return;
@@ -14149,6 +14167,8 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <script src="./HalDo/apps/jarvis/haldo-jarvis.js"></script>
 <!-- Read-only device context for Jarvis / voice / Cyborg integration -->
 <script src="./HalDo/apps/device-hub/haldo-ai-device-bridge.js"></script>
+<!-- HALDO SHARED ASSISTANT CORE · one Jarvis / AI / KI / Voice / Cyborg language bridge -->
+<script src="./HalDo/apps/shared/haldo-assistant-core.js"></script>
 <!-- HALDO ROUTER AI PRO MAX · shared capability-aware network core + app -->
 <script src="./HalDo/apps/router-ai-pro/network-core.js"></script>
 <script src="./HalDo/apps/router-ai-pro/haldo-router-ai-pro.js"></script>
