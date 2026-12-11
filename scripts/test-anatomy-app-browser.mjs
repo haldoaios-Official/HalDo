@@ -443,8 +443,8 @@ try {
   assert.match(await root.locator('.hdx-profile-availability').innerText(),/kein freigegebenes pädiatrisches 3D-Profil/);
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
-  assert.match(await inventoryBadge.innerText(), /Teilansicht · 11 Knochenmodelle/,
-    'The app must disclose that its current catalog is only a partial bone-model selection');
+  assert.match(await inventoryBadge.innerText(), /Quellviewer · Einzelmodelle & Human-Atlas/,
+    'The app must disclose that the viewer can show local single models and separate Human-Atlas source systems.');
 
   const anatomyTab = root.locator('[data-arzt-tab="anatomy"]');
   const systemsTab = root.locator('[data-arzt-tab="systems"]');
@@ -659,6 +659,8 @@ try {
   const coloredSourceSystems=await root.getAttribute('data-hdx-palette-systems')||'';
   assert.match(coloredSourceSystems,/urinary/);
   assert.match(coloredSourceSystems,/respiratory/);
+  assert.equal(await root.locator('.hdx-system-color-dot').count(),2,
+    'Every visible loaded source layer must have its matching color swatch in the information rail.');
   assert.equal(await urinaryLayer.isChecked(),true,
     'Loading a second system must retain the first system layer as visible.');
   const respiratoryLayer = root.locator('[data-atlas-layer-toggle="respiratory"]');
