@@ -160,3 +160,10 @@ Die Human-Atlas-Ansicht bietet eine source-system-basierte Palette, Pastell, Kon
 Die weibliche Quelle bietet zusätzlich eine optionale `pregnancy`-Gruppe mit acht Meshes. Diese Gruppe ist nur ein begrenzter Schwangerschafts-/Plazenta-/Nabelschnur-Quellbestand, kein vollständiger schwangerer Körper und kein vollständiges Baby/Fetus-Modell. Die lokale `baby.glb`-Ordnerstruktur enthält bisher nur zwei stichprobenartig provenance-geprüfte Beispiele mit `profileId: neonate`, die tatsächlich aus der männlichen Erwachsenenquelle abgeleitet und ausdrücklich nicht validiert sind. Deshalb bleiben Baby-, Neugeborenen- und Kleinkindprofile bis zu einer echten, einzeln geprüften altersgerechten Modellquelle gesperrt.
 
 **Abnahmepunkte:** Der Single-Model-Browservertrag prüft die Dreispaltenfläche, echte mittlere WebGL-Canvasgröße, Rail-Einklappen/Vertauschen, die vier Anzeige-Paletten auf realen Atlas-Meshes, Source-System-Farbzuordnung und das getrennte Schwangerschaftsangebot. Vor einer fachlichen Freigabe müssen die vollständigen Profil-/Layer-Regressionsläufe und die Quellen-/Lizenzprüfung grün sein.
+
+
+## 10. Entwicklungs-/Fetalmodelle – externe Quelle und Nutzungsgrenze (11.12.2026)
+
+Der HDBR Atlas ist ein konkreter Kandidat für Entwicklungsanatomie: Die offizielle Seite nennt 3D-Fetalmodelle zwischen 8 und 21 Wochen nach der Empfängnis. HDBR stellt die digitalen Modelle jedoch auf Anfrage/Kontakt zur Verfügung; die veröffentlichten Bedingungen nennen CC BY-NC-SA 4.0 und verlangen bei kommerzieller Nutzung direkten Kontakt. Daher wird die Datenübernahme bis zur Klärung von Verfügbarkeit, technischer Exportform, Einzellizenzen und Nutzungsberechtigung zurückgestellt. Es ist auch kein Ersatz für Baby-/Neugeborenen- oder Kleinkind-Ganzkörpermodelle.
+
+Quellen: [HDBR 3D Models](https://hdbratlas.org/3Dmodels.html), [HDBR Digital Downloads](https://hdbratlas.org/digital-downloads.html), [HDBR Terms of Use](https://hdbratlas.org/terms.html).
