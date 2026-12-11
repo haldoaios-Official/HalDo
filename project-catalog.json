@@ -6380,5 +6380,8 @@
       "status": "repository-source",
       "size": 15089
     }
+  ],
+  "snapshotNotes": [
+    "Dateigrößen sind Byte-Werte aus dem Git-Checkout, keine Zeichenlängen."
   ]
 }
