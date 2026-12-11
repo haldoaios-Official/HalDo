@@ -118,8 +118,12 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester'
 ];
+assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
+  'The existing API Tester handler must be registered exactly through the final live Registry extension.');
+assert.match(html, /'api-tester':'ApiTester'/,
+  'The stable API Tester Registry ID must continue to use its existing route.');
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
@@ -131,7 +135,7 @@ for (const id of dynamicIds) {
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 91, 'Expected 91 unique Registry IDs including Gallery, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 92, 'Expected 92 unique Registry IDs including the existing API Tester, Gallery, KITT and Security Camera AI');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
@@ -188,7 +192,7 @@ assert.equal(new Set(liveCategoryIds).size, 134, 'Live category mapping must con
 const registrySet = new Set(registryIds);
 const missingCategoryIds = liveCategoryIds.filter((id) => !registrySet.has(id));
 const unassignedRegistryIds = registryIds.filter((id) => !liveCategoryIds.includes(id));
-assert.equal(missingCategoryIds.length, 43, '43 future A-Z plan IDs intentionally have no Registry entry yet');
+assert.equal(missingCategoryIds.length, 42, '42 future A-Z plan IDs intentionally have no Registry entry yet');
 assert.deepEqual(unassignedRegistryIds, [], 'Every live Registry entry must have at least one A-Z category mapping');
 
 const appBrowserStart = html.indexOf('H.AppBrowser = (() => {');
