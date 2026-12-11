@@ -1306,6 +1306,11 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
 
+  // The first browser has finished its 179-part assembled-skeleton assertions.
+  // Close it before creating the cold Human-Atlas context so SwiftShader/WebGL
+  // releases the first renderer instead of starving the second 3D viewer.
+  await page.close();
+
   // Cold-start acceptance: a new browser context has no Human-Atlas viewer state
   // or HTTP cache. First cancel an in-flight manifest request, then retry from
   // zero and build all 15 male systems in the same one-click profile workflow.
