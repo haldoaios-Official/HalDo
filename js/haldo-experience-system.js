@@ -295,14 +295,15 @@
       }
     });
   }
-  function appSettingsMarkup(key) {
+  function appSettingsMarkup(key, win) {
+    var fieldPrefix = "hde-app-display-" + String(win && win.id || key).replace(/[^a-z0-9_-]/gi,"-");
     var styleOptions = '<option value="global">Systemstandard übernehmen</option>' +
       Object.keys(PRESETS).map(function (id) { return '<option value="' + id + '">' + PRESETS[id][0] + '</option>'; }).join("");
     return '<aside class="hde-app-settings-panel" data-hde-app-settings-panel hidden aria-label="App-Darstellungseinstellungen">' +
-      '<h3>Darstellung dieser App</h3><p>Diese Auswahl gilt nur für ' + String(key).replace(/[&<>"]/g,"") + '. Andere HalDo-Fenster behalten ihre eigenen Einstellungen oder den Systemstandard.</p>' +
-      '<label>Oberflächenstil</label><select aria-label="Oberflächenstil dieser App" data-hde-app-setting="style">' + styleOptions + '</select>' +
-      '<label>Abstände und Dichte</label><select aria-label="Abstände und Dichte dieser App" data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
-      '<label>Fenstergröße</label><select aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
+      '<h3>Darstellung dieser App</h3><p>Diese Auswahl gilt nur für dieses Fenster. Andere HalDo-Fenster behalten ihre eigenen Einstellungen oder den Systemstandard.</p>' +
+      '<label for="' + fieldPrefix + '-style">Oberflächenstil</label><select id="' + fieldPrefix + '-style" aria-label="Oberflächenstil dieser App" data-hde-app-setting="style">' + styleOptions + '</select>' +
+      '<label for="' + fieldPrefix + '-density">Abstände und Dichte</label><select id="' + fieldPrefix + '-density" aria-label="Abstände und Dichte dieser App" data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
+      '<label for="' + fieldPrefix + '-window-fill">Fenstergröße</label><select id="' + fieldPrefix + '-window-fill" aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
       '<div class="hde-app-settings-actions"><button type="button" data-hde-app-reset>Zurücksetzen</button><button type="button" data-hde-app-close>Schließen</button></div></aside>';
   }
   function syncAppSettingsPanel(win) {
@@ -340,7 +341,7 @@
       if(closeButton && closeButton.parentNode===header) header.insertBefore(settingsButton,closeButton);
       else header.appendChild(settingsButton);
     }
-    if(!win.querySelector("[data-hde-app-settings-panel]")) win.insertAdjacentHTML("beforeend",appSettingsMarkup(key));
+    if(!win.querySelector("[data-hde-app-settings-panel]")) win.insertAdjacentHTML("beforeend",appSettingsMarkup(key,win));
     var panel = win.querySelector("[data-hde-app-settings-panel]");
     if(panel) {
       panel.addEventListener("change",function(event){
