@@ -1571,9 +1571,10 @@ try {
   const sourceTransforms=JSON.parse(pelvicBefore.transformSnapshot);
   assert.deepEqual(sourceTransforms.map(item=>item.id),['left_coxal','right_coxal','sacrum','coccyx']);
   const leftCoxal=sourceTransforms.find(item=>item.id==='left_coxal');
+  console.log('Pelvis left-coxal loaded source node transforms:',JSON.stringify(leftCoxal?.nodeTransforms||[]));
   assert.ok(leftCoxal?.nodeTransforms?.some(node=>node.name==='Hip bone.r'&&
     node.scale?.[0]===-1&&node.scale?.[1]===1&&node.scale?.[2]===1),
-    'The mirrored-left source node transform must remain explicitly present in the loaded GLB hierarchy.');
+    'The mirrored-left source node transform must remain explicitly present in the loaded GLB hierarchy. Observed: '+JSON.stringify(leftCoxal?.nodeTransforms||[]));
   await coldRoot.locator('[data-source-axis="+X"]').click();
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoSourceView'),'+X');
   assert.equal(await coldRoot.locator('[data-anatomy-view]').getAttribute('data-haldoCameraOnly'),'true');
