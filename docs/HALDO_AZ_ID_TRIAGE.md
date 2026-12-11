@@ -1,7 +1,7 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
-Prüfstand: 11.12.2026 · Registry-Nachführung  
-Geprüfte Basis: `main` vor Fitness-Promotion · `2dda8c6b1966649c61c46b1e664184efe31b4767`  
+Prüfstand: 12.12.2026 · Registry-Nachführung  
+Geprüfte Basis: `main` vor Fitness-Promotion · `6e5648b05c62eea25592974837a5ffa93dd90d0c`  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
