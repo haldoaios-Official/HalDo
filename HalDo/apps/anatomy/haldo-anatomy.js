@@ -388,6 +388,25 @@ const sourceSpaceRegions={
 
       function mountAnatomyWorkspace(target){
         if(!target||target.querySelector('.hdx-workspace-layout'))return;
+        const appShell=target.parentElement;
+        const appRoot=appShell?.parentElement;
+        for(const node of [appRoot,appShell]){
+          if(!node)continue;
+          node.style.height='100%';
+          node.style.minHeight='0';
+          node.style.display='flex';
+          node.style.flexDirection='column';
+          node.style.overflow='hidden';
+        }
+        const banner=appShell?.querySelector(':scope > .hdx-banner');
+        const tabs=appShell?.querySelector(':scope > .hdx-tabs');
+        if(banner)banner.style.flex='0 0 auto';
+        if(tabs)tabs.style.flex='0 0 auto';
+        target.style.flex='1 1 auto';
+        target.style.minHeight='0';
+        target.style.display='flex';
+        target.style.flexDirection='column';
+        target.style.overflow='hidden';
         const topBars=Array.from(target.querySelectorAll(':scope > .hdx-anatomy-toolbar'));
         const profileBar=target.querySelector(':scope > .hdx-profile-toolbar');
         const landmarkPanel=target.querySelector(':scope > [data-landmark-panel]');
