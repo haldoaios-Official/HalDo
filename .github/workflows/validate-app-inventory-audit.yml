@@ -49,6 +49,7 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
@@ -103,6 +104,7 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
@@ -153,6 +155,8 @@ jobs:
         run: node scripts/test-canonical-app-folder-paths.mjs
       - name: Check System Center JavaScript syntax
         run: node --check HalDo/apps/system-center/haldo-system-center.js
+      - name: Check canonical Fitness app module syntax
+        run: node --check HalDo/apps/fitness/haldo-fitness.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
       - name: Validate app-specific acceptance evidence and fail-closed release gates
@@ -171,6 +175,8 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run HalDo Fitness Chromium regression
+        run: node scripts/test-fitness-browser.mjs
       - name: Run API Tester safety Chromium regression
         run: node scripts/test-api-tester-safety.mjs
       - name: Check canonical Anatomy app runtime syntax
