@@ -169,9 +169,11 @@
       requestAnimationFrame(()=>{
         const appRoot=document.getElementById(id);
         const appWindow=appRoot?.closest('.win-pro');
-        if(appWindow){
-          appWindow.classList.add('active');
-          appWindow.style.zIndex='9999';
+        // Keep the new Anatomy/Arztbuch window above the other open app windows.
+        // A fixed z-index (9999) can move a freshly opened viewer behind a
+        // previously focused skeleton window with a higher inline z-index.
+        if(appWindow&&H.Win&&typeof H.Win.focus==='function'){
+          H.Win.focus(appWindow);
         }
         mount(id,startTab);
       });
