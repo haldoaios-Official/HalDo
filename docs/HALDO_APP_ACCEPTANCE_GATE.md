@@ -328,3 +328,12 @@ Die Browserprüfung liegt in `scripts/test-gallery-browser.mjs` und wird durch `
 **Datengrenze:** Die Bilddateien bleiben in IndexedDB im lokalen Browserprofil. Sie werden nicht an HalDo-Server übertragen und sind nicht automatisch auf anderen Geräten verfügbar. Das ist eine lokale Foto-Bibliothek, kein Cloud-Backup.
 
 Die Änderung befindet sich zunächst im Feature-Branch. Sie gilt erst nach erfolgreichen CI-Läufen, Merge und erfolgreichem Pages-Deployment als Teil des veröffentlichten `main`.
+
+
+## 18. API-Tester Registry-Aufnahme (11.12.2026)
+
+Der bereits vorhandene `HalDo.ApiTester.open()`-Browser-HTTP-Client ist jetzt zusätzlich unter der stabilen Registry-ID `api-tester` in der Live-Registry registriert. Die Z-Kategorie enthielt diese ID bereits; durch den Registry-Eintrag wird dieselbe vorhandene Implementierung nun auch in der Live-A–Z-Ansicht und im App Browser sichtbar. Der bestehende zentrale Dispatcher-Route `api-tester → ApiTester` und die DevTools-Untermenüverknüpfung bleiben erhalten. Es wird keine zweite App-Implementierung angelegt.
+
+**Live-Inventar nach der Aufnahme:** 92 aktive Registry-Apps, 26 A–Z-Kategorien, 134 konfigurierte eindeutige A–Z-IDs, 92 sichtbare Apps / **92 Platzierungen (92 unterschiedliche Apps)**, 42 geplante Kategorie-IDs ohne Registry-Eintrag und 0 Registry-Apps ohne A–Z-Zuordnung.
+
+**Abnahmegrenze:** Der API-Tester bleibt trotz Registry-Aufnahme ohne vollständige App-Freigabe. Die vorhandene Chromium-Sicherheitsprüfung belegt die URL-/Protokollgrenzen, den Ausschluss von Cookies/Credentials/Referrer, Request-/Response-Limits, Fehlerausgabe und Timeout. CORS-/Browsergrenzen bleiben bestehen; es gibt keinen Backend-Proxy oder Credential-Tresor. Damit erhöht sich die Zahl der Apps mit individueller App-Abnahme in diesem Inventar auf 89 offene Fälle; die drei bestehenden Teilnachweise und die Zahl vollständig freigegebener Apps (0) ändern sich nicht.
