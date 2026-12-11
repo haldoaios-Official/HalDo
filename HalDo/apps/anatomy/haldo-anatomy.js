@@ -165,13 +165,34 @@
       const startTab=initialTab==='anatomy'?'anatomy':'overview';
       const id=makeId151();
       const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
-      H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:790,h:760});
+      // Open the anatomy workspace near the usable screen bounds instead
+      // of the old fixed 790×760 window. The canvas needs room for its two
+      // side rails plus the complete body; CSS then caps the window to the
+      // browser viewport and remains responsive when the viewport is resized.
+      const viewportWidth=Math.max(360,window.innerWidth||1366);
+      const viewportHeight=Math.max(420,window.innerHeight||768);
+      const windowWidth=Math.min(1760,Math.max(360,viewportWidth-28));
+      const windowHeight=Math.min(1320,Math.max(420,viewportHeight-92));
+      H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:windowWidth,h:windowHeight});
       requestAnimationFrame(()=>{
         const appRoot=document.getElementById(id);
         const appWindow=appRoot?.closest('.win-pro');
-        if(appWindow){
-          appWindow.classList.add('active');
-          appWindow.style.zIndex='9999';
+        // Apply the shared per-app display settings. Anatomy defaults to the
+        // full usable workspace, while a saved explicit choice (roomy or
+        // balanced) remains respected for users who chose a smaller window.
+        if(appWindow&&H.Experience&&typeof H.Experience.bindWindow==='function'){
+          H.Experience.bindWindow(appWindow,'anatomy');
+          const appSettings=typeof H.Experience.getAppSettings==='function'
+            ?H.Experience.getAppSettings('anatomy'):null;
+          if(appSettings&&appSettings.windowFill==='global'&&typeof H.Experience.setAppSettings==='function'){
+            H.Experience.setAppSettings('anatomy',{windowFill:'focus'});
+          }
+        }
+        // Keep the new Anatomy/Arztbuch window above the other open app windows.
+        // A fixed z-index (9999) can move a freshly opened viewer behind a
+        // previously focused skeleton window with a higher inline z-index.
+        if(appWindow&&H.Win&&typeof H.Win.focus==='function'){
+          H.Win.focus(appWindow);
         }
         mount(id,startTab);
       });

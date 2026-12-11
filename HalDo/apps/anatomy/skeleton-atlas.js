@@ -29,6 +29,11 @@ var REGIONS={
   leg:{label:'Beine',icon:'🦵'},
   foot:{label:'Füße',icon:'🦶'}
 };
+var ANATOMY_COLOR_PALETTES={
+ region:{skull:0xffd18a,spine:0x8bc4ff,thorax:0xff9f9f,shoulder:0x7fe3d0,arm:0x94d7a3,hand:0xc49aff,pelvis:0xffc46b,leg:0xff88a8,foot:0x9bafff},
+ pastel:{skull:0xf2d9b8,spine:0xb8d9f5,thorax:0xf2c3c3,shoulder:0xb9e8dc,arm:0xc7e6cb,hand:0xd9caf2,pelvis:0xf0d4a0,leg:0xe9bfd0,foot:0xcbd8f5},
+ contrast:{skull:0xffa500,spine:0x168cff,thorax:0xe64b4b,shoulder:0x00bfa5,arm:0x16a34a,hand:0x9d4edd,pelvis:0xf59e0b,leg:0xdb2777,foot:0x4f46e5}
+};
 var BASE_NAMES={
   skull:'Schädel',mandible:'Unterkiefer',sacrum:'Kreuzbein',coccyx:'Steißbein',
   sternum:'Brustbein',left_coxal:'Linkes Hüftbein',right_coxal:'Rechtes Hüftbein',
@@ -92,10 +97,28 @@ function open(){
  }
  var rootId=uid();
  var markup='<div id="'+rootId+'" class="hsa-root"><div class="hsa-loading">HalDo Knochenskelett wird vorbereitet …</div></div>';
- H.Win.open('🦴 HalDo 3D Anatomie Pro Max Professionell · Knochenskelett',markup,{w:1240,h:840});
+ var viewportWidth=Math.max(360,window.innerWidth||1366);
+ var viewportHeight=Math.max(420,window.innerHeight||768);
+ var windowWidth=Math.min(1760,Math.max(320,viewportWidth-28));
+ var windowHeight=Math.min(1320,Math.max(300,viewportHeight-92));
+ H.Win.open('🦴 HalDo 3D Anatomie Pro Max Professionell · Knochenskelett',markup,{w:windowWidth,h:windowHeight});
  window.setTimeout(function(){
   var root=document.getElementById(rootId);
-  if(root&&root.isConnected)mount(root);
+  if(!root||!root.isConnected)return;
+  // Give Anatomy the full available workspace by default. The shared
+  // Experience settings remain user-editable and any saved per-app choice
+  // (roomy, balanced or focus) takes precedence over this first-open default.
+  var ownerWindow=root.closest('.win-pro,.window');
+  var experience=H.Experience;
+  if(ownerWindow&&experience&&typeof experience.bindWindow==='function'){
+   experience.bindWindow(ownerWindow,'anatomy');
+   var appSettings=typeof experience.getAppSettings==='function'
+    ?experience.getAppSettings('anatomy'):null;
+   if(appSettings&&appSettings.windowFill==='global'&&typeof experience.setAppSettings==='function'){
+    experience.setAppSettings('anatomy',{windowFill:'focus'});
+   }
+  }
+  mount(root);
  },100);
  return true;
 }
@@ -105,7 +128,7 @@ function mount(root){
   frame:0,resizeObserver:null,resizeHandler:null,mutationObserver:null,requests:new Set(),
   assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,regionVisibilityBeforeLocal:null,
   meshes:[],meshesByPart:new Map(),runtimeSourceAssociations:new WeakMap(),entries:[],catalog:null,
-  selectedId:null,isolatedId:null,loaded:0,failed:[],rendererReady:false,
+  selectedId:null,isolatedId:null,colorPalette:'region',loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,regionalImportInProgress:false,
   intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
@@ -120,6 +143,7 @@ function mount(root){
 '.hsa-landmark-editor{border:1px solid rgba(0,229,255,.28);background:rgba(0,14,32,.72);border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:8px}.hsa-landmark-editor[hidden]{display:none}.hsa-landmark-editor h3{margin:0;font-size:12px}.hsa-landmark-note{font-size:10px;opacity:.8}.hsa-landmark-grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:7px}.hsa-landmark-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:10px}.hsa-landmark-field input,.hsa-landmark-field select{width:100%;min-width:0;min-height:32px;padding:6px 8px;border:1px solid rgba(0,229,255,.25);border-radius:7px;background:rgba(0,7,20,.85);color:inherit;font:inherit}.hsa-landmark-check{display:flex;align-items:center;gap:6px;font-size:10px}.hsa-landmark-check input{margin:0}.hsa-landmark-actions{display:flex;gap:6px;flex-wrap:wrap}.hsa-landmark-status{padding:7px 9px;border-radius:8px;background:rgba(0,180,220,.08);border:1px solid rgba(0,229,255,.18);font-size:10px}.hsa-landmark-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}.hsa-landmark-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:9px}.hsa-landmark-summary>div{padding:6px;border-radius:7px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-landmark-summary code{font-size:9px;white-space:normal;overflow-wrap:anywhere}.hsa-landmark-import{display:none!important}.hsa-landmark-editor:not([hidden]){max-height:210px;overflow:auto;flex:0 1 210px;min-height:0}.hsa-landmark-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-landmark-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}.hsa-regional-editor:not([hidden])+.hsa-layout{min-height:280px}.hsa-regional-editor:not([hidden])+.hsa-layout .hsa-stage{min-height:260px}.hsa-regional-editor .hsa-landmark-summary{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.hsa-landmark-grid{grid-template-columns:repeat(2,minmax(130px,1fr))}}@media(max-width:650px){.hsa-landmark-grid,.hsa-landmark-summary{grid-template-columns:1fr}.hsa-regional-editor .hsa-landmark-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
  ' @media(max-width:1100px){.hsa-layout.hsa-has-boundary-details{grid-template-columns:210px minmax(260px,1fr) minmax(250px,.9fr)}}@media(max-width:850px){.hsa-layout{grid-template-columns:210px minmax(0,1fr)}.hsa-layout.hsa-has-boundary-details{grid-template-columns:210px minmax(260px,1fr) minmax(240px,.85fr)}.hsa-regions{grid-template-columns:1fr}}@media(max-width:650px){.hsa-root{min-height:680px}.hsa-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.hsa-layout.hsa-has-boundary-details{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr) auto}.hsa-boundary-details{max-height:220px}.hsa-side{max-height:210px}.hsa-parts{max-height:100px}.hsa-regions{grid-template-columns:repeat(3,1fr)}.hsa-stage{min-height:300px}.hsa-hero{flex-direction:column}}'+
  '.hsa-boundary-details{position:relative;z-index:1;min-width:0;min-height:0;max-height:100%;overflow:auto;align-self:stretch;padding:10px;border:1px solid rgba(255,200,87,.45);border-radius:11px;background:rgba(0,8,20,.94);box-shadow:0 12px 30px rgba(0,0,0,.4);backdrop-filter:blur(10px);font-size:10px}.hsa-boundary-details[hidden]{display:none!important}.hsa-boundary-details-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-10px;padding:2px 0 8px;background:rgba(0,8,20,.97);font-size:11px}.hsa-boundary-details-heading span{opacity:.7}.hsa-boundary-details-list{display:flex;flex-direction:column;gap:7px}.hsa-boundary-detail{padding:7px;border:1px solid rgba(255,200,87,.2);border-radius:8px;background:rgba(255,255,255,.035);overflow-wrap:anywhere}.hsa-boundary-detail-title{font-weight:700;color:#ffd98b;margin-bottom:4px}.hsa-boundary-detail-line{margin-top:3px;opacity:.9}.hsa-boundary-detail-line b{color:#a7eaff;font-weight:600}.hsa-boundary-detail-positions{white-space:normal;overflow-wrap:anywhere;line-height:1.55}.hsa-boundary-details-warning{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,190,70,.2);font-size:9px;color:#ffd98b;opacity:.9}'+
+ '.hsa-root{height:100%;min-height:0;container-type:inline-size}.hsa-layout,.hsa-layout.hsa-has-boundary-details{display:grid;grid-template-columns:minmax(215px,215px) minmax(0,1fr) minmax(250px,250px);grid-template-areas:"tools stage info";gap:9px;flex:1;min-height:0;overflow:hidden}.hsa-side{grid-area:tools;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto}.hsa-stage{grid-area:stage;min-width:0;min-height:0;width:100%;height:100%}.hsa-inspector{grid-area:info;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;max-height:100%;overflow:auto}.hsa-inspector .hsa-selection{display:flex;flex-direction:column;align-items:stretch;gap:8px}.hsa-inspector .hsa-selection .hsa-toolbar{display:grid;grid-template-columns:1fr 1fr}.hsa-inspector .hsa-disclaimer{margin-top:auto}.hsa-control-panel{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}.hsa-control-panel h3{margin:0;font-size:12px}.hsa-ai-assistant{display:flex;flex-direction:column;gap:6px;min-height:0;flex:0 0 auto}.hsa-ai-assistant h3{margin:0;font-size:12px}.hsa-ai-status{font-size:9px;line-height:1.35;opacity:.82}.hsa-ai-log{display:flex;flex-direction:column;gap:5px;max-height:150px;min-height:58px;overflow:auto;padding:5px;border:1px solid rgba(0,229,255,.15);border-radius:8px;background:rgba(0,5,18,.48)}.hsa-ai-message{padding:6px 7px;border-radius:7px;background:rgba(255,255,255,.045);font-size:10px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.hsa-ai-message.user{border-left:2px solid #00d9ff}.hsa-ai-message.assistant{border-left:2px solid #b478ff}.hsa-ai-input{min-width:0;width:100%;min-height:52px;max-height:110px;resize:vertical;padding:7px 8px;border:1px solid rgba(0,229,255,.24);border-radius:8px;background:rgba(0,8,22,.86);color:inherit;font:inherit;font-size:10px}.hsa-ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.hsa-ai-actions .hsa-btn{min-width:0;padding:6px 5px;font-size:9px;white-space:normal}.hsa-ai-disclaimer{font-size:9px;opacity:.72;line-height:1.35}.hsa-ai-message button{margin-top:5px;min-height:25px;padding:3px 6px;font-size:9px}.hsa-control-panel .hsa-search{width:100%;min-width:0;flex:0 0 auto}.hsa-color-picker{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:650}.hsa-color-picker select{width:100%;min-width:0;min-height:32px;padding:5px 7px;font-size:10px}.hsa-color-picker option{background:#071526;color:#eaf7ff}.hsa-tool-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.hsa-tool-primary .hsa-btn{min-width:0;padding:7px 8px;white-space:normal}.hsa-advanced-toolset{border:1px solid rgba(0,229,255,.16);border-radius:9px;background:rgba(0,10,26,.42);padding:7px}.hsa-advanced-toolset summary{cursor:pointer;font-weight:700;font-size:10px;padding:3px 2px}.hsa-advanced-toolset .hsa-toolbar{display:grid;grid-template-columns:1fr;gap:6px;margin-top:7px}.hsa-advanced-toolset .hsa-btn,.hsa-advanced-toolset select{width:100%;min-width:0;white-space:normal}.hsa-workspace-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.hsa-workspace-actions .hsa-btn{min-width:0;padding:6px 7px;font-size:10px}.hsa-landmark-editor:not([hidden]),.hsa-regional-editor:not([hidden]){max-height:230px;min-height:0;flex:0 0 auto;overflow:auto}.hsa-boundary-details{grid-area:unset;max-height:45%;flex:1 1 auto;min-height:120px;overflow:auto}.hsa-rail-toggle{position:absolute;z-index:12;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;min-height:88px;padding:10px 6px;border:1px solid rgba(0,229,255,.55);border-radius:9px;background:rgba(0,10,24,.88);color:var(--text,#eaf7ff);font:10px/1.2 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}.hsa-rail-toggle-left{left:5px}.hsa-rail-toggle-right{right:5px}.hsa-layout.hsa-panels-swapped{grid-template-areas:"info stage tools"}.hsa-layout.hsa-tools-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(250px,250px)}.hsa-layout.hsa-tools-collapsed>.hsa-side{display:none}.hsa-layout.hsa-info-collapsed{grid-template-columns:minmax(215px,215px) minmax(0,1fr) 0}.hsa-layout.hsa-info-collapsed>.hsa-inspector{display:none}.hsa-layout.hsa-panels-swapped.hsa-tools-collapsed{grid-template-columns:minmax(250px,250px) minmax(0,1fr) 0}.hsa-layout.hsa-panels-swapped.hsa-info-collapsed{grid-template-columns:0 minmax(0,1fr) minmax(215px,215px)}.hsa-layout.hsa-panels-swapped.hsa-tools-collapsed.hsa-info-collapsed{grid-template-columns:0 minmax(0,1fr) 0}.hsa-root .hsa-hero{padding:8px 11px}.hsa-root .hsa-hero strong{font-size:13px}@container (max-width:1050px){.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(200px,220px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hsa-inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:160px;overflow:auto}.hsa-inspector .hsa-disclaimer{margin-top:0}.hsa-side{max-height:100%}.hsa-layout.hsa-panels-swapped{grid-template-areas:"stage tools" "info info"}}@container (max-width:720px){.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hsa-side{max-height:250px}.hsa-parts{max-height:145px}.hsa-inspector{display:flex;max-height:230px}.hsa-stage{min-height:320px}.hsa-rail-toggle{min-height:72px}.hsa-layout.hsa-panels-swapped{grid-template-areas:"stage" "info" "tools"}}@media(max-width:650px){.hsa-root{min-height:0}.hsa-layout,.hsa-layout.hsa-has-boundary-details{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto}.hsa-side{max-height:250px}.hsa-inspector{display:flex;max-height:230px}.hsa-stage{min-height:320px}.hsa-parts{max-height:145px}}'+
  '</style>';
  root.innerHTML=style+
  '<div class="hsa-hero"><div><strong>🦴 HalDo 3D Anatomie Pro Max Professionell</strong><div class="hsa-muted">Zusammengesetzte 3D-Knochenreferenz · 178 GLB-Teile im Körperreferenzrahmen · 1 separate Schädelquelle · Längeneinheit: m nach glTF 2.0 §3.4 (Formatvertrag, keine Größenkalibrierung)</div><div class="hsa-credit">Quelle: <a href="'+SOURCE_URL+'" target="_blank" rel="noopener noreferrer">Open3Dmodel · overview-skeleton.glb</a> · <a href="'+ATTRIBUTION_URL+'" target="_blank" rel="noopener noreferrer">Attribution / AnatomyTool</a> · Lizenz: <a href="'+LICENSE_URL+'" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></div></div><span class="hsa-status" data-hsa-status>Prüfe Modellkatalog …</span></div>'+
@@ -128,11 +152,170 @@ function mount(root){
  '<section class="hsa-landmark-editor" data-hsa-landmark-editor hidden><div><h3>Manuelle Landmark-Aufnahme · keine automatische Registrierung</h3><div class="hsa-landmark-note">Erfasse echte Raycaster-Treffer direkt auf dem sichtbaren Mesh. Quelle: skull.glb im lokalen Schädelrahmen. Ziel: c1_atlas.glb im Körperreferenzrahmen. Ein Klick speichert nur den getroffenen Mesh-Oberflächenpunkt. Er berechnet kein Zentrum eines Lochs, keinen Flächenschwerpunkt und keinen Landmarkenmittelpunkt. Anatomische Bedeutung und Korrespondenz müssen fachlich geprüft werden; Kandidatenbeschreibungen sind keine bestätigten Landmarken.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Landmark-Paar<select data-hsa-landmark-pair disabled></select></label><label class="hsa-landmark-field">Manuelle C1-Ziel-ID<input type="text" data-hsa-target-id placeholder="Fachlich bestätigte Ziel-ID" disabled></label><label class="hsa-landmark-field">Korrespondenz geprüft durch<input type="text" data-hsa-correspondence-reviewer placeholder="Name / Qualifikation dokumentieren" disabled></label><label class="hsa-landmark-field">Annotierende Person<input type="text" data-hsa-annotator placeholder="Name der messenden Person" disabled></label><label class="hsa-landmark-field">Quelleinheit · glTF<input type="text" data-hsa-source-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg der Quelle<input type="text" data-hsa-source-unit-evidence readonly disabled></label><label class="hsa-landmark-field">Zieleinheit · glTF<input type="text" data-hsa-target-units value="m" readonly disabled></label><label class="hsa-landmark-field">Normbeleg des Ziels<input type="text" data-hsa-target-unit-evidence readonly disabled></label></div><label class="hsa-landmark-check"><input type="checkbox" data-hsa-correspondence-confirmed disabled> Ich bestätige diese anatomische Korrespondenz nach fachlicher Prüfung (wird nur als manuelle Angabe gespeichert).</label><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-capture-source disabled>Quell-Oberflächenpunkt erfassen · Schädel</button><button type="button" class="hsa-btn primary" data-hsa-capture-target disabled>Ziel-Oberflächenpunkt erfassen · C1</button><button type="button" class="hsa-btn" data-hsa-capture-cancel disabled>Aufnahmemodus beenden</button><button type="button" class="hsa-btn" data-hsa-annotation-export disabled>Annotation als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-import-trigger disabled>JSON importieren</button><input class="hsa-landmark-import" type="file" accept="application/json,.json" data-hsa-import-file></div><div class="hsa-landmark-status" data-hsa-landmark-status role="status" aria-live="polite">Landmark-Vorlage wird geladen …</div><div class="hsa-landmark-summary" data-hsa-landmark-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Linearwerte werden nach glTF 2.0 §3.4 in Metern (m) interpretiert; die Normeinheit beweist keine anatomische Größenkalibrierung. Exportiert werden nur erfasste Koordinaten und dokumentierte Angaben. Ein Solver-Ergebnis bleibt ein Rechenkandidat; unabhängige anatomische Prüfung bleibt erforderlich. Es wird keine Transformationsmatrix auf GLBs oder den Viewer angewendet.</div></section>'+
  '<section class="hsa-landmark-editor hsa-regional-editor" data-hsa-regional-editor hidden><div><h3>Regionale Mesh-Annotierung · 36 Kandidaten · keine automatische Registrierung</h3><div class="hsa-landmark-note">Wähle einen Kandidaten. HalDo isoliert ausschließlich das dazugehörige, kataloggeprüfte GLB-Mesh. Ein Klick speichert nur einen rohen Raycaster-Oberflächenhit im gemeinsamen Quell-Körperrahmen. Dies ist weder ein anatomisches Zentrum noch ein Flächenschwerpunkt oder eine bestätigte Landmarke. Alle 179 exakt Git-Blob-gepinnten Dateien des Skelettkatalogs wurden einzeln als GLB 2.0 mit glTF asset.version 2.0 geprüft; §3.4 definiert lineare Distanzen in Metern (m). Das ist ein Format-Einheitenbeleg für diese 179 Dateien, keine anatomische Größenkalibrierung oder klinische Validierung.</div></div><div class="hsa-landmark-grid"><label class="hsa-landmark-field">Regionale Landmarke<select data-hsa-regional-landmark disabled></select></label><div class="hsa-landmark-field"><span>Zu prüfendes Mesh</span><strong data-hsa-regional-asset>Plan wird geladen …</strong></div><div class="hsa-landmark-field"><span>Definition / fachlicher Hinweis</span><span data-hsa-regional-definition>Keine Landmarke ausgewählt.</span></div><div class="hsa-landmark-field"><span>Quellrahmen</span><span data-hsa-regional-frame>Im Katalog zu prüfen.</span></div></div><div class="hsa-landmark-actions"><button type="button" class="hsa-btn primary" data-hsa-regional-capture disabled>Einzelnen Oberflächenhit erfassen</button><button type="button" class="hsa-btn primary" data-hsa-regional-patch-capture disabled>Mehrpunkt-Patch erfassen</button><button type="button" class="hsa-btn" data-hsa-regional-cancel disabled>Aufnahme beenden</button><button type="button" class="hsa-btn" data-hsa-regional-export disabled>Beobachtungen als JSON exportieren</button><button type="button" class="hsa-btn" data-hsa-regional-import>Beobachtungen aus JSON importieren</button><input type="file" accept="application/json,.json" data-hsa-regional-import-file hidden></div><div class="hsa-landmark-status" data-hsa-regional-status role="status" aria-live="polite">Regionaler Landmarkenplan wird geprüft …</div><div class="hsa-landmark-summary" data-hsa-regional-summary></div><div class="hsa-landmark-note">Sicherheitsgrenze: Die ursprünglichen Felder coordinate, measurementMethod und meshEvidence im Plan bleiben unverändert null. Rohhits werden ausschließlich als separate Beobachtungen exportiert. Keine Zentren aus Bounding-Boxen, keine automatische Registrierung, keine Änderung an GLB-Quelldateien.</div></section>'+
  '<div class="hsa-layout"><aside class="hsa-side"><section class="hsa-panel"><h3>Körperrahmen-Regionen sichtbar</h3><div class="hsa-regions" data-hsa-regions></div><div class="hsa-local-source"><h3>Separater Quellraum</h3><div class="hsa-muted">Der Schädel-Schalter sitzt oben rechts im 3D-Feld. Der lokale Quellrahmen wird nicht mit dem Körper überlagert.</div></div></section><section class="hsa-panel hsa-parts"><h3>Einzelne Knochen / Mesh-Teile <span class="hsa-muted" data-hsa-count></span></h3><div data-hsa-parts><div class="hsa-muted">Katalog wird geladen …</div></div></section></aside>'+
- '<div class="hsa-stage" data-hsa-stage><label class="hsa-stage-source-toggle"><input type="checkbox" data-hsa-local-skull aria-label="Schädel im nicht registrierten lokalen Quellraum anzeigen" disabled><span>Schädel-GLB allein anzeigen · nicht registriert</span></label><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div>'+
+ '<div class="hsa-stage" data-hsa-stage><button type="button" class="hsa-rail-toggle hsa-rail-toggle-left" data-hsa-toggle-tools aria-pressed="false" aria-label="Werkzeugleiste ein- oder ausblenden" title="Werkzeugleiste ein-/ausblenden">Werkzeuge</button><button type="button" class="hsa-rail-toggle hsa-rail-toggle-right" data-hsa-toggle-info aria-pressed="false" aria-label="Informationsleiste ein- oder ausblenden" title="Informationsleiste ein-/ausblenden">Information</button><label class="hsa-stage-source-toggle"><input type="checkbox" data-hsa-local-skull aria-label="Schädel im nicht registrierten lokalen Quellraum anzeigen" disabled><span>Schädel-GLB allein anzeigen · nicht registriert</span></label><div class="hsa-progress" data-hsa-progress role="status" aria-live="polite">Der 3D-Viewer wird vorbereitet …</div></div>'+
  '<section class="hsa-boundary-details" data-hsa-boundary-details hidden aria-live="polite"><div class="hsa-boundary-details-heading"><b>Quell-Mesh-Grenzkomponenten · Laufzeit geprüft</b><span data-hsa-boundary-detail-count>0</span></div><div class="hsa-boundary-details-list" data-hsa-boundary-details-list></div><div class="hsa-boundary-details-warning">Unklassifizierte Quell-Mesh-Grenzen. Keine bestätigten Gelenkflächen, Knorpelgrenzen oder klinischen Landmarken.</div></section></div>'+
  '<div class="hsa-selection"><div><b data-hsa-selected>Kein Knochen ausgewählt</b><div class="hsa-muted" data-hsa-region-selected>Wähle einen Knochen in der Liste oder direkt im 3D-Modell.</div></div><div class="hsa-toolbar"><button type="button" class="hsa-btn" data-hsa-isolate disabled>Nur Auswahl zeigen</button><button type="button" class="hsa-btn" data-hsa-clear>Auswahl aufheben</button></div></div>'+
  '<div class="hsa-disclaimer"><b>Abdeckungsgrenze:</b> Dies ist ein zusammengesetztes Knochen-Referenzmodell eines erwachsenen männlichen Datensatzes. Es enthält keine vollständige Haut-, Muskel-, Organ-, Gefäß-, Nerven- oder Weichteilanatomie. Weibliche, kindliche, Säuglings- und Neugeborenenprofile sind damit nicht freigegeben. Anatomische Gelenkpassung und klinische Verwendung sind nicht zertifiziert.</div>';
 
+ // Build a side-docked workspace while keeping every existing data-* control
+ // and event listener intact. The 3D stage stays in the central flexible column.
+ var layout=root.querySelector('.hsa-layout');
+ var leftRail=root.querySelector('.hsa-side');
+ var sourceToolbars=Array.from(root.querySelectorAll(':scope > .hsa-toolbar'));
+ var mainToolbar=sourceToolbars.find(function(item){return !item.hasAttribute('data-hsa-witness-focus-controls');});
+ var witnessToolbar=sourceToolbars.find(function(item){return item.hasAttribute('data-hsa-witness-focus-controls');});
+ var controlPanel=document.createElement('section');
+ controlPanel.className='hsa-panel hsa-control-panel';
+ var controlHeading=document.createElement('h3');
+ controlHeading.textContent='Ansicht & Werkzeuge';
+ controlPanel.appendChild(controlHeading);
+ var railActions=document.createElement('div');
+ railActions.className='hsa-workspace-actions';
+ var swapButton=document.createElement('button');
+ swapButton.type='button';swapButton.className='hsa-btn';swapButton.setAttribute('data-hsa-swap-panels','');
+ swapButton.setAttribute('aria-pressed','false');swapButton.textContent='Seiten tauschen';
+ railActions.appendChild(swapButton);
+ controlPanel.appendChild(railActions);
+ if(mainToolbar){
+  var searchControl=mainToolbar.querySelector('[data-hsa-search]');
+  if(searchControl){searchControl.classList.add('hsa-search');searchControl.setAttribute('aria-label','Knochen und anatomische Strukturen suchen');controlPanel.appendChild(searchControl);}
+  var primaryActions=document.createElement('div');primaryActions.className='hsa-tool-primary';
+  var advancedActions=document.createElement('div');advancedActions.className='hsa-tool-primary';
+  var primaryNames=['data-hsa-reset','data-hsa-show-all','data-hsa-fullscreen','data-hsa-single'];
+  Array.from(mainToolbar.querySelectorAll('button')).forEach(function(button){
+   var isPrimary=primaryNames.some(function(name){return button.hasAttribute(name);});
+   (isPrimary?primaryActions:advancedActions).appendChild(button);
+  });
+  controlPanel.appendChild(primaryActions);
+  var paletteLabel=document.createElement('label');
+  paletteLabel.className='hsa-color-picker';
+  paletteLabel.textContent='Farbschema der Knochen';
+  var paletteSelect=document.createElement('select');
+  paletteSelect.setAttribute('data-hsa-color-palette','');
+  paletteSelect.setAttribute('aria-label','Farbschema der geladenen Knochen');
+  paletteSelect.innerHTML='<option value="region">Körperregionen · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="source">Originalmaterial</option>';
+  paletteSelect.value=state.colorPalette;
+  root.dataset.hsaColorPalette=state.colorPalette;
+  paletteSelect.addEventListener('change',function(){applyColorPalette(paletteSelect.value);});
+  paletteLabel.appendChild(paletteSelect);
+  controlPanel.appendChild(paletteLabel);
+  var advancedDetails=document.createElement('details');
+  advancedDetails.className='hsa-advanced-toolset';
+  advancedDetails.open=true;
+  var advancedSummary=document.createElement('summary');advancedSummary.textContent='Geometrie, Landmarken & Prüfwerkzeuge';
+  advancedDetails.appendChild(advancedSummary);
+  if(advancedActions.children.length)advancedDetails.appendChild(advancedActions);
+  if(witnessToolbar)advancedDetails.appendChild(witnessToolbar);
+  controlPanel.appendChild(advancedDetails);
+  mainToolbar.remove();
+
+ }
+ if(leftRail){
+  leftRail.insertBefore(controlPanel,leftRail.firstChild);
+  Array.from(root.querySelectorAll(':scope > .hsa-landmark-editor')).forEach(function(editor){
+   leftRail.insertBefore(editor,controlPanel.nextSibling);
+  });
+ }
+ var assistantPanel=document.createElement('section');
+ assistantPanel.className='hsa-panel hsa-ai-assistant';
+ assistantPanel.innerHTML='<h3>🤖 HalDo AI · KI · Jarvis</h3>'+
+  '<div class="hsa-ai-status" data-hsa-ai-status role="status" aria-live="polite">Prüfe gemeinsamen HalDo Voice Hub …</div>'+
+  '<div class="hsa-ai-log" data-hsa-ai-log aria-live="polite"><div class="hsa-ai-message assistant">Stelle Fragen zu einer ausgewählten Struktur, ihrer Funktion oder Anatomie. Für freie KI-Antworten ist ein erreichbarer, sicherer HalDo-Backend-Dienst erforderlich.</div></div>'+
+  '<textarea class="hsa-ai-input" data-hsa-ai-input rows="2" placeholder="Frage zu Anatomie oder Gesundheit …" aria-label="Frage an HalDo AI"></textarea>'+
+  '<div class="hsa-ai-actions"><button type="button" class="hsa-btn primary" data-hsa-ai-send>Frage senden</button><button type="button" class="hsa-btn" data-hsa-ai-cyborg>HalDo Cyborg öffnen</button></div>'+
+  '<div class="hsa-ai-disclaimer">Lernhilfe, keine Diagnose oder Verordnung. Keine persönlichen Gesundheitsdaten eingeben. Antworten können an den eingerichteten KI-Dienst übertragen werden.</div>';
+ var assistantStatus=assistantPanel.querySelector('[data-hsa-ai-status]');
+ var assistantLog=assistantPanel.querySelector('[data-hsa-ai-log]');
+ var assistantInput=assistantPanel.querySelector('[data-hsa-ai-input]');
+ var assistantSend=assistantPanel.querySelector('[data-hsa-ai-send]');
+ var assistantCyborg=assistantPanel.querySelector('[data-hsa-ai-cyborg]');
+ var assistantHistory=[];
+ function refreshAssistantStatus(){
+  var voiceReady=!!(H.VoiceHub&&typeof H.VoiceHub.process==='function');
+  var jarvisInfo=null;
+  try{jarvisInfo=H.Jarvis&&typeof H.Jarvis.status==='function'?H.Jarvis.status():null;}catch(_){}
+  if(!voiceReady){assistantStatus.textContent='Gemeinsamer HalDo Voice Hub nicht verfügbar.';return;}
+  if(jarvisInfo&&jarvisInfo.backendConfigured){
+   assistantStatus.textContent='Voice Hub verfügbar · KI-Backend konfiguriert; Erreichbarkeit wird erst beim Senden geprüft.';
+  }else{
+   assistantStatus.textContent='Voice Hub verfügbar · freier KI-Dialog benötigt einen sicheren Backend-Endpunkt.';
+  }
+ }
+ function appendAssistantMessage(role,text){
+  var item=document.createElement('div');
+  item.className='hsa-ai-message '+(role==='user'?'user':'assistant');
+  item.textContent=String(text||'');
+  assistantLog.appendChild(item);
+  while(assistantLog.children.length>14)assistantLog.removeChild(assistantLog.firstChild);
+  assistantLog.scrollTop=assistantLog.scrollHeight;
+  return item;
+ }
+ async function sendAssistantMessage(){
+  var question=String(assistantInput.value||'').trim();
+  if(!question||!assistantSend)return;
+  if(!H.VoiceHub||typeof H.VoiceHub.process!=='function'){
+   appendAssistantMessage('assistant','Der gemeinsame HalDo Voice Hub ist nicht verfügbar. Die Frage wurde nicht gesendet.');
+   refreshAssistantStatus();return;
+  }
+  var selectedEntry=state.selectedId?state.entries.find(function(entry){return entry.id===state.selectedId;}):null;
+  var selectedContext=selectedEntry
+   ?displayName(selectedEntry)+' · Quell-ID '+selectedEntry.id+' · '+(selectedEntry.coordinateFrame==='local-unregistered'?'separater, nicht registrierter Quellraum':regionLabel(selectedEntry.region))
+   :'Keine anatomische Struktur ausgewählt.';
+  var conversation=assistantHistory.slice(-6).map(function(item){return (item.role==='user'?'Nutzer':'Assistent')+': '+item.text;}).join('\n');
+  var prompt='Du bist der lernorientierte HalDo AI Anatomie-Assistent im HalDo 3D Anatomie Pro Max Professionell.\n'+
+   'Aktiver Anatomie-Kontext: '+selectedContext+'\n'+
+   'Sprache: Deutsch, sofern der Nutzer keine andere Sprache verlangt.\n'+
+   'Antworte verständlich, unterscheide gesicherte Fakten von Unsicherheit und erfinde keine Quell-IDs oder medizinischen Daten. Stelle keine Diagnose, verordne keine Medikamente und empfehle keine eigenständige Therapieänderung. Bei akuten Warnzeichen weise auf medizinische Hilfe hin.\n'+
+   (conversation?'Bisheriger Dialog:\n'+conversation+'\n':'')+
+   'Neue Nutzerfrage: '+question;
+  assistantInput.value='';
+  assistantSend.disabled=true;
+  assistantSend.textContent='Denkt nach …';
+  appendAssistantMessage('user',question);
+  var pending=appendAssistantMessage('assistant','Anfrage wird über den gemeinsamen HalDo Voice Hub verarbeitet …');
+  try{
+   var result=await H.VoiceHub.process(prompt);
+   var answer=typeof result==='string'?result:(result&&result.message)||'Der gemeinsame Voice Hub hat keine Textantwort geliefert.';
+   pending.textContent=answer;
+   assistantHistory.push({role:'user',text:question},{role:'assistant',text:answer});
+   if(assistantHistory.length>12)assistantHistory=assistantHistory.slice(-12);
+   var readButton=document.createElement('button');
+   readButton.type='button';readButton.className='hsa-btn';readButton.textContent='Antwort vorlesen';
+   readButton.addEventListener('click',function(){
+    if(H.VoiceHub&&typeof H.VoiceHub.speak==='function')H.VoiceHub.speak(answer);
+    else assistantStatus.textContent='Sprachausgabe des gemeinsamen Voice Hub nicht verfügbar.';
+   });
+   pending.appendChild(document.createElement('br'));
+   pending.appendChild(readButton);
+   refreshAssistantStatus();
+  }catch(error){
+   pending.textContent='Die Anfrage ist fehlgeschlagen: '+(error&&error.message||error);
+   assistantStatus.textContent='KI-Anfrage fehlgeschlagen. Backend und Verbindung prüfen.';
+  }finally{
+   assistantSend.disabled=false;
+   assistantSend.textContent='Frage senden';
+  }
+ }
+ assistantSend.addEventListener('click',sendAssistantMessage);
+ assistantInput.addEventListener('keydown',function(event){
+  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAssistantMessage();}
+ });
+ assistantCyborg.addEventListener('click',function(){
+  if(H.LivingAvatar&&typeof H.LivingAvatar.open==='function')H.LivingAvatar.open('cyborg');
+  else assistantStatus.textContent='Die HalDo-Cyborg-Avatar-Funktion ist aktuell nicht verfügbar.';
+ });
+ refreshAssistantStatus();
+ var inspector=document.createElement('aside');
+ inspector.className='hsa-inspector';
+ inspector.setAttribute('aria-label','Auswahl und Anatomieinformationen');
+ inspector.appendChild(assistantPanel);
+ var selectionPanel=root.querySelector(':scope > .hsa-selection');
+ var disclaimerPanel=root.querySelector(':scope > .hsa-disclaimer');
+ var boundaryPanel=root.querySelector('.hsa-boundary-details');
+ if(selectionPanel)inspector.appendChild(selectionPanel);
+ if(boundaryPanel)inspector.appendChild(boundaryPanel);
+ if(disclaimerPanel)inspector.appendChild(disclaimerPanel);
+ if(layout)layout.appendChild(inspector);
  var statusEl=root.querySelector('[data-hsa-status]');
  var progressEl=root.querySelector('[data-hsa-progress]');
  var partsEl=root.querySelector('[data-hsa-parts]');
@@ -2374,6 +2557,44 @@ function mount(root){
   if(mesh.userData.hsaOriginalMaterial)return;
   mesh.userData.hsaOriginalMaterial=mesh.material;
  }
+ function disposeMaterialValue(value){
+  var materials=Array.isArray(value)?value:[value];
+  materials.forEach(function(material){if(material&&typeof material.dispose==='function')material.dispose();});
+ }
+ function applyPaletteToMesh(mesh,mode){
+  var source=mesh.userData.hsaSourceMaterial||mesh.material;
+  mesh.userData.hsaSourceMaterial=source;
+  var previous=mesh.userData.hsaPaletteMaterial;
+  if(previous&&previous!==source)disposeMaterialValue(previous);
+  delete mesh.userData.hsaPaletteMaterial;
+  if(mode==='source'){mesh.material=source;return;}
+  var palette=ANATOMY_COLOR_PALETTES[mode]||ANATOMY_COLOR_PALETTES.region;
+  var colorHex=palette[mesh.userData.hsaRegion]||0xe6d7bd;
+  var THREE=window.THREE;
+  var tint=function(material){
+   if(!material||typeof material.clone!=='function')return material;
+   var clone=material.clone();
+   if(clone.color&&THREE&&THREE.Color){
+    clone.color.copy(material.color);
+    clone.color.lerp(new THREE.Color(colorHex),mode==='contrast'?.48:mode==='pastel'?.28:.38);
+   }
+   return clone;
+  };
+  var tinted=Array.isArray(source)?source.map(tint):tint(source);
+  mesh.material=tinted;
+  mesh.userData.hsaPaletteMaterial=tinted;
+ }
+ function applyColorPalette(mode){
+  if(mode!=='source'&&!ANATOMY_COLOR_PALETTES[mode])mode='region';
+  if(state.selectedId)restoreHighlight(state.selectedId);
+  state.meshes.forEach(function(mesh){applyPaletteToMesh(mesh,mode);});
+  state.colorPalette=mode;
+  root.dataset.hsaColorPalette=mode;
+  root.dataset.hsaPaletteMeshCount=String(state.meshes.filter(function(mesh){return !!mesh.userData.hsaPaletteMaterial;}).length);
+  var picker=root.querySelector('[data-hsa-color-palette]');
+  if(picker)picker.value=mode;
+  if(state.selectedId)highlight(state.selectedId);
+ }
  function restoreHighlight(id){
   if(!id)return;
   var meshes=state.meshesByPart.get(id)||[];
@@ -2774,7 +2995,10 @@ function mount(root){
       });
       var mats=Array.isArray(node.material)?node.material:[node.material];
       mats.forEach(function(mat){if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
+      node.userData.hsaSourceMaterial=node.material;
+      applyPaletteToMesh(node,state.colorPalette);
       state.meshes.push(node);
+      root.dataset.hsaPaletteMeshCount=String(state.meshes.filter(function(mesh){return !!mesh.userData.hsaPaletteMaterial;}).length);
       var list=state.meshesByPart.get(entry.id)||[];
       list.push(node);state.meshesByPart.set(entry.id,list);
      });
@@ -2831,7 +3055,17 @@ function mount(root){
   state.requests.clear();
   try{state.controls&&state.controls.dispose();}catch(_){}
   if(state.selectedId)restoreHighlight(state.selectedId);
+  var activeMaterials=new Set(),detachedSourceMaterials=new Set();
+  state.meshes.forEach(function(mesh){
+   var current=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+   current.forEach(function(material){if(material)activeMaterials.add(material);});
+  });
+  state.meshes.forEach(function(mesh){
+   var source=mesh.userData.hsaSourceMaterial;
+   (Array.isArray(source)?source:[source]).forEach(function(material){if(material&&!activeMaterials.has(material))detachedSourceMaterials.add(material);});
+  });
   if(state.assembly)disposeObject(state.assembly);
+  detachedSourceMaterials.forEach(function(material){if(material&&typeof material.dispose==='function')material.dispose();});
   try{state.renderer&&state.renderer.dispose();state.renderer&&state.renderer.forceContextLoss();}catch(_){}
   if(state.draco&&state.draco.dispose)try{state.draco.dispose();}catch(_){}
   if(state.renderer&&state.renderer.domElement)state.renderer.domElement.remove();
@@ -2840,6 +3074,9 @@ function mount(root){
  root.addEventListener('click',function(event){
   var button=event.target.closest('button');
   if(!button)return;
+  if(button.hasAttribute('data-hsa-swap-panels')){var swapLayout=root.querySelector('.hsa-layout');if(swapLayout){var swapped=swapLayout.classList.toggle('hsa-panels-swapped');button.setAttribute('aria-pressed',swapped?'true':'false');button.textContent=swapped?'Seiten zurücktauschen':'Seiten tauschen';}return;}
+  if(button.hasAttribute('data-hsa-toggle-tools')){var toolsLayout=root.querySelector('.hsa-layout');if(toolsLayout){var hiddenTools=toolsLayout.classList.toggle('hsa-tools-collapsed');button.setAttribute('aria-pressed',hiddenTools?'true':'false');button.textContent=hiddenTools?'Werkzeuge öffnen':'Werkzeuge';}return;}
+  if(button.hasAttribute('data-hsa-toggle-info')){var infoLayout=root.querySelector('.hsa-layout');if(infoLayout){var hiddenInfo=infoLayout.classList.toggle('hsa-info-collapsed');button.setAttribute('aria-pressed',hiddenInfo?'true':'false');button.textContent=hiddenInfo?'Information öffnen':'Information';}return;}
   if(button.hasAttribute('data-hsa-intersection-witnesses')){setIntersectionWitnessOverlayEnabled(!state.intersectionWitnessVisible);return;}
   if(button.hasAttribute('data-hsa-boundary-components')){setBoundaryComponentOverlayEnabled(!state.boundaryComponentVisible);return;}
   if(button.hasAttribute('data-hsa-boundary-focus')){toggleBoundaryCameraFocus();return;}

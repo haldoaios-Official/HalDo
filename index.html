@@ -3717,8 +3717,18 @@ HalDo.Win = (() => {
   let zCounter = 200;
   const layer = () => document.getElementById('winLayer');
   const focus = (w) => {
-    document.querySelectorAll('.window').forEach(x => x.classList.remove('active'));
-    w.classList.add('active'); w.style.zIndex = ++zCounter;
+    if (!w || !w.classList || !(w.classList.contains('window') || w.classList.contains('win-pro'))) return false;
+    const windows = Array.from(document.querySelectorAll('.window,.win-pro')).filter(x => x.isConnected);
+    const highestExistingZ = windows.reduce((highest, item) => {
+      const current = Number.parseInt(getComputedStyle(item).zIndex, 10);
+      return Number.isFinite(current) ? Math.max(highest, current) : highest;
+    }, 0);
+    zCounter = Math.max(zCounter, highestExistingZ, Number(window.__haldoWindowZTop) || 0) + 1;
+    window.__haldoWindowZTop = zCounter;
+    windows.forEach(x => x.classList.remove('active'));
+    w.classList.add('active');
+    w.style.zIndex = String(zCounter);
+    return true;
   };
   const open = (title, contentHTML, opts = {}) => {
     const id = 'w_' + Date.now() + Math.random().toString(36).slice(2, 6);
@@ -4902,8 +4912,20 @@ console.log('I: Translator (20 Sprachen) + 40 Wörter Êzîdî-Erweiterung');
   const layer = () => document.getElementById('winLayer');
   let zTop = 200;
   const focus = (w) => {
-    document.querySelectorAll('.win-pro').forEach(x => x.classList.remove('active'));
-    w.classList.add('active'); w.style.zIndex = ++zTop;
+    if (!w || !w.classList || !(w.classList.contains('window') || w.classList.contains('win-pro'))) return false;
+    const windows = Array.from(document.querySelectorAll('.window,.win-pro')).filter(x => x.isConnected);
+    const highestExistingZ = windows.reduce((highest, item) => {
+      const current = Number.parseInt(getComputedStyle(item).zIndex, 10);
+      return Number.isFinite(current) ? Math.max(highest, current) : highest;
+    }, 0);
+    // Legacy .window and Pro .win-pro windows share one monotonic stacking order.
+    // Separate counters allowed an older AI/chat window to cover a focused app.
+    zTop = Math.max(zTop, highestExistingZ, Number(window.__haldoWindowZTop) || 0) + 1;
+    window.__haldoWindowZTop = zTop;
+    windows.forEach(x => x.classList.remove('active'));
+    w.classList.add('active');
+    w.style.zIndex = String(zTop);
+    return true;
   };
   const close = (id) => {
     const w = document.getElementById(id); if (!w) return;

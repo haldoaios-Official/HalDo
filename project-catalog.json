@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "7de738ccb24a8efa138ce224247cbdba15d74a78",
+    "commit": "75bfbd2442b899007f58f5fb01f48e9fdf331402",
     "ref": "main"
   },
-  "fileCount": 943,
+  "fileCount": 944,
   "statusCounts": {
     "quality-tooling": 102,
-    "documentation": 70,
+    "documentation": 71,
     "loaded-in-shell": 22,
     "repository-source": 173,
     "standalone-entry": 23,
@@ -655,6 +655,13 @@
       "size": 32211
     },
     {
+      "path": "docs/HALDO_ANATOMY_WORKSPACE_HEALTH_AI_PLAN_2026-12-11.md",
+      "type": "Markdown",
+      "area": "HalDo-Anatomie und Medizinplanung",
+      "status": "documentation",
+      "size": 16009
+    },
+    {
       "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -687,7 +694,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20648
+      "size": 20650
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1016,7 +1023,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27483
+      "size": 27485
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1065,7 +1072,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 77875
+      "size": 79402
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1114,7 +1121,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 230458
+      "size": 252233
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -1485,7 +1492,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 998871
+      "size": 1000188
     },
     {
       "path": "init.js",
@@ -5853,7 +5860,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 99175
+      "size": 114906
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -5923,7 +5930,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 172464
+      "size": 174685
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",

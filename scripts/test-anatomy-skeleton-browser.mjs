@@ -231,9 +231,9 @@ try{
  assert.equal(await boundaryDetails.isVisible(),true,
   'The verified source detail panel must appear with the boundary overlay.');
  assert.equal(await root.locator('.hsa-layout').evaluate(element=>element.classList.contains('hsa-has-boundary-details')),true,
-  'The viewer must allocate a dedicated evidence column when the boundary details are visible.');
- assert.equal(await boundaryDetails.evaluate(element=>element.parentElement===element.closest('.hsa-layout')),true,
-  'Boundary coordinate evidence must be a sibling of the 3D stage, not an overlay on the rendered model.');
+  'The right information rail must switch to the detailed evidence state when source details are visible.');
+ assert.equal(await boundaryDetails.evaluate(element=>element.parentElement===element.closest('.hsa-inspector')),true,
+  'Boundary coordinate evidence must live in the right information rail of the responsive workspace.');
  assert.equal(await boundaryDetails.evaluate(element=>element.closest('[data-hsa-stage]')===null),true,
   'The boundary evidence panel must never occlude the 3D canvas.');
  const stageEvidenceBox=await root.locator('[data-hsa-stage]').boundingBox();
@@ -2028,11 +2028,44 @@ try{
   [0.50,0.50],[0.44,0.50],[0.56,0.50],[0.50,0.42],[0.50,0.58],
   [0.40,0.42],[0.60,0.42],[0.40,0.58],[0.60,0.58],[0.34,0.50],[0.66,0.50]
  ];
+ const clickAnatomyCanvasAt=async(canvasLocator,box,x,y,label)=>{
+  const point={x:box.x+Math.round(box.width*x),y:box.y+Math.round(box.height*y)};
+  const stack=await canvasLocator.evaluate((canvas,point)=>{
+   const win=canvas.closest('.win-pro,.window');
+   if(!win)throw new Error('The anatomy canvas has no owning HalDo window.');
+   if(!window.HalDo?.Win||typeof window.HalDo.Win.focus!=='function') {
+    throw new Error('The unified HalDo window focus API is unavailable.');
+   }
+   window.HalDo.Win.focus(win);
+   const windows=Array.from(document.querySelectorAll('.window,.win-pro')).filter(item=>item.isConnected);
+   const ownZIndex=Number.parseInt(getComputedStyle(win).zIndex,10)||0;
+   const peerZIndices=windows.filter(item=>item!==win)
+    .map(item=>Number.parseInt(getComputedStyle(item).zIndex,10)||0);
+   const hit=document.elementFromPoint(point.x,point.y);
+   return {
+    ownZIndex,
+    highestPeerZIndex:Math.max(0,...peerZIndices),
+    activeCount:document.querySelectorAll('.window.active,.win-pro.active').length,
+    hitIsCanvas:hit===canvas||canvas.contains(hit),
+    hitTag:hit?.tagName||null,
+    hitId:hit?.id||null,
+    hitClass:typeof hit?.className==='string'?hit.className:'',
+    point
+   };
+  },point);
+  assert.ok(stack.ownZIndex>stack.highestPeerZIndex,
+   label+' must be physically above every legacy and Pro window: '+JSON.stringify(stack));
+  assert.equal(stack.activeCount,1,
+   label+' must leave exactly one active window: '+JSON.stringify(stack));
+  assert.equal(stack.hitIsCanvas,true,
+   label+' must route the real screen point to the 3D canvas, not an overlapping window: '+JSON.stringify(stack));
+  await canvasLocator.click({position:{x:Math.round(box.width*x),y:Math.round(box.height*y)}});
+ };
  await root.locator('[data-hsa-capture-source]').click();
  await page.waitForFunction(()=>document.querySelector('.hsa-root')?.dataset.hsaAnnotationMode==='source',null,{timeout:10000});
  let sourceCaptured=false;
  for(const [x,y] of samplePositions){
-  await canvas.click({position:{x:Math.round(canvasBox.width*x),y:Math.round(canvasBox.height*y)}});
+  await clickAnatomyCanvasAt(canvas,canvasBox,x,y,'Skull surface pick');
   await page.waitForTimeout(80);
   if(!(await firstLandmarkCard.innerText()).includes('Roh-Quellhit: nicht erfasst')){sourceCaptured=true;break;}
  }
@@ -2044,7 +2077,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('.hsa-root')?.dataset.hsaAnnotationMode==='target',null,{timeout:10000});
  let targetCaptured=false;
  for(const [x,y] of samplePositions){
-  await canvas.click({position:{x:Math.round(canvasBox.width*x),y:Math.round(canvasBox.height*y)}});
+  await clickAnatomyCanvasAt(canvas,canvasBox,x,y,'C1 target surface pick');
   await page.waitForTimeout(80);
   if(!(await firstLandmarkCard.innerText()).includes('Roh-Zielhit: nicht erfasst')){targetCaptured=true;break;}
  }
@@ -2158,13 +2191,21 @@ try{
    throw new Error('The shared HalDo window focus API is unavailable.');
   }
   window.HalDo.Win.focus(win);
+  const ownZIndex=Number.parseInt(getComputedStyle(win).zIndex,10)||0;
+  const peerZIndices=Array.from(document.querySelectorAll('.window,.win-pro'))
+   .filter(other=>other!==win&&other.isConnected)
+   .map(other=>Number.parseInt(getComputedStyle(other).zIndex,10)||0);
   return {active:win.classList.contains('active'),
-   activeCount:document.querySelectorAll('.win-pro.active').length};
+   activeCount:document.querySelectorAll('.window.active,.win-pro.active').length,
+   ownZIndex,
+   highestPeerZIndex:Math.max(0,...peerZIndices)};
  });
  assert.equal(anatomyWindowFocus.active,true,
   'The Anatomy window must be brought to the front before interacting with its 3D canvas.');
  assert.equal(anatomyWindowFocus.activeCount,1,
   'Exactly one HalDo window must be active after focusing Anatomy.');
+ assert.ok(anatomyWindowFocus.ownZIndex>anatomyWindowFocus.highestPeerZIndex,
+  'The focused Anatomy window must be physically above every overlapping chat/AI window: '+JSON.stringify(anatomyWindowFocus));
  const regionalCanvas=root.locator('[data-hsa-stage] canvas');
  const regionalCanvasBox=await regionalCanvas.boundingBox();
  assert.ok(regionalCanvasBox&&regionalCanvasBox.width>100&&regionalCanvasBox.height>100);
@@ -2176,7 +2217,7 @@ try{
  let regionalCaptured=false;
  let regionalFirstPick=null;
  for(const [x,y] of samplePositions){
-  await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*x),y:Math.round(regionalCanvasBox.height*y)}});
+  await clickAnatomyCanvasAt(regionalCanvas,regionalCanvasBox,x,y,'Regional pelvis surface pick');
   await page.waitForTimeout(80);
   if(!(await firstRegionalCard.innerText()).includes('Rohhit: nicht erfasst')){regionalCaptured=true;regionalFirstPick=[x,y];break;}
  }
@@ -2191,7 +2232,7 @@ try{
  let regionalSecondCaptured=false;
  for(const [x,y] of samplePositions){
   if(Math.abs(x-regionalFirstPick[0])<=0.02&&Math.abs(y-regionalFirstPick[1])<=0.02)continue;
-  await regionalCanvas.click({position:{x:Math.round(regionalCanvasBox.width*x),y:Math.round(regionalCanvasBox.height*y)}});
+  await clickAnatomyCanvasAt(regionalCanvas,regionalCanvasBox,x,y,'Regional pelvis second surface pick');
   await page.waitForTimeout(80);
   if(/Patch-Rohpunkte: 2/.test(await root.locator('[data-hsa-regional-summary]').innerText())){regionalSecondCaptured=true;break;}
  }
