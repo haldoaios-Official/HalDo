@@ -211,6 +211,9 @@ try{
     'Focus workspace must expand only the selected app window: '+JSON.stringify(focusGeometry));
   pass('Jede App kann Stil, Dichte und Fenstergröße separat speichern; andere Apps und der globale HalDo-Stil bleiben unverändert, und die Auswahl wird beim erneuten Öffnen wiederhergestellt.');
 
+  // Remove later-created overlapping windows before clicking controls in the original app.
+  await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
+  await page.evaluate(id=>window.HalDo.Win.close(id),reopenedWindowId);
   await appPanel.locator('[data-hde-app-reset]').click();
   assert.equal(await win.getAttribute('data-haldo-app-style'),null);
   assert.equal(await win.getAttribute('data-haldo-app-density'),null);
@@ -219,8 +222,6 @@ try{
     appId:appKey,style:'global',density:'global',windowFill:'global'
   });
   await appPanel.locator('[data-hde-app-close]').click();
-  await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
-  await page.evaluate(id=>window.HalDo.Win.close(id),reopenedWindowId);
   pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
 
   assert.equal(await win.locator('[data-rs]').count(),8,'The existing eight resize handles must remain available.');
