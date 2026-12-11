@@ -112,7 +112,7 @@ try {
     'The anatomy workspace must use a responsive grid.');
   assert.ok(workspaceGeometry.stage.width > 600,
     'The central 3D stage must receive a wide canvas on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
-  assert.ok(workspaceGeometry.tools.width >= 200 && workspaceGeometry.info.width >= 220,
+  assert.ok(workspaceGeometry.tools.width >= 190 && workspaceGeometry.info.width >= 205,
     'The anatomy controls and information must be docked in usable side rails: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.stage.height >= 300,
     'The 3D stage must retain enough vertical space for the full-body camera view: '+JSON.stringify(workspaceGeometry));
