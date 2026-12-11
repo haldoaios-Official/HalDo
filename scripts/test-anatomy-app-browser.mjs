@@ -206,6 +206,33 @@ try {
   ];
   for (const size of responsiveSizes) {
     await page.setViewportSize({width:size.width,height:size.height});
+    // The shared Experience window manager debounces viewport reflow by 50 ms.
+    // Wait for the app window to fill the newly computed workspace before measuring
+    // the canvas; otherwise a stale 1024px window can be mistaken for the 1920px case.
+    await page.waitForFunction((expectedSize) => {
+      const owner = Array.from(document.querySelectorAll('.hsa-root')).pop()?.closest('.win-pro');
+      const layer = document.getElementById('winLayer');
+      if (!owner || !layer) return false;
+      const bounds = layer.getBoundingClientRect();
+      let workLeft = 0;
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && bounds.width >= 680) {
+        const sideRect = sidebar.getBoundingClientRect();
+        const style = getComputedStyle(sidebar);
+        if (style.display !== 'none' && style.visibility !== 'hidden' && sideRect.right > bounds.left + 1) {
+          workLeft = Math.min(bounds.width, Math.max(0, sideRect.right - bounds.left) + 6);
+        }
+      }
+      const topRect = document.getElementById('topbar')?.getBoundingClientRect();
+      const bottomRect = document.getElementById('bottombar')?.getBoundingClientRect();
+      const workTop = topRect ? Math.max(0, topRect.bottom - bounds.top) + 6 : 58;
+      const workBottom = bottomRect ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 64;
+      const expectedWidth = Math.max(280, bounds.width - workLeft - 16);
+      const expectedHeight = Math.max(220, bounds.height - workTop - workBottom);
+      const box = owner.getBoundingClientRect();
+      return Math.abs(box.width - expectedWidth) < 48 &&
+        Math.abs(box.height - expectedHeight) < 48;
+    }, size, {timeout:10000});
     await page.waitForFunction(() => {
       const stage = document.querySelector('.hsa-root [data-hsa-stage]');
       const canvas = stage?.querySelector('canvas');
