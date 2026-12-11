@@ -1354,20 +1354,26 @@ function fitCameraOnly(object){
             let sourceNodeAssociation=null;
             while(sourceNodeObject){
               sourceNodeAssociation=gltf.parser?.associations?.get(sourceNodeObject)||null;
-              if(Number.isInteger(sourceNodeAssociation?.nodes))break;
+              if(sourceNodeAssociation?.type==='nodes'&&Number.isInteger(sourceNodeAssociation.index))break;
               if(sourceNodeObject===object)break;
               sourceNodeObject=sourceNodeObject.parent;
             }
-            const sourceNodeIndex=Number.isInteger(sourceNodeAssociation?.nodes)?sourceNodeAssociation.nodes:null;
+            const sourceNodeIndex=sourceNodeAssociation?.type==='nodes'&&Number.isInteger(sourceNodeAssociation.index)
+              ?sourceNodeAssociation.index:null;
             const sourceNodeDefinition=sourceNodeIndex!==null?gltf.parser?.json?.nodes?.[sourceNodeIndex]||null:null;
+            // Bind the published TRS/matrix to the actual source-node Object3D,
+            // not an arbitrary descendant mesh. This keeps the original node
+            // transform (including mirrored source nodes) auditable.
+            const sourceTransformObject=sourceNodeIndex!==null?sourceNodeObject:node;
+            sourceTransformObject.updateMatrix();
             nodeTransforms.push({
               name:node.name||'unnamed-node',
               sourceNodeIndex,
               sourceNodeName:sourceNodeDefinition?.name||null,
-              position:node.position.toArray(),
-              quaternion:node.quaternion.toArray(),
-              scale:node.scale.toArray(),
-              matrix:node.matrix.toArray()
+              position:sourceTransformObject.position.toArray(),
+              quaternion:sourceTransformObject.quaternion.toArray(),
+              scale:sourceTransformObject.scale.toArray(),
+              matrix:sourceTransformObject.matrix.toArray()
             });
           });
           group.userData.haldoSourceSpaceEvidence.parts.push({
