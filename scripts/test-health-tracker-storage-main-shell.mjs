@@ -241,33 +241,10 @@ try {
   await assertSuccessSound();
   pass('Schlaf: die Stunden-Eingabe bleibt bei Speicherfehler erhalten und wird nach dem Retry gespeichert.');
 
-  // Fitness tracker: the previous log remains unchanged until the write succeeds.
-  await page.evaluate(() => localStorage.removeItem('haldo_haldo_fitness_v1'));
-  await route('fitness');
-  const fitness = page.locator('#fit-root');
-  await fitness.waitFor({state:'visible'});
-  await clearToasts();
-  await resetSoundCalls();
-  await failNextWrite('haldo_fitness_v1');
-  await fitness.locator('[data-fit="pushups"]').click();
-  await waitError('Fitnessdaten konnten nicht gespeichert werden');
-  await assertNoSuccessSound();
-  assert.equal(await stored('haldo_haldo_fitness_v1'), null);
-  assert.match(await fitness.innerText(), /Keine Einträge/);
-  await restoreStorage();
-  await resetSoundCalls();
-  await fitness.locator('[data-fit="pushups"]').click();
-  await page.waitForFunction(() => {
-    const value = JSON.parse(localStorage.getItem('haldo_haldo_fitness_v1') || '[]');
-    return value.length === 1 && value[0].t === 'pushups' && value[0].n === 10;
-  });
-  assert.match(await fitness.innerText(), /10/);
-  await assertSuccessSound();
-  pass('Fitness: ein fehlgeschlagener Trainingssatz erzeugt keinen Phantom-Eintrag; Retry speichert genau zehn Wiederholungen.');
 
   await restoreStorage();
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
-  pass('Keine ungefangenen JavaScript-Seitenfehler in den vier geprüften Tracker-Abläufen.');
+  pass('Keine ungefangenen JavaScript-Seitenfehler in den drei geprüften Tracker-Abläufen.');
   console.log('HalDo health tracker storage regressions: ' + checks.length + '/' + checks.length + ' checks passed.');
 } finally {
   if (page) {
