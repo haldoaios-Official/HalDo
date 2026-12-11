@@ -102,6 +102,17 @@ try{
   assert.equal(await page.locator('#'+windowId).count(),1,'Window close must be blocked while an unsaved recording is pending.');
   assert.match(await root.locator('[data-vm-status]').innerText(),/nicht gespeicherte Aufnahme zuerst speichern/);
 
+  const [pendingDownload]=await Promise.all([
+    page.waitForEvent('download'),
+    root.locator('[data-vm-download]').click()
+  ]);
+  assert.match(pendingDownload.suggestedFilename(),/^haldo-voice-memo-\d+\.webm$/);
+  const downloadStream=await pendingDownload.createReadStream();
+  const downloadChunks=[];
+  for await (const chunk of downloadStream) downloadChunks.push(chunk);
+  assert.equal(Buffer.concat(downloadChunks).toString(),'HALDO_TEST_AUDIO_BYTES',
+    'The download recovery action must preserve the exact unsaved audio bytes.');
+
   await page.evaluate(()=>{
     if(window.__vmOriginalSetItem)Storage.prototype.setItem=window.__vmOriginalSetItem;
     delete window.__vmOriginalSetItem;
