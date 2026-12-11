@@ -105,11 +105,14 @@ try {
       stage:rect(stage),
       tools:rect(tools),
       info:rect(info),
-      windowWidth:element.closest('.win-pro')?.getBoundingClientRect().width || 0
+      windowWidth:element.closest('.win-pro,.window')?.getBoundingClientRect().width || 0,
+      appWindowFill:element.closest('.win-pro,.window')?.dataset.haldoAppWindowFill || 'global'
     };
   });
   assert.equal(workspaceGeometry.display,'grid',
     'The anatomy workspace must use a responsive grid.');
+  assert.equal(workspaceGeometry.appWindowFill,'focus',
+    'The Anatomy app must use the shared per-app focus workspace by default.');
   assert.ok(workspaceGeometry.stage.width > 600,
     'The central 3D stage must receive a wide canvas on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.tools.width >= 190 && workspaceGeometry.info.width >= 205,
