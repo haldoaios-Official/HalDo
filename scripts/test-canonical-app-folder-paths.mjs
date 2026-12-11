@@ -15,13 +15,17 @@ const canonicalModules = [
   ['./HalDo/apps/music-studio-pro/music-studio-pro.js', 'HalDo/apps/music-studio-pro/music-studio-pro.js'],
   ['./HalDo/apps/video-studio-pro/video-studio-pro.js', 'HalDo/apps/video-studio-pro/video-studio-pro.js'],
   ['./HalDo/apps/system-center/haldo-system-center.js', 'HalDo/apps/system-center/haldo-system-center.js'],
-  ['./HalDo/apps/jarvis/haldo-jarvis.js', 'HalDo/apps/jarvis/haldo-jarvis.js']
+  ['./HalDo/apps/jarvis/haldo-jarvis.js', 'HalDo/apps/jarvis/haldo-jarvis.js'],
+  ['./HalDo/apps/fitness/haldo-fitness.js', 'HalDo/apps/fitness/haldo-fitness.js']
 ];
 
 for (const [scriptSrc, repositoryPath] of canonicalModules) {
   assert.equal(shell.split(scriptSrc).length - 1, 1, `index.html must load ${scriptSrc} exactly once`);
   assert.ok(exists(repositoryPath), `canonical module file missing: ${repositoryPath}`);
 }
+
+assert.ok(shell.includes('<script id="haldo-fitness-module" src="./HalDo/apps/fitness/haldo-fitness.js"></script>'), 'Fitness must load through its single canonical app script.');
+assert.equal((shell.match(/HalDo\.Fitness\s*=\s*\{/g) || []).length, 0, 'Legacy inline Fitness implementation must not remain.');
 
 const shellScriptSources = [...shell.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
 const nestedAppSources = shellScriptSources.filter((source) => source.startsWith('./HalDo/apps/'));
