@@ -5671,7 +5671,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6293
+      "size": 7136
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
