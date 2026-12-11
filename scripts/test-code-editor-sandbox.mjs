@@ -112,7 +112,10 @@ try {
   await editor.waitFor({ state:'visible', timeout:10000 });
   assert.equal(await page.locator('#ce-stop').isDisabled(), true);
   await runButton.waitFor({ state:'visible', timeout:10000 });
-  await runButton.waitFor({ state:'enabled', timeout:10000 });
+  await page.waitForFunction(() => {
+    const button = document.querySelector('#ce-run');
+    return !!button && button.disabled === false;
+  }, null, {timeout:10000});
   await page.waitForFunction(() => {
     const code = document.querySelector('#ce-code')?.value || '';
     return code.includes('Hallo HalDo!') && code.includes('2 + 3');
