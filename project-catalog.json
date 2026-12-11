@@ -5,15 +5,15 @@
     "commit": "25ecab05831d39607322ae38fdda072dbd11a976",
     "ref": "main"
   },
-  "fileCount": 915,
+  "fileCount": 926,
   "statusCounts": {
-    "quality-tooling": 97,
-    "documentation": 53,
+    "quality-tooling": 101,
+    "documentation": 55,
     "loaded-in-shell": 21,
-    "repository-source": 169,
+    "repository-source": 173,
     "standalone-entry": 23,
     "repository-file": 6,
-    "asset-unverified": 545,
+    "asset-unverified": 546,
     "main-entry": 1
   },
   "entries": [
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11011
+      "size": 11029
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -141,21 +141,21 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 7865
+      "size": 13122
     },
     {
       "path": "HalDo/apps/anatomy/haldo-anatomy.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 19033
+      "size": 77875
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 60039
+      "size": 230458
     },
     {
       "path": "HalDo/apps/arztbuch/README.md",
@@ -841,7 +841,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20644
+      "size": 20646
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1142,7 +1142,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27479
+      "size": 27481
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 995409
+      "size": 996509
     },
     {
       "path": "index_alt.html",
@@ -5265,7 +5265,7 @@
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
-      "size": 3241
+      "size": 3355
     },
     {
       "path": "models/custom-loader.js",
@@ -5314,7 +5314,7 @@
       "type": "JSON",
       "area": "3D-Anatomie und Modellkatalog",
       "status": "repository-source",
-      "size": 43480
+      "size": 44128
     },
     {
       "path": "musik.js",
@@ -5552,14 +5552,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8557
+      "size": 98475
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6293
+      "size": 7136
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
@@ -5594,28 +5594,28 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3082
+      "size": 3315
     },
     {
       "path": "scripts/test-anatomy-registration-unit-evidence.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3566
+      "size": 104572
     },
     {
       "path": "scripts/test-anatomy-skeleton-browser.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 14812
+      "size": 171458
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 4431
+      "size": 4693
     },
     {
       "path": "scripts/test-app-acceptance-gate.mjs",
@@ -6421,6 +6421,83 @@
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
       "size": 6753
+    },
+    {
+      "path": ".github/workflows/test-human-atlas-contract.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1971
+    },
+    {
+      "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
+      "type": "JavaScript-Modul",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 34418
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/human-atlas/ATTRIBUTION.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 1448
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/human-atlas/atlas.bin",
+      "type": "Binärmesh",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "asset-unverified",
+      "size": 38220
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/human-atlas/atlas.json",
+      "type": "JSON-Metadaten",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 2151
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/registration/boundary-component-coordinate-evidence.json",
+      "type": "JSON-Evidenz",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 91674
+    },
+    {
+      "path": "HalDo/models/human-atlas/source-chunk-sha256.json",
+      "type": "JSON-Prüfmanifest",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 12383
+    },
+    {
+      "path": "models/registration/adult-male-regional-joint-landmark-plan.json",
+      "type": "JSON-Prüfplan",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 23312
+    },
+    {
+      "path": "scripts/audit-human-atlas-chunks.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 14759
+    },
+    {
+      "path": "scripts/fixtures/human-atlas-atlas-part.json",
+      "type": "JSON-Testfixture",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 51732
+    },
+    {
+      "path": "scripts/test-human-atlas-adapter.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 28231
     }
   ]
 }

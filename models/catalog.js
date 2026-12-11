@@ -6,10 +6,10 @@ export const PROFILE_CATALOG = Object.freeze({
     available: true,
     assetCount: 179,
     scope: 'bones_only',
-    units: 'not_verified',
+    units: 'm',
     coordinateFrame: 'shared_source_body_coordinates',
     provenance: 'Open3Dmodel source split into individual Bone_ID GLBs; see GLB_SOURCE_SPACE_AUDIT_2026-12-05.md',
-    note: 'Lokaler Knochensatz. Kein vollständiger Ganzkörper-, Organ-, Muskel-, Gefäß-, Nerven- oder Weichteilatlas. Die Quelleinheiten sind nicht formal deklariert.'
+    note: 'Lokaler Knochensatz. Die 179 einzeln gepinnten GLB-2.0-Dateien verwenden Meter nach Khronos glTF 2.0 §3.4; das ist Format-Einheiten-Evidenz, keine unabhängige anatomische Größenkalibrierung. Kein vollständiger Ganzkörper-, Organ-, Muskel-, Gefäß-, Nerven- oder Weichteilatlas.'
   }),
   adult_female: Object.freeze({
     label: 'Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)',

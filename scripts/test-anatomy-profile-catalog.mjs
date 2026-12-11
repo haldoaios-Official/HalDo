@@ -17,6 +17,9 @@ assert.deepEqual(Object.keys(PROFILE_CATALOG),['adult_male','adult_female','infa
 assert.equal(profileCatalog('adult_male').available,true);
 assert.equal(profileCatalog('adult_male').status,'partial');
 assert.equal(profileCatalog('adult_male').assetCount,179);
+assert.equal(profileCatalog('adult_male').units,'m');
+assert.match(profileCatalog('adult_male').note,/Khronos glTF 2\.0 §3\.4/);
+assert.match(profileCatalog('adult_male').note,/keine unabhängige anatomische Größenkalibrierung/);
 assert.equal(profileCatalog('adult_female').available,true);
 assert.equal(profileCatalog('adult_female').status,'partial');
 assert.equal(profileCatalog('adult_female').assetCount,179);

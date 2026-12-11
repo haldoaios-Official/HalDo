@@ -27,7 +27,7 @@ Der 179-Dateien-Bestand ist eine partielle erwachsene männliche Knochenreferenz
 
 Die 178 Körperrahmen-GLBs stammen aus einem gemeinsamen Referenzkörper; linksseitige Teile wurden in den Quelldaten teilweise gespiegelt. `skull.glb` besitzt einen separaten lokalen Koordinatenrahmen und wird bis zur Landmarkenregistrierung nicht mit dem Körper überlagert. Die gemeinsame Quellraumpositionierung der Körperteile ist in `models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md` dokumentiert; Gelenkpassung, klinische Maßhaltigkeit und fachliche Vollständigkeit sind damit noch nicht zertifiziert. Die erwachsenen weiblichen GLBs unter `models/adult_male/adult_female/` bleiben ein eigener, teilweise proportional angepasster Kandidat.
 
-Der Human-Atlas unter `HalDo/models/human-atlas/` ist weiterhin nur binär-strukturell geprüft. Seine 30 Chunks sind noch nicht in den Laufzeit-Viewer eingebunden. Der neue Knochen-Viewer behauptet deshalb keine Human-Atlas-, Organ- oder Ganzkörper-Weichteilintegration.
+Der Human-Atlas unter `HalDo/models/human-atlas/` ist nicht Bestandteil der zusammengesetzten 179-GLB-Knochenreferenz. Ein separater, HalDo-eigener Human-Atlas-Adapter ist an den bestehenden Einzelmodellviewer angeschlossen: Ausgewählte Quellsysteme und Quellkonzepte können bedarfsweise aus der fest gepinnten Upstream-Revision geladen werden. Die 30 vollständigen Roh-/Gzip-Chunks sind weiterhin nicht als lokales Offline-Paket in HalDo eingecheckt. Der 179-GLB-Knochenviewer bleibt davon getrennt und behauptet keine Human-Atlas-, Organ- oder Ganzkörper-Weichteilintegration.
 
 ## Verbindliche Tests
 
@@ -62,9 +62,34 @@ Beispiel nach manueller Befüllung einer Kopie der Vorlage:
 
 `node scripts/solve-anatomy-landmark-registration.mjs models/registration/skull-c1-landmark-annotations.json`
 
-Der bisherige Audit weist keine expliziten Einheiten für den Schädel-/Knochenquellraum nach. Deshalb ist die Vorlage derzeit bewusst nicht rechenbereit. Die CI-Testdaten sind rein synthetisch und belegen ausschließlich den Mathematik-/Sicherheitsvertrag, keine anatomischen Messwerte.
+Der 08.12.2026-Einheiten-Audit prüft alle 179 einzeln im Skelettkatalog geführten GLB-Dateien anhand ihrer Container-Version, `asset.version: 2.0`, Dateilänge und exakten Git-Blob-SHA. Für genau diese 179 Dateien gilt die glTF-2.0-Format-Einheit Meter (m) nach §3.4. Dieser Formatbeleg ist keine unabhängige anatomische Größenkalibrierung und bestätigt weder die ursprünglichen Achsen, Händigkeit, den Ursprung noch die Gelenkpassung. Die Schädel- und Körperquellräume bleiben getrennt. Die Vorlage ist weiterhin nicht rechenbereit, weil reale Solver-Landmarkkoordinaten, fachlich bestätigte Zielkorrespondenzen und unabhängige Reviews fehlen. Die CI-Testdaten sind rein synthetisch und belegen ausschließlich den Mathematik-/Sicherheitsvertrag, keine anatomischen Messwerte.
+
+Der vollständige Geometrie-Audit für alle 179 katalogisierten GLBs dekodiert **180 Dreiecks-Primitives, 197.957 Vertices und 343.067 Dreiecke**. Er prüft endliche Positionswerte, gültige Indizes und die dekodierten POSITION-Grenzen gegen Accessor-Metadaten. Zusätzlich wurden 358 Nodes und 180 sichtbare Mesh-Instanzen über alle 179 Hierarchien geprüft. Dabei besitzen 76 Nodes explizite TRS-Werte; 75 linksseitige Mesh-Instanzen haben eine negative Weltmatrix-Determinante. Diese orientierungsumkehrenden Quelltransformationen bleiben erhalten; singuläre Mesh-Transformationen wurden nicht gefunden. CI-Schritt 19 in A–Z-Lauf #806 bestand; synthetische Fixtures prüfen zusätzlich Quaternionrotation, explizite 4×4-Matrizen und node-transformierte Vertex-Grenzen. Diese Prüfung bewahrt und beschreibt gespeicherte Quelltransformationen, sie korrigiert keine anatomische Position. Normale/Winding-Qualität, Topologie, Gelenkpassung und klinische Validierung sind damit nicht abgenommen.
 
 
 ## Live-GitHub-Pages-Abnahme
 
 `scripts/test-anatomy-pages.mjs` prüft nach einem Main-Push separat, ob die öffentliche Pages-Seite den Anatomie-Viewer, den 179-Einträge-Katalog und die leere Landmarken-Vorlage tatsächlich ausliefert. Anschließend öffnet Chromium die echte veröffentlichte Website, startet HalDo 3D Anatomie Pro Max über den angehefteten Launcher und prüft die sichtbare, auswählbare Katalogliste sowie den standardmäßig getrennten Schädel-Quellraum. Dieser Deployment-Smoke-Test ist zusätzlich zu den lokalen Chromium-/GLB-Tests und ersetzt keine fachliche Anatomieabnahme.
+## Human-Atlas-Integration – separater Quelladapter und geprüfter Umfang
+
+- Der bestehende HalDo-Three.js-Einzelmodellviewer nutzt den Human-Atlas-Adapter; der vorhandene 179-GLB-Skelettviewer bleibt unverändert.
+- Das lokale C1-Testpaket enthält genau eine BodyParts3D-Struktur (Atlas/C1, FJ3176 / FMA12519). Es ist kein Ganzkörpermodell.
+- Der Adapter kann ausgewählte männliche und weibliche Quellsysteme editionsgetrennt laden. Die vollständigen Quell-Chunks werden derzeit aus der fest gepinnten Upstream-Revision geladen und anhand des lokalen SHA-256-Manifests geprüft; sie sind nicht als vollständiges Offline-Paket in HalDo gespeichert.
+- Der C1-Koordinatenvertrag kennzeichnet die vorbereitete Umrechnung ausdrücklich als noch nicht mit dem 179-GLB-Skelett kreuzregistriert. Eine gemeinsame Transformationsmatrix wird nicht behauptet oder angewendet.
+- scripts/test-human-atlas-adapter.mjs und scripts/audit-human-atlas-chunks.mjs prüfen Quellmanifeste, Dekodierung, Grenzen, Roh-/Gzip-Äquivalenz und Prüfsummen. Der Browser-Test prüft die Einbindung in denselben HalDo-Viewer.
+- Herkunft und Lizenzangaben stehen in HalDo/apps/anatomy/models/human-atlas/ATTRIBUTION.md. Die Quellenabdeckung und ihre Grenzen sind in docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md dokumentiert.
+
+## Quellkonzept-Ansichten für ausgewählte Organsysteme
+
+Die Organkarten bieten für sechs Bereiche zusätzlich „3D-Quellkonzept laden“. Diese Ansicht ist kein einzelnes, künstlich zusammengefügtes Organ-Mesh: Sie lädt die im gepinnten Quellmanifest aufgeführten Mesh-Mitglieder des FMA-/HRA-Konzepts, gruppiert nach echter Quell-ID. Ein Quellkonzept kann Meshes aus mehreren Quellsystemen enthalten.
+
+- Gehirn: weibliche HRA-Referenz, `HRA:brain` (283 Mesh-Mitglieder).
+- Herz: männliche BodyParts3D-Referenz, `FMA7088` (83 Mesh-Mitglieder aus cardiac, muscular, arterial und venous).
+- Lunge: `FMA7309` + `FMA7310` (rechte und linke Lunge, zusammen 280 eindeutige Meshes aus respiratory, arterial und venous).
+- Leber: `FMA7197` (60 Mesh-Mitglieder aus digestive, arterial und venous).
+- Niere: weibliche HRA-Referenz, `HRA:kidney` (50 Mesh-Mitglieder).
+- Magen und Darm: `FMA7148`, `FMA7200` und `FMA7201` (64 eindeutige Meshes; die gemeinsame Ileocecal Junction `FJ2599` wird nur einmal dargestellt).
+
+Der Adapter `getHumanAtlasConcept(s)` liest die exakte `concept.elements`-Mitgliedschaft aus dem gepinnten Manifest. `loadHumanAtlasConcept` lädt die benötigten Chunks jeweils nur einmal, prüft die gepinnten SHA-256-Digests und gibt alle tatsächlichen Quellsysteme zurück. Überlappende Konzeptmitgliedschaften werden anhand der originalen Part-ID dedupliziert. Fehlende Konzepte, Quellteile oder Prüfsummen führen zu einem sichtbaren Fehler statt zu einer unvollständigen Erfolgsanzeige.
+
+**Nachweisgrenze:** Die Konzeptzahlen und Quellsystemzuordnungen sind gegen die gepinnten Originalmanifeste geprüft. Der Browser-Abnahmetest für den Herz-Verbund prüft zusätzlich 83 tatsächlich geladene Meshes, 55.930 Dreiecke, zwei SHA-256-geprüfte Chunks sowie Suche, Isolation und Wiederherstellung. Die anderen Organ-Konzepte sind in diesem Stand auf Manifestmitgliedschaft geprüft, aber nicht sämtlich als vollständiger Geometrieverbund im Browser abgenommen. Keine dieser Ansichten ist mit der lokalen 179-GLB-Knochenreferenz kreuzregistriert oder als klinisch vollständiges Organmodell freigegeben.
