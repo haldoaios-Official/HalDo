@@ -2158,13 +2158,21 @@ try{
    throw new Error('The shared HalDo window focus API is unavailable.');
   }
   window.HalDo.Win.focus(win);
+  const ownZIndex=Number.parseInt(getComputedStyle(win).zIndex,10)||0;
+  const peerZIndices=Array.from(document.querySelectorAll('.win-pro'))
+   .filter(other=>other!==win&&other.isConnected)
+   .map(other=>Number.parseInt(getComputedStyle(other).zIndex,10)||0);
   return {active:win.classList.contains('active'),
-   activeCount:document.querySelectorAll('.win-pro.active').length};
+   activeCount:document.querySelectorAll('.win-pro.active').length,
+   ownZIndex,
+   highestPeerZIndex:Math.max(0,...peerZIndices)};
  });
  assert.equal(anatomyWindowFocus.active,true,
   'The Anatomy window must be brought to the front before interacting with its 3D canvas.');
  assert.equal(anatomyWindowFocus.activeCount,1,
   'Exactly one HalDo window must be active after focusing Anatomy.');
+ assert.ok(anatomyWindowFocus.ownZIndex>anatomyWindowFocus.highestPeerZIndex,
+  'The focused Anatomy window must be physically above every overlapping chat/AI window: '+JSON.stringify(anatomyWindowFocus));
  const regionalCanvas=root.locator('[data-hsa-stage] canvas');
  const regionalCanvasBox=await regionalCanvas.boundingBox();
  assert.ok(regionalCanvasBox&&regionalCanvasBox.width>100&&regionalCanvasBox.height>100);
