@@ -4902,8 +4902,20 @@ console.log('I: Translator (20 Sprachen) + 40 Wörter Êzîdî-Erweiterung');
   const layer = () => document.getElementById('winLayer');
   let zTop = 200;
   const focus = (w) => {
-    document.querySelectorAll('.win-pro').forEach(x => x.classList.remove('active'));
-    w.classList.add('active'); w.style.zIndex = ++zTop;
+    if (!w || !w.classList || !w.classList.contains('win-pro')) return false;
+    const windows = Array.from(document.querySelectorAll('.win-pro')).filter(x => x.isConnected);
+    const highestExistingZ = windows.reduce((highest, item) => {
+      const current = Number.parseInt(getComputedStyle(item).zIndex, 10);
+      return Number.isFinite(current) ? Math.max(highest, current) : highest;
+    }, 0);
+    // Keep the shared counter above every currently open window. A locally
+    // stale counter can otherwise mark Anatomy active while an older AI/chat
+    // window still remains physically above it and intercepts pointer input.
+    zTop = Math.max(zTop, highestExistingZ);
+    windows.forEach(x => x.classList.remove('active'));
+    w.classList.add('active');
+    w.style.zIndex = String(++zTop);
+    return true;
   };
   const close = (id) => {
     const w = document.getElementById(id); if (!w) return;
