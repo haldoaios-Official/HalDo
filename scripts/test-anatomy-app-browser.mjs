@@ -136,13 +136,18 @@ try {
       tools:rect(tools),
       info:rect(info),
       windowWidth:element.closest('.win-pro,.window')?.getBoundingClientRect().width || 0,
-      windowHeight:element.closest('.win-pro,.window')?.getBoundingClientRect().height || 0
+      windowHeight:element.closest('.win-pro,.window')?.getBoundingClientRect().height || 0,
+      screenWidth:window.innerWidth,
+      screenHeight:window.innerHeight
     };
   });
   assert.equal(workspaceGeometry.display,'grid',
     'The anatomy workspace must use a responsive grid.');
   assert.ok(workspaceGeometry.windowWidth > 900 && workspaceGeometry.windowHeight > 600,
     'The Anatomy app must open as a large workspace on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.windowWidth >= workspaceGeometry.screenWidth-80 &&
+            workspaceGeometry.windowHeight >= workspaceGeometry.screenHeight-130,
+    'The Anatomy app window must use nearly all available laptop/desktop workspace area: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.stage.width > 600,
     'The central 3D stage must receive a wide canvas on a laptop/desktop viewport: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.tools.width >= 190 && workspaceGeometry.info.width >= 205,
