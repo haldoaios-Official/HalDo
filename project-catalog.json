@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "25ecab05831d39607322ae38fdda072dbd11a976",
+    "commit": "69b998b67213f7f5d090db3e25ab41e9178cfbdb",
     "ref": "main"
   },
-  "fileCount": 926,
+  "fileCount": 929,
   "statusCounts": {
-    "quality-tooling": 101,
-    "documentation": 55,
-    "loaded-in-shell": 21,
+    "quality-tooling": 102,
+    "documentation": 56,
+    "loaded-in-shell": 22,
     "repository-source": 173,
     "standalone-entry": 23,
     "repository-file": 6,
@@ -43,7 +43,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11029
+      "size": 11370
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -239,7 +239,7 @@
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "loaded-in-shell",
-      "size": 30344
+      "size": 34285
     },
     {
       "path": "HalDo/apps/music-studio-pro/README.md",
@@ -1254,7 +1254,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 996509
+      "size": 997876
     },
     {
       "path": "index_alt.html",
@@ -6498,6 +6498,27 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 28231
+    },
+    {
+      "path": "HalDo/apps/shared/haldo-assistant-core.js",
+      "type": "JavaScript",
+      "area": "HalDo Shared Assistant Core",
+      "status": "loaded-in-shell",
+      "size": 23026
+    },
+    {
+      "path": "scripts/test-assistant-core-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 17725
+    },
+    {
+      "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
+      "type": "Markdown",
+      "area": "HalDo Assistant Core Dokumentation",
+      "status": "documentation",
+      "size": 5315
     }
   ]
 }
