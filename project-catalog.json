@@ -5,9 +5,9 @@
     "commit": "75bfbd2442b899007f58f5fb01f48e9fdf331402",
     "ref": "main"
   },
-  "fileCount": 944,
+  "fileCount": 945,
   "statusCounts": {
-    "quality-tooling": 102,
+    "quality-tooling": 103,
     "documentation": 71,
     "loaded-in-shell": 22,
     "repository-source": 173,
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11370
+      "size": 11964
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1128,7 +1128,7 @@
       "type": "JavaScript",
       "area": "HalDo Arztbuch Pro Max Professional",
       "status": "loaded-in-shell",
-      "size": 60754
+      "size": 83198
     },
     {
       "path": "HalDo/apps/arztbuch/README.md",
@@ -5966,6 +5966,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7291
+    },
+    {
+      "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 17645
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
