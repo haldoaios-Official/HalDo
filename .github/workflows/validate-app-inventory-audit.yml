@@ -139,7 +139,7 @@ jobs:
           node-version: 22
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright draco3dgltf@1.5.9
           npx playwright install chromium
       - name: Verify canonical HalDo app folder and script paths
         run: node scripts/test-canonical-app-folder-paths.mjs
