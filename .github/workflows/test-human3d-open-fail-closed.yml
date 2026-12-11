@@ -1,0 +1,31 @@
+name: Validate HalDo Human3D fail-closed
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
+      - '.github/workflows/test-human3d-open-fail-closed.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
+      - '.github/workflows/test-human3d-open-fail-closed.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  human3d-open-fail-closed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Human3D engine syntax
+        run: node --check js/haldo-human-3d-engine.js
+      - name: Test fail-closed opening behavior
+        run: node scripts/test-human3d-open-fail-closed.mjs
