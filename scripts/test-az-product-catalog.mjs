@@ -15,11 +15,11 @@ assert.equal(catalog.categories.reduce((sum,c)=>sum+c.plannedSlots,0),375);
 assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
 
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
-assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,19);
-assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,91);
+assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,20);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,92);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
-assert.equal(new Set(registryIds).size,91,'Registry IDs must be unique.');
-assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,91);
+assert.equal(new Set(registryIds).size,92,'Registry IDs must be unique.');
+assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,92);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
 assert.equal(staticIds.length,123);
@@ -34,14 +34,19 @@ assert.equal(new Set(mappedIds).size,134,'All category assignments must be uniqu
 assert.equal(catalog.verifiedSnapshot.allMappedCategoryIds,134);
 assert.equal(catalog.verifiedSnapshot.mappedCategoryDuplicates,0);
 
+assert.equal(registryIds.filter(id=>id==='api-tester').length,1,'The existing API Tester must be registered exactly once.');
+const zCategory=catalog.categories.find(c=>c.code==='Z');
+assert.equal(zCategory.registeredApps.filter(app=>app.id==='api-tester').length,1);
+assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
+assert.ok(!unresolved.includes('api-tester'));
 const unresolved=catalog.unresolvedPlannedIds.map(a=>a.id);
-assert.equal(unresolved.length,43);
-assert.equal(new Set(unresolved).size,43);
+assert.equal(unresolved.length,42);
+assert.equal(new Set(unresolved).size,42);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
-assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,43);
-assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,91);
+assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,42);
+assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,92);
 assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
@@ -58,4 +63,4 @@ for(const category of catalog.categories){
   for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
 }
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 91 runtime app IDs / 134 unique category mappings / 43 unresolved plans / 241 unspecified slots.');
+console.log('26 categories / 375 planned slots / 92 runtime app IDs / 134 unique category mappings / 42 unresolved plans / 241 unspecified slots.');
