@@ -1037,7 +1037,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 251504
+      "size": 252233
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -5776,7 +5776,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 104813
+      "size": 105054
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
