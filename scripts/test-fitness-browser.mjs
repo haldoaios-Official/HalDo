@@ -26,6 +26,21 @@ let browser;
 const errors=[];
 const checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
+async function failNextWrite(page,key){
+  await page.evaluate(storageKey=>{
+    if(window.__fitnessRestoreStorage)throw new Error('Fitness storage failure injection is already active.');
+    const fullKey='haldo_'+storageKey;
+    const original=Storage.prototype.setItem;
+    window.__fitnessRestoreStorage=function(){Storage.prototype.setItem=original;delete window.__fitnessRestoreStorage;};
+    Storage.prototype.setItem=function(name,value){
+      if(name===fullKey)throw new DOMException('Injected storage quota failure','QuotaExceededError');
+      return original.call(this,name,value);
+    };
+  },key);
+}
+async function restoreStorage(page){
+  await page.evaluate(()=>{if(typeof window.__fitnessRestoreStorage==='function')window.__fitnessRestoreStorage();});
+}
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const address=server.address();
@@ -80,6 +95,18 @@ try{
   await root.locator('#fit-plan').selectOption('Ganzkörper');
   await root.locator('#fit-duration').fill('40');
   await root.locator('#fit-note').fill('=SUM(1,1)');
+  const stateBeforeFailedWrite=await page.evaluate(()=>localStorage.getItem('haldo_fitness:state'));
+  assert.ok(stateBeforeFailedWrite,'The migrated Fitness state must exist before testing a failed write.');
+  await failNextWrite(page,'fitness:state');
+  await root.locator('[data-fit-action="save-workout"]').click();
+  await page.locator('#toasts .toast').filter({hasText:/Speichern fehlgeschlagen/i}).last().waitFor({state:'visible',timeout:10000});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_fitness:state')),stateBeforeFailedWrite,
+    'A failed write must leave the last valid Fitness state unchanged.');
+  assert.equal(await root.locator('#fit-plan').inputValue(),'Ganzkörper');
+  assert.equal(await root.locator('#fit-duration').inputValue(),'40');
+  assert.equal(await root.locator('#fit-note').inputValue(),'=SUM(1,1)',
+    'The form draft must remain available after a storage failure.');
+  await restoreStorage(page);
   await root.locator('[data-fit-action="save-workout"]').click();
   await page.waitForFunction(()=>window.HalDo.Fitness.summary().activities===2,null,{timeout:10000});
   assert.match(await root.locator('[data-fit-status]').innerText(),/Trainingseinheit gespeichert/);
@@ -87,7 +114,7 @@ try{
   const workoutRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_fitness:state')||'{}').activities.find(x=>x.type==='workout'));
   assert.equal(workoutRecord.title,'Ganzkörper');
   assert.equal(workoutRecord.note,'=SUM(1,1)');
-  pass('Training plan, duration and note are saved as separate fields and rendered as safe text.');
+  pass('Fitness: failed storage writes preserve the last valid state and form draft; retry stores exactly one workout with safe text rendering.');
 
   await root.locator('[data-fit-tab="steps"]').click();
   await root.locator('#fit-step-add').fill('1200');
@@ -162,6 +189,6 @@ try{
   pass('No uncaught browser page errors.');
   console.log('HalDo Fitness Pro browser: '+checks.length+'/'+checks.length+' checks passed.');
 }finally{
-  if(browser)await browser.close();
+  if(browser){try{await restoreStorage(browser.contexts()[0]?.pages()[0]);}catch{}await browser.close();}
   await new Promise(resolve=>server.close(resolve));
 }
