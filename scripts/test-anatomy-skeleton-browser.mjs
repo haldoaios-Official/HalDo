@@ -2147,6 +2147,24 @@ try{
  const firstRegionalCard=root.locator('[data-hsa-regional-summary] > div').first();
  assert.match(await firstRegionalCard.innerText(),/Rohhit: nicht erfasst/,
   'No regional surface observation may be prefilled.');
+ // Another HalDo window (for example the global AI chat) may have been
+ // opened by the welcome flow after Anatomy. Focus the actual Anatomy window
+ // through the shared window manager before physical canvas clicks so a
+ // floating chat cannot intercept a mesh pick.
+ const anatomyWindowFocus=await root.evaluate(element=>{
+  const win=element.closest('.win-pro');
+  if(!win)throw new Error('The Anatomy root is not inside a HalDo window.');
+  if(!window.HalDo?.Win||typeof window.HalDo.Win.focus!=='function'){
+   throw new Error('The shared HalDo window focus API is unavailable.');
+  }
+  window.HalDo.Win.focus(win);
+  return {active:win.classList.contains('active'),
+   activeCount:document.querySelectorAll('.win-pro.active').length};
+ });
+ assert.equal(anatomyWindowFocus.active,true,
+  'The Anatomy window must be brought to the front before interacting with its 3D canvas.');
+ assert.equal(anatomyWindowFocus.activeCount,1,
+  'Exactly one HalDo window must be active after focusing Anatomy.');
  const regionalCanvas=root.locator('[data-hsa-stage] canvas');
  const regionalCanvasBox=await regionalCanvas.boundingBox();
  assert.ok(regionalCanvasBox&&regionalCanvasBox.width>100&&regionalCanvasBox.height>100);
