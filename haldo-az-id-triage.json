@@ -25,7 +25,7 @@
       "name": "Fitness",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.Fitness =",
-      "sourceLine": 7855,
+      "sourceLine": 7867,
       "classification": "persistent-basic",
       "launcher": "Inline-Modul mit lokalem Store",
       "finding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
