@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "source": {
     "branch": "main",
-    "commit": "2dda8c6b1966649c61c46b1e664184efe31b4767",
+    "commit": "6e5648b05c62eea25592974837a5ffa93dd90d0c",
     "file": "index.html"
   },
-  "scope": "41 category IDs present in the current A–Z map but absent from the 93-ID live Registry; source references refreshed 2026-12-11, Registry snapshot reconciled 2026-12-11.",
+  "scope": "41 category IDs present in the current A–Z map but absent from the 93-ID live Registry; source references refreshed 2026-12-12, Registry snapshot reconciled 2026-12-12.",
   "records": [
     {
       "id": "chat",
