@@ -6259,7 +6259,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4719
+      "size": 4723
     },
     {
       "path": "scripts/test-voice-memos-storage-browser.mjs",
