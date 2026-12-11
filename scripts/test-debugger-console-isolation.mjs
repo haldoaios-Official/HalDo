@@ -55,16 +55,24 @@ try {
   assert.equal(originalConsoleError, true,
     'Debugger.open() darf die globale console.error-Funktion nicht ersetzen.');
 
-  await page.locator('#db-check').waitFor({ state: 'visible', timeout: 15000 });
-  await page.waitForFunction(() => ['db-check', 'db-export', 'db-clear'].every(id => typeof document.getElementById(id)?.onclick === 'function'), null, { timeout: 10000 });
-  await page.locator('#db-check').click();
+  const checkButton = page.locator('#db-check');
+  const exportButton = page.locator('#db-export');
+  const clearButton = page.locator('#db-clear');
+  await checkButton.waitFor({ state: 'visible', timeout: 15000 });
+  await exportButton.waitFor({ state: 'visible', timeout: 15000 });
+  await clearButton.waitFor({ state: 'visible', timeout: 15000 });
+  assert.equal(await checkButton.isEnabled(), true);
+  assert.equal(await exportButton.isEnabled(), true);
+  assert.equal(await clearButton.isEnabled(), true);
+  await checkButton.click();
+  await page.waitForFunction(() => /HalDo\\.Tasks/.test(document.getElementById('db-out')?.textContent || ''), null, { timeout: 5000 });
   const checkOutput = await page.locator('#db-out').innerText();
   assert.match(checkOutput, /HalDo\.Tasks/, 'System-Check muss weiterhin Modullisten anzeigen.');
   assert.match(checkOutput, /HalDo\.Dashboard/, 'System-Check muss weiterhin Dashboard prüfen.');
 
   await page.evaluate(() => localStorage.setItem('haldo_debugger_regression_probe', 'keep-me'));
   const downloadPromise = page.waitForEvent('download');
-  await page.locator('#db-export').click();
+  await exportButton.click();
   const download = await downloadPromise;
   assert.equal(download.suggestedFilename(), 'haldo-debug-export.json',
     'Datenexport muss weiterhin die erwartete JSON-Datei anbieten.');
@@ -77,7 +85,7 @@ try {
     'Datenexport muss den vorhandenen HalDo-Testeintrag enthalten.');
 
   page.once('dialog', dialog => dialog.dismiss());
-  await page.locator('#db-clear').click();
+  await clearButton.click();
   const retainedValue = await page.evaluate(() => localStorage.getItem('haldo_debugger_regression_probe'));
   assert.equal(retainedValue, 'keep-me',
     'Abbrechen im Daten-löschen-Dialog darf keine HalDo-Daten entfernen.');
