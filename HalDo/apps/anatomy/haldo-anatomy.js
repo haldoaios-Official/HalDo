@@ -298,9 +298,9 @@ const sourceSpaceRegions={
             <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus" style="grid-column:1/-1;width:100%"></progress>
             <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite" style="grid-column:1/-1;min-width:0;overflow-wrap:anywhere">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe der weiblichen Referenz bleibt optional und separat ladbar.</span>
           </div>
-          <div class="hdx-anatomy-toolbar" aria-label="Becken-Quellraum und Landmarken">
-            <button class="hdx-btn" data-source-region="adult_male_pelvis">Becken-Quellraum prüfen · 4 Originaldateien</button>
-            <button class="hdx-btn" data-landmark-toggle>Landmarken-Werkzeug öffnen</button>
+          <div class="hdx-anatomy-toolbar" aria-label="Becken-Quellraum und Landmarken" style="display:flex;flex-wrap:wrap;align-items:center;gap:7px">
+            <button class="hdx-btn" data-source-region="adult_male_pelvis" style="flex:1 1 260px;min-width:0;white-space:normal">Becken-Quellraum prüfen · 4 Originaldateien</button>
+            <button class="hdx-btn" data-landmark-toggle style="flex:1 1 220px;min-width:0;white-space:normal">Landmarken-Werkzeug öffnen</button>
             <span class="hdx-muted" style="flex-basis:100%">Quellachsenansicht · mathematische GLB-Achsen; Kamera bewegt sich, Original-Meshes bleiben unverändert.</span>
             <button class="hdx-btn" data-source-axis="+X" disabled>+X</button>
             <button class="hdx-btn" data-source-axis="-X" disabled>−X</button>
