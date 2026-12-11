@@ -1433,8 +1433,8 @@ try {
     'Reopened viewer must initialize a clean profile-build state.');
 
   // Wait on the exact reopened app root's mounted canvas. Chromium may
-  // expose the canvas in the DOM before a nested Playwright locator resolves
-  // it in this multi-window cold-start sequence.
+  // expose the canvas in the live DOM before a nested Playwright locator
+  // resolves it in this multi-window cold-start sequence.
   const reopenedRootHandle=await reopenedRoot.elementHandle();
   if(!reopenedRootHandle)throw new Error('The reopened Anatomy app root is missing.');
   await coldPage.waitForFunction(root=>{
