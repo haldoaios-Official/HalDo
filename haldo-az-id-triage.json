@@ -5,7 +5,7 @@
     "commit": "a1862bf05b4cfa076eb94b288b7d3adb1402a894",
     "file": "index.html"
   },
-  "scope": "43 category IDs present in the current main A–Z map but absent from the 91-ID live Registry; source references refreshed on 2026-12-10.",
+  "scope": "42 category IDs present in the current main A–Z map but absent from the 92-ID live Registry; source references refreshed on 2026-12-10.",
   "records": [
     {
       "id": "chat",
@@ -486,18 +486,6 @@
       "launcher": "Simuliert wenige vordefinierte Befehle; kein echtes OS-Terminal",
       "finding": "Bietet eine feste Befehls-Whitelist wie help, ls, date, echo, calc, clear, whoami, version, apps, theme und reload. calc nutzt HalDo.SafeMath statt dynamischer Function()-Auswertung. Es führt keine echte Betriebssystem-Shell aus; der Name kann falsche Erwartungen erzeugen.",
       "nextAction": "Produktgrenze sichtbar als Terminal-Simulator kennzeichnen. Whitelist, erlaubte Nebenwirkungen (insbesondere reload/theme) und Eingabegrenzen mit Browserfällen testen; keine Shell-Ausführung vortäuschen."
-    },
-    {
-      "id": "api-tester",
-      "category": "Z",
-      "name": "API-Tester",
-      "sourceFile": "index.html",
-      "sourceMarker": "HalDo.ApiTester =",
-      "sourceLine": 8835,
-      "classification": "browser-http-client",
-      "launcher": "Browser-fetch für GET/POST/PUT/DELETE gegen eingegebene URL",
-      "finding": "Der API-Tester ist ein browserseitiger HTTP-Client. Die aktuelle main-Fassung erlaubt HTTPS und HTTP nur für Loopback, lässt Cookies/HTTP-Credentials und Referrer weg, validiert Methoden und JSON, begrenzt Requests auf 64 KiB und Antworten auf 1 MiB und bricht nach 15 Sekunden ab. Der dedizierte Chromium-Test prüft diese Schutzmaßnahmen. CORS und Browser-Netzwerkregeln gelten weiterhin; es ist kein Backend-Proxy oder Credential-Tresor.",
-      "nextAction": "Die getesteten URL-, Credential-, Größen-, Timeout- und HTML-Ausgabegrenzen erhalten. Die fehlende A–Z-Registry-Zuordnung für api-tester mit der vorhandenen HalDo.ApiTester-Implementierung abgleichen, ohne eine zweite App zu registrieren. Verbleibende CORS-/Providergrenzen klar dokumentieren."
     },
     {
       "id": "debugger",
