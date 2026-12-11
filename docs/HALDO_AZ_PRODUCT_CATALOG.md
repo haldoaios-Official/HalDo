@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 06.12.2026  
+**Stand:** 11.12.2026 · aktuelle Registry-Nachführung  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,24 +27,24 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`, Commit `121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64`; `index.html` Blob-SHA `dfe3db8bbda372e1c767a6e42e5c4119d4e83c65`. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.html` Blob-SHA `9a0c9b6185bd37f8b115eb3e57c2b7a7fc1a0d6b`. Der Kandidat PR #146 (`fix/register-existing-api-tester-in-live-az`) ergänzt ausschließlich den bereits vorhandenen API-Tester-Handler als bedingte Registry-Erweiterung. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **19** | Werden durch eigenständige Module ergänzt |
-| Laufzeit-Registry gesamt | **91** | 72 + 19 eindeutige App-IDs; nicht gleichbedeutend mit 91 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **20** | 19 Modul-Erweiterungen plus der bedingt registrierte vorhandene API-Tester-Handler |
+| Laufzeit-Registry gesamt | **92** | 72 Basis-IDs + 20 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 92 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
 | Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **91** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **43** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Registrierte Apps mit Kategorie | **92** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **42** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
 | Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 91 Registry-Apps sind nicht 91 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 43 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 92 Registry-Apps sind nicht 92 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 42 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -75,7 +75,7 @@ Prüfbasis: `main`, Commit `121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64`; `index.ht
 | W | HalDo Windows | 8 | 0 | 0 |
 | X | HalDo Explorer | 7 | 1 | 0 |
 | Y | HalDo Your Life | 12 | 14 | 0 |
-| Z | HalDo Entwickler | 15 | 0 | 5 |
+| Z | HalDo Entwickler | 15 | 1 | 4 |
 
 ## 3. Vollständige A–Z-App- und Modulzuordnung
 
@@ -335,14 +335,14 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Zuhause, Zeit-/Weltuhr, Zeiterfassung, zentrale Geräte-Steuerung
 
-**Aktuell registriert (0):** –
+**Aktuell registriert (1):** HalDo API Tester Pro (`api-tester`) – vorhandener Inline-Handler, bedingt in der zentralen Registry ergänzt.
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (5):** Code-Editor (`code-editor`), Terminal (`terminal`), API-Tester (`api-tester`), Debugger (`debugger`), Entwickler Pro (`devtools`)
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (4):** Code-Editor (`code-editor`), Terminal (`terminal`), Debugger (`debugger`), Entwickler Pro (`devtools`)
 
-**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+**Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
 
 
-## 4. Aktuelle Runtime-Registry – 91 eindeutige Apps
+## 4. Aktuelle Runtime-Registry – 92 eindeutige Apps
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 
@@ -439,6 +439,7 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `car-kitt-ai-pro` | HalDo Car K.I.T.T. AI Pro Max | C | dynamisches Modul |
 | `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
 | `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
+| `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
@@ -910,3 +911,14 @@ Die Browserregression prüft zusätzlich:
 4. Danach die eigentliche Nutzbarkeit der priorisierten Apps einzeln weiter ausbauen (Arztbuch, Anatomie, Jarvis/Voice, Musikstudio, Videostudio); Registry-Einträge allein bleiben kein Funktionsnachweis.
 
 **Leitlinie:** Eine zentrale App-Liste. Alle bekannten Apps und Pläne auffindbar. Echte Startwege statt Fake-Buttons. Nutzbare Funktionen statt bloßer Kacheln. Nachweis vor Freigabe.
+
+
+## 17. Registry-Nachführung 11.12.2026 – vorhandener API-Tester sichtbar gemacht
+
+Der API-Tester war bereits als `HalDo.ApiTester.open()` implementiert, hatte einen zentralen Dispatcher-Eintrag `api-tester → ApiTester` und war im Entwickler-Pro-Menü verlinkt. Die Z-Kategorie enthielt die ID ebenfalls. Es fehlte allein der Eintrag in der finalen Live-Registry; deshalb blendete der Live-A–Z-Browser die bereits vorhandene Funktion aus.
+
+PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/haldoaios-Official/HalDo/pull/146) ergänzt genau eine bedingte Registry-Erweiterung: Nur wenn `HalDo.ApiTester.open()` vorhanden ist, wird `api-tester` in die Registry aufgenommen. Die bestehende Route, der bestehende Handler und das Entwickler-Untermenü bleiben erhalten. Es entsteht keine zweite Implementierung und kein weiterer App- oder Storage-Schlüssel.
+
+**Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
+
+**Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
