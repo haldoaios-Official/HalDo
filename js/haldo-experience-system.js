@@ -292,9 +292,9 @@
       Object.keys(PRESETS).map(function (id) { return '<option value="' + id + '">' + PRESETS[id][0] + '</option>'; }).join("");
     return '<aside class="hde-app-settings-panel" data-hde-app-settings-panel hidden aria-label="App-Darstellungseinstellungen">' +
       '<h3>Darstellung dieser App</h3><p>Diese Auswahl gilt nur für ' + String(key).replace(/[&<>"]/g,"") + '. Andere HalDo-Fenster behalten ihre eigenen Einstellungen oder den Systemstandard.</p>' +
-      '<label>Oberflächenstil</label><select data-hde-app-setting="style">' + styleOptions + '</select>' +
-      '<label>Abstände und Dichte</label><select data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
-      '<label>Fenstergröße</label><select data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
+      '<label>Oberflächenstil</label><select aria-label="Oberflächenstil dieser App" data-hde-app-setting="style">' + styleOptions + '</select>' +
+      '<label>Abstände und Dichte</label><select aria-label="Abstände und Dichte dieser App" data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
+      '<label>Fenstergröße</label><select aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
       '<div class="hde-app-settings-actions"><button type="button" data-hde-app-reset>Zurücksetzen</button><button type="button" data-hde-app-close>Schließen</button></div></aside>';
   }
   function syncAppSettingsPanel(win) {
