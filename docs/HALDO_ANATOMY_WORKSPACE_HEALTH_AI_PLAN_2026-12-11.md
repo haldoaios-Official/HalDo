@@ -116,6 +116,8 @@ Der Assistent soll im Anatomie-Arbeitsplatz:
 
 Technischer Vertrag:
 - Ein gemeinsamer, authentifizierter HalDo-AI-Serviceadapter statt separater Fake-Chatbots in jeder App.
+- **Geprüfter Bestand im Haupt-Shell-Code:** `index.html` stellt `H.VoiceHub.process`, `speak`, `listen`, `readActive` und App-/Sprachbefehle bereit. Freie KI-Fragen gehen über `sendToBackend` nur an eine konfigurierte HTTPS-Backend-URL. Fehlt diese, liefert der Voice Hub einen Hinweis, dass freie KI-Antworten nicht verbunden sind. `H.Jarvis.status().backendConfigured` bestätigt nur, dass eine URL eingetragen ist – nicht, dass der Server erreichbar ist oder ein Modell antwortet.
+- **Branch-Implementierung:** Der Anatomie-Arbeitsplatz enthält nun ein Chatfeld, das Fragen zusammen mit der aktuell ausgewählten Mesh-/Quell-ID an `H.VoiceHub.process` übergibt. Es zeigt den Verbindungszustand, bietet die tatsächliche HalDo-Cyborg-Öffnung über `H.LivingAvatar.open('cyborg')` und eine Voice-Hub-Sprachausgabe für Antworten. Das ist noch kein Nachweis für eine funktionierende freie KI-Unterhaltung: dafür sind ein sicherer Backend-Endpunkt und ein echter Anfrage-/Antwort-Browsertest erforderlich.
 - Übergabe eines begrenzten Kontexts: ausgewählte Struktur-ID, Quell-ID, System-/Profilstatus, Sprache und freigegebene Wissensquellen.
 - Rechte- und Datenschutzprüfung, keine sensiblen Gesundheitsdaten an Drittanbieter ohne explizite Zustimmung.
 - Browser-TTS oder eine sichtbare Cyborg-Animation allein beweisen keine aktive KI-Verbindung. Der Capability-Report muss Textmodell, Sprachmodell, Spracheingabe, Sprachausgabe und Tool-Aktionen jeweils getrennt und ehrlich ausweisen.
