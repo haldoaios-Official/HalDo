@@ -10,33 +10,33 @@ $windowNames = @(
   'NVDA Sprachausgaben-Betrachter',
   'NVDA-Sprachausgaben-Betrachter'
 )
+
+# NVDA Speech Viewer is a top-level desktop window. Search only direct
+# desktop children; a recursive TreeScope.Subtree query against the complete
+# Windows UI Automation tree can block unrelated providers on hosted runners.
+$desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
+$topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
 $window = $null
-foreach ($windowName in $windowNames) {
-  $condition = New-Object System.Windows.Automation.PropertyCondition(
-    [System.Windows.Automation.AutomationElement]::NameProperty,
-    $windowName
-  )
-  $window = $root.FindFirst([System.Windows.Automation.TreeScope]::Subtree, $condition)
-  if ($null -ne $window) { break }
-}
-if ($null -eq $window) {
-  $desktopCondition = [System.Windows.Automation.Condition]::TrueCondition
-  $topLevel = $root.FindAll([System.Windows.Automation.TreeScope]::Children, $desktopCondition)
-  $names = New-Object System.Collections.Generic.List[string]
-  foreach ($item in $topLevel) {
+$names = New-Object System.Collections.Generic.List[string]
+foreach ($item in $topLevel) {
+  try {
     $name = $item.Current.Name
-    if (-not [string]::IsNullOrWhiteSpace($name)) {
-      $names.Add($name)
-      if ($name -match '(?i)(speech viewer|sprachbetrachter|sprachausgaben-betrachter)') {
-        $window = $item
-      }
-    }
+  } catch {
+    continue
   }
-  if ($null -eq $window) {
-    [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-    [Console]::Write('__WINDOW_NOT_FOUND__ ' + ($names -join ' | '))
-    exit 0
+  if ([string]::IsNullOrWhiteSpace($name)) { continue }
+  $names.Add($name)
+  if (($windowNames -contains $name) -or
+      ($name -match '(?i)(speech viewer|sprachbetrachter|sprachausgaben-betrachter)')) {
+    $window = $item
+    break
   }
+}
+
+if ($null -eq $window) {
+  [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+  [Console]::Write('__WINDOW_NOT_FOUND__ ' + ($names -join ' | '))
+  exit 0
 }
 
 $editCondition = New-Object System.Windows.Automation.PropertyCondition(

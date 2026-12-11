@@ -31,13 +31,21 @@ const errors=[];
 const checks=[];
 function pass(message){checks.push(message);console.log('PASS '+message);}
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+let lastSpeechViewerReadError='';
 function readSpeechViewer(){
   try{
     return execFileSync('powershell.exe',['-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',reader],{
-      encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024
+      encoding:'utf8',windowsHide:true,timeout:5000,maxBuffer:4*1024*1024
     }).replace(/\r/g,'');
   }catch(error){
     const detail=(error.stderr||error.message||String(error)).toString();
+    if(error.code==='ETIMEDOUT'){
+      // UI Automation can occasionally stall while a hosted Windows desktop
+      // provider is waking up. Treat one slow snapshot as transient and let
+      // waitForSpeechViewer retry within its existing 30-second deadline.
+      lastSpeechViewerReadError=detail.slice(0,1200);
+      return '';
+    }
     throw new Error('Cannot read Windows UI Automation data: '+detail);
   }
 }
@@ -52,12 +60,18 @@ function speechUtterances(logText){
 async function waitForSpeechViewer(){
   const deadline=Date.now()+30000;
   let latest='';
+  let timedOutReads=0;
   while(Date.now()<deadline){
     latest=readSpeechViewer();
-    if(latest.includes('__WINDOW_FOUND__'))return latest;
+    if(latest.includes('__WINDOW_FOUND__')){
+      if(timedOutReads)console.warn('NVDA UI Automation recovered after '+timedOutReads+' transient timeout(s).');
+      return latest;
+    }
+    if(lastSpeechViewerReadError)timedOutReads++;
     await delay(500);
   }
-  throw new Error('NVDA Speech Viewer window did not appear within 30 seconds. UI Automation diagnostics: '+latest);
+  throw new Error('NVDA Speech Viewer window did not appear within 30 seconds. UI Automation diagnostics: '+
+    latest+(lastSpeechViewerReadError?' Last transient UIA error: '+lastSpeechViewerReadError:''));
 }
 async function expectNvdaAnnouncement(locator,expected,description){
   const before=await readNvdaLog();
