@@ -1,0 +1,44 @@
+name: Audit HalDo Anatomy GLB Assets
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'models/**'
+      - '*.glb'
+      - 'scripts/audit-anatomy-assets.mjs'
+      - 'scripts/audit-anatomy-geometry.mjs'
+      - 'index.html'
+      - '.github/workflows/audit-anatomy-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  glb-inventory:
+    name: Inventory and GLB structure validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit every repository GLB
+        run: node scripts/audit-anatomy-assets.mjs > anatomy-glb-audit.json
+      - name: Install isolated GLB geometry audit dependencies
+        run: npm install --no-save --no-package-lock @gltf-transform/core@4.2.1 @gltf-transform/extensions@4.2.1 draco3dgltf@1.5.7
+      - name: Decode and compare paired anatomy geometry
+        run: node scripts/audit-anatomy-geometry.mjs > anatomy-geometry-audit.json
+      - name: Upload complete anatomy audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haldo-anatomy-glb-audit
+          path: |
+            anatomy-glb-audit.json
+            anatomy-geometry-audit.json
+          if-no-files-found: warn
+          retention-days: 30
