@@ -475,6 +475,10 @@ const sourceSpaceRegions={
         style.textContent=[
           '.hdx-workspace{display:flex;flex-direction:column;gap:8px;width:100%;height:100%;min-height:0;overflow:hidden;container-type:inline-size}',
           '.hdx-workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-width:0;padding:7px 10px;border:1px solid rgba(0,229,255,.23);border-radius:11px;background:linear-gradient(110deg,rgba(0,229,255,.09),rgba(176,115,255,.08))}',
+          '.hdx-workspace-tools>.hdx-workspace-bar{flex-direction:column;align-items:stretch;gap:8px;padding:9px}',
+          '.hdx-workspace-tools>.hdx-workspace-bar strong{line-height:1.35;overflow-wrap:anywhere}',
+          '.hdx-workspace-tools>.hdx-workspace-bar .hdx-workspace-bar-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}',
+          '.hdx-workspace-tools>.hdx-workspace-bar .hdx-btn{width:100%;min-width:0;white-space:normal}',
           '.hdx-workspace-bar strong{font-size:12px;letter-spacing:.02em}',
           '.hdx-workspace-bar-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}',
           '.hdx-workspace-layout{display:grid;grid-template-columns:minmax(215px,255px) minmax(0,1fr) minmax(250px,315px);grid-template-areas:"tools stage info";gap:9px;flex:1;min-height:0;overflow:hidden}',
@@ -594,7 +598,8 @@ const sourceSpaceRegions={
           }
         }
         layout.append(tools,stage,info);
-        workspace.append(bar,layout);
+        tools.insertBefore(bar,tools.firstChild);
+        workspace.append(layout);
         target.innerHTML='';
         target.append(style,workspace);
 
