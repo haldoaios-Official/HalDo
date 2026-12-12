@@ -72,6 +72,7 @@ try{
   await panel.waitFor({state:'visible'});
   assert.equal(await panel.locator('[data-haldo-style-choice]').count(),7);
   assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
+  assert.equal(await panel.locator('[data-haldo-window-dock-choice]').count(),3);
   const studioLayout=await page.locator('#haldo-display-panel').evaluate(node=>{
     const grid=node.querySelector('.hde-grid');
     const card=node.querySelector('.hde-style');
@@ -124,6 +125,15 @@ try{
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).style),'cosmos');
   pass('Alle sieben Stile schalten tatsächlich um, markieren die Auswahl und speichern sie lokal.');
 
+  await panel.locator('[data-haldo-window-dock-choice="left"]').click();
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'left');
+  assert.equal(await panel.locator('[data-haldo-window-dock-choice="left"]').getAttribute('aria-pressed'),'true');
+  await panel.locator('[data-haldo-window-dock-choice="right"]').click();
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
+  await panel.locator('[data-haldo-window-dock-choice="floating"]').click();
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
+  pass('Das globale Display Studio schaltet frei schwebende, linke und rechte Fensterpositionen um und markiert die aktive Wahl.');
+
   await panel.locator('[data-haldo-density-choice="compact"]').click();
   const compactBars=await page.evaluate(()=>({
     top:document.getElementById('topbar').getBoundingClientRect().height,
@@ -171,7 +181,7 @@ try{
   await appSettingsButton.click();
   const appPanel=win.locator('[data-hde-app-settings-panel]');
   await appPanel.waitFor({state:'visible'});
-  assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),3);
+  assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),4);
   const appKey=await win.getAttribute('data-haldo-app-key');
   assert.equal(appKey,'window:experience-layout-test');
   await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
@@ -211,6 +221,39 @@ try{
     'Focus workspace must expand only the selected app window: '+JSON.stringify(focusGeometry));
   pass('Jede App kann Stil, Dichte und Fenstergröße separat speichern; andere Apps und der globale HalDo-Stil bleiben unverändert, und die Auswahl wird beim erneuten Öffnen wiederhergestellt.');
 
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('right')),true);
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
+  const globalRightDock=await otherWindow.evaluate(node=>({
+    dock:node.dataset.haldoWindowDock,
+    active:node.dataset.haldoDockActive,
+    rect:(()=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width};})(),
+    layer:(()=>{const r=document.getElementById('winLayer').getBoundingClientRect();return{left:r.left,right:r.right};})()
+  }));
+  assert.equal(globalRightDock.dock,'right');
+  assert.equal(globalRightDock.active,'right');
+  assert.ok(globalRightDock.rect.right>=globalRightDock.layer.right-10,
+    'Global right docking must pin the app window to the right workspace edge: '+JSON.stringify(globalRightDock));
+  await appPanel.locator('[data-hde-app-setting="windowDock"]').selectOption('left');
+  const leftDock=await win.evaluate(node=>({
+    appDock:node.dataset.haldoAppWindowDock||null,
+    dock:node.dataset.haldoWindowDock,
+    active:node.dataset.haldoDockActive,
+    rect:(()=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right,width:r.width};})(),
+    sidebarRight:document.getElementById('sidebar').getBoundingClientRect().right
+  }));
+  assert.equal(leftDock.appDock,'left');
+  assert.equal(leftDock.dock,'left');
+  assert.equal(leftDock.active,'left');
+  assert.ok(leftDock.rect.left>=leftDock.sidebarRight,
+    'Left docking must remain outside the persistent navigation rail: '+JSON.stringify(leftDock));
+  assert.equal(await otherWindow.getAttribute('data-haldo-window-dock'),'right',
+    'An app-specific left dock must not change another app inherited from the global right dock.');
+  const persistedDockOverride=await page.evaluate(key=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).appOverrides[key],appKey);
+  assert.deepEqual(persistedDockOverride,{style:'gold',density:'comfortable',windowFill:'focus',windowDock:'left'});
+  assert.equal(await reopenedWindow.getAttribute('data-haldo-dock-active'),'left',
+    'Reopening the same app must restore its saved dock position.');
+  pass('App-Fenster können unabhängig links oder rechts andocken; globale Vorgabe, App-Override und Wiederöffnung bleiben getrennt gespeichert.');
+
   // Remove later-created overlapping windows before clicking controls in the original app.
   await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),reopenedWindowId);
@@ -218,8 +261,10 @@ try{
   assert.equal(await win.getAttribute('data-haldo-app-style'),null);
   assert.equal(await win.getAttribute('data-haldo-app-density'),null);
   assert.equal(await win.getAttribute('data-haldo-app-window-fill'),null);
+  assert.equal(await win.getAttribute('data-haldo-app-window-dock'),null);
+  assert.equal(await win.getAttribute('data-haldo-window-dock'),'right');
   assert.deepEqual(await page.evaluate(key=>window.HalDo.Experience.getAppSettings(key),appKey),{
-    appId:appKey,style:'global',density:'global',windowFill:'global'
+    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global'
   });
   await appPanel.locator('[data-hde-app-close]').click();
   pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
@@ -403,7 +448,8 @@ try{
   await dismissWelcome(page);
   assert.equal(await page.locator('body').getAttribute('data-haldo-style'),'cosmos');
   assert.equal(await page.locator('body').getAttribute('data-haldo-density'),'compact');
-  pass('Stil und Leistenmodus bleiben nach einem vollständigen Seitenneustart erhalten.');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
+  pass('Stil, Leistenmodus und globale Fensterposition bleiben nach einem vollständigen Seitenneustart erhalten.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
