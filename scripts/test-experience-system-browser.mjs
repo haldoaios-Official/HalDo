@@ -22,7 +22,7 @@ for(const match of sourceHtml.matchAll(inlineScriptPattern)){
     new vm.Script(match[2],{filename:'index.html:inline-script@'+prefix});
     inlineScriptCount++;
   }catch(error){
-    throw new Error('Inline script syntax failure at index.html:'+prefix+': '+error.message);
+    throw new Error('Inline script syntax failure at index.html:'+prefix+': '+error.message+'\\n'+error.stack);
   }
 }
 console.log('PASS '+inlineScriptCount+' classic inline scripts parsed successfully before Chromium startup.');
