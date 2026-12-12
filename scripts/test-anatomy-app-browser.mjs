@@ -1727,13 +1727,13 @@ try {
     'The local female full-body skin/rig reference must be selectable in the existing viewer.');
   assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(Referenz\)/);
   await selector.selectOption(femaleRigPath);
-  await page.waitForFunction(() => {
+  await page.waitForFunction((expectedPath) => {
     const roots=document.querySelectorAll('.hdx-root');
     const activeRoot=roots[roots.length-1];
     const host=activeRoot?.querySelector('[data-anatomy-view]');
     return host?.dataset.haldoModelLoadState==='loaded'&&
-      host.dataset.haldoModelSource==='models/female-base-mesh-base_female.glb';
-  },null,{timeout:45000});
+      host.dataset.haldoModelSource===expectedPath;
+  },femaleRigPath,{timeout:45000});
   const femaleRigEvidence=await root.locator('[data-anatomy-view]').evaluate(host=>({
     meshes:Number(host.dataset.haldoModelMeshCount),
     skinnedMeshes:Number(host.dataset.haldoModelSkinnedMeshCount),
