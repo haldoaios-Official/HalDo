@@ -29,6 +29,7 @@ Das zentrale Experience System bietet zusätzlich drei globale Fensterpositionen
 Die seitlich angedockten Fenster nutzen die verfügbare Arbeitshöhe und ungefähr 42 % der Arbeitsbreite (min. 320 px, max. 560 px, soweit der Viewport das zulässt). So bleibt die restliche Mitte als Arbeitsbereich sichtbar. Eine obere oder untere Fenster-Dockposition gibt es bewusst nicht. Auf Tablets und schmalen Mobilgeräten wird die schmale Seitenandockung automatisch auf ein Vollbreitenfenster zurückgeführt, damit die App-Bedienung nicht gequetscht wird.
 
 Die globale Auswahl befindet sich im **Display & Design Studio → Fensterpositionen**. Zusätzlich besitzt jedes App-Fenster unter **⚙ Darstellung dieser App anpassen** eine eigene Auswahl für Systemstandard, frei schwebend, linker Rand oder rechter Rand. Ein App-Override betrifft nur diese App; andere Fenster behalten ihre Auswahl oder erben die globale Vorgabe. Die Auswahl wird gemeinsam mit den übrigen Experience-Einstellungen lokal unter `haldo_experience_system_v1` gespeichert.
+
 ## Mehr nutzbare Bildschirmfläche
 
 Die Leisten können zwischen **Kompakt** und **Komfort** umgeschaltet werden. Kompakt verwendet 52 px für die obere Kernleiste und 58 px für die untere Kernleiste; die Safe-Area des Geräts wird zusätzlich berücksichtigt. Komfort verwendet 56 px und 66 px.
@@ -85,7 +86,7 @@ HalDo.Experience.getAppSettings("anatomy");
 HalDo.Experience.resetAppSettings("anatomy");
 ```
 
-Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`.
+Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`; für `windowDock` gelten `global`, `floating`, `left` und `right`.
 
 ## Zusätzlicher Browsernachweis
 
