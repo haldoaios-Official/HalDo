@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -6,6 +7,25 @@ import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT=process.cwd();
+
+const sourceHtml=await fs.readFile(path.join(ROOT,'index.html'),'utf8');
+const inlineScriptPattern=/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+let inlineScriptCount=0;
+for(const match of sourceHtml.matchAll(inlineScriptPattern)){
+  const attrs=match[1]||'';
+  if(/\bsrc\s*=/.test(attrs))continue;
+  const type=(attrs.match(/\btype\s*=\s*["']([^"']+)["']/i)||[])[1]||'text/javascript';
+  if(!/^(?:text|application)\/(?:java|ecma)script$/i.test(type)&&type!=='module')continue;
+  if(type==='module')continue;
+  const prefix=sourceHtml.slice(0,match.index).split('\n').length;
+  try{
+    new vm.Script(match[2],{filename:'index.html:inline-script@'+prefix});
+    inlineScriptCount++;
+  }catch(error){
+    throw new Error('Inline script syntax failure at index.html:'+prefix+': '+error.message);
+  }
+}
+console.log('PASS '+inlineScriptCount+' classic inline scripts parsed successfully before Chromium startup.');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -48,9 +68,24 @@ try{
   const address=server.address();
   browser=await chromium.launch({headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
-  page.on('pageerror',error=>errors.push(error.message));
+  page.on('pageerror',error=>errors.push('pageerror: '+error.message));
+  page.on('console',message=>{if(message.type()==='error')errors.push('console: '+message.text());});
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win&&window.HalDo.LivingAvatar),null,{timeout:30000});
+  try{
+    await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win&&window.HalDo.LivingAvatar),null,{timeout:30000});
+  }catch(error){
+    const state=await page.evaluate(()=>({
+      readyState:document.readyState,
+      haldo:!!window.HalDo,
+      keys:window.HalDo?Object.keys(window.HalDo).slice(0,100):[],
+      experience:!!window.HalDo?.Experience,
+      win:!!window.HalDo?.Win,
+      livingAvatar:!!window.HalDo?.LivingAvatar,
+      bodyText:document.body?.innerText?.slice(0,1200)||''
+    })).catch(e=>({evaluationError:e.message}));
+    console.error('HalDo shell bootstrap diagnostics: '+JSON.stringify({state,errors}));
+    throw error;
+  }
   await dismissWelcome(page);
   await page.waitForTimeout(100);
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
