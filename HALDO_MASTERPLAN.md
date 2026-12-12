@@ -638,22 +638,34 @@ Die verbindlichen Welcome-/Bild-/Voice-Anforderungen stehen in [docs/HALDO_WELCO
 
 **Verbindliche Regel:** \`logo.png\` nicht überschreiben. Persönliche Referenzfotos, 2D-/3D-Ableitungen und Webvarianten bleiben getrennte Assets mit Quelle, Freigabe und Einsatzort. Private Voice- und Porträt-Rohdaten werden nicht ohne geschützte Ablage öffentlich gespeichert.
 
-## 18. HalDo 3D Anatomie Pro Max Professional – exakter Befund und Ausbauziel (04.12.2026)
+## 18. HalDo 3D Anatomie Pro Max Professional – Ausbauziel und aktueller Status (12.12.2026)
 
-Der vollständige anatomische Ausbau ist in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md) spezifiziert. Die fachliche Roadmap und Quellen befinden sich in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md), Abschnitte 3 und 19.
+Der vollständige anatomische Ausbau ist in [docs/HALDO_3D_ANATOMY_MASTERPLAN.md](./docs/HALDO_3D_ANATOMY_MASTERPLAN.md) spezifiziert. Die Quellen- und Integrationsroadmap steht in [docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md](./docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md), Abschnitt 19. Die Qualitätsfreigabe wird ausschließlich in [docs/HALDO_APP_ACCEPTANCE_GATE.md](./docs/HALDO_APP_ACCEPTANCE_GATE.md) und `app-acceptance-evidence.json` geführt.
 
-**Ist-Befund:**
-- Die Haupt-Shell `index.html` lädt den aktiven Viewer aus `HalDo/apps/anatomy/haldo-anatomy.js`; er hat aktuell nur 11 ausgewählte GLB-Pfade aus dem Halswirbel-/Wirbelsäulenbereich. Die Organ-Karten sind statische Lerntexte, keine 3D-Organe.
-- \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek.
-- Der rekursiv gezählte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 männliche Einzelteile, 179 weiblich einsortierte Einzelteile und 178 Einzelteile im Verzeichnis \`adult_female/baby.glb/\`. Das ist ein Knochen-Teilebestand und kein vollständiger menschlicher Körper.
-- \`models/manifest.json\` und \`models/sources.json\` fehlen. Ohne Asset-/Lizenzbeleg darf kein Profil als vollständig bereit markiert werden.
-- Der weibliche Profilpfad ist in models/catalog.js korrigiert. Sieben byteidentische Root-Spiegelmodule wurden entfernt; models/ enthält den einzigen kanonischen Satz von Anatomie-Hilfsmodulen. models/loader.js ist noch nicht im Haupt-Viewer integriert, weil models/manifest.json und models/sources.json fehlen.
-- Der neue Test \`scripts/test-anatomy-model-catalog-paths.mjs\` prüft die Profile-/Loaderpfade. Der Inventar-/Anatomie-CI-Workflow führt diesen Test vor den Launcher-/Browser-Tests aus.
+**Aktueller verifizierter Ist-Stand auf main (12.12.2026):**
+- Die kanonische Anatomy-App hat zwei getrennte 3D-Ansichten: Der Launcher öffnet den zusammengesetzten Skelett-Viewer aus `HalDo/apps/anatomy/skeleton-atlas.js`; die Schaltfläche „Einzelmodell-Viewer“ öffnet den separaten `H.Anatomy3D`-/Human-Atlas-Viewer aus `HalDo/apps/anatomy/haldo-anatomy.js`.
+- Die lokale Knochenreferenz lädt **179/179 GLBs**: 178 Teile im gemeinsamen Körper-Referenzrahmen und einen separat isolierten, nicht registrierten Schädel. Suche, Auswahl, Isolation, Regions-Layer, Reset und Vollbild sind browsergeprüft; Quell-Transforms bleiben unverändert.
+- Der Human-Atlas-Adapter lädt im männlichen Profil **15/15 Systeme, 2.234 Meshes und 2.288.268 Dreiecke**. Das weibliche Basisprofil lädt **17/17 Gruppen und 1.212 Meshes**; weitere Herkunftsgruppen bleiben getrennt. Einschließlich dieser zusätzlichen Referenz-/Herkunftsgruppen sind 18 Gruppen / 1.220 Meshes vorhanden.
+- Eine optionale weibliche Schwangerschafts-Quellgruppe mit 8 Meshes ist separat ladbar. Sie bildet kein vollständiges Schwangerschafts- oder Fetusmodell.
+- Ausgewählte echte Human-Atlas-Konzepte für Herz (83 Meshes), Lungen (280), Verdauung (64), Gehirn, Leber und Niere wurden im Browser getestet. Das ist Konzept-/Quellnachweis, keine Vollständigkeits- oder klinische Fachfreigabe.
+- Arbeitsoberfläche: zentrale WebGL-Fläche, linke/rechte Seiten-Rails, unabhängig einklappbar und tauschbar, vier Farbpaletten (System, Pastell, Kontrast, neutral), Voice-Hub-Strukturkontext.
+- Kinder-/Säuglings-/Neugeborenen-Einträge zeigen nur den Lern-/Quellenstatus. Es gibt keine freigegebenen altersgerechten pädiatrischen Ganzkörpermodelle.
+- Human-Atlas-Referenzrahmen und lokaler 179-GLB-Knochenrahmen sind nicht kreuzregistriert. Die weibliche Referenz enthält getrennte männlich abgeleitete und Spender-Muskel-Gruppen und ist kein unabhängig vollständiges weibliches Präparat.
+- `anatomie.html` bleibt ein älterer Standalone-Einstieg mit einem externen einzelnen `body.glb`; er ist nicht der kanonische Hauptviewer.
+- Der dormant lokale Paket-Loader unter `models/loader.js` erwartet weiterhin `models/manifest.json` und `models/sources.json`. Diese Dateien fehlen; daher bleibt dieser zusätzliche GLB-Paketpfad ausdrücklich nicht freigegeben. Das beeinträchtigt nicht die separat integrierten und getesteten 179-GLB-/Human-Atlas-Viewer.
 
-**Ziel:** vollständige erwachsene männliche und weibliche Körper mit Haut/ohne Haut, Schichten, Faszien, Fett, Muskelgruppen, vollständigem Skelett, Gelenken, Organen, Gefäßen, Nerven und allen relevanten Organsystemen; zusätzliche Kinder-/Säuglingsprofile ausschließlich mit passenden Altersmodellen. Die persönliche HalDo-Männerfigur erhält eine separate Gesicht-/Avatar-Schicht auf einem anatomisch geprüften Modell und wird nicht als individueller medizinischer Körperscan dargestellt.
+**CI-Nachweise:**
+- PR #153: Merge-Commit `65586ecc2d4600e48d9c14424cde6d1343ff6dbb`; Inventar-/Chromium-Workflow [#48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652) erfolgreich.
+- PR #164: Merge-Commit `d947922d8ce598fa9c08779c5b63b6287607c70d`; Human-Atlas-/Browser-Workflow [#48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) erfolgreich mit 27/27 Anatomy-Browserprüfschritten; Inventar-/Skelett-Workflow [#48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) erfolgreich mit 179/179 GLBs und regionaler Quell-/Importregression.
+- Die PR-Läufe übersprangen den Pages-Live-Smoke-Test. Sie beweisen den dokumentierten Browser-/Quellumfang, nicht den aktuellen Live-Deploy, klinische Eignung oder vollständige Anatomie.
 
-**Quellenrecherche:** BodyParts3D 4.0/DBCLS gibt einen aktuellen CC BY 4.0-Lizenzhinweis mit Attribution heraus; HRA/HuBMAP stellt strukturierte Referenzobjekte bereit; Z-Anatomy enthält CC BY-SA 4.0-Material, aber auch einzelne Assets mit abweichenden NC-Lizenzen. Es gilt Asset-genaue Rechteprüfung, keine pauschale Lizenzzuordnung.
+**Noch offen:** unabhängig vollständige weibliche Anatomie; lückenlose regionale Haut-/Unterhaut-/Faszien-/Muskel-/Gelenk-/Band-/Knorpelabdeckung; vollständige Organ-, Gefäß-, Nerven- und Lymphsystemabnahme; pädiatrische Ganzkörperprofile; Schwangerschaft/Fetus-Vollmodell; Quellraumregistrierung zwischen getrennten Editionen; FPS-/Frame-Time-/RAM-/Mobilgeräte-/Offline-Abnahme; vollständige Tastatur-/Screenreader-Freigabe; unabhängige fachliche Prüfung.
 
+**Abnahmestatus bleibt PARTIAL.** Kein erfolgreicher Einzeltest wird als vollständige Anatomie-Freigabe ausgegeben.
+
+**Ziel:** vollständige erwachsene männliche und weibliche Körper mit Haut/ohne Haut, Schichten, Faszien, Fett, oberflächlicher/tiefer Muskulatur, Skelett, Gelenken, Organen, Gefäßen, Nerven und relevanten Organsystemen; separate Neugeborenen-/Baby-/Kleinkind-/Kinderprofile nur mit passenden altersgerechten Quellen. Die persönliche HalDo-Männerfigur erhält eine separate Gesicht-/Avatar-Schicht auf einem anatomisch geprüften Modell und wird nicht als individueller medizinischer Körperscan dargestellt.
+
+**Quellenrecherche:** BodyParts3D 4.0/DBCLS, Human Reference Atlas/HuBMAP, Z-Anatomy und gesonderte pädiatrische Quellenkandidaten werden pro Asset, Edition, Lizenz, Referenzraum und Änderungsstatus geprüft. Eine Datenbanklizenz gilt nicht automatisch für eingebettete Fremdassets.
 ## 19. HalDo Musik Studio Pro Max Professional – KI-Songproduktion und vollständige DAW (04.12.2026)
 
 Der vollständige Funktionsplan, aktuelle Ist-Stand, Sprach-/Instrumentenmatrix und Modellkandidat sind in [docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md](./docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md) sowie im Produkt-Roadmap-Backlog, Abschnitte 5, 15, 17 und 20 dokumentiert.
