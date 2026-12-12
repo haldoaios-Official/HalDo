@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "6e5648b05c62eea25592974837a5ffa93dd90d0c",
+    "commit": "f56b43ff801aa1f680a0dcf3022afac678ced934",
     "ref": "main"
   },
-  "fileCount": 947,
+  "fileCount": 950,
   "statusCounts": {
-    "quality-tooling": 104,
+    "quality-tooling": 105,
     "repository-source": 173,
     "standalone-entry": 23,
-    "documentation": 72,
+    "documentation": 73,
     "repository-file": 6,
     "asset-unverified": 546,
-    "loaded-in-shell": 22,
+    "loaded-in-shell": 23,
     "main-entry": 1
   },
   "entries": [
@@ -1187,6 +1187,20 @@
       "size": 4885
     },
     {
+      "path": "HalDo/apps/fitness/haldo-fitness.js",
+      "type": "JavaScript",
+      "area": "HalDo Fitness Pro",
+      "status": "loaded-in-shell",
+      "size": 26650
+    },
+    {
+      "path": "HalDo/apps/fitness/README.md",
+      "type": "Markdown",
+      "area": "HalDo App-Architektur",
+      "status": "documentation",
+      "size": 2004
+    },
+    {
       "path": "HalDo/apps/gallery/haldo-gallery.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
@@ -1247,7 +1261,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 5418
+      "size": 5553
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1499,7 +1513,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1000188
+      "size": 997973
     },
     {
       "path": "init.js",
@@ -6113,6 +6127,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 27298
+    },
+    {
+      "path": "scripts/test-fitness-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 11393
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
