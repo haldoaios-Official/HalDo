@@ -802,3 +802,10 @@ Die sechs persönlichen Identitätsrollen sind HalDo AI, HalDo KI, HalDo Jarvis,
 Vor jedem weiteren Entwicklungsschritt werden aktueller main-Stand, offene PRs, A–Z-Katalog, Fach-Roadmap, Inventar, Acceptance Gates und betroffene App-Pläne gelesen. Danach werden Markdown und JSON gemeinsam aktualisiert. Der Status „fertig“ bleibt ausschließlich dem vollständigen Funktions- und Abnahmenachweis vorbehalten.
 
 **Nächste Produktprioritäten bleiben:** P0 HalDo 3D Anatomie Pro Max Professional und HalDo Arztbuch Pro Max Professional; danach der Ausbau von Living Identity/Jarvis/Voice, Musik Studio Pro Max und Video Studio Pro Max, gefolgt von den übrigen konkret benannten A–Z-Plan-IDs und den weiteren ausdrücklich gewünschten Apps.
+
+
+## 26. Fitness-Integration auf aktuellem main – 12.12.2026
+
+Der Fitness-Kandidat führt die bestehende Funktion als kanonisches Modul `HalDo/apps/fitness/haldo-fitness.js`. Der doppelte Inline-Code in `index.html` wird entfernt; die bestehende ID `fitness` und die D-Kategorie bleiben erhalten. Die Migration liest alte `haldo_fitness_v1`-Trainingseinträge und bewahrt die Quelldaten. Es entsteht keine zweite Fitness-App.
+
+Der A–Z-Kandidatensnapshot erhöht die Laufzeit-Registry von 92 auf **93 Apps**; die offenen A–Z-Planverweise sinken von 42 auf **41**. Die 134 eindeutigen Kategoriezuordnungen, 26 Kategorien, 375 geplanten Sollplätze und 241 noch nicht einzeln benannten Plätze bleiben unverändert. Fitness bleibt bis zum Nachweis aller neun individuellen Release-Gates **Nicht nachgewiesen**.
