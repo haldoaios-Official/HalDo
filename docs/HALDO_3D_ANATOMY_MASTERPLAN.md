@@ -55,6 +55,17 @@ Details, Modellalter, Umfang, Quellenlinks und der verbindliche Freigabeweg steh
 - **Nachweis der Erweiterung vom 12.12.2026:** Auf `main` wurde die Quellenabdeckungsmatrix einschließlich direkter Zeilenaktion zum Layer-Laden ergänzt. Der spezialisierte Human-Atlas-Workflow [#48923655296](https://github.com/haldoaios-Official/HalDo/actions/runs/48923655296) bestand **29/29 Browserprüfungen**. Der Lauf bestätigt unter anderem das Matrix-Rendering für 15 männliche Systeme / 2.234 Meshes und 18 weibliche Gruppen / 1.220 Meshes sowie das direkte SHA-256-verifizierte Laden der drei Meshes des lymphatischen Systems. Das ist ein Funktions-/Quellenabdeckungsnachweis, keine Vollständigkeits- oder klinische Freigabe.
 - Der PR-Lauf hat den GitHub-Pages-Smoke-Test übersprungen. Diese CI-Nachweise belegen die geprüften Browser-/Quellverträge, nicht den aktuellen Live-Deploy und keine vollständige medizinische/klinische Freigabe.
 
+### Branch-Abgleich und Übernahmeentscheidung (12.12.2026)
+
+Die relevanten Anatomie-Branches wurden gegen den aktuellen `main`-Stand verglichen. Es wurde bewusst kein kompletter Merge eines stark veralteten Branches ausgeführt:
+
+- `fix/anatomy-unlock-pediatric-learning-access-20261212`: 9 Commits voraus, 54 zurück. Die einzige abweichende Lernkarten-Ausgabe war ein älterer Platzhaltertext. Der aktuelle `main`-Viewer enthält bereits den erweiterten Lernzugang, die Quellenabdeckungsmatrix, den direkten SHA-256-geprüften Layer-Lader, Lizenzhinweise und die neueren Browserprüfungen. Der Branch enthält keine fehlende Funktion, die übernommen werden müsste.
+- `anatomy/pelvis-source-space-inspector`: 83 Commits voraus, 311 zurück. Becken-Landmarken-Protokoll, Review-Protokoll, beide Validatoren und deren Negativtests liegen bereits mit identischen Datei-SHAs auf `main`. Der aktuelle `scripts/test-anatomy-source-space-region.mjs` ist auf `main` weiterentwickelt. Der Branch-spezifische Zusatzworkflow ist nicht erforderlich, weil `.github/workflows/test-human-atlas-contract.yml` die Syntax-, Quellraum-, Hash- und Browserregressionen bereits ausführt.
+- `docs/anatomy-source-audit-corpus-current-main-20261211`: Die zwölf historischen Berichte zu A–Z-Abdeckung, Gelenk-/Knorpel-/Bandquellen, Haut/Faszien/Weichteilen, Koordinatenregistrierung, regionalen Grenzen und Tibia-Komponenten sind bereits auf `main`. Jeder Bericht ist ausdrücklich als historischer Auditbeleg gekennzeichnet. Die alte Testdatei und der alte Projektkatalog aus diesem Branch wurden nicht zurückkopiert.
+- Die übrigen geprüften Skeleton-, Human-Atlas-, Single-Part- und älteren Integrationsbranches sind gegenüber dem aktuellen `main` deutlich zurückgefallen. Ihre früheren Änderungen sind entweder bereits integriert oder durch die aktuelle Runtime/Testversion überholt. Kein veralteter Branch darf die aktuellere 179-GLB-/Human-Atlas-Integration oder den aktuellen Projektkatalog überschreiben.
+
+**Entscheidung:** Funktionen werden auf Datei-/Commit-Ebene übernommen, nicht durch pauschales Zurücksetzen von `main`. Für jeden weiteren Branch gilt: erst Vergleich, dann gezielte Übernahme, danach Katalogabgleich und Browsernachweis. Das entspricht weiterhin: **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
 ### Noch offen – keine Vollfreigabe
 
 1. **Weibliche Anatomie:** die unabhängige vollständige weibliche Muskel-, Skelett- und Ganzkörperabdeckung; vorhandene borrowed-/donor-Muskel-Quellen bleiben separat.
