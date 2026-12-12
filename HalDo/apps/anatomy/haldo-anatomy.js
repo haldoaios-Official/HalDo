@@ -2105,6 +2105,11 @@ function fitCameraOnly(object){
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
             if(!meshCount)throw new Error('Das GLB enthält kein sichtbares Mesh.');
+            resetAtlasLayerState(v);
+            disposeCurrentObject(v);
+            v.currentObject=object;v.scene.add(object);fitModel(object);
+            v.currentMode='single-model';
+            updateSourceAxisButtons(v);
             if(modelHost){
               modelHost.dataset.haldoModelSource=objectUrl?'local-file':url;
               modelHost.dataset.haldoModelMeshCount=String(meshCount);
@@ -2112,17 +2117,16 @@ function fitCameraOnly(object){
               modelHost.dataset.haldoModelSkinJointCount=String(skinJointCount);
               modelHost.dataset.haldoModelLoadState='loaded';
             }
-            resetAtlasLayerState(v);
-            disposeCurrentObject(v);
-            v.currentObject=object;v.scene.add(object);fitModel(object);
-            v.currentMode='single-model';
-            updateSourceAxisButtons(v);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
             if(info)info.textContent=!objectUrl&&url===femaleBodyRigPath
               ?'Weibliche Körper-/Hautreferenz · Innerscene Corp · CC0 1.0 · '+meshCount+' Meshes · '+skinJointCount+' Rig-Gelenke. Separate Rig-Quelle; nicht mit den 179 weiblich bezeichneten Knochen-GLBs registriert; keine integrierten Organe oder Muskeln.'
               :'Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
             if(objectUrl)URL.revokeObjectURL(url);
-          }catch(err){setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');console.error('HalDo v151 model fit:',err);}
+          }catch(err){
+            if(modelHost)modelHost.dataset.haldoModelLoadState='failed';
+            setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');
+            console.error('HalDo v151 model fit:',err);
+          }
         },xhr=>{
           if(viewer!==v||v.disposed)return;
           if(xhr&&xhr.lengthComputable&&xhr.total>0)setStatus('⏳ Lade 3D-Modell … '+Math.round(xhr.loaded/xhr.total*100)+'%');
