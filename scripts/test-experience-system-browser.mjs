@@ -490,6 +490,30 @@ try{
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   pass('Display Studio lässt sich per Escape schließen und mit Strg+Umschalt+D wieder öffnen.');
 
+  // The same side-docking controls must be reachable inside the regular A–Z Settings window.
+  await page.locator('#btn-settings').click();
+  const settingsWindow=page.locator('#winLayer .window, #winLayer .win-pro').filter({hasText:'Einstellungen A–Z'}).last();
+  await settingsWindow.waitFor({state:'visible',timeout:10000});
+  const displaySection=settingsWindow.locator('.set-section[data-key="D"]');
+  await displaySection.locator('.set-head').click();
+  const settingsDock=displaySection.locator('[data-set="Standard-Fensterposition"]');
+  await settingsDock.waitFor({state:'visible'});
+  assert.equal(await settingsDock.locator('option').count(),3);
+  await settingsDock.selectOption('left');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'left',
+    'The standard Settings app must apply left docking to the shared window manager.');
+  await settingsDock.selectOption('right');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right',
+    'The standard Settings app must apply right docking to the shared window manager.');
+  await settingsDock.selectOption('floating');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
+  await displaySection.locator('[data-act-btn="App- und Fensterdesign"]').click();
+  await page.locator('#haldo-display-overlay').waitFor({state:'visible'});
+  assert.equal(await page.locator('#haldo-display-overlay [data-haldo-window-dock-choice]').count(),3,
+    'The complete Display & Design Studio must open from the Settings A–Z window.');
+  await page.keyboard.press('Escape');
+  pass('Die normale Einstellungen-App steuert den globalen Fensterstandard frei/links/rechts und öffnet von dort das vollständige App-/Fenster-Designstudio.');
+
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience),null,{timeout:30000});
   await dismissWelcome(page);
