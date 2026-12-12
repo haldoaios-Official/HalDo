@@ -607,6 +607,8 @@ try{
     'Chat context and privacy controls must remain to the right of the conversation: '+JSON.stringify(desktopChatLayout));
   assert.equal(await chatProShell.locator('[data-ai-consent]').count(),1,
     'Chat AI consent must appear once in the right context rail.');
+  assert.equal(await chatProShell.locator('[data-action="new-chat"]').count(),1,
+    'The new-conversation action must appear once, in the left navigation rail.');
   pass('Chat Pro zeigt auf dem Desktop drei getrennte Zonen: links Unterhaltungen, Mitte Nachrichten, rechts Status und Datenschutz.');
 
   await page.evaluate(()=>{const prompts=['Chromium-Testchat','privat'];window.prompt=()=>prompts.shift()||'';});
