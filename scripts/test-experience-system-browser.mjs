@@ -574,6 +574,7 @@ try{
 
 
   // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged.
+  await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro&&typeof window.HalDo.ChatPro.open==='function'),null,{timeout:10000});
   await page.evaluate(()=>window.HalDo.ChatPro.open());
   const chatProShell=page.locator('#winLayer .hdx-chat-shell').last();
