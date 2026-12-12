@@ -743,7 +743,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 11505
+      "size": 13019
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1506,7 +1506,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1005198
+      "size": 1012164
     },
     {
       "path": "init.js",
@@ -6119,7 +6119,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 37512
+      "size": 42509
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
