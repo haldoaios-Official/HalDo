@@ -49,6 +49,7 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
@@ -231,6 +232,10 @@ jobs:
         run: node --check HalDo/apps/gallery/haldo-gallery.js
       - name: Run HalDo Gallery image import and persistence browser test
         run: node scripts/test-gallery-browser.mjs
+      - name: Check canonical Fitness module syntax
+        run: node --check HalDo/apps/fitness/haldo-fitness.js
+      - name: Run HalDo Fitness Chromium regression
+        run: node scripts/test-fitness-browser.mjs
       - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
         run: node scripts/test-documents-pro-indexeddb.mjs
       - name: Check canonical Arztbuch module syntax
