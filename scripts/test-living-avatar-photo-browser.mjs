@@ -74,6 +74,13 @@ try{
   assert.equal(imageInfo.source,'/assets/avatars/personal/haldo-portrait.webp');
   assert.ok(imageInfo.width>0&&imageInfo.height>0,'The personal portrait derivative must actually decode.');
   assert.match(imageInfo.alt,/Originalporträt/);
+  const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
+  const photoWindow=page.locator('#'+photoWindowId);
+  const photoWindowHeader=photoWindow.locator('.win-header-pro');
+  await photoWindowHeader.waitFor({state:'visible',timeout:10000});
+  const headerPhoto=()=>photoWindowHeader.evaluate(header=>getComputedStyle(header,'::before').backgroundImage);
+  assert.ok((await headerPhoto()).includes('haldo-portrait.webp'),
+    'The modern .win-pro titlebar must show the selected personal portrait.');
   assert.equal(await root.locator('.hdx-face').count(),0,'The synthetic CSS face must not remain in the personal photo-avatar panel.');
   assert.equal(await root.locator('[data-avatar-photo-choice]').count(),4,'All four personal reference photos must be selectable.');
   const photoPaths={
@@ -94,12 +101,15 @@ try{
     await companionPhoto.evaluate(image=>image.decode());
     assert.equal(await companionPhoto.evaluate(image=>new URL(image.currentSrc).pathname),expectedPath,
       'The shared app companion must follow the selected portrait across windows.');
+    assert.ok((await headerPhoto()).includes(expectedPath.split('/').pop()),
+      'The modern app-window titlebar must follow the selected portrait: '+id);
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'three-quarter-profile',
     'The last selected personal photo id must persist locally.');
   await root.locator('[data-avatar-photo-choice="portrait"]').click();
   await photo.evaluate(image=>image.decode());
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
+  await page.evaluate(id=>document.getElementById(id)?.remove(),photoWindowId);
   pass('Alle vier echten Referenzansichten laden, lassen sich auswählen und aktualisieren Avatar, App-Begleiter und lokale Auswahl gemeinsam.');
 
   assert.equal(await root.locator('[data-avatar-persona-choice]').count(),6);
