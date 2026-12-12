@@ -355,7 +355,7 @@
       currentRoot=null;currentWindowId=null;
       tab='overview';editingId=null;
       var rootId=uid('hdp154-medical');
-      currentWindowId=H.Win.open('🩺 HalDo Arztbuch Pro Max Professionell','<div class="hdp154-root" id="'+esc(rootId)+'"></div>',{w:690,h:800});
+      currentWindowId=H.Win.open('🩺 HalDo Arztbuch Pro Max Professionell','<div class="hdp154-root" id="'+esc(rootId)+'"></div>',{w:1120,h:780});
       window.setTimeout(function(){
         var root=document.getElementById(rootId);
         if(root&&root.isConnected)mount(root);
@@ -367,6 +367,7 @@
     }
     function renderLock(root,message){
       if(!root||!root.isConnected)return;
+      root.classList.remove('hdp154-unlocked');
       var exists=!!storeGet(KEY,null),minimum=exists?8:12;
       root.innerHTML='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">Persönliche Gesundheitsakte · verschlüsselter Browser-Tresor</div></div><span class="hdp154-chip">Privater Modus</span></div>'+
         '<div class="hdp154-panel"><div class="hdp154-question">'+(exists?'Tresor entsperren':'Neuen verschlüsselten Tresor erstellen')+'</div>'+
@@ -534,17 +535,30 @@
       var next=data.appointments.filter(function(x){return x.date&&x.date>=new Date().toISOString().slice(0,10);}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
       return '<div class="hdp154-statgrid"><div class="hdp154-stat"><b>'+data.patients.length+'</b><span>Patienten</span></div><div class="hdp154-stat"><b>'+data.cases.length+'</b><span>Behandlungsfälle</span></div><div class="hdp154-stat"><b>'+data.appointments.length+'</b><span>Arzttermine</span></div><div class="hdp154-stat"><b>'+data.medications.length+'</b><span>Medikamente dokumentiert</span></div><div class="hdp154-stat"><b>'+data.labs.length+'</b><span>Laborwerte</span></div><div class="hdp154-stat"><b>'+data.vitals.length+'</b><span>Vitalwerte</span></div><div class="hdp154-stat"><b>'+data.care.length+'</b><span>Pflegeeinträge</span></div><div class="hdp154-stat"><b>'+data.documents.length+'</b><span>Dokument-Metadaten</span></div><div class="hdp154-stat"><b>'+data.referrals.length+'</b><span>Überweisungsnotizen</span></div><div class="hdp154-stat"><b>'+data.consents.length+'</b><span>Einwilligungsnachweise</span></div><div class="hdp154-stat"><b>'+data.vaccinations.length+'</b><span>Impfdatensätze</span></div></div>'+
         '<div class="hdp154-panel"><b>Nächster eingetragener Termin</b><p style="margin-top:6px">'+(next?esc(next.title)+' · '+esc(dateText(next.date)):'Noch kein zukünftiger Termin eingetragen.')+'</p></div>'+
-        '<div class="hdp154-panel"><b>Deine Übersicht</b><p>Patienten: '+data.patients.length+' · Fälle: '+data.cases.length+' · Allergien: '+data.allergies.length+' · Vitalwerte: '+data.vitals.length+' · Pflegeeinträge: '+data.care.length+' · Dokumente: '+data.documents.length+' · Überweisungen: '+data.referrals.length+' · Einwilligungen: '+data.consents.length+' · Impfdatensätze: '+data.vaccinations.length+' · Notizen: '+data.notes.length+'</p><div class="hdp154-actions"><button class="hdp154-btn primary" data-ab-read>🔊 HalDo AI liest Übersicht vor</button><button class="hdp154-btn" data-ab-export>⬇ Verschlüsselte Sicherung</button><button class="hdp154-btn danger" data-ab-lock>🔒 Jetzt sperren</button></div></div>'+
+        '<div class="hdp154-panel"><b>Deine Übersicht</b><p>Patienten: '+data.patients.length+' · Fälle: '+data.cases.length+' · Allergien: '+data.allergies.length+' · Vitalwerte: '+data.vitals.length+' · Pflegeeinträge: '+data.care.length+' · Dokumente: '+data.documents.length+' · Überweisungen: '+data.referrals.length+' · Einwilligungen: '+data.consents.length+' · Impfdatensätze: '+data.vaccinations.length+' · Notizen: '+data.notes.length+'</p></div>'+
         '<div class="hdp154-ai"><div class="hdp154-ai-title">🦾 HalDo AI · Arztbuch-Leseassistent</div><p class="hdp154-muted">Frage nach deinen gespeicherten Einträgen oder lasse dir die Übersicht vorlesen. Die Hilfe organisiert und liest Angaben – sie diagnostiziert nicht.</p><form data-ab-ai-form><input class="hdp154-field" name="question" maxlength="220" placeholder="z. B. Lies meine Laborwerte vor" required><div class="hdp154-actions"><button class="hdp154-btn primary" type="submit">HalDo KI fragen</button></div></form><div class="hdp154-feedback" data-ab-ai-answer>HalDo AI ist bereit.</div></div>';
     }
     function renderUnlocked(root){
       if(!root||!root.isConnected||!data)return;
+      root.classList.add('hdp154-unlocked');
       var tabs=[['overview','Übersicht'],['patients','Patienten'],['cases','Behandlungsfälle'],['appointments','Arzttermine'],['medications','Medikamente'],['allergies','Allergien'],['labs','Laborwerte'],['vitals','Vitalwerte'],['care','Pflege & Betreuung'],['documents','Dokumente & Befunde'],['referrals','Überweisungen'],['consents','Einwilligungen'],['vaccinations','Impfungen'],['notes','Notizen']];
-      var html='<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">HalDo AI · HalDo Voice · Cyborg-Leseassistent · verschlüsselter Tresor</div></div><span class="hdp154-chip">🔐 Entsperrt</span></div>'+
-        '<div class="hdp154-tabs">'+tabs.map(function(t){return '<button class="hdp154-tab '+(tab===t[0]?'active':'')+'" data-ab-tab="'+t[0]+'">'+esc(t[1])+'</button>';}).join('')+'</div>';
+      var activeTab=tabs.find(function(item){return item[0]===tab;})||tabs[0];
+      var html='<div class="hdp154-workspace">'+
+        '<nav class="hdp154-nav" aria-label="Arztbuch-Aktennavigation">'+
+          '<div class="hdp154-nav-caption">AKTENBEREICHE</div>'+
+          '<div class="hdp154-tabs">'+tabs.map(function(t,i){return '<button class="hdp154-tab '+(tab===t[0]?'active':'')+'" data-ab-tab="'+t[0]+'" aria-current="'+(tab===t[0]?'page':'false')+'"><span class="hdp154-tab-index">'+String(i+1).padStart(2,'0')+'</span><span class="hdp154-tab-label">'+esc(t[1])+'</span></button>';}).join('')+'</div>'+
+        '</nav>'+
+        '<main class="hdp154-main" aria-label="'+esc(activeTab[1])+'">';
       if(tab==='overview') html+=overviewHtml();
       else html+=addForm()+(recordsFor(tab).map(function(item){return recordHtml(item,tab);}).join('')||'<div class="hdp154-empty">Noch keine Einträge in diesem Bereich.</div>');
-      html+='<div class="hdp154-foot">Datenschutz: Daten werden in diesem Browser lokal gespeichert und vor dem Speichern verschlüsselt. Eine Wiederherstellung ohne Passphrase ist nicht möglich. Keine Synchronisierung mit einer Arztpraxis. Die App ersetzt keine ärztliche Beratung, Diagnose oder Behandlung.</div>';
+      html+='</main>'+
+        '<aside class="hdp154-context" aria-label="Tresorstatus und sichere Aktionen">'+
+          '<div class="hdp154-head"><div><div class="hdp154-title">🩺 HalDo Arztbuch Pro Max Professionell</div><div class="hdp154-sub">HalDo AI · HalDo Voice · Cyborg-Leseassistent</div></div><span class="hdp154-chip">🔐 Entsperrt</span></div>'+
+          '<section class="hdp154-context-card"><strong>PRIVATER DATENTRESOR</strong><p>Einträge werden lokal in diesem Browser gespeichert und vor dem Speichern verschlüsselt.</p><p><b>AES-GCM-256</b> · Schlüsselableitung mit PBKDF2-SHA-256.</p><p>Keine automatische Synchronisierung mit einer Arztpraxis oder einem Cloudkonto.</p></section>'+
+          '<div class="hdp154-context-actions"><div class="hdp154-nav-caption">SICHERE AKTIONEN</div><button class="hdp154-btn" type="button" data-ab-read>🔊 Übersicht vorlesen</button><button class="hdp154-btn" type="button" data-ab-export>⬇ Verschlüsselte Sicherung</button><button class="hdp154-btn danger" type="button" data-ab-lock>🔒 Tresor sperren</button></div>'+
+          '<p class="hdp154-context-foot">Die App dokumentiert Angaben. Sie stellt keine Diagnose, bewertet keine Laborwerte und ersetzt keine ärztliche Beratung oder Praxisakte.</p>'+
+        '</aside>'+
+      '</div>';
       root.innerHTML=html;
     }
     function renderLock(root,message){
