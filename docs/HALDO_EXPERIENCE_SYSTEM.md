@@ -115,3 +115,18 @@ Die Anatomie-Arbeitsplätze verwenden die Seitenleisten jetzt konsequenter, dami
 - Auf schmalen Viewports werden die Seitenbereiche weiterhin responsiv unter/über den 3D-Bereich angeordnet; auf breiten Viewports bleiben sie links und rechts und können unabhängig eingeklappt bzw. getauscht werden.
 
 Die Chromium-Regressionen für Human-Atlas und Skelett prüfen die tatsächliche DOM-Platzierung der Titelbereiche in ihren jeweiligen Seitenleisten. Das Layout wird erst nach erfolgreichen Browser-/CI-Läufen als bestätigt betrachtet.
+
+
+## Chat Pro – seitlicher Arbeitsbereich (12.12.2026)
+
+Der aktive **HalDo Chat Pro** nutzt im Desktop-Fenster jetzt dieselbe fachliche Anordnung, die bei den 3D-Arbeitsplätzen eingeführt wurde, ohne einen zweiten Fenstermanager anzulegen:
+
+- **Links:** Unterhaltungen, Gruppen/Kanäle und die Aktion „Neue Unterhaltung“.
+- **Mitte:** nur die ausgewählte Unterhaltung, Nachrichtenverlauf und Eingabe.
+- **Rechts:** Chatdienst-Status, lokale Speicherung/Zustellung und die ausdrücklich aktivierbare KI-Freigabe.
+- Der vorherige zusätzliche breite Chat-Banner entfällt. Der mittlere Nachrichtenverlauf kann die verfügbare Fensterhöhe ausfüllen; die Eingabe bleibt am unteren Rand des Chatbereichs.
+- Auf schmalen Viewports werden die drei Zonen responsiv untereinander angeordnet. Es werden keine oberen oder unteren OS-Fenster-Docks eingeführt.
+
+Das ist ein getesteter Chat-Pro-Einzelbereich, keine Behauptung, dass alle 92 Registry-Apps bereits dieselbe interne Seitenleistenstruktur besitzen. Neue app-interne Layouts sollen denselben Links–Arbeitsfläche–Rechts-Kontext-Grundsatz verwenden, wenn er zum jeweiligen Arbeitsablauf passt. Die bestehende OS-Titelleiste bleibt für Fensterbewegung, Minimieren, Maximieren und Schließen erhalten.
+
+Die Chromium-Regressionsprüfung scripts/test-experience-system-browser.mjs prüft zusätzlich die reale Chat-Pro-Drei-Zonen-Geometrie, das Erstellen und Senden einer lokalen Nachricht, die einmalige KI-Freigabe sowie das mobile Stapeln bei 390 px.
