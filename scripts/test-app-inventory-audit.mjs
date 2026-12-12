@@ -136,7 +136,7 @@ for (const id of dynamicIds) {
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 93, 'Expected 92 unique Registry IDs including the existing API Tester, Gallery, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 93, 'Expected 93 unique Registry IDs including Fitness, API Tester, Gallery, KITT and Security Camera AI');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
 assert.match(jarvis, /H\.Jarvis\s*=\s*\{/, 'Jarvis must expose its own assistant API');
@@ -167,7 +167,7 @@ assert.ok(html.includes('./HalDo/apps/security-camera-ai-pro/haldo-security-came
 assert.ok(html.includes('./HalDo/apps/gallery/haldo-gallery.js'), 'The main shell must load the standalone Gallery module');
 assert.ok(html.includes('./HalDo/apps/fitness/haldo-fitness.js'), 'The main shell must load the canonical Fitness module');
 assert.match(fitness, /H\.Fitness\s*=\s*\{/,'Fitness must expose its canonical app API');
-assert.match(fitness, /legacy-fitness-v1/,'Fitness must retain legacy migration provenance');
+assert.match(fitness, /haldo_fitness_v1/,'Fitness must retain legacy migration provenance.');
 assert.match(gallery, /window\.indexedDB\.open/, 'Gallery must use persistent IndexedDB storage');
 assert.match(gallery, /function validateBlob/, 'Gallery must validate actual image signatures');
 assert.match(gallery, /camera-legacy-migration/, 'Gallery must migrate legacy HalDo Camera images');
