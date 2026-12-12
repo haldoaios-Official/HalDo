@@ -1357,6 +1357,18 @@ try {
   assert.ok(femaleProfileSystems.includes('integumentary'));
   assert.equal(femaleProfileSystems.includes('pregnancy'),false,
     'The optional pregnancy reference must not be silently merged into the female base profile.');
+  assert.match(await root.locator('[data-atlas-layer-provenance="borrowed"]').innerText(),
+    /Männliche BodyParts3D-Ergänzung.*kein weiblicher Originalknochen/,
+    'The borrowed female-profile layer must visibly disclose that its bones are male-derived.');
+  assert.match(await root.locator('[data-atlas-layer-provenance="donor-muscle"]').innerText(),
+    /Weibliche Visible-Human-Spenderquelle.*separate Person/,
+    'The female donor-muscle layer must visibly disclose its separate donor source.');
+  assert.match(await root.locator('[data-atlas-layer-provenance="integumentary"]').innerText(),
+    /Weibliche HRA-Referenz.*Körperoberfläche/,
+    'The female body-surface layer must retain its HRA provenance label.');
+  assert.match(await root.locator('[data-atlas-layer-provenance="skeletal"]').innerText(),
+    /Weibliche Human-Reference-Atlas-Quelle/,
+    'The female HRA skeletal layer must remain distinguished from the male-derived supplement.');
   const femaleLayerGeometry=await root.evaluate(element=>
     JSON.parse(element.dataset.atlasLayerGeometryAudit||'{}'));
   const femaleExpectedParts={
