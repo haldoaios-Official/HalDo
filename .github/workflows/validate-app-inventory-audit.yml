@@ -52,6 +52,7 @@ on:
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
+      - 'scripts/test-arztbuch-documents-consents-referrals-browser.mjs'
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-assistant-core-browser.mjs'
@@ -106,6 +107,7 @@ on:
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
+      - 'scripts/test-arztbuch-documents-consents-referrals-browser.mjs'
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
@@ -231,6 +233,12 @@ jobs:
         run: node scripts/test-gallery-browser.mjs
       - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
         run: node scripts/test-documents-pro-indexeddb.mjs
+      - name: Check canonical Arztbuch module syntax
+        run: node --check HalDo/apps/arztbuch/haldo-arztbuch.js
+      - name: Check Arztbuch secure-document browser test syntax
+        run: node --check scripts/test-arztbuch-documents-consents-referrals-browser.mjs
+      - name: Run Arztbuch encrypted attachments, consent-lock and referral Chromium regression
+        run: node scripts/test-arztbuch-documents-consents-referrals-browser.mjs
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
         if: github.event_name == 'push'
         run: node scripts/test-anatomy-pages.mjs
