@@ -33,6 +33,13 @@ Dieser Abschnitt ist der aktuelle Statusanker. Ältere Abschnitte darunter dokum
 - Jede Quellgruppe wird mit Edition, Mesh-/Konzeptumfang und Laufzeitstatus angezeigt. `manifest` bedeutet nur im Manifest vorhanden; `partial` und `loaded` beziehen sich auf tatsächlich geladene Geometrie. Ein bloßer Manifest-Eintrag wird nicht als geladen ausgegeben.
 - Die Matrix stellt pro verfügbarer Quellgruppe eine Aktion **„3D-Layer laden“** bereit. Sie wählt die Edition/Gruppe und verwendet den vorhandenen SHA-256-geprüften Chunk-Lader; anschließend wird die Matrix mit dem tatsächlichen geladenen Zustand neu aufgebaut.
 - Der Browsernachweis lädt das männliche lymphatische System direkt aus seiner Matrix-Zeile (3 echte Meshes), prüft den Statuswechsel zu `loaded` und kontrolliert, dass alle 15 männlichen Systeme (2.234 Meshes) sowie die 18 weiblichen Herkunfts-/Referenzgruppen (1.220 Meshes) korrekt als Quellenumfang erscheinen.
+### Pädiatrische Modelle – externe Kandidaten und Rechtegrenze (12.12.2026)
+
+Die Suche hat konkrete Forschungsmodelle gefunden: Duke XCAT beschreibt männliche und weibliche Modelle für Neugeborene sowie 1, 5, 10 und 15 Jahre und weitere 58 Modelle im Alter 2–18; IT’IS bietet THALIA (10 Monate, weiblich, 442 Gewebe-Kompartimente), MARTIN (29 Monate, männlich, 86) und ATHENA (3,5 Jahre, weiblich, 267 laut Beschreibung; 268 laut Versionszeile). HDBR stellt Embryo-/Fetalmodelle mehrerer Entwicklungsstadien bereit.
+
+Diese Kandidaten sind **keine bereits integrierten HalDo-Modelle**. Die IT’IS-Lizenzvereinbarungen untersagen die Weitergabe der Originaldaten und abgeleiteter Werke; MARTIN enthält zusätzlich eine Speicher-/GPU-Klausel, die vor Browserintegration schriftlich geklärt werden muss. Die Duke-XCAT-Seite verlinkt auf eine Ressourcenanfrage, nennt aber keine öffentlichen Weitergaberechte. HDBR nennt CC BY-NC-SA 4.0, Kontaktpflicht für Download-Verfügbarkeit und Kontaktpflicht für kommerzielle Organisationen. Daher ist derzeit keine dieser Quellen zur Einbettung in das öffentliche Repository freigegeben.
+
+Details, Modellalter, Umfang, Quellenlinks und der verbindliche Freigabeweg stehen im [Pädiatrischen Quellenregister](HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md). Pädiatrische Launcher-Zugänge bleiben bis zur schriftlichen Rechteklärung, tatsächlichen Mesh-Integration und Browserprüfung ein Lern-/Quellenstatus. Forschungsmodelle werden nicht ohne Prüfung als klinisch validierte Referenzkörper dargestellt.
 ### Bedienoberfläche und Interaktion
 
 - Der Einzelmodell-/Human-Atlas-Arbeitsplatz hat eine große zentrale WebGL-Fläche mit Werkzeug-/Profil-Rail links und Informations-/Quellen-Rail rechts. Die Rails können unabhängig ein-/ausgeblendet und vertauscht werden.
