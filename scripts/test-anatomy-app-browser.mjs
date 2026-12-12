@@ -447,7 +447,20 @@ try {
   assert.match(await fetalAtlasLink.getAttribute('rel')||'',/noreferrer/);
   const pregnancyBoundary=root.locator('[data-pregnancy-source-boundary]');
   assert.match(await pregnancyBoundary.innerText(),/HDBR-Fetalstadien.*CC BY-NC-SA 4\.0.*kein vollständiges schwangeres Körpermodell.*keine integrierte Fetus-Geometrie/s);
-  console.log('PASS Pregnancy workspace separates the 8-mesh placental/umbilical source group from the external HDBR fetal-learning atlas and clearly states CC BY-NC-SA/no maternal-body integration.');
+  const nciManualLink=root.locator('[data-nci-pregnant-phantom-link]');
+  const nciPortalLink=root.locator('[data-nci-pregnant-portal-link]');
+  assert.equal(await nciManualLink.count(),1,'The pregnancy workspace must disclose the NCI pregnant reference library.');
+  assert.equal(await nciManualLink.getAttribute('href'),'https://ncidose.github.io/manuals/phantom/');
+  assert.equal(await nciPortalLink.count(),1,'The approved NCI download portal must be linked separately.');
+  assert.equal(await nciPortalLink.getAttribute('href'),'https://portal.ncidosetools.com/#/portal/downloads?tool=PHANTOM');
+  for(const link of [nciManualLink,nciPortalLink]){
+    assert.equal(await link.getAttribute('target'),'_blank');
+    assert.match(await link.getAttribute('rel')||'',/noopener/);
+    assert.match(await link.getAttribute('rel')||'',/noreferrer/);
+  }
+  const nciBoundary=root.locator('[data-nci-pregnant-source-boundary]');
+  assert.match(await nciBoundary.innerText(),/8 Schwangerschafts-Referenzaltern.*vollständige mütterliche NIfTI-Labelmaps.*Fetus-Fineboxes.*64 Dateien.*STA.*keine GLBs/s);
+  console.log('PASS Pregnancy sources disclose HDBR fetal learning plus NCI PHANTOM eight maternal/fetal reference profiles, approved access, STA/license limits and non-integrated NIfTI format.');
   const coverageButton=root.locator('[data-human-atlas-coverage]');
   assert.equal(await coverageButton.count(),1,
     'The Human-Atlas workspace must expose a source-backed system-coverage inspection.');
@@ -2063,7 +2076,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 32/32 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 33/33 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
