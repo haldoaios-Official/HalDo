@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "39a8af7e26ce0ce72da5c2cfe66091e5d8d96b15",
+    "commit": "78369bad8dc84a47ac65de3a180a865372d16f36",
     "ref": "main"
   },
   "fileCount": 948,
@@ -6119,7 +6119,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 32261
+      "size": 34654
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
