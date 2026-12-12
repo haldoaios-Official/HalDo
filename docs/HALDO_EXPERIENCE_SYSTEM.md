@@ -18,6 +18,17 @@ Sieben komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
 
 Die vorhandene Theme Engine bleibt verfügbar. Die neuen Layout-Stile regeln zusätzlich Flächen, Fensterrahmen, Leisten, Abstände und Lesbarkeit.
 
+## Einheitliche Fensterpositionen für alle Apps
+
+Das zentrale Experience System bietet zusätzlich drei globale Fensterpositionen, die für die vorhandenen `.window`- und `.win-pro`-App-Fenster gelten:
+
+- **Frei schwebend:** das bisherige frei positionierbare Arbeitsfenster.
+- **Linker Rand:** das App-Fenster dockt links innerhalb der verfügbaren Arbeitsfläche an. Die dauerhafte Navigationsleiste bleibt frei.
+- **Rechter Rand:** das App-Fenster dockt an der rechten Kante der verfügbaren Arbeitsfläche an.
+
+Die seitlich angedockten Fenster nutzen die verfügbare Arbeitshöhe und ungefähr 42 % der Arbeitsbreite (min. 320 px, max. 560 px, soweit der Viewport das zulässt). So bleibt die restliche Mitte als Arbeitsbereich sichtbar. Eine obere oder untere Fenster-Dockposition gibt es bewusst nicht. Auf Tablets und schmalen Mobilgeräten wird die schmale Seitenandockung automatisch auf ein Vollbreitenfenster zurückgeführt, damit die App-Bedienung nicht gequetscht wird.
+
+Die globale Auswahl befindet sich im **Display & Design Studio → Fensterpositionen**. Zusätzlich besitzt jedes App-Fenster unter **⚙ Darstellung dieser App anpassen** eine eigene Auswahl für Systemstandard, frei schwebend, linker Rand oder rechter Rand. Ein App-Override betrifft nur diese App; andere Fenster behalten ihre Auswahl oder erben die globale Vorgabe. Die Auswahl wird gemeinsam mit den übrigen Experience-Einstellungen lokal unter `haldo_experience_system_v1` gespeichert.
 ## Mehr nutzbare Bildschirmfläche
 
 Die Leisten können zwischen **Kompakt** und **Komfort** umgeschaltet werden. Kompakt verwendet 52 px für die obere Kernleiste und 58 px für die untere Kernleiste; die Safe-Area des Geräts wird zusätzlich berücksichtigt. Komfort verwendet 56 px und 66 px.
@@ -51,10 +62,11 @@ Für jedes App-Fenster lassen sich unabhängig voneinander wählen:
 - **Oberflächenstil:** Systemstandard oder einer der sieben vorhandenen Stile – Kosmos Glass, Aurora Hologramm, Studio Pro, Golden Angel, Cyborg Neon, Minimal Focus und Light Professional.
 - **Abstände und Dichte:** Systemstandard, Kompakt oder Komfortabel.
 - **Fenstergröße:** Systemstandard, Großes Arbeitsfenster, Ausgewogen oder Maximaler Arbeitsbereich.
+- **Fensterposition:** Systemstandard, frei schwebend, linker Rand oder rechter Rand.
 
 Die Werte werden im bestehenden Schlüssel `haldo_experience_system_v1` lokal unter `appOverrides` gespeichert. Vorrangig wird die App-ID aus dem Fenster bzw. der vorhandenen Registry verwendet. Bei Fenstern ohne explizite App-ID dient der normalisierte Fenstertitel als stabiler Ersatzschlüssel. Öffnet der Nutzer dieselbe App erneut, wird deren gespeicherte Auswahl wieder angewendet. Andere App-Fenster bleiben unverändert.
 
-**Systemstandard übernehmen** entfernt nur den jeweiligen App-Override und lässt diese Einstellung wieder vom globalen Display Studio erben. **Zurücksetzen** entfernt alle drei Overrides der ausgewählten App. Ein fehlgeschlagener Speichervorgang wird gemeldet; die vorherige Auswahl bleibt aktiv.
+**Systemstandard übernehmen** entfernt nur den jeweiligen App-Override und lässt diese Einstellung wieder vom globalen Display Studio erben. **Zurücksetzen** entfernt alle vier Overrides der ausgewählten App. Ein fehlgeschlagener Speichervorgang wird gemeldet; die vorherige Auswahl bleibt aktiv.
 
 Die gemeinsame Funktion steuert die Fensteroberfläche, Fenstergröße und Abstände. Sie baut nicht automatisch jede interne App-Oberfläche neu auf und ersetzt keine app-spezifischen Arbeitsbereiche. Anatomie, Musikstudio, Videoeditor oder andere Apps können weiterhin eigene fachliche Bedienfelder besitzen.
 
@@ -65,8 +77,10 @@ HalDo.Experience.bindWindow(windowId, "anatomy");
 HalDo.Experience.setAppSettings("anatomy", {
   style: "gold",
   density: "compact",
-  windowFill: "focus"
+  windowFill: "focus",
+  windowDock: "right"
 });
+HalDo.Experience.setWindowDock("right");
 HalDo.Experience.getAppSettings("anatomy");
 HalDo.Experience.resetAppSettings("anatomy");
 ```
@@ -75,4 +89,4 @@ Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für 
 
 ## Zusätzlicher Browsernachweis
 
-Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit unterschiedlichen Einstellungen, die Unabhängigkeit vom globalen Stil, persistente Wiederherstellung beim erneuten Öffnen derselben App, die messbare Dichte und Fenstergröße sowie das Zurücksetzen auf den Systemstandard. Die übrigen Tests für Display Studio, Avatar, Fenster-Maximierung, Resize-Griffe und mobile Viewports bleiben bestehen.
+Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit unterschiedlichen Einstellungen, die Unabhängigkeit vom globalen Stil, persistente Wiederherstellung beim erneuten Öffnen derselben App, die messbare Dichte und Fenstergröße, das globale Docking nach links/rechts, unabhängige App-Overrides, den Schutz vor oberen/unteren Dockpositionen, den mobilen Vollbreiten-Fallback sowie das Zurücksetzen auf den Systemstandard. Die übrigen Tests für Display Studio, Avatar, Fenster-Maximierung, Resize-Griffe und mobile Viewports bleiben bestehen.
