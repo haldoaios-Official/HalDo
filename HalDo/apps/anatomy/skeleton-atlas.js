@@ -2517,6 +2517,7 @@ function mount(root){
  function regionLabel(id){return REGIONS[id]&&REGIONS[id].label||id;}
  function fitCamera(){
   if(!state.assembly||!state.camera)return;
+  if(state.localPelvisActive)verifyPelvisTransformsUnchanged();
   resetBoundaryCameraFocusState();
   if(state.baseCamera&&state.baseCamera.up)state.camera.up.copy(state.baseCamera.up);
   var roots=[];
@@ -2641,6 +2642,14 @@ function mount(root){
   });
  }
  function applyVisibility(){
+  if(state.localPelvisActive){
+   try{verifyPelvisTransformsUnchanged();}
+   catch(error){
+    setLocalPelvisFrameActive(false);
+    setStatus('Becken-Quellraum wegen veränderter Originaltransforms gestoppt.','bad');
+    setProgress(error.message||String(error));
+   }
+  }
   var focusedWitness=state.intersectionWitnessFocusId?MESH_INTERSECTION_WITNESSES.find(function(witness){return witness.id===state.intersectionWitnessFocusId;}):null;
   var focusedAssetIds=focusedWitness?focusedWitness.assets.map(function(pin){return pin.id;}):null;
   Object.keys(state.regionGroups).forEach(function(region){
@@ -2742,6 +2751,7 @@ function mount(root){
   if(!state.localPelvisGroup||!localPelvisInput)return;
   enabled=!!enabled;
   if(enabled&&!state.localPelvisLoaded)throw new Error('Der Becken-Quellraum ist noch nicht vollständig geladen.');
+  if(enabled&&state.localPelvisLoaded)verifyPelvisTransformsUnchanged();
   if(enabled&&state.localFrameActive)setLocalFrameActive(false);
   if(enabled&&state.intersectionWitnessFocusId)clearIntersectionWitnessFocus(false);
   if(enabled===state.localPelvisActive){localPelvisInput.checked=enabled;return;}
