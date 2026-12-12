@@ -242,7 +242,7 @@ const sourceSpaceRegions={
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
-        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Der sichtbare Bestand richtet sich nach dem geladenen Einzelmodell oder den geprüften Human-Atlas-Quellsystemen; Baby-/Kinderprofile sind noch nicht verfügbar.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>
+        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Lernzugriff für Neugeborene, Babys, Kleinkinder und Kinder ist geöffnet; altersgerechte 3D-Referenzmodelle sind noch nicht freigegeben.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>
         <div class="hdx-tabs">
           <button class="hdx-tab active" data-arzt-tab="overview">Übersicht</button>
           <button class="hdx-tab" data-arzt-tab="anatomy">3D-Anatomie</button>
@@ -316,8 +316,10 @@ const sourceSpaceRegions={
             <button class="hdx-btn primary" type="button" data-human-atlas-build-male>Erwachsener Mann · 15 Quellsysteme laden</button>
             <button class="hdx-btn primary" type="button" data-human-atlas-build-female>Erwachsene Frau · 17 Basisgruppen laden</button>
             <button class="hdx-btn" type="button" data-human-atlas-load-pregnancy>Schwangerschafts-Quellgruppe laden · 8 Meshes</button>
-            <button class="hdx-btn" type="button" data-human-atlas-profile-unavailable="neonate" disabled title="Eine passende Neugeborenen-Referenz mit nachgewiesener Herkunft und Altersproportionen fehlt.">Baby / Neugeborenes · Quelle fehlt</button>
-            <button class="hdx-btn" type="button" data-human-atlas-profile-unavailable="child" disabled title="Eine passende Kleinkind-/Kinderreferenz mit nachgewiesener Herkunft und Altersproportionen fehlt.">Kleinkind / Kind · Quelle fehlt</button>
+            <button class="hdx-btn" type="button" data-human-atlas-profile-preview="neonate">👶 Neugeborene · Lernzugriff</button>
+            <button class="hdx-btn" type="button" data-human-atlas-profile-preview="infant">🍼 Baby / Säugling · Lernzugriff</button>
+            <button class="hdx-btn" type="button" data-human-atlas-profile-preview="toddler">🧒 Kleinkinder · Lernzugriff</button>
+            <button class="hdx-btn" type="button" data-human-atlas-profile-preview="child">🧑 Kinder · Lernzugriff</button>
             <button class="hdx-btn" type="button" data-human-atlas-cancel-profile hidden disabled>Aufbau abbrechen</button>
             <progress data-atlas-profile-progress max="15" value="0" hidden aria-label="Fortschritt des Referenzprofil-Aufbaus" style="grid-column:1/-1;width:100%"></progress>
             <span class="hdx-muted" data-atlas-profile-status data-state="idle" role="status" aria-live="polite" style="grid-column:1/-1;min-width:0;overflow-wrap:anywhere">Der Profilaufbau startet erst auf Klick. Die Schwangerschaftsgruppe bleibt separat und optional.</span>
@@ -497,9 +499,9 @@ const sourceSpaceRegions={
           coverage.innerHTML='<strong>Profilabdeckung · ehrlich getrennt</strong>'+
             '<p><b>Erwachsene Referenzen:</b> männliche 15-System-Quelle und weibliche 17-Basisgruppen-Quelle; beide mit dokumentierten Herkunftsgrenzen.</p>'+
             '<p><b>Schwangerschaft:</b> separat ladbare 8 Quell-Meshes aus der Schwangerschaftsgruppe (Plazenta-/Nabelschnur-Bezug), kein vollständiges schwangeres Körper- oder Fetusmodell.</p>'+
-            '<p><b>Baby / Neugeborenes:</b> noch kein freigegebenes pädiatrisches 3D-Profil.</p>'+
-            '<p><b>Kleinkind / Kind:</b> noch kein freigegebenes pädiatrisches 3D-Profil.</p>'+
-            '<p>Zwei geprüfte Dateien im Ordner „baby.glb“ sind aus adult_male abgeleitet und kein validiertes Neugeborenenmodell; das übrige Verzeichnis ist nicht vollständig provenance-geprüft.</p>';
+            '<p><b>Neugeborene, Babys, Kleinkinder und Kinder:</b> Der Lernzugriff ist geöffnet. Altersgerechte 3D-Körpermodelle sind derzeit noch nicht quellen- und altersmedizinisch freigegeben.</p>'+
+            '<p>Die Auswahl öffnet einen transparent gekennzeichneten Lernmodus und behauptet kein vorhandenes pädiatrisches 3D-Mesh. Erwachsenenmodelle werden nicht als Kinderkörper ausgegeben.</p>'+
+            '<p>Die Dateien im Ordner „baby.glb“ bleiben bis zur vollständigen Einzelprüfung von Herkunft, Geometrie, Alter, Lizenz und Referenzrahmen unverifiziert.</p>';
           tools.appendChild(coverage);
           info.appendChild(atlasDescription);
         }
@@ -1966,6 +1968,26 @@ function fitCameraOnly(object){
           return;
         }
         if(b.hasAttribute('data-landmark-export')){exportLandmarkDrafts(viewer);return;}
+        if(b.hasAttribute('data-human-atlas-profile-preview')){
+          const profile=b.getAttribute('data-human-atlas-profile-preview');
+          const labels={neonate:'Neugeborene',infant:'Babys / Säuglinge',toddler:'Kleinkinder',child:'Kinder'};
+          const label=labels[profile];
+          if(!label)return;
+          setStatus(label+' ausgewählt. Lernzugriff ist geöffnet. Ein altersgerechtes 3D-Referenzmodell ist noch nicht freigegeben; es wird kein Erwachsenenmodell als Kinderanatomie ausgegeben.');
+          const info=root.querySelector('.hdx-workspace-info');
+          if(info){
+            let card=info.querySelector('[data-pediatric-learning-card]');
+            if(!card){
+              card=document.createElement('section');
+              card.className='hdx-workspace-card';
+              card.setAttribute('data-pediatric-learning-card','');
+              info.appendChild(card);
+            }
+            card.innerHTML='<strong>'+label+' · Lernmodus geöffnet</strong><p class="hdx-muted">Hier ist der Zugang zu diesem Altersbereich freigeschaltet. Altersgerechte 3D-Modelle, Gewebe-Layer und Organ-Meshes erscheinen erst nach Prüfung einer passenden Quelle. Bis dahin wird kein ungeprüftes Erwachsenenmodell als pädiatrische Anatomie dargestellt.</p>';
+          }
+          root.querySelectorAll('[data-human-atlas-profile-preview]').forEach(button=>button.classList.toggle('primary',button===b));
+          return;
+        }
         if(b.hasAttribute('data-human-atlas-sample')){loadHumanAtlasSample();return;}
         if(b.hasAttribute('data-human-atlas-build-male')){buildHumanAtlasProfile('male');return;}
         if(b.hasAttribute('data-human-atlas-build-female')){buildHumanAtlasProfile('female');return;}

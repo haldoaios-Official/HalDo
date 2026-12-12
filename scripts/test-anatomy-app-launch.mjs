@@ -27,8 +27,11 @@ assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Ar
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
 assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Quellviewer · Einzelmodelle &amp; Human-Atlas'), 'The app must identify its local single-model and source-backed Human-Atlas viewer routes.');
-assert.ok(anatomy.includes('Baby / Neugeborenes · Quelle fehlt'), 'The unavailable neonatal profile must stay visibly disabled rather than use adult-derived placeholder meshes.');
-assert.ok(anatomy.includes('Kleinkind / Kind · Quelle fehlt'), 'The unavailable child profile must stay visibly disabled rather than use adult-derived placeholder meshes.');
+for (const [profile, label] of [['neonate','Neugeborene'],['infant','Baby / Säugling'],['toddler','Kleinkinder'],['child','Kinder']]) {
+  assert.ok(anatomyRuntime.includes(`data-human-atlas-profile-preview=\"${profile}\"`), `The ${label} learning access control must be present.`);
+}
+assert.ok(anatomyRuntime.includes('Erwachsenenmodelle werden nicht als Kinderkörper ausgegeben.'), 'The open pediatric learning mode must explicitly reject adult meshes as child anatomy.');
+assert.ok(anatomyRuntime.includes('Ein altersgerechtes 3D-Referenzmodell ist noch nicht freigegeben'), 'The learning mode must disclose that age-appropriate 3D models are not yet approved.');
 assert.ok(anatomy.includes('Schwangerschafts-Quellgruppe laden · 8 Meshes'), 'The existing optional pregnancy source group must remain individually accessible.');
 assert.ok(anatomy.includes('kein vollständiges schwangeres Körper- oder Fetusmodell'), 'The limited pregnancy dataset must not be presented as a complete pregnant body or fetus.');
 assert.ok(anatomy.includes('Die Ganzkörper- und Weichteilanatomie ist noch nicht vollständig integriert'), 'The current coverage boundary must remain visible.');
