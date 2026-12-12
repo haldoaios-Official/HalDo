@@ -6007,7 +6007,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 17743
+      "size": 17749
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
