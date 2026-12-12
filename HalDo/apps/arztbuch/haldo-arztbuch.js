@@ -507,6 +507,7 @@
       if(item.consentType)meta.push('Einwilligungsart: '+item.consentType);
       if(item.grantedBy)meta.push('Erfasst durch: '+item.grantedBy);
       if(item.grantDate)meta.push('Als erteilt dokumentiert am: '+dateText(item.grantDate));
+      if(item.validUntil)meta.push('Gültig bis: '+dateText(item.validUntil));
       if(item.revokedAt)meta.push('Widerruf dokumentiert: '+dateText(item.revokedAt));
       if(item.revocationReason)meta.push('Widerrufsgrund: '+item.revocationReason);
       if(item.documentFileName)meta.push('Verschlüsselte Datei: '+item.documentFileName+' · '+item.documentSize+' Bytes');
