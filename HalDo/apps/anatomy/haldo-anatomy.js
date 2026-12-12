@@ -1046,7 +1046,15 @@ const sourceSpaceRegions={
           const numericColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
           const colorHex='#'+numericColor.toString(16).padStart(6,'0');
           const opacity=Number.isFinite(layer.opacity)?layer.opacity:1;
-          return '<div class="hdx-row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid rgba(160,180,210,.12)"><label class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span>'+esc151(label)+' · '+layer.parts.length+' Meshes</label><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"><label style="grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><span class="hdx-muted">Durchsichtigkeit</span><output data-atlas-layer-opacity-value="'+esc151(system)+'">'+Math.round(opacity*100)+'%</output><input style="grid-column:1 / -1;width:100%" type="range" min="0" max="1" step="0.05" value="'+opacity+'" data-atlas-layer-opacity="'+esc151(system)+'" aria-label="'+esc151(label)+' Durchsichtigkeit"></label></div>';
+          const provenance=state?.atlasEdition==='female'
+            ?({
+              borrowed:'Männliche BodyParts3D-Ergänzung · kein weiblicher Originalknochen',
+              'donor-muscle':'Weibliche Visible-Human-Spenderquelle · separate Person',
+              integumentary:'Weibliche HRA-Referenz · Körperoberfläche',
+              pregnancy:'Plazenta-/Nabelschnur-Referenz · kein vollständiger Fetus',
+            }[system]||'Weibliche Human-Reference-Atlas-Quelle · CC BY 4.0')
+            :'Männliche BodyParts3D-Referenz · CC BY 4.0';
+          return '<div class="hdx-row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid rgba(160,180,210,.12)"><label class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span><span><strong>'+esc151(label)+' · '+layer.parts.length+' Meshes</strong><small class="hdx-muted" data-atlas-layer-provenance="'+esc151(system)+'" style="display:block;margin-top:3px;line-height:1.35">'+esc151(provenance)+'</small></span></label><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"><label style="grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><span class="hdx-muted">Durchsichtigkeit</span><output data-atlas-layer-opacity-value="'+esc151(system)+'">'+Math.round(opacity*100)+'%</output><input style="grid-column:1 / -1;width:100%" type="range" min="0" max="1" step="0.05" value="'+opacity+'" data-atlas-layer-opacity="'+esc151(system)+'" aria-label="'+esc151(label)+' Durchsichtigkeit"></label></div>';
         }).join('');
         if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+' · gemeinsamer Quellstand: '+(state?.atlasSourceFrameKey||'nicht bestimmt')+'.';
         const layerRoot=atlasLayerStateElement();
