@@ -383,6 +383,10 @@ try {
   }, null, {timeout:10000});
   const pastelMeshCount = Number(await assembledRoot.getAttribute('data-hsa-palette-mesh-count'));
   assert.ok(pastelMeshCount > 0,'Pastel palette must tint actual loaded source meshes.');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'pastel',
+    'The selected anatomy palette must be persisted for the next viewer session.');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'region',
+    'The final selected region palette must replace the saved preference.');
   await palettePicker.selectOption('source');
   await page.waitForFunction(() => {
     const root = document.querySelector('.hsa-root');
@@ -395,7 +399,7 @@ try {
     return root && root.dataset.hsaColorPalette === 'region' &&
       Number(root.dataset.hsaPaletteMeshCount) > 0;
   }, null, {timeout:10000});
-  console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes apply to loaded meshes.');
+  console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes tint real meshes; the selected palette is saved for the next session.');
 
 
   // The separate single-model viewer remains available for individually loaded
@@ -2080,7 +2084,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 33/33 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 34/34 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
