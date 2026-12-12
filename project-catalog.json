@@ -708,7 +708,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64587
+      "size": 65292
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1037,7 +1037,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99648
+      "size": 99102
     },
     {
       "path": "haldo-clone.html",
@@ -6056,7 +6056,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4168
+      "size": 4818
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
