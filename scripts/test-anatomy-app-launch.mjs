@@ -71,6 +71,8 @@ assert.ok(modelPaths.length >= 8, 'Anatomy model catalog must not silently disap
 for (const path of modelPaths) {
   assert.ok(existsSync(new URL(path, root)), 'Missing local anatomy model: ' + path);
 }
+assert.ok(existsSync(new URL('female-base-mesh-base_female.glb', root)),
+  'Missing root-level female body/skin rig reference: female-base-mesh-base_female.glb');
 
 const legacyAnatomy = read('anatomie.html');
 assert.ok(legacyAnatomy.includes('MODEL_URL'), 'Standalone anatomy page remains present; this launcher fix must not delete it');
