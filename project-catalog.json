@@ -1002,7 +1002,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 91764
+      "size": 93222
     },
     {
       "path": "haldo-ai-chat.js",
@@ -6070,7 +6070,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 3879
+      "size": 4274
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
@@ -6168,7 +6168,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7606
+      "size": 7624
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
