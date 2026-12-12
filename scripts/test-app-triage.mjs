@@ -37,15 +37,15 @@ assert.notEqual(baseBlockEnd, -1);
 const baseIds = [...html.slice(baseBlockStart, baseBlockEnd).matchAll(/\bid\s*:\s*'([^']+)'/g)].map((m) => m[1]);
 const dynamicIds = [
   'chat-pro','documents','update-center','backup-recovery','language-voice','ai-voice-core',
-  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','gallery','api-tester'
+  'system-diagnostics','bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter','jarvis','system-center','router-ai-pro','car-kitt-ai-pro','security-camera-ai-pro','fitness','gallery','api-tester'
 ];
 const liveRegistryIds = new Set([...baseIds, ...dynamicIds]);
-assert.equal(liveRegistryIds.size, 92);
+assert.equal(liveRegistryIds.size, 93);
 const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistryIds.has(id));
 assert.equal(categoryById.size, 123, 'The live A-Z map must contain 123 unique configured IDs.');
-assert.equal(missingRegistryIds.length, 42);
+assert.equal(missingRegistryIds.length, 41);
 assert.ok(doc.includes('123 eindeutige konfigurierte IDs'));
-assert.ok(doc.includes('42 IDs in der Live-Registry'));
+assert.ok(doc.includes('41 IDs in der Live-Registry'));
 assert.ok(doc.includes('11 Registry-IDs'));
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
@@ -60,11 +60,11 @@ assert.deepEqual(
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
 assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
-assert.ok(doc.includes('92 Platzierungen, 92 eindeutige Registry-Apps'));
+assert.ok(doc.includes('93 Platzierungen, 93 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const records = triage.records;
-assert.equal(records.length, 42, 'Every unresolved A-Z ID must have an individual triage record');
+assert.equal(records.length, 41, 'Every unresolved A-Z ID must have an individual triage record');
 const ids = records.map((record) => record.id);
 assert.equal(new Set(ids).size, ids.length, 'Triage IDs must be unique');
 assert.deepEqual([...ids].sort(), [...missingRegistryIds].sort(),
