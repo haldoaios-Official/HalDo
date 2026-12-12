@@ -6147,7 +6147,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11548
+      "size": 12108
     },
     {
       "path": "scripts/test-human-atlas-adapter.mjs",
