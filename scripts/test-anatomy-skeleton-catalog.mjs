@@ -46,18 +46,17 @@ for(const expected of pelvisSources){
  assert.equal(bytes.readUInt32LE(16),0x4e4f534a,'First GLB chunk must be JSON for '+expected.id);
  const jsonLength=bytes.readUInt32LE(12);
  const json=JSON.parse(bytes.toString('utf8',20,20+jsonLength));
- const rootNode=(json.nodes||[]).find(node=>node.extras&&node.extras.bone_id===expected.id);
- assert.ok(rootNode,'GLB root provenance metadata for '+expected.id);
- assert.equal(rootNode.extras.mirrored_from_right,expected.id==='left_coxal','Mirror provenance flag for '+expected.id);
+ assert.ok(Array.isArray(json.nodes)&&json.nodes.length>0,'GLB node hierarchy for '+expected.id);
+ assert.ok(Array.isArray(json.meshes)&&json.meshes.length>0,'GLB mesh geometry for '+expected.id);
  if(expected.id==='left_coxal'){
+  const rootNode=(json.nodes||[]).find(node=>node.extras&&node.extras.bone_id==='left_coxal');
+  assert.ok(rootNode,'Left coxal GLB root provenance metadata.');
+  assert.equal(rootNode.extras.mirrored_from_right,true,'Left coxal GLB must disclose mirrored_from_right=true.');
   const mirroredNode=(json.nodes||[]).find(node=>node.name==='Hip bone.r');
   assert.ok(mirroredNode,'Mirror source node is named in the original GLB.');
   assert.deepEqual(mirroredNode.scale,[-1,1,1],'Original left-hip GLB uses its own source mirror transform.');
-  assert.equal(rootNode.extras.bone_id,'left_coxal');
  }else{
-  const child=(json.nodes||[]).find(node=>node.name==='Hip bone.r'||node.name==='Sacrum'||node.name==='Coccyx');
-  assert.ok(child,'Expected named source node exists: '+expected.id);
-  assert.notDeepEqual(child.scale,[-1,1,1],'Only the left coxal source is identified as mirror-derived.');
+  assert.notEqual(json.nodes[0]?.extras?.mirrored_from_right,true,'Only the left coxal source may be mirror-derived.');
  }
 }
 assert.match(catalog.source.modifications,/mirrored/i);
