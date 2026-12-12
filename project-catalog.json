@@ -6070,7 +6070,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 3879
+      "size": 4274
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
@@ -6147,7 +6147,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11548
+      "size": 10368
     },
     {
       "path": "scripts/test-human-atlas-adapter.mjs",
@@ -6168,7 +6168,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7606
+      "size": 7624
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
@@ -6266,7 +6266,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18629
+      "size": 18991
     },
     {
       "path": "scripts/test-update-center-version.mjs",
