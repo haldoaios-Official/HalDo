@@ -89,7 +89,10 @@
         "Alle angezeigten pädiatrischen Quellenkarten kennzeichnen externe Modelle ausdrücklich als nicht in HalDo geladen; die Lizenz- und Integrationsgrenzen bleiben sichtbar",
         "Schwangerschaftsarbeitsbereich verlinkt den HDBR-Fetal-Lernatlas separat von der optionalen 8-Mesh-Plazenta-/Nabelschnur-Quellgruppe und zeigt CC BY-NC-SA-/Anfrage-/Nicht-Ganzkörper-Grenzen",
         "Schwangerschaftsarbeitsbereich verlinkt NCI PHANTOM als externe 8-Altersstufen-Mutter-/Fetus-Referenzsammlung, weist auf autorisierten Portalzugang/STA und fehlende integrierte GLB-Modelle hin",
-        "33/33 Human-Atlas-Browserprüfungen bestätigen Quellenabdeckungsmatrix, Layer-Laden, pädiatrische externe Lernquellen und getrennte Schwangerschafts-/Fetus-Referenzhinweise"
+        "33/33 Human-Atlas-Browserprüfungen bestätigen Quellenabdeckungsmatrix, Layer-Laden, pädiatrische externe Lernquellen und getrennte Schwangerschafts-/Fetus-Referenzhinweise",
+        "Human-Atlas-Browser: 33/33 Prüfschritte bestanden, einschließlich Schwangerschafts-Quellgrenze, externem HDBR-Fetalatlas und NCI PHANTOM mit acht Schwangerschafts-Referenzaltern",
+        "Browserprüfung bestätigt die weibliche Referenzbasis mit 17/17 provenance-getrennten Gruppen und 1.212 Meshes; optionale Schwangerschaftsgruppe separat",
+        "GitHub-Pages-Smoke-Test der veröffentlichten Anatomie-App erfolgreich im Lauf 48969437640"
       ],
       "openGates": [
         "registry",
@@ -123,7 +126,7 @@
         },
         {
           "id": "anatomy-human-atlas-browser",
-          "name": "Human-Atlas-Profile, Quellenabdeckung, direktes Layer-Laden, pädiatrische externe Quellenkarten, Quellintegrität und responsive Arbeitsfläche",
+          "name": "Human-Atlas-Profile, Quellenabdeckung, direkte Layer, pädiatrische Quellen, Schwangerschafts-Referenzen, Quellintegrität und Viewer",
           "testFile": "scripts/test-anatomy-app-browser.mjs",
           "workflowFile": ".github/workflows/test-human-atlas-contract.yml",
           "passedChecks": 33,
@@ -144,11 +147,14 @@
             "Alle angezeigten pädiatrischen Quellenkarten kennzeichnen externe Modelle ausdrücklich als nicht in HalDo geladen; die Lizenz- und Integrationsgrenzen bleiben sichtbar",
             "Schwangerschaftsarbeitsbereich verlinkt den HDBR-Fetal-Lernatlas separat von der optionalen 8-Mesh-Plazenta-/Nabelschnur-Quellgruppe und zeigt CC BY-NC-SA-/Anfrage-/Nicht-Ganzkörper-Grenzen",
             "Schwangerschaftsarbeitsbereich verlinkt NCI PHANTOM als externe 8-Altersstufen-Mutter-/Fetus-Referenzsammlung, weist auf autorisierten Portalzugang/STA und fehlende integrierte GLB-Modelle hin",
-            "33/33 Human-Atlas-Browserprüfungen bestätigen Quellenabdeckungsmatrix, Layer-Laden, pädiatrische externe Lernquellen und getrennte Schwangerschafts-/Fetus-Referenzhinweise"
+            "33/33 Human-Atlas-Browserprüfungen bestätigen Quellenabdeckungsmatrix, Layer-Laden, pädiatrische externe Lernquellen und getrennte Schwangerschafts-/Fetus-Referenzhinweise",
+            "Human-Atlas-Browser: 33/33 Prüfschritte bestanden, einschließlich Schwangerschafts-Quellgrenze, externem HDBR-Fetalatlas und NCI PHANTOM mit acht Schwangerschafts-Referenzaltern",
+            "Browserprüfung bestätigt die weibliche Referenzbasis mit 17/17 provenance-getrennten Gruppen und 1.212 Meshes; optionale Schwangerschaftsgruppe separat",
+            "GitHub-Pages-Smoke-Test der veröffentlichten Anatomie-App erfolgreich im Lauf 48969437640"
           ],
-          "lastSuccessfulCommit": "18dcc419ed01c1aa1e4bdc2e3fb9e90c1e7f7a8d",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48963188158",
-          "note": "33/33 Browserprüfungen im spezialisierten Human-Atlas-Workflow erfolgreich. Zusätzlich: 3.454 Quell-Meshes dekodiert, SHA-256-/Roh-Gzip-Integrität und Grenzen der Quellräume geprüft. Nachgewiesen sind Quellenabdeckungsmatrix und direktes Layer-Laden, altersbezogene pädiatrische externe Quellenkarten sowie getrennte HDBR- und NCI-PHANTOM-Referenzlinks mit sichtbaren Zugang-/Lizenz-/Datenhinweisen. Es wurden keine fremden Patientendaten oder nicht freigegebenen Forschungsmodelle in HalDo geladen. Der Test belegt die getesteten Viewer-/Informationsfunktionen, keine medizinische Vollständigkeit oder klinische Freigabe."
+          "lastSuccessfulCommit": "9c50803f48855fb174392f878aa16fde9d975842",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48969437640",
+          "note": "33/33 Human-Atlas-Browserprüfungen erfolgreich; zusätzlich SHA-256-/Quellraumprüfungen für 3.454 Meshes, vollständiger weiblicher Referenzbasis-Layer mit 17/17 Gruppen und 1.212 Meshes, optionaler Schwangerschaftsquellgruppe, HDBR-Fetalatlas und NCI-PHANTOM-Referenzkarten. Die externen Schwangerschaftsmodelle bleiben nicht in HalDo importiert. Pages-Smoke-Test erfolgreich. Keine medizinische Vollständigkeits- oder klinische Freigabe."
         },
         {
           "id": "anatomy-assembled-skeleton-browser",
@@ -170,7 +176,7 @@
           "note": "Neun explizite PASS-Szenarien im erfolgreichen Inventory-/Chromium-Job: Launcher/Welcomefluss, 179/179-Load, Quell-Transforms, 36 Kandidaten, JSON-Reimport, manipulierte Asset-/Node-Pfade, Import-Transaktionssperren, Suche/Isolation/Reset und keine Browserfehler."
         }
       ],
-      "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen. Die Quellenabdeckungsmatrix trennt Manifest- und Laufzeitstatus und erlaubt den direkten SHA-256-verifizierten Layer-Ladevorgang; der aktuelle 29/29-Browsernachweis ist im Test-Suite-Eintrag verlinkt. 31/31 Human-Atlas-Browserprüfungen bestätigen auch die pädiatrischen externen Quellenkarten mit Lizenz-/Datenhinweisen. Alle neun offenen Freigabe-Gates bleiben bestehen; keine externen Pädiatrie-Modelle/Bilddaten wurden importiert. Aktueller Human-Atlas-Speziallauf: 33/33 Prüfungen erfolgreich (Run 48963188158); HDBR und NCI PHANTOM werden als externe Lern-/Forschungsreferenzen angezeigt, nicht als integrierte oder klinisch freigegebene HalDo-Geometrie."
+      "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen. Die Quellenabdeckungsmatrix trennt Manifest- und Laufzeitstatus und erlaubt den direkten SHA-256-verifizierten Layer-Ladevorgang; der aktuelle 29/29-Browsernachweis ist im Test-Suite-Eintrag verlinkt. 31/31 Human-Atlas-Browserprüfungen bestätigen auch die pädiatrischen externen Quellenkarten mit Lizenz-/Datenhinweisen. Alle neun offenen Freigabe-Gates bleiben bestehen; keine externen Pädiatrie-Modelle/Bilddaten wurden importiert. Aktueller Human-Atlas-Speziallauf: 33/33 Prüfungen erfolgreich (Run 48963188158); HDBR und NCI PHANTOM werden als externe Lern-/Forschungsreferenzen angezeigt, nicht als integrierte oder klinisch freigegebene HalDo-Geometrie. 33/33 spezialisierte Human-Atlas-Browserprüfungen erfolgreich; NCI-PHANTOM/HDBR sind externe, nicht importierte Schwangerschaftsreferenzen. GitHub-Pages-Smoke-Test erfolgreich. Alle neun offenen Freigabe-Gates bleiben bestehen."
     },
     {
       "appId": "arztbuch",
