@@ -112,7 +112,7 @@ try {
     'Left navigation must not overlap the central medical record view: '+JSON.stringify(workspaceGeometry));
   assert.ok(workspaceGeometry.main.right<=workspaceGeometry.context.left+2,
     'The central medical record view must not overlap the right secure-context rail: '+JSON.stringify(workspaceGeometry));
-  assert.equal(await root.locator('.hdp154-root.hdp154-unlocked').count(),1,
+  assert.equal(await root.evaluate(element=>element.classList.contains('hdp154-unlocked')),true,
     'The three-column workspace state must be explicit only after unlocking the encrypted vault.');
   const vaultRawAfterCreate = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
   assert.ok(vaultRawAfterCreate, 'A newly created encrypted vault must be written to browser storage');
