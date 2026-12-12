@@ -115,3 +115,19 @@ Die Anatomie-Arbeitsplätze verwenden die Seitenleisten jetzt konsequenter, dami
 - Auf schmalen Viewports werden die Seitenbereiche weiterhin responsiv unter/über den 3D-Bereich angeordnet; auf breiten Viewports bleiben sie links und rechts und können unabhängig eingeklappt bzw. getauscht werden.
 
 Die Chromium-Regressionen für Human-Atlas und Skelett prüfen die tatsächliche DOM-Platzierung der Titelbereiche in ihren jeweiligen Seitenleisten. Das Layout wird erst nach erfolgreichen Browser-/CI-Läufen als bestätigt betrachtet.
+
+## Gemeinsame persönliche Foto-Bibliothek – 12. Dezember 2026
+
+Die universelle HalDo-Shell stellt die freigegebenen persönlichen Fotoansichten zentral über `js/haldo-personal-photo-library.js` bereit. Die vier weboptimierten Darstellungsdateien liegen unter `assets/avatars/personal/`:
+
+- `haldo-portrait.webp` – Frontalportrait
+- `haldo-side-profile.webp` – Seitenprofil
+- `haldo-selfie.webp` – Frontal-Selfie
+- `haldo-three-quarter-profile.webp` – Dreiviertelprofil
+
+`HalDo.PersonalPhotoLibrary` stellt `list()`, `getAsset(id)`, `getSelected()`, `select(id)` und `sync(root)` bereit. Die gewählte ID wird lokal unter `haldo_personal_photo_v1` gespeichert. Es findet kein Upload an einen externen Dienst statt. `logo.png` bleibt unverändert und ist das Rückfallbild, falls eine persönliche Anzeigedatei nicht geladen werden kann.
+
+Die Auswahl wird im universellen Welcome, im HalDo Living Avatar und im globalen HalDo-Begleiter sichtbar. Gemeinsame App-Fenster können dieselbe aktive Ansicht über `img[data-personal-photo]` und die CSS-Variable `--haldo-personal-photo-image` verwenden. Die Avatar-Oberfläche bietet vier auswählbare Ansichten; die Rollen bleiben visuelle Licht-/Farbvarianten.
+
+**Abgrenzung:** Dies ist die gemeinsame, echte Foto-Bibliothek mit vorhandener 2D-Bewegung. Sie ist noch kein vollständiger fotorealistischer 3D-Körper, kein Gesichtsrigger und keine präzise Lippen-/Sprachsynchronisation. Diese Fähigkeiten dürfen nicht als fertig bezeichnet werden, bevor ein geprüftes Rig, echte Laufzeitanimation und Browser-Nachweise vorhanden sind.
+
