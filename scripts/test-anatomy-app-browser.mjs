@@ -420,6 +420,14 @@ try {
   await root.waitFor({state:'visible',timeout:15000});
   const anatomyWorkspace=root.locator('.hdx-workspace-layout').first();
   await anatomyWorkspace.waitFor({state:'visible',timeout:10000});
+  const workspaceTitleRail=root.locator('.hdx-workspace-tools > .hdx-workspace-bar').first();
+  await workspaceTitleRail.waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.locator('.hdx-workspace > .hdx-workspace-bar').count(),0,
+    'The Human-Atlas workspace must not reserve a separate horizontal title strip above its side-rail layout.');
+  assert.equal(await root.locator('.hdx-workspace > .hdx-workspace-layout').count(),1,
+    'The full-height workspace must consist of the three-column side-rail layout.');
+  assert.ok((await workspaceTitleRail.boundingBox())?.width<=265,
+    'The workspace title and actions must stay inside the left tool rail.');
   const assistantPanel=root.locator('[data-hdx-assistant-panel]');
   await assistantPanel.waitFor({state:'visible',timeout:10000});
   assert.equal(await assistantPanel.locator('[data-hdx-assistant-persona]').count(),4,
@@ -933,6 +941,9 @@ try {
   // validate those same-frame layers and load every missing system itself.
   const profileBuildButton = root.locator('[data-human-atlas-build-male]');
   const femaleProfileButton = root.locator('[data-human-atlas-build-female]');
+  // The left tool rail is independently scrollable. Earlier source-coverage interactions
+  // can leave it scrolled; reset it before measuring the initially visible profile controls.
+  await root.locator('.hdx-workspace-tools').evaluate(rail=>{rail.scrollTop=0;});
   const profileButtonGeometry=await root.evaluate(element=>{
     const male=element.querySelector('[data-human-atlas-build-male]');
     const female=element.querySelector('[data-human-atlas-build-female]');
@@ -957,9 +968,9 @@ try {
   assert.ok(profileButtonsSeparated,
     'Male and female profile controls must not overlap: '+JSON.stringify(profileButtonGeometry));
   assert.equal(profileButtonGeometry.maleCenterOwnsHit,true,
-    'The male profile button must own its pointer hit target.');
+    'The male profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
   assert.equal(profileButtonGeometry.femaleCenterOwnsHit,true,
-    'The female profile button must own its pointer hit target.');
+    'The female profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
   await profileBuildButton.click();
   await page.waitForFunction(() => {
     const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
@@ -1748,7 +1759,7 @@ try {
   const femaleRigInfo=await root.locator('[data-model-info]').innerText();
   assert.match(femaleRigInfo,/Innerscene Corp · CC0 1\.0.*nicht mit den 179 weiblich bezeichneten Knochen-GLBs registriert/s);
   assert.match(await status.innerText(),/3D-Modell sichtbar und interaktiv geladen/);
-  console.log('PASS Female body/skin reference loads in the existing viewer: 2 meshes, skinned geometry and 163 rig joints; no registration to separate bone GLBs is claimed.');
+  console.log('PASS Female body/skin reference loads in the existing viewer: 7 rendered mesh nodes, skinned geometry and 163 rig joints; no registration to separate bone GLBs is claimed.');
 
   // Release the first WebGL renderer before the cold-start profile build.
   await page.close();

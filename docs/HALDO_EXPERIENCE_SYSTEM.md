@@ -103,3 +103,15 @@ Der GitHub-Actions-Lauf [48971693092 – Validate HalDo Experience System](https
 - Chat-Nachrichtenversand, Avatar-/Originalbildanzeige und keine ungefangenen Browserfehler.
 
 Im selben erfolgreichen Workflow wurden außerdem **3/3** Form-Feld-Barrierefreiheitschecks, **31/31** echte App-Formular-/Mobilprüfungen und **5/5** native Chromium-Autofill-Prüfungen bestanden. Die Fensterpositionsauswahl und die A–Z-Aktionsweiterleitung sind damit geprüft; diese Prüfung ersetzt keine app-spezifische Prüfung der internen Arbeitsbereiche jeder einzelnen Anwendung.
+
+
+## Seitliche Werkzeuge und Informationen in den 3D-Arbeitsplätzen (12.12.2026)
+
+Die Anatomie-Arbeitsplätze verwenden die Seitenleisten jetzt konsequenter, damit keine zusätzliche horizontale Kopfzeile innerhalb des App-Inhalts Platz wegnimmt:
+
+- **Human-Atlas:** Titel und Ansichtsaktionen stehen am Anfang der linken Werkzeugleiste. Profile, Such- und Ansichtssteuerung bleiben links; Gewebe-Layer, Strukturinformationen und der gemeinsame Assistent bleiben rechts; der 3D-Canvas füllt die Mitte.
+- **179-Teile-Skelett:** Titel, Modellherkunft und Laufzeitstatus stehen in der rechten Informationsleiste. Auswahl, HalDo AI und Quellenhinweise bleiben dort zusammen. Die linke Seite behält die Werkzeug- und Knochenlisten.
+- Die separate horizontale Kopfzeile des jeweiligen 3D-Arbeitsbereichs entfällt. Die schmale Fenster-Titelleiste des Betriebssystems bleibt bestehen, weil sie Verschieben, Minimieren, Maximieren und Schließen bereitstellt.
+- Auf schmalen Viewports werden die Seitenbereiche weiterhin responsiv unter/über den 3D-Bereich angeordnet; auf breiten Viewports bleiben sie links und rechts und können unabhängig eingeklappt bzw. getauscht werden.
+
+Die Chromium-Regressionen für Human-Atlas und Skelett prüfen die tatsächliche DOM-Platzierung der Titelbereiche in ihren jeweiligen Seitenleisten. Das Layout wird erst nach erfolgreichen Browser-/CI-Läufen als bestätigt betrachtet.

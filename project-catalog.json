@@ -743,7 +743,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 10092
+      "size": 11505
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1086,7 +1086,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 166802
+      "size": 167400
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1135,7 +1135,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 263500
+      "size": 263891
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -5874,7 +5874,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 145658
+      "size": 146690
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -5944,7 +5944,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 181050
+      "size": 181504
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
