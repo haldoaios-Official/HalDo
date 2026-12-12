@@ -1086,7 +1086,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 165153
+      "size": 166760
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1135,7 +1135,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 262252
+      "size": 263435
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -5944,14 +5944,14 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 178616
+      "size": 181050
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 8622
+      "size": 9917
     },
     {
       "path": "scripts/test-anatomy-source-space-region.mjs",
