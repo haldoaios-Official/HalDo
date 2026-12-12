@@ -223,6 +223,11 @@ try{
 
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('right')),true);
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('top')),false,
+    'Docking is limited to floating/left/right; top docking must not be introduced.');
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('bottom')),false,
+    'Docking is limited to floating/left/right; bottom docking must not be introduced.');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
   const globalRightDock=await otherWindow.evaluate(node=>({
     dock:node.dataset.haldoWindowDock,
     active:node.dataset.haldoDockActive,
@@ -433,7 +438,9 @@ try{
   assert.ok(rect.width>=370,'A narrow display should use almost the full available width: '+JSON.stringify(rect));
   assert.ok(rect.y>=rect.topBarBottom,'Mobile windows must not overlap the top controls: '+JSON.stringify(rect));
   assert.ok(rect.bottom<=rect.bottomBarTop,'Mobile windows must not hide behind the bottom controls: '+JSON.stringify(rect));
-  pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an und bleibt zwischen beiden Leisten.');
+  assert.equal(await avatarRoot.evaluate(node=>node.closest('.window, .win-pro')?.dataset.haldoDockActive||null),null,
+    'Side docking must fall back to the full-width mobile workspace on a narrow viewport.');
+  pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an; eine Desktop-Seitenandockung wird responsiv deaktiviert.');
 
   await page.locator('#haldo-display-trigger').click();
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
