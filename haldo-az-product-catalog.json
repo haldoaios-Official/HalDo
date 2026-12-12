@@ -29,7 +29,7 @@
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
-        "blobSha": "24fffb7112b5a41b0f4149fff68d54f51e6f5d9b"
+        "blobSha": "952abd758c2cda0ccfbd2de81d471a20c3f39a04"
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
