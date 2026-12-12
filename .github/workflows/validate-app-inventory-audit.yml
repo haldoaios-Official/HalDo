@@ -42,6 +42,11 @@ on:
       - 'scripts/test-anatomy-profile-catalog.mjs'
       - 'scripts/test-anatomy-asset-inventory.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
@@ -98,6 +103,11 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
@@ -201,6 +211,12 @@ jobs:
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Check Human3D fail-closed opening contract
+        run: |
+          node --check js/haldo-human-3d-engine.js
+          node scripts/test-human3d-open-fail-closed.mjs
+      - name: Validate avatar model source records and binary GLB contract
+        run: node scripts/test-avatar-model-inventory.mjs
       - name: Run assembled 179-part skeleton Chromium test
         run: node scripts/test-anatomy-skeleton-browser.mjs
       - name: Check Jarvis assistant module syntax
