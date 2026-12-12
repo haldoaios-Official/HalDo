@@ -74,6 +74,23 @@ try{
 
   let root=page.locator('.hgal-root').last();
   await root.waitFor({state:'visible',timeout:10000});
+  const galleryWorkspace=root.locator('[data-hgal-workspace]');
+  await galleryWorkspace.waitFor({state:'visible',timeout:10000});
+  const desktopLayout=await galleryWorkspace.evaluate(node=>{
+    const rect=selector=>{const el=node.querySelector(selector);const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom};};
+    return {display:getComputedStyle(node).display,nav:rect('[data-hgal-area="navigation"]'),library:rect('[data-hgal-area="library"]'),details:rect('[data-hgal-area="details"]')};
+  });
+  assert.equal(desktopLayout.display,'grid','Gallery must use a real three-zone workspace grid.');
+  assert.ok(desktopLayout.nav.width>=195&&desktopLayout.library.width>=300&&desktopLayout.details.width>=220,
+    'Gallery left navigation, central image library and right details rail need usable desktop widths: '+JSON.stringify(desktopLayout));
+  assert.ok(desktopLayout.nav.right<=desktopLayout.library.left+2&&desktopLayout.library.right<=desktopLayout.details.left+2,
+    'Gallery workspace zones must remain ordered left-to-right without overlap: '+JSON.stringify(desktopLayout));
+  assert.equal(await root.locator('.hgal-head').count(),0,'The old full-width top banner must not return.');
+  assert.equal(await root.locator('.hgal-left [data-hgal-action="import"]').count(),1);
+  assert.equal(await root.locator('.hgal-left [data-hgal-action="refresh"]').count(),1);
+  assert.equal(await root.locator('[data-hgal-detail]').isVisible(),false);
+  assert.equal(await root.locator('[data-hgal-empty-detail]').isVisible(),true);
+  pass('Gallery desktop workspace places navigation and import/search on the left, image collection in the center and preview/context on the right.');
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
   assert.equal(await page.locator('.hgal-root [data-hgal-open]').count(),1);
   assert.match(await root.locator('.hgal-card .hgal-name').first().innerText(),/\.png$/,
@@ -94,6 +111,9 @@ try{
   await importedCard.waitFor({state:'visible'});
   await importedCard.click();
   assert.equal(await root.locator('[data-hgal-detail]').isVisible(),true);
+  assert.equal(await root.locator('[data-hgal-empty-detail]').isVisible(),false);
+  assert.equal(await root.locator('.hgal-right [data-hgal-action="download"]').count(),1);
+  assert.equal(await root.locator('.hgal-right [data-hgal-action="delete"]').count(),1);
   assert.equal(await root.locator('[data-hgal-preview]').getAttribute('alt'),'HalDo-Testbild.png');
   await page.waitForFunction(()=> {
     const image=document.querySelector('.hgal-root [data-hgal-preview]');
@@ -122,6 +142,7 @@ try{
   assert.equal(await root.locator('[data-hgal-open]').count(),1);
   pass('A selected image can be deleted from IndexedDB after explicit confirmation.');
 
+  await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Gallery&&window.HalDo.Registry.featured.some(item=>item.id==='gallery')),null,{timeout:30000});
   const welcomeAfterReload=page.locator('#haldo-v161-welcome');
@@ -141,6 +162,14 @@ try{
   await root.waitFor({state:'visible',timeout:10000});
   await page.waitForFunction(()=>document.querySelector('.hgal-root [data-hgal-count]')?.textContent.includes('1 Bilder'),null,{timeout:15000});
   assert.equal(await root.locator('[data-hgal-open]').count(),1);
+  const mobileLayout=await root.locator('[data-hgal-workspace]').evaluate(node=>{
+    const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};};
+    return {nav:rect('[data-hgal-area="navigation"]'),library:rect('[data-hgal-area="library"]'),details:rect('[data-hgal-area="details"]'),workspaceWidth:node.clientWidth,workspaceScrollWidth:node.scrollWidth};
+  });
+  assert.ok(mobileLayout.nav.width>=330&&mobileLayout.library.width>=330&&mobileLayout.details.width>=330,'At 390 px, Gallery workspace areas must use the available width: '+JSON.stringify(mobileLayout));
+  assert.ok(mobileLayout.nav.bottom<=mobileLayout.library.top+3&&mobileLayout.library.bottom<=mobileLayout.details.top+3,'On mobile, Gallery navigation, image library and detail panel must stack vertically in order: '+JSON.stringify(mobileLayout));
+  assert.ok(mobileLayout.workspaceScrollWidth<=mobileLayout.workspaceWidth+1,'Gallery mobile layout must not create horizontal overflow inside the three-zone workspace: '+JSON.stringify(mobileLayout));
+  pass('At 390 px the Gallery zones stack cleanly with no horizontal overflow while retaining the image preview area.');
   pass('The remaining gallery image persists across a full page reload and a fresh app launch.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));

@@ -241,7 +241,7 @@
       return false;
     }
     var id = 'haldo-gallery-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
-    H.Win.open('🖼️ HalDo Foto-Galerie Pro', '<div class="hgal-root" id="' + id + '"><p>HalDo Galerie wird geladen …</p></div>', { w: 980, h: 740 });
+    H.Win.open('🖼️ HalDo Foto-Galerie Pro', '<div class="hgal-root" id="' + id + '"><p>HalDo Galerie wird geladen …</p></div>', { w: 1200, h: 780 });
     window.setTimeout(function () {
       var root = document.getElementById(id);
       if (root && root.isConnected) mount(root);
@@ -261,24 +261,44 @@
 
     root.innerHTML = [
       '<style>',
-      '.hgal-root{height:100%;min-height:520px;display:flex;flex-direction:column;gap:12px;padding:12px;color:var(--text,#eaf7ff);font:13px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:auto;background:radial-gradient(ellipse at 80% 0%,rgba(0,210,255,.09),transparent 42%)}',
-      '.hgal-root *{box-sizing:border-box}.hgal-head{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(0,220,255,.22);border-radius:14px;background:rgba(0,20,42,.58)}',
-      '.hgal-logo{width:48px;height:48px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,215,0,.4)}.hgal-title{font-weight:800;font-size:17px}.hgal-sub{font-size:11px;opacity:.72}',
-      '.hgal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hgal-btn{border:1px solid rgba(0,220,255,.28);background:rgba(0,220,255,.08);color:inherit;border-radius:9px;padding:9px 12px;min-height:38px;cursor:pointer;font:inherit}.hgal-btn.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(160,100,230,.22));border-color:rgba(0,220,255,.5)}.hgal-btn.danger{border-color:rgba(255,90,110,.4);background:rgba(255,65,90,.09)}',
-      '.hgal-search{min-width:220px;flex:1;min-height:38px;padding:9px 11px;border:1px solid rgba(0,220,255,.22);background:rgba(0,0,0,.22);color:inherit;border-radius:9px;font:inherit}',
+      '.hgal-root{height:100%;min-height:0;width:100%;padding:10px;color:var(--text,#eaf7ff);font:13px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 80% 0%,rgba(0,210,255,.09),transparent 42%)}',
+      '.hgal-root *{box-sizing:border-box}.hgal-workspace{display:grid;grid-template-columns:minmax(205px,230px) minmax(0,1fr) minmax(230px,285px);grid-template-areas:"nav main context";gap:10px;width:100%;height:100%;min-height:0;overflow:hidden}',
+      '.hgal-left,.hgal-right{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;max-height:100%;overflow:auto;padding:10px;border:1px solid rgba(0,220,255,.19);border-radius:13px;background:linear-gradient(160deg,rgba(0,18,38,.78),rgba(12,14,34,.58))}',
+      '.hgal-left{grid-area:nav}.hgal-main{grid-area:main;min-width:0;min-height:0;overflow:auto;padding:2px}.hgal-right{grid-area:context}',
+      '.hgal-brand{display:flex;align-items:center;gap:10px;padding:3px 2px 10px;border-bottom:1px solid rgba(0,220,255,.14)}.hgal-brand-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.hgal-title{font-weight:850;font-size:14px;line-height:1.3;overflow-wrap:anywhere}.hgal-sub{font-size:10px;line-height:1.45;opacity:.72}',
+      '.hgal-logo{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,215,0,.4)}.hgal-rail-label{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.62;padding:2px 2px 0}',
+      '.hgal-actions{display:flex;flex-direction:column;gap:7px;align-items:stretch}.hgal-btn{width:100%;text-align:left;border:1px solid rgba(0,220,255,.28);background:rgba(0,220,255,.08);color:inherit;border-radius:9px;padding:9px 11px;min-height:40px;cursor:pointer;font:inherit}.hgal-btn.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(160,100,230,.22));border-color:rgba(0,220,255,.5)}.hgal-btn.danger{border-color:rgba(255,90,110,.4);background:rgba(255,65,90,.09)}.hgal-btn:focus-visible,.hgal-search:focus-visible{outline:2px solid rgba(0,220,255,.8);outline-offset:2px}',
+      '.hgal-search{width:100%;min-width:0;min-height:40px;padding:9px 10px;border:1px solid rgba(0,220,255,.22);background:rgba(0,0,0,.22);color:inherit;border-radius:9px;font:inherit}',
+      '.hgal-count{padding:9px 10px;border:1px solid rgba(0,220,255,.14);border-radius:9px;background:rgba(0,0,0,.16);font-size:10px;font-weight:750}',
+      '.hgal-status{padding:9px 10px;border-radius:9px;background:rgba(0,0,0,.2);font-size:10px;line-height:1.45;min-height:38px;overflow-wrap:anywhere}.hgal-status.error{color:#ffb5bc;border:1px solid rgba(255,90,110,.35)}.hgal-privacy{margin-top:auto;padding-top:8px;border-top:1px solid rgba(0,220,255,.12);font-size:9px;line-height:1.5;opacity:.65}',
+      '.hgal-main-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 9px;border-bottom:1px solid rgba(0,220,255,.13);margin-bottom:9px}.hgal-main-head strong{font-size:12px}.hgal-main-head span{font-size:10px;opacity:.65}',
       '.hgal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}.hgal-card{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:7px;border:1px solid rgba(0,220,255,.16);background:rgba(255,255,255,.035);border-radius:11px;color:inherit;cursor:pointer}.hgal-card:hover,.hgal-card:focus-visible{border-color:rgba(0,220,255,.68);outline:2px solid rgba(0,220,255,.22)}',
       '.hgal-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;background:#071426}.hgal-name{font-size:11px;overflow-wrap:anywhere}.hgal-meta{font-size:9px;opacity:.62}',
-      '.hgal-empty{padding:42px 14px;text-align:center;border:1px dashed rgba(0,220,255,.25);border-radius:12px;opacity:.8}.hgal-status{padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.2);font-size:11px;min-height:34px}.hgal-status.error{color:#ffb5bc;border:1px solid rgba(255,90,110,.35)}',
-      '.hgal-privacy{font-size:10px;opacity:.65}.hgal-detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);gap:12px;padding:10px;border:1px solid rgba(0,220,255,.22);border-radius:12px;background:rgba(0,18,38,.68)}.hgal-detail[hidden]{display:none}.hgal-detail img{width:100%;max-height:360px;object-fit:contain;background:#020b16;border-radius:8px}.hgal-detail-side{display:flex;flex-direction:column;gap:9px;min-width:0}.hgal-detail-side h3{margin:0;overflow-wrap:anywhere}.hgal-small{font-size:10px;opacity:.7}',
-      '@media(max-width:680px){.hgal-root{padding:8px}.hgal-head{align-items:flex-start}.hgal-title{font-size:15px}.hgal-detail{grid-template-columns:1fr}.hgal-detail img{max-height:260px}.hgal-search{min-width:100%}}',
+      '.hgal-empty{padding:42px 14px;text-align:center;border:1px dashed rgba(0,220,255,.25);border-radius:12px;opacity:.8}.hgal-detail-heading{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.62;padding:2px 2px 8px;border-bottom:1px solid rgba(0,220,255,.13)}.hgal-detail-empty{display:flex;flex:1;min-height:180px;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;border:1px dashed rgba(0,220,255,.2);border-radius:11px;opacity:.7}.hgal-detail-empty[hidden]{display:none}',
+      '.hgal-detail{display:flex;flex-direction:column;gap:12px;min-width:0;padding:10px;border:1px solid rgba(0,220,255,.22);border-radius:12px;background:rgba(0,18,38,.68)}.hgal-detail[hidden]{display:none}.hgal-detail img{width:100%;height:auto;max-height:min(46vh,390px);object-fit:contain;background:#020b16;border-radius:8px}.hgal-detail-side{display:flex;flex-direction:column;gap:9px;min-width:0}.hgal-detail-side h3{margin:0;overflow-wrap:anywhere;font-size:12px}.hgal-small{font-size:10px;line-height:1.45;opacity:.7}',
+      '@media(max-width:900px){.hgal-workspace{grid-template-columns:minmax(180px,205px) minmax(0,1fr);grid-template-areas:"nav main" "context context";grid-template-rows:minmax(0,1fr) minmax(190px,auto);overflow:auto}.hgal-right{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr);align-items:start}.hgal-detail-heading{grid-column:1/-1}.hgal-detail-empty,.hgal-detail{min-width:0}.hgal-main{overflow:visible}}',
+      '@media(max-width:620px){.hgal-root{height:auto;min-height:100%;overflow:visible;padding:8px}.hgal-workspace{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"nav" "main" "context";grid-template-rows:auto minmax(260px,1fr) auto;overflow:visible}.hgal-left{max-height:190px}.hgal-main{min-height:260px;overflow:visible}.hgal-right{display:flex}.hgal-detail img{max-height:260px}.hgal-search{min-width:0}}',
       '</style>',
-      '<div class="hgal-head"><img class="hgal-logo" src="./logo.png" alt="HalDo"><div><div class="hgal-title">HalDo Foto-Galerie Pro</div><div class="hgal-sub">Lokale Bilder · Suche · Vorschau · Download · Löschen</div></div></div>',
-      '<div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="import">＋ Bilder importieren</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple data-hgal-file hidden><input type="search" class="hgal-search" data-hgal-search placeholder="Bilder und Dateinamen suchen …" aria-label="Bilder suchen"><button type="button" class="hgal-btn" data-hgal-action="refresh">Aktualisieren</button></div>',
-      '<div class="hgal-actions"><span class="hgal-sub" data-hgal-count>0 Bilder</span></div>',
+      '<div class="hgal-workspace" data-hgal-workspace>',
+      '<aside class="hgal-left" data-hgal-area="navigation" aria-label="Galerienavigation">',
+      '<div class="hgal-brand"><img class="hgal-logo" src="./logo.png" alt="HalDo"><div class="hgal-brand-copy"><div class="hgal-title">HalDo Foto-Galerie Pro</div><div class="hgal-sub">Deine lokale Bildbibliothek</div></div></div>',
+      '<div class="hgal-rail-label">BIBLIOTHEK</div>',
+      '<div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="import">＋ Bilder importieren</button><input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple data-hgal-file hidden><button type="button" class="hgal-btn" data-hgal-action="refresh">↻ Aktualisieren</button></div>',
+      '<input type="search" class="hgal-search" data-hgal-search placeholder="Bilder und Dateinamen suchen …" aria-label="Bilder suchen">',
+      '<div class="hgal-count" data-hgal-count>0 Bilder</div>',
       '<div class="hgal-status" data-hgal-status role="status" aria-live="polite">Öffne lokale Bilddatenbank …</div>',
+      '<div class="hgal-privacy">Datenschutz: Bilder bleiben in der IndexedDB dieses Browsers auf diesem Gerät. Es gibt keinen Upload und keine Cloud-Synchronisierung. Unterstützt werden JPEG, PNG, WebP, GIF und AVIF bis 20 MB pro Datei.</div>',
+      '</aside>',
+      '<main class="hgal-main" data-hgal-area="library" aria-label="Gespeicherte Bilder">',
+      '<div class="hgal-main-head"><strong>DEINE BILDSAMMLUNG</strong><span>Lokale Originale · keine Cloud</span></div>',
       '<div class="hgal-grid" data-hgal-grid><div class="hgal-empty">Die Galerie wird geladen …</div></div>',
-      '<section class="hgal-detail" data-hgal-detail hidden aria-label="Bildvorschau"><img data-hgal-preview alt=""><div class="hgal-detail-side"><h3 data-hgal-name></h3><div class="hgal-small" data-hgal-meta></div><div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="download">Bild herunterladen</button><button type="button" class="hgal-btn danger" data-hgal-action="delete">Bild löschen</button><button type="button" class="hgal-btn" data-hgal-action="close">Schließen</button></div></div></section>',
-      '<div class="hgal-privacy">Datenschutz: Bilder bleiben in der IndexedDB dieses Browsers auf diesem Gerät. Es gibt keinen Upload und keine Cloud-Synchronisierung. Unterstützt werden JPEG, PNG, WebP, GIF und AVIF bis 20 MB pro Datei.</div>'
+      '</main>',
+      '<aside class="hgal-right" data-hgal-area="details" aria-label="Bildvorschau und Details">',
+      '<div class="hgal-detail-heading">VORSCHAU & BILDDATEN</div>',
+      '<div class="hgal-detail-empty" data-hgal-empty-detail><strong>Wähle ein Bild aus</strong><span>Vorschau, Dateiinformationen und Aktionen erscheinen hier.</span></div>',
+      '<section class="hgal-detail" data-hgal-detail hidden aria-label="Bildvorschau"><img data-hgal-preview alt=""><div class="hgal-detail-side"><h3 data-hgal-name></h3><div class="hgal-small" data-hgal-meta></div><div class="hgal-actions"><button type="button" class="hgal-btn primary" data-hgal-action="download">Bild herunterladen</button><button type="button" class="hgal-btn danger" data-hgal-action="delete">Bild löschen</button><button type="button" class="hgal-btn" data-hgal-action="close">Vorschau schließen</button></div></div></section>',
+      '</aside>',
+      '</div>'
     ].join('');
 
     var grid = root.querySelector('[data-hgal-grid]');
@@ -287,6 +307,7 @@
     var searchInput = root.querySelector('[data-hgal-search]');
     var detail = root.querySelector('[data-hgal-detail]');
     var preview = root.querySelector('[data-hgal-preview]');
+    var emptyDetail = root.querySelector('[data-hgal-empty-detail]');
 
     function setStatus(message, isError) {
       if (!status) return;
@@ -326,10 +347,12 @@
       if (!record) {
         state.selectedId = null;
         detail.hidden = true;
+        emptyDetail.hidden = false;
         preview.removeAttribute('src');
         return;
       }
       detail.hidden = false;
+      emptyDetail.hidden = true;
       preview.src = getUrl(record);
       preview.alt = record.alt || record.name;
       root.querySelector('[data-hgal-name]').textContent = record.name;
