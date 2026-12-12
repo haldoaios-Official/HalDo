@@ -399,7 +399,8 @@ try {
     return root && root.dataset.hsaColorPalette === 'region' &&
       Number(root.dataset.hsaPaletteMeshCount) > 0;
   }, null, {timeout:10000});
-  console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes tint real meshes; the selected palette is saved for the next session.');
+  console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes tint real meshes.');
+  console.log('PASS The selected 3D anatomy color palette is saved in browser storage for the next viewer session.');
 
 
   // The separate single-model viewer remains available for individually loaded
