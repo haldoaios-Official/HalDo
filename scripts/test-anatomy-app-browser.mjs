@@ -387,8 +387,6 @@ try {
   assert.ok(pastelMeshCount > 0,'Pastel palette must tint actual loaded source meshes.');
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'pastel',
     'The selected anatomy palette must be persisted for the next viewer session.');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'region',
-    'The final selected region palette must replace the saved preference.');
   await palettePicker.selectOption('source');
   await page.waitForFunction((id) => {
     const root = document.getElementById(id);
@@ -401,6 +399,8 @@ try {
     return root && root.dataset.hsaColorPalette === 'region' &&
       Number(root.dataset.hsaPaletteMeshCount) > 0;
   }, assembledRootId, {timeout:10000});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'region',
+    'The final selected region palette must replace the saved preference.');
   console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes tint real meshes.');
   console.log('PASS The selected 3D anatomy color palette is saved in browser storage for the next viewer session.');
 
