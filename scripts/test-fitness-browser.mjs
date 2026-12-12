@@ -26,6 +26,15 @@ let browser;
 const errors=[];
 const checks=[];
 function pass(label){checks.push(label);console.log('PASS '+label);}
+async function dismissGlobalWelcome(page){
+  // Let the delayed shell welcome timer finish before closing it; otherwise it can reappear over the app.
+  await page.waitForTimeout(350);
+  await page.evaluate(()=>{
+    const welcome=window.HalDo&&window.HalDo.WelcomeExperience;
+    if(welcome&&typeof welcome.close==='function')welcome.close();
+  });
+  await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
+}
 async function failNextWrite(page,key){
   await page.evaluate(storageKey=>{
     if(window.__fitnessRestoreStorage)throw new Error('Fitness storage failure injection is already active.');
@@ -52,11 +61,7 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Fitness&&window.HalDo.Fitness.version==='2.0.0'&&typeof window.HalDo.Fitness.open==='function'),null,{timeout:30000});
   pass('Dedicated Fitness module loads and replaces the previous inline implementation.');
 
-  const firstWelcome=page.locator('#haldo-v161-welcome');
-  if(await firstWelcome.count()){
-    await firstWelcome.locator('.h161-button').click();
-    await firstWelcome.waitFor({state:'detached',timeout:10000});
-  }
+  await dismissGlobalWelcome(page);
   const registry=await page.evaluate(()=>{
     const H=window.HalDo;
     return {
@@ -167,11 +172,7 @@ try{
 
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Fitness&&window.HalDo.Registry.featured.some(x=>x.id==='fitness'),null,{timeout:30000});
-  const afterReloadWelcome=page.locator('#haldo-v161-welcome');
-  if(await afterReloadWelcome.count()){
-    await afterReloadWelcome.locator('.h161-button').click();
-    await afterReloadWelcome.waitFor({state:'detached',timeout:10000});
-  }
+  await dismissGlobalWelcome(page);
   await page.evaluate(()=>{
     const app=window.HalDo.Registry.featured.find(x=>x.id==='fitness');
     window.HalDo.Launch(app);
