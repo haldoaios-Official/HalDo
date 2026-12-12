@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "e0893b33aac9c57a06dc641e29c718f7af3e274a",
+    "commit": "ddefabbac7d4652e22f7920aa51dc09dbbd9753c",
     "ref": "main"
   },
   "fileCount": 948,
@@ -743,7 +743,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 8524
+      "size": 9784
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
