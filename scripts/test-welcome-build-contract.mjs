@@ -39,8 +39,10 @@ assert.match(welcome, /var known=\{'jarvis':'HalDo Jarvis AI Pro Max'/,
   'The existing Jarvis app title contract must remain compatible');
 assert.match(welcome, /localStorage\.setItem\('haldo_welcome_persona'/,
   'Welcome persona choice must persist locally');
-assert.match(welcome, /src="logo\.png"/,
-  'The original HalDo portrait must remain the welcome image');
+assert.match(welcome, /var welcomePhoto=H\.PersonalPhotoLibrary&&typeof H\.PersonalPhotoLibrary\.getSelected/,
+  'Welcome must read the locally selected personal photo');
+assert.match(welcome, /data-personal-photo src="'\+esc\(welcomePhoto\.src\)/,
+  'Welcome must render the selected personal photo, not a hardcoded logo image');
 assert.match(welcome, /setAttribute\('aria-modal','true'\)/,
   'The welcome overlay must retain modal semantics');
 assert.match(html, /prefers-reduced-motion:reduce/,
@@ -67,6 +69,27 @@ assert.match(welcome, /buttonEl\.disabled=true/,
 const motion = read('js/haldo-welcome-motion.js');
 const emblem = read('js/haldo-angel-emblem.js');
 const bridge = read('js/haldo-identity-bridge.js');
+const photoLibrary = read('js/haldo-personal-photo-library.js');
+assert.match(html, /<script src="\.\/js\/haldo-personal-photo-library\.js"><\/script>/,
+  'The shared personal photo library must be loaded before the universal welcome');
+assert.ok(html.indexOf('haldo-personal-photo-library.js') < html.indexOf('id="haldo-v161-global-welcome"'),
+  'The photo library must load before Welcome reads the selected photo');
+assert.match(photoLibrary, /src:'logo\.png'/,
+  'The unchanged original logo.png must remain the shared photo fallback');
+assert.match(photoLibrary, /localStorage\.setItem\(STORAGE_KEY,selectedId\)/,
+  'The selected personal photo must persist locally without a remote account');
+for (const [id,file] of [
+  ['portrait','assets/avatars/personal/haldo-portrait.webp'],
+  ['side profile','assets/avatars/personal/haldo-side-profile.webp'],
+  ['selfie','assets/avatars/personal/haldo-selfie.webp'],
+  ['three-quarter profile','assets/avatars/personal/haldo-three-quarter-profile.webp']
+]) {
+  const bytes=readFileSync(new URL('../'+file,import.meta.url));
+  assert.equal(bytes.subarray(0,4).toString('ascii'),'RIFF',id+' must be a WebP file');
+  assert.equal(bytes.subarray(8,12).toString('ascii'),'WEBP',id+' must contain a valid WebP signature');
+  assert.ok(bytes.length>1000,id+' personal photo derivative must contain real image data');
+}
+
 
 assert.match(html, /<script src="\.\/js\/haldo-welcome-motion\.js"><\/script>/,
   'The existing welcome-motion module must remain integrated');
@@ -91,8 +114,8 @@ assert.match(emblem, /fan\.setAttribute\("aria-hidden","true"\)/,
   'The decorative feather fan must be hidden from assistive technology');
 assert.match(emblem, /portrait\.parentNode\.insertBefore\(wrap,portrait\);\s*stage\.insertBefore\(fan,wrap\)/,
   'The portrait wrapper must be attached before the peacock fan is layered behind it');
-assert.match(html, /src="logo\.png"/,
-  'The original logo image source must remain unchanged');
+assert.match(photoLibrary, /src:'logo\.png'/,
+  'The original logo image source must remain unchanged and available as fallback');
 assert.match(emblem, /h164-left-wing/);
 assert.match(emblem, /h164-right-wing/);
 assert.match(emblem, /portrait\.parentNode\.insertBefore\(wrap,portrait\)/,
@@ -109,8 +132,12 @@ const livingAvatarEnd = html.indexOf("\n\n  /* ---------------------------------
 assert.ok(livingAvatarStart >= 0 && livingAvatarEnd > livingAvatarStart,
   'The central LivingAvatar implementation must remain present');
 const livingAvatar = html.slice(livingAvatarStart, livingAvatarEnd);
-assert.match(livingAvatar, /data-avatar-photo src="logo\.png"/,
-  'The living assistant must use the unchanged original HalDo portrait as its photo layer');
+assert.match(livingAvatar, /data-avatar-photo data-personal-photo src="'\+esc\(selectedPhoto\.src\)/,
+  'The Living Avatar must render the shared selected personal photo');
+assert.match(livingAvatar, /photoLibrary\.list\(\)/,
+  'The Living Avatar must provide the four-photo selection gallery');
+assert.match(livingAvatar, /photoLibrary\.select\(b\.dataset\.avatarPhotoChoice\)/,
+  'The Living Avatar photo gallery must persist the selected photo through the shared library');
 for (const persona of ['ai','ki','jarvis','cyborg','robot','hologram']) {
   assert.match(livingAvatar, new RegExp('\\b' + persona + ':' ),
     'The photo avatar must offer the ' + persona + ' identity');

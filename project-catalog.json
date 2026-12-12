@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f60beb734e6bb702e71bb22a35e9ccba4e201689",
+    "commit": "8cf14ef74d68c14cf8f06eaaa908f0bd9808e4b3",
     "ref": "main"
   },
-  "fileCount": 948,
+  "fileCount": 953,
   "statusCounts": {
     "quality-tooling": 104,
-    "repository-source": 173,
+    "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
     "repository-file": 6,
-    "asset-unverified": 546,
+    "asset-unverified": 550,
     "loaded-in-shell": 22,
     "main-entry": 1
   },
@@ -277,11 +277,39 @@
       "size": 3555
     },
     {
+      "path": "assets/avatars/personal/haldo-portrait.webp",
+      "type": "Bilddatei",
+      "area": "Cosmic Wallpaper Assets",
+      "status": "asset-unverified",
+      "size": 14762
+    },
+    {
+      "path": "assets/avatars/personal/haldo-selfie.webp",
+      "type": "Bilddatei",
+      "area": "Cosmic Wallpaper Assets",
+      "status": "asset-unverified",
+      "size": 9101
+    },
+    {
+      "path": "assets/avatars/personal/haldo-side-profile.webp",
+      "type": "Bilddatei",
+      "area": "Cosmic Wallpaper Assets",
+      "status": "asset-unverified",
+      "size": 7741
+    },
+    {
+      "path": "assets/avatars/personal/haldo-three-quarter-profile.webp",
+      "type": "Bilddatei",
+      "area": "Cosmic Wallpaper Assets",
+      "status": "asset-unverified",
+      "size": 10346
+    },
+    {
       "path": "assets/avatars/README.md",
       "type": "Markdown",
       "area": "Medien und Assets",
       "status": "repository-file",
-      "size": 3215
+      "size": 3067
     },
     {
       "path": "assets/images/cosmic-wallpapers/blue-galaxy-earthrise.svg",
@@ -743,7 +771,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 13019
+      "size": 14613
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1506,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1015514
+      "size": 1018439
     },
     {
       "path": "init.js",
@@ -1527,7 +1555,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 69355
+      "size": 69610
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -1556,6 +1584,13 @@
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
       "size": 33604
+    },
+    {
+      "path": "js/haldo-personal-photo-library.js",
+      "type": "JavaScript",
+      "area": "JavaScript-App- und Modulquellen",
+      "status": "repository-source",
+      "size": 4770
     },
     {
       "path": "js/haldo-welcome-motion.js",
@@ -6119,7 +6154,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 44346
+      "size": 44509
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6182,7 +6217,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8477
+      "size": 13059
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
@@ -6273,7 +6308,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8084
+      "size": 10025
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",

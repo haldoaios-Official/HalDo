@@ -45,9 +45,25 @@ try{
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.LivingAvatar&&window.HalDo.VoiceHub&&window.HalDo.LivingIdentity),null,{timeout:30000});
-  pass('Living Avatar, gemeinsame Voice-Hub-Schnittstelle und Living Identity sind in der Haupt-Shell geladen.');
+  await page.waitForFunction(()=>!!(window.HalDo.PersonalPhotoLibrary&&window.HalDo.PersonalPhotoLibrary.list().length===4),null,{timeout:30000});
+  const welcomePhoto=page.locator('#haldo-v161-welcome [data-personal-photo]');
+  await welcomePhoto.waitFor({state:'visible',timeout:15000});
+  await welcomePhoto.evaluate(image=>image.decode());
+  const welcomePhotoInfo=await welcomePhoto.evaluate(image=>({path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight,alt:image.alt}));
+  assert.equal(welcomePhotoInfo.path,'/assets/avatars/personal/haldo-portrait.webp');
+  assert.ok(welcomePhotoInfo.width>0&&welcomePhotoInfo.height>0);
+  assert.match(welcomePhotoInfo.alt,/Originalporträt/);
+  pass('Die universelle Begrüßung zeigt das echte freigegebene persönliche Porträt mit den bestehenden goldenen Welcome-Effekten.');
+  pass('Living Avatar, gemeinsame Voice-Hub-Schnittstelle, Living Identity und vierteilige Foto-Bibliothek sind in der Haupt-Shell geladen.');
   await dismissWelcome(page);
 
+  const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
+  const photoWindow=page.locator('#'+photoWindowId);
+  const photoWindowHeader=photoWindow.locator('.win-header-pro');
+  await photoWindowHeader.waitFor({state:'visible',timeout:10000});
+  const headerPhoto=()=>photoWindowHeader.evaluate(header=>getComputedStyle(header,'::before').backgroundImage);
+  assert.ok((await headerPhoto()).includes('haldo-portrait.webp'),
+    'The modern .win-pro titlebar must show the selected personal portrait.');
   await page.evaluate(()=>window.HalDo.LivingAvatar.open('ai'));
   let root=page.locator('[data-avatar-persona-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -55,16 +71,46 @@ try{
   await photo.waitFor({state:'visible'});
   await photo.evaluate(image=>image.decode());
   const imageInfo=await photo.evaluate(image=>({
-    source:new URL(image.currentSrc).pathname,
+    source:new URL(image.src).pathname,
+      fallback:image.dataset.personalPhotoFallback,
+      photoId:image.dataset.personalPhotoId,
     width:image.naturalWidth,
     height:image.naturalHeight,
     alt:image.alt
   }));
-  assert.equal(imageInfo.source,'/logo.png');
-  assert.ok(imageInfo.width>0&&imageInfo.height>0,'The original portrait must actually decode.');
+  assert.equal(imageInfo.source,'/assets/avatars/personal/haldo-portrait.webp');
+  assert.ok(imageInfo.width>0&&imageInfo.height>0,'The personal portrait derivative must actually decode.');
   assert.match(imageInfo.alt,/Originalporträt/);
   assert.equal(await root.locator('.hdx-face').count(),0,'The synthetic CSS face must not remain in the personal photo-avatar panel.');
-  pass('Das echte Originalbild logo.png wird geladen; der künstliche CSS-Kopf ist aus dieser Avatar-Oberfläche entfernt.');
+  assert.equal(await root.locator('[data-avatar-photo-choice]').count(),4,'All four personal reference photos must be selectable.');
+  const photoPaths={
+    'portrait':'/assets/avatars/personal/haldo-portrait.webp',
+    'side-profile':'/assets/avatars/personal/haldo-side-profile.webp',
+    'selfie':'/assets/avatars/personal/haldo-selfie.webp',
+    'three-quarter-profile':'/assets/avatars/personal/haldo-three-quarter-profile.webp'
+  };
+  for(const [id,expectedPath] of Object.entries(photoPaths)){
+    await root.locator('[data-avatar-photo-choice="'+id+'"]').click();
+    await photo.evaluate(image=>image.decode());
+    const selected=await photo.evaluate(image=>({path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight,id:image.dataset.personalPhotoId}));
+    assert.equal(selected.id,id);
+    assert.equal(selected.path,expectedPath);
+    assert.ok(selected.width>0&&selected.height>0,'The selected personal photo must actually decode: '+id);
+    assert.equal(await root.locator('[data-avatar-photo-choice="'+id+'"]').getAttribute('aria-pressed'),'true');
+    const companionPhoto=page.locator('#haldo-living-trigger img');
+    await companionPhoto.evaluate(image=>image.decode());
+    assert.equal(await companionPhoto.evaluate(image=>new URL(image.currentSrc).pathname),expectedPath,
+      'The shared app companion must follow the selected portrait across windows.');
+    assert.ok((await headerPhoto()).includes(expectedPath.split('/').pop()),
+      'The modern app-window titlebar must follow the selected portrait: '+id);
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'three-quarter-profile',
+    'The last selected personal photo id must persist locally.');
+  await root.locator('[data-avatar-photo-choice="portrait"]').click();
+  await photo.evaluate(image=>image.decode());
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
+  await page.evaluate(id=>document.getElementById(id)?.remove(),photoWindowId);
+  pass('Alle vier echten Referenzansichten laden, lassen sich auswählen und aktualisieren Avatar, App-Begleiter und lokale Auswahl gemeinsam.');
 
   assert.equal(await root.locator('[data-avatar-persona-choice]').count(),6);
   for(const persona of ['ai','ki','jarvis','cyborg','robot','hologram']){
@@ -118,7 +164,12 @@ try{
 
   await root.locator('[data-avatar-persona-choice="hologram"]').click();
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.LivingAvatar&&window.HalDo.VoiceHub),null,{timeout:30000});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.LivingAvatar&&window.HalDo.VoiceHub&&window.HalDo.PersonalPhotoLibrary),null,{timeout:30000});
+  const persistedWelcomePhoto=page.locator('#haldo-v161-welcome [data-personal-photo]');
+  await persistedWelcomePhoto.waitFor({state:'visible',timeout:15000});
+  await persistedWelcomePhoto.evaluate(image=>image.decode());
+  assert.equal(await persistedWelcomePhoto.evaluate(image=>new URL(image.currentSrc).pathname),'/assets/avatars/personal/haldo-portrait.webp');
+  pass('Die persönliche Fotoauswahl bleibt nach dem Neuladen erhalten und wird sofort in der Begrüßung verwendet.');
   await dismissWelcome(page);
   await page.evaluate(()=>window.HalDo.LivingAvatar.open());
   root=page.locator('[data-avatar-persona-root]').last();
@@ -139,13 +190,19 @@ try{
     return {
       stage:avatarRoot?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state'),
       status:avatarRoot?.querySelector('.hdx-status[data-avatar-state]')?.textContent,
-      source:new URL(image.currentSrc).pathname
+      source:new URL(image.src).pathname,
+      fallback:image.dataset.personalPhotoFallback,
+      photoId:image.dataset.personalPhotoId
     };
   });
   assert.equal(failedPhotoState.stage,'error');
   assert.equal(failedPhotoState.status,'Fehler');
   assert.equal(failedPhotoState.source,'/logo.png',
-    'The failure-handler test must not replace or mutate the original portrait asset.');
+    'A failed personal photo must switch to the unchanged logo.png fallback.');
+  assert.equal(failedPhotoState.fallback,'1',
+    'The local photo library must mark that its fallback is active.');
+  assert.equal(failedPhotoState.photoId,'logo',
+    'The failed photo must resolve to the canonical logo fallback identity.');
   pass('Das Image-error-Ereignis setzt den sichtbaren Avatar-Fehlerzustand; logo.png bleibt unverändert.');
 
 
