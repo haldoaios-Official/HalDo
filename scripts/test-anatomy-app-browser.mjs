@@ -786,7 +786,9 @@ try {
   await page.waitForFunction(() => {
     const el=document.querySelector('.hdx-root');
     const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
-    return values.urinary===0.35;
+    const audit=JSON.parse(el?.dataset.atlasLayerOpacityAudit||'{}');
+    return values.urinary===0.35&&audit.system==='urinary'&&audit.materialCount>0&&
+      audit.minMaterialOpacity===0.35&&audit.maxMaterialOpacity===0.35;
   },null,{timeout:5000});
   assert.equal(await root.locator('[data-atlas-layer-opacity-value="urinary"]').innerText(),'35%',
     'The layer transparency readout must reflect the selected opacity.');
@@ -794,7 +796,9 @@ try {
   await page.waitForFunction(() => {
     const el=document.querySelector('.hdx-root');
     const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
-    return values.urinary===1;
+    const audit=JSON.parse(el?.dataset.atlasLayerOpacityAudit||'{}');
+    return values.urinary===1&&audit.materialCount>0&&
+      audit.minMaterialOpacity===1&&audit.maxMaterialOpacity===1;
   },null,{timeout:5000});
   console.log('PASS Same-edition urinary and respiratory systems coexist, remain independently visible, and expose per-layer transparency with full-opacity restoration.');
 
