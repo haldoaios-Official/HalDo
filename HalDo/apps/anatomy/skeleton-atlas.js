@@ -3244,6 +3244,7 @@ function mount(root){
    (Array.isArray(source)?source:[source]).forEach(function(material){if(material&&!activeMaterials.has(material))detachedSourceMaterials.add(material);});
   });
   if(state.assembly)disposeObject(state.assembly);
+  if(state.localSkullGroup)disposeObject(state.localSkullGroup);
   if(state.localPelvisGroup)disposeObject(state.localPelvisGroup);
   detachedSourceMaterials.forEach(function(material){if(material&&typeof material.dispose==='function')material.dispose();});
   try{state.renderer&&state.renderer.dispose();state.renderer&&state.renderer.forceContextLoss();}catch(_){}
