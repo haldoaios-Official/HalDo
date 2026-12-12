@@ -6119,7 +6119,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 42509
+      "size": 44108
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
