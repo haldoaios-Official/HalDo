@@ -73,6 +73,10 @@ for (const path of modelPaths) {
 }
 assert.ok(existsSync(new URL('female-base-mesh-base_female.glb', root)),
   'Missing root-level female body/skin rig reference: female-base-mesh-base_female.glb');
+assert.ok(anatomy.includes("const femaleBodyRigPath='female-base-mesh-base_female.glb';"),
+  'The canonical viewer must expose the exact root-level female body/skin rig source path.');
+assert.ok(anatomy.includes('Weiblicher Körper · Haut & Rig (Referenz)'),
+  'The female rig preview must remain labelled as a separate reference, not a fully registered anatomy edition.');
 
 const legacyAnatomy = read('anatomie.html');
 assert.ok(legacyAnatomy.includes('MODEL_URL'), 'Standalone anatomy page remains present; this launcher fix must not delete it');
