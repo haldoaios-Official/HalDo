@@ -897,6 +897,47 @@ const sourceSpaceRegions={
         skeletal:0xe4ddc6,urinary:0x6da6cc,venous:0x527ec2,borrowed:0xb1a48e,
         brain:0xa48ad0,'donor-muscle':0xd98b9c,pregnancy:0xf0a9c7
       });
+      function cloneAtlasMaterial(material){
+        if(Array.isArray(material))return material.map(entry=>entry?.clone?.()||entry);
+        return material?.clone?.()||material;
+      }
+      function atlasMaterialEntries(material){
+        return Array.isArray(material)?material.filter(Boolean):(material?[material]:[]);
+      }
+      function getAtlasDisplayMaterial(item){
+        if(!item?.mesh)return null;
+        const source=item.baseMaterial||item.mesh.userData?.hdxBaseMaterial||item.mesh.material;
+        if(!item.displayMaterial)item.displayMaterial=cloneAtlasMaterial(source);
+        item.mesh.material=item.displayMaterial;
+        return item.displayMaterial;
+      }
+      function applyAtlasLayerOpacity(state,system,opacity){
+        const layer=state?.atlasLayers?.get(system);
+        if(!layer)return false;
+        const value=Math.max(0,Math.min(1,Number(opacity)));
+        if(!Number.isFinite(value))return false;
+        layer.opacity=value;
+        for(const item of layer.parts||[]){
+          const display=getAtlasDisplayMaterial(item);
+          for(const material of atlasMaterialEntries(display)){
+            if(!material||!('opacity' in material))continue;
+            material.opacity=value;
+            material.transparent=value<.999;
+            material.depthWrite=value>=.999;
+            material.needsUpdate=true;
+          }
+        }
+        const layerRoot=atlasLayerStateElement();
+        layerRoot.dataset.atlasLayerOpacityState=JSON.stringify(Object.fromEntries(
+          [...state.atlasLayers.entries()].map(([key,value])=>[key,Number((value.opacity??1).toFixed(2))])
+        ));
+        const slider=root.querySelector('[data-atlas-layer-opacity="'+CSS.escape(system)+'"]');
+        const output=root.querySelector('[data-atlas-layer-opacity-value="'+CSS.escape(system)+'"]');
+        if(slider)slider.value=String(value);
+        if(output)output.textContent=Math.round(value*100)+'%';
+        state.requestRender?.();
+        return true;
+      }
       function applyAtlasDisplayPalette(state,mode='system'){
         if(!state)return false;
         if(!['system','pastel','contrast','neutral'].includes(mode))mode='system';
@@ -909,16 +950,24 @@ const sourceSpaceRegions={
         const usedSystems=new Set();
         for(const item of entries.values()){
           const mesh=item.mesh;
-          const material=item.baseMaterial||mesh.userData?.hdxBaseMaterial||mesh.material;
-          if(!material?.color)continue;
+          const material=getAtlasDisplayMaterial(item);
+          if(!material)continue;
           const system=String(item.part?.system||mesh.userData?.system||'other');
           const sourceColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
           const color=new THREE.Color(mode==='neutral'?0xc9a66b:sourceColor);
           if(mode==='pastel')color.lerp(new THREE.Color(0xffffff),.38);
           if(mode==='contrast')color.lerp(new THREE.Color(0x101827),.12);
-          material.color.copy(color);
-          material.needsUpdate=true;
-          mesh.material=material;
+          for(const entry of atlasMaterialEntries(material)){
+            if(!entry?.color)continue;
+            entry.color.copy(color);
+            const opacity=state.atlasLayers?.get(system)?.opacity??1;
+            if('opacity' in entry){
+              entry.opacity=opacity;
+              entry.transparent=opacity<.999;
+              entry.depthWrite=opacity>=.999;
+            }
+            entry.needsUpdate=true;
+          }
           mesh.userData.hdxDisplaySystem=system;
           usedSystems.add(system);
         }
@@ -935,13 +984,12 @@ const sourceSpaceRegions={
       function clearAtlasPartSelection(state){
         if(state?.atlasSelectedMesh){
           const selectedMaterial=state.atlasSelectedMesh.material;
-          state.atlasSelectedMesh.material=state.atlasBaseMaterial;
-          if(selectedMaterial&&selectedMaterial!==state.atlasBaseMaterial){
-            // Selection clones share textures with the base material; dispose
-            // only the clone to avoid leaking GPU material objects on repeated selection.
+          state.atlasSelectedMesh.material=state.atlasSelectedDisplayMaterial||state.atlasBaseMaterial;
+          if(selectedMaterial&&selectedMaterial!==state.atlasSelectedDisplayMaterial&&selectedMaterial!==state.atlasBaseMaterial){
             selectedMaterial.dispose?.();
           }
           state.atlasSelectedMesh=null;
+          state.atlasSelectedDisplayMaterial=null;
         }
         if(state)state.selectedAtlasPart=null;
       }
@@ -957,7 +1005,8 @@ const sourceSpaceRegions={
           const label=system.replace(/-/g,' ');
           const numericColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
           const colorHex='#'+numericColor.toString(16).padStart(6,'0');
-          return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
+          const opacity=Number.isFinite(layer.opacity)?layer.opacity:1;
+          return '<div class="hdx-row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid rgba(160,180,210,.12)"><label class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span>'+esc151(label)+' · '+layer.parts.length+' Meshes</label><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"><label style="grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><span class="hdx-muted">Durchsichtigkeit</span><output data-atlas-layer-opacity-value="'+esc151(system)+'">'+Math.round(opacity*100)+'%</output><input style="grid-column:1 / -1;width:100%" type="range" min="0" max="1" step="0.05" value="'+opacity+'" data-atlas-layer-opacity="'+esc151(system)+'" aria-label="'+esc151(label)+' Durchsichtigkeit"></label></div>';
         }).join('');
         if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+' · gemeinsamer Quellstand: '+(state?.atlasSourceFrameKey||'nicht bestimmt')+'.';
         const layerRoot=atlasLayerStateElement();
@@ -1038,11 +1087,15 @@ const sourceSpaceRegions={
         clearAtlasPartSelection(state);
         state.selectedAtlasPart=partId;
         state.atlasSelectedMesh=entry.mesh;
-        state.atlasBaseMaterial=entry.baseMaterial;
-        entry.mesh.material=entry.baseMaterial.clone();
-        if(entry.mesh.material.emissive?.setHex){
-          entry.mesh.material.emissive.setHex(0x8a5a16);
-          entry.mesh.material.emissiveIntensity=.9;
+        state.atlasSelectedDisplayMaterial=getAtlasDisplayMaterial(entry);
+        state.atlasBaseMaterial=state.atlasSelectedDisplayMaterial;
+        entry.mesh.material=cloneAtlasMaterial(state.atlasSelectedDisplayMaterial);
+        const selectedMaterials=atlasMaterialEntries(entry.mesh.material);
+        for(const material of selectedMaterials){
+          if(material.emissive?.setHex){
+            material.emissive.setHex(0x8a5a16);
+            material.emissiveIntensity=.9;
+          }
         }
         if(isolate){
           for(const [system,layer] of state.atlasLayers||[])layer.group.visible=system===state.atlasActiveLayer;
@@ -2152,6 +2205,7 @@ function fitCameraOnly(object){
       root.addEventListener('change',e=>{
         if(e.target.matches('[data-hdx-anatomy-palette]'))applyAtlasDisplayPalette(viewer,e.target.value);
         if(e.target.matches('[data-atlas-layer-toggle]'))setAtlasLayerVisibility(e.target.getAttribute('data-atlas-layer-toggle'),e.target.checked);
+        if(e.target.matches('[data-atlas-layer-opacity]'))applyAtlasLayerOpacity(viewer,e.target.getAttribute('data-atlas-layer-opacity'),e.target.value);
         if(e.target.matches('[data-human-atlas-edition]'))populateHumanAtlasSystems(e.target.value);
         if(e.target.matches('[data-model-select]'))loadModel(e.target.value);
         if(e.target.matches('[data-landmark-select]')&&viewer){
