@@ -283,6 +283,9 @@
     ];
     const current = get('display.wallpaper');
     const wpGrid = wallpapers.map(w => `<div class="hs-wallpaper-item ${w.id === current ? 'active' : ''}" style="background: ${w.style}" data-action="set-wallpaper" data-wallpaper="${w.id}"></div>`).join('');
+    const experience = window.HalDo && window.HalDo.Experience;
+    const experienceSettings = experience && typeof experience.getSettings === 'function' ? experience.getSettings() : {};
+    const windowDock = ['left', 'right'].includes(experienceSettings.windowDock) ? experienceSettings.windowDock : 'floating';
     
     return `<h1>🎨 Darstellung & Display</h1>
       <div class="hs-section"><h3>UI-Stil</h3>
@@ -298,7 +301,17 @@
       <div class="hs-section"><h3>Helligkeit & Modus</h3>${rowSlider('Helligkeit', 'display.brightness', 'set:display.brightness', 10, 100, 1, '%')}${rowToggle('Dark Mode', 'display.darkMode', 'toggle:display.darkMode')}${rowToggle('Nachtlicht', 'display.nightLight', 'toggle:display.nightLight')}</div>
       <div class="hs-section"><h3>Akzentfarbe</h3><div class="hs-row"><label>Akzentfarbe</label><input class="hs-color" type="color" value="${esc(get('display.accent'))}" data-action="set:display.accent"></div></div>
       <div class="hs-section"><h3>Hintergrundbild</h3><div class="hs-wallpaper-grid">${wpGrid}</div></div>
-      <div class="hs-section"><h3>Schriftgröße</h3>${rowSlider('Schriftgröße', 'display.fontSize', 'set:display.fontSize', 80, 140, 5, '%')}</div>`;
+      <div class="hs-section"><h3>Schriftgröße</h3>${rowSlider('Schriftgröße', 'display.fontSize', 'set:display.fontSize', 80, 140, 5, '%')}</div>
+      <div class="hs-section"><h3>🪟 Fenster & App-Anordnung</h3>
+        <p>Lege fest, wo App-Fenster standardmäßig sitzen. Die Auswahl gilt systemweit für alle HalDo-Apps; jedes App-Fenster kann seine eigene Position über ⚙ überschreiben.</p>
+        <div class="hs-row"><label for="hs-experience-window-dock">Standard-Fensterposition</label><select class="hs-select" id="hs-experience-window-dock" data-action="experience-window-dock" aria-label="Standard-Fensterposition für alle HalDo-Apps">
+          <option value="floating" ${windowDock === 'floating' ? 'selected' : ''}>Frei schwebend</option>
+          <option value="left" ${windowDock === 'left' ? 'selected' : ''}>Linker Seitenrand</option>
+          <option value="right" ${windowDock === 'right' ? 'selected' : ''}>Rechter Seitenrand</option>
+        </select></div>
+        <p class="hs-note">Seitliches Andocken nutzt den verfügbaren Arbeitsbereich. Oben/unten wird kein Fenster-Docking angeboten; auf kleinen Bildschirmen wird automatisch auf volle Breite gewechselt.</p>
+        ${rowButton('Weitere App- und Fensteroptionen', 'Display & Design Studio öffnen', 'open-experience-layout')}
+      </div>`;
   }
   function renderAudio() {
     const sounds = HalDoAudio.listSounds().map(s => ({ value: s, label: s }));
@@ -371,6 +384,13 @@
     if (action === 'test-ringtone') { HalDoAudio.playSound(get('audio.ringtone') || 'chime', parseInt(get('audio.testDuration'))); return; }
     if (action === 'test-vibration') { vibratePattern(get('audio.vibratePattern')); return; }
     if (action === 'test-welcome') { if (window.HalDoWelcome) window.HalDoWelcome.show('Test App'); return; }
+    if (action === 'open-experience-layout') {
+      const experience = window.HalDo && window.HalDo.Experience;
+      if (experience && typeof experience.open === 'function') experience.open();
+      else if (window.HalDo && window.HalDo.Toast && typeof window.HalDo.Toast.show === 'function') window.HalDo.Toast.show('Das Display & Design Studio ist in diesem Build nicht verfügbar.', 2600, 'warning');
+      else alert('Das Display & Design Studio ist in diesem Build nicht verfügbar.');
+      return;
+    }
     
     if (action === 'toggle-pass-visibility') {
       const input = document.getElementById(btn.dataset.target);
@@ -428,6 +448,14 @@
 
   function onChange(e) {
     const el = e.target, action = el.dataset.action; if (!action) return;
+    if (action === 'experience-window-dock') {
+      const experience = window.HalDo && window.HalDo.Experience;
+      if (!experience || typeof experience.setWindowDock !== 'function' || experience.setWindowDock(el.value) !== true) {
+        alert('Die Fensterposition konnte nicht übernommen werden. Die bisherige Einstellung bleibt aktiv.');
+      }
+      refreshContent();
+      return;
+    }
     if (action === 'app-sound') { const appId = el.dataset.appid; setAppConfig(appId, { sound: el.value }); HalDoAudio.playSound(el.value, 2); return; }
     if (action === 'set:audio.testDuration') { set('audio.testDuration', parseInt(el.value)); return; }
     if (action.indexOf('set:') === 0) { set(action.slice(4), el.value); }
