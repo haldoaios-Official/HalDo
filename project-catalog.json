@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "9ef3dbe518ec4259cc52ca7e05ce4ce967ae509e",
+    "commit": "b796735f8fb2093ae29d6af4f717f82a633fc949",
     "ref": "main"
   },
   "fileCount": 948,
@@ -575,7 +575,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 10627
+      "size": 11555
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md",
