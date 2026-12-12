@@ -8,11 +8,11 @@
   "fileCount": 953,
   "statusCounts": {
     "quality-tooling": 104,
-    "repository-source": 173,
+    "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
     "repository-file": 6,
-    "asset-unverified": 546,
+    "asset-unverified": 550,
     "loaded-in-shell": 22,
     "main-entry": 1
   },
