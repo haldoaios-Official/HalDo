@@ -242,7 +242,7 @@ const sourceSpaceRegions={
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
-        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Der sichtbare Bestand richtet sich nach dem geladenen Einzelmodell oder den geprüften Human-Atlas-Quellsystemen; Baby-/Kinderprofile sind noch nicht verfügbar.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>
+        <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Lernzugriff für Neugeborene, Babys, Kleinkinder und Kinder ist geöffnet; altersgerechte 3D-Referenzmodelle sind noch nicht freigegeben.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>
         <div class="hdx-tabs">
           <button class="hdx-tab active" data-arzt-tab="overview">Übersicht</button>
           <button class="hdx-tab" data-arzt-tab="anatomy">3D-Anatomie</button>
