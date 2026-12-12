@@ -131,7 +131,7 @@
   /* 3D ANATOMY – one renderer per open viewer, automatic first model,
      visible progress/errors, cleanup when the OS window closes. */
   H.Anatomy3D=(function(){
-    const femaleBodyRigPath='models/female-base-mesh-base_female.glb';
+    const femaleBodyRigPath='female-base-mesh-base_female.glb';
     const modelPaths=[
       'models/adult_male/adult_female/c1_atlas.glb',
       'models/adult_male/adult_female/c2.glb',
