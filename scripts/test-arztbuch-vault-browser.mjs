@@ -78,6 +78,42 @@ try {
   await createForm.locator('button[type="submit"]').click();
 
   await root.locator('[data-ab-tab="notes"]').waitFor({state:'visible',timeout:20000});
+  const workspace = root.locator('.hdp154-workspace');
+  await workspace.waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.locator('.hdp154-nav [data-ab-tab]').count(),14,
+    'All 14 record areas must remain directly available in the left navigation rail.');
+  assert.equal(await root.locator('.hdp154-workspace > .hdp154-main').count(),1,
+    'The active record view must occupy the central workspace column.');
+  assert.equal(await root.locator('.hdp154-context [data-ab-lock]').count(),1,
+    'The right context rail must own the single lock action.');
+  assert.equal(await root.locator('.hdp154-context [data-ab-export]').count(),1,
+    'The right context rail must own the single encrypted export action.');
+  assert.equal(await root.locator('[data-ab-lock]').count(),1,
+    'The lock action must not be duplicated in the overview content.');
+  const workspaceGeometry=await workspace.evaluate(element=>{
+    const rect=selector=>{
+      const node=element.querySelector(selector);
+      if(!node)throw new Error('Missing workspace column '+selector);
+      const box=node.getBoundingClientRect();
+      return {left:box.left,right:box.right,width:box.width};
+    };
+    return {
+      display:getComputedStyle(element).display,
+      nav:rect('.hdp154-nav'),
+      main:rect('.hdp154-main'),
+      context:rect('.hdp154-context')
+    };
+  });
+  assert.equal(workspaceGeometry.display,'grid',
+    'The Arztbuch must use a real three-column workspace grid.');
+  assert.ok(workspaceGeometry.nav.width>0&&workspaceGeometry.main.width>=350&&workspaceGeometry.context.width>0,
+    'All three workspace columns must have usable width: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.nav.right<=workspaceGeometry.main.left+2,
+    'Left navigation must not overlap the central medical record view: '+JSON.stringify(workspaceGeometry));
+  assert.ok(workspaceGeometry.main.right<=workspaceGeometry.context.left+2,
+    'The central medical record view must not overlap the right secure-context rail: '+JSON.stringify(workspaceGeometry));
+  assert.equal(await root.locator('.hdp154-root.hdp154-unlocked').count(),1,
+    'The three-column workspace state must be explicit only after unlocking the encrypted vault.');
   const vaultRawAfterCreate = await page.evaluate(key => localStorage.getItem(key), VAULT_STORAGE_KEY);
   assert.ok(vaultRawAfterCreate, 'A newly created encrypted vault must be written to browser storage');
   const vaultAfterCreate = JSON.parse(vaultRawAfterCreate);
@@ -196,6 +232,22 @@ try {
     'The last confirmed encrypted vault must remain unchanged after a quota failure');
 
   await root.locator('[data-ab-tab="overview"]').click();
+  await page.setViewportSize({width:390,height:844});
+  const mobileLayout=await workspace.evaluate(element=>{
+    const rect=selector=>element.querySelector(selector).getBoundingClientRect();
+    const nav=rect('.hdp154-nav'),main=rect('.hdp154-main'),context=rect('.hdp154-context');
+    return {
+      breakpoint:window.matchMedia('(max-width:520px)').matches,
+      navTop:nav.top,mainTop:main.top,contextTop:context.top,
+      rootOverflow:getComputedStyle(element.parentElement).overflow,
+      mainWidth:main.width
+    };
+  });
+  assert.equal(mobileLayout.breakpoint,true,'The 390px viewport must activate the compact Arztbuch layout.');
+  assert.ok(mobileLayout.navTop<mobileLayout.mainTop&&mobileLayout.mainTop<mobileLayout.contextTop,
+    'On mobile the navigation, active record and vault actions must stack without overlap: '+JSON.stringify(mobileLayout));
+  assert.ok(mobileLayout.mainWidth>=250,'The mobile record view must retain a usable width: '+JSON.stringify(mobileLayout));
+  await page.setViewportSize({width:1440,height:1000});
   await root.locator('[data-ab-lock]').click();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:10000});
 
