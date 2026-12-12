@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11964
+      "size": 12224
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -5986,7 +5986,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16295
+      "size": 16749
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6266,7 +6266,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18629
+      "size": 18991
     },
     {
       "path": "scripts/test-update-center-version.mjs",
