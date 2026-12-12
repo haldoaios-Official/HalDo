@@ -439,18 +439,18 @@ try {
     'Human-Atlas layers must expose system, pastel, contrast and neutral display palettes.');
   assert.equal(await root.locator('[data-human-atlas-load-pregnancy]').count(),1,
     'The separate optional pregnancy source-group action must remain visible.');
-  const neonatalProfile=root.locator('[data-human-atlas-profile-unavailable="neonate"]');
-  const childProfile=root.locator('[data-human-atlas-profile-unavailable="child"]');
-  assert.equal(await neonatalProfile.count(),1);
-  assert.equal(await childProfile.count(),1);
-  assert.equal(await neonatalProfile.isDisabled(),true,
-    'Neonatal profile selection must remain locked until a source-backed age-appropriate body is approved.');
-  assert.equal(await childProfile.isDisabled(),true,
-    'Child profile selection must remain locked until a source-backed age-appropriate body is approved.');
+  const pediatricProfiles=['neonate','infant','toddler','child'];
+  for(const profile of pediatricProfiles){
+    const button=root.locator('[data-human-atlas-profile-preview="'+profile+'"]');
+    assert.equal(await button.count(),1,'Every pediatric age group must have a visible access control: '+profile);
+    assert.equal(await button.isDisabled(),false,'Pediatric learning access must not be locked: '+profile);
+    await button.click();
+    await expect(root.locator('[data-pediatric-learning-card]')).toContainText('Lernmodus geöffnet');
+    await expect(root.locator('[data-anatomy-status]')).toContainText('Lernzugriff ist geöffnet');
+  }
   const pediatricCoverage=await root.locator('.hdx-profile-availability').innerText();
-  assert.match(pediatricCoverage,/Baby \/ Neugeborenes/);
-  assert.match(pediatricCoverage,/Kleinkind \/ Kind/);
-  assert.equal((pediatricCoverage.match(/kein freigegebenes pädiatrisches 3D-Profil/g)||[]).length,2);
+  assert.match(pediatricCoverage,/Neugeborene, Babys, Kleinkinder und Kinder/);
+  assert.match(pediatricCoverage,/kein Erwachsenenmodell als Kinderkörper/);
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Quellviewer · Einzelmodelle & Human-Atlas/,
