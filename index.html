@@ -3905,6 +3905,11 @@ HalDo.Settings = (() => {
         document.body.style.fontFamily = v === 'Mono' ? 'ui-monospace,monospace' :
           v === 'Rund' ? 'SF Pro Rounded,system-ui,sans-serif' : 'system-ui,sans-serif';
         save({ font: document.body.style.fontFamily });
+      }},
+      { label: 'Standard-Fensterposition', type: 'experience-dock', def: 'floating' },
+      { label: 'App- und Fensterdesign', type: 'button', action: () => {
+        if (HalDo.Experience && typeof HalDo.Experience.open === 'function') HalDo.Experience.open();
+        else HalDo.Toast.show('Das gemeinsame Display & Design Studio ist noch nicht verfügbar.', 2600, 'warning');
       }}
     ]},
     { key: 'E', title: '🅴 Energie & Akku', rows: [
@@ -4129,6 +4134,17 @@ HalDo.Settings = (() => {
   const renderRow = (row) => {
     const id = 'set_' + Math.random().toString(36).slice(2, 8);
     const saved = get(row.label, row.def);
+    if (row.type === 'experience-dock') {
+      const currentDock = HalDo.Experience && typeof HalDo.Experience.getSettings === 'function'
+        ? HalDo.Experience.getSettings().windowDock : 'floating';
+      const dock = ['left','right'].includes(currentDock) ? currentDock : 'floating';
+      return `<div class="set-row"><label>${row.label}</label>
+        <select data-set="${row.label}" data-type="experience-dock" aria-label="Standard-Fensterposition für alle HalDo-Apps" style="padding:6px 10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:12px;max-width:160px">
+          <option value="floating" ${dock === 'floating' ? 'selected' : ''}>Frei schwebend</option>
+          <option value="left" ${dock === 'left' ? 'selected' : ''}>Linker Seitenrand</option>
+          <option value="right" ${dock === 'right' ? 'selected' : ''}>Rechter Seitenrand</option>
+        </select></div>`;
+    }
     if (row.type === 'toggle') {
       return `<div class="set-row"><label>${row.label}</label>
         <div class="toggle ${saved ? 'on' : ''}" data-set="${row.label}" data-type="toggle"></div></div>`;
@@ -4187,6 +4203,18 @@ HalDo.Settings = (() => {
       };
     } else if (row.type === 'select') {
       el.onchange = () => { save({ [row.label]: el.value }); if (row.onSet) row.onSet(el.value); HalDo.Sound.play('tap'); };
+    } else if (row.type === 'experience-dock') {
+      el.onchange = () => {
+        const experience = HalDo.Experience;
+        const previous = experience && typeof experience.getSettings === 'function' ? experience.getSettings().windowDock : 'floating';
+        if (!experience || typeof experience.setWindowDock !== 'function' || experience.setWindowDock(el.value) !== true) {
+          el.value = ['left','right'].includes(previous) ? previous : 'floating';
+          HalDo.Toast.show('Fensterposition konnte nicht gespeichert werden. Die bisherige Anordnung bleibt aktiv.', 2600, 'warning');
+          return;
+        }
+        save({ [row.label]: el.value });
+        HalDo.Sound.play('tap');
+      };
     } else if (row.type === 'color') {
       el.oninput = () => { save({ [row.label]: el.value }); if (row.onSet) row.onSet(el.value); };
     } else if (row.type === 'text') {
