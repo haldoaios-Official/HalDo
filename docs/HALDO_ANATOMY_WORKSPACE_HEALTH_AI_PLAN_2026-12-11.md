@@ -1,8 +1,8 @@
 # HalDo Anatomy Workspace, Health Library & AI Integration Plan
 
-**Stand:** 11.12.2026  
+**Stand:** 12.12.2026  
 **Zweck:** Verbindliche Erweiterung des HalDo-3D-Anatomie-Arbeitsplatzes und des medizinischen Wissensbestands.  
-**Status:** Das responsive Workspace- und Farbkonzept für die zusammengesetzte Knochenreferenz ist durch PR #153 in `main`. Die parallele Modernisierung des getrennten Einzelmodell-/Human-Atlas-Viewers und dessen Systemfarben liegt jetzt zusätzlich im aktuellen Anatomie-Integrations-Branch/PR #164 und benötigt noch die neuen Browser-/CI-Abnahmen.
+**Status:** Das responsive Workspace- und Farbkonzept der zusammengesetzten Knochenreferenz ist über [PR #153](https://github.com/haldoaios-Official/HalDo/pull/153) in `main` integriert (Merge-Commit `65586ecc2d4600e48d9c14424cde6d1343ff6dbb`). Die Modernisierung des getrennten Einzelmodell-/Human-Atlas-Viewers, seine Systemfarbpaletten und die Becken-Quellraumprüfung sind über [PR #164](https://github.com/haldoaios-Official/HalDo/pull/164) ebenfalls in `main` integriert (Merge-Commit `d947922d8ce598fa9c08779c5b63b6287607c70d`). Für PR #153 liefen 15 GitHub-Actions-Workflows erfolgreich; für PR #164 liefen Human-Atlas-Quellmanifestprüfung und Projektinventarprüfung erfolgreich. Diese Nachweise belegen die jeweiligen Integrations- und Vertragstests, nicht die vollständige anatomische/klinische Freigabe oder einen aktuellen GitHub-Pages-Live-Smoke-Test.
 
 ## 1. Verbindlicher Ist-Stand
 
