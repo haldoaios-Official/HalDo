@@ -65,50 +65,86 @@
       "appId": "anatomy",
       "maturity": "partial",
       "verifiedScopes": [
-        "dedizierter 3D-Anatomie-Start über den HalDo-App-Launcher",
-        "Anatomie-Register und lokaler Modellkatalog",
-        "11 ausgewählte Wirbelsäulen-Knochenmodelle werden ausdrücklich als Teilansicht gekennzeichnet",
-        "Organ-Karten werden sichtbar als Lerntexte, nicht als 3D-Organmodelle ausgewiesen",
-        "lokales GLB-Modell wird sichtbar in WebGL gerendert",
-        "Wechsel zwischen zwei lokalen GLB-Modellen ersetzt das aktive Modell",
-        "ungültige lokale GLB-Datei wird sichtbar abgewiesen",
-        "ein gültiges GLB-Modell lässt sich nach dem Fehler erneut laden und stellt den Viewer wieder her",
-        "keine ungefangenen JavaScript-Seitenfehler im erweiterten Chromium-Test"
+        "dedizierter Anatomy-Launcher startet den zusammengesetzten lokalen Skelett-Viewer",
+        "179/179 lokale GLB-Teile geladen; 178 im gemeinsamen Körperrahmen und 1 separater nicht registrierter Schädel-Quellraum",
+        "Skelettteile suchen, auswählen, isolieren, Layer schalten und Ansicht wiederherstellen",
+        "36 regionale Landmarken-Kandidaten sind quellen-/SHA-gebunden; Rohbeobachtungen bleiben unreviewed und der Solver bleibt gesperrt",
+        "separater Einzelmodell-/Human-Atlas-Viewer ist aus derselben Anatomy-App erreichbar",
+        "männlicher Human-Atlas-Aufbau 15/15 Quellsysteme, 2.234 Meshes und 2.288.268 Dreiecke",
+        "weiblicher Human-Atlas-Basisaufbau 17/17 Gruppen und 1.212 Meshes; Herkunftsgruppen bleiben getrennt",
+        "optionale weibliche Schwangerschafts-Quellgruppe mit 8 Meshes; kein vollständiges Schwangerschafts-/Fetusmodell",
+        "Human-Atlas-Quellchunks werden gegen gepinnte SHA-256-Manifeste validiert",
+        "Herz-Konzept mit 83 Meshes, Lungen-Konzept mit 280 Meshes, Verdauungskonzept mit 64 Meshes sowie Gehirn-/Leber-/Nierenkonzepte quellengebunden abrufbar",
+        "responsive Desktop-Arbeitsfläche bei 1024, 1366 und 1920 px; Rails einklappbar und tauschbar",
+        "vier Anzeige-Paletten für Human-Atlas-Layer; Quell-GLBs und Quellkoordinaten bleiben unverändert",
+        "Anatomie-Assistent übergibt Strukturkontext an den gemeinsamen HalDo Voice Hub",
+        "Kinder-/Säuglings-/Neugeborenen-Zugänge zeigen nur Lern-/Quellenstatus und stellen keine Erwachsenenmodelle als Kinderanatomie dar",
+        "PR #164 Human-Atlas-Browserlauf bestand 27/27 Prüfschritte; PR #153 und Inventar-/Skelett-Regressionen ebenfalls erfolgreich"
       ],
       "openGates": [
-        "registry",
-        "launcher",
         "core-workflows",
         "data-lifecycle",
         "error-recovery",
         "security-privacy",
         "responsive-accessibility",
-        "documentation-support",
-        "release-ci"
+        "documentation-support"
       ],
       "testSuites": [
         {
-          "id": "anatomy-main-browser",
-          "name": "3D-Anatomie-Launcher, Teilumfang, GLB-Modellwechsel und Wiederherstellung",
+          "id": "anatomy-main-browser-legacy",
+          "name": "Älterer 3D-Anatomie-Launcher, einzelner GLB-Modellwechsel und Wiederherstellung",
           "testFile": "scripts/test-anatomy-app-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 8,
           "totalChecks": 8,
           "verifiedScopes": [
             "dedizierter App-Start über die echte Haupt-Shell",
-            "sichtbarer Hinweis auf den begrenzten Modellbestand",
-            "Organkarten klar als Lerntexte gekennzeichnet",
-            "erstes lokales GLB-Modell lädt und wird in WebGL gerendert",
-            "zweites lokales GLB-Modell wird ausgewählt und ersetzt das erste",
+            "sichtbarer Hinweis auf den begrenzten Modellbestand im damaligen Teststand",
+            "lokales GLB-Modell lädt und wird in WebGL gerendert",
             "ungültiger lokaler GLB-Import zeigt einen sichtbaren Fehler",
-            "gültiger GLB-Import nach dem Fehler stellt den Viewer wieder her",
-            "keine ungefangenen JavaScript-Seitenfehler"
+            "gültiger GLB-Import nach dem Fehler stellt den Viewer wieder her"
           ],
           "lastSuccessfulCommit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/47278298792"
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/47278298792",
+          "note": "Historischer Testumfang; ersetzt nicht die neueren Human-Atlas-/Skelett-Tests."
+        },
+        {
+          "id": "anatomy-human-atlas-browser",
+          "name": "Human-Atlas-Profile, Konzepte, Quellintegrität und responsive Arbeitsfläche",
+          "testFile": "scripts/test-anatomy-app-browser.mjs",
+          "workflowFile": ".github/workflows/test-human-atlas-contract.yml",
+          "passedChecks": 27,
+          "totalChecks": 27,
+          "verifiedScopes": [
+            "männliches Profil 15/15 Systeme und 2.234 Meshes",
+            "weiblicher Basisaufbau 17/17 Gruppen und 1.212 Meshes",
+            "alle 18 weiblichen Referenz-/Herkunftsgruppen einzeln ladbar",
+            "SHA-256-geprüfte Human-Atlas-Chunks und 3.454 dekodierte Quell-Meshes",
+            "FMA-Konzeptansichten für Herz, beide Lungen, Verdauung, Gehirn, Leber und Niere",
+            "optionale Schwangerschafts-Quellgruppe separat ladbar",
+            "responsive Rails, Farbpaletten, Voice-Hub-Strukturkontext und Fehlerbehandlung"
+          ],
+          "lastSuccessfulCommit": "a479bf96cd74f02a7d5987e1f06ef85fa76efeee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654"
+        },
+        {
+          "id": "anatomy-assembled-skeleton-browser",
+          "name": "Zusammengesetzte lokale 179-GLB-Knochenreferenz und regionale Quell-/Landmarkenregression",
+          "testFile": "scripts/test-anatomy-skeleton-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "verifiedAssets": 179,
+          "verifiedScopes": [
+            "179/179 lokale GLBs im sichtbaren WebGL-Viewer",
+            "178 Körperrahmen-Teile und separater Schädel-Quellraum",
+            "Quell-Transforms bleiben unverändert",
+            "36 regionale Kandidaten mit SHA-gepinnten Quellen und gesperrtem Solver",
+            "echte Quellvertex-/Dreiecks-Evidenz, abgelehnte manipulierte Imports und gesperrte parallele Importtransaktionen"
+          ],
+          "lastSuccessfulCommit": "a479bf96cd74f02a7d5987e1f06ef85fa76efeee",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693"
         }
       ],
-      "note": "Der erweiterte Chromium-Test weist Start, Teilumfang-Kennzeichnung, Modellwechsel, sichtbare Ablehnung eines ungültigen lokalen GLB und Wiederherstellung durch erneutes Laden eines gültigen GLB nach. Mobile Bedienung, Tastatur-/Screenreader-Zugriff, alle Modellprofile, fachlich vollständige Anatomie-Inhalte, Quellen-/Lizenzprüfung und weitere Offline-/WebGL-Verlust-/Cleanup-Fehlerfälle bleiben offen. Die App bleibt partial."
+      "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen."
     },
     {
       "appId": "arztbuch",
@@ -253,5 +289,6 @@
       ],
       "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
     }
-  ]
+  ],
+  "lastAnatomyEvidenceUpdate": "2026-12-12"
 }
