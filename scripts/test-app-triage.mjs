@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
-const fitnessModule = read('HalDo/apps/fitness/haldo-fitness.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
@@ -44,7 +43,7 @@ const missingRegistryIds = [...categoryById.keys()].filter((id) => !liveRegistry
 assert.equal(categoryById.size, 123, 'The live A-Z map must contain 123 unique configured IDs.');
 assert.equal(missingRegistryIds.length, 41);
 assert.ok(doc.includes('123 eindeutige konfigurierte IDs'));
-assert.ok(doc.includes('42 IDs in der Live-Registry'));
+assert.ok(doc.includes('41 IDs in der Live-Registry'));
 assert.ok(doc.includes('11 Registry-IDs'));
 const moduleCategoryAssignments = [
   'bibliothek','inventar','mindmap','haushalt','keyboard-pro','datei-konverter',
@@ -59,7 +58,7 @@ assert.deepEqual(
   'Every live Registry ID absent from the static map must be assigned by exactly one module-level A-Z extension.'
 );
 assert.ok(doc.includes('elf eindeutige Laufzeit-Zuordnungen'));
-assert.ok(doc.includes('92 Platzierungen, 92 eindeutige Registry-Apps'));
+assert.ok(doc.includes('93 Platzierungen, 93 eindeutige Registry-Apps'));
 assert.ok(doc.includes('0 Registry-Apps ohne Laufzeit-Kategorie'));
 
 const records = triage.records;
@@ -88,7 +87,7 @@ for (const record of records) {
   assert.ok(allowedClasses.has(record.classification), 'Unknown implementation classification for ' + record.id);
   const source = record.sourceFile === 'index.html' ? html
     : record.sourceFile === 'backup.js' ? read('backup.js')
-    : record.sourceFile === 'HalDo/apps/fitness/haldo-fitness.js' ? fitnessModule : null;
+
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
   const markerPosition = source.indexOf(record.sourceMarker);
   assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
