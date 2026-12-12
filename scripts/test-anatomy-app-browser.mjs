@@ -1718,6 +1718,38 @@ try {
   assert.ok(await root.locator('[data-anatomy-view] canvas').count() >= 1,
     'The viewer canvas must remain available after error recovery');
 
+  // The female rigged body is offered as a real standalone skin/body reference
+  // in this same viewer. It must load as a skinned mesh, without claiming that
+  // its joints are registered to the separate female bone GLBs.
+  const femaleRigPath='female-base-mesh-base_female.glb';
+  const femaleRigOption=selector.locator('option[value="'+femaleRigPath+'"]');
+  assert.equal(await femaleRigOption.count(),1,
+    'The local female full-body skin/rig reference must be selectable in the existing viewer.');
+  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(Referenz\)/);
+  await selector.selectOption(femaleRigPath);
+  await page.waitForFunction((expectedPath) => {
+    const roots=document.querySelectorAll('.hdx-root');
+    const activeRoot=roots[roots.length-1];
+    const host=activeRoot?.querySelector('[data-anatomy-view]');
+    return host?.dataset.haldoModelLoadState==='loaded'&&
+      host.dataset.haldoModelSource===expectedPath;
+  },femaleRigPath,{timeout:45000});
+  const femaleRigEvidence=await root.locator('[data-anatomy-view]').evaluate(host=>({
+    meshes:Number(host.dataset.haldoModelMeshCount),
+    skinnedMeshes:Number(host.dataset.haldoModelSkinnedMeshCount),
+    joints:Number(host.dataset.haldoModelSkinJointCount)
+  }));
+  assert.equal(femaleRigEvidence.meshes,7,
+    'The female rig preview must render both source meshes: '+JSON.stringify(femaleRigEvidence));
+  assert.ok(femaleRigEvidence.skinnedMeshes>=1,
+    'The female body reference must retain at least one real skinned mesh: '+JSON.stringify(femaleRigEvidence));
+  assert.equal(femaleRigEvidence.joints,163,
+    'The female rig preview must expose the 163 source skin joints: '+JSON.stringify(femaleRigEvidence));
+  const femaleRigInfo=await root.locator('[data-model-info]').innerText();
+  assert.match(femaleRigInfo,/Innerscene Corp · CC0 1\.0.*nicht mit den 179 weiblich bezeichneten Knochen-GLBs registriert/s);
+  assert.match(await status.innerText(),/3D-Modell sichtbar und interaktiv geladen/);
+  console.log('PASS Female body/skin reference loads in the existing viewer: 2 meshes, skinned geometry and 163 rig joints; no registration to separate bone GLBs is claimed.');
+
   // Release the first WebGL renderer before the cold-start profile build.
   await page.close();
 
