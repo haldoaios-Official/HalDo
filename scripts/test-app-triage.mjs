@@ -6,6 +6,8 @@ const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
+// Source line numbers are checked against the current main checkout, not a stale branch snapshot.
+// When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'security/code-editor-egress-isolation-latest-main');
