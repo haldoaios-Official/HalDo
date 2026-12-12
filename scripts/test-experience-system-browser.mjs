@@ -498,7 +498,28 @@ try{
   await page.locator('#btn-settings').click();
   await page.waitForFunction(previous=>document.querySelectorAll('#winLayer .win-pro').length>previous,
     windowsBeforeSettings,{timeout:10000});
-  const settingsWindow=page.locator('#winLayer .win-pro').last();
+  await page.waitForFunction(()=>
+    document.querySelectorAll('#winLayer .win-pro .set-section[data-key="D"]').length>0,
+    null,{timeout:10000}).catch(async error=>{
+      const state=await page.evaluate(()=>({
+        settingsOpen:typeof window.HalDo?.Settings?.open,
+        winLayer:!!document.getElementById('winLayer'),
+        windows:[...document.querySelectorAll('#winLayer .win-pro')].map(w=>({
+          id:w.id,title:w.querySelector('.win-title-pro')?.innerText||'',
+          body:(w.querySelector('.win-body-pro')?.innerText||'').slice(0,180),
+          sections:w.querySelectorAll('.set-section').length
+        }))
+      }));
+      console.log('Settings A-Z launcher diagnostic: '+JSON.stringify(state));
+      throw error;
+    });
+  const settingsWindowId=await page.evaluate(()=>{
+    const windows=[...document.querySelectorAll('#winLayer .win-pro')];
+    const found=windows.find(w=>w.querySelector('.set-section[data-key="D"]'));
+    return found?.id||null;
+  });
+  assert.ok(settingsWindowId,'The Settings shortcut must create the A–Z settings content inside a HalDo app window.');
+  const settingsWindow=page.locator('#'+settingsWindowId);
   await settingsWindow.waitFor({state:'visible',timeout:10000});
   assert.equal(await settingsWindow.locator('.set-section').count(),26,
     'The Settings shortcut must open the real 26-section A–Z Settings window.');
