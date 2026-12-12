@@ -268,6 +268,34 @@ try{
     'Reopening the same app must restore its saved dock position.');
   pass('App-Fenster können unabhängig links oder rechts andocken; globale Vorgabe, App-Override und Wiederöffnung bleiben getrennt gespeichert.');
 
+  const legacyWindowId='haldo-legacy-window-dock-fixture';
+  await page.evaluate(id=>{
+    const legacy=document.createElement('section');
+    legacy.id=id;legacy.className='window';legacy.dataset.app='legacy-window-dock-fixture';
+    legacy.innerHTML='<header class="win-header"><span class="win-title">Legacy Window Fixture</span><button type="button" class="wc-close">×</button></header><main class="win-body">Legacy window dock coverage.</main>';
+    document.getElementById('winLayer').appendChild(legacy);
+  },legacyWindowId);
+  const legacyWindow=page.locator('#'+legacyWindowId);
+  await page.waitForFunction(id=>document.getElementById(id)?.dataset.haldoExperienceDecorated==='true',legacyWindowId,{timeout:5000});
+  await settleWindowAnimations(legacyWindow);
+  const legacyRight=await legacyWindow.evaluate(node=>({
+    key:node.dataset.haldoAppKey,dock:node.dataset.haldoWindowDock,active:node.dataset.haldoDockActive,
+    rect:(()=>{const r=node.getBoundingClientRect();return{left:r.left,right:r.right};})(),
+    layerRight:document.getElementById('winLayer').getBoundingClientRect().right
+  }));
+  assert.equal(legacyRight.key,'legacy-window-dock-fixture');
+  assert.equal(legacyRight.dock,'right');
+  assert.equal(legacyRight.active,'right');
+  assert.ok(legacyRight.rect.right>=legacyRight.layerRight-10,'The shared dock engine must also dock legacy .window elements: '+JSON.stringify(legacyRight));
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setAppSettings('legacy-window-dock-fixture',{windowDock:'left'})),true);
+  const legacyLeft=await legacyWindow.evaluate(node=>({dock:node.dataset.haldoWindowDock,active:node.dataset.haldoDockActive,left:node.getBoundingClientRect().left,sidebarRight:document.getElementById('sidebar').getBoundingClientRect().right}));
+  assert.equal(legacyLeft.dock,'left');
+  assert.equal(legacyLeft.active,'left');
+  assert.ok(legacyLeft.left>=legacyLeft.sidebarRight,'Legacy left docking must remain outside the desktop navigation rail: '+JSON.stringify(legacyLeft));
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.resetAppSettings('legacy-window-dock-fixture')),true);
+  await legacyWindow.evaluate(node=>node.remove());
+  pass('Der gemeinsame Docking-Adapter steuert sowohl moderne .win-pro- als auch Legacy-.window-Fenster; App-spezifische Positionen bleiben unabhängig und die Navigation links frei.');
+
   // Remove later-created overlapping windows before clicking controls in the original app.
   await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),reopenedWindowId);
