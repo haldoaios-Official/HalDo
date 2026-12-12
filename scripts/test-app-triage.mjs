@@ -10,8 +10,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'security/code-editor-egress-isolation-latest-main');
-assert.equal(triage.source.commit, 'a1862bf05b4cfa076eb94b288b7d3adb1402a894');
+assert.equal(triage.source.branch, 'main');
+assert.equal(triage.source.commit, '44663f2d8f5af74dc518f9a5b7b1f4ceccb2c1b3');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
