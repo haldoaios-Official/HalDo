@@ -14397,5 +14397,33 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   }
 })();
 </script>
+
+<script id="haldo-legacy-anatomy-route">
+(function(){
+  'use strict';
+  var params=new URLSearchParams(window.location.search);
+  if(params.get('haldoLaunch')!=='anatomy')return;
+  params.delete('haldoLaunch');
+  var cleanQuery=params.toString();
+  window.history.replaceState(window.history.state,'',
+    window.location.pathname+(cleanQuery?'?'+cleanQuery:'')+window.location.hash);
+  var H=window.HalDo;
+  var app=H&&H.Registry&&Array.isArray(H.Registry.featured)
+    ?H.Registry.featured.find(function(item){return item&&item.id==='anatomy';})
+    :null;
+  if(!app||typeof H.Launch!=='function'){
+    var message='Der gemeinsame HalDo-Anatomie-Arbeitsplatz ist noch nicht startbereit.';
+    if(H&&H.Toast&&typeof H.Toast.show==='function')H.Toast.show(message,6000,'error');
+    else console.error(message);
+    return;
+  }
+  try{
+    H.Launch(app);
+  }catch(error){
+    console.error('HalDo 3D-Anatomie konnte über den alten Einstieg nicht gestartet werden.',error);
+    if(H.Toast&&typeof H.Toast.show==='function')H.Toast.show('Anatomie-Start fehlgeschlagen: '+(error&&error.message?error.message:String(error)),7000,'error');
+  }
+})();
+</script>
 </body>
 </html>
