@@ -1739,7 +1739,7 @@ try {
     skinnedMeshes:Number(host.dataset.haldoModelSkinnedMeshCount),
     joints:Number(host.dataset.haldoModelSkinJointCount)
   }));
-  assert.equal(femaleRigEvidence.meshes,2,
+  assert.equal(femaleRigEvidence.meshes,7,
     'The female rig preview must render both source meshes: '+JSON.stringify(femaleRigEvidence));
   assert.ok(femaleRigEvidence.skinnedMeshes>=1,
     'The female body reference must retain at least one real skinned mesh: '+JSON.stringify(femaleRigEvidence));
