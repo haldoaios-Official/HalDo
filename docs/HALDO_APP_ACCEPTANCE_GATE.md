@@ -349,4 +349,4 @@ Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhän
 
 ## Aktueller Integrationskandidat – 12.12.2026
 
-Der Fitness-Kandidat erhöht die Laufzeit-Registry auf **93 Apps** und die sichtbaren A–Z-Platzierungen auf **93**. Es bleiben **41** geplante Kategorie-IDs ohne Registry-Eintrag. Die drei bestehenden Teilnachweise bleiben unverändert; **0 Apps sind vollständig freigegeben, 3 teilweise browsergetestet und 90 benötigen noch ihre individuelle App-Abnahme**. Fitness bleibt bis zum Nachweis aller neun Release-Gates nicht freigegeben.
+Der Fitness-Kandidat erhöht die Laufzeit-Registry auf **93 Apps** und die sichtbaren A–Z-Platzierungen auf **93 Platzierungen (93 unterschiedliche Apps)**. Es bleiben **41** geplante Kategorie-IDs ohne Registry-Eintrag. Die drei bestehenden Teilnachweise bleiben unverändert; **0 Apps sind vollständig freigegeben, 3 teilweise browsergetestet und 90 benötigen noch ihre individuelle App-Abnahme**. Fitness bleibt bis zum Nachweis aller neun Release-Gates nicht freigegeben.
