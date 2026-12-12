@@ -26,6 +26,12 @@ let browser;
 const errors=[];
 const checks=[];
 function pass(message){checks.push(message);console.log('PASS '+message);}
+async function settleWindowAnimations(windowLocator){
+  await windowLocator.evaluate(async node=>{
+    const animations=node.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
+}
 async function dismissWelcome(page){
   const welcome=page.locator('#haldo-v161-welcome');
   if(await welcome.count()){
@@ -213,6 +219,7 @@ try{
   await reopenedWindow.waitFor({state:'visible'});
   assert.equal(await reopenedWindow.getAttribute('data-haldo-app-style'),'gold',
     'Opening the same app again must restore its saved display choice.');
+  await Promise.all([settleWindowAnimations(win),settleWindowAnimations(otherWindow),settleWindowAnimations(reopenedWindow)]);
   const focusGeometry=await Promise.all([
     win.evaluate(node=>node.getBoundingClientRect().width),
     otherWindow.evaluate(node=>node.getBoundingClientRect().width)
@@ -223,6 +230,7 @@ try{
 
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('right')),true);
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
+  await settleWindowAnimations(otherWindow);
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('top')),false,
     'Docking is limited to floating/left/right; top docking must not be introduced.');
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('bottom')),false,
@@ -239,6 +247,7 @@ try{
   assert.ok(globalRightDock.rect.right>=globalRightDock.layer.right-10,
     'Global right docking must pin the app window to the right workspace edge: '+JSON.stringify(globalRightDock));
   await appPanel.locator('[data-hde-app-setting="windowDock"]').selectOption('left');
+  await settleWindowAnimations(win);
   const leftDock=await win.evaluate(node=>({
     appDock:node.dataset.haldoAppWindowDock||null,
     dock:node.dataset.haldoWindowDock,
