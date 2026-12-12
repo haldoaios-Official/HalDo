@@ -1086,7 +1086,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 166760
+      "size": 166802
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1135,7 +1135,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 263435
+      "size": 263500
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
