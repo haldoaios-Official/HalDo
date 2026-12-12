@@ -848,9 +848,10 @@ const sourceSpaceRegions={
           const stateLabel={loaded:'Im 3D-Viewer geladen',partial:'Teilweise im 3D-Viewer',manifest:'Quellmanifest vorhanden · noch nicht im 3D-Viewer',missing:'Keine Meshes im Manifest'};
           rows.innerHTML=rowsData.map(row=>{
             const color=row.state==='loaded'?'#65d6a5':row.state==='partial'?'#f4c46d':row.state==='manifest'?'#82bce8':'#e98d96';
-            return '<div data-atlas-coverage-row data-atlas-coverage-system="'+esc151(row.system)+'" data-source-count="'+row.parts+'" data-loaded-count="'+row.loaded+'" data-state="'+row.state+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid rgba(160,180,210,.12);padding:5px 0">'+
+            return '<div data-atlas-coverage-row data-atlas-coverage-system="'+esc151(row.system)+'" data-source-count="'+row.parts+'" data-loaded-count="'+row.loaded+'" data-state="'+row.state+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid rgba(160,180,210,.12);padding:5px 0">'+
               '<span style="min-width:0;overflow-wrap:anywhere"><strong>'+esc151(row.label)+'</strong><span class="hdx-muted"> · '+row.parts.toLocaleString('de-DE')+' Quell-Meshes · '+row.concepts+' Konzepte</span></span>'+
-              '<span style="color:'+color+';font-size:10px;text-align:right">'+esc151(stateLabel[row.state])+'</span></div>';
+              '<span style="color:'+color+';font-size:10px;text-align:right">'+esc151(stateLabel[row.state])+'</span>'+
+              '<button type="button" class="hdx-btn" data-atlas-coverage-load="'+esc151(row.system)+'" data-atlas-coverage-edition="'+esc151(edition)+'" '+(row.parts===0||row.state==='loaded'?'disabled':'')+' aria-label="'+esc151((row.parts===0?'Keine Quell-Meshes für ':'3D-Layer laden: ')+row.label)+'">'+(row.state==='loaded'?'Geladen':row.parts===0?'Nicht verfügbar':'3D-Layer laden')+'</button></div>';
           }).join('');
           status.textContent='Quellmanifest erfolgreich geladen und edition-geprüft. Geometrie-/Chunk-SHA-Prüfung erfolgt erst beim tatsächlichen Systemladen.';
           return true;
@@ -2061,6 +2062,27 @@ function fitCameraOnly(object){
           return;
         }
         if(b.hasAttribute('data-landmark-export')){exportLandmarkDrafts(viewer);return;}
+        if(b.hasAttribute('data-atlas-coverage-load')){
+          const edition=b.getAttribute('data-atlas-coverage-edition')||'male';
+          const system=b.getAttribute('data-atlas-coverage-load')||'';
+          b.disabled=true;
+          populateHumanAtlasSystems(edition,system).then(async()=>{
+            if(!viewer||viewer.disposed)return false;
+            const editionSelect=root.querySelector('[data-human-atlas-edition]');
+            const systemSelect=root.querySelector('[data-human-atlas-system]');
+            if(editionSelect)editionSelect.value=edition;
+            if(!systemSelect||systemSelect.value!==system){
+              throw new Error('Das Quellsystem gehört nicht zur ausgewählten Referenz-Edition: '+system);
+            }
+            setStatus('Lade den Quell-Layer '+system+' aus '+edition+' …');
+            const loaded=await loadAtlasSystem();
+            if(loaded&&root.isConnected)await loadHumanAtlasCoverage();
+            return loaded;
+          }).catch(error=>{
+            setStatus('Quell-Layer konnte nicht geladen werden: '+(error?.message||String(error)),'error');
+          }).finally(()=>{if(b.isConnected)b.disabled=false;});
+          return;
+        }
         if(b.hasAttribute('data-human-atlas-coverage')){loadHumanAtlasCoverage();return;}
         if(b.hasAttribute('data-human-atlas-profile-preview')){
           const profile=b.getAttribute('data-human-atlas-profile-preview');
