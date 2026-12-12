@@ -87,6 +87,12 @@ function displayName(entry){
  return (translated+(side?' '+side:'')).replace(/\b\w/g,function(ch){return ch.toUpperCase();});
 }
 function uid(){return 'haldo-skeleton-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function readSavedColorPalette(){
+ try{
+  var saved=window.localStorage.getItem('haldo_anatomy_color_palette_v1');
+  return saved==='source'||ANATOMY_COLOR_PALETTES[saved]?saved:'region';
+ }catch(_){return 'region';}
+}
 function notify(message,type){
  try{H.Toast&&H.Toast.show&&H.Toast.show(message,3200,type||'info');}catch(_){console.info('[HalDo Anatomy]',message);}
 }
@@ -128,7 +134,7 @@ function mount(root){
   frame:0,resizeObserver:null,resizeHandler:null,mutationObserver:null,requests:new Set(),
   assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,regionVisibilityBeforeLocal:null,
   meshes:[],meshesByPart:new Map(),runtimeSourceAssociations:new WeakMap(),entries:[],catalog:null,
-  selectedId:null,isolatedId:null,colorPalette:'region',loaded:0,failed:[],rendererReady:false,
+  selectedId:null,isolatedId:null,colorPalette:readSavedColorPalette(),loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,regionalImportInProgress:false,
   intersectionWitnessGroup:null,intersectionWitnessVisible:false,intersectionWitnessFocusId:null,
@@ -2589,6 +2595,7 @@ function mount(root){
   if(state.selectedId)restoreHighlight(state.selectedId);
   state.meshes.forEach(function(mesh){applyPaletteToMesh(mesh,mode);});
   state.colorPalette=mode;
+  try{window.localStorage.setItem('haldo_anatomy_color_palette_v1',mode);}catch(_){notify('Farbschema gilt nur für dieses Fenster; Browserspeicher ist nicht verfügbar.','warning');}
   root.dataset.hsaColorPalette=mode;
   root.dataset.hsaPaletteMeshCount=String(state.meshes.filter(function(mesh){return !!mesh.userData.hsaPaletteMaterial;}).length);
   var picker=root.querySelector('[data-hsa-color-palette]');
