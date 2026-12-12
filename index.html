@@ -10754,7 +10754,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const kind=conv?(conv.type==='group'?'Gruppe':conv.type==='channel'?'Kanal':'Privater Chat'):'';
         const activeConversation=conv
           ? '<header class="hdx-chat-conversation-head"><div class="hdx-chat-conversation-copy"><strong class="hdx-chat-title">'+esc(conv.title)+'</strong><span class="hdx-muted">'+kind+'</span></div><span class="hdx-chat-count">'+(conv.messages||[]).length+' Nachrichten</span></header><div class="hdx-messages">'+(messageRows||'<div class="hdx-empty">Schreibe die erste Nachricht.</div>')+'</div><div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="Nachricht schreiben …"><label class="hdx-btn hdx-chat-attach" title="Datei anhängen">📎<input type="file" data-chat-file hidden></label><button class="hdx-btn primary" data-action="send-chat" aria-label="Nachricht senden">➤</button></div>'
-          : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung.</p><button class="hdx-btn primary" data-action="new-chat">＋ Neue Unterhaltung</button></div>';
+          : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung.</p></div>';
         const serviceReady=!!window.HalDoServices?.chat;
         root.innerHTML='<div class="hdx-root hdx-chat-shell">'+
           '<aside class="hdx-chat-rail hdx-chat-nav" data-chat-area="navigation" aria-label="Unterhaltungen">'+
