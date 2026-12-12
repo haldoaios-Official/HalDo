@@ -1725,7 +1725,7 @@ try {
   const femaleRigOption=selector.locator('option[value="'+femaleRigPath+'"]');
   assert.equal(await femaleRigOption.count(),1,
     'The local female full-body skin/rig reference must be selectable in the existing viewer.');
-  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \\(Referenz\\)/);
+  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(Referenz\)/);
   await selector.selectOption(femaleRigPath);
   await page.waitForFunction(() => {
     const host=document.querySelector('.hdx-root [data-anatomy-view]');
