@@ -701,7 +701,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20650
+      "size": 20528
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1030,7 +1030,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27485
+      "size": 26922
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -5993,7 +5993,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7291
+      "size": 7450
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
