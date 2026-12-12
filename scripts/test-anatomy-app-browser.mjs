@@ -439,6 +439,15 @@ try {
     'Human-Atlas layers must expose system, pastel, contrast and neutral display palettes.');
   assert.equal(await root.locator('[data-human-atlas-load-pregnancy]').count(),1,
     'The separate optional pregnancy source-group action must remain visible.');
+  const fetalAtlasLink=root.locator('[data-fetal-atlas-link]');
+  assert.equal(await fetalAtlasLink.count(),1,'The pregnancy workspace must show the external HDBR fetal-learning reference.');
+  assert.equal(await fetalAtlasLink.getAttribute('href'),'https://hdbratlas.org/fetal-stages.html');
+  assert.equal(await fetalAtlasLink.getAttribute('target'),'_blank');
+  assert.match(await fetalAtlasLink.getAttribute('rel')||'',/noopener/);
+  assert.match(await fetalAtlasLink.getAttribute('rel')||'',/noreferrer/);
+  const pregnancyBoundary=root.locator('[data-pregnancy-source-boundary]');
+  assert.match(await pregnancyBoundary.innerText(),/HDBR-Fetalstadien.*CC BY-NC-SA 4\.0.*kein vollständiges schwangeres Körpermodell.*keine integrierte Fetus-Geometrie/s);
+  console.log('PASS Pregnancy workspace separates the 8-mesh placental/umbilical source group from the external HDBR fetal-learning atlas and clearly states CC BY-NC-SA/no maternal-body integration.');
   const coverageButton=root.locator('[data-human-atlas-coverage]');
   assert.equal(await coverageButton.count(),1,
     'The Human-Atlas workspace must expose a source-backed system-coverage inspection.');
@@ -2054,7 +2063,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 31/31 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 32/32 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
