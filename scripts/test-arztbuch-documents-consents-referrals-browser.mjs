@@ -7,7 +7,7 @@ import { createReadStream } from 'node:fs';
 import { chromium } from 'playwright';
 
 const ROOT=process.cwd();
-const KEY='v154_arztbuch_encrypted_vault';
+const KEY='haldo_v154_arztbuch_encrypted_vault';
 const PASS='HalDo Documents Consents 2026! Strong';
 const PATIENT='Synthetic Records Patient 002';
 const CASE='Synthetic secure records case';
