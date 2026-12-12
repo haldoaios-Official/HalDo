@@ -493,55 +493,38 @@ try{
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 
-  // The same side-docking controls must be reachable inside the regular A–Z Settings window.
-  const windowsBeforeSettings=await page.locator('#winLayer .win-pro').count();
+  // The real active settings window is H.MasterSettings ("HalDo Einstellungen Pro A–Z").
   await page.locator('#btn-settings').click();
-  await page.waitForFunction(previous=>document.querySelectorAll('#winLayer .win-pro').length>previous,
-    windowsBeforeSettings,{timeout:10000});
   await page.waitForFunction(()=>
-    document.querySelectorAll('#winLayer .win-pro .set-section[data-key="D"]').length>0,
-    null,{timeout:10000}).catch(async error=>{
-      const state=await page.evaluate(()=>({
-        settingsOpen:typeof window.HalDo?.Settings?.open,
-        winLayer:!!document.getElementById('winLayer'),
-        windows:[...document.querySelectorAll('#winLayer .win-pro')].map(w=>({
-          id:w.id,title:w.querySelector('.win-title-pro')?.innerText||'',
-          body:(w.querySelector('.win-body-pro')?.innerText||'').slice(0,180),
-          sections:w.querySelectorAll('.set-section').length
-        }))
-      }));
-      console.log('Settings A-Z launcher diagnostic: '+JSON.stringify(state));
-      throw error;
-    });
+    [...document.querySelectorAll('#winLayer .win-pro')].some(w=>w.querySelectorAll('details.hdx-setting-group').length===26),
+    null,{timeout:10000});
   const settingsWindowId=await page.evaluate(()=>{
-    const windows=[...document.querySelectorAll('#winLayer .win-pro')];
-    const found=windows.find(w=>w.querySelector('.set-section[data-key="D"]'));
-    return found?.id||null;
+    const win=[...document.querySelectorAll('#winLayer .win-pro')]
+      .find(w=>w.querySelectorAll('details.hdx-setting-group').length===26);
+    return win?.id||null;
   });
-  assert.ok(settingsWindowId,'The Settings shortcut must create the A–Z settings content inside a HalDo app window.');
+  assert.ok(settingsWindowId,'The Settings shortcut must open the real 26-category A–Z Settings window.');
   const settingsWindow=page.locator('#'+settingsWindowId);
-  await settingsWindow.waitFor({state:'visible',timeout:10000});
-  assert.equal(await settingsWindow.locator('.set-section').count(),26,
-    'The Settings shortcut must open the real 26-section A–Z Settings window.');
-  const displaySection=settingsWindow.locator('.set-section[data-key="D"]');
-  await displaySection.locator('.set-head').click();
-  const settingsDock=displaySection.locator('[data-set="Standard-Fensterposition"]');
+  const displayGroup=settingsWindow.locator('details.hdx-setting-group').filter({hasText:'D · Display & Anzeige'});
+  assert.equal(await displayGroup.count(),1,'Display & Anzeige must be one unique Settings group.');
+  if(!(await displayGroup.getAttribute('open')))await displayGroup.locator('summary').click();
+  const settingsDock=displayGroup.locator('[data-setting="D.Standard-Fensterposition"]');
   await settingsDock.waitFor({state:'visible'});
   assert.equal(await settingsDock.locator('option').count(),3);
-  await settingsDock.selectOption('left');
+  await settingsDock.selectOption({label:'Linker Seitenrand'});
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'left',
-    'The standard Settings app must apply left docking to the shared window manager.');
-  await settingsDock.selectOption('right');
+    'The active Settings Pro A-Z must apply left docking to the shared window manager.');
+  await settingsDock.selectOption({label:'Rechter Seitenrand'});
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right',
-    'The standard Settings app must apply right docking to the shared window manager.');
-  await settingsDock.selectOption('floating');
+    'The active Settings Pro A-Z must apply right docking to the shared window manager.');
+  await settingsDock.selectOption({label:'Frei schwebend'});
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
-  await displaySection.locator('[data-act-btn="App- und Fensterdesign"]').click();
+  await displayGroup.locator('[data-setting-action="D.App- und Fensterdesign öffnen"]').click();
   await page.locator('#haldo-display-overlay').waitFor({state:'visible'});
   assert.equal(await page.locator('#haldo-display-overlay [data-haldo-window-dock-choice]').count(),3,
-    'The complete Display & Design Studio must open from the Settings A–Z window.');
+    'The active Settings Pro A-Z must open the complete Display & Design Studio.');
   await page.keyboard.press('Escape');
-  pass('Die normale Einstellungen-App steuert den globalen Fensterstandard frei/links/rechts und öffnet von dort das vollständige App-/Fenster-Designstudio.');
+  pass('Die aktive Einstellungen Pro A–Z steuert den globalen Fensterstandard frei/links/rechts und öffnet das vollständige App-/Fenster-Designstudio.');
 
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience),null,{timeout:30000});
