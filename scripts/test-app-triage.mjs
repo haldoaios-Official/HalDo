@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const html = read('index.html');
 const center = read('HalDo/apps/system-center/haldo-system-center.js');
+const fitnessModule = read('HalDo/apps/fitness/haldo-fitness.js');
 const triage = JSON.parse(read('haldo-az-id-triage.json'));
 const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
@@ -86,7 +87,8 @@ for (const record of records) {
   assert.ok(record.name && record.finding && record.nextAction && record.launcher);
   assert.ok(allowedClasses.has(record.classification), 'Unknown implementation classification for ' + record.id);
   const source = record.sourceFile === 'index.html' ? html
-    : record.sourceFile === 'backup.js' ? read('backup.js') : null;
+    : record.sourceFile === 'backup.js' ? read('backup.js')
+    : record.sourceFile === 'HalDo/apps/fitness/haldo-fitness.js' ? fitnessModule : null;
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
   const markerPosition = source.indexOf(record.sourceMarker);
   assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
