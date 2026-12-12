@@ -386,8 +386,10 @@ const sourceSpaceRegions={
               <button class="hdx-btn" type="button" data-hdx-assistant-persona="cyborg">Cyborg</button>
               <button class="hdx-btn" type="button" data-hdx-assistant-persona="jarvis">Jarvis</button>
               <button class="hdx-btn" type="button" data-hdx-assistant-open-jarvis>Jarvis öffnen</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-listen>🎙️ Sprachbefehl</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-stop>Stopp</button>
             </div>
-            <p class="hdx-muted" data-hdx-assistant-status role="status" aria-live="polite">Prüfe beim Öffnen, welche gemeinsamen HalDo-Dienste verfügbar sind.</p>
+            <p class="hdx-muted" data-hdx-assistant-status role="status" aria-live="polite">Gemeinsame HalDo-Dienste werden geprüft.</p>
           </section>
           <section class="hdx-card" data-atlas-structure-tools hidden aria-label="Human-Atlas Einzelstrukturen">
             <h3>Einzelstrukturen im geladenen Organsystem</h3>
@@ -562,7 +564,19 @@ const sourceSpaceRegions={
         if(layerPanel)info.appendChild(layerPanel);
         if(structureTools)info.appendChild(structureTools);
         const assistantPanel=target.querySelector(':scope > [data-hdx-assistant-panel]');
-        if(assistantPanel)info.appendChild(assistantPanel);
+        if(assistantPanel){
+          info.appendChild(assistantPanel);
+          const assistantStatus=assistantPanel.querySelector('[data-hdx-assistant-status]');
+          const assistantCore=H.AssistantCore;
+          const snapshot=assistantCore&&typeof assistantCore.getSnapshot==='function'?assistantCore.getSnapshot():null;
+          const integrations=snapshot?.integrations||{};
+          const labels={voiceHub:'Voice Hub',jarvis:'Jarvis',livingAvatar:'Living Avatar',livingIdentity:'Living Identity',identityBridge:'Identity Bridge'};
+          const available=Object.keys(labels).filter(key=>integrations[key]).map(key=>labels[key]);
+          const missing=Object.keys(labels).filter(key=>!integrations[key]).map(key=>labels[key]);
+          if(assistantStatus){
+            assistantStatus.textContent='Verfügbar: '+(available.join(', ')||'keine gemeinsame Schnittstelle')+'. Nicht verfügbar: '+(missing.join(', ')||'keine')+'. KI-Backend: '+(snapshot?.backend||'Status unbekannt')+'.';
+          }
+        }
         layout.append(tools,stage,info);
         workspace.append(bar,layout);
         target.innerHTML='';
@@ -2119,6 +2133,20 @@ function fitCameraOnly(object){
           if(!core||typeof core.openJarvis!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore/Jarvis ist nicht verfügbar.';return;}
           const opened=core.openJarvis();
           if(status)status.textContent=opened===false?'Jarvis ist derzeit nicht verfügbar.':'Jarvis-Fenster wurde angefordert.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-listen')){
+          const core=H.AssistantCore;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(!core||typeof core.listen!=='function'){if(status)status.textContent='Gemeinsamer HalDo Voice Hub ist nicht verfügbar.';return;}
+          const started=core.listen();
+          if(status)status.textContent=started===false?'Sprachsteuerung konnte nicht gestartet werden.':'Sprachsteuerung angefordert. Das Mikrofon wird nur nach deinem Klick und mit Browserberechtigung aktiviert.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-stop')){
+          const stopped=H.VoiceHub&&typeof H.VoiceHub.stop==='function'?H.VoiceHub.stop():false;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(status)status.textContent=stopped===false?'Voice Hub konnte nicht gestoppt werden oder ist nicht verfügbar.':'Sprachsteuerung gestoppt.';
           return;
         }
         if(b.hasAttribute('data-hdx-assistant-ask')){
