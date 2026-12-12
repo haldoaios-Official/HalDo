@@ -14,7 +14,7 @@
   var STYLE_ID = "haldo-experience-system-styles-v1";
   var OVERLAY_ID = "haldo-display-overlay";
   var PREF_KEY = "haldo_experience_system_v1";
-  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy" };
+  var DEFAULTS = { style: "cosmos", density: "compact", windowFill: "roomy", windowDock: "floating" };
 
   var PRESETS = {
     cosmos: ["Kosmos Glass","🌌","Kosmisches Glas, klare Leuchtkanten und tiefe Ebenen."],
@@ -64,15 +64,17 @@
         if (item.style === "global" || Object.prototype.hasOwnProperty.call(PRESETS, item.style)) clean.style = item.style;
         if (item.density === "global" || item.density === "compact" || item.density === "comfortable") clean.density = item.density;
         if (item.windowFill === "global" || item.windowFill === "roomy" || item.windowFill === "balanced" || item.windowFill === "focus") clean.windowFill = item.windowFill;
+        if (item.windowDock === "global" || item.windowDock === "floating" || item.windowDock === "left" || item.windowDock === "right") clean.windowDock = item.windowDock;
         if (Object.keys(clean).length) cleanOverrides[key] = clean;
       });
       return {
         style: Object.prototype.hasOwnProperty.call(PRESETS, saved.style) ? saved.style : DEFAULTS.style,
         density: saved.density === "comfortable" ? "comfortable" : "compact",
         windowFill: saved.windowFill === "balanced" ? "balanced" : "roomy",
+        windowDock: saved.windowDock === "left" || saved.windowDock === "right" ? saved.windowDock : DEFAULTS.windowDock,
         appOverrides: cleanOverrides
       };
-    } catch (error) { return {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,appOverrides:{}}; }
+    } catch (error) { return {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,appOverrides:{}}; }
   }
   var settings = readPrefs();
 
@@ -106,7 +108,7 @@
       "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
       "#sidebar .side-item{min-height:42px;padding:9px 10px;border-radius:12px}#sidebar .side-item:hover,#sidebar .side-item:focus-visible{transform:none}",
       "#winLayer{position:fixed;inset:0;z-index:180;pointer-events:none}#winLayer .window,#winLayer .win-pro{max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px);border:1px solid var(--haldo-style-line);border-radius:var(--haldo-style-radius);background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);--accent:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text)}",
-      "#winLayer .window.active,#winLayer .win-pro.active{border-color:var(--haldo-style-accent);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow)}#winLayer .window .win-header,#winLayer .win-pro .win-header-pro{min-height:48px;padding:5px 8px;background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent));border-bottom:1px solid var(--haldo-style-line);gap:6px}",
+      "#winLayer .window.active,#winLayer .win-pro.active{border-color:var(--haldo-style-accent);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow)}#winLayer .window[data-haldo-dock-active=left],#winLayer .win-pro[data-haldo-dock-active=left]{border-left:3px solid var(--haldo-style-accent)}#winLayer .window[data-haldo-dock-active=right],#winLayer .win-pro[data-haldo-dock-active=right]{border-right:3px solid var(--haldo-style-accent)}#winLayer .window .win-header,#winLayer .win-pro .win-header-pro{min-height:48px;padding:5px 8px;background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent));border-bottom:1px solid var(--haldo-style-line);gap:6px}",
       "#winLayer .window .win-title,#winLayer .win-pro .win-title-pro{font-size:13px;letter-spacing:.01em;color:var(--haldo-style-text)}#winLayer .window .win-btn,#winLayer .win-pro .wc-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;cursor:pointer}",
       "#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{flex:1 1 auto;min-width:0;min-height:0;padding:clamp(10px,1.15vw,18px);overflow:auto;overscroll-behavior:contain;color:var(--haldo-style-text);--accent:var(--haldo-style-accent);--accent2:var(--haldo-style-accent);--accent3:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text);--text-dim:var(--haldo-style-muted);--text-mute:var(--haldo-style-muted);--glass:var(--haldo-style-surface);--glass2:var(--haldo-style-surface);--bg:var(--haldo-style-page)}",
       "#winLayer .window .win-body .card,#winLayer .win-pro .win-body-pro .card,#winLayer .window .win-body .hdx-card,#winLayer .win-pro .win-body-pro .hdx-card,#winLayer .window .win-body .hdp153-card,#winLayer .win-pro .win-body-pro .hdp153-card,#winLayer .window .win-body .hdp154-panel,#winLayer .win-pro .win-body-pro .hdp154-panel,#winLayer .window .win-body .hdp155-panel,#winLayer .win-pro .win-body-pro .hdp155-panel,#winLayer .window .win-body .hdp157-panel,#winLayer .win-pro .win-body-pro .hdp157-panel{border-radius:calc(var(--haldo-style-radius) - 3px)}",
@@ -204,7 +206,8 @@
       appId: normalizeAppKey(key),
       style: override.style && override.style !== "global" ? override.style : "global",
       density: override.density && override.density !== "global" ? override.density : "global",
-      windowFill: override.windowFill && override.windowFill !== "global" ? override.windowFill : "global"
+      windowFill: override.windowFill && override.windowFill !== "global" ? override.windowFill : "global",
+      windowDock: override.windowDock && override.windowDock !== "global" ? override.windowDock : "global"
     };
   }
   function saveAppSettings(key, partial) {
@@ -227,6 +230,11 @@
     if (Object.prototype.hasOwnProperty.call(partial,"windowFill")) {
       if (partial.windowFill === "global" || partial.windowFill === "") delete next.windowFill;
       else if (partial.windowFill === "roomy" || partial.windowFill === "balanced" || partial.windowFill === "focus") next.windowFill = partial.windowFill;
+      else return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(partial,"windowDock")) {
+      if (partial.windowDock === "global" || partial.windowDock === "") delete next.windowDock;
+      else if (partial.windowDock === "floating" || partial.windowDock === "left" || partial.windowDock === "right") next.windowDock = partial.windowDock;
       else return false;
     }
     if (Object.keys(next).length) settings.appOverrides[key] = next;
@@ -283,6 +291,9 @@
     else delete win.dataset.haldoAppDensity;
     if (override.windowFill && override.windowFill !== "global") win.dataset.haldoAppWindowFill = override.windowFill;
     else delete win.dataset.haldoAppWindowFill;
+    if (override.windowDock && override.windowDock !== "global") win.dataset.haldoAppWindowDock = override.windowDock;
+    else delete win.dataset.haldoAppWindowDock;
+    win.dataset.haldoWindowDock = override.windowDock && override.windowDock !== "global" ? override.windowDock : settings.windowDock;
     return key;
   }
   function refreshAppWindows(key) {
@@ -304,13 +315,14 @@
       '<label for="' + fieldPrefix + '-style">Oberflächenstil</label><select id="' + fieldPrefix + '-style" aria-label="Oberflächenstil dieser App" data-hde-app-setting="style">' + styleOptions + '</select>' +
       '<label for="' + fieldPrefix + '-density">Abstände und Dichte</label><select id="' + fieldPrefix + '-density" aria-label="Abstände und Dichte dieser App" data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
       '<label for="' + fieldPrefix + '-window-fill">Fenstergröße</label><select id="' + fieldPrefix + '-window-fill" aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
+      '<label for="' + fieldPrefix + '-window-dock">Fensterposition</label><select id="' + fieldPrefix + '-window-dock" aria-label="Fensterposition dieser App" data-hde-app-setting="windowDock"><option value="global">Systemstandard übernehmen</option><option value="floating">Frei schwebend</option><option value="left">Am linken Rand andocken</option><option value="right">Am rechten Rand andocken</option></select>' +
       '<div class="hde-app-settings-actions"><button type="button" data-hde-app-reset>Zurücksetzen</button><button type="button" data-hde-app-close>Schließen</button></div></aside>';
   }
   function syncAppSettingsPanel(win) {
     var panel = win && win.querySelector("[data-hde-app-settings-panel]");
     if (!panel) return;
     var values = getAppSettings(win.dataset.haldoAppKey);
-    ["style","density","windowFill"].forEach(function (name) {
+    ["style","density","windowFill","windowDock"].forEach(function (name) {
       var select = panel.querySelector('[data-hde-app-setting="' + name + '"]');
       if (select) select.value = values[name];
     });
@@ -373,6 +385,7 @@
   function applySettings() {
     document.body.dataset.haldoStyle = settings.style;
     document.body.dataset.haldoDensity = settings.density;
+    document.body.dataset.haldoWindowDock = settings.windowDock;
     document.documentElement.style.setProperty("--haldo-window-fill", settings.windowFill === "balanced" ? "0.76" : "0.88");
     var layer = document.getElementById("winLayer");
     if (layer) layer.querySelectorAll(".window,.win-pro").forEach(applyWindowSettings);
@@ -384,6 +397,7 @@
     panel.querySelectorAll("[data-haldo-style-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-style-choice") === settings.style)); });
     panel.querySelectorAll("[data-haldo-density-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-density-choice") === settings.density)); });
     panel.querySelectorAll("[data-haldo-window-fill-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-window-fill-choice") === settings.windowFill)); });
+    panel.querySelectorAll("[data-haldo-window-dock-choice]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-haldo-window-dock-choice") === settings.windowDock)); });
   }
   function setStyle(id) {
     if (!Object.prototype.hasOwnProperty.call(PRESETS, id)) return false;
@@ -396,6 +410,13 @@
   function setWindowFill(id) {
     if (id !== "roomy" && id !== "balanced") return false;
     settings.windowFill = id; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return true;
+  }
+  function setWindowDock(id) {
+    if (id !== "floating" && id !== "left" && id !== "right") return false;
+    settings.windowDock = id;
+    if (!savePrefs()) return false;
+    applySettings(); updatePanelSelection(); reflowWindows();
+    return true;
   }
 
   function ensurePanel() {
@@ -433,6 +454,10 @@
       + '<div class="hde-choice-row" style="margin-top:8px">'
       + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="roomy" aria-pressed="' + String(settings.windowFill === "roomy") + '">Große App-Fenster</button>'
       + '<button type="button" class="hde-choice" data-haldo-window-fill-choice="balanced" aria-pressed="' + String(settings.windowFill === "balanced") + '">Ausgewogene Fenster</button></div></div>'
+      + '<div class="hde-section"><h3>🧭 Fensterpositionen</h3><div class="hde-choice-row">'
+      + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="floating" aria-pressed="' + String(settings.windowDock === "floating") + '">Frei schwebend</button>'
+      + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="left" aria-pressed="' + String(settings.windowDock === "left") + '">Linker Rand</button>'
+      + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="right" aria-pressed="' + String(settings.windowDock === "right") + '">Rechter Rand</button></div><p class="hde-note">Auf schmalen Displays wird automatisch die volle Arbeitsbreite genutzt.</p></div>'
       + '<div class="hde-section"><h3>🤖 Lebendige HalDo-Identität</h3><p class="hde-note" style="margin-bottom:9px">Dein unverändertes Originalporträt <strong>logo.png</strong> bleibt die gemeinsame Foto-Identität. Öffne dieselbe HalDo-Living-Avatar- und Voice-Hub-Engine in verschiedenen Rollen.</p>'
       + '<div class="hde-persona-grid">' + ROLES.map(roleCard).join("") + '</div></div>'
       + '<div class="hde-footer"><span class="hde-note">Fenster passen sich an den sichtbaren Arbeitsbereich an. Einstellungen werden lokal gespeichert, soweit der Browser-Speicher verfügbar ist.</span>'
@@ -461,8 +486,10 @@
     if (density) { setDensity(density); return; }
     var fill = button.getAttribute("data-haldo-window-fill-choice");
     if (fill) { setWindowFill(fill); return; }
+    var dock = button.getAttribute("data-haldo-window-dock-choice");
+    if (dock) { setWindowDock(dock); return; }
     if (button.hasAttribute("data-haldo-display-reset")) {
-      settings = {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,appOverrides:{}}; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
+      settings = {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,appOverrides:{}}; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
     }
     var persona = button.getAttribute("data-haldo-persona-choice");
     if (persona) {
@@ -564,11 +591,21 @@
     var rect = win.getBoundingClientRect();
     var override = getAppOverride(appKeyForWindow(win));
     var appFill = override.windowFill && override.windowFill !== "global" ? override.windowFill : settings.windowFill;
+    var appDock = override.windowDock && override.windowDock !== "global" ? override.windowDock : settings.windowDock;
     var fill = appFill === "balanced" ? 0.76 : 0.88;
     var mobile = area.width < 680;
     var tablet = area.width >= 680 && area.width < 980;
+    var docked = !maximized && !mobile && !tablet && (appDock === "left" || appDock === "right");
     var width, height, left, top;
-    if (maximized || appFill === "focus" || mobile || tablet) {
+    if (maximized || mobile || tablet) {
+      width = availableWidth; height = availableHeight; left = area.left + 8; top = area.top;
+    } else if (docked) {
+      width = Math.min(availableWidth, Math.max(320, Math.min(560, Math.round(area.workWidth * 0.42))));
+      height = availableHeight;
+      left = appDock === "left" ? area.left + 8 : area.left + area.workWidth - width - 8;
+      top = area.top;
+      win.dataset.haldoDockActive = appDock;
+    } else if (appFill === "focus") {
       width = availableWidth; height = availableHeight; left = area.left + 8; top = area.top;
     } else {
       width = Math.min(availableWidth, Math.max(rect.width || 540, 520));
@@ -576,6 +613,7 @@
       left = area.left + Math.max(8, (area.workWidth - width) / 2);
       top = area.top + Math.max(0, (availableHeight - height) / 2);
     }
+    if (!docked) delete win.dataset.haldoDockActive;
     setRect(win, { left: left, top: top, width: width, height: height });
     if (maximized) win.dataset.haldoMaximized = "true";
     else {
@@ -807,8 +845,8 @@
   }
 
   var API = {
-    version: "1.1.0", open: openPanel, close: closePanel, setStyle: setStyle,
-    setDensity: setDensity, setWindowFill: setWindowFill,
+    version: "1.2.0", open: openPanel, close: closePanel, setStyle: setStyle,
+    setDensity: setDensity, setWindowFill: setWindowFill, setWindowDock: setWindowDock,
     getSettings: function () { return Object.assign({}, settings, {appOverrides:Object.assign({},settings.appOverrides)}); },
     getAppSettings: getAppSettings,
     setAppSettings: saveAppSettings,
