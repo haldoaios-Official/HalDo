@@ -446,7 +446,7 @@ try {
   assert.match(await fetalAtlasLink.getAttribute('rel')||'',/noopener/);
   assert.match(await fetalAtlasLink.getAttribute('rel')||'',/noreferrer/);
   const pregnancyBoundary=root.locator('[data-pregnancy-source-boundary]');
-  assert.match(await pregnancyBoundary.innerText(),/HDBR-Fetalstadien.*CC BY-NC-SA 4\.0.*kein vollständiges schwangeres Körpermodell.*keine integrierte Fetus-Geometrie/s);
+  assert.match(await pregnancyBoundary.innerText(),/HDBR-Fetalstadien.*CC BY-NC-SA 4\.0.*Kein vollständiges schwangeres Körpermodell.*keine integrierte Fetus-Geometrie/s);
   const nciManualLink=root.locator('[data-nci-pregnant-phantom-link]');
   const nciPortalLink=root.locator('[data-nci-pregnant-portal-link]');
   assert.equal(await nciManualLink.count(),1,'The pregnancy workspace must disclose the NCI pregnant reference library.');
