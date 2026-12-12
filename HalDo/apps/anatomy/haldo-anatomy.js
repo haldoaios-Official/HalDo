@@ -2242,7 +2242,7 @@ function fitCameraOnly(object){
         if(b.hasAttribute('data-hdx-open-skeleton')){
           cleanupViewer();
           if(H.AnatomySkeleton&&typeof H.AnatomySkeleton.open==='function')H.AnatomySkeleton.open(root);
-          else if(H.Notify)H.Notify('Der Skelett-Arbeitsplatz ist derzeit nicht verfügbar.','error');
+          else if(H.Toast&&typeof H.Toast.show==='function')H.Toast.show('Der Skelett-Arbeitsplatz ist derzeit nicht verfügbar.',3200,'error');
           return;
         }
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
