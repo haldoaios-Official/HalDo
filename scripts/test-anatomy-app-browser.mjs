@@ -450,7 +450,7 @@ try {
     'The male source coverage must list all 15 manifest systems.');
   const maleCoverageSummary=await root.locator('[data-atlas-coverage-summary]').innerText();
   assert.match(maleCoverageSummary,/2\.234 Quell-Meshes/);
-  const maleSkeletalCoverage=maleCoverageRows.filter({has:root.locator('[data-atlas-coverage-system="skeletal"]')});
+  const maleSkeletalCoverage=root.locator('[data-atlas-coverage-row][data-atlas-coverage-system="skeletal"]');
   assert.equal(await maleSkeletalCoverage.count(),1);
   assert.equal(await maleSkeletalCoverage.getAttribute('data-source-count'),'296');
   assert.equal(await maleSkeletalCoverage.getAttribute('data-state'),'manifest',
@@ -464,7 +464,7 @@ try {
     'The female source coverage must include all 18 provenance-separated groups.');
   const femaleCoverageSummary=await root.locator('[data-atlas-coverage-summary]').innerText();
   assert.match(femaleCoverageSummary,/1\.220 Quell-Meshes/);
-  const pregnancyCoverage=femaleCoverageRows.filter({has:root.locator('[data-atlas-coverage-system="pregnancy"]')});
+  const pregnancyCoverage=root.locator('[data-atlas-coverage-row][data-atlas-coverage-system="pregnancy"]');
   assert.equal(await pregnancyCoverage.count(),1);
   assert.equal(await pregnancyCoverage.getAttribute('data-source-count'),'8');
   assert.equal(await pregnancyCoverage.getAttribute('data-state'),'manifest',
