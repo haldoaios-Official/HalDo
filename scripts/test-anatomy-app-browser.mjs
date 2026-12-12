@@ -439,6 +439,38 @@ try {
     'Human-Atlas layers must expose system, pastel, contrast and neutral display palettes.');
   assert.equal(await root.locator('[data-human-atlas-load-pregnancy]').count(),1,
     'The separate optional pregnancy source-group action must remain visible.');
+  const coverageButton=root.locator('[data-human-atlas-coverage]');
+  assert.equal(await coverageButton.count(),1,
+    'The Human-Atlas workspace must expose a source-backed system-coverage inspection.');
+  await coverageButton.click();
+  await page.waitForFunction(()=>document.querySelectorAll('.hdx-root [data-atlas-coverage-row]').length===15,
+    null,{timeout:30000});
+  const maleCoverageRows=root.locator('[data-atlas-coverage-row]');
+  assert.equal(await maleCoverageRows.count(),15,
+    'The male source coverage must list all 15 manifest systems.');
+  const maleCoverageSummary=await root.locator('[data-atlas-coverage-summary]').innerText();
+  assert.match(maleCoverageSummary,/2\.234 Quell-Meshes/);
+  const maleSkeletalCoverage=maleCoverageRows.filter({has:root.locator('[data-atlas-coverage-system="skeletal"]')});
+  assert.equal(await maleSkeletalCoverage.count(),1);
+  assert.equal(await maleSkeletalCoverage.getAttribute('data-source-count'),'296');
+  assert.equal(await maleSkeletalCoverage.getAttribute('data-state'),'manifest',
+    'Manifest membership must not be reported as loaded geometry before the 3D system is built.');
+  await root.locator('[data-human-atlas-edition]').selectOption('female');
+  await coverageButton.click();
+  await page.waitForFunction(()=>document.querySelectorAll('.hdx-root [data-atlas-coverage-row]').length===18,
+    null,{timeout:30000});
+  const femaleCoverageRows=root.locator('[data-atlas-coverage-row]');
+  assert.equal(await femaleCoverageRows.count(),18,
+    'The female source coverage must include all 18 provenance-separated groups.');
+  const femaleCoverageSummary=await root.locator('[data-atlas-coverage-summary]').innerText();
+  assert.match(femaleCoverageSummary,/1\.220 Quell-Meshes/);
+  const pregnancyCoverage=femaleCoverageRows.filter({has:root.locator('[data-atlas-coverage-system="pregnancy"]')});
+  assert.equal(await pregnancyCoverage.count(),1);
+  assert.equal(await pregnancyCoverage.getAttribute('data-source-count'),'8');
+  assert.equal(await pregnancyCoverage.getAttribute('data-state'),'manifest',
+    'The optional pregnancy source group must be identified as manifest-only until separately loaded.');
+  console.log('PASS Source coverage matrix: all 15 male systems / 2,234 parts and 18 female provenance groups / 1,220 parts; manifest-only status is not misreported as loaded geometry.');
+
   const pediatricProfiles=['neonate','infant','toddler','child'];
   for(const profile of pediatricProfiles){
     const button=root.locator('[data-human-atlas-profile-preview="'+profile+'"]');
