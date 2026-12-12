@@ -10,6 +10,7 @@ const aiBridge = readFileSync(new URL('../HalDo/apps/device-hub/haldo-ai-device-
 const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js', import.meta.url), 'utf8');
 const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8');
 const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
+const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -118,7 +119,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness'
 ];
 assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
   'The existing API Tester handler must be registered exactly through the final live Registry extension.');
@@ -130,7 +131,7 @@ for (const id of moduleCategoryAssignments) {
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
-    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : html;
+    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
@@ -164,6 +165,9 @@ assert.ok(html.includes('./HalDo/apps/device-hub/haldo-ai-device-bridge.js'), 'T
 assert.ok(html.includes('./HalDo/apps/car-kitt/haldo-car-kitt.js'), 'The main shell must load K.I.T.T. separately');
 assert.ok(html.includes('./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js'), 'The main shell must load the security camera app separately');
 assert.ok(html.includes('./HalDo/apps/gallery/haldo-gallery.js'), 'The main shell must load the standalone Gallery module');
+assert.ok(html.includes('./HalDo/apps/fitness/haldo-fitness.js'), 'The main shell must load the canonical Fitness module');
+assert.match(fitness, /H\.Fitness\s*=\s*\{/,'Fitness must expose its canonical app API');
+assert.match(fitness, /legacy-fitness-v1/,'Fitness must retain legacy migration provenance');
 assert.match(gallery, /window\.indexedDB\.open/, 'Gallery must use persistent IndexedDB storage');
 assert.match(gallery, /function validateBlob/, 'Gallery must validate actual image signatures');
 assert.match(gallery, /camera-legacy-migration/, 'Gallery must migrate legacy HalDo Camera images');
