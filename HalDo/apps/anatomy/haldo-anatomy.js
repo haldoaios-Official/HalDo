@@ -325,6 +325,8 @@ const sourceSpaceRegions={
               <p class="hdx-muted">„Quellmanifest vorhanden“ bedeutet nicht, dass die Struktur bereits im 3D-Viewer geladen, vollständig oder fachlich freigegeben ist. Meshes werden beim separaten Systemladen chunkweise per SHA-256 geprüft.</p>
             </div>
             <button class="hdx-btn" type="button" data-human-atlas-load-pregnancy>Schwangerschafts-Quellgruppe laden · 8 Meshes</button>
+            <a class="hdx-btn" data-fetal-atlas-link href="https://hdbratlas.org/fetal-stages.html" target="_blank" rel="noopener noreferrer">Externer HDBR-Fetalatlas öffnen</a>
+            <p class="hdx-muted" data-pregnancy-source-boundary>HDBR-Fetalstadien: externes Embryo-/Fetal-Lernmaterial unter CC BY-NC-SA 4.0, Modelldaten nur nach Anfrage. Kein vollständiges schwangeres Körpermodell, keine integrierte Fetus-Geometrie und keine Freigabe zur Übernahme in HalDo.</p>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="neonate">👶 Neugeborene · Lernzugriff</button>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="infant">🍼 Baby / Säugling · Lernzugriff</button>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="toddler">🧒 Kleinkinder · Lernzugriff</button>
