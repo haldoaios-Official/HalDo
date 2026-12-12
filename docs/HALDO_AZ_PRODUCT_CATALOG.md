@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 11.12.2026 · aktuelle Registry-Nachführung  
+**Stand:** 12.12.2026 · aktuelle Registry-Nachführung  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -34,17 +34,17 @@ Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.ht
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **20** | 19 Modul-Erweiterungen plus der bedingt registrierte vorhandene API-Tester-Handler |
-| Laufzeit-Registry gesamt | **92** | 72 Basis-IDs + 20 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 92 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **21** | 19 Modul-Erweiterungen plus der bedingt registrierte vorhandene API-Tester-Handler |
+| Laufzeit-Registry gesamt | **93** | 72 Basis-IDs + 20 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 92 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
 | Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **92** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **42** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Registrierte Apps mit Kategorie | **93** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **41** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
 | Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 92 Registry-Apps sind nicht 92 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 42 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 93 Registry-Apps sind nicht 92 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 41 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -53,7 +53,7 @@ Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.ht
 | A | HalDo AI & Assistant | 17 | 5 | 1 |
 | B | HalDo Bildung | 39 | 8 | 0 |
 | C | HalDo Fahrschule | 22 | 4 | 0 |
-| D | HalDo Gesundheit | 24 | 4 | 7 |
+| D | HalDo Gesundheit | 24 | 5 | 6 |
 | E | HalDo Arbeit | 18 | 0 | 8 |
 | F | HalDo Finanzen | 13 | 3 | 4 |
 | G | HalDo Zuhause & Familie | 13 | 4 | 0 |
@@ -115,9 +115,9 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Dokumente, Datenbank-Verwaltung, Datenanalyse, Diktat, Druck-/PDF-Center
 
-**Aktuell registriert (4):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), HalDo 3D Anatomie Pro Max Professionell (`anatomy`)
+**Aktuell registriert (5):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), HalDo 3D Anatomie Pro Max Professionell (`anatomy`), HalDo Fitness Pro (`fitness`)
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Fitness (`fitness`), Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (6):** Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
 
 **Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
 
@@ -922,3 +922,8 @@ PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/
 **Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
+
+
+## Aktualisierung 12.12.2026 – Fitness-Registry-Kandidat
+
+Das kanonische Fitness-Modul `HalDo/apps/fitness/haldo-fitness.js` registriert die stabile ID `fitness` dynamisch. Im Integrationskandidaten ist Fitness deshalb in D als registrierte App aufgeführt und nicht mehr als offener Planverweis. Der aktualisierte Snapshot umfasst 93 Runtime-Apps, 134 eindeutige A–Z-Zuordnungen, 41 offene Plan-IDs und 241 noch unbenannte Sollplätze. Die Registry-Aufnahme ist keine vollständige Funktionsfreigabe: Die neun App-Release-Gates bleiben bis zu erfolgreichen, app-spezifischen Nachweisen offen.
