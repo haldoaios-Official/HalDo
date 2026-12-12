@@ -94,7 +94,7 @@ Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit un
 
 ## Verifizierter gemeinsamer Fenster-/Docking-Nachweis (12.12.2026)
 
-Der GitHub-Actions-Lauf [48964654712 – Validate HalDo Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/48964654712) wurde erfolgreich abgeschlossen. Die Experience-Regression meldet **18/18 Browserchecks bestanden**. Darin enthalten sind:
+Der GitHub-Actions-Lauf [48971693092 – Validate HalDo Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/48971693092) wurde erfolgreich abgeschlossen. Die Experience-Regression meldet **19/19 Browserchecks bestanden**. Ein zusätzlicher Test bestätigt, dass die A–Z-Einstellung „App- und Fensterdesign öffnen“ die deklarierte Aktions-ID `layout` aufruft und das Display Studio tatsächlich öffnet. Damit ist auch die zuvor fehlerhafte Zuordnung zwischen sichtbarem Einstellungsnamen und Aktionscode korrigiert. Darin enthalten sind:
 
 - globale Wahl zwischen frei schwebend, linker und rechter Seitenandockung;
 - unabhängige App-Overrides und Wiederherstellung derselben Einstellung beim erneuten Öffnen;
@@ -102,4 +102,4 @@ Der GitHub-Actions-Lauf [48964654712 – Validate HalDo Experience System](https
 - Schutz der linken Navigationsleiste, Vollbreiten-Fallback bei schmalen Viewports, Rücksetzen auf den Systemstandard und Fortbestand der bisherigen Fenster-Maximierung/Resize-Griffe;
 - Chat-Nachrichtenversand, Avatar-/Originalbildanzeige und keine ungefangenen Browserfehler.
 
-Im selben erfolgreichen Workflow wurden außerdem **3/3** Form-Feld-Barrierefreiheitschecks, **31/31** echte App-Formular-/Mobilprüfungen und **5/5** native Chromium-Autofill-Prüfungen bestanden. Die neue Fensterpositionsauswahl ist damit auf beiden Fenstertypen geprüft; diese Prüfung ersetzt keine app-spezifische Prüfung der internen Arbeitsbereiche jeder einzelnen Anwendung.
+Im selben erfolgreichen Workflow wurden außerdem **3/3** Form-Feld-Barrierefreiheitschecks, **31/31** echte App-Formular-/Mobilprüfungen und **5/5** native Chromium-Autofill-Prüfungen bestanden. Die Fensterpositionsauswahl und die A–Z-Aktionsweiterleitung sind damit geprüft; diese Prüfung ersetzt keine app-spezifische Prüfung der internen Arbeitsbereiche jeder einzelnen Anwendung.
