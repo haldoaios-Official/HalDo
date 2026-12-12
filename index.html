@@ -10862,7 +10862,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const title=root&&root.querySelector('[data-avatar-persona-label]');
       if(title)title.textContent=config.label;
       const description=root&&root.querySelector('[data-avatar-persona-description]');
-      if(description)description.textContent='Persönliches Originalporträt geladen · '+config.short+' · 2D-Bewegung';
+      if(description){const selected=H.PersonalPhotoLibrary&&H.PersonalPhotoLibrary.getSelected();description.textContent=(selected?selected.label:'Persönliches Originalporträt')+' geladen · '+config.short+' · 2D-Bewegung';}
       if(root)root.querySelectorAll('[data-avatar-persona-choice]').forEach(button=>{
         const selected=button.getAttribute('data-avatar-persona-choice')===persona;
         button.setAttribute('aria-pressed',String(selected));
@@ -10945,18 +10945,26 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const item=PERSONAS[key];
         return '<button type="button" class="hdx-btn '+(persona===key?'primary':'')+'" data-avatar-persona-choice="'+key+'" aria-pressed="'+(persona===key)+'">'+esc(item.short)+'</button>';
       }).join('');
+      const photoLibrary=H.PersonalPhotoLibrary;
+      const selectedPhoto=photoLibrary?photoLibrary.getSelected():{id:'logo',label:'HalDo Logo-Porträt',alt:'HalDo Logo mit Originalporträt',src:'logo.png'};
+      const photoOptions=photoLibrary?photoLibrary.list().map(item=>
+        '<button type="button" class="hdx-btn hdx-avatar-photo-choice" data-avatar-photo-choice="'+esc(item.id)+'" aria-label="'+esc(item.label)+' auswählen" aria-pressed="'+(selectedPhoto.id===item.id)+'" style="display:flex;align-items:center;gap:7px;min-height:44px;padding:5px 8px">'+
+          '<img data-photo-thumbnail="'+esc(item.id)+'" src="'+esc(item.src)+'" alt="" loading="lazy" decoding="async" style="width:32px;height:40px;object-fit:cover;border-radius:7px;display:block">'+
+          '<span>'+esc(item.label)+'</span></button>'
+      ).join(''):'<span class="hdx-muted">Die persönliche Foto-Bibliothek ist nicht verfügbar; logo.png bleibt aktiv.</span>';
       const languages=[['de-DE','Deutsch'],['en-US','English'],['tr-TR','Türkçe'],['ku-TR','Kurmancî (falls verfügbar)'],['ar-SA','العربية'],['fa-IR','فارسی'],['fr-FR','Français'],['es-ES','Español'],['it-IT','Italiano'],['ru-RU','Русский']];
       const languageOptions=languages.map(item=>'<option value="'+item[0]+'" '+(p.language===item[0]?'selected':'')+'>'+item[1]+'</option>').join('');
       root.innerHTML='<div class="hdx-root" data-avatar-persona-root>'+
         '<div class="hdx-banner hdx-spread"><div><strong data-avatar-persona-label>'+esc(PERSONAS[persona].label)+'</strong><div class="hdx-muted">Persönliche HalDo-Identität · Stimme · Sprache · sichere App-Aktionen</div></div><span class="hdx-status" data-avatar-state>Bereit</span></div>'+
         '<div class="hdx-avatar-stage" data-avatar-stage data-avatar-persona="'+esc(persona)+'" data-avatar-state="idle">'+
           '<div class="hdx-holo-ring"></div><div class="hdx-holo-ring r2"></div><div class="hdx-holo-ring r3"></div>'+
-          '<div class="hdx-personal-photo-frame" data-avatar-photo-frame><img class="hdx-personal-photo" data-avatar-photo src="logo.png" alt="Persönliches HalDo-Originalporträt" loading="eager" decoding="async"><span class="hdx-photo-light" aria-hidden="true"></span></div>'+
+          '<div class="hdx-personal-photo-frame" data-avatar-photo-frame><img class="hdx-personal-photo" data-avatar-photo data-personal-photo src="'+esc(selectedPhoto.src)+'" alt="'+esc(selectedPhoto.alt)+'" loading="eager" decoding="async"><span class="hdx-photo-light" aria-hidden="true"></span></div>'+
           '<div class="hdx-photo-speech-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
-          '<div class="hdx-photo-identity-caption" data-avatar-persona-description>Persönliches Originalporträt · '+esc(PERSONAS[persona].short)+' · 2D-Bewegung</div>'+
+          '<div class="hdx-photo-identity-caption" data-avatar-persona-description>'+esc(selectedPhoto.label)+' · '+esc(PERSONAS[persona].short)+' · 2D-Bewegung</div>'+
         '</div>'+
+        '<div class="hdx-row hdx-avatar-photo-options" role="group" aria-label="Persönliches Originalfoto auswählen" style="flex-wrap:wrap">'+photoOptions+'</div>'+
         '<div class="hdx-row hdx-avatar-persona-options" role="group" aria-label="HalDo persönliche Identität auswählen">'+options+'</div>'+
-        '<div class="hdx-muted">Alle Rollen verwenden aktuell dasselbe unveränderte Porträt aus <code>logo.png</code> mit unterschiedlichen Licht- und Farbprofilen. Eigenständige fotorealistische Android-/Roboterbilder, 3D-Körper, Gesichtsrigger und präziser Lippen-Sync sind noch nicht integriert.</div>'+
+        '<div class="hdx-muted">Vier freigegebene persönliche Originalansichten werden zentral und lokal auswählbar verwendet. Die sechs Rollen ändern Licht- und Farbprofile; eigenständige 3D-Körper, Gesichtsrigger und präziser Lippen-Sync sind noch nicht integriert. <code>logo.png</code> bleibt unverändert als Rückfallbild erhalten.</div>'+
         '<div class="hdx-row"><button class="hdx-btn" data-avatar-listen>🎤 Zuhören</button><button class="hdx-btn" data-avatar-stop>⏹ Stop</button></div>'+
         '<div class="hdx-card"><div class="hdx-muted">HalDo-Antwort</div><div data-avatar-reply aria-live="polite" style="padding:10px 0">Hallo! Ich bin HalDo. Sage mir, welche unterstützte App ich öffnen soll, oder verbinde einen sicheren AI-Backend-Endpunkt für freie KI-Antworten.</div><div class="hdx-compose"><input class="hdx-field" data-avatar-input placeholder="Schreibe oder sprich mit HalDo …"><button class="hdx-btn primary" data-avatar-send>➤</button></div></div>'+
         '<details class="hdx-setting-group"><summary>Stimme und Verbindung</summary><div style="padding:10px"><label class="hdx-label">Sprache</label><select class="hdx-field" data-avatar-lang>'+languageOptions+'</select>'+
@@ -10972,13 +10980,14 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         voiceSelect.innerHTML='<option value="">Standardstimme</option>'+voices.map(v=>'<option value="'+esc(v.voiceURI)+'" '+(v.voiceURI===p.voiceURI?'selected':'')+'>'+esc(v.name)+' ('+esc(v.lang)+')</option>').join('');
       };
       const photo=root.querySelector('[data-avatar-photo]');
+      if(photoLibrary)photoLibrary.sync(root);
       photo?.addEventListener('load',()=>{
         const description=root.querySelector('[data-avatar-persona-description]');
-        if(description)description.textContent='Persönliches Originalporträt geladen · '+PERSONAS[persona].short+' · 2D-Bewegung';
+        if(description){const selected=H.PersonalPhotoLibrary&&H.PersonalPhotoLibrary.getSelected();description.textContent=(selected?selected.label:'Persönliches Originalporträt')+' geladen · '+PERSONAS[persona].short+' · 2D-Bewegung';}
       });
       photo?.addEventListener('error',()=>{
         const description=root.querySelector('[data-avatar-persona-description]');
-        if(description)description.textContent='Das Originalporträt logo.png konnte nicht geladen werden.';
+        if(description)description.textContent=photo.dataset.personalPhotoFallback==='1'?'Originalfoto nicht verfügbar – logo.png wird als Rückfallbild verwendet.':'Das persönliche Originalfoto konnte nicht geladen werden.';
         setState('error');
       });
       if('speechSynthesis'in window){
@@ -10989,6 +10998,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       applyPersona(root,persona,false);
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
+        if(b.dataset.avatarPhotoChoice){
+          const selected=photoLibrary&&photoLibrary.select(b.dataset.avatarPhotoChoice);
+          if(!selected){toast('Dieses persönliche Foto ist nicht verfügbar.','warning');return;}
+          const description=root.querySelector('[data-avatar-persona-description]');
+          if(description)description.textContent=selected.label+' geladen · '+PERSONAS[persona].short+' · 2D-Bewegung';
+          return;
+        }
         if(b.dataset.avatarPersonaChoice){applyPersona(root,b.dataset.avatarPersonaChoice,true);return;}
         if(b.hasAttribute('data-avatar-listen')){startListening(root);return;}
         if(b.hasAttribute('data-avatar-stop')){
@@ -13944,11 +13960,13 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 <!-- ENDE HALDO v160 SYSTEM DIAGNOSTICS -->
 
 
+<!-- HALDO PERSONAL PHOTO LIBRARY · shared local-only selected profile -->
+<script src="./js/haldo-personal-photo-library.js"></script>
 <!-- HALDO AI OS PRO MAX — v161: Universal Welcome Experience -->
 <style id="haldo-v161-global-welcome-styles">
 :root{--haldo-gold:#f8d77b;--haldo-gold-strong:#ffe9a6}
 .window .win-header{background:linear-gradient(105deg,rgba(9,26,50,.97),rgba(28,22,48,.94),rgba(64,42,19,.35));border-bottom:1px solid rgba(248,215,123,.28)}
-.window .win-header:before{content:"";display:block;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background-image:url("logo.png");background-position:50% 24%;background-size:cover;border:1px solid rgba(248,215,123,.7);box-shadow:0 0 16px rgba(248,215,123,.32)}
+.window .win-header:before{content:"";display:block;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background-image:var(--haldo-personal-photo-image,url("logo.png"));background-position:50% 24%;background-size:cover;border:1px solid rgba(248,215,123,.7);box-shadow:0 0 16px rgba(248,215,123,.32)}
 .window .win-title{color:#fff2c7;text-shadow:0 0 12px rgba(248,215,123,.2);font-weight:750;letter-spacing:.15px}
 .window .win-body{background-image:linear-gradient(145deg,rgba(4,12,28,.20),rgba(16,12,31,.24))}
 .window .win-body .panel,.window .win-body .card,.window .win-body .hdp153-card,.window .win-body .hdp156-card,.window .win-body .hdp157-panel{border-radius:17px;box-shadow:0 9px 26px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.035)}
@@ -14018,7 +14036,7 @@ function readPersona(){
 try{var value=localStorage.getItem('haldo_welcome_persona');return PERSONAS.some(function(item){return item.id===value;})?value:'ai';}catch(error){return 'ai';}
 }
 function personaMarkup(){
-return '<div class="h161-personas" role="group" aria-label="HalDo Begrüßungsfigur auswählen">'+PERSONAS.map(function(item){return '<button class="h161-persona" type="button" data-haldo-persona-choice="'+item.id+'" aria-pressed="false">'+esc(item.label)+'</button>';}).join('')+'</div><p class="h161-persona-note">Auswahl der Begrüßungsrolle. Die aktuelle Darstellung nutzt dein vorhandenes logo.png mit visuellen Farbvarianten; eigenständige fotorealistische 3D-Figuren und sprechende Avatare sind noch nicht integriert.</p>';
+return '<div class="h161-personas" role="group" aria-label="HalDo Begrüßungsfigur auswählen">'+PERSONAS.map(function(item){return '<button class="h161-persona" type="button" data-haldo-persona-choice="'+item.id+'" aria-pressed="false">'+esc(item.label)+'</button>';}).join('')+'</div><p class="h161-persona-note">Auswahl der Begrüßungsrolle. Die Begrüßung verwendet dein aktuell gewähltes persönliches Originalfoto; goldene Flügel und Pfauenfeder-Motiv sind künstlerische HalDo-Gestaltung. Vollständige 3D-Figuren mit Gesichtsrigger und Lippen-Sync sind noch nicht integriert.</p>';
 }
 function applyPersona(root,id){
 if(!PERSONAS.some(function(item){return item.id===id;}))id='ai';
@@ -14044,14 +14062,16 @@ return '<svg class="h161-wings" viewBox="0 0 1000 420" role="presentation" aria-
 }
 function showWelcome(app,onEnter){
 var existing=document.getElementById(OVERLAY_ID);if(existing)existing.remove();
+var welcomePhoto=H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.getSelected==='function'?H.PersonalPhotoLibrary.getSelected():{src:'logo.png',alt:'HalDo Logo mit Porträt'};
 var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'HalDo AI OS Pro Max';
 var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
 var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max');
-root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" src="logo.png" alt="HalDo Logo mit Porträt"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
+root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
 applyPersona(root,readPersona());
 root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
 document.body.appendChild(root);
+if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(root);
 var buttonEl=root.querySelector('.h161-button');
 buttonEl.addEventListener('click',function(){
 buttonEl.disabled=true;root.classList.add('h161-leaving');

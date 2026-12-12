@@ -50,7 +50,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win&&window.HalDo.LivingAvatar),null,{timeout:30000});
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win&&window.HalDo.LivingAvatar&&window.HalDo.PersonalPhotoLibrary),null,{timeout:30000});
   await dismissWelcome(page);
   await page.waitForTimeout(100);
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
@@ -60,9 +60,9 @@ try{
   const portrait=page.locator('#haldo-living-trigger img');
   await portrait.evaluate(image=>image.decode());
   const portraitInfo=await portrait.evaluate(image=>({path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight}));
-  assert.equal(portraitInfo.path,'/logo.png');
+  assert.equal(portraitInfo.path,'/assets/avatars/personal/haldo-portrait.webp');
   assert.ok(portraitInfo.width>0&&portraitInfo.height>0);
-  pass('Die persönliche HalDo-Schaltfläche verwendet das echte, unveränderte logo.png.');
+  pass('Die persönliche HalDo-Schaltfläche verwendet das ausgewählte echte Originalporträt aus der gemeinsamen Foto-Bibliothek.');
 
   await page.locator('#haldo-display-trigger').click();
   const panelState=await page.evaluate(()=>{
@@ -446,9 +446,9 @@ try{
   const avatarPhoto=avatarRoot.locator('[data-avatar-photo]');
   await avatarPhoto.evaluate(image=>image.decode());
   const avatarInfo=await avatarPhoto.evaluate(image=>({path:new URL(image.currentSrc).pathname,width:image.naturalWidth,height:image.naturalHeight}));
-  assert.equal(avatarInfo.path,'/logo.png');
+  assert.equal(avatarInfo.path,'/assets/avatars/personal/haldo-portrait.webp');
   assert.ok(avatarInfo.width>0&&avatarInfo.height>0);
-  pass('Der Live-Avatar-Button öffnet die vorhandene Avatar-Engine mit demselben Originalporträt.');
+  pass('Der Live-Avatar-Button öffnet die vorhandene Avatar-Engine mit demselben ausgewählten persönlichen Foto.');
 
   await page.evaluate(id=>window.HalDo.Win.close(id),testWindowId);
   await page.setViewportSize({width:390,height:844});
