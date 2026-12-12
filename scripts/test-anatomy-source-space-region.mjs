@@ -159,7 +159,7 @@ assert.ok(picker.includes('meshLocalPosition'), 'The local mesh-space coordinate
 assert.ok(picker.includes("reviewStatus:'unreviewed'"), 'Captured coordinates must remain unreviewed');
 assert.ok(picker.includes('anatomicalConfirmation:false'), 'Captured coordinates must not imply anatomical confirmation');
 const exportStart = runtime.indexOf('function exportLandmarkDrafts(v)');
-const exportEnd = runtime.indexOf("root.addEventListener('click',e=>{", exportStart);
+const exportEnd = runtime.indexOf("addRootListener('click',e=>{", exportStart);
 assert.ok(exportStart >= 0 && exportEnd > exportStart, 'Unreviewed landmark JSON export must exist');
 const exportCode = runtime.slice(exportStart,exportEnd);
 assert.ok(exportCode.includes("registrationStatus:'not-registered'"), 'Export must record not-registered state');
