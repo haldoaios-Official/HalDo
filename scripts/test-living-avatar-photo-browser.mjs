@@ -180,7 +180,9 @@ try{
     return {
       stage:avatarRoot?.querySelector('[data-avatar-stage]')?.getAttribute('data-avatar-state'),
       status:avatarRoot?.querySelector('.hdx-status[data-avatar-state]')?.textContent,
-      source:new URL(image.currentSrc).pathname
+      source:new URL(image.src).pathname,
+      fallback:image.dataset.personalPhotoFallback,
+      photoId:image.dataset.personalPhotoId
     };
   });
   assert.equal(failedPhotoState.stage,'error');
