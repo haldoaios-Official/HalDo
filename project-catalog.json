@@ -1058,14 +1058,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 34974
+      "size": 36467
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 49776
+      "size": 50655
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1079,14 +1079,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20650
+      "size": 20302
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64587
+      "size": 66172
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1401,14 +1401,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27485
+      "size": 26845
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99648
+      "size": 99115
     },
     {
       "path": "haldo-clone.html",
@@ -1513,7 +1513,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1000188
+      "size": 997973
     },
     {
       "path": "index_alt.html",
