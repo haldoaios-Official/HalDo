@@ -489,14 +489,18 @@ try {
     const sourcePanel=root.locator('[data-pediatric-source-candidates]');
     assert.match(await sourcePanel.innerText(),/Externe Forschungsquellen · nicht in HalDo geladen/);
     const expectedSources={
-      neonate:/Duke XCAT.*Neugeborenen/s,
+      neonate:/Duke XCAT.*Neugeborenen.*Newborn Brain 3D.*40-Wochen-Neugeborenen-Gehirnatlas/s,
       infant:/THALIA.*10 Monate.*442/s,
       toddler:/MARTIN.*29 Monate.*ATHENA.*3,5 Jahre/s,
-      child:/Duke XCAT.*5-.*10-.*15-jährige/s
+      child:/Duke XCAT.*5-.*10-.*15-jährige.*TotalSegmentator CT v3.*291.*TotalSegmentator MRT v3.*249/s
     };
     assert.match(await sourcePanel.innerText(),expectedSources[profile], 'The age card must show the matching, source-backed pediatric candidate: '+profile);
     const sourceLinks=sourcePanel.locator('a[data-pediatric-source-link]');
     assert.ok(await sourceLinks.count()>=1,'Every pediatric access card must expose at least one source link: '+profile);
+    const expectedLinkCounts={neonate:2,infant:1,toddler:2,child:3};
+    assert.equal(await sourceLinks.count(),expectedLinkCounts[profile], 'The age card must show every verified candidate link for its profile: '+profile);
+    if(profile==='neonate')assert.match(await sourcePanel.innerText(),/CC BY-SA 4\.0.*dHCP-Volumen CC BY 4\.0.*Gehirn-only/s);
+    if(profile==='child')assert.match(await sourcePanel.innerText(),/CC BY 4\.0.*37,4 GB NIfTI.*CC BY 4\.0.*15,2 GB NIfTI/s);
     for(let i=0;i<await sourceLinks.count();i++){
       assert.equal(await sourceLinks.nth(i).getAttribute('target'),'_blank');
       assert.match(await sourceLinks.nth(i).getAttribute('rel')||'',/noopener/);
@@ -2050,7 +2054,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 30/30 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 31/31 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
