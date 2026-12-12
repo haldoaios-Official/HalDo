@@ -455,6 +455,14 @@ try {
   assert.equal(await maleSkeletalCoverage.getAttribute('data-source-count'),'296');
   assert.equal(await maleSkeletalCoverage.getAttribute('data-state'),'manifest',
     'Manifest membership must not be reported as loaded geometry before the 3D system is built.');
+  const maleLymphaticRow=root.locator('[data-atlas-coverage-row][data-atlas-coverage-system="lymphatic"]');
+  assert.equal(await maleLymphaticRow.getAttribute('data-source-count'),'3');
+  await maleLymphaticRow.locator('[data-atlas-coverage-load]').click();
+  await page.waitForFunction(()=>{
+    const row=document.querySelector('.hdx-root [data-atlas-coverage-row][data-atlas-coverage-system="lymphatic"]');
+    return row?.dataset.state==='loaded'&&row.dataset.loadedCount==='3';
+  },null,{timeout:30000});
+  console.log('PASS Coverage matrix row loads the selected lymphatic source system through the existing SHA-256-verified 3D loader and refreshes the loaded status.');
   await root.locator('[data-human-atlas-edition]').selectOption('female');
   await coverageButton.click();
   await page.waitForFunction(()=>document.querySelectorAll('.hdx-root [data-atlas-coverage-row]').length===18,
@@ -2026,7 +2034,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 28/28 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 29/29 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
