@@ -537,6 +537,80 @@ try{
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
   pass('Stil, Leistenmodus und die frei schwebende globale Fensterposition bleiben nach einem vollständigen Seitenneustart erhalten.');
 
+
+  // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged.
+  await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro&&typeof window.HalDo.ChatPro.open==='function'),null,{timeout:10000});
+  await page.evaluate(()=>window.HalDo.ChatPro.open());
+  const chatProShell=page.locator('#winLayer .hdx-chat-shell').last();
+  await chatProShell.waitFor({state:'visible',timeout:10000});
+  const chatProWindowId=await chatProShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
+  assert.ok(chatProWindowId,'Chat Pro must open inside one existing HalDo OS window.');
+  const chatProWindow=page.locator('#'+chatProWindowId);
+  await settleWindowAnimations(chatProWindow);
+  const desktopChatLayout=await chatProShell.evaluate(node=>{
+    const rect=selector=>{
+      const item=node.querySelector(selector);
+      if(!item)throw new Error('Missing Chat Pro workspace area: '+selector);
+      const r=item.getBoundingClientRect();
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
+    };
+    return {
+      display:getComputedStyle(node).display,
+      columns:getComputedStyle(node).gridTemplateColumns,
+      nav:rect('[data-chat-area="navigation"]'),
+      center:rect('[data-chat-area="conversation"]'),
+      context:rect('[data-chat-area="context"]')
+    };
+  });
+  assert.equal(desktopChatLayout.display,'grid','Chat Pro must use a real three-zone workspace grid.');
+  assert.ok(desktopChatLayout.nav.width>=170&&desktopChatLayout.center.width>=300&&desktopChatLayout.context.width>=180,
+    'The left navigation, central conversation and right context rail must each have usable desktop width: '+JSON.stringify(desktopChatLayout));
+  assert.ok(desktopChatLayout.nav.right<=desktopChatLayout.center.left+2,
+    'Chat navigation must remain to the left of the conversation: '+JSON.stringify(desktopChatLayout));
+  assert.ok(desktopChatLayout.center.right<=desktopChatLayout.context.left+2,
+    'Chat context and privacy controls must remain to the right of the conversation: '+JSON.stringify(desktopChatLayout));
+  assert.equal(await chatProShell.locator('[data-ai-consent]').count(),1,
+    'Chat AI consent must appear once in the right context rail.');
+  pass('Chat Pro zeigt auf dem Desktop drei getrennte Zonen: links Unterhaltungen, Mitte Nachrichten, rechts Status und Datenschutz.');
+
+  await page.evaluate(()=>{const prompts=['Chromium-Testchat','privat'];window.prompt=()=>prompts.shift()||'';});
+  await chatProShell.locator('[data-chat-area="navigation"] [data-action="new-chat"]').click();
+  await chatProShell.locator('.hdx-chat-title').waitFor({state:'visible',timeout:5000});
+  assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat');
+  const messageInput=chatProShell.locator('[data-chat-input]');
+  await messageInput.fill('Seitliche Chat-Arbeitsfläche funktioniert.');
+  await chatProShell.locator('[data-action="send-chat"]').click();
+  await chatProShell.getByText('Seitliche Chat-Arbeitsfläche funktioniert.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  await chatProShell.locator('[data-ai-consent]').check();
+  assert.equal(await chatProShell.locator('[data-ai-consent]').isChecked(),true,
+    'The existing explicit AI-consent checkbox must remain operable from the right rail.');
+  pass('Chat Pro erstellt eine lokale Unterhaltung, sendet eine Nachricht und behält die ausdrückliche KI-Freigabe rechts bei.');
+
+  await page.setViewportSize({width:390,height:844});
+  await settleWindowAnimations(chatProWindow);
+  const mobileChatLayout=await chatProShell.evaluate(node=>{
+    const rect=selector=>{
+      const r=node.querySelector(selector).getBoundingClientRect();
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};
+    };
+    return {
+      nav:rect('[data-chat-area="navigation"]'),
+      center:rect('[data-chat-area="conversation"]'),
+      context:rect('[data-chat-area="context"]'),
+      viewport:document.documentElement.clientWidth
+    };
+  });
+  assert.ok(mobileChatLayout.nav.width>=340&&mobileChatLayout.center.width>=340&&mobileChatLayout.context.width>=340,
+    'Mobile Chat Pro zones must use the available full width rather than compress into three narrow columns: '+JSON.stringify(mobileChatLayout));
+  assert.ok(mobileChatLayout.nav.bottom<=mobileChatLayout.center.top+3,
+    'On mobile, chat navigation must stack before the conversation: '+JSON.stringify(mobileChatLayout));
+  assert.ok(mobileChatLayout.center.bottom<=mobileChatLayout.context.top+3,
+    'On mobile, the privacy/context rail must stack after the conversation: '+JSON.stringify(mobileChatLayout));
+  pass('Bei 390 px stapeln sich Navigation, Nachrichten und Datenschutzleiste ohne horizontale Quetschung.');
+  await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
+  await page.waitForTimeout(120);
+
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
   console.log('HalDo Experience System Chromium: '+checks.length+'/'+checks.length+' checks passed.');
