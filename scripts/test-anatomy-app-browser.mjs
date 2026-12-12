@@ -1721,14 +1721,16 @@ try {
   // The female rigged body is offered as a real standalone skin/body reference
   // in this same viewer. It must load as a skinned mesh, without claiming that
   // its joints are registered to the separate female bone GLBs.
-  const femaleRigPath='models/female-base-mesh-base_female.glb';
+  const femaleRigPath='female-base-mesh-base_female.glb';
   const femaleRigOption=selector.locator('option[value="'+femaleRigPath+'"]');
   assert.equal(await femaleRigOption.count(),1,
     'The local female full-body skin/rig reference must be selectable in the existing viewer.');
   assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(Referenz\)/);
   await selector.selectOption(femaleRigPath);
   await page.waitForFunction(() => {
-    const host=document.querySelector('.hdx-root [data-anatomy-view]');
+    const roots=document.querySelectorAll('.hdx-root');
+    const activeRoot=roots[roots.length-1];
+    const host=activeRoot?.querySelector('[data-anatomy-view]');
     return host?.dataset.haldoModelLoadState==='loaded'&&
       host.dataset.haldoModelSource==='models/female-base-mesh-base_female.glb';
   },null,{timeout:45000});
