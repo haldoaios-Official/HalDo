@@ -327,6 +327,9 @@ const sourceSpaceRegions={
             <button class="hdx-btn" type="button" data-human-atlas-load-pregnancy>Schwangerschafts-Quellgruppe laden · 8 Meshes</button>
             <a class="hdx-btn" data-fetal-atlas-link href="https://hdbratlas.org/fetal-stages.html" target="_blank" rel="noopener noreferrer">Externer HDBR-Fetalatlas öffnen</a>
             <p class="hdx-muted" data-pregnancy-source-boundary>HDBR-Fetalstadien: externes Embryo-/Fetal-Lernmaterial unter CC BY-NC-SA 4.0, Modelldaten nur nach Anfrage. Kein vollständiges schwangeres Körpermodell, keine integrierte Fetus-Geometrie und keine Freigabe zur Übernahme in HalDo.</p>
+            <a class="hdx-btn" data-nci-pregnant-phantom-link href="https://ncidose.github.io/manuals/phantom/" target="_blank" rel="noopener noreferrer">NCI PHANTOM · 8 Schwangerschafts-Referenzalter</a>
+            <a class="hdx-btn" data-nci-pregnant-portal-link href="https://portal.ncidosetools.com/#/portal/downloads?tool=PHANTOM" target="_blank" rel="noopener noreferrer">NCI PHANTOM · zugelassenes Downloadportal</a>
+            <p class="hdx-muted" data-nci-pregnant-source-boundary>NCI-UF-Phantome: vollständige mütterliche NIfTI-Labelmaps mit separaten Fetus-Fineboxes, 64 Dateien und acht Schwangerschafts-Referenzaltern. Zugang über das zugelassene NCI-Portal; nichtkommerzielle Forschung per STA, kommerzielle Nutzung separat klären. Forschungs-/Dosimetrie-Referenzen, nicht klinische Patientenmodelle; noch keine GLBs und keine Übernahmefreigabe für öffentliche HalDo-Weitergabe.</p>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="neonate">👶 Neugeborene · Lernzugriff</button>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="infant">🍼 Baby / Säugling · Lernzugriff</button>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="toddler">🧒 Kleinkinder · Lernzugriff</button>
