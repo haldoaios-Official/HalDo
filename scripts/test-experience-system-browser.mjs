@@ -494,9 +494,14 @@ try{
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 
   // The same side-docking controls must be reachable inside the regular A–Z Settings window.
+  const windowsBeforeSettings=await page.locator('#winLayer .win-pro').count();
   await page.locator('#btn-settings').click();
-  const settingsWindow=page.locator('#winLayer .window, #winLayer .win-pro').filter({hasText:'Einstellungen A–Z'}).last();
+  await page.waitForFunction(previous=>document.querySelectorAll('#winLayer .win-pro').length>previous,
+    windowsBeforeSettings,{timeout:10000});
+  const settingsWindow=page.locator('#winLayer .win-pro').last();
   await settingsWindow.waitFor({state:'visible',timeout:10000});
+  assert.equal(await settingsWindow.locator('.set-section').count(),26,
+    'The Settings shortcut must open the real 26-section A–Z Settings window.');
   const displaySection=settingsWindow.locator('.set-section[data-key="D"]');
   await displaySection.locator('.set-head').click();
   const settingsDock=displaySection.locator('[data-set="Standard-Fensterposition"]');
