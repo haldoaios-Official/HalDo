@@ -1743,6 +1743,8 @@ try {
     'The female body reference must retain at least one real skinned mesh: '+JSON.stringify(femaleRigEvidence));
   assert.equal(femaleRigEvidence.joints,163,
     'The female rig preview must expose the 163 source skin joints: '+JSON.stringify(femaleRigEvidence));
+  const femaleRigInfo=await root.locator('[data-model-info]').innerText();
+  assert.match(femaleRigInfo,/Innerscene Corp · CC0 1\.0.*nicht mit den 179 weiblich bezeichneten Knochen-GLBs registriert/s);
   assert.match(await status.innerText(),/3D-Modell sichtbar und interaktiv geladen/);
   console.log('PASS Female body/skin reference loads in the existing viewer: 2 meshes, skinned geometry and 163 rig joints; no registration to separate bone GLBs is claimed.');
 
