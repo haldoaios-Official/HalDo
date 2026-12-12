@@ -37,7 +37,7 @@ Der Human-Atlas unter `HalDo/models/human-atlas/` ist nicht Bestandteil der zusa
 - `scripts/test-anatomy-app-browser.mjs`: separater Einzelmodell-Inspektor, GLB-Wechsel und Fehler-Recovery.
 - `scripts/test-anatomy-skeleton-browser.mjs`: echter Start aus der sichtbaren Hauptnavigation, Laden 179/179, Auswahl, Isolation, Layer und Kamera.
 
-**Status:** zusammengesetzte 179-Teil-Knochenreferenz in der Test-/Integrationsstufe. Keine Freigabe als vollständiger anatomischer Atlas.
+**Status:** Der 179-GLB-Knochenviewer und der separate Human-Atlas-/Einzelmodell-Arbeitsplatz sind in `main` integriert. Die Knochenreferenz bleibt partiell; eine vollständige Anatomie oder klinische Freigabe ist nicht nachgewiesen.
 
 
 ## Schädel-Quellraum – getrennte Vorschau
@@ -110,7 +110,7 @@ Der JSON-Export bleibt ausdrücklich reviewStatus: unreviewed, registrationStatu
 Prüfnachweise: scripts/test-anatomy-source-space-region.mjs prüft die vier echten GLB-Binärdateien und ihre Git-Blob-SHAs, die Spiegelungsmetadaten, die Kamera-only-Funktionen und die Raycast-/Review-Sperren. Der Chromium-Test scripts/test-anatomy-app-browser.mjs lädt denselben Quellraum im bestehenden Viewer, prüft die vier Antworten, vergleicht den Node-Transform-Snapshot vor/nach den Kameraansichten und stellt sicher, dass ein Hintergrund-/Falsches-Mesh-Klick keinen Landmarken-Entwurf erzeugt.
 
 
-## Single-Model-/Human-Atlas-Arbeitsplatz – neue Branch-Änderung (11.12.2026)
+## Single-Model-/Human-Atlas-Arbeitsplatz – in `main` integriert (PR #164; 11.12.2026)
 
 Der getrennte Einzelmodell-/Human-Atlas-Viewer erhält denselben modernen 3D-Arbeitsplatz wie die zusammengesetzte Knochenreferenz: große mittlere WebGL-Fläche, linke Werkzeug-/Profilleiste, rechte Struktur-/Layer-/Quellenleiste, unabhängig einklappbare Leisten und Seitenwechsel. Das Layout wird vor der Viewer-Initialisierung aufgebaut, damit `ResizeObserver` die tatsächliche zentrale Canvas-Größe misst. Die neue Browserregression prüft Fenstergeometrie, Canvas, Rail-Interaktion und Farbauswahl.
 
@@ -120,6 +120,6 @@ Die Human-Atlas-Layer erhalten vier HalDo-Anzeigemodi (quellsystembasierte Farbe
 
 **Baby / Neugeborene / Kleinkinder:** Es gibt derzeit kein freigegebenes pädiatrisches 3D-Profil. Der Ordner `models/adult_male/adult_female/baby.glb/` enthält zwar 178 GLB-Dateien, aber die zwei bislang konkret geprüften Beispiele deklarieren `profileId: neonate` und stammen zugleich aus einer visuellen Proportionsanpassung von `adult_male`, ausdrücklich ohne validiertes Präparat oder morphometrisches Modell. Diese Dateien dürfen nicht als echte Baby-/Kinderanatomie angeboten werden. Die beiden Beispielbefunde sind nicht auf alle übrigen 176 Dateien verallgemeinert; vor einer späteren pädiatrischen Aufnahme ist das komplette Asset-Inventar einzeln auf Herkunft, Geometrie, Alter, Lizenz und Referenzrahmen zu prüfen.
 
-**Statusgrenze:** Dies ist die Integrationsarbeit auf PR-Branch #164. Sie ist noch nicht in `main` veröffentlicht und wird erst nach erfolgreicher Browser-/CI-Regressionsprüfung zur Freigabe vorgeschlagen.
+**Integrationsstatus (12.12.2026):** Die Aktualisierung des getrennten Einzelmodell-/Human-Atlas-Viewers, die Systemfarbpaletten und der sichere Becken-Quellraummodus wurden über [PR #164](https://github.com/haldoaios-Official/HalDo/pull/164) am 11.12.2026 in `main` gemergt (Merge-Commit `d947922d8ce598fa9c08779c5b63b6287607c70d`). Die Human-Atlas-Quellmanifestprüfung und der Projektinventar-Workflow liefen für PR #164 erfolgreich ([Actions-Lauf 48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654), [Actions-Lauf 48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693)). Das belegt die geprüften Integrationsverträge, aber weder einen GitHub-Pages-Live-Smoke-Test noch eine vollständige anatomische oder klinische Freigabe.
 
 **Externe Entwicklungsanatomie-Quelle geprüft (11.12.2026):** Der HDBR Atlas zeigt menschliche Embryo- und Fetalmodelle aus der Entwicklung, unter anderem Fetalmodelle von 8 bis 21 Wochen nach der Empfängnis. Die digitalen 3D-Modelle sind nicht als frei direkt einbindbares Paket gekennzeichnet: HDBR bittet um Kontakt zur Verfügbarkeit. Die veröffentlichten Nutzungsbedingungen nennen CC BY-NC-SA 4.0; kommerzielle Organisationen sollen HDBR direkt kontaktieren. Daher wird aktuell nichts heruntergeladen oder in HalDo kopiert. Ein Fetalmodell ist außerdem kein Neugeborenen-, Baby- oder Kleinkind-Ganzkörpermodell. Quellen: [HDBR 3D Fetal Models](https://hdbratlas.org/3Dmodels.html), [Downloads](https://hdbratlas.org/digital-downloads.html), [Terms of Use](https://hdbratlas.org/terms.html).
