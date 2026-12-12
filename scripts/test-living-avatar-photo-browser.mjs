@@ -57,6 +57,13 @@ try{
   pass('Living Avatar, gemeinsame Voice-Hub-Schnittstelle, Living Identity und vierteilige Foto-Bibliothek sind in der Haupt-Shell geladen.');
   await dismissWelcome(page);
 
+  const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
+  const photoWindow=page.locator('#'+photoWindowId);
+  const photoWindowHeader=photoWindow.locator('.win-header-pro');
+  await photoWindowHeader.waitFor({state:'visible',timeout:10000});
+  const headerPhoto=()=>photoWindowHeader.evaluate(header=>getComputedStyle(header,'::before').backgroundImage);
+  assert.ok((await headerPhoto()).includes('haldo-portrait.webp'),
+    'The modern .win-pro titlebar must show the selected personal portrait.');
   await page.evaluate(()=>window.HalDo.LivingAvatar.open('ai'));
   let root=page.locator('[data-avatar-persona-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
@@ -74,13 +81,6 @@ try{
   assert.equal(imageInfo.source,'/assets/avatars/personal/haldo-portrait.webp');
   assert.ok(imageInfo.width>0&&imageInfo.height>0,'The personal portrait derivative must actually decode.');
   assert.match(imageInfo.alt,/Originalporträt/);
-  const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
-  const photoWindow=page.locator('#'+photoWindowId);
-  const photoWindowHeader=photoWindow.locator('.win-header-pro');
-  await photoWindowHeader.waitFor({state:'visible',timeout:10000});
-  const headerPhoto=()=>photoWindowHeader.evaluate(header=>getComputedStyle(header,'::before').backgroundImage);
-  assert.ok((await headerPhoto()).includes('haldo-portrait.webp'),
-    'The modern .win-pro titlebar must show the selected personal portrait.');
   assert.equal(await root.locator('.hdx-face').count(),0,'The synthetic CSS face must not remain in the personal photo-avatar panel.');
   assert.equal(await root.locator('[data-avatar-photo-choice]').count(),4,'All four personal reference photos must be selectable.');
   const photoPaths={
