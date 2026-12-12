@@ -1759,7 +1759,7 @@ try {
   const femaleRigInfo=await root.locator('[data-model-info]').innerText();
   assert.match(femaleRigInfo,/Innerscene Corp · CC0 1\.0.*nicht mit den 179 weiblich bezeichneten Knochen-GLBs registriert/s);
   assert.match(await status.innerText(),/3D-Modell sichtbar und interaktiv geladen/);
-  console.log('PASS Female body/skin reference loads in the existing viewer: 2 meshes, skinned geometry and 163 rig joints; no registration to separate bone GLBs is claimed.');
+  console.log('PASS Female body/skin reference loads in the existing viewer: 7 rendered mesh nodes, skinned geometry and 163 rig joints; no registration to separate bone GLBs is claimed.');
 
   // Release the first WebGL renderer before the cold-start profile build.
   await page.close();
