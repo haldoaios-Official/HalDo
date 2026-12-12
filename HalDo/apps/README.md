@@ -5,6 +5,7 @@ Hier liegen die eigenständigen App-Quellen nach stabiler App-ID gruppiert. Jede
 Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordner selbst im Repository unter `HalDo/apps/` liegt, lauten die tatsächlichen Script-URLs in `index.html` `./HalDo/apps/<app-id>/<datei>.js` (nicht `./apps/...`). Gemeinsame Root-Dateien wie `project-catalog.json` und `app-acceptance-evidence.json` bleiben dagegen direkt neben `index.html`.
 
 - `arztbuch/` – eigenständiges verschlüsseltes Arztbuchmodul (v154.3.0); bestehender AES-GCM-Tresor und Daten-Key bleiben stabil
+- `fitness/` – eigenständiges Fitness-Modul für Training, manuelle Schritte-/Wassererfassung, Gewicht, Verlauf und JSON/CSV-Export
 - `music-studio-pro/` – Musikstudio und lokale Projekt-Portabilität
 - `video-studio-pro/` – Videostudio
 - `system-center/` – zentrales App-Inventar, A–Z-Navigation und technische Systemdiagnose

@@ -516,3 +516,8 @@ Der bestehende `HalDo.ApiTester.open()`-Handler war bereits implementiert, über
 **Aktueller Inventarstand nach CI-Prüfung:** **92 aktive Registry-Apps**, **134 eindeutige A–Z-Primärzuordnungen**, **92 sichtbare Apps / 92 Platzierungen (92 unterschiedliche Apps)**, **42** noch nicht registrierte A–Z-Planverweise und **0** Registry-Apps ohne Kategorie.
 
 Der API-Tester bleibt ein browserseitiger HTTP-Client ohne Backend-Proxy. Die Sicherheitsgrenzen und die bestehende 15-Punkte-Chromium-Regressionssuite aus PR #134 bleiben maßgeblich. Die Registry-Aufnahme ist ein Sichtbarkeits-/Zuordnungsfix, keine vollständige App-Abnahme: **0 vollständig freigegeben**, **3 teilweise browsergeprüft**, **89 mit offener individueller App-Abnahme**.
+
+
+## Aktualisierung – 12.12.2026: aktueller main-/Integrationskandidat
+
+Der aktuelle Registry-Vertrag auf dem Fitness-Integrationskandidaten zählt **93 aktive Registry-Apps**: 72 Basis-IDs und 21 dynamische Modul-IDs. Die A–Z-Konfiguration umfasst 123 statische IDs sowie 11 eindeutige modul-/System-Center-Zuordnungen, insgesamt 134 eindeutige IDs. Davon sind 93 Registry-Apps sichtbar, 41 Kategorie-IDs bleiben geplante/verwaiste Verweise ohne Registry-Eintrag und 0 Registry-Apps sind ohne Kategorie. Das Fitness-Modul wird kanonisch aus `HalDo/apps/fitness/haldo-fitness.js` geladen und registriert die ID `fitness` in der D-Kategorie. Diese Registry-Sichtbarkeit ist kein vollständiger App-Funktionsnachweis; Fitness bleibt bis zum Abschluss seiner neun Release-Gates nicht freigegeben. Ältere Tabellen und Zahlen in diesem Dokument sind historische Momentaufnahmen und werden hier nicht als aktueller Stand verwendet.

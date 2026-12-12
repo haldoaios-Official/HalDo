@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-11",
+  "lastUpdated": "2026-12-12",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -12,8 +12,8 @@
   },
   "sourceSnapshot": {
     "branch": "main",
-    "commit": "dd07b93a1ffb089442d4715725b92b4391786906",
-    "indexBlobSha": "9a0c9b6185bd37f8b115eb3e57c2b7a7fc1a0d6b",
+    "commit": "f56b43ff801aa1f680a0dcf3022afac678ced934",
+    "indexBlobSha": "529514fad39f6ef972ef7e96e9d818e564b6e8f2",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -25,27 +25,27 @@
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "abff1fd81b6045650fd1822ca229dbb3fc187dd1"
+        "blobSha": "ab4d6de01155eabf77ddf7c235661e2bb7d76b70"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
-        "blobSha": "7b51f03e1057ad736a77b8c05b49730239046fee"
+        "blobSha": "a47027c67db293946e64506e1e742fc3da655baa"
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "2214b5854fb0842ad5c5d840b920630e6782c220"
+        "blobSha": "b41eaeda5cf95b1b64bce0055f019ece9b1b57fb"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "a083e2baf7be0a51dd62f533736a54eed65944b2"
+        "blobSha": "6c973cb8c8c4179d8e9cc74ef308a7813d9efa28"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
-        "blobSha": "0eca59f40c08fa972e888c1195bcf190f0045564"
+        "blobSha": "253fa4c68016c9c30e453e6977a9551c82ea4b95"
       },
       "anatomySkeletonCatalog": {
         "path": "models/skeleton-catalog.json",
-        "blobSha": "fa2ec64a90eadde6c10542faf1b48556e69b9e58"
+        "blobSha": "567356ed396400abc12e508b932804608aae773f"
       },
       "anatomySourceSpaceAudit": {
         "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
@@ -57,7 +57,7 @@
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "317aaee6f580bfe0d8b1fdc3cd25a023efd2054e"
+        "blobSha": "a9720d042320cfaf775114ee87148e6346b7c57d"
       }
     }
   },
@@ -65,16 +65,16 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 20,
-    "runtimeRegistryApps": 92,
+    "dynamicRegistryApps": 21,
+    "runtimeRegistryApps": 93,
     "staticCategoryIds": 123,
     "staticCategoryIdsUnique": 123,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
     "allMappedCategoryIds": 134,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 92,
-    "unresolvedPlannedIds": 42,
+    "registeredAppsMapped": 93,
+    "unresolvedPlannedIds": 41,
     "unnamedPlanSlots": 241,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
@@ -274,15 +274,14 @@
           "id": "anatomy",
           "name": "HalDo 3D Anatomie Pro Max Professionell",
           "registrationSource": "base-featured"
+        },
+        {
+          "id": "fitness",
+          "name": "HalDo Fitness Pro",
+          "registrationSource": "dynamic-module"
         }
       ],
       "unresolvedPlannedApps": [
-        {
-          "id": "fitness",
-          "name": "Fitness",
-          "sourceFinding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
-          "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
-        },
         {
           "id": "symptom",
           "name": "Symptom-Checker",
@@ -1765,9 +1764,14 @@
         "id": "api-tester",
         "name": "HalDo API Tester Pro",
         "source": "existing inline handler / conditional central Registry extension"
+      },
+      {
+        "id": "fitness",
+        "name": "HalDo Fitness Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
+    "note": "Die 93 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 21 dynamisch registrierten IDs. Das ist keine Liste von 93 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -1777,14 +1781,6 @@
       "classification": "rule-based-chat-prototype",
       "finding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
       "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
-    },
-    {
-      "id": "fitness",
-      "name": "Fitness",
-      "category": "D",
-      "classification": "persistent-basic",
-      "finding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
-      "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
     },
     {
       "id": "symptom",

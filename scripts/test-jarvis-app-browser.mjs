@@ -56,8 +56,8 @@ try{
   pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
 
   const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
-  assert.equal(registryCount,92,'Jarvis must be included exactly once in the current 92-app branch inventory with Gallery and API Tester.');
-  pass('Die Live-Registry enthält 92 eindeutige Apps einschließlich Jarvis, Foto-Galerie und API Tester.');
+  assert.equal(registryCount,93,'Jarvis must be included exactly once in the current 93-app branch inventory with Gallery, API Tester and Fitness.');
+  pass('Die Live-Registry enthält 93 eindeutige Apps einschließlich Jarvis, Foto-Galerie, API Tester und Fitness.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
   const welcome=page.locator('#haldo-v161-welcome');
