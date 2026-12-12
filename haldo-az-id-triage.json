@@ -23,13 +23,13 @@
       "id": "fitness",
       "category": "D",
       "name": "Fitness",
-      "sourceFile": "index.html",
-      "sourceMarker": "HalDo.Fitness =",
-      "sourceLine": 7877,
+      "sourceFile": "HalDo/apps/fitness/haldo-fitness.js",
+      "sourceMarker": "var STORE_KEY = 'fitness';",
+      "sourceLine": 7,
       "classification": "persistent-basic",
       "launcher": "Inline-Modul mit lokalem Store",
-      "finding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
-      "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
+      "finding": "Ein eigenständiges, persistent gespeichertes Fitness-Modul ist jetzt in HalDo/apps/fitness vorhanden. Es bietet Trainingsarten, Aktivitätsverlauf, Schritte, Wasser, Gewicht, Ziele und Datenexport; Schritt- und Wasserwerte sind manuelle Eingaben und keine Sensor-Messungen. Die A–Z-Kategorie-ID ist weiterhin nicht Teil der Live-Registry.",
+      "nextAction": "Die kanonische Fitness-Modulquelle und den Chromium-Test prüfen; anschließend die Registry-/A–Z-Verknüpfung als eigenen, nachgewiesenen Schritt ergänzen. Keine automatische Gesundheitsmessung behaupten."
     },
     {
       "id": "symptom",
