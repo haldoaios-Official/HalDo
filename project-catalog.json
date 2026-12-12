@@ -1086,7 +1086,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 151512
+      "size": 155140
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
