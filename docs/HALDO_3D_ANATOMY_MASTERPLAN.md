@@ -27,6 +27,12 @@ Dieser Abschnitt ist der aktuelle Statusanker. Ältere Abschnitte darunter dokum
 - Bereits browsergeprüfte Quellkonzepte umfassen unter anderem Herz (83 Meshes), beide Lungen (280 Meshes), Magen/Dünn-/Dickdarm (64 Meshes) sowie gehäufte Quellansichten für Gehirn, Leber und Niere. Konzeptmitgliedschaft, Suchbarkeit und geladene Meshes sind nicht gleichbedeutend mit vollständiger anatomischer/fachlicher Abnahme.
 - Die Human-Atlas-Editionen und die lokale 179-GLB-Knochenreferenz haben **keine nachgewiesene Kreuzregistrierung**. Sie dürfen nicht als ein gemeinsamer, geometrisch korrekt überlagerter Körper dargestellt werden.
 
+### Quellenabdeckungsmatrix und direktes Layer-Laden (12.12.2026)
+
+- Die Profil-Arbeitsfläche kann das gepinnte Editionsmanifest separat abrufen, ohne beim Öffnen der Matrix alle Geometrie-Chunks vorzuladen.
+- Jede Quellgruppe wird mit Edition, Mesh-/Konzeptumfang und Laufzeitstatus angezeigt. `manifest` bedeutet nur im Manifest vorhanden; `partial` und `loaded` beziehen sich auf tatsächlich geladene Geometrie. Ein bloßer Manifest-Eintrag wird nicht als geladen ausgegeben.
+- Die Matrix stellt pro verfügbarer Quellgruppe eine Aktion **„3D-Layer laden“** bereit. Sie wählt die Edition/Gruppe und verwendet den vorhandenen SHA-256-geprüften Chunk-Lader; anschließend wird die Matrix mit dem tatsächlichen geladenen Zustand neu aufgebaut.
+- Der Browsernachweis lädt das männliche lymphatische System direkt aus seiner Matrix-Zeile (3 echte Meshes), prüft den Statuswechsel zu `loaded` und kontrolliert, dass alle 15 männlichen Systeme (2.234 Meshes) sowie die 18 weiblichen Herkunfts-/Referenzgruppen (1.220 Meshes) korrekt als Quellenumfang erscheinen.
 ### Bedienoberfläche und Interaktion
 
 - Der Einzelmodell-/Human-Atlas-Arbeitsplatz hat eine große zentrale WebGL-Fläche mit Werkzeug-/Profil-Rail links und Informations-/Quellen-Rail rechts. Die Rails können unabhängig ein-/ausgeblendet und vertauscht werden.
@@ -39,6 +45,7 @@ Dieser Abschnitt ist der aktuelle Statusanker. Ältere Abschnitte darunter dokum
 
 - [PR #153](https://github.com/haldoaios-Official/HalDo/pull/153) wurde am 11.12.2026 gemergt (Merge-Commit `65586ecc2d4600e48d9c14424cde6d1343ff6dbb`). Der zugehörige Inventar-/Chromium-Workflow [#48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652) war erfolgreich; der zusammengesetzte Viewer meldete 179/179 GLBs, erhaltene Quell-Transforms und bestandene Skelett-/Landmarkenregressionen.
 - [PR #164](https://github.com/haldoaios-Official/HalDo/pull/164) wurde am 11.12.2026 gemergt (Merge-Commit `d947922d8ce598fa9c08779c5b63b6287607c70d`). Der Human-Atlas-/Browser-Workflow [#48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) und der Inventar-/Skelett-Workflow [#48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) waren erfolgreich. Der Human-Atlas-Browserlauf meldete **27/27 Prüfschritte bestanden**, darunter 15 männliche Systeme, 17 weibliche Basisgruppen, Quellenintegrität, Konzeptansichten, Schwangerschafts-Quellgruppe und Fehler-/Abbruchverhalten.
+- **Nachweis der Erweiterung vom 12.12.2026:** Auf `main` wurde die Quellenabdeckungsmatrix einschließlich direkter Zeilenaktion zum Layer-Laden ergänzt. Der spezialisierte Human-Atlas-Workflow [#48923655296](https://github.com/haldoaios-Official/HalDo/actions/runs/48923655296) bestand **29/29 Browserprüfungen**. Der Lauf bestätigt unter anderem das Matrix-Rendering für 15 männliche Systeme / 2.234 Meshes und 18 weibliche Gruppen / 1.220 Meshes sowie das direkte SHA-256-verifizierte Laden der drei Meshes des lymphatischen Systems. Das ist ein Funktions-/Quellenabdeckungsnachweis, keine Vollständigkeits- oder klinische Freigabe.
 - Der PR-Lauf hat den GitHub-Pages-Smoke-Test übersprungen. Diese CI-Nachweise belegen die geprüften Browser-/Quellverträge, nicht den aktuellen Live-Deploy und keine vollständige medizinische/klinische Freigabe.
 
 ### Noch offen – keine Vollfreigabe
