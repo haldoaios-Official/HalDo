@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "9c50803f48855fb174392f878aa16fde9d975842",
+    "commit": "4d1baa58fb2a054eff0f201a06d09edecac375ee",
     "ref": "main"
   },
   "fileCount": 948,
@@ -211,7 +211,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 21047
+      "size": 22007
     },
     {
       "path": "app-manager.js",
@@ -568,7 +568,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 75759
+      "size": 75983
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md",
@@ -687,7 +687,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 39183
+      "size": 39257
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -743,7 +743,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 9784
+      "size": 10092
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1128,7 +1128,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 22953
+      "size": 23103
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
