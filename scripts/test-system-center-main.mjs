@@ -142,7 +142,7 @@ try {
   assert.equal(await center.locator('.hsc-product-card').count(),134,
     'The canonical AppStore must render all 93 registered IDs and 41 named planned IDs.');
   assert.equal(await center.locator('.hsc-product-card[data-product-scope="registered"]').count(),93);
-  assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),42);
+  assert.equal(await center.locator('.hsc-product-card[data-product-scope="planned"]').count(),41);
   const appStoreMetrics = await center.locator('.hsc-product-metrics article').evaluateAll((cards) =>
     cards.map((card) => card.innerText.replace(/\s+/g,' ').trim())
   );
@@ -151,6 +151,11 @@ try {
   assert.ok(appStoreMetrics[2].includes('41'));
   assert.ok(appStoreMetrics[3].includes('241'));
   assert.equal(await center.locator('.hsc-product-category').count(),26);
+  const fitnessCard = center.locator('.hsc-product-card[data-product-id="fitness"]');
+  await fitnessCard.waitFor();
+  assert.equal(await fitnessCard.getAttribute('data-product-scope'),'registered');
+  assert.equal(await fitnessCard.locator('button[data-launch="fitness"]').count(),1,
+    'Fitness must be listed as registered with its actual Launcher route.');
   const plannedChat = center.locator('.hsc-product-card[data-product-id="chat"]');
   await plannedChat.waitFor();
   assert.equal(await plannedChat.locator('button[data-launch]').count(),0,
@@ -163,7 +168,7 @@ try {
   assert.equal(await registeredAppStore.locator('button[data-launch="app-registry"]').count(),1,
     'The existing AppStore registry entry must have a real launch action.');
   await center.locator('[data-product-scope-filter]').selectOption('planned');
-  assert.equal(await center.locator('.hsc-product-card').count(),42);
+  assert.equal(await center.locator('.hsc-product-card').count(),41);
   await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
   assert.ok(startableCount>0&&startableCount<=93,
@@ -206,7 +211,7 @@ try {
     renderedIdsMissingRegistry:0,
     registryAppsWithoutCategory:0
   }, 'Live System Center A-Z metrics must count v165/v166 and System Center runtime extensions.');
-  pass('A–Z-Ansicht: 92 sichtbare Platzierungen / 92 Apps / 0 unzugeordnete Registry-Apps; 42 geplante/verwaiste Rohverweise werden nicht angezeigt.');
+  pass('A–Z-Ansicht: 93 sichtbare Platzierungen / 93 Apps / 0 unzugeordnete Registry-Apps; 41 geplante/verwaiste Rohverweise werden nicht angezeigt.');
 
   await center.locator('.hsc-tabs [data-tab="apps"]').click();
   const appCount = await center.locator('.hsc-app').count();
