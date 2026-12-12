@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "product": "HalDo AI OS Pro Max Professional",
   "documentTitle": "HalDo A–Z Produktkatalog und Projektgedächtnis",
-  "lastUpdated": "2026-12-11",
+  "lastUpdated": "2026-12-12",
   "statusModel": {
     "planned": "Anforderung ist dokumentiert; nicht als installierte App oder fertige Funktion ausgeben.",
     "inProgress": "Eine klar abgegrenzte Umsetzung ist aktiv, zum Beispiel in einem offenen Branch/PR.",
@@ -65,16 +65,16 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 20,
-    "runtimeRegistryApps": 92,
+    "dynamicRegistryApps": 21,
+    "runtimeRegistryApps": 93,
     "staticCategoryIds": 123,
     "staticCategoryIdsUnique": 123,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
     "allMappedCategoryIds": 134,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 92,
-    "unresolvedPlannedIds": 42,
+    "registeredAppsMapped": 93,
+    "unresolvedPlannedIds": 41,
     "unnamedPlanSlots": 241,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
@@ -274,15 +274,14 @@
           "id": "anatomy",
           "name": "HalDo 3D Anatomie Pro Max Professionell",
           "registrationSource": "base-featured"
+        },
+        {
+          "id": "fitness",
+          "name": "HalDo Fitness Pro",
+          "registrationSource": "canonical-module-runtime-extension"
         }
       ],
       "unresolvedPlannedApps": [
-        {
-          "id": "fitness",
-          "name": "Fitness",
-          "sourceFinding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
-          "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
-        },
         {
           "id": "symptom",
           "name": "Symptom-Checker",
@@ -1765,9 +1764,14 @@
         "id": "api-tester",
         "name": "HalDo API Tester Pro",
         "source": "existing inline handler / conditional central Registry extension"
+      },
+      {
+        "id": "fitness",
+        "name": "HalDo Fitness Pro",
+        "source": "canonical HalDo/apps/fitness module / conditional runtime registration"
       }
     ],
-    "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
+    "note": "Die 93 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 21 dynamisch registrierten IDs. Das ist keine Liste von 93 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
@@ -1777,14 +1781,6 @@
       "classification": "rule-based-chat-prototype",
       "finding": "Ein lokaler Inline-Handler beantwortet wenige feste Schlüsselwörter mit vordefinierten Texten, bietet SpeechSynthesis/SpeechRecognition und löst einfache Rechenausdrücke lokal per eval() auf. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind in diesem Handler nicht vorhanden.",
       "nextAction": "Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen."
-    },
-    {
-      "id": "fitness",
-      "name": "Fitness",
-      "category": "D",
-      "classification": "persistent-basic",
-      "finding": "Zählt Trainingswiederholungen für drei Übungstypen und speichert Sessions lokal. Es ist kein vollständiger Trainingsplaner oder Gesundheitsmonitor.",
-      "nextAction": "Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen."
     },
     {
       "id": "symptom",
@@ -2578,5 +2574,5 @@
       ]
     }
   ],
-  "candidateNotes": "Registry-Kandidat vom 11.12.2026 auf Basis des geprüften main-Snapshots dd07b93a1ffb089442d4715725b92b4391786906. PR #146 nimmt den bereits vorhandenen API-Tester-Handler einmalig in die Live-Registry auf; die CI-Verträge müssen diese Kandidatenzahlen vor Merge bestätigen."
+  "candidateNotes": "Registry-Kandidat vom 12.12.2026 auf Basis des geprüften aktuellen-main-Snapshots 6e5648b05c62eea25592974837a5ffa93dd90d0c. PR #171 portiert die kanonische Fitness-App auf diesen Stand; die CI-Verträge müssen diese Kandidatenzahlen vor Merge bestätigen."
 }

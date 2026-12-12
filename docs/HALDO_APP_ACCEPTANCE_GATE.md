@@ -337,3 +337,12 @@ Der bereits vorhandene `HalDo.ApiTester.open()`-Browser-HTTP-Client ist jetzt zu
 **Live-Inventar nach der Aufnahme:** 92 aktive Registry-Apps, 26 A–Z-Kategorien, 134 konfigurierte eindeutige A–Z-IDs, 92 sichtbare Apps / **92 Platzierungen (92 unterschiedliche Apps)**, 42 geplante Kategorie-IDs ohne Registry-Eintrag und 0 Registry-Apps ohne A–Z-Zuordnung.
 
 **Abnahmegrenze:** Der API-Tester bleibt trotz Registry-Aufnahme ohne vollständige App-Freigabe. Die vorhandene Chromium-Sicherheitsprüfung belegt die URL-/Protokollgrenzen, den Ausschluss von Cookies/Credentials/Referrer, Request-/Response-Limits, Fehlerausgabe und Timeout. CORS-/Browsergrenzen bleiben bestehen; es gibt keinen Backend-Proxy oder Credential-Tresor. Damit erhöht sich die Zahl der Apps mit individueller App-Abnahme in diesem Inventar auf 89 offene Fälle; die drei bestehenden Teilnachweise und die Zahl vollständig freigegebener Apps (0) ändern sich nicht.
+
+
+## 19. Fitness – kanonische Modul- und Registry-Integration (11.12.2026)
+
+Die bisherige Inline-Implementierung wurde aus `index.html` entfernt und als einzige aktive Quelle nach `HalDo/apps/fitness/haldo-fitness.js` verschoben. Die vorhandene stabile ID `fitness` und die Kategorie-D-Zuordnung bleiben erhalten. Die Migration liest alte `haldo_fitness_v1`-Einträge und bewahrt den Legacy-Bestand; neue Datensätze liegen im app-scoped HalDo-Speicher. Es wird keine zweite Fitness-ID oder parallele Inline-App angelegt.
+
+Der eigene Chromium-Test deckt den echten Haupt-Shell-Launcher, die eindeutige Registry-/A–Z-Zuordnung, Legacy-Migration, Trainingsprotokoll, manuelle Schritte-/Wassererfassung, Gewicht, Validierungsgrenzen, BMI-Hinweis, JSON-/CSV-Export, Reload-Persistenz und Browserfehler ab. Ein vorheriger Lauf des Quell-Branches bestand 12/12 Prüfungen; die erneute Prüfung im aktuellen-main-Integrations-PR bleibt verpflichtend.
+
+**Kandidatensnapshot:** 93 Registry-Apps, 26 A–Z-Kategorien, 134 eindeutige konfigurierte Zuordnungen, 93 sichtbare Apps, 41 noch nicht registrierte Planverweise und 0 Registry-Apps ohne Kategorie. Fitness bleibt trotz Modul- und Browsernachweis **Nicht nachgewiesen** in der zentralen Abnahmematrix: Es wurden keine der neun Pflicht-Gates pauschal als erfüllt markiert und keine neue `partial`- oder `accepted`-Evidenz eingetragen. Manuelle Schritte-/Wasserwerte sind keine Sensor-Messungen; BMI bleibt ein nicht-diagnostischer Rechenwert.

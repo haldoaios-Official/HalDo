@@ -42,6 +42,11 @@ on:
       - 'scripts/test-anatomy-profile-catalog.mjs'
       - 'scripts/test-anatomy-asset-inventory.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
@@ -49,9 +54,11 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
+      - 'scripts/test-arztbuch-documents-consents-referrals-browser.mjs'
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'scripts/test-jarvis-app-browser.mjs'
       - 'scripts/test-assistant-core-browser.mjs'
@@ -96,6 +103,11 @@ on:
       - 'models/**'
       - 'anatomie.html'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'js/haldo-human-3d-engine.js'
+      - 'scripts/test-human3d-open-fail-closed.mjs'
+      - 'assets/avatars/**'
+      - 'female-base-mesh-base_female.glb'
+      - 'scripts/test-avatar-model-inventory.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
       - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
@@ -103,9 +115,11 @@ on:
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
+      - 'scripts/test-fitness-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
+      - 'scripts/test-arztbuch-documents-consents-referrals-browser.mjs'
       - 'docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md'
       - 'HalDo/apps/system-center/**'
       - 'HalDo/apps/**'
@@ -153,6 +167,8 @@ jobs:
         run: node scripts/test-canonical-app-folder-paths.mjs
       - name: Check System Center JavaScript syntax
         run: node --check HalDo/apps/system-center/haldo-system-center.js
+      - name: Check canonical Fitness app module syntax
+        run: node --check HalDo/apps/fitness/haldo-fitness.js
       - name: Validate registry counts and active AppBrowser
         run: node scripts/test-app-inventory-audit.mjs
       - name: Validate app-specific acceptance evidence and fail-closed release gates
@@ -171,6 +187,8 @@ jobs:
         run: node scripts/test-code-editor-sandbox.mjs
       - name: Run main-shell System Center Chromium test
         run: node scripts/test-system-center-main.mjs
+      - name: Run HalDo Fitness Chromium regression
+        run: node scripts/test-fitness-browser.mjs
       - name: Run API Tester safety Chromium regression
         run: node scripts/test-api-tester-safety.mjs
       - name: Check canonical Anatomy app runtime syntax
@@ -193,6 +211,12 @@ jobs:
         run: node scripts/test-anatomy-app-launch.mjs
       - name: Run 3D Anatomy Chromium and GLB integration test
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Check Human3D fail-closed opening contract
+        run: |
+          node --check js/haldo-human-3d-engine.js
+          node scripts/test-human3d-open-fail-closed.mjs
+      - name: Validate avatar model source records and binary GLB contract
+        run: node scripts/test-avatar-model-inventory.mjs
       - name: Run assembled 179-part skeleton Chromium test
         run: node scripts/test-anatomy-skeleton-browser.mjs
       - name: Check Jarvis assistant module syntax
@@ -231,6 +255,12 @@ jobs:
         run: node scripts/test-gallery-browser.mjs
       - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
         run: node scripts/test-documents-pro-indexeddb.mjs
+      - name: Check canonical Arztbuch module syntax
+        run: node --check HalDo/apps/arztbuch/haldo-arztbuch.js
+      - name: Check Arztbuch secure-document browser test syntax
+        run: node --check scripts/test-arztbuch-documents-consents-referrals-browser.mjs
+      - name: Run Arztbuch encrypted attachments, consent-lock and referral Chromium regression
+        run: node scripts/test-arztbuch-documents-consents-referrals-browser.mjs
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
         if: github.event_name == 'push'
         run: node scripts/test-anatomy-pages.mjs

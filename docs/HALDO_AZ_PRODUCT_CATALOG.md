@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 11.12.2026 · aktuelle Registry-Nachführung  
+**Stand:** 12.12.2026 · Integrationskandidat PR #171 · Registry-Nachführung  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,24 +27,24 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.html` Blob-SHA `9a0c9b6185bd37f8b115eb3e57c2b7a7fc1a0d6b`. Der Kandidat PR #146 (`fix/register-existing-api-tester-in-live-az`) ergänzt ausschließlich den bereits vorhandenen API-Tester-Handler als bedingte Registry-Erweiterung. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: Ausgangspunkt `main`, Commit `6e5648b05c62eea25592974837a5ffa93dd90d0c`. Der Draft-PR [#171 – kanonisches Fitness-Modul auf aktuellem main](https://github.com/haldoaios-Official/HalDo/pull/171) ergänzt das bestehende Fitness-Modul als einzige kanonische Runtime-Implementierung. Die folgenden Werte beschreiben den Integrationskandidaten und gelten erst nach erfolgreicher Gesamt-CI, Merge und Pages-Deployment als veröffentlichter main-Stand:
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **20** | 19 Modul-Erweiterungen plus der bedingt registrierte vorhandene API-Tester-Handler |
-| Laufzeit-Registry gesamt | **92** | 72 Basis-IDs + 20 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 92 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **21** | 19 bisherige Module, API-Tester und kanonisches Fitness-Modul |
+| Laufzeit-Registry gesamt | **93** | 72 Basis-IDs + 21 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 93 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
 | Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **92** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **42** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Registrierte Apps mit Kategorie | **93** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **41** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
 | Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 92 Registry-Apps sind nicht 92 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 42 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 93 Registry-Apps sind nicht 93 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 41 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -440,6 +440,7 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
 | `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
 | `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
+| `fitness` | HalDo Fitness Pro | D | kanonisches `HalDo/apps/fitness/haldo-fitness.js`-Modul / bedingte Runtime-Registrierung |
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
@@ -548,14 +549,13 @@ Diese später ausdrücklich genannten Wünsche bleiben zusätzlich zur 75er-Kern
 - **Cross-Studio Scene Graph** – Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel. Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge.
 - **HalDo Clone Pro Max Professional** – Geplantes großes Plattform-/Identitätsprojekt. Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz.
 
-## 7. Offene 43 A–Z-Plan-IDs
+## 7. Offene 41 A–Z-Plan-IDs
 
-Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
+Diese 41 IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Integrationskandidaten aber noch keinen eigenen Runtime-Registry-Eintrag. `fitness` und `api-tester` sind bereits registriert und werden deshalb nicht länger als offene Plan-IDs geführt. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
 
 | ID | A–Z | Name | Quellklassifikation | Nächster Schritt |
 |---|---|---|---|---|
 | `chat` | A | Chat | rule-based-chat-prototype | Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen. |
-| `fitness` | D | Fitness | persistent-basic | Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen. |
 | `symptom` | D | Symptom-Checker | medical-prototype | Bis zur fachlichen Prüfung nicht als medizinische Entscheidungsfunktion freigeben. Warnzeichen, Notfallpfad, Quellen, Datenschutz und Fehlklassifikationen testen. |
 | `meds` | D | Medikamente | medical-static-data | Ungeprüfte Dosierungshinweise aus der Anzeige entfernen bzw. fachlich absichern; BfArM/EMA-Quellen, Produkt-/Wirkstoffdaten, Warnungen und Quellenstände definieren. |
 | `nutrition` | D | Ernährung | calculator-basic | Eingaben und Grenzwerte validieren, Rechenformel/Einheiten dokumentieren, Ergebnisse als Schätzung erklären und Browserfälle ergänzen. |
@@ -594,7 +594,6 @@ Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarver
 | `wonders` | T | Weltwunder | static-reference-list | Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen. |
 | `code-editor` | Z | Code-Editor | worker-execution-network-enabled | Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten. |
 | `terminal` | Z | Terminal | limited-command-simulator | Produktgrenze als Simulator dokumentieren oder sichere Terminal-Backendarchitektur spezifizieren; Eingabe-/Sandboxtests durchführen. |
-| `api-tester` | Z | API-Tester | browser-http-client | URL-/Methodenvalidierung, Timeout/Abort, Body-Limits, CORS-/Fehlerzustände und Geheimnisverwaltung testen; keine Tokens im Browser speichern. |
 | `debugger` | Z | Debugger | destructive-maintenance-tool | Exportdaten minimieren/sensibles Material ausschließen; Löschumfang und Rückfrage präzisieren; Backup/Restore vor destruktiver Aktion automatisiert testen. |
 | `devtools` | Z | Entwickler Pro | app-submenu | Als Systemmenü statt eigenständiger Fach-App deklarieren oder Registry-Kategorie und App-Familie sauber trennen; jeden Unterdienst separat abnehmen. |
 
@@ -913,12 +912,21 @@ Die Browserregression prüft zusätzlich:
 **Leitlinie:** Eine zentrale App-Liste. Alle bekannten Apps und Pläne auffindbar. Echte Startwege statt Fake-Buttons. Nutzbare Funktionen statt bloßer Kacheln. Nachweis vor Freigabe.
 
 
-## 17. Registry-Nachführung 11.12.2026 – vorhandener API-Tester sichtbar gemacht
+## 17. Historischer Registry-Snapshot 11.12.2026 – API-Tester vor Fitness-Promotion
 
 Der API-Tester war bereits als `HalDo.ApiTester.open()` implementiert, hatte einen zentralen Dispatcher-Eintrag `api-tester → ApiTester` und war im Entwickler-Pro-Menü verlinkt. Die Z-Kategorie enthielt die ID ebenfalls. Es fehlte allein der Eintrag in der finalen Live-Registry; deshalb blendete der Live-A–Z-Browser die bereits vorhandene Funktion aus.
 
 PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/haldoaios-Official/HalDo/pull/146) ergänzt genau eine bedingte Registry-Erweiterung: Nur wenn `HalDo.ApiTester.open()` vorhanden ist, wird `api-tester` in die Registry aufgenommen. Die bestehende Route, der bestehende Handler und das Entwickler-Untermenü bleiben erhalten. Es entsteht keine zweite Implementierung und kein weiterer App- oder Storage-Schlüssel.
 
-**Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
+**Historischer Snapshot vor PR #166:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 damals noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze. Die folgende Fitness-Promotion aktualisiert den Kandidatenstand auf 93/41, ohne die historische Prüfung umzuschreiben.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
+
+
+## 18. Fitness-Modul in die Live-Registry überführen – Integrationskandidat PR #171 (12.12.2026)
+
+PR [#166 – kanonisches Fitness-Modul auf aktuellem main](https://github.com/haldoaios-Official/HalDo/pull/166) verschiebt die bisherige Inline-Implementierung aus `index.html` nach `HalDo/apps/fitness/haldo-fitness.js`. Die stabile ID `fitness` und die vorhandene D-Kategorie bleiben erhalten; die bestehende `api-tester`-ID bleibt ebenfalls unverändert. Es wird keine zweite Fitness-Implementierung und kein neuer A–Z-Sollplatz angelegt.
+
+**Kandidaten-Snapshot:** 72 Basis-IDs + 21 dynamische IDs = **93 Runtime-Apps**; 134 eindeutige A–Z-Zuordnungen; **41** offene Plan-IDs; 241 unbenannte Sollplätze. Die verbleibenden offenen IDs entsprechen dem JSON-Katalog und der Quellen-Triage. Das AppStore-Inventar zählt Fitness als registriert und startbar, nicht als vollständig freigegeben.
+
+**Funktions- und Sicherheitsgrenze:** Der Fitness-Browser-Test prüft Legacy-Migration, lokale Trainings-/Schritt-/Wasser-/Gewichtsdaten, Validierung, BMI-Hinweis, JSON-/CSV-Export, Reload und fehlgeschlagene Speicher-Schreibvorgänge mit erfolgreichem Retry. Das ist ein begrenzter technischer Browsernachweis. Fitness bleibt **Nicht nachgewiesen**, bis alle neun app-spezifischen Release-Gates vollständig belegt sind. Der PR bleibt Draft bis alle abhängigen Haupt-Shell-, Anatomie-, JARVIS-, Storage- und sonstigen Regressionen auf dem aktuellen Head erfolgreich sind.
