@@ -167,3 +167,33 @@ Die weibliche Quelle bietet zusätzlich eine optionale `pregnancy`-Gruppe mit ac
 Der HDBR Atlas ist ein konkreter Kandidat für Entwicklungsanatomie: Die offizielle Seite nennt 3D-Fetalmodelle zwischen 8 und 21 Wochen nach der Empfängnis. HDBR stellt die digitalen Modelle jedoch auf Anfrage/Kontakt zur Verfügung; die veröffentlichten Bedingungen nennen CC BY-NC-SA 4.0 und verlangen bei kommerzieller Nutzung direkten Kontakt. Daher wird die Datenübernahme bis zur Klärung von Verfügbarkeit, technischer Exportform, Einzellizenzen und Nutzungsberechtigung zurückgestellt. Es ist auch kein Ersatz für Baby-/Neugeborenen- oder Kleinkind-Ganzkörpermodelle.
 
 Quellen: [HDBR 3D Models](https://hdbratlas.org/3Dmodels.html), [HDBR Digital Downloads](https://hdbratlas.org/digital-downloads.html), [HDBR Terms of Use](https://hdbratlas.org/terms.html).
+
+
+## 9. Pädiatrische 3D-Quellenprüfung – Stand 12.12.2026
+
+Ziel dieser Prüfung ist ein **altersgerechter, vollständiger Körperatlas** für Neugeborene, Säuglinge, Kleinkinder und Kinder. Ein äußerlich kindlich proportioniertes Mesh, ein Fetalmodell oder ein isoliertes Organ ist dafür kein Ersatz.
+
+### 9.1 Ergebnis der Quellenprüfung
+
+| Quelle | Tatsächlich belegter Umfang | Lizenz-/Nutzungsgrenze | HalDo-Entscheidung |
+|---|---|---|---|
+| [Newborn Brain 3D](https://github.com/nncceducation-cpu/brain-atlas-3d) | Spezialisierter Neugeborenen-Gehirnatlas: benannte 3D-Gehirnstrukturen, Gefäße sowie ein ausgerichteter dHCP-40-Wochen-Neonatal-MRT-Atlas mit Gewebeklassen und Segmentierung. | Die kombinierte Verteilung nennt CC BY-SA 4.0; darin bleiben einzelne Drittquellen mit eigenen Bedingungen erhalten. Die Z-Anatomy-/BodyParts3D-Herkunft, dHCP-Daten und Einzelkomponenten müssen separat attribuiert werden. | **Kandidat nur für ein separates Neonatal-Gehirnmodul.** Kein Ganzkörper-, Skelett-, Muskel- oder Organ-Gesamtmodell. Vor Übernahme Assets, genaue Komponentenlizenzen, ShareAlike-Folgen, technische Schnittstelle und klinische Grenzen einzeln prüfen. |
+| [Human Autonomy](https://github.com/Nirmitee-tech/human-autonomy) | Projektstatus nennt einen erwachsenen männlichen Körper mit sechs Layern und rund 1.600 auswählbaren Strukturen; das erwachsene weibliche Skelett ist verfügbar. Weibliche übrige Layer und Altersvarianten sind noch in Entwicklung. Bis Altersvarianten verfügbar sind, zeigt die Alters-API weiterhin den erwachsenen Körper. | Viewer-Code MIT; anatomische Daten haben eigene Lizenzen, darunter BodyParts3D und HuBMAP CC BY 4.0 sowie weitere separat dokumentierte Quellen. | **Kandidat für eine getrennte Erwachsenen-Layer-Prüfung**, nicht für die Freigabe von Baby-/Kinderprofilen. Keine pauschale Übernahme des Codes oder Assets; zuvor Daten-Provenienz, Lizenzpflichten, Mesh-IDs, Referenzräume und Kompatibilität zum bestehenden Three.js-Viewer prüfen. |
+| [HDBR Atlas – 3D Embryo/Fetus](https://hdbratlas.org/3Dmodels.html) | Embryonale und fetale Entwicklungsmodelle; sichtbare Stufen umfassen unter anderem 8–14 und 21 Wochen nach Empfängnis. Das sind keine Neugeborenen-, Säuglings- oder Kleinkind-Ganzkörperprofile. | Die digitale Bereitstellung erfolgt nach Kontaktanfrage. Die Website nennt CC BY-NC-SA 4.0; kommerzielle Nutzung soll direkt mit HDBR geklärt werden. Kontakt: hdbr@ncl.ac.uk. | **Nicht herunterladen oder einbinden**, bevor eine ausdrückliche Verfügbarkeits- und Nutzungserlaubnis für den konkreten HalDo-Einsatz vorliegt. Selbst eine Erlaubnis für Fetalmodelle würde die Altersprofile nach der Geburt nicht abdecken. |
+| Allgemeine CC0-Baby-/Kinder-Meshes | Einzelne äußere Figuren-/Körpermodelle zur Visualisierung. Kein Nachweis einer vollständigen, fachlich definierten inneren Anatomie oder altersvalidierten Organ-/Gewebeschichten. | CC0 kann die urheberrechtliche Wiederverwendung des jeweiligen Meshes erleichtern, belegt aber weder medizinische Herkunft noch anatomische Eignung. | **Nicht als Anatomie-Referenzmodell verwenden.** Allenfalls getrennt als neutrale Avatar-/Größenillustration kennzeichnen. |
+
+### 9.2 Konsequenz für die vier pädiatrischen Profile
+
+- Die Schaltflächen Neugeborene, Baby/Säugling, Kleinkinder und Kinder bleiben als **Lernzugriff/Quellenstatus** sichtbar.
+- Der Lernmodus darf die Altersgruppe erklären und den Stand der Quellenabdeckung zeigen; er darf kein Erwachsenenmodell als Kinderkörper laden oder aus einer bloßen Proportionsänderung eine echte Altersanatomie ableiten.
+- Ein Neonatal-Gehirnmodell kann später als eigenes, ausdrücklich auf das Gehirn beschränktes Modul geprüft werden. Es darf nicht als vollständiges Neugeborenenprofil beschriftet werden.
+- Ein Fetalmodell wird nach Entwicklungsstadium und Empfängnisalter bezeichnet und bleibt vom Neugeborenen-/Kinderprofil getrennt.
+- Die Freigabe eines Ganzkörperprofils benötigt einen altersdefinierten, anatomisch dokumentierten Datensatz für die jeweils gezeigten Körpersysteme, Einzelstruktur-Zuordnung, Referenzrahmen, Geometrie-/Dateiprüfung, Lizenz-/Attributionsakte und einen echten Browser-/Performance-Test.
+
+### 9.3 Nächste technische Prüfstufe
+
+1. **Neonatal-Gehirn-Kandidat isoliert prüfen:** Repository-/Asset-Inventar, Lizenzkette, tatsächliche GLB-/Voxeldateien, Größen/Leistung, Struktur-IDs, Achsen/Einheiten und Lade-Schnittstelle dokumentieren. Noch keine Übernahme in die Haupt-App.
+2. **Erwachsenen-Layer-Quellen vergleichen:** vorhandene HalDo-Human-Atlas-Gruppen gegen den Human-Autonomy-/BodyParts3D-Katalog abgleichen. Nur fehlende, quellenkompatible Strukturen als Kandidaten erfassen; keine doppelten Viewer oder unkontrollierten Asset-Kopien.
+3. **Pädiatrische Ganzkörperquelle weiter suchen:** Für Neugeborene, Säuglinge, Kleinkinder und Kinder wird erst dann ein 3D-Profil freigegeben, wenn ein tatsächlich altersgerechter Ganzkörper-Datensatz samt Nutzungsrecht und prüfbarer anatomischer Dokumentation vorliegt.
+
+**Status:** Recherche und Kandidatenbewertung; keine dieser externen Quellen wurde in HalDo heruntergeladen, kopiert oder als integriertes Modell registriert. Die vier pädiatrischen Profile bleiben Lernzugänge, keine freigegebenen 3D-Körpermodelle.
