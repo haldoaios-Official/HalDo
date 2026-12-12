@@ -39,7 +39,10 @@ assert.ok(anatomy.includes('Die Karten bleiben Lerntexte und keine einzelnen 3D-
 assert.ok(anatomy.includes('data-atlas-open-concept'), 'Mapped organ concepts must have an explicit source-backed 3D focus action');
 assert.ok(anatomy.includes('loadAtlasConceptFocus'), 'The single Anatomy viewer must load organ concept meshes through the existing Three.js runtime');
 assert.ok(anatomy.includes('data-atlas-open-system'), 'Learning cards must navigate to an explicitly mapped source taxonomy group');
-assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null;"), 'Initial tab, pending system selection and pending organ concept focus must be applied before first render');
+assert.ok(anatomy.includes("let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null"), 'Initial tab, pending system selection and pending organ concept focus must be applied before first render');
+assert.ok(anatomy.includes('atlasCoverageRequest=null'), 'The optional Human-Atlas coverage manifest request must have its own cancellable request state.');
+assert.ok(anatomy.includes('async function loadHumanAtlasCoverage()'), 'The anatomy workspace must expose the live source-coverage matrix loader.');
+assert.ok(anatomy.includes('data-human-atlas-coverage'), 'The live source-coverage matrix must be reachable through the visible workspace UI.');
 assert.ok(anatomy.includes('return {open,open3D,modelPaths,ensureThreeRuntime:ensureThreeRuntime151};'), 'Arztbuch, dedicated app and shared Three.js runtime entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
