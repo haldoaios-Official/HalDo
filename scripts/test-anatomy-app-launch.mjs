@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
 const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
 assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'), 'Modern mobile web app capability meta must be present');
 
@@ -56,7 +57,7 @@ assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 
 assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');
 const skeletonScript = '<script src="./HalDo/apps/anatomy/skeleton-atlas.js"></script>';
 assert.equal(html.split(skeletonScript).length - 1, 1, 'The main shell must load the assembled skeleton viewer exactly once');
-const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
+
 assert.ok(skeletonRuntime.includes("H.Anatomy3D.open3D=function(){return H.AnatomySkeleton.open();}"), 'The visible Anatomy app must open the assembled source-space skeleton viewer');
 assert.ok(skeletonRuntime.includes("H.Anatomy3D.openSingleModel=H.Anatomy3D.open;"), 'The individual GLB inspector must remain reachable as a separate detail tool');
 assert.ok(skeletonRuntime.includes('await H.Anatomy3D.ensureThreeRuntime();'), 'The assembled skeleton must wait for the shared Three.js r128 loader before creating its renderer');
