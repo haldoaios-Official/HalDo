@@ -198,8 +198,13 @@ const sourceSpaceRegions={
       'Magen und Darm':{edition:'male',ids:['FMA7148','FMA7200','FMA7201']}
     };
 
-    function open(initialTab='overview'){
+    function open(initialTab='overview',existingRoot=null){
       const startTab=initialTab==='anatomy'?'anatomy':'overview';
+      if(existingRoot&&existingRoot.nodeType===1&&existingRoot.isConnected){
+        if(H.AnatomySkeleton&&typeof H.AnatomySkeleton.unmount==='function')H.AnatomySkeleton.unmount(existingRoot);
+        mount(existingRoot,startTab);
+        return true;
+      }
       const id=makeId151();
       const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
       // Open the anatomy workspace near the usable screen bounds instead
@@ -213,7 +218,9 @@ const sourceSpaceRegions={
       H.Win.open(title,`<div class="hdx-root" id="${id}"></div>`,{w:windowWidth,h:windowHeight});
       requestAnimationFrame(()=>{
         const appRoot=document.getElementById(id);
-        const appWindow=appRoot?.closest('.win-pro');
+        if(!appRoot)return;
+        appRoot.dataset.haldoAnatomyMode=startTab==='anatomy'?'human-atlas':'arztbuch';
+        const appWindow=appRoot.closest('.win-pro');
         // Apply the shared per-app display settings. Anatomy defaults to the
         // full usable workspace, while a saved explicit choice (roomy or
         // balanced) remains respected for users who chose a smaller window.
@@ -226,20 +233,26 @@ const sourceSpaceRegions={
           }
         }
         // Keep the new Anatomy/Arztbuch window above the other open app windows.
-        // A fixed z-index (9999) can move a freshly opened viewer behind a
+        // A fixed z-index (9999) can move a freshly focused viewer behind a
         // previously focused skeleton window with a higher inline z-index.
         if(appWindow&&H.Win&&typeof H.Win.focus==='function'){
           H.Win.focus(appWindow);
         }
         mount(id,startTab);
       });
+      return true;
     }
 
     function open3D(){open('anatomy');}
 
     function mount(id,initialTab='overview'){
-      const root=document.getElementById(id);
+      const root=typeof id==='string'?document.getElementById(id):id;
       if(!root)return;
+      if(typeof root.__haldoAnatomyTeardown==='function')root.__haldoAnatomyTeardown();
+      root.classList.remove('hsa-root');
+      root.classList.add('hdx-anatomy-host');
+      const rootEventHandlers=[];
+      const addRootListener=(type,handler)=>{root.addEventListener(type,handler);rootEventHandlers.push([type,handler]);};
       let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null,atlasCoverageRequest=null;
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
@@ -285,6 +298,7 @@ const sourceSpaceRegions={
 
       function renderTab(){
         cleanupViewer();
+        root.dataset.haldoAnatomyMode=tab==='anatomy'?'human-atlas':'arztbuch';
         root.querySelectorAll('[data-arzt-tab]').forEach(b=>b.classList.toggle('active',b.dataset.arztTab===tab));
         if(tab==='overview'){
           panel.innerHTML=`<div class="hdx-grid">${[
@@ -510,7 +524,7 @@ const sourceSpaceRegions={
         workspace.className='hdx-workspace';
         const bar=document.createElement('div');
         bar.className='hdx-workspace-bar';
-        bar.innerHTML='<strong>3D-Arbeitsplatz · Profile, Gewebe und Strukturen</strong><div class="hdx-workspace-bar-actions"><button type="button" class="hdx-btn" data-hdx-swap-panels aria-pressed="false">Seiten tauschen</button></div>';
+        bar.innerHTML='<strong>3D-Arbeitsplatz · Profile, Gewebe und Strukturen</strong><div class="hdx-workspace-bar-actions">'+(tab==='anatomy'?'<button type="button" class="hdx-btn" data-hdx-open-skeleton>Zur 179-Teile-Skelettansicht</button>':'')+'<button type="button" class="hdx-btn" data-hdx-swap-panels aria-pressed="false">Seiten tauschen</button></div>';
         const layout=document.createElement('div');
         layout.className='hdx-workspace-layout';
         const tools=document.createElement('aside');
@@ -2157,7 +2171,7 @@ function fitCameraOnly(object){
         await loadAtlasSystem(partId);
       }
 
-      root.addEventListener('click',e=>{
+      addRootListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
         if(b.hasAttribute('data-hdx-assistant-persona')){
           const persona=b.getAttribute('data-hdx-assistant-persona');
@@ -2224,6 +2238,12 @@ function fitCameraOnly(object){
         if(b.hasAttribute('data-atlas-open-system')){
           pendingAtlasSelection={edition:b.getAttribute('data-edition'),system:b.getAttribute('data-system')};
           tab='anatomy';renderTab();return;
+        }
+        if(b.hasAttribute('data-hdx-open-skeleton')){
+          cleanupViewer();
+          if(H.AnatomySkeleton&&typeof H.AnatomySkeleton.open==='function')H.AnatomySkeleton.open(root);
+          else if(H.Notify)H.Notify('Der Skelett-Arbeitsplatz ist derzeit nicht verfügbar.','error');
+          return;
         }
         if(b.dataset.arztTab){tab=b.dataset.arztTab;renderTab();return;}
         if(b.hasAttribute('data-legacy-arztbuch')&&H.ArztbuchLegacyOpen){H.ArztbuchLegacyOpen();return;}
@@ -2334,10 +2354,10 @@ function fitCameraOnly(object){
         }
         if(b.hasAttribute('data-model-fullscreen')){const host=root.querySelector('[data-anatomy-view]');if(host?.requestFullscreen)host.requestFullscreen().catch(err=>toast151('Vollbild nicht möglich: '+err.message,'warning'));else toast151('Vollbild wird in diesem Browser nicht unterstützt.','warning');return;}
       });
-      root.addEventListener('input',e=>{
+      addRootListener('input',e=>{
         if(e.target.matches('[data-atlas-structure-search]'))renderAtlasStructureList(e.target.value);
       });
-      root.addEventListener('change',e=>{
+      addRootListener('change',e=>{
         if(e.target.matches('[data-hdx-anatomy-palette]'))applyAtlasDisplayPalette(viewer,e.target.value);
         if(e.target.matches('[data-atlas-layer-toggle]'))setAtlasLayerVisibility(e.target.getAttribute('data-atlas-layer-toggle'),e.target.checked);
         if(e.target.matches('[data-atlas-layer-opacity]'))applyAtlasLayerOpacity(viewer,e.target.getAttribute('data-atlas-layer-opacity'),e.target.value);
@@ -2366,7 +2386,15 @@ function fitCameraOnly(object){
           const objectUrl=URL.createObjectURL(file);loadModel(objectUrl,true);
         }
       });
-      const observer=new MutationObserver(()=>{if(!root.isConnected){observer.disconnect();cleanupViewer();}});
+      const observer=new MutationObserver(()=>{if(!root.isConnected)disposeRoot();});
+      function disposeRoot(){
+        observer.disconnect();
+        rootEventHandlers.forEach(([type,handler])=>root.removeEventListener(type,handler));
+        rootEventHandlers.length=0;
+        cleanupViewer();
+        if(root.__haldoAnatomyTeardown===disposeRoot)delete root.__haldoAnatomyTeardown;
+      }
+      root.__haldoAnatomyTeardown=disposeRoot;
       observer.observe(document.body,{childList:true,subtree:true});
       renderTab();
     }
