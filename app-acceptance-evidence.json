@@ -82,7 +82,11 @@
         "PR #164 Human-Atlas-Browserlauf bestand 27/27 Prüfschritte; PR #153 und Inventar-/Skelett-Regressionen ebenfalls erfolgreich",
         "Quellenabdeckungsmatrix liest zunächst nur das gepinnte Editionsmanifest und unterscheidet manifest-only von tatsächlich geladener Geometrie",
         "Alle 15 männlichen Quellsysteme / 2.234 Meshes sowie 18 weibliche Herkunfts-/Referenzgruppen / 1.220 Meshes werden in der Matrix korrekt ausgewiesen",
-        "Quellgruppen können direkt aus der Matrix über den vorhandenen SHA-256-geprüften 3D-Lader geladen werden; der geladene Status wird nach erfolgreichem Laden aktualisiert"
+        "Quellgruppen können direkt aus der Matrix über den vorhandenen SHA-256-geprüften 3D-Lader geladen werden; der geladene Status wird nach erfolgreichem Laden aktualisiert",
+        "Vier pädiatrische Lernzugänge zeigen altersbezogene externe Forschungsquellen, alle Links öffnen sicher mit target=_blank und rel=noopener noreferrer",
+        "Neugeborenen-Karte kennzeichnet Newborn Brain 3D als externen 40-Wochen-Gehirn-Lehratlas (kein Ganzkörpermodell) samt CC BY-SA/dHCP-CC BY-Hinweis",
+        "Kinder-Karte zeigt TotalSegmentator CT v3 (291 pädiatrische CT-Fälle, 117 Strukturen, 37,4 GB NIfTI) und MRI v3 (249 MR-Fälle, 50 Strukturen, 15,2 GB NIfTI) als nicht geladene klinische Datensätze mit Alters-/Anonymisierungs-/Qualitätsvorbehalten",
+        "Alle angezeigten pädiatrischen Quellenkarten kennzeichnen externe Modelle ausdrücklich als nicht in HalDo geladen; die Lizenz- und Integrationsgrenzen bleiben sichtbar"
       ],
       "openGates": [
         "registry",
@@ -116,11 +120,11 @@
         },
         {
           "id": "anatomy-human-atlas-browser",
-          "name": "Human-Atlas-Profile, Quellenabdeckung, direktes Layer-Laden, Quellintegrität und responsive Arbeitsfläche",
+          "name": "Human-Atlas-Profile, Quellenabdeckung, direktes Layer-Laden, pädiatrische externe Quellenkarten, Quellintegrität und responsive Arbeitsfläche",
           "testFile": "scripts/test-anatomy-app-browser.mjs",
           "workflowFile": ".github/workflows/test-human-atlas-contract.yml",
-          "passedChecks": 29,
-          "totalChecks": 29,
+          "passedChecks": 31,
+          "totalChecks": 31,
           "verifiedScopes": [
             "männliches Profil 15/15 Systeme und 2.234 Meshes",
             "weiblicher Basisaufbau 17/17 Gruppen und 1.212 Meshes",
@@ -130,11 +134,15 @@
             "optionale Schwangerschafts-Quellgruppe separat ladbar",
             "responsive Rails, Farbpaletten, Voice-Hub-Strukturkontext und Fehlerbehandlung",
             "Quellenabdeckungsmatrix weist 15 männliche Systeme / 2.234 Meshes und 18 weibliche Herkunftsgruppen / 1.220 Meshes aus, ohne Manifest-Mitgliedschaft als geladene Geometrie auszugeben",
-            "direktes Laden des männlichen lymphatischen Systems über die Matrix: drei echte Quell-Meshes werden SHA-256-geprüft geladen und die Matrix zeigt anschließend den Status loaded"
+            "direktes Laden des männlichen lymphatischen Systems über die Matrix: drei echte Quell-Meshes werden SHA-256-geprüft geladen und die Matrix zeigt anschließend den Status loaded",
+            "Vier pädiatrische Lernzugänge zeigen altersbezogene externe Forschungsquellen, alle Links öffnen sicher mit target=_blank und rel=noopener noreferrer",
+            "Neugeborenen-Karte kennzeichnet Newborn Brain 3D als externen 40-Wochen-Gehirn-Lehratlas (kein Ganzkörpermodell) samt CC BY-SA/dHCP-CC BY-Hinweis",
+            "Kinder-Karte zeigt TotalSegmentator CT v3 (291 pädiatrische CT-Fälle, 117 Strukturen, 37,4 GB NIfTI) und MRI v3 (249 MR-Fälle, 50 Strukturen, 15,2 GB NIfTI) als nicht geladene klinische Datensätze mit Alters-/Anonymisierungs-/Qualitätsvorbehalten",
+            "Alle angezeigten pädiatrischen Quellenkarten kennzeichnen externe Modelle ausdrücklich als nicht in HalDo geladen; die Lizenz- und Integrationsgrenzen bleiben sichtbar"
           ],
-          "lastSuccessfulCommit": "f03a1e07d2db1c8f1450803ab366011a377bc4d8",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48923655296",
-          "note": "29/29 Browserprüfungen im spezialisierten Human-Atlas-Workflow erfolgreich; zusätzlich wurden 3.454 Quell-Meshes dekodiert und der Quellintegritätsaudit bestanden. Der Workflow belegt die getesteten Viewer-Funktionen, nicht eine medizinische Vollständigkeits- oder klinische Freigabe."
+          "lastSuccessfulCommit": "129d18b1b52dd104f90ae5345d801081a667e102",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48925711636",
+          "note": "31/31 Browserprüfungen im spezialisierten Human-Atlas-Workflow erfolgreich. Zusätzlich: 3.454 Quell-Meshes dekodiert, SHA-256-/Roh-Gzip-Integrität und Grenzen der Quellräume geprüft. Browserkarten zeigen die altersbezogenen externen pädiatrischen Kandidaten einschließlich CC-/Nutzungs-/Datenhinweisen, ohne fremde Patientendaten oder nicht freigegebene Forschungsmodelle in HalDo zu laden. Test belegt die getesteten Viewer-/Informationsfunktionen, keine medizinische Vollständigkeit oder klinische Freigabe."
         },
         {
           "id": "anatomy-assembled-skeleton-browser",
@@ -156,7 +164,7 @@
           "note": "Neun explizite PASS-Szenarien im erfolgreichen Inventory-/Chromium-Job: Launcher/Welcomefluss, 179/179-Load, Quell-Transforms, 36 Kandidaten, JSON-Reimport, manipulierte Asset-/Node-Pfade, Import-Transaktionssperren, Suche/Isolation/Reset und keine Browserfehler."
         }
       ],
-      "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen. Die Quellenabdeckungsmatrix trennt Manifest- und Laufzeitstatus und erlaubt den direkten SHA-256-verifizierten Layer-Ladevorgang; der aktuelle 29/29-Browsernachweis ist im Test-Suite-Eintrag verlinkt."
+      "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen. Die Quellenabdeckungsmatrix trennt Manifest- und Laufzeitstatus und erlaubt den direkten SHA-256-verifizierten Layer-Ladevorgang; der aktuelle 29/29-Browsernachweis ist im Test-Suite-Eintrag verlinkt. 31/31 Human-Atlas-Browserprüfungen bestätigen auch die pädiatrischen externen Quellenkarten mit Lizenz-/Datenhinweisen. Alle neun offenen Freigabe-Gates bleiben bestehen; keine externen Pädiatrie-Modelle/Bilddaten wurden importiert."
     },
     {
       "appId": "arztbuch",
