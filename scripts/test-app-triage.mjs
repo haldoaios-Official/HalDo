@@ -86,8 +86,7 @@ for (const record of records) {
   assert.ok(record.name && record.finding && record.nextAction && record.launcher);
   assert.ok(allowedClasses.has(record.classification), 'Unknown implementation classification for ' + record.id);
   const source = record.sourceFile === 'index.html' ? html
-    : record.sourceFile === 'backup.js' ? read('backup.js')
-
+    : record.sourceFile === 'backup.js' ? read('backup.js') : null;
   assert.ok(source, 'Unknown or unsupported evidence source for ' + record.id);
   const markerPosition = source.indexOf(record.sourceMarker);
   assert.notEqual(markerPosition, -1, 'Missing source marker for ' + record.id + ': ' + record.sourceMarker);
