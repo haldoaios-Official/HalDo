@@ -83,6 +83,8 @@ try {
   // Its root is intentionally distinct from the legacy single-model viewer.
   const assembledRoot = page.locator('.hsa-root').last();
   await assembledRoot.waitFor({state:'visible',timeout:20000});
+  const assembledRootId = await assembledRoot.getAttribute('id');
+  assert.ok(assembledRootId,'The canonical assembled skeleton viewer must expose a stable root ID for scoped browser assertions.');
   await assembledRoot.locator('.hsa-hero strong').filter({
     hasText:'HalDo 3D Anatomie Pro Max Professionell'
   }).waitFor({state:'visible',timeout:10000});
@@ -376,11 +378,11 @@ try {
   // glTF source materials remain recoverable when returning to source mode.
   const palettePicker = assembledRoot.locator('[data-hsa-color-palette]');
   await palettePicker.selectOption('pastel');
-  await page.waitForFunction(() => {
-    const root = document.querySelector('.hsa-root');
+  await page.waitForFunction((id) => {
+    const root = document.getElementById(id);
     return root && root.dataset.hsaColorPalette === 'pastel' &&
       Number(root.dataset.hsaPaletteMeshCount) > 0;
-  }, null, {timeout:10000});
+  }, assembledRootId, {timeout:10000});
   const pastelMeshCount = Number(await assembledRoot.getAttribute('data-hsa-palette-mesh-count'));
   assert.ok(pastelMeshCount > 0,'Pastel palette must tint actual loaded source meshes.');
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'pastel',
@@ -388,17 +390,17 @@ try {
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'region',
     'The final selected region palette must replace the saved preference.');
   await palettePicker.selectOption('source');
-  await page.waitForFunction(() => {
-    const root = document.querySelector('.hsa-root');
+  await page.waitForFunction((id) => {
+    const root = document.getElementById(id);
     return root && root.dataset.hsaColorPalette === 'source' &&
       root.dataset.hsaPaletteMeshCount === '0';
-  }, null, {timeout:10000});
+  }, assembledRootId, {timeout:10000});
   await palettePicker.selectOption('region');
-  await page.waitForFunction(() => {
-    const root = document.querySelector('.hsa-root');
+  await page.waitForFunction((id) => {
+    const root = document.getElementById(id);
     return root && root.dataset.hsaColorPalette === 'region' &&
       Number(root.dataset.hsaPaletteMeshCount) > 0;
-  }, null, {timeout:10000});
+  }, assembledRootId, {timeout:10000});
   console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes tint real meshes.');
   console.log('PASS The selected 3D anatomy color palette is saved in browser storage for the next viewer session.');
 
