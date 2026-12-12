@@ -60,6 +60,12 @@ try{
  // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
+ const headerInfoRail=root.locator('.hsa-inspector > .hsa-hero');
+ await headerInfoRail.waitFor({state:'visible',timeout:10000});
+ assert.equal(await root.locator(':scope > .hsa-hero').count(),0,
+  'The skeleton viewer must not keep a separate horizontal header row above the 3D workspace.');
+ assert.ok((await headerInfoRail.boundingBox())?.width<=270,
+  'The title, model provenance and load status must be placed inside the right information rail.');
  await root.locator('[data-hsa-regions] input[data-hsa-region="skull"]').waitFor({state:'visible',timeout:10000});
  assert.equal(await root.locator('[data-hsa-part]').count(),179,
   'All 179 individual GLB parts must be available in the selectable catalog list.');
