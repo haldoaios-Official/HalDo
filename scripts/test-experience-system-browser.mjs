@@ -489,6 +489,9 @@ try{
   await page.keyboard.press('Control+Shift+D');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   pass('Display Studio lässt sich per Escape schließen und mit Strg+Umschalt+D wieder öffnen.');
+  // Close the overlay before interacting with the top-bar Settings button.
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 
   // The same side-docking controls must be reachable inside the regular A–Z Settings window.
   await page.locator('#btn-settings').click();
