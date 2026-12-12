@@ -162,7 +162,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 94378
+      "size": 95192
     },
     {
       "path": "HalDo/README.md",
@@ -1065,14 +1065,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 39605
+      "size": 40096
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 51514
+      "size": 52079
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1086,14 +1086,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20652
+      "size": 20531
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64587
+      "size": 65197
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1415,7 +1415,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99648
+      "size": 99102
     },
     {
       "path": "haldo-clone.html",
@@ -5986,21 +5986,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10976
+      "size": 10986
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16295
+      "size": 16749
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7505
+      "size": 7515
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6063,7 +6063,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4168
+      "size": 4816
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6077,7 +6077,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 3879
+      "size": 4274
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
