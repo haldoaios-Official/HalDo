@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "4b1ca2479c3436effcc1a1a61ea317b975096955",
+    "commit": "20e41a997087106db248aae9784ebea07c672ad8",
     "ref": "main"
   },
   "fileCount": 948,
@@ -568,7 +568,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 70854
+      "size": 72417
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md",
