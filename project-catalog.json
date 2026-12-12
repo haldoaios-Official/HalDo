@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "0e0c51102ca54e709b0da34479568d1175179027",
+    "commit": "1340302855825ddc0114e8cb24204d4ff9fa08e9",
     "ref": "main"
   },
   "fileCount": 947,
@@ -666,7 +666,7 @@
       "type": "Markdown",
       "area": "HalDo-Anatomie und Medizinplanung",
       "status": "documentation",
-      "size": 19855
+      "size": 25202
     },
     {
       "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
