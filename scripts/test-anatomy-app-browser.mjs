@@ -941,6 +941,9 @@ try {
   // validate those same-frame layers and load every missing system itself.
   const profileBuildButton = root.locator('[data-human-atlas-build-male]');
   const femaleProfileButton = root.locator('[data-human-atlas-build-female]');
+  // The left tool rail is independently scrollable. Earlier source-coverage interactions
+  // can leave it scrolled; reset it before measuring the initially visible profile controls.
+  await root.locator('.hdx-workspace-tools').evaluate(rail=>{rail.scrollTop=0;});
   const profileButtonGeometry=await root.evaluate(element=>{
     const male=element.querySelector('[data-human-atlas-build-male]');
     const female=element.querySelector('[data-human-atlas-build-female]');
@@ -965,9 +968,9 @@ try {
   assert.ok(profileButtonsSeparated,
     'Male and female profile controls must not overlap: '+JSON.stringify(profileButtonGeometry));
   assert.equal(profileButtonGeometry.maleCenterOwnsHit,true,
-    'The male profile button must own its pointer hit target.');
+    'The male profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
   assert.equal(profileButtonGeometry.femaleCenterOwnsHit,true,
-    'The female profile button must own its pointer hit target.');
+    'The female profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
   await profileBuildButton.click();
   await page.waitForFunction(() => {
     const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
