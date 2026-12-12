@@ -134,7 +134,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4940
+      "size": 5367
     },
     {
       "path": ".github/workflows/validate-native-accessibility.yml",
@@ -6014,7 +6014,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 20671
+      "size": 20564
     },
     {
       "path": "scripts/test-arztbuch-vault-browser.mjs",
