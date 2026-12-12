@@ -445,8 +445,8 @@ try {
     assert.equal(await button.count(),1,'Every pediatric age group must have a visible access control: '+profile);
     assert.equal(await button.isDisabled(),false,'Pediatric learning access must not be locked: '+profile);
     await button.click();
-    await expect(root.locator('[data-pediatric-learning-card]')).toContainText('Lernmodus geöffnet');
-    await expect(root.locator('[data-anatomy-status]')).toContainText('Lernzugriff ist geöffnet');
+    assert.match(await root.locator('[data-pediatric-learning-card]').innerText(),/Lernmodus geöffnet/);
+    assert.match(await root.locator('[data-anatomy-status]').innerText(),/Lernzugriff ist geöffnet/);
   }
   const pediatricCoverage=await root.locator('.hdx-profile-availability').innerText();
   assert.match(pediatricCoverage,/Neugeborene, Babys, Kleinkinder und Kinder/);
