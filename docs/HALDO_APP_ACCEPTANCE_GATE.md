@@ -337,3 +337,8 @@ Der bereits vorhandene `HalDo.ApiTester.open()`-Browser-HTTP-Client ist jetzt zu
 **Live-Inventar nach der Aufnahme:** 92 aktive Registry-Apps, 26 A–Z-Kategorien, 134 konfigurierte eindeutige A–Z-IDs, 92 sichtbare Apps / **92 Platzierungen (92 unterschiedliche Apps)**, 42 geplante Kategorie-IDs ohne Registry-Eintrag und 0 Registry-Apps ohne A–Z-Zuordnung.
 
 **Abnahmegrenze:** Der API-Tester bleibt trotz Registry-Aufnahme ohne vollständige App-Freigabe. Die vorhandene Chromium-Sicherheitsprüfung belegt die URL-/Protokollgrenzen, den Ausschluss von Cookies/Credentials/Referrer, Request-/Response-Limits, Fehlerausgabe und Timeout. CORS-/Browsergrenzen bleiben bestehen; es gibt keinen Backend-Proxy oder Credential-Tresor. Damit erhöht sich die Zahl der Apps mit individueller App-Abnahme in diesem Inventar auf 89 offene Fälle; die drei bestehenden Teilnachweise und die Zahl vollständig freigegebener Apps (0) ändern sich nicht.
+
+
+## Aktueller main-Stand – 12.12.2026
+
+Der aktuelle Integrationsstand nach Aufnahme des kanonischen Fitness-Moduls enthält **93 aktive Registry-Apps**, **26 A–Z-Kategorien**, **134 konfigurierte eindeutige A–Z-IDs**, **93 Platzierungen (93 unterschiedliche Apps)**, **41 geplante Kategorie-IDs ohne Registry-Eintrag** und **0 Registry-Apps ohne A–Z-Zuordnung**. Die drei vorhandenen Teilnachweise bleiben Teilnachweise; 0 Apps sind vollständig freigegeben, 3 sind teilweise browsergetestet und 90 benötigen noch ihre individuelle App-Abnahme. Die historische Evidenz-Momentaufnahme weiter oben bleibt auf ihren damaligen Test-Commit fixiert und wird durch diese aktuellen Laufzeit-Zahlen nicht rückwirkend umgeschrieben.
