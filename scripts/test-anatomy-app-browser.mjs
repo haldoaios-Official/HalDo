@@ -782,7 +782,7 @@ try {
   },null,{timeout:5000});
   const urinaryOpacity=root.locator('[data-atlas-layer-opacity="urinary"]');
   assert.equal(await urinaryOpacity.count(),1,'Every loaded Human-Atlas layer must expose its own transparency control.');
-  await urinaryOpacity.fill('0.35');
+  await urinaryOpacity.evaluate(el=>{el.value='0.35';el.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.waitForFunction(() => {
     const el=document.querySelector('.hdx-root');
     const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
@@ -790,7 +790,7 @@ try {
   },null,{timeout:5000});
   assert.equal(await root.locator('[data-atlas-layer-opacity-value="urinary"]').innerText(),'35%',
     'The layer transparency readout must reflect the selected opacity.');
-  await urinaryOpacity.fill('1');
+  await urinaryOpacity.evaluate(el=>{el.value='1';el.dispatchEvent(new Event('change',{bubbles:true}));});
   await page.waitForFunction(() => {
     const el=document.querySelector('.hdx-root');
     const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
