@@ -5,9 +5,9 @@
     "commit": "6e5648b05c62eea25592974837a5ffa93dd90d0c",
     "ref": "main"
   },
-  "fileCount": 949,
+  "fileCount": 950,
   "statusCounts": {
-    "quality-tooling": 104,
+    "quality-tooling": 105,
     "repository-source": 173,
     "standalone-entry": 23,
     "documentation": 73,
@@ -5979,21 +5979,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10976
+      "size": 10986
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16295
+      "size": 16450
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7291
+      "size": 7230
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6056,7 +6056,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4168
+      "size": 5673
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6127,6 +6127,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 27298
+    },
+    {
+      "path": "scripts/test-fitness-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung und Testwerkzeuge",
+      "status": "quality-tooling",
+      "size": 11393
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
