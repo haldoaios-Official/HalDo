@@ -519,7 +519,10 @@ try{
     'The active Settings Pro A-Z must apply right docking to the shared window manager.');
   await settingsDock.selectOption({label:'Frei schwebend'});
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
-  await displayGroup.locator('[data-setting-action="D.App- und Fensterdesign öffnen"]').click();
+  const openDesignAction=displayGroup.locator('[data-setting-action="layout"]');
+  assert.equal(await openDesignAction.getAttribute('data-setting-key'),'D.App- und Fensterdesign öffnen',
+    'Settings action IDs must be routed independently from their human-readable setting labels.');
+  await openDesignAction.click();
   await page.locator('#haldo-display-overlay').waitFor({state:'visible'});
   assert.equal(await page.locator('#haldo-display-overlay [data-haldo-window-dock-choice]').count(),3,
     'The active Settings Pro A-Z must open the complete Display & Design Studio.');
