@@ -2176,6 +2176,35 @@ try {
   await coldContext.close();
   console.log('PASS Cold-start one-click profile: cancellation is fail-closed; retry assembles all 15 pinned systems / 2,234 meshes in one fresh browser context.');
 
+  const legacyPage = await browser.newPage({viewport:{width:1440,height:1000}});
+  const legacyPageErrors = [];
+  legacyPage.on('pageerror', error => legacyPageErrors.push(error.message));
+  await legacyPage.goto('http://127.0.0.1:' + address.port + '/anatomie.html', {waitUntil:'domcontentloaded'});
+  await legacyPage.waitForFunction(() => location.pathname.endsWith('/index.html') &&
+    !!(window.HalDo && window.HalDo.Anatomy3D && typeof window.HalDo.Anatomy3D.open3D === 'function') &&
+    !new URLSearchParams(location.search).has('haldoLaunch') &&
+    !!document.querySelector('.hsa-root'), null, {timeout:45000});
+  const legacyRouteEvidence = await legacyPage.evaluate(() => ({
+    pathname:location.pathname,
+    legacyViewportCount:document.querySelectorAll('#viewport').length,
+    canonicalViewerCount:document.querySelectorAll('.hsa-root').length,
+    pelvisSourceControlCount:document.querySelectorAll('.hsa-root [data-hsa-local-pelvis]').length,
+    launchParameterConsumed:!new URLSearchParams(location.search).has('haldoLaunch')
+  }));
+  assert.equal(legacyRouteEvidence.pathname.endsWith('/index.html'),true,
+    'The old anatomy URL must resolve into the HalDo main shell: '+JSON.stringify(legacyRouteEvidence));
+  assert.equal(legacyRouteEvidence.legacyViewportCount,0,
+    'The legacy page must not recreate its retired standalone 3D viewport.');
+  assert.ok(legacyRouteEvidence.canonicalViewerCount>0,
+    'The compatibility route must open the single canonical Anatomy workspace.');
+  assert.equal(legacyRouteEvidence.pelvisSourceControlCount,1,
+    'The redirected viewer must expose the current canonical source-space skeleton controls.');
+  assert.equal(legacyRouteEvidence.launchParameterConsumed,true,
+    'The one-time launch query must be removed after the registered Anatomy app starts.');
+  assert.deepEqual(legacyPageErrors,[],'Legacy anatomy route browser errors: '+legacyPageErrors.join(' | '));
+  await legacyPage.close();
+  console.log('PASS Legacy anatomie.html URL redirects into the one canonical Anatomy workspace; no second viewer is created.');
+
   assert.deepEqual(errors, [], 'Browser page errors: ' + errors.join(' | '));
   console.log('PASS Canonical app launcher opens the assembled skeleton viewer; the separate single-model viewer remains reachable.');
   console.log('PASS Learning cards remain clearly labelled and link to their mapped Human-Atlas source system.');
