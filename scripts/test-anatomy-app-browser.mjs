@@ -460,9 +460,10 @@ try {
   }
   const nciBoundary=root.locator('[data-nci-pregnant-source-boundary]');
   const nciBoundaryText=await nciBoundary.innerText();
-  for(const phrase of ['8 Schwangerschafts-Referenzaltern','vollständige mütterliche NIfTI-Labelmaps','Fetus-Fineboxes','64 Dateien','STA','keine GLBs']){
+  for(const phrase of ['Schwangerschafts-Referenzaltern','vollständige mütterliche NIfTI-Labelmaps','Fetus-Fineboxes','64 Dateien','STA','keine GLBs']){
     assert.ok(nciBoundaryText.includes(phrase),'The NCI PHANTOM disclosure must retain the source fact: '+phrase);
   }
+  assert.ok(/(?:acht|8) Schwangerschafts-Referenzaltern/i.test(nciBoundaryText),'The NCI PHANTOM disclosure must retain the eight reference-pregnancy ages.');
   console.log('PASS Pregnancy sources disclose HDBR fetal learning plus NCI PHANTOM eight maternal/fetal reference profiles, approved access, STA/license limits and non-integrated NIfTI format.');
   const coverageButton=root.locator('[data-human-atlas-coverage]');
   assert.equal(await coverageButton.count(),1,
