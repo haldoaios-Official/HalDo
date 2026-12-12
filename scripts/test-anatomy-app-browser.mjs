@@ -486,6 +486,22 @@ try {
     assert.equal(await button.isDisabled(),false,'Pediatric learning access must not be locked: '+profile);
     await button.click();
     assert.match(await root.locator('[data-pediatric-learning-card]').innerText(),/Lernmodus geöffnet/);
+    const sourcePanel=root.locator('[data-pediatric-source-candidates]');
+    assert.match(await sourcePanel.innerText(),/Externe Forschungsquellen · nicht in HalDo geladen/);
+    const expectedSources={
+      neonate:/Duke XCAT.*Neugeborenen/s,
+      infant:/THALIA.*10 Monate.*442/s,
+      toddler:/MARTIN.*29 Monate.*ATHENA.*3,5 Jahre/s,
+      child:/Duke XCAT.*5-.*10-.*15-jährige/s
+    };
+    assert.match(await sourcePanel.innerText(),expectedSources[profile], 'The age card must show the matching, source-backed pediatric candidate: '+profile);
+    const sourceLinks=sourcePanel.locator('a[data-pediatric-source-link]');
+    assert.ok(await sourceLinks.count()>=1,'Every pediatric access card must expose at least one source link: '+profile);
+    for(let i=0;i<await sourceLinks.count();i++){
+      assert.equal(await sourceLinks.nth(i).getAttribute('target'),'_blank');
+      assert.match(await sourceLinks.nth(i).getAttribute('rel')||'',/noopener/);
+      assert.match(await sourceLinks.nth(i).getAttribute('rel')||'',/noreferrer/);
+    }
     assert.match(await root.locator('[data-anatomy-status]').innerText(),/Lernzugriff ist geöffnet/);
   }
   const pediatricCoverage=await root.locator('.hdx-profile-availability').innerText();
@@ -2034,7 +2050,7 @@ try {
   console.log('PASS Selecting a second local GLB replaces the active model.');
   console.log('PASS Invalid local GLB is rejected visibly; valid GLB reload recovers the viewer.');
   console.log('PASS No uncaught browser page errors.');
-  console.log('HalDo 3D Anatomy browser: 29/29 checks passed.');
+  console.log('HalDo 3D Anatomy browser: 30/30 checks passed.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
