@@ -2552,8 +2552,45 @@ try{
  assert.equal((await root.locator('[data-hsa-regional-asset]').innerText()).split(' · ')[0],'left_clavicle',
   'Selecting a shoulder landmark must isolate its own GLB rather than retain the previous pelvis asset.');
 
+
+ // The two anatomy modes must reuse the same OS window and dispose the inactive WebGL renderer.
+ const anatomyRootId=await root.getAttribute('id');
+ assert.ok(anatomyRootId,'The canonical Anatomy root must have a stable host ID for in-place mode switching.');
+ const anatomyRoot=page.locator('#'+anatomyRootId);
+ const windowCountBeforeModeSwitch=await page.locator('.win-pro').count();
+ await anatomyRoot.evaluate(element=>{
+  const owner=element.closest('.win-pro');
+  if(!owner)throw new Error('The active skeleton viewer has no HalDo OS window.');
+  owner.setAttribute('data-haldo-anatomy-window-test','same-window');
+ });
+ await anatomyRoot.locator('[data-hsa-single]').click();
+ await page.waitForFunction(id=>{
+  const host=document.getElementById(id);
+  return host&&host.dataset.haldoAnatomyMode==='human-atlas'&&host.querySelector('[data-anatomy-view] canvas');
+ },anatomyRootId,{timeout:60000});
+ assert.equal(await anatomyRoot.locator('canvas').count(),1,
+  'Switching to Human-Atlas must remove the old skeleton canvas before mounting its renderer.');
+ assert.equal(await page.locator('.win-pro').count(),windowCountBeforeModeSwitch,
+  'Switching to Human-Atlas must not create a second OS window.');
+ assert.equal(await page.locator('.win-pro[data-haldo-anatomy-window-test="same-window"]').count(),1,
+  'The Human-Atlas view must stay inside the exact original HalDo OS window.');
+ await anatomyRoot.locator('[data-hdx-open-skeleton]').click();
+ await page.waitForFunction(id=>{
+  const host=document.getElementById(id);
+  const status=host&&host.querySelector('[data-hsa-status]');
+  return host&&host.dataset.haldoAnatomyMode==='skeleton'&&host.classList.contains('hsa-root')&&
+   status&&/Knochenskelett sichtbar · 179\/179 GLB-Teile geladen/.test(status.textContent||'');
+ },anatomyRootId,{timeout:180000});
+ assert.equal(await anatomyRoot.locator('canvas').count(),1,
+  'Returning to the skeleton must not retain the disposed Human-Atlas WebGL canvas.');
+ assert.equal(await page.locator('.win-pro').count(),windowCountBeforeModeSwitch,
+  'Returning to the skeleton must not create another OS window.');
+ assert.equal(await page.locator('.win-pro[data-haldo-anatomy-window-test="same-window"]').count(),1,
+  'The skeleton must return to the exact original HalDo OS window.');
+
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
+ console.log('PASS Skelett und Human-Atlas wechseln mit Cleanup im selben OS-Fenster; Renderer und Canvas werden nicht verdoppelt.');
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
  console.log('PASS Body-frame transforms and the unregistered skull preview stay isolated.');
  console.log('PASS Four pinned pelvis GLBs load in a separate source group, keep original node transforms and never mix with the body frame.');
