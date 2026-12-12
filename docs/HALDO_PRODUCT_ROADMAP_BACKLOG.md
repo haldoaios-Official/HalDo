@@ -850,14 +850,19 @@ Vier persönliche Referenzansichten (Portrait, Seitenprofil, Selfie und Dreivier
 
 **Vollständiger Detailplan:** [HALDO_3D_ANATOMY_MASTERPLAN.md](./HALDO_3D_ANATOMY_MASTERPLAN.md)
 
-### Exakter Ist-Befund
-- Die Haupt-Shell `index.html` lädt die aktive `H.Anatomy3D`-Laufzeit synchron aus `HalDo/apps/anatomy/haldo-anatomy.js`; diese enthält aktuell 11 GLB-Pfade. Die Auswahl besteht aus acht weiblich verschachtelten und drei männlich abgelegten Halswirbel-/Wirbelsäulen-Knochenmodellen.
-- Die acht statischen Karten in \`organInfo\` sind Text-/Lernkarten, keine 3D-Organmodelle.
-- \`anatomie.html\` lädt ein einzelnes externes \`body.glb\`; es besitzt keine vollständige manifestgesteuerte Struktur-/Organbibliothek. Organe werden im Standalone-Code als Mesh-Gruppe gesammelt, haben aber keinen eigenen UI-Schalter.
-- Der rekursiv geprüfte Unterbaum \`models/adult_male/\` enthält 536 GLB-Dateien: 179 direkt im männlichen Ordner, 179 im verschachtelten weiblichen Ordner und 178 einzelne Dateien im Verzeichnis \`adult_female/baby.glb/\`. Das sind Teilmodelle, kein vollständiger Körper.
-- Die weiblichen GLB-Dateien liegen verschachtelt; der einzige kanonische Profilkatalog models/catalog.js zeigt auf den tatsächlich vorhandenen Ordner. Byteidentische Root-Spiegel von sieben Anatomie-Hilfsmodulen wurden entfernt; die kanonischen Quellen verbleiben unter models/. models/loader.js nutzt models/catalog.js, ist aber mangels models/manifest.json und models/sources.json noch nicht als vollständige Haupt-Viewer-Integration aktiv.
-- \`models/manifest.json\` und \`models/sources.json\` fehlen weiterhin. Ohne geprüfte Asset-Quellen/Lizenzen darf der Bestand nicht als ready markiert werden.
-- Ein zusätzlicher Pfadvertragstest wurde angelegt: \`scripts/test-anatomy-model-catalog-paths.mjs\`; der Hauptworkflow führt ihn vor dem Anatomy-Launcher-/Browser-Test aus.
+### Exakter Ist-Befund – Stand 12.12.2026
+- Der Anatomy-Launcher öffnet den zusammengesetzten Knochenviewer aus `HalDo/apps/anatomy/skeleton-atlas.js`: 179/179 lokale GLBs geladen, davon 178 im gemeinsamen Körperrahmen und ein separater nicht registrierter Schädel-Quellraum. Suche, Auswahl, Isolation, Regions-Layer, Reset und Vollbild sind browsergeprüft.
+- Der separate Einzelmodell-/Human-Atlas-Viewer bleibt innerhalb derselben Anatomy-App über „Einzelmodell-Viewer“ erreichbar; dessen Runtime liegt in `HalDo/apps/anatomy/haldo-anatomy.js`. Die dortige 11-Pfad-Auswahl bleibt ein einzelner GLB-Inspektor, ist aber nicht mehr die gesamte sichtbare Anatomy-Hauptansicht.
+- Der gepinnte Human-Atlas-Adapter hat den männlichen Profilaufbau mit 15/15 Quellsystemen und 2.234 Meshes sowie den weiblichen Basisaufbau mit 17/17 Gruppen und 1.212 Meshes im Chromium getestet. Die weiblichen borrowed-/donor-muscle-Gruppen bleiben getrennte Herkunftslayer; einschließlich Herkunftsgruppen sind 18 Gruppen / 1.220 Meshes vorhanden.
+- Die optionale weibliche Schwangerschaftsgruppe besitzt 8 Meshes. Sie ist kein vollständiges Schwangerschafts- oder Fetusmodell.
+- Browsergeprüfte Konzepte: Herz 83 Meshes, Lungen 280, Verdauung 64, außerdem Gehirn, Leber und Niere. Das sind konkrete Quellkonzept-Ladebelege, keine Vollständigkeits-/klinische Freigabe.
+- Die 179-GLB-Knochenreferenz und die Human-Atlas-Editionen haben keine nachgewiesene Kreuzregistrierung. Die weibliche Referenz ist aufgrund getrennter borrowed-/donor-muscle-Quellen kein unabhängig vollständiges weibliches Präparat.
+- Neugeborene, Baby/Säugling, Kleinkinder und Kinder öffnen nur Lern-/Quellenstatus. Keine freigegebenen pädiatrischen Ganzkörpermodelle.
+- `anatomie.html` ist ein älterer Standalone-Einstieg mit einem externen einzelnen `body.glb`; nicht als kanonischen Hauptviewer behandeln.
+- Der separate GLB-Paketloader `models/loader.js` bleibt mangels `models/manifest.json` und `models/sources.json` nicht freigegeben. Diese Begrenzung ist nicht mit der separat integrierten Human-Atlas- und Skelett-Laufzeit gleichzusetzen.
+- CI: PR #153 / [#48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652) erfolgreich; PR #164 / [Human-Atlas #48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) erfolgreich (27/27 Anatomie-Browserprüfschritte); [Inventar-/Skelett #48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) erfolgreich. Pages-Live-Smoke wurde in den PR-Läufen übersprungen.
+- **Abnahmestatus: partial.** Vollständige weibliche Muskel-/Skelettabdeckung, systematische Haut-/Faszien-/Weichteil-/Gelenk-/Band-/Knorpelabdeckung, vollständige Organsystemabnahme, pädiatrische Ganzkörperprofile, Schwangerschaft/Fetus-Vollmodell, gemeinsame Quellraumregistrierung, Mobil-/Offline-/Performance-/Barrierefreiheitsprüfung und anatomische Fachabnahme bleiben offen.
+
 
 ### Vollständiges Ziel
 Erwachsene männliche und weibliche Körper, intakte Haut, Haut aus, Unterhaut/Fett, Faszien, oberflächliche/tiefe Muskulatur, komplette Skelett- und Gelenkstrukturen, Herz-Kreislauf-/Gefäß-, Nervensystem, Atmung, Verdauung, Harn, Reproduktion, endokrine, lymphatische und Sinnesorgane. Kinder-/Säuglings-/Neugeborenenmodelle sind separate Altersprofile und dürfen nicht aus einem Erwachsenenmesh skaliert und als anatomisch korrekt bezeichnet werden.
