@@ -24,7 +24,7 @@ const moduleEnd = anatomyRuntime.indexOf('})();', moduleStart);
 assert.ok(moduleEnd > moduleStart, 'Anatomy3D module must close');
 const anatomy = anatomyRuntime.slice(moduleStart, moduleEnd);
 
-assert.ok(anatomy.includes("function open(initialTab='overview')"), 'Existing Arztbuch open() must keep its overview default');
+assert.match(anatomy,/function open\(initialTab='overview'(?:,existingRoot=null)?\)/, 'Existing Arztbuch open() must keep its overview default while allowing an existing Anatomy window to be reused');
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
 assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Quellviewer · Einzelmodelle &amp; Human-Atlas'), 'The app must identify its local single-model and source-backed Human-Atlas viewer routes.');
