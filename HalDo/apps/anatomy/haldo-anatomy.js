@@ -2118,7 +2118,9 @@ function fitCameraOnly(object){
             v.currentMode='single-model';
             updateSourceAxisButtons(v);
             setStatus('✅ 3D-Modell sichtbar und interaktiv geladen.','success');
-            if(info)info.textContent='Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
+            if(info)info.textContent=!objectUrl&&url===femaleBodyRigPath
+              ?'Weibliche Körper-/Hautreferenz · Innerscene Corp · CC0 1.0 · '+meshCount+' Meshes · '+skinJointCount+' Rig-Gelenke. Separate Rig-Quelle; nicht mit den 179 weiblich bezeichneten Knochen-GLBs registriert; keine integrierten Organe oder Muskeln.'
+              :'Geladen: '+(objectUrl?'lokale GLB-Datei':url)+'. Drehen, zoomen und verschieben ist aktiviert.';
             if(objectUrl)URL.revokeObjectURL(url);
           }catch(err){setStatus('Modell konnte nicht dargestellt werden: '+(err.message||err),'error');console.error('HalDo v151 model fit:',err);}
         },xhr=>{
