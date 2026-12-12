@@ -202,7 +202,12 @@ function mount(root){
   paletteSelect.innerHTML='<option value="region">Körperregionen · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="source">Originalmaterial</option>';
   paletteSelect.value=state.colorPalette;
   root.dataset.hsaColorPalette=state.colorPalette;
-  paletteSelect.addEventListener('change',function(){applyColorPalette(paletteSelect.value);});
+  // Delegate from the persistent viewer root so palette changes keep working
+  // if the responsive rail relocates or rebuilds its select control.
+  root.addEventListener('change',function(event){
+   var target=event.target;
+   if(target&&target.matches&&target.matches('[data-hsa-color-palette]'))applyColorPalette(target.value);
+  });
   paletteLabel.appendChild(paletteSelect);
   controlPanel.appendChild(paletteLabel);
   var advancedDetails=document.createElement('details');
