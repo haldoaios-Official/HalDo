@@ -82,12 +82,15 @@
         "PR #164 Human-Atlas-Browserlauf bestand 27/27 Prüfschritte; PR #153 und Inventar-/Skelett-Regressionen ebenfalls erfolgreich"
       ],
       "openGates": [
+        "registry",
+        "launcher",
         "core-workflows",
         "data-lifecycle",
         "error-recovery",
         "security-privacy",
         "responsive-accessibility",
-        "documentation-support"
+        "documentation-support",
+        "release-ci"
       ],
       "testSuites": [
         {
@@ -141,7 +144,10 @@
             "echte Quellvertex-/Dreiecks-Evidenz, abgelehnte manipulierte Imports und gesperrte parallele Importtransaktionen"
           ],
           "lastSuccessfulCommit": "a479bf96cd74f02a7d5987e1f06ef85fa76efeee",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693"
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693",
+          "passedChecks": 9,
+          "totalChecks": 9,
+          "note": "Neun explizite PASS-Szenarien im erfolgreichen Inventory-/Chromium-Job: Launcher/Welcomefluss, 179/179-Load, Quell-Transforms, 36 Kandidaten, JSON-Reimport, manipulierte Asset-/Node-Pfade, Import-Transaktionssperren, Suche/Isolation/Reset und keine Browserfehler."
         }
       ],
       "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen."
