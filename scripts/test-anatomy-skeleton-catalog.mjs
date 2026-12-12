@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const root=new URL('../',import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL('../models/skeleton-catalog.json',import.meta.url),'utf8'));
 const runtime=readFileSync(new URL('../HalDo/apps/anatomy/skeleton-atlas.js',import.meta.url),'utf8');
+const anatomyRuntime=readFileSync(new URL('../HalDo/apps/anatomy/haldo-anatomy.js',import.meta.url),'utf8');
 
 assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.status,'partial');
@@ -95,10 +96,25 @@ assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/
 assert.match(runtime,/state\.loaded\+'\/'\+total/,'The viewer must expose its live loaded/total part count.');
 assert.match(runtime,/H\.Anatomy3D\.open3D=function\(\)\{return H\.AnatomySkeleton\.open\(\);\}/,
  'The main Anatomy launcher must open the assembled skeleton viewer.');
+assert.match(runtime,/var mountedInstances=new WeakMap\(\)/,
+ 'The skeleton viewer must track active renderer instances for explicit same-root teardown.');
+assert.match(runtime,/function unmount\(root\)/,
+ 'The skeleton viewer must expose an explicit unmount path before its host is reused.');
+assert.match(runtime,/mountedInstances\.set\(root,cleanup\)/,
+ 'Each mounted skeleton root must register its real renderer cleanup callback.');
+assert.match(anatomyRuntime,/function open\(initialTab='overview',existingRoot=null\)/,
+ 'The Human-Atlas runtime must accept an existing canonical OS window host.');
+assert.match(anatomyRuntime,/H\.AnatomySkeleton\.unmount\(existingRoot\)/,
+ 'Switching from the skeleton must dispose its renderer before mounting Human-Atlas.');
+assert.match(anatomyRuntime,/data-hdx-open-skeleton/,
+ 'The Human-Atlas workspace must provide a return control to the skeleton mode.');
+assert.match(anatomyRuntime,/H\.AnatomySkeleton\.open\(root\)/,
+ 'Returning to the skeleton must reuse the same existing root rather than creating another window.');
 console.log('HalDo source-space skeleton catalog: PASS');
 console.log('PASS 179 unique local GLB references; 9 bone regions; all paths exist.');
 console.log('PASS source/license metadata and missing-tissue boundaries are present.');
 console.log('PASS unregistered skull frame and four pinned pelvis GLBs are isolated from the 179 body-frame catalog entries.');
 console.log('PASS pelvis GLB magic, versions, sizes, Git blob SHAs and left-hip mirror provenance are verified.');
 console.log('PASS viewer preserves per-bone source transforms and overrides the main Anatomy launch route.');
+console.log('PASS skeleton and Human-Atlas share one OS window with explicit renderer teardown and return path.');
 console.log('Region counts:',JSON.stringify(regionCounts));
