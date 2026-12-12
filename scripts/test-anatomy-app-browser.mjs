@@ -429,10 +429,12 @@ try {
     if(!core||typeof core.process!=='function'||typeof core.openPersona!=='function'||typeof core.openJarvis!=='function'){
       throw new Error('The shared HalDo AssistantCore is not loaded before the Anatomy viewer.');
     }
-    const original={process:core.process,openPersona:core.openPersona,openJarvis:core.openJarvis};
-    window.__anatomyAssistantBridgeProbe={persona:'',jarvis:false,question:'',original};
+    const original={process:core.process,openPersona:core.openPersona,openJarvis:core.openJarvis,listen:core.listen,voiceStop:window.HalDo.VoiceHub?.stop};
+    window.__anatomyAssistantBridgeProbe={persona:'',jarvis:false,question:'',listening:false,stopped:false,original};
     core.openPersona=persona=>{window.__anatomyAssistantBridgeProbe.persona=persona;return true;};
     core.openJarvis=()=>{window.__anatomyAssistantBridgeProbe.jarvis=true;return true;};
+    core.listen=()=>{window.__anatomyAssistantBridgeProbe.listening=true;return true;};
+    if(window.HalDo.VoiceHub)window.HalDo.VoiceHub.stop=()=>{window.__anatomyAssistantBridgeProbe.stopped=true;return true;};
     core.process=question=>{window.__anatomyAssistantBridgeProbe.question=question;return Promise.resolve('AssistantCore-Testantwort');};
     return true;
   });
@@ -443,6 +445,12 @@ try {
   await assistantPanel.locator('[data-hdx-assistant-open-jarvis]').click();
   assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/Jarvis-Fenster/,
     'The Jarvis shortcut must route through the shared Jarvis API.');
+  await assistantPanel.locator('[data-hdx-assistant-listen]').click();
+  assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/Sprachsteuerung angefordert/,
+    'The Anatomy voice control must route through the shared Voice Hub.');
+  await assistantPanel.locator('[data-hdx-assistant-stop]').click();
+  assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/Sprachsteuerung gestoppt/,
+    'The Anatomy stop control must stop the shared Voice Hub.');
   await assistantPanel.locator('[data-hdx-assistant-question]').fill('Erkläre mir die Anatomie.');
   await assistantPanel.locator('[data-hdx-assistant-ask]').click();
   await page.waitForFunction(()=>document.querySelector('.hdx-root [data-hdx-assistant-status]')?.textContent==='AssistantCore-Testantwort',
@@ -453,7 +461,8 @@ try {
   await page.evaluate(()=>{
     const probe=window.__anatomyAssistantBridgeProbe;
     if(!probe)return;
-    Object.assign(window.HalDo.AssistantCore,{process:probe.original.process,openPersona:probe.original.openPersona,openJarvis:probe.original.openJarvis});
+    Object.assign(window.HalDo.AssistantCore,{process:probe.original.process,openPersona:probe.original.openPersona,openJarvis:probe.original.openJarvis,listen:probe.original.listen});
+    if(window.HalDo.VoiceHub&&probe.original.voiceStop)window.HalDo.VoiceHub.stop=probe.original.voiceStop;
     delete window.__anatomyAssistantBridgeProbe;
   });
   console.log('PASS 3D Anatomy routes questions, AI/KI/Cyborg/Jarvis identities and Jarvis opening through the shared HalDo AssistantCore.');
