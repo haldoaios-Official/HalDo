@@ -16,7 +16,7 @@ assert.ok(catalog.profile.unitEvidenceUrl.includes('registry.khronos.org/glTF/sp
 assert.equal(catalog.entries.length,179,'The catalog must list all 179 direct adult-male GLB files.');
 assert.equal(new Set(catalog.entries.map(x=>x.id)).size,179,'Anatomy model IDs must be unique.');
 const unregisteredFrames=catalog.entries.filter(x=>x.coordinateFrame==='local-unregistered');
-assert.deepEqual(unregisteredFrames.map(x=>x.id),['skull'],'Only the skull GLB is currently documented in a separate, unregistered local source frame.');
+assert.deepEqual(unregisteredFrames.map(x=>x.id),['skull'],'Only the skull is catalog-tagged as a separate source frame; the pelvis preview loads duplicate copies into an isolated runtime group without changing the 179 body-frame catalog entries.');
 assert.equal(catalog.entries.find(x=>x.id==='mandible').coordinateFrame,undefined,'The mandible remains in the adult-male body reference frame.');
 assert.equal(catalog.source.license,'CC BY-SA 4.0');
 assert.match(catalog.source.sourceFile,/human-body-simulator\/blob\/main\/public\/models\/overview-skeleton\.glb/);
@@ -25,6 +25,40 @@ assert.match(catalog.source.attributionSource,/anatomytool\.org\/open3dmodel-cre
 assert.match(catalog.source.licenseUrl,/creativecommons\.org\/licenses\/by-sa\/4\.0/);
 assert.match(catalog.source.embeddedMetadataNote,/does not resolve/);
 assert.match(catalog.source.metadataSourceSha256,/^[a-f0-9]{64}$/);
+
+const pelvisSources=[
+ {id:'left_coxal',path:'./models/adult_male/left_coxal.glb',bytes:10264,fileSha:'6174d3c4ecab542eb42f4e592d0b3f787cc853c5'},
+ {id:'right_coxal',path:'./models/adult_male/right_coxal.glb',bytes:10248,fileSha:'09f98d17cda56e589b6bc0af65699cb15f7d1b4e'},
+ {id:'sacrum',path:'./models/adult_male/sacrum.glb',bytes:23036,fileSha:'9ecb33dffcfb2f22234db1350ac7a9ca5f4f932f'},
+ {id:'coccyx',path:'./models/adult_male/coccyx.glb',bytes:5104,fileSha:'33f39f67b3b465d124801123fbe77dd6490797c0'}
+];
+for(const expected of pelvisSources){
+ const entry=catalog.entries.find(x=>x.id===expected.id);
+ assert.ok(entry,'Pelvis preview source is present in the 179-part catalog: '+expected.id);
+ assert.equal(entry.path,expected.path,'Pinned source path for '+expected.id);
+ assert.equal(entry.bytes,expected.bytes,'Pinned source byte size for '+expected.id);
+ assert.equal(entry.fileSha,expected.fileSha,'Pinned Git blob identity for '+expected.id);
+ const bytes=readFileSync(new URL('../'+expected.path.replace(/^\.\//,''),import.meta.url));
+ assert.equal(bytes.length,expected.bytes,'Actual GLB file size for '+expected.id);
+ assert.equal(bytes.toString('ascii',0,4),'glTF','GLB magic for '+expected.id);
+ assert.equal(bytes.readUInt32LE(4),2,'GLB version for '+expected.id);
+ assert.equal(bytes.readUInt32LE(8),bytes.length,'GLB declared file length for '+expected.id);
+ assert.equal(bytes.readUInt32LE(16),0x4e4f534a,'First GLB chunk must be JSON for '+expected.id);
+ const jsonLength=bytes.readUInt32LE(12);
+ const json=JSON.parse(bytes.toString('utf8',20,20+jsonLength));
+ assert.ok(Array.isArray(json.nodes)&&json.nodes.length>0,'GLB node hierarchy for '+expected.id);
+ assert.ok(Array.isArray(json.meshes)&&json.meshes.length>0,'GLB mesh geometry for '+expected.id);
+ if(expected.id==='left_coxal'){
+  const rootNode=(json.nodes||[]).find(node=>node.extras&&node.extras.bone_id==='left_coxal');
+  assert.ok(rootNode,'Left coxal GLB root provenance metadata.');
+  assert.equal(rootNode.extras.mirrored_from_right,true,'Left coxal GLB must disclose mirrored_from_right=true.');
+  const mirroredNode=(json.nodes||[]).find(node=>node.name==='Hip bone.r');
+  assert.ok(mirroredNode,'Mirror source node is named in the original GLB.');
+  assert.deepEqual(mirroredNode.scale,[-1,1,1],'Original left-hip GLB uses its own source mirror transform.');
+ }else{
+  assert.notEqual(json.nodes[0]?.extras?.mirrored_from_right,true,'Only the left coxal source may be mirror-derived.');
+ }
+}
 assert.match(catalog.source.modifications,/mirrored/i);
 
 const expectedRegions=['skull','spine','thorax','shoulder','arm','hand','pelvis','leg','foot'];
@@ -47,6 +81,15 @@ assert.match(runtime,/state\.localSkullGroup\.add\(gltf\.scene\)/,'The skull GLB
 assert.match(runtime,/data-hsa-local-skull/,'The viewer must expose an explicit control for the unregistered skull source frame.');
 assert.match(runtime,/roots=\[state\.localSkullGroup\]/,'Camera fitting must isolate the selected local source frame rather than combine coordinate spaces.');
 assert.match(runtime,/Keine geschätzte Transformation wurde angewendet/,'The viewer must disclose that no guessed skull transform is applied.');
+assert.match(runtime,/data-hsa-local-pelvis/,'The viewer must expose an explicit control for the four unregistered pelvis source files.');
+assert.ok(runtime.includes('const PELVIS_SOURCE_PARTS=['),'The isolated pelvis preview must pin its four original GLB sources.');
+assert.ok(runtime.includes('state.localPelvisGroup.add(gltf.scene)'),'Each original pelvis GLB must enter a separate source-frame group without editing local transforms.');
+assert.ok(runtime.includes('roots=[state.localPelvisGroup]'),'Camera fitting must isolate the pelvis source frame from the body reference frame.');
+assert.ok(runtime.includes('hsaPelvisSourceTransformSignature'),'The viewer must preserve and expose the loaded pelvis source-transform signature.');
+assert.ok(runtime.includes('KEINE ANATOMISCHE FREIGABE'),'The separate pelvis preview must not imply anatomical registration or approval.');
+assert.ok(runtime.includes('left_coxal ist spiegelbildlich aus right_coxal abgeleitet'),'The UI must disclose that the left coxal GLB is mirrored from the right source.');
+assert.ok(runtime.includes('state.localPelvisGroup.visible=state.localPelvisActive'),'The preview must display only the separate pelvis scene group.');
+
 assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/,
  'Individual source bones must not be independently centered or scaled.');
 assert.match(runtime,/state\.loaded\+'\/'\+total/,'The viewer must expose its live loaded/total part count.');
@@ -55,6 +98,7 @@ assert.match(runtime,/H\.Anatomy3D\.open3D=function\(\)\{return H\.AnatomySkelet
 console.log('HalDo source-space skeleton catalog: PASS');
 console.log('PASS 179 unique local GLB references; 9 bone regions; all paths exist.');
 console.log('PASS source/license metadata and missing-tissue boundaries are present.');
-console.log('PASS unregistered skull source frame is isolated; mandible remains in the body frame.');
+console.log('PASS unregistered skull frame and four pinned pelvis GLBs are isolated from the 179 body-frame catalog entries.');
+console.log('PASS pelvis GLB magic, versions, sizes, Git blob SHAs and left-hip mirror provenance are verified.');
 console.log('PASS viewer preserves per-bone source transforms and overrides the main Anatomy launch route.');
 console.log('Region counts:',JSON.stringify(regionCounts));

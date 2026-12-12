@@ -74,6 +74,53 @@ try{
   'The viewer must disclose the 178 body-frame GLBs and the separate local skull GLB.');
  assert.match(progress,/Originaltransforms bleiben unverändert/,
   'The app must report that original source transforms are preserved.');
+ const pelvisToggle=root.locator('[data-hsa-local-pelvis]');
+ assert.equal(await pelvisToggle.isVisible(),true,'The separate pelvis source-space toggle must be visible in the canonical skeleton viewer.');
+ await page.waitForFunction(()=>!document.querySelector('.hsa-root [data-hsa-local-pelvis]')?.disabled,null,{timeout:10000});
+ assert.equal(await pelvisToggle.isDisabled(),false,'The pelvis preview must unlock only after the 179-part viewer has initialized.');
+ await pelvisToggle.check();
+ await page.waitForFunction(()=>{
+  const stage=document.querySelectorAll('.hsa-root [data-hsa-stage]');
+  const active=stage[stage.length-1];
+  return active&&active.dataset.hsaPelvisSourceLoaded==='true'&&active.dataset.hsaPelvisSourceVisible==='true';
+ },null,{timeout:60000});
+ const pelvisStage=root.locator('[data-hsa-stage]');
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-registration-status'),'not-registered');
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-anatomical-approval'),'false');
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-source-frame'),'separate-local-unregistered');
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-source-part-count'),'4',
+  'Exactly four original pelvis GLBs must be loaded into the isolated source group.');
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-source-ids'),'left_coxal,right_coxal,sacrum,coccyx',
+  'The separate preview must retain the four exact pinned source identities.');
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-mirrored-left-coxal'),'true',
+  'The preview must disclose the mirror-derived left coxal source.');
+ assert.ok(Number(await pelvisStage.getAttribute('data-hsa-pelvis-mesh-count'))>0,
+  'The four isolated GLBs must contribute actual mesh geometry.');
+ const pelvisTransformSignature=await pelvisStage.getAttribute('data-hsa-pelvis-source-transform-signature');
+ assert.ok(pelvisTransformSignature&&JSON.parse(pelvisTransformSignature).length>4,
+  'The runtime must capture the original node transforms for all loaded pelvis source scenes.');
+ assert.equal(await root.getAttribute('data-hsa-visible-body-source-part-count'),'0',
+  'The isolated pelvis view must hide all body-frame parts instead of mixing coordinate spaces.');
+ assert.match(await root.locator('[data-hsa-status]').innerText(),/NICHT REGISTRIERT · KEINE ANATOMISCHE FREIGABE/);
+ assert.match(await root.locator('[data-hsa-progress]').innerText(),/left_coxal ist spiegelbildlich aus right_coxal abgeleitet/);
+ const regions=root.locator('[data-hsa-region]');
+ for(let i=0;i<await regions.count();i++)assert.equal(await regions.nth(i).isDisabled(),true,
+  'Body-frame region controls must lock while the separate pelvis frame is active.');
+ assert.equal(await root.locator('[data-hsa-part]').count(),179,
+  'The pelvis preview must not add duplicate entries to the 179-part body-frame catalog.');
+ await pelvisToggle.uncheck();
+ await page.waitForFunction(()=>{
+  const stage=document.querySelectorAll('.hsa-root [data-hsa-stage]');
+  const active=stage[stage.length-1];
+  return active&&active.dataset.hsaPelvisSourceVisible==='false';
+ },null,{timeout:10000});
+ assert.equal(await pelvisStage.getAttribute('data-hsa-pelvis-source-transform-signature'),pelvisTransformSignature,
+  'Toggling and camera fitting must not change any original pelvis node transform.');
+ assert.ok(Number(await root.getAttribute('data-hsa-visible-body-source-part-count'))>0,
+  'Disabling the pelvis preview must restore the shared body-frame parts.');
+ for(let i=0;i<await regions.count();i++)assert.equal(await regions.nth(i).isDisabled(),false,
+  'Body-frame region controls must be restored after leaving the separate pelvis frame.');
+ assert.equal(await pelvisToggle.isChecked(),false);
  const witnessToggle=root.locator('[data-hsa-intersection-witnesses]');
  assert.equal(await witnessToggle.isDisabled(),false,'The intersection witness overlay must be enabled only after exact source SHA validation. Runtime diagnostic: '+(await root.getAttribute('data-hsa-intersection-witness-runtime-failure')||'none'));
  assert.equal(await root.getAttribute('data-hsa-intersection-witness-count'),'4',
@@ -2508,7 +2555,8 @@ try{
  assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
  console.log('PASS Main sidebar and app-specific welcome open the assembled Anatomy viewer.');
  console.log('PASS All 179 local GLB parts are listed and loaded into the visible WebGL skeleton.');
- console.log('PASS Body-frame transforms are retained and the unregistered skull preview stays isolated.');
+ console.log('PASS Body-frame transforms and the unregistered skull preview stay isolated.');
+ console.log('PASS Four pinned pelvis GLBs load in a separate source group, keep original node transforms and never mix with the body frame.');
  console.log('PASS All 36 regional candidates map to their exact SHA-pinned GLB paths, definitions and source frames; solver fields remain null.');
  console.log('PASS Regional observation JSON re-import verifies the current GLB triangle indices and source-frame vertices; tampered imports are rejected without overwriting prior observations.');
  console.log('PASS Regional observation import rejects forged GLB blob SHAs and non-existent GLB node paths while preserving the previous observation state.');
