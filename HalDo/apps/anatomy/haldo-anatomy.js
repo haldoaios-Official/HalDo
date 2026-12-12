@@ -373,6 +373,22 @@ const sourceSpaceRegions={
             <div data-atlas-layer-list></div>
             <p class="hdx-muted" data-atlas-layer-summary aria-live="polite">Noch keine Human-Atlas-System-Layer geladen.</p>
           </section>
+          <section class="hdx-card" data-hdx-assistant-panel aria-label="Gemeinsame HalDo AI und Jarvis Integration">
+            <h3>🤖 HalDo AI · KI · Cyborg · Jarvis</h3>
+            <p class="hdx-muted">Gemeinsame HalDo-AssistantCore-, Voice-Hub-, Jarvis- und Living-Avatar-Schnittstellen. Fragen erhalten – sofern verfügbar – den Kontext der aktuell ausgewählten Anatomiestruktur. Keine Diagnose und keine erfundenen Mesh-Daten.</p>
+            <div class="hdx-row" style="align-items:stretch;gap:7px">
+              <input class="hdx-field" type="text" data-hdx-assistant-question placeholder="Frage zur Anatomie oder ausgewählten Struktur …" aria-label="Frage an HalDo AI und Jarvis">
+              <button class="hdx-btn primary" type="button" data-hdx-assistant-ask>Fragen</button>
+            </div>
+            <div class="hdx-row" style="gap:6px;flex-wrap:wrap;margin-top:7px">
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="ai">HalDo AI</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="ki">HalDo KI</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="cyborg">Cyborg</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="jarvis">Jarvis</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-open-jarvis>Jarvis öffnen</button>
+            </div>
+            <p class="hdx-muted" data-hdx-assistant-status role="status" aria-live="polite">Prüfe beim Öffnen, welche gemeinsamen HalDo-Dienste verfügbar sind.</p>
+          </section>
           <section class="hdx-card" data-atlas-structure-tools hidden aria-label="Human-Atlas Einzelstrukturen">
             <h3>Einzelstrukturen im geladenen Organsystem</h3>
             <div class="hdx-anatomy-toolbar">
@@ -474,13 +490,14 @@ const sourceSpaceRegions={
           '.hdx-anatomy-palette option{background:#071526;color:#eaf7ff}',
           '.hdx-workspace-info>[data-model-info]{margin:0;padding:9px;border:1px solid rgba(0,229,255,.18);border-radius:10px;background:rgba(0,15,34,.5);font-size:10px;line-height:1.5;overflow-wrap:anywhere}',
           '.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{margin:0;min-width:0;max-height:48%;overflow:auto}',
+          '.hdx-workspace-info>[data-hdx-assistant-panel]{margin:0;min-width:0;max-height:38%;overflow:auto}',
           '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-anatomy-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}',
           '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-field,.hdx-workspace-info>[data-atlas-structure-tools] .hdx-btn{width:100%;min-width:0}',
           '.hdx-workspace-info [data-atlas-structure-list]{max-height:260px;overflow:auto}',
           '.hdx-layer-label{display:flex;align-items:center;gap:7px;min-width:0}',
           '.hdx-system-color-dot{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor;border:1px solid rgba(255,255,255,.28)}',
           '.hdx-workspace-layout [hidden]{display:none!important}',
-          '@container (max-width:980px){.hdx-workspace-layout{grid-template-columns:minmax(185px,205px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hdx-workspace-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px}.hdx-workspace-info>h3{grid-column:1/-1}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:145px}.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr)}.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(185px,205px) minmax(0,1fr)}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage tools" "info info"}}',
+          '@container (max-width:980px){.hdx-workspace-info>[data-hdx-assistant-panel]{max-height:145px}.hdx-workspace-layout{grid-template-columns:minmax(185px,205px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hdx-workspace-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px}.hdx-workspace-info>h3{grid-column:1/-1}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:145px}.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr)}.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(185px,205px) minmax(0,1fr)}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage tools" "info info"}}',
           '@container (max-width:720px){.hdx-workspace-layout,.hdx-workspace-layout.tools-collapsed,.hdx-workspace-layout.info-collapsed,.hdx-workspace-layout.tools-collapsed.info-collapsed{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hdx-workspace-stage{min-height:320px}.hdx-workspace-tools{max-height:270px}.hdx-workspace-info{display:flex;max-height:270px}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:220px}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage" "info" "tools"}.hdx-workspace-rail-toggle{min-height:66px}}',
           '@media(prefers-reduced-motion:reduce){.hdx-workspace-rail-toggle{scroll-behavior:auto}}'
         ].join('');
@@ -544,6 +561,8 @@ const sourceSpaceRegions={
         if(modelInfo)info.appendChild(modelInfo);
         if(layerPanel)info.appendChild(layerPanel);
         if(structureTools)info.appendChild(structureTools);
+        const assistantPanel=target.querySelector(':scope > [data-hdx-assistant-panel]');
+        if(assistantPanel)info.appendChild(assistantPanel);
         layout.append(tools,stage,info);
         workspace.append(bar,layout);
         target.innerHTML='';
@@ -2085,6 +2104,46 @@ function fitCameraOnly(object){
 
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
+        if(b.hasAttribute('data-hdx-assistant-persona')){
+          const persona=b.getAttribute('data-hdx-assistant-persona');
+          const core=H.AssistantCore;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(!core||typeof core.openPersona!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore oder Living Avatar ist nicht verfügbar.';return;}
+          const opened=core.openPersona(persona);
+          if(status)status.textContent=opened===false?'Die Identität '+persona+' konnte nicht geöffnet werden.':'HalDo-Identität angefordert: '+persona+'.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-open-jarvis')){
+          const core=H.AssistantCore;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(!core||typeof core.openJarvis!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore/Jarvis ist nicht verfügbar.';return;}
+          const opened=core.openJarvis();
+          if(status)status.textContent=opened===false?'Jarvis ist derzeit nicht verfügbar.':'Jarvis-Fenster wurde angefordert.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-ask')){
+          const core=H.AssistantCore;
+          const input=root.querySelector('[data-hdx-assistant-question]');
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          const question=String(input?.value||'').trim();
+          if(!question){if(status)status.textContent='Bitte zuerst eine Frage eingeben.';return;}
+          if(!core||typeof core.process!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore/Voice Hub ist nicht verfügbar.';return;}
+          const selected=viewer?.atlasParts?.find(item=>item.part.id===viewer.selectedAtlasPart);
+          const context=selected
+            ?' Aktueller Anatomiekontext: '+selected.part.name+'; Quell-ID: '+selected.part.id+'; Quellkonzept-ID: '+selected.part.conceptId+'; System: '+selected.part.system+'. Bitte nur belegte Quelldaten verwenden und Unsicherheiten kennzeichnen.'
+            :' Aktueller Anatomiekontext: '+(viewer?.atlasEdition?'Human-Atlas '+viewer.atlasEdition:'kein Human-Atlas-Mesh ausgewählt')+'. Bitte keine nicht geladenen Strukturen als vorhanden behaupten.';
+          b.disabled=true;
+          if(status)status.textContent='Frage wird an den gemeinsamen HalDo Voice Hub / Jarvis weitergegeben. Freie KI-Antworten benötigen ein erreichbares, sicher konfiguriertes Backend.';
+          Promise.resolve().then(()=>core.process(question+context)).then(result=>{
+            if(!status||!status.isConnected)return;
+            if(typeof result==='string'&&result.trim())status.textContent=result;
+            else if(result&&typeof result.message==='string')status.textContent=result.message;
+            else status.textContent='Der gemeinsame HalDo-Assistent hat den Auftrag verarbeitet. Details erscheinen im Jarvis-/Voice-Hub-Fenster.';
+          }).catch(error=>{
+            if(status&&status.isConnected)status.textContent='HalDo-Assistent nicht verfügbar: '+(error?.message||String(error));
+          }).finally(()=>{if(b.isConnected)b.disabled=false;});
+          return;
+        }
         if(b.hasAttribute('data-atlas-open-concept')){
           pendingAtlasConceptFocus={
             edition:b.getAttribute('data-edition')||'male',
