@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c75058490e22aa2fa541a7532454604042d37fb3",
+    "commit": "d8f3d53448ed772734883e0ea5a8779106284d5a",
     "ref": "main"
   },
   "fileCount": 948,
@@ -1506,7 +1506,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1002528
+      "size": 1004019
     },
     {
       "path": "init.js",
@@ -6119,7 +6119,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 38071
+      "size": 37289
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
