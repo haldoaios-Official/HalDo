@@ -4,8 +4,56 @@
 **Haupt-Shell:** \`index.html\`  
 **Standalone-Einstieg:** \`anatomie.html\`  
 **Modellverzeichnis:** \`models/\`  
-**Stand:** 04.12.2026  
-**Status:** Teilintegration mit Knochen-GLBs und 3D-Viewer; kein vollständiger menschlicher 3D-Körper. Keine medizinische Vollständigkeitsfreigabe.
+**Stand:** 12.12.2026  
+**Status:** Teilintegration mit zusammengesetzter 179-GLB-Knochenreferenz und separatem Human-Atlas-Arbeitsplatz; vollständige weibliche, pädiatrische oder klinische Anatomie ist nicht nachgewiesen.
+
+## Aktueller verifizierter main-Stand (12.12.2026)
+
+Dieser Abschnitt ist der aktuelle Statusanker. Ältere Abschnitte darunter dokumentieren frühere Entwicklungsstände und dürfen nicht als heutiger Laufzeitstatus gelesen werden.
+
+### Kanonische Runtime und zwei getrennte Anatomie-Ansichten
+
+- Die Haupt-Shell lädt die kanonische Runtime aus `HalDo/apps/anatomy/haldo-anatomy.js` und den zusammengesetzten Skelett-Viewer aus `HalDo/apps/anatomy/skeleton-atlas.js`. Die Anatomy-App startet aus dem sichtbaren Launcher mit der 179-GLB-Knochenreferenz.
+- Der Skelett-Viewer lädt **179/179** lokale GLBs: 178 Teile im gemeinsamen Körper-Referenzrahmen und einen separat behandelten, nicht registrierten Schädel-Quellraum. Suche, Auswahl, Isolation, Regions-Layer, Reset und Vollbild sind vorhanden. Quell-Transforms bleiben unverändert.
+- Der separate Einzelmodell-/Human-Atlas-Viewer bleibt über die Schaltfläche „Einzelmodell-Viewer“ erreichbar. Er ist kein zweiter konkurrierender App-Einstieg, sondern eine zweite Datenansicht derselben Anatomy-App.
+- Der alte Standalone-Einstieg `anatomie.html` ist weiterhin eine Legacy-Seite mit einem externen einzelnen `body.glb`; er ist nicht die kanonische Runtime und darf nicht als vollständiger Anatomie-Atlas beworben werden. Eine spätere Vereinheitlichung muss die bestehende Direktnutzung berücksichtigen.
+
+### Human-Atlas-Profile und echte geladene Strukturen
+
+- **Erwachsene männliche Referenz:** 15/15 Quellsysteme, **2.234 Meshes** und **2.288.268 Quell-Dreiecke**. Die Systeme bleiben einzeln schaltbar und ihre Meshes werden nur innerhalb derselben gepinnten Edition zusammengebaut.
+- **Erwachsene weibliche Referenz:** **17/17 Basisgruppen mit 1.212 Meshes**. Einschließlich der zusätzlich ladbaren Herkunftsgruppen sind 18 Gruppen mit 1.220 Meshes vorhanden. Die Gruppen `borrowed` (männlich abgeleitete Knochen) und `donor-muscle` (separate weibliche Spenderquelle) bleiben als eigene Herkunftslayer gekennzeichnet.
+- **Schwangerschaft:** optionale, separat ladbare weibliche Quellgruppe mit 8 Meshes. Sie ist eine begrenzte Plazenta-/Nabelschnur-Quelle, kein vollständiges schwangeres Körper- oder Fetusmodell.
+- Der gepinnte Adapter prüft die Quellmanifest- und Chunk-SHA-256-Werte. Die vollständige Laufzeitquelle ist derzeit kein lokales Offline-Paket.
+- Bereits browsergeprüfte Quellkonzepte umfassen unter anderem Herz (83 Meshes), beide Lungen (280 Meshes), Magen/Dünn-/Dickdarm (64 Meshes) sowie gehäufte Quellansichten für Gehirn, Leber und Niere. Konzeptmitgliedschaft, Suchbarkeit und geladene Meshes sind nicht gleichbedeutend mit vollständiger anatomischer/fachlicher Abnahme.
+- Die Human-Atlas-Editionen und die lokale 179-GLB-Knochenreferenz haben **keine nachgewiesene Kreuzregistrierung**. Sie dürfen nicht als ein gemeinsamer, geometrisch korrekt überlagerter Körper dargestellt werden.
+
+### Bedienoberfläche und Interaktion
+
+- Der Einzelmodell-/Human-Atlas-Arbeitsplatz hat eine große zentrale WebGL-Fläche mit Werkzeug-/Profil-Rail links und Informations-/Quellen-Rail rechts. Die Rails können unabhängig ein-/ausgeblendet und vertauscht werden.
+- Vier Anzeige-Paletten sind vorhanden: quellsystembasierte Farben, Pastell, Kontrast und neutral. Sie ändern ausschließlich die Anzeige-Materialien, nicht die Quelldaten/GLBs.
+- Der Anatomie-Assistent übergibt den ausgewählten Strukturkontext an den vorhandenen gemeinsamen HalDo Voice Hub. Eine freie externe KI-Antwort setzt weiterhin eine konfigurierte und tatsächlich erreichbare sichere Backend-URL voraus.
+- Kinder-/Säuglings-/Neugeborenen-Schaltflächen öffnen ausdrücklich nur den Lern-/Quellenstatus. Sie laden kein Erwachsenenmodell als Kinderkörper.
+- Der Becken-Quellraum-Modus erhält Original-Node-Transforms und erlaubt nur die ausdrücklich freigegebene vorläufige linke ASIS-Erfassung. Der JSON-Export bleibt `unreviewed`, `not-registered`, `transformComputed=false` und `anatomicalApproval=false`.
+
+### Verifizierte CI-Nachweise
+
+- [PR #153](https://github.com/haldoaios-Official/HalDo/pull/153) wurde am 11.12.2026 gemergt (Merge-Commit `65586ecc2d4600e48d9c14424cde6d1343ff6dbb`). Der zugehörige Inventar-/Chromium-Workflow [#48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652) war erfolgreich; der zusammengesetzte Viewer meldete 179/179 GLBs, erhaltene Quell-Transforms und bestandene Skelett-/Landmarkenregressionen.
+- [PR #164](https://github.com/haldoaios-Official/HalDo/pull/164) wurde am 11.12.2026 gemergt (Merge-Commit `d947922d8ce598fa9c08779c5b63b6287607c70d`). Der Human-Atlas-/Browser-Workflow [#48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) und der Inventar-/Skelett-Workflow [#48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) waren erfolgreich. Der Human-Atlas-Browserlauf meldete **27/27 Prüfschritte bestanden**, darunter 15 männliche Systeme, 17 weibliche Basisgruppen, Quellenintegrität, Konzeptansichten, Schwangerschafts-Quellgruppe und Fehler-/Abbruchverhalten.
+- Der PR-Lauf hat den GitHub-Pages-Smoke-Test übersprungen. Diese CI-Nachweise belegen die geprüften Browser-/Quellverträge, nicht den aktuellen Live-Deploy und keine vollständige medizinische/klinische Freigabe.
+
+### Noch offen – keine Vollfreigabe
+
+1. **Weibliche Anatomie:** die unabhängige vollständige weibliche Muskel-, Skelett- und Ganzkörperabdeckung; vorhandene borrowed-/donor-Muskel-Quellen bleiben separat.
+2. **Weichteile und Gelenke:** vollständige regionale Haut-/Subkutis-/Faszienabdeckung, Muskel-Tiefenschichten, Bänder, Menisken, Knorpel und Gelenkflächen; vorhandene Teildatensätze benötigen weitere Struktur- und Fachprüfung.
+3. **Pädiatrie:** echte altersgerechte Ganzkörperprofile für Neugeborene, Säuglinge, Kleinkinder und Kinder einschließlich eigener Provenienz, Lizenz, Größen-/Referenzdaten und Browserprüfung.
+4. **Schwangerschaft/Fetus:** vollständiges alters-/stadiengerechtes Modell mit belegtem Nutzungsrecht; die vorhandene 8-Mesh-Quellgruppe genügt nicht.
+5. **Geometrische Registrierung:** getrennte Quellräume (insbesondere Human-Atlas vs. lokaler 179-GLB-Knochensatz und separater Schädel) erst nach echten Landmarken, Messmethoden, unabhängiger Review und Residuenprüfung zusammenführen.
+6. **Performance und Offline:** reale FPS-/Frame-Time-/RAM-Messungen, Mobilgeräte, Touch, Tastatur-/Screenreader, Offline-Paketierung und Cache-/Netzfehler-Wiederholung.
+7. **Fachliche Abnahme:** Struktur-für-Struktur-Abdeckung, Anatomieprüfung durch qualifizierte Fachpersonen und klare Grenzen zum klinischen Einsatz.
+
+**Freigabestatus bleibt PARTIAL.** Kein einzelner erfolgreicher Browserlauf macht die gesamte Anatomie-App fertig. Maßgeblich bleibt: FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.
+
+---
 
 ## 1. Nutzerziel – verbindlich
 
@@ -23,7 +71,7 @@ HalDo 3D Anatomie Pro Max Professional soll einen vollständigen, interaktiven m
 
 **Nicht akzeptabel:** eine Seite mit nur wenigen Wirbeln, zwei Knochen oder statischen Organ-Karten als „vollständige 3D-Anatomie“ zu bezeichnen.
 
-## 2. Verifizierter Ist-Zustand auf main (04.12.2026)
+## 2. Historischer Ausgangszustand auf main (04.12.2026) – durch den aktuellen Statusanker oben ersetzt
 
 ### 2.1 Viewer in der Haupt-Shell
 
