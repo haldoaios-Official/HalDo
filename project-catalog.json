@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "1340302855825ddc0114e8cb24204d4ff9fa08e9",
+    "commit": "aad7c5c85927a30e6ae9449ea81ea7a167a9bdfb",
     "ref": "main"
   },
   "fileCount": 947,
@@ -211,7 +211,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 12417
+      "size": 15624
     },
     {
       "path": "app-manager.js",
@@ -568,7 +568,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 62163
+      "size": 69138
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md",
@@ -680,7 +680,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 34974
+      "size": 37021
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -1121,7 +1121,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 19414
+      "size": 21465
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
