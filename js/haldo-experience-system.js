@@ -775,6 +775,9 @@
     living.style.setProperty("flex", "0 0 44px");
     var portrait = living.querySelector("img");
     if (portrait) {
+      portrait.setAttribute("data-personal-photo", "true");
+      portrait.setAttribute("data-personal-photo-decorative", "true");
+      if (H.PersonalPhotoLibrary && typeof H.PersonalPhotoLibrary.sync === "function") H.PersonalPhotoLibrary.sync(living);
       portrait.style.setProperty("position", "relative", "important");
       portrait.style.setProperty("inset", "auto", "important");
       portrait.style.setProperty("width", "32px", "important");

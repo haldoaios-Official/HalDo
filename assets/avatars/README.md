@@ -2,23 +2,22 @@
 
 Hier werden freigegebene Avatar- und Charaktervarianten organisiert.
 
-## Original-Referenzbilder – erste Serie (Dezember 2026)
+## Persönliche Foto-Bibliothek – Dezember 2026
 
-Die folgenden vier vom Projektverantwortlichen bereitgestellten Fotos sind als persönliche Referenzbilder für künftige HalDo-Avatar-Bearbeitungen zugeordnet:
+Vier vom Projektverantwortlichen freigegebene Referenzfotos sind nun als WebP-Anzeigedateien in diesem Repository eingebunden. Die hochauflösenden Original-JPEGs bleiben unverändert in den persönlichen Referenzdateien; diese WebP-Dateien sind separat erzeugte, weboptimierte Darstellungsvarianten.
 
-| Geplanter Dateiname | Motiv / Ansicht | Status |
+| Referenz | Repository-Datei | Motiv / Ansicht |
 |---|---|---|
-| `IMG-001-HalDo-Original-Portrait.jpeg` | Frontalportrait, dunkler gemusterter Pullover | Referenz gesichert; Repository-Dateiübertragung ausstehend |
-| `IMG-002-HalDo-Original-Seitenprofil.jpeg` | Seitenprofil, heller Hoodie | Referenz gesichert; Repository-Dateiübertragung ausstehend |
-| `IMG-003-HalDo-Original-Selfie.jpeg` | Frontal-Selfie, heller gestreifter Hoodie | Referenz gesichert; Repository-Dateiübertragung ausstehend |
-| `IMG-004-HalDo-Original-Dreiviertelprofil.jpeg` | Dreiviertelprofil, dunkler gemusterter Pullover | Referenz gesichert; Repository-Dateiübertragung ausstehend |
+| IMG-001 | `assets/avatars/personal/haldo-portrait.webp` | Frontalportrait, dunkler gemusterter Pullover |
+| IMG-002 | `assets/avatars/personal/haldo-side-profile.webp` | Seitenprofil, heller Hoodie |
+| IMG-003 | `assets/avatars/personal/haldo-selfie.webp` | Frontal-Selfie, heller gestreifter Hoodie |
+| IMG-004 | `assets/avatars/personal/haldo-three-quarter-profile.webp` | Dreiviertelprofil, dunkler gemusterter Pullover |
 
-Zielpfad für die unveränderten Originaldateien: `assets/avatars/originals/`.
-Die Zuordnung und Referenzsicherung sind erfolgt. Die JPEG-Binärdateien selbst sind mit dieser Dokumentationsänderung noch **nicht** in das öffentliche Repository übertragen worden; sie werden erst nach erfolgreicher Dateiübertragung als vorhanden markiert.
+Die vier WebP-Anzeigedateien sind auf 240 × 320 Pixel optimiert. Die zentrale Schnittstelle `js/haldo-personal-photo-library.js` stellt sie für Welcome, Living Avatar und die gemeinsamen App-Begleiter bereit. Die Auswahl wird ausschließlich lokal im Browser unter `haldo_personal_photo_v1` gespeichert; es wird kein Foto an einen externen Dienst übertragen. Standardmäßig ist das Frontalportrait ausgewählt. `logo.png` bleibt unverändert als Fallback erhalten.
 
 ## Geplante Motivfamilien
 
-- HalDo-Markenavatar auf Basis des ausdrücklich freigegebenen Porträtmaterials
+- HalDo-Markenavatar auf Basis der freigegebenen persönlichen Fotos
 - menschliche Darstellung
 - goldener Engel / kosmische Begrüßungsfigur
 - Android- und Roboterfigur
@@ -28,19 +27,13 @@ Die Zuordnung und Referenzsicherung sind erfolgt. Die JPEG-Binärdateien selbst 
 ## Regeln
 
 - Das Original `logo.png` bleibt unverändert und separat.
-- Die vier Originalfotos bleiben unverändert; Bearbeitungen werden als eigene Dateien abgelegt.
+- Die vier hochauflösenden Referenzfotos bleiben unverändert; WebP-Anzeigedateien sind eigenständige Derivate.
 - Originale, bearbeitete Varianten und exportierte Webformate klar trennen.
 - Für jede Datei Quelle, Freigabe, Version und Einsatzort dokumentieren.
 - Persönliche Originalfotos dürfen nur mit ausdrücklicher Freigabe des Projektverantwortlichen veröffentlicht werden. Die Freigabe für diese vier Fotos wurde am 03.12.2026 erteilt.
 
-
 ## Aktueller Welcome-Code
 
-Der universelle Welcome nutzt bereits `logo.png` mit goldenen SVG-Flügeln. Die Module `js/haldo-welcome-motion.js` (goldene Sonne/Partikel/Flügelbewegung) und `js/haldo-angel-emblem.js` (goldene Aura um das Original-Porträt) sind auf `main` eingebunden. Das ist die vorhandene symbolische Engel-Inszenierung, keine vollständige 3D-Engelfigur oder persönliche Gesichtssynthese aus allen Referenzfotos.
+Der universelle Welcome nutzt das aktuell ausgewählte persönliche Foto mit den bereits eingebundenen goldenen SVG-Flügeln. Die Module `js/haldo-welcome-motion.js` (goldene Sonne/Partikel/Flügelbewegung) und `js/haldo-angel-emblem.js` (goldene Aura und Pfauenfeder-Motiv) bleiben aktiv. Das ist eine künstlerische HalDo-Engel-Inszenierung, keine kanonische religiöse Darstellung und keine vollständige 3D-Engelfigur.
 
-Der nächste Personalisierungsschritt ist in [HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md](../../docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md) dokumentiert. Die vier Original-Referenzdateien sind noch nicht als JPEG-Binärdateien in diesem öffentlichen Ordner vorhanden.
-
-
-## 3D-Modellregister
-
-Der kanonische Modellquellen-, Lizenz- und Pfadstatus steht in [models/README.md](./models/README.md) und [models/manifest.json](./models/manifest.json). Knochen-Einzelteile aus `models/` werden nicht als vollständige Avatar-Körper gezählt. Der männliche CC0-Basis-Mesh-Kandidat ist quellen- und lizenzgeprüft; sein GLB-Download steht noch aus.
+Die Foto-Bibliothek stellt echte, freigegebene Fotoansichten bereit; sie erzeugt daraus noch keine vollständigen 3D-Körper, Gesichtsrigger oder präzise Lippensynchronisation. Der Modellquellen-, Lizenz- und Pfadstatus steht in [models/README.md](./models/README.md) und [models/manifest.json](./models/manifest.json). Einzelne Knochen-GLBs werden nicht als vollständige Avatar-Körper gezählt.

@@ -130,3 +130,18 @@ Der aktive **HalDo Chat Pro** nutzt im Desktop-Fenster jetzt dieselbe fachliche 
 Das ist ein getesteter Chat-Pro-Einzelbereich, keine Behauptung, dass alle 92 Registry-Apps bereits dieselbe interne Seitenleistenstruktur besitzen. Neue app-interne Layouts sollen denselben Links–Arbeitsfläche–Rechts-Kontext-Grundsatz verwenden, wenn er zum jeweiligen Arbeitsablauf passt. Die bestehende OS-Titelleiste bleibt für Fensterbewegung, Minimieren, Maximieren und Schließen erhalten.
 
 Die Chromium-Regressionsprüfung scripts/test-experience-system-browser.mjs prüft zusätzlich die reale Chat-Pro-Drei-Zonen-Geometrie, das Erstellen und Senden einer lokalen Nachricht, die einmalige KI-Freigabe sowie das mobile Stapeln bei 390 px.
+
+## Gemeinsame persönliche Foto-Bibliothek – 12. Dezember 2026
+
+Die universelle HalDo-Shell stellt die freigegebenen persönlichen Fotoansichten zentral über `js/haldo-personal-photo-library.js` bereit. Die vier weboptimierten Darstellungsdateien liegen unter `assets/avatars/personal/`:
+
+- `haldo-portrait.webp` – Frontalportrait
+- `haldo-side-profile.webp` – Seitenprofil
+- `haldo-selfie.webp` – Frontal-Selfie
+- `haldo-three-quarter-profile.webp` – Dreiviertelprofil
+
+`HalDo.PersonalPhotoLibrary` stellt `list()`, `getAsset(id)`, `getSelected()`, `select(id)` und `sync(root)` bereit. Die gewählte ID wird lokal unter `haldo_personal_photo_v1` gespeichert. Es findet kein Upload an einen externen Dienst statt. `logo.png` bleibt unverändert und ist das Rückfallbild, falls eine persönliche Anzeigedatei nicht geladen werden kann.
+
+Die Auswahl wird im universellen Welcome, im HalDo Living Avatar und im globalen HalDo-Begleiter sichtbar. Gemeinsame App-Fenster können dieselbe aktive Ansicht über `img[data-personal-photo]` und die CSS-Variable `--haldo-personal-photo-image` verwenden. Die Avatar-Oberfläche bietet vier auswählbare Ansichten; die Rollen bleiben visuelle Licht-/Farbvarianten.
+
+**Abgrenzung:** Dies ist die gemeinsame, echte Foto-Bibliothek mit vorhandener 2D-Bewegung. Sie ist noch kein vollständiger fotorealistischer 3D-Körper, kein Gesichtsrigger und keine präzise Lippen-/Sprachsynchronisation. Diese Fähigkeiten dürfen nicht als fertig bezeichnet werden, bevor ein geprüftes Rig, echte Laufzeitanimation und Browser-Nachweise vorhanden sind.
