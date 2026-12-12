@@ -543,9 +543,10 @@ const sourceSpaceRegions={
         info.setAttribute('aria-label','Strukturinformationen und Gewebe-Layer');
         info.innerHTML='<h3>Informationen & Layer</h3>';
 
+        // Keep the male/female edition selectors near the top of the scrollable left rail.
+        if(profileBar)tools.appendChild(profileBar);
         if(topBars[0])tools.appendChild(topBars[0]);
         if(topBars[1])tools.appendChild(topBars[1]);
-        if(profileBar)tools.appendChild(profileBar);
         if(atlasDescription){
           const coverage=document.createElement('section');
           coverage.className='hdx-workspace-card hdx-profile-availability';
