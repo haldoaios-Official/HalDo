@@ -64,7 +64,9 @@ try{
   await photo.waitFor({state:'visible'});
   await photo.evaluate(image=>image.decode());
   const imageInfo=await photo.evaluate(image=>({
-    source:new URL(image.currentSrc).pathname,
+    source:new URL(image.src).pathname,
+      fallback:image.dataset.personalPhotoFallback,
+      photoId:image.dataset.personalPhotoId,
     width:image.naturalWidth,
     height:image.naturalHeight,
     alt:image.alt
@@ -184,7 +186,11 @@ try{
   assert.equal(failedPhotoState.stage,'error');
   assert.equal(failedPhotoState.status,'Fehler');
   assert.equal(failedPhotoState.source,'/logo.png',
-    'The failure-handler test must not replace or mutate the original portrait asset.');
+    'A failed personal photo must switch to the unchanged logo.png fallback.');
+  assert.equal(failedPhotoState.fallback,'1',
+    'The local photo library must mark that its fallback is active.');
+  assert.equal(failedPhotoState.photoId,'logo',
+    'The failed photo must resolve to the canonical logo fallback identity.');
   pass('Das Image-error-Ereignis setzt den sichtbaren Avatar-Fehlerzustand; logo.png bleibt unverändert.');
 
 
