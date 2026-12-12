@@ -38,7 +38,7 @@ for(const expected of pelvisSources){
  assert.equal(entry.path,expected.path,'Pinned source path for '+expected.id);
  assert.equal(entry.bytes,expected.bytes,'Pinned source byte size for '+expected.id);
  assert.equal(entry.fileSha,expected.fileSha,'Pinned Git blob identity for '+expected.id);
- const bytes=readFileSync(new URL('../'+expected.path.replace(/^\\.\\//,''),import.meta.url));
+ const bytes=readFileSync(new URL('../'+expected.path.replace(/^\.\//,''),import.meta.url));
  assert.equal(bytes.length,expected.bytes,'Actual GLB file size for '+expected.id);
  assert.equal(bytes.toString('ascii',0,4),'glTF','GLB magic for '+expected.id);
  assert.equal(bytes.readUInt32LE(4),2,'GLB version for '+expected.id);
@@ -83,13 +83,13 @@ assert.match(runtime,/data-hsa-local-skull/,'The viewer must expose an explicit 
 assert.match(runtime,/roots=\[state\.localSkullGroup\]/,'Camera fitting must isolate the selected local source frame rather than combine coordinate spaces.');
 assert.match(runtime,/Keine geschätzte Transformation wurde angewendet/,'The viewer must disclose that no guessed skull transform is applied.');
 assert.match(runtime,/data-hsa-local-pelvis/,'The viewer must expose an explicit control for the four unregistered pelvis source files.');
-assert.match(runtime,/const PELVIS_SOURCE_PARTS=\\[/,'The isolated pelvis preview must pin its four original GLB sources.');
-assert.match(runtime,/state\\.localPelvisGroup\\.add\\(gltf\\.scene\\)/,'Each original pelvis GLB must enter a separate source-frame group without editing local transforms.');
-assert.match(runtime,/roots=\\[state\\.localPelvisGroup\\]/,'Camera fitting must isolate the pelvis source frame from the body reference frame.');
-assert.match(runtime,/hsaPelvisSourceTransformSignature/,'The viewer must preserve and expose the loaded pelvis source-transform signature.');
-assert.match(runtime,/KEINE ANATOMISCHE FREIGABE/,'The separate pelvis preview must not imply anatomical registration or approval.');
-assert.match(runtime,/left_coxal ist spiegelbildlich aus right_coxal abgeleitet/,'The UI must disclose that the left coxal GLB is mirrored from the right source.');
-assert.match(runtime,/state\\.localPelvisGroup\\.visible=state\\.localPelvisActive/,'The preview must display only the separate pelvis scene group.');
+assert.ok(runtime.includes('const PELVIS_SOURCE_PARTS=['),'The isolated pelvis preview must pin its four original GLB sources.');
+assert.ok(runtime.includes('state.localPelvisGroup.add(gltf.scene)'),'Each original pelvis GLB must enter a separate source-frame group without editing local transforms.');
+assert.ok(runtime.includes('roots=[state.localPelvisGroup]'),'Camera fitting must isolate the pelvis source frame from the body reference frame.');
+assert.ok(runtime.includes('hsaPelvisSourceTransformSignature'),'The viewer must preserve and expose the loaded pelvis source-transform signature.');
+assert.ok(runtime.includes('KEINE ANATOMISCHE FREIGABE'),'The separate pelvis preview must not imply anatomical registration or approval.');
+assert.ok(runtime.includes('left_coxal ist spiegelbildlich aus right_coxal abgeleitet'),'The UI must disclose that the left coxal GLB is mirrored from the right source.');
+assert.ok(runtime.includes('state.localPelvisGroup.visible=state.localPelvisActive'),'The preview must display only the separate pelvis scene group.');
 
 assert.doesNotMatch(runtime,/gltf\.scene\.scale\.set|gltf\.scene\.position\.set/,
  'Individual source bones must not be independently centered or scaled.');
