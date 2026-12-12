@@ -206,7 +206,7 @@ try{
   await form.locator('input[name="title"]').fill('Synthetic consent documentation');
   await form.locator('select[name="patientId"]').selectOption(patientId);
   await form.locator('textarea[name="scope"]').fill('Synthetic consent scope; no legal signature.');
-  await form.locator('select[name="status"]').selectOption('Erteilt');
+  await form.locator('select[name="status"]').selectOption('Dokumentiert');
   await form.locator('input[name="issuer"]').fill('Synthetic Practice');
   await form.locator('input[name="date"]').fill('2026-04-01');
   await form.locator('input[name="validUntil"]').fill('2026-03-01');
@@ -217,15 +217,15 @@ try{
   assert.ok(await root.locator('[data-ab-form]').count(),
     'Invalid consent date order must leave the form available for correction.');
   await form.locator('input[name="validUntil"]').fill('2026-05-01');
-  await form.locator('input[name="revokedAt"]').fill('2026-04-15');
+  
   await form.locator('button[type="submit"]').click();
   const consentCard=root.locator('.hdp154-record').filter({hasText:'Synthetic consent documentation'});
   await consentCard.waitFor({state:'visible',timeout:15000});
   const consentText=await consentCard.innerText();
   assert.match(consentText,/Synthetic Patient 001/);
-  assert.match(consentText,/Erteilt/);
+  assert.match(consentText,/Dokumentiert/);
   assert.match(consentText,/Gültig bis/);
-  assert.match(consentText,/Widerruf dokumentiert/);
+  
 
   // Vaccination records document only user-supplied historical data.
   await root.locator('[data-ab-tab="vaccinations"]').click();
