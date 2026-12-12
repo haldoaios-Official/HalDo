@@ -40,6 +40,9 @@ Newborn Brain 3D ist als externer Lehratlas für das Gehirn nützlich: Es kombin
 - IT’IS, [THALIA 10-month-old girl](https://itis.swiss/virtual-population/virtual-population/hosted-models/thalia), [MARTIN 29-month-old boy](https://itis.swiss/virtual-population/virtual-population/hosted-models/martin), [ATHENA 3.5-year-old girl](https://itis.swiss/virtual-population/virtual-population/hosted-models/athena). Die jeweiligen Lizenzvereinbarungen sind direkt auf den Modellseiten verlinkt.
 - THALIA-Publikation: [NeuroImage 2026, DOI 10.1016/j.neuroimage.2026.122189](https://pubmed.ncbi.nlm.nih.gov/42674120/). Der Artikel bezeichnet THALIA als Open-Source-Ressource; für die Integration ist dennoch die konkrete Modell-Lizenz maßgeblich, die eine Weitergabe der Modelldaten und abgeleiteter Werke untersagt.
 - HDBR, [Fetal stages](https://hdbratlas.org/fetal-stages.html), [Digital downloads](https://hdbratlas.org/digital-downloads.html) und [Terms of Use](https://hdbratlas.org/terms.html).
+- University Hospital Basel, [TotalSegmentator CT dataset v3 / Zenodo](https://zenodo.org/records/22688904) (CC BY 4.0, DOI 10.5281/zenodo.22688904); Datensatzbeschreibung nennt 291 hinzugefügte pädiatrische CT-Fälle.
+- University Hospital Basel, [TotalSegmentator MRI dataset v3 / Zenodo](https://zenodo.org/records/22688334) (CC BY 4.0, DOI 10.5281/zenodo.22688334); Datensatzbeschreibung nennt 249 hinzugefügte pädiatrische MR-Fälle.
+- [Newborn Brain 3D – Projekt und Live-Atlas](https://github.com/nncceducation-cpu/brain-atlas-3d) / [Live-Viewer](https://nncceducation-cpu.github.io/brain-atlas-3d/); siehe projektinterne [LICENSE](https://github.com/nncceducation-cpu/brain-atlas-3d/blob/main/LICENSE), [ATTRIBUTION](https://github.com/nncceducation-cpu/brain-atlas-3d/blob/main/ATTRIBUTION.md) und [Neonatal Anatomy Audit](https://github.com/nncceducation-cpu/brain-atlas-3d/blob/main/NEONATAL_ANATOMY_AUDIT.md).
 
 ## Verbindlicher Integrationsweg
 
