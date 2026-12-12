@@ -490,15 +490,20 @@ Der Lauf #48651119856 enthält unter anderem folgende konkrete Browsernachweise:
 
 Ein erfolgreicher Testlauf gilt nur für die konkret ausgeführten Pfade und den geprüften Commit. Er überträgt keinen Abnahmestatus auf andere Apps.
 
-### Anatomie: bestätigte Grenzen
+### Anatomie: bestätigte Grenzen – aktualisiert 12.12.2026
 
-Der aktuelle Test bestätigt einen sichtbaren 179-Teil-Skelettaufbau und den separaten Anatomie-Viewer. Er bestätigt **keinen vollständigen menschlichen Anatomieatlas**:
+Der aktuelle Anatomy-Stand ist größer als der frühere reine Skelett-Smoke-Test, bleibt aber eine **partielle und quellengetrennte** Integration:
 
-- Der kanonische Modellbestand und die Profile sind noch Teilprofile; männlich und weiblich benannte Ordner sind knochenbasierte Teilprofile und keine nachgewiesenen vollständigen Körper-/Weichteilprofile.
-- Infant-/Neonate-Profile sind nicht verfügbar und werden geschlossen abgewiesen.
-- Organ-Karten bleiben Lerntexte, keine 3D-Organ-Meshes.
-- Die Modellintegration besitzt laut aktuellem Prüfprotokoll noch kein vollständiges Quellenmanifest und keine vollständige Source-Registry für alle Modelle.
-- Der Skeletttest weist Mesh-Lade- und Bedienpfade nach, nicht medizinische Validierung, vollständige Gelenk-/Knorpel-/Band-/Muskel-/Gefäß-/Nervenabdeckung oder pädiatrische Anatomie.
+- Der kanonische Launcher startet den zusammengesetzten lokalen Skelettviewer: **179/179 GLBs**, davon 178 im gemeinsamen Körper-Referenzrahmen und ein separat isolierter, nicht registrierter Schädel. Suche, Auswahl, Isolation, Regions-Layer, Reset, Vollbild und Quell-Transform-Erhalt wurden geprüft.
+- Der Einzelmodell-/Human-Atlas-Viewer bleibt über die bestehende Anatomy-App erreichbar. Der männliche Profilaufbau lädt **15/15 Quellsysteme / 2.234 Meshes / 2.288.268 Dreiecke**. Der weibliche Basisaufbau lädt **17/17 Gruppen / 1.212 Meshes**; die zusätzlichen borrowed-/donor-muscle-Gruppen bleiben getrennte Herkunftslayer.
+- Die optionale Schwangerschaftsgruppe hat 8 Meshes und ist kein vollständiges Schwangerschafts-/Fetusmodell. Die pädiatrischen Zugänge öffnen nur Lern-/Quellenstatus; freigegebene Baby-/Kinder-Ganzkörpermodelle fehlen.
+- Browsergeprüfte Human-Atlas-Konzepte umfassen Herz (83 Meshes), Lungen (280), Verdauung (64) sowie Gehirn, Leber und Niere. Konzeptladung ist keine vollständige Organabnahme.
+- Human-Atlas- und lokaler 179-GLB-Referenzrahmen sind nicht kreuzregistriert. Die weibliche Referenz ist kein unabhängig vollständiges weibliches Ganzkörperpräparat.
+- `anatomie.html` bleibt ein älterer Standalone-Einstieg mit einem externen einzelnen `body.glb`; er ist nicht der kanonische Anatomy-Launcher.
+- `models/manifest.json` und `models/sources.json` fehlen weiterhin für den separaten dormant package-loader. Diese Paketfreigabe bleibt offen; die bereits integrierten Human-Atlas- und Skelettviewer besitzen eigene geprüfte Quellen-/Ladeverträge.
+- PR #153 / [Actions #48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652), PR #164 / [Human-Atlas Actions #48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) (27/27 Browserprüfschritte) und [Inventar-/Skelett Actions #48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) waren erfolgreich. Pages-Live-Smoke war in den PR-Läufen übersprungen.
+- **Abnahmestatus: partial.** Vollständige weibliche Abdeckung, alle Weichteil-/Gelenksysteme, pädiatrische Profile, gemeinsame Quellraumregistrierung, Mobil-/Offline-/Performance-/Barrierefreiheit und klinische Fachprüfung bleiben offen.
+
 
 ### Sicherheits- und Notes-Nachträge
 
@@ -506,7 +511,7 @@ Der aktuelle Test bestätigt einen sichtbaren 179-Teil-Skelettaufbau und den sep
 - [Commit 350d1e32](https://github.com/haldoaios-Official/HalDo/commit/350d1e32ae68630865cc2c88c8fdfa3f3eda36da) maskiert gespeicherte Notes-Inhalte in der Haupt-Shell. Die Chromium-Prüfung auf dem aktuellen main meldet 6/6 erfolgreiche Szenarien; der bestehende Notes-Storage-Key und das Datensatzformat bleiben erhalten.
 - [Commit 386a5d39](https://github.com/haldoaios-Official/HalDo/commit/386a5d3934dd9d8ebcec9aa8e711410be540523b) ersetzt die irreführende Meldung „Apps funktional“ durch die korrekte Anzeige erkannter Launcher-Startpunkte.
 
-**Fazit:** Der aktuelle Hauptzweig hat 91 eindeutig registrierte Apps, korrekte A–Z-Zuordnung für alle 91 und mehrere belastbare App-spezifische Browsernachweise. Das ist noch keine vollständige App-Suite: 43 geplante Referenzen sind nicht als Apps implementiert, 88 vorhandene Apps besitzen noch offene Abnahme und keine App erfüllt derzeit alle neun vollständigen Release-Gates.
+**Fazit (aktualisiert 12.12.2026):** Der aktuelle Hauptzweig hat **92 eindeutig registrierte Apps**, **92/92 sichtbare Apps**, **134 eindeutige A–Z-Primärzuordnungen**, **42 nicht registrierte A–Z-Planverweise** und **0 Registry-Apps ohne Kategorie**. Das ist keine vollständige App-Suite: **0 Apps vollständig freigegeben**, **3 teilweise browsergeprüft**, **89 mit offener individueller App-Abnahme**. Frühere Zählungen in den datierten Auditabschnitten sind historische Momentaufnahmen und nicht der aktuelle Stand.
 
 
 ## 20. Nachtrag 11.12.2026 – vorhandenen API-Tester in Live-Registry aufgenommen
