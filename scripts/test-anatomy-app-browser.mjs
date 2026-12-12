@@ -450,7 +450,7 @@ try {
   }
   const pediatricCoverage=await root.locator('.hdx-profile-availability').innerText();
   assert.match(pediatricCoverage,/Neugeborene, Babys, Kleinkinder und Kinder/);
-  assert.match(pediatricCoverage,/kein Erwachsenenmodell als Kinderkörper/);
+  assert.match(pediatricCoverage,/Erwachsenenmodelle werden nicht als Kinderkörper ausgegeben/);
   await root.locator('.hdx-banner strong').filter({hasText:'HalDo 3D Anatomie Pro Max'}).waitFor({state:'visible',timeout:10000});
   const inventoryBadge = root.locator('.hdx-banner .hdx-status').first();
   assert.match(await inventoryBadge.innerText(), /Quellviewer · Einzelmodelle & Human-Atlas/,
