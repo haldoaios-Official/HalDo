@@ -780,7 +780,23 @@ try {
     const roots=document.querySelectorAll('.hdx-root');
     return roots.length>0&&roots[roots.length-1].dataset.atlasLayerVisibleCount==='2';
   },null,{timeout:5000});
-  console.log('PASS Same-edition urinary and respiratory systems coexist in one source-frame body assembly and can be independently hidden/restored.');
+  const urinaryOpacity=root.locator('[data-atlas-layer-opacity="urinary"]');
+  assert.equal(await urinaryOpacity.count(),1,'Every loaded Human-Atlas layer must expose its own transparency control.');
+  await urinaryOpacity.fill('0.35');
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root');
+    const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
+    return values.urinary===0.35;
+  },null,{timeout:5000});
+  assert.equal(await root.locator('[data-atlas-layer-opacity-value="urinary"]').innerText(),'35%',
+    'The layer transparency readout must reflect the selected opacity.');
+  await urinaryOpacity.fill('1');
+  await page.waitForFunction(() => {
+    const el=document.querySelector('.hdx-root');
+    const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
+    return values.urinary===1;
+  },null,{timeout:5000});
+  console.log('PASS Same-edition urinary and respiratory systems coexist, remain independently visible, and expose per-layer transparency with full-opacity restoration.');
 
   // Extend real viewer coverage beyond urinary/skeletal: these organ systems
   // must load their complete pinned source parts and verify every fetched chunk.
