@@ -917,6 +917,7 @@ const sourceSpaceRegions={
         const value=Math.max(0,Math.min(1,Number(opacity)));
         if(!Number.isFinite(value))return false;
         layer.opacity=value;
+        const appliedMaterials=[];
         for(const item of layer.parts||[]){
           const display=getAtlasDisplayMaterial(item);
           for(const material of atlasMaterialEntries(display)){
@@ -925,12 +926,18 @@ const sourceSpaceRegions={
             material.transparent=value<.999;
             material.depthWrite=value>=.999;
             material.needsUpdate=true;
+            appliedMaterials.push(material.opacity);
           }
         }
         const layerRoot=atlasLayerStateElement();
         layerRoot.dataset.atlasLayerOpacityState=JSON.stringify(Object.fromEntries(
           [...state.atlasLayers.entries()].map(([key,value])=>[key,Number((value.opacity??1).toFixed(2))])
         ));
+        layerRoot.dataset.atlasLayerOpacityAudit=JSON.stringify({
+          system,requestedOpacity:value,materialCount:appliedMaterials.length,
+          minMaterialOpacity:appliedMaterials.length?Math.min(...appliedMaterials):null,
+          maxMaterialOpacity:appliedMaterials.length?Math.max(...appliedMaterials):null
+        });
         const slider=root.querySelector('[data-atlas-layer-opacity="'+CSS.escape(system)+'"]');
         const output=root.querySelector('[data-atlas-layer-opacity-value="'+CSS.escape(system)+'"]');
         if(slider)slider.value=String(value);
