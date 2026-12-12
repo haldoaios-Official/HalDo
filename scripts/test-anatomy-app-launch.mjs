@@ -85,6 +85,12 @@ assert.ok(legacyAnatomy.includes('window.location.replace(target.href)'), 'The l
 assert.ok(!legacyAnatomy.includes('MODEL_URL') && !legacyAnatomy.includes('GLTFLoader'), 'The legacy page must not keep a second external GLB/Three.js viewer.');
 assert.ok(html.includes('id="haldo-legacy-anatomy-route"'), 'The main shell must consume the legacy anatomy launch route.');
 assert.ok(html.includes("params.get('haldoLaunch')!=='anatomy'"), 'The main shell route must ignore unrelated URLs.');
-assert.ok(html.includes("H.Launch(app)"), 'The legacy route must open the registered Anatomy app through the normal launcher.');
+const legacyRouteStart = html.indexOf('<script id="haldo-legacy-anatomy-route">');
+const legacyRouteEnd = html.indexOf('</script>', legacyRouteStart);
+assert.ok(legacyRouteStart >= 0 && legacyRouteEnd > legacyRouteStart, 'The legacy deep-link route must exist as a complete script.');
+const legacyRoute = html.slice(legacyRouteStart, legacyRouteEnd);
+assert.ok(legacyRoute.includes("typeof api.open3D!=='function'"), 'The legacy route must fail closed when the canonical 3D viewer API is unavailable.');
+assert.ok(legacyRoute.includes('api.open3D()'), 'The legacy route must call the one canonical Anatomy3D.open3D entry point directly.');
+assert.ok(!legacyRoute.includes('H.Launch(app)'), 'The deep link must not stack a second generic app-welcome dialog over the global welcome.');
 
 console.log('HalDo dedicated 3D Anatomy launcher contract: PASS (' + modelPaths.length + ' local GLB paths)');
