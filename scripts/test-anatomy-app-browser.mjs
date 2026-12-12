@@ -420,6 +420,53 @@ try {
   await root.waitFor({state:'visible',timeout:15000});
   const anatomyWorkspace=root.locator('.hdx-workspace-layout').first();
   await anatomyWorkspace.waitFor({state:'visible',timeout:10000});
+  const assistantPanel=root.locator('[data-hdx-assistant-panel]');
+  await assistantPanel.waitFor({state:'visible',timeout:10000});
+  assert.equal(await assistantPanel.locator('[data-hdx-assistant-persona]').count(),4,
+    'The Anatomy viewer must expose the shared AI, KI, Cyborg and Jarvis identity routes.');
+  const assistantBridgeProbe=await page.evaluate(()=>{
+    const core=window.HalDo.AssistantCore;
+    if(!core||typeof core.process!=='function'||typeof core.openPersona!=='function'||typeof core.openJarvis!=='function'){
+      throw new Error('The shared HalDo AssistantCore is not loaded before the Anatomy viewer.');
+    }
+    const original={process:core.process,openPersona:core.openPersona,openJarvis:core.openJarvis,listen:core.listen,voiceStop:window.HalDo.VoiceHub?.stop};
+    window.__anatomyAssistantBridgeProbe={persona:'',jarvis:false,question:'',listening:false,stopped:false,original};
+    core.openPersona=persona=>{window.__anatomyAssistantBridgeProbe.persona=persona;return true;};
+    core.openJarvis=()=>{window.__anatomyAssistantBridgeProbe.jarvis=true;return true;};
+    core.listen=()=>{window.__anatomyAssistantBridgeProbe.listening=true;return true;};
+    if(window.HalDo.VoiceHub)window.HalDo.VoiceHub.stop=()=>{window.__anatomyAssistantBridgeProbe.stopped=true;return true;};
+    core.process=question=>{window.__anatomyAssistantBridgeProbe.question=question;return Promise.resolve('AssistantCore-Testantwort');};
+    return true;
+  });
+  assert.equal(assistantBridgeProbe,true,'The shared AssistantCore contract must be available to the Anatomy adapter.');
+  await assistantPanel.locator('[data-hdx-assistant-persona="cyborg"]').click();
+  assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/cyborg/,
+    'The Cyborg identity button must route through the shared persona API.');
+  await assistantPanel.locator('[data-hdx-assistant-open-jarvis]').click();
+  assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/Jarvis-Fenster/,
+    'The Jarvis shortcut must route through the shared Jarvis API.');
+  await assistantPanel.locator('[data-hdx-assistant-listen]').click();
+  assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/Sprachsteuerung angefordert/,
+    'The Anatomy voice control must route through the shared Voice Hub.');
+  await assistantPanel.locator('[data-hdx-assistant-stop]').click();
+  assert.match(await assistantPanel.locator('[data-hdx-assistant-status]').innerText(),/Sprachsteuerung gestoppt/,
+    'The Anatomy stop control must stop the shared Voice Hub.');
+  await assistantPanel.locator('[data-hdx-assistant-question]').fill('Erkläre mir die Anatomie.');
+  await assistantPanel.locator('[data-hdx-assistant-ask]').click();
+  await page.waitForFunction(()=>document.querySelector('.hdx-root [data-hdx-assistant-status]')?.textContent==='AssistantCore-Testantwort',
+    null,{timeout:5000});
+  const assistantQuestion=await page.evaluate(()=>window.__anatomyAssistantBridgeProbe.question);
+  assert.match(assistantQuestion,/Erkläre mir die Anatomie/,'The Anatomy question must be forwarded to the shared AssistantCore.');
+  assert.match(assistantQuestion,/Anatomiekontext/,'The shared assistant request must include the current viewer context.');
+  await page.evaluate(()=>{
+    const probe=window.__anatomyAssistantBridgeProbe;
+    if(!probe)return;
+    Object.assign(window.HalDo.AssistantCore,{process:probe.original.process,openPersona:probe.original.openPersona,openJarvis:probe.original.openJarvis,listen:probe.original.listen});
+    if(window.HalDo.VoiceHub&&probe.original.voiceStop)window.HalDo.VoiceHub.stop=probe.original.voiceStop;
+    delete window.__anatomyAssistantBridgeProbe;
+  });
+  console.log('PASS 3D Anatomy routes questions, AI/KI/Cyborg/Jarvis identities and Jarvis opening through the shared HalDo AssistantCore.');
+
   const anatomyStage=root.locator('.hdx-workspace-stage').first();
   await root.locator('.hdx-workspace-stage [data-anatomy-view] canvas').waitFor({state:'visible',timeout:15000});
   const workspaceBounds=await anatomyStage.boundingBox();
@@ -780,7 +827,29 @@ try {
     const roots=document.querySelectorAll('.hdx-root');
     return roots.length>0&&roots[roots.length-1].dataset.atlasLayerVisibleCount==='2';
   },null,{timeout:5000});
-  console.log('PASS Same-edition urinary and respiratory systems coexist in one source-frame body assembly and can be independently hidden/restored.');
+  const urinaryOpacity=root.locator('[data-atlas-layer-opacity="urinary"]');
+  assert.equal(await urinaryOpacity.count(),1,'Every loaded Human-Atlas layer must expose its own transparency control.');
+  await urinaryOpacity.evaluate(el=>{el.value='0.35';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    const el=roots[roots.length-1];
+    const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
+    const audit=JSON.parse(el?.dataset.atlasLayerOpacityAudit||'{}');
+    return values.urinary===0.35&&audit.system==='urinary'&&audit.materialCount>0&&
+      audit.minMaterialOpacity===0.35&&audit.maxMaterialOpacity===0.35;
+  },null,{timeout:5000});
+  assert.equal(await root.locator('[data-atlas-layer-opacity-value="urinary"]').innerText(),'35%',
+    'The layer transparency readout must reflect the selected opacity.');
+  await urinaryOpacity.evaluate(el=>{el.value='1';el.dispatchEvent(new Event('change',{bubbles:true}));});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    const el=roots[roots.length-1];
+    const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
+    const audit=JSON.parse(el?.dataset.atlasLayerOpacityAudit||'{}');
+    return values.urinary===1&&audit.materialCount>0&&
+      audit.minMaterialOpacity===1&&audit.maxMaterialOpacity===1;
+  },null,{timeout:5000});
+  console.log('PASS Same-edition urinary and respiratory systems coexist, remain independently visible, and expose per-layer transparency with full-opacity restoration.');
 
   // Extend real viewer coverage beyond urinary/skeletal: these organ systems
   // must load their complete pinned source parts and verify every fetched chunk.

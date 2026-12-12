@@ -373,6 +373,24 @@ const sourceSpaceRegions={
             <div data-atlas-layer-list></div>
             <p class="hdx-muted" data-atlas-layer-summary aria-live="polite">Noch keine Human-Atlas-System-Layer geladen.</p>
           </section>
+          <section class="hdx-card" data-hdx-assistant-panel aria-label="Gemeinsame HalDo AI und Jarvis Integration">
+            <h3>🤖 HalDo AI · KI · Cyborg · Jarvis</h3>
+            <p class="hdx-muted">Gemeinsame HalDo-AssistantCore-, Voice-Hub-, Jarvis- und Living-Avatar-Schnittstellen. Fragen erhalten – sofern verfügbar – den Kontext der aktuell ausgewählten Anatomiestruktur. Keine Diagnose und keine erfundenen Mesh-Daten.</p>
+            <div class="hdx-row" style="align-items:stretch;gap:7px">
+              <input class="hdx-field" type="text" data-hdx-assistant-question placeholder="Frage zur Anatomie oder ausgewählten Struktur …" aria-label="Frage an HalDo AI und Jarvis">
+              <button class="hdx-btn primary" type="button" data-hdx-assistant-ask>Fragen</button>
+            </div>
+            <div class="hdx-row" style="gap:6px;flex-wrap:wrap;margin-top:7px">
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="ai">HalDo AI</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="ki">HalDo KI</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="cyborg">Cyborg</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-persona="jarvis">Jarvis</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-open-jarvis>Jarvis öffnen</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-listen>🎙️ Sprachbefehl</button>
+              <button class="hdx-btn" type="button" data-hdx-assistant-stop>Stopp</button>
+            </div>
+            <p class="hdx-muted" data-hdx-assistant-status role="status" aria-live="polite">Gemeinsame HalDo-Dienste werden geprüft.</p>
+          </section>
           <section class="hdx-card" data-atlas-structure-tools hidden aria-label="Human-Atlas Einzelstrukturen">
             <h3>Einzelstrukturen im geladenen Organsystem</h3>
             <div class="hdx-anatomy-toolbar">
@@ -474,13 +492,14 @@ const sourceSpaceRegions={
           '.hdx-anatomy-palette option{background:#071526;color:#eaf7ff}',
           '.hdx-workspace-info>[data-model-info]{margin:0;padding:9px;border:1px solid rgba(0,229,255,.18);border-radius:10px;background:rgba(0,15,34,.5);font-size:10px;line-height:1.5;overflow-wrap:anywhere}',
           '.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{margin:0;min-width:0;max-height:48%;overflow:auto}',
+          '.hdx-workspace-info>[data-hdx-assistant-panel]{margin:0;min-width:0;max-height:38%;overflow:auto}',
           '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-anatomy-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}',
           '.hdx-workspace-info>[data-atlas-structure-tools] .hdx-field,.hdx-workspace-info>[data-atlas-structure-tools] .hdx-btn{width:100%;min-width:0}',
           '.hdx-workspace-info [data-atlas-structure-list]{max-height:260px;overflow:auto}',
           '.hdx-layer-label{display:flex;align-items:center;gap:7px;min-width:0}',
           '.hdx-system-color-dot{display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor;border:1px solid rgba(255,255,255,.28)}',
           '.hdx-workspace-layout [hidden]{display:none!important}',
-          '@container (max-width:980px){.hdx-workspace-layout{grid-template-columns:minmax(185px,205px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hdx-workspace-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px}.hdx-workspace-info>h3{grid-column:1/-1}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:145px}.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr)}.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(185px,205px) minmax(0,1fr)}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage tools" "info info"}}',
+          '@container (max-width:980px){.hdx-workspace-info>[data-hdx-assistant-panel]{max-height:145px}.hdx-workspace-layout{grid-template-columns:minmax(185px,205px) minmax(0,1fr);grid-template-areas:"tools stage" "info info";grid-template-rows:minmax(0,1fr) auto}.hdx-workspace-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px}.hdx-workspace-info>h3{grid-column:1/-1}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:145px}.hdx-workspace-layout.tools-collapsed{grid-template-columns:0 minmax(0,1fr)}.hdx-workspace-layout.info-collapsed{grid-template-columns:minmax(185px,205px) minmax(0,1fr)}.hdx-workspace-layout.info-collapsed>.hdx-workspace-info{display:none}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage tools" "info info"}}',
           '@container (max-width:720px){.hdx-workspace-layout,.hdx-workspace-layout.tools-collapsed,.hdx-workspace-layout.info-collapsed,.hdx-workspace-layout.tools-collapsed.info-collapsed{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "tools" "info";grid-template-rows:minmax(320px,1fr) auto auto;overflow:auto}.hdx-workspace-stage{min-height:320px}.hdx-workspace-tools{max-height:270px}.hdx-workspace-info{display:flex;max-height:270px}.hdx-workspace-info>[data-atlas-layer-panel],.hdx-workspace-info>[data-atlas-structure-tools]{max-height:220px}.hdx-workspace-layout.panels-swapped{grid-template-areas:"stage" "info" "tools"}.hdx-workspace-rail-toggle{min-height:66px}}',
           '@media(prefers-reduced-motion:reduce){.hdx-workspace-rail-toggle{scroll-behavior:auto}}'
         ].join('');
@@ -544,6 +563,20 @@ const sourceSpaceRegions={
         if(modelInfo)info.appendChild(modelInfo);
         if(layerPanel)info.appendChild(layerPanel);
         if(structureTools)info.appendChild(structureTools);
+        const assistantPanel=target.querySelector(':scope > [data-hdx-assistant-panel]');
+        if(assistantPanel){
+          info.appendChild(assistantPanel);
+          const assistantStatus=assistantPanel.querySelector('[data-hdx-assistant-status]');
+          const assistantCore=H.AssistantCore;
+          const snapshot=assistantCore&&typeof assistantCore.getSnapshot==='function'?assistantCore.getSnapshot():null;
+          const integrations=snapshot?.integrations||{};
+          const labels={voiceHub:'Voice Hub',jarvis:'Jarvis',livingAvatar:'Living Avatar',livingIdentity:'Living Identity',identityBridge:'Identity Bridge'};
+          const available=Object.keys(labels).filter(key=>integrations[key]).map(key=>labels[key]);
+          const missing=Object.keys(labels).filter(key=>!integrations[key]).map(key=>labels[key]);
+          if(assistantStatus){
+            assistantStatus.textContent='Verfügbar: '+(available.join(', ')||'keine gemeinsame Schnittstelle')+'. Nicht verfügbar: '+(missing.join(', ')||'keine')+'. KI-Backend: '+(snapshot?.backend||'Status unbekannt')+'.';
+          }
+        }
         layout.append(tools,stage,info);
         workspace.append(bar,layout);
         target.innerHTML='';
@@ -897,6 +930,54 @@ const sourceSpaceRegions={
         skeletal:0xe4ddc6,urinary:0x6da6cc,venous:0x527ec2,borrowed:0xb1a48e,
         brain:0xa48ad0,'donor-muscle':0xd98b9c,pregnancy:0xf0a9c7
       });
+      function cloneAtlasMaterial(material){
+        if(Array.isArray(material))return material.map(entry=>entry?.clone?.()||entry);
+        return material?.clone?.()||material;
+      }
+      function atlasMaterialEntries(material){
+        return Array.isArray(material)?material.filter(Boolean):(material?[material]:[]);
+      }
+      function getAtlasDisplayMaterial(item){
+        if(!item?.mesh)return null;
+        const source=item.baseMaterial||item.mesh.userData?.hdxBaseMaterial||item.mesh.material;
+        if(!item.displayMaterial)item.displayMaterial=cloneAtlasMaterial(source);
+        item.mesh.material=item.displayMaterial;
+        return item.displayMaterial;
+      }
+      function applyAtlasLayerOpacity(state,system,opacity){
+        const layer=state?.atlasLayers?.get(system);
+        if(!layer)return false;
+        const value=Math.max(0,Math.min(1,Number(opacity)));
+        if(!Number.isFinite(value))return false;
+        layer.opacity=value;
+        const appliedMaterials=[];
+        for(const item of layer.parts||[]){
+          const display=getAtlasDisplayMaterial(item);
+          for(const material of atlasMaterialEntries(display)){
+            if(!material||!('opacity' in material))continue;
+            material.opacity=value;
+            material.transparent=value<.999;
+            material.depthWrite=value>=.999;
+            material.needsUpdate=true;
+            appliedMaterials.push(material.opacity);
+          }
+        }
+        const layerRoot=atlasLayerStateElement();
+        layerRoot.dataset.atlasLayerOpacityState=JSON.stringify(Object.fromEntries(
+          [...state.atlasLayers.entries()].map(([key,value])=>[key,Number((value.opacity??1).toFixed(2))])
+        ));
+        layerRoot.dataset.atlasLayerOpacityAudit=JSON.stringify({
+          system,requestedOpacity:value,materialCount:appliedMaterials.length,
+          minMaterialOpacity:appliedMaterials.length?Math.min(...appliedMaterials):null,
+          maxMaterialOpacity:appliedMaterials.length?Math.max(...appliedMaterials):null
+        });
+        const slider=root.querySelector('[data-atlas-layer-opacity="'+CSS.escape(system)+'"]');
+        const output=root.querySelector('[data-atlas-layer-opacity-value="'+CSS.escape(system)+'"]');
+        if(slider)slider.value=String(value);
+        if(output)output.textContent=Math.round(value*100)+'%';
+        state.requestRender?.();
+        return true;
+      }
       function applyAtlasDisplayPalette(state,mode='system'){
         if(!state)return false;
         if(!['system','pastel','contrast','neutral'].includes(mode))mode='system';
@@ -909,16 +990,24 @@ const sourceSpaceRegions={
         const usedSystems=new Set();
         for(const item of entries.values()){
           const mesh=item.mesh;
-          const material=item.baseMaterial||mesh.userData?.hdxBaseMaterial||mesh.material;
-          if(!material?.color)continue;
+          const material=getAtlasDisplayMaterial(item);
+          if(!material)continue;
           const system=String(item.part?.system||mesh.userData?.system||'other');
           const sourceColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
           const color=new THREE.Color(mode==='neutral'?0xc9a66b:sourceColor);
           if(mode==='pastel')color.lerp(new THREE.Color(0xffffff),.38);
           if(mode==='contrast')color.lerp(new THREE.Color(0x101827),.12);
-          material.color.copy(color);
-          material.needsUpdate=true;
-          mesh.material=material;
+          for(const entry of atlasMaterialEntries(material)){
+            if(!entry?.color)continue;
+            entry.color.copy(color);
+            const opacity=state.atlasLayers?.get(system)?.opacity??1;
+            if('opacity' in entry){
+              entry.opacity=opacity;
+              entry.transparent=opacity<.999;
+              entry.depthWrite=opacity>=.999;
+            }
+            entry.needsUpdate=true;
+          }
           mesh.userData.hdxDisplaySystem=system;
           usedSystems.add(system);
         }
@@ -935,13 +1024,12 @@ const sourceSpaceRegions={
       function clearAtlasPartSelection(state){
         if(state?.atlasSelectedMesh){
           const selectedMaterial=state.atlasSelectedMesh.material;
-          state.atlasSelectedMesh.material=state.atlasBaseMaterial;
-          if(selectedMaterial&&selectedMaterial!==state.atlasBaseMaterial){
-            // Selection clones share textures with the base material; dispose
-            // only the clone to avoid leaking GPU material objects on repeated selection.
+          state.atlasSelectedMesh.material=state.atlasSelectedDisplayMaterial||state.atlasBaseMaterial;
+          if(selectedMaterial&&selectedMaterial!==state.atlasSelectedDisplayMaterial&&selectedMaterial!==state.atlasBaseMaterial){
             selectedMaterial.dispose?.();
           }
           state.atlasSelectedMesh=null;
+          state.atlasSelectedDisplayMaterial=null;
         }
         if(state)state.selectedAtlasPart=null;
       }
@@ -957,7 +1045,8 @@ const sourceSpaceRegions={
           const label=system.replace(/-/g,' ');
           const numericColor=ATLAS_SYSTEM_DISPLAY_COLORS[system]||0xb5b9c4;
           const colorHex='#'+numericColor.toString(16).padStart(6,'0');
-          return '<label class="hdx-row" style="justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid rgba(160,180,210,.12)"><span class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span>'+esc151(label)+' · '+layer.parts.length+' Meshes</span><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"></label>';
+          const opacity=Number.isFinite(layer.opacity)?layer.opacity:1;
+          return '<div class="hdx-row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid rgba(160,180,210,.12)"><label class="hdx-layer-label"><span class="hdx-system-color-dot" aria-hidden="true" style="background:'+colorHex+';color:'+colorHex+'"></span>'+esc151(label)+' · '+layer.parts.length+' Meshes</label><input type="checkbox" data-atlas-layer-toggle="'+esc151(system)+'" '+(layer.group.visible?'checked':'')+' aria-label="'+esc151(label)+' Layer einblenden"><label style="grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"><span class="hdx-muted">Durchsichtigkeit</span><output data-atlas-layer-opacity-value="'+esc151(system)+'">'+Math.round(opacity*100)+'%</output><input style="grid-column:1 / -1;width:100%" type="range" min="0" max="1" step="0.05" value="'+opacity+'" data-atlas-layer-opacity="'+esc151(system)+'" aria-label="'+esc151(label)+' Durchsichtigkeit"></label></div>';
         }).join('');
         if(summary)summary.textContent=visibleCount+' von '+layers.length+' geladenen System-Layern sichtbar · Referenz: '+(state?.atlasEdition||'unbekannt')+' · gemeinsamer Quellstand: '+(state?.atlasSourceFrameKey||'nicht bestimmt')+'.';
         const layerRoot=atlasLayerStateElement();
@@ -1038,11 +1127,15 @@ const sourceSpaceRegions={
         clearAtlasPartSelection(state);
         state.selectedAtlasPart=partId;
         state.atlasSelectedMesh=entry.mesh;
-        state.atlasBaseMaterial=entry.baseMaterial;
-        entry.mesh.material=entry.baseMaterial.clone();
-        if(entry.mesh.material.emissive?.setHex){
-          entry.mesh.material.emissive.setHex(0x8a5a16);
-          entry.mesh.material.emissiveIntensity=.9;
+        state.atlasSelectedDisplayMaterial=getAtlasDisplayMaterial(entry);
+        state.atlasBaseMaterial=state.atlasSelectedDisplayMaterial;
+        entry.mesh.material=cloneAtlasMaterial(state.atlasSelectedDisplayMaterial);
+        const selectedMaterials=atlasMaterialEntries(entry.mesh.material);
+        for(const material of selectedMaterials){
+          if(material.emissive?.setHex){
+            material.emissive.setHex(0x8a5a16);
+            material.emissiveIntensity=.9;
+          }
         }
         if(isolate){
           for(const [system,layer] of state.atlasLayers||[])layer.group.visible=system===state.atlasActiveLayer;
@@ -2025,6 +2118,60 @@ function fitCameraOnly(object){
 
       root.addEventListener('click',e=>{
         const b=e.target.closest('button');if(!b)return;
+        if(b.hasAttribute('data-hdx-assistant-persona')){
+          const persona=b.getAttribute('data-hdx-assistant-persona');
+          const core=H.AssistantCore;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(!core||typeof core.openPersona!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore oder Living Avatar ist nicht verfügbar.';return;}
+          const opened=core.openPersona(persona);
+          if(status)status.textContent=opened===false?'Die Identität '+persona+' konnte nicht geöffnet werden.':'HalDo-Identität angefordert: '+persona+'.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-open-jarvis')){
+          const core=H.AssistantCore;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(!core||typeof core.openJarvis!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore/Jarvis ist nicht verfügbar.';return;}
+          const opened=core.openJarvis();
+          if(status)status.textContent=opened===false?'Jarvis ist derzeit nicht verfügbar.':'Jarvis-Fenster wurde angefordert.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-listen')){
+          const core=H.AssistantCore;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(!core||typeof core.listen!=='function'){if(status)status.textContent='Gemeinsamer HalDo Voice Hub ist nicht verfügbar.';return;}
+          const started=core.listen();
+          if(status)status.textContent=started===false?'Sprachsteuerung konnte nicht gestartet werden.':'Sprachsteuerung angefordert. Das Mikrofon wird nur nach deinem Klick und mit Browserberechtigung aktiviert.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-stop')){
+          const stopped=H.VoiceHub&&typeof H.VoiceHub.stop==='function'?H.VoiceHub.stop():false;
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          if(status)status.textContent=stopped===false?'Voice Hub konnte nicht gestoppt werden oder ist nicht verfügbar.':'Sprachsteuerung gestoppt.';
+          return;
+        }
+        if(b.hasAttribute('data-hdx-assistant-ask')){
+          const core=H.AssistantCore;
+          const input=root.querySelector('[data-hdx-assistant-question]');
+          const status=root.querySelector('[data-hdx-assistant-status]');
+          const question=String(input?.value||'').trim();
+          if(!question){if(status)status.textContent='Bitte zuerst eine Frage eingeben.';return;}
+          if(!core||typeof core.process!=='function'){if(status)status.textContent='Gemeinsamer HalDo AssistantCore/Voice Hub ist nicht verfügbar.';return;}
+          const selected=viewer?.atlasParts?.find(item=>item.part.id===viewer.selectedAtlasPart);
+          const context=selected
+            ?' Aktueller Anatomiekontext: '+selected.part.name+'; Quell-ID: '+selected.part.id+'; Quellkonzept-ID: '+selected.part.conceptId+'; System: '+selected.part.system+'. Bitte nur belegte Quelldaten verwenden und Unsicherheiten kennzeichnen.'
+            :' Aktueller Anatomiekontext: '+(viewer?.atlasEdition?'Human-Atlas '+viewer.atlasEdition:'kein Human-Atlas-Mesh ausgewählt')+'. Bitte keine nicht geladenen Strukturen als vorhanden behaupten.';
+          b.disabled=true;
+          if(status)status.textContent='Frage wird an den gemeinsamen HalDo Voice Hub / Jarvis weitergegeben. Freie KI-Antworten benötigen ein erreichbares, sicher konfiguriertes Backend.';
+          Promise.resolve().then(()=>core.process(question+context)).then(result=>{
+            if(!status||!status.isConnected)return;
+            if(typeof result==='string'&&result.trim())status.textContent=result;
+            else if(result&&typeof result.message==='string')status.textContent=result.message;
+            else status.textContent='Der gemeinsame HalDo-Assistent hat den Auftrag verarbeitet. Details erscheinen im Jarvis-/Voice-Hub-Fenster.';
+          }).catch(error=>{
+            if(status&&status.isConnected)status.textContent='HalDo-Assistent nicht verfügbar: '+(error?.message||String(error));
+          }).finally(()=>{if(b.isConnected)b.disabled=false;});
+          return;
+        }
         if(b.hasAttribute('data-atlas-open-concept')){
           pendingAtlasConceptFocus={
             edition:b.getAttribute('data-edition')||'male',
@@ -2152,6 +2299,7 @@ function fitCameraOnly(object){
       root.addEventListener('change',e=>{
         if(e.target.matches('[data-hdx-anatomy-palette]'))applyAtlasDisplayPalette(viewer,e.target.value);
         if(e.target.matches('[data-atlas-layer-toggle]'))setAtlasLayerVisibility(e.target.getAttribute('data-atlas-layer-toggle'),e.target.checked);
+        if(e.target.matches('[data-atlas-layer-opacity]'))applyAtlasLayerOpacity(viewer,e.target.getAttribute('data-atlas-layer-opacity'),e.target.value);
         if(e.target.matches('[data-human-atlas-edition]'))populateHumanAtlasSystems(e.target.value);
         if(e.target.matches('[data-model-select]'))loadModel(e.target.value);
         if(e.target.matches('[data-landmark-select]')&&viewer){
