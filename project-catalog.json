@@ -5951,7 +5951,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 8657
+      "size": 8622
     },
     {
       "path": "scripts/test-anatomy-source-space-region.mjs",
