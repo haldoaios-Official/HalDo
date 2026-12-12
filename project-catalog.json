@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2ede4ad7a246f60f466da502b78261a63a808ef4",
+    "commit": "e356acc51ee25461a23af95a6d94e12511a644f3",
     "ref": "main"
   },
   "fileCount": 947,
@@ -5874,7 +5874,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8098
+      "size": 8548
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
