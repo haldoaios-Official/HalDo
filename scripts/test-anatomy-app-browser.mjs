@@ -420,6 +420,14 @@ try {
   await root.waitFor({state:'visible',timeout:15000});
   const anatomyWorkspace=root.locator('.hdx-workspace-layout').first();
   await anatomyWorkspace.waitFor({state:'visible',timeout:10000});
+  const workspaceTitleRail=root.locator('.hdx-workspace-tools > .hdx-workspace-bar').first();
+  await workspaceTitleRail.waitFor({state:'visible',timeout:10000});
+  assert.equal(await root.locator('.hdx-workspace > .hdx-workspace-bar').count(),0,
+    'The Human-Atlas workspace must not reserve a separate horizontal title strip above its side-rail layout.');
+  assert.equal(await root.locator('.hdx-workspace > .hdx-workspace-layout').count(),1,
+    'The full-height workspace must consist of the three-column side-rail layout.');
+  assert.ok((await workspaceTitleRail.boundingBox())?.width<=265,
+    'The workspace title and actions must stay inside the left tool rail.');
   const assistantPanel=root.locator('[data-hdx-assistant-panel]');
   await assistantPanel.waitFor({state:'visible',timeout:10000});
   assert.equal(await assistantPanel.locator('[data-hdx-assistant-persona]').count(),4,
