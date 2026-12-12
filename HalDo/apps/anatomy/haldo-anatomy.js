@@ -131,6 +131,7 @@
   /* 3D ANATOMY – one renderer per open viewer, automatic first model,
      visible progress/errors, cleanup when the OS window closes. */
   H.Anatomy3D=(function(){
+    const femaleBodyRigPath='models/female-base-mesh-base_female.glb';
     const modelPaths=[
       'models/adult_male/adult_female/c1_atlas.glb',
       'models/adult_male/adult_female/c2.glb',
@@ -142,7 +143,8 @@
       'models/adult_male/adult_female/coccyx.glb',
       'models/adult_male/c1_atlas.glb',
       'models/adult_male/c2.glb',
-      'models/adult_male/c3.glb'
+      'models/adult_male/c3.glb',
+      femaleBodyRigPath
     ];
 const sourceSpaceRegions={
       adult_male_pelvis:{
@@ -296,7 +298,7 @@ const sourceSpaceRegions={
           ${H.ArztbuchLegacyOpen?'<button class="hdx-btn" data-legacy-arztbuch>Vorhandene Wissensmodule öffnen</button>':''}`;
         }else if(tab==='anatomy'){
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
-            <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}</option>`).join('')}</select>
+            <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${p===femaleBodyRigPath?'Weiblicher Körper · Haut & Rig (Referenz)':`${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}`}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-human-atlas-sample>Human-Atlas: einzelne C1-Struktur laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
@@ -367,7 +369,7 @@ const sourceSpaceRegions={
           </div>
 
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Aktueller Auswahlbestand: ${modelPaths.length} einzelne Wirbelsäulen-Knochenmodelle. Keine vollständige Ganzkörper-, Organ- oder Weichteilanatomie. Die zusätzliche Human-Atlas-Schaltfläche lädt nur eine isolierte C1-Teststruktur, keinen Ganzkörper.</p>
+          <p class="hdx-muted" data-model-info>Auswahlbestand: 11 einzelne Wirbelsäulen-Knochenmodelle plus eine separate weibliche Körper-/Haut-Rig-Referenz. Das Rig ist nicht mit den einzelnen Knochen-GLBs registriert und enthält keine integrierten Organe oder Muskeln. Keine vollständige Ganzkörper-Anatomie.</p>
           <section class="hdx-card" data-atlas-layer-panel hidden aria-label="Geladene Human-Atlas-System-Layer">
             <h3>Geladene 3D-System-Layer</h3>
             <div data-atlas-layer-list></div>
@@ -2073,7 +2075,16 @@ function fitCameraOnly(object){
         if(atlasTools)atlasTools.hidden=true;
         if(v.request&&v.request.abort){try{v.request.abort();}catch(_){}}
         setStatus('⏳ Lade 3D-Modell: '+(objectUrl?'lokale Datei':url)+' …');
-        const info=root.querySelector('[data-model-info]');if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
+        const info=root.querySelector('[data-model-info]');
+        const modelHost=root.querySelector('[data-anatomy-view]');
+        if(modelHost){
+          delete modelHost.dataset.haldoModelSource;
+          delete modelHost.dataset.haldoModelMeshCount;
+          delete modelHost.dataset.haldoModelSkinnedMeshCount;
+          delete modelHost.dataset.haldoModelSkinJointCount;
+          modelHost.dataset.haldoModelLoadState='loading';
+        }
+        if(info)info.textContent='Ladevorgang läuft. Bei einem Fehler wird die konkrete Ursache angezeigt.';
         let settled=false;
         const timeout=setTimeout(()=>{if(!settled&&viewer===v&&!v.disposed)setStatus('Zeitüberschreitung beim Laden. Bitte Modellpfad/CDN und Netzwerk prüfen.','error');},30000);
         v.request=v.loader.load(url,gltf=>{
@@ -2081,12 +2092,26 @@ function fitCameraOnly(object){
           if(viewer!==v||v.disposed||!root.isConnected){if(objectUrl)URL.revokeObjectURL(url);return;}
           try{
             const object=gltf.scene;
+            let meshCount=0,skinnedMeshCount=0,skinJointCount=0;
             object.traverse(child=>{
               if(!child.isMesh)return;
+              meshCount++;
+              if(child.isSkinnedMesh){
+                skinnedMeshCount++;
+                skinJointCount=Math.max(skinJointCount,child.skeleton?.bones?.length||0);
+              }
               child.frustumCulled=false;
               const materials=Array.isArray(child.material)?child.material:[child.material];
               materials.forEach(mat=>{if(mat){mat.side=THREE.DoubleSide;mat.needsUpdate=true;}});
             });
+            if(!meshCount)throw new Error('Das GLB enthält kein sichtbares Mesh.');
+            if(modelHost){
+              modelHost.dataset.haldoModelSource=objectUrl?'local-file':url;
+              modelHost.dataset.haldoModelMeshCount=String(meshCount);
+              modelHost.dataset.haldoModelSkinnedMeshCount=String(skinnedMeshCount);
+              modelHost.dataset.haldoModelSkinJointCount=String(skinJointCount);
+              modelHost.dataset.haldoModelLoadState='loaded';
+            }
             resetAtlasLayerState(v);
             disposeCurrentObject(v);
             v.currentObject=object;v.scene.add(object);fitModel(object);
@@ -2103,6 +2128,8 @@ function fitCameraOnly(object){
           settled=true;clearTimeout(timeout);
           if(viewer!==v||v.disposed)return;
           const detail=err?.message||'Netzwerk-/GLB-Fehler';
+          const modelHost=root.querySelector('[data-anatomy-view]');
+          if(modelHost)modelHost.dataset.haldoModelLoadState='failed';
           setStatus('❌ Modell konnte nicht geladen werden: '+detail,'error');
           if(info)info.textContent='Prüfe, ob die Datei im Repository unter exakt diesem Pfad vorhanden und öffentlich abrufbar ist.';
           if(objectUrl)URL.revokeObjectURL(url);
