@@ -790,3 +790,12 @@ Die sechs persönlichen Identitätsrollen sind HalDo AI, HalDo KI, HalDo Jarvis,
 Vor jedem weiteren Entwicklungsschritt werden aktueller main-Stand, offene PRs, A–Z-Katalog, Fach-Roadmap, Inventar, Acceptance Gates und betroffene App-Pläne gelesen. Danach werden Markdown und JSON gemeinsam aktualisiert. Der Status „fertig“ bleibt ausschließlich dem vollständigen Funktions- und Abnahmenachweis vorbehalten.
 
 **Nächste Produktprioritäten bleiben:** P0 HalDo 3D Anatomie Pro Max Professional und HalDo Arztbuch Pro Max Professional; danach der Ausbau von Living Identity/Jarvis/Voice, Musik Studio Pro Max und Video Studio Pro Max, gefolgt von den übrigen konkret benannten A–Z-Plan-IDs und den weiteren ausdrücklich gewünschten Apps.
+
+
+## 26. Fitness-Promotion im A–Z-Produktkatalog – Integrationskandidat PR #173 (12.12.2026)
+
+PR [#173 – kanonisches Fitness-Modul auf aktuellem main](https://github.com/haldoaios-Official/HalDo/pull/173) führt die bestehende Fitness-Funktion als eigenständige kanonische Quelle `HalDo/apps/fitness/haldo-fitness.js`. Der alte Inline-Block in der Haupt-Shell wird entfernt; die bestehende ID `fitness` und D-Kategorie bleiben erhalten. Die Migration liest alte `haldo_fitness_v1`-Trainingseinträge und bewahrt die Quelldaten. Es entsteht keine zweite Fitness-App.
+
+Der A–Z-Kandidatensnapshot erhöht den Runtime-Bestand von 92 auf **93 registrierte Apps**; die offenen A–Z-Planverweise sinken von 42 auf **41**. Die 134 eindeutigen Kategoriezuordnungen, 26 Kategorien, 375 geplanten Sollplätze und 241 noch nicht einzeln benannten Plätze bleiben unverändert. Diese Werte beschreiben den PR-Kandidaten und sind erst nach erfolgreicher Gesamt-CI, Merge und GitHub-Pages-Deployment der veröffentlichte main-Stand.
+
+Der Fitness-Browserlauf prüft Training, manuelle Schritte-/Wasserwerte, Gewicht, Validierung, BMI-Hinweis, JSON-/CSV-Export, Legacy-Migration, Reload und Speicherfehler-/Retry-Verhalten. **Fitness bleibt Nicht nachgewiesen** im zentralen Acceptance Gate, bis sämtliche neun individuellen Release-Gates bestanden sind. Ein Registry-Eintrag oder ein einzelner erfolgreicher Browserlauf ist kein vollständiger Funktionsnachweis.
