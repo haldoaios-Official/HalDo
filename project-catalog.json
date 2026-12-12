@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f60beb734e6bb702e71bb22a35e9ccba4e201689",
+    "commit": "44663f2d8f5af74dc518f9a5b7b1f4ceccb2c1b3",
     "ref": "main"
   },
-  "fileCount": 948,
+  "fileCount": 951,
   "statusCounts": {
-    "quality-tooling": 104,
+    "quality-tooling": 105,
     "repository-source": 173,
     "standalone-entry": 23,
-    "documentation": 73,
+    "documentation": 74,
     "repository-file": 6,
     "asset-unverified": 546,
-    "loaded-in-shell": 22,
+    "loaded-in-shell": 23,
     "main-entry": 1
   },
   "entries": [
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11964
+      "size": 12267
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -687,14 +687,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 39605
+      "size": 40137
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 51514
+      "size": 52079
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -708,14 +708,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20652
+      "size": 20573
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64587
+      "size": 65197
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1009,7 +1009,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 94378
+      "size": 95192
     },
     {
       "path": "haldo-ai-chat.js",
@@ -1037,14 +1037,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27487
+      "size": 26807
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99648
+      "size": 99102
     },
     {
       "path": "haldo-clone.html",
@@ -1254,7 +1254,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 5418
+      "size": 5553
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1506,7 +1506,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1004027
+      "size": 1001812
     },
     {
       "path": "init.js",
@@ -5972,21 +5972,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10976
+      "size": 10986
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 16295
+      "size": 16745
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7505
+      "size": 7470
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6049,7 +6049,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4168
+      "size": 4816
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6063,7 +6063,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 3879
+      "size": 4274
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
@@ -6133,7 +6133,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11548
+      "size": 12108
     },
     {
       "path": "scripts/test-human-atlas-adapter.mjs",
@@ -6252,7 +6252,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18629
+      "size": 18991
     },
     {
       "path": "scripts/test-update-center-version.mjs",
@@ -6652,6 +6652,27 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "HalDo/apps/fitness/README.md",
+      "type": "Markdown",
+      "area": "HalDo App-Architektur",
+      "status": "documentation",
+      "size": 2004
+    },
+    {
+      "path": "HalDo/apps/fitness/haldo-fitness.js",
+      "type": "JavaScript",
+      "area": "HalDo Fitness Pro",
+      "status": "loaded-in-shell",
+      "size": 26650
+    },
+    {
+      "path": "scripts/test-fitness-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 11459
     }
   ]
 }

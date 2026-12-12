@@ -7902,49 +7902,7 @@ HalDo.Anatomy = {
   }
 };
 
-HalDo.Fitness = {
-  open() {
-    const KEY = 'haldo_fitness_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = a => {
-      try { HalDo.Store.setOrThrow(KEY, a); return true; }
-      catch (error) {
-        HalDo.Toast.show('Fitnessdaten konnten nicht gespeichert werden: ' + (error.message || error), 3000, 'error');
-        return false;
-      }
-    };
-    const render = root => {
-      const logs = all();
-      root.innerHTML = `
-        <div style="padding:6px">
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
-            ${[['Push-ups','pushups','💪'],['Squats','squats','🦵'],['Sit-ups','situps','🧘']].map(([n,k,i]) => `
-              <div style="padding:10px;background:rgba(0,229,255,.08);border-radius:10px;text-align:center;border:1px solid var(--border)">
-                <div style="font-size:22px">${i}</div>
-                <div style="font-size:11px;margin-top:2px">${n}</div>
-                <div style="font-size:16px;font-weight:bold;color:var(--accent);margin-top:4px">${logs.filter(l=>l.t===k).reduce((s,l)=>s+l.n,0)}</div>
-                <button data-fit="${k}" class="chip" style="font-size:11px;margin-top:6px;width:100%">+10</button>
-              </div>
-            `).join('')}
-          </div>
-          <div style="font-size:12px;font-weight:600;margin-bottom:8px">📊 Letzte 20 Sessions</div>
-          <div style="max-height:280px;overflow-y:auto">
-            ${logs.slice(0,20).map(l => `<div style="padding:8px;background:rgba(0,255,136,.06);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;font-size:12px">
-              <span>${l.t}</span><span style="color:var(--accent)">+${l.n}</span><span style="opacity:.6">${new Date(l.ts).toLocaleDateString('de-DE')}</span>
-            </div>`).join('') || '<p style="text-align:center;opacity:.5;padding:20px">Keine Einträge</p>'}
-          </div>
-        </div>
-      `;
-      root.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => {
-        const arr = all(); arr.unshift({ t: b.dataset.fit, n: 10, ts: Date.now() });
-        if (!save(arr)) return;
-        HalDo.Sound.play('success'); render(root);
-      });
-    };
-    HalDo.Win.open('💪 Fitness', `<div id="fit-root"></div>`, { w: 420, h: 560 });
-    setTimeout(() => render(document.getElementById('fit-root')), 100);
-  }
-};
+/* HalDo Fitness runtime is loaded from the canonical HalDo/apps/fitness module. */
 
 HalDo.Nutrition = {
   open() {
@@ -14268,6 +14226,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <script src="./HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js"></script>
 <!-- HALDO FOTO-GALERIE PRO · lokale Bildbibliothek und Kamera-Migration -->
 <script src="./HalDo/apps/gallery/haldo-gallery.js"></script>
+<script id="haldo-fitness-module" src="./HalDo/apps/fitness/haldo-fitness.js"></script>
 <script id="haldo-pinned-health-app-launchers">
 (function(){
   'use strict';
