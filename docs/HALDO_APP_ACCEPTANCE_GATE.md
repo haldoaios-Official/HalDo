@@ -186,14 +186,16 @@ Die vollständigen Anforderungen und der nächste native Integrationsschritt ste
 - Vier persönliche Referenzansichten sind als gespeicherte Bildreferenzen dokumentiert; die JPEG-Dateien selbst liegen noch nicht als Dateien im GitHub-Repository. Das Originalbild \`logo.png\` bleibt erhalten.
 - Der Welcome-/Identity-Bestand ist kein eigener App-Acceptance-Status und darf keine andere App auf „fertig“ hochstufen.
 
-### 3D-Anatomie
-- Die Haupt-Shell-Anatomie hat aktuell 11 lokal referenzierte GLB-Dateien aus dem Wirbelsäulen-/Halswirbelbereich. Organ-Karten in der UI sind keine geladenen Organ-Meshes.
-- \`anatomie.html\` verwendet ein einzelnes externes \`body.glb\`; dies ist keine vollständige manifestgesteuerte Anatomie.
-- Der aktuelle \`models/adult_male/\`-Unterbaum enthält 536 GLB-Einzelteile, aber kein belegtes vollständiges Ganzkörper-/Weichteil-/Organsystem.
-- Ein weiblicher Assetpfadfehler wurde im gemeinsamen Profilkatalog korrigiert; beide Loader greifen jetzt auf \`modelPath()\` zurück.
-- Der neue Modellpfad-Test wird in den Anatomy-CI-Workflow aufgenommen. Der Test ist Infrastruktur-/Pfadnachweis, nicht Nachweis anatomischer Vollständigkeit.
-- Anatomie bleibt in der Qualitätsfreigabe begrenzt browsergetestet; kein vollständiger Körperstatus und keine medizinische Freigabe.
-
+### 3D-Anatomie – aktueller Nachweisstand 12.12.2026
+- Die kanonische Anatomy-App startet über den Launcher den zusammengesetzten lokalen Skelett-Viewer: **179/179 GLB-Teile** geladen; 178 liegen im gemeinsamen Körper-Referenzrahmen, der Schädel bleibt als separater, nicht registrierter Quellraum isoliert.
+- Der zusätzliche Einzelmodell-/Human-Atlas-Arbeitsplatz ist über die bestehende Anatomy-App erreichbar. Der männliche Profilaufbau lädt 15/15 Systeme mit **2.234 Meshes / 2.288.268 Dreiecken**. Der weibliche Basisaufbau lädt 17/17 Gruppen mit **1.212 Meshes**; einschließlich separat gehaltener Herkunftsgruppen existieren 18 Gruppen / 1.220 Meshes. Die Schwangerschaftsgruppe bleibt optional (8 Meshes).
+- Browsernachweise: PR #164 Human-Atlas-/Quellintegrationslauf [#48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) erfolgreich, **27/27 Anatomie-Browserprüfschritte**; Projektinventar-/Skelettlauf [#48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) erfolgreich; PR #153 Integrationslauf [#48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652) erfolgreich.
+- Nachgewiesene Bedienung umfasst große responsive WebGL-Arbeitsfläche (Desktop-Breiten 1024, 1366 und 1920 px), unabhängig einklapp-/tauschbare Seitenleisten, vier Farbpaletten, Struktur-/Konzeptsuche, Auswahl/Isolation/Wiederherstellung, SHA-256-geprüfte Human-Atlas-Chunks, Abbruch-/Offline-Fehlerbehandlung, den gemeinsamen Voice-Hub-Kontext und den getrennten Becken-Quellraummodus.
+- Geprüfte Quellkonzepte umfassen u. a. Herz (83 Meshes), Lungen (280), Verdauung (64) sowie Gehirn, Leber und Niere. Das belegt die konkreten geladenen Konzepte, nicht die vollständige Abdeckung jedes Organs oder Organsystems.
+- Die Altersgruppen Neugeborene, Baby/Säugling, Kleinkinder und Kinder öffnen derzeit nur einen ausdrücklich beschrifteten Lern-/Quellenstatus; es gibt **keine freigegebenen pädiatrischen Ganzkörpermodelle**.
+- Die Human-Atlas-Quellrahmen sind nicht mit der lokalen 179-GLB-Knochenreferenz kreuzregistriert. Die weibliche Referenz enthält getrennte borrowed-/donor-Muskel-Herkunftsgruppen und ist kein unabhängig vollständiges weibliches Präparat. Die 8-Mesh-Schwangerschaftsgruppe ist kein vollständiges Schwangerschafts-/Fetusmodell.
+- `anatomie.html` bleibt ein älterer Standalone-Einstieg mit einem externen einzelnen `body.glb`; nicht als kanonischen Hauptviewer behandeln oder blind löschen.
+- **Abnahmestatus bleibt partial.** Noch offen sind vollständige weibliche Muskel-/Skelettabdeckung, systematische regionale Haut-/Unterhaut-/Faszien-/Gelenk-/Band-/Knorpelabdeckung, echte pädiatrische Ganzkörpermodelle, gemeinsame Quellraumregistrierung, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, vollständige Barrierefreiheit und fachliche/klinische Prüfung. Der Pages-Live-Smoke-Test wurde in den PR-Läufen übersprungen.
 ### Musikstudio
 - Der vorhandene Kern und der getestete ZIP-Projekttransfer bleiben nachgewiesen; der Audio-Dateien-Tab-Hinweis wurde an den bereits vorhandenen ZIP-Transfer angepasst.
 - Die acht Synth-/Drum-Spuren, Sequencer, Piano Roll, 8-Takt-Arrangement, Web Audio Wiedergabe, Audioimport, WAV-/MIDI-Export und ZIP-Portabilität sind ein begrenzter Browserproduktionsumfang.
