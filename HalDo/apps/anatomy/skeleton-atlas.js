@@ -10,6 +10,14 @@ var ANNOTATION_TEMPLATE_URL='./models/registration/skull-c1-landmark-annotations
 var REGIONAL_LANDMARK_PLAN_URL='./models/registration/adult-male-regional-joint-landmark-plan.json';
 var BOUNDARY_COMPONENT_EVIDENCE_URL='./HalDo/apps/anatomy/models/registration/boundary-component-coordinate-evidence.json';
 var BOUNDARY_COMPONENT_EVIDENCE_GIT_BLOB_SHA='4bfff0ce3e990dfd0ac47e6bbe58e494eadcfcfd';
+var mountedInstances=new WeakMap();
+function unmount(root){
+ if(!root)return false;
+ var cleanup=mountedInstances.get(root);
+ if(typeof cleanup!=='function')return false;
+ cleanup();
+ return true;
+}
 var MESH_INTERSECTION_WITNESSES=[
  {id:'left-distal-tibia-fibula-region',label:'Links distaler Tibia/Fibula-Bereich · geometrischer Kandidat',assets:[{id:'left_tibia',fileSha:'3553f49a074ab5d7ab63f4ea7d40f14f6d74dca1'},{id:'left_fibula',fileSha:'00ae5b0f862187a81e17e261bab2ae4d98bc1881'}],coordinate:[0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[0.08793152868747711,0.08533255755901337,-0.0555468425154686],[0.08286766707897186,0.0832061767578125,-0.056642916053533554],[0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[0.09415723383426666,0.08647247403860092,-0.0390838086605072],[0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[0.09547737240791321,0.12088800966739655,-0.044186871498823166],[0.09000486135482788,0.08389912545681,-0.04867037385702133],[0.08963124454021454,0.08334967494010925,-0.054956067353487015]],color:0xffc857},
  {id:'right-distal-tibia-fibula-region',label:'Rechts distaler Tibia/Fibula-Bereich · geometrischer Kandidat',assets:[{id:'right_tibia',fileSha:'4224bd8f69d43a22bddffce4998630d68f73429a'},{id:'right_fibula',fileSha:'21a81f8463e3109e5838d1475d29721f1ef3ff71'}],coordinate:[-0.09023130113759043,0.08575364215158157,-0.04946540582480759],edgeTriangleIndex:307,edgeIndex:2,faceTriangleIndex:22,segmentT:0.6306004868702697,faceBarycentric:[0.05257300826242506,0.7834445807453788,0.16398241099219613],edgeTriangleVerticesSourceFrame:[[-0.08793152868747711,0.08533255755901337,-0.0555468425154686],[-0.08286766707897186,0.0832061767578125,-0.056642916053533554],[-0.09415723383426666,0.08647247403860092,-0.0390838086605072]],edgeSegmentVerticesSourceFrame:[[-0.09415723383426666,0.08647247403860092,-0.0390838086605072],[-0.08793152868747711,0.08533255755901337,-0.0555468425154686]],faceTriangleVerticesSourceFrame:[[-0.09547737240791321,0.12088800966739655,-0.044186871498823166],[-0.09000486135482788,0.08389912545681,-0.04867037385702133],[-0.08963124454021454,0.08334967494010925,-0.054956067353487015]],color:0x65e6ff},
@@ -96,7 +104,16 @@ function readSavedColorPalette(){
 function notify(message,type){
  try{H.Toast&&H.Toast.show&&H.Toast.show(message,3200,type||'info');}catch(_){console.info('[HalDo Anatomy]',message);}
 }
-function open(){
+function open(existingRoot){
+ if(existingRoot&&existingRoot.nodeType===1&&existingRoot.isConnected){
+  if(typeof existingRoot.__haldoAnatomyTeardown==='function')existingRoot.__haldoAnatomyTeardown();
+  unmount(existingRoot);
+  existingRoot.className='hsa-root';
+  existingRoot.dataset.haldoAnatomyMode='skeleton';
+  existingRoot.innerHTML='<div class="hsa-loading">HalDo Knochenskelett wird vorbereitet …</div>';
+  mount(existingRoot);
+  return true;
+ }
  if(!H.Win||typeof H.Win.open!=='function'){
   notify('HalDo Fensterverwaltung ist nicht verfügbar.','error');
   return false;
@@ -111,6 +128,7 @@ function open(){
  window.setTimeout(function(){
   var root=document.getElementById(rootId);
   if(!root||!root.isConnected)return;
+  root.dataset.haldoAnatomyMode='skeleton';
   // Give Anatomy the full available workspace by default. The shared
   // Experience settings remain user-editable and any saved per-app choice
   // (roomy, balanced or focus) takes precedence over this first-open default.
@@ -133,7 +151,7 @@ function mount(root){
   disposed:false,renderer:null,scene:null,camera:null,controls:null,loader:null,draco:null,
   frame:0,resizeObserver:null,resizeHandler:null,mutationObserver:null,requests:new Set(),
   assembly:null,regionGroups:{},localSkullGroup:null,localFrameActive:false,localPelvisGroup:null,localPelvisActive:false,localPelvisLoaded:false,localPelvisLoadPromise:null,localPelvisTransformSignature:null,regionVisibilityBeforeLocal:null,
-  meshes:[],meshesByPart:new Map(),runtimeSourceAssociations:new WeakMap(),entries:[],catalog:null,
+  meshes:[],meshesByPart:new Map(),runtimeSourceAssociations:new WeakMap(),entries:[],catalog:null,rootHandlers:[],
   selectedId:null,isolatedId:null,colorPalette:readSavedColorPalette(),loaded:0,failed:[],rendererReady:false,
   annotationDoc:null,annotationMode:null,annotationLastCapture:null,
   regionalPlan:null,regionalLandmarks:[],regionalObservations:[],regionalAnnotationCaptureLandmarkId:null,regionalPatchCaptureActive:false,regionalImportInProgress:false,
@@ -141,6 +159,7 @@ function mount(root){
   boundaryComponentGroup:null,boundaryComponentVisible:false,boundaryComponentRecords:[],boundaryComponentEvidence:null,
   boundaryCameraFocused:false,boundaryCameraFocusIds:[]
  };
+ function addRootListener(type,handler){root.addEventListener(type,handler);state.rootHandlers.push([type,handler]);}
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
  '.hsa-root *{box-sizing:border-box}.hsa-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(0,229,255,.25);border-radius:13px;background:linear-gradient(110deg,rgba(0,229,255,.1),rgba(180,120,255,.1))}.hsa-hero strong{font-size:15px}.hsa-muted{font-size:10px;opacity:.7}.hsa-status{padding:5px 8px;border:1px solid rgba(255,200,90,.32);background:rgba(255,190,70,.1);border-radius:9px;font-size:10px;white-space:normal}.hsa-status.ok{color:#8ef5bd;border-color:rgba(60,220,140,.35);background:rgba(50,200,130,.09)}.hsa-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}'+
@@ -204,7 +223,7 @@ function mount(root){
   root.dataset.hsaColorPalette=state.colorPalette;
   // Delegate from the persistent viewer root so palette changes keep working
   // if the responsive rail relocates or rebuilds its select control.
-  root.addEventListener('change',function(event){
+  addRootListener('change',function(event){
    var target=event.target;
    if(target&&target.matches&&target.matches('[data-hsa-color-palette]'))applyColorPalette(target.value);
   });
@@ -3204,6 +3223,9 @@ function mount(root){
  function cleanup(){
   if(state.disposed)return;
   state.disposed=true;
+  if(mountedInstances.get(root)===cleanup)mountedInstances.delete(root);
+  state.rootHandlers.forEach(function(binding){root.removeEventListener(binding[0],binding[1]);});
+  state.rootHandlers.length=0;
   if(state.frame)cancelAnimationFrame(state.frame);
   if(state.resizeObserver)state.resizeObserver.disconnect();
   if(state.resizeHandler)window.removeEventListener('resize',state.resizeHandler);
@@ -3229,7 +3251,7 @@ function mount(root){
   if(state.renderer&&state.renderer.domElement)state.renderer.domElement.remove();
   state.renderer=null;
  }
- root.addEventListener('click',function(event){
+ addRootListener('click',function(event){
   var button=event.target.closest('button');
   if(!button)return;
   if(button.hasAttribute('data-hsa-swap-panels')){var swapLayout=root.querySelector('.hsa-layout');if(swapLayout){var swapped=swapLayout.classList.toggle('hsa-panels-swapped');button.setAttribute('aria-pressed',swapped?'true':'false');button.textContent=swapped?'Seiten zurücktauschen':'Seiten tauschen';}return;}
@@ -3282,14 +3304,16 @@ function mount(root){
    return;
   }
   if(button.hasAttribute('data-hsa-single')){
-   H.Anatomy3D.open('anatomy');return;
+   if(typeof H.Anatomy3D.open==='function')H.Anatomy3D.open('anatomy',root);
+   else setProgress('Der Human-Atlas-Arbeitsplatz ist derzeit nicht verfügbar.');
+   return;
   }
  });
- root.addEventListener('input',function(event){
+ addRootListener('input',function(event){
   var input=event.target;
   if(input&&input.matches('[data-hsa-target-id],[data-hsa-correspondence-reviewer],[data-hsa-annotator],[data-hsa-source-units],[data-hsa-source-unit-evidence],[data-hsa-target-units],[data-hsa-target-unit-evidence]')){refreshAnnotationMetadata();renderAnnotationSummary();}
  });
- root.addEventListener('change',function(event){
+ addRootListener('change',function(event){
   var input=event.target;
   if(input&&input.matches('[data-hsa-import-file]')){importAnnotationFile(input.files&&input.files[0]);input.value='';return;}
   if(input&&input.matches('[data-hsa-regional-import-file]')){importRegionalLandmarkObservations(input.files&&input.files[0]);input.value='';return;}
@@ -3325,6 +3349,7 @@ function mount(root){
  state.mutationObserver=new MutationObserver(function(){
   if(!root.isConnected)cleanup();
  });
+ mountedInstances.set(root,cleanup);
  state.mutationObserver.observe(document.body,{childList:true,subtree:true});
  loadCatalogAndModels();
 }
@@ -3333,6 +3358,7 @@ H.AnatomySkeleton={
  version:'1.0.0',
  catalogUrl:CATALOG_URL,
  open:open,
+ unmount:unmount,
  catalogSummary:function(){
   return {status:'partial',catalogUrl:CATALOG_URL,expectedParts:179,regions:Object.keys(REGIONS)};
  }
