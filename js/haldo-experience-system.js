@@ -413,8 +413,14 @@
   }
   function setWindowDock(id) {
     if (id !== "floating" && id !== "left" && id !== "right") return false;
+    var previous = settings.windowDock;
     settings.windowDock = id;
-    if (!savePrefs()) return false;
+    if (!savePrefs()) {
+      settings.windowDock = previous;
+      applySettings(); updatePanelSelection(); reflowWindows();
+      notify("Fensterposition konnte nicht gespeichert werden. Die bisherige Anordnung bleibt aktiv.", "warning");
+      return false;
+    }
     applySettings(); updatePanelSelection(); reflowWindows();
     return true;
   }
@@ -487,7 +493,7 @@
     var fill = button.getAttribute("data-haldo-window-fill-choice");
     if (fill) { setWindowFill(fill); return; }
     var dock = button.getAttribute("data-haldo-window-dock-choice");
-    if (dock) { setWindowDock(dock); return; }
+    if (dock) { if (!setWindowDock(dock)) notify("Fensterposition wurde nicht geändert.", "warning"); return; }
     if (button.hasAttribute("data-haldo-display-reset")) {
       settings = {style:DEFAULTS.style,density:DEFAULTS.density,windowFill:DEFAULTS.windowFill,windowDock:DEFAULTS.windowDock,appOverrides:{}}; savePrefs(); applySettings(); updatePanelSelection(); reflowWindows(); return;
     }
