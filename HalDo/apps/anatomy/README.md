@@ -1,5 +1,18 @@
 # HalDo 3D Anatomie Pro Max Professionell
 
+## Aktueller Funktionsstand in main (12.12.2026)
+
+Die Anatomy-App enthält zwei bewusst getrennte 3D-Ansichten:
+
+- **Zusammengesetzte Knochenreferenz:** 179/179 lokale GLBs geladen, davon 178 im Körper-Referenzrahmen und ein separater, nicht registrierter Schädel-Quellraum. Einzelteile sind such-, auswähl- und isolierbar.
+- **Einzelmodell-/Human-Atlas-Arbeitsplatz:** über „Einzelmodell-Viewer“ erreichbar. Der männliche Profilaufbau lädt 15/15 Quellsysteme mit 2.234 Meshes; der weibliche Basisaufbau lädt 17/17 Gruppen mit 1.212 Meshes. Zusätzliche Herkunftsgruppen bleiben getrennt. Die optionale Schwangerschaftsgruppe hat 8 Meshes und ist kein vollständiges Schwangerschafts-/Fetusmodell.
+- **Arbeitsfläche:** große WebGL-Mitte, zwei einklapp-/tauschbare Seitenleisten, vier Farbpaletten (System, Pastell, Kontrast, neutral) und Anatomie-Kontext für den gemeinsamen HalDo Voice Hub.
+- **Kinderprofile:** Neugeborene, Baby/Säugling, Kleinkinder und Kinder sind als Lern-/Quellenstatus erreichbar. Es existieren derzeit keine freigegebenen altersgerechten pädiatrischen Ganzkörpermodelle.
+
+**CI-Nachweis:** PR #153 / Actions-Lauf [48850867652](https://github.com/haldoaios-Official/HalDo/actions/runs/48850867652) und PR #164 / Human-Atlas-Lauf [48893587654](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587654) sowie Inventar-/Skelett-Lauf [48893587693](https://github.com/haldoaios-Official/HalDo/actions/runs/48893587693) waren erfolgreich. Der Human-Atlas-Browserlauf meldete 27/27 Prüfschritte bestanden. Der Pages-Live-Smoke-Test wurde in diesem PR-Lauf übersprungen.
+
+**Wichtig:** Das ist eine partielle, quellengetrennte Anatomie-Integration und keine vollständige anatomische oder klinische Freigabe. Human-Atlas-Editionen sind nicht in den lokalen 179-GLB-Knochenrahmen kreuzregistriert. Die weibliche Referenz ist wegen borrowed-/donor-Muskel-Anteilen nicht unabhängig vollständig. Haut-/Muskel-/Gelenk-/Organabdeckung und pädiatrische Ganzkörperprofile bleiben weiter zu vervollständigen.
+
 ## Kanonische Laufzeitintegration
 
 - `haldo-anatomy.js` bleibt der kanonische GLB-Einzelmodell-Inspektor und stellt die bestehende Arztbuch-Kompatibilität bereit.
