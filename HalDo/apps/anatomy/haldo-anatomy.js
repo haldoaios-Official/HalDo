@@ -238,7 +238,7 @@ const sourceSpaceRegions={
     function mount(id,initialTab='overview'){
       const root=document.getElementById(id);
       if(!root)return;
-      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null;
+      let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null,atlasCoverageRequest=null;
       const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
@@ -252,6 +252,7 @@ const sourceSpaceRegions={
       const panel=root.querySelector('[data-arzt-panel]');
 
       function cleanupViewer(){
+        if(atlasCoverageRequest){try{atlasCoverageRequest.abort();}catch(_){}atlasCoverageRequest=null;}
         if(!viewer)return;
         // Switching tabs or closing the viewer must invalidate any in-flight
         // profile builder before its request controller is aborted. This keeps
@@ -315,6 +316,14 @@ const sourceSpaceRegions={
           <div class="hdx-profile-toolbar" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 10px" aria-label="Human-Atlas-Referenzprofile">
             <button class="hdx-btn primary" type="button" data-human-atlas-build-male>Erwachsener Mann · 15 Quellsysteme laden</button>
             <button class="hdx-btn primary" type="button" data-human-atlas-build-female>Erwachsene Frau · 17 Basisgruppen laden</button>
+            <button class="hdx-btn" type="button" data-human-atlas-coverage>Quellabdeckung der Edition prüfen</button>
+            <div class="hdx-workspace-card" data-atlas-coverage-panel hidden style="grid-column:1/-1;min-width:0;max-height:300px;overflow:auto">
+              <strong>Quellabdeckung · Manifest und 3D-Laufzeit getrennt</strong>
+              <p class="hdx-muted" data-atlas-coverage-status role="status" aria-live="polite">Noch nicht geprüft. Die Abfrage liest nur das gepinnte Quellenmanifest; es werden keine Mesh-Chunks geladen.</p>
+              <div data-atlas-coverage-summary class="hdx-muted"></div>
+              <div data-atlas-coverage-rows style="display:grid;gap:5px;margin-top:8px"></div>
+              <p class="hdx-muted">„Quellmanifest vorhanden“ bedeutet nicht, dass die Struktur bereits im 3D-Viewer geladen, vollständig oder fachlich freigegeben ist. Meshes werden beim separaten Systemladen chunkweise per SHA-256 geprüft.</p>
+            </div>
             <button class="hdx-btn" type="button" data-human-atlas-load-pregnancy>Schwangerschafts-Quellgruppe laden · 8 Meshes</button>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="neonate">👶 Neugeborene · Lernzugriff</button>
             <button class="hdx-btn" type="button" data-human-atlas-profile-preview="infant">🍼 Baby / Säugling · Lernzugriff</button>
@@ -773,6 +782,90 @@ const sourceSpaceRegions={
           console.error('HalDo Human-Atlas C1 load:',error);
         }
       }
+      const HUMAN_ATLAS_SYSTEM_LABELS=Object.freeze({
+        arterial:'Arterien',cardiac:'Herz / Kreislauf',connective:'Bindegewebe',digestive:'Verdauung',
+        endocrine:'Endokrines System',integumentary:'Haut / Integument',lymphatic:'Lymphgefäße',
+        muscular:'Muskulatur',nervous:'Nervensystem',reproductive:'Fortpflanzung',
+        respiratory:'Atmungssystem',sensory:'Sinnesorgane',skeletal:'Skelett',urinary:'Harnsystem',
+        venous:'Venen',borrowed:'Abgeleitete Knochen (Herkunft getrennt)',brain:'Gehirn (separate Quellgruppe)',
+        'donor-muscle':'Spender-Muskulatur (Herkunft getrennt)',pregnancy:'Schwangerschaft (optionale Quellgruppe)'
+      });
+      async function loadHumanAtlasCoverage(){
+        const button=root.querySelector('[data-human-atlas-coverage]');
+        const panel=root.querySelector('[data-atlas-coverage-panel]');
+        const status=panel?.querySelector('[data-atlas-coverage-status]');
+        const summary=panel?.querySelector('[data-atlas-coverage-summary]');
+        const rows=panel?.querySelector('[data-atlas-coverage-rows]');
+        const edition=root.querySelector('[data-human-atlas-edition]')?.value||'male';
+        if(!button||!panel||!status||!summary||!rows){
+          setStatus('Die Human-Atlas-Abdeckungsansicht ist nicht verfügbar.','error');
+          return false;
+        }
+        if(atlasCoverageRequest){try{atlasCoverageRequest.abort();}catch(_){}}
+        const controller=new AbortController();
+        atlasCoverageRequest=controller;
+        panel.hidden=false;
+        button.disabled=true;
+        status.textContent='Lade und prüfe das gepinnte '+(edition==='female'?'weibliche HRA':'männliche BodyParts3D')+'-Quellmanifest …';
+        summary.textContent='';
+        rows.textContent='';
+        try{
+          const adapterUrl=anatomyAssetUrl('human-atlas-adapter.js');
+          const adapter=await import(adapterUrl);
+          const editionConfig=adapter.HUMAN_ATLAS_EDITIONS[edition];
+          if(!editionConfig||!Array.isArray(editionConfig.systems)||!editionConfig.systems.length){
+            throw new Error('Für diese Edition ist keine gültige Systemliste registriert.');
+          }
+          const sourceBase='https://raw.githubusercontent.com/slorksmo/Human-Atlas/'+adapter.HUMAN_ATLAS_SOURCE_REVISION+'/public/models/';
+          const manifestUrl=new URL(edition==='female'?'atlas-female.json':'atlas.json',sourceBase).href;
+          const atlas=await adapter.fetchHumanAtlasManifest(manifestUrl,{signal:controller.signal});
+          if(!root.isConnected||atlasCoverageRequest!==controller||controller.signal.aborted)return false;
+          const counts=new Map();
+          for(const part of atlas.parts||[]){
+            const record=counts.get(part.system)||{parts:0,concepts:new Set(),triangles:0};
+            record.parts++;
+            if(part.conceptId)record.concepts.add(part.conceptId);
+            record.triangles+=Number.isInteger(part.indexCount)?part.indexCount/3:0;
+            counts.set(part.system,record);
+          }
+          const rowsData=editionConfig.systems.map(system=>{
+            const record=counts.get(system)||{parts:0,concepts:new Set(),triangles:0};
+            const layer=viewer?.atlasEdition===edition?viewer.atlasLayers?.get(system):null;
+            const loaded=layer&&layer.sourceFrameKey===viewer.atlasSourceFrameKey?Math.max(0,layer.parts?.length||0):0;
+            const full=record.parts>0&&layer&&layer.sourceFrameKey===viewer.atlasSourceFrameKey&&
+              Number.isInteger(layer.partCount)&&layer.partCount===record.parts&&loaded===record.parts;
+            const state=full?'loaded':loaded>0?'partial':record.parts>0?'manifest':'missing';
+            return {system,label:HUMAN_ATLAS_SYSTEM_LABELS[system]||system,parts:record.parts,
+              concepts:record.concepts.size,triangles:record.triangles,loaded,state};
+          });
+          const totalParts=atlas.parts.length;
+          const loadedParts=rowsData.reduce((sum,row)=>sum+row.loaded,0);
+          const fullSystems=rowsData.filter(row=>row.state==='loaded').length;
+          summary.textContent=editionConfig.version+' · '+rowsData.length+' Quellsysteme/Gruppen · '+
+            totalParts.toLocaleString('de-DE')+' Quell-Meshes · '+(atlas.concepts?.length||0).toLocaleString('de-DE')+
+            ' Konzepte · '+(atlas.chunks?.length||0)+' Chunks · '+loadedParts.toLocaleString('de-DE')+
+            ' Meshes im aktuellen Viewer-Lauf · '+fullSystems+'/'+rowsData.length+' vollständige System-Layer geladen.';
+          const stateLabel={loaded:'Im 3D-Viewer geladen',partial:'Teilweise im 3D-Viewer',manifest:'Quellmanifest vorhanden · noch nicht im 3D-Viewer',missing:'Keine Meshes im Manifest'};
+          rows.innerHTML=rowsData.map(row=>{
+            const color=row.state==='loaded'?'#65d6a5':row.state==='partial'?'#f4c46d':row.state==='manifest'?'#82bce8':'#e98d96';
+            return '<div data-atlas-coverage-row data-atlas-coverage-system="'+esc151(row.system)+'" data-source-count="'+row.parts+'" data-loaded-count="'+row.loaded+'" data-state="'+row.state+'" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid rgba(160,180,210,.12);padding:5px 0">'+
+              '<span style="min-width:0;overflow-wrap:anywhere"><strong>'+esc151(row.label)+'</strong><span class="hdx-muted"> · '+row.parts.toLocaleString('de-DE')+' Quell-Meshes · '+row.concepts+' Konzepte</span></span>'+
+              '<span style="color:'+color+';font-size:10px;text-align:right">'+esc151(stateLabel[row.state])+'</span></div>';
+          }).join('');
+          status.textContent='Quellmanifest erfolgreich geladen und edition-geprüft. Geometrie-/Chunk-SHA-Prüfung erfolgt erst beim tatsächlichen Systemladen.';
+          return true;
+        }catch(error){
+          if(controller.signal.aborted)return false;
+          status.textContent='Quellabdeckung konnte nicht geprüft werden: '+(error?.message||String(error));
+          rows.textContent='';
+          setStatus('Human-Atlas-Quellabdeckung konnte nicht geladen werden.','error');
+          return false;
+        }finally{
+          if(atlasCoverageRequest===controller)atlasCoverageRequest=null;
+          if(button.isConnected)button.disabled=false;
+        }
+      }
+
       async function populateHumanAtlasSystems(edition='male',preferredSystem=null){
         const select=root.querySelector('[data-human-atlas-system]');
         if(!select)return;
@@ -1968,6 +2061,7 @@ function fitCameraOnly(object){
           return;
         }
         if(b.hasAttribute('data-landmark-export')){exportLandmarkDrafts(viewer);return;}
+        if(b.hasAttribute('data-human-atlas-coverage')){loadHumanAtlasCoverage();return;}
         if(b.hasAttribute('data-human-atlas-profile-preview')){
           const profile=b.getAttribute('data-human-atlas-profile-preview');
           const labels={neonate:'Neugeborene',infant:'Babys / Säuglinge',toddler:'Kleinkinder',child:'Kinder'};
