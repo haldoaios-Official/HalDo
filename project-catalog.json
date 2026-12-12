@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "6e5648b05c62eea25592974837a5ffa93dd90d0c",
+    "commit": "0e0c51102ca54e709b0da34479568d1175179027",
     "ref": "main"
   },
   "fileCount": 947,
@@ -666,7 +666,7 @@
       "type": "Markdown",
       "area": "HalDo-Anatomie und Medizinplanung",
       "status": "documentation",
-      "size": 19335
+      "size": 19855
     },
     {
       "path": "docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md",
@@ -1121,7 +1121,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 18728
+      "size": 19414
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
