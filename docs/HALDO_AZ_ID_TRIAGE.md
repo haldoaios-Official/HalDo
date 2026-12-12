@@ -1,13 +1,13 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
-Prüfstand: 11.12.2026 · Registry-Nachführung  
+Prüfstand: 12.12.2026 · Registry-Nachführung  
 Geprüfte Basis: `security/code-editor-egress-isolation-latest-main` · `a1862bf05b4cfa076eb94b288b7d3adb1402a894`  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
 
 ## Ergebnis und Abgrenzung
 
-**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 92 Platzierungen, 92 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 123 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 134 eindeutige A–Z-IDs einschließlich der 41 bewusst noch nicht registrierten Plan-IDs.
+**Laufzeitprüfung:** Der Chromium-Test des System Centers lädt die echte Haupt-Shell und prüft nach allen Modulregistrierungen 26 Kategorien, 93 Platzierungen, 93 eindeutige Registry-Apps, 0 Kategorieeinträge ohne Registry-ID und 0 Registry-Apps ohne Laufzeit-Kategorie. Die zehn Modul-Erweiterungen aus Jarvis, v165/v166, Router AI, K.I.T.T. und Security Camera AI sowie der System-Center-Eintrag ergänzen die 123 statischen IDs um elf eindeutige Laufzeit-Zuordnungen. Damit ergeben sich 134 eindeutige A–Z-IDs einschließlich der 41 bewusst noch nicht registrierten Plan-IDs.
 
 Die 41 unten aufgeführten IDs stehen in der A–Z-Kategorisierung, haben aber keinen eigenen Registry-Eintrag. **Das heißt nicht automatisch, dass kein Code existiert.** Die Quellprüfung findet zahlreiche bereits implementierte Inline-Module, darunter auch einfache Listen, externe Link-Sammlungen und Prototypen. Keines davon wird allein aufgrund einer Datei, einer `open()`-Methode oder eines Launcher-Zweigs als fertige App bewertet.
 
@@ -29,7 +29,7 @@ Die Tabelle ist eine technische Triage des vorhandenen Quellcodes. Das Fitness-M
 | `zeiterfassung` | E · Zeiterfassung | `index.html:9768` | Startet/stoppt einen einfachen Timer und speichert Laufzeiten. Pausen, Projektzuordnung, Tages-/Wochenberichte, Rundung und Fenster-Schließen-Verhalten sind offen. | Timer-Race-/Schließen-/Reload-Tests, Zeitformat, Zeitzone, Projektzuordnung und Export ergänzen. |
 | `projekte` | E · Projekte | `index.html:9837` | Einfaches Todo/In-Arbeit/Fertig-Board für Textkarten. Bearbeitung, Fälligkeit, Verantwortliche, Projekte und Synchronisation sind nicht belegt. | Kernanforderungen festlegen; Bearbeiten, stabile IDs, Filter, Export und Speicher-Fehler testen. |
 | `meeting` | E · Meeting-Notizen | `index.html:9888` | Öffnet ein einfaches Textfeld mit Persistenzschlüssel. Agenda, Teilnehmer, Beschlüsse, Aufgaben, Zeitstempel und Export sind nicht umgesetzt. | App-spezifisches Meeting-Datenmodell und Protokollablauf entwickeln; Notizspeicherung und Export testen. |
-| `report` | E · Berichte | `index.html:9891` | Nimmt Titel und Text entgegen und lädt eine TXT-Datei herunter. Es gibt keine Berichtsvorlagen, Datenquellen, persistente Historie oder PDF-Ausgabe. | Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen. |
+| `report` | E · Berichte | `index.html:9933` | Nimmt Titel und Text entgegen und lädt eine TXT-Datei herunter. Es gibt keine Berichtsvorlagen, Datenquellen, persistente Historie oder PDF-Ausgabe. | Vorlagen, sichere Textverarbeitung, Dateinamen-/Blob-Cleanup, Exporttests und klare Funktionsbeschreibung ergänzen. |
 | `absence` | E · Abwesenheit | `index.html:9951` | Nur allgemeine Listenhülle mit lokalem Schlüssel; Zeitraum, Art, Genehmigung und Kalenderintegration fehlen. | Eigenes Abwesenheitsmodell mit Zeitraum/Typ/Status und Kalenderverknüpfung definieren; CRUD- und Grenzfalltests ergänzen. |
 | `gehalt` | E · Gehalt-Rechner | `index.html:9891` | Schätzt Netto über pauschale Prozentsätze; Sozialabgaben, Bundesland, Steuerjahr und individuelle Abzüge fehlen. Kein belastbarer Gehaltsrechner. | Rechenmodell fachlich neu spezifizieren, gültige Rechts-/Steuerdaten und Aktualisierungsdatum festlegen; Ergebnisse ausdrücklich als Schätzung kennzeichnen. |
 | `budget` | F · Budget | `index.html:8041` | Einfacher lokaler Einnahmen-/Ausgaben-Ledger. Positive endliche Beträge und erlaubte Buchungsarten werden geprüft; bestätigte Storage-Schreibvorgänge sind Voraussetzung für Erfolg. Konten, Kategorien, Mehrwährungen, Zeiträume und Import/Export sind nicht belegt. | Storage-Fehlerbehandlung erhalten; Kategorien, Zeiträume und Import/Export gezielt spezifizieren und mit Positiv-/Negativfällen prüfen. Keine vollständige Finanzverwaltung behaupten. |
