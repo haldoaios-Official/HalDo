@@ -91,3 +91,15 @@ Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für 
 ## Zusätzlicher Browsernachweis
 
 Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit unterschiedlichen Einstellungen, die Unabhängigkeit vom globalen Stil, persistente Wiederherstellung beim erneuten Öffnen derselben App, die messbare Dichte und Fenstergröße, das globale Docking nach links/rechts, unabhängige App-Overrides, den Schutz vor oberen/unteren Dockpositionen, den mobilen Vollbreiten-Fallback sowie das Zurücksetzen auf den Systemstandard. Die übrigen Tests für Display Studio, Avatar, Fenster-Maximierung, Resize-Griffe und mobile Viewports bleiben bestehen.
+
+## Verifizierter gemeinsamer Fenster-/Docking-Nachweis (12.12.2026)
+
+Der GitHub-Actions-Lauf [48964654712 – Validate HalDo Experience System](https://github.com/haldoaios-Official/HalDo/actions/runs/48964654712) wurde erfolgreich abgeschlossen. Die Experience-Regression meldet **18/18 Browserchecks bestanden**. Darin enthalten sind:
+
+- globale Wahl zwischen frei schwebend, linker und rechter Seitenandockung;
+- unabhängige App-Overrides und Wiederherstellung derselben Einstellung beim erneuten Öffnen;
+- gemeinsamer Docking-Adapter für moderne `.win-pro`- und Legacy-`.window`-Fenster;
+- Schutz der linken Navigationsleiste, Vollbreiten-Fallback bei schmalen Viewports, Rücksetzen auf den Systemstandard und Fortbestand der bisherigen Fenster-Maximierung/Resize-Griffe;
+- Chat-Nachrichtenversand, Avatar-/Originalbildanzeige und keine ungefangenen Browserfehler.
+
+Im selben erfolgreichen Workflow wurden außerdem **3/3** Form-Feld-Barrierefreiheitschecks, **31/31** echte App-Formular-/Mobilprüfungen und **5/5** native Chromium-Autofill-Prüfungen bestanden. Die neue Fensterpositionsauswahl ist damit auf beiden Fenstertypen geprüft; diese Prüfung ersetzt keine app-spezifische Prüfung der internen Arbeitsbereiche jeder einzelnen Anwendung.
