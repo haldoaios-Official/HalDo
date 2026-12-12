@@ -277,6 +277,49 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 .hdx-status.ok{background:rgba(0,255,150,.1);color:#80ffc2}
 .hdx-status.bad{background:rgba(255,80,100,.12);color:#ff9baa}
 .hdx-two{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.7fr);gap:10px;min-height:340px}
+
+/* HalDo Chat Pro: left conversation rail, central chat, right privacy/context rail. */
+.hdx-chat-shell{display:grid;grid-template-columns:minmax(190px,220px) minmax(0,1fr) minmax(195px,230px);gap:10px;width:100%;height:100%;min-height:0;overflow:hidden}
+.hdx-chat-shell>.hdx-chat-rail,.hdx-chat-shell>.hdx-chat-body{min-width:0;min-height:0;border:1px solid rgba(0,229,255,.18);border-radius:14px;background:linear-gradient(155deg,rgba(0,18,38,.68),rgba(8,12,30,.56))}
+.hdx-chat-nav{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:9px}
+.hdx-chat-rail-head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:3px 2px 8px;border-bottom:1px solid rgba(0,229,255,.13)}
+.hdx-chat-rail-head>div,.hdx-chat-brand>div:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0}
+.hdx-chat-rail-head strong,.hdx-chat-brand strong{font-size:12px}
+.hdx-chat-rail-head span,.hdx-chat-brand>div:nth-child(2)>span{font-size:10px;opacity:.62}
+.hdx-chat-rail-head .hdx-btn{min-height:34px;padding:6px 9px;white-space:nowrap}
+.hdx-chat-nav .hdx-chat-list{flex:1;min-height:0;max-height:none;overflow:auto;border:0;padding:0}
+.hdx-chat-nav .hdx-chat-person{display:block;min-height:56px;margin:0 0 4px;padding:9px 10px;border:1px solid transparent;text-align:left}
+.hdx-chat-nav .hdx-chat-person.active{border-color:rgba(0,229,255,.28);background:linear-gradient(110deg,rgba(0,229,255,.14),rgba(180,120,255,.08))}
+.hdx-chat-center{display:flex;flex-direction:column;overflow:hidden;height:100%}
+.hdx-chat-center .hdx-chat-conversation-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:9px 13px;border-bottom:1px solid rgba(0,229,255,.15);background:rgba(0,16,34,.34)}
+.hdx-chat-conversation-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hdx-chat-title{font-size:14px;overflow-wrap:anywhere}
+.hdx-chat-count{font-size:10px;opacity:.62;white-space:nowrap}
+.hdx-chat-center .hdx-messages{flex:1;min-height:0;max-height:none;overflow:auto;padding:14px}
+.hdx-chat-center .hdx-message{max-width:88%;padding:10px 12px;margin:8px 0}
+.hdx-chat-center .hdx-message .hdx-row{margin-top:5px}
+.hdx-chat-center .hdx-compose{flex:0 0 auto;padding:10px;border-top:1px solid rgba(0,229,255,.15);background:rgba(0,14,30,.4)}
+.hdx-chat-center .hdx-compose .hdx-field{min-width:0}
+.hdx-chat-attach{position:relative;display:grid;place-items:center;min-width:40px;padding:7px}
+.hdx-chat-no-selection{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.hdx-chat-no-selection-icon{display:grid;place-items:center;width:68px;height:68px;border:1px solid rgba(0,229,255,.28);border-radius:22px;background:radial-gradient(circle,rgba(0,229,255,.16),rgba(0,10,30,.6));font-size:30px}
+.hdx-chat-no-selection p{max-width:280px;margin:0;font-size:12px;opacity:.66}
+.hdx-chat-context{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:10px}
+.hdx-chat-brand{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:8px;padding:8px;border-bottom:1px solid rgba(0,229,255,.13)}
+.hdx-chat-brand-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(0,229,255,.28);border-radius:12px;background:rgba(0,229,255,.1);font-size:18px}
+.hdx-chat-brand .hdx-status{grid-column:1/-1;justify-self:start;margin-top:3px}
+.hdx-chat-info-card{padding:11px;border:1px solid rgba(0,229,255,.15);border-radius:11px;background:rgba(0,10,26,.28)}
+.hdx-chat-info-label{margin-bottom:7px;font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.56}
+.hdx-chat-info-card>strong{font-size:11px}
+.hdx-chat-info-card p{margin:6px 0 0;font-size:10px;line-height:1.55;opacity:.7}
+.hdx-chat-consent{display:flex;align-items:flex-start;gap:8px}
+.hdx-chat-consent input{flex:0 0 auto;width:17px;height:17px;margin-top:2px;accent-color:var(--accent)}
+.hdx-chat-consent span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hdx-chat-consent strong{font-size:10px;line-height:1.4}
+.hdx-chat-consent small{font-size:9px;line-height:1.5;opacity:.65}
+.hdx-chat-delivery-state{display:inline-flex;margin-top:8px;padding:4px 7px;border-radius:20px;background:rgba(0,229,255,.08);font-size:9px;opacity:.8}
+@media(max-width:980px){.hdx-chat-shell{grid-template-columns:minmax(155px,180px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:auto}.hdx-chat-nav{grid-column:1;grid-row:1}.hdx-chat-center{grid-column:2;grid-row:1}.hdx-chat-context{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;max-height:190px}.hdx-chat-brand{grid-column:1}.hdx-chat-context .hdx-chat-info-card{min-width:0}}
+@media(max-width:620px){.hdx-chat-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(145px,170px) minmax(300px,1fr) auto;overflow:auto;height:100%}.hdx-chat-nav{grid-column:1;grid-row:1;max-height:175px}.hdx-chat-nav .hdx-chat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px}.hdx-chat-nav .hdx-chat-person{min-width:0;margin:0;padding:7px;font-size:10px}.hdx-chat-center{grid-column:1;grid-row:2;min-height:300px;height:auto}.hdx-chat-context{grid-column:1;grid-row:3;display:flex;max-height:none;overflow:visible}.hdx-chat-center .hdx-messages{min-height:130px;padding:8px}.hdx-chat-center .hdx-message{max-width:94%}.hdx-chat-center .hdx-compose{padding:7px}}
 .hdx-chat-list{max-height:420px;overflow:auto;border:1px solid rgba(0,229,255,.15);border-radius:12px;padding:6px}
 .hdx-chat-person{width:100%;text-align:left;padding:10px;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer;margin-bottom:3px}
 .hdx-chat-person.active,.hdx-chat-person:hover{background:rgba(0,229,255,.12)}
@@ -10699,17 +10742,33 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     const KEY='chat_pro_v1';
     const initial=()=>load(KEY,{conversations:[],aiConsent:false});
     const persist=s=>save(KEY,s);
-    const open=()=>{const id=uid('chatpro');openWindow('💬 HalDo Chat Pro',`<div id="${id}" class="hdx-root"></div>`,{w:760,h:700});setTimeout(()=>mount(id),70);};
+    const open=()=>{const id=uid('chatpro');openWindow('💬 HalDo Chat Pro',`<div id="${id}" class="hdx-root"></div>`,{w:1120,h:760});setTimeout(()=>mount(id),70);};
     function mount(id){
       const root=document.getElementById(id);if(!root)return;
       let active='',replyTo='';
       const render=()=>{
         const s=initial();if(!active&&s.conversations.length)active=s.conversations[0].id;
         const conv=s.conversations.find(c=>c.id===active);
-        root.innerHTML=`<div class="hdx-root"><div class="hdx-banner hdx-spread"><div><strong>HalDo Chat Pro</strong><div class="hdx-muted">Einzelchat · Gruppen · Kanäle · Antworten · Reaktionen · Anhänge</div></div><span class="hdx-status ${window.HalDoServices?.chat?'ok':''}">${window.HalDoServices?.chat?'Server verbunden':'Nur lokal auf diesem Gerät'}</span></div>
-          <div class="hdx-two"><aside><div class="hdx-spread"><strong>Chats</strong><button class="hdx-btn" data-action="new-chat">＋ Neu</button></div><div class="hdx-chat-list">${s.conversations.map(c=>`<button class="hdx-chat-person ${c.id===active?'active':''}" data-open-chat="${esc(c.id)}"><strong>${esc(c.title)}</strong><div class="hdx-muted">${c.type==='group'?'Gruppe':c.type==='channel'?'Kanal':'Privat'} · ${(c.messages||[]).length} Nachrichten</div></button>`).join('')||'<div class="hdx-empty">Noch keine Chats. Erstelle einen privaten Chat oder eine Gruppe.</div>'}</div>
-          <div class="hdx-card"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-ai-consent ${s.aiConsent?'checked':''}><span><strong>HalDo AI darf ausgewählte Chatnachrichten sehen</strong><small class="hdx-muted" style="display:block">Standardmäßig aus. Keine automatische Freigabe privater Nachrichten.</small></span></label></div></aside>
-          <section class="hdx-chat-body">${conv?`<div class="hdx-card" style="margin:8px"><strong>${esc(conv.title)}</strong><span class="hdx-muted"> · ${conv.type==='group'?'Gruppe':conv.type==='channel'?'Kanal':'Privater Chat'}</span></div><div class="hdx-messages">${(conv.messages||[]).map(m=>`<div class="hdx-message ${m.mine?'mine':''}"><div class="hdx-muted">${m.mine?'Du':esc(m.author||'Kontakt')} · ${new Date(m.at).toLocaleTimeString()}</div><div>${esc(m.text)}</div>${m.file?`<div class="hdx-muted">📎 ${esc(m.file)}</div>`:''}<div class="hdx-row"><button class="hdx-btn" data-react="${esc(m.id)}">${m.reaction?'❤️ '+esc(m.reaction):'♡'}</button><button class="hdx-btn" data-reply="${esc(m.id)}">↩ Antworten</button>${m.mine?`<button class="hdx-btn danger" data-delete-msg="${esc(m.id)}">Löschen</button>`:''}</div></div>`).join('')||'<div class="hdx-empty">Schreibe die erste Nachricht.</div>'}</div><div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="Nachricht schreiben …"><label class="hdx-btn" style="display:grid;place-items:center">📎<input type="file" data-chat-file hidden></label><button class="hdx-btn primary" data-action="send-chat">➤</button></div><div class="hdx-muted" style="padding:0 10px 8px">Lokale Nachrichtenspeicherung. Zustellung an andere Nutzer benötigt einen Chat-Server.</div>`:'<div class="hdx-empty" style="margin:12px">Wähle einen Chat aus oder erstelle einen neuen.</div>'}</section></div></div>`;
+        const chatRows=s.conversations.map(c=>'<button class="hdx-chat-person '+(c.id===active?'active':'')+'" data-open-chat="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><div class="hdx-muted">'+(c.type==='group'?'Gruppe':c.type==='channel'?'Kanal':'Privat')+' · '+((c.messages||[]).length)+' Nachrichten</div></button>').join('');
+        const messageRows=conv?(conv.messages||[]).map(m=>'<article class="hdx-message '+(m.mine?'mine':'')+'"><div class="hdx-muted">'+(m.mine?'Du':esc(m.author||'Kontakt'))+' · '+new Date(m.at).toLocaleTimeString()+'</div><div>'+esc(m.text)+'</div>'+(m.file?'<div class="hdx-muted">📎 '+esc(m.file)+'</div>':'')+'<div class="hdx-row"><button class="hdx-btn" data-react="'+esc(m.id)+'">'+(m.reaction?'❤️ '+esc(m.reaction):'♡')+'</button><button class="hdx-btn" data-reply="'+esc(m.id)+'">↩ Antworten</button>'+(m.mine?'<button class="hdx-btn danger" data-delete-msg="'+esc(m.id)+'">Löschen</button>':'')+'</div></article>').join(''):'';
+        const kind=conv?(conv.type==='group'?'Gruppe':conv.type==='channel'?'Kanal':'Privater Chat'):'';
+        const activeConversation=conv
+          ? '<header class="hdx-chat-conversation-head"><div class="hdx-chat-conversation-copy"><strong class="hdx-chat-title">'+esc(conv.title)+'</strong><span class="hdx-muted">'+kind+'</span></div><span class="hdx-chat-count">'+(conv.messages||[]).length+' Nachrichten</span></header><div class="hdx-messages">'+(messageRows||'<div class="hdx-empty">Schreibe die erste Nachricht.</div>')+'</div><div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="Nachricht schreiben …"><label class="hdx-btn hdx-chat-attach" title="Datei anhängen">📎<input type="file" data-chat-file hidden></label><button class="hdx-btn primary" data-action="send-chat" aria-label="Nachricht senden">➤</button></div>'
+          : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung.</p><button class="hdx-btn primary" data-action="new-chat">＋ Neue Unterhaltung</button></div>';
+        const serviceReady=!!window.HalDoServices?.chat;
+        root.innerHTML='<div class="hdx-root hdx-chat-shell">'+
+          '<aside class="hdx-chat-rail hdx-chat-nav" data-chat-area="navigation" aria-label="Unterhaltungen">'+
+            '<div class="hdx-chat-rail-head"><div><strong>Unterhaltungen</strong><span>Privat · Gruppen · Kanäle</span></div><button class="hdx-btn primary" data-action="new-chat" aria-label="Neue Unterhaltung">＋ Neu</button></div>'+
+            '<div class="hdx-chat-list">'+(chatRows||'<div class="hdx-empty">Noch keine Chats vorhanden.</div>')+'</div>'+
+          '</aside>'+
+          '<section class="hdx-chat-body hdx-chat-center" data-chat-area="conversation" aria-label="Aktive Unterhaltung">'+activeConversation+'</section>'+
+          '<aside class="hdx-chat-rail hdx-chat-context" data-chat-area="context" aria-label="Chatstatus und Datenschutz">'+
+            '<div class="hdx-chat-brand"><div class="hdx-chat-brand-icon">💬</div><div><strong>HalDo Chat Pro</strong><span>Kommunikation</span></div><span class="hdx-status '+(serviceReady?'ok':'')+'">'+(serviceReady?'Server verbunden':'Nur lokal')+'</span></div>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle in einem gemeinsamen Arbeitsbereich.</p></section>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">KI-FREIGABE</div><label class="hdx-chat-consent"><input type="checkbox" data-ai-consent '+(s.aiConsent?'checked':'')+'><span><strong>HalDo AI darf ausgewählte Chatnachrichten sehen</strong><small>Standardmäßig aus. Private Nachrichten werden nicht automatisch freigegeben.</small></span></label></section>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Nachrichten werden lokal gespeichert. Eine Zustellung an andere Nutzer ist nur mit einem verbundenen Chat-Server möglich.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Dienstadapter erkannt':'Lokaler Modus aktiv')+'</span></section>'+
+          '</aside>'+
+        </div>';
       };
       root.addEventListener('click',async e=>{
         const b=e.target.closest('button');if(!b)return;
