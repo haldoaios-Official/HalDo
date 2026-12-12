@@ -47,6 +47,10 @@ assert.ok(anatomy.includes('return {open,open3D,modelPaths,ensureThreeRuntime:en
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
 assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
+assert.ok(html.includes('Dein gemeinsamer HalDo 3D-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi'), 'The single Anatomy welcome must describe the combined product workspace and its source-separated 3D modes.');
+assert.ok(html.includes('15 männlichen Quellsystemen und 17 weiblichen Basisgruppen'), 'The Anatomy welcome must mention the verified Human-Atlas profile scopes.');
+assert.ok(html.includes('pädiatrische und Schwangerschaftsprofile bleiben externe Lern-/Forschungsreferenzen'), 'The Anatomy welcome must retain the pediatric and pregnancy integration boundary.');
+assert.ok(skeletonRuntime.includes('data-hsa-single title="Human-Atlas-Profile mit männlichen 15 Quellsystemen und weiblichen 17 Basisgruppen öffnen">Human-Atlas-Profile öffnen</button>'), 'The 179-part skeleton workspace must expose a clearly named Human-Atlas profile switch instead of a misleading single-model label.');
 assert.ok(html.includes("'anatomy': () => (HalDo.Anatomy3D && typeof HalDo.Anatomy3D.open3D === 'function' ? HalDo.Anatomy3D.open3D() : HalDo.Anatomy.open()),"), 'App launcher must prefer the dedicated 3D viewer and retain legacy fallback');
 assert.ok(html.includes("'anatomy': () => HalDo.Anatomy3D.open3D()"), 'The v135 dispatcher must prefer the real 3D viewer over the generic factory fallback');
 assert.ok(html.includes('haldo-anatomy-final-launch-route'), 'Final app dispatcher must protect the Anatomy route from later generic launch wrappers');
