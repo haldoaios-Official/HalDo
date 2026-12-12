@@ -282,6 +282,9 @@ try{
   });
   await appPanel.locator('[data-hde-app-close]').click();
   pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('floating')),true);
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
+  pass('Der Docking-Test stellt die globale Standardposition vor den übrigen unabhängigen Fenster-/Chat-Regressionen wieder her.');
 
   assert.equal(await win.locator('[data-rs]').count(),8,'The existing eight resize handles must remain available.');
   assert.equal(await win.locator('.wc-min').count(),1,'The existing minimize action must remain available.');
@@ -464,8 +467,8 @@ try{
   await dismissWelcome(page);
   assert.equal(await page.locator('body').getAttribute('data-haldo-style'),'cosmos');
   assert.equal(await page.locator('body').getAttribute('data-haldo-density'),'compact');
-  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
-  pass('Stil, Leistenmodus und globale Fensterposition bleiben nach einem vollständigen Seitenneustart erhalten.');
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'floating');
+  pass('Stil, Leistenmodus und die frei schwebende globale Fensterposition bleiben nach einem vollständigen Seitenneustart erhalten.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
