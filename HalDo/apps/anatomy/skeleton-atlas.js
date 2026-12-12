@@ -2773,7 +2773,7 @@ function mount(root){
    state.localPelvisActive=false;
    state.isolatedId=null;
    Object.keys(state.regionGroups).forEach(function(region){
-    var control=root.querySelector('[data-hsa-region="'+region+'']');
+    var control=root.querySelector('[data-hsa-region="'+region+'"]');
     if(control){
      control.disabled=false;
      if(state.regionVisibilityBeforeLocal&&Object.prototype.hasOwnProperty.call(state.regionVisibilityBeforeLocal,region))control.checked=state.regionVisibilityBeforeLocal[region];
