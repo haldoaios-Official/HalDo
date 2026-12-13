@@ -44,7 +44,7 @@ Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, de
 - subtil öffnende/schwingende SVG-Flügel;
 - Lichtglanz und Partikel.
   
-Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung mit Flügeln, Pfauenfeder-Fächer, Aura, Sonne und Lichtbewegung um das ausgewählte persönliche Foto,
+Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung mit Flügeln, Pfauenfeder-Fächer, Aura, Sonne und Lichtbewegung um das ausgewählte persönliche Foto. Es ist eine künstlerische HalDo-Interpretation und weder eine vollständige 3D-Figur noch eine kanonische religiöse Darstellung.
 
 ### 2.4 Gemeinsame Living Identity
 \`js/haldo-living-identity.js\` und \`js/haldo-identity-bridge.js\` werden von der Haupt-Shell geladen. Der bereits nachgewiesene Umfang ist begrenzt auf Identitäts-/Emotionszustände und erlaubte Ereignisse. Eine komplette 3D-Mensch-/Roboter-/Cyborg-Performance, Lippenbewegung auf echter Stimme und appübergreifende Motion-Capture-Steuerung sind damit noch nicht belegt.
@@ -148,7 +148,7 @@ Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei
 **Aktueller Status:** Welcome v161, kosmische Bewegung v163 und Golden Angel Emblem v164 sind auf `main`. Vier persönliche Foto-WebP-Ansichten, lokale Auswahl und gemeinsamer 2D-Foto-Avatar sind ebenfalls auf `main`; vollständige persönliche 3D-Performer/Figuren, echte persönliche Stimme, Phonem-Lip-Sync und die vollständige mehrsprachige Voice-Engine bleiben offen.
 
 
-## 9. CI-Nachweis Welcome und Golden Angel (04.12.2026)
+## 9. CI-Nachweis Welcome und Golden Angel (historischer Ausgangspunkt, aktualisiert am 13.12.2026)
 
 Die Welcome-/Golden-Angel-Codebasis wurde mit dem Push-Workflow [#47262347392](https://github.com/haldoaios-Official/HalDo/actions/runs/47262347392) erfolgreich geprüft. Der Test belegt den vorhandenen Welcome-/Build-Vertrag der Haupt-Shell und der geladenen Bewegungs-/Emblem-Module. Er belegt keine neuen persönlichen Fotoableitungen, keine vollständige 3D-Engelfigur und keine persönliche Voice-Integration.
 
@@ -173,7 +173,7 @@ Der Nutzer erwartet nicht nur das vorhandene Emblem um `logo.png`, sondern eine 
 
 **Bereits vorhanden:** universelles Welcome v161, kosmische Bewegung v163, Golden-Angel-SVG-Emblem v164, Original `logo.png` im Welcome. Das bestehende Engelmotiv ist eine CSS-/SVG-Inszenierung, keine aus den persönlichen Fotos erzeugte fotorealistische Engel-Ganzkörperfigur.
 
-**Noch offen:** separate fotorealistische Engel-/Ganzkörper-, Android-/Roboter-/Cyborg-Ableitungen,
+**Noch offen:** eigenständige fotorealistische Engel-/Ganzkörper-, Android-, Roboter- und Cyborg-Varianten, vollständiges 3D-Gesichts-/Körper-Rigging, persönliche Stimme, echte Phonem-Lippensynchronisation, vollständige Sprachmatrix und nachgewiesene Welcome-Abdeckung jeder einzelnen A–Z-App.
 
 Die vier persönlichen Referenzansichten sind als weboptimierte WebP-Anzeigederivate unter `assets/avatars/personal/` im öffentlichen Repository vorhanden. Die hochauflösenden Originaldateien bleiben privat und unverändert; jede öffentliche Ableitung ist getrennt, versioniert und mit Freigabe-/Quellenmetadaten dokumentiert.
 
@@ -303,4 +303,4 @@ Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, da
 - Verifizierte persönliche Stimme und vollständige, einzeln getestete Sprachmatrix.
 - Nachweis der tatsächlichen GitHub-Pages-Auslieferung nach jedem Merge; grüne Quellcode-CI allein beweist nicht, dass die lokale Browserauswahl oder der Cache jedes Nutzers aktualisiert ist.
 
-**CI-Nachweis:** Die aktuelle Haupt-Shell besteht die Welcome-Experience-Prüfung in Actions-Lauf [#49086104963](https://github.com/haldoaios-Official/HalDo/actions/runs/49086104963) und den Living-Personal-Photo-Avatar-Lauf [#49086105011](https://github.com/haldoaios-Official/HalDo/actions/runs/49086105011). Diese Läufe bestätigen die geprüften Browserverträge und ersetzen keine gesonderte Prüfung der Live-Pages-Auslieferung und des lokalen Browser-Speicherzustands.
+**CI-Nachweis:** Die aktuelle Haupt-Shell besteht die Welcome-Experience-Prüfung in Actions-Lauf [#49086104963](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407763) und den Living-Personal-Photo-Avatar-Lauf [#49086105011](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407737). Diese Läufe bestätigen die geprüften Browserverträge und ersetzen keine gesonderte Prüfung der Live-Pages-Auslieferung und des lokalen Browser-Speicherzustands.
