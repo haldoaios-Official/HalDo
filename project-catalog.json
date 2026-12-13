@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
+    "commit": "8f9c774ca8291c9531046e5bdbe61ea991e4a93c",
     "ref": "main"
   },
-  "fileCount": 955,
+  "fileCount": 961,
   "statusCounts": {
-    "quality-tooling": 106,
+    "quality-tooling": 109,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
     "repository-file": 6,
     "asset-unverified": 550,
-    "loaded-in-shell": 22,
+    "loaded-in-shell": 25,
     "main-entry": 1
   },
   "entries": [
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 12833
+      "size": 14220
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1039743
+      "size": 1039953
     },
     {
       "path": "init.js",
@@ -6238,7 +6238,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 31136
+      "size": 31260
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -6701,6 +6701,48 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 19473
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 22145
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 16965
+    },
+    {
+      "path": "scripts/test-goals-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 9314
+    },
+    {
+      "path": "scripts/test-habits-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 9789
+    },
+    {
+      "path": "scripts/test-journal-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8755
     }
   ]
 }
