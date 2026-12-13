@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
+    "commit": "82cb2512d994b5575cb1c7b865665cb5b5d37687",
     "ref": "main"
   },
-  "fileCount": 954,
+  "fileCount": 960,
   "statusCounts": {
-    "quality-tooling": 105,
+    "quality-tooling": 108,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
     "repository-file": 6,
     "asset-unverified": 550,
-    "loaded-in-shell": 22,
+    "loaded-in-shell": 25,
     "main-entry": 1
   },
   "entries": [
@@ -6694,6 +6694,48 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 19473
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 22145
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 16965
+    },
+    {
+      "path": "scripts/test-goals-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 9163
+    },
+    {
+      "path": "scripts/test-habits-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 9456
+    },
+    {
+      "path": "scripts/test-journal-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8604
     }
   ]
 }
