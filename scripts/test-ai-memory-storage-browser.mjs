@@ -44,13 +44,27 @@ async function waitForWindowEntrance(locator){
     await Promise.allSettled(pending.map(animation=>animation.finished));
   });
 }
+async function dismissWelcome(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  if(!await welcome.isVisible().catch(()=>false))return;
+  // Wait for the finite entrance/fade transitions before a real pointer click.
+  // Continuous decorative wing/particle animations are deliberately excluded.
+  await welcome.evaluate(async element=>{
+    const pending=element.getAnimations({subtree:true}).filter(animation=>{
+      const timing=animation.effect?.getTiming();
+      return animation.playState==='running'&&timing&&timing.iterations!==Infinity;
+    });
+    await Promise.allSettled(pending.map(animation=>animation.finished));
+  });
+  const button=welcome.locator('.h161-button').first();
+  await button.waitFor({state:'visible',timeout:10000});
+  await button.click({timeout:10000});
+  await welcome.waitFor({state:'detached',timeout:10000});
+}
 async function clickWithWelcomeDismissal(locator,page){
   const welcome=page.locator('#haldo-v161-welcome');
   for(let attempt=0;attempt<3;attempt++){
-    if(await welcome.isVisible().catch(()=>false)){
-      await welcome.locator('.h161-button').click({timeout:5000});
-      await welcome.waitFor({state:'detached',timeout:10000});
-    }
+    await dismissWelcome(page);
     await waitForWindowEntrance(locator);
     try{
       await locator.click({timeout:10000});
@@ -71,11 +85,7 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Memory&&typeof window.HalDo.Memory.open==='function'&&window.HalDo.Store&&typeof window.HalDo.Store.setOrThrow==='function'),null,{timeout:30000});
   pass('AI Memory und strikter gemeinsamer Storage-Vertrag sind in der echten Haupt-Shell geladen.');
 
-  const firstWelcome=page.locator('#haldo-v161-welcome');
-  if(await firstWelcome.count()){
-    await firstWelcome.locator('.h161-button').click();
-    await firstWelcome.waitFor({state:'detached',timeout:10000});
-  }
+  await dismissWelcome(page);
 
   await page.evaluate(()=>{
     window.HalDo.Store.set('haldo_memory_v1',[
@@ -154,11 +164,7 @@ try{
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Memory&&typeof window.HalDo.Memory.open==='function'),null,{timeout:30000});
   // A full shell reload can show the welcome dialog again. Dismiss it before opening
   // AI Memory so it cannot intercept the subsequent real pointer-driven delete checks.
-  const reopenedWelcome=page.locator('#haldo-v161-welcome');
-  if(await reopenedWelcome.count()){
-    await reopenedWelcome.locator('.h161-button').click();
-    await reopenedWelcome.waitFor({state:'detached',timeout:10000});
-  }
+  await dismissWelcome(page);
   await page.evaluate(()=>window.HalDo.Memory.open());
   await root.waitFor({state:'visible',timeout:10000});
   await root.getByText('Gespeichert trotz Anzeigeproblem',{exact:true}).waitFor();
