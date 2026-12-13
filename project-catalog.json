@@ -162,21 +162,21 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 19033
+      "size": 19473
     },
     {
       "path": "HalDo/apps/personal/haldo-habits-workspace.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 21699
+      "size": 22145
     },
     {
       "path": "HalDo/apps/personal/haldo-journal-workspace.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 16525
+      "size": 16965
     },
     {
       "path": "ai-avatar.js",
