@@ -68,6 +68,42 @@ try{
   const appRoot=page.locator('.hdj-root').last();
   await appRoot.waitFor({state:'visible',timeout:10000});
   await appRoot.locator('.hdj-title').filter({hasText:'HalDo Jarvis AI Pro Max'}).waitFor();
+  const jarvisWorkspace=appRoot.locator('[data-jarvis-workspace]');
+  await jarvisWorkspace.waitFor({state:'visible',timeout:10000});
+  await appRoot.evaluate(async root=>{
+    const win=root.closest('.win-pro');
+    if(!win)return;
+    const animations=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
+  const readJarvisGeometry=()=>jarvisWorkspace.evaluate(node=>{
+    const rect=selector=>{const box=node.querySelector(selector).getBoundingClientRect();return {left:box.left,right:box.right,width:box.width,top:box.top,bottom:box.bottom};};
+    return {display:getComputedStyle(node).display,columns:getComputedStyle(node).gridTemplateColumns,nav:rect('[data-jarvis-area="navigation"]'),work:rect('[data-jarvis-area="work"]'),context:rect('[data-jarvis-area="context"]')};
+  });
+  const jarvisDesktop=await readJarvisGeometry();
+  assert.equal(jarvisDesktop.display,'grid','Jarvis must use a real three-zone workspace.');
+  assert.ok(jarvisDesktop.nav.width>=165&&jarvisDesktop.work.width>=300&&jarvisDesktop.context.width>=175,
+    'Jarvis desktop columns must each have usable width: '+JSON.stringify(jarvisDesktop));
+  assert.ok(jarvisDesktop.nav.right<=jarvisDesktop.work.left+2&&jarvisDesktop.work.right<=jarvisDesktop.context.left+2,
+    'Jarvis navigation, work and context must remain ordered left to right: '+JSON.stringify(jarvisDesktop));
+  pass('Jarvis verwendet echte Seitenleisten links und rechts mit freier Arbeitsfläche in der Mitte.');
+
+  await page.setViewportSize({width:900,height:1000});
+  const jarvisTablet=await readJarvisGeometry();
+  assert.ok(jarvisTablet.nav.width>=165&&jarvisTablet.work.width>=280&&jarvisTablet.context.width>=175,
+    'At 900px Jarvis should keep three usable columns: '+JSON.stringify(jarvisTablet));
+  assert.ok(jarvisTablet.nav.right<=jarvisTablet.work.left+2&&jarvisTablet.work.right<=jarvisTablet.context.left+2,
+    'At 900px Jarvis context must remain on the right: '+JSON.stringify(jarvisTablet));
+  pass('Auch bei 900 px bleiben die Jarvis-Seitenleisten links und rechts.');
+
+  await page.setViewportSize({width:390,height:844});
+  const jarvisMobile=await readJarvisGeometry();
+  assert.ok(jarvisMobile.nav.width>=jarvisMobile.work.width-2&&jarvisMobile.context.width>=jarvisMobile.work.width-2,
+    'On mobile, Jarvis navigation and context should use full-width stacked rows: '+JSON.stringify(jarvisMobile));
+  assert.ok(await jarvisWorkspace.evaluate(node=>node.scrollWidth<=node.clientWidth+2),
+    'Jarvis mobile workspace must not overflow horizontally.');
+  pass('Bei 390 px stapeln sich Navigation, Arbeitsfläche und Kontext ohne horizontales Überlaufen.');
+  await page.setViewportSize({width:1440,height:1000});
   pass('Der echte HalDo-Launcher zeigt die eigene Jarvis-Begrüßung und öffnet das Jarvis-Fenster.');
 
   const permissionProbe=await page.evaluate(async()=>{
@@ -88,6 +124,13 @@ try{
     voice.__jarvisOriginalSpeak=voice.speak;
     voice.speak=function(text){window.__jarvisSpoken.push(String(text));return true;};
   });
+  const voicePanel=page.locator('#haldoVoiceHub');
+  await voicePanel.waitFor({state:'attached'});
+  if(await voicePanel.evaluate(node=>node.classList.contains('hv-open'))){
+    await voicePanel.locator('[data-hv-close]').click();
+  }
+  assert.equal(await voicePanel.evaluate(node=>node.classList.contains('hv-open')),false,
+    'The floating Voice Hub must be dismissible before the underlying Jarvis workspace receives clicks.');
   await appRoot.locator('[data-jarvis-tab="settings"]').click();
   await appRoot.locator('[data-jarvis-autospeak]').check();
   await appRoot.locator('[data-jarvis-tab="commands"]').click();
