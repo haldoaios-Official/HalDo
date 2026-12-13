@@ -370,7 +370,6 @@ try {
   await journalRoot.locator('[data-journal-title]').fill('HalDo Journal Regression');
   await journalRoot.locator('[data-journal-content]').fill('Privater Testeintrag für den Speicherfehler.');
   const journalKey = 'haldo_haldo_journal_v1';
-  const journalSave = journalRoot.locator('[data-journal-form] button[type="submit"]');
   const journalBefore = await page.evaluate(key => localStorage.getItem(key),journalKey);
   await injectQuotaFailure(journalKey,'Journal');
   await journalRoot.locator('[data-journal-form] button[type="submit"]').click();
