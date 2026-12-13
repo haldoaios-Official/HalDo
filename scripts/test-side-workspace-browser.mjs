@@ -210,6 +210,10 @@ try{
   assert.ok(mobileRect.width<=layout.area.width&&mobileRect.height<=layout.area.height,'Mobile app windows must clamp to the available workspace size.');
   pass('Mobile uses an overlay navigation drawer and a full-height app stage without horizontal overflow.');
 
+  const mobileWindowNode=page.locator('#'+mobileWindow);
+  await mobileWindowNode.locator('.wc-close').click();
+  await mobileWindowNode.waitFor({state:'detached',timeout:5000});
+
   const shortLandscapes=[
     {width:844,height:390,left:64,right:780,label:'tablet'},
     {width:640,height:360,left:0,right:584,label:'phone'}
