@@ -127,7 +127,7 @@ Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei
 
 1. Die bereits bestehende v161/v163/v164-Begrüßung dokumentiert beibehalten und auf echter GitHub-Pages-Haupt-Shell testen.
 2. App-Begrüßungen über die echte Launcher-Registry prüfen; fehlende \`welcome\`-/\`description\`-Felder sinnvoll ergänzen.
-3. Die vier vorhandenen Referenzansichten als separate unveränderte Originale und abgeleitete Varianten mit korrekten Pfaden verwalten, sobald sie als echte Dateien verfügbar sind.
+3. Die vier bereits vorhandenen WebP-Anzeigederivate unter `assets/avatars/personal/` mit der lokalen Foto-Bibliothek verwenden; hochauflösende Originaldateien privat und unverändert halten; neue freigegebene Ableitungen nur als getrennte, dokumentierte Assets ergänzen.
 4. Eine Gesicht-/Avatar-Ableitung mit dem persönlichen Referenzmaterial erstellen und die Ähnlichkeit vor Veröffentlichung prüfen.
 5. Goldener Engel als wiederverwendbare Human-/Avatar-Variante ausbauen; Original \`logo.png\` bleibt erhalten.
 6. Voice-Provider-Adapter mit Sprachmatrix, TTS/STT, Rechte- und Fehlerprüfung implementieren.
