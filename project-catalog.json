@@ -6294,7 +6294,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8433
+      "size": 8647
     },
     {
       "path": "scripts/test-update-center-version.mjs",
