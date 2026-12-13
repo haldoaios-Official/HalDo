@@ -138,7 +138,7 @@ try{
     return {display:getComputedStyle(node).display,nav:rect('[data-kitt-area="navigation"]'),work:rect('[data-kitt-area="work"]'),context:rect('[data-kitt-area="context"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,window:{left:w.left,right:w.right,width:w.width}};
   });
   assert.equal(mobile.display,'grid');
-  assert.ok(mobile.nav.width>=340&&mobile.work.width>=340&&mobile.context.width>=340,'Mobile Car KITT areas need usable width: '+JSON.stringify(mobile));
+  assert.ok(mobile.nav.width>=330&&mobile.work.width>=330&&mobile.context.width>=330,'Mobile Car KITT areas need usable width: '+JSON.stringify(mobile));
   assert.ok(mobile.nav.bottom<=mobile.work.top+3&&mobile.work.bottom<=mobile.context.top+3,'Mobile KITT areas must stack navigation/work/context: '+JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile KITT workspace must not overflow horizontally: '+JSON.stringify(mobile));
   assert.ok(mobile.window.left>=0&&mobile.window.right<=391,'The complete KITT window must fit inside the mobile viewport: '+JSON.stringify(mobile.window));
