@@ -2496,7 +2496,8 @@ HalDo.Notes = (() => {
           return;
         }
         try {
-          if (isNew) add(title || 'Ohne Titel', body);
+          let savedId = editingId;
+          if (isNew) savedId = add(title || 'Ohne Titel', body).id;
           else {
             const next = all();
             const index = next.findIndex(x => x.id === editingId);
@@ -2506,7 +2507,7 @@ HalDo.Notes = (() => {
           }
           if (HalDo.Sound && typeof HalDo.Sound.play === 'function') HalDo.Sound.play('success');
           if (HalDo.Toast && typeof HalDo.Toast.show === 'function') HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
-          render(root, q, null);
+          render(root, q, savedId);
         } catch (error) {
           feedback.textContent = 'Speichern fehlgeschlagen: ' + (error && error.message || error);
         }
