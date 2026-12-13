@@ -132,3 +132,91 @@ Require automated tests, real-device tests, documented supported combinations, p
 - Treating the Android 13 label or the NTG selection menu as proof of hardware identity.
 
 **Release rule:** This document records the desired product and acceptance requirements. It does not mean the app, adapters, vehicle integration, or any listed feature has been implemented or tested.
+
+## 9. Voice-controlled comfort features — window and cabin commands
+
+**Requested capability:** HalDo Jarvis/K.I.T.T. should understand ordinary spoken requests such as:
+
+- "Beifahrerfenster einen Spalt öffnen."
+- "Fenster vorne rechts halb öffnen."
+- "Hinten links ganz öffnen; hinten rechts geschlossen lassen."
+- "Alle Fenster schließen."
+- "Fenster stoppen."
+- "Panoramadach kippen / öffnen / schließen" where the vehicle actually has a compatible roof system.
+
+The command parser and the vehicle adapter are separate. Understanding a sentence is not evidence that the car can execute it.
+
+### 9.1 Canonical window addressing
+
+Use an explicit, vehicle-profile-specific mapping for:
+- front-left
+- front-right / front passenger (only after the vehicle's market/steering layout is confirmed)
+- rear-left
+- rear-right
+
+"Rear windows" means both rear windows only when the user explicitly says both or "beide hinten". Never infer a different window from an ambiguous "passenger side" phrase. Ask one short follow-up if the target or amount is unclear.
+
+### 9.2 Position semantics
+
+The voice layer may normalize:
+- "einen Spalt / ein bisschen" → a small opening target, default 10% only when the adapter supports calibrated position targets;
+- "viertel" → 25%;
+- "halb" → 50%;
+- "drei Viertel" → 75%;
+- "ganz öffnen" → 100%;
+- "schließen" → 0%.
+
+Percentages are target positions, not approximate promises. They may be offered only if the adapter reports supported per-window positioning and actual position feedback. Never imitate a position by holding a switch or relay for a guessed number of milliseconds. Motor speed, voltage, calibration and anti-trap logic vary.
+
+If the hardware only exposes the Mercedes convenience-open / convenience-close function, expose only that exact OEM-defined group operation (usually all side windows, with optional roof behavior as described for that specific vehicle). Do not present it as individual front/rear window control.
+
+A stop request must map to a documented cancellation/stop command supported by the same adapter. If that is absent, mark remote stop unavailable and direct the driver to the vehicle's own switch.
+
+### 9.3 W212 evidence and safety boundary
+
+The 2012 E-Class W212 operator's manual documents four separately selectable side-window switches on the driver's door and a rear-window override/child-safety function. It also documents SmartKey convenience opening and closing for the applicable equipment. The manual warns that anti-entrapment protection may not operate during convenience closing from the SmartKey / KEYLESS-GO. Therefore, a software imitation of that remote-close sequence is not an acceptable way to implement a voice close command.
+
+Relevant original manufacturer references (manual and API documentation; checked 2026-12-13):
+- W212 2012 Operator's Manual, "Side windows": https://static.oneweb.mercedes-benz.com/css-oom-assets/en-ca/pdf/mercedes-e-class-sedan-2012-january-w212-operators-manual-1.pdf
+- Mercedes-Benz Fleet API product: https://connectivity.mercedes-benz.com/de/produkte/mercedes-benz-fleet-api
+- Mercedes-Benz API developer documentation: https://developer.mercedes-benz.com/products/connect_your_business/docs
+
+Mercedes-Benz's published Fleet API catalogue lists a "Door & Window Status" data package. Its advertised remote-command packages list door lock/unlock, driver management, preconditioning, charging management and vehicle finding; they do not list individual window opening/closing commands. Availability depends on contract, vehicle, market and activated services. A status signal is not an actuator command. Do not assume the API supports W212 or any particular NTG/head-unit combination.
+
+### 9.4 Interlocks and fail-closed behavior
+
+- Keep the Mercedes factory anti-entrapment, child-lock and rear-window override systems authoritative. Never bypass, patch around, or claim to replace them.
+- No remote close command when occupancy, obstruction, child presence, window override state, or vehicle state is unknown.
+- For any future closing feature, require a documented OEM/native actuator that retains the vehicle's safety behavior, explicit confirmation for remote/parked operation, an observable stop path, and verified status feedback. If these conditions cannot be proved, do not send the command.
+- No cabin camera or AI image analysis may be used as a substitute for pinch protection or a certified occupancy sensor.
+- No command may be reported as completed until the adapter returns a confirmed result. A sent command without position feedback must be labelled "sent; position unverified".
+- If a signal is stale, unavailable, contradictory, or lost during an operation, stop issuing new commands and show the actual uncertainty. Do not assume a window is closed.
+- Do not use timed relay pulses or undocumented CAN writes to emulate switch presses. No CAN-bus writes are in the initial release.
+- For an in-motion vehicle, allow only voice operations that the verified OEM interface itself permits and that do not require visual interaction. K.I.T.T. must not override vehicle speed interlocks or require the driver to look at the screen.
+
+### 9.5 Future adapter contract
+
+A future `WindowControlAdapter` must separately advertise:
+- vehicle/profile identity and evidence
+- per-window addressability
+- supported operations (open, close, stop)
+- calibrated position target support, if any
+- actual position/status feedback and freshness
+- child-window override status, where exposed
+- native anti-entrapment behavior and OEM documentation
+- ignition/park/speed interlocks enforced by the vehicle
+- command acknowledgement, failure and cancellation behavior
+
+Each capability must use the existing states from section 3: `available-and-tested`, `available-but-untested`, `not-supported`, `permission-required`, `hardware-required`, `not-configured`, or `error`.
+
+Until that adapter is implemented and tested on the exact vehicle, the current HalDo app must continue to display window control as **not configured / not verified**. It may show a planned voice-command catalogue but must not execute it.
+
+### 9.6 Other requested comfort controls
+
+Treat sunroof, panoramic roof, sunblinds, mirrors, seat position/heat/ventilation, climate, doors/locks, boot/tailgate, lights and horn as separate capabilities. A vehicle having one capability does not prove the others. Each requires explicit hardware evidence, native permissions, user consent, vehicle-state rules and its own tests.
+
+Cameras may be added by the owner for specific exterior or cabin areas only through a supported, visibly enabled camera adapter. Default is no recording or cloud upload; show camera identity, field of view, local/remote state and a visible recording indicator. Camera analytics may warn about objects/traffic only within the tested sensor's limitations; it must never be treated as a safety-rated replacement for the vehicle's sensors.
+
+### 9.7 Explicit exclusions remain
+
+Steering, throttle, braking, gear selection, immobilizer bypass, safety-system coding, or autonomous driving remain out of scope. Driver warnings, route guidance, speed-limit/context alerts, traffic and road-closure information are assistance only and must identify their live data source and age. No feature may take authority away from the driver or the car's certified control systems.
