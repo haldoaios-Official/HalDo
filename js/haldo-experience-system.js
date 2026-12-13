@@ -150,6 +150,9 @@
       "body[data-haldo-style=light] #winLayer .window .hde-app-settings-panel,body[data-haldo-style=light] #winLayer .win-pro .hde-app-settings-panel{color:#17243a}",
       "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
       "@media(max-width:620px){#topbar-title{display:none}#topbar{justify-content:space-between;padding-left:8px;padding-right:8px}#topbar-actions{gap:4px}#topbar .top-icon{width:40px;min-width:40px;height:40px;min-height:40px}#sidebar{width:min(278px,86vw)}#bottombar{gap:5px;padding-left:7px;padding-right:7px}#bottombar .bottom-btn{flex:1;min-width:0;padding:4px 5px;font-size:12px}#winLayer .window,#winLayer .win-pro{border-radius:13px}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{padding:10px}#haldo-display-panel{padding:13px}.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+      /* Side-rail windows deliberately reach the viewport edge; the general
+         16px safety inset would otherwise clip 16px of a phone-width window. */
+      "#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{max-width:none!important}",
       /* Shared vertical side rail: app controls move out of the top/bottom edge. */
       "#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{display:grid;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:64px minmax(0,1fr)!important;align-items:stretch;min-width:320px;min-height:240px}",
       "#winLayer .window[data-haldo-window-rail=right],#winLayer .win-pro[data-haldo-window-rail=right]{grid-template-columns:minmax(0,1fr) 64px!important}",
