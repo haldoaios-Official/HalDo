@@ -605,10 +605,15 @@
     var sidebar = document.getElementById("sidebar");
     var topRect = topbar ? topbar.getBoundingClientRect() : null;
     var bottomRect = bottombar ? bottombar.getBoundingClientRect() : null;
-    var workTop = topRect ? Math.max(0, topRect.bottom - bounds.top) + 6 : 58;
-    var workBottom = bottomRect ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 64;
     var width = Math.max(1, bounds.width || viewport().width);
     var height = Math.max(1, bounds.height || viewport().height);
+    /* Legacy horizontal bars reserve vertical space. Once the shell moves its
+       controls into right-side rails, those narrow/tall bars must not be
+       mistaken for top/bottom chrome or the app stage loses usable height. */
+    var topIsHorizontal = !!(topRect && topRect.width >= width * 0.6 && topRect.height <= 120);
+    var bottomIsHorizontal = !!(bottomRect && bottomRect.width >= width * 0.6 && bottomRect.height <= 120);
+    var workTop = topIsHorizontal ? Math.max(0, topRect.bottom - bounds.top) + 6 : 0;
+    var workBottom = bottomIsHorizontal ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 0;
     var workLeft = 0;
     /* On desktop, keep the persistent navigation and pinned app shortcuts
        reachable by starting app windows to its right. On narrow screens the
@@ -790,8 +795,13 @@
       var rect = win.getBoundingClientRect();
       var currentLeft = rect.left - area.layerLeft;
       var currentTop = rect.top - area.layerTop;
-      var minLeft = area.left + 8;
-      var maxLeft = Math.max(minLeft, area.left + area.workWidth - rect.width - 8);
+      /* Full-bleed phone windows must stay at x=0. The desktop safety gutter
+         is useful for floating windows but creates an 8px overflow when a
+         mobile window already occupies the complete viewport width. */
+      var mobile = area.width < 680;
+      var horizontalGutter = mobile ? 0 : 8;
+      var minLeft = area.left + horizontalGutter;
+      var maxLeft = Math.max(minLeft, area.left + area.workWidth - rect.width - horizontalGutter);
       var maxTop = Math.max(area.top, area.height - area.bottom - rect.height);
       var left = Math.min(maxLeft, Math.max(minLeft, currentLeft));
       var top = Math.min(maxTop, Math.max(area.top, currentTop));
