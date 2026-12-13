@@ -5,15 +5,15 @@
     "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
     "ref": "main"
   },
-  "fileCount": 956,
+  "fileCount": 960,
   "statusCounts": {
-    "quality-tooling": 106,
+    "quality-tooling": 108,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
     "repository-file": 6,
     "asset-unverified": 550,
-    "loaded-in-shell": 23,
+    "loaded-in-shell": 25,
     "main-entry": 1
   },
   "entries": [
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 12713
+      "size": 13473
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -158,11 +158,25 @@
       "size": 1157
     },
     {
+      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 18466
+    },
+    {
       "path": "HalDo/apps/personal/haldo-habits-workspace.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
       "size": 21548
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 16374
     },
     {
       "path": "ai-avatar.js",
@@ -1541,7 +1555,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1036733
+      "size": 1036873
     },
     {
       "path": "init.js",
@@ -6171,6 +6185,13 @@
       "size": 11888
     },
     {
+      "path": "scripts/test-goals-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8337
+    },
+    {
       "path": "scripts/test-habits-three-zone-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6204,6 +6225,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 7606
+    },
+    {
+      "path": "scripts/test-journal-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8294
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
