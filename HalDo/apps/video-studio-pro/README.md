@@ -17,3 +17,12 @@ Browserkompatible Clips importieren, Clip-Reihenfolge und In-/Out-Trim bearbeite
 Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Effekte/Keyframes, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy/Relink und Ausgabeprofile benötigen weitere Umsetzung und Abnahme.
 
 **Regel:** Diese Datei ist die einzige aktive Quelle für dieses Modul. Keine zweite Kopie im Repository anlegen.
+
+## Fenster- und Editoranordnung (13.12.2026)
+
+Die aktive Videooberfläche verwendet einen responsiven Links–Mitte–Rechts-Arbeitsplatz:
+- **Links:** Projektname, Videoimport, Projekt-JSON sichern/öffnen und Hinweise zu lokalen Quellen.
+- **Mitte:** Videomonitor, Transport/Export, Status und geordnete Clip-Timeline.
+- **Rechts:** Eigenschaften des ausgewählten Clips mit Start-/Endschnitt sowie Titeltext und Position.
+
+Die Clip-Auswahl synchronisiert Timeline, Vorschau und rechten Inspector. Die bisherigen Speicher-, Reorder-, Import-, Export- und Object-URL-Aufräumabläufe bleiben erhalten. Auf schmalen Viewports werden Bibliothek, Editor und Inspector untereinander angeordnet. Dies ist weiterhin eine Clip-Reihenfolge-Timeline, keine behauptete Mehrspur-Timeline.
