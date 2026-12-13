@@ -1,6 +1,6 @@
 # HalDo A–Z – Einzelprüfung der offenen Kategorie-IDs
 
-Prüfstand: 11.12.2026 · Registry-Nachführung  
+Prüfstand: 13.12.2026 · Kalender-Pro Drei-Zonen-Nachführung  
 Geprüfte Basis: `security/code-editor-egress-isolation-latest-main` · `a1862bf05b4cfa076eb94b288b7d3adb1402a894`  
 Quelldateien: `index.html` und `backup.js`  
 Maschinenlesbarer Prüfbestand: `haldo-az-id-triage.json`
