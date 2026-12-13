@@ -5895,7 +5895,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15974
+      "size": 16058
     },
     {
       "path": "scripts/test-ai-memory-storage-browser.mjs",
