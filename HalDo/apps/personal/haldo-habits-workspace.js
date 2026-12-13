@@ -281,11 +281,14 @@
     });
   }
 
+  function windowOptions(){
+    return {w:Math.max(240,Math.min(1180,window.innerWidth-20)),h:Math.max(360,Math.min(780,window.innerHeight-80))};
+  }
   H.Habits.open=function(){
     ensureStyles();
     sequence++;
     var rootId='hbh-root-'+Date.now()+'-'+sequence;
-    var windowId=H.Win.open('🔥 HalDo Habits Pro','<div class="hbh-root" id="'+rootId+'"></div>',{w:1180,h:780});
+    var windowId=H.Win.open('🔥 HalDo Habits Pro','<div class="hbh-root" id="'+rootId+'"></div>',windowOptions());
     window.setTimeout(function(){
       var root=document.getElementById(rootId);
       if(root&&root.isConnected)render(root);
