@@ -681,7 +681,20 @@ try{
   pass('Auch bei 900 px bleiben Unterhaltungen links, der Chat in der Mitte und Datenschutz rechts.');
 
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(id=>{
+    const win=document.getElementById(id);
+    if(!win)return false;
+    const rect=win.getBoundingClientRect();
+    return Math.abs(rect.left)<=1&&Math.abs(rect.width-document.documentElement.clientWidth)<=1;
+  },chatProWindowId,{timeout:5000});
   await settleWindowAnimations(chatProWindow);
+  const mobileWindowBounds=await chatProWindow.evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    return {left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),viewport:document.documentElement.clientWidth};
+  });
+  assert.equal(mobileWindowBounds.left,0,'A rail-equipped phone window must reflow to the left viewport edge after resize: '+JSON.stringify(mobileWindowBounds));
+  assert.ok(mobileWindowBounds.right<=mobileWindowBounds.viewport+1&&mobileWindowBounds.width>=mobileWindowBounds.viewport-1,
+    'The phone window must use the full viewport without horizontal clipping: '+JSON.stringify(mobileWindowBounds));
   const mobileRail=await chatProWindow.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
   assert.equal(mobileRail.header,54,'The side rail must compact on phone widths.');
   assert.ok(mobileRail.body>=300,'The mobile app must retain a usable content column: '+JSON.stringify(mobileRail));
@@ -697,8 +710,8 @@ try{
       viewport:document.documentElement.clientWidth
     };
   });
-  assert.ok(mobileChatLayout.nav.width>=340&&mobileChatLayout.center.width>=340&&mobileChatLayout.context.width>=340,
-    'Mobile Chat Pro zones must use the available full width rather than compress into three narrow columns: '+JSON.stringify(mobileChatLayout));
+  assert.ok(mobileChatLayout.nav.width>=320&&mobileChatLayout.center.width>=320&&mobileChatLayout.context.width>=320,
+    'Mobile Chat Pro zones must use the full width remaining beside the compact side rail, not compress into three columns: '+JSON.stringify(mobileChatLayout));
   assert.ok(mobileChatLayout.nav.bottom<=mobileChatLayout.center.top+3,
     'On mobile, chat navigation must stack before the conversation: '+JSON.stringify(mobileChatLayout));
   assert.ok(mobileChatLayout.center.bottom<=mobileChatLayout.context.top+3,
