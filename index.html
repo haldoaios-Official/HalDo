@@ -12885,22 +12885,23 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         return '<option value="'+esc(item)+'" '+(item===(current||'Persönlich')?'selected':'')+'>'+esc(item)+'</option>';
       }).join('');
     }
-    function eventFormMarkup(existing){
+    function eventFormMarkup(existing,root){
+      var prefix='hdp-cal-'+(root&&root.id?root.id:uid('fields'));
       var item=existing||{title:'',date:selected,time:'',category:'Persönlich',location:'',notes:''};
       return '<form class="hdp155-calendar-form" data-cal-event-form data-event-id="'+(existing?esc(existing.id):'')+'">'+
         '<div class="hdp155-calendar-form-heading">'+(existing?'Termin bearbeiten':'Neuen Termin erstellen')+'</div>'+
-        '<label class="hdp155-label" for="cal-event-title">Titel *</label>'+
-        '<input class="hdp155-field" id="cal-event-title" name="title" maxlength="140" required value="'+esc(item.title)+'" placeholder="Worum geht es?">'+
-        '<label class="hdp155-label" for="cal-event-date">Datum *</label>'+
-        '<input class="hdp155-field" id="cal-event-date" name="date" type="date" required value="'+esc(item.date)+'">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-title'>Titel *</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-title' name="title" maxlength="140" required value="'+esc(item.title)+'" placeholder="Worum geht es?">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-date'>Datum *</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-date' name="date" type="date" required value="'+esc(item.date)+'">'+
         '<div class="hdp155-grid">'+
-          '<div><label class="hdp155-label" for="cal-event-time">Uhrzeit</label><input class="hdp155-field" id="cal-event-time" name="time" type="time" value="'+esc(item.time||'')+'"></div>'+
-          '<div><label class="hdp155-label" for="cal-event-category">Kategorie</label><select class="hdp155-field" id="cal-event-category" name="category">'+optionList(item.category)+'</select></div>'+
+          '<div><label class="hdp155-label" for="'+esc(prefix)+'-time'>Uhrzeit</label><input class="hdp155-field" id="'+esc(prefix)+'-time' name="time" type="time" value="'+esc(item.time||'')+'"></div>'+
+          '<div><label class="hdp155-label" for="'+esc(prefix)+'-category'>Kategorie</label><select class="hdp155-field" id="'+esc(prefix)+'-category' name="category">'+optionList(item.category)+'</select></div>'+
         '</div>'+
-        '<label class="hdp155-label" for="cal-event-location">Ort (optional)</label>'+
-        '<input class="hdp155-field" id="cal-event-location" name="location" maxlength="120" value="'+esc(item.location||'')+'" placeholder="Ort oder Treffpunkt">'+
-        '<label class="hdp155-label" for="cal-event-notes">Notizen (optional)</label>'+
-        '<textarea class="hdp155-field hdp155-calendar-notes" id="cal-event-notes" name="notes" maxlength="300" placeholder="Zusätzliche Informationen">'+esc(item.notes||'')+'</textarea>'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-location'>Ort (optional)</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-location' name="location" maxlength="120" value="'+esc(item.location||'')+'" placeholder="Ort oder Treffpunkt">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-notes'>Notizen (optional)</label>'+
+        '<textarea class="hdp155-field hdp155-calendar-notes" id="'+esc(prefix)+'-notes' name="notes" maxlength="300" placeholder="Zusätzliche Informationen">'+esc(item.notes||'')+'</textarea>'+
         '<div class="hdp155-actions"><button class="hdp155-btn primary" type="submit">Speichern</button>'+
         '<button class="hdp155-btn" type="button" data-cal-cancel>Abbrechen</button></div>'+
         '<div class="hdp155-feedback" data-cal-event-feedback role="status" aria-live="polite"></div></form>';
@@ -12938,7 +12939,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       for(var day=1;day<=days;day++){
         var date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
         var count=forDate(date).length,classes='hdp155-day'+(date===today?' today':'')+(date===selected?' selected':'');
-        calendarCells+='<button type="button" class="'+classes+'" data-cal-day="'+date+'" aria-pressed="'+(date===selected?'true':'false')+'" '+
+        calendarCells+='<button type="button" class="'+classes+'" data-cal-day="'+date+'" aria-pressed="'+(date===selected?'true':'false')+'" tabindex="'+(date===selected?'0':'-1')+'" '+
           'aria-label="'+esc(dateLabel(date))+(count?', '+count+' Termine':'')+'"><b>'+day+'</b><i>'+(count?count+' Termin'+(count===1?'':'e'):'')+'</i></button>';
         cellCount++;
       }
@@ -12950,7 +12951,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         '<div class="hdp155-calendar-grid" data-cal-grid>'+calendarCells+'</div>'+
         '<div class="hdp155-calendar-main-foot">Wähle einen Tag. Termine und Details erscheinen rechts. Mit den Pfeiltasten kannst du den Kalender tageweise durchgehen.</div>';
       var inspector='';
-      if(editingId==='__new__'||editing)inspector=eventFormMarkup(editing);
+      if(editingId==='__new__'||editing)inspector=eventFormMarkup(editing,root);
       else{
         var chosen=selectedEventId&&dayEvents.find(function(e){return e.id===selectedEventId;});
         if(!chosen&&dayEvents.length)chosen=dayEvents[0];
@@ -13044,7 +13045,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       });
       render(root);
     }
-    return {open:open,summary:summary,all:read,forDate:forDate,coach:coach,version:'156.0.0'};
+    return {open:open,summary:summary,all:read,forDate:forDate,coach:coach,version:'155.0.0'};
   })();
 
   /* App-Namen, Start-Routing und universelle Sprachbefehle. */

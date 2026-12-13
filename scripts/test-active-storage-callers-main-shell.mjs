@@ -208,44 +208,36 @@ try {
   await page.waitForFunction(() => window.HalDo.AufgabenPro.all()[0].done === true);
   pass('v155 Aufgaben: fehlgeschlagene Statusänderung wird zurückgesetzt und nur ein bestätigter Zustand angezeigt.');
 
-  // v155 Calendar: test the actual prompt-driven create and delete UI path.
+  // v155 Calendar: test the real three-zone event form and fail-safe persistence.
   await clearStorage('haldo_calendar_v1');
   await page.evaluate(() => window.HalDo.KalenderPro.open());
-  const calendar = page.locator('.hdp155-root').last();
+  const calendar = page.locator('.hdp155-calendar-root').last();
   await calendar.waitFor({state:'visible'});
   await calendar.locator('[data-cal-add]').waitFor({state:'visible'});
   const eventDate = await page.evaluate(() => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
   });
-  async function setCalendarPrompts(title) {
-    await page.evaluate(({title, date}) => {
-      if (!window.__haldoNativePrompt) window.__haldoNativePrompt = window.prompt;
-      window.__haldoPromptQueue = [title, date, '10:00', 'Persönlich', 'CI Test', 'Storage Regression'];
-      window.prompt = function () { return window.__haldoPromptQueue.shift(); };
-    }, {title, date:eventDate});
-  }
-  async function restorePrompt() {
-    await page.evaluate(() => {
-      if (window.__haldoNativePrompt) window.prompt = window.__haldoNativePrompt;
-      delete window.__haldoNativePrompt;
-      delete window.__haldoPromptQueue;
-    });
-  }
+  await calendar.locator('[data-cal-add]').click();
+  await calendar.locator('[data-cal-event-form]').waitFor({state:'visible'});
+  await calendar.locator('[data-cal-event-form] [name="title"]').fill('CI Kalender Storage Regression');
+  await calendar.locator('[data-cal-event-form] [name="date"]').fill(eventDate);
+  await calendar.locator('[data-cal-event-form] [name="time"]').fill('10:00');
+  await calendar.locator('[data-cal-event-form] [name="category"]').selectOption('Persönlich');
+  await calendar.locator('[data-cal-event-form] [name="location"]').fill('CI Test');
+  await calendar.locator('[data-cal-event-form] [name="notes"]').fill('Storage Regression');
   await clearToasts();
   await failNextWrite('haldo_calendar_v1');
-  await setCalendarPrompts('CI Kalender Storage Regression');
-  await calendar.locator('[data-cal-add]').click();
-  await restorePrompt();
+  await calendar.locator('[data-cal-event-form] button[type="submit"]').click();
   await waitStorageError();
   assert.equal(await page.evaluate(() => window.HalDo.KalenderPro.all().length), 0);
+  assert.equal(await calendar.locator('[data-cal-event-form]').count(), 1,
+    'A failed write must preserve the open event form and its draft.');
   await clearToasts();
   await restoreStorage();
-  await setCalendarPrompts('CI Kalender Storage Regression');
-  await calendar.locator('[data-cal-add]').click();
-  await restorePrompt();
+  await calendar.locator('[data-cal-event-form] button[type="submit"]').click();
   await page.waitForFunction(() => window.HalDo.KalenderPro.all().length === 1);
-  pass('v155 Kalender: ein fehlgeschlagener Speichervorgang erzeugt keinen Termin; ein erneuter UI-Versuch speichert ihn.');
+  pass('v155 Kalender: ein fehlgeschlagener Speichervorgang erzeugt keinen Termin; das Formular bleibt erhalten und ein Retry speichert ihn.');
 
   const eventId = await page.evaluate(() => window.HalDo.KalenderPro.all()[0].id);
   await clearToasts();
