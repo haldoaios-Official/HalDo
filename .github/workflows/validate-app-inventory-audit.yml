@@ -59,6 +59,9 @@ on:
       - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'scripts/test-tasks-three-zone-browser.mjs'
+      - 'scripts/test-habits-three-zone-browser.mjs'
+      - 'scripts/test-journal-three-zone-browser.mjs'
+      - 'scripts/test-goals-three-zone-browser.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -120,6 +123,9 @@ on:
       - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'scripts/test-tasks-three-zone-browser.mjs'
+      - 'scripts/test-habits-three-zone-browser.mjs'
+      - 'scripts/test-journal-three-zone-browser.mjs'
+      - 'scripts/test-goals-three-zone-browser.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
@@ -221,6 +227,18 @@ jobs:
         run: node --check scripts/test-tasks-three-zone-browser.mjs
       - name: Run Tasks three-zone layout and CRUD Chromium regression
         run: node scripts/test-tasks-three-zone-browser.mjs
+      - name: Check Habits three-zone browser test syntax
+        run: node --check scripts/test-habits-three-zone-browser.mjs
+      - name: Run Habits three-zone layout, persistence and safe-rendering Chromium regression
+        run: node scripts/test-habits-three-zone-browser.mjs
+      - name: Check Goals three-zone browser test syntax
+        run: node --check scripts/test-goals-three-zone-browser.mjs
+      - name: Run Goals progress, persistence and safe-rendering Chromium regression
+        run: node scripts/test-goals-three-zone-browser.mjs
+      - name: Check Journal three-zone browser test syntax
+        run: node --check scripts/test-journal-three-zone-browser.mjs
+      - name: Run Journal timeline, persistence and safe-rendering Chromium regression
+        run: node scripts/test-journal-three-zone-browser.mjs
       - name: Check legacy avatar cloud-safety test syntax
         run: node --check scripts/test-legacy-cloud-safety.mjs
       - name: Run static legacy avatar cloud-safety contract
