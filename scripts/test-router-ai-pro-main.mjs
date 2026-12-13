@@ -314,7 +314,7 @@ try{
   await vehicleForm.locator('[name="year"]').fill('2024');
   await vehicleForm.locator('[name="notes"]').fill('Synthetic profile only');
   await vehicleForm.locator('button[type="submit"]').click();
-  await kitt.getByText('CI Testwagen',{exact:true}).waitFor();
+  await kitt.locator('.hkitt-main').getByText('CI Testwagen',{exact:true}).waitFor();
   let carState=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.car-kitt.v1')));
   assert.equal(carState.vehicles.length,1);
   assert.equal(carState.vehicles[0].model,'KITT Test');
