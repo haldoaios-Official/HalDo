@@ -5,9 +5,9 @@
     "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
     "ref": "main"
   },
-  "fileCount": 954,
+  "fileCount": 955,
   "statusCounts": {
-    "quality-tooling": 105,
+    "quality-tooling": 106,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 12324
+      "size": 12833
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1184,7 +1184,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 23442
+      "size": 30961
     },
     {
       "path": "HalDo/apps/car-kitt/README.md",
@@ -6099,6 +6099,13 @@
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
       "size": 3879
+    },
+    {
+      "path": "scripts/test-car-kitt-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 10728
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
