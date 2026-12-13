@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1036612
+      "size": 1036663
     },
     {
       "path": "init.js",
@@ -6245,7 +6245,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8945
+      "size": 9176
     },
     {
       "path": "scripts/test-nvda-screenreader.mjs",
