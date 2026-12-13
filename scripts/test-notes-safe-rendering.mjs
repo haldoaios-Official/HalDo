@@ -112,6 +112,7 @@ try{
   pass('Delete continues to remove only the selected note.');
 
   await page.evaluate(key=>localStorage.removeItem(key),storageKey);
+  await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Notes&&typeof window.HalDo.Notes.open==='function',null,{timeout:30000});
   const emptyWelcome=page.locator('#haldo-v161-welcome .h161-button');
