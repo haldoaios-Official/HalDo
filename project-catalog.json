@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1039740
+      "size": 1039775
     },
     {
       "path": "init.js",
@@ -6161,7 +6161,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 44509
+      "size": 45993
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6301,7 +6301,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8647
+      "size": 8632
     },
     {
       "path": "scripts/test-update-center-version.mjs",
