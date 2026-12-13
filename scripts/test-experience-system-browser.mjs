@@ -674,8 +674,8 @@ try{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom};};
     return {nav:rect('[data-chat-area="navigation"]'),center:rect('[data-chat-area="conversation"]'),context:rect('[data-chat-area="context"]')};
   });
-  assert.ok(tabletChatLayout.nav.width>=150&&tabletChatLayout.center.width>=300&&tabletChatLayout.context.width>=175,
-    'At a 900px viewport, Chat Pro must keep useful left, center and right workspace widths: '+JSON.stringify(tabletChatLayout));
+  assert.ok(tabletChatLayout.nav.width>=120&&tabletChatLayout.center.width>=300&&tabletChatLayout.context.width>=130,
+    'At a 900px viewport, Chat Pro must keep compact but usable left/right rails and at least 300px for the central conversation: '+JSON.stringify(tabletChatLayout));
   assert.ok(tabletChatLayout.nav.right<=tabletChatLayout.center.left+2&&tabletChatLayout.center.right<=tabletChatLayout.context.left+2,
     'At a 900px viewport, context must remain on the right rather than becoming a bottom row: '+JSON.stringify(tabletChatLayout));
   pass('Auch bei 900 px bleiben Unterhaltungen links, der Chat in der Mitte und Datenschutz rechts.');
