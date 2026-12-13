@@ -5,15 +5,15 @@
     "commit": "413b9280e6b0d63a3d23267d54b8ac92495298eb",
     "ref": "main"
   },
-  "fileCount": 962,
+  "fileCount": 966,
   "statusCounts": {
-    "quality-tooling": 110,
+    "quality-tooling": 112,
     "repository-source": 174,
     "standalone-entry": 23,
-    "documentation": 73,
-    "repository-file": 6,
+    "documentation": 74,
     "asset-unverified": 550,
-    "loaded-in-shell": 25,
+    "repository-file": 6,
+    "loaded-in-shell": 26,
     "main-entry": 1
   },
   "entries": [
@@ -149,6 +149,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 4019
+    },
+    {
+      "path": ".github/workflows/validate-side-workspace.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1819
     },
     {
       "path": ".github/workflows/validate-welcome-experience.yml",
@@ -851,6 +858,13 @@
       "size": 6151
     },
     {
+      "path": "docs/HALDO_SIDE_WORKSPACE_ARCHITECTURE.md",
+      "type": "Markdown",
+      "area": "Projektplanung und Dokumentation",
+      "status": "documentation",
+      "size": 3187
+    },
+    {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -1163,7 +1177,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 263891
+      "size": 263990
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -1276,6 +1290,27 @@
       "area": "HalDo Musik Studio Pro",
       "status": "repository-source",
       "size": 18484
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 19473
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 22145
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 16965
     },
     {
       "path": "HalDo/apps/README.md",
@@ -1534,7 +1569,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1055797
+      "size": 1055850
     },
     {
       "path": "init.js",
@@ -1555,7 +1590,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 78864
+      "size": 79064
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -1591,6 +1626,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 4770
+    },
+    {
+      "path": "js/haldo-side-workspace.js",
+      "type": "JavaScript",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 28129
     },
     {
       "path": "js/haldo-welcome-motion.js",
@@ -5979,7 +6021,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 181504
+      "size": 182063
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6094,6 +6136,13 @@
       "size": 6125
     },
     {
+      "path": "scripts/test-calendar-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 13306
+    },
+    {
       "path": "scripts/test-canonical-app-folder-paths.mjs",
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
@@ -6171,6 +6220,20 @@
       "size": 12579
     },
     {
+      "path": "scripts/test-goals-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 10315
+    },
+    {
+      "path": "scripts/test-habits-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 10281
+    },
+    {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6197,6 +6260,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 10838
+    },
+    {
+      "path": "scripts/test-journal-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8755
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
@@ -6288,6 +6358,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8948
+    },
+    {
+      "path": "scripts/test-side-workspace-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 18384
     },
     {
       "path": "scripts/test-system-center-main.mjs",
@@ -6701,55 +6778,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 19473
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 22145
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 16965
-    },
-    {
-      "path": "scripts/test-goals-three-zone-browser.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 10315
-    },
-    {
-      "path": "scripts/test-habits-three-zone-browser.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 10281
-    },
-    {
-      "path": "scripts/test-journal-three-zone-browser.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 8755
-    },
-    {
-      "path": "scripts/test-calendar-three-zone-browser.mjs",
-      "type": "JavaScript-Modul",
-      "area": "Tests und Entwicklungswerkzeuge",
-      "status": "quality-tooling",
-      "size": 13306
     }
   ]
 }
