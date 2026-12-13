@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1039743
+      "size": 1040212
     },
     {
       "path": "init.js",
@@ -6196,7 +6196,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10406
+      "size": 10838
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
