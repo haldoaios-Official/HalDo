@@ -79,7 +79,9 @@ try{
   pass('Legacy habits without a checks map are upgraded in place when the first day is checked.');
 
   await root.locator('[data-habit-search]').fill('img src=x');
-  assert.equal(await root.locator('[data-habit-select]:visible').count(),1);
+  // The same habit is intentionally selectable in both navigation and weekly grid.
+  assert.equal(await root.locator('.hbh-nav [data-habit-select]:visible').count(),1);
+  assert.equal(await root.locator('.hbh-center [data-habit-select]:visible').count(),1);
   assert.equal(await root.locator('[data-habit-week-row]:visible').count(),1);
   await root.locator('[data-habit-search]').fill('');
   await root.locator('[data-habit-select="h-water"]').first().click();
