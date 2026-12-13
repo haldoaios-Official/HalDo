@@ -16,6 +16,114 @@
   var OVERLAY_ID="haldo-v161-welcome";
   var active=null;
 
+  var PERSONA_PHOTO_KEY='haldo_welcome_persona_photos_v1';
+  var DEFAULT_PERSONA_PHOTOS={
+    ai:'portrait',
+    ki:'side-profile',
+    jarvis:'selfie',
+    cyborg:'three-quarter-profile',
+    robot:'three-quarter-profile',
+    hologram:'portrait'
+  };
+  var PERSONA_NAMES={
+    ai:'HalDo AI',
+    ki:'HalDo KI',
+    jarvis:'HalDo Jarvis',
+    cyborg:'HalDo Cyborg',
+    robot:'HalDo Roboter',
+    hologram:'HalDo Hologramm'
+  };
+
+  function readPersonaPhotoMap(){
+    var result=Object.assign({},DEFAULT_PERSONA_PHOTOS);
+    try{
+      var saved=JSON.parse(window.localStorage.getItem(PERSONA_PHOTO_KEY)||'{}');
+      Object.keys(PERSONA_NAMES).forEach(function(persona){
+        var id=saved&&saved[persona];
+        if(typeof id==='string'&&window.HalDo.PersonalPhotoLibrary.getAsset(id))result[persona]=id;
+      });
+    }catch(error){
+      console.warn('[HalDo Welcome Motion] Persona-Fotozuordnung konnte nicht gelesen werden:',error);
+    }
+    return result;
+  }
+
+  function savePersonaPhotoMap(map){
+    try{window.localStorage.setItem(PERSONA_PHOTO_KEY,JSON.stringify(map));}
+    catch(error){console.warn('[HalDo Welcome Motion] Persona-Fotozuordnung bleibt nur in dieser Sitzung aktiv:',error);}
+  }
+
+  function installPersonaPhotoBindings(root){
+    var library=window.HalDo&&window.HalDo.PersonalPhotoLibrary;
+    if(!root||!library||root.dataset.h163PersonaPhotoMap==='1')return;
+    root.dataset.h163PersonaPhotoMap='1';
+    var assignments=readPersonaPhotoMap();
+    var pickerLabel=root.querySelector('.h161-photo-picker-label');
+    var status=root.querySelector('[data-h163-photo-status]');
+    if(pickerLabel&&!status){
+      status=document.createElement('span');
+      status.className='h163-persona-photo-status';
+      status.setAttribute('data-h163-photo-status','');
+      status.setAttribute('aria-live','polite');
+      pickerLabel.parentNode.insertBefore(status,pickerLabel.nextSibling);
+    }
+
+    function refresh(){
+      var persona=root.dataset.haldoPersona||'ai';
+      var photoId=assignments[persona]||DEFAULT_PERSONA_PHOTOS[persona]||'portrait';
+      var photo=library.getAsset(photoId)||library.getSelected();
+      if(pickerLabel)pickerLabel.textContent='FOTO FÜR '+(PERSONA_NAMES[persona]||'HALDO AI').toUpperCase();
+      if(status)status.textContent=(PERSONA_NAMES[persona]||'HalDo AI')+' · '+(photo&&photo.label||'Originalporträt')+' · persönliche Ansicht für Welcome und App-Start';
+      root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(button){
+        var id=button.getAttribute('data-haldo-persona-choice');
+        if(!PERSONA_NAMES[id])return;
+        var assigned=assignments[id]||DEFAULT_PERSONA_PHOTOS[id]||'portrait';
+        var asset=library.getAsset(assigned);
+        if(!asset)return;
+        var thumb=button.querySelector('[data-h163-persona-photo-thumb]');
+        if(!thumb){
+          thumb=document.createElement('img');
+          thumb.setAttribute('data-h163-persona-photo-thumb','');
+          thumb.alt='';
+          thumb.setAttribute('aria-hidden','true');
+          thumb.className='h163-persona-photo-thumb';
+          button.insertBefore(thumb,button.firstChild);
+        }
+        thumb.src=asset.src;
+        thumb.dataset.personaPhotoId=assigned;
+      });
+      root.dataset.h163ActivePhotoPersona=persona;
+      root.dataset.h163ActivePhotoId=photoId;
+    }
+
+    function selectPersonaPhoto(persona){
+      if(!PERSONA_NAMES[persona])return;
+      var photoId=assignments[persona]||DEFAULT_PERSONA_PHOTOS[persona]||'portrait';
+      if(library.getAsset(photoId))library.select(photoId);
+      refresh();
+    }
+
+    root.addEventListener('click',function(event){
+      var target=event.target;
+      var personaChoice=target&&target.closest?target.closest('[data-haldo-persona-choice]'):null;
+      if(personaChoice&&root.contains(personaChoice)){
+        selectPersonaPhoto(personaChoice.getAttribute('data-haldo-persona-choice'));
+        return;
+      }
+      var photoChoice=target&&target.closest?target.closest('[data-personal-photo-choice]'):null;
+      if(photoChoice&&root.contains(photoChoice)){
+        var persona=root.dataset.haldoPersona||'ai';
+        var photoId=photoChoice.getAttribute('data-personal-photo-choice');
+        if(!PERSONA_NAMES[persona]||!library.getAsset(photoId))return;
+        assignments[persona]=photoId;
+        savePersonaPhotoMap(assignments);
+        refresh();
+      }
+    });
+
+    selectPersonaPhoto(root.dataset.haldoPersona||'ai');
+  }
+
   function addStyles(){
     if(document.getElementById(STYLE_ID)) return;
     var style=document.createElement("style");
@@ -58,6 +166,9 @@
         filter:drop-shadow(0 0 17px rgba(255,205,112,.48));
         animation:h163-wings-alive 5.4s ease-in-out infinite!important
       }
+      #${OVERLAY_ID} .h161-personas .h161-persona{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+      #${OVERLAY_ID} .h163-persona-photo-thumb{width:28px;height:28px;flex:0 0 28px;border:1px solid rgba(255,225,153,.65);border-radius:50%;object-fit:cover;box-shadow:0 0 10px rgba(255,201,105,.2)}
+      #${OVERLAY_ID} .h163-persona-photo-status{display:block;margin:5px auto 0;color:rgba(255,239,203,.82);font:650 10px/1.45 system-ui,sans-serif;letter-spacing:.025em;text-align:center}
       #${OVERLAY_ID} .h161-halo{z-index:1}
       #${OVERLAY_ID} .h161-portrait{z-index:3;animation:h163-portrait-float 5s ease-in-out infinite}
       #${OVERLAY_ID} .h161-title{position:relative;animation:h163-title-arrive 1.25s cubic-bezier(.2,.8,.2,1) both}
@@ -107,6 +218,7 @@
     if(!stage) return;
     root.dataset.h163Decorated="1";
     addStyles();
+    installPersonaPhotoBindings(root);
 
     var sun=document.createElement("div");
     sun.className="h163-sun";
