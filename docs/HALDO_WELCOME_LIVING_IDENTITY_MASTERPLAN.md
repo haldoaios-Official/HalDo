@@ -9,7 +9,7 @@
 - Jede OS-Sitzung und jeder App-Start soll ein hochwertiges, eigenes HalDo-Willkommen zeigen.
 - Die zentrale Identität verbindet HalDo AI/KI, Jarvis, Living Human, Roboter und Cyborg, ohne diese Rollen zu vermischen.
 - Gewünschtes Motiv: goldener Engel mit großen goldenen Flügeln, strahlende Sonne, Halo, Sterne, Milchstraße und futuristische HalDo-Elemente.
-- Das originale HalDo-Bild \`logo.png\` bleibt unverändert erhalten und im Welcome sichtbar.
+- Das originale HalDo-Bild \`logo.png\` bleibt byte-unverändert erhalten; das Welcome zeigt standardmäßig das lokal ausgewählte persönliche Porträt und verwendet \`logo.png\` als Fallback.
 - Die vier persönlichen Fotoansichten werden als Referenz für konsistente HalDo-Porträt-, Engel-, Human-, Android- und Cyborg-Varianten verwendet.
 - Nutzer möchte die persönliche HalDo-Stimme und Ansprache in vielen Sprachen, inkl. Kurmanji/Sorani/Badini/Gorani, Hebräisch, Deutsch, Englisch, Chinesisch, Japanisch, Latein und weiteren Sprachen.
 - Individuelle Begrüßungstexte für jede App; nach „Jetzt öffnen“ wird die App wirklich gestartet und die Begrüßung blockiert nicht den normalen Betrieb.
@@ -44,7 +44,7 @@ Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, de
 - ein eigener \`.h164-peacock-fan\`-SVG-Fächer hinter dem Porträt mit goldenen/tealfarbenen Federaugen;
 - Lichtglanz und Partikel.
   
-Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung hinter/um das originale Logo-Porträt, kein geriggter 3D-Engel und noch kein neu erzeugtes fotorealistisches Ganzkörperbild des Nutzers als Engel.
+Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung hinter/um das ausgewählte persönliche Porträt mit separat gerendertem Pfauenfächer, kein geriggter 3D-Engel und noch kein neu erzeugtes fotorealistisches Ganzkörperbild des Nutzers als Engel.
 
 ### 2.4 Gemeinsame Living Identity
 \`js/haldo-living-identity.js\` und \`js/haldo-identity-bridge.js\` werden von der Haupt-Shell geladen. Der bereits nachgewiesene Umfang ist begrenzt auf Identitäts-/Emotionszustände und erlaubte Ereignisse. Eine komplette 3D-Mensch-/Roboter-/Cyborg-Performance, Lippenbewegung auf echter Stimme und appübergreifende Motion-Capture-Steuerung sind damit noch nicht belegt.
