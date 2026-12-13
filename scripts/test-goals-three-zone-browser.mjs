@@ -120,8 +120,10 @@ try{
   await mobileWorkspace.waitFor({state:'visible',timeout:10000});
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
-    const win=node.closest('.window').getBoundingClientRect();
-    return {window:{left:win.left,right:win.right,width:win.width,top:win.top,bottom:win.bottom},nav:rect('[data-goals-area="navigation"]'),main:rect('[data-goals-area="overview"]'),details:rect('[data-goals-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
+    const win=node.closest('.win-pro');
+    if(!win)throw new Error('Three-zone workspace must be mounted inside the canonical .win-pro window.');
+    const winRect=win.getBoundingClientRect();
+    return {window:{left:winRect.left,right:winRect.right,width:winRect.width,top:winRect.top,bottom:winRect.bottom},nav:rect('[data-goals-area="navigation"]'),main:rect('[data-goals-area="overview"]'),details:rect('[data-goals-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
   });
   assert.ok(mobile.nav.width>=280&&mobile.main.width>=280&&mobile.details.width>=280,'Mobile zones need usable width: '+JSON.stringify(mobile));
   assert.ok(mobile.nav.bottom<=mobile.main.top+3&&mobile.main.bottom<=mobile.details.top+3,'Mobile Goals zones must stack in navigation/overview/details order: '+JSON.stringify(mobile));
