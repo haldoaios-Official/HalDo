@@ -7,6 +7,17 @@ import { chromium } from 'playwright';
 const ROOT=process.cwd();
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'};
 const checks=[];
+async function dismissWelcomeWhenReady(page){
+  const welcome=page.locator('#haldo-v161-welcome');
+  const appeared=await welcome.waitFor({state:'attached',timeout:5000}).then(()=>true).catch(()=>false);
+  if(!appeared)return;
+  await welcome.waitFor({state:'visible',timeout:5000}).catch(()=>{});
+  const primary=welcome.locator('.h161-button').first();
+  if(await primary.count()&&await primary.isVisible().catch(()=>false)){
+    await primary.click({timeout:10000});
+    await welcome.waitFor({state:'detached',timeout:10000});
+  }
+}
 function pass(message){checks.push(message);console.log('PASS '+message);}
 const server=http.createServer(async(req,res)=>{
   try{
@@ -32,12 +43,7 @@ try{
   page.on('dialog',dialog=>dialog.accept());
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Tasks&&typeof window.HalDo.Tasks.open==='function',null,{timeout:30000});
-  const welcome=page.locator('#haldo-v161-welcome');
-  if(await welcome.count()){
-    const primary=welcome.locator('.h161-button').first();
-    if(await primary.isVisible().catch(()=>false))await primary.click();
-    await welcome.waitFor({state:'detached',timeout:10000}).catch(()=>{});
-  }
+  await dismissWelcomeWhenReady(page);
   const today=new Date().toISOString().slice(0,10);
   const malicious='<img src=x onerror="window.haldoTasksXss=true">';
   await page.evaluate(({today,malicious})=>{
@@ -93,12 +99,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Tasks&&typeof window.HalDo.Tasks.open==='function',null,{timeout:30000});
-  const welcomeAfterReload=page.locator('#haldo-v161-welcome');
-  if(await welcomeAfterReload.count()){
-    const primary=welcomeAfterReload.locator('.h161-button').first();
-    if(await primary.isVisible().catch(()=>false))await primary.click();
-    await welcomeAfterReload.waitFor({state:'detached',timeout:10000}).catch(()=>{});
-  }
+  await dismissWelcomeWhenReady(page);
   await page.evaluate(()=>window.HalDo.Tasks.open());
   root=page.locator('#tk-root').last();
   await root.waitFor({state:'visible',timeout:10000});

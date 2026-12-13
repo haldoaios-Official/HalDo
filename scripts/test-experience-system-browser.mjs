@@ -576,7 +576,12 @@ try{
   // Chat Pro uses its own app-internal side rails; keep the legacy Chat AI regression above unchanged.
   await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro&&typeof window.HalDo.ChatPro.open==='function'),null,{timeout:10000});
-  await page.evaluate(()=>window.HalDo.ChatPro.open());
+  // The A–Z Chat app ID and the sidebar Chat entry must land in the same canonical Chat Pro window.
+  await page.evaluate(()=>window.HalDo.Launch({id:'chat',n:'Chat',i:'💬'}));
+  const chatLaunchWelcome=page.locator('#haldo-v161-welcome');
+  await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
+  await chatLaunchWelcome.locator('.h161-button').click();
+  await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
   const chatProShell=page.locator('#winLayer .hdx-chat-shell').last();
   await chatProShell.waitFor({state:'visible',timeout:10000});
   const chatProWindowId=await chatProShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
@@ -623,6 +628,18 @@ try{
   assert.equal(await chatProShell.locator('[data-ai-consent]').isChecked(),true,
     'The existing explicit AI-consent checkbox must remain operable from the right rail.');
   pass('Chat Pro erstellt eine lokale Unterhaltung, sendet eine Nachricht und behält die ausdrückliche KI-Freigabe rechts bei.');
+
+  await page.setViewportSize({width:900,height:1000});
+  await settleWindowAnimations(chatProWindow);
+  const tabletChatLayout=await chatProShell.evaluate(node=>{
+    const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom};};
+    return {nav:rect('[data-chat-area="navigation"]'),center:rect('[data-chat-area="conversation"]'),context:rect('[data-chat-area="context"]')};
+  });
+  assert.ok(tabletChatLayout.nav.width>=150&&tabletChatLayout.center.width>=300&&tabletChatLayout.context.width>=175,
+    'At a 900px viewport, Chat Pro must keep useful left, center and right workspace widths: '+JSON.stringify(tabletChatLayout));
+  assert.ok(tabletChatLayout.nav.right<=tabletChatLayout.center.left+2&&tabletChatLayout.center.right<=tabletChatLayout.context.left+2,
+    'At a 900px viewport, context must remain on the right rather than becoming a bottom row: '+JSON.stringify(tabletChatLayout));
+  pass('Auch bei 900 px bleiben Unterhaltungen links, der Chat in der Mitte und Datenschutz rechts.');
 
   await page.setViewportSize({width:390,height:844});
   await settleWindowAnimations(chatProWindow);
