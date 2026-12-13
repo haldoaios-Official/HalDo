@@ -1,8 +1,8 @@
 # HalDo Welcome, Golden Angel & Living Identity – dauerhafter Bild-, Begrüßungs- und Sprach-Masterplan
 
 **Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
-**Stand:** 04.12.2026  
-**Status:** Universeller Welcome-Kern und symbolische goldene Engelgestaltung vorhanden; persönliche Porträtvarianten, Avatar-3D, mehrsprachige Sprachausgabe und echte persönliche Stimme noch nicht integriert.
+**Stand:** 13.12.2026
+Universeller Welcome-Kern, kosmische Bewegung und Golden-Angel-Emblem sind integriert. Vier freigegebene persönliche WebP-Fotoansichten sind im Repository eingebunden und werden über eine gemeinsame lokale Foto-Bibliothek im Welcome und Living Avatar verwendet. Vollständige persönliche 3D-Figuren, echte Phonem-Lippensynchronisation, persönliche Stimme und die vollständige mehrsprachige Sprach-/App-Abnahme bleiben offen;
 
 ## 1. Nutzerwunsch
 
@@ -43,7 +43,7 @@ Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, de
 - subtil öffnende/schwingende SVG-Flügel;
 - Lichtglanz und Partikel.
   
-Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung hinter/um das originale Logo-Porträt, kein geriggter 3D-Engel und noch kein neu erzeugtes fotorealistisches Ganzkörperbild des Nutzers als Engel.
+Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung mit Flügeln, Pfauenfeder-Fächer, Aura, Sonne und Lichtbewegung um das ausgewählte persönliche Foto,
 
 ### 2.4 Gemeinsame Living Identity
 \`js/haldo-living-identity.js\` und \`js/haldo-identity-bridge.js\` werden von der Haupt-Shell geladen. Der bereits nachgewiesene Umfang ist begrenzt auf Identitäts-/Emotionszustände und erlaubte Ereignisse. Eine komplette 3D-Mensch-/Roboter-/Cyborg-Performance, Lippenbewegung auf echter Stimme und appübergreifende Motion-Capture-Steuerung sind damit noch nicht belegt.
@@ -56,7 +56,7 @@ Die vier persönlichen Referenzbilder sind dem Projekt als Referenz zugeordnet u
 3. Frontal-Selfie, heller gestreifter Hoodie;
 4. Dreiviertelprofil, dunkler gemusterter Pullover.
 
-Die Originaldateien selbst wurden noch nicht als Binärdateien ins öffentliche GitHub-Repository übertragen. Die bereits vorhandene \`logo.png\` bleibt die derzeitige öffentlich eingebundene Originaldarstellung. Die Bildbriefing-Dokumentation muss diesen Unterschied klar und ohne Widerspruch zeigen.
+Vier freigegebene WebP-Anzeigedateien sind seit Dezember 2026 als getrennte Derivate unter `assets/avatars/personal/` im öffentlichen Repository vorhanden. Die hochauflösenden Original-JPEGs bleiben unverändert in den persönlichen Referenzdateien und sind nicht Teil dieses Repository-Commits. `logo.png` bleibt unverändert als Fallback erhalten. Freigabe und Trennung der Dateien sind in `assets/avatars/README.md` dokumentiert.
 
 ### Geplante Bildfamilien
 
@@ -144,7 +144,7 @@ Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei
 - Avatar-/Cyborg-Status behauptet keine echte Kamera-/Mikrofon-/Geräteverbindung.
 - Alle App-Welcome-Wege, interne App-Navigation, Tastatur-/Touchsteuerung, Fehlerszenarien und App-Startzeiten getestet.
 
-**Aktueller Status:** Welcome v161, kosmische Bewegung v163 und Golden Angel Emblem v164 sind bereits im Code auf main. Die persönlichen Bildvarianten, 3D-Performer, mehrsprachige echte Voice-Engine und persönliche Stimme bleiben offen.
+**Aktueller Status:** Welcome v161, kosmische Bewegung v163 und Golden Angel Emblem v164 sind auf `main`. Vier persönliche Foto-WebP-Ansichten, lokale Auswahl und gemeinsamer 2D-Foto-Avatar sind ebenfalls auf `main`; vollständige persönliche 3D-Performer/Figuren, echte persönliche Stimme, Phonem-Lip-Sync und die vollständige mehrsprachige Voice-Engine bleiben offen.
 
 
 ## 9. CI-Nachweis Welcome und Golden Angel (04.12.2026)
@@ -172,9 +172,9 @@ Der Nutzer erwartet nicht nur das vorhandene Emblem um `logo.png`, sondern eine 
 
 **Bereits vorhanden:** universelles Welcome v161, kosmische Bewegung v163, Golden-Angel-SVG-Emblem v164, Original `logo.png` im Welcome. Das bestehende Engelmotiv ist eine CSS-/SVG-Inszenierung, keine aus den persönlichen Fotos erzeugte fotorealistische Engel-Ganzkörperfigur.
 
-**Noch offen:** persönliche fotorealistische Ableitungen, vollständige Android-/Roboter-/Cyborg-Varianten, geriggter 3D-Human, persönliche Stimme, mehrsprachige Begrüßungs-TTS und die flächendeckend geprüfte App-Welcome-Abdeckung.
+**Noch offen:** separate fotorealistische Engel-/Ganzkörper-, Android-/Roboter-/Cyborg-Ableitungen,
 
-Die vier persönlichen Referenzansichten sind im Projektkontext gespeichert, aber ihre Bilddateien sind noch nicht als öffentliche Binärdateien in GitHub vorhanden. `logo.png` bleibt unverändert. Rohbilder dürfen nicht automatisch öffentlich committed werden. Eine öffentliche Ableitung ist eine getrennte, versionierte Datei mit ausdrücklicher Freigabe und Quellen-/Nutzungsmetadaten.
+Die vier persönlichen Referenzansichten sind als weboptimierte WebP-Anzeigederivate unter `assets/avatars/personal/` im öffentlichen Repository vorhanden. Die hochauflösenden Originaldateien bleiben privat und unverändert; jede öffentliche Ableitung ist getrennt, versioniert und mit Freigabe-/Quellenmetadaten dokumentiert.
 
 ### Welcome-Vertrag für jede A–Z-App
 
@@ -195,7 +195,7 @@ Kein Modul baut diese Funktionen ein zweites Mal. Welcome, Avatar und Stimme wer
 
 Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein und weitere werden pro TTS-/STT-/UI-Funktion einzeln geprüft. Êzîdî-Kontext bleibt eine eigene Kultur-/Terminologieebene. Browserstimmen gelten nur dann als verfügbar, wenn die konkrete Stimme auf dem Gerät gefunden und erfolgreich abgespielt wurde. Die Web Speech API ist browserabhängig; `SpeechRecognition` ist laut MDN nicht Baseline und kann serverbasierte Verarbeitung nutzen: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition
 
-**Aktueller Wahrheitsstatus:** Welcome-/Goldener-Emblem-Grundlage vorhanden; persönliche Engel-/Human-Ableitungen und appübergreifende persönliche TTS-/Avatar-Abnahme offen.
+**Aktueller Wahrheitsstatus:** Welcome-/Golden-Angel-Grundlage und vier persönliche Foto-WebP-Ableitungen mit gemeinsamem 2D-Foto-Avatar sind vorhanden.
 
 
 ---
@@ -208,9 +208,9 @@ Der Nutzer erwartet nicht nur das vorhandene Emblem um `logo.png`, sondern eine 
 
 **Bereits vorhanden:** universelles Welcome v161, kosmische Bewegung v163, Golden-Angel-SVG-Emblem v164, Original `logo.png` im Welcome. Das bestehende Engelmotiv ist eine CSS-/SVG-Inszenierung, keine aus den persönlichen Fotos erzeugte fotorealistische Engel-Ganzkörperfigur.
 
-**Noch offen:** persönliche fotorealistische Ableitungen, vollständige Android-/Roboter-/Cyborg-Varianten, geriggter 3D-Human, persönliche Stimme, mehrsprachige Begrüßungs-TTS und die flächendeckend geprüfte App-Welcome-Abdeckung.
+**Noch offen:** separate fotorealistische Engel-/Ganzkörper-, Android-/Roboter-/Cyborg-Ableitungen,
 
-Die vier persönlichen Referenzansichten sind im Projektkontext gespeichert, aber ihre Bilddateien sind noch nicht als öffentliche Binärdateien in GitHub vorhanden. `logo.png` bleibt unverändert. Rohbilder dürfen nicht automatisch öffentlich committed werden. Eine öffentliche Ableitung ist eine getrennte, versionierte Datei mit ausdrücklicher Freigabe und Quellen-/Nutzungsmetadaten.
+Die vier persönlichen Referenzansichten sind als weboptimierte WebP-Anzeigederivate unter `assets/avatars/personal/` im öffentlichen Repository vorhanden. Die hochauflösenden Originaldateien bleiben privat und unverändert; jede öffentliche Ableitung ist getrennt, versioniert und mit Freigabe-/Quellenmetadaten dokumentiert.
 
 ### Welcome-Vertrag für jede A–Z-App
 
@@ -231,7 +231,7 @@ Kein Modul baut diese Funktionen ein zweites Mal. Welcome, Avatar und Stimme wer
 
 Deutsch, Englisch, Kurmanji, Sorani, Badini, Gorani/Hawrami, Hebräisch, Arabisch, Persisch, Chinesisch, Japanisch, Koreanisch, Latein und weitere werden pro TTS-/STT-/UI-Funktion einzeln geprüft. Êzîdî-Kontext bleibt eine eigene Kultur-/Terminologieebene. Browserstimmen gelten nur dann als verfügbar, wenn die konkrete Stimme auf dem Gerät gefunden und erfolgreich abgespielt wurde. Die Web Speech API ist browserabhängig; `SpeechRecognition` ist laut MDN nicht Baseline und kann serverbasierte Verarbeitung nutzen: https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition
 
-**Aktueller Wahrheitsstatus:** Welcome-/Goldener-Emblem-Grundlage vorhanden; persönliche Engel-/Human-Ableitungen und appübergreifende persönliche TTS-/Avatar-Abnahme offen.
+**Aktueller Wahrheitsstatus:** Welcome-/Golden-Angel-Grundlage und vier persönliche Foto-WebP-Ableitungen mit gemeinsamem 2D-Foto-Avatar sind vorhanden.
 
 
 ## 8. Begrüßungsrollen-Auswahl – Implementierungsstand 06.12.2026
@@ -256,13 +256,13 @@ Die Auswahl wird lokal im Browser unter dem Schlüssel `haldo_welcome_persona` g
 **Branch:** `feature/living-avatar-photo-layer-20261206`  
 **Status:** Auf main integriert durch PR [#93](https://github.com/haldoaios-Official/HalDo/pull/93), Merge-Commit 121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64. Der statische Rollenvertrag und der gemeinsame Foto-Avatar-/Voice-Hub-Browserlauf bestanden; letzterer mit 10/10 Prüfschritten in Actions-Lauf #47702887456.
 
-Die zentrale `H.LivingAvatar`-Oberfläche wird vom künstlich gezeichneten CSS-Gesicht auf ein echtes Foto-Layer mit `src="logo.png"` umgestellt. Das bestehende Originalbild wird nur gelesen und nicht überschrieben. Die sechs Rollen AI, KI, Jarvis, Cyborg, Roboter und Hologramm bleiben auswählbar; jede Rolle erhält ein eigenes CSS-Licht-/Farbprofil und wird mit dem vorhandenen `H.LivingIdentity`-Modus synchronisiert.
+Die zentrale `H.LivingAvatar`-Oberfläche verwendet ein echtes Foto-Layer aus `H.PersonalPhotoLibrary` statt eines künstlich gezeichneten CSS-Gesichts. Standard ist das persönliche Porträt `assets/avatars/personal/haldo-portrait.webp`; die drei weiteren Fotoansichten sind auswählbar. `logo.png` bleibt als unveränderter Fallback erhalten. Die bisherige Migration auf ein einzelnes Foto-Layer ist damit erweitert.
 
 Die vorhandene Browser-TTS und die nutzeraktivierte STT bleiben an den gemeinsamen HalDo-Voice-Diensten angeschlossen. Der Avatar zeigt die tatsächlichen UI-Zustände `listening`, `thinking`, `speaking` und `error`. Sprechen aktiviert eine Status-/Wellenanimation, aber keine behauptete Lippen-Synchronisation. Spracheingabe startet weiterhin nur nach Nutzeraktion; es wird kein heimliches Dauerhören eingeführt.
 
 **Belegte Funktionsgrenze:** Dieses Arbeitspaket macht aus dem ursprünglichen Porträt einen bewegten 2D-Foto-Avatar. Die unterschiedlichen Cyborg-/Roboter-/Hologrammprofile sind zunächst Licht-/Farbfilter auf demselben Originalbild. Eigenständige persönliche Bildableitungen, vollständige Körper, rigged 3D-Figuren, Augen-/Gesichts-Morph-Targets, Motion Capture, echte Phonem-Lippen-Synchronisation und ein verifiziertes persönliches Voice-Modell bleiben weitere getrennte Arbeitspakete.
 
-**Abnahmekriterien:** `logo.png` muss unverändert geladen werden; alle sechs Rollen lassen sich auswählen und lokal wiederherstellen; die gemeinsamen Identity-Aktivitätszustände werden aktualisiert; das Bild meldet Ladefehler sichtbar; keine zweite Voice-Engine wird erzeugt; STT bleibt nutzeraktiviert; Browser- und Reduced-Motion-Tests müssen erfolgreich sein.
+**Abnahmekriterien:** Die Foto-Bibliothek muss das ausgewählte persönliche Foto laden und bei Fehler sichtbar auf `logo.png` zurückfallen;
 
 
 ## 13. Nutzerpräzisierung 06.12.2026 – sprechen, verstehen und berechtigt handeln
@@ -278,3 +278,28 @@ Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, da
 - Der Erfolg wird erst nach bestätigter Aktion angezeigt. Fehler, fehlende Provider/Hardware, Berechtigungsfehler und Abbruch werden sichtbar an Avatar und Nutzer zurückgemeldet.
 
 **Status:** Rollenwahl und 2D-Foto-Layer sind auf main; echte Aktivierungswort-Erkennung als freigegebene Laufzeitfunktion, freie KI-Dialoge, appübergreifende Aufgabenbearbeitung, persönliche Stimmverifikation, eigenständige fotorealistische Varianten, 3D-Rigging und Phonem-Lip-Sync bleiben weitere, einzeln abzunehmende Arbeitspakete.
+
+
+
+## 14. Aktualisierter Implementierungsnachweis – 13.12.2026
+
+### Persönliche Foto-Bibliothek
+- Vier freigegebene WebP-Anzeigederivate liegen unter `assets/avatars/personal/`: Frontalportrait, Seitenprofil, Selfie und Dreiviertelprofil.
+- `js/haldo-personal-photo-library.js` stellt sie als gemeinsame Quelle für Welcome, Living Avatar und Fensterbegleiter bereit.
+- Die Auswahl wird lokal mit `haldo_personal_photo_v1` gespeichert. Bilder werden nicht an einen externen Dienst übertragen.
+- Standardauswahl ist das Frontalportrait. `logo.png` bleibt ein unveränderter Rückfallpfad.
+- Der Welcome-Browserlauf prüft das dekodierte Bild, alle vier Auswahloptionen, die Speicherung, den Tawûsî-Melek-Begrüßungstext, das persönliche Foto im Fensterkopf sowie die Fotoanzeige im Living Avatar.
+
+### Golden Angel / Tawûsî Melek
+- `js/haldo-welcome-motion.js` ergänzt die Bühne um animierte Sonne, Lichtkranz, Sterne und sanfte Flügelbewegung.
+- `js/haldo-angel-emblem.js` ergänzt goldene Aura, Lichtbewegung und ein stilisiertes Pfauenfeder-Fächer-Motiv.
+- Das Motiv ist eine künstlerische CSS-/SVG-Komposition. Es wird nicht als vollständige 3D-Engelfigur oder als kanonische religiöse Darstellung ausgegeben.
+- Reduced-Motion-Verhalten bleibt Teil der Implementierung und des Tests.
+
+### Getrennte offene Arbeit
+- Fotorealistische persönliche Ganzkörper-/Engel-/Android-/Cyborg-Varianten und rigged 3D-Gesichts-/Körpermodelle.
+- Echte Phonem-Lippensynchronisation mit nachgewiesener Audioquelle.
+- Verifizierte persönliche Stimme und vollständige, einzeln getestete Sprachmatrix.
+- Nachweis der tatsächlichen GitHub-Pages-Auslieferung nach jedem Merge; grüne Quellcode-CI allein beweist nicht, dass die lokale Browserauswahl oder der Cache jedes Nutzers aktualisiert ist.
+
+**CI-Nachweis:** Die aktuelle Haupt-Shell besteht die Welcome-Experience-Prüfung in Actions-Lauf [#49086104963](https://github.com/haldoaios-Official/HalDo/actions/runs/49086104963) und den Living-Personal-Photo-Avatar-Lauf [#49086105011](https://github.com/haldoaios-Official/HalDo/actions/runs/49086105011). Diese Läufe bestätigen die geprüften Browserverträge und ersetzen keine gesonderte Prüfung der Live-Pages-Auslieferung und des lokalen Browser-Speicherzustands.
