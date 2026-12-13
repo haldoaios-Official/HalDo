@@ -450,7 +450,7 @@
     }
     activeTab = 'overview';
     windowId = uid();
-    H.Win.open('🤖 ' + APP_NAME, '<div class="hdj-root" id="' + esc(windowId) + '"></div>', {w:820, h:760});
+    H.Win.open('🤖 ' + APP_NAME, '<div class="hdj-root" id="' + esc(windowId) + '"></div>', {w:920, h:760});
     global.setTimeout(function () {
       root = global.document.getElementById(windowId);
       if (!root || !root.isConnected) return;
