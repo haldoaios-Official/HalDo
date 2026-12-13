@@ -64,15 +64,15 @@ try{
     'three-quarter-profile':'/assets/avatars/personal/haldo-three-quarter-profile.webp'
   };
   for(const [id,expectedPath] of Object.entries(welcomePhotoPaths)){
-    await welcomePhotoChoices.locator('[data-personal-photo-choice="'+id+'"]').click();
+    await page.locator('#haldo-v161-welcome [data-personal-photo-choice="'+id+'"]').click();
     await welcomePhoto.evaluate(image=>image.decode());
     const selected=await welcomePhoto.evaluate(image=>({path:new URL(image.currentSrc).pathname,id:image.dataset.personalPhotoId,width:image.naturalWidth,height:image.naturalHeight}));
     assert.equal(selected.id,id,'Welcome must update the visible photo to '+id);
     assert.equal(selected.path,expectedPath,'Welcome must load the actual local image for '+id);
     assert.ok(selected.width>0&&selected.height>0,'Selected Welcome photo must decode: '+id);
-    assert.equal(await welcomePhotoChoices.locator('[data-personal-photo-choice="'+id+'"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#haldo-v161-welcome [data-personal-photo-choice="'+id+'"]').getAttribute('aria-pressed'),'true');
   }
-  await welcomePhotoChoices.locator('[data-personal-photo-choice="portrait"]').click();
+  await page.locator('#haldo-v161-welcome [data-personal-photo-choice="portrait"]').click();
   await welcomePhoto.evaluate(image=>image.decode());
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
   assert.match(await page.locator('#haldo-v161-welcome').innerText(),/Tawûsî Melek/);
