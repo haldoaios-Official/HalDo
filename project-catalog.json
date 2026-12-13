@@ -1555,7 +1555,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 78842
+      "size": 78864
     },
     {
       "path": "js/haldo-human-3d-engine.js",
