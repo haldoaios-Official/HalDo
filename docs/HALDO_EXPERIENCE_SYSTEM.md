@@ -145,3 +145,16 @@ Die universelle HalDo-Shell stellt die freigegebenen persönlichen Fotoansichten
 Die Auswahl wird im universellen Welcome, im HalDo Living Avatar und im globalen HalDo-Begleiter sichtbar. Gemeinsame App-Fenster können dieselbe aktive Ansicht über `img[data-personal-photo]` und die CSS-Variable `--haldo-personal-photo-image` verwenden. Die Avatar-Oberfläche bietet vier auswählbare Ansichten; die Rollen bleiben visuelle Licht-/Farbvarianten.
 
 **Abgrenzung:** Dies ist die gemeinsame, echte Foto-Bibliothek mit vorhandener 2D-Bewegung. Sie ist noch kein vollständiger fotorealistischer 3D-Körper, kein Gesichtsrigger und keine präzise Lippen-/Sprachsynchronisation. Diese Fähigkeiten dürfen nicht als fertig bezeichnet werden, bevor ein geprüftes Rig, echte Laufzeitanimation und Browser-Nachweise vorhanden sind.
+
+## Foto-Galerie – seitlicher Bildarbeitsplatz (13.12.2026)
+
+Die HalDo Foto-Galerie Pro erhält im Desktop-Fenster eine klare Links–Mitte–Rechts-Aufteilung:
+- **Links:** Bibliotheksnavigation, Bilderimport, Aktualisieren, Suche, Bildanzahl, Speicherstatus und Datenschutzhinweis.
+- **Mitte:** das Raster der gespeicherten Originalbilder.
+- **Rechts:** feste Vorschau-/Kontextleiste mit Bildname, Dateityp, Größe, Zeitstempel sowie Download und bestätigtem Löschen.
+- Der vorherige breite Galerie-Header und die horizontale Aktionszeile entfallen; die OS-Titelleiste bleibt unverändert.
+- Auf Tablets wird die Detailleiste unter den Hauptarbeitsbereich gesetzt; auf schmalen Geräten werden Navigation, Bildsammlung und Details untereinander angeordnet. Es darf keine horizontale Seitenüberbreite entstehen.
+
+Das Galerie-Modul nutzt weiterhin seine bestehende IndexedDB und die vorhandene sichere Signaturprüfung. Die Avatar-Foto-Bibliothek bleibt eine getrennte Komponente; Galerie-Originaldateien werden nicht automatisch als öffentliche Avatare oder Cloud-Inhalte verwendet.
+
+Die Datei scripts/test-gallery-browser.mjs prüft die tatsächliche Links–Mitte–Rechts-Geometrie, linke Import-/Suchaktionen, die rechte Vorschau und Detailaktionen, Dateisignaturvalidierung, Import, Migration, Download, Löschen, Reload-Persistenz sowie das mobile Layout bei 390 px.

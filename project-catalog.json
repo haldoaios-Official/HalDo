@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "8cf14ef74d68c14cf8f06eaaa908f0bd9808e4b3",
+    "commit": "4ef87c7b1d425467f025503d413433bc5d01e154",
     "ref": "main"
   },
   "fileCount": 953,
@@ -771,7 +771,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 14613
+      "size": 15994
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1226,14 +1226,14 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 24584
+      "size": 28144
     },
     {
       "path": "HalDo/apps/gallery/README.md",
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2875
+      "size": 3859
     },
     {
       "path": "HalDo/apps/jarvis/haldo-jarvis.js",
@@ -6161,7 +6161,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8593
+      "size": 11888
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",

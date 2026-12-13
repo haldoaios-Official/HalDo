@@ -34,3 +34,14 @@ ChatGPT-Bilder werden nicht automatisch aus einem Chat in GitHub oder in die Hal
 4. Den Galerie-Fenster schließen, das 🌌-Menü erneut öffnen und das importierte Bild als Hintergrund auswählen.
 
 Die Live-Hintergrund-Auswahl liest die importierten Galerie-Dateien direkt aus der lokalen IndexedDB. Die Bilder bleiben auf diesem Browser und Gerät; es gibt keinen automatischen Upload, kein öffentliches Teilen und keine Cloud-Synchronisierung. Das Originalbild in der Galerie bleibt erhalten, wenn es als Hintergrund ausgewählt wird. Wird es aus der Galerie gelöscht, verschwindet es beim nächsten Aktualisieren auch aus der Hintergrund-Auswahl.
+
+## Seitlicher Galerie-Arbeitsplatz (13.12.2026)
+
+Die Galerie verwendet einen dreiteiligen Arbeitsbereich:
+- **Links:** HalDo-Galerieidentität, Bilderimport, Aktualisieren, Suche, Bildanzahl, Speicherstatus und lokaler Datenschutz.
+- **Mitte:** die filterbare Bildsammlung als Raster.
+- **Rechts:** Vorschau, Dateiinformationen sowie Download- und Löschaktionen für das ausgewählte Bild.
+
+Der frühere breite Kopfbereich entfällt. Aktionen werden nicht doppelt angeboten. Die OS-Titelleiste bleibt für Fensterbewegung, Minimieren, Maximieren und Schließen zuständig. Bei schmalen Viewports werden die drei Arbeitsbereiche untereinander angeordnet, statt die Galerie in schmale Spalten zu quetschen.
+
+Die Galerie-Browserprüfung kontrolliert die reale Desktop-Geometrie, die Position der Aktionen, die Bildvorschau rechts und das mobile Layout bei 390 px. Die lokale IndexedDB, Bildsignaturprüfung, Kamera-Altbestandsmigration und Originaldatei-Download bleiben unverändert.
