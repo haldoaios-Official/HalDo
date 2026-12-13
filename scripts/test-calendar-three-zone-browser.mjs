@@ -127,7 +127,15 @@ try{
   assert.match(await calendar.locator('[data-cal-search-result]').first().innerText(),/Vorhandener Alttermin/);
   await calendar.locator('[data-cal-search-result]').first().click();
   assert.equal(await calendar.locator('[data-cal-day][aria-pressed="true"]').getAttribute('data-cal-day'),today);
-  pass('Calendar searches upcoming events and returns the selected day to the central month grid.');
+  const nextDate=await page.evaluate(value=>{
+    const d=new Date(value+'T12:00:00');d.setDate(d.getDate()+1);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  },today);
+  await calendar.locator('[data-cal-day][aria-pressed="true"]').focus();
+  await calendar.locator('[data-cal-day][aria-pressed="true"]').press('ArrowRight');
+  await page.waitForFunction(value=>document.querySelector('.hdp155-calendar-root [data-cal-day][aria-pressed="true"]')?.dataset.calDay===value,nextDate,{timeout:5000});
+  assert.equal(await calendar.locator('[data-cal-day][aria-pressed="true"]').getAttribute('data-cal-day'),nextDate);
+  pass('Calendar searches upcoming events and keyboard arrow navigation moves the selected day and focus.');
 
   await calendar.locator('[data-cal-today]').click();
   await calendar.locator('[data-cal-coach] input[name="question"]').fill('Was steht heute an?');
@@ -136,7 +144,6 @@ try{
   assert.match(await calendar.locator('[data-cal-answer]').innerText(),/Vorhandener Alttermin|Bearbeiteter HalDo Termin/);
   pass('The local Calendar Coach still reads the selected agenda and returns a grounded local summary.');
 
-  await page.once('dialog',dialog=>dialog.accept());
   await calendar.locator('[data-cal-delete="'+created.id+'"]').click();
   await page.waitForFunction(id=>!window.HalDo.KalenderPro.all().some(e=>e.id===id),created.id,{timeout:10000});
   assert.equal(await page.evaluate(()=>window.HalDo.KalenderPro.all().some(e=>e.id==='calendar-legacy-1')),true);
