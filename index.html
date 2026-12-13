@@ -2347,113 +2347,199 @@ HalDo.Tasks = (() => {
   return { add, complete, remove, all, open: openApp, today };
 })();
 
-/* ------------- 2.2 NOTES (überschreibt) ------------- */
+
+/* ------------- 2.2 NOTES — THREE-ZONE WORKSPACE ------------- */
 HalDo.Notes = (() => {
   const KEY = 'haldo_notes_v1';
+  const STYLE_ID = 'haldo-notes-three-zone-style';
   const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const all = () => HalDo.Store.get(KEY, []);
+  const all = () => {
+    const value = HalDo.Store.get(KEY, []);
+    return Array.isArray(value) ? value : [];
+  };
   const save = (arr) => HalDo.Store.setOrThrow(KEY, arr);
   const add = (title, body, opts = {}) => {
     const ns = all();
     const n = { id: 'n_' + Date.now(), title, body, cat: opts.cat || 'Allgemein', ts: Date.now() };
-    ns.unshift(n); save(ns); return n;
+    ns.unshift(n);
+    save(ns);
+    return n;
   };
   const remove = (id) => save(all().filter(x => x.id !== id));
   const search = (q) => {
-    const t = q.toLowerCase();
+    const t = String(q || '').toLowerCase();
     return all().filter(n => (n.title || '').toLowerCase().includes(t) || (n.body || '').toLowerCase().includes(t));
   };
+  const installStyles = () => {
+    if (document.getElementById(STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = `
+      .hd-notes-root{height:100%;min-height:0;min-width:0;color:var(--text);font-family:inherit}
+      .hd-notes-workspace{display:grid;grid-template-columns:minmax(185px,205px) minmax(0,1fr) minmax(275px,320px);gap:10px;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
+      .hd-notes-nav,.hd-notes-main,.hd-notes-editor{min-width:0;min-height:0;max-height:100%;overflow:auto;border:1px solid var(--border,rgba(100,190,220,.2));border-radius:14px;background:var(--panel,rgba(0,20,40,.28));padding:12px}
+      .hd-notes-nav{display:flex;flex-direction:column;gap:12px}
+      .hd-notes-brand small,.hd-notes-eyebrow,.hd-notes-section-label{display:block;font-size:10px;font-weight:850;letter-spacing:.13em;color:var(--text-dim,rgba(220,240,255,.62))}
+      .hd-notes-brand strong{display:block;font-size:18px;line-height:1.2;margin-top:5px}
+      .hd-notes-brand span{display:block;font-size:11px;color:var(--text-dim);margin-top:5px;line-height:1.5}
+      .hd-notes-search{width:100%;box-sizing:border-box;padding:10px 11px;border-radius:10px;background:rgba(0,10,26,.42);border:1px solid var(--border,rgba(100,190,220,.2));color:var(--text);font:inherit;font-size:13px}
+      .hd-notes-action{width:100%;min-height:40px;padding:9px 11px;border-radius:10px;border:1px solid var(--border,rgba(100,190,220,.22));background:rgba(0,229,255,.08);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer;text-align:left}
+      .hd-notes-action.primary{background:var(--accent,rgba(0,190,220,.22));color:var(--text-strong,var(--text))}
+      .hd-notes-nav-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--border,rgba(100,190,220,.18));font-size:11px;line-height:1.55;color:var(--text-dim)}
+      .hd-notes-main{display:flex;flex-direction:column;gap:10px}
+      .hd-notes-main-head{display:flex;align-items:end;justify-content:space-between;gap:10px;padding:3px 2px 9px;border-bottom:1px solid var(--border,rgba(100,190,220,.18))}
+      .hd-notes-main-head h2{margin:4px 0 0;font-size:18px;line-height:1.2}
+      .hd-notes-count{font-size:11px;color:var(--text-dim);white-space:nowrap}
+      .hd-notes-list{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+      .hd-notes-card{display:block;width:100%;padding:12px;text-align:left;border:1px solid var(--border,rgba(100,190,220,.2));border-radius:11px;background:rgba(0,229,255,.045);color:var(--text);cursor:pointer;font:inherit}
+      .hd-notes-card:hover,.hd-notes-card:focus-visible{border-color:var(--accent,#00d9f5);outline:none;background:rgba(0,229,255,.09)}
+      .hd-notes-card strong{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+      .hd-notes-card-preview{display:block;margin-top:5px;font-size:11px;line-height:1.45;color:var(--text-dim);white-space:pre-wrap;overflow-wrap:anywhere}
+      .hd-notes-card-meta{display:block;margin-top:8px;font-size:10px;color:var(--text-dim)}
+      .hd-notes-empty{padding:25px 12px;text-align:center;border:1px dashed var(--border,rgba(100,190,220,.24));border-radius:12px;color:var(--text-dim);font-size:12px;line-height:1.6}
+      .hd-notes-editor{display:flex;flex-direction:column;gap:11px}
+      .hd-notes-editor-head{padding-bottom:10px;border-bottom:1px solid var(--border,rgba(100,190,220,.18))}
+      .hd-notes-editor-head strong{display:block;font-size:15px;margin-top:4px}
+      .hd-notes-field{display:block;width:100%;box-sizing:border-box;padding:10px 11px;border-radius:10px;background:rgba(0,10,26,.42);border:1px solid var(--border,rgba(100,190,220,.22));color:var(--text);font:inherit;font-size:13px}
+      .hd-notes-title{font-weight:800}
+      .hd-notes-body{min-height:230px;resize:vertical;line-height:1.55}
+      .hd-notes-editor-actions{display:flex;flex-wrap:wrap;gap:7px}
+      .hd-notes-editor-actions button{flex:1;min-width:100px}
+      .hd-notes-danger{border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
+      .hd-notes-feedback{min-height:18px;font-size:11px;line-height:1.45;color:var(--text-dim)}
+      @media(max-width:760px){.hd-notes-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(230px,1fr) auto;height:auto;min-height:100%;overflow:visible}.hd-notes-root{height:auto;min-height:100%}.hd-notes-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.8fr);align-items:center}.hd-notes-brand{grid-column:1/-1}.hd-notes-nav-foot{grid-column:1/-1;margin-top:0}.hd-notes-main{min-height:260px}.hd-notes-editor{min-height:300px}.hd-notes-body{min-height:180px}}
+      @media(prefers-reduced-motion:reduce){.hd-notes-card,.hd-notes-action{scroll-behavior:auto;transition:none!important}}
+    `;
+    document.head.appendChild(style);
+  };
 
-  const render = (root, q = '') => {
+  const render = (root, q = '', editingId = null) => {
+    if (!root || !root.isConnected) return;
+    installStyles();
     const notes = q ? search(q) : all();
+    const currentNotes = all();
+    const isNew = editingId === '__new__';
+    const editing = isNew ? { title: '', body: '', cat: 'Allgemein', id: null } :
+      editingId !== null ? currentNotes.find(x => x.id === editingId) : null;
+    const dateText = value => {
+      const stamp = Number(value);
+      return Number.isFinite(stamp) && stamp > 0 ? new Date(stamp).toLocaleDateString('de-DE') : 'Datum unbekannt';
+    };
+    const listMarkup = notes.length ? notes.map(n => `
+      <button type="button" class="hd-notes-card" data-edit="${escapeHtml(n.id)}" aria-label="Notiz bearbeiten: ${escapeHtml(n.title || 'Ohne Titel')}">
+        <strong>${escapeHtml(n.title || '(ohne Titel)')}</strong>
+        <span class="hd-notes-card-preview">${escapeHtml((n.body || '').slice(0, 150))}${(n.body || '').length > 150 ? '…' : ''}</span>
+        <span class="hd-notes-card-meta">${escapeHtml(n.cat || 'Allgemein')} · ${escapeHtml(dateText(n.ts))}</span>
+      </button>
+    `).join('') : '<div class="hd-notes-empty"><strong>Keine Notizen</strong><br>Erstelle links eine neue Notiz oder ändere deine Suche.</div>';
+    const editorMarkup = editing ? `
+      <div class="hd-notes-editor-head"><span class="hd-notes-eyebrow">NOTIZ-EDITOR</span><strong>${isNew ? 'Neue Notiz erstellen' : 'Notiz bearbeiten'}</strong></div>
+      <label class="hd-notes-section-label" for="nt-title">TITEL</label>
+      <input id="nt-title" class="hd-notes-field hd-notes-title" type="text" maxlength="180" placeholder="Titel…" value="${escapeHtml(editing.title || '')}">
+      <label class="hd-notes-section-label" for="nt-body">INHALT</label>
+      <textarea id="nt-body" class="hd-notes-field hd-notes-body" placeholder="Deine Gedanken, Ideen und Informationen…">${escapeHtml(editing.body || '')}</textarea>
+      <div class="hd-notes-editor-actions">
+        <button id="nt-save" type="button" class="hd-notes-action primary">💾 Speichern</button>
+        <button id="nt-cancel" type="button" class="hd-notes-action">Abbrechen</button>
+      </div>
+      ${editing.id ? '<button type="button" class="hd-notes-action hd-notes-danger" data-del="' + escapeHtml(editing.id) + '">🗑 Notiz löschen</button>' : ''}
+      <div id="nt-feedback" class="hd-notes-feedback" role="status" aria-live="polite"></div>
+    ` : `
+      <div class="hd-notes-editor-head"><span class="hd-notes-eyebrow">HALDO NOTES</span><strong>Dein Notizbereich</strong></div>
+      <div class="hd-notes-empty"><strong>Eine Notiz auswählen</strong><br>Wähle einen Eintrag in der Mitte aus, um ihn hier zu bearbeiten. Deine bestehenden Notizen bleiben erhalten.</div>
+      <div class="hd-notes-nav-foot">Die Notizen bleiben in deinem bestehenden lokalen HalDo-Speicher. Es wird kein neues Datenformat angelegt.</div>
+    `;
+    root.className = 'hd-notes-root';
     root.innerHTML = `
-      <div style="padding:4px">
-        <div style="display:flex;gap:6px;margin-bottom:10px">
-          <input id="nt-search" placeholder="🔍 Suchen…" value="${escapeHtml(q)}" style="flex:1;padding:10px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:13px">
-          <button id="nt-new" class="chip active" style="min-width:60px">+</button>
-        </div>
-        <div id="nt-list" style="max-height:340px;overflow-y:auto">
-          ${notes.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Keine Notizen</p>' :
-            notes.map(n => `
-              <div style="padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2);cursor:pointer" data-edit="${escapeHtml(n.id)}">
-                <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-                  <strong style="font-size:14px">${escapeHtml(n.title || '(ohne Titel)')}</strong>
-                  <span data-del="${escapeHtml(n.id)}" style="opacity:.5;cursor:pointer;min-width:24px;text-align:center">🗑</span>
-                </div>
-                <div style="font-size:12px;opacity:.7;margin-top:4px;white-space:pre-wrap">${escapeHtml((n.body || '').slice(0, 120))}${(n.body || '').length > 120 ? '…' : ''}</div>
-                <div style="font-size:10px;opacity:.5;margin-top:6px">${escapeHtml(n.cat || 'Allgemein')} · ${new Date(n.ts).toLocaleDateString('de-DE')}</div>
-              </div>
-            `).join('')}
-        </div>
+      <div class="hd-notes-workspace" data-notes-workspace>
+        <aside class="hd-notes-nav" data-notes-area="navigation" aria-label="Notiznavigation">
+          <div class="hd-notes-brand"><small>HALDO PRODUCTIVITY</small><strong>Notizen Pro</strong><span>Suche, Übersicht und neue Einträge</span></div>
+          <label class="hd-notes-section-label" for="nt-search">NOTIZEN DURCHSUCHEN</label>
+          <input id="nt-search" class="hd-notes-search" type="search" placeholder="Titel oder Inhalt suchen…" value="${escapeHtml(q)}">
+          <button id="nt-new" type="button" class="hd-notes-action primary">＋ Neue Notiz</button>
+          <div class="hd-notes-nav-foot">${currentNotes.length} gespeicherte Notiz(en)<br>Speicherung: lokal im Browser</div>
+        </aside>
+        <main class="hd-notes-main" data-notes-area="list" aria-label="Notizenliste">
+          <div class="hd-notes-main-head"><div><span class="hd-notes-eyebrow">ARBEITSBEREICH</span><h2>Meine Notizen</h2></div><span class="hd-notes-count">${notes.length} angezeigt</span></div>
+          <div id="nt-list" class="hd-notes-list">${listMarkup}</div>
+        </main>
+        <aside class="hd-notes-editor" data-notes-area="editor" aria-label="Notizdetails und Editor">
+          ${editorMarkup}
+        </aside>
       </div>
     `;
+
     const sr = root.querySelector('#nt-search');
-    sr.oninput = () => render(root, sr.value);
+    sr.oninput = () => {
+      const value = sr.value;
+      const cursor = sr.selectionStart;
+      render(root, value, null);
+      const next = root.querySelector('#nt-search');
+      next.focus();
+      try { next.setSelectionRange(cursor, cursor); } catch (_) {}
+    };
     root.querySelector('#nt-new').onclick = () => {
-      const r2 = root.parentElement;
-      root.innerHTML = `
-        <div style="padding:4px">
-          <input id="nt-title" placeholder="Titel…" style="width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px">
-          <textarea id="nt-body" placeholder="Inhalt…" style="width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px"></textarea>
-          <div style="display:flex;gap:6px">
-            <button id="nt-save" class="chip active" style="flex:1;padding:11px">💾 Speichern</button>
-            <button id="nt-cancel" class="chip" style="flex:1;padding:11px">Abbrechen</button>
-          </div>
-        </div>
-      `;
+      render(root, q, '__new__');
+      root.querySelector('#nt-title')?.focus();
+    };
+    root.querySelectorAll('[data-edit]').forEach(el => {
+      el.onclick = () => render(root, q, el.dataset.edit);
+    });
+
+    if (editing) {
       root.querySelector('#nt-save').onclick = () => {
-        const t = root.querySelector('#nt-title').value.trim();
-        const b = root.querySelector('#nt-body').value.trim();
-        if (!t && !b) return;
+        const title = root.querySelector('#nt-title').value.trim();
+        const body = root.querySelector('#nt-body').value.trim();
+        const feedback = root.querySelector('#nt-feedback');
+        if (!title && !body) {
+          feedback.textContent = 'Bitte gib einen Titel oder Inhalt ein.';
+          return;
+        }
         try {
-          add(t, b);
-          HalDo.Sound.play('success');
-          HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
-          render(root);
+          if (isNew) add(title || 'Ohne Titel', body);
+          else {
+            const next = all();
+            const index = next.findIndex(x => x.id === editingId);
+            if (index < 0) throw new Error('Diese Notiz wurde inzwischen entfernt.');
+            next[index] = Object.assign({}, next[index], { title: title || 'Ohne Titel', body, ts: Date.now() });
+            save(next);
+          }
+          if (HalDo.Sound && typeof HalDo.Sound.play === 'function') HalDo.Sound.play('success');
+          if (HalDo.Toast && typeof HalDo.Toast.show === 'function') HalDo.Toast.show('📝 Notiz gespeichert', 1200, 'success');
+          render(root, q, null);
         } catch (error) {
-          HalDo.Toast.show('Notiz konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error');
+          feedback.textContent = 'Speichern fehlgeschlagen: ' + (error && error.message || error);
         }
       };
-      root.querySelector('#nt-cancel').onclick = () => render(root);
-    };
-    root.querySelectorAll('[data-del]').forEach(el => el.onclick = (e) => {
-      e.stopPropagation();
-      if (confirm('Löschen?')) {
-        try { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root, q); }
-        catch (error) { HalDo.Toast.show('Notiz konnte nicht gelöscht werden: ' + (error && error.message || error), 3000, 'error'); }
-      }
-    });
-    root.querySelectorAll('[data-edit]').forEach(el => el.onclick = () => {
-      const n = all().find(x => x.id === el.dataset.edit);
-      if (!n) return;
-      root.innerHTML = `
-        <div style="padding:4px">
-          <input id="nt-title" value="${escapeHtml(n.title || '')}" style="width:100%;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);margin-bottom:8px;font-size:14px">
-          <textarea id="nt-body" style="width:100%;height:220px;padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);resize:none;font-family:inherit;margin-bottom:8px;font-size:13px">${escapeHtml(n.body || '')}</textarea>
-          <div style="display:flex;gap:6px">
-            <button id="nt-save" class="chip active" style="flex:1;padding:11px">💾 Speichern</button>
-            <button id="nt-cancel" class="chip" style="flex:1;padding:11px">Zurück</button>
-          </div>
-        </div>
-      `;
-      root.querySelector('#nt-save').onclick = () => {
-        const ns = all(); const x = ns.find(y => y.id === n.id);
-        x.title = root.querySelector('#nt-title').value.trim();
-        x.body = root.querySelector('#nt-body').value.trim();
-        try { save(ns); HalDo.Sound.play('success'); render(root, q); }
-        catch (error) { HalDo.Toast.show('Änderung konnte nicht gespeichert werden: ' + (error && error.message || error), 3000, 'error'); }
+      root.querySelector('#nt-cancel').onclick = () => render(root, q, null);
+      const deleteButton = root.querySelector('[data-del]');
+      if (deleteButton) deleteButton.onclick = () => {
+        if (!confirm('Diese Notiz wirklich löschen?')) return;
+        try {
+          remove(deleteButton.dataset.del);
+          if (HalDo.Sound && typeof HalDo.Sound.play === 'function') HalDo.Sound.play('tap');
+          if (HalDo.Toast && typeof HalDo.Toast.show === 'function') HalDo.Toast.show('Notiz gelöscht', 1200, 'success');
+          render(root, q, null);
+        } catch (error) {
+          const feedback = root.querySelector('#nt-feedback');
+          if (feedback) feedback.textContent = 'Löschen fehlgeschlagen: ' + (error && error.message || error);
+        }
       };
-      root.querySelector('#nt-cancel').onclick = () => render(root, q);
-    });
+    }
   };
 
   const openApp = () => {
-    HalDo.Win.open('📝 HalDo Notes Advanced', '<div id="nt-root"></div>', { w: 420, h: 580 });
-    setTimeout(() => render(document.getElementById('nt-root')), 80);
+    installStyles();
+    HalDo.Win.open('📝 HalDo Notes Advanced', '<div id="nt-root"></div>', { w: 1180, h: 780 });
+    setTimeout(() => {
+      const root = document.getElementById('nt-root');
+      if (root && root.isConnected) render(root);
+    }, 80);
   };
   return { add, remove, all, search, open: openApp };
 })();
 
+/* ------------- 2.3 HABITS ------------- */
 /* ------------- 2.3 HABITS ------------- */
 HalDo.Habits = (() => {
   const KEY = 'haldo_habits_v1';
