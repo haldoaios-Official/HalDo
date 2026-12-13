@@ -131,6 +131,14 @@ try{
   await page.evaluate(()=>window.HalDo.CarKITT.open());
   const mobileShell=page.locator('.hkitt-shell').last();
   await mobileShell.waitFor({state:'visible',timeout:15000});
+  // Wait for the shared window's entrance animation before measuring transformed
+  // rectangles. Otherwise the opening scale(.9) is mistaken for a 10% layout gap.
+  await mobileShell.evaluate(async root=>{
+    const win=root.closest('.win-pro, .window, .window-pro');
+    if(!win)return;
+    const animations=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await mobileShell.locator('[data-kitt-workspace]').evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     const win=node.closest('.win-pro, .window, .window-pro');
