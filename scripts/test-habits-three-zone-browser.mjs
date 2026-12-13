@@ -12,7 +12,7 @@ function pass(message){checks.push(message);console.log('PASS '+message);}
 const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url||'/', 'http://127.0.0.1');
-    const pathname=decodeURIComponent(url.pathname==='/ ' ? '/index.html' : (url.pathname==='/'?'/index.html':url.pathname));
+    const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
     const file=path.resolve(ROOT,'.'+pathname);
     if(!file.startsWith(ROOT+path.sep))return res.writeHead(403).end();
     const stat=await fs.stat(file);
@@ -76,7 +76,6 @@ try{
   await root.locator('[data-habit-search]').fill('img src=x');
   assert.equal(await root.locator('[data-habit-select]:visible').count(),1);
   assert.equal(await root.locator('[data-habit-week-row]:visible').count(),1);
-  await root.locator('[data-habit-select="h-water"]').click().catch(()=>{});
   await root.locator('[data-habit-search]').fill('');
   await root.locator('[data-habit-select="h-water"]').first().click();
   assert.equal(await root.locator('[data-habit-detail-name]').innerText(),'Wasser trinken');
