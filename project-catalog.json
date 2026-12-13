@@ -6728,7 +6728,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9456
+      "size": 9638
     },
     {
       "path": "scripts/test-journal-three-zone-browser.mjs",
