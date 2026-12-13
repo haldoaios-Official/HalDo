@@ -209,7 +209,7 @@ Der Nutzer erwartet nicht nur das vorhandene Emblem um `logo.png`, sondern eine 
 
 **Bereits vorhanden:** universelles Welcome v161, kosmische Bewegung v163, Golden-Angel-SVG-Emblem v164, Original `logo.png` im Welcome. Das bestehende Engelmotiv ist eine CSS-/SVG-Inszenierung, keine aus den persönlichen Fotos erzeugte fotorealistische Engel-Ganzkörperfigur.
 
-**Noch offen:** separate fotorealistische Engel-/Ganzkörper-, Android-/Roboter-/Cyborg-Ableitungen,
+**Noch offen:** eigenständige fotorealistische Engel-/Ganzkörper-, Android-, Roboter- und Cyborg-Varianten, vollständiges 3D-Gesichts-/Körper-Rigging, persönliche Stimme, echte Phonem-Lippensynchronisation, vollständige Sprachmatrix und nachgewiesene Welcome-Abdeckung jeder einzelnen A–Z-App.
 
 Die vier persönlichen Referenzansichten sind als weboptimierte WebP-Anzeigederivate unter `assets/avatars/personal/` im öffentlichen Repository vorhanden. Die hochauflösenden Originaldateien bleiben privat und unverändert; jede öffentliche Ableitung ist getrennt, versioniert und mit Freigabe-/Quellenmetadaten dokumentiert.
 
@@ -303,4 +303,4 @@ Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, da
 - Verifizierte persönliche Stimme und vollständige, einzeln getestete Sprachmatrix.
 - Nachweis der tatsächlichen GitHub-Pages-Auslieferung nach jedem Merge; grüne Quellcode-CI allein beweist nicht, dass die lokale Browserauswahl oder der Cache jedes Nutzers aktualisiert ist.
 
-**CI-Nachweis:** Die aktuelle Haupt-Shell besteht die Welcome-Experience-Prüfung in Actions-Lauf [#49086104963](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407763) und den Living-Personal-Photo-Avatar-Lauf [#49086105011](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407737). Diese Läufe bestätigen die geprüften Browserverträge und ersetzen keine gesonderte Prüfung der Live-Pages-Auslieferung und des lokalen Browser-Speicherzustands.
+**CI-Nachweis:** Die aktuelle Haupt-Shell besteht die Welcome-Experience-Prüfung in Actions-Lauf [#49146407763](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407763) und den Living-Personal-Photo-Avatar-Lauf [#49146407737](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407737). Diese Läufe bestätigen die geprüften Browserverträge und ersetzen keine gesonderte Prüfung der Live-Pages-Auslieferung und des lokalen Browser-Speicherzustands.
