@@ -48,21 +48,48 @@
     var overlayTitle = String(meta.title || '').slice(0, 120);
     var titlePosition = meta.titlePosition === 'top' || meta.titlePosition === 'bottom' ? meta.titlePosition : 'center';
     var html = '<div id="' + rootId + '" class="hdvs-root"><style>' +
-      '.hdvs-root{height:100%;overflow:auto;box-sizing:border-box;padding:12px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdvs-root *{box-sizing:border-box}.hdvs-hero{padding:14px;border:1px solid rgba(0,210,240,.25);border-radius:15px;background:linear-gradient(120deg,rgba(0,170,210,.16),rgba(110,75,210,.18));margin-bottom:10px}.hdvs-title{font-size:19px;font-weight:850}.hdvs-sub{font-size:11px;opacity:.72;margin-top:3px}.hdvs-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}.hdvs-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(25,55,85,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer}.hdvs-btn.primary{background:var(--accent,rgba(0,190,220,.22));border-color:var(--accent,#00d5ed)}.hdvs-btn:disabled{opacity:.45;cursor:not-allowed}.hdvs-in{min-width:0;padding:8px 9px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.24);color:inherit}.hdvs-project{width:190px}.hdvs-stage{position:relative;background:#05080e;border:1px solid rgba(120,180,220,.2);border-radius:13px;overflow:hidden;min-height:180px;display:grid;place-items:center}.hdvs-stage video{display:block;width:100%;max-height:420px;aspect-ratio:16/9;object-fit:contain;background:#05080e}.hdvs-overlay{position:absolute;left:5%;right:5%;pointer-events:none;text-align:center;color:#fff;font-size:clamp(18px,3vw,34px);font-weight:850;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;white-space:pre-wrap;overflow-wrap:anywhere}.hdvs-overlay.top{top:8%}.hdvs-overlay.center{top:50%;transform:translateY(-50%)}.hdvs-overlay.bottom{bottom:9%}.hdvs-card{margin-top:10px;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28)}.hdvs-cardhead{font-weight:800;margin-bottom:8px}.hdvs-muted{font-size:11px;opacity:.68}.hdvs-status{min-height:18px;font-size:11px;opacity:.78;margin-top:8px}.hdvs-clip{display:grid;grid-template-columns:minmax(90px,1.3fr) minmax(140px,2fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid rgba(120,180,220,.16);border-radius:9px;background:rgba(0,0,0,.16);margin:6px 0}.hdvs-clip.selected{border-color:var(--accent,#00d5ed);background:rgba(0,170,210,.1)}.hdvs-clipname{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdvs-trim{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.hdvs-trim input{width:68px}.hdvs-mini{padding:5px 8px;font-size:11px}.hdvs-missing{color:#fbbf24;font-size:11px}.hdvs-empty{padding:22px;text-align:center;opacity:.62;border:1px dashed rgba(120,180,220,.25);border-radius:10px}.hdvs-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hdvs-progress{height:6px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden;margin-top:7px}.hdvs-progress>div{height:100%;width:0;background:var(--accent,#00d5ed);transition:width .15s}.hdvs-file{display:none}@media(max-width:680px){.hdvs-clip{grid-template-columns:1fr}.hdvs-grid2{grid-template-columns:1fr}.hdvs-root{padding:8px}.hdvs-project{width:145px}}' +
-      '</style><div class="hdvs-hero"><div class="hdvs-title">🎥 HalDo Video Studio Pro</div><div class="hdvs-sub">Multi-Clip Timeline · Vorschau · Schnitt/Trim · Titel-Overlay · WebM-Export</div>' +
-      '<div class="hdvs-row"><label>Projekt <input class="hdvs-in hdvs-project" id="hdvs-project-name" maxlength="80" value="' + esc(projectName) + '"></label>' +
-      '<button class="hdvs-btn primary" id="hdvs-add">＋ Videos importieren</button><input class="hdvs-file" id="hdvs-files" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" multiple>' +
-      '<button class="hdvs-btn" id="hdvs-save">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open">⬆ Projektdatei öffnen</button><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json"></div>' +
-      '<div class="hdvs-muted" style="margin-top:7px">Videodateien werden lokal im Browser verarbeitet. Für ein exportiertes Projekt müssen die Quelldateien beim nächsten Öffnen erneut importiert werden.</div></div>' +
-      '<div class="hdvs-stage"><video id="hdvs-preview" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
-      '<div class="hdvs-row"><button class="hdvs-btn primary" id="hdvs-play-clip">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop">■ Stop</button><button class="hdvs-btn" id="hdvs-export">🎬 Video exportieren</button></div>' +
-      '<div class="hdvs-progress"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" aria-live="polite">Bereit. Importiere deine Videos, um eine Timeline aufzubauen.</div>' +
-      '<div class="hdvs-card"><div class="hdvs-cardhead">🎞 Timeline und Clip-Schnitt</div><div class="hdvs-muted">Clips auswählen, sortieren und Start-/Endzeit festlegen. Der Filmexport setzt die Clips in dieser Reihenfolge zusammen.</div><div id="hdvs-clips"></div></div>' +
-      '<div class="hdvs-card"><div class="hdvs-cardhead">✨ Titel und Einblendung</div><div class="hdvs-grid2"><label>Titeltext<input class="hdvs-in" id="hdvs-title-text" maxlength="120" style="width:100%" value="' + esc(overlayTitle) + '" placeholder="Dein Titel…"></label>' +
-      '<label>Position<select class="hdvs-in" id="hdvs-title-position" style="width:100%"><option value="top"' + (titlePosition === 'top' ? ' selected' : '') + '>Oben</option><option value="center"' + (titlePosition === 'center' ? ' selected' : '') + '>Mitte</option><option value="bottom"' + (titlePosition === 'bottom' ? ' selected' : '') + '>Unten</option></select></label></div>' +
-      '<div class="hdvs-muted" style="margin-top:7px">Der Titel wird während des gesamten Exports eingeblendet. Die Videodateien bleiben auf deinem Gerät; es wird nichts auf einen Server hochgeladen.</div></div></div>';
+      '.hdvs-root{height:100%;min-height:0;overflow:hidden;box-sizing:border-box;padding:12px;color:var(--text,#eaf4ff);font:13px/1.45 system-ui,sans-serif}.hdvs-root *{box-sizing:border-box}' +
+      '.hdvs-workspace{display:grid;grid-template-columns:minmax(210px,240px) minmax(0,1fr) minmax(240px,280px);grid-template-areas:"library editor inspector";gap:12px;width:100%;height:100%;min-height:0;overflow:hidden}' +
+      '.hdvs-rail{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:auto;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:14px;background:linear-gradient(160deg,rgba(3,18,38,.78),rgba(15,20,45,.62))}' +
+      '.hdvs-library{grid-area:library}.hdvs-inspector{grid-area:inspector}.hdvs-editor{grid-area:editor;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:auto;padding:2px}' +
+      '.hdvs-brand{display:flex;flex-direction:column;gap:4px;padding:2px 2px 12px;border-bottom:1px solid var(--border,rgba(120,180,220,.18))}.hdvs-brand small,.hdvs-kicker{font-size:9px;font-weight:850;letter-spacing:.14em;opacity:.62}.hdvs-title{font-size:16px;font-weight:850}.hdvs-sub{font-size:10px;opacity:.66;line-height:1.45}' +
+      '.hdvs-card{padding:11px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:12px;background:rgba(8,28,50,.28)}.hdvs-cardhead{font-size:11px;font-weight:850;letter-spacing:.06em;margin-bottom:9px}.hdvs-muted{font-size:11px;opacity:.68;line-height:1.5}' +
+      '.hdvs-btn{border:1px solid var(--border,rgba(120,180,220,.25));background:rgba(25,55,85,.55);color:inherit;border-radius:9px;padding:8px 11px;cursor:pointer;font:inherit}.hdvs-btn.primary{background:var(--accent,rgba(0,190,220,.22));border-color:var(--accent,#00d5ed)}.hdvs-btn:disabled{opacity:.42;cursor:not-allowed}.hdvs-btn:focus-visible,.hdvs-in:focus-visible,.hdvs-clip-select:focus-visible{outline:2px solid var(--accent,#00d5ed);outline-offset:2px}.hdvs-in{width:100%;min-width:0;padding:8px 9px;border-radius:8px;border:1px solid var(--border,rgba(120,180,220,.3));background:rgba(0,0,0,.24);color:inherit;font:inherit}.hdvs-project{margin-top:5px}.hdvs-file{display:none}.hdvs-control-stack{display:flex;flex-direction:column;gap:8px}.hdvs-control-row{display:flex;gap:7px;flex-wrap:wrap}.hdvs-control-row>.hdvs-btn{flex:1;min-width:0}' +
+      '.hdvs-stage{position:relative;width:100%;background:#05080e;border:1px solid rgba(120,180,220,.2);border-radius:13px;overflow:hidden;min-height:180px;display:grid;place-items:center}.hdvs-stage video{display:block;width:100%;max-height:460px;aspect-ratio:16/9;object-fit:contain;background:#05080e}.hdvs-overlay{position:absolute;left:5%;right:5%;pointer-events:none;text-align:center;color:#fff;font-size:clamp(18px,3vw,34px);font-weight:850;line-height:1.15;text-shadow:0 2px 6px #000,0 0 16px #000;white-space:pre-wrap;overflow-wrap:anywhere}.hdvs-overlay.top{top:8%}.hdvs-overlay.center{top:50%;transform:translateY(-50%)}.hdvs-overlay.bottom{bottom:9%}' +
+      '.hdvs-transport{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.hdvs-transport .hdvs-btn{flex:1;min-width:95px}.hdvs-progress{height:6px;background:rgba(255,255,255,.1);border-radius:8px;overflow:hidden}.hdvs-progress>div{height:100%;width:0;background:var(--accent,#00d5ed);transition:width .15s}.hdvs-status{min-height:18px;font-size:11px;opacity:.78;margin-top:-3px}' +
+      '.hdvs-timeline{min-height:130px;padding:12px;border:1px solid var(--border,rgba(120,180,220,.2));border-radius:13px;background:rgba(8,28,50,.24)}.hdvs-timeline-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.hdvs-clip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px;border:1px solid rgba(120,180,220,.16);border-radius:9px;background:rgba(0,0,0,.16);margin:6px 0}.hdvs-clip.selected{border-color:var(--accent,#00d5ed);background:rgba(0,170,210,.1)}.hdvs-clip-select{display:flex;flex-direction:column;gap:3px;min-width:0;padding:3px;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}.hdvs-clipname{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdvs-clip-actions{display:flex;gap:5px;align-items:center}.hdvs-mini{padding:5px 8px;font-size:11px}.hdvs-missing{color:#fbbf24;font-size:11px}.hdvs-empty{padding:22px;text-align:center;opacity:.62;border:1px dashed rgba(120,180,220,.25);border-radius:10px}' +
+      '.hdvs-inspector-field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.hdvs-inspector-field>span{font-size:10px;font-weight:750;opacity:.68}.hdvs-inspector-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hdvs-inspector-note{padding:9px;border:1px solid rgba(120,180,220,.15);border-radius:9px;background:rgba(0,0,0,.13);font-size:11px;line-height:1.5}.hdvs-inspector-empty{padding:14px;text-align:center;border:1px dashed rgba(120,180,220,.2);border-radius:10px;opacity:.68;font-size:11px}.hdvs-status[aria-live]{overflow-wrap:anywhere}' +
+      '@media(max-width:980px){.hdvs-workspace{grid-template-columns:minmax(200px,230px) minmax(0,1fr);grid-template-areas:"library editor" "inspector inspector";grid-template-rows:minmax(0,1fr) auto;overflow:auto}.hdvs-inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.hdvs-inspector .hdvs-cardhead:first-child{grid-column:1/-1}.hdvs-editor{overflow:visible}}' +
+      '@media(max-width:680px){.hdvs-root{height:auto;min-height:100%;overflow:visible;padding:8px}.hdvs-workspace{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"library" "editor" "inspector";grid-template-rows:auto auto auto;overflow:visible}.hdvs-rail{overflow:visible}.hdvs-editor{overflow:visible}.hdvs-stage video{max-height:300px}.hdvs-inspector{display:flex}.hdvs-transport .hdvs-btn{min-width:calc(50% - 6px)}.hdvs-clip{grid-template-columns:minmax(0,1fr) auto}.hdvs-clip-actions{flex-wrap:wrap;justify-content:flex-end}}' +
+      '</style>' +
+      '<div class="hdvs-workspace" data-hdvs-workspace>' +
+        '<aside class="hdvs-rail hdvs-library" data-hdvs-area="library" aria-label="Projekt und Medienbibliothek">' +
+          '<div class="hdvs-brand"><small>HALDO CREATIVE</small><div class="hdvs-title">🎥 Video Studio Pro</div><div class="hdvs-sub">Projekt, Medienquellen und Clipzugriff</div></div>' +
+          '<section class="hdvs-card"><div class="hdvs-cardhead">PROJEKT</div>' +
+            '<label class="hdvs-inspector-field"><span>Projektname</span><input class="hdvs-in hdvs-project" id="hdvs-project-name" maxlength="80" value="' + esc(projectName) + '"></label>' +
+            '<div class="hdvs-control-stack"><button class="hdvs-btn primary" id="hdvs-add" type="button">＋ Videos importieren</button>' +
+            '<button class="hdvs-btn" id="hdvs-save" type="button">⬇ Projektdatei sichern</button><button class="hdvs-btn" id="hdvs-open" type="button">⬆ Projektdatei öffnen</button></div>' +
+            '<input class="hdvs-file" id="hdvs-files" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" multiple><input class="hdvs-file" id="hdvs-project-file" type="file" accept=".json,application/json">' +
+          '</section>' +
+          '<section class="hdvs-card"><div class="hdvs-cardhead">MEDIENQUELLEN</div><div class="hdvs-muted">Videodateien werden lokal im Browser verarbeitet. Ein Projekt-JSON enthält keine Videodateien. Beim nächsten Öffnen importierst du die Originalquellen erneut; vorhandene Clipnamen werden zugeordnet.</div></section>' +
+        '</aside>' +
+        '<main class="hdvs-editor" data-hdvs-area="editor" aria-label="Videomonitor und Clip-Timeline">' +
+          '<div class="hdvs-stage"><video id="hdvs-preview" controls playsinline preload="metadata"></video><div id="hdvs-overlay" class="hdvs-overlay ' + titlePosition + '">' + esc(overlayTitle) + '</div></div>' +
+          '<div class="hdvs-transport" aria-label="Videotransport"><button class="hdvs-btn primary" id="hdvs-play-clip" type="button">▶ Clip abspielen</button><button class="hdvs-btn" id="hdvs-play-all" type="button">▶ Filmvorschau</button><button class="hdvs-btn" id="hdvs-stop" type="button">■ Stop</button><button class="hdvs-btn" id="hdvs-export" type="button">🎬 Video exportieren</button></div>' +
+          '<div class="hdvs-progress"><div id="hdvs-progress-fill"></div></div><div class="hdvs-status" id="hdvs-status" aria-live="polite">Bereit. Importiere links deine Videos, um eine Timeline aufzubauen.</div>' +
+          '<section class="hdvs-timeline"><div class="hdvs-timeline-head"><div class="hdvs-cardhead">CLIP-TIMELINE</div><span class="hdvs-muted">Reihenfolge und Auswahl</span></div><div id="hdvs-clips"></div></section>' +
+        '</main>' +
+        '<aside class="hdvs-rail hdvs-inspector" data-hdvs-area="inspector" aria-label="Clip-Eigenschaften und Titel">' +
+          '<section class="hdvs-card"><div class="hdvs-cardhead">AUSGEWÄHLTER CLIP</div><div id="hdvs-clip-inspector"><div class="hdvs-inspector-empty">Wähle einen Clip in der Timeline aus.</div></div></section>' +
+          '<section class="hdvs-card"><div class="hdvs-cardhead">TITEL & EINBLENDUNG</div>' +
+            '<label class="hdvs-inspector-field"><span>Titeltext</span><input class="hdvs-in" id="hdvs-title-text" maxlength="120" value="' + esc(overlayTitle) + '" placeholder="Dein Titel…"></label>' +
+            '<label class="hdvs-inspector-field"><span>Position im Bild</span><select class="hdvs-in" id="hdvs-title-position"><option value="top"' + (titlePosition === 'top' ? ' selected' : '') + '>Oben</option><option value="center"' + (titlePosition === 'center' ? ' selected' : '') + '>Mitte</option><option value="bottom"' + (titlePosition === 'bottom' ? ' selected' : '') + '>Unten</option></select></label>' +
+            '<div class="hdvs-muted">Der Titel wird während des gesamten Exports eingeblendet. Es werden keine Videos auf einen Server hochgeladen.</div>' +
+          '</section>' +
+        '</aside>' +
+      '</div></div>';
 
-    H.Win.open('🎥 HalDo Video Studio Pro', html, {w: 1000, h: 800});
+    H.Win.open('🎥 HalDo Video Studio Pro', html, {w: 1280, h: 840});
     window.setTimeout(function () {
       var root = document.getElementById(rootId);
       if (!root) return;
@@ -71,6 +98,7 @@
       var overlay = root.querySelector('#hdvs-overlay');
       var status = root.querySelector('#hdvs-status');
       var clipsNode = root.querySelector('#hdvs-clips');
+      var inspectorNode = root.querySelector('#hdvs-clip-inspector');
       var progress = root.querySelector('#hdvs-progress-fill');
       var clips = [];
       var selectedId = null;
@@ -108,22 +136,40 @@
         if (metadataSaveError) say('Projektinformationen konnten nicht dauerhaft gespeichert werden.');
         else if (previousSaveError) say('Metadaten-Speicherung wiederhergestellt.');
       }
+      function renderInspector() {
+        if (!inspectorNode) return;
+        var clip = selectedClip();
+        if (!clip) {
+          inspectorNode.innerHTML = '<div class="hdvs-inspector-empty">Noch kein Clip ausgewählt. Importiere links ein Video und wähle es in der Timeline aus.</div>';
+          return;
+        }
+        var missing = !!clip.missing || !clip.url;
+        inspectorNode.innerHTML = '<div class="hdvs-inspector-note"><strong>' + esc(clip.name) + '</strong><br>' +
+          (missing ? '<span class="hdvs-missing">Quelldatei erneut importieren</span>' : 'Quelldatei geladen · ' + Number(clip.duration || 0).toFixed(2) + ' Sekunden') + '</div>' +
+          '<div class="hdvs-inspector-pair">' +
+            '<label class="hdvs-inspector-field"><span>Start (Sek.)</span><input class="hdvs-in" data-inspector-trim="start" data-id="' + esc(clip.id) + '" type="number" min="0" max="' + Number(clip.duration || 0).toFixed(2) + '" step="0.1" value="' + Number(clip.start || 0).toFixed(2) + '"' + (missing ? ' disabled' : '') + '></label>' +
+            '<label class="hdvs-inspector-field"><span>Ende (Sek.)</span><input class="hdvs-in" data-inspector-trim="end" data-id="' + esc(clip.id) + '" type="number" min="0" max="' + Number(clip.duration || 0).toFixed(2) + '" step="0.1" value="' + Number(clip.end || 0).toFixed(2) + '"' + (missing ? ' disabled' : '') + '></label>' +
+          '</div>' +
+          '<div class="hdvs-muted">Die Schnittmarken gelten für die Vorschau und den exportierten Clip.</div>';
+      }
       function renderClips() {
         if (!clips.length) {
-          clipsNode.innerHTML = '<div class="hdvs-empty">Noch keine Clips. Über „Videos importieren“ kannst du MP4-, WebM- und andere Browser-kompatible Videodateien hinzufügen.</div>';
+          clipsNode.innerHTML = '<div class="hdvs-empty">Noch keine Clips. Über „Videos importieren“ links kannst du MP4-, WebM- und andere Browser-kompatible Videodateien hinzufügen.</div>';
+          renderInspector();
           return;
         }
         var out = '';
         clips.forEach(function (c, i) {
           var active = c.id === selectedId;
           var missing = !!c.missing || !c.url;
-          out += '<div class="hdvs-clip' + (active ? ' selected' : '') + '" data-clip-id="' + esc(c.id) + '">' +
-            '<div><div class="hdvs-clipname">' + (i + 1) + '. ' + esc(c.name) + '</div><div class="hdvs-muted">' + (missing ? '<span class="hdvs-missing">Quelldatei erneut importieren</span>' : (Number(c.duration || 0).toFixed(2) + ' s')) + '</div></div>' +
-            '<div class="hdvs-trim"><label class="hdvs-muted">Start <input class="hdvs-in" data-trim="start" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.start || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label>' +
-            '<label class="hdvs-muted">Ende <input class="hdvs-in" data-trim="end" data-id="' + esc(c.id) + '" type="number" min="0" step="0.1" value="' + Number(c.end || 0).toFixed(1) + '"' + (missing ? ' disabled' : '') + '></label></div>' +
-            '<div class="hdvs-row" style="margin:0;justify-content:flex-end"><button class="hdvs-btn hdvs-mini" data-action="up" data-id="' + esc(c.id) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="hdvs-btn hdvs-mini" data-action="down" data-id="' + esc(c.id) + '"' + (i === clips.length - 1 ? ' disabled' : '') + '>↓</button><button class="hdvs-btn hdvs-mini" data-action="remove" data-id="' + esc(c.id) + '">Entfernen</button></div></div>';
+          out += '<article class="hdvs-clip' + (active ? ' selected' : '') + '" data-clip-id="' + esc(c.id) + '">' +
+            '<button type="button" class="hdvs-clip-select" data-clip-select="' + esc(c.id) + '" aria-pressed="' + String(active) + '">' +
+              '<strong class="hdvs-clipname">' + (i + 1) + '. ' + esc(c.name) + '</strong><span class="hdvs-muted">' + (missing ? '<span class="hdvs-missing">Quelldatei erneut importieren</span>' : (Number(c.duration || 0).toFixed(2) + ' s')) + '</span>' +
+            '</button>' +
+            '<div class="hdvs-clip-actions"><button type="button" class="hdvs-btn hdvs-mini" data-action="up" data-id="' + esc(c.id) + '" aria-label="Clip nach oben verschieben"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="hdvs-btn hdvs-mini" data-action="down" data-id="' + esc(c.id) + '" aria-label="Clip nach unten verschieben"' + (i === clips.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" class="hdvs-btn hdvs-mini" data-action="remove" data-id="' + esc(c.id) + '">Entfernen</button></div></article>';
         });
         clipsNode.innerHTML = out;
+        renderInspector();
       }
       function getClipById(id) { return clips.find(function (c) { return c.id === id; }); }
       function probeFile(file, existing) {
@@ -526,11 +572,11 @@
           }
         }
       });
-      clipsNode.addEventListener('change', function (e) {
-        var field = e.target.dataset.trim;
+      inspectorNode.addEventListener('change', function (e) {
+        var field = e.target.dataset.inspectorTrim;
         if (!field) return;
         var c = getClipById(e.target.dataset.id);
-        if (!c) return;
+        if (!c || c.missing) return;
         var v = Math.max(0, Number(e.target.value) || 0);
         if (field === 'start') c.start = clamp(v, 0, Math.max(0, c.end - 0.1));
         else c.end = clamp(v, c.start + 0.1, c.duration);
