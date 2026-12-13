@@ -127,7 +127,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1193
+      "size": 1267
     },
     {
       "path": ".github/workflows/validate-media-studios.yml",
@@ -1597,7 +1597,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 7655
+      "size": 12709
     },
     {
       "path": "js/HeadTTS-main.zip",
@@ -6224,7 +6224,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14928
+      "size": 18574
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
@@ -6322,7 +6322,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10618
+      "size": 11557
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
