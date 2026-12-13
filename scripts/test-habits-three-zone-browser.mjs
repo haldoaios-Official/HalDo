@@ -74,7 +74,7 @@ try{
   pass('Habits desktop uses left navigation, central weekly tracking and right details; stored text cannot execute HTML.');
 
   await root.locator('[data-habit-check="h-xss"][data-date="'+today+'"]').click();
-  saved=await page.evaluate(()=>window.HalDo.Habits.all());
+  let saved=await page.evaluate(()=>window.HalDo.Habits.all());
   assert.equal(saved.find(item=>item.id==='h-xss').checks[today],true,'Legacy records without a checks map must initialize safely.');
   pass('Legacy habits without a checks map are upgraded in place when the first day is checked.');
 
@@ -88,7 +88,7 @@ try{
 
   const todayButton=root.locator('[data-habit-check="h-water"][data-date="'+today+'"]');
   await todayButton.click();
-  let saved=await page.evaluate(()=>window.HalDo.Habits.all());
+  saved=await page.evaluate(()=>window.HalDo.Habits.all());
   assert.equal(saved.find(item=>item.id==='h-water').checks[today],false);
   await root.locator('[data-habit-today]').click();
   saved=await page.evaluate(()=>window.HalDo.Habits.all());
