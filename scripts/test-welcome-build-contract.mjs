@@ -43,6 +43,14 @@ assert.match(welcome, /var welcomePhoto=H\.PersonalPhotoLibrary&&typeof H\.Perso
   'Welcome must read the locally selected personal photo');
 assert.match(welcome, /data-personal-photo src="'\+esc\(welcomePhoto\.src\)/,
   'Welcome must render the selected personal photo, not a hardcoded logo image');
+assert.match(welcome, /function photoChoiceMarkup\(\)/,
+  'Welcome must render a direct four-photo personal selection strip');
+assert.match(welcome, /data-personal-photo-choice=/,
+  'Welcome photo options must be exposed as accessible, interactive controls');
+assert.match(welcome, /H\.PersonalPhotoLibrary\.select\(choice\.getAttribute\('data-personal-photo-choice'\)\)/,
+  'Welcome photo selection must use the shared local photo library');
+assert.match(welcome, /Tawûsî Melek · goldenes Licht und Frieden/,
+  'The welcome must include the explicitly requested Tawûsî Melek greeting');
 assert.match(welcome, /setAttribute\('aria-modal','true'\)/,
   'The welcome overlay must retain modal semantics');
 assert.match(html, /prefers-reduced-motion:reduce/,
