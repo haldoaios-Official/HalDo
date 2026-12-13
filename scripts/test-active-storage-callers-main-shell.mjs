@@ -237,7 +237,7 @@ try {
   await calendarForm.locator('button[type="submit"]').click();
   await waitStorageError();
   assert.equal(await calendarForm.locator('[name="title"]').inputValue(), calendarTitle,
-    'The failed Calendar write must retain the user's event draft.');
+    'The failed Calendar write must retain the event draft.');
   assert.equal(await page.evaluate(() => window.HalDo.KalenderPro.all().length), 0);
   await clearToasts();
   await restoreStorage();
