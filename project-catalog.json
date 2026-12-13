@@ -127,7 +127,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1230
+      "size": 1267
     },
     {
       "path": ".github/workflows/validate-media-studios.yml",
@@ -6315,7 +6315,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11453
+      "size": 11557
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
