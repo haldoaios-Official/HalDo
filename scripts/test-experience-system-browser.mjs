@@ -114,6 +114,7 @@ try{
   assert.equal(await panel.locator('[data-haldo-style-choice]').count(),7);
   assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
   assert.equal(await panel.locator('[data-haldo-window-dock-choice]').count(),3);
+  assert.equal(await panel.locator('[data-haldo-window-rail-choice]').count(),2);
   const studioLayout=await page.locator('#haldo-display-panel').evaluate(node=>{
     const grid=node.querySelector('.hde-grid');
     const card=node.querySelector('.hde-style');
@@ -213,6 +214,21 @@ try{
     const animations=node.getAnimations().filter(animation=>animation.playState==='running');
     await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
   });
+  assert.equal(await win.getAttribute('data-haldo-window-rail'),'left','New app windows must default to the requested left-side control rail.');
+  const initialRailLayout=await win.evaluate(node=>{
+    const header=node.querySelector('.win-header-pro');
+    const body=node.querySelector('.win-body-pro');
+    return {display:getComputedStyle(node).display,columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,headerColumn:getComputedStyle(header).gridColumnStart,bodyColumn:getComputedStyle(body).gridColumnStart,headerDirection:getComputedStyle(header).flexDirection,titleWritingMode:getComputedStyle(header.querySelector('.win-title-pro')).writingMode,headerWidth:Math.round(header.getBoundingClientRect().width),bodyWidth:Math.round(body.getBoundingClientRect().width)};
+  });
+  assert.equal(initialRailLayout.display,'grid');
+  assert.equal(initialRailLayout.columns,2);
+  assert.equal(initialRailLayout.headerColumn,'1');
+  assert.equal(initialRailLayout.bodyColumn,'2');
+  assert.equal(initialRailLayout.headerDirection,'column');
+  assert.equal(initialRailLayout.titleWritingMode,'vertical-rl');
+  assert.ok(initialRailLayout.bodyWidth>500,'The body must retain the broad content area beside its control rail: '+JSON.stringify(initialRailLayout));
+  pass('Neue App-Fenster zeigen Titel und Fensterbedienung in einer vertikalen Seitenleiste links; oben und unten bleibt der Inhaltsbereich frei.');
+
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
 
@@ -222,26 +238,31 @@ try{
   await appSettingsButton.click();
   const appPanel=win.locator('[data-hde-app-settings-panel]');
   await appPanel.waitFor({state:'visible'});
-  assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),4);
+  assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),5);
   const appKey=await win.getAttribute('data-haldo-app-key');
   assert.equal(appKey,'window:experience-layout-test');
   await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
   await appPanel.locator('[data-hde-app-setting="density"]').selectOption('comfortable');
   await appPanel.locator('[data-hde-app-setting="windowFill"]').selectOption('focus');
+  await appPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('right');
+  assert.equal(await win.getAttribute('data-haldo-window-rail'),'right');
+  await appPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('left');
+  assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
   const appDisplayState=await win.evaluate(node=>({
     appStyle:node.dataset.haldoAppStyle||null,
     appDensity:node.dataset.haldoAppDensity||null,
     appWindowFill:node.dataset.haldoAppWindowFill||null,
+    appWindowRail:node.dataset.haldoAppWindowRail||null,
     accent:getComputedStyle(node).getPropertyValue('--haldo-style-accent').trim(),
     bodyPadding:getComputedStyle(node.querySelector('.win-body,.win-body-pro')).paddingTop,
     globalStyle:document.body.dataset.haldoStyle
   }));
   assert.deepEqual(appDisplayState,{
-    appStyle:'gold',appDensity:'comfortable',appWindowFill:'focus',
+    appStyle:'gold',appDensity:'comfortable',appWindowFill:'focus',appWindowRail:'left',
     accent:'#f4d28a',bodyPadding:'18px',globalStyle:'cosmos'
   });
   const persistedAppOverride=await page.evaluate(key=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).appOverrides[key],appKey);
-  assert.deepEqual(persistedAppOverride,{style:'gold',density:'comfortable',windowFill:'focus'});
+  assert.deepEqual(persistedAppOverride,{style:'gold',density:'comfortable',windowFill:'focus',windowRail:'left'});
   const otherWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Isolation Test','<div>Andere App</div>',{w:520,h:420}));
   const otherWindow=page.locator('#'+otherWindowId);
   await otherWindow.waitFor({state:'visible'});
@@ -266,6 +287,19 @@ try{
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('right')),true);
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'right');
   await settleWindowAnimations(otherWindow);
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowRail('right')),true);
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-rail'),'right');
+  assert.equal(await otherWindow.getAttribute('data-haldo-window-rail'),'right');
+  const globalRightRail=await otherWindow.evaluate(node=>({columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,headerColumn:getComputedStyle(node.querySelector('.win-header-pro')).gridColumnStart,bodyColumn:getComputedStyle(node.querySelector('.win-body-pro')).gridColumnStart}));
+  assert.deepEqual(globalRightRail,{columns:2,headerColumn:'2',bodyColumn:'1'});
+  await page.evaluate(()=>window.HalDo.Experience.open());
+  await panel.waitFor({state:'visible'});
+  await panel.locator('[data-haldo-window-rail-choice="left"]').click();
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-rail'),'left');
+  assert.equal(await otherWindow.getAttribute('data-haldo-window-rail'),'left');
+  assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowRail('top')),false);
+  assert.equal(await page.locator('body').getAttribute('data-haldo-window-rail'),'left');
+  await panel.locator('[data-haldo-display-close]').click();
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('top')),false,
     'Docking is limited to floating/left/right; top docking must not be introduced.');
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('bottom')),false,
@@ -298,7 +332,7 @@ try{
   assert.equal(await otherWindow.getAttribute('data-haldo-window-dock'),'right',
     'An app-specific left dock must not change another app inherited from the global right dock.');
   const persistedDockOverride=await page.evaluate(key=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).appOverrides[key],appKey);
-  assert.deepEqual(persistedDockOverride,{style:'gold',density:'comfortable',windowFill:'focus',windowDock:'left'});
+  assert.deepEqual(persistedDockOverride,{style:'gold',density:'comfortable',windowFill:'focus',windowDock:'left',windowRail:'left'});
   assert.equal(await reopenedWindow.getAttribute('data-haldo-dock-active'),'left',
     'Reopening the same app must restore its saved dock position.');
   pass('App-Fenster können unabhängig links oder rechts andocken; globale Vorgabe, App-Override und Wiederöffnung bleiben getrennt gespeichert.');
@@ -321,6 +355,9 @@ try{
   assert.equal(legacyRight.key,'legacy-window-dock-fixture');
   assert.equal(legacyRight.dock,'right');
   assert.equal(legacyRight.active,'right');
+  assert.equal(await legacyWindow.getAttribute('data-haldo-window-rail'),'left');
+  const legacyRail=await legacyWindow.evaluate(node=>({display:getComputedStyle(node).display,headerColumn:getComputedStyle(node.querySelector('.win-header')).gridColumnStart,bodyColumn:getComputedStyle(node.querySelector('.win-body')).gridColumnStart}));
+  assert.deepEqual(legacyRail,{display:'grid',headerColumn:'1',bodyColumn:'2'},'The shared side rail must also structure legacy .window elements.');
   assert.ok(legacyRight.rect.right>=legacyRight.layerRight-10,'The shared dock engine must also dock legacy .window elements: '+JSON.stringify(legacyRight));
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setAppSettings('legacy-window-dock-fixture',{windowDock:'left'})),true);
   const legacyLeft=await legacyWindow.evaluate(node=>({dock:node.dataset.haldoWindowDock,active:node.dataset.haldoDockActive,left:node.getBoundingClientRect().left,sidebarRight:document.getElementById('sidebar').getBoundingClientRect().right}));
@@ -340,8 +377,10 @@ try{
   assert.equal(await win.getAttribute('data-haldo-app-window-fill'),null);
   assert.equal(await win.getAttribute('data-haldo-app-window-dock'),null);
   assert.equal(await win.getAttribute('data-haldo-window-dock'),'right');
+  assert.equal(await win.getAttribute('data-haldo-app-window-rail'),null);
+  assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
   assert.deepEqual(await page.evaluate(key=>window.HalDo.Experience.getAppSettings(key),appKey),{
-    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global'
+    appId:appKey,style:'global',density:'global',windowFill:'global',windowDock:'global',windowRail:'global'
   });
   await appPanel.locator('[data-hde-app-close]').click();
   pass('App-spezifische Einstellungen lassen sich zurücksetzen; das Fenster fällt danach sauber auf den Systemstandard zurück.');
@@ -635,14 +674,35 @@ try{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom};};
     return {nav:rect('[data-chat-area="navigation"]'),center:rect('[data-chat-area="conversation"]'),context:rect('[data-chat-area="context"]')};
   });
-  assert.ok(tabletChatLayout.nav.width>=150&&tabletChatLayout.center.width>=300&&tabletChatLayout.context.width>=175,
-    'At a 900px viewport, Chat Pro must keep useful left, center and right workspace widths: '+JSON.stringify(tabletChatLayout));
+  assert.ok(tabletChatLayout.nav.width>=120&&tabletChatLayout.center.width>=300&&tabletChatLayout.context.width>=130,
+    'At a 900px viewport, Chat Pro must keep compact but usable left/right rails and at least 300px for the central conversation: '+JSON.stringify(tabletChatLayout));
   assert.ok(tabletChatLayout.nav.right<=tabletChatLayout.center.left+2&&tabletChatLayout.center.right<=tabletChatLayout.context.left+2,
     'At a 900px viewport, context must remain on the right rather than becoming a bottom row: '+JSON.stringify(tabletChatLayout));
   pass('Auch bei 900 px bleiben Unterhaltungen links, der Chat in der Mitte und Datenschutz rechts.');
 
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>window.innerWidth===390&&document.documentElement.clientWidth===390,null,{timeout:5000});
+  /* Let the registered resize/visualViewport listeners perform their normal reflow.
+     Measure the result afterward instead of waiting only for an expected geometry;
+     the assertion below retains the actual bounds in its failure message. */
+  await page.waitForTimeout(160);
   await settleWindowAnimations(chatProWindow);
+  const mobileWindowBounds=await chatProWindow.evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    const layer=document.getElementById('winLayer').getBoundingClientRect();
+    return {
+      left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),
+      viewport:document.documentElement.clientWidth,innerWidth:window.innerWidth,
+      rail:node.dataset.haldoWindowRail||null,layerLeft:Math.round(layer.left),layerWidth:Math.round(layer.width),
+      inlineLeft:node.style.left,inlineWidth:node.style.width
+    };
+  });
+  assert.equal(mobileWindowBounds.left,0,'A rail-equipped phone window must reflow to the left viewport edge after resize: '+JSON.stringify(mobileWindowBounds));
+  assert.ok(mobileWindowBounds.right<=mobileWindowBounds.viewport+1&&mobileWindowBounds.width>=mobileWindowBounds.viewport-1,
+    'The phone window must use the full viewport without horizontal clipping: '+JSON.stringify(mobileWindowBounds));
+  const mobileRail=await chatProWindow.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
+  assert.equal(mobileRail.header,54,'The side rail must compact on phone widths.');
+  assert.ok(mobileRail.body>=300,'The mobile app must retain a usable content column: '+JSON.stringify(mobileRail));
   const mobileChatLayout=await chatProShell.evaluate(node=>{
     const rect=selector=>{
       const r=node.querySelector(selector).getBoundingClientRect();
@@ -655,8 +715,8 @@ try{
       viewport:document.documentElement.clientWidth
     };
   });
-  assert.ok(mobileChatLayout.nav.width>=340&&mobileChatLayout.center.width>=340&&mobileChatLayout.context.width>=340,
-    'Mobile Chat Pro zones must use the available full width rather than compress into three narrow columns: '+JSON.stringify(mobileChatLayout));
+  assert.ok(mobileChatLayout.nav.width>=300&&mobileChatLayout.center.width>=300&&mobileChatLayout.context.width>=300,
+    'Mobile Chat Pro zones must use the full width remaining beside the compact side rail, not compress into three columns: '+JSON.stringify(mobileChatLayout));
   assert.ok(mobileChatLayout.nav.bottom<=mobileChatLayout.center.top+3,
     'On mobile, chat navigation must stack before the conversation: '+JSON.stringify(mobileChatLayout));
   assert.ok(mobileChatLayout.center.bottom<=mobileChatLayout.context.top+3,

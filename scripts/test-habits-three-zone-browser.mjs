@@ -122,6 +122,14 @@ try{
   await page.evaluate(()=>window.HalDo.Habits.open());
   root=page.locator('.hbh-root').last();
   await root.locator('[data-habits-workspace]').waitFor({state:'visible',timeout:10000});
+  // The shared window uses a spring-like entrance animation that briefly overshoots
+  // its final size. Measure the viewport fit only after the actual window geometry settles.
+  await root.locator('[data-habits-workspace]').evaluate(async node=>{
+    const win=node.closest('.win-pro');
+    if(!win)return;
+    const animations=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await root.locator('[data-habits-workspace]').evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     const win=node.closest('.win-pro');

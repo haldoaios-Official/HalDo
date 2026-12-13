@@ -30,6 +30,14 @@ Die seitlich angedockten Fenster nutzen die verfügbare Arbeitshöhe und ungefä
 
 Die globale Auswahl befindet sich im **Display & Design Studio → Fensterpositionen**. Zusätzlich besitzt jedes App-Fenster unter **⚙ Darstellung dieser App anpassen** eine eigene Auswahl für Systemstandard, frei schwebend, linker Rand oder rechter Rand. Ein App-Override betrifft nur diese App; andere Fenster behalten ihre Auswahl oder erben die globale Vorgabe. Die Auswahl wird gemeinsam mit den übrigen Experience-Einstellungen lokal unter `haldo_experience_system_v1` gespeichert.
 
+## Seitliche Fensterbedienung statt oberer/unterer Fensterleiste
+
+Alle neuen und bestehenden `.window`- und `.win-pro`-Fenster erhalten eine vertikale Bedienleiste innerhalb des Fensters. Standardmäßig liegt sie links; im Display & Design Studio lässt sich die Leiste rechts platzieren. App-Titel, Minimieren, Maximieren/Wiederherstellen, App-Darstellung, Sprachwerkzeuge und Schließen bleiben in dieser seitlichen Zone. Der eigentliche App-Inhalt belegt die zweite Grid-Spalte und erhält die verbleibende Breite. Innerhalb des Fensters ist keine separate obere oder untere Bedienzeile mehr vorgesehen.
+
+Die Position ist global und pro App überschreibbar. Ein App-Override betrifft nur das betreffende Fenster; „Systemstandard übernehmen“ stellt den globalen Wert wieder her. Auf kleinen Displays wird die Rail auf 54 px verkleinert. Rail-Fenster wechseln beim Viewport-Resize in einen vollbreiten, links bündigen Arbeitsbereich zwischen den bestehenden Systemleisten; die App-Inhalte erhalten die gesamte verbleibende Breite und werden horizontal nicht abgeschnitten. Die Fenster-Resize-Griffe, Fokusverwaltung, Drag-Bedienung, Maximierung, Voice-Hub und vorhandene App-Inhalte bleiben in derselben zentralen Engine erhalten. Die äußeren HalDo-Systemleisten sind in diesem Schritt unverändert und werden nicht mit den Fensterleisten verwechselt.
+
+Die Gestaltung folgt adaptiven Seitennavigationsmustern: Apple empfiehlt konfigurierbare, bei Platzmangel verberg- oder anpassbare Sidebars und eine flache Hierarchie; Android empfiehlt Navigation Rails auf großen Fenstern statt einer durchgehend unteren Navigation. HalDo setzt diese Prinzipien auf die Fensterbedienung um, nicht als zusätzliche, doppelte App-Navigation.
+
 ## Mehr nutzbare Bildschirmfläche
 
 Die Leisten können zwischen **Kompakt** und **Komfort** umgeschaltet werden. Kompakt verwendet 52 px für die obere Kernleiste und 58 px für die untere Kernleiste; die Safe-Area des Geräts wird zusätzlich berücksichtigt. Komfort verwendet 56 px und 66 px.
@@ -64,8 +72,9 @@ Für jedes App-Fenster lassen sich unabhängig voneinander wählen:
 - **Abstände und Dichte:** Systemstandard, Kompakt oder Komfortabel.
 - **Fenstergröße:** Systemstandard, Großes Arbeitsfenster, Ausgewogen oder Maximaler Arbeitsbereich.
 - **Fensterposition:** Systemstandard, frei schwebend, linker Rand oder rechter Rand.
+- **Fensterleiste:** Systemstandard, linke Seitenleiste oder rechte Seitenleiste innerhalb des Fensters.
 
-Die Werte werden im bestehenden Schlüssel `haldo_experience_system_v1` lokal unter `appOverrides` gespeichert. Vorrangig wird die App-ID aus dem Fenster bzw. der vorhandenen Registry verwendet. Bei Fenstern ohne explizite App-ID dient der normalisierte Fenstertitel als stabiler Ersatzschlüssel. Öffnet der Nutzer dieselbe App erneut, wird deren gespeicherte Auswahl wieder angewendet. Andere App-Fenster bleiben unverändert.
+Die Werte werden im bestehenden Schlüssel `haldo_experience_system_v1` lokal unter `appOverrides` gespeichert. `windowRail` steuert dabei die seitliche Bedienleiste; die Fensterposition `windowDock` bleibt davon getrennt. Vorrangig wird die App-ID aus dem Fenster bzw. der vorhandenen Registry verwendet. Bei Fenstern ohne explizite App-ID dient der normalisierte Fenstertitel als stabiler Ersatzschlüssel. Öffnet der Nutzer dieselbe App erneut, wird deren gespeicherte Auswahl wieder angewendet. Andere App-Fenster bleiben unverändert.
 
 **Systemstandard übernehmen** entfernt nur den jeweiligen App-Override und lässt diese Einstellung wieder vom globalen Display Studio erben. **Zurücksetzen** entfernt alle vier Overrides der ausgewählten App. Ein fehlgeschlagener Speichervorgang wird gemeldet; die vorherige Auswahl bleibt aktiv.
 

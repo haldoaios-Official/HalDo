@@ -131,6 +131,14 @@ try{
   await page.evaluate(()=>window.HalDo.CarKITT.open());
   const mobileShell=page.locator('.hkitt-shell').last();
   await mobileShell.waitFor({state:'visible',timeout:15000});
+  // Wait for the shared window's entrance animation before measuring transformed
+  // rectangles. Otherwise the opening scale(.9) is mistaken for a 10% layout gap.
+  await mobileShell.evaluate(async root=>{
+    const win=root.closest('.win-pro, .window, .window-pro');
+    if(!win)return;
+    const animations=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await mobileShell.locator('[data-kitt-workspace]').evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     const win=node.closest('.win-pro, .window, .window-pro');
@@ -138,7 +146,8 @@ try{
     return {display:getComputedStyle(node).display,nav:rect('[data-kitt-area="navigation"]'),work:rect('[data-kitt-area="work"]'),context:rect('[data-kitt-area="context"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,window:{left:w.left,right:w.right,width:w.width}};
   });
   assert.equal(mobile.display,'grid');
-  assert.ok(mobile.nav.width>=340&&mobile.work.width>=340&&mobile.context.width>=340,'Mobile Car KITT areas need usable width: '+JSON.stringify(mobile));
+  const minimumMobileAreaWidth=Math.floor(mobile.clientWidth*.94);
+  assert.ok(mobile.nav.width>=minimumMobileAreaWidth&&mobile.work.width>=minimumMobileAreaWidth&&mobile.context.width>=minimumMobileAreaWidth,'Mobile Car K.I.T.T. areas must use at least 94% of the actual app workspace width beside the shared window rail: '+JSON.stringify({...mobile,minimumMobileAreaWidth}));
   assert.ok(mobile.nav.bottom<=mobile.work.top+3&&mobile.work.bottom<=mobile.context.top+3,'Mobile KITT areas must stack navigation/work/context: '+JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile KITT workspace must not overflow horizontally: '+JSON.stringify(mobile));
   assert.ok(mobile.window.left>=0&&mobile.window.right<=391,'The complete KITT window must fit inside the mobile viewport: '+JSON.stringify(mobile.window));

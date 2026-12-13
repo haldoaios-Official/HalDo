@@ -125,6 +125,15 @@ try{
   root=page.locator('.hgw-root').last();
   const mobileWorkspace=root.locator('[data-goals-workspace]');
   await mobileWorkspace.waitFor({state:'visible',timeout:10000});
+  await mobileWorkspace.evaluate(async node=>{
+    const win=node.closest('.win-pro');
+    if(!win)return;
+    const animations=win.getAnimations({subtree:true}).filter(animation=>{
+      const timing=animation.effect?.getTiming();
+      return animation.playState==='running'&&timing&&timing.iterations!==Infinity;
+    });
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     const win=node.closest('.win-pro');

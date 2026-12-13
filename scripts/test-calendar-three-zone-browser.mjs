@@ -49,6 +49,15 @@ try{
     const root=page.locator('.hdp155-calendar-root').last();
     await root.waitFor({state:'visible',timeout:10000});
     await root.locator('[data-cal-workspace]').waitFor({state:'visible',timeout:10000});
+    await root.evaluate(async node=>{
+      const win=node.closest('.win-pro');
+      if(!win)return;
+      const animations=win.getAnimations({subtree:true}).filter(animation=>{
+        const timing=animation.effect?.getTiming();
+        return animation.playState==='running'&&timing&&timing.iterations!==Infinity;
+      });
+      await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+    });
     return root;
   }
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
