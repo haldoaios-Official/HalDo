@@ -104,11 +104,13 @@ try{
   await mobileWorkspace.waitFor({state:'visible',timeout:10000});
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
-    return {nav:rect('[data-journal-area="navigation"]'),timeline:rect('[data-journal-area="timeline"]'),details:rect('[data-journal-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
+    const win=node.closest('.window').getBoundingClientRect();
+    return {window:{left:win.left,right:win.right,width:win.width,top:win.top,bottom:win.bottom},nav:rect('[data-journal-area="navigation"]'),timeline:rect('[data-journal-area="timeline"]'),details:rect('[data-journal-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
   });
   assert.ok(mobile.nav.width>=280&&mobile.timeline.width>=280&&mobile.details.width>=280,'Mobile zones need usable width: '+JSON.stringify(mobile));
   assert.ok(mobile.nav.bottom<=mobile.timeline.top+3&&mobile.timeline.bottom<=mobile.details.top+3,'Mobile Journal zones must stack in navigation/timeline/details order: '+JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile Journal workspace must not overflow horizontally: '+JSON.stringify(mobile));
+  assert.ok(mobile.window.left>=0&&mobile.window.right<=390+1,'The complete Journal window must fit inside the mobile viewport: '+JSON.stringify(mobile.window));
   saved=await page.evaluate(()=>window.HalDo.Journal.all());
   assert.equal(saved.some(item=>item.title==='Mein neuer Gedanke'),true);
   assert.equal(saved.some(item=>item.id==='j-xss'),false);
