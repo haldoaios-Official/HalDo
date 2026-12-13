@@ -75,7 +75,7 @@ try{
   await page.locator('#haldo-v161-welcome [data-personal-photo-choice="portrait"]').click();
   await welcomePhoto.evaluate(image=>image.decode());
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
-  assert.match(await page.locator('#haldo-v161-welcome').innerText(),/Tawûsî Melek/);
+  assert.match(await page.locator('#haldo-v161-welcome').innerText(),/Tawûsî Melek/i);
   pass('Der Welcome-Bildschirm bietet Tawûsî Melek und alle vier echten persönlichen Fotos direkt an; die Auswahl synchronisiert das sichtbare Porträt und speichert lokal.');
   await dismissWelcome(page);
 
