@@ -653,7 +653,12 @@
     var tablet = area.width >= 680 && area.width < 980;
     var docked = !maximized && !mobile && !tablet && (appDock === "left" || appDock === "right");
     var width, height, left, top;
-    if (maximized || mobile || tablet) {
+    if (mobile && win.dataset.haldoWindowRail) {
+      /* A side rail is part of the window chrome, so on phones it must not
+         make the content narrower than the available viewport. Use the full
+         workspace width and let the compact rail occupy its own 54px column. */
+      width = area.width; height = availableHeight; left = area.left; top = area.top;
+    } else if (maximized || tablet) {
       width = availableWidth; height = availableHeight; left = area.left + 8; top = area.top;
     } else if (docked) {
       width = Math.min(availableWidth, Math.max(320, Math.min(560, Math.round(area.workWidth * 0.42))));
