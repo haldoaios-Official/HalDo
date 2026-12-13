@@ -1791,6 +1791,14 @@ try{
   'The diagnostic panel must list only the currently visible source components.');
  assert.deepEqual(JSON.parse(await root.getAttribute('data-hsa-boundary-component-rendered-ids')).sort(),
   ['left-distal-tibia-fibula-region-candidate','right-distal-tibia-fibula-region-candidate'].sort());
+ const legHit=await legToggle.evaluate(label=>{
+  const rect=label.getBoundingClientRect();
+  const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+  const list=label.closest('.hsa-side').querySelector('.hsa-parts').getBoundingClientRect();
+  return {bottom:rect.bottom,partsTop:list.top,hit:hit===label||label.contains(hit)};
+ });
+ assert.ok(legHit.bottom<=legHit.partsTop+1&&legHit.hit,
+  'The region-selector controls must remain fully visible and pointer-accessible above the scrolling parts list: '+JSON.stringify(legHit));
  await legToggle.click();
  assert.equal(await legRegion.isChecked(),false,
   'The visible Beine layer label must actually disable the leg source meshes.');
