@@ -417,6 +417,8 @@
   function applySettings() {
     document.body.dataset.haldoStyle = settings.style;
     document.body.dataset.haldoDensity = settings.density;
+    /* Keep global side rails in sync with density without replacing the current window-rail manager. */
+    if (H.SideWorkspace && typeof H.SideWorkspace.sync === "function") H.SideWorkspace.sync();
     document.body.dataset.haldoWindowDock = settings.windowDock;
     document.body.dataset.haldoWindowRail = settings.windowRail;
     document.documentElement.style.setProperty("--haldo-window-fill", settings.windowFill === "balanced" ? "0.76" : "0.88");
