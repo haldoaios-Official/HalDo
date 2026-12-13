@@ -363,27 +363,29 @@ try {
   pass('Notes: Schreibfehler lassen den Entwurf sichtbar; nach erfolgreichem Retry wird die Notiz dauerhaft gespeichert.');
 
   // JOURNAL — private entries must not be discarded or reported as saved on quota failure.
+  // The canonical three-zone workspace replaces the retired #jn-root / #jn-* markup.
   await page.evaluate(() => window.HalDo.Journal.open());
-  const journalRoot = page.locator('#jn-root');
+  const journalRoot = page.locator('.hjw-root').last();
   await journalRoot.waitFor({state:'visible'});
-  await journalRoot.locator('#jn-new').click();
-  await journalRoot.locator('#jn-title').fill('HalDo Journal Regression');
-  await journalRoot.locator('#jn-body').fill('Privater Testeintrag für den Speicherfehler.');
+  await journalRoot.locator('[data-journal-new]').click();
+  await journalRoot.locator('[data-journal-title]').fill('HalDo Journal Regression');
+  await journalRoot.locator('[data-journal-content]').fill('Privater Testeintrag für den Speicherfehler.');
   const journalKey = 'haldo_haldo_journal_v1';
   const journalBefore = await page.evaluate(key => localStorage.getItem(key),journalKey);
+  const journalSave = journalRoot.locator('[data-journal-form] button[type="submit"]');
   await injectQuotaFailure(journalKey,'Journal');
-  await journalRoot.locator('#jn-save').click();
+  await journalSave.click();
   await page.locator('#toasts').getByText(/Journal-Eintrag konnte nicht gespeichert werden/).waitFor();
-  assert.equal(await journalRoot.locator('#jn-title').inputValue(),'HalDo Journal Regression');
-  assert.equal(await journalRoot.locator('#jn-body').inputValue(),'Privater Testeintrag für den Speicherfehler.');
+  assert.equal(await journalRoot.locator('[data-journal-title]').inputValue(),'HalDo Journal Regression');
+  assert.equal(await journalRoot.locator('[data-journal-content]').inputValue(),'Privater Testeintrag für den Speicherfehler.');
   assert.equal(await page.evaluate(key => localStorage.getItem(key),journalKey),journalBefore);
   await restoreQuotaFailure();
-  await journalRoot.locator('#jn-save').click();
+  await journalSave.click();
   await page.waitForFunction(({key,title}) => {
     try { return JSON.parse(localStorage.getItem(key)||'[]').some(entry=>entry.title===title); }
     catch (_) { return false; }
   },{key:journalKey,title:'HalDo Journal Regression'},{timeout:5000});
-  await journalRoot.locator('strong').filter({hasText:'HalDo Journal Regression'}).waitFor();
+  await journalRoot.locator('[data-journal-select] strong').filter({hasText:'HalDo Journal Regression'}).waitFor();
   const journalStored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)||'[]'),journalKey);
   assert.ok(journalStored.some(entry => entry.title === 'HalDo Journal Regression'));
   await restoreRawStorage(journalKey,journalBefore);
