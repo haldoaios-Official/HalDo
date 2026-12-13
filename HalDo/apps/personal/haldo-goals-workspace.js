@@ -174,10 +174,19 @@
   function windowOptions(){
     return {w:Math.max(240,Math.min(1180,window.innerWidth-20)),h:Math.max(360,Math.min(780,window.innerHeight-80))};
   }
+  function placeWindow(id){
+    var win=document.getElementById(id);
+    if(!win)return;
+    var maxLeft=Math.max(0,window.innerWidth-win.offsetWidth);
+    var maxTop=Math.max(0,window.innerHeight-win.offsetHeight);
+    win.style.left=Math.max(0,Math.min(maxLeft,(window.innerWidth-win.offsetWidth)/2))+'px';
+    win.style.top=Math.max(0,Math.min(maxTop,Math.max(56,(window.innerHeight-win.offsetHeight)/2)))+'px';
+  }
   H.Goals.open=function(){
     ensureStyles();sequence++;
     var rootId='hgw-root-'+Date.now()+'-'+sequence;
     var id=H.Win.open('🎯 HalDo Goals Pro','<div class="hgw-root" id="'+rootId+'"></div>',windowOptions());
+    placeWindow(id);
     window.setTimeout(function(){var root=document.getElementById(rootId);if(root&&root.isConnected)render(root);},80);
     return id;
   };
