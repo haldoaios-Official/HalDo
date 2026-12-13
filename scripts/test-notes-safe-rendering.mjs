@@ -54,6 +54,16 @@ try{
   const root=page.locator('#nt-root').last();
   await root.waitFor({state:'visible',timeout:10000});
   await root.locator('[data-edit]').first().waitFor({state:'visible',timeout:10000});
+  const workspace=root.locator('[data-notes-workspace]');
+  await workspace.waitFor({state:'visible',timeout:10000});
+  const desktop=await workspace.evaluate(node=>{
+    const rect=selector=>{const box=node.querySelector(selector).getBoundingClientRect();return {left:box.left,right:box.right,width:box.width};};
+    return {display:getComputedStyle(node).display,nav:rect('[data-notes-area="navigation"]'),list:rect('[data-notes-area="list"]'),editor:rect('[data-notes-area="editor"]')};
+  });
+  assert.equal(desktop.display,'grid','Notes must use a real three-zone workspace.');
+  assert.ok(desktop.nav.width>=180&&desktop.list.width>=350&&desktop.editor.width>=260,'Desktop note columns must all remain usable: '+JSON.stringify(desktop));
+  assert.ok(desktop.nav.right<=desktop.list.left+2&&desktop.list.right<=desktop.editor.left+2,'Notes zones must remain ordered left-to-right without overlap: '+JSON.stringify(desktop));
+  pass('Notes uses left navigation/search, a central note list and a right editor without overlapping columns.');
   assert.equal(await root.locator('img,svg,script').count(),0);
   assert.equal(await page.evaluate(()=>window.haldoNotesXss),false);
   assert.match(await root.textContent(),/<img src=x onerror=/);
@@ -94,7 +104,9 @@ try{
   assert.equal(saved[0].body,'Bearbeiteter <script>Text</script>');
   pass('Edit form safely restores stored values and preserves exact text on save.');
 
-  await root.locator('[data-del]').first().click();
+  assert.equal(await root.locator('#nt-title').inputValue(),'Bearbeiteter <b>Titel</b>');
+  assert.equal(await root.locator('[data-del]').count(),1,'Saving an edited note must keep its editor open so delete remains available.');
+    await root.locator('[data-del]').first().click();
   await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'[]').length===1,storageKey,{timeout:5000});
   assert.equal(await root.locator('[data-edit]').count(),1);
   saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
@@ -102,6 +114,7 @@ try{
   pass('Delete continues to remove only the selected note.');
 
   await page.evaluate(key=>localStorage.removeItem(key),storageKey);
+  await page.setViewportSize({width:390,height:844});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.Notes&&typeof window.HalDo.Notes.open==='function',null,{timeout:30000});
   const emptyWelcome=page.locator('#haldo-v161-welcome .h161-button');
@@ -113,10 +126,19 @@ try{
   await page.evaluate(()=>window.HalDo.Notes.open());
   const emptyRoot=page.locator('#nt-root').last();
   await emptyRoot.getByText('Keine Notizen',{exact:true}).waitFor({timeout:10000});
+  const mobileWorkspace=emptyRoot.locator('[data-notes-workspace]');
+  const mobile=await mobileWorkspace.evaluate(node=>{
+    const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
+    return {nav:rect('[data-notes-area="navigation"]'),list:rect('[data-notes-area="list"]'),editor:rect('[data-notes-area="editor"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
+  });
+  assert.ok(mobile.nav.width>=300&&mobile.list.width>=300&&mobile.editor.width>=300,'Mobile note zones must use the available width: '+JSON.stringify(mobile));
+  assert.ok(mobile.nav.bottom<=mobile.list.top+3&&mobile.list.bottom<=mobile.editor.top+3,'Mobile note zones must stack in navigation/list/editor order: '+JSON.stringify(mobile));
+  assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile Notes workspace must not overflow horizontally: '+JSON.stringify(mobile));
+  pass('At 390 px the note columns stack in order without horizontal overflow.');
   assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
   pass('Empty note state remains available; no uncaught browser errors.');
-  assert.equal(checks.length,6,'All six Notes XSS and workflow scenarios must report PASS.');
-  console.log('HalDo Notes safe rendering: '+checks.length+'/6 scenarios passed.');
+  assert.equal(checks.length,8,'All eight Notes layout, XSS and workflow scenarios must report PASS.');
+  console.log('HalDo Notes three-zone and safe rendering: '+checks.length+'/8 scenarios passed.');
 }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.close(resolve));

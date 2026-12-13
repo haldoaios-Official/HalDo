@@ -345,7 +345,10 @@ try {
   const notesBefore = await page.evaluate(key => localStorage.getItem(key), notesKey);
   await injectQuotaFailure(notesKey,'Notes');
   await notesRoot.locator('#nt-save').click();
-  await page.locator('#toasts').getByText(/Notiz konnte nicht gespeichert werden/).waitFor();
+  const notesSaveError = notesRoot.locator('#nt-feedback');
+  await notesSaveError.waitFor({state:'visible'});
+  assert.match(await notesSaveError.innerText(),/Speichern fehlgeschlagen:/);
+  assert.ok((await notesSaveError.innerText()).length > 24,'The inline error must explain why the note was not saved.');
   assert.equal(await notesRoot.locator('#nt-title').inputValue(),'HalDo Storage Regression Note');
   assert.equal(await notesRoot.locator('#nt-body').inputValue(),'Dieser Text darf bei einem Schreibfehler nicht verschwinden.');
   assert.equal(await page.evaluate(key => localStorage.getItem(key), notesKey),notesBefore);

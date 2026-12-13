@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c7dd1ba9d35169f27abc333832c2fa80c3be422d",
+    "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
     "ref": "main"
   },
   "fileCount": 954,
@@ -736,7 +736,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20656
+      "size": 20659
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -1065,7 +1065,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27490
+      "size": 27493
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1029774
+      "size": 1036663
     },
     {
       "path": "init.js",
@@ -6231,7 +6231,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 30920
+      "size": 31136
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
@@ -6245,7 +6245,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6802
+      "size": 9176
     },
     {
       "path": "scripts/test-nvda-screenreader.mjs",
@@ -6294,7 +6294,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8433
+      "size": 8647
     },
     {
       "path": "scripts/test-update-center-version.mjs",
