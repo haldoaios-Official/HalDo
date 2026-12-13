@@ -6105,7 +6105,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10986
+      "size": 11459
     },
     {
       "path": "scripts/test-chrome-autofill.mjs",
