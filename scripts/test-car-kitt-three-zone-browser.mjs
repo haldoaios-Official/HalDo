@@ -76,7 +76,7 @@ try{
   assert.ok(desktop.nav.right<=desktop.work.left+2&&desktop.work.right<=desktop.context.left+2,'Car KITT must use distinct left, center and right regions: '+JSON.stringify(desktop));
   pass('Desktop K.I.T.T. window uses non-overlapping left navigation, central work area and right context rail.');
 
-  await shell.locator('[data-tab="vehicles"]').click();
+  await shell.locator('.hkitt-nav [data-tab="vehicles"]').click();
   assert.equal(await shell.locator('.hkitt-main [data-vehicle-form]').count(),1);
   assert.match(await shell.locator('[data-kitt-area="context"]').innerText(),/Fahrzeug-Kontext/);
   assert.equal(await shell.locator('.hkitt-main img, .hkitt-main script').count(),0);
@@ -99,7 +99,7 @@ try{
   assert.match(await shell.locator('[data-kitt-area="context"]').innerText(),/3 \/ 25/);
   pass('Vehicle profiles can be edited and created through the main work area while the right rail updates its count.');
 
-  await shell.locator('[data-tab="service"]').click();
+  await shell.locator('.hkitt-nav [data-tab="service"]').click();
   const serviceForm=shell.locator('.hkitt-main [data-service-form]');
   await serviceForm.waitFor({state:'visible'});
   await serviceForm.locator('[name="vehicleId"]').selectOption('car-demo');
