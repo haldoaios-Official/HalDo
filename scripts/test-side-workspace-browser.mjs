@@ -210,29 +210,46 @@ try{
   assert.ok(mobileRect.width<=layout.area.width&&mobileRect.height<=layout.area.height,'Mobile app windows must clamp to the available workspace size.');
   pass('Mobile uses an overlay navigation drawer and a full-height app stage without horizontal overflow.');
 
-  await page.setViewportSize({width:844,height:390});
-  await page.waitForTimeout(120);
-  const landscape=await page.evaluate(()=>{
-    const box=id=>document.getElementById(id).getBoundingClientRect();
-    const top=box('topbar'),bottom=box('bottombar'),area=box('winLayer');
-    return {
-      top:{top:top.top,bottom:top.bottom,height:top.height,overflow:getComputedStyle(document.getElementById('topbar')).overflowY},
-      bottom:{top:bottom.top,bottom:bottom.bottom,height:bottom.height,overflow:getComputedStyle(document.getElementById('bottombar')).overflowY},
-      area:{left:area.left,right:area.right,top:area.top,bottom:area.bottom,width:area.width,height:area.height},
-      leftWidth:box('sidebar').width,
-      viewport:{width:innerWidth,height:innerHeight},
-      documentWidth:document.documentElement.scrollWidth
-    };
-  });
-  assert.ok(landscape.top.bottom<=landscape.bottom.top+1,
-    'Short landscape viewports must keep the upper and lower right-side rails from overlapping: '+JSON.stringify(landscape));
-  assert.ok(landscape.top.height<=landscape.viewport.height/2&&landscape.bottom.height<=landscape.viewport.height/2,
-    'Short landscape rails must clamp their height and scroll internally: '+JSON.stringify(landscape));
-  assert.ok(landscape.area.left>=63&&landscape.area.right<=781&&landscape.area.height===390,
-    'Landscape app workspace must retain a full-height central region between both compact rails: '+JSON.stringify(landscape));
-  assert.ok(landscape.documentWidth<=landscape.viewport.width+1,
-    'Short landscape layout must not introduce horizontal page overflow: '+JSON.stringify(landscape));
-  pass('Short tablet-landscape layout keeps both right-side tool rails separated and the centre full-height.');
+  const shortLandscapes=[
+    {width:844,height:390,left:64,right:780,label:'tablet'},
+    {width:640,height:360,left:0,right:584,label:'phone'}
+  ];
+  for(const viewport of shortLandscapes){
+    await page.setViewportSize({width:viewport.width,height:viewport.height});
+    await page.waitForTimeout(120);
+    const geometry=await page.evaluate(()=>{
+      const box=id=>document.getElementById(id).getBoundingClientRect();
+      const top=box('topbar'),bottom=box('bottombar'),area=box('winLayer');
+      return {
+        top:{top:top.top,bottom:top.bottom,height:top.height,overflow:getComputedStyle(document.getElementById('topbar')).overflowY},
+        bottom:{top:bottom.top,bottom:bottom.bottom,height:bottom.height,overflow:getComputedStyle(document.getElementById('bottombar')).overflowY},
+        area:{left:area.left,right:area.right,top:area.top,bottom:area.bottom,width:area.width,height:area.height},
+        leftWidth:box('sidebar').width,
+        viewport:{width:innerWidth,height:innerHeight},
+        documentWidth:document.documentElement.scrollWidth
+      };
+    });
+    assert.ok(geometry.top.bottom<=geometry.bottom.top+1,
+      'Short '+viewport.label+' landscape must keep right-side rails from overlapping: '+JSON.stringify(geometry));
+    assert.ok(geometry.top.height<=viewport.height/2&&geometry.bottom.height<=viewport.height/2,
+      'Short '+viewport.label+' rails must clamp their height and scroll internally: '+JSON.stringify(geometry));
+    assert.ok(Math.abs(geometry.area.left-viewport.left)<=1&&geometry.area.right<=viewport.right+1&&geometry.area.height===viewport.height,
+      'Short '+viewport.label+' layout must retain the full-height central workspace between its rails: '+JSON.stringify(geometry));
+    assert.ok(geometry.documentWidth<=viewport.width+1,
+      'Short '+viewport.label+' landscape must not introduce horizontal page overflow: '+JSON.stringify(geometry));
+    const landscapeWindow=await page.evaluate(()=>window.HalDo.Win.open('Querformat Arbeitsfenster','<p>Landscape layout</p>',{w:900,h:900}));
+    const landscapeNode=page.locator('#'+landscapeWindow);
+    await landscapeNode.waitFor({state:'visible',timeout:5000});
+    const windowRect=await landscapeNode.boundingBox();
+    const measured=await metrics(page);
+    assert.ok(windowRect.x>=measured.area.left-1&&windowRect.x+windowRect.width<=measured.area.right+1,
+      'Short '+viewport.label+' app windows must remain inside the central workspace: '+JSON.stringify({windowRect,area:measured.area}));
+    assert.ok(windowRect.y>=measured.area.top-1&&windowRect.y+windowRect.height<=measured.area.bottom+1,
+      'Short '+viewport.label+' app windows must stay vertically bounded: '+JSON.stringify({windowRect,area:measured.area}));
+    await landscapeNode.locator('.wc-close').click();
+    await landscapeNode.waitFor({state:'detached',timeout:5000});
+  }
+  pass('Short tablet- and phone-landscape layouts keep the right rails separate and windows inside a full-height centre.');
 
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('No uncaught JavaScript errors during desktop, tablet or mobile workspace interaction.');
