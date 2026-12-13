@@ -154,10 +154,13 @@
       }catch(error){toast('Journal-Eintrag konnte nicht gelöscht werden: '+(error&&error.message||error),'error');}
     });
   }
+  function windowOptions(){
+    return {w:Math.max(240,Math.min(1180,window.innerWidth-20)),h:Math.max(360,Math.min(780,window.innerHeight-80))};
+  }
   H.Journal.open=function(){
     ensureStyles();sequence++;
     var rootId='hjw-root-'+Date.now()+'-'+sequence;
-    var id=H.Win.open('📓 HalDo Journal Pro','<div class="hjw-root" id="'+rootId+'"></div>',{w:1180,h:780});
+    var id=H.Win.open('📓 HalDo Journal Pro','<div class="hjw-root" id="'+rootId+'"></div>',windowOptions());
     window.setTimeout(function(){var root=document.getElementById(rootId);if(root&&root.isConnected)render(root);},80);
     return id;
   };
