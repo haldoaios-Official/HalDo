@@ -285,6 +285,12 @@ try{
     window.HalDo.Store.get('master150_avatar_prefs_v1',{}).language==='ckb-IQ');
   pass('Die Spracheinstellung in Jarvis selbst ändert denselben 40-Sprachen-Dialog und synchronisiert Voice Hub sowie Avatar/Voice Core.');
 
+  const voiceHubOverlay=page.locator('#haldoVoiceHub');
+  if(await voiceHubOverlay.evaluate(node=>node.classList.contains('hv-open'))){
+    await voiceHubOverlay.locator('[data-hv-close]').click();
+  }
+  assert.equal(await voiceHubOverlay.evaluate(node=>node.classList.contains('hv-open')),false,
+    'The shared Voice Hub overlay must be dismissible before Jarvis tabs receive pointer input.');
   await page.locator('.hdj-root [data-jarvis-tab="commands"]').last().click();
   const jarvisInput=page.locator('.hdj-root [data-jarvis-input]').last();
   await jarvisInput.waitFor({state:'visible',timeout:10000});
