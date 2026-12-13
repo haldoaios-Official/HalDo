@@ -378,7 +378,7 @@ try {
   assert.equal(await journalRoot.locator('[data-journal-content]').inputValue(),'Privater Testeintrag für den Speicherfehler.');
   assert.equal(await page.evaluate(key => localStorage.getItem(key),journalKey),journalBefore);
   await restoreQuotaFailure();
-  await journalRoot.locator('#jn-save').click();
+  await journalRoot.locator('[data-journal-form] button[type="submit"]').click();
   await page.waitForFunction(({key,title}) => {
     try { return JSON.parse(localStorage.getItem(key)||'[]').some(entry=>entry.title===title); }
     catch (_) { return false; }
