@@ -285,6 +285,46 @@ try{
     window.HalDo.Store.get('master150_avatar_prefs_v1',{}).language==='ckb-IQ');
   pass('Die Spracheinstellung in Jarvis selbst ändert denselben 40-Sprachen-Dialog und synchronisiert Voice Hub sowie Avatar/Voice Core.');
 
+  const voiceHubOverlay=page.locator('#haldoVoiceHub');
+  if(await voiceHubOverlay.evaluate(node=>node.classList.contains('hv-open'))){
+    await voiceHubOverlay.locator('[data-hv-close]').click();
+  }
+  assert.equal(await voiceHubOverlay.evaluate(node=>node.classList.contains('hv-open')),false,
+    'The shared Voice Hub overlay must be dismissible before Jarvis tabs receive pointer input.');
+  const micCloseResult=await page.evaluate(()=>{
+    const prior=window.SpeechRecognition;
+    window.__haldoVoiceCloseProbe={stopCalls:0,started:false};
+    window.__haldoVoiceClosePriorRecognition=prior;
+    window.SpeechRecognition=function(){
+      const recognition=this;
+      this.start=function(){
+        window.__haldoVoiceCloseProbe.started=true;
+        if(typeof recognition.onstart==='function')recognition.onstart();
+      };
+      this.stop=function(){
+        window.__haldoVoiceCloseProbe.stopCalls++;
+        if(typeof recognition.onend==='function')recognition.onend();
+      };
+      this.abort=function(){this.stop();};
+    };
+    window.HalDo.VoiceHub.listen();
+    return true;
+  });
+  assert.equal(micCloseResult,true);
+  await page.waitForFunction(()=>window.__haldoVoiceCloseProbe?.started&&window.HalDo.VoiceHub.getState().mode==='listening',null,{timeout:5000});
+  await page.evaluate(()=>window.HalDo.VoiceHub.close());
+  const micCloseState=await page.evaluate(()=>{
+    const probe=window.__haldoVoiceCloseProbe;
+    const voiceState=window.HalDo.VoiceHub.getState();
+    if(typeof window.__haldoVoiceClosePriorRecognition==='undefined')delete window.SpeechRecognition;
+    else window.SpeechRecognition=window.__haldoVoiceClosePriorRecognition;
+    delete window.__haldoVoiceClosePriorRecognition;
+    delete window.__haldoVoiceCloseProbe;
+    return {stopCalls:probe.stopCalls,dictation:voiceState.dictation,mode:voiceState.mode,panelOpen:document.querySelector('#haldoVoiceHub')?.classList.contains('hv-open')||false};
+  });
+  assert.deepEqual(micCloseState,{stopCalls:1,dictation:false,mode:'idle',panelOpen:false},
+    'Closing the shared Voice Hub must stop an active microphone session and reset listening state.');
+  pass('Das Schließen des Voice Hub beendet eine aktive Mikrofonaufnahme und setzt den Sprachstatus zurück.');
   await page.locator('.hdj-root [data-jarvis-tab="commands"]').last().click();
   const jarvisInput=page.locator('.hdj-root [data-jarvis-input]').last();
   await jarvisInput.waitFor({state:'visible',timeout:10000});
