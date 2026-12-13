@@ -9,7 +9,6 @@
     console.warn('[HalDo Habits] Existing Habits API is unavailable; legacy route retained.');
     return;
   }
-  var originalOpen=H.Habits.open;
   var selectedId=null;
   var searchTerm='';
   var sequence=0;
@@ -233,11 +232,13 @@
         var id=button.getAttribute('data-habit-check');
         var key=button.getAttribute('data-date');
         try{
-          var beforeItem=getHabits().find(function(candidate){return idOf(candidate)===id;});
+          var allItems=getHabits();
+          var beforeItem=allItems.find(function(candidate){return idOf(candidate)===id;});
           if(!beforeItem)throw new Error('Die Gewohnheit wurde nicht gefunden.');
           var wasChecked=checked(beforeItem,key);
-          if(!beforeItem.checks||typeof beforeItem.checks!=='object')beforeItem.checks={};
-          H.Habits.checkIn(id,key);
+          if(!beforeItem.checks||typeof beforeItem.checks!=='object'||Array.isArray(beforeItem.checks))beforeItem.checks={};
+          beforeItem.checks[key]=!wasChecked;
+          H.Store.set('haldo_habits_v1',allItems);
           var savedItem=getHabits().find(function(candidate){return idOf(candidate)===id;});
           if(!savedItem||checked(savedItem,key)===wasChecked){
             throw new Error('Der Browser-Speicher hat den Check-in nicht bestätigt.');
