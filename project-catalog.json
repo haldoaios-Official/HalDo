@@ -6721,21 +6721,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9163
+      "size": 9314
     },
     {
       "path": "scripts/test-habits-three-zone-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9638
+      "size": 9789
     },
     {
       "path": "scripts/test-journal-three-zone-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8604
+      "size": 8755
     }
   ]
 }
