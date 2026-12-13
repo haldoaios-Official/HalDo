@@ -32,6 +32,8 @@ on:
       - 'HalDo/apps/router-ai-pro/**'
       - 'HalDo/apps/device-hub/**'
       - 'HalDo/apps/car-kitt/**'
+      - 'docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md'
+      - 'scripts/test-car-kitt-window-control-safety.mjs'
       - 'HalDo/apps/security-camera-ai-pro/**'
       - 'scripts/test-router-ai-pro-main.mjs'
       - 'scripts/test-router-ai-pro-pages.mjs'
