@@ -120,11 +120,13 @@ try{
   await mobileWorkspace.waitFor({state:'visible',timeout:10000});
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
-    return {nav:rect('[data-goals-area="navigation"]'),main:rect('[data-goals-area="overview"]'),details:rect('[data-goals-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
+    const win=node.closest('.window').getBoundingClientRect();
+    return {window:{left:win.left,right:win.right,width:win.width,top:win.top,bottom:win.bottom},nav:rect('[data-goals-area="navigation"]'),main:rect('[data-goals-area="overview"]'),details:rect('[data-goals-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
   });
   assert.ok(mobile.nav.width>=280&&mobile.main.width>=280&&mobile.details.width>=280,'Mobile zones need usable width: '+JSON.stringify(mobile));
   assert.ok(mobile.nav.bottom<=mobile.main.top+3&&mobile.main.bottom<=mobile.details.top+3,'Mobile Goals zones must stack in navigation/overview/details order: '+JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile Goals workspace must not overflow horizontally: '+JSON.stringify(mobile));
+  assert.ok(mobile.window.left>=0&&mobile.window.right<=390+1,'The complete Goals window must fit inside the mobile viewport: '+JSON.stringify(mobile.window));
   saved=await page.evaluate(()=>window.HalDo.Goals.all());
   assert.equal(saved.some(item=>item.title==='10 Kilometer gehen'),true);
   assert.equal(saved.some(item=>item.id==='g-xss'),false);
