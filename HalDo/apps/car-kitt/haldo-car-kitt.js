@@ -208,7 +208,7 @@
       actionLabel = vehicleCount ? 'Wartung dokumentieren' : 'Fahrzeug hinzufügen';
     }
     return '<section class="hkitt-context-card"><div class="hkitt-context-eyebrow">K.I.T.T. · KONTEXT</div><h3>' + heading + '</h3><p>' + copy + '</p>' + detail +
-      '<button class="hkitt-context-action" type="button" data-tab="' + action + '">' + actionLabel + '</button></section>' +
+      '<button class="hkitt-context-action" type="button" data-context-tab="' + action + '">' + actionLabel + '</button></section>' +
       '<section class="hkitt-context-note"><b>Sicherheitsgrenze</b><p>Keine Live-Werte, Fahrzeugsteuerung oder Kompatibilität werden ohne bestätigten Adapter behauptet. Komplexe Bedienung nur im Stand.</p></section>';
   }
 
@@ -234,7 +234,7 @@
       else panel.innerHTML = cockpitHtml();
       var context = root.querySelector('[data-kitt-area="context"]');
       if (context) context.innerHTML = contextHtml();
-      root.querySelectorAll('[data-tab]').forEach(function (button) {
+      root.querySelectorAll('.hkitt-nav [data-tab]').forEach(function (button) {
         button.setAttribute('aria-selected', String(button.dataset.tab === activeTab));
         button.setAttribute('aria-current', button.dataset.tab === activeTab ? 'page' : 'false');
       });
@@ -242,7 +242,8 @@
     root.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) return;
-      if (button.dataset.tab) { activeTab = button.dataset.tab; render(); return; }
+      var requestedTab = button.dataset.tab || button.dataset.contextTab;
+      if (requestedTab) { activeTab = requestedTab; render(); return; }
       if (button.dataset.kittCyborg && H.AIDeviceBridge) {
         var visualApplied = H.AIDeviceBridge.setCyborgActivity(button.dataset.kittCyborg);
         notify(visualApplied ? 'HalDo Cyborg: ' + button.dataset.kittCyborg : 'Living Identity nicht verfügbar.', visualApplied ? 'success' : 'warning');
