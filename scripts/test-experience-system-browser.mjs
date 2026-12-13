@@ -682,7 +682,7 @@ try{
 
   await page.setViewportSize({width:390,height:844});
   await settleWindowAnimations(chatProWindow);
-  const mobileRail=await win.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
+  const mobileRail=await chatProWindow.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
   assert.equal(mobileRail.header,54,'The side rail must compact on phone widths.');
   assert.ok(mobileRail.body>=300,'The mobile app must retain a usable content column: '+JSON.stringify(mobileRail));
   const mobileChatLayout=await chatProShell.evaluate(node=>{
