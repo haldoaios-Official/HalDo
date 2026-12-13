@@ -2,7 +2,7 @@
 
 **Project:** HalDo AI OS Pro Max Professional  
 **Brand owner:** Halil Donma · HalDo  
-**Status:** Design specification / implementation not yet verified  
+**Status:** Teilweise implementiert und durch Welcome-/Avatar-Browserläufe verifiziert (13.12.2026)  
 **Target:** Shared identity used by the OS welcome and every HalDo app
 
 ## 1. Purpose
@@ -95,9 +95,9 @@ Do not mark this work complete until all applicable checks pass:
 
 ## 9. Current implementation status
 
-This document records the approved direction only. It does **not** mean that new artwork, a 3D model, voice greeting, lip-sync, or runtime integration has already been created or tested.
+This document records both the approved direction and the verified partial implementation. The universal Welcome, four local personal-photo derivatives, a shared 2D photo avatar, gold wing motion, solar/light effects and a peacock-feather emblem are present on `main`. It does **not** claim a complete personal 3D body, a fully rigged 3D angel, a personal voice model or real lip-sync.
 
-The existing Living Identity Engine and welcome experience are starting points to audit and extend. The motto remains:
+The existing Living Identity Engine and welcome experience remain the single shared starting point to extend. The motto remains:
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
 
@@ -154,3 +154,27 @@ Additional source-level inspection of the complete current index.html script tai
 4. Only then add the peacock-feather fan as a distinct background layer behind the portrait, with no change to logo.png.
 
 **Verification boundary:** Source inspection only. No runtime patch was made; no browser test or GitHub Actions run was observed for this documentation-only follow-up.
+
+
+## 12. Verified implementation update — 2026-12-13
+
+### Present on `main`
+- The existing universal Welcome v161 remains the single OS welcome path. The current build contract keeps the script tail inside the document and prevents a competing splash from being activated.
+- Four approved personal photo derivatives are stored under `assets/avatars/personal/`. The shared `js/haldo-personal-photo-library.js` exposes them to Welcome, Living Avatar and shared app companions. The selection is local to the browser; `logo.png` remains unchanged as fallback.
+- `js/haldo-welcome-motion.js` supplies the animated gold sun/light ring, drifting particles and subtle wing movement.
+- `js/haldo-angel-emblem.js` supplies the gold aura, orbiting light and stylized peacock-feather fan around the selected personal portrait.
+- The requested Tawûsî Melek wording is present in the Welcome as an artistic, respectful reference. The artwork is a personal HalDo interpretation, not a canonical religious image.
+
+### Current verification
+- Welcome Experience browser workflow: [run 49146407763](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407763).
+- Living Personal Photo Avatar browser workflow: [run 49146407737](https://github.com/haldoaios-Official/HalDo/actions/runs/49146407737).
+- These checks prove the tested desktop/browser behaviors, image decoding, photo selection and fallback contracts. They do not prove successful publication/cache refresh on every user's live GitHub Pages session.
+
+### Still open — do not imply completion
+- A complete photorealistic personal body or independently rigged 3D Golden Angel.
+- Distinct full-body Android, robot, cyborg and hologram variants based on approved source assets.
+- Facial/eye blend shapes, validated body rigging and real phoneme-level lip synchronization.
+- A verified personal voice model, broad multilingual speech coverage and end-to-end app-specific greetings in every A–Z app.
+- A runtime review of the historical persona-filter/portrait-light animation interaction described in section 11.
+
+**Status rule:** The gold winged Welcome artwork and shared 2D photo avatar are implemented; the full living 3D identity and voice experience remain separate work items requiring their own browser and asset evidence.
