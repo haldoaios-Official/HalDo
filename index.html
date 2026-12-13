@@ -12611,6 +12611,64 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
 .hdp155-daynames span{text-align:center;font-size:10px;opacity:.65;padding:4px}
 .hdp155-foot{font-size:10px;opacity:.6;margin:10px 2px 3px;line-height:1.45}
 @media(max-width:520px){.hdp155-grid{grid-template-columns:1fr}.hdp155-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hdp155-head{align-items:flex-start}.hdp155-title{font-size:15px}.hdp155-day{min-height:47px}}
+
+
+.hdp155-calendar-root{height:100%;min-height:0;min-width:0;width:100%;container-type:inline-size}
+.hdp155-calendar-workspace{display:grid;grid-template-columns:minmax(180px,205px) minmax(0,1fr) minmax(280px,320px);grid-template-areas:"nav main inspector";gap:10px;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
+.hdp155-calendar-nav,.hdp155-calendar-main,.hdp155-calendar-inspector{min-width:0;min-height:0;max-height:100%;overflow:auto;border:1px solid rgba(0,229,255,.18);border-radius:14px;background:rgba(0,10,25,.32);padding:12px}
+.hdp155-calendar-nav{grid-area:nav;display:flex;flex-direction:column;gap:12px}
+.hdp155-calendar-nav-head{display:flex;flex-direction:column;gap:4px;padding-bottom:11px;border-bottom:1px solid rgba(0,229,255,.15)}
+.hdp155-calendar-nav-head strong{font-size:18px;line-height:1.2}
+.hdp155-calendar-nav-head>span:last-child{font-size:11px;opacity:.68}
+.hdp155-calendar-eyebrow{display:block;font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.68}
+.hdp155-calendar-nav-section{display:flex;flex-direction:column;gap:7px;min-width:0}
+.hdp155-calendar-month-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:5px}
+.hdp155-calendar-month-nav .hdp155-btn{min-width:0;padding:8px 5px}
+.hdp155-calendar-new{width:100%;text-align:center}
+.hdp155-calendar-search-results{display:flex;flex-direction:column;gap:5px;max-height:210px;overflow:auto}
+.hdp155-calendar-search-result{display:flex;flex-direction:column;gap:2px;min-width:0;width:100%;padding:8px;border:1px solid rgba(0,229,255,.13);border-radius:9px;background:rgba(0,229,255,.045);color:inherit;text-align:left;cursor:pointer}
+.hdp155-calendar-search-result b{font-size:10px}.hdp155-calendar-search-result span{font-size:11px;overflow-wrap:anywhere}
+.hdp155-calendar-nav-foot{margin-top:auto;border-top:1px solid rgba(0,229,255,.15);padding-top:10px;font-size:10px;line-height:1.6;opacity:.7}
+.hdp155-calendar-nav-foot b{font-size:17px;opacity:1}
+.hdp155-calendar-nav-actions{display:grid;grid-template-columns:1fr;gap:6px}
+.hdp155-calendar-nav-actions .hdp155-btn{width:100%;text-align:left}
+.hdp155-calendar-main{grid-area:main;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.hdp155-calendar-main-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:3px 2px 10px;border-bottom:1px solid rgba(0,229,255,.16)}
+.hdp155-calendar-main-head h2{margin:4px 0 0;text-transform:capitalize;font-size:21px;line-height:1.2}
+.hdp155-calendar-month-stats{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.hdp155-calendar-month-stats span{padding:5px 7px;border:1px solid rgba(0,229,255,.16);border-radius:8px;font-size:10px;opacity:.8}
+.hdp155-calendar .hdp155-daynames{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.hdp155-calendar .hdp155-daynames span{text-align:center;padding:5px;font-size:10px;font-weight:750;opacity:.68}
+.hdp155-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(72px,1fr);gap:5px;min-width:0;flex:1}
+.hdp155-calendar-grid .hdp155-day{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;min-width:0;min-height:72px;padding:8px;border-radius:10px;text-align:left;transition:background .16s,border-color .16s}
+.hdp155-calendar-grid .hdp155-day b{font-size:13px}
+.hdp155-calendar-grid .hdp155-day i{font-size:9px;overflow-wrap:anywhere}
+.hdp155-calendar-grid .hdp155-day.selected{outline:2px solid rgba(180,120,255,.78);outline-offset:1px;background:rgba(180,120,255,.12)}
+.hdp155-calendar-grid .hdp155-day:focus-visible,.hdp155-calendar-search-result:focus-visible{outline:2px solid var(--accent,#00e5ff);outline-offset:2px}
+.hdp155-calendar-empty-cell{min-width:0;min-height:72px;border:1px dashed rgba(0,229,255,.07);border-radius:9px}
+.hdp155-calendar-main-foot{padding:7px 2px 0;font-size:10px;line-height:1.5;opacity:.64}
+.hdp155-calendar-inspector{grid-area:inspector;display:flex;flex-direction:column;gap:10px}
+.hdp155-calendar-inspector-head{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px solid rgba(0,229,255,.15)}
+.hdp155-calendar-inspector-head h3{margin:0;font-size:17px}
+.hdp155-calendar-inspector-head>span:last-child{font-size:10px;opacity:.7}
+.hdp155-calendar-event{display:flex;gap:9px;min-width:0;padding:10px;border:1px solid rgba(0,229,255,.15);border-radius:10px;background:rgba(0,229,255,.035)}
+.hdp155-calendar-event.selected{border-color:rgba(180,120,255,.5);background:rgba(180,120,255,.07)}
+.hdp155-calendar-event-time{flex:0 0 62px;font-size:10px;font-weight:850;color:var(--accent,#00e5ff)}
+.hdp155-calendar-event-main{flex:1;min-width:0}
+.hdp155-calendar-event-main>b{display:block;font-size:12px;overflow-wrap:anywhere}
+.hdp155-calendar-event-main>span{display:block;margin-top:3px;font-size:10px;opacity:.68;overflow-wrap:anywhere}
+.hdp155-calendar-event-main p{margin:6px 0 0;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hdp155-calendar-form{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hdp155-calendar-form-heading{font-size:15px;font-weight:850;padding-bottom:8px;border-bottom:1px solid rgba(0,229,255,.15)}
+.hdp155-calendar-form .hdp155-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hdp155-calendar-notes{min-height:90px;resize:vertical;line-height:1.5}
+.hdp155-calendar-coach{margin-top:auto;padding:10px;border:1px solid rgba(180,120,255,.25);border-radius:11px;background:rgba(120,80,220,.055)}
+.hdp155-calendar-coach>b{font-size:12px}
+.hdp155-calendar-coach p{margin:5px 0 8px;line-height:1.4}
+.hdp155-calendar-coach .hdp155-actions{margin-top:7px}
+@container(max-width:980px){.hdp155-calendar-workspace{grid-template-columns:minmax(160px,185px) minmax(0,1fr);grid-template-areas:"nav main" "inspector inspector";grid-template-rows:minmax(0,1fr) auto}.hdp155-calendar-inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:280px}.hdp155-calendar-coach{margin-top:0}}
+@container(max-width:760px){.hdp155-calendar-root{height:auto;min-height:100%}.hdp155-calendar-workspace{grid-template-columns:minmax(0,1fr);grid-template-areas:"nav" "main" "inspector";grid-template-rows:auto minmax(470px,1fr) auto;height:auto;min-height:100%;overflow:visible}.hdp155-calendar-nav,.hdp155-calendar-main,.hdp155-calendar-inspector{max-height:none;overflow:visible}.hdp155-calendar-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.hdp155-calendar-nav-head,.hdp155-calendar-nav-foot,.hdp155-calendar-nav-actions{grid-column:1/-1}.hdp155-calendar-nav-foot{margin-top:0}.hdp155-calendar-main{min-height:470px}.hdp155-calendar-grid{grid-auto-rows:minmax(54px,1fr);gap:3px}.hdp155-calendar-grid .hdp155-day{min-height:54px;padding:5px 3px}.hdp155-calendar-empty-cell{min-height:54px}.hdp155-calendar-inspector{display:flex;min-height:180px}.hdp155-calendar-event{padding:8px}.hdp155-calendar-month-stats span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.hdp155-calendar-grid .hdp155-day{transition:none}}
 </style>
 <script id="haldo-v155-two-apps">
 (function(){
@@ -12758,97 +12816,233 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
      Nutzt den bestehenden HalDo-Kalenderspeicher.
      ============================================================ */
   H.KalenderPro=(function(){
-    var selected=localDate(),monthDate=new Date(),search='',coachAnswer='';
-    function read(){var a=readStore(CAL_KEY,[]);return Array.isArray(a)?a.filter(function(x){return x&&typeof x.id==='string'&&typeof x.title==='string'&&typeof x.date==='string';}):[];}
+    var selected=localDate(),monthDate=new Date(),search='',coachAnswer='',editingId=null,selectedEventId=null;
+    var categories=['Persönlich','Arbeit','Gesundheit','Reise','Lernen','Zuhause','Sonstiges'];
+    function read(){
+      var a=readStore(CAL_KEY,[]);
+      return Array.isArray(a)?a.filter(function(x){
+        return x&&typeof x.id==='string'&&typeof x.title==='string'&&typeof x.date==='string';
+      }):[];
+    }
     function save(a){return writeStore(CAL_KEY,a);}
-    function forDate(day){return read().filter(function(e){return e.date===day;}).sort(function(a,b){return String(a.time||'99:99').localeCompare(String(b.time||'99:99'));});}
+    function forDate(day){
+      return read().filter(function(e){return e.date===day;}).sort(function(a,b){
+        return String(a.time||'99:99').localeCompare(String(b.time||'99:99'));
+      });
+    }
     function nextEvents(days){
       var start=localDate(),end=new Date();end.setDate(end.getDate()+(days||7));var last=localDate(end);
-      return read().filter(function(e){return e.date>=start&&e.date<=last;}).sort(function(a,b){return (a.date+' '+(a.time||'99:99')).localeCompare(b.date+' '+(b.time||'99:99'));});
+      return read().filter(function(e){return e.date>=start&&e.date<=last;}).sort(function(a,b){
+        return (a.date+' '+(a.time||'99:99')).localeCompare(b.date+' '+(b.time||'99:99'));
+      });
     }
     function summary(){
       var upcoming=nextEvents(7);
-      return 'HalDo Kalender Pro: '+upcoming.length+' Termine in den nächsten sieben Tagen. '+(upcoming.length?upcoming.slice(0,6).map(function(e){return dateLabel(e.date)+(e.time?' um '+e.time:'')+': '+e.title;}).join('. '):'Keine Termine in den nächsten sieben Tagen.') ;
+      return 'HalDo Kalender Pro: '+upcoming.length+' Termine in den nächsten sieben Tagen. '+
+        (upcoming.length?upcoming.slice(0,6).map(function(e){
+          return dateLabel(e.date)+(e.time?' um '+e.time:'')+': '+e.title;
+        }).join('. '):'Keine Termine in den nächsten sieben Tagen.');
     }
     function coach(q){
       var s=String(q||'').toLowerCase(),all=read(),today=localDate(),todayItems=forDate(today),week=nextEvents(7);
-      if(/heute/.test(s))return todayItems.length?('Heute im Kalender: '+todayItems.map(function(e){return (e.time?e.time+' ':'')+e.title;}).join(', ')+'.'):'Für heute sind keine Termine eingetragen.';
-      if(/morgen/.test(s)){var d=new Date();d.setDate(d.getDate()+1);var list=forDate(localDate(d));return list.length?'Morgen: '+list.map(function(e){return (e.time?e.time+' ':'')+e.title;}).join(', ')+'.':'Für morgen sind keine Termine eingetragen.';}
+      if(/heute/.test(s))return todayItems.length?
+        ('Heute im Kalender: '+todayItems.map(function(e){return (e.time?e.time+' ':'')+e.title;}).join(', ')+'.'):
+        'Für heute sind keine Termine eingetragen.';
+      if(/morgen/.test(s)){
+        var d=new Date();d.setDate(d.getDate()+1);var list=forDate(localDate(d));
+        return list.length?'Morgen: '+list.map(function(e){return (e.time?e.time+' ':'')+e.title;}).join(', ')+'.':
+          'Für morgen sind keine Termine eingetragen.';
+      }
       if(/woche|nächsten sieben|naechsten sieben/.test(s))return summary();
-      if(/monat/.test(s))return 'In diesem Kalender sind insgesamt '+all.length+' Termine gespeichert. In den nächsten sieben Tagen: '+week.length+'.';
+      if(/monat/.test(s))return 'In diesem Kalender sind insgesamt '+all.length+
+        ' Termine gespeichert. In den nächsten sieben Tagen: '+week.length+'.';
       if(/konflikt|überschneid|ueberschneid/.test(s)){
-        var clashes=week.filter(function(e){return !!e.time;}).filter(function(e,i,a){return a.some(function(other,j){return i!==j&&e.date===other.date&&e.time===other.time;});});
-        return clashes.length?'Mögliche Zeitüberschneidungen: '+clashes.map(function(e){return e.title+' ('+dateLabel(e.date)+' '+e.time+')';}).join(', '):'Ich finde keine exakt gleichen Startzeiten in den nächsten sieben Tagen. Prüfe bei längeren Terminen trotzdem die Dauer.';
+        var clashes=week.filter(function(e){return !!e.time;}).filter(function(e,i,a){
+          return a.some(function(other,j){return i!==j&&e.date===other.date&&e.time===other.time;});
+        });
+        return clashes.length?'Mögliche Zeitüberschneidungen: '+clashes.map(function(e){
+          return e.title+' ('+dateLabel(e.date)+' '+e.time+')';
+        }).join(', '):
+          'Ich finde keine exakt gleichen Startzeiten in den nächsten sieben Tagen. Prüfe bei längeren Terminen trotzdem die Dauer.';
       }
       return summary()+' HalDo KI Kalender-Coach kann deine lokalen Termine zusammenfassen und auf gleiche Startzeiten prüfen.';
     }
     function monthLabel(){return monthDate.toLocaleDateString('de-DE',{month:'long',year:'numeric'});}
+    function validDate(value){
+      var match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));
+      if(!match)return false;
+      var date=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]));
+      return !isNaN(date.getTime())&&localDate(date)===value;
+    }
+    function shiftMonth(amount){
+      var parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(selected),keepDay=parts?Number(parts[3]):1;
+      monthDate=new Date(monthDate.getFullYear(),monthDate.getMonth()+amount,1);
+      var lastDay=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate();
+      selected=localDate(new Date(monthDate.getFullYear(),monthDate.getMonth(),Math.min(keepDay,lastDay)));
+      editingId=null;selectedEventId=null;
+    }
+    function optionList(current){
+      return categories.map(function(item){
+        return '<option value="'+esc(item)+'" '+(item===(current||'Persönlich')?'selected':'')+'>'+esc(item)+'</option>';
+      }).join('');
+    }
+    function eventFormMarkup(existing,root){
+      var prefix='hdp-cal-'+(root&&root.id?root.id:uid('fields'));
+      var item=existing||{title:'',date:selected,time:'',category:'Persönlich',location:'',notes:''};
+      return '<form class="hdp155-calendar-form" data-cal-event-form data-event-id="'+(existing?esc(existing.id):'')+'">'+
+        '<div class="hdp155-calendar-form-heading">'+(existing?'Termin bearbeiten':'Neuen Termin erstellen')+'</div>'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-title">Titel *</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-title" name="title" maxlength="140" required value="'+esc(item.title)+'" placeholder="Worum geht es?">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-date">Datum *</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-date" name="date" type="date" required value="'+esc(item.date)+'">'+
+        '<div class="hdp155-grid">'+
+          '<div><label class="hdp155-label" for="'+esc(prefix)+'-time">Uhrzeit</label><input class="hdp155-field" id="'+esc(prefix)+'-time" name="time" type="time" value="'+esc(item.time||'')+'"></div>'+
+          '<div><label class="hdp155-label" for="'+esc(prefix)+'-category">Kategorie</label><select class="hdp155-field" id="'+esc(prefix)+'-category" name="category">'+optionList(item.category)+'</select></div>'+
+        '</div>'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-location">Ort (optional)</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-location" name="location" maxlength="120" value="'+esc(item.location||'')+'" placeholder="Ort oder Treffpunkt">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-notes">Notizen (optional)</label>'+
+        '<textarea class="hdp155-field hdp155-calendar-notes" id="'+esc(prefix)+'-notes" name="notes" maxlength="300" placeholder="Zusätzliche Informationen">'+esc(item.notes||'')+'</textarea>'+
+        '<div class="hdp155-actions"><button class="hdp155-btn primary" type="submit">Speichern</button>'+
+        '<button class="hdp155-btn" type="button" data-cal-cancel>Abbrechen</button></div>'+
+        '<div class="hdp155-feedback" data-cal-event-feedback role="status" aria-live="polite"></div></form>';
+    }
     function render(root){
-      if(!root.isConnected)return;
-      var y=monthDate.getFullYear(),m=monthDate.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),today=localDate(),html='';
-      var weekday=['Mo','Di','Mi','Do','Fr','Sa','So'];
-      html+='<div class="hdp155-head"><div><div class="hdp155-title">📅 HalDo Kalender Pro</div><div class="hdp155-sub">Termine · Monatsübersicht · HalDo AI Agenda-Coach und Voice Hub</div></div><span class="hdp155-chip">v155 · lokal</span></div>';
-      html+='<div class="hdp155-statgrid"><div class="hdp155-stat"><b>'+read().length+'</b><span>Gesamt</span></div><div class="hdp155-stat"><b>'+forDate(today).length+'</b><span>Heute</span></div><div class="hdp155-stat"><b>'+nextEvents(7).length+'</b><span>7 Tage</span></div><div class="hdp155-stat"><b>'+nextEvents(30).length+'</b><span>30 Tage</span></div></div>';
-      html+='<div class="hdp155-panel"><div class="hdp155-actions" style="justify-content:space-between;margin-top:0"><button class="hdp155-btn" data-cal-shift="-1">‹</button><b style="text-transform:capitalize">'+esc(monthLabel())+'</b><button class="hdp155-btn" data-cal-shift="1">›</button><button class="hdp155-btn primary" data-cal-today>Heute</button></div>';
-      html+='<div class="hdp155-daynames">'+weekday.map(function(d){return '<span>'+d+'</span>';}).join('')+'</div><div class="hdp155-calendar">';
-      for(var i=0;i<offset;i++)html+='<div></div>';
+      if(!root||!root.isConnected)return;
+      var all=read(),year=monthDate.getFullYear(),month=monthDate.getMonth();
+      var first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+      var today=localDate(),monthKey=year+'-'+String(month+1).padStart(2,'0');
+      var monthEvents=all.filter(function(e){return e.date.indexOf(monthKey+'-')===0;});
+      var dayEvents=forDate(selected),editing=editingId&&editingId!=='__new__'?
+        all.find(function(e){return e.id===editingId;}):null;
+      if(editingId&&editingId!=='__new__'&&!editing)editingId=null;
+      var shownSearch=search?nextEvents(60).filter(function(e){
+        return (e.title+' '+(e.location||'')+' '+(e.category||'')+' '+(e.notes||'')).toLowerCase().indexOf(search.toLowerCase())!==-1;
+      }).slice(0,7):[];
+      var nav='<div class="hdp155-calendar-nav-head"><span class="hdp155-calendar-eyebrow">HALDO ORGANIZER</span>'+
+        '<strong>Kalender Pro</strong><span>Deine Termine an einem Ort</span></div>'+
+        '<div class="hdp155-calendar-nav-section"><span class="hdp155-calendar-eyebrow">MONAT WECHSELN</span>'+
+        '<div class="hdp155-calendar-month-nav"><button type="button" class="hdp155-btn" data-cal-shift="-1" aria-label="Vorheriger Monat">‹</button>'+
+        '<button type="button" class="hdp155-btn" data-cal-today>Heute</button>'+
+        '<button type="button" class="hdp155-btn" data-cal-shift="1" aria-label="Nächster Monat">›</button></div></div>'+
+        '<button type="button" class="hdp155-btn primary hdp155-calendar-new" data-cal-add>＋ Neuer Termin</button>'+
+        '<div class="hdp155-calendar-nav-section"><label class="hdp155-calendar-eyebrow" for="cal-search">TERMINE SUCHEN</label>'+
+        '<input class="hdp155-field" id="cal-search" data-cal-search type="search" value="'+esc(search)+'" placeholder="Titel, Ort, Notiz …">'+
+        '<div class="hdp155-calendar-search-results">'+(search?(shownSearch.length?shownSearch.map(function(e){
+          return '<button type="button" class="hdp155-calendar-search-result" data-cal-search-result="'+esc(e.date)+'">'+
+            '<b>'+esc(dateLabel(e.date))+(e.time?' · '+esc(e.time):'')+'</b><span>'+esc(e.title)+'</span></button>';
+        }).join(''):'<span class="hdp155-muted">Keine passenden künftigen Termine.</span>'):'<span class="hdp155-muted">Die Suche umfasst die nächsten 60 Tage.</span>')+'</div></div>'+
+        '<div class="hdp155-calendar-nav-foot"><b>'+all.length+'</b> gespeicherte Termine<br>Lokaler HalDo-Speicher</div>'+
+        '<div class="hdp155-calendar-nav-actions"><button type="button" class="hdp155-btn" data-cal-read>🔊 Agenda vorlesen</button>'+
+        '<button type="button" class="hdp155-btn" data-cal-chat>HalDo AI Chat</button></div>';
+      var weekday=['Mo','Di','Mi','Do','Fr','Sa','So'],calendarCells='',cellCount=offset;
+      for(var i=0;i<offset;i++)calendarCells+='<span class="hdp155-calendar-empty-cell" aria-hidden="true"></span>';
       for(var day=1;day<=days;day++){
-        var date=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'),items=forDate(date),cls='hdp155-day'+(date===today?' today':'')+(date===selected?' selected':'');
-        html+='<button type="button" class="'+cls+'" data-cal-day="'+date+'"><b>'+day+'</b><i>'+ (items.length?items.length+' Termin'+(items.length===1?'':'e'):'&nbsp;')+'</i></button>';
+        var date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+        var count=forDate(date).length,classes='hdp155-day'+(date===today?' today':'')+(date===selected?' selected':'');
+        calendarCells+='<button type="button" class="'+classes+'" data-cal-day="'+date+'" aria-pressed="'+(date===selected?'true':'false')+'" tabindex="'+(date===selected?'0':'-1')+'" '+
+          'aria-label="'+esc(dateLabel(date))+(count?', '+count+' Termine':'')+'"><b>'+day+'</b><i>'+(count?count+' Termin'+(count===1?'':'e'):'')+'</i></button>';
+        cellCount++;
       }
-      html+='</div></div>';
-      var dayEvents=forDate(selected);
-      html+='<div class="hdp155-panel"><div class="hdp155-actions" style="justify-content:space-between;margin-top:0"><b>'+esc(dateLabel(selected))+'</b><button class="hdp155-btn primary" data-cal-add>＋ Termin</button></div>';
-      html+=dayEvents.length?dayEvents.map(function(e){return '<article class="hdp155-record"><div class="hdp155-main"><div class="hdp155-record-title">'+(e.time?esc(e.time)+' · ':'')+esc(e.title)+'</div><div class="hdp155-meta">'+esc(e.category||'Termin')+(e.location?' · '+esc(e.location):'')+(e.notes?' · '+esc(e.notes):'')+'</div><div class="hdp155-actions"><button class="hdp155-btn" data-cal-edit="'+esc(e.id)+'">Bearbeiten</button><button class="hdp155-btn danger" data-cal-delete="'+esc(e.id)+'">Löschen</button></div></div></article>';}).join(''):'<div class="hdp155-empty">Für diesen Tag sind keine Termine eingetragen.</div>';
-      html+='</div>';
-      var upcoming=nextEvents(14).filter(function(e){return !search||(e.title+' '+(e.location||'')+' '+(e.category||'')).toLowerCase().indexOf(search.toLowerCase())!==-1;});
-      html+='<div class="hdp155-panel"><b>Die nächsten 14 Tage</b><input class="hdp155-field" data-cal-search value="'+esc(search)+'" placeholder="Termine suchen …" style="margin-top:8px">';
-      html+=upcoming.length?upcoming.map(function(e){return '<div class="hdp155-record"><div class="hdp155-main"><b>'+esc(dateLabel(e.date))+(e.time?' · '+esc(e.time):'')+'</b><div>'+esc(e.title)+'</div><div class="hdp155-meta">'+esc(e.category||'Termin')+(e.location?' · '+esc(e.location):'')+'</div></div></div>';}).join(''):'<div class="hdp155-empty">Keine passenden Termine in den nächsten 14 Tagen.</div>';
-      html+='</div><div class="hdp155-ai"><div class="hdp155-ai-title">🤖 HalDo KI · Kalender-Coach</div><p class="hdp155-muted">Der lokale Coach liest deine Termine, fasst die Agenda zusammen und erkennt exakt gleiche Startzeiten.</p><form data-cal-coach><input class="hdp155-field" name="question" maxlength="220" required placeholder="z. B. Was steht morgen an?"><div class="hdp155-actions"><button class="hdp155-btn primary" type="submit">HalDo KI fragen</button><button class="hdp155-btn" type="button" data-cal-read>🔊 Agenda vorlesen</button><button class="hdp155-btn" type="button" data-cal-chat>HalDo AI Chat</button></div></form><div class="hdp155-feedback" data-cal-answer>'+esc(coachAnswer||'HalDo KI ist bereit.')+'</div></div>';
-      html+='<div class="hdp155-foot">Termine werden lokal im bestehenden HalDo-Kalenderspeicher abgelegt. Browser-Hinweise oder externe Synchronisierung sind mit diesem Paket nicht eingerichtet.</div>';
-      root.innerHTML=html;
+      while(cellCount%7!==0){calendarCells+='<span class="hdp155-calendar-empty-cell" aria-hidden="true"></span>';cellCount++;}
+      var center='<div class="hdp155-calendar-main-head"><div><span class="hdp155-calendar-eyebrow">MONATSÜBERSICHT</span>'+
+        '<h2>'+esc(monthLabel())+'</h2></div><div class="hdp155-calendar-month-stats"><span>'+monthEvents.length+' Termine im Monat</span>'+
+        '<span>'+forDate(today).length+' heute</span></div></div>'+
+        '<div class="hdp155-daynames">'+weekday.map(function(d){return '<span>'+d+'</span>';}).join('')+'</div>'+
+        '<div class="hdp155-calendar-grid" data-cal-grid>'+calendarCells+'</div>'+
+        '<div class="hdp155-calendar-main-foot">Wähle einen Tag. Termine und Details erscheinen rechts. Mit den Pfeiltasten kannst du den Kalender tageweise durchgehen.</div>';
+      var inspector='';
+      if(editingId==='__new__'||editing)inspector=eventFormMarkup(editing,root);
+      else{
+        var chosen=selectedEventId&&dayEvents.find(function(e){return e.id===selectedEventId;});
+        if(!chosen&&dayEvents.length)chosen=dayEvents[0];
+        inspector='<div class="hdp155-calendar-inspector-head"><span class="hdp155-calendar-eyebrow">TAGESAGENDA</span>'+
+          '<h3>'+esc(dateLabel(selected))+'</h3><span>'+dayEvents.length+' Termin'+(dayEvents.length===1?'':'e')+'</span></div>'+
+          (dayEvents.length?dayEvents.map(function(e){
+            return '<article class="hdp155-calendar-event'+(chosen&&chosen.id===e.id?' selected':'')+'">'+
+              '<div class="hdp155-calendar-event-time">'+(e.time?esc(e.time):'Ganztägig')+'</div>'+
+              '<div class="hdp155-calendar-event-main"><b>'+esc(e.title)+'</b>'+
+              '<span>'+esc(e.category||'Termin')+(e.location?' · '+esc(e.location):'')+'</span>'+
+              (e.notes?'<p>'+esc(e.notes)+'</p>':'')+
+              '<div class="hdp155-actions"><button type="button" class="hdp155-btn" data-cal-edit="'+esc(e.id)+'">Bearbeiten</button>'+
+              '<button type="button" class="hdp155-btn danger" data-cal-delete="'+esc(e.id)+'">Löschen</button></div></div></article>';
+          }).join(''):'<div class="hdp155-empty">Für diesen Tag sind keine Termine eingetragen. Mit „Neuer Termin“ kannst du hier einen Eintrag anlegen.</div>');
+        inspector+='<div class="hdp155-calendar-coach"><b>🤖 HalDo KI · Kalender-Coach</b>'+
+          '<p class="hdp155-muted">Der lokale Coach fasst deine Termine zusammen und erkennt exakt gleiche Startzeiten.</p>'+
+          '<form data-cal-coach><input class="hdp155-field" name="question" maxlength="220" required placeholder="z. B. Was steht morgen an?">'+
+          '<div class="hdp155-actions"><button class="hdp155-btn primary" type="submit">HalDo KI fragen</button>'+
+          '<button class="hdp155-btn" type="button" data-cal-read>Agenda vorlesen</button></div></form>'+
+          '<div class="hdp155-feedback" data-cal-answer role="status" aria-live="polite">'+esc(coachAnswer||'HalDo KI ist bereit.')+'</div></div>';
+      }
+      root.innerHTML='<div class="hdp155-calendar-workspace" data-cal-workspace>'+
+        '<aside class="hdp155-calendar-nav" data-cal-zone="navigation" aria-label="Kalendernavigation">'+nav+'</aside>'+
+        '<main class="hdp155-calendar-main" data-cal-zone="workspace" aria-label="Monatskalender">'+center+'</main>'+
+        '<aside class="hdp155-calendar-inspector" data-cal-zone="details" aria-label="Tagesagenda und Termindetails">'+inspector+'</aside></div>';
     }
-    function addOrEdit(root,id){
-      var list=read(),existing=id?list.find(function(e){return e.id===id;}):null;
-      if(id&&!existing)return;
-      var title=window.prompt('Termin-Titel:',existing?existing.title:'');if(title===null)return;title=title.trim();if(!title){notify('Bitte einen Titel eingeben.','error');return;}
-      var date=window.prompt('Datum (YYYY-MM-DD):',existing?existing.date:selected);if(date===null)return;
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+'T12:00:00').getTime())){notify('Bitte ein gültiges Datum im Format JJJJ-MM-TT eingeben.','error');return;}
-      var time=window.prompt('Uhrzeit (HH:MM, leer = ganztägig):',existing?existing.time||'':'');if(time===null)return;
-      if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){notify('Bitte eine Uhrzeit im Format HH:MM eingeben.','error');return;}
-      var category=window.prompt('Kategorie:',existing?existing.category||'Persönlich':'Persönlich');if(category===null)return;
-      var location=window.prompt('Ort (optional):',existing?existing.location||'':'');if(location===null)return;
-      var notes=window.prompt('Notiz (optional):',existing?existing.notes||'':'');if(notes===null)return;
-      if(existing){existing.title=title.slice(0,140);existing.date=date;existing.time=time;existing.category=category.slice(0,60);existing.location=location.slice(0,120);existing.notes=notes.slice(0,300);}
-      else list.push({id:uid('cal'),title:title.slice(0,140),date:date,time:time,category:category.slice(0,60),location:location.slice(0,120),notes:notes.slice(0,300),ts:Date.now()});
-      if(save(list)){selected=date;monthDate=new Date(date+'T12:00:00');render(root);notify(existing?'Termin aktualisiert.':'Termin gespeichert.','success');}
+    function open(){
+      selected=localDate();monthDate=new Date();search='';coachAnswer='';editingId=null;selectedEventId=null;
+      var id=uid('calendar-pro');openRoot('📅 HalDo Kalender Pro',id,{w:1220,h:830},mount);
     }
-    function open(){selected=localDate();monthDate=new Date();search='';coachAnswer='';var id=uid('calendar-pro');openRoot('📅 HalDo Kalender Pro',id,{w:680,h:820},mount);}
     function mount(root){
+      root.classList.add('hdp155-calendar-root');
       root.addEventListener('click',function(e){
         var b=e.target.closest('button');if(!b||!root.contains(b))return;
-        if(b.dataset.calShift){monthDate.setMonth(monthDate.getMonth()+Number(b.dataset.calShift));render(root);return;}
-        if(b.hasAttribute('data-cal-today')){selected=localDate();monthDate=new Date();render(root);return;}
-        if(b.dataset.calDay){selected=b.dataset.calDay;render(root);return;}
-        if(b.hasAttribute('data-cal-add')){addOrEdit(root,null);return;}
-        if(b.dataset.calEdit){addOrEdit(root,b.dataset.calEdit);return;}
+        if(b.dataset.calShift){shiftMonth(Number(b.dataset.calShift));render(root);return;}
+        if(b.hasAttribute('data-cal-today')){selected=localDate();monthDate=new Date();editingId=null;selectedEventId=null;render(root);return;}
+        if(b.dataset.calDay){selected=b.dataset.calDay;editingId=null;selectedEventId=null;render(root);return;}
+        if(b.hasAttribute('data-cal-add')){editingId='__new__';selectedEventId=null;render(root);var title=root.querySelector('#cal-event-title');if(title)title.focus();return;}
+        if(b.dataset.calSearchResult){selected=b.dataset.calSearchResult;monthDate=new Date(selected+'T12:00:00');editingId=null;selectedEventId=null;render(root);return;}
+        if(b.dataset.calEdit){selectedEventId=b.dataset.calEdit;editingId=b.dataset.calEdit;render(root);var field=root.querySelector('#cal-event-title');if(field)field.focus();return;}
+        if(b.hasAttribute('data-cal-cancel')){var wasEditing=editingId;editingId=null;selectedEventId=wasEditing&&wasEditing!=='__new__'?wasEditing:null;render(root);return;}
         if(b.dataset.calDelete){
           if(!window.confirm('Diesen Termin wirklich löschen?'))return;
-          if(!save(read().filter(function(x){return x.id!==b.dataset.calDelete;}))){render(root);return;}
-          render(root);notify('Termin gelöscht.');return;
+          var next=read().filter(function(x){return x.id!==b.dataset.calDelete;});
+          if(!save(next))return;
+          if(selectedEventId===b.dataset.calDelete)selectedEventId=null;
+          render(root);notify('Termin gelöscht.','success');return;
         }
         if(b.hasAttribute('data-cal-read')){speak(summary());return;}
         if(b.hasAttribute('data-cal-chat')){openChat();return;}
       });
+      root.addEventListener('keydown',function(e){
+        var dayButton=e.target.closest('[data-cal-day]');if(!dayButton)return;
+        var deltas={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};
+        if(!Object.prototype.hasOwnProperty.call(deltas,e.key))return;
+        e.preventDefault();
+        var date=new Date(selected+'T12:00:00');date.setDate(date.getDate()+deltas[e.key]);
+        selected=localDate(date);monthDate=new Date(date.getFullYear(),date.getMonth(),1);
+        editingId=null;selectedEventId=null;render(root);
+        var target=root.querySelector('[data-cal-day="'+selected+'"]');if(target)target.focus();
+      });
       root.addEventListener('input',function(e){
-        if(e.target.matches('[data-cal-search]')){
-          search=e.target.value;var pos=e.target.selectionStart;render(root);
-          var input=root.querySelector('[data-cal-search]');if(input){input.focus();try{input.setSelectionRange(pos,pos);}catch(_){}}
-        }
+        if(!e.target.matches('[data-cal-search]'))return;
+        search=e.target.value;var pos=e.target.selectionStart;render(root);
+        var input=root.querySelector('[data-cal-search]');
+        if(input){input.focus();try{input.setSelectionRange(pos,pos);}catch(_){}}
       });
       root.addEventListener('submit',function(e){
-        var form=e.target.closest('[data-cal-coach]');if(!form)return;
-        e.preventDefault();coachAnswer=coach(form.elements.question.value);render(root);speak(coachAnswer);
+        var form=e.target.closest('[data-cal-event-form]');
+        if(form){
+          e.preventDefault();
+          var title=form.elements.title.value.trim(),date=form.elements.date.value,time=form.elements.time.value;
+          var category=form.elements.category.value,location=form.elements.location.value.trim(),notes=form.elements.notes.value.trim();
+          var feedback=form.querySelector('[data-cal-event-feedback]');
+          if(!title){feedback.textContent='Bitte einen Titel eingeben.';form.elements.title.focus();return;}
+          if(!validDate(date)){feedback.textContent='Bitte ein tatsächlich gültiges Datum wählen.';form.elements.date.focus();return;}
+          if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){feedback.textContent='Bitte eine gültige Uhrzeit wählen.';form.elements.time.focus();return;}
+          var eventId=form.dataset.eventId,next=read().slice(),existingIndex=eventId?next.findIndex(function(x){return x.id===eventId;}):-1;
+          if(eventId&&existingIndex<0){feedback.textContent='Dieser Termin wurde inzwischen entfernt. Bitte neu laden.';return;}
+          var values={title:title.slice(0,140),date:date,time:time,category:category.slice(0,60),
+            location:location.slice(0,120),notes:notes.slice(0,300)};
+          var savedId=eventId||uid('cal');
+          if(existingIndex>=0)next[existingIndex]=Object.assign({},next[existingIndex],values);
+          else next.push(Object.assign({id:savedId,ts:Date.now()},values));
+          if(!save(next))return;
+          selected=date;monthDate=new Date(date+'T12:00:00');selectedEventId=savedId;editingId=null;
+          render(root);notify(eventId?'Termin aktualisiert.':'Termin gespeichert.','success');return;
+        }
+        var coachForm=e.target.closest('[data-cal-coach]');
+        if(coachForm){e.preventDefault();coachAnswer=coach(coachForm.elements.question.value);render(root);speak(coachAnswer);}
       });
       render(root);
     }
