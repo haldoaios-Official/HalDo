@@ -6196,7 +6196,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9448
+      "size": 9456
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -6273,7 +6273,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 31136
+      "size": 31361
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
