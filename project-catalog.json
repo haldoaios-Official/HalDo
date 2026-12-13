@@ -162,7 +162,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 21454
+      "size": 21548
     },
     {
       "path": "ai-avatar.js",
@@ -6175,7 +6175,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8772
+      "size": 9139
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
