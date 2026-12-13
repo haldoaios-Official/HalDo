@@ -681,16 +681,21 @@ try{
   pass('Auch bei 900 px bleiben Unterhaltungen links, der Chat in der Mitte und Datenschutz rechts.');
 
   await page.setViewportSize({width:390,height:844});
-  await page.waitForFunction(id=>{
-    const win=document.getElementById(id);
-    if(!win)return false;
-    const rect=win.getBoundingClientRect();
-    return Math.abs(rect.left)<=1&&Math.abs(rect.width-document.documentElement.clientWidth)<=1;
-  },chatProWindowId,{timeout:5000});
+  await page.waitForFunction(()=>window.innerWidth===390&&document.documentElement.clientWidth===390,null,{timeout:5000});
+  /* Let the registered resize/visualViewport listeners perform their normal reflow.
+     Measure the result afterward instead of waiting only for an expected geometry;
+     the assertion below retains the actual bounds in its failure message. */
+  await page.waitForTimeout(160);
   await settleWindowAnimations(chatProWindow);
   const mobileWindowBounds=await chatProWindow.evaluate(node=>{
     const rect=node.getBoundingClientRect();
-    return {left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),viewport:document.documentElement.clientWidth};
+    const layer=document.getElementById('winLayer').getBoundingClientRect();
+    return {
+      left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),
+      viewport:document.documentElement.clientWidth,innerWidth:window.innerWidth,
+      rail:node.dataset.haldoWindowRail||null,layerLeft:Math.round(layer.left),layerWidth:Math.round(layer.width),
+      inlineLeft:node.style.left,inlineWidth:node.style.width
+    };
   });
   assert.equal(mobileWindowBounds.left,0,'A rail-equipped phone window must reflow to the left viewport edge after resize: '+JSON.stringify(mobileWindowBounds));
   assert.ok(mobileWindowBounds.right<=mobileWindowBounds.viewport+1&&mobileWindowBounds.width>=mobileWindowBounds.viewport-1,
