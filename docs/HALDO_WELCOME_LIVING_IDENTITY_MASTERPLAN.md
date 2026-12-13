@@ -1,8 +1,8 @@
 # HalDo Welcome, Golden Angel & Living Identity – dauerhafter Bild-, Begrüßungs- und Sprach-Masterplan
 
 **Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
-**Stand:** 04.12.2026  
-**Status:** Universeller Welcome-Kern und symbolische goldene Engelgestaltung vorhanden; persönliche Porträtvarianten, Avatar-3D, mehrsprachige Sprachausgabe und echte persönliche Stimme noch nicht integriert.
+**Stand:** 13.12.2026  
+**Status:** Universeller Welcome-Kern, vier lokale persönliche Fotoansichten und goldene Flügel-/Sonnen-/Pfauenfächer-Inszenierung sind vorhanden; der 2D-Foto-Avatar ist browsergetestet. Vollständiger 3D-Avatar, Gesichtsrig, echte persönliche Stimme, providergeprüfte mehrsprachige TTS/STT und Lip-Sync bleiben offen.
 
 ## 1. Nutzerwunsch
 
@@ -22,7 +22,7 @@ Die Hauptdatei \`index.html\` enthält den Welcome-Kern:
 - Überschrift „Willkommen bei HalDo AI OS Pro Max“ für den Systemstart;
 - dynamischen App-Namen und App-Beschreibung aus dem Launcher-Datensatz;
 - Begrüßung „Willkommen bei …“ mit Button für den App-Start;
-- Originalbild \`logo.png\` als Porträtbild im Welcome;
+- aktuell ausgewähltes persönliches Foto aus \`HalDo.PersonalPhotoLibrary\`; \`logo.png\` bleibt das unveränderte Rückfallbild;
 - SVG-Flügel, Halo, goldene Schrift, dunkle kosmische Bühne und einen klaren Enter-Button;
 - Hook auf \`H.Launch\`, der Launcher-Aufrufe über \`showWelcome(app, callback)\` führt und erst nach Klick den ursprünglichen Launcher aufruft.
 
@@ -41,6 +41,7 @@ Die Begrüßung ist daher bereits in der Haupt-Shell verankert. Ein Startweg, de
 \`js/haldo-angel-emblem.js\` wird ebenfalls aus \`index.html\` geladen:
 - animierte goldene Aura und Lichtringe um das originale Porträt;
 - subtil öffnende/schwingende SVG-Flügel;
+- ein eigener \`.h164-peacock-fan\`-SVG-Fächer hinter dem Porträt mit goldenen/tealfarbenen Federaugen;
 - Lichtglanz und Partikel.
   
 Das aktuelle Engelmotiv ist eine goldene SVG-/CSS-Inszenierung hinter/um das originale Logo-Porträt, kein geriggter 3D-Engel und noch kein neu erzeugtes fotorealistisches Ganzkörperbild des Nutzers als Engel.
@@ -56,7 +57,7 @@ Die vier persönlichen Referenzbilder sind dem Projekt als Referenz zugeordnet u
 3. Frontal-Selfie, heller gestreifter Hoodie;
 4. Dreiviertelprofil, dunkler gemusterter Pullover.
 
-Die Originaldateien selbst wurden noch nicht als Binärdateien ins öffentliche GitHub-Repository übertragen. Die bereits vorhandene \`logo.png\` bleibt die derzeitige öffentlich eingebundene Originaldarstellung. Die Bildbriefing-Dokumentation muss diesen Unterschied klar und ohne Widerspruch zeigen.
+Vier freigegebene persönliche Fotoansichten sind als weboptimierte WebP-Anzeigedateien in \`assets/avatars/personal/\` im Repository vorhanden: \`haldo-portrait.webp\`, \`haldo-side-profile.webp\`, \`haldo-selfie.webp\` und \`haldo-three-quarter-profile.webp\`. Die vier Darstellungsdateien sind separate 240 × 320 Pixel große WebP-Derivate. Die hochauflösenden Referenzoriginale bleiben separat und unverändert; \`logo.png\` bleibt ebenfalls unverändert und ist das Rückfallbild. \`js/haldo-personal-photo-library.js\` bietet die vier Ansichten zentral für Welcome, Living Avatar und gemeinsame App-Begleiter an. Die Auswahl wird lokal unter \`haldo_personal_photo_v1\` gespeichert; die Bilder werden nicht an einen externen Dienst hochgeladen.
 
 ### Geplante Bildfamilien
 
@@ -126,9 +127,9 @@ Es liegt derzeit keine nachgewiesene persönliche Stimme-/Voice-Clone-Audiodatei
 
 1. Die bereits bestehende v161/v163/v164-Begrüßung dokumentiert beibehalten und auf echter GitHub-Pages-Haupt-Shell testen.
 2. App-Begrüßungen über die echte Launcher-Registry prüfen; fehlende \`welcome\`-/\`description\`-Felder sinnvoll ergänzen.
-3. Die vier vorhandenen Referenzansichten als separate unveränderte Originale und abgeleitete Varianten mit korrekten Pfaden verwalten, sobald sie als echte Dateien verfügbar sind.
+3. Die vier vorhandenen Fotoansichten sind bereits als WebP-Derivate committed und über die zentrale lokale \`PersonalPhotoLibrary\` auswählbar; keine zweite Fotoablage oder konkurrierende Auswahlverwaltung anlegen.
 4. Eine Gesicht-/Avatar-Ableitung mit dem persönlichen Referenzmaterial erstellen und die Ähnlichkeit vor Veröffentlichung prüfen.
-5. Goldener Engel als wiederverwendbare Human-/Avatar-Variante ausbauen; Original \`logo.png\` bleibt erhalten.
+5. Der goldene SVG-Flügel-/Sonnen-/Pfauenfächer-Look ist im Welcome vorhanden; ein vollständiger 3D-Engelkörper bleibt ein eigener noch offener Liefergegenstand. Das originale \`logo.png\` bleibt unverändert.
 6. Voice-Provider-Adapter mit Sprachmatrix, TTS/STT, Rechte- und Fehlerprüfung implementieren.
 7. Persönliche Stimme nur mit einer freigegebenen, geschützten Nutzeraufnahme.
 8. Echte 2D-/3D-Animation, Lip-Sync und Gesten erst nach vorhandener rigged Figur, echter Audioquelle und Browser-/Mobile-Test als verfügbar markieren.
@@ -278,3 +279,15 @@ Die sechs Rollen sollen nicht bloß ein Bildprofil sein. Der Nutzer erwartet, da
 - Der Erfolg wird erst nach bestätigter Aktion angezeigt. Fehler, fehlende Provider/Hardware, Berechtigungsfehler und Abbruch werden sichtbar an Avatar und Nutzer zurückgemeldet.
 
 **Status:** Rollenwahl und 2D-Foto-Layer sind auf main; echte Aktivierungswort-Erkennung als freigegebene Laufzeitfunktion, freie KI-Dialoge, appübergreifende Aufgabenbearbeitung, persönliche Stimmverifikation, eigenständige fotorealistische Varianten, 3D-Rigging und Phonem-Lip-Sync bleiben weitere, einzeln abzunehmende Arbeitspakete.
+
+
+## 9. Verifizierter Zwischenstand — 13.12.2026
+
+Nach dem Merge auf `main` (Basis-Commit `5a3288feb4a25ccc0179e58c544ec729ce9022d6`) meldeten die post-merge Actions für den Welcome-Vertrag und den Living Personal Photo Avatar jeweils Erfolg:
+
+- Welcome Experience: Run `49049836805`.
+- Living Personal Photo Avatar: Run `49049836768`.
+
+Die Browser-Regression dekodiert die vier echten WebP-Dateien, prüft die Auswahl und lokale Speicherung, die gemeinsame Aktualisierung von Living Avatar/App-Begleiter/Fenstertitelleiste, sechs Persona-Auswahlen, Reduced-Motion-Verhalten, den Fallback auf `logo.png` und fehlende ungefangene Browserfehler. Der Welcome-Build-Vertrag prüft die ausgewählte persönliche Bildquelle, Modulreihenfolge, Feather-Fan-Layer, Accessibility-Hiding und Reduced-Motion-Regeln.
+
+**Abgrenzung:** Die Voice-Hub-Interaktionsprüfung nutzt Test-Doubles für die Voice-Hub-Methoden. Eine echte persönliche Stimme, tatsächliches providerbasiertes TTS/STT in allen genannten Sprachen, Mikrofon-/Audio-End-to-End-Verhalten, 3D-Gesichtsrig, Phonem-/Lippensynchronisation oder ein kompletter 3D-Engelkörper sind damit nicht nachgewiesen. Die sechs Rollen sind Darstellungsmodi des 2D-Fotoporträts und keine sechs eigenständigen 3D-Charaktermodelle.
