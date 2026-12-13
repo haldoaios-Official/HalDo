@@ -55,6 +55,28 @@ try{
   assert.match(welcomePhotoInfo.alt,/Originalporträt/);
   pass('Die universelle Begrüßung zeigt das echte freigegebene persönliche Porträt mit den bestehenden goldenen Welcome-Effekten.');
   pass('Living Avatar, gemeinsame Voice-Hub-Schnittstelle, Living Identity und vierteilige Foto-Bibliothek sind in der Haupt-Shell geladen.');
+  const welcomePhotoChoices=page.locator('#haldo-v161-welcome [data-personal-photo-choice]');
+  assert.equal(await welcomePhotoChoices.count(),4,'The Welcome dialog must expose all four personal reference photos directly.');
+  const welcomePhotoPaths={
+    'portrait':'/assets/avatars/personal/haldo-portrait.webp',
+    'side-profile':'/assets/avatars/personal/haldo-side-profile.webp',
+    'selfie':'/assets/avatars/personal/haldo-selfie.webp',
+    'three-quarter-profile':'/assets/avatars/personal/haldo-three-quarter-profile.webp'
+  };
+  for(const [id,expectedPath] of Object.entries(welcomePhotoPaths)){
+    await welcomePhotoChoices.locator('[data-personal-photo-choice="'+id+'"]').click();
+    await welcomePhoto.evaluate(image=>image.decode());
+    const selected=await welcomePhoto.evaluate(image=>({path:new URL(image.currentSrc).pathname,id:image.dataset.personalPhotoId,width:image.naturalWidth,height:image.naturalHeight}));
+    assert.equal(selected.id,id,'Welcome must update the visible photo to '+id);
+    assert.equal(selected.path,expectedPath,'Welcome must load the actual local image for '+id);
+    assert.ok(selected.width>0&&selected.height>0,'Selected Welcome photo must decode: '+id);
+    assert.equal(await welcomePhotoChoices.locator('[data-personal-photo-choice="'+id+'"]').getAttribute('aria-pressed'),'true');
+  }
+  await welcomePhotoChoices.locator('[data-personal-photo-choice="portrait"]').click();
+  await welcomePhoto.evaluate(image=>image.decode());
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
+  assert.match(await page.locator('#haldo-v161-welcome').innerText(),/Tawûsî Melek/);
+  pass('Der Welcome-Bildschirm bietet Tawûsî Melek und alle vier echten persönlichen Fotos direkt an; die Auswahl synchronisiert das sichtbare Porträt und speichert lokal.');
   await dismissWelcome(page);
 
   const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
