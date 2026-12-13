@@ -292,11 +292,14 @@ try{
   assert.equal(await otherWindow.getAttribute('data-haldo-window-rail'),'right');
   const globalRightRail=await otherWindow.evaluate(node=>({columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,headerColumn:getComputedStyle(node.querySelector('.win-header-pro')).gridColumnStart,bodyColumn:getComputedStyle(node.querySelector('.win-body-pro')).gridColumnStart}));
   assert.deepEqual(globalRightRail,{columns:2,headerColumn:'2',bodyColumn:'1'});
+  await page.evaluate(()=>window.HalDo.Experience.open());
+  await panel.waitFor({state:'visible'});
   await panel.locator('[data-haldo-window-rail-choice="left"]').click();
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-rail'),'left');
   assert.equal(await otherWindow.getAttribute('data-haldo-window-rail'),'left');
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowRail('top')),false);
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-rail'),'left');
+  await panel.locator('[data-haldo-display-close]').click();
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('top')),false,
     'Docking is limited to floating/left/right; top docking must not be introduced.');
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowDock('bottom')),false,
@@ -677,7 +680,7 @@ try{
 
   await page.setViewportSize({width:390,height:844});
   await settleWindowAnimations(chatProWindow);
-  const mobileRail=await reopenedWindow.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
+  const mobileRail=await win.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
   assert.equal(mobileRail.header,54,'The side rail must compact on phone widths.');
   assert.ok(mobileRail.body>=300,'The mobile app must retain a usable content column: '+JSON.stringify(mobileRail));
   const mobileChatLayout=await chatProShell.evaluate(node=>{
