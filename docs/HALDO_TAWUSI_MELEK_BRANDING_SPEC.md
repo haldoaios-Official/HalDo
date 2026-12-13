@@ -115,7 +115,7 @@ Files inspected directly from `main`:
 
 ### Confirmed observations
 
-1. The active v161 welcome in `index.html` creates the `#haldo-v161-welcome` overlay and wraps the real app launch through `HalDo.Launch`. It includes the original `logo.png`, a gold SVG wing pair, app-specific copy, persona buttons, and a user action to continue.
+1. The active v161 welcome in `index.html` creates the `#haldo-v161-welcome` overlay and wraps the real app launch through `HalDo.Launch`. It displays the selected local personal portrait from `HalDo.PersonalPhotoLibrary`, keeps `logo.png` as the unchanged fallback, and includes a gold SVG wing pair, app-specific copy, persona buttons, and a user action to continue.
 2. v163 decorates that same overlay with a radiant sun, particles, animated wing / portrait movement, and a reduced-motion fallback.
 3. v164 decorates the selected portrait with a golden aura, light ring, glints, animated wing treatment and a separate `.h164-peacock-fan` SVG layer behind the portrait. It does not create a full 3D character.
 4. The v161 persona choices (AI, KI, Jarvis, Cyborg, Robot, Hologram) are presentation modes over the same selected 2D portrait. They are not independent models or photorealistic 3D figures; a facial rig and speaking/lip-synced avatar are not integrated.
