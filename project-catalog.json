@@ -6273,7 +6273,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 25608
+      "size": 25630
     },
     {
       "path": "scripts/test-router-ai-pro-pages.mjs",
