@@ -41,7 +41,7 @@ try{
     window.haldoGoalsXss=false;
     window.HalDo.Store.set('haldo_goals_v1',[
       {id:'g-reading',title:'Mehr lesen',target:100,current:25,unit:'%',deadline:'2027-01-31',ts:1700000000000},
-      {id:'g-xss',title:payload,target:100,current:0,unit:'%',deadline:null,ts:1700000001000}
+      {id:'g-xss',title:payload,deadline:null,ts:1700000001000}
     ]);
     window.HalDo.Goals.open();
   },payload);
@@ -89,6 +89,16 @@ try{
   assert.equal(created.deadline,'2027-02-01');
   assert.equal(await root.locator('[data-goal-detail-title]').innerText(),'10 Kilometer gehen');
   pass('New goals preserve target, unit and optional deadline in the existing schema.');
+
+  await root.locator('[data-goal-select="g-xss"]').first().click();
+  await root.locator('[data-goal-current]').fill('15');
+  await root.locator('[data-goal-progress-form]').evaluate(form=>form.requestSubmit());
+  saved=await page.evaluate(()=>window.HalDo.Goals.all());
+  const legacy=saved.find(item=>item.id==='g-xss');
+  assert.equal(legacy.target,100);
+  assert.equal(legacy.current,15);
+  assert.equal(legacy.unit,'%');
+  pass('Legacy goals without target/current/unit fields receive safe defaults when the first progress value is saved.');
 
   await root.locator('[data-goal-select="g-xss"]').first().click();
   await root.locator('[data-goal-delete]').click();
