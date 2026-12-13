@@ -306,7 +306,7 @@ try{
   await kittCyborgButton.click();
   assert.equal(await page.evaluate(()=>window.HalDo.LivingIdentity.getSettings().emotion),'listening');
   await page.evaluate(()=>window.HalDo.AIDeviceBridge.setCyborgActivity('friendly'));
-  await kitt.locator('[data-tab="vehicles"]').click();
+  await kitt.locator('.hkitt-nav [data-tab="vehicles"]').click();
   const vehicleForm=kitt.locator('[data-vehicle-form]');
   await vehicleForm.locator('[name="name"]').fill('CI Testwagen');
   await vehicleForm.locator('[name="make"]').fill('HalDo Motors');
@@ -314,14 +314,14 @@ try{
   await vehicleForm.locator('[name="year"]').fill('2024');
   await vehicleForm.locator('[name="notes"]').fill('Synthetic profile only');
   await vehicleForm.locator('button[type="submit"]').click();
-  await kitt.getByText('CI Testwagen',{exact:true}).waitFor();
+  await kitt.locator('.hkitt-main').getByText('CI Testwagen',{exact:true}).waitFor();
   let carState=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo.car-kitt.v1')));
   assert.equal(carState.vehicles.length,1);
   assert.equal(carState.vehicles[0].model,'KITT Test');
   assert.equal(carState.vehicles[0].connection,'not-connected');
   assert.equal(carState.vehicles[0].telemetry,'not-available');
   assert.equal('vin' in carState.vehicles[0],false);
-  await kitt.locator('[data-tab="service"]').click();
+  await kitt.locator('.hkitt-nav [data-tab="service"]').click();
   const serviceForm=kitt.locator('[data-service-form]');
   await serviceForm.locator('[name="type"]').selectOption('Inspektion');
   await serviceForm.locator('[name="notes"]').fill('Synthetic service test');

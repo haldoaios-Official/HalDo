@@ -92,16 +92,19 @@
   }
   function styles() {
     return '<style>' +
-      '.hkitt{font:14px/1.5 system-ui,sans-serif;color:#eaf1ff}.hkitt *{box-sizing:border-box}' +
-      '.hkitt-head{padding:16px;border:1px solid #6e80a866;border-radius:16px;background:linear-gradient(130deg,#142443,#10172d);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}' +
-      '.hkitt-title{font-size:20px;font-weight:800}.hkitt-muted{color:#aab8d3;font-size:12px}.hkitt-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}' +
+      '.hkitt{font:14px/1.5 system-ui,sans-serif;color:#eaf1ff;height:100%;min-height:0}.hkitt *{box-sizing:border-box}' +
+      '.hkitt-shell{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}.hkitt-head{padding:10px 14px;border:1px solid #6e80a866;border-radius:14px;background:linear-gradient(110deg,#142443,#10172d);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.hkitt-layout{display:grid;grid-template-columns:205px minmax(0,1fr) 245px;min-height:0;height:100%;overflow:hidden}' +
+      '.hkitt-title{font-size:18px;font-weight:850}.hkitt-muted{color:#aab8d3;font-size:12px}.hkitt-nav{min-width:0;overflow:auto;padding:12px 10px;border-right:1px solid #61739a55;background:rgba(9,19,39,.32)}.hkitt-nav-item{display:flex;flex-direction:column;gap:2px;width:100%;margin:0 0 7px;padding:10px 11px;text-align:left;border-color:transparent!important;background:transparent!important}.hkitt-nav-item[aria-selected=true]{background:linear-gradient(110deg,rgba(136,103,39,.38),rgba(36,58,87,.66))!important;border-color:#d6b96577!important;box-shadow:inset 3px 0 #d6b965}.hkitt-nav-label{font-size:13px;font-weight:800}.hkitt-nav-sub{font-size:10px;color:#aab8d3}.hkitt-main{min-width:0;min-height:0;overflow:auto;padding:12px 14px 20px;overscroll-behavior:contain}.hkitt-context{min-width:0;min-height:0;overflow:auto;padding:12px 10px;border-left:1px solid #61739a55;background:rgba(9,19,39,.24)}.hkitt-context-card,.hkitt-context-note{padding:12px;border:1px solid #52678b66;border-radius:13px;background:linear-gradient(145deg,rgba(21,39,67,.85),rgba(13,25,46,.8));margin:0 0 10px}.hkitt-context-eyebrow{font-size:9px;font-weight:850;letter-spacing:.13em;color:#d9bd7a}.hkitt-context-card h3{margin:5px 0;font-size:15px}.hkitt-context-card p,.hkitt-context-note p{font-size:11px;line-height:1.55;color:#b9c5dc;margin:7px 0}.hkitt-context-stat{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #52678b44;font-size:11px}.hkitt-context-stat strong{font-variant-numeric:tabular-nums;color:#f5dfa4}.hkitt-context-item{display:grid;gap:2px;padding:8px 0;border-top:1px solid #52678b44}.hkitt-context-item b{font-size:11px;overflow-wrap:anywhere}.hkitt-context-item small{font-size:10px;color:#aab8d3}.hkitt-context-action{width:100%;margin-top:10px;background:#705723!important;border-color:#d6b965!important;font-size:11px}.hkitt-context-note b{font-size:11px;color:#f1dba8}.hkitt-nav button,.hkitt-context button{max-width:100%}' +
+      '.hkitt-main h3{margin-top:2px}.hkitt-main>h3{margin:12px 0 6px}' +
       '.hkitt button,.hkitt input,.hkitt select,.hkitt textarea{font:inherit}.hkitt button{cursor:pointer;border:1px solid #52678b;background:#172641;color:#eff5ff;border-radius:10px;padding:8px 11px}' +
       '.hkitt button.primary{background:#705723;border-color:#d6b965}.hkitt button.danger{border-color:#a45c5c;color:#ffbaba}.hkitt-tab[aria-selected=true]{background:#705723}' +
       '.hkitt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.hkitt-card{background:#111c33;border:1px solid #52678b66;border-radius:14px;padding:14px;margin:9px 0}' +
       '.hkitt-value{font-size:22px;font-weight:800}.hkitt-label{display:block;color:#aab8d3;font-size:12px;margin:8px 0 3px}.hkitt-field{width:100%;background:#091327;color:#f2f5fc;border:1px solid #52678b;border-radius:9px;padding:9px}' +
       '.hkitt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hkitt-pill{font-size:11px;border:1px solid #607194;border-radius:99px;padding:3px 8px}.hkitt-warning{padding:11px;border:1px solid #ad8b4b66;background:#392f1c66;border-radius:12px;color:#f1dba8;margin:10px 0}' +
       '.hkitt-list{display:grid;gap:8px}.hkitt-empty{padding:18px;text-align:center;border:1px dashed #53648a;border-radius:12px;color:#aab8d3}' +
-      '@media(max-width:600px){.hkitt-head{align-items:flex-start}.hkitt-tabs button{flex:1 1 43%}}' +
+      '@media(max-width:900px) and (min-width:761px){.hkitt-layout{grid-template-columns:175px minmax(0,1fr) 210px}.hkitt-nav{padding:10px 7px}.hkitt-context{padding:10px 8px}.hkitt-main{padding:10px}}' +
+      '@media(max-width:760px){.hkitt-shell{height:auto;min-height:100%;overflow:visible}.hkitt-layout{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(320px,auto) auto;overflow:visible}.hkitt-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px;border-right:0;border-bottom:1px solid #61739a55;overflow:visible}.hkitt-nav-item{align-items:center;justify-content:center;text-align:center;padding:9px 5px;margin:0;min-height:48px}.hkitt-nav-item[aria-selected=true]{box-shadow:inset 0 -3px #d6b965}.hkitt-nav-sub{display:none}.hkitt-main{overflow:visible;min-height:320px;padding:10px}.hkitt-context{border-left:0;border-top:1px solid #61739a55;padding:10px}.hkitt-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}' +
+      '@media(max-width:460px){.hkitt-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.hkitt-head{align-items:flex-start}.hkitt-pill{white-space:normal}}' +
       '</style>';
   }
   function vehiclesHtml() {
@@ -170,15 +173,58 @@
       '<div><strong>HalDo Kamera AI</strong><div class="hkitt-muted">Dashcams oder autorisierte Fahrzeugkameras werden später über einen getrennten, gesicherten Kameradapter verbunden.</div></div>' +
       '</div></div>';
   }
+  function contextHtml() {
+    var vehicleCount = state.vehicles.length;
+    var serviceCount = state.service.length;
+    var firstVehicle = state.vehicles[0] || null;
+    var heading = 'Systemstatus';
+    var copy = 'Nur lokale Fahrzeugprofile und Servicenotizen. Es besteht keine direkte Verbindung zum Fahrzeug.';
+    var detail = '';
+    var action = 'vehicles';
+    var actionLabel = 'Fahrzeugprofile öffnen';
+    if (activeTab === 'vehicles') {
+      heading = 'Fahrzeug-Kontext';
+      copy = vehicleCount ? 'Gespeicherte Profile bleiben lokal auf diesem Gerät.' : 'Noch kein Profil vorhanden. Du kannst dein Fahrzeug im mittleren Bereich erfassen.';
+      detail = '<div class="hkitt-context-stat"><span>Profile</span><strong>' + vehicleCount + ' / 25</strong></div>' +
+        (firstVehicle ? '<div class="hkitt-context-item"><b>' + escapeHtml(firstVehicle.name) + '</b><small>' + escapeHtml([firstVehicle.make, firstVehicle.model, firstVehicle.year].filter(Boolean).join(' · ') || 'Modellangaben fehlen') + '</small></div>' : '');
+      action = 'service'; actionLabel = 'Wartung öffnen';
+    } else if (activeTab === 'service') {
+      heading = 'Wartungs-Kontext';
+      copy = vehicleCount ? 'Serviceeinträge dokumentieren durchgeführte Arbeiten; sie sind keine Fahrzeugdiagnose.' : 'Lege zuerst ein Fahrzeugprofil an, damit Wartungseinträge zugeordnet werden können.';
+      var latest = state.service.slice().sort(function (a,b) { return b.date.localeCompare(a.date); })[0];
+      detail = '<div class="hkitt-context-stat"><span>Einträge</span><strong>' + serviceCount + ' / 500</strong></div>' +
+        (latest ? '<div class="hkitt-context-item"><b>' + escapeHtml(latest.type) + '</b><small>' + escapeHtml(latest.date) + '</small></div>' : '');
+      action = 'vehicles'; actionLabel = 'Fahrzeuge öffnen';
+    } else if (activeTab === 'integrations') {
+      heading = 'Verbindungsstatus';
+      copy = 'Native, OEM- und OBD-Adapter sind in dieser Browser-Version noch nicht gekoppelt.';
+      detail = '<div class="hkitt-context-stat"><span>Live-Verbindungen</span><strong>0</strong></div><div class="hkitt-context-item"><b>Telemetrie</b><small>Nicht verfügbar · nicht nachgewiesen</small></div>';
+      action = 'cockpit'; actionLabel = 'Zur Übersicht';
+    } else {
+      detail = '<div class="hkitt-context-stat"><span>Fahrzeugprofile</span><strong>' + vehicleCount + '</strong></div>' +
+        '<div class="hkitt-context-stat"><span>Wartungsnotizen</span><strong>' + serviceCount + '</strong></div>' +
+        '<div class="hkitt-context-item"><b>Live-Telemetrie</b><small>Keine Verbindung aktiv</small></div>';
+      action = vehicleCount ? 'service' : 'vehicles';
+      actionLabel = vehicleCount ? 'Wartung dokumentieren' : 'Fahrzeug hinzufügen';
+    }
+    return '<section class="hkitt-context-card"><div class="hkitt-context-eyebrow">K.I.T.T. · KONTEXT</div><h3>' + heading + '</h3><p>' + copy + '</p>' + detail +
+      '<button class="hkitt-context-action" type="button" data-context-tab="' + action + '">' + actionLabel + '</button></section>' +
+      '<section class="hkitt-context-note"><b>Sicherheitsgrenze</b><p>Keine Live-Werte, Fahrzeugsteuerung oder Kompatibilität werden ohne bestätigten Adapter behauptet. Komplexe Bedienung nur im Stand.</p></section>';
+  }
+
   function mount(element) {
     if (!element || element.dataset.kittMounted === 'true') return;
     element.dataset.kittMounted = 'true';
     root = element;
     readState();
-    root.innerHTML = styles() + '<div class="hkitt"><div class="hkitt-head"><div><div class="hkitt-title">🚗 ' + APP_NAME + '</div><div class="hkitt-muted">Persönlicher Fahrzeug-Hub · HalDo AI · Jarvis · Voice · Netzwerk</div></div><span class="hkitt-pill">Browser-Profil · kein Live-Fahrzeuglink</span></div>' +
-      '<div class="hkitt-tabs" role="tablist">' +
-      '<button class="hkitt-tab" data-tab="cockpit" aria-selected="true">Cockpit</button><button class="hkitt-tab" data-tab="vehicles" aria-selected="false">Fahrzeuge</button>' +
-      '<button class="hkitt-tab" data-tab="service" aria-selected="false">Wartung</button><button class="hkitt-tab" data-tab="integrations" aria-selected="false">Verbindungen</button></div><div data-panel></div></div>';
+    root.innerHTML = styles() + '<div class="hkitt hkitt-shell"><header class="hkitt-head"><div><div class="hkitt-title">🚗 ' + APP_NAME + '</div><div class="hkitt-muted">Persönlicher Fahrzeug-Hub · HalDo AI · Jarvis · Voice · Netzwerk</div></div><span class="hkitt-pill">Lokales Browser-Profil · keine Live-Telemetrie</span></header>' +
+      '<div class="hkitt-layout" data-kitt-workspace>' +
+      '<nav class="hkitt-nav" data-kitt-area="navigation" aria-label="K.I.T.T.-Navigation" role="tablist">' +
+      '<button class="hkitt-nav-item" data-tab="cockpit" role="tab" aria-selected="true"><span class="hkitt-nav-label">Übersicht</span><small class="hkitt-nav-sub">Cockpit und Status</small></button>' +
+      '<button class="hkitt-nav-item" data-tab="vehicles" role="tab" aria-selected="false"><span class="hkitt-nav-label">Fahrzeuge</span><small class="hkitt-nav-sub">Profile verwalten</small></button>' +
+      '<button class="hkitt-nav-item" data-tab="service" role="tab" aria-selected="false"><span class="hkitt-nav-label">Wartung</span><small class="hkitt-nav-sub">Servicehistorie</small></button>' +
+      '<button class="hkitt-nav-item" data-tab="integrations" role="tab" aria-selected="false"><span class="hkitt-nav-label">Verbindungen</span><small class="hkitt-nav-sub">Adapter und Netzwerk</small></button>' +
+      '</nav><main class="hkitt-main" data-kitt-area="work" data-panel></main><aside class="hkitt-context" data-kitt-area="context" aria-label="Aktueller K.I.T.T.-Kontext"></aside></div></div>';
     function render() {
       if (!root || !root.isConnected) return;
       var panel = root.querySelector('[data-panel]');
@@ -186,12 +232,18 @@
       else if (activeTab === 'service') panel.innerHTML = serviceHtml();
       else if (activeTab === 'integrations') panel.innerHTML = integrationsHtml();
       else panel.innerHTML = cockpitHtml();
-      root.querySelectorAll('[data-tab]').forEach(function (button) { button.setAttribute('aria-selected', String(button.dataset.tab === activeTab)); });
+      var context = root.querySelector('[data-kitt-area="context"]');
+      if (context) context.innerHTML = contextHtml();
+      root.querySelectorAll('.hkitt-nav [data-tab]').forEach(function (button) {
+        button.setAttribute('aria-selected', String(button.dataset.tab === activeTab));
+        button.setAttribute('aria-current', button.dataset.tab === activeTab ? 'page' : 'false');
+      });
     }
     root.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) return;
-      if (button.dataset.tab) { activeTab = button.dataset.tab; render(); return; }
+      var requestedTab = button.dataset.tab || button.dataset.contextTab;
+      if (requestedTab) { activeTab = requestedTab; render(); return; }
       if (button.dataset.kittCyborg && H.AIDeviceBridge) {
         var visualApplied = H.AIDeviceBridge.setCyborgActivity(button.dataset.kittCyborg);
         notify(visualApplied ? 'HalDo Cyborg: ' + button.dataset.kittCyborg : 'Living Identity nicht verfügbar.', visualApplied ? 'success' : 'warning');
