@@ -52,7 +52,7 @@ try{
     window.haldoHabitsXss=false;
     window.HalDo.Store.set('haldo_habits_v1',[
       {id:'h-water',name:'Wasser trinken',icon:'💧',checks:{[today]:true,[yesterday]:true},ts:1700000000000},
-      {id:'h-xss',name:payload,icon:'⭐',checks:{},ts:1700000001000}
+      {id:'h-xss',name:payload,icon:'⭐',ts:1700000001000}
     ]);
     window.HalDo.Habits.open();
   },{today,yesterday,payload});
@@ -72,6 +72,11 @@ try{
   assert.equal(await page.evaluate(()=>window.haldoHabitsXss),false);
   assert.match(await root.locator('[data-habit-select="h-xss"]').innerText(),/img src=x onerror/);
   pass('Habits desktop uses left navigation, central weekly tracking and right details; stored text cannot execute HTML.');
+
+  await root.locator('[data-habit-check="h-xss"][data-date="'+today+'"]').click();
+  saved=await page.evaluate(()=>window.HalDo.Habits.all());
+  assert.equal(saved.find(item=>item.id==='h-xss').checks[today],true,'Legacy records without a checks map must initialize safely.');
+  pass('Legacy habits without a checks map are upgraded in place when the first day is checked.');
 
   await root.locator('[data-habit-search]').fill('img src=x');
   assert.equal(await root.locator('[data-habit-select]:visible').count(),1);
