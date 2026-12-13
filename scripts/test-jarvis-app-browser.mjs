@@ -124,6 +124,13 @@ try{
     voice.__jarvisOriginalSpeak=voice.speak;
     voice.speak=function(text){window.__jarvisSpoken.push(String(text));return true;};
   });
+  const voicePanel=page.locator('#haldoVoiceHub');
+  await voicePanel.waitFor({state:'attached'});
+  if(await voicePanel.evaluate(node=>node.classList.contains('hv-open'))){
+    await voicePanel.locator('[data-hv-close]').click();
+  }
+  assert.equal(await voicePanel.evaluate(node=>node.classList.contains('hv-open')),false,
+    'The floating Voice Hub must be dismissible before the underlying Jarvis workspace receives clicks.');
   await appRoot.locator('[data-jarvis-tab="settings"]').click();
   await appRoot.locator('[data-jarvis-autospeak]').check();
   await appRoot.locator('[data-jarvis-tab="commands"]').click();
