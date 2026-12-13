@@ -333,6 +333,25 @@ try {
   await videoRoot.waitFor({state:'visible'});
   // The host window is inserted before the production module's 60 ms listener setup.
   await page.waitForTimeout(140);
+  const videoLayout = await videoRoot.locator('[data-hdvs-workspace]').evaluate(node => {
+    const rect = selector => {
+      const r = node.querySelector(selector).getBoundingClientRect();
+      return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom};
+    };
+    return {
+      display:getComputedStyle(node).display,
+      library:rect('[data-hdvs-area="library"]'),
+      editor:rect('[data-hdvs-area="editor"]'),
+      inspector:rect('[data-hdvs-area="inspector"]')
+    };
+  });
+  assert.equal(videoLayout.display,'grid');
+  assert.ok(videoLayout.library.width>=210 && videoLayout.editor.width>=420 && videoLayout.inspector.width>=230,
+    'Video Studio needs usable left library, central editor and right inspector widths: '+JSON.stringify(videoLayout));
+  assert.ok(videoLayout.library.right<=videoLayout.editor.left+2 && videoLayout.editor.right<=videoLayout.inspector.left+2,
+    'Video Studio workspace areas must follow left-to-right order without overlap: '+JSON.stringify(videoLayout));
+  assert.equal(await videoRoot.locator('[data-hdvs-area]').count(),3);
+  pass('Video Studio: genuine left media/project rail, spacious central monitor/timeline and right inspector are separate and ordered.');
   await videoRoot.locator('#hdvs-title-text').fill('HalDo Testfilm');
   await videoRoot.locator('#hdvs-title-position').selectOption('bottom');
   assert.equal(await videoRoot.locator('#hdvs-overlay').innerText(), 'HalDo Testfilm');
@@ -349,7 +368,17 @@ try {
   assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
   // Import probes metadata in a detached media element; the visible preview loads
   // only when the user selects the clip, matching the actual editor workflow.
-  await videoRoot.locator('.hdvs-clip').first().click();
+  await videoRoot.locator('.hdvs-clip-select').first().click();
+  assert.match(await videoRoot.locator('#hdvs-clip-inspector').innerText(),/haldo-source\\.webm/);
+  const trimStart = videoRoot.locator('[data-inspector-trim="start"]');
+  await trimStart.fill('0.1');
+  await trimStart.dispatchEvent('change');
+  const trimEnd = videoRoot.locator('[data-inspector-trim="end"]');
+  await trimEnd.fill('0.9');
+  await trimEnd.dispatchEvent('change');
+  assert.equal(await videoRoot.locator('[data-inspector-trim="start"]').inputValue(),'0.10');
+  assert.equal(await videoRoot.locator('[data-inspector-trim="end"]').inputValue(),'0.90');
+  pass('Video Studio: selecting a clip fills the right inspector; trim fields update the active clip from that panel.');
   await page.waitForFunction(() => {
     const preview = document.querySelector('.hdvs-root #hdvs-preview');
     return preview && preview.readyState >= 1 && preview.videoWidth > 0;
