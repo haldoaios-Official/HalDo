@@ -132,7 +132,7 @@ try{
 
   assert.deepEqual(pageErrors,[],'Uncaught browser errors: '+pageErrors.join(' | '));
   pass('Goals Chromium run has no uncaught JavaScript page errors.');
-  assert.equal(checks.length,7);
+  assert.equal(checks.length,8);
   console.log('HalDo Goals three-zone Chromium: '+checks.length+'/7 scenarios passed.');
 }finally{
   if(browser)await browser.close();
