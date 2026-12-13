@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1040420
+      "size": 1040436
     },
     {
       "path": "init.js",
@@ -6070,7 +6070,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18121
+      "size": 19989
     },
     {
       "path": "scripts/test-avatar-model-inventory.mjs",

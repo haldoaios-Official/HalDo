@@ -11712,7 +11712,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   }
   function stopListening(){if(state.recognition){try{state.recognition.stop();}catch(_){}state.recognition=null;}state.dictation=false;if(state.mode==='listening')setState('idle');}
   function openPanel(){const dock=document.getElementById('haldoVoiceHub');if(!dock)return;dock.classList.add('hv-open');state.panelOpen=true;dock.querySelector('[data-hv-input]')?.focus();}
-  function closePanel(){const dock=document.getElementById('haldoVoiceHub');dock?.classList.remove('hv-open');state.panelOpen=false;}
+  function closePanel(){stopListening();const dock=document.getElementById('haldoVoiceHub');dock?.classList.remove('hv-open');state.panelOpen=false;}
   function fillVoiceOptions(){
     const dock=document.getElementById('haldoVoiceHub');if(!dock)return;const p=readPrefs();const language=dock.querySelector('[data-hv-language]');const voices=dock.querySelector('[data-hv-voice]');
     if(language){
