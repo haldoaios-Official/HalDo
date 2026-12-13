@@ -5,14 +5,14 @@
     "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
     "ref": "main"
   },
-  "fileCount": 955,
+  "fileCount": 956,
   "statusCounts": {
-    "quality-tooling": 106,
+    "quality-tooling": 107,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
-    "repository-file": 6,
     "asset-unverified": 550,
+    "repository-file": 6,
     "loaded-in-shell": 22,
     "main-entry": 1
   },
@@ -148,7 +148,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4019
+      "size": 4268
     },
     {
       "path": ".github/workflows/validate-welcome-experience.yml",
@@ -904,7 +904,7 @@
       "type": "Markdown",
       "area": "HalDo Car K.I.T.T. Plattform-Spezifikation",
       "status": "documentation",
-      "size": 9278
+      "size": 16661
     },
     {
       "path": "docs/visual-identity/README.md",
@@ -6701,6 +6701,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "scripts/test-car-kitt-window-control-safety.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 1921
     }
   ]
 }
