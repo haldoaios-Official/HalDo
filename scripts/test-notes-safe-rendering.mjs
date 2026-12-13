@@ -104,7 +104,9 @@ try{
   assert.equal(saved[0].body,'Bearbeiteter <script>Text</script>');
   pass('Edit form safely restores stored values and preserves exact text on save.');
 
-  await root.locator('[data-del]').first().click();
+  assert.equal(await root.locator('#nt-title').inputValue(),'Bearbeiteter <b>Titel</b>');
+  assert.equal(await root.locator('[data-del]').count(),1,'Saving an edited note must keep its editor open so delete remains available.');
+    await root.locator('[data-del]').first().click();
   await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'[]').length===1,storageKey,{timeout:5000});
   assert.equal(await root.locator('[data-edit]').count(),1);
   saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
