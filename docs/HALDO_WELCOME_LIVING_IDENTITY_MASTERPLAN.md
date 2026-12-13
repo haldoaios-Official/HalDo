@@ -2,7 +2,7 @@
 
 **Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Stand:** 13.12.2026
-Universeller Welcome-Kern, kosmische Bewegung und Golden-Angel-Emblem sind integriert. Vier freigegebene persönliche WebP-Fotoansichten sind im Repository eingebunden und werden über eine gemeinsame lokale Foto-Bibliothek im Welcome und Living Avatar verwendet. Vollständige persönliche 3D-Figuren, echte Phonem-Lippensynchronisation, persönliche Stimme und die vollständige mehrsprachige Sprach-/App-Abnahme bleiben offen;
+**Status:** Universeller Welcome-Kern, kosmische Bewegung und Golden-Angel-Emblem sind integriert. Vier freigegebene persönliche WebP-Fotoansichten sind im Repository eingebunden und werden über eine gemeinsame lokale Foto-Bibliothek im Welcome und Living Avatar verwendet. Vollständige persönliche 3D-Figuren, echte Phonem-Lippensynchronisation, persönliche Stimme und die vollständige mehrsprachige Sprach-/App-Abnahme bleiben offen.
 
 ## 1. Nutzerwunsch
 
@@ -262,7 +262,7 @@ Die vorhandene Browser-TTS und die nutzeraktivierte STT bleiben an den gemeinsam
 
 **Belegte Funktionsgrenze:** Dieses Arbeitspaket macht aus dem ursprünglichen Porträt einen bewegten 2D-Foto-Avatar. Die unterschiedlichen Cyborg-/Roboter-/Hologrammprofile sind zunächst Licht-/Farbfilter auf demselben Originalbild. Eigenständige persönliche Bildableitungen, vollständige Körper, rigged 3D-Figuren, Augen-/Gesichts-Morph-Targets, Motion Capture, echte Phonem-Lippen-Synchronisation und ein verifiziertes persönliches Voice-Modell bleiben weitere getrennte Arbeitspakete.
 
-**Abnahmekriterien:** Die Foto-Bibliothek muss das ausgewählte persönliche Foto laden und bei Fehler sichtbar auf `logo.png` zurückfallen;
+**Abnahmekriterien:** Die Foto-Bibliothek muss das ausgewählte persönliche Foto laden und bei Fehler sichtbar auf `logo.png` zurückfallen; alle sechs Rollen und alle vier Fotos lassen sich auswählen und lokal wiederherstellen; die gemeinsamen Identity-Aktivitätszustände werden aktualisiert; keine zweite Voice-Engine wird erzeugt; STT bleibt nutzeraktiviert; Browser- und Reduced-Motion-Tests müssen erfolgreich sein.
 
 
 ## 13. Nutzerpräzisierung 06.12.2026 – sprechen, verstehen und berechtigt handeln
