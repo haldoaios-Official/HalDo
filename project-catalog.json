@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
+    "commit": "b088520e5407f37ad946db816ddcd0c7440e8916",
     "ref": "main"
   },
-  "fileCount": 954,
+  "fileCount": 955,
   "statusCounts": {
-    "quality-tooling": 105,
+    "quality-tooling": 106,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1036663
+      "size": 1051288
     },
     {
       "path": "init.js",
@@ -6092,6 +6092,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 6125
+    },
+    {
+      "path": "scripts/test-calendar-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 12147
     },
     {
       "path": "scripts/test-canonical-app-folder-paths.mjs",
