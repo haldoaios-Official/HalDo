@@ -14296,6 +14296,19 @@ console.info('HalDo System Diagnostics Pro v'+BUILD+' bereit.');
 @media(max-width:620px){#haldo-v161-welcome{padding:9px}#haldo-v161-welcome .h161-shell{padding:15px 12px;border-radius:22px}#haldo-v161-welcome .h161-stage{height:210px}#haldo-v161-welcome .h161-portrait{width:132px;height:132px}#haldo-v161-welcome .h161-title{font-size:28px}}
 @media(prefers-reduced-motion:reduce){#haldo-v161-welcome *,#haldo-v161-welcome:before{animation:none!important;transition:none!important}}
 </style>
+<style id="haldo-v167-welcome-photo-chooser">
+#haldo-v161-welcome .h161-tawusi{margin:-2px auto 10px;color:#ffe1a0;font:750 11px/1.45 system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 0 14px rgba(255,201,105,.48)}
+#haldo-v161-welcome .h161-photo-picker{width:min(100%,560px);margin:12px auto 0}
+#haldo-v161-welcome .h161-photo-picker-label{display:block;margin-bottom:7px;color:rgba(255,239,203,.74);font:750 9px/1.4 system-ui,sans-serif;letter-spacing:.14em;text-align:center}
+#haldo-v161-welcome .h161-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#haldo-v161-welcome .h161-photo-choice{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:64px;padding:7px 5px;border:1px solid rgba(255,225,153,.28);border-radius:12px;background:rgba(7,18,40,.72);color:#e8eaf4;font:650 10px/1.25 system-ui,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+#haldo-v161-welcome .h161-photo-choice img{width:37px;height:37px;flex:0 0 37px;border:1px solid rgba(255,225,153,.54);border-radius:50%;object-fit:cover}
+#haldo-v161-welcome .h161-photo-choice span{min-width:0;overflow-wrap:anywhere}
+#haldo-v161-welcome .h161-photo-choice[aria-pressed="true"]{border-color:#ffe3a0;background:linear-gradient(110deg,rgba(139,91,26,.66),rgba(227,185,92,.24));box-shadow:0 0 18px rgba(255,196,91,.18)}
+#haldo-v161-welcome .h161-photo-choice:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
+@media(max-width:620px){#haldo-v161-welcome .h161-photo-picker{margin-top:9px}#haldo-v161-welcome .h161-photo-grid{gap:5px}#haldo-v161-welcome .h161-photo-choice{min-height:58px;flex-direction:column;gap:3px;padding:5px 2px;font-size:9px}#haldo-v161-welcome .h161-photo-choice img{width:34px;height:34px;flex-basis:34px}#haldo-v161-welcome .h161-tawusi{font-size:9px;letter-spacing:.08em}}
+@media(prefers-reduced-motion:reduce){#haldo-v161-welcome .h161-photo-choice{transition:none}}
+</style>
 <script id="haldo-v161-global-welcome">
 (function(){
 'use strict';
@@ -14320,6 +14333,11 @@ try{var value=localStorage.getItem('haldo_welcome_persona');return PERSONAS.some
 }
 function personaMarkup(){
 return '<div class="h161-personas" role="group" aria-label="HalDo Begrüßungsfigur auswählen">'+PERSONAS.map(function(item){return '<button class="h161-persona" type="button" data-haldo-persona-choice="'+item.id+'" aria-pressed="false">'+esc(item.label)+'</button>';}).join('')+'</div><p class="h161-persona-note">Auswahl der Begrüßungsrolle. Die Begrüßung verwendet dein aktuell gewähltes persönliches Originalfoto; goldene Flügel und Pfauenfeder-Motiv sind künstlerische HalDo-Gestaltung. Vollständige 3D-Figuren mit Gesichtsrigger und Lippen-Sync sind noch nicht integriert.</p>';
+}
+function photoChoiceMarkup(){
+var library=H.PersonalPhotoLibrary,photos=library&&typeof library.list==='function'?library.list():[];
+if(!photos.length)return '';
+return '<section class="h161-photo-picker" aria-label="Persönliches Begrüßungsfoto auswählen"><span class="h161-photo-picker-label">DEIN PERSÖNLICHES FOTO</span><div class="h161-photo-grid">'+photos.map(function(photo){return '<button class="h161-photo-choice" type="button" data-personal-photo-choice="'+esc(photo.id)+'" aria-label="Begrüßungsfoto auswählen: '+esc(photo.label)+'" aria-pressed="false"><img src="'+esc(photo.src)+'" alt=""><span>'+esc(photo.label)+'</span></button>';}).join('')+'</div></section>';
 }
 function applyPersona(root,id){
 if(!PERSONAS.some(function(item){return item.id===id;}))id='ai';
@@ -14350,9 +14368,12 @@ var isApp=!!app,title=isApp?appName(app):'Willkommen bei',heading=isApp?title:'H
 var sub=isApp?descriptionFor(app):'Ein neuer digitaler Kosmos beginnt. Willkommen in deinem HalDo Universum.';
 var button=isApp?'Jetzt '+title.replace(/^HalDo\s+/i,'')+' öffnen':'System betreten';
 var root=document.createElement('div');root.id=OVERLAY_ID;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',isApp?'Willkommen bei '+title:'Willkommen bei HalDo AI OS Pro Max');
-root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
+root.innerHTML='<div class="h161-shell"><div class="h161-kicker">HALIL DONMA · HALDO EXPERIENCE</div><div class="h161-stage">'+wingSvg()+'<div class="h161-halo"></div><img class="h161-portrait" data-personal-photo src="'+esc(welcomePhoto.src)+'" alt="'+esc(welcomePhoto.alt)+'"></div><div class="h161-tawusi">Tawûsî Melek · goldenes Licht und Frieden</div><h1 class="h161-title">Willkommen bei<span>'+esc(heading)+'</span></h1><p class="h161-copy">'+esc(sub)+'</p>'+photoChoiceMarkup()+personaMarkup()+'<div class="h161-meta">FÜR HEUTE · FÜR MORGEN · FÜR DICH</div><button class="h161-button" type="button">'+(isApp?'✦':'✧')+' '+esc(button)+'</button><div class="h161-small">HalDo AI OS Pro Max · Build '+BUILD+'</div></div>';
 applyPersona(root,readPersona());
 root.querySelectorAll('[data-haldo-persona-choice]').forEach(function(choice){choice.addEventListener('click',function(){applyPersona(root,choice.getAttribute('data-haldo-persona-choice'));});});
+root.querySelectorAll('[data-personal-photo-choice]').forEach(function(choice){choice.addEventListener('click',function(){
+if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.select==='function')H.PersonalPhotoLibrary.select(choice.getAttribute('data-personal-photo-choice'));
+});});
 document.body.appendChild(root);
 if(H.PersonalPhotoLibrary&&typeof H.PersonalPhotoLibrary.sync==='function')H.PersonalPhotoLibrary.sync(root);
 var buttonEl=root.querySelector('.h161-button');
