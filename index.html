@@ -2408,7 +2408,7 @@ HalDo.Notes = (() => {
       .hd-notes-editor-actions button{flex:1;min-width:100px}
       .hd-notes-danger{border-color:rgba(255,110,110,.38);background:rgba(255,90,90,.09)}
       .hd-notes-feedback{min-height:18px;font-size:11px;line-height:1.45;color:var(--text-dim)}
-      @media(max-width:760px){.hd-notes-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(230px,1fr) auto;height:auto;min-height:100%;overflow:visible}.hd-notes-root{height:auto;min-height:100%}.hd-notes-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.8fr);align-items:center}.hd-notes-brand{grid-column:1/-1}.hd-notes-nav-foot{grid-column:1/-1;margin-top:0}.hd-notes-main{min-height:260px}.hd-notes-editor{min-height:300px}.hd-notes-body{min-height:180px}}
+      @media(max-width:760px){.hd-notes-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(230px,1fr) auto;height:auto;min-height:100%;overflow:visible}.hd-notes-nav,.hd-notes-main,.hd-notes-editor{width:100%;max-width:none;justify-self:stretch;box-sizing:border-box}.hd-notes-root{height:auto;min-height:100%}.hd-notes-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.8fr);align-items:center}.hd-notes-brand{grid-column:1/-1}.hd-notes-nav-foot{grid-column:1/-1;margin-top:0}.hd-notes-main{min-height:260px}.hd-notes-editor{min-height:300px}.hd-notes-body{min-height:180px}}
       @media(prefers-reduced-motion:reduce){.hd-notes-card,.hd-notes-action{scroll-behavior:auto;transition:none!important}}
     `;
     document.head.appendChild(style);
