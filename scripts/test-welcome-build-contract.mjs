@@ -114,6 +114,22 @@ assert.match(motion, /h163-stars/,
   'The cosmic welcome must include its starfield layer');
 assert.match(motion, /h163-wings-alive/,
   'The existing wings must retain their gentle motion');
+assert.ok(motion.includes("PERSONA_PHOTO_KEY='haldo_welcome_persona_photos_v1'"),
+  'Welcome must persist a separate photo assignment for each persona');
+const defaultPhotoMap = motion.split('var DEFAULT_PERSONA_PHOTOS={')[1]?.split('};')[0] || '';
+for (const [persona,photo] of [
+  ['ai','portrait'],['ki','side-profile'],['jarvis','selfie'],['cyborg','three-quarter-profile']
+]) {
+  assert.ok(defaultPhotoMap.includes(persona + ":'" + photo + "'"),
+    'Welcome must keep the requested distinct default photo for ' + persona);
+}
+assert.ok(motion.includes('data-h163-photo-status'),
+  'Welcome must explain which persona the visible photo is assigned to');
+assert.ok(motion.includes('assignments[persona]=photoId'),
+  'Choosing a photo must assign it to the currently selected persona');
+assert.ok(motion.includes('library.select(photoId)'),
+  'Changing persona must load that persona’s assigned photo from the shared local library');
+
 assert.match(motion, /prefers-reduced-motion:\s*reduce/,
   'The motion module must respect reduced-motion preferences');
 assert.match(emblem, /h164-peacock-fan/,

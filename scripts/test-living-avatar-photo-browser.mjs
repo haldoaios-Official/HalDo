@@ -77,6 +77,50 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_personal_photo_v1')),'portrait');
   assert.match(await page.locator('#haldo-v161-welcome').innerText(),/Tawûsî Melek/i);
   pass('Der Welcome-Bildschirm bietet Tawûsî Melek und alle vier echten persönlichen Fotos direkt an; die Auswahl synchronisiert das sichtbare Porträt und speichert lokal.');
+  const personaWelcomePaths={
+    ai:'/assets/avatars/personal/haldo-portrait.webp',
+    ki:'/assets/avatars/personal/haldo-side-profile.webp',
+    jarvis:'/assets/avatars/personal/haldo-selfie.webp',
+    cyborg:'/assets/avatars/personal/haldo-three-quarter-profile.webp'
+  };
+  const personaWelcomeIds={
+    ai:'portrait',ki:'side-profile',jarvis:'selfie',cyborg:'three-quarter-profile'
+  };
+  for(const persona of ['ai','ki','jarvis','cyborg']){
+    await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="'+persona+'"]').click();
+    await welcomePhoto.evaluate(image=>image.decode());
+    const selected=await welcomePhoto.evaluate(image=>({id:image.dataset.personalPhotoId,path:new URL(image.currentSrc).pathname}));
+    assert.equal(selected.id,personaWelcomeIds[persona],'The Welcome must switch to the assigned photo for '+persona);
+    assert.equal(selected.path,personaWelcomePaths[persona],'The assigned local photo must really load for '+persona);
+    assert.equal(await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="'+persona+'"] [data-h163-persona-photo-thumb]').getAttribute('data-persona-photo-id'),personaWelcomeIds[persona]);
+    assert.match(await page.locator('#haldo-v161-welcome [data-h163-photo-status]').innerText(),new RegExp(persona,'i'));
+  }
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ai"]').click();
+  await page.locator('#haldo-v161-welcome [data-personal-photo-choice="selfie"]').click();
+  await welcomePhoto.evaluate(image=>image.decode());
+  assert.equal(await welcomePhoto.evaluate(image=>image.dataset.personalPhotoId),'selfie');
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ki"]').click();
+  await welcomePhoto.evaluate(image=>image.decode());
+  assert.equal(await welcomePhoto.evaluate(image=>image.dataset.personalPhotoId),'side-profile',
+    'Changing to KI must restore KI’s own assigned photo, not AI’s last selected photo.');
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ai"]').click();
+  await welcomePhoto.evaluate(image=>image.decode());
+  assert.equal(await welcomePhoto.evaluate(image=>image.dataset.personalPhotoId),'selfie',
+    'AI’s custom photo assignment must persist independently from KI.');
+  await page.locator('#haldo-v161-welcome [data-personal-photo-choice="portrait"]').click();
+  await welcomePhoto.evaluate(image=>image.decode());
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ki"]').click();
+  await page.locator('#haldo-v161-welcome [data-personal-photo-choice="side-profile"]').click();
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="jarvis"]').click();
+  await page.locator('#haldo-v161-welcome [data-personal-photo-choice="selfie"]').click();
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="cyborg"]').click();
+  await page.locator('#haldo-v161-welcome [data-personal-photo-choice="three-quarter-profile"]').click();
+  await page.locator('#haldo-v161-welcome [data-haldo-persona-choice="ai"]').click();
+  await welcomePhoto.evaluate(image=>image.decode());
+  const savedPersonaPhotos=await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_welcome_persona_photos_v1')||'{}'));
+  assert.deepEqual({ai:savedPersonaPhotos.ai,ki:savedPersonaPhotos.ki,jarvis:savedPersonaPhotos.jarvis,cyborg:savedPersonaPhotos.cyborg},
+    {ai:'portrait',ki:'side-profile',jarvis:'selfie',cyborg:'three-quarter-profile'});
+  pass('Vier persönliche Fotos sind dauerhaft getrennt AI, KI, Jarvis und Cyborg zugeordnet; jeder Wechsel lädt das jeweilige Bild und der Bildwähler ändert nur die aktive Persona.');
   await dismissWelcome(page);
 
   const photoWindowId=await page.evaluate(()=>window.HalDo.Win.open('Foto-Synchronisierung','<div>Prüfung der persönlichen Fotoanzeige im modernen App-Fenster.</div>',{w:540,h:360}));
