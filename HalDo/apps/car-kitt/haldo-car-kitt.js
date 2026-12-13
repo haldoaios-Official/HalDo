@@ -232,7 +232,7 @@
       else if (activeTab === 'service') panel.innerHTML = serviceHtml();
       else if (activeTab === 'integrations') panel.innerHTML = integrationsHtml();
       else panel.innerHTML = cockpitHtml();
-      var context = root.querySelector('[data-context]');
+      var context = root.querySelector('[data-kitt-area="context"]');
       if (context) context.innerHTML = contextHtml();
       root.querySelectorAll('[data-tab]').forEach(function (button) {
         button.setAttribute('aria-selected', String(button.dataset.tab === activeTab));
