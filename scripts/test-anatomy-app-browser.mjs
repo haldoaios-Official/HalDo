@@ -1822,11 +1822,47 @@ try {
   });
   const coldAppWelcome=coldPage.locator('#haldo-v161-welcome .h161-button');
   await coldAppWelcome.waitFor({state:'visible',timeout:10000});
+  await coldPage.evaluate(() => {
+    const api=window.HalDo&&window.HalDo.Anatomy3D;
+    const original=api&&api.open3D;
+    window.__haldoColdAnatomyProbe={available:typeof original==='function',calls:0,error:null,resultType:null};
+    if(typeof original==='function'){
+      api.open3D=function(){
+        const probe=window.__haldoColdAnatomyProbe;
+        probe.calls++;
+        try{
+          const result=original.apply(this,arguments);
+          probe.resultType=typeof result;
+          return result;
+        }catch(error){
+          probe.error=error&&error.stack?error.stack:String(error);
+          throw error;
+        }
+      };
+    }
+  });
   await coldAppWelcome.click();
   await coldPage.waitForFunction(() => {
     const overlay=document.getElementById('haldo-v161-welcome');
     return !overlay || overlay.classList.contains('h161-leaving');
   },null,{timeout:5000});
+  await coldPage.waitForTimeout(700);
+  const coldLaunchDiagnostics=await coldPage.evaluate(() => ({
+    probe:window.__haldoColdAnatomyProbe||null,
+    skeletonRoots:document.querySelectorAll('.hsa-root').length,
+    windows:Array.from(document.querySelectorAll('.win-pro')).map(node=>({
+      id:node.id,
+      title:node.querySelector('.win-header-pro')?.textContent?.trim()||'',
+      visible:!!(node.offsetWidth||node.offsetHeight||node.getClientRects().length)
+    }))
+  }));
+  console.log('COLD ANATOMY LAUNCH DIAGNOSTICS '+JSON.stringify(coldLaunchDiagnostics));
+  assert.equal(coldLaunchDiagnostics.probe?.available,true,
+    'The canonical source-space skeleton open3D adapter must be available after cold shell load: '+JSON.stringify(coldLaunchDiagnostics));
+  assert.equal(coldLaunchDiagnostics.probe?.calls,1,
+    'The app Welcome confirmation must invoke open3D exactly once: '+JSON.stringify(coldLaunchDiagnostics));
+  assert.equal(coldLaunchDiagnostics.probe?.error,null,
+    'The source-space skeleton open3D adapter must not throw: '+JSON.stringify(coldLaunchDiagnostics));
   const coldSkeletonRoot=coldPage.locator('.hsa-root').last();
   await coldSkeletonRoot.waitFor({state:'visible',timeout:20000});
   await coldPage.waitForFunction(() => {
