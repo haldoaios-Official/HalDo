@@ -59,6 +59,7 @@ on:
       - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'scripts/test-tasks-three-zone-browser.mjs'
+      - 'scripts/test-calendar-three-zone-browser.mjs'
       - 'scripts/test-habits-three-zone-browser.mjs'
       - 'scripts/test-goals-three-zone-browser.mjs'
       - 'scripts/test-journal-three-zone-browser.mjs'
@@ -124,6 +125,7 @@ on:
       - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
       - 'scripts/test-tasks-three-zone-browser.mjs'
+      - 'scripts/test-calendar-three-zone-browser.mjs'
       - 'scripts/test-habits-three-zone-browser.mjs'
       - 'scripts/test-goals-three-zone-browser.mjs'
       - 'scripts/test-journal-three-zone-browser.mjs'
@@ -245,6 +247,10 @@ jobs:
         run: node --check scripts/test-journal-three-zone-browser.mjs
       - name: Run Journal timeline, persistence and safe-rendering Chromium regression
         run: node scripts/test-journal-three-zone-browser.mjs
+      - name: Check Calendar three-zone browser test syntax
+        run: node --check scripts/test-calendar-three-zone-browser.mjs
+      - name: Run Calendar three-zone month, CRUD and safety Chromium regression
+        run: node scripts/test-calendar-three-zone-browser.mjs
       - name: Check Car K.I.T.T. module syntax
         run: node --check HalDo/apps/car-kitt/haldo-car-kitt.js
       - name: Check Car K.I.T.T. three-zone browser test syntax

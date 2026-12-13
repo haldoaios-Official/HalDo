@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "8f9c774ca8291c9531046e5bdbe61ea991e4a93c",
+    "commit": "413b9280e6b0d63a3d23267d54b8ac92495298eb",
     "ref": "main"
   },
-  "fileCount": 961,
+  "fileCount": 962,
   "statusCounts": {
-    "quality-tooling": 109,
+    "quality-tooling": 110,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14220
+      "size": 14605
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1039953
+      "size": 1054617
     },
     {
       "path": "init.js",
@@ -5895,7 +5895,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15974
+      "size": 16051
     },
     {
       "path": "scripts/test-ai-memory-storage-browser.mjs",
@@ -6743,6 +6743,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8755
+    },
+    {
+      "path": "scripts/test-calendar-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 12885
     }
   ]
 }
