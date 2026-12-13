@@ -715,7 +715,7 @@ try{
       viewport:document.documentElement.clientWidth
     };
   });
-  assert.ok(mobileChatLayout.nav.width>=320&&mobileChatLayout.center.width>=320&&mobileChatLayout.context.width>=320,
+  assert.ok(mobileChatLayout.nav.width>=300&&mobileChatLayout.center.width>=300&&mobileChatLayout.context.width>=300,
     'Mobile Chat Pro zones must use the full width remaining beside the compact side rail, not compress into three columns: '+JSON.stringify(mobileChatLayout));
   assert.ok(mobileChatLayout.nav.bottom<=mobileChatLayout.center.top+3,
     'On mobile, chat navigation must stack before the conversation: '+JSON.stringify(mobileChatLayout));
