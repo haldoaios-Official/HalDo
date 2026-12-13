@@ -12890,18 +12890,18 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       var item=existing||{title:'',date:selected,time:'',category:'Persönlich',location:'',notes:''};
       return '<form class="hdp155-calendar-form" data-cal-event-form data-event-id="'+(existing?esc(existing.id):'')+'">'+
         '<div class="hdp155-calendar-form-heading">'+(existing?'Termin bearbeiten':'Neuen Termin erstellen')+'</div>'+
-        '<label class="hdp155-label" for="'+esc(prefix)+'-title'>Titel *</label>'+
-        '<input class="hdp155-field" id="'+esc(prefix)+'-title' name="title" maxlength="140" required value="'+esc(item.title)+'" placeholder="Worum geht es?">'+
-        '<label class="hdp155-label" for="'+esc(prefix)+'-date'>Datum *</label>'+
-        '<input class="hdp155-field" id="'+esc(prefix)+'-date' name="date" type="date" required value="'+esc(item.date)+'">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-title">Titel *</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-title" name="title" maxlength="140" required value="'+esc(item.title)+'" placeholder="Worum geht es?">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-date">Datum *</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-date" name="date" type="date" required value="'+esc(item.date)+'">'+
         '<div class="hdp155-grid">'+
-          '<div><label class="hdp155-label" for="'+esc(prefix)+'-time'>Uhrzeit</label><input class="hdp155-field" id="'+esc(prefix)+'-time' name="time" type="time" value="'+esc(item.time||'')+'"></div>'+
-          '<div><label class="hdp155-label" for="'+esc(prefix)+'-category'>Kategorie</label><select class="hdp155-field" id="'+esc(prefix)+'-category' name="category">'+optionList(item.category)+'</select></div>'+
+          '<div><label class="hdp155-label" for="'+esc(prefix)+'-time">Uhrzeit</label><input class="hdp155-field" id="'+esc(prefix)+'-time" name="time" type="time" value="'+esc(item.time||'')+'"></div>'+
+          '<div><label class="hdp155-label" for="'+esc(prefix)+'-category">Kategorie</label><select class="hdp155-field" id="'+esc(prefix)+'-category" name="category">'+optionList(item.category)+'</select></div>'+
         '</div>'+
-        '<label class="hdp155-label" for="'+esc(prefix)+'-location'>Ort (optional)</label>'+
-        '<input class="hdp155-field" id="'+esc(prefix)+'-location' name="location" maxlength="120" value="'+esc(item.location||'')+'" placeholder="Ort oder Treffpunkt">'+
-        '<label class="hdp155-label" for="'+esc(prefix)+'-notes'>Notizen (optional)</label>'+
-        '<textarea class="hdp155-field hdp155-calendar-notes" id="'+esc(prefix)+'-notes' name="notes" maxlength="300" placeholder="Zusätzliche Informationen">'+esc(item.notes||'')+'</textarea>'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-location">Ort (optional)</label>'+
+        '<input class="hdp155-field" id="'+esc(prefix)+'-location" name="location" maxlength="120" value="'+esc(item.location||'')+'" placeholder="Ort oder Treffpunkt">'+
+        '<label class="hdp155-label" for="'+esc(prefix)+'-notes">Notizen (optional)</label>'+
+        '<textarea class="hdp155-field hdp155-calendar-notes" id="'+esc(prefix)+'-notes" name="notes" maxlength="300" placeholder="Zusätzliche Informationen">'+esc(item.notes||'')+'</textarea>'+
         '<div class="hdp155-actions"><button class="hdp155-btn primary" type="submit">Speichern</button>'+
         '<button class="hdp155-btn" type="button" data-cal-cancel>Abbrechen</button></div>'+
         '<div class="hdp155-feedback" data-cal-event-feedback role="status" aria-live="polite"></div></form>';
