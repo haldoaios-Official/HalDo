@@ -146,9 +146,17 @@
       var current=Number(root.querySelector('[data-goal-current]').value);
       if(!entry||!Number.isFinite(current)||current<0){toast('Bitte einen gültigen Fortschritt von mindestens 0 eingeben.','error');return;}
       try{
-        H.Goals.update(id,Math.min(current,targetOf(entry)));
+        var allItems=allGoals();
+        var editable=allItems.find(function(item){return idOf(item)===id;});
+        if(!editable)throw new Error('Das Ziel wurde nicht gefunden.');
+        var normalizedTarget=targetOf(editable);
+        var nextValue=Math.min(current,normalizedTarget);
+        editable.target=normalizedTarget;
+        editable.current=nextValue;
+        if(editable.unit==null)editable.unit='%';
+        H.Store.set('haldo_goals_v1',allItems);
         var stored=allGoals().find(function(item){return idOf(item)===id;});
-        if(!stored||currentOf(stored)!==Math.min(current,targetOf(entry)))throw new Error('Der Browser-Speicher hat den Fortschritt nicht bestätigt.');
+        if(!stored||targetOf(stored)!==normalizedTarget||currentOf(stored)!==nextValue)throw new Error('Der Browser-Speicher hat den Fortschritt nicht bestätigt.');
         selectedId=id;sound('success');render(root,'Fortschritt gespeichert.');
       }catch(error){toast('Fortschritt konnte nicht gespeichert werden: '+(error&&error.message||error),'error');}
     });
