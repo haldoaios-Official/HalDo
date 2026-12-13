@@ -62,7 +62,14 @@ try{
   pass('Goals desktop has left navigation, central progress cards and right details; stored text cannot execute HTML.');
 
   await root.locator('[data-goal-search]').fill('svg onload');
-  assert.equal(await root.locator('[data-goal-select]:visible').count(),1);
+  assert.equal(await root.locator('.hgw-nav [data-goal-select]:visible').count(),1,
+    'Search must leave exactly one matching goal in the navigation rail.');
+  assert.equal(await root.locator('.hgw-cards [data-goal-select]:visible').count(),1,
+    'Search must leave exactly one matching goal action in the card area.');
+  assert.equal(await root.locator('[data-goal-select]:visible').count(),2,
+    'Each matching goal is intentionally represented once in navigation and once in its progress card.');
+  assert.equal(await root.locator('[data-goal-select="g-xss"]:visible').count(),2,
+    'Both visible representations must refer to the same matching goal.'); 
   assert.equal(await root.locator('[data-goal-card]:visible').count(),1);
   await root.locator('[data-goal-search]').fill('');
   await root.locator('[data-goal-select="g-reading"]').first().click();
