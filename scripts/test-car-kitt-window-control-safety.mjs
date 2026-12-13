@@ -19,7 +19,7 @@ assert.match(spec, /Door & Window Status/);
 assert.match(spec, /Mercedes-Benz Fleet API product/);
 assert.match(runtime, /Keine OBD-, CAN-, Hersteller- oder Fahrzeugverbindung wurde hergestellt/);
 assert.match(runtime, /Live-Fahrzeugwerte werden erst nach ausdrücklicher Kopplung eines kompatiblen, authentifizierten Adapters angezeigt/);
-assert.match(runtime, /Keine Steuerbefehle an Bremsen, Lenkung oder Antrieb/);
+assert.match(runtime, /keine Steuerbefehle an Bremsen, Lenkung oder Antrieb/i);
 assert.match(runtime, /capabilities: \['vehicle-profile', 'maintenance-log', 'jarvis-read-summary'\]/);
 assert.doesNotMatch(runtime, /WindowControlAdapter|window-control|applyWindowCommand|sendWindowCommand/i,
   'The current K.I.T.T. runtime must not claim or expose an unverified window actuator.');
