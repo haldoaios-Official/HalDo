@@ -99,7 +99,7 @@ try{
   assert.match(await shell.locator('[data-kitt-area="context"]').innerText(),/3 \/ 25/);
   pass('Vehicle profiles can be edited and created through the main work area while the right rail updates its count.');
 
-  await shell.locator('.hkitt-nav [data-tab="service"]').click();
+  await shell.locator('.hkitt-context [data-context-tab="service"]').click();
   const serviceForm=shell.locator('.hkitt-main [data-service-form]');
   await serviceForm.waitFor({state:'visible'});
   await serviceForm.locator('[name="vehicleId"]').selectOption('car-demo');
