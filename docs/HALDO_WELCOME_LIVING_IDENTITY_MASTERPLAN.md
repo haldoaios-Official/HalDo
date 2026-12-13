@@ -2,6 +2,7 @@
 
 **Geltungsbereich:** HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Stand:** 13.12.2026
+
 **Status:** Universeller Welcome-Kern, kosmische Bewegung und Golden-Angel-Emblem sind integriert. Vier freigegebene persönliche WebP-Fotoansichten sind im Repository eingebunden und werden über eine gemeinsame lokale Foto-Bibliothek im Welcome und Living Avatar verwendet. Vollständige persönliche 3D-Figuren, echte Phonem-Lippensynchronisation, persönliche Stimme und die vollständige mehrsprachige Sprach-/App-Abnahme bleiben offen.
 
 ## 1. Nutzerwunsch
