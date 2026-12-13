@@ -6217,7 +6217,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14912
+      "size": 14927
     },
     {
       "path": "scripts/test-music-project-portability.mjs",
