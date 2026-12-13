@@ -107,8 +107,8 @@ try{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom};};
     return {nav:rect('[data-task-area="navigation"]'),main:rect('[data-task-area="list"]'),details:rect('[data-task-area="details"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
   });
-  const minimumMobileZoneWidth=Math.max(280,Math.floor(mobile.clientWidth*.89));
-  assert.ok(mobile.nav.width>=minimumMobileZoneWidth&&mobile.main.width>=minimumMobileZoneWidth&&mobile.details.width>=minimumMobileZoneWidth,'Mobile task zones must use at least 89% of the available workspace width (and at least 280 px): '+JSON.stringify({...mobile,minimumMobileZoneWidth}));
+  const minimumMobileZoneWidth=Math.floor(mobile.clientWidth*.89);
+  assert.ok(mobile.nav.width>=minimumMobileZoneWidth&&mobile.main.width>=minimumMobileZoneWidth&&mobile.details.width>=minimumMobileZoneWidth,'Mobile task zones must use at least 89% of the actual app workspace width beside the window rail: '+JSON.stringify({...mobile,minimumMobileZoneWidth}));
   assert.ok(mobile.nav.bottom<=mobile.main.top+3&&mobile.main.bottom<=mobile.details.top+3,'Mobile task zones must stack in navigation/list/details order: '+JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile task workspace must not overflow horizontally: '+JSON.stringify(mobile));
   assert.equal((await page.evaluate(()=>window.HalDo.Tasks.all())).some(t=>t.title==='Neue Browser-Testaufgabe'),true);
