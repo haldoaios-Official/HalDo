@@ -2177,62 +2177,173 @@ HalDo.Avatar = (() => {
 /* ------------- 2.1 TASKS ------------- */
 HalDo.Tasks = (() => {
   const KEY = 'haldo_tasks_v1';
+  let activeFilter = 'open';
+  let selectedId = null;
   const all = () => HalDo.Store.get(KEY, []);
   const save = (arr) => HalDo.Store.set(KEY, arr);
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
   const add = (title, opts = {}) => {
     const tasks = all();
-    const t = { id: 't_' + Date.now(), title, done: false, prio: opts.prio || 'normal', due: opts.due || null, ts: Date.now() };
+    const t = { id: 't_' + Date.now(), title: String(title || ''), done: false, prio: opts.prio || 'normal', due: opts.due || null, ts: Date.now() };
     tasks.unshift(t); save(tasks); return t;
   };
-  const complete = (id) => { const tasks = all(); const t = tasks.find(x => x.id === id); if (t) { t.done = !t.done; save(tasks); } };
+  const complete = (id) => {
+    const tasks = all(); const t = tasks.find(x => x.id === id);
+    if (t) { t.done = !t.done; save(tasks); }
+  };
   const remove = (id) => save(all().filter(x => x.id !== id));
   const open = () => all().filter(t => !t.done);
   const done = () => all().filter(t => t.done);
-  const today = () => { const d = new Date().toISOString().slice(0, 10); return all().filter(t => t.due === d); };
-
+  const today = () => { const d = todayKey(); return all().filter(t => t.due === d); };
+  const formatDate = (value) => {
+    const date = new Date(Number(value) || Date.now());
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  };
+  const formatDue = (value) => {
+    if (!value) return 'Kein Termin';
+    const date = new Date(String(value) + 'T00:00:00');
+    return Number.isNaN(date.getTime()) ? escapeHtml(value) : date.toLocaleDateString('de-DE');
+  };
   const render = (root) => {
+    if (!root || !root.isConnected) return;
     const tasks = all();
-    const openC = tasks.filter(t => !t.done).length;
-    const doneC = tasks.filter(t => t.done).length;
-    root.innerHTML = `
-      <div style="padding:4px">
-        <div style="display:flex;gap:8px;margin-bottom:12px">
-          <input id="tk-input" placeholder="Neue Aufgabe…" style="flex:1;padding:11px 14px;border-radius:12px;background:rgba(0,20,40,.6);border:1.5px solid var(--border);color:var(--text);font-size:14px">
-          <button id="tk-add" class="chip active" style="min-width:70px">+</button>
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:10px;font-size:12px;opacity:.8">
-          <div class="chip active">Offen (${openC})</div>
-          <div class="chip">Erledigt (${doneC})</div>
-        </div>
-        <div id="tk-list" style="max-height:340px;overflow-y:auto">
-          ${tasks.length === 0 ? '<p style="text-align:center;opacity:.5;padding:20px">Noch keine Aufgaben</p>' :
-            tasks.map(t => `
-              <div style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:6px;background:rgba(0,229,255,.06);border-radius:12px;border:1px solid rgba(0,229,255,.2)">
-                <div data-check="${t.id}" style="width:28px;height:28px;min-width:28px;border-radius:8px;border:2px solid var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;${t.done ? 'background:var(--accent);color:#000' : ''}">${t.done ? '✓' : ''}</div>
-                <div style="flex:1;${t.done ? 'opacity:.5;text-decoration:line-through' : ''}">${t.title}</div>
-                <div data-del="${t.id}" style="width:32px;height:32px;min-width:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.6;font-size:16px">🗑</div>
-              </div>
-            `).join('')}
-        </div>
-      </div>
-    `;
-    root.querySelector('#tk-add').onclick = () => {
-      const inp = root.querySelector('#tk-input');
-      const v = inp.value.trim(); if (!v) return;
-      add(v); inp.value = '';
-      HalDo.Sound.play('success');
+    const openCount = tasks.filter(t => !t.done).length;
+    const doneCount = tasks.filter(t => t.done).length;
+    const todayCount = tasks.filter(t => t.due === todayKey()).length;
+    const visible = tasks.filter(t => {
+      if (activeFilter === 'open') return !t.done;
+      if (activeFilter === 'done') return !!t.done;
+      if (activeFilter === 'today') return t.due === todayKey();
+      return true;
+    });
+    let selected = visible.find(t => t.id === selectedId) || visible[0] || null;
+    selectedId = selected ? selected.id : null;
+    const filterLabel = activeFilter === 'done' ? 'Erledigte Aufgaben' :
+      activeFilter === 'today' ? 'Heute fällig' :
+      activeFilter === 'all' ? 'Alle Aufgaben' : 'Offene Aufgaben';
+    const style = [
+      '<style>',
+      '.hd-task-root{height:100%;min-height:0;width:100%;padding:10px;box-sizing:border-box;color:var(--text,#eaf7ff);font:13px/1.45 system-ui,sans-serif;overflow:hidden}',
+      '.hd-task-root *{box-sizing:border-box}',
+      '.hd-task-workspace{display:grid;grid-template-columns:minmax(205px,230px) minmax(0,1fr) minmax(225px,270px);grid-template-areas:"nav main context";gap:10px;width:100%;height:100%;min-height:0;overflow:hidden}',
+      '.hd-task-nav,.hd-task-context{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:auto;padding:12px;border:1px solid var(--haldo-style-line,rgba(0,220,255,.2));border-radius:14px;background:linear-gradient(160deg,rgba(0,18,38,.78),rgba(12,14,34,.58))}',
+      '.hd-task-nav{grid-area:nav}.hd-task-main{grid-area:main;min-width:0;min-height:0;overflow:auto;padding:3px 4px}.hd-task-context{grid-area:context}',
+      '.hd-task-brand{display:flex;flex-direction:column;gap:3px;padding:2px 2px 11px;border-bottom:1px solid var(--haldo-style-line,rgba(0,220,255,.16))}',
+      '.hd-task-brand strong{font-size:14px;letter-spacing:.02em}.hd-task-brand small,.hd-task-eyebrow{font-size:9px;font-weight:850;letter-spacing:.14em;opacity:.62}',
+      '.hd-task-section{font-size:9px;font-weight:850;letter-spacing:.13em;opacity:.62;padding:3px 2px 0}',
+      '.hd-task-filter{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:42px;padding:9px 10px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.035);color:inherit;text-align:left;font:inherit;cursor:pointer}',
+      '.hd-task-filter[aria-pressed=true]{border-color:var(--haldo-style-line,rgba(0,220,255,.4));background:rgba(0,210,255,.12);box-shadow:inset 3px 0 var(--haldo-style-accent,#48d9ff)}',
+      '.hd-task-filter-count{font-size:10px;opacity:.7;font-variant-numeric:tabular-nums}',
+      '.hd-task-input{width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid var(--haldo-style-line,rgba(0,220,255,.25));border-radius:10px;background:rgba(0,0,0,.2);color:inherit;font:inherit}',
+      '.hd-task-button{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--haldo-style-line,rgba(0,220,255,.3));border-radius:10px;background:rgba(0,210,255,.1);color:inherit;text-align:left;font:inherit;font-weight:750;cursor:pointer}',
+      '.hd-task-button.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(160,100,230,.2));border-color:var(--haldo-style-accent,#48d9ff)}',
+      '.hd-task-note{margin-top:auto;padding-top:10px;border-top:1px solid var(--haldo-style-line,rgba(0,220,255,.14));font-size:10px;line-height:1.55;opacity:.62}',
+      '.hd-task-main-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:4px 3px 12px;border-bottom:1px solid var(--haldo-style-line,rgba(0,220,255,.16));margin-bottom:10px}',
+      '.hd-task-main-head h2{margin:3px 0 0;font-size:20px;line-height:1.2}.hd-task-counter{white-space:nowrap;font-size:10px;opacity:.7}',
+      '.hd-task-list{display:flex;flex-direction:column;gap:8px;min-width:0}',
+      '.hd-task-row{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid var(--haldo-style-line,rgba(0,220,255,.16));border-radius:12px;background:rgba(255,255,255,.035)}',
+      '.hd-task-row[data-selected=true]{border-color:var(--haldo-style-accent,#48d9ff);background:rgba(0,210,255,.09)}',
+      '.hd-task-select{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0;padding:3px;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}',
+      '.hd-task-title{font-size:13px;font-weight:800;overflow-wrap:anywhere}.hd-task-meta{font-size:10px;opacity:.62}',
+      '.hd-task-complete{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--haldo-style-line,rgba(0,220,255,.3));border-radius:10px;background:rgba(0,210,255,.08);color:inherit;font-size:17px;cursor:pointer}',
+      '.hd-task-row[data-done=true] .hd-task-title{text-decoration:line-through;opacity:.55}',
+      '.hd-task-empty{display:flex;min-height:180px;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:20px;border:1px dashed var(--haldo-style-line,rgba(0,220,255,.25));border-radius:12px;text-align:center;opacity:.72}',
+      '.hd-task-context-title{font-size:9px;font-weight:850;letter-spacing:.14em;opacity:.62;padding-bottom:9px;border-bottom:1px solid var(--haldo-style-line,rgba(0,220,255,.15))}',
+      '.hd-task-detail-title{font-size:16px;font-weight:850;overflow-wrap:anywhere;line-height:1.35}',
+      '.hd-task-detail-block{padding:10px;border:1px solid var(--haldo-style-line,rgba(0,220,255,.15));border-radius:10px;background:rgba(0,0,0,.14)}',
+      '.hd-task-detail-label{display:block;font-size:9px;letter-spacing:.1em;opacity:.58;margin-bottom:3px}.hd-task-detail-value{font-size:12px;font-weight:700;overflow-wrap:anywhere}',
+      '.hd-task-danger{margin-top:auto;border-color:rgba(255,100,120,.35);background:rgba(255,70,95,.09)}',
+      '.hd-task-root button:focus-visible,.hd-task-root input:focus-visible{outline:2px solid var(--haldo-style-accent,#48d9ff);outline-offset:2px}',
+      '@media(max-width:980px){.hd-task-workspace{grid-template-columns:minmax(185px,215px) minmax(0,1fr);grid-template-areas:"nav main" "context context";grid-template-rows:minmax(0,1fr) auto;overflow:auto}.hd-task-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.hd-task-context-title{grid-column:1/-1}.hd-task-main{overflow:visible}}',
+      '@media(max-width:720px){.hd-task-root{height:auto;min-height:100%;overflow:visible;padding:8px}.hd-task-workspace{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"nav" "main" "context";grid-template-rows:auto minmax(220px,auto) auto;overflow:visible}.hd-task-nav{max-height:300px}.hd-task-main{min-height:220px;overflow:visible}.hd-task-context{display:flex}.hd-task-note{margin-top:0}}',
+      '</style>'
+    ].join('');
+    const filterButton = (id, label, count) =>
+      '<button type="button" class="hd-task-filter" data-task-filter="' + id + '" aria-pressed="' + String(activeFilter === id) + '"><span>' + label + '</span><span class="hd-task-filter-count">' + count + '</span></button>';
+    const listMarkup = visible.length ? visible.map(t => {
+      const id = escapeHtml(t.id);
+      const title = escapeHtml(t.title || '(ohne Titel)');
+      const due = formatDue(t.due);
+      const completed = !!t.done;
+      return '<article class="hd-task-row" data-task-item="' + id + '" data-done="' + String(completed) + '" data-selected="' + String(selected && selected.id === t.id) + '">' +
+        '<button type="button" class="hd-task-select" data-task-select="' + id + '" aria-pressed="' + String(selected && selected.id === t.id) + '">' +
+          '<strong class="hd-task-title">' + title + '</strong><span class="hd-task-meta">' + (completed ? 'Erledigt' : 'Offen') + ' · ' + escapeHtml(due) + '</span>' +
+        '</button>' +
+        '<button type="button" class="hd-task-complete" data-task-complete="' + id + '" aria-label="' + (completed ? 'Aufgabe wieder öffnen' : 'Aufgabe als erledigt markieren') + '" title="' + (completed ? 'Wieder öffnen' : 'Erledigen') + '">' + (completed ? '✓' : '○') + '</button>' +
+        '</article>';
+    }).join('') : '<div class="hd-task-empty"><strong>' + (activeFilter === 'done' ? 'Noch keine erledigten Aufgaben' : 'Keine Aufgaben in dieser Ansicht') + '</strong><span>Du kannst links eine neue Aufgabe hinzufügen.</span></div>';
+    let detailMarkup = '<div class="hd-task-empty hd-task-detail-empty"><strong>Keine Aufgabe ausgewählt</strong><span>Wähle eine Aufgabe aus der mittleren Liste.</span></div>';
+    if (selected) {
+      detailMarkup = '<div class="hd-task-detail" data-task-details>' +
+        '<div class="hd-task-detail-title" data-task-detail-title>' + escapeHtml(selected.title || '(ohne Titel)') + '</div>' +
+        '<div class="hd-task-detail-block"><span class="hd-task-detail-label">STATUS</span><span class="hd-task-detail-value">' + (selected.done ? 'Erledigt' : 'Offen') + '</span></div>' +
+        '<div class="hd-task-detail-block"><span class="hd-task-detail-label">PRIORITÄT</span><span class="hd-task-detail-value">' + escapeHtml(selected.prio || 'Normal') + '</span></div>' +
+        '<div class="hd-task-detail-block"><span class="hd-task-detail-label">FÄLLIG</span><span class="hd-task-detail-value">' + escapeHtml(formatDue(selected.due)) + '</span></div>' +
+        '<div class="hd-task-detail-block"><span class="hd-task-detail-label">ERSTELLT</span><span class="hd-task-detail-value">' + escapeHtml(formatDate(selected.ts)) + '</span></div>' +
+        '<button type="button" class="hd-task-button hd-task-danger" data-task-delete="' + escapeHtml(selected.id) + '">🗑 Aufgabe löschen</button>' +
+        '</div>';
+    }
+    root.className = 'hd-task-root';
+    root.innerHTML = style +
+      '<div class="hd-task-workspace" data-task-workspace>' +
+        '<aside class="hd-task-nav" data-task-area="navigation" aria-label="Aufgabennavigation">' +
+          '<div class="hd-task-brand"><small>HALDO PRODUCTIVITY</small><strong>Aufgaben Pro</strong><span class="hd-task-meta">Dein persönlicher Arbeitsüberblick</span></div>' +
+          '<div class="hd-task-section">ANSICHTEN</div>' +
+          filterButton('open', 'Offen', openCount) + filterButton('today', 'Heute fällig', todayCount) +
+          filterButton('done', 'Erledigt', doneCount) + filterButton('all', 'Alle Aufgaben', tasks.length) +
+          '<div class="hd-task-section">NEUE AUFGABE</div>' +
+          '<input id="tk-input" class="hd-task-input" type="text" maxlength="240" placeholder="Was möchtest du erledigen?" aria-label="Neue Aufgabe eingeben">' +
+          '<button id="tk-add" class="hd-task-button primary" type="button">＋ Aufgabe hinzufügen</button>' +
+          '<div class="hd-task-note">Deine Aufgaben bleiben in der lokalen HalDo-Speicherung dieses Browsers. Es wird nichts automatisch an einen externen Dienst gesendet.</div>' +
+        '</aside>' +
+        '<main class="hd-task-main" data-task-area="list" aria-label="Aufgabenliste">' +
+          '<div class="hd-task-main-head"><div><div class="hd-task-eyebrow">ARBEITSBEREICH</div><h2>' + filterLabel + '</h2></div><span class="hd-task-counter">' + visible.length + ' Einträge</span></div>' +
+          '<div class="hd-task-list" id="tk-list">' + listMarkup + '</div>' +
+        '</main>' +
+        '<aside class="hd-task-context" data-task-area="details" aria-label="Aufgabendetails">' +
+          '<div class="hd-task-context-title">DETAILS & STATUS</div>' + detailMarkup +
+        '</aside>' +
+      '</div>';
+    root.querySelectorAll('[data-task-filter]').forEach(button => {
+      button.onclick = () => { activeFilter = button.dataset.taskFilter; selectedId = null; render(root); };
+    });
+    const input = root.querySelector('#tk-input');
+    const addTask = () => {
+      const value = input.value.trim();
+      if (!value) { input.focus(); return; }
+      const task = add(value);
+      activeFilter = 'open'; selectedId = task.id;
+      if (HalDo.Sound && HalDo.Sound.play) HalDo.Sound.play('success');
       render(root);
     };
-    root.querySelector('#tk-input').onkeydown = (e) => { if (e.key === 'Enter') root.querySelector('#tk-add').click(); };
-    root.querySelectorAll('[data-check]').forEach(el => el.onclick = () => { complete(el.dataset.check); HalDo.Sound.play('tap'); render(root); });
-    root.querySelectorAll('[data-del]').forEach(el => el.onclick = () => { remove(el.dataset.del); HalDo.Sound.play('tap'); render(root); });
+    root.querySelector('#tk-add').onclick = addTask;
+    input.onkeydown = event => { if (event.key === 'Enter') addTask(); };
+    root.querySelectorAll('[data-task-select]').forEach(button => {
+      button.onclick = () => { selectedId = button.dataset.taskSelect; render(root); };
+    });
+    root.querySelectorAll('[data-task-complete]').forEach(button => {
+      button.onclick = () => {
+        complete(button.dataset.taskComplete); selectedId = button.dataset.taskComplete;
+        if (HalDo.Sound && HalDo.Sound.play) HalDo.Sound.play('tap');
+        render(root);
+      };
+    });
+    const deleteButton = root.querySelector('[data-task-delete]');
+    if (deleteButton) deleteButton.onclick = () => {
+      const id = deleteButton.dataset.taskDelete;
+      if (!confirm('Diese Aufgabe wirklich löschen?')) return;
+      remove(id); selectedId = null;
+      if (HalDo.Sound && HalDo.Sound.play) HalDo.Sound.play('tap');
+      render(root);
+    };
   };
-
   const openApp = () => {
-    const id = HalDo.Win.open('✅ HalDo Tasks Pro', '<div id="tk-root"></div>', { w: 420, h: 560 });
+    HalDo.Win.open('✅ HalDo Tasks Pro', '<div id="tk-root"><p>Aufgaben werden geladen …</p></div>', { w: 1200, h: 780 });
     setTimeout(() => render(document.getElementById('tk-root')), 80);
   };
-
   return { add, complete, remove, all, open: openApp, today };
 })();
 
