@@ -1240,7 +1240,7 @@
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "loaded-in-shell",
-      "size": 34285
+      "size": 40342
     },
     {
       "path": "HalDo/apps/jarvis/README.md",
@@ -6196,7 +6196,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7606
+      "size": 10124
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
