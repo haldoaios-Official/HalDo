@@ -5,15 +5,15 @@
     "commit": "5a3288feb4a25ccc0179e58c544ec729ce9022d6",
     "ref": "main"
   },
-  "fileCount": 954,
+  "fileCount": 956,
   "statusCounts": {
-    "quality-tooling": 105,
+    "quality-tooling": 106,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
     "repository-file": 6,
     "asset-unverified": 550,
-    "loaded-in-shell": 22,
+    "loaded-in-shell": 23,
     "main-entry": 1
   },
   "entries": [
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 12324
+      "size": 12713
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -156,6 +156,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1157
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 21454
     },
     {
       "path": "ai-avatar.js",
@@ -1534,7 +1541,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1036663
+      "size": 1036733
     },
     {
       "path": "init.js",
@@ -6162,6 +6169,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 11888
+    },
+    {
+      "path": "scripts/test-habits-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8772
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
