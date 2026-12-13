@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'js/haldo-welcome-motion.js'
       - 'scripts/test-living-avatar-photo-browser.mjs'
       - '.github/workflows/validate-living-avatar-photo.yml'
   pull_request:
