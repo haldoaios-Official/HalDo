@@ -162,21 +162,21 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 18882
+      "size": 19033
     },
     {
       "path": "HalDo/apps/personal/haldo-habits-workspace.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 21548
+      "size": 21699
     },
     {
       "path": "HalDo/apps/personal/haldo-journal-workspace.js",
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 16374
+      "size": 16525
     },
     {
       "path": "ai-avatar.js",
@@ -6189,14 +6189,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8855
+      "size": 9163
     },
     {
       "path": "scripts/test-habits-three-zone-browser.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9139
+      "size": 9448
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
@@ -6231,7 +6231,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8294
+      "size": 8604
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
