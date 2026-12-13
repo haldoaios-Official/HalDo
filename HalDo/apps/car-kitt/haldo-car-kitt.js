@@ -217,7 +217,7 @@
     element.dataset.kittMounted = 'true';
     root = element;
     readState();
-    root.innerHTML = styles() + '<div class="hkitt-shell"><header class="hkitt-head"><div><div class="hkitt-title">🚗 ' + APP_NAME + '</div><div class="hkitt-muted">Persönlicher Fahrzeug-Hub · HalDo AI · Jarvis · Voice · Netzwerk</div></div><span class="hkitt-pill">Lokales Browser-Profil · keine Live-Telemetrie</span></header>' +
+    root.innerHTML = styles() + '<div class="hkitt hkitt-shell"><header class="hkitt-head"><div><div class="hkitt-title">🚗 ' + APP_NAME + '</div><div class="hkitt-muted">Persönlicher Fahrzeug-Hub · HalDo AI · Jarvis · Voice · Netzwerk</div></div><span class="hkitt-pill">Lokales Browser-Profil · keine Live-Telemetrie</span></header>' +
       '<div class="hkitt-layout" data-kitt-workspace>' +
       '<nav class="hkitt-nav" data-kitt-area="navigation" aria-label="K.I.T.T.-Navigation" role="tablist">' +
       '<button class="hkitt-nav-item" data-tab="cockpit" role="tab" aria-selected="true"><span class="hkitt-nav-label">Übersicht</span><small class="hkitt-nav-sub">Cockpit und Status</small></button>' +
