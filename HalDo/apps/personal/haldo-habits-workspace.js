@@ -233,10 +233,14 @@
         var id=button.getAttribute('data-habit-check');
         var key=button.getAttribute('data-date');
         try{
+          var beforeItem=getHabits().find(function(candidate){return idOf(candidate)===id;});
+          if(!beforeItem)throw new Error('Die Gewohnheit wurde nicht gefunden.');
+          var wasChecked=checked(beforeItem,key);
+          if(!beforeItem.checks||typeof beforeItem.checks!=='object')beforeItem.checks={};
           H.Habits.checkIn(id,key);
-          var item=getHabits().find(function(candidate){return idOf(candidate)===id;});
-          if(!item||!checked(item,key)===button.getAttribute('aria-pressed')==='true'){
-            /* State is verified below by rendering the persisted value. */
+          var savedItem=getHabits().find(function(candidate){return idOf(candidate)===id;});
+          if(!savedItem||checked(savedItem,key)===wasChecked){
+            throw new Error('Der Browser-Speicher hat den Check-in nicht bestätigt.');
           }
           selectedId=id;
           sound('tap');
