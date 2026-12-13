@@ -70,7 +70,7 @@ try{
   assert.equal(await root.locator('[data-habit-week-row]').count(),2);
   assert.equal(await root.locator('img,svg,script').count(),0);
   assert.equal(await page.evaluate(()=>window.haldoHabitsXss),false);
-  assert.match(await root.locator('[data-habit-select="h-xss"]').innerText(),/img src=x onerror/);
+  assert.match(await root.locator('[data-habit-select="h-xss"]').first().innerText(),/img src=x onerror/);
   pass('Habits desktop uses left navigation, central weekly tracking and right details; stored text cannot execute HTML.');
 
   await root.locator('[data-habit-check="h-xss"][data-date="'+today+'"]').click();
