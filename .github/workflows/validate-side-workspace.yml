@@ -1,0 +1,57 @@
+name: Validate HalDo Side Workspace
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "js/haldo-side-workspace.js"
+      - "js/haldo-experience-system.js"
+      - "HalDo/apps/anatomy/skeleton-atlas.js"
+      - "scripts/test-anatomy-skeleton-browser.mjs"
+      - "scripts/test-side-workspace-browser.mjs"
+      - "scripts/test-anatomy-skeleton-browser.mjs"
+      - ".github/workflows/validate-side-workspace.yml"
+      - "project-catalog.json"
+  push:
+    branches:
+      - main
+      - "feat/haldo-side-workspace-rails-*"
+    paths:
+      - "index.html"
+      - "js/haldo-side-workspace.js"
+      - "scripts/test-side-workspace-browser.mjs"
+      - ".github/workflows/validate-side-workspace.yml"
+      - "project-catalog.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haldo-side-workspace-validation
+  cancel-in-progress: false
+
+jobs:
+  browser:
+    name: Desktop, tablet and mobile Chromium regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Check workspace module syntax
+        run: node --check js/haldo-side-workspace.js
+      - name: Run real shell and window interaction regression
+        run: node scripts/test-side-workspace-browser.mjs
+      - name: Validate repository file inventory and sizes
+        run: node scripts/test-canonical-app-folder-paths.mjs
+      - name: Validate complete project catalog and exact byte sizes
+        run: node scripts/test-project-catalog-snapshot.mjs
