@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 12324
+      "size": 13473
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1039740
+      "size": 1039950
     },
     {
       "path": "init.js",
@@ -6231,7 +6231,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 31136
+      "size": 31361
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
