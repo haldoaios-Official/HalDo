@@ -369,7 +369,7 @@ try {
   // Import probes metadata in a detached media element; the visible preview loads
   // only when the user selects the clip, matching the actual editor workflow.
   await videoRoot.locator('.hdvs-clip-select').first().click();
-  assert.match(await videoRoot.locator('#hdvs-clip-inspector').innerText(),/haldo-source\\.webm/);
+  assert.match(await videoRoot.locator('#hdvs-clip-inspector').innerText(),/haldo-source\.webm/);
   const trimStart = videoRoot.locator('[data-inspector-trim="start"]');
   await trimStart.fill('0.1');
   await trimStart.dispatchEvent('change');
