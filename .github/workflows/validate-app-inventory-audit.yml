@@ -58,6 +58,7 @@ on:
       - 'scripts/test-assistant-core-browser.mjs'
       - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
+      - 'scripts/test-tasks-three-zone-browser.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'models/**'
       - 'anatomie.html'
@@ -118,6 +119,7 @@ on:
       - 'scripts/test-assistant-core-browser.mjs'
       - 'scripts/test-voice-memos-storage-browser.mjs'
       - 'scripts/test-notes-safe-rendering.mjs'
+      - 'scripts/test-tasks-three-zone-browser.mjs'
       - 'scripts/test-debugger-console-isolation.mjs'
       - 'scripts/test-ai-memory-storage-browser.mjs'
       - 'app-acceptance-evidence.json'
@@ -215,6 +217,10 @@ jobs:
         run: node --check scripts/test-notes-safe-rendering.mjs
       - name: Run Notes stored-content XSS Chromium regression
         run: node scripts/test-notes-safe-rendering.mjs
+      - name: Check Tasks three-zone browser test syntax
+        run: node --check scripts/test-tasks-three-zone-browser.mjs
+      - name: Run Tasks three-zone layout and CRUD Chromium regression
+        run: node scripts/test-tasks-three-zone-browser.mjs
       - name: Check legacy avatar cloud-safety test syntax
         run: node --check scripts/test-legacy-cloud-safety.mjs
       - name: Run static legacy avatar cloud-safety contract

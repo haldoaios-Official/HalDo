@@ -158,3 +158,14 @@ Die HalDo Foto-Galerie Pro erhält im Desktop-Fenster eine klare Links–Mitte�
 Das Galerie-Modul nutzt weiterhin seine bestehende IndexedDB und die vorhandene sichere Signaturprüfung. Die Avatar-Foto-Bibliothek bleibt eine getrennte Komponente; Galerie-Originaldateien werden nicht automatisch als öffentliche Avatare oder Cloud-Inhalte verwendet.
 
 Die Datei scripts/test-gallery-browser.mjs prüft die tatsächliche Links–Mitte–Rechts-Geometrie, linke Import-/Suchaktionen, die rechte Vorschau und Detailaktionen, Dateisignaturvalidierung, Import, Migration, Download, Löschen, Reload-Persistenz sowie das mobile Layout bei 390 px.
+
+
+## Aufgaben Pro – seitlicher Arbeitsbereich (13.12.2026)
+
+Die aktive Aufgabenoberfläche verwendet nun denselben Links–Mitte–Rechts-Grundsatz wie die bereits geprüften Piloten:
+- **Links:** Ansichten Offen, Heute fällig, Erledigt und Alle sowie das Formular zum Hinzufügen einer Aufgabe.
+- **Mitte:** die gefilterte Aufgabenliste; jede Zeile bietet genau eine Auswahl und eine Erledigt-/Wiederöffnen-Aktion.
+- **Rechts:** Details der ausgewählten Aufgabe einschließlich Status, Priorität, Fälligkeit und Erstellzeit. Löschen befindet sich ausschließlich in dieser Kontextleiste und bleibt bestätigungspflichtig.
+- Der OS-Fenstertitelbereich bleibt unverändert. Auf schmalen Viewports werden die drei Zonen gestapelt.
+
+Die bestehende API `HalDo.Tasks`, der Schlüssel `haldo_tasks_v1` und das bestehende Datensatzformat bleiben erhalten. Aufgabenbezeichnungen werden nun vor der Anzeige als Text escaped; gespeicherte HTML-Zeichen werden nicht als aktive Elemente ausgeführt. Die Testdatei `scripts/test-tasks-three-zone-browser.mjs` prüft Desktop-Geometrie, Filter, Erledigen, Hinzufügen, bestätigtes Löschen, XSS-Schutz, Reload-Persistenz und das 390-px-Mobile-Layout.

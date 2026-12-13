@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "4ef87c7b1d425467f025503d413433bc5d01e154",
+    "commit": "c7dd1ba9d35169f27abc333832c2fa80c3be422d",
     "ref": "main"
   },
-  "fileCount": 953,
+  "fileCount": 954,
   "statusCounts": {
-    "quality-tooling": 104,
+    "quality-tooling": 105,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 73,
@@ -78,7 +78,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 11964
+      "size": 12324
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -736,7 +736,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20654
+      "size": 20656
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
@@ -771,7 +771,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 15994
+      "size": 17189
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1065,7 +1065,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27489
+      "size": 27490
     },
     {
       "path": "haldo-az-product-catalog.json",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1018439
+      "size": 1029774
     },
     {
       "path": "init.js",
@@ -6288,6 +6288,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 18629
+    },
+    {
+      "path": "scripts/test-tasks-three-zone-browser.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 8433
     },
     {
       "path": "scripts/test-update-center-version.mjs",
