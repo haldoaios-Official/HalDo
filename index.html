@@ -709,7 +709,7 @@ HalDo.Registry = (() => {
     {id:'api-keys', n:'API Key Manager', i:'🔐'},
     {id:'settings', n:'Einstellungen A–Z', i:'⚙️'},
     {id:'arztbuch', n:'HalDo Arztbuch Pro Max Professionell', i:'🩺'},
-    {id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'},
+    {id:'anatomy', n:'Farbige Anatomie Pro Max Professionell', i:'🎨'},
     {id:'navigation', n:'🧭 Navigation', i:'🧭'},
     {id:'wlan-bt', n:'📶 WLAN/Bluetooth', i:'📶'},
     {id:'email', n:'HalDo E-Mail', i:'✉️'},
@@ -4546,7 +4546,7 @@ HalDo.AppBrowser = (() => {
     A: [['HalDo AI Chat','💬'],['HalDo Assistant','🤖'],['HalDo Cyborg','⚡'],['HalDo Translator','🌐'],['HalDo Voice Assistant','🎤'],['HalDo Memory','🧠']],
     B: [['Mathe-Trainer','📐'],['Deutsch Lernen','📖'],['Englisch Lernen','🇬🇧'],['Geschichte','📜'],['Physik','⚛️'],['Chemie','🧪'],['Biologie','🧬'],['Vokabeltrainer','📚']],
     C: [['Fahrschule Theorie','🚗'],['Prüfungsfragen','📝'],['Verkehrsschilder','🚸'],['Erste Hilfe','🩹'],['Fahrstunden-Log','📓'],['Motorrad-Führerschein','🏍']],
-    D: [['Arztbuch','🩺'],['Symptom-Checker','🔍'],['Medikamente','💊'],['3D Anatomie Pro Max','🦴'],['Fitness','💪'],['Ernährung','🥗'],['Schlaf','😴'],['Mental Health','🧘']],
+    D: [['Arztbuch','🩺'],['Symptom-Checker','🔍'],['Medikamente','💊'],['Farbige Anatomie','🎨'],['Fitness','💪'],['Ernährung','🥗'],['Schlaf','😴'],['Mental Health','🧘']],
     E: [['Job-Suche','💼'],['Bewerbung','📄'],['Zeiterfassung','⏰'],['Projekte','📊'],['Meeting-Notizen','📝'],['Gehalt-Rechner','💶']],
     F: [['Budget-Tracker','💰'],['Börse LIVE','📈'],['Krypto','₿'],['Loan Calculator','🏦'],['Currency Live','💱'],['Aktien','📊'],['Steuern','🧾']],
     G: [['Familien-Kalender','👨‍👩‍👧'],['Einkaufsliste','🛒'],['Rezepte','🍳'],['Haushalt','🧹'],['Kinder-Aufgaben','👶'],['Wasser-Tracker','💧']],
@@ -14544,7 +14544,7 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'HalDo 3D Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'Farbige Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
@@ -14578,7 +14578,7 @@ var id=String(app&&app.id||'').toLowerCase();
 if(id==='jarvis')return 'Dein eigenständiger HalDo-Assistent für App-Steuerung, freigegebene Skills und die gemeinsame HalDo-Stimme. Externe KI-Dienste werden nur bei aktivem sicherem Backend verbunden.';
  if(id==='breathing')return 'Deine geführte 4-7-8-Atemübung mit klarer Start- und Stoppsteuerung.';
  if(id==='arztbuch')return 'Dein verschlüsselter lokaler Gesundheits-Tresor für Patientenakten, Behandlungsfälle, Vitalwerte und Pflegeeinträge. Die App dokumentiert Daten und stellt keine Diagnose.';
- if(id==='anatomy')return 'Dein gemeinsamer HalDo 3D-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi: 179 lokale GLB-Knochenteile im erhaltenen Körperreferenzrahmen sowie Human-Atlas-Ganzkörperprofile mit 15 männlichen Quellsystemen und 17 weiblichen Basisgruppen. Suche, Auswahl, Isolation, Farbschichten und echte Gewebe-/Organstrukturen sind erreichbar. Die unterschiedlichen Quellenrahmen werden nicht ohne belegte Registrierung übereinandergelegt; pädiatrische und Schwangerschaftsprofile bleiben externe Lern-/Forschungsreferenzen.';
+ if(id==='anatomy')return 'Dein gemeinsamer HalDo Farbige-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi: 179 lokale GLB-Knochenteile im erhaltenen Körperreferenzrahmen sowie Human-Atlas-Ganzkörperprofile mit 15 männlichen Quellsystemen und 17 weiblichen Basisgruppen. Suche, Auswahl, Isolation, Farbschichten und echte Gewebe-/Organstrukturen sind erreichbar. Die unterschiedlichen Quellenrahmen werden nicht ohne belegte Registrierung übereinandergelegt; pädiatrische und Schwangerschaftsprofile bleiben externe Lern-/Forschungsreferenzen.';
  if(/arzt|health|med|lab|anatomy|symptom|impf/.test(id))return 'Dein digitaler Gesundheits- und Organisationsbereich – klar strukturiert, sorgfältig und übersichtlich.';
 if(/fahr|traffic|navigation/.test(id))return 'Dein digitaler Lern- und Begleitbereich für Mobilität, Wissen und sichere Entscheidungen.';
 if(/music|video|studio|radio|podcast/.test(id))return 'Dein kreativer Arbeitsplatz für Ideen, Medien und neue Projekte.';
@@ -14795,7 +14795,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
     if(app&&app.id==='anatomy'){
       var open3D=function(){
         if(H.Anatomy3D&&typeof H.Anatomy3D.open3D==='function')return H.Anatomy3D.open3D();
-        if(typeof H.Notify==='function')H.Notify('HalDo 3D Anatomie Pro Max Professionell ist noch nicht bereit. Bitte Seite neu laden.','error');
+        if(typeof H.Notify==='function')H.Notify('Farbige Anatomie Pro Max Professionell ist noch nicht bereit. Bitte Seite neu laden.','error');
       };
       if(H.WelcomeExperience&&typeof H.WelcomeExperience.openApp==='function')return H.WelcomeExperience.openApp(app,open3D);
       return open3D();
@@ -14826,7 +14826,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   var H=window.HalDo=window.HalDo||{};
   var names={
     arztbuch:{n:'HalDo Arztbuch Pro Max Professionell',i:'🩺'},
-    anatomy:{n:'HalDo 3D Anatomie Pro Max Professionell',i:'🦴'}
+    anatomy:{n:'Farbige Anatomie Pro Max Professionell',i:'🎨'}
   };
   Object.keys(names).forEach(function(id){
     var entry=H.Registry&&Array.isArray(H.Registry.featured)?H.Registry.featured.find(function(app){return app&&app.id===id;}):null;
