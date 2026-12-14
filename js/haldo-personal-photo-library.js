@@ -21,6 +21,17 @@
     {id:'selfie',label:'Selfie',alt:'HalDo – persönliches Selfie, frontal',src:'assets/avatars/personal/haldo-selfie.webp',source:'IMG-003'},
     {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo – persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp',source:'IMG-004'}
   ];
+  var APP_PHOTO_PROFILE_IDS=Object.freeze({
+    anatomy:'portrait', arztbuch:'selfie', health:'selfie', medical:'selfie',
+    chat:'three-quarter-profile', assistant:'three-quarter-profile', ai:'three-quarter-profile',
+    jarvis:'three-quarter-profile', cyborg:'side-profile',
+    music:'side-profile', 'music-studio':'side-profile',
+    ezidi:'portrait', 'ezidi-wissen':'portrait',
+    fahrschule:'three-quarter-profile', navigation:'three-quarter-profile',
+    fitness:'side-profile', workout:'side-profile',
+    notes:'selfie', journal:'selfie', calendar:'selfie', goals:'three-quarter-profile',
+    tasks:'three-quarter-profile', habits:'selfie'
+  });
   var selectedId='portrait';
 
   function readStoredId(){
@@ -41,6 +52,23 @@
   function list(){
     return PHOTOS.map(function(photo){return Object.assign({},photo);});
   }
+  function getForApp(appId){
+    var key=String(appId||'').toLowerCase().trim().replace(/^window:/,'');
+    var photoId=APP_PHOTO_PROFILE_IDS[key];
+    if(!photoId){
+      if(key.indexOf('anatom')>=0||key.indexOf('3d')>=0)photoId='portrait';
+      else if(key.indexOf('arztbuch')>=0||key.indexOf('health')>=0||key.indexOf('medical')>=0||key.indexOf('doctor')>=0)photoId='selfie';
+      else if(key.indexOf('chat')>=0||key.indexOf('assistant')>=0||key.indexOf('jarvis')>=0||key==='ai')photoId='three-quarter-profile';
+      else if(key.indexOf('cyborg')>=0||key.indexOf('robot')>=0||key.indexOf('music')>=0||key.indexOf('studio')>=0||key.indexOf('fitness')>=0||key.indexOf('workout')>=0)photoId='side-profile';
+      else if(key.indexOf('ezidi')>=0||key.indexOf('êzîdî')>=0)photoId='portrait';
+    }
+    return getAsset(photoId)||getSelected();
+  }
+  function resolveImagePhoto(image,selected,appId){
+    var imageApp=image&&image.getAttribute?image.getAttribute('data-avatar-app'):'';
+    var inheritedApp=appId||imageApp||(image&&image.closest&&image.closest('[data-haldo-app-id]')?.dataset.haldoAppId)||'';
+    return inheritedApp?getForApp(inheritedApp):selected;
+  }
   function applyImage(image,photo){
     if(!image||!photo)return;
     image.removeAttribute('data-personal-photo-fallback');
@@ -49,12 +77,12 @@
     if(image.hasAttribute('data-personal-photo-decorative'))image.alt='';
     else image.alt=photo.alt;
   }
-  function sync(root){
+  function sync(root,appId){
     root=root&&root.querySelectorAll?root:document;
     var selected=getSelected();
     document.documentElement.style.setProperty('--haldo-personal-photo-image','url("'+selected.src.replace(/"/g,'')+'")');
-    if(root.matches&&root.matches('img[data-personal-photo],img[data-avatar-photo]'))applyImage(root,selected);
-    root.querySelectorAll('img[data-personal-photo],img[data-avatar-photo]').forEach(function(image){applyImage(image,selected);});
+    if(root.matches&&root.matches('img[data-personal-photo],img[data-avatar-photo]'))applyImage(root,resolveImagePhoto(root,selected,appId));
+    root.querySelectorAll('img[data-personal-photo],img[data-avatar-photo]').forEach(function(image){applyImage(image,resolveImagePhoto(image,selected,appId));});
     root.querySelectorAll('[data-avatar-photo-choice],[data-personal-photo-choice]').forEach(function(button){
       var id=button.getAttribute('data-avatar-photo-choice')||button.getAttribute('data-personal-photo-choice');
       var active=id===selected.id;
@@ -92,6 +120,8 @@
     list:list,
     getAsset:getAsset,
     getSelected:getSelected,
+    getForApp:getForApp,
+    appProfiles:Object.assign({},APP_PHOTO_PROFILE_IDS),
     select:select,
     sync:sync
   });
