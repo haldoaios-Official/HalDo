@@ -820,3 +820,14 @@ Die linke Navigation ist eine globale Shell-Komponente. Jede geöffnete App verw
 - Abnahme: Chromium prüft alle sechs Steuerungen, die fehlenden doppelten oberen/unteren Buttons, die Menübedienung bei 390 px, die Fenstergeometrie und den Avatar-Pfad.
 
 Die Shell-Änderung bedeutet nicht, dass die medizinischen Modelle vollständig oder klinisch validiert sind. Die farbige Anatomie mit echtem männlichem Gesichts-/Körpermodell wird als eigener Arbeitsschritt weiter geprüft.
+
+
+# Farbige Anatomie und persönliche App-Identität — 14.12.2026
+
+Der sichtbare Produktname des zentralen Anatomy-Einstiegs lautet **Farbige Anatomie Pro Max Professionell**. Die alte interne App-ID anatomy bleibt stabil, damit gespeicherte Links, Registry-Einträge und Arztbuch-Integration nicht brechen.
+
+- Der App-Einstieg beginnt mit einem aus dem persönlichen Nutzerporträt abgeleiteten Split-Face-Bild: eine menschliche Gesichtshälfte und eine farbig anatomisch dargestellte Gesichtshälfte.
+- Dieses Titelbild ist eine visuelle Identität, kein echtes 3D-Gesichtsmesh. Die interaktiven 3D-Modelle bleiben echte GLB-/Human-Atlas-Quellmeshes mit separater Herkunfts- und Transformationsprüfung.
+- Die 179-GLB-Knochenreferenz erhält eine kräftige Regionspalette beim Erststart. Die UI weist die 179 geladenen Knochen-Meshes ausdrücklich als Knochenreferenz aus; sie behauptet keine komplette Haut-, Muskel-, Nerven-, Gefäß- oder Organabdeckung.
+- Die globale PersonalPhotoLibrary wählt für passende Apps unterschiedliche Originalbilder aus den vier vorhandenen persönlichen Porträts; der gemeinsame Window Manager zeigt das jeweilige Bild im App-Fensterkopf.
+- Die App-ID anatomy und ihre Arztbuch-/Launcher-Verträge bleiben erhalten; sichtbare Titel, Welcome-Mapping, App-Katalog und Browser-Prüfungen werden auf den neuen Namen synchronisiert.
