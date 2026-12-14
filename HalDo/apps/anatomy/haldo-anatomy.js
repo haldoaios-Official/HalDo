@@ -386,6 +386,11 @@ const sourceSpaceRegions={
           <p class="hdx-muted" data-model-info>Auswahlbestand: 11 einzelne Wirbelsäulen-Knochenmodelle plus eine separate weibliche Körper-/Haut-Rig-Referenz. Das Rig ist nicht mit den einzelnen Knochen-GLBs registriert und enthält keine integrierten Organe oder Muskeln. Keine vollständige Ganzkörper-Anatomie.</p>
           <section class="hdx-card" data-atlas-layer-panel hidden aria-label="Geladene Human-Atlas-System-Layer">
             <h3>Geladene 3D-System-Layer</h3>
+            <label style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(160,180,210,.16)">
+              <span class="hdx-muted">Alle geladenen Layer gemeinsam</span>
+              <output data-atlas-all-layer-opacity-value>100%</output>
+              <input style="grid-column:1 / -1;width:100%" type="range" min="0" max="1" step="0.05" value="1" data-atlas-all-layer-opacity aria-label="Durchsichtigkeit aller geladenen Human-Atlas-Layer">
+            </label>
             <div data-atlas-layer-list></div>
             <p class="hdx-muted" data-atlas-layer-summary aria-live="polite">Noch keine Human-Atlas-System-Layer geladen.</p>
           </section>
@@ -997,7 +1002,31 @@ const sourceSpaceRegions={
         const output=root.querySelector('[data-atlas-layer-opacity-value="'+CSS.escape(system)+'"]');
         if(slider)slider.value=String(value);
         if(output)output.textContent=Math.round(value*100)+'%';
+        syncAtlasGlobalOpacityControl(state);
         state.requestRender?.();
+        return true;
+      }
+      function syncAtlasGlobalOpacityControl(state){
+        const layers=[...(state?.atlasLayers?.values?.()||[])];
+        const slider=root.querySelector('[data-atlas-all-layer-opacity]');
+        const output=root.querySelector('[data-atlas-all-layer-opacity-value]');
+        if(!slider||!output)return;
+        if(!layers.length){slider.value='1';output.textContent='100%';return;}
+        const values=layers.map(layer=>Number.isFinite(layer.opacity)?layer.opacity:1);
+        const first=values[0];
+        const uniform=values.every(value=>Math.abs(value-first)<0.001);
+        slider.value=String(first);
+        output.textContent=uniform?Math.round(first*100)+'%':'Gemischt';
+        slider.setAttribute('aria-valuetext',uniform?Math.round(first*100)+' Prozent':'Individuelle Layerwerte');
+      }
+      function applyAtlasAllLayerOpacity(state,opacity){
+        if(!state?.atlasLayers?.size)return false;
+        const value=Math.max(0,Math.min(1,Number(opacity)));
+        if(!Number.isFinite(value))return false;
+        for(const system of state.atlasLayers.keys())applyAtlasLayerOpacity(state,system,value);
+        syncAtlasGlobalOpacityControl(state);
+        const layerRoot=atlasLayerStateElement();
+        layerRoot.dataset.atlasAllLayerOpacity=String(value);
         return true;
       }
       function applyAtlasDisplayPalette(state,mode='system'){
@@ -1092,6 +1121,7 @@ const sourceSpaceRegions={
         layerRoot.dataset.atlasLayerSystems=layers.map(([system])=>system).sort().join(',');
         layerRoot.dataset.atlasSourceFrameKey=state?.atlasSourceFrameKey||'';
         layerRoot.dataset.atlasLayerGeometryAudit=JSON.stringify(geometryAudit);
+        syncAtlasGlobalOpacityControl(state);
       }
       function setAtlasLayerVisibility(system,visible){
         const state=viewer;
@@ -1583,7 +1613,7 @@ const sourceSpaceRegions={
             disposeObjectTree(previousLayer.group);
           }
           state.atlasAssembly.add(group);
-          state.atlasLayers.set(system,{group,parts:atlasParts,partCount:result.partCount,sourceBounds,sourceTransform,sourceFrameKey});
+          state.atlasLayers.set(system,{group,parts:atlasParts,partCount:result.partCount,sourceBounds,sourceTransform,sourceFrameKey,opacity:1});
           state.atlasActiveLayer=system;
           clearAtlasPartSelection(state);
           state.atlasParts=atlasParts;
@@ -2362,6 +2392,8 @@ function fitCameraOnly(object){
       });
       addRootListener('input',e=>{
         if(e.target.matches('[data-atlas-structure-search]'))renderAtlasStructureList(e.target.value);
+        if(e.target.matches('[data-atlas-layer-opacity]'))applyAtlasLayerOpacity(viewer,e.target.getAttribute('data-atlas-layer-opacity'),e.target.value);
+        if(e.target.matches('[data-atlas-all-layer-opacity]'))applyAtlasAllLayerOpacity(viewer,e.target.value);
       });
       addRootListener('change',e=>{
         if(e.target.matches('[data-hdx-anatomy-palette]'))applyAtlasDisplayPalette(viewer,e.target.value);
