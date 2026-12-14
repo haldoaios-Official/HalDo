@@ -110,6 +110,7 @@
       "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:0;width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line);z-index:260;overflow-y:auto;overscroll-behavior:contain}",
       "#sidebar .side-item{min-height:42px;padding:9px 10px;border-radius:12px}#sidebar .side-item:hover,#sidebar .side-item:focus-visible{transform:none}#sidebar #topbar-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;min-width:0}#sidebar #topbar-actions .top-icon,#sidebar .hdx-sidebar-action{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;max-width:none;min-width:0;height:auto;min-height:42px;padding:9px 10px;border-radius:12px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 9%,transparent);color:var(--haldo-style-text);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}#sidebar .hdx-sidebar-action.cyborg{border-color:rgba(255,120,200,.55)}#sidebar #topbar-actions .top-icon .icon,#sidebar .hdx-sidebar-action .icon{display:inline-flex;align-items:center;justify-content:center;width:24px;min-width:24px;font-size:18px}#sidebar #topbar-actions .top-icon:hover,#sidebar .hdx-sidebar-action:hover{background:color-mix(in srgb,var(--haldo-style-accent) 18%,transparent);transform:none}#sidebar .hdx-pinned-heading{padding:10px 10px 4px;color:var(--haldo-style-muted);font-size:9px;font-weight:800;letter-spacing:.13em}#sidebar .hdx-pinned-avatar{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:cover;object-position:center 25%;border-radius:11px;border:1px solid rgba(244,210,138,.72);box-shadow:0 0 12px rgba(244,210,138,.18)}#topbar #logo-btn{width:40px;height:40px;min-width:40px;min-height:40px;font-size:24px}",
       "@media(max-width:600px){#sidebar{width:180px;padding:8px}#sidebar #topbar-actions .top-icon,#sidebar .hdx-sidebar-action{min-height:40px;padding:8px 9px;font-size:12px}#sidebar .hdx-pinned-avatar{flex-basis:36px;width:36px;height:36px}}",
+      "#winLayer .hdx-app-persona-photo{display:block;width:30px;height:30px;flex:0 0 30px;object-fit:cover;object-position:center 28%;border-radius:50%;border:1px solid var(--haldo-style-accent);box-shadow:0 0 12px color-mix(in srgb,var(--haldo-style-accent) 30%,transparent);pointer-events:none}",
       "#winLayer{position:fixed;inset:0;z-index:180;pointer-events:none}#winLayer .window,#winLayer .win-pro{box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px);border:1px solid var(--haldo-style-line);border-radius:var(--haldo-style-radius);background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);--accent:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text)}",
       "#winLayer .window.active,#winLayer .win-pro.active{border-color:var(--haldo-style-accent);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow)}#winLayer .window[data-haldo-dock-active=left],#winLayer .win-pro[data-haldo-dock-active=left]{border-left:3px solid var(--haldo-style-accent)}#winLayer .window[data-haldo-dock-active=right],#winLayer .win-pro[data-haldo-dock-active=right]{border-right:3px solid var(--haldo-style-accent)}#winLayer .window .win-header,#winLayer .win-pro .win-header-pro{min-height:48px;padding:5px 8px;background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent));border-bottom:1px solid var(--haldo-style-line);gap:6px}",
       "#winLayer .window .win-title,#winLayer .win-pro .win-title-pro{font-size:13px;letter-spacing:.01em;color:var(--haldo-style-text)}#winLayer .window .win-btn,#winLayer .win-pro .wc-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent);color:var(--haldo-style-text);font:inherit;cursor:pointer}",
@@ -732,6 +733,23 @@
       log.style.setProperty("overflow-y", "auto", "important");
     });
     var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    var appPersonaKey = appKeyForWindow(win);
+    if (header && !header.querySelector(".hdx-app-persona-photo")) {
+      var personaPhoto = document.createElement("img");
+      personaPhoto.className = "hdx-app-persona-photo";
+      personaPhoto.setAttribute("data-avatar-photo", "");
+      personaPhoto.setAttribute("data-avatar-app", appPersonaKey);
+      personaPhoto.setAttribute("data-personal-photo-decorative", "true");
+      personaPhoto.setAttribute("aria-hidden", "true");
+      personaPhoto.alt = "";
+      personaPhoto.src = "assets/avatars/personal/haldo-portrait.webp";
+      var titleNode = header.querySelector(".win-title-pro,.win-title,.titlebar .title,.haldo-win-title");
+      if (titleNode) header.insertBefore(personaPhoto, titleNode);
+      else header.insertBefore(personaPhoto, header.firstChild);
+    }
+    if (H.PersonalPhotoLibrary && typeof H.PersonalPhotoLibrary.sync === "function") {
+      H.PersonalPhotoLibrary.sync(win);
+    }
     var closeButton = win.querySelector('[data-act="close"], .wc-close');
     var maxButton = win.querySelector('[data-act="max"], .wc-max, [data-haldo-window-maximize]');
     if (maxButton) {
@@ -933,8 +951,17 @@
     bindWindow: function (winOrId, appId) {
       var win = typeof winOrId === "string" ? document.getElementById(winOrId) : winOrId;
       if (!win || !win.classList || !(win.classList.contains("window") || win.classList.contains("win-pro"))) return false;
-      if (appId) { win.dataset.haldoAppId = String(appId); delete win.dataset.haldoAppKey; }
-      bindAppSettings(win); applyWindowSettings(win); fitWindow(win,win.dataset.haldoMaximized === "true"); return true;
+      if (appId) {
+        win.dataset.haldoAppId = String(appId);
+        delete win.dataset.haldoAppKey;
+        var persona = win.querySelector(".hdx-app-persona-photo");
+        if (persona) persona.dataset.avatarApp = String(appId);
+      }
+      bindAppSettings(win);
+      if (H.PersonalPhotoLibrary && typeof H.PersonalPhotoLibrary.sync === "function") H.PersonalPhotoLibrary.sync(win);
+      applyWindowSettings(win);
+      fitWindow(win,win.dataset.haldoMaximized === "true");
+      return true;
     },
     presets: PRESETS, personas: ROLES
   };
