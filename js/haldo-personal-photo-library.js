@@ -22,15 +22,22 @@
     {id:'three-quarter-profile',label:'Dreiviertelprofil',alt:'HalDo – persönliches Dreiviertelprofil',src:'assets/avatars/personal/haldo-three-quarter-profile.webp',source:'IMG-004'}
   ];
   var APP_PHOTO_PROFILE_IDS=Object.freeze({
-    anatomy:'portrait', arztbuch:'selfie', health:'selfie', medical:'selfie',
-    chat:'three-quarter-profile', assistant:'three-quarter-profile', ai:'three-quarter-profile',
-    jarvis:'three-quarter-profile', cyborg:'side-profile',
-    music:'side-profile', 'music-studio':'side-profile',
-    ezidi:'portrait', 'ezidi-wissen':'portrait',
+    anatomy:'portrait', avatar:'portrait', dashboard:'portrait',
+    arztbuch:'selfie', health:'selfie', medical:'selfie',
+    notes:'selfie', sticky:'selfie', journal:'selfie', calendar:'selfie',
+    meeting:'selfie', report:'selfie', habits:'selfie',
+    chat:'three-quarter-profile', 'chat-pro':'three-quarter-profile',
+    assistant:'three-quarter-profile', ai:'three-quarter-profile',
+    'ai-memory':'three-quarter-profile', 'ai-voice-core':'three-quarter-profile',
+    'ai-context-hub':'three-quarter-profile', jarvis:'three-quarter-profile',
     fahrschule:'three-quarter-profile', navigation:'three-quarter-profile',
-    fitness:'side-profile', workout:'side-profile',
-    notes:'selfie', journal:'selfie', calendar:'selfie', goals:'three-quarter-profile',
-    tasks:'three-quarter-profile', habits:'selfie'
+    traffic:'three-quarter-profile', goals:'three-quarter-profile',
+    tasks:'three-quarter-profile', ezidi:'portrait', 'ezidi-wissen':'portrait',
+    cyborg:'side-profile', 'car-kitt-ai-pro':'side-profile',
+    fitness:'side-profile', workout:'side-profile', music:'side-profile',
+    'music-studio':'side-profile', 'video-studio':'side-profile',
+    video:'side-profile', 'router-ai-pro':'side-profile',
+    'security-camera-ai-pro':'side-profile', 'network-info':'side-profile'
   });
   var selectedId='portrait';
 
