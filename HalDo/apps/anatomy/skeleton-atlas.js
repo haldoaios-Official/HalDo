@@ -97,8 +97,11 @@ function displayName(entry){
 function uid(){return 'haldo-skeleton-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
 function readSavedColorPalette(){
  try{
-  var saved=window.localStorage.getItem('haldo_anatomy_color_palette_v1');
-  return saved==='source'||ANATOMY_COLOR_PALETTES[saved]?saved:'region';
+  var saved=window.localStorage.getItem('haldo_anatomy_color_palette_v2');
+  if(saved==='source'||ANATOMY_COLOR_PALETTES[saved])return saved;
+  // Do not carry an old Originalmaterial selection into the new colourful default.
+  var previous=window.localStorage.getItem('haldo_anatomy_color_palette_v1');
+  return previous&&previous!=='source'&&ANATOMY_COLOR_PALETTES[previous]?previous:'region';
  }catch(_){return 'region';}
 }
 function notify(message,type){
@@ -110,7 +113,7 @@ function open(existingRoot){
   unmount(existingRoot);
   existingRoot.className='hsa-root';
   existingRoot.dataset.haldoAnatomyMode='skeleton';
-  existingRoot.innerHTML='<div class="hsa-loading">HalDo Knochenskelett wird vorbereitet …</div>';
+  existingRoot.innerHTML='<div class="hsa-loading">Farbige Anatomie wird vorbereitet …</div>';
   mount(existingRoot);
   return true;
  }
@@ -119,12 +122,12 @@ function open(existingRoot){
   return false;
  }
  var rootId=uid();
- var markup='<div id="'+rootId+'" class="hsa-root"><div class="hsa-loading">HalDo Knochenskelett wird vorbereitet …</div></div>';
+ var markup='<div id="'+rootId+'" class="hsa-root"><div class="hsa-loading">Farbige Anatomie wird vorbereitet …</div></div>';
  var viewportWidth=Math.max(360,window.innerWidth||1366);
  var viewportHeight=Math.max(420,window.innerHeight||768);
  var windowWidth=Math.min(1760,Math.max(320,viewportWidth-28));
  var windowHeight=Math.min(1320,Math.max(300,viewportHeight-92));
- H.Win.open('🦴 HalDo 3D Anatomie Pro Max Professionell · Knochenskelett',markup,{w:windowWidth,h:windowHeight});
+ H.Win.open('👤 Farbige Anatomie Pro Max Professionell · 3D-Referenzen',markup,{w:windowWidth,h:windowHeight});
  window.setTimeout(function(){
   var root=document.getElementById(rootId);
   if(!root||!root.isConnected)return;
@@ -162,6 +165,7 @@ function mount(root){
  function addRootListener(type,handler){root.addEventListener(type,handler);state.rootHandlers.push([type,handler]);}
  var style='<style>'+
  '.hsa-root{height:100%;min-height:570px;display:flex;flex-direction:column;gap:9px;color:var(--text,#eaf7ff);font:12px/1.45 system-ui,sans-serif;box-sizing:border-box;overflow:hidden}'+
+ '.hsa-personal-profile{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid rgba(244,210,138,.34);border-radius:11px;background:linear-gradient(115deg,rgba(0,229,255,.09),rgba(180,120,255,.11),rgba(244,210,138,.09))}.hsa-personal-profile img{width:66px;height:88px;flex:0 0 66px;object-fit:cover;object-position:center 22%;border-radius:9px;border:1px solid rgba(0,229,255,.48);box-shadow:0 0 16px rgba(0,180,255,.16)}.hsa-personal-profile div{display:flex;flex-direction:column;gap:4px;min-width:0}.hsa-personal-profile strong{font-size:11px;color:#ffe4a8}.hsa-personal-profile small{font-size:9px;line-height:1.4;opacity:.72}'+
  '.hsa-root *{box-sizing:border-box}.hsa-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(0,229,255,.25);border-radius:13px;background:linear-gradient(110deg,rgba(0,229,255,.1),rgba(180,120,255,.1))}.hsa-hero strong{font-size:15px}.hsa-muted{font-size:10px;opacity:.7}.hsa-status{padding:5px 8px;border:1px solid rgba(255,200,90,.32);background:rgba(255,190,70,.1);border-radius:9px;font-size:10px;white-space:normal}.hsa-status.ok{color:#8ef5bd;border-color:rgba(60,220,140,.35);background:rgba(50,200,130,.09)}.hsa-status.bad{color:#ffabb2;border-color:rgba(255,90,110,.4);background:rgba(255,60,90,.09)}'+
  '.hsa-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.hsa-toolbar input{flex:1;min-width:170px}.hsa-root input[type=search],.hsa-root input[type=text],.hsa-root select{min-height:36px;padding:8px 10px;background:rgba(0,10,25,.75);border:1px solid rgba(0,229,255,.25);border-radius:9px;color:inherit;font:inherit}.hsa-btn{min-height:35px;padding:7px 10px;border-radius:9px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.08);color:inherit;cursor:pointer;font:inherit}.hsa-btn.primary{background:linear-gradient(120deg,rgba(0,180,220,.3),rgba(140,90,220,.27));border-color:rgba(0,229,255,.5)}.hsa-btn:disabled{opacity:.45;cursor:not-allowed}'+
  '.hsa-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:10px;flex:1;min-height:0}.hsa-layout.hsa-has-boundary-details{grid-template-columns:270px minmax(300px,1fr) minmax(300px,380px)}.hsa-side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}.hsa-panel{border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:11px;padding:10px;min-height:0}.hsa-panel h3{margin:0 0 7px;font-size:11px}.hsa-regions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.hsa-region{display:flex;align-items:center;gap:5px;font-size:10px;padding:4px;border-radius:7px;background:rgba(255,255,255,.035)}.hsa-region input{margin:0;accent-color:#00d9ff}.hsa-parts{overflow:auto;flex:1;min-height:100px}.hsa-part{display:flex;width:100%;flex-direction:column;gap:1px;text-align:left;padding:6px 7px;margin:2px 0;border-radius:7px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer}.hsa-part:hover,.hsa-part.active{background:rgba(0,210,255,.1);border-color:rgba(0,210,255,.3)}.hsa-part small{opacity:.63;font-size:9px}.hsa-stage{position:relative;min-width:0;min-height:0;border:1px solid rgba(0,229,255,.24);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(0,75,120,.2),rgba(0,4,16,.96) 68%)}.hsa-stage-source-toggle{position:absolute;z-index:8;top:10px;right:10px;display:flex;align-items:center;gap:7px;max-width:calc(100% - 20px);padding:8px 10px;border:1px solid rgba(0,229,255,.35);border-radius:9px;background:rgba(0,8,18,.88);color:var(--text,#eaf7ff);font-size:10px;cursor:pointer;backdrop-filter:blur(8px);pointer-events:auto}.hsa-stage-source-toggle.hsa-pelvis-source-toggle{top:52px}.hsa-stage-source-toggle input{margin:0;accent-color:#00d9ff;flex:0 0 auto}.hsa-stage-source-toggle span{line-height:1.35}.hsa-stage canvas{display:block;width:100%;height:100%}.hsa-progress{position:absolute;left:10px;right:10px;bottom:10px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.72);border:1px solid rgba(0,229,255,.2);font-size:10px;pointer-events:none}.hsa-selection{display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid rgba(0,229,255,.18);background:rgba(0,16,36,.42);border-radius:10px;padding:8px 10px}.hsa-selection b{font-size:11px}.hsa-local-source{margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.hsa-local-toggle{margin-top:5px}.hsa-credit{font-size:9px;opacity:.72}.hsa-credit a{color:#76eaff}.hsa-disclaimer{padding:8px 10px;border:1px solid rgba(255,190,70,.2);background:rgba(255,180,50,.05);border-radius:9px;font-size:9px;opacity:.85}'+
@@ -191,8 +195,12 @@ function mount(root){
  var witnessToolbar=sourceToolbars.find(function(item){return item.hasAttribute('data-hsa-witness-focus-controls');});
  var controlPanel=document.createElement('section');
  controlPanel.className='hsa-panel hsa-control-panel';
+ var profileCard=document.createElement('section');
+ profileCard.className='hsa-personal-profile';
+ profileCard.innerHTML='<img data-hsa-persona-portrait src="assets/avatars/personal/haldo-anatomy-face.jpg" alt="HalDo mit einer farbigen anatomischen Gesichtshälfte" loading="eager" decoding="async"><div><strong>HalDo · männliches Anatomie-Profil</strong><small>Persönliches Titelbild · separate 3D-Referenzmodelle und echte Mesh-Layer</small></div>';
+ controlPanel.appendChild(profileCard);
  var controlHeading=document.createElement('h3');
- controlHeading.textContent='Ansicht & Werkzeuge';
+ controlHeading.textContent='3D-Ansicht & Werkzeuge';
  controlPanel.appendChild(controlHeading);
  var railActions=document.createElement('div');
  railActions.className='hsa-workspace-actions';
@@ -214,11 +222,11 @@ function mount(root){
   controlPanel.appendChild(primaryActions);
   var paletteLabel=document.createElement('label');
   paletteLabel.className='hsa-color-picker';
-  paletteLabel.textContent='Farbschema der Knochen';
+  paletteLabel.textContent='Farbmodus der 3D-Anatomie';
   var paletteSelect=document.createElement('select');
   paletteSelect.setAttribute('data-hsa-color-palette','');
   paletteSelect.setAttribute('aria-label','Farbschema der geladenen Knochen');
-  paletteSelect.innerHTML='<option value="region">Körperregionen · farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="source">Originalmaterial</option>';
+  paletteSelect.innerHTML='<option value="region">Körperregionen · kräftig und farbig</option><option value="pastel">Pastell · weich</option><option value="contrast">Kontrast · kräftig</option><option value="source">Originalmaterial</option>';
   paletteSelect.value=state.colorPalette;
   root.dataset.hsaColorPalette=state.colorPalette;
   // Delegate from the persistent viewer root so palette changes keep working
@@ -2611,8 +2619,10 @@ function mount(root){
    if(!material||typeof material.clone!=='function')return material;
    var clone=material.clone();
    if(clone.color&&THREE&&THREE.Color){
-    clone.color.copy(material.color);
-    clone.color.lerp(new THREE.Color(colorHex),mode==='contrast'?.48:mode==='pastel'?.28:.38);
+    var displayColor=new THREE.Color(colorHex);
+    if(mode==='pastel')displayColor.lerp(new THREE.Color(0xffffff),.18);
+    if(mode==='contrast')displayColor.lerp(new THREE.Color(0x101827),.06);
+    clone.color.copy(displayColor);
    }
    return clone;
   };
@@ -2625,9 +2635,15 @@ function mount(root){
   if(state.selectedId)restoreHighlight(state.selectedId);
   state.meshes.forEach(function(mesh){applyPaletteToMesh(mesh,mode);});
   state.colorPalette=mode;
-  try{window.localStorage.setItem('haldo_anatomy_color_palette_v1',mode);}catch(_){notify('Farbschema gilt nur für dieses Fenster; Browserspeicher ist nicht verfügbar.','warning');}
+  try{window.localStorage.setItem('haldo_anatomy_color_palette_v2',mode);}catch(_){notify('Farbschema gilt nur für dieses Fenster; Browserspeicher ist nicht verfügbar.','warning');}
   root.dataset.hsaColorPalette=mode;
   root.dataset.hsaPaletteMeshCount=String(state.meshes.filter(function(mesh){return !!mesh.userData.hsaPaletteMaterial;}).length);
+  var renderedColors=new Set();
+  state.meshes.forEach(function(mesh){
+   var materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+   materials.forEach(function(material){if(material&&material.color&&typeof material.color.getHexString==='function')renderedColors.add(material.color.getHexString());});
+  });
+  root.dataset.hsaPaletteDistinctColorCount=String(renderedColors.size);
   var picker=root.querySelector('[data-hsa-color-palette]');
   if(picker)picker.value=mode;
   if(state.selectedId)highlight(state.selectedId);
@@ -3205,6 +3221,7 @@ function mount(root){
    root.dataset.hsaIntersectionWitnessRuntimeBoundCount='0';
   }
   await createBoundaryComponentOverlay();
+  applyColorPalette(state.colorPalette);
   applyVisibility();
   if(state.loaded>0){
    try{fitCamera();}catch(error){state.failed.push({id:'assembly',path:'',message:error.message||String(error)});}
@@ -3212,7 +3229,7 @@ function mount(root){
   if(state.failed.length===0&&state.loaded===total){
    var localCount=state.entries.filter(function(entry){return entry.coordinateFrame==='local-unregistered';}).length;
    var bodyFrameCount=total-localCount;
-   setStatus('Knochenskelett sichtbar · '+state.loaded+'/'+total+' GLB-Teile geladen · Schädel separat','ok');
+   setStatus('Farbige 3D-Knochenreferenz sichtbar · '+state.loaded+'/'+total+' GLB-Teile geladen · Schädel separat','ok');
    setProgress('✅ '+state.loaded+'/'+total+' GLBs geladen: '+bodyFrameCount+' im gemeinsamen Körperrahmen; '+localCount+' separater Schädel-Quellraum, standardmäßig ausgeblendet. Originaltransforms bleiben unverändert.');
   }else{
    setStatus('Teilweise geladen · '+state.loaded+'/'+total+' · '+state.failed.length+' Fehler','bad');
