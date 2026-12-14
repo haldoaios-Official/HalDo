@@ -127,6 +127,16 @@ try{
   const emptyRoot=page.locator('#nt-root').last();
   await emptyRoot.getByText('Keine Notizen',{exact:true}).waitFor({timeout:10000});
   const mobileWorkspace=emptyRoot.locator('[data-notes-workspace]');
+  // The shared HalDo Pro window opens with a 280 ms scale entrance animation.
+  // getBoundingClientRect() includes that temporary transform, while
+  // clientWidth reports the final layout width. Wait for the owner's animation
+  // before comparing them so this test measures layout, not animation progress.
+  await mobileWorkspace.evaluate(async node=>{
+    const owner=node.closest('.win-pro, .window, .window-pro');
+    if(!owner)throw new Error('Notes workspace has no owning HalDo window.');
+    const pending=owner.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(pending.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     return {nav:rect('[data-notes-area="navigation"]'),list:rect('[data-notes-area="list"]'),editor:rect('[data-notes-area="editor"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
