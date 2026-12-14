@@ -50,16 +50,22 @@ try{
 
  const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
  await pinned.waitFor({state:'visible',timeout:10000});
- assert.match(await pinned.innerText(),/179 GLB-Knochenteile/,
-  'The fixed main-sidebar launch must announce the assembled bone catalog.');
+ assert.match(await pinned.innerText(),/Farbige Anatomie Pro Max Professionell/,
+  'The main-sidebar launcher must use the requested colourful anatomy name.');
+ const pinnedPortrait=pinned.locator('img[data-avatar-photo]');
+ await pinnedPortrait.evaluate(image=>image.decode());
+ assert.equal(new URL(await pinnedPortrait.evaluate(image=>image.currentSrc)).pathname,'/assets/avatars/personal/haldo-portrait.webp');
  await pinned.click();
  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
  await appWelcome.waitFor({state:'visible',timeout:10000});
- assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo 3D Anatomie Pro Max Professionell/);
+ assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/Farbige Anatomie Pro Max Professionell/);
  await appWelcome.click();
  // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
+ const personalAnatomyPortrait=root.locator('[data-hsa-persona-portrait]');
+ await personalAnatomyPortrait.evaluate(image=>image.decode());
+ assert.equal(new URL(await personalAnatomyPortrait.evaluate(image=>image.currentSrc)).pathname,'/assets/avatars/personal/haldo-anatomy-face.jpg');
  const headerInfoRail=root.locator('.hsa-inspector > .hsa-hero');
  await headerInfoRail.waitFor({state:'visible',timeout:10000});
  assert.equal(await root.locator(':scope > .hsa-hero').count(),0,
@@ -71,8 +77,15 @@ try{
   'All 179 individual GLB parts must be available in the selectable catalog list.');
  await page.waitForFunction(()=>{
   const status=document.querySelector('.hsa-root [data-hsa-status]');
-  return status&&/Knochenskelett sichtbar · 179\/179 GLB-Teile geladen/.test(status.textContent||'');
+  return status&&/Farbige 3D-Knochenreferenz sichtbar · 179\/179 GLB-Teile geladen/.test(status.textContent||'');
  },null,{timeout:180000});
+ await page.waitForFunction(()=>{
+  const root=document.querySelector('.hsa-root');
+  return root&&root.dataset.hsaColorPalette==='region'&&
+    Number(root.dataset.hsaPaletteMeshCount)>0&&Number(root.dataset.hsaPaletteDistinctColorCount)>=5;
+ },null,{timeout:30000});
+ assert.equal(await root.locator('[data-hsa-color-palette]').inputValue(),'region');
+ pass('Die 179 geladenen GLB-Meshes erhalten beim ersten Öffnen eine kräftige, messbar mehrfarbige Regionspalette.');
  assert.ok(await root.locator('[data-hsa-stage] canvas').count()>=1,
   'An assembled skeleton must be rendered in a WebGL canvas.');
  const progress=await root.locator('[data-hsa-progress]').innerText();
