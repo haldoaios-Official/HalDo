@@ -1114,7 +1114,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 167400
+      "size": 169622
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1156,7 +1156,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 23569
+      "size": 24334
     },
     {
       "path": "HalDo/apps/anatomy/skeleton-atlas.js",
@@ -5909,7 +5909,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 146690
+      "size": 148207
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
