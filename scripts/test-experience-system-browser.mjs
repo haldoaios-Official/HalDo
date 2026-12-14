@@ -602,6 +602,9 @@ try{
   pass('Bei 390 px ist die gemeinsame Seitenleiste über das Logo erreichbar, liegt über dem App-Fenster und lässt sich wieder schließen.');
 
 
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar').classList.contains('collapsed'),null,{timeout:3000});
+  await page.locator('#haldo-display-trigger').scrollIntoViewIfNeeded();
   await page.locator('#haldo-display-trigger').click();
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   await page.keyboard.press('Escape');
@@ -609,7 +612,7 @@ try{
   await page.keyboard.press('Control+Shift+D');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   pass('Display Studio lässt sich per Escape schließen und mit Strg+Umschalt+D wieder öffnen.');
-  // Close the overlay before interacting with the top-bar Settings button.
+  // Close the overlay before interacting with the left-sidebar Settings button.
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 
