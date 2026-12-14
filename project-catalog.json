@@ -6252,7 +6252,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9538
+      "size": 10216
     },
     {
       "path": "scripts/test-nvda-screenreader.mjs",
