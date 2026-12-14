@@ -778,14 +778,20 @@ try{
   const personaProfiles=await page.evaluate(()=>({
     anatomy:window.HalDo.PersonalPhotoLibrary.getForApp('anatomy').id,
     arztbuch:window.HalDo.PersonalPhotoLibrary.getForApp('arztbuch').id,
-    chat:window.HalDo.PersonalPhotoLibrary.getForApp('chat').id,
-    cyborg:window.HalDo.PersonalPhotoLibrary.getForApp('cyborg').id,
+    chat:window.HalDo.PersonalPhotoLibrary.getForApp('chat-pro').id,
+    ai:window.HalDo.PersonalPhotoLibrary.getForApp('ai-voice-core').id,
+    cyborg:window.HalDo.PersonalPhotoLibrary.getForApp('car-kitt-ai-pro').id,
     music:window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').id,
-    ezidi:window.HalDo.PersonalPhotoLibrary.getForApp('ezidi-wissen').id
+    video:window.HalDo.PersonalPhotoLibrary.getForApp('video-studio').id,
+    router:window.HalDo.PersonalPhotoLibrary.getForApp('router-ai-pro').id,
+    ezidi:window.HalDo.PersonalPhotoLibrary.getForApp('ezidi').id,
+    fahrschule:window.HalDo.PersonalPhotoLibrary.getForApp('fahrschule').id
   }));
   assert.deepEqual(personaProfiles,{
     anatomy:'portrait',arztbuch:'selfie',chat:'three-quarter-profile',
-    cyborg:'side-profile',music:'side-profile',ezidi:'portrait'
+    ai:'three-quarter-profile',cyborg:'side-profile',music:'side-profile',
+    video:'side-profile',router:'side-profile',ezidi:'portrait',
+    fahrschule:'three-quarter-profile'
   });
   const personaProbeId=await page.evaluate(()=>
     window.HalDo.Win.open('App Photo Routing Probe','<div>Photo route check</div>',{w:520,h:420})
