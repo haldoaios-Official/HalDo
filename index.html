@@ -377,6 +377,20 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 #sidebar button.hdx-pinned-launch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 
+<style id="haldo-unified-left-sidebar-style">
+#topbar{height:calc(48px + var(--safe-t));min-height:calc(48px + var(--safe-t));justify-content:flex-start;gap:12px;z-index:400}
+#topbar #logo-btn{width:40px;height:40px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;background:radial-gradient(circle,rgba(0,229,255,.2),transparent);border:1.5px solid var(--border);box-shadow:var(--glow);color:var(--text)}
+#sidebar{top:calc(48px + var(--safe-t));bottom:0;z-index:260;overflow-y:auto;overscroll-behavior:contain}
+#sidebar #topbar-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;min-width:0}
+#sidebar #topbar-actions .top-icon,#sidebar .hdx-sidebar-action{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;max-width:none;min-width:0;height:auto;min-height:42px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:rgba(0,229,255,.08);color:var(--text);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+#sidebar .hdx-sidebar-action.cyborg{border-color:rgba(255,120,200,.55);background:rgba(255,120,200,.10)}
+#sidebar #topbar-actions .top-icon .icon,#sidebar .hdx-sidebar-action .icon{display:inline-flex;align-items:center;justify-content:center;width:24px;min-width:24px;font-size:18px}
+#sidebar #topbar-actions .top-icon:hover,#sidebar .hdx-sidebar-action:hover{background:rgba(0,229,255,.18);transform:none}
+#sidebar .hdx-pinned-avatar{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:cover;object-position:center 25%;border-radius:11px;border:1px solid rgba(244,210,138,.72);box-shadow:0 0 12px rgba(244,210,138,.18)}
+#bottombar{position:fixed;left:0;right:0;bottom:0;height:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden;pointer-events:none;background:transparent}
+@media(max-width:600px){#sidebar{width:180px;padding:8px}#sidebar #topbar-actions .top-icon,#sidebar .hdx-sidebar-action{min-height:40px;padding:8px 9px;font-size:12px}#sidebar .hdx-pinned-avatar{flex-basis:36px;width:36px;height:36px}}
+</style>
+
 </head>
 <body>
 <div id="haldo-live-wallpaper" aria-hidden="true"></div>
@@ -388,13 +402,8 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
 </div>
 
 <div id="topbar">
-  <div id="logo-btn" title="Menü">🦚</div>
+  <button type="button" id="logo-btn" title="Menü öffnen oder schließen" aria-label="Menü öffnen oder schließen" aria-controls="sidebar" aria-expanded="true">🦚</button>
   <div id="topbar-title">HalDo AI OS</div>
-  <div id="topbar-actions">
-    <div class="top-icon" id="btn-theme" title="Theme">🎨</div>
-    <button type="button" class="top-icon" id="btn-wallpaper" title="Kosmischen Hintergrund auswählen" aria-label="Kosmischen Hintergrund auswählen" aria-controls="haldoWallpaperPanel" aria-expanded="false">🌌</button>
-    <div class="top-icon" id="btn-settings" title="Einstellungen">⚙️</div>
-  </div>
 </div>
 
 <div id="sidebar">
@@ -404,24 +413,34 @@ body.ice{--accent:#a0e0ff;--accent2:#e0f0ff;--accent3:#a0e0ff;
   <button type="button" class="side-item hdx-pinned-launch" data-haldo-pinned-app="arztbuch" title="HalDo Arztbuch Pro Max Professionell öffnen" aria-label="HalDo Arztbuch Pro Max Professionell öffnen">
     <span class="icon" aria-hidden="true">🩺</span><span class="hdx-pinned-copy"><strong>HalDo Arztbuch Pro Max Professionell</strong><small>Verschlüsselter Gesundheits-Tresor</small></span>
   </button>
-  <button type="button" class="side-item hdx-pinned-launch" data-haldo-pinned-app="anatomy" title="HalDo 3D Anatomie Pro Max Professionell öffnen" aria-label="HalDo 3D Anatomie Pro Max Professionell öffnen">
-    <span class="icon" aria-hidden="true">🦴</span><span class="hdx-pinned-copy"><strong>HalDo 3D Anatomie Pro Max Professionell</strong><small>179 GLB-Knochenteile · Referenzskelett (Teilumfang)</small></span>
+  <button type="button" class="side-item hdx-pinned-launch" data-haldo-pinned-app="anatomy" title="Farbige Anatomie Pro Max Professionell öffnen" aria-label="Farbige Anatomie Pro Max Professionell öffnen">
+    <img class="hdx-pinned-avatar" src="assets/avatars/personal/haldo-portrait.webp" alt="" aria-hidden="true" loading="eager">
+    <span class="hdx-pinned-copy"><strong>Farbige Anatomie Pro Max Professionell</strong><small>Männliches Profil · 3D-Körper und Organsysteme</small></span>
   </button>
   <div class="side-item" data-nav="system"><span class="icon">⚙️</span><span>System</span></div>
-  <div class="side-item" data-nav="chat"><span class="icon">💬</span><span>Chat</span></div>
   <div class="side-item" data-nav="files"><span class="icon">📁</span><span>Files</span></div>
   <div class="side-item" data-nav="setup"><span class="icon">🔧</span><span>Setup</span></div>
   <div class="side-item" data-nav="info"><span class="icon">ℹ️</span><span>Info</span></div>
+
+  <div class="hdx-pinned-heading">ASSISTENTEN</div>
+  <div class="hdx-sidebar-actions" role="group" aria-label="HalDo Assistenten">
+    <button type="button" class="hdx-sidebar-action" id="bb-chat" aria-label="HalDo Chat öffnen"><span class="icon" aria-hidden="true">💬</span><span>Chat</span></button>
+    <button type="button" class="hdx-sidebar-action" id="bb-ai" aria-label="HalDo AI öffnen"><span class="icon" aria-hidden="true">🤖</span><span>AI</span></button>
+    <button type="button" class="hdx-sidebar-action cyborg" id="bb-cyborg" aria-label="Cyborg-Modus aktivieren"><span class="icon" aria-hidden="true">⚡</span><span>CYBORG</span></button>
+  </div>
+
+  <div class="hdx-pinned-heading">SYSTEM & DARSTELLUNG</div>
+  <div id="topbar-actions" role="group" aria-label="Darstellung und Systemeinstellungen">
+    <button type="button" class="top-icon" id="btn-theme" title="Theme wechseln" aria-label="Theme wechseln"><span class="icon" aria-hidden="true">🎨</span><span>Design</span></button>
+    <button type="button" class="top-icon" id="btn-wallpaper" title="Kosmischen Hintergrund auswählen" aria-label="Kosmischen Hintergrund auswählen" aria-controls="haldoWallpaperPanel" aria-expanded="false"><span class="icon" aria-hidden="true">🌌</span><span>Hintergrund</span></button>
+    <button type="button" class="top-icon" id="btn-settings" title="Einstellungen öffnen" aria-label="Einstellungen öffnen"><span class="icon" aria-hidden="true">⚙️</span><span>Einstellungen</span></button>
+  </div>
 </div>
 
 <div id="winLayer"></div>
 <div id="toasts"></div>
 
-<div id="bottombar">
-  <button class="bottom-btn" id="bb-chat">💬 Chat</button>
-  <button class="bottom-btn" id="bb-ai">🤖 AI</button>
-  <button class="bottom-btn cyborg" id="bb-cyborg">⚡ CYBORG</button>
-</div>
+<div id="bottombar" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- HalDo 3D-Anatomie: kompatible Three.js-r128-Helfer (jeweils nur einmal) -->
@@ -1732,10 +1751,25 @@ HalDo.Nav = (() => {
     document.querySelectorAll('.side-item').forEach(item => {
       item.addEventListener('click', () => handle(item.dataset.nav));
     });
-    document.getElementById('logo-btn').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.toggle('collapsed');
+    const logoButton = document.getElementById('logo-btn');
+    const sidebar = document.getElementById('sidebar');
+    let wasMobile = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+    if (wasMobile) sidebar.classList.add('collapsed');
+    const syncSidebarExpanded = () => {
+      logoButton.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
+    };
+    syncSidebarExpanded();
+    logoButton.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+      syncSidebarExpanded();
       HalDo.Sound.play('tap');
     });
+    window.addEventListener('resize', () => {
+      const isMobile = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+      if (isMobile && !wasMobile) sidebar.classList.add('collapsed');
+      wasMobile = isMobile;
+      syncSidebarExpanded();
+    }, {passive:true});
     document.getElementById('btn-theme').addEventListener('click', () => HalDo.Theme.cycle());
     document.getElementById('btn-settings').addEventListener('click', () => HalDo.Settings.open());
     document.getElementById('bb-chat').addEventListener('click', () => HalDo.Chat.open());

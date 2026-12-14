@@ -181,15 +181,15 @@ try{
     top:document.getElementById('topbar').getBoundingClientRect().height,
     bottom:document.getElementById('bottombar').getBoundingClientRect().height
   }));
-  assert.ok(compactBars.top<=53,'Compact topbar should be 52px before safe-area insets.');
-  assert.ok(compactBars.bottom<=59,'Compact bottombar should be 58px before safe-area insets.');
+  assert.ok(compactBars.top<=49,'Compact topbar should be 48px before safe-area insets.');
+  assert.ok(compactBars.bottom<=1,'The bottom bar must be zero-height.');
   await panel.locator('[data-haldo-density-choice="comfortable"]').click();
   const comfortableBars=await page.evaluate(()=>({
     top:document.getElementById('topbar').getBoundingClientRect().height,
     bottom:document.getElementById('bottombar').getBoundingClientRect().height
   }));
   assert.ok(comfortableBars.top>compactBars.top);
-  assert.ok(comfortableBars.bottom>compactBars.bottom);
+  assert.equal(comfortableBars.bottom,compactBars.bottom,'Comfortable density must not restore bottom controls.');
   await panel.locator('[data-haldo-density-choice="compact"]').click();
   await panel.locator('[data-haldo-window-fill-choice="roomy"]').click();
   await panel.locator('[data-haldo-display-close]').click();
@@ -204,6 +204,29 @@ try{
   console.log('Experience adapter state: '+JSON.stringify(adapterState));
   assert.equal(adapterState.wrapped,true,'The existing HalDo window launcher must be wrapped before app launch.');
   assert.equal(adapterState.observed,'true','The main window layer must observe newly created app windows.');
+  const sharedShell=await page.evaluate(()=>{
+    const nav=document.getElementById('sidebar');
+    const top=document.getElementById('topbar');
+    const bottom=document.getElementById('bottombar');
+    return {
+      assistants:['bb-chat','bb-ai','bb-cyborg'].filter(id=>nav.contains(document.getElementById(id))).length,
+      display:['btn-theme','btn-wallpaper','btn-settings'].filter(id=>nav.contains(document.getElementById(id))).length,
+      topControls:top.querySelectorAll('.top-icon').length,
+      bottomControls:bottom.children.length,
+      topbarHeight:top.getBoundingClientRect().height,
+      bottomHeight:bottom.getBoundingClientRect().height,
+      anatomyLabel:nav.querySelector('[data-haldo-pinned-app="anatomy"] strong')?.textContent||'',
+      anatomyPortrait:nav.querySelector('[data-haldo-pinned-app="anatomy"] img')?.getAttribute('src')||''
+    };
+  });
+  assert.deepEqual(sharedShell.assistants,3,'Chat, AI and Cyborg must be present in one common left menu.');
+  assert.deepEqual(sharedShell.display,3,'Theme, wallpaper and settings must be present in one common left menu.');
+  assert.equal(sharedShell.topControls,0,'The upper bar must no longer duplicate system controls.');
+  assert.equal(sharedShell.bottomControls,0,'The lower bar must no longer duplicate assistant controls.');
+  assert.equal(sharedShell.bottomHeight,0,'The bottom bar must reserve no screen height.');
+  assert.match(sharedShell.anatomyLabel,/Farbige Anatomie/,'The anatomy launcher must use the requested name.');
+  assert.match(sharedShell.anatomyPortrait,/assets\/avatars\/personal\/haldo-portrait\.webp/,'The anatomy launcher must show the saved personal portrait.');
+  pass('Ein gemeinsames linkes Menü enthält exakt Chat/AI/Cyborg, Design/Hintergrund/Einstellungen und das persönliche Farbige-Anatomie-Porträt.');
 
   const testWindowId=await page.evaluate(()=>window.HalDo.Win.open('Experience Layout Test','<div style="min-height:500px">Fenster-Test</div>',{w:650,h:540}));
   const win=page.locator('#'+testWindowId);
@@ -555,6 +578,29 @@ try{
   assert.equal(await avatarRoot.evaluate(node=>node.closest('.window, .win-pro')?.dataset.haldoDockActive||null),null,
     'Side docking must fall back to the full-width mobile workspace on a narrow viewport.');
   pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an; eine Desktop-Seitenandockung wird responsiv deaktiviert.');
+  const sharedRailOnMobile=await page.evaluate(()=>{
+    const nav=document.getElementById('sidebar');
+    const win=document.querySelector('[data-avatar-persona-root]').closest('.window, .win-pro');
+    return {
+      collapsed:nav.classList.contains('collapsed'),
+      sidebarZ:Number(getComputedStyle(nav).zIndex),
+      windowZ:Number(getComputedStyle(win).zIndex),
+      logoExpanded:document.getElementById('logo-btn').getAttribute('aria-expanded'),
+      allActions:['bb-chat','bb-ai','bb-cyborg','btn-theme','btn-wallpaper','btn-settings']
+        .every(id=>nav.contains(document.getElementById(id)))
+    };
+  });
+  assert.equal(sharedRailOnMobile.collapsed,true,'The left rail must automatically tuck away on phone widths.');
+  assert.ok(sharedRailOnMobile.sidebarZ>sharedRailOnMobile.windowZ,'The same left rail must open above every app window.');
+  assert.equal(sharedRailOnMobile.allActions,true,'All six shared controls must remain reachable from the global left menu.');
+  assert.equal(sharedRailOnMobile.logoExpanded,'false');
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar').classList.contains('collapsed'),null,{timeout:3000});
+  assert.equal(await page.locator('#logo-btn').getAttribute('aria-expanded'),'true');
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar').classList.contains('collapsed'),null,{timeout:3000});
+  pass('Bei 390 px ist die gemeinsame Seitenleiste über das Logo erreichbar, liegt über dem App-Fenster und lässt sich wieder schließen.');
+
 
   await page.locator('#haldo-display-trigger').click();
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);

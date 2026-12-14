@@ -802,3 +802,21 @@ Die sechs persönlichen Identitätsrollen sind HalDo AI, HalDo KI, HalDo Jarvis,
 Vor jedem weiteren Entwicklungsschritt werden aktueller main-Stand, offene PRs, A–Z-Katalog, Fach-Roadmap, Inventar, Acceptance Gates und betroffene App-Pläne gelesen. Danach werden Markdown und JSON gemeinsam aktualisiert. Der Status „fertig“ bleibt ausschließlich dem vollständigen Funktions- und Abnahmenachweis vorbehalten.
 
 **Nächste Produktprioritäten bleiben:** P0 HalDo 3D Anatomie Pro Max Professional und HalDo Arztbuch Pro Max Professional; danach der Ausbau von Living Identity/Jarvis/Voice, Musik Studio Pro Max und Video Studio Pro Max, gefolgt von den übrigen konkret benannten A–Z-Plan-IDs und den weiteren ausdrücklich gewünschten Apps.
+
+
+# UI-Änderung 14.12.2026 — Eine gemeinsame linke HalDo-Leiste für alle Apps
+
+Die linke Navigation ist eine globale Shell-Komponente. Jede geöffnete App verwendet dieselbe Leiste; es werden keine app-eigenen Kopien der OS-Navigation angelegt.
+
+- Links: Home, Apps, Direktstarts (Arztbuch und **Farbige Anatomie**), System, Dateien und Info.
+- Ebenfalls links unter „Assistenten“: Chat, AI und CYBORG.
+- Ebenfalls links unter „System & Darstellung“: Theme/Design, Hintergrundauswahl und Einstellungen.
+- Oben bleibt nur die schmale Kopfzeile mit Logo/Menü und HalDo-Titel.
+- Die untere Chat/AI/Cyborg-Leiste ist entfernt und reserviert keine zusätzliche Arbeitsfläche.
+- Desktop-Fenster starten rechts neben der sichtbaren Navigation. Das Logo klappt die Leiste ein und aus.
+- Auf schmalen Displays klappt die Leiste automatisch ein; dieselbe Navigation wird bei Bedarf über das Logo über die App gelegt. Die App-Fenster behalten ihre bisherige mobile Breite.
+- Bestehende IDs und Event-Handler für Chat, AI, Cyborg, Theme, Hintergrund und Einstellungen bleiben bestehen.
+- Der Anatomie-Direktstart zeigt das vorhandene persönliche HalDo-Porträt und heißt „Farbige Anatomie Pro Max Professionell“. Das Bild ist ein Identitäts-/Einstiegselement und kein Nachweis eines vollständigen 3D-Gesichtsmodells.
+- Abnahme: Chromium prüft alle sechs Steuerungen, die fehlenden doppelten oberen/unteren Buttons, die Menübedienung bei 390 px, die Fenstergeometrie und den Avatar-Pfad.
+
+Die Shell-Änderung bedeutet nicht, dass die medizinischen Modelle vollständig oder klinisch validiert sind. Die farbige Anatomie mit echtem männlichem Gesichts-/Körpermodell wird als eigener Arbeitsschritt weiter geprüft.
