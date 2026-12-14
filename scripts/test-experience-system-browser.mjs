@@ -775,6 +775,43 @@ try{
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
   await page.waitForTimeout(120);
 
+  const personaProfiles=await page.evaluate(()=>({
+    anatomy:window.HalDo.PersonalPhotoLibrary.getForApp('anatomy').id,
+    arztbuch:window.HalDo.PersonalPhotoLibrary.getForApp('arztbuch').id,
+    chat:window.HalDo.PersonalPhotoLibrary.getForApp('chat').id,
+    cyborg:window.HalDo.PersonalPhotoLibrary.getForApp('cyborg').id,
+    music:window.HalDo.PersonalPhotoLibrary.getForApp('music-studio').id,
+    ezidi:window.HalDo.PersonalPhotoLibrary.getForApp('ezidi-wissen').id
+  }));
+  assert.deepEqual(personaProfiles,{
+    anatomy:'portrait',arztbuch:'selfie',chat:'three-quarter-profile',
+    cyborg:'side-profile',music:'side-profile',ezidi:'portrait'
+  });
+  const personaProbeId=await page.evaluate(()=>
+    window.HalDo.Win.open('App Photo Routing Probe','<div>Photo route check</div>',{w:520,h:420})
+  );
+  const personaProbe=page.locator('#'+personaProbeId);
+  await personaProbe.waitFor({state:'visible'});
+  await page.evaluate(id=>window.HalDo.Experience.bindWindow(id,'arztbuch'),personaProbeId);
+  const personaImage=personaProbe.locator('.hdx-app-persona-photo');
+  await personaImage.evaluate(image=>image.decode());
+  const personaImageState=await page.evaluate(id=>{
+    const image=document.getElementById(id)?.querySelector('.hdx-app-persona-photo');
+    const expected=window.HalDo.PersonalPhotoLibrary.getForApp('arztbuch');
+    return image?{
+      app:image.dataset.avatarApp,
+      actual:new URL(image.currentSrc).pathname,
+      expected:new URL(expected.src,document.baseURI).pathname
+    }:null;
+  },personaProbeId);
+  assert.deepEqual(personaImageState,{
+    app:'arztbuch',
+    actual:personaImageState?.expected,
+    expected:personaImageState?.expected
+  });
+  await page.evaluate(id=>window.HalDo.Win.close(id),personaProbeId);
+  pass('HalDo PersonalPhotoLibrary wählt appabhängige Originalporträts und setzt sie in echten App-Fensterköpfen um.');
+
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
   console.log('HalDo Experience System Chromium: '+checks.length+'/'+checks.length+' checks passed.');
