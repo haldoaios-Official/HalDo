@@ -162,7 +162,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 94378
+      "size": 97477
     },
     {
       "path": "HalDo/README.md",
@@ -190,7 +190,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 169622
+      "size": 169620
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -232,7 +232,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 263891
+      "size": 265841
     },
     {
       "path": "HalDo/apps/arztbuch/README.md",
@@ -1135,7 +1135,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64587
+      "size": 64585
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1457,7 +1457,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 99648
+      "size": 99646
     },
     {
       "path": "haldo-clone.html",
@@ -1562,7 +1562,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1055612
+      "size": 1059621
     },
     {
       "path": "index_alt.html",
@@ -1597,7 +1597,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 78864
+      "size": 81920
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -1632,7 +1632,7 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 4770
+      "size": 7251
     },
     {
       "path": "js/haldo-welcome-motion.js",
@@ -5937,14 +5937,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 148207
+      "size": 148205
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11469
+      "size": 11464
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
@@ -6007,7 +6007,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 181504
+      "size": 182551
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6196,7 +6196,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 51720
+      "size": 57741
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6378,7 +6378,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11557
+      "size": 11556
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
