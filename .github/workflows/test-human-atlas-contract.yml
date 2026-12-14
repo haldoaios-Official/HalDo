@@ -9,6 +9,7 @@ on:
       - 'scripts/test-human-atlas-adapter.mjs'
       - 'scripts/audit-human-atlas-chunks.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
       - 'models/adult_male/**'
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
@@ -24,6 +25,7 @@ on:
       - 'scripts/test-human-atlas-adapter.mjs'
       - 'scripts/audit-human-atlas-chunks.mjs'
       - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
       - 'models/adult_male/**'
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
@@ -55,7 +57,10 @@ jobs:
       - name: Check adapter syntax
         run: node --check HalDo/apps/anatomy/human-atlas-adapter.js
       - name: Check integrated anatomy viewer syntax
-        run: node --check HalDo/apps/anatomy/haldo-anatomy.js
+        run: |
+          node --check HalDo/apps/anatomy/haldo-anatomy.js
+          node --check HalDo/apps/anatomy/skeleton-atlas.js
+          node --check scripts/test-anatomy-skeleton-browser.mjs
       - name: Check pelvic source-space contract syntax
         run: node --check scripts/test-anatomy-source-space-region.mjs
       - name: Validate real sample and both complete pinned source manifests
@@ -66,3 +71,5 @@ jobs:
         run: node scripts/test-anatomy-source-space-region.mjs
       - name: Run Chromium regression for the real Human-Atlas viewer integration
         run: node scripts/test-anatomy-app-browser.mjs
+      - name: Run Chromium regression for the assembled colorful anatomy viewer
+        run: node scripts/test-anatomy-skeleton-browser.mjs
