@@ -127,14 +127,28 @@ try{
   const emptyRoot=page.locator('#nt-root').last();
   await emptyRoot.getByText('Keine Notizen',{exact:true}).waitFor({timeout:10000});
   const mobileWorkspace=emptyRoot.locator('[data-notes-workspace]');
+  // The shared HalDo Pro window opens with a 280 ms scale entrance animation.
+  // getBoundingClientRect() includes that temporary transform, while
+  // clientWidth reports the final layout width. Wait for the owner's animation
+  // before comparing them so this test measures layout, not animation progress.
+  await mobileWorkspace.evaluate(async node=>{
+    const owner=node.closest('.win-pro, .window, .window-pro');
+    if(!owner)throw new Error('Notes workspace has no owning HalDo window.');
+    const pending=owner.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(pending.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     return {nav:rect('[data-notes-area="navigation"]'),list:rect('[data-notes-area="list"]'),editor:rect('[data-notes-area="editor"]'),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth};
   });
-  assert.ok(mobile.nav.width>=300&&mobile.list.width>=300&&mobile.editor.width>=300,'Mobile note zones must use the available width: '+JSON.stringify(mobile));
+  const expectedMobileWidth=mobile.clientWidth;
+  assert.ok(expectedMobileWidth>=300,'390 px viewport must leave a usable Notes workspace: '+JSON.stringify(mobile));
+  for(const [name,zone] of Object.entries({navigation:mobile.nav,list:mobile.list,editor:mobile.editor})){
+    assert.ok(Math.abs(zone.width-expectedMobileWidth)<=1,name+' must fill the complete available Notes workspace width at 390 px: '+JSON.stringify({expectedMobileWidth,zone,mobile}));
+  }
   assert.ok(mobile.nav.bottom<=mobile.list.top+3&&mobile.list.bottom<=mobile.editor.top+3,'Mobile note zones must stack in navigation/list/editor order: '+JSON.stringify(mobile));
   assert.ok(mobile.scrollWidth<=mobile.clientWidth+1,'Mobile Notes workspace must not overflow horizontally: '+JSON.stringify(mobile));
-  pass('At 390 px the note columns stack in order without horizontal overflow.');
+  pass('At 390 px navigation, list and editor each fill the full available workspace width and stack in order without horizontal overflow.');
   assert.deepEqual(pageErrors,[],'Browser page errors: '+pageErrors.join(' | '));
   pass('Empty note state remains available; no uncaught browser errors.');
   assert.equal(checks.length,8,'All eight Notes layout, XSS and workflow scenarios must report PASS.');
