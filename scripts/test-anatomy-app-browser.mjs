@@ -857,7 +857,31 @@ try {
     return values.urinary===1&&audit.materialCount>0&&
       audit.minMaterialOpacity===1&&audit.maxMaterialOpacity===1;
   },null,{timeout:5000});
-  console.log('PASS Same-edition urinary and respiratory systems coexist, remain independently visible, and expose per-layer transparency with full-opacity restoration.');
+  const allLayerOpacity=root.locator('[data-atlas-all-layer-opacity]');
+  assert.equal(await allLayerOpacity.count(),1,'The Human-Atlas panel must expose one shared opacity control for every loaded layer.');
+  await allLayerOpacity.evaluate(el=>{el.value='0.6';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    const el=roots[roots.length-1];
+    const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
+    return values.urinary===0.6&&values.respiratory===0.6&&
+      el.querySelector('[data-atlas-all-layer-opacity-value]')?.textContent==='60%';
+  },null,{timeout:5000});
+  await urinaryOpacity.evaluate(el=>{el.value='0.4';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    const el=roots[roots.length-1];
+    return el.querySelector('[data-atlas-all-layer-opacity-value]')?.textContent==='Gemischt';
+  },null,{timeout:5000});
+  await allLayerOpacity.evaluate(el=>{el.value='1';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(() => {
+    const roots=document.querySelectorAll('.hdx-root');
+    const el=roots[roots.length-1];
+    const values=JSON.parse(el?.dataset.atlasLayerOpacityState||'{}');
+    return values.urinary===1&&values.respiratory===1&&
+      el.querySelector('[data-atlas-all-layer-opacity-value]')?.textContent==='100%';
+  },null,{timeout:5000});
+  console.log('PASS Human-Atlas layers support live per-layer transparency, a shared all-layer opacity control, mixed-state reporting, and full-opacity restoration.');
 
   // Extend real viewer coverage beyond urinary/skeletal: these organ systems
   // must load their complete pinned source parts and verify every fetched chunk.
