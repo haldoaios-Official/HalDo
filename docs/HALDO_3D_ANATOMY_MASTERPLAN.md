@@ -18,6 +18,18 @@ Dieser Abschnitt ist der aktuelle Statusanker. Ältere Abschnitte darunter dokum
 - Der separate Einzelmodell-/Human-Atlas-Viewer bleibt über die Schaltfläche „Einzelmodell-Viewer“ erreichbar. Er ist kein zweiter konkurrierender App-Einstieg, sondern eine zweite Datenansicht derselben Anatomy-App.
 - Der alte Standalone-Einstieg `anatomie.html` ist weiterhin eine Legacy-Seite mit einem externen einzelnen `body.glb`; er ist nicht die kanonische Runtime und darf nicht als vollständiger Anatomie-Atlas beworben werden. Eine spätere Vereinheitlichung muss die bestehende Direktnutzung berücksichtigen.
 
+### Lokale Knochenprofile: vollständiger Geometrievergleich (15.12.2026; Draft PR #238)
+
+Der zusätzliche Cross-Profile-Audit ist Bestandteil des noch nicht gemergten Draft-PR #238. Er ist deshalb ein neuer Prüfbeleg auf dem PR-Branch, keine bereits erfolgte Main-Freigabe.
+
+- **Weiblich benannter lokaler Knochenordner:** 179/179 Dateien wurden mit der gleichnamigen adult-male-Quelle verglichen. Lokale POSITION-Punktwolke, Dreiecksflächen-Signatur, Vertex-Anzahl und Triangle-Anzahl stimmen vollständig überein (Punktkoordinaten auf 1e-6 m quantisiert). Nach Anwendung der vollständigen glTF-Eltern-/Kindtransformationen sind 59/179 Welt-Geometrien identisch und 120/179 transformiert verschieden. Die gemessenen Unterschiede stammen aus den gespeicherten Node-Transformationen, nicht aus unabhängig modellierter lokaler Mesh-Geometrie.
+- **baby.glb-Verzeichnis:** 178/178 Einzeldateien haben dieselbe lokale Vertex-Punktwolke und Dreiecksflächen-Signatur wie das gleichnamige adult-male-Asset. 0/178 Welt-Geometrien sind nach den gespeicherten Node-Transformationen identisch; 178/178 werden durch die gespeicherten Profil-/Skalierungstransformationen verändert. Das beweist kein altersgerechtes Säuglings- oder Neugeborenenmodell.
+- **Profilgrenze:** Das weiblich benannte Profil bleibt partial, bones_only und not_independently_validated. Säuglings-/Neugeborenenprofile bleiben not_provided. Der separate weibliche Rig-Körper bleibt nicht zu den Einzelknochen registriert.
+- **Schädelgrenze:** Der adult-male-Schädel bleibt local-unregistered. Die im weiblichen/baby Skull-GLB gespeicherten Verschiebungen sind keine akzeptierte anatomische Registrierung und dürfen nicht als Landmarken-Fit verwendet werden.
+- **Nicht verwechseln:** Diese lokalen adult-male-/female-named-/baby-Verzeichnisse sind getrennte GLB-Dateifamilien. Sie sind nicht identisch mit den separaten Human-Atlas-Frauengruppen und den separat attribuierten weiblichen Spender-Muskelquellen weiter unten.
+
+Der vollständige Prüfbericht mit Methodik und Grenzen liegt unter [PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15](../models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md). Die Prüfung dekodierte 536 Modell-GLBs ohne Fehler; sie ist weder eine klinische Prüfung noch eine Landmarken-/Gelenkregistrierung oder rechtliche Lizenzfreigabe.
+
 ### Human-Atlas-Profile und echte geladene Strukturen
 
 - **Erwachsene männliche Referenz:** 15/15 Quellsysteme, **2.234 Meshes** und **2.288.268 Quell-Dreiecke**. Die Systeme bleiben einzeln schaltbar und ihre Meshes werden nur innerhalb derselben gepinnten Edition zusammengebaut.
