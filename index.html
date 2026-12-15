@@ -931,8 +931,13 @@ HalDo.Cosmos = (() => {
         planets.push({ mesh, def });
       }
     });
-    // Earth click → open chat
+    // Earth click → open chat only from the unobstructed desktop background.
+    // UI controls and app windows must never fall through to the global 3D raycaster.
     window.addEventListener('pointerdown', e => {
+      const target = e.target;
+      if (target && typeof target.closest === 'function' && target.closest(
+        '#sidebar, #topbar, #bottombar, #winLayer, #haldo-v161-welcome, .hlw-overlay, button, a, input, select, textarea, summary, [role="button"], [role="dialog"], [contenteditable="true"]'
+      )) return;
       const r = renderer.domElement.getBoundingClientRect();
       const x = ((e.clientX - r.left) / r.width) * 2 - 1;
       const y = -((e.clientY - r.top) / r.height) * 2 + 1;
