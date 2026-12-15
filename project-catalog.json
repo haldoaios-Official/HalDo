@@ -1555,7 +1555,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 78864
+      "size": 80126
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -1590,7 +1590,7 @@
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
-      "size": 4770
+      "size": 7244
     },
     {
       "path": "js/haldo-welcome-motion.js",
@@ -6161,7 +6161,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 51720
+      "size": 53582
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
