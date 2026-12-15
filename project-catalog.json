@@ -6245,7 +6245,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 5328
+      "size": 5570
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
