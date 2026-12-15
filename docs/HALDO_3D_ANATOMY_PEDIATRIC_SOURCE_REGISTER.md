@@ -56,7 +56,7 @@ Der schreibgeschützte GitHub-Actions-Audit [Run 49442769876](https://github.com
 Der separate Draco-dekodierende Geometrieaudit hat 536 Modellordner-GLBs dekodiert, ohne Dekodierfehler. Er meldet:
 
 - 225/225 bilaterale Links-/Rechts-Paarvergleiche mit identischer Vertex-Geometrie und identischem Geometrie-Hash.
-- 75 Knochennamen-Gruppen, deren Links-/Rechts-Geometrie über die mehrfach vorhandenen Profilpfade hinweg identisch ist (`replicaGroupsWithSameGeometryAcrossCopies = 75`).
+- 75 Knochennamen-Gruppen, deren Links-/Rechts-Geometrie über die mehrfach vorhandenen Profilpfade hinweg identisch ist (`replicaGroupsWithSameGeometryAcrossCopies = 75`). Jede dieser Gruppen kommt genau dreimal vor: unter `adult_male/`, `adult_female/` und `baby.glb/`. Damit sind 150 der 178 Baby-Ordnerdateien (75 Links-/Rechts-Paare) geometrisch exakt dieselben Kopien wie die entsprechenden Dateien in den beiden anderen Pfaden; die übrigen 28 Baby-Ordnerdateien werden durch diesen bilateralen Paarvergleich nicht als eigenständige Altersgeometrie bestätigt.
 - 225 linksseitige Mesh-Instanzen mit X-Spiegelungs-Transformation und 225 rechtsseitige Identitäts-Transformationen.
 - 0 degenerierte Dreiecke und 0 ungültige Dreiecksindizes; die Normalen-/Winding-Prüfung meldet zugleich 177 Abweichungen und 99 mehrdeutige Übereinstimmungen über den geprüften Modellbestand. Diese Befunde benötigen eine getrennte fachliche/technische Prüfung und werden nicht automatisch korrigiert.
 
