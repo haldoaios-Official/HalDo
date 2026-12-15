@@ -6049,7 +6049,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6686
+      "size": 6717
     },
     {
       "path": "scripts/test-anatomy-pages.mjs",
