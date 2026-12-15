@@ -66,8 +66,25 @@ try{
  const personalPortrait=root.locator('img[data-hsa-persona-portrait]');
  await personalPortrait.waitFor({state:'visible',timeout:10000});
  await personalPortrait.evaluate(image=>image.decode());
- assert.equal(new URL(await personalPortrait.evaluate(image=>image.currentSrc)).pathname,'/assets/avatars/personal/haldo-anatomy-face.jpg',
-  'The Anatomy profile must show a decoded personal original portrait, not a placeholder or a claimed 3D face mesh.');
+ const portraitEvidence=await personalPortrait.evaluate(image=>({
+  pathname:new URL(image.currentSrc).pathname,
+  alt:image.alt,
+  width:image.naturalWidth,
+  height:image.naturalHeight,
+  libraryConnected:image.hasAttribute('data-personal-photo'),
+  appId:image.getAttribute('data-avatar-app')
+ }));
+ assert.equal(portraitEvidence.pathname,'/assets/avatars/personal/haldo-portrait.webp',
+  'The Anatomy profile must use the documented, approved PersonalPhotoLibrary portrait.');
+ assert.equal(portraitEvidence.libraryConnected,true,
+  'The Anatomy portrait must remain connected to the shared PersonalPhotoLibrary.');
+ assert.equal(portraitEvidence.appId,'anatomy',
+  'The Anatomy portrait must resolve through the Anatomy app profile.');
+ assert.match(portraitEvidence.alt,/Originalporträt.*2D/i,
+  'The personal photo must be identified as a 2D portrait, not a claimed 3D face mesh.');
+ assert.ok(portraitEvidence.width>0&&portraitEvidence.height>0,
+  'The approved Anatomy portrait must decode to a real image with nonzero dimensions.');
+ console.log('PASS Approved Anatomy PersonalPhotoLibrary portrait decoded: '+portraitEvidence.width+'×'+portraitEvidence.height+'.');
  const headerInfoRail=root.locator('.hsa-inspector > .hsa-hero');
  await headerInfoRail.waitFor({state:'visible',timeout:10000});
  assert.equal(await root.locator(':scope > .hsa-hero').count(),0,
