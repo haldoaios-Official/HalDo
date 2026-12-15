@@ -29,7 +29,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 1688
+      "size": 1712
     },
     {
       "path": ".github/workflows/test-anatomy-landmark-evidence.yml",
@@ -6007,14 +6007,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 151573
+      "size": 153886
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11952
+      "size": 12196
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
