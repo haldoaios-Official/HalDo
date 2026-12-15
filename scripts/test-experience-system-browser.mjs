@@ -726,6 +726,47 @@ try{
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
   await page.waitForTimeout(120);
 
+  const appPhotoProfiles=await page.evaluate(()=>{
+    const library=window.HalDo.PersonalPhotoLibrary;
+    return {
+      anatomy:library.getForApp('anatomy').id,
+      arztbuch:library.getForApp('arztbuch').id,
+      chat:library.getForApp('chat-pro').id,
+      ai:library.getForApp('ai-voice-core').id,
+      cyborg:library.getForApp('cyborg').id,
+      music:library.getForApp('music-studio').id,
+      ezidi:library.getForApp('ezidi').id
+    };
+  });
+  assert.deepEqual(appPhotoProfiles,{
+    anatomy:'portrait',arztbuch:'selfie',chat:'three-quarter-profile',
+    ai:'three-quarter-profile',cyborg:'side-profile',music:'side-profile',
+    ezidi:'portrait'
+  });
+  const photoProbeId=await page.evaluate(()=>{
+    const id=window.HalDo.Win.open('App Photo Routing Probe','<div>Photo route check</div>',{w:520,h:420});
+    const win=document.getElementById(id);
+    if(!win)throw new Error('Photo routing probe window was not created.');
+    win.dataset.haldoAppId='arztbuch';
+    return id;
+  });
+  const photoProbe=page.locator('#'+photoProbeId);
+  const photoImage=photoProbe.locator('.hdx-app-persona-photo');
+  await photoImage.waitFor({state:'visible',timeout:10000});
+  await photoImage.evaluate(image=>image.decode());
+  const photoImageState=await photoImage.evaluate(image=>({
+    app:image.dataset.avatarApp,
+    photoId:image.dataset.personalPhotoId,
+    path:new URL(image.currentSrc).pathname
+  }));
+  assert.deepEqual(photoImageState,{
+    app:'arztbuch',
+    photoId:'selfie',
+    path:'/assets/avatars/personal/haldo-selfie.webp'
+  });
+  await page.evaluate(id=>window.HalDo.Win.close(id),photoProbeId);
+  pass('HalDo PersonalPhotoLibrary weist Apps feste Foto-Profile zu und zeigt das echte App-Porträt im geöffneten Arztbuch-Fensterkopf.');
+
   assert.deepEqual(errors,[],'Browser page errors: '+errors.join(' | '));
   pass('Keine ungefangenen JavaScript-Seitenfehler im Display-/Fenster-/Avatar-Test.');
   console.log('HalDo Experience System Chromium: '+checks.length+'/'+checks.length+' checks passed.');
