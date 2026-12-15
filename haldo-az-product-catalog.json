@@ -2529,7 +2529,41 @@
       "decodeErrors": 0,
       "comparisonPairs": 357
     },
-    "geometryComparisonReport": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md"
+    "geometryComparisonReport": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+    "normalWindingAudit": {
+      "workflowRunId": 49648590800,
+      "artifactId": 16930942064,
+      "modelFilesDecoded": 536,
+      "trianglePrimitives": 539,
+      "triangles": 1027767,
+      "windingNormalAgreement": 1027491,
+      "windingNormalDisagreement": 177,
+      "ambiguousNormalAgreement": 99,
+      "filesWithWindingNormalDisagreement": 96,
+      "uniqueAffectedBasenames": 32,
+      "affectedFilesByProfile": {
+        "adult_male_reference": 32,
+        "adult_female_named_folder": 32,
+        "baby_named_directory": 32
+      },
+      "disagreementTrianglesByProfile": {
+        "adult_male_reference": 59,
+        "adult_female_named_folder": 59,
+        "baby_named_directory": 59
+      },
+      "missingNormalAttribute": 0,
+      "nonTrianglePrimitives": 0,
+      "degenerateTriangles": 0,
+      "invalidIndexTriangles": 0,
+      "nonUnitNormals": 0,
+      "negativeDeterminantMeshNodes": 225,
+      "sourceLocalOnly": true,
+      "worldTransformParityApplied": false,
+      "identicalMismatchCountsAcrossProfileCopies": true,
+      "automaticRepairApplied": false,
+      "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+      "interpretation": "177 local face-winding/vertex-NORMAL disagreements are repeated across 32 same-named assets in all three profile families. They are diagnostic review flags, not automatic proof of corrupt bone geometry. No source mesh or normals were changed."
+    }
   },
   "lastUserRequirementUpdated": "2026-12-10",
   "recentUserRequirements": [
