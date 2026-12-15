@@ -5,7 +5,7 @@
     "commit": "a93c18539867b50213d2c32f84a2d38870a6f1b9",
     "ref": "main"
   },
-  "fileCount": 975,
+  "fileCount": 974,
   "statusCounts": {
     "quality-tooling": 113,
     "repository-source": 174,
@@ -282,13 +282,6 @@
       "area": "3D-Avatar-Modelle",
       "status": "documentation",
       "size": 3555
-    },
-    {
-      "path": "assets/avatars/personal/haldo-anatomy-face.jpg",
-      "type": "Bilddatei",
-      "area": "Cosmic Wallpaper Assets",
-      "status": "asset-unverified",
-      "size": 5508
     },
     {
       "path": "assets/avatars/personal/haldo-portrait.webp",
