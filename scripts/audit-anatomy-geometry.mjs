@@ -679,6 +679,43 @@ normalAuditSummary.windingNormalDisagreementBasenames = windingAffectedBasenames
 normalAuditSummary.identicalWindingDisagreementCountsAcrossProfileCopies = mirroredCopiesMatchWindingCounts;
 normalAuditSummary.scope = 'Source-local TRIANGLES winding versus the average of each triangle vertices NORMAL attributes. Parent/child node transforms and world-space determinant parity are not applied to this diagnostic. A negative dot product is a review flag, not an automatic mesh repair instruction.';
 
+const expectedNormalAudit = {
+  primitives: 539,
+  checkedTrianglePrimitives: 539,
+  missingNormalAttribute: 0,
+  nonTrianglePrimitives: 0,
+  triangles: 1027767,
+  windingNormalAgreement: 1027491,
+  windingNormalDisagreement: 177,
+  ambiguousNormalAgreement: 99,
+  degenerateTriangles: 0,
+  invalidIndexTriangles: 0,
+  nonUnitNormals: 0,
+  negativeDeterminantMeshNodes: 225,
+  filesWithNegativeDeterminantMeshNodes: 225,
+  filesWithWindingNormalDisagreement: 96,
+  uniqueWindingNormalDisagreementBasenames: 32
+};
+for (const [field, expected] of Object.entries(expectedNormalAudit)) {
+  if (normalAuditSummary[field] !== expected) {
+    throw new Error('Normal/winding audit contract mismatch for ' + field + ': expected ' + expected + ', got ' + normalAuditSummary[field]);
+  }
+}
+if (!normalAuditSummary.identicalWindingDisagreementCountsAcrossProfileCopies) {
+  throw new Error('Same-named adult-male, female-named and baby-directory files no longer retain identical source-local winding-disagreement counts.');
+}
+for (const [profile, expected] of Object.entries({
+  adult_male_reference: { affectedFiles: 32, affectedBasenames: 32, disagreementTriangles: 59 },
+  adult_female_named_folder: { affectedFiles: 32, affectedBasenames: 32, disagreementTriangles: 59 },
+  baby_named_directory: { affectedFiles: 32, affectedBasenames: 32, disagreementTriangles: 59 }
+})) {
+  if (JSON.stringify(normalAuditSummary.windingNormalDisagreementsByProfile[profile]) !== JSON.stringify(expected)) {
+    throw new Error('Normal/winding per-profile audit contract mismatch for ' + profile + ': ' +
+      JSON.stringify(normalAuditSummary.windingNormalDisagreementsByProfile[profile]));
+  }
+}
+
+
 const report = {
   generatedAt: new Date().toISOString(),
   method: 'Draco-decoded POSITION geometry is compared in local coordinates and after composing every active glTF parent/child node transform into world coordinates. Vertex and triangle-position signatures are winding/order independent at 1e-6 coordinate rounding. Bounds and world matrices are retained per file. This is geometric source comparison, not anatomical validation or a cross-profile registration.',
