@@ -6070,7 +6070,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 182235
+      "size": 182238
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
