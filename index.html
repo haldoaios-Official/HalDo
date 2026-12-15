@@ -1796,7 +1796,6 @@ HalDo.Nav = (() => {
     }, { passive: true });
     document.getElementById('btn-theme').addEventListener('click', () => HalDo.Theme.cycle());
     document.getElementById('btn-settings').addEventListener('click', () => HalDo.Settings.open());
-    document.getElementById('bb-chat').addEventListener('click', () => (HalDo.ChatPro?.open ? HalDo.ChatPro.open() : HalDo.Chat.open()));
     document.getElementById('bb-ai').addEventListener('click', () => HalDo.Chat.open());
     document.getElementById('bb-cyborg').addEventListener('click', () => {
       HalDo.Theme.set('cyborg');
