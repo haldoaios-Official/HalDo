@@ -6,6 +6,9 @@ const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
 const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
+const anatomyWorkflow = read('.github/workflows/test-anatomy-app-browser.yml');
+assert.match(anatomyWorkflow,/^    timeout-minutes:\s*45\s*$/m,
+  'The full Anatomy Chromium regression must have a finite 45-minute GitHub Actions job timeout.');
 assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'), 'Modern mobile web app capability meta must be present');
 
 const runtimeScript = '<script id="haldo-v151-stabilization-runtime" src="./HalDo/apps/anatomy/haldo-anatomy.js"></script>';
