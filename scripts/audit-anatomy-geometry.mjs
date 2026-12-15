@@ -510,14 +510,14 @@ const catalogCoverage = catalogIds.map(id => ({
 // not silently report zero after the runtime is moved out of the main shell.
 const anatomyRuntimeSource = await fs.readFile(path.join(ROOT, 'HalDo/apps/anatomy/haldo-anatomy.js'), 'utf8');
 const viewerArrayMatch = anatomyRuntimeSource.match(
-  /H\\.Anatomy3D=\\(function\\(\\)\\{\\s*const\\s+femaleBodyRigPath\\s*=\\s*['"]([^'"]+\\.glb)['"];\\s*const\\s+modelPaths\\s*=\\[([\\s\\S]*?)\\];/
+  /H\.Anatomy3D=\(function\(\)\{\s*const\s+femaleBodyRigPath\s*=\s*['"]([^'"]+\.glb)['"];\s*const\s+modelPaths\s*=\[([\s\S]*?)\];/
 );
 if (!viewerArrayMatch) {
   throw new Error('Could not locate the canonical Anatomy single-model path list in HalDo/apps/anatomy/haldo-anatomy.js.');
 }
 const femaleBodyRigPath = viewerArrayMatch[1];
 const modelPathsSource = viewerArrayMatch[2];
-const viewerModelPaths = [...modelPathsSource.matchAll(/['"]([^'"]+\\.glb)['"]/g)].map(match => match[1]);
+const viewerModelPaths = [...modelPathsSource.matchAll(/['"]([^'"]+\.glb)['"]/g)].map(match => match[1]);
 if (!modelPathsSource.includes('femaleBodyRigPath')) {
   throw new Error('The canonical Anatomy model path list no longer includes its separately labelled female rig reference.');
 }
@@ -525,7 +525,7 @@ viewerModelPaths.push(femaleBodyRigPath);
 if (new Set(viewerModelPaths).size !== viewerModelPaths.length) {
   throw new Error('The canonical Anatomy single-model path list contains duplicate GLB paths.');
 }
-const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\\.glb$/i, '')))];
+const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\.glb$/i, '')))];
 const viewerPathChecks = await Promise.all(viewerModelPaths.map(async modelPath => ({
   path: modelPath,
   exists: await exists(modelPath),
