@@ -35,11 +35,10 @@ try{
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.CarKITT&&window.HalDo.CarKITT.version==='1.0.0',null,{timeout:30000});
   const welcome=page.locator('#haldo-v161-welcome');
-  if(await welcome.count()){
-    await welcome.waitFor({state:'visible',timeout:10000});
-    await welcome.locator('.h161-button').first().click();
-    await welcome.waitFor({state:'detached',timeout:10000});
-  }
+  // The universal welcome opens on a 260 ms timer; wait for it instead of racing its creation.
+  await welcome.waitFor({state:'visible',timeout:10000});
+  await welcome.locator('.h161-button').first().click();
+  await welcome.waitFor({state:'detached',timeout:10000});
   const today=await page.evaluate(()=>{
     const d=new Date();
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -123,11 +122,10 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.HalDo&&window.HalDo.CarKITT&&window.HalDo.CarKITT.version==='1.0.0',null,{timeout:30000});
   const mobileWelcome=page.locator('#haldo-v161-welcome');
-  if(await mobileWelcome.count()){
-    await mobileWelcome.waitFor({state:'visible',timeout:10000});
-    await mobileWelcome.locator('.h161-button').first().click();
-    await mobileWelcome.waitFor({state:'detached',timeout:10000});
-  }
+  // A full reload schedules the same delayed welcome; dismiss it before opening K.I.T.T.
+  await mobileWelcome.waitFor({state:'visible',timeout:10000});
+  await mobileWelcome.locator('.h161-button').first().click();
+  await mobileWelcome.waitFor({state:'detached',timeout:10000});
   await page.evaluate(()=>window.HalDo.CarKITT.open());
   const mobileShell=page.locator('.hkitt-shell').last();
   await mobileShell.waitFor({state:'visible',timeout:15000});
