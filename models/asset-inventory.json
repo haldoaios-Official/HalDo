@@ -7310,8 +7310,8 @@
   },
   "crossProfileGeometryAudit": {
     "auditedAt": "2026-12-15T20:54:12Z",
-    "auditedCommit": "533977c40db3b4a1e5bbe6a64a9d0c3e13a48d76",
-    "workflowRunId": 49644947837,
+    "auditedCommit": "222b8596cf0ad87c04ccd39dcf269ae439add2a3",
+    "workflowRunId": 49649789466,
     "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
     "filesFoundUnderModels": 536,
     "filesDecoded": 536,
@@ -7343,10 +7343,10 @@
     "clinicalValidationEstablished": false
   },
   "localNormalWindingAudit": {
-    "auditedAt": "2026-12-15T21:12:34Z",
-    "auditedCommit": "1b361eb76166df223124b00ea4385d195efc7562",
-    "workflowRunId": 49648590800,
-    "artifactId": 16930942064,
+    "auditedAt": "2026-12-15T21:19:09Z",
+    "auditedCommit": "222b8596cf0ad87c04ccd39dcf269ae439add2a3",
+    "workflowRunId": 49649789466,
+    "artifactId": 16931801266,
     "scope": "source-local TRIANGLES winding versus the average of each triangle vertices NORMAL attributes; no parent/child node transforms or world-space determinant parity applied",
     "modelFilesDecoded": 536,
     "trianglePrimitives": 539,
