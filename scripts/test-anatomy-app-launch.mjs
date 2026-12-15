@@ -9,7 +9,7 @@ const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
 const anatomyBrowserRegression = read('scripts/test-anatomy-app-browser.mjs');
 assert.ok(!anatomyBrowserRegression.includes("document.querySelector('.hdx-root [data-atlas-profile-status]')"),
   'Human-Atlas build waits must never observe the first global app root when multiple Anatomy windows exist.');
-assert.equal((anatomyBrowserRegression.match(/rootElement\\?\\.querySelector\\('\\[data-atlas-profile-status\\]'\\)/g) || []).length, 5,
+assert.equal(anatomyBrowserRegression.split("rootElement?.querySelector('[data-atlas-profile-status]')").length - 1, 5,
   'Every Human-Atlas profile wait must be scoped to the exact active Anatomy window root.');
 const anatomyWorkflow = read('.github/workflows/test-anatomy-app-browser.yml');
 assert.match(anatomyWorkflow,/^    timeout-minutes:\s*45\s*$/m,
