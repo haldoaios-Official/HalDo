@@ -2598,7 +2598,7 @@ try{
   const host=document.getElementById(id);
   const status=host&&host.querySelector('[data-hsa-status]');
   return host&&host.dataset.haldoAnatomyMode==='skeleton'&&host.classList.contains('hsa-root')&&
-   status&&/Knochenskelett sichtbar · 179\/179 GLB-Teile geladen/.test(status.textContent||'');
+   status&&/Farbige 3D-Knochenreferenz sichtbar · 179\/179 GLB-Teile geladen/.test(status.textContent||'');
  },anatomyRootId,{timeout:180000});
  assert.equal(await anatomyRoot.locator('canvas').count(),1,
   'Returning to the skeleton must not retain the disposed Human-Atlas WebGL canvas.');
