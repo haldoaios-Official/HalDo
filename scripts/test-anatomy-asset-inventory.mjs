@@ -108,6 +108,38 @@ assert.ok(geometryAudit.skullFrameCaveat.includes('local-unregistered'));
 assert.ok(geometryAudit.evidenceFile.includes('PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md'));
 assert.ok(inventory.limitations.some(note => note.includes('identical local vertex point clouds')));
 
+const normalAudit = inventory.localNormalWindingAudit;
+assert.equal(normalAudit.modelFilesDecoded, 536);
+assert.equal(normalAudit.trianglePrimitives, 539);
+assert.equal(normalAudit.triangles, 1027767);
+assert.equal(normalAudit.windingNormalAgreement, 1027491);
+assert.equal(normalAudit.windingNormalDisagreement, 177);
+assert.equal(normalAudit.ambiguousNormalAgreement, 99);
+assert.equal(normalAudit.filesWithWindingNormalDisagreement, 96);
+assert.equal(normalAudit.uniqueAffectedBasenames, 32);
+assert.deepEqual(normalAudit.affectedFilesByProfile, {
+  adult_male_reference: 32,
+  adult_female_named_folder: 32,
+  baby_named_directory: 32
+});
+assert.deepEqual(normalAudit.disagreementTrianglesByProfile, {
+  adult_male_reference: 59,
+  adult_female_named_folder: 59,
+  baby_named_directory: 59
+});
+assert.equal(normalAudit.identicalMismatchCountsAcrossProfileCopies, true);
+assert.equal(normalAudit.missingNormalAttribute, 0);
+assert.equal(normalAudit.nonTrianglePrimitives, 0);
+assert.equal(normalAudit.degenerateTriangles, 0);
+assert.equal(normalAudit.invalidIndexTriangles, 0);
+assert.equal(normalAudit.nonUnitNormals, 0);
+assert.equal(normalAudit.negativeDeterminantMeshNodes, 225);
+assert.equal(normalAudit.filesWithNegativeDeterminantMeshNodes, 225);
+assert.ok(normalAudit.scope.includes('source-local TRIANGLES winding'));
+assert.ok(normalAudit.scope.includes('not an automatic mesh repair instruction'));
+assert.ok(existsSync(normalAudit.evidenceFile), 'Normal/winding diagnostic must be documented in the geometry report.');
+
+
 
 console.log('HalDo GLB asset inventory: PASS');
 console.log('537 GLB paths, sizes and Git blob SHAs match the checked-out repository.');
@@ -118,6 +150,7 @@ console.log('Female rigged body: one separate reference asset, not auto-register
 console.log('Cross-profile geometry: 179/179 female-named and 178/178 baby-directory local vertex/topology signatures match same-named adult_male assets; stored node transforms explain world-space differences.');
 console.log('Cross-profile world geometry: adult_female 59/179 identical and 120/179 transform-different; baby directory 0/178 identical and 178/178 transform-different.');
 console.log('This geometry comparison does not establish independent female morphology, pediatric age validity, anatomical registration or clinical validation.');
+console.log('Source-local normals/winding: 177 disagreement triangles across 96 files / 32 repeated basenames (59 per profile family); no degenerates, invalid indices or non-unit normals. No auto-repair.');
 
  
 function readGlbJson(path) {
