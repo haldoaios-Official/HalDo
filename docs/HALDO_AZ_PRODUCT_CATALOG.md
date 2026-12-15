@@ -115,7 +115,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Dokumente, Datenbank-Verwaltung, Datenanalyse, Diktat, Druck-/PDF-Center
 
-**Aktuell registriert (4):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), HalDo 3D Anatomie Pro Max Professionell (`anatomy`)
+**Aktuell registriert (4):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), Farbige Anatomie Pro Max Professionell (`anatomy`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Fitness (`fitness`), Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
 
@@ -414,7 +414,7 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `api-keys` | API Key Manager | R | Basis-Registry |
 | `settings` | Einstellungen A–Z | S | Basis-Registry |
 | `arztbuch` | HalDo Arztbuch Pro Max Professionell | D | Basis-Registry |
-| `anatomy` | HalDo 3D Anatomie Pro Max Professionell | D | Basis-Registry |
+| `anatomy` | Farbige Anatomie Pro Max Professionell | D | Basis-Registry |
 | `navigation` | 🧭 Navigation | C | Basis-Registry |
 | `wlan-bt` | 📶 WLAN/Bluetooth | S | Basis-Registry |
 | `email` | HalDo E-Mail | O | Basis-Registry |

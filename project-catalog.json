@@ -1044,7 +1044,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 14045
+      "size": 18770
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md",
@@ -1184,7 +1184,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64607
+      "size": 64605
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1520,7 +1520,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 103796
+      "size": 103794
     },
     {
       "path": "haldo-clone.html",
@@ -6021,7 +6021,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15726
+      "size": 18336
     },
     {
       "path": "scripts/test-anatomy-landmark-export-validator.mjs",
