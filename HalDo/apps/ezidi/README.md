@@ -4,7 +4,7 @@
 
 - **Kanonische App-ID:** `ezidi` (bestehende ID beibehalten; keine zweite Êzîdî-App anlegen).
 - **Aktive Implementierung:** `haldo-ezidi-pro-max.js`.
-- **Haupt-Shell:** `/index.html` lädt `./HalDo/apps/ezidi/haldo-ezidi-pro-max.js) genau einmal.
+- **Haupt-Shell:** `/index.html` lädt `./HalDo/apps/ezidi/haldo-ezidi-pro-max.js genau einmal.
 - **Fach-Masterplan:** [HALDO_EZIDI_PRO_MAX_MASTERPLAN.md](../../../docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md).
 - **Projektjournal:** [HALDO_PROJECT_WORKLOG.md](../../../docs/HALDO_PROJECT_WORKLOG.md).
 

@@ -778,7 +778,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 16447
+      "size": 16435
     },
     {
       "path": "docs/HALDO_HEALTH_TRACKER_STORAGE_AUDIT_2026-12-03.md",
@@ -1275,7 +1275,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 4242
+      "size": 4241
     },
     {
       "path": "HalDo/apps/gallery/haldo-gallery.js",

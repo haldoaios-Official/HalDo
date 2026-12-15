@@ -963,5 +963,5 @@ var AZ_ARTICLES = [
     if (app && app.id === "ezidi") return open();
     if (typeof previousLaunch === "function") return previousLaunch.apply(this, arguments);
   };
-  console.info("[HalDo Êzîdî Pro Max] v1.0.0 · Kultur-/Geschichts-App unter bestehender ID ezidi registriert.");
+  console.info("[HalDo Êzîdî Pro Max] v1.2.0 · Kultur-/Geschichts-App unter bestehender ID ezidi registriert.");
 })(window);

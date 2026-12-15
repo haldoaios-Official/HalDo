@@ -3,7 +3,7 @@
 **Stand:** 14.12.2026  
 **Kanonischer App-Schlüssel:** `ezidi` (bestehende A–Z-App, keine zweite parallele Êzîdî-App)  
 **Kanonischer Modulpfad (Ziel):** `HalDo/apps/ezidi/haldo-ezidi-pro-max.js`  
-**Status:** Umsetzung auf Feature-Branch; nicht als fertig oder produktiv freigegeben markieren, bevor Haupt-Shell- und Quellen-/Browserabnahme bestanden sind.
+**Status:** Erste Fassung auf einem Integrations-Branch gegen den aktuellen `main`; noch nicht als fachlich vollständig oder produktiv abgenommen.
 
 ## 1. Zweck und Trennung
 
