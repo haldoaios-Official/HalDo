@@ -136,7 +136,7 @@ assert.equal(normalAudit.nonUnitNormals, 0);
 assert.equal(normalAudit.negativeDeterminantMeshNodes, 225);
 assert.equal(normalAudit.filesWithNegativeDeterminantMeshNodes, 225);
 assert.ok(normalAudit.scope.includes('source-local TRIANGLES winding'));
-assert.ok(normalAudit.scope.includes('not an automatic mesh repair instruction'));
+assert.ok(normalAudit.interpretation.includes('Do not flip faces or regenerate normals automatically'));
 assert.ok(existsSync(normalAudit.evidenceFile), 'Normal/winding diagnostic must be documented in the geometry report.');
 
 
