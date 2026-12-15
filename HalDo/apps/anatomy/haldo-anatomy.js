@@ -206,7 +206,7 @@ const sourceSpaceRegions={
         return true;
       }
       const id=makeId151();
-      const title=startTab==='anatomy'?'🦴 Farbige Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
+      const title=startTab==='anatomy'?'🎨 Farbige Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
       // Open the anatomy workspace near the usable screen bounds instead
       // of the old fixed 790×760 window. The canvas needs room for its two
       // side rails plus the complete body; CSS then caps the window to the
