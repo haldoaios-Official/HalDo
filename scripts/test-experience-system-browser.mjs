@@ -157,16 +157,19 @@ try{
   await page.locator('#logo-btn').click();
   await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
   const legacyChatLogsBefore=await page.locator('#winLayer #chat-log').count();
+  const chatProShellsBefore=await page.locator('#winLayer .hdx-chat-shell').count();
   await page.locator('#bb-chat').click();
-  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+  await page.waitForFunction(previousCount=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
     document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false'&&
-    [...document.querySelectorAll('#winLayer .window,#winLayer .win-pro')].some(win=>win.querySelector('.hdx-chat-shell')),
-    null,{timeout:10000});
+    document.querySelectorAll('#winLayer .hdx-chat-shell').length===previousCount+1,
+    chatProShellsBefore,{timeout:10000});
   const mobileChatWindowId=await page.evaluate(()=>
     [...document.querySelectorAll('#winLayer .window,#winLayer .win-pro')]
-      .find(win=>win.querySelector('.hdx-chat-shell'))?.id||''
+      .filter(win=>win.querySelector('.hdx-chat-shell')).slice(-1)[0]?.id||''
   );
   assert.ok(mobileChatWindowId,'The Chat button in the left menu must open canonical Chat Pro on a phone.');
+  assert.equal(await page.locator('#winLayer .hdx-chat-shell').count(),chatProShellsBefore+1,
+    'The mobile Chat button must open exactly one new Chat Pro window.');
   const mobileChatWindow=page.locator('#winLayer [id="'+mobileChatWindowId+'"]');
   assert.equal(await mobileChatWindow.locator('#chat-log').count(),0,
     'The canonical Chat Pro window must not contain legacy Chat controls.');
