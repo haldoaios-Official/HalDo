@@ -71,7 +71,9 @@ assert.deepEqual(
 
 assert.ok(femaleNamed.every(entry => entry.provenanceId === 'female_named_folder' && entry.region === null && entry.side === null));
 assert.ok(babyNamed.every(entry => entry.provenanceId === 'baby_named_directory' && entry.ageStatus === 'not_age_verified'));
-assert.ok(inventory.provenanceEvidence.female_named_folder.reviewedExampleFinding.includes('This finding applies only to the inspected sample'));
+assert.equal(inventory.provenanceEvidence.female_named_folder.perFileMetadataScope, '179/179');
+assert.ok(inventory.provenanceEvidence.female_named_folder.evidenceFile.includes('PROFILE_PROVENANCE_AUDIT_2026-12-15.md'));
+assert.ok(inventory.provenanceEvidence.female_named_folder.reviewedExampleFinding.includes('All 179 direct files'));
 assert.ok(inventory.provenanceEvidence.baby_named_directory.finding.includes('not proof of infant age'));
 assert.equal(inventory.provenanceEvidence.male_reference.licenseClaim, 'CC BY-SA 4.0');
 assert.equal(inventory.provenanceEvidence.female_rigged_body.licenseClaim, 'CC0 1.0');
@@ -81,7 +83,7 @@ assert.ok(inventory.limitations.some(note => note.includes('models/manifest.json
 console.log('HalDo GLB asset inventory: PASS');
 console.log('537 GLB paths, sizes and Git blob SHAs match the checked-out repository.');
 console.log('Male skeleton catalogue: 179/179 exact paths, sizes, SHAs, region and side entries match.');
-console.log('Female-named folder: 179 files inventoried; no independent-specimen claim.');
+console.log('Female-named folder: all 179/179 GLB 2.0 JSON metadata records individually verified as Blender adaptations from adult_male; no independent-specimen claim.');
 console.log('baby.glb directory: 178 files inventoried; no infant-age claim.');
 console.log('Female rigged body: one separate reference asset, not auto-registered to the bone parts.');
 console.log('No geometry, anatomy, coordinate unit or model-release claim is inferred by this inventory.');
@@ -96,10 +98,27 @@ function readGlbJson(path) {
   assert.equal(bytes.toString('ascii', 16, 20), 'JSON', 'First GLB chunk is not JSON: ' + path);
   return JSON.parse(bytes.toString('utf8', 20, 20 + jsonLength));
 }
+const femaleMetadataAuditEntries = femaleNamed.map(entry => {
+  const gltf = readGlbJson(entry.path);
+  assert.equal(gltf.asset?.version, '2.0', 'Female-named asset must be glTF 2.0: ' + entry.path);
+  assert.equal(gltf.asset?.generator, 'Khronos glTF Blender I/O v5.2.40', 'Female-named asset generator mismatch: ' + entry.path);
+  const node = (gltf.nodes || []).find(item => item.extras?.profileId === 'adult_female');
+  assert.ok(node, 'Missing adult_female profile metadata: ' + entry.path);
+  assert.equal(node.extras.adapted_from, 'adult_male', 'Female-named asset must disclose male-source adaptation: ' + entry.path);
+  assert.equal(node.extras.license, 'CC BY-SA 4.0', 'Unexpected embedded license claim: ' + entry.path);
+  assert.match(node.extras.adaptation || '', /visual proportional adaptation/i, 'Missing adaptation disclosure: ' + entry.path);
+  assert.match(node.extras.adaptation || '', /not a validated specimen or morphometric model/i, 'Missing non-validation disclosure: ' + entry.path);
+  return entry.path;
+});
+assert.equal(femaleMetadataAuditEntries.length, 179, 'All direct female-named GLB files must be checked individually.');
 const sampleAudit = inventory.embeddedMetadataAudit;
-assert.equal(sampleAudit.scope, 'sample_only');
+assert.equal(sampleAudit.scope, 'targeted_per_file_groups');
 assert.equal(sampleAudit.summary.maleReferenceFilesInspected, 1);
-assert.equal(sampleAudit.summary.femaleNamedFolderFilesInspected, 3);
+assert.equal(sampleAudit.summary.femaleNamedFolderFilesInspected, 179);
+assert.equal(sampleAudit.exhaustiveGroupAudits.femaleNamedFolder.directGlbFilesInspected, 179);
+assert.equal(sampleAudit.exhaustiveGroupAudits.femaleNamedFolder.directGlbFilesWithExpectedMetadata, 179);
+assert.equal(sampleAudit.exhaustiveGroupAudits.femaleNamedFolder.geometryDecoded, false);
+assert.equal(sampleAudit.exhaustiveGroupAudits.femaleNamedFolder.separateFemaleRigRegistered, false);
 assert.equal(sampleAudit.summary.babyNamedDirectoryFilesInspected, 2);
 assert.equal(sampleAudit.samples.length, 6);
 const inventoryByPath = new Map(files.map(entry => [entry.path, entry]));
@@ -135,8 +154,8 @@ assert.equal(maleCoxal.nodes?.find(n => n.name === 'left_coxal')?.extras?.mirror
 const babyC2 = readGlbJson('models/adult_male/adult_female/baby.glb/c2.glb');
 assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.profileId, 'neonate');
 assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.adapted_from, 'adult_male');
-assert.ok(sampleAudit.limitations.some(note => note.includes('other 531 assets')));
-console.log('Embedded GLB provenance samples: PASS (6/6 exact JSON metadata samples).');
+assert.ok(sampleAudit.limitations.some(note => note.includes('remaining 355 of 537 inventoried GLBs')));
+console.log('Embedded GLB provenance records: PASS (179/179 female-named files plus 4 representative male/baby metadata samples).');
 console.log('Female-named samples: Blender visual adaptations from adult_male; no independent female specimen claim.');
 console.log('Neonate-tagged samples: profileId neonate coexists with adapted_from adult_male; no neonatal validation claim.');
 console.log('Male left coxal: mirrored_from_right metadata and embedded source/license recorded; no geometry payload decoded.');
