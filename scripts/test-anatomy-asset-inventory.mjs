@@ -132,6 +132,49 @@ assert.equal(maleCoxal.extras?.source_sha256, '253c47077e4ae11421c8ff3eae68c9414
 assert.equal(maleCoxal.extras?.modifications, 'Malla separada por Bone_ID, texturas normales retiradas y lado izquierdo generado por espejo cuando corresponde.');
 assert.deepEqual(maleCoxal.nodes?.find(n => n.name === 'Hip bone.r')?.scale, [-1, 1, 1]);
 assert.equal(maleCoxal.nodes?.find(n => n.name === 'left_coxal')?.extras?.mirrored_from_right, true);
+// Inspect every GLB JSON chunk in the age-unverified baby.glb directory. This is a
+// container/metadata audit only: node extras and profile labels do not establish age,
+// anatomical validity, body completeness or permission to publish the model.
+const babyDirectoryMetadata = babyNamed.map(entry => {
+  const gltf = readGlbJson(entry.path);
+  assert.equal(gltf.asset?.version, '2.0', 'Baby-directory asset must be glTF 2.0: ' + entry.path);
+  const nodeExtras = (gltf.nodes || []).map(node => node.extras || {});
+  const distinct = (key) => [...new Set(nodeExtras.map(extra => extra[key]).filter(value =>
+    typeof value === 'string' && value.length > 0
+  ))].sort();
+  return {
+    path: entry.path,
+    generator: gltf.asset?.generator || null,
+    meshCount: (gltf.meshes || []).length,
+    nodeCount: (gltf.nodes || []).length,
+    profileIds: distinct('profileId'),
+    adaptedFrom: distinct('adapted_from'),
+    adaptations: distinct('adaptation')
+  };
+});
+assert.equal(babyDirectoryMetadata.length, 178);
+assert.ok(babyDirectoryMetadata.every(item => Number.isInteger(item.meshCount) && item.meshCount >= 0));
+assert.ok(babyNamed.every(entry => entry.ageStatus === 'not_age_verified'),
+  'A GLB metadata label must never promote an age-unverified asset into a released infant profile.');
+const babyMetadataSummary = babyDirectoryMetadata.reduce((summary, item) => {
+  summary.meshCount += item.meshCount;
+  summary.nodeCount += item.nodeCount;
+  for (const value of item.profileIds) summary.profileIds[value] = (summary.profileIds[value] || 0) + 1;
+  for (const value of item.adaptedFrom) summary.adaptedFrom[value] = (summary.adaptedFrom[value] || 0) + 1;
+  for (const value of item.adaptations) summary.adaptations[value] = (summary.adaptations[value] || 0) + 1;
+  summary.missingGenerator += item.generator ? 0 : 1;
+  return summary;
+}, { files: babyDirectoryMetadata.length, meshCount: 0, nodeCount: 0, profileIds: {}, adaptedFrom: {}, adaptations: {}, missingGenerator: 0 });
+console.log('Complete baby.glb directory metadata scan: 178/178 GLB 2.0 JSON chunks parsed; ' +
+  babyMetadataSummary.meshCount + ' mesh definitions; ' + babyMetadataSummary.nodeCount + ' nodes.');
+console.log('Embedded labels (descriptive, not age validation): ' + JSON.stringify({
+  profileIds: babyMetadataSummary.profileIds,
+  adaptedFrom: babyMetadataSummary.adaptedFrom,
+  adaptations: babyMetadataSummary.adaptations,
+  missingGenerator: babyMetadataSummary.missingGenerator
+}));
+console.log('Release boundary: all 178 entries remain age-unverified; no infant/neonatal profile is enabled by metadata alone.');
+
 const babyC2 = readGlbJson('models/adult_male/adult_female/baby.glb/c2.glb');
 assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.profileId, 'neonate');
 assert.equal(babyC2.nodes?.find(n => n.name === 'c2')?.extras?.adapted_from, 'adult_male');
