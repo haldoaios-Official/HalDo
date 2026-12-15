@@ -703,6 +703,23 @@ try {
   const selector = root.locator('[data-model-select]');
   await selector.waitFor({state:'visible',timeout:10000});
   assert.ok(await selector.locator('option').count() >= 8, 'The model selector should expose the local anatomy model catalog');
+  assert.equal(await selector.inputValue(),'models/adult_male/c1_atlas.glb',
+    'The single-model viewer must default to the male reference rather than a male-derived female-named copy.');
+  const femaleAdaptedOptions=await selector.locator('option[value*="adult_female"]').allTextContents();
+  assert.equal(femaleAdaptedOptions.length,8,
+    'The selector must list the eight female-named local single-bone GLBs.');
+  assert.ok(femaleAdaptedOptions.every(label=>
+    /visuell aus adult_male adaptiert/.test(label)&&/nicht unabhängig validiert/.test(label)),
+    'Every female-named local bone option must disclose male-derived visual adaptation and non-validation.');
+  const maleReferenceOptions=await selector.locator('option[value*="models/adult_male/"]:not([value*="adult_female"])').allTextContents();
+  assert.equal(maleReferenceOptions.length,3,
+    'The selector must keep the three male reference single-bone GLBs separately addressable.');
+  assert.ok(maleReferenceOptions.every(label=>/männliches Referenz-Knochen-GLB/.test(label)),
+    'Male local single-bone options must retain explicit male-reference labels.');
+  const femaleRigOption=selector.locator('option[value="female-base-mesh-base_female.glb"]');
+  assert.match(await femaleRigOption.textContent()||'',/separate Referenz; nicht mit den Einzelknochen registriert/,
+    'The separate female body/skin rig must remain explicitly unregistered to the local bone parts.');
+
   const status = root.locator('[data-anatomy-status]');
   await status.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(() => {
