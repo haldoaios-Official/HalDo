@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "596525499fd8a15fd00a2f3b0475d1f3931b1780",
+    "commit": "58ad62caaf834c7cd0049a33e88b0b6942827bbf",
     "ref": "main"
   },
-  "fileCount": 975,
+  "fileCount": 976,
   "statusCounts": {
     "quality-tooling": 113,
     "repository-source": 174,
     "standalone-entry": 23,
-    "documentation": 77,
+    "documentation": 78,
     "asset-unverified": 554,
     "repository-file": 6,
     "loaded-in-shell": 27,
@@ -5650,7 +5650,7 @@
       "type": "JSON",
       "area": "3D-Anatomie und Modellkatalog",
       "status": "repository-source",
-      "size": 260252
+      "size": 262505
     },
     {
       "path": "models/base-bones.js",
@@ -5664,7 +5664,7 @@
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
-      "size": 3584
+      "size": 4418
     },
     {
       "path": "models/custom-loader.js",
@@ -6021,7 +6021,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11571
+      "size": 13961
     },
     {
       "path": "scripts/test-anatomy-landmark-export-validator.mjs",
@@ -6063,7 +6063,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3698
+      "size": 4396
     },
     {
       "path": "scripts/test-anatomy-registration-unit-evidence.mjs",
@@ -6841,6 +6841,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
+    },
+    {
+      "path": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+      "type": "Anatomie-Geometrie-Audit",
+      "area": "3D-Anatomie und Modellherkunft",
+      "status": "documentation",
+      "size": 6131
     }
   ]
 }
