@@ -11458,8 +11458,15 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
 
   /* Replace old registry and settings entry points while preserving the original APIs. */
   if(H.Settings) H.Settings.open = H.MasterSettings.open;
+  const openChatButton=document.getElementById('bb-chat');
   const openAIButton=document.getElementById('bb-ai');
   const openCyborgButton=document.getElementById('bb-cyborg');
+  openChatButton?.addEventListener('click',e=>{
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if(H.ChatPro&&typeof H.ChatPro.open==='function')H.ChatPro.open();
+    else if(H.Toast&&typeof H.Toast.show==='function')H.Toast.show('HalDo Chat Pro ist derzeit nicht verfügbar.','error');
+  },true);
   openAIButton?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();H.LivingAvatar.open('ai');},true);
   openCyborgButton?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();H.LivingAvatar.open('cyborg');},true);
 
