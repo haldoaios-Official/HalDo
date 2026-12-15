@@ -15,6 +15,7 @@ Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module.
 | HalDo Shared Device Hub | `apps/device-hub/` | Gemeinsame, capability-gated Modul-/Adapterregistrierung und read-only Jarvis-/Voice-Kontext |
 | HalDo Car K.I.T.T. AI Pro Max | `apps/car-kitt/` | Eigenständige Fahrzeugprofile und lokale Wartungshistorie; Live-Telemetrie bleibt native-adapterabhängig |
 | HalDo Überwachungskamera AI Pro Max | `apps/security-camera-ai-pro/` | Eigenständige autorisierte Kamera-Metadatenverwaltung; Live-Streams benötigen ein gesichertes Gateway |
+| HalDo Êzîdî Pro Max Professional | `apps/ezidi/haldo-ezidi-pro-max.js` | Eigenständige Quellen-/Kultur-App; behält die bestehende Registry-ID `ezidi` |
 
 ## Regeln für weitere Migrationen
 
@@ -44,6 +45,8 @@ Der erste Android-WLAN-Fähigkeitsadapter liegt unter [native/android/wifi-capab
 - [HalDo 3D Anatomie Pro Max Professional – vollständiger Körper](../docs/HALDO_3D_ANATOMY_MASTERPLAN.md)
 - [HalDo Musik Studio Pro Max – vollständige DAW und KI-Musik](../docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md)
 - [Vollständiger A–Z-App-Katalog und Projektgedächtnis](../docs/HALDO_AZ_PRODUCT_CATALOG.md)
+- [HalDo Êzîdî Pro Max Professional – Religion, Kultur, Schrift, Geschichte und Quellen](../docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md)
+- [Fortlaufendes Projekt-Arbeitsjournal](../docs/HALDO_PROJECT_WORKLOG.md)
 - [Gesamte Produkt-Roadmap](../docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md)
 - [Gesamtmasterplan und A–Z](../HALDO_MASTERPLAN.md)
 

@@ -175,7 +175,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Journal, Job-Center, Jahresplanung
 
-**Aktuell registriert (1):** Êzîdî Wissen 🦚 (`ezidi`)
+**Aktuell registriert (1):** HalDo Êzîdî Pro Max Professional 🦚 (`ezidi`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
@@ -407,7 +407,7 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `mathsolver` | Math Solver | B | Basis-Registry |
 | `stats2` | Statistics 2 | B | Basis-Registry |
 | `geo-quiz` | Geo Quiz | B | Basis-Registry |
-| `ezidi` | Êzîdî Wissen 🦚 | J | Basis-Registry |
+| `ezidi` | HalDo Êzîdî Pro Max Professional 🦚 | J | bestehende ID; neues Fachmodul auf Feature-Branch |
 | `recipe-scaler` | Recipe Scaler | P | Basis-Registry |
 | `music-studio` | Musik Studio | M | Basis-Registry |
 | `video-studio` | Video Studio | M | Basis-Registry |

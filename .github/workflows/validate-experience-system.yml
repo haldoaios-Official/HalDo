@@ -7,6 +7,13 @@ on:
       - 'index.html'
       - 'js/haldo-experience-system.js'
       - 'scripts/test-experience-system-browser.mjs'
+      - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
+      - 'scripts/test-keyboard-studio-browser.mjs'
+      - 'HalDo/apps/ezidi/**'
+      - 'scripts/test-ezidi-pro-max-browser.mjs'
+      - 'docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md'
+      - 'docs/HALDO_PROJECT_WORKLOG.md'
+      - 'docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md'
       - 'scripts/test-accessibility-form-fields.mjs'
       - 'scripts/test-dynamic-app-form-accessibility.mjs'
       - 'scripts/test-chrome-autofill.mjs'
@@ -19,6 +26,13 @@ on:
       - 'index.html'
       - 'js/haldo-experience-system.js'
       - 'scripts/test-experience-system-browser.mjs'
+      - 'HalDo/apps/keyboard-pro/keyboard-studio-pro.js'
+      - 'scripts/test-keyboard-studio-browser.mjs'
+      - 'HalDo/apps/ezidi/**'
+      - 'scripts/test-ezidi-pro-max-browser.mjs'
+      - 'docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md'
+      - 'docs/HALDO_PROJECT_WORKLOG.md'
+      - 'docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md'
       - 'scripts/test-accessibility-form-fields.mjs'
       - 'scripts/test-dynamic-app-form-accessibility.mjs'
       - 'scripts/test-chrome-autofill.mjs'
@@ -44,6 +58,10 @@ jobs:
         run: |
           node --check js/haldo-experience-system.js
           node --check scripts/test-experience-system-browser.mjs
+          node --check HalDo/apps/keyboard-pro/keyboard-studio-pro.js
+          node --check scripts/test-keyboard-studio-browser.mjs
+          node --check HalDo/apps/ezidi/haldo-ezidi-pro-max.js
+          node --check scripts/test-ezidi-pro-max-browser.mjs
           node --check scripts/test-accessibility-form-fields.mjs
           node --check scripts/test-dynamic-app-form-accessibility.mjs
           node --check scripts/test-chrome-autofill.mjs
@@ -53,6 +71,10 @@ jobs:
           npx playwright install chromium
       - name: Run real HalDo shell experience browser regression
         run: node scripts/test-experience-system-browser.mjs
+      - name: Run Keyboard Studio multilingual/script/history/emoji Chromium regression
+        run: node scripts/test-keyboard-studio-browser.mjs
+      - name: Run HalDo Êzîdî Pro Max A–Z, six-domain and shared-assistant Chromium regression
+        run: node scripts/test-ezidi-pro-max-browser.mjs
       - name: Run form-field accessibility Chromium regression
         run: node scripts/test-accessibility-form-fields.mjs
       - name: Run real app form accessibility Chromium regression

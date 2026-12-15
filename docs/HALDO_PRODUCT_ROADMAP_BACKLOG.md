@@ -1098,3 +1098,35 @@ Eine App ist über gemeinsame Schnittstellen verbunden, aber nur ihre tatsächli
 ### Wahrheitsregel
 
 Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-Funktion aktiv. Eine App wird erst nach Codeintegration, echter Browser-/Providerprüfung, Fehler- und Sicherheitstest, Nachweis in der Registry und Acceptance Gate hochgestuft.
+
+
+---
+
+## 24. HalDo Êzîdî Pro Max Professional – Kultur, Schrift, Erinnerung und Symbolstudio (14.12.2026)
+
+**Kanonische App-ID:** `ezidi` – die bestehende A–Z-App wird erweitert, nicht verdoppelt.  
+**Zielmodul:** `HalDo/apps/ezidi/haldo-ezidi-pro-max.js`  
+**Fach-Masterplan:** [HALDO_EZIDI_PRO_MAX_MASTERPLAN.md](./HALDO_EZIDI_PRO_MAX_MASTERPLAN.md)  
+**Projektjournal:** [HALDO_PROJECT_WORKLOG.md](./HALDO_PROJECT_WORKLOG.md)
+
+### Produktumfang
+- Eigenständige Wissens-App mit Übersicht, Symbol-/Flaggenstudio, Êzîdî-Unicode-Alphabet, regionaler Schriftgeschichte, historischer Zeitleiste, 72-Milet-Überlieferung, 72-Ferman-Erinnerung, Qewls/Beyts, Lalish und Quellenbibliothek.
+- HalDo erstellt eigene skalierbare SVG-Entwürfe für Emblem und Flaggen. Diese werden im UI ausdrücklich als **HalDo-Entwurf** gekennzeichnet.
+- Die verschiedenen heute gebrauchten Flaggenvarianten werden als Varianten dokumentiert. Es wird keine universell offizielle Flagge behauptet, solange eine solche formelle Verabschiedung nicht belegt ist.
+- Keyboard Studio bleibt für Eingabe und Unicode-Zeichen zuständig; historische Erklärungen und das kulturelle Wissensarchiv gehören in die Êzîdî-Fach-App.
+
+### Redaktionelle Qualität
+- 72 Milet wird als religiöse Kosmologie/Qewl-Überlieferung mit unterschiedlichen Fassungen und Forschungseinordnung geführt.
+- 72 Ferman werden als kollektive Erinnerung an zahlreiche Verfolgungen dokumentiert; die Zahl 72 darf nicht als vollständig archivisch bewiesene Liste genau 72 Einzelerlasse ausgegeben werden.
+- Meder, Sumerer, Akkader, Elamiter, Assyrer, Babylonier, Phönizier und Aramäer werden als historische Kulturen und Sprach-/Schriftkontexte eingeordnet, nicht automatisch als moderne Kurden oder Êzîdî bezeichnet.
+- Keine unbelegte Aussage, alle Kurden oder alle Menschen seien nachweislich ursprünglich Êzîdî gewesen. Historische Êzîdî-Gemeinschaften, kurdische Sprache, Religion und politische Identität werden getrennt beschrieben.
+- Unicode 18.0 ist die Primärreferenz für den Yezidi-Zeichenblock: 42 reguläre Buchstaben, 2 historische Buchstaben, 2 kombinierende Zeichen und 1 Trennzeichen. Schriftartenverfügbarkeit bleibt geräteabhängig.
+
+### Status und Abnahme
+Das Modul wurde auf dem Feature-Branch in die Haupt-Shell integriert und in der bestehenden ID `ezidi` registriert. Das ist noch keine Produktfreigabe. Erforderlich sind Chromium-Registry-/Launcher-/Tab-/Unicode-/SVG-/320–390-px-Tests, ein tatsächlich erfolgreich gelaufener CI-Check, Fachprüfung der religiösen Inhalte sowie reale Safari-/iOS-/Android-/Huawei-Geräteprüfungen. Bis dahin bleibt der Status **in Umsetzung / nicht in main freigegeben**.
+
+
+### Ergänzung am 14.12.2026 – sechs Fachteile und vollständige A–Z-Abdeckung
+Die bisherige Êzîdî-Wissen-App bleibt die einzige App unter `ezidi`. Der Ausbau ist in der ersten Fassung umgesetzt: sechs Fachkapitel, 26 globale alphabetische Themenartikel, 86 übernommene Wörter/Phrasen, alte Regionen-/Feste-/Bücher-/Engel-Listen als prüfbarer Altbestand und Anbindung an Assistant Core / Voice Hub.
+
+**Noch nicht erledigt:** Für die verlangte vollständige A–Z-Enzyklopädie sind weitere eigenständige Artikel pro Fachbereich nötig. Aktueller Themenbestand: Glaube 21, Geschichte 12, Sprache 10, Regionen 6, Feste 5, Bücher 7 (Mehrfachzuordnungen möglich). Die Buchstaben ohne belegte Einträge bleiben deaktiviert oder als offene Recherche markiert; es werden keine erfundenen Lückenfüller verwendet. Chromium-Abnahme und CI-Lauf sind noch offen; danach folgen reale iOS/Safari-, Android- und Huawei-Tests sowie fachkundige Prüfung religiöser Inhalte.
