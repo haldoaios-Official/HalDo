@@ -86,7 +86,7 @@ try {
   const assembledRootId = await assembledRoot.getAttribute('id');
   assert.ok(assembledRootId,'The canonical assembled skeleton viewer must expose a stable root ID for scoped browser assertions.');
   await assembledRoot.locator('.hsa-hero strong').filter({
-    hasText:'HalDo 3D Anatomie Pro Max Professionell'
+    hasText:'Farbige Anatomie Pro Max Professionell'
   }).waitFor({state:'visible',timeout:10000});
   // Both legacy .window and Pro .win-pro instances must share one stack.
   // Simulate an older high-z legacy window, focus it, then bring Anatomy above it.
@@ -381,11 +381,14 @@ try {
   await page.waitForFunction((id) => {
     const root = document.getElementById(id);
     return root && root.dataset.hsaColorPalette === 'pastel' &&
-      Number(root.dataset.hsaPaletteMeshCount) > 0;
+      Number(root.dataset.hsaPaletteMeshCount) > 0 &&
+      Number(root.dataset.hsaPaletteDistinctColorCount) >= 5;
   }, assembledRootId, {timeout:10000});
   const pastelMeshCount = Number(await assembledRoot.getAttribute('data-hsa-palette-mesh-count'));
   assert.ok(pastelMeshCount > 0,'Pastel palette must tint actual loaded source meshes.');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'pastel',
+  const pastelDistinctColors=Number(await assembledRoot.getAttribute('data-hsa-palette-distinct-color-count'));
+  assert.ok(pastelDistinctColors>=5,'Pastel palette must render at least five distinct colors on real loaded mesh materials: '+pastelDistinctColors);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v2')),'pastel',
     'The selected anatomy palette must be persisted for the next viewer session.');
   await palettePicker.selectOption('source');
   await page.waitForFunction((id) => {
@@ -397,9 +400,10 @@ try {
   await page.waitForFunction((id) => {
     const root = document.getElementById(id);
     return root && root.dataset.hsaColorPalette === 'region' &&
-      Number(root.dataset.hsaPaletteMeshCount) > 0;
+      Number(root.dataset.hsaPaletteMeshCount) > 0 &&
+      Number(root.dataset.hsaPaletteDistinctColorCount) >= 5;
   }, assembledRootId, {timeout:10000});
-  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v1')),'region',
+  assert.equal(await page.evaluate(()=>localStorage.getItem('haldo_anatomy_color_palette_v2')),'region',
     'The final selected region palette must replace the saved preference.');
   console.log('PASS Source-preserving bone palettes: pastel, source-original and colored-region modes tint real meshes.');
   console.log('PASS The selected 3D anatomy color palette is saved in browser storage for the next viewer session.');
@@ -1902,7 +1906,7 @@ try {
     'The OS must recover its Cosmos scene after the shared Three.js fallback succeeds.');
   console.log('PASS Cold-start OS recovery: Cosmos resumes and its boot overlay no longer blocks application controls.');
   await coldPage.evaluate(() => window.HalDo.Anatomy3D.openSingleModel('anatomy'));
-  const coldWindow=coldPage.locator('.win-pro').filter({hasText:'HalDo 3D Anatomie Pro Max Professionell'}).last();
+  const coldWindow=coldPage.locator('.win-pro').filter({hasText:'Farbige Anatomie Pro Max Professionell'}).last();
   await coldWindow.waitFor({state:'visible',timeout:20000});
   const coldRoot=coldWindow.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
