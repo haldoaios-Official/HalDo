@@ -14,6 +14,7 @@ Die Haupt-Shell ist die Repository-Root-Datei `index.html`. Da der App-Quellordn
 - `car-kitt/` – HalDo Car K.I.T.T. AI Pro Max: Fahrzeugprofile und lokale Servicehistorie; keine simulierte Live-Telemetrie
 - `security-camera-ai-pro/` – HalDo Überwachungskamera AI Pro Max: autorisierte Kamera-Metadaten und sichere Protokollplanung; kein vorgetäuschter Stream
 - `gallery/` – HalDo Foto-Galerie Pro: lokale IndexedDB-Bildbibliothek mit Bildimport, Signaturprüfung, Vorschau, Suche, Download, Löschen und Migration älterer HalDo-Kamera-Fotos
+- `ezidi/` – HalDo Êzîdî Pro Max Professional: eigenständige Quellen-/Kultur-App mit Unicode-Zeichen, Schrift-/Regionalgeschichte, 72-Milet-/Ferman-Einordnung, Logo-/Flaggenentwürfen und Quellenbibliothek; bestehende App-ID `ezidi` bleibt erhalten
 
 Neue Apps werden erst nach Bestands-/Duplikatprüfung und einer getesteten Launcher-Integration ergänzt. Ein Registry-Eintrag oder eine Browser-Oberfläche allein gilt ausdrücklich nicht als vollständige native Netzwerksteuerung oder als vollständig freigegebene App.
 

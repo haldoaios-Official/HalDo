@@ -175,7 +175,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Journal, Job-Center, Jahresplanung
 
-**Aktuell registriert (1):** Êzîdî Wissen 🦚 (`ezidi`)
+**Aktuell registriert (1):** HalDo Êzîdî Pro Max Professional 🦚 (`ezidi`)
 
 **Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (0):** –
 
