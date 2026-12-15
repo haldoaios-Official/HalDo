@@ -66,7 +66,7 @@ try{
  const personalPortrait=root.locator('img[data-hsa-persona-portrait]');
  await personalPortrait.waitFor({state:'visible',timeout:10000});
  await personalPortrait.evaluate(image=>image.decode());
- assert.equal(new URL(await personalPortrait.evaluate(image=>image.currentSrc)).pathname,'/assets/avatars/personal/haldo-portrait.webp',
+ assert.equal(new URL(await personalPortrait.evaluate(image=>image.currentSrc)).pathname,'/assets/avatars/personal/haldo-anatomy-face.jpg',
   'The Anatomy profile must show a decoded personal original portrait, not a placeholder or a claimed 3D face mesh.');
  const headerInfoRail=root.locator('.hsa-inspector > .hsa-hero');
  await headerInfoRail.waitFor({state:'visible',timeout:10000});
