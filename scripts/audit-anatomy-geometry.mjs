@@ -266,10 +266,60 @@ const normalAuditSummary = {
     nonUnitNormals: item.nonUnitNormals
   }))
 };
+function profileForPath(modelPath) {
+  if (modelPath.startsWith('models/adult_male/adult_female/baby.glb/')) return 'baby_named_directory';
+  if (modelPath.startsWith('models/adult_male/adult_female/')) return 'adult_female_named_folder';
+  if (modelPath.startsWith('models/adult_male/')) return 'adult_male_reference';
+  return null;
+}
+const profileCopiesByBasename = new Map();
+for (const model of inspected.values()) {
+  const profile = profileForPath(model.path);
+  if (!profile) continue;
+  const basename = path.basename(model.path).toLowerCase();
+  const group = profileCopiesByBasename.get(basename) || {};
+  if (group[profile]) throw new Error('Duplicate basename in profile copy audit: ' + basename + ' · ' + profile);
+  group[profile] = model;
+  profileCopiesByBasename.set(basename, group);
+}
+const babyProfileCopyDetails = [...profileCopiesByBasename.entries()]
+  .filter(([, group]) => group.baby_named_directory)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([basename, group]) => {
+    const baby = group.baby_named_directory;
+    const male = group.adult_male_reference || null;
+    const female = group.adult_female_named_folder || null;
+    return {
+      basename,
+      babyPath: baby.path,
+      adultMalePath: male?.path || null,
+      adultFemaleNamedPath: female?.path || null,
+      babyGeometrySetSha256: baby.geometrySetSha256,
+      adultMaleGeometrySetSha256: male?.geometrySetSha256 || null,
+      adultFemaleNamedGeometrySetSha256: female?.geometrySetSha256 || null,
+      sameLocalPositionVertexSetAsAdultMale: !!male && baby.geometrySetSha256 === male.geometrySetSha256,
+      sameLocalPositionVertexSetAsAdultFemaleNamed: !!female && baby.geometrySetSha256 === female.geometrySetSha256,
+      sameLocalPositionVertexSetAcrossAllThreeProfiles: !!male && !!female &&
+        baby.geometrySetSha256 === male.geometrySetSha256 &&
+        baby.geometrySetSha256 === female.geometrySetSha256
+    };
+  });
+const babyProfileCopyAudit = {
+  method: 'Same-basename comparison of sorted POSITION-vertex-set SHA-256 values after Draco decoding; each primitive vertex set is sorted and coordinates rounded to 1e-6 before hashing. This compares local POSITION geometry only; it does not establish age, anatomy, normals, topology, node world transforms, coordinate registration, licensing or clinical suitability.',
+  babyFilesFound: babyProfileCopyDetails.length,
+  babyFilesWithAdultMaleCounterpart: babyProfileCopyDetails.filter(item => item.adultMalePath).length,
+  babyFilesWithAdultFemaleNamedCounterpart: babyProfileCopyDetails.filter(item => item.adultFemaleNamedPath).length,
+  babyFilesSameLocalPositionVertexSetAsAdultMale: babyProfileCopyDetails.filter(item => item.sameLocalPositionVertexSetAsAdultMale).length,
+  babyFilesSameLocalPositionVertexSetAsAdultFemaleNamed: babyProfileCopyDetails.filter(item => item.sameLocalPositionVertexSetAsAdultFemaleNamed).length,
+  babyFilesSameLocalPositionVertexSetAcrossAllThreeProfiles: babyProfileCopyDetails.filter(item => item.sameLocalPositionVertexSetAcrossAllThreeProfiles).length,
+  babyFilesNotMatchingLocalPositionVertexSetAcrossAllThreeProfiles: babyProfileCopyDetails.filter(item => !item.sameLocalPositionVertexSetAcrossAllThreeProfiles).map(item => item.basename),
+  details: babyProfileCopyDetails
+};
 const report = {
   generatedAt: new Date().toISOString(),
   method: 'Draco-decoded POSITION vertex-set comparison; vertex order ignored; coordinates rounded to 1e-6; local node transform determinants and TRIANGLES-mode vertex-normal/winding agreement audited. No world-space scene graph or browser rendering is evaluated.',
   normalAudit: normalAuditSummary,
+  babyProfileCopyAudit: babyProfileCopyAudit,
   filesFound: files.length,
   filesDecoded: inspected.size,
   decodeErrors: errors.length,
