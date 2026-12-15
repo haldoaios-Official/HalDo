@@ -81,6 +81,7 @@ assert.ok(inventory.limitations.some(note => note.includes('does not decode GLB 
 assert.ok(inventory.limitations.some(note => note.includes('models/manifest.json')));
 
 const geometryAudit = inventory.crossProfileGeometryAudit;
+assert.ok(existsSync(geometryAudit.evidenceFile), 'Cross-profile geometry report must be tracked in the repository.');
 assert.equal(geometryAudit.filesFoundUnderModels, 536);
 assert.equal(geometryAudit.filesDecoded, 536);
 assert.equal(geometryAudit.decodeErrors, 0);
@@ -115,6 +116,7 @@ console.log('Female-named folder: all 179/179 GLB 2.0 JSON metadata records indi
 console.log('baby.glb directory: 178 files inventoried; no infant-age claim.');
 console.log('Female rigged body: one separate reference asset, not auto-registered to the bone parts.');
 console.log('Cross-profile geometry: 179/179 female-named and 178/178 baby-directory local vertex/topology signatures match same-named adult_male assets; stored node transforms explain world-space differences.');
+console.log('Cross-profile world geometry: adult_female 59/179 identical and 120/179 transform-different; baby directory 0/178 identical and 178/178 transform-different.');
 console.log('This geometry comparison does not establish independent female morphology, pediatric age validity, anatomical registration or clinical validation.');
 
  
