@@ -102,6 +102,15 @@ try{
   root=page.locator('.hjw-root').last();
   const mobileWorkspace=root.locator('[data-journal-workspace]');
   await mobileWorkspace.waitFor({state:'visible',timeout:10000});
+  // The canonical .win-pro window enters with a spring easing that briefly
+  // overshoots its final bounds. Wait for the real entrance animation before
+  // asserting viewport containment; do not mistake animation frames for layout overflow.
+  await mobileWorkspace.evaluate(async node=>{
+    const win=node.closest('.win-pro');
+    if(!win)throw new Error('Journal workspace must remain inside the canonical .win-pro window.');
+    const running=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(running.map(animation=>animation.finished.catch(()=>{})));
+  });
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     const win=node.closest('.win-pro');
