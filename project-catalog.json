@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "a93c18539867b50213d2c32f84a2d38870a6f1b9",
+    "commit": "58ad62caaf834c7cd0049a33e88b0b6942827bbf",
     "ref": "main"
   },
   "fileCount": 975,
@@ -5650,7 +5650,7 @@
       "type": "JSON",
       "area": "3D-Anatomie und Modellkatalog",
       "status": "repository-source",
-      "size": 258367
+      "size": 260252
     },
     {
       "path": "models/base-bones.js",
@@ -5664,7 +5664,7 @@
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
-      "size": 3355
+      "size": 3584
     },
     {
       "path": "models/custom-loader.js",
@@ -6021,7 +6021,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9667
+      "size": 11571
     },
     {
       "path": "scripts/test-anatomy-landmark-export-validator.mjs",
@@ -6063,7 +6063,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 3315
+      "size": 3698
     },
     {
       "path": "scripts/test-anatomy-registration-unit-evidence.mjs",
