@@ -39,6 +39,33 @@ assert.equal(neonateAudit.geometryComparison.worldGeometryChangedByStoredTransfo
 assert.equal(neonateAudit.geometryComparison.ageAppropriateNeonatalMorphologyEstablished,false);
 assert.match(anatomyAudit.status,/no full-body, age-appropriate pediatric or cross-profile anatomical registration certification/);
 
+const normalAudit=anatomyAudit.normalWindingAudit;
+assert.equal(normalAudit.modelFilesDecoded,536);
+assert.equal(normalAudit.trianglePrimitives,539);
+assert.equal(normalAudit.triangles,1027767);
+assert.equal(normalAudit.windingNormalAgreement,1027491);
+assert.equal(normalAudit.windingNormalDisagreement,177);
+assert.equal(normalAudit.ambiguousNormalAgreement,99);
+assert.equal(normalAudit.filesWithWindingNormalDisagreement,96);
+assert.equal(normalAudit.uniqueAffectedBasenames,32);
+assert.deepEqual(normalAudit.disagreementTrianglesByProfile,{
+  adult_male_reference:59,
+  adult_female_named_folder:59,
+  baby_named_directory:59
+});
+assert.equal(normalAudit.missingNormalAttribute,0);
+assert.equal(normalAudit.nonTrianglePrimitives,0);
+assert.equal(normalAudit.degenerateTriangles,0);
+assert.equal(normalAudit.invalidIndexTriangles,0);
+assert.equal(normalAudit.nonUnitNormals,0);
+assert.equal(normalAudit.negativeDeterminantMeshNodes,225);
+assert.equal(normalAudit.sourceLocalOnly,true);
+assert.equal(normalAudit.worldTransformParityApplied,false);
+assert.equal(normalAudit.identicalMismatchCountsAcrossProfileCopies,true);
+assert.equal(normalAudit.automaticRepairApplied,false);
+assert.ok(fs.existsSync(path.join(root,normalAudit.evidenceFile)));
+
+
 
 const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 assert.deepEqual(catalog.categories.map(c=>c.code),letters);
