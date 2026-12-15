@@ -166,6 +166,7 @@ try{
       .find(win=>win.querySelector('.hdx-chat-shell'))?.id||''
   );
   assert.ok(mobileChatWindowId,'The Chat button in the left menu must open canonical Chat Pro on a phone.');
+  assert.equal(await page.locator('#winLayer #chat-log').count(),0,'The Chat Pro shortcut must not also open a duplicate legacy Chat window.');
   await page.evaluate(id=>window.HalDo.Win.close(id),mobileChatWindowId);
   pass('Chat/AI/CYBORG-Aktionen schließen die mobile linke Navigation auch bei bestehenden Capture-Handlern zuverlässig.');
 

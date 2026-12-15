@@ -1796,7 +1796,7 @@ HalDo.Nav = (() => {
     }, { passive: true });
     document.getElementById('btn-theme').addEventListener('click', () => HalDo.Theme.cycle());
     document.getElementById('btn-settings').addEventListener('click', () => HalDo.Settings.open());
-    document.getElementById('bb-chat').addEventListener('click', () => HalDo.Chat.open());
+    document.getElementById('bb-chat').addEventListener('click', () => (HalDo.ChatPro?.open ? HalDo.ChatPro.open() : HalDo.Chat.open()));
     document.getElementById('bb-ai').addEventListener('click', () => HalDo.Chat.open());
     document.getElementById('bb-cyborg').addEventListener('click', () => {
       HalDo.Theme.set('cyborg');
@@ -11459,9 +11459,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   /* Replace old registry and settings entry points while preserving the original APIs. */
   if(H.Settings) H.Settings.open = H.MasterSettings.open;
   const openAIButton=document.getElementById('bb-ai');
-  const openChatButton=document.getElementById('bb-chat');
   const openCyborgButton=document.getElementById('bb-cyborg');
-  openChatButton?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();H.ChatPro.open();},true);
   openAIButton?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();H.LivingAvatar.open('ai');},true);
   openCyborgButton?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();H.LivingAvatar.open('cyborg');},true);
 
