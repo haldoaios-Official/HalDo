@@ -105,6 +105,7 @@
       "#topbar{height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));min-height:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));padding-top:var(--haldo-safe-top);background:var(--haldo-style-chrome);border-bottom:1px solid var(--haldo-style-line)}",
       "#topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topbar-actions{align-items:center;gap:6px;min-width:0}",
       "#topbar .top-icon{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent)}",
+      "#winLayer .hdx-app-persona-photo{display:block;width:30px;height:30px;flex:0 0 30px;object-fit:cover;object-position:center 28%;border-radius:50%;border:1px solid var(--haldo-style-accent);box-shadow:0 0 12px color-mix(in srgb,var(--haldo-style-accent) 30%,transparent);pointer-events:none}",
       "#bottombar{height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));min-height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));padding-bottom:var(--haldo-safe-bottom);background:var(--haldo-style-chrome);border-top:1px solid var(--haldo-style-line);gap:clamp(5px,1vw,10px)}",
       "#bottombar .bottom-btn{min-height:44px;height:auto;padding:5px 10px;border-radius:13px;border-color:var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 11%,transparent)}",
       "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
@@ -731,6 +732,23 @@
       log.style.setProperty("overflow-y", "auto", "important");
     });
     var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    var appPersonaKey = appKeyForWindow(win);
+    if (header && !header.querySelector(".hdx-app-persona-photo")) {
+      var personaPhoto = document.createElement("img");
+      personaPhoto.className = "hdx-app-persona-photo";
+      personaPhoto.setAttribute("data-avatar-photo", "");
+      personaPhoto.setAttribute("data-avatar-app", appPersonaKey);
+      personaPhoto.setAttribute("data-personal-photo-decorative", "true");
+      personaPhoto.setAttribute("aria-hidden", "true");
+      personaPhoto.alt = "";
+      personaPhoto.src = "assets/avatars/personal/haldo-portrait.webp";
+      var titleNode = header.querySelector(".win-title-pro,.win-title,.titlebar .title,.haldo-win-title");
+      if (titleNode) header.insertBefore(personaPhoto, titleNode);
+      else header.insertBefore(personaPhoto, header.firstChild);
+    }
+    if (H.PersonalPhotoLibrary && typeof H.PersonalPhotoLibrary.sync === "function") {
+      H.PersonalPhotoLibrary.sync(win);
+    }
     var closeButton = win.querySelector('[data-act="close"], .wc-close');
     var maxButton = win.querySelector('[data-act="max"], .wc-max, [data-haldo-window-maximize]');
     if (maxButton) {
