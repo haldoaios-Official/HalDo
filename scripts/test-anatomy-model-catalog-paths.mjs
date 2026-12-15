@@ -40,9 +40,9 @@ assert.ok(catalog.includes("adult_female: Object.freeze({"),
   'Female-adapted bone profile must remain explicit and immutable');
 assert.ok(catalog.includes("label: 'Weiblich bezeichnetes, visuell aus adult_male adaptiertes Knochenprofil (nicht unabhängig validiert)'"),
   'The nested female asset folder must expose its male-derived visual-adaptation provenance and must not be marketed as independently validated');
-assert.ok(catalog.includes('59/179 Welt-Geometrien identisch und 120/179 transformiert verschieden'),
+assert.ok(catalog.includes('59/179 Welt-Geometrien identisch und 120/179 durch gespeicherte Node-Transformationen verändert'),
   'The female profile must disclose the decoded cross-profile world-geometry comparison.');
-assert.ok(catalog.includes('178/178 Dateien dieselbe lokale Vertex-Punktwolke'),
+assert.ok(catalog.includes('für 178/178 Dateien dieselbe lokale Vertex-Punktwolke'),
   'The unavailable neonatal profile must disclose the adult-male-derived local geometry result.');
 assert.ok(catalog.includes('separate weibliche Rig-Körper bleibt unregistriert'),
   'The separate female body rig must not be presented as registered to the local bone parts.');
