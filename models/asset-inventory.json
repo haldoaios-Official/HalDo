@@ -63,7 +63,8 @@
     "Female-folder filenames are not proof of independent specimens or validated morphology.",
     "The baby.glb directory name is not proof of infant anatomy.",
     "The inventory does not establish coordinate units, anatomical articulation, mesh quality, rig registration or complete system coverage.",
-    "No profile should be marked ready from this inventory alone; models/manifest.json and models/sources.json remain separate package-release gates."
+    "No profile should be marked ready from this inventory alone; models/manifest.json and models/sources.json remain separate package-release gates.",
+    "The 2026-12-15 decoded cross-profile geometry audit found identical local vertex point clouds and triangle surface signatures for all 179/179 female-named and 178/178 baby-directory files against their same-named adult_male assets (coordinates rounded to 1e-6 m). World-space differences arise from stored glTF node transforms; this does not establish independent female morphology, pediatric age validity, anatomical registration or clinical validation."
   ],
   "entries": [
     {
@@ -7305,5 +7306,39 @@
         "separateFemaleRigRegistered": false
       }
     }
+  },
+  "crossProfileGeometryAudit": {
+    "auditedAt": "2026-12-15T20:54:12Z",
+    "auditedCommit": "533977c40db3b4a1e5bbe6a64a9d0c3e13a48d76",
+    "workflowRunId": 49644947837,
+    "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+    "filesFoundUnderModels": 536,
+    "filesDecoded": 536,
+    "decodeErrors": 0,
+    "coordinateQuantizationMeters": 0.000001,
+    "method": "Draco-decoded POSITION geometry; sorted local vertex point clouds and triangle surface signatures; exact glTF default-scene parent/child matrix composition; world-space vertex point clouds after every stored node transform. Hash coordinates rounded to 1e-6 m. Compares every female-named and baby-directory file with the same-named adult_male reference.",
+    "profiles": {
+      "adultMaleReferenceFiles": 179,
+      "adultFemaleNamedFiles": 179,
+      "babyDirectoryFiles": 178
+    },
+    "comparisons": {
+      "total": 357,
+      "maleVsFemaleNamed": 179,
+      "maleVsBabyDirectory": 178,
+      "localVertexPointCloudMatches": 357,
+      "localTriangleSurfaceSignatureMatches": 357,
+      "matchingVertexCounts": 357,
+      "matchingTriangleCounts": 357,
+      "femaleWorldGeometryIdentical": 59,
+      "femaleWorldGeometryChangedByStoredTransforms": 120,
+      "babyWorldGeometryIdentical": 0,
+      "babyWorldGeometryChangedByStoredTransforms": 178
+    },
+    "skullFrameCaveat": "skull.glb is included as a same-name geometric comparison, but the male source skull remains catalogued local-unregistered. The female/baby skull node transforms are not an accepted anatomical registration.",
+    "independentFemaleMorphometryEstablished": false,
+    "ageAppropriatePediatricAnatomyEstablished": false,
+    "separateFemaleRigRegistered": false,
+    "clinicalValidationEstablished": false
   }
 }
