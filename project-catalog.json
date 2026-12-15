@@ -6322,7 +6322,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11557
+      "size": 11556
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
