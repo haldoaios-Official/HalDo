@@ -166,7 +166,7 @@ function localNodeMatrix(node, nodeIndex, assetId) {
     tx, ty, tz, 1
   ];
 }
-function matrixDeterminant3(matrix) {
+function composedWorldDeterminant3(matrix) {
   return matrix[0]*(matrix[5]*matrix[10]-matrix[9]*matrix[6])
     - matrix[4]*(matrix[1]*matrix[10]-matrix[9]*matrix[2])
     + matrix[8]*(matrix[1]*matrix[6]-matrix[5]*matrix[2]);
@@ -226,7 +226,7 @@ function inspectWorldHierarchy(gltf, assetId) {
     if (!Number.isInteger(node.mesh) || node.mesh < 0 || node.mesh >= meshes.length) throw new Error(assetId + ' mesh-node reference is invalid.');
     if (!active.has(index)) throw new Error(assetId + ' mesh node is outside the default scene.');
     const world = worlds[index];
-    const determinant = matrixDeterminant3(world);
+    const determinant = composedWorldDeterminant3(world);
     const scale = [
       Math.hypot(world[0], world[1], world[2]),
       Math.hypot(world[4], world[5], world[6]),
