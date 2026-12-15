@@ -216,6 +216,7 @@ try{
       topbarHeight:top.getBoundingClientRect().height,
       bottomHeight:bottom.getBoundingClientRect().height,
       anatomyLabel:nav.querySelector('[data-haldo-pinned-app="anatomy"] strong')?.textContent||'',
+      anatomyDescription:nav.querySelector('[data-haldo-pinned-app="anatomy"] small')?.textContent||'',
       anatomyPortrait:nav.querySelector('[data-haldo-pinned-app="anatomy"] img')?.getAttribute('src')||''
     };
   });
@@ -225,6 +226,7 @@ try{
   assert.equal(sharedShell.bottomControls,0,'The lower bar must no longer duplicate assistant controls.');
   assert.equal(sharedShell.bottomHeight,0,'The bottom bar must reserve no screen height.');
   assert.match(sharedShell.anatomyLabel,/Farbige Anatomie/,'The anatomy launcher must use the requested name.');
+  assert.equal(sharedShell.anatomyDescription,'Persönliches Porträt · 3D-Referenzen','The launcher must not overstate the anatomical systems present in the local 179-part bone viewer.');
   assert.match(sharedShell.anatomyPortrait,/assets\/avatars\/personal\/haldo-portrait\.webp/,'The anatomy launcher must show the saved personal portrait.');
   pass('Ein gemeinsames linkes Menü enthält exakt Chat/AI/Cyborg, Design/Hintergrund/Einstellungen und das persönliche Farbige-Anatomie-Porträt.');
 
