@@ -6,6 +6,11 @@ const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
 const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
+const anatomyBrowserRegression = read('scripts/test-anatomy-app-browser.mjs');
+assert.ok(!anatomyBrowserRegression.includes("document.querySelector('.hdx-root [data-atlas-profile-status]')"),
+  'Human-Atlas build waits must never observe the first global app root when multiple Anatomy windows exist.');
+assert.equal((anatomyBrowserRegression.match(/rootElement\\?\\.querySelector\\('\\[data-atlas-profile-status\\]'\\)/g) || []).length, 5,
+  'Every Human-Atlas profile wait must be scoped to the exact active Anatomy window root.');
 const anatomyWorkflow = read('.github/workflows/test-anatomy-app-browser.yml');
 assert.match(anatomyWorkflow,/^    timeout-minutes:\s*45\s*$/m,
   'The full Anatomy Chromium regression must have a finite 45-minute GitHub Actions job timeout.');
