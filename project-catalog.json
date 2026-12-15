@@ -6007,14 +6007,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 153886
+      "size": 154301
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12196
+      "size": 12730
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
