@@ -5,9 +5,9 @@
     "commit": "a93c18539867b50213d2c32f84a2d38870a6f1b9",
     "ref": "main"
   },
-  "fileCount": 974,
+  "fileCount": 975,
   "statusCounts": {
-    "quality-tooling": 112,
+    "quality-tooling": 113,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 76,
@@ -23,6 +23,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1388
+    },
+    {
+      "path": ".github/workflows/test-anatomy-app-browser.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1688
     },
     {
       "path": ".github/workflows/test-anatomy-landmark-evidence.yml",
