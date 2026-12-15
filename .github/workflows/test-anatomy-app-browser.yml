@@ -29,6 +29,7 @@ jobs:
   anatomy-browser:
     name: Colorful Anatomy app and personal portrait Chromium regression
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
