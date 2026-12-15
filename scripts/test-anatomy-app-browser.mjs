@@ -88,6 +88,22 @@ try {
   await assembledRoot.locator('.hsa-hero strong').filter({
     hasText:'Farbige Anatomie Pro Max Professionell'
   }).waitFor({state:'visible',timeout:10000});
+  const anatomyPortrait=assembledRoot.locator('[data-hsa-persona-portrait]');
+  await anatomyPortrait.waitFor({state:'visible',timeout:10000});
+  await page.waitForFunction(() => {
+    const image=Array.from(document.querySelectorAll('.hsa-root')).pop()?.querySelector('[data-hsa-persona-portrait]');
+    return image instanceof HTMLImageElement && image.complete && image.naturalWidth>0 && image.naturalHeight>0;
+  },null,{timeout:10000});
+  const anatomyPortraitEvidence=await anatomyPortrait.evaluate(image=>({
+    src:image.getAttribute('src'),alt:image.alt,width:image.naturalWidth,height:image.naturalHeight
+  }));
+  assert.equal(anatomyPortraitEvidence.src,'assets/avatars/personal/haldo-anatomy-face.jpg',
+    'The male Anatomy profile must show the dedicated personal anatomy portrait asset.');
+  assert.match(anatomyPortraitEvidence.alt,/anatomische Gesichtshälfte/i,
+    'The personal anatomy portrait must have a descriptive German alternative text.');
+  assert.ok(anatomyPortraitEvidence.width>0&&anatomyPortraitEvidence.height>0,
+    'The dedicated personal anatomy portrait must load as a real image, not an empty image element.');
+  console.log('PASS Personal male Anatomy portrait asset loaded in Chromium: '+anatomyPortraitEvidence.width+'×'+anatomyPortraitEvidence.height+'.');
   // Both legacy .window and Pro .win-pro instances must share one stack.
   // Simulate an older high-z legacy window, focus it, then bring Anatomy above it.
   const windowStackProbe = await page.evaluate(() => {

@@ -5,14 +5,14 @@
     "commit": "a93c18539867b50213d2c32f84a2d38870a6f1b9",
     "ref": "main"
   },
-  "fileCount": 973,
+  "fileCount": 974,
   "statusCounts": {
     "quality-tooling": 112,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 76,
+    "asset-unverified": 555,
     "repository-file": 6,
-    "asset-unverified": 554,
     "loaded-in-shell": 27,
     "main-entry": 1
   },
@@ -275,6 +275,13 @@
       "area": "3D-Avatar-Modelle",
       "status": "documentation",
       "size": 3555
+    },
+    {
+      "path": "assets/avatars/personal/haldo-anatomy-face.jpg",
+      "type": "Bilddatei",
+      "area": "Cosmic Wallpaper Assets",
+      "status": "asset-unverified",
+      "size": 5508
     },
     {
       "path": "assets/avatars/personal/haldo-portrait.webp",
@@ -1177,7 +1184,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 265834
+      "size": 265833
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -5993,7 +6000,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 148608
+      "size": 149907
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
