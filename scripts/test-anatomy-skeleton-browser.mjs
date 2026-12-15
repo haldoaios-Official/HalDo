@@ -85,7 +85,7 @@ try{
     Number(root.dataset.hsaPaletteMeshCount)>0&&Number(root.dataset.hsaPaletteDistinctColorCount)>=5;
  },null,{timeout:30000});
  assert.equal(await root.locator('[data-hsa-color-palette]').inputValue(),'region');
- pass('Die 179 geladenen GLB-Meshes erhalten beim ersten Öffnen eine kräftige, messbar mehrfarbige Regionspalette.');
+ console.log('PASS Die 179 geladenen GLB-Meshes erhalten beim ersten Öffnen eine kräftige, messbar mehrfarbige Regionspalette.');
  assert.ok(await root.locator('[data-hsa-stage] canvas').count()>=1,
   'An assembled skeleton must be rendered in a WebGL canvas.');
  const progress=await root.locator('[data-hsa-progress]').innerText();
