@@ -5846,7 +5846,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15122
+      "size": 18261
     },
     {
       "path": "scripts/audit-human-atlas-chunks.mjs",
