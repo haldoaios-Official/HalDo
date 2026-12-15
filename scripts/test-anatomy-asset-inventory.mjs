@@ -80,13 +80,42 @@ assert.equal(inventory.provenanceEvidence.female_rigged_body.licenseClaim, 'CC0 
 assert.ok(inventory.limitations.some(note => note.includes('does not decode GLB geometry')));
 assert.ok(inventory.limitations.some(note => note.includes('models/manifest.json')));
 
+const geometryAudit = inventory.crossProfileGeometryAudit;
+assert.equal(geometryAudit.filesFoundUnderModels, 536);
+assert.equal(geometryAudit.filesDecoded, 536);
+assert.equal(geometryAudit.decodeErrors, 0);
+assert.equal(geometryAudit.coordinateQuantizationMeters, 0.000001);
+assert.equal(geometryAudit.profiles.adultMaleReferenceFiles, 179);
+assert.equal(geometryAudit.profiles.adultFemaleNamedFiles, 179);
+assert.equal(geometryAudit.profiles.babyDirectoryFiles, 178);
+assert.equal(geometryAudit.comparisons.total, 357);
+assert.equal(geometryAudit.comparisons.maleVsFemaleNamed, 179);
+assert.equal(geometryAudit.comparisons.maleVsBabyDirectory, 178);
+assert.equal(geometryAudit.comparisons.localVertexPointCloudMatches, 357);
+assert.equal(geometryAudit.comparisons.localTriangleSurfaceSignatureMatches, 357);
+assert.equal(geometryAudit.comparisons.matchingVertexCounts, 357);
+assert.equal(geometryAudit.comparisons.matchingTriangleCounts, 357);
+assert.equal(geometryAudit.comparisons.femaleWorldGeometryIdentical, 59);
+assert.equal(geometryAudit.comparisons.femaleWorldGeometryChangedByStoredTransforms, 120);
+assert.equal(geometryAudit.comparisons.babyWorldGeometryIdentical, 0);
+assert.equal(geometryAudit.comparisons.babyWorldGeometryChangedByStoredTransforms, 178);
+assert.equal(geometryAudit.independentFemaleMorphometryEstablished, false);
+assert.equal(geometryAudit.ageAppropriatePediatricAnatomyEstablished, false);
+assert.equal(geometryAudit.separateFemaleRigRegistered, false);
+assert.equal(geometryAudit.clinicalValidationEstablished, false);
+assert.ok(geometryAudit.skullFrameCaveat.includes('local-unregistered'));
+assert.ok(geometryAudit.evidenceFile.includes('PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md'));
+assert.ok(inventory.limitations.some(note => note.includes('identical local vertex point clouds')));
+
+
 console.log('HalDo GLB asset inventory: PASS');
 console.log('537 GLB paths, sizes and Git blob SHAs match the checked-out repository.');
 console.log('Male skeleton catalogue: 179/179 exact paths, sizes, SHAs, region and side entries match.');
 console.log('Female-named folder: all 179/179 GLB 2.0 JSON metadata records individually verified as Blender adaptations from adult_male; no independent-specimen claim.');
 console.log('baby.glb directory: 178 files inventoried; no infant-age claim.');
 console.log('Female rigged body: one separate reference asset, not auto-registered to the bone parts.');
-console.log('No geometry, anatomy, coordinate unit or model-release claim is inferred by this inventory.');
+console.log('Cross-profile geometry: 179/179 female-named and 178/178 baby-directory local vertex/topology signatures match same-named adult_male assets; stored node transforms explain world-space differences.');
+console.log('This geometry comparison does not establish independent female morphology, pediatric age validity, anatomical registration or clinical validation.');
 
  
 function readGlbJson(path) {
