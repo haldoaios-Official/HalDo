@@ -156,6 +156,7 @@ try{
   // bubbling. The shared menu must still collapse before those handlers run.
   await page.locator('#logo-btn').click();
   await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  const legacyChatLogsBefore=await page.locator('#winLayer #chat-log').count();
   await page.locator('#bb-chat').click();
   await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
     document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false'&&
@@ -166,7 +167,12 @@ try{
       .find(win=>win.querySelector('.hdx-chat-shell'))?.id||''
   );
   assert.ok(mobileChatWindowId,'The Chat button in the left menu must open canonical Chat Pro on a phone.');
-  assert.equal(await page.locator('#winLayer #chat-log').count(),0,'The Chat Pro shortcut must not also open a duplicate legacy Chat window.');
+  const mobileChatWindow=page.locator('#winLayer [id="'+mobileChatWindowId+'"]');
+  assert.equal(await mobileChatWindow.locator('#chat-log').count(),0,
+    'The canonical Chat Pro window must not contain legacy Chat controls.');
+  const legacyChatLogsAfter=await page.locator('#winLayer #chat-log').count();
+  assert.equal(legacyChatLogsAfter,legacyChatLogsBefore,
+    'Launching Chat Pro must not create another legacy Chat window; before='+legacyChatLogsBefore+', after='+legacyChatLogsAfter+'.');
   await page.evaluate(id=>window.HalDo.Win.close(id),mobileChatWindowId);
   pass('Chat/AI/CYBORG-Aktionen schließen die mobile linke Navigation auch bei bestehenden Capture-Handlern zuverlässig.');
 
