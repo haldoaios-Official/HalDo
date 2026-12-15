@@ -6,7 +6,7 @@ Das HalDo Experience System vereinheitlicht die visuelle Darstellung der Haupt-S
 
 ## Bedienbare Layout-Stile
 
-Sieben komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
+Elf komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
 
 - **Kosmos Glass** – kosmische Glasflächen und cyanblaue Lichtkanten.
 - **Aurora Hologramm** – türkisfarbene Hologramm- und Aurora-Flächen.
@@ -15,6 +15,10 @@ Sieben komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
 - **Cyborg Neon** – Magenta-Cyan-Techniklook.
 - **Minimal Focus** – reduzierte Flächen und wenig Ablenkung.
 - **Light Professional** – helle Arbeitsflächen.
+- **Crystal Glass** – dunkles, transparentes Kristallglas mit cyanfarbenen Lichtkanten.
+- **Glass Light** – helles Milchglas mit gut lesbarer dunkler Schrift.
+- **Ocean Glass** – transparentes Ozeanblau mit Türkisakzenten.
+- **Rose Titanium** – Roséglas mit metallischen Lichtreflexen.
 
 Die vorhandene Theme Engine bleibt verfügbar. Die neuen Layout-Stile regeln zusätzlich Flächen, Fensterrahmen, Leisten, Abstände und Lesbarkeit.
 
@@ -30,13 +34,17 @@ Die seitlich angedockten Fenster nutzen die verfügbare Arbeitshöhe und ungefä
 
 Die globale Auswahl befindet sich im **Display & Design Studio → Fensterpositionen**. Zusätzlich besitzt jedes App-Fenster unter **⚙ Darstellung dieser App anpassen** eine eigene Auswahl für Systemstandard, frei schwebend, linker Rand oder rechter Rand. Ein App-Override betrifft nur diese App; andere Fenster behalten ihre Auswahl oder erben die globale Vorgabe. Die Auswahl wird gemeinsam mit den übrigen Experience-Einstellungen lokal unter `haldo_experience_system_v1` gespeichert.
 
-## Seitliche Fensterbedienung statt oberer/unterer Fensterleiste
+## Kompakte obere Fenstersteuerung links oder rechts
 
-Alle neuen und bestehenden `.window`- und `.win-pro`-Fenster erhalten eine vertikale Bedienleiste innerhalb des Fensters. Standardmäßig liegt sie links; im Display & Design Studio lässt sich die Leiste rechts platzieren. App-Titel, Minimieren, Maximieren/Wiederherstellen, App-Darstellung, Sprachwerkzeuge und Schließen bleiben in dieser seitlichen Zone. Der eigentliche App-Inhalt belegt die zweite Grid-Spalte und erhält die verbleibende Breite. Innerhalb des Fensters ist keine separate obere oder untere Bedienzeile mehr vorgesehen.
+Alle neuen und bestehenden `.window`- und `.win-pro`-Fenster verwenden dieselbe horizontale, kompakte Titelleiste am oberen Rand. Die gesamte Aktionsgruppe – Fenstermenü, App-Darstellung, Minimieren, Maximieren/Wiederherstellen und Schließen – liegt je nach Einstellung links oder gespiegelt rechts. Der Titel bleibt waagerecht. Die alte 64-px-Seitenleiste und der senkrechte Fenstertitel werden nicht mehr verwendet.
 
-Die Position ist global und pro App überschreibbar. Ein App-Override betrifft nur das betreffende Fenster; „Systemstandard übernehmen“ stellt den globalen Wert wieder her. Auf kleinen Displays wird die Rail auf 54 px verkleinert. Rail-Fenster wechseln beim Viewport-Resize in einen vollbreiten, links bündigen Arbeitsbereich zwischen den bestehenden Systemleisten; die App-Inhalte erhalten die gesamte verbleibende Breite und werden horizontal nicht abgeschnitten. Die Fenster-Resize-Griffe, Fokusverwaltung, Drag-Bedienung, Maximierung, Voice-Hub und vorhandene App-Inhalte bleiben in derselben zentralen Engine erhalten. Die äußeren HalDo-Systemleisten sind in diesem Schritt unverändert und werden nicht mit den Fensterleisten verwechselt.
+Im **Display & Design Studio → Fenstersteuerung oben** wird global zwischen **Oben links** und **Oben rechts** gewählt. Unter **⚙ Darstellung dieser App anpassen** kann jede App die globale Auswahl übernehmen oder unabhängig davon die andere Seite einstellen. Der vorhandene Speicherwert `windowRail` bleibt aus Kompatibilitätsgründen erhalten, bedeutet in der neuen Oberfläche aber ausschließlich die horizontale Position der oberen Steuerungsgruppe (`left` / `right`). Die unabhängige Fensterandockung `windowDock` bleibt davon getrennt.
 
-Die Gestaltung folgt adaptiven Seitennavigationsmustern: Apple empfiehlt konfigurierbare, bei Platzmangel verberg- oder anpassbare Sidebars und eine flache Hierarchie; Android empfiehlt Navigation Rails auf großen Fenstern statt einer durchgehend unteren Navigation. HalDo setzt diese Prinzipien auf die Fensterbedienung um, nicht als zusätzliche, doppelte App-Navigation.
+Die Leiste ist auf Desktop und Tablets horizontal und kompakt; auf schmalen Geräten werden Schaltflächen und Abstände verkleinert und der Fenstertitel gekürzt, ohne Inhalte zu überdecken. Das App-Fenster nutzt die volle verfügbare Breite unter der Titelleiste. Die acht vorhandenen Maus-Resize-Griffe sowie Touch-Resize an den Kanten/Ecken, Drag, Maximieren/Wiederherstellen und Minimieren bleiben in derselben zentralen Experience-/Win-Pro-Engine. Es wird kein zweiter Fenstermanager eingeführt. Sprachwerkzeuge werden ebenfalls in der oberen Steuerungszone gehalten.
+
+## Geräte- und Browseranpassung
+
+Das Layout ist auf responsive Viewports sowie Maus- und Touchbedienung ausgelegt: iPhone/iPad mit Safari, Android- und Huawei-Geräte mit ihren jeweiligen Chromium/WebView-Browsern sowie Windows-, macOS- und Linux-Laptops/Desktops. Safe-Area-Abstände werden berücksichtigt; für ältere Browser gibt es einen `100vh`-Fallback, und Glasstile erhalten ohne unterstütztes `backdrop-filter` eine deckendere, lesbare Fläche. Die Chromium-Prüfung deckt schmale Viewports bis 320 px und Touch-Resize-Ereignisse ab. Das ist ein automatisierter Layout-/Touch-Nachweis, kein behaupteter physischer Gerätetest auf jedem Herstellergerät; Safari-/Huawei-WebView-Abnahme auf realer Hardware bleibt zusätzlich erforderlich.
 
 ## Mehr nutzbare Bildschirmfläche
 
@@ -68,13 +76,13 @@ Zusätzlich zum globalen Display & Design Studio besitzt jetzt jedes reguläre H
 
 Für jedes App-Fenster lassen sich unabhängig voneinander wählen:
 
-- **Oberflächenstil:** Systemstandard oder einer der sieben vorhandenen Stile – Kosmos Glass, Aurora Hologramm, Studio Pro, Golden Angel, Cyborg Neon, Minimal Focus und Light Professional.
+- **Oberflächenstil:** Systemstandard oder einer der elf vorhandenen Stile – Kosmos Glass, Aurora Hologramm, Studio Pro, Golden Angel, Cyborg Neon, Minimal Focus, Light Professional, Crystal Glass, Glass Light, Ocean Glass und Rose Titanium.
 - **Abstände und Dichte:** Systemstandard, Kompakt oder Komfortabel.
 - **Fenstergröße:** Systemstandard, Großes Arbeitsfenster, Ausgewogen oder Maximaler Arbeitsbereich.
 - **Fensterposition:** Systemstandard, frei schwebend, linker Rand oder rechter Rand.
-- **Fensterleiste:** Systemstandard, linke Seitenleiste oder rechte Seitenleiste innerhalb des Fensters.
+- **Fenstersteuerung oben:** Systemstandard, oben links oder oben rechts.
 
-Die Werte werden im bestehenden Schlüssel `haldo_experience_system_v1` lokal unter `appOverrides` gespeichert. `windowRail` steuert dabei die seitliche Bedienleiste; die Fensterposition `windowDock` bleibt davon getrennt. Vorrangig wird die App-ID aus dem Fenster bzw. der vorhandenen Registry verwendet. Bei Fenstern ohne explizite App-ID dient der normalisierte Fenstertitel als stabiler Ersatzschlüssel. Öffnet der Nutzer dieselbe App erneut, wird deren gespeicherte Auswahl wieder angewendet. Andere App-Fenster bleiben unverändert.
+Die Werte werden im bestehenden Schlüssel `haldo_experience_system_v1` lokal unter `appOverrides` gespeichert. `windowRail` steuert dabei die horizontale Steuerungsgruppe am oberen Rand (links/rechts); die Fensterposition `windowDock` bleibt davon getrennt. Vorrangig wird die App-ID aus dem Fenster bzw. der vorhandenen Registry verwendet. Bei Fenstern ohne explizite App-ID dient der normalisierte Fenstertitel als stabiler Ersatzschlüssel. Öffnet der Nutzer dieselbe App erneut, wird deren gespeicherte Auswahl wieder angewendet. Andere App-Fenster bleiben unverändert.
 
 **Systemstandard übernehmen** entfernt nur den jeweiligen App-Override und lässt diese Einstellung wieder vom globalen Display Studio erben. **Zurücksetzen** entfernt alle vier Overrides der ausgewählten App. Ein fehlgeschlagener Speichervorgang wird gemeldet; die vorherige Auswahl bleibt aktiv.
 
@@ -95,11 +103,11 @@ HalDo.Experience.getAppSettings("anatomy");
 HalDo.Experience.resetAppSettings("anatomy");
 ```
 
-Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`; für `windowDock` gelten `global`, `floating`, `left` und `right`.
+Gültige Werte für `style` sind `global` oder eine der elf Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`; für `windowDock` gelten `global`, `floating`, `left` und `right`.
 
 ## Zusätzlicher Browsernachweis
 
-Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit unterschiedlichen Einstellungen, die Unabhängigkeit vom globalen Stil, persistente Wiederherstellung beim erneuten Öffnen derselben App, die messbare Dichte und Fenstergröße, das globale Docking nach links/rechts, unabhängige App-Overrides, den Schutz vor oberen/unteren Dockpositionen, den mobilen Vollbreiten-Fallback sowie das Zurücksetzen auf den Systemstandard. Die übrigen Tests für Display Studio, Avatar, Fenster-Maximierung, Resize-Griffe und mobile Viewports bleiben bestehen.
+Die Chromium-Regression prüft nun auch zwei gleichzeitig geöffnete Apps mit unterschiedlichen Einstellungen, die Unabhängigkeit vom globalen Stil, persistente Wiederherstellung beim erneuten Öffnen derselben App, die messbare Dichte und Fenstergröße, das globale Docking nach links/rechts, unabhängige App-Overrides, den Schutz vor oberen/unteren Dockpositionen, die gespiegelte obere Steuerungsgruppe, das Fenstermenü, transparente Glasflächen, 320-/360-/390-px-Viewports sowie Touch-Resize. Weitere Prüfungen für Display Studio, Avatar, Chat, Maximierung, Maus-Resize und das Zurücksetzen auf den Systemstandard bleiben bestehen.
 
 ## Verifizierter gemeinsamer Fenster-/Docking-Nachweis (12.12.2026)
 
