@@ -8,6 +8,38 @@ const catalog=JSON.parse(fs.readFileSync(path.join(root,'haldo-az-product-catalo
 assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
+const anatomyAudit=catalog.anatomyProfileAudit;
+assert.equal(anatomyAudit.auditedCommit,'533977c40db3b4a1e5bbe6a64a9d0c3e13a48d76');
+assert.equal(anatomyAudit.auditRef,'fix/anatomy-179-female-provenance-sync-20261215');
+assert.equal(anatomyAudit.inventory.femaleNamedMetadataInspected,179);
+assert.equal(anatomyAudit.inventory.babyDirectoryGeometryCompared,178);
+assert.equal(anatomyAudit.workflow.result,'success');
+assert.equal(anatomyAudit.workflow.decodedModelFiles,536);
+assert.equal(anatomyAudit.workflow.decodeErrors,0);
+assert.equal(anatomyAudit.workflow.comparisonPairs,357);
+assert.ok(fs.existsSync(path.join(root,anatomyAudit.report)));
+assert.ok(fs.existsSync(path.join(root,anatomyAudit.geometryComparisonReport)));
+const femaleAudit=anatomyAudit.profiles.find(profile=>profile.id==='adult_female');
+assert.equal(femaleAudit.status,'partial');
+assert.equal(femaleAudit.scope,'bones_only');
+assert.equal(femaleAudit.validation,'not_independently_validated');
+assert.equal(femaleAudit.geometryComparison.localVertexPointCloudMatches,179);
+assert.equal(femaleAudit.geometryComparison.localTriangleSurfaceSignatureMatches,179);
+assert.equal(femaleAudit.geometryComparison.worldGeometryIdentical,59);
+assert.equal(femaleAudit.geometryComparison.worldGeometryChangedByStoredTransforms,120);
+assert.equal(femaleAudit.geometryComparison.independentFemaleMorphometryEstablished,false);
+assert.match(femaleAudit.label,/adult_male adaptiertes Knochenprofil/);
+const neonateAudit=anatomyAudit.profiles.find(profile=>profile.id==='neonate');
+assert.equal(neonateAudit.status,'not_provided');
+assert.equal(neonateAudit.available,false);
+assert.equal(neonateAudit.geometryComparison.localVertexPointCloudMatches,178);
+assert.equal(neonateAudit.geometryComparison.localTriangleSurfaceSignatureMatches,178);
+assert.equal(neonateAudit.geometryComparison.worldGeometryIdentical,0);
+assert.equal(neonateAudit.geometryComparison.worldGeometryChangedByStoredTransforms,178);
+assert.equal(neonateAudit.geometryComparison.ageAppropriateNeonatalMorphologyEstablished,false);
+assert.match(anatomyAudit.status,/no full-body, age-appropriate pediatric or cross-profile anatomical registration certification/);
+
+
 const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 assert.deepEqual(catalog.categories.map(c=>c.code),letters);
 assert.equal(catalog.categories.length,26);
