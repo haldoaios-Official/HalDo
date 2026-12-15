@@ -618,6 +618,9 @@ try{
 
   // The real active settings window is H.MasterSettings ("HalDo Einstellungen Pro A–Z").
   await page.locator('#btn-settings').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar').classList.contains('collapsed'),null,{timeout:3000});
+  assert.equal(await page.locator('#logo-btn').getAttribute('aria-expanded'),'false',
+    'Opening Settings from the phone sidebar must close the rail so the new app window remains usable.');
   await page.waitForFunction(()=>
     [...document.querySelectorAll('#winLayer .win-pro')].some(w=>w.querySelectorAll('details.hdx-setting-group').length===26),
     null,{timeout:10000});
