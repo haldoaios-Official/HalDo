@@ -107,7 +107,9 @@ try{
       anatomyCopy:anatomy?.querySelector('strong')?.textContent||'',
       anatomyImage:anatomy?.querySelector('img[data-avatar-photo]')?.getAttribute('src')||'',
       bottomChildren:bottom?.children.length,
-      bottomHeight:bottom?.getBoundingClientRect().height||0
+      bottomHeight:bottom?.getBoundingClientRect().height||0,
+      sidebarBottom:sidebar?.getBoundingClientRect().bottom||0,
+      viewportHeight:window.innerHeight
     };
   });
   assert.equal(shellNavigation.logoTag,'BUTTON','The left menu toggle must be a semantic keyboard-accessible button.');
@@ -121,6 +123,7 @@ try{
   assert.equal(shellNavigation.anatomyImage,'assets/avatars/personal/haldo-portrait.webp');
   assert.equal(shellNavigation.bottomChildren,0,'The bottom bar must no longer contain duplicate assistant controls.');
   assert.ok(shellNavigation.bottomHeight<=1,'The empty bottom bar must reserve no viewport height: '+JSON.stringify(shellNavigation));
+  assert.ok(Math.abs(shellNavigation.sidebarBottom-shellNavigation.viewportHeight)<=1,'The shared left navigation must extend to the true bottom edge without a hidden bottom dock: '+JSON.stringify(shellNavigation));
   const anatomyPortrait=page.locator('[data-haldo-pinned-app="anatomy"] img[data-avatar-photo]');
   await anatomyPortrait.evaluate(image=>image.decode());
   assert.equal(await anatomyPortrait.evaluate(image=>new URL(image.currentSrc).pathname),'/assets/avatars/personal/haldo-portrait.webp');
@@ -246,14 +249,14 @@ try{
     bottom:document.getElementById('bottombar').getBoundingClientRect().height
   }));
   assert.ok(compactBars.top<=53,'Compact topbar should be 52px before safe-area insets.');
-  assert.ok(compactBars.bottom<=59,'Compact bottombar should be 58px before safe-area insets.');
+  assert.ok(compactBars.bottom<=1,'The lower system bar remains zero-height in compact density.');
   await panel.locator('[data-haldo-density-choice="comfortable"]').click();
   const comfortableBars=await page.evaluate(()=>({
     top:document.getElementById('topbar').getBoundingClientRect().height,
     bottom:document.getElementById('bottombar').getBoundingClientRect().height
   }));
   assert.ok(comfortableBars.top>compactBars.top);
-  assert.ok(comfortableBars.bottom>compactBars.bottom);
+  assert.equal(comfortableBars.bottom,compactBars.bottom,'Comfort density must not restore a bottom system bar.');
   await panel.locator('[data-haldo-density-choice="compact"]').click();
   await panel.locator('[data-haldo-window-fill-choice="roomy"]').click();
   await panel.locator('[data-haldo-display-close]').click();
