@@ -40,6 +40,34 @@ Newborn Brain 3D ist als externer Lehratlas für das Gehirn nützlich: Es kombin
 |---|---|---|---|
 | National Cancer Institute (NCI) / UF-NCI pregnant women computational phantoms | **8 Schwangerschafts-Referenzalter**; 64 NIfTI-Dateien über Arm-/armlose Profile und Single-/Multi-Resolution. Die Single-Resolution-Datei enthält jeweils eine vollständige mütterliche Labelmap. Multi-Resolution kombiniert ein vollständiges grobes Mutter-Grid mit separaten hochauflösenden Fetus-Fineboxes; cephalische Fineboxes sind für alle Referenzalter dokumentiert, Beckenendlage-Fineboxes für 10, 15, 20 und 25 Wochen. Die Datei enthält Organ-/Gewebelabels, NIfTI-Affine/Orientierung, Voxelabstände und Metadaten in Millimetern. | PHANTOM-Dateien werden über das zugelassene NCI User Portal bereitgestellt. Die NCI-Zugangsseite beschreibt kostenlosen nichtkommerziellen Forschungszugang nach Software Transfer Agreement (STA); kommerzielle Nutzung benötigt gesonderte Lizenzklärung. Die PHANTOM-Bibliothek ist für Referenz-Dosimetrie und rechnergestützte Forschung gedacht, ausdrücklich nicht für patientenspezifische klinische Modellierung. Die öffentlichen PHANTOM-Unterlagen nennen keine pauschale Erlaubnis, Originaldateien oder abgeleitete GLBs öffentlich weiterzuverteilen. | **Priorisierter Kandidat für die mütterliche Ganzkörper-/Fetus-Referenz.** Zuerst STA/zugelassenen Zugang und schriftliche Rechte für öffentliche Web-Einbettung, Ableitung/GLB-Konvertierung, Weitergabe und kommerzielle Nutzung klären. Nach autorisiertem Zugang: NIfTI-Header/Affines, Schwangerschaftswoche, Fetuslage, Armstatus, Organ-Metadaten, Mutter-/Fetus-Finebox-Registrierung, Voxel-/Meshqualität und anatomische Vollständigkeit prüfen. Bis dahin kein Import nach `main` und keine Behauptung, HalDo besitze ein vollständiges Schwangerenmodell. |
 
+## Vollständiger GLB- und Geometrieaudit der Altersordner (15.12.2026)
+
+Der schreibgeschützte GitHub-Actions-Audit [Run 49442769876](https://github.com/haldoaios-Official/HalDo/actions/runs/49442769876) hat den aktuellen Repository-Bestand geprüft und zwei Berichte als Workflow-Artefakt veröffentlicht.
+
+### Struktureller Dateinachweis
+
+- 537 von 537 Repository-GLB-Dateien sind strukturell gültige GLB-2.0-Dateien; der Audit meldet 0 ungültige Dateien und 0 Katalogwarnungen.
+- Der Ordner `models/adult_male/adult_female/baby.glb/` enthält 178 einzelne GLB-Dateien mit zusammen 11.775.140 Byte. Alle 178 sind strukturell lesbar.
+- Die Pfadklassifikation bleibt für diesen Ordner ausdrücklich `ambiguous_nested_profile`; der Dateiname `baby.glb`, der Ordnername und ein eingebettetes `profileId` sind kein Alters- oder Präparatnachweis.
+- Die 178 Dateien wurden mit Blender glTF I/O v5.2.40 erstellt. Das belegt nur den Generator, nicht die anatomische Herkunft oder ein Säuglingsalter.
+
+### Geometrievergleich
+
+Der separate Draco-dekodierende Geometrieaudit hat 536 Modellordner-GLBs dekodiert, ohne Dekodierfehler. Er meldet:
+
+- 225/225 bilaterale Links-/Rechts-Paarvergleiche mit identischer Vertex-Geometrie und identischem Geometrie-Hash.
+- 75 Knochennamen-Gruppen, deren Links-/Rechts-Geometrie über die mehrfach vorhandenen Profilpfade hinweg identisch ist (`replicaGroupsWithSameGeometryAcrossCopies = 75`). Jede dieser Gruppen kommt genau dreimal vor: unter `adult_male/`, `adult_female/` und `baby.glb/`. Damit sind 150 der 178 Baby-Ordnerdateien (75 Links-/Rechts-Paare) dieselben lokalen POSITION-Vertexmengen wie die gleichnamigen Dateien in den beiden anderen Pfaden (Draco-dekodiert, sortiert und auf 1e-6 gerundet). Das ist kein Gleichheitsnachweis für Indizes, Normalen, Texturen, Node-Transformationen oder die gesamte GLB-Datei; die übrigen 28 Baby-Ordnerdateien werden durch diesen bilateralen Paarvergleich nicht als eigenständige Altersgeometrie bestätigt.
+- 225 linksseitige Mesh-Instanzen mit X-Spiegelungs-Transformation und 225 rechtsseitige Identitäts-Transformationen.
+- 0 degenerierte Dreiecke und 0 ungültige Dreiecksindizes; die Normalen-/Winding-Prüfung meldet zugleich 177 Abweichungen und 99 mehrdeutige Übereinstimmungen über den geprüften Modellbestand. Diese Befunde benötigen eine getrennte fachliche/technische Prüfung und werden nicht automatisch korrigiert.
+
+Die 75 replizierten bilateralen Geometriegruppen sind ein konkreter Hinweis auf mehrfach abgelegte Kopien derselben Knochengeometrie in den Profilpfaden. Das ist **kein** Nachweis für eine altersgerechte Wachstumsgeometrie. Der Audit beweist auch nicht, dass alle 178 Dateien untereinander geometrisch identisch sind; er weist die genannten exakten Gruppen aus und lässt alle übrigen Dateien ohne Altersfreigabe.
+
+### Verbindliche Konsequenz
+
+Alle 178 Einträge bleiben `not_age_verified`. Das Neugeborenen-/Baby-/Kleinkind-/Kinderprofil bleibt als Lern- und Quellenzugriff erreichbar, aber ohne Freigabe dieser GLBs als echte pädiatrische 3D-Körper. Es wird weder eine Erwachsenen-Knochenkopie skaliert noch aus einem Dateinamen ein Kindermodell abgeleitet.
+
+Zusätzlich erweitert der PR-Zweig `scripts/test-anatomy-asset-inventory.mjs` die eingebettete GLB-JSON-Metadatenprüfung von Stichproben auf alle 178 Dateien. Der neue Testlauf auf dem aktualisierten Commit muss diese zusätzliche Prüfung noch bestätigen; der oben verlinkte vollständige GLB-/Geometrieaudit ist bereits erfolgreich abgeschlossen.
+
 ## Quellbelege und Rechte
 
 - Duke CVIT, [XCAT Anatomy Files](https://cvit.duke.edu/resource/xcat-anatomy-files/) und [Request Resource](https://redcap.duke.edu/redcap/surveys/index.php?s=4FCPCAM4RR).
