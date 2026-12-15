@@ -6007,7 +6007,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 151513
+      "size": 151573
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
