@@ -48,7 +48,7 @@ assert.ok(anatomy.includes('return {open,open3D,modelPaths,ensureThreeRuntime:en
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
 assert.ok(html.includes("['Farbige Anatomie','🎨']"), 'App tile must use the requested product name');
 assert.ok(html.includes("{id:'anatomy', n:'Farbige Anatomie Pro Max Professionell', i:'🎨'}"), 'Dedicated 3D Anatomy must be registered as a live app');
-assert.ok(html.includes('Dein gemeinsamer HalDo 3D-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi'), 'The single Anatomy welcome must describe the combined product workspace and its source-separated 3D modes.');
+assert.ok(html.includes('Dein gemeinsamer HalDo Farbige-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi'), 'The single Anatomy welcome must describe the combined product workspace and its source-separated 3D modes.');
 assert.ok(html.includes('15 männlichen Quellsystemen und 17 weiblichen Basisgruppen'), 'The Anatomy welcome must mention the verified Human-Atlas profile scopes.');
 assert.ok(html.includes('pädiatrische und Schwangerschaftsprofile bleiben externe Lern-/Forschungsreferenzen'), 'The Anatomy welcome must retain the pediatric and pregnancy integration boundary.');
 assert.ok(skeletonRuntime.includes('data-hsa-single title="Human-Atlas-Profile mit männlichen 15 Quellsystemen und weiblichen 17 Basisgruppen öffnen">Human-Atlas-Profile öffnen</button>'), 'The 179-part skeleton workspace must expose a clearly named Human-Atlas profile switch instead of a misleading single-model label.');
