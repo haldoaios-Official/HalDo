@@ -37,11 +37,12 @@
       "evidenceScope": "Profile-level attribution and license claim from the existing skeleton catalog. Individual embedded metadata/extras and Draco payloads have not been exhaustively re-decoded for all 179 files."
     },
     "female_named_folder": {
-      "sourceClaim": "Mixed or per-file provenance; not established for all 179 assets",
-      "licenseClaim": "Not generalized by this inventory",
-      "evidenceFile": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
-      "reviewedExample": "models/adult_male/adult_female/left_coxal.glb",
-      "reviewedExampleFinding": "The sampled left coxal declares adapted_from adult_male and a visual proportional adaptation in Blender. This finding applies only to the inspected sample; it must not be generalized to the other 178 assets."
+      "sourceClaim": "All 179/179 direct GLB files in the female-named folder were individually inspected at the GLB 2.0 JSON-metadata level; every file declares a Blender visual adaptation from adult_male.",
+      "licenseClaim": "All 179/179 direct files embed a CC BY-SA 4.0 metadata claim. This is not an independent legal verification of upstream ownership, attribution completeness or license compatibility.",
+      "evidenceFile": "models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md",
+      "reviewedExample": "All 179 direct files in models/adult_male/adult_female/",
+      "reviewedExampleFinding": "All 179 direct files were individually parsed as GLB 2.0 JSON documents. Every file declares generator Khronos glTF Blender I/O v5.2.40, profileId adult_female, adapted_from adult_male, a visual proportional adaptation note, and an embedded CC BY-SA 4.0 license claim. This establishes file-level adaptation provenance, not independent female morphology, validated morphometry, decoded mesh geometry, clinical anatomy or registration.",
+      "perFileMetadataScope": "179/179"
     },
     "baby_named_directory": {
       "sourceClaim": "Not verified by this inventory",
@@ -62,7 +63,9 @@
     "Female-folder filenames are not proof of independent specimens or validated morphology.",
     "The baby.glb directory name is not proof of infant anatomy.",
     "The inventory does not establish coordinate units, anatomical articulation, mesh quality, rig registration or complete system coverage.",
-    "No profile should be marked ready from this inventory alone; models/manifest.json and models/sources.json remain separate package-release gates."
+    "No profile should be marked ready from this inventory alone; models/manifest.json and models/sources.json remain separate package-release gates.",
+    "The 2026-12-15 decoded cross-profile geometry audit found identical local vertex point clouds and triangle surface signatures for all 179/179 female-named and 178/178 baby-directory files against their same-named adult_male assets (coordinates rounded to 1e-6 m). World-space differences arise from stored glTF node transforms; this does not establish independent female morphology, pediatric age validity, anatomical registration or clinical validation.",
+    "The latest source-local normal/winding diagnostic found 177 triangle face-normal disagreements across 96 GLB files (32 same-named assets repeated in adult_male, female-named and baby-directory profiles), exactly 59 per profile family. It found no degenerate triangles, invalid indices or non-unit normals. This diagnostic is local-space only and does not apply parent transforms or world-space determinant parity; the flagged triangles require targeted review and were not repaired."
   ],
   "entries": [
     {
@@ -7049,18 +7052,18 @@
   ],
   "embeddedMetadataAudit": {
     "schemaVersion": 1,
-    "auditedAt": "2026-12-06",
-    "method": "Read only the GLB 2.0 JSON chunk from base64-fetched repository blobs. No binary geometry/Draco payload was decoded and no new anatomical coordinates were inferred.",
-    "scope": "sample_only",
+    "auditedAt": "2026-12-15",
+    "method": "Read GLB 2.0 JSON chunks from the exact per-file main Git blobs. The exhaustive female-named group audit validates embedded provenance metadata for all 179 direct files; representative male and baby entries remain sample-only. No binary geometry/Draco payload was decoded and no anatomical coordinates were inferred.",
+    "scope": "targeted_per_file_groups",
     "summary": {
       "maleReferenceFilesInspected": 1,
-      "femaleNamedFolderFilesInspected": 3,
+      "femaleNamedFolderFilesInspected": 179,
       "babyNamedDirectoryFilesInspected": 2,
-      "allOtherFilesMetadataStatus": "not_inspected"
+      "allOtherFilesMetadataStatus": "not_exhaustively_inspected"
     },
     "observations": {
       "maleReference": "The sampled left_coxal file declares an Open3Dmodel extractor, source/license extras and mirrored_from_right=true. The embedded source_commit differs from the later upstream revision recorded as reviewed in the skeleton catalog; this provenance discrepancy remains unresolved.",
-      "femaleNamedFolder": "Three inspected GLBs (left_coxal, right_femur, left_clavicle) declare Blender exports, profileId adult_female, adapted_from adult_male and a visual proportional adaptation note that explicitly says this is not a validated specimen or morphometric model. This applies only to these three samples.",
+      "femaleNamedFolder": "All 179/179 direct GLBs in models/adult_male/adult_female/ were individually inspected at the GLB 2.0 JSON-chunk level. Every file declares generator Khronos glTF Blender I/O v5.2.40, profileId adult_female, adapted_from adult_male, a visual proportional adaptation note, and an embedded CC BY-SA 4.0 metadata claim. This is exhaustive file-level provenance metadata, not decoded geometry, independently modeled female morphology, validated morphometry, clinical validation, license/legal clearance or registration to the separate female rig.",
       "babyNamedDirectory": "Two inspected GLBs (c2 and left_coxal) declare profileId neonate but also adapted_from adult_male and the same visual proportional adaptation note. This is evidence of embedded profile labeling, not evidence of an independently modeled or validated neonate."
     },
     "samples": [
@@ -7280,11 +7283,132 @@
       }
     ],
     "limitations": [
-      "Only the six named sample GLBs above have had their JSON chunks inspected in this metadata audit. The other 531 assets' embedded extras have not been exhausted.",
-      "No Draco geometry payload was decoded or independently validated.",
+      "The metadata audit covered 1 male reference file, all 179 direct female-named folder assets, and 2 baby-directory samples; the remaining 355 of 537 inventoried GLBs have not had their embedded JSON extras exhaustively inspected.",
+      "No Draco geometry payload or full decoded mesh geometry was audited by the 2026-12-15 provenance report.",
       "Node scale/rotation data is recorded only where explicitly sampled; it is not interpreted as a complete anatomical registration.",
-      "An embedded profileId is a source label, not a medical or age-validation certificate.",
-      "The existence of a sampled CC BY-SA 4.0 value does not independently establish complete attribution or license scope for all files."
-    ]
+      "An embedded profileId is a source label, not a medical, anatomical or age-validation certificate.",
+      "An embedded CC BY-SA 4.0 value is a metadata claim and does not independently establish upstream ownership, complete attribution or legal compatibility for every contribution."
+    ],
+    "exhaustiveGroupAudits": {
+      "femaleNamedFolder": {
+        "path": "models/adult_male/adult_female/",
+        "directGlbFilesInspected": 179,
+        "directGlbFilesWithExpectedMetadata": 179,
+        "scope": "all_direct_files",
+        "evidenceFile": "models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md",
+        "generator": "Khronos glTF Blender I/O v5.2.40",
+        "profileId": "adult_female",
+        "adaptedFrom": "adult_male",
+        "adaptation": "visual proportional adaptation",
+        "embeddedLicenseClaim": "CC BY-SA 4.0",
+        "geometryDecoded": false,
+        "independentFemaleMorphometryEstablished": false,
+        "clinicalValidationEstablished": false,
+        "separateFemaleRigRegistered": false
+      }
+    }
+  },
+  "crossProfileGeometryAudit": {
+    "auditedAt": "2026-12-15T21:26:18Z",
+    "auditedCommit": "fd8e4a63ef48a16632b072c0794f30b1c631126e",
+    "workflowRunId": 49651332356,
+    "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+    "filesFoundUnderModels": 536,
+    "filesDecoded": 536,
+    "decodeErrors": 0,
+    "coordinateQuantizationMeters": 0.000001,
+    "method": "Draco-decoded POSITION geometry; sorted local vertex point clouds and triangle surface signatures; exact glTF default-scene parent/child matrix composition; world-space vertex point clouds after every stored node transform. Hash coordinates rounded to 1e-6 m. Compares every female-named and baby-directory file with the same-named adult_male reference.",
+    "profiles": {
+      "adultMaleReferenceFiles": 179,
+      "adultFemaleNamedFiles": 179,
+      "babyDirectoryFiles": 178
+    },
+    "comparisons": {
+      "total": 357,
+      "maleVsFemaleNamed": 179,
+      "maleVsBabyDirectory": 178,
+      "localVertexPointCloudMatches": 357,
+      "localTriangleSurfaceSignatureMatches": 357,
+      "matchingVertexCounts": 357,
+      "matchingTriangleCounts": 357,
+      "femaleWorldGeometryIdentical": 59,
+      "femaleWorldGeometryChangedByStoredTransforms": 120,
+      "babyWorldGeometryIdentical": 0,
+      "babyWorldGeometryChangedByStoredTransforms": 178
+    },
+    "skullFrameCaveat": "skull.glb is included as a same-name geometric comparison, but the male source skull remains catalogued local-unregistered. The female/baby skull node transforms are not an accepted anatomical registration.",
+    "independentFemaleMorphometryEstablished": false,
+    "ageAppropriatePediatricAnatomyEstablished": false,
+    "separateFemaleRigRegistered": false,
+    "clinicalValidationEstablished": false
+  },
+  "localNormalWindingAudit": {
+    "auditedAt": "2026-12-15T21:26:18Z",
+    "auditedCommit": "fd8e4a63ef48a16632b072c0794f30b1c631126e",
+    "workflowRunId": 49651332356,
+    "artifactId": 16930179502,
+    "scope": "source-local TRIANGLES winding versus the average of each triangle vertices NORMAL attributes; no parent/child node transforms or world-space determinant parity applied",
+    "modelFilesDecoded": 536,
+    "trianglePrimitives": 539,
+    "triangles": 1027767,
+    "windingNormalAgreement": 1027491,
+    "windingNormalDisagreement": 177,
+    "ambiguousNormalAgreement": 99,
+    "filesWithWindingNormalDisagreement": 96,
+    "uniqueAffectedBasenames": 32,
+    "affectedFilesByProfile": {
+      "adult_male_reference": 32,
+      "adult_female_named_folder": 32,
+      "baby_named_directory": 32
+    },
+    "disagreementTrianglesByProfile": {
+      "adult_male_reference": 59,
+      "adult_female_named_folder": 59,
+      "baby_named_directory": 59
+    },
+    "affectedBasenames": [
+      "c3.glb",
+      "c6.glb",
+      "l2.glb",
+      "l3.glb",
+      "l4.glb",
+      "left_clavicle.glb",
+      "left_femur.glb",
+      "left_humerus.glb",
+      "left_metacarpal_5.glb",
+      "left_radius.glb",
+      "left_rib_2.glb",
+      "left_rib_3.glb",
+      "left_rib_4.glb",
+      "mandible.glb",
+      "right_clavicle.glb",
+      "right_femur.glb",
+      "right_humerus.glb",
+      "right_metacarpal_5.glb",
+      "right_radius.glb",
+      "right_rib_2.glb",
+      "right_rib_3.glb",
+      "right_rib_4.glb",
+      "sacrum.glb",
+      "skull.glb",
+      "sternum.glb",
+      "t1.glb",
+      "t10.glb",
+      "t12.glb",
+      "t3.glb",
+      "t4.glb",
+      "t6.glb",
+      "t9.glb"
+    ],
+    "identicalMismatchCountsAcrossProfileCopies": true,
+    "missingNormalAttribute": 0,
+    "nonTrianglePrimitives": 0,
+    "degenerateTriangles": 0,
+    "invalidIndexTriangles": 0,
+    "nonUnitNormals": 0,
+    "negativeDeterminantMeshNodes": 225,
+    "filesWithNegativeDeterminantMeshNodes": 225,
+    "interpretation": "A negative local face-winding/vertex-NORMAL dot-product is a targeted review flag. The same 32 basenames and exact per-file mismatch counts occur in all three profile families. This pattern is consistent with inherited source-mesh diagnostics, not a profile-specific repair. No source geometry or normals were changed. Do not flip faces or regenerate normals automatically; inspect source triangles, normal interpolation, mesh handedness and world-transform parity first.",
+    "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md"
   }
 }

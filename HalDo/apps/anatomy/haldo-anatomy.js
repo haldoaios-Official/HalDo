@@ -133,6 +133,9 @@
   H.Anatomy3D=(function(){
     const femaleBodyRigPath='female-base-mesh-base_female.glb';
     const modelPaths=[
+      'models/adult_male/c1_atlas.glb',
+      'models/adult_male/c2.glb',
+      'models/adult_male/c3.glb',
       'models/adult_male/adult_female/c1_atlas.glb',
       'models/adult_male/adult_female/c2.glb',
       'models/adult_male/adult_female/c3.glb',
@@ -141,11 +144,21 @@
       'models/adult_male/adult_female/c6.glb',
       'models/adult_male/adult_female/c7.glb',
       'models/adult_male/adult_female/coccyx.glb',
-      'models/adult_male/c1_atlas.glb',
-      'models/adult_male/c2.glb',
-      'models/adult_male/c3.glb',
       femaleBodyRigPath
     ];
+    const modelOptionLabel151=(modelPath)=>{
+      const fileName=modelPath.split('/').pop()||modelPath;
+      if(modelPath===femaleBodyRigPath){
+        return 'Weiblicher Körper · Haut & Rig (separate Referenz; nicht mit den Einzelknochen registriert)';
+      }
+      if(modelPath.startsWith('models/adult_male/adult_female/')){
+        return fileName+' · weiblich benanntes Einzelknochen-GLB · visuell aus adult_male adaptiert · nicht unabhängig validiert';
+      }
+      if(modelPath.startsWith('models/adult_male/')){
+        return fileName+' · männliches Referenz-Knochen-GLB';
+      }
+      return fileName+' · separates GLB-Modell';
+    };
 const sourceSpaceRegions={
       adult_male_pelvis:{
         id:'adult_male_pelvis',
@@ -206,7 +219,7 @@ const sourceSpaceRegions={
         return true;
       }
       const id=makeId151();
-      const title=startTab==='anatomy'?'🦴 Farbige Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
+      const title=startTab==='anatomy'?'🎨 Farbige Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
       // Open the anatomy workspace near the usable screen bounds instead
       // of the old fixed 790×760 window. The canvas needs room for its two
       // side rails plus the complete body; CSS then caps the window to the
@@ -312,7 +325,7 @@ const sourceSpaceRegions={
           ${H.ArztbuchLegacyOpen?'<button class="hdx-btn" data-legacy-arztbuch>Vorhandene Wissensmodule öffnen</button>':''}`;
         }else if(tab==='anatomy'){
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
-            <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${p===femaleBodyRigPath?'Weiblicher Körper · Haut & Rig (Referenz)':`${esc151(p.split('/').pop())} · ${esc151(p.split('/').slice(-2,-1)[0]||'Modell')}`}</option>`).join('')}</select>
+            <select class="hdx-field" data-model-select aria-label="3D-Modell auswählen">${modelPaths.map((p,i)=>`<option value="${esc151(p)}" ${i===0?'selected':''}>${esc151(modelOptionLabel151(p))}</option>`).join('')}</select>
             <button class="hdx-btn primary" data-model-load>Modell laden</button>
             <button class="hdx-btn" data-human-atlas-sample>Human-Atlas: einzelne C1-Struktur laden</button>
             <button class="hdx-btn" data-model-reset>Ansicht zurücksetzen</button>
@@ -383,7 +396,7 @@ const sourceSpaceRegions={
           </div>
 
           <div class="hdx-row" style="margin-top:8px"><label class="hdx-btn">Eigenes GLB-Modell wählen<input type="file" accept=".glb,model/gltf-binary" data-model-file hidden></label><span class="hdx-muted">Touch/Maus: drehen · Pinch/Rad: zoomen · rechte Taste/Zwei Finger: verschieben</span></div>
-          <p class="hdx-muted" data-model-info>Auswahlbestand: 11 einzelne Wirbelsäulen-Knochenmodelle plus eine separate weibliche Körper-/Haut-Rig-Referenz. Das Rig ist nicht mit den einzelnen Knochen-GLBs registriert und enthält keine integrierten Organe oder Muskeln. Keine vollständige Ganzkörper-Anatomie.</p>
+          <p class="hdx-muted" data-model-info>Einzelmodell-Auswahl: 3 männliche Referenz-Knochen-GLBs, 8 weiblich benannte und visuell aus adult_male adaptierte Einzelknochen-GLBs (nicht unabhängig validiert) sowie 1 separate weibliche Körper-/Haut-Rig-Referenz. Das Rig ist nicht mit den Einzelknochen registriert und enthält keine integrierten Organe oder Muskeln. Die Human-Atlas-Frauenreferenz ist davon getrennt. Keine vollständige Ganzkörper-Anatomie.</p>
           <section class="hdx-card" data-atlas-layer-panel hidden aria-label="Geladene Human-Atlas-System-Layer">
             <h3>Geladene 3D-System-Layer</h3>
             <label style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(160,180,210,.16)">

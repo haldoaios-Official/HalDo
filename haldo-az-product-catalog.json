@@ -272,7 +272,7 @@
         },
         {
           "id": "anatomy",
-          "name": "HalDo 3D Anatomie Pro Max Professionell",
+          "name": "Farbige Anatomie Pro Max Professionell",
           "registrationSource": "base-featured"
         }
       ],
@@ -1636,7 +1636,7 @@
       },
       {
         "id": "anatomy",
-        "declaredName": "HalDo 3D Anatomie Pro Max Professionell",
+        "declaredName": "Farbige Anatomie Pro Max Professionell",
         "source": "index.html featured"
       },
       {
@@ -2446,8 +2446,7 @@
     "app-acceptance-evidence.json"
   ],
   "anatomyProfileAudit": {
-    "auditedMainCommit": "121a9ffdfce1251aeb502ed0fa57ab8a2abd0b64",
-    "report": "models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md",
+    "report": "models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md",
     "sourceSpaceAudit": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
     "inventory": {
       "maleDirectGlbBones": 179,
@@ -2455,7 +2454,9 @@
       "nestedBabyDirectoryGlbParts": 178,
       "femaleRiggedBodyReference": 1,
       "infantProfileDirectoryPresent": false,
-      "neonateProfileDirectoryPresent": false
+      "neonateProfileDirectoryPresent": false,
+      "femaleNamedMetadataInspected": 179,
+      "babyDirectoryGeometryCompared": 178
     },
     "profiles": [
       {
@@ -2472,8 +2473,17 @@
         "available": true,
         "scope": "bones_only",
         "validation": "not_independently_validated",
-        "evidence": "At least the inspected left coxal file declares adapted_from adult_male; do not generalize to all assets without per-file review.",
-        "label": "Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)"
+        "evidence": "179/179 GLB-2.0-JSON-Dateien deklarieren profileId adult_female und adapted_from adult_male. Der dekodierte Geometrievergleich zeigt 179/179 identische lokale Vertex-Punktwolken und Dreiecksflächen-Signaturen gegenüber adult_male; nach gespeicherten vollständigen Node-Transformationen sind 59/179 Welt-Geometrien identisch und 120/179 transformiert verschieden. Keine unabhängige weibliche lokale Mesh-Morphologie, Morphometrie oder klinische Validierung ist belegt.",
+        "label": "Weiblich bezeichnetes, visuell aus adult_male adaptiertes Knochenprofil (nicht unabhängig validiert)",
+        "geometryComparison": {
+          "sourceProfile": "adult_male",
+          "comparisons": 179,
+          "localVertexPointCloudMatches": 179,
+          "localTriangleSurfaceSignatureMatches": 179,
+          "worldGeometryIdentical": 59,
+          "worldGeometryChangedByStoredTransforms": 120,
+          "independentFemaleMorphometryEstablished": false
+        }
       },
       {
         "id": "infant",
@@ -2487,15 +2497,75 @@
         "status": "not_provided",
         "available": false,
         "root": null,
-        "evidence": "models/neonate/ does not exist."
+        "evidence": "models/neonate/ existiert nicht. Das baby.glb-Verzeichnis enthält 178 Einzelteile, keine vollständige Körperdatei. 178/178 lokale Vertex-Punktwolken und Dreiecksflächen-Signaturen stimmen mit den gleichnamigen adult_male-Dateien überein; 178/178 Welt-Geometrien unterscheiden sich durch gespeicherte Node-Transformationen. Kein altersgerechtes oder unabhängig modelliertes Neugeborenenmodell ist belegt.",
+        "geometryComparison": {
+          "sourceProfile": "adult_male",
+          "comparisons": 178,
+          "localVertexPointCloudMatches": 178,
+          "localTriangleSurfaceSignatureMatches": 178,
+          "worldGeometryIdentical": 0,
+          "worldGeometryChangedByStoredTransforms": 178,
+          "ageAppropriateNeonatalMorphologyEstablished": false
+        }
       }
     ],
     "criticalGuards": [
       "Unknown profile IDs throw; no silent adult_male fallback.",
       "Infant and neonate modelPath requests throw instead of returning URLs to missing directories.",
-      "Bone IDs must match a safe path-segment pattern; path traversal is rejected."
+      "Bone IDs must match a safe path-segment pattern; path traversal is rejected.",
+      "Local female-named bones remain marked as visually adapted from adult_male; identical local geometry must never be shown as independently modeled female anatomy.",
+      "The baby.glb directory remains unavailable as a pediatric profile; stored scale transforms do not establish age-correct anatomy.",
+      "Human Reference Atlas female source groups, male-derived borrowed bones and separate female donor-muscle groups must retain their distinct provenance and source-coordinate frames."
     ],
-    "status": "partial; no full-body or anatomical registration certification"
+    "status": "partial; local female-named and baby GLBs are adult-male-derived geometry; no full-body, age-appropriate pediatric or cross-profile anatomical registration certification",
+    "auditedCommit": "fd8e4a63ef48a16632b072c0794f30b1c631126e",
+    "auditRef": "fix/anatomy-179-female-provenance-sync-20261215",
+    "workflow": {
+      "name": "Audit HalDo Anatomy GLB Assets",
+      "runId": 49651332356,
+      "artifactId": 16930179502,
+      "result": "success",
+      "decodedModelFiles": 536,
+      "decodeErrors": 0,
+      "comparisonPairs": 357
+    },
+    "geometryComparisonReport": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+    "normalWindingAudit": {
+      "workflowRunId": 49651332356,
+      "artifactId": 16930179502,
+      "modelFilesDecoded": 536,
+      "trianglePrimitives": 539,
+      "triangles": 1027767,
+      "windingNormalAgreement": 1027491,
+      "windingNormalDisagreement": 177,
+      "ambiguousNormalAgreement": 99,
+      "filesWithWindingNormalDisagreement": 96,
+      "uniqueAffectedBasenames": 32,
+      "affectedFilesByProfile": {
+        "adult_male_reference": 32,
+        "adult_female_named_folder": 32,
+        "baby_named_directory": 32
+      },
+      "disagreementTrianglesByProfile": {
+        "adult_male_reference": 59,
+        "adult_female_named_folder": 59,
+        "baby_named_directory": 59
+      },
+      "missingNormalAttribute": 0,
+      "nonTrianglePrimitives": 0,
+      "degenerateTriangles": 0,
+      "invalidIndexTriangles": 0,
+      "nonUnitNormals": 0,
+      "negativeDeterminantMeshNodes": 225,
+      "sourceLocalOnly": true,
+      "worldTransformParityApplied": false,
+      "identicalMismatchCountsAcrossProfileCopies": true,
+      "automaticRepairApplied": false,
+      "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+      "interpretation": "177 local face-winding/vertex-NORMAL disagreements are repeated across 32 same-named assets in all three profile families. They are diagnostic review flags, not automatic proof of corrupt bone geometry. No source mesh or normals were changed.",
+      "auditedCommit": "fd8e4a63ef48a16632b072c0794f30b1c631126e"
+    },
+    "auditedAt": "2026-12-15T21:26:18Z"
   },
   "lastUserRequirementUpdated": "2026-12-10",
   "recentUserRequirements": [

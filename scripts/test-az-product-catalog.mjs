@@ -8,6 +8,70 @@ const catalog=JSON.parse(fs.readFileSync(path.join(root,'haldo-az-product-catalo
 assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
+const anatomyAudit=catalog.anatomyProfileAudit;
+assert.equal(anatomyAudit.auditedCommit,'fd8e4a63ef48a16632b072c0794f30b1c631126e');
+assert.equal(anatomyAudit.workflow.runId,49651332356);
+assert.equal(anatomyAudit.workflow.artifactId,16930179502);
+assert.equal(anatomyAudit.auditRef,'fix/anatomy-179-female-provenance-sync-20261215');
+assert.equal(anatomyAudit.inventory.femaleNamedMetadataInspected,179);
+assert.equal(anatomyAudit.inventory.babyDirectoryGeometryCompared,178);
+assert.equal(anatomyAudit.workflow.result,'success');
+assert.equal(anatomyAudit.workflow.decodedModelFiles,536);
+assert.equal(anatomyAudit.workflow.decodeErrors,0);
+assert.equal(anatomyAudit.workflow.comparisonPairs,357);
+assert.ok(fs.existsSync(path.join(root,anatomyAudit.report)));
+assert.ok(fs.existsSync(path.join(root,anatomyAudit.geometryComparisonReport)));
+const femaleAudit=anatomyAudit.profiles.find(profile=>profile.id==='adult_female');
+assert.equal(femaleAudit.status,'partial');
+assert.equal(femaleAudit.scope,'bones_only');
+assert.equal(femaleAudit.validation,'not_independently_validated');
+assert.equal(femaleAudit.geometryComparison.localVertexPointCloudMatches,179);
+assert.equal(femaleAudit.geometryComparison.localTriangleSurfaceSignatureMatches,179);
+assert.equal(femaleAudit.geometryComparison.worldGeometryIdentical,59);
+assert.equal(femaleAudit.geometryComparison.worldGeometryChangedByStoredTransforms,120);
+assert.equal(femaleAudit.geometryComparison.independentFemaleMorphometryEstablished,false);
+assert.match(femaleAudit.label,/adult_male adaptiertes Knochenprofil/);
+const neonateAudit=anatomyAudit.profiles.find(profile=>profile.id==='neonate');
+assert.equal(neonateAudit.status,'not_provided');
+assert.equal(neonateAudit.available,false);
+assert.equal(neonateAudit.geometryComparison.localVertexPointCloudMatches,178);
+assert.equal(neonateAudit.geometryComparison.localTriangleSurfaceSignatureMatches,178);
+assert.equal(neonateAudit.geometryComparison.worldGeometryIdentical,0);
+assert.equal(neonateAudit.geometryComparison.worldGeometryChangedByStoredTransforms,178);
+assert.equal(neonateAudit.geometryComparison.ageAppropriateNeonatalMorphologyEstablished,false);
+assert.match(anatomyAudit.status,/no full-body, age-appropriate pediatric or cross-profile anatomical registration certification/);
+
+const normalAudit=anatomyAudit.normalWindingAudit;
+assert.equal(normalAudit.modelFilesDecoded,536);
+assert.equal(normalAudit.trianglePrimitives,539);
+assert.equal(normalAudit.triangles,1027767);
+assert.equal(normalAudit.windingNormalAgreement,1027491);
+assert.equal(normalAudit.windingNormalDisagreement,177);
+assert.equal(normalAudit.ambiguousNormalAgreement,99);
+assert.equal(normalAudit.filesWithWindingNormalDisagreement,96);
+assert.equal(normalAudit.uniqueAffectedBasenames,32);
+assert.deepEqual(normalAudit.disagreementTrianglesByProfile,{
+  adult_male_reference:59,
+  adult_female_named_folder:59,
+  baby_named_directory:59
+});
+assert.equal(normalAudit.missingNormalAttribute,0);
+assert.equal(normalAudit.nonTrianglePrimitives,0);
+assert.equal(normalAudit.degenerateTriangles,0);
+assert.equal(normalAudit.invalidIndexTriangles,0);
+assert.equal(normalAudit.nonUnitNormals,0);
+assert.equal(normalAudit.negativeDeterminantMeshNodes,225);
+assert.equal(normalAudit.sourceLocalOnly,true);
+assert.equal(normalAudit.worldTransformParityApplied,false);
+assert.equal(normalAudit.identicalMismatchCountsAcrossProfileCopies,true);
+assert.equal(normalAudit.automaticRepairApplied,false);
+assert.equal(normalAudit.auditedCommit,'fd8e4a63ef48a16632b072c0794f30b1c631126e');
+assert.equal(normalAudit.workflowRunId,49651332356);
+assert.equal(normalAudit.artifactId,16930179502);
+assert.ok(fs.existsSync(path.join(root,normalAudit.evidenceFile)));
+
+
+
 const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 assert.deepEqual(catalog.categories.map(c=>c.code),letters);
 assert.equal(catalog.categories.length,26);

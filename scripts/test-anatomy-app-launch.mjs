@@ -6,6 +6,14 @@ const html = readFileSync(new URL('index.html', root), 'utf8');
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const skeletonRuntime = read('HalDo/apps/anatomy/skeleton-atlas.js');
 const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
+const anatomyBrowserRegression = read('scripts/test-anatomy-app-browser.mjs');
+assert.ok(!anatomyBrowserRegression.includes("document.querySelector('.hdx-root [data-atlas-profile-status]')"),
+  'Human-Atlas build waits must never observe the first global app root when multiple Anatomy windows exist.');
+assert.equal(anatomyBrowserRegression.split("rootElement?.querySelector('[data-atlas-profile-status]')").length - 1, 5,
+  'Every Human-Atlas profile wait must be scoped to the exact active Anatomy window root.');
+const anatomyWorkflow = read('.github/workflows/test-anatomy-app-browser.yml');
+assert.match(anatomyWorkflow,/^    timeout-minutes:\s*45\s*$/m,
+  'The full Anatomy Chromium regression must have a finite 45-minute GitHub Actions job timeout.');
 assert.ok(html.includes('<meta name="mobile-web-app-capable" content="yes">'), 'Modern mobile web app capability meta must be present');
 
 const runtimeScript = '<script id="haldo-v151-stabilization-runtime" src="./HalDo/apps/anatomy/haldo-anatomy.js"></script>';
@@ -75,7 +83,11 @@ assert.ok(existsSync(new URL('female-base-mesh-base_female.glb', root)),
   'Missing root-level female body/skin rig reference: female-base-mesh-base_female.glb');
 assert.ok(anatomy.includes("const femaleBodyRigPath='female-base-mesh-base_female.glb';"),
   'The canonical viewer must expose the exact root-level female body/skin rig source path.');
-assert.ok(anatomy.includes('Weiblicher Körper · Haut & Rig (Referenz)'),
+assert.ok(anatomy.includes('weiblich benanntes Einzelknochen-GLB · visuell aus adult_male adaptiert · nicht unabhängig validiert'),
+  'The single-model selector must disclose that female-named local bones are visual adaptations of adult-male geometry.');
+assert.ok(anatomy.includes("'models/adult_male/c1_atlas.glb'"),
+  'The single-model selector must retain a male-reference default before the female-named adapted bones.');
+assert.ok(anatomy.includes('Weiblicher Körper · Haut & Rig (separate Referenz; nicht mit den Einzelknochen registriert)'),
   'The female rig preview must remain labelled as a separate reference, not a fully registered anatomy edition.');
 
 const legacyAnatomy = read('anatomie.html');

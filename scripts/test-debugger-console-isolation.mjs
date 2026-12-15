@@ -28,6 +28,10 @@ async function waitForServer() {
 }
 
 async function dismissWelcome(page) {
+  // The global welcome is intentionally scheduled after shell load. Do not
+  // return just before that delayed overlay mounts and then let it cover the
+  // real debugger controls a few milliseconds later.
+  await page.waitForTimeout(450);
   const welcome = page.locator('#haldo-v161-welcome');
   if (!await welcome.isVisible().catch(() => false)) return;
   await welcome.evaluate(async element => {

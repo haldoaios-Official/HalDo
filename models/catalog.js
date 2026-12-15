@@ -12,7 +12,7 @@ export const PROFILE_CATALOG = Object.freeze({
     note: 'Lokaler Knochensatz. Die 179 einzeln gepinnten GLB-2.0-Dateien verwenden Meter nach Khronos glTF 2.0 §3.4; das ist Format-Einheiten-Evidenz, keine unabhängige anatomische Größenkalibrierung. Kein vollständiger Ganzkörper-, Organ-, Muskel-, Gefäß-, Nerven- oder Weichteilatlas.'
   }),
   adult_female: Object.freeze({
-    label: 'Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)',
+    label: 'Weiblich bezeichnetes, visuell aus adult_male adaptiertes Knochenprofil (nicht unabhängig validiert)',
     root: './models/adult_male/adult_female',
     status: 'partial',
     available: true,
@@ -20,9 +20,9 @@ export const PROFILE_CATALOG = Object.freeze({
     scope: 'bones_only',
     units: 'not_verified',
     coordinateFrame: 'profile_specific_source_body_coordinates',
-    provenance: 'three inspected samples (left_coxal, right_femur, left_clavicle) declare Blender visual adaptations from adult_male; sample-only finding',
+    provenance: 'All 179/179 direct GLB 2.0 JSON files declare Blender visual adaptations from adult_male; see models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md',
     validation: 'not_independently_validated',
-    note: '179 gleichnamige GLB-Teile vorhanden. Drei geprüfte Stichproben (left_coxal, right_femur, left_clavicle) dokumentieren Blender-Exporte mit profileId adult_female, adapted_from adult_male und visueller Proportionsanpassung; diese Beobachtung wird ausdrücklich nicht auf alle Dateien verallgemeinert. Keine unabhängige weibliche Stichprobe oder validierte Morphometrie.'
+    note: '179 gleichnamige GLB-Teile vorhanden. Alle 179/179 direkten GLB-2.0-JSON-Dateien deklarieren profileId adult_female, adapted_from adult_male, visuelle Proportionsanpassung und einen eingebetteten CC BY-SA 4.0-Metadatenanspruch; siehe models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md. Der vollständige Cross-Profile-Geometrievergleich dekodierte alle 179/179 passenden weiblich bezeichneten Dateien: lokale Vertex-Punktwolken und Dreiecksflächen-Signaturen stimmen bei 179/179 mit den entsprechenden adult_male-Dateien überein (Koordinatenquantisierung 1e-6 m). Nach vollständigen glTF-Eltern-/Kindtransformationen sind 59/179 Welt-Geometrien identisch und 120/179 durch gespeicherte Node-Transformationen verändert. Das belegt keine unabhängig modellierten weiblichen Meshes, keine validierte Morphometrie oder klinisch geprüfte Anatomie. Geometriebericht: models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md. Der separate weibliche Rig-Körper bleibt unregistriert.'
   }),
   infant: Object.freeze({
     label: 'Säuglingsprofil (keine bestätigten Assets vorhanden)',
@@ -40,7 +40,7 @@ export const PROFILE_CATALOG = Object.freeze({
     available: false,
     assetCount: 0,
     scope: 'not_provided',
-    note: 'models/neonate/ existiert nicht. Zwei geprüfte GLBs im baby.glb-Verzeichnis tragen zwar profileId neonate, dokumentieren aber zugleich adapted_from adult_male und eine visuelle Blender-Proportionsanpassung; das ist kein unabhängig modellierter oder validierter Neugeborenen-Datensatz.'
+    note: 'models/neonate/ existiert nicht. Das Verzeichnis models/adult_male/adult_female/baby.glb enthält 178 Einzeldateien, kein Ganzkörpermodell. Der vollständige Geometrievergleich zeigt für 178/178 Dateien dieselbe lokale Vertex-Punktwolke und Dreiecksflächen-Signatur wie beim gleichnamigen adult_male-Asset (1e-6-m-Quantisierung); alle 178 Welt-Geometrien unterscheiden sich ausschließlich durch gespeicherte Node-Transformationen. Stichproben deklarieren profileId neonate und adapted_from adult_male. Das ist kein unabhängig modellierter, altersgerechter oder validierter Neugeborenen-Datensatz; der Status bleibt not_provided. Geometriebericht: models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md.'
   })
 });
 

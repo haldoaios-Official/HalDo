@@ -703,6 +703,23 @@ try {
   const selector = root.locator('[data-model-select]');
   await selector.waitFor({state:'visible',timeout:10000});
   assert.ok(await selector.locator('option').count() >= 8, 'The model selector should expose the local anatomy model catalog');
+  assert.equal(await selector.inputValue(),'models/adult_male/c1_atlas.glb',
+    'The single-model viewer must default to the male reference rather than a male-derived female-named copy.');
+  const femaleAdaptedOptions=await selector.locator('option[value*="adult_female"]').allTextContents();
+  assert.equal(femaleAdaptedOptions.length,8,
+    'The selector must list the eight female-named local single-bone GLBs.');
+  assert.ok(femaleAdaptedOptions.every(label=>
+    /visuell aus adult_male adaptiert/.test(label)&&/nicht unabhängig validiert/.test(label)),
+    'Every female-named local bone option must disclose male-derived visual adaptation and non-validation.');
+  const maleReferenceOptions=await selector.locator('option[value*="models/adult_male/"]:not([value*="adult_female"])').allTextContents();
+  assert.equal(maleReferenceOptions.length,3,
+    'The selector must keep the three male reference single-bone GLBs separately addressable.');
+  assert.ok(maleReferenceOptions.every(label=>/männliches Referenz-Knochen-GLB/.test(label)),
+    'Male local single-bone options must retain explicit male-reference labels.');
+  const femaleModelRigOption=selector.locator('option[value="female-base-mesh-base_female.glb"]');
+  assert.match(await femaleModelRigOption.textContent()||'',/separate Referenz; nicht mit den Einzelknochen registriert/,
+    'The separate female body/skin rig must remain explicitly unregistered to the local bone parts.');
+
   const status = root.locator('[data-anatomy-status]');
   await status.waitFor({state:'visible',timeout:15000});
   await page.waitForFunction(() => {
@@ -1017,15 +1034,38 @@ try {
     'The male profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
   assert.equal(profileButtonGeometry.femaleCenterOwnsHit,true,
     'The female profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
+  console.log('START Human-Atlas male profile build: 15 pinned systems / 2,234 meshes.');
+  const profileRootHandle = await root.elementHandle();
+  if (!profileRootHandle) throw new Error('The active Human-Atlas profile root is missing before the male build.');
   await profileBuildButton.click();
-  await page.waitForFunction(() => {
-    const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
-    return el && ['complete','failed','cancelled'].includes(el.dataset.state || '');
-  }, null, {timeout:420000});
+  try {
+    await page.waitForFunction(rootElement => {
+      const el = rootElement?.querySelector('[data-atlas-profile-status]');
+      return el && ['complete','failed','cancelled'].includes(el.dataset.state || '');
+    }, profileRootHandle, {timeout:420000});
+  } catch (error) {
+    const diagnostics = await root.evaluate(el => {
+      const status = el.querySelector('[data-atlas-profile-status]');
+      const progress = el.querySelector('[data-atlas-profile-progress]');
+      return {
+        state:status?.dataset.state || null,
+        statusText:(status?.textContent || '').trim().slice(0,800),
+        progressValue:progress?.value ?? null,
+        progressMax:progress?.max ?? null,
+        layerCount:el.dataset.atlasLayerCount || null,
+        visibleLayerCount:el.dataset.atlasLayerVisibleCount || null,
+        sourceFrameKey:el.dataset.atlasSourceFrameKey || null
+      };
+    });
+    throw new Error('Human-Atlas male profile build did not reach a terminal state within 420 seconds. Diagnostics: ' +
+      JSON.stringify({...diagnostics,requestFailures:requestFailures.slice(-10),pageErrors:errors.slice(-10),consoleErrors:consoleErrors.slice(-10)}) +
+      '; ' + (error?.message || error));
+  }
   const profileStatus = root.locator('[data-atlas-profile-status]');
   assert.equal(await profileStatus.getAttribute('data-state'),'complete',
     'The one-click male profile builder must finish with an explicit complete state: ' + await profileStatus.innerText());
   assert.match(await profileStatus.innerText(),/15\/15 Systeme/);
+  console.log('PASS Human-Atlas male profile build: all 15 pinned source systems reached complete.');
   assert.equal(await root.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15,
     'The profile progress bar must finish at all 15 source systems.');
   assert.equal(await profileBuildButton.isDisabled(),false,
@@ -1396,10 +1436,10 @@ try {
   // loadable but is not part of the default 17-group reference profile.
   const femaleBuildButton=root.locator('[data-human-atlas-build-female]');
   await femaleBuildButton.click();
-  await page.waitForFunction(() => {
-    const el=document.querySelector('.hdx-root [data-atlas-profile-status]');
+  await page.waitForFunction(rootElement => {
+    const el=rootElement?.querySelector('[data-atlas-profile-status]');
     return el&&['complete','failed','cancelled'].includes(el.dataset.state||'');
-  },null,{timeout:120000});
+  },profileRootHandle,{timeout:120000});
   const femaleProfileStatus=root.locator('[data-atlas-profile-status]');
   assert.equal(await femaleProfileStatus.getAttribute('data-state'),'complete',
     'The female reference base profile must complete without merging provenance groups: '+await femaleProfileStatus.innerText());
@@ -1782,7 +1822,7 @@ try {
   const femaleRigOption=selector.locator('option[value="'+femaleRigPath+'"]');
   assert.equal(await femaleRigOption.count(),1,
     'The local female full-body skin/rig reference must be selectable in the existing viewer.');
-  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(Referenz\)/);
+  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(separate Referenz; nicht mit den Einzelknochen registriert\)/);
   await selector.selectOption(femaleRigPath);
   await page.waitForFunction((expectedPath) => {
     const roots=document.querySelectorAll('.hdx-root');
@@ -1928,6 +1968,8 @@ try {
   await coldWindow.waitFor({state:'visible',timeout:20000});
   const coldRoot=coldWindow.locator('.hdx-root').last();
   await coldRoot.waitFor({state:'visible',timeout:20000});
+  const initialColdRootHandle=await coldRoot.elementHandle();
+  if(!initialColdRootHandle)throw new Error('The initial cold-start Anatomy profile root is missing.');
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
   try{
     // Wait on the actual mounted DOM subtree. Chromium can report the renderer canvas
@@ -1985,10 +2027,10 @@ try {
     }
   });
   await coldRoot.locator('[data-human-atlas-build-male]').click();
-  await coldPage.waitForFunction(() => {
-    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
+  await coldPage.waitForFunction(rootElement => {
+    const status=rootElement?.querySelector('[data-atlas-profile-status]');
     return status?.dataset.state==='running';
-  },null,{timeout:10000});
+  },initialColdRootHandle,{timeout:10000});
   const cancelDeadline=Date.now()+15000;
   while(!interceptedAtlasRequest&&Date.now()<cancelDeadline){
     await new Promise(resolve=>setTimeout(resolve,100));
@@ -1998,10 +2040,10 @@ try {
   const cancelProfileButton=coldRoot.locator('[data-human-atlas-cancel-profile]');
   await cancelProfileButton.waitFor({state:'visible',timeout:5000});
   await cancelProfileButton.click();
-  await coldPage.waitForFunction(() => {
-    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
+  await coldPage.waitForFunction(rootElement => {
+    const status=rootElement?.querySelector('[data-atlas-profile-status]');
     return status?.dataset.state==='cancelled';
-  },null,{timeout:15000});
+  },initialColdRootHandle,{timeout:15000});
   const cancelledProfileMessage=await coldRoot.locator('[data-atlas-profile-status]').innerText();
   assert.match(cancelledProfileMessage,/Profilaufbau abgebrochen/);
   assert.doesNotMatch(cancelledProfileMessage,/15\/15 Systeme/,
@@ -2053,21 +2095,43 @@ try {
   // resolves it in this multi-window cold-start sequence.
   const reopenedRootHandle=await reopenedRoot.elementHandle();
   if(!reopenedRootHandle)throw new Error('The reopened Anatomy app root is missing.');
+  const coldRootHandle=reopenedRootHandle;
   await coldPage.waitForFunction(root=>{
     const host=root&&root.querySelector('[data-anatomy-view]');
     return !!(root&&root.isConnected&&host&&host.isConnected&&host.querySelector('canvas'));
   },reopenedRootHandle,{timeout:30000});
   assert.equal(await reopenedRoot.evaluate(root=>!!root.querySelector('[data-anatomy-view] canvas')),true,
     'The reopened Anatomy viewer must contain its WebGL canvas before retrying the profile build.');
+  console.log('START cold-start Human-Atlas retry: 15 pinned systems / 2,234 meshes.');
   await reopenedRoot.locator('[data-human-atlas-build-male]').click();
-  await coldPage.waitForFunction(() => {
-    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
-    return status && ['complete','failed','cancelled'].includes(status.dataset.state||'');
-  },null,{timeout:420000});
+  try {
+    await coldPage.waitForFunction(rootElement => {
+      const status=rootElement?.querySelector('[data-atlas-profile-status]');
+      return status && ['complete','failed','cancelled'].includes(status.dataset.state||'');
+    },reopenedRootHandle,{timeout:420000});
+  } catch(error) {
+    const diagnostics=await coldRoot.evaluate(root=>{
+      const status=root.querySelector('[data-atlas-profile-status]');
+      const progress=root.querySelector('[data-atlas-profile-progress]');
+      return {
+        state:status?.dataset.state||null,
+        statusText:(status?.textContent||'').trim().slice(0,800),
+        progressValue:progress?.value??null,
+        progressMax:progress?.max??null,
+        layerCount:root.dataset.atlasLayerCount||null,
+        visibleLayerCount:root.dataset.atlasLayerVisibleCount||null,
+        sourceFrameKey:root.dataset.atlasSourceFrameKey||null
+      };
+    });
+    throw new Error('Cold-start Human-Atlas profile retry did not reach a terminal state within 420 seconds. Diagnostics: '+
+      JSON.stringify({...diagnostics,requestFailures:requestFailures.slice(-10),pageErrors:errors.slice(-10),consoleErrors:consoleErrors.slice(-10)})+
+      '; '+(error?.message||error));
+  }
   const coldProfileStatus=coldRoot.locator('[data-atlas-profile-status]');
   assert.equal(await coldProfileStatus.getAttribute('data-state'),'complete',
     'A cold-start retry must load all 15 male systems: '+await coldProfileStatus.innerText());
   assert.match(await coldProfileStatus.innerText(),/15\/15 Systeme/);
+  console.log('PASS cold-start Human-Atlas retry: all 15 pinned source systems reached complete.');
   assert.equal(await coldRoot.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15);
   assert.equal(await coldRoot.getAttribute('data-atlas-layer-count'),'15',
     'The cold-start profile must assemble all 15 source-system layers.');
@@ -2103,7 +2167,6 @@ try {
   // window and the dedicated single-model viewer are separate UI instances.
   // Read renderer workload from the exact viewer that received this profile,
   // not document.querySelector()'s first match.
-  const coldRootHandle=await coldRoot.elementHandle();
   if(!coldRootHandle)throw new Error('The active cold-start Anatomy viewer root is missing.');
   try{
     await coldPage.waitForFunction(root=>{

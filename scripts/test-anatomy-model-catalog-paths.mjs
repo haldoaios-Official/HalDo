@@ -38,8 +38,14 @@ assert.ok(catalog.includes("adult_male: Object.freeze({"),
   'Male bone reference profile must remain explicit and immutable');
 assert.ok(catalog.includes("adult_female: Object.freeze({"),
   'Female-adapted bone profile must remain explicit and immutable');
-assert.ok(catalog.includes("label: 'Weiblich bezeichnetes Knochenprofil (nicht unabhängig validiert)'"),
-  'The nested female asset folder must not be marketed as an independently validated specimen');
+assert.ok(catalog.includes("label: 'Weiblich bezeichnetes, visuell aus adult_male adaptiertes Knochenprofil (nicht unabhängig validiert)'"),
+  'The nested female asset folder must expose its male-derived visual-adaptation provenance and must not be marketed as independently validated');
+assert.ok(catalog.includes('59/179 Welt-Geometrien identisch und 120/179 durch gespeicherte Node-Transformationen verändert'),
+  'The female profile must disclose the decoded cross-profile world-geometry comparison.');
+assert.ok(catalog.includes('für 178/178 Dateien dieselbe lokale Vertex-Punktwolke'),
+  'The unavailable neonatal profile must disclose the adult-male-derived local geometry result.');
+assert.ok(catalog.includes('separate weibliche Rig-Körper bleibt unregistriert'),
+  'The separate female body rig must not be presented as registered to the local bone parts.');
 assert.ok(catalog.includes("root: null") && catalog.includes("status: 'not_provided'") && catalog.includes("available: false"),
   'Infant and neonatal profiles must not point at non-existing directories or appear available');
 assert.ok(catalog.includes('Unbekanntes HalDo-Anatomieprofil'),
@@ -74,6 +80,15 @@ for (const profile of ['models/adult_male', 'models/adult_male/adult_female']) {
 
 const indexHtml = read('index.html');
 const anatomyRuntime = read('HalDo/apps/anatomy/haldo-anatomy.js');
+assert.match(anatomyRuntime,/const modelPaths=\[\s*'models\/adult_male\/c1_atlas\.glb'/,
+  'The single-model viewer must start from the male reference bone, not an adapted female-named copy.');
+assert.ok(anatomyRuntime.includes("weiblich benanntes Einzelknochen-GLB · visuell aus adult_male adaptiert · nicht unabhängig validiert"),
+  'Female-named local bone options must disclose their male-derived visual-adaptation provenance.');
+assert.ok(anatomyRuntime.includes('Die Human-Atlas-Frauenreferenz ist davon getrennt.'),
+  'The separate Human Reference Atlas female edition must not be conflated with local adapted bones.');
+assert.ok(anatomyRuntime.includes('Weiblicher Körper · Haut & Rig (separate Referenz; nicht mit den Einzelknochen registriert)'),
+  'The separate female body rig must remain clearly labelled as unregistered.');
+
 const runtimeScript = '<script id="haldo-v151-stabilization-runtime" src="./HalDo/apps/anatomy/haldo-anatomy.js"></script>';
 assert.equal(indexHtml.split(runtimeScript).length - 1, 1, 'The main shell must load the extracted Anatomy runtime exactly once');
 assert.ok(!indexHtml.includes('H.Anatomy3D=(function(){'), 'The main shell must not contain a second inline Anatomy implementation');
