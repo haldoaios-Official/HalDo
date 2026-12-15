@@ -75,7 +75,11 @@ assert.ok(existsSync(new URL('female-base-mesh-base_female.glb', root)),
   'Missing root-level female body/skin rig reference: female-base-mesh-base_female.glb');
 assert.ok(anatomy.includes("const femaleBodyRigPath='female-base-mesh-base_female.glb';"),
   'The canonical viewer must expose the exact root-level female body/skin rig source path.');
-assert.ok(anatomy.includes('Weiblicher Körper · Haut & Rig (Referenz)'),
+assert.ok(anatomy.includes('weiblich benanntes Einzelknochen-GLB · visuell aus adult_male adaptiert · nicht unabhängig validiert'),
+  'The single-model selector must disclose that female-named local bones are visual adaptations of adult-male geometry.');
+assert.ok(anatomy.includes("'models/adult_male/c1_atlas.glb'"),
+  'The single-model selector must retain a male-reference default before the female-named adapted bones.');
+assert.ok(anatomy.includes('Weiblicher Körper · Haut & Rig (separate Referenz; nicht mit den Einzelknochen registriert)'),
   'The female rig preview must remain labelled as a separate reference, not a fully registered anatomy edition.');
 
 const legacyAnatomy = read('anatomie.html');
