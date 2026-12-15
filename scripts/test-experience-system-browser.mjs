@@ -623,6 +623,8 @@ try{
     'Side docking must fall back to the full-width mobile workspace on a narrow viewport.');
   pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an; eine Desktop-Seitenandockung wird responsiv deaktiviert.');
 
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
   await page.locator('#haldo-display-trigger').click();
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   await page.keyboard.press('Escape');
@@ -635,6 +637,8 @@ try{
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 
   // The real active settings window is H.MasterSettings ("HalDo Einstellungen Pro A–Z").
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
   await page.locator('#btn-settings').click();
   await page.waitForFunction(()=>
     [...document.querySelectorAll('#winLayer .win-pro')].some(w=>w.querySelectorAll('details.hdx-setting-group').length===26),
