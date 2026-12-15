@@ -2,9 +2,9 @@
 
 **Repository:** haldoaios-Official/HalDo  
 **Audited branch:** fix/anatomy-179-female-provenance-sync-20261215  
-**Audited commit:** 533977c40db3b4a1e5bbe6a64a9d0c3e13a48d76  
-**Workflow:** [Audit HalDo Anatomy GLB Assets — run 49644947837](https://github.com/haldoaios-Official/HalDo/actions/runs/49644947837)  
-**Artifact:** haldo-anatomy-glb-audit (artifact ID 16927289950)
+**Audited commit:** 222b8596cf0ad87c04ccd39dcf269ae439add2a3  
+**Workflow:** [Audit HalDo Anatomy GLB Assets — run 49649789466](https://github.com/haldoaios-Official/HalDo/actions/runs/49649789466)  
+**Artifact:** haldo-anatomy-glb-audit (artifact ID 16931801266)
 
 ## 1. Scope and method
 
