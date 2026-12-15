@@ -1163,7 +1163,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 265835
+      "size": 265834
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1056081
+      "size": 1056089
     },
     {
       "path": "init.js",
@@ -5979,7 +5979,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 181955
+      "size": 181947
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
