@@ -27,6 +27,23 @@ async function waitForServer() {
   throw new Error('Lokaler HalDo-Testserver wurde nicht erreichbar.');
 }
 
+async function dismissWelcome(page) {
+  const welcome = page.locator('#haldo-v161-welcome');
+  if (!await welcome.isVisible().catch(() => false)) return;
+  await welcome.evaluate(async element => {
+    const pending = element.getAnimations({ subtree: true }).filter(animation => {
+      const timing = animation.effect?.getTiming();
+      return animation.playState === 'running' && timing && timing.iterations !== Infinity;
+    });
+    await Promise.allSettled(pending.map(animation => animation.finished));
+  });
+  const button = welcome.locator('.h161-button').first();
+  await button.waitFor({ state: 'visible', timeout: 10000 });
+  // This is a handler test, not a pointer hit-test; avoid the animated hover target.
+  await button.evaluate(element => element.click());
+  await welcome.waitFor({ state: 'detached', timeout: 10000 });
+}
+
 try {
   await waitForServer();
   browser = await chromium.launch({
@@ -42,10 +59,7 @@ try {
   await page.waitForFunction(() => typeof window.HalDo?.Debugger?.open === 'function', null, { timeout: 120000 });
 
   // Dismiss the timed welcome overlay before testing the debugger's real controls.
-  const welcomeButton = page.locator('#haldo-v161-welcome .h161-button');
-  await welcomeButton.waitFor({ state: 'visible', timeout: 15000 });
-  await welcomeButton.click();
-  await page.locator('#haldo-v161-welcome').waitFor({ state: 'detached', timeout: 10000 });
+  await dismissWelcome(page);
 
   const originalConsoleError = await page.evaluate(() => {
     window.__haldoConsoleErrorBefore = console.error;
