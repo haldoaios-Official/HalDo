@@ -1240,7 +1240,7 @@
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "loaded-in-shell",
-      "size": 34285
+      "size": 40382
     },
     {
       "path": "HalDo/apps/jarvis/README.md",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1055612
+      "size": 1056095
     },
     {
       "path": "init.js",
@@ -6070,7 +6070,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 17725
+      "size": 19989
     },
     {
       "path": "scripts/test-avatar-model-inventory.mjs",
@@ -6196,7 +6196,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7606
+      "size": 10838
     },
     {
       "path": "scripts/test-legacy-cloud-safety-browser.mjs",
