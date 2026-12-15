@@ -50,7 +50,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 2852
+      "size": 2442
     },
     {
       "path": ".github/workflows/test-human3d-open-fail-closed.yml",
@@ -85,7 +85,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14605
+      "size": 14169
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
