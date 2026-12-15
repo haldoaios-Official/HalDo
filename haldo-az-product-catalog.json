@@ -272,7 +272,7 @@
         },
         {
           "id": "anatomy",
-          "name": "HalDo 3D Anatomie Pro Max Professionell",
+          "name": "Farbige Anatomie Pro Max Professionell",
           "registrationSource": "base-featured"
         }
       ],
@@ -1636,7 +1636,7 @@
       },
       {
         "id": "anatomy",
-        "declaredName": "HalDo 3D Anatomie Pro Max Professionell",
+        "declaredName": "Farbige Anatomie Pro Max Professionell",
         "source": "index.html featured"
       },
       {
