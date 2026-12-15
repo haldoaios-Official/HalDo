@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "58ad62caaf834c7cd0049a33e88b0b6942827bbf",
+    "commit": "1239d49c85d2c57152096d6cf238b5fa0fc38579",
     "ref": "main"
   },
   "fileCount": 975,
@@ -5916,7 +5916,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15122
+      "size": 33733
     },
     {
       "path": "scripts/audit-human-atlas-chunks.mjs",
