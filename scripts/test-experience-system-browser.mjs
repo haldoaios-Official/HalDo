@@ -90,6 +90,70 @@ try{
   await page.waitForTimeout(100);
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
 
+  const shellNavigation = await page.evaluate(() => {
+    const sidebar=document.getElementById('sidebar');
+    const topbar=document.getElementById('topbar');
+    const bottom=document.getElementById('bottombar');
+    const anatomy=sidebar?.querySelector('[data-haldo-pinned-app="anatomy"]');
+    const ids=['bb-chat','bb-ai','bb-cyborg','btn-theme','btn-wallpaper','btn-settings','haldo-living-trigger','haldo-display-trigger'];
+    return {
+      logoTag:document.getElementById('logo-btn')?.tagName,
+      logoExpanded:document.getElementById('logo-btn')?.getAttribute('aria-expanded'),
+      topActions:topbar?.querySelectorAll('.top-icon,#btn-theme,#btn-wallpaper,#btn-settings').length,
+      sidebarOwnsAllActions:ids.every(id=>sidebar?.contains(document.getElementById(id))),
+      duplicateActionIds:ids.filter(id=>document.querySelectorAll('#'+id).length!==1),
+      duplicateChatEntry:!!sidebar?.querySelector('[data-nav="chat"]'),
+      pinnedApps:[...sidebar?.querySelectorAll('[data-haldo-pinned-app]')||[]].map(node=>node.dataset.haldoPinnedApp),
+      anatomyCopy:anatomy?.querySelector('strong')?.textContent||'',
+      anatomyImage:anatomy?.querySelector('img[data-avatar-photo]')?.getAttribute('src')||'',
+      bottomChildren:bottom?.children.length,
+      bottomHeight:bottom?.getBoundingClientRect().height||0
+    };
+  });
+  assert.equal(shellNavigation.logoTag,'BUTTON','The left menu toggle must be a semantic keyboard-accessible button.');
+  assert.equal(shellNavigation.logoExpanded,'true','Desktop starts with the shared navigation visible.');
+  assert.equal(shellNavigation.topActions,0,'The upper bar retains only logo/menu and HalDo title.');
+  assert.equal(shellNavigation.sidebarOwnsAllActions,true,'All three assistants, system controls, Living Avatar and Display Studio are in the same left menu.');
+  assert.deepEqual(shellNavigation.duplicateActionIds,[],'Every shared control ID must appear exactly once.');
+  assert.equal(shellNavigation.duplicateChatEntry,false,'The Chat launcher must not be duplicated in the generic navigation list.');
+  assert.deepEqual(shellNavigation.pinnedApps,['arztbuch','anatomy']);
+  assert.match(shellNavigation.anatomyCopy,/Farbige Anatomie/);
+  assert.equal(shellNavigation.anatomyImage,'assets/avatars/personal/haldo-portrait.webp');
+  assert.equal(shellNavigation.bottomChildren,0,'The bottom bar must no longer contain duplicate assistant controls.');
+  assert.ok(shellNavigation.bottomHeight<=1,'The empty bottom bar must reserve no viewport height: '+JSON.stringify(shellNavigation));
+  const anatomyPortrait=page.locator('[data-haldo-pinned-app="anatomy"] img[data-avatar-photo]');
+  await anatomyPortrait.evaluate(image=>image.decode());
+  assert.equal(await anatomyPortrait.evaluate(image=>new URL(image.currentSrc).pathname),'/assets/avatars/personal/haldo-portrait.webp');
+  pass('Eine gemeinsame linke Navigation enthält Arztbuch, persönliches Farbige-Anatomie-Porträt, Chat/AI/Cyborg, Hintergrund, Design, Einstellungen, Living Avatar und Display Studio. Die obere und untere Systemleiste sind frei von doppelten Bedienelementen.');
+
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>window.innerWidth===390&&document.documentElement.clientWidth===390,null,{timeout:5000});
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='true',null,{timeout:3000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  await page.locator('#btn-settings').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false'&&
+    [...document.querySelectorAll('#winLayer .win-pro')].some(win=>win.querySelectorAll('details.hdx-setting-group').length===26),
+    null,{timeout:15000});
+  const mobileSettingsId=await page.evaluate(()=>
+    [...document.querySelectorAll('#winLayer .win-pro')]
+      .find(win=>win.querySelectorAll('details.hdx-setting-group').length===26)?.id||''
+  );
+  assert.ok(mobileSettingsId,'The Settings launcher must open its real settings window from the mobile sidebar.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),mobileSettingsId);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.waitForFunction(()=>window.innerWidth===1440&&document.documentElement.clientWidth===1440,null,{timeout:5000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  pass('Bei 390 px klappt die Navigation automatisch ein, lässt sich per Logo öffnen/schließen und zieht sich nach dem Öffnen der echten Einstellungen wieder zurück. Beim Wechsel zum Desktop lässt sie sich wieder sichtbar öffnen.');
+
   assert.equal(await page.locator('#haldo-display-trigger').count(),1);
   assert.equal(await page.locator('#haldo-living-trigger').count(),1);
   const portrait=page.locator('#haldo-living-trigger img');
@@ -563,7 +627,7 @@ try{
   await page.keyboard.press('Control+Shift+D');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   pass('Display Studio lässt sich per Escape schließen und mit Strg+Umschalt+D wieder öffnen.');
-  // Close the overlay before interacting with the top-bar Settings button.
+  // Close the overlay before interacting with the Settings control in the shared left sidebar.
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 

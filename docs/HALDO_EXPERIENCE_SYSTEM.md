@@ -4,6 +4,17 @@
 
 Das HalDo Experience System vereinheitlicht die visuelle Darstellung der Haupt-Shell und der tatsächlich aktiven Win-Pro-Fenster (`.win-pro`, `.win-header-pro`, `.win-body-pro`). Es ergänzt die bestehenden App- und Theme-Engines, statt parallel dazu ein zweites Fenstersystem oder ein zweites Farb-Theme-System aufzubauen. Die vorhandenen acht Resize-Griffe und das Minimierungs-Dock bleiben erhalten.
 
+## Gemeinsame linke Shell-Navigation
+
+Die Haupt-Shell besitzt eine einzige gemeinsame linke Navigationsleiste. Sie bündelt Home, Apps, die angehefteten Direktstarts für Arztbuch und Farbige Anatomie, Chat, AI und CYBORG sowie Design, Hintergrundauswahl und Einstellungen. Die vier Fotoansichten werden weiterhin aus der gemeinsamen PersonalPhotoLibrary bezogen; der Direktstart der Farbigen Anatomie zeigt das freigegebene persönliche Porträt. Es wird keine zweite App-Navigation oder parallele Foto-Bibliothek eingeführt.
+
+Die obere Kopfzeile bleibt auf das Pfauen-Logo als Menüschalter und den HalDo-Titel beschränkt. Living Avatar und Display & Design Studio werden über die gemeinsame linke Leiste geöffnet. Der untere Systembereich enthält keine Chat-/AI-/CYBORG-Duplikate mehr und hat null reservierte Höhe. Der vorhandene `bottombar`-Container bleibt aus Kompatibilitätsgründen vorhanden, ist aber leer.
+
+Auf Viewports bis einschließlich 600 px klappt die linke Leiste automatisch ein. Das Logo öffnet und schließt sie; nach dem Start eines Menüeintrags klappt sie auf dem Mobilgerät wieder ein, damit ein geöffnetes App-Fenster nicht verdeckt bleibt. Auf Desktop bleibt sie sichtbar und die gemeinsame Window-Engine startet App-Fenster rechts neben der tatsächlichen Leistenbreite.
+
+Diese OS-weite Navigation ist von den **Fenster-Bedienleisten innerhalb eines App-Fensters** getrennt. Die bestehenden linken/rechten Fenster-Rails, App-spezifischen Fenster-Overrides, acht Resize-Griffe, Drag-/Fokus-Verhalten und das Minimierungs-Dock bleiben unverändert.
+
+
 ## Bedienbare Layout-Stile
 
 Sieben komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
@@ -40,26 +51,27 @@ Die Gestaltung folgt adaptiven Seitennavigationsmustern: Apple empfiehlt konfigu
 
 ## Mehr nutzbare Bildschirmfläche
 
-Die Leisten können zwischen **Kompakt** und **Komfort** umgeschaltet werden. Kompakt verwendet 52 px für die obere Kernleiste und 58 px für die untere Kernleiste; die Safe-Area des Geräts wird zusätzlich berücksichtigt. Komfort verwendet 56 px und 66 px.
+Die obere Kernleiste verwendet 48 px zuzüglich der Geräte-Safe-Area. Die gemeinsame linke Navigationsleiste nimmt die Seitenfläche ein. Die untere Kernleiste ist entfernt; der leere Kompatibilitätscontainer reserviert null Pixel. Die Kompakt-/Komfort-Abstände steuern nicht mehr die Höhe einer unteren Leiste.
 
-Neue App-Fenster werden anhand der gemessenen Leistenpositionen und des sichtbaren Viewports positioniert. Auf Desktop-Bildschirmen wird zusätzlich die tatsächlich sichtbare linke Seitenleiste berücksichtigt: normale und maximierte Fenster bleiben rechts neben Navigation und angehefteten App-Starts. Ist die Seitenleiste eingeklappt, wird die freigegebene Breite wieder nutzbar. Auf schmalen Displays unter 680 px bleibt die Seitenleiste ein Overlay-Menü und App-Fenster behalten die bisherige Vollbreiten-Anpassung. Der Adapter arbeitet mit dem zuletzt im Hauptdokument gesetzten Win-Pro-Manager, nicht nur mit einer älteren `.window`-Variante. Die Standardgröße nutzt auf großen Displays einen großen Anteil der verfügbaren Höhe. Auf schmalen Displays werden Fenster auf die Arbeitsfläche zwischen oberer und unterer Leiste angepasst. Ein Maximieren-/Wiederherstellen-Knopf wird den bestehenden Fenstertitelleisten ergänzt.
+Neue App-Fenster werden anhand der gemessenen Leistenpositionen und des sichtbaren Viewports positioniert. Auf Desktop-Bildschirmen wird zusätzlich die tatsächlich sichtbare linke Seitenleiste berücksichtigt: normale und maximierte Fenster bleiben rechts neben Navigation und angehefteten App-Starts. Ist die Seitenleiste eingeklappt, wird die freigegebene Breite wieder nutzbar. Auf schmalen Displays unter 680 px bleibt die Seitenleiste ein Overlay-Menü und App-Fenster behalten die bisherige Vollbreiten-Anpassung. Der Adapter arbeitet mit dem zuletzt im Hauptdokument gesetzten Win-Pro-Manager, nicht nur mit einer älteren `.window`-Variante. Die Standardgröße nutzt auf großen Displays einen großen Anteil der verfügbaren Höhe. Auf schmalen Displays werden Fenster auf die Arbeitsfläche unterhalb der oberen Kopfzeile angepasst; eine untere Systemleiste belegt keine Fläche. Ein Maximieren-/Wiederherstellen-Knopf wird den bestehenden Fenstertitelleisten ergänzt.
 
 ## Living Companion
 
-Die obere Leiste erhält einen direkten Einstieg mit dem Originalporträt `logo.png`. Der Knopf öffnet die vorhandene `HalDo.LivingAvatar`-Engine. Im Display Studio sind die vorhandenen Rollen HalDo AI, HalDo KI, Jarvis, Cyborg, Roboter und Hologramm als Schnellzugriffe aufgeführt.
+Die linke gemeinsame Navigationsleiste enthält den direkten Einstieg zur vorhandenen `HalDo.LivingAvatar`-Engine mit der gemeinsamen persönlichen Foto-Bibliothek. Im Display Studio sind die vorhandenen Rollen HalDo AI, HalDo KI, Jarvis, Cyborg, Roboter und Hologramm als Schnellzugriffe aufgeführt.
 
 Das originale Foto wird nicht überschrieben oder durch ein künstlich neu erzeugtes Gesicht ersetzt. Die bestehende Foto-Avatar-Oberfläche und die gemeinsame Voice-Hub-Anbindung bleiben zuständig für Avatar-Interaktion und Sprache. Eine vollständige 3D-Gesichtsanimation oder echte Lippen-Synchronisation wird durch dieses Layout-Modul nicht behauptet oder vorgetäuscht.
 
 ## Bedienung
 
-- Magisches Zauberstab-Symbol oben: Display & Design Studio öffnen.
+- Das Magische-Zauberstab-Symbol in der linken Systemleiste öffnet Display & Design Studio.
+- Das Pfauen-Logo in der oberen Kopfzeile öffnet oder schließt die linke Navigation.
 - `Ctrl+Shift+D` / `Strg+Umschalt+D`: Display Studio öffnen.
 - `Escape`: Display Studio schließen.
 - Die Stil-, Leisten- und Fensterwahl wird lokal im Browser gespeichert, sofern Browser-Speicher verfügbar ist.
 
 ## Nachweis
 
-`scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die sieben Stilumschaltungen, die messbare Leistenhöhe, das Speichern der Auswahl, das Positionieren und Maximieren von Fenstern rechts neben der sichtbaren Desktop-Seitenleiste, die Nutzung des Originalporträts sowie das Layout bei 390 px Viewportbreite. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
+`scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die sieben Stilumschaltungen, die messbare Leistenhöhe, die gemeinsame linke Navigation, das einmalige Vorhandensein aller sechs Systemaktionen plus Living Avatar/Display Studio, den persönlichen Anatomie-Direktstart, den leeren Null-Höhen-Bottom-Bar, das automatische Ein-/Ausklappen bei 390 px sowie das Positionieren und Maximieren von Fenstern rechts neben der sichtbaren Desktop-Seitenleiste. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
 
 
 ## Individuelle Darstellung pro App
