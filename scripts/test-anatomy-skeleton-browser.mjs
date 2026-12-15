@@ -50,8 +50,11 @@ try{
 
  const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
  await pinned.waitFor({state:'visible',timeout:10000});
- assert.match(await pinned.innerText(),/179 GLB-Teile/,
-  'The fixed main-sidebar launch must announce the assembled bone catalog.');
+ const pinnedLabel=await pinned.innerText();
+ assert.match(pinnedLabel,/Farbige Anatomie Pro Max Professionell/,
+  'The fixed main-sidebar launch must use the requested colorful-anatomy product name.');
+ assert.match(pinnedLabel,/Persönliches Porträt · 3D-Referenzen/,
+  'The fixed main-sidebar launch must describe the personal portrait and 3D references without claiming the navigation label is the model catalog.');
  await pinned.click();
  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
  await appWelcome.waitFor({state:'visible',timeout:10000});
