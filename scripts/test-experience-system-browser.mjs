@@ -744,10 +744,10 @@ try{
     ezidi:'portrait'
   });
   const photoProbeId=await page.evaluate(()=>{
-    const id=window.HalDo.Win.open('App Photo Routing Probe','<div>Photo route check</div>',{w:520,h:420});
-    const win=document.getElementById(id);
-    if(!win)throw new Error('Photo routing probe window was not created.');
-    win.dataset.haldoAppId='arztbuch';
+    const app=window.HalDo.Registry.featured.find(entry=>entry&&entry.id==='arztbuch');
+    if(!app||!app.n)throw new Error('Canonical Arztbuch registry entry is missing.');
+    const id=window.HalDo.Win.open(app.n,'<div>Photo route check</div>',{w:520,h:420});
+    if(!document.getElementById(id))throw new Error('Photo routing probe window was not created.');
     return id;
   });
   const photoProbe=page.locator('#'+photoProbeId);
