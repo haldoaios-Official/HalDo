@@ -15,6 +15,7 @@ Dieser Ordner ist der kanonische Ablageort für eigenständige HalDo-App-Module.
 | HalDo Shared Device Hub | `apps/device-hub/` | Gemeinsame, capability-gated Modul-/Adapterregistrierung und read-only Jarvis-/Voice-Kontext |
 | HalDo Car K.I.T.T. AI Pro Max | `apps/car-kitt/` | Eigenständige Fahrzeugprofile und lokale Wartungshistorie; Live-Telemetrie bleibt native-adapterabhängig |
 | HalDo Überwachungskamera AI Pro Max | `apps/security-camera-ai-pro/` | Eigenständige autorisierte Kamera-Metadatenverwaltung; Live-Streams benötigen ein gesichertes Gateway |
+| HalDo Êzîdî Pro Max Professional | `apps/ezidi/haldo-ezidi-pro-max.js` | Eigenständige Quellen-/Kultur-App; behält die bestehende Registry-ID `ezidi` |
 
 ## Regeln für weitere Migrationen
 

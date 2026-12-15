@@ -1098,3 +1098,28 @@ Eine App ist über gemeinsame Schnittstellen verbunden, aber nur ihre tatsächli
 ### Wahrheitsregel
 
 Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-Funktion aktiv. Eine App wird erst nach Codeintegration, echter Browser-/Providerprüfung, Fehler- und Sicherheitstest, Nachweis in der Registry und Acceptance Gate hochgestuft.
+
+
+---
+
+## HalDo Êzîdî Pro Max Professional – erste integrierte Wissensfassung (15.12.2026)
+
+**Kanonische App-ID:** `ezidi` – die bestehende App wird erweitert; keine zweite Registry-ID.  
+**Modul:** `HalDo/apps/ezidi/haldo-ezidi-pro-max.js`  
+**Tastatur:** separates Werkzeug unter `HalDo/apps/keyboard-pro/keyboard-studio-pro.js`.
+
+### Bereits integrierte Grundlage
+- Sechs Fachbereiche: Glaube, Geschichte, Sprache, Regionen, Feste und Bücher.
+- Ein gemeinsamer A–Z-Korpus mit 26 Themenartikeln. Die erste Fassung ordnet Artikel mehreren Fachbereichen zu; sie ist ausdrücklich noch keine vollständige 26-Artikel-Abdeckung in jedem Fachbereich.
+- Vorhandener Wortschatz mit 86 Wörtern/Phrasen bleibt über die bisherige App-Kompatibilität erhalten.
+- Êzîdî-Schrift: 42 reguläre Unicode-Buchstaben, zwei historische Buchstaben, zwei kombinierende Zeichen und ein Trennzeichen.
+- Quellenbibliothek mit elf ausgewiesenen Unicode-, Fachliteratur- und institutionellen Quellen; Überlieferung, wissenschaftlicher Befund und offene Fragen werden redaktionell getrennt.
+- Lokale Wissenssuche, HalDo Assistant Core / Voice Hub-Adapter und appbezogene Vorlese-/Sprachschnittstellen.
+- HalDo-Emblem und drei Flaggenvarianten sind als eigene Entwürfe gekennzeichnet, nicht als offiziell verabschiedete Gemeinschaftszeichen.
+
+### Verbindliche offene Abnahme
+- Alle sechs Fachbereiche benötigen eine eigene, vollständige A–Z-Erweiterung mit ausführlichen, fachlich belegten Artikeln.
+- Religiöse Aussagen und regionale Varianten benötigen zusätzliche fachkundige Prüfung und Quellenabgleich.
+- Reale Mikrofon-/Lautsprecherprüfung sowie iOS/Safari-, Android- und Huawei-Geräteprüfungen stehen aus.
+- Die Tastatur ist eine In-App-Eingabehilfe und ersetzt keine systemweite Windows-/iOS-/Android-Tastatur.
+- Die App wird erst nach frischem Chromium-/CI-Lauf auf dem aktuellen `main` und dokumentierter Inhaltsprüfung als abgenommen geführt.
