@@ -56,7 +56,32 @@ After the full stored node hierarchy is applied:
 
 The result is consistent with adult-male-derived bone geometry scaled through node transforms. It is not evidence of independently modeled or age-validated neonatal/infant bone morphology.
 
-## 3. Transform and source-frame cautions
+## 3. Source-local normal/winding diagnostic (CI audit)
+
+The same GLB geometry audit also compared each triangle's geometric face normal from POSITION winding with the average of its three vertex NORMAL attributes. This diagnostic is deliberately source-local: it does not apply parent/child node transforms, inverse-transpose normal transforms or negative-determinant world-space parity.
+
+| Metric | Result |
+|---|---:|
+| Decoded model files | 536/536 |
+| Triangle primitives with NORMAL data | 539/539 |
+| Triangles checked | 1,027,767 |
+| Face-winding / vertex-normal agreements | 1,027,491 |
+| Negative-dot-product disagreements | 177 |
+| Ambiguous near-zero comparisons | 99 |
+| Degenerate triangles | 0 |
+| Invalid triangle indices | 0 |
+| Missing NORMAL attributes | 0 |
+| Non-unit vertex normals | 0 |
+
+The 177 negative-dot-product flags occur in **96 GLB files**, representing **32 unique bone filenames repeated across the adult-male, female-named and baby-directory asset families**. The mismatch counts are identical for the same-named copies in all three families: **59 flagged triangles per family**. The affected filenames are:
+
+`c3`, `c6`, `l2`, `l3`, `l4`, `left_clavicle`, `left_femur`, `left_humerus`, `left_metacarpal_5`, `left_radius`, `left_rib_2`, `left_rib_3`, `left_rib_4`, `mandible`, `right_clavicle`, `right_femur`, `right_humerus`, `right_metacarpal_5`, `right_radius`, `right_rib_2`, `right_rib_3`, `right_rib_4`, `sacrum`, `skull`, `sternum`, `t1`, `t10`, `t12`, `t3`, `t4`, `t6`, `t9`.
+
+The exact repetition across all three same-name profile copies is consistent with inherited source-mesh diagnostics rather than a female- or baby-specific alteration. It is not proof of the underlying cause: winding/normal interpolation, duplicated seam vertices, source conversion, and reflected node transforms still need targeted inspection. The GLB audit also found 225 mesh files with a negative-determinant mesh-node transform; this separate transform-parity finding is not applied to the source-local normal comparison above.
+
+**Release handling:** these 177 flags are review items, not 177 automatically proven corrupt faces. No face indices, normals, vertex buffers or source transforms were modified. Do not flip triangle winding or regenerate normals automatically. Review the exact triangles together with their mesh nodes, transform determinants and rendered world-space orientation before deciding on a repair.
+
+## 4. Transform and source-frame cautions
 
 The world-space calculation includes the complete active glTF node ancestry. For the matched female-named and baby-directory assets, the audit found axis-aligned scale transforms and no off-diagonal rotation terms in the audited mesh-node world matrices. One skull file in each compared profile also carries a nonzero translation:
 
@@ -68,7 +93,7 @@ The world-space calculation includes the complete active glTF node ancestry. For
 
 The separate rigged female body female-base-mesh-base_female.glb was not merged into these comparisons and remains unregistered to the individual bone files.
 
-## 4. Release interpretation
+## 5. Release interpretation
 
 The evidence requires these boundaries to remain in the HalDo profile catalogue:
 
