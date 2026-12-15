@@ -34,7 +34,7 @@ jobs:
         run: node scripts/audit-anatomy-geometry.mjs > anatomy-geometry-audit.json
       - name: Upload complete anatomy audit reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: haldo-anatomy-glb-audit
           path: |
