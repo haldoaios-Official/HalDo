@@ -505,16 +505,32 @@ const catalogCoverage = catalogIds.map(id => ({
   exactFilenameMatch: (assetsByBasename.get(id) || []).length > 0,
   internalIdMatch: (assetsByBasename.get(id) || []).some(file => file.internalIdPresent)
 }));
-const indexSource = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
-const viewerArrayMatch = indexSource.match(/H\.Anatomy3D=\(function\(\)\{\s*const modelPaths=\[([\s\S]*?)\];/);
-const viewerModelPaths = viewerArrayMatch
-  ? [...viewerArrayMatch[1].matchAll(/['"]([^'"]+\.glb)['"]/g)].map(match => match[1])
-  : [];
-const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\.glb$/i, '')))];
-const viewerPathChecks = viewerModelPaths.map(modelPath => ({
+// The single-model selector lives in the extracted canonical Anatomy runtime,
+// not in index.html. Resolve the real configured paths there so this audit does
+// not silently report zero after the runtime is moved out of the main shell.
+const anatomyRuntimeSource = await fs.readFile(path.join(ROOT, 'HalDo/apps/anatomy/haldo-anatomy.js'), 'utf8');
+const viewerArrayMatch = anatomyRuntimeSource.match(
+  /H\\.Anatomy3D=\\(function\\(\\)\\{\\s*const\\s+femaleBodyRigPath\\s*=\\s*['"]([^'"]+\\.glb)['"];\\s*const\\s+modelPaths\\s*=\\[([\\s\\S]*?)\\];/
+);
+if (!viewerArrayMatch) {
+  throw new Error('Could not locate the canonical Anatomy single-model path list in HalDo/apps/anatomy/haldo-anatomy.js.');
+}
+const femaleBodyRigPath = viewerArrayMatch[1];
+const modelPathsSource = viewerArrayMatch[2];
+const viewerModelPaths = [...modelPathsSource.matchAll(/['"]([^'"]+\\.glb)['"]/g)].map(match => match[1]);
+if (!modelPathsSource.includes('femaleBodyRigPath')) {
+  throw new Error('The canonical Anatomy model path list no longer includes its separately labelled female rig reference.');
+}
+viewerModelPaths.push(femaleBodyRigPath);
+if (new Set(viewerModelPaths).size !== viewerModelPaths.length) {
+  throw new Error('The canonical Anatomy single-model path list contains duplicate GLB paths.');
+}
+const viewerUniqueIds = [...new Set(viewerModelPaths.map(modelPath => path.basename(modelPath).replace(/\\.glb$/i, '')))];
+const viewerPathChecks = await Promise.all(viewerModelPaths.map(async modelPath => ({
   path: modelPath,
-  exists: inspected.has(path.resolve(ROOT, modelPath))
-}));
+  exists: await exists(modelPath),
+  geometryDecoded: inspected.has(path.resolve(ROOT, modelPath))
+})));
 async function exists(relativePath) {
   try { await fs.access(path.join(ROOT, relativePath)); return true; }
   catch { return false; }
@@ -727,6 +743,7 @@ const report = {
   viewerConfiguredModelPaths: viewerModelPaths.length,
   viewerUniqueBoneIds: viewerUniqueIds.length,
   viewerPathsPresent: viewerPathChecks.filter(item => item.exists).length,
+  viewerPathsDecodedUnderModels: viewerPathChecks.filter(item => item.geometryDecoded).length,
   viewerPathsMissing: viewerPathChecks.filter(item => !item.exists),
   modelInfrastructure,
   catalogBoneIds: catalogIds.length,
