@@ -1044,7 +1044,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 14045
+      "size": 17587
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_SOURCE_COVERAGE_2026-12-05.md",
@@ -5916,7 +5916,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 15122
+      "size": 18461
     },
     {
       "path": "scripts/audit-human-atlas-chunks.mjs",
@@ -6021,7 +6021,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9667
+      "size": 12277
     },
     {
       "path": "scripts/test-anatomy-landmark-export-validator.mjs",
