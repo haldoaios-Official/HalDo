@@ -7408,6 +7408,7 @@
     "nonUnitNormals": 0,
     "negativeDeterminantMeshNodes": 225,
     "filesWithNegativeDeterminantMeshNodes": 225,
-    "interpretation": "A negative local face-winding/vertex-NORMAL dot-product is a targeted review flag. The same 32 basenames and exact per-file mismatch counts occur in all three profile families. This pattern is consistent with inherited source-mesh diagnostics, not a profile-specific repair. No source geometry or normals were changed. Do not flip faces or regenerate normals automatically; inspect source triangles, normal interpolation, mesh handedness and world-transform parity first."
+    "interpretation": "A negative local face-winding/vertex-NORMAL dot-product is a targeted review flag. The same 32 basenames and exact per-file mismatch counts occur in all three profile families. This pattern is consistent with inherited source-mesh diagnostics, not a profile-specific repair. No source geometry or normals were changed. Do not flip faces or regenerate normals automatically; inspect source triangles, normal interpolation, mesh handedness and world-transform parity first.",
+    "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md"
   }
 }
