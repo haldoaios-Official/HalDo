@@ -20,9 +20,9 @@ export const PROFILE_CATALOG = Object.freeze({
     scope: 'bones_only',
     units: 'not_verified',
     coordinateFrame: 'profile_specific_source_body_coordinates',
-    provenance: 'three inspected samples (left_coxal, right_femur, left_clavicle) declare Blender visual adaptations from adult_male; sample-only finding',
+    provenance: 'All 179/179 direct GLB 2.0 JSON files declare Blender visual adaptations from adult_male; see models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md',
     validation: 'not_independently_validated',
-    note: '179 gleichnamige GLB-Teile vorhanden. Drei geprüfte Stichproben (left_coxal, right_femur, left_clavicle) dokumentieren Blender-Exporte mit profileId adult_female, adapted_from adult_male und visueller Proportionsanpassung; diese Beobachtung wird ausdrücklich nicht auf alle Dateien verallgemeinert. Keine unabhängige weibliche Stichprobe oder validierte Morphometrie.'
+    note: '179 gleichnamige GLB-Teile vorhanden. Alle 179/179 direkten GLB-2.0-JSON-Dateien wurden einzeln geprüft und deklarieren Blender-Exporte mit profileId adult_female, adapted_from adult_male, visueller Proportionsanpassung und einem eingebetteten CC BY-SA 4.0-Metadatenanspruch; siehe models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md. Dies belegt die dateiweise Herkunft als visuelle Ableitung, keine unabhängige weibliche Morphometrie oder klinisch validierte Anatomie. Die Mesh-Geometrie ist noch nicht vollständig dekodiert und verglichen; der separate weibliche Rig-Körper bleibt unregistriert.'
   }),
   infant: Object.freeze({
     label: 'Säuglingsprofil (keine bestätigten Assets vorhanden)',
