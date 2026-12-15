@@ -13,7 +13,7 @@
       "name": "Chat",
       "sourceFile": "index.html",
       "sourceMarker": "HalDo.Chat = (() => {\n  const responses = {",
-      "sourceLine": 1239,
+      "sourceLine": 1244,
       "classification": "rule-based-chat-prototype",
       "launcher": "vorhandener inline Chat-Handler; Registry-ID fehlt",
       "finding": "Der frühe Inline-Chat verwendet feste Schlüsselwort-Antworten und Browser-Sprachfunktionen. Ein einfacher Rechenausdruck wird über den vorhandenen HalDo.SafeMath-Parser verarbeitet; in diesem Handler wird kein eval() verwendet. Ein echter KI-Provider-/Backend-Aufruf, zuverlässiger Gesprächskontext und persistenter Verlauf sind hier nicht nachgewiesen.",
