@@ -6742,7 +6742,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8755
+      "size": 9363
     },
     {
       "path": "scripts/test-calendar-three-zone-browser.mjs",
