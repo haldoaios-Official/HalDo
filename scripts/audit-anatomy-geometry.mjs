@@ -636,6 +636,49 @@ const normalAuditSummary = {
     nonUnitNormals: item.nonUnitNormals
   }))
 };
+const windingRecords = normalAuditRecords.filter(item => item.checked && item.windingNormalDisagreement);
+const windingRecordsByProfile = new Map();
+for (const item of windingRecords) {
+  const profile = profileForPath(item.path);
+  if (!profile) continue;
+  const entry = windingRecordsByProfile.get(profile) || { paths: new Set(), basenames: new Map(), disagreements: 0 };
+  entry.paths.add(item.path);
+  const basename = path.basename(item.path);
+  entry.basenames.set(basename, (entry.basenames.get(basename) || 0) + 1);
+  entry.disagreements += item.windingNormalDisagreement;
+  windingRecordsByProfile.set(profile, entry);
+}
+const windingProfileSummary = Object.fromEntries([...windingRecordsByProfile.entries()].map(([profile, item]) => [
+  profile,
+  {
+    affectedFiles: item.paths.size,
+    affectedBasenames: item.basenames.size,
+    disagreementTriangles: item.disagreements
+  }
+]));
+const windingBasenameCounts = new Map();
+for (const [profile, item] of windingRecordsByProfile) {
+  for (const [basename, count] of item.basenames) {
+    const row = windingBasenameCounts.get(basename) || {};
+    row[profile] = count;
+    windingBasenameCounts.set(basename, row);
+  }
+}
+const windingAffectedBasenames = [...windingBasenameCounts.keys()].sort();
+const mirroredCopiesMatchWindingCounts = windingAffectedBasenames.every(basename => {
+  const counts = windingBasenameCounts.get(basename);
+  return ['adult_male_reference', 'adult_female_named_folder', 'baby_named_directory']
+    .every(profile => Number.isInteger(counts?.[profile])) &&
+    new Set(['adult_male_reference', 'adult_female_named_folder', 'baby_named_directory']
+      .map(profile => counts[profile])).size === 1;
+});
+normalAuditSummary.filesWithWindingNormalDisagreement = new Set(windingRecords.map(item => item.path)).size;
+normalAuditSummary.uniqueWindingNormalDisagreementBasenames = windingAffectedBasenames.length;
+normalAuditSummary.windingNormalDisagreementsByProfile = windingProfileSummary;
+normalAuditSummary.windingNormalDisagreementBasenames = windingAffectedBasenames;
+normalAuditSummary.identicalWindingDisagreementCountsAcrossProfileCopies = mirroredCopiesMatchWindingCounts;
+normalAuditSummary.scope = 'Source-local TRIANGLES winding versus the average of each triangle vertices NORMAL attributes. Parent/child node transforms and world-space determinant parity are not applied to this diagnostic. A negative dot product is a review flag, not an automatic mesh repair instruction.';
+
 const report = {
   generatedAt: new Date().toISOString(),
   method: 'Draco-decoded POSITION geometry is compared in local coordinates and after composing every active glTF parent/child node transform into world coordinates. Vertex and triangle-position signatures are winding/order independent at 1e-6 coordinate rounding. Bounds and world matrices are retained per file. This is geometric source comparison, not anatomical validation or a cross-profile registration.',
