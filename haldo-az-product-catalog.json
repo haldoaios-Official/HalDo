@@ -2518,12 +2518,12 @@
       "Human Reference Atlas female source groups, male-derived borrowed bones and separate female donor-muscle groups must retain their distinct provenance and source-coordinate frames."
     ],
     "status": "partial; local female-named and baby GLBs are adult-male-derived geometry; no full-body, age-appropriate pediatric or cross-profile anatomical registration certification",
-    "auditedCommit": "222b8596cf0ad87c04ccd39dcf269ae439add2a3",
+    "auditedCommit": "fd8e4a63ef48a16632b072c0794f30b1c631126e",
     "auditRef": "fix/anatomy-179-female-provenance-sync-20261215",
     "workflow": {
       "name": "Audit HalDo Anatomy GLB Assets",
-      "runId": 49649789466,
-      "artifactId": 16931801266,
+      "runId": 49651332356,
+      "artifactId": 16930179502,
       "result": "success",
       "decodedModelFiles": 536,
       "decodeErrors": 0,
@@ -2531,8 +2531,8 @@
     },
     "geometryComparisonReport": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
     "normalWindingAudit": {
-      "workflowRunId": 49649789466,
-      "artifactId": 16931801266,
+      "workflowRunId": 49651332356,
+      "artifactId": 16930179502,
       "modelFilesDecoded": 536,
       "trianglePrimitives": 539,
       "triangles": 1027767,
@@ -2563,8 +2563,9 @@
       "automaticRepairApplied": false,
       "evidenceFile": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
       "interpretation": "177 local face-winding/vertex-NORMAL disagreements are repeated across 32 same-named assets in all three profile families. They are diagnostic review flags, not automatic proof of corrupt bone geometry. No source mesh or normals were changed.",
-      "auditedCommit": "222b8596cf0ad87c04ccd39dcf269ae439add2a3"
-    }
+      "auditedCommit": "fd8e4a63ef48a16632b072c0794f30b1c631126e"
+    },
+    "auditedAt": "2026-12-15T21:26:18Z"
   },
   "lastUserRequirementUpdated": "2026-12-10",
   "recentUserRequirements": [
