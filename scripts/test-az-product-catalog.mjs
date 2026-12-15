@@ -9,7 +9,9 @@ assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
 const anatomyAudit=catalog.anatomyProfileAudit;
-assert.equal(anatomyAudit.auditedCommit,'533977c40db3b4a1e5bbe6a64a9d0c3e13a48d76');
+assert.equal(anatomyAudit.auditedCommit,'222b8596cf0ad87c04ccd39dcf269ae439add2a3');
+assert.equal(anatomyAudit.workflow.runId,49649789466);
+assert.equal(anatomyAudit.workflow.artifactId,16931801266);
 assert.equal(anatomyAudit.auditRef,'fix/anatomy-179-female-provenance-sync-20261215');
 assert.equal(anatomyAudit.inventory.femaleNamedMetadataInspected,179);
 assert.equal(anatomyAudit.inventory.babyDirectoryGeometryCompared,178);
@@ -63,6 +65,9 @@ assert.equal(normalAudit.sourceLocalOnly,true);
 assert.equal(normalAudit.worldTransformParityApplied,false);
 assert.equal(normalAudit.identicalMismatchCountsAcrossProfileCopies,true);
 assert.equal(normalAudit.automaticRepairApplied,false);
+assert.equal(normalAudit.auditedCommit,'222b8596cf0ad87c04ccd39dcf269ae439add2a3');
+assert.equal(normalAudit.workflowRunId,49649789466);
+assert.equal(normalAudit.artifactId,16931801266);
 assert.ok(fs.existsSync(path.join(root,normalAudit.evidenceFile)));
 
 
