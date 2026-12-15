@@ -1776,11 +1776,13 @@ HalDo.Nav = (() => {
       sidebar.classList.add('collapsed');
       syncSidebarExpanded();
     };
+    // Capture before the existing Chat/AI/Cyborg target handlers, which may
+    // stop propagation after launching their canonical destinations.
     sidebar.addEventListener('click', event => {
       if (!event.target || typeof event.target.closest !== 'function') return;
       const launcher = event.target.closest('.side-item, .hdx-sidebar-action, #topbar-actions button');
       if (launcher) collapseSidebarAfterMobileAction();
-    });
+    }, true);
     logoButton.addEventListener('click', () => {
       sidebar.classList.toggle('collapsed');
       syncSidebarExpanded();

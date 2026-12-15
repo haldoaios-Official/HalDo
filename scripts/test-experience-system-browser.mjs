@@ -151,6 +151,24 @@ try{
   );
   assert.ok(mobileSettingsId,'The Settings launcher must open its real settings window from the mobile sidebar.');
   await page.evaluate(id=>window.HalDo.Win.close(id),mobileSettingsId);
+
+  // The legacy Chat/AI/Cyborg buttons have target-level capture handlers that stop
+  // bubbling. The shared menu must still collapse before those handlers run.
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  await page.locator('#bb-chat').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false'&&
+    [...document.querySelectorAll('#winLayer .window,#winLayer .win-pro')].some(win=>win.querySelector('.hdx-chat-shell')),
+    null,{timeout:10000});
+  const mobileChatWindowId=await page.evaluate(()=>
+    [...document.querySelectorAll('#winLayer .window,#winLayer .win-pro')]
+      .find(win=>win.querySelector('.hdx-chat-shell'))?.id||''
+  );
+  assert.ok(mobileChatWindowId,'The Chat button in the left menu must open canonical Chat Pro on a phone.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),mobileChatWindowId);
+  pass('Chat/AI/CYBORG-Aktionen schließen die mobile linke Navigation auch bei bestehenden Capture-Handlern zuverlässig.');
+
   await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>window.innerWidth===1440&&document.documentElement.clientWidth===1440,null,{timeout:5000});
   await page.locator('#logo-btn').click();
