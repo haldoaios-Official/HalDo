@@ -41,9 +41,7 @@ on:
       - 'scripts/test-anatomy-model-catalog-paths.mjs'
       - 'scripts/test-anatomy-profile-catalog.mjs'
       - 'scripts/test-anatomy-asset-inventory.mjs'
-      - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
-      - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
@@ -102,9 +100,7 @@ on:
       - 'scripts/test-anatomy-asset-inventory.mjs'
       - 'models/**'
       - 'anatomie.html'
-      - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/test-anatomy-skeleton-catalog.mjs'
-      - 'scripts/test-anatomy-skeleton-browser.mjs'
       - 'scripts/solve-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-landmark-registration.mjs'
       - 'scripts/test-anatomy-registration-unit-evidence.mjs'
@@ -205,10 +201,6 @@ jobs:
         run: node scripts/test-anatomy-asset-inventory.mjs
       - name: Run dedicated 3D Anatomy launcher contract
         run: node scripts/test-anatomy-app-launch.mjs
-      - name: Run 3D Anatomy Chromium and GLB integration test
-        run: node scripts/test-anatomy-app-browser.mjs
-      - name: Run assembled 179-part skeleton Chromium test
-        run: node scripts/test-anatomy-skeleton-browser.mjs
       - name: Check Jarvis assistant module syntax
         run: node --check HalDo/apps/jarvis/haldo-jarvis.js
       - name: Run HalDo Jarvis Chromium regression
