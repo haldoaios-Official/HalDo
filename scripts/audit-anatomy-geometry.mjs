@@ -297,9 +297,9 @@ const babyProfileCopyDetails = [...profileCopiesByBasename.entries()]
       babyGeometrySetSha256: baby.geometrySetSha256,
       adultMaleGeometrySetSha256: male?.geometrySetSha256 || null,
       adultFemaleNamedGeometrySetSha256: female?.geometrySetSha256 || null,
-      exactMatchToAdultMale: !!male && baby.geometrySetSha256 === male.geometrySetSha256,
-      exactMatchToAdultFemaleNamed: !!female && baby.geometrySetSha256 === female.geometrySetSha256,
-      exactMatchAcrossAllThreeProfiles: !!male && !!female &&
+      sameLocalPositionVertexSetAsAdultMale: !!male && baby.geometrySetSha256 === male.geometrySetSha256,
+      sameLocalPositionVertexSetAsAdultFemaleNamed: !!female && baby.geometrySetSha256 === female.geometrySetSha256,
+      sameLocalPositionVertexSetAcrossAllThreeProfiles: !!male && !!female &&
         baby.geometrySetSha256 === male.geometrySetSha256 &&
         baby.geometrySetSha256 === female.geometrySetSha256
     };
@@ -309,10 +309,10 @@ const babyProfileCopyAudit = {
   babyFilesFound: babyProfileCopyDetails.length,
   babyFilesWithAdultMaleCounterpart: babyProfileCopyDetails.filter(item => item.adultMalePath).length,
   babyFilesWithAdultFemaleNamedCounterpart: babyProfileCopyDetails.filter(item => item.adultFemaleNamedPath).length,
-  babyFilesExactToAdultMale: babyProfileCopyDetails.filter(item => item.exactMatchToAdultMale).length,
-  babyFilesExactToAdultFemaleNamed: babyProfileCopyDetails.filter(item => item.exactMatchToAdultFemaleNamed).length,
-  babyFilesExactAcrossAllThreeProfiles: babyProfileCopyDetails.filter(item => item.exactMatchAcrossAllThreeProfiles).length,
-  babyFilesNotExactAcrossAllThreeProfiles: babyProfileCopyDetails.filter(item => !item.exactMatchAcrossAllThreeProfiles).map(item => item.basename),
+  babyFilesSameLocalPositionVertexSetAsAdultMale: babyProfileCopyDetails.filter(item => item.sameLocalPositionVertexSetAsAdultMale).length,
+  babyFilesSameLocalPositionVertexSetAsAdultFemaleNamed: babyProfileCopyDetails.filter(item => item.sameLocalPositionVertexSetAsAdultFemaleNamed).length,
+  babyFilesSameLocalPositionVertexSetAcrossAllThreeProfiles: babyProfileCopyDetails.filter(item => item.sameLocalPositionVertexSetAcrossAllThreeProfiles).length,
+  babyFilesNotMatchingLocalPositionVertexSetAcrossAllThreeProfiles: babyProfileCopyDetails.filter(item => !item.sameLocalPositionVertexSetAcrossAllThreeProfiles).map(item => item.basename),
   details: babyProfileCopyDetails
 };
 const report = {
