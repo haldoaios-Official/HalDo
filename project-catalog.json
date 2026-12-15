@@ -5951,7 +5951,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9667
+      "size": 12277
     },
     {
       "path": "scripts/test-anatomy-landmark-export-validator.mjs",
