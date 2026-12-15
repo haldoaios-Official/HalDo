@@ -50,12 +50,12 @@ try{
 
  const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
  await pinned.waitFor({state:'visible',timeout:10000});
- assert.match(await pinned.innerText(),/179 GLB-Knochenteile/,
+ assert.match(await pinned.innerText(),/179 GLB-Teile/,
   'The fixed main-sidebar launch must announce the assembled bone catalog.');
  await pinned.click();
  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
  await appWelcome.waitFor({state:'visible',timeout:10000});
- assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo 3D Anatomie Pro Max Professionell/);
+ assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/Farbige Anatomie Pro Max Professionell/);
  await appWelcome.click();
  // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
  const root=page.locator('.hsa-root').last();
