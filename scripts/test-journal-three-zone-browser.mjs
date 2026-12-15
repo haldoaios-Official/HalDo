@@ -102,6 +102,14 @@ try{
   root=page.locator('.hjw-root').last();
   const mobileWorkspace=root.locator('[data-journal-workspace]');
   await mobileWorkspace.waitFor({state:'visible',timeout:10000});
+  // Measure the settled window, not the deliberate overshoot of the shared win-pro opening animation.
+  await mobileWorkspace.evaluate(async node=>{
+    const win=node.closest('.win-pro,.window');
+    if(!win)throw new Error('The Journal workspace must stay inside its shared window.');
+    const animations=win.getAnimations().filter(animation=>animation.playState==='running');
+    await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
   const mobile=await mobileWorkspace.evaluate(node=>{
     const rect=selector=>{const r=node.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width};};
     const win=node.closest('.win-pro');
