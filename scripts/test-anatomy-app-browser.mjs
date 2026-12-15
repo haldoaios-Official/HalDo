@@ -99,7 +99,7 @@ try {
   }));
   assert.equal(anatomyPortraitEvidence.src,'assets/avatars/personal/haldo-anatomy-face.jpg',
     'The male Anatomy profile must show the dedicated personal anatomy portrait asset.');
-  assert.match(anatomyPortraitEvidence.alt,/anatomische Gesichtshälfte/i,
+  assert.match(anatomyPortraitEvidence.alt,/anatomischer Gesichtshälfte/i,
     'The personal anatomy portrait must have a descriptive German alternative text.');
   assert.ok(anatomyPortraitEvidence.width>0&&anatomyPortraitEvidence.height>0,
     'The dedicated personal anatomy portrait must load as a real image, not an empty image element.');
