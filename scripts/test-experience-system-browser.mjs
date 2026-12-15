@@ -90,6 +90,101 @@ try{
   await page.waitForTimeout(100);
   pass('Experience-System, bestehender Window Manager und Living Avatar sind in derselben Haupt-Shell geladen.');
 
+  const shellNavigation = await page.evaluate(() => {
+    const sidebar=document.getElementById('sidebar');
+    const topbar=document.getElementById('topbar');
+    const bottom=document.getElementById('bottombar');
+    const anatomy=sidebar?.querySelector('[data-haldo-pinned-app="anatomy"]');
+    const ids=['bb-chat','bb-ai','bb-cyborg','btn-theme','btn-wallpaper','btn-settings','haldo-living-trigger','haldo-display-trigger'];
+    return {
+      logoTag:document.getElementById('logo-btn')?.tagName,
+      logoExpanded:document.getElementById('logo-btn')?.getAttribute('aria-expanded'),
+      topActions:topbar?.querySelectorAll('.top-icon,#btn-theme,#btn-wallpaper,#btn-settings').length,
+      sidebarOwnsAllActions:ids.every(id=>sidebar?.contains(document.getElementById(id))),
+      duplicateActionIds:ids.filter(id=>document.querySelectorAll('#'+id).length!==1),
+      duplicateChatEntry:!!sidebar?.querySelector('[data-nav="chat"]'),
+      pinnedApps:[...sidebar?.querySelectorAll('[data-haldo-pinned-app]')||[]].map(node=>node.dataset.haldoPinnedApp),
+      anatomyCopy:anatomy?.querySelector('strong')?.textContent||'',
+      anatomyImage:anatomy?.querySelector('img[data-avatar-photo]')?.getAttribute('src')||'',
+      bottomChildren:bottom?.children.length,
+      bottomHeight:bottom?.getBoundingClientRect().height||0,
+      sidebarBottom:sidebar?.getBoundingClientRect().bottom||0,
+      viewportHeight:window.innerHeight
+    };
+  });
+  assert.equal(shellNavigation.logoTag,'BUTTON','The left menu toggle must be a semantic keyboard-accessible button.');
+  assert.equal(shellNavigation.logoExpanded,'true','Desktop starts with the shared navigation visible.');
+  assert.equal(shellNavigation.topActions,0,'The upper bar retains only logo/menu and HalDo title.');
+  assert.equal(shellNavigation.sidebarOwnsAllActions,true,'All three assistants, system controls, Living Avatar and Display Studio are in the same left menu.');
+  assert.deepEqual(shellNavigation.duplicateActionIds,[],'Every shared control ID must appear exactly once.');
+  assert.equal(shellNavigation.duplicateChatEntry,false,'The Chat launcher must not be duplicated in the generic navigation list.');
+  assert.deepEqual(shellNavigation.pinnedApps,['arztbuch','anatomy']);
+  assert.match(shellNavigation.anatomyCopy,/Farbige Anatomie/);
+  assert.equal(shellNavigation.anatomyImage,'assets/avatars/personal/haldo-portrait.webp');
+  assert.equal(shellNavigation.bottomChildren,0,'The bottom bar must no longer contain duplicate assistant controls.');
+  assert.ok(shellNavigation.bottomHeight<=1,'The empty bottom bar must reserve no viewport height: '+JSON.stringify(shellNavigation));
+  assert.ok(Math.abs(shellNavigation.sidebarBottom-shellNavigation.viewportHeight)<=1,'The shared left navigation must extend to the true bottom edge without a hidden bottom dock: '+JSON.stringify(shellNavigation));
+  const anatomyPortrait=page.locator('[data-haldo-pinned-app="anatomy"] img[data-avatar-photo]');
+  await anatomyPortrait.evaluate(image=>image.decode());
+  assert.equal(await anatomyPortrait.evaluate(image=>new URL(image.currentSrc).pathname),'/assets/avatars/personal/haldo-portrait.webp');
+  pass('Eine gemeinsame linke Navigation enthält Arztbuch, persönliches Farbige-Anatomie-Porträt, Chat/AI/Cyborg, Hintergrund, Design, Einstellungen, Living Avatar und Display Studio. Die obere und untere Systemleiste sind frei von doppelten Bedienelementen.');
+
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>window.innerWidth===390&&document.documentElement.clientWidth===390,null,{timeout:5000});
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='true',null,{timeout:3000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  await page.locator('#btn-settings').click();
+  await page.waitForFunction(()=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false'&&
+    [...document.querySelectorAll('#winLayer .win-pro')].some(win=>win.querySelectorAll('details.hdx-setting-group').length===26),
+    null,{timeout:15000});
+  const mobileSettingsId=await page.evaluate(()=>
+    [...document.querySelectorAll('#winLayer .win-pro')]
+      .find(win=>win.querySelectorAll('details.hdx-setting-group').length===26)?.id||''
+  );
+  assert.ok(mobileSettingsId,'The Settings launcher must open its real settings window from the mobile sidebar.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),mobileSettingsId);
+
+  // The legacy Chat/AI/Cyborg buttons have target-level capture handlers that stop
+  // bubbling. The shared menu must still collapse before those handlers run.
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  const legacyChatLogsBefore=await page.locator('#winLayer #chat-log').count();
+  const chatProShellsBefore=await page.locator('#winLayer .hdx-chat-shell').count();
+  await page.locator('#bb-chat').click();
+  await page.waitForFunction(previousCount=>document.getElementById('sidebar')?.classList.contains('collapsed')&&
+    document.getElementById('logo-btn')?.getAttribute('aria-expanded')==='false'&&
+    document.querySelectorAll('#winLayer .hdx-chat-shell').length===previousCount+1,
+    chatProShellsBefore,{timeout:10000});
+  const mobileChatWindowId=await page.evaluate(()=>
+    [...document.querySelectorAll('#winLayer .window,#winLayer .win-pro')]
+      .filter(win=>win.querySelector('.hdx-chat-shell')).slice(-1)[0]?.id||''
+  );
+  assert.ok(mobileChatWindowId,'The Chat button in the left menu must open canonical Chat Pro on a phone.');
+  assert.equal(await page.locator('#winLayer .hdx-chat-shell').count(),chatProShellsBefore+1,
+    'The mobile Chat button must open exactly one new Chat Pro window.');
+  const mobileChatWindow=page.locator('#winLayer [id="'+mobileChatWindowId+'"]');
+  assert.equal(await mobileChatWindow.locator('#chat-log').count(),0,
+    'The canonical Chat Pro window must not contain legacy Chat controls.');
+  const legacyChatLogsAfter=await page.locator('#winLayer #chat-log').count();
+  assert.equal(legacyChatLogsAfter,legacyChatLogsBefore,
+    'Launching Chat Pro must not create another legacy Chat window; before='+legacyChatLogsBefore+', after='+legacyChatLogsAfter+'.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),mobileChatWindowId);
+  pass('Chat/AI/CYBORG-Aktionen schließen die mobile linke Navigation auch bei bestehenden Capture-Handlern zuverlässig.');
+
+  await page.setViewportSize({width:1440,height:1000});
+  await page.waitForFunction(()=>window.innerWidth===1440&&document.documentElement.clientWidth===1440,null,{timeout:5000});
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
+  pass('Bei 390 px klappt die Navigation automatisch ein, lässt sich per Logo öffnen/schließen und zieht sich nach dem Öffnen der echten Einstellungen wieder zurück. Beim Wechsel zum Desktop lässt sie sich wieder sichtbar öffnen.');
+
   assert.equal(await page.locator('#haldo-display-trigger').count(),1);
   assert.equal(await page.locator('#haldo-living-trigger').count(),1);
   const portrait=page.locator('#haldo-living-trigger img');
@@ -182,14 +277,14 @@ try{
     bottom:document.getElementById('bottombar').getBoundingClientRect().height
   }));
   assert.ok(compactBars.top<=53,'Compact topbar should be 52px before safe-area insets.');
-  assert.ok(compactBars.bottom<=59,'Compact bottombar should be 58px before safe-area insets.');
+  assert.ok(compactBars.bottom<=1,'The lower system bar remains zero-height in compact density.');
   await panel.locator('[data-haldo-density-choice="comfortable"]').click();
   const comfortableBars=await page.evaluate(()=>({
     top:document.getElementById('topbar').getBoundingClientRect().height,
     bottom:document.getElementById('bottombar').getBoundingClientRect().height
   }));
   assert.ok(comfortableBars.top>compactBars.top);
-  assert.ok(comfortableBars.bottom>compactBars.bottom);
+  assert.equal(comfortableBars.bottom,compactBars.bottom,'Comfort density must not restore a bottom system bar.');
   await panel.locator('[data-haldo-density-choice="compact"]').click();
   await panel.locator('[data-haldo-window-fill-choice="roomy"]').click();
   await panel.locator('[data-haldo-display-close]').click();
@@ -556,6 +651,8 @@ try{
     'Side docking must fall back to the full-width mobile workspace on a narrow viewport.');
   pass('Bei 390 px Breite passt sich das Avatar-Fenster der sichtbaren Arbeitsfläche an; eine Desktop-Seitenandockung wird responsiv deaktiviert.');
 
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
   await page.locator('#haldo-display-trigger').click();
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   await page.keyboard.press('Escape');
@@ -563,11 +660,13 @@ try{
   await page.keyboard.press('Control+Shift+D');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),true);
   pass('Display Studio lässt sich per Escape schließen und mit Strg+Umschalt+D wieder öffnen.');
-  // Close the overlay before interacting with the top-bar Settings button.
+  // Close the overlay before interacting with the Settings control in the shared left sidebar.
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#haldo-display-overlay').isVisible(),false);
 
   // The real active settings window is H.MasterSettings ("HalDo Einstellungen Pro A–Z").
+  await page.locator('#logo-btn').click();
+  await page.waitForFunction(()=>!document.getElementById('sidebar')?.classList.contains('collapsed'),null,{timeout:3000});
   await page.locator('#btn-settings').click();
   await page.waitForFunction(()=>
     [...document.querySelectorAll('#winLayer .win-pro')].some(w=>w.querySelectorAll('details.hdx-setting-group').length===26),

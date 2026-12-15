@@ -1,0 +1,51 @@
+name: Validate HalDo Colorful Anatomy App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/anatomy/**'
+      - 'assets/avatars/personal/**'
+      - 'models/**'
+      - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-anatomy-skeleton-browser.mjs'
+      - '.github/workflows/test-anatomy-app-browser.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'HalDo/apps/anatomy/**'
+      - 'assets/avatars/personal/**'
+      - 'models/**'
+      - 'scripts/test-anatomy-app-browser.mjs'
+      - 'scripts/test-anatomy-skeleton-browser.mjs'
+      - '.github/workflows/test-anatomy-app-browser.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  anatomy-browser:
+    name: Colorful Anatomy app and personal portrait Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check anatomy browser test syntax
+        run: |
+          node --check HalDo/apps/anatomy/skeleton-atlas.js
+          node --check scripts/test-anatomy-app-browser.mjs
+          node --check scripts/test-anatomy-skeleton-browser.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Test canonical Anatomy app and dedicated personal portrait
+        run: node scripts/test-anatomy-app-browser.mjs
+      - name: Test assembled anatomy viewer, GLB parts and isolated pelvis source space
+        run: node scripts/test-anatomy-skeleton-browser.mjs

@@ -106,9 +106,9 @@
       "#topbar-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topbar-actions{align-items:center;gap:6px;min-width:0}",
       "#topbar .top-icon{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:13px;border:1px solid var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 10%,transparent)}",
       "#winLayer .hdx-app-persona-photo{display:block;width:30px;height:30px;flex:0 0 30px;object-fit:cover;object-position:center 28%;border-radius:50%;border:1px solid var(--haldo-style-accent);box-shadow:0 0 12px color-mix(in srgb,var(--haldo-style-accent) 30%,transparent);pointer-events:none}",
-      "#bottombar{height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));min-height:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));padding-bottom:var(--haldo-safe-bottom);background:var(--haldo-style-chrome);border-top:1px solid var(--haldo-style-line);gap:clamp(5px,1vw,10px)}",
-      "#bottombar .bottom-btn{min-height:44px;height:auto;padding:5px 10px;border-radius:13px;border-color:var(--haldo-style-line);background:color-mix(in srgb,var(--haldo-style-accent) 11%,transparent)}",
-      "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:calc(var(--haldo-bottombar-core) + var(--haldo-safe-bottom));width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
+      "#bottombar{height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;pointer-events:none;background:transparent}",
+      "#bottombar .bottom-btn{display:none!important}",
+      "#sidebar{top:calc(var(--haldo-topbar-core) + var(--haldo-safe-top));bottom:0!important;width:204px;padding:9px;background:var(--haldo-style-chrome);border-right:1px solid var(--haldo-style-line)}",
       "#sidebar .side-item{min-height:42px;padding:9px 10px;border-radius:12px}#sidebar .side-item:hover,#sidebar .side-item:focus-visible{transform:none}",
       "#winLayer{position:fixed;inset:0;z-index:180;pointer-events:none}#winLayer .window,#winLayer .win-pro{box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px);border:1px solid var(--haldo-style-line);border-radius:var(--haldo-style-radius);background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow);--accent:var(--haldo-style-accent);--border:var(--haldo-style-line);--text:var(--haldo-style-text)}",
       "#winLayer .window.active,#winLayer .win-pro.active{border-color:var(--haldo-style-accent);box-shadow:var(--haldo-style-shadow),var(--haldo-style-glow)}#winLayer .window[data-haldo-dock-active=left],#winLayer .win-pro[data-haldo-dock-active=left]{border-left:3px solid var(--haldo-style-accent)}#winLayer .window[data-haldo-dock-active=right],#winLayer .win-pro[data-haldo-dock-active=right]{border-right:3px solid var(--haldo-style-accent)}#winLayer .window .win-header,#winLayer .win-pro .win-header-pro{min-height:48px;padding:5px 8px;background:linear-gradient(110deg,color-mix(in srgb,var(--haldo-style-accent) 16%,transparent),color-mix(in srgb,var(--haldo-style-accent) 4%,transparent));border-bottom:1px solid var(--haldo-style-line);gap:6px}",
@@ -608,11 +608,11 @@
     var bottomRect = bottombar ? bottombar.getBoundingClientRect() : null;
     var width = Math.max(1, bounds.width || viewport().width);
     var height = Math.max(1, bounds.height || viewport().height);
-    /* Legacy horizontal bars reserve vertical space. Once the shell moves its
-       controls into right-side rails, those narrow/tall bars must not be
-       mistaken for top/bottom chrome or the app stage loses usable height. */
+    /* Only visible horizontal shell bars reserve workspace height. The shared
+       phone/desktop sidebar is overlay/navigation chrome; its app-window offset
+       is handled independently below. Internal window controls remain side rails. */
     var topIsHorizontal = !!(topRect && topRect.width >= width * 0.6 && topRect.height <= 120);
-    var bottomIsHorizontal = !!(bottomRect && bottomRect.width >= width * 0.6 && bottomRect.height <= 120);
+    var bottomIsHorizontal = !!(bottomRect && bottomRect.height > 1 && bottomRect.width >= width * 0.6 && bottomRect.height <= 120);
     var workTop = topIsHorizontal ? Math.max(0, topRect.bottom - bounds.top) + 6 : 0;
     var workBottom = bottomIsHorizontal ? Math.max(0, bounds.bottom - bottomRect.top) + 6 : 0;
     var workLeft = 0;

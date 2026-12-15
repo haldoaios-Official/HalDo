@@ -8,7 +8,6 @@ on:
       - 'HalDo/models/human-atlas/**'
       - 'scripts/test-human-atlas-adapter.mjs'
       - 'scripts/audit-human-atlas-chunks.mjs'
-      - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
       - 'models/adult_male/**'
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
@@ -23,7 +22,6 @@ on:
       - 'HalDo/models/human-atlas/**'
       - 'scripts/test-human-atlas-adapter.mjs'
       - 'scripts/audit-human-atlas-chunks.mjs'
-      - 'scripts/test-anatomy-app-browser.mjs'
       - 'scripts/fixtures/human-atlas-atlas-part.json'
       - 'models/adult_male/**'
       - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
@@ -48,10 +46,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright and Chromium
-        run: |
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
       - name: Check adapter syntax
         run: node --check HalDo/apps/anatomy/human-atlas-adapter.js
       - name: Check integrated anatomy viewer syntax
@@ -64,5 +58,3 @@ jobs:
         run: node scripts/audit-human-atlas-chunks.mjs
       - name: Validate pinned pelvis sources and unreviewed capture boundaries
         run: node scripts/test-anatomy-source-space-region.mjs
-      - name: Run Chromium regression for the real Human-Atlas viewer integration
-        run: node scripts/test-anatomy-app-browser.mjs

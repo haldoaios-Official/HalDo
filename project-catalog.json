@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "1cc8c79e66134dbdc0291fe57b0fda5945989fc4",
+    "commit": "a93c18539867b50213d2c32f84a2d38870a6f1b9",
     "ref": "main"
   },
-  "fileCount": 973,
+  "fileCount": 974,
   "statusCounts": {
-    "quality-tooling": 112,
+    "quality-tooling": 113,
     "repository-source": 174,
     "standalone-entry": 23,
     "documentation": 76,
-    "repository-file": 6,
     "asset-unverified": 554,
+    "repository-file": 6,
     "loaded-in-shell": 27,
     "main-entry": 1
   },
@@ -23,6 +23,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1388
+    },
+    {
+      "path": ".github/workflows/test-anatomy-app-browser.yml",
+      "type": "Workflow-Konfiguration",
+      "area": "CI/CD und GitHub",
+      "status": "quality-tooling",
+      "size": 1688
     },
     {
       "path": ".github/workflows/test-anatomy-landmark-evidence.yml",
@@ -43,7 +50,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 2852
+      "size": 2442
     },
     {
       "path": ".github/workflows/test-human3d-open-fail-closed.yml",
@@ -78,7 +85,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14605
+      "size": 14169
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -771,7 +778,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 19144
+      "size": 21101
     },
     {
       "path": "docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md",
@@ -1177,7 +1184,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 265834
+      "size": 265912
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -1618,7 +1625,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1056330
+      "size": 1062527
     },
     {
       "path": "init.js",
@@ -1639,7 +1646,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 80126
+      "size": 79849
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -5993,7 +6000,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 148608
+      "size": 150067
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
@@ -6063,7 +6070,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 181947
+      "size": 183158
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6091,7 +6098,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10976
+      "size": 11347
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
@@ -6252,7 +6259,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 53582
+      "size": 61819
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",

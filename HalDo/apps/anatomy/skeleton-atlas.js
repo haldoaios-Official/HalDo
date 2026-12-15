@@ -197,7 +197,7 @@ function mount(root){
  controlPanel.className='hsa-panel hsa-control-panel';
  var profileCard=document.createElement('section');
  profileCard.className='hsa-personal-profile';
- profileCard.innerHTML='<img data-hsa-persona-portrait src="assets/avatars/personal/haldo-portrait.webp" alt="HalDo – persönliches Originalporträt (2D)" loading="eager" decoding="async"><div><strong>HalDo · männliches Anatomie-Profil</strong><small>Persönliches Originalporträt · 2D-Bild; die GLB-Modelle bleiben getrennte 3D-Referenzen.</small></div>';
+ profileCard.innerHTML='<img data-hsa-persona-portrait data-personal-photo data-avatar-app="anatomy" src="assets/avatars/personal/haldo-portrait.webp" alt="HalDo – persönliches Originalporträt, frontal (2D)" loading="eager" decoding="async"><div><strong>HalDo · männliches Anatomie-Profil</strong><small>Persönliches Originalporträt · 2D-Bild; die GLB-Modelle bleiben getrennte 3D-Referenzen mit echten Mesh-Layern.</small></div>';
  controlPanel.appendChild(profileCard);
  var controlHeading=document.createElement('h3');
  controlHeading.textContent='Ansicht & Werkzeuge';
