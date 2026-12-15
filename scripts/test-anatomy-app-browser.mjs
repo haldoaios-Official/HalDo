@@ -1034,15 +1034,36 @@ try {
     'The male profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
   assert.equal(profileButtonGeometry.femaleCenterOwnsHit,true,
     'The female profile button must own its pointer hit target: '+JSON.stringify(profileButtonGeometry));
+  console.log('START Human-Atlas male profile build: 15 pinned systems / 2,234 meshes.');
   await profileBuildButton.click();
-  await page.waitForFunction(() => {
-    const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
-    return el && ['complete','failed','cancelled'].includes(el.dataset.state || '');
-  }, null, {timeout:420000});
+  try {
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.hdx-root [data-atlas-profile-status]');
+      return el && ['complete','failed','cancelled'].includes(el.dataset.state || '');
+    }, null, {timeout:420000});
+  } catch (error) {
+    const diagnostics = await root.evaluate(el => {
+      const status = el.querySelector('[data-atlas-profile-status]');
+      const progress = el.querySelector('[data-atlas-profile-progress]');
+      return {
+        state:status?.dataset.state || null,
+        statusText:(status?.textContent || '').trim().slice(0,800),
+        progressValue:progress?.value ?? null,
+        progressMax:progress?.max ?? null,
+        layerCount:el.dataset.atlasLayerCount || null,
+        visibleLayerCount:el.dataset.atlasLayerVisibleCount || null,
+        sourceFrameKey:el.dataset.atlasSourceFrameKey || null
+      };
+    });
+    throw new Error('Human-Atlas male profile build did not reach a terminal state within 420 seconds. Diagnostics: ' +
+      JSON.stringify({...diagnostics,requestFailures:requestFailures.slice(-10),pageErrors:errors.slice(-10),consoleErrors:consoleErrors.slice(-10)}) +
+      '; ' + (error?.message || error));
+  }
   const profileStatus = root.locator('[data-atlas-profile-status]');
   assert.equal(await profileStatus.getAttribute('data-state'),'complete',
     'The one-click male profile builder must finish with an explicit complete state: ' + await profileStatus.innerText());
   assert.match(await profileStatus.innerText(),/15\/15 Systeme/);
+  console.log('PASS Human-Atlas male profile build: all 15 pinned source systems reached complete.');
   assert.equal(await root.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15,
     'The profile progress bar must finish at all 15 source systems.');
   assert.equal(await profileBuildButton.isDisabled(),false,
@@ -2076,15 +2097,36 @@ try {
   },reopenedRootHandle,{timeout:30000});
   assert.equal(await reopenedRoot.evaluate(root=>!!root.querySelector('[data-anatomy-view] canvas')),true,
     'The reopened Anatomy viewer must contain its WebGL canvas before retrying the profile build.');
+  console.log('START cold-start Human-Atlas retry: 15 pinned systems / 2,234 meshes.');
   await reopenedRoot.locator('[data-human-atlas-build-male]').click();
-  await coldPage.waitForFunction(() => {
-    const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
-    return status && ['complete','failed','cancelled'].includes(status.dataset.state||'');
-  },null,{timeout:420000});
+  try {
+    await coldPage.waitForFunction(() => {
+      const status=document.querySelector('.hdx-root [data-atlas-profile-status]');
+      return status && ['complete','failed','cancelled'].includes(status.dataset.state||'');
+    },null,{timeout:420000});
+  } catch(error) {
+    const diagnostics=await coldRoot.evaluate(root=>{
+      const status=root.querySelector('[data-atlas-profile-status]');
+      const progress=root.querySelector('[data-atlas-profile-progress]');
+      return {
+        state:status?.dataset.state||null,
+        statusText:(status?.textContent||'').trim().slice(0,800),
+        progressValue:progress?.value??null,
+        progressMax:progress?.max??null,
+        layerCount:root.dataset.atlasLayerCount||null,
+        visibleLayerCount:root.dataset.atlasLayerVisibleCount||null,
+        sourceFrameKey:root.dataset.atlasSourceFrameKey||null
+      };
+    });
+    throw new Error('Cold-start Human-Atlas profile retry did not reach a terminal state within 420 seconds. Diagnostics: '+
+      JSON.stringify({...diagnostics,requestFailures:requestFailures.slice(-10),pageErrors:errors.slice(-10),consoleErrors:consoleErrors.slice(-10)})+
+      '; '+(error?.message||error));
+  }
   const coldProfileStatus=coldRoot.locator('[data-atlas-profile-status]');
   assert.equal(await coldProfileStatus.getAttribute('data-state'),'complete',
     'A cold-start retry must load all 15 male systems: '+await coldProfileStatus.innerText());
   assert.match(await coldProfileStatus.innerText(),/15\/15 Systeme/);
+  console.log('PASS cold-start Human-Atlas retry: all 15 pinned source systems reached complete.');
   assert.equal(await coldRoot.locator('[data-atlas-profile-progress]').evaluate(el=>el.value),15);
   assert.equal(await coldRoot.getAttribute('data-atlas-layer-count'),'15',
     'The cold-start profile must assemble all 15 source-system layers.');
