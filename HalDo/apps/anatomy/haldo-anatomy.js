@@ -206,7 +206,7 @@ const sourceSpaceRegions={
         return true;
       }
       const id=makeId151();
-      const title=startTab==='anatomy'?'🦴 HalDo 3D Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
+      const title=startTab==='anatomy'?'🦴 Farbige Anatomie Pro Max Professionell':'🩺 HalDo Arztbuch Pro Max Professionell';
       // Open the anatomy workspace near the usable screen bounds instead
       // of the old fixed 790×760 window. The canvas needs room for its two
       // side rails plus the complete body; CSS then caps the window to the
@@ -254,7 +254,7 @@ const sourceSpaceRegions={
       const rootEventHandlers=[];
       const addRootListener=(type,handler)=>{root.addEventListener(type,handler);rootEventHandlers.push([type,handler]);};
       let tab=initialTab==='anatomy'?'anatomy':'overview',viewer=null,pendingAtlasSelection=null,pendingAtlasConceptFocus=null,atlasCoverageRequest=null;
-      const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
+      const appTitle=tab==='anatomy'?'Farbige Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';
       const appSubtitle=tab==='anatomy'?'Interaktive 3D-Anatomie · medizinisches Lernwerkzeug':'Medizinisches Lern- und Informationswerkzeug · keine Diagnose';
       root.innerHTML=`<div class="hdx-root">
         <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Lernzugriff für Neugeborene, Babys, Kleinkinder und Kinder ist geöffnet; altersgerechte 3D-Referenzmodelle sind noch nicht freigegeben.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>

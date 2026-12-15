@@ -50,16 +50,21 @@ try{
 
  const pinned=page.locator('[data-haldo-pinned-app="anatomy"]');
  await pinned.waitFor({state:'visible',timeout:10000});
- assert.match(await pinned.innerText(),/179 GLB-Knochenteile/,
+ assert.match(await pinned.innerText(),/179 GLB-Teile/,
   'The fixed main-sidebar launch must announce the assembled bone catalog.');
  await pinned.click();
  const appWelcome=page.locator('#haldo-v161-welcome .h161-button');
  await appWelcome.waitFor({state:'visible',timeout:10000});
- assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/HalDo 3D Anatomie Pro Max Professionell/);
+ assert.match(await page.locator('#haldo-v161-welcome .h161-title').innerText(),/Farbige Anatomie Pro Max Professionell/);
  await appWelcome.click();
  // The welcome overlay leaves through CSS animation; assert the actual viewer mount instead of DOM detachment.
  const root=page.locator('.hsa-root').last();
  await root.waitFor({state:'visible',timeout:20000});
+ const personalPortrait=root.locator('img[data-hsa-persona-portrait]');
+ await personalPortrait.waitFor({state:'visible',timeout:10000});
+ await personalPortrait.evaluate(image=>image.decode());
+ assert.equal(new URL(await personalPortrait.evaluate(image=>image.currentSrc)).pathname,'/assets/avatars/personal/haldo-portrait.webp',
+  'The Anatomy profile must show a decoded personal original portrait, not a placeholder or a claimed 3D face mesh.');
  const headerInfoRail=root.locator('.hsa-inspector > .hsa-hero');
  await headerInfoRail.waitFor({state:'visible',timeout:10000});
  assert.equal(await root.locator(':scope > .hsa-hero').count(),0,

@@ -596,7 +596,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 76462
+      "size": 78046
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md",
@@ -1114,7 +1114,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 169622
+      "size": 169620
     },
     {
       "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
@@ -1163,7 +1163,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 263891
+      "size": 265834
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -1534,7 +1534,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1056095
+      "size": 1056089
     },
     {
       "path": "init.js",
@@ -5909,14 +5909,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 148207
+      "size": 148608
     },
     {
       "path": "scripts/test-anatomy-app-launch.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11469
+      "size": 11472
     },
     {
       "path": "scripts/test-anatomy-asset-inventory.mjs",
@@ -5979,7 +5979,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 181504
+      "size": 181947
     },
     {
       "path": "scripts/test-anatomy-skeleton-catalog.mjs",
@@ -6140,7 +6140,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 4723
+      "size": 5328
     },
     {
       "path": "scripts/test-documents-pro-indexeddb.mjs",
@@ -6322,7 +6322,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11557
+      "size": 11556
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",

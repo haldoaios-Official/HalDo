@@ -703,3 +703,15 @@ Die Registrierungsvorlage und Runtime führen die Daten getrennt:
 Der Main-Push-Lauf [#688](https://github.com/haldoaios-Official/HalDo/actions/runs/47718220354) ist mit **32/32 Schritten erfolgreich** abgeschlossen. Darin enthalten sind der synthetische Solver-/Fail-closed-Test, der exakte GLB-/Meter-Nachweis, der Browserlauf für die 179 geladenen GLB-Teile, die Rohhit-/JSON-Importregression und der öffentliche GitHub-Pages-Smoke-Test. Die Live-Seite hat den Landmark-Editor mit drei Kandidatenpaaren, schreibgeschützter glTF-Meterangabe und sichtbarer 3D-Canvas bestätigt.
 
 Die Registrierung selbst bleibt ausdrücklich **nicht freigegeben**: Der Browserlauf bestätigt nur, dass echte Roh-Oberflächenhits erfasst und getrennt exportiert/importiert werden. Die drei Solver-Koordinaten und anatomischen Korrespondenzen bleiben leer. Es wurde keine Matrix berechnet oder angewendet.
+
+
+### Farbige Anatomie und persönliches Profil (15.12.2026)
+
+- Die vorhandene Knochen-Referenzoberfläche heißt in der App nun **Farbige Anatomie Pro Max Professionell**.
+- Die Seitenleiste zeigt das persönliche HalDo-Originalporträt aus `assets/avatars/personal/haldo-portrait.webp`. Es ist ein 2D-Profilbild und ausdrücklich kein 3D-Gesichtsmesh.
+- Region-, Pastell- und Kontrastmodus färben geklonte Anzeigematerialien der tatsächlich geladenen GLB-Meshes. Der Modus „Originalmaterial“ stellt die unveränderten Quellmaterialien wieder her.
+- Die Farbauswahl wird unter `haldo_anatomy_color_palette_v2` gespeichert. Ein alter Farbwunsch wird übernommen, sofern er ein bekanntes Farbschema ist; ein früher gespeicherter „Originalmaterial“-Modus wird nicht als neue Standardansicht übernommen.
+- Der Browser-Test prüft die Dekodierung des persönlichen Profilbildes, tatsächlich geladene Meshes und mindestens fünf unterschiedliche Materialfarben nach dem Farbwechsel.
+- **Nicht durch diese Änderung abgedeckt:** ein geriggter 3D-Kopf mit dem persönlichen Gesicht, Haut, Muskeln, Faszien, Nerven, Gefäße, Organe sowie vollständige weibliche, schwangere, kindliche, Baby- und Neugeborenenmodelle. Die bestehende 179-GLB-Skelettreferenz bleibt eine Knochenreferenz; daraus wird keine vollständige Körperanatomie abgeleitet.
+- **Abnahmestatus:** Diese Änderung bleibt bis zum erfolgreichen Chromium-/GLB- und Inventar-Workflow auf dem exakten PR-Head unfreigegeben. Ein grüner Einzeltest ersetzt weder fachliche Quellenprüfung noch reale Geräteabnahme.
+

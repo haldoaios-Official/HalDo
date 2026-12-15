@@ -26,7 +26,7 @@ const anatomy = anatomyRuntime.slice(moduleStart, moduleEnd);
 
 assert.match(anatomy,/function open\(initialTab='overview'(?:,existingRoot=null)?\)/, 'Existing Arztbuch open() must keep its overview default while allowing an existing Anatomy window to be reused');
 assert.ok(anatomy.includes("function open3D(){open('anatomy');}"), 'Dedicated app entry must open the 3D tab directly');
-assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'HalDo 3D Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
+assert.ok(anatomy.includes("const appTitle=tab==='anatomy'?'Farbige Anatomie Pro Max Professionell':'HalDo Arztbuch Pro Max Professionell';"), 'Viewer banner must use the dedicated anatomy product identity when launched as the app');
 assert.ok(anatomy.includes('Quellviewer · Einzelmodelle &amp; Human-Atlas'), 'The app must identify its local single-model and source-backed Human-Atlas viewer routes.');
 for (const [profile, label] of [['neonate','Neugeborene'],['infant','Baby / Säugling'],['toddler','Kleinkinder'],['child','Kinder']]) {
   assert.ok(anatomyRuntime.includes(`data-human-atlas-profile-preview=\"${profile}\"`), `The ${label} learning access control must be present.`);
@@ -46,8 +46,8 @@ assert.ok(anatomy.includes('async function loadHumanAtlasCoverage()'), 'The anat
 assert.ok(anatomy.includes('data-human-atlas-coverage'), 'The live source-coverage matrix must be reachable through the visible workspace UI.');
 assert.ok(anatomy.includes('return {open,open3D,modelPaths,ensureThreeRuntime:ensureThreeRuntime151};'), 'Arztbuch, dedicated app and shared Three.js runtime entry points must be exported');
 assert.ok(anatomyRuntime.includes('H.Arztbuch.open=H.Anatomy3D.open;'), 'Existing Arztbuch compatibility entry point must remain intact in the extracted runtime');
-assert.ok(html.includes("['3D Anatomie Pro Max','🦴']"), 'App tile must use the requested product name');
-assert.ok(html.includes("{id:'anatomy', n:'HalDo 3D Anatomie Pro Max Professionell', i:'🦴'}"), 'Dedicated 3D Anatomy must be registered as a live app');
+assert.ok(html.includes("['Farbige Anatomie Pro Max','🧬']"), 'App tile must use the requested product name');
+assert.ok(html.includes("{id:'anatomy', n:'Farbige Anatomie Pro Max Professionell', i:'🧬'}"), 'Dedicated 3D Anatomy must be registered as a live app');
 assert.ok(html.includes('Dein gemeinsamer HalDo 3D-Anatomie-Arbeitsplatz mit zwei quellengetrennten 3D-Modi'), 'The single Anatomy welcome must describe the combined product workspace and its source-separated 3D modes.');
 assert.ok(html.includes('15 männlichen Quellsystemen und 17 weiblichen Basisgruppen'), 'The Anatomy welcome must mention the verified Human-Atlas profile scopes.');
 assert.ok(html.includes('pädiatrische und Schwangerschaftsprofile bleiben externe Lern-/Forschungsreferenzen'), 'The Anatomy welcome must retain the pediatric and pregnancy integration boundary.');
