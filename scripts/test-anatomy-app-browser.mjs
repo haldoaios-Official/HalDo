@@ -716,8 +716,8 @@ try {
     'The selector must keep the three male reference single-bone GLBs separately addressable.');
   assert.ok(maleReferenceOptions.every(label=>/männliches Referenz-Knochen-GLB/.test(label)),
     'Male local single-bone options must retain explicit male-reference labels.');
-  const femaleRigOption=selector.locator('option[value="female-base-mesh-base_female.glb"]');
-  assert.match(await femaleRigOption.textContent()||'',/separate Referenz; nicht mit den Einzelknochen registriert/,
+  const femaleModelRigOption=selector.locator('option[value="female-base-mesh-base_female.glb"]');
+  assert.match(await femaleModelRigOption.textContent()||'',/separate Referenz; nicht mit den Einzelknochen registriert/,
     'The separate female body/skin rig must remain explicitly unregistered to the local bone parts.');
 
   const status = root.locator('[data-anatomy-status]');
@@ -1799,7 +1799,7 @@ try {
   const femaleRigOption=selector.locator('option[value="'+femaleRigPath+'"]');
   assert.equal(await femaleRigOption.count(),1,
     'The local female full-body skin/rig reference must be selectable in the existing viewer.');
-  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(Referenz\)/);
+  assert.match(await femaleRigOption.innerText(),/Weiblicher Körper · Haut & Rig \(separate Referenz; nicht mit den Einzelknochen registriert\)/);
   await selector.selectOption(femaleRigPath);
   await page.waitForFunction((expectedPath) => {
     const roots=document.querySelectorAll('.hdx-root');
