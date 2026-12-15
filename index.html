@@ -1759,6 +1759,17 @@ HalDo.Nav = (() => {
       logoButton.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
     };
     syncSidebarExpanded();
+    // On phone widths, a launched app must not remain hidden underneath the open navigation rail.
+    const collapseSidebarAfterMobileLaunch = () => {
+      const isMobile = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+      if (!isMobile) return;
+      sidebar.classList.add('collapsed');
+      syncSidebarExpanded();
+    };
+    sidebar.addEventListener('click', event => {
+      const launcher = event.target.closest('button[data-haldo-pinned-app],#bb-chat,#bb-ai,#btn-settings');
+      if (launcher) collapseSidebarAfterMobileLaunch();
+    });
     logoButton.addEventListener('click', () => {
       sidebar.classList.toggle('collapsed');
       syncSidebarExpanded();
