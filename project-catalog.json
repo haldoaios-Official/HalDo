@@ -1037,7 +1037,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 80382
+      "size": 81057
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md",
@@ -1520,7 +1520,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 102243
+      "size": 103688
     },
     {
       "path": "haldo-clone.html",
@@ -5650,7 +5650,7 @@
       "type": "JSON",
       "area": "3D-Anatomie und Modellkatalog",
       "status": "repository-source",
-      "size": 262505
+      "size": 265566
     },
     {
       "path": "models/base-bones.js",
@@ -5916,7 +5916,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 33747
+      "size": 36224
     },
     {
       "path": "scripts/audit-human-atlas-chunks.mjs",
@@ -6021,7 +6021,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13961
+      "size": 15704
     },
     {
       "path": "scripts/test-anatomy-landmark-export-validator.mjs",
@@ -6182,7 +6182,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 6365
+      "size": 7617
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6847,7 +6847,7 @@
       "type": "Anatomie-Geometrie-Audit",
       "area": "3D-Anatomie und Modellherkunft",
       "status": "documentation",
-      "size": 6131
+      "size": 8576
     }
   ]
 }
