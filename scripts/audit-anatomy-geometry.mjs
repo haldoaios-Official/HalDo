@@ -247,6 +247,24 @@ function inspectWorldHierarchy(gltf, assetId) {
   if (!meshNodes.length) throw new Error(assetId + ' has no active mesh nodes in the default scene.');
   return { nodeCount: nodes.length, meshNodes };
 }
+const hierarchyFixture = inspectWorldHierarchy({
+  nodes: [
+    { translation: [1, 2, 3], children: [1] },
+    { mesh: 0, translation: [4, 0, 0], scale: [-1, 2, 1] }
+  ],
+  meshes: [{}],
+  scenes: [{ nodes: [0] }],
+  scene: 0
+}, 'synthetic-parent-transform-fixture');
+if (hierarchyFixture.meshNodes.length !== 1) throw new Error('Synthetic hierarchy must expose exactly one mesh instance.');
+const hierarchyFixtureNode = hierarchyFixture.meshNodes[0];
+const hierarchyFixtureOrigin = transformPoint(hierarchyFixtureNode.worldMatrix, [0, 0, 0]);
+if (JSON.stringify(hierarchyFixtureOrigin) !== JSON.stringify([5, 2, 3])) {
+  throw new Error('Synthetic parent/child matrix composition produced the wrong world translation.');
+}
+if (Math.abs(hierarchyFixtureNode.determinant + 2) > 1e-10 || !hierarchyFixtureNode.negativeDeterminant) {
+  throw new Error('Synthetic reflected/non-uniform hierarchy must preserve its negative world determinant.');
+}
 function transformPoint(matrix, point) {
   const [x, y, z] = point;
   const w = matrix[3]*x + matrix[7]*y + matrix[11]*z + matrix[15];
@@ -571,7 +589,7 @@ const profileComparisonSummary = {
   sameWorldTopology: profileComparisons.filter(pair => pair.sameWorldTopology).length,
   sameVertexCount: profileComparisons.filter(pair => pair.sameVertexCount).length,
   sameTriangleCount: profileComparisons.filter(pair => pair.sameTriangleCount).length,
-  worldGeometryChangedByStoredTransforms: profileComparisons.filter(pair => !pair.sameLocalGeometrySet && pair.sameWorldGeometrySet).length,
+  worldGeometryChangedByStoredTransforms: profileComparisons.filter(pair => pair.sameLocalGeometrySet && !pair.sameWorldGeometrySet).length,
   worldBoundsDifferent: profileComparisons.filter(pair =>
     JSON.stringify(pair.source.worldBounds) !== JSON.stringify(pair.target.worldBounds)
   ).length
