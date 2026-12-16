@@ -888,7 +888,7 @@ Im bestehenden HalDo System Center Pro wurde eine zusätzliche Ansicht AppStore 
 - Die existierende stabile ID app-registry bleibt erhalten. Der bestehende AppBrowser wird auf den zentralen AppStore weitergeleitet; es entsteht keine zweite Registry-ID und keine konkurrierende App-Liste.
 
 ### 16.3 Umsetzung und Prüfstand
-**Draft-PR:** [#113 – HalDo AppStore A–Z aus kanonischem Produktkatalog](https://github.com/haldoaios-Official/HalDo/pull/113)  
+**Gemergter PR:** [#113 – HalDo AppStore A–Z aus kanonischem Produktkatalog](https://github.com/haldoaios-Official/HalDo/pull/113) – Merge am 10.12.2026 um 04:00:36 UTC, Merge-Commit `6924a24450487650e1c4bd372d84b872a3cd65ab`.  
 **Branch:** feature/haldo-a-z-app-explorer-20261210  
 **System-Center-Code:** HalDo/apps/system-center/haldo-system-center.js  
 **Browser-Vertrag:** scripts/test-system-center-main.mjs
@@ -902,13 +902,10 @@ Die Browserregression prüft zusätzlich:
 - Suche und Filter für Kategorie D und eine offene Plan-ID;
 - bestehende app-registry-ID und AppStore-API.
 
-**Letzter bestätigter Teststatus (10.12.2026):** Der System-Center-Haupt-Shell-Chromiumschritt bestand im A–Z-Inventarlauf und im separaten Router-AI-Lauf. Die restliche Gesamt-CI des A–Z-Laufs wird weiterhin durch die vorhandenen Anatomie-, 179-GLB-Skelett-, Jarvis-, AI-Memory- und Galerieprüfungen geführt. Der AppStore ist deshalb noch nicht als vollständig freigegeben oder live bezeichnet.
+**Historischer Teststatus (10.12.2026, vor dem Merge):** Der System-Center-Haupt-Shell-Chromiumschritt bestand im damaligen A–Z-Inventarlauf und im separaten Router-AI-Lauf. Die damalige Rest-CI wurde noch durch Anatomie-, 179-GLB-Skelett-, Jarvis-, AI-Memory- und Galerieprüfungen ergänzt.
 
-### 16.4 Verbindliche nächste Schritte
-1. Alle verbleibenden A–Z-Gesamt-CI-Schritte und den 179-GLB-Browserlauf auf dem neuesten PR-Commit erfolgreich abschließen.
-2. AppStore-/System-Center-Funktion nach dem Browsernachweis vollständig dokumentieren und alle Testbefunde synchron halten.
-3. Erst nach grüner Gesamt-CI PR #113 für eine Freigabe prüfen. Ein erfolgreicher Merge und ein erfolgreicher GitHub-Pages-Build sind nötig, bevor die Ansicht auf main/live als verfügbar gemeldet wird.
-4. Danach die eigentliche Nutzbarkeit der priorisierten Apps einzeln weiter ausbauen (Arztbuch, Anatomie, Jarvis/Voice, Musikstudio, Videostudio); Registry-Einträge allein bleiben kein Funktionsnachweis.
+### 16.4 Nachtrag zum Main-Stand (16.12.2026)
+PR #113 ist gemergt. Im aktuellen Main-Inventarlauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestand die System-Center-Haupt-Shell mit **10/10** Prüfungen; nachgewiesen sind unter anderem der echte Launcher und das Öffnen der AppStore-Oberfläche. Der gesamte Inventarworkflow bestand 75/75 Schritte. Der GitHub-Pages-Build [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) war erfolgreich. Die Integration macht den AppStore in `main` verfügbar, aber nicht automatisch jede gelistete App vollständig freigegeben.
 
 **Leitlinie:** Eine zentrale App-Liste. Alle bekannten Apps und Pläne auffindbar. Echte Startwege statt Fake-Buttons. Nutzbare Funktionen statt bloßer Kacheln. Nachweis vor Freigabe.
 
