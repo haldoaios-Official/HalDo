@@ -144,7 +144,7 @@ Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für 
 
 1. Aktuellen Kern und Portabilitätsweg erhalten; irreführende UI-Hinweise und veraltete Readme-Aussagen korrigieren.
 2. Audio-Clips als vollwertige arrangebare Wellenform-/Spurobjekte ausbauen.
-3. Mikrofon-/Line-Aufnahme, Monitoring, Latenz, Geräteverlust, Aufnahmeabbruch und Take-Verwaltung implementieren.
+3. Browser-Mikrofonaufnahme ist als lokaler MediaRecorder-Workflow umgesetzt; danach Line-/Audiointerface-Aufnahme, Monitoring, Latenz, Geräteverlust und Mehrfach-Take-Verwaltung implementieren.
 4. MIDI-Import und Web-MIDI nach Feature Detection/Permissions hinzufügen.
 5. Sample-/Soundfont-Instrumente und lizenzierte Preset-Bibliothek einführen.
 6. Mixer/FX/Automation/Undo/Redo/Projekt-Recovery auf professionelle Spurstruktur erweitern.
@@ -155,7 +155,8 @@ Die dokumentierte Kurdish TTS & STT API listet Sorani, Kurmanji und Badini für 
 
 ## 7. Abnahmekriterien
 
-- echte Audioaufnahme erteilt/verweigert, Stop/Cancel, Geräteschwund und Cleanup getestet;
+- Mikrofonaufnahme: echte Browserberechtigung, Start/Stop, decodiertes Audio in IndexedDB, Verwerfen und Stream-Cleanup testen;
+- Line-/Audiointerface, Geräteschwund während laufender Aufnahme, Monitoring und Mehrfach-Takes separat abnehmen;
 - MIDI-Import/Export auf Referenzdateien round-trip geprüft;
 - alle Instrumente erzeugen einen hörbaren, steuerbaren Sound; keine Dummy-Presets;
 - mehrere Audio-/MIDI-/Vocal-/Drum-Spuren lassen sich im selben Projekt arrangieren und mischen;
