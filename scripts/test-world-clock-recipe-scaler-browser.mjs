@@ -77,7 +77,12 @@ try{
   clock=page.locator('[data-world-clock-root]').last();
   await clock.waitFor({state:'visible',timeout:10000});
   assert.equal(await clock.locator('[data-world-card]').count(),4);
-  pass('World Clock: selected zones survive a full page reload and fresh app launch.');
+  for(const width of [390,360,320]){
+    await page.setViewportSize({width,height:844});
+    const layout=await clock.evaluate(root=>({client:root.clientWidth,scroll:root.scrollWidth}));
+    assert.ok(layout.scroll<=layout.client+1,'World Clock must fit at '+width+'px: '+JSON.stringify(layout));
+  }
+  pass('World Clock: selected zones survive reload and the responsive card grid fits 390/360/320 px.');
 
   await clock.evaluate(root=>{
     const owner=root.closest('.win-pro,.window');
@@ -86,6 +91,29 @@ try{
     close.click();
   });
   await clock.waitFor({state:'detached',timeout:5000});
+
+  await page.evaluate(()=>{
+    window.HalDo.Store.remove('haldo_world_clock_zones_v1');
+    window.HalDo.Store.set('haldo_v168_world_clock_zones',[
+      {id:'legacy-sydney',city:'Sydney Altbestand',timeZone:'Australia/Sydney'}
+    ]);
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.HalDo?.WorldClock?.open,null,{timeout:30000});
+  await page.evaluate(()=>window.HalDo.Launch({id:'worldclock'}));
+  await dismissWelcome(page);
+  clock=page.locator('[data-world-clock-root]').last();
+  await clock.waitFor({state:'visible',timeout:10000});
+  assert.equal(await clock.locator('[data-world-card]').count(),1);
+  assert.match(await clock.locator('[data-world-card]').innerText(),/Sydney Altbestand/);
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('haldo_world_clock_zones_v1',[]).length),1);
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('haldo_v168_world_clock_zones',[]).length),1);
+  pass('World Clock: legacy v168 zones migrate to the current key without deleting the old copy.');
+  await clock.evaluate(root=>{
+    const owner=root.closest('.win-pro,.window');
+    const close=owner&&owner.querySelector('[data-act="close"],.wc-close,.window-close');
+    if(close)close.click();
+  });
 
   await page.evaluate(()=>window.HalDo.Launch({id:'recipe-scaler'}));
   await dismissWelcome(page);
@@ -131,15 +159,37 @@ try{
   await page.evaluate(()=>{window.HalDo.Store.set=window.__worldStoreSet;delete window.__worldStoreSet;});
   pass('Recipe Scaler: a failed delete write leaves the persisted and visible recipe unchanged.');
 
+  for(const width of [390,360,320]){
+    await page.setViewportSize({width,height:844});
+    const layout=await recipe.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
+    assert.ok(layout.scroll<=layout.client+1,'Recipe Scaler must fit at '+width+'px: '+JSON.stringify(layout));
+  }
+  pass('Recipe Scaler: the ingredient editor and scaled table fit at 390/360/320 px.');
+
   const [exportDownload]=await Promise.all([
     page.waitForEvent('download'),
     recipe.locator('[data-recipe-export]').click()
   ]);
   assert.equal(exportDownload.suggestedFilename(),'haldo-einkaufsliste.txt');
-  await page.setViewportSize({width:390,height:844});
-  const mobile=await recipe.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
-  assert.ok(mobile.scroll<=mobile.client+1,'Recipe Scaler must not overflow at 390px: '+JSON.stringify(mobile));
-  pass('Recipe Scaler: responsive mobile layout stays inside the available width at 390px.');
+  pass('Recipe Scaler: scaled shopping list exports a named text file.');
+
+  await page.evaluate(()=>{
+    window.HalDo.Store.remove('haldo_recipe_scaler_v1');
+    window.HalDo.Store.set('haldo_v168_recipes',[{
+      id:'legacy-recipe',name:'Legacy Rezept',baseServings:2,
+      ingredients:[{id:'legacy-flour',name:'Mehl',amount:100,unit:'g'}]
+    }]);
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>!!window.HalDo?.RecipeScaler?.open,null,{timeout:30000});
+  await page.evaluate(()=>window.HalDo.Launch({id:'recipe-scaler'}));
+  await dismissWelcome(page);
+  recipe=page.locator('[data-recipe-scaler-root]').last();
+  await recipe.waitFor({state:'visible',timeout:10000});
+  assert.match(await recipe.locator('[data-recipe-list]').innerText(),/Legacy Rezept/);
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('haldo_recipe_scaler_v1',[]).length),1);
+  assert.equal(await page.evaluate(()=>window.HalDo.Store.get('haldo_v168_recipes',[]).length),1);
+  pass('Recipe Scaler: legacy v168 recipes migrate to the current key while the original record remains intact.');
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   console.log('HalDo World Clock + Recipe Scaler Chromium: '+checks.length+'/'+checks.length+' checks passed.');
 }finally{
