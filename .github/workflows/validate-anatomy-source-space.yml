@@ -1,0 +1,82 @@
+name: Validate HalDo Anatomy Source-Space Inspector
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'HalDo/apps/anatomy/**'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/validate-anatomy-landmark-review.mjs'
+      - 'scripts/test-anatomy-*.mjs'
+      - '.github/workflows/validate-anatomy-source-space.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'HalDo/apps/anatomy/**'
+      - 'models/adult_male/**'
+      - 'models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md'
+      - 'models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md'
+      - 'scripts/validate-anatomy-landmark-review.mjs'
+      - 'scripts/test-anatomy-*.mjs'
+      - '.github/workflows/validate-anatomy-source-space.yml'
+
+  workflow_dispatch:
+
+concurrency:
+  group: anatomy-source-space-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  anatomy-source-space:
+    timeout-minutes: 10
+    name: Anatomy source-space contract and Chromium regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check runtime and test syntax
+        run: |
+          node --check HalDo/apps/anatomy/haldo-anatomy.js
+          node --check scripts/validate-anatomy-landmark-export.mjs
+          node --check scripts/test-anatomy-landmark-export-validator.mjs
+          node --check scripts/validate-anatomy-landmark-review.mjs
+          node --check scripts/test-anatomy-landmark-review-validator.mjs
+          node --check scripts/test-anatomy-source-space-region.mjs
+          node --check scripts/test-anatomy-app-launch.mjs
+          node --check scripts/test-anatomy-model-catalog-paths.mjs
+          node --check scripts/test-anatomy-app-browser.mjs
+      - name: Validate source-space transforms and exact GLB inventory
+        run: node scripts/test-anatomy-source-space-region.mjs
+      - name: Validate landmark export rejection boundaries
+        run: node scripts/test-anatomy-landmark-export-validator.mjs
+      - name: Validate separate expert-review rejection boundaries
+        run: node scripts/test-anatomy-landmark-review-validator.mjs
+      - name: Validate anatomy app launcher contract
+        run: node scripts/test-anatomy-app-launch.mjs
+      - name: Validate anatomy catalog paths and profile boundaries
+        run: node scripts/test-anatomy-model-catalog-paths.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run real HalDo shell anatomy browser regression
+        run: node scripts/test-anatomy-app-browser.mjs
+      - name: Upload isolated pelvis source-space browser preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: haldo-pelvis-source-space-preview
+          path: artifacts/haldo-pelvis-source-preview/
+          if-no-files-found: warn
+          retention-days: 7

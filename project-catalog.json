@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "78eeeb482ab8fb986ba3f7cae31c834d07fcd977",
+    "commit": "b8c4f60bdbc64a71a3dbaed99f6818c7924afddc",
     "ref": "main"
   },
-  "fileCount": 977,
+  "fileCount": 978,
   "statusCounts": {
-    "quality-tooling": 114,
+    "quality-tooling": 115,
     "documentation": 78,
     "loaded-in-shell": 27,
     "repository-source": 174,
@@ -72,6 +72,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1323
+    },
+    {
+      "path": ".github/workflows/validate-anatomy-source-space.yml",
+      "type": "GitHub Actions Workflow",
+      "area": "Anatomy source-space and landmark quality checks",
+      "status": "quality-tooling",
+      "size": 3285
     },
     {
       "path": ".github/workflows/validate-android-device-adapter.yml",
