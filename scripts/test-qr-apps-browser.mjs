@@ -167,7 +167,11 @@ try{
   await generate.click();
   await output.locator('[role="alert"]').waitFor({state:'visible',timeout:5000});
   assert.match(await output.locator('[role="alert"]').innerText(),/HTTP- und HTTPS/);
-  qrPass('Invalid coordinates and non-HTTP URL schemes fail closed without generating a QR result.');
+  await fields.locator('[data-qr-field="url"]').fill('https://user:password@example.com');
+  await generate.click();
+  await output.locator('[role="alert"]').waitFor({state:'visible',timeout:5000});
+  assert.match(await output.locator('[role="alert"]').innerText(),/Zugangsdaten/);
+  qrPass('Invalid coordinates, non-HTTP schemes and credential-bearing URLs fail closed.');
 
   await type.selectOption('text');
   await fields.locator('[data-qr-field="text"]').fill('X'.repeat(2049));
