@@ -554,7 +554,7 @@ Geprüfter Main-Commit: `f57b2d6e4677bced655ed5fe1cfabe2e2020cbda`. Der Push-Inv
 
 PR [#268](https://github.com/haldoaios-Official/HalDo/pull/268) wurde in `main` gemergt (Merge-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8`). Die vorhandenen Registry-IDs `qr` und `qr-sticker` verwenden das gemeinsame kanonische Modul `HalDo/apps/qr/haldo-qr-apps.js`; es wurden keine neuen A–Z-IDs angelegt. Der lokale Renderer `qrcode-generator 2.0.4` liegt mit MIT-Lizenz im Repository.
 
-Der Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollständigen Haupt-Shell-Inventarlauf **75/75** ([Run 49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061)). Die QR-Browserregression bestand im selben Main-Lauf **8/8 QR Studio** und **6/6 QR Sticker**. Project-Catalog-Pfade/Bytegrößen, Akzeptanz-Gates, A–Z-Produktkatalog und kanonische Modulpfade waren ebenfalls erfolgreich.
+Der aktuelle Main-Commit `c5e4130bc5d18ee1dd123b31e99db934b4dac764` bestand den vollständigen Haupt-Shell-Inventarlauf **75/75** ([Run 49919119873](https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873)). Die QR-Browserregression bestand im selben Main-Lauf **8/8 QR Studio** und **6/6 QR Sticker**. Project-Catalog-Pfade/Bytegrößen, Acceptance-Gates, A–Z-Produktkatalog und kanonische Modulpfade waren ebenfalls erfolgreich. Der GitHub-Pages-Build/Deploy [49919117048](https://github.com/haldoaios-Official/HalDo/actions/runs/49919117048) war erfolgreich.
 
 **Grenze:** `qr` und `qr-sticker` erhalten getrennte `partial`-Einträge und Suites (8/8 bzw. 6/6); beide verwenden dieselbe Testdatei und denselben lokalen Renderer. QR-Scanning, persistente QR-Sammlung, Sync/Backup, reale Drucker-/Kamera-/Hardwaretests und Produktfreigabe sind nicht nachgewiesen. Alle neun app-spezifischen Release-Gates bleiben offen. Die Anzahl vollständig freigegebener Apps bleibt 0.
 
@@ -562,7 +562,7 @@ Der Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollstän
 
 ## Aktualisierter Main-Prüfstand nach Travel-, Fitness-, Arztbuch- und QR-Merges – 16.12.2026, 17:34 UTC
 
-Geprüfter Main-Commit: `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8`. Der vollständige Inventar-/Haupt-Shell-Lauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) endete erfolgreich mit **75/75 Schritten**.
+Geprüfter Main-Commit: `c5e4130bc5d18ee1dd123b31e99db934b4dac764`. Der vollständige Inventar-/Haupt-Shell-Lauf [49919119873](https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873) endete erfolgreich mit **75/75 Schritten**.
 
 - **95 aktive Registry-Apps:** 72 Basis-Apps und 23 dynamische Module.
 - **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen** und **95/95 sichtbare Apps**.
@@ -571,6 +571,7 @@ Geprüfter Main-Commit: `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8`. Der vollstä
 - **QR Studio:** 8/8 Chromium-Prüfungen; **QR Sticker:** 6/6. Beide IDs sind getrennt als `partial` erfasst.
 - **Reiseplaner/Packliste:** 17/17 Browserprüfungen im selben Main-Lauf; Altbestandsmigration, CRUD, Speicherfehler, Export, Reload und 390/360/320-px-Layout bestanden.
 - **Project Explorer:** 1.001 getrackte Dateien; jede Katalogdatei genau einmal, sämtliche Bytegrößen und Statussummen stimmen mit dem Git-Checkout überein.
+- **GitHub Pages:** Build/Deployment [49919117048](https://github.com/haldoaios-Official/HalDo/actions/runs/49919117048) auf demselben Main-Commit erfolgreich.
 - **GitHub Pages:** Build/Deployment [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) erfolgreich; der Live-Anatomie-Smoke-Test bestand im Inventarlauf.
 
 Die Merges PR #248 (Travel/Packliste), #265 (Fitness-Evidenz), #267 (Arztbuch-Evidenz) und #268 (QR Studio/Sticker) sind damit im aktuellen Main enthalten. Kein App-Teilnachweis ist eine vollständige Produktfreigabe.
