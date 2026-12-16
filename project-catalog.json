@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c72faaf68586c997eea702af3487924773a54db9",
-    "ref": "integration/fitness-canonical-current-main-20261216"
+    "commit": "ad10c194954067ac1f31fb1f8a361ea4ff22acc7",
+    "ref": "main"
   },
   "fileCount": 979,
   "statusCounts": {
@@ -6329,7 +6329,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12778
+      "size": 13193
     },
     {
       "path": "scripts/test-human-atlas-adapter.mjs",
