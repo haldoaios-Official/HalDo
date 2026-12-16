@@ -28,7 +28,7 @@ function sourceBlock(source, start, end, label) {
 
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.product, 'HalDo AI OS Pro Max Professional');
-assert.equal(manifest.snapshot.sourceCommit, '68331bd3841fd0d0dc4d87573b1b67de54085a28');
+assert.equal(manifest.snapshot.sourceCommit, '4aaa6b4400b999bc5ce295cf07fafc99d703f464');
 assert.ok(/^[0-9a-f]{40}$/.test(manifest.snapshot.testedCommit));
 assert.ok(/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(manifest.snapshot.lastSuccessfulRunUrl));
 assert.equal(manifest.policy.defaultStatus, 'unverified');
@@ -102,18 +102,18 @@ assert.equal(renderedUniqueApps.length, 93);
 // Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
   categories:26,
-  configuredPlacements:131,
-  configuredUniqueIds:131,
-  renderedPlacements:87,
-  renderedUniqueAppIds:87,
-  unresolvedCategoryReferences:44,
+  configuredPlacements:134,
+  configuredUniqueIds:134,
+  renderedPlacements:93,
+  renderedUniqueAppIds:93,
+  unresolvedCategoryReferences:41,
   registryAppsWithoutCategory:0
 });
 
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','system-center']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','fitness','system-center']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
 
@@ -155,8 +155,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 3);
-assert.equal(registryIds.length - partial, 90);
+assert.equal(partial, 4);
+assert.equal(registryIds.length - partial, 89);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -190,5 +190,5 @@ assert.ok(auditDoc.includes('**93 aktive Registry-Apps**'));
 console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: 93 apps; A-Z: 26 categories; configured: 134/134; visible: 93/93.');
 console.log('Unresolved A-Z plan references: 41; Registry apps without category: 0.');
-console.log('Acceptance: 0 fully accepted; 3 partially browser-tested; 90 with app-specific acceptance still open. API Tester, Gallery, KITT and Security Camera remain without complete app acceptance.');
+console.log('Acceptance: 0 fully accepted; 4 partially browser-tested; 89 with app-specific acceptance still open. API Tester, Gallery, KITT and Security Camera remain without complete app acceptance.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
