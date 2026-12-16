@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "f57b2d6e4677bced655ed5fe1cfabe2e2020cbda",
+    "commit": "51de71ae26634850c1f64f60ef1cc080a0faff76",
     "ref": "main"
   },
   "fileCount": 996,
@@ -276,7 +276,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 1714
+      "size": 3392
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -710,7 +710,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 25529
+      "size": 28678
     },
     {
       "path": "app-manager.js",
