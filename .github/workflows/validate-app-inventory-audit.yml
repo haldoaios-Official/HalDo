@@ -305,3 +305,8 @@ jobs:
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
         if: github.event_name == 'push'
         run: node scripts/test-anatomy-pages.mjs
+      - name: Smoke-test deployed HalDo QR Studio and Sticker on GitHub Pages
+        if: github.event_name == 'push'
+        env:
+          HALDO_PAGES_URL: https://haldoaios-official.github.io/HalDo/
+        run: node scripts/test-qr-apps-browser.mjs
