@@ -108,8 +108,8 @@ try{
 
   const permissionProbe=await page.evaluate(async()=>{
     const H=window.HalDo;
-    window.__jarvisConfirmProbeExecutions=0; H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){window.__jarvisConfirmProbeExecutions++;return 'freigegeben';}});
-    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
+    window.__jarvisConfirmProbeExecutions=0; window.__jarvisUnregisterConfirmProbe=H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){window.__jarvisConfirmProbeExecutions++;return 'freigegeben';}});
+    window.__jarvisUnregisterBlockedProbe=H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
     const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
     const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
     const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
@@ -151,7 +151,7 @@ try{
   assert.equal(approvalEvidence.response,'freigegeben');
   const replay=await page.evaluate(()=>window.HalDo.Jarvis.runSkill('ci-confirm-probe',{},true));
   assert.equal(replay.status,'confirmation-required','A completed UI approval must not become a reusable public approval.');
-  await page.evaluate(()=>{if(window.__jarvisNativeConfirm)window.confirm=window.__jarvisNativeConfirm;delete window.__jarvisNativeConfirm;});
+  await page.evaluate(()=>{if(window.__jarvisUnregisterConfirmProbe)window.__jarvisUnregisterConfirmProbe();if(window.__jarvisUnregisterBlockedProbe)window.__jarvisUnregisterBlockedProbe();delete window.__jarvisUnregisterConfirmProbe;delete window.__jarvisUnregisterBlockedProbe;if(window.__jarvisNativeConfirm)window.confirm=window.__jarvisNativeConfirm;delete window.__jarvisNativeConfirm;});
   pass('Nur die sichtbare UI-Bestätigung führt den bestätigungspflichtigen Skill einmalig aus; die Freigabe kann nicht wiederverwendet werden.');
 
   await page.evaluate(() => {
