@@ -129,7 +129,7 @@ try{
   await tripRoot.locator('[data-stop-form] [name="cost"]').fill('18.50');
   await tripRoot.locator('[data-stop-form] button[type="submit"]').click();
   await tripRoot.getByText('Pergamonmuseum',{exact:true}).waitFor();
-  assert.match(await tripRoot.locator('[data-trip-root], [data-travel-root]').innerText(),/18,50/);
+  assert.match(await tripRoot.innerText(),/18,50/);
   pass('Itinerary stop stores date, time, note and optional cost.');
 
   const selectedBerlin=tripRoot.locator('[data-trip-select]').filter({hasText:'Berlin'});
