@@ -90,7 +90,7 @@
       win=root.closest('.win-pro, .window, .window-pro');
       var panel=root.querySelector('#hdms-panel'),status=root.querySelector('#hdms-status'),playBtn=root.querySelector('#hdms-play');
       root.querySelector('#hdms-bars').value=String(state.bars);
-      var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};
+      var tab='sequencer',audio=null,graph=null,playing=false,step=0,timer=null,raf=0,observer=null,closed=false,lastSaveError='',activeZipTask=null,mediaDbPromise=null,previewContext=null,previewSource=null,previewToken=0,audioClipBuffers={};var mediaRecorder=null,recordingStream=null,recordingChunks=[],recordingStarting=false,recordingToken=0,recordingBytes=0,recordingGuardTimer=null;
       function syncActivePattern(){
         if(!Array.isArray(state.patterns))state.patterns=[];
         var active=state.patterns.find(function(p){return p.id===state.activePatternId;});
@@ -302,6 +302,131 @@
         }catch(e){say('Audioimport fehlgeschlagen: '+(e&&e.name==='QuotaExceededError'?'Der Browserspeicher ist voll. ':'')+e.message);}
         finally{if(decodeCtx){try{await decodeCtx.close();}catch(e){}}}
       }
+      function stopStreamTracks(stream){
+        if(!stream||typeof stream.getTracks!=='function')return;
+        stream.getTracks().forEach(function(track){try{track.stop();}catch(e){}});
+      }
+      function clearRecordingGuard(){
+        if(recordingGuardTimer){clearTimeout(recordingGuardTimer);recordingGuardTimer=null;}
+      }
+      function updateMicrophoneUi(mode,message){
+        var startButton=root.querySelector('#hdms-mic-record');
+        var stopButton=root.querySelector('#hdms-mic-stop');
+        var cancelButton=root.querySelector('#hdms-mic-cancel');
+        var feedback=root.querySelector('#hdms-mic-status');
+        if(startButton)startButton.disabled=mode==='starting'||mode==='recording'||mode==='stopping';
+        if(stopButton)stopButton.disabled=mode!=='recording';
+        if(cancelButton)cancelButton.disabled=mode!=='starting'&&mode!=='recording'&&mode!=='stopping';
+        if(feedback&&message)feedback.textContent=message;
+      }
+      function cancelMicrophoneRecording(){
+        recordingToken++;
+        recordingStarting=false;recordingBytes=0;clearRecordingGuard();
+        var active=mediaRecorder,stream=recordingStream;
+        mediaRecorder=null;recordingStream=null;recordingChunks=[];
+        if(active){
+          active.ondataavailable=null;active.onstop=null;active.onerror=null;
+          if(active.state!=='inactive'){try{active.stop();}catch(e){}}
+        }
+        stopStreamTracks(stream);
+        updateMicrophoneUi('idle','Mikrofon ist aus. Nicht gespeicherte Aufnahme wurde verworfen.');
+      }
+      function stopMicrophoneRecording(discard){
+        if(recordingStarting&&!mediaRecorder){
+          if(discard){cancelMicrophoneRecording();return;}
+          recordingToken++;recordingStarting=false;clearRecordingGuard();
+          updateMicrophoneUi('idle','Mikrofonfreigabe abgebrochen.');
+          return;
+        }
+        var active=mediaRecorder;
+        if(!active)return;
+        if(discard){cancelMicrophoneRecording();say('Mikrofonaufnahme verworfen.');return;}
+        if(active.state==='inactive')return;
+        updateMicrophoneUi('stopping','Aufnahme wird abgeschlossen und lokal gespeichert…');
+        try{active.stop();}catch(error){
+          cancelMicrophoneRecording();
+          say('Mikrofonaufnahme konnte nicht beendet werden: '+String(error&&error.message||error));
+        }
+      }
+      async function startMicrophoneRecording(){
+        if(closed||recordingStarting||mediaRecorder&&mediaRecorder.state!=='inactive')return;
+        if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'||typeof window.MediaRecorder!=='function'){
+          updateMicrophoneUi('idle','Mikrofonaufnahme wird von diesem Browser oder Sicherheitskontext nicht unterstützt.');
+          say('Mikrofonaufnahme nicht verfügbar. Verwende HTTPS oder localhost und einen Browser mit MediaRecorder.');
+          return;
+        }
+        recordingStarting=true;recordingBytes=0;
+        var token=++recordingToken,stream=null,active=null;
+        updateMicrophoneUi('starting','Mikrofonberechtigung wird angefordert…');
+        try{
+          stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+          if(closed||token!==recordingToken){stopStreamTracks(stream);return;}
+          var mimeCandidates=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+          var mimeType='';
+          if(typeof MediaRecorder.isTypeSupported==='function'){
+            mimeType=mimeCandidates.find(function(type){try{return MediaRecorder.isTypeSupported(type);}catch(e){return false;}})||'';
+          }
+          active=mimeType?new MediaRecorder(stream,{mimeType:mimeType,audioBitsPerSecond:192000}):new MediaRecorder(stream);
+          recordingStream=stream;mediaRecorder=active;recordingChunks=[];
+          active.ondataavailable=function(event){
+            if(!event.data||event.data.size<=0||token!==recordingToken)return;
+            recordingBytes+=event.data.size;
+            if(recordingBytes>20*1024*1024){
+              cancelMicrophoneRecording();
+              say('Mikrofonaufnahme verworfen: Die lokale Audio-Grenze von 20 MiB wurde erreicht.');
+              return;
+            }
+            recordingChunks.push(event.data);
+          };
+          active.onerror=function(event){
+            if(token!==recordingToken)return;
+            var error=event&&event.error;
+            cancelMicrophoneRecording();
+            say('Mikrofonaufnahme fehlgeschlagen: '+String(error&&error.message||'Audioaufnahme wurde vom Browser beendet.'));
+          };
+          active.onstop=function(){
+            var chunks=recordingChunks.slice(),blobType=active.mimeType||(chunks.find(function(chunk){return chunk.type;})||{}).type||'audio/webm';
+            var recordingBlob=new Blob(chunks,{type:blobType});
+            clearRecordingGuard();
+            mediaRecorder=null;recordingStream=null;recordingChunks=[];recordingBytes=0;
+            stopStreamTracks(stream);
+            updateMicrophoneUi('idle','Aufnahme beendet. Audiodaten werden lokal geprüft und gespeichert…');
+            if(closed||token!==recordingToken)return;
+            if(recordingBlob.size<44){
+              updateMicrophoneUi('idle','Die Aufnahme enthält zu wenige Audiodaten. Es wurde keine Datei gespeichert.');
+              say('Mikrofonaufnahme leer oder zu kurz; bitte erneut aufnehmen.');
+              return;
+            }
+            var lower=String(recordingBlob.type||'').toLowerCase();
+            var extension=lower.indexOf('ogg')>=0?'ogg':lower.indexOf('mp4')>=0?'m4a':lower.indexOf('wav')>=0?'wav':'webm';
+            var stamp=new Date().toISOString().replace(/[:.]/g,'-');
+            var file;
+            try{file=new File([recordingBlob],'HalDo-Mikrofon-'+stamp+'.'+extension,{type:recordingBlob.type||'audio/'+extension,lastModified:Date.now()});}
+            catch(error){updateMicrophoneUi('idle','Der Browser kann die Aufnahme nicht als lokale Audiodatei bereitstellen.');say('Aufnahme konnte nicht in die Audio-Bibliothek übernommen werden: '+error.message);return;}
+            importAudioFile(file);
+          };
+          active.start(250);
+          recordingStarting=false;
+          updateMicrophoneUi('recording','Aufnahme läuft. Deine Mikrofonspur bleibt auf diesem Gerät.');
+          say('Mikrofonaufnahme läuft. Mit „Aufnahme beenden“ wird sie lokal gespeichert.');
+          // Stop automatically before the existing 180-second import limit.
+          recordingGuardTimer=setTimeout(function(){
+            if(token!==recordingToken)return;
+            say('Maximale Aufnahmelänge erreicht; die Aufnahme wird lokal abgeschlossen.');
+            stopMicrophoneRecording(false);
+          },178500);
+        }catch(error){
+          if(active){active.ondataavailable=null;active.onstop=null;active.onerror=null;}
+          stopStreamTracks(stream);
+          if(mediaRecorder===active)mediaRecorder=null;
+          if(recordingStream===stream)recordingStream=null;
+          recordingChunks=[];recordingBytes=0;recordingStarting=false;clearRecordingGuard();
+          var reason=error&&error.name==='NotAllowedError'?'Mikrofonzugriff wurde nicht erlaubt.':error&&error.name==='NotFoundError'?'Kein Mikrofon gefunden.':error&&error.name==='NotReadableError'?'Das Mikrofon ist bereits belegt oder nicht lesbar.':'Mikrofonaufnahme konnte nicht gestartet werden: '+String(error&&error.message||error);
+          if(token===recordingToken&&!closed){updateMicrophoneUi('idle',reason);say(reason);}
+        }finally{
+          if(token===recordingToken)recordingStarting=false;
+        }
+      }
       async function exportPortableProject(){
         var task=null;
         try{
@@ -504,6 +629,7 @@
           for(var pitch=83;pitch>=48;pitch--){var names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];out+='<div class="hdms-label">'+names[pitch%12]+(Math.floor(pitch/12)-1)+'</div>';for(var col=0;col<16;col++){var found=state.pianoNotes.some(function(n){return n.step===col&&n.note===pitch;});out+='<button class="hdms-step '+(found?'on':'')+'" style="--step:#60a5fa;height:19px" data-piano-step="'+col+'" data-piano-note="'+pitch+'" aria-label="'+names[pitch%12]+' Schritt '+(col+1)+'" aria-pressed="'+found+'"></button>';}}
           out+='</div></div><button class="hdms-btn active" id="hdms-midi-export" style="margin-top:10px;width:100%">⬇ MIDI-Datei exportieren</button></div>';
         }else if(tab==='audio'){
+          out+='<div class="hdms-card"><b>Mikrofonaufnahme</b><div class="hdms-muted">Nimm Gesang, Sprache oder ein Instrument über das Mikrofon auf. Nach dem Stoppen wird die Aufnahme lokal in deiner Audio-Bibliothek (IndexedDB) gespeichert. Es wird nichts hochgeladen. Beim Wechsel aus diesem Tab wird eine laufende Aufnahme beendet.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-mic-record" type="button">● Mikrofonaufnahme starten</button><button class="hdms-btn" id="hdms-mic-stop" type="button" disabled>■ Aufnahme beenden</button><button class="hdms-btn" id="hdms-mic-cancel" type="button" disabled>✕ Verwerfen</button></div><div id="hdms-mic-status" class="hdms-status" aria-live="polite">Mikrofon ist aus. Du startest jede Aufnahme selbst.</div></div>';
           out+='<div class="hdms-card"><b>Audio-Dateien importieren</b><div class="hdms-muted">Audiodateien werden decodiert und lokal in IndexedDB gespeichert (max. 20 MB und 180 Sekunden). Projekt-JSON enthält keine Audiodatei.</div><div class="hdms-actions" style="margin-top:10px"><button class="hdms-btn active" id="hdms-audio-import-trigger">＋ Audiodatei importieren</button><input id="hdms-audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac" style="display:none"></div></div>';
           out+='<div class="hdms-card"><b>Lokale Audio-Bibliothek · '+state.audioAssets.length+'</b>';
           if(!state.audioAssets.length)out+='<div class="hdms-muted">Noch keine Audiodateien importiert.</div>';
@@ -643,6 +769,13 @@
         panel.querySelectorAll('[data-mute]').forEach(function(el){el.addEventListener('click',function(){var x=state.tracks[el.dataset.mute];x.mute=!x.mute;save();render();bind();if(graph)syncGraph(graph);});});
         panel.querySelectorAll('[data-solo]').forEach(function(el){el.addEventListener('click',function(){var x=state.tracks[el.dataset.solo];x.solo=!x.solo;save();render();bind();if(graph)syncGraph(graph);});});
         ['master','reverb','delay'].forEach(function(k){var el=panel.querySelector('[data-'+k+']');if(el)el.addEventListener('input',function(){state[k]=Number(el.value)/100;if(graph)syncGraph(graph);save();});});
+        var micStart=panel.querySelector('#hdms-mic-record');
+        var micStop=panel.querySelector('#hdms-mic-stop');
+        var micCancel=panel.querySelector('#hdms-mic-cancel');
+        if(micStart)micStart.addEventListener('click',startMicrophoneRecording);
+        if(micStop)micStop.addEventListener('click',function(){stopMicrophoneRecording(false);});
+        if(micCancel)micCancel.addEventListener('click',function(){stopMicrophoneRecording(true);});
+        if(mediaRecorder&&mediaRecorder.state!=='inactive')updateMicrophoneUi('recording','Aufnahme läuft. Deine Mikrofonspur bleibt auf diesem Gerät.');
         var audioImport=panel.querySelector('#hdms-audio-import-trigger'),audioFile=panel.querySelector('#hdms-audio-file');
         if(audioImport&&audioFile)audioImport.addEventListener('click',function(){audioFile.click();});
         if(audioFile)audioFile.addEventListener('change',function(){var file=this.files&&this.files[0];this.value='';if(file)importAudioFile(file);});
@@ -657,7 +790,10 @@
         var ex=panel.querySelector('#hdms-export');if(ex)ex.addEventListener('click',exportWav);
         var midi=panel.querySelector('#hdms-midi-export');if(midi)midi.addEventListener('click',exportMidi);
       }
-      root.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){tab=b.dataset.tab;state.selected=tab;save();render();bind();});});
+      root.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){
+        if(tab==='audio'&&b.dataset.tab!=='audio'&&(recordingStarting||mediaRecorder&&mediaRecorder.state!=='inactive'))stopMicrophoneRecording(false);
+        tab=b.dataset.tab;state.selected=tab;save();render();bind();
+      });});
       root.querySelector('#hdms-project-name').addEventListener('change',function(){state.projectName=String(this.value||'Mein HalDo Projekt').trim().slice(0,80)||'Mein HalDo Projekt';this.value=state.projectName;save();});
       root.querySelector('#hdms-project-export').addEventListener('click',exportProject);
       var projectFile=root.querySelector('#hdms-project-file');
@@ -683,7 +819,7 @@
       });
       render();bind();
       /* Clean up audio/timers when the owning desktop window is actually removed. */
-      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;cancelActiveZipTask();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
+      if(typeof MutationObserver==='function'&&win){observer=new MutationObserver(function(){if(!win.isConnected&&!closed){closed=true;cancelActiveZipTask();cancelMicrophoneRecording();stop();stopAssetPreview();if(observer)observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});}
     },80);
   }
   H.MusicStudio={__nativePro:true,open:open};

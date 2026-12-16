@@ -31,12 +31,13 @@ try {
   const address = server.address();
   browser = await chromium.launch({
     headless:true,
-    args:['--use-gl=angle', '--use-angle=swiftshader', '--autoplay-policy=no-user-gesture-required']
+    args:['--use-gl=angle', '--use-angle=swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
   });
   const page = await browser.newPage({acceptDownloads:true, viewport:{width:1440,height:1000}});
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(15000);
   await page.goto('http://127.0.0.1:' + address.port + '/', {waitUntil:'domcontentloaded'});
+  await page.context().grantPermissions(['microphone'], {origin:'http://127.0.0.1:' + address.port});
 
   // The actual production files are loaded unchanged. Only the HalDo host boundary
   // (window manager, persistent store and toast) is isolated for deterministic tests.
@@ -278,6 +279,61 @@ try {
   await reopenedWithAudio.locator('[data-audio-play]').click();
   await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Wiedergabe: haldo-440hz-test.wav'}).waitFor();
   pass('Music Studio: Audio-Metadaten und gespeicherte Originaldatei überstehen Schließen und erneutes Öffnen.');
+
+  // Observe the actual MediaStream tracks so the test proves local device cleanup.
+  await page.evaluate(() => {
+    window.__haldoMicStreams=[];
+    const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia=async function(constraints){
+      const stream=await original(constraints);
+      window.__haldoMicStreams.push(stream);
+      return stream;
+    };
+  });
+  const micStart=reopenedWithAudio.locator('#hdms-mic-record');
+  const micStop=reopenedWithAudio.locator('#hdms-mic-stop');
+  const micCancel=reopenedWithAudio.locator('#hdms-mic-cancel');
+  const micFeedback=reopenedWithAudio.locator('#hdms-mic-status');
+  assert.equal(await micStart.isEnabled(),true);
+  await micStart.click();
+  await micFeedback.filter({hasText:'Aufnahme läuft'}).waitFor();
+  await page.waitForTimeout(700);
+  assert.equal(await micStop.isEnabled(),true);
+  await micStop.click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Audio importiert und lokal gespeichert: HalDo-Mikrofon-'}).waitFor({timeout:20000});
+  assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(),2);
+  const recordedAsset=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const rows=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').getAll();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    const row=rows.find(item=>/^HalDo-Mikrofon-/.test(item.name||''));
+    return row?{name:row.name,bytes:row.size,duration:row.duration,type:row.type}:null;
+  });
+  assert.ok(recordedAsset,'MediaRecorder output must be stored as a local audio asset.');
+  assert.ok(recordedAsset.bytes>44,'Recorded microphone file must contain encoded audio bytes.');
+  assert.ok(recordedAsset.duration>0.1&&recordedAsset.duration<180,'Recorded microphone duration must be decoded.');
+  assert.ok(recordedAsset.type.startsWith('audio/'));
+  const streamEnded=await page.evaluate(()=>window.__haldoMicStreams.length===1&&window.__haldoMicStreams[0].getTracks().every(track=>track.readyState==='ended'));
+  assert.equal(streamEnded,true,'Microphone tracks must be released after stopping the recording.');
+  pass('Music Studio: MediaRecorder nimmt auf, decodiert die echte Aufnahme und speichert sie lokal in IndexedDB; Mikrofon-Stream wird freigegeben.');
+
+  // A second recording can be discarded without leaving a file behind.
+  await micStart.click();
+  await micFeedback.filter({hasText:'Aufnahme läuft'}).waitFor();
+  await page.waitForTimeout(300);
+  await micCancel.click();
+  await micFeedback.filter({hasText:'verworfen'}).waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(await reopenedWithAudio.locator('[data-audio-play]').count(),2);
+  const allStreamsEnded=await page.evaluate(()=>window.__haldoMicStreams.length===2&&window.__haldoMicStreams.every(stream=>stream.getTracks().every(track=>track.readyState==='ended')));
+  assert.equal(allStreamsEnded,true,'Both stopped and discarded microphone streams must be released.');
+  pass('Music Studio: Aufnahme verwerfen speichert keine Datei und beendet alle Mikrofon-Tracks.');
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
 
