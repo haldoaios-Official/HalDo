@@ -283,7 +283,11 @@
       id:skill.id, name:String(skill.name), description:String(skill.description || ''),
       risk:risk, run:skill.run
     });
-    return function () { skills.delete(skill.id); };
+    if (root && root.isConnected) render();
+    return function () {
+      var removed = skills.delete(skill.id);
+      if (removed && root && root.isConnected) render();
+    };
   }
   function contextFingerprint(context) {
     try { return JSON.stringify(context == null ? {} : context); }
