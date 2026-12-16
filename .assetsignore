@@ -1,0 +1,28 @@
+# Build/development internals — not public site assets
+.git/
+.github/
+.wrangler/
+node_modules/
+worker/
+docs/
+*.md
+wrangler.jsonc
+.dev.vars*
+.env*
+
+# Old snapshots and backups are not the live application
+HalDo-main/
+haldo-index-v1.html
+haldo-phase2-backup.html
+index-v153.html
+index-v154.html
+index-v155.html
+index_alt.html
+archiv-index.html
+avatar-test.html
+
+# Test-only browser harnesses are not runtime assets.
+scripts/test-*.mjs
+scripts/profile-*.mjs
+scripts/audit-*.mjs
+scripts/check-*.mjs
