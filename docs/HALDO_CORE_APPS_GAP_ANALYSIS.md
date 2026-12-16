@@ -332,7 +332,7 @@ Dieser Abschnitt aktualisiert und ersetzt die älteren offenen Abbruch- und Clea
 **Weiter offen:** integrierte reale Multi-Asset-Projekte an den 20-MiB-/80-MiB-Grenzen, Cross-Browser-Prüfung, Browser-Neustart/Restore sowie Crash-Recovery. Der synthetische Speichervergleich bis 80 MiB ist kein Ersatz für diese App-End-to-End-Prüfungen. HalDo Musik Studio bleibt hinsichtlich DAW-Vollständigkeit auf einer geprüften Teilfunktionsstufe.
 ## 16. Verifizierter Main-Stand und Port-Entscheidung – 16.12.2026
 
-**Geprüfter Main-Commit:** `a89b7fe31953564514d4803c96f4dda467d349f4`.  
+**Geprüfter Main-Commit:** `d3a10c58ee51d0481f9289b60b3f2d3493810865`.  
 **Leitregel:** Änderungen aus älteren Branches werden nur nach einem datei- und funktionsbezogenen Abgleich portiert. Ein alter PR-Branch wird nicht als Ganzes über den heutigen Main-Stand gelegt.
 
 ### 16.1 Aktuell in Main nachgewiesene Integrationen
@@ -344,7 +344,7 @@ Dieser Abschnitt aktualisiert und ersetzt die älteren offenen Abbruch- und Clea
 
 ### 16.2 PR #67 – v167–v182: kein Gesamt-Merge
 
-PR #67 enthält 34 geänderte Dateien, liegt aber **816 Commits hinter dem heutigen Main** und hat für seinen aktuellen Head keinen zugehörigen Pull-Request-CI-Lauf. Die Branch-eigene Auditdatei weist selbst darauf hin, dass die Anatomie-Bausteine nicht in den bestehenden Viewer eingebunden und mehrere Profile nur teilweise oder als Platzhalter verfügbar sind.
+PR #67 enthält 34 geänderte Dateien, liegt aber **819 Commits hinter dem heutigen Main** und hat für seinen aktuellen Head keinen zugehörigen Pull-Request-CI-Lauf. Die Branch-eigene Auditdatei weist selbst darauf hin, dass die Anatomie-Bausteine nicht in den bestehenden Viewer eingebunden und mehrere Profile nur teilweise oder als Platzhalter verfügbar sind.
 
 Die folgenden zehn IDs aus dem alten Port sind im aktuellen Main nicht als aktive Registry-Apps nachgewiesen:
 `laborwerte-pro`, `medikamentenplan-pro`, `pflegeprotokoll-pro`, `arzttermine-pro`, `krankheitslexikon-pro`, `medikamentenlexikon-pro`, `pdf-center`, `document-scanner`, `privacy-center`, `data-vault`.
@@ -375,4 +375,6 @@ PR #248 führt die bestehenden Registry-IDs `trip` und `packing` in ein gemeinsa
 
 Der Modulumfang umfasst außerdem Verzeichnisse externer Flug- und Hotelanbieter. Diese Links öffnen HTTPS-Websites direkt beim jeweiligen Anbieter; HalDo behauptet weder aktuelle Verfügbarkeit/Preise noch eine Buchung oder Zahlung über die HalDo-Shell. Es gibt in diesem Port keine Live-Karte, keinen Buchungs-API-Adapter und keine Übermittlung einer Reisebuchung.
 
-Die zugehörige Chromium-Regressionsdatei `scripts/test-travel-planner-browser.mjs` prüft die Legacy-Datenübernahme, XSS-sichere Darstellung untrusted Reisedaten, CRUD und Speicherfehler, Reise-/Stop-/Budgetdaten, Packlisten-Vorlagen/Mengen/Status, Export, HTTPS-Link-Schutz, Reload-Persistenz sowie die Breiten 390/360/320 px. Der Draft bleibt bis zum erfolgreichen Workflow auf seinem exakten PR-Head unverified; Registry-Präsenz allein ist keine App-Freigabe.
+Die zugehörige Chromium-Regressionsdatei `scripts/test-travel-planner-browser.mjs` prüft die Legacy-Datenübernahme, XSS-sichere Darstellung untrusted Reisedaten, CRUD und Speicherfehler, Reise-/Stop-/Budgetdaten, Packlisten-Vorlagen/Mengen/Status, Export, HTTPS-Link-Schutz, Reload-Persistenz sowie die Breiten 390/360/320 px. PR #248 wurde am 16.12.2026 um 08:39 UTC mit Merge-Commit `d3a10c58ee51d0481f9289b60b3f2d3493810865` in `main` übernommen. Der PR-Inventarlauf #49749886818 war erfolgreich; der Reiseplaner-/Packlisten-Chromiumtest bestand **17/17**, Fitness **13/13** und der Arztbuch-Dokumenten-/Einwilligungs-/Überweisungstest **10/10**. Jarvis-Erweiterungen verwenden jetzt feste Permission-IDs; unbekannte Skill-IDs und Rechteerhöhungen werden im Browser-Test abgewiesen. Der GitHub-Pages-Build/Deploy für den Merge-Commit lief unter #49755534091 erfolgreich. Der separate Main-Push-Inventarlauf #49755535679 war zum Zeitpunkt dieser Dokumentationsaktualisierung noch in Ausführung; sein Ergebnis wird nicht vorweggenommen.
+
+Die Haupt-Shell lädt `HalDo/apps/travel/haldo-travel-planner.js` genau einmal. Die bestehenden Registry-IDs `trip` und `packing` und Store-Schlüssel `haldo_trips_v1`/`haldo_packing_v1` bleiben erhalten. Externe Flug-/Hotelverzeichnisse öffnen Anbieter-Websites; HalDo behauptet keine Verfügbarkeit, Buchung, Zahlung oder Live-Kartenintegration. Registry-Präsenz allein ist keine App-Freigabe.
