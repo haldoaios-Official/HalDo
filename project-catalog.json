@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "58ad62caaf834c7cd0049a33e88b0b6942827bbf",
+    "commit": "81c938453fc89f05c55e512a58bdd74ada0cc63c",
     "ref": "main"
   },
-  "fileCount": 976,
+  "fileCount": 977,
   "statusCounts": {
-    "quality-tooling": 113,
-    "repository-source": 174,
-    "standalone-entry": 23,
+    "quality-tooling": 114,
     "documentation": 78,
-    "asset-unverified": 554,
-    "repository-file": 6,
     "loaded-in-shell": 27,
+    "repository-source": 174,
+    "asset-unverified": 554,
+    "standalone-entry": 23,
+    "repository-file": 6,
     "main-entry": 1
   },
   "entries": [
@@ -155,7 +155,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 4019
+      "size": 4391
     },
     {
       "path": ".github/workflows/validate-welcome-experience.yml",
@@ -1030,7 +1030,7 @@
       "type": "Markdown",
       "area": "HalDo Car K.I.T.T. Plattform-Spezifikation",
       "status": "documentation",
-      "size": 9278
+      "size": 16661
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -1878,6 +1878,13 @@
       "area": "3D-Anatomie und Modellkatalog",
       "status": "documentation",
       "size": 6811
+    },
+    {
+      "path": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+      "type": "Anatomie-Geometrie-Audit",
+      "area": "3D-Anatomie und Modellherkunft",
+      "status": "documentation",
+      "size": 8576
     },
     {
       "path": "models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md",
@@ -6213,6 +6220,13 @@
       "size": 11561
     },
     {
+      "path": "scripts/test-car-kitt-window-control-safety.mjs",
+      "type": "JavaScript-Modul",
+      "area": "Tests und Entwicklungswerkzeuge",
+      "status": "quality-tooling",
+      "size": 1922
+    },
+    {
       "path": "scripts/test-chrome-autofill.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
@@ -6841,13 +6855,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 15089
-    },
-    {
-      "path": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
-      "type": "Anatomie-Geometrie-Audit",
-      "area": "3D-Anatomie und Modellherkunft",
-      "status": "documentation",
-      "size": 8576
     }
   ]
 }
