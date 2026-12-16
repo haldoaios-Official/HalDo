@@ -9098,6 +9098,9 @@ HalDo.ApiTester = {
         }
       }
 
+    if (!methodField || !urlField || !bodyField || !sendButton || !output) {
+      throw new Error('API-Tester-Steuerelemente fehlen im geöffneten Fenster.');
+    }
     sendButton.onclick = async () => {
         if (sendButton.disabled) return;
         const method = methodField.value;
@@ -9196,9 +9199,6 @@ HalDo.ApiTester = {
           sendButton.textContent = '📡 Senden';
         }
     };
-    if (!methodField || !urlField || !bodyField || !sendButton || !output) {
-      throw new Error('API-Tester-Steuerelemente fehlen im geöffneten Fenster.');
-    }
     sendButton.dataset.apiTesterReady = 'true';
   }
 };
