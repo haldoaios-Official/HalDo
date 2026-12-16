@@ -549,3 +549,11 @@ Geprüfter Main-Commit: `f57b2d6e4677bced655ed5fe1cfabe2e2020cbda`. Der Push-Inv
 - 39 geplante Kategorie-IDs ohne Registry-Eintrag, 0 unzugeordnete Registry-Apps und 0 doppelte Platzierungen.
 - Die Fitness-Browserregression bestand im selben Lauf mit **13/13** Prüfungen einschließlich historischer Datenmigration, Fehler-Recovery, Export/Import, Reload und 390-px-Layout.
 - Die Aufnahme als `partial` in `app-acceptance-evidence.json` dokumentiert ausschließlich diesen technischen Teilnachweis. Alle neun individuellen Fitness-Freigabegates bleiben offen.
+
+## QR Studio / QR Sticker – Kandidatenprüfung PR #268 (16.12.2026)
+
+Der Draft-PR [#268](https://github.com/haldoaios-Official/HalDo/pull/268) implementiert die vorhandenen Registry-IDs `qr` und `qr-sticker` im gemeinsamen kanonischen Modul `HalDo/apps/qr/haldo-qr-apps.js`; es werden keine neuen A–Z-IDs erzeugt. Der lokale Renderer `qrcode-generator 2.0.4` liegt mit MIT-Lizenz im Repository.
+
+Der exakte PR-Teststand `b078a3cb5a8671401f4dd1375e91c93364a199c2` bestand den vollständigen Haupt-Shell-Inventarlauf **75/75** ([Run 49852014361](https://github.com/haldoaios-Official/HalDo/actions/runs/49852014361)). Die integrierte QR-Browserregression bestand **8/8 QR Studio** und **6/6 QR Sticker**. Project-Catalog-Pfade/Bytegrößen, Akzeptanz-Gates, A–Z-Produktkatalog und kanonische Modulpfade waren in diesem Lauf ebenfalls erfolgreich.
+
+**Grenze:** Der QR-Nachweis ist `partial`; beide IDs teilen denselben Suite-/Abnahmeeintrag. QR-Scanning, persistente QR-Sammlung, Sync/Backup, reale Drucker-/Kamera-/Hardwaretests und Produktfreigabe sind nicht nachgewiesen. Alle neun app-spezifischen Release-Gates bleiben offen. Die Anzahl vollständig freigegebener Apps bleibt 0.
