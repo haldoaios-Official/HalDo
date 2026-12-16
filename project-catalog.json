@@ -6042,7 +6042,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11877
+      "size": 12201
     },
     {
       "path": "scripts/test-anatomy-app-browser.mjs",
