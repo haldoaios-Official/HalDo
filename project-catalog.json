@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "7be25dc22e6dc4ac8fc5666240154059115251fb",
+    "commit": "c72faaf68586c997eea702af3487924773a54db9",
     "ref": "integration/fitness-canonical-current-main-20261216"
   },
   "fileCount": 979,
@@ -6133,7 +6133,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 17036
+      "size": 17243
     },
     {
       "path": "scripts/test-app-triage.mjs",
@@ -6301,7 +6301,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12898
+      "size": 12896
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6329,7 +6329,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11949
+      "size": 12778
     },
     {
       "path": "scripts/test-human-atlas-adapter.mjs",
