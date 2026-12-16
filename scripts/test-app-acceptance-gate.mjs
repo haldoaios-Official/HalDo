@@ -189,7 +189,7 @@ assert.ok(securityCamera.includes("var APP_ID = 'security-camera-ai-pro'"));
 assert.ok(routerAI.includes("var appId = 'router-ai-pro'"));
 assert.ok(routerAI.includes("key !== 'N'"));
 assert.ok(routerAI.includes('H.RouterAIPro = {'));
-assert.ok(gateDoc.includes('95 Platzierungen (95 unterschiedliche Apps)'));
+assert.ok(gateDoc.includes('## Integrierte Travel-/Packlisten-Umsetzung PR #248') && gateDoc.includes('95 aktive Registry-Apps'));
 assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
 assert.ok(auditDoc.includes('**95 aktive Registry-Apps**'));
 
