@@ -131,9 +131,11 @@ try{
   await page.evaluate(()=>{window.HalDo.Store.set=window.__worldStoreSet;delete window.__worldStoreSet;});
   pass('Recipe Scaler: a failed delete write leaves the persisted and visible recipe unchanged.');
 
-  await recipe.locator('[data-recipe-export]').click();
-  await page.waitForTimeout(100);
-  await page.evaluate(()=>URL.revokeObjectURL);
+  const [exportDownload]=await Promise.all([
+    page.waitForEvent('download'),
+    recipe.locator('[data-recipe-export]').click()
+  ]);
+  assert.equal(exportDownload.suggestedFilename(),'haldo-einkaufsliste.txt');
   await page.setViewportSize({width:390,height:844});
   const mobile=await recipe.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
   assert.ok(mobile.scroll<=mobile.client+1,'Recipe Scaler must not overflow at 390px: '+JSON.stringify(mobile));
