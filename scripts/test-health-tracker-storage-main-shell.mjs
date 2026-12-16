@@ -280,7 +280,11 @@ try {
   await fitness.locator('[data-fit-action="save-workout"]').click();
   await waitError('Speichern fehlgeschlagen');
   await assertNoSuccessSound();
-  assert.equal(await stored('haldo_fitness:state'), null);
+  const fitnessStateBeforeFailure = await stored('haldo_fitness:state');
+  assert.ok(fitnessStateBeforeFailure, 'Fitness first-launch migration must persist its initial app-scoped state.');
+  assert.equal(fitnessStateBeforeFailure.activities.length, 0, 'Initial Fitness state must contain no workout entries.');
+  assert.deepEqual(await stored('haldo_fitness:state'), fitnessStateBeforeFailure,
+    'A rejected Fitness write must preserve the exact last persisted state.');
   assert.equal(await page.evaluate(() => window.HalDo.Fitness.summary().activities),0,
     'A rejected write must not add an in-memory workout.');
   await restoreStoreWrite();
