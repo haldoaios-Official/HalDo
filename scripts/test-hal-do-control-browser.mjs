@@ -136,7 +136,33 @@ try {
   assert.ok(nativeEvents.some(event => event.type === "pointer.move" && event.source === "pointer"));
   assert.ok(nativeEvents.some(event => event.type === "action.select" && event.source === "pointer"));
   assert.ok(nativeEvents.some(event => event.type === "action.cancel" && event.source === "keyboard"));
-  pass("Fokus, Zeigerbewegung, echte Klickauswahl und Escape werden als normalisierte Ereignisse an die aktive App übergeben.");
+  pass("Legacy-Fenster .window übertragen Fokus, Zeigerbewegung, Klickauswahl und Escape über den gemeinsamen Control-Vertrag.");
+
+  // The actual current HalDo shell uses .win-pro. The older test covered only
+  // .window, which allowed the shared control adapter to miss real app windows.
+  await page.evaluate(() => {
+    const proWin = document.createElement("section");
+    proWin.className = "win-pro";
+    proWin.dataset.haldoAppId = "jarvis";
+    proWin.style.cssText = "position:fixed;left:480px;top:40px;width:420px;height:300px;z-index:100001;background:#234";
+    proWin.innerHTML = '<button type="button" id="control-test-pro-action">Pro-Testaktion</button><input id="control-test-pro-input" aria-label="Pro-Testeingabe">';
+    document.body.appendChild(proWin);
+    window.__haldoControlProStart = window.__haldoControlEvents.length;
+  });
+  await page.locator("#control-test-pro-input").focus();
+  await page.mouse.move(540,120);
+  await page.locator("#control-test-pro-action").click();
+  await page.keyboard.press("Escape");
+  const proWindowEvents = await page.evaluate(start => window.__haldoControlEvents.slice(start), await page.evaluate(() => window.__haldoControlProStart));
+  assert.ok(proWindowEvents.some(event => event.type === "focus.enter" && event.source === "keyboard"),
+    "Current .win-pro windows must deliver focus events.");
+  assert.ok(proWindowEvents.some(event => event.type === "pointer.move" && event.source === "pointer"),
+    "Current .win-pro windows must deliver pointer events.");
+  assert.ok(proWindowEvents.some(event => event.type === "action.select" && event.source === "pointer"),
+    "Current .win-pro windows must deliver click events.");
+  assert.ok(proWindowEvents.some(event => event.type === "action.cancel" && event.source === "keyboard"),
+    "Current .win-pro windows must deliver Escape events.");
+  pass("Aktuelle .win-pro- und Legacy-.window-Fenster übertragen Fokus, Zeiger, Auswahl und Abbruch über denselben Control-Vertrag.");
 
   const monotonicTimestamp = await page.evaluate(() => {
     const received = [];
