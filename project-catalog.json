@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b838bf50c81bd5bc2a23126c9b2a5c35e1cbc0bf",
+    "commit": "aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4",
     "ref": "main"
   },
   "fileCount": 983,
@@ -274,7 +274,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 31054
+      "size": 31068
     },
     {
       "path": "HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md",
@@ -295,7 +295,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 4932
+      "size": 4984
     },
     {
       "path": "HalDo/apps/device-hub/haldo-device-hub.js",
@@ -386,7 +386,7 @@
       "type": "JavaScript",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "loaded-in-shell",
-      "size": 44552
+      "size": 47680
     },
     {
       "path": "HalDo/apps/keyboard-pro/keyboard-studio-pro.js",
@@ -484,7 +484,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 18725
+      "size": 18738
     },
     {
       "path": "HalDo/apps/shared/haldo-assistant-core.js",
@@ -1226,7 +1226,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 52484
+      "size": 53941
     },
     {
       "path": "docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md",
@@ -6322,7 +6322,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13265
+      "size": 13835
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6371,7 +6371,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 13728
+      "size": 14872
     },
     {
       "path": "scripts/test-journal-three-zone-browser.mjs",
