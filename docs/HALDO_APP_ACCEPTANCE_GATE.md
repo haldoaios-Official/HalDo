@@ -368,7 +368,7 @@ PR #248 wurde am 16.12.2026 um 08:39:47 UTC nach erfolgreicher Prüfung in `main
 
 ## QR Studio und QR Sticker – Main-Port PR #268 (16.12.2026)
 
-PR #268 wurde am 16.12.2026 um 17:34:29 UTC in `main` übernommen. Der Merge-Commit ist `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8`. Die bestehenden IDs `qr` und `qr-sticker` verwenden im Main das gemeinsame lokal geladene Modul und den lokal vendorten `qrcode-generator 2.0.4`-Renderer. Der Main-Inventarlauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestand mit **75/75 Schritten**; darin bestanden **QR Studio 8/8** und **QR Sticker 6/6** Chromium-Szenarien.
+PR #268 wurde am 16.12.2026 um 17:34:29 UTC in `main` übernommen (Merge-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8`). Der aktuell geprüfte Main-Stand `c5e4130bc5d18ee1dd123b31e99db934b4dac764` bestätigt die Integration weiterhin. Der vollständige Main-Inventarlauf [49919119873](https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873) bestand mit **75/75 Schritten**; darin bestanden **QR Studio 8/8** und **QR Sticker 6/6** Chromium-Szenarien. Der Pages-Build/Deploy [49919117048](https://github.com/haldoaios-Official/HalDo/actions/runs/49919117048) war ebenfalls erfolgreich.
 
 Nachgewiesen sind lokale Canvas-Erzeugung für URL/WLAN/E-Mail/SMS/Geo, 2.048-UTF-8-Byte-Grenze, Ablehnung nicht erlaubter URL-Schemata und eingebetteter Zugangsdaten, WLAN-Vorschauschutz, echte PNG-Ausgabe, Sticker-Mengen- und Eingabeprüfung, Textausgabe gegen HTML-Injektion, Druckaufruf erst nach erfolgreicher Erstellung und 390-px-Layout ohne horizontalen Überlauf. Der Test meldet keine externe QR-API-/CDN-Anfrage und keine unbehandelten Browserfehler.
 
