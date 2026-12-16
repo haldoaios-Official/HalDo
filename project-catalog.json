@@ -6497,7 +6497,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 14185
+      "size": 14217
     },
     {
       "path": "scripts/test-update-center-version.mjs",
