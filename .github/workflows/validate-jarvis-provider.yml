@@ -1,0 +1,45 @@
+name: Validate HalDo Jarvis secure provider contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js/haldo-jarvis-provider.js'
+      - 'HalDo/apps/jarvis/haldo-jarvis.js'
+      - 'HalDo/apps/shared/haldo-assistant-core.js'
+      - 'worker/**'
+      - 'wrangler.jsonc'
+      - '.assetsignore'
+      - 'docs/JARVIS-*.md'
+      - 'scripts/test-jarvis-provider-browser.mjs'
+      - 'scripts/test-cloudflare-worker.mjs'
+      - '.github/workflows/validate-jarvis-provider.yml'
+permissions:
+  contents: read
+jobs:
+  provider-contract:
+    name: Voice Hub consent, provider client and fail-closed Worker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: JavaScript syntax
+        run: |
+          node --check js/haldo-jarvis-provider.js
+          node --check HalDo/apps/jarvis/haldo-jarvis.js
+          node --check HalDo/apps/shared/haldo-assistant-core.js
+          node --check worker/index.js
+          node --check scripts/test-jarvis-provider-browser.mjs
+          node --check scripts/test-cloudflare-worker.mjs
+      - name: Real HalDo shell provider consent test
+        run: node scripts/test-jarvis-provider-browser.mjs
+      - name: Worker fail-closed routes
+        run: node scripts/test-cloudflare-worker.mjs
+      - name: Wrangler static asset dry-run (no deploy)
+        run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run

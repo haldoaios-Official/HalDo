@@ -254,8 +254,9 @@
     return H.VoiceHub.listen();
   }
   function backendStatus() {
-    var prefs = safeStoreGet('master150_avatar_prefs_v1', {});
-    return prefs.backendUrl ? 'configured-unverified' : 'not-configured';
+    if (!H.JarvisProvider || typeof H.JarvisProvider.status !== 'function') return 'not-configured';
+    try { var status=H.JarvisProvider.status(); return status&&typeof status.state==='string'?status.state:'error'; }
+    catch (_) { return 'error'; }
   }
   function getSnapshot() {
     var voiceState = H.VoiceHub && typeof H.VoiceHub.getState === 'function' ? H.VoiceHub.getState() : null;

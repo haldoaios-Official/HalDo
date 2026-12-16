@@ -87,11 +87,13 @@
     return (H.Registry && Array.isArray(H.Registry.featured) ? H.Registry.featured : [])
       .filter(function (item) { return item && item.id; });
   }
+  function providerStatus() {
+    if (!H.JarvisProvider || typeof H.JarvisProvider.status !== 'function') return {state:'not-configured',message:'Kein sicherer HalDo-Server ist konfiguriert.'};
+    try { return H.JarvisProvider.status(); } catch (_) { return {state:'error',message:'Der sichere Providerstatus konnte nicht gelesen werden.'}; }
+  }
   function backendConfigured() {
-    try {
-      var prefs = H.Store.get('master150_avatar_prefs_v1', {});
-      return !!(prefs && typeof prefs.backendUrl === 'string' && prefs.backendUrl.trim());
-    } catch (_) { return false; }
+    var state=providerStatus().state;
+    return state==='configured-untested'||state==='checking'||state==='reachable'||state==='unreachable';
   }
   function capabilities() {
     return {
@@ -100,6 +102,7 @@
       speechOutput: !!(global.speechSynthesis && global.SpeechSynthesisUtterance),
       speechInput: !!(global.SpeechRecognition || global.webkitSpeechRecognition),
       backendConfigured: backendConfigured(),
+      backendStatus: providerStatus().state,
       livingAvatar: !!(H.LivingAvatar && typeof H.LivingAvatar.open === 'function'),
       secureContext: !!global.isSecureContext
     };
@@ -110,7 +113,7 @@
       'Voice Hub: ' + (c.voiceHub ? 'verbunden' : 'nicht verfügbar') + '. ' +
       'Sprachausgabe: ' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
       'Spracheingabe: ' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '. ' +
-      'KI-Backend: ' + (c.backendConfigured ? 'Endpunkt konfiguriert; Erreichbarkeit noch nicht geprüft' : 'nicht verbunden') + '.';
+      'KI-Backend: ' + c.backendStatus + '. Eine lokale URL-Einstellung gilt nicht als sichere Serververbindung.';
   }
   function dateTimeSummary() {
     var now = new Date();
@@ -427,6 +430,7 @@
   function render() {
     if (!root || !root.isConnected) return;
     var p = preferences(), c = capabilities();
+    var providerInfo = providerStatus();
     var sharedLanguage = H.AssistantCore && typeof H.AssistantCore.getLanguage === 'function' ?
       H.AssistantCore.getLanguage() : (H.VoiceHub && typeof H.VoiceHub.getLanguage === 'function' ? H.VoiceHub.getLanguage() : 'de-DE');
     var sharedLanguages = H.AssistantCore && typeof H.AssistantCore.getLanguages === 'function' ?
@@ -438,7 +442,7 @@
     var panels = {
       overview: '<div class="hdj-grid"><article class="hdj-card"><span>🤖</span><b>Jarvis-Kern</b><p>Lokale Befehle und Skill-Verwaltung sind aktiv.</p></article>' +
         '<article class="hdj-card"><span>🎙️</span><b>Voice Hub</b><p>' + (c.voiceHub ? 'Gemeinsame Sprachschnittstelle verfügbar.' : 'Sprachschnittstelle nicht verfügbar.') + '</p></article>' +
-        '<article class="hdj-card"><span>🧠</span><b>KI-Backend</b><p>' + (c.backendConfigured ? 'Ein HTTPS-Endpunkt ist eingetragen. Erreichbarkeit wird erst beim Aufruf geprüft.' : 'Noch kein KI-Backend verbunden. Lokale Befehle funktionieren trotzdem.') + '</p></article>' +
+        '<article class="hdj-card"><span>🧠</span><b>KI-Backend</b><p>' + esc(providerInfo.state) + ' · ' + esc(providerInfo.message) + '</p></article>' +
         '<article class="hdj-card"><span>🦾</span><b>Living Cyborg</b><p>' + (c.livingAvatar ? 'Die gemeinsame Avatar-Oberfläche ist verfügbar.' : 'Avatar-Modul nicht verfügbar.') + '</p></article></div>' +
         '<div class="hdj-section"><h3>Schnellstart</h3><div class="hdj-actions">' +
         '<button type="button" data-open-app="arztbuch">🩺 Arztbuch</button><button type="button" data-open-app="anatomy">🦴 3D Anatomie</button>' +
@@ -460,7 +464,8 @@
       settings: '<div class="hdj-section"><h3>Einstellungen</h3><label class="hdj-setting"><input type="checkbox" data-jarvis-autospeak ' + (p.autoSpeak ? 'checked' : '') + '> Jarvis-Antworten mit der gemeinsamen HalDo-Stimme vorlesen</label>' +
         '<label for="hdj-shared-language">Gemeinsame Sprache / Region</label><select id="hdj-shared-language" data-jarvis-language>' + languageOptions + '</select>' +
         '<p class="hdj-muted">Diese Auswahl gilt zentral für Jarvis, HalDo AI/KI, Voice Hub, Voice Core und die angeschlossenen Avatar-Module. Installierte Browser-Stimmen und Spracherkennung hängen weiterhin vom jeweiligen Gerät ab. Keine API-Schlüssel werden in dieser App gespeichert.</p>' +
-        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div></div>'
+        '<div class="hdj-status-list"><div>Registrierte Apps <b>' + c.appCount + '</b></div><div>Spracheingabe <b>' + (c.speechInput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sprachausgabe <b>' + (c.speechOutput ? 'verfügbar' : 'nicht verfügbar') + '</b></div><div>Sicherer Kontext <b>' + (c.secureContext ? 'ja' : 'nein') + '</b></div></div>' +
+        '<div class="hdj-section"><h3>Sichere KI-Verbindung</h3><p class="hdj-muted" data-jarvis-provider-feedback>' + esc(providerInfo.message) + '</p><div class="hdj-actions"><button type="button" data-jarvis-provider-probe>Verbindung prüfen</button></div><p class="hdj-muted">Nur die feste HalDo-Same-Origin-Route wird unterstützt. Ohne serverseitige Sitzung und CSRF-Freigabe wird keine Chat-Anfrage gesendet.</p></div></div>'
     };
     var tabs = [['overview','Übersicht'],['commands','Befehle'],['skills','Fähigkeiten'],['activity','Aktivität'],['settings','Einstellungen']];
     root.innerHTML = '<div class="hdj">' +
@@ -481,7 +486,7 @@
       '<div class="hdj-context-card"><span class="hdj-context-kicker">Aktiver Bereich</span><strong>' + esc((tabs.find(function(tab){return tab[0]===activeTab;})||tabs[0])[1]) + '</strong><small>Ausgewählter Jarvis-Arbeitsbereich</small></div>' +
       '<div class="hdj-context-card"><span class="hdj-context-kicker">Gemeinsame Sprache</span><strong>' + esc(sharedLanguage) + '</strong><small>Synchronisiert über den vorhandenen HalDo Assistant Core, sofern verfügbar.</small></div>' +
       '<div class="hdj-context-card"><span class="hdj-context-kicker">Voice Hub</span><strong>' + (c.voiceHub ? 'Schnittstelle verfügbar' : 'Nicht verfügbar') + '</strong><small>Das Mikrofon startet ausschließlich nach bewusster Betätigung.</small></div>' +
-      '<div class="hdj-context-card"><span class="hdj-context-kicker">KI-Verbindung</span><strong>' + (c.backendConfigured ? 'HTTPS-Endpunkt eingetragen' : 'Kein Backend konfiguriert') + '</strong><small>' + (c.backendConfigured ? 'Erreichbarkeit wird erst bei einer Anfrage geprüft.' : 'Lokale Befehle funktionieren weiterhin ohne externes KI-Backend.') + '</small></div>' +
+      '<div class="hdj-context-card"><span class="hdj-context-kicker">KI-Verbindung</span><strong>' + esc(providerInfo.state) + '</strong><small>' + esc(providerInfo.message) + '</small></div>' +
       '<div class="hdj-context-note"><b>Schutzregeln</b><br>Bestätigungspflichtige Aktionen warten auf Freigabe. Gesperrte Fähigkeiten bleiben gesperrt. Kein stiller Mikrofonbetrieb.</div>' +
       '</aside></div></div>';
     root.querySelectorAll('[data-jarvis-tab]').forEach(function (button) {
@@ -549,6 +554,15 @@
         languageSelect.value = sharedLanguage;
         notify('Gemeinsame HalDo-Sprache konnte nicht geändert werden.', 'error');
       }
+    });
+    var providerProbe = root.querySelector('[data-jarvis-provider-probe]');
+    if (providerProbe) providerProbe.addEventListener('click', function () {
+      var feedback = root.querySelector('[data-jarvis-provider-feedback]');
+      if (!H.JarvisProvider || typeof H.JarvisProvider.probe !== 'function') { if (feedback) feedback.textContent = 'Sicherer Provider-Client ist nicht geladen.'; return; }
+      providerProbe.disabled = true;
+      H.JarvisProvider.probe().then(function (result) { if (feedback) feedback.textContent = result && result.message ? result.message : 'Kein Status vom HalDo-Server erhalten.'; })
+        .catch(function () { if (feedback) feedback.textContent = 'Die sichere Statusprüfung ist fehlgeschlagen.'; })
+        .finally(function () { if (providerProbe.isConnected) providerProbe.disabled = false; });
     });
     var autoSpeak = root.querySelector('[data-jarvis-autospeak]');
     if (autoSpeak) autoSpeak.addEventListener('change', function () {

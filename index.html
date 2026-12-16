@@ -11536,13 +11536,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     target.focus?.();return true;
   }
   async function sendToBackend(text){
-    const p=H.Store?.get('master150_avatar_prefs_v1',{})||{};const endpoint=String(p.backendUrl||'').trim();
-    if(!endpoint)return null;
-    let url;try{url=new URL(endpoint,location.href);}catch(_){return null;}
-    if(url.protocol!=='https:')return null;
-    const response=await fetch(url.href,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,source:'haldo-universal-voicehub',language:readPrefs().language,appContext:updateContext().appId})});
-    if(!response.ok)throw new Error('AI-Backend antwortet mit HTTP '+response.status);
-    const data=await response.json();return String(data.reply||data.message||'Der AI-Dienst hat keine Textantwort geliefert.');
+    const provider=H.JarvisProvider;
+    if(!provider||typeof provider.chat!=='function'||typeof provider.status!=='function')return null;
+    let state;try{state=provider.status();}catch(_){return {localOnly:true,message:'Der sichere HalDo-KI-Dienst ist nicht verfügbar. Deine Frage blieb lokal.'};}
+    if(!state||state.state==='not-configured')return null;
+    if(state.state==='error')return {localOnly:true,message:state.message||'Die sichere Provider-Konfiguration ist ungültig. Es wurde nichts gesendet.'};
+    if(typeof window.confirm!=='function')return {localOnly:true,message:'Eine sichtbare Freigabe ist in diesem Browser nicht verfügbar. Es wurde nichts gesendet.'};
+    const approved=window.confirm('HalDo AI · externe KI-Anfrage\n\nNur diese aktuelle Frage wird an den festgelegten HalDo-Server übertragen.\nKeine App-Inhalte, kein Verlauf und keine API-Schlüssel werden mitgesendet.\n\nSensible Gesundheits- oder persönliche Daten bitte nicht übertragen.\n\nJetzt einmalig senden?');
+    if(!approved)return {localOnly:true,message:'Nicht freigegeben. Deine Frage wurde nicht an einen KI-Dienst gesendet.'};
+    const result=await provider.chat([{role:'user',content:String(text||'').trim()}]);
+    if(result&&result.ok===true&&typeof result.reply==='string')return result.reply;
+    return {localOnly:true,message:result&&result.message?result.message:'Der sichere HalDo-KI-Dienst konnte die Anfrage nicht annehmen.'};
   }
   async function processTranscript(raw){
     const text=String(raw||'').trim();if(!text)return;
@@ -11585,6 +11589,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     }
     try{
       setState('thinking');const backendReply=await sendToBackend(text);
+      if(backendReply&&typeof backendReply==='object'&&backendReply.localOnly===true){
+        announce(backendReply.message);setState('idle');if(readPrefs().autoSpeak)speak(backendReply.message);return backendReply.message;
+      }
       if(backendReply){announce(backendReply);setState('idle');if(readPrefs().autoSpeak)speak(backendReply);return backendReply;}
     }catch(e){console.warn('HalDo Voice Backend:',e);}
     const reply='Ich habe dich verstanden. Ich kann alle registrierten HalDo-Apps öffnen, den Inhalt der aktiven App vorlesen und Text in Eingabefelder diktieren. Für freie KI-Antworten und tiefergehende Aktionen muss ein sicherer HalDo-AI-Backend-Dienst verbunden sein.';
@@ -14670,6 +14677,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
 <!-- HALDO SHARED DEVICE HUB · load before assistants and connected apps -->
 <script src="./HalDo/apps/device-hub/haldo-device-hub.js"></script>
 <!-- HALDO JARVIS AI PRO MAX · standalone assistant app -->
+<script src="./js/haldo-jarvis-provider.js"></script>
 <script src="./HalDo/apps/jarvis/haldo-jarvis.js"></script>
 <!-- Read-only device context for Jarvis / voice / Cyborg integration -->
 <script src="./HalDo/apps/device-hub/haldo-ai-device-bridge.js"></script>
