@@ -165,26 +165,23 @@
       "body[data-haldo-style=light] #winLayer .window .hde-app-settings-panel,body[data-haldo-style=light] #winLayer .win-pro .hde-app-settings-panel{color:#17243a}",
       "@media(max-width:900px){.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
       "@media(max-width:620px){#winLayer .window,#winLayer .win-pro{max-width:none!important}#topbar-title{display:none}#topbar{justify-content:space-between;padding-left:8px;padding-right:8px}#topbar-actions{gap:4px}#topbar .top-icon{width:40px;min-width:40px;height:40px;min-height:40px}#sidebar{width:min(278px,86vw)}#bottombar{gap:5px;padding-left:7px;padding-right:7px}#bottombar .bottom-btn{flex:1;min-width:0;padding:4px 5px;font-size:12px}#winLayer .window,#winLayer .win-pro{border-radius:13px}#winLayer .window .win-body,#winLayer .win-pro .win-body-pro{padding:10px}#haldo-display-panel{padding:13px}.hde-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hde-persona-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
-      /* Side-rail windows deliberately reach the viewport edge; the general
-         16px safety inset would otherwise clip 16px of a phone-width window. */
-      "#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{max-width:none!important}",
-      /* Shared vertical side rail: app controls move out of the top/bottom edge. */
-      "#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{display:grid;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:64px minmax(0,1fr)!important;align-items:stretch;min-width:320px;min-height:240px}",
-      "#winLayer .window[data-haldo-window-rail=right],#winLayer .win-pro[data-haldo-window-rail=right]{grid-template-columns:minmax(0,1fr) 64px!important}",
-      "#winLayer .window[data-haldo-window-rail=left]>.win-header,#winLayer .win-pro[data-haldo-window-rail=left]>.win-header-pro,#winLayer .window[data-haldo-window-rail=left]>.titlebar{grid-column:1;grid-row:1}",
-      "#winLayer .window[data-haldo-window-rail=right]>.win-header,#winLayer .win-pro[data-haldo-window-rail=right]>.win-header-pro,#winLayer .window[data-haldo-window-rail=right]>.titlebar{grid-column:2;grid-row:1}",
-      "#winLayer .window[data-haldo-window-rail=left]>.win-body,#winLayer .win-pro[data-haldo-window-rail=left]>.win-body-pro{grid-column:2;grid-row:1}",
-      "#winLayer .window[data-haldo-window-rail=right]>.win-body,#winLayer .win-pro[data-haldo-window-rail=right]>.win-body-pro{grid-column:1;grid-row:1}",
-      "#winLayer .window[data-haldo-window-rail]>.win-header,#winLayer .win-pro[data-haldo-window-rail]>.win-header-pro,#winLayer .window[data-haldo-window-rail]>.titlebar{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;width:64px;min-width:64px;max-width:64px;height:100%;min-height:0;box-sizing:border-box;padding:10px 6px;overflow:hidden;border-bottom:0;cursor:grab}",
-      "#winLayer .window[data-haldo-window-rail=left]>.win-header,#winLayer .win-pro[data-haldo-window-rail=left]>.win-header-pro,#winLayer .window[data-haldo-window-rail=left]>.titlebar{border-right:1px solid var(--haldo-style-line)}#winLayer .window[data-haldo-window-rail=right]>.win-header,#winLayer .win-pro[data-haldo-window-rail=right]>.win-header-pro,#winLayer .window[data-haldo-window-rail=right]>.titlebar{border-left:1px solid var(--haldo-style-line)}",
-      "#winLayer .window[data-haldo-window-rail=left]>.win-header:after,#winLayer .win-pro[data-haldo-window-rail=left]>.win-header-pro:after,#winLayer .window[data-haldo-window-rail=left]>.titlebar:after{left:auto;right:-1px;top:9%;bottom:9%;width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--haldo-style-accent),transparent)}#winLayer .window[data-haldo-window-rail=right]>.win-header:after,#winLayer .win-pro[data-haldo-window-rail=right]>.win-header-pro:after,#winLayer .window[data-haldo-window-rail=right]>.titlebar:after{left:-1px;right:auto;top:9%;bottom:9%;width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--haldo-style-accent),transparent)}",
-      "#winLayer .window[data-haldo-window-rail] .win-title,#winLayer .win-pro[data-haldo-window-rail] .win-title-pro{flex:1 1 auto;min-width:0;min-height:0;max-height:42%;max-width:100%;width:100%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);white-space:normal;overflow:hidden;text-overflow:clip;text-align:center;font-size:11px;line-height:1.2}",
-      "#winLayer .win-pro[data-haldo-window-rail] .win-dots{display:none}",
-      "#winLayer .win-pro[data-haldo-window-rail] .win-controls{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;margin-top:auto;width:100%}",
-      "#winLayer .window[data-haldo-window-rail] .win-btn,#winLayer .win-pro[data-haldo-window-rail] .wc-btn,#winLayer .window[data-haldo-window-rail] .hde-app-settings-button{flex:0 0 40px;width:40px;min-width:40px;height:40px;min-height:40px;max-width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}",
-      "#winLayer .window[data-haldo-window-rail] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail] .hv-window-tools{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0}",
-      "#winLayer .window[data-haldo-window-rail]>.win-body,#winLayer .win-pro[data-haldo-window-rail]>.win-body-pro{min-width:0;min-height:0;width:100%;height:100%;overflow:auto;overscroll-behavior:contain}",
-      "@media(max-width:620px){#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{grid-template-columns:54px minmax(0,1fr)!important}#winLayer .window[data-haldo-window-rail=right],#winLayer .win-pro[data-haldo-window-rail=right]{grid-template-columns:minmax(0,1fr) 54px!important}#winLayer .window[data-haldo-window-rail]>.win-header,#winLayer .win-pro[data-haldo-window-rail]>.win-header-pro,#winLayer .window[data-haldo-window-rail]>.titlebar{width:54px;min-width:54px;max-width:54px;padding:8px 4px;gap:6px}}",
+      /* Shared compact horizontal window controls on the top edge. */
+      "#winLayer .window[data-haldo-window-rail],#winLayer .win-pro[data-haldo-window-rail]{display:flex!important;flex-direction:column!important;min-width:280px;min-height:180px}",
+      "#winLayer .window[data-haldo-window-rail][style*='display: none'],#winLayer .win-pro[data-haldo-window-rail][style*='display: none']{display:none!important}",
+      "#winLayer .window[data-haldo-window-rail]>.win-header,#winLayer .win-pro[data-haldo-window-rail]>.win-header-pro,#winLayer .window[data-haldo-window-rail]>.titlebar{position:relative;display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:7px;width:100%;min-width:0;max-width:none;height:auto;min-height:44px;max-height:none;box-sizing:border-box;padding:5px 8px;overflow:visible;border-bottom:1px solid var(--haldo-style-line);cursor:move}",
+      "#winLayer .window[data-haldo-window-rail] .win-title,#winLayer .win-pro[data-haldo-window-rail] .win-title-pro{order:1;flex:1 1 auto;min-width:0;min-height:0;width:auto;max-width:none;max-height:none;display:flex;align-items:center;justify-content:flex-start;writing-mode:horizontal-tb!important;transform:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:13px;line-height:1.25}",
+      "#winLayer .window[data-haldo-window-rail] .win-controls,#winLayer .win-pro[data-haldo-window-rail] .win-controls,#winLayer .window[data-haldo-window-rail] .hde-window-controls,#winLayer .win-pro[data-haldo-window-rail] .hde-window-controls{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:4px;flex:0 0 auto;width:auto;max-width:none;margin:0;order:2}",
+      "#winLayer .window[data-haldo-window-rail=left] .win-controls,#winLayer .win-pro[data-haldo-window-rail=left] .win-controls,#winLayer .window[data-haldo-window-rail=left] .hde-window-controls,#winLayer .win-pro[data-haldo-window-rail=left] .hde-window-controls{order:-1;margin-right:6px;margin-left:0}#winLayer .window[data-haldo-window-rail=right] .win-controls,#winLayer .win-pro[data-haldo-window-rail=right] .win-controls,#winLayer .window[data-haldo-window-rail=right] .hde-window-controls,#winLayer .win-pro[data-haldo-window-rail=right] .hde-window-controls{order:2;margin-left:6px;margin-right:0}",
+      "#winLayer .window[data-haldo-window-rail] .win-btn,#winLayer .win-pro[data-haldo-window-rail] .wc-btn,#winLayer .window[data-haldo-window-rail] .hde-app-settings-button,#winLayer .win-pro[data-haldo-window-rail] .hde-app-settings-button{flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;max-width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-size:13px}",
+      "#winLayer .window[data-haldo-window-rail] .win-dots{display:none}",
+      "#winLayer .window[data-haldo-window-rail] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail] .hv-window-tools{display:flex;flex-direction:row;align-items:center;gap:4px;margin:0;flex:0 0 auto;order:2}",
+      "#winLayer .window[data-haldo-window-rail=left] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail=left] .hv-window-tools{order:-1;margin-right:4px}#winLayer .window[data-haldo-window-rail=right] .hv-window-tools,#winLayer .win-pro[data-haldo-window-rail=right] .hv-window-tools{order:2;margin-left:4px}",
+      "#winLayer .window[data-haldo-window-rail]>.win-body,#winLayer .win-pro[data-haldo-window-rail]>.win-body-pro{flex:1 1 auto;min-width:0;min-height:0;width:100%;height:auto;overflow:auto;overscroll-behavior:contain}",
+      ".hde-window-menu-panel{position:absolute;top:calc(100% + 6px);left:8px;z-index:220;display:flex;flex-direction:column;gap:5px;width:min(250px,calc(100% - 16px));padding:8px;border:1px solid var(--haldo-style-line);border-radius:12px;background:var(--haldo-style-surface);color:var(--haldo-style-text);box-shadow:var(--haldo-style-shadow);backdrop-filter:blur(16px)}.hde-window-menu-panel[hidden]{display:none!important}.hde-window-menu-panel button{width:100%;min-height:36px;padding:8px 10px;text-align:left;border:1px solid var(--haldo-style-line);border-radius:8px;background:color-mix(in srgb,var(--haldo-style-accent) 9%,transparent);color:inherit;font:inherit;font-size:11px;font-weight:700;cursor:pointer}",
+      "#winLayer .window[data-haldo-window-rail=right] .hde-window-menu-panel,#winLayer .win-pro[data-haldo-window-rail=right] .hde-window-menu-panel{left:auto;right:8px}#winLayer .window[data-haldo-window-rail=left] .hde-app-settings-panel,#winLayer .win-pro[data-haldo-window-rail=left] .hde-app-settings-panel{left:8px;right:auto}",
+      "@media(max-width:620px){#winLayer .window[data-haldo-window-rail]>.win-header,#winLayer .win-pro[data-haldo-window-rail]>.win-header-pro,#winLayer .window[data-haldo-window-rail]>.titlebar{min-height:42px;padding:4px 6px;gap:5px}#winLayer .window[data-haldo-window-rail] .win-btn,#winLayer .win-pro[data-haldo-window-rail] .wc-btn,#winLayer .window[data-haldo-window-rail] .hde-app-settings-button,#winLayer .win-pro[data-haldo-window-rail] .hde-app-settings-button{flex-basis:32px;width:32px;min-width:32px;height:32px;min-height:32px;max-width:32px}#winLayer .window[data-haldo-window-rail] .win-title,#winLayer .win-pro[data-haldo-window-rail] .win-title-pro{font-size:12px}#winLayer .window[data-haldo-window-rail] .rs,#winLayer .win-pro[data-haldo-window-rail] .rs{touch-action:none}#winLayer .window[data-haldo-window-rail] .rs-n,#winLayer .win-pro[data-haldo-window-rail] .rs-n,#winLayer .window[data-haldo-window-rail] .rs-s,#winLayer .win-pro[data-haldo-window-rail] .rs-s{height:20px;left:18px;right:18px}#winLayer .window[data-haldo-window-rail] .rs-e,#winLayer .win-pro[data-haldo-window-rail] .rs-e,#winLayer .window[data-haldo-window-rail] .rs-w,#winLayer .win-pro[data-haldo-window-rail] .rs-w{width:20px;top:18px;bottom:18px}#winLayer .window[data-haldo-window-rail] .rs-ne,#winLayer .win-pro[data-haldo-window-rail] .rs-ne,#winLayer .window[data-haldo-window-rail] .rs-nw,#winLayer .win-pro[data-haldo-window-rail] .rs-nw,#winLayer .window[data-haldo-window-rail] .rs-se,#winLayer .win-pro[data-haldo-window-rail] .rs-se,#winLayer .window[data-haldo-window-rail] .rs-sw,#winLayer .win-pro[data-haldo-window-rail] .rs-sw{width:24px;height:24px}}",
+      "@supports not (height:100dvh){#winLayer .window,#winLayer .win-pro{max-height:calc(100vh - var(--haldo-work-top) - var(--haldo-work-bottom) - 16px)}}",
+      "@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[data-haldo-style=glass] #winLayer .window,body[data-haldo-style=glass] #winLayer .win-pro,#winLayer .window[data-haldo-app-style=glass],#winLayer .win-pro[data-haldo-app-style=glass]{background:rgba(8,24,44,.96)!important}body[data-haldo-style=glassLight] #winLayer .window,body[data-haldo-style=glassLight] #winLayer .win-pro,#winLayer .window[data-haldo-app-style=glassLight],#winLayer .win-pro[data-haldo-app-style=glassLight]{background:rgba(247,252,255,.97)!important;color:#183047}body[data-haldo-style=ocean] #winLayer .window,body[data-haldo-style=ocean] #winLayer .win-pro,#winLayer .window[data-haldo-app-style=ocean],#winLayer .win-pro[data-haldo-app-style=ocean]{background:rgba(2,34,54,.97)!important}body[data-haldo-style=rose] #winLayer .window,body[data-haldo-style=rose] #winLayer .win-pro,#winLayer .window[data-haldo-app-style=rose],#winLayer .win-pro[data-haldo-app-style=rose]{background:rgba(54,22,44,.97)!important}}",
       "@media(prefers-reduced-motion:reduce){.hdx-living-trigger img,.hdx-living-trigger:after{animation:none!important}.hde-style,.hde-persona,.hde-choice{transition:none!important}}"
     ].join("\n");
   }
@@ -352,6 +349,17 @@
       }
     });
   }
+  function getWindowControlGroup(win, header) {
+    var group = header.querySelector(".win-controls,.hde-window-controls");
+    if (group) return group;
+    group = document.createElement("div");
+    group.className = "hde-window-controls";
+    Array.prototype.slice.call(header.children).forEach(function (child) {
+      if (child && child.tagName === "BUTTON") group.appendChild(child);
+    });
+    header.appendChild(group);
+    return group;
+  }
   function appSettingsMarkup(key, win) {
     var fieldPrefix = "hde-app-display-" + String(win && win.id || key).replace(/[^a-z0-9_-]/gi,"-");
     var styleOptions = '<option value="global">Systemstandard übernehmen</option>' +
@@ -362,7 +370,7 @@
       '<label for="' + fieldPrefix + '-density">Abstände und Dichte</label><select id="' + fieldPrefix + '-density" aria-label="Abstände und Dichte dieser App" data-hde-app-setting="density"><option value="global">Systemstandard übernehmen</option><option value="compact">Kompakt</option><option value="comfortable">Komfortabel</option></select>' +
       '<label for="' + fieldPrefix + '-window-fill">Fenstergröße</label><select id="' + fieldPrefix + '-window-fill" aria-label="Fenstergröße dieser App" data-hde-app-setting="windowFill"><option value="global">Systemstandard übernehmen</option><option value="roomy">Großes Arbeitsfenster</option><option value="balanced">Ausgewogen</option><option value="focus">Maximaler Arbeitsbereich</option></select>' +
       '<label for="' + fieldPrefix + '-window-dock">Fensterposition</label><select id="' + fieldPrefix + '-window-dock" aria-label="Fensterposition dieser App" data-hde-app-setting="windowDock"><option value="global">Systemstandard übernehmen</option><option value="floating">Frei schwebend</option><option value="left">Am linken Rand andocken</option><option value="right">Am rechten Rand andocken</option></select>' +
-      '<label for="' + fieldPrefix + '-window-rail">Fensterleiste</label><select id="' + fieldPrefix + '-window-rail" aria-label="Fensterleiste dieser App" data-hde-app-setting="windowRail"><option value="global">Systemstandard übernehmen</option><option value="left">Links im Fenster</option><option value="right">Rechts im Fenster</option></select>' +
+      '<label for="' + fieldPrefix + '-window-rail">Fenstersteuerung oben</label><select id="' + fieldPrefix + '-window-rail" aria-label="Position der Fenstersteuerung dieser App" data-hde-app-setting="windowRail"><option value="global">Systemstandard übernehmen</option><option value="left">Oben links</option><option value="right">Oben rechts</option></select>' +
       '<div class="hde-app-settings-actions"><button type="button" data-hde-app-reset>Zurücksetzen</button><button type="button" data-hde-app-close>Schließen</button></div></aside>';
   }
   function syncAppSettingsPanel(win) {
@@ -380,7 +388,8 @@
     var key = applyWindowSettings(win);
     var header = win.querySelector(".win-header,.win-header-pro,.titlebar");
     if (!header) return;
-    var closeButton = header.querySelector('[data-act="close"],.wc-close,.win-btn.close');
+    var controlGroup = getWindowControlGroup(win,header);
+    var closeButton = controlGroup.querySelector('[data-act="close"],.wc-close,.win-btn.close,.window-close');
     var settingsButton = win.querySelector("[data-hde-app-settings-button]");
     if (!settingsButton) {
       settingsButton = document.createElement("button");
@@ -397,8 +406,8 @@
         var panel=win.querySelector("[data-hde-app-settings-panel]");
         if(panel){panel.hidden=!panel.hidden;if(!panel.hidden)syncAppSettingsPanel(win);}
       });
-      if(closeButton && closeButton.parentNode===header) header.insertBefore(settingsButton,closeButton);
-      else header.appendChild(settingsButton);
+      if(closeButton && closeButton.parentNode===controlGroup) controlGroup.insertBefore(settingsButton,closeButton);
+      else controlGroup.appendChild(settingsButton);
     }
     if(!win.querySelector("[data-hde-app-settings-panel]")) win.insertAdjacentHTML("beforeend",appSettingsMarkup(key,win));
     var panel = win.querySelector("[data-hde-app-settings-panel]");
@@ -429,6 +438,72 @@
     win.dataset.haldoAppSettingsBound="true";
   }
 
+  function bindWindowMenu(win, header) {
+    var controls = getWindowControlGroup(win,header);
+    var button = win.querySelector("[data-hde-window-menu-button]");
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.className = win.classList.contains("win-pro") ? "wc-btn hde-window-menu-button" : "win-btn hde-window-menu-button";
+      button.textContent = "☰";
+      button.title = "Fenstermenü";
+      button.setAttribute("aria-label","Fenstermenü öffnen");
+      button.setAttribute("aria-haspopup","true");
+      button.setAttribute("aria-expanded","false");
+      button.setAttribute("data-hde-window-menu-button","");
+      button.addEventListener("mousedown",function(event){event.preventDefault();event.stopPropagation();});
+      button.addEventListener("touchstart",function(event){event.stopPropagation();},{passive:true});
+      button.addEventListener("click",function(event){
+        event.preventDefault();event.stopPropagation();
+        var menu=win.querySelector("[data-hde-window-menu-panel]");
+        if(!menu)return;
+        menu.hidden=!menu.hidden;
+        button.setAttribute("aria-expanded",String(!menu.hidden));
+      });
+      controls.insertBefore(button,controls.firstChild);
+    }
+    var panel=win.querySelector("[data-hde-window-menu-panel]");
+    if(!panel){
+      panel=document.createElement("div");
+      panel.className="hde-window-menu-panel";
+      panel.hidden=true;
+      panel.setAttribute("role","menu");
+      panel.setAttribute("aria-label","Fenstermenü");
+      panel.setAttribute("data-hde-window-menu-panel","");
+      panel.innerHTML='<button type="button" role="menuitem" data-hde-window-menu-action="front">Fenster nach vorn holen</button><button type="button" role="menuitem" data-hde-window-menu-action="fit">Arbeitsfläche anpassen</button>';
+      win.appendChild(panel);
+    }
+    if(panel.dataset.hdeBound!=="true"){
+      panel.addEventListener("click",function(event){
+        var action=event.target&&event.target.closest?event.target.closest("[data-hde-window-menu-action]"):null;
+        if(!action)return;
+        if(action.dataset.hdeWindowMenuAction==="front"){
+          var windows=Array.prototype.slice.call(document.querySelectorAll("#winLayer .window,#winLayer .win-pro"));
+          var highest=windows.reduce(function(value,item){
+            var z=Number.parseInt(window.getComputedStyle(item).zIndex,10);
+            return Number.isFinite(z)?Math.max(value,z):value;
+          },0);
+          windows.forEach(function(item){item.classList.toggle("active",item===win);});
+          win.style.zIndex=String(highest+1);
+        } else if(action.dataset.hdeWindowMenuAction==="fit") {
+          fitWindow(win,win.dataset.haldoMaximized==="true");
+        }
+        panel.hidden=true;
+        button.setAttribute("aria-expanded","false");
+      });
+      panel.dataset.hdeBound="true";
+    }
+  }
+  function normalizeWindowControls(win, header) {
+    var group=getWindowControlGroup(win,header);
+    [
+      group.querySelector("[data-hde-window-menu-button]"),
+      group.querySelector("[data-hde-app-settings-button]"),
+      group.querySelector(".wc-min,.win-btn.min,[data-act=min]"),
+      group.querySelector("[data-haldo-window-maximize]"),
+      group.querySelector('[data-act="close"],.wc-close,.win-btn.close,.window-close')
+    ].forEach(function(button){if(button&&button.parentNode===group)group.appendChild(button);});
+  }
   function applySettings() {
     document.body.dataset.haldoStyle = settings.style;
     document.body.dataset.haldoDensity = settings.density;
@@ -528,9 +603,9 @@
       + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="floating" aria-pressed="' + String(settings.windowDock === "floating") + '">Frei schwebend</button>'
       + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="left" aria-pressed="' + String(settings.windowDock === "left") + '">Linker Rand</button>'
       + '<button type="button" class="hde-choice" data-haldo-window-dock-choice="right" aria-pressed="' + String(settings.windowDock === "right") + '">Rechter Rand</button></div><p class="hde-note">Auf schmalen Displays wird automatisch die volle Arbeitsbreite genutzt.</p></div>'
-      + '<div class="hde-section"><h3>🧭 Fensterbedienung an der Seite</h3><div class="hde-choice-row">'
-      + '<button type="button" class="hde-choice" data-haldo-window-rail-choice="left" aria-pressed="' + String(settings.windowRail === "left") + '">Linke Seitenleiste</button>'
-      + '<button type="button" class="hde-choice" data-haldo-window-rail-choice="right" aria-pressed="' + String(settings.windowRail === "right") + '">Rechte Seitenleiste</button></div><p class="hde-note">Fenstertitel, Sprache, Darstellung, Maximieren und Schließen bleiben seitlich erreichbar. Oben und unten bleibt die App-Arbeitsfläche frei.</p></div>'
+      + '<div class="hde-section"><h3>🧭 Fenstersteuerung oben</h3><div class="hde-choice-row">'
+      + '<button type="button" class="hde-choice" data-haldo-window-rail-choice="left" aria-pressed="' + String(settings.windowRail === "left") + '">Oben links</button>'
+      + '<button type="button" class="hde-choice" data-haldo-window-rail-choice="right" aria-pressed="' + String(settings.windowRail === "right") + '">Oben rechts</button></div><p class="hde-note">Menü, Darstellung, Minimieren, Maximieren und Schließen liegen kompakt am oberen Fensterrand. Jede App kann die globale Position übernehmen oder abweichend einstellen.</p></div>'
       + '<div class="hde-section"><h3>🤖 Lebendige HalDo-Identität</h3><p class="hde-note" style="margin-bottom:9px">Dein unverändertes Originalporträt <strong>logo.png</strong> bleibt die gemeinsame Foto-Identität. Öffne dieselbe HalDo-Living-Avatar- und Voice-Hub-Engine in verschiedenen Rollen.</p>'
       + '<div class="hde-persona-grid">' + ROLES.map(roleCard).join("") + '</div></div>'
       + '<div class="hde-footer"><span class="hde-note">Fenster passen sich an den sichtbaren Arbeitsbereich an. Einstellungen werden lokal gespeichert, soweit der Browser-Speicher verfügbar ist.</span>'
@@ -732,11 +807,62 @@
       }
     }
   }
+  function bindTouchResize(win) {
+    if (!win || win.dataset.haldoTouchResizeBound === "true") return;
+    win.dataset.haldoTouchResizeBound = "true";
+    win.querySelectorAll(".rs[data-rs]").forEach(function(handle) {
+      var direction = handle.dataset.rs || "";
+      handle.addEventListener("touchstart",function(event) {
+        if (win.dataset.haldoMaximized === "true" || !event.touches || !event.touches.length) return;
+        var touch = event.touches[0];
+        var rect = win.getBoundingClientRect();
+        var startX = touch.clientX, startY = touch.clientY;
+        var startLeft = rect.left, startTop = rect.top;
+        var startWidth = rect.width, startHeight = rect.height;
+        event.preventDefault();
+        event.stopPropagation();
+        function move(moveEvent) {
+          if (!moveEvent.touches || !moveEvent.touches.length) return;
+          moveEvent.preventDefault();
+          var point = moveEvent.touches[0];
+          var dx = point.clientX - startX, dy = point.clientY - startY;
+          var minWidth = Math.min(280,Math.max(240,window.innerWidth));
+          var nextWidth = startWidth, nextHeight = startHeight;
+          var nextLeft = startLeft, nextTop = startTop;
+          if (direction.indexOf("e") !== -1) nextWidth = Math.min(window.innerWidth,Math.max(minWidth,startWidth+dx));
+          if (direction.indexOf("s") !== -1) nextHeight = Math.min(window.innerHeight,Math.max(180,startHeight+dy));
+          if (direction.indexOf("w") !== -1) {
+            nextWidth = Math.min(window.innerWidth,Math.max(minWidth,startWidth-dx));
+            nextLeft = Math.max(0,startLeft+(startWidth-nextWidth));
+          }
+          if (direction.indexOf("n") !== -1) {
+            nextHeight = Math.max(180,startHeight-dy);
+            nextTop = Math.max(0,startTop+(startHeight-nextHeight));
+          }
+          win.style.left = Math.round(nextLeft) + "px";
+          win.style.top = Math.round(nextTop) + "px";
+          win.style.width = Math.round(nextWidth) + "px";
+          win.style.height = Math.round(nextHeight) + "px";
+        }
+        function end() {
+          document.removeEventListener("touchmove",move);
+          document.removeEventListener("touchend",end);
+          document.removeEventListener("touchcancel",end);
+        }
+        document.addEventListener("touchmove",move,{passive:false});
+        document.addEventListener("touchend",end);
+        document.addEventListener("touchcancel",end);
+      },{passive:false});
+    });
+  }
   function decorateWindow(win) {
     if (!win || win.dataset.haldoExperienceDecorated === "true" || !win.classList ||
         !(win.classList.contains("window") || win.classList.contains("win-pro"))) return;
     win.dataset.haldoExperienceDecorated = "true";
     bindAppSettings(win);
+    bindTouchResize(win);
+    var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    if (header) bindWindowMenu(win,header);
     /* The legacy Chat stylesheet caps history at 340px. Remove that cap at
        the actual app window, so the chat can consume the available workspace. */
     win.querySelectorAll("#chat-log, .chat-log").forEach(function (log) {
@@ -746,7 +872,7 @@
       log.style.setProperty("flex", "1 1 auto", "important");
       log.style.setProperty("overflow-y", "auto", "important");
     });
-    var header = win.querySelector(".win-header, .win-header-pro, .titlebar");
+    header = win.querySelector(".win-header, .win-header-pro, .titlebar");
     var appPersonaKey = appKeyForWindow(win);
     if (header && !header.querySelector(".hdx-app-persona-photo")) {
       var personaPhoto = document.createElement("img");
@@ -764,7 +890,8 @@
     if (H.PersonalPhotoLibrary && typeof H.PersonalPhotoLibrary.sync === "function") {
       H.PersonalPhotoLibrary.sync(win);
     }
-    var closeButton = win.querySelector('[data-act="close"], .wc-close');
+    var controlGroup = header ? getWindowControlGroup(win,header) : null;
+    var closeButton = win.querySelector('[data-act="close"], .wc-close, .window-close');
     var maxButton = win.querySelector('[data-act="max"], .wc-max, [data-haldo-window-maximize]');
     if (maxButton) {
       maxButton.setAttribute("data-haldo-window-maximize", "");
@@ -788,9 +915,11 @@
       button.addEventListener("mousedown", function (event) { event.stopPropagation(); });
       button.addEventListener("touchstart", function (event) { event.stopPropagation(); }, { passive: true });
       button.addEventListener("click", function (event) { event.preventDefault(); event.stopPropagation(); toggleMaximize(win, button); });
-      if (closeButton && closeButton.parentNode === header) header.insertBefore(button, closeButton);
+      if (controlGroup && closeButton && closeButton.parentNode === controlGroup) controlGroup.insertBefore(button, closeButton);
+      else if (controlGroup) controlGroup.appendChild(button);
       else header.appendChild(button);
     }
+    if (header) normalizeWindowControls(win,header);
     fitWindow(win, false);
   }
   function observeWindows() {
@@ -951,11 +1080,11 @@
       };
       wrappedOpen.__haldoExperienceWrapped = true; H.Win.open = wrappedOpen;
     }
-    console.info("[HalDo Experience] v1.0.0 bereit · 7 Stilvarianten · kompakte Leisten · adaptive App-Fenster · Living Companion.");
+    console.info("[HalDo Experience] v1.3.0 bereit · elf Stilvarianten mit Glasoptionen · gemeinsame obere Fenstersteuerung links/rechts · adaptive App-Fenster.");
   }
 
   var API = {
-    version: "1.2.0", open: openPanel, close: closePanel, setStyle: setStyle,
+    version: "1.3.0", open: openPanel, close: closePanel, setStyle: setStyle,
     setDensity: setDensity, setWindowFill: setWindowFill, setWindowDock: setWindowDock,
     getSettings: function () { return Object.assign({}, settings, {appOverrides:Object.assign({},settings.appOverrides)}); },
     setWindowRail: setWindowRail,
