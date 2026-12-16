@@ -439,6 +439,7 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `car-kitt-ai-pro` | HalDo Car K.I.T.T. AI Pro Max | C | dynamisches Modul |
 | `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
 | `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
+| `fitness` | HalDo Fitness Pro | D | dynamisches Modul |
 | `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
 | `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
 | `packing` | HalDo Packliste Pro | T | dynamisches Modul |
