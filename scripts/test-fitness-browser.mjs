@@ -187,6 +187,14 @@ try{
   assert.deepEqual(summary,{activities:2,weights:1,stepsToday:1200,waterToday:2});
   await page.setViewportSize({width:390,height:844});
   await page.waitForFunction(()=>document.documentElement.clientWidth===390,null,{timeout:5000});
+  // Wait for the shared window's spring entrance animation to finish before measuring
+  // its viewport bounds; the overshoot frame is intentionally outside the final rect.
+  await page.waitForFunction(()=>{
+    const root=document.querySelector('.hfit-root');
+    const win=root&&root.closest('.win-pro,.window');
+    return !!win&&win.getAnimations().every(animation=>animation.playState==='finished'||animation.playState==='idle');
+  },null,{timeout:5000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await page.waitForFunction(()=>{
     const root=document.querySelector('.hfit-root');
     const win=root&&root.closest('.win-pro,.window');
