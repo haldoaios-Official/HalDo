@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "d3a10c58ee51d0481f9289b60b3f2d3493810865",
+    "commit": "90d1f0342e3d313dc40489a9c45979a9e62a4aad",
     "ref": "main"
   },
-  "fileCount": 983,
+  "fileCount": 985,
   "statusCounts": {
-    "quality-tooling": 117,
+    "quality-tooling": 118,
     "documentation": 79,
-    "loaded-in-shell": 29,
+    "loaded-in-shell": 30,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -92,7 +92,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14973
+      "size": 15360
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -422,6 +422,13 @@
       "area": "HalDo Musik Studio Pro",
       "status": "repository-source",
       "size": 18484
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-breathing-workspace.js",
+      "type": "JavaScript-Modul",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 15110
     },
     {
       "path": "HalDo/apps/personal/haldo-goals-workspace.js",
@@ -1653,7 +1660,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1052785
+      "size": 1052860
     },
     {
       "path": "index_alt.html",
@@ -6218,6 +6225,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 9404
+    },
+    {
+      "path": "scripts/test-breathing-workspace-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 7620
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
