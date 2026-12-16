@@ -354,7 +354,7 @@
       H.Jarvis.registerSkill({
         id: 'car-kitt-status', name: 'K.I.T.T. Fahrzeugstatus lesen',
         description: 'Liest nur lokale Fahrzeugprofile und Wartungsanzahl. Keine Live-Fahrzeugsteuerung.',
-        risk: 'safe', run: function () { return H.CarKITT.getStatus().summary; }
+        permission: 'vehicle.read', run: function () { return H.CarKITT.getStatus().summary; }
       });
     } catch (error) { console.warn('[HalDo K.I.T.T.] Jarvis-Skill nicht registriert:', error); }
   }
