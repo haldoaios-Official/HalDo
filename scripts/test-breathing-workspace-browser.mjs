@@ -55,6 +55,8 @@ try{
   await dismissWelcome(page);
   let root=page.locator('[data-breathing-root]').last();
   await root.waitFor({state:'visible',timeout:10000});
+  const rootId=await root.getAttribute('id');
+  await page.waitForFunction(id=>document.getElementById(id)?.dataset.breathingReady==='true',rootId,{timeout:5000});
   assert.equal(await root.locator('.hbreath').getByText('4-7-8 Atemübung',{exact:true}).count(),1);
   pass('The actual HalDo launcher opens the upgraded breathing workspace under its original product identity.');
 
