@@ -190,7 +190,13 @@
         "Patientendatensätze mit offenen Fallverknüpfungen vor Löschung schützen",
         "Patienten- und Fallinformationen AES-GCM-verschlüsselt im bestehenden Arztbuch-Tresor speichern",
         "Alte V1-Tresore additiv um patients- und cases-Arrays erweitern",
-        "Keine ungefangenen JavaScript-Seitenfehler in der neuen Patienten-/Fall-Browserprüfung"
+        "Keine ungefangenen JavaScript-Seitenfehler in der neuen Patienten-/Fall-Browserprüfung",
+        "Dokumente, Überweisungen und Einwilligungen besitzen eigene Bereiche in der echten Arztbuch-Haupt-Shell.",
+        "Synthetische Dokumentanhänge werden vor Speicherung auf Dateityp, Signatur und 1-MiB-Grenze geprüft und im bestehenden AES-GCM-Tresor gehalten.",
+        "Entschlüsselte Downloads stimmen bytegenau mit den ursprünglichen Testdateien überein; lokale Druckansichten tragen interne/Entwurfskennzeichnungen.",
+        "Einwilligungen verlangen Bestätigung; Widerrufe verlangen einen Grund und bleiben anschließend unveränderlich.",
+        "Überweisungen sind mit Patient und Fall verknüpfte Entwürfe und werden ausdrücklich nicht als offizielle Überweisung ausgegeben.",
+        "Löschung verknüpfter Patienten/Fälle wird blockiert; fehlgeschlagene Speicherzugriffe rollen den Versuch zurück und bewahren den letzten gültigen Tresor."
       ],
       "openGates": [
         "registry",
@@ -273,9 +279,31 @@
           ],
           "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
+        },
+        {
+          "id": "arztbuch-documents-consents-referrals-browser",
+          "name": "Arztbuch-Dokumente, Einwilligungen und Überweisungsentwürfe auf der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 10,
+          "totalChecks": 10,
+          "verifiedScopes": [
+            "Der echte HalDo-Arztbuch-Start zeigt getrennte Bereiche für Übersicht, Patienten, Fälle, Termine, Medikamente, Allergien, Labor, Vitalwerte, Pflege, Dokumente, Überweisungen, Einwilligungen, Impfungen und Notizen.",
+            "PDF-/Bild-/Textanhänge werden mit synthetischen Testdateien dem AES-GCM-Tresor zugeordnet; MIME-/Dateisignaturabweichungen und Dateien über 1 MiB werden abgewiesen.",
+            "Anhang-Downloads werden nach Entschlüsselung bytegenau mit der Originaldatei verglichen.",
+            "Lokale Druckansichten enthalten die vorgeschriebenen internen Dokumentations- und Entwurfskennzeichnungen.",
+            "Einwilligungen erfordern eine ausdrückliche Bestätigung und sind mit Patient und Fall verknüpft.",
+            "Der Widerruf erfordert einen Grund; erteilte und widerrufene Einwilligungen bleiben in der UI unveränderlich und können nicht gelöscht oder erneut widerrufen werden.",
+            "Überweisungen bleiben mit Patient und Fall verknüpfte Entwürfe; Ausdrucke kennzeichnen sie ausdrücklich als keine offizielle Überweisung.",
+            "Patienten und Fälle mit verknüpften medizinischen Datensätzen können nicht gelöscht werden.",
+            "Fehlgeschlagene Speicherzugriffe erhalten den zuletzt gültigen verschlüsselten Tresorzustand.",
+            "Medizinische Metadaten und Anhanginhalte liegen im Testzustand nicht als Klartext im Speicher."
+          ],
+          "lastSuccessfulCommit": "7d89ffd2002680be7ad51b417517c39284da05ef",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49836654652"
         }
       ],
-      "note": "Begrenzte, erfolgreiche Chromium-Regression auf synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Dies weist die erste Patienten-/Fallverwaltung nach, aber keine Mehrbenutzerfähigkeit, kein Rollen-/Backendmodell, keine Praxis-/Krankenkassen-Authentifizierung und keine Freigabe zur Verarbeitung echter Patientendaten. Alle neun vollständigen Release-Gates bleiben offen."
+      "note": "Begrenzte, erfolgreiche Chromium-Regressionen mit ausschließlich synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Nachgewiesen sind die erste Patienten-/Fallverwaltung sowie Dokumentanhänge, Einwilligungen mit nachvollziehbarem Widerruf und klar als Entwurf gekennzeichnete Überweisungen. Dies weist weder Mehrbenutzerfähigkeit, Rollen-/Backendbetrieb, Praxis-/Krankenkassen-Authentifizierung noch medizinische oder rechtliche Produktfreigabe nach. Alle neun vollständigen Release-Gates bleiben offen; echte Patientendaten sind damit nicht freigegeben."
     },
     {
       "appId": "system-center",
