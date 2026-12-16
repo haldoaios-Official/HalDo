@@ -11,6 +11,11 @@ const server=http.createServer(async(req,res)=>{
   try{
     const url=new URL(req.url||'/', 'http://127.0.0.1');
     const pathname=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
+    if(pathname==='/index.html'){
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+      res.end('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
+      return;
+    }
     const file=path.resolve(ROOT,'.'+pathname);
     if(!file.startsWith(ROOT+path.sep)){res.writeHead(403).end();return;}
     const stat=await fs.stat(file);
