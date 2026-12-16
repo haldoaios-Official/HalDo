@@ -952,8 +952,10 @@ Die bestehenden A–Z-IDs `trip` und `packing` werden im Kandidaten-Branch `feat
 
 **Abnahmegrenze:** Der Kandidat ist noch nicht gemergt. Die Browserregression prüft Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Packlistenvorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten 390/360/320 px. Bis der entsprechende GitHub-Actions-Lauf erfolgreich ist, bleiben beide Apps im Registry-Katalog sichtbar, aber nicht als vollständig freigegeben bezeichnet.
 
-## QR Studio und QR Sticker – technische Umsetzung (PR #268, 16.12.2026)
+## QR Studio und QR Sticker – integrierte Umsetzung (PR #268, 16.12.2026)
 
-Die vorhandenen IDs `qr` und `qr-sticker` werden im Draft [PR #268](https://github.com/haldoaios-Official/HalDo/pull/268) durch das gemeinsame Modul `HalDo/apps/qr/haldo-qr-apps.js` umgesetzt. Der QR-Renderer ist lokal im Repository gebündelt (qrcode-generator 2.0.4, MIT); die QR-Nutzlast wird nicht an einen QR-Erzeugungsdienst übertragen.
+Die vorhandenen IDs `qr` und `qr-sticker` sind mit PR [#268](https://github.com/haldoaios-Official/HalDo/pull/268) in `main` integriert. Beide verwenden das gemeinsame Modul `HalDo/apps/qr/haldo-qr-apps.js`; der lokal gebündelte QR-Renderer ist `qrcode-generator 2.0.4` (MIT). Die QR-Nutzlast wird nicht an einen QR-Erzeugungsdienst übertragen.
 
-Im vollständigen Haupt-Shell-Chromiumlauf [49852014361](https://github.com/haldoaios-Official/HalDo/actions/runs/49852014361) bestanden QR Studio **8/8** und QR Sticker **6/6** Szenarien. Beide bestehenden Registry-IDs sind als getrennte `partial`-Abnahmeeinträge erfasst. Diese Tests sind ein begrenzter technischer Teilnachweis, keine Vollfreigabe. Scannen, dauerhafte Sammlung, Synchronisierung und reale Drucker-/Kamerakompatibilität bleiben offen.
+Im vollständigen Main-Shell-Chromiumlauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestanden QR Studio **8/8** und QR Sticker **6/6** Szenarien; der gesamte Inventarlauf bestand **75/75** Schritte. Beide bestehenden Registry-IDs sind als getrennte `partial`-Abnahmeeinträge erfasst. Der GitHub-Pages-Build/Deploy [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) war erfolgreich.
+
+Diese Tests sind begrenzte technische Teilnachweise, keine Vollfreigabe. Scannen, dauerhafte Sammlung, Synchronisierung, reale Drucker-/Kamerakompatibilität und Zielinhaltsprüfung bleiben offen; alle neun individuellen Release-Gates je App bleiben bestehen.
