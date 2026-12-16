@@ -119,7 +119,8 @@ try{
   pass('Selected rhythm, round count and completed session history survive a full reload.');
 
   await root.locator('#mh-start').click();
-  const close=root.locator('xpath=ancestor::div[contains(@class,"win-pro")][1]').locator('.wc-close, [data-act="close"], .window-close').first();
+  const owner=page.locator('.win-pro').filter({has:root}).last();
+  const close=owner.locator('.wc-close, [data-act="close"], .window-close').first();
   await close.click();
   await root.waitFor({state:'detached',timeout:5000});
   assert.deepEqual(errors,[],'Uncaught page errors: '+errors.join(' | '));
