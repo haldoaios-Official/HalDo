@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2816fe026536a07430d7be4cc56a24eaacabd022",
+    "commit": "b97ffca12c79f2a457602fb0c976cb77e51db1ae",
     "ref": "main"
   },
   "fileCount": 985,
@@ -428,7 +428,7 @@
       "type": "JavaScript-Modul",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 15110
+      "size": 15150
     },
     {
       "path": "HalDo/apps/personal/haldo-goals-workspace.js",
@@ -6231,7 +6231,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 7620
+      "size": 7784
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
