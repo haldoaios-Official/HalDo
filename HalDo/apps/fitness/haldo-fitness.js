@@ -193,7 +193,11 @@
     var activeTab = 'overview';
     var disposed = false;
     var observer = null;
-    var resizeHandler = function () { fitWindowToViewport(root); };
+    var viewportObserver = null;
+    var resizeHandler = function () {
+      if (disposed || !root.isConnected) return;
+      fitWindowToViewport(root);
+    };
     try {
       loadState();
     } catch (error) {
@@ -402,11 +406,23 @@
     if (legacyCount) setStatus(legacyCount + ' ältere Fitness-Einträge übernommen; Originaldaten bleiben erhalten.');
     render();
     fitWindowToViewport(root);
-    window.addEventListener('resize', resizeHandler);
+    window.addEventListener('resize', resizeHandler, { passive: true });
+    if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+      window.visualViewport.addEventListener('resize', resizeHandler, { passive: true });
+    }
+    if (typeof ResizeObserver === 'function' && document.documentElement) {
+      viewportObserver = new ResizeObserver(resizeHandler);
+      viewportObserver.observe(document.documentElement);
+    }
+    if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(resizeHandler);
     observer = new MutationObserver(function () {
       if (!root.isConnected && !disposed) {
         disposed = true;
         window.removeEventListener('resize', resizeHandler);
+        if (window.visualViewport && typeof window.visualViewport.removeEventListener === 'function') {
+          window.visualViewport.removeEventListener('resize', resizeHandler);
+        }
+        if (viewportObserver) viewportObserver.disconnect();
         if (observer) observer.disconnect();
       }
     });
