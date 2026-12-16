@@ -310,19 +310,33 @@ try{
     await Promise.all(animations.map(animation=>animation.finished.catch(()=>{})));
   });
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'left','New app windows must default to the requested left-side control rail.');
-  const initialRailLayout=await win.evaluate(node=>{
+  const initialTopLayout=await win.evaluate(node=>{
     const header=node.querySelector('.win-header-pro');
     const body=node.querySelector('.win-body-pro');
-    return {display:getComputedStyle(node).display,columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,headerColumn:getComputedStyle(header).gridColumnStart,bodyColumn:getComputedStyle(body).gridColumnStart,headerDirection:getComputedStyle(header).flexDirection,titleWritingMode:getComputedStyle(header.querySelector('.win-title-pro')).writingMode,headerWidth:Math.round(header.getBoundingClientRect().width),bodyWidth:Math.round(body.getBoundingClientRect().width)};
+    const title=header.querySelector('.win-title-pro');
+    const controls=header.querySelector('.win-controls');
+    return {display:getComputedStyle(node).display,direction:getComputedStyle(node).flexDirection,headerDirection:getComputedStyle(header).flexDirection,
+      titleWritingMode:getComputedStyle(title).writingMode,controlsOrder:getComputedStyle(controls).order,titleOrder:getComputedStyle(title).order,
+      headerWidth:Math.round(header.getBoundingClientRect().width),headerHeight:Math.round(header.getBoundingClientRect().height),bodyWidth:Math.round(body.getBoundingClientRect().width)};
   });
-  assert.equal(initialRailLayout.display,'grid');
-  assert.equal(initialRailLayout.columns,2);
-  assert.equal(initialRailLayout.headerColumn,'1');
-  assert.equal(initialRailLayout.bodyColumn,'2');
-  assert.equal(initialRailLayout.headerDirection,'column');
-  assert.equal(initialRailLayout.titleWritingMode,'vertical-rl');
-  assert.ok(initialRailLayout.bodyWidth>500,'The body must retain the broad content area beside its control rail: '+JSON.stringify(initialRailLayout));
-  pass('Neue App-Fenster zeigen Titel und Fensterbedienung in einer vertikalen Seitenleiste links; oben und unten bleibt der Inhaltsbereich frei.');
+  assert.equal(initialTopLayout.display,'flex');
+  assert.equal(initialTopLayout.direction,'column');
+  assert.equal(initialTopLayout.headerDirection,'row');
+  assert.equal(initialTopLayout.titleWritingMode,'horizontal-tb');
+  assert.equal(initialTopLayout.controlsOrder,'-1','Left preference must place controls before the title.');
+  assert.equal(initialTopLayout.titleOrder,'1');
+  assert.ok(initialTopLayout.headerWidth>500&&initialTopLayout.headerHeight<=60,'Compact top controls must use the measured available window width without consuming a side column: '+JSON.stringify(initialTopLayout));
+  assert.ok(initialTopLayout.bodyWidth>500,'The window body must retain the full workspace below the top strip: '+JSON.stringify(initialTopLayout));
+  assert.equal(await win.locator('[data-hde-window-menu-button]').count(),1);
+  assert.equal(await win.locator('[data-hde-app-settings-button]').count(),1);
+  const windowMenuButton=win.locator('[data-hde-window-menu-button]');
+  await windowMenuButton.click();
+  const windowMenu=win.locator('[data-hde-window-menu-panel]');
+  await windowMenu.waitFor({state:'visible'});
+  assert.equal(await windowMenu.locator('[data-hde-window-menu-action]').count(),2);
+  await windowMenu.locator('[data-hde-window-menu-action="front"]').click();
+  await windowMenu.waitFor({state:'hidden'});
+  pass('Neue App-Fenster zeigen kompakte obere Steuerung mit Menü und Darstellung; die Gruppe kann links/rechts gespiegelt werden.');
 
   const maxButton=win.locator('[data-haldo-window-maximize]');
   await maxButton.waitFor({state:'visible'});
@@ -400,8 +414,10 @@ try{
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setWindowRail('right')),true);
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-rail'),'right');
   assert.equal(await otherWindow.getAttribute('data-haldo-window-rail'),'right');
-  const globalRightRail=await otherWindow.evaluate(node=>({columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,headerColumn:getComputedStyle(node.querySelector('.win-header-pro')).gridColumnStart,bodyColumn:getComputedStyle(node.querySelector('.win-body-pro')).gridColumnStart}));
-  assert.deepEqual(globalRightRail,{columns:2,headerColumn:'2',bodyColumn:'1'});
+  const globalRightRail=await otherWindow.evaluate(node=>({controlsOrder:getComputedStyle(node.querySelector('.win-controls')).order,
+    titleOrder:getComputedStyle(node.querySelector('.win-title-pro')).order,
+    headerDirection:getComputedStyle(node.querySelector('.win-header-pro')).flexDirection}));
+  assert.deepEqual(globalRightRail,{controlsOrder:'2',titleOrder:'1',headerDirection:'row'});
   await page.evaluate(()=>window.HalDo.Experience.open());
   await panel.waitFor({state:'visible'});
   await panel.locator('[data-haldo-window-rail-choice="left"]').click();
@@ -466,8 +482,11 @@ try{
   assert.equal(legacyRight.dock,'right');
   assert.equal(legacyRight.active,'right');
   assert.equal(await legacyWindow.getAttribute('data-haldo-window-rail'),'left');
-  const legacyRail=await legacyWindow.evaluate(node=>({display:getComputedStyle(node).display,headerColumn:getComputedStyle(node.querySelector('.win-header')).gridColumnStart,bodyColumn:getComputedStyle(node.querySelector('.win-body')).gridColumnStart}));
-  assert.deepEqual(legacyRail,{display:'grid',headerColumn:'1',bodyColumn:'2'},'The shared side rail must also structure legacy .window elements.');
+  const legacyRail=await legacyWindow.evaluate(node=>({display:getComputedStyle(node).display,direction:getComputedStyle(node).flexDirection,
+    headerDirection:getComputedStyle(node.querySelector('.win-header')).flexDirection,titleWritingMode:getComputedStyle(node.querySelector('.win-title')).writingMode,
+    controlsOrder:getComputedStyle(node.querySelector('.hde-window-controls')).order}));
+  assert.deepEqual(legacyRail,{display:'flex',direction:'column',headerDirection:'row',titleWritingMode:'horizontal-tb',controlsOrder:'-1'},
+    'Legacy .window elements must use the same compact top-left control layout.');
   assert.ok(legacyRight.rect.right>=legacyRight.layerRight-10,'The shared dock engine must also dock legacy .window elements: '+JSON.stringify(legacyRight));
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.setAppSettings('legacy-window-dock-fixture',{windowDock:'left'})),true);
   const legacyLeft=await legacyWindow.evaluate(node=>({dock:node.dataset.haldoWindowDock,active:node.dataset.haldoDockActive,left:node.getBoundingClientRect().left,sidebarRight:document.getElementById('sidebar').getBoundingClientRect().right}));
@@ -476,7 +495,7 @@ try{
   assert.ok(legacyLeft.left>=legacyLeft.sidebarRight,'Legacy left docking must remain outside the desktop navigation rail: '+JSON.stringify(legacyLeft));
   assert.equal(await page.evaluate(()=>window.HalDo.Experience.resetAppSettings('legacy-window-dock-fixture')),true);
   await legacyWindow.evaluate(node=>node.remove());
-  pass('Der gemeinsame Docking-Adapter steuert sowohl moderne .win-pro- als auch Legacy-.window-Fenster; App-spezifische Positionen bleiben unabhängig und die Navigation links frei.');
+  pass('Der gemeinsame Fensteradapter steuert .win-pro- und Legacy-.window-Fenster mit derselben oberen Steuerung; Docking bleibt getrennt und die Navigation frei.');
 
   // Remove later-created overlapping windows before clicking controls in the original app.
   await page.evaluate(id=>window.HalDo.Win.close(id),otherWindowId);
@@ -814,9 +833,13 @@ try{
   assert.equal(mobileWindowBounds.left,0,'A rail-equipped phone window must reflow to the left viewport edge after resize: '+JSON.stringify(mobileWindowBounds));
   assert.ok(mobileWindowBounds.right<=mobileWindowBounds.viewport+1&&mobileWindowBounds.width>=mobileWindowBounds.viewport-1,
     'The phone window must use the full viewport without horizontal clipping: '+JSON.stringify(mobileWindowBounds));
-  const mobileRail=await chatProWindow.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');return {header:Math.round(header.getBoundingClientRect().width),body:Math.round(body.getBoundingClientRect().width)};});
-  assert.equal(mobileRail.header,54,'The side rail must compact on phone widths.');
-  assert.ok(mobileRail.body>=300,'The mobile app must retain a usable content column: '+JSON.stringify(mobileRail));
+  const mobileRail=await chatProWindow.evaluate(node=>{const header=node.querySelector('.win-header-pro');const body=node.querySelector('.win-body-pro');const controls=header.querySelector('.win-controls');
+    return {headerHeight:Math.round(header.getBoundingClientRect().height),bodyWidth:Math.round(body.getBoundingClientRect().width),
+      controlsWidth:Math.round(controls.getBoundingClientRect().width),titleWritingMode:getComputedStyle(header.querySelector('.win-title-pro')).writingMode};});
+  assert.ok(mobileRail.headerHeight<=56,'Phone window controls must stay compact on top: '+JSON.stringify(mobileRail));
+  assert.ok(mobileRail.bodyWidth>=380,'The phone workspace must retain the full available width: '+JSON.stringify(mobileRail));
+  assert.ok(mobileRail.controlsWidth<220,'Control buttons must not become a wide side rail: '+JSON.stringify(mobileRail));
+  assert.equal(mobileRail.titleWritingMode,'horizontal-tb');
   const mobileChatLayout=await chatProShell.evaluate(node=>{
     const rect=selector=>{
       const r=node.querySelector(selector).getBoundingClientRect();
@@ -836,6 +859,58 @@ try{
   assert.ok(mobileChatLayout.center.bottom<=mobileChatLayout.context.top+3,
     'On mobile, the privacy/context rail must stack after the conversation: '+JSON.stringify(mobileChatLayout));
   pass('Bei 390 px stapeln sich Navigation, Nachrichten und Datenschutzleiste ohne horizontale Quetschung.');
+
+  // Narrow-phone coverage catches iPhone SE-sized viewports as well as common Android widths.
+  for (const width of [360,320]) {
+    await page.setViewportSize({width,height:844});
+    await page.waitForTimeout(100);
+    const compact=await chatProWindow.evaluate(node=>{
+      const r=node.getBoundingClientRect();
+      const h=node.querySelector('.win-header-pro').getBoundingClientRect();
+      const c=node.querySelector('.win-controls').getBoundingClientRect();
+      return {viewport:document.documentElement.clientWidth,left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),
+        headerHeight:Math.round(h.height),controlsRight:Math.round(c.right),controlsLeft:Math.round(c.left),
+        horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};
+    });
+    assert.equal(compact.left,0,'Phone window must remain flush to the left edge at '+width+'px: '+JSON.stringify(compact));
+    assert.ok(compact.right<=width+1&&compact.width>=width-1,'Phone window must not be clipped at '+width+'px: '+JSON.stringify(compact));
+    assert.ok(compact.headerHeight<=56,'Top controls must stay compact at '+width+'px: '+JSON.stringify(compact));
+    assert.equal(compact.horizontalOverflow,false,'The document must not gain horizontal scroll at '+width+'px: '+JSON.stringify(compact));
+  }
+  pass('Die gemeinsame Fensterleiste bleibt bei 320, 360 und 390 px innerhalb der Gerätebreite.');
+
+  // A separate real touch-enabled Chromium context verifies the mobile resize path.
+  const touchContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  const touchPage=await touchContext.newPage();
+  const touchErrors=[];
+  touchPage.on('pageerror',error=>touchErrors.push(error.message));
+  await touchPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(touchPage);
+  await touchPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Experience&&window.HalDo.Win),null,{timeout:30000});
+  const touchWindowId=await touchPage.evaluate(()=>window.HalDo.Win.open('Touch Resize Fixture','<div>Touch resize fixture</div>',{w:360,h:420}));
+  const touchWindow=touchPage.locator('#'+touchWindowId);
+  await touchWindow.waitFor({state:'visible'});
+  await settleWindowAnimations(touchWindow);
+  const touchHeightBefore=await touchWindow.evaluate(node=>node.getBoundingClientRect().height);
+  const touchHandle=touchWindow.locator('.rs-se');
+  await touchHandle.evaluate(handle=>{
+    const point={clientX:350,clientY:650};
+    const start=new Event('touchstart',{bubbles:true,cancelable:true});
+    Object.defineProperty(start,'touches',{value:[point]});
+    handle.dispatchEvent(start);
+    const move=new Event('touchmove',{bubbles:true,cancelable:true});
+    Object.defineProperty(move,'touches',{value:[{clientX:350,clientY:675}]});
+    document.dispatchEvent(move);
+    const end=new Event('touchend',{bubbles:true,cancelable:true});
+    Object.defineProperty(end,'touches',{value:[]});
+    document.dispatchEvent(end);
+  });
+  const touchHeightAfter=await touchWindow.evaluate(node=>node.getBoundingClientRect().height);
+  assert.ok(touchHeightAfter>touchHeightBefore,'Touch resize must change the actual window height: '+JSON.stringify({touchHeightBefore,touchHeightAfter}));
+  assert.deepEqual(touchErrors,[],'Touch resizing must not introduce page errors.');
+  await touchContext.close();
+  pass('Touch-fähiger Chromium kann ein Fenster mit dem Eckgriff tatsächlich in der Größe verändern.');
+
   await page.setViewportSize({width:1440,height:1000});
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
   await page.waitForTimeout(120);
