@@ -167,18 +167,30 @@
     }
     if (type === 'email') {
       var mail = valueOf(root, 'email');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) throw new Error('Bitte eine gültige Empfänger-Adresse eingeben.');
+      var parts = mail.split('@');
+      if (parts.length !== 2 || parts[0].length > 64 || mail.length > 254 ||
+          !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(parts[0]) ||
+          !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(parts[1]) ||
+          parts[0].startsWith('.') || parts[0].endsWith('.') || parts[0].includes('..')) {
+        throw new Error('Bitte eine gültige E-Mail-Adresse eingeben.');
+      }
       var subject = valueOf(root, 'subject');
       var body = valueOf(root, 'body');
-      return 'mailto:' + mail + (subject || body ? '?' + [
+      return 'mailto:' + encodeURIComponent(parts[0]) + '@' + parts[1] + (subject || body ? '?' + [
         subject ? 'subject=' + encodeURIComponent(subject) : '',
         body ? 'body=' + encodeURIComponent(body) : ''
       ].filter(Boolean).join('&') : '');
     }
     if (type === 'sms') {
       var number = valueOf(root, 'phone');
-      if (!number) throw new Error('Bitte eine Telefonnummer eingeben.');
-      return 'SMSTO:' + number + ':' + valueOf(root, 'body');
+      var message = valueOf(root, 'body');
+      if (!/^\\+?[0-9][0-9 ().-]{2,24}$/.test(number)) {
+        throw new Error('Bitte eine gültige SMS-Rufnummer mit Ziffern eingeben.');
+      }
+      if (/[\\r\\n\\x00-\\x1f\\x7f]/.test(number + message)) {
+        throw new Error('SMS-Rufnummer und Nachricht dürfen keine Steuerzeichen oder Zeilenumbrüche enthalten.');
+      }
+      return 'SMSTO:' + number.replace(/[ ().-]/g, '') + ':' + message;
     }
     if (type === 'geo') {
       var latitude = valueOf(root, 'latitude');
