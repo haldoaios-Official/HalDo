@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "58ad62caaf834c7cd0049a33e88b0b6942827bbf",
+    "commit": "06f44adec0b41c019bb7e6bd2617cef9a5999fbe",
     "ref": "main"
   },
   "fileCount": 976,
@@ -1212,7 +1212,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 21830
+      "size": 21680
     },
     {
       "path": "docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md",
@@ -1660,7 +1660,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 85402
+      "size": 94875
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -6266,7 +6266,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 63021
+      "size": 68236
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
