@@ -37,12 +37,13 @@ async function dismissGlobalWelcome(page){
 }
 async function failNextWrite(page,key){
   await page.evaluate(storageKey=>{
+    const store=window.HalDo&&window.HalDo.Store;
+    if(!store||typeof store.set!=='function')throw new Error('HalDo.Store.set is unavailable.');
     if(window.__fitnessRestoreStorage)throw new Error('Fitness storage failure injection is already active.');
-    const fullKey='haldo_'+storageKey;
-    const original=Storage.prototype.setItem;
-    window.__fitnessRestoreStorage=function(){Storage.prototype.setItem=original;delete window.__fitnessRestoreStorage;};
-    Storage.prototype.setItem=function(name,value){
-      if(name===fullKey)throw new DOMException('Injected storage quota failure','QuotaExceededError');
+    const original=store.set;
+    window.__fitnessRestoreStorage=function(){store.set=original;delete window.__fitnessRestoreStorage;};
+    store.set=function(name,value){
+      if(name===storageKey)return false;
       return original.call(this,name,value);
     };
   },key);
