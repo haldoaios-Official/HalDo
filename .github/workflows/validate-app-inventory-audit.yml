@@ -273,6 +273,12 @@ jobs:
         run: node --check HalDo/apps/fitness/haldo-fitness.js
       - name: Run HalDo Fitness Chromium regression
         run: node scripts/test-fitness-browser.mjs
+      - name: Check HalDo Breathing workspace syntax
+        run: node --check HalDo/apps/personal/haldo-breathing-workspace.js
+      - name: Check HalDo Breathing Chromium test syntax
+        run: node --check scripts/test-breathing-workspace-browser.mjs
+      - name: Run HalDo Breathing multi-pattern Chromium regression
+        run: node scripts/test-breathing-workspace-browser.mjs
       - name: Check canonical Travel Planner and Packing module syntax
         run: node --check HalDo/apps/travel/haldo-travel-planner.js
       - name: Check Travel Planner and Packing browser test syntax
