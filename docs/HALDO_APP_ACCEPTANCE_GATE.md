@@ -349,11 +349,11 @@ Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhän
 
 ## Aktueller A–Z-Stand nach kanonischer Fitness-Registrierung — 16.12.2026
 
-- **93 aktive Registry-Apps:** 72 Basis-Apps und 21 dynamisch geladene Module.
+- **95 aktive Registry-Apps:** 72 Basis-Apps und 23 dynamisch geladene Module.
 - **134 eindeutige A–Z-Kategorie-Zuordnungen.**
-- **41 geplante IDs** sind weiterhin nicht registriert.
-- **0 vollständig app-spezifisch abgenommene Apps; 3 teilweise browsergeprüfte Apps; 90 Apps mit offenen app-spezifischen Abnahmepunkten.**
-- Fitness verwendet die bereits vorhandene ID `fitness` in Kategorie D und wird genau einmal als dynamisches Modul registriert. Die Registry-Aufnahme ist keine Freigabe: Die neun Fitness-Release-Gates bleiben offen.
+- **39 geplante IDs** sind weiterhin nicht registriert.
+- **0 vollständig app-spezifisch freigegebene Apps; 4 teilweise browsergeprüfte Apps; 91 Apps mit offenen app-spezifischen Abnahmepunkten.**
+- Fitness besitzt einen dokumentierten Teilnachweis mit 13/13 erfolgreichen Haupt-Shell-Browserprüfungen auf Main `22a54c123a516e2bb2263f075bfd5a1b63aa360f` ([CI-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/49775030358)). Die neun individuellen Fitness-Release-Gates bleiben offen; der Teilnachweis ist keine Produktfreigabe.
 
 ## Kandidaten-Snapshot PR #248 – Reiseplaner und Packliste (16.12.2026)
 
