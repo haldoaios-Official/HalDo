@@ -9040,7 +9040,7 @@ HalDo.Terminal = {
 
 HalDo.ApiTester = {
   open() {
-    miniApp('🔌 API-Tester', `
+    const windowId = miniApp('🔌 API-Tester', `
       <div style="padding:6px">
         <div style="display:flex;gap:6px;margin-bottom:8px">
           <select id="at-m" aria-label="HTTP-Methode" style="padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
@@ -9055,21 +9055,22 @@ HalDo.ApiTester = {
         <pre id="at-out" role="status" aria-live="polite" style="padding:10px;background:rgba(0,20,40,.7);border-radius:10px;border:1px solid var(--border);color:#00ff88;font-family:monospace;font-size:11px;min-height:150px;max-height:300px;overflow:auto;white-space:pre-wrap"></pre>
       </div>
     `, 460, 620);
-    setTimeout(() => {
-      const methodField = document.getElementById('at-m');
-      const urlField = document.getElementById('at-u');
-      const bodyField = document.getElementById('at-b');
-      const sendButton = document.getElementById('at-go');
-      const output = document.getElementById('at-out');
-      const ALLOWED_METHODS = new Set(['GET','POST','PUT','DELETE']);
-      const MAX_REQUEST_BYTES = 64 * 1024;
-      const MAX_RESPONSE_BYTES = 1024 * 1024;
-      const MAX_DISPLAY_CHARS = 100000;
+    const win = document.getElementById(windowId);
+    if (!win) throw new Error('Das API-Tester-Fenster konnte nicht erstellt werden.');
+    const methodField = win.querySelector('#at-m');
+    const urlField = win.querySelector('#at-u');
+    const bodyField = win.querySelector('#at-b');
+    const sendButton = win.querySelector('#at-go');
+    const output = win.querySelector('#at-out');
+    const ALLOWED_METHODS = new Set(['GET','POST','PUT','DELETE']);
+    const MAX_REQUEST_BYTES = 64 * 1024;
+    const MAX_RESPONSE_BYTES = 1024 * 1024;
+    const MAX_DISPLAY_CHARS = 100000;
 
-      const byteLength = value => new TextEncoder().encode(value).length;
-      const showError = message => { output.textContent = '❌ ' + message; };
+    const byteLength = value => new TextEncoder().encode(value).length;
+    const showError = message => { output.textContent = '❌ ' + message; };
 
-      async function readResponseLimited(response) {
+    async function readResponseLimited(response) {
         if (!response.body || typeof response.body.getReader !== 'function') {
           const text = await response.text();
           if (byteLength(text) > MAX_RESPONSE_BYTES) throw new Error('Antwort überschreitet das Limit von 1 MiB.');
@@ -9097,7 +9098,10 @@ HalDo.ApiTester = {
         }
       }
 
-      sendButton.onclick = async () => {
+    if (!methodField || !urlField || !bodyField || !sendButton || !output) {
+      throw new Error('API-Tester-Steuerelemente fehlen im geöffneten Fenster.');
+    }
+    sendButton.onclick = async () => {
         if (sendButton.disabled) return;
         const method = methodField.value;
         const rawUrl = urlField.value.trim();
@@ -9194,8 +9198,8 @@ HalDo.ApiTester = {
           sendButton.disabled = false;
           sendButton.textContent = '📡 Senden';
         }
-      };
-    }, 100);
+    };
+    sendButton.dataset.apiTesterReady = 'true';
   }
 };
 HalDo.Debugger = {
