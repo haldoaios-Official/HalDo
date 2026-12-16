@@ -27,6 +27,47 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
     });
   }
+  function openProviderDirectory(type, title, providers, width, height) {
+    var links = providers.map(function (provider) {
+      if (!/^https:\/\//i.test(provider.url)) return '';
+      return '<a href="' + esc(provider.url) + '" target="_blank" rel="noopener noreferrer" ' +
+        'style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;' +
+        'border:1px solid var(--border,rgba(0,229,255,.2));border-radius:11px;' +
+        'background:rgba(0,229,255,.045);color:var(--text);text-decoration:none">' +
+        '<span><strong>' + esc(provider.name) + '</strong><span style="display:block;font-size:11px;opacity:.7">' +
+        esc(provider.description) + '</span></span><span aria-hidden="true">↗</span></a>';
+    }).join('');
+    var content = '<div class="htrav-directory" data-travel-provider-directory="' + esc(type) +
+      '" style="display:grid;gap:8px;padding:8px">' +
+      '<p style="font-size:11px;opacity:.7;margin:0 0 4px">Externe Anbieter-Websites. Verfügbarkeit, Preise und Buchungen werden direkt beim Anbieter geprüft; HalDo übermittelt keine Buchung.</p>' +
+      links + '</div>';
+    return H.Win.open(title, content, {w:width || 420,h:height || 600});
+  }
+
+  var flightProviders = [
+    {name:'Google Flights',url:'https://www.google.com/travel/flights',description:'Flugsuche und Preisübersicht'},
+    {name:'Skyscanner',url:'https://www.skyscanner.de',description:'Flug- und Preisvergleich'},
+    {name:'Kayak',url:'https://www.kayak.de',description:'Metasuche für Reisen'},
+    {name:'Momondo',url:'https://www.momondo.de',description:'Reise- und Flugvergleich'},
+    {name:'Ryanair',url:'https://www.ryanair.com',description:'Direkt beim Flug-Anbieter'},
+    {name:'Turkish Airlines',url:'https://www.turkishairlines.com',description:'Flüge und Airline-Service'},
+    {name:'Pegasus',url:'https://www.flypgs.com',description:'Direkt beim Flug-Anbieter'},
+    {name:'Eurowings',url:'https://www.eurowings.com',description:'Direkt beim Flug-Anbieter'}
+  ];
+  var hotelProviders = [
+    {name:'Booking.com',url:'https://www.booking.com',description:'Unterkünfte und Hotels'},
+    {name:'Airbnb',url:'https://www.airbnb.de',description:'Ferienwohnungen und Unterkünfte'},
+    {name:'Trivago',url:'https://www.trivago.de',description:'Hotel-Preisvergleich'},
+    {name:'Expedia',url:'https://www.expedia.de',description:'Hotels und Reisepakete'},
+    {name:'Agoda',url:'https://www.agoda.com',description:'Unterkünfte und Hotels'},
+    {name:'HRS',url:'https://www.hrs.de',description:'Hotel- und Business-Reisen'}
+  ];
+  H.Flights = H.Flights || {
+    open:function () { return openProviderDirectory('flights','🛫 Flüge',flightProviders,420,600); }
+  };
+  H.Hotels = H.Hotels || {
+    open:function () { return openProviderDirectory('hotels','🏨 Hotels',hotelProviders,420,560); }
+  };
   function uid(prefix) {
     var random = window.crypto && window.crypto.randomUUID
       ? window.crypto.randomUUID()
