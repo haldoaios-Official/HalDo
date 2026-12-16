@@ -85,7 +85,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14169
+      "size": 14472
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -1086,14 +1086,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 27493
+      "size": 26918
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 103794
+      "size": 103366
     },
     {
       "path": "haldo-clone.html",
@@ -6140,7 +6140,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7505
+      "size": 7517
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6203,7 +6203,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7919
+      "size": 8678
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6224,7 +6224,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 3879
+      "size": 4101
     },
     {
       "path": "scripts/test-car-kitt-three-zone-browser.mjs",
@@ -6350,7 +6350,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10838
+      "size": 10856
     },
     {
       "path": "scripts/test-journal-three-zone-browser.mjs",
@@ -6462,7 +6462,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18629
+      "size": 18911
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
