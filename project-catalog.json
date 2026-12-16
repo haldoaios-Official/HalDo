@@ -1702,7 +1702,7 @@
       "type": "JavaScript-Modul",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 29411
+      "size": 32577
     },
     {
       "path": "js/haldo-experience-system.js",
@@ -6378,7 +6378,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 16699
+      "size": 19416
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
