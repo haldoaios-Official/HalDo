@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4",
+    "commit": "d3a10c58ee51d0481f9289b60b3f2d3493810865",
     "ref": "main"
   },
   "fileCount": 983,
@@ -1226,7 +1226,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 53941
+      "size": 54920
     },
     {
       "path": "docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md",
