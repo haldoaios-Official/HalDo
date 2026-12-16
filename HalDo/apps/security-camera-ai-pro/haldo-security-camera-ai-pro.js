@@ -220,7 +220,7 @@
       H.Jarvis.registerSkill({
         id: 'security-camera-inventory', name: 'Kamera-Inventar lesen',
         description: 'Liest nur Anzahl und Status lokal gespeicherter autorisierter Kameraprofile. Kein Stream-Zugriff.',
-        risk: 'safe', run: function () { return H.SecurityCameraAI.getStatus().summary; }
+        permission: 'camera.read', run: function () { return H.SecurityCameraAI.getStatus().summary; }
       });
     } catch (error) { console.warn('[HalDo Kamera AI] Jarvis-Skill nicht registriert:', error); }
   }
