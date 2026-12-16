@@ -167,10 +167,10 @@ try {
   await center.locator('[data-product-scope-filter]').selectOption('startable');
   const startableCount = await center.locator('.hsc-product-card').count();
   assert.ok(startableCount>0&&startableCount<=93,
+    'The startable filter must show only registered apps with an evidenced route.');
   const fitnessCard=center.locator('.hsc-product-card[data-product-id="fitness"]');
   assert.equal(await fitnessCard.count(),1,'Fitness must appear exactly once as a registered Health category app.');
   assert.equal(await fitnessCard.getAttribute('data-product-scope'),'registered');
-    'The startable filter must show only registered apps with an evidenced route.');
   await center.locator('[data-product-scope-filter]').selectOption('all');
   await center.locator('[data-product-search]').fill('job-search');
   assert.equal(await center.locator('.hsc-product-card').count(),1);
