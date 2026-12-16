@@ -208,8 +208,8 @@ try{
   await flightDirectory.waitFor({state:'visible',timeout:10000});
   assert.equal(await flightDirectory.locator('a').count(),8,'The flight directory must retain all eight existing provider links.');
   const flightLinksSafe=await flightDirectory.locator('a').evaluateAll(nodes=>nodes.every(a=>
-    a.target==='_blank'&&a.rel.split(/\\s+/).includes('noopener')&&a.rel.split(/\\s+/).includes('noreferrer')&&
-    /^https:\\/\\//i.test(a.getAttribute('href')||'')));
+    a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&
+    (a.getAttribute('href')||'').startsWith('https://')));
   assert.equal(flightLinksSafe,true,'Flight provider links must be HTTPS and protected from opener access.');
   pass('Flight provider directory remains available with eight safe external links.');
   await flightDirectory.evaluate(root=>{
@@ -225,8 +225,8 @@ try{
   await hotelDirectory.waitFor({state:'visible',timeout:10000});
   assert.equal(await hotelDirectory.locator('a').count(),6,'The hotel directory must retain all six existing provider links.');
   const hotelLinksSafe=await hotelDirectory.locator('a').evaluateAll(nodes=>nodes.every(a=>
-    a.target==='_blank'&&a.rel.split(/\\s+/).includes('noopener')&&a.rel.split(/\\s+/).includes('noreferrer')&&
-    /^https:\\/\\//i.test(a.getAttribute('href')||'')));
+    a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&
+    (a.getAttribute('href')||'').startsWith('https://')));
   assert.equal(hotelLinksSafe,true,'Hotel provider links must be HTTPS and protected from opener access.');
   pass('Hotel provider directory remains available with six safe external links.');
   await hotelDirectory.evaluate(root=>{
