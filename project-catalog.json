@@ -1212,7 +1212,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 21101
+      "size": 21830
     },
     {
       "path": "docs/HALDO_EZIDI_PRO_MAX_MASTERPLAN.md",
@@ -1660,7 +1660,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 79849
+      "size": 85402
     },
     {
       "path": "js/haldo-human-3d-engine.js",
@@ -6266,7 +6266,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 61819
+      "size": 63021
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",

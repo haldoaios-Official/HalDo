@@ -17,7 +17,7 @@ Diese OS-weite Navigation ist von den **Fenster-Bedienleisten innerhalb eines Ap
 
 ## Bedienbare Layout-Stile
 
-Sieben komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
+Elf komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
 
 - **Kosmos Glass** – kosmische Glasflächen und cyanblaue Lichtkanten.
 - **Aurora Hologramm** – türkisfarbene Hologramm- und Aurora-Flächen.
@@ -26,8 +26,14 @@ Sieben komplette Oberflächen-Stile stehen im Display & Design Studio bereit:
 - **Cyborg Neon** – Magenta-Cyan-Techniklook.
 - **Minimal Focus** – reduzierte Flächen und wenig Ablenkung.
 - **Light Professional** – helle Arbeitsflächen.
+- **Crystal Glass** – dunkles, transparentes Kristallglas mit cyanfarbenen Lichtkanten.
+- **Glass Light** – helles Milchglas mit gut lesbarer dunkler Schrift.
+- **Ocean Glass** – transparente ozeanblaue Flächen mit Türkisakzenten.
+- **Rose Titanium** – Roséglas mit metallischen Lichtreflexen.
 
 Die vorhandene Theme Engine bleibt verfügbar. Die neuen Layout-Stile regeln zusätzlich Flächen, Fensterrahmen, Leisten, Abstände und Lesbarkeit.
+
+Die vier Glasvarianten verwenden transparente Fensterflächen und aktivieren `backdrop-filter` auf unterstützten Browsern. Die bestehenden vertikalen Fenster-Bedienleisten bleiben unverändert und können weiterhin links oder rechts innerhalb des Fensters stehen; es wird keine obere oder untere Fenstersteuerungsleiste eingeführt.
 
 ## Einheitliche Fensterpositionen für alle Apps
 
@@ -71,7 +77,7 @@ Das originale Foto wird nicht überschrieben oder durch ein künstlich neu erzeu
 
 ## Nachweis
 
-`scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die sieben Stilumschaltungen, die messbare Leistenhöhe, die gemeinsame linke Navigation, das einmalige Vorhandensein aller sechs Systemaktionen plus Living Avatar/Display Studio, den persönlichen Anatomie-Direktstart, den leeren Null-Höhen-Bottom-Bar, das automatische Ein-/Ausklappen bei 390 px sowie das Positionieren und Maximieren von Fenstern rechts neben der sichtbaren Desktop-Seitenleiste. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
+`scripts/test-experience-system-browser.mjs` prüft die Haupt-Shell in Chromium. Die Tests verifizieren die elf Stilumschaltungen einschließlich der vier neuen Glasvarianten, die messbare Leistenhöhe, die gemeinsame linke Navigation, das einmalige Vorhandensein aller sechs Systemaktionen plus Living Avatar/Display Studio, den persönlichen Anatomie-Direktstart, den leeren Null-Höhen-Bottom-Bar, das automatische Ein-/Ausklappen bei 390 px sowie das Positionieren und Maximieren von Fenstern rechts neben der sichtbaren Desktop-Seitenleiste. Änderungen gelten erst nach erfolgreichem Browser- und CI-Lauf als nachgewiesen.
 
 
 ## Individuelle Darstellung pro App
@@ -80,7 +86,7 @@ Zusätzlich zum globalen Display & Design Studio besitzt jetzt jedes reguläre H
 
 Für jedes App-Fenster lassen sich unabhängig voneinander wählen:
 
-- **Oberflächenstil:** Systemstandard oder einer der sieben vorhandenen Stile – Kosmos Glass, Aurora Hologramm, Studio Pro, Golden Angel, Cyborg Neon, Minimal Focus und Light Professional.
+- **Oberflächenstil:** Systemstandard oder einer der elf vorhandenen Stile – Kosmos Glass, Aurora Hologramm, Studio Pro, Golden Angel, Cyborg Neon, Minimal Focus, Light Professional, Crystal Glass, Glass Light, Ocean Glass und Rose Titanium.
 - **Abstände und Dichte:** Systemstandard, Kompakt oder Komfortabel.
 - **Fenstergröße:** Systemstandard, Großes Arbeitsfenster, Ausgewogen oder Maximaler Arbeitsbereich.
 - **Fensterposition:** Systemstandard, frei schwebend, linker Rand oder rechter Rand.
@@ -107,7 +113,7 @@ HalDo.Experience.getAppSettings("anatomy");
 HalDo.Experience.resetAppSettings("anatomy");
 ```
 
-Gültige Werte für `style` sind `global` oder eine der sieben Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`; für `windowDock` gelten `global`, `floating`, `left` und `right`.
+Gültige Werte für `style` sind `global` oder eine der elf Preset-IDs. Für `density` gelten `global`, `compact` und `comfortable`; für `windowFill` gelten `global`, `roomy`, `balanced` und `focus`; für `windowDock` gelten `global`, `floating`, `left` und `right`.
 
 ## Zusätzlicher Browsernachweis
 

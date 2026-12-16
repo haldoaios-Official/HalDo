@@ -206,7 +206,7 @@ try{
   console.log('Display panel state after trigger click: '+JSON.stringify(panelState));
   const panel=page.locator('#haldo-display-overlay');
   await panel.waitFor({state:'visible'});
-  assert.equal(await panel.locator('[data-haldo-style-choice]').count(),7);
+  assert.equal(await panel.locator('[data-haldo-style-choice]').count(),11);
   assert.equal(await panel.locator('[data-haldo-persona-choice]').count(),6);
   assert.equal(await panel.locator('[data-haldo-window-dock-choice]').count(),3);
   assert.equal(await panel.locator('[data-haldo-window-rail-choice]').count(),2);
@@ -233,7 +233,7 @@ try{
   assert.equal(studioLayout.cardPadding,'11px','Style cards must receive the component spacing rules.');
   assert.equal(studioLayout.cardBorder,'1px','Style cards must receive their visible border.');
   assert.ok(studioLayout.panelWidth>=900,'Desktop panel must be a centered, wide studio panel.');
-  pass('Das Display Studio besitzt berechnete Overlay-, Panel- und Kartenstile; die sieben Stile stehen in einem dreispaltigen Grid.');
+  pass('Das Display Studio besitzt berechnete Overlay-, Panel- und Kartenstile; alle elf Stile stehen in einem dreispaltigen Grid.');
 
   const hitTest=await page.evaluate(()=>{
     const button=document.querySelector('[data-haldo-style-choice="aurora"]');
@@ -254,13 +254,13 @@ try{
   assert.equal(hitTest.photoStyle.pointerEvents,'none');
   assert.equal(hitTest.overlayZ,'2147483647');
   assert.equal(hitTest.overlayPosition,'fixed');
-  for(const style of ['aurora','studio','gold','cyborg','minimal','light','cosmos']){
+  for(const style of ['aurora','studio','gold','cyborg','minimal','light','glass','glassLight','ocean','rose','cosmos']){
     await panel.locator('[data-haldo-style-choice="'+style+'"]').click();
     assert.equal(await page.locator('body').getAttribute('data-haldo-style'),style);
     assert.equal(await panel.locator('[data-haldo-style-choice="'+style+'"]').getAttribute('aria-pressed'),'true');
   }
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('haldo_experience_system_v1')).style),'cosmos');
-  pass('Alle sieben Stile schalten tatsächlich um, markieren die Auswahl und speichern sie lokal.');
+  pass('Alle elf Stile schalten tatsächlich um, markieren die Auswahl und speichern sie lokal.');
 
   await panel.locator('[data-haldo-window-dock-choice="left"]').click();
   assert.equal(await page.locator('body').getAttribute('data-haldo-window-dock'),'left');
@@ -334,6 +334,21 @@ try{
   const appPanel=win.locator('[data-hde-app-settings-panel]');
   await appPanel.waitFor({state:'visible'});
   assert.equal(await appPanel.locator('select[data-hde-app-setting]').count(),5);
+  assert.equal(await appPanel.locator('[data-hde-app-setting="style"] option').count(),12);
+  for (const [style,accent] of [['glass','#81e7ff'],['glassLight','#3d82b7'],['ocean','#39c7d7'],['rose','#ff8cb8']]) {
+    await appPanel.locator('[data-hde-app-setting="style"]').selectOption(style);
+    const glassState=await win.evaluate(node=>({
+      accent:getComputedStyle(node).getPropertyValue('--haldo-style-accent').trim(),
+      surface:getComputedStyle(node).getPropertyValue('--haldo-style-surface').trim(),
+      filter:getComputedStyle(node).backdropFilter
+    }));
+    assert.equal(glassState.accent,accent,'Each glass preset must apply its own accent token: '+style);
+    const alphaMatch=glassState.surface.match(/rgba\([^)]*,\s*(0?\.\d+)\s*\)/);
+    const alpha=alphaMatch?Number(alphaMatch[1]):NaN;
+    assert.ok(Number.isFinite(alpha)&&alpha>0&&alpha<1,'Glass window surface must be translucent: '+style+' '+JSON.stringify(glassState));
+    assert.ok(glassState.filter.includes('blur'),'Glass window must activate backdrop blur: '+style+' '+JSON.stringify(glassState));
+  }
+  await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
   const appKey=await win.getAttribute('data-haldo-app-key');
   assert.equal(appKey,'window:experience-layout-test');
   await appPanel.locator('[data-hde-app-setting="style"]').selectOption('gold');
