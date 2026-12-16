@@ -170,7 +170,8 @@ assert.ok(html.includes('./HalDo/apps/fitness/haldo-fitness.js'), 'The main shel
 assert.equal(html.split('./HalDo/apps/fitness/haldo-fitness.js').length-1,1);
 assert.match(fitness,/H\.Fitness\s*=\s*\{/);
 assert.match(fitness,/haldo_fitness_v1/);
-assert.match(fitness,/fitness:state/);
+assert.match(fitness,/var STORE_KEY = 'fitness'/, 'Fitness storage must be scoped under its stable app key.');
+assert.match(fitness,/STORE_KEY \+ ':' \+ key/, 'Fitness state must use the shared Store contract with the app-scoped state suffix.');
 assert.doesNotMatch(html,/HalDo\.Fitness\s*=\s*\{/,'The old inline Fitness implementation must not remain in index.html.');
 assert.match(gallery, /window\.indexedDB\.open/, 'Gallery must use persistent IndexedDB storage');
 assert.match(gallery, /function validateBlob/, 'Gallery must validate actual image signatures');
