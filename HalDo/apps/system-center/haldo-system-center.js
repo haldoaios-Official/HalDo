@@ -34,6 +34,7 @@
     'fahrschule': ['FahrschuleProMax', 'FahrschuleSim', 'Fahrschule'],
     'traffic': ['Blitzer'],
     'weather': ['Weather'],
+    'worldclock': ['WorldClock'],
     'contacts': ['KontaktePro'],
     'email': ['EmailPro'],
     'notes': ['Notes'],
