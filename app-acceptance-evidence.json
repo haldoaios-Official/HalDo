@@ -370,7 +370,8 @@
         "HTTP(S)-URL-Grenzen einschließlich Ablehnung eingebetteter Zugangsdaten, geografische Koordinatengrenzen und das Limit von 2.048 UTF-8-Bytes werden fail-closed geprüft.",
         "WLAN-Zugangsdaten werden in den QR-Code codiert, aber nicht nochmals im Ergebnistext angezeigt; Steuerzeichen und Zeilenumbrüche werden für WLAN-/SMS-Eingaben abgewiesen.",
         "Der PNG-Export erzeugt eine echte lokale Bilddatei mit PNG-Signatur.",
-        "Der Browserlauf meldet für QR Studio keine unbehandelten Seitenfehler und keine externe QR-Übertragung."
+        "Der Browserlauf meldet für QR Studio keine unbehandelten Seitenfehler und keine externe QR-Übertragung.",
+        "Kontakt-vCard erzeugt lokale Canvas-QR-Nutzlasten mit Name, Telefonnummer und E-Mail; der produktive vCard-Feld-Escaper normalisiert CRLF, einzelnes CR und LF zu escaped Zeilenumbrüchen und verhindert das Einschleusen weiterer vCard-Eigenschaften."
       ],
       "openGates": [
         "registry",
@@ -389,14 +390,15 @@
           "name": "QR Studio in der echten HalDo-Haupt-Shell: lokaler UTF-8-Renderer, Payload-Grenzen, WLAN, URL, E-Mail/SMS/Geo und PNG-Export",
           "testFile": "scripts/test-qr-apps-browser.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 8,
-          "totalChecks": 8,
+          "passedChecks": 9,
+          "totalChecks": 9,
           "verifiedScopes": [
-            "Registry-/Launcher-Einmaligkeit, lokaler UTF-8-Renderer, URL-Canvas, WLAN-Vorschauschutz, E-Mail-/SMS-/Geo-Payloads, ungültige URL-/Credential-/Koordinaten-/Steuerzeichenfälle, 2.048-Byte-Grenze, PNG-Download und keine externe QR-Übertragung."
+            "Registry-/Launcher-Einmaligkeit, lokaler UTF-8-Renderer, URL-Canvas, WLAN-Vorschauschutz, E-Mail-/SMS-/Geo-Payloads, ungültige URL-/Credential-/Koordinaten-/Steuerzeichenfälle, 2.048-Byte-Grenze, PNG-Download und keine externe QR-Übertragung.",
+            "Kontakt/vCard: Name, Telefon und E-Mail werden korrekt codiert; der produktive Escape-Helper wurde separat mit einzelnem CR, CRLF und LF getestet und gibt in keinem Fall ein rohes Zeilenende aus."
           ],
-          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061",
-          "note": "8/8 Playwright-/Chromium-Prüfungen im vollständigen Main-Haupt-Shell-Inventarlauf erfolgreich (Run 49860829061). Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
+          "lastSuccessfulCommit": "ac0ba451365c836c6320184cb98dec27994e8025",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790",
+          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Haupt-Shell-Inventarlauf des Draft-PR #271 erfolgreich (Run 49922212790). Der Test-Head basiert auf Main c5e4130bc5d18ee1dd123b31e99db934b4dac764. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
         }
       ],
       "note": "Begrenzter technischer Teilnachweis für QR Studio. QR-Nutzlasten werden lokal verarbeitet; die neun individuellen Release-Gates bleiben offen. Kamera-/Scan-Funktion, gespeicherte QR-Bibliothek, Synchronisierung/Backup, vollständige Barrierefreiheit, reale Hardwaretests und Sicherheit der codierten Zielinhalte sind nicht nachgewiesen. Keine vollständige App-Freigabe."
@@ -434,9 +436,9 @@
           "verifiedScopes": [
             "Mehrfach-Rendering, XSS-sichere Titel, 12-Sticker-Grenze, Ablehnung fehlerhafter Zeilen, Druckaufruf erst nach gültiger Erstellung, 390-px-Einspaltenlayout ohne horizontalen Überlauf und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061",
-          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen Main-Haupt-Shell-Inventarlauf erfolgreich (Run 49860829061). Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
+          "lastSuccessfulCommit": "c5e4130bc5d18ee1dd123b31e99db934b4dac764",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873",
+          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen aktuellen Main-Haupt-Shell-Inventarlauf 49919119873 auf Commit c5e4130bc5d18ee1dd123b31e99db934b4dac764 erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
         }
       ],
       "note": "Begrenzter technischer Teilnachweis für QR Sticker. Sticker werden lokal erzeugt und über den Browser-Druckdialog ausgegeben; die neun individuellen Release-Gates bleiben offen. Reale Drucker-/Kamera-Kompatibilität, QR-Scan, dauerhafte Sammlung, Synchronisierung/Backup, vollständige Barrierefreiheit und Zielinhaltsprüfung sind nicht nachgewiesen. Keine vollständige App-Freigabe."

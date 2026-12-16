@@ -958,3 +958,7 @@ Im vollständigen Main-Inventarlauf [49860829061](https://github.com/haldoaios-O
 ## Aktueller Main-Prüfstand nach den Merges PR #248/#265/#267/#268 – 16.12.2026
 
 Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollständigen A–Z-/Inventarworkflow [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) mit **75/75 Schritten**: 95 Runtime-Apps (72 Basis + 23 dynamische), 26 Kategorien, 134 eindeutige A–Z-Zuordnungen, 39 geplante IDs ohne Runtime-Eintrag und 0 unzugeordnete Apps. QR Studio 8/8 und QR Sticker 6/6; Reiseplaner/Packliste 17/17. Der Project-Catalog-Abgleich bestätigte 1.001 Dateien mit exakten Pfaden, Bytegrößen und Statussummen. Der GitHub-Pages-Build [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) war erfolgreich. Acceptance bleibt 0 vollständig freigegeben, 6 teilweise browsergeprüft, 89 mit offenen app-spezifischen Gates.
+
+### Nachtrag PR #271 – Kontakt-vCard-Zeilenumbruchschutz
+
+Die Kontakt-vCard-Funktion wurde zusätzlich gegen CR/LF-Eigenschaftsinjektion gehärtet. Der produktive vCard-Escaper normalisiert CRLF, CR und LF; die Chromium-Regressionssuite prüft die normale Kontaktkarte sowie die drei Zeilenumbruchvarianten direkt. Vollständiger PR-Inventarlauf **75/75**, QR Studio **9/9**, QR Sticker **6/6** ([Run 49920048501](https://github.com/haldoaios-Official/HalDo/actions/runs/49920048501), PR-Head `ed829c94e702f93c1b0e67dbb1f57e298d677fca`). Dieser zusätzliche Sicherheitsnachweis hebt keine der neun Release-Gates auf.

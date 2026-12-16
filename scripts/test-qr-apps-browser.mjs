@@ -142,6 +142,27 @@ try{
   assert.equal(await output.locator('.hdqr-result canvas').count(),1);
   qrPass('Wi-Fi QR is rendered locally; network name and password are not echoed into the result preview.');
 
+  await type.selectOption('contact');
+  await fields.locator('[data-qr-field="first"]').fill('HalDo');
+  await fields.locator('[data-qr-field="last"]').fill('Donma');
+  await fields.locator('[data-qr-field="phone"]').fill('+491234567890');
+  await fields.locator('[data-qr-field="email"]').fill('haldo@example.com');
+  await generate.click();
+  await output.locator('.hdqr-result canvas').waitFor({state:'visible',timeout:15000});
+  const vcard=await output.locator('[data-qr-preview]').textContent();
+  assert.match(vcard,/BEGIN:VCARD\r\nVERSION:3\.0/);
+  assert.match(vcard,/N:Donma;HalDo/);
+  assert.match(vcard,/FN:HalDo Donma/);
+  assert.match(vcard,/TEL;TYPE=CELL:\+491234567890/);
+  assert.match(vcard,/EMAIL:haldo@example\.com/);
+  const escapedCr=await page.evaluate(()=>window.HalDo.QRApps.escapeVCardField('HalDo\rBEGIN:VEVENT'));
+  assert.equal(escapedCr,'HalDo\\nBEGIN:VEVENT');
+  const escapedCrLf=await page.evaluate(()=>window.HalDo.QRApps.escapeVCardField('HalDo\r\nBEGIN:VEVENT'));
+  assert.equal(escapedCrLf,'HalDo\\nBEGIN:VEVENT');
+  const escapedLf=await page.evaluate(()=>window.HalDo.QRApps.escapeVCardField('HalDo\nBEGIN:VEVENT'));
+  assert.equal(escapedLf,'HalDo\\nBEGIN:VEVENT');
+  qrPass('Contact vCard encodes name, phone and e-mail; CR, CRLF and LF field injection are escaped by the exact production encoder.');
+
   await type.selectOption('email');
   await fields.locator('[data-qr-field="email"]').fill('info@example.com');
   await fields.locator('[data-qr-field="subject"]').fill('HalDo Test');
@@ -269,9 +290,9 @@ try{
   assert.deepEqual(pageErrors,[],'Uncaught browser page errors: '+pageErrors.join(' | '));
   stickerPass('Sticker generation made no remote QR request and produced no uncaught browser errors.');
 
-  assert.equal(qrChecks.length,8,'QR Studio must pass all eight scenarios.');
+  assert.equal(qrChecks.length,9,'QR Studio must pass all nine scenarios.');
   assert.equal(stickerChecks.length,6,'QR Sticker must pass all six scenarios.');
-  console.log('HalDo QR Studio Chromium: '+qrChecks.length+'/8 checks passed.');
+  console.log('HalDo QR Studio Chromium: '+qrChecks.length+'/9 checks passed.');
   console.log('HalDo QR Sticker Chromium: '+stickerChecks.length+'/6 checks passed.');
 }finally{
   if(browser)await browser.close();
