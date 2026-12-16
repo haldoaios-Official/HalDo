@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "62afa10ae70f96fca3671d75d3f88e686ef83560",
+    "commit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
     "ref": "main"
   },
   "fileCount": 1001,
@@ -101,7 +101,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 15816
+      "size": 16069
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -486,7 +486,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2080
+      "size": 2339
     },
     {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
@@ -738,7 +738,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 34498
+      "size": 34632
     },
     {
       "path": "app-manager.js",
@@ -1242,14 +1242,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 43462
+      "size": 43867
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 55940
+      "size": 56834
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1270,7 +1270,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 68204
+      "size": 68471
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -6569,7 +6569,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 15537
+      "size": 15731
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
