@@ -92,7 +92,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 15900
+      "size": 16022
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -456,7 +456,7 @@
       "type": "JavaScript-Modul",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 16885
+      "size": 17116
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
