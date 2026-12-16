@@ -3,17 +3,17 @@
   "product": "HalDo AI OS Pro Max Professional",
   "snapshot": {
     "sourceBranch": "main",
-    "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
-    "testedCommit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
-    "testedOn": "2026-12-04",
-    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/47278298792",
+    "sourceCommit": "4aaa6b4400b999bc5ce295cf07fafc99d703f464",
+    "testedCommit": "4aaa6b4400b999bc5ce295cf07fafc99d703f464",
+    "testedOn": "2026-12-16",
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49710106157",
     "runtimeCategorySnapshot": {
       "categories": 26,
-      "configuredPlacements": 131,
-      "configuredUniqueIds": 131,
-      "renderedPlacements": 87,
-      "renderedUniqueAppIds": 87,
-      "unresolvedCategoryReferences": 44,
+      "configuredPlacements": 134,
+      "configuredUniqueIds": 134,
+      "renderedPlacements": 93,
+      "renderedUniqueAppIds": 93,
+      "unresolvedCategoryReferences": 41,
       "registryAppsWithoutCategory": 0
     }
   },
@@ -190,7 +190,17 @@
         "Patientendatensätze mit offenen Fallverknüpfungen vor Löschung schützen",
         "Patienten- und Fallinformationen AES-GCM-verschlüsselt im bestehenden Arztbuch-Tresor speichern",
         "Alte V1-Tresore additiv um patients- und cases-Arrays erweitern",
-        "Keine ungefangenen JavaScript-Seitenfehler in der neuen Patienten-/Fall-Browserprüfung"
+        "Keine ungefangenen JavaScript-Seitenfehler in der neuen Patienten-/Fall-Browserprüfung",
+        "Patientenspezifische PDF-, Bild- und Textanhänge werden im AES-GCM-Tresor verschlüsselt gespeichert",
+        "Anhang-Downloads entschlüsseln bytegenau zu den ursprünglichen Dateien",
+        "Lokale Druckansichten enthalten die erwarteten Datenschutz- und Entwurfsvermerke",
+        "Einwilligungserteilung benötigt ausdrückliche Bestätigung und wird mit Patient/Fall verknüpft",
+        "Einwilligungswiderruf verlangt einen Grund und kann nicht gelöscht oder rückgängig gemacht werden",
+        "Überweisungsentwürfe bleiben verknüpft und werden beim Export klar als nicht offiziell markiert",
+        "Patienten-/Falllöschung wird blockiert, solange neue medizinische Datensätze darauf verweisen",
+        "Erteilte und widerrufene Einwilligungen sind in der UI unveränderlich",
+        "Fehlgeschlagene Speicherzugriffe rollen den Versuch zurück und bewahren den letzten gültigen Tresor",
+        "Medizinische Metadaten und Anhanginhalte sind im Ruhezustand verschlüsselt"
       ],
       "openGates": [
         "registry",
@@ -273,9 +283,86 @@
           ],
           "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729313076"
+        },
+        {
+          "id": "arztbuch-documents-consents-referrals-browser",
+          "name": "Arztbuch-Dateianhänge, Einwilligungssperre und Überweisungsentwürfe auf der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 10,
+          "totalChecks": 10,
+          "verifiedScopes": [
+            "Patientenspezifische PDF-, Bild- und Textanhänge werden im AES-GCM-Tresor verschlüsselt gespeichert",
+            "Anhang-Downloads entschlüsseln bytegenau zu den ursprünglichen Dateien",
+            "Lokale Druckansichten enthalten die erwarteten Datenschutz- und Entwurfsvermerke",
+            "Einwilligungserteilung benötigt ausdrückliche Bestätigung und wird mit Patient/Fall verknüpft",
+            "Einwilligungswiderruf verlangt einen Grund und kann nicht gelöscht oder rückgängig gemacht werden",
+            "Überweisungsentwürfe bleiben verknüpft und werden beim Export klar als nicht offiziell markiert",
+            "Patienten-/Falllöschung wird blockiert, solange neue medizinische Datensätze darauf verweisen",
+            "Erteilte und widerrufene Einwilligungen sind in der UI unveränderlich",
+            "Fehlgeschlagene Speicherzugriffe rollen den Versuch zurück und bewahren den letzten gültigen Tresor",
+            "Medizinische Metadaten und Anhanginhalte sind im Ruhezustand verschlüsselt"
+          ],
+          "lastSuccessfulCommit": "4aaa6b4400b999bc5ce295cf07fafc99d703f464",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49710106157",
+          "note": "10/10 Chromium-Prüfungen im vollständigen 67/67 Main-Inventarlauf. Ausschließlich synthetische Testdaten und lokaler AES-GCM-Browser-Tresor; keine Freigabe zur Verarbeitung echter Patientendaten."
         }
       ],
       "note": "Begrenzte, erfolgreiche Chromium-Regression auf synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Dies weist die erste Patienten-/Fallverwaltung nach, aber keine Mehrbenutzerfähigkeit, kein Rollen-/Backendmodell, keine Praxis-/Krankenkassen-Authentifizierung und keine Freigabe zur Verarbeitung echter Patientendaten. Alle neun vollständigen Release-Gates bleiben offen."
+    },
+    {
+      "appId": "fitness",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Das dedizierte Fitness-Modul wird über den echten HalDo-Haupt-Shell-Launcher geladen und ersetzt die frühere Inline-Implementierung",
+        "Die bestehende Registry-ID fitness und die Kategorie-D-Zuordnung bleiben eindeutig; keine doppelte Registrierung",
+        "Legacy-Trainingseinträge aus haldo_fitness_v1 werden in den App-Speicher migriert, ohne die ursprüngliche Quelle zu löschen",
+        "Fehlgeschlagene Speicherzugriffe bewahren den letzten gültigen Zustand und Formularentwurf; ein Retry speichert genau ein Training",
+        "Schritte können als validierte Ganzzahlen erfasst werden und das Tagesziel bleibt gespeichert",
+        "Wassergläser und Tagesziel lassen sich hinzufügen, entfernen und dauerhaft speichern",
+        "Gewichtseinträge mit Dezimalwerten und Verlauf werden gespeichert",
+        "Außerhalb des gültigen Gewichtsbereichs liegende Eingaben werden ohne Zustandsänderung abgelehnt",
+        "Der BMI-Rechner validiert Eingaben und kennzeichnet das Ergebnis sichtbar als nicht diagnostisch",
+        "JSON-Backup und CSV-Aktivitätsexport erzeugen stabile Dateien; formelartige Textwerte werden neutralisiert",
+        "Bei 390 px bleibt Fitness ohne horizontalen Inhalts- oder Dokument-Überlauf bedienbar",
+        "Training, Schritte, Wasser und Gewicht bleiben nach vollständigem Reload und frischem App-Start erhalten",
+        "Der Fitness-Browserlauf endet ohne ungefangene JavaScript-Seitenfehler"
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "fitness-pro-core-browser",
+          "name": "Fitness Pro Kernfunktionen, Migration, Speicherfehler, Export und 390-px-Layout",
+          "testFile": "scripts/test-fitness-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 13,
+          "totalChecks": 13,
+          "verifiedScopes": [
+            "Launcher und eindeutige Registry-ID",
+            "Migration alter Trainingsdaten",
+            "Rollback fehlgeschlagener Speicherzugriffe",
+            "Training, Schritte, Wasser und Gewicht",
+            "BMI-Eingabevalidierung und Nicht-Diagnose-Hinweis",
+            "JSON-/CSV-Export mit Formelneutralisierung",
+            "390-px-Responsive-Layout",
+            "Reload-Persistenz und fehlerfreier Browserlauf"
+          ],
+          "lastSuccessfulCommit": "4aaa6b4400b999bc5ce295cf07fafc99d703f464",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49710106157",
+          "note": "13/13 Chromium-Szenarien im vollständigen 67/67 Main-Inventarlauf. Schritte und Wasser sind manuelle Eingaben, keine Sensor-/Wearable-Messung; Daten bleiben lokal im Browserprofil. Keine medizinische Diagnose-, Therapie- oder Geräteintegration."
+        }
+      ],
+      "note": "Teilweise browsergetestet, nicht vollständig freigegeben. Alle neun individuellen Release-Gates bleiben offen. Schritt- und Wassermengen sind manuelle Eingaben; kein Sensor-/Wearable-Zugriff, keine Cloud-Synchronisierung und keine medizinische Diagnose oder Therapie."
     },
     {
       "appId": "system-center",
