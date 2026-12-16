@@ -303,7 +303,67 @@ try {
   assert.equal(privacyCleanup.cameraCalls, 1, "The second app must not silently restart camera access.");
   pass("Beim App-Wechsel ohne separate Sensorfreigabe stoppen beide Modi, der gemeinsame Kamerastream wird einmal freigegeben und die zweite App startet keine Kamera ohne Einwilligung.");
 
+  // A camera permission prompt must not transfer its stream after an app switch.
   await page.evaluate(() => {
+    let resolveCamera;
+    const track = {
+      stop:function(){
+        window.__pendingGazeTrackStops=(window.__pendingGazeTrackStops||0)+1;
+      }
+    };
+    const stream = {getTracks:function(){return [track];}};
+    Object.defineProperty(navigator,"mediaDevices",{
+      configurable:true,
+      value:{
+        getUserMedia:function(){
+          window.__pendingGazeCalls=(window.__pendingGazeCalls||0)+1;
+          return new Promise(resolve=>{
+            resolveCamera=resolve;
+            window.__resolvePendingGazeCamera=function(){resolveCamera(stream);};
+          });
+        }
+      }
+    });
+    window.__pendingGazeStartCalls=0;
+    window.__removePendingGazeAdapter=window.HalDo.Control.registerAdapter("gaze",{
+      start:async function(context){
+        window.__pendingGazeStartCalls++;
+        window.__pendingGazeAdapterApp=context.appId;
+        return true;
+      },
+      stop:async function(){}
+    });
+  });
+  await page.locator("#haldo-control-center [data-control-consent='gaze']").click();
+  await page.locator("#haldo-control-center [data-control-enable='gaze']").click();
+  await page.waitForFunction(()=>window.__pendingGazeCalls===1,null,{timeout:5000});
+  await page.evaluate(()=>window.HalDo.Control.activateApp("gallery"));
+  await page.evaluate(()=>window.__resolvePendingGazeCamera());
+  await page.waitForFunction(()=>{
+    const gaze=window.HalDo.Control.status().modalities.find(mode=>mode.id==="gaze");
+    return window.__pendingGazeTrackStops===1&&gaze&&!gaze.starting;
+  },null,{timeout:5000});
+  const pendingConsentProbe=await page.evaluate(()=>{
+    const gaze=window.HalDo.Control.status().modalities.find(mode=>mode.id==="gaze");
+    return {
+      activeApp:window.HalDo.Control.status().activeAppId,
+      startCalls:window.__pendingGazeStartCalls,
+      adapterApp:window.__pendingGazeAdapterApp||null,
+      enabled:gaze.enabled,
+      starting:gaze.starting,
+      stopped:window.__pendingGazeTrackStops
+    };
+  });
+  assert.equal(pendingConsentProbe.activeApp,"gallery");
+  assert.equal(pendingConsentProbe.startCalls,0,"The adapter must never receive a stream after the consented app changes while permission is pending.");
+  assert.equal(pendingConsentProbe.adapterApp,null);
+  assert.equal(pendingConsentProbe.enabled,false);
+  assert.equal(pendingConsentProbe.starting,false);
+  assert.equal(pendingConsentProbe.stopped,1);
+  pass("Ein laufender Browser-Kamerafreigabedialog wird beim App-Wechsel invalidiert; ein später aufgelöster Stream wird gestoppt und nie an den Adapter übergeben.");
+
+  await page.evaluate(() => {
+    window.__removePendingGazeAdapter?.();
     window.__haldoControlUnsubscribe?.();
     document.querySelector(".window[data-haldo-app-id='jarvis']")?.remove();
     window.HalDo.Control.resume();
