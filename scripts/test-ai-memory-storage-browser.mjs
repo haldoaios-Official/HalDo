@@ -187,7 +187,12 @@ try{
   // so decorative window/hover transitions cannot make the storage assertion flaky.
   const legacyDeleteButton=root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]');
   await legacyDeleteButton.waitFor({state:'visible',timeout:10000});
-  await legacyDeleteButton.evaluate(button=>button.click());
+  await legacyDeleteButton.evaluate(button=>{
+    if (!(button instanceof HTMLButtonElement) || button.disabled) {
+      throw new Error('Der sichtbare Memory-Löschknopf ist nicht aktiv.');
+    }
+    button.click();
+  });
   await root.getByText(/Löschen fehlgeschlagen/).waitFor();
   assert.equal(await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).count(),1);
   assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,4);
@@ -203,7 +208,12 @@ try{
   // so decorative window/hover transitions cannot make the storage assertion flaky.
   const legacyDeleteButton=root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]');
   await legacyDeleteButton.waitFor({state:'visible',timeout:10000});
-  await legacyDeleteButton.evaluate(button=>button.click());
+  await legacyDeleteButton.evaluate(button=>{
+    if (!(button instanceof HTMLButtonElement) || button.disabled) {
+      throw new Error('Der sichtbare Memory-Löschknopf ist nicht aktiv.');
+    }
+    button.click();
+  });
   await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor({state:'detached'});
   assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,3);
   pass('Erfolgreiches Löschen wird erst nach bestätigtem Schreiben in der Oberfläche übernommen.');
