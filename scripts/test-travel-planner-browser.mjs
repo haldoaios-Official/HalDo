@@ -168,7 +168,12 @@ try{
   let packRoot=page.locator('[data-travel-root]').last();
   await packRoot.waitFor({state:'visible',timeout:10000});
   await packRoot.getByRole('heading',{name:'Meine Packliste (Altbestand)',exact:true}).waitFor({state:'visible'});
-  await packRoot.getByText('Badeschuhe',{exact:true}).waitFor();
+  const legacyShoes=packRoot.locator('[data-pack-toggle][aria-label="Erledigt: Badeschuhe"]');
+  const legacySwimwear=packRoot.locator('[data-pack-toggle][aria-label="Erledigt: Badehose"]');
+  await legacyShoes.waitFor({state:'visible'});
+  await legacySwimwear.waitFor({state:'visible'});
+  assert.equal(await legacyShoes.isChecked(),false,'The unchecked legacy Badeschuhe state must survive migration.');
+  assert.equal(await legacySwimwear.isChecked(),true,'The checked legacy Badehose state must survive migration.');
   assert.equal(await packRoot.locator('[data-pack-toggle]').count(),2);
   pass('Legacy packing object is migrated in memory and its checked/unchecked items remain available.');
 
