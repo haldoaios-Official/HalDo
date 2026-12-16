@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "62afa10ae70f96fca3671d75d3f88e686ef83560",
+    "commit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
     "ref": "main"
   },
   "fileCount": 1001,
@@ -486,7 +486,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2080
+      "size": 2074
     },
     {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
@@ -738,7 +738,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 34498
+      "size": 34508
     },
     {
       "path": "app-manager.js",
@@ -1242,14 +1242,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 43462
+      "size": 43625
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 55940
+      "size": 57758
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1270,7 +1270,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 68204
+      "size": 69266
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
