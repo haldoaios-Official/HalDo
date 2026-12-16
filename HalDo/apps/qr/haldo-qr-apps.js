@@ -423,6 +423,7 @@
   H.QRApps = {
     version:VERSION,
     appIds:['qr','qr-sticker'],
+    escapeVCardField:function (value) { return escapeVCard(value); },
     status:function () {
       return this.appIds.map(function (id) { return { id:id, ready:!!(H[id] && typeof H[id].open === 'function') }; });
     }
