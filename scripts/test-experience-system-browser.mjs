@@ -370,6 +370,10 @@ try{
   await appPanel.locator('[data-hde-app-setting="windowFill"]').selectOption('focus');
   await appPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('right');
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'right');
+  const appRightControls=await win.evaluate(node=>({controlsOrder:getComputedStyle(node.querySelector('.win-controls')).order,
+    titleOrder:getComputedStyle(node.querySelector('.win-title-pro')).order,
+    headerDirection:getComputedStyle(node.querySelector('.win-header-pro')).flexDirection}));
+  assert.deepEqual(appRightControls,{controlsOrder:'2',titleOrder:'1',headerDirection:'row'});
   await appPanel.locator('[data-hde-app-setting="windowRail"]').selectOption('left');
   assert.equal(await win.getAttribute('data-haldo-window-rail'),'left');
   const appDisplayState=await win.evaluate(node=>({
