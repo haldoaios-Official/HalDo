@@ -75,7 +75,7 @@
 
   function activeWindowFor(target) {
     if (target && typeof target.closest === "function") {
-      var win = target.closest(".window,.window-pro");
+      var win = target.closest(".window,.window-pro,.win-pro");
       if (win) return win;
     }
     return null;
