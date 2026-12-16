@@ -11,9 +11,9 @@
     "fullyReleased": "Alle neun Abnahme-Gates sind commitgenau nachgewiesen; Live-Deployment ebenfalls geprüft."
   },
   "sourceSnapshot": {
-    "branch": "integration/fitness-canonical-current-main-20261216",
-    "commit": "854adfb9bc8e755e00933c672775d72fe51048c1",
-    "indexBlobSha": "504ee306a267174f571bc1e9a1595b722f31120f",
+    "branch": "feat/travel-planner-packing-current-main-20261216",
+    "commit": "06266f4b1e97f238e889552e13a9e8ee9f207c5d",
+    "indexBlobSha": "4abc0de6cdf58fb5fc032f8346a789cd33911439",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
@@ -65,16 +65,16 @@
     "categoryCount": 26,
     "plannedCapacity": 375,
     "baseFeaturedRegistryApps": 72,
-    "dynamicRegistryApps": 21,
-    "runtimeRegistryApps": 93,
+    "dynamicRegistryApps": 23,
+    "runtimeRegistryApps": 95,
     "staticCategoryIds": 123,
     "staticCategoryIdsUnique": 123,
     "moduleOwnedCategoryIds": 10,
     "systemOwnedCategoryIds": 1,
     "allMappedCategoryIds": 134,
     "mappedCategoryDuplicates": 0,
-    "registeredAppsMapped": 93,
-    "unresolvedPlannedIds": 41,
+    "registeredAppsMapped": 95,
+    "unresolvedPlannedIds": 39,
     "unnamedPlanSlots": 241,
     "meaning": "Registry-/Mapping-Bestand, keine Fertigstellungsquote. Eine registrierte App ist nicht automatisch fachlich vollständig oder freigegeben."
   },
@@ -1036,20 +1036,19 @@
       ],
       "moduleOwnedIds": [],
       "systemOwnedIds": [],
-      "registeredApps": [],
-      "unresolvedPlannedApps": [
+      "registeredApps": [
         {
           "id": "trip",
-          "name": "Reiseplaner",
-          "sourceFinding": "Speichert Ziel und Datum mit Hinzufügen/Löschen. Keine Reiseabschnitte, Buchungsdaten, Karten, Kosten oder Sync-Funktion.",
-          "nextAction": "Reise-Datenmodell festlegen; ungültige Daten, Datumsgrenzen, Bearbeiten, Export und Kartenintegration testen."
+          "name": "HalDo Reiseplaner Pro",
+          "registrationSource": "dynamic-module"
         },
         {
           "id": "packing",
-          "name": "Packliste",
-          "sourceFinding": "Stellt wenige feste Vorlagen bereit und markiert Elemente als erledigt. Mehrere Listen/Reisen, eigene Elemente, Mengen und Export fehlen.",
-          "nextAction": "Reiselisten-Zuordnung, eigene Elemente, Rücksetzen, Speicherfehler und Mobilbedienung testen."
-        },
+          "name": "HalDo Packliste Pro",
+          "registrationSource": "dynamic-module"
+        }
+      ],
+      "unresolvedPlannedApps": [
         {
           "id": "phrasebook",
           "name": "Sprachführer",
@@ -1769,6 +1768,16 @@
         "id": "fitness",
         "name": "HalDo Fitness Pro",
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "trip",
+        "name": "HalDo Reiseplaner Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
+      },
+      {
+        "id": "packing",
+        "name": "HalDo Packliste Pro",
+        "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
     "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
@@ -2037,22 +2046,6 @@
       "classification": "legacy-overlap",
       "finding": "Ein eigenständiges backup.js enthält Export/Import/Snapshots, bricht aber ab, wenn HalDo.Runtime fehlt. Gleichzeitig existiert die Registry-App backup-recovery. Eine zweite App-ID könnte doppelte oder nicht startbare Backup-Funktionen erzeugen.",
       "nextAction": "backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen."
-    },
-    {
-      "id": "trip",
-      "name": "Reiseplaner",
-      "category": "T",
-      "classification": "persistent-trip-list",
-      "finding": "Speichert Ziel und Datum mit Hinzufügen/Löschen. Keine Reiseabschnitte, Buchungsdaten, Karten, Kosten oder Sync-Funktion.",
-      "nextAction": "Reise-Datenmodell festlegen; ungültige Daten, Datumsgrenzen, Bearbeiten, Export und Kartenintegration testen."
-    },
-    {
-      "id": "packing",
-      "name": "Packliste",
-      "category": "T",
-      "classification": "persistent-checklist",
-      "finding": "Stellt wenige feste Vorlagen bereit und markiert Elemente als erledigt. Mehrere Listen/Reisen, eigene Elemente, Mengen und Export fehlen.",
-      "nextAction": "Reiselisten-Zuordnung, eigene Elemente, Rücksetzen, Speicherfehler und Mobilbedienung testen."
     },
     {
       "id": "phrasebook",
