@@ -176,8 +176,8 @@ assert.match(fitness,/STORE_KEY \+ ':' \+ key/, 'Fitness state must use the shar
 assert.doesNotMatch(html,/HalDo\.Fitness\s*=\s*\{/,'The old inline Fitness implementation must not remain in index.html.');
 assert.ok(html.includes('./HalDo/apps/travel/haldo-travel-planner.js'), 'The main shell must load the canonical Travel Planner and Packing module.');
 assert.equal(html.split('./HalDo/apps/travel/haldo-travel-planner.js').length-1,1);
-assert.match(travel,/H\\.TripPlanner\\s*=\\s*\\{/);
-assert.match(travel,/H\\.Packing\\s*=\\s*\\{/);
+assert.ok(travel.includes('H.TripPlanner ='), 'Canonical Travel Planner API must exist.');
+assert.ok(travel.includes('H.Packing ='), 'Canonical Packing API must exist.');
 assert.match(travel,/haldo_trips_v1/,'Existing Trip Planner storage key must remain compatible.');
 assert.match(travel,/haldo_packing_v1/,'Existing Packing storage key must remain compatible.');
 assert.doesNotMatch(html,/HalDo\\.TripPlanner\\s*=\\s*\\{/,'The inline Trip Planner duplicate must be removed.');
