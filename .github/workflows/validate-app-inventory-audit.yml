@@ -48,6 +48,7 @@ on:
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-fitness-browser.mjs'
+      - 'scripts/test-travel-planner-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
@@ -108,6 +109,7 @@ on:
       - 'scripts/test-anatomy-pages.mjs'
       - 'scripts/test-gallery-browser.mjs'
       - 'scripts/test-fitness-browser.mjs'
+      - 'scripts/test-travel-planner-browser.mjs'
       - 'scripts/test-api-tester-safety.mjs'
       - 'docs/HALDO_API_TESTER_SECURITY_AUDIT_2026-12-09.md'
       - 'scripts/test-documents-pro-indexeddb.mjs'
@@ -271,6 +273,12 @@ jobs:
         run: node --check HalDo/apps/fitness/haldo-fitness.js
       - name: Run HalDo Fitness Chromium regression
         run: node scripts/test-fitness-browser.mjs
+      - name: Check canonical Travel Planner and Packing module syntax
+        run: node --check HalDo/apps/travel/haldo-travel-planner.js
+      - name: Check Travel Planner and Packing browser test syntax
+        run: node --check scripts/test-travel-planner-browser.mjs
+      - name: Run HalDo Travel Planner and Packing Chromium regression
+        run: node scripts/test-travel-planner-browser.mjs
       - name: Run HalDo Documents Pro IndexedDB Blob/recovery Chromium test
         run: node scripts/test-documents-pro-indexeddb.mjs
       - name: Check canonical Arztbuch module syntax
