@@ -436,9 +436,9 @@
           "verifiedScopes": [
             "Mehrfach-Rendering, XSS-sichere Titel, 12-Sticker-Grenze, Ablehnung fehlerhafter Zeilen, Druckaufruf erst nach gültiger Erstellung, 390-px-Einspaltenlayout ohne horizontalen Überlauf und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061",
-          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen Main-Haupt-Shell-Inventarlauf erfolgreich (Run 49860829061). Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
+          "lastSuccessfulCommit": "c5e4130bc5d18ee1dd123b31e99db934b4dac764",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873",
+          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen aktuellen Main-Haupt-Shell-Inventarlauf 49919119873 auf Commit c5e4130bc5d18ee1dd123b31e99db934b4dac764 erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
         }
       ],
       "note": "Begrenzter technischer Teilnachweis für QR Sticker. Sticker werden lokal erzeugt und über den Browser-Druckdialog ausgegeben; die neun individuellen Release-Gates bleiben offen. Reale Drucker-/Kamera-Kompatibilität, QR-Scan, dauerhafte Sammlung, Synchronisierung/Backup, vollständige Barrierefreiheit und Zielinhaltsprüfung sind nicht nachgewiesen. Keine vollständige App-Freigabe."
