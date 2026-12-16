@@ -78,6 +78,16 @@ async function clickWithWelcomeDismissal(locator,page){
   }
   throw new Error('Welcome dialog repeatedly intercepted an AI Memory control click.');
 }
+async function clickBoundDeleteHandler(locator){
+  await locator.waitFor({state:'visible',timeout:10000});
+  await locator.evaluate(button=>{
+    if (!(button instanceof HTMLButtonElement) || button.disabled) {
+      throw new Error('Der sichtbare Memory-Löschknopf ist nicht aktiv.');
+    }
+    button.click();
+  });
+}
+
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const address=server.address();
@@ -182,7 +192,7 @@ try{
       return H.__memoryOriginalSetOrThrow.call(this,key,value);
     };
   });
-  await clickWithWelcomeDismissal(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'),page);
+  await clickBoundDeleteHandler(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'));
   await root.getByText(/Löschen fehlgeschlagen/).waitFor();
   assert.equal(await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).count(),1);
   assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,4);
@@ -193,7 +203,7 @@ try{
     H.Store.setOrThrow=H.__memoryOriginalSetOrThrow;
     delete H.__memoryOriginalSetOrThrow;
   });
-  await clickWithWelcomeDismissal(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'),page);
+  await clickBoundDeleteHandler(root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).locator('..').locator('[data-del]'));
   await root.getByText('Legacy-Eintrag bleibt lesbar',{exact:true}).waitFor({state:'detached'});
   assert.equal((await page.evaluate(()=>window.HalDo.Store.get('haldo_memory_v1',[]))).length,3);
   pass('Erfolgreiches Löschen wird erst nach bestätigtem Schreiben in der Oberfläche übernommen.');
