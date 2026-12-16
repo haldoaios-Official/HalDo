@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
+    "commit": "c5e4130bc5d18ee1dd123b31e99db934b4dac764",
     "ref": "main"
   },
   "fileCount": 1001,
@@ -493,7 +493,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo QR Studio",
       "status": "loaded-in-shell",
-      "size": 25012
+      "size": 25017
     },
     {
       "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
@@ -6569,7 +6569,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 15537
+      "size": 16793
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
