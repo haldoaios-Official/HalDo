@@ -246,6 +246,7 @@
     });
     observer.observe(document.body,{childList:true,subtree:true});
     renderHistory();updateView();
+    root.dataset.breathingReady='true';
   }
 
   // Upgrade the one existing Registry/dispatcher handler. MentalHealth remains available.
