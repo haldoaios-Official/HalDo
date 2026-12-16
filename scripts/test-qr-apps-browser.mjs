@@ -150,17 +150,17 @@ try{
   await generate.click();
   await output.locator('.hdqr-result canvas').waitFor({state:'visible',timeout:15000});
   const vcard=await output.locator('[data-qr-preview]').textContent();
-  assert.match(vcard,/BEGIN:VCARD\\r\\nVERSION:3\.0/);
+  assert.match(vcard,/BEGIN:VCARD\r\nVERSION:3\.0/);
   assert.match(vcard,/N:Donma;HalDo/);
   assert.match(vcard,/FN:HalDo Donma/);
-  assert.match(vcard,/TEL;TYPE=CELL:\\+491234567890/);
+  assert.match(vcard,/TEL;TYPE=CELL:\+491234567890/);
   assert.match(vcard,/EMAIL:haldo@example\.com/);
-  await fields.locator('[data-qr-field="first"]').evaluate(el=>{el.value='HalDo\\rBEGIN:VEVENT';});
+  await fields.locator('[data-qr-field="first"]').evaluate(el=>{el.value='HalDo\rBEGIN:VEVENT';});
   await generate.click();
   await output.locator('.hdqr-result canvas').waitFor({state:'visible',timeout:15000});
   const sanitizedVcard=await output.locator('[data-qr-preview]').textContent();
-  assert.ok(sanitizedVcard.includes('HalDo\\\\nBEGIN:VEVENT'));
-  assert.equal(sanitizedVcard.includes('HalDo\\rBEGIN:VEVENT'),false);
+  assert.ok(sanitizedVcard.includes('HalDo\\nBEGIN:VEVENT'));
+  assert.equal(sanitizedVcard.includes('HalDo\rBEGIN:VEVENT'),false);
   qrPass('Contact vCard encodes name, phone and e-mail; CR/LF field injection is escaped.');
 
   await type.selectOption('email');
