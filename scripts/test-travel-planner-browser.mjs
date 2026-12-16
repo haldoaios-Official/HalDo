@@ -203,6 +203,39 @@ try{
   const packDownload=await packDownloadPromise;
   assert.equal(packDownload.suggestedFilename(),'haldo-packlisten.json');
   pass('Packing JSON export produces a correctly named file.');
+  await page.evaluate(()=>window.HalDo.Flights.open());
+  const flightDirectory=page.locator('[data-travel-provider-directory="flights"]').last();
+  await flightDirectory.waitFor({state:'visible',timeout:10000});
+  assert.equal(await flightDirectory.locator('a').count(),8,'The flight directory must retain all eight existing provider links.');
+  const flightLinksSafe=await flightDirectory.locator('a').evaluateAll(nodes=>nodes.every(a=>
+    a.target==='_blank'&&a.rel.split(/\\s+/).includes('noopener')&&a.rel.split(/\\s+/).includes('noreferrer')&&
+    /^https:\\/\\//i.test(a.getAttribute('href')||'')));
+  assert.equal(flightLinksSafe,true,'Flight provider links must be HTTPS and protected from opener access.');
+  pass('Flight provider directory remains available with eight safe external links.');
+  await flightDirectory.evaluate(root=>{
+    const owner=root.closest('.window,.win-pro,.window-pro');
+    const close=owner&&owner.querySelector('[data-act="close"],.wc-close,.window-close');
+    if(!close)throw new Error('Flight directory has no working window close control.');
+    close.click();
+  });
+  await flightDirectory.waitFor({state:'detached',timeout:5000});
+
+  await page.evaluate(()=>window.HalDo.Hotels.open());
+  const hotelDirectory=page.locator('[data-travel-provider-directory="hotels"]').last();
+  await hotelDirectory.waitFor({state:'visible',timeout:10000});
+  assert.equal(await hotelDirectory.locator('a').count(),6,'The hotel directory must retain all six existing provider links.');
+  const hotelLinksSafe=await hotelDirectory.locator('a').evaluateAll(nodes=>nodes.every(a=>
+    a.target==='_blank'&&a.rel.split(/\\s+/).includes('noopener')&&a.rel.split(/\\s+/).includes('noreferrer')&&
+    /^https:\\/\\//i.test(a.getAttribute('href')||'')));
+  assert.equal(hotelLinksSafe,true,'Hotel provider links must be HTTPS and protected from opener access.');
+  pass('Hotel provider directory remains available with six safe external links.');
+  await hotelDirectory.evaluate(root=>{
+    const owner=root.closest('.window,.win-pro,.window-pro');
+    const close=owner&&owner.querySelector('[data-act="close"],.wc-close,.window-close');
+    if(!close)throw new Error('Hotel directory has no working window close control.');
+    close.click();
+  });
+  await hotelDirectory.waitFor({state:'detached',timeout:5000});
 
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.TripPlanner&&window.HalDo.Packing),null,{timeout:30000});
