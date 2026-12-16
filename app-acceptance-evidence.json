@@ -361,6 +361,51 @@
       ]
     },
     {
+      "appId": "qr",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Die bestehenden Registry-IDs qr und qr-sticker sind in der echten HalDo-Haupt-Shell jeweils genau einmal registriert und startbar; ihre vorhandenen A–Z-Zuordnungen in Kategorie P bleiben erhalten.",
+        "Der fest versionierte lokale qrcode-generator-2.0.4-Renderer wird vor dem QR-App-Modul geladen; die QR-Nutzlast bleibt im Browser und es erfolgt kein QR-API-/CDN-Aufruf.",
+        "QR Studio rendert echte lokale Canvas-QR-Codes für HTTP(S)-URLs, WLAN-Zugangsdaten, E-Mail, SMS und geografische Koordinaten.",
+        "HTTP(S)-URL-Grenzen einschließlich Ablehnung eingebetteter Zugangsdaten, geografische Koordinatengrenzen und das Limit von 2.048 UTF-8-Bytes werden fail-closed geprüft.",
+        "WLAN-Zugangsdaten werden in den QR-Code codiert, aber nicht nochmals im Ergebnistext angezeigt; Steuerzeichen und Zeilenumbrüche werden für WLAN-/SMS-Eingaben abgewiesen.",
+        "Der PNG-Export erzeugt eine echte lokale Bilddatei mit PNG-Signatur.",
+        "QR Sticker rendert mehrere Sticker lokal, begrenzt die Liste auf 12 Einträge und weist fehlerhafte Zeilen zurück, statt sie stillschweigend zu überspringen.",
+        "Angreifergesteuerte Sticker-Titel werden ausschließlich als Text eingefügt und führen kein HTML/JavaScript aus.",
+        "Drucken wird erst nach erfolgreicher Sticker-Erstellung ermöglicht; das 390-px-Layout bleibt ohne horizontalen Überlauf.",
+        "Der Browserlauf meldet für beide Apps keine unbehandelten Seitenfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "qr-studio-stickers-main-shell-browser",
+          "name": "QR Studio und QR Sticker auf der echten HalDo-Haupt-Shell mit lokalem Renderer, Payload-Grenzen, PNG-Export, Druck und 390-px-Layout",
+          "testFile": "scripts/test-qr-apps-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 14,
+          "totalChecks": 14,
+          "verifiedScopes": [
+            "8/8 QR-Studio-Szenarien: Registry-/Launcher-Einmaligkeit, lokaler UTF-8-Renderer, URL-Canvas, WLAN-Vorschauschutz, E-Mail-/SMS-/Geo-Payloads, ungültige URL-/Credential-/Koordinaten-/Steuerzeichenfälle, 2.048-Byte-Grenze, PNG-Download und keine externe QR-Übertragung.",
+            "6/6 QR-Sticker-Szenarien: Mehrfach-Rendering, XSS-sichere Titel, 12-Sticker-Grenze, Ablehnung fehlerhafter Zeilen, Druckaufruf erst nach gültiger Erstellung, 390-px-Einspaltenlayout ohne horizontalen Überlauf und keine Browserfehler."
+          ],
+          "lastSuccessfulCommit": "b078a3cb5a8671401f4dd1375e91c93364a199c2",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49852014361",
+          "note": "14/14 Playwright-/Chromium-Prüfungen im vollständigen Haupt-Shell-Inventarlauf erfolgreich (Run 49852014361). Ausschließlich synthetische Testdaten. Begrenzter technischer Teilnachweis; kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
+        }
+      ],
+      "note": "Die beiden vorhandenen A–Z-Apps qr und qr-sticker teilen einen lokalen Browser-Renderer und bestanden zusammen 14/14 Haupt-Shell-Chromium-Prüfungen. Nachgewiesen sind die konkret aufgeführten Payload-/Druck-/Sicherheitsgrenzen und die lokale Verarbeitung. Nicht nachgewiesen sind Scan-Funktion, Kamera-/Geräteintegration, gespeicherte QR-Bibliothek, Synchronisierung/Backup, vollständige Barrierefreiheit, reale Hardware-/Druckerkompatibilität, produktive Support-/Release-Prozesse oder die Sicherheit der in QR-Codes enthaltenen Zielinhalte. Alle neun individuellen Release-Gates bleiben offen; dies ist keine vollständige App-Freigabe."
+    },
+    {
       "appId": "system-center",
       "maturity": "partial",
       "verifiedScopes": [
