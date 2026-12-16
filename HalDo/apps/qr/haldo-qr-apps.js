@@ -170,7 +170,7 @@
       var parts = mail.split('@');
       if (parts.length !== 2 || parts[0].length > 64 || mail.length > 254 ||
           !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$/.test(parts[0]) ||
-          !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(parts[1]) ||
+          !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(parts[1]) ||
           parts[0].startsWith('.') || parts[0].endsWith('.') || parts[0].includes('..')) {
         throw new Error('Bitte eine gültige E-Mail-Adresse eingeben.');
       }
@@ -184,10 +184,10 @@
     if (type === 'sms') {
       var number = valueOf(root, 'phone');
       var message = valueOf(root, 'body');
-      if (!/^\\+?[0-9][0-9 ().-]{2,24}$/.test(number)) {
+      if (!/^\+?[0-9][0-9 ().-]{2,24}$/.test(number)) {
         throw new Error('Bitte eine gültige SMS-Rufnummer mit Ziffern eingeben.');
       }
-      if (/[\\r\\n\\x00-\\x1f\\x7f]/.test(number + message)) {
+      if (/[\r\n\x00-\x1f\x7f]/.test(number + message)) {
         throw new Error('SMS-Rufnummer und Nachricht dürfen keine Steuerzeichen oder Zeilenumbrüche enthalten.');
       }
       return 'SMSTO:' + number.replace(/[ ().-]/g, '') + ':' + message;
