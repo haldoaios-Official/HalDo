@@ -948,9 +948,9 @@ Die bestehenden A–Z-IDs `trip` und `packing` werden im Kandidaten-Branch `feat
 
 **Nicht implementiert:** keine Buchungs- oder Zahlungsanbieter, keine Live-Flüge/Hotels, keine Karten-/Routen-API, keine automatische Reise-Synchronisierung und keine Cloud-Freigabe.
 
-**Registry-Snapshot des Kandidaten:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
+**Integrierter Registry-Snapshot nach PR #248:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
 
-**Abnahmegrenze:** Der Kandidat ist noch nicht gemergt. Die Browserregression prüft Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Packlistenvorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten 390/360/320 px. Bis der entsprechende GitHub-Actions-Lauf erfolgreich ist, bleiben beide Apps im Registry-Katalog sichtbar, aber nicht als vollständig freigegeben bezeichnet.
+**Abnahmegrenze:** PR #248 ist gemergt. Die Main-Chromiumregression [#49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestand mit 17/17 Reise-/Packlistenprüfungen. Die beiden IDs sind registriert, besitzen aber keine eigenen `partial`-Einträge in `app-acceptance-evidence.json`; sie bleiben deshalb ohne vollständige app-spezifische Freigabe.
 
 ## QR Studio und QR Sticker – integrierte Umsetzung (PR #268, 16.12.2026)
 
