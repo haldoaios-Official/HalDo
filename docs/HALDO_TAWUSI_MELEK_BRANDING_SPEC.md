@@ -2,7 +2,7 @@
 
 **Project:** HalDo AI OS Pro Max Professional  
 **Brand owner:** Halil Donma · HalDo  
-**Status:** Design specification / implementation not yet verified  
+**Status (16.12.2026):** Teilweise implementiert und browserverifiziert. Der gemeinsame Welcome nutzt vier freigegebene lokale Fotoansichten, persona-spezifische Fotozuordnungen und ein separates goldenes Pfauenfächer-Emblem. Ein vollständiger persönlicher 3D-Körper, Gesichtsrig, eine verifizierte persönliche Stimme und echte Lippen-Synchronisation sind nicht vorhanden.
 **Target:** Shared identity used by the OS welcome and every HalDo app
 
 ## 1. Purpose
@@ -95,9 +95,9 @@ Do not mark this work complete until all applicable checks pass:
 
 ## 9. Current implementation status
 
-This document records the approved direction only. It does **not** mean that new artwork, a 3D model, voice greeting, lip-sync, or runtime integration has already been created or tested.
+This document records the approved direction and the verified partial implementation. The shared v161 Welcome, four local personal-photo derivatives, persona-specific photo assignment, animated gold light/wing treatment and the separate peacock-feather emblem are present on `main`. The shared Living Identity / Identity Bridge services provide identity-state and event synchronization; they do not provide a complete 3D body, a facial rig, a verified personal voice model or real lip-sync.
 
-The existing Living Identity Engine and welcome experience are starting points to audit and extend. The motto remains:
+The next work must extend the same shared identity source rather than introduce a competing splash, photo store or voice engine. The motto remains:
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
 
@@ -115,21 +115,21 @@ Files inspected directly from `main`:
 
 ### Confirmed observations
 
-1. The active v161 welcome in `index.html` creates the `#haldo-v161-welcome` overlay and wraps the real app launch through `HalDo.Launch`. It includes the original `logo.png`, a gold SVG wing pair, app-specific copy, persona buttons, and a user action to continue.
+1. The active v161 welcome in `index.html` creates the `#haldo-v161-welcome` overlay and wraps the real app launch through `HalDo.Launch`. It displays the selected local image from `HalDo.PersonalPhotoLibrary`; `logo.png` remains the unchanged fallback. The overlay contains the gold SVG wing pair, app-specific copy, persona buttons and an explicit continue action.
 2. v163 decorates that same overlay with a radiant sun, particles, animated wing / portrait movement, and a reduced-motion fallback.
-3. v164 decorates the same portrait as a golden emblem with aura, light ring, glints, and feather-like wing movement. It does not create a full 3D character or a peacock-tail fan.
-4. The v161 persona choices (AI, KI, Jarvis, Cyborg, Robot, Hologram) currently apply CSS filters to the same portrait. The source itself explicitly says photorealistic 3D figures and speaking avatars are not yet integrated.
-5. The Living Identity Engine currently provides synthetic CSS avatar faces and state controls. The Identity Bridge synchronizes settings and events; it does not provide a facial rig, 3D mesh, or lip-sync engine.
+3. v164 decorates the selected portrait with a golden aura, light ring, glints and wing movement. It also creates a distinct `.h164-peacock-fan` SVG layer behind the portrait. This remains a 2D/SVG composition, not a fully rigged 3D character.
+4. The Welcome supports six persona choices (AI, KI, Jarvis, Cyborg, Robot and Hologram) with locally stored photo assignments under `haldo_welcome_persona_photos_v1`. The defaults use four approved photo derivatives; each persona can retain its own selected view. These are still 2D photo/presentation modes, not six independent 3D bodies.
+5. The shared Living Avatar uses the personal-photo library, while Living Identity and the Identity Bridge synchronize identity modes and permitted events. They do not provide a facial rig, independently modeled body mesh, or lip-sync engine.
 6. `splash.js` contains a separate animated peacock / sun intro. The inspected v161 section of `index.html` loads the v161, v162, v163, and v164 modules but does not show a `splash.js` include. Keep it inactive unless a later complete script inventory proves it is intentionally used elsewhere.
 7. Both v163 and v164 already include reduced-motion CSS. Any new animation must preserve that behavior and avoid competing transforms on the same SVG / portrait elements.
 
 ### Next implementation sequence
 
 - First make a complete script / welcome lifecycle inventory and verify the actual order and launch paths; do not activate `splash.js` as a second overlay.
-- Then extend the existing v161 welcome markup with a separately layered, accessible peacock-feather fan / halo behind the portrait, using unique IDs and CSS that does not overwrite `logo.png` or conflict with v163/v164 transforms.
-- Keep the user's portrait, original brand image, and generated decorative artwork as separate assets / layers.
-- Add browser tests for single-overlay behavior, app-specific greetings, app launch, reduced-motion mode, missing-image fallback, mobile layout, and no new console errors before calling the visual integration verified.
-- Treat a real 3D personal avatar, facial rig, voice greeting, and lip-sync as later independent deliverables requiring appropriate assets and end-to-end tests.
+- Preserve the implemented peacock-feather SVG as a separate background layer and keep the original `logo.png` byte-unchanged as the fallback asset.
+- Continue testing all six persona selections, their independent local photo assignments, decoded image paths, reduced-motion behavior, mobile layout and missing-image fallback.
+- Audit every A–Z app launch route separately; do not infer universal app-Welcome coverage from the shared shell test alone.
+- Treat a personal 3D body, facial rig, verified voice greeting and lip-sync as later independent deliverables requiring appropriate assets, permissions and end-to-end tests.
 
 **Audit boundary:** This is a source inspection, not a browser execution test. No runtime code, image asset, or splash behavior was changed by this audit.
 
@@ -142,15 +142,37 @@ Additional source-level inspection of the complete current index.html script tai
 - The welcome is created by the v161 script after a short timeout; the v164 module observes DOM changes and decorates that same overlay. This is a single shared overlay path in the inspected code, not a reason to activate a second splash.
 - The current index.html tail continues to include application scripts after the welcome modules. The existing welcome build-contract test explicitly asserts that </body> and </html> are the final document closers.
 - The v164 module wraps the existing portrait in .h164-emblem; it does not replace the image source. The outer emblem has its own float animation while the portrait has a separate brightness/saturation animation.
-- **New interaction concern:** v161 persona styles set filter on .h161-portrait, while the v164 @keyframes h164-portrait-light animation also animates filter on that same element. CSS animations take precedence over the underlying filter declaration while active, so persona-specific color filters may not be reliably visible. This requires a runtime/browser test and likely a separation of responsibilities (for example, animate a wrapper/light overlay rather than the portrait's filter).
+- **Historical interaction concern — corrected in current source:** v163's portrait float animates only `transform`, and v164 places the glow animation on the emblem wrapper instead of animating `filter` on `.h161-portrait`. The photo-avatar browser test proves image assignment and decoding, but a dedicated computed-style regression for all persona filter states is still a useful follow-up.
 - The existing scripts/test-welcome-build-contract.mjs checks script ordering, asset preservation contract, reduced-motion declarations, module syntax, and other source contracts. It does not currently test persona-filter rendering, visual overlap, actual app launch, or browser console output.
 - The inspected v161–v164 script tail contains no splash.js include. Repository code search did not surface a second active include in the default-branch results. Do not activate it without a complete runtime dependency check.
 
 ### Required next correction / proof
 
-1. Preserve persona filters while keeping the portrait's breathing/light effect on a separate wrapper or pseudo-element.
-2. Add a contract assertion preventing simultaneous competing filter animations on the portrait and persona styles.
-3. Add browser coverage for all six persona selections, one-overlay behavior, app launch after confirmation, and reduced-motion behavior.
-4. Only then add the peacock-feather fan as a distinct background layer behind the portrait, with no change to logo.png.
+1. Keep portrait light/glow effects on the emblem wrapper and preserve the persona-specific appearance on the actual photo.
+2. Add a computed-style browser assertion for persona filters and reduced-motion behavior so the source-level separation remains protected.
+3. Extend launch-path coverage across the registered apps; the shared welcome test does not by itself prove every app-specific greeting.
+4. Keep any later 3D avatar, facial rig, voice or lip-sync work separate, source-backed and independently accepted.
 
-**Verification boundary:** Source inspection only. No runtime patch was made; no browser test or GitHub Actions run was observed for this documentation-only follow-up.
+**Historical verification boundary (10.12.2026):** The two source audits above did not themselves run a browser test. The later browser/CI evidence is recorded in section 12.
+
+
+## 12. Verified implementation update — 16.12.2026
+
+### Present on `main`
+- The universal v161 Welcome uses the shared `js/haldo-personal-photo-library.js` and displays one of four approved local WebP derivatives under `assets/avatars/personal/`. The original `logo.png` is unchanged and remains the image fallback.
+- `js/haldo-welcome-motion.js` stores separate persona-photo assignments locally under `haldo_welcome_persona_photos_v1`. AI, KI, Jarvis, Cyborg, Robot and Hologram have independent assignment slots; the default views use the four approved photographs.
+- `js/haldo-angel-emblem.js` creates the gold aura, orbiting light and the separate `.h164-peacock-fan` SVG layer behind the selected portrait.
+- The shared Living Avatar and app-window photo companion use the same local photo library. This is a shared 2D photo identity, not an independently rigged body.
+
+### Browser and CI evidence
+- [Welcome Experience — run 49672950258](https://github.com/haldoaios-Official/HalDo/actions/runs/49672950258): successful static Welcome / motion / identity / syntax contract.
+- [Living Personal Photo Avatar — run 49672950283](https://github.com/haldoaios-Official/HalDo/actions/runs/49672950283): successful Chromium regression for the real shell photo avatar, photo selection, image decoding, fallback and shared Voice Hub contract.
+- [Shared app-window portrait / Experience regression — run 49450901026](https://github.com/haldoaios-Official/HalDo/actions/runs/49450901026): successful browser regression for the shared Experience / window / personal-photo integration.
+- The runs above were on the immediately preceding `main` code; the subsequent Glass Preset merge did not change the Welcome, photo-library or Living Avatar files.
+
+### Still open — do not imply completion
+- A full personal photorealistic 3D body or independently rigged Golden Angel.
+- Distinct full-body Android, Robot, Cyborg and Hologram models.
+- Validated facial rigging, eye/mouth blend shapes and phoneme-level lip synchronization.
+- A verified personal voice model and end-to-end multilingual TTS/STT coverage.
+- Browser proof for every A–Z app-specific welcome route, not just the shared shell.
