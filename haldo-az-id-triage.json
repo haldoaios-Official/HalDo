@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "branch": "feat/travel-planner-packing-current-main-20261216",
-    "commit": "06266f4b1e97f238e889552e13a9e8ee9f207c5d",
+    "commit": "aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4",
     "file": "index.html"
   },
   "scope": "39 category IDs present in the current A–Z map but absent from the 95-ID live Registry; source references refreshed 2026-12-16 after migrating the existing trip and packing implementations into one canonical travel module.",
