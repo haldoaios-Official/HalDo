@@ -108,15 +108,51 @@ try{
 
   const permissionProbe=await page.evaluate(async()=>{
     const H=window.HalDo;
-    H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){return 'freigegeben';}});
-    H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
+    window.__jarvisConfirmProbeExecutions=0; window.__jarvisUnregisterConfirmProbe=H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){window.__jarvisConfirmProbeExecutions++;return 'freigegeben';}});
+    window.__jarvisUnregisterBlockedProbe=H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
     const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
-    const approved=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
+    const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
     const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
-    return {denied:denied.status,approved:approved.status,approvedResult:approved.result,blocked:blocked.status};
+    return {
+      denied:denied.status,
+      booleanBypass:booleanBypass.status,
+      blocked:blocked.status,
+      confirmButton:!!document.querySelector('[data-jarvis-skill-run="ci-confirm-probe"]'),
+      blockedButton:!!document.querySelector('[data-jarvis-skill-run="ci-blocked-probe"]')
+    };
   });
-  assert.deepEqual(permissionProbe,{denied:'confirmation-required',approved:'completed',approvedResult:'freigegeben',blocked:'blocked'});
-  pass('Skill-Sicherheitsregeln blockieren unbestätigte und gesperrte Aktionen.');
+  assert.deepEqual(permissionProbe,{
+    denied:'confirmation-required',
+    booleanBypass:'confirmation-required',
+    blocked:'blocked',
+    confirmButton:true,
+    blockedButton:false
+  });
+  pass('Direkte Skill-Aufrufe und Boolean-Bypass können Bestätigungsaktionen nicht freigeben; gesperrte Skills haben keinen Ausführen-Button.');
+  await appRoot.locator('[data-jarvis-tab="skills"]').click();
+  const confirmSkillButton=appRoot.locator('[data-jarvis-skill-run="ci-confirm-probe"]');
+  await confirmSkillButton.waitFor({state:'visible',timeout:5000});
+  await page.evaluate(() => {
+    window.__jarvisConfirmAccepted=false;
+    window.__jarvisConfirmPrompt='';
+    window.__jarvisNativeConfirm=window.confirm;
+    window.confirm=function(message){window.__jarvisConfirmPrompt=String(message);return window.__jarvisConfirmAccepted;};
+  });
+  await confirmSkillButton.click();
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Nicht freigegeben'));
+  let approvalEvidence=await page.evaluate(()=>({executions:window.__jarvisConfirmProbeExecutions||0,prompt:window.__jarvisConfirmPrompt}));
+  assert.equal(approvalEvidence.executions,0,'Declined confirmation must not execute the skill.');
+  assert.match(approvalEvidence.prompt,/CI-Bestätigungsprobe/);
+  await page.evaluate(()=>{window.__jarvisConfirmAccepted=true;});
+  await confirmSkillButton.click();
+  await page.waitForFunction(()=>window.__jarvisConfirmProbeExecutions===1);
+  approvalEvidence=await page.evaluate(()=>({executions:window.__jarvisConfirmProbeExecutions||0,response:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''}));
+  assert.equal(approvalEvidence.executions,1,'One explicit UI confirmation must execute exactly one skill.');
+  assert.equal(approvalEvidence.response,'freigegeben');
+  const replay=await page.evaluate(()=>window.HalDo.Jarvis.runSkill('ci-confirm-probe',{},true));
+  assert.equal(replay.status,'confirmation-required','A completed UI approval must not become a reusable public approval.');
+  await page.evaluate(()=>{if(window.__jarvisUnregisterConfirmProbe)window.__jarvisUnregisterConfirmProbe();if(window.__jarvisUnregisterBlockedProbe)window.__jarvisUnregisterBlockedProbe();delete window.__jarvisUnregisterConfirmProbe;delete window.__jarvisUnregisterBlockedProbe;if(window.__jarvisNativeConfirm)window.confirm=window.__jarvisNativeConfirm;delete window.__jarvisNativeConfirm;});
+  pass('Nur die sichtbare UI-Bestätigung führt den bestätigungspflichtigen Skill einmalig aus; die Freigabe kann nicht wiederverwendet werden.');
 
   await page.evaluate(() => {
     window.__jarvisSpoken=[];
@@ -147,8 +183,8 @@ try{
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
-  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.confirm').count(), 2,
-    'The skill list must show both explicit confirmation-gated skill badges.');
+  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.confirm').count(), 1,
+    'The current canonical Jarvis core exposes exactly one confirmation-gated core skill; device and arbitrary-code skills remain blocked.');
   assert.equal(await appRoot.locator('.hdj-skill[data-skill-id="device-hub-device-control"] .hdj-risk.blocked').count(), 1,
     'The device-control skill must be visibly blocked in Jarvis.');
   assert.equal(await appRoot.locator('.hdj-skill[data-skill-id="arbitrary-code"] .hdj-risk.blocked').count(), 1,
