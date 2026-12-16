@@ -9,6 +9,7 @@ assert.equal(catalog.schemaVersion,1);
 assert.equal(catalog.product,'HalDo AI OS Pro Max Professional');
 
 const fitnessSource=fs.readFileSync(path.join(root,'HalDo/apps/fitness/haldo-fitness.js'),'utf8');
+const travelSource=fs.readFileSync(path.join(root,'HalDo/apps/travel/haldo-travel-planner.js'),'utf8');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const anatomyAudit=catalog.anatomyProfileAudit;
 assert.equal(anatomyAudit.auditedCommit,'fd8e4a63ef48a16632b072c0794f30b1c631126e');
@@ -81,12 +82,12 @@ assert.equal(catalog.categories.reduce((sum,c)=>sum+c.plannedSlots,0),375);
 assert.equal(catalog.verifiedSnapshot.plannedCapacity,375);
 
 assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length,72);
-assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,21);
-assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,21);
-assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,93);
+assert.equal(catalog.runtimeRegistry.dynamicModuleApps.length,23);
+assert.equal(catalog.verifiedSnapshot.dynamicRegistryApps,23);
+assert.equal(catalog.runtimeRegistry.baseFeaturedApps.length+catalog.runtimeRegistry.dynamicModuleApps.length,95);
 const registryIds=catalog.runtimeRegistry.baseFeaturedApps.concat(catalog.runtimeRegistry.dynamicModuleApps).map(a=>a.id);
-assert.equal(new Set(registryIds).size,93,'Registry IDs must be unique.');
-assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,93);
+assert.equal(new Set(registryIds).size,95,'Registry IDs must be unique.');
+assert.equal(catalog.verifiedSnapshot.runtimeRegistryApps,95);
 
 const staticIds=catalog.categories.flatMap(c=>c.staticIds);
 assert.equal(staticIds.length,123);
@@ -109,8 +110,8 @@ assert.equal(zCategory.registeredApps.find(app=>app.id==='api-tester').registrat
 assert.ok(catalog.runtimeRegistry.dynamicModuleApps.find(app=>app.id==='api-tester').source.includes('existing inline handler'));
 assert.ok(!zCategory.unresolvedPlannedApps.some(app=>app.id==='api-tester'));
 assert.ok(!unresolved.includes('api-tester'));
-assert.equal(unresolved.length,41);
-assert.equal(new Set(unresolved).size,41);
+assert.equal(unresolved.length,39);
+assert.equal(new Set(unresolved).size,39);
 assert.equal(unresolved.filter(id=>registryIds.includes(id)).length,0);
 assert.equal(registryIds.filter(id=>id==='fitness').length,1);
 assert.ok(index.includes('./HalDo/apps/fitness/haldo-fitness.js'));
@@ -121,10 +122,20 @@ assert.equal(dCategory.registeredApps.filter(app=>app.id==='fitness').length,1);
 assert.equal(dCategory.registeredApps.find(app=>app.id==='fitness').registrationSource,'dynamic-module');
 assert.ok(!dCategory.unresolvedPlannedApps.some(app=>app.id==='fitness'));
 assert.ok(!unresolved.includes('fitness'));
+assert.equal(registryIds.filter(id=>id==='trip').length,1);
+assert.equal(registryIds.filter(id=>id==='packing').length,1);
+assert.ok(index.includes('./HalDo/apps/travel/haldo-travel-planner.js'));
+assert.ok(travelSource.includes('H.TripPlanner ='));
+assert.ok(travelSource.includes('H.Packing ='));
+assert.match(travelSource,/haldo_trips_v1/);
+assert.match(travelSource,/haldo_packing_v1/);
+const tCategory=catalog.categories.find(c=>c.code==='T');
+assert.deepEqual(tCategory.registeredApps.map(app=>app.id),['trip','packing']);
+assert.deepEqual(tCategory.unresolvedPlannedApps.map(app=>app.id),['phrasebook','wonders']);
 assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
-assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,41);
-assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,93);
+assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,39);
+assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,95);
 assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,241);
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
@@ -141,4 +152,4 @@ for(const category of catalog.categories){
   for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
 }
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 93 runtime app IDs / 134 unique category mappings / 41 unresolved plans / 241 unspecified slots.');
+console.log('26 categories / 375 planned slots / 95 runtime app IDs / 134 unique category mappings / 39 unresolved plans / 241 unspecified slots.');
