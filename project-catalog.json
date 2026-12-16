@@ -493,7 +493,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo QR Studio",
       "status": "loaded-in-shell",
-      "size": 25017
+      "size": 25087
     },
     {
       "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
@@ -6569,7 +6569,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 16793
+      "size": 16879
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
