@@ -11,7 +11,7 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 
 assert.equal(triage.schemaVersion, 1);
 assert.equal(triage.source.branch, 'feat/travel-planner-packing-current-main-20261216');
-assert.equal(triage.source.commit, '06266f4b1e97f238e889552e13a9e8ee9f207c5d');
+assert.equal(triage.source.commit, 'aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
