@@ -135,6 +135,7 @@ try{
   await page.evaluate(() => {
     window.__jarvisConfirmAccepted=false;
     window.__jarvisConfirmPrompt='';
+    window.__jarvisNativeConfirm=window.confirm;
     window.confirm=function(message){window.__jarvisConfirmPrompt=String(message);return window.__jarvisConfirmAccepted;};
   });
   await confirmSkillButton.click();
@@ -150,6 +151,7 @@ try{
   assert.equal(approvalEvidence.response,'freigegeben');
   const replay=await page.evaluate(()=>window.HalDo.Jarvis.runSkill('ci-confirm-probe',{},true));
   assert.equal(replay.status,'confirmation-required','A completed UI approval must not become a reusable public approval.');
+  await page.evaluate(()=>{if(window.__jarvisNativeConfirm)window.confirm=window.__jarvisNativeConfirm;delete window.__jarvisNativeConfirm;});
   pass('Nur die sichtbare UI-Bestätigung führt den bestätigungspflichtigen Skill einmalig aus; die Freigabe kann nicht wiederverwendet werden.');
 
   await page.evaluate(() => {
