@@ -518,6 +518,13 @@ Der aktuelle Anatomy-Stand ist größer als der frühere reine Skelett-Smoke-Tes
 
 Der bestehende `HalDo.ApiTester.open()`-Handler war bereits implementiert, über den zentralen Dispatcher erreichbar und als Unterpunkt von Entwickler Pro verknüpft. Die statische Z-Kategorie enthielt ebenfalls `api-tester`, aber die ID fehlte in der Live-Registry. Dadurch filterte der Live-A–Z-Browser den Eintrag aus. Die Haupt-Shell registriert nun genau eine Registry-ID `api-tester` für den bestehenden Handler; die bestehende Route und der DevTools-Untermenüpunkt bleiben auf dieselbe Funktion gerichtet. Kein zweiter Handler, kein zweiter Storage-Key und keine neue HTTP-Implementierung.
 
-**Aktueller Inventarstand nach CI-Prüfung:** **92 aktive Registry-Apps**, **134 eindeutige A–Z-Primärzuordnungen**, **92 sichtbare Apps / 92 Platzierungen (92 unterschiedliche Apps)**, **42** noch nicht registrierte A–Z-Planverweise und **0** Registry-Apps ohne Kategorie.
+**Aktueller Inventarstand nach CI-Prüfung:** **93 aktive Registry-Apps**, **134 eindeutige A–Z-Primärzuordnungen**, **92 sichtbare Apps / 92 Platzierungen (92 unterschiedliche Apps)**, **42** noch nicht registrierte A–Z-Planverweise und **0** Registry-Apps ohne Kategorie.
 
 Der API-Tester bleibt ein browserseitiger HTTP-Client ohne Backend-Proxy. Die Sicherheitsgrenzen und die bestehende 15-Punkte-Chromium-Regressionssuite aus PR #134 bleiben maßgeblich. Die Registry-Aufnahme ist ein Sichtbarkeits-/Zuordnungsfix, keine vollständige App-Abnahme: **0 vollständig freigegeben**, **3 teilweise browsergeprüft**, **89 mit offener individueller App-Abnahme**.
+
+
+## Nachführung — 16.12.2026
+
+Der aktuelle `main`-Stand enthält **93 aktive Registry-IDs**: 72 Basis-Apps plus 21 dynamische Module. Der A–Z-Katalog enthält weiterhin 134 eindeutige Kategorie-Zuordnungen; 41 geplante IDs besitzen noch keinen Registry-Eintrag.
+
+**Fitness Pro** ist jetzt als kanonisches Modul unter `HalDo/apps/fitness/haldo-fitness.js` eingebunden. Die bestehende ID `fitness` und Kategorie-D-Platzierung bleiben bestehen; es gibt keine zweite ID und keine zweite Kategorie-Zuordnung. Der alte Inline-Block in `index.html` wurde entfernt. Der bisherige lokale Legacy-Datenschlüssel bleibt als Migrationsquelle erhalten. Die neun app-spezifischen Release-Gates sind weiterhin offen; die Registry-Zählung ist keine App-Abnahme.
