@@ -574,3 +574,7 @@ Geprüfter Main-Commit: `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8`. Der vollstä
 - **GitHub Pages:** Build/Deployment [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) erfolgreich; der Live-Anatomie-Smoke-Test bestand im Inventarlauf.
 
 Die Merges PR #248 (Travel/Packliste), #265 (Fitness-Evidenz), #267 (Arztbuch-Evidenz) und #268 (QR Studio/Sticker) sind damit im aktuellen Main enthalten. Kein App-Teilnachweis ist eine vollständige Produktfreigabe.
+
+## PR #271 – zusätzliche QR-vCard-Sicherheitsregression (16.12.2026)
+
+Der QR-Studio-Feature-Branch auf Main-Basis `c5e4130bc5d18ee1dd123b31e99db934b4dac764` normalisiert in vCard-Feldwerten jetzt CRLF, einzelnes CR und LF. Der vollständige Inventarworkflow auf PR-Head `ed829c94e702f93c1b0e67dbb1f57e298d677fca` bestand **75/75** Schritte ([Run 49920048501](https://github.com/haldoaios-Official/HalDo/actions/runs/49920048501)); QR Studio **9/9**, QR Sticker **6/6**. Die neue Negativprüfung ruft den produktiven Encoder direkt auf, damit kein Browser-Sanitizing des Eingabefelds das Resultat verfälscht. Dies ist ein technischer Teilnachweis; QR-Apps bleiben `partial` und alle neun Release-Gates je ID bleiben offen.
