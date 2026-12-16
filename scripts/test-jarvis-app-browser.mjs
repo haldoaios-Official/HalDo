@@ -56,7 +56,7 @@ try{
   pass('Registry, A-Kategorie, zentraler Dispatcher, Skill-API und gemeinsamer Voice Hub sind verbunden.');
 
   const registryCount=await page.evaluate(()=>window.HalDo.Registry.featured.length);
-  assert.equal(registryCount,95,'Jarvis must be included exactly once in the current 95-app branch inventory with Gallery, Fitness, Travel Planner, Packing List and API Tester.');
+  assert.equal(registryCount,95,'Jarvis must be included exactly once in the current 95-app candidate inventory with Gallery, Fitness, Travel Planner, Packing List and API Tester.');
   pass('Die Live-Registry enthält 95 eindeutige Apps einschließlich Jarvis, Foto-Galerie, Fitness, Reiseplaner, Packliste und API Tester.');
 
   await page.evaluate(()=>window.HalDo.Launch({id:'jarvis',n:'HalDo Jarvis AI Pro Max',i:'🤖'}));
@@ -108,29 +108,62 @@ try{
 
   const permissionProbe=await page.evaluate(async()=>{
     const H=window.HalDo;
-    window.__jarvisConfirmProbeExecutions=0; window.__jarvisUnregisterConfirmProbe=H.Jarvis.registerSkill({id:'ci-confirm-probe',name:'CI-Bestätigungsprobe',description:'Testet den Bestätigungsschutz.',risk:'confirm',run:function(){window.__jarvisConfirmProbeExecutions++;return 'freigegeben';}});
-    window.__jarvisUnregisterBlockedProbe=H.Jarvis.registerSkill({id:'ci-blocked-probe',name:'CI-Sperrprobe',description:'Testet die Sperrregel.',risk:'blocked',run:function(){return 'darf nicht ausgeführt werden';}});
-    const denied=await H.Jarvis.runSkill('ci-confirm-probe',{});
-    const booleanBypass=await H.Jarvis.runSkill('ci-confirm-probe',{},true);
-    const blocked=await H.Jarvis.runSkill('ci-blocked-probe',{},true);
+    let unknownError='', elevationError='';
+    try {
+      H.Jarvis.registerSkill({id:'ci-unlisted-probe',name:'Nicht erlaubter Probe-Skill',permission:'system.modify',run:function(){return 'should not register';}});
+    } catch (error) { unknownError=error.message; }
+    try {
+      H.Jarvis.registerSkill({id:'car-kitt-status',name:'Permission-Elevation-Probe',permission:'system.admin',run:function(){return 'should not register';}});
+    } catch (error) { elevationError=error.message; }
+    const listed=H.Jarvis.listSkills();
+    const meta=id=>{const skill=listed.find(item=>item.id===id);return skill?{permission:skill.permission,risk:skill.risk}:null;};
+    const directConfirm=await H.Jarvis.runSkill('system-modification-template',{});
+    const booleanBypass=await H.Jarvis.runSkill('system-modification-template',{},true);
+    const blockedDevice=await H.Jarvis.runSkill('device-hub-device-control',{});
+    const blockedCode=await H.Jarvis.runSkill('arbitrary-code',{});
     return {
-      denied:denied.status,
+      unknownRejected:/Nicht freigegebene Jarvis-Erweiterungs-Skill-ID/.test(unknownError),
+      permissionElevationRejected:/Berechtigung/.test(elevationError),
+      unknownAbsent:!listed.some(item=>item.id==='ci-unlisted-probe'),
+      directConfirm:directConfirm.status,
       booleanBypass:booleanBypass.status,
-      blocked:blocked.status,
-      confirmButton:!!document.querySelector('[data-jarvis-skill-run="ci-confirm-probe"]'),
-      blockedButton:!!document.querySelector('[data-jarvis-skill-run="ci-blocked-probe"]')
+      blockedDevice:blockedDevice.status,
+      blockedCode:blockedCode.status,
+      permissions:{
+        systemStatus:meta('system-status'),
+        systemModification:meta('system-modification-template'),
+        arbitraryCode:meta('arbitrary-code'),
+        deviceSummary:meta('device-hub-summary'),
+        deviceControl:meta('device-hub-device-control'),
+        cyborgActivity:meta('device-hub-cyborg-activity'),
+        vehicleStatus:meta('car-kitt-status'),
+        cameraInventory:meta('security-camera-inventory')
+      }
     };
   });
   assert.deepEqual(permissionProbe,{
-    denied:'confirmation-required',
+    unknownRejected:true,
+    permissionElevationRejected:true,
+    unknownAbsent:true,
+    directConfirm:'confirmation-required',
     booleanBypass:'confirmation-required',
-    blocked:'blocked',
-    confirmButton:true,
-    blockedButton:false
+    blockedDevice:'blocked',
+    blockedCode:'blocked',
+    permissions:{
+      systemStatus:{permission:'system.read',risk:'safe'},
+      systemModification:{permission:'system.modify',risk:'confirm'},
+      arbitraryCode:{permission:'code.execute',risk:'blocked'},
+      deviceSummary:{permission:'system.read',risk:'safe'},
+      deviceControl:{permission:'system.admin',risk:'blocked'},
+      cyborgActivity:{permission:'avatar.update',risk:'safe'},
+      vehicleStatus:{permission:'vehicle.read',risk:'safe'},
+      cameraInventory:{permission:'camera.read',risk:'safe'}
+    }
   });
-  pass('Direkte Skill-Aufrufe und Boolean-Bypass können Bestätigungsaktionen nicht freigeben; gesperrte Skills haben keinen Ausführen-Button.');
+  pass('Jarvis weist unbekannte Skill-IDs und Berechtigungserhöhungen ab; feste Permission-IDs bestimmen das Risikoniveau.');
+
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
-  const confirmSkillButton=appRoot.locator('[data-jarvis-skill-run="ci-confirm-probe"]');
+  const confirmSkillButton=appRoot.locator('[data-jarvis-skill-run="system-modification-template"]');
   await confirmSkillButton.waitFor({state:'visible',timeout:5000});
   await page.evaluate(() => {
     window.__jarvisConfirmAccepted=false;
@@ -140,20 +173,18 @@ try{
   });
   await confirmSkillButton.click();
   await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Nicht freigegeben'));
-  let approvalEvidence=await page.evaluate(()=>({executions:window.__jarvisConfirmProbeExecutions||0,prompt:window.__jarvisConfirmPrompt}));
-  assert.equal(approvalEvidence.executions,0,'Declined confirmation must not execute the skill.');
-  assert.match(approvalEvidence.prompt,/CI-Bestätigungsprobe/);
+  let approvalEvidence=await page.evaluate(()=>({prompt:window.__jarvisConfirmPrompt,response:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''}));
+  assert.match(approvalEvidence.prompt,/Systemänderung/);
+  assert.match(approvalEvidence.response,/Nicht freigegeben/);
   await page.evaluate(()=>{window.__jarvisConfirmAccepted=true;});
   await confirmSkillButton.click();
-  await page.waitForFunction(()=>window.__jarvisConfirmProbeExecutions===1);
-  approvalEvidence=await page.evaluate(()=>({executions:window.__jarvisConfirmProbeExecutions||0,response:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''}));
-  assert.equal(approvalEvidence.executions,1,'One explicit UI confirmation must execute exactly one skill.');
-  assert.equal(approvalEvidence.response,'freigegeben');
-  const replay=await page.evaluate(()=>window.HalDo.Jarvis.runSkill('ci-confirm-probe',{},true));
+  await page.waitForFunction(()=>document.querySelector('.hdj-root [data-jarvis-response]')?.textContent.includes('Die bestätigungspflichtige Aktion wurde freigegeben.'));
+  approvalEvidence=await page.evaluate(()=>({response:document.querySelector('.hdj-root [data-jarvis-response]')?.textContent||''}));
+  assert.match(approvalEvidence.response,/Die bestätigungspflichtige Aktion wurde freigegeben/);
+  const replay=await page.evaluate(()=>window.HalDo.Jarvis.runSkill('system-modification-template',{},true));
   assert.equal(replay.status,'confirmation-required','A completed UI approval must not become a reusable public approval.');
-  await page.evaluate(()=>{if(window.__jarvisUnregisterConfirmProbe)window.__jarvisUnregisterConfirmProbe();if(window.__jarvisUnregisterBlockedProbe)window.__jarvisUnregisterBlockedProbe();delete window.__jarvisUnregisterConfirmProbe;delete window.__jarvisUnregisterBlockedProbe;if(window.__jarvisNativeConfirm)window.confirm=window.__jarvisNativeConfirm;delete window.__jarvisNativeConfirm;});
-  pass('Nur die sichtbare UI-Bestätigung führt den bestätigungspflichtigen Skill einmalig aus; die Freigabe kann nicht wiederverwendet werden.');
-
+  await page.evaluate(()=>{if(window.__jarvisNativeConfirm)window.confirm=window.__jarvisNativeConfirm;delete window.__jarvisNativeConfirm;});
+  pass('Eine sichtbare UI-Bestätigung erlaubt nur die angeforderte Aktion; Ablehnung, Boolean-Bypass und Wiederverwendung bleiben gesperrt.');
   await page.evaluate(() => {
     window.__jarvisSpoken=[];
     const voice=window.HalDo.VoiceHub;
