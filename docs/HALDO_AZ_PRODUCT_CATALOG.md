@@ -922,3 +922,15 @@ PR [#146 – vorhandenen API-Tester in Live-A–Z aufnehmen](https://github.com/
 **Aktueller Kandidaten-Snapshot im PR:** 72 Basis-Registry-IDs + 20 dynamische Laufzeit-Ergänzungen = 92 Registry-Apps; 123 statische A–Z-IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige Kategorienzuordnungen; 42 noch nicht registrierte Kategorie-IDs; 241 nicht einzeln benannte Sollplätze.
 
 **Abnahmegrenze:** Die Registry-Aufnahme belegt Sichtbarkeit/Startweg, nicht die vollständige Freigabe. Die vorhandene API-Tester-Sicherheitsprüfung aus PR [#134](https://github.com/haldoaios-Official/HalDo/pull/134) prüft URL-/Protokollregeln, Credentials-/Cookie-/Referrer-Ausschluss, Request-/Response-Grenzen, Fehlerausgabe und Timeout. Der API-Tester bleibt ein browserseitiger HTTP-Client; CORS-/Browsergrenzen gelten weiterhin, und es gibt keinen Backend-Proxy oder Credential-Tresor. Er zählt weiterhin zu den Apps mit offener individueller Abnahme.
+
+
+## Aktueller Registry-Port — Fitness Pro (16.12.2026)
+
+Die bereits vorhandene Kategorie-D-ID `fitness` ist nun durch das kanonische Modul `HalDo/apps/fitness/haldo-fitness.js` in der dynamischen Live-Registry vertreten. Es wird keine neue A–Z-ID erzeugt und keine zweite Platzierung angelegt.
+
+Aktualisierte Laufzeitabdeckung:
+- 72 Basis-Registry-Apps und 21 dynamische Module = **93 eindeutige Live-Apps**.
+- **134** eindeutige Kategorie-Zuordnungen bleiben erhalten.
+- **41** geplante IDs sind weiterhin nicht registriert.
+
+Die App bleibt **nicht freigegeben**. Die neun individuellen Fitness-Release-Gates müssen separat belegt werden; die Aufnahme in den Registry-Katalog ist nur ein Launcher-/Katalogschritt.

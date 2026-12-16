@@ -802,3 +802,17 @@ Die sechs persönlichen Identitätsrollen sind HalDo AI, HalDo KI, HalDo Jarvis,
 Vor jedem weiteren Entwicklungsschritt werden aktueller main-Stand, offene PRs, A–Z-Katalog, Fach-Roadmap, Inventar, Acceptance Gates und betroffene App-Pläne gelesen. Danach werden Markdown und JSON gemeinsam aktualisiert. Der Status „fertig“ bleibt ausschließlich dem vollständigen Funktions- und Abnahmenachweis vorbehalten.
 
 **Nächste Produktprioritäten bleiben:** P0 HalDo 3D Anatomie Pro Max Professional und HalDo Arztbuch Pro Max Professional; danach der Ausbau von Living Identity/Jarvis/Voice, Musik Studio Pro Max und Video Studio Pro Max, gefolgt von den übrigen konkret benannten A–Z-Plan-IDs und den weiteren ausdrücklich gewünschten Apps.
+
+
+## Fitness Pro — kanonischer Modul-Port auf aktuellem main (16.12.2026)
+
+Der bisherige Inline-Fitness-Block wird in den Integrationsbranch durch das kanonische Modul `HalDo/apps/fitness/haldo-fitness.js` ersetzt. Die bestehende A–Z-ID `fitness` in Kategorie D bleibt dieselbe ID und wird genau einmal dynamisch registriert. Der alte Inline-Code wird entfernt; dadurch gibt es nur eine Quelle für die App-Implementierung.
+
+Die lokale Datensicherheit bleibt begrenzt und nachvollziehbar:
+- Der Legacy-Schlüssel `haldo_haldo_fitness_v1` bleibt lesbar und wird als Migrationsquelle nicht gelöscht.
+- Die neue App verwendet den app-scoped Schlüssel `haldo_fitness:state`.
+- Es gibt keine automatische Cloud-Synchronisierung und keine Übertragung an einen externen Dienst.
+- Ein Erfolgston wird nur nach bestätigtem lokalem Speichern ausgelöst; fehlgeschlagene Speicherungen dürfen keinen Phantom-Eintrag erzeugen.
+- Der Fitness-Browsertest prüft Launcher, Training, Schritte, Wasser, Gewicht, Verlauf, Export, Reload und 390-px-Layout.
+
+**Statusgrenze:** Die Registry wird auf 93 Apps erhöht und die Zahl der noch unregistrierten A–Z-IDs sinkt auf 41. Das ist keine Fertigmeldung. Fitness bleibt unfreigegeben, bis alle neun app-spezifischen Release-Gates mit echten Tests belegt sind.
