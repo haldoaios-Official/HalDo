@@ -174,6 +174,7 @@
     var activeTab = 'overview';
     var disposed = false;
     var observer = null;
+    var resizeHandler = function () { fitWindowToViewport(root); };
     try {
       loadState();
     } catch (error) {
@@ -381,9 +382,12 @@
     var legacyCount = state.activities.filter(function (x) { return x.source === 'legacy-fitness-v1'; }).length;
     if (legacyCount) setStatus(legacyCount + ' ältere Fitness-Einträge übernommen; Originaldaten bleiben erhalten.');
     render();
+    fitWindowToViewport(root);
+    window.addEventListener('resize', resizeHandler);
     observer = new MutationObserver(function () {
       if (!root.isConnected && !disposed) {
         disposed = true;
+        window.removeEventListener('resize', resizeHandler);
         if (observer) observer.disconnect();
       }
     });
