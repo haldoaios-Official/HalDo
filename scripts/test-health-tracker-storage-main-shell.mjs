@@ -72,6 +72,27 @@ async function restoreStorage() {
     if (typeof window.__haldoStorageRestore === 'function') window.__haldoStorageRestore();
   });
 }
+async function failNextStoreWrite(key) {
+  await page.evaluate(storageKey => {
+    if (window.__haldoStoreSetRestore) throw new Error('Store failure injection is already active.');
+    const store = window.HalDo && window.HalDo.Store;
+    if (!store || typeof store.set !== 'function') throw new Error('HalDo.Store.set is unavailable.');
+    const original = store.set;
+    window.__haldoStoreSetRestore = function () {
+      store.set = original;
+      delete window.__haldoStoreSetRestore;
+    };
+    store.set = function (name, value) {
+      if (name === storageKey) return false;
+      return original.call(this, name, value);
+    };
+  }, key);
+}
+async function restoreStoreWrite() {
+  await page.evaluate(() => {
+    if (typeof window.__haldoStoreSetRestore === 'function') window.__haldoStoreSetRestore();
+  });
+}
 async function clearToasts() {
   await page.evaluate(() => {
     const container = document.getElementById('toasts');
@@ -255,14 +276,14 @@ try {
   await fitness.locator('#fit-note').fill('Storage retry check');
   await clearToasts();
   await resetSoundCalls();
-  await failNextWrite('fitness:state');
+  await failNextStoreWrite('fitness:state');
   await fitness.locator('[data-fit-action="save-workout"]').click();
   await waitError('Speichern fehlgeschlagen');
   await assertNoSuccessSound();
   assert.equal(await stored('haldo_fitness:state'), null);
   assert.equal(await page.evaluate(() => window.HalDo.Fitness.summary().activities),0,
     'A rejected write must not add an in-memory workout.');
-  await restoreStorage();
+  await restoreStoreWrite();
   await resetSoundCalls();
   await fitness.locator('[data-fit-action="save-workout"]').click();
   await page.waitForFunction(() => {
