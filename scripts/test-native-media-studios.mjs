@@ -318,7 +318,7 @@ try {
   assert.ok(recordedAsset,'MediaRecorder output must be stored as a local audio asset.');
   assert.ok(recordedAsset.bytes>44,'Recorded microphone file must contain encoded audio bytes.');
   assert.ok(recordedAsset.duration>0.1&&recordedAsset.duration<180,'Recorded microphone duration must be decoded.');
-  assert.match(recordedAsset.type,/^audio\\//i);
+  assert.ok(recordedAsset.type.startsWith('audio/'));
   const streamEnded=await page.evaluate(()=>window.__haldoMicStreams.length===1&&window.__haldoMicStreams[0].getTracks().every(track=>track.readyState==='ended'));
   assert.equal(streamEnded,true,'Microphone tracks must be released after stopping the recording.');
   pass('Music Studio: MediaRecorder nimmt auf, decodiert die echte Aufnahme und speichert sie lokal in IndexedDB; Mikrofon-Stream wird freigegeben.');
