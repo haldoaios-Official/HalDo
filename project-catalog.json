@@ -276,7 +276,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 1714
+      "size": 2997
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -710,7 +710,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 25529
+      "size": 28678
     },
     {
       "path": "app-manager.js",
