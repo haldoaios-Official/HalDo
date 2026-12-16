@@ -11,6 +11,7 @@ const carKitt = readFileSync(new URL('../HalDo/apps/car-kitt/haldo-car-kitt.js',
 const securityCamera = readFileSync(new URL('../HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js', import.meta.url), 'utf8');
 const gallery = readFileSync(new URL('../HalDo/apps/gallery/haldo-gallery.js', import.meta.url), 'utf8');
 const fitness = readFileSync(new URL('../HalDo/apps/fitness/haldo-fitness.js', import.meta.url), 'utf8');
+const travel = readFileSync(new URL('../HalDo/apps/travel/haldo-travel-planner.js', import.meta.url), 'utf8');
 
 function sourceBlock(source, startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -119,7 +120,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness'
+  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing'
 ];
 assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
   'The existing API Tester handler must be registered exactly through the final live Registry extension.');
@@ -131,12 +132,12 @@ for (const id of moduleCategoryAssignments) {
 for (const id of dynamicIds) {
   const source = id === 'system-center' ? systemCenter : id === 'jarvis' ? jarvis :
     id === 'router-ai-pro' ? routerAI : id === 'car-kitt-ai-pro' ? carKitt :
-    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness : html;
+    id === 'security-camera-ai-pro' ? securityCamera : id === 'gallery' ? gallery : id === 'fitness' ? fitness : (id === 'trip' || id === 'packing') ? travel : html;
   assert.ok(source.includes(id), 'Expected dynamic Registry ID is missing from its module: ' + id);
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 93, 'Expected 93 unique Registry IDs including the existing API Tester, Gallery, Fitness, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 95, 'Expected 95 unique Registry IDs including the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
@@ -173,6 +174,16 @@ assert.match(fitness,/haldo_fitness_v1/);
 assert.match(fitness,/var STORE_KEY = 'fitness'/, 'Fitness storage must be scoped under its stable app key.');
 assert.match(fitness,/STORE_KEY \+ ':' \+ key/, 'Fitness state must use the shared Store contract with the app-scoped state suffix.');
 assert.doesNotMatch(html,/HalDo\.Fitness\s*=\s*\{/,'The old inline Fitness implementation must not remain in index.html.');
+assert.ok(html.includes('./HalDo/apps/travel/haldo-travel-planner.js'), 'The main shell must load the canonical Travel Planner and Packing module.');
+assert.equal(html.split('./HalDo/apps/travel/haldo-travel-planner.js').length-1,1);
+assert.match(travel,/H\\.TripPlanner\\s*=\\s*\\{/);
+assert.match(travel,/H\\.Packing\\s*=\\s*\\{/);
+assert.match(travel,/haldo_trips_v1/,'Existing Trip Planner storage key must remain compatible.');
+assert.match(travel,/haldo_packing_v1/,'Existing Packing storage key must remain compatible.');
+assert.doesNotMatch(html,/HalDo\\.TripPlanner\\s*=\\s*\\{/,'The inline Trip Planner duplicate must be removed.');
+assert.doesNotMatch(html,/HalDo\\.Packing\\s*=\\s*\\{/,'The inline Packing duplicate must be removed.');
+assert.match(html,/'trip':'TripPlanner'/,'The existing trip Registry ID must continue to route to the canonical module.');
+assert.match(html,/'packing':'Packing'/,'The existing packing Registry ID must continue to route to the canonical module.');
 assert.match(gallery, /window\.indexedDB\.open/, 'Gallery must use persistent IndexedDB storage');
 assert.match(gallery, /function validateBlob/, 'Gallery must validate actual image signatures');
 assert.match(gallery, /camera-legacy-migration/, 'Gallery must migrate legacy HalDo Camera images');
@@ -219,7 +230,7 @@ assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
   'The active AppBrowser must not retain the old 20-item limit');
 
 console.log('HalDo main registry audit: PASS');
-console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center and Jarvis: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
+console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Jarvis, Travel Planner and Packing: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
 console.log('A-Z: ' + categories.length + ' categories / ' + plannedCapacity + ' planned places; ' + categoryIds.length + ' static + ' + moduleCategoryAssignments.length + ' module-owned + 1 System Center placements = ' + new Set(liveCategoryIds).size + ' unique IDs');
 console.log('Planned IDs awaiting Registry implementation: ' + missingCategoryIds.length + '; live Registry IDs without category: ' + unassignedRegistryIds.length + '; duplicate placements: ' + (categoryIds.length - uniqueCategoryIds.length));
 console.log('Active AppBrowser: live Registry, category mapping and unrestricted filtered list');
