@@ -273,7 +273,7 @@ const sourceSpaceRegions={
         <div class="hdx-banner hdx-spread"><div><strong>${appTitle}</strong><div class="hdx-muted">${appSubtitle}</div></div><span class="hdx-status" title="Lernzugriff für Neugeborene, Babys, Kleinkinder und Kinder ist geöffnet; altersgerechte 3D-Referenzmodelle sind noch nicht freigegeben.">Quellviewer · Einzelmodelle &amp; Human-Atlas</span></div>
         <div class="hdx-tabs">
           <button class="hdx-tab active" data-arzt-tab="overview">Übersicht</button>
-          <button class="hdx-tab" data-arzt-tab="anatomy">3D-Anatomie</button>
+          <button class="hdx-tab" data-arzt-tab="anatomy">Farbige Anatomie</button>
           <button class="hdx-tab" data-arzt-tab="systems">Organsysteme</button>
           <button class="hdx-tab" data-arzt-tab="emergency">Notfall</button>
         </div><div data-arzt-panel></div></div>`;
@@ -315,13 +315,13 @@ const sourceSpaceRegions={
         root.querySelectorAll('[data-arzt-tab]').forEach(b=>b.classList.toggle('active',b.dataset.arztTab===tab));
         if(tab==='overview'){
           panel.innerHTML=`<div class="hdx-grid">${[
-            ['🦴','3D-Anatomie','Interaktiver GLB-Viewer mit Drehen, Zoomen und Modellwechsel'],
+            ['🎨','Farbige Anatomie','Persönliches 2D-Porträt und interaktive 3D-Referenzen mit getrennten Körper- und Human-Atlas-Quelllayern'],
             ['🧬','Organsysteme','Lernübersicht zu wichtigen Körperstrukturen'],
             ['🧪','Laborwerte','Einordnung mit Referenzbereich und Quellen erforderlich'],
             ['🚨','Notfall','Erste-Hilfe-Informationen und Notrufhinweise']
           ].map(x=>`<div class="hdx-card"><h3>${x[0]} ${x[1]}</h3><p class="hdx-muted">${x[2]}</p></div>`).join('')}</div>
-          <div class="hdx-banner"><strong>3D-Modellbestand</strong><br><span class="hdx-muted">Der Viewer lädt ein ausgewähltes GLB-Modell. Dateien werden einzeln und bei Bedarf geladen, nicht alle gleichzeitig.</span></div>
-          <button class="hdx-btn primary" data-arzt-tab="anatomy">🦴 3D-Anatomie öffnen</button>
+          <div class="hdx-banner"><strong>3D-Referenzen</strong><br><span class="hdx-muted">Die 179 lokalen Knochen-GLBs und die quellengetrennten Human-Atlas-Systeme werden nur bei Bedarf geladen. Unterschiedliche Quellrahmen bleiben getrennt; eine vollständige Ganzkörperintegration ist noch offen.</span></div>
+          <button class="hdx-btn primary" data-arzt-tab="anatomy">🎨 Farbige Anatomie öffnen</button>
           ${H.ArztbuchLegacyOpen?'<button class="hdx-btn" data-legacy-arztbuch>Vorhandene Wissensmodule öffnen</button>':''}`;
         }else if(tab==='anatomy'){
           panel.innerHTML=`<div class="hdx-anatomy-toolbar">
