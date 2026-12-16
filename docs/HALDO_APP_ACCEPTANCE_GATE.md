@@ -347,7 +347,7 @@ Die Anatomy-App bleibt **`partial`** und alle neun Freigabe-Gates bleiben offen.
 Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhängige vollständige weibliche Ganzkörperreferenz, pädiatrische Ganzkörpermodelle, vollständige regionale Weichteil-/Gelenk-/Gefäßabdeckung, die gemeinsame Registrierung der getrennten Quellräume, Offline-/Mobil-/Performance-Abnahme, Barrierefreiheit, Datenlebenszyklus und fachliche/klinische Freigabe sind nicht insgesamt nachgewiesen. Eine zusätzliche Recherche hat XCAT-Neugeborenen-/Kinderprofile, die IT’IS-Modelle THALIA/MARTIN/ATHENA, HDBR-Fetalmodelle, einen externen Newborn-Brain-3D/dHCP-Lehratlas sowie die Basel TotalSegmentator-v3-Datensätze mit 291 pädiatrischen CT- und 249 pädiatrischen MRT-Fällen identifiziert; alles ist im [pädiatrischen Quellenregister](HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md) dokumentiert. Die IT’IS-Verträge verbieten die Weitergabe von Modelldaten/Derivaten; XCAT benötigt eine Rechteanfrage; HDBR hat NC-SA-Bedingungen; der Neonatal-Gehirnatlas hat CC BY-SA-/Drittkomponentenbedingungen; die Basel-Datensätze sind NIfTI und benötigen Einzelfall-Alters-, Abdeckungs-, Metadaten-, Anonymisierungs- und Segmentqualitätsprüfung. Diese Einträge sind externe Quellenhinweise, keine integrierten HalDo-Modelle. Ein erfolgreicher Spezialtest setzt weder `maturity=accepted` noch einen erfolgreichen Live-Pages-Smoke-Test voraus.
 
 
-## Aktueller A–Z-Stand nach kanonischer Fitness-Registrierung — 16.12.2026
+## Main-Zwischenstand vor QR-Integration — 16.12.2026, vor 17:34 UTC
 
 - **95 aktive Registry-Apps:** 72 Basis-Apps und 23 dynamisch geladene Module.
 - **134 eindeutige A–Z-Kategorie-Zuordnungen.**
@@ -355,16 +355,13 @@ Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhän
 - **0 vollständig app-spezifisch freigegebene Apps; 4 teilweise browsergeprüfte Apps; 91 Apps mit offenen app-spezifischen Abnahmepunkten.**
 - Fitness besitzt einen dokumentierten Teilnachweis mit 13/13 erfolgreichen Haupt-Shell-Browserprüfungen auf Main `f57b2d6e4677bced655ed5fe1cfabe2e2020cbda` ([CI-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/49815325549)). Die neun individuellen Fitness-Release-Gates bleiben offen; der Teilnachweis ist keine Produktfreigabe.
 
-## Kandidaten-Snapshot PR #248 – Reiseplaner und Packliste (16.12.2026)
+## Integrierte Travel-/Packlisten-Umsetzung PR #248 – 16.12.2026
 
-Dieser Abschnitt beschreibt ausschließlich den offenen Draft-PR #248 auf Basis von Main `aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4`. Er ändert den Main-Stand nicht.
+PR [#248](https://github.com/haldoaios-Official/HalDo/pull/248) wurde am 16.12.2026 um 08:39 UTC gemergt (Merge-Commit `d3a10c58ee51d0481f9289b60b3f2d3493810865`). Die bestehenden IDs `trip` und `packing` sind in `main` über das gemeinsame Modul `HalDo/apps/travel/haldo-travel-planner.js` registriert. Die bisherigen Store-Schlüssel bleiben erhalten.
 
-- **95 Platzierungen (95 unterschiedliche Apps)**: 72 Basis-Registry-IDs + 23 dynamische Registry-IDs.
-- 26 Kategorien, 134 eindeutige A–Z-Kategoriezuordnungen und 0 registrierte Apps ohne Kategorie.
-- 39 benannte A–Z-Plan-IDs bleiben ohne eigenen Registry-Eintrag; 241 Sollplätze sind weiterhin nicht einzeln benannt.
-- Die bestehenden IDs `trip` und `packing` sind im Kandidaten genau einmal über `HalDo/apps/travel/haldo-travel-planner.js` registriert. Die alten Store-Schlüssel bleiben erhalten.
-- Der Kandidaten-PR erweitert die Registry-/Launcher-Sichtbarkeit, nicht die Produktfreigabe. Die neue Reise-/Packlisten-Browserregression und der vollständige Inventarworkflow müssen auf dem exakten PR-Head erfolgreich sein.
-- Die neun individuellen Release-Gates bleiben verbindlich. Ein Registry-Eintrag, eine Kachel oder ein bestandener einzelner Browserlauf macht die App nicht automatisch „accepted“.
+Der vollständige Main-Inventarlauf [#49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) auf Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestätigte beide vorhandenen Registry-/A–Z-IDs und bestand die Travel-/Packing-Chromiumregression mit **17/17** Prüfungen. Nachgewiesen sind Legacy-Packlistenmigration, mehrere Listen, optionale Reiseverknüpfungen, Vorlagen, eigene Gegenstände/Mengen, Speicherfehler, JSON-Export, Reload-Persistenz sowie 390/360/320-px-Layouts.
+
+**Abnahmegrenze:** `trip` und `packing` besitzen derzeit keine eigenen Einträge in `app-acceptance-evidence.json`. Trotz der 17/17-Regression sind sie deshalb nicht als `partial` oder vollständig freigegeben gezählt; ihre individuellen Freigabe-Gates bleiben offen. Ein bestandener Browserlauf ersetzt keine vollständige Produktabnahme.
 
 ## QR Studio und QR Sticker – integrierter Teilnachweis PR #268 (16.12.2026)
 
