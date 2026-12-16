@@ -1,7 +1,7 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
-Prüfstand: 04.12.2026  
-Letzter vollständig bestandener Code-Teststand auf `main`: `4affa5c19009fa9cffcba77e63096453138e7639` (25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Browserchecks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
+Prüfstand: 16.12.2026  
+Letzter vollständig bestandener Main-Inventarlauf: `4aaa6b4400b999bc5ce295cf07fafc99d703f464`, **67/67 Schritte**, einschließlich Live-Pages-Smoke. Darin Fitness Pro **13/13**, Arztbuch-Dateianhänge/Einwilligungen/Überweisungsentwürfe **10/10**, K.I.T.T.- und weitere Browserregressionen; native Fahrzeugsteuerung bleibt bewusst nicht implementiert.  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
 GitHub-Pages-Build und Deployment für `main`: erfolgreich, [Actions #46733493715](https://github.com/haldoaios-Official/HalDo/actions/runs/46733493715).  
@@ -45,35 +45,31 @@ Nicht anwendbare Kriterien müssen ausdrücklich begründet werden. Ein leeres F
 
 Der technische Befund „Modul vorhanden“ bleibt separat. Er darf den Funktionsstatus nicht hochstufen. Die zentrale Übersicht wird im **System Center → Qualitätsfreigabe** angezeigt.
 
-## 4. Aktueller, bewusst konservativer Bestand
+## 4. Aktueller, bewusst konservativer Bestand (16.12.2026)
 
-Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte Snapshot enthält:
+Die Evidenzdatei wird mit dem live geprüften Registry-Bestand abgeglichen. Der Snapshot ist auf `4aaa6b4400b999bc5ce295cf07fafc99d703f464` gepinnt; der vollständige Main-Inventarlauf [#49710106157](https://github.com/haldoaios-Official/HalDo/actions/runs/49710106157) bestand **67/67 Schritten einschließlich Live-Pages-Smoke**.
 
 | Kennzahl | Ergebnis |
 |---|---:|
-| Registrierte Apps | 90 |
+| Registrierte Apps | 93 |
 | Vollständig freigegeben | 0 |
-| Teilweise browsergetestet | 3 |
-| Individuelle Funktionsabnahme offen | 87 |
+| Teilweise browsergetestet | 4 |
+| Individuelle Funktionsabnahme offen | 89 |
 | Konfigurierte A–Z-Primärzuordnungen | 134 (134 unterschiedliche IDs) |
-| Davon im App-Browser sichtbar | 90 Platzierungen (90 unterschiedliche Apps) |
-| Kategorie-IDs ohne Registry-Eintrag | 44 (werden deshalb nicht angezeigt) |
+| Davon im App-Browser sichtbar | 93 Platzierungen (93 unterschiedliche Apps) |
+| Kategorie-IDs ohne Registry-Eintrag | 41 (werden deshalb nicht angezeigt) |
 | Registry-Apps ohne A–Z-Zuordnung | 0 |
 
-Die drei Teilnachweise betreffen die in `main` integrierten Module. Die am 04.12.2026 hinzugefügte **HalDo Router AI Pro Max Professional** ist als Router-AI-App in der N-Kategorie verknüpft. Sie erhält bewusst noch keinen vollständigen App-Abnahmenachweis: Der Browser-Stand verwaltet lokale Geräteinventare, JSON-Import/-Export und Präferenzprofile, aber steuert weder native Funkhardware noch Router-/Mesh-Geräte und synchronisiert nicht live zwischen Endgeräten. Der erweiterte Playwright-CI-Lauf bestand mit **25/25 Prüfschritten** auf Code-Test-Commit `4affa5c19009fa9cffcba77e63096453138e7639` ([Actions #47254109564](https://github.com/haldoaios-Official/HalDo/actions/runs/47254109564)). Darin sind Router-/Mesh-Inventar, LocalStorage-Sanitization, Device-Hub-Aktionsrechte, Jarvis-Skills, Living-Identity-/Cyborg-Zustände, K.I.T.T.-Fahrzeug-/Wartungsprofil und Kamera-Inventar enthalten. Der Live-GitHub-Pages-Smoke-Test bestand ebenfalls; Pages Build und Deployment sind erfolgreich ([Pages #47254108966](https://github.com/haldoaios-Official/HalDo/actions/runs/47254108966)). Dieser begrenzte Browsernachweis wird nicht als vollständige native Freigabe gewertet.
+Die vier Teilnachweise sind begrenzte, commit-genau dokumentierte Browserprüfungen. Bei allen vier Apps bleiben die neun vollständigen Release-Gates offen. Kein einzelner Browserlauf ersetzt Datenschutz-, Barrierefreiheits-, Support-, Betriebs- oder fachliche Prüfungen.
 
-Die drei historischen Teilnachweise betreffen die in `main` integrierten Module. Die Arztbuch-Funktionsprüfung wurde zunächst auf `79113387464e50d307821526e0b9ed2f952c9d2d` ausgeführt und auf dem letzten PR-Stand `ab90cf924eae06aa0113637ff90fee3761f9be2c` erneut erfolgreich geprüft:
-- **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, sechs Bereiche einschließlich Qualitätsfreigabe, Registry/A–Z, Funktionsaudit und technische Diagnose. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
-- **3D-Anatomie:** 3/3 Launcher-/GLB-/WebGL-Smoke-Prüfschritte. [Aktueller Actions-Lauf #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665)
-- **Arztbuch:** 7/7 Vault-Gruppen, 4/4 Sicherheits-/Edge-Case-Prüfungen, 5/5 Legacy-V1-Migrationsprüfungen und 6/6 Patienten-/Fallprüfungen mit synthetischen Testdaten. [Aktueller Actions-Lauf #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586)
+- **System Center:** 8/8 Browser-Smoke-Prüfschritte für Modulstart, Bereiche, Registry/A–Z, Funktionsaudit und technische Diagnose. Der Umfang ist ein historischer, begrenzter Nachweis; die heutige Registry-Zahl steht separat im aktuellen Snapshot.
+- **3D-Anatomie:** begrenzte Browser-/Quellnachweise für 179/179 lokale GLB-Teile, 36 quellgebundene Landmark-Kandidaten und Human-Atlas-Referenzgruppen. Das belegt keine vollständige weibliche, pädiatrische oder klinische Anatomie; externe Schwangerschafts-/Fetalmodelle sind keine integrierten HalDo-Geometrien.
+- **Arztbuch:** die vorhandenen Vault-/Edge-/Legacy-/Patienten-Fall-Suiten bleiben bestehen. Zusätzlich bestanden auf `4aaa6b4400b999bc5ce295cf07fafc99d703f464` die Datei-/Einwilligungs-/Überweisungsprüfungen **10/10** im Lauf [#49710106157](https://github.com/haldoaios-Official/HalDo/actions/runs/49710106157): AES-GCM-Anhänge, bytegenaue Downloads, Datenschutz-/Entwurfshinweise, bestätigte und unveränderliche Einwilligungen, Widerrufsgrund, nicht-offizielle Überweisungsentwürfe und Rollback. Verwendet wurden ausschließlich synthetische Testdaten; keine Freigabe zur Verarbeitung echter Patientendaten.
+- **Fitness Pro:** auf `4aaa6b4400b999bc5ce295cf07fafc99d703f464` bestanden **13/13 Chromium-Szenarien** im Lauf [#49710106157](https://github.com/haldoaios-Official/HalDo/actions/runs/49710106157): Registry/Launcher, Migration, fehlgeschlagene Speicherzugriffe, Training, Schritte, Wasser, Gewicht, BMI-Hinweis, JSON-/CSV-Export, 390-px-Layout, Reload-Persistenz und keine ungefangenen Browserfehler. Schritte und Wasser sind manuelle Eingaben; es gibt keine Sensor-/Wearable-Messung oder Cloud-Synchronisierung.
 
-Der System-Center-Browserlauf prüft zusätzlich die Darstellung der Qualitätsfreigabe und ihre Suche/Filter. Diese systemweiten Anzeigen machen keine der 90 Apps automatisch zu einer fachlich abgenommenen App.
+Die vier Apps bleiben `partial`; **0 Apps** sind vollständig freigegeben. Für Fitness und Arztbuch bleiben die neun Gates Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI in der Gesamtfreigabe offen.
 
-Diese drei Teilnachweise sind keine vollständige Freigabe. Bei allen drei Apps bleiben die neun vollständigen Release-Gates offen. Die Arztbuch-Prüfung belegt einen lokalen AES-GCM-Browser-Tresor mit synthetischen Testdaten, keine produktionsfähige Mehrbenutzer-Patientenakte und keine Freigabe für echte Patientendaten.
-
-Die 130/130 Zahlen beschreiben die eindeutigen konfigurierten Primärzuordnungen einschließlich 44 A–Z-Planplätzen ohne Registry-Eintrag. Der aktive App-Browser filtert diese 44 Verweise heraus und zeigt 86 Platzierungen für 86 registrierte Apps. Alle 86 Registry-Apps besitzen im veröffentlichten `main`-Stand `928f6a4f772e01adee8e298010fcefcdfb47b426` genau eine A–Z-Primärzuordnung; unzugeordnete Registry-Apps: 0.
-
-Die Arztbuch-Teilnachweise umfassen die bestehenden Gesundheitsjournal- und Sicherheitsabläufe sowie die erste Patienten-/Fallverwaltung. Nicht abgenommen sind weiterhin Vertrags-/Einwilligungsverwaltung, Überweisungen/Arztbriefe, Mehrbenutzer-/Rollenbetrieb, Praxis- oder Krankenkassenanbindung, medizinische Fachinhalte und eine rechtliche/organisatorische Freigabe für echte Patientendaten.
+Die 134 konfigurierten A–Z-IDs umfassen 93 registrierte Apps und 41 geplante Kategorieverweise ohne Registry-Eintrag. Der aktive App-Browser zeigt 93/93 Registry-Apps; unzugeordnete Registry-Apps: 0.
 
 ## 5. Technische Durchsetzung
 
@@ -316,7 +312,7 @@ Die neue gemeinsame Zielarchitektur ist in [HALDO_UNIFIED_IDENTITY_VOICE_AI_INTE
 
 Die globalen `snapshot`-Felder beschreiben den getesteten Registry-/A–Z-Snapshot. App-spezifische Testläufe können auf unterschiedlichen Commits stattfinden (zum Beispiel ein separater Arztbuch-Tresor-Workflow und der Haupt-Shell-/Anatomie-Workflow). Deshalb wird `lastSuccessfulCommit` je Testsuite gespeichert und auf einen vollständigen 40-stelligen Git-Commit-Hash geprüft; `lastSuccessfulRunUrl` verweist auf den zugehörigen GitHub-Actions-Lauf.
 
-Das ist keine Freigabe-Abkürzung: Für eine App bleiben weiterhin alle neun Release-Gates, vollständige Testsuiten, explizite Gate-Ergebnisse und `openGates: []` zwingend. Alle drei derzeit evidenzführenden Apps bleiben `partial`, solange auch nur ein Gate offen ist. Der System-Center-Status und die CI-Vertragsprüfung verwenden dieselbe per-Suite-Regel.
+Das ist keine Freigabe-Abkürzung: Für eine App bleiben weiterhin alle neun Release-Gates, vollständige Testsuiten, explizite Gate-Ergebnisse und `openGates: []` zwingend. Alle vier derzeit evidenzführenden Apps bleiben `partial`, solange auch nur ein Gate offen ist. Der System-Center-Status und die CI-Vertragsprüfung verwenden dieselbe per-Suite-Regel.
 
 
 ## 17. HalDo Foto-Galerie Pro – Release- und Funktionsstatus (06.12.2026)
@@ -347,10 +343,10 @@ Die Anatomy-App bleibt **`partial`** und alle neun Freigabe-Gates bleiben offen.
 Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhängige vollständige weibliche Ganzkörperreferenz, pädiatrische Ganzkörpermodelle, vollständige regionale Weichteil-/Gelenk-/Gefäßabdeckung, die gemeinsame Registrierung der getrennten Quellräume, Offline-/Mobil-/Performance-Abnahme, Barrierefreiheit, Datenlebenszyklus und fachliche/klinische Freigabe sind nicht insgesamt nachgewiesen. Eine zusätzliche Recherche hat XCAT-Neugeborenen-/Kinderprofile, die IT’IS-Modelle THALIA/MARTIN/ATHENA, HDBR-Fetalmodelle, einen externen Newborn-Brain-3D/dHCP-Lehratlas sowie die Basel TotalSegmentator-v3-Datensätze mit 291 pädiatrischen CT- und 249 pädiatrischen MRT-Fällen identifiziert; alles ist im [pädiatrischen Quellenregister](HALDO_3D_ANATOMY_PEDIATRIC_SOURCE_REGISTER.md) dokumentiert. Die IT’IS-Verträge verbieten die Weitergabe von Modelldaten/Derivaten; XCAT benötigt eine Rechteanfrage; HDBR hat NC-SA-Bedingungen; der Neonatal-Gehirnatlas hat CC BY-SA-/Drittkomponentenbedingungen; die Basel-Datensätze sind NIfTI und benötigen Einzelfall-Alters-, Abdeckungs-, Metadaten-, Anonymisierungs- und Segmentqualitätsprüfung. Diese Einträge sind externe Quellenhinweise, keine integrierten HalDo-Modelle. Ein erfolgreicher Spezialtest setzt weder `maturity=accepted` noch einen erfolgreichen Live-Pages-Smoke-Test voraus.
 
 
-## Aktueller A–Z-Stand nach kanonischer Fitness-Registrierung — 16.12.2026
+## Aktueller A–Z- und Freigabestand nach kanonischer Fitness-Registrierung — 16.12.2026
 
 - **93 aktive Registry-Apps:** 72 Basis-Apps und 21 dynamisch geladene Module.
 - **134 eindeutige A–Z-Kategorie-Zuordnungen.**
 - **41 geplante IDs** sind weiterhin nicht registriert.
-- **0 vollständig app-spezifisch abgenommene Apps; 3 teilweise browsergeprüfte Apps; 90 Apps mit offenen app-spezifischen Abnahmepunkten.**
-- Fitness verwendet die bereits vorhandene ID `fitness` in Kategorie D und wird genau einmal als dynamisches Modul registriert. Die Registry-Aufnahme ist keine Freigabe: Die neun Fitness-Release-Gates bleiben offen.
+- **0 vollständig freigegebene Apps; 4 teilweise browsergeprüfte Apps; 89 Apps ohne eigenen Teilnachweis.**
+- Fitness verwendet die vorhandene ID `fitness` in Kategorie D und wird genau einmal dynamisch registriert. Die 13/13-Kernregression belegt nur einen begrenzten Funktionsumfang; alle neun Fitness-Release-Gates bleiben offen.
