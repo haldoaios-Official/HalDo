@@ -38,8 +38,10 @@
   var listeners = new Map();
   var adapters = new Map();
   var enabled = new Set();
+  var starting = new Map();
   var cameraUsers = new Set();
   var cameraStream = null;
+  var cameraRequest = null;
   var activeAppId = null;
   var paused = false;
   var lastSelectAt = 0;
@@ -184,6 +186,7 @@
     if (!appId || String(appId) !== String(activeAppId) || !SENSOR_MODES.includes(mode)) return false;
     var profile = profiles.get(String(appId));
     if (profile) delete profile.sensorConsent[mode];
+    cancelPendingMode(mode);
     if (enabled.has(mode)) disableMode(mode);
     refreshPanel();
     notify("consent", { appId:String(appId), mode:mode, granted:false });
@@ -211,8 +214,7 @@
     return dispatch(activeAppId, type, mode, payload);
   }
 
-  function releaseCamera(mode) {
-    cameraUsers.delete(mode);
+  function stopCameraIfUnused() {
     if (cameraUsers.size || !cameraStream) return;
     try {
       cameraStream.getTracks().forEach(function (track) {
@@ -222,7 +224,44 @@
     cameraStream = null;
   }
 
+  function releaseCamera(mode) {
+    cameraUsers.delete(mode);
+    stopCameraIfUnused();
+  }
+
+  function cancelPendingMode(mode) {
+    var pending = starting.get(mode);
+    if (!pending) return false;
+    try { pending.controller.abort(); } catch (_) {}
+    releaseCamera(mode);
+    return true;
+  }
+
+  function requestCameraStream() {
+    if (cameraStream) return Promise.resolve(cameraStream);
+    if (cameraRequest) {
+      var pendingError = new Error("Ein anderer Kamerastart wartet noch auf die Browserfreigabe.");
+      pendingError.kind = "camera-request-pending";
+      return Promise.reject(pendingError);
+    }
+    var request = navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    }).then(function (stream) {
+      cameraStream = stream;
+      return stream;
+    });
+    cameraRequest = request;
+    request.then(function () {
+      if (cameraRequest === request) cameraRequest = null;
+    }, function () {
+      if (cameraRequest === request) cameraRequest = null;
+    });
+    return request;
+  }
+
   async function disableMode(mode) {
+    cancelPendingMode(mode);
     var adapter = adapters.get(mode);
     if (!adapter || !enabled.has(mode)) {
       releaseCamera(mode);
@@ -246,10 +285,25 @@
     var adapter = adapters.get(mode);
     if (!adapter) return { ok: false, status: "not-available", message: MODE_LABELS[mode] + " ist noch nicht integriert." };
     if (!activeAppId) return { ok:false, status:"no-active-app", message:"Öffne zuerst eine HalDo-App." };
-    if (!hasConsent(activeAppId, mode)) return { ok:false, status:"consent-required", message:"Bitte erlaube diesen Sensor zuerst ausdrücklich für die aktive App." };
+    var requestedAppId = String(activeAppId);
+    if (!hasConsent(requestedAppId, mode)) return { ok:false, status:"consent-required", message:"Bitte erlaube diesen Sensor zuerst ausdrücklich für die aktive App." };
     if (enabled.has(mode)) return { ok: true, status: "enabled" };
+    if (starting.has(mode)) return { ok:false, status:"already-starting", message:"Der Sensormodus wird bereits gestartet." };
+    if (typeof AbortController !== "function") {
+      return { ok:false, status:"abort-controller-unavailable", message:"Der Browser kann einen laufenden Sensorstart nicht sicher abbrechen." };
+    }
 
+    var controller = new AbortController();
+    var pending = { appId:requestedAppId, controller:controller };
+    starting.set(mode, pending);
     var stream = null;
+    function consentStillValid() {
+      return !controller.signal.aborted && !paused &&
+        String(activeAppId || "") === requestedAppId && hasConsent(requestedAppId, mode);
+    }
+    function cancelledResult() {
+      return { ok:false, status:"consent-revoked", message:"Der App-Kontext oder die Sensorfreigabe hat sich während des Starts geändert. Der Sensor wurde nicht aktiviert." };
+    }
     try {
       if (CAMERA_MODES.has(mode)) {
         if (!global.navigator || !navigator.mediaDevices ||
@@ -260,21 +314,30 @@
         if (!navigator.userActivation || !navigator.userActivation.isActive) {
           return { ok:false, status:"user-activation-required", message:"Bitte starte den Kameramodus direkt über die sichtbare HalDo-Schaltfläche." };
         }
-        // getUserMedia is called only from the user's explicit enable action.
-        if (!cameraStream) {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user" },
-            audio: false
-          });
+        // Browser permission prompts cannot be dismissed by script. If consent changes
+        // while one is open, a late stream is stopped before an adapter ever receives it.
+        stream = await requestCameraStream();
+        if (!consentStillValid()) {
+          stopCameraIfUnused();
+          return cancelledResult();
         }
-        stream = cameraStream;
         cameraUsers.add(mode);
+      }
+      if (!consentStillValid()) {
+        releaseCamera(mode);
+        return cancelledResult();
       }
       var result = await adapter.start({
         stream: stream,
-        appId: activeAppId,
+        appId: requestedAppId,
+        signal: controller.signal,
         emit: function (type, payload) { return emitFromAdapter(mode, type, payload); }
       });
+      if (!consentStillValid()) {
+        try { await adapter.stop(); } catch (_) {}
+        releaseCamera(mode);
+        return cancelledResult();
+      }
       if (result === false) throw new Error("Adapter-Start wurde abgelehnt.");
       enabled.add(mode);
       delete adapterErrors[mode];
@@ -284,9 +347,16 @@
     } catch (error) {
       try { await adapter.stop(); } catch (_) {}
       releaseCamera(mode);
+      if (!consentStillValid()) return cancelledResult();
+      if (error && error.kind === "camera-request-pending") {
+        return { ok:false, status:"camera-request-pending", message:"Ein anderer Kamerastart wartet noch auf die Browserfreigabe. Bitte versuche es danach erneut." };
+      }
       adapterErrors[mode] = "Der Eingabeadapter konnte nicht gestartet werden.";
       refreshPanel();
       return { ok: false, status: "error", message: adapterErrors[mode] };
+    } finally {
+      if (starting.get(mode) === pending) starting.delete(mode);
+      refreshPanel();
     }
   }
 
@@ -345,6 +415,8 @@
     if (activeAppId) ensureProfile(activeAppId);
     if (previousId !== activeAppId) {
       SENSOR_MODES.forEach(function (mode) {
+        var pending = starting.get(mode);
+        if (pending && pending.appId !== activeAppId) cancelPendingMode(mode);
         if (enabled.has(mode) && !hasConsent(activeAppId, mode)) disableMode(mode);
       });
     }
@@ -375,7 +447,8 @@
           enabled: enabled.has(mode),
           consented: hasConsent(activeAppId, mode),
           consentAppId: hasConsent(activeAppId, mode) ? activeAppId : null,
-          status: enabled.has(mode) ? "enabled" : adapters.has(mode) ? "ready" : "not-integrated",
+          starting: starting.has(mode),
+          status: enabled.has(mode) ? "enabled" : starting.has(mode) ? "starting" : adapters.has(mode) ? "ready" : "not-integrated",
           error: adapterErrors[mode] || null
         };
       })
@@ -398,16 +471,18 @@
     if (!panel || !panel.isConnected) return;
     var s = status();
     var modes = s.modalities.map(function (mode) {
-      var state = mode.enabled ? "Aktiv" : mode.available ? (mode.consented ? "Für diese App freigegeben" : "Freigabe für aktive App fehlt") : "Noch nicht integriert";
+      var state = mode.enabled ? "Aktiv" : mode.starting ? "Startvorgang läuft" : mode.available ? (mode.consented ? "Für diese App freigegeben" : "Freigabe für aktive App fehlt") : "Noch nicht integriert";
       var action = !mode.available
         ? '<button type="button" class="hc-btn" disabled>Erkennungsmodul fehlt</button>'
         : !s.activeAppId
           ? '<button type="button" class="hc-btn" disabled>Erst App öffnen</button>'
-          : mode.enabled
-            ? '<button type="button" class="hc-btn" data-control-disable="' + mode.id + '">Deaktivieren</button>'
-            : !mode.consented
-              ? '<button type="button" class="hc-btn hc-primary" data-control-consent="' + mode.id + '">Für aktive App freigeben</button>'
-              : '<div class="hc-actions"><button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button><button type="button" class="hc-btn" data-control-revoke="' + mode.id + '">Freigabe entziehen</button></div>';
+          : mode.starting
+            ? '<button type="button" class="hc-btn" disabled>Start wird geprüft …</button>'
+            : mode.enabled
+              ? '<button type="button" class="hc-btn" data-control-disable="' + mode.id + '">Deaktivieren</button>'
+              : !mode.consented
+                ? '<button type="button" class="hc-btn hc-primary" data-control-consent="' + mode.id + '">Für aktive App freigeben</button>'
+                : '<div class="hc-actions"><button type="button" class="hc-btn hc-primary" data-control-enable="' + mode.id + '">Mit Kamera starten</button><button type="button" class="hc-btn" data-control-revoke="' + mode.id + '">Freigabe entziehen</button></div>';
       return '<div class="hc-mode"><div><strong>' + MODE_LABELS[mode.id] + '</strong><div class="hc-muted">' + state + '</div></div>' + action + '</div>';
     }).join("");
     panel.innerHTML =
