@@ -27,3 +27,11 @@ The Arztbuch workflow runs:
 - patient and case management browser regression
 
 All browser fixtures use synthetic test records. Do not treat the tests as authorization to store real patient data in an unreviewed deployment.
+
+## Zusatznachweis 16.12.2026 – Dokumente, Einwilligungen und Überweisungen
+
+Die aktive Arztbuch-Haupt-Shell zeigt getrennte Bereiche für Dokumente, Überweisungen und Einwilligungen. Die Chromium-Regressionssuite `scripts/test-arztbuch-documents-consents-referrals-browser.mjs` bestand am 16.12.2026 mit **10/10 Prüfungen** im Inventar-Workflow [#49838859614](https://github.com/haldoaios-Official/HalDo/actions/runs/49838859614), geprüft auf PR-Head `cfde3d6e9eb430e24067082af1307ba5bc6fa91d` mit dem damaligen Main-Code als Basis.
+
+Nachgewiesen sind synthetische PDF-/Bild-/Textanhänge im bestehenden AES-GCM-Tresor, Dateisignatur-/Größenvalidierung, bytegenaue entschlüsselte Downloads, interne Druckhinweise, bestätigte Einwilligungen mit begründetem Widerruf, unveränderliche widerrufene Einwilligungen, klar nicht-offizielle Überweisungsentwürfe, Löschschutz für verknüpfte Patienten/Fälle und Rollback fehlgeschlagener Tresorschreibvorgänge.
+
+**Grenze:** Dies ist ein technischer Teilnachweis mit Testdaten, keine Freigabe für echte Patientendaten, keine elektronische Signatur, keine offizielle Übermittlung/Überweisung, keine Praxis-/Krankenkassenanbindung und kein Mehrbenutzer-Backend. Alle neun individuellen Arztbuch-Release-Gates bleiben offen.
