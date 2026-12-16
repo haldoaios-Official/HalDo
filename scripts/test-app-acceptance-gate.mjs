@@ -29,7 +29,7 @@ function sourceBlock(source, start, end, label) {
 
 assert.equal(manifest.schemaVersion, 1);
 assert.equal(manifest.product, 'HalDo AI OS Pro Max Professional');
-assert.equal(manifest.snapshot.sourceCommit, '68331bd3841fd0d0dc4d87573b1b67de54085a28');
+assert.equal(manifest.snapshot.sourceCommit, 'c66dd0d65d4a7c553ffda98ef4defe13e424f0c8');
 assert.ok(/^[0-9a-f]{40}$/.test(manifest.snapshot.testedCommit));
 assert.ok(/^https:\/\/github\.com\/haldoaios-Official\/HalDo\/actions\/runs\/\d+$/.test(manifest.snapshot.lastSuccessfulRunUrl));
 assert.equal(manifest.policy.defaultStatus, 'unverified');
@@ -105,14 +105,14 @@ const renderedUniqueApps = [...new Set(renderedPlacements)];
 assert.equal(renderedPlacements.length, 95);
 assert.equal(renderedUniqueApps.length, 95);
 
-// Historical evidence snapshot remains pinned to the earlier 87-app tested commit.
+// The acceptance snapshot is refreshed only from a completed main inventory run.
 assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
   categories:26,
-  configuredPlacements:131,
-  configuredUniqueIds:131,
-  renderedPlacements:87,
-  renderedUniqueAppIds:87,
-  unresolvedCategoryReferences:44,
+  configuredPlacements:134,
+  configuredUniqueIds:134,
+  renderedPlacements:95,
+  renderedUniqueAppIds:95,
+  unresolvedCategoryReferences:39,
   registryAppsWithoutCategory:0
 });
 
