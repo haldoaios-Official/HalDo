@@ -22,3 +22,5 @@ Der Browserkern unterstützt lokale Hilfe-/Statusbefehle und die geprüften Skil
 - `blocked`-Skills haben keinen Ausführen-Schalter und bleiben auch bei direktem Aufruf gesperrt.
 
 Der Browserregressionstest prüft Ablehnung ohne Zustimmung, Ablehnung des Boolean-Bypass, explizite Zustimmung per UI, genau eine Ausführung und die sichtbare Sperre blockierter Skills.
+
+**Grenze:** Diese Freigabe schützt die lokale Skill-API vor Boolean-Bypass und versehentlicher Wiederverwendung. Sie ist keine serverseitige Benutzer-Authentifizierung und schaltet weder externe Provider-Aufrufe noch Geräte-/OS-Administration frei.
