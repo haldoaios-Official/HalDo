@@ -23,7 +23,7 @@
 - Schritt- und Wassermengen sind manuelle Eingaben; die App misst keine Sensoren oder Wearables.
 - Fitnessdaten bleiben im lokalen HalDo-Browserprofil; es gibt keine Cloud-Synchronisierung.
 - Das Modul ist ein Trainings-/Dokumentationswerkzeug und keine Diagnose-, Therapie- oder medizinische Empfehlung.
-- Der dokumentierte Status ist **Teilnachweis (`partial`), nicht freigegeben**. Der Haupt-Shell-Browserlauf bestand 13/13 Prüfungen auf Main `22a54c123a516e2bb2263f075bfd5a1b63aa360f` ([CI-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/49775030358)). Belegt sind Registry/Launcher, Migration, Kernabläufe, Fehlerbehandlung beim Speichern, Export/Import, Reload-Persistenz und 390-px-Layout. Alle neun individuellen Release-Gates (Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI) bleiben offen; der Browserlauf ist nur ein begrenzter technischer Teilnachweis.
+- Der dokumentierte Status ist **Teilnachweis (`partial`), nicht freigegeben**. Der Haupt-Shell-Browserlauf bestand 13/13 Prüfungen auf Main `f57290f986101171aa3385e617ed462ffdaad703` ([CI-Lauf](https://github.com/haldoaios-Official/HalDo/actions/runs/49801273561)). Belegt sind Registry/Launcher, Migration, Kernabläufe, Fehlerbehandlung beim Speichern, Export/Import, Reload-Persistenz und 390-px-Layout. Alle neun individuellen Release-Gates (Registry, Launcher, Kernabläufe, Datenlebenszyklus, Fehlerbehandlung, Sicherheit/Datenschutz, Responsive/Barrierefreiheit, Dokumentation und Release-CI) bleiben offen; der Browserlauf ist nur ein begrenzter technischer Teilnachweis.
 
 ## Tests
 
