@@ -34,13 +34,17 @@ try{
   page.on('dialog',dialog=>dialog.accept());
 
   async function dismissWelcome(){
-  await page.waitForTimeout(350);
-  await page.evaluate(()=>{
-    const welcome=window.HalDo&&window.HalDo.WelcomeExperience;
-    if(welcome&&typeof welcome.close==='function')welcome.close();
-  });
-  await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
-}
+    const welcome=page.locator('#haldo-v161-welcome');
+    // The global welcome is intentionally conditional (for example after a
+    // previous dismissal). Do not invoke a close hook when no overlay exists.
+    const appeared=await welcome.waitFor({state:'attached',timeout:5000}).then(()=>true).catch(()=>false);
+    if(!appeared)return;
+    await welcome.waitFor({state:'visible',timeout:5000});
+    const primary=welcome.locator('.h161-button').first();
+    await primary.waitFor({state:'visible',timeout:5000});
+    await primary.click({timeout:10000});
+    await welcome.waitFor({state:'detached',timeout:10000});
+  }
 
   async function launchCalendar(){
     await page.waitForFunction(()=>window.HalDo&&window.HalDo.KalenderPro&&typeof window.HalDo.KalenderPro.open==='function',null,{timeout:30000});
