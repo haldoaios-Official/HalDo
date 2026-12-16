@@ -2080,6 +2080,13 @@ try {
   // action. Restrict tab switching to the actual tab-strip buttons so the
   // locator remains unique and exercises the intended UI control.
   await coldRoot.locator('button.hdx-tab[data-arzt-tab="overview"]').click();
+  const colorfulOverviewCard=coldRoot.locator('.hdx-card').filter({hasText:'Farbige Anatomie'}).last();
+  await colorfulOverviewCard.waitFor({state:'visible',timeout:10000});
+  const colorfulOverviewText=await colorfulOverviewCard.innerText();
+  assert.match(colorfulOverviewText,/Persönliches 2D-Porträt/);
+  assert.match(colorfulOverviewText,/getrennten Körper- und Human-Atlas-Quelllayern/);
+  const colorfulLaunchButton=coldRoot.locator('button.hdx-btn[data-arzt-tab="anatomy"]');
+  assert.equal((await colorfulLaunchButton.innerText()).trim(),'🎨 Farbige Anatomie öffnen');
   await coldRoot.locator('button.hdx-tab[data-arzt-tab="anatomy"]').click();
   await coldRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:15000});
   await coldPage.unroute(heldAtlasPattern);
