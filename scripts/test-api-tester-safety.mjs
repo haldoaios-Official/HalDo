@@ -84,6 +84,7 @@ try {
   const send = page.locator('#at-go');
   const output = page.locator('#at-out');
   await send.waitFor({ state:'visible', timeout:10000 });
+  await page.waitForFunction(() => document.querySelector('#at-go')?.dataset.apiTesterReady === 'true', null, { timeout:5000 });
   pass('API-Tester öffnet mit den vorhandenen GET/POST/PUT/DELETE-Steuerelementen.');
 
   await url.fill(base + '/mock-api');
