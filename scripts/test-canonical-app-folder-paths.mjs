@@ -15,7 +15,8 @@ const canonicalModules = [
   ['./HalDo/apps/music-studio-pro/music-studio-pro.js', 'HalDo/apps/music-studio-pro/music-studio-pro.js'],
   ['./HalDo/apps/video-studio-pro/video-studio-pro.js', 'HalDo/apps/video-studio-pro/video-studio-pro.js'],
   ['./HalDo/apps/system-center/haldo-system-center.js', 'HalDo/apps/system-center/haldo-system-center.js'],
-  ['./HalDo/apps/jarvis/haldo-jarvis.js', 'HalDo/apps/jarvis/haldo-jarvis.js']
+  ['./HalDo/apps/jarvis/haldo-jarvis.js', 'HalDo/apps/jarvis/haldo-jarvis.js'],
+  ['./HalDo/apps/fitness/haldo-fitness.js', 'HalDo/apps/fitness/haldo-fitness.js']
 ];
 
 for (const [scriptSrc, repositoryPath] of canonicalModules) {
@@ -25,7 +26,8 @@ for (const [scriptSrc, repositoryPath] of canonicalModules) {
 
 const shellScriptSources = [...shell.matchAll(/<script[^>]*src=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1]);
 const nestedAppSources = shellScriptSources.filter((source) => source.startsWith('./HalDo/apps/'));
-assert.ok(nestedAppSources.length >= 5, 'main shell must expose the migrated HalDo app modules');
+assert.ok(nestedAppSources.length >= 6, 'main shell must expose the migrated HalDo app modules');
+assert.doesNotMatch(shell,/HalDo\.Fitness\s*=\s*\{/, 'Fitness must have one canonical module implementation, not a second inline copy.');
 assert.equal(new Set(nestedAppSources).size, nestedAppSources.length, 'main shell must not load a canonical app module twice');
 assert.ok(
   !shellScriptSources.some((source) => source.startsWith('./apps/')),

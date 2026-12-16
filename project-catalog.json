@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "78eeeb482ab8fb986ba3f7cae31c834d07fcd977",
+    "commit": "b8c4f60bdbc64a71a3dbaed99f6818c7924afddc",
     "ref": "main"
   },
-  "fileCount": 977,
+  "fileCount": 980,
   "statusCounts": {
-    "quality-tooling": 114,
-    "documentation": 78,
-    "loaded-in-shell": 27,
+    "quality-tooling": 115,
+    "documentation": 79,
+    "loaded-in-shell": 28,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -338,6 +338,20 @@
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
       "size": 110872
+    },
+    {
+      "path": "HalDo/apps/fitness/README.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 2301
+    },
+    {
+      "path": "HalDo/apps/fitness/haldo-fitness.js",
+      "type": "JavaScript",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 29183
     },
     {
       "path": "HalDo/apps/gallery/README.md",
@@ -6288,6 +6302,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 18495
+    },
+    {
+      "path": "scripts/test-fitness-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 13265
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
