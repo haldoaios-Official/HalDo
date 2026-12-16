@@ -493,7 +493,7 @@
       "type": "JavaScript-Modul",
       "area": "HalDo QR Studio",
       "status": "loaded-in-shell",
-      "size": 25012
+      "size": 25019
     },
     {
       "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
