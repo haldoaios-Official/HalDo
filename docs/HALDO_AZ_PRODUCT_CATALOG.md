@@ -888,7 +888,7 @@ Im bestehenden HalDo System Center Pro wurde eine zusätzliche Ansicht AppStore 
 - Die existierende stabile ID app-registry bleibt erhalten. Der bestehende AppBrowser wird auf den zentralen AppStore weitergeleitet; es entsteht keine zweite Registry-ID und keine konkurrierende App-Liste.
 
 ### 16.3 Umsetzung und Prüfstand
-**Draft-PR:** [#113 – HalDo AppStore A–Z aus kanonischem Produktkatalog](https://github.com/haldoaios-Official/HalDo/pull/113)  
+**Gemergter PR:** [#113 – HalDo AppStore A–Z aus kanonischem Produktkatalog](https://github.com/haldoaios-Official/HalDo/pull/113) – Merge am 10.12.2026 um 04:00:36 UTC, Merge-Commit `6924a24450487650e1c4bd372d84b872a3cd65ab`.  
 **Branch:** feature/haldo-a-z-app-explorer-20261210  
 **System-Center-Code:** HalDo/apps/system-center/haldo-system-center.js  
 **Browser-Vertrag:** scripts/test-system-center-main.mjs
@@ -902,13 +902,10 @@ Die Browserregression prüft zusätzlich:
 - Suche und Filter für Kategorie D und eine offene Plan-ID;
 - bestehende app-registry-ID und AppStore-API.
 
-**Letzter bestätigter Teststatus (10.12.2026):** Der System-Center-Haupt-Shell-Chromiumschritt bestand im A–Z-Inventarlauf und im separaten Router-AI-Lauf. Die restliche Gesamt-CI des A–Z-Laufs wird weiterhin durch die vorhandenen Anatomie-, 179-GLB-Skelett-, Jarvis-, AI-Memory- und Galerieprüfungen geführt. Der AppStore ist deshalb noch nicht als vollständig freigegeben oder live bezeichnet.
+**Historischer Teststatus (10.12.2026, vor dem Merge):** Der System-Center-Haupt-Shell-Chromiumschritt bestand im damaligen A–Z-Inventarlauf und im separaten Router-AI-Lauf. Die damalige Rest-CI wurde noch durch Anatomie-, 179-GLB-Skelett-, Jarvis-, AI-Memory- und Galerieprüfungen ergänzt.
 
-### 16.4 Verbindliche nächste Schritte
-1. Alle verbleibenden A–Z-Gesamt-CI-Schritte und den 179-GLB-Browserlauf auf dem neuesten PR-Commit erfolgreich abschließen.
-2. AppStore-/System-Center-Funktion nach dem Browsernachweis vollständig dokumentieren und alle Testbefunde synchron halten.
-3. Erst nach grüner Gesamt-CI PR #113 für eine Freigabe prüfen. Ein erfolgreicher Merge und ein erfolgreicher GitHub-Pages-Build sind nötig, bevor die Ansicht auf main/live als verfügbar gemeldet wird.
-4. Danach die eigentliche Nutzbarkeit der priorisierten Apps einzeln weiter ausbauen (Arztbuch, Anatomie, Jarvis/Voice, Musikstudio, Videostudio); Registry-Einträge allein bleiben kein Funktionsnachweis.
+### 16.4 Nachtrag zum Main-Stand (16.12.2026)
+PR #113 ist gemergt. Im aktuellen Main-Inventarlauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestand die System-Center-Haupt-Shell mit **10/10** Prüfungen; nachgewiesen sind unter anderem der echte Launcher und das Öffnen der AppStore-Oberfläche. Der gesamte Inventarworkflow bestand 75/75 Schritte. Der GitHub-Pages-Build [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) war erfolgreich. Die Integration macht den AppStore in `main` verfügbar, aber nicht automatisch jede gelistete App vollständig freigegeben.
 
 **Leitlinie:** Eine zentrale App-Liste. Alle bekannten Apps und Pläne auffindbar. Echte Startwege statt Fake-Buttons. Nutzbare Funktionen statt bloßer Kacheln. Nachweis vor Freigabe.
 
@@ -938,7 +935,7 @@ Die App bleibt **nicht freigegeben**. Die neun individuellen Fitness-Release-Gat
 
 ## 18. Reiseplaner und Packliste – kanonischer Modul-Port (16.12.2026)
 
-Die bestehenden A–Z-IDs `trip` und `packing` werden im Kandidaten-Branch `feat/travel-planner-packing-current-main-20261216` durch eine gemeinsame Quelle `HalDo/apps/travel/haldo-travel-planner.js` geladen. Die vorhandenen Travel-Menüeinträge und zentralen Routen bleiben erhalten; die beiden alten Inline-Kopien in `index.html` sind entfernt.
+Die bestehenden A–Z-IDs `trip` und `packing` wurden über PR [#248](https://github.com/haldoaios-Official/HalDo/pull/248) am 16.12.2026 in `main` übernommen (Merge-Commit `d3a10c58ee51d0481f9289b60b3f2d3493810865`). Sie werden durch die gemeinsame Quelle `HalDo/apps/travel/haldo-travel-planner.js` geladen. Die vorhandenen Travel-Menüeinträge und zentralen Routen bleiben erhalten; die beiden alten Inline-Kopien in `index.html` sind entfernt.
 
 **Reiseplaner:** Reisen mit Reiseziel, Start-/Enddatum, Notizen und optionalem Budget; Stopps mit Ort, Datum, Uhrzeit, Notiz und optionalen Kosten; Bearbeiten/Löschen und JSON-Export. Die Legacy-Felder `dest` und `date` bleiben im Datensatz erhalten.
 
@@ -948,12 +945,16 @@ Die bestehenden A–Z-IDs `trip` und `packing` werden im Kandidaten-Branch `feat
 
 **Nicht implementiert:** keine Buchungs- oder Zahlungsanbieter, keine Live-Flüge/Hotels, keine Karten-/Routen-API, keine automatische Reise-Synchronisierung und keine Cloud-Freigabe.
 
-**Registry-Snapshot des Kandidaten:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
+**Verifizierter Main-Registry-Snapshot:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
 
-**Abnahmegrenze:** Der Kandidat ist noch nicht gemergt. Die Browserregression prüft Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Packlistenvorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten 390/360/320 px. Bis der entsprechende GitHub-Actions-Lauf erfolgreich ist, bleiben beide Apps im Registry-Katalog sichtbar, aber nicht als vollständig freigegeben bezeichnet.
+**Abnahmegrenze:** Die Module sind in `main` integriert. Der aktuelle Haupt-Shell-Lauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestätigte die gemeinsame Reise-/Packlistenregression mit 17/17 Prüfungen: Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Vorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und 390/360/320-px-Layouts. Beide Apps bleiben ohne vollständige app-spezifische Produktfreigabe.
 
 ## QR Studio und QR Sticker – technische Umsetzung (PR #268, 16.12.2026)
 
-Die vorhandenen IDs `qr` und `qr-sticker` werden im Draft [PR #268](https://github.com/haldoaios-Official/HalDo/pull/268) durch das gemeinsame Modul `HalDo/apps/qr/haldo-qr-apps.js` umgesetzt. Der QR-Renderer ist lokal im Repository gebündelt (qrcode-generator 2.0.4, MIT); die QR-Nutzlast wird nicht an einen QR-Erzeugungsdienst übertragen.
+Die vorhandenen IDs `qr` und `qr-sticker` wurden durch PR [#268](https://github.com/haldoaios-Official/HalDo/pull/268) am 16.12.2026 in `main` integriert. Beide verwenden das gemeinsame Modul `HalDo/apps/qr/haldo-qr-apps.js`. Der QR-Renderer ist lokal im Repository gebündelt (qrcode-generator 2.0.4, MIT); die QR-Nutzlast wird nicht an einen QR-Erzeugungsdienst übertragen.
 
-Im vollständigen Haupt-Shell-Chromiumlauf [49852014361](https://github.com/haldoaios-Official/HalDo/actions/runs/49852014361) bestanden QR Studio **8/8** und QR Sticker **6/6** Szenarien. Beide bestehenden Registry-IDs sind als getrennte `partial`-Abnahmeeinträge erfasst. Diese Tests sind ein begrenzter technischer Teilnachweis, keine Vollfreigabe. Scannen, dauerhafte Sammlung, Synchronisierung und reale Drucker-/Kamerakompatibilität bleiben offen.
+Im vollständigen Main-Inventarlauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestanden QR Studio **8/8** und QR Sticker **6/6** Browser-Szenarien. Beide bestehenden Registry-IDs sind als getrennte `partial`-Abnahmeeinträge erfasst. Diese Tests sind ein begrenzter technischer Teilnachweis, keine Vollfreigabe. Scannen, dauerhafte Sammlung, Synchronisierung und reale Drucker-/Kamerakompatibilität bleiben offen.
+
+## Aktueller Main-Prüfstand nach den Merges PR #248/#265/#267/#268 – 16.12.2026
+
+Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollständigen A–Z-/Inventarworkflow [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) mit **75/75 Schritten**: 95 Runtime-Apps (72 Basis + 23 dynamische), 26 Kategorien, 134 eindeutige A–Z-Zuordnungen, 39 geplante IDs ohne Runtime-Eintrag und 0 unzugeordnete Apps. QR Studio 8/8 und QR Sticker 6/6; Reiseplaner/Packliste 17/17. Der Project-Catalog-Abgleich bestätigte 1.001 Dateien mit exakten Pfaden, Bytegrößen und Statussummen. Der GitHub-Pages-Build [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) war erfolgreich. Acceptance bleibt 0 vollständig freigegeben, 6 teilweise browsergeprüft, 89 mit offenen app-spezifischen Gates.

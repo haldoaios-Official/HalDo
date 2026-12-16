@@ -1780,7 +1780,7 @@
         "source": "eigenständiges Modul / dynamische Registry-Registrierung"
       }
     ],
-    "note": "Die 92 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 20 dynamisch registrierten IDs. Das ist keine Liste von 92 vollständig freigegebenen Apps."
+    "note": "Die 95 Runtime-Apps bestehen aus 72 Basis-Registry-Einträgen und 23 dynamisch registrierten IDs. Das ist keine Liste von 95 vollständig freigegebenen Apps."
   },
   "unresolvedPlannedIds": [
     {
