@@ -1,0 +1,49 @@
+name: Validate HalDo Shared Control Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'js/haldo-control.js'
+      - 'index.html'
+      - 'scripts/test-hal-do-control-browser.mjs'
+      - '.github/workflows/validate-hal-do-control.yml'
+      - 'project-catalog.json'
+  push:
+    branches: [main]
+    paths:
+      - 'js/haldo-control.js'
+      - 'index.html'
+      - 'scripts/test-hal-do-control-browser.mjs'
+      - '.github/workflows/validate-hal-do-control.yml'
+      - 'project-catalog.json'
+
+concurrency:
+  group: haldo-shared-control-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  control-contract:
+    name: Shared Control and sensor-consent Chromium regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check shared Control module syntax
+        run: node --check js/haldo-control.js
+      - name: Check Control browser test syntax
+        run: node --check scripts/test-hal-do-control-browser.mjs
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run real HalDo shell Control and consent regression
+        run: node scripts/test-hal-do-control-browser.mjs
