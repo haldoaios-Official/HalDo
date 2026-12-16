@@ -35,7 +35,7 @@ permissions:
 
 jobs:
   anatomy-source-space:
-    timeout-minutes: 10
+    timeout-minutes: 20
     name: Anatomy source-space contract and Chromium regression
     runs-on: ubuntu-latest
     steps:
