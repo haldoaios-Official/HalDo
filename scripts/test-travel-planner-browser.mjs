@@ -167,7 +167,7 @@ try{
   await page.evaluate(()=>window.HalDo.Packing.open());
   let packRoot=page.locator('[data-travel-root]').last();
   await packRoot.waitFor({state:'visible',timeout:10000});
-  await packRoot.getByText('Meine Packliste (Altbestand)',{exact:true}).waitFor();
+  await packRoot.getByRole('heading',{name:'Meine Packliste (Altbestand)',exact:true}).waitFor({state:'visible'});
   await packRoot.getByText('Badeschuhe',{exact:true}).waitFor();
   assert.equal(await packRoot.locator('[data-pack-toggle]').count(),2);
   pass('Legacy packing object is migrated in memory and its checked/unchecked items remain available.');
