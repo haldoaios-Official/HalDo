@@ -175,7 +175,7 @@ try{
   await packRoot.locator('[data-pack-list-form] [name="name"]').fill('Berlin Koffer');
   await packRoot.locator('[data-pack-list-form] [name="tripId"]').selectOption({label:'Berlin aktualisiert'});
   await packRoot.locator('[data-pack-list-form] button[type="submit"]').click();
-  await packRoot.getByText('Berlin Koffer',{exact:true}).waitFor();
+  await packRoot.getByRole('heading',{name:'Berlin Koffer',exact:true}).waitFor({state:'visible'});
   await packRoot.locator('[data-pack-template="Strand"]').click();
   await packRoot.getByText('Sonnencreme',{exact:true}).waitFor();
   await packRoot.locator('[data-pack-item-form] [name="name"]').fill('Kamera');
@@ -213,7 +213,7 @@ try{
   const reopenedPack=reopenedRoots.nth(1);
   await reopenedTrip.getByText('Berlin aktualisiert',{exact:true}).waitFor();
   await reopenedTrip.getByText('Pergamonmuseum',{exact:true}).waitFor();
-  await reopenedPack.getByText('Berlin Koffer',{exact:true}).waitFor();
+  await reopenedPack.getByRole('heading',{name:'Berlin Koffer',exact:true}).waitFor({state:'visible'});
   await reopenedPack.getByText('Kamera',{exact:true}).waitFor();
   await reopenedPack.getByText('× 3',{exact:true}).waitFor();
   pass('Trips, itinerary stops and packing lists persist after a full reload and fresh app launch.');
