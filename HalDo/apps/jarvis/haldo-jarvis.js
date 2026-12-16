@@ -16,6 +16,38 @@
   var activeTab = 'overview';
   var activity = [];
   var skills = new Map();
+  // Fixed capability policy for first-party integrations. This is an allowlist,
+  // not a JavaScript sandbox against arbitrary same-origin code.
+  var PERMISSION_POLICY = Object.freeze({
+    'system.read': Object.freeze({risk:'safe', label:'HalDo-Systemdaten lesen'}),
+    'time.read': Object.freeze({risk:'safe', label:'Lokale Zeit lesen'}),
+    'apps.open': Object.freeze({risk:'safe', label:'Registrierte HalDo-App öffnen'}),
+    'voice.read': Object.freeze({risk:'safe', label:'Aktives Fenster vorlesen'}),
+    'avatar.update': Object.freeze({risk:'safe', label:'Erlaubten Avatar-Zustand setzen'}),
+    'vehicle.read': Object.freeze({risk:'safe', label:'Lokales Fahrzeugprofil lesen'}),
+    'camera.read': Object.freeze({risk:'safe', label:'Lokales Kamera-Inventar lesen'}),
+    'data.write': Object.freeze({risk:'confirm', label:'Daten verändern'}),
+    'system.modify': Object.freeze({risk:'confirm', label:'Systemeinstellungen verändern'}),
+    'external.send': Object.freeze({risk:'confirm', label:'Externe Aktion senden'}),
+    'code.execute': Object.freeze({risk:'blocked', label:'Beliebigen Code ausführen'}),
+    'system.admin': Object.freeze({risk:'blocked', label:'Administrative Systemaktion'})
+  });
+  var CORE_SKILL_PERMISSIONS = Object.freeze({
+    'system-status':'system.read',
+    'date-time':'time.read',
+    'open-app':'apps.open',
+    'read-active':'voice.read',
+    'system-modification-template':'system.modify',
+    'arbitrary-code':'code.execute'
+  });
+  var EXTENSION_SKILL_PERMISSIONS = Object.freeze({
+    'device-hub-summary':'system.read',
+    'device-hub-connected-apps':'system.read',
+    'device-hub-device-control':'system.admin',
+    'device-hub-cyborg-activity':'avatar.update',
+    'car-kitt-status':'vehicle.read',
+    'security-camera-inventory':'camera.read'
+  });
   var voiceUnsubscribers = [];
   var observer = null;
 
@@ -271,23 +303,42 @@
     setReply(fallback, 'error'); return fallback;
   }
 
-  function registerSkill(skill) {
+  function storeSkill(skill, permission) {
     if (!skill || !/^[a-z0-9][a-z0-9._-]{1,63}$/i.test(String(skill.id || '')) ||
         typeof skill.run !== 'function' || !String(skill.name || '').trim()) {
       throw new Error('Ungültiger Jarvis-Skill: ID, Name und run-Funktion sind erforderlich.');
     }
-    var risk = skill.risk || 'safe';
-    if (['safe','confirm','blocked'].indexOf(risk) < 0) throw new Error('Unbekannte Risikostufe: ' + risk);
+    var policy = PERMISSION_POLICY[permission];
+    if (!policy) throw new Error('Unbekannte Jarvis-Berechtigung: ' + permission);
+    if (skill.permission && skill.permission !== permission) {
+      throw new Error('Berechtigungszuordnung für Jarvis-Skill stimmt nicht: ' + skill.id);
+    }
+    if (skill.risk && skill.risk !== policy.risk) {
+      throw new Error('Risikostufe widerspricht der festen Jarvis-Berechtigung: ' + skill.id);
+    }
     if (skills.has(skill.id)) throw new Error('Jarvis-Skill ist bereits registriert: ' + skill.id);
     skills.set(skill.id, {
       id:skill.id, name:String(skill.name), description:String(skill.description || ''),
-      risk:risk, run:skill.run
+      permission:permission, permissionLabel:policy.label, risk:policy.risk, run:skill.run
     });
     if (root && root.isConnected) render();
     return function () {
       var removed = skills.delete(skill.id);
       if (removed && root && root.isConnected) render();
     };
+  }
+  function registerCoreSkill(skill) {
+    var permission = skill && CORE_SKILL_PERMISSIONS[skill.id];
+    if (!permission) throw new Error('Unbekannter Jarvis-Core-Skill: ' + (skill && skill.id));
+    return storeSkill(skill, permission);
+  }
+  // Existing first-party modules may register only an explicitly listed ID.
+  // The permission and risk are derived here; callers cannot elevate either.
+  function registerSkill(skill) {
+    var id = skill && String(skill.id || '');
+    var permission = EXTENSION_SKILL_PERMISSIONS[id];
+    if (!permission) throw new Error('Nicht freigegebene Jarvis-Erweiterungs-Skill-ID: ' + id);
+    return storeSkill(skill, permission);
   }
   function contextFingerprint(context) {
     try { return JSON.stringify(context == null ? {} : context); }
@@ -300,7 +351,7 @@
     if (fingerprint === null) return null;
     var approval = Object.freeze({
       skillId: skill.id,
-      expiresAt: Date.now() + 60000,
+      expiresAt: Date.now() + 10000,
       contextFingerprint: fingerprint
     });
     issuedApprovals.add(approval);
@@ -353,12 +404,12 @@
     }
     return executeSkill(skill, context);
   }
-  registerSkill({id:'system-status', name:'Systemstatus lesen', description:'Liest nur technische Verfügbarkeiten der Browser-/HalDo-Schnittstellen.', risk:'safe', run:statusSummary});
-  registerSkill({id:'date-time', name:'Datum und Uhrzeit', description:'Liest die lokale Browserzeit.', risk:'safe', run:function(){return new Date().toLocaleString('de-DE');}});
-  registerSkill({id:'open-app', name:'HalDo-App öffnen', description:'Startet eine existierende App über die offizielle HalDo-Registry.', risk:'safe', run:function(context){var app=resolveApp(context.app||'');if(!app)throw new Error('App nicht in der Registry gefunden.');return openApp(app);}});
-  registerSkill({id:'read-active', name:'Aktives Fenster vorlesen', description:'Verwendet den gemeinsamen Voice Hub.', risk:'safe', run:function(){if(!H.VoiceHub||!H.VoiceHub.readActive)throw new Error('Voice Hub nicht verfügbar.');return H.VoiceHub.readActive();}});
-  registerSkill({id:'system-modification-template', name:'Systemänderung', description:'Vorlage für künftige Aktionen, die eine Bestätigung brauchen.', risk:'confirm', run:function(){return 'Die bestätigungspflichtige Aktion wurde freigegeben.';}});
-  registerSkill({id:'arbitrary-code', name:'Beliebige Codeausführung', description:'Nicht unterstützt und ausdrücklich gesperrt.', risk:'blocked', run:function(){throw new Error('Nicht verfügbar.');}});
+  registerCoreSkill({id:'system-status', name:'Systemstatus lesen', description:'Liest nur technische Verfügbarkeiten der Browser-/HalDo-Schnittstellen.', risk:'safe', run:statusSummary});
+  registerCoreSkill({id:'date-time', name:'Datum und Uhrzeit', description:'Liest die lokale Browserzeit.', risk:'safe', run:function(){return new Date().toLocaleString('de-DE');}});
+  registerCoreSkill({id:'open-app', name:'HalDo-App öffnen', description:'Startet eine existierende App über die offizielle HalDo-Registry.', risk:'safe', run:function(context){var app=resolveApp(context.app||'');if(!app)throw new Error('App nicht in der Registry gefunden.');return openApp(app);}});
+  registerCoreSkill({id:'read-active', name:'Aktives Fenster vorlesen', description:'Verwendet den gemeinsamen Voice Hub.', risk:'safe', run:function(){if(!H.VoiceHub||!H.VoiceHub.readActive)throw new Error('Voice Hub nicht verfügbar.');return H.VoiceHub.readActive();}});
+  registerCoreSkill({id:'system-modification-template', name:'Systemänderung', description:'Vorlage für künftige Aktionen, die eine Bestätigung brauchen.', risk:'confirm', run:function(){return 'Die bestätigungspflichtige Aktion wurde freigegeben.';}});
+  registerCoreSkill({id:'arbitrary-code', name:'Beliebige Codeausführung', description:'Nicht unterstützt und ausdrücklich gesperrt.', risk:'blocked', run:function(){throw new Error('Nicht verfügbar.');}});
 
   function skillMarkup() {
     var items = Array.from(skills.values());
@@ -367,8 +418,9 @@
         '<button type="button" class="hdj-skill-run" data-jarvis-skill-run="' + esc(skill.id) + '">' +
         (skill.risk === 'confirm' ? 'Prüfen &amp; bestätigen' : 'Ausführen') + '</button>';
       return '<div class="hdj-skill" data-skill-id="' + esc(skill.id) + '"><div><b>' + esc(skill.name) +
-        '</b><p>' + esc(skill.description) + '</p><div class="hdj-skill-actions">' + action +
-        '</div></div><span class="hdj-risk ' + esc(skill.risk) + '">' +
+        '</b><p>' + esc(skill.description) + '</p><small class="hdj-muted" data-skill-permission="' + esc(skill.permission) +
+        '">Berechtigung: ' + esc(skill.permissionLabel) + ' (' + esc(skill.permission) + ')</small>' +
+        '<div class="hdj-skill-actions">' + action + '</div></div><span class="hdj-risk ' + esc(skill.risk) + '">' +
         (skill.risk === 'safe' ? 'Sicher' : skill.risk === 'confirm' ? 'Bestätigung' : 'Gesperrt') + '</span></div>';
     }).join('');
   }
@@ -557,7 +609,7 @@
     id:APP_ID, name:APP_NAME, version:BUILD, open:open, execute:execute,
     status:status, statusSummary:statusSummary,
     registerSkill:registerSkill, listSkills:function(){return Array.from(skills.values()).map(function (skill) {
-      return {id:skill.id,name:skill.name,description:skill.description,risk:skill.risk};
+      return {id:skill.id,name:skill.name,description:skill.description,permission:skill.permission,permissionLabel:skill.permissionLabel,risk:skill.risk};
     });},
     runSkill:runSkill
   };

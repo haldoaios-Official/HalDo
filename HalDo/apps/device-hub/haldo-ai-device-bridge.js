@@ -21,14 +21,14 @@
     id: 'device-hub-summary',
     name: 'HalDo Geräte-Hub Status lesen',
     description: 'Liest die registrierten HalDo-Gerätemodule und deren gemeldeten Status. Keine Geräteänderung.',
-    risk: 'safe',
+    permission: 'system.read',
     run: function () { return H.DeviceHub.assistantSummary(); }
   });
   registerSkill({
     id: 'device-hub-connected-apps',
     name: 'Verknüpfte HalDo-Geräte-Apps auflisten',
     description: 'Listet K.I.T.T., Kamera-Verwaltung und weitere angemeldete HalDo-Module. Inventar ist kein Pairing-Nachweis.',
-    risk: 'safe',
+    permission: 'system.read',
     run: function () {
       var snapshot = H.DeviceHub.getSnapshot();
       return snapshot.modules.map(function (item) {
@@ -40,7 +40,7 @@
     id: 'device-hub-device-control',
     name: 'Geräte-Konfiguration oder Fernsteuerung',
     description: 'Über Jarvis in dieser Browser-Version gesperrt. Erfordert einen nativ authentifizierten Adapter, Vorschau und explizite Bestätigung.',
-    risk: 'blocked',
+    permission: 'system.admin',
     run: function () { throw new Error('Fernsteuerung ist ohne geprüften nativen Geräteadapter nicht verfügbar.'); }
   });
 
@@ -59,7 +59,7 @@
     id: 'device-hub-cyborg-activity',
     name: 'Cyborg-Avatar-Zustand setzen',
     description: 'Setzt nur einen erlaubten visuellen Living-Identity-Zustand (freundlich, zuhören, denken, sprechen usw.); keine Geräte- oder Systemrechte.',
-    risk: 'safe',
+    permission: 'avatar.update',
     run: function (context) {
       var activity = context && context.activity ? context.activity : 'friendly';
       if (!setCyborgActivity(activity)) throw new Error('Living Identity ist nicht verfügbar oder der Avatar-Zustand ist nicht erlaubt.');
