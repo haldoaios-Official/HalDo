@@ -572,6 +572,6 @@ Geprüfter Main-Commit: `c5e4130bc5d18ee1dd123b31e99db934b4dac764`. Der vollstä
 - **Reiseplaner/Packliste:** 17/17 Browserprüfungen im selben Main-Lauf; Altbestandsmigration, CRUD, Speicherfehler, Export, Reload und 390/360/320-px-Layout bestanden.
 - **Project Explorer:** 1.001 getrackte Dateien; jede Katalogdatei genau einmal, sämtliche Bytegrößen und Statussummen stimmen mit dem Git-Checkout überein.
 - **GitHub Pages:** Build/Deployment [49919117048](https://github.com/haldoaios-Official/HalDo/actions/runs/49919117048) auf demselben Main-Commit erfolgreich.
-- **GitHub Pages:** Build/Deployment [49860826497](https://github.com/haldoaios-Official/HalDo/actions/runs/49860826497) erfolgreich; der Live-Anatomie-Smoke-Test bestand im Inventarlauf.
+- **GitHub Pages Live-Smoke:** Der Main-Inventarlauf [49919119873](https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873) bestätigte den veröffentlichten Anatomie-Viewer, den 179-Einträge-Katalog und den HalDo-Launcher.
 
 Die Merges PR #248 (Travel/Packliste), #265 (Fitness-Evidenz), #267 (Arztbuch-Evidenz) und #268 (QR Studio/Sticker) sind damit im aktuellen Main enthalten. Kein App-Teilnachweis ist eine vollständige Produktfreigabe.
