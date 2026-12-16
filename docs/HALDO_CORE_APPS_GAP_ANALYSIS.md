@@ -330,3 +330,41 @@ Dieser Abschnitt aktualisiert und ersetzt die älteren offenen Abbruch- und Clea
 - **Grenze:** Der Test belegt kooperative Cancellation und regulären Cleanup in Chromium, nicht Firefox/Edge, einen abrupten Prozessabsturz oder die Recovery nach erzwungener Worker-Terminierung.
 
 **Weiter offen:** integrierte reale Multi-Asset-Projekte an den 20-MiB-/80-MiB-Grenzen, Cross-Browser-Prüfung, Browser-Neustart/Restore sowie Crash-Recovery. Der synthetische Speichervergleich bis 80 MiB ist kein Ersatz für diese App-End-to-End-Prüfungen. HalDo Musik Studio bleibt hinsichtlich DAW-Vollständigkeit auf einer geprüften Teilfunktionsstufe.
+## 16. Verifizierter Main-Stand und Port-Entscheidung – 16.12.2026
+
+**Geprüfter Main-Commit:** `a89b7fe31953564514d4803c96f4dda467d349f4`.  
+**Leitregel:** Änderungen aus älteren Branches werden nur nach einem datei- und funktionsbezogenen Abgleich portiert. Ein alter PR-Branch wird nicht als Ganzes über den heutigen Main-Stand gelegt.
+
+### 16.1 Aktuell in Main nachgewiesene Integrationen
+
+- **PR #242 – Fitness:** am 16.12.2026 gemergt (Merge-Commit `4aaa6b4400b999bc5ce295cf07fafc99d703f464`). Das aktuelle Main-Inventar-CI #49715748119 lief auf `a89b7fe` mit **67/67 erfolgreichen Schritten**. Darin: Fitness Chromium **13/13**, Documents Pro IndexedDB **8/8**, Arztbuch Dokumente/Einwilligungen/Überweisungen **10/10** und der Live-Pages-Anatomie-Smoke-Test erfolgreich.
+- **PR #243 – K.I.T.T.-Fenster-Sicherheitsvertrag:** gemergt (`78eeeb482ab8fb986ba3f7cae31c834d07fcd977`). Das ist eine Spezifikation plus statischer Fähigkeitstest, **keine ausführbare Fahrzeug- oder Fenstersteuerung**.
+- **PR #244 – gemeinsame obere Fenstersteuerung:** gemergt (`b8c4f60bdbc64a71a3dbaed99f6818c7924afddc`). Die Experience-Browserregression bestand; vorhandene Shell- und App-Stile wurden beibehalten.
+- **PR #245 – Anatomie Source-Space/Beckenlandmarken-CI:** gemergt (`993ce5dd3947e5f6aaecfa80227d661c8f1da82f`). Source-Space-Workflow, Inventarprüfung und Pages-Veröffentlichung bestanden. Der neue Workflow prüft Quellräume, GLB-Inventar, Landmark-Grenzen und die reale HalDo-Shell. Das ist kein Nachweis eines vollständigen klinischen Ganzkörpermodells.
+
+### 16.2 PR #67 – v167–v182: kein Gesamt-Merge
+
+PR #67 enthält 34 geänderte Dateien, liegt aber **816 Commits hinter dem heutigen Main** und hat für seinen aktuellen Head keinen zugehörigen Pull-Request-CI-Lauf. Die Branch-eigene Auditdatei weist selbst darauf hin, dass die Anatomie-Bausteine nicht in den bestehenden Viewer eingebunden und mehrere Profile nur teilweise oder als Platzhalter verfügbar sind.
+
+Die folgenden zehn IDs aus dem alten Port sind im aktuellen Main nicht als aktive Registry-Apps nachgewiesen:
+`laborwerte-pro`, `medikamentenplan-pro`, `pflegeprotokoll-pro`, `arzttermine-pro`, `krankheitslexikon-pro`, `medikamentenlexikon-pro`, `pdf-center`, `document-scanner`, `privacy-center`, `data-vault`.
+
+Sie werden nicht blind zusätzlich registriert. Der aktuelle A–Z-Katalog führt bereits kanonische Soll-IDs wie `lab` und `meds`; die aktive App `documents` deckt den Dokumentenbereich ab. Medizinische Termine, Laborwerte, Medikamente, Pflege, Befunde, Überweisungen und Einwilligungen sind außerdem bereits Bereiche des bestehenden Arztbuchs. Vor einer separaten App-ID muss feststehen, ob sie eine eigenständige Funktion oder nur eine zweite Kachel für dieselben Daten wäre.
+
+### 16.3 Speicher- und Plattformkonflikte im alten Port
+
+- Das alte Modul `js/haldo-v167-medical-apps.js` speichert seine eigenen Tresorumschläge in zwei getrennten `localStorage`-Schlüsseln (`haldo_v167_laborwerte_vault` und `haldo_v167_medication_vault`) mit eigener Passphrase-/Schlüsselableitung. Es ist nicht an den bestehenden Arztbuch-Tresor angebunden.
+- Der aktuelle Arztbuch-Code verwendet den bereits bestehenden, rückwärtskompatiblen AES-GCM-Tresor `v154_arztbuch_encrypted_vault`. Der neue `js/haldo-v180-datavault-core.js` führt wiederum eine separate IndexedDB-Datenbank `haldo_datavault_v180` ein. Ohne Datenverantwortung, Migrationsvertrag und Wiederherstellungstest darf daraus kein zweiter konkurrierender Gesundheitsdatenspeicher entstehen.
+- Die v173-Pflege-/Terminmodule hängen vom alten `H.MedicalVault` ab. Sie können daher nicht separat geladen werden, bevor ein kompatibler Adapter an die heutige Arztbuch-Datenhaltung getestet ist.
+- Die v179/v181/v182-Permission-Module fehlen im Main und müssen gegen die aktuellen System-Center-, Assistant- und Storage-Verträge geprüft werden. Der alte Permission-Kern wird nicht als bereits vorhandene zentrale Berechtigungsplattform dargestellt.
+- Die Anatomie bleibt auf dem kanonischen `HalDo/apps/anatomy`-Viewer. Die alten `models/catalog.js`-/`models/loader.js`-/`models/skeleton.js`-Bausteine werden nur portiert, wenn sie einen nachgewiesenen Zusatznutzen liefern und keine zweite Viewer-/Koordinatenquelle erzeugen.
+
+### 16.4 Verbindliche Port-Reihenfolge
+
+1. **Bestehende Bereiche zuerst vervollständigen:** Arztbuch und Documents Pro anhand ihrer aktuellen Datenmodelle erweitern; keine zweite Labor-/Medikations-/Dokumentenablage.
+2. **Kanonische IDs festlegen:** vorhandene `lab`, `meds` und `documents` prüfen und wiederverwenden. Zusätzliche Registry-IDs nur nach einem Duplikat- und Launcher-Test anlegen.
+3. **Medizinisches Wissen separat prüfen:** Krankheiten-/Medikamentenkataloge nur mit nachvollziehbaren Quellen, Versions-/Prüfdatum, klaren Grenzen und fachlicher Review übernehmen. Ein alter statischer Beispielkatalog ist kein vollständiges A–Z-Wissenswerk.
+4. **Plattformdienste einzeln portieren:** DataVault und Permission-Lifecycle zunächst als technische Adapter-/Vertragsarbeit, mit Migrations-, Sperr-, Widerrufs-, Fehler- und Wiederherstellungstests.
+5. **Jeder Port erhält einen neuen Branch auf dem aktuellen Main**, einen eigenen Browser-/Sicherheitsworkflow und einen eigenen Abnahmenachweis. Erst danach wird gemergt.
+
+**Freigabeentscheidung:** PR #67 bleibt ein historischer Quellpool. Seine Module sind Kandidaten für gezielte Ports, aber der gesamte PR ist nicht mergefähig und nicht deployed. Kein Status „fertig“ wird aus der alten Draft-Auditdatei übernommen.
