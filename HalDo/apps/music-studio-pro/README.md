@@ -20,6 +20,7 @@ Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Page
 - Track-Mixer mit Volume, Pan, Mute, Solo und Effekt-Sends.
 - Master-Routing mit Delay und Convolution-Reverb.
 - Import einzelner Audio-Dateien bis zu den UI-Grenzen von 20 MB und 180 Sekunden; lokale IndexedDB-Speicherung, Vorschau und Arrangement-Clips mit Trim/Gain/Pan.
+- Browser-Mikrofonaufnahme nach expliziter Gerätefreigabe; Stoppen, Abbrechen, Auswahl eines Eingabegeräts, harte Grenzen von 20 MB/180 Sekunden, Freigabe der MediaStream-Tracks beim Abschluss oder Fensterschluss und Übernahme als normales Audio-Asset in IndexedDB. Echtaufnahme ist nur in unterstützten sicheren Browserkontexten verfügbar.
 - WAV-Export des aktuell unterstützten 8-Takt-Arrangements.
 - MIDI-Export der vorhandenen Piano-Roll-/Pattern-Daten.
 - Projekt-JSON, Autosave und ZIP-Projekttransfer mit tatsächlichen Audio-Binärdateien, SHA-256, Importvalidierung und Rollback.
@@ -29,7 +30,7 @@ Die Haupt-Shell bleibt die Repository-Root-Datei \`index.html\`. Auf GitHub Page
 ## Was noch nicht implementiert ist
 
 - KI-Song-/Audio-Generierung über einen tatsächlich verbundenen Provider oder ein lokales Modell.
-- Mikrofon-/Line-Aufnahme, Mehrfach-Takes, Monitoring und Vocal-Recording.
+- Line-/Audiointerface-Aufnahme, Mehrfach-Takes, latenzarmes Monitoring, Punch-in/out und dedizierter Vocal-Recording-Workflow.
 - Echte Vocal-Spuren, KI-Gesang, Duette, Gruppen/Chöre und persönliche Stimmgenerierung.
 - MIDI-Import und echtes externes MIDI-Hardware-I/O.
 - Vollständige Instrumenten-/Sample-/Soundfont-Bibliothek.

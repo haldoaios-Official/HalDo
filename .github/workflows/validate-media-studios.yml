@@ -64,6 +64,8 @@ jobs:
           node-version: 22
       - name: Check Music Studio
         run: node --check HalDo/apps/music-studio-pro/music-studio-pro.js
+      - name: Check microphone recording browser test
+        run: node --check scripts/test-music-microphone-recording.mjs
       - name: Check Music project portability service and worker
         run: |
           node --check HalDo/apps/music-studio-pro/music-studio-portability.js
@@ -112,6 +114,8 @@ jobs:
         run: node scripts/profile-zip-memory-browser.mjs
       - name: Test active Music and Video Studio modules in Chromium
         run: node scripts/test-native-media-studios.mjs
+      - name: Test real browser microphone capture and lifecycle cleanup
+        run: node scripts/test-music-microphone-recording.mjs
       - name: Test Music, Video, Jarvis and storage contracts in the real HalDo main shell
         run: node scripts/test-native-media-studios-main-shell.mjs
       - name: Test complete Music project ZIP export and fresh browser restore
