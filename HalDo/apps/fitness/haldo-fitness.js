@@ -170,6 +170,25 @@
     return true;
   }
 
+  function fitWindowToViewport(root) {
+    var win = root && root.closest ? root.closest('.window,.win-pro') : null;
+    if (!win) return;
+    var viewportWidth = Math.max(280, Number(window.innerWidth || document.documentElement.clientWidth) || 320);
+    var viewportHeight = Math.max(320, Number(window.innerHeight || document.documentElement.clientHeight) || 600);
+    var width = Math.min(920, Math.max(260, viewportWidth - 16));
+    var height = Math.min(760, Math.max(320, viewportHeight - 80));
+    var left = Number.parseFloat(win.style.left);
+    var top = Number.parseFloat(win.style.top);
+    var maxLeft = Math.max(8, viewportWidth - width - 8);
+    var maxTop = Math.max(60, viewportHeight - height - 16);
+    win.style.width = width + 'px';
+    win.style.maxWidth = 'calc(100vw - 16px)';
+    win.style.height = height + 'px';
+    win.style.maxHeight = 'calc(100vh - 80px)';
+    win.style.left = Math.max(8, Math.min(maxLeft, Number.isFinite(left) ? left : 8)) + 'px';
+    win.style.top = Math.max(60, Math.min(maxTop, Number.isFinite(top) ? top : 60)) + 'px';
+  }
+
   function mount(root) {
     var activeTab = 'overview';
     var disposed = false;
