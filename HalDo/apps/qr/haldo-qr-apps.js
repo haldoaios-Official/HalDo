@@ -141,6 +141,7 @@
       if (!urlText) throw new Error('Bitte eine URL eingeben.');
       var parsed = new URL(urlText);
       if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Nur HTTP- und HTTPS-Adressen sind erlaubt.');
+      if (parsed.username || parsed.password) throw new Error('URLs mit eingebetteten Zugangsdaten sind nicht erlaubt.');
       return parsed.toString();
     }
     if (type === 'wifi') {
