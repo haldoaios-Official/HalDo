@@ -34,14 +34,14 @@ try{
   page.on('dialog',dialog=>dialog.accept());
 
   async function dismissWelcome(){
-    const welcome=page.locator('#haldo-v161-welcome');
-    if(await welcome.count()){
-      await welcome.waitFor({state:'visible',timeout:10000}).catch(()=>{});
-      const primary=welcome.locator('.h161-button').first();
-      if(await primary.isVisible().catch(()=>false))await primary.click();
-      await welcome.waitFor({state:'detached',timeout:10000}).catch(()=>{});
-    }
-  }
+  await page.waitForTimeout(350);
+  await page.evaluate(()=>{
+    const welcome=window.HalDo&&window.HalDo.WelcomeExperience;
+    if(welcome&&typeof welcome.close==='function')welcome.close();
+  });
+  await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
+}
+
   async function launchCalendar(){
     await page.waitForFunction(()=>window.HalDo&&window.HalDo.KalenderPro&&typeof window.HalDo.KalenderPro.open==='function',null,{timeout:30000});
     await dismissWelcome();
