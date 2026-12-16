@@ -8614,140 +8614,7 @@ HalDo.Travel = {
   }
 };
 
-HalDo.TripPlanner = {
-  open() {
-    const KEY = 'haldo_trips_v1';
-    const all = () => HalDo.Store.get(KEY, []);
-    const save = a => HalDo.Store.set(KEY, a);
-    const render = root => {
-      const trips = all();
-      root.innerHTML = `
-        <div style="padding:6px">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
-            <input id="tp-dest" placeholder="Ziel" style="padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
-            <input id="tp-date" type="date" style="padding:10px;border-radius:10px;background:rgba(0,20,40,.6);border:1px solid var(--border);color:var(--text);font-size:12px">
-          </div>
-          <button id="tp-add" class="chip active" style="width:100%;padding:11px;margin-bottom:12px">+ Reise hinzufügen</button>
-          <div style="max-height:400px;overflow-y:auto">
-            ${trips.map((t, i) => `<div style="padding:12px;background:rgba(0,229,255,.06);border-radius:10px;margin-bottom:6px;border:1px solid rgba(0,229,255,.2);display:flex;justify-content:space-between;align-items:center">
-              <div>
-                <strong style="font-size:13px;color:var(--accent)">✈️ ${t.dest}</strong>
-                <div style="font-size:11px;opacity:.7;margin-top:2px">${t.date ? new Date(t.date).toLocaleDateString('de-DE') : 'Kein Datum'}</div>
-              </div>
-              <span data-tdel="${i}" style="opacity:.5;cursor:pointer;padding:4px">✕</span>
-            </div>`).join('') || '<p style="text-align:center;opacity:.5;padding:20px">Keine Reisen</p>'}
-          </div>
-        </div>
-      `;
-      root.querySelector('#tp-add').onclick = () => {
-        const d = root.querySelector('#tp-dest').value.trim();
-        const dt = root.querySelector('#tp-date').value;
-        if (!d) return;
-        const arr = all(); arr.unshift({ dest: d, date: dt, ts: Date.now() });
-        save(arr); HalDo.Sound.play('success'); render(root);
-      };
-      root.querySelectorAll('[data-tdel]').forEach(el => el.onclick = () => {
-        const arr = all(); arr.splice(parseInt(el.dataset.tdel), 1); save(arr); render(root);
-      });
-    };
-    HalDo.Win.open('✈️ Reiseplaner', '<div id="tp-root"></div>', { w: 420, h: 560 });
-    setTimeout(() => render(document.getElementById('tp-root')), 100);
-  }
-};
-
-HalDo.Flights = {
-  open() {
-    const links = [
-      ['Google Flights','https://www.google.com/travel/flights','🔎 Beste Preise'],
-      ['Skyscanner','https://www.skyscanner.de','🌍 Preisvergleich'],
-      ['Kayak','https://www.kayak.de','📊 Meta-Suche'],
-      ['Momondo','https://www.momondo.de','💸 Günstig'],
-      ['Ryanair','https://www.ryanair.com','🟦 Low-Cost'],
-      ['Turkish Airlines','https://www.turkishairlines.com','🇹🇷 Direktflüge'],
-      ['Pegasus','https://www.flypgs.com','🇹🇷 Günstig'],
-      ['Eurowings','https://www.eurowings.com','✈️ Europa']
-    ];
-    miniApp('🛫 Flüge', `<div style="padding:6px">${links.map(([n,u,d]) => `
-      <a href="${u}" target="_blank" style="display:block;padding:12px;background:rgba(0,229,255,.06);border-radius:10px;margin-bottom:6px;border:1px solid rgba(0,229,255,.2);text-decoration:none;color:var(--text)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><strong style="font-size:13px;color:var(--accent)">${n}</strong><div style="font-size:11px;opacity:.7;margin-top:2px">${d}</div></div>
-          <div style="font-size:16px;opacity:.5">→</div>
-        </div>
-      </a>
-    `).join('')}</div>`, 400, 560);
-  }
-};
-
-HalDo.Hotels = {
-  open() {
-    const links = [
-      ['Booking.com','https://www.booking.com','🏨 Größte Auswahl'],
-      ['Airbnb','https://www.airbnb.de','🏠 Wohnungen'],
-      ['Trivago','https://www.trivago.de','🔎 Preisvergleich'],
-      ['Expedia','https://www.expedia.de','✈️ Pauschal'],
-      ['Agoda','https://www.agoda.com','🌏 Asien'],
-      ['HRS','https://www.hrs.de','💼 Business']
-    ];
-    miniApp('🏨 Hotels', `<div style="padding:6px">${links.map(([n,u,d]) => `
-      <a href="${u}" target="_blank" style="display:block;padding:12px;background:rgba(0,229,255,.06);border-radius:10px;margin-bottom:6px;border:1px solid rgba(0,229,255,.2);text-decoration:none;color:var(--text)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><strong style="font-size:13px;color:var(--accent)">${n}</strong><div style="font-size:11px;opacity:.7;margin-top:2px">${d}</div></div>
-          <div style="font-size:16px;opacity:.5">→</div>
-        </div>
-      </a>
-    `).join('')}</div>`, 400, 500);
-  }
-};
-
-HalDo.Packing = {
-  open() {
-    const KEY = 'haldo_packing_v1';
-    const templates = {
-      'Strand': ['🩴 Badeschuhe','🩳 Badehose','🕶 Sonnenbrille','🧴 Sonnencreme','🎩 Sonnenhut','👕 T-Shirts','🧴 After-Sun','📖 Buch'],
-      'Stadt': ['👕 T-Shirts','👖 Jeans','👟 Sneaker','🧥 Jacke','🎒 Rucksack','📷 Kamera','🔌 Powerbank','💳 Karten'],
-      'Winter': ['🧥 Winterjacke','🧤 Handschuhe','🧣 Schal','🥾 Winterstiefel','🧦 Wollsocken','☕ Thermoskanne','🧴 Lippenbalsam','🕶 Ski-Brille'],
-      'Business': ['👔 Hemd','👖 Anzughose','👞 Anzugschuhe','💼 Aktentasche','💻 Laptop','🔌 Ladegerät','📇 Visitenkarten','⌚ Uhr'],
-      'Wandern': ['🥾 Wanderschuhe','🎒 Rucksack','🧭 Kompass','💧 Trinkflasche','🥪 Proviant','🧴 Sonnencreme','🧥 Regenjacke','🗺 Karte']
-    };
-    const all = () => HalDo.Store.get(KEY, {});
-    const save = o => HalDo.Store.set(KEY, o);
-    const render = root => {
-      const items = all();
-      root.innerHTML = `
-        <div style="padding:6px">
-          <div style="font-size:12px;font-weight:600;margin-bottom:6px">📋 Vorlage wählen</div>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px">
-            ${Object.keys(templates).map(t => `<div class="chip" data-tpl="${t}" style="font-size:11px">${t}</div>`).join('')}
-          </div>
-          <div id="pk-list" style="max-height:420px;overflow-y:auto"></div>
-        </div>
-      `;
-      const renderList = () => {
-        const cur = all();
-        const list = root.querySelector('#pk-list');
-        const keys = Object.keys(cur);
-        if (!keys.length) { list.innerHTML = '<p style="text-align:center;opacity:.5;padding:20px">Wähle eine Vorlage</p>'; return; }
-        list.innerHTML = keys.map(k => `
-          <div style="padding:8px;background:rgba(0,229,255,.06);border-radius:8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;font-size:12px;cursor:pointer;${cur[k] ? 'opacity:.5;text-decoration:line-through' : ''}" data-pk="${k}">
-            <span>${k}</span><span>${cur[k] ? '✓' : ''}</span>
-          </div>
-        `).join('');
-        list.querySelectorAll('[data-pk]').forEach(el => el.onclick = () => {
-          const c = all(); c[el.dataset.pk] = !c[el.dataset.pk]; save(c); renderList();
-          HalDo.Sound.play('tap');
-        });
-      };
-      root.querySelectorAll('[data-tpl]').forEach(el => el.onclick = () => {
-        const items = all();
-        templates[el.dataset.tpl].forEach(i => { if (items[i] === undefined) items[i] = false; });
-        save(items); renderList();
-      });
-      renderList();
-    };
-    HalDo.Win.open('🧳 Packliste', '<div id="pk-root"></div>', { w: 400, h: 580 });
-    setTimeout(() => render(document.getElementById('pk-root')), 100);
-  }
-};
+/* Reiseplaner und Packliste werden aus dem kanonischen Travel-Modul geladen. */
 
 HalDo.Phrasebook = {
   open() {
@@ -14974,6 +14841,7 @@ console.info('HalDo v166: Haushaltsmanager, Keyboard Studio und Datei-Konverter 
   }
 })();
 </script>
+<script src="./HalDo/apps/travel/haldo-travel-planner.js"></script>
 <script src="HalDo/apps/personal/haldo-habits-workspace.js"></script>
 <script src="HalDo/apps/personal/haldo-goals-workspace.js"></script>
 <script src="HalDo/apps/personal/haldo-journal-workspace.js"></script>

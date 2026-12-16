@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b838bf50c81bd5bc2a23126c9b2a5c35e1cbc0bf",
+    "commit": "aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4",
     "ref": "main"
   },
-  "fileCount": 981,
+  "fileCount": 983,
   "statusCounts": {
-    "quality-tooling": 116,
+    "quality-tooling": 117,
     "documentation": 79,
-    "loaded-in-shell": 28,
+    "loaded-in-shell": 29,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -92,7 +92,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 14472
+      "size": 14973
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -190,7 +190,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 5799
+      "size": 6044
     },
     {
       "path": "HalDo/apps/anatomy/README.md",
@@ -506,6 +506,13 @@
       "area": "HalDo System Center Pro",
       "status": "loaded-in-shell",
       "size": 87271
+    },
+    {
+      "path": "HalDo/apps/travel/haldo-travel-planner.js",
+      "type": "JavaScript",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 37940
     },
     {
       "path": "HalDo/apps/video-studio-pro/README.md",
@@ -1177,14 +1184,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 40230
+      "size": 41393
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 52267
+      "size": 53445
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -1198,14 +1205,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 21290
+      "size": 20963
     },
     {
       "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 65326
+      "size": 67326
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1219,7 +1226,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 52484
+      "size": 53941
     },
     {
       "path": "docs/HALDO_DOCUMENTS_PRO_STORAGE_ACCEPTANCE_2026-12-09.md",
@@ -1534,14 +1541,14 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 26918
+      "size": 25799
     },
     {
       "path": "haldo-az-product-catalog.json",
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 103366
+      "size": 102406
     },
     {
       "path": "haldo-clone.html",
@@ -1646,7 +1653,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1060227
+      "size": 1052785
     },
     {
       "path": "index_alt.html",
@@ -6133,21 +6140,21 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11357
+      "size": 11702
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 17243
+      "size": 18553
     },
     {
       "path": "scripts/test-app-triage.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 7517
+      "size": 7532
     },
     {
       "path": "scripts/test-arztbuch-documents-consents-referrals-browser.mjs",
@@ -6210,7 +6217,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 8678
+      "size": 9404
     },
     {
       "path": "scripts/test-budget-storage-browser.mjs",
@@ -6231,7 +6238,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 4101
+      "size": 4197
     },
     {
       "path": "scripts/test-car-kitt-three-zone-browser.mjs",
@@ -6315,7 +6322,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 13265
+      "size": 13835
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
@@ -6364,7 +6371,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 14815
+      "size": 14872
     },
     {
       "path": "scripts/test-journal-three-zone-browser.mjs",
@@ -6476,7 +6483,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18911
+      "size": 19469
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
@@ -6484,6 +6491,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 8620
+    },
+    {
+      "path": "scripts/test-travel-planner-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 17392
     },
     {
       "path": "scripts/test-update-center-version.mjs",
