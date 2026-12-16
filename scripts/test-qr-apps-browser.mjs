@@ -77,9 +77,12 @@ try{
   const context=await browser.newContext({acceptDownloads:true});
   const page=await context.newPage({viewport:{width:1440,height:1000}});
   page.on('pageerror',error=>pageErrors.push(error.message));
+  const localOrigin=new URL(base).origin;
   page.on('request',request=>{
     const url=request.url();
-    if(/qrcode-generator|qr-api|qr-service|barcode-api|jsdelivr\.net\/npm\/qrcode|unpkg\.com\/qrcode/i.test(url))externalQrRequests.push(url);
+    let origin='';
+    try{origin=new URL(url).origin;}catch{}
+    if(origin!==localOrigin&&/qrcode-generator|qr-api|qr-service|barcode-api|jsdelivr\.net\/npm\/qrcode|unpkg\.com\/qrcode/i.test(url))externalQrRequests.push(url);
   });
   await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.QRApps&&window.HalDo.QRApps.version==='1.0.0'),null,{timeout:30000});
@@ -234,12 +237,14 @@ try{
   assert.equal(await page.evaluate(()=>window.__haldoQrPrintCalls),1);
   stickerPass('The print control invokes the browser print workflow only after successful sticker generation.');
 
+  await page.setViewportSize({width:390,height:844});
   const stickerLayout=await outputStickers.evaluate(node=>({
     clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,
-    columns:getComputedStyle(node.querySelector('.hdqr-sticker-grid')).gridTemplateColumns
+    columns:getComputedStyle(node.querySelector('.hdqr-sticker-grid')).gridTemplateColumns.trim().split(/\\s+/).length
   }));
   assert.ok(stickerLayout.clientWidth>0&&stickerLayout.scrollWidth<=stickerLayout.clientWidth+1);
-  stickerPass('Sticker output stays inside the workspace without horizontal overflow.');
+  assert.equal(stickerLayout.columns,1,'Sticker cards must stack in one column on a 390 px viewport.');
+  stickerPass('Sticker output stacks into one column at 390 px without horizontal overflow.');
 
   assert.deepEqual(externalQrRequests,[],'Sticker generation must remain local.');
   assert.deepEqual(pageErrors,[],'Uncaught browser page errors: '+pageErrors.join(' | '));
