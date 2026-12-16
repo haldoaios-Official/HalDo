@@ -396,9 +396,9 @@
             "Registry-/Launcher-Einmaligkeit, lokaler UTF-8-Renderer, URL-Canvas, WLAN-Vorschauschutz, E-Mail-/SMS-/Geo-Payloads, ungültige URL-/Credential-/Koordinaten-/Steuerzeichenfälle, 2.048-Byte-Grenze, PNG-Download und keine externe QR-Übertragung.",
             "Kontakt/vCard: Name, Telefon und E-Mail werden korrekt codiert; der produktive Escape-Helper wurde separat mit einzelnem CR, CRLF und LF getestet und gibt in keinem Fall ein rohes Zeilenende aus."
           ],
-          "lastSuccessfulCommit": "ed829c94e702f93c1b0e67dbb1f57e298d677fca",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49920048501",
-          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Haupt-Shell-Inventarlauf des Draft-PR #271 erfolgreich (Run 49920048501). Der Test-Head basiert auf Main c5e4130bc5d18ee1dd123b31e99db934b4dac764. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
+          "lastSuccessfulCommit": "ac0ba451365c836c6320184cb98dec27994e8025",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790",
+          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Haupt-Shell-Inventarlauf des Draft-PR #271 erfolgreich (Run 49922212790). Der Test-Head basiert auf Main c5e4130bc5d18ee1dd123b31e99db934b4dac764. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
         }
       ],
       "note": "Begrenzter technischer Teilnachweis für QR Studio. QR-Nutzlasten werden lokal verarbeitet; die neun individuellen Release-Gates bleiben offen. Kamera-/Scan-Funktion, gespeicherte QR-Bibliothek, Synchronisierung/Backup, vollständige Barrierefreiheit, reale Hardwaretests und Sicherheit der codierten Zielinhalte sind nicht nachgewiesen. Keine vollständige App-Freigabe."
