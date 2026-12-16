@@ -17,7 +17,9 @@ const canonicalModules = [
   ['./HalDo/apps/system-center/haldo-system-center.js', 'HalDo/apps/system-center/haldo-system-center.js'],
   ['./HalDo/apps/jarvis/haldo-jarvis.js', 'HalDo/apps/jarvis/haldo-jarvis.js'],
   ['./HalDo/apps/fitness/haldo-fitness.js', 'HalDo/apps/fitness/haldo-fitness.js'],
-  ['./HalDo/apps/travel/haldo-travel-planner.js', 'HalDo/apps/travel/haldo-travel-planner.js']
+  ['./HalDo/apps/travel/haldo-travel-planner.js', 'HalDo/apps/travel/haldo-travel-planner.js'],
+  ['./HalDo/apps/qr/vendor/qrcode-generator.js', 'HalDo/apps/qr/vendor/qrcode-generator.js'],
+  ['./HalDo/apps/qr/haldo-qr-apps.js', 'HalDo/apps/qr/haldo-qr-apps.js']
 ];
 
 for (const [scriptSrc, repositoryPath] of canonicalModules) {
