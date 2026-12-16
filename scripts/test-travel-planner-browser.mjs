@@ -256,8 +256,10 @@ try{
   await reopenedTrip.getByText('Berlin aktualisiert',{exact:true}).waitFor();
   await reopenedTrip.getByText('Pergamonmuseum',{exact:true}).waitFor();
   await reopenedPack.getByRole('heading',{name:'Berlin Koffer',exact:true}).waitFor({state:'visible'});
-  await reopenedPack.getByText('Kamera',{exact:true}).waitFor();
-  await reopenedPack.getByText('× 3',{exact:true}).waitFor();
+  const persistedCamera=reopenedPack.locator('.htrav-item-name').filter({hasText:'Kamera'});
+  await persistedCamera.waitFor({state:'visible',timeout:10000});
+  assert.ok((await persistedCamera.innerText()).includes('Kamera')&&(await persistedCamera.innerText()).includes('× 3'),
+    'The custom camera item and its updated quantity must persist after a full reload.');
   pass('Trips, itinerary stops and packing lists persist after a full reload and fresh app launch.');
 
   const responsive=[];
