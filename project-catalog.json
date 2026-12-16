@@ -519,7 +519,7 @@
       "type": "JavaScript",
       "area": "HalDo System Center Pro",
       "status": "loaded-in-shell",
-      "size": 87271
+      "size": 87305
     },
     {
       "path": "HalDo/apps/travel/haldo-travel-planner.js",
@@ -6553,7 +6553,7 @@
       "type": "HTML-/Workflow-Datei",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 8963
+      "size": 11714
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
