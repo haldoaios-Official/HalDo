@@ -815,4 +815,4 @@ Die lokale Datensicherheit bleibt begrenzt und nachvollziehbar:
 - Ein Erfolgston wird nur nach bestätigtem lokalem Speichern ausgelöst; fehlgeschlagene Speicherungen dürfen keinen Phantom-Eintrag erzeugen.
 - Der Fitness-Browsertest prüft Launcher, Training, Schritte, Wasser, Gewicht, Verlauf, Export, Reload und 390-px-Layout.
 
-**Statusgrenze:** Die Registry wird auf 93 Apps erhöht und die Zahl der noch unregistrierten A–Z-IDs sinkt auf 41. Das ist keine Fertigmeldung. Fitness bleibt unfreigegeben, bis alle neun app-spezifischen Release-Gates mit echten Tests belegt sind.
+**Statusgrenze:** Die Registry enthält 93 Apps und 41 noch nicht registrierte A–Z-Planverweise. Nach dem commit-genauen Main-Browserlauf auf `4aaa6b4400b999bc5ce295cf07fafc99d703f464` sind die Fitness-Kernfunktionen **teilweise browsergetestet (13/13 Szenarien)**. Fitness ist nicht vollständig freigegeben: alle neun app-spezifischen Release-Gates bleiben offen. Schritte und Wasser sind manuelle Eingaben; Sensor-/Wearable-Integration und Cloud-Synchronisierung sind nicht nachgewiesen.
