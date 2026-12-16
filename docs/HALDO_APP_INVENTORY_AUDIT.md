@@ -529,16 +529,16 @@ Der aktuelle `main`-Stand enthält **93 aktive Registry-IDs**: 72 Basis-Apps plu
 
 **Fitness Pro** ist jetzt als kanonisches Modul unter `HalDo/apps/fitness/haldo-fitness.js` eingebunden. Die bestehende ID `fitness` und Kategorie-D-Platzierung bleiben bestehen; es gibt keine zweite ID und keine zweite Kategorie-Zuordnung. Der alte Inline-Block in `index.html` wurde entfernt. Der bisherige lokale Legacy-Datenschlüssel bleibt als Migrationsquelle erhalten. Die neun app-spezifischen Release-Gates sind weiterhin offen; die Registry-Zählung ist keine App-Abnahme.
 
-## Kandidaten-Inventar nach Travel-/Packlisten-Port – 16.12.2026 (PR #248, nicht gemergt)
+## Historischer Kandidaten-Snapshot vor Merge PR #248 – 16.12.2026
 
-Der Draft-Branch `feat/travel-planner-packing-current-main-20261216` ergänzt die beiden bereits im T-Kategorieplan vorhandenen IDs `trip` und `packing` über eine gemeinsame kanonische Runtime-Quelle. Er führt keine zusätzlichen A–Z-Sollplätze ein.
+Der damalige Kandidaten-Branch `feat/travel-planner-packing-current-main-20261216` ergänzte die beiden bereits im T-Kategorieplan vorhandenen IDs `trip` und `packing` über eine gemeinsame kanonische Runtime-Quelle. PR #248 wurde am 16.12.2026 um 08:39:47 UTC in `main` übernommen (Merge-Commit `d3a10c58ee51d0481f9289b60b3f2d3493810865`).
 
 - **95 aktive Registry-Apps** im Kandidaten: 72 Basis-IDs + 23 dynamische IDs.
 - **95/95 sichtbare Platzierungen**, 134 eindeutige Kategoriezuordnungen und 0 Registry-Apps ohne Kategorie.
 - **39** benannte A–Z-Plan-IDs bleiben offen; 241 unbenannte Sollplätze bleiben ausdrücklich unbenannt.
 - `trip` und `packing` erscheinen je einmal in der T-Kategorie. Die Inline-Doppelimplementierungen in `index.html` wurden durch `HalDo/apps/travel/haldo-travel-planner.js` ersetzt.
 - Das Inventar muss Project-Catalog-Bytes, A–Z-Triage, Produktkatalog, System-Center-Registry, Modul-Syntax und den Playwright-Test für Legacy-Migration, CRUD, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten erneut nachweisen.
-- Der Draft ist nicht Teil von `main` und die zwei neuen Apps bleiben bis zur app-spezifischen Freigabe unverified.
+- Die letzte Zeile beschreibt den Status vor dem Merge. `trip` und `packing` sind inzwischen in `main`; beide bleiben bis zur app-spezifischen Freigabe ohne vollständige Produktfreigabe. Der Main-Inventarlauf [49860829061](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829061) bestätigte ihre Browserregression mit 17/17 Prüfungen.
 
 ## Aktueller Main-Prüfstand – 16.12.2026, 14:14 UTC
 
