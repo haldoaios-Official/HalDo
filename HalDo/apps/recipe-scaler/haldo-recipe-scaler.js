@@ -15,7 +15,10 @@
   function cleanIngredient(item){
     if(!item||typeof item!=='object')return null;
     var name=typeof item.name==='string'?item.name.trim().slice(0,100):'';
-    var amount=Number(item.amount);
+    var amount;
+    if(typeof item.amount==='number')amount=item.amount;
+    else if(typeof item.amount==='string'&&item.amount.trim()!=='')amount=Number(item.amount);
+    else return null;
     var unit=typeof item.unit==='string'?item.unit.trim().slice(0,32):'';
     if(!name||!validAmount(amount))return null;
     return {id:typeof item.id==='string'&&item.id.length<90?item.id:uid('ingredient'),name:name,amount:amount,unit:unit};
@@ -25,9 +28,9 @@
     var id=typeof item.id==='string'&&item.id.length<90?item.id:uid('recipe');
     var name=typeof item.name==='string'?item.name.trim().slice(0,100):'';
     var servings=Number(item.baseServings);
-    if(!name||!Number.isInteger(servings)||servings<1||servings>1000||!Array.isArray(item.ingredients))return null;
-    var ingredients=item.ingredients.slice(0,MAX_INGREDIENTS).map(cleanIngredient).filter(Boolean);
-    if(!ingredients.length)return null;
+    if(!name||!Number.isInteger(servings)||servings<1||servings>1000||!Array.isArray(item.ingredients)||!item.ingredients.length||item.ingredients.length>MAX_INGREDIENTS)return null;
+    var ingredients=item.ingredients.map(cleanIngredient);
+    if(!ingredients.length||ingredients.some(function(entry){return !entry;}))return null;
     return {id:id,name:name,baseServings:servings,ingredients:ingredients};
   }
   function sanitise(list){
