@@ -191,7 +191,7 @@ assert.ok(routerAI.includes("key !== 'N'"));
 assert.ok(routerAI.includes('H.RouterAIPro = {'));
 assert.ok(gateDoc.includes('## Integrierte Travel-/Packlisten-Umsetzung PR #248') && gateDoc.includes('95 aktive Registry-Apps'));
 assert.ok(gateDoc.includes('| Registry-Apps ohne A–Z-Zuordnung | 0 |'));
-assert.ok(auditDoc.includes('**95 aktive Registry-Apps**'));
+assert.ok(auditDoc.includes('95 aktive Registry-Apps') && auditDoc.includes('## Aktueller Main-Prüfstand nach PR #268'));
 
 console.log('HalDo app acceptance gate: PASS');
 console.log('Registry: 95 apps; A-Z: 26 categories; configured: 134/134; visible: 95/95.');
