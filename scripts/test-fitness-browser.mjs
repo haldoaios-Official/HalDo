@@ -187,6 +187,14 @@ try{
   assert.deepEqual(summary,{activities:2,weights:1,stepsToday:1200,waterToday:2});
   await page.setViewportSize({width:390,height:844});
   await page.waitForFunction(()=>document.documentElement.clientWidth===390,null,{timeout:5000});
+  await page.waitForFunction(()=>{
+    const root=document.querySelector('.hfit-root');
+    const win=root&&root.closest('.win-pro,.window');
+    if(!win)return false;
+    const rect=win.getBoundingClientRect();
+    const viewport=document.documentElement.clientWidth;
+    return rect.width<=viewport+1&&rect.left>=-1&&rect.right<=viewport+1;
+  },null,{timeout:5000});
   const mobileFitnessRoot=page.locator('.hfit-root').last();
   const mobileFitnessLayout=await mobileFitnessRoot.evaluate(node=>{
     const rect=node.closest('.win-pro,.window')?.getBoundingClientRect();
