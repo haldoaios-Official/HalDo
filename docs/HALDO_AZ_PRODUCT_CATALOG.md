@@ -951,3 +951,9 @@ Die bestehenden A–Z-IDs `trip` und `packing` werden im Kandidaten-Branch `feat
 **Registry-Snapshot des Kandidaten:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
 
 **Abnahmegrenze:** Der Kandidat ist noch nicht gemergt. Die Browserregression prüft Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Packlistenvorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten 390/360/320 px. Bis der entsprechende GitHub-Actions-Lauf erfolgreich ist, bleiben beide Apps im Registry-Katalog sichtbar, aber nicht als vollständig freigegeben bezeichnet.
+
+## QR Studio und QR Sticker – technische Umsetzung (PR #268, 16.12.2026)
+
+Die vorhandenen IDs `qr` und `qr-sticker` werden im Draft [PR #268](https://github.com/haldoaios-Official/HalDo/pull/268) durch das gemeinsame Modul `HalDo/apps/qr/haldo-qr-apps.js` umgesetzt. Der QR-Renderer ist lokal im Repository gebündelt (qrcode-generator 2.0.4, MIT); die QR-Nutzlast wird nicht an einen QR-Erzeugungsdienst übertragen.
+
+Im vollständigen Haupt-Shell-Chromiumlauf [49852014361](https://github.com/haldoaios-Official/HalDo/actions/runs/49852014361) bestanden die QR-Module **14/14** Szenarien: QR Studio 8/8 und QR Sticker 6/6. Diese Tests sind ein begrenzter technischer Teilnachweis, keine Vollfreigabe. Scannen, dauerhafte Sammlung, Synchronisierung und reale Drucker-/Kamerakompatibilität bleiben offen.
