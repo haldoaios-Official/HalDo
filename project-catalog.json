@@ -1289,7 +1289,7 @@
       "type": "JavaScript",
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
-      "size": 28321
+      "size": 29183
     },
     {
       "path": "HalDo/apps/fitness/README.md",
@@ -6301,7 +6301,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 12896
+      "size": 13265
     },
     {
       "path": "scripts/test-gallery-browser.mjs",
