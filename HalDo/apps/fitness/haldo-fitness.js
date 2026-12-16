@@ -173,8 +173,8 @@
   function fitWindowToViewport(root) {
     var win = root && root.closest ? root.closest('.window,.win-pro') : null;
     if (!win) return;
-    var viewportWidth = Math.max(280, Number(window.innerWidth || document.documentElement.clientWidth) || 320);
-    var viewportHeight = Math.max(320, Number(window.innerHeight || document.documentElement.clientHeight) || 600);
+    var viewportWidth = Math.max(280, Number(document.documentElement.clientWidth || window.innerWidth) || 320);
+    var viewportHeight = Math.max(320, Number(document.documentElement.clientHeight || window.innerHeight) || 600);
     var width = Math.min(920, Math.max(260, viewportWidth - 16));
     var height = Math.min(760, Math.max(320, viewportHeight - 80));
     var left = Number.parseFloat(win.style.left);
