@@ -368,3 +368,11 @@ Sie werden nicht blind zusätzlich registriert. Der aktuelle A–Z-Katalog führ
 5. **Jeder Port erhält einen neuen Branch auf dem aktuellen Main**, einen eigenen Browser-/Sicherheitsworkflow und einen eigenen Abnahmenachweis. Erst danach wird gemergt.
 
 **Freigabeentscheidung:** PR #67 bleibt ein historischer Quellpool. Seine Module sind Kandidaten für gezielte Ports, aber der gesamte PR ist nicht mergefähig und nicht deployed. Kein Status „fertig“ wird aus der alten Draft-Auditdatei übernommen.
+
+## 17. Travel Planner und Packliste – kanonischer Port (16.12.2026)
+
+PR #248 führt die bestehenden Registry-IDs `trip` und `packing` in ein gemeinsames, kanonisches Modul `HalDo/apps/travel/haldo-travel-planner.js` über. Die alten Inline-Implementierungen werden aus `index.html` entfernt; die Shell lädt genau eine Modulquelle. Die vorhandenen lokalen Store-Schlüssel `haldo_trips_v1` und `haldo_packing_v1` bleiben als Migrations-/Kompatibilitätsgrenze bestehen. Reiseeinträge, Stopps, Budget und Packlisten sind lokale Browserdaten; die Listen können miteinander verknüpft und als JSON exportiert werden.
+
+Der Modulumfang umfasst außerdem Verzeichnisse externer Flug- und Hotelanbieter. Diese Links öffnen HTTPS-Websites direkt beim jeweiligen Anbieter; HalDo behauptet weder aktuelle Verfügbarkeit/Preise noch eine Buchung oder Zahlung über die HalDo-Shell. Es gibt in diesem Port keine Live-Karte, keinen Buchungs-API-Adapter und keine Übermittlung einer Reisebuchung.
+
+Die zugehörige Chromium-Regressionsdatei `scripts/test-travel-planner-browser.mjs` prüft die Legacy-Datenübernahme, XSS-sichere Darstellung untrusted Reisedaten, CRUD und Speicherfehler, Reise-/Stop-/Budgetdaten, Packlisten-Vorlagen/Mengen/Status, Export, HTTPS-Link-Schutz, Reload-Persistenz sowie die Breiten 390/360/320 px. Der Draft bleibt bis zum erfolgreichen Workflow auf seinem exakten PR-Head unverified; Registry-Präsenz allein ist keine App-Freigabe.
