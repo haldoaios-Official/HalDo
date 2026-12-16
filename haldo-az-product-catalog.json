@@ -12,40 +12,40 @@
   },
   "sourceSnapshot": {
     "branch": "integration/fitness-canonical-current-main-20261216",
-    "commit": "7be25dc22e6dc4ac8fc5666240154059115251fb",
+    "commit": "854adfb9bc8e755e00933c672775d72fe51048c1",
     "indexBlobSha": "504ee306a267174f571bc1e9a1595b722f31120f",
     "sourceDocuments": {
       "masterplan": {
         "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "91326e48f33b579e3f3c0f542f6442f279da2ccf"
+        "blobSha": "e3be0351205f975ac600b8c07d795654fe3118cd"
       },
       "roadmap": {
         "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
-        "blobSha": "1c5b8b87cfadd129ea5f2191741919af01eacc05"
+        "blobSha": "d45620d69c045d6656fbda2d1849ed2e7ede52c8"
       },
       "inventory": {
         "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "abff1fd81b6045650fd1822ca229dbb3fc187dd1"
+        "blobSha": "fbe2bdb92c5cba79846f11a68c86b98e9cceb2ac"
       },
       "acceptance": {
         "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
-        "blobSha": "7b51f03e1057ad736a77b8c05b49730239046fee"
+        "blobSha": "5ba53a67f1faa3ac7d1399eeb32efdac0129560c"
       },
       "triage": {
         "path": "haldo-az-id-triage.json",
-        "blobSha": "2214b5854fb0842ad5c5d840b920630e6782c220"
+        "blobSha": "27db886efd7e2795be5d93aa322fbe69efa823cd"
       },
       "triageDetails": {
         "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "a083e2baf7be0a51dd62f533736a54eed65944b2"
+        "blobSha": "6def864adb304af95c88e2ea3161258b6edd9b52"
       },
       "anatomyProfileCatalog": {
         "path": "models/catalog.js",
-        "blobSha": "0eca59f40c08fa972e888c1195bcf190f0045564"
+        "blobSha": "32f69800ae5f6538acb0747be715bb10f305d1ed"
       },
       "anatomySkeletonCatalog": {
         "path": "models/skeleton-catalog.json",
-        "blobSha": "fa2ec64a90eadde6c10542faf1b48556e69b9e58"
+        "blobSha": "567356ed396400abc12e508b932804608aae773f"
       },
       "anatomySourceSpaceAudit": {
         "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
@@ -53,11 +53,11 @@
       },
       "welcomeIdentity": {
         "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
-        "blobSha": "58de2712d5f4bda290c40bda286f03a0e7ffe126"
+        "blobSha": "bf7742eee5538202e8548a0bbbc3f173b070a425"
       },
       "catalogMarkdown": {
         "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "317aaee6f580bfe0d8b1fdc3cd25a023efd2054e"
+        "blobSha": "91df0fccee3e968837e2daed0ff95f8e22790001"
       }
     }
   },
