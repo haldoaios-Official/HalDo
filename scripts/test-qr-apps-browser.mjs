@@ -240,7 +240,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   const stickerLayout=await outputStickers.evaluate(node=>({
     clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,
-    columns:getComputedStyle(node.querySelector('.hdqr-sticker-grid')).gridTemplateColumns.trim().split(/\\s+/).length
+    columns:getComputedStyle(node.querySelector('.hdqr-sticker-grid')).gridTemplateColumns.trim().split(' ').length
   }));
   assert.ok(stickerLayout.clientWidth>0&&stickerLayout.scrollWidth<=stickerLayout.clientWidth+1);
   assert.equal(stickerLayout.columns,1,'Sticker cards must stack in one column on a 390 px viewport.');
