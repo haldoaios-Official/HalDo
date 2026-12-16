@@ -5,9 +5,9 @@
     "commit": "06f44adec0b41c019bb7e6bd2617cef9a5999fbe",
     "ref": "main"
   },
-  "fileCount": 977,
+  "fileCount": 978,
   "statusCounts": {
-    "quality-tooling": 114,
+    "quality-tooling": 115,
     "documentation": 78,
     "loaded-in-shell": 27,
     "repository-source": 174,
@@ -72,6 +72,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1323
+    },
+    {
+      "path": ".github/workflows/validate-anatomy-source-space.yml",
+      "type": "GitHub Actions Workflow",
+      "area": "Anatomy source-space and landmark quality checks",
+      "status": "quality-tooling",
+      "size": 3285
     },
     {
       "path": ".github/workflows/validate-android-device-adapter.yml",
