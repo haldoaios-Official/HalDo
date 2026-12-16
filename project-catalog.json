@@ -486,7 +486,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 2436
+      "size": 2557
     },
     {
       "path": "HalDo/apps/qr/haldo-qr-apps.js",
@@ -738,7 +738,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 35065
+      "size": 35121
     },
     {
       "path": "app-manager.js",
@@ -1242,7 +1242,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 44493
+      "size": 44593
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
