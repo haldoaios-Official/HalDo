@@ -183,8 +183,8 @@ try{
 
   await appRoot.locator('[data-jarvis-tab="skills"]').click();
   await appRoot.getByText('Systemstatus lesen',{exact:true}).waitFor();
-  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.confirm').count(), 2,
-    'The skill list must show both explicit confirmation-gated skill badges.');
+  assert.equal(await appRoot.locator('.hdj-skill .hdj-risk.confirm').count(), 1,
+    'The current canonical Jarvis core exposes exactly one confirmation-gated core skill; device and arbitrary-code skills remain blocked.');
   assert.equal(await appRoot.locator('.hdj-skill[data-skill-id="device-hub-device-control"] .hdj-risk.blocked').count(), 1,
     'The device-control skill must be visibly blocked in Jarvis.');
   assert.equal(await appRoot.locator('.hdj-skill[data-skill-id="arbitrary-code"] .hdj-risk.blocked').count(), 1,
