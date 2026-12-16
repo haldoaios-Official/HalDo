@@ -365,3 +365,13 @@ Dieser Abschnitt beschreibt ausschließlich den offenen Draft-PR #248 auf Basis 
 - Die bestehenden IDs `trip` und `packing` sind im Kandidaten genau einmal über `HalDo/apps/travel/haldo-travel-planner.js` registriert. Die alten Store-Schlüssel bleiben erhalten.
 - Der Kandidaten-PR erweitert die Registry-/Launcher-Sichtbarkeit, nicht die Produktfreigabe. Die neue Reise-/Packlisten-Browserregression und der vollständige Inventarworkflow müssen auf dem exakten PR-Head erfolgreich sein.
 - Die neun individuellen Release-Gates bleiben verbindlich. Ein Registry-Eintrag, eine Kachel oder ein bestandener einzelner Browserlauf macht die App nicht automatisch „accepted“.
+
+## QR Studio und QR Sticker – Teilnachweis PR #268 (16.12.2026)
+
+Die bereits registrierten A–Z-IDs `qr` und `qr-sticker` nutzen jetzt im Kandidaten-PR #268 ein gemeinsames, lokal geladenes QR-Modul und den lokal vendorten `qrcode-generator 2.0.4`-Renderer. Der vollständige Haupt-Shell-Inventarlauf [49852014361](https://github.com/haldoaios-Official/HalDo/actions/runs/49852014361) bestand auf Commit `b078a3cb5a8671401f4dd1375e91c93364a199c2` mit **75/75 Schritten**; darin bestanden **QR Studio 8/8** und **QR Sticker 6/6** Chromium-Szenarien.
+
+Nachgewiesen sind lokale Canvas-Erzeugung für URL/WLAN/E-Mail/SMS/Geo, 2.048-UTF-8-Byte-Grenze, Ablehnung nicht erlaubter URL-Schemata und eingebetteter Zugangsdaten, WLAN-Vorschauschutz, echte PNG-Ausgabe, Sticker-Mengen- und Eingabeprüfung, Textausgabe gegen HTML-Injektion, Druckaufruf erst nach erfolgreicher Erstellung und 390-px-Layout ohne horizontalen Überlauf. Der Test meldet keine externe QR-API-/CDN-Anfrage und keine unbehandelten Browserfehler.
+
+**Abnahmegrenze:** `qr` und `qr-sticker` erhalten getrennte `partial`-Einträge, passend zu ihren zwei bestehenden Registry-IDs. QR-Scanning/Kamera, gespeicherte QR-Bibliothek, Synchronisierung/Backup, reale Drucker-/Gerätekompatibilität, vollständige Barrierefreiheit und Zielinhaltsprüfung sind nicht nachgewiesen. QR-Codes können WLAN-Zugangsdaten enthalten; Inhalte und Ziele müssen vor dem Teilen geprüft werden. Beide Apps behalten alle neun individuellen Release-Gates; keine erhält eine Vollfreigabe.
+
+**Kandidaten-Bilanz PR #268:** zwei getrennte App-Abnahmeeinträge (`qr` und `qr-sticker`), daher **0 vollständig freigegeben, 6 teilweise browsergeprüfte Apps und 89 Apps mit offenen individuellen Abnahmepunkten** (95 Registry-IDs insgesamt). Die zwei QR-IDs teilen sich den technischen Renderer und denselben Playwright-Test, werden aber für die app-spezifische Acceptance korrekt einzeln gezählt.
