@@ -670,7 +670,6 @@ HalDo.Registry = (() => {
     {id:'contacts', n:'Contacts', i:'👥'},
     {id:'notes', n:'Notes Advanced', i:'📝'},
     {id:'finance', n:'Finance', i:'💰'},
-    {id:'music', n:'Music Player', i:'🎵'},
     {id:'calculator', n:'Calculator Pro', i:'🧮'},
     {id:'recipes', n:'Recipes', i:'🍳'},
     {id:'shopping', n:'Shopping List', i:'🛒'},
@@ -715,7 +714,7 @@ HalDo.Registry = (() => {
     {id:'geo-quiz', n:'Geo Quiz', i:'🗺'},
     {id:'ezidi', n:'Êzîdî Wissen 🦚', i:'🦚'},
     {id:'recipe-scaler', n:'Recipe Scaler', i:'⚖️'},
-    {id:'music-studio', n:'Musik Studio', i:'🎼'},
+    {id:'music-studio', n:'HalDo Musik Studio Pro Max Professional', i:'🎼'},
     {id:'video-studio', n:'Video Studio', i:'🎬'},
     {id:'api-keys', n:'API Key Manager', i:'🔐'},
     {id:'settings', n:'Einstellungen A–Z', i:'⚙️'},
@@ -4583,10 +4582,10 @@ HalDo.AppBrowser = (() => {
     J: [['Êzîdî Wissen','🦚'],['Koran','📖'],['Bibel','📖'],['Kulturen','🌍'],['Geschichte','📜']],
     K: [['Tastatur Pro','⌨️'],['Emoji-Picker','😀'],['Text-Snippets','📝'],['AutoText','⚡']],
     L: [['Karteikarten','🎴'],['Quiz','❓'],['Lernplan','📅'],['Vokabeln','📚'],['Mathe-Solver','🧮']],
-    M: [['Music Player','🎵'],['Video Player','🎬'],['Podcast','🎙'],['Radio','📻'],['Mediathek','📺']],
+    M: [['Musik Studio Pro Max','🎼'],['Video Player','🎬'],['Podcast','🎙'],['Radio','📻'],['Mediathek','📺']],
     N: [['Notes Advanced','📝'],['Sticky Notes','🗒'],['To-Do','✅'],['Ideenbuch','💡'],['Tagebuch','📓']],
     O: [['Browser','🌐'],['E-Mail','✉️'],['Chat','💬'],['Cloud-Sync','☁️'],['Downloads','⬇️']],
-    P: [['Kreativ-Modus','🎨'],['Farben','🌈'],['Zeichnen','✏️'],['Foto-Editor','📸'],['Video-Editor','🎬'],['Musik-Studio','🎼']],
+    P: [['Kreativ-Modus','🎨'],['Farben','🌈'],['Zeichnen','✏️'],['Foto-Editor','📸'],['Video-Editor','🎬']],
     Q: [['Periodensystem','⚛️'],['Wissenschafts-Labor','⚗️'],['Sterne','🌟'],['Einheiten','📐'],['Statistik','📊']],
     R: [['Passwort-Manager','🔑'],['VPN','🛡'],['2FA','🔐'],['Backup','💾'],['Sicherheits-Scan','🔍']],
     S: [['Datei-Manager','📁'],['Rechner','🧮'],['Einstellungen','⚙️'],['Updates','🔄'],['Terminal','💻'],['Logs','📜'],['Batterie','🔋']],
@@ -4648,62 +4647,12 @@ HalDo.AppBrowser = (() => {
   return { open, openCategory };
 })();
 
-/* ================================================================
-   ▶ 4) G — MUSIC PLAYER, CALCULATOR PRO, WEATHER v2
-   ================================================================ */
+/* Legacy ID compatibility: the old standalone player is folded into the single canonical Music Studio app. */
 HalDo.Music = {
   open() {
-    const tracks = [
-      { n: 'Êzîdî Hymne',      a: 'Traditional',  freq: 261.6, dur: 3 },
-      { n: 'Kurdish Melody',   a: 'Folklore',     freq: 293.7, dur: 3 },
-      { n: 'Cosmic Journey',   a: 'HalDo',        freq: 440,   dur: 3 },
-      { n: 'Meditation',       a: 'Ambient',      freq: 174,   dur: 5 },
-      { n: 'Peacock Dance',    a: 'Êzîdî',        freq: 523.3, dur: 3 },
-      { n: 'Space Drift',      a: 'Electronic',   freq: 392,   dur: 4 }
-    ];
-    const html = `
-      <div style="padding:6px">
-        <div style="text-align:center;padding:16px;background:radial-gradient(circle,rgba(180,120,255,.15),transparent);border-radius:16px;margin-bottom:14px">
-          <div id="mu-cover" style="font-size:60px">🎵</div>
-          <h2 style="font-size:18px;margin-top:8px;color:var(--accent)" id="mu-title">Wähle einen Song</h2>
-          <p style="font-size:12px;opacity:.7" id="mu-artist">HalDo Music Pro</p>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px">
-          <button id="mu-play" class="chip" style="width:60px;height:60px;border-radius:50%;font-size:20px">▶</button>
-          <button id="mu-stop" class="chip" style="width:60px;height:60px;border-radius:50%;font-size:20px">⏹</button>
-        </div>
-        <div style="max-height:280px;overflow-y:auto">
-          ${tracks.map((t, i) => `
-            <div data-track="${i}" style="display:flex;gap:10px;padding:10px;margin-bottom:6px;background:rgba(180,120,255,.06);border-radius:12px;border:1px solid rgba(180,120,255,.2);cursor:pointer;align-items:center">
-              <div style="font-size:24px">🎵</div>
-              <div style="flex:1"><strong style="font-size:13px">${t.n}</strong><div style="font-size:11px;opacity:.7">${t.a}</div></div>
-              <div style="opacity:.5;font-size:16px">▶</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-    HalDo.Win.open('🎵 HalDo Music Player Pro', html, { w: 400, h: 620 });
-    setTimeout(() => {
-      let currentTrack = -1, timeout;
-      const play = (i) => {
-        currentTrack = i;
-        const t = tracks[i];
-        document.getElementById('mu-title').textContent = t.n;
-        document.getElementById('mu-artist').textContent = t.a;
-        clearTimeout(timeout);
-        const mel = [0, 4, 7, 12, 7, 4].map(semi => t.freq * Math.pow(2, semi / 12));
-        mel.forEach((f, j) => setTimeout(() => HalDo.Sound.beep(f, 0.6, 'sine', 0.1), j * 300));
-        timeout = setTimeout(() => {
-          if (currentTrack === i) document.getElementById('mu-title').textContent = 'Fertig ✓';
-        }, mel.length * 300 + 500);
-      };
-      document.querySelectorAll('[data-track]').forEach(el => el.onclick = () => { play(parseInt(el.dataset.track)); HalDo.Sound.play('tap'); });
-      document.getElementById('mu-play').onclick = () => { if (currentTrack < 0) currentTrack = 0; play(currentTrack); };
-      document.getElementById('mu-stop').onclick = () => {
-        clearTimeout(timeout); document.getElementById('mu-title').textContent = 'Gestoppt'; currentTrack = -1;
-      };
-    }, 100);
+    if (HalDo.MusicStudio && typeof HalDo.MusicStudio.open === 'function') return HalDo.MusicStudio.open();
+    HalDo.Toast?.show?.('HalDo Musik Studio wird initialisiert.', 1800, 'info');
+    return false;
   }
 };
 
@@ -5131,7 +5080,7 @@ if (HalDo.Ezidi) {
    ================================================================ */
 const _oldLaunchV128 = HalDo.Launch;
 HalDo.Launch = (app) => {
-  if (app.id === 'music')      return HalDo.Music.open();
+  if (app.id === 'music')      return HalDo.MusicStudio.open();
   if (app.id === 'calculator') return HalDo.Calc.open();
   if (app.id === 'weather')    return HalDo.Weather.open();
   if (app.id === 'arztbuch')   return HalDo.Arztbuch.open();
@@ -6619,7 +6568,7 @@ HalDo.Launch = (app) => {
     'ezidi': () => HalDo.Ezidi?.open(),
     'traffic': () => HalDo.Blitzer?.open(),
     'navigation': () => HalDo.Navigation?.open(),
-    'music': () => HalDo.Music?.open(),
+    'music': () => HalDo.MusicStudio?.open(),
     'calculator': () => HalDo.Calc?.open(),
     'weather': () => HalDo.Weather?.open(),
     'arztbuch': () => HalDo.Arztbuch?.open(),
@@ -6749,7 +6698,7 @@ console.log('✅ M: Vocab, Flashcards, Periodensystem, Math Solver, Statistics')
       'mathsolver':   () => HalDo.MathSolver?.open?.(),
       'stats':        () => HalDo.Stats?.open?.(),
       'stats2':       () => HalDo.Stats?.open?.(),
-      'music':        () => HalDo.Music?.open?.(),
+      'music':        () => HalDo.MusicStudio?.open?.(),
       'calculator':   () => HalDo.Calc?.open?.(),
       'weather':      () => HalDo.Weather?.open?.(),
       'arztbuch':     () => HalDo.Arztbuch?.open?.(),
@@ -10156,17 +10105,16 @@ HalDo.Absence = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   M — MEDIEN (12 Apps)
+   M — MEDIEN (11 Einträge; ein kanonisches Musik Studio)
    ═══════════════════════════════════════════════════════════════ */
 HalDo.Medien = {
   open() {
     const apps = [
-      ['🎵','Music Player',() => HalDo.Music.open()],
       ['🎬','Video Player',() => HalDo.VideoPlayer.open()],
       ['🎙','Podcasts',() => HalDo.Podcasts.open()],
       ['📻','Radio',() => HalDo.Radio.open()],
       ['📺','Mediathek',() => HalDo.Mediathek.open()],
-      ['🎼','HalDo Music Studio Pro',() => HalDo.MusicStudio.open()],
+      ['🎼','HalDo Musik Studio Pro Max Professional',() => HalDo.MusicStudio.open()],
       ['🎥','HalDo Video Studio Pro',() => HalDo.VideoStudio.open()],
       ['📸','Foto-Galerie',() => HalDo.Gallery.open()],
       ['🎞','Playlist',() => factory.list('🎞 Playlists', 'playlists_v1', 'Playlist hinzufügen…').open()],
@@ -10482,7 +10430,7 @@ HalDo.NetworkInfo = {
    ═══════════════════════════════════════════════════════════════ */
 const GENERIC_DESC = {
   'app-registry':'Alle verfügbaren Apps durchsuchen','ai-memory':'KI-Gedächtnis','dashboard':'Übersicht aller Daten',
-  'weather':'Live-Wetter','contacts':'Adressbuch','music':'Musik-Player','calculator':'Rechner',
+  'weather':'Live-Wetter','contacts':'Adressbuch','music':'Legacy-Alias für Musik Studio','calculator':'Rechner',
   'recipes':'Rezepte','shopping':'Einkaufsliste','timer':'Timer','translator':'Übersetzer',
   'workout':'Training','utilities':'Werkzeuge','qr':'QR-Code-Generator','password':'Passwort-Generator',
   'analyzer':'Text-Analyse','datecalc':'Datums-Rechner','clipboard':'Zwischenablage','pomodoro':'Pomodoro',
@@ -10658,7 +10606,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     J:['ezidi'],
     K:[],
     L:['translator'],
-    M:['music','music-studio','video-studio','video','gallery','podcasts','radio','mediathek','streaming','playlists','karaoke','camera'],
+    M:['music-studio','video-studio','video','gallery','podcasts','radio','mediathek','streaming','playlists','karaoke','camera'],
     N:['notes','sticky','clipboard','bookmarks','documents'],
     O:['email','chat-pro','browser','cloud','downloads','search','social','news','network-info','contacts'],
     P:['recipe-scaler','qr','qr-sticker'],
@@ -14019,7 +13967,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   var ROUTES={
     'jarvis':'Jarvis','settings':'MasterSettings','email':'EmailPro','chat-pro':'ChatPro','phone':'PhonePro','avatar':'Chat','chat':'ChatPro','weather':'Weather','calculator':'Calc','notes':'Notes','timer':'TimerApp','password':'PassGen','app-registry':'AppBrowser',
     'tasks':'Tasks','calendar':'Calendar','habits':'Habits','goals':'Goals','journal':'Journal','ezidi':'Ezidi','fahrschule':'Fahrschule','traffic':'Blitzer','navigation':'Navigation',
-    'music':'Music','arztbuch':'Arztbuch','api-keys':'ApiKeys','translator':'Translator','dashboard':'Dashboard','memory':'Memory','ai-memory':'Memory','mood':'Mood','sleep':'Sleep','water':'Water','pomodoro':'Pomodoro',
+    'music':'MusicStudio','arztbuch':'Arztbuch','api-keys':'ApiKeys','translator':'Translator','dashboard':'Dashboard','memory':'Memory','ai-memory':'Memory','mood':'Mood','sleep':'Sleep','water':'Water','pomodoro':'Pomodoro',
     'filemanager':'FileManager','camera':'Camera','voicememo':'VoiceMemos','clipboard':'Clipboard','vocab':'Vocab','flashcards':'Flashcards','ptable':'PeriodicTable','mathsolver':'MathSolver','stats':'Stats','stats2':'Stats',
     'health':'Health','finance':'Finance','travel':'Travel','devtools':'DevTools','code-editor':'CodeEditor','terminal':'Terminal','api-tester':'ApiTester','debugger':'Debugger','budget':'Budget','crypto':'Crypto','currency':'Currency','loan':'Loan','tax':'Tax',
     'trip':'TripPlanner','packing':'Packing','phrasebook':'Phrasebook','wonders':'Wonders','symptom':'SymptomChecker','meds':'Meds','emergency':'Emergency','anatomy':'Anatomy','fitness':'Fitness','nutrition':'Nutrition','impfungen':'Impfungen','lab':'Lab','mental':'MentalHealth','breathing':'Breathing','healthcalc':'Nutrition',
