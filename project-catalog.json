@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "51de71ae26634850c1f64f60ef1cc080a0faff76",
+    "commit": "62afa10ae70f96fca3671d75d3f88e686ef83560",
     "ref": "main"
   },
-  "fileCount": 996,
+  "fileCount": 1001,
   "statusCounts": {
     "deployment-config": 2,
-    "quality-tooling": 123,
-    "documentation": 80,
-    "loaded-in-shell": 32,
+    "quality-tooling": 124,
+    "documentation": 82,
+    "loaded-in-shell": 34,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -101,7 +101,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 15360
+      "size": 15816
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -213,7 +213,7 @@
       "type": "Markdown",
       "area": "HalDo App-Architektur",
       "status": "documentation",
-      "size": 6044
+      "size": 6278
     },
     {
       "path": "HalDo/apps/anatomy/README.md",
@@ -473,6 +473,34 @@
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
       "size": 16965
+    },
+    {
+      "path": "HalDo/apps/qr/LICENSE-qrcode-generator.txt",
+      "type": "Text-Lizenz",
+      "area": "Lizenzen und Attribution",
+      "status": "documentation",
+      "size": 1071
+    },
+    {
+      "path": "HalDo/apps/qr/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 1741
+    },
+    {
+      "path": "HalDo/apps/qr/haldo-qr-apps.js",
+      "type": "JavaScript-Modul",
+      "area": "HalDo QR Studio",
+      "status": "loaded-in-shell",
+      "size": 24180
+    },
+    {
+      "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
+      "type": "JavaScript-Modul",
+      "area": "Lokale Drittanbieter-Bibliotheken",
+      "status": "loaded-in-shell",
+      "size": 56897
     },
     {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
@@ -1690,7 +1718,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1054310
+      "size": 1054434
     },
     {
       "path": "index_alt.html",
@@ -6296,7 +6324,7 @@
       "type": "JavaScript",
       "area": "Qualitätssicherung und Testwerkzeuge",
       "status": "quality-tooling",
-      "size": 4197
+      "size": 4365
     },
     {
       "path": "scripts/test-car-kitt-three-zone-browser.mjs",
@@ -6535,6 +6563,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 2533
+    },
+    {
+      "path": "scripts/test-qr-apps-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 13905
     },
     {
       "path": "scripts/test-router-ai-pro-main.mjs",
