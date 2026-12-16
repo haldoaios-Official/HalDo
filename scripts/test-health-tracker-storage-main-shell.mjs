@@ -241,29 +241,37 @@ try {
   await assertSuccessSound();
   pass('Schlaf: die Stunden-Eingabe bleibt bei Speicherfehler erhalten und wird nach dem Retry gespeichert.');
 
-  // Fitness tracker: the previous log remains unchanged until the write succeeds.
-  await page.evaluate(() => localStorage.removeItem('haldo_haldo_fitness_v1'));
+  // Fitness Pro: a rejected app-scoped write must not mutate visible or persisted training history.
+  await page.evaluate(() => {
+    localStorage.removeItem('haldo_haldo_fitness_v1');
+    localStorage.removeItem('haldo_fitness:state');
+  });
   await route('fitness');
-  const fitness = page.locator('#fit-root');
+  const fitness = page.locator('.hfit-root').last();
   await fitness.waitFor({state:'visible'});
+  await fitness.locator('[data-fit-tab="training"]').click();
+  await fitness.locator('#fit-plan').selectOption('Ganzkörper');
+  await fitness.locator('#fit-duration').fill('40');
+  await fitness.locator('#fit-note').fill('Storage retry check');
   await clearToasts();
   await resetSoundCalls();
-  await failNextWrite('haldo_fitness_v1');
-  await fitness.locator('[data-fit="pushups"]').click();
-  await waitError('Fitnessdaten konnten nicht gespeichert werden');
+  await failNextWrite('fitness:state');
+  await fitness.locator('[data-fit-action="save-workout"]').click();
+  await waitError('Speichern fehlgeschlagen');
   await assertNoSuccessSound();
-  assert.equal(await stored('haldo_haldo_fitness_v1'), null);
-  assert.match(await fitness.innerText(), /Keine Einträge/);
+  assert.equal(await stored('haldo_fitness:state'), null);
+  assert.equal(await page.evaluate(() => window.HalDo.Fitness.summary().activities),0,
+    'A rejected write must not add an in-memory workout.');
   await restoreStorage();
   await resetSoundCalls();
-  await fitness.locator('[data-fit="pushups"]').click();
+  await fitness.locator('[data-fit-action="save-workout"]').click();
   await page.waitForFunction(() => {
-    const value = JSON.parse(localStorage.getItem('haldo_haldo_fitness_v1') || '[]');
-    return value.length === 1 && value[0].t === 'pushups' && value[0].n === 10;
+    const value = JSON.parse(localStorage.getItem('haldo_fitness:state') || 'null');
+    return value && value.activities.length === 1 && value.activities[0].title === 'Ganzkörper';
   });
-  assert.match(await fitness.innerText(), /10/);
   await assertSuccessSound();
-  pass('Fitness: ein fehlgeschlagener Trainingssatz erzeugt keinen Phantom-Eintrag; Retry speichert genau zehn Wiederholungen.');
+  pass('Fitness Pro: fehlgeschlagene app-scoped Trainings-Speicherung wird nicht als Erfolg gemeldet; Retry speichert genau einen Datensatz.');
+
 
   await restoreStorage();
   assert.deepEqual(pageErrors, [], 'Browser page errors: ' + pageErrors.join(' | '));
