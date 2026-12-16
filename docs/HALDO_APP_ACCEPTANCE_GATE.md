@@ -354,3 +354,14 @@ Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhän
 - **41 geplante IDs** sind weiterhin nicht registriert.
 - **0 vollständig app-spezifisch abgenommene Apps; 3 teilweise browsergeprüfte Apps; 90 Apps mit offenen app-spezifischen Abnahmepunkten.**
 - Fitness verwendet die bereits vorhandene ID `fitness` in Kategorie D und wird genau einmal als dynamisches Modul registriert. Die Registry-Aufnahme ist keine Freigabe: Die neun Fitness-Release-Gates bleiben offen.
+
+## Kandidaten-Snapshot PR #248 – Reiseplaner und Packliste (16.12.2026)
+
+Dieser Abschnitt beschreibt ausschließlich den offenen Draft-PR #248 auf Basis von Main `a89b7fe31953564514d4803c96f4dda467d349f4`. Er ändert den Main-Stand nicht.
+
+- **95 Platzierungen (95 unterschiedliche Apps)**: 72 Basis-Registry-IDs + 23 dynamische Registry-IDs.
+- 26 Kategorien, 134 eindeutige A–Z-Kategoriezuordnungen und 0 registrierte Apps ohne Kategorie.
+- 39 benannte A–Z-Plan-IDs bleiben ohne eigenen Registry-Eintrag; 241 Sollplätze sind weiterhin nicht einzeln benannt.
+- Die bestehenden IDs `trip` und `packing` sind im Kandidaten genau einmal über `HalDo/apps/travel/haldo-travel-planner.js` registriert. Die alten Store-Schlüssel bleiben erhalten.
+- Der Kandidaten-PR erweitert die Registry-/Launcher-Sichtbarkeit, nicht die Produktfreigabe. Die neue Reise-/Packlisten-Browserregression und der vollständige Inventarworkflow müssen auf dem exakten PR-Head erfolgreich sein.
+- Die neun individuellen Release-Gates bleiben verbindlich. Ein Registry-Eintrag, eine Kachel oder ein bestandener einzelner Browserlauf macht die App nicht automatisch „accepted“.
