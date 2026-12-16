@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ea21f692f44bea4913048e290cf28e000933e973",
+    "commit": "22a54c123a516e2bb2263f075bfd5a1b63aa360f",
     "ref": "main"
   },
   "fileCount": 985,
@@ -6042,7 +6042,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11123
+      "size": 11877
     },
     {
       "path": "scripts/test-anatomy-app-browser.mjs",
