@@ -77,7 +77,8 @@ try{
     base='http://127.0.0.1:'+address.port;
   }
   const normalizedBase=base.endsWith('/')?base:base+'/';
-  const indexURL=new URL('index.html',normalizedBase).toString();
+  const indexURL=new URL('index.html',normalizedBase);
+  indexURL.searchParams.set('qrPagesSmoke',String(Date.now()));
   browser=await chromium.launch({headless:true});
   const context=await browser.newContext({acceptDownloads:true});
   const page=await context.newPage({viewport:{width:1440,height:1000}});
@@ -89,7 +90,7 @@ try{
     try{origin=new URL(url).origin;}catch{}
     if(origin!==localOrigin&&/qrcode-generator|qr-api|qr-service|barcode-api|jsdelivr\.net\/npm\/qrcode|unpkg\.com\/qrcode/i.test(url))externalQrRequests.push(url);
   });
-  await page.goto(indexURL,{waitUntil:'domcontentloaded'});
+  await page.goto(indexURL.toString(),{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.QRApps&&window.HalDo.QRApps.version==='1.0.0'),null,{timeout:30000});
   await dismissWelcome(page);
 
