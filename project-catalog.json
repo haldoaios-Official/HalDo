@@ -1184,14 +1184,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 40230
+      "size": 41393
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 52267
+      "size": 53445
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6140,7 +6140,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11357
+      "size": 11702
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
@@ -6483,7 +6483,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18911
+      "size": 19469
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
