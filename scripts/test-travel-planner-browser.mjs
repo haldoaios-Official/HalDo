@@ -182,7 +182,6 @@ try{
   await packRoot.locator('[data-pack-item-form] [name="quantity"]').fill('2');
   await packRoot.locator('[data-pack-item-form] button[type="submit"]').click();
   await packRoot.getByText('Kamera',{exact:true}).waitFor();
-  const cameraToggle=packRoot.locator('[data-pack-toggle]').filter({has:undefined}).first();
   const cameraRow=packRoot.locator('.htrav-stop').filter({hasText:'Kamera'});
   await cameraRow.locator('[data-pack-quantity]').fill('3');
   await cameraRow.locator('[data-pack-quantity]').dispatchEvent('change');
