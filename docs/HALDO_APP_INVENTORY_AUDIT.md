@@ -539,3 +539,13 @@ Der Draft-Branch `feat/travel-planner-packing-current-main-20261216` ergänzt di
 - `trip` und `packing` erscheinen je einmal in der T-Kategorie. Die Inline-Doppelimplementierungen in `index.html` wurden durch `HalDo/apps/travel/haldo-travel-planner.js` ersetzt.
 - Das Inventar muss Project-Catalog-Bytes, A–Z-Triage, Produktkatalog, System-Center-Registry, Modul-Syntax und den Playwright-Test für Legacy-Migration, CRUD, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten erneut nachweisen.
 - Der Draft ist nicht Teil von `main` und die zwei neuen Apps bleiben bis zur app-spezifischen Freigabe unverified.
+
+## Aktueller Main-Prüfstand – 16.12.2026, 14:14 UTC
+
+Geprüfter Main-Commit: `f57b2d6e4677bced655ed5fe1cfabe2e2020cbda`. Der Push-Inventarlauf [49815325549](https://github.com/haldoaios-Official/HalDo/actions/runs/49815325549) endete erfolgreich mit **73/73 Schritten**.
+
+- 95 eindeutige aktive Registry-Apps: 72 Basis-Apps und 23 dynamische Module.
+- 26 Kategorien, 134 eindeutige A–Z-Zuordnungen und 95/95 sichtbare Apps.
+- 39 geplante Kategorie-IDs ohne Registry-Eintrag, 0 unzugeordnete Registry-Apps und 0 doppelte Platzierungen.
+- Die Fitness-Browserregression bestand im selben Lauf mit **13/13** Prüfungen einschließlich historischer Datenmigration, Fehler-Recovery, Export/Import, Reload und 390-px-Layout.
+- Die Aufnahme als `partial` in `app-acceptance-evidence.json` dokumentiert ausschließlich diesen technischen Teilnachweis. Alle neun individuellen Fitness-Freigabegates bleiben offen.
