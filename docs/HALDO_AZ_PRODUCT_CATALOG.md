@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max Professional – A–Z Produktkatalog und Projektgedächtnis
 
-**Stand:** 11.12.2026 · aktuelle Registry-Nachführung  
+**Stand:** 16.12.2026 · Travel-/Packlisten-Port auf aktueller main-Basis (Kandidat)  
 **Geltungsbereich:** Gesamtes HalDo AI OS Pro Max Professional und alle eigenständigen A–Z-Apps  
 **Repository:** `haldoaios-Official/HalDo` · **Hauptbranch:** `main`  
 **Status:** Verbindlicher Planungs- und Navigationskatalog. Ein Planeintrag ist keine Behauptung, dass die App bereits vollständig implementiert oder freigegeben ist.
@@ -27,24 +27,24 @@ Diese Datei ist der **zentrale A–Z-Produktindex**. Das maschinenlesbare Gegens
 
 ## 2. Verifizierter Bestand des Hauptcodes
 
-Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.html` Blob-SHA `9a0c9b6185bd37f8b115eb3e57c2b7a7fc1a0d6b`. Der Kandidat PR #146 (`fix/register-existing-api-tester-in-live-az`) ergänzt ausschließlich den bereits vorhandenen API-Tester-Handler als bedingte Registry-Erweiterung. Der aktuelle CI-Inventarvertrag prüft die folgenden Werte:
+Prüfbasis: `main`-Ausgangsstand `a89b7fe31953564514d4803c96f4dda467d349f4`; aktueller Kandidat-Branch `feat/travel-planner-packing-current-main-20261216`. Der Travel-/Packlisten-Port verwendet die bestehenden IDs `trip` und `packing`; er fügt keine zusätzlichen Kategorie-IDs hinzu. Der CI-Inventarvertrag prüft die folgenden Werte:
 
 | Kennzahl | Nachweis | Einordnung |
 |---|---:|---|
 | A–Z-Kategorien | **26** | A bis Z, je eine Kategorie |
 | Geplante Kapazität | **375** | Sollplätze, keine Anzahl fertiger Apps |
 | Basis-Registry | **72** | Statische `featured`-Einträge in `index.html` |
-| Dynamische Registry-IDs | **20** | 19 Modul-Erweiterungen plus der bedingt registrierte vorhandene API-Tester-Handler |
-| Laufzeit-Registry gesamt | **92** | 72 Basis-IDs + 20 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 92 vollständig freigegebenen Apps |
+| Dynamische Registry-IDs | **23** | 21 Modul-Erweiterungen plus API Tester und die bestehenden IDs Reiseplaner/Packliste |
+| Laufzeit-Registry gesamt | **95** | 72 Basis-IDs + 23 dynamische Laufzeit-Ergänzungen; nicht gleichbedeutend mit 95 vollständig freigegebenen Apps |
 | Statische Kategorie-IDs | **123** | Keine doppelten IDs im statischen A–Z-Mapping |
 | Modul-eigene zusätzliche Kategorien | **10** | Eigene Module erweitern jeweils genau einen vorgesehenen Buchstaben |
 | System-Center-Zuordnung | **1** | Dynamische Ergänzung unter S |
 | Eindeutige Kategorie-Zuordnungen | **134** | 123 + 10 + 1, ohne Dopplungen |
-| Registrierte Apps mit Kategorie | **92** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
-| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **42** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
+| Registrierte Apps mit Kategorie | **95** | Jede Runtime-App ist einer A–Z-Kategorie zugeordnet |
+| Benannte Plan-IDs ohne Runtime-Registry-Eintrag | **39** | Geplante/offene IDs; einige können bereits einfache Inline-Prototypen besitzen |
 | Noch nicht einzeln benannte Sollplätze | **241** | 375 minus 134 benannte Kategorie-IDs; Namen/Funktionen werden nicht erfunden |
 
-**Wichtig:** 92 Registry-Apps sind nicht 92 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 42 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
+**Wichtig:** 95 Registry-Apps sind nicht 95 fertige Apps. Ein registrierter Name, eine Kachel, ein HTML-/JS-Modul oder ein erfolgreicher Syntaxcheck ersetzt keine app-spezifische Funktionsabnahme. Die 39 offenen IDs werden nicht als installierte Apps angezeigt. Die 241 weiteren Sollplätze bleiben unbenannt, bis eine konkrete Nutzeranforderung sie spezifiziert.
 
 ### Kategorien – Soll und aktueller Abgleich
 
@@ -53,7 +53,7 @@ Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.ht
 | A | HalDo AI & Assistant | 17 | 5 | 1 |
 | B | HalDo Bildung | 39 | 8 | 0 |
 | C | HalDo Fahrschule | 22 | 4 | 0 |
-| D | HalDo Gesundheit | 24 | 4 | 7 |
+| D | HalDo Gesundheit | 24 | 5 | 6 |
 | E | HalDo Arbeit | 18 | 0 | 8 |
 | F | HalDo Finanzen | 13 | 3 | 4 |
 | G | HalDo Zuhause & Familie | 13 | 4 | 0 |
@@ -69,7 +69,7 @@ Prüfbasis: `main`, Commit `dd07b93a1ffb089442d4715725b92b4391786906`; `index.ht
 | Q | HalDo Wissenschaft | 11 | 2 | 0 |
 | R | HalDo Sicherheit | 10 | 3 | 0 |
 | S | HalDo System | 20 | 9 | 1 |
-| T | HalDo Travel | 14 | 0 | 4 |
+| T | HalDo Travel | 14 | 2 | 2 |
 | U | HalDo Universität | 18 | 0 | 0 |
 | V | HalDo Voice | 9 | 5 | 0 |
 | W | HalDo Windows | 8 | 0 | 0 |
@@ -115,9 +115,9 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Dokumente, Datenbank-Verwaltung, Datenanalyse, Diktat, Druck-/PDF-Center
 
-**Aktuell registriert (4):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), Farbige Anatomie Pro Max Professionell (`anatomy`)
+**Aktuell registriert (5):** HalDo Arztbuch Pro Max Professionell (`arztbuch`), Health Calculator (`healthcalc`), Emergency Info (`emergency`), Farbige Anatomie Pro Max Professionell (`anatomy`), HalDo Fitness Pro (`fitness`)
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (7):** Fitness (`fitness`), Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (6):** Symptom-Checker (`symptom`), Medikamente (`meds`), Ernährung (`nutrition`), Impfungen (`impfungen`), Laborwerte (`lab`), Mental Health (`mental`)
 
 **Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
 
@@ -275,11 +275,11 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 
 **Produktbereich:** HalDo Termine, Training, Timer, Textstudio, Übersetzung
 
-**Aktuell registriert (0):** –
+**Aktuell registriert (2):** HalDo Reiseplaner Pro (`trip`), HalDo Packliste Pro (`packing`)
 
-**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (4):** Reiseplaner (`trip`), Packliste (`packing`), Sprachführer (`phrasebook`), Weltwunder (`wonders`)
+**Geplante Kategorie-IDs ohne eigenen Runtime-Registry-Eintrag (2):** Sprachführer (`phrasebook`), Weltwunder (`wonders`)
 
-**Dynamische Modul-/System-Zuordnung:** keine zusätzliche moduleigene Zuordnung.
+**Dynamische Modul-/System-Zuordnung:** Das kanonische Travel-Modul registriert die beiden bereits im statischen T-Kategorieplan enthaltenen IDs; es entstehen keine zusätzlichen Kategoriezuordnungen.
 
 ### U – HalDo Universität (18 Sollplätze)
 
@@ -342,7 +342,7 @@ Die folgenden 26 Abschnitte halten den bestehenden Kategorie-Namen, das fachlich
 **Dynamische Modul-/System-Zuordnung:** Der API-Tester bleibt als statische Z-Kategorie-ID eingeordnet; lediglich sein vorhandener Handler wird zur Laufzeit als Registry-App sichtbar gemacht.
 
 
-## 4. Aktuelle Runtime-Registry – 92 eindeutige Apps
+## 4. Aktuelle Runtime-Registry – 95 eindeutige Apps
 
 Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten Modulen abgeleitete App-Liste. Sie dokumentiert **Sichtbarkeit/Registrierung**, nicht die vollständige Fertigstellung.
 
@@ -439,7 +439,10 @@ Die folgende Tabelle ist die aus der Haupt-Shell und den dynamisch registrierten
 | `car-kitt-ai-pro` | HalDo Car K.I.T.T. AI Pro Max | C | dynamisches Modul |
 | `security-camera-ai-pro` | HalDo Überwachungskamera AI Pro Max | R | dynamisches Modul |
 | `gallery` | HalDo Foto-Galerie Pro | M | dynamisches Modul |
+| `fitness` | HalDo Fitness Pro | D | dynamisches Modul |
 | `api-tester` | HalDo API Tester Pro | Z | bestehender Inline-Handler / bedingte zentrale Registry-Ergänzung |
+| `trip` | HalDo Reiseplaner Pro | T | dynamisches Modul | 
+| `packing` | HalDo Packliste Pro | T | dynamisches Modul |
 
 ## 5. Historische ursprüngliche Kern-App-Wunschliste (75 Einträge)
 
@@ -548,14 +551,13 @@ Diese später ausdrücklich genannten Wünsche bleiben zusätzlich zur 75er-Kern
 - **Cross-Studio Scene Graph** – Geplante gemeinsame Plattformfunktion, keine zusätzliche Kachel. Versioniertes Projektmodell für Szenen, Darsteller, Audio, Video, Bild, 3D und KI-Aufträge.
 - **HalDo Clone Pro Max Professional** – Geplantes großes Plattform-/Identitätsprojekt. Persönliche Stimme, eigene Bildreferenzen, mehrsprachige Sprach-/Stimm-Pipeline und konsistente Avatar-Präsenz.
 
-## 7. Offene 43 A–Z-Plan-IDs
+## 7. Offene 39 A–Z-Plan-IDs
 
 Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarvertrag aber noch keinen eigenen Runtime-Registry-Eintrag. Der Status sagt nicht automatisch, dass überhaupt kein Code existiert: Die Triage hat bei mehreren IDs einfache Inline-Implementierungen, Linklisten oder Prototypen gefunden. Vor einer Umsetzung wird daher zuerst die vorhandene Quelle geprüft.
 
 | ID | A–Z | Name | Quellklassifikation | Nächster Schritt |
 |---|---|---|---|---|
 | `chat` | A | Chat | rule-based-chat-prototype | Produktstatus nicht als echte KI ausgeben. Einen sicheren, austauschbaren Backend-/Provider-Adapter mit Streaming, Zeitlimits, Abbruch, Datenschutz und Fehlerzuständen entwerfen; Rechenfunktion ohne eval() isolieren und Registry-ID chat/chat-pro kanonisch zuordnen. |
-| `fitness` | D | Fitness | persistent-basic | Datenvalidierung, editierbare Trainingsarten, Verlauf/Export, Neustart- und Fehlerfälle sowie Mobilansicht testen. |
 | `symptom` | D | Symptom-Checker | medical-prototype | Bis zur fachlichen Prüfung nicht als medizinische Entscheidungsfunktion freigeben. Warnzeichen, Notfallpfad, Quellen, Datenschutz und Fehlklassifikationen testen. |
 | `meds` | D | Medikamente | medical-static-data | Ungeprüfte Dosierungshinweise aus der Anzeige entfernen bzw. fachlich absichern; BfArM/EMA-Quellen, Produkt-/Wirkstoffdaten, Warnungen und Quellenstände definieren. |
 | `nutrition` | D | Ernährung | calculator-basic | Eingaben und Grenzwerte validieren, Rechenformel/Einheiten dokumentieren, Ergebnisse als Schätzung erklären und Browserfälle ergänzen. |
@@ -588,8 +590,6 @@ Diese IDs sind im Kategorieplan benannt, besitzen nach dem aktuellen Inventarver
 | `social` | O | Social Media | link-directory | Als Linkhub kennzeichnen oder Integrationen nur mit offiziellen APIs, OAuth und Datenschutzkonzept entwickeln. |
 | `news` | O | News | link-directory | Entscheiden zwischen Nachrichten-Linkhub und Newsreader; bei Newsreader Quellen-/Lizenzhinweise, Veröffentlichungszeit und Feedtests ergänzen. |
 | `backup` | S | Backup | legacy-overlap | backup.js-Ladepfad und Runtime-Verfügbarkeit prüfen; Backup-Funktionen in backup-recovery bündeln und backup als Alias/Kategoriezuordnung führen statt eine unverbundene Doppel-App anzulegen. |
-| `trip` | T | Reiseplaner | persistent-trip-list | Reise-Datenmodell festlegen; ungültige Daten, Datumsgrenzen, Bearbeiten, Export und Kartenintegration testen. |
-| `packing` | T | Packliste | persistent-checklist | Reiselisten-Zuordnung, eigene Elemente, Rücksetzen, Speicherfehler und Mobilbedienung testen. |
 | `phrasebook` | T | Sprachführer | static-multilingual-phrase-list | Sprachdaten/Übersetzungsquellen, Sprachcodes, Browserstimmen, Offline-/Fallbackverhalten und Suchfunktion prüfen. |
 | `wonders` | T | Weltwunder | static-reference-list | Als Wissens-/Katalog-App spezifizieren, Quellen/Ortsdaten prüfen und Suche, Filter sowie Karten-/Detailansicht testen. |
 | `code-editor` | Z | Code-Editor | worker-execution-network-enabled | Netzwerk-, IndexedDB-, Cache-, Import- und Speicherzugriffe des Workers separat begrenzen oder per Berechtigung freigeben; Tests für Abbruch, Zeitlimit, Fehler, DOM-/Session-Abgrenzung und Ressourcen-Cleanup erhalten. |
@@ -934,3 +934,20 @@ Aktualisierte Laufzeitabdeckung:
 - **41** geplante IDs sind weiterhin nicht registriert.
 
 Die App bleibt **nicht freigegeben**. Die neun individuellen Fitness-Release-Gates müssen separat belegt werden; die Aufnahme in den Registry-Katalog ist nur ein Launcher-/Katalogschritt.
+
+
+## 18. Reiseplaner und Packliste – kanonischer Modul-Port (16.12.2026)
+
+Die bestehenden A–Z-IDs `trip` und `packing` werden im Kandidaten-Branch `feat/travel-planner-packing-current-main-20261216` durch eine gemeinsame Quelle `HalDo/apps/travel/haldo-travel-planner.js` geladen. Die vorhandenen Travel-Menüeinträge und zentralen Routen bleiben erhalten; die beiden alten Inline-Kopien in `index.html` sind entfernt.
+
+**Reiseplaner:** Reisen mit Reiseziel, Start-/Enddatum, Notizen und optionalem Budget; Stopps mit Ort, Datum, Uhrzeit, Notiz und optionalen Kosten; Bearbeiten/Löschen und JSON-Export. Die Legacy-Felder `dest` und `date` bleiben im Datensatz erhalten.
+
+**Packliste:** Mehrere Packlisten, optionale Zuordnung zu einer Reise, Vorlagen (Strand/Stadt/Winter/Business/Wandern), eigene Gegenstände, Mengen, Erledigt-Status und JSON-Export. Der alte Schlüssel `haldo_packing_v1` wird weiterverwendet; das frühere Objektformat wird beim Lesen in das neue Listenmodell überführt.
+
+**Speicher- und Sicherheitsgrenzen:** Der bestehende HalDo-Store bleibt die Datenquelle. Die Schlüssel `haldo_trips_v1` und `haldo_packing_v1` werden nicht ersetzt. Fehler beim Schreiben dürfen nicht als Erfolg gemeldet werden; dynamische Werte werden vor dem HTML-Rendering escaped.
+
+**Nicht implementiert:** keine Buchungs- oder Zahlungsanbieter, keine Live-Flüge/Hotels, keine Karten-/Routen-API, keine automatische Reise-Synchronisierung und keine Cloud-Freigabe.
+
+**Registry-Snapshot des Kandidaten:** 72 Basis-IDs + 23 dynamische Registry-IDs = 95 Apps; 123 statische IDs + 10 Modul-Zuordnungen + 1 System-Center-Zuordnung = 134 eindeutige A–Z-Zuordnungen; 39 verbleibende nicht registrierte Plan-IDs; 241 weiterhin unbenannte Sollplätze.
+
+**Abnahmegrenze:** Der Kandidat ist noch nicht gemergt. Die Browserregression prüft Altbestandsmigration, CRUD, Datumsvalidierung, Stopps, Kosten, Packlistenvorlagen, Mengen, Speicherfehler, XSS-Ausgabe, Reload und Mobilbreiten 390/360/320 px. Bis der entsprechende GitHub-Actions-Lauf erfolgreich ist, bleiben beide Apps im Registry-Katalog sichtbar, aber nicht als vollständig freigegeben bezeichnet.
