@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b8c4f60bdbc64a71a3dbaed99f6818c7924afddc",
+    "commit": "4aaa6b4400b999bc5ce295cf07fafc99d703f464",
     "ref": "main"
   },
   "fileCount": 980,
@@ -169,7 +169,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 95677
+      "size": 95918
     },
     {
       "path": "HalDo/README.md",
@@ -344,7 +344,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 2301
+      "size": 2545
     },
     {
       "path": "HalDo/apps/fitness/haldo-fitness.js",
@@ -666,7 +666,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 22007
+      "size": 28388
     },
     {
       "path": "app-manager.js",
@@ -1170,7 +1170,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 40230
+      "size": 39441
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
@@ -6126,7 +6126,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11357
+      "size": 11367
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
