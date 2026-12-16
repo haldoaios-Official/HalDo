@@ -98,6 +98,7 @@
             '<label for="'+root.id+'-cycles">Runden<select id="'+root.id+'-cycles" data-breathing-cycles>'+[1,2,3,4,6,8,10,12].map(function(n){return '<option value="'+n+'">'+n+' Runden</option>';}).join('')+'</select></label></div>'+
           '<p class="muted" data-breathing-description style="margin:9px 0 0"></p></section>'+
         '<section class="panel stage"><div class="muted">HalDo Atemübung · Phase und verbleibende Zeit</div>'+
+          '<div class="muted" data-breathing-title>4-7-8 Atemübung</div>'+
           '<div id="mh-phase" class="phase" data-breathing-phase aria-live="polite">Bereit</div>'+
           '<div id="mh-timer" class="timer" data-breathing-timer>--</div>'+
           '<div class="progress"><span data-breathing-progress></span></div>'+
@@ -148,6 +149,7 @@
     }
     function updateView() {
       var p=phase();
+      root.querySelector('[data-breathing-title]').textContent=patternId==='fourSevenEight'?'4-7-8 Atemübung':(patternId==='box'?'Box-Atmung':'Ruhige Atmung');
       phaseLabel.textContent=active?(paused?'Pausiert · '+p.label:p.label):'Bereit';
       timeLabel.textContent=active?String(Math.max(1,Math.ceil(remainingMs/1000))):'--';
       cycleLabel.textContent=(active?Math.min(cycleIndex+1,cycles):0)+' / '+cycles+' Runden';
