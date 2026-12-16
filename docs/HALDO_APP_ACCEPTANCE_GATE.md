@@ -357,7 +357,7 @@ Dieser Test hebt keine offenen Vollständigkeitsanforderungen auf: eine unabhän
 
 ## Kandidaten-Snapshot PR #248 – Reiseplaner und Packliste (16.12.2026)
 
-Dieser Abschnitt beschreibt ausschließlich den offenen Draft-PR #248 auf Basis von Main `a89b7fe31953564514d4803c96f4dda467d349f4`. Er ändert den Main-Stand nicht.
+Dieser Abschnitt beschreibt ausschließlich den offenen Draft-PR #248 auf Basis von Main `aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4`. Er ändert den Main-Stand nicht.
 
 - **95 Platzierungen (95 unterschiedliche Apps)**: 72 Basis-Registry-IDs + 23 dynamische Registry-IDs.
 - 26 Kategorien, 134 eindeutige A–Z-Kategoriezuordnungen und 0 registrierte Apps ohne Kategorie.
