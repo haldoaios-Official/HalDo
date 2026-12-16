@@ -159,7 +159,7 @@ try{
   await generate.click();
   await output.locator('.hdqr-result canvas').waitFor({state:'visible',timeout:15000});
   assert.equal((await output.locator('[data-qr-preview]').innerText()).trim(),'SMSTO:+491234567890:Synthetic HalDo SMS');
-  await fields.locator('[data-qr-field="body"]').fill('valid text\\r\\nSMSTO:+19999999999:injected');
+  await fields.locator('[data-qr-field="body"]').fill('valid text\r\nSMSTO:+19999999999:injected');
   await generate.click();
   await output.locator('[role="alert"]').waitFor({state:'visible',timeout:5000});
   assert.match(await output.locator('[role="alert"]').innerText(),/Steuerzeichen/);
