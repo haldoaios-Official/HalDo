@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "ea21f692f44bea4913048e290cf28e000933e973",
+    "commit": "22a54c123a516e2bb2263f075bfd5a1b63aa360f",
     "ref": "main"
   },
-  "fileCount": 985,
+  "fileCount": 988,
   "statusCounts": {
-    "quality-tooling": 118,
+    "quality-tooling": 120,
     "documentation": 79,
-    "loaded-in-shell": 30,
+    "loaded-in-shell": 31,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -121,6 +121,13 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 3527
+    },
+    {
+      "path": ".github/workflows/validate-hal-do-control.yml",
+      "type": "GitHub Actions Workflow",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 1461
     },
     {
       "path": ".github/workflows/validate-health-tracker-storage.yml",
@@ -1660,7 +1667,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1053140
+      "size": 1053287
     },
     {
       "path": "index_alt.html",
@@ -1689,6 +1696,13 @@
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
       "size": 9501
+    },
+    {
+      "path": "js/haldo-control.js",
+      "type": "JavaScript-Modul",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 29411
     },
     {
       "path": "js/haldo-experience-system.js",
@@ -6358,6 +6372,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 10281
+    },
+    {
+      "path": "scripts/test-hal-do-control-browser.mjs",
+      "type": "JavaScript-Test",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 16699
     },
     {
       "path": "scripts/test-health-tracker-storage-main-shell.mjs",
