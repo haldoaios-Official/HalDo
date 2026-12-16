@@ -5,11 +5,11 @@
     "commit": "90d1f0342e3d313dc40489a9c45979a9e62a4aad",
     "ref": "main"
   },
-  "fileCount": 985,
+  "fileCount": 988,
   "statusCounts": {
-    "quality-tooling": 118,
+    "quality-tooling": 119,
     "documentation": 79,
-    "loaded-in-shell": 30,
+    "loaded-in-shell": 32,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -92,7 +92,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 15360
+      "size": 15900
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -452,6 +452,13 @@
       "size": 16965
     },
     {
+      "path": "HalDo/apps/recipe-scaler/haldo-recipe-scaler.js",
+      "type": "JavaScript-Modul",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 16885
+    },
+    {
       "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
       "type": "Datei",
       "area": "Projektdateien",
@@ -534,6 +541,13 @@
       "area": "HalDo Video Studio Pro",
       "status": "loaded-in-shell",
       "size": 36035
+    },
+    {
+      "path": "HalDo/apps/world-clock/haldo-world-clock.js",
+      "type": "JavaScript-Modul",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 12254
     },
     {
       "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
@@ -1660,7 +1674,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1052860
+      "size": 1053004
     },
     {
       "path": "index_alt.html",
@@ -6533,6 +6547,13 @@
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
       "size": 11556
+    },
+    {
+      "path": "scripts/test-world-clock-recipe-scaler-browser.mjs",
+      "type": "HTML-/Workflow-Datei",
+      "area": "Qualitätssicherung",
+      "status": "quality-tooling",
+      "size": 8963
     },
     {
       "path": "scripts/test-zip-js-browser.mjs",
