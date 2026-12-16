@@ -279,6 +279,14 @@ jobs:
         run: node --check scripts/test-breathing-workspace-browser.mjs
       - name: Run HalDo Breathing multi-pattern Chromium regression
         run: node scripts/test-breathing-workspace-browser.mjs
+      - name: Check HalDo World Clock module syntax
+        run: node --check HalDo/apps/world-clock/haldo-world-clock.js
+      - name: Check HalDo Recipe Scaler module syntax
+        run: node --check HalDo/apps/recipe-scaler/haldo-recipe-scaler.js
+      - name: Check World Clock and Recipe Scaler browser test syntax
+        run: node --check scripts/test-world-clock-recipe-scaler-browser.mjs
+      - name: Run HalDo World Clock and Recipe Scaler Chromium regression
+        run: node scripts/test-world-clock-recipe-scaler-browser.mjs
       - name: Check canonical Travel Planner and Packing module syntax
         run: node --check HalDo/apps/travel/haldo-travel-planner.js
       - name: Check Travel Planner and Packing browser test syntax
