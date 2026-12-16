@@ -278,6 +278,61 @@
       "note": "Begrenzte, erfolgreiche Chromium-Regression auf synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Dies weist die erste Patienten-/Fallverwaltung nach, aber keine Mehrbenutzerfähigkeit, kein Rollen-/Backendmodell, keine Praxis-/Krankenkassen-Authentifizierung und keine Freigabe zur Verarbeitung echter Patientendaten. Alle neun vollständigen Release-Gates bleiben offen."
     },
     {
+      "appId": "fitness",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Das separate Fitness-Modul lädt in der echten HalDo-Haupt-Shell und ersetzt die frühere Inline-Implementierung.",
+        "Die vorhandene Registry-ID fitness und die Kategorie-D-Zuordnung bleiben exakt einmal erhalten; der echte Launcher startet die App.",
+        "Historische haldo_haldo_fitness_v1-Trainingseinträge werden in den App-Speicher migriert; die ursprüngliche Quelle bleibt als Sicherheitskopie erhalten.",
+        "Ein fehlgeschlagener Speichervorgang erhält den letzten gültigen Zustand und den Formularentwurf; ein erfolgreicher Retry speichert genau ein Training mit sicherer Textdarstellung.",
+        "Schritte werden als validierte Ganzzahlen erfasst und das Tagesziel wird gespeichert.",
+        "Wasser-Gläser können hinzugefügt und entfernt werden; das Tagesziel wird gespeichert.",
+        "Gewichtseinträge mit Dezimalwerten und Verlauf funktionieren; ein Wert außerhalb des erlaubten Bereichs verändert die gespeicherten Daten nicht.",
+        "Der BMI-Rechenwert validiert Eingaben und kennzeichnet das Ergebnis sichtbar als keine Diagnose.",
+        "JSON-Backup und CSV-Aktivitätsexport erzeugen Dateien mit stabilen Namen; formelartige Notizen werden im CSV-Export neutralisiert.",
+        "Training, Schritte, Wasser und Gewicht bleiben nach vollständigem Reload und erneutem App-Start erhalten.",
+        "Bei 390 px bleibt das Fenster innerhalb des Viewports; App-Inhalt und Dokument erzeugen keinen horizontalen Überlauf.",
+        "Der Browserlauf meldet keine unbehandelten Seitenfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "fitness-main-shell-browser",
+          "name": "Fitness Pro auf der echten HalDo-Haupt-Shell: Registry, Migration, Kernabläufe, Datenlebenszyklus und 390-px-Layout",
+          "testFile": "scripts/test-fitness-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 13,
+          "totalChecks": 13,
+          "lastSuccessfulCommit": "22a54c123a516e2bb2263f075bfd5a1b63aa360f",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49775030358",
+          "verifiedScopes": [
+            "Separates Haupt-Shell-Modul und echter Registry-/Launcher-Start",
+            "Eindeutige Registry-ID und Kategorie-D-Platzierung",
+            "Migration historischer Trainingseinträge mit Erhalt der Altquelle",
+            "Fehlgeschlagener Store-Schreibvorgang, Entwurfserhalt und erfolgreicher Retry",
+            "Schritte und Tagesziel",
+            "Wasser-Gläser und Tagesziel",
+            "Gewicht, Verlauf und Eingabegrenzen",
+            "BMI-Berechnung mit Nicht-Diagnose-Hinweis",
+            "JSON-Backup und CSV-Export mit Formelneutralisierung",
+            "Reload-Persistenz sowie 390-px-Responsivität",
+            "Keine unbehandelten Browserfehler"
+          ],
+          "note": "13/13 Browserprüfungen erfolgreich auf dem dokumentierten Main-Commit. Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
+        }
+      ]
+    },
+    {
       "appId": "system-center",
       "maturity": "partial",
       "verifiedScopes": [
