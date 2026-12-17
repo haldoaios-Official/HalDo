@@ -151,3 +151,13 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Der native Teilen-Dialog wird jetzt unmittelbar aus der echten Schaltflächenaktion aufgerufen. Vor `navigator.share()` wird kein asynchrones Foto-/PNG-Rendering mehr abgewartet.
 - Das Teilen-Menü übergibt die Szenenbeschreibung; SVG/PNG mit eingebetteten Porträts bleibt ein eigener Export-Schritt.
 - Die Experience-System-Chromium-Suite enthält eine Regression mit kontrolliertem `navigator.share`: genau ein Aufruf aus dem Klick, keine vorherigen Foto-Fetches und kein stiller Datei-Share-Versuch.
+
+
+### CI-Abschluss und nächste Freigabegrenze – PR #289 – 17.12.2026
+- Der aktuelle PR-Head `9bf580aa447b808d1fee798a283c5efd82ad1efe` wurde gegen alle 19 zugehörigen GitHub-Actions-Workflows geprüft: **19/19 erfolgreich**, keine fehlgeschlagenen oder laufenden Prüfungen zum Abschluss dieses Abrufs.
+- Hauptnachweise: App-Inventar 79/79, Experience 14/14 (einschließlich Chat-/Emoji-Übergabe, getrennter Chatfenster, Keyboard, Êzîdî und Form-Barrierefreiheit), Musik-/Video-Studio 23/23 (einschließlich großer ZIP-Projekte und echter Haupt-Shell), Router AI 16/16, Arztbuch 13/13, Anatomie-App 10/10, Anatomie-GLB-Audit 10/10 und NVDA 12/12.
+- Weitere erfolgreiche Workflows: A–Z-Katalog 7/7, persönlicher Foto-Avatar 9/9, Live-Wallpapers 9/9, Shared-Control 10/10, Cloudflare Worker 9/9, Jarvis-Provider 11/11, Update Center 7/7, Welcome 7/7 sowie Budget-, Health- und aktive Storage-Prüfungen jeweils 9/9.
+- Der Inventarlauf verifiziert zugleich die Projektkatalog-Pfade und Byte-Größen. PR-Kandidatenstand: 96 Registry-Apps, 135 A–Z-Zuordnungen, 39 nicht registrierte benannte Plan-IDs, 240 unbenannte Sollplätze; keine Registry-App ohne Kategorie.
+- **Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 8 mit begrenzten Teilnachweisen, 88 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates bleiben offen.
+- Der PR bleibt Draft; 157 Commits ahead / 0 behind, ungemergt. Der veröffentlichte Main-Stand bleibt unverändert. Chat-Server, produktive KI-Lyrics-/Text-to-Music- und KI-Bildprovider sind weiterhin nicht angeschlossen.
+- Nächste Arbeit: Die neun app-spezifischen Release-Gates einzeln mit echter Laufzeit-, Datenlebenszyklus-, Sicherheits-, Barrierefreiheits-, Mobil-/Offline- und fachlicher Evidenz schließen. Keine Versionsnummer, Registry-Kachel oder erfolgreiche CI-Suite ersetzt diese Nachweise.
