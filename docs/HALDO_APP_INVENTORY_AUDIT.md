@@ -609,3 +609,17 @@ Die Merges PR #248 (Travel/Packliste), #265 (Fitness-Evidenz), #267 (Arztbuch-Ev
 ## PR #271 – zusätzliche QR-vCard-Sicherheitsregression (16.12.2026)
 
 Der QR-Studio-Feature-Branch auf Main-Basis `c5e4130bc5d18ee1dd123b31e99db934b4dac764` normalisiert in vCard-Feldwerten jetzt CRLF, einzelnes CR und LF. Der vollständige Inventarworkflow auf PR-Head `ac0ba451365c836c6320184cb98dec27994e8025` bestand **75/75** Schritte ([Run 49922212790](https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790)); QR Studio **9/9**, QR Sticker **6/6**. Die neue Negativprüfung ruft den produktiven Encoder direkt auf, damit kein Browser-Sanitizing des Eingabefelds das Resultat verfälscht. Dies ist ein technischer Teilnachweis; QR-Apps bleiben `partial` und alle neun Release-Gates je ID bleiben offen.
+
+
+## Aktueller Feature-Branch-Snapshot – Chat Pro / Emoji Pro Max (17.12.2026)
+
+**Branch:** feat/haldo-chat-emoji-pro-max-20261217 · **Draft-PR:** [#289](https://github.com/haldoaios-Official/HalDo/pull/289) · **nicht gemergt**
+
+- 72 Basis-Registry-IDs und 24 dynamische Registry-IDs ergeben **96 eindeutige aktive Registry-Apps**.
+- Die statische A–Z-Karte enthält **124 eindeutige IDs**; elf weitere Kategoriezuordnungen werden weiterhin von ihren Modulen verwaltet. Damit sind **135 eindeutige A–Z-Zuordnungen** konfiguriert.
+- **39** geplante Kategorie-IDs bleiben ohne Live-Registry-Eintrag; 0 vorhandene Registry-Apps bleiben ohne Kategorie.
+- emoji-pro wird als Registry-App in der neuen Emoji-Pro-Max-Datei registriert und genau einmal unter **K** geführt.
+- keyboard-pro bleibt außerhalb der statischen K-Liste und wird weiterhin von v166 dynamisch unter **K** zugeordnet; dadurch entsteht keine doppelte Keyboard-Kachel.
+- Die A–Z-Vertragstests test-app-triage.mjs und test-app-inventory-audit.mjs wurden auf 124 statische IDs / 96 aktive Registry-Apps angepasst.
+
+**Freigabegrenze:** Diese Zahlen beschreiben den PR-Branch. Sie sind kein Nachweis für eine Veröffentlichung in main oder auf GitHub Pages. Der Draft-PR muss die A–Z-, Projektkatalog-, Chromium- und Inventarprüfungen erfolgreich bestehen, bevor die Änderungen freigegeben werden.
