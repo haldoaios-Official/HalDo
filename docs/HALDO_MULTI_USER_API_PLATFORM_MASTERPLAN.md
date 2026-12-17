@@ -261,3 +261,9 @@ Die Datenbankregeln schützen gegen versehentliche oder unzulässige Mutation. D
 
 ### Wrangler-D1-Migrationsprüfung im CI
 Der Cloudflare-Worker-Workflow wendet die Migration zusätzlich auf eine temporäre lokale D1-Datenbank mit Wrangler an und führt danach eine Foreign-Key-Prüfung aus. Der Test verwendet nur eine kurzlebige CI-Konfiguration mit einer synthetischen lokalen Datenbank-ID; es existiert keine Remote-D1-Bindung und kein Produktionsdeploy. SQLite-/Python-Constraints und der echte Wrangler-Migrationspfad werden getrennt geprüft.
+
+### Provider-Verbindungen sind jetzt consent-gebunden – 17.12.2026
+Die Schemafassung verlangt bei jeder Provider-Verbindung eine Einwilligung, die exakt zu demselben User, Tenant, Provider und Capability gehört und den Zweck `provider-connection` hat. Ein allgemeines Einverständnis oder ein Schlüsselbesitz allein reicht nicht. Die Einwilligung kann nach Erstellung nicht auf einen anderen Provider/Zweck umgeschrieben werden. Wird die Einwilligung widerrufen, widerruft der Datenbanktrigger die zugehörige Provider-Verbindung irreversibel. Eine spätere Neuverbindung braucht eine neue Einwilligung und einen neuen Verbindungseintrag.
+
+Der Test `scripts/test-identity-schema.py` prüft falsche Provider-/Capability-Einwilligungen, fehlende BYOK-Verschlüsselungsfelder, Operator-Secret-Referenzen und den automatischen Verbindungswiderruf. Das beweist nur die lokale SQLite-/D1-Schema-Invariante; es implementiert noch keine Consent-Oberfläche, keine Authentifizierung und keinen Provider-Aufruf.
+
