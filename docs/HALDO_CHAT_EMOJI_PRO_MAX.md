@@ -10,6 +10,7 @@ Die vorhandene Chat-Pro-App bleibt die einzige kanonische Messenger-Implementier
 - zentrale Nachrichtenansicht mit Antworten, Reaktionen und lokalem Verlauf;
 - rechte Datenschutz-/Statusleiste mit ausdrücklicher KI-Freigabe;
 - separate HalDo-Fenster für einzelne Unterhaltungen;
+- Dateiübertragung ist vorerst sichtbar deaktiviert; der frühere Platzhalter konnte nur Dateinamen speichern und hat keine Binärdaten übertragen. Erst ein getesteter lokaler Anhangspeicher plus authentifizierter Upload/Download darf diese Schaltfläche aktivieren.
 - Text-Export/Teilen und Übergabe von Emoji-Szenen.
 
 Ohne \`window.HalDoServices.chat\` bleiben Nachrichten im lokalen Browser-Speicher. Ein lokaler Eintrag ist keine Zustellung an eine andere Person. Ein Serveradapter muss Nachrichten authentifizieren und empfangen, Zustellung/Fehler rückmelden und Live-Nachrichten über \`subscribe(conversationId, onMessage)\` liefern. Erst nach echter Backend- und Mehrkonto-Prüfung darf Chat als geräteübergreifend oder live bezeichnet werden.
