@@ -28,7 +28,7 @@ def main():
         "users", "user_credentials", "passkeys", "auth_challenges",
         "tenants", "tenant_memberships", "sessions", "consents",
         "provider_connections", "api_tokens", "private_media",
-        "usage_ledger", "audit_events"
+        "identity_profiles", "voice_profiles", "usage_ledger", "audit_events"
     }
     tables = {
         row[0] for row in db.execute(
@@ -149,6 +149,141 @@ def main():
         ("at2", "t1", "u1", b"b" * 32, "hdo_1234", "Bad token", '["apps:admin"]', now, now)
     )
 
+    # Provision a second user in the same tenant to exercise same-tenant ownership boundaries.
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("u2", "second@example.test", "User Two", "active", now, now)
+    )
+    db.execute(
+        "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t1", "u2", "member", "active", now, now)
+    )
+
+    # Owner-bound image records and explicit consent create a private identity graph.
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-identity", "u1", "t1", "identity.visual", "identity-profile", '["photo","avatar"]', "v1", now, now)
+    )
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-identity-u2", "u2", "t1", "identity.visual", "identity-profile", '["photo","avatar"]', "v1", now, now)
+    )
+    db.execute(
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("portrait-1", "t1", "u1", "private/t1/u1/original.webp", "photo", "image/webp", 1234, "b" * 64, "r2-e2e-v1", now)
+    )
+    db.execute(
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("avatar-1", "t1", "u1", "private/t1/u1/cyborg.webp", "avatar", "image/webp", 2345, "c" * 64, "r2-e2e-v1", now)
+    )
+    db.execute(
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,rendered_media_id,
+           rendered_media_kind,profile_metadata_json,visibility,consent_id,
+           is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-1", "t1", "u1", "cyborg", "HalDo Cyborg", "portrait-1", "photo",
+         "avatar-1", "avatar", '{"variant":"cyborg","source":"owner-portrait"}',
+         "private", "consent-identity", 1, "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,visibility,consent_id,
+           is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-cross-owner", "t1", "u2", "avatar_2d", "Foreign owner's portrait",
+         "portrait-1", "photo", "private", "consent-identity-u2", 0, "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,visibility,consent_id,
+           is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-default-duplicate", "t1", "u1", "android", "Second default identity",
+         "portrait-1", "photo", "private", "consent-identity", 1, "active", now, now)
+    )
+
+    # Speech and singing are distinct user-owned capabilities, with separate consent purposes.
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-voice", "u1", "t1", "voice.clone", "voice-profile-creation", '["voice_sample","voice_profile"]', "v1", now, now)
+    )
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-voice-u2", "u2", "t1", "voice.clone", "voice-profile-creation", '["voice_sample","voice_profile"]', "v1", now, now)
+    )
+    db.execute(
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("voice-sample-1", "t1", "u1", "private/t1/u1/voice-sample.webm", "audio_sample", "audio/webm", 4096, "d" * 64, "r2-e2e-v1", now)
+    )
+    db.execute(
+        "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("voice-sample-2", "t1", "u2", "private/t1/u2/voice-sample.webm", "audio_sample", "audio/webm", 4096, "e" * 64, "r2-e2e-v1", now)
+    )
+    db.execute(
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,provider_connection_id,
+           provider_voice_ref,provider_model_id,locale_codes_json,verification_status,
+           profile_status,visibility,consent_id,is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-1", "t1", "u1", "HalDo Speech Voice", "speech", "voice-sample-1",
+         "audio_sample", "pc1", "provider-voice-opaque-id", "eleven_multilingual_v2",
+         '["de-DE","ku-TR"]', "pending", "active", "private", "consent-voice", 1, now, now)
+    )
+    db.execute(
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,is_default,
+           created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-sing-1", "t1", "u1", "HalDo Singing Voice", "singing", "voice-sample-1",
+         "audio_sample", '["de-DE","ku-TR"]', "unverified", "draft", "private",
+         "consent-voice", 0, now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,provider_connection_id,
+           provider_voice_ref,provider_model_id,locale_codes_json,verification_status,
+           profile_status,visibility,consent_id,is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-cross-owner-media", "t1", "u2", "Foreign owner's audio", "speech",
+         "voice-sample-1", "audio_sample", None, None, None, "[]", "unverified",
+         "draft", "private", "consent-voice-u2", 0, now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,provider_connection_id,
+           provider_voice_ref,provider_model_id,locale_codes_json,verification_status,
+           profile_status,visibility,consent_id,is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-cross-owner-provider", "t1", "u2", "Foreign owner's provider voice", "speech",
+         "voice-sample-2", "audio_sample", "pc1", "foreign", "model", "[]", "unverified",
+         "draft", "private", "consent-voice-u2", 0, now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,provider_connection_id,
+           locale_codes_json,verification_status,profile_status,visibility,consent_id,
+           is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-default-duplicate", "t1", "u1", "Second default speech", "speech",
+         "voice-sample-1", "audio_sample", "pc1", "[]", "unverified", "active",
+         "private", "consent-voice", 1, now, now)
+    )
+
     # Tenant-owned resources must reference an active membership row at insert time.
     expect_integrity_error(
         db,
@@ -180,14 +315,17 @@ def main():
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
-    print("PASS 13 identity/provider tables and required indexes are created in SQLite/D1-compatible SQL.")
+    print("PASS 15 identity/provider tables and required indexes are created in SQLite/D1-compatible SQL.")
     print("PASS email uniqueness, tenant memberships and roles are constrained.")
     print("PASS sessions and API tokens store only 32-byte hashes, not bearer tokens.")
     print("PASS BYOK records require AES-256-GCM envelope-encrypted ciphertext.")
     print("PASS operator credentials are secret references, not plaintext database values.")
-    print("PASS private media and usage records require tenant membership and idempotency.")
+    print("PASS private media, identity profiles and voice profiles are bound to their own tenant/user media and consents.")
+    print("PASS personal human portraits, avatar variants and speech/singing voice modes are represented separately.")
+    print("PASS private profile defaults are unique per owner and voice mode.")
+    print("PASS usage records require tenant membership and idempotency.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 7/7 assertion groups passed.")
+    print("HalDo identity schema: 9/9 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
