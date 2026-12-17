@@ -122,3 +122,10 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Kein produktiver Login, Registrierung, Session-/CSRF-Aussteller, MFA, Recovery oder Tenant-Isolation.
 - Kein serverseitiger BYOK- oder Betreiber-Secret-Vault, kein internes API-Token-Issuing, Usage/Billing und keine private Medien-Cloud.
 - Kein Produktionsdeploy. Der Arbeitsbranch muss alle Browser-/Inventar-/Worker-CI-Prüfungen bestehen und als Draft geprüft bleiben.
+
+### D1-Identity-/Provider-Schema – 17.12.2026
+- Neue Migration `migrations/0001_identity_sessions.sql` erstellt: Accounts, Passwort-Hash-Metadaten, Passkeys/Challenges, Sessions, Tenants/Memberships, Consents, verschlüsselte BYOK-Verbindungen, Operator-Secret-Referenzen, gehashte HalDo-API-Tokens, private Medienmetadaten, Usage und Audit.
+- `scripts/test-identity-schema.py` ergänzt; prüft SQLite/D1-kompatible Tabellen und Constraints im In-Memory-DB-Modus.
+- Worker-Workflow führt den Schema-Test aus und kontrolliert weiterhin, dass Migration und Testdatei niemals als öffentliche Static Assets ausgeliefert werden.
+- **Nicht produktiv:** Keine D1-Bindung/ID, kein Migration-Apply, keine Registrierung/Login-/Session-/CSRF-Endpunkte, kein Provider-Vault und kein R2-Bucket. Worker bleibt fail-closed.
+
