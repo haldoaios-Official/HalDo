@@ -443,6 +443,54 @@ try {
   assert.equal(generatedSongState.draft.language,'ku-kmr');
   assert.equal(generatedSongState.draft.genre,'ezidi');
   pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
+
+  // A failed HalDo project write must roll back both the IndexedDB binary and
+  // the in-memory asset/arrangement references; no orphan generated track is allowed.
+  const beforeFailedImport=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const mediaCount=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {mediaCount,assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(()=>{
+    const original=window.HalDo.Store.set.bind(window.HalDo.Store);
+    window.__haldoOriginalStoreSet=original;
+    window.HalDo.Store.set=function(key,value){
+      if(key==='music_studio_pro_v1')return false;
+      return original(key,value);
+    };
+  });
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor({timeout:20000});
+  const afterFailedImport=await page.evaluate(async()=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const mediaCount=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').count();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {mediaCount,assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  assert.deepEqual(afterFailedImport,beforeFailedImport,
+    'A failed project write must delete the imported binary and must not persist a dangling asset or clip.');
+  await page.evaluate(()=>{
+    if(window.__haldoOriginalStoreSet)window.HalDo.Store.set=window.__haldoOriginalStoreSet;
+    delete window.__haldoOriginalStoreSet;
+  });
+  pass('Music Studio: fehlgeschlagenes Projektspeichern rollt generierte Audio-Binärdatei, Asset-Metadaten und Arrangement-Clip vollständig zurück.');
+
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
 
