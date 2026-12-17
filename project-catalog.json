@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "22cd3f2790310f994497e3891096ab50526930d3",
+    "commit": "3871ce5485600397a3512a0022b386666274152d",
     "ref": "main"
   },
   "fileCount": 1003,
@@ -255,7 +255,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 45278
+      "size": 49410
     },
     {
       "path": "app-manager.js",
@@ -766,14 +766,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 50411
+      "size": 53334
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 63752
+      "size": 64778
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
