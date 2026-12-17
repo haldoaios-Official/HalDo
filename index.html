@@ -11240,7 +11240,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           conv.messages.push(msg);
           if(!await persist(s)){
             const status=root.querySelector('[data-chat-compose-status]');
-            if(status)status.textContent='Nicht verschlüsselt gespeichert · Nachricht wurde nicht gesendet. Prüfe den freien Speicher oder eine parallele Änderung.';
+            if(status)status.textContent='Nicht gespeichert · nicht verschlüsselt · Nachricht wurde nicht gesendet. Prüfe den freien Speicher oder eine parallele Änderung.';
             toast('Nachricht konnte nicht verschlüsselt gespeichert werden. Sie bleibt im Eingabefeld und wurde nicht gesendet.','error');
             return;
           }

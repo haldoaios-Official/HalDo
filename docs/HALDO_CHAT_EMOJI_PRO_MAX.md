@@ -9,7 +9,7 @@ Die vorhandene Chat-Pro-App bleibt die einzige kanonische Messenger-Implementier
 - linke Unterhaltungsnavigation für private Chats, Gruppen und Kanäle;
 - zentrale Nachrichtenansicht mit Antworten, Reaktionen und lokalem Verlauf;
 
-**Speichergrenze:** Der lokale Chatverlauf wird derzeit über `H.Store` unverschlüsselt in `localStorage` gespeichert. Chat Pro ist deshalb noch nicht für vertrauliche Gesundheits-, Rechts-, Finanz- oder Zugangsdaten freigegeben. Vor einer solchen Nutzung ist eine getestete Verschlüsselungsintegration erforderlich.
+**Speichergrenze:** Neue Chat-Daten werden im v2-Tresor mit PBKDF2/AES-GCM lokal verschlüsselt abgelegt. Vorhandene v1-Klartextdaten bleiben bis zur ausdrücklich bestätigten Migration im alten Format. Auch nach erfolgreicher lokaler Verschlüsselung ist Chat Pro noch nicht für vertrauliche Gesundheits-, Rechts-, Finanz- oder Zugangsdaten freigegeben: Ende-zu-Ende-Verschlüsselung, Konten-/Geräteverwaltung und ein geprüfter Wiederherstellungsweg fehlen.
 - rechte Datenschutz-/Statusleiste mit ausdrücklicher KI-Freigabe;
 - separate HalDo-Fenster für einzelne Unterhaltungen;
 - Dateiübertragung ist vorerst sichtbar deaktiviert; der frühere Platzhalter konnte nur Dateinamen speichern und hat keine Binärdaten übertragen. Erst ein getesteter lokaler Anhangspeicher plus authentifizierter Upload/Download darf diese Schaltfläche aktivieren.
@@ -79,7 +79,7 @@ Bis diese Infrastruktur und Mehrkonto-Tests bestehen, bleibt der Status im Clien
 - Die Datenschutzleiste bietet zusätzlich eine bestätigte Gesamtlöschung des Chat-Datensatzes dieses Browsers. Dabei werden lokale Unterhaltungen und die Chat-KI-Freigabe entfernt; offene Chatfenster verlieren ihre Auswahl und beenden die jeweilige lokale Ansicht.
 - Löschfehler werden sichtbar gemeldet. Die Oberfläche behauptet keine Löschung, wenn der Browser-Speicher das Entfernen ablehnt. Ebenso wird eine Nachricht bei einem fehlgeschlagenen Schreibvorgang nicht als gespeichert oder gesendet dargestellt; der Text bleibt im Eingabefeld.
 - Der Umfang ist absichtlich begrenzt: Exportierte Dateien, Serverdaten eines später angeschlossenen Chat-Dienstes und die separate Emoji-Szenenbibliothek werden nicht gelöscht.
-- **Sicherheitsgrenze bleibt bestehen:** Der Chat-Datensatz ist weiterhin unverschlüsselt im Browser-localStorage gespeichert. Die neue Lösch- und Fehlerbehandlung ersetzt keine Verschlüsselung, Kontenverwaltung, Ende-zu-Ende-Verschlüsselung oder sichere Mehrbenutzerzustellung. Vertrauliche Inhalte sind weiterhin nicht freigegeben.
+- **Sicherheitsgrenze bleibt bestehen:** Der v2-Chatdatensatz ist lokal verschlüsselt; noch nicht migrierte v1-Altbestände bleiben Klartext, bis der Nutzer die Migration ausdrücklich abschließt. Die Lösch- und Fehlerbehandlung ersetzt weder eine geräteübergreifende Kontenverwaltung noch Ende-zu-Ende-Verschlüsselung oder sichere Mehrbenutzerzustellung. Vertrauliche Inhalte sind weiterhin nicht freigegeben.
 
 
 ### Synchronisierung geöffneter lokaler Chatfenster
