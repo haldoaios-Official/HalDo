@@ -339,7 +339,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 36588
+      "size": 36855
     },
     {
       "path": "HalDo/apps/ezidi/README.md",
@@ -1298,7 +1298,7 @@
       "type": "Markdown",
       "area": "HalDo Produktplanung und Dokumentation",
       "status": "documentation",
-      "size": 4303
+      "size": 4407
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -6429,7 +6429,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 75584
+      "size": 75915
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
