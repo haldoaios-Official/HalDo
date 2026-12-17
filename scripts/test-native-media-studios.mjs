@@ -85,6 +85,10 @@ try {
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
+  assert.equal(await musicRoot.getAttribute('data-studio-version'),'2026.12.17',
+    'The canonical native app must expose the Pro Max workspace version marker.');
+  assert.match(await musicRoot.locator('.hdms-title').textContent(),/HalDo Musik Studio Pro Max Professional/,
+    'The visible title must identify the rebuilt Pro Max studio, not the legacy placeholder.');
   // Music Studio mounts its panel and binds event handlers after an 80 ms host-window
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
