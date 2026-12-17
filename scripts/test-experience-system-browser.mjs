@@ -1748,6 +1748,28 @@ try{
     delete window.__haldoEmojiOriginalSetItem;
   });
 
+  // Staging succeeds, but writing the primary encrypted envelope fails.
+  // The staged ciphertext must be removed and the legacy JSON kept byte-exact.
+  await emojiVaultPage.evaluate(()=>{
+    window.__haldoEmojiOriginalSetItem=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='haldo_emoji_scenes_v1')throw new DOMException('Injected primary-envelope quota failure','QuotaExceededError');
+      return window.__haldoEmojiOriginalSetItem.call(this,key,value);
+    };
+  });
+  await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
+  await legacyEmojiRoot.locator('[data-vault-submit]').click();
+  await legacyEmojiRoot.locator('[data-vault-error]').filter({hasText:'verschlüsselte Emoji-Tresor konnte nicht bestätigt gespeichert werden'}).waitFor({timeout:30000});
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
+    'A failed primary encrypted-envelope write must restore the exact original legacy scene array.');
+  assert.equal(await emojiVaultPage.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1.migration-staging')),null,
+    'A failed primary write must remove the staged encrypted migration envelope.');
+  await emojiVaultPage.evaluate(()=>{
+    if(window.__haldoEmojiOriginalSetItem)Storage.prototype.setItem=window.__haldoEmojiOriginalSetItem;
+    delete window.__haldoEmojiOriginalSetItem;
+  });
+
   await legacyEmojiRoot.locator('[data-vault-pass]').fill(emojiVaultPassphrase);
   await legacyEmojiRoot.locator('[data-vault-confirm]').fill(emojiVaultPassphrase);
   await legacyEmojiRoot.locator('[data-vault-submit]').click();
