@@ -22,7 +22,7 @@
   ];
   var DEFAULT = {
     projectName:'Mein HalDo Projekt', bpm:110, bars:4, master:.82, reverb:.18, delay:.12, selected:'sequencer', pianoNotes:[], audioAssets:[], audioClips:[],
-    songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',duration:120,instruments:['tembur','daf','duduk']},
+    songDraft:{prompt:'Ein emotionaler Song über Liebe, Heimat und Hoffnung.',lyrics:'',language:'de',genre:'world',mood:'emotional',voice:'female',duration:120,bpm:110,instruments:['tembur','daf','duduk']},
     tracks: TRACKS.reduce(function (a,t) {
       a[t.id] = {steps:Array.from({length:16},function(){return false;}),vol:t.vol,pan:t.pan,mute:false,solo:false,send:.35};
       return a;
@@ -57,7 +57,11 @@
       mood:moods.indexOf(raw.mood)>=0?raw.mood:'emotional',
       voice:voices.indexOf(raw.voice)>=0?raw.voice:'female',
       duration:Math.max(10,Math.min(180,Number(raw.duration)||120)),
-      instruments:selected.slice(0,SONG_INSTRUMENTS.length)
+      bpm:Math.max(40,Math.min(240,Number(raw.bpm)||110)),
+      instruments:selected.slice(0,SONG_INSTRUMENTS.length),
+      lastMode:['local-instrumental','ai-audio'].indexOf(raw.lastMode)>=0?raw.lastMode:'',
+      lastGeneratedAt:String(raw.lastGeneratedAt||'').slice(0,40),
+      lastGeneratedAudioAssetId:String(raw.lastGeneratedAudioAssetId||'').slice(0,100)
     };
   }
   function load(source){
@@ -652,8 +656,9 @@
           out+='<label>Genre<select class="hdms-number" style="width:100%" data-song-field="genre"><option value="world" '+(draft.genre==='world'?'selected':'')+'>Weltmusik</option><option value="ezidi" '+(draft.genre==='ezidi'?'selected':'')+'>Êzîdî / traditionelle Musik</option><option value="kurdish" '+(draft.genre==='kurdish'?'selected':'')+'>Kurdisch / Folklore</option><option value="pop" '+(draft.genre==='pop'?'selected':'')+'>Pop</option><option value="rock" '+(draft.genre==='rock'?'selected':'')+'>Rock</option><option value="rap" '+(draft.genre==='rap'?'selected':'')+'>Rap</option><option value="hiphop" '+(draft.genre==='hiphop'?'selected':'')+'>Hip-Hop</option><option value="rnb" '+(draft.genre==='rnb'?'selected':'')+'>R&B / Soul</option><option value="classical" '+(draft.genre==='classical'?'selected':'')+'>Klassik</option><option value="folk" '+(draft.genre==='folk'?'selected':'')+'>Folk</option><option value="electronic" '+(draft.genre==='electronic'?'selected':'')+'>Electronic</option><option value="cinematic" '+(draft.genre==='cinematic'?'selected':'')+'>Cinematic</option><option value="acoustic" '+(draft.genre==='acoustic'?'selected':'')+'>Akustisch</option><option value="jazz" '+(draft.genre==='jazz'?'selected':'')+'>Jazz</option></select></label>';
           out+='<label>Stimmung<select class="hdms-number" style="width:100%" data-song-field="mood"><option value="emotional" '+(draft.mood==='emotional'?'selected':'')+'>Emotional</option><option value="hopeful" '+(draft.mood==='hopeful'?'selected':'')+'>Hoffnungsvoll</option><option value="joyful" '+(draft.mood==='joyful'?'selected':'')+'>Fröhlich</option><option value="romantic" '+(draft.mood==='romantic'?'selected':'')+'>Romantisch</option><option value="melancholic" '+(draft.mood==='melancholic'?'selected':'')+'>Melancholisch</option><option value="epic" '+(draft.mood==='epic'?'selected':'')+'>Episch</option><option value="calm" '+(draft.mood==='calm'?'selected':'')+'>Ruhig</option><option value="dark" '+(draft.mood==='dark'?'selected':'')+'>Düster</option><option value="energetic" '+(draft.mood==='energetic'?'selected':'')+'>Energetisch</option><option value="spiritual" '+(draft.mood==='spiritual'?'selected':'')+'>Spirituell</option></select></label>';
           out+='<label>Gesang<select class="hdms-number" style="width:100%" data-song-field="voice"><option value="female" '+(draft.voice==='female'?'selected':'')+'>Weibliche Stimme</option><option value="male" '+(draft.voice==='male'?'selected':'')+'>Männliche Stimme</option><option value="duet" '+(draft.voice==='duet'?'selected':'')+'>Duett</option><option value="choir" '+(draft.voice==='choir'?'selected':'')+'>Chor</option><option value="instrumental" '+(draft.voice==='instrumental'?'selected':'')+'>Instrumental ohne Gesang</option></select></label>';
-          out+='<label>Dauer (Sekunden)<input class="hdms-number" style="width:100%" type="number" min="10" max="180" step="5" data-song-field="duration" value="'+draft.duration+'"></label></div><div class="hdms-label" style="margin:12px 0 7px">Instrumente auswählen</div><div class="hdms-song-instruments">'+SONG_INSTRUMENTS.map(function(item){return '<label><input type="checkbox" data-song-instrument="'+item.id+'" '+(draft.instruments.indexOf(item.id)>=0?'checked':'')+'> '+esc(item.name)+'</label>';}).join('')+'</div></div>';
-          out+='<div class="hdms-card"><b>3 · Song generieren und in die DAW übernehmen</b><p class="hdms-muted">Der sichere HalDo Music Backend-Adapter muss einen echten Lyrics- bzw. Audio-Dienst bereitstellen. API-Schlüssel gehören ausschließlich in das Backend, niemals in diese öffentliche Browser-App.</p><div class="hdms-row"><button class="hdms-btn active" id="hdms-song-generate" '+(songReady?'':'disabled')+'>🎵 Song-Audio generieren</button><button class="hdms-btn" id="hdms-song-clear">Entwurf leeren</button><span class="hdms-status" id="hdms-song-status" aria-live="polite">'+(songReady?'Audio-Generator bereit.':'Noch kein KI-Audio-Backend verbunden – Song-Audio-Generierung bleibt deaktiviert.')+'</span></div></div>';
+          out+='<label>Dauer (Sekunden)<input class="hdms-number" style="width:100%" type="number" min="10" max="180" step="5" data-song-field="duration" value="'+draft.duration+'"></label>';
+          out+='<label>Tempo (BPM)<input class="hdms-number" style="width:100%" type="number" min="40" max="240" step="1" data-song-field="bpm" value="'+draft.bpm+'"></label></div><div class="hdms-label" style="margin:12px 0 7px">Instrumente für einen KI-Dienst auswählen</div><div class="hdms-song-instruments">'+SONG_INSTRUMENTS.map(function(item){return '<label><input type="checkbox" data-song-instrument="'+item.id+'" '+(draft.instruments.indexOf(item.id)>=0?'checked':'')+'> '+esc(item.name)+'</label>';}).join('')+'</div><p class="hdms-muted">Der lokale Entwurf nutzt die vorhandenen HalDo Synth-/Drum-Spuren. Tembûr, Daf und Duduk sind hier Instrumentwünsche für einen später verbundenen Audio-Provider, keine bereits installierten Original-Samples.</p></div>';
+          out+='<div class="hdms-card"><b>3 · Song erstellen und in der DAW bearbeiten</b><p class="hdms-muted">Der lokale Weg erzeugt echte, editierbare Synth-/Drum-Patterns und Piano-Roll-Noten – keine KI-Singstimme. KI-Lyrics und KI-Audio verwenden nur einen verbundenen Backend-Adapter. API-Schlüssel gehören niemals in dieses öffentliche Browser-JavaScript.</p><div class="hdms-row"><button class="hdms-btn active" id="hdms-song-local" type="button">🎹 Instrumental-Entwurf lokal bauen</button><button class="hdms-btn" id="hdms-song-lyrics-generate" '+(lyricsReady?'':'disabled')+'>✨ Liedtext mit KI schreiben</button><button class="hdms-btn" id="hdms-song-generate" '+(songReady?'':'disabled')+'>🎤 KI-Song-Audio generieren</button><button class="hdms-btn" id="hdms-song-clear">Entwurf leeren</button></div><div class="hdms-status" id="hdms-song-status" aria-live="polite">'+(songReady?'KI-Audio-Generator bereit.':'Kein KI-Audio-Backend verbunden. Die KI-Taste bleibt gesperrt; den lokalen Instrumental-Entwurf kannst du trotzdem bauen.')+'</div></div>';
         }else if(tab==='sequencer'){
 
           out+='<div class="hdms-card"><b>Pattern-Verwaltung</b><div class="hdms-row" style="margin-top:8px"><select class="hdms-number" id="hdms-pattern-select" style="min-width:145px;flex:1">';
@@ -798,6 +803,72 @@
           say('MIDI-Datei exportiert · Arrangement mit 8 Takten.');
         }catch(e){say('MIDI-Exportfehler: '+e.message);}
       }
+      function buildLocalInstrumental(){
+        var draft=songPayload();
+        if(!draft.prompt.trim()&&!draft.lyrics.trim()){
+          say('Bitte zuerst eine Songidee oder einen Liedtext eingeben.');
+          root.querySelector('[data-song-field="prompt"]')?.focus();return;
+        }
+        var hasExisting=state.audioClips.length>0||state.patterns.some(function(pattern){
+          return (pattern.pianoNotes||[]).length>0||TRACKS.some(function(track){
+            return pattern.tracks&&pattern.tracks[track.id]&&pattern.tracks[track.id].steps&&pattern.tracks[track.id].steps.some(Boolean);
+          });
+        });
+        if(hasExisting&&typeof window.confirm==='function'&&!window.confirm('Eine neue Songskizze ersetzt die aktuelle 8-Takt-Anordnung. Vorhandene Patterns und importierte Audiodateien bleiben im Projekt erhalten. Fortfahren?'))return;
+        if(state.patterns.length>28){
+          say('Es sind höchstens 32 Patterns pro Projekt erlaubt. Bitte lösche zuerst alte Patterns oder exportiere ein neues Projekt.');
+          return;
+        }
+        var draftText=[draft.prompt,draft.lyrics,draft.genre,draft.mood].join('|');
+        var words=(draft.lyrics.match(/[\p{L}\p{N}']+/gu)||draft.prompt.match(/[\p{L}\p{N}']+/gu)||['HalDo','Song']);
+        var seed=0;
+        for(var si=0;si<draftText.length;si++)seed=(seed*31+draftText.charCodeAt(si))>>>0;
+        var minor=['emotional','romantic','melancholic','dark'].indexOf(draft.mood)>=0;
+        var scale=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+        var folk=['world','ezidi','kurdish','folk'].indexOf(draft.genre)>=0;
+        var dance=['pop','electronic','hiphop'].indexOf(draft.genre)>=0;
+        var rap=draft.genre==='rap';
+        var bassSteps=folk?[0,6,10,14]:dance?[0,4,8,12]:rap?[0,6,10]:[0,8];
+        var sections=[
+          {name:'Song · Intro'},
+          {name:'Song · Strophe'},
+          {name:'Song · Refrain'},
+          {name:'Song · Bridge'}
+        ];
+        var created=[];
+        sections.forEach(function(section,sectionIndex){
+          var tracks=clone(DEFAULT.tracks),notes=[];
+          TRACKS.forEach(function(track){tracks[track.id].steps.fill(false);});
+          var kick=sectionIndex===0?[0,8]:(folk?[0,6,10]:dance?[0,4,8,12]:rap?[0,6,10]:[0,8]);
+          var snare=sectionIndex===0?[12]:(folk?[3,9,15]:[4,12]);
+          var hats=folk?[0,2,3,5,6,8,9,11,12,14,15]:[0,2,4,6,8,10,12,14];
+          kick.forEach(function(step){tracks.kick.steps[step]=true;});
+          snare.forEach(function(step){tracks.snare.steps[step]=true;});
+          hats.forEach(function(step){if(sectionIndex!==0||step%4===0)tracks.hat.steps[step]=true;});
+          bassSteps.forEach(function(step){tracks.bass.steps[step]=true;});
+          [0,4,8,12].forEach(function(step){if(sectionIndex!==0||step===0||step===8)tracks.chords.steps[step]=true;});
+          for(var step=0;step<16;step+=2){
+            var word=String(words[(sectionIndex*5+step/2+seed)%words.length]||'Song');
+            var charCode=0;for(var ci=0;ci<word.length;ci++)charCode=(charCode+word.charCodeAt(ci)*(ci+1))>>>0;
+            var degree=(charCode+seed+sectionIndex*3+step)%scale.length;
+            var octave=(step===0||step===8||sectionIndex===2&&step%4===0)?12:0;
+            var note=60+scale[degree]+octave;
+            if(note>83)note-=12;
+            notes.push({step:step,note:note,velocity:step%4===0?.78:.58,duration:sectionIndex===2?.32:.22});
+            tracks.piano.steps[step]=true;
+            if(step%4===0||sectionIndex===2)tracks.lead.steps[step]=true;
+            if(step===2||step===6||step===10||step===14)tracks.vocal.steps[step]=true;
+          }
+          var pattern={id:makePatternId(),name:section.name,tracks:tracks,pianoNotes:notes};
+          state.patterns.push(pattern);created.push(pattern);
+        });
+        state.bpm=draft.bpm;state.bars=8;state.activePatternId=created[2].id;
+        state.tracks=clone(created[2].tracks);state.pianoNotes=clone(created[2].pianoNotes);
+        state.arrangement=[created[0].id,created[1].id,created[2].id,created[1].id,created[2].id,created[3].id,created[2].id,created[2].id];
+        state.songDraft=cleanSongDraft(Object.assign({},draft,{lastMode:'local-instrumental',lastGeneratedAt:new Date().toISOString()}));
+        save();tab='sequencer';state.selected='sequencer';render();bind();
+        say('Lokaler Instrumental-Entwurf erstellt: vier bearbeitbare Patterns, 8 Takte und Piano-Noten. Keine KI-Singstimme wurde erzeugt. Wechsle zu Wiedergabe oder exportiere WAV/MIDI.');
+      }
       function collectSongDraft(){
         var draft=state.songDraft||cleanSongDraft(null);
         panel.querySelectorAll('[data-song-field]').forEach(function(el){
@@ -813,7 +884,7 @@
         return {
           prompt:draft.prompt,lyrics:draft.lyrics,language:draft.language,genre:draft.genre,
           mood:draft.mood,voice:draft.voice,duration:draft.duration,
-          bpm:state.bpm,instruments:draft.instruments.slice(),
+          bpm:draft.bpm,instruments:draft.instruments.slice(),
           projectName:state.projectName,format:'audio'
         };
       }
@@ -828,7 +899,7 @@
           var result=await api.generateLyrics(payload);
           var lyrics=typeof result==='string'?result:result&&result.lyrics;
           if(typeof lyrics!=='string'||!lyrics.trim())throw new Error('Der Lyrics-Dienst hat keinen gültigen Liedtext zurückgegeben.');
-          state.songDraft.lyrics=lyrics.slice(0,30000);save();render();bind();
+          state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lyrics:lyrics.slice(0,30000),lastMode:'ai-lyrics',lastGeneratedAt:new Date().toISOString()}));save();render();bind();
           var ready=root.querySelector('#hdms-song-status');if(ready)ready.textContent='Liedtext vom verbundenen Dienst erhalten. Bitte prüfen und bearbeiten.';
           say('KI-Liedtext übernommen und im Projekt gespeichert.');
         }catch(error){
@@ -864,6 +935,7 @@
           var filename=String(result.fileName||('HalDo-KI-Song-'+Date.now()+'.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
           var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true});
           if(!assetId)throw new Error('Audio wurde nicht übernommen. Bitte die Importgrenzen (20 MB / 180 Sekunden) prüfen.');
+          state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lastMode:'ai-audio',lastGeneratedAt:new Date().toISOString(),lastGeneratedAudioAssetId:assetId}));
           tab='arrangement';state.selected='arrangement';save();render();bind();
           say('Generierter Song lokal gespeichert und in das Arrangement eingefügt.');
         }catch(error){
@@ -881,6 +953,7 @@
         panel.querySelectorAll('[data-song-instrument]').forEach(function(el){el.addEventListener('change',function(){collectSongDraft();save();});});
         var lyricsGenerate=root.querySelector('#hdms-song-lyrics-generate');if(lyricsGenerate)lyricsGenerate.addEventListener('click',generateSongLyrics);
         var songGenerate=root.querySelector('#hdms-song-generate');if(songGenerate)songGenerate.addEventListener('click',generateSongAudio);
+        var localSong=root.querySelector('#hdms-song-local');if(localSong)localSong.addEventListener('click',buildLocalInstrumental);
         var songClear=root.querySelector('#hdms-song-clear');if(songClear)songClear.addEventListener('click',function(){state.songDraft=cleanSongDraft(null);save();render();bind();say('Songentwurf zurückgesetzt.');});
         panel.querySelectorAll('[data-arrangement-bar]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.dataset.arrangementBar),id=el.value;state.arrangement[i]=patternById(id)?id:null;save();say('Arrangement-Takt '+(i+1)+' aktualisiert.');});});
         var fillArrangement=root.querySelector('#hdms-arrangement-fill');if(fillArrangement)fillArrangement.addEventListener('click',function(){state.arrangement=Array(8).fill(state.activePatternId);save();render();bind();say('Aktives Pattern auf alle 8 Takte verteilt.');});
