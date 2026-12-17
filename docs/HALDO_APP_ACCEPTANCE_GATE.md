@@ -470,3 +470,13 @@ Der erfolgreiche Experience-System-Lauf [#50024044383](https://github.com/haldoa
 - **Nicht nachgewiesen:** produktiver Chat-Server, Konten/Mehrbenutzerbetrieb, Ende-zu-Ende- oder lokale Verschlüsselung, Dateiübertragung, KI-Bildprovider, private Foto-Uploadpipeline und vollständige Mobil-/Barrierefreiheits-/Datenlebenszyklusabnahme.
 
 Damit ändert sich ausschließlich der **PR-Kandidaten-Abnahmestand** auf **0 vollständig freigegeben, 10 teilweise browsergeprüft und 86 Apps mit offenen individuellen Abnahmepunkten** (96 Registry-Apps). Alle neun Release-Gates bleiben für Chat Pro und Emoji Pro Max ausdrücklich offen. Der Main-Snapshot bleibt bis zu einem späteren Merge bei 95 Registry-Apps / 8 Teilnachweisen / 87 offenen Apps.
+
+
+## PR #289 – erneuter Experience-Nachweis auf aktuellem Head (17.12.2026)
+
+Der Experience-System-Workflow [#50030049869](https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869) auf PR-Head `25f8497277f5ffabe042b4360d0d5b4978b8cad2` ist mit **14/14 Schritten erfolgreich** abgeschlossen. Das Browser-Log bestätigt erneut die **5/5 Chat-Pro-Prüfblöcke** und **3/3 Emoji-Pro-Max-Prüfblöcke** ausdrücklich als PASS. Die beiden `lastSuccessfulCommit`- und `lastSuccessfulRunUrl`-Verweise in `app-acceptance-evidence.json` sind deshalb auf diesen aktuellen, erfolgreich geprüften Commit aktualisiert.
+
+- Chat Pro: getrennte Chats, lokale Speicherung ohne falsche Zustellbehauptung, standardmäßig deaktivierte KI-Freigabe, gesperrte Dateiübertragung und Emoji-Übergabe in das richtige Fenster.
+- Emoji Pro Max: zwei persönliche Porträts, beide Handlungsreihenfolgen, Gedankenblase, eingebettete SVG-Porträts, echter PNG-Blob und lokale Chat-Übergabe.
+- **Keine Freigabehoch stufung:** beide Apps bleiben `partial`; alle neun individuellen Release-Gates bleiben offen. Der Lauf ist ein erfolgreicher Experience-Teilnachweis und kein Nachweis für produktiven Chatserver, Ende-zu-Ende-Verschlüsselung, private Fotoablage oder KI-Bildprovider.
+- PR #289 bleibt Draft und ungemergt. Die übrigen aktuellen PR-Workflows müssen separat erfolgreich sein, bevor irgendeine Integration freigegeben wird.
