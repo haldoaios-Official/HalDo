@@ -379,7 +379,7 @@ try {
   await reopenedWithAudio.locator('[data-song-field="voice"]').selectOption('duet');
   await reopenedWithAudio.locator('[data-song-instrument="tembur"]').check();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
-  await reopenedWithAudio.locator('[data-song-field="lyrics"]').filter({hasText:'Heimat klingt'}).waitFor();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Liedtext vom verbundenen Dienst erhalten'}).waitFor();
   const generatedLyrics=await reopenedWithAudio.locator('[data-song-field="lyrics"]').inputValue();
   assert.match(generatedLyrics,/Heimat klingt im Abendwind/);
   const lyricPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='lyrics').payload);
