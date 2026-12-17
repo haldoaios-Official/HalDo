@@ -1,8 +1,8 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-Prüfdatum: 30.11.2026
-Geprüfter Hauptzweig: main
-Geprüfter Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
+Historischer Ausgangsprüfstand: 30.11.2026
+Historischer Hauptzweig-Snapshot: main
+Historischer Ausgangs-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
 index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
 System-Center-Modul: HalDo/apps/system-center/haldo-system-center.js – Blob-SHA 3081e37f1ff9ef3cbd5a3380fb3c1a06d8ace146
 
