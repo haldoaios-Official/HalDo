@@ -283,6 +283,12 @@ CREATE TABLE IF NOT EXISTS voice_profiles (
   locale_codes_json TEXT NOT NULL DEFAULT '[]',
   verification_status TEXT NOT NULL DEFAULT 'unverified'
     CHECK(verification_status IN ('unverified','pending','verified','rejected','revoked')),
+  verification_method TEXT
+    CHECK(verification_method IS NULL OR verification_method IN ('challenge_phrase','provider_verified','manual_review')),
+  verification_evidence_media_id TEXT,
+  verification_evidence_media_kind TEXT
+    CHECK(verification_evidence_media_kind IS NULL OR verification_evidence_media_kind = 'audio_sample'),
+  verified_at_ms INTEGER,
   profile_status TEXT NOT NULL DEFAULT 'draft'
     CHECK(profile_status IN ('draft','active','disabled','revoked','deleted')),
   visibility TEXT NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','shared')),
@@ -296,12 +302,24 @@ CREATE TABLE IF NOT EXISTS voice_profiles (
     REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
   FOREIGN KEY (source_audio_media_id, tenant_id, owner_user_id, source_audio_media_kind)
     REFERENCES private_media(media_id, tenant_id, owner_user_id, media_kind) ON DELETE RESTRICT,
+  FOREIGN KEY (verification_evidence_media_id, tenant_id, owner_user_id, verification_evidence_media_kind)
+    REFERENCES private_media(media_id, tenant_id, owner_user_id, media_kind) ON DELETE RESTRICT,
   FOREIGN KEY (provider_connection_id, tenant_id, owner_user_id)
     REFERENCES provider_connections(connection_id, tenant_id, created_by_user_id) ON DELETE RESTRICT,
   FOREIGN KEY (consent_id, owner_user_id, tenant_id)
     REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
   FOREIGN KEY (share_consent_id, owner_user_id, tenant_id)
     REFERENCES consents(consent_id, user_id, tenant_id) ON DELETE RESTRICT,
+  CHECK(
+    (verification_evidence_media_id IS NULL AND verification_evidence_media_kind IS NULL)
+    OR
+    (verification_evidence_media_id IS NOT NULL AND verification_evidence_media_kind = 'audio_sample')
+  ),
+  CHECK(
+    (verification_status = 'verified' AND verification_method IS NOT NULL AND verified_at_ms IS NOT NULL)
+    OR
+    (verification_status <> 'verified' AND verified_at_ms IS NULL)
+  ),
   CHECK(
     (visibility = 'private' AND share_consent_id IS NULL)
     OR
