@@ -697,6 +697,32 @@ def main():
         "UPDATE private_media SET deleted_at_ms=NULL WHERE media_id='avatar-1'"
     )
 
+    # Consent scope and owner-bound personal identity cannot be rewritten after creation.
+    expect_integrity_error(
+        db,
+        "UPDATE consents SET capability_id='voice.clone' WHERE consent_id='consent-identity'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE provider_connections SET provider_id='anthropic' WHERE connection_id='pc1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE identity_profiles SET owner_user_id='u2' WHERE identity_profile_id='identity-1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE identity_profiles SET profile_status='active' WHERE identity_profile_id='identity-1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE voice_profiles SET owner_user_id='u2' WHERE voice_profile_id='voice-1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE voice_profiles SET profile_status='active' WHERE voice_profile_id='voice-1'"
+    )
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
