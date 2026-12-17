@@ -96,3 +96,11 @@ Nach bestätigten lokalen Änderungen löst Chat Pro das same-document-Ereignis 
 - Sperren verwirft die JavaScript-Referenzen auf CryptoKey und entschlüsselten In-Memory-Zustand und beendet lokale Chat-Subscriptions. Entsperren lädt und validiert den gespeicherten Umschlag neu.
 - Schreibvorgänge verwenden einen serialisierten Persistenzpfad mit Revisionsprüfung. Eine parallele Änderung wird nicht still überschrieben; ein veralteter Schreibversuch schlägt sichtbar fehl.
 - **Sicherheitsgrenze:** Dies ist lokale Verschlüsselung gespeicherter Browserdaten, keine Ende-zu-Ende-Verschlüsselung. JavaScript derselben Website kann während einer entsperrten Sitzung auf Inhalte zugreifen; ein kompromittierter Browser/Gerät oder XSS kann den Schutz umgehen. Ein verbundener Serveradapter erhält die Nachricht für den Versand im Klartext. Serveridentität, Konten, Mehrgeräte-Synchronisation, sichere Dateiübertragung und E2E-Schlüsselverwaltung sind nicht implementiert.
+
+
+### Auto-Sperre beim Schließen des letzten Chatfensters
+
+- Wird eines von mehreren geöffneten Chat-Pro-Fenstern geschlossen, bleibt der gemeinsame Tresor für die verbleibenden Fenster entsperrt.
+- Wird das letzte Chat-Pro-Fenster geschlossen, werden seine lokalen Subscriptions/Listener beendet und der in-memory CryptoKey sowie der entschlüsselte Zustand verworfen. Der verschlüsselte v2-Umschlag bleibt gespeichert.
+- Beim nächsten Öffnen erscheint die Tresor-Entsperrung. Die Regression prüft den unveränderten Ciphertext-Umschlag und den erfolgreichen erneuten Zugriff mit der Passphrase.
+- Ein expliziter Sperrknopf bleibt zusätzlich verfügbar. Es gibt weiterhin keine zeitbasierte Inaktivitätssperre.

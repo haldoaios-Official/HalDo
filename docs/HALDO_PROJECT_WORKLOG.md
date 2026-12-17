@@ -226,3 +226,12 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **NVDA-Chat-Fixture:** Der NVDA-Test beantwortet jetzt nach dem Tresor-Setup auch den echten Dialog zur Benennung der Test-Unterhaltung mit einem kontrollierten Prompt-Fixture. Playwright verwirft nicht mehr versehentlich den nativen Dialog, bevor das Nachrichtenfeld für die NVDA-Sprachausgabe geöffnet wird.
+
+
+### Chat Pro – Auto-Sperre beim Schließen des letzten Fensters – 17.12.2026
+
+- Schließt der Nutzer eines von mehreren geöffneten Chat-Pro-Fenstern, bleibt die gemeinsame entschlüsselte Sitzung für die verbleibenden Fenster verfügbar.
+- Entfernt der Fenster-Manager das letzte gemountete Chat-Pro-Fenster, werden Event-Listener/Subscriptions bereinigt, der CryptoKey und der entschlüsselte In-Memory-Zustand verworfen und der Vault-Status auf erneutes Entsperren gesetzt. Der v2-Ciphertext wird nicht gelöscht oder neu geschrieben.
+- Der Refresh-Pfad stellt nach erfolgreichem Entsperren die aktive (oder erste vorhandene) Unterhaltung und ihre Subscription wieder her.
+- Chromium-Regression: Einzelfenster schließen bei zwei offenen Fenstern lässt den Tresor entsperrt; letztes Fenster schließen sperrt den Tresor; erneutes Öffnen verlangt Passphrase und entschlüsselt den gespeicherten Altbestand erneut ohne Änderung des Ciphertexts.
+- **Grenze:** Keine zeitgesteuerte Inaktivitätssperre, kein E2E und kein Recovery-Key. Der neue Head benötigt den vollständigen 19-Workflow-Lauf.

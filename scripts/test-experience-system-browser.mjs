@@ -1296,9 +1296,44 @@ try{
   assert.deepEqual(migratedEnvelope,{v:2,algorithm:'AES-GCM-256',hasPlaintext:false},
     'Legacy plaintext data must be replaced only by the verified encrypted envelope.');
   assert.deepEqual(migrationErrors,[],'Legacy migration must not introduce uncaught browser errors.');
+
+  const secondMigrationWindowId=await migrationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const secondMigrationShell=migrationPage.locator('#'+secondMigrationWindowId+' .hdx-chat-shell');
+  await secondMigrationShell.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await migrationPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),1,
+    'Opening a second Chat Pro window must reuse the unlocked shared vault.');
+  await migrationPage.evaluate(id=>window.HalDo.Win.close(id),migrationWindowId);
+  await migrationPage.waitForFunction(()=>window.HalDo.ChatPro.all().conversations.length===1,null,{timeout:5000});
+  assert.equal(await secondMigrationShell.locator('[data-chat-area="navigation"]').isVisible(),true,
+    'Closing one of two Chat Pro windows must not lock the vault while the other remains open.');
+
+  const migratedCipherBeforeLastClose=await migrationPage.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,cipher:raw&&raw.cipher};
+  });
+  await migrationPage.evaluate(id=>window.HalDo.Win.close(id),secondMigrationWindowId);
+  await migrationPage.waitForFunction(()=>window.HalDo.ChatPro.all().conversations.length===0,null,{timeout:5000});
+  assert.equal(await migrationPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')).v),2,
+    'Closing the final Chat Pro window must preserve the encrypted vault in localStorage.');
+  const reopenedMigrationWindowId=await migrationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const reopenedMigrationShell=migrationPage.locator('#'+reopenedMigrationWindowId+' .hdx-chat-shell');
+  await reopenedMigrationShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await reopenedMigrationShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'unlock',
+    'Reopening Chat Pro after the last window closed must require the vault passphrase.');
+  await reopenedMigrationShell.locator('[data-chat-vault-pass]').fill('HalDo-Migration-Passphrase!');
+  await reopenedMigrationShell.locator('[data-action="unlock-chat-vault"]').click();
+  await reopenedMigrationShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await reopenedMigrationShell.getByText('Legacy-Testnachricht muss verschlüsselt werden.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const migratedCipherAfterReopen=await migrationPage.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,cipher:raw&&raw.cipher};
+  });
+  assert.deepEqual(migratedCipherAfterReopen,migratedCipherBeforeLastClose,
+    'Last-window lock and re-open must not rewrite or damage the encrypted vault.');
+  assert.deepEqual(migrationErrors,[],'Last-window lock and re-open must not introduce uncaught browser errors.');
   await migrationContext.close();
 
-  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; Dateiübertragung wird nicht vorgetäuscht.');
+  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; lokaler PBKDF2/AES-GCM-Tresor, Sperre, falsche Passphrase, Altbestandsmigration und Auto-Sperre beim Schließen des letzten Chatfensters sind zusätzlich geprüft; Dateiübertragung wird nicht vorgetäuscht.');
 
     await page.setViewportSize({width:1440,height:1000});
   await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
