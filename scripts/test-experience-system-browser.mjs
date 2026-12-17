@@ -1393,7 +1393,128 @@ try{
   assert.deepEqual(legacyKdfErrors,[],'Legacy v2 PBKDF2 compatibility must not introduce browser errors.');
   await legacyKdfContext.close();
 
-  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; lokaler PBKDF2/AES-GCM-Tresor, Sperre, falsche Passphrase, Altbestandsmigration und Auto-Sperre beim Schließen des letzten Chatfensters sind zusätzlich geprüft; Dateiübertragung wird nicht vorgetäuscht.');
+  // Closing the final Chat Pro window while PBKDF2 is pending must invalidate
+  // setup/migration/unlock; no key may be left resident and no half-finished
+  // migration may overwrite the existing local record.
+  const vaultCancellationContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const vaultCancellationPage=await vaultCancellationContext.newPage();
+  const vaultCancellationErrors=[];
+  vaultCancellationPage.on('pageerror',error=>vaultCancellationErrors.push(error.message));
+  await vaultCancellationPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(vaultCancellationPage);
+  await vaultCancellationPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
+
+  const delayNextVaultKdf=async()=>{
+    await vaultCancellationPage.evaluate(()=>{
+      const subtle=window.crypto.subtle;
+      const original=subtle.deriveKey.bind(subtle);
+      let releaseGate;
+      let pendingPromise=null;
+      const gate=new Promise(resolve=>{releaseGate=resolve;});
+      window.__haldoVaultKdfPending=false;
+      window.__haldoRestoreVaultKdf=()=>{
+        Object.defineProperty(subtle,'deriveKey',{configurable:true,writable:true,value:original});
+        releaseGate();
+        return pendingPromise?pendingPromise.catch(()=>{}):Promise.resolve();
+      };
+      Object.defineProperty(subtle,'deriveKey',{
+        configurable:true,writable:true,
+        value:function(){
+          const args=arguments;
+          window.__haldoVaultKdfPending=true;
+          pendingPromise=gate.then(()=>original.apply(subtle,args));
+          return pendingPromise;
+        }
+      });
+    });
+  };
+  const waitForVaultKdf=()=>vaultCancellationPage.waitForFunction(()=>window.__haldoVaultKdfPending===true,null,{timeout:5000});
+  const restoreVaultKdf=()=>vaultCancellationPage.evaluate(async()=>{
+    if(window.__haldoRestoreVaultKdf)await window.__haldoRestoreVaultKdf();
+  });
+
+  // New-tresor creation: the final close must prevent a post-close envelope write.
+  const cancelledCreateWindowId=await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const cancelledCreateShell=vaultCancellationPage.locator('#'+cancelledCreateWindowId+' .hdx-chat-shell');
+  await cancelledCreateShell.locator('[data-chat-vault-mode="setup"]').waitFor({state:'visible',timeout:10000});
+  await delayNextVaultKdf();
+  await cancelledCreateShell.locator('[data-chat-vault-pass]').fill('HalDo-Cancelled-Create-Passphrase!');
+  await cancelledCreateShell.locator('[data-chat-vault-confirm]').fill('HalDo-Cancelled-Create-Passphrase!');
+  await cancelledCreateShell.locator('[data-action="create-chat-vault"]').click();
+  await waitForVaultKdf();
+  await vaultCancellationPage.evaluate(id=>window.HalDo.Win.close(id),cancelledCreateWindowId);
+  await vaultCancellationPage.waitForFunction(()=>!document.querySelector('.hdx-chat-shell'),null,{timeout:5000});
+  await restoreVaultKdf();
+  await vaultCancellationPage.waitForTimeout(50);
+  assert.equal(await vaultCancellationPage.evaluate(()=>localStorage.getItem('haldo_master150_chat_pro_v1')),null,
+    'Closing the final window during new-vault PBKDF2 must cancel the write.');
+  assert.equal(await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'A cancelled create must not leave decrypted state accessible without a Chat Pro window.');
+
+  // Legacy migration: closing during PBKDF2 leaves the original v1 plaintext
+  // record byte-for-byte unchanged for a later explicit migration attempt.
+  const legacyPlainRecord={
+    conversations:[{id:'cancelled-migration',title:'Migration bleibt erhalten',type:'direct',
+      createdAt:1700000000000,messages:[{id:'cancelled-migration-message',
+      text:'Dieser Altbestand darf bei geschlossenem Fenster nicht überschrieben werden.',
+      author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],
+    aiConsent:false
+  };
+  const legacyPlainSerialized=JSON.stringify(legacyPlainRecord);
+  await vaultCancellationPage.evaluate(value=>localStorage.setItem('haldo_master150_chat_pro_v1',value),legacyPlainSerialized);
+  const cancelledMigrationWindowId=await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const cancelledMigrationShell=vaultCancellationPage.locator('#'+cancelledMigrationWindowId+' .hdx-chat-shell');
+  await cancelledMigrationShell.locator('[data-chat-vault-mode="migrate"]').waitFor({state:'visible',timeout:10000});
+  await delayNextVaultKdf();
+  await cancelledMigrationShell.locator('[data-chat-vault-pass]').fill('HalDo-Cancelled-Migration-Passphrase!');
+  await cancelledMigrationShell.locator('[data-chat-vault-confirm]').fill('HalDo-Cancelled-Migration-Passphrase!');
+  await cancelledMigrationShell.locator('[data-action="migrate-chat-vault"]').click();
+  await waitForVaultKdf();
+  await vaultCancellationPage.evaluate(id=>window.HalDo.Win.close(id),cancelledMigrationWindowId);
+  await vaultCancellationPage.waitForFunction(()=>!document.querySelector('.hdx-chat-shell'),null,{timeout:5000});
+  await restoreVaultKdf();
+  await vaultCancellationPage.waitForTimeout(50);
+  assert.equal(await vaultCancellationPage.evaluate(()=>localStorage.getItem('haldo_master150_chat_pro_v1')),legacyPlainSerialized,
+    'Closing the final window during legacy migration must preserve the complete original record.');
+
+  // Existing encrypted unlock: closing the last window during PBKDF2 must keep
+  // the envelope intact and must not expose its decrypted conversations in memory.
+  const cancellationUnlockPassphrase='HalDo-Cancelled-Unlock-Passphrase!';
+  const unlockEnvelope=await vaultCancellationPage.evaluate(async passphrase=>{
+    const encoder=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const base=await crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},base,
+      {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    const state={conversations:[{id:'cancelled-unlock',title:'Unlock bleibt gesperrt',type:'direct',
+      createdAt:1700000000000,messages:[{id:'cancelled-unlock-message',
+      text:'Dieser Inhalt darf nach dem Schließen nicht im Speicher verfügbar sein.',
+      author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],aiConsent:false};
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(state)));
+    const b64=bytes=>btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(''));
+    return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:210000,
+      salt:b64(salt),iv:b64(iv),cipher:b64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
+  },cancellationUnlockPassphrase);
+  const unlockEnvelopeSerialized=JSON.stringify(unlockEnvelope);
+  await vaultCancellationPage.evaluate(value=>localStorage.setItem('haldo_master150_chat_pro_v1',value),unlockEnvelopeSerialized);
+  const cancelledUnlockWindowId=await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const cancelledUnlockShell=vaultCancellationPage.locator('#'+cancelledUnlockWindowId+' .hdx-chat-shell');
+  await cancelledUnlockShell.locator('[data-chat-vault-mode="unlock"]').waitFor({state:'visible',timeout:10000});
+  await delayNextVaultKdf();
+  await cancelledUnlockShell.locator('[data-chat-vault-pass]').fill(cancellationUnlockPassphrase);
+  await cancelledUnlockShell.locator('[data-action="unlock-chat-vault"]').click();
+  await waitForVaultKdf();
+  await vaultCancellationPage.evaluate(id=>window.HalDo.Win.close(id),cancelledUnlockWindowId);
+  await vaultCancellationPage.waitForFunction(()=>!document.querySelector('.hdx-chat-shell'),null,{timeout:5000});
+  await restoreVaultKdf();
+  await vaultCancellationPage.waitForTimeout(50);
+  assert.equal(await vaultCancellationPage.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'A cancelled unlock must not leave decrypted private state in the public Chat Pro API.');
+  assert.equal(await vaultCancellationPage.evaluate(()=>localStorage.getItem('haldo_master150_chat_pro_v1')),unlockEnvelopeSerialized,
+    'A cancelled unlock must not rewrite the existing encrypted envelope.');
+  assert.deepEqual(vaultCancellationErrors,[],'Closing a pending vault operation must not cause uncaught browser errors.');
+  await vaultCancellationContext.close();
+
+  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; lokaler PBKDF2/AES-GCM-Tresor, Sperre, falsche Passphrase, Altbestandsmigration, Auto-Sperre des letzten Fensters und Abbruch laufender Tresoroperationen nach letztem Fensterschluss sind zusätzlich geprüft; Dateiübertragung wird nicht vorgetäuscht.');
 
     await page.setViewportSize({width:1440,height:1000});
   await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);

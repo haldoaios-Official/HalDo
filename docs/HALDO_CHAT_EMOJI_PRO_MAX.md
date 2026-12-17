@@ -106,3 +106,10 @@ Nach bestätigten lokalen Änderungen löst Chat Pro das same-document-Ereignis 
 - Wird das letzte Chat-Pro-Fenster geschlossen, werden seine lokalen Subscriptions/Listener beendet und der in-memory CryptoKey sowie der entschlüsselte Zustand verworfen. Der verschlüsselte v2-Umschlag bleibt gespeichert.
 - Beim nächsten Öffnen erscheint die Tresor-Entsperrung. Die Regression prüft den unveränderten Ciphertext-Umschlag und den erfolgreichen erneuten Zugriff mit der Passphrase.
 - Ein expliziter Sperrknopf bleibt zusätzlich verfügbar. Es gibt weiterhin keine zeitbasierte Inaktivitätssperre.
+
+
+### Abbruch laufender Tresoroperationen beim Schließen des letzten Fensters
+
+PBKDF2 und AES-GCM laufen asynchron. Wird das letzte Chat-Pro-Fenster während der Einrichtung, der Migration eines v1-Klartextbestands oder beim Entsperren eines v2-Tresors geschlossen, invalidiert der Fenster-Lebenszyklus jetzt die laufende Tresoroperation. Nach Abschluss der bereits gestarteten WebCrypto-Arbeit darf sie weder einen neuen Umschlag schreiben noch einen entschlüsselten Schlüssel/Zustand im Arbeitsspeicher zurücklassen. Wird nur eines von mehreren Chat-Pro-Fenstern geschlossen, bleibt die gemeinsame Tresoroperation gültig, solange ein anderes Chat-Pro-Fenster offen ist.
+
+Der Chromium-Test verzögert PBKDF2 deterministisch und schließt anschließend das letzte Fenster in allen drei Pfaden (Setup, v1-Migration, v2-Unlock). Er prüft: kein nachträglicher Setup-Write, bytegleicher Erhalt des v1-Altbestands, unveränderter v2-Ciphertext und keine über `ChatPro.all()` erreichbaren entschlüsselten Gespräche. Das ist eine Ergänzung zur bereits bestehenden Auto-Sperre nach dem Schließen des letzten entsperrten Chatfensters; es ersetzt keine zeitbasierte Inaktivitätssperre.

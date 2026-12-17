@@ -255,3 +255,12 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - In der zusätzlichen Markdown-Kontrolle wurde ein einzelner Zahlendrift gefunden: Kategorie K listete eine registrierte App statt der zwei JSON-Einträge (Emoji Pro Max + Keyboard Studio). Die Zeile ist korrigiert.
 - Der 92-App-/134-Mapping-Snapshot aus dem damaligen PR #146 vom 11.12.2026 ist nun ausdrücklich als historisch gekennzeichnet. Die Einleitung enthält keinen veralteten Branch-Head-Hash mehr.
 - `scripts/test-az-product-catalog.mjs` vergleicht jetzt jede der 26 Markdown-Kategoriezeilen und alle zwölf sichtbaren Zusammenfassungskennzahlen direkt mit der JSON-Quelle. Ein künftiger Drift zwischen Dokument und Registry schlägt fehl statt unbemerkt zu bleiben.
+
+
+### Chat Pro – Abbruch laufender Tresoroperationen – 17.12.2026
+
+- Sicherheitsreview des aktuellen v2-Tresors fand eine Lifecycle-Lücke: `lockVault()` kehrte zurück, solange `vaultReady=false`. Wenn das letzte Fenster während PBKDF2 für Setup, v1-Migration oder Unlock geschlossen wurde, konnte die bereits laufende Promise danach weiterlaufen und einen Schlüssel im Arbeitsspeicher hinterlassen bzw. einen Umschlag schreiben.
+- `vaultOperationGeneration` invalidiert nun jede laufende Setup-/Migrations-/Unlock-Operation beim Sperren, beim Entfernen des letzten Chat-Pro-Fensters und vor der Gesamtlöschung. Die asynchrone Operation prüft die Generation nach jedem WebCrypto-Schritt und unmittelbar vor dem Storage-Write. Ein verspäteter Abschluss darf einen bereits abgebrochenen Tresor nicht wieder entsperren.
+- Wird nur ein Fenster geschlossen und ein anderes Chat-Pro-Fenster bleibt offen, wird die gemeinsame Tresoroperation nicht abgebrochen.
+- Der Chromium-Test verzögert PBKDF2 deterministisch und schließt danach das letzte Fenster während Neuaufbau, v1-Migration und v2-Unlock. Er prüft, dass kein neuer Envelope nachträglich gespeichert wird, der v1-Altbestand bytegleich bleibt, der v2-Ciphertext unverändert ist und kein entschlüsselter Zustand über `ChatPro.all()` verfügbar bleibt.
+- Der neue Head benötigt einen vollständigen frischen CI-Lauf einschließlich Experience-System, NVDA, Accessibility, App-Inventar, Anatomie, Tresor und Media Studios. PR bleibt Draft; kein Merge/Pages-Deploy aus diesem Teilfix.

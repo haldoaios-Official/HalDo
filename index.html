@@ -10838,7 +10838,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     const emptyState=()=>({conversations:[],aiConsent:false});
     const cloneState=value=>JSON.parse(JSON.stringify(value));
     let vaultKey=null,vaultSalt=null,vaultIterations=VAULT_ITERATIONS,vaultReady=false,vaultState=emptyState();
-    let vaultMode='setup',vaultBusy=false,vaultError='',stateRevision=0;
+    let vaultMode='setup',vaultBusy=false,vaultError='',stateRevision=0,vaultOperationGeneration=0;
     let persistQueue=Promise.resolve();
     const activeSubscriptions=new Set();
     function toB64(bytes){
@@ -10971,6 +10971,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const fullKey='master150_'+KEY;
       if(!H.Store||typeof H.Store.remove!=='function'||H.Store.remove(fullKey)!==true)return false;
       if(H.Store.get(fullKey,null)!==null)return false;
+      vaultOperationGeneration++;
       stopAllSubscriptions();
       vaultKey=null;vaultSalt=null;vaultIterations=VAULT_ITERATIONS;vaultReady=false;vaultState=emptyState();
       vaultMode='setup';vaultError='';vaultBusy=false;stateRevision++;
@@ -10978,26 +10979,39 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       return true;
     }
     function lockVault(){
-      if(!vaultReady)return;
+      // Invalidate pending setup, migration and unlock as well as an open session.
+      // PBKDF2/AES-GCM promises may still be running when the final window closes.
+      vaultOperationGeneration++;
       stopAllSubscriptions();
       vaultKey=null;vaultSalt=null;vaultIterations=VAULT_ITERATIONS;vaultReady=false;vaultState=emptyState();
       vaultMode=detectVaultMode();vaultError='';vaultBusy=false;stateRevision++;
       emitUpdate();
     }
+    function assertVaultOperationCurrent(attempt){
+      if(attempt!==vaultOperationGeneration||!document.querySelector('.hdx-chat-shell')){
+        const error=new Error('Der Chat-Tresor-Vorgang wurde abgebrochen, weil kein Chatfenster mehr geöffnet ist.');
+        error.name='AbortError';
+        throw error;
+      }
+    }
     async function handleVaultAction(root,action){
       if(vaultBusy)return;
+      const attempt=++vaultOperationGeneration;
       const passInput=root.querySelector('[data-chat-vault-pass]');
       const confirmInput=root.querySelector('[data-chat-vault-confirm]');
       const passphrase=passInput?passInput.value:'';
       const confirmation=confirmInput?confirmInput.value:'';
       vaultBusy=true;vaultError='';emitUpdate();
       try{
+        assertVaultOperationCurrent(attempt);
         if(!supportsVaultCrypto())throw new Error('Dieser Browser bietet in diesem sicheren Kontext keine WebCrypto-Unterstützung.');
         const stored=load(KEY,null);
         if(action==='unlock-chat-vault'){
           const decoded=validateEnvelope(stored);
           const key=await deriveVaultKey(passphrase,decoded.salt,decoded.iterations);
+          assertVaultOperationCurrent(attempt);
           const plain=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:decoded.iv},key,decoded.cipher);
+          assertVaultOperationCurrent(attempt);
           let parsed;
           try{parsed=JSON.parse(decoder.decode(plain));}catch(_){throw new Error('Der Tresorinhalt ist beschädigt.');}
           const state=normalizeState(parsed);
@@ -11013,7 +11027,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(!state)throw new Error('Der vorhandene Chat-Verlauf ist beschädigt und wurde nicht verändert.');
           const salt=window.crypto.getRandomValues(new Uint8Array(16));
           const key=await deriveVaultKey(passphrase,salt,VAULT_ITERATIONS);
+          assertVaultOperationCurrent(attempt);
           const envelope=await buildEnvelope(state,key,salt,VAULT_ITERATIONS);
+          assertVaultOperationCurrent(attempt);
           if(!saveEnvelope(envelope))throw new Error('Der verschlüsselte Tresor konnte nicht bestätigt gespeichert werden. Die bisherigen Daten wurden nicht als migriert markiert.');
           const verified=load(KEY,null);
           if(!verified||verified.v!==2||verified.algorithm!=='AES-GCM-256'||verified.cipher!==envelope.cipher){
@@ -11025,6 +11041,10 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         emitUpdate();
         toast(action==='migrate-chat-vault'?'Alter Chat-Verlauf wurde verschlüsselt.':'Verschlüsselter Chat-Tresor ist geöffnet.','success');
       }catch(error){
+        // A close/lock already invalidated this operation. Never revive a session
+        // or repaint a Chat Pro window after that lifecycle boundary.
+        if(attempt!==vaultOperationGeneration)return;
+        if(!document.querySelector('.hdx-chat-shell')){lockVault();return;}
         vaultReady=false;vaultKey=null;vaultSalt=null;vaultState=emptyState();vaultBusy=false;
         vaultMode=detectVaultMode();
         vaultError=action==='unlock-chat-vault'
