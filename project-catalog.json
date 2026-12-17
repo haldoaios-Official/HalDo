@@ -871,7 +871,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 18637
+      "size": 19857
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -1739,7 +1739,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1058824
+      "size": 1059201
     },
     {
       "path": "init.js",
@@ -6562,7 +6562,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 32146
+      "size": 32379
     },
     {
       "path": "scripts/test-native-media-studios.mjs",
