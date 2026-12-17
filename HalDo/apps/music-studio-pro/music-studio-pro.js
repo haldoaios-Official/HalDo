@@ -931,8 +931,9 @@
           }
           if(blob instanceof ArrayBuffer||ArrayBuffer.isView(blob))blob=new Blob([blob],{type:result.mimeType||'audio/wav'});
           if(!(blob instanceof Blob))throw new Error('Der Musikdienst muss audioBlob/audio oder eine gleich-origin audioUrl zurückgeben.');
-          var mime=blob.type||result.mimeType||'';
-          if(!String(mime).toLowerCase().startsWith('audio/'))throw new Error('Der Musikdienst hat kein Audio-MIME-Format zurückgegeben.');
+          var mime=String(result.mimeType||blob.type||'');
+          if(!mime.toLowerCase().startsWith('audio/'))throw new Error('Der Musikdienst hat kein Audio-MIME-Format zurückgegeben.');
+          if(!String(blob.type||'').toLowerCase().startsWith('audio/'))blob=new Blob([blob],{type:mime});
           var ext=mime.indexOf('wav')>=0?'wav':mime.indexOf('mpeg')>=0?'mp3':mime.indexOf('ogg')>=0?'ogg':mime.indexOf('mp4')>=0?'m4a':'webm';
           var filename=String(result.fileName||('HalDo-KI-Song-'+Date.now()+'.'+ext)).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
           var assetId=await importAudioFile(new File([blob],filename,{type:mime}),{addToArrangement:true});
