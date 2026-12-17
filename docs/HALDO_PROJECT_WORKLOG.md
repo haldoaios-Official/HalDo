@@ -186,3 +186,13 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Chat Pro (5/5) und Emoji Pro Max (3/3) sind mit Experience-Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2`, Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869, nachgewiesen.
 - Music Studio (1/1 Liedtext-zu-Melodie-PASS-Block) ist mit Media-Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf`, Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230, nachgewiesen; der Gesamtworkflow endete mit 23/23 Schritten.
 - Diese Einzelnachweise haben ihre eigenen Commits/Run-IDs. Die Freigabe des jeweils aktuellen Head-Commits bleibt ein separates Release-/CI-Gate.
+
+
+### Chat Pro – lokaler Datenlebenszyklus und Fehlerbehandlung – 17.12.2026
+
+- Der Code-Audit bestätigte: Chat Pro speichert Unterhaltungen und die KI-Freigabe derzeit unverschlüsselt im namespaced H.Store/localStorage-Datensatz. Diese Sicherheitsgrenze bleibt ausdrücklich sichtbar.
+- Neue lokale Datenschutzaktionen erlauben bestätigtes Löschen einzelner Unterhaltungen und bestätigtes Entfernen des vollständigen Chat-Datensatzes dieses Browsers. Die KI-Freigabe wird bei der Gesamtlöschung ebenfalls entfernt; die getrennte Emoji-Szenenbibliothek bleibt unangetastet.
+- Schreib- und Löschpfade prüfen Speicherbestätigungen. Bei fehlgeschlagenem Schreiben bleibt der Nachrichtentext als Entwurf im Eingabefeld und wird nicht gesendet; bei fehlgeschlagenem Löschen bleibt der zuvor gespeicherte Datenstand erhalten und die Oberfläche meldet den Fehler.
+- Offene Chatfenster reagieren auf Löschereignisse, verlassen gelöschte Unterhaltungen und beenden die zugehörige lokale Subscription-Ansicht.
+- Chromium-Regressionen wurden um absichtlich provozierte Schreib-/Löschfehler, Bestätigungsdialoge, Einzellöschung, Gesamtlöschung und die Abgrenzung zur Emoji-Bibliothek ergänzt. **Der neue Branch-Head benötigt noch einen frischen erfolgreichen GitHub-Actions-Lauf; daraus wird vor dessen Abschluss kein neuer Freigabestatus abgeleitet.**
+- Nicht erledigt: Verschlüsselung im Ruhezustand, Schlüssel-/Passphrase-Lebenszyklus, sichere Mehrbenutzerzustellung und Ende-zu-Ende-Verschlüsselung. Chat Pro bleibt partial; alle neun Release-Gates bleiben offen.

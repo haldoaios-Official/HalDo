@@ -821,7 +821,39 @@ try{
   assert.equal(await disabledAttachment.isDisabled(),true,
     'File transfer must remain visibly disabled until a real attachment store and delivery adapter exist.');
   assert.match(await disabledAttachment.getAttribute('title'),/Dateiübertragung ist noch nicht angebunden/);
-  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe und täuscht keine Dateiübertragung vor.');
+  // A local write failure must not discard the composed text or claim a successful send.
+  const messagesBeforeFailedWrite=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Testchat');
+    return conversation.messages.length;
+  });
+  const unsavedDraft='Diese Nachricht muss bei einem Speicherfehler im Eingabefeld bleiben.';
+  await messageInput.fill(unsavedDraft);
+  await page.evaluate(()=>{
+    window.__haldoChatOriginalStoreSet=window.HalDo.Store.set.bind(window.HalDo.Store);
+    window.HalDo.Store.set=function(key,value){
+      if(key==='master150_chat_pro_v1')return false;
+      return window.__haldoChatOriginalStoreSet(key,value);
+    };
+  });
+  await chatProShell.locator('[data-action="send-chat"]').click();
+  assert.equal(await messageInput.inputValue(),unsavedDraft,
+    'A failed chat storage write must preserve the unsent draft in the input.');
+  assert.match(await chatProShell.locator('[data-chat-compose-status]').textContent(),/Nicht gespeichert.*nicht gesendet/,
+    'Chat Pro must visibly report that the message was neither stored nor sent.');
+  const messagesAfterFailedWrite=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Testchat');
+    return conversation.messages.length;
+  });
+  assert.equal(messagesAfterFailedWrite,messagesBeforeFailedWrite,
+    'A failed local write must not create a message in the stored conversation.');
+  await page.evaluate(()=>{
+    if(window.__haldoChatOriginalStoreSet)window.HalDo.Store.set=window.__haldoChatOriginalStoreSet;
+    delete window.__haldoChatOriginalStoreSet;
+  });
+  await messageInput.fill('');
+    pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe und täuscht keine Dateiübertragung vor.');
 
   // Multi-window conversations: keep one conversation in the original window and
   // open another conversation as a second independently selectable desktop window.
@@ -1107,7 +1139,69 @@ try{
   await touchContext.close();
   pass('Touch-fähiger Chromium kann ein Fenster mit dem Eckgriff tatsächlich in der Größe verändern.');
 
-  await page.setViewportSize({width:1440,height:1000});
+  // A conversation deletion must remove only the selected chat and update every open window.
+  const deleteConversationDialogPromise=page.waitForEvent('dialog');
+  const deleteConversationClick=chatProShell.locator('[data-delete-conversation="'+secondConversation.id+'"]').click();
+  const deleteConversationDialog=await deleteConversationDialogPromise;
+  assert.equal(deleteConversationDialog.type(),'confirm');
+  await deleteConversationDialog.accept();
+  await deleteConversationClick;
+  const afterConversationDelete=await page.evaluate(()=>{
+    const state=window.HalDo.ChatPro.all();
+    return {titles:state.conversations.map(item=>item.title),aiConsent:state.aiConsent};
+  });
+  assert.equal(afterConversationDelete.titles.includes('Chromium-Nebenfenster'),false,
+    'The explicitly deleted conversation must be removed from local storage.');
+  assert.equal(afterConversationDelete.aiConsent,true,
+    'Deleting one conversation must not silently change the separate AI-consent setting.');
+  await secondChatShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
+
+  // A failed remove operation must preserve all remaining local chat data.
+  const beforeFailedClear=await page.evaluate(()=>window.HalDo.ChatPro.all());
+  await page.evaluate(()=>{
+    window.__haldoChatOriginalStoreRemove=window.HalDo.Store.remove.bind(window.HalDo.Store);
+    window.HalDo.Store.remove=function(key){
+      if(key==='master150_chat_pro_v1')return false;
+      return window.__haldoChatOriginalStoreRemove(key);
+    };
+  });
+  const failedClearDialogPromise=page.waitForEvent('dialog');
+  const failedClearClick=chatProShell.locator('[data-action="clear-local-chat"]').click();
+  const failedClearDialog=await failedClearDialogPromise;
+  assert.equal(failedClearDialog.type(),'confirm');
+  await failedClearDialog.accept();
+  await failedClearClick;
+  assert.deepEqual(await page.evaluate(()=>window.HalDo.ChatPro.all()),beforeFailedClear,
+    'A failed local-data removal must preserve the previous conversations and consent.');
+  await page.evaluate(()=>{
+    if(window.__haldoChatOriginalStoreRemove)window.HalDo.Store.remove=window.__haldoChatOriginalStoreRemove;
+    delete window.__haldoChatOriginalStoreRemove;
+  });
+
+  // Confirmed clear removes only this browser's Chat Pro record; it does not erase
+  // the separate Emoji scene library or promise deletion of server/exported copies.
+  const emojiLibraryBeforeClear=await page.evaluate(()=>localStorage.getItem('haldo_emoji_scenes_v1'));
+  const clearDialogPromise=page.waitForEvent('dialog');
+  const clearClick=chatProShell.locator('[data-action="clear-local-chat"]').click();
+  const clearDialog=await clearDialogPromise;
+  assert.equal(clearDialog.type(),'confirm');
+  await clearDialog.accept();
+  await clearClick;
+  const clearedChatState=await page.evaluate(()=>({
+    state:window.HalDo.ChatPro.all(),
+    storedRecord:localStorage.getItem('haldo_master150_chat_pro_v1'),
+    emojiScenes:localStorage.getItem('haldo_emoji_scenes_v1')
+  }));
+  assert.deepEqual(clearedChatState.state,{conversations:[],aiConsent:false});
+  assert.equal(clearedChatState.storedRecord,null,
+    'The Chat Pro localStorage record must be removed after confirmed deletion.');
+  assert.equal(clearedChatState.emojiScenes,emojiLibraryBeforeClear,
+    'Chat Pro clear must not delete the separate Emoji scene library.');
+  await chatProShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
+  await secondChatShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
+  pass('Chat Pro verhindert falsche Speichererfolge, erhält Entwürfe bei Schreibfehlern und unterstützt bestätigtes Löschen einzelner oder aller lokalen Chats mit geprüftem Fehler-Rollback.');
+
+    await page.setViewportSize({width:1440,height:1000});
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
   await page.waitForTimeout(120);
 

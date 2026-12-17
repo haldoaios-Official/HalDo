@@ -1305,7 +1305,7 @@
       "type": "Markdown",
       "area": "HalDo Produktplanung und Dokumentation",
       "status": "documentation",
-      "size": 6728
+      "size": 8047
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1417,7 +1417,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 26597
+      "size": 28181
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1760,7 +1760,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1065032
+      "size": 1068544
     },
     {
       "path": "index_alt.html",
@@ -6443,7 +6443,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 82669
+      "size": 88226
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",

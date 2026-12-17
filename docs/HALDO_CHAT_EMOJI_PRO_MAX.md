@@ -71,3 +71,12 @@ Auch \`wrangler.jsonc\` bindet derzeit nur statische Assets über \`ASSETS\`; ei
 - optional verschlüsselte Dateiablage mit Zugriffskontrolle und Löschpfad.
 
 Bis diese Infrastruktur und Mehrkonto-Tests bestehen, bleibt der Status im Client korrekt **„nur lokal / nicht an andere Nutzer zugestellt“**.
+
+
+## Lokaler Chat-Datenlebenszyklus – 17.12.2026
+
+- Jede Unterhaltung kann nach einer Bestätigung einzeln aus dem lokalen Browser-Datensatz gelöscht werden. Andere Unterhaltungen und die gesondert gespeicherte KI-Freigabe bleiben dabei erhalten.
+- Die Datenschutzleiste bietet zusätzlich eine bestätigte Gesamtlöschung des Chat-Datensatzes dieses Browsers. Dabei werden lokale Unterhaltungen und die Chat-KI-Freigabe entfernt; offene Chatfenster verlieren ihre Auswahl und beenden die jeweilige lokale Ansicht.
+- Löschfehler werden sichtbar gemeldet. Die Oberfläche behauptet keine Löschung, wenn der Browser-Speicher das Entfernen ablehnt. Ebenso wird eine Nachricht bei einem fehlgeschlagenen Schreibvorgang nicht als gespeichert oder gesendet dargestellt; der Text bleibt im Eingabefeld.
+- Der Umfang ist absichtlich begrenzt: Exportierte Dateien, Serverdaten eines später angeschlossenen Chat-Dienstes und die separate Emoji-Szenenbibliothek werden nicht gelöscht.
+- **Sicherheitsgrenze bleibt bestehen:** Der Chat-Datensatz ist weiterhin unverschlüsselt im Browser-localStorage gespeichert. Die neue Lösch- und Fehlerbehandlung ersetzt keine Verschlüsselung, Kontenverwaltung, Ende-zu-Ende-Verschlüsselung oder sichere Mehrbenutzerzustellung. Vertrauliche Inhalte sind weiterhin nicht freigegeben.
