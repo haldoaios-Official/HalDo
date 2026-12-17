@@ -302,6 +302,8 @@ jobs:
         run: node --check scripts/test-arztbuch-documents-consents-referrals-browser.mjs
       - name: Run Arztbuch encrypted attachments, consent-lock and referral Chromium regression
         run: node scripts/test-arztbuch-documents-consents-referrals-browser.mjs
+      - name: Check Anatomy Pages smoke test syntax
+        run: node --check scripts/test-anatomy-pages.mjs
       - name: Smoke-test deployed HalDo Anatomy on GitHub Pages
         if: github.event_name == 'push'
         run: node scripts/test-anatomy-pages.mjs
