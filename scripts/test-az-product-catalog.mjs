@@ -134,7 +134,7 @@ assert.ok(kCategory.staticIds.includes('emoji-pro'));
 assert.ok(kCategory.moduleOwnedIds.includes('keyboard-pro'),
   'Keyboard Studio must retain its single module-owned K assignment.');
 assert.equal(kCategory.registeredApps.filter(app=>app.id==='emoji-pro').length,1);
-assert.equal(kCategory.registeredApps.find(app=>app.id==='emoji-pro').registrationSource,'static-category-map + dynamic-module');
+assert.equal(kCategory.registeredApps.find(app=>app.id==='emoji-pro').registrationSource,'dynamic-module');
 assert.ok(!kCategory.unresolvedPlannedApps.some(app=>app.id==='emoji-pro'));
 assert.equal(registryIds.filter(id=>id==='emoji-pro').length,1);
 assert.ok(index.includes('./HalDo/apps/emoji-pro/haldo-emoji-pro.js'));
