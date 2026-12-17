@@ -15,7 +15,7 @@
     { id:'walk', label:'🚶 Aufeinander zulaufen', words:['lauf','laufen','aufeinander','zu dir kommen','entgegen'], symbol:'🚶‍♀️ ➜ 🚶‍♂️' },
     { id:'hug', label:'🫂 Umarmen', words:['umarm','hug','armen'], symbol:'🫂' },
     { id:'cuddle', label:'🛋️ Kuscheln', words:['kuschel','kuscheln','gemütlich','cozy'], symbol:'🛋️💞' },
-    { id:'drink', label:'☕ Zusammen trinken', words:['tee','kaffee','kaffe','wasser','wein','bier','sekt','trink','drink','cappuccino','cocktail'], symbol:'☕' },
+    { id:'drink', label:'☕ Zusammen trinken', words:['tee','kaffee','kaffe','wasser','wein','bier','sekt','alkohol','spirituose','schnaps','trink','drink','cappuccino','cocktail'], symbol:'☕' },
     { id:'meal', label:'🍽️ Zusammen essen', words:['essen','pizza','restaurant','mahlzeit','frühstück','mittag','abendessen'], symbol:'🍽️' },
     { id:'heart', label:'💗 Herzgruß', words:['liebe','herz','lieb','romant','kuss','küssen'], symbol:'💗' },
     { id:'celebrate', label:'🥳 Gemeinsam feiern', words:['feier','party','geburtstag','anstoßen','prost'], symbol:'🥳' }
@@ -39,7 +39,8 @@
     { id:'wine', label:'Wein', emoji:'🍷' },
     { id:'beer', label:'Bier', emoji:'🍺' },
     { id:'sparkling', label:'Sekt', emoji:'🥂' },
-    { id:'cocktail', label:'Cocktail', emoji:'🍹' }
+    { id:'cocktail', label:'Cocktail', emoji:'🍹' },
+    { id:'alcohol', label:'Alkoholisches Getränk', emoji:'🍸' }
   ];
   var THEMES = [
     { id:'cosmic', label:'Kosmisch', background:'linear-gradient(135deg,#101d39,#34224b 55%,#111827)' },
@@ -105,6 +106,7 @@
     else if (/bier/.test(text)) selectedDrink = 'beer';
     else if (/sekt|anstoßen|prost/.test(text)) selectedDrink = 'sparkling';
     else if (/cocktail/.test(text)) selectedDrink = 'cocktail';
+    else if (/alkohol|spirituose|schnaps/.test(text)) selectedDrink = 'alcohol';
     else if (/saft/.test(text)) selectedDrink = 'juice';
     return { action:sequence[0], actions:sequence, drink:selectedDrink };
   }
@@ -520,6 +522,8 @@
     storageKey:STORAGE_KEY,
     actionIds:ACTIONS.map(function (x) { return x.id; }),
     personaIds:PERSONAS.map(function (x) { return x.id; }),
+    drinkIds:DRINKS.map(function (x) { return x.id; }),
+    inferPrompt:inferPrompt,
     open:open,
     openForChat:function (callback) { return open({ onSelect:callback }); },
     getScenes:readScenes,
