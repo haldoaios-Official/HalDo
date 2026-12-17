@@ -840,8 +840,8 @@
   "currentPrCandidateVerification": {
     "prNumber": 289,
     "sourceBranch": "feat/haldo-chat-emoji-pro-max-20261217",
-    "codeTestedCommit": "9bf580aa447b808d1fee798a283c5efd82ad1efe",
-    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383",
+    "codeTestedCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
+    "experienceSystemRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
     "testedOn": "2026-12-17",
     "runtimeCategorySnapshot": {
       "categories": 26,
@@ -860,7 +860,7 @@
       "appSpecificAcceptanceOpen": 86,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Nur PR-Kandidatenstatus. Chat Pro und Emoji Pro Max sind mit 5/5 bzw. 3/3 app-spezifischen Browser-PASS-Blöcken auf Commit 25f8497277f5ffabe042b4360d0d5b4978b8cad2 nachgewiesen; der Musikstudio-Liedtext-zu-Melodie-Teilnachweis ist mit 1/1 PASS-Block auf Commit 9f968e95e2a52b7632fd4a1284be0a7a6696eecf nachgewiesen. Der veröffentlichte Main-Snapshot bleibt bis zu Merge und Main-CI unverändert.",
+    "note": "Nur PR-Kandidatenstatus. Chat Pro und Emoji Pro Max sind mit 5/5 bzw. 3/3 app-spezifischen Browser-PASS-Blöcken auf Commit 25f8497277f5ffabe042b4360d0d5b4978b8cad2 nachgewiesen; der Musikstudio-Liedtext-zu-Melodie-Teilnachweis ist mit 1/1 PASS-Block auf Commit 9f968e95e2a52b7632fd4a1284be0a7a6696eecf nachgewiesen. Jeder Einzelnachweis ist an seinen eigenen vollständigen erfolgreichen GitHub-Actions-Lauf gebunden. Der veröffentlichte Main-Snapshot bleibt bis zu Merge und Main-CI unverändert.",
     "musicStudioLyricsTestCommit": "9f968e95e2a52b7632fd4a1284be0a7a6696eecf",
     "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230"
   }
