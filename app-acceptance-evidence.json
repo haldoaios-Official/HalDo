@@ -486,6 +486,149 @@
         }
       ],
       "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
+    },
+    {
+      "appId": "music-studio",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Kanonisches Musikstudio-Modul registriert genau einen echten Launcher-open()-Handler.",
+        "Acht Synth-/Drum-Spuren, 16-Step-Sequencer, Piano Roll, Pattern und Acht-Takt-Arrangement funktionieren im Browser.",
+        "Web-Audio-Wiedergabe startet erst nach Nutzeraktion und lässt sich stoppen.",
+        "WAV-Export erzeugt eine gültige 44,1-kHz-PCM-Datei mit nichtleeren Audiodaten; MIDI-Export enthält gültige Standard-MIDI-Header.",
+        "Projekt-JSON kann exportiert, verändert und wieder importiert werden; Projekteinstellungen überstehen Schließen und erneutes Öffnen.",
+        "Importiertes WAV wird dekodiert, lokal als Binärdatei in IndexedDB gespeichert und tatsächlich abgespielt.",
+        "Audio-Clips lassen sich im Arrangement mit Trim, Gain und Pan bearbeiten; der 440-Hz-Testton ist im WAV-Export nachweisbar.",
+        "Nicht unterstützte Audio-Dateien werden vor der Übernahme abgewiesen; Audio-Metadaten und Originaldatei überstehen einen Neustart der App.",
+        "MediaRecorder zeichnet eine echte Browser-Mikrofonaufnahme auf, decodiert und speichert sie lokal; Stoppen gibt Mikrofon-Tracks frei, Verwerfen speichert keine Datei.",
+        "Echter HalDo-Storage-Quota-Fehler wird angezeigt; der letzte bestätigte Projektstand bleibt erhalten.",
+        "Fenster-Schließen beendet Wiedergabe, Timer und AudioContext.",
+        "ZIP-Portabilität exportiert Projekt und WAV-Binärdatei; Manifest, sichere Pfade und SHA-256 werden geprüft.",
+        "ZIP-Import weist manipulierte Daten zurück; IndexedDB-/Store-Quota-Fehler und Abbruch lösen Rollback aus; frischer Browser stellt Projekt und Blob-Audio wieder her."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "media-studios-core-chromium",
+          "name": "Aktive Music-/Video-Module: Audioproduktion, Mikrofonaufnahme und WebM-Import/Export in Chromium",
+          "testFile": "scripts/test-native-media-studios.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 18,
+          "totalChecks": 18,
+          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090",
+          "verifiedScopes": [
+            "Groove/Arrangement, Web-Audio-Playback, PCM-WAV- und Standard-MIDI-Export.",
+            "WAV-Import, Decodierung, lokale IndexedDB-Speicherung, reale Wiedergabe, Clip-Trim/Gain/Pan und nachweisbarer Audioinhalt im WAV-Render.",
+            "Echte MediaRecorder-Mikrofonaufnahme, lokale Speicherung, Track-Freigabe und sichere Verwerfen-Aktion."
+          ],
+          "note": "Die 18 expliziten PASS-Assertions sind eine gemeinsame Music-/Video-Suite; die hier genannten Scopes sind die darin geprüften Musikfunktionen."
+        },
+        {
+          "id": "media-studios-main-shell",
+          "name": "Music, Video und Storage-Verträge in der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-native-media-studios-main-shell.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 15,
+          "totalChecks": 15,
+          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090",
+          "verifiedScopes": [
+            "Echte Haupt-Shell und Music-Studio-Modul werden geladen; Storage-Write-Fehler erhalten den vorherigen bestätigten Projektstand.",
+            "Fehlerzustand wird sichtbar; das Fenster kann geschlossen werden; Wiedergabe, Timer und AudioContext werden freigegeben."
+          ],
+          "note": "15/15 Assertions in einer gemeinsamen Shell-/Storage-Regression; zusätzlich werden Video, Jarvis, Notes, Journal, API-Key-Manager, Kamera und weitere Module geprüft."
+        },
+        {
+          "id": "music-project-zip-portability",
+          "name": "Music Studio: atomare ZIP-Portabilität mit Audio-Binärdateien, SHA-256, Abbruch und Wiederherstellung",
+          "testFile": "scripts/test-music-project-portability.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 12,
+          "totalChecks": 12,
+          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090",
+          "verifiedScopes": [
+            "ZIP-Export/Import echter WAV-Binärdateien; JSON-only-Export bleibt getrennt.",
+            "Versioniertes Manifest, feste relative Dateipfade und SHA-256-Prüfsummen.",
+            "Manipulierte Audiodaten werden vor Import abgewiesen.",
+            "IndexedDB- und HalDo.Store-Quota-Fehler rollen die Importtransaktion zurück.",
+            "Export-/Import-Abbruch bereinigt Worker-/OPFS-Tempdaten und verändert den Projektzustand nicht.",
+            "Frischer Browser stellt Blob-Audio wieder her, remappt Asset-IDs ohne lokale Assets zu überschreiben und spielt das Audio erneut ab."
+          ],
+          "note": "12/12 explizite PASS-Assertions; OPFS-Cleanup und Fehler-/Abbruchpfade sind Teil der Suite."
+        }
+      ],
+      "note": "Technischer Teilnachweis, keine vollständige professionelle DAW und keine KI-Musikfreigabe. Offen bleiben insbesondere MIDI-Import/Hardware-I/O, mehrspurige freie Audio-/MIDI-Timeline jenseits des festen Acht-Takt-Modells, vollständige Instrument-/Soundfont-Bibliothek, umfassende EQ-/Kompressor-/Automation-/Undo-Redo-Kette, Audiointerface-/Mehrfach-Take-/Monitoring-Abnahme, KI-Musikprovider, echte Vocals und mehrsprachige/dialektale Voice-Abnahme. Alle neun individuellen App-Release-Gates bleiben offen."
+    },
+    {
+      "appId": "video-studio",
+      "maturity": "partial",
+      "verifiedScopes": [
+        "Kanonisches Videostudio-Modul registriert genau einen echten Launcher-open()-Handler.",
+        "Ein echter WebM-Testclip wird über die aktive Importoberfläche geladen; Video-Metadaten werden dekodiert und angezeigt.",
+        "Ein MediaStream-Setupfehler wird sichtbar behandelt; nach dem Fehler wird die Export-Schaltfläche zuverlässig wieder aktiviert.",
+        "WebM-Export erzeugt eine nichtleere, erneut dekodierbare Datei mit Video- und Audiostream; FFprobe und Chromium bestätigen Frames und Audioinhalt.",
+        "Im echten HalDo-Fenster werden Metadaten-Speicherfehler angezeigt; ein erfolgreicher Retry hebt den Fehlerstatus auf.",
+        "Fenster-Schließen gibt sämtliche temporären Video-Blob-URLs frei.",
+        "Der vollständige gemeinsame Music-/Video-Chromiumlauf meldet keine ungefangenen JavaScript-Laufzeitfehler."
+      ],
+      "openGates": [
+        "registry",
+        "launcher",
+        "core-workflows",
+        "data-lifecycle",
+        "error-recovery",
+        "security-privacy",
+        "responsive-accessibility",
+        "documentation-support",
+        "release-ci"
+      ],
+      "testSuites": [
+        {
+          "id": "media-studios-core-chromium",
+          "name": "Aktive Music-/Video-Module: Audioproduktion, Mikrofonaufnahme und WebM-Import/Export in Chromium",
+          "testFile": "scripts/test-native-media-studios.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 18,
+          "totalChecks": 18,
+          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090",
+          "verifiedScopes": [
+            "Echte WebM-Testdatei wird unabhängig durch Chromium decodiert.",
+            "Video Studio importiert den Clip über seine echte Oberfläche und liest Breite, Höhe und Dauer.",
+            "MediaStream-Fehlerbehandlung stellt den Exportzustand wieder her.",
+            "WebM-Export enthält decodierbare Videoframes sowie einen nichtstummen Audiostream; die Datei wird mit FFprobe als abspielbar geprüft."
+          ],
+          "note": "Gemeinsame Media-Suite mit 18 expliziten PASS-Assertions; die aufgeführten Scopes sind die Video-Prüfungen innerhalb dieser Suite."
+        },
+        {
+          "id": "media-studios-main-shell",
+          "name": "Music, Video und Storage-Verträge in der echten HalDo-Haupt-Shell",
+          "testFile": "scripts/test-native-media-studios-main-shell.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 15,
+          "totalChecks": 15,
+          "lastSuccessfulCommit": "c66dd0d65d4a7c553ffda98ef4defe13e424f0c8",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090",
+          "verifiedScopes": [
+            "Video-Metadaten-Speicherfehler werden angezeigt; Retry stellt den normalen Zustand wieder her.",
+            "Schließen des Video-Fensters widerruft jede zuvor erzeugte temporäre Blob-URL.",
+            "Der gemeinsame HalDo-Fenster-/Storage-Test läuft ohne ungefangene JavaScript-Fehler."
+          ],
+          "note": "15/15 Assertions in einer gemeinsamen Shell-/Storage-Regression mit zusätzlichen Music-, Jarvis-, Notes- und weiteren App-Prüfungen."
+        }
+      ],
+      "note": "Technischer Teilnachweis, kein vollständiger nichtlinearer Videoeditor. Offen bleiben insbesondere Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy-/Medien-Relinking, Autosave/Versionshistorie, mehrere Exportprofile und echte mobile/Hardware-Abnahme. Projekt-JSON speichert keine Quelldatei-Binärdaten; Clips müssen beim erneuten Öffnen wieder importiert werden. Alle neun individuellen App-Release-Gates bleiben offen."
     }
   ],
   "lastAnatomyEvidenceUpdate": "2026-12-12"

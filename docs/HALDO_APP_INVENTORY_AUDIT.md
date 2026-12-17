@@ -1,8 +1,33 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
-Prüfdatum: 30.11.2026
-Geprüfter Hauptzweig: main
-Geprüfter Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
+## Aktueller Main-Prüfstand – 17.12.2026
+
+**Geprüfter Main-Commit:** `22cd3f2790310f994497e3891096ab50526930d3` (PR #282; Worker-Asset-Härtung, keine Änderung an App-Shell oder Registry).
+
+- **95 aktive Registry-Apps** und **95/95 sichtbare Apps / Platzierungen**.
+- **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen**, **39** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
+- **0 vollständig freigegeben**, **8 teilweise browsergeprüft**, **87** Apps mit offener individueller Abnahme. Die acht Teilnachweise sind Anatomie, Arztbuch, Fitness, Music Studio, QR Studio, QR Sticker, System Center und Video Studio; alle neun Release-Gates bleiben für die acht Teilnachweis-Apps offen.
+
+**Nachweisstand:** Der Main-Push nach dem Merge von PR #282 auf dem exakten Commit `22cd3f2790310f994497e3891096ab50526930d3` bestand in [Run #49957261062](https://github.com/haldoaios-Official/HalDo/actions/runs/49957261062) mit **77/77 Schritten**. Der erfolgreiche Lauf umfasst den Inventar-/Abnahmevertrag, die app-spezifischen Chromium-Regressionen und den Live-GitHub-Pages-Smoke-Test für Anatomie und QR. Die veröffentlichte Hauptseite, das geladene Anatomie-Modul, das dekodierte persönliche 2D-Porträt, die Farbige-Anatomie-Übersicht und der Startweg wurden direkt nach dem Merge bestätigt. Der vorherige Main-Push-Lauf auf `b64cf484c0607bd8f5785e79930b2d4bdfaa8ae1` ist [#49953284720](https://github.com/haldoaios-Official/HalDo/actions/runs/49953284720); der PR-#282-Kandidat bestand außerdem [#49954129233](https://github.com/haldoaios-Official/HalDo/actions/runs/49954129233). Run #49957261062 verwendete noch die damalige Abnahmeevidenz mit 6 Teil- und 89 offenen Apps. Diese PR ergänzt die zwei separat bestandenen Media-Studio-Teilnachweise und aktualisiert den Abnahmevertrag auf 8/87.
+
+**Veröffentlichte Farbige Anatomie:** Der Post-Merge-Pages-Smoke-Test aus Run #49957261062 bestätigte das dekodierte persönliche 2D-Porträt, die Übersichtskarte „Farbige Anatomie“ und den funktionierenden Startweg. Der spezialisierte Workflow [#49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand ebenfalls. Diese Nachweise belegen Darstellung und Startpfad, aber keine Umwandlung des Porträts in ein vollständiges 3D-Modell.
+
+**Fitness:** **13/13** Haupt-Shell-Prüfungen im Inventarlauf auf dem PR-#282-Kandidaten bestanden. Die neun Produkt-Release-Gates bleiben offen. **Arztbuch:** Die Dokument-/Einwilligungs-/Überweisungsregression bestand mit **10/10**; auch dies ist keine Freigabe für echte Patientendaten oder einen Mehrbenutzerbetrieb.
+
+**Music Studio:** Der Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestand **18/18** explizite Media-Core-Assertions, **15/15** Haupt-Shell-/Storage-Assertions und **12/12** ZIP-Portabilitätsassertions. Belegt sind echte Mikrofonaufnahme mit Stream-Freigabe, WAV-Import/-Wiedergabe, PCM-WAV- und MIDI-Export, Audio-Clips mit Trim/Gain/Pan, ZIP-Import/-Export mit SHA-256, Abbruch, Quota-Rollback und Wiederherstellung. Der getestete Commit c66dd0d65d4a7c553ffda98ef4defe13e424f0c8 enthält dieselben Musik-/Portabilitätsmodule, Tests und dieselbe index.html wie der Main-Prüfstand nachfolgend; PR #282 hat sie nicht verändert. MIDI-Import, Hardware-I/O, freie Mehrspur-Timeline, vollständige Instrument-/Effektkette, KI-Musik und echte Vocals bleiben offen. Music Studio bleibt partial.
+
+**Video Studio:** Im selben erfolgreichen Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestanden die gemeinsamen **18/18** Media-Core- und **15/15** Haupt-Shell-/Storage-Assertions. Belegt sind WebM-Import und Metadaten-Decodierung, Fehler-Recovery beim MediaStream-Setup, ein per Chromium/FFprobe überprüfter WebM-Export mit Video- und Audiostream sowie das Freigeben temporärer Blob-URLs beim Schließen. Die Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Farbkorrektur, Audio-Mixer und persistentes Medien-Relinking sind noch offen. Video Studio bleibt partial.
+
+
+**Anatomie-Grenze:** Die 179 lokalen GLB-Skelettteile und ihre Quellraum-/SHA-Prüfungen sind technisch belegt. Vollständige Muskel-, Organ-, Nerven- und Gefäßlayer, vollständige pädiatrische Ganzkörpermodelle sowie fachliche/klinische Validierung sind dadurch nicht nachgewiesen.
+
+**Worker-Grenze:** PR #282 ergänzt statische Asset-Ausschlüsse und einen CI-Dry-Run. Der Worker bleibt absichtlich fail-closed; kein produktiver Worker-Deploy und kein aktives KI-Backend sind nachgewiesen.
+
+> Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Frühere Kennzahlen wie 85/90/91/93 Apps sowie ältere Medien-Statusangaben vor Run #49860829090 dürfen nicht als aktueller Main-Bestand gelesen werden.
+
+Historischer Ausgangsprüfstand: 30.11.2026
+Historischer Hauptzweig-Snapshot: main
+Historischer Ausgangs-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
 index.html Blob-SHA: a306d2a659969e612e9fe574f7e2c1f5b1f559a7
 System-Center-Modul: HalDo/apps/system-center/haldo-system-center.js – Blob-SHA 3081e37f1ff9ef3cbd5a3380fb3c1a06d8ace146
 

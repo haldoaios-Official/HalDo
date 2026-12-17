@@ -1,6 +1,40 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
-Prüfstand: 04.12.2026  
+## Aktueller Main-Prüfstand – 17.12.2026
+
+**Geprüfter Main-Stand:** `22cd3f2790310f994497e3891096ab50526930d3` (Squash-Merge PR #282: Cloudflare-Worker-Asset-Grenzen). Die App-Shell, Registry und ihre Module wurden durch PR #282 nicht verändert.
+
+| Kennzahl | Aktueller, durch CI belegter Stand |
+|---|---:|
+| Aktive Registry-Apps | **95** |
+| Sichtbare Apps / A–Z-Platzierungen | **95 / 95** |
+| Eindeutige A–Z-Zuordnungen | **134** |
+| Noch nicht registrierte A–Z-Planverweise | **39** |
+| Registrierte Apps ohne A–Z-Zuordnung | **0** |
+| Vollständig freigegeben | **0** |
+| Teilweise browsergeprüft | **8** |
+| Individuelle App-Abnahme noch offen | **87** |
+
+Die acht Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `music-studio`, `qr`, `qr-sticker`, `system-center` und `video-studio`. Alle neun individuellen Release-Gates bleiben für diese Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
+
+**CI-Belege:** Der Main-Push nach dem Merge von PR #282 auf dem exakten Commit `22cd3f2790310f994497e3891096ab50526930d3` bestand in [Run #49957261062](https://github.com/haldoaios-Official/HalDo/actions/runs/49957261062) mit **77/77 Schritten**. Darin liefen Inventar-/Abnahmeverträge, die app-spezifischen Chromium-Regressionen sowie ein Live-GitHub-Pages-Smoke-Test für Anatomie und QR. Der Lauf bestätigt die veröffentlichte Hauptseite, das geladene Anatomie-Modul, das dekodierte persönliche 2D-Porträt, die Übersichtskarte „Farbige Anatomie“ und ihren Startweg. Der frühere Main-Push-Lauf auf dem Vorgänger `b64cf484c0607bd8f5785e79930b2d4bdfaa8ae1` ist [#49953284720](https://github.com/haldoaios-Official/HalDo/actions/runs/49953284720); der PR-#282-Merge-Kandidat bestand außerdem [#49954129233](https://github.com/haldoaios-Official/HalDo/actions/runs/49954129233). Der Post-Merge-Lauf #49957261062 verwendete noch die damalige Abnahmeevidenz mit 6 Teil- und 89 offenen Apps; diese PR ergänzt die beiden inzwischen separat bestandenen Media-Studio-Teilnachweise und passt die Abnahmerechnung im selben Prüfvertrag auf 8/87 an.
+
+**Farbige Anatomie und persönliches Porträt:** Der spezialisierte Workflow [Colorful Anatomy #49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand. Der Main-Pages-Smoke-Test nach dem PR-#282-Merge in [Run #49957261062](https://github.com/haldoaios-Official/HalDo/actions/runs/49957261062) bestätigte auf der veröffentlichten Seite das geladene Anatomie-Modul, das dekodierte persönliche 2D-Porträt aus der PersonalPhotoLibrary, die Übersichtskarte „Farbige Anatomie“ und ihren funktionierenden Startweg. Das ist ein Nachweis für Einstieg und Bildanzeige, nicht dafür, dass das 2D-Porträt bereits ein vollständiges 3D-Körpermodell ist.
+
+**Anatomie-Grenze:** Die gezielte Regression bestätigt 179 lokale GLB-Teile im Skelett-Viewer sowie getrennte Quellräume und gesperrte, nicht fachlich geprüfte Landmarken. Das belegt keine vollständige männliche und weibliche Weichteil-, Muskel-, Organ-, Nerven- und Gefäßanatomie, keine vollständigen Kinder-/Neugeborenenmodelle und keine klinische Validierung. Die App bleibt `partial`.
+
+**Fitness:** Die Haupt-Shell-Regression bestand im aktuellen PR-Merge-Kandidaten mit **13/13** Prüfungen, einschließlich Migration, Speicherfehler/Retry, Training, Schritte, Wasser, Gewicht, JSON-/CSV-Export, Reload und 390-px-Layout. Datei-Import und die neun vollständigen Release-Gates sind damit nicht nachgewiesen; Fitness bleibt `partial`.
+
+**Music Studio:** Der Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestand **18/18** explizite Media-Core-Assertions, **15/15** Haupt-Shell-/Storage-Assertions und **12/12** ZIP-Portabilitätsassertions. Belegt sind echte Mikrofonaufnahme mit Stream-Freigabe, WAV-Import/-Wiedergabe, PCM-WAV- und MIDI-Export, Audio-Clips mit Trim/Gain/Pan, ZIP-Import/-Export mit SHA-256, Abbruch, Quota-Rollback und Wiederherstellung. Der getestete Commit c66dd0d65d4a7c553ffda98ef4defe13e424f0c8 enthält dieselben Musik-/Portabilitätsmodule, Tests und dieselbe index.html wie der Main-Prüfstand nachfolgend; PR #282 hat sie nicht verändert. MIDI-Import, Hardware-I/O, freie Mehrspur-Timeline, vollständige Instrument-/Effektkette, KI-Musik und echte Vocals bleiben offen. Music Studio bleibt partial.
+
+**Video Studio:** Im selben erfolgreichen Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestanden die gemeinsamen **18/18** Media-Core- und **15/15** Haupt-Shell-/Storage-Assertions. Belegt sind WebM-Import und Metadaten-Decodierung, Fehler-Recovery beim MediaStream-Setup, ein per Chromium/FFprobe überprüfter WebM-Export mit Video- und Audiostream sowie das Freigeben temporärer Blob-URLs beim Schließen. Die Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Farbkorrektur, Audio-Mixer und persistentes Medien-Relinking sind noch offen. Video Studio bleibt partial.
+
+
+**Cloudflare Worker:** PR #282 wurde mit `22cd3f2790310f994497e3891096ab50526930d3` gemergt. Der Worker bleibt absichtlich fail-closed; der erfolgreiche Wrangler-Lauf war ein Dry-Run ohne Deployment. Ein aktives KI-Backend, Provider-Geheimnisse oder ein produktiver Cloudflare-Deploy werden hier nicht behauptet.
+
+> Die darunterliegenden datierten Abschnitte und früheren Zählungen sind historische Prüf-Snapshots. Ältere Aussagen, die Musik-/Videostudio-Import oder -Export als noch nicht nachgewiesen beschreiben, werden durch den Main-CI-Lauf #49860829090 superseded. Für den aktuellen Registry- und Abnahmestatus gilt ausschließlich diese Kopfzusammenfassung plus der jeweils neueste datierte Nachtrag.
+
+Historischer Ausgangsprüfstand: 04.12.2026  
 Letzter vollständig bestandener Code-Teststand auf `main`: `4affa5c19009fa9cffcba77e63096453138e7639` (25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Browserchecks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
@@ -45,7 +79,7 @@ Nicht anwendbare Kriterien müssen ausdrücklich begründet werden. Ein leeres F
 
 Der technische Befund „Modul vorhanden“ bleibt separat. Er darf den Funktionsstatus nicht hochstufen. Die zentrale Übersicht wird im **System Center → Qualitätsfreigabe** angezeigt.
 
-## 4. Aktueller, bewusst konservativer Bestand
+## 4. Historischer, bewusst konservativer Bestand (Snapshot vom 04.12.2026)
 
 Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte Snapshot enthält:
 

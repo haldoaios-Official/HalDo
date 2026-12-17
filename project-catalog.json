@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "b64cf484c0607bd8f5785e79930b2d4bdfaa8ae1",
+    "commit": "22cd3f2790310f994497e3891096ab50526930d3",
     "ref": "main"
   },
   "fileCount": 1003,
@@ -255,7 +255,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 35121
+      "size": 45278
     },
     {
       "path": "app-manager.js",
@@ -766,14 +766,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 44593
+      "size": 50411
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 58784
+      "size": 63752
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6233,7 +6233,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 11803
+      "size": 12038
     },
     {
       "path": "scripts/test-app-inventory-audit.mjs",
@@ -6254,7 +6254,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 17749
+      "size": 18305
     },
     {
       "path": "scripts/test-arztbuch-legacy-vault-compat.mjs",
