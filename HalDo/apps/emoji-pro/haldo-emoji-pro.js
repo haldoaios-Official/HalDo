@@ -243,7 +243,11 @@
     try {
       if (mode === 'migrate') {
         if (global.localStorage.getItem(STORAGE_KEY) !== oldRaw) throw new Error('Der alte Szenenbestand wurde parallel geändert. Er bleibt unverändert.');
-        global.localStorage.setItem(STAGING_KEY, serialized);
+        try {
+          global.localStorage.setItem(STAGING_KEY, serialized);
+        } catch (stageError) {
+          throw new Error('Die verschlüsselte Migrations-Zwischensicherung konnte nicht geschrieben werden. Der alte Szenenbestand bleibt erhalten.');
+        }
         if (global.localStorage.getItem(STAGING_KEY) !== serialized) {
           throw new Error('Die verschlüsselte Migrations-Zwischensicherung konnte nicht bestätigt werden. Der alte Szenenbestand bleibt erhalten.');
         }
