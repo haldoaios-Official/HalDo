@@ -850,8 +850,8 @@ try{
   await secondChatShell.locator('[data-action="open-emoji"]').click();
   const emojiStudio=page.locator('.hemo-root').last();
   await emojiStudio.waitFor({state:'visible',timeout:10000});
-  assert.match(await emojiStudio.textContent(),/unverschlüsselt im Browser-localStorage/i,
-    'Emoji Pro must disclose that saved scenes are currently stored without encryption.');
+  assert.match(await emojiStudio.textContent(),/unverschlüsselt im Browser-localStorage.*öffentliche Website-Dateien/i,
+    'Emoji Pro must disclose unencrypted local scene storage and public portrait asset visibility.');
   await emojiStudio.locator('[data-photo-a]').selectOption('portrait');
   await emojiStudio.locator('[data-photo-b]').selectOption('side-profile');
   await emojiStudio.locator('[data-person-a]').selectOption('haldo-human');
