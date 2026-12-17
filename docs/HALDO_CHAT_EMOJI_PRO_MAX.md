@@ -85,3 +85,14 @@ Bis diese Infrastruktur und Mehrkonto-Tests bestehen, bleibt der Status im Clien
 ### Synchronisierung geöffneter lokaler Chatfenster
 
 Nach bestätigten lokalen Änderungen löst Chat Pro das same-document-Ereignis `haldo:chat-pro-updated` aus. Alle noch geöffneten Chat-Pro-Ansichten registrieren einen Listener und laden den gespeicherten Stand neu. Die Regression hält beide Fenster während der Löschprüfung geöffnet und prüft, dass die gelöschte Unterhaltung aus dem zweiten Fenster verschwindet. Beim Schließen eines Fensters werden Listener und lokale Subscriptions bereinigt.
+
+
+## Lokaler Chat-Tresor – PBKDF2/AES-GCM – 17.12.2026
+
+- Neue lokale Chat-Verläufe werden in einem Version-2-Umschlag gespeichert. Die JSON-Nachrichten, Unterhaltungsnamen und KI-Freigabe liegen nicht mehr als Klartextfelder im Browser-Datensatz.
+- Schlüsselableitung: PBKDF2 mit SHA-256 und 210.000 Iterationen; pro Tresor ein zufälliges 16-Byte-Salt. Die abgeleitete AES-GCM-256-CryptoKey-Instanz ist nicht exportierbar und wird nur für die entsperrte Sitzung im Arbeitsspeicher gehalten. Jede Speicherung verwendet einen neuen zufälligen 12-Byte-IV.
+- Das Passwort wird nicht gespeichert. Neue Passphrasen benötigen mindestens 12 Zeichen; eine verlorene Passphrase kann ohne Wiederherstellungsschlüssel nicht zurückgesetzt werden.
+- Ein vorhandener v1-Klartextdatensatz wird nur nach ausdrücklicher Passphrase-Eingabe migriert. Erst nach bestätigtem Schreibvorgang und Read-back-Prüfung wird der verschlüsselte Zustand im bestehenden Store-Key verwendet. Bei Ablehnung des Schreibvorgangs bleibt der alte Datensatz erhalten.
+- Sperren verwirft die JavaScript-Referenzen auf CryptoKey und entschlüsselten In-Memory-Zustand und beendet lokale Chat-Subscriptions. Entsperren lädt und validiert den gespeicherten Umschlag neu.
+- Schreibvorgänge verwenden einen serialisierten Persistenzpfad mit Revisionsprüfung. Eine parallele Änderung wird nicht still überschrieben; ein veralteter Schreibversuch schlägt sichtbar fehl.
+- **Sicherheitsgrenze:** Dies ist lokale Verschlüsselung gespeicherter Browserdaten, keine Ende-zu-Ende-Verschlüsselung. JavaScript derselben Website kann während einer entsperrten Sitzung auf Inhalte zugreifen; ein kompromittierter Browser/Gerät oder XSS kann den Schutz umgehen. Ein verbundener Serveradapter erhält die Nachricht für den Versand im Klartext. Serveridentität, Konten, Mehrgeräte-Synchronisation, sichere Dateiübertragung und E2E-Schlüsselverwaltung sind nicht implementiert.

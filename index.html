@@ -10830,23 +10830,203 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
      ------------------------------------------------------------ */
   H.ChatPro = (() => {
     const KEY='chat_pro_v1';
-    const initial=()=>load(KEY,{conversations:[],aiConsent:false});
-    const emitUpdate=()=>{try{window.dispatchEvent(new CustomEvent('haldo:chat-pro-updated',{detail:{key:KEY}}));}catch(e){}};
-    const persist=s=>{
-      const ok=save(KEY,s);
-      if(ok!==true)return false;
+    const VAULT_ITERATIONS=210000;
+    const MAX_CHAT_PLAIN_BYTES=2*1024*1024;
+    const MAX_CHAT_CIPHER_BYTES=MAX_CHAT_PLAIN_BYTES+16;
+    const encoder=new TextEncoder(),decoder=new TextDecoder();
+    const emptyState=()=>({conversations:[],aiConsent:false});
+    const cloneState=value=>JSON.parse(JSON.stringify(value));
+    let vaultKey=null,vaultSalt=null,vaultReady=false,vaultState=emptyState();
+    let vaultMode='setup',vaultBusy=false,vaultError='',stateRevision=0;
+    let persistQueue=Promise.resolve();
+    const activeSubscriptions=new Set();
+    function toB64(bytes){
+      let binary='',chunk=0x8000;
+      for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+chunk,bytes.length)));
+      return btoa(binary);
+    }
+    function fromB64(value,maxBytes){
+      if(typeof value!=='string'||!value||value.length>4*Math.ceil(maxBytes/3)||value.length%4!==0||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)){
+        throw new Error('Der verschlüsselte Chat-Tresor enthält ungültige oder zu große Binärdaten.');
+      }
+      const binary=atob(value);
+      if(binary.length>maxBytes)throw new Error('Der verschlüsselte Chat-Tresor überschreitet die Speichergrenze.');
+      const bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      return bytes;
+    }
+    function normalizeState(value){
+      if(!value||typeof value!=='object'||Array.isArray(value)||!Array.isArray(value.conversations))return null;
+      if(value.conversations.length>500)return null;
+      const state=cloneState(value);
+      state.aiConsent=state.aiConsent===true;
+      let totalMessages=0;
+      for(const conversation of state.conversations){
+        if(!conversation||typeof conversation!=='object'||typeof conversation.id!=='string'||!conversation.id||
+          conversation.id.length>120||typeof conversation.title!=='string'||!conversation.title||
+          conversation.title.length>180)return null;
+        if(!conversation.type)conversation.type='direct';
+        if(!['direct','group','channel'].includes(conversation.type))return null;
+        if(!Array.isArray(conversation.messages))conversation.messages=[];
+        totalMessages+=conversation.messages.length;
+        if(totalMessages>20000)return null;
+        for(const message of conversation.messages){
+          if(!message||typeof message!=='object'||typeof message.id!=='string'||!message.id||message.id.length>120)return null;
+          if(message.text==null)message.text='';
+          if(typeof message.text!=='string'||message.text.length>10000)return null;
+          if(message.author==null)message.author='Kontakt';
+          if(typeof message.author!=='string'||message.author.length>160)return null;
+          if(message.at==null)message.at=Date.now();
+          if(!Number.isFinite(Number(message.at)))return null;
+          if(message.scene!=null&&(typeof message.scene!=='object'||Array.isArray(message.scene)))return null;
+          if(message.reaction!=null&&typeof message.reaction!=='string')return null;
+        }
+      }
+      try{if(encoder.encode(JSON.stringify(state)).byteLength>MAX_CHAT_PLAIN_BYTES)return null;}
+      catch(_){return null;}
+      return state;
+    }
+    function detectVaultMode(){
       const stored=load(KEY,null);
-      if(!stored||JSON.stringify(stored)!==JSON.stringify(s))return false;
-      emitUpdate();
-      return true;
-    };
-    const clearLocalData=()=>{
+      if(stored==null)return 'setup';
+      if(stored&&stored.v===2&&stored.algorithm==='AES-GCM-256'&&stored.kdf==='PBKDF2-SHA-256')return 'unlock';
+      return normalizeState(stored)?'migrate':'invalid';
+    }
+    function supportsVaultCrypto(){
+      return !!(window.isSecureContext&&window.crypto&&window.crypto.subtle&&window.crypto.getRandomValues&&window.TextEncoder&&window.TextDecoder);
+    }
+    function deriveVaultKey(passphrase,salt){
+      return window.crypto.subtle.importKey('raw',encoder.encode(passphrase),'PBKDF2',false,['deriveKey']).then(baseKey=>
+        window.crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:VAULT_ITERATIONS,hash:'SHA-256'},baseKey,
+          {name:'AES-GCM',length:256},false,['encrypt','decrypt']));
+    }
+    function validateEnvelope(stored){
+      if(!stored||typeof stored!=='object'||Array.isArray(stored)||stored.v!==2||
+        stored.algorithm!=='AES-GCM-256'||stored.kdf!=='PBKDF2-SHA-256'||stored.iterations!==VAULT_ITERATIONS||
+        typeof stored.salt!=='string'||typeof stored.iv!=='string'||typeof stored.cipher!=='string'){
+        throw new Error('Das gespeicherte Chat-Tresorformat ist ungültig.');
+      }
+      const salt=fromB64(stored.salt,16),iv=fromB64(stored.iv,12),cipher=fromB64(stored.cipher,MAX_CHAT_CIPHER_BYTES);
+      if(salt.length!==16||iv.length!==12||cipher.length<16)throw new Error('Der gespeicherte Chat-Tresor ist unvollständig.');
+      return {salt,iv,cipher};
+    }
+    async function buildEnvelope(state,key,salt){
+      const plain=encoder.encode(JSON.stringify(state));
+      if(plain.byteLength>MAX_CHAT_PLAIN_BYTES)throw new Error('Der lokale Chat-Tresor ist zu groß. Bitte exportiere wichtige Gespräche und entferne große alte Einträge.');
+      const iv=window.crypto.getRandomValues(new Uint8Array(12));
+      const cipher=await window.crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+      if(cipher.byteLength>MAX_CHAT_CIPHER_BYTES)throw new Error('Der verschlüsselte Chat-Tresor überschreitet die Speichergrenze.');
+      return {v:2,algorithm:'AES-GCM-256',kdf:'PBKDF2-SHA-256',iterations:VAULT_ITERATIONS,
+        salt:toB64(salt),iv:toB64(iv),cipher:toB64(new Uint8Array(cipher)),updatedAt:new Date().toISOString()};
+    }
+    function saveEnvelope(envelope){
+      if(save(KEY,envelope)!==true)return false;
+      const stored=load(KEY,null);
+      return !!stored&&JSON.stringify(stored)===JSON.stringify(envelope);
+    }
+    function initial(){
+      const state=vaultReady?cloneState(vaultState):emptyState();
+      Object.defineProperty(state,'__chatRevision',{value:stateRevision,enumerable:false});
+      return state;
+    }
+    function emitUpdate(){
+      try{window.dispatchEvent(new CustomEvent('haldo:chat-pro-updated',{detail:{key:KEY}}));}catch(e){}
+    }
+    function stopAllSubscriptions(){
+      Array.from(activeSubscriptions).forEach(stop=>{try{stop();}catch(_){}});
+    }
+    function persist(state){
+      const expectedRevision=state&&Number.isFinite(state.__chatRevision)?state.__chatRevision:stateRevision;
+      let snapshot;
+      try{snapshot=normalizeState(state);}catch(_){snapshot=null;}
+      if(!snapshot)return Promise.resolve(false);
+      const operation=async()=>{
+        if(!vaultReady||!vaultKey||!vaultSalt||expectedRevision!==stateRevision)return false;
+        const key=vaultKey,salt=vaultSalt;
+        try{
+          const envelope=await buildEnvelope(snapshot,key,salt);
+          if(!vaultReady||vaultKey!==key||vaultSalt!==salt||expectedRevision!==stateRevision)return false;
+          if(!saveEnvelope(envelope))return false;
+          vaultState=snapshot;
+          stateRevision++;
+          emitUpdate();
+          return true;
+        }catch(error){
+          console.warn('[HalDo Chat] Encrypted local save failed:',error&&error.name||'Error');
+          return false;
+        }
+      };
+      const pending=persistQueue.then(operation,operation);
+      persistQueue=pending.then(()=>undefined,()=>undefined);
+      return pending.catch(()=>false);
+    }
+    function clearLocalData(){
       const fullKey='master150_'+KEY;
       if(!H.Store||typeof H.Store.remove!=='function'||H.Store.remove(fullKey)!==true)return false;
       if(H.Store.get(fullKey,null)!==null)return false;
+      stopAllSubscriptions();
+      vaultKey=null;vaultSalt=null;vaultReady=false;vaultState=emptyState();
+      vaultMode='setup';vaultError='';vaultBusy=false;stateRevision++;
       emitUpdate();
       return true;
-    };
+    }
+    function lockVault(){
+      if(!vaultReady)return;
+      stopAllSubscriptions();
+      vaultKey=null;vaultSalt=null;vaultReady=false;vaultState=emptyState();
+      vaultMode=detectVaultMode();vaultError='';vaultBusy=false;stateRevision++;
+      emitUpdate();
+    }
+    async function handleVaultAction(root,action){
+      if(vaultBusy)return;
+      const passInput=root.querySelector('[data-chat-vault-pass]');
+      const confirmInput=root.querySelector('[data-chat-vault-confirm]');
+      const passphrase=passInput?passInput.value:'';
+      const confirmation=confirmInput?confirmInput.value:'';
+      vaultBusy=true;vaultError='';emitUpdate();
+      try{
+        if(!supportsVaultCrypto())throw new Error('Dieser Browser bietet in diesem sicheren Kontext keine WebCrypto-Unterstützung.');
+        const stored=load(KEY,null);
+        if(action==='unlock-chat-vault'){
+          const decoded=validateEnvelope(stored);
+          const key=await deriveVaultKey(passphrase,decoded.salt);
+          const plain=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:decoded.iv},key,decoded.cipher);
+          let parsed;
+          try{parsed=JSON.parse(decoder.decode(plain));}catch(_){throw new Error('Der Tresorinhalt ist beschädigt.');}
+          const state=normalizeState(parsed);
+          if(!state)throw new Error('Der entschlüsselte Chat-Tresor hat kein gültiges Datenformat.');
+          vaultKey=key;vaultSalt=decoded.salt;vaultState=state;
+        }else{
+          const mode=detectVaultMode();
+          if(action==='create-chat-vault'&&mode!=='setup')throw new Error('Der Speicherzustand hat sich geändert. Bitte lade Chat Pro neu.');
+          if(action==='migrate-chat-vault'&&mode!=='migrate')throw new Error('Es wurde kein gültiger unverschlüsselter Alt-Chat zur Migration gefunden.');
+          if(passphrase.length<12)throw new Error('Die neue Chat-Tresor-Passphrase muss mindestens 12 Zeichen lang sein.');
+          if(passphrase!==confirmation)throw new Error('Die Passphrasen stimmen nicht überein.');
+          const state=action==='migrate-chat-vault'?normalizeState(stored):emptyState();
+          if(!state)throw new Error('Der vorhandene Chat-Verlauf ist beschädigt und wurde nicht verändert.');
+          const salt=window.crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveVaultKey(passphrase,salt);
+          const envelope=await buildEnvelope(state,key,salt);
+          if(!saveEnvelope(envelope))throw new Error('Der verschlüsselte Tresor konnte nicht bestätigt gespeichert werden. Die bisherigen Daten wurden nicht als migriert markiert.');
+          const verified=load(KEY,null);
+          if(!verified||verified.v!==2||verified.algorithm!=='AES-GCM-256'||verified.cipher!==envelope.cipher){
+            throw new Error('Die Prüfung des gespeicherten Tresors ist fehlgeschlagen.');
+          }
+          vaultKey=key;vaultSalt=salt;vaultState=state;
+        }
+        vaultReady=true;vaultMode='unlock';vaultError='';vaultBusy=false;stateRevision++;
+        emitUpdate();
+        toast(action==='migrate-chat-vault'?'Alter Chat-Verlauf wurde verschlüsselt.':'Verschlüsselter Chat-Tresor ist geöffnet.','success');
+      }catch(error){
+        vaultReady=false;vaultKey=null;vaultSalt=null;vaultState=emptyState();vaultBusy=false;
+        vaultMode=detectVaultMode();
+        vaultError=action==='unlock-chat-vault'
+          ?'Passphrase falsch oder der verschlüsselte Tresor ist beschädigt. Die gespeicherten Daten bleiben unverändert.'
+          :String(error&&error.message||'Der Chat-Tresor konnte nicht eingerichtet werden.');
+        emitUpdate();
+      }
+    }
     const service=()=>window.HalDoServices&&window.HalDoServices.chat;
     const open=(conversationId)=>{
       const id=uid('chatpro');
@@ -10885,8 +11065,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const api=service();
         if(!conv||typeof api?.subscribe!=='function')return;
         try{
-          const close=api.subscribe(conv.remoteId||conv.id,function(incoming){
-            if(!incoming||typeof incoming!=='object'||!incoming.id)return;
+          const close=api.subscribe(conv.remoteId||conv.id,async function(incoming){
+            if(!vaultReady||!incoming||typeof incoming!=='object'||!incoming.id)return;
             const s=initial(),c=s.conversations.find(x=>x.id===conv.id);
             if(!c)return;
             c.messages=Array.isArray(c.messages)?c.messages:[];
@@ -10894,10 +11074,19 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             c.messages.push({id:String(incoming.id),text:String(incoming.text||'').slice(0,10000),
               author:String(incoming.author||conv.title||'Kontakt').slice(0,100),mine:false,
               at:Number(incoming.at)||Date.now(),scene:incoming.scene||null,deliveryStatus:'received'});
-            if(!persist(s)){toast('Eingehende Nachricht konnte nicht lokal gespeichert werden. Prüfe den freien Browser-Speicher.','error');return;}
+            if(!await persist(s)){toast('Eingehende Nachricht konnte nicht verschlüsselt lokal gespeichert werden. Prüfe den freien Browser-Speicher.','error');return;}
             render();
           });
-          if(typeof close==='function')unsubscribe=close;
+          if(typeof close==='function'){
+            let stopped=false;
+            const trackedStop=()=>{
+              if(stopped)return;
+              stopped=true;activeSubscriptions.delete(trackedStop);
+              if(unsubscribe===trackedStop)unsubscribe=null;
+              try{close();}catch(_){}
+            };
+            unsubscribe=trackedStop;activeSubscriptions.add(trackedStop);
+          }
         }catch(error){console.warn('[HalDo Chat] Subscription unavailable:',error);}
       }
       function chooseConversation(id){
@@ -10921,7 +11110,31 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('Gesprächstext kopiert.','success')).catch(()=>toast('Gespräch konnte nicht kopiert werden.','warning'));}
         else toast('Teilen ist in diesem Browser nicht verfügbar.','warning');
       }
+      function renderVaultGate(){
+        vaultMode=detectVaultMode();
+        const migrating=vaultMode==='migrate';
+        const creating=vaultMode==='setup'||migrating;
+        const invalid=vaultMode==='invalid';
+        const heading=invalid?'Chat-Tresor kann nicht geöffnet werden':migrating?'Alte Chatdaten sicher migrieren':creating?'Verschlüsselten Chat-Tresor erstellen':'Chat-Tresor entsperren';
+        const description=invalid
+          ?'Das gespeicherte Format ist unbekannt oder beschädigt. HalDo verändert oder löscht diese Daten nicht automatisch.'
+          :migrating
+            ?'Ein älterer unverschlüsselter Chat-Verlauf wurde gefunden. Mit einer neuen Passphrase wird er vor der nächsten Anzeige in einen AES-GCM-256-Tresor umgewandelt.'
+            :creating
+              ?'Deine Nachrichten werden auf diesem Gerät mit AES-GCM-256 verschlüsselt. Die Passphrase wird nicht gespeichert und kann nicht zurückgesetzt werden.'
+              :'Gib deine Passphrase ein. Der Schlüssel wird nur für diese geöffnete HalDo-Sitzung im Arbeitsspeicher gehalten.';
+        const action=invalid?'':migrating?'migrate-chat-vault':creating?'create-chat-vault':'unlock-chat-vault';
+        const buttonLabel=invalid?'Keine automatische Wiederherstellung':migrating?'Altverlauf verschlüsseln':creating?'Tresor erstellen':'Tresor entsperren';
+        root.innerHTML='<div class="hdx-root hdx-chat-shell"><section class="hdx-chat-vault-gate" data-chat-vault-gate data-chat-vault-mode="'+esc(vaultMode)+'" style="max-width:620px;margin:6vh auto;padding:26px;border:1px solid rgba(148,163,184,.35);border-radius:20px;background:rgba(15,23,42,.94);color:#f8fafc;box-shadow:0 18px 48px rgba(0,0,0,.24)">'+
+          '<div style="font-size:38px">🔐</div><div class="hdx-chat-info-label">HALDO CHAT PRO · LOKALER SICHERHEITSTRESOR</div><h2 style="margin:8px 0">'+heading+'</h2><p>'+description+'</p>'+
+          (invalid?'':'<label style="display:block;margin:16px 0 6px">Passphrase<input class="hdx-field" data-chat-vault-pass type="password" autocomplete="'+(creating?'new-password':'current-password')+'" maxlength="256" placeholder="'+(creating?'Mindestens 12 Zeichen':'Deine Chat-Tresor-Passphrase')+'" style="width:100%;margin-top:6px" '+(vaultBusy?'disabled':'')+'></label>')+
+          (creating&&!invalid?'<label style="display:block;margin:10px 0 6px">Passphrase bestätigen<input class="hdx-field" data-chat-vault-confirm type="password" autocomplete="new-password" maxlength="256" placeholder="Passphrase erneut eingeben" style="width:100%;margin-top:6px" '+(vaultBusy?'disabled':'')+'></label>':'')+
+          (vaultError?'<p class="hdx-chat-vault-error" data-chat-vault-error role="alert" style="color:#fca5a5">'+esc(vaultError)+'</p>':'<p class="hdx-chat-vault-error" data-chat-vault-error role="status">'+(migrating?'Der vorhandene Altverlauf bleibt erhalten, falls die Verschlüsselung nicht bestätigt gespeichert werden kann.':creating?'Erstelle eine Passphrase, die du sicher aufbewahrst. Ohne sie gibt es keinen Zugriff auf den verschlüsselten Verlauf.':'Es gibt keine Passwort-Zurücksetzung und keinen Wiederherstellungsschlüssel.')+'</p>')+
+          (action?'<button class="hdx-btn primary" type="button" data-action="'+action+'" '+(vaultBusy?'disabled':'')+'>'+(vaultBusy?'Tresor wird verarbeitet …':buttonLabel)+'</button>':'')+
+          '<p class="hdx-muted" style="margin-top:18px">Grenze: lokale Verschlüsselung gespeicherter Browserdaten. Kein Ende-zu-Ende-Schutz, kein Schutz vor Schadcode im selben Website-Ursprung und keine Verschlüsselung für einen später verbundenen Serverdienst.</p></section></div>';
+      }
       const render=()=>{
+        if(!vaultReady){renderVaultGate();return;}
         const s=initial();s.conversations=Array.isArray(s.conversations)?s.conversations:[];
         if(active&&!s.conversations.some(x=>x.id===active)){active='';replyTo='';pendingScene=null;stopSubscription();}
         if(!active&&s.conversations.length)active=s.conversations[0].id;
@@ -10952,7 +11165,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle. Gespräche lassen sich separat in mehreren Fenstern öffnen.</p></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">HALDO EMOJI PRO MAX</div><strong>Eigene Szenen statt Standard-Emoji</strong><p>Gedankenblasen, persönliche HalDo-Fotos, Umarmung, Kuscheln, gemeinsames Essen und Trinken.</p><button class="hdx-btn" data-action="open-emoji-panel">🎭 Emoji Studio öffnen</button></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">KI-FREIGABE</div><label class="hdx-chat-consent"><input type="checkbox" data-ai-consent '+(s.aiConsent?'checked':'')+'><span><strong>HalDo AI darf ausgewählte Chatnachrichten sehen</strong><small>Standardmäßig aus. Private Nachrichten werden nicht automatisch freigegeben.</small></span></label></section>'+
-            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Ohne Server bleiben Nachrichten auf diesem Browser. Der lokale Chatverlauf wird derzeit unverschlüsselt im Browser-localStorage gespeichert; nutze ihn nicht für vertrauliche Gesundheits-, Rechts- oder Zugangsdaten. Ein verbundener Dienst übernimmt die Zustellung; Serverannahme ist keine Lesebestätigung.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Sendeadapter erkannt':'Lokaler Modus aktiv · nicht an andere Nutzer zugestellt')+'</span><button class="hdx-btn danger" data-action="clear-local-chat">Alle lokalen Chatdaten löschen</button><small class="hdx-muted">Löscht Chatverläufe und KI-Freigabe nur in diesem Browser. Exportierte Kopien, Daten eines verbundenen Servers und die Emoji-Szenenbibliothek bleiben davon unberührt.</small></section>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Der lokale Chat-Verlauf wird mit PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt gespeichert. Der Schlüssel bleibt nur während der entsperrten Sitzung im Arbeitsspeicher. Das ist lokale Verschlüsselung, keine Ende-zu-Ende-Verschlüsselung. Ein verbundener Serveradapter erhält Nachrichten zur Zustellung im Klartext.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Chat-Dienstadapter erkannt':'Lokaler Modus aktiv · nicht an andere Nutzer zugestellt')+'</span><button class="hdx-btn" data-action="lock-chat-vault">🔒 Chat-Tresor sperren</button><button class="hdx-btn danger" data-action="clear-local-chat">Alle lokalen Chatdaten löschen</button><small class="hdx-muted">Löscht den verschlüsselten Chat-Datensatz und die KI-Freigabe nur in diesem Browser. Exportierte Kopien, spätere Serverdaten und die separate Emoji-Szenenbibliothek bleiben davon unberührt.</small></section>'+
           '</aside></div>';
         const search=root.querySelector('[data-chat-search]');
         if(search)search.addEventListener('input',()=>{
@@ -10962,6 +11175,11 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       };
       root.addEventListener('click',async e=>{
         const b=e.target.closest('button');if(!b)return;
+        if(['create-chat-vault','migrate-chat-vault','unlock-chat-vault'].includes(b.dataset.action)){
+          await handleVaultAction(root,b.dataset.action);return;
+        }
+        if(b.dataset.action==='lock-chat-vault'){lockVault();return;}
+        if(!vaultReady)return;
         const s=initial();
         if(b.dataset.deleteConversation){
           const current=initial(),conversationId=b.dataset.deleteConversation;
@@ -10969,13 +11187,13 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           if(!target)return;
           if(!confirm('Unterhaltung „'+target.title+'“ und alle lokalen Nachrichten dieses Chats löschen?'))return;
           current.conversations=current.conversations.filter(x=>x.id!==conversationId);
-          if(!persist(current)){toast('Unterhaltung konnte nicht gelöscht werden. Die gespeicherten Daten bleiben erhalten.','error');return;}
+          if(!await persist(current)){toast('Unterhaltung konnte nicht verschlüsselt gespeichert oder parallel geändert werden. Der gespeicherte Datenstand bleibt erhalten.','error');return;}
           if(active===conversationId){stopSubscription();active='';replyTo='';pendingScene=null;}
           toast('Unterhaltung wurde aus diesem Browser gelöscht.','success');
           render();return;
         }
         if(b.dataset.action==='clear-local-chat'){
-          if(!confirm('Alle lokalen Chatverläufe und die Chat-KI-Freigabe dieses Browsers endgültig löschen?'))return;
+          if(!confirm('Den verschlüsselten Chat-Tresor, alle lokalen Chatverläufe und die Chat-KI-Freigabe dieses Browsers endgültig löschen?'))return;
           if(!clearLocalData()){toast('Lokale Chatdaten konnten nicht vollständig gelöscht werden. Der bisherige Verlauf bleibt erhalten.','error');return;}
           stopSubscription();active='';replyTo='';pendingScene=null;
           toast('Lokale Chatverläufe und KI-Freigabe wurden aus diesem Browser gelöscht.','success');
@@ -10989,7 +11207,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           const norm=type==='gruppe'?'group':type==='kanal'?'channel':'direct';
           const conv={id:uid('conv'),title:title.trim(),type:norm,messages:[],createdAt:Date.now()};
           s.conversations.unshift(conv);
-          if(!persist(s)){toast('Neue Unterhaltung konnte nicht gespeichert werden. Prüfe den freien Browser-Speicher.','error');return;}
+          if(!await persist(s)){toast('Neue Unterhaltung konnte nicht verschlüsselt gespeichert werden. Prüfe den freien Browser-Speicher und versuche es erneut.','error');return;}
           active=conv.id;subscribeConversation(conv);render();return;
         }
         if(b.dataset.action==='popout-chat'){if(active)openConversationWindow(active);return;}
@@ -11020,10 +11238,10 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
           const msg={id:uid('msg'),text:text,author:'Du',mine:true,at:Date.now(),scene:pendingScene||null,replyTo:replyTo||'',deliveryStatus:'local'};
           conv.messages=Array.isArray(conv.messages)?conv.messages:[];
           conv.messages.push(msg);
-          if(!persist(s)){
+          if(!await persist(s)){
             const status=root.querySelector('[data-chat-compose-status]');
-            if(status)status.textContent='Nicht gespeichert · Nachricht wurde nicht gesendet. Prüfe den freien Browser-Speicher.';
-            toast('Nachricht konnte nicht gespeichert werden. Sie bleibt im Eingabefeld und wurde nicht gesendet.','error');
+            if(status)status.textContent='Nicht verschlüsselt gespeichert · Nachricht wurde nicht gesendet. Prüfe den freien Speicher oder eine parallele Änderung.';
+            toast('Nachricht konnte nicht verschlüsselt gespeichert werden. Sie bleibt im Eingabefeld und wurde nicht gesendet.','error');
             return;
           }
           replyTo='';pendingScene=null;render();
@@ -11032,12 +11250,12 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             try{
               const response=await api.send({conversationId:conv.remoteId||conv.id,message:msg});
               const current=initial(),currentConv=current.conversations.find(x=>x.id===conv.id),currentMsg=currentConv&&currentConv.messages.find(x=>x.id===msg.id);
-              if(currentMsg){currentMsg.deliveryStatus=response&&response.accepted===false?'failed':'accepted';persist(current);}
+              if(currentMsg){currentMsg.deliveryStatus=response&&response.accepted===false?'failed':'accepted';await persist(current);}
               render();
               if(response&&response.accepted===false)toast('Der Chat-Dienst hat die Nachricht nicht angenommen.','warning');
             }catch(err){
               const current=initial(),currentConv=current.conversations.find(x=>x.id===conv.id),currentMsg=currentConv&&currentConv.messages.find(x=>x.id===msg.id);
-              if(currentMsg){currentMsg.deliveryStatus='failed';persist(current);}
+              if(currentMsg){currentMsg.deliveryStatus='failed';await persist(current);}
               render();toast('Server-Sync fehlgeschlagen; Nachricht bleibt lokal gespeichert.','warning');
             }
           }
@@ -11045,32 +11263,38 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         }
         if(b.dataset.react){
           const current=initial(),conv=current.conversations.find(x=>x.id===active),m=conv&&conv.messages.find(x=>x.id===b.dataset.react);
-          if(m){m.reaction=m.reaction?'':'❤️';if(!persist(current)){toast('Reaktion konnte nicht gespeichert werden.','error');return;}render();}
+          if(m){m.reaction=m.reaction?'':'❤️';if(!await persist(current)){toast('Reaktion konnte nicht verschlüsselt gespeichert werden.','error');return;}render();}
           return;
         }
         if(b.dataset.reply){replyTo=b.dataset.reply;const input=root.querySelector('[data-chat-input]');if(input){input.placeholder='Antwort auf Nachricht …';input.focus();}return;}
         if(b.dataset.deleteMsg){
           const current=initial(),conv=current.conversations.find(x=>x.id===active);
-          if(conv){conv.messages=conv.messages.filter(m=>m.id!==b.dataset.deleteMsg);if(!persist(current)){toast('Nachricht konnte nicht gelöscht werden. Die gespeicherte Nachricht bleibt erhalten.','error');return;}render();}
+          if(conv){conv.messages=conv.messages.filter(m=>m.id!==b.dataset.deleteMsg);if(!await persist(current)){toast('Nachricht konnte nicht gelöscht werden. Die verschlüsselt gespeicherte Nachricht bleibt erhalten.','error');return;}render();}
           return;
         }
       });
-      root.addEventListener('change',e=>{
+      root.addEventListener('change',async e=>{
         if(e.target.matches('[data-ai-consent]')){
           const requested=e.target.checked,current=initial();current.aiConsent=requested;
-          if(!persist(current)){e.target.checked=!requested;toast('KI-Freigabe konnte nicht gespeichert werden. Der bisherige Zustand bleibt aktiv.','error');return;}
+          if(!await persist(current)){if(e.target.isConnected)e.target.checked=!requested;toast('KI-Freigabe konnte nicht verschlüsselt gespeichert werden. Der bisherige Zustand bleibt aktiv.','error');return;}
           toast(requested?'Freigabe für künftige, ausdrücklich ausgewählte Chat-Kontexte aktiviert.':'AI-Zugriff auf private Chats ausgeschaltet.','info');
         }
       });
       root.addEventListener('keydown',e=>{if(e.target.matches('[data-chat-input]')&&e.key==='Enter'){e.preventDefault();root.querySelector('[data-action="send-chat"]')?.click();}});
-      const refresh=()=>render();
+      const refresh=()=>{
+        if(vaultReady&&active&&!unsubscribe){
+          const currentConversation=initial().conversations.find(item=>item.id===active);
+          if(currentConversation)subscribeConversation(currentConversation);
+        }
+        render();
+      };
       window.addEventListener('haldo:chat-pro-updated',refresh);
       const observer=typeof MutationObserver==='function'?new MutationObserver(()=>{
         if(!root.isConnected){stopSubscription();window.removeEventListener('haldo:chat-pro-updated',refresh);observer.disconnect();}
       }):null;
       if(observer)observer.observe(document.body,{childList:true,subtree:true});
       const initialState=initial(),first=initialState.conversations.find(x=>x.id===active);
-      if(first)subscribeConversation(first);
+      if(vaultReady&&first)subscribeConversation(first);
       render();
     }
     return {open,openConversationWindow,all:initial};

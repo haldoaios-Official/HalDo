@@ -773,6 +773,29 @@ try{
   // would silently switch to the newly opened pop-out after another window is added.
   const chatProShell=chatProWindow.locator('.hdx-chat-shell');
   await settleWindowAnimations(chatProWindow);
+  // New users create a device-local encrypted vault before any chat content is rendered.
+  const chatVaultPassphrase='HalDo-Chat-Vault-2026!';
+  await chatProShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await chatProShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'setup');
+  await chatProShell.locator('[data-chat-vault-pass]').fill(chatVaultPassphrase);
+  await chatProShell.locator('[data-chat-vault-confirm]').fill(chatVaultPassphrase);
+  await chatProShell.locator('[data-action="create-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:15000});
+  const encryptedVaultEnvelope=await page.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    const serialized=JSON.stringify(raw);
+    return {v:raw&&raw.v,algorithm:raw&&raw.algorithm,kdf:raw&&raw.kdf,iterations:raw&&raw.iterations,
+      hasCipher:!!(raw&&raw.cipher),hasPlainConversations:!!(raw&&Object.prototype.hasOwnProperty.call(raw,'conversations')),
+      containsVisibleChatKeys:/conversations|aiConsent|messages/.test(serialized)};
+  });
+  assert.equal(encryptedVaultEnvelope.v,2,'New local Chat Pro data must use the encrypted v2 envelope.');
+  assert.equal(encryptedVaultEnvelope.algorithm,'AES-GCM-256');
+  assert.equal(encryptedVaultEnvelope.kdf,'PBKDF2-SHA-256');
+  assert.equal(encryptedVaultEnvelope.iterations,210000);
+  assert.equal(encryptedVaultEnvelope.hasCipher,true);
+  assert.equal(encryptedVaultEnvelope.hasPlainConversations,false);
+  assert.equal(encryptedVaultEnvelope.containsVisibleChatKeys,false,
+    'The localStorage record must not expose conversation/message JSON properties.');
   const desktopChatLayout=await chatProShell.evaluate(node=>{
     const rect=selector=>{
       const item=node.querySelector(selector);
@@ -805,11 +828,31 @@ try{
   await chatProShell.locator('[data-chat-area="navigation"] [data-action="new-chat"]').click();
   await chatProShell.locator('.hdx-chat-title').waitFor({state:'visible',timeout:5000});
   assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat');
-  assert.match(await chatProShell.locator('[data-chat-area="context"]').textContent(),/unverschlüsselt im Browser-localStorage/i,
-    'Chat Pro must disclose that local conversation history is currently stored without encryption.');
+  assert.match(await chatProShell.locator('[data-chat-area="context"]').textContent(),/PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt/i,
+    'Chat Pro must disclose the exact local encryption contract and its device-local scope.');
   const messageInput=chatProShell.locator('[data-chat-input]');
   await messageInput.fill('Seitliche Chat-Arbeitsfläche funktioniert.');
   await chatProShell.locator('[data-action="send-chat"]').click();
+  await chatProShell.getByText('Seitliche Chat-Arbeitsfläche funktioniert.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const savedCiphertext=await page.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,containsMessage:JSON.stringify(raw).includes('Seitliche Chat-Arbeitsfläche funktioniert.')};
+  });
+  assert.equal(savedCiphertext.v,2);
+  assert.equal(savedCiphertext.containsMessage,false,'The actual saved message must not appear in the localStorage ciphertext envelope.');
+  await chatProShell.locator('[data-action="lock-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await page.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'Locked Chat Pro must not expose decrypted conversation objects through its public state API.');
+  await chatProShell.locator('[data-chat-vault-pass]').fill('Wrong-Chat-Passphrase!');
+  await chatProShell.locator('[data-action="unlock-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-vault-error]').filter({hasText:'Passphrase falsch'}).waitFor({state:'visible',timeout:15000});
+  assert.equal(await chatProShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'unlock');
+  assert.equal(await page.evaluate(()=>window.HalDo.ChatPro.all().conversations.length),0,
+    'A failed unlock must not expose private chat content.');
+  await chatProShell.locator('[data-chat-vault-pass]').fill(chatVaultPassphrase);
+  await chatProShell.locator('[data-action="unlock-chat-vault"]').click();
+  await chatProShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
   await chatProShell.getByText('Seitliche Chat-Arbeitsfläche funktioniert.',{exact:true}).waitFor({state:'visible',timeout:5000});
   await chatProShell.locator('[data-ai-consent]').check();
   assert.equal(await chatProShell.locator('[data-ai-consent]').isChecked(),true,
@@ -1213,8 +1256,42 @@ try{
     'The Chat Pro localStorage record must be removed after confirmed deletion.');
   assert.equal(clearedChatState.emojiScenes,emojiLibraryBeforeClear,
     'Chat Pro clear must not delete the separate Emoji scene library.');
-  await chatProShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
-  await secondChatShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
+  await chatProShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+  await secondChatShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:5000});
+
+  // A legacy plaintext v1 record is migrated only after the user confirms a new passphrase.
+  const migrationContext=await browser.newContext({viewport:{width:1440,height:1000}});
+  const migrationPage=await migrationContext.newPage();
+  const migrationErrors=[];
+  migrationPage.on('pageerror',error=>migrationErrors.push(error.message));
+  await migrationPage.goto('http://127.0.0.1:'+address.port+'/index.html',{waitUntil:'domcontentloaded'});
+  await dismissWelcome(migrationPage);
+  await migrationPage.waitForFunction(()=>!!(window.HalDo&&window.HalDo.ChatPro),null,{timeout:30000});
+  await migrationPage.evaluate(()=>{
+    window.HalDo.Store.set('master150_chat_pro_v1',{
+      conversations:[{id:'legacy-conversation',title:'Alter Testchat',type:'direct',createdAt:1700000000000,
+        messages:[{id:'legacy-message',text:'Legacy-Testnachricht muss verschlüsselt werden.',author:'Du',mine:true,at:1700000000000,deliveryStatus:'local'}]}],
+      aiConsent:false
+    });
+  });
+  const migrationWindowId=await migrationPage.evaluate(()=>window.HalDo.ChatPro.open());
+  const migrationShell=migrationPage.locator('#'+migrationWindowId+' .hdx-chat-shell');
+  await migrationShell.locator('[data-chat-vault-gate]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await migrationShell.locator('[data-chat-vault-gate]').getAttribute('data-chat-vault-mode'),'migrate');
+  await migrationShell.locator('[data-chat-vault-pass]').fill('HalDo-Migration-Passphrase!');
+  await migrationShell.locator('[data-chat-vault-confirm]').fill('HalDo-Migration-Passphrase!');
+  await migrationShell.locator('[data-action="migrate-chat-vault"]').click();
+  await migrationShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await migrationShell.getByText('Legacy-Testnachricht muss verschlüsselt werden.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  const migratedEnvelope=await migrationPage.evaluate(()=>{
+    const raw=JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null');
+    return {v:raw&&raw.v,algorithm:raw&&raw.algorithm,hasPlaintext:JSON.stringify(raw).includes('Legacy-Testnachricht muss verschlüsselt werden.')};
+  });
+  assert.deepEqual(migratedEnvelope,{v:2,algorithm:'AES-GCM-256',hasPlaintext:false},
+    'Legacy plaintext data must be replaced only by the verified encrypted envelope.');
+  assert.deepEqual(migrationErrors,[],'Legacy migration must not introduce uncaught browser errors.');
+  await migrationContext.close();
+
   pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; Dateiübertragung wird nicht vorgetäuscht.');
 
     await page.setViewportSize({width:1440,height:1000});

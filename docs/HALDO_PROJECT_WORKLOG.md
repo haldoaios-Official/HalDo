@@ -201,3 +201,13 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **Korrektur des Chat-Pro-Cross-Window-Tests:** Der Chromium-Test hatte das zweite Chatfenster in einer früheren Emoji-Aufräumphase geschlossen und danach trotzdem dessen Aktualisierung geprüft. Dadurch war die Timeout-Aussage kein Beleg für einen Produktionsfehler. Die Testreihenfolge hält das zweite Fenster jetzt bis nach der Gesprächslöschung offen und prüft direkt, dass dessen Gesprächszeile verschwindet. Die bestehende same-document-Event-Aktualisierung bleibt bestehen; unnötige zusätzliche Renderer-Verwaltung wurde entfernt. Der korrigierte Test benötigt einen neuen erfolgreichen Experience-Lauf.
+
+
+### Chat Pro – lokaler PBKDF2/AES-GCM-Tresor – 17.12.2026
+
+- Der bisherige Klartext-Store-Key master150_chat_pro_v1 wird für neue Daten durch einen v2-Umschlag ersetzt: PBKDF2-SHA-256 (210.000 Iterationen), zufälliges 16-Byte-Salt, nicht exportierbarer AES-GCM-256-Schlüssel und neuer 12-Byte-IV je Schreibvorgang.
+- Die Passphrase wird nicht persistiert. Der Schlüssel und entschlüsselte Zustand leben nur in der entsperrten Sitzung. Sperren leert den In-Memory-Zustand und beendet Chat-Subscriptions; falsche Passphrase öffnet den Tresor nicht.
+- Vorhandene v1-Klartextdaten werden erst nach ausdrücklicher Passphrase-Bestätigung und erfolgreicher Read-back-Prüfung in place migriert. Ein fehlgeschlagener Schreibvorgang darf den Altbestand nicht als migriert markieren.
+- initial() gibt bei gesperrtem Tresor nur einen leeren Zustand zurück. Schreibvorgänge sind asynchron, verschlüsselt, serialisiert und gegen veraltete State-Revisionen geschützt.
+- Chromium-Regressionen prüfen: Erstaufbau, v2-Envelope ohne conversations-/Nachrichten-Klartextfelder, gesperrten API-Zugriff, falsche Passphrase, erneutes korrektes Entsperren, erhaltene Nachrichten nach Entsperren und Migration eines v1-Altbestands ohne Klartext in localStorage. Die bestehenden Failure-Injection-Tests für Speichern/Löschen bleiben bestehen.
+- **Keine Produktfreigabe:** lokale Verschlüsselung ist nicht Ende-zu-Ende. Serveradapter-Zustellung, Konto-/Geräteverwaltung, Wiederherstellungsschlüssel, E2E-Schlüsselaustausch und Dateiübertragung bleiben offen. Bestehende neun Release-Gates werden nicht automatisch geschlossen.
