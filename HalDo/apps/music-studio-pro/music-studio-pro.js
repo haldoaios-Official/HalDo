@@ -1,4 +1,4 @@
-/* HalDo Music Studio Pro — native v166 integration */
+/* HalDo Musik Studio Pro Max Professional — native HalDo shell integration */
 (function () {
   'use strict';
   var H = window.HalDo;
@@ -1063,5 +1063,5 @@
   }
   H.MusicStudio={__nativePro:true,open:open};
   H['music-studio']=H.MusicStudio;
-  console.info('HalDo Music Studio Pro: native module registered.');
+  console.info('HalDo Musik Studio Pro Max Professional: native module registered.');
 })();
