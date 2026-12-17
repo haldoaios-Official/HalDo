@@ -10824,67 +10824,188 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
   })();
 
   /* ------------------------------------------------------------
-     C. CHAT PRO – separater Messenger; standardmäßig lokal
+     C. CHAT PRO — canonical multi-window messenger
+     Local-first. Other-user delivery requires HalDoServices.chat.
      ------------------------------------------------------------ */
   H.ChatPro = (() => {
     const KEY='chat_pro_v1';
     const initial=()=>load(KEY,{conversations:[],aiConsent:false});
     const persist=s=>save(KEY,s);
-    const open=()=>{const id=uid('chatpro');openWindow('💬 HalDo Chat Pro',`<div id="${id}" class="hdx-root"></div>`,{w:1120,h:760});setTimeout(()=>mount(id),70);};
-    function mount(id){
+    const service=()=>window.HalDoServices&&window.HalDoServices.chat;
+    const open=(conversationId)=>{
+      const id=uid('chatpro');
+      openWindow('💬 HalDo Chat Pro','<div id="'+id+'" class="hdx-root"></div>',{w:1120,h:760});
+      setTimeout(()=>mount(id,conversationId||''),70);
+      return id;
+    };
+    function openConversationWindow(conversationId){return open(conversationId);}
+    function mount(id,requestedConversation){
       const root=document.getElementById(id);if(!root)return;
-      let active='',replyTo='';
+      let active=requestedConversation||'',replyTo='',pendingScene=null,unsubscribe=null;
+      function stopSubscription(){
+        if(typeof unsubscribe==='function'){try{unsubscribe();}catch(e){}}
+        unsubscribe=null;
+      }
+      function imageFor(photoId){
+        const lib=H.PersonalPhotoLibrary;
+        const photo=lib&&typeof lib.getAsset==='function'?lib.getAsset(photoId):null;
+        if(!photo||!/^assets\/avatars\/personal\/[A-Za-z0-9._-]+\.webp$/.test(String(photo.src||'')))return '';
+        return '<img src="'+esc(photo.src)+'" alt="'+esc(photo.alt||'HalDo persönliches Foto')+'" style="width:38px;height:38px;object-fit:cover;object-position:50% 24%;border-radius:50%;border:1px solid rgba(255,255,255,.55);vertical-align:middle;margin:2px" loading="lazy">';
+      }
+      function messageBody(m){
+        let scene='';
+        if(m.scene){
+          scene='<div class="hdx-card" data-chat-emoji style="margin:7px 0;padding:9px"><strong>🎭 '+esc(m.scene.name||'HalDo Emoji')+'</strong><div style="font-size:23px;margin:5px 0">'+
+            imageFor(m.scene.photoA)+imageFor(m.scene.photoB)+
+            '<span>'+esc(m.scene.symbols||'💗✨')+'</span></div><div class="hdx-muted">'+esc(m.scene.summary||'HalDo Emoji Szene')+'</div></div>';
+        }
+        return (m.text?'<div>'+esc(m.text)+'</div>':'')+scene+(m.file?'<div class="hdx-muted">📎 '+esc(m.file)+'</div>':'');
+      }
+      function subscribeConversation(conv){
+        stopSubscription();
+        const api=service();
+        if(!conv||typeof api?.subscribe!=='function')return;
+        try{
+          const close=api.subscribe(conv.remoteId||conv.id,function(incoming){
+            if(!incoming||typeof incoming!=='object'||!incoming.id)return;
+            const s=initial(),c=s.conversations.find(x=>x.id===conv.id);
+            if(!c)return;
+            c.messages=Array.isArray(c.messages)?c.messages:[];
+            if(c.messages.some(m=>m.id===incoming.id))return;
+            c.messages.push({id:String(incoming.id),text:String(incoming.text||'').slice(0,10000),
+              author:String(incoming.author||conv.title||'Kontakt').slice(0,100),mine:false,
+              at:Number(incoming.at)||Date.now(),scene:incoming.scene||null,deliveryStatus:'received'});
+            persist(s);render();
+          });
+          if(typeof close==='function')unsubscribe=close;
+        }catch(error){console.warn('[HalDo Chat] Subscription unavailable:',error);}
+      }
+      function chooseConversation(id){
+        active=id;replyTo='';pendingScene=null;
+        const s=initial(),conv=s.conversations.find(x=>x.id===id);
+        subscribeConversation(conv);render();
+      }
+      function exportConversation(){
+        const s=initial(),conv=s.conversations.find(x=>x.id===active);
+        if(!conv)return;
+        const lines=['HalDo Chat Pro · '+conv.title,'Typ: '+conv.type,''];
+        (conv.messages||[]).forEach(m=>{
+          lines.push(new Date(m.at||Date.now()).toLocaleString()+' · '+(m.mine?'Du':m.author||'Kontakt'));
+          if(m.text)lines.push(m.text);
+          if(m.scene)lines.push('🎭 '+(m.scene.summary||m.scene.name||'HalDo Emoji')+' '+(m.scene.symbols||''));
+          if(m.file)lines.push('Anhang: '+m.file);
+          lines.push('');
+        });
+        const text=lines.join('\n');
+        if(navigator.share){navigator.share({title:'HalDo Chat · '+conv.title,text}).catch(error=>{if(error&&error.name!=='AbortError')toast('Teilen fehlgeschlagen: '+error.message,'warning');});}
+        else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('Gesprächstext kopiert.','success')).catch(()=>toast('Gespräch konnte nicht kopiert werden.','warning'));}
+        else toast('Teilen ist in diesem Browser nicht verfügbar.','warning');
+      }
       const render=()=>{
-        const s=initial();if(!active&&s.conversations.length)active=s.conversations[0].id;
+        const s=initial();s.conversations=Array.isArray(s.conversations)?s.conversations:[];
+        if(!active&&s.conversations.length)active=s.conversations[0].id;
         const conv=s.conversations.find(c=>c.id===active);
-        const chatRows=s.conversations.map(c=>'<button class="hdx-chat-person '+(c.id===active?'active':'')+'" data-open-chat="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><div class="hdx-muted">'+(c.type==='group'?'Gruppe':c.type==='channel'?'Kanal':'Privat')+' · '+((c.messages||[]).length)+' Nachrichten</div></button>').join('');
-        const messageRows=conv?(conv.messages||[]).map(m=>'<article class="hdx-message '+(m.mine?'mine':'')+'"><div class="hdx-muted">'+(m.mine?'Du':esc(m.author||'Kontakt'))+' · '+new Date(m.at).toLocaleTimeString()+'</div><div>'+esc(m.text)+'</div>'+(m.file?'<div class="hdx-muted">📎 '+esc(m.file)+'</div>':'')+'<div class="hdx-row"><button class="hdx-btn" data-react="'+esc(m.id)+'">'+(m.reaction?'❤️ '+esc(m.reaction):'♡')+'</button><button class="hdx-btn" data-reply="'+esc(m.id)+'">↩ Antworten</button>'+(m.mine?'<button class="hdx-btn danger" data-delete-msg="'+esc(m.id)+'">Löschen</button>':'')+'</div></article>').join(''):'';
+        const chatRows=s.conversations.map(c=>'<div class="hdx-row" style="gap:4px;margin:0 0 4px"><button class="hdx-chat-person '+(c.id===active?'active':'')+'" style="flex:1;min-width:0;margin:0" data-open-chat="'+esc(c.id)+'"><strong>'+esc(c.title)+'</strong><div class="hdx-muted">'+(c.type==='group'?'Gruppe':c.type==='channel'?'Kanal':'Privat')+' · '+((c.messages||[]).length)+' Nachrichten</div></button><button class="hdx-btn" data-popout="'+esc(c.id)+'" title="In eigenem Fenster öffnen" aria-label="Gespräch '+esc(c.title)+' in eigenem Fenster öffnen">↗</button></div>').join('');
+        const messageRows=conv?(conv.messages||[]).map(m=>{
+          const delivery=m.deliveryStatus==='accepted'?'· Server angenommen':m.deliveryStatus==='received'?'· empfangen':m.deliveryStatus==='failed'?'· Zustellung fehlgeschlagen':'· nur lokal';
+          return '<article class="hdx-message '+(m.mine?'mine':'')+'"><div class="hdx-muted">'+(m.mine?'Du':esc(m.author||'Kontakt'))+' · '+new Date(m.at||Date.now()).toLocaleTimeString()+' '+delivery+'</div>'+messageBody(m)+
+            '<div class="hdx-row"><button class="hdx-btn" data-react="'+esc(m.id)+'">'+(m.reaction?'❤️ '+esc(m.reaction):'♡')+'</button><button class="hdx-btn" data-reply="'+esc(m.id)+'">↩ Antworten</button>'+
+            (m.mine?'<button class="hdx-btn danger" data-delete-msg="'+esc(m.id)+'">Löschen</button>':'')+'</div></article>';
+        }).join(''):'';
         const kind=conv?(conv.type==='group'?'Gruppe':conv.type==='channel'?'Kanal':'Privater Chat'):'';
         const activeConversation=conv
-          ? '<header class="hdx-chat-conversation-head"><div class="hdx-chat-conversation-copy"><strong class="hdx-chat-title">'+esc(conv.title)+'</strong><span class="hdx-muted">'+kind+'</span></div><span class="hdx-chat-count">'+(conv.messages||[]).length+' Nachrichten</span></header><div class="hdx-messages">'+(messageRows||'<div class="hdx-empty">Schreibe die erste Nachricht.</div>')+'</div><div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="Nachricht schreiben …"><label class="hdx-btn hdx-chat-attach" title="Datei anhängen">📎<input type="file" data-chat-file hidden></label><button class="hdx-btn primary" data-action="send-chat" aria-label="Nachricht senden">➤</button></div>'
-          : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung.</p></div>';
-        const serviceReady=!!window.HalDoServices?.chat;
+          ? '<header class="hdx-chat-conversation-head"><div class="hdx-chat-conversation-copy"><strong class="hdx-chat-title">'+esc(conv.title)+'</strong><span class="hdx-muted">'+kind+'</span></div><div class="hdx-row"><span class="hdx-chat-count">'+(conv.messages||[]).length+' Nachrichten</span><button class="hdx-btn" data-action="popout-chat" title="Dieses Gespräch in einem eigenen Fenster öffnen">↗ Fenster</button><button class="hdx-btn" data-action="export-chat" title="Gespräch teilen oder exportieren">⬇ Teilen</button></div></header>'+
+            '<div class="hdx-messages">'+(messageRows||'<div class="hdx-empty">Schreibe die erste Nachricht.</div>')+'</div>'+
+            '<div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="'+(replyTo?'Antwort auf Nachricht …':'Nachricht schreiben …')+'"><button class="hdx-btn" type="button" data-action="open-emoji" title="HalDo Emoji auswählen">🎭 Emoji</button><label class="hdx-btn hdx-chat-attach" title="Datei anhängen">📎<input type="file" data-chat-file hidden></label><button class="hdx-btn primary" data-action="send-chat" aria-label="Nachricht senden">➤</button><div class="hdx-muted" data-chat-compose-status>'+(pendingScene?'HalDo Emoji ausgewählt · '+esc(pendingScene.name||'Motiv'):'')+'</div></div>'+
+            (pendingScene?'<div class="hdx-card" data-pending-emoji>🎭 '+esc(pendingScene.summary||pendingScene.name||'HalDo Emoji')+' '+esc(pendingScene.symbols||'')+' <button class="hdx-btn" data-action="remove-emoji">Entfernen</button></div>':'')
+          : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung. Jedes Gespräch lässt sich in einem eigenen Fenster öffnen.</p></div>';
+        const api=service(),serviceReady=typeof api?.send==='function';
         root.innerHTML='<div class="hdx-root hdx-chat-shell">'+
           '<aside class="hdx-chat-rail hdx-chat-nav" data-chat-area="navigation" aria-label="Unterhaltungen">'+
             '<div class="hdx-chat-rail-head"><div><strong>Unterhaltungen</strong><span>Privat · Gruppen · Kanäle</span></div><button class="hdx-btn primary" data-action="new-chat" aria-label="Neue Unterhaltung">＋ Neu</button></div>'+
-            '<div class="hdx-chat-list">'+(chatRows||'<div class="hdx-empty">Noch keine Chats vorhanden.</div>')+'</div>'+
-          '</aside>'+
+            '<input class="hdx-field" data-chat-search placeholder="Chats suchen …" aria-label="Unterhaltungen suchen">'+
+            '<div class="hdx-chat-list">'+(chatRows||'<div class="hdx-empty">Noch keine Chats vorhanden.</div>')+'</div></aside>'+
           '<section class="hdx-chat-body hdx-chat-center" data-chat-area="conversation" aria-label="Aktive Unterhaltung">'+activeConversation+'</section>'+
           '<aside class="hdx-chat-rail hdx-chat-context" data-chat-area="context" aria-label="Chatstatus und Datenschutz">'+
-            '<div class="hdx-chat-brand"><div class="hdx-chat-brand-icon">💬</div><div><strong>HalDo Chat Pro</strong><span>Kommunikation</span></div><span class="hdx-status '+(serviceReady?'ok':'')+'">'+(serviceReady?'Server verbunden':'Nur lokal')+'</span></div>'+
-            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle in einem gemeinsamen Arbeitsbereich.</p></section>'+
+            '<div class="hdx-chat-brand"><div class="hdx-chat-brand-icon">💬</div><div><strong>HalDo Chat Pro</strong><span>Kommunikation</span></div><span class="hdx-status '+(serviceReady?'ok':'')+'">'+(serviceReady?'Chat-Dienst verbunden':'Nur lokal · Server fehlt')+'</span></div>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle. Gespräche lassen sich separat in mehreren Fenstern öffnen.</p></section>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">HALDO EMOJI PRO MAX</div><strong>Eigene Szenen statt Standard-Emoji</strong><p>Gedankenblasen, persönliche HalDo-Fotos, Umarmung, Kuscheln, gemeinsames Essen und Trinken.</p><button class="hdx-btn" data-action="open-emoji">🎭 Emoji Studio öffnen</button></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">KI-FREIGABE</div><label class="hdx-chat-consent"><input type="checkbox" data-ai-consent '+(s.aiConsent?'checked':'')+'><span><strong>HalDo AI darf ausgewählte Chatnachrichten sehen</strong><small>Standardmäßig aus. Private Nachrichten werden nicht automatisch freigegeben.</small></span></label></section>'+
-            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Nachrichten werden lokal gespeichert. Eine Zustellung an andere Nutzer ist nur mit einem verbundenen Chat-Server möglich.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Dienstadapter erkannt':'Lokaler Modus aktiv')+'</span></section>'+
-          '</aside>'+
-        '</div>';
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Ohne Server bleiben Nachrichten auf diesem Browser. Ein verbundener Dienst übernimmt die Zustellung; Serverannahme ist keine Lesebestätigung.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Sendeadapter erkannt':'Lokaler Modus aktiv · nicht an andere Nutzer zugestellt')+'</span></section>'+
+          '</aside></div>';
+        const search=root.querySelector('[data-chat-search]');
+        if(search)search.addEventListener('input',()=>{
+          const value=search.value.toLocaleLowerCase();
+          root.querySelectorAll('[data-open-chat]').forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase().includes(value);});
+        });
       };
       root.addEventListener('click',async e=>{
         const b=e.target.closest('button');if(!b)return;
         const s=initial();
-        if(b.dataset.openChat){active=b.dataset.openChat;render();return;}
+        if(b.dataset.openChat){chooseConversation(b.dataset.openChat);return;}
+        if(b.dataset.popout){openConversationWindow(b.dataset.popout);return;}
         if(b.dataset.action==='new-chat'){
           const title=prompt('Name oder Kontakt für den neuen Chat:');if(!title?.trim())return;
           const type=(prompt('Typ eingeben: privat, gruppe oder kanal','privat')||'privat').toLowerCase();
           const norm=type==='gruppe'?'group':type==='kanal'?'channel':'direct';
-          const conv={id:uid('conv'),title:title.trim(),type:norm,messages:[],createdAt:Date.now()};s.conversations.unshift(conv);persist(s);active=conv.id;render();return;
+          const conv={id:uid('conv'),title:title.trim(),type:norm,messages:[],createdAt:Date.now()};
+          s.conversations.unshift(conv);persist(s);active=conv.id;subscribeConversation(conv);render();return;
         }
+        if(b.dataset.action==='popout-chat'){if(active)openConversationWindow(active);return;}
+        if(b.dataset.action==='export-chat'){exportConversation();return;}
+        if(b.dataset.action==='open-emoji'){
+          if(!H.EmojiPro||typeof H.EmojiPro.openForChat!=='function'){toast('HalDo Emoji Pro Max ist noch nicht geladen.','warning');return;}
+          H.EmojiPro.openForChat(function(scene){if(!scene)return;pendingScene=scene;render();});
+          return;
+        }
+        if(b.dataset.action==='remove-emoji'){pendingScene=null;render();return;}
         if(b.dataset.action==='send-chat'){
           if(!active){toast('Bitte zuerst einen Chat erstellen.','warning');return;}
-          const input=root.querySelector('[data-chat-input]'), text=input?.value.trim();if(!text)return;
-          const file=root.querySelector('[data-chat-file]')?.files?.[0];const c=s.conversations.find(x=>x.id===active);const msg={id:uid('msg'),text,author:'Du',mine:true,at:Date.now(),file:file?.name||'',replyTo};c.messages.push(msg);replyTo='';persist(s);
-          const adapter=window.HalDoServices?.chat;
-          if(typeof adapter?.send==='function'){try{await adapter.send({conversationId:c.id,message:msg});}catch(err){toast('Server-Sync fehlgeschlagen; lokal gespeichert.','warning');}}
-          render();return;
+          const input=root.querySelector('[data-chat-input]'),text=input?.value.trim()||'';
+          const file=root.querySelector('[data-chat-file]')?.files?.[0];
+          if(!text&&!pendingScene&&!file)return;
+          const conv=s.conversations.find(x=>x.id===active);if(!conv)return;
+          const msg={id:uid('msg'),text:text,author:'Du',mine:true,at:Date.now(),file:file?.name||'',scene:pendingScene||null,replyTo:replyTo||'',deliveryStatus:'local'};
+          conv.messages=Array.isArray(conv.messages)?conv.messages:[];
+          conv.messages.push(msg);replyTo='';pendingScene=null;persist(s);render();
+          const api=service();
+          if(typeof api?.send==='function'){
+            try{
+              const response=await api.send({conversationId:conv.remoteId||conv.id,message:msg});
+              const current=initial(),currentConv=current.conversations.find(x=>x.id===conv.id),currentMsg=currentConv&&currentConv.messages.find(x=>x.id===msg.id);
+              if(currentMsg){currentMsg.deliveryStatus=response&&response.accepted===false?'failed':'accepted';persist(current);}
+              render();
+              if(response&&response.accepted===false)toast('Der Chat-Dienst hat die Nachricht nicht angenommen.','warning');
+            }catch(err){
+              const current=initial(),currentConv=current.conversations.find(x=>x.id===conv.id),currentMsg=currentConv&&currentConv.messages.find(x=>x.id===msg.id);
+              if(currentMsg){currentMsg.deliveryStatus='failed';persist(current);}
+              render();toast('Server-Sync fehlgeschlagen; Nachricht bleibt lokal gespeichert.','warning');
+            }
+          }
+          return;
         }
-        if(b.dataset.react){const c=s.conversations.find(x=>x.id===active);const m=c?.messages.find(x=>x.id===b.dataset.react);if(m){m.reaction=m.reaction?'':'❤️';persist(s);render();}return;}
+        if(b.dataset.react){const current=initial(),conv=current.conversations.find(x=>x.id===active),m=conv&&conv.messages.find(x=>x.id===b.dataset.react);if(m){m.reaction=m.reaction?'':'❤️';persist(current);render();}return;}
         if(b.dataset.reply){replyTo=b.dataset.reply;const input=root.querySelector('[data-chat-input]');if(input){input.placeholder='Antwort auf Nachricht …';input.focus();}return;}
-        if(b.dataset.deleteMsg){const c=s.conversations.find(x=>x.id===active);if(c){c.messages=c.messages.filter(m=>m.id!==b.dataset.deleteMsg);persist(s);render();}return;}
+        if(b.dataset.deleteMsg){const current=initial(),conv=current.conversations.find(x=>x.id===active);if(conv){conv.messages=conv.messages.filter(m=>m.id!==b.dataset.deleteMsg);persist(current);render();}return;}
       });
-      root.addEventListener('change',e=>{if(e.target.matches('[data-ai-consent]')){const s=initial();s.aiConsent=e.target.checked;persist(s);toast(s.aiConsent?'Freigabe für künftige, ausdrücklich ausgewählte Chat-Kontexte aktiviert.':'AI-Zugriff auf private Chats ausgeschaltet.','info');}});
+      root.addEventListener('change',e=>{
+        if(e.target.matches('[data-ai-consent]')){
+          const current=initial();current.aiConsent=e.target.checked;persist(current);
+          toast(current.aiConsent?'Freigabe für künftige, ausdrücklich ausgewählte Chat-Kontexte aktiviert.':'AI-Zugriff auf private Chats ausgeschaltet.','info');
+        }
+      });
       root.addEventListener('keydown',e=>{if(e.target.matches('[data-chat-input]')&&e.key==='Enter'){e.preventDefault();root.querySelector('[data-action="send-chat"]')?.click();}});
+      const refresh=()=>render();
+      window.addEventListener('haldo:chat-pro-updated',refresh);
+      const observer=typeof MutationObserver==='function'?new MutationObserver(()=>{
+        if(!root.isConnected){stopSubscription();window.removeEventListener('haldo:chat-pro-updated',refresh);observer.disconnect();}
+      }):null;
+      if(observer)observer.observe(document.body,{childList:true,subtree:true});
+      const initialState=initial(),first=initialState.conversations.find(x=>x.id===active);
+      if(first)subscribeConversation(first);
       render();
     }
-    return {open,all:initial};
+    return {open,openConversationWindow,all:initial};
   })();
 
   /* ------------------------------------------------------------
