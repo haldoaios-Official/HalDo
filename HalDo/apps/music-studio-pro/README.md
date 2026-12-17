@@ -67,3 +67,24 @@ Der Adapter erhält die Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform,
 
 **Wichtig:** Im Arbeitsstand ist noch kein produktiver Lyrics-/Audio-Provider verbunden. ACE-Step 1.5 bleibt ein zu prüfender selbst betriebener Modellkandidat. Ein Testadapter in Chromium ist ausschließlich ein deterministischer Prüfdienst und kein echter KI-Provider. Kurmancî, Soranî, Badînî, Goranî/Hawramî und weitere Zielsprachen gelten erst nach echten Hör- und Muttersprachprüfungen als unterstützt.
 
+## Song Studio – UI und Adaptervertrag (Arbeitsstand 17.12.2026)
+
+Im Integrationszweig `feat/haldo-chat-emoji-pro-max-20261217` wird die vorhandene DAW um den Tab **„Song erstellen“** ergänzt. Der Entwurf gehört zum bestehenden Projekt `music_studio_pro_v1` und wird gemeinsam mit diesem gespeichert.
+
+- Songidee und eigener Liedtext (editierbar, bis 30.000 Zeichen).
+- Auswahl für Deutsch, Englisch, Kurmancî, Soranî, Badînî, Goranî/Hawramî, Hebräisch, Arabisch, Französisch, Türkisch, Spanisch und Italienisch.
+- Genre, Stimmung, weibliche/männliche Stimme, Duett, Chor oder Instrumental sowie Instrumentenauswahl (u. a. Tembûr, Daf und Duduk).
+- HalDo-Porträt aus `PersonalPhotoLibrary.getForApp('music-studio')` als lokale Künstlerdarstellung.
+- Ohne Adapter sind beide KI-Schaltflächen deaktiviert. Es wird keine lokale Song- oder KI-Simulation als echte Generierung ausgegeben.
+
+### Sicherer Backend-Vertrag
+
+Die öffentliche GitHub-Pages-App enthält keine Zugangsschlüssel. Ein vertrauenswürdiger, separat bereitgestellter Dienst kann `window.HalDoServices.music` bereitstellen:
+
+- `generateLyrics(payload)` → Liedtext als String oder `{ lyrics: string }`.
+- `generateSong(payload)` → `{ audioBlob: Blob, fileName?: string }` oder `{ audioUrl: string, mimeType?: string }`. Eine URL muss denselben Origin wie HalDo verwenden.
+
+Der Adapter erhält die Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform, Dauer, Tempo und Instrumente. Generiertes Audio wird durch dieselbe geprüfte Import-/Decode-Strecke wie normale Audiodateien verarbeitet und – wenn alle Prüfungen erfolgreich sind – als lokales Audio-Asset gespeichert und in das Arrangement eingefügt. Es gelten weiterhin die Importgrenzen von 20 MB, 180 Sekunden und maximal 64 Audio-Clips. Die URL-Variante wird ausschließlich same-origin geladen.
+
+**Wichtig:** Im Arbeitsstand ist noch kein produktiver Lyrics-/Audio-Provider verbunden. ACE-Step 1.5 bleibt ein zu prüfender selbst betriebener Modellkandidat. Ein Testadapter in Chromium ist ausschließlich ein deterministischer Prüfdienst und kein echter KI-Provider. Kurmancî, Soranî, Badînî, Goranî/Hawramî und weitere Zielsprachen gelten erst nach echten Hör- und Muttersprachprüfungen als unterstützt.
+
