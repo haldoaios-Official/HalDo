@@ -32,6 +32,8 @@ Die eigenständige App ist in Kategorie K registriert. Sie kann:
 - Getränke, Hintergründe und Motivnamen auswählen; inklusive Tee, Kaffee, Wasser, Saft, Wein, Bier, Sekt, Cocktail und allgemeinem alkoholischem Getränk;
 - freigegebene HalDo-Porträts als Figuren verwenden;
 - Motive lokal speichern und SVG-/PNG-Sticker exportieren;
+
+**Speichergrenze:** Gespeicherte Szenen und Gedankenblasen liegen derzeit unverschlüsselt in `localStorage`. Keine vertraulichen persönlichen Angaben in Szenen speichern. Die persönlichen Porträtdateien sind öffentliche statische Website-Assets; siehe Abschnitt „Persönliche Bilder und Datenschutz“.
 - ein Motiv direkt in das offene Chatfenster übernehmen.
 - PNG-Sticker mit eingebetteten Foto-Bytes erstellen und anschließend als Bilddatei in anderen Apps teilen. Das native Teilen-Menü übergibt die Szenenbeschreibung; der PNG-Export bleibt ein eigener Schritt.
 - Die Gedankenblase bleibt in der Emoji-Vorschau, im ausstehenden Chat-Sticker und in der gesendeten Nachricht sichtbar.
