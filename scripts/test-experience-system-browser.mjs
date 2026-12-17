@@ -998,16 +998,22 @@ try{
   assert.equal(await secondChatShell.locator('[data-chat-emoji] [data-emoji-thought]').count(),1,
     'The sent emoji message must preserve the thought bubble, not only the caption.');
   const sharedEmojiState=await page.evaluate(()=>{
-    const state=window.HalDo.Store.get('master150_chat_pro_v1');
+    // Chat Pro now exposes decrypted state only through its in-memory API.
+    // The persistent H.Store record is an opaque authenticated ciphertext envelope.
+    const state=window.HalDo.ChatPro.all();
     const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
     const message=conversation.messages[conversation.messages.length-1];
-    return {scene:message.scene,deliveryStatus:message.deliveryStatus,text:message.text};
+    const envelope=window.HalDo.Store.get('master150_chat_pro_v1');
+    return {scene:message.scene,deliveryStatus:message.deliveryStatus,text:message.text,
+      storedVersion:envelope&&envelope.v,storedHasPlaintext:!!(envelope&&Object.prototype.hasOwnProperty.call(envelope,'conversations'))};
   });
   assert.equal(sharedEmojiState.scene.photoA,'portrait');
   assert.equal(sharedEmojiState.scene.photoB,'side-profile');
   assert.equal(sharedEmojiState.deliveryStatus,'local',
     'Without a real chat backend, the emoji message must remain explicitly local and not be reported as delivered.');
   assert.equal(sharedEmojiState.text,'Ich denke an dich 💙');
+  assert.equal(sharedEmojiState.storedVersion,2,'Emoji message state must be stored in the encrypted v2 Chat Pro envelope.');
+  assert.equal(sharedEmojiState.storedHasPlaintext,false,'The persistent chat store must not expose decrypted conversation objects.');
   pass('Emoji Pro Max verwendet zwei echte HalDo-Porträts, speichert einen portablen Sticker mit eingebetteten Fotos und übernimmt ihn mit Gedankenblase als lokale Chatnachricht.');
 
   // A second sequence in the reverse order catches UI controls that silently

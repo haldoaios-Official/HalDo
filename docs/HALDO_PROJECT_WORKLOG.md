@@ -214,3 +214,6 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **CI-Nachbesserung des Chat-Tresors:** Der erste Experience-Chromium-Lauf stoppte im absichtlich injizierten Speicherfehlerfall an einer zu engen Textassertion: Die Oberfläche meldete „Nicht verschlüsselt gespeichert“, während der Regressionstest die allgemeinere Formulierung „Nicht gespeichert“ verlangte. Die Meldung wird nun explizit mit „Nicht gespeichert“ beginnen; das Fehlerverhalten und die Daten-Rollback-Prüfung bleiben unverändert. Zugleich wurden die älteren Datenschutzabschnitte dieses Dokuments auf den neuen v2-Verschlüsselungsstand und den noch offenen v1-Migrationszustand aktualisiert. Der neue Commit benötigt einen vollständigen frischen CI-Lauf.
+
+
+- **CI-Anpassung nach Tresor-Einführung:** Der Emoji-Browsernachweis las eine gespeicherte Nachricht noch direkt über H.Store aus dem alten Klartextschema. Das widerspricht dem neuen Tresorvertrag. Der Test liest den entschlüsselten Inhalt jetzt ausschließlich über ChatPro.all() und prüft parallel, dass H.Store nur den v2-Ciphertext-Umschlag ohne conversations-Klartextfeld enthält. Der Produktionscode wurde für diese Korrektur nicht verändert; ein neuer Experience-Lauf ist erforderlich.
