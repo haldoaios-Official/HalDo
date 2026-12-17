@@ -220,3 +220,6 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 
 
 - **Test-Runner-Integration nach Chat-Tresor:** Der dynamische Formular-Accessibility-Test und der echte NVDA-Sprachtest starteten Chat Pro noch über den alten sofort sichtbaren „Neue Unterhaltung“-Button. Seit dem lokalen Tresor ist davor die Passphrase-Gate-Seite sichtbar. Beide Test-Launcher schließen jetzt im isolierten Browserprofil den regulären Setup-/Migrations-/Unlock-Schritt ab; der NVDA-Test liest zusätzlich den zugänglichen Namen des Tresor-Passphrase-Feldes über den echten Speech Viewer, bevor er den Test-Tresor öffnet. Keine Produkt-Sicherheitsprüfung wird übersprungen. Der nächste CI-Lauf muss beide Korrekturen bestätigen.
+
+
+- **Wiederverwendung des Chat-Tresors in Accessibility-Läufen:** Der dynamische Formular-Test startet Chat Pro mehrfach in derselben Browserseite (Desktop-Formularprüfung und späteres 390px-Mobile-Layout). Nach dem ersten Setup bleibt der Tresor im Arbeitsspeicher entsperrt; spätere Fenster zeigen deshalb direkt die Navigation statt erneut die Passphrase-Gate-Seite. Der Launcher unterscheidet jetzt explizit: Gate sichtbar → Testpassphrase verarbeiten; Navigation bereits aktiv → bestehenden entsperrten Tresor wiederverwenden. So wartet der zweite mobile Lauf nicht auf ein absichtlich nicht gerendertes Gate.

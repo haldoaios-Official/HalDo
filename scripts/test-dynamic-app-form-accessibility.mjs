@@ -60,20 +60,27 @@ async function launch(page,appId,selector){
   }
   if(appId==='chat-pro'){
     const gate=page.locator('[data-chat-vault-gate]').first();
-    await gate.waitFor({state:'visible',timeout:10000});
-    const mode=await gate.getAttribute('data-chat-vault-mode');
-    const passphrase='HalDo-Accessibility-Test-2026!';
-    if(mode==='setup'||mode==='migrate'){
-      await gate.locator('[data-chat-vault-pass]').fill(passphrase);
-      await gate.locator('[data-chat-vault-confirm]').fill(passphrase);
-      await gate.locator('[data-action="'+(mode==='migrate'?'migrate-chat-vault':'create-chat-vault')+'"]').click();
-    }else if(mode==='unlock'){
-      await gate.locator('[data-chat-vault-pass]').fill(passphrase);
-      await gate.locator('[data-action="unlock-chat-vault"]').click();
-    }else{
-      throw new Error('Chat Pro vault is in an invalid test state: '+mode);
+    const navigation=page.locator('[data-chat-area="navigation"]').first();
+    await page.waitForFunction(()=>!!document.querySelector('[data-chat-vault-gate]')||
+      !!document.querySelector('[data-chat-area="navigation"]'),null,{timeout:10000});
+    if(await gate.isVisible().catch(()=>false)){
+      const mode=await gate.getAttribute('data-chat-vault-mode');
+      const passphrase='HalDo-Accessibility-Test-2026!';
+      if(mode==='setup'||mode==='migrate'){
+        await gate.locator('[data-chat-vault-pass]').fill(passphrase);
+        await gate.locator('[data-chat-vault-confirm]').fill(passphrase);
+        await gate.locator('[data-action="'+(mode==='migrate'?'migrate-chat-vault':'create-chat-vault')+'"]').click();
+      }else if(mode==='unlock'){
+        await gate.locator('[data-chat-vault-pass]').fill(passphrase);
+        await gate.locator('[data-action="unlock-chat-vault"]').click();
+      }else{
+        throw new Error('Chat Pro vault is in an invalid test state: '+mode);
+      }
     }
-    await page.locator('[data-chat-area="navigation"]').waitFor({state:'visible',timeout:15000});
+    // A previous Chat Pro test in this same browser page may already have unlocked
+    // the in-memory vault. In that case the new window must reuse it without waiting
+    // for a gate which is intentionally not rendered.
+    await navigation.waitFor({state:'visible',timeout:15000});
   }
   const target=page.locator(selector).first();
   await target.waitFor({state:'visible',timeout:15000});
