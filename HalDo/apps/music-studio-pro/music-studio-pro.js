@@ -884,7 +884,9 @@
         return {
           prompt:draft.prompt,lyrics:draft.lyrics,language:draft.language,genre:draft.genre,
           mood:draft.mood,voice:draft.voice,duration:draft.duration,
-          bpm:draft.bpm,instruments:draft.instruments.slice(),
+          bpm:draft.bpm,durationSeconds:draft.duration,
+          instrumental:draft.voice==='instrumental',
+          instruments:draft.instruments.slice(),audioFormat:'mp3',
           projectName:state.projectName,format:'audio'
         };
       }
@@ -927,7 +929,7 @@
             if(!response.ok)throw new Error('Generierte Audiodatei konnte nicht geladen werden ('+response.status+').');
             blob=await response.blob();
           }
-          if(blob instanceof ArrayBuffer)blob=new Blob([blob],{type:result.mimeType||'audio/wav'});
+          if(blob instanceof ArrayBuffer||ArrayBuffer.isView(blob))blob=new Blob([blob],{type:result.mimeType||'audio/wav'});
           if(!(blob instanceof Blob))throw new Error('Der Musikdienst muss audioBlob/audio oder eine gleich-origin audioUrl zurückgeben.');
           var mime=blob.type||result.mimeType||'';
           if(!String(mime).toLowerCase().startsWith('audio/'))throw new Error('Der Musikdienst hat kein Audio-MIME-Format zurückgegeben.');
