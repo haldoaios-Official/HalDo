@@ -16,6 +16,7 @@ const workflow = read('.github/workflows/validate-app-inventory-audit.yml');
 const arztbuchWorkflow = read('.github/workflows/validate-arztbuch-vault.yml');
 // Anatomy browser suites are centrally executed by the dedicated Anatomy workflow.
 const anatomyWorkflow = read('.github/workflows/test-anatomy-app-browser.yml');
+const mediaWorkflow = read('.github/workflows/validate-media-studios.yml');
 const auditDoc = read('docs/HALDO_APP_INVENTORY_AUDIT.md');
 const gateDoc = read('docs/HALDO_APP_ACCEPTANCE_GATE.md');
 
@@ -151,7 +152,8 @@ for (const record of evidence) {
     const isAnatomyBrowserSuite = suite.testFile === 'scripts/test-anatomy-app-browser.mjs' ||
       suite.testFile === 'scripts/test-anatomy-skeleton-browser.mjs';
     const suiteWorkflow = isAnatomyBrowserSuite ? anatomyWorkflow :
-      suite.workflowFile === '.github/workflows/validate-arztbuch-vault.yml' ? arztbuchWorkflow : workflow;
+      suite.workflowFile === '.github/workflows/validate-arztbuch-vault.yml' ? arztbuchWorkflow :
+      suite.workflowFile === '.github/workflows/validate-media-studios.yml' ? mediaWorkflow : workflow;
     assert.ok(suiteWorkflow.includes('node ' + suite.testFile),
       'CI workflow ' + suite.workflowFile + ' does not run ' + suite.testFile);
     assert.equal(suite.passedChecks, suite.totalChecks);
