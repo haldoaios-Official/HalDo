@@ -1138,3 +1138,7 @@ Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-
 P0 Datenmodell/Threat Model; P1 Registrierung/Login/Sessions/CSRF/Recovery/MFA; P2 Tenant-/Objektisolation; P3 verschlüsselter Secret-Vault und API-Tokens; P4 SDK/Account-/Privacy-Center; P5 AI/Jarvis/Voice-Referenz-App; P6 A–Z-Migration; P7 Security Review und bewusster Release.
 
 Der verbindliche Masterplan liegt in docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Keine dieser Backend-Funktionen ist durch die reine Planung bereits verfügbar.
+
+### Private HalDo Identity Library – Schemaentwurf 17.12.2026
+Der gemeinsame Account-/Provider-Entwurf enthält nun `identity_profiles` und `voice_profiles`. Originalbilder und gerenderte Varianten werden getrennt vom öffentlichen Website-Assetbestand einem Benutzer/Mandanten zugeordnet. Die Profiltypen decken menschliches Porträt, Android, Cyborg, Roboter, Hologramm, Golden Angel sowie 2D-/3D-Avatar ab. Voice-Profile unterscheiden Sprechen, Gesang, Dubbing und Live-Assistent. Cross-Owner-Medien-/Provider-Referenzen, doppelte Standardprofile und fehlende Consent-Verknüpfungen werden durch die SQLite-Schema-Prüfung abgewiesen. Die Laufzeit (private Uploads, Verifizierung, Generierung, Sync und Provider-Anbindung) bleibt offen.
+
