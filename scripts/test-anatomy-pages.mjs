@@ -187,22 +187,22 @@ try{
 
   // Open the distinct Anatomy overview, which contains the Farbige Anatomie card.
   await page.evaluate(()=>window.HalDo.Anatomy3D.open('overview'));
-  const arztbuchRoot=page.locator('.hdx-anatomy-host').last();
-  await arztbuchRoot.waitFor({state:'visible',timeout:15000});
-  const overviewTab=arztbuchRoot.locator('.hdx-tab[data-arzt-tab="overview"]');
+  const anatomyRoot=page.locator('.hdx-anatomy-host').last();
+  await anatomyRoot.waitFor({state:'visible',timeout:15000});
+  const overviewTab=anatomyRoot.locator('.hdx-tab[data-arzt-tab="overview"]');
   await overviewTab.waitFor({state:'visible',timeout:10000});
-  const colorfulCard=arztbuchRoot.locator('.hdx-card').filter({hasText:'Farbige Anatomie'}).first();
+  const colorfulCard=anatomyRoot.locator('.hdx-card').filter({hasText:'Farbige Anatomie'}).first();
   await colorfulCard.waitFor({state:'visible',timeout:10000});
   const colorfulCardText=await colorfulCard.innerText();
   assert.match(colorfulCardText,/Persönliches 2D-Porträt/);
   assert.match(colorfulCardText,/getrennten Körper- und Human-Atlas-Quelllayern/);
-  const colorfulLaunch=arztbuchRoot.locator('button.hdx-btn[data-arzt-tab="anatomy"]');
+  const colorfulLaunch=anatomyRoot.locator('button.hdx-btn[data-arzt-tab="anatomy"]');
   assert.match(await colorfulLaunch.innerText(),/Farbige Anatomie öffnen/);
   await colorfulLaunch.click();
-  const colorfulTab=arztbuchRoot.locator('.hdx-tab[data-arzt-tab="anatomy"]');
+  const colorfulTab=anatomyRoot.locator('.hdx-tab[data-arzt-tab="anatomy"]');
   assert.match(await colorfulTab.innerText(),/Farbige Anatomie/);
-  await arztbuchRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
-  assert.equal(await arztbuchRoot.evaluate(node=>node.dataset.haldoAnatomyMode),'human-atlas');
+  await anatomyRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await anatomyRoot.evaluate(node=>node.dataset.haldoAnatomyMode),'human-atlas');
   assert.deepEqual(failedCriticalRequests,[]);
   assert.deepEqual(pageErrors,[]);
 
