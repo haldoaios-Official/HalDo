@@ -406,12 +406,12 @@
       }
     }
     async function exportPng() {
-      var out = payload(), svg, blob;
+      var out = payload(), url = null;
       try {
-        svg = await createPortableSvg(out);
-        blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
-      var url = URL.createObjectURL(blob), image = new Image();
-      try {
+        var svg = await createPortableSvg(out);
+        var blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
+        url = URL.createObjectURL(blob);
+        var image = new Image();
         await new Promise(function (resolve, reject) {
           image.onload = resolve; image.onerror = reject; image.src = url;
         });
@@ -424,11 +424,11 @@
           canvas.toBlob(function (value) { if (value) resolve(value); else reject(new Error('PNG konnte nicht erstellt werden.')); }, 'image/png');
         });
         download('haldo-emoji-'+out.id+'.png', png);
-        paint('PNG-Sticker exportiert.');
+        paint('PNG-Sticker mit eingebetteten HalDo-Porträts exportiert.');
       } catch (error) {
         paint('PNG-Export fehlgeschlagen: '+String(error && error.message || error));
       } finally {
-        URL.revokeObjectURL(url);
+        if (url) URL.revokeObjectURL(url);
       }
     }
     async function shareCurrent() {
