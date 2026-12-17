@@ -843,3 +843,6 @@ Ausführlicher Vertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Aktuel
 ### Branch-Fortschritt 17.12.2026 – D1-Identitäts-/Provider-Schema
 Der Feature-Branch `feat/haldo-account-api-platform-20261217` enthält die erste D1-/SQLite-kompatible Entwurfsmigration `migrations/0001_identity_sessions.sql` plus `scripts/test-identity-schema.py`. Der Entwurf umfasst Accounts, Tenants/Memberships, Sessions/CSRF-Hash, Passkeys/Challenges, Consents, BYOK-Ciphertext mit Envelope-Metadaten, Operator-Secret-Referenzen, Hash-only HalDo-API-Tokens, private Media-Metadaten, Usage und Audit. Der Worker-CI-Vertrag testet das Schema. Die Migration bleibt unapplied, Wrangler hat keine D1-Bindung und kein Auth-/Provider-Endpunkt wird dadurch live.
 
+### Persönliche Identity-/Voice-Profile – Schemafortschritt 17.12.2026
+Die Entwurfsmigration enthält jetzt `identity_profiles` für persönliche Porträts und Android-/Cyborg-/Roboter-/Hologramm-/Golden-Angel-/2D-/3D-Varianten sowie `voice_profiles` für getrennte Sprach-, Gesangs-, Dubbing- und Live-Assistant-Profile. Private Medien, Nutzer-Einwilligungen und optionale Provider-Verbindungen sind über Composite Foreign Keys an denselben User-/Tenant-Besitzer gebunden. Profilfreigaben benötigen eine gesonderte Sharing-Einwilligung. Das ist Schema- und Testgrundlage, keine bereits aktive Medien- oder Voice-Clone-Funktion.
+
