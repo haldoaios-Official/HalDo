@@ -168,3 +168,9 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - `app-acceptance-evidence.json` führt `chat-pro` und `emoji-pro` deshalb zusätzlich als `partial` mit dem konkreten Suite-Commit und Run-Link. Die bestehenden neun offenen Gates werden für beide IDs unverändert übernommen.
 - PR-Kandidaten-Abnahme aktualisiert: 0 vollständig freigegeben, 10 teilweise browsergeprüft, 86 Apps mit offenen individuellen Abnahmepunkten. Main-Snapshot bleibt unverändert bei 95 Apps / 8 teilweise / 87 offen.
 - Chat Pro bleibt ohne produktiven Server, Konten-/Mehrbenutzerbetrieb, Ende-zu-Ende-/lokale Verschlüsselung und Dateiübertragung. Emoji Pro bleibt ohne KI-Bildprovider; Szenen werden lokal regelbasiert gebaut, und der aktuelle lokale Szenenspeicher ist unverschlüsselt. Diese Grenzen sind ausdrücklich Teil der Teilnachweis-Notiz.
+
+
+### Song Composer – Textabhängigkeit des lokalen Melodieentwurfs – 17.12.2026
+- Die Media-Chromium-Suite prüft zusätzlich die echte Textabhängigkeit des lokalen Song-Composers: gleiche Songidee, zwei unterschiedliche Liedtexte, vier Piano-Roll-Patterns je Entwurf; die erzeugten Notenfolgen müssen sich unterscheiden.
+- Das Ersetzen der vorhandenen Acht-Takt-Anordnung muss vom Nutzer bestätigt werden; frühere Patterns bleiben im Projekt erhalten.
+- Die Funktion bleibt ein deterministischer, lokaler Instrumental-/Melodieentwurf. Sie ist keine KI-Singstimme und kein produktiver Text-to-Music-Provider. Der neue Test benötigt noch einen erfolgreichen CI-Lauf.
