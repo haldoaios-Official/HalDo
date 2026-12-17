@@ -851,3 +851,9 @@ Die Entwurfsmigration enthält jetzt `identity_profiles` für persönliche Portr
 Die neue D1-Schemamigration ist im Feature-Branch weiter gehärtet: Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft, Tenant-Owner können nicht stillschweigend transferiert/herabgestuft werden, tenant-gebundene Einwilligungen benötigen echte Mitgliedschaft und Identitäts-/Voice-Sharing verlangt jeweils einen gesonderten Zweck-Consent. Widerruf der Profil-Einwilligung deaktiviert das Profil; Widerruf der Share-Einwilligung entfernt die öffentliche/freigegebene Sichtbarkeit. Bei Kontosperre werden aktive Sessions widerrufen. Der Schema-Vertragstest prüft diese Fälle.
 
 **Statusgrenze:** Nur Migration/SQLite-Testvertrag im Draft-Branch. Keine angewendete D1-Migration, kein echter Login, keine laufende Tenant-Autorisierung, keine private Medien-API und kein Provider-Vault. Worker bleibt fail-closed.
+
+### 28. Irreversible Identitäts- und Sicherheitszustände (17.12.2026)
+
+Die Auth-/Identity-Migration schützt nun auch vor Rückgängigmachung sicherheitskritischer Zustände: Challenge-Einmalverbrauch, Passkey-/Session-Identität, Consent-Zweck, Provider-/API-Token-Identität, private Medienbesitzer und Profilquellen bleiben fest. Widerrufe und Löschmarkierungen können nicht einfach zurückgesetzt werden. Änderungen wie Schlüsselrotation, Kontowiederherstellung oder Profil-Neuanlage müssen als neue auditierte Workflows umgesetzt werden.
+
+**Abgrenzung:** Datenbank-Constraints/Trigger und negative SQLite-Tests sind noch kein produktiver Login, keine D1-Bindung, keine Laufzeit-Autorisierung und kein privater Medienservice.
