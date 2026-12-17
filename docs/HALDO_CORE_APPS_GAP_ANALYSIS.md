@@ -390,3 +390,47 @@ Der aktuelle `main` besitzt bereits die kanonische, eingebundene Implementierung
 **Entscheidung:** Keine Datei aus PR #5 zusätzlich einbinden und keinen zweiten `HalDo.MusicStudio`-Namespace anlegen. Noch offene DAW-Funktionen (insbesondere Mikrofon-/Line-Aufnahme, Audio-Track-Timeline, Automation, Undo/Redo und umfangreiche Instrument-/Effektketten) werden direkt im kanonischen `HalDo/apps/music-studio-pro/`-Modul geplant und mit der bestehenden Media-Studio-Browser-Suite geprüft. PR #5 bleibt ein historischer Referenz-Branch, nicht eine freigegebene Main-Integration.
 
 **Verifikationsgrenze:** Der PR-Branch wurde auf aktuellem `main` verglichen (5 Commits ahead, 975 behind); für seinen Head wurden keine Pull-Request-Workflow-Läufe gefunden. Die Entscheidung stützt sich auf den nachgewiesenen aktuellen Runtime-Pfad und den vorhandenen Produktumfang, nicht auf einen erfolgreichen Test des alten Branches.
+
+## 19. Berechtigungen und Fähigkeiten – Prüfstand 17.12.2026
+
+**Prüfgrundlage:** `main` nach PR #280, Commit `34e8feffd40aeba743f9c6734e27408c29f2c532`. Dieser Abschnitt dokumentiert eine Quellprüfung; er behauptet keine neue Laufzeitfreigabe.
+
+### 19.1 Tatsächlich geladene Dienste in der aktuellen Shell
+
+- `index.html` lädt `js/haldo-control.js` und `HalDo/apps/shared/haldo-assistant-core.js`. Der gemeinsame Assistant ist `H.AssistantCore` (Sprache, Voice-/Jarvis-Brücke und Status), kein `H.AICore`-Berechtigungsdienst.
+- `js/haldo-control.js` stellt `H.Control` v1.0.0 bereit. Der Dienst verwaltet App-Profile, Eingabeereignisse und ausdrücklich freizugebende Sensor-Modi (Blick, Blinzeln, Gesicht, Kopf und Hände). Er stoppt laufende Sensorstarts bei App-/Einwilligungswechseln. Die bestehende Chromium-Regression prüft unter anderem, dass beim Seitenstart keine Kamera angefordert wird und dass kein öffentlicher Consent-Bypass existiert.
+- Jarvis hat zusätzlich eine feste Skill-Berechtigungsrichtlinie. Sie begrenzt, welche Skills registriert werden dürfen; sie ist kein allgemeiner Browser-Berechtigungsdienst.
+- `security.js`, `app-manager.js` und `init.js` liegen zwar im Repository, sind aber keine Script-Einstiegspunkte der aktuellen `index.html`-Shell. `security.js` speichert in seiner alten v150-Implementierung Grants dauerhaft im Storage-Namespace `security` und fragt Browserzugriffe direkt an. Dieser Code darf deshalb nicht mit dem geladenen `H.Control`-Vertrag gleichgesetzt werden.
+
+### 19.2 Noch nicht zentralisierte aktive Browserzugriffe
+
+Die aktuelle Shell enthält weiterhin direkte, app-eigene Zugriffe, die nicht über einen gemeinsamen `H.PermissionCore` laufen:
+
+- Router AI ruft nach einer Benutzeraktion `navigator.geolocation.getCurrentPosition` direkt auf.
+- Erinnerungen fragen `Notification.requestPermission()` direkt aus ihrer Schaltfläche an.
+- Music Studio fordert das Mikrofon über `navigator.mediaDevices.getUserMedia` beim Start einer Aufnahme an.
+
+Das ist kein Nachweis einer unautorisierten Anfrage beim Seitenstart; die genannten Stellen sind an Aktionen in der jeweiligen App gebunden. Es fehlt aber ein gemeinsamer App-Manifest-, Sitzungsgrant-, Widerrufs- und Statusvertrag für diese Fähigkeiten.
+
+### 19.3 Prüfung der alten Kandidaten aus PR #67
+
+Die Dateien `js/haldo-v179-permission-core.js`, `js/haldo-v181-permission-policy.js` und `js/haldo-v182-permission-lifecycle.js` sind sinnvolle Quellkandidaten, aber **nicht direkt in `main` integriert**:
+
+- v179 führt App-Manifeste, einen sichtbaren Einwilligungsdialog und nur sitzungsgebundene HalDo-Grants für Kamera, Mikrofon, Standort und Benachrichtigungen ein. Browser-Websiteberechtigungen werden getrennt angezeigt; die Anwendung behauptet nicht, diese selbst widerrufen zu können.
+- v181 widerruft HalDo-Grants, wenn ein App-Manifest Fähigkeiten entfernt.
+- v182 beendet offene HalDo-Einwilligungsanfragen bei einer Manifestverkleinerung und verhindert, dass ein später eintreffendes Browserergebnis noch einen HalDo-Sitzungsgrant erzeugt.
+- Die alte Implementierung bindet Audit und den Berechtigungsadapter an `H.AICore`, überschreibt dort `permissions` und erwartet dessen Ereignis-/Statusvertrag. PR #67 führt zusätzlich v178-AI-Core ein. Die aktuelle Shell verwendet dagegen `H.AssistantCore` und `H.Control`. v179–v182 isoliert zu kopieren, ohne die Adaptergrenzen neu festzulegen, wäre daher kein sauberer Main-Port.
+- Ein konkreter Punkt muss vor einem Port geändert werden: Die alte Standortprüfung ruft `getCurrentPosition` auf, um eine Berechtigung zu testen, verwirft dabei aber die zurückgegebenen Koordinaten. Der eigentliche App-Aufruf benötigt danach einen zweiten Standortzugriff. Die zentrale Einwilligung muss den echten, vom Benutzer angeforderten Standortvorgang bedienen oder eine geeignete Statusabfrage verwenden; sie darf keinen Standort nur als Probe erfassen und verwerfen.
+- Kamera/Mikrofon sind außerdem bereits Teil des `H.Control`-Sensorlebenszyklus. Ein zusätzliches, unabhängiges Consent-Fenster kann sonst doppelte Zustimmungen und unklare Zuständigkeiten erzeugen.
+
+### 19.4 Freigabeentscheidung und nächste technische Gates
+
+PR #67 bleibt ein historischer Quellpool; der veraltete, stark divergierte Branch wird nicht als Ganzes gemergt. Vor einem neuen Permission-Port auf aktuellem `main` sind folgende Punkte Pflicht:
+
+1. Einen einzigen Capability-Vertrag festlegen: App-ID, deklarierte Fähigkeiten, sitzungsgebundene HalDo-Grants, Manifestvalidierung, Widerruf bei Manifestverkleinerung und Abbruch offener Anfragen.
+2. `H.Control` als Besitzer des Sensor-/Kameralebenszyklus einbinden oder die Zuständigkeit eindeutig trennen. Keine zweite, konkurrierende Kamera-/Mikrofonfreigabe neben dem bestehenden Sensor-Consent.
+3. Jarvis-Skill-Richtlinien und die Fähigkeiten der aktiven Apps auf dieselben kanonischen IDs abbilden, statt einen zweiten Berechtigungsbestand aufzubauen.
+4. Router AI (Standort), Erinnerungen (Benachrichtigungen) und Music Studio (Mikrofon) einzeln integrieren. Standortdaten dürfen weder für Logs noch für einen bloßen Berechtigungstest unnötig erhoben werden.
+5. Chromium-Nachweise auf genau dem neuen Commit verlangen: keine Browseranfrage beim Boot, Freigabe nur nach sichtbarer Benutzeraktion, Ablehnung ohne Grant, Widerruf nach Manifestverkleinerung, Abbruch offener/verspäteter Anfragen, keine dauerhaften HalDo-Grants nach Neuladen und unveränderte Control-/Assistant-/Jarvis-Regressionen.
+
+**Status:** In `main` existiert aktuell kein geladenes `H.PermissionCore`. Die vorhandenen Sensor-Einwilligungen von `H.Control` sind real, aber kein vollständiger systemweiter Berechtigungsmanager. Kein Permission-Port aus PR #67 gilt damit als fertig oder deployed.
