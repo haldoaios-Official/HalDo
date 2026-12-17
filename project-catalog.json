@@ -5,12 +5,12 @@
     "commit": "2a9fc90ad8b0d5a2b2b39836625caf45e6e349de",
     "ref": "main"
   },
-  "fileCount": 1004,
+  "fileCount": 1006,
   "statusCounts": {
     "deployment-config": 2,
     "quality-tooling": 126,
-    "documentation": 83,
-    "loaded-in-shell": 34,
+    "documentation": 84,
+    "loaded-in-shell": 35,
     "repository-source": 174,
     "asset-unverified": 554,
     "standalone-entry": 23,
@@ -136,7 +136,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 3527
+      "size": 3776
     },
     {
       "path": ".github/workflows/validate-hal-do-control.yml",
@@ -200,6 +200,503 @@
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
       "size": 1157
+    },
+    {
+      "path": "HALDO_MASTERPLAN.md",
+      "type": "Markdown",
+      "area": "Repository und Konfiguration",
+      "status": "documentation",
+      "size": 95677
+    },
+    {
+      "path": "HalDo/README.md",
+      "type": "Markdown",
+      "area": "HalDo App-Architektur",
+      "status": "documentation",
+      "size": 4806
+    },
+    {
+      "path": "HalDo/apps/README.md",
+      "type": "Markdown",
+      "area": "HalDo App-Architektur",
+      "status": "documentation",
+      "size": 6278
+    },
+    {
+      "path": "HalDo/apps/anatomy/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 25177
+    },
+    {
+      "path": "HalDo/apps/anatomy/haldo-anatomy.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 170456
+    },
+    {
+      "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
+      "type": "JavaScript-Modul",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 34418
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/human-atlas/ATTRIBUTION.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 1448
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/human-atlas/atlas.bin",
+      "type": "Binärmesh",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "asset-unverified",
+      "size": 38220
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/human-atlas/atlas.json",
+      "type": "JSON-Metadaten",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 2151
+    },
+    {
+      "path": "HalDo/apps/anatomy/models/registration/boundary-component-coordinate-evidence.json",
+      "type": "JSON-Evidenz",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 91674
+    },
+    {
+      "path": "HalDo/apps/anatomy/skeleton-atlas.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 265912
+    },
+    {
+      "path": "HalDo/apps/arztbuch/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 4534
+    },
+    {
+      "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
+      "type": "JavaScript",
+      "area": "HalDo Arztbuch Pro Max Professional",
+      "status": "loaded-in-shell",
+      "size": 84146
+    },
+    {
+      "path": "HalDo/apps/car-kitt/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 3279
+    },
+    {
+      "path": "HalDo/apps/car-kitt/haldo-car-kitt.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 31068
+    },
+    {
+      "path": "HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md",
+      "type": "Datei",
+      "area": "Projektdateien",
+      "status": "repository-source",
+      "size": 4943
+    },
+    {
+      "path": "HalDo/apps/device-hub/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 4885
+    },
+    {
+      "path": "HalDo/apps/device-hub/haldo-ai-device-bridge.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 4984
+    },
+    {
+      "path": "HalDo/apps/device-hub/haldo-device-hub.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 8362
+    },
+    {
+      "path": "HalDo/apps/emoji-pro/haldo-emoji-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 34257
+    },
+    {
+      "path": "HalDo/apps/ezidi/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 4241
+    },
+    {
+      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-emblem.svg",
+      "type": "Bilddatei",
+      "area": "Êzîdî-App Symbolentwürfe",
+      "status": "asset-unverified",
+      "size": 3954
+    },
+    {
+      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-flag-horizontal-concept.svg",
+      "type": "Bilddatei",
+      "area": "Êzîdî-App Symbolentwürfe",
+      "status": "asset-unverified",
+      "size": 2267
+    },
+    {
+      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-flag-peacock-concept.svg",
+      "type": "Bilddatei",
+      "area": "Êzîdî-App Symbolentwürfe",
+      "status": "asset-unverified",
+      "size": 3044
+    },
+    {
+      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-flag-vertical-concept.svg",
+      "type": "Bilddatei",
+      "area": "Êzîdî-App Symbolentwürfe",
+      "status": "asset-unverified",
+      "size": 2298
+    },
+    {
+      "path": "HalDo/apps/ezidi/haldo-ezidi-pro-max.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 110872
+    },
+    {
+      "path": "HalDo/apps/fitness/README.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 3428
+    },
+    {
+      "path": "HalDo/apps/fitness/haldo-fitness.js",
+      "type": "JavaScript",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 43768
+    },
+    {
+      "path": "HalDo/apps/gallery/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 3859
+    },
+    {
+      "path": "HalDo/apps/gallery/haldo-gallery.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 28144
+    },
+    {
+      "path": "HalDo/apps/jarvis/README.md",
+      "type": "Markdown",
+      "area": "HalDo Jarvis AI Pro Max",
+      "status": "documentation",
+      "size": 2267
+    },
+    {
+      "path": "HalDo/apps/jarvis/haldo-jarvis.js",
+      "type": "JavaScript",
+      "area": "HalDo Jarvis AI Pro Max",
+      "status": "loaded-in-shell",
+      "size": 49011
+    },
+    {
+      "path": "HalDo/apps/keyboard-pro/keyboard-studio-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 35625
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo Musik Studio Pro",
+      "status": "documentation",
+      "size": 3601
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
+      "type": "JavaScript",
+      "area": "HalDo Musik Studio Pro",
+      "status": "loaded-in-shell",
+      "size": 6843
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/music-studio-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo Musik Studio Pro",
+      "status": "loaded-in-shell",
+      "size": 79025
+    },
+    {
+      "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
+      "type": "JavaScript",
+      "area": "HalDo Musik Studio Pro",
+      "status": "repository-source",
+      "size": 18484
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-breathing-workspace.js",
+      "type": "JavaScript-Modul",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 15150
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 19473
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 22145
+    },
+    {
+      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 16965
+    },
+    {
+      "path": "HalDo/apps/qr/LICENSE-qrcode-generator.txt",
+      "type": "Text-Lizenz",
+      "area": "Lizenzen und Attribution",
+      "status": "documentation",
+      "size": 1071
+    },
+    {
+      "path": "HalDo/apps/qr/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 2557
+    },
+    {
+      "path": "HalDo/apps/qr/haldo-qr-apps.js",
+      "type": "JavaScript-Modul",
+      "area": "HalDo QR Studio",
+      "status": "loaded-in-shell",
+      "size": 25087
+    },
+    {
+      "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
+      "type": "JavaScript-Modul",
+      "area": "Lokale Drittanbieter-Bibliotheken",
+      "status": "loaded-in-shell",
+      "size": 56897
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
+      "type": "Datei",
+      "area": "Projektdateien",
+      "status": "repository-source",
+      "size": 14054
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 18566
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/haldo-router-ai-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 42091
+    },
+    {
+      "path": "HalDo/apps/router-ai-pro/network-core.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 9859
+    },
+    {
+      "path": "HalDo/apps/security-camera-ai-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo-App-Dokumentation",
+      "status": "documentation",
+      "size": 2793
+    },
+    {
+      "path": "HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo-App-Module",
+      "status": "loaded-in-shell",
+      "size": 18738
+    },
+    {
+      "path": "HalDo/apps/shared/haldo-assistant-core.js",
+      "type": "JavaScript",
+      "area": "HalDo Shared Assistant Core",
+      "status": "loaded-in-shell",
+      "size": 23142
+    },
+    {
+      "path": "HalDo/apps/system-center/README.md",
+      "type": "Markdown",
+      "area": "HalDo System Center Pro",
+      "status": "documentation",
+      "size": 1045
+    },
+    {
+      "path": "HalDo/apps/system-center/haldo-system-center.js",
+      "type": "JavaScript",
+      "area": "HalDo System Center Pro",
+      "status": "loaded-in-shell",
+      "size": 87271
+    },
+    {
+      "path": "HalDo/apps/travel/haldo-travel-planner.js",
+      "type": "JavaScript",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "loaded-in-shell",
+      "size": 37940
+    },
+    {
+      "path": "HalDo/apps/video-studio-pro/README.md",
+      "type": "Markdown",
+      "area": "HalDo Video Studio Pro",
+      "status": "documentation",
+      "size": 1053
+    },
+    {
+      "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
+      "type": "JavaScript",
+      "area": "HalDo Video Studio Pro",
+      "status": "loaded-in-shell",
+      "size": 36035
+    },
+    {
+      "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
+      "type": "Markdown",
+      "area": "Human-Atlas-Dokumentation",
+      "status": "documentation",
+      "size": 10841
+    },
+    {
+      "path": "HalDo/models/human-atlas/BINARY_FORMAT_VALIDATION_2026-12-04.md",
+      "type": "Markdown",
+      "area": "Human-Atlas-Dokumentation",
+      "status": "documentation",
+      "size": 4363
+    },
+    {
+      "path": "HalDo/models/human-atlas/README.md",
+      "type": "Markdown",
+      "area": "Human-Atlas-Dokumentation",
+      "status": "documentation",
+      "size": 2892
+    },
+    {
+      "path": "HalDo/models/human-atlas/source-chunk-sha256.json",
+      "type": "JSON-Prüfmanifest",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "repository-source",
+      "size": 12383
+    },
+    {
+      "path": "HalDo/native/android/build.gradle.kts",
+      "type": "Gradle-Konfiguration",
+      "area": "Native Android Adapter",
+      "status": "quality-tooling",
+      "size": 70
+    },
+    {
+      "path": "HalDo/native/android/settings.gradle.kts",
+      "type": "Gradle-Konfiguration",
+      "area": "Native Android Adapter",
+      "status": "quality-tooling",
+      "size": 367
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/README.md",
+      "type": "Textdatei",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2086
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/build.gradle.kts",
+      "type": "Gradle-Konfiguration",
+      "area": "Native Android Adapter",
+      "status": "quality-tooling",
+      "size": 413
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/consumer-rules.pro",
+      "type": "Textdatei",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 75
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/main/AndroidManifest.xml",
+      "type": "Android-Manifest",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 72
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/main/java/com/haldo/devicehub/android/AndroidWifiCapabilityAdapter.java",
+      "type": "Java",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2220
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/main/java/com/haldo/devicehub/android/WifiStationApCapabilityMapper.java",
+      "type": "Java",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2797
+    },
+    {
+      "path": "HalDo/native/android/wifi-capability-adapter/src/test/java/com/haldo/devicehub/android/WifiStationApCapabilityMapperTest.java",
+      "type": "Java",
+      "area": "Native Android Adapter",
+      "status": "repository-source",
+      "size": 2395
+    },
+    {
+      "path": "README.md",
+      "type": "Markdown",
+      "area": "Repository und Konfiguration",
+      "status": "documentation",
+      "size": 6106
     },
     {
       "path": "ai-avatar.js",
@@ -307,11 +804,11 @@
       "size": 46632
     },
     {
-      "path": "assets/avatars/models/manifest.json",
-      "type": "JSON-Metadaten",
-      "area": "3D-Avatar-Modelle",
-      "status": "repository-source",
-      "size": 3334
+      "path": "assets/avatars/README.md",
+      "type": "Markdown",
+      "area": "Medien und Assets",
+      "status": "repository-file",
+      "size": 3067
     },
     {
       "path": "assets/avatars/models/README.md",
@@ -319,6 +816,13 @@
       "area": "3D-Avatar-Modelle",
       "status": "documentation",
       "size": 3555
+    },
+    {
+      "path": "assets/avatars/models/manifest.json",
+      "type": "JSON-Metadaten",
+      "area": "3D-Avatar-Modelle",
+      "status": "repository-source",
+      "size": 3334
     },
     {
       "path": "assets/avatars/personal/haldo-portrait.webp",
@@ -349,11 +853,11 @@
       "size": 10174
     },
     {
-      "path": "assets/avatars/README.md",
+      "path": "assets/images/README.md",
       "type": "Markdown",
       "area": "Medien und Assets",
       "status": "repository-file",
-      "size": 3067
+      "size": 863
     },
     {
       "path": "assets/images/cosmic-wallpapers/blue-galaxy-earthrise.svg",
@@ -382,13 +886,6 @@
       "area": "Cosmic Wallpaper Assets",
       "status": "asset-unverified",
       "size": 20510
-    },
-    {
-      "path": "assets/images/README.md",
-      "type": "Markdown",
-      "area": "Medien und Assets",
-      "status": "repository-file",
-      "size": 863
     },
     {
       "path": "assets/vendor/zipjs/LICENSE",
@@ -622,13 +1119,6 @@
       "size": 111215
     },
     {
-      "path": "docs/architecture/ADR-0001-music-project-zip-library.md",
-      "type": "Markdown",
-      "area": "Dokumentation und Architektur",
-      "status": "documentation",
-      "size": 22084
-    },
-    {
       "path": "docs/ARZTBUCH_MASTERKATALOG_A-Z.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
@@ -641,6 +1131,13 @@
       "area": "Cloudflare Workers",
       "status": "documentation",
       "size": 5077
+    },
+    {
+      "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
+      "type": "Markdown",
+      "area": "HalDo Car K.I.T.T. Plattform-Spezifikation",
+      "status": "documentation",
+      "size": 16661
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -797,6 +1294,13 @@
       "size": 69814
     },
     {
+      "path": "docs/HALDO_CHAT_EMOJI_PRO_MAX.md",
+      "type": "Markdown",
+      "area": "HalDo Produktplanung und Dokumentation",
+      "status": "documentation",
+      "size": 3995
+    },
+    {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
@@ -916,18 +1420,18 @@
       "size": 6151
     },
     {
-      "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
-      "type": "Markdown",
-      "area": "Dokumentation und Architektur",
-      "status": "documentation",
-      "size": 3087
-    },
-    {
       "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03.md",
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
       "size": 5964
+    },
+    {
+      "path": "docs/HALDO_STORAGE_CALLSITE_AUDIT_2026-12-03_BATCH2.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 3087
     },
     {
       "path": "docs/HALDO_STORAGE_CONTRACT.md",
@@ -965,18 +1469,18 @@
       "size": 25688
     },
     {
-      "path": "docs/HALDO-CAR-KITT-UNIVERSAL-VEHICLE-PLATFORM-SPEC.md",
-      "type": "Markdown",
-      "area": "HalDo Car K.I.T.T. Plattform-Spezifikation",
-      "status": "documentation",
-      "size": 16661
-    },
-    {
       "path": "docs/JARVIS-PROVIDER-READINESS.md",
       "type": "Markdown",
       "area": "HalDo Jarvis AI Pro Max",
       "status": "documentation",
       "size": 2147
+    },
+    {
+      "path": "docs/architecture/ADR-0001-music-project-zip-library.md",
+      "type": "Markdown",
+      "area": "Dokumentation und Architektur",
+      "status": "documentation",
+      "size": 22084
     },
     {
       "path": "docs/visual-identity/README.md",
@@ -1105,13 +1609,6 @@
       "size": 3394
     },
     {
-      "path": "HALDO_MASTERPLAN.md",
-      "type": "Markdown",
-      "area": "Repository und Konfiguration",
-      "status": "documentation",
-      "size": 95677
-    },
-    {
       "path": "haldo-ai-chat.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -1182,482 +1679,6 @@
       "size": 4018734
     },
     {
-      "path": "HalDo/apps/anatomy/haldo-anatomy.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 170456
-    },
-    {
-      "path": "HalDo/apps/anatomy/human-atlas-adapter.js",
-      "type": "JavaScript-Modul",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "repository-source",
-      "size": 34418
-    },
-    {
-      "path": "HalDo/apps/anatomy/models/human-atlas/atlas.bin",
-      "type": "Binärmesh",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "asset-unverified",
-      "size": 38220
-    },
-    {
-      "path": "HalDo/apps/anatomy/models/human-atlas/atlas.json",
-      "type": "JSON-Metadaten",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "repository-source",
-      "size": 2151
-    },
-    {
-      "path": "HalDo/apps/anatomy/models/human-atlas/ATTRIBUTION.md",
-      "type": "Markdown",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "documentation",
-      "size": 1448
-    },
-    {
-      "path": "HalDo/apps/anatomy/models/registration/boundary-component-coordinate-evidence.json",
-      "type": "JSON-Evidenz",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "repository-source",
-      "size": 91674
-    },
-    {
-      "path": "HalDo/apps/anatomy/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 25177
-    },
-    {
-      "path": "HalDo/apps/anatomy/skeleton-atlas.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 265912
-    },
-    {
-      "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
-      "type": "JavaScript",
-      "area": "HalDo Arztbuch Pro Max Professional",
-      "status": "loaded-in-shell",
-      "size": 84146
-    },
-    {
-      "path": "HalDo/apps/arztbuch/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 4534
-    },
-    {
-      "path": "HalDo/apps/car-kitt/haldo-car-kitt.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 31068
-    },
-    {
-      "path": "HalDo/apps/car-kitt/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 3279
-    },
-    {
-      "path": "HalDo/apps/device-hub/haldo-ai-device-bridge.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 4984
-    },
-    {
-      "path": "HalDo/apps/device-hub/haldo-device-hub.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 8362
-    },
-    {
-      "path": "HalDo/apps/device-hub/NETWORK_CONCURRENCY_AND_CONNECTED_DEVICES.md",
-      "type": "Datei",
-      "area": "Projektdateien",
-      "status": "repository-source",
-      "size": 4943
-    },
-    {
-      "path": "HalDo/apps/device-hub/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 4885
-    },
-    {
-      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-emblem.svg",
-      "type": "Bilddatei",
-      "area": "Êzîdî-App Symbolentwürfe",
-      "status": "asset-unverified",
-      "size": 3954
-    },
-    {
-      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-flag-horizontal-concept.svg",
-      "type": "Bilddatei",
-      "area": "Êzîdî-App Symbolentwürfe",
-      "status": "asset-unverified",
-      "size": 2267
-    },
-    {
-      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-flag-peacock-concept.svg",
-      "type": "Bilddatei",
-      "area": "Êzîdî-App Symbolentwürfe",
-      "status": "asset-unverified",
-      "size": 3044
-    },
-    {
-      "path": "HalDo/apps/ezidi/assets/haldo-ezidi-flag-vertical-concept.svg",
-      "type": "Bilddatei",
-      "area": "Êzîdî-App Symbolentwürfe",
-      "status": "asset-unverified",
-      "size": 2298
-    },
-    {
-      "path": "HalDo/apps/ezidi/haldo-ezidi-pro-max.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 110872
-    },
-    {
-      "path": "HalDo/apps/ezidi/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 4241
-    },
-    {
-      "path": "HalDo/apps/fitness/haldo-fitness.js",
-      "type": "JavaScript",
-      "area": "Gemeinsame HalDo-Kernmodule",
-      "status": "loaded-in-shell",
-      "size": 43768
-    },
-    {
-      "path": "HalDo/apps/fitness/README.md",
-      "type": "Markdown",
-      "area": "Dokumentation und Architektur",
-      "status": "documentation",
-      "size": 3428
-    },
-    {
-      "path": "HalDo/apps/gallery/haldo-gallery.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 28144
-    },
-    {
-      "path": "HalDo/apps/gallery/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 3859
-    },
-    {
-      "path": "HalDo/apps/jarvis/haldo-jarvis.js",
-      "type": "JavaScript",
-      "area": "HalDo Jarvis AI Pro Max",
-      "status": "loaded-in-shell",
-      "size": 49011
-    },
-    {
-      "path": "HalDo/apps/jarvis/README.md",
-      "type": "Markdown",
-      "area": "HalDo Jarvis AI Pro Max",
-      "status": "documentation",
-      "size": 2267
-    },
-    {
-      "path": "HalDo/apps/keyboard-pro/keyboard-studio-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 35625
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/music-studio-portability.js",
-      "type": "JavaScript",
-      "area": "HalDo Musik Studio Pro",
-      "status": "loaded-in-shell",
-      "size": 6843
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/music-studio-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo Musik Studio Pro",
-      "status": "loaded-in-shell",
-      "size": 79025
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/README.md",
-      "type": "Markdown",
-      "area": "HalDo Musik Studio Pro",
-      "status": "documentation",
-      "size": 3601
-    },
-    {
-      "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
-      "type": "JavaScript",
-      "area": "HalDo Musik Studio Pro",
-      "status": "repository-source",
-      "size": 18484
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-breathing-workspace.js",
-      "type": "JavaScript-Modul",
-      "area": "Gemeinsame HalDo-Kernmodule",
-      "status": "loaded-in-shell",
-      "size": 15150
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-goals-workspace.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 19473
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-habits-workspace.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 22145
-    },
-    {
-      "path": "HalDo/apps/personal/haldo-journal-workspace.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 16965
-    },
-    {
-      "path": "HalDo/apps/qr/haldo-qr-apps.js",
-      "type": "JavaScript-Modul",
-      "area": "HalDo QR Studio",
-      "status": "loaded-in-shell",
-      "size": 25087
-    },
-    {
-      "path": "HalDo/apps/qr/LICENSE-qrcode-generator.txt",
-      "type": "Text-Lizenz",
-      "area": "Lizenzen und Attribution",
-      "status": "documentation",
-      "size": 1071
-    },
-    {
-      "path": "HalDo/apps/qr/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 2557
-    },
-    {
-      "path": "HalDo/apps/qr/vendor/qrcode-generator.js",
-      "type": "JavaScript-Modul",
-      "area": "Lokale Drittanbieter-Bibliotheken",
-      "status": "loaded-in-shell",
-      "size": 56897
-    },
-    {
-      "path": "HalDo/apps/README.md",
-      "type": "Markdown",
-      "area": "HalDo App-Architektur",
-      "status": "documentation",
-      "size": 6278
-    },
-    {
-      "path": "HalDo/apps/router-ai-pro/DEVICE_HUB_ARCHITECTURE.md",
-      "type": "Datei",
-      "area": "Projektdateien",
-      "status": "repository-source",
-      "size": 14054
-    },
-    {
-      "path": "HalDo/apps/router-ai-pro/haldo-router-ai-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 42091
-    },
-    {
-      "path": "HalDo/apps/router-ai-pro/network-core.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 9859
-    },
-    {
-      "path": "HalDo/apps/router-ai-pro/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 18566
-    },
-    {
-      "path": "HalDo/apps/security-camera-ai-pro/haldo-security-camera-ai-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo-App-Module",
-      "status": "loaded-in-shell",
-      "size": 18738
-    },
-    {
-      "path": "HalDo/apps/security-camera-ai-pro/README.md",
-      "type": "Markdown",
-      "area": "HalDo-App-Dokumentation",
-      "status": "documentation",
-      "size": 2793
-    },
-    {
-      "path": "HalDo/apps/shared/haldo-assistant-core.js",
-      "type": "JavaScript",
-      "area": "HalDo Shared Assistant Core",
-      "status": "loaded-in-shell",
-      "size": 23142
-    },
-    {
-      "path": "HalDo/apps/system-center/haldo-system-center.js",
-      "type": "JavaScript",
-      "area": "HalDo System Center Pro",
-      "status": "loaded-in-shell",
-      "size": 87271
-    },
-    {
-      "path": "HalDo/apps/system-center/README.md",
-      "type": "Markdown",
-      "area": "HalDo System Center Pro",
-      "status": "documentation",
-      "size": 1045
-    },
-    {
-      "path": "HalDo/apps/travel/haldo-travel-planner.js",
-      "type": "JavaScript",
-      "area": "Gemeinsame HalDo-Kernmodule",
-      "status": "loaded-in-shell",
-      "size": 37940
-    },
-    {
-      "path": "HalDo/apps/video-studio-pro/README.md",
-      "type": "Markdown",
-      "area": "HalDo Video Studio Pro",
-      "status": "documentation",
-      "size": 1053
-    },
-    {
-      "path": "HalDo/apps/video-studio-pro/video-studio-pro.js",
-      "type": "JavaScript",
-      "area": "HalDo Video Studio Pro",
-      "status": "loaded-in-shell",
-      "size": 36035
-    },
-    {
-      "path": "HalDo/models/human-atlas/ATTRIBUTION.md",
-      "type": "Markdown",
-      "area": "Human-Atlas-Dokumentation",
-      "status": "documentation",
-      "size": 10841
-    },
-    {
-      "path": "HalDo/models/human-atlas/BINARY_FORMAT_VALIDATION_2026-12-04.md",
-      "type": "Markdown",
-      "area": "Human-Atlas-Dokumentation",
-      "status": "documentation",
-      "size": 4363
-    },
-    {
-      "path": "HalDo/models/human-atlas/README.md",
-      "type": "Markdown",
-      "area": "Human-Atlas-Dokumentation",
-      "status": "documentation",
-      "size": 2892
-    },
-    {
-      "path": "HalDo/models/human-atlas/source-chunk-sha256.json",
-      "type": "JSON-Prüfmanifest",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "repository-source",
-      "size": 12383
-    },
-    {
-      "path": "HalDo/native/android/build.gradle.kts",
-      "type": "Gradle-Konfiguration",
-      "area": "Native Android Adapter",
-      "status": "quality-tooling",
-      "size": 70
-    },
-    {
-      "path": "HalDo/native/android/settings.gradle.kts",
-      "type": "Gradle-Konfiguration",
-      "area": "Native Android Adapter",
-      "status": "quality-tooling",
-      "size": 367
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/build.gradle.kts",
-      "type": "Gradle-Konfiguration",
-      "area": "Native Android Adapter",
-      "status": "quality-tooling",
-      "size": 413
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/consumer-rules.pro",
-      "type": "Textdatei",
-      "area": "Native Android Adapter",
-      "status": "repository-source",
-      "size": 75
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/README.md",
-      "type": "Textdatei",
-      "area": "Native Android Adapter",
-      "status": "repository-source",
-      "size": 2086
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/src/main/AndroidManifest.xml",
-      "type": "Android-Manifest",
-      "area": "Native Android Adapter",
-      "status": "repository-source",
-      "size": 72
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/src/main/java/com/haldo/devicehub/android/AndroidWifiCapabilityAdapter.java",
-      "type": "Java",
-      "area": "Native Android Adapter",
-      "status": "repository-source",
-      "size": 2220
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/src/main/java/com/haldo/devicehub/android/WifiStationApCapabilityMapper.java",
-      "type": "Java",
-      "area": "Native Android Adapter",
-      "status": "repository-source",
-      "size": 2797
-    },
-    {
-      "path": "HalDo/native/android/wifi-capability-adapter/src/test/java/com/haldo/devicehub/android/WifiStationApCapabilityMapperTest.java",
-      "type": "Java",
-      "area": "Native Android Adapter",
-      "status": "repository-source",
-      "size": 2395
-    },
-    {
-      "path": "HalDo/README.md",
-      "type": "Markdown",
-      "area": "HalDo App-Architektur",
-      "status": "documentation",
-      "size": 4806
-    },
-    {
       "path": "heatmap.js",
       "type": "JavaScript",
       "area": "JavaScript-App- und Modulquellen",
@@ -1700,13 +1721,6 @@
       "size": 10536
     },
     {
-      "path": "index_alt.html",
-      "type": "HTML",
-      "area": "Eigenständige App-Einstiege",
-      "status": "standalone-entry",
-      "size": 54961
-    },
-    {
       "path": "index-v153.html",
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
@@ -1732,7 +1746,14 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1054434
+      "size": 1063650
+    },
+    {
+      "path": "index_alt.html",
+      "type": "HTML",
+      "area": "Eigenständige App-Einstiege",
+      "status": "standalone-entry",
+      "size": 54961
     },
     {
       "path": "init.js",
@@ -1740,6 +1761,13 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 3841
+    },
+    {
+      "path": "js/HeadTTS-main.zip",
+      "type": "Datei",
+      "area": "Gemeinsame HalDo-Kernmodule",
+      "status": "repository-file",
+      "size": 1121452
     },
     {
       "path": "js/haldo-angel-emblem.js",
@@ -1810,13 +1838,6 @@
       "area": "Gemeinsame HalDo-Kernmodule",
       "status": "loaded-in-shell",
       "size": 12709
-    },
-    {
-      "path": "js/HeadTTS-main.zip",
-      "type": "Datei",
-      "area": "Gemeinsame HalDo-Kernmodule",
-      "status": "repository-file",
-      "size": 1121452
     },
     {
       "path": "kalender.js",
@@ -1971,6 +1992,48 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 961
+    },
+    {
+      "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 14690
+    },
+    {
+      "path": "models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 7936
+    },
+    {
+      "path": "models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 6811
+    },
+    {
+      "path": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
+      "type": "Anatomie-Geometrie-Audit",
+      "area": "3D-Anatomie und Modellherkunft",
+      "status": "documentation",
+      "size": 8576
+    },
+    {
+      "path": "models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md",
+      "type": "Markdown",
+      "area": "3D-Anatomie und Modellkatalog",
+      "status": "documentation",
+      "size": 11218
+    },
+    {
+      "path": "models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md",
+      "type": "Anatomie-Provenienz-Audit",
+      "area": "3D-Anatomie und Modellherkunft",
+      "status": "documentation",
+      "size": 23020
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -5760,13 +5823,6 @@
       "size": 8862
     },
     {
-      "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
-      "type": "Markdown",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "documentation",
-      "size": 14690
-    },
-    {
       "path": "models/loader.js",
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
@@ -5781,46 +5837,11 @@
       "size": 15895
     },
     {
-      "path": "models/PELVIS_LANDMARK_PROTOCOL_2026-12-05.md",
-      "type": "Markdown",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "documentation",
-      "size": 7936
-    },
-    {
-      "path": "models/PELVIS_LANDMARK_REVIEW_PROTOCOL_2026-12-05.md",
-      "type": "Markdown",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "documentation",
-      "size": 6811
-    },
-    {
       "path": "models/procedural.js",
       "type": "JavaScript",
       "area": "3D-Modelle und Anatomie",
       "status": "repository-source",
       "size": 19478
-    },
-    {
-      "path": "models/PROFILE_GEOMETRY_COMPARISON_AUDIT_2026-12-15.md",
-      "type": "Anatomie-Geometrie-Audit",
-      "area": "3D-Anatomie und Modellherkunft",
-      "status": "documentation",
-      "size": 8576
-    },
-    {
-      "path": "models/PROFILE_PROVENANCE_AUDIT_2026-12-06.md",
-      "type": "Markdown",
-      "area": "3D-Anatomie und Modellkatalog",
-      "status": "documentation",
-      "size": 11218
-    },
-    {
-      "path": "models/PROFILE_PROVENANCE_AUDIT_2026-12-15.md",
-      "type": "Anatomie-Provenienz-Audit",
-      "area": "3D-Anatomie und Modellherkunft",
-      "status": "documentation",
-      "size": 23020
     },
     {
       "path": "models/registration/adult-male-regional-joint-landmark-plan.json",
@@ -5961,13 +5982,6 @@
       "area": "JavaScript-App- und Modulquellen",
       "status": "repository-source",
       "size": 14128
-    },
-    {
-      "path": "README.md",
-      "type": "Markdown",
-      "area": "Repository und Konfiguration",
-      "status": "documentation",
-      "size": 6106
     },
     {
       "path": "rechner.js",
@@ -6415,7 +6429,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 68629
+      "size": 74449
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
