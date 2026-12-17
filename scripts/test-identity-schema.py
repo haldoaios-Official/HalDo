@@ -66,10 +66,10 @@ def main():
         "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "personal", "User One", "u1", now, now)
     )
-    db.execute(
-        "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
-        ("t1", "u1", "owner", "active", now, now)
-    )
+    owner_membership = db.execute(
+        "SELECT member_role, membership_status FROM tenant_memberships WHERE tenant_id='t1' AND user_id='u1'"
+    ).fetchone()
+    assert owner_membership == ("owner", "active"), "Tenant creation must automatically provision its active owner membership."
     expect_integrity_error(
         db,
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
@@ -81,6 +81,15 @@ def main():
         ("t1", "u1", "superadmin", "active", now, now)
     )
 
+    db.execute(
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("pending-user", "pending@example.test", "Pending User", "pending", now, now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t1", "pending-user", "member", "active", now, now)
+    )
     # Sessions store SHA-256-sized token and CSRF hashes, not bearer values.
     db.execute(
         "INSERT INTO sessions(session_id,user_id,session_token_hash,csrf_token_hash,created_at_ms,expires_at_ms,last_seen_at_ms) VALUES(?,?,?,?,?,?,?)",
@@ -91,6 +100,11 @@ def main():
         "INSERT INTO sessions(session_id,user_id,session_token_hash,csrf_token_hash,created_at_ms,expires_at_ms,last_seen_at_ms) VALUES(?,?,?,?,?,?,?)",
         ("s2", "u1", b"s" * 31, b"c" * 32, now, now + 3_600_000, now)
     )
+    expect_integrity_error(
+        db,
+        "INSERT INTO sessions(session_id,user_id,session_token_hash,csrf_token_hash,created_at_ms,expires_at_ms,last_seen_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("s-pending", "pending-user", b"p" * 32, b"q" * 32, now, now + 3_600_000, now)
+    )
 
     # A user BYOK credential must include AES-256-GCM ciphertext, wrapped DEK,
     # 96-bit nonce and a KEK version; plaintext-only records are not representable.
@@ -98,10 +112,10 @@ def main():
         """INSERT INTO provider_connections(
            connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
            credential_kind,connection_status,secret_algorithm,encrypted_secret,
-           wrapped_data_key,nonce,key_version,created_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        ("pc1", "t1", "u1", "openai", "chat", "byok", "verified", "AES-256-GCM",
-         b"ciphertext-with-tag", b"wrapped-data-key", b"123456789012", "kek-v1", now)
+           wrapped_data_key,nonce,key_version,created_at_ms,last_tested_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("pc1", "t1", "u1", "elevenlabs", "speech", "byok", "verified", "AES-256-GCM",
+         b"ciphertext-with-tag", b"wrapped-data-key", b"123456789012", "kek-v1", now, now)
     )
     expect_integrity_error(
         db,
@@ -116,9 +130,9 @@ def main():
     db.execute(
         """INSERT INTO provider_connections(
            connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
-           credential_kind,connection_status,operator_secret_ref,created_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?)""",
-        ("pc3", "t1", "u1", "elevenlabs", "tts", "operator_secret", "verified", "HALDO_ELEVENLABS_KEY", now)
+           credential_kind,connection_status,operator_secret_ref,created_at_ms,last_tested_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("pc3", "t1", "u1", "elevenlabs", "tts", "operator_secret", "verified", "HALDO_ELEVENLABS_KEY", now, now)
     )
     expect_integrity_error(
         db,
@@ -157,6 +171,29 @@ def main():
     db.execute(
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "u2", "member", "active", now, now)
+    )
+
+    expect_integrity_error(
+        db,
+        "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t1", "u2", "owner", "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE tenants SET owner_user_id='u2' WHERE tenant_id='t1'"
+    )
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-identity-share", "u1", "t1", "identity.visual.share", "identity-profile-sharing", '["avatar"]', "v1", now, now)
+    )
+    db.execute(
+        "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t2", "personal", "Second Tenant", "u1", now, now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-cross-tenant", "u2", "t2", "identity.visual", "identity-profile", '[]', "v1", now, now)
     )
 
     # Owner-bound image records and explicit consent create a private identity graph.
@@ -208,6 +245,38 @@ def main():
          "portrait-1", "photo", "private", "consent-identity", 1, "active", now, now)
     )
 
+    expect_integrity_error(
+        db,
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,visibility,consent_id,
+           is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-wrong-consent", "t1", "u1", "avatar_2d", "Wrong consent",
+         "portrait-1", "photo", "private", "consent-identity-share", 0, "active", now, now)
+    )
+    db.execute(
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,visibility,consent_id,
+           share_consent_id,is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-shared", "t1", "u1", "avatar_2d", "Shared Avatar",
+         "portrait-1", "photo", "shared", "consent-identity", "consent-identity-share",
+         0, "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,visibility,consent_id,
+           share_consent_id,is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-shared-wrong-consent", "t1", "u1", "avatar_2d", "Wrong share consent",
+         "portrait-1", "photo", "shared", "consent-identity", "consent-identity",
+         0, "active", now, now)
+    )
+
     # Speech and singing are distinct user-owned capabilities, with separate consent purposes.
     db.execute(
         "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -216,6 +285,10 @@ def main():
     db.execute(
         "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
         ("consent-voice-u2", "u2", "t1", "voice.clone", "voice-profile-creation", '["voice_sample","voice_profile"]', "v1", now, now)
+    )
+    db.execute(
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-voice-share", "u1", "t1", "voice.clone.share", "voice-profile-sharing", '["voice_profile"]', "v1", now, now)
     )
     db.execute(
         "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -284,6 +357,41 @@ def main():
          "private", "consent-voice", 1, now, now)
     )
 
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,is_default,
+           created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-wrong-consent", "t1", "u1", "Wrong consent", "speech", "voice-sample-1",
+         "audio_sample", "[]", "unverified", "draft", "private", "consent-identity", 0, now, now)
+    )
+    db.execute(
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,share_consent_id,
+           is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-shared", "t1", "u1", "Shared Speech", "speech", "voice-sample-1",
+         "audio_sample", "[]", "unverified", "draft", "shared", "consent-voice",
+         "consent-voice-share", 0, now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,share_consent_id,
+           is_default,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-shared-wrong-consent", "t1", "u1", "Wrong share", "speech", "voice-sample-1",
+         "audio_sample", "[]", "unverified", "draft", "shared", "consent-voice",
+         "consent-identity-share", 0, now, now)
+    )
+
     # A verified voice must have a concrete verification method and timestamp.
     expect_integrity_error(
         db,
@@ -315,6 +423,39 @@ def main():
         "SELECT verification_status, verification_method, verified_at_ms FROM voice_profiles WHERE voice_profile_id='voice-1'"
     ).fetchone()
     assert verified_voice == ("verified", "challenge_phrase", now)
+
+    db.execute(
+        "UPDATE consents SET revoked_at_ms=? WHERE consent_id='consent-identity-share'",
+        (now + 1,)
+    )
+    identity_sharing_after_revoke = db.execute(
+        "SELECT visibility, share_consent_id FROM identity_profiles WHERE identity_profile_id='identity-shared'"
+    ).fetchone()
+    assert identity_sharing_after_revoke == ("private", None)
+    db.execute(
+        "UPDATE consents SET revoked_at_ms=? WHERE consent_id='consent-voice-share'",
+        (now + 2,)
+    )
+    voice_sharing_after_revoke = db.execute(
+        "SELECT visibility, share_consent_id FROM voice_profiles WHERE voice_profile_id='voice-shared'"
+    ).fetchone()
+    assert voice_sharing_after_revoke == ("private", None)
+    db.execute(
+        "UPDATE consents SET revoked_at_ms=? WHERE consent_id='consent-identity'",
+        (now + 3,)
+    )
+    identity_after_revoke = db.execute(
+        "SELECT profile_status, visibility, share_consent_id, is_default FROM identity_profiles WHERE identity_profile_id='identity-1'"
+    ).fetchone()
+    assert identity_after_revoke == ("revoked", "private", None, 0)
+    db.execute(
+        "UPDATE consents SET revoked_at_ms=? WHERE consent_id='consent-voice'",
+        (now + 4,)
+    )
+    voice_after_revoke = db.execute(
+        "SELECT profile_status, visibility, share_consent_id, is_default FROM voice_profiles WHERE voice_profile_id='voice-1'"
+    ).fetchone()
+    assert voice_after_revoke == ("revoked", "private", None, 0)
 
     # Tenant-owned resources must reference an active membership row at insert time.
     expect_integrity_error(
@@ -348,10 +489,13 @@ def main():
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
     print("PASS 15 identity/provider tables and required indexes are created in SQLite/D1-compatible SQL.")
-    print("PASS email uniqueness, tenant memberships and roles are constrained.")
+    print("PASS email uniqueness, automatic tenant-owner membership, immutable ownership and roles are constrained.")
+    print("PASS active accounts are required for new sessions and active memberships.")
     print("PASS sessions and API tokens store only 32-byte hashes, not bearer tokens.")
     print("PASS BYOK records require AES-256-GCM envelope-encrypted ciphertext.")
     print("PASS operator credentials are secret references, not plaintext database values.")
+    print("PASS tenant-scoped consents require membership and purpose-specific identity/voice consent.")
+    print("PASS consent revocation disables profiles and removes sharing access.")
     print("PASS private media, identity profiles and voice profiles are bound to their own tenant/user media and consents.")
     print("PASS personal human portraits, avatar variants and speech/singing voice modes are represented separately.")
     print("PASS private profile defaults are unique per owner and voice mode.")
