@@ -791,6 +791,13 @@
           out+='<div class="hdms-card"><b>Master-Kanal</b><div class="hdms-mixrow"><b>Master</b><label class="hdms-muted">LEVEL<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.master*100)+'" data-master></label><span></span><span></span></div><div class="hdms-mixrow"><b>Reverb</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.reverb*100)+'" data-reverb></label><span></span><span></span></div><div class="hdms-mixrow"><b>Delay</b><label class="hdms-muted">SEND<input class="hdms-input" type="range" min="0" max="100" value="'+Math.round(state.delay*100)+'" data-delay></label><span></span><span></span></div><div class="hdms-muted">WAV Export rendert die vollständige 8-Takt-Arrangement-Timeline einschließlich der gewählten Patterns und Piano-Noten.</div><button class="hdms-btn active" id="hdms-export" style="margin-top:12px;width:100%">⬇ WAV exportieren</button></div>';
         }
         panel.innerHTML=out;
+        if(tab==='song'){
+          var savedDraft=state.songDraft||clone(DEFAULT.songDraft);
+          root.querySelector('#hdms-song-genre').value=savedDraft.genre;
+          root.querySelector('#hdms-song-language').value=savedDraft.language;
+          root.querySelector('#hdms-song-mood').value=savedDraft.mood;
+          root.querySelector('#hdms-song-voice').value=savedDraft.voice;
+        }
       }
       function makeGraph(ctx){
         var master=ctx.createGain(),analyser=ctx.createAnalyser(),reverb=ctx.createConvolver(),delay=ctx.createDelay(1),delayFb=ctx.createGain(),delayWet=ctx.createGain(),revWet=ctx.createGain(),tracks={};
@@ -901,6 +908,23 @@
         }catch(e){say('MIDI-Exportfehler: '+e.message);}
       }
       function bind(){
+        if(tab==='song'){
+          ['#hdms-song-prompt','#hdms-song-lyrics','#hdms-song-genre','#hdms-song-language','#hdms-song-mood','#hdms-song-voice','#hdms-song-instruments','#hdms-song-bpm'].forEach(function(selector){
+            var field=root.querySelector(selector);if(!field)return;
+            field.addEventListener('change',function(){
+              var draft=captureSongDraft();save();
+              var bpmField=root.querySelector('#hdms-song-bpm');
+              if(bpmField)bpmField.value=String(draft.bpm);
+              songStatus('Song-Einstellungen und Text lokal im Projekt gespeichert.');
+            });
+          });
+          var localSong=root.querySelector('#hdms-song-local');
+          if(localSong)localSong.addEventListener('click',buildLocalInstrumental);
+          var aiSong=root.querySelector('#hdms-song-ai');
+          if(aiSong)aiSong.addEventListener('click',generateSongWithAI);
+          var aiLyrics=root.querySelector('#hdms-song-lyrics-ai');
+          if(aiLyrics)aiLyrics.addEventListener('click',generateLyricsWithAI);
+        }
         panel.querySelectorAll('[data-arrangement-bar]').forEach(function(el){el.addEventListener('change',function(){var i=Number(el.dataset.arrangementBar),id=el.value;state.arrangement[i]=patternById(id)?id:null;save();say('Arrangement-Takt '+(i+1)+' aktualisiert.');});});
         var fillArrangement=root.querySelector('#hdms-arrangement-fill');if(fillArrangement)fillArrangement.addEventListener('click',function(){state.arrangement=Array(8).fill(state.activePatternId);save();render();bind();say('Aktives Pattern auf alle 8 Takte verteilt.');});
         var clearArrangement=root.querySelector('#hdms-arrangement-clear');if(clearArrangement)clearArrangement.addEventListener('click',function(){state.arrangement=Array(8).fill(null);save();render();bind();say('Arrangement-Timeline geleert.');});
