@@ -1,5 +1,25 @@
 # HalDo AI OS Pro Max – Bestandsaudit für main
 
+## Aktueller Main-Prüfstand – 17.12.2026
+
+**Geprüfter Main-Commit:** `22cd3f2790310f994497e3891096ab50526930d3` (PR #282; Worker-Asset-Härtung, keine Änderung an App-Shell oder Registry).
+
+- **95 aktive Registry-Apps** und **95/95 sichtbare Apps / Platzierungen**.
+- **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen**, **39** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
+- **0 vollständig freigegeben**, **6 teilweise browsergeprüft**, **89** Apps mit offener individueller Abnahme. Die sechs Teilnachweise sind Anatomie, Arztbuch, Fitness, QR Studio, QR Sticker und System Center; alle neun Release-Gates bleiben offen.
+
+**Nachweisstand:** Der letzte Main-Push-Inventarlauf vor PR #282, [Run #49953284720](https://github.com/haldoaios-Official/HalDo/actions/runs/49953284720) auf `b64cf484c0607bd8f5785e79930b2d4bdfaa8ae1`, bestand die Registry-/A–Z-/Acceptance-Verträge, die app-spezifischen Chromium-Regressionen und die veröffentlichten Pages-Smoke-Tests für Anatomie und QR. Der vollständige Inventarlauf auf dem PR-#282-Merge-Kandidaten [Run #49954129233](https://github.com/haldoaios-Official/HalDo/actions/runs/49954129233) bestand ebenfalls. PR #282 wurde danach in `main` übernommen; ein separater Pages-Deploy-/Live-Smoke-Lauf nach dem Merge-Commit ist nicht belegt.
+
+**Veröffentlichte Farbige Anatomie:** Der Pages-Smoke-Test aus Run #49953284720 bestätigte das dekodierte persönliche 2D-Porträt, die Übersichtskarte „Farbige Anatomie“ und den funktionierenden Startweg. Der spezialisierte Workflow [#49940602038](https://github.com/haldoaios-Official/HalDo/actions/runs/49940602038) bestand ebenfalls. Diese Nachweise belegen Darstellung und Startpfad, aber keine Umwandlung des Porträts in ein vollständiges 3D-Modell.
+
+**Fitness:** **13/13** Haupt-Shell-Prüfungen im Inventarlauf auf dem PR-#282-Kandidaten bestanden. Die neun Produkt-Release-Gates bleiben offen. **Arztbuch:** Die Dokument-/Einwilligungs-/Überweisungsregression bestand mit **10/10**; auch dies ist keine Freigabe für echte Patientendaten oder einen Mehrbenutzerbetrieb.
+
+**Anatomie-Grenze:** Die 179 lokalen GLB-Skelettteile und ihre Quellraum-/SHA-Prüfungen sind technisch belegt. Vollständige Muskel-, Organ-, Nerven- und Gefäßlayer, vollständige pädiatrische Ganzkörpermodelle sowie fachliche/klinische Validierung sind dadurch nicht nachgewiesen.
+
+**Worker-Grenze:** PR #282 ergänzt statische Asset-Ausschlüsse und einen CI-Dry-Run. Der Worker bleibt absichtlich fail-closed; kein produktiver Worker-Deploy und kein aktives KI-Backend sind nachgewiesen.
+
+> Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Frühere Kennzahlen wie 85/90/91/93 Apps dürfen nicht als aktueller Main-Bestand gelesen werden.
+
 Historischer Ausgangsprüfstand: 30.11.2026
 Historischer Hauptzweig-Snapshot: main
 Historischer Ausgangs-Commit: b505ae264ea1d6d9e79d8b2060403d30b17f66b7
