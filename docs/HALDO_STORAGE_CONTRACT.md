@@ -42,3 +42,9 @@ A first targeted migration batch is being prepared for:
 These changes are not considered accepted until the main-shell Chromium regression verifies both the injected storage-error path and a successful retry for each migrated app.
 
 Older inline app families and the separate legacy module framework still need their own owner-by-owner migration. Do not change their storage adapters simply because they use a similarly named `store.set` function.
+
+## API-Key Manager und Mehrbenutzer-Sicherheitsgrenze – 17.12.2026
+
+Der bisherige API-Key-Manager wird durch die neue API & Provider Center-Oberfläche auf einen fail-closed Status-/Katalogmodus umgestellt. Sie nimmt keine Provider-Schlüssel entgegen, speichert keine neuen Secrets und bietet keinen Klartext-JSON-Export. Der alte Speicher haldo_haldo_api_keys_v1 kann noch vorhandene Klartextwerte enthalten; die UI zeigt nur Providernamen und erlaubt nach ausdrücklicher Bestätigung das Löschen dieser lokalen Kopie. Das Löschen widerruft keinen Provider-Key beim externen Anbieter. Diese Korrektur ist auf einem Draft-Branch und noch nicht auf main.
+
+Ziel: BYOK und HalDo-Betreiber-Secrets serverseitig verschlüsseln; HalDo-interne API-Tokens nur gehasht, scopebegrenzt und widerrufbar speichern. Der lokale DataVault ist weiterhin ein persönlicher gerätegebundener Tresor, kein Multi-User- oder Tenant-Backend.
