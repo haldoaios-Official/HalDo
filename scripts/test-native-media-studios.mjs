@@ -96,10 +96,27 @@ try {
       const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
       return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
     }).map(control=>({tag:control.tagName,field:control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
-    const ids=controls.map(control=>control.id).filter(Boolean);
-    return {controlCount:controls.length,missing,duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)};
+    const selectors=controls.map(control=>{
+      if(control.hasAttribute('data-song-field'))return 'data-song-field='+control.getAttribute('data-song-field');
+      if(control.hasAttribute('data-song-instrument'))return 'data-song-instrument='+control.getAttribute('data-song-instrument');
+      return 'unmapped';
+    });
+    const ids=controls.map(control=>control.id);
+    return {
+      controlCount:controls.length,selectors,missing,
+      missingIds:controls.filter(control=>!control.id).map(control=>selectors[controls.indexOf(control)]),
+      duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)
+    };
   });
-  assert.ok(songControlAudit.controlCount>=17,'The Song Studio must expose all song metadata and instrument controls.');
+  assert.deepEqual(songControlAudit.selectors,
+    ['data-song-field=prompt','data-song-field=lyrics','data-song-field=language','data-song-field=genre',
+     'data-song-field=mood','data-song-field=voice','data-song-field=duration','data-song-field=bpm',
+     'data-song-instrument=tembur','data-song-instrument=daf','data-song-instrument=duduk',
+     'data-song-instrument=saz','data-song-instrument=piano','data-song-instrument=strings',
+     'data-song-instrument=guitar','data-song-instrument=synth','data-song-instrument=drums'],
+    'The Song Studio must expose every expected metadata field and instrument control exactly once.');
+  assert.deepEqual(songControlAudit.missingIds,[],
+    'Every Song Studio field and instrument checkbox must have a stable unique DOM ID.');
   assert.deepEqual(songControlAudit.missing,[],
     'Every Song Studio input, select and textarea must have an associated visible label or a non-empty accessible name.');
   assert.deepEqual(songControlAudit.duplicateIds,[],
