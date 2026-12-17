@@ -213,3 +213,15 @@ Für Bildgenerierung, fotorealistische Avatar-Ableitungen, 3D-Rigging und Videog
 ### D1-Schema – branchweise Grundlage, nicht angewendet
 Der Arbeitsbranch enthält `migrations/0001_identity_sessions.sql` und `scripts/test-identity-schema.py`. Das Schema modelliert User-Credentials, Passkeys/Challenges, Sessions, Tenants/Memberships, Einwilligungen, BYOK (nur AES-256-GCM-Ciphertext + gewrappten DEK + Nonce + Key-Version), Betreiber-Secrets (nur Binding-Referenz), gehashte HalDo-API-Tokens, private Medienmetadaten, Usage und Audit. Die CI führt eine SQLite-Vertragsprüfung durch. Es existiert weiterhin keine D1-Bindung, keine Auth-/Session-Laufzeit und kein produktiver Vault; die Migration wurde nicht angewendet.
 
+### Private Identity Library: Portraits, Avatar-Varianten und Voice-Profile
+Die D1-Migration enthält jetzt zusätzlich zwei explizite, nutzergebundene Profilobjekte:
+
+- `identity_profiles`: persönliche Originalidentität sowie Varianten `personal_human`, `avatar_2d`, `avatar_3d`, `android`, `cyborg`, `robot`, `hologram` und `golden_angel`. Originalporträt und gerenderte Ableitung verweisen jeweils auf private Medien desselben Tenant-/User-Paares. Profile sind standardmäßig privat. Ein Wechsel zu `shared` erfordert eine separat verknüpfte Sharing-Einwilligung.
+- `voice_profiles`: eigene Profile mit getrennten Modi `speech`, `singing`, `dubbing` und `live_assistant`. Jedes Profil verweist auf eine eigene private Audio-Probe, eine passende Nutzer-Einwilligung und – wenn ein Provider genutzt wird – auf die Provider-Verbindung desselben Besitzers. `provider_voice_ref` ist nur eine opake Provider-ID, kein API-Key.
+- Die Tabellen erzwingen genau ein aktives Standard-Identitätsprofil pro Eigentümer und genau ein Standard-Stimmprofil pro Voice-Modus. Sprache/Locale-Codes und Verifizierungsstatus bleiben je Stimme getrennt; eine bestätigte Sprechstimme beweist nicht automatisch eine Gesangsstimme.
+- Composite Foreign Keys verhindern, dass ein Profil das Foto, die Audio-Probe, die Einwilligung oder Provider-Verbindung eines anderen Users/Tenants referenziert.
+
+Die SQLite-Vertragsprüfung umfasst jetzt auch Negativfälle für fremde Porträt-/Audio-Dateien, Provider-Verbindungen, doppelte Default-Profile und die Trennung von Speech/Singing.
+
+**Nicht produktiv:** Diese Tabellen sind erst Schemaentwurf und Testvertrag. Noch keine private Medien-Cloud, Upload-API, Identitätsprofilverwaltung, Stimmverifizierung, Voice-Clone-Trainingsstrecke oder echte Profil-Synchronisierung im laufenden Worker.
+
