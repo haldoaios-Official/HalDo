@@ -728,9 +728,9 @@
             "Ein aus Emoji Pro Max übernommener Sticker mit zwei persönlichen Porträts und Gedankenblase wird im Chat als lokale Nachricht gespeichert.",
             "Die Chat-Arbeitsbereiche bleiben bei 900 px in drei nutzbaren Spalten und stapeln sich bei 390 px ohne horizontales Quetschen."
           ],
-          "lastSuccessfulCommit": "9bf580aa447b808d1fee798a283c5efd82ad1efe",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383",
-          "note": "5/5 explizite Chat-Pro-PASS-Blöcke innerhalb des Experience-System-Browserlaufs. Der umfassende Experience-GitHub-Workflow endete mit 14/14 erfolgreichen Schritten."
+          "lastSuccessfulCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
+          "note": "5/5 explizite Chat-Pro-PASS-Blöcke im aktuellen Experience-System-Workflow; aktueller Head wurde mit 14/14 Workflow-Schritten bestanden."
         }
       ],
       "note": "Begrenzter Browser-Teilnachweis. Offen bleiben insbesondere authentifizierte Mehrbenutzerzustellung, Konto-/Kontaktverwaltung, Ende-zu-Ende-Verschlüsselung, verschlüsselte lokale Speicherung, echte Dateibyte-Übertragung, Synchronisierung und mobile/Barrierefreiheits-Abnahme. Alle neun App-Release-Gates bleiben offen."
@@ -771,9 +771,9 @@
             "Portable SVG-Sticker betten beide gewählten Porträtbilder ein; der PNG-Export erzeugt einen echten nichtleeren image/png-Blob.",
             "Der Sticker wird in das richtige Chatfenster zurückgegeben und als lokale Nachricht gespeichert."
           ],
-          "lastSuccessfulCommit": "9bf580aa447b808d1fee798a283c5efd82ad1efe",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383",
-          "note": "3/3 explizite Emoji-Pro-Max-PASS-Blöcke innerhalb des Experience-System-Browserlaufs. Der umfassende Experience-GitHub-Workflow endete mit 14/14 erfolgreichen Schritten."
+          "lastSuccessfulCommit": "25f8497277f5ffabe042b4360d0d5b4978b8cad2",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869",
+          "note": "3/3 explizite Emoji-Pro-Max-PASS-Blöcke im aktuellen Experience-System-Workflow; aktueller Head wurde mit 14/14 Workflow-Schritten bestanden."
         }
       ],
       "note": "Begrenzter Browser-Teilnachweis. Die Szenenzuordnung ist lokale Regelverarbeitung, keine KI-Bildgenerierung; die Porträts sind öffentliche Website-Dateien und lokale Szenen werden derzeit unverschlüsselt im Browser gespeichert. Ein produktiver Bildprovider, private Foto-Upload-Pipeline und vollständige Datenschutz-/Datenlebenszyklus-/Mobil-Abnahme fehlen. Alle neun App-Release-Gates bleiben offen."
