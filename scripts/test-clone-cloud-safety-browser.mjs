@@ -22,7 +22,8 @@ const server=http.createServer(async(req,res)=>{
 
 let browser;
 const errors=[];
-const cloudRequests=[];\nconst providerRequests=[];
+const cloudRequests=[];
+const providerRequests=[];
 const photoFixture='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/YQAAAABJRU5ErkJggg==';
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
