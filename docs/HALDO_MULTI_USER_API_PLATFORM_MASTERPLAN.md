@@ -243,3 +243,6 @@ Der SQLite-Vertragstest enthält Negativfälle für inaktive Tenant-Owner, falsc
 
 ### Datenformate und Medienintegrität
 Die Migration validiert zusätzlich die Form der strukturierten Daten: Listenfelder (Provider-Scopes, erlaubte Modelle, App-Allowlist, Locale-Codes, Consent-Datenkategorien und Passkey-Transporte) müssen gültige JSON-Arrays sein; Profil-/Audit-Metadaten müssen gültige JSON-Objekte sein. Medien-SHA-256 wird als genau 64 Zeichen langer kleingeschriebener Hexwert geprüft. Ungültige Formate dürfen nicht erst in der UI auffallen.
+
+### Mitgliedschaftsänderungen
+Die Datenbank blockiert zusätzlich das Verschieben einer bestehenden Mitgliedschaft auf eine andere User-/Tenant-Kombination. Eine aktive Mitgliedschaft kann beim UPDATE nur für ein aktives Konto bestehen bleiben; ein gesperrtes Konto kann nicht über ein UPDATE reaktiviert werden. Wiederbeitritt oder Tenant-Wechsel brauchen einen separaten Einladungs-/Membership-Workflow.
