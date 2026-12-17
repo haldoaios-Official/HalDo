@@ -85,3 +85,14 @@ Der Worker bleibt bis zum Abschluss der Auth-/Session-/CSRF-/Tenant-/Secret-Vaul
 
 Der statische GitHub-Pages-Origin darf nicht stillschweigend auf eine neue Worker-Domain umgestellt werden. Login/Provider-Verkehr darf erst nach geprüftem Origin-/Cookie-/CSRF-Konzept freigeschaltet werden.
 Vollständiger Zielvertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md.
+
+## 7. D1 Identity-/Provider-Schema – erster kontrollierter Entwurf (17.12.2026)
+
+Im Feature-Branch `feat/haldo-account-api-platform-20261217` liegt die erste D1-/SQLite-kompatible Migration unter `migrations/0001_identity_sessions.sql`. Sie beschreibt Nutzerkonten, Passwort-Hash-Metadaten, Passkeys, Einmal-Challenges, Tenants/Memberships, widerrufbare Sessions mit Hashwerten, Consents, verschlüsselte BYOK-Verbindungen, Betreiber-Secret-Referenzen, gehashte interne HalDo-API-Tokens, private Medienmetadaten, Usage-Ledger und Audit-Ereignisse.
+
+Die BYOK-Zeilen verlangen strukturell AES-256-GCM-Ciphertext, einen gewrappten Datenverschlüsselungsschlüssel, einen 12-Byte-Nonce und eine Schlüsselversion. Betreiberzugänge enthalten nur einen Secret-Binding-Verweis. Die Migration enthält kein Feld für einen Klartext-Provider-Key. Interne HalDo-Tokens werden als 32-Byte-Hash gespeichert; der Rohwert soll nur einmal bei der Ausgabe erscheinen.
+
+`scripts/test-identity-schema.py` führt die Migration in einer lokalen In-Memory-SQLite-Datenbank aus und prüft Tabellen, Fremdschlüssel, eindeutige E-Mail-Adressen, Rollen, Session-/API-Token-Hashes, die Verschlüsselungsfelder, Operator-Secret-Referenzen und Usage-Idempotenz. Die Cloudflare-Worker-CI führt diesen Vertragstest zusätzlich zu den bisherigen Fail-Closed- und Assettests aus.
+
+**Wichtig – noch nicht produktiv:** Die Migration wird nicht angewendet. `wrangler.jsonc` enthält weiterhin keine D1-Bindung oder Datenbank-ID; es gibt keine Registrierung, Passwortprüfung, Passkey-Challenge, Sessionausgabe, CSRF-Ausstellung/-Prüfung, Tenant-Autorisierung, R2-Medienablage oder Secret-Vault-Laufzeit. Der Worker bleibt auf HTTP 503 für nicht eingerichtete Auth-/Provider-Routen. Die Schema-Constraints allein sind kein Beweis für Tenant-Isolation oder Verschlüsselung im laufenden Dienst.
+
