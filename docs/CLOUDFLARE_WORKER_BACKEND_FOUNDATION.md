@@ -119,3 +119,5 @@ Die aktuelle Branch-Migration ergänzt über einfache Fremdschlüssel hinaus Dat
 - `connection_status='verified'` braucht einen `last_tested_at_ms`-Zeitstempel.
 
 Die Python-/SQLite-Prüfung wurde um entsprechende Positiv-/Negativfälle erweitert. Die Prüfung muss auf dem aktuellen PR-Head noch erfolgreich durchlaufen; ein bestandener SQLite-Test würde weiterhin keine Live-Worker-Authentifizierung, D1-Bindung oder Runtime-Tenant-Isolation beweisen.
+
+Die Migration verlangt außerdem gültige JSON-Strukturen (Array-/Objektform je Feld), einen 32-Byte-Hash für optionale Challenge-Ziele und einen syntaktisch gültigen kleingeschriebenen SHA-256-Textwert für private Medien. Der SQLite-Test fügt ungültige JSON- und Hashwerte gezielt ein und erwartet Datenbankablehnung. D1 dokumentiert die Unterstützung seiner SQLite-JSON-Erweiterung; die tatsächliche Worker-/D1-Migration bleibt bis zur Einrichtung einer echten Datenbank unapplied. (Cloudflare D1 SQL API: https://developers.cloudflare.com/d1/sql-api/sql-statements/)
