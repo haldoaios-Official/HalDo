@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS passkeys (
   public_key BLOB NOT NULL CHECK(length(public_key) BETWEEN 32 AND 4096),
   sign_count INTEGER NOT NULL DEFAULT 0 CHECK(sign_count >= 0),
   transports_json TEXT NOT NULL DEFAULT '[]'
-    CHECK(json_valid(transports_json) AND json_type(transports_json) = 'array'),
+    CHECK(CASE WHEN json_valid(transports_json) THEN json_type(transports_json) = 'array' ELSE 0 END),
   label TEXT NOT NULL DEFAULT '' CHECK(length(label) <= 120),
   created_at_ms INTEGER NOT NULL,
   last_used_at_ms INTEGER,
@@ -213,7 +213,7 @@ CREATE TABLE IF NOT EXISTS consents (
   capability_id TEXT NOT NULL,
   purpose TEXT NOT NULL CHECK(length(purpose) BETWEEN 1 AND 160),
   data_categories_json TEXT NOT NULL
-    CHECK(json_valid(data_categories_json) AND json_type(data_categories_json) = 'array'),
+    CHECK(CASE WHEN json_valid(data_categories_json) THEN json_type(data_categories_json) = 'array' ELSE 0 END),
   policy_version TEXT NOT NULL,
   granted_at_ms INTEGER NOT NULL,
   revoked_at_ms INTEGER,
@@ -242,9 +242,9 @@ CREATE TABLE IF NOT EXISTS provider_connections (
   key_version TEXT,
   operator_secret_ref TEXT,
   scopes_json TEXT NOT NULL DEFAULT '[]'
-    CHECK(json_valid(scopes_json) AND json_type(scopes_json) = 'array'),
+    CHECK(CASE WHEN json_valid(scopes_json) THEN json_type(scopes_json) = 'array' ELSE 0 END),
   allowed_models_json TEXT NOT NULL DEFAULT '[]'
-    CHECK(json_valid(allowed_models_json) AND json_type(allowed_models_json) = 'array'),
+    CHECK(CASE WHEN json_valid(allowed_models_json) THEN json_type(allowed_models_json) = 'array' ELSE 0 END),
   created_at_ms INTEGER NOT NULL,
   last_tested_at_ms INTEGER,
   rotated_at_ms INTEGER,
@@ -286,9 +286,9 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   token_prefix TEXT NOT NULL CHECK(length(token_prefix) BETWEEN 4 AND 20),
   label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 120),
   scopes_json TEXT NOT NULL
-    CHECK(json_valid(scopes_json) AND json_type(scopes_json) = 'array'),
+    CHECK(CASE WHEN json_valid(scopes_json) THEN json_type(scopes_json) = 'array' ELSE 0 END),
   app_allowlist_json TEXT NOT NULL DEFAULT '[]'
-    CHECK(json_valid(app_allowlist_json) AND json_type(app_allowlist_json) = 'array'),
+    CHECK(CASE WHEN json_valid(app_allowlist_json) THEN json_type(app_allowlist_json) = 'array' ELSE 0 END),
   created_at_ms INTEGER NOT NULL,
   expires_at_ms INTEGER NOT NULL,
   last_used_at_ms INTEGER,
@@ -338,7 +338,7 @@ CREATE TABLE IF NOT EXISTS identity_profiles (
   rendered_media_id TEXT,
   rendered_media_kind TEXT CHECK(rendered_media_kind IN ('photo','avatar','image')),
   profile_metadata_json TEXT NOT NULL DEFAULT '{}'
-    CHECK(json_valid(profile_metadata_json) AND json_type(profile_metadata_json) = 'object'),
+    CHECK(CASE WHEN json_valid(profile_metadata_json) THEN json_type(profile_metadata_json) = 'object' ELSE 0 END),
   visibility TEXT NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','shared')),
   consent_id TEXT NOT NULL,
   share_consent_id TEXT,
@@ -462,7 +462,7 @@ CREATE TABLE IF NOT EXISTS voice_profiles (
   provider_voice_ref TEXT CHECK(provider_voice_ref IS NULL OR length(provider_voice_ref) BETWEEN 1 AND 160),
   provider_model_id TEXT CHECK(provider_model_id IS NULL OR length(provider_model_id) BETWEEN 1 AND 120),
   locale_codes_json TEXT NOT NULL DEFAULT '[]'
-    CHECK(json_valid(locale_codes_json) AND json_type(locale_codes_json) = 'array'),
+    CHECK(CASE WHEN json_valid(locale_codes_json) THEN json_type(locale_codes_json) = 'array' ELSE 0 END),
   verification_status TEXT NOT NULL DEFAULT 'unverified'
     CHECK(verification_status IN ('unverified','pending','verified','rejected','revoked')),
   verification_method TEXT
@@ -641,7 +641,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   outcome TEXT NOT NULL CHECK(outcome IN ('allowed','denied','succeeded','failed')),
   request_id TEXT,
   redacted_metadata_json TEXT NOT NULL DEFAULT '{}'
-    CHECK(json_valid(redacted_metadata_json) AND json_type(redacted_metadata_json) = 'object'),
+    CHECK(CASE WHEN json_valid(redacted_metadata_json) THEN json_type(redacted_metadata_json) = 'object' ELSE 0 END),
   created_at_ms INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_events_tenant_created
