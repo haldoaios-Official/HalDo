@@ -463,7 +463,7 @@ Geprüfter PR-Head: `9bf580aa447b808d1fee798a283c5efd82ad1efe`. Alle **19/19 Git
 
 ## PR #289 – zusätzliche Teilnachweise für Chat Pro und Emoji Pro Max (17.12.2026)
 
-Die erfolgreiche Experience-System-Suite [Run #50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383) auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` enthält app-spezifische Prüffälle für Chat Pro und Emoji Pro Max. Beide IDs sind deshalb im PR-Kandidaten zusätzlich als `partial` erfasst. Der Suite-Gesamtlauf bestand **14/14** Prüfungen.
+Der erfolgreiche Experience-System-Lauf [#50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383) auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` endete mit **14/14 erfolgreichen GitHub-Actions-Schritten**. Innerhalb des Browser-Skripts sind **5/5 Chat-Pro-Prüfblöcke** und **3/3 Emoji-Pro-Max-Prüfblöcke** ausdrücklich als PASS markiert. Beide IDs sind deshalb im PR-Kandidaten zusätzlich als `partial` erfasst.
 
 - **Chat Pro:** getrennte gleichzeitige Chatfenster, Desktop-Drei-Zonen-Ansicht, lokale Nachrichten ohne falsche Serverzustellung, standardmäßig deaktivierte KI-Freigabe, deaktivierter Datei-Platzhalter und Sticker-Übergabe in das richtige Chatfenster.
 - **Emoji Pro Max:** zwei ausgewählte persönliche Porträts, natürlichsprachlich beschriebene und geordnete lokale Szenen, Gedankenblase, portable SVG-Einbettung beider Porträts, echter PNG-Blob und lokale Übergabe als Chatnachricht.
