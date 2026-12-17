@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "3871ce5485600397a3512a0022b386666274152d",
+    "commit": "920ffeb139c9df1d5e572e0706f353203df6aae2",
     "ref": "main"
   },
   "fileCount": 1003,
@@ -255,7 +255,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 49410
+      "size": 49346
     },
     {
       "path": "app-manager.js",
