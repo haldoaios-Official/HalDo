@@ -193,7 +193,7 @@ def main():
     )
     db.execute(
         "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
-        ("consent-identity-share", "u1", "t1", "identity.visual.share", "identity-profile-sharing", '["avatar"]', "v1", now, now)
+        ("consent-identity-share", "u1", "t1", "identity.visual.share", "identity-profile-sharing", '["avatar"]', "v1", now + 1, now + 1)
     )
     db.execute(
         "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
@@ -272,7 +272,7 @@ def main():
            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         ("identity-shared", "t1", "u1", "avatar_2d", "Shared Avatar",
          "portrait-1", "photo", "shared", "consent-identity", "consent-identity-share",
-         0, "active", now, now)
+         0, "active", now + 2, now + 2)
     )
     expect_integrity_error(
         db,
@@ -297,7 +297,7 @@ def main():
     )
     db.execute(
         "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
-        ("consent-voice-share", "u1", "t1", "voice.clone.share", "voice-profile-sharing", '["voice_profile"]', "v1", now, now)
+        ("consent-voice-share", "u1", "t1", "voice.clone.share", "voice-profile-sharing", '["voice_profile"]', "v1", now + 1, now + 1)
     )
     db.execute(
         "INSERT INTO private_media(media_id,tenant_id,owner_user_id,object_key,media_kind,mime_type,byte_size,sha256_hex,encryption_version,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
@@ -386,7 +386,7 @@ def main():
            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         ("voice-shared", "t1", "u1", "Shared Speech", "speech", "voice-sample-1",
          "audio_sample", "[]", "unverified", "draft", "shared", "consent-voice",
-         "consent-voice-share", 0, now, now)
+         "consent-voice-share", 0, now + 2, now + 2)
     )
     expect_integrity_error(
         db,
@@ -400,6 +400,23 @@ def main():
          "audio_sample", "[]", "unverified", "draft", "shared", "consent-voice",
          "consent-identity-share", 0, now, now)
     )
+
+    # A user may grant a separate sharing consent after a private profile already exists.
+    # Updating the profile must validate against updated_at_ms, not the original creation time.
+    db.execute(
+        "UPDATE identity_profiles SET visibility='shared',share_consent_id='consent-identity-share',updated_at_ms=? WHERE identity_profile_id='identity-1'",
+        (now + 2,)
+    )
+    assert db.execute(
+        "SELECT visibility,share_consent_id FROM identity_profiles WHERE identity_profile_id='identity-1'"
+    ).fetchone() == ("shared", "consent-identity-share")
+    db.execute(
+        "UPDATE voice_profiles SET visibility='shared',share_consent_id='consent-voice-share',updated_at_ms=? WHERE voice_profile_id='voice-1'",
+        (now + 2,)
+    )
+    assert db.execute(
+        "SELECT visibility,share_consent_id FROM voice_profiles WHERE voice_profile_id='voice-1'"
+    ).fetchone() == ("shared", "consent-voice-share")
 
     # A verified voice must have a concrete verification method and timestamp.
     expect_integrity_error(
