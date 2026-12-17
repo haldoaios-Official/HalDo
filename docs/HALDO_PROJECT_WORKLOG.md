@@ -141,3 +141,8 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - **Haupt-Shell:** 28 Inline-Skripte ließen sich statisch parsen. Die kanonischen Script-URLs für Music Studio, Emoji Pro Max, Keyboard Studio und Personal Photo Library sind jeweils genau einmal vorhanden.
 - **Projektkatalog:** Die Byte-Größen der geänderten Musik-/Emoji-Module und Browserregressionen wurden synchronisiert; der Snapshot enthält 1.008 Einträge und bleibt auf den aktuellen Main-Basis-Commit `f1b9e4c587e439e84b0830f22794b9ec5e5abd20` bezogen.
 - **Freigabestatus:** PR #289 bleibt Draft und ungemergt. Die zugehörigen GitHub-Actions-Läufe des aktuellen PR-Stands wurden zuletzt als `queued` gemeldet. Die isolierten Prüfungen oben ersetzen weder die echte Chromium-Regressionssuite noch den CI-Nachweis. `main` und die veröffentlichte GitHub-Pages-Seite wurden durch diese Branch-Arbeiten nicht verändert.
+### Chat-Anhangsgrenze – 17.12.2026
+
+- Der bisherige Büroklammer-Platzhalter speicherte nur den Dateinamen und verwarf die eigentlichen Datei-Bytes. Dieser irreführende Eingabepfad wurde entfernt.
+- Die Chat-Oberfläche zeigt den Dateitransfer jetzt ausdrücklich deaktiviert („Datei folgt“), bis lokaler Binärspeicher, Größen-/Typprüfung, Download und authentifizierte Serverübertragung umgesetzt und browsergeprüft sind.
+- Eine Regression prüft, dass kein aktives Datei-Input-Feld vorhanden ist und die deaktivierte Schaltfläche den offenen Backend-/Speicherumfang erklärt.
