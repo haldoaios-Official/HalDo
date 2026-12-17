@@ -829,3 +829,9 @@ Der folgende Ausbau liegt ausschließlich im Feature-Branch \`feat/haldo-chat-em
 
 **Release-Regel:** Erst nach bestandenen PR-Workflows und geprüften echten Browserabläufen darf dieser Arbeitsstand nach \`main\` übernommen und auf Pages als verfügbar bezeichnet werden.
 
+### Musikstudio-Nachtrag 17.12.2026 – Text zu lokaler Instrumental-Skizze
+- Der Song-Composer erstellt aus der Beschreibung/Lyrics einen lokalen, editierbaren Acht-Takt-Instrumental-Entwurf aus Intro, Strophe, Refrain und Bridge.
+- Die Noten/Patterns werden im vorhandenen Musikprojekt gespeichert, über die vorhandene Web-Audio-Engine abgespielt und als WAV/MIDI ausgegeben.
+- Der Ablauf produziert keine menschliche oder KI-Gesangsstimme und verwendet noch keine Original-Samples der gewählten traditionellen Instrumente.
+- Ein echter KI-Lyrics-/Audio-Provider bleibt backendseitig offen; ohne Adapter bleiben KI-Tasten gesperrt.
+
