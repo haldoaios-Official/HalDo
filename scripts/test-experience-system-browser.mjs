@@ -906,6 +906,22 @@ try{
   assert.equal(sharedEmojiState.text,'Ich denke an dich 💙');
   pass('Emoji Pro Max verwendet zwei echte HalDo-Porträts, speichert einen portablen Sticker mit eingebetteten Fotos und übernimmt ihn mit Gedankenblase als lokale Chatnachricht.');
 
+  // A second sequence in the reverse order catches UI controls that silently
+  // reorder selected actions into the static catalog order after generation.
+  const reverseEmojiRootId=await page.evaluate(()=>window.HalDo.EmojiPro.open());
+  const reverseEmojiStudio=page.locator('#'+reverseEmojiRootId);
+  await reverseEmojiStudio.waitFor({state:'visible',timeout:10000});
+  await reverseEmojiStudio.locator('[data-prompt]').fill('Wir trinken Kaffee, dann laufen wir aufeinander zu und umarmen uns.');
+  await reverseEmojiStudio.locator('[data-action="build"]').click();
+  await reverseEmojiStudio.locator('[data-status]').filter({hasText:'Szene lokal aus deinem Text zusammengestellt'}).waitFor();
+  const reverseActionOrder=await reverseEmojiStudio.locator('[data-action-select]').evaluate(select=>Array.from(select.selectedOptions).map(option=>option.value));
+  assert.deepEqual(reverseActionOrder,['drink','walk','hug'],
+    'The multi-select must retain the natural-language action order even when it differs from the static action list order.');
+  const reverseEmojiWindowId=await reverseEmojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
+  assert.ok(reverseEmojiWindowId,'A second Emoji Pro Max editor must be hosted in its own HalDo window.');
+  await page.evaluate(id=>window.HalDo.Win.close(id),reverseEmojiWindowId);
+  pass('Emoji Pro Max bewahrt auch die umgekehrte Reihenfolge Kaffee → Laufen → Umarmen im Bedienfeld.');
+
   const emojiWindowId=await emojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
   assert.ok(emojiWindowId,'Emoji Pro Max must be hosted in its own HalDo window.');
   await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
