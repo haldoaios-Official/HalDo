@@ -1154,6 +1154,18 @@ try{
     'Deleting one conversation must preserve the other local conversation.');
   assert.equal(afterConversationDelete.aiConsent,true,
     'Deleting one conversation must not silently change the separate AI-consent setting.');
+  const secondWindowAfterDelete=await secondChatShell.evaluate(node=>({
+    connected:node.isConnected,
+    windowId:node.closest('.win-pro,.window')?.id||'',
+    activeTitle:node.querySelector('.hdx-chat-title')?.textContent.trim()||'',
+    rows:Array.from(node.querySelectorAll('[data-open-chat]')).map(item=>({
+      id:item.getAttribute('data-open-chat'),title:item.textContent.trim()
+    }))
+  }));
+  console.log('Chat Pro cross-window deletion snapshot: '+JSON.stringify({
+    expectedWindowId:secondChatWindowId,expectedDeletedId:secondConversation.id,
+    snapshot:secondWindowAfterDelete,openChatWindows:document.querySelectorAll('#winLayer .hdx-chat-shell').length
+  }));
   await page.waitForFunction(({windowId,deletedConversationId})=>{
     const win=document.getElementById(windowId);
     const shell=win&&win.querySelector('.hdx-chat-shell');
