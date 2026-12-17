@@ -165,3 +165,11 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Der Worker-CI-Workflow führt nach dem Python-Schema-Vertragstest die Migration mit Wrangler gegen eine lokale, kurzlebige D1-Testdatenbank aus.
 - Danach prüft er die Foreign-Key-Integrität. Es gibt keinen Remote-D1-Befehl, keine echte Datenbank-ID und keinen Deployment-Schritt.
 - .gitattributes erzwingt LF für SQL-Migrationen, damit lokale Windows-Checkouts keinen CRLF-Migrationsfehler verursachen.
+
+### Provider-Consent und Widerruf – 17.12.2026
+- Jede Provider-Verbindung referenziert jetzt eine Einwilligung desselben Besitzers/Tenants mit exakt passendem Provider, Capability und Zweck `provider-connection`.
+- Neue Verbindungen ohne passende Einwilligung oder mit einem Consent für einen anderen Provider/eine andere Fähigkeit werden vom Datenbankschema abgewiesen.
+- Bei Einwilligungs-Widerruf wird die verknüpfte Provider-Verbindung mit Zeitstempel irreversibel als `revoked` markiert. Ein Reaktivieren ist gesperrt; erneute Nutzung braucht einen neuen Consent und einen neuen Connector.
+- BYOK- und Betreiber-Secret-Testfixtures enthalten jeweils gültige, explizite Provider-Consents. Negativtests prüfen falsche Consents, fehlende Verschlüsselungsfelder und Widerruf.
+- Statusgrenze bleibt unverändert: nur Schema-/SQLite-/lokale D1-Migrationsprüfung; keine produktive Auth-, Consent-UI-, D1- oder Providerlaufzeit.
+
