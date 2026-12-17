@@ -10839,6 +10839,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     const cloneState=value=>JSON.parse(JSON.stringify(value));
     let vaultKey=null,vaultSalt=null,vaultIterations=VAULT_ITERATIONS,vaultReady=false,vaultState=emptyState();
     let vaultMode='setup',vaultBusy=false,vaultError='',stateRevision=0,vaultOperationGeneration=0;
+    let rekeyPromptOpen=false,rekeyError='';
     let persistQueue=Promise.resolve();
     const activeSubscriptions=new Set();
     function toB64(bytes){
@@ -10974,7 +10975,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       vaultOperationGeneration++;
       stopAllSubscriptions();
       vaultKey=null;vaultSalt=null;vaultIterations=VAULT_ITERATIONS;vaultReady=false;vaultState=emptyState();
-      vaultMode='setup';vaultError='';vaultBusy=false;stateRevision++;
+      vaultMode='setup';vaultError='';vaultBusy=false;rekeyPromptOpen=false;rekeyError='';stateRevision++;
       emitUpdate();
       return true;
     }
@@ -10984,7 +10985,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       vaultOperationGeneration++;
       stopAllSubscriptions();
       vaultKey=null;vaultSalt=null;vaultIterations=VAULT_ITERATIONS;vaultReady=false;vaultState=emptyState();
-      vaultMode=detectVaultMode();vaultError='';vaultBusy=false;stateRevision++;
+      vaultMode=detectVaultMode();vaultError='';vaultBusy=false;rekeyPromptOpen=false;rekeyError='';stateRevision++;
       emitUpdate();
     }
     function assertVaultOperationCurrent(attempt){
@@ -11002,9 +11003,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
       const currentPassphrase=currentPassInput?currentPassInput.value:'';
       const nextPassphrase=newPassInput?newPassInput.value:'';
       const confirmation=confirmInput?confirmInput.value:'';
-      if(!currentPassphrase){rekeyError='Bitte gib zuerst die bisherige Tresor-Passphrase ein.';render();return;}
-      if(nextPassphrase.length<12){rekeyError='Die neue Passphrase muss mindestens 12 Zeichen lang sein.';render();return;}
-      if(nextPassphrase!==confirmation){rekeyError='Die neuen Passphrasen stimmen nicht überein.';render();return;}
+      if(!currentPassphrase){rekeyError='Bitte gib zuerst die bisherige Tresor-Passphrase ein.';emitUpdate();return;}
+      if(nextPassphrase.length<12){rekeyError='Die neue Passphrase muss mindestens 12 Zeichen lang sein.';emitUpdate();return;}
+      if(nextPassphrase!==confirmation){rekeyError='Die neuen Passphrasen stimmen nicht überein.';emitUpdate();return;}
       const attempt=++vaultOperationGeneration;
       vaultBusy=true;rekeyError='';emitUpdate();
       try{
@@ -11141,7 +11142,6 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function mount(id,requestedConversation){
       const root=document.getElementById(id);if(!root)return;
       let active=requestedConversation||'',replyTo='',pendingScene=null,unsubscribe=null;
-      let rekeyPromptOpen=false,rekeyError='';
       function stopSubscription(){
         if(typeof unsubscribe==='function'){try{unsubscribe();}catch(e){}}
         unsubscribe=null;
