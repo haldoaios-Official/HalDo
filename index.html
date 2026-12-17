@@ -715,7 +715,7 @@ HalDo.Registry = (() => {
     {id:'geo-quiz', n:'Geo Quiz', i:'🗺'},
     {id:'ezidi', n:'Êzîdî Wissen 🦚', i:'🦚'},
     {id:'recipe-scaler', n:'Recipe Scaler', i:'⚖️'},
-    {id:'music-studio', n:'Musik Studio', i:'🎼'},
+    {id:'music-studio', n:'HalDo Musik Studio Pro Max Professional', i:'🎼'},
     {id:'video-studio', n:'Video Studio', i:'🎬'},
     {id:'api-keys', n:'API Key Manager', i:'🔐'},
     {id:'settings', n:'Einstellungen A–Z', i:'⚙️'},
@@ -10166,7 +10166,7 @@ HalDo.Medien = {
       ['🎙','Podcasts',() => HalDo.Podcasts.open()],
       ['📻','Radio',() => HalDo.Radio.open()],
       ['📺','Mediathek',() => HalDo.Mediathek.open()],
-      ['🎼','HalDo Music Studio Pro',() => HalDo.MusicStudio.open()],
+      ['🎼','HalDo Musik Studio Pro Max Professional',() => HalDo.MusicStudio.open()],
       ['🎥','HalDo Video Studio Pro',() => HalDo.VideoStudio.open()],
       ['📸','Foto-Galerie',() => HalDo.Gallery.open()],
       ['🎞','Playlist',() => factory.list('🎞 Playlists', 'playlists_v1', 'Playlist hinzufügen…').open()],
@@ -10493,7 +10493,7 @@ const GENERIC_DESC = {
   'device-info':'Geräte-Info','loan':'Kredit-Rechner','science-lab':'Wissenschafts-Labor','sleep':'Schlaf-Tracker',
   'mood':'Stimmungs-Tracker','bookmarks':'Lesezeichen','reading':'Leseliste','vocab':'Vokabeln',
   'flashcards':'Karteikarten','ptable':'Periodensystem','mathsolver':'Mathe-Solver','stats2':'Statistik Pro',
-  'geo-quiz':'Geo-Quiz','ezidi':'Êzîdî Wissen','recipe-scaler':'Rezept-Skalierung','music-studio':'Musik-Studio',
+  'geo-quiz':'Geo-Quiz','ezidi':'Êzîdî Wissen','recipe-scaler':'Rezept-Skalierung','music-studio':'HalDo Musik Studio Pro Max Professional',
   'video-studio':'Video-Studio','api-keys':'API-Keys','settings':'Einstellungen','arztbuch':'Health',
   'navigation':'Navigation','wlan-bt':'WLAN/Bluetooth','email':'E-Mail','phone':'Telefon','videocall':'Video-Anruf'
 };
@@ -14414,7 +14414,7 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'Farbige Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'Farbige Anatomie Pro Max Professionell','music-studio':'HalDo Musik Studio Pro Max Professional','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
