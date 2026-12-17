@@ -181,6 +181,10 @@ def main():
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "u2", "member", "active", now, now)
     )
+    expect_integrity_error(
+        db,
+        "UPDATE tenant_memberships SET tenant_id='t2' WHERE tenant_id='t1' AND user_id='u2'"
+    )
 
     expect_integrity_error(
         db,
@@ -519,6 +523,10 @@ def main():
         "SELECT revoked_at_ms FROM sessions WHERE session_id='s1'"
     ).fetchone()
     assert revoked_session == (now + 5,), "Suspending a user must revoke active sessions."
+    expect_integrity_error(
+        db,
+        "UPDATE tenant_memberships SET membership_status='active' WHERE tenant_id='t1' AND user_id='u1'"
+    )
 
     # Reject malformed JSON payloads and invalid media digest data at the database boundary.
     expect_integrity_error(
