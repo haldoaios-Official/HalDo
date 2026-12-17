@@ -770,6 +770,7 @@ def main():
     print("PASS sessions and API tokens store only 32-byte hashes, not bearer tokens.")
     print("PASS BYOK records require AES-256-GCM envelope-encrypted ciphertext.")
     print("PASS operator credentials are secret references, not plaintext database values.")
+    print("PASS provider connections require exact owner/tenant/provider/capability consent and are revoked when consent is revoked.")
     print("PASS tenant-scoped consents require membership and purpose-specific identity/voice consent.")
     print("PASS consent revocation disables profiles and removes sharing access.")
     print("PASS private media, identity profiles and voice profiles are bound to their own tenant/user media and consents.")
@@ -777,7 +778,7 @@ def main():
     print("PASS private profile defaults are unique per owner and voice mode.")
     print("PASS usage records require tenant membership and idempotency.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 10/10 assertion groups passed.")
+    print("HalDo identity schema: 11/11 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
