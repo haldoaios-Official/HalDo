@@ -246,3 +246,15 @@ Die Migration validiert zusätzlich die Form der strukturierten Daten: Listenfel
 
 ### Mitgliedschaftsänderungen
 Die Datenbank blockiert zusätzlich das Verschieben einer bestehenden Mitgliedschaft auf eine andere User-/Tenant-Kombination. Eine aktive Mitgliedschaft kann beim UPDATE nur für ein aktives Konto bestehen bleiben; ein gesperrtes Konto kann nicht über ein UPDATE reaktiviert werden. Wiederbeitritt oder Tenant-Wechsel brauchen einen separaten Einladungs-/Membership-Workflow.
+
+### Einbahnstraßen für Authentifizierung, Einwilligung und private Identität
+Die Datenbankhärtung ergänzt nun folgende unveränderliche Regeln:
+- Auth-Challenge-Daten und Ablaufzeit bleiben unverändert; ein bereits konsumierter Challenge-Datensatz kann nicht erneut konsumiert oder zurückgesetzt werden.
+- Passkey-Besitzer, Credential-ID und öffentlicher Schlüssel bleiben unverändert; der Signaturzähler kann nicht sinken; Widerruf bleibt endgültig.
+- Session-Identität, Token-/CSRF-Hashes, Erstellungs- und Ablaufzeit sind unveränderlich; eine widerrufene Sitzung kann nicht reaktiviert werden.
+- Consent-Zweck, Datenkategorien, Provider und Policy-Version können nach Erstellung nicht umgeschrieben werden; Widerruf ist endgültig.
+- Provider-Identität und API-Token-Identität sind unveränderlich; Secret-Rotation erfolgt nur im dafür vorgesehenen Credential-Feld, ein widerrufenes Token/eine widerrufene Verbindung bleibt widerrufen.
+- Private Medien können nicht einem anderen Eigentümer zugeordnet oder nach markierter Löschung wiederhergestellt werden.
+- Identitäts- und Voice-Profile behalten ihre Ursprungsmedien, ihren Besitzer, Tenant und Erstellungs-Consent; Profilwiderruf kann nicht zurückgenommen werden.
+
+Die Datenbankregeln schützen gegen versehentliche oder unzulässige Mutation. Die Worker-API braucht darüber hinaus serverseitige Rollen-/Scope-Autorisierung, Auditierung und sichere Workflows für echte Rotation, Wiederherstellung und Löschung.
