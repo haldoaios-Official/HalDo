@@ -923,7 +923,7 @@ try{
   assert.equal(await secondChatShell.locator('[data-chat-emoji] [data-emoji-thought]').count(),1,
     'The sent emoji message must preserve the thought bubble, not only the caption.');
   const sharedEmojiState=await page.evaluate(()=>{
-    const state=window.HalDo.Store.get('chat_pro_v1');
+    const state=window.HalDo.Store.get('master150_chat_pro_v1');
     const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
     const message=conversation.messages[conversation.messages.length-1];
     return {scene:message.scene,deliveryStatus:message.deliveryStatus,text:message.text};
