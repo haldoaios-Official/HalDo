@@ -131,6 +131,8 @@ assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0]
 assert.deepEqual(evidence.find((entry) => entry.appId === 'chat-pro').openGates, gates.map((gate) => gate.id));
 const chatEvidence = evidence.find((entry) => entry.appId === 'chat-pro');
 const emojiEvidence = evidence.find((entry) => entry.appId === 'emoji-pro');
+const musicEvidence = evidence.find((entry) => entry.appId === 'music-studio');
+const musicLyricsSuite = musicEvidence.testSuites.find((suite) => suite.id === 'music-studio-lyrics-driven-local-melody');
 assert.deepEqual(
   [chatEvidence.testSuites[0].passedChecks,chatEvidence.testSuites[0].totalChecks],
   [5,5],
@@ -145,6 +147,14 @@ for (const record of [chatEvidence,emojiEvidence]) {
   assert.equal(record.testSuites[0].testFile,'scripts/test-experience-system-browser.mjs');
   assert.equal(record.testSuites[0].workflowFile,'.github/workflows/validate-experience-system.yml');
 }
+assert.ok(musicLyricsSuite,'Music Studio must keep its lyric-driven local melody regression in the acceptance evidence.');
+assert.deepEqual([musicLyricsSuite.passedChecks,musicLyricsSuite.totalChecks],[1,1]);
+assert.equal(musicLyricsSuite.lastSuccessfulCommit,'9f968e95e2a52b7632fd4a1284be0a7a6696eecf');
+assert.equal(musicLyricsSuite.lastSuccessfulRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230');
+assert.equal(musicLyricsSuite.testFile,'scripts/test-native-media-studios.mjs');
+assert.equal(musicLyricsSuite.workflowFile,'.github/workflows/validate-media-studios.yml');
+assert.deepEqual(musicEvidence.openGates,gates.map((gate)=>gate.id));
+
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
