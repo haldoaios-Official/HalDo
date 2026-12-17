@@ -480,3 +480,10 @@ Der Experience-System-Workflow [#50030049869](https://github.com/haldoaios-Offic
 - Emoji Pro Max: zwei persönliche Porträts, beide Handlungsreihenfolgen, Gedankenblase, eingebettete SVG-Porträts, echter PNG-Blob und lokale Chat-Übergabe.
 - **Keine Freigabehoch stufung:** beide Apps bleiben `partial`; alle neun individuellen Release-Gates bleiben offen. Der Lauf ist ein erfolgreicher Experience-Teilnachweis und kein Nachweis für produktiven Chatserver, Ende-zu-Ende-Verschlüsselung, private Fotoablage oder KI-Bildprovider.
 - PR #289 bleibt Draft und ungemergt. Die übrigen aktuellen PR-Workflows müssen separat erfolgreich sein, bevor irgendeine Integration freigegeben wird.
+
+
+## PR #289 – Musikstudio: Liedtext-abhängige lokale Melodie als Teilnachweis (17.12.2026)
+
+Der Musikstudio-Teilnachweis wurde um einen klar abgegrenzten lokalen Song-Composer-Fall erweitert. Auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` bestand der Media-Workflow mit **23/23** Schritten; der Browser-Test `scripts/test-native-media-studios.mjs` meldete **26/26** aktive Media-Studio-Checks, darunter **1/1** expliziten PASS-Block für unterschiedliche Liedtexte bei gleicher Songidee und unterschiedliche Piano-Roll-Notenfolgen. Run: https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230.
+
+Dies bleibt ein lokaler, deterministischer Instrumental-/Melodieentwurf. Es wurde keine KI-Singstimme und kein produktiver Text-to-Music-Dienst nachgewiesen. Das Musikstudio bleibt `partial`; alle neun individuellen Release-Gates bleiben offen.
