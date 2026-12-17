@@ -1136,3 +1136,10 @@ Arbeitszweig: \`feat/haldo-chat-emoji-pro-max-20261217\` – noch nicht in \`mai
 
 Die Änderungen werden nicht als Live-/Main-Fertigstellung gezählt, bevor die bestehenden Chromium-, Inventar-, Musik-/Video- und Shell-Tests auf dem PR-Head erfolgreich sind.
 
+### Update zu Abschnitt 22 – lokale Instrumental-Komposition
+
+- Lokaler Text-zu-Instrumental-Button ist im Arbeitszweig ergänzt: Intro, Strophe, Refrain und Bridge als vier eigenständige Patterns mit Piano-Roll-Noten und Drum-/Synth-Sequenzen.
+- Der lokale Ablauf füllt acht Takte und verwendet den vorhandenen Audio-/WAV-/MIDI-Motor. Bereits vorhandene Patterns/Audio bleiben im Projekt; das aktive Arrangement wird nur nach Rückfrage ersetzt.
+- Die Instrumentauswahl beschreibt derzeit Providerwünsche. Es gibt noch keine originalen Tembûr-/Daf-/Duduk-Samplebibliothek und keine KI-Singstimme.
+- Die erweiterte Chromium-Regressionssuite prüft die lokalen Pattern-/Noten-/Takt-Daten sowie einen nichtleeren WAV-Export. Ein Testadapter prüft separat die Lyrics-/Audio-Übergabekette, nicht die Qualität eines KI-Modells.
+
