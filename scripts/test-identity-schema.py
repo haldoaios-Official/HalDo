@@ -587,6 +587,53 @@ def main():
         ("audit-invalid-json", "t1", "u1", "test", "allowed", "not-json", now)
     )
 
+    # Valid JSON with the wrong top-level type must also be rejected.
+    expect_integrity_error(
+        db,
+        "INSERT INTO passkeys(passkey_id,user_id,credential_id,public_key,transports_json,created_at_ms) VALUES(?,?,?,?,?,?)",
+        ("pk-object-json", "u1", b"o" * 32, b"k" * 64, "{}", now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO consents(consent_id,user_id,tenant_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?)",
+        ("consent-object-json", "u1", "t1", "identity.visual", "identity-profile", "{}", "v1", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO api_tokens(
+           api_token_id,tenant_id,created_by_user_id,token_hash,token_prefix,label,
+           scopes_json,app_allowlist_json,created_at_ms,expires_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("at-object-json", "t1", "u1", b"z" * 32, "hdo_obj", "Object is not scopes array",
+         "{}", "[]", now, now + 1000)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO identity_profiles(
+           identity_profile_id,tenant_id,owner_user_id,profile_type,display_name,
+           source_portrait_media_id,source_portrait_media_kind,profile_metadata_json,
+           visibility,consent_id,is_default,profile_status,created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("identity-array-json", "t1", "u1", "avatar_2d", "Array metadata", "portrait-1",
+         "photo", "[]", "private", "consent-identity", 0, "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        """INSERT INTO voice_profiles(
+           voice_profile_id,tenant_id,owner_user_id,display_name,voice_mode,
+           source_audio_media_id,source_audio_media_kind,locale_codes_json,
+           verification_status,profile_status,visibility,consent_id,is_default,
+           created_at_ms,updated_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("voice-object-json", "t1", "u1", "Object locales", "speech", "voice-sample-1",
+         "audio_sample", "{}", "unverified", "draft", "private", "consent-voice", 0, now, now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO audit_events(audit_event_id,tenant_id,actor_user_id,event_type,outcome,redacted_metadata_json,created_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("audit-array-json", "t1", "u1", "test", "allowed", "[]", now)
+    )
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
