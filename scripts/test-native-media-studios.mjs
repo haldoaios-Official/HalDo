@@ -448,6 +448,42 @@ try {
   assert.equal(generatedSongState.draft.genre,'ezidi');
   pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
 
+  // A same-origin audio URL must not be allowed to redirect the browser to an
+  // unrelated host. The remote route below records whether the redirect was followed.
+  let externalRedirectRequested = false;
+  await page.route('**/haldo-audio-redirect-test', route => route.fulfill({
+    status:302,
+    headers:{location:'https://outside.invalid/redirected-song.wav'}
+  }));
+  await page.route('https://outside.invalid/**', route => {
+    externalRedirectRequested = true;
+    return route.fulfill({status:200,contentType:'audio/wav',body:Buffer.from('redirect-target-should-never-be-requested')});
+  });
+  const beforeRedirectAttempt = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  await page.evaluate(() => {
+    window.HalDoServices.music.generateSong = async () => ({
+      audioUrl:new URL('/haldo-audio-redirect-test',window.location.href).href,
+      mimeType:'audio/wav'
+    });
+  });
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-song-status').filter({hasText:'Song-Generierung fehlgeschlagen'}).waitFor();
+  const afterRedirectAttempt = await page.evaluate(() => {
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    return {assets:project.audioAssets.length,clips:project.audioClips.length};
+  });
+  assert.equal(externalRedirectRequested,false,
+    'The music import must reject redirects before requesting a foreign origin.');
+  assert.deepEqual(afterRedirectAttempt,beforeRedirectAttempt,
+    'A rejected audio redirect must not create an asset or arrangement clip.');
+  await page.unroute('**/haldo-audio-redirect-test');
+  await page.unroute('https://outside.invalid/**');
+  pass('Music Studio: gleich-origin Audio-URLs folgen keinen Weiterleitungen zu fremden Origins und erzeugen bei Ablehnung keine Audio-Assets/Clips.');
+
   // A failed HalDo project write must roll back both the IndexedDB binary and
   // the in-memory asset/arrangement references; no orphan generated track is allowed.
   const beforeFailedImport=await page.evaluate(async()=>{
