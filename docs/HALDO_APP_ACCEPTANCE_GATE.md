@@ -423,3 +423,10 @@ Nachgewiesen sind lokale Canvas-Erzeugung für URL/WLAN/E-Mail/SMS/Geo, 2.048-UT
 ### Nachtrag PR #271 – vCard-Zeilenumbruchschutz (16.12.2026)
 
 Der QR-Studio-Kontaktgenerator hat einen zusätzlichen Sicherheitsnachweis erhalten: vCard-Feldwerte normalisieren CRLF, einzelnes CR und LF. Der produktive Escape-Helper wurde direkt mit allen drei Formen getestet, zusätzlich zur regulären Kontakt-vCard mit Name, Telefon und E-Mail. Der vollständige Inventory-/Chromiumlauf auf PR-Head `ac0ba451365c836c6320184cb98dec27994e8025` bestand **75/75** Schritte ([Run 49922212790](https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790)); darin QR Studio **9/9** und QR Sticker **6/6**. Der Pages-Live-Smoke-Test ist in diesem Pull-Request-Lauf übersprungen; der bestehende Main-Pages-Build bleibt im vorherigen Main-Nachweis dokumentiert. Die beiden QR-Apps bleiben `partial`; alle neun individuellen Release-Gates sind weiterhin offen.
+
+## PR-Kandidat #289 – Emoji Pro Max und aktualisierte A–Z-Zählung (17.12.2026)
+
+Der offene Draft-Branch `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji-pro` als neue Live-Registry-ID und statische Kategorie-K-Zuordnung. Für diesen **nicht gemergten Kandidaten** ergeben sich 96 Registry-Apps, 124 eindeutige statische Kategorie-IDs, 11 zusätzliche modulverwaltete Zuordnungen einschließlich System Center und damit 135 eindeutige A–Z-Platzierungen. 39 Plan-IDs bleiben ohne Registry-Eintrag; 0 Registry-Apps sind unzugeordnet. Bei 8 Apps mit partieller Evidenz bleiben in diesem Kandidaten 88 individuelle App-Abnahmen offen.
+
+Der vorherige, oben dokumentierte Main-Nachweis mit 95 Apps bleibt der veröffentlichte Main-Stand. Diese Kandidatenzahlen werden erst nach Merge und neuem erfolgreichem Main-CI-Lauf zu Main-Kennzahlen. Emoji Pro ist selbst noch nicht vollständig abgenommen; lokale Szenen-/Stickerfunktionen sind nicht automatisch echte KI-Bildgenerierung.
+
