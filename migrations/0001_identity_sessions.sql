@@ -33,10 +33,11 @@ CREATE TABLE IF NOT EXISTS user_credentials (
 CREATE TABLE IF NOT EXISTS passkeys (
   passkey_id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
-  credential_id BLOB NOT NULL UNIQUE,
-  public_key BLOB NOT NULL,
+  credential_id BLOB NOT NULL UNIQUE CHECK(length(credential_id) BETWEEN 16 AND 1024),
+  public_key BLOB NOT NULL CHECK(length(public_key) BETWEEN 32 AND 4096),
   sign_count INTEGER NOT NULL DEFAULT 0 CHECK(sign_count >= 0),
-  transports_json TEXT NOT NULL DEFAULT '[]',
+  transports_json TEXT NOT NULL DEFAULT '[]'
+    CHECK(json_valid(transports_json) AND json_type(transports_json) = 'array'),
   label TEXT NOT NULL DEFAULT '' CHECK(length(label) <= 120),
   created_at_ms INTEGER NOT NULL,
   last_used_at_ms INTEGER,
@@ -51,7 +52,7 @@ CREATE TABLE IF NOT EXISTS auth_challenges (
   user_id TEXT REFERENCES users(user_id) ON DELETE RESTRICT,
   purpose TEXT NOT NULL
     CHECK(purpose IN ('email_verification','password_reset','passkey_registration','passkey_authentication','mfa_enrollment','mfa_recovery')),
-  destination_hash BLOB,
+  destination_hash BLOB CHECK(destination_hash IS NULL OR length(destination_hash) = 32),
   expires_at_ms INTEGER NOT NULL,
   consumed_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
@@ -211,7 +212,8 @@ CREATE TABLE IF NOT EXISTS consents (
   provider_id TEXT,
   capability_id TEXT NOT NULL,
   purpose TEXT NOT NULL CHECK(length(purpose) BETWEEN 1 AND 160),
-  data_categories_json TEXT NOT NULL,
+  data_categories_json TEXT NOT NULL
+    CHECK(json_valid(data_categories_json) AND json_type(data_categories_json) = 'array'),
   policy_version TEXT NOT NULL,
   granted_at_ms INTEGER NOT NULL,
   revoked_at_ms INTEGER,
@@ -239,8 +241,10 @@ CREATE TABLE IF NOT EXISTS provider_connections (
   nonce BLOB,
   key_version TEXT,
   operator_secret_ref TEXT,
-  scopes_json TEXT NOT NULL DEFAULT '[]',
-  allowed_models_json TEXT NOT NULL DEFAULT '[]',
+  scopes_json TEXT NOT NULL DEFAULT '[]'
+    CHECK(json_valid(scopes_json) AND json_type(scopes_json) = 'array'),
+  allowed_models_json TEXT NOT NULL DEFAULT '[]'
+    CHECK(json_valid(allowed_models_json) AND json_type(allowed_models_json) = 'array'),
   created_at_ms INTEGER NOT NULL,
   last_tested_at_ms INTEGER,
   rotated_at_ms INTEGER,
@@ -281,8 +285,10 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   token_hash BLOB NOT NULL UNIQUE CHECK(length(token_hash) = 32),
   token_prefix TEXT NOT NULL CHECK(length(token_prefix) BETWEEN 4 AND 20),
   label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 120),
-  scopes_json TEXT NOT NULL,
-  app_allowlist_json TEXT NOT NULL DEFAULT '[]',
+  scopes_json TEXT NOT NULL
+    CHECK(json_valid(scopes_json) AND json_type(scopes_json) = 'array'),
+  app_allowlist_json TEXT NOT NULL DEFAULT '[]'
+    CHECK(json_valid(app_allowlist_json) AND json_type(app_allowlist_json) = 'array'),
   created_at_ms INTEGER NOT NULL,
   expires_at_ms INTEGER NOT NULL,
   last_used_at_ms INTEGER,
@@ -302,7 +308,10 @@ CREATE TABLE IF NOT EXISTS private_media (
   media_kind TEXT NOT NULL CHECK(media_kind IN ('photo','avatar','audio_sample','voice_profile','video','image','document')),
   mime_type TEXT NOT NULL CHECK(length(mime_type) BETWEEN 3 AND 120),
   byte_size INTEGER NOT NULL CHECK(byte_size > 0),
-  sha256_hex TEXT NOT NULL CHECK(length(sha256_hex) = 64),
+  sha256_hex TEXT NOT NULL CHECK(
+    length(sha256_hex) = 64
+    AND sha256_hex NOT GLOB '*[^0-9a-f]*'
+  ),
   encryption_version TEXT NOT NULL,
   created_at_ms INTEGER NOT NULL,
   deleted_at_ms INTEGER,
@@ -328,7 +337,8 @@ CREATE TABLE IF NOT EXISTS identity_profiles (
   source_portrait_media_kind TEXT CHECK(source_portrait_media_kind IN ('photo','avatar','image')),
   rendered_media_id TEXT,
   rendered_media_kind TEXT CHECK(rendered_media_kind IN ('photo','avatar','image')),
-  profile_metadata_json TEXT NOT NULL DEFAULT '{}',
+  profile_metadata_json TEXT NOT NULL DEFAULT '{}'
+    CHECK(json_valid(profile_metadata_json) AND json_type(profile_metadata_json) = 'object'),
   visibility TEXT NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','shared')),
   consent_id TEXT NOT NULL,
   share_consent_id TEXT,
@@ -451,7 +461,8 @@ CREATE TABLE IF NOT EXISTS voice_profiles (
   provider_connection_id TEXT,
   provider_voice_ref TEXT CHECK(provider_voice_ref IS NULL OR length(provider_voice_ref) BETWEEN 1 AND 160),
   provider_model_id TEXT CHECK(provider_model_id IS NULL OR length(provider_model_id) BETWEEN 1 AND 120),
-  locale_codes_json TEXT NOT NULL DEFAULT '[]',
+  locale_codes_json TEXT NOT NULL DEFAULT '[]'
+    CHECK(json_valid(locale_codes_json) AND json_type(locale_codes_json) = 'array'),
   verification_status TEXT NOT NULL DEFAULT 'unverified'
     CHECK(verification_status IN ('unverified','pending','verified','rejected','revoked')),
   verification_method TEXT
@@ -629,7 +640,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
   resource_id TEXT,
   outcome TEXT NOT NULL CHECK(outcome IN ('allowed','denied','succeeded','failed')),
   request_id TEXT,
-  redacted_metadata_json TEXT NOT NULL DEFAULT '{}',
+  redacted_metadata_json TEXT NOT NULL DEFAULT '{}'
+    CHECK(json_valid(redacted_metadata_json) AND json_type(redacted_metadata_json) = 'object'),
   created_at_ms INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_events_tenant_created
