@@ -839,3 +839,7 @@ Keine App erhält ein eigenes konkurrierendes Login. Jede App nutzt zentral Auth
 P0 Daten-/Rollen-/Scope-/Threat-Modell; P1 Auth und Sessions; P2 Tenant- und Datenspeicherisolation; P3 BYOK-/Betreiber-Secret-Vault und HalDo-API-Tokens; P4 Plattform-SDK und Account-/Privacy-/Provider-Center; P5 echte Referenz-App mit AI/Jarvis/Voice; P6 A–Z-Migration; P7 Security Review und bewusster Produktionsdeploy.
 
 Ausführlicher Vertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Aktueller Ist-Stand: Login, Mandantentrennung und produktiver Provider-Vault sind nicht vorhanden; der Worker bleibt fail-closed.
+
+### Branch-Fortschritt 17.12.2026 – D1-Identitäts-/Provider-Schema
+Der Feature-Branch `feat/haldo-account-api-platform-20261217` enthält die erste D1-/SQLite-kompatible Entwurfsmigration `migrations/0001_identity_sessions.sql` plus `scripts/test-identity-schema.py`. Der Entwurf umfasst Accounts, Tenants/Memberships, Sessions/CSRF-Hash, Passkeys/Challenges, Consents, BYOK-Ciphertext mit Envelope-Metadaten, Operator-Secret-Referenzen, Hash-only HalDo-API-Tokens, private Media-Metadaten, Usage und Audit. Der Worker-CI-Vertrag testet das Schema. Die Migration bleibt unapplied, Wrangler hat keine D1-Bindung und kein Auth-/Provider-Endpunkt wird dadurch live.
+
