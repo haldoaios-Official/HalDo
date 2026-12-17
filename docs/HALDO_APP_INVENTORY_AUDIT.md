@@ -660,3 +660,10 @@ Der erfolgreiche Code-Test-Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` bes
 ## PR #289 – Musikstudio-Teilnachweis: Liedtext wirkt auf Piano-Roll-Melodie (17.12.2026)
 
 Der Musikstudio-Evidenzeintrag enthält zusätzlich die gezielte Regression `music-studio-lyrics-driven-local-melody`: 1/1 app-spezifischer PASS-Block auf Code-Test-Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` ([Media-Workflow 23/23](https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230)). Zwei unterschiedliche Liedtexte bei gleicher Songidee erzeugen unterschiedliche lokale Piano-Roll-Notenfolgen; vorhandene Song-Patterns bleiben erhalten, und das Ersetzen der aktuellen Anordnung erfordert Bestätigung. Der Nachweis betrifft keine KI-Musik oder menschliche Gesangsstimme; alle neun Musikstudio-Release-Gates bleiben offen.
+
+
+## PR #289 – Provenienz der aktuellen Teilnachweise (17.12.2026)
+
+- Chat Pro / Emoji Pro Max: Experience-Run `50030049869` auf Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` ist erfolgreich; app-spezifische Browser-PASS-Blöcke 5/5 bzw. 3/3.
+- Music Studio: Media-Run `50030428230` auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` ist erfolgreich (23/23 Workflow-Schritte); der zusätzliche Text-abhängige lokale Melodietest ist 1/1 bestanden.
+- Die unterschiedlichen Test-Commits werden in `currentPrCandidateVerification` getrennt ausgewiesen. Dies ist kein Nachweis, dass der aktuelle PR-Head bereits alle 19 Workflows bestanden hat.
