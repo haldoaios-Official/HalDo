@@ -54,7 +54,7 @@ Zulässige Antworten:
 
 Der Dienst muss die Generierung und das serverseitige Warten/Polling abschließen und fertige Audio-Bytes zurückgeben. Eine Task-ID, ein Fortschrittsobjekt oder ein „queued“-Status ist kein fertiger Song und darf nicht als Erfolg gemeldet werden.
 
-Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decode-/Importstrecke. Die aktuelle Grenze bleibt 20 MiB und maximal 180 Sekunden. Erfolgreich decodierte Audiodateien werden lokal in IndexedDB abgelegt und als Audio-Clip in das Arrangement eingefügt. Ein fehlgeschlagener Import darf keinen Erfolg melden oder einen halbfertigen Clip hinterlassen.
+Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decode-/Importstrecke. Audio-URLs werden mit `redirect: 'error'` geladen; auch die finale Response-URL muss denselben Origin behalten. Weiterleitungen werden damit vor einem Abruf des fremden Ziels abgewiesen. Die aktuelle Grenze bleibt 20 MiB und maximal 180 Sekunden. Erfolgreich decodierte Audiodateien werden lokal in IndexedDB abgelegt und als Audio-Clip in das Arrangement eingefügt. Ein fehlgeschlagener Import darf keinen Erfolg melden oder einen halbfertigen Clip hinterlassen.
 
 ## 3. Backend-Pflichten
 
