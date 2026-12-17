@@ -98,12 +98,15 @@ try {
     'AI audio generation must stay disabled when there is no music backend adapter.');
   assert.match(await musicRoot.locator('#hdms-song-status').textContent(),/kein KI-Audio-Backend verbunden/i);
   await musicRoot.locator('[data-song-field="prompt"]').fill('Ein Lied über Heimat, Liebe und Hoffnung.');
+  const firstLyrics='[Strophe 1] Heimat klingt im Abendwind, unsere Hoffnung trägt uns weiter. [Refrain] Wir bleiben zusammen.';
+  await musicRoot.locator('[data-song-field="lyrics"]').fill(firstLyrics);
   await musicRoot.locator('[data-song-field="bpm"]').fill('103');
   await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
   await musicRoot.locator('[data-song-instrument="tembur"]').check();
   const savedSongDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
   assert.equal(savedSongDraft.prompt,'Ein Lied über Heimat, Liebe und Hoffnung.');
+  assert.equal(savedSongDraft.lyrics,firstLyrics,'The editable lyric text must be persisted with the song draft.');
   assert.equal(savedSongDraft.bpm,103);
   assert.equal(savedSongDraft.language,'ku-kmr');
   assert.equal(savedSongDraft.genre,'ezidi');
@@ -119,6 +122,7 @@ try {
       bars:project.bars,
       patternNames:project.patterns.map(pattern=>pattern.name),
       arrangement:project.arrangement.map(id=>byId.get(id)||null),
+      songNotes:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).map(note=>({step:note.step,note:note.note,velocity:note.velocity,duration:note.duration}))),
       noteCounts:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).length),
       generatedMode:project.songDraft.lastMode,
       audioClipCount:project.audioClips.length
@@ -138,6 +142,34 @@ try {
   assert.equal(localInstrumental.generatedMode,'local-instrumental');
   assert.equal(localInstrumental.audioClipCount,0,'The local MIDI instrument sketch must not invent a rendered audio file.');
   pass('Music Studio: Songidee und Lyrics bauen vier echte editierbare Patterns und einen 8-Takt-Entwurf mit Piano-Roll-Noten; es wird kein KI-Audio vorgetäuscht.');
+  // A different lyric must yield a different deterministic local melody, rather than a fixed demo pattern.
+  await musicRoot.locator('[data-tab="song"]').click();
+  const secondLyrics='[Strophe 1] Die Sonne steigt am Morgen auf, unser Lied zieht durch die Berge. [Refrain] Die Freiheit leuchtet hell.';
+  await musicRoot.locator('[data-song-field="lyrics"]').fill(secondLyrics);
+  const replaceDialogPromise=page.waitForEvent('dialog');
+  const rebuildSongClick=musicRoot.locator('#hdms-song-local').click();
+  const replaceDialog=await replaceDialogPromise;
+  const replaceDialogType=replaceDialog.type();
+  await replaceDialog.accept();
+  await rebuildSongClick;
+  assert.equal(replaceDialogType,'confirm',
+    'Replacing the current eight-bar composition must require explicit user confirmation.');
+  await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const lyricMelody=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const songPatterns=project.patterns.filter(pattern=>/^Song · /.test(pattern.name));
+    return {
+      lyrics:project.songDraft.lyrics,
+      songCount:songPatterns.length,
+      melody:songPatterns.slice(-4).map(pattern=>(pattern.pianoNotes||[]).map(note=>({step:note.step,note:note.note,velocity:note.velocity,duration:note.duration})))
+    };
+  });
+  assert.equal(lyricMelody.lyrics,secondLyrics);
+  assert.equal(lyricMelody.songCount,8,'The previous editable patterns must remain in the project when the new sketch is generated.');
+  assert.deepEqual(lyricMelody.melody.map(notes=>notes.length),[8,8,8,8]);
+  assert.notDeepEqual(lyricMelody.melody,localInstrumental.songNotes,
+    'Changing the lyrics must change the locally generated Piano-Roll melody.');
+  pass('Music Studio: unterschiedliche Liedtexte erzeugen unterschiedliche lokale Melodieentwürfe; bestehende Patterns bleiben erhalten und das Ersetzen wird bestätigt.');
   await musicRoot.locator('[data-tab="master"]').click();
   const localWavPromise=page.waitForEvent('download');
   await musicRoot.locator('#hdms-export').click();
