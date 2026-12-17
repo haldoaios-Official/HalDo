@@ -1123,3 +1123,17 @@ Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-
 - Reale Mikrofon-/Lautsprecherprüfung sowie iOS/Safari-, Android- und Huawei-Geräteprüfungen stehen aus.
 - Die Tastatur ist eine In-App-Eingabehilfe und ersetzt keine systemweite Windows-/iOS-/Android-Tastatur.
 - Die App wird erst nach frischem Chromium-/CI-Lauf auf dem aktuellen `main` und dokumentierter Inhaltsprüfung als abgenommen geführt.
+
+
+## 22. Text → Song Creator – Stand 17.12.2026
+
+**Feature-Branch:** \`feat/haldo-music-text-to-song-20261217\` · **nicht gemergt**
+
+- Die aktive Musikstudio-Grundlage bleibt die einzige kanonische DAW-App. Kein Legacy-Musikstudio wird parallel aktiviert oder über \`index.html\` ersetzt.
+- Ein separater „Text → Song“-Arbeitsbereich speichert Songidee, Lyrics, Genre, Sprache, Stimmung, Gesangswunsch, Instrumente, BPM und Länge im Projekt.
+- Ein lokaler Instrumental-Kompositionsweg erzeugt vier editierbare Patterns (Intro/Strophe/Refrain/Bridge), Piano-Roll-Noten und einen 8-Takt-Ablauf. Der bestehende Web-Audio-/WAV-/MIDI-Weg wird verwendet.
+- Lokale Instrumental-Komposition ist keine KI-Songgenerierung und produziert keinen KI-Gesang.
+- Die KI-Tasten sind ohne Backend-Adapter deaktiviert. Der erwartete \`HalDoServices.music\`-Vertrag ist in \`docs/HALDO_MUSIC_AI_ADAPTER.md\` festgelegt.
+- ACE-Step 1.5 bleibt ein recherchierter selbst gehosteter Kandidat; es gibt keinen verbundenen oder deployed HalDo-Provider. Echte KI-Lyrics, echte generierte Song-Audiodateien, menschliche/AI-Vocals und Stem-Generierung bleiben offene Abnahmen.
+- Neue Chromium-Regression in \`scripts/test-native-media-studios.mjs\` prüft Speicherung von Songparametern, lokale Komposition, vier Patterns und acht Arrangement-Takte. Die vollständige CI muss vor einem Merge erfolgreich sein.
+
