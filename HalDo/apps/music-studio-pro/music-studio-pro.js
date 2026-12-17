@@ -890,8 +890,11 @@
         state.tracks=clone(created[2].tracks);state.pianoNotes=clone(created[2].pianoNotes);
         state.arrangement=[created[0].id,created[1].id,created[2].id,created[1].id,created[2].id,created[3].id,created[2].id,created[2].id];
         state.songDraft=cleanSongDraft(Object.assign({},draft,{lastMode:'local-instrumental',lastGeneratedAt:new Date().toISOString()}));
-        save();tab='sequencer';state.selected='sequencer';render();bind();
-        say('Lokaler Instrumental-Entwurf erstellt: vier bearbeitbare Patterns, 8 Takte und Piano-Noten. Keine KI-Singstimme wurde erzeugt. Wechsle zu Wiedergabe oder exportiere WAV/MIDI.');
+        var projectSaved=save();
+        tab='sequencer';state.selected='sequencer';render();bind();
+        say(projectSaved
+          ? 'Lokaler Instrumental-Entwurf erstellt und gespeichert: vier bearbeitbare Patterns, 8 Takte und Piano-Noten. Keine KI-Singstimme wurde erzeugt. Wechsle zu Wiedergabe oder exportiere WAV/MIDI.'
+          : 'Lokaler Instrumental-Entwurf ist im offenen Fenster erstellt, aber NICHT dauerhaft gespeichert. Bitte exportiere das Projekt, bevor du das Fenster schließt. Es wurde keine KI-Singstimme erzeugt.');
       }
       function collectSongDraft(){
         var draft=state.songDraft||cleanSongDraft(null);
@@ -925,9 +928,15 @@
           var result=await api.generateLyrics(payload);
           var lyrics=typeof result==='string'?result:result&&result.lyrics;
           if(typeof lyrics!=='string'||!lyrics.trim())throw new Error('Der Lyrics-Dienst hat keinen gültigen Liedtext zurückgegeben.');
-          state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lyrics:lyrics.slice(0,30000),lastMode:'ai-lyrics',lastGeneratedAt:new Date().toISOString()}));save();render();bind();
-          var ready=root.querySelector('#hdms-song-status');if(ready)ready.textContent='Liedtext vom verbundenen Dienst erhalten. Bitte prüfen und bearbeiten.';
-          say('KI-Liedtext übernommen und im Projekt gespeichert.');
+          state.songDraft=cleanSongDraft(Object.assign({},state.songDraft,{lyrics:lyrics.slice(0,30000),lastMode:'ai-lyrics',lastGeneratedAt:new Date().toISOString()}));
+          var projectSaved=save();render();bind();
+          var ready=root.querySelector('#hdms-song-status');
+          if(ready)ready.textContent=projectSaved
+            ? 'Liedtext vom verbundenen Dienst erhalten und im Projekt gespeichert. Bitte prüfen und bearbeiten.'
+            : 'Liedtext vom Dienst erhalten, aber NICHT dauerhaft gespeichert. Bitte exportiere dein Projekt, bevor du das Fenster schließt.';
+          say(projectSaved
+            ? 'KI-Liedtext übernommen und im Projekt gespeichert.'
+            : 'KI-Liedtext empfangen, aber das Speichern ist fehlgeschlagen. Der Text bleibt im offenen Editor; bitte exportiere das Projekt.');
         }catch(error){
           if(status)status.textContent='Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error);
           say('Lyrics-Generierung fehlgeschlagen: '+String(error&&error.message||error));
