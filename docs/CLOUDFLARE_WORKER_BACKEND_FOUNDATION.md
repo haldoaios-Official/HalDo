@@ -126,3 +126,9 @@ Die Membership-Trigger gelten nun auch beim UPDATE: Reassignment von Tenant/User
 
 ### Unveränderlichkeit und Widerruf
 Challenge-Konsum, Passkey-Identität, Session-Identität, Consent-Zweck, Provider-Verbindungsidentität, API-Token-Identität und private Medienzuordnung sind in der Migration gegen nachträgliche Mutation abgesichert. Widerrufene Sessions, Provider-Verbindungen, API-Tokens, Consents, Profile und gelöschte Medienmetadaten können nicht per UPDATE reaktiviert werden. Profile behalten ihren Nutzer-/Tenant-Bezug und die ursprünglichen Portrait-/Audioquellen. Rotation oder Wiederherstellung brauchen neue, explizite, auditierte Workflows; ein Rücksetzen des alten Datensatzes ist kein zulässiger Weg.
+
+## 10. Wrangler-D1-Migrationstest ohne Remote-Deployment
+
+Der Worker-Workflow führt jetzt nach dem Python-/SQLite-Vertragstest auch einen echten Wrangler-D1-Migrationslauf mit temporärer CI-Konfiguration und explizitem --local aus. Danach wird PRAGMA foreign_key_check ausgeführt. Die Testkonfiguration enthält eine synthetische UUID und wird nach dem Job entfernt. Der existierende Produktiv-Worker erhält weiterhin keine D1-Bindung; es wird keine Cloudflare-Datenbank erstellt oder remote verändert.
+
+SQL-Migrationen erhalten über .gitattributes LF-Zeilenenden. Das ist bei Trigger-Migrationsdateien wichtig, weil Cloudflare-D1s trigger-aware Migration-Splitting von den BEGIN/END-Markern und den Zeilenenden abhängt.
