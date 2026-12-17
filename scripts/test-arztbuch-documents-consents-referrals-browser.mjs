@@ -42,15 +42,23 @@ try{
   await page.goto('http://127.0.0.1:'+port+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!(window.HalDo&&window.HalDo.Arztbuch&&typeof window.HalDo.Arztbuch.open==='function'),null,{timeout:30000});
 
-  const welcome=page.locator('#haldo-v161-welcome .h161-button');
-  if(await welcome.count()){
-    await welcome.first().waitFor({state:'visible',timeout:10000});
-    await welcome.first().click({force:true});
-    await page.locator('#haldo-v161-welcome').waitFor({state:'detached',timeout:10000});
-  }
+  // The global welcome is intentionally scheduled 260 ms after shell startup.
+  // Wait past that timer before dismissing it; an early count()/close can race
+  // the delayed insertion and leave a modal covering the vault form.
+  await page.waitForTimeout(350);
+  await page.waitForFunction(()=>!!(
+    window.HalDo&&window.HalDo.WelcomeExperience&&
+    typeof window.HalDo.WelcomeExperience.close==='function'
+  ),null,{timeout:15000});
+  await page.evaluate(()=>window.HalDo.WelcomeExperience.close());
+  await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
+
   await page.evaluate(()=>window.HalDo.Arztbuch.open());
   const root=page.locator('.hdp154-root').last();
   await root.locator('[data-ab-unlock-form]').waitFor({state:'visible',timeout:15000});
+  // A welcome overlay must never intercept the actual encrypted-vault action.
+  await page.evaluate(()=>window.HalDo.WelcomeExperience.close());
+  await page.waitForFunction(()=>!document.querySelector('#haldo-v161-welcome'),null,{timeout:10000});
   const unlock=root.locator('[data-ab-unlock-form]');
   await unlock.locator('input[name="pass"]').fill(PASS);
   await unlock.locator('input[name="confirm"]').fill(PASS);
