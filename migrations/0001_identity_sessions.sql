@@ -46,6 +46,34 @@ CREATE TABLE IF NOT EXISTS passkeys (
 CREATE INDEX IF NOT EXISTS idx_passkeys_user_active
   ON passkeys(user_id, revoked_at_ms);
 
+CREATE TRIGGER IF NOT EXISTS trg_passkey_identity_immutable
+BEFORE UPDATE OF passkey_id, user_id, credential_id, public_key, created_at_ms ON passkeys
+FOR EACH ROW
+WHEN NEW.passkey_id IS NOT OLD.passkey_id
+  OR NEW.user_id IS NOT OLD.user_id
+  OR NEW.credential_id IS NOT OLD.credential_id
+  OR NEW.public_key IS NOT OLD.public_key
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'passkey_identity_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_passkey_sign_count_monotonic
+BEFORE UPDATE OF sign_count ON passkeys
+FOR EACH ROW
+WHEN NEW.sign_count < OLD.sign_count
+BEGIN
+  SELECT RAISE(ABORT, 'passkey_sign_count_cannot_decrease');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_passkey_revocation_irreversible
+BEFORE UPDATE OF revoked_at_ms ON passkeys
+FOR EACH ROW
+WHEN OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL
+BEGIN
+  SELECT RAISE(ABORT, 'passkey_revocation_is_irreversible');
+END;
+
 CREATE TABLE IF NOT EXISTS auth_challenges (
   challenge_id TEXT PRIMARY KEY NOT NULL,
   challenge_hash BLOB NOT NULL UNIQUE CHECK(length(challenge_hash) = 32),
@@ -57,10 +85,34 @@ CREATE TABLE IF NOT EXISTS auth_challenges (
   consumed_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
   CHECK(expires_at_ms > created_at_ms),
-  CHECK(consumed_at_ms IS NULL OR consumed_at_ms >= created_at_ms)
+  CHECK(consumed_at_ms IS NULL OR (
+    consumed_at_ms >= created_at_ms AND consumed_at_ms <= expires_at_ms
+  ))
 );
 CREATE INDEX IF NOT EXISTS idx_auth_challenges_user_purpose
   ON auth_challenges(user_id, purpose, expires_at_ms);
+
+CREATE TRIGGER IF NOT EXISTS trg_auth_challenge_identity_immutable
+BEFORE UPDATE OF challenge_id, challenge_hash, user_id, purpose, destination_hash, expires_at_ms, created_at_ms ON auth_challenges
+FOR EACH ROW
+WHEN NEW.challenge_id IS NOT OLD.challenge_id
+  OR NEW.challenge_hash IS NOT OLD.challenge_hash
+  OR NEW.user_id IS NOT OLD.user_id
+  OR NEW.purpose IS NOT OLD.purpose
+  OR NEW.destination_hash IS NOT OLD.destination_hash
+  OR NEW.expires_at_ms IS NOT OLD.expires_at_ms
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'auth_challenge_identity_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_auth_challenge_consumption_once
+BEFORE UPDATE OF consumed_at_ms ON auth_challenges
+FOR EACH ROW
+WHEN OLD.consumed_at_ms IS NOT NULL AND NEW.consumed_at_ms IS NOT OLD.consumed_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'auth_challenge_cannot_be_reused');
+END;
 
 CREATE TABLE IF NOT EXISTS tenants (
   tenant_id TEXT PRIMARY KEY NOT NULL,
@@ -194,8 +246,10 @@ CREATE TABLE IF NOT EXISTS sessions (
   last_seen_at_ms INTEGER NOT NULL,
   revoked_at_ms INTEGER,
   device_label TEXT NOT NULL DEFAULT '' CHECK(length(device_label) <= 120),
-  user_agent_hash BLOB,
-  CHECK(expires_at_ms > created_at_ms)
+  user_agent_hash BLOB CHECK(user_agent_hash IS NULL OR length(user_agent_hash) = 32),
+  CHECK(expires_at_ms > created_at_ms),
+  CHECK(last_seen_at_ms >= created_at_ms AND last_seen_at_ms <= expires_at_ms),
+  CHECK(revoked_at_ms IS NULL OR revoked_at_ms >= created_at_ms)
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user_active
   ON sessions(user_id, revoked_at_ms, expires_at_ms);
@@ -221,6 +275,27 @@ BEGIN
   WHERE user_id = NEW.user_id AND revoked_at_ms IS NULL;
 END;
 
+CREATE TRIGGER IF NOT EXISTS trg_session_identity_immutable
+BEFORE UPDATE OF session_id, user_id, session_token_hash, csrf_token_hash, created_at_ms, expires_at_ms ON sessions
+FOR EACH ROW
+WHEN NEW.session_id IS NOT OLD.session_id
+  OR NEW.user_id IS NOT OLD.user_id
+  OR NEW.session_token_hash IS NOT OLD.session_token_hash
+  OR NEW.csrf_token_hash IS NOT OLD.csrf_token_hash
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+  OR NEW.expires_at_ms IS NOT OLD.expires_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'session_identity_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_session_revocation_irreversible
+BEFORE UPDATE OF revoked_at_ms ON sessions
+FOR EACH ROW
+WHEN OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL
+BEGIN
+  SELECT RAISE(ABORT, 'session_revocation_is_irreversible');
+END;
+
 CREATE TABLE IF NOT EXISTS consents (
   consent_id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
@@ -241,6 +316,14 @@ CREATE TABLE IF NOT EXISTS consents (
 );
 CREATE INDEX IF NOT EXISTS idx_consents_user_provider
   ON consents(user_id, provider_id, capability_id, revoked_at_ms);
+
+CREATE TRIGGER IF NOT EXISTS trg_consent_revocation_irreversible
+BEFORE UPDATE OF revoked_at_ms ON consents
+FOR EACH ROW
+WHEN OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL
+BEGIN
+  SELECT RAISE(ABORT, 'consent_revocation_is_irreversible');
+END;
 
 CREATE TABLE IF NOT EXISTS provider_connections (
   connection_id TEXT PRIMARY KEY NOT NULL,
@@ -294,6 +377,15 @@ CREATE TABLE IF NOT EXISTS provider_connections (
 CREATE INDEX IF NOT EXISTS idx_provider_connections_owner
   ON provider_connections(tenant_id, created_by_user_id, provider_id, capability_id, connection_status);
 
+CREATE TRIGGER IF NOT EXISTS trg_provider_revocation_irreversible
+BEFORE UPDATE OF revoked_at_ms, connection_status ON provider_connections
+FOR EACH ROW
+WHEN (OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL)
+  OR (OLD.connection_status = 'revoked' AND NEW.connection_status <> 'revoked')
+BEGIN
+  SELECT RAISE(ABORT, 'provider_revocation_is_irreversible');
+END;
+
 CREATE TABLE IF NOT EXISTS api_tokens (
   api_token_id TEXT PRIMARY KEY NOT NULL,
   tenant_id TEXT NOT NULL,
@@ -316,6 +408,31 @@ CREATE TABLE IF NOT EXISTS api_tokens (
 CREATE INDEX IF NOT EXISTS idx_api_tokens_owner_active
   ON api_tokens(tenant_id, created_by_user_id, revoked_at_ms, expires_at_ms);
 
+CREATE TRIGGER IF NOT EXISTS trg_api_token_identity_immutable
+BEFORE UPDATE OF api_token_id, tenant_id, created_by_user_id, token_hash, token_prefix, label, scopes_json, app_allowlist_json, created_at_ms, expires_at_ms ON api_tokens
+FOR EACH ROW
+WHEN NEW.api_token_id IS NOT OLD.api_token_id
+  OR NEW.tenant_id IS NOT OLD.tenant_id
+  OR NEW.created_by_user_id IS NOT OLD.created_by_user_id
+  OR NEW.token_hash IS NOT OLD.token_hash
+  OR NEW.token_prefix IS NOT OLD.token_prefix
+  OR NEW.label IS NOT OLD.label
+  OR NEW.scopes_json IS NOT OLD.scopes_json
+  OR NEW.app_allowlist_json IS NOT OLD.app_allowlist_json
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+  OR NEW.expires_at_ms IS NOT OLD.expires_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'api_token_identity_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_api_token_revocation_irreversible
+BEFORE UPDATE OF revoked_at_ms ON api_tokens
+FOR EACH ROW
+WHEN OLD.revoked_at_ms IS NOT NULL AND NEW.revoked_at_ms IS NULL
+BEGIN
+  SELECT RAISE(ABORT, 'api_token_revocation_is_irreversible');
+END;
+
 CREATE TABLE IF NOT EXISTS private_media (
   media_id TEXT PRIMARY KEY NOT NULL,
   tenant_id TEXT NOT NULL,
@@ -337,6 +454,31 @@ CREATE TABLE IF NOT EXISTS private_media (
 );
 CREATE INDEX IF NOT EXISTS idx_private_media_owner_active
   ON private_media(tenant_id, owner_user_id, deleted_at_ms, created_at_ms);
+
+CREATE TRIGGER IF NOT EXISTS trg_private_media_identity_immutable
+BEFORE UPDATE OF media_id, tenant_id, owner_user_id, object_key, media_kind, mime_type, byte_size, sha256_hex, encryption_version, created_at_ms ON private_media
+FOR EACH ROW
+WHEN NEW.media_id IS NOT OLD.media_id
+  OR NEW.tenant_id IS NOT OLD.tenant_id
+  OR NEW.owner_user_id IS NOT OLD.owner_user_id
+  OR NEW.object_key IS NOT OLD.object_key
+  OR NEW.media_kind IS NOT OLD.media_kind
+  OR NEW.mime_type IS NOT OLD.mime_type
+  OR NEW.byte_size IS NOT OLD.byte_size
+  OR NEW.sha256_hex IS NOT OLD.sha256_hex
+  OR NEW.encryption_version IS NOT OLD.encryption_version
+  OR NEW.created_at_ms IS NOT OLD.created_at_ms
+BEGIN
+  SELECT RAISE(ABORT, 'private_media_identity_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_private_media_deletion_irreversible
+BEFORE UPDATE OF deleted_at_ms ON private_media
+FOR EACH ROW
+WHEN OLD.deleted_at_ms IS NOT NULL AND NEW.deleted_at_ms IS NULL
+BEGIN
+  SELECT RAISE(ABORT, 'private_media_deletion_is_irreversible');
+END;
 
 
 -- User-owned identity variants (human portrait, 2D/3D avatar, android, cyborg, etc.).
