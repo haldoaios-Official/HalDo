@@ -10,6 +10,7 @@ const PASS='HalDo Synthetic Vault Test 2026!';
 const WRONG='HalDo Wrong Vault Test 2026!';
 const CLIENT_SECRET='SYNTHETIC_CLIENT_SECRET_4D9C1';
 const BRAND_SECRET='SYNTHETIC_BRAND_SECRET_82AF7';
+const DELETE_SECRET='SYNTHETIC_DELETE_GUARD_SECRET_13BC';
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.glb':'model/gltf-binary'};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -239,6 +240,23 @@ try{
   await brand.locator('[data-brand-save]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('logo-patent-pro').then(items=>items.length===2),null,{timeout:15000});
   pass('Logo studio creates a genuine SVG file and saves editable drafts in the encrypted logo-patent-pro namespace.');
+
+  await page.evaluate(secret=>window.HalDo.DataVault.put({
+    appId:'anwaelte-pro',title:'Synthetic delete guard record',client:secret,notes:'Synthetic deletion regression only'
+  }),DELETE_SECRET);
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  const deleteGuard=page.locator('.hdpro-workspace').last();
+  await deleteGuard.getByText(DELETE_SECRET,{exact:true}).waitFor({state:'visible',timeout:15000});
+  await page.evaluate(()=>window.HalDo.DataVault.deleteVault());
+  await page.waitForFunction(secret=>{
+    const workspace=document.querySelectorAll('.hdpro-workspace');
+    const vault=document.querySelector('.hdv1-root');
+    return workspace.length>0&&Array.from(workspace).every(root=>
+      root.textContent.includes('gemeinsame HalDo DataVault wurde gesperrt')&&!root.textContent.includes(secret)
+    )&&!!vault&&vault.textContent.includes('Noch kein Tresor')&&!vault.textContent.includes('Synthetic case file');
+  },DELETE_SECRET,{timeout:15000});
+  pass('Deleting the shared vault atomically removes its records and clears decrypted content from every open DataVault/Professional window.');
 
   assert.deepEqual(errors,[],'Uncaught browser errors: '+errors.join(' | '));
   console.log('HalDo Professional Suite/DataVault browser: '+checks.length+'/'+checks.length+' checks passed.');
