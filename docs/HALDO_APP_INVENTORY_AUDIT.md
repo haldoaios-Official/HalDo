@@ -624,7 +624,7 @@ Der QR-Studio-Feature-Branch auf Main-Basis `c5e4130bc5d18ee1dd123b31e99db934b4d
 
 **Freigabegrenze:** Diese Zahlen beschreiben den PR-Branch. Sie sind kein Nachweis für eine Veröffentlichung in main oder auf GitHub Pages. Der Draft-PR muss die A–Z-, Projektkatalog-, Chromium- und Inventarprüfungen erfolgreich bestehen, bevor die Änderungen freigegeben werden.
 
-## Kandidatenabgleich PR #289 – 17.12.2026
+## PR-Kandidat #289 – Emoji Pro Max und Kandidatenabgleich (17.12.2026)
 
 Der offene Draft-Branch `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji-pro` unter Kategorie K. Der Branch-Teststand enthält dadurch 96 Registry-Apps, 124 statische A–Z-IDs, 11 modulverwaltete Zuordnungen und 135 eindeutige A–Z-Platzierungen. 39 Kategorie-Plan-IDs bleiben offen, 0 Live-Apps sind ohne Kategorie. Diese Werte beschreiben ausschließlich den PR-Kandidaten; der veröffentlichte Main-Stand in der Kopfzusammenfassung bleibt bis zum Merge bei 95 Registry-Apps.
 
