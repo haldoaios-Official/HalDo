@@ -325,7 +325,7 @@ def main():
     print("PASS private profile defaults are unique per owner and voice mode.")
     print("PASS usage records require tenant membership and idempotency.")
     print("PASS foreign-key integrity.")
-    print("HalDo identity schema: 9/9 assertion groups passed.")
+    print("HalDo identity schema: 10/10 assertion groups passed.")
 
 if __name__ == "__main__":
     main()
