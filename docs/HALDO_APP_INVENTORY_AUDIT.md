@@ -644,3 +644,10 @@ Geprüfter Branch-Head: `9bf580aa447b808d1fee798a283c5efd82ad1efe`. Alle **19/19
 Der Project-Catalog-Abgleich innerhalb des Inventarlaufs bestätigte die getrackten Dateien, Pfade und Byte-Größen. Der PR-Kandidat enthält 72 Basis- und 24 dynamische Registry-IDs = **96 Apps**, 124 statische, 10 modulverwaltete und 1 System-Center-A–Z-Zuordnung = **135 eindeutige Platzierungen**, 39 offene benannte Plan-IDs, 240 unbenannte Sollplätze und 0 nicht zugeordnete Registry-Apps.
 
 **Unverändert:** PR #289 ist Draft und nicht gemergt; `main` wurde durch diesen Branch nicht verändert. CI-Erfolg ist kein App-Acceptance-Erfolg: 0 vollständig freigegebene Apps, 8 teilweise browsergeprüfte Apps und 88 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates bleiben offen.
+
+
+## PR #289 – Chat Pro und Emoji Pro Max als Teilnachweise erfasst (17.12.2026)
+
+Die 14/14 Experience-System-Chromium-Suite auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` ([Run #50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383)) weist konkrete Chat-Pro- und Emoji-Pro-Max-Abläufe nach. Beide IDs sind daher im PR-Kandidaten neu als `partial` in `app-acceptance-evidence.json` aufgenommen. Die neun individuellen Freigabe-Gates bleiben für beide Apps offen. Chat Pro hat noch keinen produktiven Chatserver und keine Ende-zu-Ende-Verschlüsselung; Emoji Pro hat keine produktive KI-Bildgenerierung und speichert Szenen noch unverschlüsselt lokal.
+
+**PR-Kandidatenstand:** 96 Registry-Apps, 135 eindeutige A–Z-Zuordnungen, 0 vollständig freigegeben, **10 teilweise browsergeprüft und 86 Apps mit offenen individuellen Abnahmepunkten**. Der veröffentlichte Main-Stand bleibt davon getrennt bei 95 Registry-Apps / 8 Teilnachweisen / 87 offenen Apps, bis ein Merge und neuer Main-CI-Lauf erfolgt.
