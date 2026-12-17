@@ -117,12 +117,8 @@ try {
   pass('System Center besitzt Registry-, Launcher- und S-Kategorie-Eintrag.');
 
   await page.evaluate(() => window.HalDo.Launch({ id:'system-center', n:'HalDo System Center Pro', i:'🖥️' }));
-  // The global Welcome Experience is intentionally shown before every app launch.
-  // Wait for that delayed overlay and use its real Start action before asserting the app UI.
-  const appWelcome = page.locator('#haldo-v161-welcome');
-  await appWelcome.waitFor({ state:'visible', timeout:5000 });
-  await appWelcome.locator('.h161-button').click({ timeout:10000 });
-  await appWelcome.waitFor({ state:'detached', timeout:10000 });
+  // The initial welcome overlay was handled above. Launching another app
+  // in the same session must not require a second welcome overlay.
   const center = page.locator('.hsc').last();
   await center.waitFor({ state:'visible', timeout:10000 });
   await center.getByText('System Center Pro · Live-Daten aus dem laufenden System', { exact:true }).waitFor();
