@@ -1154,7 +1154,7 @@ try{
     'The explicitly deleted conversation must be removed from local storage.');
   assert.equal(afterConversationDelete.aiConsent,true,
     'Deleting one conversation must not silently change the separate AI-consent setting.');
-  await secondChatShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
+  await secondChatShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Testchat'}).waitFor({state:'visible',timeout:5000});
 
   // A failed remove operation must preserve all remaining local chat data.
   const beforeFailedClear=await page.evaluate(()=>window.HalDo.ChatPro.all());
