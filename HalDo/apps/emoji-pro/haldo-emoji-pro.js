@@ -113,6 +113,30 @@
     var p = persona(id);
     return p.emoji;
   }
+  function photoOptions() {
+    var lib = H.PersonalPhotoLibrary;
+    return lib && typeof lib.list === 'function' ? lib.list() : [];
+  }
+  function photoAsset(id) {
+    if (!id || id === 'none') return null;
+    var lib = H.PersonalPhotoLibrary;
+    if (!lib || typeof lib.getAsset !== 'function') return null;
+    var photo = lib.getAsset(id);
+    if (!photo || !/^assets\/avatars\/personal\/[A-Za-z0-9._-]+\.webp$/.test(String(photo.src || ''))) return null;
+    return photo;
+  }
+  function photoSelectMarkup(which, selected) {
+    var options = photoOptions();
+    return '<label class="hemo-label">Dein persönliches Foto</label><select class="hemo-field" data-photo-'+which+'><option value="none">Nur Emoji / Figur</option>' +
+      options.map(function (item) { return '<option value="'+escapeHtml(item.id)+'" '+(item.id===selected?'selected':'')+'>'+escapeHtml(item.label)+'</option>'; }).join('') +
+      '</select><div class="hemo-muted">Deine freigegebenen HalDo-Porträts bleiben lokal auf der Seite und werden nicht an eine KI hochgeladen.</div>';
+  }
+  function personArtwork(personId, photoId, className) {
+    var photo = photoAsset(photoId);
+    return photo
+      ? '<img class="'+className+'" src="'+escapeHtml(photo.src)+'" alt="'+escapeHtml(photo.alt)+'" loading="eager" decoding="async">'
+      : '<span>'+escapeHtml(personVisual(personId))+'</span>';
+  }
   function buildSummary(state) {
     var a = persona(state.personA), b = persona(state.personB), act = action(state.action);
     var result = a.label + ' und ' + b.label + ': ' + act.label.replace(/^[^\s]+\s*/, '');
@@ -133,7 +157,7 @@
   function defaultState() {
     return {
       id:uid(), name:'Mein HalDo Emoji', prompt:'Ich denke an dich 💙', action:'think',
-      personA:'woman', personB:'man', drink:'tea', theme:'cosmic',
+      personA:'haldo-human', personB:'woman', photoA:'portrait', photoB:'none', drink:'tea', theme:'cosmic',
       thought:'Ich denke an dich', thoughtPosition:'a', createdAt:new Date().toISOString()
     };
   }
@@ -143,6 +167,9 @@
     if (!ACTIONS.some(function (x) { return x.id === next.action; })) next.action = 'heart';
     if (!PERSONAS.some(function (x) { return x.id === next.personA; })) next.personA = 'woman';
     if (!PERSONAS.some(function (x) { return x.id === next.personB; })) next.personB = 'man';
+    var availablePhotos = photoOptions();
+    if (!availablePhotos.some(function (x) { return x.id === next.photoA; })) next.photoA = 'none';
+    if (!availablePhotos.some(function (x) { return x.id === next.photoB; })) next.photoB = 'none';
     if (!DRINKS.some(function (x) { return x.id === next.drink; })) next.drink = 'tea';
     if (!THEMES.some(function (x) { return x.id === next.theme; })) next.theme = 'cosmic';
     next.name = String(next.name || 'Mein HalDo Emoji').slice(0, 60);
@@ -163,6 +190,10 @@
       gold:['#302516','#8b642f','#e0bd78']
     }[s.theme] || ['#101d39','#34224b','#111827'];
     var a = persona(s.personA), b = persona(s.personB);
+    var photoA = photoAsset(s.photoA), photoB = photoAsset(s.photoB);
+    var photoDefs = '<clipPath id="photoAClip"><circle cx="280" cy="315" r="76"/></clipPath><clipPath id="photoBClip"><circle cx="720" cy="315" r="76"/></clipPath>';
+    var photoMarkA = photoA ? '<image href="'+xmlEscape(photoA.src)+'" x="204" y="239" width="152" height="152" preserveAspectRatio="xMidYMid slice" clip-path="url(#photoAClip)"/>' : '<text x="280" y="355" font-size="116">'+xmlEscape(a.emoji)+'</text>';
+    var photoMarkB = photoB ? '<image href="'+xmlEscape(photoB.src)+'" x="644" y="239" width="152" height="152" preserveAspectRatio="xMidYMid slice" clip-path="url(#photoBClip)"/>' : '<text x="720" y="355" font-size="116">'+xmlEscape(b.emoji)+'</text>';
     var actionGlyph = s.action === 'drink' ? drink(s.drink).emoji :
       s.action === 'meal' ? '🍽️' :
       s.action === 'walk' ? '👣  ➜  👣' :
@@ -172,12 +203,12 @@
       s.action === 'think' ? '💭' : '💗';
     var thought = s.thought ? '<g><rect x="315" y="58" width="370" height="96" rx="28" fill="#ffffff" fill-opacity=".95"/><circle cx="340" cy="164" r="13" fill="#ffffff"/><circle cx="324" cy="184" r="7" fill="#ffffff"/><text x="500" y="98" text-anchor="middle" fill="#202238" font-size="24" font-family="Arial,sans-serif">💭 '+xmlEscape(s.thought.slice(0,38))+'</text></g>' : '';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">' +
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg[0]+'"/><stop offset=".55" stop-color="'+bg[1]+'"/><stop offset="1" stop-color="'+bg[2]+'"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
+      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg[0]+'"/><stop offset=".55" stop-color="'+bg[1]+'"/><stop offset="1" stop-color="'+bg[2]+'"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+photoDefs+'</defs>' +
       '<rect width="1000" height="600" rx="42" fill="url(#bg)"/><circle cx="500" cy="300" r="340" fill="url(#halo)"/>' +
       '<circle cx="130" cy="100" r="3" fill="#fff" opacity=".8"/><circle cx="845" cy="95" r="4" fill="#fff" opacity=".7"/><circle cx="760" cy="470" r="3" fill="#fff" opacity=".55"/>' +
       '<text x="500" y="42" text-anchor="middle" font-family="Arial,sans-serif" fill="#fff" fill-opacity=".78" font-size="18">HALDO EMOJI PRO MAX</text>' +
       thought +
-      '<g text-anchor="middle" font-family="Arial,sans-serif"><text x="280" y="355" font-size="116">'+xmlEscape(a.emoji)+'</text><text x="720" y="355" font-size="116">'+xmlEscape(b.emoji)+'</text>' +
+      '<g text-anchor="middle" font-family="Arial,sans-serif"><circle cx="280" cy="315" r="78" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".45" stroke-width="3"/><circle cx="720" cy="315" r="78" fill="#ffffff" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".45" stroke-width="3"/>'+photoMarkA+photoMarkB+
       '<text x="500" y="290" font-size="88">'+xmlEscape(actionGlyph)+'</text>' +
       '<text x="280" y="410" font-size="20" fill="#fff" fill-opacity=".88">'+xmlEscape(a.label)+'</text><text x="720" y="410" font-size="20" fill="#fff" fill-opacity=".88">'+xmlEscape(b.label)+'</text>' +
       '<text x="500" y="520" font-size="26" fill="#fff" font-weight="700">'+xmlEscape(s.name)+'</text></g>' +
@@ -195,9 +226,9 @@
     var thought = s.thought ? '<div class="hemo-thought '+(s.thoughtPosition === 'b' ? 'right' : 'left')+'"><span>💭</span><strong>'+escapeHtml(s.thought)+'</strong></div>' : '';
     return '<div class="hemo-scene" style="background:'+t.background+'">' +
       '<div class="hemo-scene-brand">🦚 HALDO EMOJI PRO MAX</div>' + thought +
-      '<div class="hemo-scene-stage"><div class="hemo-person"><span>'+escapeHtml(personVisual(s.personA))+'</span><small>'+escapeHtml(persona(s.personA).label)+'</small></div>' +
+      '<div class="hemo-scene-stage"><div class="hemo-person">'+personArtwork(s.personA,s.photoA,'hemo-person-photo')+'<small>'+escapeHtml(persona(s.personA).label)+'</small></div>' +
       '<div class="hemo-scene-action"><span>'+escapeHtml(prop)+'</span><small>'+escapeHtml(action(s.action).label.replace(/^[^\s]+\s*/, ''))+'</small></div>' +
-      '<div class="hemo-person"><span>'+escapeHtml(personVisual(s.personB))+'</span><small>'+escapeHtml(persona(s.personB).label)+'</small></div></div>' +
+      '<div class="hemo-person">'+personArtwork(s.personB,s.photoB,'hemo-person-photo')+'<small>'+escapeHtml(persona(s.personB).label)+'</small></div></div>' +
       '<div class="hemo-scene-title">'+escapeHtml(s.name)+'</div><div class="hemo-scene-caption">'+escapeHtml(s.prompt)+'</div></div>';
   }
   function baseStyles() {
@@ -211,7 +242,7 @@
       '.hemo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hemo-preview{min-height:300px;padding:8px;border:1px solid rgba(69,216,237,.2);border-radius:16px;background:#06101b}',
       '.hemo-scene{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:300px;padding:20px 16px;border-radius:12px;overflow:hidden;text-align:center}',
       '.hemo-scene-brand{font-size:10px;font-weight:800;letter-spacing:.18em;color:rgba(255,255,255,.75)}.hemo-scene-stage{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,36px);width:100%;padding:36px 0 22px}',
-      '.hemo-person,.hemo-scene-action{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:36%;min-width:0}.hemo-person>span{font-size:clamp(42px,8vw,82px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.2))}.hemo-person small,.hemo-scene-action small{font-size:10px;color:rgba(255,255,255,.74)}.hemo-scene-action>span{font-size:clamp(35px,6vw,65px)}',
+      '.hemo-person,.hemo-scene-action{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:36%;min-width:0}.hemo-person>span{font-size:clamp(42px,8vw,82px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.2))}.hemo-person-photo{width:clamp(62px,10vw,112px);height:clamp(62px,10vw,112px);border-radius:50%;object-fit:cover;object-position:50% 24%;border:3px solid rgba(255,255,255,.82);box-shadow:0 10px 22px rgba(0,0,0,.28)}.hemo-person small,.hemo-scene-action small{font-size:10px;color:rgba(255,255,255,.74)}.hemo-scene-action>span{font-size:clamp(35px,6vw,65px)}',
       '.hemo-thought{position:absolute;top:52px;left:8%;max-width:70%;display:flex;gap:8px;align-items:center;padding:11px 15px;border-radius:20px;background:#fff;color:#25243a;box-shadow:0 6px 20px rgba(0,0,0,.18);transform:rotate(-2deg)}.hemo-thought.right{left:auto;right:8%;transform:rotate(2deg)}.hemo-thought span{font-size:23px}.hemo-thought strong{font-size:13px;overflow-wrap:anywhere}',
       '.hemo-scene-title{font-size:20px;font-weight:850;color:#fff}.hemo-scene-caption{max-width:90%;font-size:11px;color:rgba(255,255,255,.72);overflow-wrap:anywhere}',
       '.hemo-status{min-height:20px;font-size:11px;color:#a9c5d8}.hemo-saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.hemo-saved button{display:flex;flex-direction:column;gap:6px;min-height:82px;text-align:left;white-space:normal}.hemo-saved strong{font-size:12px}.hemo-empty{padding:14px;border:1px dashed rgba(139,190,220,.2);border-radius:10px;color:#a8bfd2}',
@@ -242,8 +273,8 @@
       '<div class="hemo-row" style="margin-top:8px"><button class="hemo-btn primary" type="button" data-action="build">✨ HalDo AI / KI Szene erstellen</button><button class="hemo-btn" type="button" data-action="clear">Zurücksetzen</button></div>' +
       '<div class="hemo-grid"><div><label class="hemo-label">Szene / Handlung</label><select class="hemo-field" data-action-select>'+ACTIONS.map(function(x){return '<option value="'+x.id+'">'+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
       '<div><label class="hemo-label">Getränk / Requisite</label><select class="hemo-field" data-drink>'+DRINKS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
-      '<div><label class="hemo-label">Person A</label><select class="hemo-field" data-person-a>'+PERSONAS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
-      '<div><label class="hemo-label">Person B</label><select class="hemo-field" data-person-b>'+PERSONAS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
+      '<div><label class="hemo-label">Person A</label><select class="hemo-field" data-person-a>'+PERSONAS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select>'+photoSelectMarkup('a',state.photoA)+'</div>' +
+      '<div><label class="hemo-label">Person B</label><select class="hemo-field" data-person-b>'+PERSONAS.map(function(x){return '<option value="'+x.id+'">'+x.emoji+' '+escapeHtml(x.label)+'</option>';}).join('')+'</select>'+photoSelectMarkup('b',state.photoB)+'</div>' +
       '<div><label class="hemo-label">Gedankenblase</label><input class="hemo-field" data-thought maxlength="110" placeholder="Ich denke an dich"></div>' +
       '<div><label class="hemo-label">Gedankenblase gehört zu</label><select class="hemo-field" data-thought-position><option value="a">Person A</option><option value="b">Person B</option></select></div>' +
       '<div><label class="hemo-label">Hintergrund / Stil</label><select class="hemo-field" data-theme>'+THEMES.map(function(x){return '<option value="'+x.id+'">'+escapeHtml(x.label)+'</option>';}).join('')+'</select></div>' +
@@ -258,6 +289,8 @@
       state.drink = root.querySelector('[data-drink]').value;
       state.personA = root.querySelector('[data-person-a]').value;
       state.personB = root.querySelector('[data-person-b]').value;
+      state.photoA = root.querySelector('[data-photo-a]').value;
+      state.photoB = root.querySelector('[data-photo-b]').value;
       state.thought = root.querySelector('[data-thought]').value;
       state.thoughtPosition = root.querySelector('[data-thought-position]').value;
       state.theme = root.querySelector('[data-theme]').value;
@@ -279,6 +312,8 @@
       root.querySelector('[data-drink]').value = state.drink;
       root.querySelector('[data-person-a]').value = state.personA;
       root.querySelector('[data-person-b]').value = state.personB;
+      root.querySelector('[data-photo-a]').value = state.photoA;
+      root.querySelector('[data-photo-b]').value = state.photoB;
       root.querySelector('[data-thought]').value = state.thought;
       root.querySelector('[data-thought-position]').value = state.thoughtPosition;
       root.querySelector('[data-theme]').value = state.theme;
@@ -394,7 +429,7 @@
       }
     });
     root.addEventListener('change', function (event) {
-      if (event.target.matches('[data-action-select],[data-drink],[data-person-a],[data-person-b],[data-thought-position],[data-theme]')) {
+      if (event.target.matches('[data-action-select],[data-drink],[data-person-a],[data-person-b],[data-photo-a],[data-photo-b],[data-thought-position],[data-theme]')) {
         pullControls(); paint();
       }
     });
@@ -417,7 +452,7 @@
   }
 
   H.EmojiPro = {
-    version:'1.0.0',
+    version:'1.1.0',
     storageKey:STORAGE_KEY,
     actionIds:ACTIONS.map(function (x) { return x.id; }),
     personaIds:PERSONAS.map(function (x) { return x.id; }),
