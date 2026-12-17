@@ -417,7 +417,7 @@ WHEN NEW.profile_status <> 'revoked' AND (
       AND capability_id = 'identity.visual'
       AND purpose = 'identity-profile'
       AND revoked_at_ms IS NULL
-      AND granted_at_ms <= NEW.created_at_ms
+      AND granted_at_ms <= NEW.updated_at_ms
   )
   OR (
     NEW.visibility = 'shared'
@@ -429,7 +429,7 @@ WHEN NEW.profile_status <> 'revoked' AND (
         AND capability_id = 'identity.visual.share'
         AND purpose = 'identity-profile-sharing'
         AND revoked_at_ms IS NULL
-        AND granted_at_ms <= NEW.created_at_ms
+        AND granted_at_ms <= NEW.updated_at_ms
     )
   )
 )
@@ -550,7 +550,7 @@ WHEN NEW.profile_status <> 'revoked' AND (
       AND capability_id = 'voice.clone'
       AND purpose = 'voice-profile-creation'
       AND revoked_at_ms IS NULL
-      AND granted_at_ms <= NEW.created_at_ms
+      AND granted_at_ms <= NEW.updated_at_ms
   )
   OR (
     NEW.visibility = 'shared'
@@ -562,7 +562,7 @@ WHEN NEW.profile_status <> 'revoked' AND (
         AND capability_id = 'voice.clone.share'
         AND purpose = 'voice-profile-sharing'
         AND revoked_at_ms IS NULL
-        AND granted_at_ms <= NEW.created_at_ms
+        AND granted_at_ms <= NEW.updated_at_ms
     )
   )
 )
