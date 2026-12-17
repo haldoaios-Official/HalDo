@@ -70,3 +70,18 @@ https://developers.cloudflare.com/workers/configuration/secrets/
 7. Deploy only after explicit account-secret setup, reviewed asset manifest, preview validation and deliberate operator approval.
 
 **Release statement:** The Worker remains a fail-closed scaffold. Passing its route and asset tests is not proof of an authenticated Jarvis backend or a live Cloudflare deployment.
+
+## 6. Multi-User-Login, Provider-Vault und API-Gateway – verbindlicher Folgeumfang
+
+Der Worker bleibt bis zum Abschluss der Auth-/Session-/CSRF-/Tenant-/Secret-Vault-Phasen fail-closed. Vor einem echten Providerverkehr zusätzlich erforderlich:
+- Identitäts- und Tenant-Datenmodell mit serverseitig validierten Rollen/Mitgliedschaften;
+- sichere Registrierung, Login, Sessionablauf, Logout/Widerruf, Recovery und MFA/Passkeys;
+- sitzungsgebundener CSRF-Token, Origin-/Replay-Schutz, Rate Limits und Request-Bounds;
+- D1 oder ein gleichwertiger serverseitiger Metadatenspeicher mit durchgängiger Tenant-Prüfung;
+- verschlüsselter BYOK-Vault, Betreiber-Secrets nur in Cloudflare Worker Secrets/Secret Store und HalDo-interne API-Tokens als Hash mit Scopes;
+- Audit-/Usage-/Quota-/Kostenlimits und Provider-/Modell-Allowlist;
+- private Medienablage mit Zugriffskontrolle, keine öffentlichen Rohbilder/Voice-Embeddings;
+- Zwei-Tenant-Negativtests, Secret-Redaktion, Session-/CSRF-/Replay-/Quota-/Recovery-/Deletion-Tests.
+
+Der statische GitHub-Pages-Origin darf nicht stillschweigend auf eine neue Worker-Domain umgestellt werden. Login/Provider-Verkehr darf erst nach geprüftem Origin-/Cookie-/CSRF-Konzept freigeschaltet werden.
+Vollständiger Zielvertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md.
