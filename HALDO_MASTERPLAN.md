@@ -816,3 +816,26 @@ Die lokale Datensicherheit bleibt begrenzt und nachvollziehbar:
 - Der Fitness-Browsertest prüft Launcher, Training, Schritte, Wasser, Gewicht, Verlauf, Export, Reload und 390-px-Layout.
 
 **Statusgrenze:** Die Registry wird auf 93 Apps erhöht und die Zahl der noch unregistrierten A–Z-IDs sinkt auf 41. Das ist keine Fertigmeldung. Fitness bleibt unfreigegeben, bis alle neun app-spezifischen Release-Gates mit echten Tests belegt sind.
+
+## 26. HalDo Multi-User-, Account-, API- und Providerplattform (17.12.2026)
+
+### Verbindlicher Nutzerauftrag
+HalDo soll nach Fertigstellung von vielen unabhängigen Menschen genutzt werden können. Ein zentrales HalDo-Konto, eine sichere Sitzung und mandantengetrennte Daten gelten für die gesamte A–Z-App-Familie. Nutzer können später eigene Drittanbieter-Schlüssel verbinden; HalDo kann zusätzlich zentral betriebene Provider bereitstellen. Jede Person erhält eigene private Fotos, Avatar-Profile und – nach ausdrücklicher Einwilligung und Verifizierung – eine eigene Stimme. Halils persönliche Referenzbilder und eine etwaige eigene Stimme bleiben sein privates Profil, nicht der automatische Standard für alle anderen Nutzer.
+
+### Drei getrennte Schlüsselklassen
+1. BYOK: Nutzer-eigene Provider-Schlüssel, im externen Provider-Konto erstellt und danach mit dem eigenen HalDo-Konto verbunden.
+2. Betreiber-Secrets: von HalDo betriebene Provider-Konten, ausschließlich serverseitig im Secret Store.
+3. HalDo-interne API-Tokens: von HalDo ausgegebene Entwickler-/Integrations-Tokens mit Scopes, Ablauf, Quoten, Rotation und Widerruf.
+
+Normale Endnutzer benötigen nicht für jede App einen separaten Schlüssel. Die Apps verwenden einen gemeinsamen authentifizierten Plattformdienst und nur ihre erforderlichen Berechtigungen.
+
+### Identität, Mandanten und Schutz
+Zentrales Auth-Gateway, kurzlebige widerrufbare Sitzungen, sichere Cookies, CSRF-/Origin-Prüfung, MFA/Passkeys und Recovery. Serverzugriffe prüfen User, Tenant, Mitgliedschaft, Rolle, App, Scope und Zweck; Client-IDs gewähren keine Rechte. Private Medien liegen in einem zugriffskontrollierten Speicher mit kurzlebigen signierten URLs. Provider-Geheimnisse werden verschlüsselt, nie in Frontend, LocalStorage, URLs oder Logs abgelegt.
+
+### A–Z-Integration
+Keine App erhält ein eigenes konkurrierendes Login. Jede App nutzt zentral Auth, Permissions, Provider Registry, Secret Vault, API Gateway, Usage/Billing und Privacy/Audit. Ihre Fachlogik und eigenen Daten bleiben getrennt. Musikgesang, TTS, Voice Clone, Video, Bildgenerierung und STT sind eigene Fähigkeiten mit eigenen Provider-/Sprachtests.
+
+### Priorisierte Phasen
+P0 Daten-/Rollen-/Scope-/Threat-Modell; P1 Auth und Sessions; P2 Tenant- und Datenspeicherisolation; P3 BYOK-/Betreiber-Secret-Vault und HalDo-API-Tokens; P4 Plattform-SDK und Account-/Privacy-/Provider-Center; P5 echte Referenz-App mit AI/Jarvis/Voice; P6 A–Z-Migration; P7 Security Review und bewusster Produktionsdeploy.
+
+Ausführlicher Vertrag: docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Aktueller Ist-Stand: Login, Mandantentrennung und produktiver Provider-Vault sind nicht vorhanden; der Worker bleibt fail-closed.
