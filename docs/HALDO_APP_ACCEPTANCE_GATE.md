@@ -474,7 +474,7 @@ Damit ändert sich ausschließlich der **PR-Kandidaten-Abnahmestand** auf **0 vo
 
 ## PR #289 – erneuter Experience-Nachweis auf aktuellem Head (17.12.2026)
 
-Der Experience-System-Workflow [#50030049869](https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869) auf PR-Head `25f8497277f5ffabe042b4360d0d5b4978b8cad2` ist mit **14/14 Schritten erfolgreich** abgeschlossen. Das Browser-Log bestätigt erneut die **5/5 Chat-Pro-Prüfblöcke** und **3/3 Emoji-Pro-Max-Prüfblöcke** ausdrücklich als PASS. Die beiden `lastSuccessfulCommit`- und `lastSuccessfulRunUrl`-Verweise in `app-acceptance-evidence.json` sind deshalb auf diesen aktuellen, erfolgreich geprüften Commit aktualisiert.
+Der Experience-System-Workflow [#50030049869](https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869) auf Code-Test-Commit `25f8497277f5ffabe042b4360d0d5b4978b8cad2` ist mit **14/14 Schritten erfolgreich** abgeschlossen. Das Browser-Log bestätigt erneut die **5/5 Chat-Pro-Prüfblöcke** und **3/3 Emoji-Pro-Max-Prüfblöcke** ausdrücklich als PASS. Die beiden `lastSuccessfulCommit`- und `lastSuccessfulRunUrl`-Verweise in `app-acceptance-evidence.json` sind deshalb auf diesen aktuellen, erfolgreich geprüften Commit aktualisiert.
 
 - Chat Pro: getrennte Chats, lokale Speicherung ohne falsche Zustellbehauptung, standardmäßig deaktivierte KI-Freigabe, gesperrte Dateiübertragung und Emoji-Übergabe in das richtige Fenster.
 - Emoji Pro Max: zwei persönliche Porträts, beide Handlungsreihenfolgen, Gedankenblase, eingebettete SVG-Porträts, echter PNG-Blob und lokale Chat-Übergabe.
