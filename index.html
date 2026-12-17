@@ -10959,7 +10959,19 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(b.dataset.action==='export-chat'){exportConversation();return;}
         if(b.dataset.action==='open-emoji'||b.dataset.action==='open-emoji-panel'){
           if(!H.EmojiPro||typeof H.EmojiPro.openForChat!=='function'){toast('HalDo Emoji Pro Max ist noch nicht geladen.','warning');return;}
-          H.EmojiPro.openForChat(function(scene){if(!scene)return;pendingScene=scene;render();});
+          const emojiRootId=H.EmojiPro.openForChat(function(scene){
+            if(!scene)return;
+            pendingScene=scene;
+            render();
+            const emojiRoot=document.getElementById(emojiRootId);
+            const emojiWindow=emojiRoot&&emojiRoot.closest('.win-pro,.window');
+            if(emojiWindow){
+              emojiWindow.style.pointerEvents='none';
+              if(H.Win&&typeof H.Win.close==='function')H.Win.close(emojiWindow.id);
+            }
+            const chatWindow=root.closest('.win-pro,.window');
+            if(chatWindow&&H.Win&&typeof H.Win.focus==='function')H.Win.focus(chatWindow);
+          });
           return;
         }
         if(b.dataset.action==='remove-emoji'){pendingScene=null;render();return;}
