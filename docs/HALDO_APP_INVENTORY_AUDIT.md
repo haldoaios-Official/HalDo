@@ -630,3 +630,8 @@ Der offene Draft-Branch `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji
 
 Die A–Z-Triage entfernt die bereits kanonisch als Modul registrierten IDs `fitness`, `trip` und `packing` aus den offenen 39 Plan-IDs. Emoji Pro wird nicht als fertig bewertet: es bietet lokale Szenenerstellung und Stickerexport; Provider-Bildgenerierung bleibt adapterabhängig.
 
+
+
+### AppStore-Katalogabgleich PR #289 (17.12.2026)
+
+Der kanonische `haldo-az-product-catalog.json` führt `emoji-pro` nun ausdrücklich als registrierten Eintrag unter K. Die K-Kategorie enthält damit Emoji Pro Max sowie das weiterhin modulverwaltete Keyboard Studio. Der PR-Kandidat weist 96 registrierte Apps, 135 eindeutige A–Z-Zuordnungen, 39 offene benannte Plan-IDs und 240 unbenannte Sollplätze aus. Die Projekt-/AppStore-Katalogprüfung muss diese Werte gegen die Runtime-Registry und die 26 Kategorien verifizieren. Der Stand bleibt auf PR #289 beschränkt und ist nicht in `main` gemergt.
