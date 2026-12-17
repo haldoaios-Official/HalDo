@@ -264,3 +264,11 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Wird nur ein Fenster geschlossen und ein anderes Chat-Pro-Fenster bleibt offen, wird die gemeinsame Tresoroperation nicht abgebrochen.
 - Der Chromium-Test verzögert PBKDF2 deterministisch und schließt danach das letzte Fenster während Neuaufbau, v1-Migration und v2-Unlock. Er prüft, dass kein neuer Envelope nachträglich gespeichert wird, der v1-Altbestand bytegleich bleibt, der v2-Ciphertext unverändert ist und kein entschlüsselter Zustand über `ChatPro.all()` verfügbar bleibt.
 - Der neue Head benötigt einen vollständigen frischen CI-Lauf einschließlich Experience-System, NVDA, Accessibility, App-Inventar, Anatomie, Tresor und Media Studios. PR bleibt Draft; kein Merge/Pages-Deploy aus diesem Teilfix.
+
+### Chat Pro – ausdrückliches Re-Key alter 210k-v2-Archive auf 600k – 17.12.2026
+
+- Die zuvor dokumentierte KDF-Kompatibilitätsgrenze wurde durch einen eigenen, ausdrücklichen Re-Key-Schritt geschlossen: Bei geöffnetem 210k-Archiv erscheint eine Datenschutzaktion mit Eingabe der aktuellen sowie zweimal der neuen Passphrase. Dieselbe Passphrase kann beibehalten oder durch eine neue Passphrase ersetzt werden.
+- Re-Key verifiziert zunächst die alte Passphrase durch Entschlüsselung des gespeicherten Alt-Envelopes und vergleicht den entschlüsselten Datensatz mit dem aktuellen In-Memory-Zustand. Es wird ein neues 16-Byte-Salt, ein nicht exportierbarer AES-GCM-256-Schlüssel aus PBKDF2-HMAC-SHA-256/600.000 Iterationen und ein frischer 12-Byte-IV erzeugt.
+- Der neue Ciphertext wird vor dem Überschreiben des Alt-Envelopes wieder entschlüsselt und auf inhaltliche Gleichheit geprüft. Revision und serialisierter Altumschlag werden unmittelbar vor dem Storage-Write erneut verglichen; fehlgeschlagene Writes/Falschangaben sollen den alten 210k-Stand erhalten.
+- Chromium-Regression: falsche aktuelle Passphrase → Envelope bytegleich; absichtlich abgelehnter Store-Write → Envelope bytegleich; erfolgreiche Migration → Iterationsmetadaten 600k, neues Salt/IV/Ciphertext, Nachrichten lesbar nach explizitem Sperren und frischem Entsperren.
+- Der neue Head benötigt einen vollständigen frischen 19-Workflow-Lauf. PR #289 bleibt Draft, kein Merge/Pages-Deploy; Chat Pro bleibt ohne E2E, sichere Konten-/Mehrgeräte-Zustellung, Wiederherstellungsschlüssel und Dateiübertragung.

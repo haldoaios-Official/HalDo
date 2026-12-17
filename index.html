@@ -10994,6 +10994,83 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         throw error;
       }
     }
+    async function handleVaultRekeyAction(root){
+      if(vaultBusy||!vaultReady||vaultIterations>=VAULT_ITERATIONS)return;
+      const currentPassInput=root.querySelector('[data-chat-rekey-current]');
+      const newPassInput=root.querySelector('[data-chat-rekey-new]');
+      const confirmInput=root.querySelector('[data-chat-rekey-confirm]');
+      const currentPassphrase=currentPassInput?currentPassInput.value:'';
+      const nextPassphrase=newPassInput?newPassInput.value:'';
+      const confirmation=confirmInput?confirmInput.value:'';
+      if(!currentPassphrase){rekeyError='Bitte gib zuerst die bisherige Tresor-Passphrase ein.';render();return;}
+      if(nextPassphrase.length<12){rekeyError='Die neue Passphrase muss mindestens 12 Zeichen lang sein.';render();return;}
+      if(nextPassphrase!==confirmation){rekeyError='Die neuen Passphrasen stimmen nicht überein.';render();return;}
+      const attempt=++vaultOperationGeneration;
+      vaultBusy=true;rekeyError='';emitUpdate();
+      try{
+        await persistQueue;
+        assertVaultOperationCurrent(attempt);
+        const expectedRevision=stateRevision;
+        const oldEnvelope=load(KEY,null);
+        const oldSerialized=JSON.stringify(oldEnvelope);
+        const decoded=validateEnvelope(oldEnvelope);
+        if(decoded.iterations!==vaultIterations||decoded.iterations>=VAULT_ITERATIONS||
+          toB64(vaultSalt)!==oldEnvelope.salt){
+          throw new Error('Der gespeicherte Tresorstand hat sich geändert. Bitte sperre und entsperre Chat Pro erneut.');
+        }
+        const oldKey=await deriveVaultKey(currentPassphrase,decoded.salt,decoded.iterations);
+        assertVaultOperationCurrent(attempt);
+        const plain=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:decoded.iv},oldKey,decoded.cipher);
+        assertVaultOperationCurrent(attempt);
+        let parsed;
+        try{parsed=JSON.parse(decoder.decode(plain));}
+        catch(_){throw new Error('Der bisherige Tresorinhalt ist beschädigt. Die gespeicherten Daten bleiben unverändert.');}
+        const verifiedState=normalizeState(parsed);
+        if(!verifiedState||JSON.stringify(verifiedState)!==JSON.stringify(vaultState)){
+          throw new Error('Der entschlüsselte Altbestand stimmt nicht mehr mit dem geöffneten Chat-Zustand überein. Bitte entsperre den Tresor erneut.');
+        }
+        const newSalt=window.crypto.getRandomValues(new Uint8Array(16));
+        const newKey=await deriveVaultKey(nextPassphrase,newSalt,VAULT_ITERATIONS);
+        assertVaultOperationCurrent(attempt);
+        const nextEnvelope=await buildEnvelope(verifiedState,newKey,newSalt,VAULT_ITERATIONS);
+        const nextPlain=await window.crypto.subtle.decrypt({
+          name:'AES-GCM',iv:fromB64(nextEnvelope.iv,12)
+        },newKey,fromB64(nextEnvelope.cipher,MAX_CHAT_CIPHER_BYTES));
+        assertVaultOperationCurrent(attempt);
+        let nextState;
+        try{nextState=normalizeState(JSON.parse(decoder.decode(nextPlain)));}
+        catch(_){nextState=null;}
+        if(!nextState||JSON.stringify(nextState)!==JSON.stringify(verifiedState)){
+          throw new Error('Die Prüfung des neuen Tresorumschlags ist fehlgeschlagen. Der alte Tresor bleibt erhalten.');
+        }
+        if(!vaultReady||vaultKey===null||expectedRevision!==stateRevision||
+          JSON.stringify(load(KEY,null))!==oldSerialized){
+          throw new Error('Der Chat-Tresor wurde parallel geändert. Der alte Stand bleibt erhalten; bitte erneut versuchen.');
+        }
+        if(!saveEnvelope(nextEnvelope)){
+          throw new Error('Der neue 600.000er-Tresor konnte nicht bestätigt gespeichert werden. Der bisherige Tresor bleibt erhalten.');
+        }
+        const stored=load(KEY,null);
+        if(!stored||JSON.stringify(stored)!==JSON.stringify(nextEnvelope)){
+          if(JSON.stringify(load(KEY,null))===JSON.stringify(nextEnvelope))saveEnvelope(oldEnvelope);
+          throw new Error('Der neue Tresor-Read-back ist fehlgeschlagen. Die bisherige Version wurde wiederhergestellt, soweit der Speicher dies zuließ.');
+        }
+        vaultKey=newKey;vaultSalt=newSalt;vaultIterations=VAULT_ITERATIONS;
+        vaultState=verifiedState;stateRevision++;
+        vaultBusy=false;rekeyPromptOpen=false;rekeyError='';
+        emitUpdate();
+        toast('Chat-Tresor wurde mit 600.000 PBKDF2-Iterationen und neuem Salt/IV aktualisiert.','success');
+      }catch(error){
+        if(attempt!==vaultOperationGeneration)return;
+        if(!vaultReady||!document.querySelector('.hdx-chat-shell')){lockVault();return;}
+        vaultBusy=false;
+        rekeyError=error&&error.name==='OperationError'
+          ?'Bisherige Passphrase falsch oder der alte Tresor ist beschädigt. Der gespeicherte Tresor blieb unverändert.'
+          :String(error&&error.message||'Der Chat-Tresor konnte nicht aktualisiert werden.');
+        emitUpdate();
+        toast(rekeyError,'error');
+      }
+    }
     async function handleVaultAction(root,action){
       if(vaultBusy)return;
       const attempt=++vaultOperationGeneration;
@@ -11064,6 +11141,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     function mount(id,requestedConversation){
       const root=document.getElementById(id);if(!root)return;
       let active=requestedConversation||'',replyTo='',pendingScene=null,unsubscribe=null;
+      let rekeyPromptOpen=false,rekeyError='';
       function stopSubscription(){
         if(typeof unsubscribe==='function'){try{unsubscribe();}catch(e){}}
         unsubscribe=null;
@@ -11180,6 +11258,17 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             (pendingScene?'<div class="hdx-card" data-pending-emoji>🎭 '+esc(pendingScene.summary||pendingScene.name||'HalDo Emoji')+(pendingScene.thought?'<div data-emoji-thought style="display:inline-flex;align-items:center;gap:6px;margin:5px 0;padding:7px 11px;border-radius:17px;background:#fff;color:#25243a"><span>💭</span><strong>'+esc(pendingScene.thought)+'</strong></div>':'')+'<div style="font-size:21px;margin:5px 0">'+imageFor(pendingScene.photoA)+imageFor(pendingScene.photoB)+esc(pendingScene.symbols||'')+'</div><button class="hdx-btn" data-action="remove-emoji">Entfernen</button></div>':'')
           : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung. Jedes Gespräch lässt sich in einem eigenen Fenster öffnen.</p></div>';
         const api=service(),serviceReady=typeof api?.send==='function';
+        const rekeyPanel=vaultIterations<VAULT_ITERATIONS
+          ? '<section class="hdx-chat-info-card" data-chat-rekey-panel><div class="hdx-chat-info-label">TRESOR-SICHERHEIT</div><strong>Älteres Schlüsselprofil erkannt</strong><p>Dieser Tresor verwendet PBKDF2 mit '+vaultIterations.toLocaleString('de-DE')+' Iterationen. Du kannst ihn ausdrücklich auf 600.000 Iterationen hochstufen. Die bisherige Passphrase wird zuerst geprüft. Du kannst dieselbe Passphrase beibehalten oder eine neue wählen.</p>'+
+            (rekeyPromptOpen
+              ? '<label style="display:block;margin:10px 0 6px">Bisherige Passphrase<input class="hdx-field" data-chat-rekey-current type="password" autocomplete="current-password" maxlength="256" style="width:100%;margin-top:6px" '+(vaultBusy?'disabled':'')+'></label>'+
+                '<label style="display:block;margin:10px 0 6px">Neue Passphrase<input class="hdx-field" data-chat-rekey-new type="password" autocomplete="new-password" minlength="12" maxlength="256" placeholder="Mindestens 12 Zeichen" style="width:100%;margin-top:6px" '+(vaultBusy?'disabled':'')+'></label>'+
+                '<label style="display:block;margin:10px 0 6px">Neue Passphrase bestätigen<input class="hdx-field" data-chat-rekey-confirm type="password" autocomplete="new-password" minlength="12" maxlength="256" style="width:100%;margin-top:6px" '+(vaultBusy?'disabled':'')+'></label>'+
+                (rekeyError?'<p class="hdx-chat-rekey-error" data-chat-rekey-error role="alert" style="color:#fca5a5">'+esc(rekeyError)+'</p>':'')+
+                '<div class="hdx-row"><button class="hdx-btn primary" data-action="confirm-chat-vault-rekey" '+(vaultBusy?'disabled':'')+'>'+(vaultBusy?'Tresor wird aktualisiert …':'Tresor sicher aktualisieren')+'</button><button class="hdx-btn" data-action="cancel-chat-vault-rekey" '+(vaultBusy?'disabled':'')+'>Abbrechen</button></div>'
+              : '<button class="hdx-btn primary" data-action="begin-chat-vault-rekey">🔐 Auf 600.000 Iterationen aktualisieren</button>')+
+            '</section>'
+          : '';
         root.innerHTML='<div class="hdx-root hdx-chat-shell">'+
           '<aside class="hdx-chat-rail hdx-chat-nav" data-chat-area="navigation" aria-label="Unterhaltungen">'+
             '<div class="hdx-chat-rail-head"><div><strong>Unterhaltungen</strong><span>Privat · Gruppen · Kanäle</span></div><button class="hdx-btn primary" data-action="new-chat" aria-label="Neue Unterhaltung">＋ Neu</button></div>'+
@@ -11191,7 +11280,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">ARBEITSBEREICH</div><strong>Nachrichten & Unterhaltungen</strong><p>Einzelchat, Gruppen und Kanäle. Gespräche lassen sich separat in mehreren Fenstern öffnen.</p></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">HALDO EMOJI PRO MAX</div><strong>Eigene Szenen statt Standard-Emoji</strong><p>Gedankenblasen, persönliche HalDo-Fotos, Umarmung, Kuscheln, gemeinsames Essen und Trinken.</p><button class="hdx-btn" data-action="open-emoji-panel">🎭 Emoji Studio öffnen</button></section>'+
             '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">KI-FREIGABE</div><label class="hdx-chat-consent"><input type="checkbox" data-ai-consent '+(s.aiConsent?'checked':'')+'><span><strong>HalDo AI darf ausgewählte Chatnachrichten sehen</strong><small>Standardmäßig aus. Private Nachrichten werden nicht automatisch freigegeben.</small></span></label></section>'+
-            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Der lokale Chat-Verlauf wird mit PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt gespeichert. Der Schlüssel bleibt nur während der entsperrten Sitzung im Arbeitsspeicher. Das ist lokale Verschlüsselung, keine Ende-zu-Ende-Verschlüsselung. Ein verbundener Serveradapter erhält Nachrichten zur Zustellung im Klartext.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Chat-Dienstadapter erkannt':'Lokaler Modus aktiv · nicht an andere Nutzer zugestellt')+'</span><button class="hdx-btn" data-action="lock-chat-vault">🔒 Chat-Tresor sperren</button><button class="hdx-btn danger" data-action="clear-local-chat">Alle lokalen Chatdaten löschen</button><small class="hdx-muted">Löscht den verschlüsselten Chat-Datensatz und die KI-Freigabe nur in diesem Browser. Exportierte Kopien, spätere Serverdaten und die separate Emoji-Szenenbibliothek bleiben davon unberührt.</small></section>'+
+            '<section class="hdx-chat-info-card"><div class="hdx-chat-info-label">SPEICHERUNG & ZUSTELLUNG</div><p>Der lokale Chat-Verlauf wird mit PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt gespeichert. Der Schlüssel bleibt nur während der entsperrten Sitzung im Arbeitsspeicher. Das ist lokale Verschlüsselung, keine Ende-zu-Ende-Verschlüsselung. Ein verbundener Serveradapter erhält Nachrichten zur Zustellung im Klartext.</p><span class="hdx-chat-delivery-state">'+(serviceReady?'Chat-Dienstadapter erkannt':'Lokaler Modus aktiv · nicht an andere Nutzer zugestellt')+'</span><button class="hdx-btn" data-action="lock-chat-vault">🔒 Chat-Tresor sperren</button><button class="hdx-btn danger" data-action="clear-local-chat">Alle lokalen Chatdaten löschen</button><small class="hdx-muted">Löscht den verschlüsselten Chat-Datensatz und die KI-Freigabe nur in diesem Browser. Exportierte Kopien, spätere Serverdaten und die separate Emoji-Szenenbibliothek bleiben davon unberührt.</small></section>'+rekeyPanel+
           '</aside></div>';
         const search=root.querySelector('[data-chat-search]');
         if(search)search.addEventListener('input',()=>{
@@ -11204,7 +11293,19 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(['create-chat-vault','migrate-chat-vault','unlock-chat-vault'].includes(b.dataset.action)){
           await handleVaultAction(root,b.dataset.action);return;
         }
+        if(b.dataset.action==='begin-chat-vault-rekey'){
+          if(vaultBusy)return;
+          rekeyPromptOpen=true;rekeyError='';render();return;
+        }
+        if(b.dataset.action==='cancel-chat-vault-rekey'){
+          if(vaultBusy)return;
+          rekeyPromptOpen=false;rekeyError='';render();return;
+        }
+        if(b.dataset.action==='confirm-chat-vault-rekey'){
+          await handleVaultRekeyAction(root);return;
+        }
         if(b.dataset.action==='lock-chat-vault'){lockVault();return;}
+        if(vaultBusy)return;
         if(!vaultReady)return;
         const s=initial();
         if(b.dataset.deleteConversation){
@@ -11300,13 +11401,22 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         }
       });
       root.addEventListener('change',async e=>{
+        if(vaultBusy){
+          if(e.target.matches('[data-ai-consent]'))e.target.checked=!!vaultState.aiConsent;
+          return;
+        }
         if(e.target.matches('[data-ai-consent]')){
           const requested=e.target.checked,current=initial();current.aiConsent=requested;
           if(!await persist(current)){if(e.target.isConnected)e.target.checked=!requested;toast('KI-Freigabe konnte nicht verschlüsselt gespeichert werden. Der bisherige Zustand bleibt aktiv.','error');return;}
           toast(requested?'Freigabe für künftige, ausdrücklich ausgewählte Chat-Kontexte aktiviert.':'AI-Zugriff auf private Chats ausgeschaltet.','info');
         }
       });
-      root.addEventListener('keydown',e=>{if(e.target.matches('[data-chat-input]')&&e.key==='Enter'){e.preventDefault();root.querySelector('[data-action="send-chat"]')?.click();}});
+      root.addEventListener('keydown',e=>{
+        if(e.target.matches('[data-chat-input]')&&e.key==='Enter'){e.preventDefault();root.querySelector('[data-action="send-chat"]')?.click();return;}
+        if(e.target.matches('[data-chat-rekey-current],[data-chat-rekey-new],[data-chat-rekey-confirm]')&&e.key==='Enter'){
+          e.preventDefault();root.querySelector('[data-action="confirm-chat-vault-rekey"]')?.click();
+        }
+      });
       const refresh=()=>{
         if(vaultReady&&!unsubscribe){
           const state=initial();

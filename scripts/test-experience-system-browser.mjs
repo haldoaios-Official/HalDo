@@ -1391,6 +1391,67 @@ try{
   assert.equal(JSON.stringify(legacyKdfEnvelope).includes('Neue Nachricht im alten 210k-Tresor.'),false,
     'New writes to a legacy v2 archive must remain encrypted and not mislabel the derivation factor.');
   assert.deepEqual(legacyKdfErrors,[],'Legacy v2 PBKDF2 compatibility must not introduce browser errors.');
+
+  // A 210k v2 archive can be explicitly re-keyed to 600k after a verified
+  // current passphrase and two matching new-passphrase inputs.
+  const legacyEnvelopeBeforeRekey=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
+  assert.equal(legacyEnvelopeBeforeRekey.iterations,210000);
+  await legacyKdfShell.locator('[data-action="begin-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-current]').fill('Wrong-Rekey-Passphrase!');
+  await legacyKdfShell.locator('[data-chat-rekey-new]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-confirm]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="confirm-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-error]').filter({hasText:'Bisherige Passphrase falsch'}).waitFor({state:'visible',timeout:15000});
+  assert.deepEqual(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null')),legacyEnvelopeBeforeRekey,
+    'A wrong current passphrase must not change any byte of the old 210k envelope.');
+
+  // A failed storage write also preserves the previous encrypted envelope.
+  await legacyKdfPage.evaluate(()=>{
+    window.__haldoOriginalChatStoreSet=window.HalDo.Store.set.bind(window.HalDo.Store);
+    window.HalDo.Store.set=function(key,value){
+      if(key==='master150_chat_pro_v1')return false;
+      return window.__haldoOriginalChatStoreSet(key,value);
+    };
+  });
+  await legacyKdfShell.locator('[data-chat-rekey-current]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-new]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-confirm]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="confirm-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-error]').filter({hasText:'konnte nicht bestätigt gespeichert werden'}).waitFor({state:'visible',timeout:15000});
+  assert.deepEqual(await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null')),legacyEnvelopeBeforeRekey,
+    'A failed encrypted-envelope write must preserve the complete old 210k vault.');
+  await legacyKdfPage.evaluate(()=>{
+    if(window.__haldoOriginalChatStoreSet)window.HalDo.Store.set=window.__haldoOriginalChatStoreSet;
+    delete window.__haldoOriginalChatStoreSet;
+  });
+
+  // Successful re-key uses new random salt/IV, updates the actual KDF metadata
+  // and keeps every conversation/message available after a fresh lock/unlock.
+  await legacyKdfShell.locator('[data-chat-rekey-current]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-new]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-chat-rekey-confirm]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="confirm-chat-vault-rekey"]').click();
+  await legacyKdfShell.locator('[data-chat-rekey-panel]').waitFor({state:'detached',timeout:30000});
+  const upgradedKdfEnvelope=await legacyKdfPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_master150_chat_pro_v1')||'null'));
+  assert.equal(upgradedKdfEnvelope.v,2);
+  assert.equal(upgradedKdfEnvelope.iterations,600000,
+    'An explicit legacy re-key must produce a truthful 600k envelope.');
+  assert.notEqual(upgradedKdfEnvelope.salt,legacyEnvelopeBeforeRekey.salt,
+    'A re-key must use a fresh random salt.');
+  assert.notEqual(upgradedKdfEnvelope.iv,legacyEnvelopeBeforeRekey.iv,
+    'A re-key must use a fresh random IV.');
+  assert.notEqual(upgradedKdfEnvelope.cipher,legacyEnvelopeBeforeRekey.cipher,
+    'A re-key must produce a fresh authenticated ciphertext.');
+  assert.equal(JSON.stringify(upgradedKdfEnvelope).includes('Bestehender 210000er Chat-Tresor bleibt lesbar.'),false);
+  assert.equal(JSON.stringify(upgradedKdfEnvelope).includes('Neue Nachricht im alten 210k-Tresor.'),false);
+  await legacyKdfShell.locator('[data-action="lock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-vault-mode="unlock"]').waitFor({state:'visible',timeout:5000});
+  await legacyKdfShell.locator('[data-chat-vault-pass]').fill(legacyKdfPassphrase);
+  await legacyKdfShell.locator('[data-action="unlock-chat-vault"]').click();
+  await legacyKdfShell.locator('[data-chat-input]').waitFor({state:'visible',timeout:15000});
+  await legacyKdfShell.getByText('Bestehender 210000er Chat-Tresor bleibt lesbar.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  await legacyKdfShell.getByText('Neue Nachricht im alten 210k-Tresor.',{exact:true}).waitFor({state:'visible',timeout:5000});
+  assert.deepEqual(legacyKdfErrors,[],'Re-key, lock and fresh unlock must not introduce browser errors.');
   await legacyKdfContext.close();
 
   // Closing the final Chat Pro window while PBKDF2 is pending must invalidate
