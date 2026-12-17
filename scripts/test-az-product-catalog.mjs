@@ -159,7 +159,8 @@ assert.deepEqual(registryIds.filter(id=>!mappedIds.includes(id)),[],
   'Every runtime Registry app must have exactly one primary A-Z category.');
 assert.equal(catalog.verifiedSnapshot.unresolvedPlannedIds,39);
 assert.equal(catalog.verifiedSnapshot.registeredAppsMapped,99);
-39 unresolved plans / 241 unspecified slots.
+assert.equal(catalog.verifiedSnapshot.unnamedPlanSlots,237);
+// 39 unresolved plans / 237 unspecified slots.
 
 assert.equal(catalog.historicalCoreRequestedApps.declaredCountInMasterplan,75);
 assert.equal(catalog.historicalCoreRequestedApps.normalizedNames.length,75);
@@ -175,4 +176,4 @@ for(const category of catalog.categories){
   for(const app of category.unresolvedPlannedApps)assert.ok(unresolved.includes(app.id));
 }
 console.log('HalDo A-Z product catalog: PASS');
-console.log('26 categories / 375 planned slots / 99 runtime app IDs / 138 unique category mappings / 39 unresolved plans / 241 unspecified slots.');
+console.log('26 categories / 375 planned slots / 99 runtime app IDs / 138 unique category mappings / 39 unresolved plans / 237 unspecified slots.');
