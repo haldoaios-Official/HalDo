@@ -10,8 +10,8 @@ const doc = read('docs/HALDO_AZ_ID_TRIAGE.md');
 // When shell modules are inserted above these markers, refresh the JSON records and their documentation together.
 
 assert.equal(triage.schemaVersion, 1);
-assert.equal(triage.source.branch, 'feat/travel-planner-packing-current-main-20261216');
-assert.equal(triage.source.commit, 'aac7ce092d1b7dd4eb1b8440f7e4af1507f01ed4');
+assert.equal(triage.source.branch, 'feat/haldo-chat-emoji-pro-max-20261217');
+assert.equal(triage.source.commit, '9fc1a95bdee18fce275cda2e7c3ecdbef97ddbf9');
 
 const categoriesBlock = html.slice(
   html.indexOf('const categoryApps = {'),
