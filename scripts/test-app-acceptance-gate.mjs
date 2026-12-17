@@ -127,6 +127,26 @@ assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverif
 assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '9bf580aa447b808d1fee798a283c5efd82ad1efe');
 assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383');
 assert.deepEqual(evidence.find((entry) => entry.appId === 'chat-pro').openGates, gates.map((gate) => gate.id));
+const chatEvidence = evidence.find((entry) => entry.appId === 'chat-pro');
+const emojiEvidence = evidence.find((entry) => entry.appId === 'emoji-pro');
+assert.deepEqual(
+  [chatEvidence.testSuites[0].passedChecks,chatEvidence.testSuites[0].totalChecks],
+  [5,5],
+  'Chat Pro evidence must represent its five explicit browser PASS blocks, not the overall workflow-step count.'
+);
+assert.deepEqual(
+  [emojiEvidence.testSuites[0].passedChecks,emojiEvidence.testSuites[0].totalChecks],
+  [3,3],
+  'Emoji Pro evidence must represent its three explicit browser PASS blocks, not the overall workflow-step count.'
+);
+for (const record of [chatEvidence,emojiEvidence]) {
+  assert.equal(record.testSuites[0].testFile,'scripts/test-experience-system-browser.mjs');
+  assert.equal(record.testSuites[0].workflowFile,'.github/workflows/validate-experience-system.yml');
+}
+assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
+assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
+assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
+
 assert.deepEqual(evidence.find((entry) => entry.appId === 'emoji-pro').openGates, gates.map((gate) => gate.id));
 
 function isAccepted(record) {
