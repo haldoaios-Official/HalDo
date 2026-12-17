@@ -857,10 +857,12 @@ try{
   const portablePersonalEmoji=await page.evaluate(async()=>{
     const scene=window.HalDo.EmojiPro.getScenes()[0];
     const svg=await window.HalDo.EmojiPro.createPortableSvg(scene);
+    const png=await window.HalDo.EmojiPro.createPngBlob(scene);
     return {
       photoA:scene.photoA,photoB:scene.photoB,
       embeddedPortraits:(svg.match(/data:image\/webp;base64,/g)||[]).length,
-      hasThought:svg.includes('Ich denke an dich')
+      hasThought:svg.includes('Ich denke an dich'),
+      pngType:png.type,pngSize:png.size
     };
   });
   assert.equal(portablePersonalEmoji.photoA,'portrait');
@@ -868,6 +870,8 @@ try{
   assert.equal(portablePersonalEmoji.embeddedPortraits,2,
     'Portable SVG stickers must include both selected personal photos rather than depending on local web paths.');
   assert.equal(portablePersonalEmoji.hasThought,true);
+  assert.equal(portablePersonalEmoji.pngType,'image/png');
+  assert.ok(portablePersonalEmoji.pngSize>1000,'The portable PNG sticker must contain actual image bytes.');
   await emojiStudio.locator('[data-action="share"]').click();
   await secondChatShell.locator('[data-pending-emoji]').waitFor({state:'visible',timeout:5000});
   assert.equal(await secondChatShell.locator('[data-pending-emoji] img').count(),2,
