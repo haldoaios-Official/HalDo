@@ -346,7 +346,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 57936
+      "size": 57931
     },
     {
       "path": "HalDo/apps/ezidi/README.md",
@@ -6443,7 +6443,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 132381
+      "size": 133111
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
