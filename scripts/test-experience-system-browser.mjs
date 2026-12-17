@@ -901,7 +901,10 @@ try{
   assert.equal(sharedEmojiState.text,'Ich denke an dich 💙');
   pass('Emoji Pro Max verwendet zwei echte HalDo-Porträts, speichert einen portablen Sticker mit eingebetteten Fotos und übernimmt ihn mit Gedankenblase als lokale Chatnachricht.');
 
+  const emojiWindowId=await emojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
+  assert.ok(emojiWindowId,'Emoji Pro Max must be hosted in its own HalDo window.');
   await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
+  await page.evaluate(id=>window.HalDo.Win.close(id),emojiWindowId);
   await page.waitForTimeout(120);
 
   await page.setViewportSize({width:900,height:1000});
