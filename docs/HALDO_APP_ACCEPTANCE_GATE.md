@@ -1,6 +1,6 @@
 # HalDo AI OS Pro Max – Verbindliche App-Fertigstellungs- und Qualitätsfreigabe
 
-Prüfstand: 04.12.2026  
+Historischer Ausgangsprüfstand: 04.12.2026  
 Letzter vollständig bestandener Code-Teststand auf `main`: `4affa5c19009fa9cffcba77e63096453138e7639` (25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Browserchecks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
 Arztbuch-Funktionstestcode: `79113387464e50d307821526e0b9ed2f952c9d2d`; letzter PR-Prüfstand vor dem Merge: `ab90cf924eae06aa0113637ff90fee3761f9be2c`.  
 Alle fünf PR-Validierungsworkflows erfolgreich: [Arztbuch #46730876586](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876586), [Update Center #46730876444](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876444), [Welcome #46730876433](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876433), [System Center/A–Z/Anatomie #46730876665](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876665), [Media Studios #46730876691](https://github.com/haldoaios-Official/HalDo/actions/runs/46730876691).  
@@ -45,7 +45,7 @@ Nicht anwendbare Kriterien müssen ausdrücklich begründet werden. Ein leeres F
 
 Der technische Befund „Modul vorhanden“ bleibt separat. Er darf den Funktionsstatus nicht hochstufen. Die zentrale Übersicht wird im **System Center → Qualitätsfreigabe** angezeigt.
 
-## 4. Aktueller, bewusst konservativer Bestand
+## 4. Historischer, bewusst konservativer Bestand (Snapshot vom 04.12.2026)
 
 Die Evidenzdatei wird mit dem Live-Registry-Bestand abgeglichen. Der geprüfte Snapshot enthält:
 
