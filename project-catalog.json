@@ -6436,7 +6436,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 68629
+      "size": 68780
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6646,7 +6646,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 19469
+      "size": 19901
     },
     {
       "path": "scripts/test-tasks-three-zone-browser.mjs",
