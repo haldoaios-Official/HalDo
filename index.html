@@ -10920,7 +10920,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         const activeConversation=conv
           ? '<header class="hdx-chat-conversation-head"><div class="hdx-chat-conversation-copy"><strong class="hdx-chat-title">'+esc(conv.title)+'</strong><span class="hdx-muted">'+kind+'</span></div><div class="hdx-row"><span class="hdx-chat-count">'+(conv.messages||[]).length+' Nachrichten</span><button class="hdx-btn" data-action="popout-chat" title="Dieses Gespräch in einem eigenen Fenster öffnen">↗ Fenster</button><button class="hdx-btn" data-action="export-chat" title="Gespräch teilen oder exportieren">⬇ Teilen</button></div></header>'+
             '<div class="hdx-messages">'+(messageRows||'<div class="hdx-empty">Schreibe die erste Nachricht.</div>')+'</div>'+
-            '<div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="'+(replyTo?'Antwort auf Nachricht …':'Nachricht schreiben …')+'"><button class="hdx-btn" type="button" data-action="open-emoji" title="HalDo Emoji auswählen">🎭 Emoji</button><label class="hdx-btn hdx-chat-attach" title="Datei anhängen">📎<input type="file" data-chat-file hidden></label><button class="hdx-btn primary" data-action="send-chat" aria-label="Nachricht senden">➤</button><div class="hdx-muted" data-chat-compose-status>'+(pendingScene?'HalDo Emoji ausgewählt · '+esc(pendingScene.name||'Motiv'):'')+'</div></div>'+
+            '<div class="hdx-compose"><input class="hdx-field" data-chat-input autocomplete="off" placeholder="'+(replyTo?'Antwort auf Nachricht …':'Nachricht schreiben …')+'"><button class="hdx-btn" type="button" data-action="open-emoji" title="HalDo Emoji auswählen">🎭 Emoji</button><button class="hdx-btn hdx-chat-attach" type="button" disabled title="Dateiübertragung ist noch nicht angebunden">📎 Datei folgt</button><button class="hdx-btn primary" data-action="send-chat" aria-label="Nachricht senden">➤</button><div class="hdx-muted" data-chat-compose-status>'+(pendingScene?'HalDo Emoji ausgewählt · '+esc(pendingScene.name||'Motiv'):'')+'</div></div>'+
             (pendingScene?'<div class="hdx-card" data-pending-emoji>🎭 '+esc(pendingScene.summary||pendingScene.name||'HalDo Emoji')+(pendingScene.thought?'<div data-emoji-thought style="display:inline-flex;align-items:center;gap:6px;margin:5px 0;padding:7px 11px;border-radius:17px;background:#fff;color:#25243a"><span>💭</span><strong>'+esc(pendingScene.thought)+'</strong></div>':'')+'<div style="font-size:21px;margin:5px 0">'+imageFor(pendingScene.photoA)+imageFor(pendingScene.photoB)+esc(pendingScene.symbols||'')+'</div><button class="hdx-btn" data-action="remove-emoji">Entfernen</button></div>':'')
           : '<div class="hdx-chat-no-selection"><div class="hdx-chat-no-selection-icon">💬</div><strong>Dein Gesprächsbereich</strong><p>Wähle links einen Chat oder erstelle eine neue Unterhaltung. Jedes Gespräch lässt sich in einem eigenen Fenster öffnen.</p></div>';
         const api=service(),serviceReady=typeof api?.send==='function';
@@ -10966,10 +10966,9 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         if(b.dataset.action==='send-chat'){
           if(!active){toast('Bitte zuerst einen Chat erstellen.','warning');return;}
           const input=root.querySelector('[data-chat-input]'),text=input?.value.trim()||'';
-          const file=root.querySelector('[data-chat-file]')?.files?.[0];
-          if(!text&&!pendingScene&&!file)return;
+          if(!text&&!pendingScene)return;
           const conv=s.conversations.find(x=>x.id===active);if(!conv)return;
-          const msg={id:uid('msg'),text:text,author:'Du',mine:true,at:Date.now(),file:file?.name||'',scene:pendingScene||null,replyTo:replyTo||'',deliveryStatus:'local'};
+          const msg={id:uid('msg'),text:text,author:'Du',mine:true,at:Date.now(),scene:pendingScene||null,replyTo:replyTo||'',deliveryStatus:'local'};
           conv.messages=Array.isArray(conv.messages)?conv.messages:[];
           conv.messages.push(msg);replyTo='';pendingScene=null;persist(s);render();
           const api=service();
