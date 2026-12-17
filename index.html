@@ -10166,7 +10166,7 @@ HalDo.Medien = {
       ['🎙','Podcasts',() => HalDo.Podcasts.open()],
       ['📻','Radio',() => HalDo.Radio.open()],
       ['📺','Mediathek',() => HalDo.Mediathek.open()],
-      ['🎼','HalDo Music Studio Pro',() => HalDo.MusicStudio.open()],
+      ['🎼','HalDo Musik Studio Pro Max Professional',() => HalDo.MusicStudio.open()],
       ['🎥','HalDo Video Studio Pro',() => HalDo.VideoStudio.open()],
       ['📸','Foto-Galerie',() => HalDo.Gallery.open()],
       ['🎞','Playlist',() => factory.list('🎞 Playlists', 'playlists_v1', 'Playlist hinzufügen…').open()],
@@ -10640,6 +10640,7 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
     rename('email', 'HalDo E-Mail Pro', '📧');
     rename('phone', 'HalDo Phone Pro', '☎️');
     rename('videocall', 'HalDo Video Calls Pro', '🎥');
+    rename('music-studio', 'HalDo Musik Studio Pro Max Professional', '🎼');
     if (!featured.some(x => x.id === 'chat-pro')) {
       featured.push({ id:'chat-pro', n:'HalDo Chat Pro', i:'💬' });
     }
@@ -14538,7 +14539,7 @@ var H=window.HalDo=window.HalDo||{},BUILD=(function(){var match=document.title.m
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function appName(app){
 var id=String(app&&app.id||'').toLowerCase(),raw=String(app&&(app.n||app.name)||id||'HalDo').trim();
-var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'Farbige Anatomie Pro Max Professionell','music-studio':'HalDo Music Studio Pro','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
+var known={'jarvis':'HalDo Jarvis AI Pro Max','breathing':'HalDo Atemübung Pro','fahrschule':'HalDo Fahrschule','fahrschule-pro':'HalDo Fahrschule Pro','arztbuch':'HalDo Arztbuch Pro Max Professionell','anatomy':'Farbige Anatomie Pro Max Professionell','music-studio':'HalDo Musik Studio Pro Max Professional','language-voice':'HalDo Sprach- & Stimmenstudio Pro','ai-voice-core':'HalDo AI Voice Core Pro','system-diagnostics':'HalDo System Diagnostics Pro','update-center':'HalDo Update Center Pro','backup-recovery':'HalDo Backup & Recovery Pro'};
 if(known[id])return known[id];
 return /^haldo\b/i.test(raw)?raw:'HalDo '+raw;
 }
