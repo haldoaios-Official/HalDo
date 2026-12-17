@@ -81,7 +81,7 @@ try {
   assert.deepEqual(registered, {music:true, video:true});
   pass('Aktive externe Music-/Video-Module registrieren je genau einen echten open()-Handler.');
 
-  // MUSIC STUDIO — actual sequencer, arrangement, audio playback and file exports.
+  // MUSIC STUDIO — actual sequencer, arrangement, song-composer contract and media exports.
   await page.evaluate(() => HalDo.MusicStudio.open());
   const musicRoot = page.locator('.hdms-root').last();
   await musicRoot.waitFor({state:'visible'});
@@ -89,6 +89,23 @@ try {
   // delay. Waiting for the first rendered Pattern selector prevents an early click
   // from racing the production initialization.
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
+  await musicRoot.locator('[data-tab="song"]').click();
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
+    'AI lyrics generation must stay disabled when there is no music backend adapter.');
+  assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
+    'AI audio generation must stay disabled when there is no music backend adapter.');
+  assert.match(await musicRoot.locator('#hdms-song-status').textContent(),/kein KI-Audio-Backend verbunden/i);
+  await musicRoot.locator('[data-song-field="prompt"]').fill('Ein Lied über Heimat, Liebe und Hoffnung.');
+  await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
+  await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
+  await musicRoot.locator('[data-song-instrument="tembur"]').check();
+  const savedSongDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
+  assert.equal(savedSongDraft.prompt,'Ein Lied über Heimat, Liebe und Hoffnung.');
+  assert.equal(savedSongDraft.language,'ku-kmr');
+  assert.equal(savedSongDraft.genre,'ezidi');
+  assert.ok(savedSongDraft.instruments.includes('tembur'));
+  await musicRoot.locator('[data-tab="sequencer"]').click();
+  pass('Music Studio: Songidee, Sprache, Genre und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-demo').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
   await musicRoot.locator('[data-tab="arrangement"]').click();
@@ -334,6 +351,57 @@ try {
   const allStreamsEnded=await page.evaluate(()=>window.__haldoMicStreams.length===2&&window.__haldoMicStreams.every(stream=>stream.getTracks().every(track=>track.readyState==='ended')));
   assert.equal(allStreamsEnded,true,'Both stopped and discarded microphone streams must be released.');
   pass('Music Studio: Aufnahme verwerfen speichert keine Datei und beendet alle Mikrofon-Tracks.');
+
+  // A deterministic test-only service adapter proves the real provider contract,
+  // then routes its generated WAV through the same IndexedDB/Arrangement pipeline.
+  const generatedFixtureBase64=(await fs.readFile(await wavDownload.path())).toString('base64');
+  await page.evaluate(base64=>{
+    const bytes=Uint8Array.from(atob(base64),character=>character.charCodeAt(0));
+    window.__haldoSongServiceCalls=[];
+    window.HalDoServices={music:{
+      async generateLyrics(payload){
+        window.__haldoSongServiceCalls.push({kind:'lyrics',payload});
+        return {lyrics:'[Strophe 1]\\nHeimat klingt im Abendwind.\\n[Refrain]\\nUnsere Hoffnung bleibt.'};
+      },
+      async generateSong(payload){
+        window.__haldoSongServiceCalls.push({kind:'audio',payload});
+        return {audioBlob:new Blob([bytes],{type:'audio/wav'}),fileName:'HalDo-Backend-TestSong.wav'};
+      }
+    }};
+  },generatedFixtureBase64);
+  await reopenedWithAudio.locator('[data-tab="song"]').click();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true);
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true);
+  await reopenedWithAudio.locator('[data-song-field="prompt"]').fill('Ein traditioneller kurdischer Song über Heimat und Zusammenhalt.');
+  await reopenedWithAudio.locator('[data-song-field="language"]').selectOption('ku-kmr');
+  await reopenedWithAudio.locator('[data-song-field="genre"]').selectOption('ezidi');
+  await reopenedWithAudio.locator('[data-song-field="voice"]').selectOption('duet');
+  await reopenedWithAudio.locator('[data-song-instrument="tembur"]').check();
+  await reopenedWithAudio.locator('#hdms-song-lyrics-generate').click();
+  await reopenedWithAudio.locator('[data-song-field="lyrics"]').filter({hasText:'Heimat klingt'}).waitFor();
+  const generatedLyrics=await reopenedWithAudio.locator('[data-song-field="lyrics"]').inputValue();
+  assert.match(generatedLyrics,/Heimat klingt im Abendwind/);
+  const lyricPayload=await page.evaluate(()=>window.__haldoSongServiceCalls.find(call=>call.kind==='lyrics').payload);
+  assert.equal(lyricPayload.language,'ku-kmr');
+  assert.equal(lyricPayload.genre,'ezidi');
+  assert.equal(lyricPayload.voice,'duet');
+  assert.ok(lyricPayload.instruments.includes('tembur'));
+  await reopenedWithAudio.locator('#hdms-song-generate').click();
+  await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Generierter Song lokal gespeichert und in das Arrangement eingefügt'}).waitFor({timeout:20000});
+  await reopenedWithAudio.locator('#hdms-panel').filter({hasText:'HalDo-Backend-TestSong.wav'}).waitFor();
+  const generatedSongState=await page.evaluate(()=>({
+    calls:window.__haldoSongServiceCalls.map(call=>call.kind),
+    draft:window.__haldoTestStore.get('music_studio_pro_v1').songDraft,
+    assets:window.__haldoTestStore.get('music_studio_pro_v1').audioAssets.map(asset=>asset.name),
+    clips:window.__haldoTestStore.get('music_studio_pro_v1').audioClips.length
+  }));
+  assert.deepEqual(generatedSongState.calls,['lyrics','audio']);
+  assert.ok(generatedSongState.assets.includes('HalDo-Backend-TestSong.wav'));
+  assert.ok(generatedSongState.clips>=1,'Generated audio must become an editable local arrangement clip.');
+  assert.equal(generatedSongState.draft.language,'ku-kmr');
+  assert.equal(generatedSongState.draft.genre,'ezidi');
+  pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
 
