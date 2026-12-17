@@ -561,7 +561,8 @@
         "Echter HalDo-Storage-Quota-Fehler wird angezeigt; der letzte bestätigte Projektstand bleibt erhalten.",
         "Fenster-Schließen beendet Wiedergabe, Timer und AudioContext.",
         "ZIP-Portabilität exportiert Projekt und WAV-Binärdatei; Manifest, sichere Pfade und SHA-256 werden geprüft.",
-        "ZIP-Import weist manipulierte Daten zurück; IndexedDB-/Store-Quota-Fehler und Abbruch lösen Rollback aus; frischer Browser stellt Projekt und Blob-Audio wieder her."
+        "ZIP-Import weist manipulierte Daten zurück; IndexedDB-/Store-Quota-Fehler und Abbruch lösen Rollback aus; frischer Browser stellt Projekt und Blob-Audio wieder her.",
+        "Unterschiedliche Liedtexte erzeugen bei gleicher Songidee unterschiedliche lokale Melodie-Notenfolgen; das Ersetzen vorhandener Song-Patterns wird bestätigt und erhält die bisherigen Patterns."
       ],
       "openGates": [
         "registry",
@@ -624,6 +625,23 @@
             "Frischer Browser stellt Blob-Audio wieder her, remappt Asset-IDs ohne lokale Assets zu überschreiben und spielt das Audio erneut ab."
           ],
           "note": "12/12 explizite PASS-Assertions; OPFS-Cleanup und Fehler-/Abbruchpfade sind Teil der Suite."
+        },
+        {
+          "id": "music-studio-lyrics-driven-local-melody",
+          "name": "Music Studio: unterschiedliche Liedtexte → unterschiedliche lokale Piano-Roll-Melodien",
+          "testFile": "scripts/test-native-media-studios.mjs",
+          "workflowFile": ".github/workflows/validate-media-studios.yml",
+          "passedChecks": 1,
+          "totalChecks": 1,
+          "lastSuccessfulCommit": "9f968e95e2a52b7632fd4a1284be0a7a6696eecf",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230",
+          "verifiedScopes": [
+            "Zwei unterschiedliche Liedtexte bei identischer Songidee und unveränderten übrigen Songparametern erzeugen unterschiedliche Piano-Roll-Notenfolgen.",
+            "Eine neue Skizze verlangt ausdrückliche Bestätigung, wenn bereits Song-Patterns/Arrangement-Inhalte existieren.",
+            "Zuvor erzeugte vier Song-Patterns bleiben als bearbeitbare Projekt-Patterns erhalten.",
+            "Der Test bleibt auf lokale, deterministische Instrumental-/Melodieskizzen begrenzt; er erzeugt keine KI-Singstimme und behauptet keinen produktiven Text-to-Music-Provider."
+          ],
+          "note": "1/1 expliziter app-spezifischer PASS-Block innerhalb der Native-Media-Chromium-Suite (26/26 aktive Media-Studio-Browserchecks). Der vollständige Media-GitHub-Actions-Workflow endete auf diesem Commit mit 23/23 erfolgreichen Workflow-Schritten."
         }
       ],
       "note": "Technischer Teilnachweis, keine vollständige professionelle DAW und keine KI-Musikfreigabe. Offen bleiben insbesondere MIDI-Import/Hardware-I/O, mehrspurige freie Audio-/MIDI-Timeline jenseits des festen Acht-Takt-Modells, vollständige Instrument-/Soundfont-Bibliothek, umfassende EQ-/Kompressor-/Automation-/Undo-Redo-Kette, Audiointerface-/Mehrfach-Take-/Monitoring-Abnahme, KI-Musikprovider, echte Vocals und mehrsprachige/dialektale Voice-Abnahme. Alle neun individuellen App-Release-Gates bleiben offen."
@@ -842,6 +860,8 @@
       "appSpecificAcceptanceOpen": 86,
       "requiredReleaseGatesPerPartialApp": 9
     },
-    "note": "Nur PR-Kandidatenstatus. Der veröffentlichte Main-Snapshot bleibt im currentMainVerification unverändert; die Dokumentations-/Evidenznachführung des PR wurde nach dem code-tested commit separat committed."
+    "note": "Nur PR-Kandidatenstatus. Chat Pro und Emoji Pro Max sind mit 5/5 bzw. 3/3 app-spezifischen Browser-PASS-Blöcken auf Commit 25f8497277f5ffabe042b4360d0d5b4978b8cad2 nachgewiesen; der Musikstudio-Liedtext-zu-Melodie-Teilnachweis ist mit 1/1 PASS-Block auf Commit 9f968e95e2a52b7632fd4a1284be0a7a6696eecf nachgewiesen. Der veröffentlichte Main-Snapshot bleibt bis zu Merge und Main-CI unverändert.",
+    "musicStudioLyricsTestCommit": "9f968e95e2a52b7632fd4a1284be0a7a6696eecf",
+    "musicStudioLyricsRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230"
   }
 }
