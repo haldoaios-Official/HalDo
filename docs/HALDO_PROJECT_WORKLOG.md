@@ -198,4 +198,6 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Nicht erledigt: Verschlüsselung im Ruhezustand, Schlüssel-/Passphrase-Lebenszyklus, sichere Mehrbenutzerzustellung und Ende-zu-Ende-Verschlüsselung. Chat Pro bleibt partial; alle neun Release-Gates bleiben offen.
 
 
-- **Fensterübergreifende Konsistenz:** Die reine Window-Custom-Event-Aktualisierung war im Browsernachweis für zwei gleichzeitig offene Chatfenster nicht zuverlässig genug. Chat Pro registriert deshalb jede gemountete Ansicht explizit und aktualisiert nach bestätigter Speicherung alle noch geöffneten Renderer direkt. Beim Schließen wird die Registrierung entfernt; die bestehende Subscription-Bereinigung bleibt erhalten. Die Regression prüft das Verschwinden einer gelöschten Unterhaltung aus dem zweiten Fenster. Für den neuen Head ist ein frischer vollständiger Experience-CI-Lauf erforderlich.
+
+
+- **Korrektur des Chat-Pro-Cross-Window-Tests:** Der Chromium-Test hatte das zweite Chatfenster in einer früheren Emoji-Aufräumphase geschlossen und danach trotzdem dessen Aktualisierung geprüft. Dadurch war die Timeout-Aussage kein Beleg für einen Produktionsfehler. Die Testreihenfolge hält das zweite Fenster jetzt bis nach der Gesprächslöschung offen und prüft direkt, dass dessen Gesprächszeile verschwindet. Die bestehende same-document-Event-Aktualisierung bleibt bestehen; unnötige zusätzliche Renderer-Verwaltung wurde entfernt. Der korrigierte Test benötigt einen neuen erfolgreichen Experience-Lauf.

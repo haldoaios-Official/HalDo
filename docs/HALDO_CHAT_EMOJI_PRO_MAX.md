@@ -84,4 +84,4 @@ Bis diese Infrastruktur und Mehrkonto-Tests bestehen, bleibt der Status im Clien
 
 ### Synchronisierung geöffneter lokaler Chatfenster
 
-Jede gemountete Chat-Pro-Ansicht wird in einem eigenen Renderer-Set registriert. Nach einer erfolgreich bestätigten lokalen Änderung – einschließlich Gesprächslöschung und Gesamtlöschung – werden alle noch geöffneten Chat-Pro-Fenster direkt neu gerendert. Beim Schließen eines Fensters wird dessen Renderer aus der Menge entfernt; zugehörige lokale Subscriptions werden beendet. Das Ereignis `haldo:chat-pro-updated` bleibt zusätzlich als Modulereignis verfügbar. Die Regression prüft, dass ein gelöschter Chat aus dem Navigationsbereich des anderen offenen Fensters verschwindet.
+Nach bestätigten lokalen Änderungen löst Chat Pro das same-document-Ereignis `haldo:chat-pro-updated` aus. Alle noch geöffneten Chat-Pro-Ansichten registrieren einen Listener und laden den gespeicherten Stand neu. Die Regression hält beide Fenster während der Löschprüfung geöffnet und prüft, dass die gelöschte Unterhaltung aus dem zweiten Fenster verschwindet. Beim Schließen eines Fensters werden Listener und lokale Subscriptions bereinigt.

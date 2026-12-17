@@ -10830,16 +10830,8 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
      ------------------------------------------------------------ */
   H.ChatPro = (() => {
     const KEY='chat_pro_v1';
-    const mountedRenderers=new Set();
     const initial=()=>load(KEY,{conversations:[],aiConsent:false});
-    const emitUpdate=()=>{
-      // The window event remains available to other HalDo modules, while this
-      // explicit renderer registry guarantees every open Chat Pro window refreshes.
-      Array.from(mountedRenderers).forEach(function(refresh){
-        try{refresh();}catch(error){console.error('[HalDo Chat] Open-window refresh failed.',error);}
-      });
-      try{window.dispatchEvent(new CustomEvent('haldo:chat-pro-updated',{detail:{key:KEY}}));}catch(e){}
-    };
+    const emitUpdate=()=>{try{window.dispatchEvent(new CustomEvent('haldo:chat-pro-updated',{detail:{key:KEY}}));}catch(e){}};
     const persist=s=>{
       const ok=save(KEY,s);
       if(ok!==true)return false;
@@ -11071,9 +11063,10 @@ console.log('%c🚀 HalDo v135 geladen — Factory-System aktiv', 'background:#0
         }
       });
       root.addEventListener('keydown',e=>{if(e.target.matches('[data-chat-input]')&&e.key==='Enter'){e.preventDefault();root.querySelector('[data-action="send-chat"]')?.click();}});
-      mountedRenderers.add(render);
+      const refresh=()=>render();
+      window.addEventListener('haldo:chat-pro-updated',refresh);
       const observer=typeof MutationObserver==='function'?new MutationObserver(()=>{
-        if(!root.isConnected){stopSubscription();mountedRenderers.delete(render);observer.disconnect();}
+        if(!root.isConnected){stopSubscription();window.removeEventListener('haldo:chat-pro-updated',refresh);observer.disconnect();}
       }):null;
       if(observer)observer.observe(document.body,{childList:true,subtree:true});
       const initialState=initial(),first=initialState.conversations.find(x=>x.id===active);

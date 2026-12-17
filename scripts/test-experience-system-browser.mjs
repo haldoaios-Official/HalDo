@@ -1025,7 +1025,6 @@ try{
 
   const emojiWindowId=await emojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
   assert.ok(emojiWindowId,'Emoji Pro Max must be hosted in its own HalDo window.');
-  await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),emojiWindowId);
   await page.waitForTimeout(120);
 
@@ -1154,25 +1153,9 @@ try{
     'Deleting one conversation must preserve the other local conversation.');
   assert.equal(afterConversationDelete.aiConsent,true,
     'Deleting one conversation must not silently change the separate AI-consent setting.');
-  const secondWindowAfterDelete=await secondChatShell.evaluate(node=>({
-    connected:node.isConnected,
-    windowId:node.closest('.win-pro,.window')?.id||'',
-    activeTitle:node.querySelector('.hdx-chat-title')?.textContent.trim()||'',
-    rows:Array.from(node.querySelectorAll('[data-open-chat]')).map(item=>({
-      id:item.getAttribute('data-open-chat'),title:item.textContent.trim()
-    }))
-  }));
-  console.log('Chat Pro cross-window deletion snapshot: '+JSON.stringify({
-    expectedWindowId:secondChatWindowId,expectedDeletedId:secondConversation.id,
-    snapshot:secondWindowAfterDelete,openChatWindows:document.querySelectorAll('#winLayer .hdx-chat-shell').length
-  }));
-  await page.waitForFunction(({windowId,deletedConversationId})=>{
-    const win=document.getElementById(windowId);
-    const shell=win&&win.querySelector('.hdx-chat-shell');
-    if(!shell)return false;
-    return !Array.from(shell.querySelectorAll('[data-open-chat]'))
-      .some(item=>item.getAttribute('data-open-chat')===deletedConversationId);
-  },{windowId:secondChatWindowId,deletedConversationId:secondConversation.id},{timeout:5000});
+  assert.equal(await secondChatWindow.count(),1,
+    'The second Chat Pro window must remain open while the cross-window deletion is verified.');
+  await secondChatShell.locator('[data-open-chat="'+secondConversation.id+'"]').waitFor({state:'detached',timeout:5000});
 
   // A failed remove operation must preserve all remaining local chat data.
   const beforeFailedClear=await page.evaluate(()=>window.HalDo.ChatPro.all());
@@ -1220,6 +1203,7 @@ try{
   pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; Dateiübertragung wird nicht vorgetäuscht.');
 
     await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
   await page.waitForTimeout(120);
 
