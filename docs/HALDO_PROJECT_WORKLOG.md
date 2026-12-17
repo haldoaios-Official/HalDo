@@ -148,3 +148,8 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Medien-Hashwerte müssen 64 Zeichen gültiges kleingeschriebenes Hex sein; Challenge-Zielhashes sind null oder 32 Byte.
 - scripts/test-identity-schema.py prüft nun negative Einfügungen für fehlerhafte JSON-Formate und Hashlängen/-zeichen.
 - D1-Unterstützung für SQLite-JSON-Erweiterung wurde gegen die offizielle D1-SQL-API geprüft. Die Migration bleibt unapplied, bis eine echte Datenbank-ID/Berechtigung, Backup- und Review-Freigabe existieren.
+
+### Membership-UPDATE-Grenze
+- Tenant/User-Reassignment bestehender Mitgliedschaften wird bis zu einem späteren geprüften Einladungsworkflow blockiert.
+- Ein gesperrter Nutzer kann eine Membership nicht durch UPDATE wieder auf active setzen.
+- Negativtests decken Reassignment und Reaktivierung nach Kontosperre ab.
