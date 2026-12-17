@@ -150,8 +150,10 @@ try{
   // Verify the exact Arztbuch overview update on the published website, not
   // only the separately pinned skeleton viewer above.
   await page.waitForFunction(()=>typeof window.HalDo?.Arztbuch?.open==='function',null,{timeout:15000});
-  const openedArztbuch=await page.evaluate(()=>window.HalDo.Arztbuch.open());
-  assert.equal(openedArztbuch,true,'The published Arztbuch entry point must open the existing workspace.');
+  // Arztbuch.open() schedules window creation through requestAnimationFrame
+  // and intentionally returns no value on the new-window path. Assert the
+  // user-visible result below instead of relying on an unspecified return.
+  await page.evaluate(()=>window.HalDo.Arztbuch.open());
   const arztbuchRoot=page.locator('.hdx-anatomy-host').last();
   await arztbuchRoot.waitFor({state:'visible',timeout:15000});
   const overviewTab=arztbuchRoot.locator('.hdx-tab[data-arzt-tab="overview"]');
