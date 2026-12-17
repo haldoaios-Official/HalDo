@@ -50,8 +50,8 @@ def main():
 
     now = 1_800_000_000_000
     db.execute(
-        "INSERT INTO users(user_id,email_normalized,email_display,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?)",
-        ("u1", "user@example.test", "User@example.test", "User One", "active", now, now)
+        "INSERT INTO users(user_id,email_normalized,email_display,display_name,account_status,email_verified_at_ms,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?,?)",
+        ("u1", "user@example.test", "User@example.test", "User One", "active", now, now, now)
     )
     expect_integrity_error(
         db,
@@ -94,6 +94,17 @@ def main():
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "pending-user", "member", "active", now, now)
     )
+
+    expect_integrity_error(
+        db,
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("unverified-active", "unverified@example.test", "Unverified", "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE users SET account_status='active' WHERE user_id='pending-user'"
+    )
+
     expect_integrity_error(
         db,
         "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
@@ -200,8 +211,8 @@ def main():
 
     # Provision a second user in the same tenant to exercise same-tenant ownership boundaries.
     db.execute(
-        "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
-        ("u2", "second@example.test", "User Two", "active", now, now)
+        "INSERT INTO users(user_id,email_normalized,display_name,account_status,email_verified_at_ms,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?,?)",
+        ("u2", "second@example.test", "User Two", "active", now, now, now)
     )
     db.execute(
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
@@ -765,7 +776,7 @@ def main():
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
     print("PASS 15 identity/provider tables and required indexes are created in SQLite/D1-compatible SQL.")
-    print("PASS email uniqueness, automatic tenant-owner membership, immutable ownership and roles are constrained.")
+    print("PASS email uniqueness and verification are required before account activation; tenant-owner membership and role invariants are constrained.")
     print("PASS active accounts are required for new sessions and active memberships.")
     print("PASS sessions and API tokens store only 32-byte hashes, not bearer tokens.")
     print("PASS BYOK records require AES-256-GCM envelope-encrypted ciphertext.")
