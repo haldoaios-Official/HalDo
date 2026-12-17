@@ -85,6 +85,7 @@ assert.match(html, /'breathing'\s*:\s*'HalDo Atemübung Pro'/,
 
 const requiredCategoryAssignments = {
   I:['analyzer'],
+  K:['emoji-pro'],
   L:['translator'],
   M:['camera'],
   N:['documents'],
@@ -120,7 +121,7 @@ const dynamicIds = [
   'chat-pro', 'documents', 'update-center', 'backup-recovery',
   'language-voice', 'ai-voice-core', 'system-diagnostics',
   'bibliothek', 'inventar', 'mindmap', 'haushalt',
-  'keyboard-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing'
+  'keyboard-pro', 'emoji-pro', 'datei-konverter', 'jarvis', 'system-center', 'router-ai-pro', 'car-kitt-ai-pro', 'security-camera-ai-pro', 'gallery', 'api-tester', 'fitness', 'trip', 'packing'
 ];
 assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{\s*additions\.push\(\{id:'api-tester',n:'HalDo API Tester Pro',i:'🔌'\}\);\s*\}/,
   'The existing API Tester handler must be registered exactly through the final live Registry extension.');
@@ -137,7 +138,7 @@ for (const id of dynamicIds) {
   assert.ok(!baseIds.includes(id), 'Dynamic Registry ID unexpectedly duplicates base ID: ' + id);
 }
 const registryIds = [...baseIds, ...dynamicIds];
-assert.equal(new Set(registryIds).size, 95, 'Expected 95 unique Registry IDs including the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
+assert.equal(new Set(registryIds).size, 96, 'Expected 96 unique Registry IDs including the existing API Tester, Gallery, Fitness, Travel Planner and Packing List modules, KITT and Security Camera AI');
 assert.equal(registryIds.filter(id => id === 'fitness').length,1,'Fitness must enter the live Registry exactly once.');
 assert.match(jarvis, /var APP_ID = 'jarvis'/, 'Jarvis must expose its dedicated stable Registry ID');
 assert.match(jarvis, /var APP_NAME = 'HalDo Jarvis AI Pro Max'/, 'Jarvis must expose its dedicated product identity');
