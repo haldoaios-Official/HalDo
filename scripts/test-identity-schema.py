@@ -115,41 +115,67 @@ def main():
         ("s-pending", "pending-user", b"p" * 32, b"q" * 32, now, now + 3_600_000, now)
     )
 
+    # Provider credentials are bound to an explicit, purpose-specific consent
+    # for the same owner, tenant, provider and capability.
+    for consent_id, provider_id, capability_id in [
+        ("consent-provider-speech", "elevenlabs", "speech"),
+        ("consent-provider-tts", "elevenlabs", "tts"),
+        ("consent-provider-openai-chat", "openai", "chat"),
+    ]:
+        db.execute(
+            "INSERT INTO consents(consent_id,user_id,tenant_id,provider_id,capability_id,purpose,data_categories_json,policy_version,granted_at_ms,created_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (consent_id, "u1", "t1", provider_id, capability_id, "provider-connection",
+             '["provider_credential","provider_data"]', "v1", now, now)
+        )
+
     # A user BYOK credential must include AES-256-GCM ciphertext, wrapped DEK,
     # 96-bit nonce and a KEK version; plaintext-only records are not representable.
     db.execute(
         """INSERT INTO provider_connections(
-           connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
+           connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
            credential_kind,connection_status,secret_algorithm,encrypted_secret,
            wrapped_data_key,nonce,key_version,created_at_ms,last_tested_at_ms
            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        ("pc1", "t1", "u1", "elevenlabs", "speech", "byok", "verified", "AES-256-GCM",
+        ("pc1", "t1", "u1", "consent-provider-speech", "elevenlabs", "speech", "byok", "verified", "AES-256-GCM",
          b"ciphertext-with-tag", b"wrapped-data-key", b"123456789012", "kek-v1", now, now)
     )
     expect_integrity_error(
         db,
         """INSERT INTO provider_connections(
-           connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
+           connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
            credential_kind,connection_status,created_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?)""",
-        ("pc2", "t1", "u1", "openai", "chat", "byok", "verified", now)
+           ) VALUES(?,?,?,?,?,?,?,?,?)""",
+        ("pc2", "t1", "u1", "consent-provider-openai-chat", "openai", "chat", "byok", "verified", now)
+    )
+
+
+    expect_integrity_error(
+        db,
+        """INSERT INTO provider_connections(
+           connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
+           credential_kind,connection_status,secret_algorithm,encrypted_secret,
+           wrapped_data_key,nonce,key_version,created_at_ms,last_tested_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("pc-wrong-consent", "t1", "u1", "consent-provider-openai-chat", "elevenlabs", "speech",
+         "byok", "verified", "AES-256-GCM", b"ciphertext-with-tag", b"wrapped-key",
+         b"123456789012", "kek-v1", now, now)
     )
 
     # Operator-managed provider keys are references to platform secrets only.
     db.execute(
         """INSERT INTO provider_connections(
-           connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
+           connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
            credential_kind,connection_status,operator_secret_ref,created_at_ms,last_tested_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
-        ("pc3", "t1", "u1", "elevenlabs", "tts", "operator_secret", "verified", "HALDO_ELEVENLABS_KEY", now, now)
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+        ("pc3", "t1", "u1", "consent-provider-tts", "elevenlabs", "tts", "operator_secret", "verified", "HALDO_ELEVENLABS_KEY", now, now)
     )
     expect_integrity_error(
         db,
         """INSERT INTO provider_connections(
-           connection_id,tenant_id,created_by_user_id,provider_id,capability_id,
+           connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
            credential_kind,connection_status,encrypted_secret,operator_secret_ref,created_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
-        ("pc4", "t1", "u1", "elevenlabs", "tts", "operator_secret", "verified", b"plaintext", "HALDO_ELEVENLABS_KEY", now)
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+        ("pc4", "t1", "u1", "consent-provider-tts", "elevenlabs", "tts", "operator_secret", "verified", b"plaintext", "HALDO_ELEVENLABS_KEY", now)
     )
 
     # Internal HalDo API tokens store only a fixed-size hash, never the token value.
@@ -673,12 +699,20 @@ def main():
         "UPDATE consents SET revoked_at_ms=NULL WHERE consent_id='consent-identity'"
     )
     db.execute(
-        "UPDATE provider_connections SET connection_status='revoked',revoked_at_ms=? WHERE connection_id='pc1'",
+        "UPDATE consents SET revoked_at_ms=? WHERE consent_id='consent-provider-speech'",
         (now + 6,)
     )
+    revoked_provider = db.execute(
+        "SELECT connection_status,revoked_at_ms FROM provider_connections WHERE connection_id='pc1'"
+    ).fetchone()
+    assert revoked_provider == ("revoked", now + 6), "Revoking provider consent must revoke the linked connection."
     expect_integrity_error(
         db,
         "UPDATE provider_connections SET connection_status='verified',revoked_at_ms=NULL WHERE connection_id='pc1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE provider_connections SET connection_status='verified' WHERE connection_id='pc1'"
     )
     db.execute(
         "UPDATE api_tokens SET revoked_at_ms=? WHERE api_token_id='at1'",
@@ -705,6 +739,10 @@ def main():
     expect_integrity_error(
         db,
         "UPDATE provider_connections SET provider_id='anthropic' WHERE connection_id='pc1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE provider_connections SET consent_id='consent-provider-tts' WHERE connection_id='pc1'"
     )
     expect_integrity_error(
         db,
