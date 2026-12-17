@@ -12,6 +12,10 @@ for (const script of ['music-studio-pro.js', 'video-studio-pro.js']) {
   const count = productionHtml.split(script).length - 1;
   assert.equal(count, 1, 'Die aktive Haupt-Shell muss ' + script + ' genau einmal laden.');
 }
+assert.match(productionHtml, /HalDo Musik Studio Pro Max Professional/,
+  'A-Z, Media-Launcher and welcome identity must show the canonical Pro Max Professional studio name.');
+assert.match(productionHtml, /'music-studio':'HalDo Musik Studio Pro Max Professional'/,
+  'The canonical Music Studio welcome must use the same Pro Max Professional identity.');
 
 const server = http.createServer((_req, res) => {
   res.writeHead(200, {'Content-Type':'text/html; charset=utf-8'});
