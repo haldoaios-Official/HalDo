@@ -640,7 +640,7 @@
       "type": "Markdown",
       "area": "Cloudflare Workers",
       "status": "documentation",
-      "size": 8261
+      "size": 9383
     },
     {
       "path": "docs/HALDO_3D_ANATOMY_MASTERPLAN.md",
@@ -871,7 +871,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 20501
+      "size": 22327
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -899,14 +899,14 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 124161
+      "size": 124905
     },
     {
       "path": "docs/HALDO_PROJECT_WORKLOG.md",
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 16469
+      "size": 17279
     },
     {
       "path": "docs/HALDO_REPOSITORY_STRUCTURE_AUDIT_2026-12-04.md",
@@ -1116,7 +1116,7 @@
       "type": "Markdown",
       "area": "Repository und Konfiguration",
       "status": "documentation",
-      "size": 99095
+      "size": 99730
     },
     {
       "path": "haldo-ai-chat.js",
@@ -1984,7 +1984,7 @@
       "type": "SQL-Migration",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 10285
+      "size": 16110
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6506,7 +6506,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9536
+      "size": 18369
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
