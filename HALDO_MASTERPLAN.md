@@ -816,3 +816,16 @@ Die lokale Datensicherheit bleibt begrenzt und nachvollziehbar:
 - Der Fitness-Browsertest prüft Launcher, Training, Schritte, Wasser, Gewicht, Verlauf, Export, Reload und 390-px-Layout.
 
 **Statusgrenze:** Die Registry wird auf 93 Apps erhöht und die Zahl der noch unregistrierten A–Z-IDs sinkt auf 41. Das ist keine Fertigmeldung. Fitness bleibt unfreigegeben, bis alle neun app-spezifischen Release-Gates mit echten Tests belegt sind.
+
+## Arbeitsstand 17.12.2026 – Kommunikation, Emoji und Song Studio
+
+Der folgende Ausbau liegt ausschließlich im Feature-Branch \`feat/haldo-chat-emoji-pro-max-20261217\`; er ist noch kein Bestandteil des öffentlichen \`main\`-/Pages-Stands.
+
+- Chat Pro erweitert die vorhandene Messenger-Shell um separate Unterhaltungsfenster, Unterhaltungssuche, Gesprächsexport und Emoji-Sticker-Einbettung. Ohne Chat-Serveradapter wird lokal gespeichert und ausdrücklich nicht als zugestellt markiert.
+- Emoji Pro Max verwendet die freigegebenen HalDo-Porträts, mehrstufige Handlungsfolgen, Gedankenblasen, lokale Bibliothek und SVG-/PNG-Export mit eingebetteten Fotos. Die natürliche Textzuordnung ist noch kein KI-Bildmodell.
+- Musikstudio erhält eine neue Song-Composer-Ansicht; Songidee, Lyrics, Sprache, Genre, Stimmung, Gesangsform und Instrumente werden im bestehenden Projektentwurf gespeichert. Ein sicherer Adaptervertrag für Lyrics- und Audioerzeugung ist vorgesehen.
+- Der produktive KI-Musikprovider ist noch nicht angeschlossen. Der aktuelle Chromium-Testadapter beweist ausschließlich die technische Service-zu-DAW-Importkette, keine echte Songgenerierung oder Sängerstimme.
+- Die funktionierende native DAW, Mikrofonaufnahme, Audiodecodierung, lokale IndexedDB-Medienablage, WAV-/MIDI-Export und ZIP-Projektportabilität bleiben die Basis; keine zweite Musik-Engine wird angelegt.
+
+**Release-Regel:** Erst nach bestandenen PR-Workflows und geprüften echten Browserabläufen darf dieser Arbeitsstand nach \`main\` übernommen und auf Pages als verfügbar bezeichnet werden.
+
