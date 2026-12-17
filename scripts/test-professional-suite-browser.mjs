@@ -162,7 +162,8 @@ try{
   assert.ok(categories.includes('A'));
   pass('Existing AppStore/Registry launcher displays the real runtime catalogue, supports search and reflects dynamic A-Z categories.');
 
-  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='anwaelte-pro')));
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-store-open="anwaelte-pro"]').click();
   const lawyer=page.locator('.hdpro-workspace').last();
   const form=lawyer.locator('[data-workspace-form]');
   await form.waitFor({state:'visible',timeout:15000});
@@ -181,7 +182,8 @@ try{
   await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===1),null,{timeout:15000});
   pass('Lawyers workspace deletes a selected app-scoped record only after explicit confirmation.');
 
-  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='gesetze-pro')));
+  await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
+  await store.locator('[data-store-open="gesetze-pro"]').click();
   const laws=page.locator('.hdpro-laws').last();
   await laws.locator('[data-law-search]').waitFor({state:'visible',timeout:15000});
   await laws.locator('[data-law-search]').fill('Grundgesetz');
@@ -192,7 +194,8 @@ try{
   await laws.getByText('GG wurde verschlüsselt gemerkt',{exact:false}).waitFor({state:'visible',timeout:10000});
   pass('Laws app filters its curated German statute index, links to the official portal and stores saved references encrypted.');
 
-  await page.evaluate(()=>window.HalDo.Launch(window.HalDo.Registry.featured.find(a=>a&&a.id==='logo-patent-pro')));
+  await store.locator('[data-store-search]').fill('HalDo Logo & Patent App Pro');
+  await store.locator('[data-store-open="logo-patent-pro"]').click();
   const brand=page.locator('.hdpro-brand').last();
   await brand.locator('[data-brand-name]').waitFor({state:'visible',timeout:15000});
   await brand.locator('[data-brand-name]').fill(BRAND_SECRET);
@@ -205,6 +208,9 @@ try{
   await download.saveAs(svgPath);
   const svg=await fs.readFile(svgPath,'utf8');
   assert.match(svg,/<svg\s/);assert.match(svg,/<circle|<rect/);
+  assert.ok(svg.includes(BRAND_SECRET.slice(0,18)),'The downloaded SVG must contain the selected brand name.');
+  assert.ok(svg.includes('Synthetic local draft'),'The downloaded SVG must contain the selected subtitle.');
+  pass('The exported SVG includes the selected brand name and subtitle, not only a generic symbol.');
   await fs.unlink(svgPath);
   await brand.locator('[data-brand-save]').click();
   await page.waitForFunction(()=>window.HalDo.DataVault.list('logo-patent-pro').then(items=>items.length===2),null,{timeout:15000});
