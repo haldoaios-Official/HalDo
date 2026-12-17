@@ -53,6 +53,11 @@ try {
         set(key, value) {
           store.set(key, structuredClone(value));
           return true;
+        },
+        setOrThrow(key, value) {
+          const stored = this.set(key, value);
+          if (stored === false) throw new Error('Der HalDo-Speicher hat den Schreibvorgang abgelehnt.');
+          return true;
         }
       },
       Win: {
