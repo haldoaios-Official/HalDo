@@ -655,15 +655,14 @@
 
   function open() {
     var rootId = uid();
-    var winId = H.Win.open('🔐 HalDo DataVault Pro', '<div id="' + esc(rootId) + '" class="hdv180-root"></div>', { w: 820, h: 760 });
+    var winId = H.Win.open('🔐 HalDo DataVault Pro', '<div id="' + esc(rootId) + '" class="hdv1-root"></div>', { w: 820, h: 760 });
     window.setTimeout(function () {
       var root = document.getElementById(rootId);
-      if (!root) { lock(); return; }
+      if (!root) return;
       var query = '';
       var renderSequence = 0;
       var observer = new MutationObserver(function () {
         if (root.isConnected) return;
-        lock();
         observer.disconnect();
       });
       observer.observe(document.body, { childList: true, subtree: true });
@@ -707,10 +706,10 @@
             var payload = item.payload && typeof item.payload === 'object' ? item.payload : {};
             var title = payload.title || 'Unbenannter Eintrag';
             var body = String(payload.body || '').slice(0, 240);
-            return '<article class="hdv180-record"><div><strong>' + esc(title) + '</strong><p>' +
+            return '<article class="hdv1-record"><div><strong>' + esc(title) + '</strong><p>' +
               esc(body || 'Kein Zusatztext') + '</p><small>' + esc(item.meta.updatedAt) + '</small></div>' +
               '<button type="button" data-delete-record="' + esc(item.meta.id) + '">Löschen</button></article>';
-          }).join('') || '<p class="hdv180-muted">Noch keine passenden Datensätze gespeichert.</p>';
+          }).join('') || '<p class="hdv1-muted">Noch keine passenden Datensätze gespeichert.</p>';
         }).catch(function (error) {
           if (root.isConnected && sequence === renderSequence) host.textContent = error.message || 'Datensätze konnten nicht geladen werden.';
         });
@@ -722,35 +721,35 @@
         getStatus().then(function (status) {
           if (!root.isConnected || sequence !== renderSequence) return;
           var styles = '<style>' +
-            '.hdv180-root{font:14px/1.5 system-ui,sans-serif;color:var(--text,#edf6ff);padding:10px;box-sizing:border-box;height:100%;overflow:auto}' +
-            '.hdv180-root *{box-sizing:border-box}.hdv180-hero{padding:18px;border-radius:16px;border:1px solid rgba(56,189,248,.3);background:linear-gradient(120deg,rgba(14,165,233,.17),rgba(124,58,237,.18));margin-bottom:13px}' +
-            '.hdv180-root .hdv180-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}' +
-            '.hdv180-root .hdv180-card{padding:12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:12px;background:rgba(255,255,255,.035);margin:9px 0}' +
-            '.hdv180-root input,.hdv180-root textarea{width:100%;padding:10px;border-radius:9px;border:1px solid var(--border,rgba(255,255,255,.2));background:rgba(0,0,0,.2);color:inherit;font:inherit;margin:4px 0}' +
-            '.hdv180-root textarea{min-height:92px;resize:vertical}.hdv180-root button{padding:9px 12px;border-radius:9px;border:1px solid rgba(56,189,248,.4);background:rgba(14,165,233,.12);color:inherit;cursor:pointer;margin:3px}' +
-            '.hdv180-root button.primary{background:linear-gradient(110deg,#087fae,#6546b8);border:0}.hdv180-root button.danger{border-color:rgba(255,100,120,.45)}' +
-            '.hdv180-root .hdv180-muted{opacity:.7;font-size:12px}.hdv180-root .hdv180-record{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;margin:8px 0;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:11px}' +
-            '.hdv180-root .hdv180-record p{margin:4px 0;opacity:.8;overflow-wrap:anywhere}.hdv180-root .hdv180-record small{opacity:.55}@media(max-width:520px){.hdv180-root .hdv180-record{align-items:flex-start;flex-direction:column}}' +
+            '.hdv1-root{font:14px/1.5 system-ui,sans-serif;color:var(--text,#edf6ff);padding:10px;box-sizing:border-box;height:100%;overflow:auto}' +
+            '.hdv1-root *{box-sizing:border-box}.hdv1-hero{padding:18px;border-radius:16px;border:1px solid rgba(56,189,248,.3);background:linear-gradient(120deg,rgba(14,165,233,.17),rgba(124,58,237,.18));margin-bottom:13px}' +
+            '.hdv1-root .hdv1-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}' +
+            '.hdv1-root .hdv1-card{padding:12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:12px;background:rgba(255,255,255,.035);margin:9px 0}' +
+            '.hdv1-root input,.hdv1-root textarea{width:100%;padding:10px;border-radius:9px;border:1px solid var(--border,rgba(255,255,255,.2));background:rgba(0,0,0,.2);color:inherit;font:inherit;margin:4px 0}' +
+            '.hdv1-root textarea{min-height:92px;resize:vertical}.hdv1-root button{padding:9px 12px;border-radius:9px;border:1px solid rgba(56,189,248,.4);background:rgba(14,165,233,.12);color:inherit;cursor:pointer;margin:3px}' +
+            '.hdv1-root button.primary{background:linear-gradient(110deg,#087fae,#6546b8);border:0}.hdv1-root button.danger{border-color:rgba(255,100,120,.45)}' +
+            '.hdv1-root .hdv1-muted{opacity:.7;font-size:12px}.hdv1-root .hdv1-record{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;margin:8px 0;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:11px}' +
+            '.hdv1-root .hdv1-record p{margin:4px 0;opacity:.8;overflow-wrap:anywhere}.hdv1-root .hdv1-record small{opacity:.55}@media(max-width:520px){.hdv1-root .hdv1-record{align-items:flex-start;flex-direction:column}}' +
             '</style>';
-          var header = '<section class="hdv180-hero"><div style="font-size:30px">🔐</div><h2 style="margin:3px 0 5px;color:var(--accent,#67e8f9)">HalDo DataVault Pro</h2>' +
-            '<div class="hdv180-muted">Lokaler verschlüsselter Datentresor · AES-GCM-256 · PBKDF2-SHA-256</div></section>' +
-            '<div class="hdv180-grid"><div class="hdv180-card"><strong>' + (status.vaultExists ? 'Tresor angelegt' : 'Noch kein Tresor') + '</strong><div class="hdv180-muted">Tresorstatus</div></div>' +
-            '<div class="hdv180-card"><strong>' + (status.unlocked ? 'Entsperrt' : 'Gesperrt') + '</strong><div class="hdv180-muted">Arbeitssitzung</div></div>' +
-            '<div class="hdv180-card"><strong>' + status.recordCount + '</strong><div class="hdv180-muted">Verschlüsselte Datensätze</div></div></div>';
-          var auth = !status.unlocked ? '<section class="hdv180-card"><h3 style="margin-top:0">' + (status.vaultExists ? 'Tresor entsperren' : 'Neuen Tresor erstellen') + '</h3>' +
+          var header = '<section class="hdv1-hero"><div style="font-size:30px">🔐</div><h2 style="margin:3px 0 5px;color:var(--accent,#67e8f9)">HalDo DataVault Pro</h2>' +
+            '<div class="hdv1-muted">Lokaler verschlüsselter Datentresor · AES-GCM-256 · PBKDF2-SHA-256</div></section>' +
+            '<div class="hdv1-grid"><div class="hdv1-card"><strong>' + (status.vaultExists ? 'Tresor angelegt' : 'Noch kein Tresor') + '</strong><div class="hdv1-muted">Tresorstatus</div></div>' +
+            '<div class="hdv1-card"><strong>' + (status.unlocked ? 'Entsperrt' : 'Gesperrt') + '</strong><div class="hdv1-muted">Arbeitssitzung</div></div>' +
+            '<div class="hdv1-card"><strong>' + status.recordCount + '</strong><div class="hdv1-muted">Verschlüsselte Datensätze</div></div></div>';
+          var auth = !status.unlocked ? '<section class="hdv1-card"><h3 style="margin-top:0">' + (status.vaultExists ? 'Tresor entsperren' : 'Neuen Tresor erstellen') + '</h3>' +
             '<form data-vault-auth><label>Passphrase (mindestens 12 Zeichen)</label><input type="password" name="passphrase" autocomplete="new-password" minlength="12" maxlength="200" required>' +
             '<button class="primary" type="submit">' + (status.vaultExists ? '🔓 Entsperren' : '✨ Tresor erstellen') + '</button></form>' +
-            '<p class="hdv180-muted">Die Passphrase wird weder gespeichert noch übertragen. Bei Verlust gibt es keine Rücksetzung. Der Arbeitsschlüssel bleibt nur bis zum Sperren, Schließen oder Neuladen im Arbeitsspeicher.</p></section>' : '';
-          var importMarkup = !status.vaultExists ? '<section class="hdv180-card"><h3 style="margin-top:0">Verschlüsseltes Backup importieren</h3><label>Datei auswählen</label><input type="file" accept=".hdvault,.json,application/json" data-vault-import-file><button type="button" data-vault-import>Backup prüfen und importieren</button><p class="hdv180-muted">Import ist nur möglich, wenn in diesem Browser noch kein DataVault vorhanden ist.</p></section>' : '';
+            '<p class="hdv1-muted">Die Passphrase wird weder gespeichert noch übertragen. Bei Verlust gibt es keine Rücksetzung. Der Arbeitsschlüssel bleibt nur bis zum Sperren, Schließen oder Neuladen im Arbeitsspeicher.</p></section>' : '';
+          var importMarkup = !status.vaultExists ? '<section class="hdv1-card"><h3 style="margin-top:0">Verschlüsseltes Backup importieren</h3><label>Datei auswählen</label><input type="file" accept=".hdvault,.json,application/json" data-vault-import-file><button type="button" data-vault-import>Backup prüfen und importieren</button><p class="hdv1-muted">Import ist nur möglich, wenn in diesem Browser noch kein DataVault vorhanden ist.</p></section>' : '';
           var workspace = '';
           if (status.unlocked) {
-            workspace = '<section class="hdv180-card"><h3 style="margin-top:0">＋ Verschlüsselten Datensatz speichern</h3><form data-vault-record-form><label>Titel</label><input name="title" maxlength="180" required placeholder="z. B. Persönliche Notiz"><label>Inhalt</label><textarea name="body" maxlength="2000000" placeholder="Inhalt wird vor dem Speichern lokal verschlüsselt."></textarea><button class="primary" type="submit">Verschlüsselt speichern</button></form></section>' +
-              '<section class="hdv180-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Tresor-Inhalt</h3><input data-vault-search placeholder="Entschlüsselt suchen …" style="max-width:230px"></div><div data-vault-records></div></section>' +
-              '<section class="hdv180-card"><h3 style="margin-top:0">Sicherung und Verwaltung</h3><button type="button" data-vault-export>🔒 Verschlüsseltes Backup exportieren</button><button type="button" data-vault-lock>🔐 Jetzt sperren</button><button type="button" class="danger" data-vault-delete>Gesamten Tresor löschen</button></section>';
+            workspace = '<section class="hdv1-card"><h3 style="margin-top:0">＋ Verschlüsselten Datensatz speichern</h3><form data-vault-record-form><label>Titel</label><input name="title" maxlength="180" required placeholder="z. B. Persönliche Notiz"><label>Inhalt</label><textarea name="body" maxlength="2000000" placeholder="Inhalt wird vor dem Speichern lokal verschlüsselt."></textarea><button class="primary" type="submit">Verschlüsselt speichern</button></form></section>' +
+              '<section class="hdv1-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Tresor-Inhalt</h3><input data-vault-search placeholder="Entschlüsselt suchen …" style="max-width:230px"></div><div data-vault-records></div></section>' +
+              '<section class="hdv1-card"><h3 style="margin-top:0">Sicherung und Verwaltung</h3><button type="button" data-vault-export>🔒 Verschlüsseltes Backup exportieren</button><button type="button" data-vault-lock>🔐 Jetzt sperren</button><button type="button" class="danger" data-vault-delete>Gesamten Tresor löschen</button></section>';
           }
           root.innerHTML = styles + header + auth + importMarkup + workspace +
-            '<p class="hdv180-muted" data-vault-notice role="status" aria-live="polite"></p>' +
-            '<p class="hdv180-muted">Speicherung erfolgt ausschließlich lokal in IndexedDB. Datensatzinhalte werden vor dem Speichern verschlüsselt. Die App-ID ist als einziges Namespace-Metadatum sichtbar; alle Apps verwenden denselben lokalen Tresor-Schlüssel. Keine Cloud-Synchronisierung, kein Konten- oder Wiederherstellungsdienst und keine automatische Migration aus dem Arztbuch-Tresor. Für echte Mandanten-, Rechts- oder Patientendaten sind zusätzliche fachliche Datenschutz-, Berufsrechts- und Sicherheitsprüfungen erforderlich.</p>';
+            '<p class="hdv1-muted" data-vault-notice role="status" aria-live="polite"></p>' +
+            '<p class="hdv1-muted">Speicherung erfolgt ausschließlich lokal in IndexedDB. Datensatzinhalte werden vor dem Speichern verschlüsselt. Die App-ID ist als einziges Namespace-Metadatum sichtbar; alle Apps verwenden denselben lokalen Tresor-Schlüssel. Keine Cloud-Synchronisierung, kein Konten- oder Wiederherstellungsdienst und keine automatische Migration aus dem Arztbuch-Tresor. Für echte Mandanten-, Rechts- oder Patientendaten sind zusätzliche fachliche Datenschutz-, Berufsrechts- und Sicherheitsprüfungen erforderlich.</p>';
 
           var authForm = root.querySelector('[data-vault-auth]');
           if (authForm) authForm.addEventListener('submit', function (event) {
@@ -817,7 +816,7 @@
               render();
             });
             root.querySelector('[data-vault-delete]').addEventListener('click', function () {
-              if (!window.confirm('Den gesamten HalDo DataVault einschließlich aller verschlüsselten Datensätze endgültig löschen?')) return;
+              if (!window.confirm('Den gesamten gemeinsamen HalDo DataVault endgültig löschen? Dadurch werden auch sämtliche verschlüsselten Einträge aus allen Fach-Apps (z. B. Anwälte, Gesetze, Logo/Patent) gelöscht. Dieser Vorgang ist nicht rückgängig zu machen.')) return;
               deleteVault().then(function () {
                 notice('DataVault wurde gelöscht.', 'success');
                 render();
@@ -915,7 +914,7 @@
       hasService: function () { return secureCryptoAvailable(); }
     });
     var previousStatus = H.AICore.getStatus;
-    if (typeof previousStatus === 'function' && !previousStatus.__v180Wrapped) {
+    if (typeof previousStatus === 'function' && !previousStatus.__sharedDataVaultWrapped) {
       var wrappedStatus = function () {
         var status = previousStatus.call(H.AICore);
         status.commonSecureVault = secureCryptoAvailable();
@@ -926,7 +925,7 @@
         status.vaultKeyRecovery = false;
         return status;
       };
-      wrappedStatus.__v180Wrapped = true;
+      wrappedStatus.__sharedDataVaultWrapped = true;
       H.AICore.getStatus = wrappedStatus;
     }
   }
