@@ -511,6 +511,33 @@ try {
   assert.equal(generatedSongState.draft.language,'ku-kmr');
   assert.equal(generatedSongState.draft.genre,'ezidi');
   pass('Music Studio: verbundener Test-Adapter liefert Lyrics und WAV; der Song wird decodiert, lokal in IndexedDB gespeichert und als editierbarer Clip ins Arrangement eingefügt.');
+  // Removing an arrangement clip must roll back in-memory state when the
+  // persistent project store rejects the write.
+  await reopenedWithAudio.locator('[data-tab="arrangement"]').click();
+  const clipsBeforeRejectedRemoval=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
+  assert.ok(clipsBeforeRejectedRemoval.length>0);
+  await page.evaluate(()=>{
+    window.__haldoOriginalStoreSetForRemoval=window.HalDo.Store.set.bind(window.HalDo.Store);
+    window.HalDo.Store.set=function(key,value){
+      if(key==='music_studio_pro_v1')return false;
+      return window.__haldoOriginalStoreSetForRemoval(key,value);
+    };
+  });
+  try {
+    await reopenedWithAudio.locator('[data-clip-remove]').first().click();
+    await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Audio-Clip konnte nicht dauerhaft entfernt werden'}).waitFor();
+    const clipsAfterRejectedRemoval=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
+    assert.deepEqual(clipsAfterRejectedRemoval,clipsBeforeRejectedRemoval,
+      'A rejected removal must leave the persisted arrangement unchanged.');
+    assert.equal(await reopenedWithAudio.locator('[data-clip-remove]').count(),clipsBeforeRejectedRemoval.length,
+      'A rejected removal must rerender the original clip controls.');
+  } finally {
+    await page.evaluate(()=>{
+      if(window.__haldoOriginalStoreSetForRemoval)window.HalDo.Store.set=window.__haldoOriginalStoreSetForRemoval;
+      delete window.__haldoOriginalStoreSetForRemoval;
+    });
+  }
+  pass('Music Studio: abgewiesenes Speichern beim Entfernen stellt den vorherigen Audio-Clip-Zustand wieder her; Arrangement und Clip-Steuerung bleiben erhalten.');
 
   // A same-origin audio URL must not be allowed to redirect the browser to an
   // unrelated host. The remote route below records whether the redirect was followed.
