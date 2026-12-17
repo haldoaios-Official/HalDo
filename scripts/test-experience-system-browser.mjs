@@ -932,6 +932,21 @@ try{
   await secondChatShell.locator('[data-action="open-emoji"]').click();
   const emojiStudio=page.locator('.hemo-root').last();
   await emojiStudio.waitFor({state:'visible',timeout:10000});
+  const emojiControlAudit=await emojiStudio.evaluate(node=>{
+    const controls=Array.from(node.querySelectorAll('input,textarea,select'));
+    const missing=controls.filter(control=>{
+      const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
+      return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
+    }).map(control=>({tag:control.tagName,id:control.id,selector:control.getAttribute('data-action')||control.getAttribute('data-prompt')||control.getAttribute('data-name')||control.getAttribute('data-thought')||control.getAttribute('data-theme')||control.getAttribute('data-drink')||control.getAttribute('data-photo-a')||control.getAttribute('data-photo-b')||''}));
+    const ids=controls.map(control=>control.id).filter(Boolean);
+    return {controlCount:controls.length,missing,duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)};
+  });
+  assert.ok(emojiControlAudit.controlCount>=10,'Emoji Pro must expose its full scene editor controls.');
+  assert.deepEqual(emojiControlAudit.missing,[],
+    'Every Emoji Pro input, select and textarea must have an associated visible label or a non-empty accessible name.');
+  assert.deepEqual(emojiControlAudit.duplicateIds,[],
+    'Every Emoji Pro control ID must be unique within its window.');
+  pass('Emoji Pro Max: alle Szenen-Eingaben besitzen eindeutige IDs und korrekt zugeordnete Beschriftungen.');
   assert.match(await emojiStudio.textContent(),/unverschlüsselt im Browser-localStorage.*öffentliche Website-Dateien/i,
     'Emoji Pro must disclose unencrypted local scene storage and public portrait asset visibility.');
   await emojiStudio.locator('[data-photo-a]').selectOption('portrait');
