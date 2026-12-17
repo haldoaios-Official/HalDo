@@ -884,7 +884,6 @@
 
   if (H.Master) {
     H.Master.dataVaultVersion = VERSION;
-    H.Master.namedCoreApps = H.Registry && H.Registry.featured ? H.Registry.featured.length : H.Master.namedCoreApps;
   }
 
   if (H.Master && typeof H.Master.getCategoryApps === 'function' && !H.Master.__dataVaultCategoryExtension) {
