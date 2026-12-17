@@ -149,8 +149,9 @@
   function buildSummary(state) {
     var a = persona(state.personA), b = persona(state.personB);
     var ids = state.actions || [state.action];
-    var sequence = ids.map(function (id) { return action(id).label.replace(/^[^\s]+\s*/, ''); });
-    if (ids.indexOf('drink') >= 0) sequence.push(drink(state.drink).label + ' trinken');
+    var sequence = ids.map(function (id) {
+      return id === 'drink' ? drink(state.drink).label + ' trinken' : action(id).label.replace(/^[^\s]+\s*/, '');
+    });
     var result = a.label + ' und ' + b.label + ': ' + sequence.join(' → ');
     if (state.thought) result += ' · Gedanke: ' + state.thought;
     return result;
@@ -224,8 +225,9 @@
     var s = normalizeState(state), t = theme(s.theme);
     var ids = s.actions || [s.action];
     var actionSequence = ids.map(function (id) { return glyphForAction(s,id); });
-    var actionLabels = ids.map(function (id) { return action(id).label.replace(/^[^\s]+\s*/, ''); });
-    if (ids.indexOf('drink') >= 0) actionLabels.push(drink(s.drink).label + ' trinken');
+    var actionLabels = ids.map(function (id) {
+      return id === 'drink' ? drink(s.drink).label + ' trinken' : action(id).label.replace(/^[^\s]+\s*/, '');
+    });
     var prop = actionSequence.join(' ➜ ');
     var thought = s.thought ? '<div class="hemo-thought '+(s.thoughtPosition === 'b' ? 'right' : 'left')+'"><span>💭</span><strong>'+escapeHtml(s.thought)+'</strong></div>' : '';
     return '<div class="hemo-scene" style="background:'+t.background+'">' +
