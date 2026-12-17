@@ -405,12 +405,11 @@
         paint('SVG-Export fehlgeschlagen: '+String(error && error.message || error));
       }
     }
-    async function exportPng() {
-      var out = payload(), url = null;
+    async function createPngBlob(state) {
+      var svg = await createPortableSvg(state);
+      var blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
       try {
-        var svg = await createPortableSvg(out);
-        var blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
-        url = URL.createObjectURL(blob);
         var image = new Image();
         await new Promise(function (resolve, reject) {
           image.onload = resolve; image.onerror = reject; image.src = url;
@@ -420,15 +419,24 @@
         var ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas ist nicht verfügbar.');
         ctx.drawImage(image, 0, 0);
-        var png = await new Promise(function (resolve, reject) {
-          canvas.toBlob(function (value) { if (value) resolve(value); else reject(new Error('PNG konnte nicht erstellt werden.')); }, 'image/png');
+        return await new Promise(function (resolve, reject) {
+          canvas.toBlob(function (value) {
+            if (value) resolve(value);
+            else reject(new Error('PNG konnte nicht erstellt werden.'));
+          }, 'image/png');
         });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    async function exportPng() {
+      var out = payload();
+      try {
+        var png = await createPngBlob(out);
         download('haldo-emoji-'+out.id+'.png', png);
         paint('PNG-Sticker mit eingebetteten HalDo-Porträts exportiert.');
       } catch (error) {
         paint('PNG-Export fehlgeschlagen: '+String(error && error.message || error));
-      } finally {
-        if (url) URL.revokeObjectURL(url);
       }
     }
     async function shareCurrent() {
@@ -441,8 +449,22 @@
       var shareText = out.summary + '\n' + out.thought + '\n' + out.symbols;
       try {
         if (global.navigator.share) {
-          await global.navigator.share({ title:'HalDo Emoji Pro Max', text:shareText });
-          paint('Teilen-Menü geöffnet.');
+          var shareData = { title:'HalDo Emoji Pro Max', text:shareText };
+          var fileShared = false;
+          if (typeof global.navigator.canShare === 'function' && typeof global.File === 'function') {
+            try {
+              var png = await createPngBlob(out);
+              var file = new global.File([png], 'haldo-emoji-'+out.id+'.png', { type:'image/png' });
+              if (global.navigator.canShare({ files:[file] })) {
+                shareData.files = [file];
+                fileShared = true;
+              }
+            } catch (imageError) {
+              // Image sharing is an optional enhancement; the text share remains available.
+            }
+          }
+          await global.navigator.share(shareData);
+          paint(fileShared ? 'PNG-Sticker und Beschreibung über das Teilen-Menü übergeben.' : 'Teilen-Menü mit Szenenbeschreibung geöffnet. PNG-Export ist separat verfügbar.');
         } else if (global.navigator.clipboard && global.navigator.clipboard.writeText) {
           await global.navigator.clipboard.writeText(shareText);
           paint('Emoji-Szenenbeschreibung in die Zwischenablage kopiert.');
@@ -491,7 +513,8 @@
     openForChat:function (callback) { return open({ onSelect:callback }); },
     getScenes:readScenes,
     createSvg:createSvg,
-    createPortableSvg:createPortableSvg
+    createPortableSvg:createPortableSvg,
+    createPngBlob:createPngBlob
   };
   H['emoji-pro'] = { open:open };
   if (H.Registry && Array.isArray(H.Registry.featured)) {
