@@ -4,7 +4,7 @@
 
 **Letzter nachgewiesener Main-Basisstand für diesen Port:** `f1b9e4c587e439e84b0830f22794b9ec5e5abd20` (nach PR #287). Der folgende Professional-Suite-Port liegt zunächst nur auf dem Feature-Branch `feat/professional-suite-secure-main-20261217`; seine CI-Abnahme steht noch aus.
 
-- **99 aktive Registry-Apps im Kandidaten** und **99/99 vorgesehene sichtbare Platzierungen** (CI-Nachweis noch offen).
+- **99 aktive Registry-Apps** im Kandidaten und **99/99 vorgesehene sichtbare Platzierungen** (CI-Nachweis noch offen).
 - **26 A–Z-Kategorien**, **138 eindeutige Zuordnungen im Kandidaten** (123 statische + 14 modulverwaltete + 1 System-Center-Zuordnung), **39** ungeklärte Plan-IDs und **0** registrierte Apps ohne Kategorie.
 - **0 vollständig freigegeben**, **8 teilweise browsergeprüft** und **91** Apps ohne individuellen Teilnachweis. Die vier neuen Professional-Apps sind registriert, aber bis zu ihren erfolgreichen eigenen Browsernachweisen ausdrücklich `unverified`; alle neun Freigabe-Gates bleiben offen.
 
