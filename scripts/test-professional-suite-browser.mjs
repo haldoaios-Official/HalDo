@@ -182,6 +182,19 @@ try{
   await page.waitForFunction(()=>window.HalDo.DataVault.list('anwaelte-pro').then(items=>items.length===1),null,{timeout:15000});
   pass('Lawyers workspace deletes a selected app-scoped record only after explicit confirmation.');
 
+  const lockedCount=await page.evaluate(()=>window.HalDo.DataVault.lockAll());
+  assert.equal(lockedCount,1);
+  await page.waitForFunction(()=>!document.querySelector('.hdpro-workspace')?.textContent.includes('Synthetic test client'),null,{timeout:10000});
+  const lockedWorkspaceText=await lawyer.innerText();
+  assert.match(lockedWorkspaceText,/gesperrt/);
+  assert.ok(!lockedWorkspaceText.includes(CLIENT_SECRET),'The open lawyer view must clear previously decrypted content on global lock.');
+  await page.evaluate(pass=>window.HalDo.DataVault.unlock(pass),PASS);
+  await store.locator('[data-store-search]').fill('HalDo Anwälte App Pro');
+  await store.locator('[data-store-open="anwaelte-pro"]').click();
+  const lawyerAfterUnlock=page.locator('.hdpro-workspace').last();
+  await lawyerAfterUnlock.getByText('Synthetic case file',{exact:false}).waitFor({state:'visible',timeout:12000});
+  pass('Global vault lock clears already-open decrypted workspace content; after unlock and reopen the encrypted records remain available.');
+
   await store.locator('[data-store-search]').fill('HalDo Gesetze App Pro');
   await store.locator('[data-store-open="gesetze-pro"]').click();
   const laws=page.locator('.hdpro-laws').last();
