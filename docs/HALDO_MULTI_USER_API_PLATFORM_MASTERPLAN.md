@@ -165,3 +165,39 @@ Die Registrierung einer App, ein erfolgreicher Launcher oder ein allgemeiner Log
 - Kein Status "fertig", bevor die tatsächlichen End-to-End-Abnahmen auf dem freizugebenden Commit grün und nachvollziehbar sind.
 
 **FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
+
+## 11. Provider-/Sprachrecherche – technische Kandidaten, keine HalDo-Freigabe (17.12.2026)
+
+### Kurdische Sprache: Kurdish TTS & STT
+Die aktuelle Anbieter-Dokumentation beschreibt:
+- getrennte TTS- und STT-API-Schlüssel;
+- Kurmancî, Soranî und Badînî als getrennte TTS-/STT-Dialekte;
+- TTS zusätzlich mit weiteren 23 Sprachen;
+- STT-Datei-Uploads für 100 Sprachen;
+- Live-STT-Streaming derzeit nur für Soranî, Kurmancî und Badînî;
+- Schlüssel sollen als Server-Umgebungssecrets gehalten und im Header übertragen werden, nicht im öffentlichen Browsercode.
+
+Quelle: https://www.kurdishtts.com/docs/api  
+Deutsche API-Dokumentation: https://www.kurdishtts.com/de/docs/api
+
+**HalDo-Prüfpflicht:** Erst echte Audio-/Transkriptionsproben für alle drei Dialekte, Schriftsysteme, Mikrofon-/Gerätekonfigurationen, Fehlerzustände und Anbieter-/Datenschutzbedingungen testen. 100 STT-Upload-Sprachen bedeuten nicht 100 Live-Sprachen. Gorani/Hawrami und Latein werden nicht als unterstützt ausgewiesen, solange es dafür keinen eigenen Nachweis gibt.
+
+### Allgemeine TTS / persönliche Stimme: ElevenLabs-Kandidat
+Der Anbieter nennt für Eleven v4 und v4 Turbo mehr als 90 Sprachen, eine große Voice Library und Instant-Voice-Cloning-Funktionen. Das ist ein Anbieterclaim und kein HalDo-Qualitätsnachweis. Ein Stimmprofil muss beim Anbieter nach den jeweils geltenden Verifizierungs-/Einwilligungsregeln angelegt werden; HalDo muss den Nutzerbesitz und die Nutzungserlaubnis prüfen. Eine Sprechstimme ist weder eine Live-Stimme noch automatisch eine Gesangsstimme.
+
+Quelle: https://elevenlabs.io/text-to-speech-api
+
+### Musik: ACE-Step 1.5 als selbst gehosteter Modellkandidat
+Die offizielle REST-API-Dokumentation beschreibt einen asynchronen Task-Ablauf: Task übermitteln, Status über eine Task-ID abfragen, anschließend das erzeugte Audio abrufen. API-Key-Authentifizierung ist optional, abhängig von der eigenen Deploymentkonfiguration. Das ist kein automatisch bereitgestellter HalDo-Cloud-Dienst und kein Beweis, dass jede Zielsprache oder persönliche Stimme funktioniert.
+
+Quellen:
+- https://github.com/ACE-Music/ACE-Step-1.5
+- https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+
+**HalDo-Prüfpflicht:** Modell-/Checkpoint-Lizenz, lokale oder selbst gehostete GPU-/RAM-/Latenzanforderungen, echte Audioausgaben, Job-Abbruch, Timeouts, Downloadgrößen, Herkunft/Metadaten und Dialekt-/Gesangstests einzeln nachweisen.
+
+### Bild und Video
+Für Bildgenerierung, fotorealistische Avatar-Ableitungen, 3D-Rigging und Videogenerierung ist in HalDo noch kein produktiver Provider freigegeben. Jeder Kandidat wird nach offizieller API, Datenverarbeitung, Rechte-/Lizenzbedingungen, Ausgabekontrolle, Kosten, Region, Modellversion und Lösch-/Aufbewahrungsregeln bewertet. Bis dahin zeigt das Provider Center diese Bereiche als nicht verbunden bzw. noch auszuwählen.
+
+**Grundregel:** Ein Anbieter, eine Voice-ID oder ein API-Key ist kein universeller Funktionsnachweis. Provider, Modell, Fähigkeit, Sprache/Dialekt, Lizenz, Consent und realer Test müssen einzeln gespeichert und angezeigt werden.
+
