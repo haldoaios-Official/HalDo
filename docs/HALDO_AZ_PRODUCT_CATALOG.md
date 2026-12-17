@@ -962,3 +962,15 @@ Main-Commit `c66dd0d65d4a7c553ffda98ef4defe13e424f0c8` bestand den vollständige
 ### Nachtrag PR #271 – Kontakt-vCard-Zeilenumbruchschutz
 
 Die Kontakt-vCard-Funktion wurde zusätzlich gegen CR/LF-Eigenschaftsinjektion gehärtet. Der produktive vCard-Escaper normalisiert CRLF, CR und LF; die Chromium-Regressionssuite prüft die normale Kontaktkarte sowie die drei Zeilenumbruchvarianten direkt. Vollständiger PR-Inventarlauf **75/75**, QR Studio **9/9**, QR Sticker **6/6** ([Run 49920048501](https://github.com/haldoaios-Official/HalDo/actions/runs/49920048501), PR-Head `ed829c94e702f93c1b0e67dbb1f57e298d677fca`). Dieser zusätzliche Sicherheitsnachweis hebt keine der neun Release-Gates auf.
+
+
+## PR #289 – Emoji Pro Max in den kanonischen A–Z-Katalog aufgenommen (17.12.2026)
+
+Der Kandidatenstand des PR-Branches `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji-pro` als registrierte App in Kategorie K. Sie steht zusätzlich zur weiterhin modulverwalteten App `keyboard-pro` und wird nicht als offene Plan-ID geführt.
+
+- 72 Basis-Registry-Apps + 24 dynamische Registry-Apps = **96 aktive Registry-Apps**.
+- 124 statische A–Z-IDs + 10 modulverwaltete IDs + 1 System-Center-ID = **135 eindeutige A–Z-Zuordnungen**.
+- **96** registrierte Katalogeinträge, **39** weiterhin offene benannte Plan-IDs und **240** nicht einzeln benannte Sollplätze.
+- Die Gesamtkapazität bleibt **375** über 26 Kategorien.
+
+**Statusgrenze:** Diese Zahlen und der Katalogeintrag gelten für den offenen Draft-PR #289. Sie sind noch keine Änderung an `main` und keine Veröffentlichung auf GitHub Pages. Die App-Aufnahme ist keine vollständige Funktionsfreigabe.
