@@ -107,3 +107,15 @@ Die aktuelle Schemafassung ergänzt `identity_profiles` und `voice_profiles`:
 
 Noch nicht vorhanden sind Upload-/Delete-Endpunkte, R2-Bucket-/Lifecycle-Konfiguration, echte Verifizierung des Stimm-Eigentümers, Profil-UI, signierte Download-URLs oder die tatsächliche Mandantenautorisierung im Worker. Das Schema ist nicht angewendet.
 
+## 9. Schema-Härtung: Owner-Mitgliedschaft und Consent-Lifecycle (17.12.2026)
+
+Die aktuelle Branch-Migration ergänzt über einfache Fremdschlüssel hinaus Datenbanktrigger:
+
+- Tenant-Erstellung erzeugt automatisch die aktive Owner-Mitgliedschaft; der Tenant-Owner muss ein aktives Konto sein.
+- Owner-Wechsel, Löschen, Demotion oder Suspendierung der Owner-Mitgliedschaft werden in diesem Schemaentwurf zurückgewiesen.
+- Tenant-scoped Consents benötigen die passende Tenant-Mitgliedschaft.
+- Identity- und Voice-Profile benötigen je nach Anlage-/Sharing-Zweck eine gültige, benutzer-/tenantgebundene Einwilligung. Revoke der Quell-Einwilligung deaktiviert Profile; Revoke der Sharing-Einwilligung entfernt die Freigabe und setzt das Profil zurück auf privat.
+- Neue Sessions sind auf aktive Nutzer beschränkt. Ein Wechsel zu suspended/deletion_pending/deleted widerruft offene Sessions.
+- `connection_status='verified'` braucht einen `last_tested_at_ms`-Zeitstempel.
+
+Die Python-/SQLite-Prüfung wurde um entsprechende Positiv-/Negativfälle erweitert. Die Prüfung muss auf dem aktuellen PR-Head noch erfolgreich durchlaufen; ein bestandener SQLite-Test würde weiterhin keine Live-Worker-Authentifizierung, D1-Bindung oder Runtime-Tenant-Isolation beweisen.
