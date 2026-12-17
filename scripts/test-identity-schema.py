@@ -642,6 +642,61 @@ def main():
         ("audit-array-json", "t1", "u1", "test", "allowed", "[]", now)
     )
 
+    # One-time auth challenges can be consumed only once.
+    db.execute(
+        "INSERT INTO auth_challenges(challenge_id,challenge_hash,user_id,purpose,expires_at_ms,created_at_ms) VALUES(?,?,?,?,?,?)",
+        ("challenge-one-time", b"q" * 32, "u1", "password_reset", now + 1000, now)
+    )
+    db.execute(
+        "UPDATE auth_challenges SET consumed_at_ms=? WHERE challenge_id='challenge-one-time'",
+        (now + 1,)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE auth_challenges SET consumed_at_ms=? WHERE challenge_id='challenge-one-time'",
+        (now + 2,)
+    )
+
+    # Revoke transitions are irreversible for sessions, consents, provider links,
+    # API tokens and private media metadata.
+    expect_integrity_error(
+        db,
+        "UPDATE sessions SET revoked_at_ms=NULL WHERE session_id='s1'"
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE sessions SET expires_at_ms=? WHERE session_id='s1'",
+        (now + 7_200_000,)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE consents SET revoked_at_ms=NULL WHERE consent_id='consent-identity'"
+    )
+    db.execute(
+        "UPDATE provider_connections SET connection_status='revoked',revoked_at_ms=? WHERE connection_id='pc1'",
+        (now + 6,)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE provider_connections SET connection_status='verified',revoked_at_ms=NULL WHERE connection_id='pc1'"
+    )
+    db.execute(
+        "UPDATE api_tokens SET revoked_at_ms=? WHERE api_token_id='at1'",
+        (now + 7,)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE api_tokens SET revoked_at_ms=NULL WHERE api_token_id='at1'"
+    )
+    db.execute(
+        "UPDATE private_media SET deleted_at_ms=? WHERE media_id='avatar-1'",
+        (now + 8,)
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE private_media SET deleted_at_ms=NULL WHERE media_id='avatar-1'"
+    )
+
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
 
