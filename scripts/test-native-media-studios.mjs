@@ -120,6 +120,17 @@ try {
     'The generated song must include a verse pattern.');
   pass('Music Studio: Songtext, Sprache, Genre, Stimmung, Gesangswunsch und BPM bleiben im Projekt gespeichert; lokaler Text-zu-Instrumental-Entwurf erzeugt vier editierbare Patterns und einen gefüllten 8-Takt-Ablauf. Ein unverbundener KI-Dienst wird nicht als verfügbar ausgegeben.');
 
+  await musicRoot.locator('[data-tab="master"]').click();
+  const localSongWavPromise=page.waitForEvent('download');
+  await musicRoot.locator('#hdms-export').click();
+  const localSongWav=await localSongWavPromise;
+  const localSongWavBytes=await fs.readFile(await localSongWav.path());
+  assert.equal(localSongWavBytes.toString('ascii',0,4),'RIFF');
+  assert.equal(localSongWavBytes.toString('ascii',8,12),'WAVE');
+  assert.ok(localSongWavBytes.readUInt32LE(40)>0,
+    'The text-derived arrangement must produce a WAV with actual PCM payload.');
+  pass('Music Studio: Text-zu-Instrumental-Entwurf rendert über die echte OfflineAudioContext-Engine eine nichtleere PCM-WAV-Datei.');
+
   await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('#hdms-demo').click();
