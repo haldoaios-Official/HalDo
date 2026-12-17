@@ -1270,7 +1270,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 64778
+      "size": 66152
     },
     {
       "path": "docs/HALDO_ASSISTANT_CORE_INTEGRATION.md",
@@ -6254,7 +6254,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18553
+      "size": 18585
     },
     {
       "path": "scripts/test-app-triage.mjs",
