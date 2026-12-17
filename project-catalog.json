@@ -1655,7 +1655,7 @@
       "type": "JSON",
       "area": "A–Z Produktkatalog",
       "status": "repository-source",
-      "size": 102756
+      "size": 102734
     },
     {
       "path": "haldo-clone.html",
@@ -6338,7 +6338,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10076
+      "size": 10054
     },
     {
       "path": "scripts/test-breathing-workspace-browser.mjs",
