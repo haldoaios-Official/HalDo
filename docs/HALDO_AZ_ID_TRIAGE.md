@@ -85,10 +85,11 @@ Die Zahlen zur Registry und A–Z-Abdeckung werden durch `scripts/test-app-triag
 
 
 
-## Stand nach kanonischer Fitness-, Reiseplaner- und Packlisten-Registrierung — 16.12.2026
+## Kandidatenstand Professional Suite – 17.12.2026
 
-- Die Live-Registry enthält **95 Platzierungen, 95 eindeutige Registry-Apps**.
-- **39 IDs** aus dem A–Z-Plan sind weiterhin nicht in der Live-Registry.
-- Die bestehenden IDs `fitness`, `trip` und `packing` sind aus der offenen Triage-Liste entfernt worden. Fitness wird in D, Reiseplaner und Packliste in T jeweils genau einmal durch ihr kanonisches Modul registriert.
-- Die neue Registrierung beweist nicht die vollständige Freigabe der Fitness-App. Alle neun app-spezifischen Release-Gates bleiben offen.
-- Quellenzeilen in `index.html` wurden nach Entfernung des alten Fitness-, Reiseplaner- und Packlisten-Inline-Codes korrigiert. Reiseplaner und Packliste werden aus `HalDo/apps/travel/haldo-travel-planner.js` geladen; die alten Store-Schlüssel bleiben zur Migration erhalten.
+- Die statische A–Z-Grundlage enthält **123 eindeutige konfigurierte IDs** in 26 Kategorien.
+- Der Professional-Suite-Kandidat hat 72 Basis-IDs plus 27 dynamische Registry-IDs, insgesamt **99 Platzierungen und 99 eindeutige Registry-Apps**. Im Kandidaten sind 14 Modulzuordnungen und 1 System-Center-Zuordnung zusätzlich zu 123 statischen IDs erfasst: 138 eindeutige Kategoriezuordnungen, ohne Duplikate.
+- **39 IDs in der Live-Registry fehlen weiterhin**, d. h. sie sind Planverweise ohne aktuellen Registry-Eintrag. Das ist kein Beweis, dass kein Quellcode existiert; jede ID muss anhand der kanonischen Module einzeln triagiert werden.
+- Die Professional-IDs `data-vault`, `anwaelte-pro`, `gesetze-pro` und `logo-patent-pro` sind im Kandidaten registriert, bleiben aber bis zur erfolgreichen eigenen Chromium-Abnahme `unverified`.
+- Diese Zahlen beschreiben den Feature-Branch `feat/professional-suite-secure-main-20261217`, nicht den veröffentlichten `main`-Stand. Die Kandidaten-CI muss vollständig bestehen, bevor die neuen Apps nach `main` übernommen oder als freigegeben bezeichnet werden.
+- Die Registrierung beweist keine vollständige App-Freigabe. Alle neun app-spezifischen Release-Gates bleiben offen.
