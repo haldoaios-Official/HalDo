@@ -127,6 +127,8 @@ assert.match(html, /if\(H\.ApiTester&&typeof H\.ApiTester\.open==='function'\)\{
   'The existing API Tester handler must be registered exactly through the final live Registry extension.');
 assert.match(html, /'api-tester':'ApiTester'/,
   'The stable API Tester Registry ID must continue to use its existing route.');
+assert.ok(html.includes("rename('music-studio', 'HalDo Musik Studio Pro Max Professional', '🎼')"),
+  'The existing Music Studio Registry ID must keep the new canonical product name.');
 for (const id of moduleCategoryAssignments) {
   assert.ok(dynamicIds.includes(id), 'Module-owned category app must have one dynamic Registry ID: ' + id);
 }
