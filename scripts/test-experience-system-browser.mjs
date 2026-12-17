@@ -1817,6 +1817,15 @@ try{
   assert.equal(await emojiVaultPage.evaluate(()=>JSON.parse(localStorage.getItem('haldo_emoji_scenes_v1')).v),1,
     'Deleting scenes must keep the encrypted envelope format rather than revert to a plaintext array.');
 
+  // A pagehide transition (including a browser back/forward-cache transition)
+  // must lock the private vault and replace the visible editor with its passphrase gate.
+  await emojiVaultPage.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getVaultStatus().unlocked),false,
+    'Pagehide must clear the in-memory Emoji key and hide the open private scene editor.');
+  assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0,
+    'Pagehide must not leave decrypted Emoji scenes reachable through the app API.');
+
   // Closing the final Emoji window erases its in-memory key and scenes.
   const legacyEmojiWindowId=await legacyEmojiRoot.evaluate(node=>node.closest('.win-pro,.window').id);
   await emojiVaultPage.evaluate(id=>window.HalDo.Win.close(id),legacyEmojiWindowId);
