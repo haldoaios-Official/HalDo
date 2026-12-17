@@ -764,11 +764,14 @@ try{
   await chatLaunchWelcome.waitFor({state:'visible',timeout:10000});
   await chatLaunchWelcome.locator('.h161-button').click();
   await chatLaunchWelcome.waitFor({state:'detached',timeout:10000});
-  const chatProShell=page.locator('#winLayer .hdx-chat-shell').last();
-  await chatProShell.waitFor({state:'visible',timeout:10000});
-  const chatProWindowId=await chatProShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
+  const initialChatShell=page.locator('#winLayer .hdx-chat-shell').last();
+  await initialChatShell.waitFor({state:'visible',timeout:10000});
+  const chatProWindowId=await initialChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
   assert.ok(chatProWindowId,'Chat Pro must open inside one existing HalDo OS window.');
   const chatProWindow=page.locator('#'+chatProWindowId);
+  // Anchor the original chat to its concrete window ID. A positional locator
+  // would silently switch to the newly opened pop-out after another window is added.
+  const chatProShell=chatProWindow.locator('.hdx-chat-shell');
   await settleWindowAnimations(chatProWindow);
   const desktopChatLayout=await chatProShell.evaluate(node=>{
     const rect=selector=>{
@@ -838,11 +841,13 @@ try{
   await chatProShell.locator('[data-popout="'+secondConversation.id+'"]').click();
   await page.waitForFunction(count=>document.querySelectorAll('#winLayer .hdx-chat-shell').length===count+1,
     chatWindowCountBeforePopout,{timeout:10000});
-  const secondChatShell=page.locator('#winLayer .hdx-chat-shell').last();
-  await secondChatShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).waitFor({state:'visible',timeout:5000});
+  const secondChatTitle=page.locator('#winLayer .hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).last();
+  await secondChatTitle.waitFor({state:'visible',timeout:5000});
+  const secondChatWindowId=await secondChatTitle.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
+  const secondChatWindow=page.locator('#'+secondChatWindowId);
+  const secondChatShell=secondChatWindow.locator('.hdx-chat-shell');
   assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat',
     'Opening the second chat window must not change the first window active conversation.');
-  const secondChatWindowId=await secondChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
   assert.ok(secondChatWindowId&&secondChatWindowId!==chatProWindowId,
     'Each conversation window must have its own HalDo window identity.');
   pass('Chat Pro öffnet zwei getrennte Unterhaltungen gleichzeitig in unterschiedlichen HalDo-Fenstern.');
