@@ -517,15 +517,16 @@ try {
   const clipsBeforeRejectedRemoval=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
   assert.ok(clipsBeforeRejectedRemoval.length>0);
   await page.evaluate(()=>{
-    window.__haldoOriginalStoreSetForRemoval=window.HalDo.Store.set.bind(window.HalDo.Store);
-    window.HalDo.Store.set=function(key,value){
-      if(key==='music_studio_pro_v1')return false;
-      return window.__haldoOriginalStoreSetForRemoval(key,value);
+    window.__haldoOriginalSetOrThrowForRemoval=window.HalDo.Store.setOrThrow;
+    window.HalDo.Store.setOrThrow=function(key,value){
+      if(key==='music_studio_pro_v1')throw new Error('Injected project write rejection');
+      return window.__haldoOriginalSetOrThrowForRemoval.call(window.HalDo.Store,key,value);
     };
   });
   try {
     await reopenedWithAudio.locator('[data-clip-remove]').first().click();
-    await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Audio-Clip konnte nicht dauerhaft entfernt werden'}).waitFor();
+    await reopenedWithAudio.locator('#hdms-status').filter({hasText:'Speichern fehlgeschlagen: Injected project write rejection'}).waitFor();
+    assert.match(await reopenedWithAudio.locator('#hdms-save').innerText(),/Nicht gespeichert/);
     const clipsAfterRejectedRemoval=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').audioClips);
     assert.deepEqual(clipsAfterRejectedRemoval,clipsBeforeRejectedRemoval,
       'A rejected removal must leave the persisted arrangement unchanged.');
@@ -533,8 +534,8 @@ try {
       'A rejected removal must rerender the original clip controls.');
   } finally {
     await page.evaluate(()=>{
-      if(window.__haldoOriginalStoreSetForRemoval)window.HalDo.Store.set=window.__haldoOriginalStoreSetForRemoval;
-      delete window.__haldoOriginalStoreSetForRemoval;
+      if(window.__haldoOriginalSetOrThrowForRemoval)window.HalDo.Store.setOrThrow=window.__haldoOriginalSetOrThrowForRemoval;
+      delete window.__haldoOriginalSetOrThrowForRemoval;
     });
   }
   pass('Music Studio: abgewiesenes Speichern beim Entfernen stellt den vorherigen Audio-Clip-Zustand wieder her; Arrangement und Clip-Steuerung bleiben erhalten.');
