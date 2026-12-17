@@ -12,10 +12,10 @@
 | Noch nicht registrierte A–Z-Planverweise | **39** |
 | Registrierte Apps ohne A–Z-Zuordnung | **0** |
 | Vollständig freigegeben | **0** |
-| Teilweise browsergeprüft | **6** |
-| Individuelle App-Abnahme noch offen | **89** |
+| Teilweise browsergeprüft | **8** |
+| Individuelle App-Abnahme noch offen | **87** |
 
-Die sechs Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `qr`, `qr-sticker` und `system-center`. Alle neun individuellen Release-Gates bleiben für diese Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
+Die acht Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `music-studio`, `qr`, `qr-sticker`, `system-center` und `video-studio`. Alle neun individuellen Release-Gates bleiben für diese Apps offen. Die Statuswerte bedeuten ausdrücklich keine vollständige Produktfreigabe.
 
 **CI-Belege:** Der letzte erfolgreiche Main-Push-Inventarlauf auf dem direkten Vorgänger `b64cf484c0607bd8f5785e79930b2d4bdfaa8ae1` ist [Run #49953284720](https://github.com/haldoaios-Official/HalDo/actions/runs/49953284720). Er bestand den vollständigen Inventar-/Chromium-Vertrag und die veröffentlichten Pages-Smoke-Tests für Anatomie und QR. Auf dem PR-#282-Merge-Kandidaten bestand der Inventarlauf erneut in [Run #49954129233](https://github.com/haldoaios-Official/HalDo/actions/runs/49954129233); die vier PR-Workflows waren erfolgreich. Die Pages-Smoke-Schritte sind in PR-Läufen absichtlich übersprungen und gelten deshalb nicht als Post-Merge-Deployment-Nachweis. Ein separater Pages-Deploy-/Live-Smoke-Lauf nach dem Merge-Commit `22cd3f2` ist hier nicht belegt.
 
@@ -25,9 +25,14 @@ Die sechs Teilnachweise gehören zu `anatomy`, `arztbuch`, `fitness`, `qr`, `qr-
 
 **Fitness:** Die Haupt-Shell-Regression bestand im aktuellen PR-Merge-Kandidaten mit **13/13** Prüfungen, einschließlich Migration, Speicherfehler/Retry, Training, Schritte, Wasser, Gewicht, JSON-/CSV-Export, Reload und 390-px-Layout. Datei-Import und die neun vollständigen Release-Gates sind damit nicht nachgewiesen; Fitness bleibt `partial`.
 
+**Music Studio:** Der Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestand **18/18** explizite Media-Core-Assertions, **15/15** Haupt-Shell-/Storage-Assertions und **12/12** ZIP-Portabilitätsassertions. Belegt sind echte Mikrofonaufnahme mit Stream-Freigabe, WAV-Import/-Wiedergabe, PCM-WAV- und MIDI-Export, Audio-Clips mit Trim/Gain/Pan, ZIP-Import/-Export mit SHA-256, Abbruch, Quota-Rollback und Wiederherstellung. Der getestete Commit c66dd0d65d4a7c553ffda98ef4defe13e424f0c8 enthält dieselben Musik-/Portabilitätsmodule, Tests und dieselbe index.html wie der Main-Prüfstand nachfolgend; PR #282 hat sie nicht verändert. MIDI-Import, Hardware-I/O, freie Mehrspur-Timeline, vollständige Instrument-/Effektkette, KI-Musik und echte Vocals bleiben offen. Music Studio bleibt partial.
+
+**Video Studio:** Im selben erfolgreichen Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestanden die gemeinsamen **18/18** Media-Core- und **15/15** Haupt-Shell-/Storage-Assertions. Belegt sind WebM-Import und Metadaten-Decodierung, Fehler-Recovery beim MediaStream-Setup, ein per Chromium/FFprobe überprüfter WebM-Export mit Video- und Audiostream sowie das Freigeben temporärer Blob-URLs beim Schließen. Die Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Farbkorrektur, Audio-Mixer und persistentes Medien-Relinking sind noch offen. Video Studio bleibt partial.
+
+
 **Cloudflare Worker:** PR #282 wurde mit `22cd3f2790310f994497e3891096ab50526930d3` gemergt. Der Worker bleibt absichtlich fail-closed; der erfolgreiche Wrangler-Lauf war ein Dry-Run ohne Deployment. Ein aktives KI-Backend, Provider-Geheimnisse oder ein produktiver Cloudflare-Deploy werden hier nicht behauptet.
 
-> Die darunterliegenden datierten Abschnitte und früheren Zählungen sind historische Prüf-Snapshots. Für den aktuellen Registry- und Abnahmestatus gilt ausschließlich diese Kopfzusammenfassung plus der jeweils neueste datierte Nachtrag.
+> Die darunterliegenden datierten Abschnitte und früheren Zählungen sind historische Prüf-Snapshots. Ältere Aussagen, die Musik-/Videostudio-Import oder -Export als noch nicht nachgewiesen beschreiben, werden durch den Main-CI-Lauf #49860829090 superseded. Für den aktuellen Registry- und Abnahmestatus gilt ausschließlich diese Kopfzusammenfassung plus der jeweils neueste datierte Nachtrag.
 
 Historischer Ausgangsprüfstand: 04.12.2026  
 Letzter vollständig bestandener Code-Teststand auf `main`: `4affa5c19009fa9cffcba77e63096453138e7639` (25/25 Router-/Device-Hub-/Cyborg-/K.I.T.T.-/Kamera-Browserchecks, Live-Pages-Smoke, Inventar-/Abnahme-/A–Z- und System-Center-Regression erfolgreich; native Hardwaresteuerung offen).  
