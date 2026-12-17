@@ -12,54 +12,8 @@
   },
   "sourceSnapshot": {
     "branch": "feat/professional-suite-secure-main-20261217",
-    "commit": "6813fbe9c7da88a5aa22e7b7108f092f6770a3ba",
-    "indexBlobSha": "63255e5a9c4dff275a470422df84ef8726b12acd",
-    "sourceDocuments": {
-      "masterplan": {
-        "path": "HALDO_MASTERPLAN.md",
-        "blobSha": "e3be0351205f975ac600b8c07d795654fe3118cd"
-      },
-      "roadmap": {
-        "path": "docs/HALDO_PRODUCT_ROADMAP_BACKLOG.md",
-        "blobSha": "d45620d69c045d6656fbda2d1849ed2e7ede52c8"
-      },
-      "inventory": {
-        "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
-        "blobSha": "fbe2bdb92c5cba79846f11a68c86b98e9cceb2ac"
-      },
-      "acceptance": {
-        "path": "docs/HALDO_APP_ACCEPTANCE_GATE.md",
-        "blobSha": "5ba53a67f1faa3ac7d1399eeb32efdac0129560c"
-      },
-      "triage": {
-        "path": "haldo-az-id-triage.json",
-        "blobSha": "27db886efd7e2795be5d93aa322fbe69efa823cd"
-      },
-      "triageDetails": {
-        "path": "docs/HALDO_AZ_ID_TRIAGE.md",
-        "blobSha": "6def864adb304af95c88e2ea3161258b6edd9b52"
-      },
-      "anatomyProfileCatalog": {
-        "path": "models/catalog.js",
-        "blobSha": "32f69800ae5f6538acb0747be715bb10f305d1ed"
-      },
-      "anatomySkeletonCatalog": {
-        "path": "models/skeleton-catalog.json",
-        "blobSha": "567356ed396400abc12e508b932804608aae773f"
-      },
-      "anatomySourceSpaceAudit": {
-        "path": "models/GLB_SOURCE_SPACE_AUDIT_2026-12-05.md",
-        "blobSha": "6e038a5bbf5615f4eef890ade3029fdb69d2336f"
-      },
-      "welcomeIdentity": {
-        "path": "docs/HALDO_WELCOME_LIVING_IDENTITY_MASTERPLAN.md",
-        "blobSha": "bf7742eee5538202e8548a0bbbc3f173b070a425"
-      },
-      "catalogMarkdown": {
-        "path": "docs/HALDO_AZ_PRODUCT_CATALOG.md",
-        "blobSha": "91df0fccee3e968837e2daed0ff95f8e22790001"
-      }
-    }
+    "commit": "1949684c775cfb8f9875c113ff6eb82a0db296ae",
+    "indexBlobSha": "cbbc7291e15d0cb47cc298e205f2783b5ad0b15a"
   },
   "verifiedSnapshot": {
     "categoryCount": 26,
