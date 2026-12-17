@@ -90,6 +90,21 @@ try {
   // from racing the production initialization.
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('[data-tab="song"]').click();
+  const songControlAudit=await musicRoot.evaluate(node=>{
+    const controls=Array.from(node.querySelectorAll('[data-song-field],[data-song-instrument]'));
+    const missing=controls.filter(control=>{
+      const hasVisibleLabel=Array.from(control.labels||[]).some(label=>String(label.textContent||'').trim());
+      return !hasVisibleLabel&&!String(control.getAttribute('aria-label')||'').trim();
+    }).map(control=>({tag:control.tagName,field:control.getAttribute('data-song-field')||control.getAttribute('data-song-instrument')||''}));
+    const ids=controls.map(control=>control.id).filter(Boolean);
+    return {controlCount:controls.length,missing,duplicateIds:ids.filter((id,index)=>ids.indexOf(id)!==index)};
+  });
+  assert.ok(songControlAudit.controlCount>=17,'The Song Studio must expose all song metadata and instrument controls.');
+  assert.deepEqual(songControlAudit.missing,[],
+    'Every Song Studio input, select and textarea must have an associated visible label or a non-empty accessible name.');
+  assert.deepEqual(songControlAudit.duplicateIds,[],
+    'Song Studio field IDs must be unique within the active studio window.');
+  pass('Music Studio Song Studio: Songidee, Lyrics, Parameter und Instrumente besitzen korrekte Feldbeschriftungen.');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').count(),1,
     'The Song Studio must expose exactly one unique lyrics-generation control.');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
