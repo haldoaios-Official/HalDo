@@ -430,3 +430,32 @@ Der offene Draft-Branch `feat/haldo-chat-emoji-pro-max-20261217` ergänzt `emoji
 
 Der vorherige, oben dokumentierte Main-Nachweis mit 95 Apps bleibt der veröffentlichte Main-Stand. Diese Kandidatenzahlen werden erst nach Merge und neuem erfolgreichem Main-CI-Lauf zu Main-Kennzahlen. Emoji Pro ist selbst noch nicht vollständig abgenommen; lokale Szenen-/Stickerfunktionen sind nicht automatisch echte KI-Bildgenerierung.
 
+
+
+## PR #289 – abschließender CI-Nachweis (17.12.2026)
+
+Geprüfter PR-Head: `9bf580aa447b808d1fee798a283c5efd82ad1efe`. Alle **19/19 GitHub-Actions-Workflows** für diesen Commit sind abgeschlossen und erfolgreich. Der Branch liegt 157 Commits vor `main` und 0 Commits dahinter; PR #289 bleibt Draft und ist nicht gemergt.
+
+| Prüffläche | Ergebnis |
+|---|---:|
+| A–Z-Katalogvertrag | 7/7 |
+| App-Inventar einschließlich Project-Catalog-/Bytegrößen-, A–Z-Triage-, Acceptance-Gate- und System-Center-Prüfungen | 79/79 |
+| Experience System einschließlich Chat-Mehrfenster, Emoji-Rückgabe, Keyboard, Êzîdî und Formular-Barrierefreiheit | 14/14 |
+| Musik-/Video-Studio einschließlich ZIP-Portabilität, großen Projektprofilen und echter Haupt-Shell | 23/23 |
+| Router AI | 16/16 |
+| Arztbuch einschließlich verschlüsseltem Tresor, Sicherheitsfällen, Legacy-Kompatibilität und Patienten-/Fallverwaltung | 13/13 |
+| Anatomie-App | 10/10 |
+| Anatomie-GLB-Audit | 10/10 |
+| Windows NVDA | 12/12 |
+| Persönlicher Foto-Avatar | 9/9 |
+| Live-Wallpapers | 9/9 |
+| Shared-Control-Vertrag | 10/10 |
+| Cloudflare-Worker-Grundlage | 9/9 |
+| Jarvis-Provider-Vertrag | 11/11 |
+| Update Center | 7/7 |
+| Welcome Experience | 7/7 |
+| Budget-Speicher | 9/9 |
+| Health-Tracker-Speicher | 9/9 |
+| Aktive Storage-Caller | 9/9 |
+
+**Produktfreigabe bleibt davon getrennt:** 0 Apps sind vollständig akzeptiert, 8 besitzen begrenzte browsergeprüfte Teilnachweise, und 88 Apps haben weiterhin individuelle Abnahmepunkte offen. Alle neun Release-Gates bleiben offen. Die 96 Registry-Apps / 135 A–Z-Zuordnungen sind Kandidatenwerte dieses PR-Branches; `main` bleibt bis zu einem späteren Merge bei 95 Registry-Apps / 134 Zuordnungen. Die CI-Ergebnisse veröffentlichen den PR nicht auf GitHub Pages und verbinden keine produktiven KI-/Chat-Provider.
