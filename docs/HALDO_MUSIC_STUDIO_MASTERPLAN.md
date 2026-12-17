@@ -294,3 +294,10 @@ Die Abnahme läuft gegen die echte Shell und bestehende native Medien-/Erlebnisr
 - Beim Ersetzen einer vorhandenen Acht-Takt-Anordnung muss die App ausdrücklich nachfragen; die zuvor vorhandenen vier Song-Patterns bleiben als bearbeitbare Projekt-Patterns erhalten.
 - Der Nachweis betrifft eine lokale, regelbasierte Instrumental-/Melodieskizze, keine KI-Generierung, keinen realistischen Gesang und keine automatische Sprach-/Aussprache- oder Silbenanalyse. Der produktive KI-Lyrics-/Audio-Provider bleibt getrennt und nicht angeschlossen.
 - Der neue Test ist in `scripts/test-native-media-studios.mjs` ergänzt; CI-Abnahme auf dem neuen Commit steht noch aus.
+
+
+### CI-Nachweis – textabhängige lokale Melodie-Regressionsprüfung – 17.12.2026
+
+- Der Test in `scripts/test-native-media-studios.mjs` wurde auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` erfolgreich ausgeführt: Der Media-Workflow bestand 23/23 Schritte, die aktive Media-Studio-Chromium-Suite 26/26 Checks; der neue Textabhängigkeitsfall meldete seinen eigenen PASS-Block.
+- Run: https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230.
+- Der Nachweis bleibt eine lokale, regelbasierte Instrumental-/Melodieskizze; KI-Gesang, echte Vocals und ein produktiver Text-to-Music-Provider sind damit nicht nachgewiesen.
