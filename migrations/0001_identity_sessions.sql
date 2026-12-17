@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
     CHECK(account_status IN ('pending','active','suspended','deletion_pending','deleted')),
   email_verified_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
-  updated_at_ms INTEGER NOT NULL
+  updated_at_ms INTEGER NOT NULL,
+  CHECK(account_status <> 'active' OR email_verified_at_ms IS NOT NULL)
 );
 
 CREATE TABLE IF NOT EXISTS user_credentials (
