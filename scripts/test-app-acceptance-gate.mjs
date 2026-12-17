@@ -120,9 +120,13 @@ assert.deepEqual(manifest.snapshot.runtimeCategorySnapshot, {
 const evidence = manifest.evidence;
 const evidenceIds = evidence.map((entry) => entry.appId);
 assert.equal(new Set(evidenceIds).size, evidenceIds.length);
-assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
+assert.deepEqual([...evidenceIds].sort(), ['anatomy','arztbuch','chat-pro','emoji-pro','fitness','music-studio','qr','qr-sticker','system-center','video-studio']);
 assert.ok(!evidenceIds.includes('jarvis'), 'Jarvis must remain unverified until its own release evidence is complete.');
 assert.ok(!evidenceIds.includes('router-ai-pro'), 'Router AI must remain unverified until all native release gates are complete.');
+assert.equal(evidence.find((entry) => entry.appId === 'chat-pro').testSuites[0].lastSuccessfulCommit, '9bf580aa447b808d1fee798a283c5efd82ad1efe');
+assert.equal(evidence.find((entry) => entry.appId === 'emoji-pro').testSuites[0].lastSuccessfulRunUrl, 'https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383');
+assert.deepEqual(evidence.find((entry) => entry.appId === 'chat-pro').openGates, gates.map((gate) => gate.id));
+assert.deepEqual(evidence.find((entry) => entry.appId === 'emoji-pro').openGates, gates.map((gate) => gate.id));
 
 function isAccepted(record) {
   if (!record || record.maturity !== 'accepted') return false;
@@ -163,8 +167,8 @@ for (const record of evidence) {
 }
 assert.equal(evidence.filter(isAccepted).length, 0);
 const partial = evidence.filter((entry) => !isAccepted(entry) && hasPassingSuite(entry)).length;
-assert.equal(partial, 8);
-assert.equal(registryIds.length - partial, 88);
+assert.equal(partial, 10);
+assert.equal(registryIds.length - partial, 86);
 
 assert.ok(center.includes("['acceptance','Qualitätsfreigabe']"));
 assert.ok(center.includes('function hasCompleteReleaseGates(record, manifest)'));
@@ -202,5 +206,5 @@ assert.ok(auditDoc.includes('135 eindeutige A–Z-Platzierungen'));
 console.log('HalDo app acceptance gate: PASS');
 console.log('PR candidate Registry: 96 apps; A-Z: 26 categories; configured: 135/135; visible: 96/96; main remains 95 until merge.');
 console.log('Unresolved A-Z plan references: 39; Registry apps without category: 0.');
-console.log('Acceptance candidate: 0 fully accepted; 8 partially browser-tested; 88 with app-specific acceptance still open. Fitness 13/13, Music Studio 18/18 + 15/15 + ZIP 12/12, Video Studio shared core 18/18 + shell 15/15, QR Studio 9/9 and QR Sticker 6/6 carry partial evidence; all nine release gates remain open.');
+console.log('Acceptance candidate: 0 fully accepted; 10 partially browser-tested; 86 with app-specific acceptance still open. Fitness 13/13, Music Studio 18/18 + 15/15 + ZIP 12/12, Video Studio shared core 18/18 + shell 15/15, QR Studio 9/9, QR Sticker 6/6, Chat Pro 14/14 and Emoji Pro Max 14/14 carry partial evidence; all nine release gates remain open.');
 console.log('Evidence test files, CI workflow paths, commit identities and all nine release gates verified.');
