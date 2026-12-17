@@ -1,11 +1,27 @@
-# Build/development internals — not public site assets
+# Repository/build internals — never publish as client-side assets
 .git/
+.gitignore
+.assetsignore
 .github/
 .wrangler/
 node_modules/
 worker/
 docs/
+migrations/
 *.md
+*.sql
+*.py
+*.pyc
+__pycache__/
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
 wrangler.jsonc
 .dev.vars*
 .env*
@@ -23,6 +39,7 @@ avatar-test.html
 
 # Test-only browser harnesses are not runtime assets.
 scripts/test-*.mjs
+scripts/test-*.py
 scripts/profile-*.mjs
 scripts/audit-*.mjs
 scripts/check-*.mjs

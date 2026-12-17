@@ -1,0 +1,44 @@
+name: Validate HalDo Cloudflare Worker Foundation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - 'wrangler.jsonc'
+      - '.assetsignore'
+      - 'scripts/test-cloudflare-worker.mjs'
+      - 'index.html'
+      - 'project-catalog.json'
+      - 'HalDo/apps/jarvis/**'
+      - 'HalDo/apps/shared/haldo-assistant-core.js'
+      - 'HalDo/apps/anatomy/**'
+      - 'HalDo/apps/arztbuch/**'
+      - 'HalDo/apps/music-studio-pro/**'
+      - 'HalDo/apps/video-studio-pro/**'
+      - 'models/**'
+      - 'logo.png'
+      - 'docs/CLOUDFLARE_WORKER_BACKEND_FOUNDATION.md'
+      - '.github/workflows/validate-cloudflare-worker.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  worker-contract:
+    name: Worker routing, secret boundary and static asset contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker syntax
+        run: node --check worker/index.js
+      - name: Test fail-closed API and public asset contract
+        run: node scripts/test-cloudflare-worker.mjs
+      - name: Validate Wrangler configuration and bundle without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --outdir .wrangler/dry-run
