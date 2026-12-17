@@ -168,11 +168,11 @@
       if (!root.isConnected) return;
       root.textContent = appConfig.title + ': Der gemeinsame HalDo DataVault wurde gesperrt. Zum erneuten Öffnen entsperren und die App erneut starten.';
     };
-    document.addEventListener('haldo:datavault-locked', lockHandler);
+    window.addEventListener('haldo:datavault-locked', lockHandler);
     var lockObserver = new MutationObserver(function () {
       if (root.isConnected) return;
       lockObserver.disconnect();
-      document.removeEventListener('haldo:datavault-locked', lockHandler);
+      window.removeEventListener('haldo:datavault-locked', lockHandler);
     });
     lockObserver.observe(document.body, { childList: true, subtree: true });
     var vault = H.DataVault;
