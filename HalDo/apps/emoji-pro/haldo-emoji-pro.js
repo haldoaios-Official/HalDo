@@ -297,7 +297,15 @@
     var decoded = validateVaultEnvelope(envelope);
     var key = await deriveVaultKey(passphrase, decoded.salt);
     assertVaultAttempt(attempt, id, root);
-    var scenes = await decryptVaultEnvelope(envelope, key);
+    var scenes;
+    try {
+      scenes = await decryptVaultEnvelope(envelope, key);
+    } catch (error) {
+      if (error && error.name === 'OperationError') {
+        throw new Error('Passphrase falsch oder der verschlüsselte Emoji-Tresor ist beschädigt.');
+      }
+      throw error;
+    }
     assertVaultAttempt(attempt, id, root);
     vaultKey = key;
     vaultSalt = decoded.salt;
