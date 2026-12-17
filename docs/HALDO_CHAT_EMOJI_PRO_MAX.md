@@ -51,3 +51,17 @@ Die vorhandenen vier HalDo-Porträtvarianten werden von \`HalDo.PersonalPhotoLib
 - [ ] KI-Bildgenerierung bleibt als nicht verfügbar markiert, solange kein Dienst verbunden ist.
 - [ ] Desktop-, Tablet- und schmale Mobilfenster bleiben ohne horizontales Clipping bedienbar.
 - [ ] Mehrkonto-/Geräte-Zustellung, Authentifizierung, Berechtigungen und serverseitige Speicherung werden separat geprüft, sobald ein echter Chatdienst existiert.
+
+
+## Backend-Befund für echte Nutzer-zu-Nutzer-Nachrichten (17.12.2026)
+
+Die aktuelle \`worker/index.js\` stellt nur den Jarvis-Provider-Präfix \`/api/haldo/jarvis/v1\` bereit. Dessen \`/health\` und \`/chat\`-Routen antworten absichtlich mit \`503 backend_not_configured\`, bis authentifizierte Sitzungen, CSRF-Prüfung, Provider-Policy und sichere Fehlerbehandlung implementiert sind. Dieser Jarvis-Endpunkt ist **kein** HalDo Messenger und wird nicht für Chat-Pro-Nachrichten umfunktioniert.
+
+Auch \`wrangler.jsonc\` bindet derzeit nur statische Assets über \`ASSETS\`; ein Chat-spezifisches D1-/Durable-Object-/Realtime-Backend ist nicht konfiguriert. Für geräteübergreifende Kommunikation ist daher noch ein eigener, authentifizierter Chat-Service erforderlich:
+- geprüfte Kontenidentität und Mitgliedschaft in Einzel-/Gruppengesprächen;
+- persistente Conversation-/Message-Datenbank;
+- kontrollierte Echtzeit-Zustellung und Wiederverbindung;
+- Rate-Limits, Größenlimits, CSRF/Origin-Schutz und serverseitige Berechtigungsprüfung;
+- optional verschlüsselte Dateiablage mit Zugriffskontrolle und Löschpfad.
+
+Bis diese Infrastruktur und Mehrkonto-Tests bestehen, bleibt der Status im Client korrekt **„nur lokal / nicht an andere Nutzer zugestellt“**.
