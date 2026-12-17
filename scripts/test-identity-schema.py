@@ -80,6 +80,10 @@ def main():
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "u1", "superadmin", "active", now, now)
     )
+    expect_integrity_error(
+        db,
+        "DELETE FROM tenant_memberships WHERE tenant_id='t1' AND user_id='u1'"
+    )
 
     db.execute(
         "INSERT INTO users(user_id,email_normalized,display_name,account_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
@@ -89,6 +93,11 @@ def main():
         db,
         "INSERT INTO tenant_memberships(tenant_id,user_id,member_role,membership_status,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
         ("t1", "pending-user", "member", "active", now, now)
+    )
+    expect_integrity_error(
+        db,
+        "INSERT INTO tenants(tenant_id,tenant_type,display_name,owner_user_id,created_at_ms,updated_at_ms) VALUES(?,?,?,?,?,?)",
+        ("t-pending", "personal", "Pending Owner", "pending-user", now, now)
     )
     # Sessions store SHA-256-sized token and CSRF hashes, not bearer values.
     db.execute(
@@ -484,6 +493,15 @@ def main():
            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         ("use2", "t1", "u1", "chat-pro", "openai", "chat", "req-1", 10, 20, 100, "USD", "succeeded", now)
     )
+
+    db.execute(
+        "UPDATE users SET account_status='suspended',updated_at_ms=? WHERE user_id='u1'",
+        (now + 5,)
+    )
+    revoked_session = db.execute(
+        "SELECT revoked_at_ms FROM sessions WHERE session_id='s1'"
+    ).fetchone()
+    assert revoked_session == (now + 5,), "Suspending a user must revoke active sessions."
 
     foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
     assert not foreign_key_errors, "Foreign-key violations: " + repr(foreign_key_errors)
