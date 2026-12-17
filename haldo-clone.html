@@ -697,18 +697,35 @@ textarea{min-height:60px;resize:vertical}
   }
 
   function renderQuick() {
-    var b = document.getElementById("quickBar"); b.innerHTML = "";
+    var b = document.getElementById("quickBar");
+    b.textContent = "";
     S.quickReplies.forEach(function(q) {
+      var quickText = String(q || "").slice(0, 120);
       var btn = document.createElement("button");
-      btn.textContent = "💬 " + q;
-      btn.addEventListener("click", function() { handleMsg(q); });
+      btn.textContent = "💬 " + quickText;
+      btn.addEventListener("click", function() { handleMsg(quickText); });
       b.appendChild(btn);
     });
-    var l = document.getElementById("quickList"); l.innerHTML = "";
+    var l = document.getElementById("quickList");
+    l.textContent = "";
     S.quickReplies.forEach(function(q, i) {
-      var d = document.createElement("div"); d.className = "vp";
-      d.innerHTML = '<div class="name">' + q + '</div><div class="acts"><button class="del">✕</button></div>';
-      d.querySelector(".del").addEventListener("click", function() { S.quickReplies.splice(i, 1); save(); renderQuick(); });
+      var quickText = String(q || "").slice(0, 120);
+      var d = document.createElement("div");
+      d.className = "vp";
+      var name = document.createElement("div");
+      name.className = "name";
+      name.textContent = String(q);
+      var actions = document.createElement("div");
+      actions.className = "acts";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del";
+      del.textContent = "✕";
+      del.setAttribute("aria-label", "Schnellantwort löschen");
+      del.addEventListener("click", function() { S.quickReplies.splice(i, 1); save(); renderQuick(); });
+      actions.appendChild(del);
+      d.appendChild(name);
+      d.appendChild(actions);
       l.appendChild(d);
     });
   }
