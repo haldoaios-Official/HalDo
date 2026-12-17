@@ -180,12 +180,21 @@ Die aktuelle Anbieter-Dokumentation beschreibt:
 Quelle: https://www.kurdishtts.com/docs/api  
 Deutsche API-Dokumentation: https://www.kurdishtts.com/de/docs/api
 
-**HalDo-Prüfpflicht:** Erst echte Audio-/Transkriptionsproben für alle drei Dialekte, Schriftsysteme, Mikrofon-/Gerätekonfigurationen, Fehlerzustände und Anbieter-/Datenschutzbedingungen testen. 100 STT-Upload-Sprachen bedeuten nicht 100 Live-Sprachen. Gorani/Hawrami und Latein werden nicht als unterstützt ausgewiesen, solange es dafür keinen eigenen Nachweis gibt.
+Die API weist getrennte TTS- und STT-Schlüssel aus. Für TTS akzeptiert sie eingebaute `speaker_id`-Werte oder eigene `clone_`-IDs; die API-Nutzung eigener Clone-Speaker erfordert laut Dokumentation einen bezahlten Tarif. Für direkte STT-Uploads nennt die Dokumentation ein Limit unter 4 MB pro Datei. Live-STT wird über eine kurzlebige WebSocket-Verbindung gestartet; der Ticket-Endpunkt ist nur für Sorani, Kurmanji und Badini ausgewiesen. Diese Einschränkungen müssen im Provider-Adapter getrennt dargestellt werden.
+
+**HalDo-Prüfpflicht:** Erst echte Audio-/Transkriptionsproben für alle drei Dialekte und Schriftsysteme, Mikrofon-/Gerätekonfigurationen, 4-MB-Uploadgrenze, Job-/WebSocket-Abbruch, Fehlerzustände und Anbieter-/Datenschutzbedingungen testen. 100 STT-Upload-Sprachen bedeuten nicht 100 Live-Sprachen. Gorani/Hawrami wird in dieser API-Sprachliste nicht als eigenständiger Dialekt genannt; keine Unterstützung oder Stimmqualität dafür behaupten, solange es keinen eigenen Nachweis gibt.
 
 ### Allgemeine TTS / persönliche Stimme: ElevenLabs-Kandidat
-Der Anbieter nennt für Eleven v4 und v4 Turbo mehr als 90 Sprachen, eine große Voice Library und Instant-Voice-Cloning-Funktionen. Das ist ein Anbieterclaim und kein HalDo-Qualitätsnachweis. Ein Stimmprofil muss beim Anbieter nach den jeweils geltenden Verifizierungs-/Einwilligungsregeln angelegt werden; HalDo muss den Nutzerbesitz und die Nutzungserlaubnis prüfen. Eine Sprechstimme ist weder eine Live-Stimme noch automatisch eine Gesangsstimme.
+Der Anbieter nennt für Eleven v4 und v4 Turbo mehr als 90 Sprachen. Diese TTS-Sprachzahl darf nicht als Nachweis für dieselbe Voice-Cloning-Abdeckung ausgegeben werden:
+- Instant Voice Cloning verlangt eine Bestätigung, dass der Nutzer das Recht und die Einwilligung zum Klonen besitzt; der Anbieter empfiehlt ungefähr 1–2 Minuten sauberes, konsistentes Audio.
+- Instant Voice Cloning kann bei ungewöhnlichen Stimmen/Akzenten schwächer sein. Die Clone-Ausgabe hängt von der Sprachabdeckung des gewählten Modells ab.
+- Die offizielle Professional-Voice-Cloning-Sprachenliste schließt Sorani Kurdish (ckb) derzeit ausdrücklich aus. Für HalDo bedeutet das: keinen Sorani-PVC versprechen; eine alternative Sorani-Stimme/Anbieterstrecke separat testen.
+- Ein Sprech-Voice-Clone ist kein Nachweis für Musikgesang, Echtzeit-Konversation oder Lippensynchronisation.
 
-Quelle: https://elevenlabs.io/text-to-speech-api
+Quellen:
+- https://elevenlabs.io/text-to-speech-api
+- https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning
+- https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning/instant-voice-cloning
 
 ### Musik: ACE-Step 1.5 als selbst gehosteter Modellkandidat
 Die offizielle REST-API-Dokumentation beschreibt einen asynchronen Task-Ablauf: Task übermitteln, Status über eine Task-ID abfragen, anschließend das erzeugte Audio abrufen. API-Key-Authentifizierung ist optional, abhängig von der eigenen Deploymentkonfiguration. Das ist kein automatisch bereitgestellter HalDo-Cloud-Dienst und kein Beweis, dass jede Zielsprache oder persönliche Stimme funktioniert.
