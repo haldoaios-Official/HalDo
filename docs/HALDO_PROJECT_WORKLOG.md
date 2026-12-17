@@ -108,3 +108,17 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Beide Regexe wurden auf echte Unicode-Mark-Erkennung (`[\u0300-\u036f]`) und echte Whitespace-Tokenisierung (`\s+`) korrigiert.
 - Ein isolierter Node-Smoke-Test mit „Was bedeutet Xwedê?“ liefert jetzt den Xwedê-Artikel und die Erklärung mit Quellen. Der Browser-Test prüft zusätzlich die unakzentierte Eingabe „Was bedeutet Xwede?“ als gleichwertigen Suchweg.
 - Vollständige Chromium-Abnahme steht noch aus; die korrigierten Läufe müssen den öffentlichen Direktaufruf und die gerenderte Frageantwort bestehen.
+
+## 2026-12-17 – API & Provider Center und Multi-User-Plattform
+
+### Tatsächlich vorgenommene Änderungen im Arbeitsbranch
+- HalDo.ApiKeys in index.html zeigt einen Provider-/Capability-Katalog statt unverschlüsselter Eingabefelder und Klartext-Export.
+- Der Dialog meldet klar, dass Login, serverseitige Session und Provider-Vault noch fehlen. Er zeigt Backendstatus aus dem bestehenden same-origin Clientvertrag, behauptet aber keine Verbindung.
+- Bereits vorhandene Legacy-Key-Einträge werden nur dem Providernamen nach angezeigt. Die geheimen Werte werden nicht offengelegt; lokales Entfernen erfordert eine Bestätigung und erklärt ausdrücklich, dass Anbieter-Schlüssel separat widerrufen werden müssen.
+- scripts/test-native-media-studios-main-shell.mjs prüft das Fehlen von Provider-Eingaben/Save-/Export, das fail-closed Backend, Legacy-Key-Hinweis und bestätigte Löschung.
+- Der ausführliche Plattformvertrag wurde in docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md angelegt.
+
+### Noch nicht umgesetzt
+- Kein produktiver Login, Registrierung, Session-/CSRF-Aussteller, MFA, Recovery oder Tenant-Isolation.
+- Kein serverseitiger BYOK- oder Betreiber-Secret-Vault, kein internes API-Token-Issuing, Usage/Billing und keine private Medien-Cloud.
+- Kein Produktionsdeploy. Der Arbeitsbranch muss alle Browser-/Inventar-/Worker-CI-Prüfungen bestehen und als Draft geprüft bleiben.
