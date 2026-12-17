@@ -801,7 +801,7 @@
       "type": "Markdown",
       "area": "Projektplanung und Dokumentation",
       "status": "documentation",
-      "size": 28275
+      "size": 30900
     },
     {
       "path": "docs/HALDO_CORE_APPS_GAP_ANALYSIS.md",
@@ -1151,7 +1151,7 @@
       "type": "HTML",
       "area": "Eigenständige App-Einstiege",
       "status": "standalone-entry",
-      "size": 50419
+      "size": 47087
     },
     {
       "path": "haldo-face.jpg",
@@ -6366,14 +6366,14 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 9812
+      "size": 12094
     },
     {
       "path": "scripts/test-clone-cloud-safety.mjs",
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 2634
+      "size": 4316
     },
     {
       "path": "scripts/test-cloudflare-worker.mjs",
