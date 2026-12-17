@@ -929,6 +929,46 @@ try{
   await page.evaluate(id=>window.HalDo.Win.close(id),reverseEmojiWindowId);
   pass('Emoji Pro Max bewahrt auch die umgekehrte Reihenfolge Kaffee → Laufen → Umarmen im Bedienfeld.');
 
+  // The native share prompt must be invoked directly in the user's click gesture.
+  // Sticker-image creation stays a separate export action so an async canvas build
+  // cannot consume transient user activation before navigator.share().
+  const shareProbeRootId=await page.evaluate(()=>window.HalDo.EmojiPro.open());
+  const shareProbe=page.locator('#'+shareProbeRootId);
+  await shareProbe.waitFor({state:'visible',timeout:10000});
+  await page.evaluate(()=>{
+    window.__haldoShareProbe={calls:0,fetches:0,payload:null};
+    window.__haldoShareProbeOriginalFetch=window.fetch;
+    window.fetch=function(){
+      window.__haldoShareProbe.fetches++;
+      return window.__haldoShareProbeOriginalFetch.apply(this,arguments);
+    };
+    Object.defineProperty(navigator,'share',{
+      configurable:true,
+      value:function(payload){
+        window.__haldoShareProbe.calls++;
+        window.__haldoShareProbe.payload=payload;
+        return Promise.resolve();
+      }
+    });
+  });
+  await shareProbe.locator('[data-action="share"]').click();
+  await shareProbe.locator('[data-status]').filter({hasText:'PNG-Sticker kannst du separat exportieren'}).waitFor();
+  const nativeShareProbe=await page.evaluate(()=>{
+    const result=window.__haldoShareProbe;
+    window.fetch=window.__haldoShareProbeOriginalFetch;
+    delete window.__haldoShareProbeOriginalFetch;
+    delete window.__haldoShareProbe;
+    delete navigator.share;
+    return result;
+  });
+  assert.equal(nativeShareProbe.calls,1,'The native share chooser must be called exactly once from the button gesture.');
+  assert.equal(nativeShareProbe.fetches,0,'The share action must not await photo/PNG fetching before calling navigator.share.');
+  assert.ok(nativeShareProbe.payload&&nativeShareProbe.payload.text,'The native share action must contain the selected scene description.');
+  assert.equal(nativeShareProbe.payload.files,undefined,'PNG export remains a separate explicit action rather than an asynchronous file-share attempt.');
+  const shareProbeWindowId=await shareProbe.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
+  await page.evaluate(id=>window.HalDo.Win.close(id),shareProbeWindowId);
+  pass('Das native Teilen-Menü wird direkt im Klick geöffnet; PNG bleibt ein separater Sticker-Export.');
+
   const emojiWindowId=await emojiStudio.evaluate(node=>node.closest('.window, .win-pro, .window-pro')?.id||'');
   assert.ok(emojiWindowId,'Emoji Pro Max must be hosted in its own HalDo window.');
   await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
