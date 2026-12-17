@@ -759,7 +759,7 @@
       "type": "JSON",
       "area": "Repository und Konfiguration",
       "status": "repository-source",
-      "size": 69823
+      "size": 69847
     },
     {
       "path": "app-manager.js",
@@ -1270,7 +1270,7 @@
       "type": "Markdown",
       "area": "Dokumentation und Architektur",
       "status": "documentation",
-      "size": 66152
+      "size": 67889
     },
     {
       "path": "docs/HALDO_APP_INVENTORY_AUDIT.md",
