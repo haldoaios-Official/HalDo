@@ -146,7 +146,7 @@ def main():
            connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
            credential_kind,connection_status,secret_algorithm,encrypted_secret,
            wrapped_data_key,nonce,key_version,created_at_ms,last_tested_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         ("pc1", "t1", "u1", "consent-provider-speech", "elevenlabs", "speech", "byok", "verified", "AES-256-GCM",
          b"ciphertext-with-tag", b"wrapped-data-key", b"123456789012", "kek-v1", now, now)
     )
