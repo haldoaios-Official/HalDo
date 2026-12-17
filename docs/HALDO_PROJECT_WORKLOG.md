@@ -161,3 +161,10 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - **Keine Freigabehoch stufung:** 0 vollständig akzeptierte Apps, 8 mit begrenzten Teilnachweisen, 88 Apps mit offenen individuellen Abnahmepunkten. Alle neun individuellen Release-Gates bleiben offen.
 - Der PR bleibt Draft; 157 Commits ahead / 0 behind, ungemergt. Der veröffentlichte Main-Stand bleibt unverändert. Chat-Server, produktive KI-Lyrics-/Text-to-Music- und KI-Bildprovider sind weiterhin nicht angeschlossen.
 - Nächste Arbeit: Die neun app-spezifischen Release-Gates einzeln mit echter Laufzeit-, Datenlebenszyklus-, Sicherheits-, Barrierefreiheits-, Mobil-/Offline- und fachlicher Evidenz schließen. Keine Versionsnummer, Registry-Kachel oder erfolgreiche CI-Suite ersetzt diese Nachweise.
+
+
+### App-Acceptance-Teilnachweise für Chat Pro und Emoji Pro Max – 17.12.2026
+- Die Experience-System-Suite auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` bestand mit **14/14** Prüfungen ([Run #50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383)). Der Test enthält eigene Prüffälle für Chat-Mehrfenster, lokale Zustellung/Consent-Grenzen, Sticker-Übergabe sowie Emoji-Szenen mit zwei persönlichen Porträts, Handlungsreihenfolge, Gedankenblase und portablen SVG-/PNG-Daten.
+- `app-acceptance-evidence.json` führt `chat-pro` und `emoji-pro` deshalb zusätzlich als `partial` mit dem konkreten Suite-Commit und Run-Link. Die bestehenden neun offenen Gates werden für beide IDs unverändert übernommen.
+- PR-Kandidaten-Abnahme aktualisiert: 0 vollständig freigegeben, 10 teilweise browsergeprüft, 86 Apps mit offenen individuellen Abnahmepunkten. Main-Snapshot bleibt unverändert bei 95 Apps / 8 teilweise / 87 offen.
+- Chat Pro bleibt ohne produktiven Server, Konten-/Mehrbenutzerbetrieb, Ende-zu-Ende-/lokale Verschlüsselung und Dateiübertragung. Emoji Pro bleibt ohne KI-Bildprovider; Szenen werden lokal regelbasiert gebaut, und der aktuelle lokale Szenenspeicher ist unverschlüsselt. Diese Grenzen sind ausdrücklich Teil der Teilnachweis-Notiz.
