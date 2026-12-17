@@ -459,3 +459,14 @@ Geprüfter PR-Head: `9bf580aa447b808d1fee798a283c5efd82ad1efe`. Alle **19/19 Git
 | Aktive Storage-Caller | 9/9 |
 
 **Produktfreigabe bleibt davon getrennt:** 0 Apps sind vollständig akzeptiert, 8 besitzen begrenzte browsergeprüfte Teilnachweise, und 88 Apps haben weiterhin individuelle Abnahmepunkte offen. Alle neun Release-Gates bleiben offen. Die 96 Registry-Apps / 135 A–Z-Zuordnungen sind Kandidatenwerte dieses PR-Branches; `main` bleibt bis zu einem späteren Merge bei 95 Registry-Apps / 134 Zuordnungen. Die CI-Ergebnisse veröffentlichen den PR nicht auf GitHub Pages und verbinden keine produktiven KI-/Chat-Provider.
+
+
+## PR #289 – zusätzliche Teilnachweise für Chat Pro und Emoji Pro Max (17.12.2026)
+
+Die erfolgreiche Experience-System-Suite [Run #50024044383](https://github.com/haldoaios-Official/HalDo/actions/runs/50024044383) auf Code-Test-Commit `9bf580aa447b808d1fee798a283c5efd82ad1efe` enthält app-spezifische Prüffälle für Chat Pro und Emoji Pro Max. Beide IDs sind deshalb im PR-Kandidaten zusätzlich als `partial` erfasst. Der Suite-Gesamtlauf bestand **14/14** Prüfungen.
+
+- **Chat Pro:** getrennte gleichzeitige Chatfenster, Desktop-Drei-Zonen-Ansicht, lokale Nachrichten ohne falsche Serverzustellung, standardmäßig deaktivierte KI-Freigabe, deaktivierter Datei-Platzhalter und Sticker-Übergabe in das richtige Chatfenster.
+- **Emoji Pro Max:** zwei ausgewählte persönliche Porträts, natürlichsprachlich beschriebene und geordnete lokale Szenen, Gedankenblase, portable SVG-Einbettung beider Porträts, echter PNG-Blob und lokale Übergabe als Chatnachricht.
+- **Nicht nachgewiesen:** produktiver Chat-Server, Konten/Mehrbenutzerbetrieb, Ende-zu-Ende- oder lokale Verschlüsselung, Dateiübertragung, KI-Bildprovider, private Foto-Uploadpipeline und vollständige Mobil-/Barrierefreiheits-/Datenlebenszyklusabnahme.
+
+Damit ändert sich ausschließlich der **PR-Kandidaten-Abnahmestand** auf **0 vollständig freigegeben, 10 teilweise browsergeprüft und 86 Apps mit offenen individuellen Abnahmepunkten** (96 Registry-Apps). Alle neun Release-Gates bleiben für Chat Pro und Emoji Pro Max ausdrücklich offen. Der Main-Snapshot bleibt bis zu einem späteren Merge bei 95 Registry-Apps / 8 Teilnachweisen / 87 offenen Apps.
