@@ -143,9 +143,9 @@ def main():
         db,
         """INSERT INTO provider_connections(
            connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
-           credential_kind,connection_status,created_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?)""",
-        ("pc2", "t1", "u1", "consent-provider-openai-chat", "openai", "chat", "byok", "verified", now)
+           credential_kind,connection_status,created_at_ms,last_tested_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+        ("pc2", "t1", "u1", "consent-provider-openai-chat", "openai", "chat", "byok", "verified", now, now)
     )
 
 
@@ -173,9 +173,9 @@ def main():
         db,
         """INSERT INTO provider_connections(
            connection_id,tenant_id,created_by_user_id,consent_id,provider_id,capability_id,
-           credential_kind,connection_status,encrypted_secret,operator_secret_ref,created_at_ms
-           ) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-        ("pc4", "t1", "u1", "consent-provider-tts", "elevenlabs", "tts", "operator_secret", "verified", b"plaintext", "HALDO_ELEVENLABS_KEY", now)
+           credential_kind,connection_status,encrypted_secret,operator_secret_ref,created_at_ms,last_tested_at_ms
+           ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+        ("pc4", "t1", "u1", "consent-provider-tts", "elevenlabs", "tts", "operator_secret", "verified", b"plaintext", "HALDO_ELEVENLABS_KEY", now, now)
     )
 
     # Internal HalDo API tokens store only a fixed-size hash, never the token value.
