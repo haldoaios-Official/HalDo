@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS auth_challenges (
   expires_at_ms INTEGER NOT NULL,
   consumed_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
-  CHECK(expires_at_ms > created_at_ms)
+  CHECK(expires_at_ms > created_at_ms),
+  CHECK(consumed_at_ms IS NULL OR consumed_at_ms >= created_at_ms)
 );
 CREATE INDEX IF NOT EXISTS idx_auth_challenges_user_purpose
   ON auth_challenges(user_id, purpose, expires_at_ms);
@@ -86,6 +87,85 @@ CREATE TABLE IF NOT EXISTS tenant_memberships (
 );
 CREATE INDEX IF NOT EXISTS idx_memberships_user_status
   ON tenant_memberships(user_id, membership_status, tenant_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tenant_memberships_single_owner
+  ON tenant_memberships(tenant_id) WHERE member_role = 'owner';
+
+-- A tenant can only be created by an active account. Its owner membership is
+-- created atomically, so tenant ownership cannot be left without a role row.
+CREATE TRIGGER IF NOT EXISTS trg_tenants_owner_must_be_active
+BEFORE INSERT ON tenants
+FOR EACH ROW
+WHEN NOT EXISTS (
+  SELECT 1 FROM users
+  WHERE user_id = NEW.owner_user_id AND account_status = 'active'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'tenant_owner_must_be_active');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_tenants_create_owner_membership
+AFTER INSERT ON tenants
+FOR EACH ROW
+BEGIN
+  INSERT INTO tenant_memberships(
+    tenant_id, user_id, member_role, membership_status,
+    invited_by_user_id, created_at_ms, updated_at_ms
+  ) VALUES (
+    NEW.tenant_id, NEW.owner_user_id, 'owner', 'active',
+    NULL, NEW.created_at_ms, NEW.updated_at_ms
+  );
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_tenant_owner_immutable
+BEFORE UPDATE OF owner_user_id ON tenants
+FOR EACH ROW
+WHEN NEW.owner_user_id <> OLD.owner_user_id
+BEGIN
+  SELECT RAISE(ABORT, 'tenant_owner_transfer_requires_reviewed_flow');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_membership_owner_must_match_tenant
+BEFORE INSERT ON tenant_memberships
+FOR EACH ROW
+WHEN NEW.member_role = 'owner'
+ AND NEW.user_id <> (SELECT owner_user_id FROM tenants WHERE tenant_id = NEW.tenant_id)
+BEGIN
+  SELECT RAISE(ABORT, 'tenant_owner_membership_mismatch');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_owner_membership_cannot_be_demoted
+BEFORE UPDATE OF tenant_id, user_id, member_role, membership_status ON tenant_memberships
+FOR EACH ROW
+WHEN OLD.member_role = 'owner'
+ AND (
+   NEW.tenant_id <> OLD.tenant_id
+   OR NEW.user_id <> OLD.user_id
+   OR NEW.member_role <> 'owner'
+   OR NEW.membership_status <> 'active'
+ )
+BEGIN
+  SELECT RAISE(ABORT, 'tenant_owner_membership_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_owner_membership_cannot_be_deleted
+BEFORE DELETE ON tenant_memberships
+FOR EACH ROW
+WHEN OLD.member_role = 'owner'
+BEGIN
+  SELECT RAISE(ABORT, 'tenant_owner_membership_cannot_be_deleted');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_active_membership_requires_active_account
+BEFORE INSERT ON tenant_memberships
+FOR EACH ROW
+WHEN NEW.membership_status = 'active'
+ AND NOT EXISTS (
+   SELECT 1 FROM users
+   WHERE user_id = NEW.user_id AND account_status = 'active'
+ )
+BEGIN
+  SELECT RAISE(ABORT, 'active_membership_requires_active_user');
+END;
 
 CREATE TABLE IF NOT EXISTS sessions (
   session_id TEXT PRIMARY KEY NOT NULL,
@@ -103,6 +183,27 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_user_active
   ON sessions(user_id, revoked_at_ms, expires_at_ms);
 
+CREATE TRIGGER IF NOT EXISTS trg_sessions_require_active_user
+BEFORE INSERT ON sessions
+FOR EACH ROW
+WHEN NOT EXISTS (
+  SELECT 1 FROM users
+  WHERE user_id = NEW.user_id AND account_status = 'active'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'session_requires_active_user');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_account_suspension_revokes_sessions
+AFTER UPDATE OF account_status ON users
+FOR EACH ROW
+WHEN NEW.account_status <> 'active' AND OLD.account_status = 'active'
+BEGIN
+  UPDATE sessions
+  SET revoked_at_ms = COALESCE(revoked_at_ms, NEW.updated_at_ms)
+  WHERE user_id = NEW.user_id AND revoked_at_ms IS NULL;
+END;
+
 CREATE TABLE IF NOT EXISTS consents (
   consent_id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
@@ -115,7 +216,10 @@ CREATE TABLE IF NOT EXISTS consents (
   granted_at_ms INTEGER NOT NULL,
   revoked_at_ms INTEGER,
   created_at_ms INTEGER NOT NULL,
-  UNIQUE (consent_id, user_id, tenant_id)
+  UNIQUE (consent_id, user_id, tenant_id),
+  FOREIGN KEY (tenant_id, user_id)
+    REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
+  CHECK(revoked_at_ms IS NULL OR revoked_at_ms >= granted_at_ms)
 );
 CREATE INDEX IF NOT EXISTS idx_consents_user_provider
   ON consents(user_id, provider_id, capability_id, revoked_at_ms);
@@ -144,6 +248,7 @@ CREATE TABLE IF NOT EXISTS provider_connections (
   FOREIGN KEY (tenant_id, created_by_user_id)
     REFERENCES tenant_memberships(tenant_id, user_id) ON DELETE RESTRICT,
   UNIQUE (connection_id, tenant_id, created_by_user_id),
+  CHECK(connection_status <> 'verified' OR last_tested_at_ms IS NOT NULL),
   CHECK(
     (credential_kind = 'byok'
       AND secret_algorithm = 'AES-256-GCM'
@@ -266,6 +371,72 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_identity_profiles_one_default
   ON identity_profiles(tenant_id, owner_user_id)
   WHERE is_default = 1 AND revoked_at_ms IS NULL AND profile_status = 'active';
 
+-- A profile must be backed by an unrevoked, purpose-specific consent belonging
+-- to the same user and tenant. Sharing requires a separate sharing consent.
+CREATE TRIGGER IF NOT EXISTS trg_identity_profile_consent_insert
+BEFORE INSERT ON identity_profiles
+FOR EACH ROW
+WHEN NEW.profile_status <> 'revoked' AND (
+  NOT EXISTS (
+    SELECT 1 FROM consents
+    WHERE consent_id = NEW.consent_id
+      AND user_id = NEW.owner_user_id
+      AND tenant_id = NEW.tenant_id
+      AND capability_id = 'identity.visual'
+      AND purpose = 'identity-profile'
+      AND revoked_at_ms IS NULL
+      AND granted_at_ms <= NEW.created_at_ms
+  )
+  OR (
+    NEW.visibility = 'shared'
+    AND NOT EXISTS (
+      SELECT 1 FROM consents
+      WHERE consent_id = NEW.share_consent_id
+        AND user_id = NEW.owner_user_id
+        AND tenant_id = NEW.tenant_id
+        AND capability_id = 'identity.visual.share'
+        AND purpose = 'identity-profile-sharing'
+        AND revoked_at_ms IS NULL
+        AND granted_at_ms <= NEW.created_at_ms
+    )
+  )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'identity_profile_consent_required');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_identity_profile_consent_update
+BEFORE UPDATE OF tenant_id, owner_user_id, consent_id, share_consent_id, visibility, profile_status ON identity_profiles
+FOR EACH ROW
+WHEN NEW.profile_status <> 'revoked' AND (
+  NOT EXISTS (
+    SELECT 1 FROM consents
+    WHERE consent_id = NEW.consent_id
+      AND user_id = NEW.owner_user_id
+      AND tenant_id = NEW.tenant_id
+      AND capability_id = 'identity.visual'
+      AND purpose = 'identity-profile'
+      AND revoked_at_ms IS NULL
+      AND granted_at_ms <= NEW.created_at_ms
+  )
+  OR (
+    NEW.visibility = 'shared'
+    AND NOT EXISTS (
+      SELECT 1 FROM consents
+      WHERE consent_id = NEW.share_consent_id
+        AND user_id = NEW.owner_user_id
+        AND tenant_id = NEW.tenant_id
+        AND capability_id = 'identity.visual.share'
+        AND purpose = 'identity-profile-sharing'
+        AND revoked_at_ms IS NULL
+        AND granted_at_ms <= NEW.created_at_ms
+    )
+  )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'identity_profile_consent_required');
+END;
+
 -- Personal speech/singing/dubbing profiles are separate capabilities.
 -- Provider voice references are opaque IDs, never API keys or bearer tokens.
 CREATE TABLE IF NOT EXISTS voice_profiles (
@@ -316,7 +487,10 @@ CREATE TABLE IF NOT EXISTS voice_profiles (
     (verification_evidence_media_id IS NOT NULL AND verification_evidence_media_kind = 'audio_sample')
   ),
   CHECK(
-    (verification_status = 'verified' AND verification_method IS NOT NULL AND verified_at_ms IS NOT NULL)
+    (verification_status = 'verified'
+      AND verification_method IS NOT NULL
+      AND verified_at_ms IS NOT NULL
+      AND (verification_method <> 'challenge_phrase' OR verification_evidence_media_id IS NOT NULL))
     OR
     (verification_status <> 'verified' AND verified_at_ms IS NULL)
   ),
@@ -331,6 +505,97 @@ CREATE INDEX IF NOT EXISTS idx_voice_profiles_owner
 CREATE UNIQUE INDEX IF NOT EXISTS idx_voice_profiles_one_default_per_mode
   ON voice_profiles(tenant_id, owner_user_id, voice_mode)
   WHERE is_default = 1 AND revoked_at_ms IS NULL AND profile_status = 'active';
+
+CREATE TRIGGER IF NOT EXISTS trg_voice_profile_consent_insert
+BEFORE INSERT ON voice_profiles
+FOR EACH ROW
+WHEN NEW.profile_status <> 'revoked' AND (
+  NOT EXISTS (
+    SELECT 1 FROM consents
+    WHERE consent_id = NEW.consent_id
+      AND user_id = NEW.owner_user_id
+      AND tenant_id = NEW.tenant_id
+      AND capability_id = 'voice.clone'
+      AND purpose = 'voice-profile-creation'
+      AND revoked_at_ms IS NULL
+      AND granted_at_ms <= NEW.created_at_ms
+  )
+  OR (
+    NEW.visibility = 'shared'
+    AND NOT EXISTS (
+      SELECT 1 FROM consents
+      WHERE consent_id = NEW.share_consent_id
+        AND user_id = NEW.owner_user_id
+        AND tenant_id = NEW.tenant_id
+        AND capability_id = 'voice.clone.share'
+        AND purpose = 'voice-profile-sharing'
+        AND revoked_at_ms IS NULL
+        AND granted_at_ms <= NEW.created_at_ms
+    )
+  )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'voice_profile_consent_required');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_voice_profile_consent_update
+BEFORE UPDATE OF tenant_id, owner_user_id, consent_id, share_consent_id, visibility, profile_status ON voice_profiles
+FOR EACH ROW
+WHEN NEW.profile_status <> 'revoked' AND (
+  NOT EXISTS (
+    SELECT 1 FROM consents
+    WHERE consent_id = NEW.consent_id
+      AND user_id = NEW.owner_user_id
+      AND tenant_id = NEW.tenant_id
+      AND capability_id = 'voice.clone'
+      AND purpose = 'voice-profile-creation'
+      AND revoked_at_ms IS NULL
+      AND granted_at_ms <= NEW.created_at_ms
+  )
+  OR (
+    NEW.visibility = 'shared'
+    AND NOT EXISTS (
+      SELECT 1 FROM consents
+      WHERE consent_id = NEW.share_consent_id
+        AND user_id = NEW.owner_user_id
+        AND tenant_id = NEW.tenant_id
+        AND capability_id = 'voice.clone.share'
+        AND purpose = 'voice-profile-sharing'
+        AND revoked_at_ms IS NULL
+        AND granted_at_ms <= NEW.created_at_ms
+    )
+  )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'voice_profile_consent_required');
+END;
+
+-- Revoking source consent disables the corresponding profile; revoking only
+-- sharing consent returns it to private instead of deleting the profile.
+CREATE TRIGGER IF NOT EXISTS trg_consent_revocation_updates_profiles
+AFTER UPDATE OF revoked_at_ms ON consents
+FOR EACH ROW
+WHEN OLD.revoked_at_ms IS NULL AND NEW.revoked_at_ms IS NOT NULL
+BEGIN
+  UPDATE identity_profiles
+    SET profile_status = 'revoked', revoked_at_ms = NEW.revoked_at_ms,
+        visibility = 'private', share_consent_id = NULL, is_default = 0,
+        updated_at_ms = NEW.revoked_at_ms
+    WHERE consent_id = NEW.consent_id AND profile_status <> 'revoked';
+  UPDATE voice_profiles
+    SET profile_status = 'revoked', revoked_at_ms = NEW.revoked_at_ms,
+        visibility = 'private', share_consent_id = NULL, is_default = 0,
+        updated_at_ms = NEW.revoked_at_ms
+    WHERE consent_id = NEW.consent_id AND profile_status <> 'revoked';
+  UPDATE identity_profiles
+    SET visibility = 'private', share_consent_id = NULL,
+        updated_at_ms = NEW.revoked_at_ms
+    WHERE share_consent_id = NEW.consent_id AND profile_status <> 'revoked';
+  UPDATE voice_profiles
+    SET visibility = 'private', share_consent_id = NULL,
+        updated_at_ms = NEW.revoked_at_ms
+    WHERE share_consent_id = NEW.consent_id AND profile_status <> 'revoked';
+END;
 
 CREATE TABLE IF NOT EXISTS usage_ledger (
   usage_id TEXT PRIMARY KEY NOT NULL,
