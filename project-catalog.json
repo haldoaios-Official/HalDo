@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "2a9fc90ad8b0d5a2b2b39836625caf45e6e349de",
+    "commit": "f1b9e4c587e439e84b0830f22794b9ec5e5abd20",
     "ref": "main"
   },
   "fileCount": 1008,
@@ -346,7 +346,7 @@
       "type": "JavaScript",
       "area": "HalDo-App-Module",
       "status": "loaded-in-shell",
-      "size": 36855
+      "size": 37240
     },
     {
       "path": "HalDo/apps/ezidi/README.md",
@@ -458,7 +458,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 108562
+      "size": 108436
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -6443,7 +6443,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 76685
+      "size": 78156
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6590,7 +6590,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 40819
+      "size": 41178
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
