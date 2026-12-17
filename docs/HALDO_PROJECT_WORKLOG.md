@@ -173,3 +173,14 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - BYOK- und Betreiber-Secret-Testfixtures enthalten jeweils gültige, explizite Provider-Consents. Negativtests prüfen falsche Consents, fehlende Verschlüsselungsfelder und Widerruf.
 - Statusgrenze bleibt unverändert: nur Schema-/SQLite-/lokale D1-Migrationsprüfung; keine produktive Auth-, Consent-UI-, D1- oder Providerlaufzeit.
 
+### E-Mail-Verifizierung vor Aktivierung – 17.12.2026
+- Die Users-Tabelle erlaubt `account_status='active'` nur mit einem gesetzten `email_verified_at_ms`.
+- Neue Negativtests decken direkte Anlage und Statusänderung eines unbestätigten Kontos auf `active` ab.
+- Die E-Mail-Challenge-/Versand-/Rate-Limit-/Recovery-Laufzeit bleibt offen und gehört in den späteren Worker-Auth-Service.
+
+### Aktualisierte Identity-Schema-Nachweise – 17.12.2026
+- Provider-Verbindungen sind an eine passende Consent-ID derselben User-/Tenant-/Provider-/Capability-Kombination gebunden.
+- Ein falscher Consent oder fehlende BYOK-Verschlüsselungsfelder werden abgelehnt; Consent-Widerruf markiert Provider-Connectors irreversibel als `revoked`.
+- Der Schema-Test enthält nun zusätzlich Fälle für E-Mail-Verifizierung, Provider-Consent und Verbindungswiderruf.
+- Statusgrenze: noch keine produktive Auth-/Consent-/Provider-API, keine D1-Bindung und kein Deployment.
+
