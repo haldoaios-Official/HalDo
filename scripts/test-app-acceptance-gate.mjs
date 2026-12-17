@@ -158,6 +158,10 @@ assert.deepEqual(musicEvidence.openGates,gates.map((gate)=>gate.id));
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.fullyAccepted,0);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.partiallyBrowserTested,10);
 assert.equal(manifest.currentPrCandidateVerification.acceptanceSnapshot.appSpecificAcceptanceOpen,86);
+assert.equal(manifest.currentPrCandidateVerification.codeTestedCommit,'25f8497277f5ffabe042b4360d0d5b4978b8cad2');
+assert.equal(manifest.currentPrCandidateVerification.experienceSystemRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50030049869');
+assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsTestCommit,'9f968e95e2a52b7632fd4a1284be0a7a6696eecf');
+assert.equal(manifest.currentPrCandidateVerification.musicStudioLyricsRunUrl,'https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230');
 
 assert.deepEqual(evidence.find((entry) => entry.appId === 'emoji-pro').openGates, gates.map((gate) => gate.id));
 
