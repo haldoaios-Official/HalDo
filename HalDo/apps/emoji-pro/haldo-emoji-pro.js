@@ -467,33 +467,31 @@
         return;
       }
       var shareText = out.summary + '\n' + out.thought + '\n' + out.symbols;
+      if (global.navigator.share) {
+        try {
+          // Call Web Share synchronously in the button gesture; asynchronous PNG
+          // creation beforehand can consume the browser's transient user activation.
+          var shareResult = global.navigator.share({
+            title:'HalDo Emoji Pro Max',
+            text:shareText
+          });
+          await shareResult;
+          paint('Teilen-Menü mit Szenenbeschreibung geöffnet. Den PNG-Sticker kannst du separat exportieren und als Bild teilen.');
+        } catch (error) {
+          if (error && error.name === 'AbortError') paint('Teilen abgebrochen.');
+          else paint('Teilen fehlgeschlagen: '+String(error && error.message || error));
+        }
+        return;
+      }
       try {
-        if (global.navigator.share) {
-          var shareData = { title:'HalDo Emoji Pro Max', text:shareText };
-          var fileShared = false;
-          if (typeof global.navigator.canShare === 'function' && typeof global.File === 'function') {
-            try {
-              var png = await createPngBlob(out);
-              var file = new global.File([png], 'haldo-emoji-'+out.id+'.png', { type:'image/png' });
-              if (global.navigator.canShare({ files:[file] })) {
-                shareData.files = [file];
-                fileShared = true;
-              }
-            } catch (imageError) {
-              // Image sharing is an optional enhancement; the text share remains available.
-            }
-          }
-          await global.navigator.share(shareData);
-          paint(fileShared ? 'PNG-Sticker und Beschreibung über das Teilen-Menü übergeben.' : 'Teilen-Menü mit Szenenbeschreibung geöffnet. PNG-Export ist separat verfügbar.');
-        } else if (global.navigator.clipboard && global.navigator.clipboard.writeText) {
+        if (global.navigator.clipboard && global.navigator.clipboard.writeText) {
           await global.navigator.clipboard.writeText(shareText);
           paint('Emoji-Szenenbeschreibung in die Zwischenablage kopiert.');
         } else {
           paint('Teilen ist in diesem Browser nicht verfügbar. Exportiere die Szene als SVG oder PNG.');
         }
       } catch (error) {
-        if (error && error.name === 'AbortError') paint('Teilen abgebrochen.');
-        else paint('Teilen fehlgeschlagen: '+String(error && error.message || error));
+        paint('Teilen fehlgeschlagen: '+String(error && error.message || error));
       }
     }
     root.addEventListener('input', function (event) {
