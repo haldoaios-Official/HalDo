@@ -372,13 +372,44 @@
       link.href = url; link.download = name; link.click();
       global.setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
     }
-    function exportSvg() {
-      var out = payload(), svg = createSvg(out);
-      download('haldo-emoji-'+out.id+'.svg', new Blob([svg], { type:'image/svg+xml;charset=utf-8' }));
-      paint('SVG-Sticker exportiert.');
+    function blobAsDataUrl(blob) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(String(reader.result || '')); };
+        reader.onerror = function () { reject(reader.error || new Error('Foto konnte nicht eingebettet werden.')); };
+        reader.readAsDataURL(blob);
+      });
+    }
+    async function createPortableSvg(state) {
+      var normalized = normalizeState(state), svg = createSvg(normalized), ids = [normalized.photoA, normalized.photoB];
+      var replacements = {};
+      for (var i = 0; i < ids.length; i++) {
+        var photo = photoAsset(ids[i]);
+        if (!photo || replacements[photo.src]) continue;
+        var response = await fetch(photo.src, { credentials:'same-origin' });
+        if (!response.ok) throw new Error('Dein HalDo-Porträt konnte nicht lokal geladen werden ('+response.status+').');
+        replacements[photo.src] = await blobAsDataUrl(await response.blob());
+      }
+      Object.keys(replacements).forEach(function (src) {
+        svg = svg.split(src).join(replacements[src]);
+      });
+      return svg;
+    }
+    async function exportSvg() {
+      var out = payload();
+      try {
+        var svg = await createPortableSvg(out);
+        download('haldo-emoji-'+out.id+'.svg', new Blob([svg], { type:'image/svg+xml;charset=utf-8' }));
+        paint('SVG-Sticker mit eingebetteten HalDo-Porträts exportiert.');
+      } catch (error) {
+        paint('SVG-Export fehlgeschlagen: '+String(error && error.message || error));
+      }
     }
     async function exportPng() {
-      var out = payload(), svg = createSvg(out), blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
+      var out = payload(), svg, blob;
+      try {
+        svg = await createPortableSvg(out);
+        blob = new Blob([svg], { type:'image/svg+xml;charset=utf-8' });
       var url = URL.createObjectURL(blob), image = new Image();
       try {
         await new Promise(function (resolve, reject) {
@@ -459,7 +490,8 @@
     open:open,
     openForChat:function (callback) { return open({ onSelect:callback }); },
     getScenes:readScenes,
-    createSvg:createSvg
+    createSvg:createSvg,
+    createPortableSvg:createPortableSvg
   };
   H['emoji-pro'] = { open:open };
   if (H.Registry && Array.isArray(H.Registry.featured)) {
