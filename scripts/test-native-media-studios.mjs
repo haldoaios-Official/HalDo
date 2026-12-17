@@ -96,16 +96,47 @@ try {
     'AI audio generation must stay disabled when there is no music backend adapter.');
   assert.match(await musicRoot.locator('#hdms-song-status').textContent(),/kein KI-Audio-Backend verbunden/i);
   await musicRoot.locator('[data-song-field="prompt"]').fill('Ein Lied über Heimat, Liebe und Hoffnung.');
+  await musicRoot.locator('[data-song-field="bpm"]').fill('103');
   await musicRoot.locator('[data-song-field="language"]').selectOption('ku-kmr');
   await musicRoot.locator('[data-song-field="genre"]').selectOption('ezidi');
   await musicRoot.locator('[data-song-instrument="tembur"]').check();
   const savedSongDraft=await page.evaluate(()=>window.__haldoTestStore.get('music_studio_pro_v1').songDraft);
   assert.equal(savedSongDraft.prompt,'Ein Lied über Heimat, Liebe und Hoffnung.');
+  assert.equal(savedSongDraft.bpm,103);
   assert.equal(savedSongDraft.language,'ku-kmr');
   assert.equal(savedSongDraft.genre,'ezidi');
   assert.ok(savedSongDraft.instruments.includes('tembur'));
+  pass('Music Studio: Songidee, Sprache, Genre, Tempo und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
+  await musicRoot.locator('#hdms-song-local').click();
+  await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
+  const localInstrumental=await page.evaluate(()=>{
+    const project=window.__haldoTestStore.get('music_studio_pro_v1');
+    const byId=new Map(project.patterns.map(pattern=>[pattern.id,pattern.name]));
+    return {
+      bpm:project.bpm,
+      bars:project.bars,
+      patternNames:project.patterns.map(pattern=>pattern.name),
+      arrangement:project.arrangement.map(id=>byId.get(id)||null),
+      noteCounts:project.patterns.filter(pattern=>/^Song · /.test(pattern.name)).map(pattern=>(pattern.pianoNotes||[]).length),
+      generatedMode:project.songDraft.lastMode,
+      audioClipCount:project.audioClips.length
+    };
+  });
+  assert.equal(localInstrumental.bpm,103);
+  assert.equal(localInstrumental.bars,8);
+  assert.deepEqual(localInstrumental.patternNames.filter(name=>/^Song · /.test(name)),[
+    'Song · Intro','Song · Strophe','Song · Refrain','Song · Bridge'
+  ]);
+  assert.deepEqual(localInstrumental.arrangement,[
+    'Song · Intro','Song · Strophe','Song · Refrain','Song · Strophe',
+    'Song · Refrain','Song · Bridge','Song · Refrain','Song · Refrain'
+  ]);
+  assert.ok(localInstrumental.noteCounts.length===4&&localInstrumental.noteCounts.every(count=>count>0),
+    'Each local section must contain actual Piano-Roll note data.');
+  assert.equal(localInstrumental.generatedMode,'local-instrumental');
+  assert.equal(localInstrumental.audioClipCount,0,'The local MIDI instrument sketch must not invent a rendered audio file.');
+  pass('Music Studio: Songidee und Lyrics bauen vier echte editierbare Patterns und einen 8-Takt-Entwurf mit Piano-Roll-Noten; es wird kein KI-Audio vorgetäuscht.');
   await musicRoot.locator('[data-tab="sequencer"]').click();
-  pass('Music Studio: Songidee, Sprache, Genre und Instrumente werden als bearbeitbarer Entwurf lokal gespeichert; ohne Backend bleiben KI-Schaltflächen gesperrt.');
   await musicRoot.locator('#hdms-demo').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Groove-Vorlage erstellt'}).waitFor();
   await musicRoot.locator('[data-tab="arrangement"]').click();
