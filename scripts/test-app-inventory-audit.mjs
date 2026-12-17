@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const systemCenter = readFileSync(new URL('../HalDo/apps/system-center/haldo-system-center.js', import.meta.url), 'utf8');
@@ -231,6 +232,28 @@ assert.match(activeAppBrowser, /list\.map\(a\s*=>/,
   'The active AppBrowser must render the full filtered Registry list');
 assert.doesNotMatch(activeAppBrowser, /featured\.slice\(0\s*,\s*20\)/,
   'The active AppBrowser must not retain the old 20-item limit');
+
+// Guard the full HTML shell contract: every local script dependency must exist
+// exactly once, and executable markup must not be appended after </html>.
+assert.match(html, /<\/body>\s*<\/html>\s*$/i,
+  'The main HTML document must close body and html at the true end of the file.');
+
+const htmlScriptSources = [...html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi)]
+  .map((match) => match[2].trim());
+const localScriptSources = htmlScriptSources.filter((source) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(source));
+const normalizedScriptPaths = localScriptSources.map((source) => {
+  const clean = decodeURIComponent(source.split(/[?#]/, 1)[0]).replace(/^\/+/, '').replace(/^\.\//, '');
+  const absolute = path.resolve(process.cwd(), clean);
+  assert.ok(absolute.startsWith(path.resolve(process.cwd()) + path.sep),
+    'Local script URL must remain inside the repository: ' + source);
+  assert.ok(existsSync(absolute), 'Main-shell local script dependency is missing: ' + source);
+  return clean;
+});
+assert.equal(new Set(normalizedScriptPaths).size, normalizedScriptPaths.length,
+  'A local script path must not be loaded more than once by the main shell.');
+
+console.log('Main HTML shell: closing tags are final; ' + normalizedScriptPaths.length +
+  '/' + normalizedScriptPaths.length + ' unique local script dependencies exist.');
 
 console.log('HalDo main registry audit: PASS');
 console.log('Base Registry: ' + baseIds.length + '; dynamic Registry IDs including System Center, Jarvis, Travel Planner and Packing: ' + dynamicIds.length + '; expected unique Registry total: ' + registryIds.length);
