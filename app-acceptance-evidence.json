@@ -655,9 +655,9 @@
             "Die Eingabefelder im Song-Composer besitzen eindeutige IDs.",
             "Die Prüfung ist Teil der 27/27 aktiven Media-Studio-Chromium-Checks."
           ],
-          "lastSuccessfulCommit": "fe1e27f62a9600a650b78454b746a765c0051b12",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50081077027",
-          "note": "1/1 neuer expliziter PASS-Block für die Song-Composer-Feldbeschriftungen. Das ist ein Accessibility-Teilnachweis, keine vollständige DAW-/Screenreader-Freigabe; alle neun Music-Studio-Release-Gates bleiben offen."
+          "lastSuccessfulCommit": "d6ae0538a8f7614017b640d6b2103fb04015603b",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/50105805081",
+          "note": "1/1 expliziter Song-Studio-Accessibility-PASS-Block im Media-Studios-Workflow auf d6ae053; alle acht Songfelder und neun Instrumentauswahlen besitzen eindeutige IDs und zugängliche Beschriftungen. KI-Lyrics und Audio bleiben ohne Backend deaktiviert."
         }
       ],
       "note": "Technischer Teilnachweis, keine vollständige professionelle DAW und keine KI-Musikfreigabe. Offen bleiben insbesondere MIDI-Import/Hardware-I/O, mehrspurige freie Audio-/MIDI-Timeline jenseits des festen Acht-Takt-Modells, vollständige Instrument-/Soundfont-Bibliothek, umfassende EQ-/Kompressor-/Automation-/Undo-Redo-Kette, Audiointerface-/Mehrfach-Take-/Monitoring-Abnahme, KI-Musikprovider, echte Vocals und mehrsprachige/dialektale Voice-Abnahme. Alle neun individuellen App-Release-Gates bleiben offen."
