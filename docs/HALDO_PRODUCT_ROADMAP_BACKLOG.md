@@ -1123,3 +1123,18 @@ Die Recherche von Human-Atlas, ACE-Step oder TTS-/STT-Anbietern macht keine App-
 - Reale Mikrofon-/Lautsprecherprüfung sowie iOS/Safari-, Android- und Huawei-Geräteprüfungen stehen aus.
 - Die Tastatur ist eine In-App-Eingabehilfe und ersetzt keine systemweite Windows-/iOS-/Android-Tastatur.
 - Die App wird erst nach frischem Chromium-/CI-Lauf auf dem aktuellen `main` und dokumentierter Inhaltsprüfung als abgenommen geführt.
+
+## HalDo Plattform P0–P7 – Mehrbenutzerkonten, API-Keys und persönliche Identität (17.12.2026)
+
+### Zielarchitektur
+- Ein zentraler HalDo-Account statt Login je App; zentrale Session, Rollen, Scopes und Berechtigungen.
+- Mandantentrennung muss serverseitig anhand authentifizierter User-/Tenant-Mitgliedschaft durchgesetzt werden. Browser-ID, LocalStorage-Namespace und DataVault-App-Namespace sind keine Tenant-Sicherheitsgrenze.
+- Drei Schlüsseltypen: BYOK-Provider-Schlüssel je Nutzer; vom HalDo-Betreiber verwaltete Server-Secrets; von HalDo ausgestellte interne API-Tokens mit engen Scopes, Ablauf, Quota, Rotation und Widerruf.
+- API & Provider Center zeigt Anbieter, Fähigkeiten, Status, Kosten-/Quotenhinweise und Einwilligung; der vollständige Schlüssel ist nach der Eingabe nie erneut sichtbar.
+- Eigene Fotos, Avatarableitungen und Stimmprofile je Konto; private Originale/Embeddings nicht in öffentliche Assetpfade oder Repository-Dateien schreiben.
+- TTS, STT, persönlicher Voice-Clone, Musikgesang, Bildgenerierung und Video sind getrennte Fähigkeiten und werden je Sprache/Provider getestet.
+
+### Umsetzungsreihenfolge
+P0 Datenmodell/Threat Model; P1 Registrierung/Login/Sessions/CSRF/Recovery/MFA; P2 Tenant-/Objektisolation; P3 verschlüsselter Secret-Vault und API-Tokens; P4 SDK/Account-/Privacy-Center; P5 AI/Jarvis/Voice-Referenz-App; P6 A–Z-Migration; P7 Security Review und bewusster Release.
+
+Der verbindliche Masterplan liegt in docs/HALDO_MULTI_USER_API_PLATFORM_MASTERPLAN.md. Keine dieser Backend-Funktionen ist durch die reine Planung bereits verfügbar.
