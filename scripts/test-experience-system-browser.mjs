@@ -848,7 +848,9 @@ try{
   await emojiStudio.locator('[data-action-select]').selectOption('drink');
   await emojiStudio.locator('[data-drink]').selectOption('coffee');
   await emojiStudio.locator('[data-thought]').fill('Ich denke an dich 💙');
-  await emojiStudio.locator('[data-prompt]').fill('Wir trinken zusammen Kaffee und denken aneinander.');
+  await emojiStudio.locator('[data-prompt]').fill('Wir laufen aufeinander zu, umarmen uns und trinken Kaffee.');
+  await emojiStudio.locator('[data-action="build"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'Szene lokal aus deinem Text zusammengestellt'}).waitFor();
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
     .length===2&&Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
     .every(image=>image.complete&&image.naturalWidth>0),null,{timeout:10000});
@@ -859,7 +861,7 @@ try{
     const svg=await window.HalDo.EmojiPro.createPortableSvg(scene);
     const png=await window.HalDo.EmojiPro.createPngBlob(scene);
     return {
-      photoA:scene.photoA,photoB:scene.photoB,
+      photoA:scene.photoA,photoB:scene.photoB,actions:scene.actions,
       embeddedPortraits:(svg.match(/data:image\/webp;base64,/g)||[]).length,
       hasThought:svg.includes('Ich denke an dich'),
       pngType:png.type,pngSize:png.size
@@ -867,6 +869,8 @@ try{
   });
   assert.equal(portablePersonalEmoji.photoA,'portrait');
   assert.equal(portablePersonalEmoji.photoB,'side-profile');
+  assert.deepEqual(portablePersonalEmoji.actions,['walk','hug','drink'],
+    'A natural-language prompt must preserve its walk → hug → drink sequence.');
   assert.equal(portablePersonalEmoji.embeddedPortraits,2,
     'Portable SVG stickers must include both selected personal photos rather than depending on local web paths.');
   assert.equal(portablePersonalEmoji.hasThought,true);
