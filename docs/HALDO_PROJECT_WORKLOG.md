@@ -153,3 +153,10 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Tenant/User-Reassignment bestehender Mitgliedschaften wird bis zu einem späteren geprüften Einladungsworkflow blockiert.
 - Ein gesperrter Nutzer kann eine Membership nicht durch UPDATE wieder auf active setzen.
 - Negativtests decken Reassignment und Reaktivierung nach Kontosperre ab.
+
+### Irreversible Auth-/Consent-/Medienzustände
+- Auth-Challenges sind unveränderlich und nach dem ersten Verbrauch nicht erneut konsumierbar.
+- Passkey-, Session-, Consent-, Provider- und HalDo-API-Token-Identität können nicht auf andere Besitzer/Zwecke umgeschrieben werden.
+- Widerruf und private Medienlöschung können nicht durch Zurücksetzen des Zeitstempels aufgehoben werden.
+- Identity-/Voice-Profile behalten Besitzer, Tenant und Quellmedien; Profilwiderruf bleibt final.
+- Tests prüfen die Versuche, Consent-Zwecke umzuschreiben, Provider-/Profilbesitzer zu ändern und widerrufene Zugänge wieder zu aktivieren.
