@@ -1718,7 +1718,7 @@ try{
   const legacyEmojiRoot=emojiVaultPage.locator('#'+legacyEmojiRootId);
   await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
   assert.match(await legacyEmojiRoot.textContent(),/1 bisher unverschlüsselte Motive/);
-  assert.equal(await legacyEmojiPageStorage(emojiVaultPage),legacyEmojiRaw,
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),legacyEmojiRaw,
     'Opening the migration gate must not rewrite or automatically encrypt the legacy plaintext array.');
 
   const emojiVaultPassphrase='HalDo-Migration-Vault-Passphrase!2026';
