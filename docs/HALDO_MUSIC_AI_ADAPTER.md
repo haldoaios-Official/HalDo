@@ -65,15 +65,58 @@ Die Browser-App prüft Audio-MIME-Type und verwendet danach die vorhandene Decod
 5. Nutzerdaten und Outputs nicht ohne ausdrückliche Zustimmung für Voice-Training, Voice-Cloning oder andere Zwecke wiederverwenden.
 6. Sprachunterstützung separat messen. Eine Modellangabe „50+ Sprachen“ ist kein Beweis für Kurmancî, Soranî, Badînî oder Goranî/Hawramî. Gesangsform (weiblich, männlich, Duett, Chor) ist zunächst eine Anforderung, keine garantierte Ausgabe.
 
-## 4. Modellkandidat – noch nicht integriert
+## 4. ACE-Step 1.5 – geprüfter, aber noch nicht integrierter Kandidat
 
-ACE-Step 1.5 bleibt ein möglicher selbst gehosteter Text-to-Music-Kandidat, aber kein in HalDo eingebundener oder laufender Dienst. Vor einem Deployment müssen die offizielle API-Version, Modelllizenz, Hardware-/Speicherbedarf, Task-Polling, MP3-Ausgabe und die tatsächliche Sprach-/Vocalqualität geprüft werden.
+Der offizielle ACE-Step-1.5-Repository-Stand beschreibt einen lokalen Text-to-Music-Generator mit REST-API. Das Projekt-Repository zeigt eine MIT-Lizenz; vor einer Verteilung oder kommerziellen Nutzung müssen zusätzlich die tatsächlich eingesetzten Modellgewichte und alle Drittanbieterkomponenten separat auf ihre Lizenzbedingungen geprüft werden.
 
-- https://github.com/ACE-Music/ACE-Step-1.5
-- https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
-- https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INFERENCE.md
-- https://huggingface.co/docs/diffusers/api/pipelines/ace_step
+### 4.1 Technische Voraussetzungen – vor Deployment messen
 
+Die offizielle Installationsdokumentation nennt:
+- Python 3.11–3.12 als stabile Versionen.
+- mindestens 4 GB VRAM für DiT-only und mindestens 6 GB für den LLM+DiT-Modus.
+- ungefähr 10 GB Speicherplatz für die Kernmodelle.
+- CUDA als bevorzugte GPU, daneben MPS, ROCm, Intel XPU und CPU mit jeweils eigener Leistungs-/Kompatibilitätsprüfung.
+
+Das XL-Modell mit 4B-Parameter-DiT wurde am 02.04.2026 angekündigt; die Modellnotiz nennt mindestens 12 GB VRAM mit Offloading und 20 GB als Empfehlung. Für den gewählten Rechner/Server darf deshalb kein Modell vorausgewählt werden, bevor GPU-Modell, nutzbarer VRAM, RAM, freier Speicher und unterstütztes Backend tatsächlich gemessen sind. Insbesondere bedeutet „läuft auf CPU“ nicht, dass die Generierung für einen interaktiven Chat-Workflow schnell genug ist.
+
+### 4.2 Offizielle API – asynchroner Ablauf
+
+Die dokumentierte REST-API arbeitet nicht wie ein synchroner generateSong()-Aufruf:
+
+1. POST /release_task sendet Prompt/Lyrics und gibt eine task_id zurück; die Antwort kann zunächst nur queued/Queueposition enthalten.
+2. POST /query_result fragt die Task ab. Der Status ist 0 = queued/running, 1 = succeeded, 2 = failed.
+3. Erst nach Status 1 wird der finale file-Pfad aus dem Ergebnis geholt und über GET /v1/audio?path=... heruntergeladen.
+
+Die JSON-Antwort nutzt einen äußeren data-/code-/error-Wrapper; das Ergebnisfeld der Query kann selbst nochmals JSON-Text sein und muss sicher geparst/validiert werden. Der Backend-Adapter darf niemals einen Task-ID- oder queued-Response als Audioerfolg an den Browser weitergeben.
+
+Die ACE-Step-API dokumentiert unter anderem:
+- prompt, lyrics, thinking, vocal_language und audio_format (MP3 ist eine dokumentierte Option);
+- bpm mit einem dokumentierten Bereich 30–300;
+- audio_duration/duration mit einem dokumentierten Bereich 10–600 Sekunden;
+- optionales use_format zur Verbesserung/Formatierung von Prompt/Lyrics;
+- optionale API-Key-Authentifizierung, die ausschließlich serverseitig konfiguriert werden darf.
+
+**Wichtige Übersetzung:** HalDo-internes language muss im Backend auf ACE-Step vocal_language abgebildet werden. durationSeconds muss auf audio_duration abgebildet werden. BPM und gewünschtes Audioformat müssen bewusst übernommen werden. HalDos Browserimport akzeptiert derzeit aber nur maximal 180 Sekunden und 20 MiB; längere ACE-Step-Ausgaben müssen serverseitig begrenzt oder vor Übergabe kontrolliert abgewiesen werden.
+
+### 4.3 Lyrics-Generierung und Stimme – keine falsche Gleichsetzung
+
+Die dokumentierte ACE-Step-Route /format_input beschreibt das Verbessern/Formatieren eines bereits übergebenen Prompts und Liedtexts. Sie ist kein eindeutig dokumentierter, allgemeiner „schreibe ein vollständiges Lied zu einem leeren Prompt“-Endpunkt. Deshalb benötigt HalDos generateLyrics() entweder einen gesonderten, gesicherten LLM-Lyrics-Dienst oder einen klar getesteten Modellablauf, der tatsächlich neue Lyrics zurückgibt. format_input darf nicht als vollständiger Lyrics-Writer ausgegeben werden.
+
+Die dokumentierten Basisparameter nennen vocal_language, aber keine verlässliche Garantie für weibliche/männliche Stimme, Duett oder Chor. HalDo darf diese Auswahl zunächst als Stilwunsch in Prompt/Metadaten übergeben; sie gilt erst nach echten Hörtests als unterstützt. Auch Kurmancî, Soranî, Badînî und Goranî/Hawramî müssen unabhängig mit Beispielen getestet werden.
+
+### 4.4 Betriebsarchitektur
+
+Der offizielle API-Server weist ausdrücklich auf eine In-Memory-Queue und In-Memory-Jobverwaltung hin und empfiehlt dafür uvicorn mit workers=1. Für eine erste selbst gehostete HalDo-Instanz ist daher ein einzelner API-Worker mit separater Authentifizierung, Queue-Limits, Nutzerkontingenten, Abbruch/Timeout und kontrolliertem Audio-Download vorzusehen. Ein skalierter Mehr-Worker-Betrieb braucht eine separate persistente Queue/Jobverwaltung oder eine dafür ausgelegte Architektur; mehrere unkoordinierte In-Memory-Worker dürfen nicht als zuverlässige gemeinsame Taskqueue behandelt werden.
+
+### Offizielle Referenzen
+
+- Projekt und Repository-Lizenzhinweis: https://github.com/ACE-Music/ACE-Step-1.5
+- REST-API, Parameter, Taskstatus und Audio-Download: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md
+- Installations-/Python-/VRAM-Anforderungen: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/INSTALL.md
+- GPU-Kompatibilität: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/GPU_COMPATIBILITY.md
+- API-Server-Hinweis zur In-Memory-Queue / workers=1: https://github.com/ACE-Music/ACE-Step-1.5/blob/main/acestep/api_server.py
+
+ACE-Step 1.5 bleibt ein Kandidat, kein in HalDo eingebundener oder laufender Dienst. Diese Prüfung ist eine Architekturgrundlage, keine Deployment- oder Qualitätsfreigabe.
 ## 5. Freigabegates vor einem echten KI-Provider
 
 - [ ] Geschütztes Backend mit Authentifizierung, CORS, Rate-Limits, Kontingenten und Secret-Verwaltung.
