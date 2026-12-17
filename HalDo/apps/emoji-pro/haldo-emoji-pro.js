@@ -599,17 +599,26 @@
     var root = global.document.getElementById(id);
     if (!root) return;
     var studioMounted = false;
+    var studioCleanup = null;
+    var clearStudioSession = function () {
+      if (typeof studioCleanup === 'function') {
+        var cleanup = studioCleanup;
+        studioCleanup = null;
+        cleanup();
+      }
+      studioMounted = false;
+    };
     var render = function () {
       if (!root.isConnected) return;
       if (vaultReady) {
         if (!studioMounted) {
           studioMounted = true;
-          mountStudio(id, options);
+          studioCleanup = mountStudio(id, options);
         } else {
           root.dispatchEvent(new global.CustomEvent('hemo:emoji-scenes-updated'));
         }
       } else {
-        studioMounted = false;
+        clearStudioSession();
         renderVaultGate(root, id);
       }
     };
@@ -619,6 +628,7 @@
       if (!root.isConnected) {
         observer.disconnect();
         global.removeEventListener('haldo:emoji-vault-updated', onVaultUpdate);
+        clearStudioSession();
         activeWindows.delete(id);
         if (!activeWindows.size) lockVault();
       }
@@ -687,6 +697,12 @@
     if (!root) return;
     var state = defaultState(), lastGeneratedBy = 'local';
     var status = '';
+    var studioGeneration = 1;
+    var studioActive = true;
+    function isStudioActive(generation) {
+      return studioActive && (generation == null || generation === studioGeneration) &&
+        root.isConnected && vaultReady;
+    }
     root.innerHTML = '<style>'+baseStyles()+'</style>' +
       '<header class="hemo-hero"><div class="hemo-row" style="justify-content:space-between"><div class="hemo-title">🎭 HalDo Emoji Pro Max</div><button class="hemo-btn" type="button" data-emoji-lock>🔒 Tresor sperren</button></div><div class="hemo-muted">Deine Worte werden zu besonderen HalDo-Szenen · Gedankenblasen · zwei Figuren · Gefühle · gemeinsame Momente</div></header>' +
       '<div class="hemo-muted" role="note" style="padding:10px 12px;margin:10px 0;border:1px solid rgba(69,216,237,.25);border-radius:10px">Gespeicherte Szenen werden lokal mit PBKDF2-SHA-256 und AES-GCM-256 verschlüsselt. Die Passphrase bleibt bei dir; es gibt keinen Server-Upload und keinen Passwort-Reset. Die ausgewählten HalDo-Porträts sind öffentliche Website-Dateien, keine privaten Uploads.</div>' +
@@ -706,6 +722,7 @@
       '<div class="hemo-status" data-status role="status" aria-live="polite"></div><div class="hemo-row"><button class="hemo-btn" type="button" data-action="save">💾 Motiv speichern</button><button class="hemo-btn" type="button" data-action="svg">SVG exportieren</button><button class="hemo-btn" type="button" data-action="png">PNG exportieren</button><button class="hemo-btn primary" type="button" data-action="share">↗ In Chat übernehmen / teilen</button></div></section></div>' +
       '<section class="hemo-card"><div class="hemo-row" style="justify-content:space-between"><strong>Gespeicherte HalDo Motive</strong><span class="hemo-muted" data-count></span></div><div class="hemo-saved" data-saved></div></section>';
     function pullControls() {
+      if (!isStudioActive() || !state) return false;
       state.prompt = root.querySelector('[data-prompt]').value;
       var selectedActions = Array.from(root.querySelector('[data-action-select]').selectedOptions).map(function (option) { return option.value; });
       state.actions = selectedActions.length ? selectedActions : ['heart'];
@@ -720,8 +737,10 @@
       state.theme = root.querySelector('[data-theme]').value;
       state.name = root.querySelector('[data-name]').value || 'Mein HalDo Emoji';
       state = normalizeState(state);
+      return true;
     }
     function paint(message) {
+      if (!isStudioActive() || !state || !root.querySelector('[data-preview]')) return;
       root.querySelector('[data-preview]').innerHTML = sceneHtml(state);
       root.querySelector('[data-status]').textContent = message || status;
       var saved = readScenes();
@@ -731,6 +750,7 @@
       }).join('') : '<div class="hemo-empty">Noch keine Motive im verschlüsselten Tresor gespeichert. Erstelle deine erste Szene und speichere sie.</div>';
     }
     function syncFields() {
+      if (!isStudioActive() || !state) return;
       root.querySelector('[data-prompt]').value = state.prompt;
       var actionSelect=root.querySelector('[data-action-select]');
       var actionOptions=Array.from(actionSelect.options);
@@ -752,7 +772,8 @@
       paint();
     }
     async function buildFromPrompt() {
-      pullControls();
+      if (!pullControls()) return;
+      var generation = studioGeneration;
       var interpreted = inferPrompt(state.prompt);
       state.action = interpreted.action;
       state.actions = interpreted.actions;
@@ -766,12 +787,14 @@
             prompt:state.prompt, action:state.action, actions:state.actions, personA:state.personA, personB:state.personB,
             drink:state.drink, thought:state.thought, theme:state.theme
           });
+          if (!isStudioActive(generation)) return;
           if (result && result.scene) state = normalizeState(Object.assign(state, result.scene));
           lastGeneratedBy = 'provider';
           syncFields();
           paint('HalDo Emoji-Dienst hat eine Szene zurückgegeben. Prüfe das Ergebnis vor dem Teilen.');
           return;
         } catch (error) {
+          if (!isStudioActive(generation)) return;
           lastGeneratedBy = 'local';
           paint('KI-Dienst nicht erreichbar: '+String(error && error.message || error)+'. Die Szene wurde lokal aus deinem Text zusammengestellt.');
           return;
@@ -782,7 +805,7 @@
       paint('Szene lokal aus deinem Text zusammengestellt. Ein KI-generiertes Bild benötigt einen verbundenen HalDoServices.emoji.generate-Dienst.');
     }
     function payload() {
-      pullControls();
+      if (!pullControls() || !state) return null;
       var out = Object.assign({}, state);
       out.summary = buildSummary(out);
       out.symbols = symbolsFor(out);
@@ -791,10 +814,14 @@
     }
     async function saveCurrent() {
       var out = payload();
+      if (!out) return;
+      var generation = studioGeneration;
       var list = readScenes().filter(function (item) { return item.id !== out.id; });
       list.unshift(out);
       paint('Motiv wird verschlüsselt im lokalen Emoji-Tresor gespeichert …');
-      if (!await writeScenes(list)) {
+      var saved = await writeScenes(list);
+      if (!isStudioActive(generation)) return;
+      if (!saved) {
         paint('Speichern fehlgeschlagen. Der vorherige verschlüsselte Szenenbestand bleibt erhalten.');
         return;
       }
@@ -802,8 +829,12 @@
     }
     async function deleteSavedScene(sceneId) {
       if (!global.confirm('Dieses Motiv dauerhaft aus dem lokalen Emoji-Tresor löschen?')) return;
+      if (!isStudioActive()) return;
+      var generation = studioGeneration;
       var list = readScenes().filter(function (item) { return item.id !== sceneId; });
-      if (!await writeScenes(list)) {
+      var deleted = await writeScenes(list);
+      if (!isStudioActive(generation)) return;
+      if (!deleted) {
         paint('Löschen fehlgeschlagen. Der bisherige verschlüsselte Szenenbestand bleibt erhalten.');
         return;
       }
@@ -816,26 +847,34 @@
     }
     async function exportSvg() {
       var out = payload();
+      if (!out) return;
+      var generation = studioGeneration;
       try {
         var svg = await createPortableSvg(out);
+        if (!isStudioActive(generation)) return;
         download('haldo-emoji-'+out.id+'.svg', new Blob([svg], { type:'image/svg+xml;charset=utf-8' }));
         paint('SVG-Sticker mit eingebetteten HalDo-Porträts exportiert.');
       } catch (error) {
-        paint('SVG-Export fehlgeschlagen: '+String(error && error.message || error));
+        if (isStudioActive(generation)) paint('SVG-Export fehlgeschlagen: '+String(error && error.message || error));
       }
     }
     async function exportPng() {
       var out = payload();
+      if (!out) return;
+      var generation = studioGeneration;
       try {
         var png = await createPngBlob(out);
+        if (!isStudioActive(generation)) return;
         download('haldo-emoji-'+out.id+'.png', png);
         paint('PNG-Sticker mit eingebetteten HalDo-Porträts exportiert.');
       } catch (error) {
-        paint('PNG-Export fehlgeschlagen: '+String(error && error.message || error));
+        if (isStudioActive(generation)) paint('PNG-Export fehlgeschlagen: '+String(error && error.message || error));
       }
     }
     async function shareCurrent() {
       var out = payload();
+      if (!out) return;
+      var generation = studioGeneration;
       if (typeof options.onSelect === 'function') {
         options.onSelect(out);
         paint('Szene wurde an das aufrufende Chatfenster übergeben. Drücke dort auf Senden.');
@@ -851,7 +890,7 @@
             text:shareText
           });
           await shareResult;
-          paint('Teilen-Menü mit Szenenbeschreibung geöffnet. Den PNG-Sticker kannst du separat exportieren und als Bild teilen.');
+          if (isStudioActive(generation)) paint('Teilen-Menü mit Szenenbeschreibung geöffnet. Den PNG-Sticker kannst du separat exportieren und als Bild teilen.');
         } catch (error) {
           if (error && error.name === 'AbortError') paint('Teilen abgebrochen.');
           else paint('Teilen fehlgeschlagen: '+String(error && error.message || error));
@@ -869,20 +908,23 @@
         paint('Teilen fehlgeschlagen: '+String(error && error.message || error));
       }
     }
-    root.addEventListener('hemo:emoji-scenes-updated', function () {
-      if (root.isConnected && vaultReady) paint();
-    });
-    root.addEventListener('input', function (event) {
+    var onScenesUpdated = function () {
+      if (isStudioActive()) paint();
+    };
+    var onInput = function (event) {
+      if (!isStudioActive()) return;
       if (event.target.matches('[data-prompt],[data-thought],[data-name]')) {
         pullControls(); paint();
       }
-    });
-    root.addEventListener('change', function (event) {
+    };
+    var onChange = function (event) {
+      if (!isStudioActive()) return;
       if (event.target.matches('[data-action-select],[data-drink],[data-person-a],[data-person-b],[data-photo-a],[data-photo-b],[data-thought-position],[data-theme]')) {
         pullControls(); paint();
       }
-    });
-    root.addEventListener('click', function (event) {
+    };
+    var onClick = function (event) {
+      if (!isStudioActive()) return;
       var button = event.target.closest('button');
       if (!button) return;
       if (button.dataset.emojiLock !== undefined) { lockVault();return; }
@@ -897,9 +939,32 @@
         var found=readScenes().find(function (item) { return item.id === button.dataset.load; });
         if (found) { state=normalizeState(found); syncFields(); paint('Gespeichertes Motiv geladen.'); }
       }
-    });
+    };
+    root.addEventListener('hemo:emoji-scenes-updated', onScenesUpdated);
+    root.addEventListener('input', onInput);
+    root.addEventListener('change', onChange);
+    root.addEventListener('click', onClick);
     syncFields();
     paint(options.onSelect ? 'Wähle ein Motiv und übernimm es in dein Chatfenster.' : 'Bereit. Du kannst dein Motiv selbst gestalten oder aus einem Text ableiten.');
+    return function cleanupEmojiStudioSession() {
+      if (!studioActive) return;
+      studioActive = false;
+      studioGeneration++;
+      root.removeEventListener('hemo:emoji-scenes-updated', onScenesUpdated);
+      root.removeEventListener('input', onInput);
+      root.removeEventListener('change', onChange);
+      root.removeEventListener('click', onClick);
+      if (state && typeof state === 'object') {
+        Object.keys(state).forEach(function (key) {
+          var value = state[key];
+          if (Array.isArray(value)) value.length = 0;
+          state[key] = null;
+        });
+      }
+      state = null;
+      lastGeneratedBy = '';
+      status = '';
+    };
   }
 
   H.EmojiPro = {

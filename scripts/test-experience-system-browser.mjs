@@ -1818,13 +1818,28 @@ try{
     'Deleting scenes must keep the encrypted envelope format rather than revert to a plaintext array.');
 
   // A pagehide transition (including a browser back/forward-cache transition)
-  // must lock the private vault and replace the visible editor with its passphrase gate.
+  // must clear the in-memory editor state, detach its delegated handlers and
+  // replace the visible editor with its passphrase gate.
   await emojiVaultPage.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
   await legacyEmojiRoot.locator('[data-emoji-vault-form]').waitFor({state:'visible',timeout:10000});
   assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getVaultStatus().unlocked),false,
     'Pagehide must clear the in-memory Emoji key and hide the open private scene editor.');
   assert.equal(await emojiVaultPage.evaluate(()=>window.HalDo.EmojiPro.getScenes().length),0,
     'Pagehide must not leave decrypted Emoji scenes reachable through the app API.');
+  const lockedSceneStore = await emojiVaultPageStorage(emojiVaultPage);
+  await emojiVaultPage.evaluate(()=>{
+    const root=document.querySelector('.hemo-root');
+    const staleButton=document.createElement('button');
+    staleButton.type='button';
+    staleButton.dataset.action='save';
+    root.appendChild(staleButton);
+    staleButton.click();
+    staleButton.remove();
+  });
+  assert.equal(await emojiVaultPageStorage(emojiVaultPage),lockedSceneStore,
+    'The hidden editor must not retain an active save handler after the vault is locked.');
+  assert.equal(await legacyEmojiRoot.locator('[data-emoji-vault-form]').count(),1,
+    'The vault gate remains visible after a stale editor action is attempted.');
 
   // Closing the final Emoji window erases its in-memory key and scenes.
   const legacyEmojiWindowId=await legacyEmojiRoot.evaluate(node=>node.closest('.win-pro,.window').id);
