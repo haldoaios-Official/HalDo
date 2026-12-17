@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "haldoaios-Official/HalDo",
   "generatedFrom": {
-    "commit": "602577b114fb09a80d79af260c73b014902114ac",
+    "commit": "54f90a4bb5ef2f4774fa4c3bd7e49761923a3bb9",
     "ref": "main"
   },
   "fileCount": 1001,
@@ -276,7 +276,7 @@
       "type": "Markdown",
       "area": "HalDo-App-Dokumentation",
       "status": "documentation",
-      "size": 3392
+      "size": 4534
     },
     {
       "path": "HalDo/apps/arztbuch/haldo-arztbuch.js",
@@ -6170,7 +6170,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 12066
+      "size": 14420
     },
     {
       "path": "scripts/test-anatomy-profile-catalog.mjs",

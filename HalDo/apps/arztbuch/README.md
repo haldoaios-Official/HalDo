@@ -37,3 +37,15 @@ Nachgewiesen sind synthetische PDF-/Bild-/Textanhänge im bestehenden AES-GCM-Tr
 **Grenze:** Dies ist ein technischer Teilnachweis mit Testdaten, keine Freigabe für echte Patientendaten, keine elektronische Signatur, keine offizielle Übermittlung/Überweisung, keine Praxis-/Krankenkassenanbindung und kein Mehrbenutzer-Backend. Alle neun individuellen Arztbuch-Release-Gates bleiben offen.
 
 **Snapshot-Herkunft:** Dieser Dokumentationszweig wurde auf `main`-Commit `51de71ae26634850c1f64f60ef1cc080a0faff76` aufgebaut. Der zusätzliche 10/10-Browsernachweis stammt aus dem früheren CI-Commit `cfde3d6e9eb430e24067082af1307ba5bc6fa91d`; Arztbuch-Laufzeitdatei und Testskript sind in beiden Ständen inhaltlich identisch. Der Projektkatalog weist auf den genannten Main-Ausgangscommit.
+
+
+## Getrennte App-Einstiegspunkte (17.12.2026)
+
+Die Haupt-Shell stellt zwei getrennte, kanonische Einstiege bereit:
+
+- `window.HalDo.Arztbuch.open()` öffnet den eigenständigen Arztbuch-Tresor mit Passphrase-Sperrbildschirm, AES-GCM-Speicherung und den persönlichen Dokumentationsbereichen.
+- `window.HalDo.Anatomy3D.open('overview')` öffnet die Anatomie-Arbeitsfläche mit der Übersichtskarte **Farbige Anatomie**.
+- `window.HalDo.Anatomy3D.open('anatomy')` öffnet direkt den Farbige-Anatomie-/Human-Atlas-Arbeitsbereich.
+- `window.HalDo.Anatomy3D.open3D()` bleibt der eigene Start für die zusammengesetzte 179-GLB-Knochenreferenz.
+
+**Wichtig für Integrationen und Tests:** `H.Arztbuch` und `H.Anatomy3D` sind keine austauschbaren APIs. Die Anatomy-Runtime stellt eine ältere Kompatibilitätszuordnung bereit; das danach geladene kanonische Arztbuch-Modul belegt `H.Arztbuch` mit dem echten verschlüsselten Tresor. Tests müssen deshalb den Tresor über `H.Arztbuch.open()` und die Farbige Anatomie über `H.Anatomy3D.open()` starten. Ein Rückschluss auf die jeweils andere App über denselben Funktionsnamen ist nicht zulässig.
