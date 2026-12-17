@@ -105,12 +105,15 @@ try {
   await musicRoot.locator('#hdms-song-voice').selectOption({label:'Duett'});
   await musicRoot.locator('#hdms-song-bpm').fill('103');
   await musicRoot.locator('#hdms-song-bpm').dispatchEvent('change');
+  await musicRoot.locator('#hdms-song-duration').fill('90');
+  await musicRoot.locator('#hdms-song-duration').dispatchEvent('change');
   await musicRoot.locator('#hdms-song-local').click();
   await musicRoot.locator('#hdms-status').filter({hasText:'Lokaler Instrumental-Entwurf erstellt'}).waitFor();
   const localSongState = await page.evaluate(() => window.__haldoTestStore.get('music_studio_pro_v1'));
   assert.equal(localSongState.bpm, 103);
   assert.equal(localSongState.songDraft.language, 'Kurmancî');
   assert.equal(localSongState.songDraft.voice, 'Duett');
+  assert.equal(localSongState.songDraft.durationSeconds, 90);
   assert.match(localSongState.songDraft.lyrics, /Heimat klingt/);
   assert.equal(localSongState.arrangement.length, 8);
   assert.ok(localSongState.arrangement.every(Boolean), 'The local text-based song must populate all eight arrangement bars.');
