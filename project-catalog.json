@@ -6604,7 +6604,7 @@
       "type": "JavaScript-Test",
       "area": "Qualitätssicherung",
       "status": "quality-tooling",
-      "size": 17090
+      "size": 19883
     },
     {
       "path": "scripts/test-project-catalog-snapshot.mjs",
