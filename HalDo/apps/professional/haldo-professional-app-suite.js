@@ -1,6 +1,6 @@
 /* ================================================================
    HALDO AI OS PRO MAX — Professional App Suite (current main port)
-   - Upgrades the existing app-registry entry to HalDo AI AppStore Pro Max
+   - Upgrades the existing app-registry entry to the canonical HalDo AppStore Pro Max Professional registry name
    - Adds HalDo Anwälte App Pro, HalDo Gesetze App Pro,
      HalDo Logo & Patent App Pro
    - Confidential records use the shared namespaced AES-GCM DataVault; this remains separate from Arztbuch.
@@ -455,7 +455,7 @@
 
   var apps = [];
   // The existing stable app-registry ID is upgraded rather than duplicated.
-  apps.push(registerApp('app-registry', 'HalDo AI AppStore Pro Max', '🛍️', 'A',
+  apps.push(registerApp('app-registry', 'HalDo AppStore Pro Max Professional', '🛍️', 'A',
     'Zentrale App-Übersicht, Suche, Kategorien und Startstatus.', openAppStore));
   apps.push(registerApp('anwaelte-pro', 'HalDo Anwälte App Pro', '⚖️', 'A',
     'Mandanten- und Aktenorganisation im verschlüsselten DataVault.', function () {
