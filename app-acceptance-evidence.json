@@ -331,7 +331,7 @@
       "verifiedScopes": [
         "Das separate Fitness-Modul lädt in der echten HalDo-Haupt-Shell und ersetzt die frühere Inline-Implementierung.",
         "Die vorhandene Registry-ID fitness und die Kategorie-D-Zuordnung bleiben exakt einmal erhalten; der echte Launcher startet die App.",
-        "Historische haldo_haldo_fitness_v1-Trainingseinträge werden in den App-Speicher migriert; die ursprüngliche Quelle bleibt als Sicherheitskopie erhalten.",
+        "Historische haldo_fitness_v1-Trainingseinträge werden in den App-Speicher migriert; die ursprüngliche Quelle bleibt als Sicherheitskopie erhalten.",
         "Ein fehlgeschlagener Speichervorgang erhält den letzten gültigen Zustand und den Formularentwurf; ein erfolgreicher Retry speichert genau ein Training mit sicherer Textdarstellung.",
         "Schritte werden als validierte Ganzzahlen erfasst und das Tagesziel wird gespeichert.",
         "Wasser-Gläser können hinzugefügt und entfernt werden; das Tagesziel wird gespeichert.",
@@ -340,7 +340,15 @@
         "JSON-Backup und CSV-Aktivitätsexport erzeugen Dateien mit stabilen Namen; formelartige Notizen werden im CSV-Export neutralisiert.",
         "Training, Schritte, Wasser und Gewicht bleiben nach vollständigem Reload und erneutem App-Start erhalten.",
         "Bei 390 px bleibt das Fenster innerhalb des Viewports; App-Inhalt und Dokument erzeugen keinen horizontalen Überlauf.",
-        "Der Browserlauf meldet keine unbehandelten Seitenfehler."
+        "Der Browserlauf meldet keine unbehandelten Seitenfehler.",
+        "Ein versionierter HalDo-Backup-Export (Format haldo-fitness-backup, Version 1) wird erzeugt; ältere rohe Schema-2-Backups bleiben importierbar.",
+        "Der JSON-Import validiert Schema, Felder, Datumswerte, Wertebereiche, doppelte IDs, Eintragsgrenzen und die maximale Dateigröße von 1 MiB.",
+        "Die Vorschau weist neue und identische Aktivitäten/Gewichtseinträge sowie neue und identische Schritt-/Wassertage aus und führt vor Bestätigung keinen Schreibzugriff aus.",
+        "Ein fehlgeschlagener Store-Schreibversuch meldet keinen Erfolg, erhält den bisherigen Bestand und lässt die Vorschau für einen erneuten Versuch geöffnet.",
+        "Nach bestätigtem Merge werden importierte Datensätze ergänzt, identische Einträge übersprungen und der gespeicherte normalisierte Zustand durch Rücklesen geprüft.",
+        "Ein wiederholter Import ist idempotent; geänderte Nutzdaten unter derselben ID oder abweichende Tageswerte blockieren den Schreibvorgang.",
+        "Dateien mit nicht unterstützten Versionen, ungültigen Tageswerten oder mehr als 1 MiB werden vor einer Speicheränderung abgelehnt.",
+        "Der JSON-Import-/Exportablauf erzeugt im echten Haupt-Shell-Chromium-Lauf keine unbehandelten Browserfehler."
       ],
       "openGates": [
         "registry",
@@ -361,8 +369,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 13,
           "totalChecks": 13,
-          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
+          "lastSuccessfulCommit": "2a9fc90ad8b0d5a2b2b39836625caf45e6e349de",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49967844627",
           "verifiedScopes": [
             "Separates Haupt-Shell-Modul und echter Registry-/Launcher-Start",
             "Eindeutige Registry-ID und Kategorie-D-Platzierung",
@@ -376,7 +384,31 @@
             "Reload-Persistenz sowie 390-px-Responsivität",
             "Keine unbehandelten Browserfehler"
           ],
-          "note": "13/13 Browserprüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d erfolgreich. Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
+          "note": "13/13 Browserprüfungen im vollständigen Main-Inventarlauf #49967844627 auf Commit 2a9fc90ad8b0d5a2b2b39836625caf45e6e349de erfolgreich. Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
+        },
+        {
+          "id": "fitness-json-backup-restore-browser",
+          "name": "Fitness Pro auf der echten HalDo-Haupt-Shell: versionierter JSON-Backup-Export, Vorschau, nicht-destruktiver Merge, Konfliktstopp und Rückleseprüfung",
+          "testFile": "scripts/test-fitness-json-import-browser.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 11,
+          "totalChecks": 11,
+          "lastSuccessfulCommit": "2a9fc90ad8b0d5a2b2b39836625caf45e6e349de",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49967844627",
+          "verifiedScopes": [
+            "Registry-/Launcher-Start der Fitness-App in der echten Haupt-Shell",
+            "Versionierter JSON-Export mit Formatkennung und Version 1",
+            "Backup-Vorschau ohne vorherigen Schreibzugriff",
+            "Store.set-Fehler, Bestandserhalt, offene Vorschau und erfolgreicher Retry",
+            "Bestätigter nicht-destruktiver Merge inklusive Rückleseprüfung",
+            "Idempotenter wiederholter Import ohne erneuten Schreibzugriff",
+            "Konfliktstopp bei veränderter Nutzlast unter gleicher Datensatz-ID",
+            "Kompatibilität älterer roher Schema-2-Backups",
+            "Ablehnung nicht unterstützter Versionen und Dateien über 1 MiB",
+            "Ablehnung ungültiger Tageswerte ohne Änderung des Bestands",
+            "Keine unbehandelten Browserfehler"
+          ],
+          "note": "11/11 Chromium-Prüfungen im vollständigen Main-Inventarlauf #49967844627 auf Commit 2a9fc90ad8b0d5a2b2b39836625caf45e6e349de erfolgreich. Zusätzlicher technischer Teilnachweis; Fitness bleibt partial und keines der neun individuellen Release-Gates wird dadurch geschlossen."
         }
       ]
     },
@@ -660,12 +692,12 @@
   "lastAnatomyEvidenceUpdate": "2026-12-17",
   "currentMainVerification": {
     "sourceBranch": "main",
-    "testedCommit": "3871ce5485600397a3512a0022b386666274152d",
+    "testedCommit": "2a9fc90ad8b0d5a2b2b39836625caf45e6e349de",
     "testedOn": "2026-12-17",
-    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
-    "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960841377",
+    "inventoryRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49967844627",
+    "pagesDeploymentRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49967843178",
     "routerAiRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842331",
-    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842262",
+    "sharedControlRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49967844690",
     "runtimeCategorySnapshot": {
       "categories": 26,
       "configuredPlacements": 134,
@@ -694,6 +726,7 @@
         "passedChecks": 6,
         "totalChecks": 6
       }
-    }
+    },
+    "routerAiVerifiedCommit": "3871ce5485600397a3512a0022b386666274152d"
   }
 }
