@@ -101,7 +101,7 @@
       "type": "Workflow-Konfiguration",
       "area": "CI/CD und GitHub",
       "status": "quality-tooling",
-      "size": 16070
+      "size": 16179
     },
     {
       "path": ".github/workflows/validate-arztbuch-vault.yml",
@@ -6170,7 +6170,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 10955
+      "size": 11967
     },
     {
       "path": "scripts/test-anatomy-profile-catalog.mjs",
