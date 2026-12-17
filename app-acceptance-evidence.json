@@ -3,17 +3,17 @@
   "product": "HalDo AI OS Pro Max Professional",
   "snapshot": {
     "sourceBranch": "main",
-    "sourceCommit": "68331bd3841fd0d0dc4d87573b1b67de54085a28",
-    "testedCommit": "a27cf575005a2b2159c1322e6e0bc0f1e5da1935",
-    "testedOn": "2026-12-04",
-    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/47278298792",
+    "sourceCommit": "3871ce5485600397a3512a0022b386666274152d",
+    "testedCommit": "3871ce5485600397a3512a0022b386666274152d",
+    "testedOn": "2026-12-17",
+    "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
     "runtimeCategorySnapshot": {
       "categories": 26,
-      "configuredPlacements": 131,
-      "configuredUniqueIds": 131,
-      "renderedPlacements": 87,
-      "renderedUniqueAppIds": 87,
-      "unresolvedCategoryReferences": 44,
+      "configuredPlacements": 134,
+      "configuredUniqueIds": 134,
+      "renderedPlacements": 95,
+      "renderedUniqueAppIds": 95,
+      "unresolvedCategoryReferences": 39,
       "registryAppsWithoutCategory": 0
     }
   },
@@ -174,6 +174,26 @@
           "passedChecks": 9,
           "totalChecks": 9,
           "note": "Neun explizite PASS-Szenarien im erfolgreichen Inventory-/Chromium-Job: Launcher/Welcomefluss, 179/179-Load, Quell-Transforms, 36 Kandidaten, JSON-Reimport, manipulierte Asset-/Node-Pfade, Import-Transaktionssperren, Suche/Isolation/Reset und keine Browserfehler."
+        },
+        {
+          "id": "anatomy-live-pages-smoke",
+          "name": "Live GitHub Pages: 3D-Anatomie-Start, PersonalPhotoLibrary-Porträt und veröffentlichter Arztbuch-Einstieg",
+          "testFile": "scripts/test-anatomy-pages.mjs",
+          "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
+          "passedChecks": 7,
+          "totalChecks": 7,
+          "verifiedScopes": [
+            "Die veröffentlichte HalDo-Hauptseite lädt unter der offiziellen GitHub-Pages-Adresse.",
+            "Die Live-Anatomie-App veröffentlicht den 179-Einträge-Modellkatalog und das leere Landmarken-Koordinaten-Template mit glTF-Meter-Nachweis.",
+            "Die Anatomie-App öffnet über den angehefteten HalDo-Launcher; der nicht registrierte Schädel bleibt verborgen.",
+            "Das freigegebene persönliche Porträt aus der PersonalPhotoLibrary wird als dekodiertes 2D-Bild geladen.",
+            "Der Landmarken-Editor zeigt drei manuelle Punktpaare, standardbasierte Meter-Einheiten und eine sichtbare 3D-Canvas.",
+            "Der veröffentlichte Arztbuch-Einstieg öffnet den kanonischen verschlüsselten Tresor-Sperrbildschirm.",
+            "Die separate Anatomie-Übersicht zeigt „Farbige Anatomie“, den Hinweis auf das persönliche 2D-Porträt und den funktionierenden Startweg."
+          ],
+          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
+          "note": "7/7 explizite Live-GitHub-Pages-Smoke-Assertions im Main-Post-Merge-Lauf #49960842489. Der Nachweis bestätigt Einstieg, 2D-Porträt, sichtbare 3D-Canvas und Landmarken-Oberfläche, nicht aber ein vollständiges persönliches 3D-Körpermodell, vollständige Weichteilanatomie oder klinische Freigabe."
         }
       ],
       "note": "Die Anatomy-App ist inzwischen deutlich über den früheren 11-Wirbel-/Einzel-GLB-Teststand hinaus. Die PR-Tests belegen konkrete lokale Knochen- und Human-Atlas-Profile, Konzeptansichten, Quellintegrität und Interaktionen. Die App bleibt trotzdem partial: vollständige unabhängige weibliche Anatomie, pädiatrische Ganzkörpermodelle, vollständige Weichteil-/Gelenkabdeckung, gemeinsame Quellraumregistrierung, Nutzerdaten-/Projektlebenszyklus, reale Mobilgeräte-/FPS-/RAM-/Offline-Abnahme, Barrierefreiheit und fachliche/klinische Freigabe sind nicht vollständig nachgewiesen. Die Quellenabdeckungsmatrix trennt Manifest- und Laufzeitstatus und erlaubt den direkten SHA-256-verifizierten Layer-Ladevorgang; der aktuelle 29/29-Browsernachweis ist im Test-Suite-Eintrag verlinkt. 31/31 Human-Atlas-Browserprüfungen bestätigen auch die pädiatrischen externen Quellenkarten mit Lizenz-/Datenhinweisen. Alle neun offenen Freigabe-Gates bleiben bestehen; keine externen Pädiatrie-Modelle/Bilddaten wurden importiert. Aktueller Human-Atlas-Speziallauf: 33/33 Prüfungen erfolgreich (Run 48963188158); HDBR und NCI PHANTOM werden als externe Lern-/Forschungsreferenzen angezeigt, nicht als integrierte oder klinisch freigegebene HalDo-Geometrie. 33/33 spezialisierte Human-Atlas-Browserprüfungen erfolgreich; NCI-PHANTOM/HDBR sind externe, nicht importierte Schwangerschaftsreferenzen. GitHub-Pages-Smoke-Test erfolgreich. Alle neun offenen Freigabe-Gates bleiben bestehen."
@@ -299,8 +319,8 @@
             "Fehlgeschlagene Speicherzugriffe erhalten den zuletzt gültigen verschlüsselten Tresorzustand.",
             "Medizinische Metadaten und Anhanginhalte liegen im Testzustand nicht als Klartext im Speicher."
           ],
-          "lastSuccessfulCommit": "cfde3d6e9eb430e24067082af1307ba5bc6fa91d",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49838859614"
+          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489"
         }
       ],
       "note": "Begrenzte, erfolgreiche Chromium-Regressionen mit ausschließlich synthetischen Testdaten im lokalen AES-GCM-Browser-Tresor. Nachgewiesen sind die erste Patienten-/Fallverwaltung sowie Dokumentanhänge, Einwilligungen mit nachvollziehbarem Widerruf und klar als Entwurf gekennzeichnete Überweisungen. Dies weist weder Mehrbenutzerfähigkeit, Rollen-/Backendbetrieb, Praxis-/Krankenkassen-Authentifizierung noch medizinische oder rechtliche Produktfreigabe nach. Alle neun vollständigen Release-Gates bleiben offen; echte Patientendaten sind damit nicht freigegeben."
@@ -341,8 +361,8 @@
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
           "passedChecks": 13,
           "totalChecks": 13,
-          "lastSuccessfulCommit": "f57b2d6e4677bced655ed5fe1cfabe2e2020cbda",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49815325549",
+          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
           "verifiedScopes": [
             "Separates Haupt-Shell-Modul und echter Registry-/Launcher-Start",
             "Eindeutige Registry-ID und Kategorie-D-Platzierung",
@@ -396,8 +416,8 @@
             "Registry-/Launcher-Einmaligkeit, lokaler UTF-8-Renderer, URL-Canvas, WLAN-Vorschauschutz, E-Mail-/SMS-/Geo-Payloads, ungültige URL-/Credential-/Koordinaten-/Steuerzeichenfälle, 2.048-Byte-Grenze, PNG-Download und keine externe QR-Übertragung.",
             "Kontakt/vCard: Name, Telefon und E-Mail werden korrekt codiert; der produktive Escape-Helper wurde separat mit einzelnem CR, CRLF und LF getestet und gibt in keinem Fall ein rohes Zeilenende aus."
           ],
-          "lastSuccessfulCommit": "ac0ba451365c836c6320184cb98dec27994e8025",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49922212790",
+          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
           "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Haupt-Shell-Inventarlauf des Draft-PR #271 erfolgreich (Run 49922212790). Der Test-Head basiert auf Main c5e4130bc5d18ee1dd123b31e99db934b4dac764. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
         }
       ],
@@ -436,8 +456,8 @@
           "verifiedScopes": [
             "Mehrfach-Rendering, XSS-sichere Titel, 12-Sticker-Grenze, Ablehnung fehlerhafter Zeilen, Druckaufruf erst nach gültiger Erstellung, 390-px-Einspaltenlayout ohne horizontalen Überlauf und keine Browserfehler."
           ],
-          "lastSuccessfulCommit": "c5e4130bc5d18ee1dd123b31e99db934b4dac764",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49919119873",
+          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
           "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen aktuellen Main-Haupt-Shell-Inventarlauf 49919119873 auf Commit c5e4130bc5d18ee1dd123b31e99db934b4dac764 erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
         }
       ],
@@ -472,17 +492,23 @@
           "name": "System Center auf der echten HalDo-Haupt-Shell",
           "testFile": "scripts/test-system-center-main.mjs",
           "workflowFile": ".github/workflows/validate-app-inventory-audit.yml",
-          "passedChecks": 8,
-          "totalChecks": 8,
+          "passedChecks": 10,
+          "totalChecks": 10,
           "verifiedScopes": [
-            "Modulstart und Registry-/Launcher-Verbindung",
-            "alle fünf Basisbereiche",
-            "86 Registry-Apps und eindeutige A–Z-Zuordnung",
-            "Funktionsaudit und neun technische Diagnosen",
-            "keine ungefangenen JavaScript-Seitenfehler"
+            "System Center Pro wird nach den bestehenden main-Modulen in der echten Haupt-Shell geladen.",
+            "Registry-, Launcher- und S-Kategorie-Verknüpfung sind vorhanden.",
+            "Der Launcher öffnet die System-Center-Oberfläche mit AppStore und System-Center-Bereichen.",
+            "A–Z zeigt 95 sichtbare Platzierungen für 95 Apps, ohne unzugeordnete Registry-Apps.",
+            "Die Abnahme-Matrix zeigt alle Apps, Evidenzstatus, Suche/Filter und getrennte A–Z-Kennzahlen.",
+            "Das Funktionsaudit erkennt den System-Center-Launcher und sein open()-Modul.",
+            "Die Systemdiagnose zeigt neun technische Verfügbarkeitsprüfungen.",
+            "Das Geo-Quiz wird über die kanonische Registry-ID und Dispatcherroute gestartet; Frage und Fortschritt funktionieren.",
+            "Die HalDo-Atemübung startet die 4-7-8-Übung; Start- und Stoppzustand werden im Browser geprüft.",
+            "Der Browserlauf endet ohne ungefangene JavaScript-Seitenfehler."
           ],
-          "lastSuccessfulCommit": "79113387464e50d307821526e0b9ed2f952c9d2d",
-          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/46729312848"
+          "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
+          "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
+          "note": "10/10 explizite Chromium-Assertions im erfolgreichen Main-Push-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d. Das bleibt ein begrenzter technischer Teilnachweis; alle neun individuellen Release-Gates bleiben offen."
         }
       ],
       "note": "Begrenzter 8/8-Browser-Smoke-Test des bestehenden System Centers auf dem PR-40-Basisstand. Die neu ergänzte Qualitätsfreigabe wird separat im Integrationszweig browsergetestet. Keine der einzelnen Apps ist dadurch fachlich freigegeben."
@@ -631,5 +657,5 @@
       "note": "Technischer Teilnachweis, kein vollständiger nichtlinearer Videoeditor. Offen bleiben insbesondere Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Crop/Transform, Farbkorrektur, Audio-Mixer/Wellenformen, Proxy-/Medien-Relinking, Autosave/Versionshistorie, mehrere Exportprofile und echte mobile/Hardware-Abnahme. Projekt-JSON speichert keine Quelldatei-Binärdaten; Clips müssen beim erneuten Öffnen wieder importiert werden. Alle neun individuellen App-Release-Gates bleiben offen."
     }
   ],
-  "lastAnatomyEvidenceUpdate": "2026-12-12"
+  "lastAnatomyEvidenceUpdate": "2026-12-17"
 }
