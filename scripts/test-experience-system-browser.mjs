@@ -1139,6 +1139,21 @@ try{
   pass('Touch-fähiger Chromium kann ein Fenster mit dem Eckgriff tatsächlich in der Größe verändern.');
 
   // A conversation deletion must remove only the selected chat and update every open window.
+  await page.setViewportSize({width:1440,height:1000});
+  await settleWindowAnimations(chatProWindow);
+  // The second pop-out overlaps the original window. Use the existing native
+  // window menu to bring the original chat to the front before clicking delete.
+  await chatProWindow.locator('[data-hde-window-menu-button]').evaluate(button=>button.click());
+  const originalChatWindowMenu=chatProWindow.locator('[data-hde-window-menu-panel]');
+  await originalChatWindowMenu.waitFor({state:'visible',timeout:5000});
+  await originalChatWindowMenu.locator('[data-hde-window-menu-action="front"]').evaluate(button=>button.click());
+  await originalChatWindowMenu.waitFor({state:'hidden',timeout:5000});
+  await page.waitForFunction(({frontId,backId})=>{
+    const front=document.getElementById(frontId),back=document.getElementById(backId);
+    if(!front||!back)return false;
+    return Number.parseInt(getComputedStyle(front).zIndex,10)>Number.parseInt(getComputedStyle(back).zIndex,10);
+  },{frontId:chatProWindowId,backId:secondChatWindowId},{timeout:5000});
+
   const deleteConversationDialogPromise=page.waitForEvent('dialog');
   const deleteConversationClick=chatProShell.locator('[data-delete-conversation="'+secondConversation.id+'"]').click();
   const deleteConversationDialog=await deleteConversationDialogPromise;
