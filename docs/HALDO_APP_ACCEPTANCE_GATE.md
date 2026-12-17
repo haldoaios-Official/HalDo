@@ -523,3 +523,16 @@ Dies erhöht die nachgewiesenen Szenen-Datenschutz- und Wiederherstellungsteilfu
 **Geprüfter PR-Head:** `c3d4ba2d1247cf7ac6642816ff34abed16ce6914`. Direkt über GitHub für genau diesen Commit abgerufen: **19/19 Pull-Request-Workflows abgeschlossen und erfolgreich**. Die 19 Workflow-Run-URLs und der exakte Head-SHA sind in `app-acceptance-evidence.json` unter `currentPrCandidateVerification.latestFullPrCi*` festgehalten.
 
 Dieser Nachweis aktualisiert ausschließlich den vollständigen CI-Stand des PR-Kopfes. Die app-spezifischen Browser- und Accessibility-Teilnachweise bleiben an ihre jeweils separat dokumentierten Test-Commits gebunden. Die Reifegrade bleiben unverändert: **0 Apps vollständig akzeptiert, 10 teilweise browsergeprüft und 86 Apps mit individuellen Abnahmepunkten offen**; alle neun individuellen Release-Gates pro Teilnachweis bleiben offen. PR #289 bleibt Draft und ungemergt. Der erfolgreiche PR-CI-Lauf ist weder Produktfreigabe noch Merge oder GitHub-Pages-Deploy; `main` und die veröffentlichte Website werden dadurch nicht verändert.
+
+
+## Aktueller PR-#289-Nachweis – exakter Head 4631e62 (17.12.2026)
+
+**Geprüfter Commit:** `4631e62aee918a01bdbd65b542daabb918d38085` · **PR:** offen, Draft, nicht gemergt · **GitHub Actions:** 19/19 Workflows erfolgreich.
+
+- Experience-System: [Run 50161898767](https://github.com/haldoaios-Official/HalDo/actions/runs/50161898767), 38/38 Chromium-Prüfungen. Chat Pro und Emoji Pro Max einschließlich lokaler Tresor-, Szenen-, Porträt-, Fenster- und Responsive-Prüfungen.
+- Media Studios: [Run 50161898908](https://github.com/haldoaios-Official/HalDo/actions/runs/50161898908), erfolgreiche Music-/Video-Studio-, Haupt-Shell-, Audio- und ZIP-Portabilitätsregressionen.
+- App-Inventar: [Run 50161898809](https://github.com/haldoaios-Official/HalDo/actions/runs/50161898809), 79/79 protokollierte Prüfschritte erfolgreich.
+- Farbige Anatomie-App: [Run 50161898921](https://github.com/haldoaios-Official/HalDo/actions/runs/50161898921) erfolgreich.
+- Die vollständigen 19 Workflow-Run-URLs und der exakte Head-SHA stehen in `app-acceptance-evidence.json` unter `currentPrCandidateVerification.latestFullPrCi*`.
+
+**Nicht bestanden/ausstehend ist hier nicht zu behaupten:** Zwei Live-Smoke-Test-Schritte für GitHub Pages wurden übersprungen. Dieser CI-Lauf beweist keinen Pages-Deploy. Der Abnahmestand bleibt 0 vollständig akzeptierte Apps, 10 teilweise browsergeprüfte Apps und 86 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates bleiben offen. Die app-spezifischen Suite-Einträge behalten ihre jeweils eigenen historischen Test-Commits, da diese die Commits bezeichnen, auf denen die jeweilige Assertion erstmals verifiziert wurde. PR #289 bleibt Draft und ungemergt; `main` wurde nicht verändert.
