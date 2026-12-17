@@ -142,6 +142,68 @@ try {
     'The text-derived arrangement must produce a WAV with actual PCM payload.');
   pass('Music Studio: Text-zu-Instrumental-Entwurf rendert über die echte OfflineAudioContext-Engine eine nichtleere PCM-WAV-Datei.');
 
+  // A deterministic mock adapter verifies the real provider contract without
+  // pretending that a production AI music provider is connected to HalDo.
+  const providerSampleRate=44100,providerFrames=4410;
+  const providerWav=Buffer.alloc(44+providerFrames*2);
+  providerWav.write('RIFF',0,'ascii');providerWav.writeUInt32LE(36+providerFrames*2,4);
+  providerWav.write('WAVE',8,'ascii');providerWav.write('fmt ',12,'ascii');
+  providerWav.writeUInt32LE(16,16);providerWav.writeUInt16LE(1,20);providerWav.writeUInt16LE(1,22);
+  providerWav.writeUInt32LE(providerSampleRate,24);providerWav.writeUInt32LE(providerSampleRate*2,28);
+  providerWav.writeUInt16LE(2,32);providerWav.writeUInt16LE(16,34);
+  providerWav.write('data',36,'ascii');providerWav.writeUInt32LE(providerFrames*2,40);
+  for(let i=0;i<providerFrames;i++)providerWav.writeInt16LE(Math.round(Math.sin(2*Math.PI*330*i/providerSampleRate)*8000),44+i*2);
+  await page.evaluate(bytes=>{
+    window.__haldoMockMusicRequests={lyrics:null,song:null};
+    window.HalDoServices={music:{
+      async generateLyrics(request){
+        window.__haldoMockMusicRequests.lyrics=request;
+        return {lyrics:'[Strophe 1] Heimat klingt im Herzen.\\n[Refrain] Unser Lied trägt Hoffnung.'};
+      },
+      async generateSong(request){
+        window.__haldoMockMusicRequests.song=request;
+        return {audioBlob:new Blob([Uint8Array.from(bytes)],{type:'audio/wav'}),mimeType:'audio/wav',fileName:'HalDo-AI-Testsong.wav'};
+      }
+    }};
+  },Array.from(providerWav));
+  await musicRoot.locator('[data-tab="song"]').click();
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-ai').isEnabled(),true,
+    'The AI lyrics control must activate only after a test provider adapter is present.');
+  assert.equal(await musicRoot.locator('#hdms-song-ai').isEnabled(),true,
+    'The AI audio control must activate only after a test provider adapter is present.');
+  await musicRoot.locator('#hdms-song-lyrics-ai').click();
+  await musicRoot.locator('#hdms-song-provider-status').filter({hasText:'Liedtext vom verbundenen KI-Dienst übernommen'}).waitFor();
+  assert.match(await musicRoot.locator('#hdms-song-lyrics').inputValue(),/Unser Lied trägt Hoffnung/);
+  await musicRoot.locator('#hdms-song-ai').click();
+  await musicRoot.locator('#hdms-song-provider-status').filter({hasText:'KI-Audiodatei wurde lokal geprüft, gespeichert und in das Arrangement eingefügt'}).waitFor();
+  const providerSongState=await page.evaluate(()=>({
+    project:window.__haldoTestStore.get('music_studio_pro_v1'),
+    requests:window.__haldoMockMusicRequests
+  }));
+  assert.equal(providerSongState.requests.lyrics.language,'Kurmancî');
+  assert.equal(providerSongState.requests.song.audioFormat,'mp3');
+  assert.equal(providerSongState.requests.song.durationSeconds,90);
+  assert.equal(providerSongState.requests.song.voice,'Duett');
+  assert.equal(providerSongState.project.songDraft.lastMode,'ai-audio');
+  assert.equal(providerSongState.project.audioAssets.length,1);
+  assert.equal(providerSongState.project.audioAssets[0].name,'HalDo-AI-Testsong.wav');
+  assert.equal(providerSongState.project.audioClips.length,1);
+  assert.equal(providerSongState.project.audioClips[0].assetId,providerSongState.project.songDraft.lastGeneratedAudioAssetId);
+  const providerBinary=await page.evaluate(async assetId=>{
+    const db=await new Promise((resolve,reject)=>{
+      const request=indexedDB.open('haldo_music_media_v1',1);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    const asset=await new Promise((resolve,reject)=>{
+      const request=db.transaction('assets','readonly').objectStore('assets').get(assetId);
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+    });
+    db.close();return {bytes:asset&&asset.data&&asset.data.byteLength||0,duration:asset&&asset.duration||0};
+  },providerSongState.project.songDraft.lastGeneratedAudioAssetId);
+  assert.equal(providerBinary.bytes,providerWav.length);
+  assert.ok(providerBinary.duration>0.09&&providerBinary.duration<0.11);
+  pass('Music Studio: Ein kontrollierter Test-Provider liefert Lyrics und echte WAV-Bytes; HalDo importiert, validiert und speichert das Audio in IndexedDB und fügt es als Arrangement-Clip ein. Das ist ein Adaptervertragstest, kein Nachweis eines verbundenen Produktions-KI-Dienstes.');
+
   await musicRoot.locator('[data-tab="sequencer"]').click();
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('#hdms-demo').click();
