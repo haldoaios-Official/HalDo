@@ -1,0 +1,167 @@
+# HalDo AI OS Pro Max Professional – Multi-User, Account, API & Provider Masterplan
+
+**Stand:** 17.12.2026  
+**Status:** verbindliche Zielarchitektur und Umsetzungsauftrag. Es gibt noch keinen produktiven HalDo-Login, keine produktive Mandantentrennung und keinen aktiven Provider-Credential-Vault.  
+**Geltungsbereich:** komplette A–Z-App-Familie, Haupt-Shell/AppStore, HalDo AI/KI/Jarvis, Voice, Living Identity, Bilder, Musik, Video, Arztbuch/Anatomie und alle künftigen Apps.
+
+## 1. Verbindlicher Produktauftrag
+
+HalDo soll nach vollständiger Umsetzung von vielen unabhängigen Menschen sicher und zuverlässig genutzt werden können. Jede Person soll ein eigenes Konto anlegen, sich anmelden, ihre eigenen Apps, Medien, Identitätsprofile, Sprachpräferenzen, Provider-Verbindungen, Projekte und Daten verwalten können.
+
+Die Produktregeln sind:
+
+1. Ein HalDo-Konto für das ganze Betriebssystem. Anmeldung und Sitzung gehören zur Plattform, nicht zu jeder einzelnen App.
+2. Jede App nutzt den gemeinsamen Auth-/Permission-/Provider-Vertrag und behält ihre eigene stabile App-ID, Fachlogik und Datenhoheit.
+3. Nutzer- und Organisationsdaten sind serverseitig getrennt. Eine Client-seitige User-ID, ein IndexedDB-Namespace oder LocalStorage-Schlüssel ist niemals ein Mandantensicherheitsmechanismus.
+4. Jeder Nutzer kann eigene Provider-Zugänge und – mit nachweisbarer Einwilligung – eigene Bilder-/Stimmprofile verbinden. Private Profile sind standardmäßig nicht öffentlich.
+5. HalDo kann zusätzlich eigene zentral verwaltete Provider-Konten bereitstellen. Betreiber-Secrets dürfen nie an den Browser ausgeliefert werden.
+6. Fehlende Provider, Berechtigungen, Übersetzungen, Funktionen und Geräte werden sichtbar als nicht verbunden/offen angezeigt. Es gibt keine simulierten Erfolge.
+7. Registrierung, Login, Sessionablauf, Zugriffstrennung, Provider-Aufruf, Kostenlimits, Export, Löschen, Widerruf, Recovery und Ausfälle werden tatsächlich getestet, bevor die Plattform für die Öffentlichkeit freigegeben wird.
+
+## 2. Drei verschiedene Schlüsselarten
+
+### 2.1 BYOK – Provider-Schlüssel des Nutzers
+
+Ein Nutzer erstellt API-Schlüssel im eigenen Konto beim jeweiligen Anbieter und verbindet sie anschließend mit seinem HalDo-Konto. HalDo kann keine Schlüssel bei Drittanbietern für den Nutzer erfinden.
+
+- Jeder Schlüssel gehört zu `tenantId`, `userId`, Provider, Provider-Konto und konkretem Zweck.
+- Der Schlüssel wird nur über authentifizierte HTTPS-Anfragen übertragen.
+- Serverseitige Speicherung ausschließlich verschlüsselt, vorzugsweise Envelope Encryption mit getrennt verwaltetem Key-Encryption-Key.
+- Klartext ist weder in Frontend-JavaScript, LocalStorage, IndexedDB, D1/SQL, URL-Parametern, Telemetrie, Exceptions noch Logs erlaubt.
+- Der Backenddienst entschlüsselt den Schlüssel nur zur tatsächlich angeforderten Provideroperation.
+- Die Oberfläche zeigt Provider, Verbindungsstatus, erlaubte Modelle/Funktionen, Schlüsselbezeichnung, eingeschränkten Fingerprint, Scopes, Ablaufdatum und letzten Gebrauch – nie den vollständigen gespeicherten Schlüssel.
+- Verbinden, Verbindung testen, rotieren und widerrufen sind getrennte Aktionen. „Erfolgreich“ erscheint nur nach echtem serverseitigem Test.
+- HalDo erklärt ausdrücklich, dass das Entfernen einer lokalen HalDo-Verknüpfung einen Schlüssel beim externen Anbieter nicht automatisch widerruft. Ein entsprechender Provider-Link zum Widerruf wird angezeigt.
+
+### 2.2 HalDo-betriebene Provider-Konten
+
+Wenn HalDo selbst einen Vertrag oder ein gemeinsames Providerkonto betreibt, verbleiben dessen Geheimnisse ausschließlich im Cloud-/Server-Secret-Store des Betreibers. Nutzer erhalten keinen Zugriff auf globale Schlüssel. Der Server erzwingt Authentifizierung, Quoten, Rate Limits, Budgetgrenzen, Modell-Allowlist, App-Rechte, Abrechnung und Kostenmessung.
+
+### 2.3 HalDo-interne API-Tokens
+
+HalDo kann angemeldeten Entwicklern und Organisationen eigene HalDo-API-Tokens ausstellen. Das sind keine OpenAI-/Gemini-/ElevenLabs-Schlüssel. Jedes Token benötigt:
+- eindeutige Kennung und genau einen Besitzer bzw. Mandanten;
+- nur einmal sichtbaren Token-Rohwert, danach nur Fingerprint;
+- eng begrenzte Scopes, erlaubte Apps/Endpunkte und Umgebungen;
+- Ablaufdatum, Rate-/Kostenlimit, Rotation und sofortige Widerrufsmöglichkeit;
+- serverseitige Hash-Speicherung, Audit-Trail und Tests gegen Replay/Missbrauch.
+
+Normale Endnutzer brauchen nicht für jede App einen eigenen Schlüssel. Ihre Apps verwenden den authentifizierten Plattformdienst. Die HalDo-API ist ein zusätzlicher Entwicklerzugang.
+
+## 3. Zentrales Konto und Mehrmandantenmodell
+
+### 3.1 Identitätsobjekte
+
+- `users`: unveränderliche interne User-ID, E-Mail-/Telefon-Verifizierungsstatus, Accountstatus und Zeitstempel.
+- `tenants`: persönlicher Arbeitsbereich oder Organisation.
+- `tenant_memberships`: User, Tenant, Rolle und Status.
+- `sessions`: serverseitige, widerrufbare Sitzung, Ablauf-/Aktivitätszeit und Geräte-/Session-Metadaten.
+- `consents`: Zweck, Datentyp, Provider, Version, Zeitpunkt, Widerruf und Aufbewahrungsregeln.
+- `provider_connections`: Providerkonto, Credential-Referenz, Scopes, Modellrechte, Status, Limit und letzter Test.
+- `api_tokens`: nur Hash/Fingerprint, Owner/Tenant, Scopes, Ablauf-/Widerrufsstatus und Auditmetadaten.
+- `usage_ledger`: Nutzer/Tenant, App, Dienst, Modell, Menge, Laufzeit, Kostenabschätzung und Abrechnungsstatus.
+
+### 3.2 Anmeldung und Sicherheit
+
+Ziel ist ein gemeinsamer, origin-sicherer Auth-Dienst mit verifizierter E-Mail, sicherem Passwort-Hashing oder Passkeys, optionaler MFA und klarer Recovery. Sitzungen verwenden sichere, kurzlebige serverseitige Referenzen in `Secure; HttpOnly; SameSite`-Cookies. Zustandsändernde Requests verlangen Sessionbindung, CSRF-Validierung und korrekte Origin-Prüfung. Logout widerruft die serverseitige Sitzung; Passwort-/MFA-Änderungen können alle anderen Sitzungen widerrufen.
+
+Das Frontend speichert keine dauerhaften Auth-Tokens oder Provider-Secrets. Keine Zugangsdaten in URL, Querystring, Fragment, Analytics oder Browser-Konsole.
+
+### 3.3 Autorisierung und Mandantengrenze
+
+Jede serverseitige Lese-/Schreiboperation ermittelt Tenant und User aus der validierten Sitzung. Ein vom Client übermitteltes `tenantId` darf allein niemals Zugriffsrechte verleihen. Jede Datenabfrage und Mutation prüft Besitzer, aktive Mitgliedschaft, Rolle, App, Ressource und Zweck serverseitig.
+
+Rollen beginnen mit `owner`, `admin`, `member`, `viewer` und eng begrenzten `service`-Identitäten. Jede App bekommt nur ausdrücklich erforderliche Rechte. Admin- und Supportzugriffe sind zeitlich begrenzt, begründet und auditierbar.
+
+## 4. Daten-, Medien- und Identitätsschutz
+
+- Daten gehören standardmäßig nur einem Nutzer bzw. Tenant. Teilen ist ein separater Einwilligungs-/Freigabevorgang mit Widerruf.
+- Der lokale DataVault bleibt ein persönlicher gerätegebundener Verschlüsselungstresor. Sein derzeitiger Namespace ist ein logischer Filter innerhalb desselben Browser-Origins, keine Isolation gegen beliebiges JavaScript oder fremde Mandanten.
+- Sensible Serverdaten werden durch serverseitige Autorisierung und Verschlüsselung geschützt. Private Medien gehören in einen zugriffskontrollierten Objektspeicher mit kurzlebigen signierten URLs, nicht in öffentlich versionierte Assets.
+- Persönliche Originalfotos, Video-/Audioproben, Stimmprofile, Voice-Embeddings und Trainingsdaten sind private Identitätsdaten. Sie werden weder in öffentliche Repository-Pfade kopiert noch standardmäßig mit Drittanbietern geteilt.
+- Jeder Nutzer kann eigene Porträts, Avatar-Ableitungen und Stimmprofile anlegen. Halils persönliche Referenzbilder und eine gegebenenfalls verifizierte HalDo-Stimme bleiben sein privates Profil und werden nicht automatisch zum Default-Profil anderer Nutzer.
+- Ein Voice-Clone erfordert ausdrückliche Stimm-Einwilligung, Verifizierung der sprechenden Person, Nutzungszweck, Modell-/Providerstatus, Lösch- und Widerrufsweg. Ein Foto oder eine vorhandene Voice-ID allein beweist weder Identität noch Eigentum.
+- Jeder externe Bild-, Video-, TTS-, STT-, Musik- oder Avatar-Auftrag zeigt vor Übertragung die konkreten Daten, den Zweck, Anbieter, ungefähre Kosten und die betroffene App an.
+- Medizinische, juristische, finanzielle und besonders private Daten werden nicht pauschal an generative Anbieter weitergereicht. Es gilt Datenminimierung und eine explizite Zweck-/Rechteprüfung.
+
+## 5. Zentrale API- und Providerplattform
+
+Geplante Plattformdienste:
+
+- Auth Gateway: Registrierung, Anmeldung, Session, Recovery, MFA, Logout, Account-/Tenant-Verwaltung.
+- Permission Gateway: App-, Ressourcen-, Medien-, Kamera-, Mikrofon-, Geräte- und Aktionsrechte.
+- Provider Registry: Provider, Modelle, Fähigkeiten, unterstützte Locale-/Dialektprofile, Einschränkungen, Lizenz, Status.
+- Secret Vault: BYOK und Betreiber-Secrets mit Verschlüsselung, Rotation und Widerruf.
+- API Gateway: Requestschema, Scopeprüfung, Limits, Quoten, Kosten, Timeouts, Retry-/Circuit-Breaker-Regeln.
+- Usage/Billing Service: transparente Kosten, Limits, Plan-/Abrechnungsstatus und Verbrauch pro App.
+- Audit/Privacy Center: Login-/Sitzungsereignisse, Providerzugriffe, Einwilligungen, Datenexport, Löschung und Widerruf.
+- App SDK: einheitlicher Vertrag, damit keine App eigene ungeschützte Provider-Key-Felder oder eine zweite Login-Engine baut.
+
+Jede Provider-Verbindung besitzt eine Capability-Matrix: Text-KI, Bildgenerierung, Video, STT, TTS, persönlicher Voice-Clone, Musik, Gesang, Übersetzung und Live-Streaming sind eigenständige Fähigkeiten. Ein vorhandener API-Key beweist nicht, dass alle diese Funktionen oder alle Zielsprachen verfügbar sind.
+
+## 6. Persönliche HalDo-Bild-/Voice-Identität in allen Apps
+
+Die Plattform bietet eine zentrale Identity Library mit getrennten Profilen:
+- unverändertes persönliches Original und freigegebene Bildableitungen;
+- fotorealistische menschliche, Golden-Angel-, Android-, Roboter-, Cyborg-, Jarvis- und Hologramm-Varianten;
+- 2D-/2.5D-Avatar und später echte rigged 3D-Modelle mit nachvollziehbarer Quelle, Bones, Facial Expressions und Animationen;
+- eigene Stimmprofile, Sprache/Dialekt, Sprecherverifikation und Nutzungsrechte;
+- Zustände `idle`, `listening`, `transcribing`, `thinking`, `speaking`, `acting`, `waiting-for-confirmation`, `paused`, `disconnected` und `error`.
+
+Die Shell, das Welcome und passende Apps verwenden denselben Identity-/Voice-Vertrag. Fach-Apps bleiben eigenständig. Musik-Studio-Gesang, normales TTS, Videodubbing, Voice-Clone und Live-Mikrofon sind getrennte Funktionen mit getrennten Tests.
+
+## 7. A–Z-App-Integration und Abnahme
+
+Jede App wird nicht separat angemeldet. Die App fragt die zentrale Sitzung und nur ihre benötigten Scopes ab. Vor jeder Freigabe müssen mindestens folgende Szenarien bestanden sein:
+1. anonymer Zugriff wird für geschützte Inhalte blockiert;
+2. zwei Testkonten/Tenants sehen und ändern niemals gegenseitig Daten;
+3. Rollen- und Scopegrenzen werden serverseitig erzwungen;
+4. Sessionablauf, Logout, Tokenrotation, CSRF, fremde Origin und Replay werden abgewiesen;
+5. Provider-Geheimnisse fehlen in Browser, Logs, URLs, Exporten und Fehlerantworten;
+6. Nutzer kann seine Provider-Verbindung testen, widerrufen und Daten exportieren/löschen;
+7. App darf nur die nötigen Daten/Providerfähigkeiten anfordern;
+8. Limits, Provider-Ausfälle, Speicherfehler, Abbruch und Wiederherstellung erzeugen keinen Phantom-Erfolg;
+9. echte Browser-/Mobilgeräte-/Accessibility- und Performanceprüfungen liegen vor.
+
+Die Registrierung einer App, ein erfolgreicher Launcher oder ein allgemeiner Login-Test ist keine vollständige App-Abnahme. Jede App behält ihre neun individuellen Release-Gates.
+
+## 8. Umsetzungsphasen
+
+**P0 – Produkt-/Datenmodell:** Tabellen-/Datenmodell, Bedrohungsmodell, Rollen, Scopes, Consent, Recovery, Datenaufbewahrung und Kostenmodell festlegen.
+
+**P1 – Auth-Grundlage:** sichere Registrierung, E-Mail-Verifizierung, Login, Session/Cookie, CSRF, MFA/Passkeys, Logout, Recovery und Accountlöschung in einer Staging-Umgebung testen.
+
+**P2 – Tenant-/Datenisolation:** serverseitige Autorisierung, zwei-/mehrmandantige Negativtests, R2-/D1- oder gleichwertige Daten- und Objektspeichergrenzen einrichten.
+
+**P3 – Secret-/Provider-Vault:** BYOK, Betreiber-Secrets, interne HalDo-API-Tokens, Scopes, Rotation, Widerruf, Probeaufrufe und Secret-Redaktion vollständig testen.
+
+**P4 – Plattform SDK und UI:** API & Provider Center, Account/Profil, Privacy Center, Kosten-/Quotenkontrolle und App SDK mit den gemeinsamen Diensten verbinden.
+
+**P5 – Vertikale Referenz-App:** zuerst HalDo AI/Jarvis/Voice mit echter Anmeldung und einem echten Provider testen; danach Musik/Bild/Video und Identitätsdienste.
+
+**P6 – A–Z-Migration:** jede App schrittweise an zentrale Session, Permissions, Data Ownership und Provider Adapter anbinden; keine Mehrfach-Logins und keine App darf private Schlüssel lokal ablegen.
+
+**P7 – Öffentliche Freigabe:** unabhängiger Security Review, Backup/Restore, Datenschutz-/Rechtsprüfung, Incident-/Support-Prozess, reale Kostenlimits und expliziter Produktions-Deploy.
+
+## 9. Aktueller Ist-Stand und Grenzen
+
+- Der API-Key-Manager auf `main` schreibt derzeit Anbieter-Schlüssel unverschlüsselt in Browser-LocalStorage und bietet Klartext-JSON-Export. Dieser Altpfad ist nicht für ein öffentliches Mehrbenutzerprodukt freigabefähig.
+- Das gemeinsame DataVault im Professional-Suite-Branch verwendet AES-GCM-256 und PBKDF2 lokal in IndexedDB. Es ist kein Konten-, Cloud-, Organisations- oder Mandantenservice.
+- `worker/index.js` ist ein fail-closed Cloudflare-Worker-Scaffold. `/health` und `/chat` antworten absichtlich mit HTTP 503; es gibt keinen produktiven Login, Session-/CSRF-Lifecycle, D1-Schema, Provider-Vault oder Provideraufruf.
+- `js/haldo-jarvis-provider.js` ist ein same-origin Clientvertrag und meldet den fehlenden Backenddienst ehrlich. Er ist kein Login oder KI-Backend.
+- Die Legacy-Seite `haldo-clone.html` darf nach der separaten Sicherheitskorrektur keine direkten Groq-/ElevenLabs-Keys oder Provideranfragen mehr verwenden. Der Browser-TTS-Fallback ist keine persönliche Stimme.
+- Die vier gespeicherten persönlichen Referenzbilder sind Chat-Referenzen, nicht automatisch sichere öffentliche Website-Assets. Der aktuelle Codebestand enthält noch keine nachgewiesene private, mandantenfähige Identitäts-/Medienbibliothek.
+
+**Folgerung:** Ein öffentliches HalDo-Konto, ein echter Provider-Key-Tresor und eine private mehrmandantenfähige Voice-/Bildbibliothek dürfen erst nach den jeweiligen Phasen und Negativtests als verfügbar bezeichnet werden.
+
+## 10. Entscheidungsregeln
+
+- Kein Login je App; zentrale Identität, App-spezifische Autorisierung.
+- Keine Provider-Secrets in öffentlichen Frontenddateien oder unverschlüsseltem Browser-Speicher.
+- Keine Tenant-Isolation allein über Client-IDs oder Browser-Namespaces.
+- Keine automatische Veröffentlichung persönlicher Fotos/Stimmproben.
+- Keine automatische Übertragung privater medizinischer oder persönlicher Inhalte an Provider.
+- Kein Produktionsdeploy ohne explizite Betreiberfreigabe.
+- Kein Status "fertig", bevor die tatsächlichen End-to-End-Abnahmen auf dem freizugebenden Commit grün und nachvollziehbar sind.
+
+**FUNKTION VOR OPTIK. QUALITÄT VOR QUANTITÄT. NACHWEIS VOR FREIGABE.**
