@@ -6,7 +6,7 @@
 
 - **95 aktive Registry-Apps** und **95/95 sichtbare Apps / Platzierungen**.
 - **26 A–Z-Kategorien**, **134 eindeutige A–Z-Zuordnungen**, **39** geplante Kategorie-IDs ohne Registry-Eintrag, **0** registrierte Apps ohne Kategorie.
-- **0 vollständig freigegeben**, **6 teilweise browsergeprüft**, **89** Apps mit offener individueller Abnahme. Die sechs Teilnachweise sind Anatomie, Arztbuch, Fitness, QR Studio, QR Sticker und System Center; alle neun Release-Gates bleiben offen.
+- **0 vollständig freigegeben**, **8 teilweise browsergeprüft**, **87** Apps mit offener individueller Abnahme. Die acht Teilnachweise sind Anatomie, Arztbuch, Fitness, Music Studio, QR Studio, QR Sticker, System Center und Video Studio; alle neun Release-Gates bleiben für die acht Teilnachweis-Apps offen.
 
 **Nachweisstand:** Der letzte Main-Push-Inventarlauf vor PR #282, [Run #49953284720](https://github.com/haldoaios-Official/HalDo/actions/runs/49953284720) auf `b64cf484c0607bd8f5785e79930b2d4bdfaa8ae1`, bestand die Registry-/A–Z-/Acceptance-Verträge, die app-spezifischen Chromium-Regressionen und die veröffentlichten Pages-Smoke-Tests für Anatomie und QR. Der vollständige Inventarlauf auf dem PR-#282-Merge-Kandidaten [Run #49954129233](https://github.com/haldoaios-Official/HalDo/actions/runs/49954129233) bestand ebenfalls. PR #282 wurde danach in `main` übernommen; ein separater Pages-Deploy-/Live-Smoke-Lauf nach dem Merge-Commit ist nicht belegt.
 
@@ -14,11 +14,16 @@
 
 **Fitness:** **13/13** Haupt-Shell-Prüfungen im Inventarlauf auf dem PR-#282-Kandidaten bestanden. Die neun Produkt-Release-Gates bleiben offen. **Arztbuch:** Die Dokument-/Einwilligungs-/Überweisungsregression bestand mit **10/10**; auch dies ist keine Freigabe für echte Patientendaten oder einen Mehrbenutzerbetrieb.
 
+**Music Studio:** Der Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestand **18/18** explizite Media-Core-Assertions, **15/15** Haupt-Shell-/Storage-Assertions und **12/12** ZIP-Portabilitätsassertions. Belegt sind echte Mikrofonaufnahme mit Stream-Freigabe, WAV-Import/-Wiedergabe, PCM-WAV- und MIDI-Export, Audio-Clips mit Trim/Gain/Pan, ZIP-Import/-Export mit SHA-256, Abbruch, Quota-Rollback und Wiederherstellung. Der getestete Commit c66dd0d65d4a7c553ffda98ef4defe13e424f0c8 enthält dieselben Musik-/Portabilitätsmodule, Tests und dieselbe index.html wie der Main-Prüfstand nachfolgend; PR #282 hat sie nicht verändert. MIDI-Import, Hardware-I/O, freie Mehrspur-Timeline, vollständige Instrument-/Effektkette, KI-Musik und echte Vocals bleiben offen. Music Studio bleibt partial.
+
+**Video Studio:** Im selben erfolgreichen Main-CI-Lauf [#49860829090](https://github.com/haldoaios-Official/HalDo/actions/runs/49860829090) bestanden die gemeinsamen **18/18** Media-Core- und **15/15** Haupt-Shell-/Storage-Assertions. Belegt sind WebM-Import und Metadaten-Decodierung, Fehler-Recovery beim MediaStream-Setup, ein per Chromium/FFprobe überprüfter WebM-Export mit Video- und Audiostream sowie das Freigeben temporärer Blob-URLs beim Schließen. Die Mehrspur-Timeline, Übergänge, Titel-/Untertitelspuren, Keyframes/Effekte, Farbkorrektur, Audio-Mixer und persistentes Medien-Relinking sind noch offen. Video Studio bleibt partial.
+
+
 **Anatomie-Grenze:** Die 179 lokalen GLB-Skelettteile und ihre Quellraum-/SHA-Prüfungen sind technisch belegt. Vollständige Muskel-, Organ-, Nerven- und Gefäßlayer, vollständige pädiatrische Ganzkörpermodelle sowie fachliche/klinische Validierung sind dadurch nicht nachgewiesen.
 
 **Worker-Grenze:** PR #282 ergänzt statische Asset-Ausschlüsse und einen CI-Dry-Run. Der Worker bleibt absichtlich fail-closed; kein produktiver Worker-Deploy und kein aktives KI-Backend sind nachgewiesen.
 
-> Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Frühere Kennzahlen wie 85/90/91/93 Apps dürfen nicht als aktueller Main-Bestand gelesen werden.
+> Die nachfolgenden Abschnitte behalten ihre ursprünglichen Datums- und Commit-Angaben als historische Prüf-Snapshots. Frühere Kennzahlen wie 85/90/91/93 Apps sowie ältere Medien-Statusangaben vor Run #49860829090 dürfen nicht als aktueller Main-Bestand gelesen werden.
 
 Historischer Ausgangsprüfstand: 30.11.2026
 Historischer Hauptzweig-Snapshot: main
