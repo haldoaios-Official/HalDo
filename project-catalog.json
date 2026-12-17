@@ -458,7 +458,7 @@
       "type": "JavaScript",
       "area": "HalDo Musik Studio Pro",
       "status": "loaded-in-shell",
-      "size": 109160
+      "size": 110642
     },
     {
       "path": "HalDo/apps/music-studio-pro/workers/music-studio-portability-worker.js",
@@ -1305,7 +1305,7 @@
       "type": "Markdown",
       "area": "HalDo Produktplanung und Dokumentation",
       "status": "documentation",
-      "size": 6096
+      "size": 6728
     },
     {
       "path": "docs/HALDO_CLONE_PRO_MAX_MASTERPLAN.md",
@@ -1382,7 +1382,7 @@
       "type": "Markdown",
       "area": "Musikstudio KI-Adaptervertrag",
       "status": "documentation",
-      "size": 11067
+      "size": 11405
     },
     {
       "path": "docs/HALDO_MUSIC_STUDIO_MASTERPLAN.md",
@@ -1760,7 +1760,7 @@
       "type": "HTML",
       "area": "HalDo AI OS Haupt-Shell",
       "status": "main-entry",
-      "size": 1064317
+      "size": 1064482
     },
     {
       "path": "index_alt.html",
@@ -6443,7 +6443,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 81553
+      "size": 81897
     },
     {
       "path": "scripts/test-ezidi-pro-max-browser.mjs",
@@ -6590,7 +6590,7 @@
       "type": "JavaScript-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 41178
+      "size": 44793
     },
     {
       "path": "scripts/test-notes-safe-rendering.mjs",
