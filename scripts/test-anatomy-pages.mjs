@@ -108,6 +108,19 @@ try{
 
   const root=page.locator('.hsa-root').last();
   await root.waitFor({state:'visible',timeout:30000});
+  const personalPortrait=root.locator('[data-hsa-persona-portrait]');
+  await personalPortrait.waitFor({state:'visible',timeout:10000});
+  await page.waitForFunction(()=>{
+    const image=Array.from(document.querySelectorAll('.hsa-root')).pop()?.querySelector('[data-hsa-persona-portrait]');
+    return image instanceof HTMLImageElement&&image.complete&&image.naturalWidth>0&&image.naturalHeight>0;
+  },null,{timeout:10000});
+  const portraitEvidence=await personalPortrait.evaluate(image=>({
+    src:image.getAttribute('src'),alt:image.alt,width:image.naturalWidth,height:image.naturalHeight
+  }));
+  assert.equal(portraitEvidence.src,'assets/avatars/personal/haldo-portrait.webp');
+  assert.match(portraitEvidence.alt,/Originalporträt.*2D/i);
+  assert.ok(portraitEvidence.width>0&&portraitEvidence.height>0,
+    'Live Pages must deliver the approved personal portrait as a real 2D image.');
   await root.locator('[data-hsa-part]').first().waitFor({state:'visible',timeout:30000});
   assert.equal(await root.locator('[data-hsa-part]').count(),179,
     'Live Pages Anatomy launcher must expose all 179 selectable catalogue entries.');
@@ -133,13 +146,37 @@ try{
   const landmarkCanvas=await root.locator('[data-hsa-stage] canvas').boundingBox();
   assert.ok(landmarkCanvas&&landmarkCanvas.width>100&&landmarkCanvas.height>100,
     'Live Pages must keep the 3D canvas visible while the landmark editor is expanded.');
+
+  // Verify the exact Arztbuch overview update on the published website, not
+  // only the separately pinned skeleton viewer above.
+  await page.waitForFunction(()=>typeof window.HalDo?.Arztbuch?.open==='function',null,{timeout:15000});
+  const openedArztbuch=await page.evaluate(()=>window.HalDo.Arztbuch.open());
+  assert.equal(openedArztbuch,true,'The published Arztbuch entry point must open the existing workspace.');
+  const arztbuchRoot=page.locator('.hdx-anatomy-host').last();
+  await arztbuchRoot.waitFor({state:'visible',timeout:15000});
+  const overviewTab=arztbuchRoot.locator('.hdx-tab[data-arzt-tab="overview"]');
+  await overviewTab.waitFor({state:'visible',timeout:10000});
+  const colorfulCard=arztbuchRoot.locator('.hdx-card').filter({hasText:'Farbige Anatomie'}).first();
+  await colorfulCard.waitFor({state:'visible',timeout:10000});
+  const colorfulCardText=await colorfulCard.innerText();
+  assert.match(colorfulCardText,/Persönliches 2D-Porträt/);
+  assert.match(colorfulCardText,/getrennten Körper- und Human-Atlas-Quelllayern/);
+  const colorfulLaunch=arztbuchRoot.locator('button.hdx-btn[data-arzt-tab="anatomy"]');
+  assert.match(await colorfulLaunch.innerText(),/Farbige Anatomie öffnen/);
+  await colorfulLaunch.click();
+  const colorfulTab=arztbuchRoot.locator('.hdx-tab[data-arzt-tab="anatomy"]');
+  assert.match(await colorfulTab.innerText(),/Farbige Anatomie/);
+  await arztbuchRoot.locator('[data-human-atlas-build-male]').waitFor({state:'visible',timeout:10000});
+  assert.equal(await arztbuchRoot.evaluate(node=>node.dataset.haldoAnatomyMode),'human-atlas');
   assert.deepEqual(failedCriticalRequests,[]);
   assert.deepEqual(pageErrors,[]);
 
   console.log('PASS GitHub Pages main index loaded: '+baseURL);
   console.log('PASS live Anatomy runtime, 179-entry catalog and empty-coordinate template with glTF meter evidence were published.');
   console.log('PASS live Anatomy app opened through its pinned HalDo launcher; unregistered skull stays hidden.');
+  console.log('PASS live Anatomy launcher loaded the approved PersonalPhotoLibrary portrait as a decoded 2D image.');
   console.log('PASS live landmark editor exposes three manual pairs, standard-based meter units, and a visible 3D canvas.');
+  console.log('PASS published Arztbuch overview exposes Farbige Anatomie, the personal 2D portrait notice, and the working launch route.');
   console.log('RESULT HalDo Anatomy Pages smoke test passed.');
 }catch(error){
   console.error(error);
