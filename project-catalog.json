@@ -1984,7 +1984,7 @@
       "type": "SQL-Migration",
       "area": "HalDo Account & Identity Backend",
       "status": "backend-scaffold",
-      "size": 16110
+      "size": 17083
     },
     {
       "path": "models/adult_male/adult_female/baby.glb/c2.glb",
@@ -6506,7 +6506,7 @@
       "type": "Python-Modul",
       "area": "Tests und Entwicklungswerkzeuge",
       "status": "quality-tooling",
-      "size": 18369
+      "size": 20038
     },
     {
       "path": "scripts/test-jarvis-app-browser.mjs",
