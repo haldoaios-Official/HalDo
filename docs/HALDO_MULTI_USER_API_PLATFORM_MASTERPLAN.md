@@ -225,3 +225,18 @@ Die SQLite-Vertragsprüfung umfasst jetzt auch Negativfälle für fremde Porträ
 
 **Nicht produktiv:** Diese Tabellen sind erst Schemaentwurf und Testvertrag. Noch keine private Medien-Cloud, Upload-API, Identitätsprofilverwaltung, Stimmverifizierung, Voice-Clone-Trainingsstrecke oder echte Profil-Synchronisierung im laufenden Worker.
 
+## 12. D1-Schema-Härtung – Eigentümer, Tenant-Mitgliedschaft und Consent-Lifecycle (17.12.2026)
+
+Die Schemafassung wurde im Branch weiter gehärtet. Zusätzlich zu den Tabellen/Fremdschlüsseln gelten jetzt folgende Datenbankinvarianten:
+
+- Beim Anlegen eines Tenants wird die aktive Owner-Mitgliedschaft automatisch innerhalb derselben Datenbanktransaktion erzeugt. Ein inaktives Konto kann keinen Tenant anlegen.
+- Owner-Zuordnung ist in dieser ersten Schemafassung unveränderlich. Die Owner-Mitgliedschaft kann weder gelöscht, auf einen anderen Nutzer übertragen, herabgestuft noch suspendiert werden. Ein späterer Owner-Transfer braucht einen eigenen geprüften Workflow.
+- Tenant-gebundene Einwilligungen müssen auf eine tatsächliche Mitgliedschaft desselben Nutzer-/Tenant-Paares verweisen; eine bloß existierende User-ID und Tenant-ID reichen nicht.
+- Identitäts- und Voice-Profile verlangen eine passende, noch gültige Einwilligung für den konkreten Zweck. Das Teilen benötigt eine zusätzliche, separate Sharing-Einwilligung; eine allgemeine Profil-Einwilligung reicht dafür nicht.
+- Der Widerruf der Erstellungs-/Quell-Einwilligung deaktiviert das zugehörige Profil und entfernt es als Standardprofil. Der Widerruf einer Sharing-Einwilligung setzt das Profil wieder auf privat zurück.
+- Neue Sessions dürfen nur für aktive Konten angelegt werden. Wird ein Konto von aktiv auf suspendiert/deletion-pending/deleted gesetzt, werden seine aktiven Sessions im Schema-Trigger widerrufen.
+- Ein Provider-Connector kann den Datenbankstatus `verified` nur mit einem Testzeitstempel tragen. Das bleibt ein struktureller Zeitnachweis, kein kryptografischer Beweis eines echten Provideraufrufs.
+
+Der SQLite-Vertragstest enthält Negativfälle für inaktive Tenant-Owner, falsche Owner-Rollen, Owner-Löschung/-Demotion, fremde Tenant-Consents, falsche Profil-/Sharing-Consents, Widerruf von Profil-/Sharing-Rechten sowie Sessionwiderruf bei Kontosperrung.
+
+**Abgrenzung:** Diese Trigger und Constraints härten nur die Datenbankstruktur. Sie ersetzen weder eine serverseitige Autorisierung pro API-Request noch einen echten Auth-/CSRF-/Providerdienst. Die Migration bleibt unapplied, und der Cloudflare Worker bleibt fail-closed.
