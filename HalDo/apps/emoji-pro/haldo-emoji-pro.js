@@ -318,8 +318,13 @@
     }
     function syncFields() {
       root.querySelector('[data-prompt]').value = state.prompt;
-      Array.from(root.querySelector('[data-action-select]').options).forEach(function (option) {
-        option.selected = state.actions.indexOf(option.value) >= 0;
+      var actionSelect=root.querySelector('[data-action-select]');
+      var actionOptions=Array.from(actionSelect.options);
+      var orderedSelected=state.actions.map(function(id){return actionOptions.find(function(option){return option.value===id;});}).filter(Boolean);
+      var unselected=actionOptions.filter(function(option){return state.actions.indexOf(option.value)<0;});
+      orderedSelected.concat(unselected).forEach(function(option,index){
+        option.selected=index<orderedSelected.length;
+        actionSelect.appendChild(option);
       });
       root.querySelector('[data-drink]').value = state.drink;
       root.querySelector('[data-person-a]').value = state.personA;
