@@ -296,3 +296,32 @@ Persönliche HalDo-Bild-/Performer-Identität wird über den gemeinsamen Identit
 - Fehler, Timeouts, Provider-Trennung und Ressourcen-Cleanup sind getestet.
 
 **Aktueller Status:** Der DAW-Grundkern ist vorhanden. KI-Songgenerierung und Vocal-Engine sind weiterhin nicht verbunden. Dieser Abschnitt ist Soll-/Abnahmespezifikation und keine Implementierungsfreigabe.
+
+
+## 9. Text → Song Creator – Implementierungsstand 17.12.2026
+
+**Feature-Branch:** \`feat/haldo-music-text-to-song-20261217\`  
+**Status:** Implementierungsvorschlag und Browserabnahme stehen aus; nicht in \`main\`.
+
+### Im Branch hinzugefügt
+- Eigener Tab „Text → Song“ mit Songidee, Lyrics, Genre, Sprache, Stimmung, Gesangswunsch, Instrumenten, BPM und Länge.
+- Songparameter und Lyrics werden als \`songDraft\` im bestehenden Projektzustand gespeichert.
+- Lokaler Text-zu-Instrumental-Entwurf erzeugt Intro, Strophe, Refrain und Bridge als vier neue Patterns, dazu ein acht Takte langes Arrangement und Piano-Roll-Noten.
+- Der Entwurf kann mit dem bestehenden Web-Audio-Motor abgespielt und als echter WAV-/MIDI-Inhalt exportiert werden.
+- Ein vorhandener Projektinhalt wird vor dem Ersetzen des aktuellen Arrangements durch eine Bestätigungsabfrage geschützt; vorhandene Patterns bleiben im Projekt erhalten.
+- KI-Schaltflächen werden nur aktiv, wenn ein sicherer Dienstadapter vorhanden ist.
+
+### Grenzen
+- Der lokale Kompositionsweg erzeugt keine singende menschliche oder KI-Stimme. Die Spur „Vocal Synth“ bleibt ein Synthesizer.
+- Ein KI-Lyrics- oder KI-Audio-Provider ist nicht verbunden. Ohne Backend wird keine KI-Generierung behauptet.
+- Der Browser-Adaptervertrag und der selbst gehostete ACE-Step-Kandidat sind separat in [HALDO_MUSIC_AI_ADAPTER.md](./HALDO_MUSIC_AI_ADAPTER.md) dokumentiert.
+- Das aktuelle lokale Medienlimit bleibt 20 MiB und 180 Sekunden; für den KI-Adapter ist MP3 vorgesehen, damit fertige Audiodateien in die vorhandene lokale Importkette passen.
+
+### Abnahmekriterien für diesen Branch
+- [ ] Chromium: Text, Lyrics und kreative Parameter werden gespeichert und nach erneutem Öffnen wiederhergestellt.
+- [ ] Chromium: vier Patterns enthalten echte Noten- und Sequencerdaten; alle acht Takte zeigen die richtige Reihenfolge.
+- [ ] Chromium: Wiedergabe und WAV-Export enthalten hörbare/nichtleere Audiodaten aus dem Text-zu-Instrumental-Entwurf.
+- [ ] Chromium: KI-Schaltflächen bleiben ohne Adapter deaktiviert.
+- [ ] Adaptertest: Testdienst liefert fertige Audio-Bytes; Audio wird validiert, nach IndexedDB importiert, ins Arrangement eingefügt und danach über ZIP-Projekttransfer wiederhergestellt.
+- [ ] Die bestehende Music-/Video-Regression und Projektportabilität bleiben unverändert erfolgreich.
+
