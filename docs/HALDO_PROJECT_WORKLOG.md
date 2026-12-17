@@ -146,3 +146,8 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 - Der bisherige Büroklammer-Platzhalter speicherte nur den Dateinamen und verwarf die eigentlichen Datei-Bytes. Dieser irreführende Eingabepfad wurde entfernt.
 - Die Chat-Oberfläche zeigt den Dateitransfer jetzt ausdrücklich deaktiviert („Datei folgt“), bis lokaler Binärspeicher, Größen-/Typprüfung, Download und authentifizierte Serverübertragung umgesetzt und browsergeprüft sind.
 - Eine Regression prüft, dass kein aktives Datei-Input-Feld vorhanden ist und die deaktivierte Schaltfläche den offenen Backend-/Speicherumfang erklärt.
+### Emoji-Sticker-Teilen – Browser-Gesture abgesichert – 17.12.2026
+
+- Der native Teilen-Dialog wird jetzt unmittelbar aus der echten Schaltflächenaktion aufgerufen. Vor `navigator.share()` wird kein asynchrones Foto-/PNG-Rendering mehr abgewartet.
+- Das Teilen-Menü übergibt die Szenenbeschreibung; SVG/PNG mit eingebetteten Porträts bleibt ein eigener Export-Schritt.
+- Die Experience-System-Chromium-Suite enthält eine Regression mit kontrolliertem `navigator.share`: genau ein Aufruf aus dem Klick, keine vorherigen Foto-Fetches und kein stiller Datei-Share-Versuch.
