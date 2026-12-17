@@ -75,6 +75,7 @@ try {
       Registry: {featured:[]},
       Launch(app) { if (app && app.open) app.open(); }
     };
+    window.__haldoNativeStoreWriter=window.HalDo.Store.setOrThrow;
   });
 
   await page.addScriptTag({path:path.join(ROOT, 'HalDo/apps/music-studio-pro/music-studio-pro.js')});
@@ -655,7 +656,9 @@ try {
     if(window.__haldoOriginalStoreSetOrThrow)window.HalDo.Store.setOrThrow=window.__haldoOriginalStoreSetOrThrow;
     delete window.__haldoOriginalStoreSetOrThrow;
   });
-  pass('Music Studio: fehlgeschlagenes Projektspeichern rollt generierte Audio-Binärdatei, Asset-Metadaten und Arrangement-Clip vollständig zurück.');
+  const strictStoreWriterRestored=await page.evaluate(()=>window.HalDo.Store.setOrThrow===window.__haldoNativeStoreWriter);
+  assert.equal(strictStoreWriterRestored,true,'Media failure injections must restore the exact original HalDo.Store.setOrThrow function.');
+  pass('Music Studio: fehlgeschlagenes Projektspeichern rollt generierte Audio-Binärdatei, Asset-Metadaten und Arrangement-Clip vollständig zurück; der Store-Schreibvertrag wird exakt wiederhergestellt.');
 
   await page.evaluate(() => window.__haldoTestWindows.at(-1)?.remove());
   await reopenedWithAudio.waitFor({state:'detached'});
