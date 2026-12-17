@@ -173,7 +173,7 @@ Dieses Journal ist der fortlaufende, datierte Projektstand. Neue Anforderungen u
 ### Song Composer – Textabhängigkeit des lokalen Melodieentwurfs – 17.12.2026
 - Die Media-Chromium-Suite prüft zusätzlich die echte Textabhängigkeit des lokalen Song-Composers: gleiche Songidee, zwei unterschiedliche Liedtexte, vier Piano-Roll-Patterns je Entwurf; die erzeugten Notenfolgen müssen sich unterscheiden.
 - Das Ersetzen der vorhandenen Acht-Takt-Anordnung muss vom Nutzer bestätigt werden; frühere Patterns bleiben im Projekt erhalten.
-- Die Funktion bleibt ein deterministischer, lokaler Instrumental-/Melodieentwurf. Sie ist keine KI-Singstimme und kein produktiver Text-to-Music-Provider. Der neue Test benötigt noch einen erfolgreichen CI-Lauf.
+- Die Funktion bleibt ein deterministischer, lokaler Instrumental-/Melodieentwurf. Sie ist keine KI-Singstimme und kein produktiver Text-to-Music-Provider. Der neue Textabhängigkeits-Test bestand auf Commit `9f968e95e2a52b7632fd4a1284be0a7a6696eecf` mit eigenem PASS-Block; der vollständige Media-Workflow bestand 23/23 Schritte (Run https://github.com/haldoaios-Official/HalDo/actions/runs/50030428230).
 
 
 ### Aktueller Experience-Nachweis für Chat Pro und Emoji Pro Max – 17.12.2026
