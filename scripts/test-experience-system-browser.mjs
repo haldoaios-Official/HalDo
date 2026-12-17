@@ -853,7 +853,7 @@ try{
     delete window.__haldoChatOriginalStoreSet;
   });
   await messageInput.fill('');
-    pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe und täuscht keine Dateiübertragung vor.');
+    // The expanded persistence assertions are completed below after the deletion/recovery regressions.
 
   // Multi-window conversations: keep one conversation in the original window and
   // open another conversation as a second independently selectable desktop window.
@@ -1199,7 +1199,7 @@ try{
     'Chat Pro clear must not delete the separate Emoji scene library.');
   await chatProShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
   await secondChatShell.locator('.hdx-chat-no-selection').waitFor({state:'visible',timeout:5000});
-  pass('Chat Pro verhindert falsche Speichererfolge, erhält Entwürfe bei Schreibfehlern und unterstützt bestätigtes Löschen einzelner oder aller lokalen Chats mit geprüftem Fehler-Rollback.');
+  pass('Chat Pro speichert lokale Textnachrichten, wahrt die ausdrückliche KI-Freigabe, schützt fehlgeschlagene Schreibvorgänge und unterstützt bestätigtes Löschen mit Fehler-Rollback; Dateiübertragung wird nicht vorgetäuscht.');
 
     await page.setViewportSize({width:1440,height:1000});
   await page.evaluate(id=>window.HalDo.Win.close(id),chatProWindowId);
