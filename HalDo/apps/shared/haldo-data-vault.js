@@ -328,7 +328,7 @@
 
   function announceLock(reason) {
     try {
-      window.dispatchEvent(new CustomEvent('haldo:datavault-locked', {
+      document.dispatchEvent(new CustomEvent('haldo:datavault-locked', {
         detail: { vaultId: VAULT_ID, reason: reason || 'manual' }
       }));
     } catch (_) {}
