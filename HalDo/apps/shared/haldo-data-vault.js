@@ -21,6 +21,7 @@
   var encoder = new TextEncoder();
   var decoder = new TextDecoder('utf-8', { fatal: true });
   var sessionKeys = new Map();
+  var lockChannel = null;
   var dbPromise = null;
   var APP_ID = 'data-vault';
   var ROOT_PREFIX = 'hdv1-';
@@ -326,13 +327,41 @@
     return sessionKeys.has(VAULT_ID);
   }
 
-  function announceLock(reason) {
+  function dispatchLockEvent(reason) {
     try {
-      document.dispatchEvent(new CustomEvent('haldo:datavault-locked', {
+      window.dispatchEvent(new CustomEvent('haldo:datavault-locked', {
         detail: { vaultId: VAULT_ID, reason: reason || 'manual' }
       }));
     } catch (_) {}
   }
+
+  function announceLock(reason) {
+    dispatchLockEvent(reason);
+    if (!lockChannel) return;
+    try {
+      lockChannel.postMessage({ type: 'lock', vaultId: VAULT_ID, reason: reason || 'manual' });
+    } catch (_) {}
+  }
+
+  function setupLockChannel() {
+    if (typeof window.BroadcastChannel !== 'function') return;
+    try {
+      lockChannel = new window.BroadcastChannel('haldo-datavault-lock-v1');
+      lockChannel.onmessage = function (event) {
+        var message = event && event.data;
+        if (!message || message.type !== 'lock' || message.vaultId !== VAULT_ID) return;
+        var count = sessionKeys.size;
+        sessionKeys.clear();
+        if (count) emitAudit('vault-lock-received', 'success', 'encrypted-vault', count);
+        // Notify this tab's open app windows even when this tab was already locked.
+        dispatchLockEvent(typeof message.reason === 'string' ? message.reason : 'remote');
+      };
+    } catch (_) {
+      lockChannel = null;
+    }
+  }
+
+  setupLockChannel();
 
   function lock() {
     var removed = sessionKeys.delete(VAULT_ID);
@@ -641,6 +670,7 @@
         unlocked: false,
         recordCount: 0,
         keyPersistence: 'memory-only',
+        crossTabLockAvailable: !!lockChannel,
         remoteSync: false,
         keyRecovery: false
       });
@@ -658,6 +688,7 @@
         iterations: ITERATIONS,
         keyPersistence: 'memory-only',
         passphraseStored: false,
+        crossTabLockAvailable: !!lockChannel,
         remoteSync: false,
         keyRecovery: false
       };
@@ -771,7 +802,7 @@
           }
           root.innerHTML = styles + header + auth + importMarkup + workspace +
             '<p class="hdv1-muted" data-vault-notice role="status" aria-live="polite"></p>' +
-            '<p class="hdv1-muted">Speicherung erfolgt ausschließlich lokal in IndexedDB. Datensatzinhalte werden vor dem Speichern verschlüsselt. Die App-ID ist als einziges Namespace-Metadatum sichtbar; alle Apps verwenden denselben lokalen Tresor-Schlüssel. Keine Cloud-Synchronisierung, kein Konten- oder Wiederherstellungsdienst und keine automatische Migration aus dem Arztbuch-Tresor. Für echte Mandanten-, Rechts- oder Patientendaten sind zusätzliche fachliche Datenschutz-, Berufsrechts- und Sicherheitsprüfungen erforderlich.</p>';
+            '<p class="hdv1-muted">Speicherung erfolgt ausschließlich lokal in IndexedDB. Datensatzinhalte werden vor dem Speichern verschlüsselt. Die App-ID ist als einziges Namespace-Metadatum sichtbar; alle Apps verwenden denselben lokalen Tresor-Schlüssel. Tabübergreifende Sperrbenachrichtigung: ' + (status.crossTabLockAvailable ? 'verfügbar' : 'in diesem Browser nicht verfügbar') + '. Keine Cloud-Synchronisierung, kein Konten- oder Wiederherstellungsdienst und keine automatische Migration aus dem Arztbuch-Tresor. Für echte Mandanten-, Rechts- oder Patientendaten sind zusätzliche fachliche Datenschutz-, Berufsrechts- und Sicherheitsprüfungen erforderlich.</p>';
 
           var authForm = root.querySelector('[data-vault-auth]');
           if (authForm) authForm.addEventListener('submit', function (event) {
