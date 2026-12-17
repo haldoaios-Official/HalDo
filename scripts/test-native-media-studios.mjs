@@ -90,6 +90,8 @@ try {
   // from racing the production initialization.
   await musicRoot.locator('#hdms-pattern-select').waitFor({state:'attached'});
   await musicRoot.locator('[data-tab="song"]').click();
+  assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').count(),1,
+    'The Song Studio must expose exactly one unique lyrics-generation control.');
   assert.equal(await musicRoot.locator('#hdms-song-lyrics-generate').isDisabled(),true,
     'AI lyrics generation must stay disabled when there is no music backend adapter.');
   assert.equal(await musicRoot.locator('#hdms-song-generate').isDisabled(),true,
@@ -412,6 +414,8 @@ try {
   },generatedFixtureBase64);
   await reopenedWithAudio.locator('[data-tab="song"]').click();
   await reopenedWithAudio.locator('#hdms-song-lyrics-generate').waitFor({state:'attached'});
+  assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').count(),1,
+    'The Song Studio must expose exactly one unique lyrics-generation control when a provider is present.');
   assert.equal(await reopenedWithAudio.locator('#hdms-song-lyrics-generate').isEnabled(),true);
   assert.equal(await reopenedWithAudio.locator('#hdms-song-generate').isEnabled(),true);
   await reopenedWithAudio.locator('[data-song-field="prompt"]').fill('Ein traditioneller kurdischer Song über Heimat und Zusammenhalt.');
