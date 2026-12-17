@@ -621,10 +621,10 @@ try {
     return {mediaCount,assets:project.audioAssets.length,clips:project.audioClips.length};
   });
   await page.evaluate(()=>{
-    const original=window.HalDo.Store.set.bind(window.HalDo.Store);
-    window.__haldoOriginalStoreSet=original;
-    window.HalDo.Store.set=function(key,value){
-      if(key==='music_studio_pro_v1')return false;
+    const original=window.HalDo.Store.setOrThrow.bind(window.HalDo.Store);
+    window.__haldoOriginalStoreSetOrThrow=original;
+    window.HalDo.Store.setOrThrow=function(key,value){
+      if(key==='music_studio_pro_v1')throw new Error('Injected generated-audio project write rejection');
       return original(key,value);
     };
   });
@@ -647,8 +647,8 @@ try {
   assert.deepEqual(afterFailedImport,beforeFailedImport,
     'A failed project write must delete the imported binary and must not persist a dangling asset or clip.');
   await page.evaluate(()=>{
-    if(window.__haldoOriginalStoreSet)window.HalDo.Store.set=window.__haldoOriginalStoreSet;
-    delete window.__haldoOriginalStoreSet;
+    if(window.__haldoOriginalStoreSetOrThrow)window.HalDo.Store.setOrThrow=window.__haldoOriginalStoreSetOrThrow;
+    delete window.__haldoOriginalStoreSetOrThrow;
   });
   pass('Music Studio: fehlgeschlagenes Projektspeichern rollt generierte Audio-Binärdatei, Asset-Metadaten und Arrangement-Clip vollständig zurück.');
 
