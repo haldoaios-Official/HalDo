@@ -376,7 +376,7 @@
             "Reload-Persistenz sowie 390-px-Responsivität",
             "Keine unbehandelten Browserfehler"
           ],
-          "note": "13/13 Browserprüfungen erfolgreich auf dem aktuellen Main-Commit f57b2d6e4677bced655ed5fe1cfabe2e2020cbda (CI-Lauf 49815325549). Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
+          "note": "13/13 Browserprüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d erfolgreich. Dies ist ein begrenzter technischer Teilnachweis und schließt keines der neun individuellen Release-Gates."
         }
       ]
     },
@@ -418,7 +418,7 @@
           ],
           "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
-          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Haupt-Shell-Inventarlauf des Draft-PR #271 erfolgreich (Run 49922212790). Der Test-Head basiert auf Main c5e4130bc5d18ee1dd123b31e99db934b4dac764. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
+          "note": "9/9 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für QR-Scan, langfristige Speicherung/Synchronisierung oder die Sicherheit codierter Zielinhalte."
         }
       ],
       "note": "Begrenzter technischer Teilnachweis für QR Studio. QR-Nutzlasten werden lokal verarbeitet; die neun individuellen Release-Gates bleiben offen. Kamera-/Scan-Funktion, gespeicherte QR-Bibliothek, Synchronisierung/Backup, vollständige Barrierefreiheit, reale Hardwaretests und Sicherheit der codierten Zielinhalte sind nicht nachgewiesen. Keine vollständige App-Freigabe."
@@ -458,7 +458,7 @@
           ],
           "lastSuccessfulCommit": "3871ce5485600397a3512a0022b386666274152d",
           "lastSuccessfulRunUrl": "https://github.com/haldoaios-Official/HalDo/actions/runs/49960842489",
-          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen aktuellen Main-Haupt-Shell-Inventarlauf 49919119873 auf Commit c5e4130bc5d18ee1dd123b31e99db934b4dac764 erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
+          "note": "6/6 Playwright-/Chromium-Prüfungen im vollständigen Main-Inventarlauf #49960842489 auf Commit 3871ce5485600397a3512a0022b386666274152d erfolgreich. Ausschließlich synthetische Testdaten. Kein Nachweis für reale Druckerkompatibilität, QR-Scan, gespeicherte Sticker-Sammlung oder Synchronisierung."
         }
       ],
       "note": "Begrenzter technischer Teilnachweis für QR Sticker. Sticker werden lokal erzeugt und über den Browser-Druckdialog ausgegeben; die neun individuellen Release-Gates bleiben offen. Reale Drucker-/Kamera-Kompatibilität, QR-Scan, dauerhafte Sammlung, Synchronisierung/Backup, vollständige Barrierefreiheit und Zielinhaltsprüfung sind nicht nachgewiesen. Keine vollständige App-Freigabe."
