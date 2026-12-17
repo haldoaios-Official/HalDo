@@ -715,10 +715,22 @@ try {
     name:'haldo-source.webm', mimeType:'video/webm', buffer:sourceBytes
   });
   await videoRoot.locator('.hdvs-clipname').filter({hasText:'haldo-source.webm'}).waitFor();
-  await page.waitForFunction(() => {
-    const status = document.querySelector('.hdvs-root #hdvs-status');
-    return status && /Video importiert|kann dieser Browser nicht decodieren/.test(status.textContent);
-  }, null, {timeout:20000});
+  try {
+    await videoRoot.locator('#hdvs-status').waitFor({state:'visible', timeout:5000});
+    await page.waitForFunction(() => {
+      const roots = Array.from(document.querySelectorAll('.hdvs-root'));
+      const status = roots.length ? roots[roots.length - 1].querySelector('#hdvs-status') : null;
+      return status && /Video importiert|kann dieser Browser nicht decodieren|Projektinformationen konnten nicht dauerhaft gespeichert werden/.test(status.textContent);
+    }, null, {timeout:20000});
+  } catch (error) {
+    const diagnostic = await videoRoot.evaluate(root => ({
+      status:root.querySelector('#hdvs-status')?.textContent || null,
+      clips:Array.from(root.querySelectorAll('.hdvs-clipname')).map(node=>node.textContent),
+      preview:{readyState:root.querySelector('#hdvs-preview')?.readyState, error:root.querySelector('#hdvs-preview')?.error?.message || null},
+      persisted:window.HalDo?.Store?.get?.('haldo_video_studio_pro_v1', null) || null
+    }));
+    throw new Error('Video import did not settle into a known state: '+JSON.stringify(diagnostic)+'; '+error.message);
+  }
   const importStatus = await videoRoot.locator('#hdvs-status').innerText();
   assert.match(importStatus, /Video importiert/, 'Produktiver Videoimport fehlgeschlagen: ' + importStatus);
   // Import probes metadata in a detached media element; the visible preview loads
