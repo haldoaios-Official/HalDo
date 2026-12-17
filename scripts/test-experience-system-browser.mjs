@@ -826,8 +826,9 @@ try{
   await chatProShell.locator('[data-action="new-chat"]').click();
   await chatProShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).waitFor({state:'visible',timeout:5000});
   const conversationIds=await page.evaluate(()=>{
-    const state=window.HalDo.Store.get('chat_pro_v1');
-    return state.conversations.map(item=>({id:item.id,title:item.title}));
+    const state=window.HalDo.ChatPro.all();
+    const conversations=state&&Array.isArray(state.conversations)?state.conversations:[];
+    return conversations.map(item=>({id:item.id,title:item.title}));
   });
   const firstConversation=conversationIds.find(item=>item.title==='Chromium-Testchat');
   const secondConversation=conversationIds.find(item=>item.title==='Chromium-Nebenfenster');
