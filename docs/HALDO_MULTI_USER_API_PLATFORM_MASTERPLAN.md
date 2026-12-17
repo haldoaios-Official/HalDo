@@ -258,3 +258,6 @@ Die Datenbankhärtung ergänzt nun folgende unveränderliche Regeln:
 - Identitäts- und Voice-Profile behalten ihre Ursprungsmedien, ihren Besitzer, Tenant und Erstellungs-Consent; Profilwiderruf kann nicht zurückgenommen werden.
 
 Die Datenbankregeln schützen gegen versehentliche oder unzulässige Mutation. Die Worker-API braucht darüber hinaus serverseitige Rollen-/Scope-Autorisierung, Auditierung und sichere Workflows für echte Rotation, Wiederherstellung und Löschung.
+
+### Wrangler-D1-Migrationsprüfung im CI
+Der Cloudflare-Worker-Workflow wendet die Migration zusätzlich auf eine temporäre lokale D1-Datenbank mit Wrangler an und führt danach eine Foreign-Key-Prüfung aus. Der Test verwendet nur eine kurzlebige CI-Konfiguration mit einer synthetischen lokalen Datenbank-ID; es existiert keine Remote-D1-Bindung und kein Produktionsdeploy. SQLite-/Python-Constraints und der echte Wrangler-Migrationspfad werden getrennt geprüft.
