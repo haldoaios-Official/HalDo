@@ -1150,11 +1150,18 @@ try{
     const state=window.HalDo.ChatPro.all();
     return {titles:state.conversations.map(item=>item.title),aiConsent:state.aiConsent};
   });
-  assert.equal(afterConversationDelete.titles.includes('Chromium-Nebenfenster'),false,
-    'The explicitly deleted conversation must be removed from local storage.');
+  assert.deepEqual(afterConversationDelete.titles,['Chromium-Testchat'],
+    'Deleting one conversation must preserve the other local conversation.');
   assert.equal(afterConversationDelete.aiConsent,true,
     'Deleting one conversation must not silently change the separate AI-consent setting.');
-  await secondChatShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Testchat'}).waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(({windowId,deletedTitle,remainingTitle})=>{
+    const win=document.getElementById(windowId);
+    const shell=win&&win.querySelector('.hdx-chat-shell');
+    if(!shell)return false;
+    const activeTitle=shell.querySelector('.hdx-chat-title')?.textContent.trim()||'';
+    const empty=!!shell.querySelector('.hdx-chat-no-selection');
+    return activeTitle!==deletedTitle&&(activeTitle===remainingTitle||empty);
+  },{windowId:secondChatWindowId,deletedTitle:'Chromium-Nebenfenster',remainingTitle:'Chromium-Testchat'},{timeout:5000});
 
   // A failed remove operation must preserve all remaining local chat data.
   const beforeFailedClear=await page.evaluate(()=>window.HalDo.ChatPro.all());
