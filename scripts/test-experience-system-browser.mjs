@@ -805,6 +805,86 @@ try{
     'The existing explicit AI-consent checkbox must remain operable from the right rail.');
   pass('Chat Pro erstellt eine lokale Unterhaltung, sendet eine Nachricht und behält die ausdrückliche KI-Freigabe rechts bei.');
 
+  // Multi-window conversations: keep one conversation in the original window and
+  // open another conversation as a second independently selectable desktop window.
+  await page.evaluate(()=>{const prompts=['Chromium-Nebenfenster','privat'];window.prompt=()=>prompts.shift()||'';});
+  await chatProShell.locator('[data-action="new-chat"]').click();
+  await chatProShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).waitFor({state:'visible',timeout:5000});
+  const conversationIds=await page.evaluate(()=>{
+    const state=window.HalDo.Store.get('chat_pro_v1');
+    return state.conversations.map(item=>({id:item.id,title:item.title}));
+  });
+  const firstConversation=conversationIds.find(item=>item.title==='Chromium-Testchat');
+  const secondConversation=conversationIds.find(item=>item.title==='Chromium-Nebenfenster');
+  assert.ok(firstConversation&&secondConversation,'Both separately created conversations must persist in Chat Pro.');
+  await chatProShell.locator('[data-open-chat="'+firstConversation.id+'"]').click();
+  const chatWindowCountBeforePopout=await page.locator('#winLayer .hdx-chat-shell').count();
+  await chatProShell.locator('[data-popout="'+secondConversation.id+'"]').click();
+  await page.waitForFunction(count=>document.querySelectorAll('#winLayer .hdx-chat-shell').length===count+1,
+    chatWindowCountBeforePopout,{timeout:10000});
+  const secondChatShell=page.locator('#winLayer .hdx-chat-shell').last();
+  await secondChatShell.locator('.hdx-chat-title').filter({hasText:'Chromium-Nebenfenster'}).waitFor({state:'visible',timeout:5000});
+  assert.equal(await chatProShell.locator('.hdx-chat-title').textContent(),'Chromium-Testchat',
+    'Opening the second chat window must not change the first window active conversation.');
+  const secondChatWindowId=await secondChatShell.evaluate(node=>node.closest('.window, .win-pro')?.id||'');
+  assert.ok(secondChatWindowId&&secondChatWindowId!==chatProWindowId,
+    'Each conversation window must have its own HalDo window identity.');
+  pass('Chat Pro öffnet zwei getrennte Unterhaltungen gleichzeitig in unterschiedlichen HalDo-Fenstern.');
+
+  // Compose a personal-photo emoji from the same chat and hand it back as a message.
+  await secondChatShell.locator('[data-action="open-emoji"]').click();
+  const emojiStudio=page.locator('.hemo-root').last();
+  await emojiStudio.waitFor({state:'visible',timeout:10000});
+  await emojiStudio.locator('[data-photo-a]').selectOption('portrait');
+  await emojiStudio.locator('[data-photo-b]').selectOption('side-profile');
+  await emojiStudio.locator('[data-person-a]').selectOption('haldo-human');
+  await emojiStudio.locator('[data-person-b]').selectOption('cyborg');
+  await emojiStudio.locator('[data-action-select]').selectOption('drink');
+  await emojiStudio.locator('[data-drink]').selectOption('coffee');
+  await emojiStudio.locator('[data-thought]').fill('Ich denke an dich 💙');
+  await emojiStudio.locator('[data-prompt]').fill('Wir trinken zusammen Kaffee und denken aneinander.');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
+    .length===2&&Array.from(document.querySelectorAll('.hemo-preview .hemo-person-photo'))
+    .every(image=>image.complete&&image.naturalWidth>0),null,{timeout:10000});
+  await emojiStudio.locator('[data-action="save"]').click();
+  await emojiStudio.locator('[data-status]').filter({hasText:'Motiv lokal gespeichert'}).waitFor();
+  const portablePersonalEmoji=await page.evaluate(async()=>{
+    const scene=window.HalDo.EmojiPro.getScenes()[0];
+    const svg=await window.HalDo.EmojiPro.createPortableSvg(scene);
+    return {
+      photoA:scene.photoA,photoB:scene.photoB,
+      embeddedPortraits:(svg.match(/data:image\/webp;base64,/g)||[]).length,
+      hasThought:svg.includes('Ich denke an dich')
+    };
+  });
+  assert.equal(portablePersonalEmoji.photoA,'portrait');
+  assert.equal(portablePersonalEmoji.photoB,'side-profile');
+  assert.equal(portablePersonalEmoji.embeddedPortraits,2,
+    'Portable SVG stickers must include both selected personal photos rather than depending on local web paths.');
+  assert.equal(portablePersonalEmoji.hasThought,true);
+  await emojiStudio.locator('[data-action="share"]').click();
+  await secondChatShell.locator('[data-pending-emoji]').waitFor({state:'visible',timeout:5000});
+  assert.equal(await secondChatShell.locator('[data-pending-emoji] img').count(),2,
+    'A selected personal-photo emoji must show both portraits in the pending chat preview.');
+  await secondChatShell.locator('[data-chat-input]').fill('Ich denke an dich 💙');
+  await secondChatShell.locator('[data-action="send-chat"]').click();
+  await secondChatShell.locator('[data-chat-emoji] img').count().then(count=>assert.equal(count,2));
+  const sharedEmojiState=await page.evaluate(()=>{
+    const state=window.HalDo.Store.get('chat_pro_v1');
+    const conversation=state.conversations.find(item=>item.title==='Chromium-Nebenfenster');
+    const message=conversation.messages[conversation.messages.length-1];
+    return {scene:message.scene,deliveryStatus:message.deliveryStatus,text:message.text};
+  });
+  assert.equal(sharedEmojiState.scene.photoA,'portrait');
+  assert.equal(sharedEmojiState.scene.photoB,'side-profile');
+  assert.equal(sharedEmojiState.deliveryStatus,'local',
+    'Without a real chat backend, the emoji message must remain explicitly local and not be reported as delivered.');
+  assert.equal(sharedEmojiState.text,'Ich denke an dich 💙');
+  pass('Emoji Pro Max verwendet zwei echte HalDo-Porträts, speichert einen portablen Sticker mit eingebetteten Fotos und übernimmt ihn mit Gedankenblase als lokale Chatnachricht.');
+
+  await page.evaluate(id=>window.HalDo.Win.close(id),secondChatWindowId);
+  await page.waitForTimeout(120);
+
   await page.setViewportSize({width:900,height:1000});
   await settleWindowAnimations(chatProWindow);
   const tabletChatLayout=await chatProShell.evaluate(node=>{
