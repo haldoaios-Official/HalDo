@@ -635,3 +635,12 @@ Die A–Z-Triage entfernt die bereits kanonisch als Modul registrierten IDs `fit
 ### AppStore-Katalogabgleich PR #289 (17.12.2026)
 
 Der kanonische `haldo-az-product-catalog.json` führt `emoji-pro` nun ausdrücklich als registrierten Eintrag unter K. Die K-Kategorie enthält damit Emoji Pro Max sowie das weiterhin modulverwaltete Keyboard Studio. Der PR-Kandidat weist 96 registrierte Apps, 135 eindeutige A–Z-Zuordnungen, 39 offene benannte Plan-IDs und 240 unbenannte Sollplätze aus. Die Projekt-/AppStore-Katalogprüfung muss diese Werte gegen die Runtime-Registry und die 26 Kategorien verifizieren. Der Stand bleibt auf PR #289 beschränkt und ist nicht in `main` gemergt.
+
+
+## PR #289 – abschließender Prüfstand nach CI (17.12.2026)
+
+Geprüfter Branch-Head: `9bf580aa447b808d1fee798a283c5efd82ad1efe`. Alle **19/19 Actions-Workflows** für diesen Commit endeten erfolgreich. Wesentliche Haupt-Shell-/Chromium-Ergebnisse: Inventar 79/79, Experience 14/14, Musik-/Video-Studio 23/23, Router AI 16/16, Arztbuch 13/13, farbige Anatomie 10/10, A–Z-Katalog 7/7 und NVDA 12/12. Weitere Storage-, Avatar-, Wallpaper-, Welcome-, Update-Center-, Cloudflare-, Jarvis-, Anatomy-GLB- und Shared-Control-Workflows waren ebenfalls erfolgreich.
+
+Der Project-Catalog-Abgleich innerhalb des Inventarlaufs bestätigte die getrackten Dateien, Pfade und Byte-Größen. Der PR-Kandidat enthält 72 Basis- und 24 dynamische Registry-IDs = **96 Apps**, 124 statische, 10 modulverwaltete und 1 System-Center-A–Z-Zuordnung = **135 eindeutige Platzierungen**, 39 offene benannte Plan-IDs, 240 unbenannte Sollplätze und 0 nicht zugeordnete Registry-Apps.
+
+**Unverändert:** PR #289 ist Draft und nicht gemergt; `main` wurde durch diesen Branch nicht verändert. CI-Erfolg ist kein App-Acceptance-Erfolg: 0 vollständig freigegebene Apps, 8 teilweise browsergeprüfte Apps und 88 Apps mit offenen individuellen Abnahmepunkten; alle neun Release-Gates bleiben offen.
